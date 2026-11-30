@@ -883,7 +883,7 @@ M.passoPrioridade = e => {
   const P = T.prio, vivos = M.vivos(e).length;
   if (e.jogs[P.j].saiu) P.j = M.proxVivo(e, P.j);
   if (P.n >= vivos) {                                                 // CR 117.4: todos passaram em sequência
-    if (e.pilha.length) { M.resolverTopo(e); P.j = T.ativo; P.n = 0; if (e.jogs[P.j].saiu) P.j = M.proxVivo(e, P.j); return 'resolveu'; }
+    if (e.pilha.length) { M.loteMesmo(e, false); M.resolverTopo(e); P.j = T.ativo; P.n = 0; if (e.jogs[P.j].saiu) P.j = M.proxVivo(e, P.j); return 'resolveu'; }
     return 'fim';                                                     // pilha vazia: acaba a etapa
   }
   const ops = M.opcoesPrioridade(e, P.j);

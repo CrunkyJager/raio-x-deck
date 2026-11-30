@@ -510,6 +510,7 @@ function substCemiterio(e, o, opc: any = {}): any {
   return null;
 }
 M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = null, conjDe = null, anim = null, pos = null, ask = null, efeito = false, sac = false, clone = null, conjurada = false, conc = null, baixo = null }: any = {}) => {   // baixo: entra virada para baixo (708.4, metamorfose 702.37c)   // sac: sacrifício (701.21), vai no evento
+  SALVO_OK = null; SALVO = null;   // T49 p4: mexeu no estado, o lote guardado não vale
   const o = e.objs[id];
   if (o.copia && zona !== 'pilha') {                                // cópia de mágica fora da pilha deixa de existir (704.5e)
     const l = M.listaDe(e, o), k = l.lastIndexOf(id); if (k >= 0) l.splice(k, 1);
@@ -1007,7 +1008,18 @@ function somaTemp(temp: any[]) {
 // T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
 let LOTE: Map<any, Map<string, number>> | null = null;
 let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null;
-M.lote = fn => { if (LOTE) return fn(); LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; } };
+// SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
+let SALVO: any = null, SALVO_OK: any = null;
+const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
+M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
+M.lote = fn => {
+  if (LOTE) return fn();
+  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; }
+  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); }
+  const ok = SALVO_OK;
+  try { return fn(); } finally { SALVO = ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }
+};
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
 function qtdCamada(e, s, q, F, ctx, o) {
