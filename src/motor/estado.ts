@@ -1342,7 +1342,7 @@ M.atvDe = (e, o) => {
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
   if (o.ganhos && o.ganhos.atv && !sem) b = b.concat(o.ganhos.atv);
   if (o.ganhos && o.ganhos.atvT && !sem) b = b.concat(o.ganhos.atvT);   // até o fim do turno (Quicksilver Elemental)
-  const h = fontesCont(e).hab ? camadas(e, o).atv : NADA.atv;
+  const h = fontesCont(e).hab && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
@@ -1375,6 +1375,22 @@ M.gatAlvos = e => {
   }
   return r;
 };
+// T50: o mesmo para habilidade ativada dada (habil.atv): sem fonte que a dê e afete o, as camadas dariam atv vazio
+const ATVF = new WeakMap<object, [any, any][]>();
+const daAtv = s => !!(s.habil && s.habil.atv && s.habil.atv.length);
+function atvCamadaPode(e, o) {
+  if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
+  const FC = fontesCont(e); let l = ATVF.get(FC.l); if (!l) ATVF.set(FC.l, l = FC.l.filter(([, s]) => daAtv(s)));
+  for (const [, s] of fontesFora(e)) if (daAtv(s)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daAtv(s)) return true;
+  for (const [x, s] of l) {
+    if (s.tiraTudo) continue;
+    if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
+    const F = typeof x === 'object' ? x : e.objs[x];
+    try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }
+  }
+  return false;
+}
 function gatCamadaPode(e, o) {
   if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
   const l = gatFontes(e);

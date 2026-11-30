@@ -5,6 +5,7 @@ import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import path from 'node:path';
 const [quem = 'Stangg', nArg = '1', sArg = '1', soArg = ''] = process.argv.slice(2);
 const N = +nArg, seed = +sArg, SO = soArg ? soArg.replace(/^só=/, '').split(',').map(Number) : null;
 const ctx = { console, window: {} }; ctx.window = ctx; vm.createContext(ctx);
@@ -13,11 +14,14 @@ const DB = ctx.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const IDX = {}; for (const k of Object.keys(DB.cards)) { IDX[norm(k)] = k; IDX[norm(k.split(' // ')[0])] = k; }
 const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.cards[k]; const p = String(e[F.p] || '').split(' // ')[0]; return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false]; };
-const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
+// BUND=pasta: usa o motor empacotado por ferramentas/motor-pacote.mjs (como no site) em vez do Vite SSR
+const BUND = process.env.BUND;
+const srv = BUND ? { close: async () => {} } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
+const carrega = async n => BUND ? import(path.resolve(BUND, { '/src/mesa/arena-nova.ts': 'arena.mjs', '/src/motor/index.ts': 'motor.mjs', '/src/mesa/modelo.ts': 'modelo.mjs' }[n])) : srv.ssrLoadModule(n);
 try {
-  const { arenaNova } = await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
-  const { M } = await srv.ssrLoadModule('/src/motor/index.ts');
-  const { monta, parseLista } = await srv.ssrLoadModule('/src/mesa/modelo.ts');
+  const { arenaNova } = await carrega('/src/mesa/arena-nova.ts');
+  const { M } = await carrega('/src/motor/index.ts');
+  const { monta, parseLista } = await carrega('/src/mesa/modelo.ts');
   const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
   const eu = decks.findIndex(d => d.nome.startsWith(quem)), ordem = JSON.parse(JSON.stringify([decks[eu], ...decks.filter((_, j) => j !== eu)]));
   let H = null;

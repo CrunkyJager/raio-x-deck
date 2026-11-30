@@ -38,6 +38,16 @@ const vivo = (e, j) => !e.jogs[j].saiu;
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
 const lampejoOk = (e, j, o, s, ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
 M.lampejoDado = (e, j, o) => {
+  if (M.memo) {                                                       // T50: na lista de opções, as fontes de lampejo de j uma vez só
+    const mk = 'lj' + j; let L = M.memo[mk];
+    if (!L) {
+      L = M.memo[mk] = [];
+      for (const id of e.campo) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: F.id }]); }
+      for (const t of e.efTemp || []) if (t.ctrl === j && !(t.proxMag && t.mag)) for (const s of t.est) if (s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: t.este ? t.este.id : -1 }]);
+    }
+    for (const [s, ctx] of L) if (lampejoOk(e, j, o, s, ctx)) return true;
+    return false;
+  }
   for (const id of e.campo) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && lampejoOk(e, j, o, s, { voce: j, este: F.id })) return true;
@@ -190,7 +200,13 @@ M.temAlvos = (e, a, ctx, n) => M.lote(() => {
   return false;
 });
 // índices de alvo que os efeitos usam (modal: só os modos escolhidos pedem alvo, CR 601.2c)
+const ALVOS_US = new WeakMap<object, number[]>();   // T50: o fx é dado fixo da carta: a lista fica guardada
 const alvosUsados = fx => {
+  if (!fx || typeof fx !== 'object') return alvosUsados0(fx);
+  let r = ALVOS_US.get(fx); if (!r) ALVOS_US.set(fx, r = alvosUsados0(fx));
+  return r;
+};
+const alvosUsados0 = fx => {
   const s = new Set<any>();
   const anda = v => {
     if (!v || typeof v !== 'object') return;
@@ -246,7 +262,8 @@ M.custoSuportado = c => {
 };
 // candidatos a sacrificar/descartar de um custo
 // "players can't pay life or sacrifice creatures to cast spells or activate abilities" (est custoProibido, Angel of Jubilation)
-M.custoProibido = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
+M.custoProibido = (e, k) => M.memo ? (M.memo['cp' + k] ??= custoProibido0(e, k)) : custoProibido0(e, k);   // T50: uma vez por lista de opções
+const custoProibido0 = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
 const candSac = (e, j, c, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
 const sacE = (e, j, c, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
@@ -306,7 +323,8 @@ function manaMax(e, j, excluir, para) {
   }
   return t;
 }
-const vidaPhy = (e, j) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
+const vidaPhy = (e, j) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
+const vidaPhy0 = (e, j) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
 const plano0 = (e, j, custo, x, excluir, para?) => M.planoMana(e, j, custo, { x, vidaDisp: vidaPhy(e, j), excluir, para });
 // improvisar (CR 702.126): cada artefato seu desvirado que você vira paga {1} genérico da mágica. Primeiro os que não
 // dão mana (virar um Sol Ring para improvisar perde 1); só se não fechar, os que dão mana, um a um. O plano leva
@@ -429,7 +447,8 @@ const fugaDe = (e, j, o) => {
   if (o.zona !== 'cemiterio' || o.dono !== j) return null;
   const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'fuga' && x.custo && Number.isInteger(x.exilar));
   if (k) return { mana: k.custo, exilar: k.exilar, comMarc: k.comMarc || null };
-  for (const id of e.campo) {
+  const fs = M.memo ? (M.memo['fg' + j] ??= e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'darRetrace' || s.modo === 'darFuga'))) : e.campo;   // T50: só quem dá fuga/retrace
+  for (const id of fs) {
     const F = e.objs[id]; if (F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRetrace' && s.afeta && M.dadoDe(e, o).custo && (!s.se || M.condicao(e, s.se, { voce: j, este: F.id })) && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id }) && (!s.se || (() => { try { return M.condicao(e, s.se, { voce: j, este: F.id }); } catch (_) { return false; } })())) return { mana: M.dadoDe(e, o).custo, exilar: 0, comMarc: null, descTerreno: true };   // 702.81a retrace: + descartar um terreno
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darFuga' && Number.isInteger(s.exilar) && M.dadoDe(e, o).custo && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id })) return { mana: M.dadoDe(e, o).custo, exilar: s.exilar, comMarc: null };

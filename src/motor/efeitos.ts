@@ -50,7 +50,15 @@ const amqOk = a => !!a && typeof a === 'object' && Object.keys(a).every(k => ['q
     : a.custo.exilarDe ? M.custoSuportado({ exilarDe: a.custo.exilarDe })            // "você pode exilar um card de criatura do seu cemitério" (Masked Vandal)
     : false)
   && (a.qtd === undefined || !!a.custo.mana);
-M.fxSuportado = (fx, { topo = true }: any = {}) => (fx || []).every(f => {
+// T50: o fx é dado fixo da carta; fora de 'cada'/objeto (que mudam a resposta) a resposta fica guardada por fx e topo
+const FX_SUP = new WeakMap<object, { t?: boolean; n?: boolean }>();
+M.fxSuportado = (fx, op: any = {}) => {
+  if (!fx || typeof fx !== 'object' || dentroCada || dentroObj) return fxSup0(fx, op);
+  const topo = op.topo ?? true, k = topo ? 't' : 'n';
+  let c = FX_SUP.get(fx); if (!c) FX_SUP.set(fx, c = {});
+  return c[k] ??= fxSup0(fx, { topo });
+};
+const fxSup0 = (fx, { topo = true }: any = {}) => (fx || []).every(f => {
   if (f.op === 'modal') return topo && fx.length === 1 && f.modos.some(m => M.fxSuportado(m, { topo: false }));
   const h = H[f.op];
   if (!h) return false;
