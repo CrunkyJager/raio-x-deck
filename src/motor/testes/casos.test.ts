@@ -8551,6 +8551,29 @@ caso('106.6', "Arena of Glory: a mana do exercer gasta numa mágica de criatura 
   igual(f.pend.map(p => p.k), ['aoGastar'], 'Path: Goblin em comum com o Krenko → gatilho de vidência');
 });
 
+caso('401.5', "Conspicuous Snoop: o topo do grimório fica revelado (todos veem); com um Goblin no topo, tem as habilidades ativadas dele (Krenko); sem Goblin, não", () => {
+  const e = cena({ campo: [[0, 'Conspicuous Snoop']] }); const sn = objN(e, 0, 'Conspicuous Snoop');
+  ok(M.topoRevelado(e, 0) && M.olhaTopo(e, 0) && !M.topoRevelado(e, 1), 'topo revelado (do controlador)');
+  const n0 = M.atvDe(e, sn).length;
+  e.por(0, 'Krenko, Mob Boss', { zona: 'grimorio' });
+  const kr = M.atvDe(e, sn); ok(kr.length === n0 + M.carta('Krenko, Mob Boss').atv.length, 'ganhou a do Krenko: ' + kr.length);
+  e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); igual(M.atvDe(e, sn).length, n0, 'Bolt no topo: nada');
+});
+
+caso('607.2a', "Champions of the Perfect: o Elfo exilado no custo (behold: da mão ou do campo) fica ligado à criatura; quando ela sai do campo, ele volta à mão do dono", () => {
+  for (const campoElfo of [false, true]) {
+    const campo = [...terras(4, 'Forest'), ...(campoElfo ? [[0, 'Llanowar Elves']] : [])], mao = [[0, 'Champions of the Perfect'], ...(campoElfo ? [] : [[0, 'Llanowar Elves']])];
+    const e = cena({ campo, mao }); e.pend = []; e.jogs[0].terrenos = 1;
+    M.avancar(e); conj(e, 'Champions of the Perfect');
+    resolveCom(e, p => p.tipo === 'custoOu' ? p.ops.findIndex(o => o.v.exilarDe && o.v.exilarDe.zona === (campoElfo ? 'campo' : 'mao')) : -1);
+    const ch = objN(e, 0, 'Champions of the Perfect'); ok(!!ch, 'entrou');
+    igual(naZona(e, 0, 'exilio'), ['Llanowar Elves'], 'Elfo exilado (' + (campoElfo ? 'campo' : 'mão') + ')');
+    const ll = e.objs[e.jogs[0].zonas.exilio[0]]; igual(ll.exPor, { id: ch.id, ts: ch.ts }, 'ligado à permanente');
+    M.mover(e, ch.id, 'cemiterio'); M.avancar(e); resolveCom(e);
+    ok(naZona(e, 0, 'mao').includes('Llanowar Elves'), 'saiu do campo: o Elfo volta à mão');
+  }
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
