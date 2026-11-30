@@ -1,0 +1,173 @@
+{
+ "bloco": "lote-cartas-a",
+ "por": "adepto-cartas-a",
+ "em": "2026-11-30",
+ "nota": "T49 passo 4: lote fechado do adepto cartas-a (Auras, Equipamentos e criaturas de modificadas)",
+ "casos": [
+  {
+   "carta": "Helm of the Gods",
+   "situacao": "equipada; você controla 3 encantamentos",
+   "espera": "+3/+3"
+  },
+  {
+   "carta": "Hunter's Bow",
+   "situacao": "entra com Urso 2/2 seu e criatura 1/1 do oponente",
+   "espera": "anexa no Urso; Urso causa 2 na 1/1 (morre); Urso tem alcance e resguardo {2}"
+  },
+  {
+   "carta": "Mage Slayer",
+   "situacao": "criatura 4/4 equipada ataca um oponente",
+   "espera": "4 de dano nele ao atacar (antes do combate)"
+  },
+  {
+   "carta": "Nettlecyst",
+   "situacao": "entra; você controla 2 artefatos e 1 encantamento além dele",
+   "espera": "ficha Germe 0/0 equipada fica 4/4 (conta o próprio Nettlecyst)"
+  },
+  {
+   "carta": "Thran Power Suit",
+   "situacao": "equipada",
+   "espera": "+1/+1 e resguardo {2} (falta: contar outras Auras/Equipamentos anexados)"
+  },
+  {
+   "carta": "Akki Battle Squad",
+   "situacao": "ataca com 2 criaturas com marcador +1/+1",
+   "espera": "desvira as modificadas e há uma fase de combate extra; no 2º combate não dispara de novo"
+  },
+  {
+   "carta": "Chishiro, the Shattered Blade",
+   "situacao": "Aura sua entra; depois sua etapa final com 2 criaturas modificadas",
+   "espera": "Espírito 2/2 vermelho com ameaça; um +1/+1 em cada criatura modificada"
+  },
+  {
+   "carta": "Kodama of the West Tree",
+   "situacao": "criatura equipada sua causa dano de combate a um jogador",
+   "espera": "tem atropelar; busca um terreno básico virado para o campo"
+  },
+  {
+   "carta": "Nylea's Colossus",
+   "situacao": "outro encantamento seu entra; alvo 3/3",
+   "espera": "a 3/3 vira 6/6 até o fim do turno"
+  },
+  {
+   "carta": "Storm Herald",
+   "situacao": "entra",
+   "espera": "só pressa (o retorno das Auras está em falta)"
+  },
+  {
+   "carta": "Tanglespan Lookout",
+   "situacao": "Aura sua entra",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Ancestral Mask",
+   "situacao": "na criatura, com 2 outros encantamentos no campo (de qualquer jogador)",
+   "espera": "+4/+4"
+  },
+  {
+   "carta": "Audacity",
+   "situacao": "a criatura encantada morre",
+   "espera": "Audacity vai ao cemitério: compra 1"
+  },
+  {
+   "carta": "Bear Umbra",
+   "situacao": "a criatura encantada ataca; depois seria destruída",
+   "espera": "desvira seus terrenos; armadura umbra: a Aura é destruída no lugar"
+  },
+  {
+   "carta": "Bequeathal",
+   "situacao": "a criatura encantada morre",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Canopy Cover",
+   "situacao": "encantada ataca; oponente tem só criaturas sem voar/alcance",
+   "espera": "não pode ser bloqueada; oponente não pode mirá-la"
+  },
+  {
+   "carta": "Cartouche of Strength",
+   "situacao": "entra na sua 3/3; oponente tem 2/2",
+   "espera": "pode lutar: 2/2 morre; fica 4/4 com atropelar"
+  },
+  {
+   "carta": "Demonic Ruckus",
+   "situacao": "sai do campo para o cemitério",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Dragon Mantle",
+   "situacao": "entra; paga {R}{R}",
+   "espera": "compra 1; criatura +2/+0 até o fim do turno"
+  },
+  {
+   "carta": "Etali's Favor",
+   "situacao": "entra",
+   "espera": "descobrir 3; +1/+1 e atropelar"
+  },
+  {
+   "carta": "Fruit of the First Tree",
+   "situacao": "criatura encantada 2/5 morre",
+   "espera": "ganha 5 e compra 5"
+  },
+  {
+   "carta": "Lion Umbra",
+   "situacao": "só pode encantar criatura modificada",
+   "espera": "+3/+3 alcance vigilância; armadura umbra"
+  },
+  {
+   "carta": "Most Wanted",
+   "situacao": "lampejo; encantada morre",
+   "espera": "+2/+1; 2 Tesouros"
+  },
+  {
+   "carta": "One with the Kami",
+   "situacao": "outra criatura sua com marcador, poder 4, morre",
+   "espera": "4 Espíritos 1/1 incolores"
+  },
+  {
+   "carta": "Ordeal of Nylea",
+   "situacao": "encantada ataca 3 vezes",
+   "espera": "no 3º ataque fica com 3 marcadores, sacrifica a Aura e busca até 2 básicos virados"
+  },
+  {
+   "carta": "Pain for All",
+   "situacao": "entra na sua 5/5; depois a 5/5 leva 3 de dano",
+   "espera": "5 de dano num alvo (fonte = a criatura); 3 de dano em cada oponente"
+  },
+  {
+   "carta": "Rancor",
+   "situacao": "a criatura encantada morre",
+   "espera": "Rancor volta para a mão"
+  },
+  {
+   "carta": "Rune of Might",
+   "situacao": "entra numa criatura",
+   "espera": "compra 1; +1/+1 e atropelar (no Equipamento: falta)"
+  },
+  {
+   "carta": "Rune of Speed",
+   "situacao": "entra numa criatura",
+   "espera": "compra 1; +1/+0 e pressa (no Equipamento: falta)"
+  },
+  {
+   "carta": "Setessan Training",
+   "situacao": "entra",
+   "espera": "compra 1; +1/+0 e atropelar"
+  },
+  {
+   "carta": "Snake Umbra",
+   "situacao": "encantada causa dano a um oponente",
+   "espera": "pode comprar 1; +1/+1; armadura umbra"
+  },
+  {
+   "carta": "Sticky Fingers",
+   "situacao": "encantada causa dano de combate a um jogador; depois morre",
+   "espera": "Tesouro; depois compra 1"
+  },
+  {
+   "carta": "Strong Back",
+   "situacao": "encantada; equipar nela",
+   "espera": "+2/+2 por anexo (escrito só o dela); equipar mirando a encantada custa {3} a menos"
+  }
+ ]
+}

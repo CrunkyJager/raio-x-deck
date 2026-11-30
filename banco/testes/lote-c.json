@@ -1,0 +1,143 @@
+{
+ "bloco": "lote-c",
+ "por": "adepto-cartas-c",
+ "em": "2026-11-30",
+ "nota": "T49 passo 4: Elfos que faltavam nos exemplos (lote C)",
+ "casos": [
+  {
+   "carta": "Banner of Kinship",
+   "situacao": "entra com 4 Elfos seus no campo (escolhe Elf)",
+   "espera": "entra com 4 marcadores fellowship; seus Elfos têm +4/+4; outra criatura sua não"
+  },
+  {
+   "carta": "Deathcap Glade",
+   "situacao": "entra com 1 outro terreno seu; depois com 2",
+   "espera": "com 1 entra virada; com 2 desvirada; vira para B ou G"
+  },
+  {
+   "carta": "Gilt-Leaf Palace",
+   "situacao": "entra com um Elfo na mão (revela) e sem Elfo",
+   "espera": "com Elfo revelado entra desvirada; sem Elfo entra virada"
+  },
+  {
+   "carta": "Jungle Hollow",
+   "situacao": "entra",
+   "espera": "entra virada e você ganha 1"
+  },
+  {
+   "carta": "Wirewood Lodge",
+   "situacao": "{G}, vira: alvo um Elfo virado",
+   "espera": "o Elfo desvira; {T} sozinho dá {C}"
+  },
+  {
+   "carta": "Canopy Tactician",
+   "situacao": "no campo com 2 outros Elfos seus; vira",
+   "espera": "os outros Elfos têm +1/+1 (ele não); vira para GGG"
+  },
+  {
+   "carta": "Champions of the Perfect",
+   "situacao": "conjurar exilando um Elfo da mão; depois conjura outra criatura; depois sai do campo",
+   "espera": "sem Elfo para exilar não conjura; cada mágica de criatura sua compra 1; ao sair o card exilado volta à mão (falta no motor)"
+  },
+  {
+   "carta": "Circle of Dreams Druid",
+   "situacao": "com 5 criaturas suas (ela inclusa) vira",
+   "espera": "dá GGGGG"
+  },
+  {
+   "carta": "Dwynen, Gilt-Leaf Daen",
+   "situacao": "ataca junto com 3 outros Elfos",
+   "espera": "ganha 4 de vida (4 Elfos atacando); outros Elfos seus +1/+1; tem alcance"
+  },
+  {
+   "carta": "Elves of Deep Shadow",
+   "situacao": "vira para mana",
+   "espera": "dá B e você leva 1 de dano"
+  },
+  {
+   "carta": "Elvish Champion",
+   "situacao": "no campo; um oponente tem Elfo e Floresta",
+   "espera": "todos os outros Elfos (de qualquer um) têm +1/+1 e caminhada na floresta; seus Elfos não podem ser bloqueados por quem tem Floresta"
+  },
+  {
+   "carta": "Elvish Harbinger",
+   "situacao": "entra",
+   "espera": "pode buscar um Elfo, revela e põe no topo depois de embaralhar; vira para mana de qualquer cor"
+  },
+  {
+   "carta": "Ezuri, Renegade Leader",
+   "situacao": "{G}: alvo outro Elfo; {2}{G}{G}{G}",
+   "espera": "o Elfo regenera (não ele mesmo); seus Elfos +3/+3 e atropelar até o fim do turno"
+  },
+  {
+   "carta": "High Perfect Morcant",
+   "situacao": "outro Elfo seu entra; oponentes com criaturas; depois vira 3 Elfos no seu principal",
+   "espera": "cada oponente põe -1/-1 numa criatura dele; virar 3 Elfos (pode ser ele) prolifera, só como feitiço"
+  },
+  {
+   "carta": "Immaculate Magistrate",
+   "situacao": "vira com 4 Elfos seus",
+   "espera": "alvo criatura recebe 4 marcadores +1/+1"
+  },
+  {
+   "carta": "Lys Alana Huntmaster",
+   "situacao": "você conjura um Elfo; depois uma não-Elfo",
+   "espera": "no Elfo pode criar ficha 1/1 Elf Warrior verde; na outra nada"
+  },
+  {
+   "carta": "Morcant's Loyalist",
+   "situacao": "morre com outro Elfo no seu cemitério",
+   "espera": "o Elfo alvo volta à mão; enquanto vivo, outros Elfos seus +1/+1"
+  },
+  {
+   "carta": "Poison-Tip Archer",
+   "situacao": "outra criatura (qualquer) morre",
+   "espera": "cada oponente perde 1; tem alcance e toque mortífero"
+  },
+  {
+   "carta": "Ruthless Winnower",
+   "situacao": "manutenção de cada jogador",
+   "espera": "aquele jogador sacrifica uma criatura não-Elfo à escolha dele; quem só tem Elfos não sacrifica"
+  },
+  {
+   "carta": "Shaman of the Pack",
+   "situacao": "entra com 3 Elfos seus (ele incluso)",
+   "espera": "oponente alvo perde 3"
+  },
+  {
+   "carta": "Skemfar Shadowsage",
+   "situacao": "entra com 4 Elfos e 1 Goblin seus",
+   "espera": "modo 1: cada oponente perde 4; modo 2: você ganha 4"
+  },
+  {
+   "carta": "Timberwatch Elf",
+   "situacao": "vira com 3 Elfos no campo (2 seus, 1 do oponente)",
+   "espera": "alvo ganha +3/+3 até o fim do turno"
+  },
+  {
+   "carta": "Wirewood Channeler",
+   "situacao": "vira com 5 Elfos no campo (de todos)",
+   "espera": "dá 5 manas de uma cor só"
+  },
+  {
+   "carta": "Wolverine Riders",
+   "situacao": "manutenção de qualquer jogador; depois entra outro Elfo seu 2/3",
+   "espera": "cria ficha 1/1 Elf Warrior sua em cada manutenção; ganha 3 de vida"
+  },
+  {
+   "carta": "Crown of Skemfar",
+   "situacao": "encanta uma criatura com 3 Elfos seus; depois vai ao cemitério",
+   "espera": "criatura +3/+3 e alcance; {2}{G} do cemitério volta à mão"
+  },
+  {
+   "carta": "Elderfang Venom",
+   "situacao": "Elfo seu ataca; Elfo seu morre",
+   "espera": "atacando tem toque mortífero; ao morrer cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Elven Chorus",
+   "situacao": "topo do grimório é criatura; uma criatura sua não-Elfo",
+   "espera": "pode olhar o topo e conjurar a criatura de lá; qualquer criatura sua vira para 1 mana de qualquer cor"
+  }
+ ]
+}
