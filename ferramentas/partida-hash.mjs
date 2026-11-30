@@ -1,6 +1,7 @@
 // ferramentas/partida-hash.mjs — régua de velocidade do motor novo: joga as mesmas partidas de partida-nova.mjs (modo leve)
 // e imprime um hash por partida (cada pergunta: tipo, jogador, opções, resposta, vidas + o resultado final) e o tempo.
 // Uso: node ferramentas/partida-hash.mjs Stangg 40 5 [só=5002,5017]  > antes.txt   (depois diff com o depois)
+// Partida idêntica = mesma linha 'semente hash vencedor turno' (o tempo vem depois do TAB: cut -f1 antes de comparar).
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -14,10 +15,12 @@ const DB = ctx.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const IDX = {}; for (const k of Object.keys(DB.cards)) { IDX[norm(k)] = k; IDX[norm(k.split(' // ')[0])] = k; }
 const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.cards[k]; const p = String(e[F.p] || '').split(' // ')[0]; return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false]; };
-// BUND=pasta: usa o motor empacotado por ferramentas/motor-pacote.mjs (como no site) em vez do Vite SSR
+// BUND=pasta: usa um motor já empacotado (arena.mjs/motor.mjs/modelo.mjs; ex. de outro commit, para comparar);
+// RAIOX_PACOTE=1: empacota o desta pasta (ferramentas/motor-pacote.mjs). Sem nenhum: Vite SSR. NOHASH=1: só o tempo.
 const BUND = process.env.BUND;
-const srv = BUND ? { close: async () => {} } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
-const carrega = async n => BUND ? import(path.resolve(BUND, { '/src/mesa/arena-nova.ts': 'arena.mjs', '/src/motor/index.ts': 'motor.mjs', '/src/mesa/modelo.ts': 'modelo.mjs' }[n])) : srv.ssrLoadModule(n);
+const PAC = !BUND && process.env.RAIOX_PACOTE ? await (await import('./motor-pacote.mjs')).motorPacote() : null;
+const srv = BUND ? { close: async () => {} } : PAC ? { close: PAC.fecha } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
+const carrega = async n => PAC ? PAC : BUND ? import(path.resolve(BUND, { '/src/mesa/arena-nova.ts': 'arena.mjs', '/src/motor/index.ts': 'motor.mjs', '/src/mesa/modelo.ts': 'modelo.mjs' }[n])) : srv.ssrLoadModule(n);
 try {
   const { arenaNova } = await carrega('/src/mesa/arena-nova.ts');
   const { M } = await carrega('/src/motor/index.ts');

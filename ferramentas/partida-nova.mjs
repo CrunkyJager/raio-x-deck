@@ -2,6 +2,7 @@
 // modo leve, o mesmo da Mesa simulada), fora do navegador. Substitui ferramentas/partida.js (motor velho) no CI.
 // Uso: node ferramentas/partida-nova.mjs Stangg 200 5   → "Stangg: x% | Krenko: y% | ... | turno médio t | erros e | ms"
 // Os decks são montados por src/mesa/modelo.ts (monta/parseLista), como a Mesa da página.
+// RAIOX_PACOTE=1 node ferramentas/partida-nova.mjs …  → roda o motor empacotado em vez do Vite SSR (T50)
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,10 +14,12 @@ const DB = ctx.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 const IDX = {}; for (const k of Object.keys(DB.cards)) { IDX[norm(k)] = k; IDX[norm(k.split(' // ')[0])] = k; }
 const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.cards[k]; const p = String(e[F.p] || '').split(' // ')[0]; return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false]; };
-const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
+// RAIOX_PACOTE=1: o motor empacotado (ferramentas/motor-pacote.mjs, como no site; ~13% mais rápido, mesmo resultado)
+const PAC = process.env.RAIOX_PACOTE ? await (await import('./motor-pacote.mjs')).motorPacote() : null;
+const srv = PAC ? { close: PAC.fecha } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 try {
-  const { arenaNova } = await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
-  const { monta, parseLista } = await srv.ssrLoadModule('/src/mesa/modelo.ts');
+  const { arenaNova } = PAC || await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
+  const { monta, parseLista } = PAC || await srv.ssrLoadModule('/src/mesa/modelo.ts');
   const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
   const eu = decks.findIndex(d => d.nome.startsWith(quem)), ordem = JSON.parse(JSON.stringify([decks[eu], ...decks.filter((_, j) => j !== eu)]));
   const nomes = ordem.map(d => d.nome.split(',')[0]);
