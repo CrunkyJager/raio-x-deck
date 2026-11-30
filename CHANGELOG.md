@@ -2,6 +2,17 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.81.0 — 30/11/2026 · Motor velho fora: a Mesa inteira joga no motor próprio
+Testes: check 0 erros · Vitest 788 passaram · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 43.5 | 25.0 | 30.0 | turno 10.3 | erros 0 · motor joga inteiras **1874/1874** · 1ª tela 0,91 MB.
+- A Mesa simulada (200 partidas, trocas, torneio) passa a rodar no motor novo, o mesmo da Mesa ao vivo. O motor velho (motor/engine.js, motor/mesa.js, forge-motor.js) saiu do site e do repositório.
+- 1ª tela: 1,62 MB → 0,91 MB (meta < 1,5 MB alcançada).
+- 112 cartas dos 4 decks de exemplo que o motor novo jogava só como corpo entraram no banco próprio, com casos de teste (lotes A–D). Ainda com regra faltando, marcadas: Blood Moon, Strong Back, Thran Power Suit, Conspicuous Snoop e outras (ver `lacunas-novo.mjs`).
+- Mesa simulada: a coluna "Ele te derruba" volta a contar (no motor novo ficava sempre 0).
+- Motor ~2,5× mais rápido: 1,70 s → 0,69 s por partida, mesmo resultado (lotes de leitura, camadas só quando alguma fonte pode mudar, Coat of Arms com fichas em massa 121 s → 2,7 s). A meta de 150 ms pede cache entre estados: fica para uma tarefa própria.
+- Nova linha de base (motor novo, `ferramentas/ci/base.json`): Stangg 1.5 | Krenko 43.5 | Lathril 25.0 | Edgar 30.0 | turno 10.3. Antes (motor velho) 24.0 | 30.0 | 9.5 | 34.5: o Stangg cai porque agora enfrenta Blood Moon, Umbras e Krenko jogando de verdade.
+- Cartas novas no motor: armadura de umbra (702.89), Blood Moon (305.7), Pain for All (dano da criatura encantada; parcial: sem a Aura no campo não há fonte).
+- CI: `verifica.py` e `raiox-testes` usam `partida-nova.mjs` e `mesa-nova.mjs --humano --x1`; Vitest limitado a 4 workers.
+
 ## v0.80.1 — 30/11/2026 · CI: gabarito de planos volta a rodar
 Testes: mede.js T06 igual à v0.79.0 (109 comandantes · exato 10 · previsto 18 · palpites 24).
 - `ferramentas/gabarito/mede.js` embrulha também a porta de dados (o CI da v0.79.1 e v0.80.0 falhou com "bancoRaiox is not defined"; o site estava certo).

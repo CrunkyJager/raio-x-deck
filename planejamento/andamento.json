@@ -1,1 +1,1 @@
-{"feito": ["T00", "T02", "T01", "T03", "T04", "T05", "T06", "T07", "T08", "T10", "T11", "T12", "T13", "T14", "T15", "T16", "T47", "T48", "T43"], "atual": "T49", "nota": "30/11: v0.79.0 na main; fuzz 1000 consertado (limite por turno em gatilho no conversor RX); T43 fechada; próximo T49"}
+{"feito": ["T00", "T02", "T01", "T03", "T04", "T05", "T06", "T07", "T08", "T10", "T11", "T12", "T13", "T14", "T15", "T16", "T47", "T48", "T43"], "atual": "T49", "nota": "30/11: CI v0.80.1 verde + site conferido; passo 4: Mesa simulada depende do motor velho → perguntar ao Felipe (a)/(b)"}

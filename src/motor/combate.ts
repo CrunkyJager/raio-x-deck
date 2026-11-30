@@ -362,6 +362,8 @@ const letal = (e, b, fonte) => kw(e, fonte, 'toqueMortifero') ? 1 : Math.max(0, 
 
 M.PROC.dano = (e, P, ask) => {
   const C = e.turno.combate, a = e.turno.ativo, golpes: any[] = [];   // {fonte, alvo:{o}|{jog}, q}
+  // montar os golpes só lê o estado (510.1): um lote (mil Goblins atacando com o Coat of Arms = uma contagem, não mil)
+  M.loteSo(() => {
   for (const r of C.atk) {
     if (!emCombate(e, r, a)) continue;
     const at = e.objs[r.id];
@@ -398,6 +400,7 @@ M.PROC.dano = (e, P, ask) => {
       const q = M.poder(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
     }
   }
+  });
   e.proc = null;
   aplicarGolpes(e, golpes);
   // 510.4: na 2ª etapa só causa quem não tinha primeiro ataque/golpe duplo quando a 1ª começou (+ golpe duplo)

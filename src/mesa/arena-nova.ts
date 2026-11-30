@@ -448,7 +448,63 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
 
   // ---------- laço ----------
   let comecou = false;
+  // T49 passo 4: modo leve (Mesa simulada: centenas de partidas) — sem fotos nem lances, só as estatísticas que o
+  // resumo da Mesa usa, no formato do motor velho: st.viu (cartas que passaram pela mão), st.lanc (conjuradas),
+  // st.cmdT (rodada em que o comandante saiu da zona de comando), st.terrT3/terrT5 (terrenos no fim da rodada 3/5),
+  // st.mao (mão no fim), mortoT e quem (quem tirou a última vida: o controlador do objeto que está resolvendo no topo da
+  // pilha; sem pilha, o jogador da vez: dano de combate e gatilhos sem pilha caem no atacante).
+  function rodarLeve() {
+    const st = e.jogs.map(() => ({ viu: new Set<number>(), lanc: {} as Record<number, number>, cmdT: 0, terrT3: 0, terrT5: 0, mortoT: 0 }));
+    const terr = (j: number) => { let c = 0; for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && M.temTipo(e, o, 'Land')) c++; } return c; };
+    const nota = () => {
+      if (e.turno.n !== ultTurno && e.turno.passo !== 'mulligan') {
+        const pos = (e.turno.ativo - e.turno.primeiro + n) % n;
+        if (pos <= ultAtivo || ultAtivo < 0) {
+          if (rodada === 3 || rodada === 5) for (let j = 0; j < n; j++) st[j][rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
+          rodada++;
+        }
+        ultAtivo = pos; ultTurno = e.turno.n;
+      }
+      for (let j = 0; j < n; j++) {
+        const J = e.jogs[j], s = st[j];
+        for (const id of J.zonas.mao) { const i = iDe(e.objs[id]); if (i >= 0) s.viu.add(i); }
+        if (!s.cmdT && J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona !== 'comando')) s.cmdT = rodada;
+        if (J.saiu && !s.mortoT) s.mortoT = rodada;
+      }
+    };
+    const quem: number[] = e.jogs.map(() => 0);
+    const perderVelho = M.perderVida;
+    M.perderVida = (ee: any, j: number, q: number) => {
+      if (ee === e && q > 0) {
+        const topo = e.pilha.length ? e.objs[e.pilha[e.pilha.length - 1]] : null;
+        const k = topo && topo.ctrl != null ? topo.ctrl : e.turno.ativo;
+        quem[j] = k !== j ? k + 1 : 0;   // 1-based como no motor velho (0 = ele mesmo / ninguém)
+      }
+      return perderVelho(ee, j, q);
+    };
+    const logVelho = M.log;
+    M.log = (ee: any, ...p: any[]) => {
+      if (ee !== e || p[1] !== 'conjura') return;
+      const j = idxJog(String(p[0])), i = j >= 0 ? nomeObj(String(p[2]), j) : -1;
+      if (i >= 0) st[j].lanc[i] = (st[j].lanc[i] || 0) + 1;
+    };
+    try {
+      M.avancar(e); nota();
+      while (e.perg && !e.fim) {
+        if (rodada > TMAX) break;
+        M.responder(e, ag(e, e.perg)); nota();
+      }
+    } finally { M.log = logVelho; M.perderVida = perderVelho; }
+    if (rodada === 3 || rodada === 5) for (let j = 0; j < n; j++) st[j][rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
+    if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
+    else { const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'tempo'; }
+    const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
+    return { venc, fim: fimTipo, turno: rodada, ordem, motor: 'novo',
+      P: e.jogs.map((J: any, j: number) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, mortoT: st[j].mortoT || undefined, quem: J.saiu && quem[j] && (J.vida <= 0 || J.zonas.grimorio.length) ? quem[j] : undefined,   // grimório vazio com vida: ninguém derrubou
+        st: { ...st[j], viu: [...st[j].viu], mao: J.zonas.mao.map((id: number) => iDe(e.objs[id])).filter((i: number) => i >= 0) } })) };
+  }
   function rodar() {
+    if (cfg.leve) return rodarLeve();
     gancho();
     try {
       if (!comecou) { comecou = true; foto(-1); M.avancar(e); despeja(); }

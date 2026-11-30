@@ -4,9 +4,5 @@
 export {};
 declare global {
   interface Window { [nome: string]: any }
-  // motor/engine.js (global, carregado antes pelo index.html)
-  function norm(s: string): string;
-  function parseLista(txt: string): any;
-  function modelo(r: any): any;
-  function monta(itens: any, achar: any, cmdEsc?: any): any;
+  // T49 passo 4: o motor/engine.js saiu; norm, parseLista, modelo e monta estão em src/mesa/modelo.ts.
 }

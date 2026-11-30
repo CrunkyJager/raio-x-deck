@@ -1,0 +1,153 @@
+{
+ "bloco": "lote-cartas-b",
+ "por": "adepto-cartas-b",
+ "em": "2026-11-30",
+ "nota": "T49 passo 4: Goblins e cartas de modificadas (lote b)",
+ "casos": [
+  {
+   "carta": "Royal Treatment",
+   "situacao": "alvo uma criatura sua 2/2 em resposta a remoção",
+   "espera": "ganha antimagia até o fim do turno; Papel Real anexado: fica 3/3 com resguardo {1}"
+  },
+  {
+   "carta": "Silkguard",
+   "situacao": "X=2 com 3 criaturas suas, uma já equipada",
+   "espera": "+1/+1 em 2 alvos; a equipada, as que ganharam marcador e suas Auras/Equipamentos ganham antimagia até o fim do turno"
+  },
+  {
+   "carta": "Staff of Domination",
+   "situacao": "com 7 de mana",
+   "espera": "{5},vira: compra 1; {1}: desvira o Staff; {4},vira: vira uma criatura alvo"
+  },
+  {
+   "carta": "Sting, the Glinting Dagger",
+   "situacao": "equipada numa 2/2 virada; começo do combate",
+   "espera": "fica 3/3 com pressa e desvira no início de cada combate (primeiro ataque contra Goblin/Orc: falta)"
+  },
+  {
+   "carta": "Thornbite Staff",
+   "situacao": "um Xamã seu entra; depois uma criatura morre",
+   "espera": "pode anexar no Xamã sem pagar equipar; ele ganha {2},vira: 1 de dano a qualquer alvo; quando uma criatura morre, desvira"
+  },
+  {
+   "carta": "Thousand-Year Elixir",
+   "situacao": "{1},vira com uma criatura virada",
+   "espera": "desvira a criatura (ativar como se tivesse pressa: falta)"
+  },
+  {
+   "carta": "Arena of Glory",
+   "situacao": "entra sem Montanha; depois com Montanha; exercer",
+   "espera": "sem Montanha entra virada; com Montanha desvirada; {R},vira,exercer dá RR e não desvira no próximo turno"
+  },
+  {
+   "carta": "Three Tree City",
+   "situacao": "entra escolhendo Goblin, com 4 Goblins seus; {2},vira",
+   "espera": "escolhe uma cor e dá 4 manas dela; vira sozinha dá {C}"
+  },
+  {
+   "carta": "Battle Cry Goblin",
+   "situacao": "ataca junto com criaturas de poder total 6; e com total 4",
+   "espera": "com 6 cria um Goblin 1/1 virado e atacando; com 4 não; {1}{R}: Goblins seus +1/+0 e pressa"
+  },
+  {
+   "carta": "Conspicuous Snoop",
+   "situacao": "topo do grimório é um Goblin; depois é um terreno",
+   "espera": "pode conjurar o Goblin do topo; o terreno não (ganhar as habilidades ativadas do topo: falta)"
+  },
+  {
+   "carta": "Gempalm Incinerator",
+   "situacao": "cicla com 3 Goblins no campo (de qualquer jogador)",
+   "espera": "compra 1; pode causar 3 de dano a uma criatura alvo"
+  },
+  {
+   "carta": "Goblin King",
+   "situacao": "no campo com um Goblin do oponente; oponente tem Montanha",
+   "espera": "todos os outros Goblins têm +1/+1 e caminhada na montanha; ele não"
+  },
+  {
+   "carta": "Goblin Lackey",
+   "situacao": "causa dano a um jogador; mão com Goblin Recruiter e Blood Moon",
+   "espera": "pode pôr o Recruiter no campo (não a Blood Moon)"
+  },
+  {
+   "carta": "Goblin Piledriver",
+   "situacao": "ataca com 3 outros Goblins",
+   "espera": "fica 7/2 até o fim do turno; proteção contra azul"
+  },
+  {
+   "carta": "Goblin Recruiter",
+   "situacao": "entra com 5 Goblins no grimório",
+   "espera": "busca quantos Goblins quiser e põe no topo; o resto embaralhado embaixo deles"
+  },
+  {
+   "carta": "Goblin Ringleader",
+   "situacao": "entra; topo com 2 Goblins e 2 outras",
+   "espera": "os 2 Goblins vão à mão; as outras ao fundo; tem pressa"
+  },
+  {
+   "carta": "Goblin Trashmaster",
+   "situacao": "sacrifica um Goblin mirando um artefato",
+   "espera": "destrói o artefato; outros Goblins seus +1/+1"
+  },
+  {
+   "carta": "Grenzo, Havoc Raiser",
+   "situacao": "criatura sua causa dano de combate a um oponente",
+   "espera": "escolhe: incitar uma criatura dele, ou exilar o topo dele e poder conjurar até o fim do turno"
+  },
+  {
+   "carta": "Hobgoblin Bandit Lord",
+   "situacao": "entraram 3 Goblins seus neste turno; {R},vira",
+   "espera": "3 de dano a qualquer alvo; outros Goblins seus +1/+1"
+  },
+  {
+   "carta": "Kiki-Jiki, Mirror Breaker",
+   "situacao": "vira mirando uma criatura não lendária sua",
+   "espera": "ficha cópia com pressa; sacrificada no início da próxima etapa final; não mira criatura lendária"
+  },
+  {
+   "carta": "Muxus, Goblin Grandee",
+   "situacao": "entra com 6 do topo: 3 criaturas Goblin de vm ≤5, 1 de vm 6 e 2 terrenos; depois ataca com 4 outros Goblins",
+   "espera": "as 3 vão ao campo, o resto ao fundo; no ataque fica 8/8"
+  },
+  {
+   "carta": "Rundvelt Hordemaster",
+   "situacao": "um Goblin seu morre; topo é um Goblin criatura",
+   "espera": "exila o topo e pode conjurá-lo até o fim do seu próximo turno; se não for Goblin criatura não conjura"
+  },
+  {
+   "carta": "Warren Instigator",
+   "situacao": "causa dano de combate a um oponente (golpe duplo)",
+   "espera": "dispara duas vezes: pode pôr um Goblin criatura da mão no campo a cada uma"
+  },
+  {
+   "carta": "Blood Moon",
+   "situacao": "oponente com terrenos não básicos",
+   "espera": "os não básicos viram Montanha e só dão {R} (as outras habilidades saem); básicos não mudam"
+  },
+  {
+   "carta": "Boggart Shenanigans",
+   "situacao": "outro Goblin seu morre (ficha também)",
+   "espera": "pode causar 1 de dano a um jogador ou planeswalker alvo"
+  },
+  {
+   "carta": "Raid Bombardment",
+   "situacao": "atacam uma 2/2 e uma 4/4 suas",
+   "espera": "só a 2/2 dispara: 1 de dano no jogador atacado"
+  },
+  {
+   "carta": "Massive Raid",
+   "situacao": "com 5 criaturas suas",
+   "espera": "5 de dano a qualquer alvo"
+  },
+  {
+   "carta": "Goblin Grenade",
+   "situacao": "sem Goblin; com Goblin",
+   "espera": "sem Goblin não conjura; sacrifica um Goblin e causa 5 a qualquer alvo"
+  },
+  {
+   "carta": "Goblin War Strike",
+   "situacao": "com 4 Goblins seus",
+   "espera": "4 de dano a um jogador ou planeswalker alvo"
+  }
+ ]
+}
