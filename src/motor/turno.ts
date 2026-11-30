@@ -19,17 +19,28 @@ M.faseExtra = (e, fase, chave) => {
 
 // ---------- laço ----------
 // parar(e) opcional: para antes de cada volta do laço quando der verdadeiro (testes, "jogar até a etapa X")
-M.avancar = (e, parar) => {
+// T49 p4: depois de um passar puro (117.3d: só a prioridade anda) o estado é o mesmo da última checagem, que não achou
+// nada: as ABE e os gatilhos dariam o mesmo; conta a verificação (e.nAcao) e segue. soPassou vem do M.responder.
+M.avancar = (e, parar, soPassou = false) => {
+  if (!soPassou) M.loteMesmo(e, false);
   while (!e.perg && !e.fim) {
     if (parar && parar(e)) break;
     const T = e.turno;
-    if (T.passo === 'mulligan') { passoMulligan(e); continue; }
-    if (!T.feito) { T.feito = true; T.prio = null; acaoDoTurno(e); if (e.perg || e.fim) break; }
-    M.abe(e); if (e.perg || e.fim) break;                            // CR 117.5: ações de estado antes da prioridade
-    if (M.porGatilhos(e)) { if (e.perg || e.fim) break; continue; }  // CR 603.3b: gatilhos na pilha, depois as ABE de novo
+    if (T.passo === 'mulligan') { M.loteMesmo(e, false); passoMulligan(e); soPassou = false; continue; }
+    if (!T.feito) { M.loteMesmo(e, false); soPassou = false; T.feito = true; T.prio = null; acaoDoTurno(e); if (e.perg || e.fim) break; }
+    if (soPassou && !(e.pend && e.pend.length)) { e.nAcao = (e.nAcao || 0) + 1; e.lote = []; }
+    else {
+      M.loteMesmo(e, false);
+      M.abe(e); if (e.perg || e.fim) break;                            // CR 117.5: ações de estado antes da prioridade
+      if (M.porGatilhos(e)) { if (e.perg || e.fim) break; continue; }  // CR 603.3b: gatilhos na pilha, depois as ABE de novo
+      M.loteMesmo(e, true);                                            // daqui até a próxima mudança as leituras do lote valem (estado.ts)
+    }
+    soPassou = false;
     if ((M.temPrioridadeNoPasso(T.passo) || (T.passo === 'limpeza' && e.pilha.length)) && !(T.prio && T.prio.acabou)) {
       const r = M.passoPrioridade(e);
+      if (r !== 'passou' && r !== 'perg') M.loteMesmo(e, false);
       if (r === 'fim') T.prio.acabou = true;
+      if (r === 'passou') soPassou = true;
       if (r !== 'fim') continue;
     }
     proximoPasso(e);
@@ -42,9 +53,11 @@ M.responder = (e, k, parar) => {
   if (!p) throw new Error('não há pergunta');
   if (!(k >= 0 && k < p.ops.length)) throw new Error(`resposta fora das opções (${p.tipo}): ${k}`);
   e.perg = null;
+  const passou = p.tipo === 'acao' && p.ops[k].a === 'passar' && !p.proc;
+  if (!passou) M.loteMesmo(e, false);
   if (p.proc) M.continuarProc(e, k);
   else RESP[p.tipo](e, p, p.ops[k]);
-  return M.avancar(e, parar);
+  return M.avancar(e, parar, passou);
 };
 
 // joga até o fim com agentes {j: (e, perg) => índice}

@@ -151,8 +151,17 @@ M.tiposNoTexto = (e, o) => {
 let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
   if (PARCIAL && PARCIAL.o === o) return PARCIAL.d;
+  if (o.zona !== 'campo') { const d = M.dadoBase(e, o); return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d; }
+  // T49 p4: dentro do M.lote (estado parado) a leitura de topo (sem camada em montagem) é guardada por objeto
+  if (LOTE_D && !lendoTipo && !lendoCamada && !perdendo && !KW_PARC) {
+    let d = LOTE_D.get(o);
+    if (d === undefined) LOTE_D.set(o, d = dadoCampo(e, o));
+    return d;
+  }
+  return dadoCampo(e, o);
+};
+function dadoCampo(e, o) {
   let d = M.dadoBase(e, o);
-  if (o.zona !== 'campo') return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d;
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
   if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
@@ -214,7 +223,7 @@ M.dadoDe = (e, o) => {
   if (o.concedida && o.anexo) d = comoAura(d);   // 702.103b: concedida = Aura, não criatura
   if (e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && M.ehPortador(e, o)) d = misto(d, ANEL_LEND);   // 701.54c: o Portador do Anel é lendário
   return d;
-};
+}
 // ---- perder todas as habilidades (CR 613.1f, camada 6) ----
 // Fontes: o.anim {semHab, tE, src} (efeito de resolução preso ao objeto: Tishana's Tidebinder "enquanto esta criatura
 // estiver no campo") e a estática 'continuo' {tiraTudo} (Poppet Factory: "fichas de criatura suas perdem todas as
@@ -501,6 +510,7 @@ function substCemiterio(e, o, opc: any = {}): any {
   return null;
 }
 M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = null, conjDe = null, anim = null, pos = null, ask = null, efeito = false, sac = false, clone = null, conjurada = false, conc = null, baixo = null }: any = {}) => {   // baixo: entra virada para baixo (708.4, metamorfose 702.37c)   // sac: sacrifício (701.21), vai no evento
+  SALVO_OK = null; SALVO = null;   // T49 p4: mexeu no estado, o lote guardado não vale
   const o = e.objs[id];
   if (o.copia && zona !== 'pilha') {                                // cópia de mágica fora da pilha deixa de existir (704.5e)
     const l = M.listaDe(e, o), k = l.lastIndexOf(id); if (k >= 0) l.splice(k, 1);
@@ -931,7 +941,7 @@ M.subirVelocidade = (e, j) => {
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
 M.ligarMotores = e => {
-  for (const J of e.jogs) if (!J.saiu && !J.vel && e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores'))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
+  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
 };
 // quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
 function fontesCont(e): Idx & { l: [any, any][] } {
@@ -995,8 +1005,21 @@ function somaTemp(temp: any[]) {
 // só depende da fonte (ctx = controlador e a própria fonte, lida sem camadas). Sem isso, mil fichas de Goblin com o
 // Coat of Arms custavam mil contagens de mil a cada leitura do campo — O(n²) por passo (fuzz semente 1022, Krenko +
 // Staff of Domination). Fora do lote nada é guardado.
+// T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
 let LOTE: Map<any, Map<string, number>> | null = null;
-M.lote = fn => { if (LOTE) return fn(); LOTE = new Map(); try { return fn(); } finally { LOTE = null; } };
+let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null;
+// SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
+let SALVO: any = null, SALVO_OK: any = null;
+const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
+M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
+M.lote = fn => {
+  if (LOTE) return fn();
+  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; }
+  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); }
+  const ok = SALVO_OK;
+  try { return fn(); } finally { SALVO = ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }
+};
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
 function qtdCamada(e, s, q, F, ctx, o) {
@@ -1010,6 +1033,14 @@ function qtdCamada(e, s, q, F, ctx, o) {
 // lote: objetos que acabaram de sair do campo (LKI, CR 603.10a) — continuam valendo como fonte para quem olha para trás
 function camadas(e, o, lote?: any[]) {
   if (lendoCamada || o.zona !== 'campo') return NADA;
+  if (LOTE_C && !(lote && lote.length) && !lendoTipo && !perdendo && !KW_PARC && !PARCIAL) {
+    let c = LOTE_C.get(o);
+    if (c === undefined) LOTE_C.set(o, c = camadas0(e, o));
+    return c;
+  }
+  return camadas0(e, o, lote);
+}
+function camadas0(e, o, lote?: any[]) {
   const FC = fontesCont(e), temp = e.temp || [];
   let fontes: [any, any][] = FC.l;
   const fora = fontesFora(e);
@@ -1489,7 +1520,7 @@ M.bencao = (e, j, este?) => {
   const meus = e.campo.filter(id => e.objs[id].ctrl === j);
   if (meus.length < 10) return false;
   const x = este !== undefined && e.objs[este];
-  if (meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender'))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
+  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
   return !!J.bencao;
 };
 const PALAVRA: Record<string, (e, ctx) => boolean> = {
