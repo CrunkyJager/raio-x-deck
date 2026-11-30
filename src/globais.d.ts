@@ -4,9 +4,7 @@
 export {};
 declare global {
   interface Window { [nome: string]: any }
-  // motor/engine.js (global, carregado antes pelo index.html)
+  // motor/engine.js (global, carregado antes pelo index.html): só o montar.ts ainda usa o norm daqui.
+  // A Mesa (parseLista, modelo, monta) passou para src/mesa/modelo.ts no T49 passo 4.
   function norm(s: string): string;
-  function parseLista(txt: string): any;
-  function modelo(r: any): any;
-  function monta(itens: any, achar: any, cmdEsc?: any): any;
 }
