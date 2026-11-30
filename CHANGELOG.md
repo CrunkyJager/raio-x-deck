@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.80.1 — 30/11/2026 · CI: gabarito de planos volta a rodar
+Testes: mede.js T06 igual à v0.79.0 (109 comandantes · exato 10 · previsto 18 · palpites 24).
+- `ferramentas/gabarito/mede.js` embrulha também a porta de dados (o CI da v0.79.1 e v0.80.0 falhou com "bancoRaiox is not defined"; o site estava certo).
+
 ## v0.80.0 — 30/11/2026 · Site 7× mais leve: o banco de cartas vem por cor
 Testes: check 0 erros · Vitest 798 passaram · partida igual à linha de base (24.0 | 30.0 | 9.5 | 34.5 | turno 9.0 | erros 0) · site no Chrome headless: Krenko em Resumo/Trocas/Análise/Montar/Mesa com texto idêntico ao da v0.79.1, 0 erros.
 - 1ª tela: 11,6 MB → 1,62 MB. O banco (cartas, sinergia, papéis, preços) foi partido por identidade de cor (`db/`, gerado no build); a análise baixa só as cores do deck. O Montar baixa o resto quando você busca.
