@@ -13,6 +13,7 @@ const A = classicos.reduce((s, f) => s + tam(raiz + f), 0);
 const dist = readFileSync(raiz + 'dist/index.html', 'utf8');
 const ent = [...dist.matchAll(/<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="(?:modulepreload|stylesheet)"[^>]*href)="\/?([^"?]+)/g)].map(m => m[1]).filter(f => f.startsWith('assets/'));
 const B = ent.reduce((s, f) => s + tam(raiz + 'dist/' + f), 0) + Buffer.byteLength(dist);
+const I = tam(raiz + 'dist/db/indice.json');   // T49: a análise espera o índice de nomes antes da 1ª tela
 const mb = n => (n / 1048576).toFixed(2);
 if (process.argv.includes('-v')) for (const f of classicos) console.log(mb(tam(raiz + f)).padStart(7), f);
-console.log(`carga 1ª tela: ${mb(A + B)} MB (clássicos ${mb(A)} + bundle ${mb(B)}; meta T49 < 1.50)`);
+console.log(`carga 1ª tela: ${mb(A + B + I)} MB (clássicos ${mb(A)} + bundle ${mb(B)} + índice ${mb(I)}; meta T49 < 1.50)`);

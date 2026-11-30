@@ -5,7 +5,7 @@
 import type { RaioX, Carta, Analise } from '../analise/analise';
 import { mount, flushSync } from 'svelte';
 import Montar from '../telas/montar/Montar.svelte';
-import { papelIA } from '../dados/porta';
+import { papelIA, temCores, carregarCores } from '../dados/porta';
 type Dic<T = any> = Record<string, T>;
 type Campo = HTMLInputElement;   // input, select ou textarea: aqui só se lê e escreve o value
 /** um deck salvo: comandantes, cartas (nome → cópias), alvo (bracket e orçamento) e o estado da montagem guiada */
@@ -44,12 +44,17 @@ const total = () => D().cmds.length + Object.values(D().cartas).reduce((s, q) =>
 
 // ---------- índice leve para a busca ----------
 let IX: Item[] | null = null;
+let baixando = false;
 function indice() {
   if (IX) return IX;
+  // T49: sem o cards-db.js no index, a busca do Montar precisa de todas as cores; baixa uma vez e redesenha
+  const tudo = temCores('WUBRG');
+  if (!tudo && !baixando) { baixando = true; carregarCores('WUBRG').then(() => { R.aplicaMyp && R.aplicaMyp(); IX = null; desenha(); }); }
   const F: Dic<number> = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i]));
   const pt: Dic<string[]> = {}; for (const [k, en] of Object.entries<string>(R.PTIDX || {})) (pt[en] = pt[en] || []).push(k);
-  IX = Object.keys(DB.cards).map(n => { const e = DB.cards[n]; return { n, k: norm(n), pt: (pt[n] || []).join(' '), t: e[F.t], ci: e[F.ci], v: e[F.v], r: e[F.r] || 1e6, ban: !!e[F.ban] }; });
-  return IX;
+  const ix: Item[] = Object.keys(DB.cards).map(n => { const e = DB.cards[n]; return { n, k: norm(n), pt: (pt[n] || []).join(' '), t: e[F.t], ci: e[F.ci], v: e[F.v], r: e[F.r] || 1e6, ban: !!e[F.ban] }; });
+  if (tudo) IX = ix;
+  return ix;
 }
 const ROLEC = new Map<string, Set<string>>();
 const papeis = (n: string) => { if (!ROLEC.has(n)) ROLEC.set(n, rolesOf(C(n))); return ROLEC.get(n)!; };
@@ -203,7 +208,7 @@ const G = (() => {
     if (TIPOS_CRI) return TIPOS_CRI;
     const s = new Set<string>();
     for (const x of indice()) if (/Creature/.test(x.t)) for (const t of R.subtypes(C(x.n))) if (t.length > 2) s.add(t);
-    TIPOS_CRI = s; return s;
+    if (IX) TIPOS_CRI = s; return s;
   }
   const PLURAL: Dic<string> = { Elf: 'Elves', Dwarf: 'Dwarves', Wolf: 'Wolves', Werewolf: 'Werewolves', Fungus: 'Fungi', Sphinx: 'Sphinxes', Fox: 'Foxes', Ox: 'Oxen', Mouse: 'Mice', Octopus: 'Octopuses', Djinn: 'Djinn', Leech: 'Leeches', Witch: 'Witches', Lynx: 'Lynxes', Phoenix: 'Phoenixes', Thief: 'Thieves' };
   function triboDe(c: Carta) {
@@ -229,8 +234,9 @@ const G = (() => {
   let CMDS: { n: string; k: string; pt: string; ci: string; r: number; usd: number }[] | null = null;
   function comandantes() {
     if (CMDS) return CMDS;
-    CMDS = indice().filter(x => !x.ban && canBeCommander(C(x.n))).map(x => ({ n: x.n, k: x.k, pt: x.pt, ci: ordena(x.ci || ''), r: x.r, usd: C(x.n).usd || 0 }));
-    return CMDS;
+    const l = indice().filter(x => !x.ban && canBeCommander(C(x.n))).map(x => ({ n: x.n, k: x.k, pt: x.pt, ci: ordena(x.ci || ''), r: x.r, usd: C(x.n).usd || 0 }));
+    if (IX) CMDS = l;   // T49: só guarda com o banco inteiro (IX completo)
+    return l;
   }
 
   // ---------- passo 1: cores e comandante ----------

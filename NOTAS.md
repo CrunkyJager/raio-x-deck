@@ -26,7 +26,8 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 ## Arquitetura de jogo e site leve (T49, 30/11/2026, pedido do usuário)
 Plano em `planejamento/t49-plano.md` (7 passos). Régua: `node ferramentas/ci/carga.mjs` (1ª tela 11,60 MB em 30/11; meta < 1,50), também no `raiox-testes`.
 - Passo 2 feito: **porta única dos dados** `src/dados/porta.ts` (`bancoRaiox`, `papelIA`, `papeisIA`, `sinergia`, `precosMyp`, `exemplos`, `oponentesEdhrec`). Nenhuma tela lê `window.CARD_DB/PAPEIS_IA/SINERGIA/PRECOS_MYP/EXEMPLOS/OPONENTES_EDHREC` direto; por enquanto a porta lê esses globais.
-- Próximo (passo 3): pedaços do banco por identidade de cor em `public/db/` + índice de nomes; os scripts grandes saem do index.
+- Passo 3 feito (v0.80.0): `ferramentas/db/pedacos.mjs` (predev/prebuild) gera `db/indice.json` (nome → identidade) + `db/<WUBRG|C>.json`; cards-db/sinergia/papéis/preços saíram do index. `porta.ts`: `carregarIndice`, `carregarCores(ident)`, `temCores`; o `run()` da análise espera os pedaços do deck; o Montar baixa todas as cores na 1ª busca (caches só com o índice completo). Os .js grandes continuam no repo para testes/ferramentas.
+- Próximo (passo 4): motor velho fora.
 
 ## Bracket, orçamento e reais (18/11/2026)
 - Todo preço aparece em reais. A base guarda dólar (Scryfall); `brl()`/`brlTxt()` em `analise.js` convertem pela cotação do dia (AwesomeAPI `economia.awesomeapi.com.br`, guardada 12 h no localStorage). Reserva: R$ 5,56 (11/11/2026). É conversão do preço americano, não preço de loja brasileira (LigaMagic costuma ser diferente).
