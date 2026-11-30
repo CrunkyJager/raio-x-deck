@@ -7710,6 +7710,17 @@ caso('603.2', "Firebender Ascension: o atacar de uma criatura sua dispara uma ha
   }
 });
 
+caso('603.3b', "Firebender Ascension na outra ordem de campo: o agente põe o gatilho que copia por cima, então a habilidade ainda está na pilha (707.10)", () => {
+  for (const ordem of [0, 1]) {
+    const L: any[] = [[0, 'Firebender Ascension', { obj: {} }], [0, 'Audacious Thief']]; if (ordem) L.reverse();
+    const e = combate(L);
+    const fa = objN(e, 0, 'Firebender Ascension'), th = objN(e, 0, 'Audacious Thief'); fa.marc.quest = 3; th.doente = false;
+    const m0 = e.jogs[0].zonas.mao.length;
+    ate(e, 'atacar'); atacaCom(e, th, { jog: 1 }); fecha(e, 'atacar'); resolveCom(e);
+    igual(e.jogs[0].zonas.mao.length - m0, 2, 'copiou: compra 2 (ordem ' + ordem + ')');
+  }
+});
+
 // ---------- rodar ----------
 // a carta que falta no banco é anotada pelo Proxy; o caso que pediu alguma pula (mesmo que tenha passado ou falhado
 // por causa dela) e o aviso diz quais escrever. Sem falta, erro é erro.

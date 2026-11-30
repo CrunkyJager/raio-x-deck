@@ -1265,7 +1265,8 @@ const H = {
   // controlada por quem copiou, com os mesmos alvos/modos/X; novoAlvo = "you may choose new targets for the copy".
   // Copiar não é ativar (602.1): não dispara "whenever you activate", não paga custo de novo.
   // doEvento (sem em): "copy that ability" — a habilidade desencadeada cujo disparo é o evento (disparaAtacando: Firebender
-  // Ascension). Simplificação: se ela já saiu da pilha, não há o que copiar.
+  // Ascension). Se ela já saiu da pilha, não há o que copiar (707.10: copia o objeto na pilha) — pela regra, não é
+  // simplificação: o gatilho que copia dispara quando a habilidade vai à pilha, então fica por cima dela (caso 603.3b).
   copiarHabilidade: {
     campos: ['novoAlvo', 'doEvento'],
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,
