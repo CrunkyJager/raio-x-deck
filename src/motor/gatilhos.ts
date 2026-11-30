@@ -293,7 +293,8 @@ M.evento = (e, ev) => {
   }
   if (ev.ev === 'conjura' && e.objs[ev.id]) fontes.push(e.objs[ev.id]);                 // "quando você conjura este"
   for (const o of noCemiterio(e)) fontes.push(o);                                       // gatilhos que valem no cemitério
-  for (const F of fontes) {
+  // a varredura só lê o campo (pend/lim/disp não mudam camadas): um lote só para ela (mil fichas = uma contagem do Coat of Arms)
+  if (M.loteSo(() => { for (const F of fontes) {
     const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined), dgat = M.dadoDe(e, F).gat || [], nb = dgat.length;
     // o pendente guarda só o índice quando o gatilho é o impresso (M.gatilhoDe relê a carta); o dado mudado no campo
     // (nível de Classe, animar, tipo dado) leva o texto, senão o índice apontaria para outra habilidade
@@ -329,7 +330,7 @@ M.evento = (e, ev) => {
         if (n > LACO) {
           T.sigs = T.sigs || {}; const S = T.sigs[ch] = T.sigs[ch] || {}, a = assinatura(e);
           const fim = S[a] ? 'laço obrigatório (104.4b): ' : n > TETO ? 'laço sem fim (104.4b, ' + TETO + ' disparos): ' : '';
-          if (fim) { e.fim = e.fim || { vencedor: null, motivo: fim + F.n }; M.log(e, 'laço obrigatório:', F.n); return; }
+          if (fim) { e.fim = e.fim || { vencedor: null, motivo: fim + F.n }; M.log(e, 'laço obrigatório:', F.n); return true; }
           S[a] = 1;
         } }
       const vezes = 1 + extras(e, F, g, ev);
@@ -338,7 +339,7 @@ M.evento = (e, ev) => {
       if (tag !== undefined) atacando.push({ F, tag });
       for (let v = 0; v < vezes; v++) e.pend.push({ ...(tag !== undefined ? { tag } : {}), fonte: F.id, ts: F.ts, ctrl: F.ctrl, k, acao: e.nAcao, ...dada, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined, ...(g.grupo && SAIDA.has(g.ev) && ev.snap ? { loteP: [M.poder(e, ev.snap)] } : {}), ...(ev.ev === 'moeGrupo' ? { n: ev.ids.filter(id => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl) && (!g.quem || bate(e, e.objs[id], g.quem, { voce: F.ctrl, este: F.id }))).length } : {}) } });   // "that many": só as do lote que batem
     }
-  }
+  } return false; })) return;
   for (const { F, tag } of atacando) M.evento(e, { ev: 'disparaAtacando', id: F.id, ts: F.ts, j: F.ctrl, tag });   // Firebender Ascension: "that ability" = o pendente com esta tag
   atrasados(e, ev);
   temporarios(e, ev);
@@ -387,14 +388,14 @@ M.evento = (e, ev) => {
     // se a que entrou já saiu, vale o último P/R conhecido, guardado aqui em ev.evo).
     // soulbond (CR 702.95a), a outra metade: outra criatura entra sob o seu controle → cada soulbond seu sem par pode parear com ela
     const fSb = M.temTipo(e, F, 'Creature') && !M.parDe(e, F);
-    if (M.temTipo(e, F, 'Creature')) for (const id of e.campo) {
+    if (M.temTipo(e, F, 'Creature')) M.loteSo(() => { for (const id of e.campo) {   // só lê (pend): um lote
       const X = e.objs[id]; if (!X || X.id === F.id || X.ctrl !== F.ctrl || !M.temTipo(e, X, 'Creature')) continue;
       const kws = M.kwDe(e, X);
       if (fSb && !M.parDe(e, X) && kws.some(x => x.k === 'soulbond')) e.pend.push({ fonte: X.id, ts: X.ts, ctrl: X.ctrl, k: 'soulbond', g: SOULBOND_OUTRA, n: X.n, ficha: X.ficha || null, lki: M.lkiDe(e, X), ev: { ...ev, snap: undefined } });
       const n = kws.filter(x => x.k === 'evoluir').length; if (!n) continue;
       if (!(M.poder(e, F) > M.poder(e, X) || M.resistencia(e, F) > M.resistencia(e, X))) continue;
       for (let v = 0; v < n * (1 + extras(e, X, EVOLUIR, ev)); v++) e.pend.push({ fonte: X.id, ts: X.ts, ctrl: X.ctrl, k: 'evoluir', g: EVOLUIR, n: X.n, ficha: X.ficha || null, lki: M.lkiDe(e, X), ev: { ...ev, snap: undefined, evo: { ts: F.ts, p: M.poder(e, F), r: M.resistencia(e, F) } } });
-    }
+    } });
     // soulbond (CR 702.95a): "você pode parear esta com outra criatura sua não pareada quando uma das duas entra": a que
     // entra com soulbond, sem par → escolhe ao resolver (a outra metade está no laço do evoluir, acima)
     if (M.temTipo(e, F, 'Creature') && M.kwDe(e, F).some(x => x.k === 'soulbond') && !M.parDe(e, F))

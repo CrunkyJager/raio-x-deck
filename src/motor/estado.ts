@@ -1020,6 +1020,12 @@ M.lote = fn => {
   const ok = SALVO_OK;
   try { return fn(); } finally { SALVO = ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }
 };
+// lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
+M.loteSo = fn => {
+  if (LOTE) return fn();
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; }
+};
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
 function qtdCamada(e, s, q, F, ctx, o) {
