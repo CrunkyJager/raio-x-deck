@@ -16,11 +16,14 @@ for (const f of ['cards-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSyn
 const AN = path.join(raiz, 'src', 'analise', 'analise.ts'), BA = path.join(raiz, 'src', 'analise', 'banco.ts');
 const ts = require('typescript');
 const semModulo = f => ts.transpileModule(fs.readFileSync(f, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
-  .replace(/^import .*$/mg, '').replace(/^export \{\};.*$/mg, '').replace(/^export (interface|type|const|function|let) /mg, '$1 ');
+  .replace(/^import .*$/mg, '').replace(/^export \{\};.*$/mg, '').replace(/^export (interface|type|const|async function|function|let) /mg, '$1 ');
 const CART = path.join(raiz, 'banco', 'cartas'), BANCO = {};
 for (const f of fs.readdirSync(CART)) if (f.endsWith('.json')) { const c = JSON.parse(fs.readFileSync(path.join(CART, f), 'utf8')); BANCO[c.n] = c; }
 ctx.__BANCO = BANCO;
-vm.runInContext('(function () {\nconst bancoProprio = () => window.__BANCO;\n' + semModulo(BA) + '\n' + semModulo(AN) + '\nwindow.__R = { planoDe, themesOf, C };\n})();', ctx, { filename: AN });
+// T49: analise.ts lê os dados pela porta (src/dados/porta.ts); com o CARD_DB no contexto a porta usa o global
+const PO = path.join(raiz, 'src', 'dados', 'porta.ts'), NOMES_PO = 'bancoRaiox, papelIA, papeisIA, precosMyp, sinergia: sinergiaDb, carregarIndice, carregarCores, temCores, nomesDoBanco, identidadeDe';
+const porta = 'const { ' + NOMES_PO + ' } = (function () {\n' + semModulo(PO) + '\nreturn { ' + NOMES_PO.replace(': sinergiaDb', '') + ' };\n})();\n';
+vm.runInContext('(function () {\nconst bancoProprio = () => window.__BANCO;\n' + porta + semModulo(BA) + '\n' + semModulo(AN).replace(/^await carregarIndice\(\);.*$/m, '') + '\nwindow.__R = { planoDe, themesOf, C };\n})();', ctx, { filename: AN });
 const { planoDe, themesOf, C } = ctx.__R;
 
 // o que o sistema de hoje sabe dizer → número do plano (planos.md v3). Suposição da T06, documentada no relatório.
