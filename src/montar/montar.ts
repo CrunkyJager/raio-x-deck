@@ -5,6 +5,7 @@
 import type { RaioX, Carta, Analise } from '../analise/analise';
 import { mount, flushSync } from 'svelte';
 import Montar from '../telas/montar/Montar.svelte';
+import { papelIA } from '../dados/porta';
 type Dic<T = any> = Record<string, T>;
 type Campo = HTMLInputElement;   // input, select ou textarea: aqui só se lê e escreve o value
 /** um deck salvo: comandantes, cartas (nome → cópias), alvo (bracket e orçamento) e o estado da montagem guiada */
@@ -531,7 +532,7 @@ const G = (() => {
     const extra = !falta && k !== 'lands' && E.vagasSpells > 0; if (extra) falta = E.vagasSpells;
     const lista = sugestoes(k, E, P3.pag);
     const bas = k === 'lands' ? planoBasicos(E) : [];
-    const sugs = lista.map(s => ({ ...s, ia: window.PAPEIS_IA && window.PAPEIS_IA[s.c.name], pq: porque(s, k, E) }));
+    const sugs = lista.map(s => ({ ...s, ia: papelIA(s.c.name), pq: porque(s, k, E) }));
     const filtros = [E.d.alvo.br ? 'bracket ' + E.d.alvo.br : '', num(E.d.alvo.tetoCarta) ? 'até R$ ' + num(E.d.alvo.tetoCarta) + ' por carta' : '', num(E.d.alvo.teto) ? 'orçamento de R$ ' + num(E.d.alvo.teto) : ''].filter(Boolean);
     return { E, auto, k, slot, falta, extra, sugs, bas, filtros };
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { papelIA } from '../dados/porta';
   // Janelas da análise (T43 d, item 2): a prévia ao passar o mouse (#hov), o detalhe da carta ao clicar (#pop) e a
   // carta ampliada (#zoom). Antes eram innerHTML soltos no fim do analise.ts; agora o estado fica aqui e o HTML
   // sai do template. Os ganchos continuam no document (delegação), na mesma ordem e fase de antes: o clique que
@@ -7,7 +8,7 @@
   import { onMount, flushSync } from 'svelte';
   import type { Carta, RaioX } from '../analise/analise';
   const R: RaioX = window.RAIOX;
-  const ia = (c: Carta | null) => (c && window.PAPEIS_IA && window.PAPEIS_IA[c.name]) || null;
+  const ia = (c: Carta | null) => papelIA(c && c.name);
   // imagem: undefined = carregando, null = não veio
   type Img = string | null | undefined;
 

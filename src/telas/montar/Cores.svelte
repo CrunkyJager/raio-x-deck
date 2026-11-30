@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { papelIA } from '../../dados/porta';
   // Passo 1: escolher as cores e ver quem comanda essa combinação (com tema, ordem e atalho por nome).
   // O botão "Escolher este" (data-cmd) é lido pelo ouvinte único de cliques do montar.ts.
   import { getContext } from 'svelte';
@@ -9,7 +10,7 @@
   const l = G.listaCmds(), mostra = l.slice(0, P1.pag);
   const sel = P1.cores, sl = sel || '';
   const temas = [['', 'Todos os temas'], ...R.THEMES.map(t => [t.k, t.n]), ['tribo', 'Tribo (um tipo de criatura)']];
-  const cartoes = mostra.map(x => ({ x, c: C(x.n), p: G.perfil(x.n), ia: window.PAPEIS_IA && window.PAPEIS_IA[x.n] }));
+  const cartoes = mostra.map(x => ({ x, c: C(x.n), p: G.perfil(x.n), ia: papelIA(x.n) }));
 </script>
 
 <section class="panel g-p1"><h2>Passo 1 · Cores e comandante</h2>

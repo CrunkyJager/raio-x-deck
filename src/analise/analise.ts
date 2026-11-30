@@ -31,9 +31,10 @@ const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = docu
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => (<Dic<string>>{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 import { perfilBanco } from './banco';
+import { bancoRaiox, papelIA, papeisIA, precosMyp, sinergia as sinergiaDb } from '../dados/porta';
 
 // ---------- base de cartas ----------
-const DB = window.CARD_DB;
+const DB = bancoRaiox();
 const F: Dic<number> = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i]));
 const TAGS: string[] = DB.tags;
 const IDX: Dic<string> = {};
@@ -168,7 +169,7 @@ function rolesOf(c: Carta) {
   for (const r of ROLES) if (!pb || pb.falta || SEMPRE_RESERVA.has(r.k)) { if (r.tags.some(t => c.tags.includes(t)) || (r.rx && r.rx.test(c.o))) s.add(r.k); }
   if (pb) for (const k of pb.f) s.add(k);
   if (s.has('wipe')) s.delete('removal');
-  const ia = (typeof window !== 'undefined' && window.PAPEIS_IA) ? window.PAPEIS_IA[c.name] : null; if (ia) for (const k of ia.p) s.add(k);
+  const ia = papelIA(c.name); if (ia) for (const k of ia.p) s.add(k);
   const front = c.t.split(' // ')[0], o = c.o.split('\n//\n')[0];
   if (!pb && /can't lose the game|win the game|opponents can't win|loses the game|Creatures can't attack you unless/.test(o)) s.add('wincon');
   if (!pb && /choose new targets? for target spell|change the target of target spell|Counter target (spell|activated|triggered)/i.test(o)) s.add(/Counter target/.test(o) ? 'counter' : 'protect');
@@ -324,8 +325,8 @@ const isTutor = (c: Carta) => c.tags.includes('tutor') && /search(?:es)? your li
 // Carta sem anúncio lá: preço do Scryfall em dólar convertido pela cotação do dia (AwesomeAPI), guardada por 12 h.
 // Por dentro tudo continua em "dólar" (campo usd): a carta do MYP vira reais ÷ cotação (aplicaMyp), e brlTxt multiplica de volta.
 // Condição da API do MYP: mostrar a fonte com link onde o preço aparece (fonteMyp / fontePrecos).
-const MYP = (window.PRECOS_MYP && window.PRECOS_MYP.p) || {};
-const MYP_DATA = window.PRECOS_MYP && window.PRECOS_MYP.data ? window.PRECOS_MYP.data.split('-').reverse().join('/') : '';
+const MYP = (precosMyp() || {}).p || {};
+const MYP_DATA = precosMyp()?.data ? precosMyp()!.data!.split('-').reverse().join('/') : '';
 const temMyp = (n: string) => MYP[n] != null;
 const fonteMyp = (txt = 'MYP Cards') => `<a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">${txt}</a>`;
 // frase de fonte para um conjunto de cartas (nomes): quantas têm preço do MYP e o que vale para as outras
@@ -1049,7 +1050,7 @@ function efPlano(A: Analise, c: Carta) {
 // sinergia-db.js (gerada dos roteiros do Forge) diz o que cada carta ALIMENTA e CONSOME; a fórmula é uma só para todo tema.
 // nota numa função = mín(efetividade; TETO_EF) + S_tema + S_deck. Acima do teto, ser mais rápida não soma (Signet = Sol Ring),
 // então a carta que conversa com o tema ganha da pedra genérica. PORTA_EF: abaixo disso a carta não entra só pela sinergia.
-const SIN = window.SINERGIA || {};
+const SIN = sinergiaDb();
 const TETO_EF = window.RAIOX_TETO ?? 1.0, PORTA_EF = window.RAIOX_PORTA ?? 0.5, PESO_SIN = window.RAIOX_PSIN ?? 0.4; // S vai de 0 a 2,5: a carta mais ligada ao tema vale até 2× na função
 const SIN_TEMA: Dic<Dic<number>> = { tokens: { f: 1, e: 0.6 }, sac: { m: 1, f: 0.5 }, counters: { c: 1 }, life: { v: 1 }, artifacts: { a: 1 }, enchant: { n: 1 }, spells: { s: 1 }, graveyard: { g: 1 }, lands: { t: 1 }, combat: { k: 1 }, voltron: { x: 1, k: 0.4 }, draw: { d: 1 }, flying: { k: 1 } };
 const SIN_NOME: Dic<string> = { f: 'fichas', e: 'criaturas entrando', m: 'criaturas morrendo', c: 'marcadores +1/+1', v: 'ganho de vida', a: 'artefatos', n: 'encantamentos', s: 'mágicas', g: 'cemitério', t: 'terrenos entrando', k: 'ataques', x: 'auras e equipamentos', d: 'compra de cartas' };
@@ -1462,7 +1463,7 @@ function buildSwaps(A: Analise) {
 let SWAPS: Troca[] = [], SWAP_ON: boolean[] = [];
 function swapBox(name: string, tag: string) {
   const c = C(name); if (!c) return '';
-  const ia = window.PAPEIS_IA && window.PAPEIS_IA[c.name];
+  const ia = papelIA(c.name);
   const roles = [...rolesOf(c)].filter(k => k !== 'body').map(k => ROLES.find(r => r.k === k)!.n).slice(0, 3);
   return `<div class="cbox"><span class="ctag ${tag === 'SAI' ? 'out' : 'in'}">${tag}</span><div class="cimg" data-swimg="${esc(name)}"><span class="note">…</span></div>
     <div><button class="cn" data-card="${esc(name)}"><b>${esc(name)}</b></button><div style="margin-top:4px">${manaHTML(c.m)} <span class="note">${esc(c.t)}</span></div>
@@ -1475,7 +1476,7 @@ function roleNames(c: Carta): string[] { return [...rolesOf(c)].filter(k => k !=
 function listPt(a: string[]) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
 function compareText(A: Analise, s: Troca) {
   const o = C(s.out), n = C(s.inn); if (!o || !n) return '';
-  const ia = window.PAPEIS_IA || {};
+  const ia = papeisIA();
   const lo = roleNames(o).map(x => x.toLowerCase()), ln = roleNames(n).map(x => x.toLowerCase());
   const out: any[] = [];
   const front = (c: Carta) => c.o.split('\n//\n')[0];
