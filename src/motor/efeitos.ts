@@ -351,6 +351,7 @@ const fonteDado = (e, ctx) => {
 function fonteOutra(e, fo, ctx) {
   let o: any = null, l: any = null;
   if (fo === 'doEvento') { const ev = ctx.ev; o = ev ? e.objs[ev.ev === 'dano' ? (ev.o ?? ev.fonte) : ev.id] : null; }   // dano em jogador: a fonte (Kediss)
+  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; }   // "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
   else {
     const a = (ctx.alvos[fo.alvo] || [])[0];
     if (!a || a.o === undefined || ctx.ilegal[fo.alvo + ':0']) return null;
@@ -702,7 +703,7 @@ const H = {
   },
   dano: {
     campos: ['fonte'],
-    ok: f => f.fonte === undefined || f.fonte === 'doEvento' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
+    ok: f => f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
     fx(e, f, ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que
@@ -1117,7 +1118,7 @@ const H = {
   },
   fasear: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) M.fasearFora(e, o.id); } },   // CR 702.26
   // semRegenerar ("can't be regenerated", 701.15c: Terminate, Putrefy): o escudo de regeneração não vale
-  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (!M.temKw(e, o, 'indestrutivel') && (f.semRegenerar || !M.regenera(e, o))) M.mover(e, o.id, 'cemiterio'); } },   // CR 701.8, 702.12b
+  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (!M.temKw(e, o, 'indestrutivel') && !M.salvaDestruir(e, o, !!f.semRegenerar)) M.mover(e, o.id, 'cemiterio'); } },   // CR 701.8, 702.12b
   // CR 701.37: monstruosidade N — se não é monstruosa, põe N marcadores +1/+1 e fica monstruosa (o.monstro = ts do objeto:
   // mudou de zona, é objeto novo e não é mais, 400.7). Ativar de novo não faz nada; "quando fica monstruosa" (701.37b).
   monstruosidade: {

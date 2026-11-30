@@ -49,6 +49,7 @@ const tipoEste = (d): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if
 // a parte de tipo das estáticas que dão tipo/sub à 'equipada' (só {tipo, sub, se}: a kw vai pelas camadas)
 const TIPO_EQUIP = new WeakMap<object, any[]>();
 const tipoEquip = (d): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter(s => M.estTipoEquipOk(s)).map(s => ({ tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub })))); return l as any[]; };
+const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 const SUB_NAO_CRIATURA = new Set(['Equipment', 'Aura', 'Vehicle', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Curse', 'Role', 'Fortification']);
 // subtipos que não são de criatura (205.3g-j: terreno, artefato, mágica): metamorfo não os tem
 const SUB_NAO_CRIAT_TODOS = new Set([...SUB_NAO_CRIATURA, 'Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Gate', 'Desert', 'Cave', 'Town', 'Sphere', 'Lair', 'Locus', 'Mine', 'Tower', 'Power-Plant', "Urza's",
@@ -91,6 +92,14 @@ const misto = (d, m) => {
   if (m.soSub) r.sub = [...(d.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
   if (m.tiraTipo) { r.tipos = (r.tipos || []).filter(t => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
   if (m.super) r.super = un(d.super, m.super);
+  if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
+    // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)
+    r.sub = [...(d.sub || []).filter(x => !SUB_TERRA.has(x)), ...m.sub];
+    for (const k of ['kw', 'est', 'gat', 'atv', 'subst', 'niveis']) delete r[k];
+    r.atv = m.sub.filter(t => ATV_BASICA[t]).map(t => ATV_BASICA[t]);
+    c.set(m, r);
+    return r;
+  }
   const novas = (m.sub || []).filter(t => ATV_BASICA[t] && !(d.sub || []).includes(t));
   if (novas.length && (r.tipos || []).includes('Land')) r.atv = [...(d.atv || []), ...novas.map(t => ATV_BASICA[t])];
   if (m.pt) r.pt = m.pt === 'vm' ? [d.vm || 0, d.vm || 0] : m.pt;   // 'vm': P/R base = o valor de mana dele (Starfield of Nyx)
@@ -230,7 +239,7 @@ function dadoCampo(e, o) {
 // habilidades"; timestamp = o da fonte, 613.7a). Devolve o timestamp mais novo que vale (0 = não perde). Quem decide
 // se a estática afeta lê o objeto sem a perda (613.8 simplificado). Estática de fonte que também perdeu tudo não vale.
 let perdendo = 0;
-const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true;
+const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // com sub de terreno básico é camada 4 (Blood Moon, no misto)
 const temPerde = d => (d.est || []).some(PERDE_OK);
 function perdeTs(e, o, I): number {
   let P = 0;
@@ -578,6 +587,19 @@ M.regenera = (e, o) => {
   M.log(e, o.n, 'regenera');
   return true;
 };
+// armadura de umbra (CR 702.89a, Bear/Lion/Snake Umbra): "se a permanente encantada fosse ser destruída, em vez disso
+// tire todo o dano dela e destrua esta Aura". Vale também contra "não pode ser regenerada" (não é regeneração) e não
+// vira nem tira do combate. Com regeneração e umbra juntas, o motor usa primeiro o escudo de regeneração (616.1: quem
+// controla escolhe; assim a Aura fica). Aura indestrutível: a substituição vale e a Aura fica (702.89a só manda destruí-la).
+M.umbra = (e, o) => {
+  const A = M.anexosDe(e, o).find(x => M.temKw(e, x, 'armaduraUmbra')); if (!A) return false;
+  o.dano = 0; o.mortal = false;
+  M.log(e, o.n, 'armadura de umbra: ' + A.n + ' é destruída no lugar');
+  if (!M.temKw(e, A, 'indestrutivel')) M.mover(e, A.id, 'cemiterio');
+  return true;
+};
+// destruída (701.8) que não morre: escudo de regeneração (se pode) ou armadura de umbra
+M.salvaDestruir = (e, o, semRegen = false) => (!semRegen && M.regenera(e, o)) || M.umbra(e, o);
 // descartar (CR 701.9): o único caminho do descarte (efeito, custo, limpeza). Cada carta dispara 'descarta' {id, j, ts}
 // e o lote todo 'descartaGrupo' {j, n, ids} (gatilho com grupo: "uma ou mais cartas", Marauding Mako).
 // Loucura (702.35a): a carta vai para o exílio em vez do cemitério e o gatilho da loucura vai para a pilha.
@@ -830,8 +852,11 @@ const estAnimFiltroOk = s => s.modo === 'continuo' && estTipoFiltro(s) && M.filt
   && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && !(s.sub || []).some(x => x === 'escolhido' || TERRA_BASICA.has(x))
   && (s.pt === undefined || s.pt === 'vm' || (Array.isArray(s.pt) && s.pt.length === 2 && s.pt.every(n => Number.isInteger(n))))
   && Object.keys(s).every(k => CONT_OK.has(k) || k === 'tipo' || k === 'sub' || k === 'pt' || k.startsWith('_')) && (!s.se || M.seOk(s.se))
+// tiraTudo junto de sub só de terreno básico: "Nonbasic lands are Mountains" (Blood Moon, 305.7), o subtipo de terreno é
+// trocado e o texto sai (no misto); sem tipo de carta junto
+const defineTerra = s => s.tiraTudo === true && !s.tipo && Array.isArray(s.sub) && s.sub.length > 0 && s.sub.every(x => TERRA_BASICA.has(x));
 M.estTipoFiltroOk = s => !!s && s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && !!(s.tipo || s.sub)
-  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k)) && (s.tipo || []).every(t => TIPOS_CARTA.has(t))
+  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every(t => TIPOS_CARTA.has(t))
   && !(s.sub || []).includes('escolhido') && (!s.se || M.seOk(s.se));
 const SEM_TIPO = new WeakMap<object, any>();
 const semTipo = s => { let r = SEM_TIPO.get(s); if (!r) { const { tipo, sub, trocaSub, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };
