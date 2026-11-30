@@ -46,6 +46,8 @@ As 17 cartas com `falta` (lacunas-novo) passaram a jogar a regra inteira; sobra 
 - Storm Herald: fx mover `anexarA` (303.4f, a Aura entra presa sem mirar) + `exilaAoSair` + `gatilhoAtrasado` com `anterior`.
 - Blood Moon já jogava (só saiu a falta). Acererak (pedido 6) já era lido.
 - **Pendência grande:** o motor novo não conjura Aura que mira objeto (`auraNaoConjura` em pilha.ts; só Aura de jogador e concessão). No Stangg (voltron) as Auras da mão são cartas mortas. Depende disso a última falta (Strong Back: "Aura spells you cast that target enchanted creature cost {3} less").
+  - **Feito, mas fora deste ramo: `t50-faltas-aura` (commit 9d55852, WIP).** Conjura Aura que mira (303.4a/608.3b), o Strong Back cobra {3} a menos (est `reduzCusto` `aoMirar.de` com `filtro`) e a IA larga Aura ruim (`auraRuim` em agentes.ts). Valida 1874/0, cobertura 1874/1874, check 0 erros, Vitest 772 passam/33 pulados, lacunas sem falta.
+  - **Por que não entrou:** a partida-nova Stangg 200 5 não terminou em 1 h (base ~135 s). Não é laço: a semente 5002 leva 19 s na base e mais de 5 min com as Auras (a partida passa do turno 37 com 11 Goblins + Coat of Arms; o tempo vai em `comTipoEmComum`/`qtdEst`). Precisa do ganho de velocidade do t50-veloc (cache de estáticas) ou de a IA fechar o jogo antes; depois, medir de novo e explicar a mudança da linha de base.
 
 ## Bracket, orçamento e reais (18/11/2026)
 - Todo preço aparece em reais. A base guarda dólar (Scryfall); `brl()`/`brlTxt()` em `analise.js` convertem pela cotação do dia (AwesomeAPI `economia.awesomeapi.com.br`, guardada 12 h no localStorage). Reserva: R$ 5,56 (11/11/2026). É conversão do preço americano, não preço de loja brasileira (LigaMagic costuma ser diferente).
