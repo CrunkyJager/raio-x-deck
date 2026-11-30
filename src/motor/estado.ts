@@ -1045,6 +1045,9 @@ function somaTemp(temp: any[]) {
 // T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
 let LOTE: Map<any, Map<string, number>> | null = null;
 let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null, LOTE_DC: Map<any, any> | null = null;
+// T50: LOTE_CK = as camadas só de palavras-chave/gatilhos/ativadas (soKw: kwDe, gatDe) de quem ainda não tem as completas
+// no LOTE_C. Antes não ficavam guardadas: no bloqueio, cada par bloqueador × atacante remontava as do atacante (Krenko)
+let LOTE_CK: Map<any, any> | null = null;
 // SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
 let SALVO: any = null, SALVO_OK: any = null;
 const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
@@ -1054,16 +1057,16 @@ M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
 const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
 M.lote = fn => {
   if (LOTE) return fn();
-  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; }
-  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); }
+  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; LOTE_CK = SALVO.CK; }
+  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map(); }
   const ok = SALVO_OK;
-  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; }   // mudou no meio (loteMesmo): não guarda
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC, CK: LOTE_CK } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }   // mudou no meio (loteMesmo): não guarda
 };
 // lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
 M.loteSo = fn => {
   if (LOTE) return fn();
-  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map();
-  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; }
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
@@ -1082,6 +1085,9 @@ function camadas(e, o, lote?: any[], soKw = false) {
     let c = LOTE_C.get(o);
     if (c === undefined && !soKw) LOTE_C.set(o, c = camadas0(e, o));
     if (c !== undefined) return c;
+    c = LOTE_CK!.get(o);
+    if (c === undefined) { const ant = SO_KW; SO_KW = true; try { c = camadas0(e, o); } finally { SO_KW = ant; } LOTE_CK!.set(o, c); }
+    return c;
   }
   if (!soKw) return camadas0(e, o, lote);
   const ant = SO_KW; SO_KW = true;
@@ -1439,6 +1445,7 @@ M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.
 const COR_NOME = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 M.bate = (e, o, f, ctx: any = {}) => {
   for (const k in f) if (!FILTRO_OK.has(k)) throw new Error('filtro sem suporte no motor2: ' + k);
+  if (f.atacando === true && atkCedo(f) && !M.atacando(e, o)) return false;   // T50
   const d = M.dadoDe(e, o), voce = ctx.voce;
   if (f.este && o.id !== ctx.este) return false;
   if (f.nome !== undefined && (M.viradaBaixo(o) || o.n !== f.nome) && d.n !== f.nome) return false;   // virada para baixo não tem nome (708.2a)   // nome exato (Ancestral Anger, Wedding Ring)
@@ -1581,7 +1588,20 @@ const ehEscolhido = (e, o, ctx) => {
   if (ctx.escolha && ctx.escolha.tipos) return t === 'todos' || ctx.escolha.tipos.some(v => t.includes(v));   // "a type chosen this way" (Patriarch's Bidding: cada jogador escolhe um)
   const v = escolhidoDe(e, ctx); return v !== '\u0000' && (t === 'todos' || t.includes(v));
 };   // changeling é de todos os tipos (702.73a)
-M.atacando = (e, o) => !!(e.turno.combate && (e.turno.combate.atk || []).some(r => r.id === o.id && r.ts === o.ts));
+// T50: o conjunto id:ts dos atacantes fica guardado por lista (C.atk só cresce por push ou vira lista nova no filter):
+// com milhares de Goblins atacando, cada pergunta varria a lista inteira (Shared Animosity contava O(n²) por gatilho)
+const ATK_SET = new WeakMap<any[], { n: number; s: Set<string> }>();
+M.atacando = (e, o) => {
+  const C = e.turno.combate; if (!C) return false;
+  const l = C.atk || []; if (!l.length) return false;
+  let c = ATK_SET.get(l);
+  if (!c || c.n !== l.length) ATK_SET.set(l, c = { n: l.length, s: new Set(l.map(r => r.id + ':' + r.ts)) });
+  return c.s.has(o.id + ':' + o.ts);
+};
+// filtro com atacando: true cujas outras chaves (antes dela no M.bate) não leem nada que possa falhar: quem não ataca sai já
+const ATK_CEDO = new WeakMap<object, boolean>();
+const atkCedo = f => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
+  && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
 const quemBate = (e, j, q, voce, ctx: any = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def
   : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog) : true;   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano)   // cadaAtual: o jogador da vez no repetirCada
 const compara = (v, c) => typeof c === 'number' ? v === c
