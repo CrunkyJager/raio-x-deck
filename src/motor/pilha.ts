@@ -807,11 +807,13 @@ M.proxVivo = (e, j) => { const n = e.jogs.length; let p = j; do p = (p + 1) % n;
 // opções de quem tem prioridade. O núcleo só pergunta quando há algo além de passar e virar mana.
 // segundo dividido (CR 702.61): uma mágica com ela na pilha (cópia também tem: 707.2)
 M.segundoDividido = e => e.pilha.some(id => { const o = e.objs[id]; return !o.hab && (M.dadoDe(e, o).kw || []).some(x => x.k === 'segundoDividido'); });
-M.opcoesPrioridade = (e, j) => {
+// soAcao (T49 p4): quem só quer saber se há jogada além de passar/mana (o laço de prioridade) — sem jogada, volta sem
+// as opções de mana (o laço passa sem olhá-las); com jogada, a lista vem inteira
+M.opcoesPrioridade = (e, j, soAcao = false) => {
   M.memo = {};                                                        // nada muda enquanto lista: fontes de mana uma vez só
-  try { return M.lote(() => opcoes(e, j)); } finally { M.memo = null; }
+  try { return M.lote(() => opcoes(e, j, soAcao)); } finally { M.memo = null; }
 };
-function opcoes(e, j) {
+function opcoes(e, j, soAcao = false) {
   const J = e.jogs[j], ops: any[] = [{ a: 'passar' }];
   if (M.segundoDividido(e)) {                                         // CR 702.61a: com ela na pilha, só habilidade de mana (e ação especial: prever, 702.61b)
     for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });
@@ -871,8 +873,10 @@ function opcoes(e, j) {
     const naPilha = () => e.pilha.some(p => e.objs[p].hab && e.objs[p].hab.fonte === id);
     for (let k = 0; k < l.length; k++) if (l[k].zona === 'cemiterio' && !l[k].deMana && l[k].custo && (l[k].custo.exilarEste || ((l[k].custo.mana || l[k].custo.energia || (l[k].custo.sacrificar && l[k].custo.sacrificar !== 'este')) && !naPilha())) && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k });
   }
+  const esc = M.manaEscOps(e, j);
+  if (soAcao && ops.length === 1 && !esc.length) return ops;          // só passar: as de mana não mudam a decisão (manaEsc conta como jogada)
   for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p, k) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
-  ops.push(...M.manaEscOps(e, j));
+  ops.push(...esc);
   return ops;
 }
 
@@ -886,7 +890,7 @@ M.passoPrioridade = e => {
     if (e.pilha.length) { M.loteMesmo(e, false); M.resolverTopo(e); P.j = T.ativo; P.n = 0; if (e.jogs[P.j].saiu) P.j = M.proxVivo(e, P.j); return 'resolveu'; }
     return 'fim';                                                     // pilha vazia: acaba a etapa
   }
-  const ops = M.opcoesPrioridade(e, P.j);
+  const ops = M.opcoesPrioridade(e, P.j, true);
   if (ops.some(o => o.a !== 'passar' && o.a !== 'mana')) { e.perg = { j: P.j, tipo: 'acao', ops }; return 'perg'; }
   M.passar(e);
   return 'passou';
