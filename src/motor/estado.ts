@@ -940,7 +940,7 @@ M.subirVelocidade = (e, j) => {
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
 M.ligarMotores = e => {
-  for (const J of e.jogs) if (!J.saiu && !J.vel && e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores'))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
+  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
 };
 // quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
 function fontesCont(e): Idx & { l: [any, any][] } {
@@ -1508,7 +1508,7 @@ M.bencao = (e, j, este?) => {
   const meus = e.campo.filter(id => e.objs[id].ctrl === j);
   if (meus.length < 10) return false;
   const x = este !== undefined && e.objs[este];
-  if (meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender'))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
+  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
   return !!J.bencao;
 };
 const PALAVRA: Record<string, (e, ctx) => boolean> = {
