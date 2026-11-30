@@ -28,6 +28,8 @@
   "exclude": [
     "src/motor/**",
     "src/mesa/arena-nova.ts",
-    "src/mesa/worker-novo.ts"
+    "src/mesa/worker-novo.ts",
+    "src/mesa/simulada.ts",
+    "src/mesa/simulada.test.ts"
   ]
 }
