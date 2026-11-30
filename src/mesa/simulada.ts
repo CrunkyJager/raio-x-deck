@@ -2,7 +2,7 @@
 // Porte de motor/mesa.js (torneio, resumoArena, testaTrocas, variantes, estudo) e dos ajudantes de motor/engine.js
 // (rngDe, emb, dif, troca, CONC, encaixa). Mesmos resultados de formato. A partida vem de uma função de arena
 // passada por parâmetro; por padrão é a arenaNova em modo leve (sem fotos nem lances).
-// Diferença do velho: o motor novo não registra 'quem' matou, então vs[].mat fica 0.
+// 'quem' matou vem da arenaNova leve (controlador do topo da pilha, senão o jogador da vez).
 import { arenaNova } from './arena-nova';
 
 export type Arena = (Ds: any[], seed: number, cfg: any) => any;
