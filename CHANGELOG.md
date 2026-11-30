@@ -7,6 +7,7 @@ Testes: (RASCUNHO — preencher ao fechar: check · Vitest · partida-nova 200 5
 - A Mesa simulada (200 partidas, trocas, torneio) passa a rodar no motor novo, o mesmo da Mesa ao vivo. O motor velho (motor/engine.js, motor/mesa.js, forge-motor.js) saiu do site e do repositório.
 - 1ª tela: 1,62 MB → 0,91 MB (meta < 1,5 MB alcançada).
 - 112 cartas dos 4 decks de exemplo que o motor novo jogava só como corpo entraram no banco próprio, com casos de teste (lotes A–D). Ainda com regra faltando, marcadas: Blood Moon, Strong Back, Thran Power Suit, Conspicuous Snoop e outras (ver `lacunas-novo.mjs`).
+- Mesa simulada: a coluna "Ele te derruba" volta a contar (no motor novo ficava sempre 0).
 - Motor mais rápido: (preencher: ms/partida antes 1,77 s → depois).
 - Nova linha de base (motor novo): (preencher Stangg | Krenko | Lathril | Edgar | turno | erros).
 - CI: `verifica.py` e `raiox-testes` usam `partida-nova.mjs` e `mesa-nova.mjs --humano --x1`; Vitest limitado a 4 workers.
