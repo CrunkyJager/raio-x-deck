@@ -477,7 +477,15 @@ M.naoConjura = (e, j) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f)
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
 M.ativBloqueada = (e, o) => {
-  for (const id of indice(e).est) {
+  if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
+    const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'naoPodeAtivar')));
+    if (!L.length) return false;
+    return ativBloq0(e, o, L);
+  }
+  return ativBloq0(e, o, indice(e).est);
+};
+const ativBloq0 = (e, o, ids) => {
+  for (const id of ids) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) {
       if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object') continue;
@@ -1336,7 +1344,15 @@ const bisDado = (e, o) => {
 // Drana and Linvala (609.4b): a habilidade ganha com _qualquerCor paga cor com qualquer mana (M.custoAtv); cópia guardada (k estável)
 const QQ_COR = new WeakMap<any, any>();
 const qualquerCorDe = a => { let c = QQ_COR.get(a); if (!c) QQ_COR.set(a, (c = { ...a, _qualquerCor: true })); return c; };
+// T50: na lista de opções (M.memo, estado parado) a lista de cada objeto é lida uma vez (ativar, mana com escolha,
+// fontes de mana liam a mesma); a face entra na chave (podeConjurar troca o.face enquanto confere)
 M.atvDe = (e, o) => {
+  const m = M.memo; if (!m) return atvDe0(e, o);
+  const A: Map<any, any[]> = m.atvM || (m.atvM = new Map());
+  const c = A.get(o); if (c && c[0] === o.face && c[1] === o.zona) return c[2];
+  const l = atvDe0(e, o); A.set(o, [o.face, o.zona, l]); return l;
+};
+const atvDe0 = (e, o) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho

@@ -29,7 +29,7 @@ try {
   const opk = o => { try { return JSON.stringify(o); } catch { return '?'; } };
   M.responder = (e, k, parar) => {
     const p = e.perg;
-    if (H && p) H.update(`${p.tipo}|${p.j}|${p.ops.length}|${p.ops.map(opk).join(';')}|${k}|${e.jogs.map(J => J.vida).join(',')}\n`);
+    if (H && p && !process.env.NOHASH) H.update(`${p.tipo}|${p.j}|${p.ops.length}|${p.ops.map(opk).join(';')}|${k}|${e.jogs.map(J => J.vida).join(',')}\n`);
     return resp(e, k, parar);
   };
   const tot = Date.now(); const ts = [];
