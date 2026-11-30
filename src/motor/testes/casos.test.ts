@@ -4522,6 +4522,13 @@ caso('613.8a', "dependência na camada 4: a Ashaya faz o Urso terreno e a Dryad 
   const f = cena({ campo: [[0, 'Leyline of the Guildpact'], [0, 'Ashaya, Soul of the Wild'], [0, 'Grizzly Bears']] });
   igual(M.dadoDe(f, objN(f, 0, 'Grizzly Bears')).cores, 'G', 'terreno pela Ashaya: a Leyline (não-terreno) não pega');
 });
+caso('613.8a', "dependência na camada 6: a Galerider dá voar aos Slivers e a Sephara ('com voar') dá indestrutível a quem ganhou o voar", () => {
+  const e = cena({ campo: [[0, 'Sephara, Sky\'s Blade'], [0, 'Galerider Sliver'], [0, 'Grizzly Bears'], [1, 'Galerider Sliver']] });
+  const g = objN(e, 0, 'Galerider Sliver'), gb = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Galerider Sliver');
+  ok(M.temKw(e, g, 'voar') && M.temKw(e, g, 'indestrutivel'), 'Galerider: voar dado e indestrutível pela Sephara');
+  ok(!M.temKw(e, gb, 'voar') && !M.temKw(e, gb, 'indestrutivel'), 'o Urso não voa: nada');
+  ok(M.temKw(e, dele, 'voar') && !M.temKw(e, dele, 'indestrutivel'), 'a do oponente voa, mas a Sephara é só das suas');
+});
 caso('613.1e', "camada 5: Nim Deathmantle deixa a equipada preta (Zumbi, +2/+2, intimidar); Leyline of the Guildpact deixa as suas não-terreno de todas as cores", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Nim Deathmantle'], [0, 'Forest']] });
   const gb = objN(e, 0, 'Grizzly Bears'), nim = objN(e, 0, 'Nim Deathmantle');
