@@ -19,17 +19,24 @@ M.faseExtra = (e, fase, chave) => {
 
 // ---------- laço ----------
 // parar(e) opcional: para antes de cada volta do laço quando der verdadeiro (testes, "jogar até a etapa X")
-M.avancar = (e, parar) => {
+// T49 p4: depois de um passar puro (117.3d: só a prioridade anda) o estado é o mesmo da última checagem, que não achou
+// nada: as ABE e os gatilhos dariam o mesmo; conta a verificação (e.nAcao) e segue. soPassou vem do M.responder.
+M.avancar = (e, parar, soPassou = false) => {
   while (!e.perg && !e.fim) {
     if (parar && parar(e)) break;
     const T = e.turno;
-    if (T.passo === 'mulligan') { passoMulligan(e); continue; }
-    if (!T.feito) { T.feito = true; T.prio = null; acaoDoTurno(e); if (e.perg || e.fim) break; }
-    M.abe(e); if (e.perg || e.fim) break;                            // CR 117.5: ações de estado antes da prioridade
-    if (M.porGatilhos(e)) { if (e.perg || e.fim) break; continue; }  // CR 603.3b: gatilhos na pilha, depois as ABE de novo
+    if (T.passo === 'mulligan') { passoMulligan(e); soPassou = false; continue; }
+    if (!T.feito) { soPassou = false; T.feito = true; T.prio = null; acaoDoTurno(e); if (e.perg || e.fim) break; }
+    if (soPassou && !(e.pend && e.pend.length)) { e.nAcao = (e.nAcao || 0) + 1; e.lote = []; }
+    else {
+      M.abe(e); if (e.perg || e.fim) break;                            // CR 117.5: ações de estado antes da prioridade
+      if (M.porGatilhos(e)) { if (e.perg || e.fim) break; continue; }  // CR 603.3b: gatilhos na pilha, depois as ABE de novo
+    }
+    soPassou = false;
     if ((M.temPrioridadeNoPasso(T.passo) || (T.passo === 'limpeza' && e.pilha.length)) && !(T.prio && T.prio.acabou)) {
       const r = M.passoPrioridade(e);
       if (r === 'fim') T.prio.acabou = true;
+      if (r === 'passou') soPassou = true;
       if (r !== 'fim') continue;
     }
     proximoPasso(e);
@@ -44,7 +51,7 @@ M.responder = (e, k, parar) => {
   e.perg = null;
   if (p.proc) M.continuarProc(e, k);
   else RESP[p.tipo](e, p, p.ops[k]);
-  return M.avancar(e, parar);
+  return M.avancar(e, parar, p.tipo === 'acao' && p.ops[k].a === 'passar' && !p.proc);
 };
 
 // joga até o fim com agentes {j: (e, perg) => índice}
