@@ -8588,6 +8588,23 @@ caso('702.170', "tramar (plot; Demonic Ruckus): na sua principal paga o custo e 
   f.turno.ativo = 1; ok(!M.podeConjurar(f, 0, hg), 'fora do seu turno: não (só como feitiço)');
 });
 
+caso('303.4f', "Storm Herald: devolve Auras do cemitério ao campo presas a criaturas suas (não mira; só o que o encantar permite); no seu próximo final são exiladas; se fossem sair antes, vão para o exílio", () => {
+  const H = M.carta('Storm Herald'); ok(H.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Storm Herald']] }); const gb = objN(e, 0, 'Grizzly Bears'), sh = objN(e, 0, 'Storm Herald');
+  for (const n of ['Bear Umbra', 'Rune of Might', 'Lightning Bolt']) e.por(0, n, { zona: 'cemiterio' });
+  const ask = (j, tipo, ops) => ops.find(o => o.a !== 'nenhum') || ops[0];
+  const ask2 = (j, tipo, ops) => tipo === 'um' ? (ops.find(o => o.id === gb.id) || ops[0]) : ask(j, tipo, ops);
+  const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: sh.id };
+  for (const f of H.gat[0].fx) M.executar(e, f, ctx, ask2);
+  const bu = e.objs[e.campo.find(id => e.objs[id].n === 'Bear Umbra')], ru = e.objs[e.campo.find(id => e.objs[id].n === 'Rune of Might')];
+  ok(bu && ru, 'as duas Auras no campo'); ok(naZona(e, 0, 'cemiterio').includes('Lightning Bolt'), 'o Bolt fica');
+  igual([bu.anexo.id, !!bu.concedida, bu.ctrl], [gb.id, false, 0], 'Umbra presa a uma criatura sua');
+  ok(M.anexadoA(e, ru) && M.anexadoA(e, ru).ctrl === 0, 'Rune numa criatura sua');
+  igual(M.poder(e, gb) >= 4, true, 'Bear Umbra vale');
+  M.mover(e, bu.id, 'mao'); igual(bu.zona, 'exilio', 'ia para a mão: vai para o exílio');
+  igual((e.atras || []).length, 1, 'o gatilho atrasado ficou'); igual(e.atras[0].mem.movidos.length, 2, 'lembra as duas');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -1937,6 +1937,10 @@
     "qualquerCor": {
      "const": true,
      "description": "jogar (com dura): a mana pode ser gasta como se fosse de qualquer cor para conjurar essa mágica (\"you may spend mana as though it were mana of any color to cast that spell\": Grenzo, Havoc Raiser)"
+    },
+    "anexarA": {
+     "$ref": "#/$defs/filtro",
+     "description": "op mover para campo: cada Aura entra presa a um objeto que bate neste filtro e que o encantar dela permite, à escolha de quem a controla (não mira, 303.4f); sem nenhum, fica onde está (Storm Herald: \"attached to creatures you control\")"
     }
    },
    "additionalProperties": false,
