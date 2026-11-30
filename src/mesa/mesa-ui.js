@@ -1,6 +1,7 @@
 import { bancoRaiox, exemplos, oponentesEdhrec } from '../dados/porta';
+import { norm, parseLista, modelo, monta } from './modelo';
 /* Mesa simulada e Mesa ao vivo do Raio-X.
-   O motor de jogo é o do Grimório Arena (Edgar): motor/engine.js e motor/mesa.js, rodando num Worker.
+   T49 passo 4: as duas Mesas jogam no motor novo (src/motor), no Worker src/mesa/worker-novo.ts (simulada: src/mesa/simulada.ts).
    Aqui ficam só os dados (cartas e oponentes), a interface e a leitura dos resultados. */
 // T43 (c): era o mesa-ui.js (script clássico dentro de uma função anônima); virou módulo ES, carregado pelo src/main.ts.
 // Migração mecânica: só saiu o embrulho (o módulo já tem escopo próprio e modo estrito). Conversa com as outras
@@ -35,31 +36,20 @@ function achar(nome) {
 }
 const limpo = (D) => ({ M: D.M, base: D.base, cmd: D.cmd, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
 
-// ---------- motor no Worker ----------
-let WK = null, WID = 0, WV = 0; const WP = new Map();
+// ---------- motor no Worker (T49 passo 4: só o motor novo; o motor/worker.js velho saiu) ----------
+let WK = null, WID = 0; const WP = new Map();
 function roda(tipo, msg, prog) {
   if (!WK) {
-    WK = new Worker('motor/worker.js?v=' + (WV || window.RAIOX_V || '1'));
+    WK = new Worker(new URL('./worker-novo.ts', import.meta.url), { type: 'module' });
     WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
     WK.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor parou')); WP.delete(id); } WK = null; };
   }
   const id = ++WID; return new Promise((res, rej) => { WP.set(id, { res, rej, prog }); WK.postMessage(Object.assign({ id, tipo }, msg)); });
 }
-function para() { if (WK) { WK.terminate(); WK = null; } if (WK2) { WK2.terminate(); WK2 = null; } for (const [id, p] of WP) { p.rej(new Error('parado')); WP.delete(id); } }
-// T22 (beta): motor novo (src/motor, banco próprio) na Mesa ao vivo, pela chave "motor novo (beta)" — ligada por padrão desde 26/11
-let WK2 = null;
-const motorNovo = () => String(store.get('vivoMotor', '1')) === '1';   // 26/11: ligado por padrão (Felipe); desmarcar volta ao velho
-// link com ?beta=1 liga a chave (e grava), ?beta=0 desliga; sem o parâmetro fica o que estava (Felipe 25/11: link para amigo)
-try { const b = new URLSearchParams(location.search).get('beta'); if (b === '1' || b === '0') store.set('vivoMotor', b); } catch (e) {}
-function rodaNovo(tipo, msg) {
-  if (!WK2) {
-    WK2 = new Worker(new URL('./worker-novo.ts', import.meta.url), { type: 'module' });
-    WK2.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
-    WK2.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor novo parou')); WP.delete(id); } WK2 = null; };
-  }
-  const id = ++WID; return new Promise((res, rej) => { WP.set(id, { res, rej }); WK2.postMessage(Object.assign({ id, tipo }, msg)); });
-}
-const rodaVivo = (tipo, msg) => (motorNovo() ? rodaNovo(tipo, msg) : roda(tipo, msg));
+function para() { if (WK) { WK.terminate(); WK = null; } for (const [id, p] of WP) { p.rej(new Error('parado')); WP.delete(id); } }
+// a chave "motor novo (beta)" saiu com o motor velho: tudo no novo (o que dependia dela fica sempre ligado)
+const motorNovo = () => true;
+const rodaVivo = (tipo, msg) => roda(tipo, msg);
 // o motor novo diz carta a carta o que não joga (ou que veio da reserva, fora do banco): vira o selo ⓘ (m.lac)
 const comLacs = (Ms, lacs) => (lacs ? Ms.map((M, k) => M.map((m, i) => ({ ...m, lac: (lacs[k] && lacs[k][i]) || null }))) : Ms);
 
@@ -358,8 +348,6 @@ function painelVivo() {
       <label class="field">Vida <select id="v-vida">${[40, 30, 20].map(v => `<option ${+vida === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       ${Array.from({ length: nO }, (_, k) => `<label class="field">Oponente ${k + 1} <select data-vop="${k}">${ops.map(o => `<option value="${esc(o.id)}" ${sel[k] === o.id ? 'selected' : ''}>${esc(o.nome)}</option>`).join('')}</select></label>`).join('')}
       ${trocasOn().length ? `<label class="field">Seu deck <select id="v-tro"><option value="0" ${vivoComTrocas() ? '' : 'selected'}>Lista atual</option><option value="1" ${vivoComTrocas() ? 'selected' : ''}>Com as ${trocasOn().length} trocas marcadas</option></select></label>` : ''}
-      <label class="field v-beta" title="Joga com o motor novo do Raio-X (regras do Magic, cartas do banco próprio): o registro mostra cada gatilho, efeito e P/R mudando pelas camadas. Carta com ⓘ: o motor novo ainda não a joga inteira.">
-        <input type="checkbox" id="v-novo" ${motorNovo() ? 'checked' : ''}> Motor novo <small>(beta)</small></label>
       <button class="btn" id="v-sort">Sortear oponentes</button>
       <button class="btn" id="v-eu" title="Você decide mulligan, terreno, o que lançar, ataques, bloqueios e descartes; o resto o motor faz por você">${JG ? 'Recomeçar jogando' : 'Jogar você mesmo'}</button>
       <button class="btn" id="v-x1" title="X1 contra um amigo, cada um no seu PC: cria um link de sala para mandar a ele">${new URLSearchParams(location.search).get('sala') ? 'Entrar na sala do amigo' : 'Jogar com amigo'}</button>
@@ -369,7 +357,6 @@ function painelVivo() {
   <div id="v-mesa">${JOGO ? mesaHTML() : ''}</div>`;
   $('#v-fmt').onchange = (e) => { store.set('vivoFmt', e.target.value); store.set('vivoOps', null); painelVivo(); };
   $('#v-vida').onchange = (e) => store.set('vivoVida', +e.target.value);
-  $('#v-novo').onchange = (e) => { store.set('vivoMotor', e.target.checked ? '1' : '0'); JOGO = null; JG = null; parar(); painelVivo(); };
   $$('[data-vop]').forEach(s => s.onchange = () => store.set('vivoOps', $$('[data-vop]').map(x => x.value)));
   $('#v-sort').onclick = () => { const ids = ops.map(o => o.id).filter(id => id !== 'ex:' + meuCmd()); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } store.set('vivoOps', ids.slice(0, nO)); painelVivo(); };
   const vt = $('#v-tro'); if (vt) vt.onchange = () => store.set('vivoTrocas', vt.value);
@@ -705,8 +692,8 @@ function ligaMesaEu() {
       if (v === 'pula') { JG.pula = true; JG.acorda && JG.acorda(); return; }
       if (v === 'desf') { if (JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return; }
       if (v === 'sai') { JG = null; painelVivo(); return; }
-      // recarregar só o motor (23/11): worker novo com ?v= novo baixa engine/mesa/forge-motor de novo; a partida refaz com as mesmas escolhas
-      if (v === 'motor') { para(); WV = Date.now(); JG.visto = 1e9; JG.q = null; avancaEu(); return; }
+      // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
+      if (v === 'motor') { para(); JG.visto = 1e9; JG.q = null; avancaEu(); return; }
       if (!q) return;
       if (v === 'todos') { q.ops.forEach((_, j) => JG.sel.add(j)); desenhaEu(); return; }
       if (v === 'atk') { responde({ alvo: JG.alvo, at: [...JG.sel].map(j => q.ops[j].v) }); return; }
