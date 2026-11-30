@@ -1,0 +1,42 @@
+// ferramentas/partida-hash.mjs — régua de velocidade do motor novo: joga as mesmas partidas de partida-nova.mjs (modo leve)
+// e imprime um hash por partida (cada pergunta: tipo, jogador, opções, resposta, vidas + o resultado final) e o tempo.
+// Uso: node ferramentas/partida-hash.mjs Stangg 40 5 [só=5002,5017]  > antes.txt   (depois diff com o depois)
+import { createServer } from 'vite';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import crypto from 'node:crypto';
+const [quem = 'Stangg', nArg = '1', sArg = '1', soArg = ''] = process.argv.slice(2);
+const N = +nArg, seed = +sArg, SO = soArg ? soArg.replace(/^só=/, '').split(',').map(Number) : null;
+const ctx = { console, window: {} }; ctx.window = ctx; vm.createContext(ctx);
+for (const f of ['cards-db.js', 'exemplos.js']) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+const DB = ctx.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const IDX = {}; for (const k of Object.keys(DB.cards)) { IDX[norm(k)] = k; IDX[norm(k.split(' // ')[0])] = k; }
+const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.cards[k]; const p = String(e[F.p] || '').split(' // ')[0]; return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false]; };
+const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
+try {
+  const { arenaNova } = await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
+  const { M } = await srv.ssrLoadModule('/src/motor/index.ts');
+  const { monta, parseLista } = await srv.ssrLoadModule('/src/mesa/modelo.ts');
+  const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
+  const eu = decks.findIndex(d => d.nome.startsWith(quem)), ordem = JSON.parse(JSON.stringify([decks[eu], ...decks.filter((_, j) => j !== eu)]));
+  let H = null;
+  const resp = M.responder;
+  const opk = o => { try { return JSON.stringify(o); } catch { return '?'; } };
+  M.responder = (e, k, parar) => {
+    const p = e.perg;
+    if (H && p) H.update(`${p.tipo}|${p.j}|${p.ops.length}|${p.ops.map(opk).join(';')}|${k}|${e.jogs.map(J => J.vida).join(',')}\n`);
+    return resp(e, k, parar);
+  };
+  const tot = Date.now(); const ts = [];
+  const sems = SO || Array.from({ length: N }, (_, g) => seed * 1000 + g);
+  for (const s of sems) {
+    H = crypto.createHash('sha1'); const t0 = performance.now(); let r, err = '';
+    try { r = arenaNova(ordem, s, { T: 20, leve: true }); } catch (e) { err = String(e.message || e).slice(0, 200); }
+    const ms = performance.now() - t0; ts.push(ms);
+    if (r) H.update(JSON.stringify(r));
+    console.log(`${s} ${H.digest('hex').slice(0, 16)} ${r ? r.venc + ' t' + r.turno : 'ERRO ' + err}\t${ms.toFixed(0)} ms`);
+  }
+  ts.sort((a, b) => a - b);
+  console.error(`total ${Date.now() - tot} ms | mediana ${ts[ts.length >> 1].toFixed(0)} ms | média ${(ts.reduce((a, b) => a + b, 0) / ts.length).toFixed(0)} ms`);
+} finally { await srv.close(); }

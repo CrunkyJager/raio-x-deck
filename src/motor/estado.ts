@@ -1568,13 +1568,13 @@ const limites = (e, c, ctx) => typeof c === 'number' || (![c.min, c.max, c.igual
   : { min: limite(e, c.min, ctx), max: limite(e, c.max, ctx), igual: limite(e, c.igual, ctx) };
 
 // objetos que batem num filtro (zona padrão: campo)
+// os ids de uma zona (string) na ordem do objetosQue
+M.idsDaZona = (e, z) => z === 'campo' ? e.campo : z === 'pilha' ? e.pilha.filter(id => !e.objs[id].hab)   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
+  : e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k]) : j.zonas[z]);
 M.objetosQue = (e, f, ctx) => {
   const z = f.zona || 'campo';
-  let ids;
   if (Array.isArray(z)) return [...new Set(z.flatMap(k => M.objetosQue(e, { ...f, zona: k }, ctx)))];   // zona em lista: em alguma destas (Visions of Glory)
-  if (z === 'campo') ids = e.campo;
-  else if (z === 'pilha') ids = e.pilha.filter(id => !e.objs[id].hab);   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
-  else ids = e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k]) : j.zonas[z]);
+  const ids = M.idsDaZona(e, z);
   const ff = z === 'campo' && !f.zona ? { ...f, zona: 'campo' } : f;
   return ids.map(id => e.objs[id]).filter(o => M.bate(e, o, ff, ctx));
 };

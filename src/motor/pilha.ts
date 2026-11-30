@@ -169,6 +169,26 @@ function alvosPoss(e, a, ctx) {
   for (const id of ids) { const esc = { o: id, ts: e.objs[id].ts }; if (M.alvoLegal(e, a, esc, ctx)) r.push(esc); }
   return r;
 }
+// há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
+// viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
+M.temAlvos = (e, a, ctx, n) => M.lote(() => {
+  if (n <= 0) return true;
+  const f = a.f;
+  if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
+  let c = 0;
+  if (f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx) && ++c >= n) return true;
+  let ids, ff: any = null;
+  if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
+  else if (f === 'qualquerAlvo') ids = e.campo;
+  else if (typeof f === 'string') return false;
+  else { ff = f.zona ? f : { ...f, zona: 'campo' }; ids = M.idsDaZona(e, ff.zona); }
+  for (const id of ids) {
+    const o = e.objs[id];
+    if (ff && !M.bate(e, o, ff, ctx)) continue;
+    if (M.alvoLegal(e, a, { o: id, ts: o.ts }, ctx) && ++c >= n) return true;
+  }
+  return false;
+});
 // índices de alvo que os efeitos usam (modal: só os modos escolhidos pedem alvo, CR 601.2c)
 const alvosUsados = fx => {
   const s = new Set<any>();
@@ -717,11 +737,11 @@ function opcOk(e, j, d, usados, custo0, opc, o) {
   for (const i of usados) {
     const a = d.alvos[i];
     if (!alvoAtivo(a, opc)) continue;
-    if (minAlvo(a) > 0 && M.alvosPossiveis(e, a, ctx).length < minAlvo(a)) return false;
+    if (minAlvo(a) > 0 && !M.temAlvos(e, a, ctx, minAlvo(a))) return false;
   }
   if (opc.alt !== undefined && !custoFisicoOk(e, j, null, fisAlt(d, opc), { daMao: o.id })) return false;
   if (opc.dobra && (o.zona !== 'mao' || altUsado(e, j, o, {}))) return false;   // 702.185a: só da mão, pelo custo de dobra
-  if (opc.concessao && !M.alvosPossiveis(e, ALVO_CONC, ctx).length) return false;   // 702.103b → 303.4a: Aura mira ao conjurar
+  if (opc.concessao && !M.temAlvos(e, ALVO_CONC, ctx, 1)) return false;   // 702.103b → 303.4a: Aura mira ao conjurar
   const custo = custoOpc(d, custo0, opc, e, o);
   if (M.vmDe(custo) > manaMax(e, j, null, o) + Math.floor(vidaPhy(e, j) / 2)) return false;
   return !!plano(e, j, custo, 0, null, o);
@@ -761,7 +781,7 @@ M.podeAtivar = (e, j, o, k) => {
   for (const i of alvosUsados(a.fx)) {
     const al = (a.alvos || [])[i];
     if (!al || !M.alvoSuportado(al)) return false;
-    if (minAlvo(al) > 0 && M.alvosPossiveis(e, al, ctx).length < minAlvo(al)) return false;
+    if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;
   }
   if (a.custo.mana) {
     const ex = a.custo.virar || a.custo.sacrificar === 'este' || (a.custo.sacrificar && a.custo.sacrificar.comEste) || a.custo.devolver === 'este' ? [o.id] : [];
@@ -992,7 +1012,7 @@ const mesmo = (x, y) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
 function modoViavel(e, j, d, fx) {
   if (!M.fxSuportado(fx, { topo: false })) return false;
-  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.alvosPossiveis(e, a, { voce: j }).length >= (a.min ?? 1)); });
+  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j }, a.min ?? 1)); });
 }
 M.modosViaveis = (e, j, d) => d.fx[0].modos.filter(m => modoViavel(e, j, d, m)).length;
 // custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
