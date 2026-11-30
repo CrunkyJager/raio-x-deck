@@ -58,6 +58,7 @@ M.alvoSuportado = a => {
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
   if (a.diferenteDe !== undefined && !Number.isInteger(a.diferenteDe)) return false;
+  if (a.exceto !== undefined && a.exceto !== 'equipada') return false;   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   if (a.vmTotal !== undefined && typeof a.vmTotal !== 'number' && a.vmTotal !== 'X') return false;   // vmTotal: número ou X
   if (a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) return false;   // "with different controllers" (Blade Beam)
   if (a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) return false;
@@ -143,6 +144,7 @@ M.alvoLegal = (e, a, esc, ctx) => {
   if (f === 'magica') return ehMagica(o);
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
   if (f === 'magicaOuHab') return o.zona === 'pilha';               // "target spell or ability" (Deflecting Swat)
+  if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
   if (o.zona === 'campo' && !alcancavel(e, o, voce)) return false;
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
@@ -766,7 +768,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (a.custo.mana) {
     const ex = a.custo.virar || a.custo.sacrificar === 'este' || (a.custo.sacrificar && a.custo.sacrificar.comEste) || a.custo.devolver === 'este' ? [o.id] : [];
     let mana = M.custoAtv(e, o, a);
-    const red = mana && mana.g ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx))).g : 0;   // Hojo: pode mirar uma que dá o desconto
+    const red = mana && mana.g ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx)), a).g : 0;   // Hojo: pode mirar uma que dá o desconto
     if (red) mana = { ...mana, g: Math.max(0, mana.g - red) };
     if (!plano(e, j, mana, 0, ex)) return false;
   }
@@ -1136,7 +1138,7 @@ function pagarFisico(e, j, o, c, esc) {
   for (const id of esc.desv || []) M.desvirarObj(e, e.objs[id]);     // desvirarOutros (Halo Fountain)
   for (const id of esc.exi || []) M.mover(e, id, 'exilio');        // exilarDe (CR 406)
   if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
-  if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c));
+  if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c), { pago: true });
   if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd || 1);
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
   if (c.porMarcador) M.porMarcadores(e, o, c.porMarcador.tipo, c.porMarcador.qtd || 1);   // 122.6: com as substituições de marcador
@@ -1157,7 +1159,7 @@ function pagarMana(e, j, pl, custo, x, para?, mag = false) {
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
   const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // mana restrita (106.6) que bate a mágica
   if (para && pg) { const soma = r => Object.values<number>(r || {}).reduce((a, b) => a + (+b || 0), 0); para.manaGasta = soma(R0) - soma(pg.resto); }   // "the amount of mana spent to cast that spell" (Liberator, 601.2h)
-  M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida);
+  M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   const sm = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)) + (custo.p || []).length - Math.floor((pg.vida || 0) / 2);   // manas gastas (phyrexiano pago em vida não conta)
   return Math.max(0, sm);
 }
@@ -1191,15 +1193,15 @@ M.impostoAlvo = impostoAlvo;
 // "the first activated ability you activate during your turn that targets [f] costs {N} less" (Professor Hojo, 601.2f via 602.2b):
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
 M.estReduzMiraOk = s => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
-  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno'].includes(k)) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
-const reducaoAlvo = (e, j, alvos) => {
+  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
+const reducaoAlvo = (e, j, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
   const os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) {
-      if (!M.estReduzMiraOk(s) || !os.some(o => M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }))) continue;
+      if (!M.estReduzMiraOk(s) || (s.soEquipar && !(hab && hab._equipar)) || !os.some(o => M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }))) continue;
       if (s.primeiraNoSeuTurno) { primeira = true; if (e.turno.ativo !== j || J.habMiraT === e.turno.n) continue; }
       g += s.qtd;
     }
@@ -1207,6 +1209,7 @@ const reducaoAlvo = (e, j, alvos) => {
   return { g, marca: primeira && e.turno.ativo === j };
 };
 
+M.reducaoAlvo = reducaoAlvo;
 // T49 p4: leitura com o estado parado (só olha: opções/plano de mana do conjurar) num lote próprio, com memo das fontes de mana
 const parado = fn => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
 const PROC = {
@@ -1275,8 +1278,8 @@ const PROC = {
     gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
     if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + (custo && custo.x ? Math.max(0, custo.x * x - (custo.redX || 0)) : 0);   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
-    if (imp.vida) M.perderVida(e, j, imp.vida);
-    if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
+    if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
+    if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
     if (cad) pagarFisico(e, j, o, cad, fis);
     if (fisA) pagarFisico(e, j, o, fisAlt(d, opc), fisA);
     for (const id of exFuga) M.mover(e, id, 'exilio');
@@ -1310,7 +1313,7 @@ const PROC = {
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.log(e, e.jogs[j].nome, 'desiste de ativar', o.n); return; }
-    const red = reducaoAlvo(e, j, alvos); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
+    const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some(f => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
     const pl = mana ? plano(e, j, mana, x, [...ex, ...fis.sac, ...fis.dev, ...fis.vir]) : { passos: [] as any[], vida: 0 };
     e.proc = null;
@@ -1324,7 +1327,7 @@ const PROC = {
     e.objs[id] = h; e.pilha.push(id);
     M.eventosAlvo(e, alvos, id);
     if (mana) pagarMana(e, j, pl, mana, x);
-    if (imp.vida) M.perderVida(e, j, imp.vida);
+    if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find(x => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;

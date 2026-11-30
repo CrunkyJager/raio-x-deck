@@ -8422,6 +8422,60 @@ caso('120.3', "Pain for All: o dano sai da criatura encantada (fonte 'equipada')
   } finally { M.evento = ev0; }
 });
 
+// ---------- T50 faltas (adepto-faltas, 30/11): as cartas que estavam com "falta" no banco ----------
+caso('119.3', "Knight of the Ebon Legion: \"if a player lost 4 or more life this turn\" conta você também (quem 'jogadores'), não só os oponentes", () => {
+  const K = M.carta('Knight of the Ebon Legion'); ok(K.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ jogs: 3, campo: [[0, 'Knight of the Ebon Legion']] }); const kn = objN(e, 0, 'Knight of the Ebon Legion');
+  const se = K.gat[0].se, ctx = { voce: 0, este: kn.id };
+  M.perderVida(e, 1, 3); M.perderVida(e, 2, 3); ok(!M.condicao(e, se, ctx), '3 e 3 nos oponentes: ninguém perdeu 4 (não soma)');
+  M.perderVida(e, 0, 4); ok(M.condicao(e, se, ctx), 'você perdeu 4: vale');
+  const f = cena({ jogs: 2, campo: [[0, 'Knight of the Ebon Legion']] }); M.perderVida(f, 1, 5);
+  ok(M.condicao(f, se, { voce: 0, este: objN(f, 0, 'Knight of the Ebon Legion').id }), 'o oponente perdeu 5: vale');
+});
+
+caso('614.1a', "Bloodletter of Aclazotz: no seu turno a perda de vida do oponente dobra (dano incluso, 120.3a, sem dobrar duas vezes); fora do seu turno, sua perda e vida paga não mudam", () => {
+  const B = M.carta('Bloodletter of Aclazotz'); ok(B.subst.every(s => M.substOk(s)), 'aceita');
+  const e = cena({ jogs: 3, campo: [[0, 'Bloodletter of Aclazotz'], [0, 'Grizzly Bears']] });
+  M.perderVida(e, 1, 3); igual(e.jogs[1].vida, 34, 'perder 3 vira 6');
+  const gb = objN(e, 0, 'Grizzly Bears');
+  M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 2 }, { voce: 0, alvos: [[{ jog: 2 }]], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
+  igual(e.jogs[2].vida, 36, 'dano 2 vira perda 4 (uma vez só)');
+  M.perderVida(e, 0, 3); igual(e.jogs[0].vida, 37, 'a sua não muda');
+  M.perderVida(e, 2, 2, { pago: true }); igual(e.jogs[2].vida, 34, 'vida paga não muda');
+  e.turno.ativo = 1; M.perderVida(e, 2, 2); igual(e.jogs[2].vida, 32, 'fora do seu turno não muda');
+});
+
+caso('115.1', "Pain for All: \"any other target\" — o alvo do gatilho de entrar não pode ser a própria criatura encantada (alvo exceto 'equipada')", () => {
+  const P = M.carta('Pain for All'); ok(M.alvoSuportado(P.gat[0].alvos[0]), 'aceita');
+  const e = cena({ campo: [[0, 'Vampire Nighthawk'], [1, 'Grizzly Bears']] }); const vn = objN(e, 0, 'Vampire Nighthawk'), gb = objN(e, 1, 'Grizzly Bears');
+  const pa = e.por(0, 'Pain for All', { obj: { anexo: { id: vn.id, ts: vn.ts } } });
+  const ops = M.alvosPossiveis(e, P.gat[0].alvos[0], { voce: 0, este: pa.id });
+  ok(!ops.some(x => x.o === vn.id), 'a encantada não é alvo'); ok(ops.some(x => x.o === gb.id), 'outra criatura é');
+  ok(ops.some(x => x.jog === 1) && ops.some(x => x.jog === 0), 'jogadores são');
+});
+
+caso('613.4c', "Thran Power Suit / Strong Back: +1/+1 (+2/+2) para cada Aura e Equipamento presos à criatura, contando a própria (anexadoA 'equipada')", () => {
+  for (const c of ['Thran Power Suit', 'Strong Back']) ok(M.carta(c).est.every(s => s.modo !== 'continuo' || M.estContOk(s)), c);
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  const preso = o => ({ obj: { anexo: { id: o.id, ts: o.ts } } });
+  e.por(0, 'Thran Power Suit', preso(gb)); e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [3, 3], 'só o Suit: +1/+1');
+  e.por(0, 'Bear Umbra', preso(gb)); e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [6, 6], 'Suit + Umbra: +2/+2 do Suit e +2/+2 da Umbra');
+  e.por(0, 'Strong Back', preso(gb)); e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [13, 13], '3 anexos: Suit +3, Umbra +2, Strong Back +6');
+  igual([M.poder(e, hg), M.resistencia(e, hg)], [3, 3], 'a outra não muda');
+});
+
+caso('601.2f', "Strong Back: só as habilidades de EQUIPAR que miram a encantada custam {3} a menos (soEquipar)", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears');
+  const sb = e.por(0, 'Strong Back', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); ok(M.estReduzMiraOk(M.dadoDe(e, sb).est[0]), 'aceita');
+  const alvo = [[{ o: gb.id, ts: gb.ts }]];
+  igual(M.reducaoAlvo(e, 0, alvo, { _equipar: true }).g, 3, 'equipar: 3 a menos');
+  igual(M.reducaoAlvo(e, 0, alvo, { fx: [] }).g, 0, 'outra habilidade: nada');
+  const hg = objN(e, 1, 'Hill Giant'); igual(M.reducaoAlvo(e, 0, [[{ o: hg.id, ts: hg.ts }]], { _equipar: true }).g, 0, 'mirando outra: nada');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

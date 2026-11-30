@@ -141,7 +141,7 @@ const pagarCustoAtv = (e, o, c) => {
   if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.virarObj(e, x);
   if (c.virar) M.virarObj(e, o);
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
-  if (c.vida) M.perderVida(e, o.ctrl, c.vida);
+  if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
   if (c.sacrificar === 'este') M.mover(e, o.id, 'cemiterio', { sac: true });
 };
 
@@ -397,6 +397,6 @@ M.pagarComPlano = (e, j, custo, opc: any = {}) => {
   if (!pl) return false;
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
   const pg = M.pagarDaReserva(e.jogs[j].reserva, custo, opc);
-  e.jogs[j].reserva = pg.resto; M.perderVida(e, j, pg.vida);
+  e.jogs[j].reserva = pg.resto; M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };
