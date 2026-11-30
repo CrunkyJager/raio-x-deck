@@ -941,7 +941,7 @@ M.subirVelocidade = (e, j) => {
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
 M.ligarMotores = e => {
-  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
+  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.loteMesmo(e, false); M.log(e, J.nome, 'velocidade', 1); }
 };
 // quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
 function fontesCont(e): Idx & { l: [any, any][] } {
@@ -1012,13 +1012,15 @@ let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null;
 let SALVO: any = null, SALVO_OK: any = null;
 const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
 M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+// a ABE abriu um lote (loteMesmo true) e nada mudou desde então: segue com ele (a prioridade reusa as leituras da ABE)
+M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
 const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
 M.lote = fn => {
   if (LOTE) return fn();
   if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; }
   else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); }
   const ok = SALVO_OK;
-  try { return fn(); } finally { SALVO = ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }   // mudou no meio (loteMesmo): não guarda
 };
 // lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
 M.loteSo = fn => {
@@ -1550,7 +1552,7 @@ M.bencao = (e, j, este?) => {
   const meus = e.campo.filter(id => e.objs[id].ctrl === j);
   if (meus.length < 10) return false;
   const x = este !== undefined && e.objs[este];
-  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
+  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.loteMesmo(e, false); M.log(e, J.nome, 'ganha a bênção da cidade'); }
   return !!J.bencao;
 };
 const PALAVRA: Record<string, (e, ctx) => boolean> = {
