@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.81.0 — 30/11/2026 · Motor velho fora: a Mesa inteira joga no motor próprio
+Testes: (RASCUNHO — preencher ao fechar: check · Vitest · partida-nova 200 5 nos 4 decks · motor-cobertura · carga.mjs · banco de 30)
+- A Mesa simulada (200 partidas, trocas, torneio) passa a rodar no motor novo, o mesmo da Mesa ao vivo. O motor velho (motor/engine.js, motor/mesa.js, forge-motor.js) saiu do site e do repositório.
+- 1ª tela: 1,62 MB → 0,91 MB (meta < 1,5 MB alcançada).
+- 112 cartas dos 4 decks de exemplo que o motor novo jogava só como corpo entraram no banco próprio, com casos de teste (lotes A–D). Ainda com regra faltando, marcadas: Blood Moon, Strong Back, Thran Power Suit, Conspicuous Snoop e outras (ver `lacunas-novo.mjs`).
+- Motor mais rápido: (preencher: ms/partida antes 1,77 s → depois).
+- Nova linha de base (motor novo): (preencher Stangg | Krenko | Lathril | Edgar | turno | erros).
+- CI: `verifica.py` e `raiox-testes` usam `partida-nova.mjs` e `mesa-nova.mjs --humano --x1`; Vitest limitado a 4 workers.
+
 ## v0.80.1 — 30/11/2026 · CI: gabarito de planos volta a rodar
 Testes: mede.js T06 igual à v0.79.0 (109 comandantes · exato 10 · previsto 18 · palpites 24).
 - `ferramentas/gabarito/mede.js` embrulha também a porta de dados (o CI da v0.79.1 e v0.80.0 falhou com "bancoRaiox is not defined"; o site estava certo).
