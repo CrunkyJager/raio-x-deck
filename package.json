@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
+    "predev": "node ferramentas/db/pedacos.mjs",
     "dev": "vite",
+    "prebuild": "node ferramentas/db/pedacos.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p src/motor && tsc -p src/tsconfig.js.json",
