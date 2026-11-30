@@ -284,7 +284,7 @@ function temSbEvo(e) {
   let C = SB_EVO.get(e); if (!C) SB_EVO.set(e, (C = { k: 0, tem: false }));
   for (; !C.tem && C.k < e.prox; C.k++) {
     const o = e.objs[C.k]; if (!o) continue;
-    let d = null; try { d = o.n ? M.carta(o.n) : null; } catch (_) { d = null; }
+    let d = null; if (!o.ficha && !o.clone && o.n) try { d = M.carta(o.n); } catch (_) { d = null; }   // ficha/cópia: o dado é o.ficha/o.clone (não está no banco)
     if (dadoTemSbEvo(d) || dadoTemSbEvo(o.ficha) || dadoTemSbEvo(o.clone)) C.tem = true;
   }
   return C.tem;
