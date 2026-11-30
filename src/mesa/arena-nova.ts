@@ -1,6 +1,6 @@
 // src/mesa/arena-nova.ts — T22 (Mesa ao vivo, beta): uma partida jogada pelo motor novo (src/motor) com as cartas do
 // banco próprio (banco/cartas), devolvida no MESMO formato da arena() do motor velho (motor/mesa.js): {venc, fim,
-// turno, ordem, P, log, quadros}. Assim a tela da Mesa ao vivo (src/mesa/mesa-ui.js) desenha as duas sem mudar.
+// turno, ordem, P, log, quadros}. Assim a tela da Mesa ao vivo (src/telas/mesa/Replay.svelte) desenha as duas sem mudar.
 // O que muda é o registro: cada efeito que resolve, cada gatilho que dispara e cada P/R que as camadas mexem vira
 // um lance (tp 'efeito', 'gatilho', 'camada', 'habil'), lido do próprio estado (antes × depois), não do texto da carta.
 // Carta fora do banco próprio entra pela reserva (só o corpo: tipo, custo, P/R; terreno dá mana das cores) e leva o

@@ -32,5 +32,6 @@ async function sobe(nome: string, carrega: () => Promise<unknown>) {
 await sobe('análise', () => import('./analise/analise'));
 // janelas da análise (prévia, detalhe da carta, zoom): no fim do <body>, onde o #hov e o #zoom eram criados; usam o window.RAIOX
 if (window.RAIOX) mount(Janelas, { target: document.body });
-await sobe('mesa', () => import('./mesa/mesa-ui.js'));
+// T49 passo 5: a Mesa (simulada e ao vivo) é Svelte; o estado e o Worker ficam em src/mesa/mesa.svelte.ts
+await sobe('mesa', async () => (await import('./telas/mesa/monta')).montaMesa());
 if (window.RAIOX) await sobe('montar', () => import('./montar/montar'));   // antes: if (!R) return; no começo do montar.js

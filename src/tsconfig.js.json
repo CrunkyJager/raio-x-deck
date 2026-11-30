@@ -1,6 +1,6 @@
 {
-  // T43 (c): a mesa virou módulo ES mas segue em JS (migração mecânica); o TypeScript checa mesmo assim (checkJs,
-  // não estrito). análise e montar já viraram .ts estrito no passo (d); o mesa-ui.js fica .js até a T09.
+  // T43 (c): JS checado pelo TypeScript (checkJs, não estrito) para o que sobrar em .js dentro de src/mesa.
+  // T49 passo 5: o mesa-ui.js saiu (a Mesa é Svelte + src/mesa/mesa.svelte.ts); hoje só confere o globais.d.ts.
   "extends": "../tsconfig.json",
   "compilerOptions": { "allowJs": true, "checkJs": true, "strict": false, "types": ["vite/client"] },
   "include": ["mesa/**/*.js", "globais.d.ts"], "exclude": []

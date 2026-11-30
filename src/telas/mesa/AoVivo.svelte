@@ -1,0 +1,46 @@
+<script lang="ts">
+  // Mesa ao vivo (T49 passo 5): era o painelVivo() do mesa-ui.js. O painel (formato, vida, oponentes, botões) e o
+  // #v-mesa, que mostra o que o estado manda: a partida para rever (Replay), a sua vez de jogar (Jogar), a sala do X1
+  // ou um aviso. Só desenha S (src/mesa/mesa.svelte.ts) e manda ações.
+  import { S, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl } from '../../mesa/mesa.svelte';
+  import Replay from './Replay.svelte';
+  import Jogar from './Jogar.svelte';
+  const ops = $derived(listaOps());
+  const fmt = $derived(S.P.vivoFmt), vida = $derived(S.P.vivoVida), nO = $derived(fmt === '1' ? 1 : 3);
+  const sel = $derived(vivoSel());
+  const nTro = $derived(trocasOn().length);
+  const sala = salaUrl();
+  const vm = $derived(S.vm);
+  let copiado = $state(false);
+  function copia(url: string) { try { navigator.clipboard.writeText(url); copiado = true; } catch (_) { /* sem área de transferência */ } }
+</script>
+
+{#if S.A}
+<section class="panel">
+  <span class="eyebrow">Jogo · uma partida</span>
+  <h2>Mesa ao vivo</h2>
+  <p class="lead">Uma partida jogada lance a lance pelo mesmo motor da Mesa simulada, com as cartas na mesa. Avance passo a passo ou deixe rodar; clique em qualquer carta para ler e na imagem para ampliar.</p>
+  <div class="row" style="gap:12px">
+    <label class="field">Formato <select id="v-fmt" onchange={(e) => acao({ tipo: 'vivoFmt', k: e.currentTarget.value })}><option value="4" selected={fmt === '4'}>Mesa de 4</option><option value="1" selected={fmt === '1'}>1 contra 1</option></select></label>
+    <label class="field">Vida <select id="v-vida" onchange={(e) => acao({ tipo: 'vivoVida', k: e.currentTarget.value })}>{#each [40, 30, 20] as v}<option selected={+vida === v}>{v}</option>{/each}</select></label>
+    {#each Array.from({ length: nO }, (_, k) => k) as k (fmt + k)}<label class="field">Oponente {k + 1} <select data-vop={k} onchange={(e) => acao({ tipo: 'vivoOp', k: { j: k, id: e.currentTarget.value } })}>{#each ops as o (o.id)}<option value={o.id} selected={sel[k] === o.id}>{o.nome}</option>{/each}</select></label>{/each}
+    {#if nTro}<label class="field">Seu deck <select id="v-tro" onchange={(e) => acao({ tipo: 'vivoTrocas', k: e.currentTarget.value })}><option value="0" selected={!vivoComTrocas()}>Lista atual</option><option value="1" selected={vivoComTrocas()}>Com as {nTro} trocas marcadas</option></select></label>{/if}
+    <button class="btn" id="v-sort" onclick={() => acao({ tipo: 'sortear' })}>Sortear oponentes</button>
+    <button class="btn" id="v-eu" disabled={S.euOff} title="Você decide mulligan, terreno, o que lançar, ataques, bloqueios e descartes; o resto o motor faz por você" onclick={() => acao({ tipo: 'eu' })}>{S.euTxt ?? (S.jgOn ? 'Recomeçar jogando' : 'Jogar você mesmo')}</button>
+    <button class="btn" id="v-x1" title="X1 contra um amigo, cada um no seu PC: cria um link de sala para mandar a ele" onclick={() => acao({ tipo: 'x1' })}>{sala ? 'Entrar na sala do amigo' : 'Jogar com amigo'}</button>
+    <button class="btn primary" id="v-go" disabled={S.goOff} onclick={() => acao({ tipo: 'partida' })}>{S.goTxt ?? (S.jogo ? 'Jogar outra partida' : 'Jogar uma partida')}</button>
+  </div>
+</section>
+<div id="v-mesa">
+  {#if vm.k === 'replay' && S.jogo}
+    {#if vm.fim}<div class="verdict {vm.fim.bom ? 'v-good' : 'v-bad'}">{vm.fim.txt} Reveja a partida abaixo, lance a lance.</div>{/if}
+    <Replay />
+  {:else if vm.k === 'erro'}<div class="verdict v-bad">O motor falhou: {vm.msg}</div>
+  {:else if vm.k === 'aviso'}<div class="verdict {vm.mau ? 'v-bad' : ''}">{vm.txt}</div>
+  {:else if vm.k === 'sala'}{@const url = vm.url}<div class="verdict">Sala criada. Mande este link para o seu amigo (ele abre, cola o deck dele e clica em <b>Entrar na sala do amigo</b>):<br><input readonly value={url} style="width:100%" onclick={(e) => e.currentTarget.select()}> <button class="btn" id="x1-cp" onclick={() => copia(url)}>{copiado ? 'Copiado' : 'Copiar link'}</button><br>Esperando ele entrar…</div>
+  {:else if vm.k === 'eu'}
+    {#if vm.T.espera}<div class="verdict">{vm.T.espera}</div>{/if}
+    {#key vm.T.n}<Jogar T={vm.T} />{/key}
+  {/if}
+</div>
+{/if}
