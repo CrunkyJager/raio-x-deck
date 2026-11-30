@@ -31,14 +31,15 @@ const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = docu
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => (<Dic<string>>{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 import { perfilBanco } from './banco';
-import { bancoRaiox, papelIA, papeisIA, precosMyp, sinergia as sinergiaDb } from '../dados/porta';
+import { bancoRaiox, papelIA, papeisIA, precosMyp, sinergia as sinergiaDb, carregarIndice, carregarCores, temCores, nomesDoBanco, identidadeDe } from '../dados/porta';
 
 // ---------- base de cartas ----------
+await carregarIndice();   // T49: sem o cards-db.js no index, os nomes vêm do db/indice.json; as cartas, por identidade (run)
 const DB = bancoRaiox();
 const F: Dic<number> = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i]));
 const TAGS: string[] = DB.tags;
 const IDX: Dic<string> = {};
-for (const n of Object.keys(DB.cards)) {
+for (const n of nomesDoBanco()) {
   IDX[norm(n)] = n;
   const front = n.split(' // ')[0]; if (!IDX[norm(front)]) IDX[norm(front)] = n;
 }
@@ -425,6 +426,9 @@ export type RaioX = typeof API & { trocas: typeof TROCAS };
 function run(forcedCmd?: string[] | null, goTo?: string) {
   if (!COTA_OK) { const m = $('#go-msg'); if (m) m.textContent = 'Buscando a cotação do dólar…'; COTA_ESPERA.then(() => run(forcedCmd, goTo)); return; }
   const text = $<HTMLInputElement>('#deck-in').value;
+  // T49: baixa antes os pedaços do banco contidos na identidade das cartas coladas (e dos comandantes escolhidos)
+  const ident = [...parseList(text).cards, ...(forcedCmd || [])].map(n => identidadeDe(n) || '').join('');
+  if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }); return; }
   const A = analyze(text, forcedCmd);
   const out = $('#out');
   if (A.empty) { $('#go-msg').textContent = 'Não reconheci nenhuma carta.' + (A.unknown.length ? ' Exemplos do que não achei: ' + A.unknown.slice(0, 5).join(', ') : ''); return; }
