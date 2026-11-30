@@ -390,8 +390,10 @@ M.evento = (e, ev) => {
     // se a que entrou já saiu, vale o último P/R conhecido, guardado aqui em ev.evo).
     // soulbond (CR 702.95a), a outra metade: outra criatura entra sob o seu controle → cada soulbond seu sem par pode parear com ela
     const fSb = M.temTipo(e, F, 'Creature') && !M.parDe(e, F);
-    if (M.temTipo(e, F, 'Creature')) M.loteSo(() => { for (const id of e.campo) {   // só lê (pend): um lote
+    // sem soulbond/evoluir no dado e sem fonte que os dê (M.kwCamadaPode), o kwDe não os teria: não monta as camadas
+    if (M.temTipo(e, F, 'Creature')) M.loteSo(() => { const pode = M.kwCamadaPode(e, 'soulbond') || M.kwCamadaPode(e, 'evoluir'); for (const id of e.campo) {   // só lê (pend): um lote
       const X = e.objs[id]; if (!X || X.id === F.id || X.ctrl !== F.ctrl || !M.temTipo(e, X, 'Creature')) continue;
+      if (!pode && !(M.dadoDe(e, X).kw || []).some(x => x.k === 'soulbond' || x.k === 'evoluir')) continue;
       const kws = M.kwDe(e, X);
       if (fSb && !M.parDe(e, X) && kws.some(x => x.k === 'soulbond')) e.pend.push({ fonte: X.id, ts: X.ts, ctrl: X.ctrl, k: 'soulbond', g: SOULBOND_OUTRA, n: X.n, ficha: X.ficha || null, lki: M.lkiDe(e, X), ev: { ...ev, snap: undefined } });
       const n = kws.filter(x => x.k === 'evoluir').length; if (!n) continue;
