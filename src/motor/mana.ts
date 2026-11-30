@@ -131,7 +131,7 @@ const virMana = (e, o, c) => M.candVir(e, o.ctrl, c, o.id).filter(x => !M.atvDe(
   .sort((a, b) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
 M.podeCustoAtv = (e, o, c) => {
   if (!M.custoManaOk(c)) return false;
-  if (c.virar && (o.virada || (o.doente && M.temTipo(e, o, 'Creature') && !M.temKw(e, o, 'pressa')))) return false;   // CR 302.6, 702.10
+  if (c.virar && (o.virada || M.enjooAtv(e, o))) return false;   // CR 302.6, 702.10
   if (c.vida && (typeof c.vida !== 'number' || e.jogs[o.ctrl].vida < c.vida || M.vidaFixa(e, o.ctrl))) return false; // CR 119.4, 119.8
   if (c.mana && !M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana)) return false;
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas

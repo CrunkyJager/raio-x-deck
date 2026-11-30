@@ -450,6 +450,14 @@ M.virarObj = (e, o) => { if (!o || o.virada) return; o.virada = true; if (M.even
 // desvirar um permanente (CR 701.26b): dispara 'desvira' ("whenever this becomes untapped", Key to the City)
 M.desvirarObj = (e, o) => { if (!o || !o.virada) return; o.virada = false; if (M.evento) M.evento(e, { ev: 'desvira', id: o.id, ts: o.ts, j: o.ctrl }); };   // j: "that permanent's controller" (Mesmeric Orb)
 // "sua vida não pode mudar" (Teferi's Protection, Flare of Fortitude, Platinum Emperion): sem ganho, perda nem pagar vida (119.8)
+// CR 302.6: a criatura com enjoo não usa {T}/{Q} nas habilidades dela, a não ser com pressa (702.10) ou "you may activate
+// abilities of creatures you control as though those creatures had haste" (Thousand-Year Elixir: est 'ativaComoPressa',
+// afeta = filtro). Só a ativação: atacar continua pedindo pressa.
+M.enjooAtv = (e, o) => {
+  if (!o.doente || !M.temTipo(e, o, 'Creature') || M.temKw(e, o, 'pressa')) return false;
+  for (const id of indice(e).est) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'ativaComoPressa' && s.afeta && typeof s.afeta === 'object' && (!s.se || M.condicao(e, s.se, { voce: F.ctrl, este: F.id })) && M.bate(e, o, { zona: 'campo', ...s.afeta }, { voce: F.ctrl, este: F.id })) return false; }
+  return true;
+};
 M.vidaFixa = (e, j) => estJog(e, j, s => s.modo === 'vidaNaoMuda');
 // "you can't lose the game and your opponents can't win the game" (Darksteel/Platinum Angel, CR 104.3 / 104.2)
 M.naoPerde = (e, j) => estJog(e, j, s => s.modo === 'naoPerdeJogo');
@@ -1419,7 +1427,7 @@ M.gatDe = (e, o, lote?) => {
 
 // ---- filtro RX (campos somam em E; listas dentro de um campo são OU) — o que ainda não existe falha alto ----
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste']);
+  'equipada', 'anexadoA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste']);
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every(g => !!g && typeof g === 'object' && M.filtroOk(g))));
 const COR_NOME = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 M.bate = (e, o, f, ctx: any = {}) => {
@@ -1483,6 +1491,12 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.anexadoA === 'este') { const F = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
     if (F && F.zona !== 'campo' && L && L.id === F.id && L.anexos) { if (o.zona !== 'campo' || !L.anexos.some(x => x.id === o.id && x.ts === o.ts)) return false; }   // "an Equipment that WAS attached to" (Zack Fair): o LKI da fonte que saiu
     else if (!F || !o.anexo || o.anexo.id !== F.id || o.anexo.ts !== F.ts) return false; }
+  if (f.combateCom) {   // bloqueando ou bloqueada por uma criatura que bate em f (Sting: "as long as it's blocking or blocked by a Goblin or Orc"; 509.1h/506.4: quem saiu do campo saiu do combate)
+    const C = e.turno.combate; if (!C) return false;
+    const par: any[] = []; for (const r of C.atk) { if (r.id === o.id && r.ts === o.ts) par.push(...r.bloq); else if (r.bloq.some(b => b.id === o.id && b.ts === o.ts)) par.push(r); }
+    if (!par.some(x => { const y = e.objs[x.id]; return !!y && y.ts === x.ts && y.zona === 'campo' && M.bate(e, y, { ...f.combateCom, zona: 'campo' }, ctx); })) return false;
+  }
+  if (f.comAnexo === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !h.anexo || h.anexo.id !== o.id || h.anexo.ts !== o.ts || h.zona !== 'campo') return false; }   // a que a encantada está presa (Rune of Might: "it has 'Equipped creature gets +1/+1'" = a criatura que o Equipamento encantado equipa)
   if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
   if (f.encantada !== undefined && M.anexosDe(e, o).some(x => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura')) !== !!f.encantada) return false;

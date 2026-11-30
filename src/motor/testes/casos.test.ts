@@ -8476,6 +8476,53 @@ caso('601.2f', "Strong Back: só as habilidades de EQUIPAR que miram a encantada
   const hg = objN(e, 1, 'Hill Giant'); igual(M.reducaoAlvo(e, 0, [[{ o: hg.id, ts: hg.ts }]], { _equipar: true }).g, 0, 'mirando outra: nada');
 });
 
+caso('613.1f', "Rune of Might/Speed: encantando um Equipamento, a criatura equipada por ele ganha +1/+1 e atropelar (+1/+0 e pressa); encantando criatura, ela mesma; o Equipamento solto não dá nada", () => {
+  for (const c of ['Rune of Might', 'Rune of Speed']) ok(M.carta(c).est.every(s => M.estContOk(s)), c);
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  const eq = e.por(0, 'Thran Power Suit', { obj: { anexo: { id: gb.id, ts: gb.ts } } });
+  e.por(0, 'Rune of Might', { obj: { anexo: { id: eq.id, ts: eq.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [4, 4], 'Bears: Suit +1/+1 e Rune +1/+1');
+  ok(M.temKw(e, gb, 'atropelar'), 'atropelar');
+  e.por(0, 'Rune of Speed', { obj: { anexo: { id: hg.id, ts: hg.ts } } }); e.vCamada++;
+  igual(M.poder(e, hg), 4, 'Rune of Speed na criatura: +1/+0'); ok(M.temKw(e, hg, 'pressa'), 'pressa');
+  delete eq.anexo; e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [2, 2], 'Equipamento solto: nada'); ok(!M.temKw(e, gb, 'atropelar'), 'sem atropelar');
+});
+
+caso('702.7b', "Sting, the Glinting Dagger: a equipada tem iniciativa só enquanto bloqueia ou é bloqueada por um Goblin ou Orc (filtro combateCom)", () => {
+  ok(M.carta('Sting, the Glinting Dagger').est.every(s => M.estContOk(s)), 'aceita');
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Goblin Guide'], [1, 'Hill Giant']] });
+  const gb = objN(e, 0, 'Grizzly Bears'), gp = objN(e, 1, 'Goblin Guide'), hg = objN(e, 1, 'Hill Giant');
+  e.por(0, 'Sting, the Glinting Dagger', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  ok(!M.temKw(e, gb, 'primeiroAtaque'), 'fora de combate: não');
+  e.turno.combate = { atk: [{ id: gb.id, ts: gb.ts, alvo: { jog: 1 }, def: 1, bloq: [{ id: hg.id, ts: hg.ts }], bloqueado: true }], etapa: 0, duas: false, deu1: {} };
+  ok(!M.temKw(e, gb, 'primeiroAtaque'), 'bloqueada por um Gigante: não');
+  e.turno.combate.atk[0].bloq.push({ id: gp.id, ts: gp.ts });
+  ok(M.temKw(e, gb, 'primeiroAtaque'), 'bloqueada também por um Goblin: sim');
+  e.turno.combate = { atk: [{ id: gp.id, ts: gp.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: gb.id, ts: gb.ts }], bloqueado: true }], etapa: 0, duas: false, deu1: {} };
+  ok(M.temKw(e, gb, 'primeiroAtaque'), 'bloqueando um Goblin: sim');
+});
+
+caso('302.6', "Thousand-Year Elixir: suas criaturas com enjoo usam {T} nas habilidades como se tivessem pressa; as dos oponentes não; atacar continua pedindo pressa", () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves', { doente: true }], [1, 'Llanowar Elves', { doente: true }]] });
+  const meu = objN(e, 0, 'Llanowar Elves'), dele = objN(e, 1, 'Llanowar Elves');
+  ok(M.enjooAtv(e, meu), 'sem o Elixir: enjoo');
+  e.por(0, 'Thousand-Year Elixir');
+  ok(!M.enjooAtv(e, meu), 'com o Elixir: ativa'); ok(M.podeCustoAtv(e, meu, { virar: true }), 'paga o {T}');
+  ok(M.enjooAtv(e, dele), 'a do oponente segue com enjoo');
+});
+
+caso('609.4b', "Grenzo, Havoc Raiser: a carta exilada do oponente pode ser conjurada gastando mana como se fosse de qualquer cor (permissão jogar com qualquerCor)", () => {
+  const G = M.carta('Grenzo, Havoc Raiser'); ok(G.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ campo: [[0, 'Mountain']] });
+  const ll = e.por(1, 'Llanowar Elves', { zona: 'exilio' });
+  e.permJogar = [{ j: 0, id: ll.id, ts: ll.ts, gratis: false, soConjurar: false, fim: 'turno', qualquerCor: true }];
+  ok(M.podeConjurar(e, 0, ll), 'com qualquerCor: Mountain paga {G}');
+  const f = cena({ campo: [[0, 'Mountain']] }); const l2 = f.por(1, 'Llanowar Elves', { zona: 'exilio' });
+  f.permJogar = [{ j: 0, id: l2.id, ts: l2.ts, gratis: false, soConjurar: false, fim: 'turno' }];
+  ok(!M.podeConjurar(f, 0, l2), 'sem qualquerCor: não paga');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
