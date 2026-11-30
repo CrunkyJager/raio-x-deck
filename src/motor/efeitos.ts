@@ -760,7 +760,10 @@ const H = {
       const noCem = objsDe(e, f, ctx).filter(o => o.zona === 'cemiterio');
       if (noCem.length && (f.kw || []).length === 1 && f.kw[0].k === 'flashback' && !f.kw[0].custo && f.dura === 'fimDoTurno')
         (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [{ modo: 'darFlashback' }], este: null, ids: noCem.map(o => ({ id: o.id, ts: o.ts })), fim: 'turno', ts: ++e.ts });
-      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
+      // a mágica conjurada (doEvento na pilha) que ganha só palavra-chave até o fim do turno: a permanente que ela vira a
+      // mantém (M.mover passa o ts; Tyvar Kell, emblema: "it gains haste until end of turn"; Arena of Glory)
+      const naPilha = f.em === 'doEvento' && f.dura === 'fimDoTurno' && (f.kw || []).length > 0 && f.p === undefined && f.r === undefined && !f.est && !f.gat && !f.sub && !f.cores && !f.habil;
+      const os = (naPilha && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia') ? objsDe(e, { ...f, de: 'pilha' }, ctx) : objsDe(e, f, ctx)).filter(o => o.zona === 'campo' || (naPilha && o.zona === 'pilha' && !o.hab)); if (!os.length) return;
       if (f.sub !== undefined || f.cores !== undefined || gatSempre(f)) {
         for (const o of os) {
           if (f.sub || f.cores) (o.anim || (o.anim = [])).push({ ts: o.ts, sub: f.sub, ...(f.trocaCor ? { cores: f.cores } : { maisCores: f.cores }), fim: f.dura === 'fimDoTurno' ? 'turno' : null });

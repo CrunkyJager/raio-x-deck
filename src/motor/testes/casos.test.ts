@@ -8523,6 +8523,16 @@ caso('609.4b', "Grenzo, Havoc Raiser: a carta exilada do oponente pode ser conju
   ok(!M.podeConjurar(f, 0, l2), 'sem qualquerCor: não paga');
 });
 
+caso('611.2c', "Tyvar Kell (emblema): a mágica de Elfo conjurada ganha pressa até o fim do turno e a criatura que ela vira continua com pressa", () => {
+  const T = M.carta('Tyvar Kell'), g = T.atv[2].fx[0].gat[0]; ok(M.gatOk(g), 'aceita');
+  const e = cena({ campo: [[0, 'Forest']] });
+  const ll = e.por(0, 'Llanowar Elves', { zona: 'mao' }); M.mover(e, ll.id, 'pilha'); const tsP = ll.ts;
+  M.executar(e, g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: -1, ev: { ev: 'conjura', id: ll.id, ts: tsP, j: 0 } }, () => ({ a: 'nao' }));
+  M.mover(e, ll.id, 'campo'); ok(ll.ts !== tsP && ll.doente, 'entrou (objeto novo, com enjoo)');
+  ok(M.temKw(e, ll, 'pressa'), 'tem pressa'); ok(!M.enjooAtv(e, ll), 'usa o {T}');
+  const gb = e.por(0, 'Grizzly Bears'); ok(!M.temKw(e, gb, 'pressa'), 'outra não');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
