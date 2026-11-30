@@ -567,12 +567,14 @@ M.prever = (e, j, id) => {
   M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)');
   M.agiu(e, j);
 };
+// Aura que mira objeto ao conjurar (303.4a): o motor ainda não conjura (anexar = T18); a de jogador (Curse) sim
+const auraNaoConjura = (e, j, o, d) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length);
 // tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
 // custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
 // feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)
 M.tramaDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
 const porTrama = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
-M.podeTramar = (e, j, o) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
+M.podeTramar = (e, j, o) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !auraNaoConjura(e, j, o, M.dadoDe(e, o)) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
 M.tramar = (e, j, id) => {
   const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
   pagarMana(e, j, pl, c, 0);
@@ -723,7 +725,7 @@ function podeConjurarFace(e, j, o, face, opts: any = {}) {
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
   if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
-  if (((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
+  if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
   if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
