@@ -516,14 +516,14 @@ const altInfo = (e, j, o, semVida = false, normal = false) => {
 };
 M.altDe = (e, j, o) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-const altUsado = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+const altUsado = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 const custoBase = (e, j, o, opts) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
   if (!p || !p.qualquerCor) return c0;
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter(x => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
-const custoBase1 = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
+const custoBase1 = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
 const permDe = (e, j, o) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
   if (s.de !== o.zona) return false;
@@ -565,6 +565,19 @@ M.prever = (e, j, id) => {
   pagarMana(e, j, pl, { g: 2 }, 0);
   M.mover(e, id, 'exilio'); o.previsto = e.turno.n; o.faceBaixo = true; o.olham = [j];   // 702.143a: virada para baixo; o dono pode olhar
   M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)');
+  M.agiu(e, j);
+};
+// tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
+// custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
+// feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)
+M.tramaDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
+const porTrama = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
+M.podeTramar = (e, j, o) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
+M.tramar = (e, j, id) => {
+  const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
+  pagarMana(e, j, pl, c, 0);
+  M.mover(e, id, 'exilio'); o.tramado = e.turno.n;   // face para cima (702.170b)
+  M.log(e, e.jogs[j].nome, 'trama', o.n);
   M.agiu(e, j);
 };
 // suspender (702.62): ação especial (116.2f) quando você poderia começar a conjurar a carta da mão (velocidade dela, 702.62a):
@@ -704,11 +717,12 @@ function podeConjurarFace(e, j, o, face, opts: any = {}) {
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !(o.zona === 'exilio' && permDe(e, j, o))) return false;
   if (!opts.gratis && permVida(e, j, o) && e.jogs[j].vida < (d.vm || 0)) return false;   // 119.4: só paga vida quem tem essa vida (se vale a pena é do agente)
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
+  if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && !(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j)) return false;
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
-  if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
+  if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
   if (((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
@@ -848,11 +862,12 @@ function opcoes(e, j, soAcao = false) {
   const doCem = M.temPermissaoCemiterio(e, j) ? J.zonas.cemiterio : [];
   const G = J.zonas.grimorio, doTopo = G.length && permTopo(e, j) && M.podeJogarDe(e, j, e.objs[G[G.length - 1]]) ? [G[G.length - 1]] : [];   // Courser, Oracle of Mul Daya
   for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });   // 702.143a: no seu turno, com prioridade
+  for (const id of J.zonas.mao) if (M.podeTramar(e, j, e.objs[id])) ops.push({ a: 'tramar', id });   // 702.170a: como feitiço
   for (const id of J.zonas.mao) if (M.podeSuspender(e, j, e.objs[id])) ops.push({ a: 'suspender', id });
   for (const id of e.campo) { const o = e.objs[id]; if (o.faceBaixo && M.podeVirarParaCima(e, j, o)) ops.push({ a: 'virarParaCima', id }); }   // 116.2b: a qualquer momento com prioridade
   for (const id of J.zonas.mao) { const k = M.podeConjurarVirada(e, j, e.objs[id]); if (k) ops.push({ a: 'conjurar', id, baixo: k }); }   // 702.37c / 702.168a: virada para baixo por {3}
   for (const id of e.campo) { const o = e.objs[id]; if (o.portas && o.ctrl === j) for (const k of ['e', 'd']) if (M.podeDestrancar(e, j, o, k)) ops.push({ a: 'destrancar', id, porta: k }); }   // 116.2m   // 702.62a: quando poderia conjurá-la
-  const doExilio = J.zonas.exilio.filter(id => daAventura(e, j, e.objs[id]) || porPreparo(e, j, e.objs[id]) || porPrevisao(e, j, e.objs[id]));
+  const doExilio = J.zonas.exilio.filter(id => daAventura(e, j, e.objs[id]) || porPreparo(e, j, e.objs[id]) || porPrevisao(e, j, e.objs[id]) || porTrama(e, j, e.objs[id]));
   const doExPerm = permissoes(e, j).some(p => p.s.de === 'exilio') ? e.jogs.flatMap(J2 => J2.zonas.exilio).filter(id => !doExilio.includes(id) && !M.permJogar(e, j, e.objs[id]) && !!permDe(e, j, e.objs[id])) : [];   // Valgavoth: as exiladas por ele, de qualquer exílio
   if (M.velFeitico(e, j) && J.terrenos < M.terrenosPorTurno(e, j))
     for (const id of [...doCem, ...doTopo, ...doExPerm]) if (M.temTipo(e, e.objs[id], 'Land') && M.podeJogarDe(e, j, e.objs[id])) ops.push({ a: 'terreno', id });

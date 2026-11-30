@@ -8574,6 +8574,20 @@ caso('607.2a', "Champions of the Perfect: o Elfo exilado no custo (behold: da m�
   }
 });
 
+caso('702.170', "tramar (plot; Demonic Ruckus): na sua principal paga o custo e exila da mão com a face para cima; no mesmo turno não conjura; num turno seguinte conjura sem pagar a mana, só como feitiço", () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Demonic Ruckus']] }); const dr = e.objs[e.jogs[0].zonas.mao[0]];
+  ok(M.tramaDe(e, dr) && M.podeTramar(e, 0, dr), 'pode tramar com {R}');
+  M.tramar(e, 0, dr.id); igual([dr.zona, dr.tramado, !!dr.faceBaixo], ['exilio', 2, false], 'exilada para cima');
+  // a carta de teste: Hill Giant com "Plot {R}" (clone de dados) para conferir a conjuração (a Aura que mira ainda não é conjurada pelo motor)
+  const T = { ...M.carta('Hill Giant'), kw: [{ k: 'tramar', custo: { p: ['R'] } }] };
+  const f = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Hill Giant']] }); const hg = f.objs[f.jogs[0].zonas.mao[0]]; hg.clone = T;
+  M.tramar(f, 0, hg.id); hg.clone = T; ok(hg.zona === 'exilio' && f.jogs[0].reserva.R === 0, 'pagou {R}');
+  ok(!M.podeConjurar(f, 0, hg), 'no mesmo turno: não');
+  f.turno.n = 4; ok(M.podeConjurar(f, 0, hg), 'turno seguinte: conjura sem pagar (nenhum terreno desvirado preciso)');
+  for (const id of f.campo) M.virarObj(f, f.objs[id]); ok(M.podeConjurar(f, 0, hg), 'sem mana nenhuma: ainda conjura');
+  f.turno.ativo = 1; ok(!M.podeConjurar(f, 0, hg), 'fora do seu turno: não (só como feitiço)');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
