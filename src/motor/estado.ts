@@ -151,8 +151,17 @@ M.tiposNoTexto = (e, o) => {
 let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
   if (PARCIAL && PARCIAL.o === o) return PARCIAL.d;
+  if (o.zona !== 'campo') { const d = M.dadoBase(e, o); return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d; }
+  // T49 p4: dentro do M.lote (estado parado) a leitura de topo (sem camada em montagem) é guardada por objeto
+  if (LOTE_D && !lendoTipo && !lendoCamada && !perdendo && !KW_PARC) {
+    let d = LOTE_D.get(o);
+    if (d === undefined) LOTE_D.set(o, d = dadoCampo(e, o));
+    return d;
+  }
+  return dadoCampo(e, o);
+};
+function dadoCampo(e, o) {
   let d = M.dadoBase(e, o);
-  if (o.zona !== 'campo') return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d;
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
   if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
@@ -214,7 +223,7 @@ M.dadoDe = (e, o) => {
   if (o.concedida && o.anexo) d = comoAura(d);   // 702.103b: concedida = Aura, não criatura
   if (e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && M.ehPortador(e, o)) d = misto(d, ANEL_LEND);   // 701.54c: o Portador do Anel é lendário
   return d;
-};
+}
 // ---- perder todas as habilidades (CR 613.1f, camada 6) ----
 // Fontes: o.anim {semHab, tE, src} (efeito de resolução preso ao objeto: Tishana's Tidebinder "enquanto esta criatura
 // estiver no campo") e a estática 'continuo' {tiraTudo} (Poppet Factory: "fichas de criatura suas perdem todas as
@@ -995,8 +1004,10 @@ function somaTemp(temp: any[]) {
 // só depende da fonte (ctx = controlador e a própria fonte, lida sem camadas). Sem isso, mil fichas de Goblin com o
 // Coat of Arms custavam mil contagens de mil a cada leitura do campo — O(n²) por passo (fuzz semente 1022, Krenko +
 // Staff of Domination). Fora do lote nada é guardado.
+// T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
 let LOTE: Map<any, Map<string, number>> | null = null;
-M.lote = fn => { if (LOTE) return fn(); LOTE = new Map(); try { return fn(); } finally { LOTE = null; } };
+let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null;
+M.lote = fn => { if (LOTE) return fn(); LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; } };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
 function qtdCamada(e, s, q, F, ctx, o) {
@@ -1010,6 +1021,14 @@ function qtdCamada(e, s, q, F, ctx, o) {
 // lote: objetos que acabaram de sair do campo (LKI, CR 603.10a) — continuam valendo como fonte para quem olha para trás
 function camadas(e, o, lote?: any[]) {
   if (lendoCamada || o.zona !== 'campo') return NADA;
+  if (LOTE_C && !(lote && lote.length) && !lendoTipo && !perdendo && !KW_PARC && !PARCIAL) {
+    let c = LOTE_C.get(o);
+    if (c === undefined) LOTE_C.set(o, c = camadas0(e, o));
+    return c;
+  }
+  return camadas0(e, o, lote);
+}
+function camadas0(e, o, lote?: any[]) {
   const FC = fontesCont(e), temp = e.temp || [];
   let fontes: [any, any][] = FC.l;
   const fora = fontesFora(e);
