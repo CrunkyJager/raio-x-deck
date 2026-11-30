@@ -70,7 +70,9 @@ const gatsMana = (e, o) => {
   let fontes: any[] = mk && M.memo[mk];
   if (!fontes) {
     fontes = [];
-    for (const id of e.campo) { const F = e.objs[id]; for (const g of M.gatDe(e, F)) if (g.ev === 'viraParaMana' && M.gatManaOk(g)) fontes.push([F, g]); }
+    // T49 p4: sem habilidade dada só quem está no índice de gatilhos tem gatilho (como no M.evento); a varredura só lê: um lote
+    const I = M.temHabil(e) ? null : new Set(M.indiceCampo(e).gat), l: any[] = fontes;
+    M.loteSo(() => { for (const id of e.campo) { if (I && !I.has(id)) continue; const F = e.objs[id]; for (const g of M.gatDe(e, F)) if (g.ev === 'viraParaMana' && M.gatManaOk(g)) l.push([F, g]); } });
     if (mk) M.memo[mk] = fontes;
   }
   const r: any[] = [];

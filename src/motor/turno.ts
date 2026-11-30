@@ -33,7 +33,7 @@ M.avancar = (e, parar, soPassou = false) => {
       M.loteMesmo(e, false);
       M.abe(e); if (e.perg || e.fim) break;                            // CR 117.5: ações de estado antes da prioridade
       if (M.porGatilhos(e)) { if (e.perg || e.fim) break; continue; }  // CR 603.3b: gatilhos na pilha, depois as ABE de novo
-      M.loteMesmo(e, true);                                            // daqui até a próxima mudança as leituras do lote valem (estado.ts)
+      M.loteSegue(e);                                                  // daqui até a próxima mudança as leituras do lote valem (estado.ts); ABE sem mudança: as dela também
     }
     soPassou = false;
     if ((M.temPrioridadeNoPasso(T.passo) || (T.passo === 'limpeza' && e.pilha.length)) && !(T.prio && T.prio.acabou)) {
@@ -269,6 +269,10 @@ M.abe = e => {
   for (let volta = 0; volta < 100; volta++) {
     e.nAcao = (e.nAcao || 0) + 1;                                   // uma verificação = uma ação (704.3: tudo ao mesmo tempo)
     let mudou = false;
+    // T49 p4: as leituras desta volta (criaturas, sagas, lendas, motores, bênção) dividem um lote enquanto nada muda;
+    // a cada mudança (mudou, regenerar, par quebrado) o lote solta (sujo) e a leitura seguinte começa outro
+    M.loteMesmo(e, true);
+    const sujo = () => M.loteMesmo(e, false);
     // jogadores (CR 704.5a–c, 903.10a): perdem todos juntos
     const perdem: any[] = [];
     for (const J of e.jogs) {
@@ -283,11 +287,12 @@ M.abe = e => {
       if (M.temTipo(e, o, 'Creature')) {
         const r = M.resistencia(e, o);
         if (r <= 0) morrem.push(id);                                   // CR 704.5f
-        else if ((o.dano >= r || (o.mortal && o.dano > 0)) && !M.temKw(e, o, 'indestrutivel')) letal.push(id);   // 704.5g–h (destruída: o escudo de regeneração vale, 701.15)
+        else if ((o.dano >= r || (o.mortal && o.dano > 0)) && !M.temKw(e, o, 'indestrutivel')) letal.push(id);   // 704.5g–h (destruída: o escudo de regeneração e a armadura de umbra valem, 701.15, 702.89)
       }
       if (M.temTipo(e, o, 'Planeswalker') && (o.marc.lealdade || 0) <= 0) morrem.push(id);
     } });
-    for (const id of letal) if (M.regenera(e, e.objs[id])) mudou = true; else morrem.push(id);   // fora do lote: regenerar muda o estado
+    if (letal.length) sujo();
+    for (const id of letal) if (M.salvaDestruir(e, e.objs[id])) mudou = true; else morrem.push(id);   // fora do lote: regenerar muda o estado
     // CR 704.5m/n: Aura presa a nada (ou a objeto ilegal) vai ao cemitério; Equipamento preso a nada ou a não-criatura
     // (ou que virou criatura, 301.5c) se solta e fica no campo
     for (const id of e.campo) {
@@ -310,16 +315,17 @@ M.abe = e => {
       if (!v) { roles.set(k, o); continue; }
       if (v.ts < o.ts) { morrem.push(v.id); roles.set(k, o); } else morrem.push(id);
     }
-    for (const id of e.campo) { const o = e.objs[id]; if (o.par && !M.parDe(e, o)) { delete o.par; e.vCamada = (e.vCamada || 0) + 1; } }   // 702.95e: o par quebrou (não volta)
+    for (const id of e.campo) { const o = e.objs[id]; if (o.par && !M.parDe(e, o)) { delete o.par; e.vCamada = (e.vCamada || 0) + 1; sujo(); } }   // 702.95e: o par quebrou (não volta)
     // preparar: a cópia no exílio deixa de existir se a criatura saiu do campo ou não está mais preparada
     for (const J of e.jogs) for (const id of [...J.zonas.exilio]) { const c = e.objs[id]; if (c.copiaPrep && !M.prepValida(e, c)) { M.mover(e, id, 'cemiterio'); mudou = true; } }
     // CR 714.4: saga com história ≥ capítulo final e sem capítulo dela esperando ou na pilha é sacrificada
-    for (const id of e.campo) {
+    if (mudou) sujo();
+    M.lote(() => { for (const id of e.campo) {
       const o = e.objs[id], n = M.capitulos(M.dadoDe(e, o));
       if (!n || (o.marc.lore || 0) < n) continue;
       if ((e.pend || []).some(p => p.fonte === id && p.ts === o.ts) || e.pilha.some(h => { const x = e.objs[h].hab; return x && x.fonte === id && x.fonteTs === o.ts; })) continue;
       sagas.push(id);
-    }
+    } });
     for (const id of [...new Set(morrem)]) { M.mover(e, id, 'cemiterio'); mudou = true; }
     for (const id of sagas) if (e.objs[id].zona === 'campo') { M.mover(e, id, 'cemiterio', { sac: true }); mudou = true; }   // 714.4: é sacrifício (701.21)
     for (const J of e.jogs) if (!J.saiu) M.bencao(e, J.i);
@@ -334,12 +340,13 @@ M.abe = e => {
     for (const j of perdem) { M.sair(e, j, 'perdeu'); mudou = true; }
     if (e.fim) return;
     // regra da lenda (CR 704.5j): o controlador escolhe qual fica
+    if (mudou) sujo();
     const lend: any = {};
-    for (const id of e.campo) {
+    M.lote(() => { for (const id of e.campo) {
       const o = e.objs[id];
       const d = M.dadoDe(e, o), nm = o.clone ? d.n || o.n : o.n;      // o clone tem o nome copiado (707.2)
       if ((d.super || []).includes('Legendary')) (lend[o.ctrl + '|' + nm] = lend[o.ctrl + '|' + nm] || []).push(id);
-    }
+    } });
     let dup = Object.values<any>(lend).find(l => l.length > 1);
     if (dup) {                                                        // "the legend rule doesn't apply to Slivers you control" (Sliver Gravemother): tira os isentos
       const isento = id => { const o = e.objs[id]; return M.indiceCampo(e).est.some(fid => { const F = e.objs[fid];

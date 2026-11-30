@@ -49,6 +49,7 @@ const tipoEste = (d): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if
 // a parte de tipo das estáticas que dão tipo/sub à 'equipada' (só {tipo, sub, se}: a kw vai pelas camadas)
 const TIPO_EQUIP = new WeakMap<object, any[]>();
 const tipoEquip = (d): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter(s => M.estTipoEquipOk(s)).map(s => ({ tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub })))); return l as any[]; };
+const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 const SUB_NAO_CRIATURA = new Set(['Equipment', 'Aura', 'Vehicle', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Curse', 'Role', 'Fortification']);
 // subtipos que não são de criatura (205.3g-j: terreno, artefato, mágica): metamorfo não os tem
 const SUB_NAO_CRIAT_TODOS = new Set([...SUB_NAO_CRIATURA, 'Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Gate', 'Desert', 'Cave', 'Town', 'Sphere', 'Lair', 'Locus', 'Mine', 'Tower', 'Power-Plant', "Urza's",
@@ -91,6 +92,14 @@ const misto = (d, m) => {
   if (m.soSub) r.sub = [...(d.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
   if (m.tiraTipo) { r.tipos = (r.tipos || []).filter(t => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
   if (m.super) r.super = un(d.super, m.super);
+  if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
+    // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)
+    r.sub = [...(d.sub || []).filter(x => !SUB_TERRA.has(x)), ...m.sub];
+    for (const k of ['kw', 'est', 'gat', 'atv', 'subst', 'niveis']) delete r[k];
+    r.atv = m.sub.filter(t => ATV_BASICA[t]).map(t => ATV_BASICA[t]);
+    c.set(m, r);
+    return r;
+  }
   const novas = (m.sub || []).filter(t => ATV_BASICA[t] && !(d.sub || []).includes(t));
   if (novas.length && (r.tipos || []).includes('Land')) r.atv = [...(d.atv || []), ...novas.map(t => ATV_BASICA[t])];
   if (m.pt) r.pt = m.pt === 'vm' ? [d.vm || 0, d.vm || 0] : m.pt;   // 'vm': P/R base = o valor de mana dele (Starfield of Nyx)
@@ -230,7 +239,7 @@ function dadoCampo(e, o) {
 // habilidades"; timestamp = o da fonte, 613.7a). Devolve o timestamp mais novo que vale (0 = não perde). Quem decide
 // se a estática afeta lê o objeto sem a perda (613.8 simplificado). Estática de fonte que também perdeu tudo não vale.
 let perdendo = 0;
-const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true;
+const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // com sub de terreno básico é camada 4 (Blood Moon, no misto)
 const temPerde = d => (d.est || []).some(PERDE_OK);
 function perdeTs(e, o, I): number {
   let P = 0;
@@ -578,6 +587,19 @@ M.regenera = (e, o) => {
   M.log(e, o.n, 'regenera');
   return true;
 };
+// armadura de umbra (CR 702.89a, Bear/Lion/Snake Umbra): "se a permanente encantada fosse ser destruída, em vez disso
+// tire todo o dano dela e destrua esta Aura". Vale também contra "não pode ser regenerada" (não é regeneração) e não
+// vira nem tira do combate. Com regeneração e umbra juntas, o motor usa primeiro o escudo de regeneração (616.1: quem
+// controla escolhe; assim a Aura fica). Aura indestrutível: a substituição vale e a Aura fica (702.89a só manda destruí-la).
+M.umbra = (e, o) => {
+  const A = M.anexosDe(e, o).find(x => M.temKw(e, x, 'armaduraUmbra')); if (!A) return false;
+  o.dano = 0; o.mortal = false;
+  M.log(e, o.n, 'armadura de umbra: ' + A.n + ' é destruída no lugar');
+  if (!M.temKw(e, A, 'indestrutivel')) M.mover(e, A.id, 'cemiterio');
+  return true;
+};
+// destruída (701.8) que não morre: escudo de regeneração (se pode) ou armadura de umbra
+M.salvaDestruir = (e, o, semRegen = false) => (!semRegen && M.regenera(e, o)) || M.umbra(e, o);
 // descartar (CR 701.9): o único caminho do descarte (efeito, custo, limpeza). Cada carta dispara 'descarta' {id, j, ts}
 // e o lote todo 'descartaGrupo' {j, n, ids} (gatilho com grupo: "uma ou mais cartas", Marauding Mako).
 // Loucura (702.35a): a carta vai para o exílio em vez do cemitério e o gatilho da loucura vai para a pilha.
@@ -830,8 +852,11 @@ const estAnimFiltroOk = s => s.modo === 'continuo' && estTipoFiltro(s) && M.filt
   && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && !(s.sub || []).some(x => x === 'escolhido' || TERRA_BASICA.has(x))
   && (s.pt === undefined || s.pt === 'vm' || (Array.isArray(s.pt) && s.pt.length === 2 && s.pt.every(n => Number.isInteger(n))))
   && Object.keys(s).every(k => CONT_OK.has(k) || k === 'tipo' || k === 'sub' || k === 'pt' || k.startsWith('_')) && (!s.se || M.seOk(s.se))
+// tiraTudo junto de sub só de terreno básico: "Nonbasic lands are Mountains" (Blood Moon, 305.7), o subtipo de terreno é
+// trocado e o texto sai (no misto); sem tipo de carta junto
+const defineTerra = s => s.tiraTudo === true && !s.tipo && Array.isArray(s.sub) && s.sub.length > 0 && s.sub.every(x => TERRA_BASICA.has(x));
 M.estTipoFiltroOk = s => !!s && s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && !!(s.tipo || s.sub)
-  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k)) && (s.tipo || []).every(t => TIPOS_CARTA.has(t))
+  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every(t => TIPOS_CARTA.has(t))
   && !(s.sub || []).includes('escolhido') && (!s.se || M.seOk(s.se));
 const SEM_TIPO = new WeakMap<object, any>();
 const semTipo = s => { let r = SEM_TIPO.get(s); if (!r) { const { tipo, sub, trocaSub, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };
@@ -941,7 +966,7 @@ M.subirVelocidade = (e, j) => {
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
 M.ligarMotores = e => {
-  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.log(e, J.nome, 'velocidade', 1); }
+  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.loteMesmo(e, false); M.log(e, J.nome, 'velocidade', 1); }
 };
 // quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
 function fontesCont(e): Idx & { l: [any, any][] } {
@@ -1012,13 +1037,21 @@ let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null;
 let SALVO: any = null, SALVO_OK: any = null;
 const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
 M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+// a ABE abriu um lote (loteMesmo true) e nada mudou desde então: segue com ele (a prioridade reusa as leituras da ABE)
+M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
 const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
 M.lote = fn => {
   if (LOTE) return fn();
   if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; }
   else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); }
   const ok = SALVO_OK;
-  try { return fn(); } finally { SALVO = ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C } : null; LOTE = null; LOTE_D = null; LOTE_C = null; }   // mudou no meio (loteMesmo): não guarda
+};
+// lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
+M.loteSo = fn => {
+  if (LOTE) return fn();
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; }
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
@@ -1142,6 +1175,22 @@ M.kwDe = (e, o) => {
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
   return b;
 };
+// a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
+// resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá
+// e tiram; marcador só dá as de MARC_KW). Por lista de fontes (I.l) a resposta é guardada.
+const KWP = new WeakMap<object, Map<string, boolean>>();
+const kwEm = (l, k) => { if (l) for (const x of l) if (x.k === k) return true; return false; };
+M.kwCamadaPode = (e, k) => {
+  const l = fontesCont(e).l; let m = KWP.get(l); if (!m) KWP.set(l, m = new Map());
+  let v = m.get(k); if (v === undefined) m.set(k, v = l.some(([, s]) => kwEm(s.kw, k)));
+  if (v) return true;
+  for (const [, s] of fontesFora(e)) if (kwEm(s.kw, k)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && kwEm(s.kw, k)) return true;
+  if (e.temp) for (const t of e.temp) if (kwEm(t.kw, k)) return true;
+  return false;
+};
+const KW_MARC = new Set(Object.values(MARC_KW));
+M.kwMarcPode = k => KW_MARC.has(k);
 // "cada card de Sliver na sua mão tem ciclo de Sliver {3}" (Homing Sliver): as camadas só olham o campo, então a
 // palavra-chave de ciclo dada à mão (afeta.zona 'mao') vira a ativada aqui, só para os cards do controlador da fonte
 const cicloNaMao = (e, o) => {
@@ -1285,6 +1334,23 @@ M.temHabil = e => fontesCont(e).hab;
 /** habilidades desencadeadas: as da carta e as dadas pelas camadas; quantas são da carta = (dadoDe.gat || []).length.
  *  lote: só os que saíram do campo E dão habilidade (M.loteHabil) — o lote inteiro aqui ficava O(n²) num Blasphemous Act */
 M.loteHabil = (e, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil));
+// T49 p4: fontes do campo que dão gatilho (habil.gat), por lista I.l. gatCamadaPode = alguma fonte (do campo, de fora
+// ou "neste turno") pode dar gatilho a o — o mesmo que as camadas olham (sem a condição: na dúvida, sim)
+const GATF = new WeakMap<object, [any, any][]>();
+const daGat = s => !!(s.habil && s.habil.gat && s.habil.gat.length);
+function gatCamadaPode(e, o) {
+  if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
+  const FC = fontesCont(e); let l = GATF.get(FC.l); if (!l) GATF.set(FC.l, l = FC.l.filter(([, s]) => daGat(s)));
+  for (const [, s] of fontesFora(e)) if (daGat(s)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daGat(s)) return true;
+  for (const [x, s] of l) {
+    if (s.tiraTudo) continue;
+    if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
+    const F = typeof x === 'object' ? x : e.objs[x];
+    try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }
+  }
+  return false;
+}
 M.gatDe = (e, o, lote?) => {
   let b = M.dadoDe(e, o).gat || [];
   const sem = (!!o.ganhos || (!!e.jogs[o.ctrl] && !!e.jogs[o.ctrl].anel)) && perdeu(e, o);   // perdeu tudo: ganhos e o Anel contam como mais velhos
@@ -1292,6 +1358,7 @@ M.gatDe = (e, o, lote?) => {
   if (o.zona === 'campo' && e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && !sem) { const ga = M.gatAnel(e, o); if (ga.length) b = b.concat(ga); }   // ganho sem prazo (Rivaz): antes do de fim de turno, que sai na limpeza
   if (o.ganhos && o.ganhos.gat && !sem) b = b.concat(o.ganhos.gat);   // ganho por resolução até o fim do turno (Demonic Gifts); o mover zera
   if (!fontesCont(e).hab && !(lote && lote.length)) return b;
+  if (!(lote && lote.length) && !gatCamadaPode(e, o)) return b;   // nenhuma fonte que dá gatilho afeta o: as camadas não dariam nenhum
   const h = camadas(e, o, lote).gat;
   return h.length ? b.concat(h) : b;
 };
@@ -1498,7 +1565,15 @@ M.qtd = (e, q0, ctx: any = {}) => {
 
 // devoção (CR 700.5): símbolos de mana das cores pedidas nos custos dos permanentes que j controla; símbolo híbrido
 // conta uma vez se tiver qualquer uma delas (700.5a); genérico e {C} não contam
+// no lote (estado parado) a devoção é uma conta só por jogador e cores: o custo de mana não depende das camadas de
+// tipo em montagem (lendoTipo/PARCIAL só mudam tipos), então o valor é o mesmo de qualquer ponto da leitura (deuses de
+// Theros: cada leitura do deus contava o campo inteiro)
+const DEV = {};
 M.devocao = (e, j, cores) => {
+  if (LOTE) { let m = LOTE.get(DEV); if (!m) LOTE.set(DEV, m = new Map()); const k = j + ':' + cores; let v = m.get(k); if (v === undefined) m.set(k, v = devocao0(e, j, cores)); return v; }
+  return devocao0(e, j, cores);
+};
+function devocao0(e, j, cores) {
   let n = 0;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
@@ -1506,7 +1581,7 @@ M.devocao = (e, j, cores) => {
     for (const s of c.p) if (typeof s === 'string' && [...cores].some(x => s.includes(x))) n++;
   }
   return n;
-};
+}
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
 const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
@@ -1520,7 +1595,7 @@ M.bencao = (e, j, este?) => {
   const meus = e.campo.filter(id => e.objs[id].ctrl === j);
   if (meus.length < 10) return false;
   const x = este !== undefined && e.objs[este];
-  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.log(e, J.nome, 'ganha a bênção da cidade'); }
+  if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.loteMesmo(e, false); M.log(e, J.nome, 'ganha a bênção da cidade'); }
   return !!J.bencao;
 };
 const PALAVRA: Record<string, (e, ctx) => boolean> = {

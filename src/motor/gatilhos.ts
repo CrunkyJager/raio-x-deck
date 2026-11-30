@@ -284,9 +284,12 @@ M.evento = (e, ev) => {
   if (saida) (e.lote = e.lote || []).push(ev.snap);
   const fontes: any[] = [], atacando: any[] = [];
   const hab = M.temHabil(e);                                                            // caminho comum: sem habilidade dada
+  const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
+  // juntar as fontes e a varredura só leem o campo (pend/lim/disp não mudam camadas): um lote só para as duas (mil
+  // fichas = uma contagem do Coat of Arms; com habilidade dada o gatDe de cada objeto do campo também cai no lote)
+  if (M.loteSo(() => {
   if (hab) { for (const id of e.campo) { const o = e.objs[id]; if (M.gatDe(e, o).length) fontes.push(o); } }
   else for (const id of M.indiceCampo(e).gat) fontes.push(e.objs[id]);                  // índice: só quem tem gatilho
-  const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
   if (L) {                                                                              // 603.10a: olha para trás (habilidade dada também)
     if (hab || lhab) { for (const s of e.lote) if (M.gatDe(e, s, lhab).length) fontes.push(s); }
     else for (const s of L.gat) fontes.push(s);
@@ -329,7 +332,7 @@ M.evento = (e, ev) => {
         if (n > LACO) {
           T.sigs = T.sigs || {}; const S = T.sigs[ch] = T.sigs[ch] || {}, a = assinatura(e);
           const fim = S[a] ? 'laço obrigatório (104.4b): ' : n > TETO ? 'laço sem fim (104.4b, ' + TETO + ' disparos): ' : '';
-          if (fim) { e.fim = e.fim || { vencedor: null, motivo: fim + F.n }; M.log(e, 'laço obrigatório:', F.n); return; }
+          if (fim) { e.fim = e.fim || { vencedor: null, motivo: fim + F.n }; M.log(e, 'laço obrigatório:', F.n); return true; }
           S[a] = 1;
         } }
       const vezes = 1 + extras(e, F, g, ev);
@@ -338,7 +341,7 @@ M.evento = (e, ev) => {
       if (tag !== undefined) atacando.push({ F, tag });
       for (let v = 0; v < vezes; v++) e.pend.push({ ...(tag !== undefined ? { tag } : {}), fonte: F.id, ts: F.ts, ctrl: F.ctrl, k, acao: e.nAcao, ...dada, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined, ...(g.grupo && SAIDA.has(g.ev) && ev.snap ? { loteP: [M.poder(e, ev.snap)] } : {}), ...(ev.ev === 'moeGrupo' ? { n: ev.ids.filter(id => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl) && (!g.quem || bate(e, e.objs[id], g.quem, { voce: F.ctrl, este: F.id }))).length } : {}) } });   // "that many": só as do lote que batem
     }
-  }
+  } return false; })) return;
   for (const { F, tag } of atacando) M.evento(e, { ev: 'disparaAtacando', id: F.id, ts: F.ts, j: F.ctrl, tag });   // Firebender Ascension: "that ability" = o pendente com esta tag
   atrasados(e, ev);
   temporarios(e, ev);
@@ -387,14 +390,16 @@ M.evento = (e, ev) => {
     // se a que entrou já saiu, vale o último P/R conhecido, guardado aqui em ev.evo).
     // soulbond (CR 702.95a), a outra metade: outra criatura entra sob o seu controle → cada soulbond seu sem par pode parear com ela
     const fSb = M.temTipo(e, F, 'Creature') && !M.parDe(e, F);
-    if (M.temTipo(e, F, 'Creature')) for (const id of e.campo) {
+    // sem soulbond/evoluir no dado e sem fonte que os dê (M.kwCamadaPode), o kwDe não os teria: não monta as camadas
+    if (M.temTipo(e, F, 'Creature')) M.loteSo(() => { const pode = M.kwCamadaPode(e, 'soulbond') || M.kwCamadaPode(e, 'evoluir'); for (const id of e.campo) {   // só lê (pend): um lote
       const X = e.objs[id]; if (!X || X.id === F.id || X.ctrl !== F.ctrl || !M.temTipo(e, X, 'Creature')) continue;
+      if (!pode && !(M.dadoDe(e, X).kw || []).some(x => x.k === 'soulbond' || x.k === 'evoluir')) continue;
       const kws = M.kwDe(e, X);
       if (fSb && !M.parDe(e, X) && kws.some(x => x.k === 'soulbond')) e.pend.push({ fonte: X.id, ts: X.ts, ctrl: X.ctrl, k: 'soulbond', g: SOULBOND_OUTRA, n: X.n, ficha: X.ficha || null, lki: M.lkiDe(e, X), ev: { ...ev, snap: undefined } });
       const n = kws.filter(x => x.k === 'evoluir').length; if (!n) continue;
       if (!(M.poder(e, F) > M.poder(e, X) || M.resistencia(e, F) > M.resistencia(e, X))) continue;
       for (let v = 0; v < n * (1 + extras(e, X, EVOLUIR, ev)); v++) e.pend.push({ fonte: X.id, ts: X.ts, ctrl: X.ctrl, k: 'evoluir', g: EVOLUIR, n: X.n, ficha: X.ficha || null, lki: M.lkiDe(e, X), ev: { ...ev, snap: undefined, evo: { ts: F.ts, p: M.poder(e, F), r: M.resistencia(e, F) } } });
-    }
+    } });
     // soulbond (CR 702.95a): "você pode parear esta com outra criatura sua não pareada quando uma das duas entra": a que
     // entra com soulbond, sem par → escolhe ao resolver (a outra metade está no laço do evoluir, acima)
     if (M.temTipo(e, F, 'Creature') && M.kwDe(e, F).some(x => x.k === 'soulbond') && !M.parDe(e, F))

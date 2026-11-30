@@ -8377,6 +8377,51 @@ caso('120.3', "agente: dano em qualquer alvo vai na criatura do oponente que mor
   igual(f.perg.ops[M.agenteBasico()(f, f.perg)].jog, 2, 'nada morre com 3: o oponente com menos vida');
 });
 
+caso('702.89a', "armadura de umbra (Bear/Lion/Snake Umbra): destruir ou dano letal na encantada destrói a Aura no lugar e tira o dano; vale contra semRegenerar; não vira; sem Aura, morre", () => {
+  for (const c of ['Bear Umbra', 'Lion Umbra', 'Snake Umbra']) ok(M.carta(c).kw.some(k => k.k === 'armaduraUmbra'), c);
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const gb = objN(e, 0, 'Grizzly Bears');
+  const au = e.por(0, 'Snake Umbra', { obj: { anexo: { id: gb.id, ts: gb.ts } } });
+  const X = f => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
+  gb.dano = 1; X({ op: 'destruir', em: 'este', semRegenerar: true });
+  ok(gb.zona === 'campo' && !gb.virada && gb.dano === 0, 'fica, sem dano, desvirada');
+  ok(au.zona === 'cemiterio', 'a Aura vai no lugar');
+  X({ op: 'destruir', em: 'este' }); ok(gb.zona === 'cemiterio', 'sem a Aura: morre');
+  const f = cena({ campo: [[0, 'Hill Giant']] }); const hg = objN(f, 0, 'Hill Giant');
+  const b = f.por(0, 'Bear Umbra', { obj: { anexo: { id: hg.id, ts: hg.ts } } });
+  igual([M.poder(f, hg), M.resistencia(f, hg)], [5, 5], 'Bear Umbra +2/+2');
+  hg.dano = 6; M.abe(f);
+  ok(hg.zona === 'campo' && hg.dano === 0 && b.zona === 'cemiterio', 'dano letal (704.5g): a Aura vai, o dano sai');
+});
+
+caso('305.7', "Blood Moon: terrenos não básicos viram Montanha (perdem os outros subtipos de terreno e o texto, só dão {R}); o básico não muda; sem a Blood Moon voltam", () => {
+  ok(M.carta('Blood Moon').est.every(s => M.estContOk(s)), 'aceita');
+  const e = cena({ campo: [[0, 'Blood Moon'], [1, 'Overgrown Tomb'], [1, 'Command Tower'], [1, 'Forest']] });
+  e.vCamada = (e.vCamada || 0) + 1;
+  const ot = objN(e, 1, 'Overgrown Tomb'), ct = objN(e, 1, 'Command Tower'), fo = objN(e, 1, 'Forest');
+  const prod = o => M.atvDe(e, o).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort();
+  igual(M.dadoDe(e, ot).sub, ['Mountain'], 'Overgrown Tomb: só Mountain');
+  ok(!M.dadoDe(e, ot).subst && !M.dadoDe(e, ot).est, 'perde o texto (entra virado/paga 2)');
+  igual(prod(ot), ['R'], 'Overgrown Tomb dá R'); igual(prod(ct), ['R'], 'Command Tower dá R');
+  ok(M.dadoDe(e, ct).tipos.includes('Land'), 'continua terreno');
+  igual(prod(fo), ['G'], 'Forest não muda');
+  M.mover(e, objN(e, 0, 'Blood Moon').id, 'cemiterio'); e.vCamada++;
+  igual(prod(ot), ['B', 'G'], 'sem a Blood Moon: volta');
+});
+
+caso('120.3', "Pain for All: o dano sai da criatura encantada (fonte 'equipada'): vínculo com a vida dela vale; 'sempre que a encantada leva dano' causa o mesmo tanto a cada oponente", () => {
+  const P = M.carta('Pain for All'); ok(P.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ jogs: 3, campo: [[0, 'Vampire Nighthawk']] }); const vn = objN(e, 0, 'Vampire Nighthawk');
+  const pa = e.por(0, 'Pain for All', { obj: { anexo: { id: vn.id, ts: vn.ts } } });
+  const fontes: any[] = []; const ev0 = M.evento; M.evento = (x, ev) => { if (ev.ev === 'dano') fontes.push(ev.fonte); return ev0(x, ev); };
+  try {
+    M.executar(e, P.gat[0].fx[0], { voce: 0, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] }, este: pa.id }, () => ({ a: 'nao' }));
+    igual([e.jogs[1].vida, e.jogs[0].vida], [38, 42], 'entra: 2 (poder) no alvo; vínculo com a vida do Nighthawk');
+    M.executar(e, P.gat[1].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: pa.id, ev: { ev: 'dano', o: vn.id, fonte: -1, q: 3 } }, () => ({ a: 'nao' }));
+    igual([e.jogs[1].vida, e.jogs[2].vida, e.jogs[0].vida], [35, 37, 48], 'leva 3: 3 em cada oponente, ganha 6');
+    ok(fontes.length && fontes.every(f => f === vn.id), 'fonte = a criatura: ' + JSON.stringify(fontes));
+  } finally { M.evento = ev0; }
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

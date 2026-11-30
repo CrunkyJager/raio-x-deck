@@ -26,7 +26,11 @@ M.iniciarProc = (e, proc) => { e.proc = { ...proc, resp: [] as any[] }; rodarPro
 M.continuarProc = (e, k) => { e.proc.resp.push(k); rodarProc(e); };
 
 // ---------- leitura ----------
-M.temKw = (e, o, k) => M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
+// T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
+M.temKw = (e, o, k) => {
+  if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some(x => x.k === k) && !M.kwCamadaPode(e, k)) return false;
+  return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
+};
 const ehMagica = o => o.zona === 'pilha' && !o.hab;
 const vivo = (e, j) => !e.jogs[j].saiu;
 
@@ -807,11 +811,13 @@ M.proxVivo = (e, j) => { const n = e.jogs.length; let p = j; do p = (p + 1) % n;
 // opções de quem tem prioridade. O núcleo só pergunta quando há algo além de passar e virar mana.
 // segundo dividido (CR 702.61): uma mágica com ela na pilha (cópia também tem: 707.2)
 M.segundoDividido = e => e.pilha.some(id => { const o = e.objs[id]; return !o.hab && (M.dadoDe(e, o).kw || []).some(x => x.k === 'segundoDividido'); });
-M.opcoesPrioridade = (e, j) => {
+// soAcao (T49 p4): quem só quer saber se há jogada além de passar/mana (o laço de prioridade) — sem jogada, volta sem
+// as opções de mana (o laço passa sem olhá-las); com jogada, a lista vem inteira
+M.opcoesPrioridade = (e, j, soAcao = false) => {
   M.memo = {};                                                        // nada muda enquanto lista: fontes de mana uma vez só
-  try { return M.lote(() => opcoes(e, j)); } finally { M.memo = null; }
+  try { return M.lote(() => opcoes(e, j, soAcao)); } finally { M.memo = null; }
 };
-function opcoes(e, j) {
+function opcoes(e, j, soAcao = false) {
   const J = e.jogs[j], ops: any[] = [{ a: 'passar' }];
   if (M.segundoDividido(e)) {                                         // CR 702.61a: com ela na pilha, só habilidade de mana (e ação especial: prever, 702.61b)
     for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });
@@ -871,8 +877,10 @@ function opcoes(e, j) {
     const naPilha = () => e.pilha.some(p => e.objs[p].hab && e.objs[p].hab.fonte === id);
     for (let k = 0; k < l.length; k++) if (l[k].zona === 'cemiterio' && !l[k].deMana && l[k].custo && (l[k].custo.exilarEste || ((l[k].custo.mana || l[k].custo.energia || (l[k].custo.sacrificar && l[k].custo.sacrificar !== 'este')) && !naPilha())) && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k });
   }
+  const esc = M.manaEscOps(e, j);
+  if (soAcao && ops.length === 1 && !esc.length) return ops;          // só passar: as de mana não mudam a decisão (manaEsc conta como jogada)
   for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p, k) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
-  ops.push(...M.manaEscOps(e, j));
+  ops.push(...esc);
   return ops;
 }
 
@@ -886,7 +894,7 @@ M.passoPrioridade = e => {
     if (e.pilha.length) { M.loteMesmo(e, false); M.resolverTopo(e); P.j = T.ativo; P.n = 0; if (e.jogs[P.j].saiu) P.j = M.proxVivo(e, P.j); return 'resolveu'; }
     return 'fim';                                                     // pilha vazia: acaba a etapa
   }
-  const ops = M.opcoesPrioridade(e, P.j);
+  const ops = M.opcoesPrioridade(e, P.j, true);
   if (ops.some(o => o.a !== 'passar' && o.a !== 'mana')) { e.perg = { j: P.j, tipo: 'acao', ops }; return 'perg'; }
   M.passar(e);
   return 'passou';
@@ -1199,6 +1207,8 @@ const reducaoAlvo = (e, j, alvos) => {
   return { g, marca: primeira && e.turno.ativo === j };
 };
 
+// T49 p4: leitura com o estado parado (só olha: opções/plano de mana do conjurar) num lote próprio, com memo das fontes de mana
+const parado = fn => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
 const PROC = {
   conjurar(e, P, ask) {
     if (P.baixo) return conjurarVirada(e, P);
@@ -1209,7 +1219,7 @@ const PROC = {
     const modos = modalTopo(d) ? escolherModos(e, j, d, d.fx[0], ask, o.id, c => !!plano(e, j, M.somaCusto(custoB, c), 0, null, o)) : null;          // CR 601.2b
     const fx = fxEfetivo(d, d.fx || [], modos);
     const custo0 = modos ? M.somaCusto(custoB, custoModos(d.fx[0], modos)) : custoB, usados = alvosUsados(fx), alt = altUsado(e, j, o, P);   // 601.2f: custo dos modos
-    const viaveis = opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin));
+    const viaveis = parado(() => opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin)));
     let opc: any = viaveis.length > 1 ? ask(j, 'opcao', viaveis.map(v => ({ a: 'opcao', v })), { id: o.id }).v : viaveis[0] || {};   // 601.2b
     if (opc.presente) opc = { ...opc, jog: ask(j, 'presente', M.vivos(e).filter(x => x !== j).map(x => ({ a: 'jogador', jog: x })), { id: o.id }).jog };   // 702.174a: um oponente
     if (alt && opc.alt === undefined && !opc.altSac && !opc.sobrecarga) opc = { ...opc, altPago: true };            // pagou o custo alternativo ("if the {1}{B} cost was paid", Baleful Mastery)
@@ -1244,7 +1254,7 @@ const PROC = {
     const exFuga = exN ? M.escolherN(ask, j, 'custo', e.jogs[j].zonas.cemiterio.filter(id => id !== o.id), exN, { ctx: { o: 'exilar' } }) : [];
     const descRetr = fuga && fuga.descTerreno ? ask(j, 'custo', terrasNaMao(e, j).map(id => ({ a: 'descartar', id })), { o: 'descartar' }).id : null;   // 702.81a
     const alvoIds = alvos.flatMap(l => (l || []).filter(a => a.o !== undefined && e.objs[a.o] && e.objs[a.o].zona !== 'campo').map(a => a.o));   // delve não exila os alvos; permanente alvo pode virar para mana (601.2g: Command Tower alvo de Tamiyo's Safekeeping paga a própria mágica — antes o plano a tirava e o agente repetia sem fim)
-    const pl = plano(e, j, custo, x, [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], o);   // CR 601.2g: mana antes de pagar
+    const pl = parado(() => plano(e, j, custo, x, [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], o));   // CR 601.2g: mana antes de pagar
     e.proc = null;
     if (!pl) { o.face = null; M.log(e, e.jogs[j].nome, 'desiste de', o.n, '(custo não fecha)'); return; }   // CR 727: volta atrás
     const doComando = o.zona === 'comando', de = o.zona, flash = porFlash(e, j, o) && !P.gratis;
