@@ -1100,6 +1100,11 @@ const H = {
       delete ctx.rep; delete ctx.cadaAtual; delete ctx.cadaObj;
     },
   },
+  // velocidade (702.179d): o gatilho de velocidade resolve; "se for menor que 4" de novo ao resolver (603.4)
+  velocidade: {
+    ok: () => false,                                                // só o gatilho que o motor cria (M.subirVelocidade)
+    fx(e, f, ctx) { const P = e.jogs[ctx.voce]; if (!P || !P.vel || P.vel >= 4) return; P.vel++; M.log(e, P.nome, 'velocidade', P.vel); },
+  },
   // resguardo (702.21a): o gatilho anula a mágica/habilidade que mirou, a menos que quem a controla pague
   resguardo: {
     campos: ['custo'],
