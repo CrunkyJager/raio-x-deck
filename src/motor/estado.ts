@@ -1148,6 +1148,22 @@ M.kwDe = (e, o) => {
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
   return b;
 };
+// a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
+// resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá
+// e tiram; marcador só dá as de MARC_KW). Por lista de fontes (I.l) a resposta é guardada.
+const KWP = new WeakMap<object, Map<string, boolean>>();
+const kwEm = (l, k) => { if (l) for (const x of l) if (x.k === k) return true; return false; };
+M.kwCamadaPode = (e, k) => {
+  const l = fontesCont(e).l; let m = KWP.get(l); if (!m) KWP.set(l, m = new Map());
+  let v = m.get(k); if (v === undefined) m.set(k, v = l.some(([, s]) => kwEm(s.kw, k)));
+  if (v) return true;
+  for (const [, s] of fontesFora(e)) if (kwEm(s.kw, k)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && kwEm(s.kw, k)) return true;
+  if (e.temp) for (const t of e.temp) if (kwEm(t.kw, k)) return true;
+  return false;
+};
+const KW_MARC = new Set(Object.values(MARC_KW));
+M.kwMarcPode = k => KW_MARC.has(k);
 // "cada card de Sliver na sua mão tem ciclo de Sliver {3}" (Homing Sliver): as camadas só olham o campo, então a
 // palavra-chave de ciclo dada à mão (afeta.zona 'mao') vira a ativada aqui, só para os cards do controlador da fonte
 const cicloNaMao = (e, o) => {
@@ -1504,7 +1520,15 @@ M.qtd = (e, q0, ctx: any = {}) => {
 
 // devoção (CR 700.5): símbolos de mana das cores pedidas nos custos dos permanentes que j controla; símbolo híbrido
 // conta uma vez se tiver qualquer uma delas (700.5a); genérico e {C} não contam
+// no lote (estado parado) a devoção é uma conta só por jogador e cores: o custo de mana não depende das camadas de
+// tipo em montagem (lendoTipo/PARCIAL só mudam tipos), então o valor é o mesmo de qualquer ponto da leitura (deuses de
+// Theros: cada leitura do deus contava o campo inteiro)
+const DEV = {};
 M.devocao = (e, j, cores) => {
+  if (LOTE) { let m = LOTE.get(DEV); if (!m) LOTE.set(DEV, m = new Map()); const k = j + ':' + cores; let v = m.get(k); if (v === undefined) m.set(k, v = devocao0(e, j, cores)); return v; }
+  return devocao0(e, j, cores);
+};
+function devocao0(e, j, cores) {
   let n = 0;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
@@ -1512,7 +1536,7 @@ M.devocao = (e, j, cores) => {
     for (const s of c.p) if (typeof s === 'string' && [...cores].some(x => s.includes(x))) n++;
   }
   return n;
-};
+}
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
 const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora

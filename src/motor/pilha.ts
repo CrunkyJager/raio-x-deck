@@ -26,7 +26,11 @@ M.iniciarProc = (e, proc) => { e.proc = { ...proc, resp: [] as any[] }; rodarPro
 M.continuarProc = (e, k) => { e.proc.resp.push(k); rodarProc(e); };
 
 // ---------- leitura ----------
-M.temKw = (e, o, k) => M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
+// T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
+M.temKw = (e, o, k) => {
+  if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some(x => x.k === k) && !M.kwCamadaPode(e, k)) return false;
+  return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
+};
 const ehMagica = o => o.zona === 'pilha' && !o.hab;
 const vivo = (e, j) => !e.jogs[j].saiu;
 
