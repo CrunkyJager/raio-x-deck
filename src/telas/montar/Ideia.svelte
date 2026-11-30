@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { papelIA } from '../../dados/porta';
   // Passo 2: a ideia do deck (texto livre, temas, bracket e orçamento). Digitar e clicar nos temas não redesenha a
   // tela: só acende/apaga os temas, como antes.
   import { getContext } from 'svelte';
@@ -7,7 +8,7 @@
   const { C, G } = mt, a = G.acoes;
   const d = mt.D(), tb = G.triboDeck();
   let on = $state(G.temasIdeia());
-  const cmd = d.cmds[0], ia = window.PAPEIS_IA && window.PAPEIS_IA[cmd];
+  const cmd = d.cmds[0], ia = papelIA(cmd);
   const p = G.perfil(cmd);
   const chips = G.CONC().filter(x => x.k !== 'tribe' || tb);
   // valores do começo: o defaultValue não pode seguir o deck (o efeito roda de novo quando os temas mudam)

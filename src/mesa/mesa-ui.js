@@ -1,3 +1,4 @@
+import { bancoRaiox, exemplos, oponentesEdhrec } from '../dados/porta';
 /* Mesa simulada e Mesa ao vivo do Raio-X.
    O motor de jogo é o do Grimório Arena (Edgar): motor/engine.js e motor/mesa.js, rodando num Worker.
    Aqui ficam só os dados (cartas e oponentes), a interface e a leitura dos resultados. */
@@ -15,7 +16,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('raiox:' + k); 
 
 // ---------- dados: cartas no formato do motor ----------
 // Se existir dados/cards.json (base do Grimório, com força e resistência), usa ela; senão monta a linha a partir da base do Raio-X.
-const DB = window.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
+const DB = bancoRaiox(), F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
 let ROWS = null, DECKS = [];
 const pronto = Promise.all([
   fetch('dados/cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
@@ -88,8 +89,8 @@ function meuDeck() {
 function listaOps() {
   const out = [];
   for (const d of DECKS) out.push({ id: 'g:' + (d.id || d.nome), nome: d.nome, lista: d.lista, cmd: d.cmd || null, fonte: d.fonte || 'EDHREC / Archidekt' });
-  for (const [n, l] of Object.entries(window.EXEMPLOS || {})) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC' });
-  for (const [n, l] of Object.entries(window.OPONENTES_EDHREC || {})) if (!out.some(o => o.nome === n)) out.push({ id: 'ed:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC', extra: true });
+  for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC' });
+  for (const [n, l] of Object.entries(oponentesEdhrec())) if (!out.some(o => o.nome === n)) out.push({ id: 'ed:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC', extra: true });
   for (const a of store.get('amigos', [])) out.push({ id: 'am:' + a.nome, nome: a.nome, lista: a.lista, cmd: null, fonte: 'deck de amigo', amigo: true });
   return out;
 }

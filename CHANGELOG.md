@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.79.1 — 30/11/2026 · T49 começa: régua da carga e porta única dos dados
+Testes: check 0 erros · Vitest 798 passaram · partida igual à linha de base (24.0 | 30.0 | 9.5 | 34.5 | turno 9.0 | erros 0) · site no Chrome headless: Krenko em Resumo/Trocas/Análise/Montar/Mesa com o mesmo texto do site publicado, 0 erros.
+- Plano da T49 em 7 passos (`planejamento/t49-plano.md`): banco em pedaços por identidade de cor, motor velho fora, Mesa em Svelte, sem globais.
+- Régua da 1ª carga (`ferramentas/ci/carga.mjs`): hoje 11,60 MB; meta < 1,50.
+- Por dentro: telas, análise e Mesa pedem os dados por `src/dados/porta.ts` em vez do window. Nada muda na tela.
+
 ## v0.79.0 — 30/11/2026 · Regras que eram aproximadas: camadas dependentes, velocidade na pilha, ataque taxado
 Testes: check 0 erros · Vitest 798 passaram · fuzz local 100% (semente 1000 travava desde a v0.78.0: agora 1,7 s) · partida igual à linha de base (24.0 | 30.0 | 9.5 | 34.5 | turno 9.0 | erros 0) · gabarito RX 51/51. Motor joga inteiras **1762/1762**.
 - Camadas dependentes (CR 613.8a): a Ashaya faz o Urso terreno e a Dryad (mesmo mais velha) o faz de todo tipo básico; a Leyline ("não-terreno") já não pinta o que virou terreno; Sephara dá indestrutível a quem ganhou voar de outra carta (Galerider Sliver).
