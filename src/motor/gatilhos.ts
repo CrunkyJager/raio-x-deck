@@ -284,17 +284,19 @@ M.evento = (e, ev) => {
   if (saida) (e.lote = e.lote || []).push(ev.snap);
   const fontes: any[] = [], atacando: any[] = [];
   const hab = M.temHabil(e);                                                            // caminho comum: sem habilidade dada
+  const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
+  // juntar as fontes e a varredura só leem o campo (pend/lim/disp não mudam camadas): um lote só para as duas (mil
+  // fichas = uma contagem do Coat of Arms; com habilidade dada o gatDe de cada objeto do campo também cai no lote)
+  if (M.loteSo(() => {
   if (hab) { for (const id of e.campo) { const o = e.objs[id]; if (M.gatDe(e, o).length) fontes.push(o); } }
   else for (const id of M.indiceCampo(e).gat) fontes.push(e.objs[id]);                  // índice: só quem tem gatilho
-  const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
   if (L) {                                                                              // 603.10a: olha para trás (habilidade dada também)
     if (hab || lhab) { for (const s of e.lote) if (M.gatDe(e, s, lhab).length) fontes.push(s); }
     else for (const s of L.gat) fontes.push(s);
   }
   if (ev.ev === 'conjura' && e.objs[ev.id]) fontes.push(e.objs[ev.id]);                 // "quando você conjura este"
   for (const o of noCemiterio(e)) fontes.push(o);                                       // gatilhos que valem no cemitério
-  // a varredura só lê o campo (pend/lim/disp não mudam camadas): um lote só para ela (mil fichas = uma contagem do Coat of Arms)
-  if (M.loteSo(() => { for (const F of fontes) {
+  for (const F of fontes) {
     const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined), dgat = M.dadoDe(e, F).gat || [], nb = dgat.length;
     // o pendente guarda só o índice quando o gatilho é o impresso (M.gatilhoDe relê a carta); o dado mudado no campo
     // (nível de Classe, animar, tipo dado) leva o texto, senão o índice apontaria para outra habilidade
