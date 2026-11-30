@@ -1309,6 +1309,23 @@ M.temHabil = e => fontesCont(e).hab;
 /** habilidades desencadeadas: as da carta e as dadas pelas camadas; quantas são da carta = (dadoDe.gat || []).length.
  *  lote: só os que saíram do campo E dão habilidade (M.loteHabil) — o lote inteiro aqui ficava O(n²) num Blasphemous Act */
 M.loteHabil = (e, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil));
+// T49 p4: fontes do campo que dão gatilho (habil.gat), por lista I.l. gatCamadaPode = alguma fonte (do campo, de fora
+// ou "neste turno") pode dar gatilho a o — o mesmo que as camadas olham (sem a condição: na dúvida, sim)
+const GATF = new WeakMap<object, [any, any][]>();
+const daGat = s => !!(s.habil && s.habil.gat && s.habil.gat.length);
+function gatCamadaPode(e, o) {
+  if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
+  const FC = fontesCont(e); let l = GATF.get(FC.l); if (!l) GATF.set(FC.l, l = FC.l.filter(([, s]) => daGat(s)));
+  for (const [, s] of fontesFora(e)) if (daGat(s)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daGat(s)) return true;
+  for (const [x, s] of l) {
+    if (s.tiraTudo) continue;
+    if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
+    const F = typeof x === 'object' ? x : e.objs[x];
+    try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }
+  }
+  return false;
+}
 M.gatDe = (e, o, lote?) => {
   let b = M.dadoDe(e, o).gat || [];
   const sem = (!!o.ganhos || (!!e.jogs[o.ctrl] && !!e.jogs[o.ctrl].anel)) && perdeu(e, o);   // perdeu tudo: ganhos e o Anel contam como mais velhos
@@ -1316,6 +1333,7 @@ M.gatDe = (e, o, lote?) => {
   if (o.zona === 'campo' && e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && !sem) { const ga = M.gatAnel(e, o); if (ga.length) b = b.concat(ga); }   // ganho sem prazo (Rivaz): antes do de fim de turno, que sai na limpeza
   if (o.ganhos && o.ganhos.gat && !sem) b = b.concat(o.ganhos.gat);   // ganho por resolução até o fim do turno (Demonic Gifts); o mover zera
   if (!fontesCont(e).hab && !(lote && lote.length)) return b;
+  if (!(lote && lote.length) && !gatCamadaPode(e, o)) return b;   // nenhuma fonte que dá gatilho afeta o: as camadas não dariam nenhum
   const h = camadas(e, o, lote).gat;
   return h.length ? b.concat(h) : b;
 };
