@@ -23,10 +23,10 @@ else:
     if not ok: falhas.append('testa.py abaixo de 100%:\n' + out[-1500:])
 
 # 2) partida no motor (sementes fixas → resultado repetível)
-rc, out = roda(['node', 'ferramentas/partida.js', 'Stangg', '200', '5'])
+rc, out = roda(['node', 'ferramentas/partida-nova.mjs', 'Stangg', '200', '5'])   # T49: motor novo (o velho saiu)
 ult = [l for l in out.splitlines() if 'turno médio' in l]
 if rc or not ult:
-    falhas.append('partida.js não rodou:\n' + out[-1500:]); linhas.append('| partida.js | falhou | | ✘ |')
+    falhas.append('partida-nova.mjs não rodou:\n' + out[-1500:]); linhas.append('| partida-nova | falhou | | ✘ |')
 else:
     l = ult[-1]; err = int(re.search(r'erros (\d+)', l).group(1))
     agora = {k: float(v) for k, v in re.findall(r'([A-Za-zÀ-ú ]+?): ([\d.]+)%', l)}
@@ -36,15 +36,14 @@ else:
         linhas.append(f"| partida {k} | {a} | {b} | {'⚠' if dif else '✔'} |")
         if dif: avisos.append(f'partida {k}: {a} (base {b})')
     linhas.append(f"| partida erros | {err} | 0 | {'✔' if err == 0 else '✘'} |")
-    if err: falhas.append(f'partida.js com {err} erros:\n' + out[-1500:])
+    if err: falhas.append(f'partida-nova.mjs com {err} erros:\n' + out[-1500:])
 
-# 2b) modo jogável (T08): um "humano robô" responde as perguntas do motor; a partida tem que chegar ao fim sem erro
-for dk in ('Stangg', 'Krenko', 'Lathril', 'Edgar'):
-    rc, out = roda(['node', 'ferramentas/jogavel.js', dk, '20', '1'])
-    m = re.search(r'(\d+)/(\d+) partidas até o fim, erros (\d+)', out)
-    ok = rc == 0 and m and m.group(1) == m.group(2) and m.group(3) == '0'
-    linhas.append(f"| jogável {dk} | {m.group(0) if m else 'falhou'} | 20/20, erros 0 | {'✔' if ok else '✘'} |")
-    if not ok: falhas.append(f'jogavel.js {dk} falhou:\n' + out[-1500:])
+# 2b) modo jogável (T08 → T49 no motor novo): um "humano robô" responde todas as perguntas, a partida chega ao fim
+# e refeita do zero com as mesmas respostas dá o mesmo jogo; e o X1 (T47) não dessincroniza
+rc, out = roda(['node', 'ferramentas/mesa-nova.mjs', '7', '--humano', '--x1'])
+ok = rc == 0 and 'humano: fim' in out and 'refeito do zero' in out and 'DESSINCRONIZOU' not in out and 'demais' not in out
+linhas.append(f"| jogável (humano + X1) | {'ok' if ok else 'falhou'} | fim, refeito igual | {'✔' if ok else '✘'} |")
+if not ok: falhas.append('mesa-nova.mjs --humano --x1 falhou:\n' + out[-1500:])
 
 # 2c) régua do motor novo (lacunas-novo.mjs --confere, ~0,2 s): lê o banco, os 30 decks e as simplificações de src/motor
 rc, out = roda(['node', 'ferramentas/lacunas-novo.mjs', '--confere'])
