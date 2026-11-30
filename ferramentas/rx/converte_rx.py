@@ -1252,6 +1252,10 @@ def gatilho(t, f, falta):
         se = {**(se or {}), 'turno': 'seu'}
     if se:
         g['se'] = {**g.get('se', {}), **se}   # condição de intervenção (CR 603.4)
+    if d.get('ActivationLimit') == '1':
+        g['limite'] = 'umaPorTurno'           # "This ability triggers only once each turn" (Elvish Warmaster)
+    elif d.get('ActivationLimit'):
+        falta.append('T:ActivationLimit:' + d['ActivationLimit'])
     g['fx'] = fx
     return g
 

@@ -67,7 +67,7 @@ const KW_ESC = new WeakMap<object, Map<string, any>>();
 const kwEscolhido = (k, v) => { let c = KW_ESC.get(k); if (!c) KW_ESC.set(k, (c = new Map())); let r = c.get(v); if (!r) c.set(v, (r = { ...k, de: v })); return r; };
 // camada 5 (cor, CR 613.1e): estática 'continuo' com cores ("é preto", Nim Deathmantle; "são de todas as cores",
 // Leyline of the Guildpact) e camadas 4/7b com filtro (Bello: "cada artefato … é uma criatura 4/4"). Lidas no M.dadoDe
-// pelo índice I.cor; quem ela afeta é decidido sem o que ela dá (613.8 simplificado: o filtro lê o tipo/cor de antes).
+// pelo índice I.cor; quem ela afeta é decidido com os tipos da camada 4 já postos (613.8, PARCIAL no M.dadoDe).
 const COR_EST = new WeakMap<object, any[]>();
 const corEst = (d): any[] => { let l: any[] | undefined = COR_EST.get(d); if (!l) COR_EST.set(d, (l = (d.est || []).filter(s => s.modo === 'continuo' && (typeof s.cores === 'string' || (estTipoFiltro(s) && !M.estTipoFiltroOk(s))) && M.estContOk(s)))); return l as any[]; };
 const COR_M = new WeakMap<object, any>();
@@ -147,7 +147,10 @@ M.tiposNoTexto = (e, o) => {
   anda(d);
   return [...achados.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
 };
+// PARCIAL: enquanto as camadas 4/5 decidem quem um filtro afeta, o objeto em montagem é lido como está até ali (613.8)
+let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
+  if (PARCIAL && PARCIAL.o === o) return PARCIAL.d;
   let d = M.dadoBase(e, o);
   if (o.zona !== 'campo') return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d;
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
@@ -169,23 +172,36 @@ M.dadoDe = (e, o) => {
         const F = e.objs[id]; if (!F || !presoA(e, F, o)) continue;
         for (const s of tipoEquip(M.dadoDe(e, F))) { let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } } if (ok) d = misto(d, s); }
       }
+      // camada 4 com filtro, dependência CR 613.8a: o filtro lê o objeto JÁ com os tipos dados antes (PARCIAL); o que
+      // passa a bater depois que outro efeito mudou o tipo vale depois dele (Ashaya faz o Urso terreno → a Dryad o faz
+      // de todo tipo básico). Repete até nada mais entrar; entre os independentes vale a ordem do campo (≈ 613.7).
+      // Não tira o que já valeu (efeito que deixaria de bater depois de outro: não há no banco).
+      const tfs: [any, any, any][] = [];
+      for (const id of I.tf) { const F = e.objs[id]; if (F) for (const s of tipoFiltro(M.dadoDe(e, F))) tfs.push([F, s, { voce: F.ctrl, este: F.id }]); }
+      if (tfs.length) {
+        const usado = new Array(tfs.length).fill(false), ant = PARCIAL;
+        try {
+          for (let mudou = true; mudou;) {
+            mudou = false;
+            for (let i = 0; i < tfs.length; i++) {
+              if (usado[i]) continue;
+              const [, s, cx] = tfs[i];
+              PARCIAL = { o, d };
+              let ok = false; try { ok = M.bate(e, o, s.afeta, cx) && (!s.se || M.condicao(e, s.se, cx)); } catch (_) { ok = false; }
+              if (ok) { d = misto(d, s); usado[i] = true; mudou = true; }
+            }
+          }
+        } finally { PARCIAL = ant; }
+      }
       for (const id of I.cor) {                                   // camada 5, em ordem de campo (≈ timestamp, 613.7)
         const F = e.objs[id]; if (!F || F.zona !== 'campo') continue;
         const ctx = { voce: F.ctrl, este: F.id };
         for (const s of corEst(M.dadoDe(e, F))) {
-          if (!afeta(e, F, s, o, ctx)) continue;
+          const ant = PARCIAL; PARCIAL = { o, d };                // o filtro da camada 5 vê os tipos da camada 4 (613.8)
+          let vale = false; try { vale = afeta(e, F, s, o, ctx); } finally { PARCIAL = ant; }
+          if (!vale) continue;
           let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } }
           if (ok) d = misto(d, corM(s));
-        }
-      }
-      // com filtro: o filtro lê o objeto sem as mudanças de tipo (dependência 613.8 não tratada: Dryad não vê as
-      // criaturas que a Ashaya fez terreno — simplificação)
-      for (const id of indice(e).tf) {
-        const F = e.objs[id]; if (!F) continue;
-        for (const s of tipoFiltro(M.dadoDe(e, F))) {
-          const cx = { voce: F.ctrl, este: F.id };
-          let ok = false; try { ok = M.bate(e, o, s.afeta, cx) && (!s.se || M.condicao(e, s.se, cx)); } catch (_) { ok = false; }
-          if (ok) d = misto(d, s);
         }
       }
       // perder todas as habilidades (camada 6, CR 613.1f): depois dos tipos e cores (as camadas 4/5 das próprias
@@ -774,11 +790,12 @@ const equiparDe = kw => {
 // conferida a cada leitura) e e.temp, os efeitos de resolução 'modificar' até o fim do turno (CR 611.2c: o conjunto
 // afetado e os números ficam presos na resolução; saem na limpeza, CR 514.2). Tipo (camada 4), habilidade dada
 // (habil), P/R fixado (7b) e perder habilidade ficam para a próxima volta: a estática com eles não é lida.
-// Dependência (CR 613.8) simplificada: enquanto uma estática decide quem afeta (filtro, condição, contagem), as
-// leituras de P/R e palavra-chave usam só a carta (sem camadas). Nenhum filtro do banco hoje depende de outra camada.
+// Dependência (CR 613.8): tipo/cor (camadas 4/5) com PARCIAL no M.dadoDe; palavra-chave (camada 6) com KW_PARC no
+// M.kwDe (filtro com kw vale depois e vê as dadas). P/R lido num filtro/contagem de estática usa só a carta: no banco
+// nenhuma estática filtra por P/R (conferido 30/11), então não há dependência na 7c para tratar.
 const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores', 'tiraKw', 'tiraTudo']);   // tiraTudo: "perdem todas as habilidades" (Poppet Factory, 613.1f; lido no M.dadoDe)   // tiraKw: "e perde voar" (Colossus Hammer, 613.1f)
 const TIPOS_CARTA = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle']);
-// tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Bello, Dryad, Leyline) ainda não
+// tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Dryad): M.estTipoFiltroOk, também no M.dadoDe
 M.estTipoOk = s => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se'].includes(k))
   && (s.tiraTipo === undefined || (Array.isArray(s.tiraTipo) && s.tiraTipo.every(t => TIPOS_CARTA.has(t))))
   && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && (s.sub || []).every(x => typeof x === 'string') && (!s.se || M.seOk(s.se));
@@ -901,12 +918,16 @@ M.perderVida = (e, j, q) => {
 // est ptDefinido com filtro e números (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory)
 const ptFiltroOk = s => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
 // velocidade (CR 702.179d): o jogador com velocidade tem "sempre que um ou mais oponentes perdem vida durante o seu turno,
-// se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". Sobe na hora (gatilho sem fonte; sem pilha:
-// simplificação). A velocidade não some quando a permanente sai (é do jogador até o fim do jogo, 702.179); "Max speed" = velocidade 4 (702.179e, 702.178a: 'maxspeed').
+// se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". É gatilho de verdade, sem fonte (fonte -1,
+// como o de emblema): vai à pilha e dá para responder; a condição "menor que 4" é vista ao disparar e de novo ao resolver
+// (603.4, op 'velocidade'). P.velT = turno em que já disparou. A velocidade não some quando a permanente sai (é do jogador
+// até o fim do jogo, 702.179); "Max speed" = velocidade 4 (702.179e, 702.178a: 'maxspeed').
+const GAT_VEL = { ev: 'perdeVida', fx: [{ op: 'velocidade' }] };
 M.subirVelocidade = (e, j) => {
   const a = e.turno && e.turno.ativo, P = e.jogs[a];
   if (a === undefined || a === j || !P || !P.vel || P.vel >= 4 || P.velT === e.turno.n) return;
-  P.velT = e.turno.n; P.vel++; M.log(e, P.nome, 'velocidade', P.vel);
+  P.velT = e.turno.n;
+  (e.pend || (e.pend = [])).push({ fonte: -1, ts: 0, ctrl: a, k: 'velocidade', g: GAT_VEL, n: 'Velocidade', face: null, ficha: null, lki: null, ev: { ev: 'perdeVida', j } });
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
 M.ligarMotores = e => {
@@ -1003,9 +1024,27 @@ function camadas(e, o, lote?: any[]) {
   try {
     let p = 0, r = 0, base: number[] | undefined; const kw: any[] = [], kts: number[] = [], gat: any[] = [], atv: any[] = [], tira: string[] = [], tiraTs: number[] = [];
     const P = FC.ph.length || o.anim ? perdeTs(e, o, FC) : 0;   // perdeu tudo (613.1f): o dado antes disso não vale (613.7)
+    // 613.8a na camada 6: estática cujo filtro lê palavra-chave (Sephara: "with flying") vale depois das outras e vê as
+    // palavras-chave já dadas (KW_PARC no M.kwDe), até nada mais entrar
+    const depois: [any, any][] = [];
+    const umaFonte = (x, s) => {
+      const F = typeof x === 'object' ? x : e.objs[x];
+      const ctx = { voce: F.ctrl, este: F.id };
+      if (!afeta(e, F, s, o, ctx)) return false;
+      if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) return false; }
+      if (s.modo === 'ptDefinido') { base = [s.pBase, s.rBase]; return true; }
+      if (s.p !== undefined) p += qtdCamada(e, s, s.p, F, ctx, o);
+      if (s.r !== undefined) r += qtdCamada(e, s, s.r, F, ctx, o);
+      if (P && (F.ts || 0) < P) return true;
+      for (const x of s.kw || []) { if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }
+      for (const x of s.tiraKw || []) { tira.push(x.k); tiraTs.push(F.ts || 0); }
+      if (s.habil) { for (const g of s.habil.gat || []) gat.push(g); for (const a of s.habil.atv || []) atv.push(a); }
+      return true;
+    };
     for (const [x, s] of fontes) {
       const F = typeof x === 'object' ? x : e.objs[x];
       if (s.tiraTudo) continue;
+      if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
       if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC)) continue;   // a fonte perdeu as próprias estáticas
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) continue;
@@ -1020,6 +1059,19 @@ function camadas(e, o, lote?: any[]) {
     }
     const T = temp.length ? somaTemp(temp).get(o.id + ':' + o.ts) : undefined;
     if (T) { p += T.p; r += T.r; T.kw.forEach((x, k) => { if (!P || T.kts[k] >= P) { kw.push(x); kts.push(T.kts[k] || 0); } }); }
+    if (depois.length) {
+      const usado = depois.map(() => false), ant = KW_PARC;
+      try {
+        for (let mudou = true; mudou;) {
+          mudou = false;
+          for (let i = 0; i < depois.length; i++) {
+            if (usado[i]) continue;
+            KW_PARC = { o, kw: (M.dadoDe(e, o).kw || []).concat(kw) };
+            if (umaFonte(depois[i][0], depois[i][1])) { usado[i] = true; mudou = true; }
+          }
+        }
+      } finally { KW_PARC = ant; }
+    }
     return { p, r, kw, kts, gat, atv, ...(tira.length ? { tira, tiraTs } : {}), ...(T && T.base ? { base: T.base } : base ? { base } : {}) };   // o de resolução (Sephiroth) é o mais novo
   } finally { lendoCamada--; }
 }
@@ -1041,7 +1093,10 @@ M.MARC_KW = MARC_KW;
 // Camada 6 em ordem de timestamp (CR 613.7, 613.1f): "perde X" só tira o X dado antes dele (impresso, estática de fonte
 // mais velha, efeito de resolução anterior); o X dado depois (Heroic Intervention depois da Shadowspear) fica.
 // Perdas: estática tiraKw (ts da fonte, Colossus Hammer) e o.anim.tiraKw (tE da resolução, Shadowspear).
+// KW_PARC: palavras-chave de o enquanto a camada 6 decide quem um filtro com kw afeta (613.8a, Sephara)
+let KW_PARC: { o: any; kw: any[] } | null = null;
 M.kwDe = (e, o) => {
+  if (KW_PARC && KW_PARC.o === o) return KW_PARC.kw;
   const d = M.dadoDe(e, o); let b = d.kw || []; const C: any = camadas(e, o), c = C.kw;
   const tiras: [string, number][] = (C.tira || []).map((k, i) => [k, C.tiraTs[i]]);
   const anim = o.anim && o.zona === 'campo' ? o.anim.filter(a => a.ts === o.ts) : [];

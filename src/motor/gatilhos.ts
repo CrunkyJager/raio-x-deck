@@ -11,7 +11,7 @@ const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado']);   // sac
 // CR 104.4b/732: laço obrigatório = empate. Muitos disparos não bastam (Krenko com 700 goblins + Purphoros é finito):
 // passado LACO, cada disparo da mesma habilidade grava a assinatura do estado; laço = a mesma assinatura de novo.
 // Laço que cresce (ficha criando ficha) nunca repete o estado: TETO disparos no turno encerram também.
-const LACO = 500, TETO = 20000;
+const LACO = 500, TETO = 2000;     // 20000 era alto: ficha criando ficha deixa cada volta mais lenta (fuzz 1000 levava horas)
 // o estado sem ids/ts (que só crescem): vidas, marcadores, mana, tamanho das zonas, o campo por nome, pilha e pendentes
 const assinatura = (e): string => {
   const nm = id => { const o = e.objs[id]; return o ? o.n + (o.face ? '/' + o.face : '') : '?'; };

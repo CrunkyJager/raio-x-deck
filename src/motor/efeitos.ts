@@ -1100,6 +1100,11 @@ const H = {
       delete ctx.rep; delete ctx.cadaAtual; delete ctx.cadaObj;
     },
   },
+  // velocidade (702.179d): o gatilho de velocidade resolve; "se for menor que 4" de novo ao resolver (603.4)
+  velocidade: {
+    ok: () => false,                                                // só o gatilho que o motor cria (M.subirVelocidade)
+    fx(e, f, ctx) { const P = e.jogs[ctx.voce]; if (!P || !P.vel || P.vel >= 4) return; P.vel++; M.log(e, P.nome, 'velocidade', P.vel); },
+  },
   // resguardo (702.21a): o gatilho anula a mágica/habilidade que mirou, a menos que quem a controla pague
   resguardo: {
     campos: ['custo'],
@@ -1260,7 +1265,8 @@ const H = {
   // controlada por quem copiou, com os mesmos alvos/modos/X; novoAlvo = "you may choose new targets for the copy".
   // Copiar não é ativar (602.1): não dispara "whenever you activate", não paga custo de novo.
   // doEvento (sem em): "copy that ability" — a habilidade desencadeada cujo disparo é o evento (disparaAtacando: Firebender
-  // Ascension). Simplificação: se ela já saiu da pilha, não há o que copiar.
+  // Ascension). Se ela já saiu da pilha, não há o que copiar (707.10: copia o objeto na pilha) — pela regra, não é
+  // simplificação: o gatilho que copia dispara quando a habilidade vai à pilha, então fica por cima dela (caso 603.3b).
   copiarHabilidade: {
     campos: ['novoAlvo', 'doEvento'],
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,

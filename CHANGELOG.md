@@ -2,6 +2,17 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.79.0 — 30/11/2026 · Regras que eram aproximadas: camadas dependentes, velocidade na pilha, ataque taxado
+Testes: check 0 erros · Vitest 798 passaram · fuzz local 100% (semente 1000 travava desde a v0.78.0: agora 1,7 s) · partida igual à linha de base (24.0 | 30.0 | 9.5 | 34.5 | turno 9.0 | erros 0) · gabarito RX 51/51. Motor joga inteiras **1762/1762**.
+- Camadas dependentes (CR 613.8a): a Ashaya faz o Urso terreno e a Dryad (mesmo mais velha) o faz de todo tipo básico; a Leyline ("não-terreno") já não pinta o que virou terreno; Sephara dá indestrutível a quem ganhou voar de outra carta (Galerider Sliver).
+- Velocidade (Start your engines!): a subida é um gatilho que vai à pilha (dá para responder) e reconfere "menor que 4" ao resolver.
+- Ataque taxado (Ghostly Prison, Propaganda): quem não paga refaz a declaração inteira (pode mandar a criatura no planeswalker, que não custa), em vez de só tirar a taxada.
+- Firebender Ascension copiando "aquela habilidade": era regra, não simplificação (caso nas duas ordens de campo).
+- Conversor Forge→RX: gatilho "só uma vez a cada turno" (159 cartas, ex.: Elvish Warmaster) ganha o limite; sem ele a ficha de Elfo disparava o Warmaster de novo para sempre.
+- Laço obrigatório que cresce (ficha criando ficha) termina empatado (104.4b) após 2000 disparos, não 20000.
+- Roadmap: T49 "Arquitetura de jogo e site leve" logo depois da T43 (Felipe 30/11).
+- Para testar: aba Mesa → deck com Ashaya + Dryad of the Ilysian Grove, Howlsquad Heavy, Ghostly Prison contra planeswalker.
+
 ## v0.78.0 — 27/11/2026 · Escolhas de quem joga: custo normal, troca de ficha, Oubliette (lote I, rodada 11)
 Testes: check 0 erros · Vitest 762 passaram · partida igual à linha de base (24.0 | 30.0 | 9.5 | 34.5 | turno 9.0 | erros 0) · banco valida 0 erros. Motor joga inteiras **1762/1762**.
 - Custo alternativo de mana agora é escolha de quem conjura: a Mesa mostra "pelo custo normal" quando há um alternativo mais barato (comandante grátis, Baleful Mastery, rondar).

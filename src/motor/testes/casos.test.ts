@@ -4513,6 +4513,22 @@ caso('105.2', "Faeburrow Elder: +1/+1 por cor entre as suas permanentes e {T}: u
   igual(f.pacotes.length, 1, 'um pacote só'); igual([f.pacotes[0].W, f.pacotes[0].G, M.somaMana(f.pacotes[0])], [1, 1, 2]);
 });
 
+caso('613.8a', "dependência na camada 4: a Ashaya faz o Urso terreno e a Dryad (mais velha no campo) o faz de todo tipo básico; a Leyline (camada 5, 'não-terreno') já não pinta o Urso", () => {
+  const e = cena({ campo: [[0, 'Dryad of the Ilysian Grove'], [0, 'Ashaya, Soul of the Wild'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']] });
+  const meu = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 0), dele = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 1);
+  igual(M.dadoDe(e, meu).sub.filter(x => x !== 'Bear').sort(), ['Forest', 'Island', 'Mountain', 'Plains', 'Swamp'], 'Urso: Floresta pela Ashaya e o resto pela Dryad');
+  igual(M.atvDe(e, meu).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort(), ['B', 'G', 'R', 'U', 'W'], 'vira para as 5 cores');
+  ok(!M.temTipo(e, dele, 'Land'), 'o do oponente não');
+  const f = cena({ campo: [[0, 'Leyline of the Guildpact'], [0, 'Ashaya, Soul of the Wild'], [0, 'Grizzly Bears']] });
+  igual(M.dadoDe(f, objN(f, 0, 'Grizzly Bears')).cores, 'G', 'terreno pela Ashaya: a Leyline (não-terreno) não pega');
+});
+caso('613.8a', "dependência na camada 6: a Galerider dá voar aos Slivers e a Sephara ('com voar') dá indestrutível a quem ganhou o voar", () => {
+  const e = cena({ campo: [[0, 'Sephara, Sky\'s Blade'], [0, 'Galerider Sliver'], [0, 'Grizzly Bears'], [1, 'Galerider Sliver']] });
+  const g = objN(e, 0, 'Galerider Sliver'), gb = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Galerider Sliver');
+  ok(M.temKw(e, g, 'voar') && M.temKw(e, g, 'indestrutivel'), 'Galerider: voar dado e indestrutível pela Sephara');
+  ok(!M.temKw(e, gb, 'voar') && !M.temKw(e, gb, 'indestrutivel'), 'o Urso não voa: nada');
+  ok(M.temKw(e, dele, 'voar') && !M.temKw(e, dele, 'indestrutivel'), 'a do oponente voa, mas a Sephara é só das suas');
+});
 caso('613.1e', "camada 5: Nim Deathmantle deixa a equipada preta (Zumbi, +2/+2, intimidar); Leyline of the Guildpact deixa as suas não-terreno de todas as cores", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Nim Deathmantle'], [0, 'Forest']] });
   const gb = objN(e, 0, 'Grizzly Bears'), nim = objN(e, 0, 'Nim Deathmantle');
@@ -7012,6 +7028,18 @@ caso('508.1h', 'Ghostly Prison: atacar paga {2} por criatura (508.1d/g–h); sem
   ate(g, 'atacar'); atacaCom(g, objN(g, 0, 'Grizzly Bears')); fecha(g, 'atacar');
   ok(!g.perg || g.perg.tipo !== 'custoCombate', 'sem mana não pergunta'); ateFimCombate(g); igual(g.jogs[1].vida, 40);
 });
+caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a taxada (não só a tira) e pode atacar o planeswalker, que não custa', () => {
+  const e = combate([[1, 'Ghostly Prison'], [1, 'Liliana of the Veil'], [0, 'Grizzly Bears'], ...terras(1)]);
+  e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
+  const gb = objN(e, 0, 'Grizzly Bears'), li = objN(e, 1, 'Liliana of the Veil'), lea = li.marc.lealdade;
+  ate(e, 'atacar'); atacaCom(e, gb); fecha(e, 'atacar');
+  igual(e.perg && e.perg.tipo, 'custoCombate'); respC(e, x => x.a === 'naoPagar');
+  igual(e.perg && e.perg.tipo, 'atacar', 'volta a declarar');
+  ok(e.perg.ops.some(x => x.a === 'atacar' && x.id === gb.id && x.o === li.id) && !e.perg.ops.some(x => x.a === 'atacar' && x.jog === 1), 'o Urso só pode ir no planeswalker (o jogador ficou de fora)');
+  atacaCom(e, gb, { o: li.id }); fecha(e, 'atacar');
+  ok(!e.perg || e.perg.tipo !== 'custoCombate', 'atacar o planeswalker não custa');
+  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.lealdade < lea, 'Liliana levou o dano');
+});
 caso('509.1d', 'Archangel of Tithes atacando: bloquear custa {1} por criatura (509.1d/f); desvirada, atacá-la custa {1} (508.1d)', () => {
   const e = combate([[0, 'Archangel of Tithes'], [1, 'Giant Spider'], [1, 'Forest']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Archangel of Tithes')); fecha(e, 'atacar');
@@ -7336,22 +7364,27 @@ caso('207.2c', 'palavras de habilidade lidas do estado: metalcraft (Dispatch), c
   ok(!M.condValorOk({ palavra: 'semNome' }));
   ok(M.condValorOk({ palavra: 'maxspeed' }), 'maxspeed lida agora (702.179e)');
 });
-caso('702.179', "velocidade: Start your engines! dá velocidade 1; sobe 1 por turno seu em que um oponente perde vida (uma vez por turno, até 4); Max speed liga a mana da Howlsquad Heavy", () => {
+caso('702.179', "velocidade: Start your engines! dá velocidade 1; sobe 1 por turno seu em que um oponente perde vida (gatilho na pilha, uma vez por turno, até 4); Max speed liga a mana da Howlsquad Heavy", () => {
   const e = cena({ campo: [[0, 'Howlsquad Heavy'], [0, 'Goblin Guide']] }); e.pend = [];
   const h = objN(e, 0, 'Howlsquad Heavy'), J = e.jogs[0];
+  // resolve o gatilho de velocidade pendente (o que o motor poria na pilha)
+  const resolveVel = () => { const l = e.pend.filter(p => p.k === 'velocidade'); e.pend = e.pend.filter(p => p.k !== 'velocidade');
+    for (const p of l) for (const f of p.g.fx) M.executar(e, f, { voce: p.ctrl, alvos: [], ilegal: {}, lki: { alvos: [] }, ev: p.ev }, () => 0); return l.length; };
   e.turno.ativo = 0; M.ligarMotores(e);
   igual(J.vel, 1, '702.179a: sem velocidade, passa a 1');
   igual(e.jogs[1].vel || 0, 0, 'o outro não tem a palavra-chave');
   M.perderVida(e, 1, 2); M.perderVida(e, 1, 1);
-  igual(J.vel, 2, 'oponente perdeu vida no seu turno: +1, só uma vez por turno');
+  igual([J.vel, e.pend.filter(p => p.k === 'velocidade').length], [1, 1], '702.179d: dispara uma vez por turno e ainda não subiu (vai à pilha, dá para responder)');
+  igual(resolveVel(), 1); igual(J.vel, 2, 'resolveu: +1');
   M.perderVida(e, 0, 1); e.turno.n++; M.perderVida(e, 0, 1);
-  igual(J.vel, 2, 'perder você mesmo não conta');
-  e.turno.ativo = 1; M.perderVida(e, 1, 1); igual(J.vel, 2, 'no turno do outro não sobe');
+  igual([J.vel, resolveVel()], [2, 0], 'perder você mesmo não conta');
+  e.turno.ativo = 1; M.perderVida(e, 1, 1); igual([J.vel, resolveVel()], [2, 0], 'no turno do outro não sobe');
   e.turno.ativo = 0; const a = M.atvDe(e, h).find(x => x.deMana);
   ok(!M.atvSeOk(e, a, h), 'velocidade 2: sem Max speed');
-  for (let i = 0; i < 4; i++) { e.turno.n++; M.perderVida(e, 1, 1); }
+  for (let i = 0; i < 4; i++) { e.turno.n++; M.perderVida(e, 1, 1); resolveVel(); }
   igual(J.vel, 4, 'para em 4');
   ok(M.atvSeOk(e, a, h), 'Max speed (702.179e, 702.178a): a mana liga');
+  J.vel = 3; e.turno.n++; M.perderVida(e, 1, 1); J.vel = 4; resolveVel(); igual(J.vel, 4, '603.4: já em 4 quando resolve, não passa de 4');
   M.mover(e, h.id, 'cemiterio'); M.ligarMotores(e); igual(J.vel, 4, 'a velocidade fica quando a permanente sai');
 });
 
@@ -7674,6 +7707,17 @@ caso('603.2', "Firebender Ascension: o atacar de uma criatura sua dispara uma ha
     ate(e, 'atacar'); atacaCom(e, th, { jog: 1 }); fecha(e, 'atacar'); resolveCom(e);
     igual(fa.marc.quest, marc + 1, 'um marcador');
     igual(e.jogs[0].zonas.mao.length - m0, marc + 1 >= 4 ? 2 : 1, marc + 1 >= 4 ? 'copiou: compra 2' : 'sem cópia: compra 1');
+  }
+});
+
+caso('603.3b', "Firebender Ascension na outra ordem de campo: o agente põe o gatilho que copia por cima, então a habilidade ainda está na pilha (707.10)", () => {
+  for (const ordem of [0, 1]) {
+    const L: any[] = [[0, 'Firebender Ascension', { obj: {} }], [0, 'Audacious Thief']]; if (ordem) L.reverse();
+    const e = combate(L);
+    const fa = objN(e, 0, 'Firebender Ascension'), th = objN(e, 0, 'Audacious Thief'); fa.marc.quest = 3; th.doente = false;
+    const m0 = e.jogs[0].zonas.mao.length;
+    ate(e, 'atacar'); atacaCom(e, th, { jog: 1 }); fecha(e, 'atacar'); resolveCom(e);
+    igual(e.jogs[0].zonas.mao.length - m0, 2, 'copiou: compra 2 (ordem ' + ordem + ')');
   }
 });
 
