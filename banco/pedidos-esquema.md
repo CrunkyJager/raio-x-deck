@@ -444,3 +444,10 @@ Regra ≥3 ocorrências (somando os lotes anteriores). Correção 19 do esquema:
 | 6 | negação do `completouMasmorra {nome}` (reescrita 25/11, casa) | Acererak the Archlich: "When Acererak enters, if you **haven't** completed Tomb of Annihilation, return Acererak to its owner's hand and venture into the dungeon." | `completouMasmorra: {nome: "Tomb of Annihilation", nao: true}` (o `false` já nega o booleano, como `monarca: false` do Court of Grace; o `{nome}` não tem como negar). Hoje: volta e aventura sempre + falta `[completou]` | (pendente) |
 
 **Reescrita das cartas (adepto B, casa 25/11, ramo `casa-masmorras-banco`):** as 31 cartas com etiqueta + Blightsteel usam os campos aceitos; casos em `banco/testes/correcao-masmorras.json`. Convenção usada: `temIniciativa: false` / `completouMasmorra: false` = "não tem"/"não completou" (para o "instead": Safana, Sarevok's Tome, Precipitous Drop). Zombie Ogre "if a creature died this turn" = `se: {palavra: "morbid"}` (a palavra já existia no vocabulário do `conta se`). Corpse Cur: filtro `kw: ["infectar"]` (já existia; sem pedido). Fica falta: só o Acererak (pedido 6) e o Tie Up do Fifty Feet of Rope (item 5).
+
+## Adepto cartas-d (T49 passo 4, 30/11/2026)
+| carta | frase do Oracle | proposta | decisão |
+|---|---|---|---|
+| Bloodletter of Aclazotz | "If an opponent would lose life during your turn, they lose twice that much life instead." | subst `ev: 'perdeVida'` (jog + muda.mult), como o `ganhaVida`. Por ora escrito como subst `dano` jog oponente + turno seu (cobre o dano) e o resto em `falta` | |
+| Knight of the Ebon Legion | "if a player lost 4 or more life this turn" | contagem `de:'turno', o:'vidaPerdida'` com `quem:'jogadores'` (você e oponentes, junta maior). Por ora só oponentes + `falta` | |
+| Tyvar Kell (emblema) | "Whenever you cast an Elf spell, it gains haste until end of turn" | dar kw à mágica conjurada que vale quando ela vira permanente (`modificar em doEvento` no gat conjura). Por ora em `falta` | |
