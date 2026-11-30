@@ -1,0 +1,123 @@
+{
+ "bloco": "lote-cartas-d",
+ "por": "adepto-cartas-d",
+ "em": "2026-11-30",
+ "nota": "T49 passo 4: cartas que faltavam nos decks de exemplo (Lathril/Edgar), lote d",
+ "casos": [
+  {
+   "carta": "Growing Rites of Itlimoc",
+   "situacao": "entra; no seu final com 4 criaturas",
+   "espera": "olha 4, pode pôr uma criatura na mão, resto embaixo; transforma em Itlimoc, que dá {G} por criatura sua"
+  },
+  {
+   "carta": "Moldervine Reclamation",
+   "situacao": "uma criatura sua morre",
+   "espera": "ganha 1 de vida e compra 1"
+  },
+  {
+   "carta": "Prowess of the Fair",
+   "situacao": "outro Elfo seu (não ficha) morre",
+   "espera": "pode criar ficha 1/1 Elf Warrior verde"
+  },
+  {
+   "carta": "Galadhrim Ambush",
+   "situacao": "conjurada com 3 atacantes, dos quais um Elfo",
+   "espera": "cria 3 fichas 1/1; só o Elfo causa dano de combate"
+  },
+  {
+   "carta": "Tyvar Kell",
+   "situacao": "no campo com 2 Elfos; ativa 0",
+   "espera": "cada Elfo vira para {B}; cria ficha 1/1 Elf Warrior"
+  },
+  {
+   "carta": "Finale of Devastation",
+   "situacao": "X=10 com uma criatura de vm 6 no cemitério",
+   "espera": "pega do grimório ou do cemitério; suas criaturas +10/+10 e pressa"
+  },
+  {
+   "carta": "Bloodletter of Aclazotz",
+   "situacao": "no seu turno uma criatura sua causa 3 a um oponente",
+   "espera": "o oponente perde 6"
+  },
+  {
+   "carta": "Bloodthirsty Conqueror",
+   "situacao": "um oponente perde 3",
+   "espera": "você ganha 3"
+  },
+  {
+   "carta": "Forerunner of the Legion",
+   "situacao": "entra; depois entra outro Vampiro seu",
+   "espera": "busca Vampiro para o topo; alvo +1/+1 até o fim do turno"
+  },
+  {
+   "carta": "Knight of the Ebon Legion",
+   "situacao": "no seu final um oponente perdeu 4",
+   "espera": "põe um +1/+1"
+  },
+  {
+   "carta": "Malakir Bloodwitch",
+   "situacao": "entra com 3 Vampiros seus e 3 oponentes",
+   "espera": "cada oponente perde 3; você ganha 9"
+  },
+  {
+   "carta": "Markov Baron",
+   "situacao": "no campo com outro Vampiro 2/2",
+   "espera": "o outro fica 3/3"
+  },
+  {
+   "carta": "Stromkirk Captain",
+   "situacao": "no campo com outro Vampiro",
+   "espera": "o outro +1/+1 e primeiro ataque"
+  },
+  {
+   "carta": "Vampire Socialite",
+   "situacao": "entra depois de um oponente perder vida; depois entra outro Vampiro",
+   "espera": "os outros Vampiros ganham +1/+1; o novo entra com +1/+1"
+  },
+  {
+   "carta": "Vengeful Bloodwitch",
+   "situacao": "outra criatura sua morre",
+   "espera": "oponente alvo perde 1, você ganha 1"
+  },
+  {
+   "carta": "Sorin, Imperious Bloodlord",
+   "situacao": "+1 (segunda) sacrificando um Vampiro",
+   "espera": "3 de dano a qualquer alvo e ganha 3"
+  },
+  {
+   "carta": "Elven Ambush",
+   "situacao": "no turno do oponente, com 3 Elfos seus",
+   "espera": "3 fichas Elfo Guerreiro 1/1 verdes"
+  },
+  {
+   "carta": "Golgari Charm",
+   "situacao": "modo 1 com criaturas 1/1 e 2/2 no campo; modo 2 num encantamento; modo 3",
+   "espera": "a 1/1 morre e a 2/2 fica 1/1 até o fim do turno; o encantamento é destruído; suas criaturas ganham regeneração"
+  },
+  {
+   "carta": "Vitalize",
+   "situacao": "depois do seu ataque, 3 criaturas suas viradas",
+   "espera": "as 3 desviram (as do oponente não)"
+  },
+  {
+   "carta": "Elvish Promenade",
+   "situacao": "com 4 Elfos seus (conta também criatura Elfo de outro tipo)",
+   "espera": "4 fichas Elfo Guerreiro 1/1 verdes"
+  },
+  {
+   "carta": "Harvest Season",
+   "situacao": "3 criaturas suas viradas e 1 desvirada",
+   "espera": "busca até 3 terrenos básicos, entram virados; embaralha"
+  },
+  {
+   "carta": "Vampire of the Dire Moon",
+   "situacao": "bloqueia uma 5/5 de ataque",
+   "espera": "a 5/5 morre (toque mortífero) e você ganha 1"
+  },
+  {
+   "carta": "Vampiric Tutor",
+   "situacao": "conjura no fim do turno do oponente",
+   "espera": "a carta escolhida fica no topo do grimório; você perde 2"
+  }
+ ]
+}
