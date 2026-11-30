@@ -7021,6 +7021,18 @@ caso('508.1h', 'Ghostly Prison: atacar paga {2} por criatura (508.1d/g–h); sem
   ate(g, 'atacar'); atacaCom(g, objN(g, 0, 'Grizzly Bears')); fecha(g, 'atacar');
   ok(!g.perg || g.perg.tipo !== 'custoCombate', 'sem mana não pergunta'); ateFimCombate(g); igual(g.jogs[1].vida, 40);
 });
+caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a taxada (não só a tira) e pode atacar o planeswalker, que não custa', () => {
+  const e = combate([[1, 'Ghostly Prison'], [1, 'Liliana of the Veil'], [0, 'Grizzly Bears'], ...terras(1)]);
+  e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
+  const gb = objN(e, 0, 'Grizzly Bears'), li = objN(e, 1, 'Liliana of the Veil'), lea = li.marc.lealdade;
+  ate(e, 'atacar'); atacaCom(e, gb); fecha(e, 'atacar');
+  igual(e.perg && e.perg.tipo, 'custoCombate'); respC(e, x => x.a === 'naoPagar');
+  igual(e.perg && e.perg.tipo, 'atacar', 'volta a declarar');
+  ok(e.perg.ops.some(x => x.a === 'atacar' && x.id === gb.id && x.o === li.id) && !e.perg.ops.some(x => x.a === 'atacar' && x.jog === 1), 'o Urso só pode ir no planeswalker (o jogador ficou de fora)');
+  atacaCom(e, gb, { o: li.id }); fecha(e, 'atacar');
+  ok(!e.perg || e.perg.tipo !== 'custoCombate', 'atacar o planeswalker não custa');
+  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.lealdade < lea, 'Liliana levou o dano');
+});
 caso('509.1d', 'Archangel of Tithes atacando: bloquear custa {1} por criatura (509.1d/f); desvirada, atacá-la custa {1} (508.1d)', () => {
   const e = combate([[0, 'Archangel of Tithes'], [1, 'Giant Spider'], [1, 'Forest']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Archangel of Tithes')); fecha(e, 'atacar');

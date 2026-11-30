@@ -127,7 +127,7 @@ M.custoCombate = custoCombate;
 const somaCusto = cs => ({ g: cs.reduce((s, c) => s + c.g, 0), p: cs.flatMap(c => c.p) });
 // fim da declaração: total das criaturas taxadas. Se não fecha, tira a de custo maior até fechar; depois pergunta
 // pagar ou não (sem pagar, as taxadas saem — a declaração com elas seria ilegal, 508.1d/509.1d). Devolve as que saem.
-// Simplificação: o motor tira as taxadas em vez de refazer a declaração inteira.
+// No ataque, quem não pagou refaz a declaração inteira sem elas (508.1h → 508.1: declaração ilegal volta ao início).
 function cobrarCombate(e, j, tx, ask, tipo) {                     // tx: [{k, c}] chave + custo de cada taxada
   const fica = tx.filter(x => x.c.g || x.c.p.length).sort((a, b) => (a.c.g + a.c.p.length) - (b.c.g + b.c.p.length));
   const sai: any[] = [];
@@ -141,6 +141,8 @@ function cobrarCombate(e, j, tx, ask, tipo) {                     // tx: [{k, c}
 M.PROC.atacar = (e, P, ask) => {
   const a = P.j, alvos = alvosAtaque(e, a);
   const aptos = alvos.length ? M.lote(() => e.campo.filter(id => podeAtacar(e, e.objs[id], a))) : [];
+  // fora: [id, alvo] taxados que quem ataca não quis pagar (508.1h); na declaração refeita, aquele alvo sai para ela
+  const fora = (id, t) => (P.fora || []).some(([i, x]) => i === id && x.jog === t.jog && x.o === t.o);
   // declarações ficam no próprio processo (P.decl) e cada resposta fecha uma etapa: com centenas de fichas, refazer
   // tudo a cada resposta ficaria cúbico. Nada muda no estado até o "pronto".
   const decl = P.decl = P.decl || {};                                                     // id → alvo
@@ -152,6 +154,7 @@ M.PROC.atacar = (e, P, ask) => {
     if (nao.length) ls = alvos.filter(t => !nao.includes(defDe(e, t)));
     else { const v = votoDe(e.objs[id]); if (v.length) ls = alvos.filter(t => !v.includes(defDe(e, t)));   // voto (Promise of Loyalty): não ataca aquele jogador nem os planeswalkers dele
       else if (inc.length) { const fora = alvos.filter(t => !inc.includes(defDe(e, t))); ls = fora.length ? fora : alvos; } }
+    if (P.fora) ls = ls.filter(t => !fora(id, t));
     const bj = bisDe(id); if (bj !== undefined && ls.some(t => t.jog === bj)) return ls.filter(t => t.jog === bj);   // bis (702.141a): aquele oponente, se puder
     return ls;
   };
@@ -181,7 +184,14 @@ M.PROC.atacar = (e, P, ask) => {
     if (op.a === 'todos') { for (const id of juntas) if (alvosDe(id).some(x => x.jog === t.jog && x.o === t.o)) decl[id] = t; } else decl[op.id] = t;
     ask.etapa();
   }
-  for (const k of cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[k], decl[k]) })), ask, 'atacar')) delete decl[k];
+  const sai = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[k], decl[k]) })), ask, 'atacar');
+  // 508.1/508.1h: sem pagar, a declaração não vale; refaz do zero sem as taxadas que ficaram de fora (podem mudar os
+  // alvos das outras, "ataca sozinha", limites por jogador). As de fora não são mais requisito (508.1d).
+  if (sai.length) {
+    P.fora = [...(P.fora || []), ...sai.map(k => [+k, decl[k]])];
+    if (aptos.some(id => alvosDe(id).length)) { P.decl = {}; ask.etapa(); return M.PROC.atacar(e, P, ask); }
+    for (const k of sai) delete decl[k];
+  }
   e.proc = null;
   const C = e.turno.combate = { atk: [] as any[], etapa: 0, duas: false, deu1: {} as any };
   for (const k of aptos) {
