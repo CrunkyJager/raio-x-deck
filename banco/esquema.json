@@ -1728,9 +1728,13 @@
       },
       "fx": {
        "$ref": "#/$defs/fxs"
+      },
+      "semPilha": {
+       "const": true,
+       "description": "não é gatilho: o efeito ligado acontece ao gastar (\"If any of that mana is spent on a creature spell, it gains haste until end of turn\": Arena of Glory); sem o campo = gatilho (\"When that mana is spent…\": Path of Ancestry)"
       }
      },
-     "description": "op mana: gatilho quando a mana é gasta numa mágica que bate em f (Path of Ancestry)"
+     "description": "op mana: quando a mana é gasta numa mágica que bate em f (zona pilha), faz fx (gatilho; com semPilha, na hora). Quem paga gasta a marcada primeiro na mágica que bate (Path of Ancestry, Arena of Glory)"
     },
     "naoAnulavel": {
      "type": "boolean",

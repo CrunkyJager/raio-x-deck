@@ -189,12 +189,36 @@ M.esvaziarReservas = e => {
     const C = J.ficaC && J.ficaC.t === e.turno.n && ['inicioCombate', 'atacantes', 'bloqueadores', 'dano'].includes(e.turno.passo) ? J.ficaC : null;
     if (F || C) for (const c of TIPOS) { const f = F ? F.m[c] : 0; r[c] = Math.min(J.reserva[c], f + (C ? C.m[c] : 0)); if (F) F.m[c] = Math.min(f, r[c]); if (C) C.m[c] = r[c] - (F ? F.m[c] : 0); }
     if (!C) J.ficaC = null;
-    J.reserva = r; J.restrita = (J.restrita || []).filter(x => x.fica === e.turno.n && e.turno.passo !== 'limpeza');   // restrita com ficaNoTurno (Klauth)
+    J.reserva = r; J.marcada = null; J.restrita = (J.restrita || []).filter(x => x.fica === e.turno.n && e.turno.passo !== 'limpeza');   // restrita com ficaNoTurno (Klauth)
   }
 };
 
 // mana restrita na reserva (CR 106.6): J.restrita = [{m, f}] (m = mana, f = filtro RX da mágica que pode pagar).
 // Esvazia junto com a reserva. Só a mágica que bate o filtro (o 'para' do plano) enxerga essa mana; ela é gasta primeiro.
+// mana marcada (op mana com aoGastar): parte da reserva comum, lembrada para saber se foi gasta numa mágica que bate o
+// filtro. Quem paga escolhe que mana gasta (601.2h): na mágica que bate, a marcada primeiro; nas outras, por último.
+// antes/depois = a reserva comum antes e depois do pagamento; para = a mágica (null = habilidade).
+M.gastaMarcada = (e, j, para, antes, depois) => {
+  const J = e.jogs[j]; if (!J.marcada || !J.marcada.length) return;
+  const disparou: any[] = [];
+  for (const c of TIPOS) {
+    let gasto = Math.max(0, (antes[c] || 0) - (depois[c] || 0));
+    if (para) for (const r of J.marcada) {
+      if (!gasto || !r.m[c]) continue;
+      let ok = false; try { ok = M.bate(e, para, { zona: 'pilha', ...(r.g.f || {}) }, { voce: r.ctrl, este: r.fonte }); } catch (_) { ok = false; }
+      if (!ok) continue;
+      const k = Math.min(r.m[c], gasto); r.m[c] -= k; gasto -= k; if (!disparou.includes(r)) disparou.push(r);
+    }
+    let sobra = depois[c] || 0;   // as outras ficam com o que restou na reserva (gastas por último)
+    for (const r of J.marcada) { r.m[c] = Math.min(r.m[c], sobra); sobra -= r.m[c]; }
+  }
+  J.marcada = J.marcada.filter(r => soma(r.m) > 0);
+  for (const r of disparou) {
+    const ev = { ev: 'conjura', id: para.id, ts: para.ts, j };
+    if (r.g.semPilha) { for (const f of r.g.fx || []) M.executar(e, f, { voce: r.ctrl, este: r.fonte, alvos: [], ilegal: {}, lki: { alvos: [] }, ev }, () => ({ a: 'nao' })); }   // efeito ligado, não gatilho (Arena of Glory)
+    else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [] }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
+  }
+};
 M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter(r => M.bate(e, para, r.f, { voce: j })) : [];
 M.reservaCom = (e, j, para) => {
   const R = { ...e.jogs[j].reserva };
@@ -396,7 +420,7 @@ M.pagarComPlano = (e, j, custo, opc: any = {}) => {
   const pl = M.planoMana(e, j, custo, opc);
   if (!pl) return false;
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
-  const pg = M.pagarDaReserva(e.jogs[j].reserva, custo, opc);
-  e.jogs[j].reserva = pg.resto; M.perderVida(e, j, pg.vida, { pago: true });
+  const C0 = { ...e.jogs[j].reserva }, pg = M.pagarDaReserva(e.jogs[j].reserva, custo, opc);
+  e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };

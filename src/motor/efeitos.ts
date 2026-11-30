@@ -1188,7 +1188,7 @@ const H = {
   // mana na resolução (CR 106.3, fora de habilidade de mana: Path of the Pyromancer, Neheb, Birgi). prod com várias
   // cores = uma delas, à escolha; ficaNoTurno: não esvazia entre etapas e fases até o fim do turno (Neheb, Birgi)
   mana: {
-    campos: ['prod', 'ficaNoTurno', 'ficaNoCombate', 'so'],
+    campos: ['prod', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
     ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e, f, ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
@@ -1200,6 +1200,9 @@ const H = {
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno
       if (f.so) { const m = M.zeroMana(); m[c] = q; (J.restrita || (J.restrita = [])).push({ m, f: M.filtroSo(F, f.so), ...(f.ficaNoTurno ? { fica: e.turno.n } : {}) }); M.log(e, J.nome, 'recebe', c.repeat(q), '(só para ' + (M.fmtFiltroSo(M.filtroSo(F, f.so)) || 'mágicas') + ')'); return; }
       J.reserva[c] += q;
+      // "if any of that mana is spent on a creature spell, it gains haste" (Arena of Glory) / "when that mana is spent to cast…,
+      // scry 1" (Path of Ancestry): a mana fica marcada na reserva comum (J.marcada) e o pagarMana (pilha.ts) vê onde foi gasta
+      if (f.aoGastar) { const m = M.zeroMana(); m[c] = q; (J.marcada || (J.marcada = [])).push({ m, g: f.aoGastar, fonte: F.id ?? -1, fts: F.ts ?? 0, ctrl: ctx.voce, n: F.n || '?' }); }
       if (f.ficaNoTurno) { if (!J.fica || J.fica.t !== e.turno.n) J.fica = { t: e.turno.n, m: M.zeroMana() }; J.fica.m[c] += q; }
       else if (f.ficaNoCombate) { if (!J.ficaC || J.ficaC.t !== e.turno.n) J.ficaC = { t: e.turno.n, m: M.zeroMana() }; J.ficaC.m[c] += q; }   // firebending: "until end of combat"
       M.log(e, J.nome, 'recebe', c.repeat(q));

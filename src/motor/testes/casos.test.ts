@@ -8533,6 +8533,24 @@ caso('611.2c', "Tyvar Kell (emblema): a mágica de Elfo conjurada ganha pressa a
   const gb = e.por(0, 'Grizzly Bears'); ok(!M.temKw(e, gb, 'pressa'), 'outra não');
 });
 
+caso('106.6', "Arena of Glory: a mana do exercer gasta numa mágica de criatura dá pressa a ela até o fim do turno (a criatura que entra mantém); gasta noutra mágica, nada; Path of Ancestry vira gatilho", () => {
+  const A = M.carta('Arena of Glory'); ok(M.fxSuportado(A.atv[1].fx), 'aceita');
+  const e = cena({ campo: [[0, 'Arena of Glory']] }); const ar = objN(e, 0, 'Arena of Glory'), J = e.jogs[0];
+  const X = () => M.executar(e, A.atv[1].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: ar.id }, () => ({ a: 'cor', v: 'R' }));
+  X(); igual([J.reserva.R, J.marcada.length], [2, 1], 'RR marcada');
+  const lb = e.por(0, 'Lightning Bolt', { zona: 'mao' }); M.mover(e, lb.id, 'pilha');
+  const antes = { ...J.reserva }; J.reserva.R -= 1; M.gastaMarcada(e, 0, lb, antes, J.reserva);
+  ok(!e.temp, 'gasta numa mágica que não é criatura: nada'); igual(J.marcada[0].m.R, 1, 'a marcada que sobrou');
+  const hg = e.por(0, 'Hill Giant', { zona: 'mao' }); M.mover(e, hg.id, 'pilha');
+  const a2 = { ...J.reserva }; J.reserva.R -= 1; M.gastaMarcada(e, 0, hg, a2, J.reserva);
+  M.mover(e, hg.id, 'campo'); ok(M.temKw(e, hg, 'pressa'), 'o Gigante entra com pressa'); ok(!J.marcada.length, 'gastou a marcada');
+  const P = M.carta('Path of Ancestry'), f = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Path of Ancestry']] }); const pa = objN(f, 0, 'Path of Ancestry');
+  M.executar(f, P.atv[0].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: pa.id }, () => ({ a: 'cor', v: 'R' }));
+  const gg = f.por(0, 'Goblin Guide', { zona: 'mao' }); M.mover(f, gg.id, 'pilha');
+  const a3 = { ...f.jogs[0].reserva }; f.jogs[0].reserva.R -= 1; M.gastaMarcada(f, 0, gg, a3, f.jogs[0].reserva);
+  igual(f.pend.map(p => p.k), ['aoGastar'], 'Path: Goblin em comum com o Krenko → gatilho de vidência');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
