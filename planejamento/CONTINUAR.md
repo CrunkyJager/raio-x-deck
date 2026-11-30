@@ -1,6 +1,6 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 27/11/2026 de manhã pelo coordenador (FARSEER). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 30/11/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 ## Como começar (qualquer PC)
 1. `git clone https://github.com/CrunkyJager/raio-x-deck` (ou `git pull` se já tiver) → `npm ci`.
@@ -12,6 +12,13 @@ Atualizado em 27/11/2026 de manhã pelo coordenador (FARSEER). Quem retomar lê 
 ## Regra que faltou hoje (Felipe 25/11)
 "Carta no banco" ≠ "carta funcionando". Toda entrega de deck informa os DOIS números:
 **no banco X/Y** e **motor joga X/Y** (motor-cobertura.mjs). Hoje eu disse que o deck da Ivora estava visto e 23 cartas ainda travavam (flashback, classe, lutar...). Não repetir.
+
+## Estado em 30/11 (fim da T43)
+- main = **v0.79.0**: camadas dependentes (613.8a, camadas 4–6), velocidade na pilha, ataque taxado refaz a declaração, Firebender = 707.10. Motor joga **1762/1762**; Vitest 798 verde; fuzz local 100%.
+- Fuzz semente 1000 travava desde a v0.78.0 (o CI do GitHub pula o fuzz, por isso ficou verde): o conversor Forge→RX não lia `ActivationLimit$ 1` nos gatilhos (159 cartas "só uma vez por turno"); a ficha do Elvish Warmaster o disparava de novo para sempre. Conserto em `converte_rx.py` + Warmaster no gabarito (51/51). Teto do laço 104.4b caiu de 20000 para 2000 disparos.
+- **T43 fechada. Próximo: T49 "Arquitetura de jogo e site leve"** (roadmap.html): estado + ações entre tela e motor, Svelte só desenha, cartas sob demanda; meta: 1ª carga < 1,5 MB, motor velho (`motor/engine.js`) fora, testes e partidas iguais.
+- Sobras T43 de baixo impacto: Hordechief (combate.ts), ameaça (combate.ts), perder tudo 613.8 (estado.ts).
+- Pendências do Felipe: lista do Ultra Magnus com nomes reais; T46 (Apps Script "Acesso negado"); filtro relacional {rel}.
 
 ## Estado em 25/11 18h
 - main = v0.37.1: textos da Mesa mais claros (comandante: "Deixar no cemitério" × "Mandar de volta para a zona de comando"; lenda; modo mostra o efeito; botão de desenvolvedor escondido sem `?dev=1`).
