@@ -69,5 +69,6 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 ~19h30 v0.89.0: T65 lotes 4–6; T65 no banco 60 / motor joga 43.
 - 01/12 ~20h v0.90.0: T64 (lucas-b3) nomes sem novo/velho/trad + base.json do CI em dia.
 - 01/12 ~18h45 v0.91.0: T65 lotes 7–9; T65 no banco 90 / motor joga 70.
-- 01/12 ~18h55 v0.91.1: contarFuncao único (lucas-b3); rede idêntica.
-- 01/12 ~19h25 v0.92.0: T65 lotes 10–12; T65 no banco 120 / motor joga 87.
+- 01/12 ~18h45 v0.91.1: contarFuncao único (lucas-b3); rede idêntica.
+- 01/12 ~19h v0.92.0: T65 lotes 10–12; T65 no banco 120 / motor joga 87.
+- 01/12 ~19h30 v0.93.0: T62 pedaços 1–3 (lucas-b3); TS7 do motor 5.094 → 4.046.

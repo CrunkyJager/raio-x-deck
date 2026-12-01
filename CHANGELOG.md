@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.93.0 — 01/12/2026 · T62 pedaços 1–3: tipos no motor
+Testes: check 0 erros · Vitest igual · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 5.094 → 4.046 (a base real era 5.094, não os 4.898 da auditoria; 2.025 vêm de testes/casos.test.ts).
+- Pedaço 1: Motor declara as ~50 funções mais chamadas (Zona ganha 'fora'; dadoFace aceita 'esq').
+- Pedaço 2: efeitos.ts com tipo nos cabeçalhos (Perguntar admite null).
+- Pedaço 3: estado/ com tipo (Zona ganha 'faseado'). novoJogo segue any até tratar os testes (lucas-b3).
+
 ## v0.92.0 — 01/12/2026 · T65 lotes 10–12: mais 30 cartas populares
 Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 10: no banco 10 · motor joga 7 (trava Veil of Summer, Wishclaw; falta Necropotence).
