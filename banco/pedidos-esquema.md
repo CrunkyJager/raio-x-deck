@@ -518,3 +518,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Into the Flood Maw | "Gift a tapped Fish" | MOTOR: ler `ofertaPresente` com `tipo: 'peixeVirado'` (hoje só o presente 'carta'; sem isso nunca escolhe o presente) | |
 | Curse of Opulence | "Whenever enchanted player is attacked … Each opponent attacking that player does the same" | gat atacaJogador com `atacado: 'encantado'` (hoje `jog` é o atacante) e ficha para `quem: 'doEvento'` atacante | |
 | Fact or Fiction | "An opponent separates those cards into two piles. Put one pile into your hand" | op `separarPilhas` (cavar com `separa: 'oponente'`): o oponente divide, você escolhe a pilha (CR 701.21 já tem duasPilhas para permanentes) | |
+| Opal Palace | "If you spend this mana to cast your commander, it enters with … additional +1/+1 counters … equal to the number of times it's been cast from the command zone" | mana com `aoGastar` que marca o comandante + contagem de conjurações da zona de comando | |
+| Innkeeper's Talent | "Level 3: If you would put one or more counters on a permanent or player, put twice that many" | `niveis[].subst` (hoje o nível só aceita est/gat/atv); e subst marcador em jogador | |
+| Archivist of Oghma | "Whenever an opponent searches their library" | gat `ev: 'busca'` com `jog: 'oponente'` (o motor emite no buscar) | |
+| Muddle the Mixture | "Transmute {1}{U}{U}" | kw `transmutar` com custo (702.53: descartar, buscar carta de mesmo valor de mana, só como feitiço) | |
