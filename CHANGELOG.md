@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.97.0 — 01/12/2026 · T65 lotes 16–18: mais 30 cartas populares
+Testes: valida 2055 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 16: no banco 10 · motor joga 9 (Grim Monolith não desvira).
+- Lote 17: no banco 10 · motor joga 8.
+- Lote 18: no banco 10 · motor joga 6.
+- **T65 até aqui: no banco 180 · motor joga 135.** Pedidos novos em `banco/pedidos-esquema.md` (Curse of Opulence, Fact or Fiction, Opal Palace, Innkeeper's Talent, Archivist, transmutar).
+
 ## v0.96.0 — 01/12/2026 · T65 lotes 13–15: mais 30 cartas populares
 Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 13: no banco 10 · motor joga 7 (falta Hydroelectric Specimen, Trouble in Pairs, Shizo).
