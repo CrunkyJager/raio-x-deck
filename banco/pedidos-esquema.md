@@ -535,3 +535,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Ledger Shredder | "this creature connives" | op `tramar` (701.50: compra 1, descarta 1, marcador +1/+1 se descartou não-terreno) | |
 | Forsaken Monument | "Whenever you tap a permanent for {C}, add an additional {C}" | gat viraParaMana com `produziu: ['C']` (filtro pela mana produzida, não pelo terreno) | |
 | The Mycosynth Gardens | "This land becomes a copy of target nontoken artifact you control with mana value X" | copiarPermanente em `este` com alvo e `vm: X` (sem dura: permanente) | |
+| Heraldic Banner | "Creatures you control of the chosen color get +1/+0" | filtro `cor: 'escolhida'` (a cor escolhida ao entrar, como `sub: ['escolhido']`) | |
+| Beseech the Mirror | "Bargain … If this spell was bargained, you may cast the exiled card without paying its mana cost if that spell's mana value is 4 or less" | kw `barganha` (702.166: custo adicional opcional de sacrificar artefato/encantamento/ficha) + cond `conjuradaCom: 'barganha'` | |
+| Abrupt Decay | "This spell can't be countered." | campo de carta `naoAnulavel: true` (o mesmo pedido da Toski) | |
+| Breach the Multiverse | "For each player, choose a creature or planeswalker card in that player's graveyard. Put those cards onto the battlefield under your control. Then each creature you control becomes a Phyrexian" | repetirCada por jogador com mover `um` do cemitério dele `sobControle: voce`; modificar `sub` +Phyrexian dura sempre | |
+| Tainted Pact | "Repeat this process until you put a card into your hand or you exile two cards with the same name" | cavar `ateAchar` com parada por nome repetido e escolha de pegar a cada carta | |
+| Throne of Eldraine | "Spend this mana only to cast monocolored spells of that color" / "Spend only mana of the chosen color to activate this ability" | mana `so` com `monocolor: true` + cor escolhida; custo de ativação com `soCor: 'escolhida'` | |

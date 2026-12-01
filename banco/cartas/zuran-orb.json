@@ -1,0 +1,1 @@
+{"v":2,"n":"Zuran Orb","id":"08cb8a30-9cb4-4517-bee5-8848aa60d1a2","oracleHash":"04df8512","custo":{"g":0},"vm":0,"ci":"","cores":"","tipos":["Artifact"],"atv":[{"custo":{"sacrificar":{"f":{"tipo":["Land"],"ctrl":"voce","zona":"campo"},"qtd":1}},"fx":[{"op":"ganharVida","quem":"voce","qtd":2}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-26.json"}}

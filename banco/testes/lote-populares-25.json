@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-25",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 25",
+ "casos": [
+  {
+   "carta": "Heraldic Banner",
+   "situacao": "escolhe vermelho e vira",
+   "espera": "{R}"
+  },
+  {
+   "carta": "Ghost Quarter",
+   "situacao": "vira e sacrifica mirando terreno",
+   "espera": "destrói; o dono pode buscar um básico"
+  },
+  {
+   "carta": "Beseech the Mirror",
+   "situacao": "conjurada sem barganha",
+   "espera": "busca carta para a mão"
+  },
+  {
+   "carta": "Talrand, Sky Summoner",
+   "situacao": "você conjura uma instantânea",
+   "espera": "cria Drake 2/2 voador"
+  },
+  {
+   "carta": "Abrupt Decay",
+   "situacao": "mira artefato de vm 2",
+   "espera": "destrói"
+  },
+  {
+   "carta": "Ayara, First of Locthwain",
+   "situacao": "entra outra criatura preta sua",
+   "espera": "cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Nadier's Nightblade",
+   "situacao": "você sacrifica um Treasure",
+   "espera": "cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Xorn",
+   "situacao": "você cria 1 Treasure",
+   "espera": "cria 2"
+  },
+  {
+   "carta": "Blade of Selves",
+   "situacao": "equipada ataca com 3 oponentes",
+   "espera": "cópias atacando os outros dois"
+  },
+  {
+   "carta": "Curse of the Swine",
+   "situacao": "X=2",
+   "espera": "exila 2 criaturas; cada controlador cria Javali 2/2"
+  }
+ ]
+}
