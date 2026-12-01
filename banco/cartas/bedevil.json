@@ -1,0 +1,1 @@
+{"v":2,"n":"Bedevil","id":"bceecc64-96f1-4e7b-8904-0aef90377764","oracleHash":"63411b3c","custo":{"p":["B","B","R"]},"vm":3,"ci":"BR","cores":"BR","tipos":["Instant"],"alvos":[{"f":{"tipo":["Artifact","Creature","Planeswalker"],"zona":"campo"}}],"fx":[{"op":"destruir","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-12.json"}}

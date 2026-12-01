@@ -506,3 +506,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Basalt Monolith (e Mana Vault) | "This artifact doesn't untap during your untap step." | est `naoDesvira` em 'este' (502.3) | |
 | Saw in Half | "except their power is half … toughness is half … Round up each time." | token copiaDe com `ptMetadeCima: true` (707.9b) | |
 | Return the Favor | "Copy target instant spell, sorcery spell, activated ability, or triggered ability" / "with a single target" | filtro de magicaOuHab só instantânea/feitiço; `alvoUnico` (Bolt Bend) | |
+| Darksteel Mutation | "is an Insect artifact creature with base power and toughness 0/1 … loses all other abilities, card types" | motor: est continuo em `equipada` com `pBase`/`rBase` e `tiraTipo` (o esquema aceita; jogo.ts CONT_OK não) | |
+| Thespian's Stage | "becomes a copy of target land, except it has this ability" | copiarPermanente com `mantemAtv: true` (hoje só `mantemGat`, desencadeadas) | |
+| Tibalt's Trickery | "Choose 1, 2, or 3 at random. Its controller mills … exiles until a nonland card with a different name … may cast it free" | `qtd: {aleatorio: [1,3]}` no moer + cavar `ateAchar` com `nomeDiferenteDe` e jogar grátis pelo controlador da anulada | |
+| Opposition Agent | "You control your opponents while they're searching their libraries … they exile each card they find" | est `controlaBuscaOponente` (busca do oponente vai ao exílio e você pode jogar) | |

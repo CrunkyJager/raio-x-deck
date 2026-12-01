@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-12",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 12",
+ "casos": [
+  {
+   "carta": "Emerald Medallion",
+   "situacao": "conjura criatura verde de custo 3",
+   "espera": "custa 2"
+  },
+  {
+   "carta": "Reprieve",
+   "situacao": "mira mágica de oponente na pilha",
+   "espera": "volta à mão do dono; compra 1"
+  },
+  {
+   "carta": "Bedevil",
+   "situacao": "mira artefato do oponente",
+   "espera": "destruído"
+  },
+  {
+   "carta": "Thespian's Stage",
+   "situacao": "paga 2, vira mirando Command Tower",
+   "espera": "vira cópia da Command Tower"
+  },
+  {
+   "carta": "Teferi's Ageless Insight",
+   "situacao": "compra na etapa de compra e depois compra 1 por efeito",
+   "espera": "a primeira da etapa é 1; a segunda vira 2"
+  },
+  {
+   "carta": "Selfless Spirit",
+   "situacao": "sacrifica antes de um Wrath",
+   "espera": "suas criaturas indestrutíveis até o fim do turno"
+  },
+  {
+   "carta": "Darksteel Mutation",
+   "situacao": "encanta um comandante 6/6",
+   "espera": "vira artefato criatura Inseto 0/1 indestrutível sem habilidades"
+  },
+  {
+   "carta": "Champion of Lambholt",
+   "situacao": "com poder 3; oponente tem criatura de poder 2",
+   "espera": "ela não pode bloquear suas criaturas"
+  },
+  {
+   "carta": "Tibalt's Trickery",
+   "situacao": "mira mágica de oponente",
+   "espera": "anulada"
+  },
+  {
+   "carta": "Opposition Agent",
+   "situacao": "conjurada no turno do oponente",
+   "espera": "entra com lampejo (o resto é falta)"
+  }
+ ]
+}
