@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.102.0 — 01/12/2026 · Motor destrava 4 cartas (Starting Town, Wishclaw Talisman, Silence, Veil of Summer)
+Testes: tsc e check 0 erros · Vitest 851/33 no ramo (um teste novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2072 → 2076 inteiras.
+- Starting Town: o motor conta {de:'voce', o:'turnos'}; entre as substituições de "entra virada", vale a primeira cuja condição bate. Carta corrigida: entra virada no turno de outro jogador ou do seu 4º turno em diante.
+- Wishclaw Talisman: ganharControle com quem 'oponente'. A escolha de oponente (M.escolherOponente) ficou num lugar só, junto com o atrasado do Faramir.
+- Silence: efeito temporário "seus oponentes não podem conjurar" (naoPodeConjurar com afeta 'cadaOponente').
+- Veil of Summer: conta magias do turno com quem e filtro de cor.
+- NOTAS: a T17 parte 2 (gatilhos atrasados, reflexivos e modais) já estava feita no motor TS. Lacunas sem carta travada anotadas (adepto lucas-b3).
+
 ## v0.101.0 — 01/12/2026 · T65 lotes 25–27: mais 30 cartas populares
 Testes: valida 2145 cartas 0 erros · check 0 erros · Vitest 879 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 25: no banco 10 · motor joga 7 (falta Heraldic Banner, Beseech the Mirror, Abrupt Decay).
