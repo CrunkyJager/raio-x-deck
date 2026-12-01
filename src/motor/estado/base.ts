@@ -6,7 +6,7 @@ export const ZONAS_JOG = ['grimorio', 'mao', 'cemiterio', 'exilio', 'comando'];
 M.CORES = CORES; M.ZONAS_JOG = ZONAS_JOG;
 
 // ---- base de cartas (fora do estado: o estado guarda só o nome) ----
-let DB = null;
+let DB: Record<string, import('../tipos').Dado> | null = null;
 M.usarCartas = db => { DB = db; };
 // lista colada do Moxfield/EDHREC traz carta de duas faces/portas como "A // B" (Dazzling Theater // Prop Room, Find // Finality);
 // o banco guarda pelo nome da 1ª face (CR 709.3/712: o nome é o da face de cima). Sem isso a partida parava: "carta fora da base".

@@ -300,7 +300,7 @@ export function objsDe(e, f, ctx) {
 // jogadores-alvo legais de um efeito com em:{alvo}
 export function jogsAlvo(e, i, ctx) { return (ctx.alvos[i] || []).filter((a, k) => a.jog !== undefined && !ctx.ilegal[i + ':' + k] && !e.jogs[a.jog].saiu).map(a => a.jog); }
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
-function lkisDe(e, f, ctx) {
+function lkisDe(e, f, ctx): any[] {
   const v = f.em;
   if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l, k) => l && !ctx.ilegal[v.alvo + ':' + k]);
   if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
@@ -651,7 +651,7 @@ M.fichaDe = tok => {
 function criarFicha(e, j, tok0, { virada = false }: any = {}) {
   const id = e.prox++, tok = M.fichaDe(tok0);
   const n = tok.n || ((tok.sub || []).join(' ') + ' Token').trim();
-  const o = { id, n, dono: j, ctrl: j, zona: 'campo', ts: ++e.ts, tEntrou: e.turno.n, virada, dano: 0, marc: {} as any, doente: true, cmd: false, ficha: { ...tok, n } };
+  const o = { id, n, dono: j, ctrl: j, zona: 'campo' as const, ts: ++e.ts, tEntrou: e.turno.n, virada, dano: 0, marc: {} as any, doente: true, cmd: false, ficha: { ...tok, n } };
   { const vo = viradaPorOutras(e, o); if (vo !== null) o.virada = vo; }   // 614.12: Authority of the Consuls vale para ficha
   e.objs[id] = o; e.campo.push(id);
   M.campoEntra(e, id); M.registraEntrada(e, o);

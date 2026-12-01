@@ -2,7 +2,7 @@
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
 export type Cor = 'W' | 'U' | 'B' | 'R' | 'G';
 export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
-export type Zona = ZonaJog | 'campo' | 'pilha';
+export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora';   // 'fora': ficha ou cópia que deixou de existir
 
 /** objeto do jogo (carta, ficha, cópia na pilha, habilidade na pilha) */
 export interface Obj {
@@ -27,7 +27,76 @@ export interface Estado {
 }
 export type Agente = (e: Estado, p: Pergunta) => number;
 
-/** o objeto M: cada módulo pendura as suas funções nele (assinaturas fechadas aos poucos) */
+// T62: formatos ainda abertos (o dado da carta, filtros, efeitos e o contexto de quem executa). Têm nome para
+// fechar depois com src/tipos/carta.ts sem caçar cada parâmetro de novo.
+export type Dado = any;
+export type Filtro = any;
+export type Efeito = any;
+export type Ctx = any;
+export type Quantidade = any;
+
+/** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {
+  // estado/base.ts
+  usarCartas(db: Record<string, Dado> | null): void;
+  nomeBase(n: string): string;
+  carta(n: string): Dado;
+  dadoBase(e: Estado, o: Obj): Dado;
+  dadoFace(c: Dado, face: number | string | null | undefined): Dado;   // 'esq'/'dir': porta (709.5)
+  dadoVirada(o: Obj): Dado;
+  viradaBaixo(o: Obj | null | undefined): boolean;
+  // estado/dados.ts
+  dadoDe(e: Estado, o: Obj): Dado;
+  lote<T>(fn: () => T): T;
+  ganharVida(e: Estado, j: number, q: number): any;
+  perderVida(e: Estado, j: number, q: number, opc?: any): any;
+  // estado/zonas.ts
+  log(e: Estado, ...p: any[]): void;
+  novoJogo(decks: any, cfg?: any): any;   // fica any até os testes tratarem e.perg nulo
+  mover(e: Estado, id: number, zona: Zona, opc?: any): any;
+  // estado/jogo.ts
+  temTipo(e: Estado, o: Obj, t: string): boolean;
+  poder(e: Estado, o: Obj): number;
+  resistencia(e: Estado, o: Obj): number;
+  vivos(e: Estado): number[];
+  comprar(e: Estado, j: number, qtd?: number, opc?: any): any;
+  estContOk(s: any): boolean;
+  // estado/habilidades.ts
+  kwDe(e: Estado, o: Obj): any[];
+  atvDe(e: Estado, o: Obj): any[];
+  // estado/filtros.ts
+  filtroOk(f: Filtro): boolean;
+  bate(e: Estado, o: Obj, f: Filtro, ctx?: Ctx): boolean;
+  objetosQue(e: Estado, f: Filtro, ctx?: Ctx): Obj[];
+  qtd(e: Estado, q0: Quantidade, ctx?: Ctx): number;
+  condicao(e: Estado, se: any, ctx?: Ctx): boolean;
+  // contagem.ts
+  contar(e: Estado, c: any, ctx?: Ctx): number;
+  // mana.ts
+  fontesDeMana(e: Estado, j: number, opc?: any): any[];
+  vmDe(custo: any): number;
+  custoComImposto(e: Estado, o: Obj, base?: any): any;
+  custoAtv(e: Estado, o: Obj, a: any): any;
+  // pilha.ts e pilha/
+  temKw(e: Estado, o: Obj, k: string): boolean;
+  lkiDe(e: Estado, o: Obj): any;
+  podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
+  opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
+  podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
+  // efeitos.ts
+  fxSuportado(fx: Efeito, op?: any): boolean;
+  executar(e: Estado, f: Efeito, ctx: Ctx, ask?: any): any;
+  porMarcadores(e: Estado, o: Obj, t: string, q: number): any;
+  criarFichas(e: Estado, j: number, tok: any, q: number, opc?: any): any;
+  substDano(e: Estado, q: number, opc: any): any;
+  // turno.ts
+  avancar(e: Estado, parar?: any, soPassou?: boolean): any;
+  responder(e: Estado, k: number, parar?: any): any;
+  abe(e: Estado): any;
+  // gatilhos.ts
+  gatOk(g: any): boolean;
+  evento(e: Estado, ev: any, ...resto: any[]): any;
+  // agentes.ts
+  agenteBasico(): Agente;
   [nome: string]: any;
 }
