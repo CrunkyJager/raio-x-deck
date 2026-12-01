@@ -1,6 +1,7 @@
 # Roda a Mesa (todas as trocas ligadas × lista original) nos decks do banco.json e grava banco_<tag>.json.
 # Uso: servidor na 8765 (T43: `npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/banco_mesa.py TAG [N=200] [paralelo=4]
 # LOTE=10 mede só os próximos 10 que faltam (retoma do json); PORTA=8766 usa outro servidor (medir dois ramos lado a lado).
+# T44: SEMBANCO=1 desliga o banco próprio (RAIOX.semBanco) e mede só com etiquetas + regex, na mesma versão.
 import json, os, sys, time, statistics as st
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
@@ -18,7 +19,9 @@ def um(path):
             pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("window.RAIOX && window.RAIOX.C('Sol Ring')", timeout=60000)
             pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0')" % N)
             pg.reload(); pg.wait_for_function("window.RAIOX && window.RAIOX.C('Sol Ring')", timeout=60000)
-            pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()"); pg.wait_for_timeout(1500)
+            if os.environ.get('SEMBANCO') == '1': pg.evaluate("RAIOX.semBanco(true)")
+            # T49: o run baixa antes os pedaços do banco por cor; espera a análise pronta em vez de um tempo fixo
+            pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()"); pg.wait_for_function("RAIOX.last && !RAIOX.last.empty", timeout=120000); pg.wait_for_timeout(500)
             pg.evaluate("location.hash='#trocas'"); pg.wait_for_timeout(3000)
             sw = pg.evaluate("RAIOX.swaps().filter(s=>s.on).map(s=>s.out+' → '+s.inn)")
             if not sw: return path, {'sw': [], 'd': 0, 'se': 0, 'base': None, 'erros': erros}
