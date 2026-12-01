@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-13",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 13",
+ "casos": [
+  {
+   "carta": "Mulldrifter",
+   "situacao": "conjurada por evocar {2}{U}",
+   "espera": "compra 2 e é sacrificada"
+  },
+  {
+   "carta": "Arbor Elf",
+   "situacao": "vira mirando Forest virada",
+   "espera": "a Forest desvira"
+  },
+  {
+   "carta": "Hydroelectric Specimen",
+   "situacao": "jogada como terreno sem pagar vida",
+   "espera": "entra virado; vira para {U}"
+  },
+  {
+   "carta": "Minamo, School at Water's Edge",
+   "situacao": "paga {U} e vira mirando comandante lendário virado",
+   "espera": "o comandante desvira"
+  },
+  {
+   "carta": "Strionic Resonator",
+   "situacao": "paga 2 com um gatilho seu de entrar na pilha",
+   "espera": "o gatilho é copiado"
+  },
+  {
+   "carta": "Bitterblossom",
+   "situacao": "sua manutenção",
+   "espera": "perde 1 de vida e cria Faerie Rogue 1/1 voadora"
+  },
+  {
+   "carta": "Trouble in Pairs",
+   "situacao": "oponente conjura a segunda mágica do turno",
+   "espera": "você compra 1"
+  },
+  {
+   "carta": "Ignoble Hierarch",
+   "situacao": "uma criatura sua ataca sozinha",
+   "espera": "+1/+1 até o fim do turno"
+  },
+  {
+   "carta": "Shizo, Death's Storehouse",
+   "situacao": "vira para mana",
+   "espera": "{B}"
+  },
+  {
+   "carta": "Boggart Trawler",
+   "situacao": "entra mirando oponente",
+   "espera": "o cemitério dele é exilado"
+  }
+ ]
+}

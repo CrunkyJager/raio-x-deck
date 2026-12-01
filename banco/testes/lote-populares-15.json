@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-15",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 15",
+ "casos": [
+  {
+   "carta": "Altar of Dementia",
+   "situacao": "sacrifica uma criatura 4/4 mirando um oponente",
+   "espera": "ele mói 4"
+  },
+  {
+   "carta": "Borne Upon a Wind",
+   "situacao": "conjurada no turno do oponente",
+   "espera": "compra 1 e pode conjurar criatura com lampejo até o fim do turno"
+  },
+  {
+   "carta": "Starting Town",
+   "situacao": "jogada no seu quinto turno",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Bontu's Monument",
+   "situacao": "conjura uma criatura preta de vm 3",
+   "espera": "custa 1 a menos; cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Goreclaw, Terror of Qal Sisma",
+   "situacao": "conjura criatura 5/5 de vm 6",
+   "espera": "custa 2 a menos"
+  },
+  {
+   "carta": "All That Glitters",
+   "situacao": "na criatura, com 3 artefatos/encantamentos seus (ela inclusa)",
+   "espera": "+3/+3"
+  },
+  {
+   "carta": "Snuff Out",
+   "situacao": "você controla um Swamp e paga 4 de vida",
+   "espera": "destrói criatura não-preta sem pagar mana"
+  },
+  {
+   "carta": "Treasure Cruise",
+   "situacao": "conjurada exilando 7 do cemitério",
+   "espera": "compra 3 por {U}"
+  },
+  {
+   "carta": "Consecrated Sphinx",
+   "situacao": "oponente compra na etapa de compra",
+   "espera": "você pode comprar 2"
+  },
+  {
+   "carta": "Into the Flood Maw",
+   "situacao": "sem presente, mirando criatura de oponente",
+   "espera": "ela volta para a mão do dono"
+  }
+ ]
+}

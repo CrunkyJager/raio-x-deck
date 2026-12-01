@@ -510,3 +510,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Thespian's Stage | "becomes a copy of target land, except it has this ability" | copiarPermanente com `mantemAtv: true` (hoje só `mantemGat`, desencadeadas) | |
 | Tibalt's Trickery | "Choose 1, 2, or 3 at random. Its controller mills … exiles until a nonland card with a different name … may cast it free" | `qtd: {aleatorio: [1,3]}` no moer + cavar `ateAchar` com `nomeDiferenteDe` e jogar grátis pelo controlador da anulada | |
 | Opposition Agent | "You control your opponents while they're searching their libraries … they exile each card they find" | est `controlaBuscaOponente` (busca do oponente vai ao exílio e você pode jogar) | |
+| Hydroelectric Specimen | "change the target of target instant or sorcery spell with a single target to this creature" | o alvo único já sai com o filtro `soMiraUma: {}` (Imp's Mischief, lote 14); falta trocarAlvos com `para: "este"` | |
+| Trouble in Pairs | "If an opponent would begin an extra turn, that player skips that turn instead" | subst `ev: "turnoExtra"` com `jog: "oponente"` e `muda.impedir` | |
+| Shizo, Death's Storehouse | "Target legendary creature gains fear until end of turn" | kw `medo` (702.36: só bloqueada por artefato criatura e/ou criatura preta) | |
+| Torment of Hailfire | "Repeat the following process X times. Each opponent loses 3 life unless that player sacrifices a nonland permanent of their choice or discards a card." | `repetir: X` (repetir o bloco N vezes) + `aMenosQue` com custo à escolha (`ou: [sacrificar, descartar]`) | |
+| Starting Town | "enters tapped unless it's your first, second, or third turn of the game" | MOTOR: contar `{de: 'voce', o: 'turnos'}` (já no esquema; o motor não conta, a carta trava) | |
+| Into the Flood Maw | "Gift a tapped Fish" | MOTOR: ler `ofertaPresente` com `tipo: 'peixeVirado'` (hoje só o presente 'carta'; sem isso nunca escolhe o presente) | |
