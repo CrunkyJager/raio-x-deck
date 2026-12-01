@@ -8604,6 +8604,73 @@ caso('303.4f', "Storm Herald: devolve Auras do cemitério ao campo presas a cria
   igual((e.atras || []).length, 1, 'o gatilho atrasado ficou'); igual(e.atras[0].mem.movidos.length, 2, 'lembra as duas');
 });
 
+// ---------- Platinum Angel / Darksteel Angel em qualquer situação (Felipe 01/12/2026: "funcionar independente do que
+// está acontecendo ou contra quem"). Cada jeito de perder (CR 104.3a–e, 704.5a–c, 903.10a), cada jeito de o oponente
+// vencer (104.2a/b), anjo roubado (613/108.4: "você" = o controlador), dois anjos, 4 jogadores.
+const ANJOS = ['Platinum Angel', 'Darksteel Angel'];
+const PERDAS: [string, (e: any) => void, boolean][] = [         // [nome, põe a condição, continua depois que o anjo sai?]
+  ['vida 0', e => { e.jogs[0].vida = 0; }, false],
+  ['vida negativa', e => { e.jogs[0].vida = -37; }, false],
+  ['10 de veneno', e => { e.jogs[0].veneno = 10; }, false],
+  ['21 de dano de comandante', e => { e.jogs[0].danoCmd[999] = 21; }, false],
+  ['comprou de grimório vazio', e => { e.jogs[0].zonas.grimorio.length = 0; M.comprar(e, 0, 1); }, true],   // 704.5b: só na ABE seguinte à compra
+];
+for (const A of ANJOS) for (const [nome, poe, fica] of PERDAS) caso('104.3', `${A}: ${nome} não perde; o anjo sai → ${fica ? 'não perde (a compra já passou)' : 'perde'}`, () => {
+  const e = cena({ campo: [[0, A]] });
+  poe(e); M.abe(e);
+  ok(!e.jogs[0].saiu, 'com o anjo: continua'); ok(!e.fim, 'ninguém venceu');
+  M.mover(e, objN(e, 0, A).id, 'cemiterio'); M.abe(e);
+  igual(!!e.jogs[0].saiu, !fica, 'sem o anjo');
+});
+for (const A of ANJOS) caso('104.3e', `${A}: efeito "perde o jogo" (Angel of Destiny) não tira você; sem o anjo, tira`, () => {
+  const e = cena({ campo: [[0, A]] });
+  M.executar(e, { op: 'perderJogo', quem: 'voce' }, { ...ctxDe(e), voce: 0 }, () => 0); M.abe(e);
+  ok(!e.jogs[0].saiu, 'com o anjo');
+  const f = cena({ campo: [[0, 'Grizzly Bears']] });
+  M.executar(f, { op: 'perderJogo', quem: 'voce' }, { ...ctxDe(f), voce: 0 }, () => 0); ok(!!f.jogs[0].saiu, 'sem o anjo');
+});
+for (const A of ANJOS) caso('104.2b', `${A}: Thassa's Oracle do oponente com grimório vazio não vence; sem o anjo, vence`, () => {
+  const fx = M.carta("Thassa's Oracle").gat[0].fx.find(f => f.op === 'ganharJogo');
+  for (const comAnjo of [true, false]) {
+    const e = cena({ campo: [[1, "Thassa's Oracle"], ...(comAnjo ? [[0, A]] : [])] });
+    e.jogs[1].zonas.grimorio.length = 0;
+    const t = objN(e, 1, "Thassa's Oracle");
+    M.executar(e, fx, { ...ctxDe(e), voce: 1, este: t.id }, () => 0);
+    igual(!!e.fim, !comAnjo, comAnjo ? 'com o anjo: ninguém vence' : 'sem o anjo: o Oracle vence');
+  }
+});
+for (const A of ANJOS) caso('104.2a', `${A}, 4 jogadores: você com 0 de vida segue; os outros caem e o último oponente não vence; sobra só você → você vence`, () => {
+  const e = cena({ jogs: 4, campo: [[0, A]] });
+  e.jogs[0].vida = 0; e.jogs[1].vida = 0; e.jogs[2].veneno = 10; M.abe(e);
+  ok(!e.jogs[0].saiu && e.jogs[1].saiu && e.jogs[2].saiu && !e.jogs[3].saiu, 'só os sem anjo saem');
+  ok(!e.fim, 'o jogador 3 não vence: você ainda está no jogo');
+  e.jogs[3].vida = 0; M.abe(e);
+  ok(e.fim && e.fim.vencedor === 0, 'sobrou só você: você vence (104.2a), mesmo com 0 de vida');
+});
+for (const A of ANJOS) caso('108.4', `${A} roubado: quem controla não perde; o dono, sem ele, perde`, () => {
+  const e = cena({ campo: [[0, A]] });
+  const an = objN(e, 0, A);
+  M.executar(e, { op: 'ganharControle', em: { alvo: 0 } }, { ...ctxDe(e), voce: 1, alvos: [[{ o: an.id, ts: an.ts }]] }, () => 0);
+  igual(an.ctrl, 1, 'trocou de controle');
+  e.jogs[0].vida = 0; e.jogs[1].vida = 0; M.abe(e);
+  ok(!!e.jogs[0].saiu, 'o dono perde'); ok(!e.jogs[1].saiu, 'quem roubou segue');
+});
+caso('104.3', 'Platinum Angel × Darksteel Angel em lados opostos, os dois com 0 de vida: ninguém perde nem vence', () => {
+  const e = cena({ campo: [[0, 'Platinum Angel'], [1, 'Darksteel Angel']] });
+  e.jogs[0].vida = 0; e.jogs[1].vida = -5; M.abe(e);
+  ok(!e.jogs[0].saiu && !e.jogs[1].saiu && !e.fim, 'os dois seguem');
+});
+caso('614.1', 'Darksteel Angel: suas criaturas não recebem −1/−1 (efeito ou dano de infectar), a do oponente recebe; indestrutível a Vindicate', () => {
+  const e = cena({ campo: [[0, 'Darksteel Angel'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']] });
+  const meu = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Grizzly Bears'), an = objN(e, 0, 'Darksteel Angel');
+  for (const o of [meu, dele]) M.executar(e, { op: 'marcador', em: { alvo: 0 }, tipoMarc: '-1/-1', qtd: 1 }, { ...ctxDe(e), voce: 1, alvos: [[{ o: o.id, ts: o.ts }]] }, () => 0);
+  igual([meu.marc['-1/-1'] || 0, dele.marc['-1/-1'] || 0], [0, 1], 'efeito');
+  M.danoEm(e, meu, 1, { kw: [{ k: 'infectar' }] }); M.danoEm(e, an, 2, { kw: [{ k: 'infectar' }] });
+  igual([meu.marc['-1/-1'] || 0, an.marc['-1/-1'] || 0], [0, 0], 'dano de infectar');
+  M.executar(e, { op: 'destruir', em: { alvo: 0 } }, { ...ctxDe(e), voce: 1, alvos: [[{ o: an.id, ts: an.ts }]] }, () => 0); M.abe(e);
+  igual(an.zona, 'campo', 'indestrutível');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
