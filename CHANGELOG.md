@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.91.1 — 01/12/2026 · contarFuncao único
+Testes: check 0 erros · rede 34 decks + 84 casos idêntica à v0.90.0 · gabarito igual.
+- O `roleCount` das trocas saiu; `trocas.ts` usa o `contarFuncao` da análise (lucas-b3). Sem mudança de resultado.
+
 ## v0.91.0 — 01/12/2026 · T65 lotes 7–9: mais 30 cartas populares
 Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 7: no banco 10 · motor joga 10. Snapshot da Lathril: Disciple of Freyalise (elfo) entra como sugestão de troca.
