@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-26",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 26",
+ "casos": [
+  {
+   "carta": "Elesh Norn, Grand Cenobite",
+   "situacao": "no campo",
+   "espera": "suas outras criaturas +2/+2; as dos oponentes −2/−2"
+  },
+  {
+   "carta": "Kappa Cannoneer",
+   "situacao": "entra um artefato seu",
+   "espera": "ganha marcador +1/+1 e não pode ser bloqueada no turno"
+  },
+  {
+   "carta": "Breach the Multiverse",
+   "situacao": "conjurada",
+   "espera": "cada jogador moe 10; você pega uma criatura/planeswalker de cada cemitério"
+  },
+  {
+   "carta": "Yawgmoth, Thran Physician",
+   "situacao": "paga 1 de vida e sacrifica outra criatura",
+   "espera": "−1/−1 em até uma criatura alvo e compra 1"
+  },
+  {
+   "carta": "Rite of Replication",
+   "situacao": "com chute",
+   "espera": "5 fichas cópia da criatura alvo"
+  },
+  {
+   "carta": "Zuran Orb",
+   "situacao": "sacrifica um terreno",
+   "espera": "ganha 2"
+  },
+  {
+   "carta": "Spell Pierce",
+   "situacao": "mira feitiço de oponente que não paga {2}",
+   "espera": "anula"
+  },
+  {
+   "carta": "Disrupt Decorum",
+   "situacao": "conjurada",
+   "espera": "incita todas as criaturas que você não controla"
+  },
+  {
+   "carta": "Tragic Slip",
+   "situacao": "uma criatura morreu neste turno",
+   "espera": "o alvo ganha −13/−13"
+  },
+  {
+   "carta": "Essence Flux",
+   "situacao": "mira seu Espírito",
+   "espera": "sai e volta com um marcador +1/+1"
+  }
+ ]
+}

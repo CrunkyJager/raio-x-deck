@@ -1,0 +1,1 @@
+{"v":2,"n":"Disrupt Decorum","id":"9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6","oracleHash":"83dd7bd7","custo":{"g":2,"p":["R","R"]},"vm":4,"ci":"R","cores":"R","tipos":["Sorcery"],"fx":[{"op":"incitar","em":{"todos":{"tipo":["Creature"],"ctrl":"oponente","zona":"campo"}}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-26.json"}}
