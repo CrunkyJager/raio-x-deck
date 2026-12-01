@@ -1,9 +1,9 @@
 // src/motor/agentes.ts (T43: migrado de motor2/agentes.js) — agentes simples que respondem às perguntas do núcleo (a IA de verdade é a T21).
-import { M } from './nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
 // tripular (702.122a): quanto custa virar esta para tripular — a que não pode atacar (enjoo, 302.6) quase nada; as outras, o poder
-const custoTripular = (e, x) => (x.doente && !M.temKw(e, x, 'pressa') ? 0 : 10 + M.poder(e, x)) + M.resistencia(e, x) / 100;
+const custoTripular = (e: Estado, x) => (x.doente && !M.temKw(e, x, 'pressa') ? 0 : 10 + M.poder(e, x)) + M.resistencia(e, x) / 100;
 // vale tripular? só se o Veículo ainda não é criatura, pode atacar (atacar) e o poder dele passa o das que virariam (as baratas primeiro)
-const valeTripular = (e, j, V, a, para) => {
+const valeTripular = (e: Estado, j: number, V, a, para) => {
   if (M.temTipo(e, V, 'Creature') || e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.fonte === V.id)) return false;
   if (para === 'atacar' && V.doente && !M.temKw(e, V, 'pressa')) return false;
   const n = a.custo.virarOutros.poder, cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === j && x.id !== V.id && !x.virada && M.temTipo(e, x, 'Creature') && M.poder(e, x) > 0)
@@ -17,7 +17,7 @@ const valeTripular = (e, j, V, a, para) => {
 // dragar (702.52a): troca a compra quando a carta de volta vale mais que uma compra às cegas e o grimório aguenta
 // (sobram 10+ depois de moer). Vale mais: ela devolve terrenos do cemitério e há 2+ lá (Life from the Loam); você tem
 // gatilho de moer/cemitério no campo; ou é mágica cara (vm 3+). Senão compra.
-const escolheDragar = (e, p) => {
+const escolheDragar = (e: Estado, p) => {
   const J = e.jogs[p.j], o = id => e.objs[id];
   const terrasCem = J.zonas.cemiterio.filter(id => M.temTipo(e, o(id), 'Land')).length;
   const plano = e.campo.some(id => o(id).ctrl === p.j && (M.dadoDe(e, o(id)).gat || []).some(g => g.ev === 'moe' || g.ev === 'moeGrupo'));
@@ -35,9 +35,9 @@ const escolheDragar = (e, p) => {
 M.agenteAleatorio = () => (e, p) => Math.floor(M.aleat(e) * p.ops.length);
 // básico: mantém mão com 2–5 terrenos, joga terreno (desvirado primeiro), não gasta mana à toa,
 // descarta/põe no fundo a carta de maior valor de mana, comandante sempre volta ao comando
-const basico = (e, p) => {
+const basico = (e: Estado, p) => {
   const J = e.jogs[p.j], o = id => e.objs[id];
-  const terra = id => M.temTipo(e, o(id), 'Land');
+  const terra = (id: number) => M.temTipo(e, o(id), 'Land');
   switch (p.tipo) {
     case 'mulligan': {
       const t = J.zonas.mao.filter(terra).length;
@@ -275,7 +275,7 @@ M.agenteBasico = () => (e, p) => M.lote(() => basico(e, p));
 // ---- descarte (filtrar a mão) ----
 // valor de descartar a carta (menor = melhor descartar): loucura que dá para pagar depois (−3), terreno que sobra (−2),
 // o resto pelo valor de mana. Terreno sobra quando a mão já tem o da jogada deste turno e o campo tem 5 ou mais.
-function valorDescarte(e, j, id) {
+function valorDescarte(e: Estado, j: number, id: number) {
   const o = e.objs[id], d = M.dadoDe(e, o);
   if (M.loucuraDe(e, o)) return -3;
   if (M.temTipo(e, o, 'Land')) {
@@ -287,16 +287,16 @@ function valorDescarte(e, j, id) {
   return d.vm || 0;
 }
 // tem permanente com gatilho de descarte seu (Ivora, Glint-Horn, Brallin, Marauding Mako…)?
-function gatilhoDescarte(e, j) {
+function gatilhoDescarte(e: Estado, j: number) {
   return e.campo.some(id => { const x = e.objs[id]; return x.ctrl === j && M.gatDe(e, x).some(g => g.ev === 'descarta' && (g.jog || 'qualquer') !== 'oponente' && M.gatOk(g)); });
 }
-function querDescartar(e, j) {
+function querDescartar(e: Estado, j: number) {
   const mao = e.jogs[j].zonas.mao; if (!mao.length) return false;
   const melhor = Math.min(...mao.map(id => valorDescarte(e, j, id)));
   return melhor < 0 || (gatilhoDescarte(e, j) && melhor <= 1);
 }
 // índice da opção de descarte; −1 = deixa para a regra antiga (descarte obrigatório sem carta boa de descartar)
-function escolheDescarte(e, p) {
+function escolheDescarte(e: Estado, p) {
   const ops = p.ops.map((op, i) => [op, i]).filter(([op]) => op.a === 'descartar');
   const nenhum = p.ops.findIndex(op => op.a === 'nenhum');
   if (!ops.length) return Math.max(0, nenhum);
@@ -307,12 +307,12 @@ function escolheDescarte(e, p) {
 }
 
 // ataque: no oponente com menos vida, com quem não morre de graça num bloqueio (sem troca) e tem poder > 0
-function atacarBasico(e, p) {
+function atacarBasico(e: Estado, p) {
   const a = p.j, vit = M.vivos(e).filter(j => j !== a && p.ops.some(op => op.jog === j)).sort((x, y) => e.jogs[x].vida - e.jogs[y].vida)[0];
   const pronto = p.ops.findIndex(op => op.a === 'pronto');
   if (vit === undefined) return Math.max(0, pronto);
   const bloqs = e.campo.map(id => e.objs[id]).filter(b => M.podeBloquear(e, b, vit));
-  const seguro = id => {
+  const seguro = (id: number) => {
     const at = e.objs[id], pa = M.poder(e, at), ra = M.resistencia(e, at);
     if (pa <= 0) return false;
     return !bloqs.some(b => M.bloqueiaEste(e, b, at) && M.poder(e, b) >= ra && !(pa >= M.resistencia(e, b) || M.temKw(e, at, 'toqueMortifero')));
@@ -335,7 +335,7 @@ function atacarBasico(e, p) {
 }
 // bloqueio: bloqueia quando o bloqueador sobrevive ou troca por algo que vale mais; bloqueia "de sacrifício" quando
 // o dano que passa mata
-function bloquearBasico(e, p) {
+function bloquearBasico(e: Estado, p) {
   const d = p.ctx.def ?? p.j, o = id => e.objs[id], vm = x => M.dadoDe(e, x).vm || 0;
   const ja = new Set(p.ctx.bl.map(x => x[1]));
   const pronto = p.ops.findIndex(op => op.a === 'pronto');
@@ -390,8 +390,8 @@ function bloquearBasico(e, p) {
 // +3 para a masmorra que uma delas nomeia (Acererak: Tomb of Annihilation). Sem bônus a Dungeon of the Mad Mage ganha
 // (mais compra); com bônus o caminho curto da Tomb (Oubliette) sobe — ela completa em 3 aventuras.
 const melhorOp = (ops, v) => { let b = 0, bv = -Infinity; ops.forEach((op, i) => { const x = v(op); if (x > bv) { bv = x; b = i; } }); return b; };
-const temCriatura = (e, j, dele) => e.campo.some(id => { const o = e.objs[id]; return (dele ? o.ctrl === j : o.ctrl !== j) && M.temTipo(e, o, 'Creature') && (dele || M.poder(e, o) > 0); });
-function valorFx(e, j, f) {
+const temCriatura = (e: Estado, j: number, dele) => e.campo.some(id => { const o = e.objs[id]; return (dele ? o.ctrl === j : o.ctrl !== j) && M.temTipo(e, o, 'Creature') && (dele || M.poder(e, o) > 0); });
+function valorFx(e: Estado, j: number, f) {
   const J = e.jogs[j], q = typeof f.qtd === 'number' ? f.qtd : 1, nOp = M.vivos(e).filter(x => x !== j).length;
   const meuPonto = J.vida <= 10 ? 1 : 0.2;
   switch (f.op) {
@@ -416,10 +416,10 @@ function valorFx(e, j, f) {
   }
   return 0;
 }
-const valorSala = (e, j, nome, i) => M.MASMORRAS[nome].salas[i].fx.reduce((s, f) => s + valorFx(e, j, f), 0);
+const valorSala = (e: Estado, j: number, nome, i) => M.MASMORRAS[nome].salas[i].fx.reduce((s, f) => s + valorFx(e, j, f), 0);
 // bônus de completar: cartas de j (qualquer zona) que leem completouMasmorra/completaMasmorra; o nome que elas citam
 const PAGA = new Map<string, { sim: boolean; nomes: string[] }>();
-function pagaCompletar(e, j) {
+function pagaCompletar(e: Estado, j: number) {
   let n = 0; const nomes = new Set<string>();
   for (const id in e.objs) {
     const o = e.objs[id]; if (o.dono !== j || o.hab || o.ficha) continue;
@@ -429,7 +429,7 @@ function pagaCompletar(e, j) {
   }
   return { geral: n ? Math.min(6, 2 + n) : 0, nomes };
 }
-function taxaCaminho(e, j, nome, i) {
+function taxaCaminho(e: Estado, j: number, nome, i) {
   const P = pagaCompletar(e, j), bonus = P.geral + (P.nomes.has(nome) ? 3 : 0), S = M.MASMORRAS[nome].salas;
   let melhor = -Infinity;
   const anda = (k, soma, n) => { const s = soma + valorSala(e, j, nome, k); if (!S[k].vai.length) { melhor = Math.max(melhor, (s + bonus) / (n + 1)); return; } for (const x of S[k].vai) anda(x, s, n + 1); };
@@ -438,7 +438,7 @@ function taxaCaminho(e, j, nome, i) {
 }
 // alvo de dano (ctx.dano = quanto): a criatura ou planeswalker de um oponente que o dano destrói (704.5g/h, 704.5i) e
 // vale mais (valor de mana, depois poder); se nenhuma morre, -1 (cai no geral: o oponente com menos vida)
-function alvoDano(e, p) {
+function alvoDano(e: Estado, p) {
   const n = p.ctx.dano, F = e.objs[p.ctx.de], mortal = !!F && M.temKw(e, F, 'toqueMortifero');
   let b = -1, bv = -Infinity;
   p.ops.forEach((op, i) => {
@@ -453,7 +453,7 @@ function alvoDano(e, p) {
   return b;
 }
 // alvo de sala: +1/+1 na sua criatura de maior poder; −4/−0, "não ataca" e incitar na do oponente de maior poder
-function alvoSala(e, p) {
+function alvoSala(e: Estado, p) {
   const A = e.jogs[p.j].masm; if (!A) return -1;
   const fx = M.MASMORRAS[A.nome].salas[A.sala].fx, bom = fx.some(f => f.op === 'marcador');
   let b = -1, bv = -Infinity;
@@ -466,7 +466,7 @@ function alvoSala(e, p) {
 }
 // "perde N a menos que descarte/sacrifique" (Veils of Fear, Sandfall Cell): paga com o que sobra (terreno de sobra,
 // ficha); com a vida baixa paga com o mais barato; senão perde a vida
-function evitarPerda(e, p) {
+function evitarPerda(e: Estado, p) {
   const J = e.jogs[p.j], baixa = J.vida - p.ctx.q <= 6;
   let b = 0, bv = baixa ? Infinity : 0.5;
   p.ops.forEach((op, i) => {
