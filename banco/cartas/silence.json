@@ -1,0 +1,1 @@
+{"v":2,"n":"Silence","id":"8aed54cb-d1bb-45ad-adbe-38e55d84ff31","oracleHash":"c22f6b29","custo":{"p":["W"]},"vm":1,"ci":"W","cores":"W","tipos":["Instant"],"fx":[{"op":"efeitoTemporario","quem":"voce","dura":"fimDoTurno","est":[{"modo":"naoPodeConjurar","afeta":"cadaOponente"}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-6.json"}}

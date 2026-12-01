@@ -489,3 +489,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Spark Double | "except it enters with an additional +1/+1 counter … loyalty counter … and it isn't legendary" | copiarPermanente na entrada com `naoLendaria` e `comMarc` (como a ficha copiaDe já tem naoLendaria) | |
 | Shifting Woodland | "This land becomes a copy of target permanent card in your graveyard until end of turn." | copiarPermanente com fonte no cemitério + dura fimDoTurno; e cond delirium (4 tipos no cemitério) | |
 | Eiganjo, Seat of the Empire | "target attacking or blocking creature" | filtro `bloqueando: true` (ou `emCombate: true` no filtro de objeto) | |
+| Silence | "Your opponents can't cast spells this turn." | motor: efeitoTemporario est naoPodeConjurar com `afeta: 'cadaOponente'` (tempEstOk só aceita 'voce') | |
+| Dauthi Voidwalker | "Shadow" / "exile it with a void counter on it" / "Choose an exiled card an opponent owns with a void counter on it" | kw `sombra` (702.28); subst vaiCemiterio com `muda.marcadores` no exílio; filtro de exilada `comMarcador` | |
+| Toski, Bearer of Secrets | "This spell can't be countered." | campo de carta `naoAnulavel: true` (a mágica dela) | |
+| Cursed Mirror | "become a copy of any creature on the battlefield until end of turn, except it has haste" | copiarPermanente na entrada com `dura: 'fimDoTurno'` e `kw` | |
