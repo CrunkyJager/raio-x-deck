@@ -14,7 +14,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}  # um grupo por ramo: o pendente da integracao derrubava o da main (v0.85.2 cancelada)
   cancel-in-progress: false
 jobs:
   testes:
