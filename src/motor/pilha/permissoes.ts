@@ -1,5 +1,5 @@
 // src/motor/pilha/permissoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ctx, type Estado, type Estatica, type Obj, type Perguntar } from '../nucleo';
 
 export function permissoes(e: Estado, j: number) {
   const mk = M.memo && 'pj' + j;
@@ -42,7 +42,7 @@ const flashDado = (e: Estado, o: Obj) => {
 // cast have cascade": est continuo afeta {zona:'pilha'}, The First Sliver) e pelos efeitos temporários iguais
 M.cascatas = (e: Estado, o: Obj) => {
   let n = (M.dadoDe(e, o).kw || []).filter(x => x.k === 'cascata').length;
-  const da = (s, ctrl: number, este) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha' && ctrl === o.ctrl
+  const da = (s: Estatica, ctrl: number, este) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha' && ctrl === o.ctrl
     && M.bate(e, o, s.afeta, { voce: ctrl, este }) ? (s.kw || []).filter(x => x.k === 'cascata').length : 0;
   for (const id of e.campo) { const p = e.objs[id]; for (const s of M.dadoDe(e, p).est || []) n += da(s, p.ctrl, p.id); }
   for (const t of e.efTemp || []) for (const s of t.est) n += da(s, t.ctrl, -1);

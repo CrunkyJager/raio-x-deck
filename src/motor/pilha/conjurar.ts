@@ -1,5 +1,5 @@
 // src/motor/pilha/conjurar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ativada, type Ctx, type Dado, type Estado, type Obj, type Perguntar } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { custoFisicoOk, manaMax, plano, vidaPhy } from './custos';
 import { minAlvo } from './escolher';
@@ -89,7 +89,7 @@ export const permVida = (e: Estado, j: number, o: Obj) => { if (o.zona !== 'exil
 // split, uma metade ou as duas fundidas (fusão só da mão, 702.102a); dupla face que transforma, só a frente (712.8).
 const temFusao = c => (c.kw || []).some(k => k.k === 'fusao');
 // aftermath (702.127): a metade de baixo (faces[0] com kw aftermath) só se conjura do cemitério e depois vai para o exílio
-export const temAftermath = c => !!c && c.forma === 'split' && !!c.faces && (c.faces[0].kw || []).some(k => k.k === 'aftermath');
+export const temAftermath = (c: Dado | null) => !!c && c.forma === 'split' && !!c.faces && (c.faces[0].kw || []).some(k => k.k === 'aftermath');
 export const porAftermath = (e, j, o, face) => face === 0 && o.zona === 'cemiterio' && o.dono === j && !o.ficha && temAftermath(M.carta(o.n));
 M.facesParaConjurar = (e: Estado, j: number, o: Obj) => {
   if (o.copiaPrep) return [0];                                      // a cópia preparada é só a mágica
@@ -163,7 +163,7 @@ M.destrancar = (e: Estado, j: number, id: number, k) => {
 // a qualquer momento com prioridade: paga o custo de metamorfose/disfarce (ou, manifestada/oculta, o custo de mana da
 // carta de criatura, 701.40b/701.58b) e ela fica para cima — mesmo objeto, sem entrar de novo (708.8); dispara
 // "when this is turned face up" (ev viradaParaCima).
-const kwVirada = c => (c.kw || []).find(k => (k.k === 'metamorfose' || k.k === 'disfarce') && k.custo);
+const kwVirada = (c: Dado) => (c.kw || []).find(k => (k.k === 'metamorfose' || k.k === 'disfarce') && k.custo);
 M.podeConjurarVirada = (e: Estado, j: number, o: Obj) => {
   if (!o || o.zona !== 'mao' || o.dono !== j || o.ficha) return null;
   const c = M.carta(o.n), k = kwVirada(c); if (!k || c.faces) return null;
@@ -285,7 +285,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face, opts: any = {}) {
   return cs.some(c0 => opcoesConj(e, j, d, opts.gratis || opts.loucura || opts.milagre ? undefined : o).some(opc => opcOk(e, j, d, usados, c0, opc, o)));
 }
 // a combinação de opções fecha? alvos ativos com escolha legal (CR 601.2c) e custo pagável
-export function opcOk(e: Estado, j: number, d, usados, custo0, opc, o: Obj) {
+export function opcOk(e: Estado, j: number, d: Dado, usados, custo0, opc, o: Obj) {
   const ctx = { voce: j, este: o.id };
   for (const i of usados) {
     const a = d.alvos[i];
@@ -299,13 +299,13 @@ export function opcOk(e: Estado, j: number, d, usados, custo0, opc, o: Obj) {
   if (M.vmDe(custo) > manaMax(e, j, null, o) + Math.floor(vidaPhy(e, j) / 2)) return false;
   return !!plano(e, j, custo, 0, null, o);
 }
-export const modalTopo = d => d.fx && d.fx.length === 1 && d.fx[0].op === 'modal';
+export const modalTopo = (d: Dado) => d.fx && d.fx.length === 1 && d.fx[0].op === 'modal';
 
 // ---------- o que pode ser ativado (CR 602.2; lealdade CR 606) ----------
 // atv.se = "ative só se …" (602.5b; também na de mana: Mox Opal, Sarevok's Tome). Condição que o motor não lê: não ativa.
-M.atvSeOk = (e: Estado, a, o: Obj) => { if (!a.se) return true; if (!M.seOk(a.se)) return false; try { return M.condicao(e, a.se, { voce: o.ctrl, este: o.id }); } catch (_) { return false; } };
-const saiDoCem = a => (a.fx || []).some(f => f.op === 'mover' && f.em === 'este' && f.para && f.para !== 'cemiterio');
+M.atvSeOk = (e: Estado, a: Ativada, o: Obj) => { if (!a.se) return true; if (!M.seOk(a.se)) return false; try { return M.condicao(e, a.se, { voce: o.ctrl, este: o.id }); } catch (_) { return false; } };
+const saiDoCem = (a: Ativada) => (a.fx || []).some(f => f.op === 'mover' && f.em === 'este' && f.para && f.para !== 'cemiterio');
 // vangloriar (Boast, 702.142a): "activate only if this creature attacked this turn and only once each turn"; Birgi (est
 // vangloriarDuas do controlador): duas vezes em cada turno dele. Conta por habilidade (cada boast da criatura tem o seu)
 // encantar jogador (303.4a): os jogadores que a Aura pode encantar, oponentes primeiro (a IA pega o 1º: Curse no oponente)
-export const jogsEncantaveis = (e: Estado, j: number, d) => { const vivos = M.vivos(e), op = vivos.filter(x => x !== j); return M.encantarJog(d) === 'oponente' ? op : [...op, ...(vivos.includes(j) ? [j] : [])]; };
+export const jogsEncantaveis = (e: Estado, j: number, d: Dado) => { const vivos = M.vivos(e), op = vivos.filter(x => x !== j); return M.encantarJog(d) === 'oponente' ? op : [...op, ...(vivos.includes(j) ? [j] : [])]; };

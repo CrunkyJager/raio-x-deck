@@ -2,7 +2,7 @@
 // olhar para trás de quem sai do campo (603.10a), condição de intervenção (603.4), pôr na pilha em APNAP quando
 // alguém receberia prioridade (603.3b), alvo escolhido ao pôr; sem alvo legal a habilidade sai (603.3d).
 // Gatilho com campo/efeito/filtro que o núcleo não lê NÃO dispara (nada joga errado em silêncio).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Perguntar } from './nucleo';
 
 const EV_OK = new Set(['tripulada', 'danoPrevenido', 'gasta', 'destranca', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'ganhaVida', 'perdeVida', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando']);
@@ -39,7 +39,7 @@ M.gatOk = g => {
   return ok;
 };
 const relJog = (r, j: number, ctrl: number) => r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
-const bate = (e: Estado, o: Obj, f, ctx: Ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
+const bate = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
 const cond = (e: Estado, se, ctx: Ctx) => { if (!se) return true; try { return M.condicao(e, se, ctx); } catch (_) { return false; } };
 
 // o gatilho g da fonte F bate no evento ev?
@@ -224,7 +224,7 @@ const GAT_MIRIADE = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'miriade' }]
 const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] };
 // esconderijo N (CR 702.75a): idem, um gatilho por instância (702.75b não junta)
 const KW_ENTRA = new WeakMap<object, any[]>();
-const kwEntraDe = d => {
+const kwEntraDe = (d: Dado) => {
   let l = KW_ENTRA.get(d);
   if (!l) KW_ENTRA.set(d, (l = (d.kw || []).flatMap(x => x.k === 'fabricar' ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'fabricar', qtd: x.n || 1 }], _k: 'fabricar' }]
     : x.k === 'esconderijo' && Number.isInteger(x.n) ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'esconder', qtd: x.n }], _k: 'esconderijo' }] : [])));
@@ -243,7 +243,7 @@ M.gatilhoDe = (p) => p.g || (p.ficha || M.dadoFace(M.carta(p.n), p.face)).gat[p.
 // fora do campo é sempre a frente, que não muda); a cada evento só os novos ids são olhados. Varrer os cemitérios a
 // cada evento era O(n²) numa limpeza de milhares de fichas (elas ficam no cemitério até as ABE).
 const CEM = new WeakMap<any, { p: number; ids: number[] }>();
-const temGatCem = d => !!d.gat && d.gat.some(g => zonas(g).includes('cemiterio'));
+const temGatCem = (d: Dado) => !!d.gat && d.gat.some(g => zonas(g).includes('cemiterio'));
 function noCemiterio(e: Estado) {
   let C = CEM.get(e);
   if (!C) { C = { p: 0, ids: [] }; CEM.set(e, C); }
@@ -279,12 +279,12 @@ function loteInfo(e: Estado, lote) {
 // ganhar (quem dá a palavra-chave também a escreve no dado), e o laço da criatura que entra não lê o campo: milhares de
 // Goblins do Krenko entrando = O(n²). Confere cada objeto novo uma vez (e.prox só cresce), como o fontesFora.
 const SB_EVO = new WeakMap<any, { k: number; tem: boolean }>(), SB_DADO = new WeakMap<object, boolean>();
-const dadoTemSbEvo = d => { if (!d || typeof d !== 'object') return false; let r = SB_DADO.get(d); if (r === undefined) SB_DADO.set(d, (r = /"(soulbond|evoluir)"/.test(JSON.stringify(d)))); return r; };
+const dadoTemSbEvo = (d: Dado | null) => { if (!d || typeof d !== 'object') return false; let r = SB_DADO.get(d); if (r === undefined) SB_DADO.set(d, (r = /"(soulbond|evoluir)"/.test(JSON.stringify(d)))); return r; };
 function temSbEvo(e: Estado) {
   let C = SB_EVO.get(e); if (!C) SB_EVO.set(e, (C = { k: 0, tem: false }));
   for (; !C.tem && C.k < e.prox; C.k++) {
     const o = e.objs[C.k]; if (!o) continue;
-    let d = null; if (!o.ficha && !o.clone && o.n) try { d = M.carta(o.n); } catch (_) { d = null; }   // ficha/cópia: o dado é o.ficha/o.clone (não está no banco)
+    let d: Dado | null = null; if (!o.ficha && !o.clone && o.n) try { d = M.carta(o.n); } catch (_) { d = null; }   // ficha/cópia: o dado é o.ficha/o.clone (não está no banco)
     if (dadoTemSbEvo(d) || dadoTemSbEvo(o.ficha) || dadoTemSbEvo(o.clone)) C.tem = true;
   }
   return C.tem;

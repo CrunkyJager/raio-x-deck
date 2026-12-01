@@ -1,17 +1,17 @@
 // src/motor/pilha/pagar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
+import { M, type Ctx, type Custo, type Estado, type Estatica, type Obj, type Perguntar, type Responder } from '../nucleo';
 import { candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
 
-const opcoesAd = c => { const { ou, ...resto } = c; return ou ? ou.map(a => ({ ...resto, ...a })) : [c]; };
+const opcoesAd = (c: Custo) => { const { ou, ...resto } = c; return ou ? ou.map(a => ({ ...resto, ...a })) : [c]; };
 // "pague X de vida" como custo adicional (Toxic Deluge, CR 601.2b/119.4): o X é anunciado na conjuração (vidaX)
-const vidaX = c => !!c && c.vida === 'X' && !c.ou;
+const vidaX = (c: Custo) => !!c && c.vida === 'X' && !c.ou;
 // vida do custo: número, ou contagem lida ao pagar ("pay life equal to the number of colors in your commanders' color identity", War Room)
-M.custoAdSuportado = c => vidaX(c) ? M.custoSuportado({ ...c, vida: 1 }) : opcoesAd(c).some(M.custoSuportado);
-export function altsAd(e: Estado, j: number, o: Obj, c) {
+M.custoAdSuportado = (c: Custo) => vidaX(c) ? M.custoSuportado({ ...c, vida: 1 }) : opcoesAd(c).some(M.custoSuportado);
+export function altsAd(e: Estado, j: number, o: Obj, c: Custo) {
   if (vidaX(c)) return M.vidaFixa(e, j) ? [{ ...c, vida: 0 }] : [c];   // 119.8: vida fixa só paga X = 0
   return opcoesAd(c).filter(a => M.custoSuportado(a) && custoFisicoOk(e, j, null, a, { daMao: o.id }));
 }
-export function escolherAd(e: Estado, j: number, o: Obj, c, ask: Responder, custo?, x = 0) {
+export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?, x = 0) {
   let alts = altsAd(e, j, o, c);
   if (custo && alts.length > 1) { const pag = alts.filter(a => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
   if (alts.length <= 1) return alts[0] || c;
@@ -78,7 +78,7 @@ export function escolherCustoFisico(e, j, c, fonte, daMao, ask, porPoder = false
   }
   return r;
 }
-export function pagarFisico(e: Estado, j: number, o: Obj, c, esc) {
+export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc) {
   const J = e.jogs[j];
   if (c.virar) M.virarObj(e, o);
   if (c.exercer && o) o.naoDesv = o.ts;                             // exercer (CR 701.43a): não desvira no seu próximo passo de desvirar
@@ -127,7 +127,7 @@ export function gastar(e: Estado, j: number, n) {
 
 // CR 601.2f: "custa {N} (ou N de vida) a mais" para o oponente que mira (Kopala, Warden of Waves; Terror of the Peaks).
 // Cada estática soma uma vez por mágica/habilidade, mesmo mirando várias que ela cobre. deHabil: só habilidade ativada.
-M.estAumentaOk = s => !!s && s.modo === 'aumentaCusto' && s.aoMirar === true && s.quem === 'oponente' && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'quem', 'qtd', 'deHabil', 'pagar'].includes(k))
+M.estAumentaOk = (s: Estatica) => !!s && s.modo === 'aumentaCusto' && s.aoMirar === true && s.quem === 'oponente' && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'quem', 'qtd', 'deHabil', 'pagar'].includes(k))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.pagar === undefined ? Number.isInteger(s.qtd) && s.qtd > 0 : s.qtd === undefined && Object.keys(s.pagar).length === 1 && Number.isInteger(s.pagar.vida));
 export const impostoAlvo = (e: Estado, j: number, alvos, deHabil) => {
@@ -146,7 +146,7 @@ export const impostoAlvo = (e: Estado, j: number, alvos, deHabil) => {
 M.impostoAlvo = impostoAlvo;
 // "the first activated ability you activate during your turn that targets [f] costs {N} less" (Professor Hojo, 601.2f via 602.2b):
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
-M.estReduzMiraOk = s => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
+M.estReduzMiraOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
   && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
 export const reducaoAlvo = (e: Estado, j: number, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
   const os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean), J = e.jogs[j];

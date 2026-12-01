@@ -1,7 +1,7 @@
 // src/motor/masmorras.ts — o deck de masmorras (Safana do Edigar): infectar e veneno (CR 702.90, 704.5c), masmorras e
 // aventurar (CR 309, 701.49), iniciativa (CR 727; o pedido chamava de 725, que no cr.txt de hoje é "Ending Turns").
 // Arquivo próprio para mexer o mínimo em estado.ts/efeitos.ts: os outros módulos chamam as funções daqui pelo M.
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj, type Perguntar } from './nucleo';
 
 // ---------- infectar (702.90) e marcadores no jogador (122.1) ----------
 // Dano de fonte com infectar: em jogador vira veneno em vez de perda de vida (702.90b); em criatura vira marcadores
@@ -256,25 +256,25 @@ M.condMasmorra = (e: Estado, se, ctx: Ctx) => {
 
 // ---------- efeitos ----------
 const H = M.EFEITOS;
-const jogsDe = (e: Estado, f, ctx: Ctx) => { const q = f.quem; const vivos = M.vivos(e); return q === undefined || q === 'voce' ? (vivos.includes(ctx.voce) ? [ctx.voce] : []) : q === 'doEvento' ? (ctx.ev && ctx.ev.j !== undefined && vivos.includes(ctx.ev.j) ? [ctx.ev.j] : []) : q === 'alvoJogador' ? (ctx.alvos || []).map((l, i) => (l || []).filter((a, k) => a.jog !== undefined && !(ctx.ilegal || {})[i + ':' + k] && vivos.includes(a.jog)).map(a => a.jog)).find(js => js.length) || [] : q === 'cadaJogador' ? vivos : q === 'cadaOponente' ? vivos.filter(j => j !== ctx.voce) : []; };
+const jogsDe = (e: Estado, f: Efeito, ctx: Ctx) => { const q = f.quem; const vivos = M.vivos(e); return q === undefined || q === 'voce' ? (vivos.includes(ctx.voce) ? [ctx.voce] : []) : q === 'doEvento' ? (ctx.ev && ctx.ev.j !== undefined && vivos.includes(ctx.ev.j) ? [ctx.ev.j] : []) : q === 'alvoJogador' ? (ctx.alvos || []).map((l, i) => (l || []).filter((a, k) => a.jog !== undefined && !(ctx.ilegal || {})[i + ':' + k] && vivos.includes(a.jog)).map(a => a.jog)).find(js => js.length) || [] : q === 'cadaJogador' ? vivos : q === 'cadaOponente' ? vivos.filter(j => j !== ctx.voce) : []; };
 // fx aventurar (701.49) e tomarIniciativa (727): quem = voce (o banco) ou doEvento (o gatilho inerente do dano)
 H.aventurar = {
   campos: ['undercity'],
   ok: f => (f.quem === undefined || f.quem === 'voce') && (f.undercity === undefined || f.undercity === true),
-  fx(e: Estado, f, ctx: Ctx, ask: Perguntar) { for (const j of jogsDe(e, f, ctx)) M.aventurar(e, j, ask, !!f.undercity); },
+  fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) { for (const j of jogsDe(e, f, ctx)) M.aventurar(e, j, ask, !!f.undercity); },
 };
 H.virarMonarca = {
   ok: f => f.quem === undefined || f.quem === 'voce' || f.quem === 'alvoJogador',   // Éomer: "target player becomes the monarch"
-  fx(e: Estado, f, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.virarMonarca(e, j); },
+  fx(e: Estado, f: Efeito, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.virarMonarca(e, j); },
 };
 H.tomarIniciativa = {
   ok: f => f.quem === undefined || f.quem === 'voce',
-  fx(e: Estado, f, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.tomarIniciativa(e, j); },
+  fx(e: Estado, f: Efeito, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.tomarIniciativa(e, j); },
 };
 // "até o seu próximo turno": e.temp com sempre (a limpeza não tira) e ate = quem fez; sai quando o turno dele começa
 H._ateSeuTurno = {
   campos: ['p', 'r', 'kw'], ok: () => false,
-  fx(e: Estado, f, ctx: Ctx) {
+  fx(e: Estado, f: Efeito, ctx: Ctx) {
     const os = M.objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
     (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: f.p || 0, r: f.r || 0, kw: f.kw || [], sempre: true, ate: ctx.voce, ts: ++e.ts });
   },
@@ -283,7 +283,7 @@ H._ateSeuTurno = {
 // escolhido antes, depois acontece junto
 H._perdeAMenosQue = {
   campos: ['custo'], ok: () => false,
-  fx(e: Estado, f, ctx: Ctx, ask: Perguntar) {
+  fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
     const q = typeof f.qtd === 'number' ? f.qtd : 1, n = e.jogs.length, plano: any[] = [];
     for (let k = 0; k < n; k++) {
       const j = (e.turno.ativo + k) % n, J = e.jogs[j]; if (J.saiu) continue;
@@ -304,7 +304,7 @@ H._perdeAMenosQue = {
 // aceita conjunto que cabe nos tipos, e todo conjunto que não cresce mais tem o tamanho máximo (matroide transversal).
 H._sacUmDeCada = {
   campos: ['tipos'], ok: () => false,
-  fx(e: Estado, f, ctx: Ctx, ask: Perguntar) {
+  fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
     const j = ctx.voce, tipos: string[] = f.tipos;
     const cand = M.objetosQue(e, { tipo: tipos, ctrl: 'voce', zona: 'campo' }, { voce: j }).map(o => o.id);
     const vagas = (id: number) => tipos.filter(t => M.temTipo(e, e.objs[id], t));
@@ -315,7 +315,7 @@ H._sacUmDeCada = {
 };
 H._comprarLembra = {
   ok: () => false,
-  fx(e: Estado, f, ctx: Ctx) {
+  fx(e: Estado, f: Efeito, ctx: Ctx) {
     const J = e.jogs[ctx.voce], antes = new Set(J.zonas.mao);
     M.comprar(e, ctx.voce, typeof f.qtd === 'number' ? f.qtd : 1);
     const novas = J.zonas.mao.filter(id => !antes.has(id));

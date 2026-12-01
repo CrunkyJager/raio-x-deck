@@ -1,5 +1,5 @@
 // src/motor/estado/filtros.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Filtro, type Obj } from '../nucleo';
+import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 
@@ -102,7 +102,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
 };
 // tipos de criatura (CR 205.3m: subtipos de criatura e de Kindred); metamorfo (702.73a) = todos → 'todos'
 const tiposCriatura = (e: Estado, o: Obj) => tiposDado(M.dadoDe(e, o));
-const tiposDado = d => {
+const tiposDado = (d: Dado) => {
   if ((d.kw || []).some(x => x.k === 'metamorfo')) return 'todos';
   return (d.tipos || []).some(t => t === 'Creature' || t === 'Kindred' || t === 'Tribal') ? d.sub || [] : [];
 };

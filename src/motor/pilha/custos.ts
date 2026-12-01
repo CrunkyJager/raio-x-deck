@@ -1,8 +1,8 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ctx, type Custo, type Estado, type Filtro, type Obj, type Perguntar } from '../nucleo';
 
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia']);
-M.custoSuportado = c => {
+M.custoSuportado = (c: Custo) => {
   for (const k in c || {}) if (!CUSTO_OK.has(k)) return false;
   if (c && c.vida !== undefined && typeof c.vida !== 'number' && !(c.vida && typeof c.vida === 'object' && M.qtdEstOk(c.vida))) return false;   // contagem: lida ao pagar (War Room)
   // "Put a -1/-1 counter on this creature" como custo (Devoted Druid, CR 118.3/602.2b): {tipo, qtd} na própria fonte
@@ -33,19 +33,19 @@ M.custoSuportado = c => {
 // "players can't pay life or sacrifice creatures to cast spells or activate abilities" (est custoProibido, Angel of Jubilation)
 M.custoProibido = (e: Estado, k) => M.memo ? (M.memo['cp' + k] ??= custoProibido0(e, k)) : custoProibido0(e, k);   // T50: uma vez por lista de opções
 const custoProibido0 = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
-export const candSac = (e: Estado, j: number, c, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
+export const candSac = (e: Estado, j: number, c: Custo, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
-export const sacE = (e: Estado, j: number, c, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
-export const candDev = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
-export const candVir = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && o.id !== fonte);
+export const sacE = (e: Estado, j: number, c: Custo, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
+export const candDev = (e: Estado, j: number, c: Custo, fonte) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
+export const candVir = (e: Estado, j: number, c: Custo, fonte) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && o.id !== fonte);
 M.candVir = candVir;
-export const candDesv = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
-export const candRev = (e: Estado, j: number, c, fora) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
-export const candExi = (e: Estado, j: number, c, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
+export const candDesv = (e: Estado, j: number, c: Custo, fonte) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
+export const candRev = (e: Estado, j: number, c: Custo, fora) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
+export const candExi = (e: Estado, j: number, c: Custo, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
 export const candDesc = (e: Estado, j: number, fora, f?) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
-const nSac = c => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
-export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c, { daMao }: any = {}) {
+const nSac = (c: Custo) => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
+export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { daMao }: any = {}) {
   if (!c) return true;
   const J = e.jogs[j];
   if ((c.virar || c.desvirar) && o) {                              // CR 302.6: criatura sem pressa não usa {T}/{Q}
@@ -161,4 +161,4 @@ export function maxX(e: Estado, j: number, custo, excluir, para?, teto = 30) {
 // do topo, s.de 'grimorio' + afeta.topo) e a própria carta no cemitério (Gravecrawler, "as long as you control a
 // Zombie" no 'se', lido com a fonte). est podeOlhar ("you may look at the top card any time", 401.5): só informação —
 // o dono vê o topo (M.olhaTopo, a Mesa mostra), a IA não usa.
-export const vidaCusto = (e, j, o, c) => c.vida && typeof c.vida === 'object' ? Math.max(0, M.qtdEst(e, c.vida, { voce: j, este: o && o.id })) : c.vida;
+export const vidaCusto = (e, j, o, c: Custo) => c.vida && typeof c.vida === 'object' ? Math.max(0, M.qtdEst(e, c.vida, { voce: j, este: o && o.id })) : c.vida;

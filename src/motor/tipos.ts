@@ -27,11 +27,17 @@ export interface Estado {
 }
 export type Agente = (e: Estado, p: Pergunta) => number;
 
-// T62: formatos ainda abertos (o dado da carta, filtros, efeitos e o contexto de quem executa). Têm nome para
-// fechar depois com src/tipos/carta.ts sem caçar cada parâmetro de novo.
-export type Dado = any;
-export type Filtro = any;
-export type Efeito = any;
+// T62 pedaço 8: os formatos do banco (banco/esquema.json), por enquanto largos ([campo: string]: any): dão nome ao
+// parâmetro sem obrigar a provar cada campo opcional. Fechar depois com src/tipos/carta.ts. Ctx e Quantidade seguem abertos.
+type Aberto = { [campo: string]: any };
+export type Dado = Aberto;                    // a carta ou face: n, tipos, sub, super, fx, alvos, atv, gat, est, subst, faces…
+export type Filtro = Aberto;                  // $defs/filtro (todos os campos se somam)
+export type Efeito = Aberto;                  // $defs/fx: op, em, qtd, se, talvez… (o motor também passa só { em })
+export type Custo = Aberto;                   // $defs/custoAtv: custo de habilidade, adicional, "a menos que pague"
+export type Alvo = Aberto;                    // $defs/alvo: f (filtro ou 'jogador', 'qualquerAlvo'…), min, max
+export type Estatica = Aberto;                // $defs/est: modo, afeta, se…
+export type Ativada = Aberto;                 // $defs/atv: custo, fx, alvos, vel, zona…
+export type Subst = Aberto;                   // $defs/subst: ev, quem, muda, emVez…
 export type Ctx = any;
 export type Quantidade = any;
 /** quem decide uma escolha no meio de um efeito: (jogador, tipo da pergunta, opções, contexto) → a opção escolhida.
@@ -43,7 +49,7 @@ export type Responder = NonNullable<Perguntar> & { etapa(): void };
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {
   // estado/base.ts
-  usarCartas(db: Record<string, Dado> | null): void;
+  usarCartas(db: Record<string, any> | null): void;   // o banco ainda chega sem tipo (cartasRx)
   nomeBase(n: string): string;
   carta(n: string): Dado;
   dadoBase(e: Estado, o: Obj): Dado;
@@ -93,7 +99,7 @@ export interface Motor {
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
   podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
   // efeitos.ts
-  fxSuportado(fx: Efeito, op?: any): boolean;
+  fxSuportado(fx: Efeito[], op?: any): boolean;
   executar(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar): any;   // sem quem perguntar (null): o efeito não pergunta
   porMarcadores(e: Estado, o: Obj, t: string, q: number): any;
   criarFichas(e: Estado, j: number, tok: any, q: number, opc?: any): any;

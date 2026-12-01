@@ -1,5 +1,5 @@
 // src/motor/estado/zonas.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
 import { CORES, ZONAS_JOG } from './base';
 import { indice } from './dados';
 
@@ -60,7 +60,7 @@ M.listaDe = (e: Estado, o: Obj) => o.zona === 'campo' ? e.campo : o.zona === 'pi
 // capítulo final = kw capitulo n; marcadores de história (lore) em marc.lore. Pôr marcador dispara 'capitulo' {de, para}:
 // o capítulo N desencadeia quando a contagem passa de < N para ≥ N (714.2b). Entrar (714.3a), a 1ª principal do
 // controlador (714.3b, turno.ts) e marcador/proliferar com 'lore' passam por aqui. Sacrifício nas ABE (714.4).
-M.capitulos = d => { const k = (d.kw || []).find(x => x.k === 'capitulo'); return k ? k.n || 0 : 0; };
+M.capitulos = (d: Dado) => { const k = (d.kw || []).find(x => x.k === 'capitulo'); return k ? k.n || 0 : 0; };
 M.porHistoria = (e: Estado, o: Obj, n) => {
   const de = o.marc.lore || 0; o.marc.lore = de + n;   // porta-ok: porHistoria: lore pela porta/ação de turno 714.3b
   M.evento(e, { ev: 'capitulo', id: o.id, ts: o.ts, de, para: de + n });
@@ -94,7 +94,7 @@ M.fasearDentro = (e: Estado, j: number) => {
 // afeta: 'voce' (o jogador ctrl), 'este' (a fonte presa por id+ts), filtro (lido na hora: regra, não característica,
 // então o conjunto não fica preso, 611.2c) ou nada (os objetos do em, presos na resolução).
 M.tempDe = (e, modo) => { const r: any[] = []; for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === modo) r.push({ s, t }); return r; };
-M.tempAfeta = (e: Estado, o: Obj, s, t) => {
+M.tempAfeta = (e: Estado, o: Obj, s: Estatica, t) => {
   if (s.afeta === 'este') return !!t.este && o.id === t.este.id && o.ts === t.este.ts;
   if (s.afeta === undefined) return M.tempTem(t, o);
   if (s.afeta && typeof s.afeta === 'object') { try { return M.bate(e, o, s.afeta, { voce: t.ctrl, este: t.este ? t.este.id : undefined }); } catch (_) { return false; } }
@@ -132,7 +132,7 @@ M.naoVence = (e: Estado, j: number) => e.jogs.some(J => J.i !== j && !J.saiu && 
 M.protegeJog = (e: Estado, j: number, fonte?) => estJog(e, j, s => s.modo === 'protecaoJogador' && protTudo(s)) || (!!fonte && protJogDe(e, j, fonte));
 // "you have protection from the chosen card type" (Serra's Emissary, 702.16j): da fonte (objeto) com esse tipo/cor
 function protJogDe(e: Estado, j: number, fonte) {
-  const ks = (F: Obj, s) => s.modo === 'protecaoJogador' && s.afeta === 'voce' && !s.se ? (s.kw || []).filter(k => k.k === 'protecao' && k.de !== 'tudo').map(k => k.de === 'escolhido' ? (F.escolha && (F.escolha.tipoCarta || F.escolha.cor)) : k.de) : [];
+  const ks = (F: Obj, s: Estatica) => s.modo === 'protecaoJogador' && s.afeta === 'voce' && !s.se ? (s.kw || []).filter(k => k.k === 'protecao' && k.de !== 'tudo').map(k => k.de === 'escolhido' ? (F.escolha && (F.escolha.tipoCarta || F.escolha.cor)) : k.de) : [];
   for (const id of indice(e).est) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) for (const de of ks(F, s)) if (de && M.protKwBate(de, M.dadoDe(e, fonte))) return true; }
   return false;
 }
