@@ -12,6 +12,13 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - lote 3 (fila 21–30): no banco 10 / motor joga 8 — Sylvan Library com falta; Mox Diamond o motor não lê (subst entra `para`). 20 partidas com Ramos: 0 erros.
 - **total T65: no banco 30 / motor joga 24**
 
+## Como continuar (estado 01/12 18:00)
+- Próximo: lote 4 = fila 31–40 (Unexpected Windfall…). FARSEER avisado dos lotes 1–3 (próximo aviso depois do lote 6).
+- Ferramentas no scratchpad (somem no reboot; refazer se faltar): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
+- Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
+- "motor joga" = inteira na cobertura E sem `falta`.
+- cartas-rx.js é link simbólico local para ~/raio-x-deck/cartas-rx.js (gitignore), o partida-deck precisa dele.
+
 ## Fila
 
 | # | carta | % | cor | decks |
