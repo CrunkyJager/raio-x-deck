@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.86.0 — 01/12/2026 · T61: análise separada em cálculo × tela
+Testes: Vitest 845 · check 0 erros · snapshot da T60 (34 decks) idêntico · gabarito igual.
+- `src/analise/analise.ts` (1.724 linhas) virou a tela (408) + módulos de cálculo sem DOM: cartas, analisa, efeitos, sinergia, trocas, conceito, precos, edh, estado, tipos, html. Código movido sem mudar; o pouco estado que a tela muda (cotação, ideia, banco ligado) ficou em `estado.ts`, e "EDHREC chegou"/"metas do Montar" viraram ganchos que a tela liga.
+- Novo `calculo.test.ts`: analisa e sugere trocas sem document/localStorage/fetch.
+- `ferramentas/gabarito/mede.js` importa o cálculo pelo Vite em vez de embrulhar o analise.ts como texto num DOM falso.
+- CI: a fila do "Testes e site" é por ramo (o pendente da integracao cancelava o da main; foi o que segurou a v0.85.2).
+
 ## v0.85.2 — 01/12/2026 · T60 parte 3: dado que não veio dá erro (T60 feita)
 Testes: Vitest 843 · check 0 erros · src/dados/porta.test.ts.
 - A porta dos dados devolvia {} calada quando faltava o sinergia-db (no node) ou quando um pedaço db/*.json não baixava, e as trocas mudavam sem aviso. Agora dá erro. No site: "Não consegui baixar as cartas (…). Clique em Analisar de novo."; o pedaço que falhou é baixado de novo na próxima vez (Análise, Montar e Mesa).

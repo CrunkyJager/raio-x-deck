@@ -3,28 +3,19 @@
 // Uso: node ferramentas/gabarito/mede.js  → imprime o resumo e grava linha-base.json / linha-base.md ao lado.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const raiz = path.join(__dirname, '..', '..'), aqui = __dirname;
-const noop = () => {}, el = new Proxy(function () {}, { get: (o, k) => k === Symbol.toPrimitive ? () => '' : el, set: () => true, apply: () => el });
-const ctx = { console, document: { addEventListener: noop, dispatchEvent: noop, querySelector: () => el, querySelectorAll: () => [], getElementById: () => el, createElement: () => el, body: el },
-  localStorage: { getItem: () => null, setItem: noop }, location: { search: '', hash: '' }, fetch: () => Promise.reject(new Error('offline')),
-  setTimeout, CustomEvent: function () {}, scrollTo: noop, scrollY: 0, requestAnimationFrame: noop, addEventListener: noop };
-ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['cards-db.js', 'sinergia-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, f))) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctx, { filename: f });
-// src/analise/analise.ts é módulo ES sem import (T43 d): o TypeScript tira os tipos (transpileModule), os export somem,
-// e o corpo é embrulhado aqui numa função que expõe as funções só na memória
-// T44: analise.ts importa o perfil do banco próprio (src/analise/banco.ts); o banco.ts entra antes no mesmo embrulho e
-// o bancoProprio (que no site vem do import.meta.glob do Vite) lê os arquivos de banco/cartas direto do disco
-const AN = path.join(raiz, 'src', 'analise', 'analise.ts'), BA = path.join(raiz, 'src', 'analise', 'banco.ts');
-const ts = require('typescript');
-const semModulo = f => ts.transpileModule(fs.readFileSync(f, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
-  .replace(/^import .*$/mg, '').replace(/^export \{\};.*$/mg, '').replace(/^export (interface|type|const|async function|function|let) /mg, '$1 ');
-const CART = path.join(raiz, 'banco', 'cartas'), BANCO = {};
-for (const f of fs.readdirSync(CART)) if (f.endsWith('.json')) { const c = JSON.parse(fs.readFileSync(path.join(CART, f), 'utf8')); BANCO[c.n] = c; }
-ctx.__BANCO = BANCO;
-// T49: analise.ts lê os dados pela porta (src/dados/porta.ts); com o CARD_DB no contexto a porta usa o global
-const PO = path.join(raiz, 'src', 'dados', 'porta.ts'), NOMES_PO = 'bancoRaiox, papelIA, papeisIA, precosMyp, sinergia: sinergiaDb, carregarIndice, carregarCores, temCores, nomesDoBanco, identidadeDe';
-const porta = 'const { ' + NOMES_PO + ' } = (function () {\n' + semModulo(PO) + '\nreturn { ' + NOMES_PO.replace(': sinergiaDb', '') + ' };\n})();\n';
-vm.runInContext('(function () {\nconst bancoProprio = () => window.__BANCO;\n' + porta + semModulo(BA) + '\n' + semModulo(AN).replace(/^await carregarIndice\(\);.*$/m, '') + '\nwindow.__R = { planoDe, themesOf, C };\n})();', ctx, { filename: AN });
-const { planoDe, themesOf, C } = ctx.__R;
+globalThis.window = globalThis;   // os arquivos de dados gravam em window.*
+// os dados do site (cards-db, sinergia-db…) entram no global, como os <script> do index; a porta (src/dados/porta.ts) lê dali
+for (const f of ['cards-db.js', 'sinergia-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, f))) vm.runInThisContext(fs.readFileSync(path.join(raiz, f), 'utf8'), { filename: f });
+// T61: o cálculo saiu do analise.ts (tela) para módulos sem DOM (src/analise/cartas.ts, efeitos.ts): import normal pelo Vite,
+// que resolve o TypeScript e o import.meta.glob do banco próprio (src/dados/cartas.ts). Antes: o analise.ts era embrulhado
+// como texto num contexto com DOM falso.
+(async function () {
+const { createServer } = await import('vite');
+const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+const { planoDe } = await vite.ssrLoadModule('/src/analise/efeitos.ts');
+const { themesOf, C } = await vite.ssrLoadModule('/src/analise/cartas.ts');
+await vite.close();
+const ctx = globalThis;
 
 // o que o sistema de hoje sabe dizer → número do plano (planos.md v3). Suposição da T06, documentada no relatório.
 const TEMA_PLANO = { voltron: 1, tokens: 2, counters: 4, graveyard: 21, artifacts: 15, enchant: 15, spells: 16, sac: 9, life: 11, lands: 12, combat: 3, draw: 28 };
@@ -100,3 +91,4 @@ ${tPares.join('\n')}
 `;
 fs.writeFileSync(path.join(aqui, 'linha-base.md'), md);
 console.log(`T06: ${n} comandantes · exato ${res.exato} (${f1(res.exato)}) · previsto no gabarito ${res.principal_no_gab} (${f1(res.principal_no_gab)}) · gabarito nos palpites ${res.gab_nos_prev} (${f1(res.gab_nos_prev)}) · sem palpite ${semPalpite} · fora do alcance ${foraAlcance}${faltam.length ? ' · faltam ' + faltam.length : ''}`);
+})().catch(e => { console.error(e); process.exit(1); });
