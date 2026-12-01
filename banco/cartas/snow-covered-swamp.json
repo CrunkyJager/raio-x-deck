@@ -1,0 +1,1 @@
+{"v":2,"n":"Snow-Covered Swamp","id":"d8239a86-7184-4005-ba1e-2dddcd756c47","oracleHash":"1d604e5c","vm":0,"ci":"B","cores":"","tipos":["Land"],"super":["Basic","Snow"],"sub":["Swamp"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-23.json"}}
