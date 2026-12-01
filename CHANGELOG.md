@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.98.0 — 01/12/2026 · T65 lotes 19–21: mais 30 cartas populares
+Testes: valida 2085 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 19: no banco 10 · motor joga 7 (trava Mockingbird: o clone na substituição só aceita `tipos`).
+- Lote 20: no banco 10 · motor joga 7 (travam Kenrith's Transformation e Imprisoned in the Moon, como a Darksteel Mutation; Forbidden Orchard trava porque viraParaMana só aceita fx de mana).
+- Lote 21: no banco 10 · motor joga 9.
+- **T65 até aqui: no banco 210 · motor joga 158.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.97.0 — 01/12/2026 · T65 lotes 16–18: mais 30 cartas populares
 Testes: valida 2055 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 16: no banco 10 · motor joga 9 (Grim Monolith não desvira).
