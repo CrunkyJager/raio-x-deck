@@ -535,3 +535,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Ledger Shredder | "this creature connives" | op `tramar` (701.50: compra 1, descarta 1, marcador +1/+1 se descartou não-terreno) | |
 | Forsaken Monument | "Whenever you tap a permanent for {C}, add an additional {C}" | gat viraParaMana com `produziu: ['C']` (filtro pela mana produzida, não pelo terreno) | |
 | The Mycosynth Gardens | "This land becomes a copy of target nontoken artifact you control with mana value X" | copiarPermanente em `este` com alvo e `vm: X` (sem dura: permanente) | |
+| Heraldic Banner | "Creatures you control of the chosen color get +1/+0" | filtro `cor: 'escolhida'` (a cor escolhida ao entrar, como `sub: ['escolhido']`) | |
+| Beseech the Mirror | "Bargain … If this spell was bargained, you may cast the exiled card without paying its mana cost if that spell's mana value is 4 or less" | kw `barganha` (702.166: custo adicional opcional de sacrificar artefato/encantamento/ficha) + cond `conjuradaCom: 'barganha'` | |
+| Abrupt Decay | "This spell can't be countered." | campo de carta `naoAnulavel: true` (o mesmo pedido da Toski) | |
