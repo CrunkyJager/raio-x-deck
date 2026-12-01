@@ -1,0 +1,1 @@
+{"v":2,"n":"Damnation","id":"d57a8f0b-7989-4db5-8756-6f2690097252","oracleHash":"35aeeddb","custo":{"g":2,"p":["B","B"]},"vm":4,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"destruir","em":{"todos":{"tipo":["Creature"],"zona":"campo"}},"semRegenerar":true}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-6.json"}}

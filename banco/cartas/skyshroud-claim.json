@@ -1,0 +1,1 @@
+{"v":2,"n":"Skyshroud Claim","id":"376c9d3f-21d3-4251-bb6a-026fa9e1b0e1","oracleHash":"c1c93b4c","custo":{"g":3,"p":["G"]},"vm":4,"ci":"G","cores":"G","tipos":["Sorcery"],"fx":[{"op":"buscar","qtd":2,"f":{"sub":["Forest"]},"para":"campo"},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-4.json"}}

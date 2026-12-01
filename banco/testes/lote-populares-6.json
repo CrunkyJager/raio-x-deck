@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-6",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 6",
+ "casos": [
+  {
+   "carta": "Nature's Claim",
+   "situacao": "alvo artefato do oponente",
+   "espera": "destrói; o oponente ganha 4"
+  },
+  {
+   "carta": "Silence",
+   "situacao": "conjurada na manutenção do oponente",
+   "espera": "oponentes não conjuram neste turno; você conjura"
+  },
+  {
+   "carta": "Helm of the Host",
+   "situacao": "equipada em criatura lendária; início do combate",
+   "espera": "ficha cópia não lendária com pressa"
+  },
+  {
+   "carta": "Demolition Field",
+   "situacao": "alvo terreno não básico do oponente",
+   "espera": "destrói; ele pode buscar básico; você também"
+  },
+  {
+   "carta": "Damnation",
+   "situacao": "conjurada",
+   "espera": "destrói todas as criaturas, sem regenerar"
+  },
+  {
+   "carta": "Dauthi Voidwalker",
+   "situacao": "carta do oponente iria ao cemitério",
+   "espera": "vai ao exílio com marcador void"
+  },
+  {
+   "carta": "Toski, Bearer of Secrets",
+   "situacao": "duas criaturas suas causam dano de combate a jogador",
+   "espera": "compra 2; Toski ataca todo combate"
+  },
+  {
+   "carta": "Rakdos Charm",
+   "situacao": "modo 3 com 3 criaturas do oponente",
+   "espera": "o oponente leva 3"
+  },
+  {
+   "carta": "Walking Ballista",
+   "situacao": "X=2; remove marcador mirando jogador",
+   "espera": "entra 2/2; 1 de dano por marcador"
+  },
+  {
+   "carta": "Cursed Mirror",
+   "situacao": "vira",
+   "espera": "dá {R}"
+  }
+ ]
+}
