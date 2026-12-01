@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-18",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 18",
+ "casos": [
+  {
+   "carta": "Opal Palace",
+   "situacao": "paga {1} e vira",
+   "espera": "uma mana de cor da identidade do comandante"
+  },
+  {
+   "carta": "Charcoal Diamond",
+   "situacao": "entra",
+   "espera": "entra virado; depois vira para {B}"
+  },
+  {
+   "carta": "Deathrite Shaman",
+   "situacao": "terreno em um cemitério",
+   "espera": "vira, exila o terreno e dá 1 mana de qualquer cor"
+  },
+  {
+   "carta": "Narset's Reversal",
+   "situacao": "mira a mágica instantânea de um oponente",
+   "espera": "você ganha uma cópia e a original volta à mão do dono"
+  },
+  {
+   "carta": "Innkeeper's Talent",
+   "situacao": "nível 3, põe um marcador +1/+1",
+   "espera": "põe 2"
+  },
+  {
+   "carta": "Archivist of Oghma",
+   "situacao": "oponente busca no grimório",
+   "espera": "você ganha 1 e compra 1"
+  },
+  {
+   "carta": "Grim Tutor",
+   "situacao": "conjurada",
+   "espera": "qualquer carta na mão, perde 3"
+  },
+  {
+   "carta": "Seize the Spoils",
+   "situacao": "descarta 1 ao conjurar",
+   "espera": "compra 2 e cria Treasure"
+  },
+  {
+   "carta": "Riveteers Overlook",
+   "situacao": "entra",
+   "espera": "sacrifica, busca Swamp/Mountain/Forest básico virado e ganha 1"
+  },
+  {
+   "carta": "Muddle the Mixture",
+   "situacao": "mira feitiço na pilha",
+   "espera": "anula"
+  }
+ ]
+}

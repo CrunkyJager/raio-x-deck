@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-16",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 16",
+ "casos": [
+  {
+   "carta": "Sea Gate Restoration",
+   "situacao": "conjurada com 3 cartas na mão (depois de sair dela)",
+   "espera": "compra 4 e fica sem máximo de mão"
+  },
+  {
+   "carta": "Bridgeworks Battle",
+   "situacao": "sua 3/3 mira uma 4/4 do oponente",
+   "espera": "sua vira 5/5 e luta; a 4/4 morre"
+  },
+  {
+   "carta": "Knight of the White Orchid",
+   "situacao": "entra com oponente tendo mais terrenos",
+   "espera": "pode buscar um Plains para o campo"
+  },
+  {
+   "carta": "Grim Monolith",
+   "situacao": "vira para mana",
+   "espera": "{C}{C}{C}"
+  },
+  {
+   "carta": "Midnight Clock",
+   "situacao": "recebe o 12º marcador de hora",
+   "espera": "embaralha mão e cemitério no grimório, compra 7 e se exila"
+  },
+  {
+   "carta": "Dramatic Reversal",
+   "situacao": "com artefatos de mana virados",
+   "espera": "todos os seus não-terrenos desviram"
+  },
+  {
+   "carta": "Haywire Mite",
+   "situacao": "paga {G} e sacrifica mirando encantamento não-criatura",
+   "espera": "exila o encantamento e você ganha 2"
+  },
+  {
+   "carta": "Wood Elves",
+   "situacao": "entra",
+   "espera": "busca uma Forest para o campo desvirada"
+  },
+  {
+   "carta": "Intangible Virtue",
+   "situacao": "com fichas de criatura suas",
+   "espera": "elas ganham +1/+1 e vigilância"
+  },
+  {
+   "carta": "Culling Ritual",
+   "situacao": "3 permanentes não-terreno de vm ≤2 no campo",
+   "espera": "destrói os 3 e adiciona 3 manas B/G"
+  }
+ ]
+}
