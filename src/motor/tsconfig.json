@@ -3,5 +3,5 @@
   // T43 (b): o motor migrou mecânico do JS; strict sem noImplicitAny até a tipagem ser fechada função a função.
   "extends": "../../tsconfig.json",
   "compilerOptions": { "noImplicitAny": false, "types": ["node", "vite/client"] },
-  "include": ["./**/*.ts", "../mesa/arena-nova.ts", "../mesa/worker-novo.ts", "../mesa/simulada.ts", "../mesa/simulada.test.ts"], "exclude": []
+  "include": ["./**/*.ts", "../mesa/arena-nova.ts", "../mesa/worker-novo.ts", "../mesa/simulada.ts", "../mesa/simulada.test.ts", "../mesa/reserva.test.ts"], "exclude": []
 }
