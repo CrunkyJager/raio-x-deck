@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-4",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 4",
+ "casos": [
+  {
+   "carta": "Unexpected Windfall",
+   "situacao": "conjurada descartando 1 carta",
+   "espera": "compra 2 e cria 2 Tesouros"
+  },
+  {
+   "carta": "Exsanguinate",
+   "situacao": "X=4 com 3 oponentes",
+   "espera": "cada oponente perde 4; você ganha 12"
+  },
+  {
+   "carta": "Jet Medallion",
+   "situacao": "conjura mágica preta de {2}{B}",
+   "espera": "custa {1}{B}"
+  },
+  {
+   "carta": "Force of Negation",
+   "situacao": "no turno do oponente, exilando carta azul da mão, mira um artefato na pilha",
+   "espera": "anula sem pagar mana; no seu turno não pode o custo alternativo"
+  },
+  {
+   "carta": "Ragavan, Nimble Pilferer",
+   "situacao": "conjurada por investida {1}{R}, causa dano de combate",
+   "espera": "tem pressa, cria Tesouro, exila o topo do defensor e pode conjurá-lo neste turno; volta à mão no fim do turno"
+  },
+  {
+   "carta": "Reality Shift",
+   "situacao": "alvo criatura do oponente",
+   "espera": "exila; o dono manifesta o topo"
+  },
+  {
+   "carta": "Witch Enchanter",
+   "situacao": "entra / jogada como terreno pagando 3 de vida",
+   "espera": "destrói artefato ou encantamento do oponente / entra desvirada e dá {W}"
+  },
+  {
+   "carta": "Scavenger Grounds",
+   "situacao": "ativa {2}, vira e sacrifica um Deserto",
+   "espera": "exila todos os cemitérios"
+  },
+  {
+   "carta": "The Ozolith",
+   "situacao": "início do combate com 3 marcadores +1/+1 nele",
+   "espera": "move os 3 para a criatura alvo"
+  },
+  {
+   "carta": "Skyshroud Claim",
+   "situacao": "conjurada",
+   "espera": "busca até 2 Florestas (inclui não-básicas com o subtipo) para o campo desviradas"
+  }
+ ]
+}
