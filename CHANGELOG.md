@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.88.0 — 01/12/2026 · T61 parte 2: as 3 funções gigantes da análise em etapas
+Testes: Vitest 845 · check 0 erros · snapshot da T60 (34 decks) idêntico · gabarito igual · rede de conferência: análise inteira, todas as trocas e a efetividade de cada carta nos 34 decks + 84 casos com bracket alvo, teto de preço, cartas para testar e travadas — 0 diferenças contra a v0.87.0.
+- `analyze` (133 linhas) → `analisar` + uma etapa por assunto: lerRegras, medirFuncoesECurva/montarFaixas, contarCores, lerTemasEPlano, aplicarMetasDoMontar, medirDependencia, medirBracket, medirPreco, listarProblemas, darVeredito.
+- `buildSwaps` (182) → `montarTrocas`: classe `Montagem` (quem já sai/entra, a conta das funções, o preço) + trocasDeTeste, trocasDeBracketMenor/Maior, trocasDePreco, trocasDaTriangulacao, trocasDeCores, trocasDeTerrenos.
+- `efetiv` (124) → `efetividade`: lerCarta + efRamp, efCompra, efRemocao, efLimpaMesa, efProtecao, efContramagica + conferirTexto e descontarSecundarias.
+- Nomes (regra do Felipe 01/12 no CLAUDE.md): tudo em português, verbo no infinitivo, nada com menos de 3 letras; a API `window.RAIOX` também usa os nomes novos. Tipo novo `Problema` (issues).
+- Revisão de fora (lucas-b3): sem mudança de comportamento. Anotado para depois: teste/bracket mexem na conta mesmo quando a troca é recusada (herdado; consertar muda o resultado).
+
 ## v0.87.0 — 01/12/2026 · T65 lotes 1–3: cartas populares do EDHREC no banco
 Testes: valida 1905/0 · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - O banco só tinha as cartas dos 34 decks; carta básica muito jogada (Wood Elves e afins) ficava sem dado. A T65 entra em lotes de 10 pela fila das mais jogadas do EDHREC que faltam (`planejamento/t65-fila.md`: 1.737 fora do banco).

@@ -65,3 +65,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 26/11 v0.46.0: mana com escolha no custo (manaEsc): altares, Krark-Clan, Skirk, Phyrexian Tower, Gilded Goose, Steam-Kin, Simian. Inteiras 1371/1753.
 - 26/11 v0.46.1: Mesa ao vivo, 9 perguntas que saíam com nome interno ganharam texto em português.
 - 01/12 ~18h v0.87.0: T65 lotes 1–3 (adepto CARTAS-POPULARES): 30 cartas populares do EDHREC; no banco 30 / motor joga 24.
+- 01/12 ~19h v0.88.0: T61 parte 2 — analisar/montarTrocas/efetividade em etapas; rede 34 decks + 84 casos idêntica; revisão do lucas-b3.
