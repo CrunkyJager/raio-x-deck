@@ -2,7 +2,7 @@
 // olhar para trás de quem sai do campo (603.10a), condição de intervenção (603.4), pôr na pilha em APNAP quando
 // alguém receberia prioridade (603.3b), alvo escolhido ao pôr; sem alvo legal a habilidade sai (603.3d).
 // Gatilho com campo/efeito/filtro que o núcleo não lê NÃO dispara (nada joga errado em silêncio).
-import { M } from './nucleo';
+import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Perguntar } from './nucleo';
 
 const EV_OK = new Set(['tripulada', 'danoPrevenido', 'gasta', 'destranca', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'ganhaVida', 'perdeVida', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando']);
@@ -13,8 +13,8 @@ const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado']);   // sac
 // Laço que cresce (ficha criando ficha) nunca repete o estado: TETO disparos no turno encerram também.
 const LACO = 500, TETO = 2000;     // 20000 era alto: ficha criando ficha deixa cada volta mais lenta (fuzz 1000 levava horas)
 // o estado sem ids/ts (que só crescem): vidas, marcadores, mana, tamanho das zonas, o campo por nome, pilha e pendentes
-const assinatura = (e): string => {
-  const nm = id => { const o = e.objs[id]; return o ? o.n + (o.face ? '/' + o.face : '') : '?'; };
+const assinatura = (e: Estado): string => {
+  const nm = (id: number) => { const o = e.objs[id]; return o ? o.n + (o.face ? '/' + o.face : '') : '?'; };
   const mc = m => m ? Object.keys(m).filter(k => m[k]).sort().map(k => k + m[k]).join(',') : '';
   const jogs = e.jogs.map(j => [j.saiu ? 'x' : '', j.vida, j.veneno, mc(j.marc), mc(j.reserva), ...Object.keys(j.zonas).sort().map(z => j.zonas[z].length)].join(':'));
   const campo = e.campo.map(id => { const o = e.objs[id]; return [nm(id), o.ctrl, o.virada ? 1 : 0, mc(o.marc), o.anexo ? nm(o.anexo.id) : ''].join(':'); }).sort();
@@ -38,12 +38,12 @@ M.gatOk = g => {
   memoOk.set(g, ok);
   return ok;
 };
-const relJog = (r, j, ctrl) => r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
-const bate = (e, o, f, ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
-const cond = (e, se, ctx) => { if (!se) return true; try { return M.condicao(e, se, ctx); } catch (_) { return false; } };
+const relJog = (r, j: number, ctrl: number) => r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
+const bate = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
+const cond = (e: Estado, se, ctx: Ctx) => { if (!se) return true; try { return M.condicao(e, se, ctx); } catch (_) { return false; } };
 
 // o gatilho g da fonte F bate no evento ev?
-function bateEv(e, g, ev, F) {
+function bateEv(e: Estado, g, ev, F) {
   const ctx = { voce: F.ctrl, este: F.id, movidos: F.movidos }, q = o => !g.quem || (o && bate(e, o, g.quem, ctx));   // movidos: os afetados do efeito temporário (filtro lembrada: Tamiyo +1)
   switch (g.ev) {
     case 'entra': return ev.ev === 'zona' && ev.para === 'campo' && (!g.de || ev.de === g.de || (g.ouConjurada && ev.de === 'pilha' && !!e.objs[ev.id] && e.objs[ev.id].conjDe === g.de)) && (!g.naoDe || ev.de !== g.naoDe) && (!g.naoPorEste || ev.porFx !== F.id) && q(e.objs[ev.id]);   // naoPorEste: "if it wasn't put onto the battlefield with this ability" (Kodama of the East Tree); ouConjurada: "entered from a graveyard or was cast from a graveyard" (Kotis)   // de: "enters from a graveyard" (River Kelpie, Kotis)
@@ -125,7 +125,7 @@ M.atrasadoOk = g => {
   memoAtr.set(g, ok);
   return ok;
 };
-function atrasados(e, ev) {
+function atrasados(e: Estado, ev) {
   if (!e.atras || !e.atras.length) return;
   for (const A of e.atras) {
     if (A.feito) continue;
@@ -141,7 +141,7 @@ function atrasados(e, ev) {
 }
 // gatilho de emblema (114.4) e de efeito temporário (603.7a: "neste turno, sempre que…"): vive em e.efTemp, sem objeto
 // no campo; dispara toda vez (não é o atrasado de uma vez só) enquanto o efeito durar. A fonte é o emblema: fonte -1.
-function temporarios(e, ev) {
+function temporarios(e: Estado, ev) {
   if (!e.efTemp || !e.efTemp.length) return;
   for (const t of e.efTemp) {
     if (!t.gat || !t.gat.length) continue;
@@ -155,7 +155,7 @@ function temporarios(e, ev) {
 // resguardo (CR 702.21): quando vira alvo de mágica/habilidade de um oponente, anula a menos que ele pague. Cada
 // instância dispara à parte (702.21b); a dada pelas camadas também (kwDe). custo = mana; pagar = vida ou sacrificar.
 const custoResg = k => k.custo ? { mana: k.custo } : k.pagar && Object.keys(k.pagar).length === 1 && (k.pagar.vida || k.pagar.sacrificar) ? k.pagar : null;
-function resguardo(e, ev) {
+function resguardo(e: Estado, ev) {
   const o = e.objs[ev.id], P = e.objs[ev.por];
   if (!o || o.zona !== 'campo' || !P || P.zona !== 'pilha') return;
   const quem = P.pil ? P.pil.ctrl : P.ctrl;
@@ -171,7 +171,7 @@ M.custoResg = custoResg;
 // turno". Cada instância dispara à parte (702.108b). Lida no dado da carta e nas palavras-chave dadas (kwDe), só de
 // quem tem proeza no dado base ou no índice de quem recebe habilidade: varrer kwDe do campo a cada mágica custaria O(campo).
 const PROEZA = { ev: 'conjura', fx: [{ op: 'modificar', em: 'este', p: 1, r: 1, dura: 'fimDoTurno' }] };
-function proeza(e, ev) {
+function proeza(e: Estado, ev) {
   const sp = e.objs[ev.id]; if (!sp || M.temTipo(e, sp, 'Creature')) return;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== ev.j) continue;
@@ -183,24 +183,24 @@ function proeza(e, ev) {
 // suspender (702.62a): "no começo da sua manutenção, se esta carta está suspensa, tire um marcador de tempo dela" — gatilho
 // de carta no exílio do dono; a condição é vista ao disparar e ao resolver (603.4). O segundo ("ao tirar o último") sai do op.
 const G_SUSP_TIRA = { ev: 'fase', fx: [{ op: 'suspensoTira' }] };
-M.suspensa = o => !!o && o.zona === 'exilio' && !!o.suspensa && (o.marc.time || 0) > 0;   // 702.62b
-M.suspensoEvento = (e, j) => {
+M.suspensa = (o: Obj) => !!o && o.zona === 'exilio' && !!o.suspensa && (o.marc.time || 0) > 0;   // 702.62b
+M.suspensoEvento = (e: Estado, j: number) => {
   for (const id of e.jogs[j].zonas.exilio) {
     const o = e.objs[id]; if (!M.suspensa(o) || !M.suspenderDe(e, o)) continue;
     e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'suspender', g: G_SUSP_TIRA, n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'fase', passo: 'manutencao', j } });
   }
 };
-M.fimAtrasados = e => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };
+M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };
 
 // ---------- dobraGatilho (CR 603.2d): "dispara uma vez a mais" ----------
 // est {modo:'dobraGatilho', afeta: filtro da FONTE do gatilho, evs?: só esses eventos, causa?: filtro do objeto que
 // causa o evento}. Cada estática que vale soma 1 (duas Harmonic Prodigy = 3 vezes). Afeta só gatilho de permanente.
-const causasDe = (e, ev) => {
+const causasDe = (e: Estado, ev) => {
   if (ev.ev === 'atacantesDeclarados') return ((e.turno.combate || {}).atk || []).map(r => e.objs[r.id]).filter(Boolean);
   const o = ev.snap || e.objs[ev.id];
   return o ? [o] : [];
 };
-function extras(e, F, g, ev) {
+function extras(e: Estado, F: Obj, g, ev) {
   let n = 0;
   for (const id of M.indiceCampo(e).est) {                                               // só quem tem estática
     const S = e.objs[id];
@@ -208,7 +208,7 @@ function extras(e, F, g, ev) {
       if (s.modo !== 'dobraGatilho' || !s.afeta || typeof s.afeta !== 'object') continue;
       if (s.evs && !s.evs.includes(g.ev)) continue;
       const ctx = { voce: S.ctrl, este: S.id };
-      const Fz = F.zona === 'campo' ? F : { ...F, zona: 'campo' };   // olhou para trás (603.10a): era permanente
+      const Fz = F.zona === 'campo' ? F : { ...F, zona: 'campo' as const };   // olhou para trás (603.10a): era permanente
       if (!M.filtroOk(s.afeta) || !bate(e, Fz, s.afeta, ctx)) continue;
       if (s.causa && (!M.filtroOk(s.causa) || !causasDe(e, ev).some(c => bate(e, c, s.causa, ctx)))) continue;
       n++;
@@ -224,7 +224,7 @@ const GAT_MIRIADE = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'miriade' }]
 const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] };
 // esconderijo N (CR 702.75a): idem, um gatilho por instância (702.75b não junta)
 const KW_ENTRA = new WeakMap<object, any[]>();
-const kwEntraDe = d => {
+const kwEntraDe = (d: Dado) => {
   let l = KW_ENTRA.get(d);
   if (!l) KW_ENTRA.set(d, (l = (d.kw || []).flatMap(x => x.k === 'fabricar' ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'fabricar', qtd: x.n || 1 }], _k: 'fabricar' }]
     : x.k === 'esconderijo' && Number.isInteger(x.n) ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'esconder', qtd: x.n }], _k: 'esconderijo' }] : [])));
@@ -243,8 +243,8 @@ M.gatilhoDe = (p) => p.g || (p.ficha || M.dadoFace(M.carta(p.n), p.face)).gat[p.
 // fora do campo é sempre a frente, que não muda); a cada evento só os novos ids são olhados. Varrer os cemitérios a
 // cada evento era O(n²) numa limpeza de milhares de fichas (elas ficam no cemitério até as ABE).
 const CEM = new WeakMap<any, { p: number; ids: number[] }>();
-const temGatCem = d => !!d.gat && d.gat.some(g => zonas(g).includes('cemiterio'));
-function noCemiterio(e) {
+const temGatCem = (d: Dado) => !!d.gat && d.gat.some(g => zonas(g).includes('cemiterio'));
+function noCemiterio(e: Estado) {
   let C = CEM.get(e);
   if (!C) { C = { p: 0, ids: [] }; CEM.set(e, C); }
   if (C.p !== e.prox) {
@@ -264,8 +264,8 @@ function noCemiterio(e) {
 // lote (quem saiu desde o último pôr gatilhos): quem tem gatilho, quem dá habilidade (= M.loteHabil) e o conjunto,
 // mantidos a cada saída — varrer o lote inteiro a cada morte era O(n²) numa limpeza de milhares de fichas
 const LOTE = new WeakMap<any[], { n: number; gat: any[]; gs: Set<any>; hab: any[]; set: Set<any> }>();
-const daHabil = (e, S) => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil);
-function loteInfo(e, lote) {
+const daHabil = (e: Estado, S) => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil);
+function loteInfo(e: Estado, lote) {
   let I = LOTE.get(lote);
   if (!I || I.n > lote.length) { I = { n: 0, gat: [], gs: new Set(), hab: [], set: new Set() }; LOTE.set(lote, I); }
   for (; I.n < lote.length; I.n++) {
@@ -279,12 +279,12 @@ function loteInfo(e, lote) {
 // ganhar (quem dá a palavra-chave também a escreve no dado), e o laço da criatura que entra não lê o campo: milhares de
 // Goblins do Krenko entrando = O(n²). Confere cada objeto novo uma vez (e.prox só cresce), como o fontesFora.
 const SB_EVO = new WeakMap<any, { k: number; tem: boolean }>(), SB_DADO = new WeakMap<object, boolean>();
-const dadoTemSbEvo = d => { if (!d || typeof d !== 'object') return false; let r = SB_DADO.get(d); if (r === undefined) SB_DADO.set(d, (r = /"(soulbond|evoluir)"/.test(JSON.stringify(d)))); return r; };
-function temSbEvo(e) {
+const dadoTemSbEvo = (d: Dado | null) => { if (!d || typeof d !== 'object') return false; let r = SB_DADO.get(d); if (r === undefined) SB_DADO.set(d, (r = /"(soulbond|evoluir)"/.test(JSON.stringify(d)))); return r; };
+function temSbEvo(e: Estado) {
   let C = SB_EVO.get(e); if (!C) SB_EVO.set(e, (C = { k: 0, tem: false }));
   for (; !C.tem && C.k < e.prox; C.k++) {
     const o = e.objs[C.k]; if (!o) continue;
-    let d = null; if (!o.ficha && !o.clone && o.n) try { d = M.carta(o.n); } catch (_) { d = null; }   // ficha/cópia: o dado é o.ficha/o.clone (não está no banco)
+    let d: Dado | null = null; if (!o.ficha && !o.clone && o.n) try { d = M.carta(o.n); } catch (_) { d = null; }   // ficha/cópia: o dado é o.ficha/o.clone (não está no banco)
     if (dadoTemSbEvo(d) || dadoTemSbEvo(o.ficha) || dadoTemSbEvo(o.clone)) C.tem = true;
   }
   return C.tem;
@@ -479,7 +479,7 @@ const PROLE = { ev: 'entra', quem: { este: true }, fx: [{ op: 'ficha', quem: 'vo
 // que embaralha o cemitério) faz perguntar.
 const ADITIVO = fx => (fx.op === 'modificar' && fx.em === 'este' && Number.isInteger(fx.p) && Number.isInteger(fx.r) && Object.keys(fx).every(k => ['op', 'em', 'p', 'r', 'dura'].includes(k))) || (fx.op === 'marcador' && fx.em === 'este' && !fx.x) || (fx.op === 'ficha' && fx.quem === 'voce') || (fx.op === 'ganharVida' && fx.quem === 'voce' && Number.isInteger(fx.qtd));
 const MOVE_EV = fx => fx.op === 'mover' && fx.em === 'doEvento' && (fx.de === 'cemiterio' || fx.de === 'mao') && fx.para === 'exilio';
-function ordemIndiferente(e, ps) {
+function ordemIndiferente(e: Estado, ps) {
   const fontes = new Set(ps.map(p => p.fonte));
   return ps.every(p => {
     const g = M.gatilhoDe(p);
@@ -529,7 +529,7 @@ M.PROC.gatilhos = (e, P, ask) => {
   const T = e.turno; if (T.prio) { T.prio.j = T.ativo; T.prio.n = 0; T.prio.acabou = false; }   // 117.3b
 };
 // chamado no laço antes da prioridade; no desvirar espera (502.4: ninguém recebe prioridade)
-M.porGatilhos = e => {
+M.porGatilhos = (e: Estado) => {
   e.lote = [];
   if (!e.pend || !e.pend.length || e.turno.passo === 'desvirar' || e.turno.passo === 'mulligan') return false;
   M.iniciarProc(e, { tp: 'gatilhos' });
@@ -537,10 +537,10 @@ M.porGatilhos = e => {
 };
 // 603.4: condição de intervenção checada de novo ao resolver
 // evoluir (702.100b): compara de novo o P/R da que entrou (ou o último conhecido, se saiu) com o desta agora
-const evoluirVale = (e, o) => {
+const evoluirVale = (e: Estado, o: Obj) => {
   const v = o.pil && o.pil.ev && o.pil.ev.evo, X = e.objs[o.hab.fonte]; if (!v || !X || X.zona !== 'campo' || X.ts !== o.hab.fonteTs) return true;   // saiu: o efeito não acha "este" (608.2b)
   const F = e.objs[o.pil.ev.id], noCampo = F && F.zona === 'campo' && F.ts === v.ts;
   if (noCampo) { v.p = M.poder(e, F); v.r = M.resistencia(e, F); }
   return v.p > M.poder(e, X) || v.r > M.resistencia(e, X);
 };
-M.gatilhoAindaVale = (e, o) => (!o.hab || o.hab.gat !== 'evoluir' || evoluirVale(e, o)) && (!o.hab || !o.hab.se || cond(e, o.hab.se, { voce: o.ctrl, este: o.hab.fonte, ev: (o.pil && o.pil.ev) || undefined, ...(o.pil && o.pil.ev ? { ev: o.pil.ev } : {}) }));   // com o evento: o defensor do 'ataca' (Preacher)   // com o evento: "if the amount of mana spent…" (Liberator) relê o evento
+M.gatilhoAindaVale = (e: Estado, o: Obj) => (!o.hab || o.hab.gat !== 'evoluir' || evoluirVale(e, o)) && (!o.hab || !o.hab.se || cond(e, o.hab.se, { voce: o.ctrl, este: o.hab.fonte, ev: (o.pil && o.pil.ev) || undefined, ...(o.pil && o.pil.ev ? { ev: o.pil.ev } : {}) }));   // com o evento: o defensor do 'ataca' (Preacher)   // com o evento: "if the amount of mana spent…" (Liberator) relê o evento

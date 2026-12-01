@@ -2,6 +2,53 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.96.0 — 01/12/2026 · T65 lotes 13–15: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 13: no banco 10 · motor joga 7 (falta Hydroelectric Specimen, Trouble in Pairs, Shizo).
+- Lote 14: no banco 10 · motor joga 9 (falta Torment of Hailfire: repetir X com escolha).
+- Lote 15: no banco 10 · motor joga 9 (trava Starting Town: o motor não conta {de:'voce', o:'turnos'}; Into the Flood Maw: o motor ignora o tipo de presente 'peixeVirado').
+- **T65 até aqui: no banco 150 · motor joga 112.** Pedidos novos em `banco/pedidos-esquema.md` (2 são do motor).
+
+## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
+Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 3.438 → 3.067 (1.585 dos restantes estão em testes/casos.test.ts).
+- Pedaço 7: fx/* com tipo nos cabeçalhos (3.438 → 3.279). O `ask` dos efeitos segue sem tipo.
+- Pedaço 8: tipos Dado, Filtro, Efeito, Custo, Alvo, Estatica, Ativada e Subst em tipos.ts (abertos por ora, com o campo do esquema no comentário). Parâmetros f/d/s/a/c anotados pelo significado em cada arquivo. fxSuportado recebe Efeito[] (3.279 → 3.067).
+- 12 cabeçalhos ficaram sem anotação por passarem de 160 caracteres (lucas-b3).
+
+## v0.94.0 — 01/12/2026 · T62 pedaços 4–6: tipos no motor
+Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 4.046 → 3.438.
+- Pedaço 4: mana.ts e pilha/ com tipo; tipo `Responder` (o ask da pilha) em tipos.ts, usado em pilha, escolher e pagar (4.046 → 3.660).
+- Pedaço 5: combate.ts e gatilhos.ts (3.660 → 3.581).
+- Pedaço 6: turno, agentes e masmorras (3.581 → 3.438).
+- 16 cabeçalhos ficaram sem anotação por passarem de 160 caracteres (lucas-b3).
+
+## v0.93.0 — 01/12/2026 · T62 pedaços 1–3: tipos no motor
+Testes: check 0 erros · Vitest igual · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 5.094 → 4.046 (a base real era 5.094, não os 4.898 da auditoria; 2.025 vêm de testes/casos.test.ts).
+- Pedaço 1: Motor declara as ~50 funções mais chamadas (Zona ganha 'fora'; dadoFace aceita 'esq').
+- Pedaço 2: efeitos.ts com tipo nos cabeçalhos (Perguntar admite null).
+- Pedaço 3: estado/ com tipo (Zona ganha 'faseado'). novoJogo segue any até tratar os testes (lucas-b3).
+
+## v0.92.0 — 01/12/2026 · T65 lotes 10–12: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 10: no banco 10 · motor joga 7 (trava Veil of Summer, Wishclaw; falta Necropotence).
+- Lote 11: no banco 10 · motor joga 4 (trava Laboratory Maniac; falta Return the Favor, Mindbreak Trap, Maze of Ith, Basalt Monolith, Saw in Half).
+- Lote 12: no banco 10 · motor joga 6 (trava Darksteel Mutation; falta Thespian's Stage, Tibalt's Trickery, Opposition Agent).
+- **T65 até aqui: no banco 120 · motor joga 87.** Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.91.1 — 01/12/2026 · contarFuncao único
+Testes: check 0 erros · rede 34 decks + 84 casos idêntica à v0.90.0 · gabarito igual.
+- O `roleCount` das trocas saiu; `trocas.ts` usa o `contarFuncao` da análise (lucas-b3). Sem mudança de resultado.
+
+## v0.91.0 — 01/12/2026 · T65 lotes 7–9: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 7: no banco 10 · motor joga 10. Snapshot da Lathril: Disciple of Freyalise (elfo) entra como sugestão de troca.
+- Lote 8: no banco 10 · motor joga 8 (falta Commander's Plate, Redirect Lightning).
+- Lote 9: no banco 10 · motor joga 9 (falta Bolt Bend; extorsão escrita como gatilho de conjurar pagando W/B).
+- **T65 até aqui: no banco 90 · motor joga 70.** Pedidos novos em `banco/pedidos-esquema.md` (alvoUnico, kw extorsao).
+
 ## v0.90.0 — 01/12/2026 · T64: nomes sem novo/velho/trad; base do CI em dia
 Testes: check 0 erros · Vitest 845 · hash das 10 partidas da Stangg igual antes/depois · lacunas --confere ok · mesa.mjs 7 --humano --x1 IGUAIS.
 - Arquivos: arena-nova → arena, worker-novo → worker, motor-novo-cobertura → cobertura.json, contagem-trad → contagem-antiga, lacunas-novo/partida-nova/mesa-nova → lacunas/partida/mesa.mjs, planejamento/motor-novo.md → motor.md (CI, CLAUDE.md, tsconfig e docs acompanham).
