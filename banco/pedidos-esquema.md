@@ -500,3 +500,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Veil of Summer | "if an opponent has cast a blue or black spell this turn" / "Spells you control can't be countered this turn" / "hexproof from blue and from black" | motor: conta `de:turno o:magias` com `quem:'oponentes'` e `f` (cor) — o esquema já aceita, o contagem.ts não; efeito temporário `naoAnulavel` para suas mágicas; kw antimagia com `de` (cor) | |
 | Necropotence | "Skip your draw step." | est `pularEtapa: 'compra'` (CR 614.1b, substituição) | |
 | Wishclaw Talisman | "An opponent gains control of this artifact." | motor: ganharControle com `quem: 'oponente'` (hoje só 'voce') | |
+| Laboratory Maniac | "If you would draw a card while your library has no cards in it, you win the game instead." | motor: subst `ev: compra` com `emVez` (hoje só `muda.mult`); escrita com `se` grimório vazio + emVez ganharJogo | |
+| Mindbreak Trap | "If an opponent cast three or more spells this turn, you may pay {0}" | o mesmo `conta de:turno o:magias quem:'oponente'` da Veil of Summer (por oponente) para o custoAlternativo | |
+| Maze of Ith | "Prevent all combat damage that would be dealt to and dealt by that creature this turn." | op `prevenirDanoCombate` em alvo, nos dois sentidos (hoje só semDanoCombate = o dano que ela causa) | |
+| Basalt Monolith (e Mana Vault) | "This artifact doesn't untap during your untap step." | est `naoDesvira` em 'este' (502.3) | |
+| Saw in Half | "except their power is half … toughness is half … Round up each time." | token copiaDe com `ptMetadeCima: true` (707.9b) | |
+| Return the Favor | "Copy target instant spell, sorcery spell, activated ability, or triggered ability" / "with a single target" | filtro de magicaOuHab só instantânea/feitiço; `alvoUnico` (Bolt Bend) | |

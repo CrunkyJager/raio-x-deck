@@ -17,10 +17,11 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - lote 8 (fila 71–80): no banco 10 / motor joga 8 — Commander's Plate (proteção das cores fora da identidade) e Redirect Lightning (só mágica de alvo único) com falta. 20 partidas com Ramos: 0 erros.
 - lote 9 (fila 81–90): no banco 10 / motor joga 9 — Bolt Bend com falta (só mágica de alvo único). Extorsão (Crypt Ghast, Blind Obedience) escrita como gatilho de conjurar pagando W/B. 20 partidas com Ramos: 0 erros.
 - lote 10 (fila 91–100): no banco 10 / motor joga 7 — Veil of Summer trava (contar mágica azul/preta de oponente no turno) e tem falta; Wishclaw Talisman trava (oponente ganha o controle); Necropotence com falta (pular a compra). 20 partidas com Ramos: 0 erros.
-- **total T65: no banco 100 / motor joga 77**
+- lote 11 (fila 101–110): no banco 10 / motor joga 4 — Laboratory Maniac trava (substituir compra por vitória); Return the Favor, Mindbreak Trap, Maze of Ith, Basalt Monolith e Saw in Half com falta. 20 partidas com Ramos: 0 erros.
+- **total T65: no banco 110 / motor joga 81**
 
-## Como continuar (estado 01/12 18:35)
-- Próximo: lote 11 = fila 101–110. Lotes 9–10 feitos; ramo rebaseado na origin/main v0.90.0 (nomes da T64: partida.mjs, lacunas.mjs, mesa.mjs; BRIEF corrigido). Lotes 1–6 já juntos pelo FARSEER (v0.89.0); lotes 7–9 avisados em 01/12 ~19h. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
+## Como continuar (estado 01/12 18:55)
+- Próximo: lote 12 = fila 111–120. Lotes 9–11 feitos; ramo rebaseado na origin/main v0.90.0 (nomes da T64: partida.mjs, lacunas.mjs, mesa.mjs; BRIEF corrigido). Lotes 1–6 já juntos pelo FARSEER (v0.89.0); lotes 7–9 avisados em 01/12 ~19h. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
 - Ferramentas em `.adepto/` (grava.py, deck.py, lotes/lN.py; fora do git): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
 - Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
 - "motor joga" = inteira na cobertura E sem `falta`.
