@@ -132,7 +132,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       return {
         vida: J.vida, vivo: !J.saiu, terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => iDe(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
-        cz: J.cmd.map((id: number) => ({ i: iDe(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),
+        cz: J.cmd.filter((id: number) => e.objs[id]).map((id: number) => ({ i: iDe(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),   // id pode sumir (como no zona: acima)
         perm, tl: terras.map((o: any) => ({ i: iDe(o), tap: o.virada ? 1 : 0 })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.slice(-12).map((id: number) => iDe(e.objs[id])),
         ...(J.zonas.grimorio.length && (((HK < 0 || HS.includes(j)) && M.olhaTopo(e, j)) || M.topoRevelado(e, j)) ? { topo: iDe(e.objs[J.zonas.grimorio[J.zonas.grimorio.length - 1]]) } : {}),   // podeOlhar (Courser): o dono vê o topo
       };

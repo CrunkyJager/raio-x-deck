@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.83.2 — 01/12/2026 · Conserto urgente: Mesa ao vivo voltou a rodar
+Testes: mesa-nova --humano --x1 nas sementes 1–24: a v0.83.1 falhava em todas ("reading 'zona'"); com o conserto, nenhuma falha de zona.
+- A v0.83.1 lia o comandante na zona de comando sem conferir se o objeto ainda existia; quando ele mudava de zona, a partida parava com "O motor falhou". Agora confere, como o resto do código já fazia.
+- A linha "X1 no navegador: IGUAIS" da v0.83.1 estava errada: aquele teste tinha rodado na v0.83.0.
+
 ## v0.83.1 — 01/12/2026 · Mesa: parceiro e antecedente na zona de comando
 Testes: check 0 erros · Vitest 793 passaram · deck da Safana + Dungeon Delver no site: os dois na zona de comando, o antecedente lançado de lá no turno 2 (sai da zona, imposto conta). X1 no navegador: IGUAIS.
 - Antes a Mesa só levava o 1º comandante para o motor; o parceiro/antecedente ia embaralhado no grimório (Edigar testou a Safana e o antecedente sumiu). O motor já sabia jogar com os dois; faltava a Mesa entregar.
