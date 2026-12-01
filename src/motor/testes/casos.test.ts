@@ -8699,6 +8699,18 @@ caso('614.1', 'Darksteel Angel: suas criaturas não recebem −1/−1 (efeito ou
   igual(an.zona, 'campo', 'indestrutível');
 });
 
+caso('613.1b', 'Wishclaw Talisman: busca, e um oponente à escolha de quem ativou ganha o controle dele (para sempre); só ele pode ativar no turno dele', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Wishclaw Talisman', { obj: { marc: { wish: 3 } } }]] });
+  const w = objN(e, 0, 'Wishclaw Talisman');
+  ok(M.fxSuportado(M.carta('Wishclaw Talisman').atv[0].fx), 'o motor joga a habilidade');
+  let viu: any = null;
+  M.executar(e, { op: 'ganharControle', em: 'este', quem: 'oponente' }, { ...ctxDe(e), este: w.id }, (j, tipo, ops) => { viu = [j, ops.map(o => o.jog)]; return ops[1]; });
+  igual(viu, [0, [1, 2]], 'quem ativou escolhe entre os oponentes');
+  igual(w.ctrl, 2, 'o oponente escolhido controla');
+  e.turno.passo = 'limpeza'; e.turno.feito = true; passarAte(e, 'principal1');
+  igual(w.ctrl, 2, 'segue com ele no turno seguinte (sem duração)');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
