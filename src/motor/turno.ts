@@ -109,7 +109,7 @@ function passoMulligan(e: Estado) {
     const id = J.zonas.mao.find(x => !m.leyVistas.includes(x) && (M.dadoDe(e, e.objs[x]).kw || []).some(k => k.k === 'comecaNoCampo'));
     if (id !== undefined) { m.leyVistas.push(id); e.perg = { j, tipo: 'comecaNoCampo', ops: [{ a: 'sim', id }, { a: 'nao', id }], ctx: { de: id } }; return; } }
   e.mull = null;
-  Object.assign(e.turno, { n: 1, passo: 'desvirar', feito: false, passar: false });
+  Object.assign(e.turno, { n: 1, passo: 'desvirar', feito: false, passar: false }); e.jogs[e.turno.ativo].turnos = 1;   // 1º turno dele (Starting Town)
 }
 
 // ---------- ações do turno (não usam a pilha) ----------
@@ -194,7 +194,7 @@ function proximoPasso(e: Estado) {
   while (e.turnosExtra && e.turnosExtra.length && e.jogs[e.turnosExtra[e.turnosExtra.length - 1]].saiu) e.turnosExtra.pop();
   if (e.turnosExtra && e.turnosExtra.length) p = e.turnosExtra.pop();
   else do p = (p + 1) % n; while (e.jogs[p].saiu);
-  T.ativo = p; T.n++; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
+  T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter(p => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
   M.fimAtrasados(e);                                                // 603.7: "neste turno" que não disparou acaba
   if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== p);   // "até o seu próximo turno" (611.2b)

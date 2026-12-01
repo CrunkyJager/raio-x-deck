@@ -407,7 +407,7 @@ export function tempEstOk(s: Subst, f: Efeito) {
       && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && f.dura === 'fimDoTurno';
     case 'naoPodeAtacar': return s.afeta === undefined && so('contra') && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';   // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
     case 'custoAlternativo': return f.em === undefined && !!s.afeta && typeof s.afeta === 'object' && s.gratis === true && !s.limite && M.estAltOk(s);   // emblema da Tamiyo: lido no altDados (pilha.ts)
-    case 'naoPodeConjurar': return s.afeta === 'voce' && so();                                                         // lido em pilha.ts (M.naoConjura)
+    case 'naoPodeConjurar': return (s.afeta === 'voce' || s.afeta === 'cadaOponente') && so();                         // M.naoConjura (Silence: cadaOponente)
     case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));                   // lido em pilha.ts (M.lampejoDado)
     case 'continuo': return f.em === undefined && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)        // emblema do Sorin: lido nas camadas (estado.ts)
       && (((s.afeta.zona === undefined || s.afeta.zona === 'campo') && M.estContOk(s) && !s.habil)
@@ -514,13 +514,13 @@ function viradaPorOutras(e: Estado, ob) {
 M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face = undefined }: any = {}, ask: Perguntar) => {
   const o = e.objs[id], d = face === undefined ? M.dadoDe(e, o) : M.dadoFace(M.carta(o.n), face), ctx = { voce: ctrl, este: id };
   let vir = virada, pagaVida = 0;
-  // as de outras permanentes (614.12: vê a permanente como vai entrar, sob ctrl). Desvirada e virada juntas: quem controla
-  // a que entra escolhe a ordem (616.1) e aplica a desvirada por último → entra desvirada (e nem paga o "a menos que").
+  // as de outras permanentes (614.12: vê como vai entrar, sob ctrl). Desvirada e virada juntas: quem controla a que entra
+  // escolhe a ordem (616.1), aplica a desvirada por último → entra desvirada. A própria: a 1ª cuja condição vale (Starting Town).
   const vo = viradaPorOutras(e, { ...o, ctrl }), desv = vo === false;
   if (vo === true) vir = true;
-  const s = desv ? null : (d.subst || []).find(x => x.ev === 'entra' && x.muda && x.muda.virada && x.quem && x.quem.este);
+  const s = desv ? null : (d.subst || []).find(x => x.ev === 'entra' && x.muda && x.muda.virada && x.quem && x.quem.este && M.condicao(e, x.se, ctx));
   if (desv) vir = false;
-  if (s && M.condicao(e, s.se, ctx)) {
+  if (s) {
     if (s.aMenosQue && ask) {
       const ops: any[] = [{ a: 'naoPagar' }], c = s.aMenosQue.custo;
       if (c.vida && e.jogs[ctrl].vida >= c.vida && !M.vidaFixa(e, ctrl)) ops.push({ a: 'pagar' });   // CR 119.4, 119.8

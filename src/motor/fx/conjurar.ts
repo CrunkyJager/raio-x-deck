@@ -3,6 +3,9 @@
 import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
 import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, copiaDe } from '../efeitos';
 
+// escolhe agora um oponente vivo (quem resolve; um só ou sem pergunta: o primeiro) — Faramir, Wishclaw Talisman
+M.escolherOponente = (e: Estado, ctx: Ctx, ask?) => { const ops = M.vivos(e).filter(x => x !== ctx.voce);
+  return ops.length < 2 || !ask ? ops[0] : ask(ctx.voce, 'escolha', ops.map(x => ({ a: 'jogador', jog: x })), { o: 'oponente', fonte: (e.objs[ctx.este] || {}).n }).jog; };
 Object.assign(H, {
   // jogar/conjurar uma carta de outra zona (CR 601.2, 305.1). Com dura: permissão (e.permJogar, por objeto e ts) que
   // vale com a velocidade normal até o fim do turno / até o seu próximo turno / enquanto estiver lá; o mover acaba com
@@ -97,11 +100,8 @@ Object.assign(H, {
     ok: f => M.atrasadoOk(f.quando),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
       // deQuem 'oponenteEscolhido' (Faramir: "choose an opponent. At the beginning of that player's next end step"): escolhe agora
-      let jog;
-      if (f.quando.deQuem === 'oponenteEscolhido') {
-        const ops = M.vivos(e).filter(x => x !== ctx.voce); if (!ops.length) return;
-        jog = ops.length === 1 || !ask ? ops[0] : ask(ctx.voce, 'escolha', ops.map(x => ({ a: 'jogador', jog: x })), { o: 'oponente', fonte: (e.objs[ctx.este] || {}).n }).jog;
-      }
+      const jog = f.quando.deQuem === 'oponenteEscolhido' ? M.escolherOponente(e, ctx, ask) : undefined;
+      if (f.quando.deQuem === 'oponenteEscolhido' && jog === undefined) return;
       (e.atras || (e.atras = [])).push({ g: f.quando, ctrl: ctx.voce, fonte: ctx.este, n: (e.objs[ctx.este] || e.objs[ctx.item] || {}).n, t: e.turno.n,
         lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: { criadas: ctx.criadas || [], ...(jog !== undefined ? { jog } : {}), ...(M.alvosUsados(f.quando.fx).length ? { alvos: ctx.alvos, ilegal: ctx.ilegal, lkiAlvos: ctx.lki && ctx.lki.alvos } : {}), ...(JSON.stringify(f.quando.fx).includes('"anterior"') ? { movidos: (ctx.movidos || []).slice() } : {}) }, ts: ++e.ts });
     },

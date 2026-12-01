@@ -154,6 +154,18 @@ caso('614.1c', 'Temple entra virado', () => {
   M.avancar(e); resp(e, o => o.a === 'terreno');
   ok(e.objs[e.campo[0]].virada);
 });
+caso('614.1c', 'Starting Town: entra desvirada no 1º, 2º e 3º turno SEU (conta voce/turnos); no 4º, virada', () => {
+  const vira = (turnos, ativo = 0) => {
+    const e = cena({ mao: [[0, 'Starting Town']] });
+    e.jogs[0].turnos = turnos;
+    if (ativo === 0) { M.avancar(e); resp(e, o => o.a === 'terreno'); }
+    else { e.turno.ativo = ativo; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'campo' }, { voce: 0, alvos: [[{ o: e.jogs[0].zonas.mao[0], ts: e.objs[e.jogs[0].zonas.mao[0]].ts }]], ilegal: {}, lki: {} }, () => 0); }
+    return e.objs[e.campo[0]].virada;
+  };
+  igual([vira(1), vira(3), vira(4), vira(2, 1)], [false, false, true, true], '1º/3º desvirada, 4º virada, turno de outro virada');
+  const e = cena(); e.turno.passo = 'limpeza'; e.turno.feito = true; e.jogs[0].turnos = 1; e.jogs[1].turnos = 1;
+  passarAte(e, 'principal1'); igual([e.turno.ativo, e.jogs[1].turnos, e.jogs[0].turnos], [1, 2, 1], 'o turno novo conta para quem começa');
+});
 caso('614.1c', 'Sacred Foundry: paga 2 de vida e entra desvirado; sem pagar, virado', () => {
   const e = cena({ mao: [[0, 'Sacred Foundry']] });
   M.avancar(e); resp(e, o => o.a === 'terreno');
@@ -3217,6 +3229,29 @@ caso('101.2', 'não pode conjurar neste turno (Conduit of Worlds, se conjurou pe
   igual(M.podeConjurar(e, 0, gb), false, 'depois');
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
   igual(e.efTemp.length, 0, 'acabou');
+});
+caso('101.2', 'Silence: os oponentes não conjuram neste turno (nem no turno deles se o efeito for de antes); quem conjurou conjura; acaba no fim do turno', () => {
+  const e = cena({ jogs: 3, campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [2, 'Forest'], [2, 'Forest']], mao: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
+  const gb = j => e.objs[e.jogs[j].zonas.mao[0]];
+  ok(M.fxSuportado(M.carta('Silence').fx), 'o motor joga a Silence');
+  M.executar(e, M.carta('Silence').fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, true], 'só os oponentes');
+  ok(M.podeConjurar(e, 0, gb(0)), 'quem conjurou segue conjurando');
+  passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
+  igual([M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, false], 'acabou no fim do turno');
+});
+caso('608.2c', 'Veil of Summer: compra 1 só se um OPONENTE conjurou mágica azul ou preta neste turno (conta turno/magias com quem e filtro)', () => {
+  const e = cena({ jogs: 3 }); e.pend = [];
+  const veil = M.carta('Veil of Summer').fx[0];
+  ok(M.fxSuportado([veil]), 'o motor joga a Veil');
+  const conjurou = (j, n) => { const o = e.por(j, n, { zona: 'mao' }); const H = e.jogs[j].conjH; e.jogs[j].conjH = { t: e.turno.n, l: [...(H && H.t === e.turno.n ? H.l : []), { ...o, zona: 'pilha' }] }; };
+  const compra = () => { const m = e.jogs[0].zonas.mao.length; M.executar(e, veil, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null); return e.jogs[0].zonas.mao.length - m; };
+  conjurou(0, 'Counterspell'); conjurou(1, 'Lightning Bolt');
+  igual(compra(), 0, 'azul só minha, vermelha do oponente: não compra');
+  conjurou(2, 'Dark Ritual');
+  igual(compra(), 1, 'preta de um oponente: compra');
+  e.turno.n++;
+  igual(compra(), 0, 'no turno seguinte não vale mais');
 });
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
@@ -8685,6 +8720,18 @@ caso('614.1', 'Darksteel Angel: suas criaturas não recebem −1/−1 (efeito ou
   igual([meu.marc['-1/-1'] || 0, an.marc['-1/-1'] || 0], [0, 0], 'dano de infectar');
   M.executar(e, { op: 'destruir', em: { alvo: 0 } }, { ...ctxDe(e), voce: 1, alvos: [[{ o: an.id, ts: an.ts }]] }, () => 0); M.abe(e);
   igual(an.zona, 'campo', 'indestrutível');
+});
+
+caso('613.1b', 'Wishclaw Talisman: busca, e um oponente à escolha de quem ativou ganha o controle dele (para sempre); só ele pode ativar no turno dele', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Wishclaw Talisman', { obj: { marc: { wish: 3 } } }]] });
+  const w = objN(e, 0, 'Wishclaw Talisman');
+  ok(M.fxSuportado(M.carta('Wishclaw Talisman').atv[0].fx), 'o motor joga a habilidade');
+  let viu: any = null;
+  M.executar(e, { op: 'ganharControle', em: 'este', quem: 'oponente' }, { ...ctxDe(e), este: w.id }, (j, tipo, ops) => { viu = [j, ops.map(o => o.jog)]; return ops[1]; });
+  igual(viu, [0, [1, 2]], 'quem ativou escolhe entre os oponentes');
+  igual(w.ctrl, 2, 'o oponente escolhido controla');
+  e.turno.passo = 'limpeza'; e.turno.feito = true; passarAte(e, 'principal1');
+  igual(w.ctrl, 2, 'segue com ele no turno seguinte (sem duração)');
 });
 
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
