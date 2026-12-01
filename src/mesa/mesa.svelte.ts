@@ -213,6 +213,22 @@ async function testarTerrenos() {
   rodar.forEach((v, k) => (v.r = r.out[k]));
   S.rterra = { N, L, vs, base: r ? r.base : null, deck: A };
 }
+// T44 (medida, ferramentas/calibra/banco_mesa.py): lista original × lista com todas as trocas ligadas, só 2 torneios
+// pelo 'variantes' (o "Testar trocas" joga um torneio por troca: 12 × 500 partidas ≈ 1 h por deck).
+async function medirTodas(n?: number) {
+  await pronto();
+  const D = meuDeck(), b = D.base.slice(), feitas: string[] = [];
+  for (const s of trocasOn()) {
+    const iS = D.M.findIndex((m: any) => m.nome === s.out), j = b.indexOf(iS); if (iS < 0 || j < 0) continue;
+    let iE = D.M.findIndex((m: any) => m.nome === s.inn);
+    if (iE < 0) { const rec = achar(s.inn); if (!rec) continue; D.M.push(modelo(rec)); iE = D.M.length - 1; }
+    b[j] = iE; feitas.push(s.out + ' → ' + s.inn);
+  }
+  const N = n || Math.max(500, +S.P.n);
+  const r = await roda('variantes', { Dv: limpo(D), Ops: opsEscolhidos(), bases: [b], N, seed: 20261119, nOp: nOp() });
+  return { sw: feitas, N, base: r.base, todas: r.out[0] };
+}
+(window as any).RAIOX_MEDIR = medirTodas;
 function addAmigo(nome: string, lista: string): string {
   if (!nome || !lista) return 'Dê um nome e cole a lista.';
   const D = monta(parseLista(lista), achar, null);
