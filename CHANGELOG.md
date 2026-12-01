@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.82.2 — 01/12/2026 · Mesa ao vivo: a sua compra aparece no seu turno
+Testes: check 0 erros · Vitest 793 passaram · mesa-nova 7 --humano --x1: refeito igual, os dois PCs IGUAIS · 8 partidas com humano (4 e 2 jogadores, sementes 3/7/11/19): todo turno com compra, nenhuma compra fora do próprio turno.
+- O motor sempre comprou; a tela é que enganava. A Mesa ao vivo escondia o lance "Você compra 1", e um turno seu sem nenhuma pergunta (nada para jogar) sumia do registro: a compra dele aparecia no meio do turno do jogador seguinte.
+- Agora o cabeçalho "Turno X de Fulano" sai no começo de cada turno, o que aconteceu antes fica no turno anterior, e a sua compra aparece (a dos oponentes continua de fora para não poluir).
+
 ## v0.82.1 — 01/12/2026 · Motor organizado: arquivos menores, portas únicas e mapa
 Testes: check 0 erros · Vitest 825 passaram (fuzz incluído) · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 44.0 | 24.0 | 30.5 | turno 10.2 | erros 0 (igual à v0.82.0) · motor joga inteiras **1874/1874** · régua: 1 com falta, 4 simplificações.
 - Nada muda no jogo: é organização. A partida dá exatamente o mesmo resultado antes e depois.

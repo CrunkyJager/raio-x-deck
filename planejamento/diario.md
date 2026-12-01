@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 01/12 · Raio-X · v0.82.2: Edigar achou que não comprava carta na Mesa ao vivo. O motor comprava certo; a tela escondia a compra e um turno sem pergunta sumia do registro (a compra caía no turno seguinte). Consertado na tela.
 - 01/12 · Raio-X · v0.82.1: motor organizado (efeitos/pilha/estado divididos em camadas, MAPA.md, travas de tamanho e de portas, anjos). Felipe escolheu publicar já; linhas longas (858) ficam para a próxima rodada.
 - 25/11 · FARSEER · v0.24.0: A T22 parte 1 (396f033: Mesa ao vivo no motor novo, beta) + B correção 9, bloco 26, correção 10 (66201d1) → 1361 cartas.
 - 25/11 · FARSEER · v0.23.0: B correção 8 + bloco 25 (5f68ff7) → 1311 cartas. A na T22 Mesa ao vivo.

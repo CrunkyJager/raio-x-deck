@@ -229,15 +229,16 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   let ult: any = null;
   // vira lances tudo o que mudou desde a última vez (ABE, compras, estáticas que entraram/saíram)
   function despeja() {
+    // o que mudou até aqui é do turno anterior: sai antes do cabeçalho do turno novo
+    const B = snap();
+    if (ult) for (const f of fatos(ult, B)) diz(f.k, f.tp, f.txt, f.c, f.a);
+    ult = B;
     if (e.turno.n !== ultTurno && e.turno.passo !== 'mulligan') {
       const pos = (e.turno.ativo - e.turno.primeiro + n) % n;               // rodada = volta na mesa a partir de quem começou
       if (pos <= ultAtivo || ultAtivo < 0) rodada++;
       ultAtivo = pos; ultTurno = e.turno.n;
       diz(e.turno.ativo, 'turno', `Turno ${rodada} de ${nomeJ(e.turno.ativo)}`);
     }
-    const B = snap();
-    if (ult) for (const f of fatos(ult, B)) diz(f.k, f.tp, f.txt, f.c, f.a);
-    ult = B;
   }
 
   // ---------- ganchos no motor: o log de texto (conjura, ativa, gatilho, combate) e cada efeito que resolve ----------
@@ -269,9 +270,12 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     }
   }
   let resolvendo = 0;
-  const logVelho = M.log, execVelho = M.executar;
+  const logVelho = M.log, execVelho = M.executar, eventoVelho = M.evento;
   const gancho = () => {
     M.log = (ee: any, ...p: any[]) => { if (ee === e) lance(p); };
+    // turno novo: o cabeçalho "Turno X de Fulano" sai já na 1ª etapa, antes da compra. Sem isso, um turno sem
+    // nenhuma pergunta (nada a fazer) sumia do registro e a compra dele aparecia no turno do jogador seguinte.
+    M.evento = (ee: any, ev: any, ...r: any[]) => { if (ee === e && ev && ev.ev === 'fase' && e.turno.n !== ultTurno && !resolvendo) despeja(); return eventoVelho(ee, ev, ...r); };
     M.executar = (ee: any, f: any, ctx: any, ask: any) => {
       if (ee !== e) return execVelho(ee, f, ctx, ask);
       despeja();
@@ -294,7 +298,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     };
   };
-  const solta = () => { M.log = logVelho; M.executar = execVelho; };
+  const solta = () => { M.log = logVelho; M.executar = execVelho; M.evento = eventoVelho; };
 
   // ---------- o humano (k = HK): a mesma conversa do motor velho ----------
   let esc: any[] = HU ? (HU.esc || []).slice() : [], HI = 0, HD = HU ? HU.desde || 0 : 0, fotoPendente = false;

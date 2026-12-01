@@ -351,7 +351,8 @@ async function avancaEu() {
   if (r.perg) {
     const q = r.perg; JG.q = q; JG.sel = new Set(); JG.alvo = q.alvos ? q.alvos[0].v : null;
     // os lances novos (sobretudo dos oponentes) aparecem um por vez antes da pergunta
-    const ps = (q.passos || []).filter((p: any) => p.ev && p.ev.tp !== 'compra');
+    // compras dos oponentes ficam de fora (ruído); a sua aparece, senão parece que o turno passou sem comprar
+    const ps = (q.passos || []).filter((p: any) => p.ev && (p.ev.tp !== 'compra' || p.ev.k === JG!.eu));
     if (q.nq) JG.visto = q.nq;
     if (ps.length) { JG.resumo = ps.map((p: any) => p.ev); await mostraPassos(ps); }
     if (!JG || JG.q !== q) return;
