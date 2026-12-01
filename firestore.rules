@@ -8,5 +8,13 @@ service cloud.firestore {
         && request.resource.data.lista is string && request.resource.data.lista.size() < 20000
         && request.resource.data.nome is string && request.resource.data.nome.size() < 200;
     }
+    // 01/12: cartas do deck fora do banco do motor (src/mesa/faltas.ts). Qualquer visitante grava só nome + data;
+    // ninguém lê pelo site (o Claude lê com a conta do projeto: ferramentas/faltas.mjs).
+    match /faltas/{carta} {
+      allow read, delete: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['nome', 'em'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() < 150
+        && request.resource.data.em is timestamp;
+    }
   }
 }

@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.2 — 01/12/2026 · Mesa mostra e manda as cartas fora do banco
+Testes: Vitest src/mesa 6/6 (faltas.test.ts) · vite build ok · navegador: deck Radha + Strong Back + 98 terrenos → aviso "98 de 100 cartas jogam completas", Radha fora do banco, Strong Back com parte faltando, as duas enviadas (PATCH faltas/<nome>).
+- Felipe: "se a pessoa carregou o deck no site já não dá para ver quais tem e quais não tem?". A Mesa ao vivo diz, ao carregar o deck, quantas cartas jogam completas e lista as que estão fora do banco (só o básico) ou com parte do texto que o motor não faz.
+- Essas cartas vão sozinhas para a fila no Firebase (faltas/<nome>, só nome e data; regra em firestore.rules). `node ferramentas/faltas.mjs` lista as que ainda não têm ficha, para escrever no banco. A frase "já mandamos para a fila" só aparece se o envio deu certo.
+
 ## v0.84.1 — 01/12/2026 · Carta fora do banco lê as palavras-chave
 Testes: Vitest 795 + reserva.test.ts (Radha de reserva tem ímpeto e ataca no turno em que entra) · partida-nova Stangg 200 5 erros 0 · testa.py 161/161 · lacunas 1874.
 - Felipe: Grand Warlord Radha entrou e não deixou atacar. Ela não está no banco próprio; a carta reserva só tinha o corpo (tipo, custo, P/R). Agora a reserva lê do Oracle as linhas que são só palavra-chave simples (Haste, Flying, Vigilance, Flash, Defender…), sem o lembrete entre parênteses. Habilidade com texto (a mana da Radha ao atacar) continua precisando da carta no banco.

@@ -6,6 +6,7 @@
 import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentesEdhrec } from '../dados/porta';
 import { norm, parseLista, modelo, monta } from './modelo';
+import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
@@ -499,13 +500,20 @@ export const jgQ = () => (JG ? JG.q : null);
 // ---------- liga com o resto do Raio-X ----------
 // Trocas → "Jogar ao vivo com as trocas": marca RAIOX_VIVO_JA e abre #aovivo; a partida começa sozinha
 function vivoJa() { if (window.RAIOX_VIVO_JA && S.A) { window.RAIOX_VIVO_JA = false; setTimeout(() => { if (!S.goOff) acao({ tipo: 'partida' }); }, 60); } }
+// carta fora do banco: a Mesa mostra e manda para a fila (faltas.ts)
+export let FALTAS = $state<{ f: Faltas | null; env: boolean }>({ f: null, env: false });
+function contaFaltas(A: any) {
+  FALTAS.env = false;
+  try { FALTAS.f = A ? faltasDoDeck(A) : null; if (FALTAS.f && FALTAS.f.fora.length + FALTAS.f.parcial.length) mandarFaltas([...FALTAS.f.fora, ...FALTAS.f.parcial]).then(n => { FALTAS.env = n > 0; }); } catch (_) { FALTAS.f = null; }
+}
 function novoDeck(A: any) {
+  contaFaltas(A);
   S.A = A; EU = null; S.res = null; S.rtrocas = null; S.rterra = null; S.erro = ''; S.jogo = null; JG = null; S.jgOn = false; parar();
   S.vm = { k: 'nada' }; S.goTxt = null; S.euTxt = null; S.ver++;
   if (location.hash === '#aovivo') vivoJa();
 }
 document.addEventListener('raiox:deck', (e: any) => novoDeck(e.detail));
-if (window.RAIOX && window.RAIOX.last) S.A = window.RAIOX.last;
+if (window.RAIOX && window.RAIOX.last) { S.A = window.RAIOX.last; contaFaltas(S.A); }
 // a aba Trocas mexe nas trocas marcadas e no 'raiox:vivoTrocas' direto: ao voltar para a Mesa ao vivo, relê
 window.addEventListener('hashchange', () => { if (location.hash !== '#aovivo') parar(); else if (S.A) { S.P.vivoTrocas = store.get('vivoTrocas', '0'); S.ver++; vivoJa(); } });
 dados.then(() => { S.rows = !!ROWS; S.nDecks = DECKS.length; if (location.hash === '#aovivo') vivoJa(); });

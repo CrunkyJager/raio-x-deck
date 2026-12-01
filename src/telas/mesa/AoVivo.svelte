@@ -2,7 +2,7 @@
   // Mesa ao vivo (T49 passo 5): era o painelVivo() do mesa-ui.js. O painel (formato, vida, oponentes, botões) e o
   // #v-mesa, que mostra o que o estado manda: a partida para rever (Replay), a sua vez de jogar (Jogar), a sala do X1
   // ou um aviso. Só desenha S (src/mesa/mesa.svelte.ts) e manda ações.
-  import { S, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl } from '../../mesa/mesa.svelte';
+  import { S, FALTAS, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl } from '../../mesa/mesa.svelte';
   import Replay from './Replay.svelte';
   import Jogar from './Jogar.svelte';
   import { entra } from './cheia.svelte';
@@ -31,6 +31,13 @@
     <button class="btn" id="v-x1" title="X1 contra um amigo, cada um no seu PC: cria um link de sala para mandar a ele" onclick={() => { if (sala) entra(); acao({ tipo: 'x1' }); }}>{sala ? 'Entrar na sala do amigo' : 'Jogar com amigo'}</button>
     <button class="btn primary" id="v-go" disabled={S.goOff} onclick={() => acao({ tipo: 'partida' })}>{S.goTxt ?? (S.jogo ? 'Jogar outra partida' : 'Jogar uma partida')}</button>
   </div>
+  {#if FALTAS.f}{@const F = FALTAS.f}
+    {#if F.fora.length || F.parcial.length}{@const um = F.fora.length === 1}<div class="verdict v-bad" id="v-faltas"><b>{F.completas} de {F.tot}</b> cartas do seu deck jogam completas.{' '}
+      {#if F.fora.length}{um ? 'Esta ainda não está' : `Estas ${F.fora.length} ainda não estão`} no banco do motor e {um ? 'entra' : 'entram'} só com o básico (tipo, custo, força/resistência e palavras-chave como ímpeto e voar), sem as outras habilidades: <b>{F.fora.join(', ')}</b>.{' '}{/if}
+      {#if F.parcial.length}Com parte do texto que o motor ainda não faz: <b>{F.parcial.join(', ')}</b>.{' '}{/if}
+      {#if FALTAS.env}Já mandamos para a fila; quando a ficha entrar no banco, a carta passa a jogar completa.{/if}</div>
+    {:else}<div class="verdict v-good" id="v-faltas">Todas as {F.tot} cartas do seu deck estão no banco do motor e jogam completas.</div>{/if}
+  {/if}
 </section>
 <div id="v-mesa">
   {#if vm.k === 'replay' && S.jogo}
