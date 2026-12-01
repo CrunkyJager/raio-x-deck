@@ -1,0 +1,1 @@
+{"v":2,"n":"City on Fire","id":"41eec4e8-92d3-4f98-9346-3a3e3cc602ce","oracleHash":"c85f72ac","custo":{"g":5,"p":["R","R","R"]},"vm":8,"ci":"R","cores":"R","tipos":["Enchantment"],"kw":[{"k":"convocar"}],"subst":[{"ev":"dano","por":{"ctrl":"voce"},"muda":{"mult":3}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-28.json"}}
