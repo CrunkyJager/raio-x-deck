@@ -24,7 +24,7 @@ function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo =
   Object.assign(e.turno, { n: 2, ativo: 0, primeiro: 0, passo, feito: true, passar: false });
   const por = (j, n, o: any = {}) => {
     const id = e.prox;
-    const obj = { id, n, dono: j, ctrl: j, zona: 'grimorio', ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false };
+    const obj = { id, n, dono: j, ctrl: j, zona: 'grimorio' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false };
     e.objs[id] = obj; e.prox++; e.jogs[j].zonas.grimorio.push(id);
     const z = o.zona || 'campo';
     M.mover(e, id, z, { virada: !!o.virada });

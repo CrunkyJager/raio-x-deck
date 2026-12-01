@@ -1,5 +1,5 @@
 // src/motor/estado/filtros.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Filtro, type Obj } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 
@@ -101,7 +101,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   return true;
 };
 // tipos de criatura (CR 205.3m: subtipos de criatura e de Kindred); metamorfo (702.73a) = todos → 'todos'
-const tiposCriatura = (e, o) => tiposDado(M.dadoDe(e, o));
+const tiposCriatura = (e: Estado, o: Obj) => tiposDado(M.dadoDe(e, o));
 const tiposDado = d => {
   if ((d.kw || []).some(x => x.k === 'metamorfo')) return 'todos';
   return (d.tipos || []).some(t => t === 'Creature' || t === 'Kindred' || t === 'Tribal') ? d.sub || [] : [];
@@ -112,8 +112,8 @@ const comumCom = (a, b) => a === 'todos' ? (b === 'todos' || b.length > 0) : b =
 // criatura com o objeto da vez (Coat of Arms; metamorfo divide todos, 702.73a). No lote a contagem é por assinatura de
 // tipos (mil fichas de Goblin = uma contagem só), descontando a própria depois.
 const TEC = {}, TEC_L = {};
-const ehCriatura = (e, x) => (M.dadoDe(e, x).tipos || []).includes('Creature');
-M.comTipoEmComum = (e, ob) => {
+const ehCriatura = (e: Estado, x) => (M.dadoDe(e, x).tipos || []).includes('Creature');
+M.comTipoEmComum = (e: Estado, ob) => {
   const t = tiposCriatura(e, ob); if (t !== 'todos' && !t.length) return 0;
   let conta = () => e.campo.reduce((n, id) => { const x = e.objs[id]; return n + (ehCriatura(e, x) && comumCom(t, tiposCriatura(e, x)) ? 1 : 0); }, 0);
   let n;
@@ -131,7 +131,7 @@ M.comTipoEmComum = (e, ob) => {
   return n - (ob.zona === 'campo' && ehCriatura(e, ob) ? 1 : 0);
 };
 // tipoEmComum: 'este' (a fonte), 'doEvento' (o objeto do evento: ctx.ev), 'comandante' (os seus) ou um filtro (alguma que bate)
-function tipoEmComum(e, o, ref, ctx) {
+function tipoEmComum(e: Estado, o: Obj, ref, ctx: Ctx) {
   const t = tiposCriatura(e, o); if (t !== 'todos' && !t.length) return false;
   let outros: any[];
   if (ref === 'este') outros = [e.objs[ctx.este]];
@@ -144,17 +144,17 @@ function tipoEmComum(e, o, ref, ctx) {
 // tipo de card em comum (CR 205.2a: Artifact, Creature…; supertipo e subtipo não): 'este' ou um filtro (alguma que bate).
 // Semblance Anvil: "Spells you cast that share a card type with the exiled card"
 const TIPOS_DE_CARD = new Set(['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Tribal', 'Land', 'Planeswalker', 'Sorcery']);
-const tiposCard = (e, x) => (M.dadoDe(e, x).tipos || []).filter(t => TIPOS_DE_CARD.has(t));
-function tipoCartaEmComum(e, o, ref, ctx) {
+const tiposCard = (e: Estado, x) => (M.dadoDe(e, x).tipos || []).filter(t => TIPOS_DE_CARD.has(t));
+function tipoCartaEmComum(e: Estado, o: Obj, ref, ctx: Ctx) {
   const t = tiposCard(e, o); if (!t.length) return false;
   const outros = ref === 'este' ? [e.objs[ctx.este]] : ref && typeof ref === 'object' && M.filtroOk(ref) ? M.objetosQue(e, ref, ctx).filter(x => x.id !== o.id) : null;
   if (!outros) throw new Error('tipoCartaEmComum sem suporte: ' + JSON.stringify(ref));
   return outros.some(x => x && tiposCard(e, x).some(k => t.includes(k)));
 }
 // o tipo de card escolhido ao entrar ("choose a card type", Cloud Key: o.escolha.tipoCarta) ou na resolução (ctx.escolha)
-const tipoCartaEscolhido = (e, ctx) => (ctx.escolha && ctx.escolha.tipoCarta) || ((e.objs[ctx.este] || {}).escolha || {}).tipoCarta || '\u0000';
-const escolhidoDe = (e, ctx) => { if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo; const F = e.objs[ctx.este]; return F && F.escolha && F.escolha.tipo || '\u0000'; };   // op escolher na resolução (ctx.escolha) antes da escolha ao entrar
-const ehEscolhido = (e, o, ctx) => {
+const tipoCartaEscolhido = (e: Estado, ctx: Ctx) => (ctx.escolha && ctx.escolha.tipoCarta) || ((e.objs[ctx.este] || {}).escolha || {}).tipoCarta || '\u0000';
+const escolhidoDe = (e: Estado, ctx: Ctx) => { if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo; const F = e.objs[ctx.este]; return F && F.escolha && F.escolha.tipo || '\u0000'; };   // op escolher na resolução (ctx.escolha) antes da escolha ao entrar
+const ehEscolhido = (e: Estado, o: Obj, ctx: Ctx) => {
   const t = tiposCriatura(e, o);
   if (ctx.escolha && ctx.escolha.tipos) return t === 'todos' || ctx.escolha.tipos.some(v => t.includes(v));   // "a type chosen this way" (Patriarch's Bidding: cada jogador escolhe um)
   const v = escolhidoDe(e, ctx); return v !== '\u0000' && (t === 'todos' || t.includes(v));
@@ -162,7 +162,7 @@ const ehEscolhido = (e, o, ctx) => {
 // T50: o conjunto id:ts dos atacantes fica guardado por lista (C.atk só cresce por push ou vira lista nova no filter):
 // com milhares de Goblins atacando, cada pergunta varria a lista inteira (Shared Animosity contava O(n²) por gatilho)
 const ATK_SET = new WeakMap<any[], { n: number; s: Set<string> }>();
-M.atacando = (e, o) => {
+M.atacando = (e: Estado, o: Obj) => {
   const C = e.turno.combate; if (!C) return false;
   const l = C.atk || []; if (!l.length) return false;
   let c = ATK_SET.get(l);
@@ -171,28 +171,28 @@ M.atacando = (e, o) => {
 };
 // filtro com atacando: true cujas outras chaves (antes dela no M.bate) não leem nada que possa falhar: quem não ataca sai já
 const ATK_CEDO = new WeakMap<object, boolean>();
-const atkCedo = f => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
+const atkCedo = (f: Filtro) => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
   && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
-const quemBate = (e, j, q, voce, ctx: any = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def
+const quemBate = (e: Estado, j: number, q, voce, ctx: any = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def
   : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog) : true;   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano)   // cadaAtual: o jogador da vez no repetirCada
 const compara = (v, c) => typeof c === 'number' ? v === c
   : (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max) && (c.igual === undefined || v === c.igual);
 M.compara = compara;
 // limite que é contagem: {conta:{de:'este', o:'poder'}} = o poder atual da fonte ("power less than this creature's power",
 // Feasting Hobbit: {max: poder do este, soma -1}); outra contagem vai por M.qtd; não sabe → NaN (o filtro não bate)
-const limite = (e, q, ctx) => {
+const limite = (e: Estado, q, ctx: Ctx) => {
   if (typeof q === 'number' || q === undefined) return q;
   const c = M.qn(q).conta, F = ctx && e.objs[ctx.este];
   if (c && c.de === 'este' && (c.o === 'poder' || c.o === 'resist') && Object.keys(c).length === 2)
     return F ? (c.o === 'poder' ? M.poder(e, F) : M.resistencia(e, F)) * (q.mult ?? 1) + (q.soma || 0) : NaN;
   const v = ctx && ctx.lki && M.qtdDe ? M.qtdDe(e, q, ctx) : M.qtd(e, q, ctx); return v === null || v === undefined ? NaN : v;   // dentro de um efeito (lki): qualquer contagem (Kodama: VM do evento)
 };
-const limites = (e, c, ctx) => typeof c === 'number' || (![c.min, c.max, c.igual].some(v => (v && typeof v === 'object') || v === 'X')) ? c   // 'X': o X anunciado (Ruthless Technomancer)
+const limites = (e: Estado, c, ctx: Ctx) => typeof c === 'number' || (![c.min, c.max, c.igual].some(v => (v && typeof v === 'object') || v === 'X')) ? c   // 'X': o X anunciado (Ruthless Technomancer)
   : { min: limite(e, c.min, ctx), max: limite(e, c.max, ctx), igual: limite(e, c.igual, ctx) };
 
 // objetos que batem num filtro (zona padrão: campo)
 // os ids de uma zona (string) na ordem do objetosQue
-M.idsDaZona = (e, z) => z === 'campo' ? e.campo : z === 'pilha' ? e.pilha.filter(id => !e.objs[id].hab)   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
+M.idsDaZona = (e: Estado, z) => z === 'campo' ? e.campo : z === 'pilha' ? e.pilha.filter(id => !e.objs[id].hab)   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
   : e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k]) : j.zonas[z]);
 M.objetosQue = (e, f, ctx) => {
   const z = f.zona || 'campo';
@@ -203,7 +203,7 @@ M.objetosQue = (e, f, ctx) => {
 };
 
 // há pelo menos n objetos no campo que batem? (para no n-ésimo: campo com mil fichas não custa mil)
-M.temPeloMenos = (e, f, ctx, n) => {
+M.temPeloMenos = (e: Estado, f: Filtro, ctx: Ctx, n) => {
   let c = 0;
   for (const id of e.campo) if (M.bate(e, e.objs[id], f, ctx) && ++c >= n) return true;
   return false;
@@ -212,7 +212,7 @@ M.temPeloMenos = (e, f, ctx, n) => {
 // contas de ataque: atacantes = as que estão atacando neste combate (Jazal, Firemane Commando); atacantesEmVoce = as
 // que atacam você ou um planeswalker seu (no combate de agora; fora dele, as deste turno: Faramir); ataquesNoTurno = as
 // que você pôs para atacar neste turno (Alesha, Windbrisk Heights). e.turno.ataques guarda o turno (combate.ts).
-M.contaAtaque = (e, conta, voce) => {
+M.contaAtaque = (e: Estado, conta, voce) => {
   const C = e.turno.combate, hist = (e.turno.ataques || []).filter(r => !r.entrou);   // quem entrou atacando não "atacou" (508.4)
   if (conta === 'atacantes') return C ? C.atk.filter(r => M.emCombate(e, r)).length : 0;
   if (conta === 'atacantesEmVoce') return (C ? C.atk : hist).filter(r => r.def === voce).length;
@@ -237,11 +237,11 @@ M.qtd = (e, q0, ctx: any = {}) => {
 // tipo em montagem (TRAVA.lendoTipo/PARCIAL só mudam tipos), então o valor é o mesmo de qualquer ponto da leitura (deuses de
 // Theros: cada leitura do deus contava o campo inteiro)
 const DEV = {};
-M.devocao = (e, j, cores) => {
+M.devocao = (e: Estado, j: number, cores) => {
   if (LOTE) { let m = LOTE.get(DEV); if (!m) LOTE.set(DEV, m = new Map()); const k = j + ':' + cores; let v = m.get(k); if (v === undefined) m.set(k, v = devocao0(e, j, cores)); return v; }
   return devocao0(e, j, cores);
 };
-function devocao0(e, j, cores) {
+function devocao0(e: Estado, j: number, cores) {
   let n = 0;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
@@ -258,7 +258,7 @@ const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 
 // temIniciativa/completouMasmorra: valores conferidos em masmorras.ts (CR 727, 309.7)
 // ascender (CR 702.131): com uma permanente com ascender (ou a mágica com ascender resolvendo, 702.131a) e 10+ permanentes,
 // o jogador ganha a bênção da cidade e fica com ela para o resto da partida (702.131c). Checado nas ABE e ao ler a condição.
-M.bencao = (e, j, este?) => {
+M.bencao = (e: Estado, j: number, este?) => {
   const J = e.jogs[j]; if (!J || J.bencao) return !!(J && J.bencao);
   const meus = e.campo.filter(id => e.objs[id].ctrl === j);
   if (meus.length < 10) return false;
@@ -312,11 +312,11 @@ M.condicao = (e, se, ctx) => {
   if ((se.temIniciativa !== undefined || se.monarca !== undefined || se.haMonarca !== undefined || se.completouMasmorra !== undefined || se.desceu !== undefined) && !M.condMasmorra(e, se, ctx)) return false;
   if (se.eventoMais !== undefined) {   // "if that player has more cards in hand / lands / life than each other player" (Battle Angels of Tyr): o jogador do evento
     const jj = ctx.ev ? (ctx.ev.jog !== undefined ? ctx.ev.jog : ctx.ev.j) : undefined; if (jj === undefined) return false;
-    const v = j => se.eventoMais === 'mao' ? e.jogs[j].zonas.mao.length : se.eventoMais === 'vida' ? e.jogs[j].vida : e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Land')).length;
+    const v = (j: number) => se.eventoMais === 'mao' ? e.jogs[j].zonas.mao.length : se.eventoMais === 'vida' ? e.jogs[j].vida : e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Land')).length;
     if (se.contra === 'algumOponente' ? !M.vivos(e).some(j => j !== jj && j !== ctx.voce && v(jj) > v(j)) : !M.vivos(e).every(j => j === jj || v(jj) > v(j))) return false;
   }
   if (se.maisTerrenosOponente !== undefined) {   // Land Tax, Loyal Warhound ('algum'); Archaeomancer's Map ('doEvento': quem controla o terreno que entrou)
-    const terr = j => e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && M.temTipo(e, o, 'Land'); }).length, meus = terr(ctx.voce);
+    const terr = (j: number) => e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && M.temTipo(e, o, 'Land'); }).length, meus = terr(ctx.voce);
     if (se.maisTerrenosOponente === 'algum') { if (!M.vivos(e).some(j => j !== ctx.voce && terr(j) > meus)) return false; }
     else { const ev = ctx.ev, ob = ev && ev.id !== undefined ? e.objs[ev.id] : null, j = ob ? ob.ctrl : ev ? ev.j : undefined; if (j === undefined || j === ctx.voce || terr(j) <= meus) return false; }
   }

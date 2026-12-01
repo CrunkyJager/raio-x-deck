@@ -3,3 +3,4 @@
 import type { Motor } from './tipos';
 
 export const M = {} as Motor;
+export type * from './tipos';   // T62: quem importa M pega os tipos na mesma linha

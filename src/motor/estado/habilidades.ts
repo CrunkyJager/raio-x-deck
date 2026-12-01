@@ -1,5 +1,5 @@
 // src/motor/estado/habilidades.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj } from '../nucleo';
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
 import { equiparDe } from './jogo';
@@ -34,7 +34,7 @@ M.kwDe = (e, o) => {
 // e tiram; marcador só dá as de MARC_KW). Por lista de fontes (I.l) a resposta é guardada.
 const KWP = new WeakMap<object, Map<string, boolean>>();
 const kwEm = (l, k) => { if (l) for (const x of l) if (x.k === k) return true; return false; };
-M.kwCamadaPode = (e, k) => {
+M.kwCamadaPode = (e: Estado, k) => {
   const l = fontesCont(e).l; let m = KWP.get(l); if (!m) KWP.set(l, m = new Map());
   let v = m.get(k); if (v === undefined) m.set(k, v = l.some(([, s]) => kwEm(s.kw, k)));
   if (v) return true;
@@ -56,7 +56,7 @@ const KW_MARC = new Set(Object.values(MARC_KW));
 M.kwMarcPode = k => KW_MARC.has(k);
 // "cada card de Sliver na sua mão tem ciclo de Sliver {3}" (Homing Sliver): as camadas só olham o campo, então a
 // palavra-chave de ciclo dada à mão (afeta.zona 'mao') vira a ativada aqui, só para os cards do controlador da fonte
-const cicloNaMao = (e, o) => {
+const cicloNaMao = (e: Estado, o: Obj) => {
   const r: any[] = [];
   for (const [id, s] of fontesCont(e).l) {
     if (!s.afeta || typeof s.afeta !== 'object' || s.afeta.zona !== 'mao' || !(s.kw || []).some(ehCiclo)) continue;
@@ -105,7 +105,7 @@ const selarDe = kw => {
 // afeta 'este' tipo ['Creature'] com o mesmo se (o P/R é o pt da carta, como no Veículo: Wedgelight Rammer).
 const ESTACAO = { custo: { virarOutros: { f: { tipo: ['Creature'] }, qtd: 1 } }, vel: 'feitico', _estacao: true,
   fx: [{ op: 'marcador', em: 'este', tipoMarc: 'charge', qtd: { conta: { de: 'viradas', o: 'poder', junta: 'soma' } } }] };
-M.selada = (e, o) => !!o.selada && o.selada.ts === o.ts && o.selada.t === e.turno.n && o.zona === 'campo';
+M.selada = (e: Estado, o: Obj) => !!o.selada && o.selada.ts === o.ts && o.selada.t === e.turno.n && o.zona === 'campo';
 // eternizar (CR 702.129a): "[custo], exile esta carta do cemitério: crie uma ficha cópia dela, exceto que é uma Zombie
 // 4/4 preta além dos outros tipos e não tem custo de mana. Ative só como feitiço."
 const ETERN = new WeakMap<object, any>();
@@ -126,7 +126,7 @@ const subirDe = l => {
 };
 // reconfigurar (702.151a): "[custo]: anexe a uma criatura alvo sua (outra)" e "[custo]: solte; só se anexada" — como feitiço
 // atacante não bloqueado (509.1h): só existe depois da declaração de bloqueadores, até o fim do combate
-M.naoBloqueada = (e, o) => {
+M.naoBloqueada = (e: Estado, o: Obj) => {
   const C = e.turno.combate, p = e.turno.passo;
   if (!C || (p !== 'bloqueadores' && p !== 'dano')) return false;
   return C.atk.some(a => a.id === o.id && a.ts === o.ts && !a.bloqueado);
@@ -169,7 +169,7 @@ const atvCarta = d => {
 // ganhas por efeito de resolução enquanto no campo (o.ganhos.atv: Urza's Saga) vêm logo depois das da carta: só crescem, k estável
 // darBis (Sliver Gravemother): "each [card] in your graveyard has encore {X}, where X is its mana value" — atv de bis com {vm}
 const BIS_VM = new Map<number, any>();
-const bisDado = (e, o) => {
+const bisDado = (e: Estado, o: Obj) => {
   if (o.zona !== 'cemiterio') return null;
   for (const id of M.indiceCampo(e).est) { const F = e.objs[id]; if (F.ctrl !== o.dono) continue;
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darBis' && s.afeta && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: F.ctrl, este: F.id })) {
@@ -188,7 +188,7 @@ M.atvDe = (e, o) => {
   const c = A.get(o); if (c && c[0] === o.face && c[1] === o.zona) return c[2];
   const l = atvDe0(e, o); A.set(o, [o.face, o.zona, l]); return l;
 };
-const atvDe0 = (e, o) => {
+const atvDe0 = (e: Estado, o: Obj) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
@@ -201,20 +201,20 @@ const atvDe0 = (e, o) => {
   return h.length ? b.concat(h) : b;
 };
 /** alguém no campo dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */
-M.temHabil = e => fontesCont(e).hab;
+M.temHabil = (e: Estado) => fontesCont(e).hab;
 /** habilidades desencadeadas: as da carta e as dadas pelas camadas; quantas são da carta = (dadoDe.gat || []).length.
  *  lote: só os que saíram do campo E dão habilidade (M.loteHabil) — o lote inteiro aqui ficava O(n²) num Blasphemous Act */
-M.loteHabil = (e, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil));
+M.loteHabil = (e: Estado, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil));
 // T49 p4: fontes do campo que dão gatilho (habil.gat), por lista I.l. gatCamadaPode = alguma fonte (do campo, de fora
 // ou "neste turno") pode dar gatilho a o — o mesmo que as camadas olham (sem a condição: na dúvida, sim)
 const GATF = new WeakMap<object, [any, any][]>();
 const daGat = s => !!(s.habil && s.habil.gat && s.habil.gat.length);
-const gatFontes = e => { const FC = fontesCont(e); let l = GATF.get(FC.l); if (!l) GATF.set(FC.l, l = FC.l.filter(([, s]) => daGat(s))); return l; };
+const gatFontes = (e: Estado) => { const FC = fontesCont(e); let l = GATF.get(FC.l); if (!l) GATF.set(FC.l, l = FC.l.filter(([, s]) => daGat(s))); return l; };
 /** a quem as habilidades dadas que são gatilho (habil.gat) podem chegar: [{id, ts}] quando todas as fontes são 'este' ou
  *  'equipada' (Thornbite Staff), null quando alguma pode chegar a qualquer um (filtro, fora do campo, efeito temporário).
  *  Fora dessa lista o gatCamadaPode é falso e o gatDe é só o da carta, que o índice já tem: a varredura de gatilhos de cada
  *  evento não precisa ler o campo inteiro (milhares de Goblins do Krenko com um Thornbite Staff = O(n²) na partida) */
-M.gatAlvos = e => {
+M.gatAlvos = (e: Estado) => {
   if (fontesFora(e).some(([, s]) => daGat(s))) return null;
   if (e.efTemp && e.efTemp.some(t => t.est.some(s => s.modo === 'continuo' && daGat(s)))) return null;
   const r: { id: number; ts: number }[] = [];
@@ -230,7 +230,7 @@ M.gatAlvos = e => {
 // T50: o mesmo para habilidade ativada dada (habil.atv): sem fonte que a dê e afete o, as camadas dariam atv vazio
 const ATVF = new WeakMap<object, [any, any][]>();
 const daAtv = s => !!(s.habil && s.habil.atv && s.habil.atv.length);
-function atvCamadaPode(e, o) {
+function atvCamadaPode(e: Estado, o: Obj) {
   if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
   const FC = fontesCont(e); let l = ATVF.get(FC.l); if (!l) ATVF.set(FC.l, l = FC.l.filter(([, s]) => daAtv(s)));
   for (const [, s] of fontesFora(e)) if (daAtv(s)) return true;
@@ -243,7 +243,7 @@ function atvCamadaPode(e, o) {
   }
   return false;
 }
-function gatCamadaPode(e, o) {
+function gatCamadaPode(e: Estado, o: Obj) {
   if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
   const l = gatFontes(e);
   for (const [, s] of fontesFora(e)) if (daGat(s)) return true;
@@ -256,7 +256,7 @@ function gatCamadaPode(e, o) {
   }
   return false;
 }
-M.gatDe = (e, o, lote?) => {
+M.gatDe = (e: Estado, o: Obj, lote?) => {
   let b = M.dadoDe(e, o).gat || [];
   const sem = (!!o.ganhos || (!!e.jogs[o.ctrl] && !!e.jogs[o.ctrl].anel)) && perdeu(e, o);   // perdeu tudo: ganhos e o Anel contam como mais velhos
   if (o.ganhos && o.ganhos.gatS && !sem) b = b.concat(o.ganhos.gatS);
