@@ -23,7 +23,15 @@ const BASE: Record<string, [number, number]> = {
   'gatilhos.ts': [547, 73],
   'mana.ts': [446, 19],
   'masmorras.ts': [326, 23],
-  'pilha.ts': [1612, 188],
+  'pilha.ts': [412, 64],
+  'pilha/alvos.ts': [115, 7],
+  'pilha/conjurar.ts': [312, 19],
+  'pilha/custos.ts': [165, 24],
+  'pilha/escolher.ts': [154, 14],
+  'pilha/opcoes.ts': [79, 17],
+  'pilha/pagar.ts': [169, 9],
+  'pilha/permissoes.ts': [83, 11],
+  'pilha/prioridade.ts': [178, 24],
   'turno.ts': [386, 23],
 };
 

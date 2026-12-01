@@ -1,0 +1,153 @@
+// src/motor/pilha/escolher.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
+import { M } from '../nucleo';
+import { alvosUsados, alvosUsadosDe } from './alvos';
+import { alvoAtivo } from './opcoes';
+
+// ---------- conjurar (CR 601.2) ----------
+// Ordem da CR: anunciar (move para a pilha), modos, X, alvos, custos. Aqui as escolhas vêm primeiro e a carta só
+// vai para a pilha quando tudo fecha — o resultado é o mesmo (nada do jogo muda entre um passo e outro).
+// cabe(n): o custo ainda fecha com n alvos no total (impostoPorAlvo, CR 601.2f); sem ele, qualquer número.
+// o alvo-jogador i é o primeiro de jogador e o efeito que o usa é bom para quem ganha (Éomer: "target player becomes the monarch")
+// quanto dano o efeito põe no alvo i (op dano em {alvo:i}, quantidade lida agora: o X já foi escolhido) — o agente usa
+// para ver se a criatura morre; sem dano conhecido, nada
+const danoNoAlvo = (e, fx, i, ctx) => {
+  const f = (fx || []).find(f => f && f.op === 'dano' && f.em && f.em.alvo === i && !f.dividir); if (!f) return {};
+  let n; try { n = M.qtd(e, f.qtd, ctx); } catch (_) { return {}; }
+  return Number.isInteger(n) && n > 0 ? { dano: n } : {};
+};
+const paraSi = (fx, alvos, i) => (alvos || []).findIndex(a => a && (a.f === 'jogador' || a.f === 'qualquerAlvo')) === i && (fx || []).some(f => f && f.op === 'virarMonarca' && f.quem === 'alvoJogador');
+// o efeito traz o alvo i de volta (cemitério/exílio → campo ou mão: Marshal's Anthem, reanimar, Raise Dead)? 'voce' = sob o
+// controle de quem conjura (sobControle voce), 'dono' = volta para o dono (campo ou mão dele). O agente então mira a carta que volta
+// para ele em vez da do oponente (agentes.ts, caso 'alvo').
+const trazDeVolta = (fx, alvos, i) => {
+  const a = (alvos || [])[i], z = a && a.f && typeof a.f === 'object' ? a.f.zona : null;
+  if (z !== 'cemiterio' && z !== 'exilio') return null;
+  let r: any = null;
+  const anda = v => { if (r || !v || typeof v !== 'object') return; if (Array.isArray(v)) return v.forEach(anda);
+    if (v.op === 'mover' && v.em && v.em.alvo === i && (v.para === 'campo' || v.para === 'mao')) { r = v.para === 'campo' && v.sobControle === 'voce' ? 'voce' : 'dono'; return; }
+    Object.values(v).forEach(anda); };
+  anda(fx);
+  return r;
+};
+// de que jogador é o alvo: o próprio jogador; permanente = quem controla; carta fora do campo = o dono (Afterlife from the Loam)
+const jogDoAlvo = (e, x) => x.jog !== undefined ? x.jog : e.objs[x.o].zona === 'campo' ? e.objs[x.o].ctrl : e.objs[x.o].dono;
+// mínimo de alvos: 'X' = exatamente X (o X já foi escolhido, 601.2b antes de 601.2c); sem X (viabilidade), 0
+export const minAlvo = (a, ctx?) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min ?? 1;
+// o X não passa do número de alvos possíveis quando são exatamente X
+export const tetoXAlvos = (e, d, ctx, mx) => (d.alvos || []).reduce((m, a) => a && a.min === 'X' ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, mx);
+// X do "Sacrifice X …" com alvo de poder até X: não passa do maior poder entre os alvos possíveis (não sacrifica à toa)
+export const xPorSac = (e, d, ctx, mx) => {
+  const a = (d.alvos || [])[0], pm = a && a.f && a.f.poder && a.f.poder.max === 'X' ? a.f.poder : null;
+  if (!pm) return mx;
+  const os = M.alvosPossiveis(e, a, { ...ctx, x: mx }).filter(t => t.o !== undefined).map(t => M.poder(e, e.objs[t.o]));
+  return os.length ? Math.min(mx, Math.max(0, ...os)) : -1;
+};
+export function escolherAlvos(e, j, d, fx, ctx, ask, cabe?: (n: number) => boolean, opc?: any) {
+  const esc: any[] = [];
+  let total = 0;
+  for (const i of alvosUsadosDe(d, fx)) {
+    if (!alvoAtivo(d.alvos[i], opc)) { esc[i] = []; continue; }     // alvo de outra opção (chute/presente)
+    const a = d.alvos[i], min = minAlvo(a, ctx), max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, ctx)) : a.max ?? 1, lista: any[] = [];   // qtdDe: aceita o X ("up to X targets"; antes dava 0)
+    while (lista.length < max) {
+      let ops = M.alvosPossiveis(e, a, ctx).filter(x => !lista.some(y => mesmo(x, y)) && !(Number.isInteger(a.diferenteDe) && (esc[a.diferenteDe] || []).some(y => mesmo(x, y)))
+        && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o].ctrl))).map(x => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
+      if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); });   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada)
+      if (a.vmTotal !== undefined) { const lim = M.qtd(e, a.vmTotal, ctx) ?? 0, ja = lista.reduce((t, y) => t + (y.o !== undefined ? M.dadoDe(e, e.objs[y.o]).vm || 0 : 0), 0); ops = ops.filter(x => x.o === undefined || ja + (M.dadoDe(e, e.objs[x.o]).vm || 0) <= lim); }   // "total mana value N or less" (601.2c)
+      if (lista.length >= min && cabe && !cabe(total + 1)) ops = [];   // mais um alvo não dá para pagar
+      if (lista.length >= min) ops.unshift({ a: 'pronto' });
+      if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto' && max === Infinity)) break;
+      const r = ask(j, 'alvo', ops, { i, de: ctx.este, ...(paraSi(fx, d.alvos, i) ? { paraSi: true } : {}), ...danoNoAlvo(e, fx, i, ctx), ...(trazDeVolta(fx, d.alvos, i) ? { traz: trazDeVolta(fx, d.alvos, i) } : {}) });
+      if (r.a === 'pronto') break;
+      lista.push(r.jog !== undefined ? { jog: r.jog } : { o: r.o, ts: r.ts }); total++;
+    }
+    esc[i] = lista;
+    if (a.dividir === true && lista.length) dividir(e, j, fx, i, lista, ctx, ask);
+  }
+  return esc;
+}
+M.escolherAlvos = escolherAlvos;
+// CR 601.2d: "distribua N entre…": quem conjura/põe na pilha divide agora, ao menos 1 para cada alvo; a parte fica
+// no alvo escolhido (esc.n). Alvo que ficar ilegal perde a parte (608.2b). N = o qtd do efeito que usa o alvo.
+export function dividir(e, j, fx, i, lista, ctx, ask) {
+  const f = (fx || []).find(x => x.em && x.em.alvo === i), q = f && f.qtd;
+  let resto = typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : 0;
+  for (let k = 0; k < lista.length; k++) {
+    const faltam = lista.length - k - 1, mx = resto - faltam;
+    const n = k === lista.length - 1 ? resto : ask(j, 'dividir', Array.from({ length: Math.max(1, mx) }, (_, v) => ({ a: 'dividir', v: Math.max(1, mx) - v })), { i, k }).v;
+    lista[k].n = n; resto -= n;
+  }
+}
+M.parteDividida = (ctx, f, alvoObj, jog?) => {
+  const ia = f.em && typeof f.em.alvo === 'number' ? f.em.alvo : -1, def = ia >= 0 && (ctx.defAlvos || [])[ia];
+  if (!def || def.dividir !== true) return null;
+  const x = (ctx.alvos[ia] || []).find(a => jog !== undefined ? a.jog === jog : a.o === alvoObj.id);
+  return x ? x.n || 0 : 0;
+};
+// "torna-se alvo" (CR 115.1, 603.2): um evento por objeto escolhido, quando a mágica/habilidade fica na pilha
+M.eventosAlvo = (e, alvos, por) => {
+  const vistos = new Set<any>();
+  for (const l of alvos || []) for (const a of l || []) if (a.o !== undefined && !vistos.has(a.o)) { vistos.add(a.o); M.evento(e, { ev: 'alvoDe', id: a.o, por }); }
+}; M.alvosUsados = fx => alvosUsados(fx);
+const mesmo = (x, y) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
+
+// modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
+function modoViavel(e, j, d, fx) {
+  if (!M.fxSuportado(fx, { topo: false })) return false;
+  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j }, a.min ?? 1)); });
+}
+M.modosViaveis = (e, j, d) => d.fx[0].modos.filter(m => modoViavel(e, j, d, m)).length;
+// custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
+// primeiro (Escalate, 702.120a)
+export const custoModos = (f, modos) => {
+  const es = (f && f.escolhe) || {}; let c: any = {};
+  if (es.custoModos) for (const m of modos) c = M.somaCusto(c, es.custoModos[m] || {});
+  if (es.escalar && modos.length > 1) c = M.somaCusto(c, es.escalar, modos.length - 1);
+  return c;
+};
+M.custoModos = custoModos;
+// cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
+export function escolherModos(e, j, d, f, ask, de?, cabe?: (c: any) => boolean) {
+  const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
+  let max = es.max ?? 1;
+  if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
+  const modos: any[] = [];
+  // "escolha um que não foi escolhido neste turno" (Monument to Endurance): memória por objeto (id+ts, 400.7) e turno
+  const F = es.naoRepeteNoTurno && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
+  const MT = chave ? (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} })) : null;
+  const jaUsados = MT ? MT.usados[chave as string] || [] : [];
+  if (es.pontos) {                                                  // CR 700.2h: "choose up to N {P} worth of modes" (Season of the Burrow): cada
+    const P = es.pontos, rep = new Set(es.repete || []);            // modo custa P[m] patinhas; repete: os modos que podem vir mais de uma vez (700.2d).
+    let resto = es.maxPontos ?? 0;                                  // Modo com alvo que repete é escrito de novo, com alvo próprio (cada vez mira o seu)
+    for (;;) {
+      const ops: any[] = [];
+      if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
+      for (let m = 0; m < n; m++) if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m])) ops.push({ a: 'modo', m });
+      if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
+      const r = ask(j, 'modo', ops, { de, modos: f.modos, pontos: P, resto });
+      if (r.a === 'pronto') break;
+      modos.push(r.m); resto -= P[r.m] ?? 1;
+    }
+    return modos.sort((a, b) => a - b);                             // na ordem impressa (700.2: repetido fica junto)
+  }
+  while (modos.length < Math.min(max, n)) {
+    const ops: any[] = [];
+    if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
+    const temCusto = !!(es.custoModos || es.escalar);
+    for (let m = 0; m < n; m++) if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m]) && (!temCusto || !cabe || cabe(custoModos(f, [...modos, m])))) ops.push({ a: 'modo', m });   // CR 700.2d
+    if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
+    const r = ask(j, 'modo', ops, { de, modos: f.modos });
+    if (r.a === 'pronto') break;
+    modos.push(r.m);
+  }
+  if (MT) MT.usados[chave as string] = jaUsados.concat(modos);
+  return modos.sort((a, b) => a - b);
+}
+// fx efetivo: modal no topo → só os modos escolhidos, em ordem (CR 700.2)
+export const GAT_DOBRA = { ev: 'fase', passo: 'final', fx: [{ op: 'exilar', em: 'anterior' }, { op: 'jogar', em: 'anterior', dura: 'sempre' }] };   // warp: no próximo final, exila; depois pode conjurar do exílio
+export const GAT_REBOTE = { ev: 'fase', passo: 'manutencao', deQuem: 'voce', proximoTurno: true, fx: [{ op: 'jogar', em: 'anterior', gratis: true, talvez: true }] };   // 702.88a
+export const fxEfetivo = (d, fx, modos) => modos && fx.length === 1 && fx[0].op === 'modal' ? modos.flatMap(m => fx[0].modos[m]) : fx;
+M.fxEfetivo = fxEfetivo;
+M.escolherModos = (e, j, d, f, ask, de?) => escolherModos(e, j, d, f, ask, de);
+
+// custo físico com escolha (sacrificar X, descartar)
+// custo adicional com "ou" (Demand Answers): cada opção junta o resto do objeto; só as suportadas e pagáveis agora

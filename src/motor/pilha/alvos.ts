@@ -1,0 +1,114 @@
+// src/motor/pilha/alvos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
+import { M } from '../nucleo';
+
+const ehMagica = o => o.zona === 'pilha' && !o.hab;
+const vivo = (e, j) => !e.jogs[j].saiu;
+
+const TIPOS_ALVO_OBJ = ['Creature', 'Planeswalker', 'Battle'];
+const alcancavel = (e, o, voce) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
+function habBate(e, o, h, ctx) {
+  const ctl = o.pil ? o.pil.ctrl ?? o.ctrl : o.ctrl;
+  if (h.ctrl === 'voce' && ctl !== ctx.voce) return false;
+  if (h.ctrl === 'oponente' && ctl === ctx.voce) return false;
+  if (h.tipo && h.tipo !== (o.hab.gat !== undefined ? 'desencadeada' : 'ativada')) return false;
+  if (!h.fonte) return true;
+  const F = e.objs[o.hab.fonte];
+  if (F && F.ts === o.hab.fonteTs) return M.bate(e, F, { ...h.fonte, zona: F.zona }, ctx);
+  const d = o.hab.ficha || M.carta(o.n) || {};                       // a fonte mudou de zona: os tipos impressos dela
+  return (h.fonte.tipo || []).every(t => (d.tipos || []).includes(t)) && Object.keys(h.fonte).every(k => k === 'tipo');
+}
+M.alvoLegal = (e, a, esc, ctx) => {
+  const f = a.f, voce = ctx.voce;
+  if (esc.jog !== undefined) {
+    if (!vivo(e, esc.jog)) return false;
+    if (M.protegeJog(e, esc.jog, e.objs[ctx.este])) return false;                    // 702.16b: proteção contra tudo, não é alvo
+    if (esc.jog !== voce && M.antimagiaJog(e, esc.jog)) return false;   // 702.11c: jogador com antimagia
+    if (f === 'qualquerAlvo' || f === 'jogador' || a.jog === 'jogador') return true;
+    if (f === 'oponente' || a.jog === 'oponente') return esc.jog !== voce;
+    return false;
+  }
+  const o = e.objs[esc.o];
+  if (!o || o.ts !== esc.ts) return false;                         // mudou de zona: não é mais o mesmo objeto
+  if (f === 'magica') return ehMagica(o);
+  if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
+  if (f === 'magicaOuHab') return o.zona === 'pilha';               // "target spell or ability" (Deflecting Swat)
+  if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
+  if (o.zona === 'campo' && !alcancavel(e, o, voce)) return false;
+  if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
+  if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
+  if (typeof f === 'string') return false;
+  if (o.hab) return false;
+  if (a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
+  const ff = f.zona ? f : { ...f, zona: 'campo' };
+  if (a.ouZona && o.zona === a.ouZona) return M.bate(e, o, { ...f, zona: a.ouZona }, ctx);   // "from the battlefield and/or … from graveyards" (Angel of Serenity)
+  return M.bate(e, o, ff, ctx);
+};
+// só lê: em lote (cada alvoLegal olha palavra-chave/P-R, e com mil fichas a contagem das estáticas pesava)
+M.alvosPossiveis = (e, a, ctx) => M.lote(() => alvosPoss(e, a, ctx));
+function alvosPoss(e, a, ctx) {
+  const r: any[] = [], f = a.f;
+  const jog = f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog;
+  if (jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx)) r.push({ jog: J.i });
+  let ids;
+  if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
+  else if (f === 'qualquerAlvo') ids = e.campo;
+  else if (typeof f === 'string') ids = [];
+  else ids = M.objetosQue(e, f.zona ? f : { ...f, zona: 'campo' }, ctx).map(o => o.id);
+  if (a.ouZona && typeof f === 'object') ids = [...ids, ...M.objetosQue(e, { ...f, zona: a.ouZona }, ctx).map(o => o.id)];
+  if (a.ou && typeof a.ou === 'object') ids = [...new Set([...ids, ...M.objetosQue(e, { zona: 'campo', ...a.ou }, ctx).map(o => o.id)])];
+  for (const id of ids) { const esc = { o: id, ts: e.objs[id].ts }; if (M.alvoLegal(e, a, esc, ctx)) r.push(esc); }
+  return r;
+}
+// há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
+// viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
+M.temAlvos = (e, a, ctx, n) => M.lote(() => {
+  if (n <= 0) return true;
+  const f = a.f;
+  if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
+  let c = 0;
+  if (f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx) && ++c >= n) return true;
+  let ids, ff: any = null;
+  if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
+  else if (f === 'qualquerAlvo') ids = e.campo;
+  else if (typeof f === 'string') return false;
+  else { ff = f.zona ? f : { ...f, zona: 'campo' }; ids = M.idsDaZona(e, ff.zona); }
+  for (const id of ids) {
+    const o = e.objs[id];
+    if (ff && !M.bate(e, o, ff, ctx)) continue;
+    if (M.alvoLegal(e, a, { o: id, ts: o.ts }, ctx) && ++c >= n) return true;
+  }
+  return false;
+});
+// índices de alvo que os efeitos usam (modal: só os modos escolhidos pedem alvo, CR 601.2c)
+const ALVOS_US = new WeakMap<object, number[]>();   // T50: o fx é dado fixo da carta: a lista fica guardada
+export const alvosUsados = fx => {
+  if (!fx || typeof fx !== 'object') return alvosUsados0(fx);
+  let r = ALVOS_US.get(fx); if (!r) ALVOS_US.set(fx, r = alvosUsados0(fx));
+  return r;
+};
+const alvosUsados0 = fx => {
+  const s = new Set<any>();
+  const anda = v => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) { v.forEach(anda); return; }
+    if (typeof v.alvo === 'number') s.add(v.alvo);
+    for (const k in v) if (k !== 'modos' && !(k === 'quando' && v.op === 'reflexo')) {   // o reflexo tem os alvos dele (603.12)
+      // a ficha também tem (as habilidades dela, 111.4), mas o resto do token conta: copiaDe {alvo} (Twinflame, 601.2f)
+      if (k === 'token' && v.op === 'ficha' && v.token && typeof v.token === 'object') { for (const t in v.token) if (!['gat', 'atv', 'est'].includes(t)) anda(v.token[t]); }
+      else anda(v[k]);
+    }
+  };
+  anda(fx);
+  return [...s].sort((a, b) => a - b);
+};
+// quem: 'alvoJogador' ("target player loses 1 life": Blood Artist, Sanguine Bond, Hedron Crab, Liliana) não diz o
+// índice; usa o alvo de jogador declarado (f 'jogador'/'oponente'). Sem isso o alvo nunca era escolhido e o efeito sumia.
+export const alvosUsadosDe = (d, fx) => {
+  const s = new Set<number>(alvosUsados(fx));
+  if (JSON.stringify(fx || []).includes('"alvoJogador"')) (d.alvos || []).forEach((a, i) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
+  return [...s].sort((a, b) => a - b);
+};
+
+// ---------- custos (CR 118, 601.2f–h, 602.2b) ----------
+// campos de topo da carta que o motor lê além dos de sempre (a cobertura pergunta aqui): impostoPorAlvo = CR 601.2f
+M.CARTA_OK = new Set(['impostoPorAlvo', 'conjurarSo']);
