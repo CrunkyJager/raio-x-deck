@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.92.0 — 01/12/2026 · T65 lotes 10–12: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 10: no banco 10 · motor joga 7 (trava Veil of Summer, Wishclaw; falta Necropotence).
+- Lote 11: no banco 10 · motor joga 4 (trava Laboratory Maniac; falta Return the Favor, Mindbreak Trap, Maze of Ith, Basalt Monolith, Saw in Half).
+- Lote 12: no banco 10 · motor joga 6 (trava Darksteel Mutation; falta Thespian's Stage, Tibalt's Trickery, Opposition Agent).
+- **T65 até aqui: no banco 120 · motor joga 87.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.91.1 — 01/12/2026 · contarFuncao único
 Testes: check 0 erros · rede 34 decks + 84 casos idêntica à v0.90.0 · gabarito igual.
 - O `roleCount` das trocas saiu; `trocas.ts` usa o `contarFuncao` da análise (lucas-b3). Sem mudança de resultado.
