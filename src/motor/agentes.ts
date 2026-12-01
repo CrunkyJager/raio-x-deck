@@ -1,5 +1,5 @@
 // src/motor/agentes.ts (T43: migrado de motor2/agentes.js) — agentes simples que respondem às perguntas do núcleo (a IA de verdade é a T21).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar } from './nucleo';
 // tripular (702.122a): quanto custa virar esta para tripular — a que não pode atacar (enjoo, 302.6) quase nada; as outras, o poder
 const custoTripular = (e: Estado, x) => (x.doente && !M.temKw(e, x, 'pressa') ? 0 : 10 + M.poder(e, x)) + M.resistencia(e, x) / 100;
 // vale tripular? só se o Veículo ainda não é criatura, pode atacar (atacar) e o poder dele passa o das que virariam (as baratas primeiro)
@@ -21,7 +21,7 @@ const escolheDragar = (e: Estado, p) => {
   const J = e.jogs[p.j], o = id => e.objs[id];
   const terrasCem = J.zonas.cemiterio.filter(id => M.temTipo(e, o(id), 'Land')).length;
   const plano = e.campo.some(id => o(id).ctrl === p.j && (M.dadoDe(e, o(id)).gat || []).some(g => g.ev === 'moe' || g.ev === 'moeGrupo'));
-  const devolveTerra = d => (d.fx || []).some(f => f.op === 'mover' && f.para === 'mao' && f.de === 'cemiterio')
+  const devolveTerra = (d: Dado) => (d.fx || []).some(f => f.op === 'mover' && f.para === 'mao' && f.de === 'cemiterio')
     && (d.alvos || []).some(a => a.f && a.f.zona === 'cemiterio' && (a.f.tipo || []).includes('Land'));
   let b = 0, bv = 0;
   p.ops.forEach((op, k) => {
@@ -391,7 +391,7 @@ function bloquearBasico(e: Estado, p) {
 // (mais compra); com bônus o caminho curto da Tomb (Oubliette) sobe — ela completa em 3 aventuras.
 const melhorOp = (ops, v) => { let b = 0, bv = -Infinity; ops.forEach((op, i) => { const x = v(op); if (x > bv) { bv = x; b = i; } }); return b; };
 const temCriatura = (e: Estado, j: number, dele) => e.campo.some(id => { const o = e.objs[id]; return (dele ? o.ctrl === j : o.ctrl !== j) && M.temTipo(e, o, 'Creature') && (dele || M.poder(e, o) > 0); });
-function valorFx(e: Estado, j: number, f) {
+function valorFx(e: Estado, j: number, f: Efeito) {
   const J = e.jogs[j], q = typeof f.qtd === 'number' ? f.qtd : 1, nOp = M.vivos(e).filter(x => x !== j).length;
   const meuPonto = J.vida <= 10 ? 1 : 0.2;
   switch (f.op) {

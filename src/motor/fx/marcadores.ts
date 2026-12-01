@@ -1,6 +1,6 @@
 // src/motor/fx/marcadores.ts — biblioteca de efeitos: marcadores: pôr, mover, proliferar, monstruosidade, nível, radiação (CR 122).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
 import { H, ateOk, qtdOk, emOk, objsDe, jogsDe, qtdDe, escolherN, CORES_WUBRG, emparelhaCores } from '../efeitos';
 
 Object.assign(H, {
@@ -9,7 +9,7 @@ Object.assign(H, {
   subirNivel: {
     campos: ['n'],
     ok: f => Number.isInteger(f.n) && f.n >= 2 && f.em === undefined,
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const E = e.objs[ctx.este]; if (!E || E.zona !== 'campo' || (E.nivel || 1) >= f.n) return;
       E.nivel = f.n; e.vCamada = (e.vCamada || 0) + 1;
       M.log(e, E.n, 'sobe para o nível', f.n);
@@ -20,7 +20,7 @@ Object.assign(H, {
   // mudou de zona, é objeto novo e não é mais, 400.7). Ativar de novo não faz nada; "quando fica monstruosa" (701.37b).
   monstruosidade: {
     qtd: q => typeof q === 'number' || qtdOk(q),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const o of objsDe(e, f.em === undefined ? { em: 'este' } : f, ctx)) {
         if (o.zona !== 'campo' || o.monstro === o.ts) continue;
         M.porMarcadores(e, o, '+1/+1', qtdDe(e, f.qtd, ctx)); o.monstro = o.ts;
@@ -35,7 +35,7 @@ Object.assign(H, {
     campos: ['paraObj', 'tipoMarc'],
     qtd: q => qtdOk(q) || ateOk(q) || q === 'tudo',                 // "any number of" = {ate: 'qualquer'}; 'tudo' sem tipoMarc = todos os de cada tipo (do LKI)
     ok: f => f.em !== undefined && (f.qtd !== 'tudo' || (f.em === 'este' && !f.tipoMarc && f.paraObj !== 'escolhida')) && (f.paraObj === 'escolhida' ? f.tipoMarc !== undefined : f.paraObj !== undefined && f.paraObj !== 'escolhida' && emOk(f.paraObj)),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const de = objsDe(e, f, ctx)[0];
       let q = f.qtd === 'tudo' ? 0 : qtdDe(e, f.qtd, ctx);
       if (f.paraObj === 'escolhida') {
@@ -62,7 +62,7 @@ Object.assign(H, {
   marcador: {                                                       // CR 122
     campos: ['tipoMarc', 'tirar', 'f', 'cadaCor'],
     ok: f => (f.cadaCor === undefined || (f.cadaCor === true && !!f.f && !f.tirar)) && (f.f === undefined || (f.em === undefined && f.quem === undefined && M.filtroOk(f.f))),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       if (f.cadaCor) {   // "for each color, put a +1/+1 counter on a Dragon you control of that color" (Call the Spirit Dragons; 105.1): uma escolha por cor
         const cand = M.objetosQue(e, { ...f.f, zona: f.f.zona || 'campo' }, ctx), deCor = c => cand.filter(o => M.bate(e, o, { cor: c }, ctx)).map(o => o.id);
@@ -93,7 +93,7 @@ Object.assign(H, {
   // radiação (CR 729.1): gatilho inerente (masmorras.ts). Moe tantas quantos rad tem; por carta não terreno moída perde 1 de
   // vida e tira 1 rad. "if that player has one or more rad counters" é 603.4: sem rad na resolução, não faz nada.
   radiacao: {
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const j = ctx.voce, J = e.jogs[j], n = (J.marc || {}).rad || 0;
       if (!n || J.saiu) return;
       H.moer.fx(e, { op: 'moer', quem: 'voce', qtd: n }, ctx);
@@ -105,7 +105,7 @@ Object.assign(H, {
     },
   },
   proliferar: {                                                     // CR 701.34: escolhe quantos quiser (permanentes e
-    fx(e: Estado, f, ctx: Ctx, ask) {                                            // jogadores com marcador); +1 de cada tipo que já tem
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {                                            // jogadores com marcador); +1 de cada tipo que já tem
       for (const j of jogsDe(e, f, ctx)) {
         const temMarc = (o: Obj) => Object.values<any>(o.marc).some(n => n > 0);
         const cand: any[] = e.campo.filter(id => temMarc(e.objs[id])).map(id => ({ a: 'proliferar', id }));

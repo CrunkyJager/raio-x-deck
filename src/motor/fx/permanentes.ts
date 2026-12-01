@@ -1,6 +1,6 @@
 // src/motor/fx/permanentes.ts — biblioteca de efeitos: mudar permanentes: modificar, controle, animar, fichas, cópia, virar, transformar, anexar (CR 613, 701, 111).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
 import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, tipoSubst, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, tempEstOk, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
 
@@ -22,7 +22,7 @@ Object.assign(H, {
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw)
       && (f.est || []).every(s => s.afeta === 'este' && (s.modo === 'deveBloquear' ? Object.keys(s).every(k => ['modo', 'afeta', 'atacante', 'voceEscolhe'].includes(k)) && (s.atacante === undefined || s.atacante === 'doEvento')
         : EST_REGRA.includes(s.modo) && Object.keys(s).every(k => ['modo', 'afeta'].includes(k))))),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       if (f.habilDe !== undefined) {   // "gains all activated abilities of target creature until end of turn" (Quicksilver Elemental): as que o alvo tem agora
         const ia = f.habilDe.alvo, a = (ctx.alvos[ia] || [])[0], T = a && !(ctx.ilegal && ctx.ilegal[ia + ':0']) ? e.objs[a.o] : null, F = e.objs[ctx.este];
         if (!T || T.zona !== 'campo' || !F || F.zona !== 'campo') return;
@@ -75,7 +75,7 @@ Object.assign(H, {
     qtd: q => q === undefined,
     ok: f => (f.quem === undefined || f.quem === 'voce') && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
       && !!f.em && (typeof f.em.alvo === 'number' || (!!f.em.todos && M.filtroOk(f.em.todos))),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
       if (!os.length || (f.dura === 'enquantoNoCampo' && !fonte)) return;
@@ -90,7 +90,7 @@ Object.assign(H, {
     campos: ['novoTipo'],
     qtd: q => q === undefined,
     ok: f => typeof f.novoTipo === 'string' && !!f.em && typeof f.em.alvo === 'number' && (f.quem === undefined || f.quem === 'voce'),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       for (const o of objsDe(e, f, ctx).filter(x => x.zona === 'campo')) {
         const ops = M.tiposNoTexto(e, o).filter(t => t !== f.novoTipo).map(v => ({ a: 'tipo', v }));
         if (!ops.length) continue;                                     // nenhuma palavra de tipo de criatura: trocar não muda nada
@@ -110,7 +110,7 @@ Object.assign(H, {
       && (!f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
         && (!(f.est || []).length || (!(f.subst || []).length && f.est.every(s => s.modo === 'conjurarComLampejo')))))   // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
       && (f.gat || []).every(g => (f.em === undefined || (typeof f.em === 'object' && !!g.quem && g.quem.lembrada === true)) && M.gatOk(g) && !(g.quem && g.quem.este)),   // em alvo + quem lembrada: "sempre que uma delas…" (Tamiyo +1)
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const F = e.objs[ctx.este], este = F && F.zona === 'campo' && (!ctx.lki.este || F.ts === ctx.lki.este.ts) ? { id: F.id, ts: F.ts } : null;
       const ids = f.em === undefined ? null : objsDe(e, f, ctx).map(o => ({ id: o.id, ts: o.ts }));
       if (ids && !ids.length) return;                                // alvo ilegal: nada a afetar (608.2b)
@@ -134,7 +134,7 @@ Object.assign(H, {
     ok: f => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0)) && (f.habil === undefined || (f.dura === 'fimDoTurno' && !!f.habil && Object.keys(f.habil).every(k => k === 'gat') && Array.isArray(f.habil.gat) && f.habil.gat.every(g => M.gatOk(g)))) && (f.dura === 'fimDoTurno' || f.dura === 'sempre' || (f.dura === 'enquantoNoCampo' && !f.habil)) && (f.p === undefined) === (f.r === undefined)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw) && M.kwListaOk(f.tiraKw) && (f.todosTipos === undefined || f.todosTipos === true)
       && (f.p !== undefined || (f.tipos || []).length > 0 || (f.sub || []).length > 0 || (f.kw || []).length > 0 || (f.tiraKw || []).length > 0),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
       const F0 = e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? e.objs[ctx.este] : null;
       if (f.dura === 'enquantoNoCampo' && !F0) return;                  // a fonte já saiu: a duração acabou antes de começar (611.2b)
@@ -155,7 +155,7 @@ Object.assign(H, {
   // são exiladas no fim do combate (gatilho atrasado). Pergunta tudo antes de mexer (o processo roda de novo a cada pergunta).
   miriade: {
     ok: () => false,                                                // só o gatilho da palavra-chave (gatilhos.ts)
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const o = e.objs[ctx.este], C = e.turno.combate; if (!o || o.zona !== 'campo' || !C) return;
       const a = C.atk.find(x => x.id === o.id), def = a ? a.def : undefined;
       const quem = M.vivos(e).filter(j => j !== ctx.voce && j !== def)
@@ -172,7 +172,7 @@ Object.assign(H, {
   // outra têm de estar no campo, ser criaturas suas e sem par (702.95b: senão nada); em 'doEvento' = a que entrou, senão escolhe.
   parear: {
     ok: f => f.em === undefined || f.em === 'doEvento',
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const F = e.objs[ctx.este], j = ctx.voce;
       const livre = (o: Obj) => !!o && o.zona === 'campo' && o.ctrl === j && M.temTipo(e, o, 'Creature') && !M.parDe(e, o);
       if (!livre(F) || (ctx.lki && ctx.lki.este && F.ts !== ctx.lki.este.ts)) return;
@@ -191,7 +191,7 @@ Object.assign(H, {
     campos: ['fonte', 'mantemNome', 'mantemGat', 'super', 'dura'],
     ok: f => f.em === 'este' && f.fonte !== undefined && emOk(f.fonte) && (f.dura === undefined || f.dura === 'fimDoTurno')
       && (f.super === undefined || (Array.isArray(f.super) && f.super.every(x => typeof x === 'string'))),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const O = e.objs[ctx.este];
       if (!O || O.zona !== 'campo' || (ctx.lki && ctx.lki.este && O.ts !== ctx.lki.este.ts)) return;
       const S = objsDe(e, { em: f.fonte }, ctx).find(x => x.zona === 'campo' && x.id !== O.id);
@@ -209,7 +209,7 @@ Object.assign(H, {
     campos: ['token', 'virada', 'atacando', 'porJogadorAtacado', 'bloqueando'],
     ok: f => (!f.token || !Array.isArray(f.token.pt) || f.token.pt.every(x => typeof x === 'number' || qtdOk(x))) && ((f.porJogadorAtacado === undefined || (f.porJogadorAtacado === true && f.atacando === true)) && (f.atacando === undefined || (f.atacando === true && f.virada === true)) && !f.token || f.token.copiaDe === undefined || f.token.copiaDe === 'doEvento' || f.token.copiaDe === 'este' || f.token.copiaDe === 'sacrificada' || f.token.copiaDe === 'equipada' || (f.token.copiaDe === 'cadaAtual' && dentroObj > 0) || (typeof f.token.copiaDe === 'object' && (typeof f.token.copiaDe.alvo === 'number' || (!!f.token.copiaDe.um && Object.keys(f.token.copiaDe).length === 1 && M.filtroOk(f.token.copiaDe.um)))))
       && (!f.token || !f.token.gat || f.token.gat.every(g => M.gatOk(g))),   // a habilidade desencadeada da ficha também tem que ser lida (Munitions, Elemental do Wildfire Awakener)
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); ctx.criadas = [];
       let tok = f.token && f.token.copiaDe !== undefined ? copiaDe(e, f.token, ctx) : f.token;
       if (!tok) return;
@@ -236,7 +236,7 @@ Object.assign(H, {
   amassar: {
     campos: ['sub'],
     ok: f => (f.quem === undefined || f.quem === 'voce') && Array.isArray(f.sub) && f.sub.length <= 1 && f.sub.every(x => typeof x === 'string') && f.em === undefined,
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const q = qtdDe(e, f.qtd, ctx), j = ctx.voce, sub = (f.sub || [])[0];
       const armadas = () => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.temTipo(e, o, 'Creature') && (t => t === 'todos' || t.includes('Army'))(M.tiposCriatura(e, o)));
       if (!armadas().length) M.criarFichas(e, j, { tipos: ['Creature'], sub: sub ? [sub, 'Army'] : ['Army'], cores: 'B', pt: [0, 0] }, 1);
@@ -253,7 +253,7 @@ Object.assign(H, {
   fundir: {
     campos: ['f', 'virada', 'atacando'],
     ok: f => !!f.f && M.filtroOk(f.f) && f.em === undefined,
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const F = e.objs[ctx.este], j = ctx.voce;
       if (!F || F.zona !== 'campo' || F.ctrl !== j || F.dono !== j || M.formaDe(e, F) !== 'fundir' || F.ficha) return;
       const P = M.objetosQue(e, f.f, ctx).find(o => o.id !== F.id && o.ctrl === j && o.dono === j && !o.ficha); if (!P) return;
@@ -266,7 +266,7 @@ Object.assign(H, {
   },
   // popular (CR 701.36a): escolha uma ficha de criatura que você controla e crie uma ficha que é cópia dela (sem ficha: nada, 701.36b)
   popular: {
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       for (const j of jogsDe(e, f, ctx)) {
         const cand = M.objetosQue(e, { tipo: ['Creature'], ficha: true, ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).map(o => o.id);
         if (!cand.length) continue;
@@ -285,7 +285,7 @@ Object.assign(H, {
     campos: ['naoDesvira', 'soNaoDesvira'],
     qtd: q => q === undefined || (ateOk(q) && q.ate !== 'X'),
     ok: f => (!f.soNaoDesvira || f.naoDesvira === true) && (f.qtd === undefined || !f.naoDesvira),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       if (f.qtd !== undefined) { const os = escolherAte(e, f, ctx, ask, 'virar', o => !o.virada); for (const o of os) M.virarObj(e, o); ctx.resultado = os.length; return; }
       for (const o of objsDe(e, f, ctx)) { if (!f.soNaoDesvira) M.virarObj(e, o); if (f.naoDesvira) o.naoDesv = o.ts; }
     },
@@ -294,7 +294,7 @@ Object.assign(H, {
   // Só carta de dupla face (701.27d), nunca para uma face de instantânea/feitiço (701.27e), e a habilidade da própria
   // permanente só transforma se ela não transformou desde que a habilidade foi para a pilha (701.27g).
   transformar: {
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const o of objsDe(e, f, ctx)) {
         const c = o.ficha ? null : M.carta(o.n);
         if (!c || c.forma !== 'duplaFace' || !c.faces) continue;
@@ -310,7 +310,7 @@ Object.assign(H, {
   },
   desvirar: {
     qtd: q => q === undefined || ateOk(q),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let os = objsDe(e, f, ctx);
       if (f.qtd !== undefined) {
         const cand = os.filter(o => o.virada).sort((a, b) => (a.ctrl === ctx.voce ? 0 : 1) - (b.ctrl === ctx.voce ? 0 : 1)).map(o => o.id);
@@ -330,7 +330,7 @@ Object.assign(H, {
     campos: ['f', 'presaA'],
     ok: f => f.em !== undefined ? f.f === undefined && f.presaA === undefined
       : !!f.presaA && typeof f.presaA === 'object' && M.filtroOk(f.presaA) && (f.qtd === undefined || f.qtd === 1),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const preso = (o: Obj) => o.zona === 'campo' && !!M.anexadoA(e, o);
       let os = f.em !== undefined ? objsDe(e, f, ctx).filter(preso)
         : M.objetosQue(e, { ...(f.f || { sub: ['Equipment'] }), zona: 'campo' }, ctx).filter(o => preso(o) && M.bate(e, M.anexadoA(e, o), { ...f.presaA, zona: 'campo' }, ctx));
@@ -345,7 +345,7 @@ Object.assign(H, {
   anexar: {
     campos: ['a', 'reconf'],
     ok: f => f.em !== undefined && emOk(f.a) && f.a !== undefined && (f.a === 'este' || f.a === 'criadas' || f.a === 'doEvento' || typeof f.a.alvo === 'number'),   // criadas: arma viva (702.92a); doEvento: a criatura que entrou/voltou (Hero's Blade, Nim Deathmantle)
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const t = objsDe(e, { em: f.a }, ctx).find(o => o.zona === 'campo'); if (!t) return;
       for (const o of objsDe(e, f, ctx)) {
         if (o.zona !== 'campo' || o.id === t.id) continue;
@@ -360,7 +360,7 @@ Object.assign(H, {
     },
   },
   fabricar: {                                                       // CR 702.123a: N marcadores +1/+1 nela, ou N Servos 1/1
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx), o = e.objs[ctx.este];
       const nela = o && o.zona === 'campo' && (!ctx.lki.este || o.ts === ctx.lki.este.ts);   // saiu: só as fichas
       const r = nela ? ask(ctx.voce, 'fabricar', [{ a: 'marcadores', q }, { a: 'fichas', q }], {}) : { a: 'fichas' };

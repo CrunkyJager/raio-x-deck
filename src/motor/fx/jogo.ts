@@ -1,13 +1,13 @@
 // src/motor/fx/jogo.ts — biblioteca de efeitos: dano, vida, mana, combate, turnos extras e mecânicas de jogo (CR 120, 119, 106, 500, 506).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
 import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
 
 Object.assign(H, {
   dano: {
     campos: ['fonte'],
     ok: f => f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
-    fx(e: Estado, f, ctx: Ctx) {                                                 // CR 120
+    fx(e: Estado, f: Efeito, ctx: Ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que
       // ficou ilegal não devolve a parte aos outros (CR 608.2b)
@@ -32,7 +32,7 @@ Object.assign(H, {
   lutar: {
     campos: ['com'],
     ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com),
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const A = objsDe(e, f, ctx)[0], B = objsDe(e, { em: f.com }, ctx)[0];
       if (!A || !B || A.zona !== 'campo' || B.zona !== 'campo' || !M.temTipo(e, A, 'Creature') || !M.temTipo(e, B, 'Creature')) return;
       const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
@@ -47,7 +47,7 @@ Object.assign(H, {
   // incitar (CR 701.38a): até o próximo turno de quem incitou, a criatura ataca em cada combate se puder e ataca um
   // jogador que não seja quem a incitou, se puder (701.38b; combate.ts PROC.atacar). Vários incitadores somam (701.38c).
   incitar: {
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo' && M.temTipo(e, o, 'Creature')); if (!os.length) return;
       (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [{ modo: 'deveAtacar' }, { modo: 'incitado' }], este: null, ids: os.map(o => ({ id: o.id, ts: o.ts })), fim: ctx.voce, ts: ++e.ts });
       M.log(e, e.jogs[ctx.voce].nome, 'incita', os.map(o => o.n).join(', '));
@@ -56,13 +56,13 @@ Object.assign(H, {
   // velocidade (702.179d): o gatilho de velocidade resolve; "se for menor que 4" de novo ao resolver (603.4)
   velocidade: {
     ok: () => false,                                                // só o gatilho que o motor cria (M.subirVelocidade)
-    fx(e: Estado, f, ctx: Ctx) { const P = e.jogs[ctx.voce]; if (!P || !P.vel || P.vel >= 4) return; P.vel++; M.log(e, P.nome, 'velocidade', P.vel); },
+    fx(e: Estado, f: Efeito, ctx: Ctx) { const P = e.jogs[ctx.voce]; if (!P || !P.vel || P.vel >= 4) return; P.vel++; M.log(e, P.nome, 'velocidade', P.vel); },
   },
   // resguardo (702.21a): o gatilho anula a mágica/habilidade que mirou, a menos que quem a controla pague
   resguardo: {
     campos: ['custo'],
     ok: () => false,                                                // só o gatilho que o motor cria (gatilhos.ts)
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const P = ctx.ev && e.objs[ctx.ev.por]; if (!P || P.zona !== 'pilha') return;
       if (pagouParaImpedir(e, { op: 'resguardo', aMenosQue: { quem: 'doEvento', custo: f.custo } }, ctx, ask)) return;
       M.log(e, P.n, 'anulada pelo resguardo'); M.anular(e, P.id);
@@ -72,7 +72,7 @@ Object.assign(H, {
   mana: {
     campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
     ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
@@ -121,10 +121,10 @@ Object.assign(H, {
   // CR 719.3: "To solve — [condição]" = no começo do seu passo final, se a condição vale, este Caso fica resolvido
   resolverCaso: {
     ok: f => f.em === undefined && f.quem === undefined,
-    fx(e: Estado, f, ctx: Ctx) { const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo' || o.solved === o.ts) return; o.solved = o.ts; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'resolvido'); },
+    fx(e: Estado, f: Efeito, ctx: Ctx) { const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo' || o.solved === o.ts) return; o.solved = o.ts; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'resolvido'); },
   },
   tentarAnel: {
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       for (const j of jogsDe(e, f, ctx)) {
         const J = e.jogs[j], A = J.anel = { n: ((J.anel && J.anel.n) || 0) + 1, p: J.anel ? J.anel.p : null };
         const cand = M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).map(o => o.id);
@@ -139,7 +139,7 @@ Object.assign(H, {
   // CR 506.4: tira do combate (Reconnaissance): deixa de ser atacante/bloqueadora; quem ela bloqueava continua bloqueado (509.1h)
   tirarDoCombate: {
     ok: f => f.em !== undefined && f.quem === undefined,
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const C = e.turno.combate; if (!C) return;
       const os = objsDe(e, f, ctx).filter(o => C.atk.some(r => r.id === o.id) || C.atk.some(r => r.bloq.some(b => b.id === o.id)));
       ctx.movidos = movidos(e, os.map(o => o.id));                  // em 'anterior': as que saíram do combate ("and untap them", Illusionist's Gambit)
@@ -153,7 +153,7 @@ Object.assign(H, {
   // "this creature assigns no combat damage this combat" (Master of Cruelties): combate.ts pula o atacante no dano (C.semDano)
   semDanoCombate: {
     ok: f => f.quem === undefined,
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const C = e.turno.combate; if (!C) return;
       for (const o of objsDe(e, f, ctx)) { C.semDano = C.semDano || {}; C.semDano[o.id] = o.ts; }
     },
@@ -162,7 +162,7 @@ Object.assign(H, {
   // Aura só no que o encantar permite (303.4a); preso ao mesmo objeto = nada acontece (701.3b).
   // ninjutsu (702.49c): a carta, se ainda estiver na mão, entra virada e atacando quem o devolvido atacava (sem declarar: não dispara "ataca")
   ninjutsu: {
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const o = e.objs[ctx.este], it = e.objs[ctx.item], alvo = it && it.pil && it.pil.ninja;
       if (!o || o.zona !== 'mao' || !alvo) return;
       const p = M.decidirEntrada(e, o.id, ctx.voce, { virada: true }, ask);
@@ -172,13 +172,13 @@ Object.assign(H, {
   },
   turnoExtra: {                                                     // CR 500.7: "take an extra turn after this one" (Timestream Navigator, Time Sieve)
     qtd: q => q === undefined || Number.isInteger(q),
-    fx(e: Estado, f, ctx: Ctx) { const q = f.qtd === undefined ? 1 : f.qtd; for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < q; i++) { (e.turnosExtra || (e.turnosExtra = [])).push(j); M.log(e, e.jogs[j].nome, 'terá um turno extra'); } },
+    fx(e: Estado, f: Efeito, ctx: Ctx) { const q = f.qtd === undefined ? 1 : f.qtd; for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < q; i++) { (e.turnosExtra || (e.turnosExtra = [])).push(j); M.log(e, e.jogs[j].nome, 'terá um turno extra'); } },
   },
   faseExtra: {                                                      // CR 500.8: "after this phase, there is an additional combat phase [followed by an additional main phase]"
     campos: ['fase'],
     qtd: q => q === undefined,
     ok: f => f.fase === 'combate' || f.fase === 'principal',
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       ctx._faseX = ctx._faseX || ++e.ts;                              // o mesmo efeito põe as fases em ordem (combate, depois principal)
       M.faseExtra(e, f.fase, ctx._faseX);
       M.log(e, 'fase extra depois desta:', f.fase);

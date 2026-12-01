@@ -1,6 +1,6 @@
 // src/motor/pilha.ts (T43: migrado de motor2/pilha.js) — prioridade (CR 117), pilha (CR 405), alvos (CR 115), conjurar (CR 601), ativar (CR 602),
 // resolver (CR 608: alvo ilegal 608.2b, informação guardada 608.2h) e o "processo com perguntas" que eles usam.
-import { M, type Ctx, type Estado, type Obj, type Perguntar, type Responder } from './nucleo';
+import { M, type Alvo, type Ctx, type Estado, type Estatica, type Obj, type Perguntar, type Responder } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { candSac, maxX, plano } from './pilha/custos';
@@ -41,7 +41,7 @@ M.temKw = (e, o, k) => {
 };
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
-const lampejoOk = (e: Estado, j: number, o: Obj, s, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
+const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
 M.lampejoDado = (e: Estado, j: number, o: Obj) => {
   if (M.memo) {                                                       // T50: na lista de opções, as fontes de lampejo de j uma vez só
     const mk = 'lj' + j; let L = M.memo[mk];
@@ -65,7 +65,7 @@ M.velFeitico = (e: Estado, j: number) => j === e.turno.ativo && PRINCIPAL.has(e.
 
 // ---------- alvos (CR 115) ----------
 // escolha de alvo: {o: id, ts} (objeto) ou {jog: j}. O ts prende o objeto: mudou de zona → objeto novo (CR 400.7)
-M.alvoSuportado = a => {
+M.alvoSuportado = (a: Alvo) => {
   const f = a.f;
   if (a.min !== undefined && !Number.isInteger(a.min) && a.min !== 'X') return false;   // 'X': "return X target cards" (exatamente X, Shigeki; 601.2c)
   if (a.dividir && a.dividir !== 'igual' && a.dividir !== true) return false;   // 'igual' = Fireball; true = à escolha ao pôr na pilha (601.2d)

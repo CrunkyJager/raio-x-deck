@@ -1,5 +1,5 @@
 // src/motor/estado/habilidades.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
 import { equiparDe } from './jogo';
@@ -154,7 +154,7 @@ const reconfDe = kw => {
     { custo: { mana: kw.custo || {} }, vel: 'feitico', _soltar: true, fx: [{ op: 'soltar', em: 'este' }] }]));
   return a;
 };
-const atvCarta = d => {
+const atvCarta = (d: Dado) => {
   let l = ATV_CARTA.get(d);
   if (!l) {
     const rc = (d.kw || []).filter(x => x.k === 'reconfigurar' && x.custo).flatMap(reconfDe);
@@ -208,7 +208,7 @@ M.loteHabil = (e: Estado, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est 
 // T49 p4: fontes do campo que dão gatilho (habil.gat), por lista I.l. gatCamadaPode = alguma fonte (do campo, de fora
 // ou "neste turno") pode dar gatilho a o — o mesmo que as camadas olham (sem a condição: na dúvida, sim)
 const GATF = new WeakMap<object, [any, any][]>();
-const daGat = s => !!(s.habil && s.habil.gat && s.habil.gat.length);
+const daGat = (s: Estatica) => !!(s.habil && s.habil.gat && s.habil.gat.length);
 const gatFontes = (e: Estado) => { const FC = fontesCont(e); let l = GATF.get(FC.l); if (!l) GATF.set(FC.l, l = FC.l.filter(([, s]) => daGat(s))); return l; };
 /** a quem as habilidades dadas que são gatilho (habil.gat) podem chegar: [{id, ts}] quando todas as fontes são 'este' ou
  *  'equipada' (Thornbite Staff), null quando alguma pode chegar a qualquer um (filtro, fora do campo, efeito temporário).
@@ -229,7 +229,7 @@ M.gatAlvos = (e: Estado) => {
 };
 // T50: o mesmo para habilidade ativada dada (habil.atv): sem fonte que a dê e afete o, as camadas dariam atv vazio
 const ATVF = new WeakMap<object, [any, any][]>();
-const daAtv = s => !!(s.habil && s.habil.atv && s.habil.atv.length);
+const daAtv = (s: Estatica) => !!(s.habil && s.habil.atv && s.habil.atv.length);
 function atvCamadaPode(e: Estado, o: Obj) {
   if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
   const FC = fontesCont(e); let l = ATVF.get(FC.l); if (!l) ATVF.set(FC.l, l = FC.l.filter(([, s]) => daAtv(s)));

@@ -1,5 +1,5 @@
 // src/motor/pilha/alvos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Alvo, type Ctx, type Dado, type Estado, type Obj, type Perguntar } from '../nucleo';
 
 const ehMagica = (o: Obj) => o.zona === 'pilha' && !o.hab;
 const vivo = (e: Estado, j: number) => !e.jogs[j].saiu;
@@ -17,7 +17,7 @@ function habBate(e: Estado, o: Obj, h, ctx: Ctx) {
   const d = o.hab.ficha || M.carta(o.n) || {};                       // a fonte mudou de zona: os tipos impressos dela
   return (h.fonte.tipo || []).every(t => (d.tipos || []).includes(t)) && Object.keys(h.fonte).every(k => k === 'tipo');
 }
-M.alvoLegal = (e: Estado, a, esc, ctx: Ctx) => {
+M.alvoLegal = (e: Estado, a: Alvo, esc, ctx: Ctx) => {
   const f = a.f, voce = ctx.voce;
   if (esc.jog !== undefined) {
     if (!vivo(e, esc.jog)) return false;
@@ -44,8 +44,8 @@ M.alvoLegal = (e: Estado, a, esc, ctx: Ctx) => {
   return M.bate(e, o, ff, ctx);
 };
 // só lê: em lote (cada alvoLegal olha palavra-chave/P-R, e com mil fichas a contagem das estáticas pesava)
-M.alvosPossiveis = (e: Estado, a, ctx: Ctx) => M.lote(() => alvosPoss(e, a, ctx));
-function alvosPoss(e: Estado, a, ctx: Ctx) {
+M.alvosPossiveis = (e: Estado, a: Alvo, ctx: Ctx) => M.lote(() => alvosPoss(e, a, ctx));
+function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
   const r: any[] = [], f = a.f;
   const jog = f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog;
   if (jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx)) r.push({ jog: J.i });
@@ -61,7 +61,7 @@ function alvosPoss(e: Estado, a, ctx: Ctx) {
 }
 // há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
 // viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
-M.temAlvos = (e: Estado, a, ctx: Ctx, n) => M.lote(() => {
+M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n) => M.lote(() => {
   if (n <= 0) return true;
   const f = a.f;
   if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
@@ -103,7 +103,7 @@ const alvosUsados0 = fx => {
 };
 // quem: 'alvoJogador' ("target player loses 1 life": Blood Artist, Sanguine Bond, Hedron Crab, Liliana) não diz o
 // índice; usa o alvo de jogador declarado (f 'jogador'/'oponente'). Sem isso o alvo nunca era escolhido e o efeito sumia.
-export const alvosUsadosDe = (d, fx) => {
+export const alvosUsadosDe = (d: Dado, fx) => {
   const s = new Set<number>(alvosUsados(fx));
   if (JSON.stringify(fx || []).includes('"alvoJogador"')) (d.alvos || []).forEach((a, i) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
   return [...s].sort((a, b) => a - b);

@@ -1,6 +1,6 @@
 // src/motor/mana.ts (T43: migrado de motor2/mana.js) — reserva de mana (CR 106), habilidades de mana (CR 605), pagar custos (CR 601.2g–h, 107.4),
 // imposto do comandante (CR 903.8) e o plano automático de quais fontes virar.
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Ativada, type Ctx, type Custo, type Estado, type Estatica, type Obj, type Perguntar } from './nucleo';
 
 const CORES = M.CORES, TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
 
@@ -126,10 +126,10 @@ M.pacotesDe = (e: Estado, o: Obj, atv, ctx: any = {}) => {
 // virarOutros na mana (Baylen: "vire duas fichas desviradas"): sem pergunta (605.3, mana não usa a pilha); só conta quem
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros']);
-M.custoManaOk = c => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || c.sacrificar === 'este') && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
-const virMana = (e: Estado, o: Obj, c) => M.candVir(e, o.ctrl, c, o.id).filter(x => !M.atvDe(e, x).some(a => a.deMana))
+M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || c.sacrificar === 'este') && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
+const virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter(x => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a, b) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
-M.podeCustoAtv = (e: Estado, o: Obj, c) => {
+M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (!M.custoManaOk(c)) return false;
   if (c.virar && (o.virada || M.enjooAtv(e, o))) return false;   // CR 302.6, 702.10
   if (c.vida && (typeof c.vida !== 'number' || e.jogs[o.ctrl].vida < c.vida || M.vidaFixa(e, o.ctrl))) return false; // CR 119.4, 119.8
@@ -137,7 +137,7 @@ M.podeCustoAtv = (e: Estado, o: Obj, c) => {
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
   return true;
 };
-const pagarCustoAtv = (e: Estado, o: Obj, c) => {
+const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.virarObj(e, x);
   if (c.virar) M.virarObj(e, o);
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
@@ -147,7 +147,7 @@ const pagarCustoAtv = (e: Estado, o: Obj, c) => {
 
 // habilidades de mana disponíveis de um jogador: [{id, k, pacotes}]
 // a habilidade de mana tem parte restrita (f.so)? só ela muda com o 'para' (pacotesDe); o resto é igual para toda mágica
-const temSo = a => (a.fx || []).some(f => f.op === 'mana' && f.so);
+const temSo = (a: Ativada) => (a.fx || []).some(f => f.op === 'mana' && f.so);
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id : '');
   if (mk && M.memo[mk]) return M.memo[mk];
@@ -313,7 +313,7 @@ M.pagarDaReserva = (reserva, custo, { x = 0, vidaDisp = 0 }: any = {}) => {
 
 // imposto do comandante (CR 903.8): +{2} por vez que já foi conjurado da zona de comando
 // custo + vezes × extra (só a parte de mana: genérico g e símbolos p)
-M.somaCusto = (c, extra, vezes = 1) => {
+M.somaCusto = (c: Custo, extra, vezes = 1) => {
   const r = { ...c };
   if (extra.g) r.g = (r.g || 0) + extra.g * vezes;
   if (extra.p && extra.p.length) r.p = [...(r.p || []), ...Array.from({ length: vezes }, () => extra.p).flat()];
@@ -329,10 +329,10 @@ M.custoComImposto = (e, o, base?) => {
 // custo de mana de uma habilidade ativada (só a parte de mana) com as reduções deHabil (Sanctum of Tranquil Light, Otawara)
 // a.reduz: "This ability costs {1} less to activate for each …" (Voldaren Estate, Otawara) — redução da própria habilidade
 M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true))), a);
-const reducaoAtv = (e, o, a, r) => { if (a.reduz !== undefined) r.g += Math.max(0, M.qtdEst(e, a.reduz, { voce: o.ctrl, este: o.id })); return r; };
+const reducaoAtv = (e, o, a: Ativada, r) => { if (a.reduz !== undefined) r.g += Math.max(0, M.qtdEst(e, a.reduz, { voce: o.ctrl, este: o.id })); return r; };
 // "you may spend blue mana as though it were mana of any color to pay the activation costs of this creature's abilities"
 // (Quicksilver Elemental, CR 609.4b): cada símbolo de outra cor vira híbrido com a cor (R → R/U); incolor {C} e phyrexiano ficam
-const comoQualquerCor = (e: Estado, o: Obj, c, a?) => {
+const comoQualquerCor = (e: Estado, o: Obj, c: Custo, a?) => {
   if (a && a._qualquerCor && c.p && c.p.length) {   // qualquer mana paga a cor (Drana and Linvala): símbolo colorido/híbrido vira genérico; {C} e phyrexiano ficam
     const fica = c.p.filter(p => !/^[WUBRG](\/[WUBRG])?$/.test(p));
     return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica };
@@ -342,7 +342,7 @@ const comoQualquerCor = (e: Estado, o: Obj, c, a?) => {
   return { ...c, p: c.p.map(p => /^[WUBRG]$/.test(p) && p !== s.corMana ? p + '/' + s.corMana : p) };
 };
 // Forge Anew: "you may pay {0} rather than pay the equip cost of the first equip ability you activate each of your turns"
-const equipGratis = (e: Estado, o: Obj, a) => !!a._equipar && e.turno.ativo === o.ctrl && e.jogs[o.ctrl].equipT !== e.turno.n && M.estSeu(e, o.ctrl, 'primeiroEquiparGratis');
+const equipGratis = (e: Estado, o: Obj, a: Ativada) => !!a._equipar && e.turno.ativo === o.ctrl && e.jogs[o.ctrl].equipT !== e.turno.n && M.estSeu(e, o.ctrl, 'primeiroEquiparGratis');
 /** j controla uma permanente com a estática deste modo (sem filtro: Forge Anew) */
 M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl === j && (M.dadoDe(e, F).est || []).some(s => s.modo === modo); });
 
@@ -351,7 +351,7 @@ M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.c
 // própria carta (afeta 'este', de 'mao' = só da mão: Ghalta, Otawara). O filtro com zona 'pilha' fala da mágica que
 // está sendo conjurada (ainda na mão quando o custo é calculado). A redução de genérico que sobra abate do X (redX).
 const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo']);
-M.estReduzOk = s => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
+M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.de === undefined || s.de === 'mao' || s.de === 'cemiterio')   // cemiterio: só conjurada do cemitério (flashback de Visions of Glory)
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
@@ -384,7 +384,7 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil) {
   }
   return r;
 }
-function reduz(c, r) {
+function reduz(c: Custo, r) {
   // 601.2f: o X já entra no total antes das reduções — o que sobra da redução de genérico abate do X (c.redX, lido no
   // plano quando o X é escolhido). Com mínimo (Forensic Gadgeteer) não abate do X.
   // O mínimo é de cada efeito, não do total (601.2f: quem paga aplica as reduções na ordem que quiser): as com mínimo vêm

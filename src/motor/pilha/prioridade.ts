@@ -1,5 +1,5 @@
 // src/motor/pilha/prioridade.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ativada, type Ctx, type Estado, type Filtro, type Obj, type Perguntar } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { daAventura, permDe, permVida, porAftermath, porPreparo, porPrevisao, porTrama } from './conjurar';
 import { candSac, custoFisicoOk, plano } from './custos';
@@ -49,8 +49,8 @@ M.podeAtivar = (e, j, o, k) => {
 // da mão). Fica fora do solver automático (sacrificaria sem querer): é uma ação de prioridade que pergunta o custo.
 // mana restrita (so: Master of Dark Rites): a parte restrita vai para J.restrita (CR 106.6) e só a mágica que bate a gasta.
 const MANA_ESC = new WeakMap<object, boolean>();   // T50: a é dado fixo: a resposta fica guardada
-M.manaEscSuportada = a => { if (!a || typeof a !== 'object') return manaEscSup0(a); let r = MANA_ESC.get(a); if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a)); return r; };
-const manaEscSup0 = a => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
+M.manaEscSuportada = (a: Ativada) => { if (!a || typeof a !== 'object') return manaEscSup0(a); let r = MANA_ESC.get(a); if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a)); return r; };
+const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
 M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
   const a = M.atvDe(e, o)[k];
   if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
@@ -59,15 +59,15 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
   if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
   return custoFisicoOk(e, j, o, a.custo);
 };
-export const pacotesEsc = (e: Estado, o: Obj, a) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
+export const pacotesEsc = (e: Estado, o: Obj, a: Ativada) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
-export const restritaEsc = (e: Estado, o: Obj, a) => {
+export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter(f => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
   return { m, f: M.filtroSo(o, fs[0].so) };
 };
-M.fmtFiltroSo = f => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
+M.fmtFiltroSo = (f: Filtro) => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
 M.manaEscOps = (e: Estado, j: number) => {
   const ops: any[] = [];
   const ve = (id: number) => { const o = e.objs[id]; M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); }); };

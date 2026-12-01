@@ -4,7 +4,7 @@
 // proteção de cor no bloqueio e no dano (702.16b/e) e dano de comandante (903.10a).
 // As declarações são processos com perguntas (e.proc, pilha.js): nada muda no estado até o "pronto".
 // Estado: e.turno.combate = { atk: [{id, ts, alvo:{jog}|{o}, def, bloq:[{id, ts}], bloqueado}], etapa, duas, deu1:{} }.
-import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Ctx, type Estado, type Filtro, type Obj, type Perguntar } from './nucleo';
 
 const kw = (e: Estado, o: Obj, k) => M.temKw(e, o, k);
 // estática "este" com condição: condição que o núcleo não lê → restrição vale (não ataca/bloqueia),
@@ -52,7 +52,7 @@ const proibidaDeAtacar = (e: Estado, o: Obj) => M.indiceCampo(e).est.some(id => 
   return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeAtacar' && s.afeta && typeof s.afeta === 'object' && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog))
     && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
 });
-const bateF = (e: Estado, o: Obj, f, ctx: Ctx) => { try { return M.bate(e, o, { ...f, zona: 'campo' }, ctx); } catch (_) { return false; } };
+const bateF = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, { ...f, zona: 'campo' }, ctx); } catch (_) { return false; } };
 M.podeAtacarObj = (e: Estado, o: Obj, a) => podeAtacar(e, o, a);
 function podeAtacar(e: Estado, o: Obj, a) {
   if (o.ctrl !== a || !M.temTipo(e, o, 'Creature') || o.virada) return false;           // 508.1a

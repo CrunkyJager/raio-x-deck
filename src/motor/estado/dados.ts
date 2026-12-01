@@ -1,5 +1,5 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
 
 export let PARCIAL: { o: any; d: any } | null = null;
@@ -87,7 +87,7 @@ function dadoCampo(e: Estado, o: Obj) {
 // se a estática afeta lê o objeto sem a perda (613.8 simplificado). Estática de fonte que também perdeu tudo não vale.
 export let perdendo = 0;
 const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // com sub de terreno básico é camada 4 (Blood Moon, no misto)
-const temPerde = d => (d.est || []).some(PERDE_OK);
+const temPerde = (d: Dado) => (d.est || []).some(PERDE_OK);
 function perdeTs(e: Estado, o: Obj, I): number {
   let P = 0;
   const A = o.anim;
@@ -209,7 +209,7 @@ M.perderVida = (e, j, q, opc: any = {}) => {
   return q;
 };
 // est ptDefinido com filtro e números (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory)
-const ptFiltroOk = s => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
+const ptFiltroOk = (s: Estatica) => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
 // velocidade (CR 702.179d): o jogador com velocidade tem "sempre que um ou mais oponentes perdem vida durante o seu turno,
 // se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". É gatilho de verdade, sem fonte (fonte -1,
 // como o de emblema): vai à pilha e dá para responder; a condição "menor que 4" é vista ao disparar e de novo ao resolver
@@ -311,7 +311,7 @@ M.loteSo = fn => {
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
-function qtdCamada(e: Estado, s, q, F: Obj, ctx: Ctx, o: Obj) {
+function qtdCamada(e: Estado, s: Estatica, q, F: Obj, ctx: Ctx, o: Obj) {
   if (porObj(q)) ctx = { ...ctx, cadaObj: { id: o.id, ts: o.ts } };
   if (!LOTE || typeof q === 'number') return M.qtdEst(e, q, ctx);
   let m = LOTE.get(q); if (!m) LOTE.set(q, m = new Map());
@@ -356,7 +356,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
     // 613.8a na camada 6: estática cujo filtro lê palavra-chave (Sephara: "with flying") vale depois das outras e vê as
     // palavras-chave já dadas (TRAVA.KW_PARC no M.kwDe), até nada mais entrar
     const depois: [any, any][] = [];
-    const umaFonte = (x, s) => {
+    const umaFonte = (x, s: Estatica) => {
       const F = typeof x === 'object' ? x : e.objs[x];
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) return false;

@@ -1,13 +1,13 @@
 // src/motor/fx/zonas.ts — biblioteca de efeitos: cartas mudando de zona: comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar… (CR 400, 701).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
 
 Object.assign(H, {
   // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
   comprar: {
     qtd: q => qtdOk(q) || (ateOk(q) && Number.isInteger(q.ate)),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
       const n = ateOk(f.qtd) ? js.map(j => ask(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
       const pl = js.map((j, i) => n[i] > 0 ? M.planoCompra(e, j, n[i], ask) : null);   // dragar (702.52a): pergunta a todos antes de comprar
@@ -17,7 +17,7 @@ Object.assign(H, {
   // persistir (CR 702.79a): a carta que morreu (mesmo objeto no cemitério: ev.tsCem) volta ao campo do dono com um -1/-1
   desaparecer: {                                                    // 702.63a (vanishing), só do gatilho da palavra-chave: tira um marcador de tempo; tirou o último, sacrifica
     ok: () => false,
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo' || (ctx.lki.este && o.ts !== ctx.lki.este.ts) || !(o.marc.time > 0)) return;
       o.marc.time--; M.log(e, o.n, 'perde um marcador de tempo (' + o.marc.time + ')');
       if (o.marc.time === 0) M.mover(e, o.id, 'cemiterio', { sac: true });   // 701.21
@@ -25,7 +25,7 @@ Object.assign(H, {
   },
   persistir: {
     ok: () => false,
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const o = e.objs[ctx.este]; if (!o || o.zona !== 'cemiterio' || !ctx.ev || o.ts !== ctx.ev.tsCem) return;
       M.aplicarEntrada(e, { ...M.decidirEntrada(e, o.id, o.dono, {}, ask), marc: { [f.marc || '-1/-1']: 1 } });   // imortal: marc '+1/+1'
     },
@@ -33,7 +33,7 @@ Object.assign(H, {
   // explorar (CR 701.44a): revela o topo; terreno vai para a mão; senão, +1/+1 na criatura e o controlador pode pôr a
   // revelada no cemitério (senão fica no topo). A que saiu do campo ainda explora, sem marcador (701.44b). Uma por vez (701.44c).
   explorar: {
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const feitos = ctx.expl || (ctx.expl = new Map());           // o processo roda de novo a cada pergunta: quem já explorou não repete
       const vezes = (o: Obj) => substsDe(e, 'explorar').reduce((m, { F, s }) => substSe(e, F, s) && substQuem(e, F, s, o) ? m * s.muda.mult : m, 1);   // 614.1a: "instead it explores, then it explores again" (Topography Tracker)
       const lista = feitos.get(f) || (feitos.set(f, { ids: objsDe(e, f, ctx).flatMap(o => Array(vezes(o)).fill(o.id)), n: 0 }), feitos.get(f));
@@ -59,7 +59,7 @@ Object.assign(H, {
   exilar: {
     campos: ['dura'],
     ok: f => f.dura === undefined || f.dura === 'enquantoNoCampo',
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       let F: any = null;
       if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
       const os = objsDe(e, f, ctx); for (const o of os) M.mover(e, o.id, 'exilio'); ctx.movidos = movidos(e, os.map(o => o.id));
@@ -71,7 +71,7 @@ Object.assign(H, {
     campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA'],   // anexarA: Aura posta no campo presa a quem bate (303.4f; Storm Herald)
     qtd: q => qtdOk(q) || ateOk(q),
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ids;
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
@@ -116,7 +116,7 @@ Object.assign(H, {
   },
   // "look at target player's hand" (Gitaxian Probe, Peek): só informação; o log da Mesa mostra as cartas a quem olhou
   olharMao: {
-    fx(e: Estado, f, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const j of jogsDe(e, f, ctx)) { const J = e.jogs[j]; M.log(e, e.jogs[ctx.voce].nome, 'olha a mão de', J.nome + ':', J.zonas.mao.map(id => e.objs[id].n).join(', ') || '(vazia)'); }
     },
   },
@@ -126,7 +126,7 @@ Object.assign(H, {
     campos: ['aleatorio'],
     ok: f => f.aleatorio === undefined || (f.aleatorio === true && !ateOk(f.qtd)),
     qtd: q => q === undefined || typeof q === 'number' || q === 'maoInteira' || (ateOk(q) && q.ate !== 'X') || (!ateOk(q) && qtdOk(q) && !dadoOk(q)),   // contagem (Honden: uma por Santuário seu)
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const por: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const mao = e.jogs[j].zonas.mao;
@@ -159,7 +159,7 @@ Object.assign(H, {
     // (porTipo: Ajani; cada escolhida vale para um tipo só). Quem sacrifica escolhe as que ficam (o agente: as de menos valor vão).
     ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && Number.isInteger(f.exceto.qtd) && f.qtd === undefined
       && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every(t => typeof t === 'string')))),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const esc: any[] = [];
       if (f.em !== undefined) {                                     // "sacrifique-o(s)": os objetos ditos, se ainda estão no campo sob o controle de quem resolve (701.21a)
         for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && o.ctrl === ctx.voce) esc.push(o.id);
@@ -195,7 +195,7 @@ Object.assign(H, {
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio'],
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
     ok: f => (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every(d => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const bloq = j === ctx.voce && M.procuraBloqueada(e, j);
@@ -238,7 +238,7 @@ Object.assign(H, {
       if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
       return f.sobControle === undefined || f.sobControle === 'voce';
     },
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], resto: any[] = [];
       let pegos = 0;
       for (const j of jogsDe(e, f, ctx)) {
@@ -288,7 +288,7 @@ Object.assign(H, {
     },
   },
   videncia: {                                                       // CR 701.22: olha N, põe qualquer número no fundo
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       const fundo: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
@@ -299,7 +299,7 @@ Object.assign(H, {
     },
   },
   vigiar: {                                                         // CR 701.25: olha N, põe qualquer número no cemitério e o resto de volta no topo
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
@@ -314,7 +314,7 @@ Object.assign(H, {
   // exiladaPorEste) e o resto vai para o fundo em ordem aleatória. Só o gatilho que o motor cria.
   esconder: {
     ok: () => false,
-    fx(e: Estado, f, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const J = e.jogs[ctx.voce], g = J.zonas.grimorio, top = g.slice(Math.max(0, g.length - (f.qtd || 0))).reverse();
       if (!top.length) return;
       const [esc] = escolherN(ask, ctx.voce, 'escolherCarta', top, 1, { ctx: { op: 'esconder' } });   // pergunta antes de mexer
