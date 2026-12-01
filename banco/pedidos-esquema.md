@@ -495,3 +495,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Cursed Mirror | "become a copy of any creature on the battlefield until end of turn, except it has haste" | copiarPermanente na entrada com `dura: 'fimDoTurno'` e `kw` | |
 | Commander's Plate | "has protection from each color that's not in your commander's color identity" | kw protecao `de: 'foraDoComandante'` (cores fora da identidade do comandante) | |
 | Redirect Lightning | "target spell or ability with a single target" | filtro `alvoUnico: true` em magicaOuHab | |
+| Bolt Bend | "target spell or ability with a single target" | o mesmo `alvoUnico: true` da Redirect Lightning | |
+| Crypt Ghast, Blind Obedience | "Extort" | kw `extorsao` (702.101); hoje escrita como gat conjura com `pagando` W/B (a regra, sem atalho) | |
