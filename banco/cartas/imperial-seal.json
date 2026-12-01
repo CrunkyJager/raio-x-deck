@@ -1,0 +1,1 @@
+{"v":2,"n":"Imperial Seal","id":"16cd0b90-f70c-4efa-b252-8de8784ef9a3","oracleHash":"2be5d70b","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"embaralhar","quem":"voce"},{"op":"buscar","f":{},"para":"grimorio"},{"op":"perderVida","quem":"voce","qtd":2}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-10.json"}}

@@ -497,3 +497,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Redirect Lightning | "target spell or ability with a single target" | filtro `alvoUnico: true` em magicaOuHab | |
 | Bolt Bend | "target spell or ability with a single target" | o mesmo `alvoUnico: true` da Redirect Lightning | |
 | Crypt Ghast, Blind Obedience | "Extort" | kw `extorsao` (702.101); hoje escrita como gat conjura com `pagando` W/B (a regra, sem atalho) | |
+| Veil of Summer | "if an opponent has cast a blue or black spell this turn" / "Spells you control can't be countered this turn" / "hexproof from blue and from black" | motor: conta `de:turno o:magias` com `quem:'oponentes'` e `f` (cor) — o esquema já aceita, o contagem.ts não; efeito temporário `naoAnulavel` para suas mágicas; kw antimagia com `de` (cor) | |
+| Necropotence | "Skip your draw step." | est `pularEtapa: 'compra'` (CR 614.1b, substituição) | |
+| Wishclaw Talisman | "An opponent gains control of this artifact." | motor: ganharControle com `quem: 'oponente'` (hoje só 'voce') | |
