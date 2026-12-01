@@ -16,7 +16,9 @@ const srv = await createServer({ root: raiz, logLevel: 'error', server: { middle
 try {
   const { M } = await srv.ssrLoadModule('/src/motor/index.ts');
   const { bancoProprio } = await srv.ssrLoadModule('/src/dados/cartas.ts');
-  const codigo = readdirSync(path.join(raiz, 'src/motor')).filter(f => f.endsWith('.ts')).map(f => readFileSync(path.join(raiz, 'src/motor', f), 'utf8')).join('\n');
+  // inclui as subpastas (fx/, pilha/, estado/: arquivos divididos em 01/12), menos testes/
+  const tsDe = d => readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? (x.name === 'testes' ? [] : tsDe(path.join(d, x.name))) : x.name.endsWith('.ts') ? [path.join(d, x.name)] : []);
+  const codigo = tsDe(path.join(raiz, 'src/motor')).map(f => readFileSync(f, 'utf8')).join('\n');
   const citado = new Set([...codigo.matchAll(/'([a-zA-Z][a-zA-Z-]*)'/g)].map(m => m[1]));
 
   const motivos = new Map();          // motivo → Set(cartas)

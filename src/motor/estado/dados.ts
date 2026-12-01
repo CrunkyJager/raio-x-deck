@@ -1,0 +1,416 @@
+// src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
+import { M } from '../nucleo';
+import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
+
+export let PARCIAL: { o: any; d: any } | null = null;
+M.dadoDe = (e, o) => {
+  if (PARCIAL && PARCIAL.o === o) return PARCIAL.d;
+  if (o.zona !== 'campo') { const d = M.dadoBase(e, o); return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d; }
+  // T49 p4: dentro do M.lote (estado parado) a leitura de topo (sem camada em montagem) é guardada por objeto
+  if (LOTE_D && !TRAVA.lendoTipo && !perdendo && !TRAVA.KW_PARC) {
+    // dentro das camadas (lendoCamada) a leitura é outra (as camadas aninhadas dão NADA): cache à parte, também só no lote
+    const C = lendoCamada ? LOTE_DC! : LOTE_D;
+    let d = C.get(o);
+    if (d === undefined) C.set(o, d = dadoCampo(e, o));
+    return d;
+  }
+  return dadoCampo(e, o);
+};
+function dadoCampo(e, o) {
+  let d = M.dadoBase(e, o);
+  if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
+  if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
+  if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
+  const A = o.anim;
+  if (A && A.length) for (const a of A) if (a.ts === o.ts && !a.semHab && (!a.src || animFonteOk(e, a.src))) d = misto(d, a);
+  const st = tipoEste(d);
+  if (st.length && !TRAVA.lendoTipo) {
+    TRAVA.lendoTipo++;
+    try { for (let s of st) { let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, { voce: o.ctrl, este: o.id }); } catch (_) { ok = false; } } if ((s.sub || []).includes('escolhido')) { const t = o.escolha && o.escolha.tipo; if (!t) ok = false; else s = comEscolhido(s, t); } if (ok) d = misto(d, s); } }
+    finally { TRAVA.lendoTipo--; }
+  }
+  if (!TRAVA.lendoTipo) {
+    TRAVA.lendoTipo++;
+    try {
+      const I = indice(e), tp = I.tp;
+      for (const id of tp) {
+        const F = e.objs[id]; if (!F || !presoA(e, F, o)) continue;
+        for (const s of tipoEquip(M.dadoDe(e, F))) { let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } } if (ok) d = misto(d, s); }
+      }
+      // camada 4 com filtro, dependência CR 613.8a: o filtro lê o objeto JÁ com os tipos dados antes (PARCIAL); o que
+      // passa a bater depois que outro efeito mudou o tipo vale depois dele (Ashaya faz o Urso terreno → a Dryad o faz
+      // de todo tipo básico). Repete até nada mais entrar; entre os independentes vale a ordem do campo (≈ 613.7).
+      // Não tira o que já valeu (efeito que deixaria de bater depois de outro: não há no banco).
+      const tfs: [any, any, any][] = [];
+      for (const id of I.tf) { const F = e.objs[id]; if (F) for (const s of tipoFiltro(M.dadoDe(e, F))) tfs.push([F, s, { voce: F.ctrl, este: F.id }]); }
+      if (tfs.length) {
+        const usado = new Array(tfs.length).fill(false), ant = PARCIAL;
+        try {
+          for (let mudou = true; mudou;) {
+            mudou = false;
+            for (let i = 0; i < tfs.length; i++) {
+              if (usado[i]) continue;
+              const [, s, cx] = tfs[i];
+              PARCIAL = { o, d };
+              let ok = false; try { ok = M.bate(e, o, s.afeta, cx) && (!s.se || M.condicao(e, s.se, cx)); } catch (_) { ok = false; }
+              if (ok) { d = misto(d, s); usado[i] = true; mudou = true; }
+            }
+          }
+        } finally { PARCIAL = ant; }
+      }
+      for (const id of I.cor) {                                   // camada 5, em ordem de campo (≈ timestamp, 613.7)
+        const F = e.objs[id]; if (!F || F.zona !== 'campo') continue;
+        const ctx = { voce: F.ctrl, este: F.id };
+        for (const s of corEst(M.dadoDe(e, F))) {
+          const ant = PARCIAL; PARCIAL = { o, d };                // o filtro da camada 5 vê os tipos da camada 4 (613.8)
+          let vale = false; try { vale = afeta(e, F, s, o, ctx); } finally { PARCIAL = ant; }
+          if (!vale) continue;
+          let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } }
+          if (ok) d = misto(d, corM(s));
+        }
+      }
+      // perder todas as habilidades (camada 6, CR 613.1f): depois dos tipos e cores (as camadas 4/5 das próprias
+      // estáticas já valeram, 613.6); o que foi dado depois (timestamp maior, 613.7) volta
+      const P = perdeTs(e, o, I);
+      if (P) { d = semHab(d); if (A) for (const a of A) if (a.ts === o.ts && !a.semHab && a.kw && a.kw.length && (a.tE || 0) >= P && (!a.src || animFonteOk(e, a.src))) d = comKw(d, a.kw); }
+    } finally { TRAVA.lendoTipo--; }
+  }
+  if (o.anexo && (d.kw || []).some(x => x.k === 'reconfigurar')) d = semCriatura(d);   // 702.151b: anexada, não é criatura
+  if (o.concedida && o.anexo) d = comoAura(d);   // 702.103b: concedida = Aura, não criatura
+  if (e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && M.ehPortador(e, o)) d = misto(d, ANEL_LEND);   // 701.54c: o Portador do Anel é lendário
+  return d;
+}
+// ---- perder todas as habilidades (CR 613.1f, camada 6) ----
+// Fontes: o.anim {semHab, tE, src} (efeito de resolução preso ao objeto: Tishana's Tidebinder "enquanto esta criatura
+// estiver no campo") e a estática 'continuo' {tiraTudo} (Poppet Factory: "fichas de criatura suas perdem todas as
+// habilidades"; timestamp = o da fonte, 613.7a). Devolve o timestamp mais novo que vale (0 = não perde). Quem decide
+// se a estática afeta lê o objeto sem a perda (613.8 simplificado). Estática de fonte que também perdeu tudo não vale.
+export let perdendo = 0;
+const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // com sub de terreno básico é camada 4 (Blood Moon, no misto)
+const temPerde = d => (d.est || []).some(PERDE_OK);
+function perdeTs(e, o, I): number {
+  let P = 0;
+  const A = o.anim;
+  if (A) for (const a of A) if (a.semHab && a.ts === o.ts && (!a.src || animFonteOk(e, a.src)) && (a.tE || 0) > P) P = a.tE || 1;
+  if (!I.ph.length || perdendo) return P;
+  perdendo++;
+  try {
+    for (const id of I.ph) {
+      const F = e.objs[id]; if (!F || F.zona !== 'campo' || F.ts <= P) continue;
+      const ctx = { voce: F.ctrl, este: F.id };
+      for (const s of M.dadoBase(e, F).est || []) {
+        if (!PERDE_OK(s) || !afeta(e, F, s, o, ctx)) continue;
+        let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } }
+        if (ok && !(F.id !== o.id && perdeTs(e, F, I))) { P = F.ts; break; }
+      }
+    }
+  } finally { perdendo--; }
+  return P;
+}
+M.perdeTs = (e, o) => o.zona === 'campo' ? perdeTs(e, o, indice(e)) : 0;
+// rápido: sem nenhuma fonte de perda no campo nem o.anim, nem olha
+export const perdeu = (e, o) => o.zona === 'campo' && (!!o.anim || indice(e).ph.length > 0) && perdeTs(e, o, indice(e)) > 0;
+M.perdeuTudo = perdeu;
+export const presoA = (e, x, o) => { const a = x.anexo; return !!a && a.id === o.id && a.ts === o.ts && x.zona === 'campo'; };
+export let lendoCamada = 0;
+// Índice do campo (por partida): quem tem gatilho (dadoDe.gat) e quem tem estática (dadoDe.est), na ordem do campo.
+// O mover e o criarFicha avisam quem entra e sai (M.campoEntra/M.campoSai); e.vCamada (transformar, trocar de
+// controle, anexar) ou o tamanho do campo fora do esperado refazem tudo. Antes a chave era e.ts: cada ficha nova
+// refazia a varredura, e com milhares de Goblins do Krenko cada evento era O(campo) — O(n²) na partida.
+type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; l: [any, any][] | null; hab: boolean };
+const IDX = new WeakMap<any, Idx>();
+export function indice(e): Idx {
+  let I = IDX.get(e);
+  if (I && I.v === (e.vCamada || 0) && I.n === e.campo.length) return I;
+  I = { v: e.vCamada || 0, n: e.campo.length, pos: new Map(), seq: e.campo.length, gat: [], est: [], sb: [], tp: [], tf: [], cor: [], ph: [], l: null, hab: false };
+  TRAVA.lendoTipo++;   // o dadoDe daqui não lê o tipo dado pela equipada (é o próprio índice que ele usa)
+  e.campo.forEach((id, k) => I!.pos.set(id, k));   // posição no campo (só cresce no fim): ordena a varredura de gatilhos
+  try { for (const id of e.campo) { const o = e.objs[id], d = M.dadoDe(e, o); if (d.gat || (o.ganhos && (o.ganhos.gat || o.ganhos.gatS)) || M.ehPortador(e, o)) I.gat.push(id); if (d.est) I.est.push(id); if (d.subst) I.sb.push(id); if (tipoEquip(d).length) I.tp.push(id); if (tipoFiltro(d).length) I.tf.push(id); if (corEst(d).length) I.cor.push(id); if (temPerde(d)) I.ph.push(id); } }
+  finally { TRAVA.lendoTipo--; }
+  IDX.set(e, I);
+  return I;
+}
+M.indiceCampo = indice;
+/** chamados depois de o id entrar em / sair de e.campo (o objeto já com a face nova) */
+// quem entrou no campo neste turno, como era ao entrar (\"if another Human entered the battlefield under your control this turn\":
+// Éowyn, Shieldmaiden — vale mesmo se já saiu). Zera na virada do turno (turno.ts).
+M.registraEntrada = (e, o) => { const T = e.turno; if (!T.entraram || T.entraram.t !== T.n) T.entraram = { t: T.n, l: [] }; T.entraram.l.push({ ...o, marc: { ...o.marc } }); };
+M.campoEntra = (e, id) => {
+  const I = IDX.get(e); if (!I) return;
+  if (I.v !== (e.vCamada || 0) || I.n + 1 !== e.campo.length) { IDX.delete(e); return; }
+  let d; TRAVA.lendoTipo++; try { d = M.dadoDe(e, e.objs[id]); } finally { TRAVA.lendoTipo--; }
+  if (tipoEquip(d).length || tipoFiltro(d).length || corEst(d).length || temPerde(d)) { IDX.delete(e); return; }   // raro (Equipamento que dá tipo): refaz tudo, a equipada pode mudar de tipo
+  const o = e.objs[id]; if ((o.ganhos && (o.ganhos.gat || o.ganhos.gatS)) || M.ehPortador(e, o)) { IDX.delete(e); return; }   // entrou com gatilho ganho (gatPilha): refaz, como a montagem
+  I.n++; I.pos.set(id, I.seq++);
+  if (d.gat) I.gat.push(id);
+  if (d.est) { I.est.push(id); I.l = null; }
+  if (d.subst) I.sb.push(id);
+};
+M.campoSai = (e, id) => {
+  const I = IDX.get(e); if (!I) return;
+  if (I.v !== (e.vCamada || 0) || I.n - 1 !== e.campo.length) { IDX.delete(e); return; }
+  I.n--; I.pos.delete(id);
+  let k = I.gat.indexOf(id); if (k >= 0) I.gat.splice(k, 1);
+  k = I.est.indexOf(id); if (k >= 0) { I.est.splice(k, 1); I.l = null; }
+  k = I.sb.indexOf(id); if (k >= 0) I.sb.splice(k, 1);
+  k = I.tp.indexOf(id); if (k >= 0) I.tp.splice(k, 1);
+  k = I.tf.indexOf(id); if (k >= 0) I.tf.splice(k, 1);
+  k = I.ph.indexOf(id); if (k >= 0) I.ph.splice(k, 1);
+};
+// ganho de vida (CR 119.3) com as substituições 'ganhaVida' do campo (CR 614.1a): Angel of Vitality/Bilbo (soma),
+// The Wind Crystal (mult). Cada uma vale uma vez por evento (616.5); a ordem é de quem ganha (616.1): somas antes
+// dos dobros, que é a que dá mais. jog: de quem é o ganho, visto do controlador da fonte. Devolve o que ganhou.
+// "your opponents can't gain life" (est naoGanhaVida afeta cadaOponente: Archfiend of Despair; afeta voce: o próprio)
+M.semGanhoVida = (e, j) => indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
+M.ganharVida = (e, j, q) => {
+  if (!(q > 0) || e.jogs[j].saiu || M.vidaFixa(e, j) || M.semGanhoVida(e, j)) return 0;
+  let soma = 0, mult = 1;
+  for (const id of indice(e).sb) {
+    const F = e.objs[id];
+    for (const sb of M.dadoDe(e, F).subst || []) {
+      if (sb.ev !== 'ganhaVida' || !sb.muda) continue;
+      if (sb.jog === 'voce' ? j !== F.ctrl : sb.jog === 'oponente' ? j === F.ctrl : sb.jog !== undefined && sb.jog !== 'qualquer') continue;
+      if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
+      if (sb.muda.soma) soma += sb.muda.soma;
+      if (sb.muda.mult) mult *= sb.muda.mult;
+    }
+  }
+  q = (q + soma) * mult;
+  e.jogs[j].vida += q;   // porta-ok: a porta de ganhar vida
+  { const J = e.jogs[j]; if (q > 0) J.vgT = { t: e.turno.n, n: (J.vgT && J.vgT.t === e.turno.n ? J.vgT.n : 0) + q }; }   // "life you gained this turn"
+  M.evento(e, { ev: 'ganhaVida', j, q });
+  return q;
+};
+// perda de vida (CR 119.3): dano em jogador (120.3a), perder vida (119.7) e pagar vida (119.4: quem paga perde) passam
+// por aqui e soltam o evento 'perdeVida' (Mindcrank, Exquisite Blood, Vilis). Quem chama já olhou a vida fixa (119.8).
+// subst 'perdeVida' (CR 614.1a): "if an opponent would lose life during your turn, they lose twice that much life instead"
+// (Bloodletter of Aclazotz). Vale para toda perda, inclusive a que vem de dano (120.3a); pagar vida (opc.pago) não muda:
+// o custo é o número pago (119.4, conferido antes de pagar).
+M.perderVida = (e, j, q, opc: any = {}) => {
+  if (!(q > 0)) return 0;
+  if (!opc.pago) {
+    let soma = 0, mult = 1;
+    for (const id of indice(e).sb) {
+      const F = e.objs[id];
+      for (const sb of M.dadoDe(e, F).subst || []) {
+        if (sb.ev !== 'perdeVida' || !sb.muda) continue;
+        if (sb.jog === 'voce' ? j !== F.ctrl : sb.jog === 'oponente' ? j === F.ctrl : sb.jog !== undefined && sb.jog !== 'qualquer') continue;
+        if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
+        if (sb.muda.soma) soma += sb.muda.soma;
+        if (sb.muda.mult) mult *= sb.muda.mult;
+      }
+    }
+    q = (q + soma) * mult; if (!(q > 0)) return 0;
+  }
+  const J = e.jogs[j]; J.vida -= q;   // porta-ok: a porta de perder vida
+  J.perdT = { t: e.turno.n, n: (J.perdT && J.perdT.t === e.turno.n ? J.perdT.n : 0) + q };   // "the life that player lost this turn"
+  M.evento(e, { ev: 'perdeVida', j, q });
+  M.subirVelocidade(e, j);
+  return q;
+};
+// est ptDefinido com filtro e números (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory)
+const ptFiltroOk = s => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
+// velocidade (CR 702.179d): o jogador com velocidade tem "sempre que um ou mais oponentes perdem vida durante o seu turno,
+// se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". É gatilho de verdade, sem fonte (fonte -1,
+// como o de emblema): vai à pilha e dá para responder; a condição "menor que 4" é vista ao disparar e de novo ao resolver
+// (603.4, op 'velocidade'). P.velT = turno em que já disparou. A velocidade não some quando a permanente sai (é do jogador
+// até o fim do jogo, 702.179); "Max speed" = velocidade 4 (702.179e, 702.178a: 'maxspeed').
+const GAT_VEL = { ev: 'perdeVida', fx: [{ op: 'velocidade' }] };
+M.subirVelocidade = (e, j) => {
+  const a = e.turno && e.turno.ativo, P = e.jogs[a];
+  if (a === undefined || a === j || !P || !P.vel || P.vel >= 4 || P.velT === e.turno.n) return;
+  P.velT = e.turno.n;
+  (e.pend || (e.pend = [])).push({ fonte: -1, ts: 0, ctrl: a, k: 'velocidade', g: GAT_VEL, n: 'Velocidade', face: null, ficha: null, lki: null, ev: { ev: 'perdeVida', j } });
+};
+// Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
+M.ligarMotores = e => {
+  for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.loteMesmo(e, false); M.log(e, J.nome, 'velocidade', 1); }
+};
+// quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
+export function fontesCont(e): Idx & { l: [any, any][] } {
+  const I = indice(e);
+  if (I.l) return I as Idx & { l: [any, any][] };
+  const l: [any, any][] = [];
+  TRAVA.lendoTipo++;   // as estáticas de quem perdeu tudo ficam na lista (a perda é conferida a cada leitura, camadas)
+  try { for (const id of I.est) for (const s of M.dadoDe(e, e.objs[id]).est || []) if (s.modo === 'continuo' && M.estContOk(s) && !M.estTipoFiltroOk(s) || ptFiltroOk(s)) l.push([id, s]); } finally { TRAVA.lendoTipo--; }   // tipo com filtro: no dadoDe
+  I.l = l; I.hab = l.some(([, s]) => s.habil);
+  return I as Idx & { l: [any, any][] };
+}
+// Estática que vale de fora do campo (se.esteEm: Anger, Wonder, Filth, Brawn no cemitério — CR 113.6, 604.1):
+// o dado de uma carta não muda na partida, então a lista de quem TEM essa estática é feita uma vez por partida e só
+// cresce pelos ids novos (e.prox); a cada leitura vale só quem está agora numa das zonas pedidas. Quem está no campo
+// já entra pelo fontesCont (e a condição esteEm o recusa lá).
+type Fora = { k: number; l: [number, any][] };
+const FORA = new WeakMap<any, Fora>();
+export function fontesFora(e): [any, any][] {
+  let F = FORA.get(e); if (!F) FORA.set(e, F = { k: 0, l: [] });
+  for (; F.k < e.prox; F.k++) {
+    const o = e.objs[F.k]; if (!o || o.hab) continue;
+    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'continuo' && s.se && Array.isArray(s.se.esteEm) && s.se.esteEm.some(z => z !== 'campo') && M.estContOk(s)) F.l.push([F.k, s]);
+  }
+  if (!F.l.length) return F.l;
+  return F.l.filter(([id, s]) => { const o = e.objs[id]; return o && o.zona !== 'campo' && s.se.esteEm.includes(o.zona); });
+}
+M.fontesFora = fontesFora;
+// a estática s da fonte F afeta o? 'equipada' = o objeto a que F está anexada (Equipamento ou Aura, CR 301.5a/303.4a)
+// o efeito temporário t (e.temp, e.efTemp) vale para o? t.ids não muda depois de criado: o conjunto fica guardado.
+// Antes era t.ids.some a cada leitura: 74 efeitos de +1/+0 num turno, 319 Goblins cada, e cada P/R lido varria 23 mil
+// ids (fuzz semente 1039, 34 s).
+const IDS_T = new WeakMap<any, Set<string>>();
+M.tempTem = (t, o) => {
+  if (!t.ids) return false;
+  let S = IDS_T.get(t.ids); if (!S) IDS_T.set(t.ids, S = new Set(t.ids.map(x => x.id + ':' + x.ts)));
+  return S.has(o.id + ':' + o.ts);
+};
+// soma dos 'modificar' até o fim do turno por objeto (id:ts). e.temp só cresce no turno (e vira [] novo na virada),
+// então o índice só acrescenta as entradas novas.
+const SOMA_T = new WeakMap<any[], { n: number; m: Map<string, { p: number; r: number; kw: any[]; kts: number[]; base?: number[] }> }>();
+function somaTemp(temp: any[]) {
+  let I = SOMA_T.get(temp);
+  if (!I || I.n > temp.length) SOMA_T.set(temp, I = { n: 0, m: new Map() });
+  for (; I.n < temp.length; I.n++) {
+    const t = temp[I.n];
+    for (const x of t.ids) {
+      const k = x.id + ':' + x.ts; let v = I.m.get(k); if (!v) I.m.set(k, v = { p: 0, r: 0, kw: [], kts: [] });
+      v.p += t.p || 0; v.r += t.r || 0; for (const w of t.kw || []) { v.kw.push(w); v.kts.push(t.ts || 0); }
+      if (t.base) v.base = t.base;   // 7b: o mais novo vale (613.7, ordem de ts = ordem do e.temp)
+    }
+  }
+  return I.m;
+}
+// Leitura em lote (M.lote): enquanto o estado não muda (ABE olhando o campo, opções de prioridade/ataque/bloqueio,
+// agente decidindo), a contagem de uma estática ('conta', ex. Coat of Arms) é a mesma para todo objeto afetado: ela
+// só depende da fonte (ctx = controlador e a própria fonte, lida sem camadas). Sem isso, mil fichas de Goblin com o
+// Coat of Arms custavam mil contagens de mil a cada leitura do campo — O(n²) por passo (fuzz semente 1022, Krenko +
+// Staff of Domination). Fora do lote nada é guardado.
+// T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
+export let LOTE: Map<any, Map<string, number>> | null = null;
+let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null, LOTE_DC: Map<any, any> | null = null;
+// T50: LOTE_CK = as camadas só de palavras-chave/gatilhos/ativadas (soKw: kwDe, gatDe) de quem ainda não tem as completas
+// no LOTE_C. Antes não ficavam guardadas: no bloqueio, cada par bloqueador × atacante remontava as do atacante (Krenko)
+let LOTE_CK: Map<any, any> | null = null;
+// SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
+let SALVO: any = null, SALVO_OK: any = null;
+const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
+M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+// a ABE abriu um lote (loteMesmo true) e nada mudou desde então: segue com ele (a prioridade reusa as leituras da ABE)
+M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
+const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
+M.lote = fn => {
+  if (LOTE) return fn();
+  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; LOTE_CK = SALVO.CK; }
+  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map(); }
+  const ok = SALVO_OK;
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC, CK: LOTE_CK } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }   // mudou no meio (loteMesmo): não guarda
+};
+// lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
+M.loteSo = fn => {
+  if (LOTE) return fn();
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }
+};
+// conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
+const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
+function qtdCamada(e, s, q, F, ctx, o) {
+  if (porObj(q)) ctx = { ...ctx, cadaObj: { id: o.id, ts: o.ts } };
+  if (!LOTE || typeof q === 'number') return M.qtdEst(e, q, ctx);
+  let m = LOTE.get(q); if (!m) LOTE.set(q, m = new Map());
+  const k = F.id + ':' + F.ts + ':' + F.ctrl + (ctx.cadaObj ? ':' + o.id + ':' + o.ts : '');
+  let v = m.get(k); if (v === undefined) m.set(k, v = M.qtdEst(e, q, ctx));
+  return v;
+}
+// lote: objetos que acabaram de sair do campo (LKI, CR 603.10a) — continuam valendo como fonte para quem olha para trás
+export function camadas(e, o, lote?: any[], soKw = false) {
+  if (lendoCamada || o.zona !== 'campo') return NADA;
+  if (LOTE_C && !(lote && lote.length) && !TRAVA.lendoTipo && !perdendo && !TRAVA.KW_PARC && !PARCIAL) {
+    let c = LOTE_C.get(o);
+    if (c === undefined && !soKw) LOTE_C.set(o, c = camadas0(e, o));
+    if (c !== undefined) return c;
+    c = LOTE_CK!.get(o);
+    if (c === undefined) { const ant = SO_KW; SO_KW = true; try { c = camadas0(e, o); } finally { SO_KW = ant; } LOTE_CK!.set(o, c); }
+    return c;
+  }
+  if (!soKw) return camadas0(e, o, lote);
+  const ant = SO_KW; SO_KW = true;
+  try { return camadas0(e, o, lote); } finally { SO_KW = ant; }
+}
+// fora do lote, quem só quer as palavras-chave ou os gatilhos (M.kwDe, M.gatDe) não soma P/R: a conta da estática (Coat of Arms: "para cada outra
+// criatura que divide um tipo") lê o campo inteiro e, a cada kwDe de combate/gatilho, deixava a partida O(n²) no Krenko.
+// O resultado vale só para kw/kts/tira/gat/atv (p e r ficam 0) e não vai para o LOTE_C (no lote, usa o guardado se houver).
+let SO_KW = false;
+function camadas0(e, o, lote?: any[]) {
+  const FC = fontesCont(e), temp = e.temp || [];
+  let fontes: [any, any][] = FC.l;
+  const fora = fontesFora(e);
+  if (fora.length) fontes = fontes.concat(fora);
+  if (e.efTemp && e.efTemp.length) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo') {   // emblema / "neste turno" (114.4, 611.2): a fonte é o efeito
+    if (fontes === FC.l) fontes = fontes.slice();
+    fontes.push([t._F || (t._F = { id: -1, ctrl: t.ctrl, ts: t.ts, n: t.n }), s]);
+  }
+  if (lote && lote.length) { fontes = fontes.slice(); for (const S of lote) for (const s of M.dadoDe(e, S).est || []) if (s.modo === 'continuo' && M.estContOk(s)) fontes.push([S, s]); }
+  if (!fontes.length && !temp.length) return NADA;
+  lendoCamada++;
+  try {
+    let p = 0, r = 0, base: number[] | undefined; const kw: any[] = [], kts: number[] = [], gat: any[] = [], atv: any[] = [], tira: string[] = [], tiraTs: number[] = [];
+    const P = FC.ph.length || o.anim ? perdeTs(e, o, FC) : 0;   // perdeu tudo (613.1f): o dado antes disso não vale (613.7)
+    // 613.8a na camada 6: estática cujo filtro lê palavra-chave (Sephara: "with flying") vale depois das outras e vê as
+    // palavras-chave já dadas (TRAVA.KW_PARC no M.kwDe), até nada mais entrar
+    const depois: [any, any][] = [];
+    const umaFonte = (x, s) => {
+      const F = typeof x === 'object' ? x : e.objs[x];
+      const ctx = { voce: F.ctrl, este: F.id };
+      if (!afeta(e, F, s, o, ctx)) return false;
+      if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) return false; }
+      if (s.modo === 'ptDefinido') { base = [s.pBase, s.rBase]; return true; }
+      if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
+      if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
+      if (P && (F.ts || 0) < P) return true;
+      for (const x of s.kw || []) { if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }
+      for (const x of s.tiraKw || []) { tira.push(x.k); tiraTs.push(F.ts || 0); }
+      if (s.habil) { for (const g of s.habil.gat || []) gat.push(g); for (const a of s.habil.atv || []) atv.push(a); }
+      return true;
+    };
+    for (const [x, s] of fontes) {
+      const F = typeof x === 'object' ? x : e.objs[x];
+      if (s.tiraTudo) continue;
+      if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
+      if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC)) continue;   // a fonte perdeu as próprias estáticas
+      const ctx = { voce: F.ctrl, este: F.id };
+      if (!afeta(e, F, s, o, ctx)) continue;
+      if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
+      if (s.modo === 'ptDefinido') { base = [s.pBase, s.rBase]; continue; }   // 7b: em ordem de campo, o mais novo vale (613.7)
+      if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
+      if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
+      if (P && (F.ts || 0) < P) continue;   // camada 6 mais velha que a perda
+      for (const x of s.kw || []) { if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }   // "protection from the chosen card type/color" (Serra's Emissary): o que a fonte escolheu ao entrar
+      for (const x of s.tiraKw || []) { tira.push(x.k); tiraTs.push(F.ts || 0); }
+      if (s.habil) { for (const g of s.habil.gat || []) gat.push(g); for (const a of s.habil.atv || []) atv.push(a); }
+    }
+    const T = temp.length ? somaTemp(temp).get(o.id + ':' + o.ts) : undefined;
+    if (T) { p += T.p; r += T.r; T.kw.forEach((x, k) => { if (!P || T.kts[k] >= P) { kw.push(x); kts.push(T.kts[k] || 0); } }); }
+    if (depois.length) {
+      const usado = depois.map(() => false), ant = TRAVA.KW_PARC;
+      try {
+        for (let mudou = true; mudou;) {
+          mudou = false;
+          for (let i = 0; i < depois.length; i++) {
+            if (usado[i]) continue;
+            TRAVA.KW_PARC = { o, kw: (M.dadoDe(e, o).kw || []).concat(kw) };
+            if (umaFonte(depois[i][0], depois[i][1])) { usado[i] = true; mudou = true; }
+          }
+        }
+      } finally { TRAVA.KW_PARC = ant; }
+    }
+    return { p, r, kw, kts, gat, atv, ...(tira.length ? { tira, tiraTs } : {}), ...(T && T.base ? { base: T.base } : base ? { base } : {}) };   // o de resolução (Sephiroth) é o mais novo
+  } finally { lendoCamada--; }
+}
+M.camadas = camadas;
+const magiasT = (e, ctx) => { const j = ctx.ev && ctx.ev.ev === 'conjura' ? ctx.ev.j : ctx.voce, C = e.jogs[j] && e.jogs[j].conjT; return C && C.t === e.turno.n ? C.n : 0; };   // de quem conjurou (gatilho de conjura) ou de você
+M.magiasT = magiasT;
+// cores entre os objetos (CR 105.2: incolor não é cor)
+M.coresEntre = (e, os) => CORES.filter(c => os.some(o => (M.dadoDe(e, o).cores || '').includes(c)));
+M.qtdEst = (e, q0, ctx) => {
+  const q = M.qn(q0);
+  if (typeof q === 'number') return q;
+  return M.contaOk(q.conta, 'efeito') ? M.qtdConta(e, q, ctx) : (q.soma || 0);
+};

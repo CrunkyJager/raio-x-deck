@@ -61,7 +61,9 @@ export function medir() {
 
   // ---- comentários de simplificação em src/motor
   const simpl = [], srcDir = path.join(raiz, 'src/motor');
-  for (const arq of readdirSync(srcDir).filter(f => f.endsWith('.ts')).sort()) {
+  // inclui as subpastas (fx/, pilha/, estado/: arquivos divididos em 01/12), menos testes/
+  const tsDe = d => readdirSync(path.join(srcDir, d), { withFileTypes: true }).flatMap(x => x.isDirectory() ? (x.name === 'testes' ? [] : tsDe(path.join(d, x.name))) : x.name.endsWith('.ts') ? [path.join(d, x.name)] : []);
+  for (const arq of tsDe('').sort()) {
     const L = readFileSync(path.join(srcDir, arq), 'utf8').split('\n');
     L.forEach((l, i) => {
       const ci = l.indexOf('//'); if (ci < 0) return;
