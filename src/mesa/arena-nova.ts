@@ -13,7 +13,7 @@ import { bancoProprio } from '../dados/cartas';
 import COB from './motor-novo-cobertura.json';
 
 const COBERTURA = COB as Record<string, string[]>;
-const LAC_RESERVA = 'fora do banco próprio: o motor novo só joga o corpo (tipo, custo, P/R; terreno dá mana)';
+const LAC_RESERVA = 'fora do banco próprio: o motor novo só joga o corpo (tipo, custo, P/R, palavras-chave simples; terreno dá mana)';
 const KW_NOME: Record<string, string> = {
   voar: 'voar', alcance: 'alcance', pressa: 'ímpeto', atropelar: 'atropelar', vigilancia: 'vigilância', vinculoVida: 'vínculo com a vida',
   toqueMortifero: 'toque mortífero', golpeDuplo: 'golpe duplo', primeiroAtaque: 'iniciativa', ameaca: 'ameaçar', antimagia: 'resistência a magia',
@@ -36,7 +36,23 @@ function custoDe(txt: string) {
   if (!c.p.length) delete c.p;
   return c;
 }
-function reservaDe(m: any) {
+// palavras-chave simples (sem número nem custo) que a reserva lê do Oracle: só linha que é inteira uma lista delas
+// ("Haste", "Flying, vigilance"), sem o lembrete entre parênteses. Habilidade com texto fica de fora (o corpo só).
+const KW_ORACLE: Record<string, string> = {
+  flying: 'voar', reach: 'alcance', haste: 'pressa', trample: 'atropelar', vigilance: 'vigilancia', lifelink: 'vinculoVida',
+  deathtouch: 'toqueMortifero', 'double strike': 'golpeDuplo', 'first strike': 'primeiroAtaque', menace: 'ameaca', hexproof: 'antimagia',
+  shroud: 'manto', indestructible: 'indestrutivel', defender: 'defensor', flash: 'lampejo',
+};
+export function kwDoOracle(txt: string): { k: string }[] {
+  const ks: string[] = [];
+  for (const linha of String(txt || '').split(' // ')[0].split('\n')) {
+    const itens = linha.replace(/\([^)]*\)/g, '').trim().toLowerCase().split(/\s*,\s*/).filter(Boolean);
+    if (!itens.length || !itens.every(x => KW_ORACLE[x])) continue;
+    for (const x of itens) if (!ks.includes(KW_ORACLE[x])) ks.push(KW_ORACLE[x]);
+  }
+  return ks.map(k => ({ k }));
+}
+export function reservaDe(m: any) {
   const tl = String(m.tl || '').split(' // ')[0], [esq, dir] = tl.split(/\s+—\s+/);
   const pal = (esq || '').split(/\s+/);
   const tipos = pal.filter(w => TIPOS.includes(w)), sup = pal.filter(w => SUPER.includes(w)), sub = (dir || '').split(/\s+/).filter(Boolean);
@@ -53,6 +69,8 @@ function reservaDe(m: any) {
   c.custo = custoDe(m.custoTxt);
   c.cores = ['W', 'U', 'B', 'R', 'G'].filter(k => JSON.stringify(c.custo.p || []).includes(k)).join('');
   if (tipos.includes('Creature')) c.pt = [m.p || 0, m.t || 1];
+  const kw = kwDoOracle(m.txt);
+  if (kw.length) c.kw = kw;
   return c;
 }
 

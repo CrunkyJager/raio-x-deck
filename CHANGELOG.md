@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.1 — 01/12/2026 · Carta fora do banco lê as palavras-chave
+Testes: Vitest 795 + reserva.test.ts (Radha de reserva tem ímpeto e ataca no turno em que entra) · partida-nova Stangg 200 5 erros 0 · testa.py 161/161 · lacunas 1874.
+- Felipe: Grand Warlord Radha entrou e não deixou atacar. Ela não está no banco próprio; a carta reserva só tinha o corpo (tipo, custo, P/R). Agora a reserva lê do Oracle as linhas que são só palavra-chave simples (Haste, Flying, Vigilance, Flash, Defender…), sem o lembrete entre parênteses. Habilidade com texto (a mana da Radha ao atacar) continua precisando da carta no banco.
+
 ## v0.84.0 — 01/12/2026 · Mesa no desenho do Felipe + Dark Ritual e mana
 Testes: check 0 erros · Vitest 793 passaram · mesa-nova 7 --humano --x1: refeito igual, os dois PCs IGUAIS · navegador: deck Swamp + Dark Ritual — um clique no Ritual dá Reserva BBB (⚡4), Phyrexian Rager acende e Gray Merchant (5) fica apagado; print da mesa de 4 em 1366×768.
 - Cada lado da mesa segue o desenho do Felipe: criaturas no espaço grande, sagas/artefatos/encantamentos ao lado, terrenos numa faixa larga como cartinhas (×N, "2 livres"), deck/cemitério/exílio e comando na lateral. Quem está em cima da mesa fica espelhado: as criaturas ficam viradas para o centro.
