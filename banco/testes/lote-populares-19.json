@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-19",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 19",
+ "casos": [
+  {
+   "carta": "Terrasymbiosis",
+   "situacao": "você põe 3 marcadores +1/+1 numa criatura sua (1ª vez no turno)",
+   "espera": "pode comprar 3"
+  },
+  {
+   "carta": "Whip of Erebos",
+   "situacao": "ativa mirando criatura no seu cemitério",
+   "espera": "volta com pressa e é exilada no fim do turno"
+  },
+  {
+   "carta": "Palladium Myr",
+   "situacao": "vira",
+   "espera": "{C}{C}"
+  },
+  {
+   "carta": "Imperial Recruiter",
+   "situacao": "entra",
+   "espera": "busca criatura de poder ≤2 para a mão"
+  },
+  {
+   "carta": "Castle Garenbrig",
+   "situacao": "paga {2}{G}{G} e vira",
+   "espera": "seis {G} para mágica de criatura"
+  },
+  {
+   "carta": "Lion's Eye Diamond",
+   "situacao": "sacrifica",
+   "espera": "descarta a mão e adiciona 3 manas de uma cor"
+  },
+  {
+   "carta": "Enduring Innocence",
+   "situacao": "entra uma 2/2 sua",
+   "espera": "compra 1 (uma vez por turno)"
+  },
+  {
+   "carta": "Mockingbird",
+   "situacao": "conjurada com 3 manas",
+   "espera": "pode entrar como cópia de criatura de vm ≤3, Pássaro com voar"
+  },
+  {
+   "carta": "Sheoldred, Whispering One",
+   "situacao": "manutenção de um oponente",
+   "espera": "ele sacrifica uma criatura"
+  },
+  {
+   "carta": "Cloudshift",
+   "situacao": "mira sua criatura",
+   "espera": "ela sai e volta ao campo"
+  }
+ ]
+}

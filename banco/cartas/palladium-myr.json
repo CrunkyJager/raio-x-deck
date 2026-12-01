@@ -1,0 +1,1 @@
+{"v":2,"n":"Palladium Myr","id":"7b0767b8-b504-456e-93bd-218502f73b3d","oracleHash":"161ac1e1","custo":{"g":3},"vm":3,"ci":"","cores":"","tipos":["Creature","Artifact"],"sub":["Myr"],"pt":[2,2],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":2}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-19.json"}}

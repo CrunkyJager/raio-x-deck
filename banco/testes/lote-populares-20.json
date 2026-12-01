@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-20",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 20",
+ "casos": [
+  {
+   "carta": "Elvish Spirit Guide",
+   "situacao": "exilada da mão",
+   "espera": "{G}"
+  },
+  {
+   "carta": "Loyal Apprentice",
+   "situacao": "início do combate com seu comandante no campo",
+   "espera": "cria Thopter 1/1 voador com pressa"
+  },
+  {
+   "carta": "Forbidden Orchard",
+   "situacao": "vira para mana",
+   "espera": "mana de qualquer cor; oponente alvo cria Espírito 1/1"
+  },
+  {
+   "carta": "Fire Diamond",
+   "situacao": "entra",
+   "espera": "virado; depois {R}"
+  },
+  {
+   "carta": "Oran-Rief, the Vastwood",
+   "situacao": "vira com duas criaturas verdes que entraram no turno",
+   "espera": "cada uma ganha +1/+1"
+  },
+  {
+   "carta": "Aqueous Form",
+   "situacao": "a encantada ataca",
+   "espera": "não pode ser bloqueada; vidência 1"
+  },
+  {
+   "carta": "Kenrith's Transformation",
+   "situacao": "encanta um comandante 6/6",
+   "espera": "vira Alce verde 3/3 sem habilidades; você compra 1"
+  },
+  {
+   "carta": "Imprisoned in the Moon",
+   "situacao": "encanta criatura",
+   "espera": "vira terreno incolor que dá {C}"
+  },
+  {
+   "carta": "Elspeth, Sun's Champion",
+   "situacao": "−3 com criaturas de poder 4 e 2",
+   "espera": "só a de poder 4 é destruída"
+  },
+  {
+   "carta": "Noble Hierarch",
+   "situacao": "ataca uma criatura sozinha",
+   "espera": "ela ganha +1/+1"
+  }
+ ]
+}
