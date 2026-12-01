@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.96.0 — 01/12/2026 · T65 lotes 13–15: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 13: no banco 10 · motor joga 7 (falta Hydroelectric Specimen, Trouble in Pairs, Shizo).
+- Lote 14: no banco 10 · motor joga 9 (falta Torment of Hailfire: repetir X com escolha).
+- Lote 15: no banco 10 · motor joga 9 (trava Starting Town: o motor não conta {de:'voce', o:'turnos'}; Into the Flood Maw: o motor ignora o tipo de presente 'peixeVirado').
+- **T65 até aqui: no banco 150 · motor joga 112.** Pedidos novos em `banco/pedidos-esquema.md` (2 são do motor).
+
 ## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
 Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - `tsc -p src/motor --noImplicitAny` | TS7: 3.438 → 3.067 (1.585 dos restantes estão em testes/casos.test.ts).
