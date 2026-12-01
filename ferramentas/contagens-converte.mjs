@@ -1,10 +1,10 @@
 // ferramentas/contagens-converte.mjs — passa as contagens das cartas do banco para o formato único {conta:{de, o, junta}}
-// (src/motor/contagem-trad.ts). Pode rodar quantas vezes quiser: o que já está no formato novo fica igual.
+// (src/motor/contagem-antiga.ts). Pode rodar quantas vezes quiser: o que já está no formato novo fica igual.
 // uso: node ferramentas/contagens-converte.mjs [arquivo.json …]   (sem arquivo: banco/cartas/*.json e banco/testes/*.json)
 //      --ver   só mostra quantas mudariam, sem gravar
 import fs from 'node:fs';
 import path from 'node:path';
-import { traduzQtd, nova } from '../src/motor/contagem-trad.ts';
+import { traduzQtd, nova } from '../src/motor/contagem-antiga.ts';
 
 const args = process.argv.slice(2), ver = args.includes('--ver');
 let arqs = args.filter(a => !a.startsWith('--'));

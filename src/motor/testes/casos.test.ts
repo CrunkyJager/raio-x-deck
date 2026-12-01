@@ -33,7 +33,7 @@ function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo =
   };
   for (const [j, n, o] of campo) por(j, n, o);
   for (const [j, n] of mao) por(j, n, { zona: 'mao' });
-  e.abeNovo = []; e.pend = []; e.lote = [];
+  e.entrouCemiterioOuExilio = []; e.pend = []; e.lote = [];
   e.por = por;
   return e;
 }
@@ -4324,7 +4324,7 @@ caso('603.2', "Esper Sentinel dispara só na 1ª mágica não-criatura do oponen
 
 caso('702.121a', "corpo-a-corpo: atacando dois oponentes, cada um com corpo-a-corpo ganha +2/+0; Skyhunter dá a palavra-chave com o comandante no campo", () => {
   const e = cena({ jogs: 3, cmd: ['Krenko, Mob Boss'], campo: [[0, 'Skyhunter Strike Force'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
-  M.mover(e, e.jogs[0].zonas.comando[0], 'campo'); e.abeNovo = []; e.pend = [];
+  M.mover(e, e.jogs[0].zonas.comando[0], 'campo'); e.entrouCemiterioOuExilio = []; e.pend = [];
   const sk = objN(e, 0, 'Skyhunter Strike Force'), b = objN(e, 0, 'Grizzly Bears'), el = objN(e, 0, 'Llanowar Elves');
   ok(M.temKw(e, b, 'corpo-a-corpo'), 'o Urso ganhou corpo-a-corpo');
   ate(e, 'atacar'); atacaCom(e, sk, { jog: 1 }); atacaCom(e, b, { jog: 2 }); atacaCom(e, el, { jog: 1 }); fecha(e, 'atacar');

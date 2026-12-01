@@ -1,8 +1,8 @@
-// ferramentas/partida-nova.mjs — T49 passo 4: partidas dos 4 decks de exemplo no MOTOR NOVO (src/mesa/arena-nova.ts,
+// ferramentas/partida.mjs — T49 passo 4: partidas dos 4 decks de exemplo no MOTOR NOVO (src/mesa/arena.ts,
 // modo leve, o mesmo da Mesa simulada), fora do navegador. Substitui ferramentas/partida.js (motor velho) no CI.
-// Uso: node ferramentas/partida-nova.mjs Stangg 200 5   → "Stangg: x% | Krenko: y% | ... | turno médio t | erros e | ms"
+// Uso: node ferramentas/partida.mjs Stangg 200 5   → "Stangg: x% | Krenko: y% | ... | turno médio t | erros e | ms"
 // Os decks são montados por src/mesa/modelo.ts (monta/parseLista), como a Mesa da página.
-// RAIOX_PACOTE=1 node ferramentas/partida-nova.mjs …  → roda o motor empacotado em vez do Vite SSR (T50)
+// RAIOX_PACOTE=1 node ferramentas/partida.mjs …  → roda o motor empacotado em vez do Vite SSR (T50)
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -18,19 +18,19 @@ const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.c
 const PAC = process.env.RAIOX_PACOTE ? await (await import('./motor-pacote.mjs')).motorPacote() : null;
 const srv = PAC ? { close: PAC.fecha } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 try {
-  const { arenaNova } = PAC || await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
+  const { rodarArena } = PAC || await srv.ssrLoadModule('/src/mesa/arena.ts');
   const { monta, parseLista } = PAC || await srv.ssrLoadModule('/src/mesa/modelo.ts');
   const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
   const eu = decks.findIndex(d => d.nome.startsWith(quem)), ordem = JSON.parse(JSON.stringify([decks[eu], ...decks.filter((_, j) => j !== eu)]));
   const nomes = ordem.map(d => d.nome.split(',')[0]);
   if (N === 1) {
-    const r = arenaNova(ordem, seed, { log: true, T: 20, nomes });
+    const r = rodarArena(ordem, seed, { log: true, T: 20, nomes });
     for (const l of r.log) console.log(`T${l.t} [${nomes[l.k] || '-'}] ${l.txt}`);
     console.log('vencedor:', nomes[r.venc] || '—', r.fim, 'rodada', r.turno);
   } else {
     const v = ordem.map(() => 0); let t = 0, err = 0; const t0 = Date.now();
     for (let g = 0; g < N; g++) {
-      try { const r = arenaNova(ordem, seed * 1000 + g, { T: 20, leve: true }); if (r.venc >= 0) v[r.venc]++; t += r.turno; }
+      try { const r = rodarArena(ordem, seed * 1000 + g, { T: 20, leve: true }); if (r.venc >= 0) v[r.venc]++; t += r.turno; }
       catch (e) { err++; if (err < 3) console.log(String(e.stack || e).slice(0, 800)); }
     }
     console.log(nomes.map((n, k) => `${n}: ${(100 * v[k] / N).toFixed(1)}%`).join(' | '), `| turno médio ${(t / N).toFixed(1)} | erros ${err} | ${Date.now() - t0} ms`);

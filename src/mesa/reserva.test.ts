@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { M } from '../motor/index';
 import { bancoProprio } from '../dados/cartas';
-import { kwDoOracle, reservaDe } from './arena-nova';
+import { kwDoOracle, reservaDe } from './arena';
 import { modelo } from './modelo';
 
 const RADHA = ['Grand Warlord Radha', '{2}{R}{G}', 4, 'Legendary Creature — Elf Warrior', '3', '4',

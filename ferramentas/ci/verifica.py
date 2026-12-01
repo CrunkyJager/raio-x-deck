@@ -23,10 +23,10 @@ else:
     if not ok: falhas.append('testa.py abaixo de 100%:\n' + out[-1500:])
 
 # 2) partida no motor (sementes fixas → resultado repetível)
-rc, out = roda(['node', 'ferramentas/partida-nova.mjs', 'Stangg', '200', '5'])   # T49: motor novo (o velho saiu)
+rc, out = roda(['node', 'ferramentas/partida.mjs', 'Stangg', '200', '5'])   # T49: motor novo (o velho saiu)
 ult = [l for l in out.splitlines() if 'turno médio' in l]
 if rc or not ult:
-    falhas.append('partida-nova.mjs não rodou:\n' + out[-1500:]); linhas.append('| partida-nova | falhou | | ✘ |')
+    falhas.append('partida.mjs não rodou:\n' + out[-1500:]); linhas.append('| partida | falhou | | ✘ |')
 else:
     l = ult[-1]; err = int(re.search(r'erros (\d+)', l).group(1))
     agora = {k: float(v) for k, v in re.findall(r'([A-Za-zÀ-ú ]+?): ([\d.]+)%', l)}
@@ -36,19 +36,19 @@ else:
         linhas.append(f"| partida {k} | {a} | {b} | {'⚠' if dif else '✔'} |")
         if dif: avisos.append(f'partida {k}: {a} (base {b})')
     linhas.append(f"| partida erros | {err} | 0 | {'✔' if err == 0 else '✘'} |")
-    if err: falhas.append(f'partida-nova.mjs com {err} erros:\n' + out[-1500:])
+    if err: falhas.append(f'partida.mjs com {err} erros:\n' + out[-1500:])
 
 # 2b) modo jogável (T08 → T49 no motor novo): um "humano robô" responde todas as perguntas, a partida chega ao fim
 # e refeita do zero com as mesmas respostas dá o mesmo jogo; e o X1 (T47) não dessincroniza
-rc, out = roda(['node', 'ferramentas/mesa-nova.mjs', '7', '--humano', '--x1'])
+rc, out = roda(['node', 'ferramentas/mesa.mjs', '7', '--humano', '--x1'])
 ok = rc == 0 and 'humano: fim' in out and 'refeito do zero' in out and 'DESSINCRONIZOU' not in out and 'demais' not in out
 linhas.append(f"| jogável (humano + X1) | {'ok' if ok else 'falhou'} | fim, refeito igual | {'✔' if ok else '✘'} |")
-if not ok: falhas.append('mesa-nova.mjs --humano --x1 falhou:\n' + out[-1500:])
+if not ok: falhas.append('mesa.mjs --humano --x1 falhou:\n' + out[-1500:])
 
-# 2c) régua do motor novo (lacunas-novo.mjs --confere, ~0,2 s): lê o banco, os 30 decks e as simplificações de src/motor
-rc, out = roda(['node', 'ferramentas/lacunas-novo.mjs', '--confere'])
-linhas.append(f"| lacunas-novo (régua) | {out.strip().splitlines()[-1][:80] if out.strip() else 'falhou'} | ✔ | {'✔' if rc == 0 else '✘'} |")
-if rc: falhas.append('lacunas-novo.mjs --confere falhou:\n' + out[-1500:])
+# 2c) régua do motor novo (lacunas.mjs --confere, ~0,2 s): lê o banco, os 30 decks e as simplificações de src/motor
+rc, out = roda(['node', 'ferramentas/lacunas.mjs', '--confere'])
+linhas.append(f"| lacunas (régua) | {out.strip().splitlines()[-1][:80] if out.strip() else 'falhou'} | ✔ | {'✔' if rc == 0 else '✘'} |")
+if rc: falhas.append('lacunas.mjs --confere falhou:\n' + out[-1500:])
 
 # 3) gabarito de planos (T05/T06): não pode cair
 gab = os.path.join(RAIZ, 'ferramentas/gabarito')

@@ -1,4 +1,4 @@
-// ferramentas/partida-hash.mjs — régua de velocidade do motor novo: joga as mesmas partidas de partida-nova.mjs (modo leve)
+// ferramentas/partida-hash.mjs — régua de velocidade do motor novo: joga as mesmas partidas de partida.mjs (modo leve)
 // e imprime um hash por partida (cada pergunta: tipo, jogador, opções, resposta, vidas + o resultado final) e o tempo.
 // Uso: node ferramentas/partida-hash.mjs Stangg 40 5 [só=5002,5017]  > antes.txt   (depois diff com o depois)
 // Partida idêntica = mesma linha 'semente hash vencedor turno' (o tempo vem depois do TAB: cut -f1 antes de comparar).
@@ -20,9 +20,9 @@ const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.c
 const BUND = process.env.BUND;
 const PAC = !BUND && process.env.RAIOX_PACOTE ? await (await import('./motor-pacote.mjs')).motorPacote() : null;
 const srv = BUND ? { close: async () => {} } : PAC ? { close: PAC.fecha } : await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
-const carrega = async n => PAC ? PAC : BUND ? import(path.resolve(BUND, { '/src/mesa/arena-nova.ts': 'arena.mjs', '/src/motor/index.ts': 'motor.mjs', '/src/mesa/modelo.ts': 'modelo.mjs' }[n])) : srv.ssrLoadModule(n);
+const carrega = async n => PAC ? PAC : BUND ? import(path.resolve(BUND, { '/src/mesa/arena.ts': 'arena.mjs', '/src/motor/index.ts': 'motor.mjs', '/src/mesa/modelo.ts': 'modelo.mjs' }[n])) : srv.ssrLoadModule(n);
 try {
-  const { arenaNova } = await carrega('/src/mesa/arena-nova.ts');
+  const { rodarArena } = await carrega('/src/mesa/arena.ts');
   const { M } = await carrega('/src/motor/index.ts');
   const { monta, parseLista } = await carrega('/src/mesa/modelo.ts');
   const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
@@ -39,7 +39,7 @@ try {
   const sems = SO || Array.from({ length: N }, (_, g) => seed * 1000 + g);
   for (const s of sems) {
     H = crypto.createHash('sha1'); const t0 = performance.now(); let r, err = '';
-    try { r = arenaNova(ordem, s, { T: 20, leve: true }); } catch (e) { err = String(e.message || e).slice(0, 200); }
+    try { r = rodarArena(ordem, s, { T: 20, leve: true }); } catch (e) { err = String(e.message || e).slice(0, 200); }
     const ms = performance.now() - t0; ts.push(ms);
     if (r) H.update(JSON.stringify(r));
     console.log(`${s} ${H.digest('hex').slice(0, 16)} ${r ? r.venc + ' t' + r.turno : 'ERRO ' + err}\t${ms.toFixed(0)} ms`);

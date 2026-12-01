@@ -20,7 +20,7 @@ M.novoJogo = (decks, cfg: any = {}) => {
     v: 1, ts: 0, prox: 1, rng: (cfg.semente ?? 1) >>> 0,
     cfg: { log: !!cfg.log, maxTurnos: cfg.maxTurnos || 400 },
     turno: { n: 0, ativo: 0, passo: 'mulligan', feito: false, primeiro: 0 },
-    jogs: [] as any[], objs: {} as any, campo: [] as any[], pilha: [] as any[], perg: null, fim: null, log: [] as any[], mull: null, abeNovo: [] as any[], pend: [] as any[], lote: [] as any[],
+    jogs: [] as any[], objs: {} as any, campo: [] as any[], pilha: [] as any[], perg: null, fim: null, log: [] as any[], mull: null, entrouCemiterioOuExilio: [] as any[], pend: [] as any[], lote: [] as any[],
   };
   decks.forEach((d, i) => {
     const j = {
@@ -248,7 +248,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (sub && sub.embaralhar) M.embaralhar(e, para);
   if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); }
   if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some(x => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"
-  if (zona === 'cemiterio' || zona === 'exilio') e.abeNovo.push(id);
+  if (zona === 'cemiterio' || zona === 'exilio') e.entrouCemiterioOuExilio.push(id);
   if (zDe === 'campo' && e.ctrlEf && e.ctrlEf.length) M.recalcCtrl(e);   // a fonte do "enquanto você controlar" saiu (Roil Elemental)
   if (M.evento && (zDe === 'campo' || zona === 'campo' || zona === 'cemiterio' || zDe === 'cemiterio')) M.evento(e, { ev: 'zona', id, de: zDe, para: zona, snap, ...(sac && zDe === 'campo' ? { sac: true } : {}), ...(snapCem ? { snapCem } : {}), ...(zona === 'campo' && e.fxFonte !== undefined ? { porFx: e.fxFonte } : {}) });   // snapCem: a carta como era no cemitério (saiCemiterio)   // gatilhos.js
   if (portas && M.evento) for (const k of ['e', 'd']) if (portas[k]) M.evento(e, { ev: 'destranca', id, ts: o.ts, porta: k, j: o.ctrl });   // 709.5h: entrar destrancada também é destrancar

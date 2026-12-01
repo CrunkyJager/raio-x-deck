@@ -1,6 +1,6 @@
 // src/mesa/mesa.svelte.ts — T49 passo 5: estado e ações da Mesa simulada e da Mesa ao vivo (era o src/mesa/mesa-ui.js).
 // As telas (src/telas/mesa/*.svelte) só desenham o que está em S e mandam ações acao({tipo, k}); quem fala com o
-// motor (Worker src/mesa/worker-novo.ts: torneio, trocas, variantes, partida, jogar) é este módulo.
+// motor (Worker src/mesa/worker.ts: torneio, trocas, variantes, partida, jogar) é este módulo.
 // Textos, abas e comportamento iguais aos do mesa-ui.js (v0.81.0). Os dados grandes que vêm do Worker (resultados,
 // quadros da partida, decks) ficam em $state.raw: não viram proxy (o deck volta para o Worker pelo postMessage).
 import { tick } from 'svelte';
@@ -51,7 +51,7 @@ const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, cmd2: D.cmd2 || n
 let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number) => void }>();
 function roda(tipo: string, msg: any, prog?: (f: string, p: number) => void): Promise<any> {
   if (!WK) {
-    WK = new Worker(new URL('./worker-novo.ts', import.meta.url), { type: 'module' });
+    WK = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
     WK.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor parou')); WP.delete(id); } WK = null; };
   }
@@ -392,7 +392,7 @@ function responde(v: any) {
 
 // ---------- T47: X1 com amigo, cada um no seu PC ----------
 // Lockstep: os dois navegadores rodam o mesmo motor (mesma semente, mesmos decks, humanos nos lugares 0 e 1) e só
-// trocam a lista de escolhas (ferramentas/mesa-nova.mjs --x1 confere que dá o mesmo jogo). Sala por PeerJS (WebRTC,
+// trocam a lista de escolhas (ferramentas/mesa.mjs --x1 confere que dá o mesmo jogo). Sala por PeerJS (WebRTC,
 // sem conta; o servidor público deles só apresenta os dois navegadores). Anfitrião = lugar 0, convidado = lugar 1.
 const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
 const x1Peer = async () => { const m = await import(/* @vite-ignore */ PEERJS); return new m.Peer(); };

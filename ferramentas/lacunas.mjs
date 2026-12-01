@@ -1,4 +1,4 @@
-// ferramentas/lacunas-novo.mjs — a régua do MOTOR NOVO (src/motor + banco/cartas): o que ele ainda não faz ou faz aproximado.
+// ferramentas/lacunas.mjs — a régua do MOTOR NOVO (src/motor + banco/cartas): o que ele ainda não faz ou faz aproximado.
 // (lacunas.js mede o motor antigo, motor/engine.js; não serve mais de régua.)
 // Duas fontes, sem rodar o motor (lê só arquivos, ~1 s):
 //   falta          — as frases "falta" das cartas do banco (o que a carta escrita diz que o motor não sabe);
@@ -6,10 +6,10 @@
 //                    trecho cita (op, ev, palavra-chave, modo ou campo citado entre aspas ou no texto do comentário).
 //                    A ligação é por nome: indica, não prova (uma carta pode usar o campo sem cair no caso simplificado).
 // N = em quantos dos 30 decks (ferramentas/calibra/banco.json) a carta aparece; a fila sai pela soma de N.
-// Uso:  node ferramentas/lacunas-novo.mjs              resumo + top 20
-//       node ferramentas/lacunas-novo.mjs --tudo       a fila inteira
-//       node ferramentas/lacunas-novo.mjs "Nome"       o que o motor novo não faz/aproxima numa carta
-//       node ferramentas/lacunas-novo.mjs --confere    teste rápido (CI): sai com erro se a régua quebrou
+// Uso:  node ferramentas/lacunas.mjs              resumo + top 20
+//       node ferramentas/lacunas.mjs --tudo       a fila inteira
+//       node ferramentas/lacunas.mjs "Nome"       o que o motor novo não faz/aproxima numa carta
+//       node ferramentas/lacunas.mjs --confere    teste rápido (CI): sai com erro se a régua quebrou
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -105,7 +105,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!R.simpl.length) erros.push('nenhum comentário de simplificação achado em src/motor');
     for (const l of R.linhas) if (l.tipo === 'falta' && l.cartas.length !== 1) erros.push('falta sem carta: ' + l.texto);
     if (Date.now() - t0 > 10000) erros.push(`lento: ${Date.now() - t0} ms`);
-    console.log(erros.length ? 'lacunas-novo ✘\n' + erros.join('\n') : `lacunas-novo ✔ ${R.cartas.length} cartas, ${comFalta.length} com falta, ${R.simpl.length} simplificações, ${Date.now() - t0} ms`);
+    console.log(erros.length ? 'lacunas ✘\n' + erros.join('\n') : `lacunas ✔ ${R.cartas.length} cartas, ${comFalta.length} com falta, ${R.simpl.length} simplificações, ${Date.now() - t0} ms`);
     process.exit(erros.length ? 1 : 0);
   }
   if (arg[0] && !arg[0].startsWith('--')) {

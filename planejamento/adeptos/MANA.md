@@ -3,7 +3,7 @@
 Você está no worktree ~/raio-x-mana, ramo t55-mana (a partir da main v0.83.2). Responda curto, em português.
 Regras: nice -n 15 em node/vitest/python pesado; no máximo 1 coisa pesada por vez. Não mexer em outros worktrees.
 O coordenador (painel à esquerda) está mexendo no layout da mesa (Jogar.svelte e CSS .ja-lug/.ja-campo/.ja-zonas no
-index.html): evite essas partes; seu trabalho é no fluxo da pergunta 'lanca' (src/mesa/arena-nova.ts ~linhas 380–430)
+index.html): evite essas partes; seu trabalho é no fluxo da pergunta 'lanca' (src/mesa/arena.ts ~linhas 380–430)
 e no centro da mesa (.ja-meio / bloco {#if q.tipo === 'lanca'} do Jogar.svelte).
 
 ## O que o Felipe disse
@@ -27,6 +27,6 @@ ter que tapar as manas e conforme vai gerando as manas mostra qual você pode jo
    depois do Ritual e que carta que não cabe fica apagada.
 4. Testar no navegador (Playwright: ~/.venv-pw/bin/python; servidor `nice -n 15 npx vite --port 5202 --strictPort`
    depois de `node ferramentas/db/pedacos.mjs`). Roteiro pronto para copiar: /tmp/claude-1000/-home-lucas/1a64192e-88ce-4f98-9b33-454fca461796/scratchpad/rit.py
-   (deck de teste rit.txt ao lado). Rodar também: npm run -s check, npx vitest run, node ferramentas/mesa-nova.mjs 7 --humano --x1.
+   (deck de teste rit.txt ao lado). Rodar também: npm run -s check, npx vitest run, node ferramentas/mesa.mjs 7 --humano --x1.
 5. Commit em português (git -c user.name=Crunky_Jager -c user.email=65680842+CrunkyJager@users.noreply.github.com),
    push do ramo t55-mana. NÃO fazer merge na main: avise o coordenador (SendMessage) com o que mudou e o resultado dos testes.

@@ -21,7 +21,7 @@ O código não pesa: o peso são os dados carregados inteiros antes de qualquer 
 1. **Régua.** `ferramentas/ci/carga.mjs`: soma o que a página baixa antes de mostrar a 1ª tela (scripts do index + bundle de entrada, sem os pedaços sob demanda). Entra no `raiox-testes` com a base ao lado.
 2. **Porta única dos dados** (`src/dados/`): `cartas(nomes) → Promise<{nome: carta}>`, `nomes()` (busca/autocompletar), `papeis(nomes)`, `sinergia(nomes)`, `precos(nomes)`. Por enquanto lê os globais; as telas passam a pedir por aqui (troca mecânica, sem mudar comportamento).
 3. **Dados em pedaços.** Gerador parte cards-db/sinergia/preços/papéis em pedaços por identidade de cor (32 arquivos JSON em `public/db/`, ver Decisão abaixo) + índice de nomes leve. A porta busca só os pedaços ⊆ identidade do deck. Os 4 scripts grandes saem do index.
-4. **Motor velho fora.** Mesa só no `worker-novo.ts`; saem motor/engine.js, mesa.js, worker.js, forge-motor.js. Antes: conferir que o motor novo cobre o que o combos-velho.test cobria (portar os casos que faltarem).
+4. **Motor velho fora.** Mesa só no `worker.ts`; saem motor/engine.js, mesa.js, worker.js, forge-motor.js. Antes: conferir que o motor novo cobre o que o combos-velho.test cobria (portar os casos que faltarem).
 5. **Estado + ações na Mesa.** A Mesa vira Svelte que só desenha o estado vindo do Worker e manda ações (`{tipo, k}`); mesa-ui.js sai.
 6. **Sem global.** `window.RAIOX`, `RAIOX_TELAS`, `RAIOX_METAS`, `CARD_DB`… viram imports; `globais.d.ts` some.
 7. **Prova final.** carga < 1,5 MB; Vitest, partidas e banco de 30 iguais à linha de base; site testado no Chrome headless (Analisar, Montar, Mesa).

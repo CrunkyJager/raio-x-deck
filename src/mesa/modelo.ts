@@ -28,7 +28,7 @@ export function parseLista(txt: string): ItemLista[] {
   return out;
 }
 
-/** corpo da carta no formato que a Mesa e a reserva do motor novo (arena-nova reservaDe) leem */
+/** corpo da carta no formato que a Mesa e a reserva do motor (arena.ts, reservaDe) leem */
 export function modelo(r: any[]): any {
   const nome = String(r[0]), tl = String(r[3] || ''), txt = String(r[6] || '');
   const m: any = { nome, frente: nome.split(' // ')[0], tl, txt, cmc: r[2] || 0, usd: r[8], custoTxt: r[1], ci: r[7] || '' };
