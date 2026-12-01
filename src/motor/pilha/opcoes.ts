@@ -1,5 +1,5 @@
 // src/motor/pilha/opcoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
 import { altVidaOk } from './permissoes';
 
 export const OPCAO_OK = new Set(['chute', 'semChute', 'presente', 'semPresente']);
@@ -30,7 +30,7 @@ M.fxSobrecarga = (d, fx) => {
   const nf = [{ op: 'repetirCada', cada: { ...a.f, zona: a.f.zona || 'campo' }, fx: trocaAlvo0(fx) }];
   return JSON.stringify(nf).includes('"alvo"') || !M.fxSuportado(nf) ? null : nf;
 };
-export function opcoesConj(e, j, d, o?) {
+export function opcoesConj(e: Estado, j: number, d, o?) {
   let l: any[] = [{}];
   if (chuteDe(d)) l = chuteDe(d).multi ? [...Array.from({ length: 5 }, (_, k) => ({ chute: 5 - k })), {}] : [{ chute: true }, {}];   // multikicker (702.33c): N vezes, o mais alto que fecha primeiro (até 5)
   if (d.fx && M.fxSobrecarga(d, d.fx)) l = [{ sobrecarga: true }, ...l];   // o agente básico pega a primeira que fecha
@@ -60,13 +60,13 @@ export const estAltManaOk = s => !!s && s.modo === 'custoAlternativo' && (s.afet
 const estAltFisOk = s => !!s && s.modo === 'custoAlternativo' && s.afeta === 'este' && Object.keys(s).every(k => ['modo', 'afeta', 'pagar', 'se'].includes(k))
   && !!s.pagar && Object.keys(s.pagar).some(k => k !== 'mana') && M.custoSuportado(s.pagar) && (!s.se || M.seOk(s.se));
 M.estAltOk = s => estAltManaOk(s) || estAltFisOk(s);
-const altFis = (e, j, o, d) => (d.est || []).map((s, i) => [s, i]).filter(([s]) => estAltFisOk(s)).filter(([s]) => {
+const altFis = (e: Estado, j: number, o: Obj, d) => (d.est || []).map((s, i) => [s, i]).filter(([s]) => estAltFisOk(s)).filter(([s]) => {
   if (!s.se) return true; try { return M.condicao(e, s.se, { voce: j, este: o.id }); } catch (_) { return false; } }).map(([, i]) => i);
 export const fisAlt = (d, opc) => { const { mana, ...r } = d.est[opc.alt].pagar; return r; };
 // replicar (CR 702.56a): custo adicional pago quantas vezes quiser; ao conjurar, copia uma vez por pagamento.
 // kw replicar {custo} da própria carta, ou est darReplicar {afeta} de permanente sua: custo = o custo de mana da mágica
 // (Hatchery Sliver). Várias instâncias (702.56b) contam separadas; aqui vale uma só (a da carta primeiro).
-const replicarDe = (e, j, o) => {
+const replicarDe = (e: Estado, j: number, o: Obj) => {
   const d = M.dadoDe(e, o), k = (d.kw || []).find(x => x.k === 'replicar' && x.custo);
   if (k) return k.custo;
   if (!d.custo) return null;

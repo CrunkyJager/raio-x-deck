@@ -37,6 +37,8 @@ export type Quantidade = any;
 /** quem decide uma escolha no meio de um efeito: (jogador, tipo da pergunta, opções, contexto) → a opção escolhida.
  * Pode faltar (null): o efeito então não pergunta; quem chama ask!(…) supõe que há quem responda. */
 export type Perguntar = ((j: number, tipo: string, ops: any[], ctx?: any) => any) | null | undefined;
+/** o ask de um procedimento da pilha (rodarProc): sempre existe e marca com etapa() o fim de cada passo já respondido */
+export type Responder = NonNullable<Perguntar> & { etapa(): void };
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {

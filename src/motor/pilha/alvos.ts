@@ -1,12 +1,12 @@
 // src/motor/pilha/alvos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
 
-const ehMagica = o => o.zona === 'pilha' && !o.hab;
-const vivo = (e, j) => !e.jogs[j].saiu;
+const ehMagica = (o: Obj) => o.zona === 'pilha' && !o.hab;
+const vivo = (e: Estado, j: number) => !e.jogs[j].saiu;
 
 const TIPOS_ALVO_OBJ = ['Creature', 'Planeswalker', 'Battle'];
-const alcancavel = (e, o, voce) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
-function habBate(e, o, h, ctx) {
+const alcancavel = (e: Estado, o: Obj, voce) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
+function habBate(e: Estado, o: Obj, h, ctx: Ctx) {
   const ctl = o.pil ? o.pil.ctrl ?? o.ctrl : o.ctrl;
   if (h.ctrl === 'voce' && ctl !== ctx.voce) return false;
   if (h.ctrl === 'oponente' && ctl === ctx.voce) return false;
@@ -17,7 +17,7 @@ function habBate(e, o, h, ctx) {
   const d = o.hab.ficha || M.carta(o.n) || {};                       // a fonte mudou de zona: os tipos impressos dela
   return (h.fonte.tipo || []).every(t => (d.tipos || []).includes(t)) && Object.keys(h.fonte).every(k => k === 'tipo');
 }
-M.alvoLegal = (e, a, esc, ctx) => {
+M.alvoLegal = (e: Estado, a, esc, ctx: Ctx) => {
   const f = a.f, voce = ctx.voce;
   if (esc.jog !== undefined) {
     if (!vivo(e, esc.jog)) return false;
@@ -44,8 +44,8 @@ M.alvoLegal = (e, a, esc, ctx) => {
   return M.bate(e, o, ff, ctx);
 };
 // só lê: em lote (cada alvoLegal olha palavra-chave/P-R, e com mil fichas a contagem das estáticas pesava)
-M.alvosPossiveis = (e, a, ctx) => M.lote(() => alvosPoss(e, a, ctx));
-function alvosPoss(e, a, ctx) {
+M.alvosPossiveis = (e: Estado, a, ctx: Ctx) => M.lote(() => alvosPoss(e, a, ctx));
+function alvosPoss(e: Estado, a, ctx: Ctx) {
   const r: any[] = [], f = a.f;
   const jog = f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog;
   if (jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx)) r.push({ jog: J.i });
@@ -61,7 +61,7 @@ function alvosPoss(e, a, ctx) {
 }
 // há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
 // viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
-M.temAlvos = (e, a, ctx, n) => M.lote(() => {
+M.temAlvos = (e: Estado, a, ctx: Ctx, n) => M.lote(() => {
   if (n <= 0) return true;
   const f = a.f;
   if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;

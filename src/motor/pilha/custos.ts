@@ -1,5 +1,5 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
 
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia']);
 M.custoSuportado = c => {
@@ -31,21 +31,21 @@ M.custoSuportado = c => {
 };
 // candidatos a sacrificar/descartar de um custo
 // "players can't pay life or sacrifice creatures to cast spells or activate abilities" (est custoProibido, Angel of Jubilation)
-M.custoProibido = (e, k) => M.memo ? (M.memo['cp' + k] ??= custoProibido0(e, k)) : custoProibido0(e, k);   // T50: uma vez por lista de opções
+M.custoProibido = (e: Estado, k) => M.memo ? (M.memo['cp' + k] ??= custoProibido0(e, k)) : custoProibido0(e, k);   // T50: uma vez por lista de opções
 const custoProibido0 = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
-export const candSac = (e, j, c, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
+export const candSac = (e: Estado, j: number, c, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
-export const sacE = (e, j, c, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
-export const candDev = (e, j, c, fonte) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
-export const candVir = (e, j, c, fonte) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && o.id !== fonte);
+export const sacE = (e: Estado, j: number, c, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
+export const candDev = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
+export const candVir = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && o.id !== fonte);
 M.candVir = candVir;
-export const candDesv = (e, j, c, fonte) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
-export const candRev = (e, j, c, fora) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
-export const candExi = (e, j, c, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
-export const candDesc = (e, j, fora, f?) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
+export const candDesv = (e: Estado, j: number, c, fonte) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
+export const candRev = (e: Estado, j: number, c, fora) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
+export const candExi = (e: Estado, j: number, c, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
+export const candDesc = (e: Estado, j: number, fora, f?) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
 const nSac = c => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
-export function custoFisicoOk(e, j, o, c, { daMao }: any = {}) {
+export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c, { daMao }: any = {}) {
   if (!c) return true;
   const J = e.jogs[j];
   if ((c.virar || c.desvirar) && o) {                              // CR 302.6: criatura sem pressa não usa {T}/{Q}
@@ -77,7 +77,7 @@ export function custoFisicoOk(e, j, o, c, { daMao }: any = {}) {
 }
 
 // mana possível de um jogador (limite de cima, rápido): reserva + o máximo de cada fonte de virar
-export function manaMax(e, j, excluir, para) {
+export function manaMax(e: Estado, j: number, excluir, para) {
   let t = M.somaMana(e.jogs[j].reserva);
   const fs = M.fontesDeMana(e, j, { soVirar: true, para });
   for (const f of fs) if (!excluir || !excluir.includes(f.id)) t += Math.max(...f.pacotes.map(M.somaMana));
@@ -92,15 +92,15 @@ export function manaMax(e, j, excluir, para) {
   }
   return t;
 }
-export const vidaPhy = (e, j) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
-const vidaPhy0 = (e, j) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
-const plano0 = (e, j, custo, x, excluir, para?) => M.planoMana(e, j, custo, { x, vidaDisp: vidaPhy(e, j), excluir, para });
+export const vidaPhy = (e: Estado, j: number) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
+const vidaPhy0 = (e: Estado, j: number) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
+const plano0 = (e: Estado, j: number, custo, x, excluir, para?) => M.planoMana(e, j, custo, { x, vidaDisp: vidaPhy(e, j), excluir, para });
 // improvisar (CR 702.126): cada artefato seu desvirado que você vira paga {1} genérico da mágica. Primeiro os que não
 // dão mana (virar um Sol Ring para improvisar perde 1); só se não fechar, os que dão mana, um a um. O plano leva
 // improv (os ids a virar) e custo (o que sobra em mana); pagarMana vira e paga só o resto.
 // convocar (CR 702.51): cada criatura sua desvirada que você vira paga {1} ou uma mana da cor dela. Mesma ordem do
 // improvisar (primeiro as que não dão mana); cada uma paga um símbolo colorido dela que ainda falta, senão {1}.
-const planoConvocar = (e, j, custo, x, excluir, para) => {
+const planoConvocar = (e: Estado, j: number, custo, x, excluir, para) => {
   const fora = new Set(excluir || []);
   const cs = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Creature'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
@@ -120,12 +120,12 @@ const planoConvocar = (e, j, custo, x, excluir, para) => {
 };
 // delve (CR 702.66): cada carta que você exila do seu cemitério ao conjurar paga {1} genérico. Primeiro as que não são
 // criatura (a criatura pode ser alvo de reanimação), e só as que fecham; os alvos da própria mágica ficam (vêm em excluir).
-const cemDelve = (e, j, excluir, para) => {
+const cemDelve = (e: Estado, j: number, excluir, para) => {
   const fora = new Set(excluir || []);
   const cs = e.jogs[j].zonas.cemiterio.filter(id => id !== para.id && !fora.has(id)).map(id => e.objs[id]);
   return [...cs.filter(o => !M.temTipo(e, o, 'Creature')), ...cs.filter(o => M.temTipo(e, o, 'Creature'))].map(o => o.id);
 };
-const planoDelve = (e, j, custo, x, excluir, para) => {
+const planoDelve = (e: Estado, j: number, custo, x, excluir, para) => {
   const ordem = cemDelve(e, j, excluir, para), semCr = ordem.filter(id => !M.temTipo(e, e.objs[id], 'Creature')).length;
   for (let n = Math.min(custo.g || 0, semCr); n <= Math.min(custo.g || 0, ordem.length); n++) {
     const c = { ...custo, g: (custo.g || 0) - n }, pl = plano0(e, j, c, x, excluir, para);
@@ -133,7 +133,7 @@ const planoDelve = (e, j, custo, x, excluir, para) => {
   }
   return null;
 };
-export const plano = (e, j, custo, x, excluir, para?) => {
+export const plano = (e: Estado, j: number, custo, x, excluir, para?) => {
   if (para && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
   if (!para || !custo.g || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
@@ -150,7 +150,7 @@ export const plano = (e, j, custo, x, excluir, para?) => {
   return null;
 };
 // maior X pagável (CR 107.3): sobe enquanto o plano fecha
-export function maxX(e, j, custo, excluir, para?, teto = 30) {
+export function maxX(e: Estado, j: number, custo, excluir, para?, teto = 30) {
   let x = 0;
   while (x < teto && plano(e, j, custo, x + 1, excluir, para)) x++;
   return x;

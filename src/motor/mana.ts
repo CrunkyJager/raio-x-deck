@@ -1,13 +1,13 @@
 // src/motor/mana.ts (T43: migrado de motor2/mana.js) — reserva de mana (CR 106), habilidades de mana (CR 605), pagar custos (CR 601.2g–h, 107.4),
 // imposto do comandante (CR 903.8) e o plano automático de quais fontes virar.
-import { M } from './nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
 
 const CORES = M.CORES, TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
 
 // ---- o que uma habilidade de mana produz: lista de "pacotes" (cada pacote = uma escolha completa) ----
 // prod: lista = escolher 1 (Temple: B ou G) · 'qualquer' · 'comandante' (identidade, CR 903.4f: sem cor → nada)
 // 'refletida' (Exotic Orchard: o que terrenos de oponentes poderiam produzir) · 'escolhida' (cor escolhida ao entrar: T19)
-M.coresDeProd = (e, o, prod) => {
+M.coresDeProd = (e: Estado, o: Obj, prod) => {
   const esc = o.escolha && o.escolha.cor;                         // cor escolhida ao entrar (Thriving, Coldsteel Heart)
   if (Array.isArray(prod)) return [...new Set(prod.flatMap(c => c === 'escolhida' ? (esc ? [esc] : []) : [c]))];
   if (prod === 'escolhida') return esc ? [esc] : [];
@@ -41,7 +41,7 @@ M.coresDeProd = (e, o, prod) => {
 
 // filtro da mana restrita → filtro RX que o núcleo entende (null = restrição que ainda não sabe: a fonte não é usada)
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
-M.filtroSo = (o, so) => {
+M.filtroSo = (o: Obj, so) => {
   const k = Object.keys(so);
   if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar" (o 'para' é sempre a mágica)
   const f: any = {};
@@ -65,7 +65,7 @@ M.gatManaOk = g => !!g && g.ev === 'viraParaMana' && Object.keys(g).every(k => [
   && g.fx.every(f => f.op === 'mana' && Object.keys(f).every(k => ['op', 'prod', 'qtd', 'quem'].includes(k)) && [undefined, 'voce', 'controlador'].includes(f.quem)
     && (f.qtd === undefined || (Number.isInteger(f.qtd) && f.qtd > 0)) && (f.prod === 'qualquer' || f.prod === 'doTerreno' || (Array.isArray(f.prod) && f.prod.every(c => TIPOS.includes(c)))));
 // [fonte, fx, quem recebe] dos gatilhos de mana que olham para o terreno o
-const gatsMana = (e, o) => {
+const gatsMana = (e: Estado, o: Obj) => {
   const mk = M.memo && 'vpm';
   let fontes: any[] = mk && M.memo[mk];
   if (!fontes) {
@@ -85,7 +85,7 @@ const gatsMana = (e, o) => {
   return r;
 };
 M.gatsMana = gatsMana;
-M.pacotesDe = (e, o, atv, ctx: any = {}) => {
+M.pacotesDe = (e: Estado, o: Obj, atv, ctx: any = {}) => {
   let pac = [M.zeroMana()];
   for (const f of atv.fx || []) {
     if (f.op !== 'mana') return null;              // habilidade de mana com efeito extra: T17/T19
@@ -127,9 +127,9 @@ M.pacotesDe = (e, o, atv, ctx: any = {}) => {
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros']);
 M.custoManaOk = c => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || c.sacrificar === 'este') && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
-const virMana = (e, o, c) => M.candVir(e, o.ctrl, c, o.id).filter(x => !M.atvDe(e, x).some(a => a.deMana))
+const virMana = (e: Estado, o: Obj, c) => M.candVir(e, o.ctrl, c, o.id).filter(x => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a, b) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
-M.podeCustoAtv = (e, o, c) => {
+M.podeCustoAtv = (e: Estado, o: Obj, c) => {
   if (!M.custoManaOk(c)) return false;
   if (c.virar && (o.virada || M.enjooAtv(e, o))) return false;   // CR 302.6, 702.10
   if (c.vida && (typeof c.vida !== 'number' || e.jogs[o.ctrl].vida < c.vida || M.vidaFixa(e, o.ctrl))) return false; // CR 119.4, 119.8
@@ -137,7 +137,7 @@ M.podeCustoAtv = (e, o, c) => {
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
   return true;
 };
-const pagarCustoAtv = (e, o, c) => {
+const pagarCustoAtv = (e: Estado, o: Obj, c) => {
   if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.virarObj(e, x);
   if (c.virar) M.virarObj(e, o);
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
@@ -169,7 +169,7 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   return r;
 };
 // molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
-function varreFontes(e, j, soVirar, para, r, molde) {
+function varreFontes(e: Estado, j: number, soVirar, para, r, molde) {
   for (const id of e.campo) {
     const o = e.objs[id];
     if (o.ctrl !== j || M.ativBloqueada(e, o)) continue;   // Linvala: nem as de mana (605.1a)
@@ -185,7 +185,7 @@ function varreFontes(e, j, soVirar, para, r, molde) {
 }
 
 // ativar habilidade de mana (CR 605.3: não usa a pilha)
-M.ativarMana = (e, j, id, k, escolha = 0, para = null) => {
+M.ativarMana = (e: Estado, j: number, id: number, k, escolha = 0, para = null) => {
   const o = e.objs[id], a = M.atvDe(e, o)[k];
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
   const p = M.pacotesDe(e, o, a, { para })[escolha];
@@ -201,7 +201,7 @@ M.ativarMana = (e, j, id, k, escolha = 0, para = null) => {
 
 // CR 106.4: a reserva esvazia no fim de cada etapa e fase
 // ficaNoTurno (efeito mana: Neheb, Birgi): dessa mana, o que ainda não foi gasto fica até o fim do turno
-M.esvaziarReservas = e => {
+M.esvaziarReservas = (e: Estado) => {
   for (const J of e.jogs) {
     const F = J.fica && J.fica.t === e.turno.n && e.turno.passo !== 'limpeza' ? J.fica : null, r = M.zeroMana();
     // ficaNoCombate (firebending): até o fim do combate — fica ao fim das etapas de combate, menos a do fim do combate
@@ -217,7 +217,7 @@ M.esvaziarReservas = e => {
 // mana marcada (op mana com aoGastar): parte da reserva comum, lembrada para saber se foi gasta numa mágica que bate o
 // filtro. Quem paga escolhe que mana gasta (601.2h): na mágica que bate, a marcada primeiro; nas outras, por último.
 // antes/depois = a reserva comum antes e depois do pagamento; para = a mágica (null = habilidade).
-M.gastaMarcada = (e, j, para, antes, depois) => {
+M.gastaMarcada = (e: Estado, j: number, para, antes, depois) => {
   const J = e.jogs[j]; if (!J.marcada || !J.marcada.length) return;
   const disparou: any[] = [];
   for (const c of TIPOS) {
@@ -238,14 +238,14 @@ M.gastaMarcada = (e, j, para, antes, depois) => {
     else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [] }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
   }
 };
-M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter(r => M.bate(e, para, r.f, { voce: j })) : [];
-M.reservaCom = (e, j, para) => {
+M.restritaPara = (e: Estado, j: number, para) => para ? (e.jogs[j].restrita || []).filter(r => M.bate(e, para, r.f, { voce: j })) : [];
+M.reservaCom = (e: Estado, j: number, para) => {
   const R = { ...e.jogs[j].reserva };
   for (const r of M.restritaPara(e, j, para)) for (const c of TIPOS) R[c] += r.m[c];
   return R;
 };
 // depois de pagar com reservaCom: resto = o que sobrou de tudo; a restrita sai primeiro, o resto volta à reserva comum
-M.acertarRestrita = (e, j, para, resto) => {
+M.acertarRestrita = (e: Estado, j: number, para, resto) => {
   const rs = M.restritaPara(e, j, para), J = e.jogs[j];
   if (!rs.length) { J.reserva = resto; return; }
   const R = { ...resto }, comum = J.reserva;
@@ -332,7 +332,7 @@ M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? 
 const reducaoAtv = (e, o, a, r) => { if (a.reduz !== undefined) r.g += Math.max(0, M.qtdEst(e, a.reduz, { voce: o.ctrl, este: o.id })); return r; };
 // "you may spend blue mana as though it were mana of any color to pay the activation costs of this creature's abilities"
 // (Quicksilver Elemental, CR 609.4b): cada símbolo de outra cor vira híbrido com a cor (R → R/U); incolor {C} e phyrexiano ficam
-const comoQualquerCor = (e, o, c, a?) => {
+const comoQualquerCor = (e: Estado, o: Obj, c, a?) => {
   if (a && a._qualquerCor && c.p && c.p.length) {   // qualquer mana paga a cor (Drana and Linvala): símbolo colorido/híbrido vira genérico; {C} e phyrexiano ficam
     const fica = c.p.filter(p => !/^[WUBRG](\/[WUBRG])?$/.test(p));
     return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica };
@@ -342,7 +342,7 @@ const comoQualquerCor = (e, o, c, a?) => {
   return { ...c, p: c.p.map(p => /^[WUBRG]$/.test(p) && p !== s.corMana ? p + '/' + s.corMana : p) };
 };
 // Forge Anew: "you may pay {0} rather than pay the equip cost of the first equip ability you activate each of your turns"
-const equipGratis = (e, o, a) => !!a._equipar && e.turno.ativo === o.ctrl && e.jogs[o.ctrl].equipT !== e.turno.n && M.estSeu(e, o.ctrl, 'primeiroEquiparGratis');
+const equipGratis = (e: Estado, o: Obj, a) => !!a._equipar && e.turno.ativo === o.ctrl && e.jogs[o.ctrl].equipT !== e.turno.n && M.estSeu(e, o.ctrl, 'primeiroEquiparGratis');
 /** j controla uma permanente com a estática deste modo (sem filtro: Forge Anew) */
 M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl === j && (M.dadoDe(e, F).est || []).some(s => s.modo === modo); });
 
@@ -357,7 +357,7 @@ M.estReduzOk = s => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => 
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
     : s.qtd === undefined && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
   && (!s.se || M.seOk(s.se));
-function reducoes(e, j, o, deHabil) {
+function reducoes(e: Estado, j: number, o: Obj, deHabil) {
   const r = { g: 0, p: [] as string[], lim: [] as { g: number, min: number }[] };   // lim: reduções de genérico com mínimo, cada uma com o seu
   const fontes = M.indiceCampo(e).est.map(id => e.objs[id]);
   if (o.zona !== 'campo' && M.dadoDe(e, o).est) fontes.push(o);
@@ -399,7 +399,7 @@ function reduz(c, r) {
 // ---- plano: quais fontes ativar para pagar um custo (a IA e a conjuração da T15 usam) ----
 // Busca em profundidade: fontes menos flexíveis primeiro (Floresta antes de Command Tower), poda por quantidade.
 // Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
-M.planoMana = (e, j, custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
+M.planoMana = (e: Estado, j: number, custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
   const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
   const direto = M.pagarDaReserva(R, custo, { x, vidaDisp });
   if (direto) return { passos: [] as any[], ...direto };
@@ -435,7 +435,7 @@ M.planoMana = (e, j, custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null
 };
 
 // executa o plano e paga (a conjuração em si é T15; aqui deixa o custo pago e a reserva com o resto)
-M.pagarComPlano = (e, j, custo, opc: any = {}) => {
+M.pagarComPlano = (e: Estado, j: number, custo, opc: any = {}) => {
   const pl = M.planoMana(e, j, custo, opc);
   if (!pl) return false;
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);

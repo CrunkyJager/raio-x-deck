@@ -1,5 +1,5 @@
 // src/motor/pilha/prioridade.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { daAventura, permDe, permVida, porAftermath, porPreparo, porPrevisao, porTrama } from './conjurar';
 import { candSac, custoFisicoOk, plano } from './custos';
@@ -7,7 +7,7 @@ import { minAlvo } from './escolher';
 import { reducaoAlvo } from './pagar';
 import { flashDe, permTopo, permissoes, porFuga } from './permissoes';
 
-M.podeVangloriar = (e, o, k) => {
+M.podeVangloriar = (e: Estado, o: Obj, k) => {
   if (!(e.turno.ataques || []).some(r => r.id === o.id && r.ts === o.ts && !r.entrou)) return false;   // entrou atacando não atacou (508.4)
   const u = (o.vang || {})[k], usou = u && u.t === e.turno.n ? u.n : 0;
   return usou < (e.turno.ativo === o.ctrl && M.estSeu(e, o.ctrl, 'vangloriarDuas') ? 2 : 1);
@@ -51,7 +51,7 @@ M.podeAtivar = (e, j, o, k) => {
 const MANA_ESC = new WeakMap<object, boolean>();   // T50: a é dado fixo: a resposta fica guardada
 M.manaEscSuportada = a => { if (!a || typeof a !== 'object') return manaEscSup0(a); let r = MANA_ESC.get(a); if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a)); return r; };
 const manaEscSup0 = a => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
-M.podeManaEsc = (e, j, o, k) => {
+M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
   const a = M.atvDe(e, o)[k];
   if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
   if (!M.atvSeOk(e, a, o)) return false;
@@ -59,27 +59,27 @@ M.podeManaEsc = (e, j, o, k) => {
   if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
   return custoFisicoOk(e, j, o, a.custo);
 };
-export const pacotesEsc = (e, o, a) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
+export const pacotesEsc = (e: Estado, o: Obj, a) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
-export const restritaEsc = (e, o, a) => {
+export const restritaEsc = (e: Estado, o: Obj, a) => {
   const fs = (a.fx || []).filter(f => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
   return { m, f: M.filtroSo(o, fs[0].so) };
 };
 M.fmtFiltroSo = f => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
-M.manaEscOps = (e, j) => {
+M.manaEscOps = (e: Estado, j: number) => {
   const ops: any[] = [];
-  const ve = id => { const o = e.objs[id]; M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); }); };
+  const ve = (id: number) => { const o = e.objs[id]; M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); }); };
   for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
   for (const id of e.jogs[j].zonas.mao) ve(id);
   return ops;
 };
-M.manaEsc = (e, j, id, k, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
+M.manaEsc = (e: Estado, j: number, id: number, k, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
 
 // ---------- prioridade (CR 117) ----------
 M.temPrioridadeNoPasso = passo => passo !== 'desvirar' && passo !== 'limpeza';   // CR 502.4, 514.3
-M.proxVivo = (e, j) => { const n = e.jogs.length; let p = j; do p = (p + 1) % n; while (e.jogs[p].saiu && p !== j); return p; };
+M.proxVivo = (e: Estado, j: number) => { const n = e.jogs.length; let p = j; do p = (p + 1) % n; while (e.jogs[p].saiu && p !== j); return p; };
 
 // opções de quem tem prioridade. O núcleo só pergunta quando há algo além de passar e virar mana.
 // segundo dividido (CR 702.61): uma mágica com ela na pilha (cópia também tem: 707.2)
@@ -90,7 +90,7 @@ M.opcoesPrioridade = (e, j, soAcao = false) => {
   M.memo = {};                                                        // nada muda enquanto lista: fontes de mana uma vez só
   try { return M.lote(() => opcoes(e, j, soAcao)); } finally { M.memo = null; }
 };
-function opcoes(e, j, soAcao = false) {
+function opcoes(e: Estado, j: number, soAcao = false) {
   const J = e.jogs[j], ops: any[] = [{ a: 'passar' }];
   if (M.segundoDividido(e)) {                                         // CR 702.61a: com ela na pilha, só habilidade de mana (e ação especial: prever, 702.61b)
     for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });
@@ -159,7 +159,7 @@ function opcoes(e, j, soAcao = false) {
 }
 
 // um passo do laço de prioridade; devolve true se perguntou ou mudou algo
-M.passoPrioridade = e => {
+M.passoPrioridade = (e: Estado) => {
   const T = e.turno;
   if (!T.prio) T.prio = { j: T.ativo, n: 0 };                          // CR 117.3a: o ativo recebe primeiro
   const P = T.prio, vivos = M.vivos(e).length;
@@ -173,5 +173,5 @@ M.passoPrioridade = e => {
   M.passar(e);
   return 'passou';
 };
-M.passar = e => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P.j); };
-M.agiu = (e, j) => { const P = e.turno.prio; if (P) { P.n = 0; P.j = j; } };   // CR 117.3c: quem age recebe de novo
+M.passar = (e: Estado) => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P.j); };
+M.agiu = (e: Estado, j: number) => { const P = e.turno.prio; if (P) { P.n = 0; P.j = j; } };   // CR 117.3c: quem age recebe de novo
