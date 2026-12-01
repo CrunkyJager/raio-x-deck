@@ -34,7 +34,8 @@ export function analisar(texto: string, comandantesForcados?: string[] | null): 
 }
 
 /** quantas cartas do deck fazem a função k (contando cópias) */
-const contarFuncao = (analise: Analise, k: string) => analise.byRole[k].reduce((s, [, q]) => s + q, 0);
+/** Quantas cartas (com cópias) o deck tem na função k (ramp, draw, removal…). Usado aqui e nas trocas. */
+export const contarFuncao = (analise: Analise, k: string) => (analise.byRole[k] || []).reduce((s, [, q]) => s + q, 0);
 const semTerreno = (analise: Analise) => analise.cards.filter(c => !isLand(c));
 const limitarTerrenos = (n: number) => Math.max(30, Math.min(42, Math.round(n)));
 
