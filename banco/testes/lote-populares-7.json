@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-7",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 7",
+ "casos": [
+  {
+   "carta": "Cabal Ritual",
+   "situacao": "6 cartas no cemitério / depois 7",
+   "espera": "BBB / BBBBB"
+  },
+  {
+   "carta": "Urza's Cave",
+   "situacao": "paga 3, vira e sacrifica",
+   "espera": "busca qualquer terreno, entra virado"
+  },
+  {
+   "carta": "Gaea's Cradle",
+   "situacao": "4 criaturas suas",
+   "espera": "vira: GGGG"
+  },
+  {
+   "carta": "Soul Warden",
+   "situacao": "criatura do oponente entra",
+   "espera": "você ganha 1"
+  },
+  {
+   "carta": "Disciple of Freyalise",
+   "situacao": "entra; sacrifica criatura de poder 4",
+   "espera": "ganha 4 e compra 4; face terreno: paga 3 de vida ou entra virada"
+  },
+  {
+   "carta": "Ohran Frostfang",
+   "situacao": "ataca com 2 criaturas que causam dano ao jogador",
+   "espera": "atacantes com toque mortífero; compra 2"
+  },
+  {
+   "carta": "Conjurer's Closet",
+   "situacao": "sua etapa final com criatura de ETB",
+   "espera": "exila e volta; ETB de novo"
+  },
+  {
+   "carta": "Expedition Map",
+   "situacao": "paga 2, vira, sacrifica",
+   "espera": "terreno qualquer na mão"
+  },
+  {
+   "carta": "Plaza of Heroes",
+   "situacao": "comandante lendário vermelho no campo",
+   "espera": "dá C, qualquer cor só para lendária, ou R"
+  },
+  {
+   "carta": "Red Elemental Blast",
+   "situacao": "mágica azul na pilha",
+   "espera": "anula"
+  }
+ ]
+}

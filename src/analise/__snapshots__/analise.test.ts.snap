@@ -48,8 +48,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "total": 100,
   "trocas": [
     "Harvest Season → Izoni, Center of the Web",
-    "Cultivate → Izoni, Thousand-Eyed",
-    "Moldervine Reclamation → Garruk's Uprising",
+    "Cultivate → Disciple of Freyalise // Garden of Freyalise",
+    "Moldervine Reclamation → Izoni, Thousand-Eyed",
   ],
 }
 `;
