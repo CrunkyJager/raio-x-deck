@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.101.0 — 01/12/2026 · T65 lotes 25–27: mais 30 cartas populares
+Testes: valida 2145 cartas 0 erros · check 0 erros · Vitest 879 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 25: no banco 10 · motor joga 7 (falta Heraldic Banner, Beseech the Mirror, Abrupt Decay).
+- Lote 26: no banco 10 · motor joga 9 (falta Breach the Multiverse).
+- Lote 27: no banco 10 · motor joga 8 (falta Tainted Pact, Throne of Eldraine).
+- **T65 até aqui: no banco 270 · motor joga 205.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.100.0 — 01/12/2026 · T65 lotes 22–24: mais 30 cartas populares
 Testes: valida 2115 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 22: no banco 10 · motor joga 8 (falta Soul Stone e Spinerock Knoll).
