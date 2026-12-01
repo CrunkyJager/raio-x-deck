@@ -1,0 +1,1 @@
+{"v":2,"n":"Worldly Tutor","id":"e8863518-0bfa-49c3-8c6e-6c9116a81051","oracleHash":"409e2a96","custo":{"p":["G"]},"vm":1,"ci":"G","cores":"G","tipos":["Instant"],"fx":[{"op":"embaralhar","quem":"voce"},{"op":"buscar","f":{"tipo":["Creature"]},"para":"grimorio","revelar":true}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-2.json"}}

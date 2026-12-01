@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-2",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 2",
+ "casos": [
+  {
+   "carta": "Worldly Tutor",
+   "situacao": "conjurada",
+   "espera": "revela uma criatura do grimório, embaralha e põe ela no topo"
+  },
+  {
+   "carta": "Mystic Sanctuary",
+   "situacao": "entra com 3 outras Islands e um Counterspell no cemitério / entra com 2",
+   "espera": "com 3: desvirada e pode pôr o Counterspell no topo; com 2: virada, sem gatilho"
+  },
+  {
+   "carta": "Gemstone Caverns",
+   "situacao": "na mão inicial (falta: só se não for o primeiro, marcador de sorte)",
+   "espera": "começa no campo; com marcador de sorte dá qualquer cor, sem ele {C}"
+  },
+  {
+   "carta": "Prismatic Vista",
+   "situacao": "ativa",
+   "espera": "paga 1 de vida, sacrifica, põe um terreno básico desvirado no campo"
+  },
+  {
+   "carta": "Fell the Profane",
+   "situacao": "frente: alvo planeswalker do oponente / verso jogado como terreno",
+   "espera": "destrói; o Fell Mire entra virado a menos que pague 3 de vida, dá {B}"
+  },
+  {
+   "carta": "Cabal Coffers",
+   "situacao": "com 4 Swamps (ou Urborg no campo)",
+   "espera": "{2},{T}: {B}x4 (com Urborg conta todos os terrenos)"
+  },
+  {
+   "carta": "Ash Barrens",
+   "situacao": "na mão, paga {1} e descarta",
+   "espera": "busca terreno básico para a mão, revela, embaralha; no campo dá {C}"
+  },
+  {
+   "carta": "Animate Dead",
+   "situacao": "encanta uma criatura no cemitério do oponente (motor: Aura de objeto não é conjurada, conjurar.ts auraNaoConjura)",
+   "espera": "a criatura volta sob seu controle com -1/-0; se a Aura sair, a criatura é sacrificada"
+  },
+  {
+   "carta": "Sensei's Divining Top",
+   "situacao": "{1} / {T}",
+   "espera": "olha 3 do topo e reordena / compra 1 e o Top vai para o topo do grimório"
+  },
+  {
+   "carta": "Malakir Rebirth",
+   "situacao": "mira sua criatura, ela morre no mesmo turno",
+   "espera": "você perde 2; a criatura volta virada sob o controle do dono"
+  }
+ ]
+}

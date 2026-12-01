@@ -1,0 +1,1 @@
+{"v":2,"n":"Ash Barrens","id":"58257464-278e-45fa-8e0b-bcd9a7500bc1","oracleHash":"6e5b3dbf","vm":0,"ci":"","cores":"","tipos":["Land"],"kw":[{"k":"cicloTipo","tipo":"Basic","custo":{"g":1}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-2.json"}}

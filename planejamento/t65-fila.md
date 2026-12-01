@@ -8,6 +8,7 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 (lote N: no banco X / motor joga Y; "joga" = inteira, sem `falta`)
 
 - lote 1 (fila 1–10): no banco 10 / motor joga 8 — Mana Vault e Mana Drain com falta. 20 partidas com Ramos: 0 erros.
+- lote 2 (fila 11–20): no banco 10 / motor joga 8 — Animate Dead e Gemstone Caverns com falta. 20 partidas com Ramos: 0 erros.
 
 ## Fila
 

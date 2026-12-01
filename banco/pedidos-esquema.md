@@ -478,3 +478,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 |---|---|---|---|
 | Mana Vault | "This artifact doesn't untap during your untap step." | est modo `naoDesvira` (afeta este/filtro), o permanente do Grim/Basalt Monolith | |
 | Mana Drain | "At the beginning of your next main phase" | gat `passo: 'proximaPrincipal'` no gatilhoAtrasado (a 2ª principal do mesmo turno se conjurada na 1ª). Escrito como principal1 do seu próximo turno | |
+| Animate Dead | "Enchant creature card in a graveyard … Return enchanted creature card to the battlefield under your control and attach this Aura to it." | op anexar `a: 'anterior'` (a criatura que o mover anterior devolveu); motor: conjurar Aura que encanta carta no cemitério (hoje `auraNaoConjura` em pilha/conjurar.ts) | |
+| Gemstone Caverns | "If this card is in your opening hand and you're not the starting player … with a luck counter on it. If you do, exile a card from your hand." | kw `comecaNoCampo` com `naoPrimeiro`, `comMarc {sorte:1}` e custo `exilarDe mao` | |
