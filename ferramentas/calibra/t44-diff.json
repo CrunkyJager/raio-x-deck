@@ -569,19 +569,22 @@
     "amplify",
     "combat",
     "protect",
+    "ramp",
     "stax"
    ],
    "v": {
+    "ramp": 0.38,
     "protect": 1.15
    },
    "why": {
+    "ramp": "mana só se algo acontecer de 3; só rende atacando; o deck bate cedo (21 criaturas, 8 de até 2 manas, 2 fontes de ímpeto); rende 1,4 manas pesadas até o T6",
     "protect": "fica na mesa e protege sempre"
    }
   },
   "dv": {
-   "ramp": -0.09
+   "ramp": 0.29
   },
-  "peso": 0.09
+  "peso": 0.29
  },
  "Sword of the Animist": {
   "decks": [
@@ -846,8 +849,8 @@
    }
   },
   "dv": {
-   "ramp": -0.19,
-   "draw": 0.42
+   "draw": 0.42,
+   "ramp": -0.19
   },
   "peso": 0.61
  },
@@ -992,6 +995,7 @@
   "depois": {
    "f": [
     "amplify",
+    "lifegain",
     "threat"
    ],
    "v": {},
@@ -1037,8 +1041,8 @@
    }
   },
   "dv": {
-   "ramp": -0.18,
-   "draw": 1.08
+   "draw": 1.08,
+   "ramp": -0.18
   },
   "peso": 1.26
  },
@@ -2460,16 +2464,20 @@
   "depois": {
    "f": [
     "lifegain",
-    "sac",
+    "ramp",
     "tokens"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.96
+   },
+   "why": {
+    "ramp": "mana só se algo acontecer de 1; depende de algo acontecer antes; rende 2,2 manas pesadas até o T6"
+   }
   },
   "dv": {
-   "ramp": -0.1
+   "ramp": 0.86
   },
-  "peso": 0.1
+  "peso": 0.86
  },
  "Jacked Rabbit": {
   "decks": [
@@ -2905,15 +2913,18 @@
   },
   "depois": {
    "f": [
-    "amplify"
+    "amplify",
+    "ramp"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.15
+   },
+   "why": {
+    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "ramp": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Doubling Season": {
   "decks": [
@@ -3517,9 +3528,9 @@
    }
   },
   "dv": {
-   "ramp": -0.09,
    "protect": -0.7,
-   "removal": 0.52
+   "removal": 0.52,
+   "ramp": -0.09
   },
   "peso": 1.31
  },
@@ -3546,14 +3557,16 @@
     "tokens"
    ],
    "v": {
-    "draw": 0.33
+    "draw": 0.2
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra uma (troca a si mesma, não dá vantagem); os oponentes compram também"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.13
+  },
+  "peso": 0.13
  },
  "Three Visits": {
   "decks": [
@@ -3627,8 +3640,8 @@
    }
   },
   "dv": {
-   "ramp": -0.07,
-   "draw": 0.97
+   "draw": 0.97,
+   "ramp": -0.07
   },
   "peso": 1.04
  },
@@ -3934,14 +3947,19 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "counters",
+    "draw"
+   ],
+   "v": {
+    "draw": 0.26
+   },
+   "why": {
+    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+   }
   },
-  "dv": {
-   "draw": -0.26
-  },
-  "peso": 0.26
+  "dv": {},
+  "peso": 0
  },
  "Evolution Sage": {
   "decks": [
@@ -4530,7 +4548,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "counters"
+   ],
    "v": {},
    "why": {}
   },
@@ -4648,7 +4668,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "counters"
+   ],
    "v": {},
    "why": {}
   },
@@ -5324,6 +5346,7 @@
   },
   "depois": {
    "f": [
+    "recursion",
     "threat"
    ],
    "v": {},
@@ -5762,8 +5785,8 @@
    }
   },
   "dv": {
-   "ramp": 0.17,
-   "draw": -0.42
+   "draw": -0.42,
+   "ramp": 0.17
   },
   "peso": 0.59
  },
@@ -6268,8 +6291,8 @@
    }
   },
   "dv": {
-   "ramp": -0.45,
-   "draw": 0.58
+   "draw": 0.58,
+   "ramp": -0.45
   },
   "peso": 1.03
  },
@@ -7019,7 +7042,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "copy"
+   ],
    "v": {},
    "why": {}
   },
@@ -7357,8 +7382,8 @@
    }
   },
   "dv": {
-   "ramp": -0.06,
-   "draw": 0.87
+   "draw": 0.87,
+   "ramp": -0.06
   },
   "peso": 0.93
  },
@@ -7416,14 +7441,16 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.86
+    "ramp": 0.75
    },
    "why": {
-    "ramp": "tesouros de uma vez de 3; a mana vem uma vez só; rende 1,5 manas pesadas até o T6; põe Breya na mesa um turno antes (+0,2)"
+    "ramp": "tesouros de uma vez de 3; um tesouro todo turno; rende 1,7 manas pesadas até o T6"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.11
+  },
+  "peso": 0.11
  },
  "Jhoira, Weatherlight Captain": {
   "decks": [
@@ -7655,7 +7682,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "copy"
+   ],
    "v": {},
    "why": {}
   },
@@ -7907,8 +7936,8 @@
    }
   },
   "dv": {
-   "ramp": -0.04,
-   "draw": 1.0
+   "draw": 1.0,
+   "ramp": -0.04
   },
   "peso": 1.04
  },
@@ -8191,8 +8220,8 @@
    }
   },
   "dv": {
-   "ramp": -0.09,
-   "draw": 0.55
+   "draw": 0.55,
+   "ramp": -0.09
   },
   "peso": 0.64
  },
@@ -9062,7 +9091,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "wincon"
+   ],
    "v": {},
    "why": {}
   },
@@ -9314,7 +9345,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "wincon"
+   ],
    "v": {},
    "why": {}
   },
@@ -9541,14 +9574,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 0.15
+   },
+   "why": {
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "protect": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Sterling Grove": {
   "decks": [
@@ -9947,8 +9984,8 @@
    }
   },
   "dv": {
-   "ramp": -0.18,
-   "draw": 1.08
+   "draw": 1.08,
+   "ramp": -0.18
   },
   "peso": 1.26
  },
@@ -10082,8 +10119,8 @@
    }
   },
   "dv": {
-   "counter": -0.09,
-   "removal": 0.3
+   "removal": 0.3,
+   "counter": -0.09
   },
   "peso": 0.39
  },
@@ -10295,14 +10332,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.33
+   },
+   "why": {
+    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+   }
   },
-  "dv": {
-   "draw": -0.33
-  },
-  "peso": 0.33
+  "dv": {},
+  "peso": 0
  },
  "Veyran, Voice of Duality": {
   "decks": [
@@ -10490,7 +10531,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "recursion"
+   ],
    "v": {},
    "why": {}
   },
@@ -10722,7 +10765,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "recursion"
+   ],
    "v": {},
    "why": {}
   },
@@ -11037,8 +11082,8 @@
    }
   },
   "dv": {
-   "counter": -0.09,
-   "removal": 0.25
+   "removal": 0.25,
+   "counter": -0.09
   },
   "peso": 0.34
  },
@@ -11062,17 +11107,22 @@
   "depois": {
    "f": [
     "amplify",
+    "ramp",
     "removal"
    ],
    "v": {
+    "ramp": 0.41,
     "removal": 1
    },
    "why": {
+    "ramp": "mana só se algo acontecer de 2; depende de algo acontecer antes; rende 1,6 manas pesadas até o T6",
     "removal": "instantânea; custa 2; só devolve para a mão"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.41
+  },
+  "peso": 0.41
  },
  "Swan Song": {
   "decks": [
@@ -11985,7 +12035,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },
@@ -12220,22 +12272,26 @@
    "f": [
     "drain",
     "draw",
+    "ramp",
     "removal",
     "sac"
    ],
    "v": {
+    "ramp": 0.41,
     "draw": 0.6,
     "removal": 1.2
    },
    "why": {
+    "ramp": "mana só se algo acontecer de 2; depende de algo acontecer antes; rende 1,6 manas pesadas até o T6",
     "draw": "compra toda vez que você ativa; a ativação pede algo em troca",
     "removal": "custa 2; o oponente escolhe o que perde; remove mais de uma vez"
    }
   },
   "dv": {
-   "removal": 0.05
+   "removal": 0.05,
+   "ramp": 0.41
   },
-  "peso": 0.05
+  "peso": 0.46
  },
  "Reassembling Skeleton": {
   "decks": [
@@ -12368,16 +12424,16 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.53
+    "ramp": 0.75
    },
    "why": {
-    "ramp": "tesouros de uma vez de 3; a mana vem uma vez só; rende 0,8 manas pesadas até o T6; põe Teysa Karlov na mesa um turno antes (+0,2)"
+    "ramp": "tesouros de uma vez de 3; um tesouro todo turno; rende 1,7 manas pesadas até o T6"
    }
   },
   "dv": {
-   "ramp": 0.53
+   "ramp": 0.75
   },
-  "peso": 0.53
+  "peso": 0.75
  },
  "Yahenni, Undying Partisan": {
   "decks": [
@@ -12469,7 +12525,7 @@
    ],
    "v": {
     "ramp": 0.45,
-    "draw": 0
+    "draw": 0.2
    },
    "why": {
     "ramp": "mana só se algo acontecer de 3; depende de algo acontecer antes; rende 1,0 manas pesadas até o T6",
@@ -12483,19 +12539,18 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0,
+    "ramp": 0.45,
     "draw": 1.17
    },
    "why": {
-    "ramp": "tesouros de uma vez de 3; a mana vem uma vez só; rende 0,8 manas pesadas até o T6; põe Teysa Karlov na mesa um turno antes (+0,2)",
+    "ramp": "tesouros de uma vez de 3; um tesouro todo turno; rende 1,7 manas pesadas até o T6",
     "draw": "compra todo turno; custa vida"
    }
   },
   "dv": {
-   "ramp": -0.45,
-   "draw": 1.17
+   "draw": 0.97
   },
-  "peso": 1.62
+  "peso": 0.97
  },
  "Dictate of Erebos": {
   "decks": [
@@ -12798,7 +12853,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },
@@ -13008,7 +13065,8 @@
   },
   "depois": {
    "f": [
-    "amplify"
+    "amplify",
+    "lifegain"
    ],
    "v": {},
    "why": {}
@@ -13348,7 +13406,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "sac"
+   ],
    "v": {},
    "why": {}
   },
@@ -13872,7 +13932,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -14403,15 +14465,18 @@
   },
   "depois": {
    "f": [
+    "ramp",
     "threat"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.15
+   },
+   "why": {
+    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "ramp": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Azusa, Lost but Seeking": {
   "decks": [
@@ -14711,8 +14776,8 @@
    }
   },
   "dv": {
-   "ramp": -0.37,
-   "draw": 0.97
+   "draw": 0.97,
+   "ramp": -0.37
   },
   "peso": 1.34
  },
@@ -14827,8 +14892,8 @@
    }
   },
   "dv": {
-   "ramp": -0.1,
-   "draw": 1.0
+   "draw": 1.0,
+   "ramp": -0.1
   },
   "peso": 1.1
  },
@@ -14906,8 +14971,8 @@
    }
   },
   "dv": {
-   "ramp": 0.87,
-   "draw": -0.58
+   "draw": -0.58,
+   "ramp": 0.87
   },
   "peso": 1.45
  },
@@ -15482,8 +15547,8 @@
    }
   },
   "dv": {
-   "wipe": -1.1,
-   "ramp": 0.15
+   "ramp": 0.15,
+   "wipe": -1.1
   },
   "peso": 1.25
  },
@@ -16254,28 +16319,14 @@
   },
   "depois": {
    "f": [
-    "combat",
     "drain",
-    "lifegain",
-    "ramp",
-    "stax",
-    "tokens",
-    "wipe"
+    "lifegain"
    ],
-   "v": {
-    "ramp": 0.21,
-    "wipe": 1.6
-   },
-   "why": {
-    "ramp": "mana só se algo acontecer de 4; depende dos oponentes, que jogam todo turno: rende quase sempre; rende 0,8 manas pesadas até o T6",
-    "wipe": "só de um lado: poupa as suas"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {
-   "ramp": 0.21,
-   "wipe": 1.6
-  },
-  "peso": 1.81
+  "dv": {},
+  "peso": 0
  },
  "Myrel, Shield of Argive": {
   "decks": [
@@ -17024,7 +17075,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -17050,15 +17103,19 @@
   },
   "depois": {
    "f": [
+    "drain",
+    "removal",
     "stax"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "removal": 0.15
+   },
+   "why": {
+    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "removal": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Jace's Archivist": {
   "decks": [
@@ -17137,7 +17194,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -17228,8 +17287,8 @@
    }
   },
   "dv": {
-   "ramp": -0.24,
-   "protect": 0.9
+   "protect": 0.9,
+   "ramp": -0.24
   },
   "peso": 1.14
  },
@@ -17308,6 +17367,7 @@
   },
   "depois": {
    "f": [
+    "drain",
     "stax"
    ],
    "v": {},
@@ -17550,14 +17610,20 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.7
+   },
+   "why": {
+    "draw": "compra todo turno; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -1.17
+   "draw": -0.47
   },
-  "peso": 1.17
+  "peso": 0.47
  },
  "Forced Fruition": {
   "decks": [
@@ -17584,16 +17650,14 @@
     "wincon"
    ],
    "v": {
-    "draw": 0.12
+    "draw": 0.62
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra mais de uma vez; depende dos oponentes, que jogam todo turno: rende quase sempre"
    }
   },
-  "dv": {
-   "draw": -0.5
-  },
-  "peso": 0.5
+  "dv": {},
+  "peso": 0
  },
  "Liliana's Caress": {
   "decks": [
@@ -17630,7 +17694,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -17704,7 +17770,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -17939,15 +18007,20 @@
   },
   "depois": {
    "f": [
+    "draw",
     "stax"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.47
+   },
+   "why": {
+    "draw": "compra 2 de uma vez; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -0.15
+   "draw": 0.32
   },
-  "peso": 0.15
+  "peso": 0.32
  },
  "Echo of Eons": {
   "decks": [
@@ -17968,16 +18041,21 @@
   },
   "depois": {
    "f": [
+    "draw",
     "gyhate",
     "recursion"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.61
+   },
+   "why": {
+    "draw": "compra 7 de uma vez; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -1.02
+   "draw": -0.41
   },
-  "peso": 1.02
+  "peso": 0.41
  },
  "Molten Psyche": {
   "decks": [
@@ -17998,14 +18076,20 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.47
+   },
+   "why": {
+    "draw": "compra 2 de uma vez; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -0.15
+   "draw": 0.32
   },
-  "peso": 0.15
+  "peso": 0.32
  },
  "Peer into the Abyss": {
   "decks": [
@@ -18182,14 +18266,20 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.51
+   },
+   "why": {
+    "draw": "compra 2 de uma vez; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -0.15
+   "draw": 0.36
   },
-  "peso": 0.15
+  "peso": 0.36
  },
  "Nekusar, the Mindrazer": {
   "decks": [
@@ -18675,16 +18765,19 @@
   },
   "depois": {
    "f": [
+    "protect",
     "stax",
     "threat"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "protect": 0.15
+   },
+   "why": {
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "protect": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Avacyn, Angel of Hope": {
   "decks": [
@@ -18941,7 +19034,7 @@
   },
   "depois": {
    "f": [
-    "stax",
+    "lifegain",
     "threat"
    ],
    "v": {},
@@ -19439,14 +19532,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.4
+   },
+   "why": {
+    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+   }
   },
-  "dv": {
-   "draw": -0.4
-  },
-  "peso": 0.4
+  "dv": {},
+  "peso": 0
  },
  "Land Tax": {
   "decks": [
@@ -19460,7 +19557,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tutor"
+   ],
    "v": {},
    "why": {}
   },
@@ -20588,6 +20687,8 @@
   },
   "depois": {
    "f": [
+    "counters",
+    "drain",
     "threat"
    ],
    "v": {},
@@ -21669,16 +21770,14 @@
     "protect"
    ],
    "v": {
-    "protect": 1.25
+    "protect": 0.15
    },
    "why": {
-    "protect": "responde na hora"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 1.1
-  },
-  "peso": 1.1
+  "dv": {},
+  "peso": 0
  },
  "Crimson Wisps": {
   "decks": [
@@ -23173,7 +23272,10 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "lifegain",
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },
@@ -24691,8 +24793,8 @@
    }
   },
   "dv": {
-   "ramp": 0.17,
-   "draw": 0.82
+   "draw": 0.82,
+   "ramp": 0.17
   },
   "peso": 0.99
  },
@@ -24763,8 +24865,8 @@
    }
   },
   "dv": {
-   "ramp": 0.6,
-   "draw": -0.09
+   "draw": -0.09,
+   "ramp": 0.6
   },
   "peso": 0.69
  },
@@ -25087,14 +25189,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 0.15
+   },
+   "why": {
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "protect": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Dusk Legion Zealot": {
   "decks": [
@@ -25258,15 +25364,19 @@
   },
   "depois": {
    "f": [
-    "sac"
+    "ramp"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 1.61
+   },
+   "why": {
+    "ramp": "mana só se algo acontecer de 1; depende de algo acontecer antes; rende 6,5 manas pesadas até o T6"
+   }
   },
   "dv": {
-   "ramp": -0.1
+   "ramp": 1.51
   },
-  "peso": 0.1
+  "peso": 1.51
  },
  "Mavren Fein, Dusk Apostle": {
   "decks": [
@@ -25304,6 +25414,7 @@
   },
   "depois": {
    "f": [
+    "lifegain",
     "threat"
    ],
    "v": {},
@@ -25858,14 +25969,19 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw",
+    "tokens"
+   ],
+   "v": {
+    "draw": 0.58
+   },
+   "why": {
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
+   }
   },
-  "dv": {
-   "draw": -0.58
-  },
-  "peso": 0.58
+  "dv": {},
+  "peso": 0
  },
  "Bident of Thassa": {
   "decks": [
@@ -26053,7 +26169,10 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "cardflow",
+    "recursion"
+   ],
    "v": {},
    "why": {}
   },
@@ -26131,10 +26250,15 @@
   },
   "depois": {
    "f": [
-    "amplify"
+    "amplify",
+    "ramp"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0
+   },
+   "why": {
+    "ramp": "criatura de mana de 2; é criatura: morre no primeiro limpa-mesa (×0,85); rende 0,0 manas pesadas até o T6"
+   }
   },
   "dv": {
    "ramp": -0.15
@@ -27571,6 +27695,7 @@
   },
   "depois": {
    "f": [
+    "steal",
     "threat"
    ],
    "v": {},
@@ -27726,6 +27851,9 @@
   },
   "depois": {
    "f": [
+    "gyhate",
+    "lifegain",
+    "steal",
     "threat"
    ],
    "v": {},
@@ -28036,13 +28164,13 @@
     "draw": 1.01
    },
    "why": {
-    "ramp": "tesouros de uma vez de 5; a mana vem uma vez só; rende 0,4 manas pesadas até o T6",
+    "ramp": "tesouros de uma vez de 5; um tesouro todo turno; rende 0,4 manas pesadas até o T6",
     "draw": "compra todo turno"
    }
   },
   "dv": {
-   "ramp": 0.05,
-   "draw": 0.86
+   "draw": 0.86,
+   "ramp": 0.05
   },
   "peso": 0.91
  },
@@ -28382,8 +28510,8 @@
    }
   },
   "dv": {
-   "ramp": -0.25,
-   "removal": 1.16
+   "removal": 1.16,
+   "ramp": -0.25
   },
   "peso": 1.41
  },
@@ -28635,14 +28763,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 0.15
+   },
+   "why": {
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "protect": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Thrashing Brontodon": {
   "decks": [
@@ -28920,13 +29052,16 @@
    "f": [
     "amplify",
     "lifegain",
+    "ramp",
     "removal",
     "threat"
    ],
    "v": {
+    "ramp": 0,
     "removal": 0.93
    },
    "why": {
+    "ramp": "mana só se algo acontecer de 9; depende de algo acontecer antes; rende 0,0 manas pesadas até o T6",
     "removal": "custa 9; só 3 de dano; remove mais de uma vez"
    }
   },
@@ -29055,15 +29190,18 @@
   },
   "depois": {
    "f": [
+    "draw",
     "speed"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Welcome to . . . // Jurassic Park": {
   "decks": [
@@ -29104,8 +29242,8 @@
    }
   },
   "dv": {
-   "ramp": -0.09,
-   "wipe": -0.36
+   "wipe": -0.36,
+   "ramp": -0.09
   },
   "peso": 0.45
  },
@@ -29315,15 +29453,18 @@
   },
   "depois": {
    "f": [
+    "draw",
     "speed"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Panharmonicon": {
   "decks": [
@@ -30020,15 +30161,21 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "counter",
+    "removal"
+   ],
+   "v": {
+    "removal": 0.8,
+    "counter": 0.09
+   },
+   "why": {
+    "removal": "instantânea; custa 4; só devolve para a mão; deixa um corpo na mesa",
+    "counter": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "counter": -0.09,
-   "removal": -0.8
-  },
-  "peso": 0.89
+  "dv": {},
+  "peso": 0
  },
  "Watcher for Tomorrow": {
   "decks": [
@@ -30046,14 +30193,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Molten Echoes": {
   "decks": [
@@ -30168,8 +30319,8 @@
    }
   },
   "dv": {
-   "ramp": 1.61,
-   "counter": -0.4
+   "counter": -0.4,
+   "ramp": 1.61
   },
   "peso": 2.01
  },
@@ -31147,7 +31298,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tutor"
+   ],
    "v": {},
    "why": {}
   },
@@ -31776,14 +31929,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "removal"
+   ],
+   "v": {
+    "removal": 0.8
+   },
+   "why": {
+    "removal": "custa 6; deixa um corpo na mesa"
+   }
   },
-  "dv": {
-   "removal": -0.8
-  },
-  "peso": 0.8
+  "dv": {},
+  "peso": 0
  },
  "Crypt Sliver": {
   "decks": [
@@ -31801,14 +31958,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 1.15
+   },
+   "why": {
+    "protect": "fica na mesa e protege sempre"
+   }
   },
-  "dv": {
-   "protect": -1.15
-  },
-  "peso": 1.15
+  "dv": {},
+  "peso": 0
  },
  "Crystalline Sliver": {
   "decks": [
@@ -31826,14 +31987,20 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 1.4
+   },
+   "why": {
+    "protect": "protege todas as suas; fica na mesa e protege sempre"
+   }
   },
   "dv": {
-   "protect": -1.15
+   "protect": 0.25
   },
-  "peso": 1.15
+  "peso": 0.25
  },
  "Diffusion Sliver": {
   "decks": [
@@ -31911,14 +32078,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "ramp"
+   ],
+   "v": {
+    "ramp": 1.18
+   },
+   "why": {
+    "ramp": "criatura de mana de 2; é criatura: morre no primeiro limpa-mesa (×0,85); rende 2,2 manas pesadas até o T6; põe The First Sliver na mesa um turno antes (+0,2)"
+   }
   },
-  "dv": {
-   "ramp": -1.18
-  },
-  "peso": 1.18
+  "dv": {},
+  "peso": 0
  },
  "Harmonic Sliver": {
   "decks": [
@@ -31936,14 +32107,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "removal"
+   ],
+   "v": {
+    "removal": 0.55
+   },
+   "why": {
+    "removal": "custa 3; só artefato ou encantamento; deixa um corpo na mesa"
+   }
   },
-  "dv": {
-   "removal": -0.55
-  },
-  "peso": 0.55
+  "dv": {},
+  "peso": 0
  },
  "Hatchery Sliver": {
   "decks": [
@@ -31957,7 +32132,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "copy"
+   ],
    "v": {},
    "why": {}
   },
@@ -32007,16 +32184,14 @@
     "protect"
    ],
    "v": {
-    "protect": 0.9
+    "protect": 0.15
    },
    "why": {
-    "protect": "proteção de uma vez"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 0.75
-  },
-  "peso": 0.75
+  "dv": {},
+  "peso": 0
  },
  "Homing Sliver": {
   "decks": [
@@ -32053,7 +32228,10 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain",
+    "lifegain"
+   ],
    "v": {},
    "why": {}
   },
@@ -32072,7 +32250,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },
@@ -32167,14 +32347,19 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "removal",
+    "sac"
+   ],
+   "v": {
+    "removal": 1.1
+   },
+   "why": {
+    "removal": "custa 3; pega qualquer permanente; no total custa 6"
+   }
   },
-  "dv": {
-   "removal": -1.1
-  },
-  "peso": 1.1
+  "dv": {},
+  "peso": 0
  },
  "Predatory Sliver": {
   "decks": [
@@ -32240,16 +32425,14 @@
     "protect"
    ],
    "v": {
-    "protect": 0.7
+    "protect": 0.15
    },
    "why": {
-    "protect": "proteção de uma vez"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 0.55
-  },
-  "peso": 0.55
+  "dv": {},
+  "peso": 0
  },
  "Sentinel Sliver": {
   "decks": [
@@ -32333,7 +32516,9 @@
   "depois": {
    "f": [
     "combat",
-    "threat"
+    "recursion",
+    "threat",
+    "tokens"
    ],
    "v": {},
    "why": {}
@@ -32432,7 +32617,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "drain"
+   ],
    "v": {},
    "why": {}
   },
@@ -32503,7 +32690,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "lifegain"
+   ],
    "v": {},
    "why": {}
   },
@@ -32566,7 +32755,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "wincon"
+   ],
    "v": {},
    "why": {}
   },
@@ -32634,16 +32825,19 @@
   },
   "depois": {
    "f": [
+    "draw",
     "speed",
     "threat"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Patchwork Banner": {
   "decks": [
@@ -33232,16 +33426,14 @@
     "protect"
    ],
    "v": {
-    "protect": 0.9
+    "protect": 0.15
    },
    "why": {
-    "protect": "proteção de uma vez"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 0.75
-  },
-  "peso": 0.75
+  "dv": {},
+  "peso": 0
  },
  "Qasali Slingers": {
   "decks": [
@@ -33400,16 +33592,14 @@
     "speed"
    ],
    "v": {
-    "protect": 1.05
+    "protect": 0.15
    },
    "why": {
-    "protect": "responde na hora"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 0.9
-  },
-  "peso": 0.9
+  "dv": {},
+  "peso": 0
  },
  "Beastmaster Ascension": {
   "decks": [
@@ -33768,7 +33958,8 @@
   },
   "depois": {
    "f": [
-    "threat"
+    "threat",
+    "tokens"
    ],
    "v": {},
    "why": {}
@@ -34347,15 +34538,18 @@
   },
   "depois": {
    "f": [
+    "draw",
     "speed"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Esika's Chariot": {
   "decks": [
@@ -34727,16 +34921,21 @@
   },
   "depois": {
    "f": [
+    "ramp",
     "threat",
     "tokens"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.18
+   },
+   "why": {
+    "ramp": "busca terreno de 5; rende 0,4 manas pesadas até o T6"
+   }
   },
   "dv": {
-   "ramp": -0.15
+   "ramp": 0.03
   },
-  "peso": 0.15
+  "peso": 0.03
  },
  "Trailtracker Scout": {
   "decks": [
@@ -34826,16 +35025,19 @@
   },
   "depois": {
    "f": [
+    "draw",
     "speed",
     "threat"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "draw": 0.15
+   },
+   "why": {
+    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+   }
   },
-  "dv": {
-   "draw": -0.15
-  },
-  "peso": 0.15
+  "dv": {},
+  "peso": 0
  },
  "Asceticism": {
   "decks": [
@@ -35019,18 +35221,21 @@
    "f": [
     "combat",
     "draw",
-    "lifegain"
+    "lifegain",
+    "ramp"
    ],
    "v": {
+    "ramp": 0,
     "draw": 1.01
    },
    "why": {
+    "ramp": "pedra de mana de 5; rende 1,2 manas pesadas até o T6",
     "draw": "compra todo turno"
    }
   },
   "dv": {
-   "ramp": -0.53,
-   "draw": 1.01
+   "draw": 1.01,
+   "ramp": -0.53
   },
   "peso": 1.54
  },
@@ -35124,13 +35329,20 @@
   },
   "depois": {
    "f": [
-    "amplify"
+    "amplify",
+    "ramp"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.25
+   },
+   "why": {
+    "ramp": "mana só se algo acontecer de 4; depende de algo acontecer antes; rende 0,6 manas pesadas até o T6"
+   }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.25
+  },
+  "peso": 0.25
  },
  "Path of Discovery": {
   "decks": [
@@ -35331,7 +35543,7 @@
     "removal"
    ],
    "v": {
-    "removal": 0,
+    "removal": 0.48,
     "protect": 1.05
    },
    "why": {
@@ -35345,7 +35557,7 @@
     "removal"
    ],
    "v": {
-    "removal": 0,
+    "removal": 0.48,
     "protect": 1.05
    },
    "why": {
@@ -35655,8 +35867,8 @@
    "why": {}
   },
   "dv": {
-   "ramp": -0.27,
-   "draw": -1.17
+   "draw": -1.17,
+   "ramp": -0.27
   },
   "peso": 1.44
  },
@@ -35722,14 +35934,20 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "draw"
+   ],
+   "v": {
+    "draw": 0.75
+   },
+   "why": {
+    "draw": "compra toda vez que você ativa; os oponentes compram também"
+   }
   },
   "dv": {
-   "draw": -1.25
+   "draw": -0.5
   },
-  "peso": 1.25
+  "peso": 0.5
  },
  "Loran of the Third Path": {
   "decks": [
@@ -35875,14 +36093,18 @@
    }
   },
   "depois": {
-   "f": [],
-   "v": {},
-   "why": {}
+   "f": [
+    "protect"
+   ],
+   "v": {
+    "protect": 1.35
+   },
+   "why": {
+    "protect": "fica na mesa e protege sempre"
+   }
   },
-  "dv": {
-   "protect": -1.35
-  },
-  "peso": 1.35
+  "dv": {},
+  "peso": 0
  },
  "Tataru Taru": {
   "decks": [
@@ -36112,8 +36334,8 @@
    }
   },
   "dv": {
-   "ramp": 0.21,
-   "draw": 0.55
+   "draw": 0.55,
+   "ramp": 0.21
   },
   "peso": 0.76
  },
@@ -36682,16 +36904,14 @@
     "protect"
    ],
    "v": {
-    "protect": 1.25
+    "protect": 0.15
    },
    "why": {
-    "protect": "responde na hora"
+    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
    }
   },
-  "dv": {
-   "protect": 1.1
-  },
-  "peso": 1.1
+  "dv": {},
+  "peso": 0
  },
  "Simic Charm": {
   "decks": [
@@ -37352,7 +37572,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },
@@ -37456,7 +37678,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "tokens"
+   ],
    "v": {},
    "why": {}
   },

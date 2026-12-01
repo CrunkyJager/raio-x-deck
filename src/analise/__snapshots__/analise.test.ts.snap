@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → Cankerbloom",
-    "Propaganda → Bow of Nylea",
-    "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
+    "Rishkar, Peema Renegade → Bow of Nylea",
+    "Scrawling Crawler → Shang-Chi and the Ten Rings",
   ],
 }
 `;
@@ -445,7 +445,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "trocas": [
     "Reanimate → Erebos, Bleak-Hearted",
     "Reassembling Skeleton → Skyclave Shadowcat",
-    "Inkshield → Sacrifice",
+    "Inkshield → Vile Mutilator",
   ],
 }
 `;

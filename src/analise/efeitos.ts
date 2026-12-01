@@ -455,7 +455,7 @@ function conferirTexto(L: Leitura, v: Dic<number>, why: Dic<string>) {
 function descontarSecundarias(L: Leitura, v: Dic<number>) {
   const { o, autoSac } = L;
   const ks = Object.keys(v).sort((a, b) => v[b] - v[a]);
-  const modal = /Choose one|choose one —/i.test(o) || o.split('\n').filter(l => autoSac(l) && /:/.test(l)).length >= 2;
+  const modal = /choose one(?! or more)/i.test(o)   // "choose one or more" (Black Market Connections) faz todos os modos: não é modal || o.split('\n').filter(l => autoSac(l) && /:/.test(l)).length >= 2;
   ks.slice(1).forEach(k => { v[k] = modal ? 0 : v[k] * 0.6; });
 }
 export const efMax = (A: Analise, c: Carta) => Math.max(0, ...Object.values<number>(efetividade(A, c).v));

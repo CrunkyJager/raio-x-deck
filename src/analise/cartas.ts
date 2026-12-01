@@ -137,8 +137,8 @@ export function rolesOf(c: Carta) {
   if (s.has('wipe')) s.delete('removal');
   const ia = papelIA(c.name); if (ia) for (const k of ia.p) s.add(k);
   const front = c.t.split(' // ')[0], o = c.o.split('\n//\n')[0];
-  if (!pb && /can't lose the game|win the game|opponents can't win|loses the game|Creatures can't attack you unless/.test(o)) s.add('wincon');
-  if (!pb && /choose new targets? for target spell|change the target of target spell|Counter target (spell|activated|triggered)/i.test(o)) s.add(/Counter target/.test(o) ? 'counter' : 'protect');
+  if ((!pb || pb.falta) && /can't lose the game|win the game|opponents can't win|loses the game|Creatures can't attack you unless/.test(o)) s.add('wincon');
+  if ((!pb || pb.falta) && /choose new targets? for target spell|change the target of target spell|Counter target (spell|activated|triggered)/i.test(o)) s.add(/Counter target/.test(o) ? 'counter' : 'protect');
   const pw = parseInt(String(c.p || '').split(' // ')[0]);
   if (/Planeswalker/.test(front) || (/Creature/.test(front) && ((pw >= 5) || (pw >= 3 && /Flying|Trample|Menace|Double strike|Infect|Indestructible/i.test(o)) || /power is equal to the number|\*/.test(String(c.p || ''))))) s.add('threat');
   return s;
