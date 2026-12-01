@@ -1,0 +1,1 @@
+{"v":2,"n":"Snow-Covered Island","id":"5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0","oracleHash":"da95296f","vm":0,"ci":"U","cores":"","tipos":["Land"],"super":["Basic","Snow"],"sub":["Island"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["U"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-23.json"}}

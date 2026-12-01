@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-22",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 22",
+ "casos": [
+  {
+   "carta": "The Soul Stone",
+   "situacao": "vira",
+   "espera": "{B}; é indestrutível"
+  },
+  {
+   "carta": "Dryad Arbor",
+   "situacao": "no campo",
+   "espera": "terreno criatura 1/1 Forest que vira para {G}"
+  },
+  {
+   "carta": "Enduring Tenacity",
+   "situacao": "você ganha 3 de vida",
+   "espera": "oponente alvo perde 3"
+  },
+  {
+   "carta": "Snow-Covered Forest",
+   "situacao": "vira",
+   "espera": "{G}"
+  },
+  {
+   "carta": "Tocasia's Welcome",
+   "situacao": "entram duas criaturas suas de vm 2",
+   "espera": "compra 1 (uma vez no turno)"
+  },
+  {
+   "carta": "Goblin Electromancer",
+   "situacao": "você conjura Lightning Bolt",
+   "espera": "custa {1} a menos (só o genérico; Bolt continua {R})"
+  },
+  {
+   "carta": "High Tide",
+   "situacao": "depois dela, você vira uma Island",
+   "espera": "{U}{U}"
+  },
+  {
+   "carta": "Spinerock Knoll",
+   "situacao": "oponente levou 7 no turno; paga {R} e vira",
+   "espera": "joga a carta escondida de graça"
+  },
+  {
+   "carta": "Bitter Triumph",
+   "situacao": "paga 3 de vida e mira um planeswalker",
+   "espera": "destrói"
+  },
+  {
+   "carta": "Ornithopter",
+   "situacao": "no campo",
+   "espera": "0/2 voadora"
+  }
+ ]
+}
