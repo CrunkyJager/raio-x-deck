@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-27",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 27",
+ "casos": [
+  {
+   "carta": "Burgeoning",
+   "situacao": "oponente joga terreno",
+   "espera": "você pode pôr um terreno da mão no campo"
+  },
+  {
+   "carta": "Descent into Avernus",
+   "situacao": "sua manutenção, 2 marcadores antes",
+   "espera": "fica com 4; cada jogador cria 4 Treasure e leva 4"
+  },
+  {
+   "carta": "Serum Visions",
+   "situacao": "conjurada",
+   "espera": "compra 1 e vidência 2"
+  },
+  {
+   "carta": "Reconnaissance Mission",
+   "situacao": "sua criatura causa dano de combate a jogador",
+   "espera": "pode comprar 1"
+  },
+  {
+   "carta": "Dismember",
+   "situacao": "mira criatura 4/4",
+   "espera": "−5/−5, morre"
+  },
+  {
+   "carta": "Tainted Pact",
+   "situacao": "topo é uma carta nova",
+   "espera": "exila e pode pôr na mão"
+  },
+  {
+   "carta": "Grim Hireling",
+   "situacao": "suas criaturas causam dano de combate a jogador",
+   "espera": "cria 2 Treasure"
+  },
+  {
+   "carta": "Shared Roots",
+   "situacao": "conjurada",
+   "espera": "busca básico virado"
+  },
+  {
+   "carta": "Archmage of Runes",
+   "situacao": "você conjura feitiço",
+   "espera": "custa {1} a menos e compra 1"
+  },
+  {
+   "carta": "Throne of Eldraine",
+   "situacao": "escolheu verde e vira",
+   "espera": "{G}{G}{G}{G}"
+  }
+ ]
+}
