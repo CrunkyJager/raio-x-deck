@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-24",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 24",
+ "casos": [
+  {
+   "carta": "Evendo, Waking Haven",
+   "situacao": "com 12 marcadores e 5 criaturas, paga {G} e vira",
+   "espera": "5 {G}"
+  },
+  {
+   "carta": "Enduring Curiosity",
+   "situacao": "duas criaturas suas causam dano de combate a jogador",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Urza's Tower",
+   "situacao": "com Mine e Power-Plant",
+   "espera": "{C}{C}{C}"
+  },
+  {
+   "carta": "Urza's Mine",
+   "situacao": "com Power-Plant e Tower",
+   "espera": "{C}{C}"
+  },
+  {
+   "carta": "Urza's Power Plant",
+   "situacao": "sem as outras",
+   "espera": "{C}"
+  },
+  {
+   "carta": "Ledger Shredder",
+   "situacao": "um oponente conjura a 2ª mágica no turno",
+   "espera": "compra 1 e descarta 1"
+  },
+  {
+   "carta": "Forsaken Monument",
+   "situacao": "você conjura um artefato incolor",
+   "espera": "ganha 2"
+  },
+  {
+   "carta": "The Mycosynth Gardens",
+   "situacao": "paga {1} e vira",
+   "espera": "mana de qualquer cor"
+  },
+  {
+   "carta": "Witch's Cottage",
+   "situacao": "entra desvirada com 3 outros Swamps",
+   "espera": "pode pôr criatura do cemitério no topo"
+  },
+  {
+   "carta": "Lotus Field",
+   "situacao": "entra",
+   "espera": "virada; sacrifica 2 terrenos; depois 3 manas de uma cor"
+  }
+ ]
+}
