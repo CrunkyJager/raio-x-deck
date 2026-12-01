@@ -3240,6 +3240,19 @@ caso('101.2', 'Silence: os oponentes não conjuram neste turno (nem no turno del
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
   igual([M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, false], 'acabou no fim do turno');
 });
+caso('608.2c', 'Veil of Summer: compra 1 só se um OPONENTE conjurou mágica azul ou preta neste turno (conta turno/magias com quem e filtro)', () => {
+  const e = cena({ jogs: 3 }); e.pend = [];
+  const veil = M.carta('Veil of Summer').fx[0];
+  ok(M.fxSuportado([veil]), 'o motor joga a Veil');
+  const conjurou = (j, n) => { const o = e.por(j, n, { zona: 'mao' }); const H = e.jogs[j].conjH; e.jogs[j].conjH = { t: e.turno.n, l: [...(H && H.t === e.turno.n ? H.l : []), { ...o, zona: 'pilha' }] }; };
+  const compra = () => { const m = e.jogs[0].zonas.mao.length; M.executar(e, veil, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null); return e.jogs[0].zonas.mao.length - m; };
+  conjurou(0, 'Counterspell'); conjurou(1, 'Lightning Bolt');
+  igual(compra(), 0, 'azul só minha, vermelha do oponente: não compra');
+  conjurou(2, 'Dark Ritual');
+  igual(compra(), 1, 'preta de um oponente: compra');
+  e.turno.n++;
+  igual(compra(), 0, 'no turno seguinte não vale mais');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);
