@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.90.0 — 01/12/2026 · T64: nomes sem novo/velho/trad; base do CI em dia
+Testes: check 0 erros · Vitest 845 · hash das 10 partidas da Stangg igual antes/depois · lacunas --confere ok · mesa.mjs 7 --humano --x1 IGUAIS.
+- Arquivos: arena-nova → arena, worker-novo → worker, motor-novo-cobertura → cobertura.json, contagem-trad → contagem-antiga, lacunas-novo/partida-nova/mesa-nova → lacunas/partida/mesa.mjs, planejamento/motor-novo.md → motor.md (CI, CLAUDE.md, tsconfig e docs acompanham).
+- Identificadores: arenaNova → rodarArena, logVelho/execVelho/eventoVelho/perderVelho → …Original, abeNovo → entrouCemiterioOuExilio, TRAD → CONVERSAO.
+- knip: ignoreDependencies para jscpd e dependency-cruiser.
+- ferramentas/ci/base.json com os números de hoje (Krenko 45,0 · Lathril 22,0 · Edgar 31,5): o aviso ⚠ do CI vinha desde antes da T61 e não era regressão.
+- Feito por lucas-b3 (auditoria); nomes curtos e exports em inglês continuam pela regra "cada tarefa renomeia o que tocar".
+
 ## v0.89.0 — 01/12/2026 · T65 lotes 4–6: mais 30 cartas populares
 Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 4: no banco 10 · motor joga 7 (falta Force of Negation, Reality Shift, The Ozolith).

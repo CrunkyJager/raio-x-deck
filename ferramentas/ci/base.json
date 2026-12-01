@@ -1,11 +1,11 @@
 {
- "_nota": "01/12/2026 v0.82.0 (T49 passo 5 + T50): faltas do banco jogando (Knight of the Ebon Legion, Bloodletter, Arena of Glory, Snoop, Storm Herald...) mudam a partida de propósito. Antes v0.81.0: 1.5|43.5|25.0|30.0 turno 10.3.",
+ "_nota": "01/12/2026 v0.90.0: base atualizada pelos números do CI (iguais desde a v0.83/v0.84, antes da T61; as trocas de carta do banco mudam a partida de propósito). Antes, v0.82.0: 1.5|44.0|24.0|30.5 turno 10.2.",
  "testa": "161/161",
  "partida": {
   "Stangg": 1.5,
-  "Krenko": 44.0,
-  "Lathril": 24.0,
-  "Edgar Markov": 30.5,
+  "Krenko": 45.0,
+  "Lathril": 22.0,
+  "Edgar Markov": 31.5,
   "turno": 10.2
  },
  "gabarito": {
