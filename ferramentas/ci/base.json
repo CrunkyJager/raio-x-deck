@@ -1,12 +1,12 @@
 {
- "_nota": "30/11/2026 v0.81.0 (T49 passo 4): motor velho apagado; base = partida-nova.mjs Stangg 200 5 no motor novo com os 4 exemplos 100% no banco próprio (1874/1874; Blood Moon, Umbras e Pain for All jogando). Antes (motor velho, v0.80.1): 24.0|30.0|9.5|34.5 turno 9.0. Stangg cai a 1,5% porque perde as cartas que antes eram só corpo e enfrenta Blood Moon/Krenko certos. Mudou de propósito.",
+ "_nota": "01/12/2026 v0.82.0 (T49 passo 5 + T50): faltas do banco jogando (Knight of the Ebon Legion, Bloodletter, Arena of Glory, Snoop, Storm Herald...) mudam a partida de propósito. Antes v0.81.0: 1.5|43.5|25.0|30.0 turno 10.3.",
  "testa": "161/161",
  "partida": {
   "Stangg": 1.5,
-  "Krenko": 43.5,
-  "Lathril": 25.0,
-  "Edgar Markov": 30.0,
-  "turno": 10.3
+  "Krenko": 44.0,
+  "Lathril": 24.0,
+  "Edgar Markov": 30.5,
+  "turno": 10.2
  },
  "gabarito": {
   "exato": 10,

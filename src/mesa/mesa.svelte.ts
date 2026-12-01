@@ -1,0 +1,515 @@
+// src/mesa/mesa.svelte.ts — T49 passo 5: estado e ações da Mesa simulada e da Mesa ao vivo (era o src/mesa/mesa-ui.js).
+// As telas (src/telas/mesa/*.svelte) só desenham o que está em S e mandam ações acao({tipo, k}); quem fala com o
+// motor (Worker src/mesa/worker-novo.ts: torneio, trocas, variantes, partida, jogar) é este módulo.
+// Textos, abas e comportamento iguais aos do mesa-ui.js (v0.81.0). Os dados grandes que vêm do Worker (resultados,
+// quadros da partida, decks) ficam em $state.raw: não viram proxy (o deck volta para o Worker pelo postMessage).
+import { tick } from 'svelte';
+import { bancoRaiox, carregarCores, exemplos, oponentesEdhrec } from '../dados/porta';
+import { norm, parseLista, modelo, monta } from './modelo';
+
+export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
+export const pts = (x: number) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace('.', ',');
+export const fx = (x: number, d = 1) => (+x).toFixed(d).replace('.', ',');
+const store = {
+  get(k: string, d: any) { try { const v = localStorage.getItem('raiox:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k: string, v: any) { try { localStorage.setItem('raiox:' + k, JSON.stringify(v)); } catch (e) { /* sem localStorage */ } },
+};
+
+// ---------- preferências (localStorage 'raiox:*', as mesmas chaves de antes) ----------
+const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique' };
+export type Pref = typeof PREF_PAD;
+const carregaPref = (): Pref => Object.fromEntries(Object.entries(PREF_PAD).map(([k, d]) => [k, store.get(k, d)])) as Pref;
+
+// ---------- dados: cartas no formato do motor ----------
+// Se existir dados/cards.json (base do Grimório, com força e resistência), usa ela; senão monta a linha a partir da base do Raio-X.
+// o banco vem em pedaços por cor (T49 passo 3): a Mesa usa decks de todas as cores, então baixa todos antes de montar
+let DB: any = null, F: Record<string, number> = {};
+let ROWS: Map<string, any[]> | null = null, DECKS: any[] = [];
+const dados = Promise.all([
+  fetch('dados/cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+  fetch('dados/decks.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+]).then(([c, d]) => {
+  if (Array.isArray(c)) { ROWS = new Map(); for (const r of c) { const k = norm(r[0]); if (!ROWS.has(k)) ROWS.set(k, r); const f = norm(r[0].split(' // ')[0]); if (!ROWS.has(f)) ROWS.set(f, r); } }
+  if (Array.isArray(d)) DECKS = d;
+});
+let CORES: Promise<void> | null = null;
+/** antes de montar decks: os dados acima e as cartas de todas as cores (só na primeira vez que a Mesa joga) */
+const pronto = () => Promise.all([dados, CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); })]);
+function achar(nome: string): any[] | null {
+  if (ROWS) { const r = ROWS.get(norm(nome)); if (r) return r; }
+  const k = window.RAIOX.lookupName(nome); if (!k) return null;
+  if (ROWS) { const r = ROWS.get(norm(k)); if (r) return r; }
+  const e = DB && DB.cards[k]; if (!e) return null; const p = String(e[F.p] || '').split(' // ')[0];
+  // a base do Raio-X não guarda a resistência: usa a força como aproximação
+  return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false];
+}
+const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
+
+// ---------- motor no Worker ----------
+let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number) => void }>();
+function roda(tipo: string, msg: any, prog?: (f: string, p: number) => void): Promise<any> {
+  if (!WK) {
+    WK = new Worker(new URL('./worker-novo.ts', import.meta.url), { type: 'module' });
+    WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
+    WK.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor parou')); WP.delete(id); } WK = null; };
+  }
+  const id = ++WID; return new Promise((res, rej) => { WP.set(id, { res, rej, prog }); WK!.postMessage(Object.assign({ id, tipo }, msg)); });
+}
+function para() { if (WK) { WK.terminate(); WK = null; } for (const [id, p] of WP) { p.rej(new Error('parado')); WP.delete(id); } }
+// o motor novo diz carta a carta o que não joga (ou que veio da reserva, fora do banco): vira o selo ⓘ (m.lac)
+const comLacs = (Ms: any[][], lacs: any) => (lacs ? Ms.map((M, k) => M.map((m, i) => ({ ...m, lac: (lacs[k] && lacs[k][i]) || null }))) : Ms);
+
+// ---------- o estado que as telas desenham ----------
+export type TelaEu = {
+  n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<number>; alvo: number | null; nEsc: number; rede: boolean;
+  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string;
+};
+export type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
+class Mesa {
+  A = $state.raw<any>(null);
+  ver = $state(0);                       // sobe quando algo de fora muda (trocas marcadas na aba Trocas)
+  rows = $state(false); nDecks = $state(0);
+  P = $state<Pref>(carregaPref());
+  // Mesa simulada
+  busy = $state(false); prog = $state.raw({ f: 0, label: '' }); erro = $state('');
+  res = $state.raw<any>(null); rtrocas = $state.raw<any>(null); rterra = $state.raw<any>(null);
+  // Mesa ao vivo
+  goTxt = $state<string | null>(null); goOff = $state(false); euTxt = $state<string | null>(null); euOff = $state(false); jgOn = $state(false);
+  vm = $state.raw<VMesa>({ k: 'nada' });
+  jogo = $state.raw<any>(null); passo = $state(0); mostrado = $state.raw<any>(null); prev = $state.raw<any>(null);
+  tocando = $state<'' | 'play' | 'cont'>(''); vel = $state(800);
+  nomes = $state.raw<string[]>([]); jogoTrocas = $state(0); x1eu = $state(0); fundoV = $state(0);
+}
+export const S = new Mesa();
+export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
+
+// ---------- seu deck e os oponentes ----------
+let EU: any = null; const OPC = new Map<string, any>();
+/* o seu deck com as trocas marcadas na aba Trocas (sai → entra) */
+export function trocasOn(): { out: string; inn: string; on: boolean }[] { void S.ver; return ((window.RAIOX && window.RAIOX.swaps && window.RAIOX.swaps()) || []).filter((s: any) => s.on); }
+function deckComTrocas() {
+  const D = meuDeck(), M = D.M.slice(), base = D.base.slice(); let n = 0;
+  for (const s of trocasOn()) {
+    const iS = M.findIndex((m: any) => m.nome === s.out); const pos = iS < 0 ? -1 : base.indexOf(iS); if (pos < 0) continue;
+    let iE = M.findIndex((m: any) => m.nome === s.inn);
+    if (iE < 0) { const rec = achar(s.inn); if (!rec) continue; M.push(modelo(rec)); iE = M.length - 1; }
+    base[pos] = iE; n++;
+  }
+  return { ...limpo(D), M, base, nome: 'Você (com ' + n + ' troca' + (n === 1 ? '' : 's') + ')' };
+}
+export const vivoComTrocas = () => String(S.P.vivoTrocas) === '1' && trocasOn().length > 0;
+const deckVivo = () => (vivoComTrocas() ? deckComTrocas() : limpo(meuDeck()));
+function meuDeck() {
+  if (EU) return EU;
+  const A = S.A;
+  const itens: any[] = A.cmds.map((c: any) => ({ q: 1, nome: c.name, cmd: true }));
+  const k: Record<string, number> = {}; A.cards.forEach((c: any) => (k[c.name] = (k[c.name] || 0) + 1));
+  for (const [n, q] of Object.entries(k)) itens.push({ q, nome: n, cmd: false });
+  const D = monta(itens, achar, A.cmds[0] ? A.cmds[0].name : null); D.nome = 'Você'; EU = D; return D;
+}
+export type Op = { id: string; nome: string; lista: string; cmd: string | null; fonte: string; extra?: boolean; amigo?: boolean };
+export function listaOps(): Op[] {
+  void S.nDecks;
+  const out: Op[] = [];
+  for (const d of DECKS) out.push({ id: 'g:' + (d.id || d.nome), nome: d.nome, lista: d.lista, cmd: d.cmd || null, fonte: d.fonte || 'EDHREC / Archidekt' });
+  for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC' });
+  for (const [n, l] of Object.entries(oponentesEdhrec())) if (!out.some(o => o.nome === n)) out.push({ id: 'ed:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC', extra: true });
+  for (const a of S.P.amigos) out.push({ id: 'am:' + a.nome, nome: a.nome, lista: a.lista, cmd: null, fonte: 'deck de amigo', amigo: true });
+  return out;
+}
+function opDe(o: Op) {
+  if (OPC.has(o.id)) return OPC.get(o.id);
+  const D = monta(parseLista(o.lista), achar, o.cmd); D.nome = o.nome; const L = limpo(D); OPC.set(o.id, L); return L;
+}
+export const meuCmd = () => (S.A && S.A.cmds[0] ? S.A.cmds[0].name : '');
+export function selecionados() {
+  const all = listaOps(); const sel = S.P.ops;
+  // por padrão, os decks de sempre menos o que tem o mesmo comandante que o seu (os 30 do EDHREC ficam desmarcados)
+  return all.filter(o => (sel ? sel.includes(o.id) : !o.extra && o.nome !== meuCmd()));
+}
+/** os oponentes da Mesa ao vivo: os escolhidos (se servem para o formato) ou os primeiros marcados na simulada */
+export function vivoSel() {
+  const nO = S.P.vivoFmt === '1' ? 1 : 3, esc0 = S.P.vivoOps;
+  return (esc0 && esc0.length === nO) ? esc0 : selecionados().slice(0, nO).map(o => o.id);
+}
+
+// ---------- Mesa simulada ----------
+const nOp = () => (S.P.formato === '1' ? 1 : 3);
+function opsEscolhidos() { const s = selecionados(); if (!s.length) throw new Error('Marque pelo menos um oponente.'); return s.map(opDe); }
+const progr = (f: number, label: string) => { S.prog = { f, label }; };
+async function guard(fn: () => Promise<void>) {
+  if (S.busy || !S.A) return; S.busy = true; S.erro = ''; progr(0, '');
+  try { await pronto(); await fn(); }
+  catch (e: any) { if (e.message !== 'parado') { console.error(e); S.erro = String(e.message).slice(0, 300); } }
+  S.busy = false;
+}
+async function jogar() {
+  const Dv = limpo(meuDeck()), Ops = opsEscolhidos(), N = +S.P.n;
+  progr(0, 'Jogando partidas');
+  const r = await roda('torneio', { Dv, Ops, N, seed: 20261118, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(p * N)} de ${N}`));
+  S.res = { r, N, nOp: nOp(), M: Dv.M };
+}
+async function testarTrocas() {
+  const sw = (window.RAIOX.swaps() || []).filter((s: any) => s.on);
+  if (!sw.length) throw new Error('Nenhuma troca marcada na aba Trocas.');
+  const D = meuDeck();
+  const pares: { sai: number; entra: number; nomeS: string; nomeE: string }[] = [];
+  for (const s of sw) {
+    const iS = D.M.findIndex((m: any) => m.nome === s.out); if (iS < 0 || !D.base.includes(iS)) continue;
+    let iE = D.M.findIndex((m: any) => m.nome === s.inn);
+    if (iE < 0) { const rec = achar(s.inn); if (!rec) continue; D.M.push(modelo(rec)); iE = D.M.length - 1; }
+    pares.push({ sai: iS, entra: iE, nomeS: s.out, nomeE: s.inn });
+  }
+  const Ops = opsEscolhidos(), N = Math.max(500, +S.P.n);
+  progr(0, 'Testando trocas');
+  const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
+  S.rtrocas = { r, N };
+  // a tela Trocas desenha os gráficos com este resultado (vale para este deck e estas trocas)
+  window.RAIOX_TESTE = { deck: S.A, N, nOp: nOp(), base: r.base, todas: r.todas, pares: r.pares.map((t: any) => ({ out: t.nomeS, inn: t.nomeE, d: t.d, se: t.se, ok: t.ok, wr: t.wr, cSai: t.cSai, cEntra: t.cEntra })), testadas: pares.map(p => p.nomeS + '→' + p.nomeE) };
+  document.dispatchEvent(new CustomEvent('raiox:teste'));
+  if (window.RAIOX_VOLTA === 'trocas') { window.RAIOX_VOLTA = null; setTimeout(() => { location.hash = 'trocas'; }, 400); }
+}
+// ---------- terrenos pela fórmula do Karsten: pura × ajustada × lista atual (19/11/2026) ----------
+const BASICO: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
+function idxDe(D: any, nome: string) { let i = D.M.findIndex((m: any) => m.nome === nome); if (i < 0) { const rec = achar(nome); if (!rec) return -1; D.M.push(modelo(rec)); i = D.M.length - 1; } return i; }
+// mais terrenos: saem as mágicas mais caras (não o comandante) e entram básicos da cor mais pedida;
+// menos terrenos: saem básicos da cor que mais sobra e entram ramp/compra baratos da lista de apoio do motor
+function variaTerrenos(D: any, alvo: number) {
+  const A = S.A, b: number[] = D.base.slice(), M = D.M, ci = D.cmd ? D.cmd.i : -1, L = b.filter(i => M[i].land).length, mud: { sai: string; entra: string }[] = [];
+  const cores = ([...A.ident] as string[]).filter(x => BASICO[x]);
+  const pips = cores.map(x => [x, (A.pips && A.pips[x]) || 1] as [string, number]);
+  const cont: Record<string, number> = {}; for (const i of b) { const n = M[i].nome; for (const x of cores) if (n === BASICO[x]) cont[x] = (cont[x] || 0) + 1; }
+  if (alvo > L) {
+    const caras = b.map((i, p) => [i, p]).filter(([i]) => !M[i].land && i !== ci).sort((x, y) => (M[y[0]].cmc || 0) - (M[x[0]].cmc || 0));
+    for (let k = 0; k < alvo - L && k < caras.length; k++) {
+      const x = cores.length ? pips.map(([c, q]) => [c, q / ((cont[c] || 0) + 1)] as [string, number]).sort((a, z) => z[1] - a[1])[0][0] : null;
+      const ib = idxDe(D, x ? BASICO[x] : 'Wastes'); if (ib < 0) break;
+      mud.push({ sai: M[caras[k][0]].nome, entra: M[ib].nome }); b[caras[k][1]] = ib; if (x) cont[x] = (cont[x] || 0) + 1;
+    }
+  } else if (alvo < L) {
+    const naLista = new Set(b);
+    const apoio = ((D.cand || []) as number[]).filter(i => !naLista.has(i) && !M[i].land).sort((x, y) => ((M[x].cmc || 0) <= 2 && (M[x].mana || M[x].ramp || M[x].dr) ? 0 : 1) - ((M[y].cmc || 0) <= 2 && (M[y].mana || M[y].ramp || M[y].dr) ? 0 : 1) || (M[x].cmc || 0) - (M[y].cmc || 0));
+    for (let k = 0; k < L - alvo && k < apoio.length; k++) {
+      const x = cores.length ? pips.map(([c, q]) => [c, (cont[c] || 0) / q] as [string, number]).sort((a, z) => z[1] - a[1])[0][0] : null;
+      let p = x ? b.findIndex(i => M[i].nome === BASICO[x]) : -1;
+      if (p < 0) p = b.findIndex(i => M[i].land && /Basic/.test(M[i].tl));
+      if (p < 0) break;
+      mud.push({ sai: M[b[p]].nome, entra: M[apoio[k]].nome }); b[p] = apoio[k]; if (x) cont[x]--;
+    }
+  }
+  return { base: b, mud, L };
+}
+async function testarTerrenos() {
+  const A = S.A, Fm = A.terrF; if (!Fm) throw new Error('Sem a conta de terrenos para este deck.');
+  const D = meuDeck(), L = D.base.filter((i: number) => D.M[i].land).length;
+  const alvos: [string, number][] = [['Fórmula pura', Math.round(Fm.pura)], ['Com os ajustes', Math.round(Fm.ajust)], ['Decks médios do EDHREC', Math.round(Fm.edh)]];
+  const vs: any[] = alvos.map(([nome, alvo]) => ({ nome, alvo, ...variaTerrenos(D, alvo) }));
+  const rodar = vs.filter(v => v.mud.length);
+  const Ops = opsEscolhidos(), N = Math.max(500, +S.P.n);
+  progr(0, 'Comparando terrenos');
+  const r = rodar.length ? await roda('variantes', { Dv: limpo(D), Ops, bases: rodar.map(v => v.base), N, seed: 20261120, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`)) : null;
+  rodar.forEach((v, k) => (v.r = r.out[k]));
+  S.rterra = { N, L, vs, base: r ? r.base : null, deck: A };
+}
+function addAmigo(nome: string, lista: string): string {
+  if (!nome || !lista) return 'Dê um nome e cole a lista.';
+  const D = monta(parseLista(lista), achar, null);
+  if (D.base.length < 40) return 'Reconheci poucas cartas nessa lista. Confira os nomes.';
+  pref('amigos', [...S.P.amigos.filter(a => a.nome !== nome), { nome, lista }]);
+  const sel = S.P.ops; if (sel) pref('ops', [...sel, 'am:' + nome]);
+  return '';
+}
+
+// ---------- Mesa ao vivo: registro, pausa, imagens ----------
+export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★' };
+export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo' };
+// T22 parte 2 (Felipe 25/11): filtro do registro por tipo (vários juntos; nenhum = todos) e pausa opcional em gatilho/efeito
+export const REG: [string, string][] = [['gatilho', '⚡ gatilho'], ['efeito', '✧ efeito'], ['camada', '▲ camada'], ['habil', '⚙ habilidade']];
+const PARA_EM = new Set(['gatilho', 'efeito']);
+export const regFiltro = () => { const f = S.P.vivoReg; return Array.isArray(f) ? f.filter(t => REG.some(r => r[0] === t)) : []; };
+export const regMostra = (tp: string) => { const f = regFiltro(); return !f.length || f.includes(tp); };
+export const paraAqui = (ev: any) => S.P.vivoPausa === true && !!ev && PARA_EM.has(ev.tp);
+export const JVEL: Record<string, number> = { clique: 0, lento: 3500, normal: 2200, rapido: 900 };
+export const JVN: Record<string, string> = { clique: 'passo a passo', lento: 'lento', normal: 'normal', rapido: 'rápido' };
+export const jVel = () => { const v = S.P.jVel2; return v in JVEL ? v : 'clique'; };
+// imagens do Scryfall: o carregador em lote e o cache ficam no analise.ts (um só para a página)
+export const imgDe = (n: string): string[] | null => { const IMGS = window.RAIOX.imgCache; return IMGS.get(n) || IMGS.get(String(n).split(' // ')[0]) || null; };
+const buscaImagens = (nomes: string[]) => window.RAIOX.imgsDe(nomes.filter(n => n && !/\(carta vazia\)|não achada/.test(n)));
+export const meuLugar = () => (JG && JG.eu !== undefined ? JG.eu : S.x1eu);
+/** texto do lance com o nome de quem jogou em negrito (HTML já escapado) */
+export function txtLance(ev: any, quem: string, eu: number) {
+  if (ev.tp === 'turno') return `Vez de <b>${esc(quem)}</b>`;
+  const nm = ev.k === eu ? 'Você' : S.nomes[ev.k] || '';
+  return nm && ev.txt.startsWith(nm) ? `<b>${esc(nm)}</b>${esc(ev.txt.slice(nm.length))}` : esc(ev.txt);
+}
+// fundo de cada lugar (Felipe 26/11): o jogador escolhe a imagem; fica só neste navegador (localStorage)
+const FUNDO_K = (k: number) => 'raiox_fundo_' + k;
+export function fundoDe(k: number) { void S.fundoV; try { return localStorage.getItem(FUNDO_K(k)) || ''; } catch (_) { return ''; } }
+function escolheFundo(k: number) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const L = 1400, r = Math.min(1, L / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r); cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      try { localStorage.setItem(FUNDO_K(k), cv.toDataURL('image/jpeg', .8)); } catch (_) { alert('Não coube no navegador: tente uma imagem menor.'); }
+      redesenha(); };
+    img.src = url; };
+  inp.click();
+}
+const redesenha = () => { S.fundoV++; if (JG && JG.q) desenhaEu(); };
+/** carta ampliada (mesmo visual de ampliar do resto do site) */
+export function zoomCarta(src: string, alt?: string | null) {
+  const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = `<div class="zoom-box solo"><button class="btn small zoom-x">Fechar ✕</button><div class="zoom-img"><img src="${esc(src)}" alt="${esc(alt || '')}"></div></div>`;
+  z.onclick = () => z.remove(); document.body.appendChild(z);
+}
+
+// ---------- Mesa ao vivo: uma partida para rever lance a lance ----------
+let TIMER: ReturnType<typeof setTimeout> | null = null;
+function parar() { if (TIMER) { clearTimeout(TIMER); TIMER = null; } S.tocando = ''; }
+function vaiPara(i: number) {
+  const q = S.jogo.quadros; const p = Math.max(0, Math.min(q.length - 1, i));
+  S.prev = S.mostrado; S.passo = p; S.mostrado = q[p];
+}
+function abreJogo(jogo: any, passo: number, fim?: { txt: string; bom: boolean }) {
+  parar(); S.vel = 800; S.jogo = jogo; S.mostrado = null; S.prev = null; S.vm = { k: 'replay', fim }; vaiPara(passo);
+}
+function rodar() {
+  S.tocando = 'play';
+  const passo = () => {
+    if (S.passo >= S.jogo.quadros.length - 1) { parar(); return; }
+    vaiPara(S.passo + 1); const e = S.jogo.log[S.jogo.quadros[S.passo].log - 1];
+    if (paraAqui(e)) { parar(); S.tocando = 'cont'; return; }   // pausa em ⚡/✧
+    const v = S.vel;
+    TIMER = setTimeout(passo, e && /turno|combo|wipe|morte|fim|ataque/.test(e.tp) ? v * 1.7 : v);
+  };
+  TIMER = setTimeout(passo, 10);
+}
+function irPara(v: string | number) {
+  parar(); const q = S.jogo.quadros, turnoDe = (i: number) => q[i].t, P = S.passo;
+  if (typeof v === 'number') vaiPara(v);
+  else if (v === 'ini') vaiPara(0); else if (v === 'fim') vaiPara(q.length - 1);
+  else if (v === 'ant') vaiPara(P - 1); else if (v === 'prox') vaiPara(P + 1);
+  else if (v === 'pt') { const t = turnoDe(P); let i = P; while (i < q.length - 1 && turnoDe(i) <= t) i++; vaiPara(i); }
+  else if (v === 'vt') { const t = turnoDe(P); let i = P; while (i > 0 && turnoDe(i) >= t) i--; const t2 = turnoDe(i); while (i > 0 && turnoDe(i - 1) === t2) i--; vaiPara(i); }
+}
+function opsVivo() {
+  const ops = listaOps(), ids = vivoSel(); pref('vivoOps', ids);
+  const Ops = ids.map(id => opDe(ops.find(o => o.id === id)!));
+  S.nomes = [meuCmd(), ...ids.map(id => ops.find(o => o.id === id)!.nome)];
+  return { Ops, nomes: ['Você', ...ids.map(id => ops.find(o => o.id === id)!.nome)] };
+}
+const cmdNomes = (Ds: any[], Ms: any[][]) => Ms.map((M, k) => { const D = Ds[k]; return D.cmd ? (M[D.cmd.i].frente || M[D.cmd.i].nome) : ''; });
+const espera6s = (p: Promise<any>) => Promise.race([p, new Promise(r => setTimeout(r, 6000))]);
+async function jogaPartida() {
+  await pronto(); JG = null; S.jgOn = false;
+  const { Ops, nomes } = opsVivo();
+  S.goOff = true; S.goTxt = 'Embaralhando…';
+  try {
+    const seed = (Math.random() * 4294967296) >>> 0;
+    const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
+    const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
+    const jogo = roda('partida', { Dv, Ops, seed, T: 20, vida: +S.P.vivoVida, nomes });
+    S.goTxt = 'Buscando as cartas…';
+    const imgs = buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome)));
+    const J = await jogo; J.Ms = comLacs(Ms, J.lacs); J.cmdNome = cmdNomes([Dv, ...Ops], Ms);
+    await espera6s(imgs);
+    abreJogo(J, 0);
+    await tick(); document.querySelector('#v-mesa')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e: any) { S.vm = { k: 'erro', msg: String(e.message).slice(0, 300) }; }
+  S.goOff = false; S.goTxt = 'Jogar outra partida';
+}
+
+// ---------- T27: você joga (o motor pergunta, a tela responde e o motor refaz a partida do zero com a mesma semente) ----------
+let JG: any = null;
+let X1: any = null;
+function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }): void {
+  const G = JG, prev = G.ultQ && G.ultQ !== Q ? G.ultQ : null; G.ultQ = Q;
+  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera } };
+}
+function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
+async function jogaEu() {
+  await pronto(); parar(); S.jogo = null; S.x1eu = 0; X1 = null;
+  const { Ops, nomes } = opsVivo();
+  const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
+  const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
+  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
+  S.jgOn = true; S.vm = { k: 'nada' };
+  S.euOff = true; S.euTxt = 'Buscando as cartas…';
+  await espera6s(buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome))));
+  S.euOff = false; S.euTxt = null;
+  avancaEu();
+}
+async function avancaEu() {
+  if (!JG) return;
+  let r;
+  try { r = await roda('jogar', Object.assign({}, JG.msg, { esc: JG.esc, desde: JG.visto })); }
+  catch (e: any) { S.vm = { k: 'erro', msg: String(e.message).slice(0, 300) }; JG = null; S.jgOn = false; return; }
+  if (!JG) return;
+  const lacsN = r.perg ? r.perg.lacs : r.fim && r.fim.lacs; if (lacsN && !JG.lacs) { JG.lacs = 1; JG.Ms = comLacs(JG.Ms, lacsN); }
+  if (r.perg) {
+    const q = r.perg; JG.q = q; JG.sel = new Set(); JG.alvo = q.alvos ? q.alvos[0].v : null;
+    // os lances novos (sobretudo dos oponentes) aparecem um por vez antes da pergunta
+    const ps = (q.passos || []).filter((p: any) => p.ev && p.ev.tp !== 'compra');
+    if (q.nq) JG.visto = q.nq;
+    if (ps.length) { JG.resumo = ps.map((p: any) => p.ev); await mostraPassos(ps); }
+    if (!JG || JG.q !== q) return;
+    if (JG.rede && q.j !== JG.eu) {                                   // T47: a pergunta é do amigo; espera a escolha dele chegar
+      JG.q = null; telaEu(q.quadro, { espera: `Vez de ${S.nomes[q.j] || 'seu amigo'}… esperando a escolha dele.` }); return;
+    }
+    desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); return;
+  }
+  // acabou: vira a Mesa ao vivo normal, para rever a partida inteira lance a lance
+  const G = JG; JG = null; S.jgOn = false;
+  const J = r.fim; J.Ms = G.Ms; J.cmdNome = G.cmdNome;
+  const eu = G.eu !== undefined ? G.eu : S.x1eu;
+  const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
+  if (G.eu !== undefined) S.x1eu = G.eu;
+  abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
+}
+async function mostraPassos(ps: any[]) {
+  const q = JG.q; JG.pula = false;
+  for (let j = 0; j < ps.length; j++) {
+    if (!JG || JG.q !== q || JG.pula) return;
+    const { Q, ev } = ps[j];
+    telaEu(Q, { ev, fila: ps.length - j - 1 });
+    const ms = JVEL[jVel()], tm = paraAqui(ev) ? 0 : ev.tp === 'turno' ? Math.max(ms, 1200) : ms;   // pausa em ⚡/✧: espera o clique
+    await new Promise(res => { JG.acorda = res; if (tm) setTimeout(res, tm); });
+  }
+}
+// quantas cópias de cada permanente cada jogador tinha na sua última decisão (o que passou disso é "novo")
+export function contaPerm(Q: any): Record<string, number>[] | null { return Q ? Q.j.map((p: any) => { const m: Record<string, number> = {}; p.perm.forEach((x: any) => { m[x.n] = (m[x.n] || 0) + 1; }); return m; }) : null; }
+// no começo da partida a mesa rola para a tela inteira, longe do cabeçalho
+async function rolaMesa() { if (!JG || JG.rolou) return; await tick(); const m = document.querySelector('.ja'); if (m && JG && !JG.rolou) { JG.rolou = true; const nav = document.querySelector('nav, .tabs'), h = nav ? nav.getBoundingClientRect().height : 0; window.scrollTo({ top: m.getBoundingClientRect().top + scrollY - h - 16, behavior: 'smooth' }); } }
+function responde(v: any) {
+  if (!JG) return; JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
+  if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, trava: true } };
+  avancaEu();
+}
+
+// ---------- T47: X1 com amigo, cada um no seu PC ----------
+// Lockstep: os dois navegadores rodam o mesmo motor (mesma semente, mesmos decks, humanos nos lugares 0 e 1) e só
+// trocam a lista de escolhas (ferramentas/mesa-nova.mjs --x1 confere que dá o mesmo jogo). Sala por PeerJS (WebRTC,
+// sem conta; o servidor público deles só apresenta os dois navegadores). Anfitrião = lugar 0, convidado = lugar 1.
+const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
+const x1Peer = async () => { const m = await import(/* @vite-ignore */ PEERJS); return new m.Peer(); };
+const x1Aviso = (txt: string, mau?: boolean) => { S.vm = { k: 'aviso', txt, mau }; };
+export const salaUrl = () => new URLSearchParams(location.search).get('sala');
+function x1Comum(eu: number) { parar(); S.jogo = null; JG = null; S.jgOn = false; S.x1eu = eu; }
+async function x1Criar() {
+  await pronto(); x1Comum(0);
+  if (!meuCmd()) { x1Aviso('Cole o seu deck na aba Lista antes de criar a sala.', true); return; }
+  x1Aviso('Criando a sala…');
+  let peer: any; try { peer = await x1Peer(); } catch (er: any) { x1Aviso('Não deu para carregar a conexão (PeerJS): ' + String(er.message || er), true); return; }
+  X1 = { peer, eu: 0 };
+  peer.on('open', (id: string) => { S.vm = { k: 'sala', url: location.origin + location.pathname + '?sala=' + id }; });
+  peer.on('connection', (c: any) => { X1.c = c; c.on('data', x1Recebe); c.on('close', () => x1Aviso('O amigo saiu da sala.', true)); });
+  peer.on('error', (er: any) => x1Aviso('A sala falhou: ' + String(er.type || er), true));
+}
+async function x1Entrar(id: string) {
+  await pronto(); x1Comum(1);
+  if (!meuCmd()) { x1Aviso('Cole o seu deck na aba Lista e depois clique em Entrar na sala do amigo.', true); return; }
+  x1Aviso('Entrando na sala…');
+  let peer: any; try { peer = await x1Peer(); } catch (er: any) { x1Aviso('Não deu para carregar a conexão (PeerJS): ' + String(er.message || er), true); return; }
+  X1 = { peer, eu: 1 };
+  peer.on('open', () => {
+    const c = peer.connect(id, { reliable: true }); X1.c = c;
+    c.on('open', () => { x1Envia({ tp: 'deck', Dv: deckVivo(), nome: meuCmd() }, c); x1Aviso('Na sala. Esperando o anfitrião começar…'); });
+    c.on('data', x1Recebe); c.on('close', () => x1Aviso('O anfitrião fechou a sala.', true));
+  });
+  peer.on('error', (er: any) => x1Aviso('Não deu para entrar na sala: ' + String(er.type || er), true));
+}
+// 27/11: o PeerJS não manda Set/Map (o deck tem Set) → vai como texto JSON, Set/Map marcados e refeitos na chegada
+const x1Txt = (o: any) => JSON.stringify(o, (_k, v) => v instanceof Set ? { __set: [...v] } : v instanceof Map ? { __map: [...v] } : v);
+const x1Obj = (t: string) => JSON.parse(t, (_k, v) => v && typeof v === 'object' && !Array.isArray(v) ? (v.__set ? new Set(v.__set) : v.__map ? new Map(v.__map) : v) : v);
+function x1Envia(o: any, c?: any) { (c || X1.c).send(x1Txt(o)); }
+function x1Recebe(d: any) {
+  if (typeof d === 'string') d = x1Obj(d);
+  if (!X1 || !d) return;
+  if (d.tp === 'deck' && X1.eu === 0) {
+    const msg = { Dv: deckVivo(), Ops: [d.Dv], seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes: [meuCmd(), d.nome || 'Amigo'], ks: [0, 1] };
+    x1Envia({ tp: 'inicio', msg }); x1Comeca(msg, 0);
+  } else if (d.tp === 'inicio' && X1.eu === 1) x1Comeca(d.msg, 1);
+  else if (d.tp === 'esc' && JG && JG.rede && d.n === JG.esc.length) { JG.esc.push(d.v); avancaEu(); }
+}
+async function x1Comeca(msg: any, eu: number) {
+  S.nomes = msg.nomes.slice(); S.jogoTrocas = 0;
+  const Ds = [msg.Dv, ...msg.Ops], Ms = Ds.map((D: any) => D.M);
+  JG = { msg, esc: [], Ms, cmdNome: cmdNomes(Ds, Ms), q: null, visto: 0, sel: new Set(), alvo: null, eu, rede: true }; S.jgOn = true;
+  x1Aviso('Buscando as cartas…');
+  await espera6s(buscaImagens(Ms.flatMap((M: any[]) => M.map((m: any) => m.nome))));
+  avancaEu();
+}
+
+// ---------- ações que as telas mandam ----------
+export type Acao = { tipo: string; k?: any };
+/** tudo que a tela pede passa por aqui; devolve um texto quando a ação tem resposta para mostrar (ex.: deck de amigo) */
+export function acao(a: Acao): string | void {
+  const k = a.k;
+  switch (a.tipo) {
+    // Mesa simulada
+    case 'jogar': guard(jogar); return;
+    case 'trocas': guard(testarTrocas); return;
+    case 'terrenos': guard(testarTerrenos); return;
+    case 'parar': para(); return;
+    case 'formato': pref('formato', k); return;
+    case 'n': pref('n', +k); return;
+    case 'op': { const ids = new Set(selecionados().map(o => o.id)); k.on ? ids.add(k.id) : ids.delete(k.id); pref('ops', listaOps().map(o => o.id).filter(id => ids.has(id))); return; }
+    case 'delAmigo': pref('amigos', S.P.amigos.filter(x => x.nome !== k)); OPC.delete('am:' + k); return;
+    case 'addAmigo': return addAmigo(k.nome, k.lista);
+    // Mesa ao vivo: painel
+    case 'vivoFmt': pref('vivoFmt', k); pref('vivoOps', null); S.goTxt = null; return;
+    case 'vivoVida': pref('vivoVida', +k); return;
+    case 'vivoOp': { const ids = vivoSel().slice(); ids[k.j] = k.id; pref('vivoOps', ids); return; }
+    case 'vivoTrocas': pref('vivoTrocas', k); return;
+    case 'sortear': { const nO = S.P.vivoFmt === '1' ? 1 : 3; const ids = listaOps().map(o => o.id).filter(id => id !== 'ex:' + meuCmd()); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } pref('vivoOps', ids.slice(0, nO)); return; }
+    case 'partida': JG = null; S.jgOn = false; jogaPartida(); return;
+    case 'eu': jogaEu(); return;
+    case 'x1': { const sala = salaUrl(); sala ? x1Entrar(sala) : x1Criar(); return; }
+    case 'reg': { let f = regFiltro(); f = k === 'todos' ? [] : f.includes(k) ? f.filter(x => x !== k) : [...f, k]; if (f.length === REG.length) f = []; pref('vivoReg', f); if (JG && JG.q) desenhaEu(); return; }
+    case 'pausa': pref('vivoPausa', !!k); return;
+    // rever a partida
+    case 'ir': irPara(k); return;
+    case 'play': if (TIMER) parar(); else rodar(); return;
+    case 'vel': S.vel = +k; return;
+    // você joga
+    case 'jVel': pref('jVel2', k); return;
+    case 'prox': if (JG && JG.acorda) JG.acorda(); return;
+    case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
+    case 'desf': if (!JG || JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
+    case 'sai': JG = null; S.jgOn = false; S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
+    case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
+    case 'resp': responde(k); return;
+    case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); } return;
+    case 'atk': if (JG && JG.q) responde({ alvo: JG.alvo, at: [...JG.sel].map((j: number) => JG.q.ops[j].v) }); return;
+    case 'nao': if (JG && JG.q) responde({ alvo: JG.q.alvos[0].v, at: [] }); return;
+    case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); } return;
+    case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); } return;
+    case 'fundo': escolheFundo(k); return;
+    case 'tiraFundo': try { localStorage.removeItem(FUNDO_K(k)); } catch (_) { /* sem localStorage */ } redesenha(); return;
+    default: console.error('Mesa: ação desconhecida', a);
+  }
+}
+export const temJG = () => !!JG;
+export const jgQ = () => (JG ? JG.q : null);
+
+// ---------- liga com o resto do Raio-X ----------
+// Trocas → "Jogar ao vivo com as trocas": marca RAIOX_VIVO_JA e abre #aovivo; a partida começa sozinha
+function vivoJa() { if (window.RAIOX_VIVO_JA && S.A) { window.RAIOX_VIVO_JA = false; setTimeout(() => { if (!S.goOff) acao({ tipo: 'partida' }); }, 60); } }
+function novoDeck(A: any) {
+  S.A = A; EU = null; S.res = null; S.rtrocas = null; S.rterra = null; S.erro = ''; S.jogo = null; JG = null; S.jgOn = false; parar();
+  S.vm = { k: 'nada' }; S.goTxt = null; S.euTxt = null; S.ver++;
+  if (location.hash === '#aovivo') vivoJa();
+}
+document.addEventListener('raiox:deck', (e: any) => novoDeck(e.detail));
+if (window.RAIOX && window.RAIOX.last) S.A = window.RAIOX.last;
+// a aba Trocas mexe nas trocas marcadas e no 'raiox:vivoTrocas' direto: ao voltar para a Mesa ao vivo, relê
+window.addEventListener('hashchange', () => { if (location.hash !== '#aovivo') parar(); else if (S.A) { S.P.vivoTrocas = store.get('vivoTrocas', '0'); S.ver++; vivoJa(); } });
+dados.then(() => { S.rows = !!ROWS; S.nDecks = DECKS.length; if (location.hash === '#aovivo') vivoJa(); });
+// clique na imagem da mesa: abre grande (mesmo visual de ampliar do resto do site)
+document.addEventListener('click', (e: any) => {
+  const im = e.target.closest('.arena img[data-big], .c-card img'); if (!im) return;
+  e.preventDefault(); e.stopPropagation(); zoomCarta(im.dataset.big || im.src, im.alt);
+}, true);

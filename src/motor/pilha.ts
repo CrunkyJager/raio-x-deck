@@ -38,6 +38,16 @@ const vivo = (e, j) => !e.jogs[j].saiu;
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
 const lampejoOk = (e, j, o, s, ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
 M.lampejoDado = (e, j, o) => {
+  if (M.memo) {                                                       // T50: na lista de opções, as fontes de lampejo de j uma vez só
+    const mk = 'lj' + j; let L = M.memo[mk];
+    if (!L) {
+      L = M.memo[mk] = [];
+      for (const id of e.campo) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: F.id }]); }
+      for (const t of e.efTemp || []) if (t.ctrl === j && !(t.proxMag && t.mag)) for (const s of t.est) if (s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: t.este ? t.este.id : -1 }]);
+    }
+    for (const [s, ctx] of L) if (lampejoOk(e, j, o, s, ctx)) return true;
+    return false;
+  }
   for (const id of e.campo) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && lampejoOk(e, j, o, s, { voce: j, este: F.id })) return true;
@@ -58,6 +68,7 @@ M.alvoSuportado = a => {
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
   if (a.diferenteDe !== undefined && !Number.isInteger(a.diferenteDe)) return false;
+  if (a.exceto !== undefined && a.exceto !== 'equipada') return false;   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   if (a.vmTotal !== undefined && typeof a.vmTotal !== 'number' && a.vmTotal !== 'X') return false;   // vmTotal: número ou X
   if (a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) return false;   // "with different controllers" (Blade Beam)
   if (a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) return false;
@@ -143,6 +154,7 @@ M.alvoLegal = (e, a, esc, ctx) => {
   if (f === 'magica') return ehMagica(o);
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
   if (f === 'magicaOuHab') return o.zona === 'pilha';               // "target spell or ability" (Deflecting Swat)
+  if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
   if (o.zona === 'campo' && !alcancavel(e, o, voce)) return false;
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
@@ -169,8 +181,34 @@ function alvosPoss(e, a, ctx) {
   for (const id of ids) { const esc = { o: id, ts: e.objs[id].ts }; if (M.alvoLegal(e, a, esc, ctx)) r.push(esc); }
   return r;
 }
+// há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
+// viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
+M.temAlvos = (e, a, ctx, n) => M.lote(() => {
+  if (n <= 0) return true;
+  const f = a.f;
+  if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
+  let c = 0;
+  if (f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx) && ++c >= n) return true;
+  let ids, ff: any = null;
+  if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
+  else if (f === 'qualquerAlvo') ids = e.campo;
+  else if (typeof f === 'string') return false;
+  else { ff = f.zona ? f : { ...f, zona: 'campo' }; ids = M.idsDaZona(e, ff.zona); }
+  for (const id of ids) {
+    const o = e.objs[id];
+    if (ff && !M.bate(e, o, ff, ctx)) continue;
+    if (M.alvoLegal(e, a, { o: id, ts: o.ts }, ctx) && ++c >= n) return true;
+  }
+  return false;
+});
 // índices de alvo que os efeitos usam (modal: só os modos escolhidos pedem alvo, CR 601.2c)
+const ALVOS_US = new WeakMap<object, number[]>();   // T50: o fx é dado fixo da carta: a lista fica guardada
 const alvosUsados = fx => {
+  if (!fx || typeof fx !== 'object') return alvosUsados0(fx);
+  let r = ALVOS_US.get(fx); if (!r) ALVOS_US.set(fx, r = alvosUsados0(fx));
+  return r;
+};
+const alvosUsados0 = fx => {
   const s = new Set<any>();
   const anda = v => {
     if (!v || typeof v !== 'object') return;
@@ -220,13 +258,14 @@ M.custoSuportado = c => {
     && (c.revelar.qtd === undefined || Number.isInteger(c.revelar.qtd)) && Object.keys(c.revelar).every(k => k === 'f' || k === 'qtd'))) return false;
   if (c && c.mana !== undefined && !(c.mana && typeof c.mana === 'object')) return false;
   // "exile três cartas de criatura do seu cemitério" (Drivnod) / "exile uma carta azul da sua mão" (Force of Will): {zona, f, qtd}
-  if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
+  if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao', 'campo'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
     && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona'].includes(k)))) return false;
   return true;
 };
 // candidatos a sacrificar/descartar de um custo
 // "players can't pay life or sacrifice creatures to cast spells or activate abilities" (est custoProibido, Angel of Jubilation)
-M.custoProibido = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
+M.custoProibido = (e, k) => M.memo ? (M.memo['cp' + k] ??= custoProibido0(e, k)) : custoProibido0(e, k);   // T50: uma vez por lista de opções
+const custoProibido0 = (e, k) => e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
 const candSac = (e, j, c, fonte, f?) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !c.sacrificar.comEste || o.id !== fonte); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
 const sacE = (e, j, c, fonte, usados: any[] = [], k = 0) => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some(o => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
@@ -235,7 +274,7 @@ const candVir = (e, j, c, fonte) => M.objetosQue(e, { ...(c.virarOutros.f || {})
 M.candVir = candVir;
 const candDesv = (e, j, c, fonte) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
 const candRev = (e, j, c, fora) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
-const candExi = (e, j, c, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas[c.exilarDe.zona].includes(o.id));
+const candExi = (e, j, c, fora) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
 const candDesc = (e, j, fora, f?) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
 const nSac = c => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
@@ -245,7 +284,7 @@ function custoFisicoOk(e, j, o, c, { daMao }: any = {}) {
   if ((c.virar || c.desvirar) && o) {                              // CR 302.6: criatura sem pressa não usa {T}/{Q}
     if (c.virar && o.virada) return false;
     if (c.desvirar && !o.virada) return false;
-    if (M.temTipo(e, o, 'Creature') && o.doente && !M.temKw(e, o, 'pressa')) return false;
+    if (M.enjooAtv(e, o)) return false;
   }
   const vida = vidaCusto(e, j, o, c);
   if (vida && (J.vida < vida || M.vidaFixa(e, j))) return false;   // CR 119.4, 119.8
@@ -286,7 +325,8 @@ function manaMax(e, j, excluir, para) {
   }
   return t;
 }
-const vidaPhy = (e, j) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
+const vidaPhy = (e, j) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
+const vidaPhy0 = (e, j) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
 const plano0 = (e, j, custo, x, excluir, para?) => M.planoMana(e, j, custo, { x, vidaDisp: vidaPhy(e, j), excluir, para });
 // improvisar (CR 702.126): cada artefato seu desvirado que você vira paga {1} genérico da mágica. Primeiro os que não
 // dão mana (virar um Sol Ring para improvisar perde 1); só se não fechar, os que dão mana, um a um. O plano leva
@@ -376,7 +416,9 @@ function permissoes(e, j) {
 M.temPermissaoCemiterio = (e, j) => permissoes(e, j).some(p => p.s.de === 'cemiterio');
 const permTopo = (e, j) => permissoes(e, j).some(p => p.s.de === 'grimorio');
 // "olhe a carta do topo do seu grimório a qualquer momento" (est podeOlhar, 401.5) com a fonte no campo
-M.olhaTopo = (e, j) => e.campo.some(id => { const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some(s => s.modo === 'podeOlhar' && s.afeta && s.afeta.topo && (() => { try { return M.condicao(e, s.se, { voce: j, este: id }); } catch (_) { return false; } })()); });
+// "play with the top card of your library revealed" (est revelaTopo, 401.5; Conspicuous Snoop): todos veem o topo
+M.topoRevelado = (e, j) => e.campo.some(id => { const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some(s => s.modo === 'revelaTopo'); });
+M.olhaTopo = (e, j) => M.topoRevelado(e, j) || e.campo.some(id => { const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some(s => s.modo === 'podeOlhar' && s.afeta && s.afeta.topo && (() => { try { return M.condicao(e, s.se, { voce: j, este: id }); } catch (_) { return false; } })()); });
 // permissão dada por efeito (op jogar com dura): o mesmo objeto (id e ts, CR 400.7) em qualquer zona fora do campo
 M.permJogar = (e, j, o) => { const l = e.permJogar; if (!l || !l.length) return null; for (const p of l) if (p.j === j && p.id === o.id && p.ts === o.ts && o.zona !== 'campo' && o.zona !== 'pilha') return p; return null; };
 // recapitular (CR 702.34): conjurar do cemitério pelo custo de recapitular; ao sair da pilha vai para o exílio (702.34a)
@@ -409,7 +451,8 @@ const fugaDe = (e, j, o) => {
   if (o.zona !== 'cemiterio' || o.dono !== j) return null;
   const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'fuga' && x.custo && Number.isInteger(x.exilar));
   if (k) return { mana: k.custo, exilar: k.exilar, comMarc: k.comMarc || null };
-  for (const id of e.campo) {
+  const fs = M.memo ? (M.memo['fg' + j] ??= e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'darRetrace' || s.modo === 'darFuga'))) : e.campo;   // T50: só quem dá fuga/retrace
+  for (const id of fs) {
     const F = e.objs[id]; if (F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRetrace' && s.afeta && M.dadoDe(e, o).custo && (!s.se || M.condicao(e, s.se, { voce: j, este: F.id })) && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id }) && (!s.se || (() => { try { return M.condicao(e, s.se, { voce: j, este: F.id }); } catch (_) { return false; } })())) return { mana: M.dadoDe(e, o).custo, exilar: 0, comMarc: null, descTerreno: true };   // 702.81a retrace: + descartar um terreno
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darFuga' && Number.isInteger(s.exilar) && M.dadoDe(e, o).custo && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id })) return { mana: M.dadoDe(e, o).custo, exilar: s.exilar, comMarc: null };
@@ -512,8 +555,14 @@ const altInfo = (e, j, o, semVida = false, normal = false) => {
 };
 M.altDe = (e, j, o) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-const altUsado = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
-const custoBase = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
+const altUsado = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+// "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
+// do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
+const custoBase = (e, j, o, opts) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
+  if (!p || !p.qualquerCor) return c0;
+  const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
+  const fica = c.p.filter(x => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
+const custoBase1 = (e, j, o, opts) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
 const permDe = (e, j, o) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
   if (s.de !== o.zona) return false;
@@ -555,6 +604,21 @@ M.prever = (e, j, id) => {
   pagarMana(e, j, pl, { g: 2 }, 0);
   M.mover(e, id, 'exilio'); o.previsto = e.turno.n; o.faceBaixo = true; o.olham = [j];   // 702.143a: virada para baixo; o dono pode olhar
   M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)');
+  M.agiu(e, j);
+};
+// Aura que mira objeto ao conjurar (303.4a): o motor ainda não conjura (anexar = T18); a de jogador (Curse) sim
+const auraNaoConjura = (e, j, o, d) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length);
+// tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
+// custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
+// feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)
+M.tramaDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
+const porTrama = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
+M.podeTramar = (e, j, o) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !auraNaoConjura(e, j, o, M.dadoDe(e, o)) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
+M.tramar = (e, j, id) => {
+  const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
+  pagarMana(e, j, pl, c, 0);
+  M.mover(e, id, 'exilio'); o.tramado = e.turno.n;   // face para cima (702.170b)
+  M.log(e, e.jogs[j].nome, 'trama', o.n);
   M.agiu(e, j);
 };
 // suspender (702.62): ação especial (116.2f) quando você poderia começar a conjurar a carta da mão (velocidade dela, 702.62a):
@@ -694,12 +758,13 @@ function podeConjurarFace(e, j, o, face, opts: any = {}) {
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !(o.zona === 'exilio' && permDe(e, j, o))) return false;
   if (!opts.gratis && permVida(e, j, o) && e.jogs[j].vida < (d.vm || 0)) return false;   // 119.4: só paga vida quem tem essa vida (se vale a pena é do agente)
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
+  if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && !(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j)) return false;
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
-  if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
-  if (((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
+  if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
+  if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
   if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
@@ -717,11 +782,11 @@ function opcOk(e, j, d, usados, custo0, opc, o) {
   for (const i of usados) {
     const a = d.alvos[i];
     if (!alvoAtivo(a, opc)) continue;
-    if (minAlvo(a) > 0 && M.alvosPossiveis(e, a, ctx).length < minAlvo(a)) return false;
+    if (minAlvo(a) > 0 && !M.temAlvos(e, a, ctx, minAlvo(a))) return false;
   }
   if (opc.alt !== undefined && !custoFisicoOk(e, j, null, fisAlt(d, opc), { daMao: o.id })) return false;
   if (opc.dobra && (o.zona !== 'mao' || altUsado(e, j, o, {}))) return false;   // 702.185a: só da mão, pelo custo de dobra
-  if (opc.concessao && !M.alvosPossiveis(e, ALVO_CONC, ctx).length) return false;   // 702.103b → 303.4a: Aura mira ao conjurar
+  if (opc.concessao && !M.temAlvos(e, ALVO_CONC, ctx, 1)) return false;   // 702.103b → 303.4a: Aura mira ao conjurar
   const custo = custoOpc(d, custo0, opc, e, o);
   if (M.vmDe(custo) > manaMax(e, j, null, o) + Math.floor(vidaPhy(e, j) / 2)) return false;
   return !!plano(e, j, custo, 0, null, o);
@@ -761,12 +826,12 @@ M.podeAtivar = (e, j, o, k) => {
   for (const i of alvosUsados(a.fx)) {
     const al = (a.alvos || [])[i];
     if (!al || !M.alvoSuportado(al)) return false;
-    if (minAlvo(al) > 0 && M.alvosPossiveis(e, al, ctx).length < minAlvo(al)) return false;
+    if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;
   }
   if (a.custo.mana) {
     const ex = a.custo.virar || a.custo.sacrificar === 'este' || (a.custo.sacrificar && a.custo.sacrificar.comEste) || a.custo.devolver === 'este' ? [o.id] : [];
     let mana = M.custoAtv(e, o, a);
-    const red = mana && mana.g ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx))).g : 0;   // Hojo: pode mirar uma que dá o desconto
+    const red = mana && mana.g ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx)), a).g : 0;   // Hojo: pode mirar uma que dá o desconto
     if (red) mana = { ...mana, g: Math.max(0, mana.g - red) };
     if (!plano(e, j, mana, 0, ex)) return false;
   }
@@ -777,7 +842,9 @@ M.podeAtivar = (e, j, o, k) => {
 // Altares, Krark-Clan, Gilded Goose (sacrificar outra), Steam-Kin/Ramos (tirar marcador), Simian Spirit Guide (exilar
 // da mão). Fica fora do solver automático (sacrificaria sem querer): é uma ação de prioridade que pergunta o custo.
 // mana restrita (so: Master of Dark Rites): a parte restrita vai para J.restrita (CR 106.6) e só a mágica que bate a gasta.
-M.manaEscSuportada = a => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
+const MANA_ESC = new WeakMap<object, boolean>();   // T50: a é dado fixo: a resposta fica guardada
+M.manaEscSuportada = a => { if (!a || typeof a !== 'object') return manaEscSup0(a); let r = MANA_ESC.get(a); if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a)); return r; };
+const manaEscSup0 = a => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
 M.podeManaEsc = (e, j, o, k) => {
   const a = M.atvDe(e, o)[k];
   if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
@@ -838,11 +905,12 @@ function opcoes(e, j, soAcao = false) {
   const doCem = M.temPermissaoCemiterio(e, j) ? J.zonas.cemiterio : [];
   const G = J.zonas.grimorio, doTopo = G.length && permTopo(e, j) && M.podeJogarDe(e, j, e.objs[G[G.length - 1]]) ? [G[G.length - 1]] : [];   // Courser, Oracle of Mul Daya
   for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });   // 702.143a: no seu turno, com prioridade
+  for (const id of J.zonas.mao) if (M.podeTramar(e, j, e.objs[id])) ops.push({ a: 'tramar', id });   // 702.170a: como feitiço
   for (const id of J.zonas.mao) if (M.podeSuspender(e, j, e.objs[id])) ops.push({ a: 'suspender', id });
   for (const id of e.campo) { const o = e.objs[id]; if (o.faceBaixo && M.podeVirarParaCima(e, j, o)) ops.push({ a: 'virarParaCima', id }); }   // 116.2b: a qualquer momento com prioridade
   for (const id of J.zonas.mao) { const k = M.podeConjurarVirada(e, j, e.objs[id]); if (k) ops.push({ a: 'conjurar', id, baixo: k }); }   // 702.37c / 702.168a: virada para baixo por {3}
   for (const id of e.campo) { const o = e.objs[id]; if (o.portas && o.ctrl === j) for (const k of ['e', 'd']) if (M.podeDestrancar(e, j, o, k)) ops.push({ a: 'destrancar', id, porta: k }); }   // 116.2m   // 702.62a: quando poderia conjurá-la
-  const doExilio = J.zonas.exilio.filter(id => daAventura(e, j, e.objs[id]) || porPreparo(e, j, e.objs[id]) || porPrevisao(e, j, e.objs[id]));
+  const doExilio = J.zonas.exilio.filter(id => daAventura(e, j, e.objs[id]) || porPreparo(e, j, e.objs[id]) || porPrevisao(e, j, e.objs[id]) || porTrama(e, j, e.objs[id]));
   const doExPerm = permissoes(e, j).some(p => p.s.de === 'exilio') ? e.jogs.flatMap(J2 => J2.zonas.exilio).filter(id => !doExilio.includes(id) && !M.permJogar(e, j, e.objs[id]) && !!permDe(e, j, e.objs[id])) : [];   // Valgavoth: as exiladas por ele, de qualquer exílio
   if (M.velFeitico(e, j) && J.terrenos < M.terrenosPorTurno(e, j))
     for (const id of [...doCem, ...doTopo, ...doExPerm]) if (M.temTipo(e, e.objs[id], 'Land') && M.podeJogarDe(e, j, e.objs[id])) ops.push({ a: 'terreno', id });
@@ -992,7 +1060,7 @@ const mesmo = (x, y) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
 function modoViavel(e, j, d, fx) {
   if (!M.fxSuportado(fx, { topo: false })) return false;
-  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.alvosPossiveis(e, a, { voce: j }).length >= (a.min ?? 1)); });
+  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j }, a.min ?? 1)); });
 }
 M.modosViaveis = (e, j, d) => d.fx[0].modos.filter(m => modoViavel(e, j, d, m)).length;
 // custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
@@ -1134,9 +1202,12 @@ function pagarFisico(e, j, o, c, esc) {
   if (c.desvirar) M.desvirarObj(e, o);
   for (const id of esc.vir || []) M.virarObj(e, e.objs[id]);          // virarOutros
   for (const id of esc.desv || []) M.desvirarObj(e, e.objs[id]);     // desvirarOutros (Halo Fountain)
-  for (const id of esc.exi || []) M.mover(e, id, 'exilio');        // exilarDe (CR 406)
+  for (const id of esc.exi || []) { const x = M.mover(e, id, 'exilio');   // exilarDe (CR 406)
+    // a mágica lembra o que exilou no custo (607.2a: "return the exiled card", Champions of the Perfect); o M.mover passa para a permanente
+    if (x && o && o.zona === 'pilha' && !o.hab) { x.exPor = { id: o.id, ts: o.ts }; (o.exCusto || (o.exCusto = [])).push({ id: x.id, ts: x.ts }); }
+  }
   if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
-  if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c));
+  if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c), { pago: true });
   if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd || 1);
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
   if (c.porMarcador) M.porMarcadores(e, o, c.porMarcador.tipo, c.porMarcador.qtd || 1);   // 122.6: com as substituições de marcador
@@ -1155,9 +1226,11 @@ function pagarMana(e, j, pl, custo, x, para?, mag = false) {
   if (para && M.temKw(e, para, 'convocar')) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
   if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo; }       // delve (702.66a)
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
+  const C0 = { ...e.jogs[j].reserva };
   const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // mana restrita (106.6) que bate a mágica
   if (para && pg) { const soma = r => Object.values<number>(r || {}).reduce((a, b) => a + (+b || 0), 0); para.manaGasta = soma(R0) - soma(pg.resto); }   // "the amount of mana spent to cast that spell" (Liberator, 601.2h)
-  M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida);
+  M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
+  if (e.jogs[j].marcada) M.gastaMarcada(e, j, para && para.zona === 'pilha' && !para.hab ? para : null, C0, e.jogs[j].reserva);
   const sm = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)) + (custo.p || []).length - Math.floor((pg.vida || 0) / 2);   // manas gastas (phyrexiano pago em vida não conta)
   return Math.max(0, sm);
 }
@@ -1191,15 +1264,15 @@ M.impostoAlvo = impostoAlvo;
 // "the first activated ability you activate during your turn that targets [f] costs {N} less" (Professor Hojo, 601.2f via 602.2b):
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
 M.estReduzMiraOk = s => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
-  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno'].includes(k)) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
-const reducaoAlvo = (e, j, alvos) => {
+  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
+const reducaoAlvo = (e, j, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
   const os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) {
-      if (!M.estReduzMiraOk(s) || !os.some(o => M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }))) continue;
+      if (!M.estReduzMiraOk(s) || (s.soEquipar && !(hab && hab._equipar)) || !os.some(o => M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }))) continue;
       if (s.primeiraNoSeuTurno) { primeira = true; if (e.turno.ativo !== j || J.habMiraT === e.turno.n) continue; }
       g += s.qtd;
     }
@@ -1207,6 +1280,7 @@ const reducaoAlvo = (e, j, alvos) => {
   return { g, marca: primeira && e.turno.ativo === j };
 };
 
+M.reducaoAlvo = reducaoAlvo;
 // T49 p4: leitura com o estado parado (só olha: opções/plano de mana do conjurar) num lote próprio, com memo das fontes de mana
 const parado = fn => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
 const PROC = {
@@ -1275,8 +1349,8 @@ const PROC = {
     gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
     if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + (custo && custo.x ? Math.max(0, custo.x * x - (custo.redX || 0)) : 0);   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
-    if (imp.vida) M.perderVida(e, j, imp.vida);
-    if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
+    if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
+    if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
     if (cad) pagarFisico(e, j, o, cad, fis);
     if (fisA) pagarFisico(e, j, o, fisAlt(d, opc), fisA);
     for (const id of exFuga) M.mover(e, id, 'exilio');
@@ -1310,7 +1384,7 @@ const PROC = {
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.log(e, e.jogs[j].nome, 'desiste de ativar', o.n); return; }
-    const red = reducaoAlvo(e, j, alvos); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
+    const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some(f => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
     const pl = mana ? plano(e, j, mana, x, [...ex, ...fis.sac, ...fis.dev, ...fis.vir]) : { passos: [] as any[], vida: 0 };
     e.proc = null;
@@ -1324,7 +1398,7 @@ const PROC = {
     e.objs[id] = h; e.pilha.push(id);
     M.eventosAlvo(e, alvos, id);
     if (mana) pagarMana(e, j, pl, mana, x);
-    if (imp.vida) M.perderVida(e, j, imp.vida);
+    if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find(x => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;

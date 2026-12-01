@@ -450,6 +450,14 @@ M.virarObj = (e, o) => { if (!o || o.virada) return; o.virada = true; if (M.even
 // desvirar um permanente (CR 701.26b): dispara 'desvira' ("whenever this becomes untapped", Key to the City)
 M.desvirarObj = (e, o) => { if (!o || !o.virada) return; o.virada = false; if (M.evento) M.evento(e, { ev: 'desvira', id: o.id, ts: o.ts, j: o.ctrl }); };   // j: "that permanent's controller" (Mesmeric Orb)
 // "sua vida não pode mudar" (Teferi's Protection, Flare of Fortitude, Platinum Emperion): sem ganho, perda nem pagar vida (119.8)
+// CR 302.6: a criatura com enjoo não usa {T}/{Q} nas habilidades dela, a não ser com pressa (702.10) ou "you may activate
+// abilities of creatures you control as though those creatures had haste" (Thousand-Year Elixir: est 'ativaComoPressa',
+// afeta = filtro). Só a ativação: atacar continua pedindo pressa.
+M.enjooAtv = (e, o) => {
+  if (!o.doente || !M.temTipo(e, o, 'Creature') || M.temKw(e, o, 'pressa')) return false;
+  for (const id of indice(e).est) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'ativaComoPressa' && s.afeta && typeof s.afeta === 'object' && (!s.se || M.condicao(e, s.se, { voce: F.ctrl, este: F.id })) && M.bate(e, o, { zona: 'campo', ...s.afeta }, { voce: F.ctrl, este: F.id })) return false; }
+  return true;
+};
 M.vidaFixa = (e, j) => estJog(e, j, s => s.modo === 'vidaNaoMuda');
 // "you can't lose the game and your opponents can't win the game" (Darksteel/Platinum Angel, CR 104.3 / 104.2)
 M.naoPerde = (e, j) => estJog(e, j, s => s.modo === 'naoPerdeJogo');
@@ -477,7 +485,15 @@ M.naoConjura = (e, j) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f)
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
 M.ativBloqueada = (e, o) => {
-  for (const id of indice(e).est) {
+  if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
+    const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'naoPodeAtivar')));
+    if (!L.length) return false;
+    return ativBloq0(e, o, L);
+  }
+  return ativBloq0(e, o, indice(e).est);
+};
+const ativBloq0 = (e, o, ids) => {
+  for (const id of ids) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) {
       if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object') continue;
@@ -547,9 +563,13 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   // 709.5d: a Room entra com a porta conjurada destrancada; posta no campo sem ser conjurada, com as duas trancadas
   const portas = zona === 'campo' && !o.ficha && !clone && M.ehRoom(M.carta(o.n)) ? { e: zDe === 'pilha' && faceNova === 'esq', d: zDe === 'pilha' && faceNova === 0 } : null;
   if (portas) faceNova = M.facePortas(portas);
-  Object.assign(o, { clone: zona === 'campo' ? clone : null, clone0: null, cloneFim: null, zona, ts: ++e.ts, virada: zona === 'campo' && virada, dano: 0, marc: {} as any, doente: true, ctrl: o.dono, ctrl0: undefined, escolha: null, mortal: false, conjurada: zona === 'campo' && (!!conjDe || !!conjurada), conjDe: zona === 'campo' ? conjDe : null, xConj: 0, voto: null, lealTurno: 0, usos: null, face: faceNova, aventura: null, encJog: undefined, anexo: zona === 'campo' && conc ? { id: conc.o, ts: conc.ts } : null, concedida: zona === 'campo' && !!conc, exPor: null, feridaPor: null, fundidaCom: null, preparada: false, previsto: null, suspensa: false, faceBaixo: zona === 'campo' && !!baixo, viradaComo: zona === 'campo' && baixo ? baixo : null, olham: null, portas, loucura: false, ganhos: zDe === 'pilha' && zona === 'campo' && o.gatPilha ? { gatS: o.gatPilha } : null, gatPilha: null, nivel: null, tEntrou: zona === 'campo' ? e.turno.n : null,
+  const tsPilha = zDe === 'pilha' && zona === 'campo' ? o.ts : null;   // a mágica que ganhou palavra-chave até o fim do turno ("it gains haste until end of turn": Tyvar Kell, Arena of Glory) a mantém na permanente que vira
+  Object.assign(o, { clone: zona === 'campo' ? clone : null, clone0: null, cloneFim: null, zona, ts: ++e.ts, virada: zona === 'campo' && virada, dano: 0, marc: {} as any, doente: true, ctrl: o.dono, ctrl0: undefined, escolha: null, mortal: false, conjurada: zona === 'campo' && (!!conjDe || !!conjurada), conjDe: zona === 'campo' ? conjDe : null, xConj: 0, voto: null, lealTurno: 0, usos: null, face: faceNova, aventura: null, encJog: undefined, anexo: zona === 'campo' && conc ? { id: conc.o, ts: conc.ts } : null, concedida: zona === 'campo' && !!conc, exPor: null, feridaPor: null, fundidaCom: null, preparada: false, previsto: null, tramado: null, suspensa: false, faceBaixo: zona === 'campo' && !!baixo, viradaComo: zona === 'campo' && baixo ? baixo : null, olham: null, portas, loucura: false, ganhos: zDe === 'pilha' && zona === 'campo' && o.gatPilha ? { gatS: o.gatPilha } : null, gatPilha: null, nivel: null, tEntrou: zona === 'campo' ? e.turno.n : null,
     conjCom: zona === 'campo' && conj && (conj.chute || conj.presente || conj.prole || conj.iminente) ? { kicker: typeof conj.chute === 'number' ? conj.chute : !!conj.chute, presente: !!conj.presente, prole: !!conj.prole, iminente: !!conj.iminente } : null,
     proto: zona === 'campo' && !!conj && !!conj.prototipo });   // 702.160: conjurada como protótipo, entra com o custo/cor/P-R dele   // como foi conjurada (702.33d)
+  if (tsPilha !== null && o.exCusto) for (const c of o.exCusto) { const x = e.objs[c.id]; if (x && x.ts === c.ts && x.exPor && x.exPor.id === o.id && x.exPor.ts === tsPilha) x.exPor = { id: o.id, ts: o.ts }; }   // exilada no custo da mágica (607.2a)
+  if (zDe === 'pilha' && o.exCusto) o.exCusto = null;
+  if (tsPilha !== null && e.temp) for (const t of e.temp) for (const x of t.ids || []) if (x.id === o.id && x.ts === tsPilha && !t.sempre) x.ts = o.ts;
   if (zona === 'campo' && anim) o.anim = anim.map(a => ({ ...a, ts: o.ts, fim: null }));   // entra já mudada ("It's an enchantment. It's not a creature", Enduring Courage): antes dos gatilhos de entrar
   if (zona === 'campo' && M.dadoDe(e, o).leal) o.marc.lealdade = M.dadoDe(e, o).leal;   // CR 306.5b: entra com a lealdade impressa
   if (zona === 'campo') for (const x of M.dadoDe(e, o).kw || []) if (x.k === 'desaparecer' && Number.isInteger(x.n)) o.marc.time = (o.marc.time || 0) + x.n;   // 702.63a: entra com N marcadores de tempo   // CR 306.5b: entra com a lealdade impressa
@@ -946,8 +966,25 @@ M.ganharVida = (e, j, q) => {
 };
 // perda de vida (CR 119.3): dano em jogador (120.3a), perder vida (119.7) e pagar vida (119.4: quem paga perde) passam
 // por aqui e soltam o evento 'perdeVida' (Mindcrank, Exquisite Blood, Vilis). Quem chama já olhou a vida fixa (119.8).
-M.perderVida = (e, j, q) => {
+// subst 'perdeVida' (CR 614.1a): "if an opponent would lose life during your turn, they lose twice that much life instead"
+// (Bloodletter of Aclazotz). Vale para toda perda, inclusive a que vem de dano (120.3a); pagar vida (opc.pago) não muda:
+// o custo é o número pago (119.4, conferido antes de pagar).
+M.perderVida = (e, j, q, opc: any = {}) => {
   if (!(q > 0)) return 0;
+  if (!opc.pago) {
+    let soma = 0, mult = 1;
+    for (const id of indice(e).sb) {
+      const F = e.objs[id];
+      for (const sb of M.dadoDe(e, F).subst || []) {
+        if (sb.ev !== 'perdeVida' || !sb.muda) continue;
+        if (sb.jog === 'voce' ? j !== F.ctrl : sb.jog === 'oponente' ? j === F.ctrl : sb.jog !== undefined && sb.jog !== 'qualquer') continue;
+        if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
+        if (sb.muda.soma) soma += sb.muda.soma;
+        if (sb.muda.mult) mult *= sb.muda.mult;
+      }
+    }
+    q = (q + soma) * mult; if (!(q > 0)) return 0;
+  }
   const J = e.jogs[j]; J.vida -= q;
   J.perdT = { t: e.turno.n, n: (J.perdT && J.perdT.t === e.turno.n ? J.perdT.n : 0) + q };   // "the life that player lost this turn"
   M.evento(e, { ev: 'perdeVida', j, q });
@@ -1037,6 +1074,9 @@ function somaTemp(temp: any[]) {
 // T49 p4: no lote também ficam o dadoDe (campo) e as camadas de cada objeto lido no topo (LOTE_D, LOTE_C).
 let LOTE: Map<any, Map<string, number>> | null = null;
 let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null, LOTE_DC: Map<any, any> | null = null;
+// T50: LOTE_CK = as camadas só de palavras-chave/gatilhos/ativadas (soKw: kwDe, gatDe) de quem ainda não tem as completas
+// no LOTE_C. Antes não ficavam guardadas: no bloqueio, cada par bloqueador × atacante remontava as do atacante (Krenko)
+let LOTE_CK: Map<any, any> | null = null;
 // SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
 let SALVO: any = null, SALVO_OK: any = null;
 const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
@@ -1046,16 +1086,16 @@ M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
 const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
 M.lote = fn => {
   if (LOTE) return fn();
-  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; }
-  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); }
+  if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; LOTE_CK = SALVO.CK; }
+  else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map(); }
   const ok = SALVO_OK;
-  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; }   // mudou no meio (loteMesmo): não guarda
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC, CK: LOTE_CK } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }   // mudou no meio (loteMesmo): não guarda
 };
 // lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
 M.loteSo = fn => {
   if (LOTE) return fn();
-  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map();
-  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; }
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
@@ -1074,6 +1114,9 @@ function camadas(e, o, lote?: any[], soKw = false) {
     let c = LOTE_C.get(o);
     if (c === undefined && !soKw) LOTE_C.set(o, c = camadas0(e, o));
     if (c !== undefined) return c;
+    c = LOTE_CK!.get(o);
+    if (c === undefined) { const ant = SO_KW; SO_KW = true; try { c = camadas0(e, o); } finally { SO_KW = ant; } LOTE_CK!.set(o, c); }
+    return c;
   }
   if (!soKw) return camadas0(e, o, lote);
   const ant = SO_KW; SO_KW = true;
@@ -1336,13 +1379,21 @@ const bisDado = (e, o) => {
 // Drana and Linvala (609.4b): a habilidade ganha com _qualquerCor paga cor com qualquer mana (M.custoAtv); cópia guardada (k estável)
 const QQ_COR = new WeakMap<any, any>();
 const qualquerCorDe = a => { let c = QQ_COR.get(a); if (!c) QQ_COR.set(a, (c = { ...a, _qualquerCor: true })); return c; };
+// T50: na lista de opções (M.memo, estado parado) a lista de cada objeto é lida uma vez (ativar, mana com escolha,
+// fontes de mana liam a mesma); a face entra na chave (podeConjurar troca o.face enquanto confere)
 M.atvDe = (e, o) => {
+  const m = M.memo; if (!m) return atvDe0(e, o);
+  const A: Map<any, any[]> = m.atvM || (m.atvM = new Map());
+  const c = A.get(o); if (c && c[0] === o.face && c[1] === o.zona) return c[2];
+  const l = atvDe0(e, o); A.set(o, [o.face, o.zona, l]); return l;
+};
+const atvDe0 = (e, o) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
   if (o.ganhos && o.ganhos.atv && !sem) b = b.concat(o.ganhos.atv);
   if (o.ganhos && o.ganhos.atvT && !sem) b = b.concat(o.ganhos.atvT);   // até o fim do turno (Quicksilver Elemental)
-  const h = fontesCont(e).hab ? camadas(e, o).atv : NADA.atv;
+  const h = fontesCont(e).hab && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
@@ -1375,6 +1426,22 @@ M.gatAlvos = e => {
   }
   return r;
 };
+// T50: o mesmo para habilidade ativada dada (habil.atv): sem fonte que a dê e afete o, as camadas dariam atv vazio
+const ATVF = new WeakMap<object, [any, any][]>();
+const daAtv = s => !!(s.habil && s.habil.atv && s.habil.atv.length);
+function atvCamadaPode(e, o) {
+  if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
+  const FC = fontesCont(e); let l = ATVF.get(FC.l); if (!l) ATVF.set(FC.l, l = FC.l.filter(([, s]) => daAtv(s)));
+  for (const [, s] of fontesFora(e)) if (daAtv(s)) return true;
+  if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daAtv(s)) return true;
+  for (const [x, s] of l) {
+    if (s.tiraTudo) continue;
+    if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
+    const F = typeof x === 'object' ? x : e.objs[x];
+    try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }
+  }
+  return false;
+}
 function gatCamadaPode(e, o) {
   if (o.zona !== 'campo' || lendoCamada) return false;                // as camadas dariam NADA
   const l = gatFontes(e);
@@ -1402,11 +1469,12 @@ M.gatDe = (e, o, lote?) => {
 
 // ---- filtro RX (campos somam em E; listas dentro de um campo são OU) — o que ainda não existe falha alto ----
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste']);
+  'equipada', 'anexadoA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste']);
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every(g => !!g && typeof g === 'object' && M.filtroOk(g))));
 const COR_NOME = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 M.bate = (e, o, f, ctx: any = {}) => {
   for (const k in f) if (!FILTRO_OK.has(k)) throw new Error('filtro sem suporte no motor2: ' + k);
+  if (f.atacando === true && atkCedo(f) && !M.atacando(e, o)) return false;   // T50
   const d = M.dadoDe(e, o), voce = ctx.voce;
   if (f.este && o.id !== ctx.este) return false;
   if (f.nome !== undefined && (M.viradaBaixo(o) || o.n !== f.nome) && d.n !== f.nome) return false;   // virada para baixo não tem nome (708.2a)   // nome exato (Ancestral Anger, Wedding Ring)
@@ -1466,6 +1534,13 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.anexadoA === 'este') { const F = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
     if (F && F.zona !== 'campo' && L && L.id === F.id && L.anexos) { if (o.zona !== 'campo' || !L.anexos.some(x => x.id === o.id && x.ts === o.ts)) return false; }   // "an Equipment that WAS attached to" (Zack Fair): o LKI da fonte que saiu
     else if (!F || !o.anexo || o.anexo.id !== F.id || o.anexo.ts !== F.ts) return false; }
+  if (f.combateCom) {   // bloqueando ou bloqueada por uma criatura que bate em f (Sting: "as long as it's blocking or blocked by a Goblin or Orc"; 509.1h/506.4: quem saiu do campo saiu do combate)
+    const C = e.turno.combate; if (!C) return false;
+    const par: any[] = []; for (const r of C.atk) { if (r.id === o.id && r.ts === o.ts) par.push(...r.bloq); else if (r.bloq.some(b => b.id === o.id && b.ts === o.ts)) par.push(r); }
+    if (!par.some(x => { const y = e.objs[x.id]; return !!y && y.ts === x.ts && y.zona === 'campo' && M.bate(e, y, { ...f.combateCom, zona: 'campo' }, ctx); })) return false;
+  }
+  if (f.comAnexo === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !h.anexo || h.anexo.id !== o.id || h.anexo.ts !== o.ts || h.zona !== 'campo') return false; }   // a que a encantada está presa (Rune of Might: "it has 'Equipped creature gets +1/+1'" = a criatura que o Equipamento encantado equipa)
+  if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
   if (f.encantada !== undefined && M.anexosDe(e, o).some(x => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura')) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
@@ -1549,7 +1624,20 @@ const ehEscolhido = (e, o, ctx) => {
   if (ctx.escolha && ctx.escolha.tipos) return t === 'todos' || ctx.escolha.tipos.some(v => t.includes(v));   // "a type chosen this way" (Patriarch's Bidding: cada jogador escolhe um)
   const v = escolhidoDe(e, ctx); return v !== '\u0000' && (t === 'todos' || t.includes(v));
 };   // changeling é de todos os tipos (702.73a)
-M.atacando = (e, o) => !!(e.turno.combate && (e.turno.combate.atk || []).some(r => r.id === o.id && r.ts === o.ts));
+// T50: o conjunto id:ts dos atacantes fica guardado por lista (C.atk só cresce por push ou vira lista nova no filter):
+// com milhares de Goblins atacando, cada pergunta varria a lista inteira (Shared Animosity contava O(n²) por gatilho)
+const ATK_SET = new WeakMap<any[], { n: number; s: Set<string> }>();
+M.atacando = (e, o) => {
+  const C = e.turno.combate; if (!C) return false;
+  const l = C.atk || []; if (!l.length) return false;
+  let c = ATK_SET.get(l);
+  if (!c || c.n !== l.length) ATK_SET.set(l, c = { n: l.length, s: new Set(l.map(r => r.id + ':' + r.ts)) });
+  return c.s.has(o.id + ':' + o.ts);
+};
+// filtro com atacando: true cujas outras chaves (antes dela no M.bate) não leem nada que possa falhar: quem não ataca sai já
+const ATK_CEDO = new WeakMap<object, boolean>();
+const atkCedo = f => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
+  && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
 const quemBate = (e, j, q, voce, ctx: any = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def
   : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog) : true;   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano)   // cadaAtual: o jogador da vez no repetirCada
 const compara = (v, c) => typeof c === 'number' ? v === c
@@ -1568,13 +1656,13 @@ const limites = (e, c, ctx) => typeof c === 'number' || (![c.min, c.max, c.igual
   : { min: limite(e, c.min, ctx), max: limite(e, c.max, ctx), igual: limite(e, c.igual, ctx) };
 
 // objetos que batem num filtro (zona padrão: campo)
+// os ids de uma zona (string) na ordem do objetosQue
+M.idsDaZona = (e, z) => z === 'campo' ? e.campo : z === 'pilha' ? e.pilha.filter(id => !e.objs[id].hab)   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
+  : e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k]) : j.zonas[z]);
 M.objetosQue = (e, f, ctx) => {
   const z = f.zona || 'campo';
-  let ids;
   if (Array.isArray(z)) return [...new Set(z.flatMap(k => M.objetosQue(e, { ...f, zona: k }, ctx)))];   // zona em lista: em alguma destas (Visions of Glory)
-  if (z === 'campo') ids = e.campo;
-  else if (z === 'pilha') ids = e.pilha.filter(id => !e.objs[id].hab);   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
-  else ids = e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k]) : j.zonas[z]);
+  const ids = M.idsDaZona(e, z);
   const ff = z === 'campo' && !f.zona ? { ...f, zona: 'campo' } : f;
   return ids.map(id => e.objs[id]).filter(o => M.bate(e, o, ff, ctx));
 };

@@ -46,7 +46,8 @@ M.protKwBate = (de, fd) => /^[WUBRG]+$/.test(de) ? [...de].some(c => (fd.cores |
 // ---------- atacantes (CR 508.1) ----------
 // "[criaturas que batem] não podem atacar", de outra permanente (est naoPodeAtacar com afeta filtro; seJog: o controlador
 // da atacante fez algo no turno — Angelic Arbiter: quem conjurou mágica neste turno não ataca)
-const proibidaDeAtacar = (e, o) => e.campo.some(id => {
+// T50: só quem tem estática (M.indiceCampo(e).est, na ordem do campo) — com milhares de fichas era O(n) por atacante
+const proibidaDeAtacar = (e, o) => M.indiceCampo(e).est.some(id => {
   const F = e.objs[id];
   return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeAtacar' && s.afeta && typeof s.afeta === 'object' && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog))
     && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));

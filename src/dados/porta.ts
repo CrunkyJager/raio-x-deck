@@ -27,10 +27,13 @@ const usaGlobal = () => !!w.CARD_DB;
 export const chave = (ci: string) => 'WUBRG'.split('').filter(c => (ci || '').includes(c)).join('') || 'C';
 
 /** Baixa o índice (uma vez). Com o global presente, não faz nada. */
-export async function carregarIndice(): Promise<void> {
-  if (usaGlobal() || IND) return;
-  IND = await (await fetch('db/indice.json')).json();
-  MEM = { fields: IND!.fields, tags: IND!.tags, alias: IND!.alias, cards: {} };
+// uma promessa só: duas chamadas juntas (análise e Mesa) não baixam duas vezes nem recriam MEM vazio por cima das cartas
+let INDP: Promise<void> | null = null;
+export function carregarIndice(): Promise<void> {
+  if (usaGlobal()) return Promise.resolve();
+  return (INDP ??= fetch('db/indice.json').then(r => r.json()).then((i: Indice) => {
+    IND = i; MEM = { fields: i.fields, tags: i.tags, alias: i.alias, cards: {} };
+  }));
 }
 /** Todos os nomes do banco (para ler a lista colada), mesmo sem as cartas baixadas. */
 export const nomesDoBanco = (): string[] => (usaGlobal() ? Object.keys(w.CARD_DB.cards) : Object.keys(IND ? IND.ci : {}));

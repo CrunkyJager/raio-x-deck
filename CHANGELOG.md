@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.82.0 — 01/12/2026 · Mesa em Svelte, 16 cartas que faltavam e motor mais rápido
+Testes: check 0 erros · Vitest 803 passaram (fuzz incluído) · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 44.0 | 24.0 | 30.5 | turno 10.2 | erros 0 · motor joga inteiras **1874/1874**, 1 frase com falta (Strong Back) · 1ª tela 0,14 MB · site no Chrome headless: Mesa simulada e ao vivo rodando, 0 erros no console.
+- Mesa simulada e ao vivo reescritas em Svelte (T49 passo 5); `mesa-ui.js` saiu. O erro "O motor falhou" passa a ficar visível; "Jogar você mesmo" usa o deck do próprio lugar.
+- Conserto que estava no ar desde a v0.80.0: com o banco em pedaços a Mesa não achava as cartas das cores ainda não baixadas.
+- Cartas que jogavam pela metade agora jogam a regra inteira: Knight of the Ebon Legion, Bloodletter, Pain for All, Thran Power Suit, Rune of Might/Speed, Sting, Thousand-Year Elixir, Grenzo, Arena of Glory (e Path of Ancestry), Tyvar Kell, Conspicuous Snoop, Champions of the Perfect, Demonic Ruckus (tramar), Storm Herald. Defeito antigo: "vida perdida neste turno" não valia em condição.
+- Ainda falta: Aura que mira objeto (ramo `t50-faltas-aura`, deixa a partida lenta demais) e a frase do Strong Back.
+- Motor mais rápido com o mesmo resultado, conferido por hash de cada partida (`partida-hash.mjs`); Krenko com milhares de atacantes mais leve. A meta de 150 ms por partida ainda não chega (perfil plano, ver NOTAS).
+- Textos velhos da Mesa simulada ("motor do Grimório Arena", "base reduzida") trocados.
+- Linha de base nova (as cartas acima mudam a partida de propósito): Stangg 1.5 | Krenko 44.0 | Lathril 24.0 | Edgar 30.5 | turno 10.2.
+
 ## v0.81.0 — 30/11/2026 · Motor velho fora: a Mesa inteira joga no motor próprio
 Testes: check 0 erros · Vitest 788 passaram · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 43.5 | 25.0 | 30.0 | turno 10.3 | erros 0 · motor joga inteiras **1874/1874** · 1ª tela 0,91 MB.
 - A Mesa simulada (200 partidas, trocas, torneio) passa a rodar no motor novo, o mesmo da Mesa ao vivo. O motor velho (motor/engine.js, motor/mesa.js, forge-motor.js) saiu do site e do repositório.

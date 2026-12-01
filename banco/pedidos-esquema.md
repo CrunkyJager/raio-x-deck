@@ -441,13 +441,34 @@ Regra ≥3 ocorrências (somando os lotes anteriores). Correção 19 do esquema:
 | 3 | completou masmorra | 8 cartas | cond `completouMasmorra` (+nome), gat `completaMasmorra` | ACEITO: `completouMasmorra: true` ou `{nome}`; gat ev `completaMasmorra` |
 | 4 | infect | 9 + Blightsteel | kw `infectar` | ACEITO |
 | 5 | o resto 1 cada | Dire Fleet Ravager (um terço da vida), Ashiok (oponentes não procuram), Knowledge Exploitation (prowl; buscar no grimório do oponente), Prosperous Thief (ninjutsu, 2ª ocorrência), Skull Raid (foretell; "fewer discarded"), Voidwing Hybrid (ev prolifera), Fifty Feet of Rope (não desvira sem virar) | deixar falta | ACEITO (fica em falta) |
-| 6 | negação do `completouMasmorra {nome}` (reescrita 25/11, casa) | Acererak the Archlich: "When Acererak enters, if you **haven't** completed Tomb of Annihilation, return Acererak to its owner's hand and venture into the dungeon." | `completouMasmorra: {nome: "Tomb of Annihilation", nao: true}` (o `false` já nega o booleano, como `monarca: false` do Court of Grace; o `{nome}` não tem como negar). Hoje: volta e aventura sempre + falta `[completou]` | (pendente) |
+| 6 | negação do `completouMasmorra {nome}` (reescrita 25/11, casa) | Acererak the Archlich: "When Acererak enters, if you **haven't** completed Tomb of Annihilation, return Acererak to its owner's hand and venture into the dungeon." | `completouMasmorra: {nome: "Tomb of Annihilation", nao: true}` (o `false` já nega o booleano, como `monarca: false` do Court of Grace; o `{nome}` não tem como negar). Hoje: volta e aventura sempre + falta `[completou]` | FEITO (conferido 30/11, adepto-faltas): o motor já lê `{nome, nao: true}` (masmorras.ts) e a carta já usa; sem falta |
 
 **Reescrita das cartas (adepto B, casa 25/11, ramo `casa-masmorras-banco`):** as 31 cartas com etiqueta + Blightsteel usam os campos aceitos; casos em `banco/testes/correcao-masmorras.json`. Convenção usada: `temIniciativa: false` / `completouMasmorra: false` = "não tem"/"não completou" (para o "instead": Safana, Sarevok's Tome, Precipitous Drop). Zombie Ogre "if a creature died this turn" = `se: {palavra: "morbid"}` (a palavra já existia no vocabulário do `conta se`). Corpse Cur: filtro `kw: ["infectar"]` (já existia; sem pedido). Fica falta: só o Acererak (pedido 6) e o Tie Up do Fifty Feet of Rope (item 5).
 
 ## Adepto cartas-d (T49 passo 4, 30/11/2026)
 | carta | frase do Oracle | proposta | decisão |
 |---|---|---|---|
-| Bloodletter of Aclazotz | "If an opponent would lose life during your turn, they lose twice that much life instead." | subst `ev: 'perdeVida'` (jog + muda.mult), como o `ganhaVida`. Por ora escrito como subst `dano` jog oponente + turno seu (cobre o dano) e o resto em `falta` | |
-| Knight of the Ebon Legion | "if a player lost 4 or more life this turn" | contagem `de:'turno', o:'vidaPerdida'` com `quem:'jogadores'` (você e oponentes, junta maior). Por ora só oponentes + `falta` | |
-| Tyvar Kell (emblema) | "Whenever you cast an Elf spell, it gains haste until end of turn" | dar kw à mágica conjurada que vale quando ela vira permanente (`modificar em doEvento` no gat conjura). Por ora em `falta` | |
+| Bloodletter of Aclazotz | "If an opponent would lose life during your turn, they lose twice that much life instead." | subst `ev: 'perdeVida'` (jog + muda.mult), como o `ganhaVida`. Por ora escrito como subst `dano` jog oponente + turno seu (cobre o dano) e o resto em `falta` | FEITO (adepto-faltas 30/11): subst ev `perdeVida` (jog + se + muda soma/mult) no M.perderVida, vale também para a perda que vem de dano (120.3a; o subst `dano` saiu para não dobrar duas vezes); pagar vida não muda |
+| Knight of the Ebon Legion | "if a player lost 4 or more life this turn" | contagem `de:'turno', o:'vidaPerdida'` com `quem:'jogadores'` (você e oponentes, junta maior). Por ora só oponentes + `falta` | FEITO (adepto-faltas 30/11): `quem: 'jogadores'` (soma/maior); e a contagem `vidaPerdida` de turno passou a valer em condição (antes lia null: Knight, Bloodchief e Luminarch Ascension nunca disparavam) |
+| Tyvar Kell (emblema) | "Whenever you cast an Elf spell, it gains haste until end of turn" | dar kw à mágica conjurada que vale quando ela vira permanente (`modificar em doEvento` no gat conjura). Por ora em `falta` | FEITO (adepto-faltas 30/11): `modificar` em `doEvento` (a mágica na pilha) só com kw e dura fimDoTurno; o M.mover passa o efeito para a permanente que ela vira |
+
+## Adepto-faltas (T50, 30/11/2026): as 17 cartas com `falta` (ramo `t50-faltas`)
+Campos novos no esquema (todos com caso no Vitest, número da CR):
+| campo | onde | para quê (carta) |
+|---|---|---|
+| contagem `quem: 'jogadores'` | conta de turno vidaPerdida/compras | "if a player lost 4 or more life this turn" (Knight of the Ebon Legion) |
+| subst ev `perdeVida` | M.perderVida | Bloodletter of Aclazotz |
+| alvo `exceto: 'equipada'` | alvoLegal | "any other target" (Pain for All) |
+| filtro `anexadoA: 'equipada'` | M.bate | "for each Aura and Equipment attached to it" (Thran Power Suit, Strong Back) |
+| est `soEquipar` (reduzCusto deHabil aoMirar) | reducaoAlvo | só as de equipar (Strong Back) |
+| filtro `comAnexo: 'equipada'` | M.bate | a criatura equipada pelo Equipamento encantado (Rune of Might/Speed) |
+| filtro `combateCom` | M.bate | "blocking or blocked by a Goblin or Orc" (Sting) |
+| est modo `ativaComoPressa` | M.enjooAtv | Thousand-Year Elixir |
+| fx jogar `qualquerCor` | custoBase | Grenzo, Havoc Raiser |
+| fx mana `aoGastar.semPilha` | M.gastaMarcada | Arena of Glory (sem semPilha = gatilho: Path of Ancestry passou a funcionar) |
+| est modo `revelaTopo` | M.topoRevelado | Conspicuous Snoop (+ `ganhaAtivadas` com filtro no topo do grimório) |
+| custo `exilarDe` zona `campo` | candExi | behold de um Elfo seu (Champions of the Perfect); a exilada no custo fica ligada à permanente (607.2a) |
+| kw `tramar` (plot) | pilha.ts | Demonic Ruckus (702.170) |
+| fx mover `anexarA` | mover | Storm Herald (303.4f) |
+Sem campo novo: Blood Moon (já jogava: só tirada a falta), Tyvar Kell (modificar doEvento com kw na mágica), Acererak (já lia `nao`).
+Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted creature cost {3} less" — o motor novo ainda não conjura Aura que mira objeto (pilha.ts, podeConjurarFace: só Aura de jogador e concessão); depende disso.
