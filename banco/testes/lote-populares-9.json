@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-9",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 9",
+ "casos": [
+  {
+   "carta": "Avacyn's Pilgrim",
+   "situacao": "vira",
+   "espera": "W"
+  },
+  {
+   "carta": "Bolt Bend",
+   "situacao": "você controla criatura de poder 4",
+   "espera": "custa só R; troca o alvo da remoção"
+  },
+  {
+   "carta": "Read the Bones",
+   "situacao": "conjurada",
+   "espera": "vidência 2, compra 2, perde 2 de vida"
+  },
+  {
+   "carta": "Overwhelming Stampede",
+   "situacao": "sua maior criatura tem poder 5",
+   "espera": "todas as suas +5/+5 e atropelar até o fim do turno"
+  },
+  {
+   "carta": "Blasphemous Edict",
+   "situacao": "14 criaturas no campo",
+   "espera": "pode custar só B; cada jogador sacrifica 13"
+  },
+  {
+   "carta": "Liquimetal Torque",
+   "situacao": "vira mirando um encantamento do oponente",
+   "espera": "vira artefato até o fim do turno, mantém os outros tipos"
+  },
+  {
+   "carta": "Crypt Ghast",
+   "situacao": "vira um Pântano para mana",
+   "espera": "BB; ao conjurar, pode pagar W/B: cada oponente perde 1 e você ganha o total"
+  },
+  {
+   "carta": "Massacre Wurm",
+   "situacao": "entra; oponente tem três 2/2",
+   "espera": "as três morrem e ele perde 6"
+  },
+  {
+   "carta": "Blind Obedience",
+   "situacao": "oponente joga artefato",
+   "espera": "entra virado"
+  },
+  {
+   "carta": "Chord of Calling",
+   "situacao": "X=3, convoca com 3 criaturas",
+   "espera": "criatura de VM até 3 direto no campo"
+  }
+ ]
+}

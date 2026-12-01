@@ -1,0 +1,1 @@
+{"v":2,"n":"Avacyn's Pilgrim","id":"069f6530-e65c-4d52-85f3-e0a2acd148c5","oracleHash":"a2fb7b38","custo":{"p":["G"]},"vm":1,"ci":"WG","cores":"G","tipos":["Creature"],"sub":["Human","Monk"],"pt":[1,1],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-9.json"}}

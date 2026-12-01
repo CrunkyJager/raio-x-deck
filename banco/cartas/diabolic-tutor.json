@@ -1,0 +1,1 @@
+{"v":2,"n":"Diabolic Tutor","id":"14589b6b-1814-46f9-a364-83cc15dacac2","oracleHash":"0148f152","custo":{"g":2,"p":["B","B"]},"vm":4,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"buscar","f":{"tipo":["Card"]},"para":"mao"},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-8.json"}}

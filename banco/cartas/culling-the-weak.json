@@ -1,0 +1,1 @@
+{"v":2,"n":"Culling the Weak","id":"6385fd0d-256d-4400-9319-afa8170024db","oracleHash":"37cd70bb","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Instant"],"custoAd":{"sacrificar":{"f":{"tipo":["Creature"]},"qtd":1}},"fx":[{"op":"mana","prod":["B"],"qtd":4}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-8.json"}}

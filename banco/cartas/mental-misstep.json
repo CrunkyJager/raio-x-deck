@@ -1,0 +1,1 @@
+{"v":2,"n":"Mental Misstep","id":"1a0770e6-b093-4439-baff-6889a50ba12e","oracleHash":"4b220a45","custo":{"p":["U/P"]},"vm":1,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":{"zona":"pilha","vm":{"igual":1}}}],"fx":[{"op":"anular","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-8.json"}}
