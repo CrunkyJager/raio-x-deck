@@ -84,8 +84,8 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   });
   M.usarCartas(db);
   const decks = Ds.map((D, k) => {
-    const ci = D.cmd ? D.cmd.i : -1;
-    return { nome: NOM[k], comandante: ci >= 0 ? [chave(D.M[ci])] : [], cartas: D.base.filter((i: number) => i !== ci).map((i: number) => chave(D.M[i])) };
+    const cis = [D.cmd, D.cmd2].filter(Boolean).map((c: any) => c.i);   // os dois comandantes (parceiro/antecedente) começam na zona de comando
+    return { nome: NOM[k], comandante: cis.map((i: number) => chave(D.M[i])), cartas: D.base.filter((i: number) => !cis.includes(i)).map((i: number) => chave(D.M[i])) };
   });
   const n = Ds.length;
   const e: any = M.novoJogo(decks, { semente: seed >>> 0, maxTurnos: TMAX * n + n, log: true });
@@ -132,6 +132,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       return {
         vida: J.vida, vivo: !J.saiu, terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => iDe(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
+        cz: J.cmd.map((id: number) => ({ i: iDe(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),
         perm, tl: terras.map((o: any) => ({ i: iDe(o), tap: o.virada ? 1 : 0 })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.slice(-12).map((id: number) => iDe(e.objs[id])),
         ...(J.zonas.grimorio.length && (((HK < 0 || HS.includes(j)) && M.olhaTopo(e, j)) || M.topoRevelado(e, j)) ? { topo: iDe(e.objs[J.zonas.grimorio[J.zonas.grimorio.length - 1]]) } : {}),   // podeOlhar (Courser): o dono vê o topo
       };
@@ -378,6 +379,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', cavar: 'Escolha a carta' };
   function humano(p: any) {
     const J = e.jogs[HK], opIdx = (pred: (o: any) => boolean) => p.ops.findIndex(pred);
+    const cmdV = (ob: any) => { const c = J.cmd.indexOf(ob.id); return c > 0 ? 'cmd' + c : 'cmd'; };   // 2º comandante (parceiro/antecedente) = 'cmd1'
     const mao = () => J.zonas.mao.map((id: number) => ({ v: iDe(e.objs[id]), n: e.objs[id].n }));
     switch (p.tipo) {
       case 'mulligan': return pede('mulligan', { nm: J.mulls }) === 1 ? 1 : 0;
@@ -416,7 +418,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
           if (ob.zona === 'mao' && o.face === undefined && !o.baixo && !o.semVida && !o.normal && i >= 0 && ops.some(x => x.v === i && x.a === o.a)) return;   // outra cópia da mesma carta
 
           if (o.a === 'terreno' && o.face === undefined && ob.zona === 'mao' && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a });
-          else if (o.a === 'conjurar' && ob.cmd && ob.zona === 'comando' && !ops.some(x => x.v === 'cmd')) ops.push({ v: 'cmd', n: ob.n, k });
+          else if (o.a === 'conjurar' && ob.cmd && ob.zona === 'comando' && !ops.some(x => x.v === cmdV(ob))) ops.push({ v: cmdV(ob), n: ob.n, k });
           else if (o.a === 'conjurar' && ob.zona === 'mao' && o.face === undefined && !o.baixo && !o.semVida && !o.normal && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a, lac: !!(lacs[HK][i] && lacs[HK][i]!.length) });
           else ops.push({ v: 'eq' + k, n: o.a === 'ativar' ? `Ativar ${ob.n}` : o.semVida ? `Conjurar ${ob.n} pagando a mana (sem pagar vida)` : o.normal ? `Conjurar ${ob.n} pelo custo normal (sem o alternativo)` : o.baixo ? `Conjurar ${ob.n} virada para baixo por {3} (${o.baixo === 'disfarce' ? 'disfarce' : 'metamorfose'})` : o.a === 'virarParaCima' ? `Desvirar ${ob.n} (paga ${((c: any) => (c.g ? '{' + c.g + '}' : '') + (c.p || []).map((s: string) => '{' + s + '}').join(''))(M.custoParaCima(e, ob) || {})})` : o.a === 'destrancar' ? `Destrancar ${(o.porta === 'e' ? M.carta(ob.n) : M.carta(ob.n).faces[0]).n} (porta de ${ob.n})` : o.a === 'suspender' ? `Suspender ${ob.n} (${(M.suspenderDe(e, ob) || {}).n} marcadores de tempo)` : o.a === 'prever' ? `Prever ${ob.n} (exila virada por {2})` : o.a === 'tramar' ? `Tramar ${ob.n} (exila; num turno seguinte, conjura sem pagar)` : o.a === 'terreno' ? `Baixar ${ob.n} (${o.face != null ? 'outra face' : DE_ZONA[ob.zona] || ob.zona})` : `Conjurar ${ob.n}${o.face != null ? ' (outra face)' : ob.zona !== 'mao' ? ' (' + (DE_ZONA[ob.zona] || ob.zona) + ')' : ''}`, k });
         });

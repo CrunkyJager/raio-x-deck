@@ -24,7 +24,7 @@ async def main():
         await B.wait_for_function("() => /Vez de|SUA VEZ/i.test(document.querySelector('#v-mesa')?.innerText || '')", timeout=60000)
         ESTADO = """() => [...document.querySelectorAll('#v-mesa .ja-lug')].map(l => l.innerText.replace(/\\s+/g, ' ').replace(/^.*?(Você )?/, '').replace('Você ', '').slice(0, 160)).sort().join(' || ')"""
         CLICA = """() => { const m = document.querySelector('#v-mesa .ja-meio.perg'); if (!m) { const p = document.querySelector('#v-mesa [data-b=pula]'); if (p) { p.click(); return 'pula'; } return ''; }
-          const h = document.querySelector('#v-mesa [data-h]:not([data-h=cmd])'); if (h && !/esta mão|criaturas que atacam/i.test(m.innerText)) { h.click(); return 'h ' + h.title.slice(0, 40) + ' @ ' + m.querySelector('p').innerText.slice(0, 50); }
+          const h = document.querySelector('#v-mesa [data-h]:not([data-h^=cmd])'); if (h && !/esta mão|criaturas que atacam/i.test(m.innerText)) { h.click(); return 'h ' + h.title.slice(0, 40) + ' @ ' + m.querySelector('p').innerText.slice(0, 50); }
           for (const v of ['0', 'nao', '-1']) { const b = m.querySelector(`.j-ops [data-b="${v}"]:not([disabled])`); if (b) { b.click(); return v + ' ' + m.querySelector('p').innerText.slice(0, 60); } }
           const b = m.querySelector('.j-ops button:not([disabled]):not([hidden]):not([data-b=motor]):not([data-b=desf]):not([data-b=sai])'); if (b) { b.click(); return 'x ' + b.innerText.slice(0, 40) + ' @ ' + m.querySelector('p').innerText.slice(0, 80); } return 'SEM ' + m.innerText.slice(0, 200).split(String.fromCharCode(10)).join(' | '); }"""
         cliques = 0; parado = 0

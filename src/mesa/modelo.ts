@@ -63,7 +63,7 @@ export const STAPLES = ['Sol Ring', 'Arcane Signet', 'Fellwar Stone', 'Mind Ston
 
 /** monta o deck no formato da Mesa: {M, base, cmd, falta, lin, leg, vazio, cand} (mesmo do motor/engine.js) */
 export function monta(itens: ItemLista[], achar: (n: string) => any[] | null, cmdEsc?: string | null) {
-  const M: any[] = [], idx = new Map<string, number>(), base: number[] = [], falta: ItemLista[] = [], lin: any[] = []; let cmd: { i: number } | null = null;
+  const M: any[] = [], idx = new Map<string, number>(), base: number[] = [], falta: ItemLista[] = [], lin: any[] = []; let cmd: { i: number } | null = null, cmd2: { i: number } | null = null;   // cmd2: parceiro/antecedente (marcado como comandante na lista)
   const add = (rec: any[]) => { if (idx.has(rec[0])) return idx.get(rec[0])!; M.push(modelo(rec)); idx.set(rec[0], M.length - 1); return M.length - 1; };
   const leg: string[] = [];
   for (const it of itens) {
@@ -86,6 +86,7 @@ export function monta(itens: ItemLista[], achar: (n: string) => any[] | null, cm
     if (!it.rec) continue;
     let q = it.q;
     if (!cmd && it.rec[0] === alvo) { const i = add(it.rec); cmd = { i }; lin.push({ i, q: 1, cmd: true }); q--; if (q <= 0) continue; }
+    else if (!cmd2 && it.cmd && it.rec[0] !== alvo) { const i = add(it.rec); cmd2 = { i }; lin.push({ i, q: 1, cmd: true }); q--; if (q <= 0) continue; }
     const i = add(it.rec); lin.push({ i, q });
     for (let j = 0; j < q; j++) base.push(i);
   }
@@ -93,11 +94,11 @@ export function monta(itens: ItemLista[], achar: (n: string) => any[] | null, cm
   for (const f of falta) for (let j = 0; j < f.q; j++) { const i = add([f.nome + ' (não achada)', '', 0, 'Instant', '', '', '', '', null, false]); base.push(i); }
   /* carta vazia (para medir quanto cada carta vale) e candidatas de troca */
   const vazio = add(['(carta vazia)', '', 0, 'Instant', '', '', '', '', null, false]);
-  const ci = cmd ? (M[cmd.i].ci || '') : 'WUBRG', naLista = new Set(base.map(i => M[i].nome));
+  const ci = cmd ? (M[cmd.i].ci || '') + (cmd2 ? M[cmd2.i].ci || '' : '') : 'WUBRG', naLista = new Set(base.map(i => M[i].nome));
   const cand: number[] = [];
   for (const n of STAPLES) {
     if (naLista.has(n)) continue; const rec = achar(n); if (!rec || naLista.has(rec[0])) continue;
     if (![...(rec[7] || '')].every(l => ci.includes(l))) continue; cand.push(add(rec));
   }
-  return { M, base, cmd, falta, lin, leg: [...new Set(leg)], vazio, cand } as any;
+  return { M, base, cmd, cmd2, falta, lin, leg: [...new Set(leg)], vazio, cand } as any;
 }

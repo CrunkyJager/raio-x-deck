@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 01/12 · Raio-X · v0.83.1: Edigar testou a Safana e o antecedente não estava. Causa: a Mesa (modelo.ts/arena-nova.ts) só passava D.cmd ao motor; o 2º comandante ia para o grimório. As 40 partidas de antes eram da ferramenta de linha de comando com os dois comandantes à mão: o caminho do site nunca tinha sido testado.
 - 01/12 · Raio-X · v0.83.0: Felipe pediu a Mesa ao vivo em tela cheia, travada e com menos texto. Camada fixa do tamanho da janela + Fullscreen do navegador; ícones no lugar das palavras; registro numa gaveta. (A v0.83 que estava reservada para o t49-sem-global passa a ser v0.84.)
 - 01/12 · Raio-X · v0.82.2: Edigar achou que não comprava carta na Mesa ao vivo. O motor comprava certo; a tela escondia a compra e um turno sem pergunta sumia do registro (a compra caía no turno seguinte). Consertado na tela.
 - 01/12 · Raio-X · v0.82.1: motor organizado (efeitos/pilha/estado divididos em camadas, MAPA.md, travas de tamanho e de portas, anjos). Felipe escolheu publicar já; linhas longas (858) ficam para a próxima rodada.

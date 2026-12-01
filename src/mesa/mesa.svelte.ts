@@ -44,7 +44,7 @@ function achar(nome: string): any[] | null {
   // a base do Raio-X não guarda a resistência: usa a força como aproximação
   return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false];
 }
-const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
+const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, cmd2: D.cmd2 || null, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
 
 // ---------- motor no Worker ----------
 let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number) => void }>();

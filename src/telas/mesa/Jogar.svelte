@@ -40,7 +40,8 @@
   if (q && (q.tipo === 'ataque' || q.tipo === 'bloqueio' || q.tipo === 'equipar' || q.tipo === 'sacrificar')) q.ops.forEach((x: any) => { if (x.pi >= 0) okPi.add(x.pi); });
   const atkSel = new Set<number>(q && q.tipo === 'ataque' ? [...T.sel].map(j => q.ops[j].pi) : []);
   const P = Q ? Q.j : null, me = P ? P[eu] : null;
-  const cmdOk = !!(q && q.tipo === 'lanca' && q.ops.some((x: any) => x.v === 'cmd'));
+  // comandantes que dá para lançar agora: 'cmd' = o 1º, 'cmd1' = o parceiro/antecedente
+  const cmdOk = new Set<string>(q && q.tipo === 'lanca' ? q.ops.filter((x: any) => typeof x.v === 'string' && /^cmd\d*$/.test(x.v)).map((x: any) => x.v) : []);
   const maoIs: number[] = q && q.mao ? q.mao.map((c: any) => c.v) : me ? me.mao : [];
   const lacs = new Set(q && q.tipo === 'lanca' ? q.ops.filter((x: any) => x.lac).map((x: any) => x.v) : []);
   const fase = q ? q.tipo : '';
@@ -73,7 +74,9 @@
     const [cima, dir] = (ORIENT[n] || ORIENT[4])[k] || [0, 1];
     const gyTop = p.gyL && p.gyL.length ? (M[p.gyL[p.gyL.length - 1]] || {}) : null, gyN = gyTop ? (gyTop.frente || gyTop.nome) : null, gyIm = gyN ? imgDe(gyN) : null;
     const topo = p.topo != null && p.topo >= 0 && M[p.topo] ? (M[p.topo].frente || M[p.topo].nome) : null;
-    return { ehEu, cmd, ci, d, vez, alvo, escolhe, cri, out, terras, cima, dir, fundo: fundoDe(k), gyIm, topo, cmdD: Math.max(0, ...p.cmdD), pl: placarDe(p) };
+    // zona de comando: um ícone por comandante (parceiro/antecedente = 2); apagado quando ele não está lá
+    const czs = p.cz ? p.cz.map((c: any) => { const nm = c.i >= 0 && M[c.i] ? (M[c.i].frente || M[c.i].nome) : cmd; return { n: nm, im: nm ? imgDe(nm) : null, z: c.z }; }) : cmd ? [{ n: cmd, im: ci, z: p.zona ? 1 : 0 }] : [];
+    return { ehEu, cmd, ci, czs, d, vez, alvo, escolhe, cri, out, terras, cima, dir, fundo: fundoDe(k), gyIm, topo, cmdD: Math.max(0, ...p.cmdD), pl: placarDe(p) };
   }
   // resumo: os lances desde a sua última decisão, por jogador
   const R0 = (T.resumo || []).filter((e: any) => e.tp !== 'turno'), RV = R0.filter((e: any) => regMostra(e.tp));
@@ -102,7 +105,7 @@
     if (!q) { const im = t.closest<HTMLElement>('[data-zoom]'); if (im) zoomCarta(im.dataset.zoom!, (im as HTMLImageElement).alt || im.dataset.n); return; }
     if (h) {
       const v = h.dataset.h!;
-      if (v === 'cmd') { acao({ tipo: 'resp', k: 'cmd' }); return; }
+      if (/^cmd\d*$/.test(v)) { acao({ tipo: 'resp', k: v }); return; }
       if (v[0] === 'm') { acao({ tipo: 'resp', k: +v.slice(1) }); return; }
       if (v[0] === 'p') { const pi = +v.slice(1), j = q.ops.findIndex((x: any) => x.pi === pi);
         if (q.tipo === 'bloqueio' || q.tipo === 'equipar' || q.tipo === 'sacrificar') { acao({ tipo: 'resp', k: q.ops[j].v }); return; }
@@ -131,11 +134,11 @@
   </div>
   <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{x.n} <b>×{x.q}</b>{#if x.tap}<i>{x.tap} virado{x.tap > 1 ? 's' : ''}</i>{/if}</span>{:else}<span class="vazio">—</span>{/each}</div>
   <div class="ja-zonas">
-    <div class="ja-z vid"><span class="ja-nm"><b>{L.ehEu ? 'Você' : S.nomes[k]}</b>{#if L.cmd && (L.ehEu || L.cmd !== S.nomes[k])}<small>{L.cmd}</small>{/if}</span>
+    <div class="ja-z vid"><span class="ja-nm"><b>{L.ehEu ? 'Você' : S.nomes[k]}</b>{#if L.cmd && (L.ehEu || L.cmd !== S.nomes[k] || L.czs.length > 1)}<small>{L.czs.length > 1 ? L.czs.map((c: any) => c.n).join(' + ') : L.cmd}</small>{/if}</span>
       <span class="ja-vida {L.d ? 'bate' : ''}">{p.vida}{#if L.d}<i class="ja-flut {L.d < 0 ? 'neg' : 'pos'}">{L.d > 0 ? '+' : ''}{L.d}</i>{/if}</span>
       {#if L.cmdD}<small class="mau" title="Maior dano de um comandante">cmd {L.cmdD}/21</small>{/if}
       <button class="ja-fb" data-fundo={k} title="Escolher a imagem de fundo deste lugar{L.fundo ? ' (clique direito: tirar)' : ''}" disabled={T.trava}>◩<em> fundo</em></button></div>
-    <div class="ja-z cmd {p.zona && L.cmd ? '' : 'fora'}"><span class="ja-zr">♛<em> Comando</em></span>{#if L.ehEu}<button class="ja-av {cmdOk ? 'ok' : ''}" data-h={cmdOk ? 'cmd' : undefined} style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title="{L.cmd}{cmdOk ? ' — clique para lançar da zona de comando' : ''}" disabled={T.trava}></button>{:else}<span class="ja-av" style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title={L.cmd}></span>{/if}{#if p.tax}<small>imposto +{p.tax}</small>{/if}{#if !(p.zona || !L.cmd)}<small>em campo</small>{/if}</div>
+    <div class="ja-z cmd {L.czs.length > 1 ? 'dois' : ''} {L.czs.some((c: any) => c.z) ? '' : 'fora'}"><span class="ja-zr">♛<em> Comando</em></span><span class="ja-cz">{#each L.czs as c, j}{@const v = j ? 'cmd' + j : 'cmd'}{@const ok = L.ehEu && cmdOk.has(v)}{#if L.ehEu}<button class="ja-av {ok ? 'ok' : ''} {c.z ? '' : 'fora'}" data-h={ok ? v : undefined} style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{ok ? ' — clique para lançar da zona de comando' : c.z ? '' : ' — fora da zona de comando'}" disabled={T.trava}></button>{:else}<span class="ja-av {c.z ? '' : 'fora'}" style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{c.z ? '' : ' — fora da zona de comando'}"></span>{/if}{/each}</span>{#if p.tax}<small>imposto +{p.tax}</small>{/if}</div>
     {@render zona('exi', 'Exílio', p.ex ?? 0, '')}
     {#snippet topo()}{#if L.topo}<small title="Você pode olhar a carta do topo do seu grimório a qualquer momento">topo: {L.topo}</small>{/if}{/snippet}
     {@render zona('gri', 'Grimório', p.lib, '', topo)}

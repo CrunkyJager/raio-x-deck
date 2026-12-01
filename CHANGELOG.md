@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.83.1 — 01/12/2026 · Mesa: parceiro e antecedente na zona de comando
+Testes: check 0 erros · Vitest 793 passaram · deck da Safana + Dungeon Delver no site: os dois na zona de comando, o antecedente lançado de lá no turno 2 (sai da zona, imposto conta). X1 no navegador: IGUAIS.
+- Antes a Mesa só levava o 1º comandante para o motor; o parceiro/antecedente ia embaralhado no grimório (Edigar testou a Safana e o antecedente sumiu). O motor já sabia jogar com os dois; faltava a Mesa entregar.
+- A zona de comando mostra um ícone por comandante (apagado quando ele está fora), cada um lançado com o próprio clique, e o nome mostra os dois ("Safana + Dungeon Delver"). Vale também para a Mesa simulada.
+
 ## v0.83.0 — 01/12/2026 · Mesa ao vivo em tela cheia, com menos texto
 Testes: check 0 erros · Vitest 793 passaram · prints em 1366×768 e 1920×1080 (pergunta, lance do oponente, registro aberto, sair e voltar).
 - Ao clicar em **Jogar você mesmo** (ou entrar na sala do X1) a partida ocupa a tela toda: o navegador entra em tela cheia e a mesa fica presa no tamanho da janela, sem rolar. Os botões do centro ficam sempre embaixo, no mesmo lugar, e a mão cresce com a tela.
