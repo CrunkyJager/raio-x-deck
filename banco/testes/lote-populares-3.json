@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-3",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 3",
+ "casos": [
+  {
+   "carta": "Sign in Blood",
+   "situacao": "mira um oponente",
+   "espera": "ele compra 2 e perde 2"
+  },
+  {
+   "carta": "Morbid Opportunist",
+   "situacao": "um board wipe mata 4 criaturas; depois outra morre no mesmo turno",
+   "espera": "compra 1 só (uma vez por turno)"
+  },
+  {
+   "carta": "Takenuma, Abandoned Mire",
+   "situacao": "channel com 2 criaturas lendárias suas",
+   "espera": "custa {1}{B}; mói 3 e devolve uma criatura ou planeswalker do cemitério à mão"
+  },
+  {
+   "carta": "Mox Diamond",
+   "situacao": "conjurada com um terreno na mão / sem terreno",
+   "espera": "descarta o terreno e entra; sem descartar vai ao cemitério"
+  },
+  {
+   "carta": "Everflowing Chalice",
+   "situacao": "conjurada com chute 2 vezes ({6})",
+   "espera": "entra com 2 marcadores de carga; vira para {C}{C}"
+  },
+  {
+   "carta": "Grand Abolisher",
+   "situacao": "no seu turno o oponente tenta conjurar / ativar Sol Ring",
+   "espera": "não pode; no turno dele pode"
+  },
+  {
+   "carta": "Sylvan Library",
+   "situacao": "etapa de compra, aceita",
+   "espera": "compra 2 a mais; para cada uma de 2 cartas compradas no turno, paga 4 de vida ou devolve ao topo"
+  },
+  {
+   "carta": "Infernal Grasp",
+   "situacao": "alvo criatura",
+   "espera": "destrói; você perde 2"
+  },
+  {
+   "carta": "Untimely Malfunction",
+   "situacao": "modo 3 com 2 criaturas bloqueadoras do oponente",
+   "espera": "as 2 não bloqueiam neste turno"
+  },
+  {
+   "carta": "Withering Torment",
+   "situacao": "alvo encantamento do oponente",
+   "espera": "destrói; você perde 2"
+  }
+ ]
+}

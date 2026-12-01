@@ -472,3 +472,13 @@ Campos novos no esquema (todos com caso no Vitest, número da CR):
 | fx mover `anexarA` | mover | Storm Herald (303.4f) |
 Sem campo novo: Blood Moon (já jogava: só tirada a falta), Tyvar Kell (modificar doEvento com kw na mágica), Acererak (já lia `nao`).
 Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted creature cost {3} less" — o motor novo ainda não conjura Aura que mira objeto (pilha.ts, podeConjurarFace: só Aura de jogador e concessão); depende disso.
+
+## Adepto populares (T65, 01/12/2026): cartas mais jogadas do EDHREC
+| carta | frase do Oracle | proposta | decisão |
+|---|---|---|---|
+| Mana Vault | "This artifact doesn't untap during your untap step." | est modo `naoDesvira` (afeta este/filtro), o permanente do Grim/Basalt Monolith | |
+| Mana Drain | "At the beginning of your next main phase" | gat `passo: 'proximaPrincipal'` no gatilhoAtrasado (a 2ª principal do mesmo turno se conjurada na 1ª). Escrito como principal1 do seu próximo turno | |
+| Animate Dead | "Enchant creature card in a graveyard … Return enchanted creature card to the battlefield under your control and attach this Aura to it." | op anexar `a: 'anterior'` (a criatura que o mover anterior devolveu); motor: conjurar Aura que encanta carta no cemitério (hoje `auraNaoConjura` em pilha/conjurar.ts) | |
+| Gemstone Caverns | "If this card is in your opening hand and you're not the starting player … with a luck counter on it. If you do, exile a card from your hand." | kw `comecaNoCampo` com `naoPrimeiro`, `comMarc {sorte:1}` e custo `exilarDe mao` | |
+| Mox Diamond | "If this artifact would enter, you may discard a land card instead … If you don't, put it into its owner's graveyard." | escrito com subst entra `muda.para: cemiterio` + `aMenosQue` descartar terreno (já no esquema); o motor ainda não lê `muda.para` no entra (motor-cobertura) | |
+| Sylvan Library | "choose two cards in your hand drawn this turn. For each of those cards, pay 4 life or put the card on top" | filtro `compradaNoTurno` + aMenosQue por carta (repetirCada). Escrito: devolve 2 a menos que pague 8 | |

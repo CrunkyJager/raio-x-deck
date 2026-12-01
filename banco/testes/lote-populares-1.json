@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-1",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 1",
+ "casos": [
+  {
+   "carta": "Ancient Tomb",
+   "situacao": "vira para mana",
+   "espera": "{C}{C} e você leva 2"
+  },
+  {
+   "carta": "Urborg, Tomb of Yawgmoth",
+   "situacao": "no campo com uma Forest sua e um Island do oponente",
+   "espera": "todos os terrenos também são Swamp e produzem {B}"
+  },
+  {
+   "carta": "Boseiju, Who Endures",
+   "situacao": "channel da mão com 1 criatura lendária sua, mirando um terreno não básico do oponente",
+   "espera": "custa {G}; destrói; o oponente pode buscar terreno com tipo básico para o campo e embaralha"
+  },
+  {
+   "carta": "Temple of the False God",
+   "situacao": "com 4 terrenos / com 5 terrenos",
+   "espera": "com 4 não ativa; com 5 dá {C}{C}"
+  },
+  {
+   "carta": "City of Brass",
+   "situacao": "vira para mana",
+   "espera": "uma mana de qualquer cor e você leva 1"
+  },
+  {
+   "carta": "Deadly Rollick",
+   "situacao": "seu comandante no campo",
+   "espera": "pode conjurar de graça; exila a criatura alvo"
+  },
+  {
+   "carta": "Mana Confluence",
+   "situacao": "vira para mana",
+   "espera": "paga 1 de vida, uma mana de qualquer cor"
+  },
+  {
+   "carta": "Mana Drain",
+   "situacao": "anula uma mágica de vm 5 no turno do oponente",
+   "espera": "na sua próxima fase principal ganha {C}x5"
+  },
+  {
+   "carta": "Mana Vault",
+   "situacao": "virada no começo do seu turno",
+   "espera": "não desvira; na manutenção pode pagar {4} para desvirar; se ainda virada na compra, você leva 1"
+  },
+  {
+   "carta": "Chrome Mox",
+   "situacao": "entra e exila um Llanowar Elves da mão",
+   "espera": "vira para {G}"
+  }
+ ]
+}
