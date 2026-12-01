@@ -21,12 +21,27 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | Arquivo | O que faz | Capítulos da CR |
 |---|---|---|
 | `nucleo.ts` | o objeto `M`, onde cada módulo pendura as suas funções | — |
-| `estado.ts` | estado do jogo, zonas, objetos, filtros, condições, camadas | 400, 613, 700 |
+| `estado.ts` | só o índice: importa as partes de `estado/` | — |
+| `estado/base.ts` | cores, zonas, carta do banco, caches de tipo e cor, faces, `TRAVA` | 712, 613 |
+| `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
+| `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
+| `estado/jogo.ts` | descartar, comprar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
+| `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
-| `efeitos.ts` | a biblioteca `H` de efeitos, substituições, fichas, quantidade | 608, 614, 111 |
+| `efeitos.ts` | o executor (`M.executar`), substituições, fichas, quantidade | 608, 614, 111 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, marcadores, jogo | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
-| `pilha.ts` | prioridade, pilha, alvos, conjurar, ativar, resolver | 117, 405, 115, 601, 602, 608 |
+| `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
+| `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
+| `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
+| `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
+| `pilha/pagar.ts` | escolher e pagar custos, impostos e reduções por alvo | 601.2g–h |
+| `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
+| `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |
+| `pilha/conjurar.ts` | se pode conjurar e por quais faces e caminhos | 601, 715, 709 |
+| `pilha/prioridade.ts` | opções de prioridade e o laço de passar | 117 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
@@ -54,5 +69,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
    - linha com até 160 caracteres;
    - uma instrução por linha.
 
-   Arquivo grande se divide por família.
+   Arquivo grande se divide por família, **em camadas sem ciclo**: a parte de baixo não importa a de cima.
+   Use `ferramentas/divide-modulo.py <raiz> <arquivo> --plano A-B:destino.ts ...`. Ele mede o que cada trecho usa,
+   recusa ciclo e recusa `let` alterado em outro arquivo (import é só leitura; trava compartilhada vai em objeto, como `TRAVA`).
+   `src/motor/testes/tamanho.test.ts` é a catraca: a BASE só desce.
 4. Comentário explica **a regra**. A carta aparece só como exemplo.
