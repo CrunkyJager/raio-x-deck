@@ -632,19 +632,15 @@
   },
   "depois": {
    "f": [
-    "combat",
-    "ramp",
-    "tokens"
+    "combat"
    ],
-   "v": {
-    "ramp": 0.64
-   },
-   "why": {
-    "ramp": "mana só se algo acontecer de 3; só rende atacando; o deck bate cedo (21 criaturas, 8 de até 2 manas, 2 fontes de ímpeto) e ela mesma tem como chegar; rende 1,4 manas pesadas até o T6"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.64
+  },
+  "peso": 0.64
  },
  "Trailblazer's Boots": {
   "decks": [
@@ -710,20 +706,20 @@
   "depois": {
    "f": [
     "draw",
-    "protect",
     "threat"
    ],
    "v": {
-    "draw": 0.35,
-    "protect": 0.9
+    "draw": 0.58
    },
    "why": {
-    "draw": "compra mais de uma vez; depende de algo acontecer antes",
-    "protect": "proteção de uma vez"
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.9,
+   "draw": 0.23
+  },
+  "peso": 1.13
  },
  "Barret, Avalanche Leader": {
   "decks": [
@@ -850,8 +846,8 @@
    }
   },
   "dv": {
-   "draw": 0.42,
-   "ramp": -0.19
+   "ramp": -0.19,
+   "draw": 0.42
   },
   "peso": 0.61
  },
@@ -996,7 +992,6 @@
   "depois": {
    "f": [
     "amplify",
-    "lifegain",
     "threat"
    ],
    "v": {},
@@ -1042,8 +1037,8 @@
    }
   },
   "dv": {
-   "draw": 1.08,
-   "ramp": -0.18
+   "ramp": -0.18,
+   "draw": 1.08
   },
   "peso": 1.26
  },
@@ -1067,20 +1062,19 @@
   },
   "depois": {
    "f": [
-    "draw",
-    "ramp"
+    "draw"
    ],
    "v": {
-    "ramp": 0.06,
     "draw": 0.66
    },
    "why": {
-    "ramp": "não dá mana de verdade (a etiqueta de ramp engana)",
     "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.06
+  },
+  "peso": 0.06
  },
  "Puresteel Paladin": {
   "decks": [
@@ -1266,7 +1260,6 @@
   "depois": {
    "f": [
     "counters",
-    "drain",
     "threat"
    ],
    "v": {},
@@ -1314,7 +1307,6 @@
   },
   "depois": {
    "f": [
-    "counters",
     "protect"
    ],
    "v": {
@@ -1396,18 +1388,15 @@
   },
   "depois": {
    "f": [
-    "ramp",
     "recursion"
    ],
-   "v": {
-    "ramp": 0.15
-   },
-   "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Sigarda's Aid": {
   "decks": [
@@ -1516,14 +1505,16 @@
     "wipe"
    ],
    "v": {
-    "wipe": 1.25
+    "wipe": 1.13
    },
    "why": {
-    "wipe": "instantânea"
+    "wipe": "simétrico: leva junto as suas 21 criaturas; instantânea"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "wipe": -0.12
+  },
+  "peso": 0.12
  },
  "Dispatch": {
   "decks": [
@@ -2031,14 +2022,16 @@
     "wincon"
    ],
    "v": {
-    "draw": 0.87
+    "draw": 1.02
    },
    "why": {
-    "draw": "compra toda vez que você ativa; cada ativação custa 3"
+    "draw": "compra toda vez que você ativa; cada ativação custa 2"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.15
+  },
+  "peso": 0.15
  },
  "Idol of Oblivion": {
   "decks": [
@@ -2352,7 +2345,8 @@
   },
   "depois": {
    "f": [
-    "ramp"
+    "ramp",
+    "recursion"
    ],
    "v": {
     "ramp": 0.64
@@ -2381,7 +2375,6 @@
   "depois": {
    "f": [
     "amplify",
-    "lifegain",
     "threat",
     "tokens"
    ],
@@ -2882,9 +2875,7 @@
   "depois": {
    "f": [
     "combat",
-    "copy",
-    "draw",
-    "tokens"
+    "draw"
    ],
    "v": {
     "draw": 1.13
@@ -2914,18 +2905,15 @@
   },
   "depois": {
    "f": [
-    "amplify",
-    "ramp"
+    "amplify"
    ],
-   "v": {
-    "ramp": 0.15
-   },
-   "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Doubling Season": {
   "decks": [
@@ -3517,25 +3505,23 @@
   },
   "depois": {
    "f": [
-    "protect",
-    "ramp",
     "recursion",
     "removal",
     "tokens"
    ],
    "v": {
-    "ramp": 0.09,
-    "removal": 0.33,
-    "protect": 0.7
+    "removal": 0.85
    },
    "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito",
-    "removal": "só no seu turno; custa 5; pega qualquer permanente; só pega alguns alvos",
-    "protect": "proteção de uma vez"
+    "removal": "só no seu turno; custa 5; pega qualquer permanente"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.09,
+   "protect": -0.7,
+   "removal": 0.52
+  },
+  "peso": 1.31
  },
  "Tempt with Bunnies": {
   "decks": [
@@ -3641,8 +3627,8 @@
    }
   },
   "dv": {
-   "draw": 0.97,
-   "ramp": -0.07
+   "ramp": -0.07,
+   "draw": 0.97
   },
   "peso": 1.04
  },
@@ -3866,19 +3852,20 @@
   },
   "depois": {
    "f": [
-    "counters",
     "removal",
     "threat"
    ],
    "v": {
-    "removal": 1.05
+    "removal": 1.25
    },
    "why": {
-    "removal": "custa 6; pega qualquer permanente; deixa um corpo na mesa"
+    "removal": "custa 6; pega qualquer permanente; remove mais de uma vez"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.2
+  },
+  "peso": 0.2
  },
  "Bloatfly Swarm": {
   "decks": [
@@ -3894,14 +3881,19 @@
   },
   "depois": {
    "f": [
-    "counters",
-    "drain"
+    "protect"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "protect": 0.95
+   },
+   "why": {
+    "protect": "fica na mesa e protege sempre"
+   }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.95
+  },
+  "peso": 0.95
  },
  "Corpsejack Menace": {
   "decks": [
@@ -4271,14 +4263,16 @@
     "removal"
    ],
    "v": {
-    "removal": 0.15
+    "removal": 0.55
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "custa 3; só artefato ou encantamento; deixa um corpo na mesa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.4
+  },
+  "peso": 0.4
  },
  "Raul, Trouble Shooter": {
   "decks": [
@@ -4365,7 +4359,6 @@
   "depois": {
    "f": [
     "counters",
-    "lifegain",
     "stax",
     "threat"
    ],
@@ -4449,14 +4442,16 @@
     "draw"
    ],
    "v": {
-    "draw": 0.33
+    "draw": 0.78
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra 2 de uma vez"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.45
+  },
+  "peso": 0.45
  },
  "The Master, Transcendent": {
   "decks": [
@@ -4472,8 +4467,8 @@
   },
   "depois": {
    "f": [
-    "recursion",
-    "steal"
+    "animate",
+    "recursion"
    ],
    "v": {},
    "why": {}
@@ -4535,9 +4530,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "counters"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -4584,8 +4577,7 @@
   },
   "depois": {
    "f": [
-    "amplify",
-    "counters"
+    "amplify"
    ],
    "v": {},
    "why": {}
@@ -4732,7 +4724,6 @@
   "depois": {
    "f": [
     "counters",
-    "drain",
     "tokens"
    ],
    "v": {},
@@ -4937,14 +4928,16 @@
     "protect"
    ],
    "v": {
-    "protect": 1.05
+    "protect": 1.3
    },
    "why": {
-    "protect": "responde na hora"
+    "protect": "responde na hora; protege todas as suas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25
+  },
+  "peso": 0.25
  },
  "Putrefy": {
   "decks": [
@@ -5100,8 +5093,8 @@
    }
   },
   "dv": {
-   "draw": -0.2,
-   "wipe": -0.23
+   "wipe": -0.23,
+   "draw": -0.2
   },
   "peso": 0.43
  },
@@ -5177,7 +5170,6 @@
   "depois": {
    "f": [
     "counters",
-    "drain",
     "threat"
    ],
    "v": {},
@@ -5485,16 +5477,16 @@
     "sac"
    ],
    "v": {
-    "draw": 0.26
+    "draw": 0.78
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra mais de uma vez; depende dos oponentes, que jogam todo turno: rende quase sempre"
    }
   },
   "dv": {
-   "draw": 0.26
+   "draw": 0.78
   },
-  "peso": 0.26
+  "peso": 0.78
  },
  "Kheru Goldkeeper": {
   "decks": [
@@ -5761,16 +5753,19 @@
     "recursion"
    ],
    "v": {
-    "ramp": 0.25,
-    "draw": 0.66
+    "ramp": 0.42,
+    "draw": 0.24
    },
    "why": {
     "ramp": "busca terreno de 4 na prática; rende 1,0 manas pesadas até o T6",
-    "draw": "compra mais de uma vez; depende de algo acontecer antes"
+    "draw": "devolve uma carta do cemitério para a mão"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.17,
+   "draw": -0.42
+  },
+  "peso": 0.59
  },
  "Sidisi, Brood Tyrant": {
   "decks": [
@@ -5812,19 +5807,19 @@
   },
   "depois": {
    "f": [
-    "cardflow",
-    "draw",
-    "recursion"
+    "draw"
    ],
    "v": {
-    "draw": 0.15
+    "draw": 1.17
    },
    "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "draw": "joga do topo do grimório o tempo todo"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 1.02
+  },
+  "peso": 1.02
  },
  "Skull Prophet": {
   "decks": [
@@ -6264,16 +6259,19 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.45,
-    "draw": 0
+    "ramp": 0,
+    "draw": 0.58
    },
    "why": {
     "ramp": "mana só se algo acontecer de 3; depende de algo acontecer antes; rende 1,0 manas pesadas até o T6",
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.45,
+   "draw": 0.58
+  },
+  "peso": 1.03
  },
  "Tortured Existence": {
   "decks": [
@@ -6294,19 +6292,20 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw",
     "recursion"
    ],
    "v": {
-    "draw": 0.4
+    "draw": 0.66
    },
    "why": {
-    "draw": "devolve uma carta do cemitério para a mão"
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.26
+  },
+  "peso": 0.26
  },
  "Crop Rotation": {
   "decks": [
@@ -6453,20 +6452,23 @@
   "depois": {
    "f": [
     "cardflow",
+    "counters",
     "draw",
     "removal"
    ],
    "v": {
-    "draw": 0.09,
+    "draw": 0.12,
     "removal": 1.15
    },
    "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito",
+    "draw": "compra e descarta: só filtra, não dá carta a mais",
     "removal": "instantânea; custa 4"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.03
+  },
+  "peso": 0.03
  },
  "Tear Asunder": {
   "decks": [
@@ -6511,8 +6513,7 @@
   },
   "depois": {
    "f": [
-    "recursion",
-    "steal"
+    "recursion"
    ],
    "v": {},
    "why": {}
@@ -6564,14 +6565,16 @@
     "recursion"
    ],
    "v": {
-    "draw": 1.15
+    "draw": 0.4
    },
    "why": {
-    "draw": "devolve 3 cartas do cemitério para a mão"
+    "draw": "devolve uma carta do cemitério para a mão"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.75
+  },
+  "peso": 0.75
  },
  "Living Death": {
   "decks": [
@@ -6994,18 +6997,15 @@
   "depois": {
    "f": [
     "combat",
-    "protect",
     "recursion"
    ],
-   "v": {
-    "protect": 0.15
-   },
-   "why": {
-    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.15
+  },
+  "peso": 0.15
  },
  "Sculpting Steel": {
   "decks": [
@@ -7347,20 +7347,20 @@
   "depois": {
    "f": [
     "draw",
-    "ramp",
     "tokens"
    ],
    "v": {
-    "ramp": 0.06,
-    "draw": 0.15
+    "draw": 1.02
    },
    "why": {
-    "ramp": "não dá mana de verdade (a etiqueta de ramp engana)",
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "draw": "compra toda vez que você ativa; cada ativação custa 2"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.06,
+   "draw": 0.87
+  },
+  "peso": 0.93
  },
  "Foundry Inspector": {
   "decks": [
@@ -7628,16 +7628,19 @@
     "protect"
    ],
    "v": {
-    "draw": 1.09,
-    "protect": 0.57
+    "draw": 0.65,
+    "protect": 1.2
    },
    "why": {
     "draw": "compra todo turno",
-    "protect": "fica na mesa e protege sempre"
+    "protect": "protege todas as suas; fica na mesa e protege sempre"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.63,
+   "draw": -0.44
+  },
+  "peso": 1.07
  },
  "Phyrexian Metamorph": {
   "decks": [
@@ -7895,16 +7898,19 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.25,
-    "draw": 0.09
+    "ramp": 0.21,
+    "draw": 1.09
    },
    "why": {
-    "ramp": "mana só se algo acontecer de 4; depende de algo acontecer antes; rende 0,6 manas pesadas até o T6",
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "ramp": "criatura de mana de 4; é criatura: morre no primeiro limpa-mesa (×0,85); rende 0,8 manas pesadas até o T6",
+    "draw": "compra toda vez que você ativa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.04,
+   "draw": 1.0
+  },
+  "peso": 1.04
  },
  "Efficient Construction": {
   "decks": [
@@ -8185,8 +8191,8 @@
    }
   },
   "dv": {
-   "draw": 0.55,
-   "ramp": -0.09
+   "ramp": -0.09,
+   "draw": 0.55
   },
   "peso": 0.64
  },
@@ -8608,19 +8614,16 @@
   },
   "depois": {
    "f": [
-    "draw",
     "speed",
     "tokens"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Herald of the Pantheon": {
   "decks": [
@@ -9334,7 +9337,6 @@
   "depois": {
    "f": [
     "amplify",
-    "recursion",
     "tutor"
    ],
    "v": {},
@@ -9394,14 +9396,16 @@
     "ramp"
    ],
    "v": {
-    "ramp": 0.9
+    "ramp": 1.41
    },
    "why": {
-    "ramp": "mana só se algo acontecer de 3; a mana cresce com o tempo (conta 2); depende de algo acontecer antes; rende 2,0 manas pesadas até o T6"
+    "ramp": "pedra de mana de 3; a mana cresce com o tempo (conta 2); rende 3,4 manas pesadas até o T6"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.51
+  },
+  "peso": 0.51
  },
  "Sanctum of Shattered Heights": {
   "decks": [
@@ -9421,7 +9425,6 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "removal"
    ],
    "v": {
@@ -9931,21 +9934,23 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw",
     "ramp"
    ],
    "v": {
-    "ramp": 0.45,
-    "draw": 0.09
+    "ramp": 0.27,
+    "draw": 1.17
    },
    "why": {
     "ramp": "mana só se algo acontecer de 3; depende de algo acontecer antes; rende 1,0 manas pesadas até o T6",
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "draw": "compra toda vez que você ativa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.18,
+   "draw": 1.08
+  },
+  "peso": 1.26
  },
  "Coruscation Mage": {
   "decks": [
@@ -10290,18 +10295,14 @@
    }
   },
   "depois": {
-   "f": [
-    "draw"
-   ],
-   "v": {
-    "draw": 0.33
-   },
-   "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
-   }
+   "f": [],
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.33
+  },
+  "peso": 0.33
  },
  "Veyran, Voice of Duality": {
   "decks": [
@@ -10489,9 +10490,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "recursion"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -10534,8 +10533,8 @@
    }
   },
   "dv": {
-   "draw": 0.95,
-   "counter": -0.48
+   "counter": -0.48,
+   "draw": 0.95
   },
   "peso": 1.43
  },
@@ -10723,9 +10722,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "recursion"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -11027,25 +11024,23 @@
   },
   "depois": {
    "f": [
-    "counter",
     "ramp",
     "removal"
    ],
    "v": {
-    "ramp": 0.09,
-    "removal": 0.85,
-    "counter": 0.09
+    "ramp": 0,
+    "removal": 1.1
    },
    "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito",
-    "removal": "instantânea; custa 3; só devolve para a mão",
-    "counter": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "ramp": "pedra de mana de 3; rende 0,0 manas pesadas até o T6",
+    "removal": "instantânea; custa 3; pega qualquer permanente; só devolve para a mão"
    }
   },
   "dv": {
-   "ramp": 0.09
+   "counter": -0.09,
+   "removal": 0.25
   },
-  "peso": 0.09
+  "peso": 0.34
  },
  "Snap": {
   "decks": [
@@ -11256,7 +11251,6 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw"
    ],
    "v": {
@@ -11354,7 +11348,6 @@
   "depois": {
    "f": [
     "gyhate",
-    "recursion",
     "speed"
    ],
    "v": {},
@@ -11756,17 +11749,17 @@
    ],
    "v": {
     "draw": 1.17,
-    "removal": 0.6
+    "removal": 0.63
    },
    "why": {
     "draw": "compra todo turno",
-    "removal": "custa 3"
+    "removal": "custa 3; o oponente escolhe o que perde; remove mais de uma vez"
    }
   },
   "dv": {
-   "removal": 0.6
+   "removal": 0.63
   },
-  "peso": 0.6
+  "peso": 0.63
  },
  "Carrion Feeder": {
   "decks": [
@@ -11992,9 +11985,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "tokens"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -12501,8 +12492,8 @@
    }
   },
   "dv": {
-   "draw": 1.17,
-   "ramp": -0.45
+   "ramp": -0.45,
+   "draw": 1.17
   },
   "peso": 1.62
  },
@@ -12807,9 +12798,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "tokens"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -13312,8 +13301,7 @@
    "f": [
     "lifegain",
     "ramp",
-    "tokens",
-    "tutor"
+    "tokens"
    ],
    "v": {
     "ramp": 0.42
@@ -13360,9 +13348,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "sac"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -13469,21 +13455,17 @@
   "depois": {
    "f": [
     "drain",
-    "draw",
     "lifegain",
     "sac",
-    "speed",
-    "steal"
+    "speed"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Lotho, Corrupt Shirriff": {
   "decks": [
@@ -13937,7 +13919,6 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "combat",
     "draw"
    ],
@@ -14306,10 +14287,8 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "combat",
-    "draw",
-    "tutor"
+    "draw"
    ],
    "v": {
     "draw": 1.16
@@ -14540,19 +14519,16 @@
   },
   "depois": {
    "f": [
-    "ramp",
     "speed",
     "threat"
    ],
-   "v": {
-    "ramp": 0.15
-   },
-   "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Loot, Exuberant Explorer": {
   "decks": [
@@ -14735,8 +14711,8 @@
    }
   },
   "dv": {
-   "draw": 0.97,
-   "ramp": -0.37
+   "ramp": -0.37,
+   "draw": 0.97
   },
   "peso": 1.34
  },
@@ -14813,8 +14789,8 @@
    }
   },
   "dv": {
-   "draw": 0.14,
-   "removal": 0.1
+   "removal": 0.1,
+   "draw": 0.14
   },
   "peso": 0.24
  },
@@ -14851,8 +14827,8 @@
    }
   },
   "dv": {
-   "draw": 1.0,
-   "ramp": -0.1
+   "ramp": -0.1,
+   "draw": 1.0
   },
   "peso": 1.1
  },
@@ -14930,8 +14906,8 @@
    }
   },
   "dv": {
-   "draw": -0.58,
-   "ramp": 0.87
+   "ramp": 0.87,
+   "draw": -0.58
   },
   "peso": 1.45
  },
@@ -15122,7 +15098,6 @@
   "depois": {
    "f": [
     "amplify",
-    "cardflow",
     "draw",
     "lifegain",
     "ramp"
@@ -15325,15 +15300,17 @@
    ],
    "v": {
     "ramp": 0.11,
-    "draw": 0.19
+    "draw": 1.01
    },
    "why": {
     "ramp": "busca terreno de 5; +1 terreno na mão (vale meio); rende 0,4 manas pesadas até o T6",
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra toda vez que você ativa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.82
+  },
+  "peso": 0.82
  },
  "Explore": {
   "decks": [
@@ -15505,8 +15482,8 @@
    }
   },
   "dv": {
-   "ramp": 0.15,
-   "wipe": -1.1
+   "wipe": -1.1,
+   "ramp": 0.15
   },
   "peso": 1.25
  },
@@ -15677,14 +15654,16 @@
     "tokens"
    ],
    "v": {
-    "protect": 0.9
+    "protect": 1.15
    },
    "why": {
-    "protect": "proteção de uma vez"
+    "protect": "protege todas as suas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25
+  },
+  "peso": 0.25
  },
  "Alesha, Who Laughs at Fate": {
   "decks": [
@@ -15841,18 +15820,15 @@
   },
   "depois": {
    "f": [
-    "counters",
-    "draw"
+    "counters"
    ],
-   "v": {
-    "draw": 1.13
-   },
-   "why": {
-    "draw": "compra mais de uma vez; só rende atacando; o deck bate cedo (31 criaturas, 5 de até 2 manas, 4 fontes de ímpeto) e ela mesma tem como chegar"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -1.13
+  },
+  "peso": 1.13
  },
  "Brutal Hordechief": {
   "decks": [
@@ -15965,14 +15941,16 @@
     "draw"
    ],
    "v": {
-    "draw": 1.08
+    "draw": 1.25
    },
    "why": {
-    "draw": "compra mais de uma vez; só rende atacando; o deck bate cedo (31 criaturas, 5 de até 2 manas, 4 fontes de ímpeto)"
+    "draw": "joga do topo do grimório o tempo todo"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.17
+  },
+  "peso": 0.17
  },
  "Commissar Severina Raine": {
   "decks": [
@@ -16538,18 +16516,16 @@
   },
   "depois": {
    "f": [
-    "ramp",
+    "copy",
     "tokens"
    ],
-   "v": {
-    "ramp": 0.15
-   },
-   "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Mardu Ascendancy": {
   "decks": [
@@ -17074,19 +17050,15 @@
   },
   "depois": {
    "f": [
-    "drain",
-    "removal",
     "stax"
    ],
-   "v": {
-    "removal": 0.15
-   },
-   "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": -0.15
+  },
+  "peso": 0.15
  },
  "Jace's Archivist": {
   "decks": [
@@ -17256,8 +17228,8 @@
    }
   },
   "dv": {
-   "protect": 0.9,
-   "ramp": -0.24
+   "ramp": -0.24,
+   "protect": 0.9
   },
   "peso": 1.14
  },
@@ -17944,8 +17916,8 @@
    }
   },
   "dv": {
-   "draw": 0.59,
-   "removal": -0.36
+   "removal": -0.36,
+   "draw": 0.59
   },
   "peso": 0.95
  },
@@ -18052,18 +18024,15 @@
   },
   "depois": {
    "f": [
-    "drain",
-    "draw"
+    "drain"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Prosperity": {
   "decks": [
@@ -18115,18 +18084,19 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw"
    ],
    "v": {
-    "draw": 1.09
+    "draw": 0.65
    },
    "why": {
-    "draw": "compra 7 de uma vez"
+    "draw": "compra 7 de uma vez; os oponentes compram também"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.44
+  },
+  "peso": 0.44
  },
  "Wheel of Fortune": {
   "decks": [
@@ -18179,19 +18149,20 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw",
     "speed"
    ],
    "v": {
-    "draw": 0.15
+    "draw": 0.43
    },
    "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "draw": "compra 2 de uma vez; os oponentes compram também"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.28
+  },
+  "peso": 0.28
  },
  "Winds of Change": {
   "decks": [
@@ -18704,19 +18675,16 @@
   },
   "depois": {
    "f": [
-    "protect",
     "stax",
     "threat"
    ],
-   "v": {
-    "protect": 0.15
-   },
-   "why": {
-    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.15
+  },
+  "peso": 0.15
  },
  "Avacyn, Angel of Hope": {
   "decks": [
@@ -19968,7 +19936,6 @@
   },
   "depois": {
    "f": [
-    "gyhate",
     "ramp"
    ],
    "v": {
@@ -20702,7 +20669,6 @@
   },
   "depois": {
    "f": [
-    "lifegain",
     "threat",
     "tokens"
    ],
@@ -20775,19 +20741,20 @@
   },
   "depois": {
    "f": [
-    "counters",
     "drain",
     "removal"
    ],
    "v": {
-    "removal": 0.6
+    "removal": 0.66
    },
    "why": {
     "removal": "custa 5; remove mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.06
+  },
+  "peso": 0.06
  },
  "Annie Joins Up": {
   "decks": [
@@ -21830,14 +21797,16 @@
     "draw"
    ],
    "v": {
-    "draw": 0.15
+    "draw": 0.95
    },
    "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "draw": "compra 2 de uma vez; instantânea"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.8
+  },
+  "peso": 0.8
  },
  "Might of the Meek": {
   "decks": [
@@ -21883,7 +21852,6 @@
   },
   "depois": {
    "f": [
-    "combat",
     "tokens"
    ],
    "v": {},
@@ -22404,7 +22372,6 @@
   "depois": {
    "f": [
     "cardflow",
-    "drain",
     "draw",
     "tokens"
    ],
@@ -22859,14 +22826,16 @@
     "threat"
    ],
    "v": {
-    "draw": 0.42
+    "draw": 0.45
    },
    "why": {
-    "draw": "compra mais de uma vez; depende de algo acontecer antes"
+    "draw": "compra e descarta: só filtra, não dá carta a mais"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.03
+  },
+  "peso": 0.03
  },
  "Lord of the Accursed": {
   "decks": [
@@ -22947,21 +22916,21 @@
   "depois": {
    "f": [
     "combat",
-    "protect",
     "removal",
     "threat"
    ],
    "v": {
-    "removal": 0.15,
-    "protect": 0.09
+    "removal": 0.6
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito",
-    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "custa 6; remove mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.09,
+   "removal": 0.45
+  },
+  "peso": 0.54
  },
  "Noxious Ghoul": {
   "decks": [
@@ -23481,19 +23450,15 @@
   },
   "depois": {
    "f": [
-    "draw",
-    "sac",
     "speed"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Feed the Swarm": {
   "decks": [
@@ -23579,7 +23544,6 @@
   "depois": {
    "f": [
     "draw",
-    "sac",
     "tokens"
    ],
    "v": {
@@ -24142,14 +24106,16 @@
     "tokens"
    ],
    "v": {
-    "protect": 0.95
+    "protect": 1.2
    },
    "why": {
-    "protect": "fica na mesa e protege sempre"
+    "protect": "protege todas as suas; fica na mesa e protege sempre"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25
+  },
+  "peso": 0.25
  },
  "Rivaz of the Claw": {
   "decks": [
@@ -24201,6 +24167,7 @@
   },
   "depois": {
    "f": [
+    "copy",
     "ramp"
    ],
    "v": {
@@ -24527,17 +24494,21 @@
   },
   "depois": {
    "f": [
-    "protect"
+    "counters",
+    "protect",
+    "wincon"
    ],
    "v": {
-    "protect": 0.95
+    "protect": 1.2
    },
    "why": {
-    "protect": "fica na mesa e protege sempre"
+    "protect": "protege todas as suas; fica na mesa e protege sempre"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25
+  },
+  "peso": 0.25
  },
  "Dracogenesis": {
   "decks": [
@@ -24720,8 +24691,8 @@
    }
   },
   "dv": {
-   "draw": 0.82,
-   "ramp": 0.17
+   "ramp": 0.17,
+   "draw": 0.82
   },
   "peso": 0.99
  },
@@ -24783,16 +24754,19 @@
     "threat"
    ],
    "v": {
-    "ramp": 0,
-    "draw": 0.15
+    "ramp": 0.6,
+    "draw": 0.06
    },
    "why": {
-    "ramp": "mana só se algo acontecer de 9; depende de algo acontecer antes; rende 0,0 manas pesadas até o T6",
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "ramp": "reduz em 1 o custo de 50% do deck",
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.6,
+   "draw": -0.09
+  },
+  "peso": 0.69
  },
  "Blade of the Bloodchief": {
   "decks": [
@@ -24836,20 +24810,17 @@
    "f": [
     "cardflow",
     "drain",
-    "draw",
     "lifegain",
     "sac",
     "tokens"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Bloodghast": {
   "decks": [
@@ -24934,6 +24905,7 @@
   },
   "depois": {
    "f": [
+    "animate",
     "combat",
     "steal"
    ],
@@ -26081,10 +26053,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "cardflow",
-    "recursion"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -26450,14 +26419,16 @@
     "ramp"
    ],
    "v": {
-    "ramp": 1.45
+    "ramp": 0.69
    },
    "why": {
-    "ramp": "busca terreno de 2; rende 2,6 manas pesadas até o T6; põe Hakbal of the Surging Soul na mesa um turno antes (+0,3)"
+    "ramp": "mana só se algo acontecer de 2; depende de algo acontecer antes; rende 1,6 manas pesadas até o T6"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.76
+  },
+  "peso": 0.76
  },
  "Prime Speaker Zegana": {
   "decks": [
@@ -26659,14 +26630,16 @@
     "counter"
    ],
    "v": {
-    "counter": 0.15
+    "counter": 1
    },
    "why": {
-    "counter": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "counter": "custa 3"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "counter": 0.85
+  },
+  "peso": 0.85
  },
  "Tishana, Voice of Thunder": {
   "decks": [
@@ -27176,7 +27149,6 @@
   },
   "depois": {
    "f": [
-    "counters",
     "wipe"
    ],
    "v": {
@@ -27309,23 +27281,21 @@
   },
   "depois": {
    "f": [
-    "draw",
-    "gyhate",
-    "recursion",
     "removal",
     "threat"
    ],
    "v": {
-    "draw": 0.15,
-    "removal": 0.09
+    "removal": 0.8
    },
    "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito",
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "custa 7; deixa um corpo na mesa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.71,
+   "draw": -0.15
+  },
+  "peso": 0.86
  },
  "Angelic Arbiter": {
   "decks": [
@@ -27534,14 +27504,16 @@
     "threat"
    ],
    "v": {
-    "draw": 0.33
+    "draw": 0.78
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)"
+    "draw": "compra 2 de uma vez"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.45
+  },
+  "peso": 0.45
  },
  "Liesa, Forgotten Archangel": {
   "decks": [
@@ -27754,9 +27726,6 @@
   },
   "depois": {
    "f": [
-    "gyhate",
-    "lifegain",
-    "steal",
     "threat"
    ],
    "v": {},
@@ -27954,16 +27923,16 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.15
+    "ramp": 0.1
    },
    "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "ramp": "não dá mana de verdade (a etiqueta de ramp engana)"
    }
   },
   "dv": {
-   "ramp": 0.15
+   "ramp": 0.1
   },
-  "peso": 0.15
+  "peso": 0.1
  },
  "Apex Altisaur": {
   "decks": [
@@ -28072,8 +28041,8 @@
    }
   },
   "dv": {
-   "draw": 0.86,
-   "ramp": 0.05
+   "ramp": 0.05,
+   "draw": 0.86
   },
   "peso": 0.91
  },
@@ -28099,14 +28068,16 @@
     "removal"
    ],
    "v": {
-    "removal": 0.15
+    "removal": 1.2
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "custa 4; pega qualquer permanente; deixa um corpo na mesa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 1.05
+  },
+  "peso": 1.05
  },
  "Curious Altisaur": {
   "decks": [
@@ -28639,7 +28610,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "copy"
+   ],
    "v": {},
    "why": {}
   },
@@ -28914,14 +28887,16 @@
     "threat"
    ],
    "v": {
-    "removal": 1
+    "removal": 0.95
    },
    "why": {
-    "removal": "custa 5; remove mais de uma vez; rende com Dinosaur, a tribo do deck"
+    "removal": "custa 5; pega qualquer permanente; só pega alguns alvos; remove mais de uma vez; rende com Dinosaur, a tribo do deck"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": -0.05
+  },
+  "peso": 0.05
  },
  "Zacama, Primal Calamity": {
   "decks": [
@@ -29116,21 +29091,23 @@
     "animate",
     "blink",
     "ramp",
-    "recursion",
     "tokens",
     "wipe"
    ],
    "v": {
-    "ramp": 0.09,
-    "wipe": 1.1
+    "ramp": 0,
+    "wipe": 0.74
    },
    "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito",
-    "wipe": ""
+    "ramp": "pedra de mana de 3; rende 0,0 manas pesadas até o T6",
+    "wipe": "simétrico: leva junto as suas 35 criaturas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.09,
+   "wipe": -0.36
+  },
+  "peso": 0.45
  },
  "Ephemerate": {
   "decks": [
@@ -29152,18 +29129,15 @@
   "depois": {
    "f": [
     "blink",
-    "protect",
     "speed"
    ],
-   "v": {
-    "protect": 0.15
-   },
-   "why": {
-    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.15
+  },
+  "peso": 0.15
  },
  "Return of the Wildspeaker": {
   "decks": [
@@ -29220,14 +29194,16 @@
     "wipe"
    ],
    "v": {
-    "wipe": 1
+    "wipe": 0.64
    },
    "why": {
-    "wipe": ""
+    "wipe": "simétrico: leva junto as suas 35 criaturas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "wipe": -0.36
+  },
+  "peso": 0.36
  },
  "Rishkar's Expertise": {
   "decks": [
@@ -29309,8 +29285,7 @@
   },
   "depois": {
    "f": [
-    "ramp",
-    "tutor"
+    "ramp"
    ],
    "v": {
     "ramp": 1.35
@@ -29407,8 +29382,8 @@
    }
   },
   "dv": {
-   "draw": -0.33,
-   "removal": 1
+   "removal": 1,
+   "draw": -0.33
   },
   "peso": 1.33
  },
@@ -29607,14 +29582,16 @@
     "wipe"
    ],
    "v": {
-    "wipe": 0.56
+    "wipe": 1.3
    },
    "why": {
-    "wipe": "simétrico: leva junto as suas 28 criaturas"
+    "wipe": "só de um lado: poupa as suas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "wipe": 0.74
+  },
+  "peso": 0.74
  },
  "Dour Port-Mage": {
   "decks": [
@@ -30043,21 +30020,15 @@
    }
   },
   "depois": {
-   "f": [
-    "counter",
-    "removal"
-   ],
-   "v": {
-    "removal": 0.8,
-    "counter": 0.09
-   },
-   "why": {
-    "removal": "instantânea; custa 4; só devolve para a mão; deixa um corpo na mesa",
-    "counter": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "f": [],
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "counter": -0.09,
+   "removal": -0.8
+  },
+  "peso": 0.89
  },
  "Watcher for Tomorrow": {
   "decks": [
@@ -30188,16 +30159,19 @@
     "ramp"
    ],
    "v": {
-    "ramp": 0,
-    "counter": 1
+    "ramp": 1.61,
+    "counter": 0.6
    },
    "why": {
-    "ramp": "mana só no turno de 3; a mana cresce com o tempo (conta 2); a mana some no fim do turno: conta só o melhor turno; rende 0,0 manas pesadas até o T6",
+    "ramp": "pedra de mana de 3; a mana cresce com o tempo (conta 2); rende 3,4 manas pesadas até o T6; põe Inalla na mesa um turno antes (+0,2)",
     "counter": "custa 3"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 1.61,
+   "counter": -0.4
+  },
+  "peso": 2.01
  },
  "Wizard's Retort": {
   "decks": [
@@ -30435,18 +30409,15 @@
   "depois": {
    "f": [
     "combat",
-    "draw",
     "politics"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Door of Destinies": {
   "decks": [
@@ -30622,14 +30593,16 @@
     "draw"
    ],
    "v": {
-    "draw": 0.57
+    "draw": 1.09
    },
    "why": {
-    "draw": "compra mais de uma vez; só rende atacando; o deck bate às vezes (31 criaturas, 5 de até 2 manas, 1 fontes de ímpeto)"
+    "draw": "joga do topo do grimório o tempo todo"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.52
+  },
+  "peso": 0.52
  },
  "Boromir, Warden of the Tower": {
   "decks": [
@@ -30660,15 +30633,17 @@
    ],
    "v": {
     "protect": 1.15,
-    "counter": 0.09
+    "counter": 0.6
    },
    "why": {
     "protect": "protege todas as suas",
-    "counter": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "counter": "custa 3"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "counter": 0.51
+  },
+  "peso": 0.51
  },
  "Champions of Minas Tirith": {
   "decks": [
@@ -30688,18 +30663,16 @@
   },
   "depois": {
    "f": [
-    "draw",
-    "politics"
+    "politics",
+    "stax"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Combat Celebrant": {
   "decks": [
@@ -30800,14 +30773,16 @@
     "tokens"
    ],
    "v": {
-    "draw": 1.09
+    "draw": 0.5
    },
    "why": {
-    "draw": "compra todo turno"
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.59
+  },
+  "peso": 0.59
  },
  "Faramir, Steward of Gondor": {
   "decks": [
@@ -31080,7 +31055,9 @@
    "why": {}
   },
   "depois": {
-   "f": [],
+   "f": [
+    "counters"
+   ],
    "v": {},
    "why": {}
   },
@@ -31236,8 +31213,8 @@
    }
   },
   "dv": {
-   "draw": -0.15,
-   "removal": 0.81
+   "removal": 0.81,
+   "draw": -0.15
   },
   "peso": 0.96
  },
@@ -31267,16 +31244,19 @@
     "removal"
    ],
    "v": {
-    "removal": 0.95,
-    "protect": 0.57
+    "removal": 0.39,
+    "protect": 0.95
    },
    "why": {
-    "removal": "custa 4; deixa um corpo na mesa",
+    "removal": "custa 4; só pega alguns alvos; deixa um corpo na mesa",
     "protect": "protege todas as suas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.38,
+   "removal": -0.56
+  },
+  "peso": 0.94
  },
  "Flowering of the White Tree": {
   "decks": [
@@ -31434,14 +31414,16 @@
     "removal"
    ],
    "v": {
-    "removal": 0.15
+    "removal": 1.6
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "instantânea; custa 2; pega qualquer permanente"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 1.45
+  },
+  "peso": 1.45
  },
  "Unbreakable Formation": {
   "decks": [
@@ -31620,14 +31602,21 @@
   },
   "depois": {
    "f": [
+    "ramp",
     "recursion",
     "tokens"
    ],
-   "v": {},
-   "why": {}
+   "v": {
+    "ramp": 0.1
+   },
+   "why": {
+    "ramp": "não dá mana de verdade (a etiqueta de ramp engana)"
+   }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": 0.1
+  },
+  "peso": 0.1
  },
  "Éowyn, Shieldmaiden": {
   "decks": [
@@ -31653,14 +31642,16 @@
     "tokens"
    ],
    "v": {
-    "draw": 0.42
+    "draw": 1.01
    },
    "why": {
-    "draw": "compra mais de uma vez; depende de algo acontecer antes"
+    "draw": "compra todo turno"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.59
+  },
+  "peso": 0.59
  },
  "Thrumming Hivepool": {
   "decks": [
@@ -31966,9 +31957,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "copy"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -32083,9 +32072,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "tokens"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -32346,9 +32333,7 @@
   "depois": {
    "f": [
     "combat",
-    "recursion",
-    "threat",
-    "tokens"
+    "threat"
    ],
    "v": {},
    "why": {}
@@ -32447,9 +32432,7 @@
    "why": {}
   },
   "depois": {
-   "f": [
-    "drain"
-   ],
+   "f": [],
    "v": {},
    "why": {}
   },
@@ -32651,19 +32634,16 @@
   },
   "depois": {
    "f": [
-    "draw",
     "speed",
     "threat"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Patchwork Banner": {
   "decks": [
@@ -33170,20 +33150,20 @@
   },
   "depois": {
    "f": [
-    "blink",
+    "counters",
     "removal"
    ],
    "v": {
-    "removal": 0.15
+    "removal": 1.6
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "instantânea; custa 2; pega qualquer permanente; remove mais de uma vez"
    }
   },
   "dv": {
-   "removal": 0.15
+   "removal": 1.6
   },
-  "peso": 0.15
+  "peso": 1.6
  },
  "Prava of the Steel Legion": {
   "decks": [
@@ -33222,7 +33202,6 @@
   },
   "depois": {
    "f": [
-    "lifegain",
     "tokens"
    ],
    "v": {},
@@ -33683,14 +33662,16 @@
     "tokens"
    ],
    "v": {
-    "ramp": 0.15
+    "ramp": 0
    },
    "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "ramp": "pedra de mana de 4; rende 0,0 manas pesadas até o T6"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Bronze Guardian": {
   "decks": [
@@ -34633,7 +34614,6 @@
   },
   "depois": {
    "f": [
-    "counters",
     "drain"
    ],
    "v": {},
@@ -34717,14 +34697,16 @@
     "threat"
    ],
    "v": {
-    "removal": 1.05
+    "removal": 1.15
    },
    "why": {
     "removal": "custa 6; remove mais de uma vez; só rende atacando; o deck bate cedo (16 criaturas, 9 de até 2 manas, 3 fontes de ímpeto)"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.1
+  },
+  "peso": 0.1
  },
  "Overlord of the Hauntwoods": {
   "decks": [
@@ -34745,19 +34727,16 @@
   },
   "depois": {
    "f": [
-    "ramp",
     "threat",
     "tokens"
    ],
-   "v": {
-    "ramp": 0.15
-   },
-   "why": {
-    "ramp": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.15
+  },
+  "peso": 0.15
  },
  "Trailtracker Scout": {
   "decks": [
@@ -34786,15 +34765,17 @@
    ],
    "v": {
     "ramp": 0.98,
-    "draw": 0.24
+    "draw": 0.4
    },
    "why": {
     "ramp": "criatura de mana de 2; é criatura: morre no primeiro limpa-mesa (×0,85); rende 2,2 manas pesadas até o T6",
-    "draw": "devolve uma carta do cemitério para a mão"
+    "draw": "compra mais de uma vez; depende de algo acontecer antes"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.16
+  },
+  "peso": 0.16
  },
  "Wandertale Mentor": {
   "decks": [
@@ -34813,6 +34794,7 @@
   },
   "depois": {
    "f": [
+    "counters",
     "ramp"
    ],
    "v": {
@@ -34844,19 +34826,16 @@
   },
   "depois": {
    "f": [
-    "draw",
     "speed",
     "threat"
    ],
-   "v": {
-    "draw": 0.15
-   },
-   "why": {
-    "draw": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.15
+  },
+  "peso": 0.15
  },
  "Asceticism": {
   "decks": [
@@ -35050,8 +35029,8 @@
    }
   },
   "dv": {
-   "draw": 1.01,
-   "ramp": -0.53
+   "ramp": -0.53,
+   "draw": 1.01
   },
   "peso": 1.54
  },
@@ -35460,23 +35439,22 @@
   },
   "depois": {
    "f": [
-    "animate",
     "combat",
-    "draw",
     "protect",
     "threat"
    ],
    "v": {
-    "draw": 0.2,
-    "protect": 1.15
+    "protect": 1.4
    },
    "why": {
-    "draw": "compra uma (troca a si mesma, não dá vantagem)",
-    "protect": "fica na mesa e protege sempre"
+    "protect": "protege todas as suas; fica na mesa e protege sempre"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25,
+   "draw": -0.2
+  },
+  "peso": 0.45
  },
  "Wedding Ring": {
   "decks": [
@@ -35501,8 +35479,7 @@
     "copy",
     "draw",
     "lifegain",
-    "stax",
-    "tokens"
+    "stax"
    ],
    "v": {
     "draw": 0.78
@@ -35672,21 +35649,16 @@
   },
   "depois": {
    "f": [
-    "draw",
-    "ramp",
-    "tokens"
+    "counters"
    ],
-   "v": {
-    "ramp": 0.27,
-    "draw": 1.17
-   },
-   "why": {
-    "ramp": "mana só se algo acontecer de 3; depende de algo acontecer antes; rende 1,0 manas pesadas até o T6",
-    "draw": "compra todo turno"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "ramp": -0.27,
+   "draw": -1.17
+  },
+  "peso": 1.44
  },
  "Jolrael, Mwonvuli Recluse": {
   "decks": [
@@ -35935,7 +35907,6 @@
   },
   "depois": {
    "f": [
-    "cardflow",
     "draw",
     "ramp",
     "stax",
@@ -36141,8 +36112,8 @@
    }
   },
   "dv": {
-   "draw": 0.55,
-   "ramp": 0.21
+   "ramp": 0.21,
+   "draw": 0.55
   },
   "peso": 0.76
  },
@@ -36163,18 +36134,15 @@
   },
   "depois": {
    "f": [
-    "draw",
     "stax"
    ],
-   "v": {
-    "draw": 0.66
-   },
-   "why": {
-    "draw": "compra mais de uma vez; depende de algo acontecer antes"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": -0.66
+  },
+  "peso": 0.66
  },
  "Illusionist's Gambit": {
   "decks": [
@@ -36197,17 +36165,15 @@
    "f": [
     "amplify",
     "extra",
-    "protect"
+    "stax"
    ],
-   "v": {
-    "protect": 0.15
-   },
-   "why": {
-    "protect": "a etiqueta diz que faz, mas o texto não mostra o efeito"
-   }
+   "v": {},
+   "why": {}
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": -0.15
+  },
+  "peso": 0.15
  },
  "Long River's Pull": {
   "decks": [
@@ -36289,19 +36255,20 @@
   },
   "depois": {
    "f": [
-    "extra",
     "protect",
     "tokens"
    ],
    "v": {
-    "protect": 0.85
+    "protect": 1.1
    },
    "why": {
-    "protect": "responde na hora"
+    "protect": "responde na hora; protege todas as suas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "protect": 0.25
+  },
+  "peso": 0.25
  },
  "Riot Control": {
   "decks": [
@@ -36348,14 +36315,16 @@
     "threat"
    ],
    "v": {
-    "draw": 1.01
+    "draw": 1.09
    },
    "why": {
-    "draw": "compra 3 de uma vez"
+    "draw": "compra toda vez que você ativa"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "draw": 0.08
+  },
+  "peso": 0.08
  },
  "Promise of Loyalty": {
   "decks": [
@@ -36375,18 +36344,19 @@
   },
   "depois": {
    "f": [
-    "sac",
     "wipe"
    ],
    "v": {
-    "wipe": 1
+    "wipe": 0.81
    },
    "why": {
-    "wipe": ""
+    "wipe": "simétrico: leva junto as suas 26 criaturas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "wipe": -0.19
+  },
+  "peso": 0.19
  },
  "Tempt with Discovery": {
   "decks": [
@@ -37181,19 +37151,20 @@
   },
   "depois": {
    "f": [
-    "blink",
     "removal",
     "tokens"
    ],
    "v": {
-    "removal": 0.15
+    "removal": 0.65
    },
    "why": {
-    "removal": "a etiqueta diz que faz, mas o texto não mostra o efeito"
+    "removal": "custa 6; pega qualquer permanente; só pega alguns alvos"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "removal": 0.5
+  },
+  "peso": 0.5
  },
  "Binding the Old Gods": {
   "decks": [
@@ -37276,14 +37247,16 @@
     "wipe"
    ],
    "v": {
-    "wipe": 1.3
+    "wipe": 0.63
    },
    "why": {
-    "wipe": "só de um lado: poupa as suas"
+    "wipe": "simétrico: leva junto as suas 24 criaturas"
    }
   },
-  "dv": {},
-  "peso": 0
+  "dv": {
+   "wipe": -0.67
+  },
+  "peso": 0.67
  },
  "Cemetery Tampering": {
   "decks": [
@@ -37504,7 +37477,6 @@
   },
   "depois": {
    "f": [
-    "animate",
     "recursion"
    ],
    "v": {},
@@ -37621,11 +37593,9 @@
   },
   "depois": {
    "f": [
-    "animate",
     "combat",
     "copy",
     "gyhate",
-    "recursion",
     "threat",
     "tokens"
    ],
