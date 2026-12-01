@@ -1,5 +1,5 @@
 // src/motor/estado/jogo.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj } from '../nucleo';
 import { afeta, estTipoFiltro } from './base';
 import { camadas, indice, presoA } from './dados';
 
@@ -8,7 +8,7 @@ import { camadas, indice, presoA } from './dados';
 // Loucura (702.35a): a carta vai para o exílio em vez do cemitério e o gatilho da loucura vai para a pilha.
 // O exílio é opcional ("you may"), mas o motor sempre o escolhe: recusar a conjuração no gatilho põe a carta no cemitério
 // (702.35a), o mesmo fim de não exilar, só que depois do gatilho resolver.
-M.descartar = (e, j, ids, opc: any = {}) => {   // opc {ask, efeito}: descarte por efeito (substituição com talvez)
+M.descartar = (e: Estado, j: number, ids: number[], opc: any = {}) => {   // opc {ask, efeito}: descarte por efeito (substituição com talvez)
   const feitas: any[] = [];
   for (const id of ids) {
     const o = e.objs[id]; if (!o || o.zona !== 'mao') continue;
@@ -28,7 +28,7 @@ M.descartar = (e, j, ids, opc: any = {}) => {   // opc {ask, efeito}: descarte p
 const GAT_LOUCURA = { ev: 'descarta', fx: [{ op: 'loucura' }] };
 // preparar (Secrets of Strixhaven): ficar preparada cria no exílio uma cópia da mágica de preparo (faces[0]) que o controlador
 // pode conjurar enquanto a criatura estiver no campo e preparada; conjurar a desprepara. Já preparada: nada (não dobra).
-M.preparar = (e, o) => {
+M.preparar = (e: Estado, o: Obj) => {
   const c = o.ficha ? null : M.carta(o.n);
   if (o.preparada || o.zona !== 'campo' || !c || c.forma !== 'preparar' || !c.faces) return;
   o.preparada = true;
@@ -39,23 +39,23 @@ M.preparar = (e, o) => {
 };
 // soulbond (CR 702.95): o.par = {id, ts, ctrl} dos dois lados. Pareadas enquanto as duas estiverem no campo, forem
 // criaturas e o mesmo jogador (o que pareou) controlar as duas (702.95c/e); o turno.ts desfaz o par que quebrou (de vez).
-M.parDe = (e, o) => {
+M.parDe = (e: Estado, o: Obj) => {
   const p = o && o.zona === 'campo' && o.par; if (!p) return null;
   const q = e.objs[p.id];
   if (!q || q.zona !== 'campo' || q.ts !== p.ts || !q.par || q.par.id !== o.id || q.par.ts !== o.ts) return null;
   if (o.ctrl !== p.ctrl || q.ctrl !== p.ctrl || !M.temTipo(e, o, 'Creature') || !M.temTipo(e, q, 'Creature')) return null;
   return q;
 };
-M.parear = (e, a, b) => { a.par = { id: b.id, ts: b.ts, ctrl: a.ctrl }; b.par = { id: a.id, ts: a.ts, ctrl: a.ctrl }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, a.n, 'pareada com', b.n); };
-M.prepValida = (e, c) => { const o = c && c.copiaPrep && e.objs[c.copiaPrep.id]; return !!o && o.zona === 'campo' && o.ts === c.copiaPrep.ts && !!o.preparada; };
+M.parear = (e: Estado, a, b) => { a.par = { id: b.id, ts: b.ts, ctrl: a.ctrl }; b.par = { id: a.id, ts: a.ts, ctrl: a.ctrl }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, a.n, 'pareada com', b.n); };
+M.prepValida = (e: Estado, c) => { const o = c && c.copiaPrep && e.objs[c.copiaPrep.id]; return !!o && o.zona === 'campo' && o.ts === c.copiaPrep.ts && !!o.preparada; };
 const GAT_MILAGRE = { ev: 'compra', fx: [{ op: 'milagre' }] };
-M.milagreDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'milagre' && x.custo); return k ? k.custo : null; };
+M.milagreDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'milagre' && x.custo); return k ? k.custo : null; };
 
 // comprar (CR 121; grimório vazio → perde nas ABE, CR 704.5b)
 // Quantas compras de fato (CR 614.1a/614.5: "if you would draw a card, draw two instead", Bard, King of Dale) vale uma vez
 // por compra; naoPrimeira: fora a 1ª da sua etapa de compra (504.1). As compras a mais não são substituídas de novo.
 // Não mexe no estado (o processo com perguntas roda de novo): prim diz se a 1ª da etapa foi usada agora.
-const contarCompras = (e, j, qtd) => {
+const contarCompras = (e: Estado, j: number, qtd) => {
   const J = e.jogs[j];
   let brutas = 0, usou = false;
   for (let i = 0; i < qtd; i++) {
@@ -82,8 +82,8 @@ const contarCompras = (e, j, qtd) => {
 // grimório e o cemitério (a carta com dragar moída agora pode dragar na compra seguinte). Sem ask (mulligan, presente,
 // masmorra): compra normal. Na execução a escolha é conferida de novo (moeu menos/outra zona: compra).
 M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'dragar' && Number.isInteger(x.n) && x.n > 0); return k ? k.n : 0; };
-M.temDragar = (e, j) => e.jogs[j].zonas.cemiterio.some(id => M.dragarDe(e, e.objs[id]) > 0);
-M.planoDragar = (e, j, brutas, ask) => {
+M.temDragar = (e: Estado, j: number) => e.jogs[j].zonas.cemiterio.some(id => M.dragarDe(e, e.objs[id]) > 0);
+M.planoDragar = (e: Estado, j: number, brutas, ask) => {
   if (!ask || !brutas || e.turno.passo === 'mulligan' || !M.temDragar(e, j)) return null;
   const J = e.jogs[j], g = J.zonas.grimorio, cem = J.zonas.cemiterio.filter(id => M.dragarDe(e, e.objs[id]) > 0), esc: any[] = [];
   let topo = g.length;                                              // g[topo-1] = a carta de cima que sobra na simulação
@@ -98,7 +98,7 @@ M.planoDragar = (e, j, brutas, ask) => {
   }
   return esc;
 };
-M.planoCompra = (e, j, qtd, ask) => M.planoDragar(e, j, contarCompras(e, j, qtd).brutas, ask);
+M.planoCompra = (e: Estado, j: number, qtd, ask) => M.planoDragar(e, j, contarCompras(e, j, qtd).brutas, ask);
 
 // opc.plano (M.planoCompra) ou opc.ask (pergunta aqui; opc.antes() roda depois das perguntas, antes de mexer: e.proc = null)
 M.comprar = (e, j, qtd = 1, opc: any = {}) => {
@@ -131,7 +131,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
 };
 M.vivos = e => e.jogs.filter(j => !j.saiu).map(j => j.i);
 // encantar jogador (303.4a, Curse): o jogador que a Aura ctx.este encanta (o.encJog; LKI se ela já saiu); undefined se nenhum
-M.encantadoDe = (e, ctx) => { const F = e.objs[ctx.este], L = ctx.lki && ctx.lki.este; const j = F && F.zona === 'campo' ? F.encJog : L ? L.encJog : undefined; return j !== undefined && M.vivos(e).includes(j) ? j : undefined; };
+M.encantadoDe = (e: Estado, ctx: Ctx) => { const F = e.objs[ctx.este], L = ctx.lki && ctx.lki.este; const j = F && F.zona === 'campo' ? F.encJog : L ? L.encJog : undefined; return j !== undefined && M.vivos(e).includes(j) ? j : undefined; };
 // a Aura encanta jogador? kw encantar {jog: 'jogador' | 'oponente'} ("Enchant player" / "Enchant opponent")
 M.encantarJog = d => { const k = (d.kw || []).find(x => x.k === 'encantar'); return k && k.jog && !k.f ? k.jog : null; };
 
@@ -139,7 +139,7 @@ M.encantarJog = d => { const k = (d.kw || []).find(x => x.k === 'encantar'); ret
 // e.ctrlEf: [{id, ts, j, fim}] na ordem em que foram criados (o mais novo vale, 613.7). fim: 'turno' (sai na limpeza),
 // 'nunca' ou {id, ts, j} = "enquanto você controlar [a fonte]". o.ctrl0 = quem controlava antes do primeiro efeito
 // (o mover zera). Mudou de controlador: enjoo (302.6) e sai do combate (506.4).
-M.recalcCtrl = e => {
+M.recalcCtrl = (e: Estado) => {
   for (let volta = 0; volta < 4 && e.ctrlEf; volta++) {
     const vivo = c => { const o = e.objs[c.id]; if (!o || o.ts !== c.ts || o.zona !== 'campo') return false;
       if (c.fim && typeof c.fim === 'object') { const F = e.objs[c.fim.id]; if (!F || F.ts !== c.fim.ts || F.zona !== 'campo' || F.ctrl !== c.fim.j) return false; }
@@ -163,10 +163,10 @@ M.recalcCtrl = e => {
 };
 // ---- leitura de cartas ----
 M.temTipo = (e, o, t) => (M.dadoDe(e, o).tipos || []).includes(t);
-M.ehPermanente = (e, o) => ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].some(t => M.temTipo(e, o, t));
+M.ehPermanente = (e: Estado, o: Obj) => ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].some(t => M.temTipo(e, o, t));
 // est ptDefinido (CDA, CR 604.3 e camada 7a): P/R '*' definido por uma contagem; vale em todas as zonas (Beanstalk Giant,
 // Adeline, Psychosis Crawler). Quem conta é o controlador (fora do campo, o dono).
-const ptCda = (e, o, i) => {
+const ptCda = (e: Estado, o: Obj, i) => {
   const s = (M.dadoDe(e, o).est || []).find(x => x.modo === 'ptDefinido' && x.afeta === 'este' && x[i ? 'rBase' : 'pBase'] !== undefined);
   if (!s) return null;
   const q = s[i ? 'rBase' : 'pBase'], voce = o.ctrl ?? o.dono;
@@ -192,16 +192,16 @@ M.poder = (e, o) => {
 // ---- anexar (CR 301.5 Equipamento, 303.4 Aura, 701.3): o.anexo = {id, ts} do objeto a que está preso ----
 // Vale só enquanto aquele objeto (mesmo id e ts, CR 400.7) estiver no campo; o mover zera o anexo de quem muda de
 // zona e as ABE (704.5m/n, turno.ts) soltam o que ficou preso a nada.
-M.anexadoA = (e, o) => {
+M.anexadoA = (e: Estado, o: Obj) => {
   const a = o && o.anexo; if (!a) return null;
   const t = e.objs[a.id];
   return t && t.ts === a.ts && t.zona === 'campo' ? t : null;
 };
-M.anexosDe = (e, o) => e.campo.map(id => e.objs[id]).filter(x => presoA(e, x, o));
+M.anexosDe = (e: Estado, o: Obj) => e.campo.map(id => e.objs[id]).filter(x => presoA(e, x, o));
 // estáticas de regra de quem está preso a o ("equipped creature can't be blocked", Brotherhood Regalia; "enchanted
 // creature can't block"): [fonte, est] com afeta 'equipada' e o modo pedido. Pelo índice das estáticas (I.est), não
 // pelo campo inteiro: o combate pergunta isto por par bloqueador × atacante.
-M.estDaEquipada = (e, o, modo) => {
+M.estDaEquipada = (e: Estado, o: Obj, modo) => {
   const r: [any, any][] = [];
   for (const id of indice(e).est) {
     const F = e.objs[id]; if (!F || !F.anexo || !presoA(e, F, o)) continue;

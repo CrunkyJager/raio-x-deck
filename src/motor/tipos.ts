@@ -2,7 +2,7 @@
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
 export type Cor = 'W' | 'U' | 'B' | 'R' | 'G';
 export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
-export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora';   // 'fora': ficha ou cópia que deixou de existir
+export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora' | 'faseado';   // 'fora': ficha ou cópia que deixou de existir; 'faseado': 702.26
 
 /** objeto do jogo (carta, ficha, cópia na pilha, habilidade na pilha) */
 export interface Obj {
@@ -53,7 +53,10 @@ export interface Motor {
   lote<T>(fn: () => T): T;
   ganharVida(e: Estado, j: number, q: number): any;
   perderVida(e: Estado, j: number, q: number, opc?: any): any;
+  ehPortador(e: Estado, o: Obj): boolean;
   // estado/zonas.ts
+  tempDe(e: Estado, modo: string): { s: any; t: any }[];
+  porRegen(e: Estado, o: Obj): void;
   log(e: Estado, ...p: any[]): void;
   novoJogo(decks: any, cfg?: any): any;   // fica any até os testes tratarem e.perg nulo
   mover(e: Estado, id: number, zona: Zona, opc?: any): any;
@@ -64,6 +67,7 @@ export interface Motor {
   vivos(e: Estado): number[];
   comprar(e: Estado, j: number, qtd?: number, opc?: any): any;
   estContOk(s: any): boolean;
+  dragarDe(e: Estado, o: Obj): number;
   // estado/habilidades.ts
   kwDe(e: Estado, o: Obj): any[];
   atvDe(e: Estado, o: Obj): any[];

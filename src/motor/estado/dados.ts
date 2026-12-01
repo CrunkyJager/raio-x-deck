@@ -1,5 +1,5 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
 
 export let PARCIAL: { o: any; d: any } | null = null;
@@ -16,7 +16,7 @@ M.dadoDe = (e, o) => {
   }
   return dadoCampo(e, o);
 };
-function dadoCampo(e, o) {
+function dadoCampo(e: Estado, o: Obj) {
   let d = M.dadoBase(e, o);
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
@@ -88,7 +88,7 @@ function dadoCampo(e, o) {
 export let perdendo = 0;
 const PERDE_OK = s => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // com sub de terreno básico é camada 4 (Blood Moon, no misto)
 const temPerde = d => (d.est || []).some(PERDE_OK);
-function perdeTs(e, o, I): number {
+function perdeTs(e: Estado, o: Obj, I): number {
   let P = 0;
   const A = o.anim;
   if (A) for (const a of A) if (a.semHab && a.ts === o.ts && (!a.src || animFonteOk(e, a.src)) && (a.tE || 0) > P) P = a.tE || 1;
@@ -107,11 +107,11 @@ function perdeTs(e, o, I): number {
   } finally { perdendo--; }
   return P;
 }
-M.perdeTs = (e, o) => o.zona === 'campo' ? perdeTs(e, o, indice(e)) : 0;
+M.perdeTs = (e: Estado, o: Obj) => o.zona === 'campo' ? perdeTs(e, o, indice(e)) : 0;
 // rápido: sem nenhuma fonte de perda no campo nem o.anim, nem olha
-export const perdeu = (e, o) => o.zona === 'campo' && (!!o.anim || indice(e).ph.length > 0) && perdeTs(e, o, indice(e)) > 0;
+export const perdeu = (e: Estado, o: Obj) => o.zona === 'campo' && (!!o.anim || indice(e).ph.length > 0) && perdeTs(e, o, indice(e)) > 0;
 M.perdeuTudo = perdeu;
-export const presoA = (e, x, o) => { const a = x.anexo; return !!a && a.id === o.id && a.ts === o.ts && x.zona === 'campo'; };
+export const presoA = (e: Estado, x, o: Obj) => { const a = x.anexo; return !!a && a.id === o.id && a.ts === o.ts && x.zona === 'campo'; };
 export let lendoCamada = 0;
 // Índice do campo (por partida): quem tem gatilho (dadoDe.gat) e quem tem estática (dadoDe.est), na ordem do campo.
 // O mover e o criarFicha avisam quem entra e sai (M.campoEntra/M.campoSai); e.vCamada (transformar, trocar de
@@ -119,7 +119,7 @@ export let lendoCamada = 0;
 // refazia a varredura, e com milhares de Goblins do Krenko cada evento era O(campo) — O(n²) na partida.
 type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; l: [any, any][] | null; hab: boolean };
 const IDX = new WeakMap<any, Idx>();
-export function indice(e): Idx {
+export function indice(e: Estado): Idx {
   let I = IDX.get(e);
   if (I && I.v === (e.vCamada || 0) && I.n === e.campo.length) return I;
   I = { v: e.vCamada || 0, n: e.campo.length, pos: new Map(), seq: e.campo.length, gat: [], est: [], sb: [], tp: [], tf: [], cor: [], ph: [], l: null, hab: false };
@@ -134,8 +134,8 @@ M.indiceCampo = indice;
 /** chamados depois de o id entrar em / sair de e.campo (o objeto já com a face nova) */
 // quem entrou no campo neste turno, como era ao entrar (\"if another Human entered the battlefield under your control this turn\":
 // Éowyn, Shieldmaiden — vale mesmo se já saiu). Zera na virada do turno (turno.ts).
-M.registraEntrada = (e, o) => { const T = e.turno; if (!T.entraram || T.entraram.t !== T.n) T.entraram = { t: T.n, l: [] }; T.entraram.l.push({ ...o, marc: { ...o.marc } }); };
-M.campoEntra = (e, id) => {
+M.registraEntrada = (e: Estado, o: Obj) => { const T = e.turno; if (!T.entraram || T.entraram.t !== T.n) T.entraram = { t: T.n, l: [] }; T.entraram.l.push({ ...o, marc: { ...o.marc } }); };
+M.campoEntra = (e: Estado, id: number) => {
   const I = IDX.get(e); if (!I) return;
   if (I.v !== (e.vCamada || 0) || I.n + 1 !== e.campo.length) { IDX.delete(e); return; }
   let d; TRAVA.lendoTipo++; try { d = M.dadoDe(e, e.objs[id]); } finally { TRAVA.lendoTipo--; }
@@ -146,7 +146,7 @@ M.campoEntra = (e, id) => {
   if (d.est) { I.est.push(id); I.l = null; }
   if (d.subst) I.sb.push(id);
 };
-M.campoSai = (e, id) => {
+M.campoSai = (e: Estado, id: number) => {
   const I = IDX.get(e); if (!I) return;
   if (I.v !== (e.vCamada || 0) || I.n - 1 !== e.campo.length) { IDX.delete(e); return; }
   I.n--; I.pos.delete(id);
@@ -161,7 +161,7 @@ M.campoSai = (e, id) => {
 // The Wind Crystal (mult). Cada uma vale uma vez por evento (616.5); a ordem é de quem ganha (616.1): somas antes
 // dos dobros, que é a que dá mais. jog: de quem é o ganho, visto do controlador da fonte. Devolve o que ganhou.
 // "your opponents can't gain life" (est naoGanhaVida afeta cadaOponente: Archfiend of Despair; afeta voce: o próprio)
-M.semGanhoVida = (e, j) => indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
+M.semGanhoVida = (e: Estado, j: number) => indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
 M.ganharVida = (e, j, q) => {
   if (!(q > 0) || e.jogs[j].saiu || M.vidaFixa(e, j) || M.semGanhoVida(e, j)) return 0;
   let soma = 0, mult = 1;
@@ -216,18 +216,18 @@ const ptFiltroOk = s => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta =
 // (603.4, op 'velocidade'). P.velT = turno em que já disparou. A velocidade não some quando a permanente sai (é do jogador
 // até o fim do jogo, 702.179); "Max speed" = velocidade 4 (702.179e, 702.178a: 'maxspeed').
 const GAT_VEL = { ev: 'perdeVida', fx: [{ op: 'velocidade' }] };
-M.subirVelocidade = (e, j) => {
+M.subirVelocidade = (e: Estado, j: number) => {
   const a = e.turno && e.turno.ativo, P = e.jogs[a];
   if (a === undefined || a === j || !P || !P.vel || P.vel >= 4 || P.velT === e.turno.n) return;
   P.velT = e.turno.n;
   (e.pend || (e.pend = [])).push({ fonte: -1, ts: 0, ctrl: a, k: 'velocidade', g: GAT_VEL, n: 'Velocidade', face: null, ficha: null, lki: null, ev: { ev: 'perdeVida', j } });
 };
 // Start your engines! (702.179a): quem controla uma permanente com ela e não tem velocidade passa a ter 1 (é ABE, 704)
-M.ligarMotores = e => {
+M.ligarMotores = (e: Estado) => {
   for (const J of e.jogs) if (!J.saiu && !J.vel && M.lote(() => e.campo.some(id => e.objs[id].ctrl === J.i && M.temKw(e, e.objs[id], 'ligarMotores')))) { J.vel = 1; M.loteMesmo(e, false); M.log(e, J.nome, 'velocidade', 1); }
 };
 // quem no campo tem estática 'continuo' lida (sem isso, cada leitura de P/R ou palavra-chave varria o campo inteiro)
-export function fontesCont(e): Idx & { l: [any, any][] } {
+export function fontesCont(e: Estado): Idx & { l: [any, any][] } {
   const I = indice(e);
   if (I.l) return I as Idx & { l: [any, any][] };
   const l: [any, any][] = [];
@@ -242,7 +242,7 @@ export function fontesCont(e): Idx & { l: [any, any][] } {
 // já entra pelo fontesCont (e a condição esteEm o recusa lá).
 type Fora = { k: number; l: [number, any][] };
 const FORA = new WeakMap<any, Fora>();
-export function fontesFora(e): [any, any][] {
+export function fontesFora(e: Estado): [any, any][] {
   let F = FORA.get(e); if (!F) FORA.set(e, F = { k: 0, l: [] });
   for (; F.k < e.prox; F.k++) {
     const o = e.objs[F.k]; if (!o || o.hab) continue;
@@ -257,7 +257,7 @@ M.fontesFora = fontesFora;
 // Antes era t.ids.some a cada leitura: 74 efeitos de +1/+0 num turno, 319 Goblins cada, e cada P/R lido varria 23 mil
 // ids (fuzz semente 1039, 34 s).
 const IDS_T = new WeakMap<any, Set<string>>();
-M.tempTem = (t, o) => {
+M.tempTem = (t, o: Obj) => {
   if (!t.ids) return false;
   let S = IDS_T.get(t.ids); if (!S) IDS_T.set(t.ids, S = new Set(t.ids.map(x => x.id + ':' + x.ts)));
   return S.has(o.id + ':' + o.ts);
@@ -291,10 +291,10 @@ let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null, LO
 let LOTE_CK: Map<any, any> | null = null;
 // SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
 let SALVO: any = null, SALVO_OK: any = null;
-const chaveLote = e => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
-M.loteMesmo = (e, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
+const chaveLote = (e: Estado) => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
+M.loteMesmo = (e: Estado, ok) => { SALVO = null; SALVO_OK = ok ? chaveLote(e) : null; };
 // a ABE abriu um lote (loteMesmo true) e nada mudou desde então: segue com ele (a prioridade reusa as leituras da ABE)
-M.loteSegue = e => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
+M.loteSegue = (e: Estado) => { if (!SALVO_OK || SALVO_OK.e !== e) M.loteMesmo(e, true); };
 const salvoVale = () => { if (!SALVO || !SALVO_OK || SALVO.e !== SALVO_OK.e) return false; const k = chaveLote(SALVO_OK.e); return k.t === SALVO_OK.t && k.p === SALVO_OK.p && k.n === SALVO_OK.n && k.pl === SALVO_OK.pl; };
 M.lote = fn => {
   if (LOTE) return fn();
@@ -311,7 +311,7 @@ M.loteSo = fn => {
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = q => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
-function qtdCamada(e, s, q, F, ctx, o) {
+function qtdCamada(e: Estado, s, q, F: Obj, ctx: Ctx, o: Obj) {
   if (porObj(q)) ctx = { ...ctx, cadaObj: { id: o.id, ts: o.ts } };
   if (!LOTE || typeof q === 'number') return M.qtdEst(e, q, ctx);
   let m = LOTE.get(q); if (!m) LOTE.set(q, m = new Map());
@@ -320,7 +320,7 @@ function qtdCamada(e, s, q, F, ctx, o) {
   return v;
 }
 // lote: objetos que acabaram de sair do campo (LKI, CR 603.10a) — continuam valendo como fonte para quem olha para trás
-export function camadas(e, o, lote?: any[], soKw = false) {
+export function camadas(e: Estado, o: Obj, lote?: any[], soKw = false) {
   if (lendoCamada || o.zona !== 'campo') return NADA;
   if (LOTE_C && !(lote && lote.length) && !TRAVA.lendoTipo && !perdendo && !TRAVA.KW_PARC && !PARCIAL) {
     let c = LOTE_C.get(o);
@@ -338,7 +338,7 @@ export function camadas(e, o, lote?: any[], soKw = false) {
 // criatura que divide um tipo") lê o campo inteiro e, a cada kwDe de combate/gatilho, deixava a partida O(n²) no Krenko.
 // O resultado vale só para kw/kts/tira/gat/atv (p e r ficam 0) e não vai para o LOTE_C (no lote, usa o guardado se houver).
 let SO_KW = false;
-function camadas0(e, o, lote?: any[]) {
+function camadas0(e: Estado, o: Obj, lote?: any[]) {
   const FC = fontesCont(e), temp = e.temp || [];
   let fontes: [any, any][] = FC.l;
   const fora = fontesFora(e);
@@ -405,11 +405,11 @@ function camadas0(e, o, lote?: any[]) {
   } finally { lendoCamada--; }
 }
 M.camadas = camadas;
-const magiasT = (e, ctx) => { const j = ctx.ev && ctx.ev.ev === 'conjura' ? ctx.ev.j : ctx.voce, C = e.jogs[j] && e.jogs[j].conjT; return C && C.t === e.turno.n ? C.n : 0; };   // de quem conjurou (gatilho de conjura) ou de você
+const magiasT = (e: Estado, ctx: Ctx) => { const j = ctx.ev && ctx.ev.ev === 'conjura' ? ctx.ev.j : ctx.voce, C = e.jogs[j] && e.jogs[j].conjT; return C && C.t === e.turno.n ? C.n : 0; };   // de quem conjurou (gatilho de conjura) ou de você
 M.magiasT = magiasT;
 // cores entre os objetos (CR 105.2: incolor não é cor)
-M.coresEntre = (e, os) => CORES.filter(c => os.some(o => (M.dadoDe(e, o).cores || '').includes(c)));
-M.qtdEst = (e, q0, ctx) => {
+M.coresEntre = (e: Estado, os) => CORES.filter(c => os.some(o => (M.dadoDe(e, o).cores || '').includes(c)));
+M.qtdEst = (e: Estado, q0, ctx: Ctx) => {
   const q = M.qn(q0);
   if (typeof q === 'number') return q;
   return M.contaOk(q.conta, 'efeito') ? M.qtdConta(e, q, ctx) : (q.soma || 0);

@@ -1,5 +1,5 @@
 // src/motor/estado/base.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj } from '../nucleo';
 
 export const CORES = ['W', 'U', 'B', 'R', 'G'];
 export const ZONAS_JOG = ['grimorio', 'mao', 'cemiterio', 'exilio', 'comando'];
@@ -31,7 +31,7 @@ M.viradaBaixo = o => !!o && !!o.faceBaixo && (o.zona === 'campo' || o.zona === '
 M.dadoBase = (e, o) => o.faceBaixo && (o.zona === 'campo' || o.zona === 'pilha') ? M.dadoVirada(o) : o.ficha ? o.ficha : o.clone ? o.clone : o.face == null ? M.carta(o.n) : o.fundidaCom && o.zona === 'campo' ? dadoFundida(e, o) : M.dadoFace(M.carta(o.n), o.face);
 // fundida (meld, 712.8g): o valor de mana é a soma dos das frentes das duas cartas (a face de trás não tem custo)
 const FUNDIDA = new Map<string, any>();
-const dadoFundida = (e, o) => {
+const dadoFundida = (e: Estado, o: Obj) => {
   const d = M.dadoFace(M.carta(o.n), o.face), P = e.objs[o.fundidaCom.id]; if (!P) return d;
   const k = o.n + '\u0000' + P.n + '\u0000' + o.face;
   let r = FUNDIDA.get(k); if (!r) FUNDIDA.set(k, (r = { ...d, vm: (M.carta(o.n).vm || 0) + (M.carta(P.n).vm || 0) }));
@@ -129,10 +129,10 @@ const ANEL_GAT = [
   { ev: 'ataca', quem: { este: true }, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }, { op: 'descartar', quem: 'voce', qtd: 1 }], _anel: 2 },
   { ev: 'dano', combate: true, aJogador: true, quem: { este: true }, fx: [{ op: 'perderVida', quem: 'cadaOponente', qtd: 3 }], _anel: 4 }];
 const ANEL_GATS = [0, 1, 2, 3, 4].map(n => ANEL_GAT.filter(g => g._anel <= n));
-M.gatAnel = (e, o) => M.ehPortador(e, o) ? ANEL_GATS[Math.min(4, e.jogs[o.ctrl].anel.n)] : NADA.atv;
+M.gatAnel = (e: Estado, o: Obj) => M.ehPortador(e, o) ? ANEL_GATS[Math.min(4, e.jogs[o.ctrl].anel.n)] : NADA.atv;
 M.ehClasse = d => (d.kw || []).some(x => x.k === 'classe');
 // animar enquantoNoCampo: vale enquanto a fonte (mesmo objeto, ts) está no campo sob o mesmo controlador (611.2b)
-export const animFonteOk = (e, s) => { const F = e.objs[s.id]; return !!F && F.zona === 'campo' && F.ts === s.ts && (s.ctrl === undefined || F.ctrl === s.ctrl); };   // sem ctrl: "enquanto esta permanecer no campo" (Tidebinder)
+export const animFonteOk = (e: Estado, s) => { const F = e.objs[s.id]; return !!F && F.zona === 'campo' && F.ts === s.ts && (s.ctrl === undefined || F.ctrl === s.ctrl); };   // sem ctrl: "enquanto esta permanecer no campo" (Tidebinder)
 // troca de texto (CR 612, camada 3 = 613.1c): o.texto [{ts, de, para}] troca a palavra de tipo de criatura em todo o
 // dado (linha de tipo e texto: sub, filtros, fichas criadas); o nome não muda. Guardado por dado + troca (WeakMap)
 const TEXTO = new WeakMap<object, Map<string, any>>();
@@ -146,7 +146,7 @@ export const comTexto = (d, de, para) => {
   m.set(k, r); return r;
 };
 /** tipos de criatura que aparecem no texto ou na linha de tipo do objeto (opções do "replacing all instances of one creature type") */
-M.tiposNoTexto = (e, o) => {
+M.tiposNoTexto = (e: Estado, o: Obj) => {
   const tipos = new Set<string>();
   for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const t of M.dadoDe(e, x).sub || []) if (!SUB_NAO_CRIAT_TODOS.has(t)) tipos.add(t);
   const d = M.dadoDe(e, o), achados = new Map<string, number>();
@@ -214,21 +214,21 @@ M.dadoFace = (c, face) => {
   m.set(face, d);
   return d;
 };
-M.formaDe = (e, o) => (o.ficha ? null : M.carta(o.n).forma) || null;
+M.formaDe = (e: Estado, o: Obj) => (o.ficha ? null : M.carta(o.n).forma) || null;
 // Room (709.5): carta dividida com uma linha de tipo só (subtipo Room). No campo cada metade (porta) está trancada ou
 // destrancada (o.portas {e, d}); a face lida é a das portas destrancadas: 'esq', 0 (direita), 'portas' (as duas) ou 'trancada'.
 M.ehRoom = c => !!c && c.forma === 'split' && !!c.faces && (c.sub || []).includes('Room');
 M.facePortas = P => P.e && P.d ? 'portas' : P.e ? 'esq' : P.d ? 0 : 'trancada';
 
 // ---- sorteio determinístico (mulberry32; o estado guarda a semente, clone repete a sorte) ----
-M.aleat = e => {
+M.aleat = (e: Estado) => {
   let t = (e.rng = (e.rng + 0x6D2B79F5) >>> 0);
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 export const NADA = { p: 0, r: 0, kw: [] as any[], gat: [] as any[], atv: [] as any[] };
-export function afeta(e, F, s, o, ctx) {
+export function afeta(e: Estado, F: Obj, s, o: Obj, ctx: Ctx) {
   if (s.afeta === 'este') return o.id === F.id && o.ts === F.ts;
   if (s.afeta === 'equipada') return !!F.anexo && F.anexo.id === o.id && F.anexo.ts === o.ts;
   return M.bate(e, o, { zona: 'campo', ...s.afeta }, ctx);
