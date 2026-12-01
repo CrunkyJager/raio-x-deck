@@ -19,7 +19,7 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - **total T65: no banco 90 / motor joga 70**
 
 ## Como continuar (estado 01/12 18:35)
-- Próximo: lote 10 = fila 91–100. Lote 9 feito; agora: rebase na origin/main (v0.90.0, T64 renomeou partida-nova→partida, lacunas-novo→lacunas, mesa-nova→mesa) e corrigir os nomes no .adepto/BRIEF.md. Ramo rebaseado em origin/main (v0.89.0, lotes 1–6 juntos pelo FARSEER). Lote 7 ainda não avisado; avisar o FARSEER depois do lote 9. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
+- Próximo: lote 10 = fila 91–100. Lote 9 feito e ramo rebaseado na origin/main v0.90.0 (nomes da T64: partida.mjs, lacunas.mjs, mesa.mjs; BRIEF corrigido). Lotes 1–6 já juntos pelo FARSEER (v0.89.0); lotes 7–9 avisados em 01/12 ~19h. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
 - Ferramentas em `.adepto/` (grava.py, deck.py, lotes/lN.py; fora do git): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
 - Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
 - "motor joga" = inteira na cobertura E sem `falta`.
