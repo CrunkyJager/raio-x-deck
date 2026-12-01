@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.0 — 01/12/2026 · Mesa no desenho do Felipe + Dark Ritual e mana
+Testes: check 0 erros · Vitest 793 passaram · mesa-nova 7 --humano --x1: refeito igual, os dois PCs IGUAIS · navegador: deck Swamp + Dark Ritual — um clique no Ritual dá Reserva BBB (⚡4), Phyrexian Rager acende e Gray Merchant (5) fica apagado; print da mesa de 4 em 1366×768.
+- Cada lado da mesa segue o desenho do Felipe: criaturas no espaço grande, sagas/artefatos/encantamentos ao lado, terrenos numa faixa larga como cartinhas (×N, "2 livres"), deck/cemitério/exílio e comando na lateral. Quem está em cima da mesa fica espelhado: as criaturas ficam viradas para o centro.
+- Dark Ritual (adepto MANA): a sua mágica, sem resposta de ninguém, resolve no clique. Antes ela ficava na pilha e era preciso clicar "Passar", que parecia passar a vez. Ainda dá para responder quando um oponente joga algo; o que se perde é segurar a prioridade sobre a própria mágica.
+- Gerar mana na mão: os botões mandavam um número inválido e não faziam nada. Agora funcionam e ficam guardados em "mais ▾", já que o pagamento é automático. Os de mana com custo/escolha (altar, Krark-Clan…) passam a aparecer.
+
 ## v0.83.2 — 01/12/2026 · Conserto urgente: Mesa ao vivo voltou a rodar
 Testes: mesa-nova --humano --x1 nas sementes 1–24: a v0.83.1 falhava em todas ("reading 'zona'"); com o conserto, nenhuma falha de zona.
 - A v0.83.1 lia o comandante na zona de comando sem conferir se o objeto ainda existia; quando ele mudava de zona, a partida parava com "O motor falhou". Agora confere, como o resto do código já fazia.
