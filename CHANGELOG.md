@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.94.0 — 01/12/2026 · T62 pedaços 4–6: tipos no motor
+Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 4.046 → 3.438.
+- Pedaço 4: mana.ts e pilha/ com tipo; tipo `Responder` (o ask da pilha) em tipos.ts, usado em pilha, escolher e pagar (4.046 → 3.660).
+- Pedaço 5: combate.ts e gatilhos.ts (3.660 → 3.581).
+- Pedaço 6: turno, agentes e masmorras (3.581 → 3.438).
+- 16 cabeçalhos ficaram sem anotação por passarem de 160 caracteres (lucas-b3).
+
 ## v0.93.0 — 01/12/2026 · T62 pedaços 1–3: tipos no motor
 Testes: check 0 erros · Vitest igual · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - `tsc -p src/motor --noImplicitAny` | TS7: 5.094 → 4.046 (a base real era 5.094, não os 4.898 da auditoria; 2.025 vêm de testes/casos.test.ts).
