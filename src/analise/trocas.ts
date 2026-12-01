@@ -220,7 +220,7 @@ export function montarTrocas(analise: Analise) {
 }
 
 /** a ideia do deck (EDHREC dos temas, chips ligados) e os limites que a pessoa pediu: bracket alvo, teto por carta e do deck */
-function prepararIdeia(analise: Analise) {
+export function prepararIdeia(analise: Analise) {
   analise._concOn = null;
   analise.edh = edhIdeia(temasTroca(analise), analise.ident, analise.tribe && analise.tribe![0]);
   if (analise.edh.carrega) analise.edh.carrega.then(() => { est.aoEdhChegar(analise); });
@@ -231,7 +231,7 @@ function prepararIdeia(analise: Analise) {
 }
 
 /** o estado que as etapas dividem: trocas aceitas, quem já sai/entra, a conta de cada função, o preço e as game changers do deck */
-class Montagem {
+export class Montagem {
   readonly trocas: Troca[] = [];
   readonly travadas: Set<string>;
   readonly saem: Set<string>;
@@ -328,10 +328,9 @@ class Montagem {
   }
 }
 
-// TODO (herdado, revisão do lucas-b3 01/12): teste, bracket menor e bracket maior mexem na conta mesmo quando aceitar() devolve
-// false (lista cheia ou veto do juiz); só o preço olha o retorno. A T61 parte 2 só reorganiza: o conserto muda o resultado.
+// T67: troca recusada (aceitar() devolve false) não mexe na conta: cada etapa só desconta/conta depois de aceita.
 /** cartas que você quer testar entrando: cada uma vira uma troca */
-function trocasDeTeste(m: Montagem) {
+export function trocasDeTeste(m: Montagem) {
   const analise = m.analise;
   const noDeck = new Set(analise.uniq.map((c: Carta) => c.name).concat(analise.cmds.map((c: Carta) => c.name)));
   for (const nome of resolveNames(est.conc.test).ok) {
@@ -339,7 +338,7 @@ function trocasDeTeste(m: Montagem) {
     if (!carta.ci.split('').every(x => !x || analise.ident.has(x))) { (analise._testBad = analise._testBad || []).push(nome); continue; }
     const corte = m.escolherSobra() || m.escolherCorteComum(); if (!corte) break;
     const funcoes = roleNames(carta);
-    m.aceitar({ goal: 'Seu teste', out: corte.c.name, inn: nome, whyOut: corte.why, whyIn: `Você pediu para testar. ${funcoes.length ? 'Ela traz ' + listPt(funcoes.map(x => x.toLowerCase())) + '.' : ''}${conceptFit(analise, carta) ? ' Encaixa na ideia do deck.' : ''}`, alts: [] as any[], altsOut: m.outrosCortes().filter(x => x !== corte.c.name).slice(0, 4) });
+    if (!m.aceitar({ goal: 'Seu teste', out: corte.c.name, inn: nome, whyOut: corte.why, whyIn: `Você pediu para testar. ${funcoes.length ? 'Ela traz ' + listPt(funcoes.map(x => x.toLowerCase())) + '.' : ''}${conceptFit(analise, carta) ? ' Encaixa na ideia do deck.' : ''}`, alts: [] as any[], altsOut: m.outrosCortes().filter(x => x !== corte.c.name).slice(0, 4) })) break;   // lista cheia
     m.descontarCorte(corte);
     m.contarEntrada(carta);
   }
@@ -362,19 +361,19 @@ function foraDoBracket(m: Montagem): [Carta, string][] {
 }
 
 /** 0a) bracket alvo menor: sai o que o bracket não permite, entra carta da mesma função */
-function trocasDeBracketMenor(m: Montagem) {
+export function trocasDeBracketMenor(m: Montagem) {
   const analise = m.analise;
   for (const [c, why] of foraDoBracket(m)) {
     if (m.saem.has(c.name)) continue;
     const sub = m.substituta(c, (x: Carta) => !isLand(x) && (!isTutor(x) || analise._tgt >= 3)); if (!sub) continue;
     const opcoes = sub.k ? m.opcoesDaFuncao(sub.k) : m.opcoesDoTema;
-    m.aceitar({ goal: 'Nível de poder', out: c.name, inn: sub.add.c.name, whyOut: why, whyIn: `Cobre ${textoFuncao(sub.k)} sem passar do Bracket ${analise._tgt}${sub.add.c.usd ? `, por ${brlTxt(sub.add.c.usd)}` : ''}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== sub.add.c.name && m.cabe(x.c, c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
+    if (!m.aceitar({ goal: 'Nível de poder', out: c.name, inn: sub.add.c.name, whyOut: why, whyIn: `Cobre ${textoFuncao(sub.k)} sem passar do Bracket ${analise._tgt}${sub.add.c.usd ? `, por ${brlTxt(sub.add.c.usd)}` : ''}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== sub.add.c.name && m.cabe(x.c, c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] })) continue;
     m.contarEntrada(sub.add.c); m.descontarCarta(c);
   }
 }
 
 /** 0b) bracket alvo maior: entram game changers das suas cores, até o limite do bracket */
-function trocasDeBracketMaior(m: Montagem) {
+export function trocasDeBracketMaior(m: Montagem) {
   const analise = m.analise;
   if (!(est.conc.br && analise._tgt > analise.bracket && analise._gcOk)) return;
   const quer = Math.min(analise._gcMax - m.gameChangers, analise._tgt >= 4 ? 4 : 3);
@@ -383,7 +382,7 @@ function trocasDeBracketMaior(m: Montagem) {
     const corte = m.escolherSobra() || m.escolherCorteComum(); if (!corte) break;
     const entra = opcoes.find(x => !m.entram.has(x.c.name) && m.cabe(x.c, corte.c)); if (!entra) break;
     const funcoes = roleNames(entra.c);
-    m.aceitar({ goal: 'Nível de poder', out: corte.c.name, inn: entra.c.name, whyOut: corte.why, whyIn: `É uma das "game changers" mais jogadas nas suas cores${funcoes.length ? ` (${listPt(funcoes.map(x => x.toLowerCase()))})` : ''}: o tipo de carta que leva o deck ao Bracket ${analise._tgt}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== entra.c.name && m.cabe(x.c, corte.c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
+    if (!m.aceitar({ goal: 'Nível de poder', out: corte.c.name, inn: entra.c.name, whyOut: corte.why, whyIn: `É uma das "game changers" mais jogadas nas suas cores${funcoes.length ? ` (${listPt(funcoes.map(x => x.toLowerCase()))})` : ''}: o tipo de carta que leva o deck ao Bracket ${analise._tgt}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== entra.c.name && m.cabe(x.c, corte.c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] })) break;
     m.descontarCorte(corte);
     m.contarEntrada(entra.c);
   }

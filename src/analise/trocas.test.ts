@@ -1,0 +1,68 @@
+// T67: troca recusada (lista cheia ou veto do juiz) não pode mexer na conta das funções nem nas game changers.
+// Antes, "Seu teste" e "Nível de poder" (bracket menor e maior) descontavam a carta que sairia e contavam a que entraria
+// mesmo quando aceitar() devolvia false; as etapas seguintes partiam de uma conta que não batia com as trocas aceitas.
+// @vitest-environment node
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const RAIZ = path.resolve(__dirname, '..', '..');
+const g = globalThis as any;
+let analisar: (t: string) => any, trocas: any, cartas: any, est: any;
+
+beforeAll(async () => {
+  g.window = g;
+  for (const f of ['cards-db.js', 'sinergia-db.js', 'papeis-ia.js', 'exemplos.js'])
+    vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { filename: f });
+  ({ analisar } = await import('./analisa'));
+  trocas = await import('./trocas');
+  cartas = await import('./cartas');
+  ({ est } = await import('./estado'));
+}, 120000);
+
+const CONC_VAZIO = { text: '', man: {}, mode: 'seguir', lock: '', test: '', br: '', teto: '', tetoCarta: '' };
+afterEach(() => Object.assign(est.conc, CONC_VAZIO));
+
+/** n cartas das cores do deck, fora dele, das mais jogadas: viram a lista "quero testar" */
+function cartasParaTestar(A: any, n: number) {
+  const noDeck = new Set(A.uniq.map((c: any) => c.name).concat(A.cmds.map((c: any) => c.name)));
+  return Object.keys(cartas.DB.cards).map(nome => cartas.C(nome)).filter((c: any) => c && c.r && !c.ban && !noDeck.has(c.name)
+    && !cartas.isLand(c) && c.ci.split('').every((x: string) => !x || A.ident.has(x))).sort((a: any, b: any) => a.r - b.r).slice(0, n).map((c: any) => c.name);
+}
+
+/** monta só a etapa do teste com esta lista e devolve a montagem */
+function soTeste(lista: string, lista2: string[]) {
+  Object.assign(est.conc, CONC_VAZIO, { test: lista2.join('\n') });
+  const A = analisar(lista); trocas.prepararIdeia(A);
+  const m = new trocas.Montagem(A); trocas.trocasDeTeste(m);
+  return m;
+}
+
+describe('troca recusada não mexe na conta (T67)', () => {
+  it('teste com mais cartas que a lista aceita: a conta é a mesma de testar só as aceitas', () => {
+    const deck = g.EXEMPLOS['Krenko, Mob Boss'];
+    const pedidas = cartasParaTestar(analisar(deck), 30);
+    const longa = soTeste(deck, pedidas);
+    expect(longa.trocas.length).toBe(longa.maximo);   // a lista encheu: houve recusa
+    const aceitas = longa.trocas.map((t: any) => t.inn);
+    expect(aceitas.length).toBeLessThan(pedidas.length);
+    const curta = soTeste(deck, aceitas);
+    expect(curta.trocas).toEqual(longa.trocas);
+    expect(longa.conta).toEqual(curta.conta);
+  });
+
+  it('bracket menor e maior com a lista cheia: nada muda na conta nem nas game changers', () => {
+    for (const [deck, br] of [['Edgar Markov', '1'], ['Krenko, Mob Boss', '4'], ['Lathril, Blade of the Elves', '1'], ['Stangg, Echo Warrior', '4']]) {
+      const lista = g.EXEMPLOS[deck];
+      const m = soTeste(lista, cartasParaTestar(analisar(lista), 30));
+      m.maximo = m.trocas.length;   // lista cheia: daqui em diante toda troca é recusada
+      est.conc.br = br; trocas.prepararIdeia(m.analise);
+      const conta = { ...m.conta }, gcs = m.gameChangers, n = m.trocas.length;
+      trocas.trocasDeBracketMenor(m); trocas.trocasDeBracketMaior(m);
+      expect(m.trocas.length, deck).toBe(n);
+      expect(m.conta, deck).toEqual(conta);
+      expect(m.gameChangers, deck).toBe(gcs);
+    }
+  });
+});
