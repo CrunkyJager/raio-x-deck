@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.6 — 01/12/2026 · auditoria no roadmap
+- Roadmap: T60 testes da análise e das trocas → T61 separar o analise.ts → T62 tipos do motor (próximos); T63 globais/funções gigantes e T64 limpezas rápidas (backlog). Fonte: auditoria externa de 01/12.
+- Conserto: aspas em 'pegou' (T46) quebravam o script do roadmap.html; o Kanban do site estava vazio.
+
 ## v0.84.5 — 01/12/2026 · site deixa de publicar o planejamento interno
 Testes: build ok; dist/planejamento só com roadmap.html.
 - Auditoria externa (01/12): o build copiava planejamento/ inteiro (diário, decisões, CONTINUAR, adeptos) para o site. Agora vai só planejamento/roadmap.html.
