@@ -1160,7 +1160,7 @@ function triangula(A: Analise, ctx: Dic) {
   const aplica = (sai: Carta, entra: Carta | null) => { const es = efDe(sai), ee = efDe(entra!); for (const k in es) if (listas[k]) tira(listas[k], es[k]); for (const k in ee) if (listas[k]) listas[k].push(ee[k]); };
   // quem pode sair: não-terrenos (menos travadas e já usadas) e, se sobra terreno, o terreno que menos falta faz
   const saiC = () => {
-    const nl = A.uniq.filter((c: Carta) => !isLand(c) && !ctx.usedOut.has(c.name) && !(ctx.LOCK && ctx.LOCK.has(c.name))).map((c: Carta) => ({ c, ...ganho(c, null) })).sort((a, b) => b.g - a.g).slice(0, 18);
+    const nl = A.uniq.filter((c: Carta) => !isLand(c) && !ctx.usedOut.has(c.name) && !(ctx.LOCK && ctx.LOCK.has(c.name)) && !(ctx.fica && ctx.fica.has(c.name))).map((c: Carta) => ({ c, ...ganho(c, null) })).sort((a, b) => b.g - a.g).slice(0, 18);
     const lr = refs.find(r => r.k === 'lands');
     if (lr) { const terra = ctx.terraQueSai(); if (terra) nl.push({ c: terra, ...ganho(terra, null) }); }
     return nl;
@@ -1236,7 +1236,7 @@ function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
   if (A.edh) s += 40 - 70 * edhNota(A.edh, c); // com o EDHREC: fica o que tem sinergia com a ideia ou é muito jogado nessas cores (antes: popularidade geral)
   else s += 25 - 22 * Math.max(efMax(A, c), efPlano(A, c)); // sem dados de fora: fica o que é efetivo na função (antes: popularidade)
   s -= 7 * real.length;
-  if (c.gc) s += A._gcOk ? -30 : 40;
+  if (c.gc) s += A.gc.length > A._gcMax ? 40 : -30; // game changer só é candidata quando o deck passa do limite do bracket (antes: no limite já saía)
   if (A._capCard < Infinity && (c.usd || 0) > A._capCard) s += 40; // acima do teto por carta: candidata a sair
   if (A.avgMV > 3.6 && c.v >= 5) s += 4 * (c.v - 4);
   s -= 18 * valorPlano(A, c).v; // serve ao plano do comandante: fica
@@ -1431,7 +1431,9 @@ function buildSwaps(A: Analise) {
     const basics = A.uniq.filter((c: Carta) => /Basic Land/.test(c.t) && !usedOut.has(c.name)).sort((a, b) => sur(b.pm.replace(/[^WUBRG]/g, '')[0]) - sur(a.pm.replace(/[^WUBRG]/g, '')[0]));
     return tapped[0] || basics[0] || null;
   };
-  const tri = triangula(A, { max: 10, usedOut, usedIn, LOCK, cabe, terraQueSai, aceita: (b: Dic) => { const t = textoTri(A, b); return push({ goal: t.goal, out: b.sai.name, inn: b.entra.name, whyOut: t.whyOut, whyIn: t.whyIn, alts: b.alts, altsOut: b.altsOut, ganho: b.g }); } });
+  // T60: a triangulação respeita a mesma regra de "não sai" das outras trocas (tutor, combo, game changer dentro do limite, função no mínimo)
+  const fica = new Set(cutsAll.filter(x => x.s <= -20).map(x => x.c.name));
+  const tri = triangula(A, { max: 10, usedOut, usedIn, LOCK, fica, cabe, terraQueSai, aceita: (b: Dic) => { const t = textoTri(A, b); return push({ goal: t.goal, out: b.sai.name, inn: b.entra.name, whyOut: t.whyOut, whyIn: t.whyIn, alts: b.alts, altsOut: b.altsOut, ganho: b.g }); } });
   for (const b of tri) { if (isLand(b.sai)) cnt.lands--; else realRoles(b.sai).forEach(k => cnt[k]--); realRoles(b.entra).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; }); }
   A._tri = tri.length;
 

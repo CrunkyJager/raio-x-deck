@@ -69,16 +69,18 @@ describe('não pode sair (T60)', () => {
   });
 });
 
-// falha conhecida (01/12, depois do conserto de tribo): a fila de corte chega a staples. Quando o corte for consertado,
-// o it.fails passa a falhar: aí vira it normal.
-describe('não pode sair — falha conhecida (T60)', () => {
+// cartas fortes fora do corte (T60 parte 2): tutor, game changer dentro do limite do bracket. Antes saíam pela triangulação,
+// que não olhava a regra de "não sai" das outras trocas
+describe('não pode sair — cartas fortes (T60)', () => {
   const calib = (k: string) => calibra[k].lista;
   const CASOS: [string, () => string, string][] = [
     ['Edgar Markov', () => g.EXEMPLOS['Edgar Markov'], 'Vampiric Tutor'],
     ['Edgar Markov', () => g.EXEMPLOS['Edgar Markov'], 'Demonic Tutor'],
     ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), "Teferi's Protection"],
+    ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), 'Cyclonic Rift'],
+    ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), 'Rhystic Study'],
   ];
-  it.fails.each(CASOS)('%s não tira %s', (_n, lista, carta) => {
+  it.each(CASOS)('%s não tira %s', (_n, lista, carta) => {
     expect(resumo(lista()).saem).not.toContain(carta);
   });
 });

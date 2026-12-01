@@ -11,9 +11,9 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Vampiric Tutor → Erebos, Bleak-Hearted",
-    "Damn → Lorehold Command",
-    "Demonic Tutor → Bounty Board",
+    "Damn → Erebos, Bleak-Hearted",
+    "Anointed Procession → Lorehold Command",
+    "New Blood → Bounty Board",
   ],
 }
 `;
@@ -30,8 +30,8 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Oketra's Monument",
-    "Boggart Shenanigans → Glaring Fleshraker",
-    "Goblin War Strike → Sword of Fire and Ice",
+    "Goblin War Strike → Glaring Fleshraker",
+    "Sting, the Glinting Dagger → Sword of Fire and Ice",
   ],
 }
 `;
@@ -67,7 +67,7 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "trocas": [
     "Goblin Anarchomancer → Sword of Fire and Ice",
     "Cultivate → Bilbo's Ring",
-    "Heroic Intervention → Ordeal of Purphoros",
+    "Decimate → Ordeal of Purphoros",
   ],
 }
 `;
@@ -83,9 +83,9 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Arcane Signet → Killian, Decisive Mentor",
-    "Extinguish All Hope → Chains of Custody",
-    "Sol Ring → Athreos, God of Passage",
+    "Extinguish All Hope → Killian, Decisive Mentor",
+    "Composer of Spring → Chains of Custody",
+    "Battle at the Helvault → Hardlight Containment",
   ],
 }
 `;
@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Clever Concealment → Sword of Fire and Ice",
-    "Austere Command → Danitha, Sword of Hope",
-    "Heroic Intervention → Starfleet Communicator",
+    "Austere Command → Sword of Fire and Ice",
+    "Professor Hojo → Danitha, Sword of Hope",
+    "Darksteel Plate → Starfleet Communicator",
   ],
 }
 `;
@@ -191,8 +191,8 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Boros Charm → Kirk, Commanding Officer",
-    "Akroma's Will → Sunset Strikemaster",
+    "Akroma's Will → Kirk, Commanding Officer",
+    "Flawless Maneuver → Sunset Strikemaster",
     "Taunt from the Rampart → Prowl, Stoic Strategist // Prowl, Pursuit Vehicle",
   ],
 }
@@ -228,8 +228,8 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "total": 100,
   "trocas": [
     "Flare of Fortitude → Bounty Board",
-    "Teferi's Protection → Phial of Galadriel",
-    "Land Tax → Oketra's Monument",
+    "Land Tax → Phial of Galadriel",
+    "Lightning Greaves → Oketra's Monument",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Aetherize → Cankerbloom",
     "Bident of Thassa → Staff of Compleation",
-    "Merrow Commerce → Bow of Nylea",
+    "Bygone Marvels → Bow of Nylea",
   ],
 }
 `;
@@ -281,7 +281,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Cyclonic Rift → Firemind's Research",
+    "Vandalblast → Firemind's Research",
     "Panharmonicon → Archmage Emeritus",
     "Counterspell → Lyra, Tolarian Archangel",
   ],
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → The Beast, Deathless Prince",
+    "Flawless Maneuver → The Beast, Deathless Prince",
     "Archfiend of Depravity → Akiri, Fearless Voyager",
-    "Swiftfoot Boots → Memnarch, the Warden",
+    "Deflecting Swat → Memnarch, the Warden",
   ],
 }
 `;
@@ -373,7 +373,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "trocas": [
     "Risen Reef → Flubs, the Fool",
     "Arcane Signet → Dragonback Assault",
-    "Sol Ring → Horn of Greed",
+    "Explore → Horn of Greed",
   ],
 }
 `;
@@ -462,8 +462,8 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
-    "Teferi's Protection → Eumidian Wastewaker",
-    "Root Sliver → Yarus, Roar of the Old Gods",
+    "Constricting Sliver → Eumidian Wastewaker",
+    "Crypt Sliver → Yarus, Roar of the Old Gods",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Solemn Simulacrum → Urza's Miter",
-    "One with the Machine → Scrap Trawler",
-    "Emergency Regeneration → Ultimo, Civilization's End",
+    "One with the Machine → Urza's Miter",
+    "Foundry Inspector → Ultimo, Civilization's End",
+    "Emergency Regeneration → Scrap Trawler",
   ],
 }
 `;
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Cemetery Prowler → Generous Patron",
-    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Arcane Signet → Exemplar of Light",
+    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
+    "Anara, Wolvid Familiar → Exemplar of Light",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Font of Mythos → Firemind's Research",
     "Teferi's Puzzle Box → Marjhan",
-    "Lightning Greaves → Pink Horror",
+    "Shared Animosity → Pink Horror",
   ],
 }
 `;

@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.85.1 — 01/12/2026 · T60 parte 2: cartas fortes fora do corte
+Testes: Vitest 839 (0 falhas conhecidas) · check 0 erros · 15 dos 34 decks mudaram as 3 primeiras trocas.
+- Vampiric/Demonic Tutor (Edgar), Teferi's Protection, Cyclonic Rift e Rhystic Study (slivers), Sol Ring e Arcane Signet saíam como troca. Causa: a triangulação (troca falta × sobra) não olhava a regra de "não sai" das outras trocas (tutor, combo, função no mínimo). Agora olha.
+- Game changer só é candidata a sair quando o deck passa do limite do bracket; no limite (3 de 3 no Bracket 3) ela fica.
+
 ## v0.85.0 — 01/12/2026 · T60 parte 1: testes da análise e das trocas; tribo genérica não sai mais
 Testes: Vitest 834 + 3 falhas conhecidas (it.fails) · check 0 erros · src/analise/analise.test.ts fixa comandante, contagem, terrenos, custo médio, bracket e as 3 primeiras trocas de 34 decks (4 exemplos + 30 do banco de calibração).
 - Auditoria externa: Coat of Arms (Krenko) e Shared Animosity (Edgar) saíam como 1ª troca com nota 0,00. Causa: o sinergia-db só marca tribo quando a carta cita o tipo. Agora o perfil do banco próprio marca `triboQualquer` (tipoEmComum / tipo escolhido) e isso conta como sinergia com a tribo, puxa para o comandante de tribo e soma no plano como um Overrun.
