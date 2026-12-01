@@ -1,0 +1,46 @@
+// src/motor/testes/tamanho.test.ts — trava de TAMANHO do motor (Felipe 01/12/2026: "não ficar um código gigante e pesado").
+// Meta (src/motor/MAPA.md): arquivo até ~400 linhas, linha até 160 caracteres. Os arquivos antigos ainda passam disso;
+// a base abaixo é o máximo de hoje e só pode DESCER (catraca). Arquivo novo já nasce dentro da meta.
+// Ao diminuir um arquivo, baixe o número dele aqui (o teste avisa quando a base ficou folgada).
+import { test } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const MAX_LINHAS = 400, MAX_COL = 160;
+// [linhas, linhas acima de 160 caracteres] — base de 01/12/2026; só pode descer
+const BASE: Record<string, [number, number]> = {
+  'agentes.ts': [495, 41],
+  'combate.ts': [460, 22],
+  'contagem.ts': [222, 42],
+  'efeitos.ts': [2017, 238],
+  'estado.ts': [1809, 182],
+  'gatilhos.ts': [547, 73],
+  'mana.ts': [446, 19],
+  'masmorras.ts': [326, 23],
+  'pilha.ts': [1612, 188],
+  'turno.ts': [386, 23],
+};
+
+function arquivos(d: string): string[] {
+  return fs.readdirSync(d, { withFileTypes: true }).flatMap(x => {
+    const p = path.join(d, x.name);
+    if (x.isDirectory()) return x.name === 'testes' ? [] : arquivos(p);
+    return x.name.endsWith('.ts') ? [p] : [];
+  });
+}
+
+test('tamanho: arquivos e linhas do motor não crescem', () => {
+  const ruins: string[] = [], folgas: string[] = [];
+  for (const p of arquivos(DIR)) {
+    const nome = path.relative(DIR, p);
+    const ls = fs.readFileSync(p, 'utf8').split('\n');
+    const longas = ls.filter(l => l.length > MAX_COL).length;
+    const [maxL, maxC] = BASE[nome] || [MAX_LINHAS, 0];
+    if (ls.length > maxL) ruins.push(`${nome}: ${ls.length} linhas (teto ${maxL})`);
+    if (longas > maxC) ruins.push(`${nome}: ${longas} linhas com mais de ${MAX_COL} caracteres (teto ${maxC})`);
+    if (BASE[nome] && (ls.length < maxL - 20 || longas < maxC - 5)) folgas.push(`${nome}: [${ls.length}, ${longas}]`);
+  }
+  if (folgas.length) console.log('tamanho: baixe a BASE para ' + folgas.join('; '));
+  if (ruins.length) throw new Error('motor cresceu (divida o arquivo ou quebre a linha; ver MAPA.md):\n' + ruins.join('\n'));
+});
