@@ -1,5 +1,5 @@
 // src/motor/pilha/pagar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
 import { candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
 
 const opcoesAd = c => { const { ou, ...resto } = c; return ou ? ou.map(a => ({ ...resto, ...a })) : [c]; };
@@ -7,11 +7,11 @@ const opcoesAd = c => { const { ou, ...resto } = c; return ou ? ou.map(a => ({ .
 const vidaX = c => !!c && c.vida === 'X' && !c.ou;
 // vida do custo: número, ou contagem lida ao pagar ("pay life equal to the number of colors in your commanders' color identity", War Room)
 M.custoAdSuportado = c => vidaX(c) ? M.custoSuportado({ ...c, vida: 1 }) : opcoesAd(c).some(M.custoSuportado);
-export function altsAd(e, j, o, c) {
+export function altsAd(e: Estado, j: number, o: Obj, c) {
   if (vidaX(c)) return M.vidaFixa(e, j) ? [{ ...c, vida: 0 }] : [c];   // 119.8: vida fixa só paga X = 0
   return opcoesAd(c).filter(a => M.custoSuportado(a) && custoFisicoOk(e, j, null, a, { daMao: o.id }));
 }
-export function escolherAd(e, j, o, c, ask, custo?, x = 0) {
+export function escolherAd(e: Estado, j: number, o: Obj, c, ask: Responder, custo?, x = 0) {
   let alts = altsAd(e, j, o, c);
   if (custo && alts.length > 1) { const pag = alts.filter(a => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
   if (alts.length <= 1) return alts[0] || c;
@@ -78,7 +78,7 @@ export function escolherCustoFisico(e, j, c, fonte, daMao, ask, porPoder = false
   }
   return r;
 }
-export function pagarFisico(e, j, o, c, esc) {
+export function pagarFisico(e: Estado, j: number, o: Obj, c, esc) {
   const J = e.jogs[j];
   if (c.virar) M.virarObj(e, o);
   if (c.exercer && o) o.naoDesv = o.ts;                             // exercer (CR 701.43a): não desvira no seu próximo passo de desvirar
@@ -104,7 +104,7 @@ export function pagarFisico(e, j, o, c, esc) {
   for (const id of esc.dev || []) M.mover(e, id, 'mao');            // à mão do dono (Master Transmuter, Mina and Denn)
   if (c.devolver === 'este') M.mover(e, o.id, 'mao');              // Shigeki
 }
-export function pagarMana(e, j, pl, custo, x, para?, mag = false) {
+export function pagarMana(e: Estado, j: number, pl, custo, x, para?, mag = false) {
   if (pl.improv) { for (const id of pl.improv) M.virarObj(e, e.objs[id]); custo = pl.custo; }   // improvisar (702.126a) e convocar (702.51a)
   if (para && M.temKw(e, para, 'convocar')) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
   if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo; }       // delve (702.66a)
@@ -118,7 +118,7 @@ export function pagarMana(e, j, pl, custo, x, para?, mag = false) {
   return Math.max(0, sm);
 }
 // expend N: "as you spend your Nth total mana to cast spells during a turn" — um evento por limite cruzado
-export function gastar(e, j, n) {
+export function gastar(e: Estado, j: number, n) {
   if (!n) return;
   const J = e.jogs[j], antes = J.gastoT && J.gastoT.t === e.turno.n ? J.gastoT.n : 0;
   J.gastoT = { t: e.turno.n, n: antes + n };
@@ -130,7 +130,7 @@ export function gastar(e, j, n) {
 M.estAumentaOk = s => !!s && s.modo === 'aumentaCusto' && s.aoMirar === true && s.quem === 'oponente' && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'quem', 'qtd', 'deHabil', 'pagar'].includes(k))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.pagar === undefined ? Number.isInteger(s.qtd) && s.qtd > 0 : s.qtd === undefined && Object.keys(s.pagar).length === 1 && Number.isInteger(s.pagar.vida));
-export const impostoAlvo = (e, j, alvos, deHabil) => {
+export const impostoAlvo = (e: Estado, j: number, alvos, deHabil) => {
   const r = { g: 0, vida: 0 }, os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean);
   if (!os.length) return r;
   for (const id of M.indiceCampo(e).est) {
@@ -148,7 +148,7 @@ M.impostoAlvo = impostoAlvo;
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
 M.estReduzMiraOk = s => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
   && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
-export const reducaoAlvo = (e, j, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
+export const reducaoAlvo = (e: Estado, j: number, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
   const os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };

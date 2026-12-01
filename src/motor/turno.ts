@@ -1,7 +1,7 @@
 // src/motor/turno.ts (T43: migrado de motor2/turno.js) — começo do jogo e mulligan (CR 103), turno: fases e etapas (CR 500–514), jogar terreno (CR 305),
 // ações baseadas em estado (CR 704 + Commander 903.9a/903.10a), jogador que sai (CR 800.4) e o ponto único de pergunta.
 // O núcleo nunca decide: toda escolha vira e.perg = {j, tipo, ops, ctx}; M.responder(e, k) continua de onde parou.
-import { M } from './nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar } from './nucleo';
 
 // CR 500.1: inicial (desvirar, manutenção, compra), principal, combate (CR 506.1), principal, final (CR 512–514)
 const PASSOS = ['desvirar', 'manutencao', 'compra', 'principal1', 'inicioCombate', 'atacantes', 'bloqueadores',
@@ -11,7 +11,7 @@ const PRINCIPAL = new Set(['principal1', 'principal2']);
 const COMBATE = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']);
 const faseDe = (p?) => p === undefined ? 'fim' : COMBATE.has(p) ? 'combate' : PRINCIPAL.has(p) ? p : ['desvirar', 'manutencao', 'compra'].includes(p) ? 'inicial' : 'final';   // CR 500.1
 // "depois desta fase há uma fase de combate adicional [seguida de uma principal]" (500.8: a criada por último vem primeiro)
-M.faseExtra = (e, fase, chave) => {
+M.faseExtra = (e: Estado, fase, chave) => {
   const T = e.turno, l = T.extras = T.extras || [];
   const k = T.extraUlt && T.extraUlt.chave === chave ? T.extraUlt.pos + 1 : 0;   // outro efeito: vai na frente; o mesmo: logo depois da anterior
   l.splice(k, 0, fase); T.extraUlt = { chave, pos: k };
@@ -61,7 +61,7 @@ M.responder = (e, k, parar) => {
 };
 
 // joga até o fim com agentes {j: (e, perg) => índice}
-M.rodar = (e, agentes, { maxPerguntas = 200000 }: any = {}) => {
+M.rodar = (e: Estado, agentes, { maxPerguntas = 200000 }: any = {}) => {
   M.avancar(e);
   let n = 0;
   while (e.perg && !e.fim) {
@@ -73,7 +73,7 @@ M.rodar = (e, agentes, { maxPerguntas = 200000 }: any = {}) => {
 };
 
 // ---------- mulligan (CR 103.5, London; 103.5c: em multijogador o 1º é grátis) ----------
-function passoMulligan(e) {
+function passoMulligan(e: Estado) {
   const vivos = e.jogs.map(j => j.i), n = e.jogs.length;
   if (!e.mull) {
     for (const j of vivos) M.comprar(e, j, 7);
@@ -113,7 +113,7 @@ function passoMulligan(e) {
 }
 
 // ---------- ações do turno (não usam a pilha) ----------
-function acaoDoTurno(e) {
+function acaoDoTurno(e: Estado) {
   const T = e.turno, a = T.ativo, J = e.jogs[a];
   if (J.saiu) return;                                               // CR 800.4j: turno segue sem jogador ativo
   switch (T.passo) {
@@ -148,7 +148,7 @@ function acaoDoTurno(e) {
     }
   }
 }
-function limpar(e) {                                                // CR 514.2: dano sai, "até o fim do turno" acaba
+function limpar(e: Estado) {                                                // CR 514.2: dano sai, "até o fim do turno" acaba
   for (const id of e.campo) { const o = e.objs[id]; o.dano = 0; o.mortal = false; o.regen = null; if (o.ganhos && o.ganhos.gat) { o.ganhos = { ...o.ganhos, gat: undefined }; e.vCamada = (e.vCamada || 0) + 1; } if (o.cloneFim === 'turno') { o.clone = o.clone0 || null; o.clone0 = null; o.cloneFim = null; e.vCamada = (e.vCamada || 0) + 1; } if (o.ganhos && o.ganhos.atvT) o.ganhos = { ...o.ganhos, atvT: undefined }; if (o.anim && o.anim.some(a => a.fim === 'turno')) { o.anim = o.anim.filter(a => a.fim !== 'turno'); e.vCamada = (e.vCamada || 0) + 1; } }   // porta-ok: limpeza (514.2)
   // 'modificar' até o fim do turno (efeitos.ts) sai; o de dura 'sempre' (Witch's Mark: +1/+1 sem prazo, 611.2a) fica
   // enquanto o objeto (mesmo ts) estiver no campo. Array novo: o índice do somaTemp refaz.
@@ -158,7 +158,7 @@ function limpar(e) {                                                // CR 514.2:
   if (e.ctrlEf && e.ctrlEf.some(c => c.fim === 'turno')) { e.ctrlEf = e.ctrlEf.filter(c => c.fim !== 'turno'); M.recalcCtrl(e); }   // controle até o fim do turno volta (Zealous Conscripts)
 }
 // tamanho máximo de mão (CR 402.2: 7) — Reliquary Tower e cia. (est maoMax) lidos aqui até as camadas da T18
-function maoMax(e, j) {
+function maoMax(e: Estado, j: number) {
   let m = 7;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
@@ -170,7 +170,7 @@ function maoMax(e, j) {
 M.maoMax = maoMax;
 
 const p0 = (p, ativo) => p.fim === ativo ? ativo : undefined;
-function proximoPasso(e) {
+function proximoPasso(e: Estado) {
   const T = e.turno;
   M.esvaziarReservas(e);                                            // CR 106.4
   const pula = M.depoisDoPasso(e, T.passo);                         // 508.8 sem atacantes → fim do combate; 510.4 2ª etapa
@@ -203,9 +203,9 @@ function proximoPasso(e) {
 }
 
 // ---------- ações de quem tem prioridade: M.opcoesPrioridade (pilha.js) ----------
-M.acoesPrincipais = (e, j) => M.opcoesPrioridade(e, j);
+M.acoesPrincipais = (e: Estado, j: number) => M.opcoesPrioridade(e, j);
 // terrenos por turno: 1 + estáticas terraExtra de quem controla (lidas aqui até as camadas da T18)
-function terrenosPorTurno(e, j) {
+function terrenosPorTurno(e: Estado, j: number) {
   let n = 1;
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
@@ -239,10 +239,10 @@ M.jogarTerreno = jogarTerreno;
 
 // ---------- respostas ----------
 const RESP = {
-  mulligan(e, p, op) { const m = e.mull; if (op.a === 'mulligan') m.querem.push(p.j); m.i++; },
-  fundo(e, p, op) { M.mover(e, op.id, 'grimorio', { topo: false }); e.mull.fundo[p.j]--; },
-  comecaNoCampo(e, p, op) { if (op.a === 'sim') { M.mover(e, op.id, 'campo'); M.log(e, e.jogs[p.j].nome, 'começa o jogo com', e.objs[op.id].n, 'no campo'); } },   // 103.6a
-  acao(e, p, op) {
+  mulligan(e: Estado, p, op) { const m = e.mull; if (op.a === 'mulligan') m.querem.push(p.j); m.i++; },
+  fundo(e: Estado, p, op) { M.mover(e, op.id, 'grimorio', { topo: false }); e.mull.fundo[p.j]--; },
+  comecaNoCampo(e: Estado, p, op) { if (op.a === 'sim') { M.mover(e, op.id, 'campo'); M.log(e, e.jogs[p.j].nome, 'começa o jogo com', e.objs[op.id].n, 'no campo'); } },   // 103.6a
+  acao(e: Estado, p, op) {
     if (op.a === 'passar') M.passar(e);
     else if (op.a === 'terreno') jogarTerreno(e, p.j, op.id, op.face);
     else if (op.a === 'mana') { M.ativarMana(e, p.j, op.id, op.k, op.escolha); M.agiu(e, p.j); }   // CR 605.3a
@@ -255,14 +255,14 @@ const RESP = {
     else if (op.a === 'virarParaCima') M.virarParaCima(e, p.j, op.id);   // 116.2b
     else if (op.a === 'destrancar') M.destrancar(e, p.j, op.id, op.porta);
   },
-  descartar(e, p, op) {
+  descartar(e: Estado, p, op) {
     M.descartar(e, p.j, [op.id]);                                   // CR 514.1 (dispara 'descarta'; loucura vale)
     const f = p.ctx.faltam - 1;
     if (f > 0) e.perg = { j: p.j, tipo: 'descartar', ops: e.jogs[p.j].zonas.mao.map(id => ({ a: 'descartar', id })), ctx: { faltam: f } };
     else limpar(e);
   },
-  lenda(e, p, op) { for (const id of p.ctx.ids) if (id !== op.id) M.mover(e, id, 'cemiterio'); },
-  cmdZona(e, p, op) { if (op.a === 'comando') M.mover(e, p.ctx.id, 'comando'); },
+  lenda(e: Estado, p, op) { for (const id of p.ctx.ids) if (id !== op.id) M.mover(e, id, 'cemiterio'); },
+  cmdZona(e: Estado, p, op) { if (op.a === 'comando') M.mover(e, p.ctx.id, 'comando'); },
 };
 
 // ---------- ações baseadas em estado (CR 704.3: todas de uma vez, repete até nada mudar) ----------
@@ -350,7 +350,7 @@ M.abe = e => {
     } });
     let dup = Object.values<any>(lend).find(l => l.length > 1);
     if (dup) {                                                        // "the legend rule doesn't apply to Slivers you control" (Sliver Gravemother): tira os isentos
-      const isento = id => { const o = e.objs[id]; return M.indiceCampo(e).est.some(fid => { const F = e.objs[fid];
+      const isento = (id: number) => { const o = e.objs[id]; return M.indiceCampo(e).est.some(fid => { const F = e.objs[fid];
         return F.ctrl === o.ctrl && (M.dadoDe(e, F).est || []).some(s => s.modo === 'semRegraLenda' && s.afeta && M.bate(e, o, { ...s.afeta, zona: 'campo' }, { voce: F.ctrl, este: F.id })); }); };
       dup = Object.values<any>(lend).map(l => l.filter(id => !isento(id))).find(l => l.length > 1);
     }
@@ -369,7 +369,7 @@ M.abe = e => {
 };
 
 // jogador sai do jogo (CR 800.4a): tudo que é dele sai; o que ele controla e não é dele vai ao exílio
-M.sair = (e, j, motivo) => {
+M.sair = (e: Estado, j: number, motivo) => {
   const J = e.jogs[j];
   if (J.saiu) return;
   J.saiu = motivo || true; J.reserva = M.zeroMana();

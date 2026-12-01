@@ -1,5 +1,5 @@
 // src/motor/pilha/escolher.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M } from '../nucleo';
+import { M, type Ctx, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
 import { alvosUsados, alvosUsadosDe } from './alvos';
 import { alvoAtivo } from './opcoes';
 
@@ -10,7 +10,7 @@ import { alvoAtivo } from './opcoes';
 // o alvo-jogador i é o primeiro de jogador e o efeito que o usa é bom para quem ganha (Éomer: "target player becomes the monarch")
 // quanto dano o efeito põe no alvo i (op dano em {alvo:i}, quantidade lida agora: o X já foi escolhido) — o agente usa
 // para ver se a criatura morre; sem dano conhecido, nada
-const danoNoAlvo = (e, fx, i, ctx) => {
+const danoNoAlvo = (e: Estado, fx, i, ctx: Ctx) => {
   const f = (fx || []).find(f => f && f.op === 'dano' && f.em && f.em.alvo === i && !f.dividir); if (!f) return {};
   let n; try { n = M.qtd(e, f.qtd, ctx); } catch (_) { return {}; }
   return Number.isInteger(n) && n > 0 ? { dano: n } : {};
@@ -30,19 +30,19 @@ const trazDeVolta = (fx, alvos, i) => {
   return r;
 };
 // de que jogador é o alvo: o próprio jogador; permanente = quem controla; carta fora do campo = o dono (Afterlife from the Loam)
-const jogDoAlvo = (e, x) => x.jog !== undefined ? x.jog : e.objs[x.o].zona === 'campo' ? e.objs[x.o].ctrl : e.objs[x.o].dono;
+const jogDoAlvo = (e: Estado, x) => x.jog !== undefined ? x.jog : e.objs[x.o].zona === 'campo' ? e.objs[x.o].ctrl : e.objs[x.o].dono;
 // mínimo de alvos: 'X' = exatamente X (o X já foi escolhido, 601.2b antes de 601.2c); sem X (viabilidade), 0
 export const minAlvo = (a, ctx?) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min ?? 1;
 // o X não passa do número de alvos possíveis quando são exatamente X
 export const tetoXAlvos = (e, d, ctx, mx) => (d.alvos || []).reduce((m, a) => a && a.min === 'X' ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, mx);
 // X do "Sacrifice X …" com alvo de poder até X: não passa do maior poder entre os alvos possíveis (não sacrifica à toa)
-export const xPorSac = (e, d, ctx, mx) => {
+export const xPorSac = (e: Estado, d, ctx: Ctx, mx) => {
   const a = (d.alvos || [])[0], pm = a && a.f && a.f.poder && a.f.poder.max === 'X' ? a.f.poder : null;
   if (!pm) return mx;
   const os = M.alvosPossiveis(e, a, { ...ctx, x: mx }).filter(t => t.o !== undefined).map(t => M.poder(e, e.objs[t.o]));
   return os.length ? Math.min(mx, Math.max(0, ...os)) : -1;
 };
-export function escolherAlvos(e, j, d, fx, ctx, ask, cabe?: (n: number) => boolean, opc?: any) {
+export function escolherAlvos(e: Estado, j: number, d, fx, ctx: Ctx, ask: Responder, cabe?: (n: number) => boolean, opc?: any) {
   const esc: any[] = [];
   let total = 0;
   for (const i of alvosUsadosDe(d, fx)) {
@@ -68,7 +68,7 @@ export function escolherAlvos(e, j, d, fx, ctx, ask, cabe?: (n: number) => boole
 M.escolherAlvos = escolherAlvos;
 // CR 601.2d: "distribua N entre…": quem conjura/põe na pilha divide agora, ao menos 1 para cada alvo; a parte fica
 // no alvo escolhido (esc.n). Alvo que ficar ilegal perde a parte (608.2b). N = o qtd do efeito que usa o alvo.
-export function dividir(e, j, fx, i, lista, ctx, ask) {
+export function dividir(e: Estado, j: number, fx, i, lista, ctx: Ctx, ask: Responder) {
   const f = (fx || []).find(x => x.em && x.em.alvo === i), q = f && f.qtd;
   let resto = typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : 0;
   for (let k = 0; k < lista.length; k++) {
@@ -77,25 +77,25 @@ export function dividir(e, j, fx, i, lista, ctx, ask) {
     lista[k].n = n; resto -= n;
   }
 }
-M.parteDividida = (ctx, f, alvoObj, jog?) => {
+M.parteDividida = (ctx: Ctx, f, alvoObj, jog?) => {
   const ia = f.em && typeof f.em.alvo === 'number' ? f.em.alvo : -1, def = ia >= 0 && (ctx.defAlvos || [])[ia];
   if (!def || def.dividir !== true) return null;
   const x = (ctx.alvos[ia] || []).find(a => jog !== undefined ? a.jog === jog : a.o === alvoObj.id);
   return x ? x.n || 0 : 0;
 };
 // "torna-se alvo" (CR 115.1, 603.2): um evento por objeto escolhido, quando a mágica/habilidade fica na pilha
-M.eventosAlvo = (e, alvos, por) => {
+M.eventosAlvo = (e: Estado, alvos, por) => {
   const vistos = new Set<any>();
   for (const l of alvos || []) for (const a of l || []) if (a.o !== undefined && !vistos.has(a.o)) { vistos.add(a.o); M.evento(e, { ev: 'alvoDe', id: a.o, por }); }
 }; M.alvosUsados = fx => alvosUsados(fx);
 const mesmo = (x, y) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
-function modoViavel(e, j, d, fx) {
+function modoViavel(e: Estado, j: number, d, fx) {
   if (!M.fxSuportado(fx, { topo: false })) return false;
   return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j }, a.min ?? 1)); });
 }
-M.modosViaveis = (e, j, d) => d.fx[0].modos.filter(m => modoViavel(e, j, d, m)).length;
+M.modosViaveis = (e: Estado, j: number, d) => d.fx[0].modos.filter(m => modoViavel(e, j, d, m)).length;
 // custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
 // primeiro (Escalate, 702.120a)
 export const custoModos = (f, modos) => {
@@ -106,7 +106,7 @@ export const custoModos = (f, modos) => {
 };
 M.custoModos = custoModos;
 // cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
-export function escolherModos(e, j, d, f, ask, de?, cabe?: (c: any) => boolean) {
+export function escolherModos(e: Estado, j: number, d, f, ask: Responder, de?, cabe?: (c: any) => boolean) {
   const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
   let max = es.max ?? 1;
   if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
@@ -147,7 +147,7 @@ export const GAT_DOBRA = { ev: 'fase', passo: 'final', fx: [{ op: 'exilar', em: 
 export const GAT_REBOTE = { ev: 'fase', passo: 'manutencao', deQuem: 'voce', proximoTurno: true, fx: [{ op: 'jogar', em: 'anterior', gratis: true, talvez: true }] };   // 702.88a
 export const fxEfetivo = (d, fx, modos) => modos && fx.length === 1 && fx[0].op === 'modal' ? modos.flatMap(m => fx[0].modos[m]) : fx;
 M.fxEfetivo = fxEfetivo;
-M.escolherModos = (e, j, d, f, ask, de?) => escolherModos(e, j, d, f, ask, de);
+M.escolherModos = (e: Estado, j: number, d, f, ask: Responder, de?) => escolherModos(e, j, d, f, ask, de);
 
 // custo físico com escolha (sacrificar X, descartar)
 // custo adicional com "ou" (Demand Answers): cada opção junta o resto do objeto; só as suportadas e pagáveis agora
