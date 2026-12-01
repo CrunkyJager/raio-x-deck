@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-21",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 21",
+ "casos": [
+  {
+   "carta": "Valley Floodcaller",
+   "situacao": "você conjura uma instantânea com Lontras viradas",
+   "espera": "elas ganham +1/+1 e desviram"
+  },
+  {
+   "carta": "Kaya's Ghostform",
+   "situacao": "a criatura encantada morre",
+   "espera": "volta ao campo sob seu controle"
+  },
+  {
+   "carta": "Vanquish the Horde",
+   "situacao": "6 criaturas no campo",
+   "espera": "custa {W}{W} e destrói todas"
+  },
+  {
+   "carta": "Leyline of Anticipation",
+   "situacao": "na mão inicial",
+   "espera": "pode começar no campo; você conjura com lampejo"
+  },
+  {
+   "carta": "Isochron Scepter",
+   "situacao": "imprime Swords; paga {2} e vira",
+   "espera": "conjura uma cópia de graça"
+  },
+  {
+   "carta": "Soul's Attendant",
+   "situacao": "outra criatura entra",
+   "espera": "pode ganhar 1"
+  },
+  {
+   "carta": "Eldritch Evolution",
+   "situacao": "sacrifica criatura de vm 3",
+   "espera": "busca criatura de vm ≤5 para o campo; a mágica se exila"
+  },
+  {
+   "carta": "Sylvan Safekeeper",
+   "situacao": "sacrifica um terreno mirando sua criatura",
+   "espera": "ela ganha manto até o fim do turno"
+  },
+  {
+   "carta": "Drannith Magistrate",
+   "situacao": "oponente tenta conjurar o comandante",
+   "espera": "não pode (só da mão)"
+  },
+  {
+   "carta": "Castle Locthwain",
+   "situacao": "paga {1}{B}{B}, vira, fica com 4 na mão",
+   "espera": "compra 1 e perde 4"
+  }
+ ]
+}
