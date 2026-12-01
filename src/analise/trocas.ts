@@ -7,6 +7,7 @@ import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividad
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
+import { contarFuncao } from './analisa';
 
 // sugestões: opções para estudar (nunca adiciona sozinho)
 export function suggestions(A: Analise, roleK: string, n = 8) {
@@ -28,7 +29,6 @@ export function suggestions(A: Analise, roleK: string, n = 8) {
 // ---------- trocas: quem sai e quem entra ----------
 export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|you may pay|If you don't/.test(c.o);
 export function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
-export function roleCount(A: Analise, k: string) { return (A.byRole[k] || []).reduce((s, [, q]) => s + q, 0); }
 export function triangula(A: Analise, ctx: Dic) {
   const refs = (A.refs as Faixa[]).filter(r => r.k === 'lands' || EF_K.includes(r.k)).concat([{ k: 'plano', n: 'Plano (cartas do tema e ameaças)', lo: 30, hi: 48 }]);
   const P = perfilDeck(A), ataca = (A.plano && A.plano.atk) || P.bate >= 0.35;
@@ -141,7 +141,7 @@ export function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
   s -= 18 * valorPlano(A, c).v; // serve ao plano do comandante: fica
   for (const k of real) {
     if (needRoles.has(k)) s -= 60; // já falta: não tira
-    const ref = A.refs.find(r => r.k === k); if (ref && roleCount(A, k) <= ref.lo) s -= 60; // tirar deixaria abaixo do mínimo
+    const ref = A.refs.find(r => r.k === k); if (ref && contarFuncao(A, k) <= ref.lo) s -= 60; // tirar deixaria abaixo do mínimo
   }
   return s;
 }
