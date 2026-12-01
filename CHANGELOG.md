@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
+Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- `tsc -p src/motor --noImplicitAny` | TS7: 3.438 → 3.067 (1.585 dos restantes estão em testes/casos.test.ts).
+- Pedaço 7: fx/* com tipo nos cabeçalhos (3.438 → 3.279). O `ask` dos efeitos segue sem tipo.
+- Pedaço 8: tipos Dado, Filtro, Efeito, Custo, Alvo, Estatica, Ativada e Subst em tipos.ts (abertos por ora, com o campo do esquema no comentário). Parâmetros f/d/s/a/c anotados pelo significado em cada arquivo. fxSuportado recebe Efeito[] (3.279 → 3.067).
+- 12 cabeçalhos ficaram sem anotação por passarem de 160 caracteres (lucas-b3).
+
 ## v0.94.0 — 01/12/2026 · T62 pedaços 4–6: tipos no motor
 Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - `tsc -p src/motor --noImplicitAny` | TS7: 4.046 → 3.438.
