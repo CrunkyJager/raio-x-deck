@@ -4,10 +4,12 @@
 // (quando a tag sair do index.html).
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { cpSync, existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
-const PASTAS = ['dados', 'planejamento', 'db'];   // db/ = pedaços por identidade (T49, gerado no prebuild); dados/*.json (fetch, opcional) e o roadmap (planejamento/roadmap.html, acompanhado pelo site)
+const PASTAS = ['dados', 'db'];   // db/ = pedaços por identidade (T49, gerado no prebuild); dados/*.json (fetch, opcional)
+// auditoria 01/12: de planejamento/ só o roadmap vai ao site (diário, decisões e planos internos ficam fora)
+const SOLTOS = ['planejamento/roadmap.html'];
 
 function classicos(): Plugin {
   let saida = 'dist';
@@ -18,7 +20,7 @@ function classicos(): Plugin {
     closeBundle() {
       const html = readFileSync('index.html', 'utf8');
       const arqs = [...html.matchAll(/<script\s+src="([^"?:]+)(?:\?[^"]*)?"\s*><\/script>/g)].map(m => m[1]);
-      for (const a of [...arqs, ...PASTAS]) if (existsSync(a)) cpSync(a, resolve(saida, a), { recursive: true });
+      for (const a of [...arqs, ...PASTAS, ...SOLTOS]) if (existsSync(a)) { mkdirSync(dirname(resolve(saida, a)), { recursive: true }); cpSync(a, resolve(saida, a), { recursive: true }); }
     },
   };
 }

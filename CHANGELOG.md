@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.5 — 01/12/2026 · site deixa de publicar o planejamento interno
+Testes: build ok; dist/planejamento só com roadmap.html.
+- Auditoria externa (01/12): o build copiava planejamento/ inteiro (diário, decisões, CONTINUAR, adeptos) para o site. Agora vai só planejamento/roadmap.html.
+
 ## v0.84.4 — 01/12/2026 · conserto: site voltou a publicar
 Testes: check 0 erros (antes 3059: o CI da main falhava desde a v0.84.1 e o site ficou na v0.84.0) · Vitest 798.
 - O teste src/mesa/reserva.test.ts importa o motor; a checagem estrita da raiz puxava o motor junto (sem tipos fechados). Agora ele é checado com o motor (src/motor/tsconfig.json), como simulada.test.ts. Com isso as faltas (v0.84.2) e a Radha (v0.84.3) chegam ao site.
