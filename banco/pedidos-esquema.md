@@ -522,3 +522,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Innkeeper's Talent | "Level 3: If you would put one or more counters on a permanent or player, put twice that many" | `niveis[].subst` (hoje o nível só aceita est/gat/atv); e subst marcador em jogador | |
 | Archivist of Oghma | "Whenever an opponent searches their library" | gat `ev: 'busca'` com `jog: 'oponente'` (o motor emite no buscar) | |
 | Muddle the Mixture | "Transmute {1}{U}{U}" | kw `transmutar` com custo (702.53: descartar, buscar carta de mesmo valor de mana, só como feitiço) | |
+| Mockingbird | "enter as a copy of any creature … with mana value less than or equal to the amount of mana spent … except it's a Bird … and it has flying" | MOTOR: subst entra copiarPermanente aceitar `sub` e `kw` (hoje só `tipos`); e `conta de:este o:manaGasta` na entrada | |
+| Castle Garenbrig | "Spend this mana only to cast creature spells or activate abilities of creatures" | `so` da mana aceitar habilidade (`soHabDe: filtro`) além de mágica | |
+| Lion's Eye Diamond | "Discard your hand, Sacrifice this artifact: Add three mana of any one color" | custo `descartar: 'tudo'` (hoje só inteiro) e mana `umaCor: true` | |
