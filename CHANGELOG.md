@@ -2,6 +2,17 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.100.0 — 01/12/2026 · T65 lotes 22–24: mais 30 cartas populares
+Testes: valida 2115 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 22: no banco 10 · motor joga 8 (falta Soul Stone e Spinerock Knoll).
+- Lote 23: no banco 10 · motor joga 8 (Ranger-Captain of Eos trava como a Silence).
+- Lote 24: no banco 10 · motor joga 7 (falta Ledger Shredder, Forsaken Monument, Mycosynth Gardens).
+- **T65 até aqui: no banco 240 · motor joga 181.** Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.99.0 — 01/12/2026 · T67: troca recusada não mexe na conta
+Testes: Vitest 847/33 no ramo (sobre v0.96.0) + teste novo `src/analise/trocas.test.ts` (2 casos, falhava antes) · rede 34 decks + 84 casos e 102 casos com teste longo idênticos byte a byte (bug latente) · gabarito T06 igual (109, exato 10, previsto 18, palpites 24).
+- trocasDeTeste, trocasDeBracketMenor e trocasDeBracketMaior descontavam a carta que sairia e contavam a função da que entraria mesmo quando a troca era recusada. Agora só depois de aceita (adepto lucas-b3).
+
 ## v0.98.0 — 01/12/2026 · T65 lotes 19–21: mais 30 cartas populares
 Testes: valida 2085 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 19: no banco 10 · motor joga 7 (trava Mockingbird: o clone na substituição só aceita `tipos`).
