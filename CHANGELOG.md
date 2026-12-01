@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.89.0 — 01/12/2026 · T65 lotes 4–6: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 4: no banco 10 · motor joga 7 (falta Force of Negation, Reality Shift, The Ozolith).
+- Lote 5: no banco 10 · motor joga 6 (trava Utopia Sprawl; falta Spark Double, Shifting Woodland, Eiganjo).
+- Lote 6: no banco 10 · motor joga 6 (trava Silence; falta Dauthi Voidwalker, Toski, Cursed Mirror).
+- **T65 até aqui: no banco 60 · motor joga 43.** Pedidos novos em `banco/pedidos-esquema.md` (2 são do motor: viraParaMana com produção "escolhida"; naoPodeConjurar valendo para cada oponente).
+
 ## v0.88.0 — 01/12/2026 · T61 parte 2: as 3 funções gigantes da análise em etapas
 Testes: Vitest 845 · check 0 erros · snapshot da T60 (34 decks) idêntico · gabarito igual · rede de conferência: análise inteira, todas as trocas e a efetividade de cada carta nos 34 decks + 84 casos com bracket alvo, teto de preço, cartas para testar e travadas — 0 diferenças contra a v0.87.0.
 - `analyze` (133 linhas) → `analisar` + uma etapa por assunto: lerRegras, medirFuncoesECurva/montarFaixas, contarCores, lerTemasEPlano, aplicarMetasDoMontar, medirDependencia, medirBracket, medirPreco, listarProblemas, darVeredito.
