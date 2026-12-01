@@ -87,6 +87,7 @@ const SUBST: Record<string, (s) => boolean> = {
       && Object.keys(s.emVez[0]).every(k => ['op', 'f', 'tipos'].includes(k)) && (s.emVez[0].tipos === undefined || Array.isArray(s.emVez[0].tipos)))
     || sacEntraOk(s),
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),
+  perdeVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult') && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'se'].includes(k)),   // estado.ts M.perderVida (Bloodletter)
   explorar: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && s.muda.mult > 1 && Object.keys(s).every(k => ['ev', 'quem', 'muda'].includes(k)),   // efeitos.ts explorar
   moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
   compra: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira'].includes(k)),   // estado.ts M.comprar (Bard)
@@ -433,8 +434,8 @@ function pagouParaImpedir(e, f, ctx, ask) {
     const fo = e.objs[ctx.item] || e.objs[ctx.este];
     const r = ask(j, 'aMenosQuePagar', ops, { op: f.op, fonte: fo ? fo.n : '?', de: ctx.voce, custo: c, x });
     if (r.a !== 'pagar') continue;
-    if (mana) { M.pagarComPlano(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida); }
-    else if (c.vida) M.perderVida(e, j, c.vida);                                                      // CR 119.4
+    if (mana) { M.pagarComPlano(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
+    else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
     else if (c.virarOutros) {                                                                        // CR 701.26a: vira as escolhidas (dispara 'vira')
       const ids = escolherN(ask, j, 'virar', desviradas(e, c.virarOutros, j, ctx).map(o => o.id), c.virarOutros.qtd, { ctx: { op: 'virar' } });
@@ -588,7 +589,7 @@ function temTumulto(e, o, d, ctrl) {
   return false;
 }
 M.aplicarEntrada = (e, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null, sacEntra = null, tumulto = null, conjurada = false, conc = null, baixo = null }: any) => {
-  if (pagaVida) M.perderVida(e, ctrl, pagaVida);
+  if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
   if (sacEntra) for (const sid of sacEntra.ids) if (e.objs[sid] && e.objs[sid].zona === 'campo') M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
   const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, baixo });   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar)   // conc: entra já anexada como Aura (702.103b)
   o.ctrl = ctrl; o.escolha = escolha; e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
@@ -767,7 +768,10 @@ const H = {
       const noCem = objsDe(e, f, ctx).filter(o => o.zona === 'cemiterio');
       if (noCem.length && (f.kw || []).length === 1 && f.kw[0].k === 'flashback' && !f.kw[0].custo && f.dura === 'fimDoTurno')
         (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [{ modo: 'darFlashback' }], este: null, ids: noCem.map(o => ({ id: o.id, ts: o.ts })), fim: 'turno', ts: ++e.ts });
-      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
+      // a mágica conjurada (doEvento na pilha) que ganha só palavra-chave até o fim do turno: a permanente que ela vira a
+      // mantém (M.mover passa o ts; Tyvar Kell, emblema: "it gains haste until end of turn"; Arena of Glory)
+      const naPilha = f.em === 'doEvento' && f.dura === 'fimDoTurno' && (f.kw || []).length > 0 && f.p === undefined && f.r === undefined && !f.est && !f.gat && !f.sub && !f.cores && !f.habil;
+      const os = (naPilha && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia') ? objsDe(e, { ...f, de: 'pilha' }, ctx) : objsDe(e, f, ctx)).filter(o => o.zona === 'campo' || (naPilha && o.zona === 'pilha' && !o.hab)); if (!os.length) return;
       if (f.sub !== undefined || f.cores !== undefined || gatSempre(f)) {
         for (const o of os) {
           if (f.sub || f.cores) (o.anim || (o.anim = [])).push({ ts: o.ts, sub: f.sub, ...(f.trocaCor ? { cores: f.cores } : { maisCores: f.cores }), fim: f.dura === 'fimDoTurno' ? 'turno' : null });
@@ -880,17 +884,17 @@ const H = {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b).
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra'],
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor'],   // qualquerCor: com dura, a mana paga como de qualquer cor (Grenzo)
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
-      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura),
+      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)),
     fx(e, f, ctx, ask) {
       const j = ctx.voce;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {
         const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? j : f.dura === 'proximoFinalSeu' ? { final: j } : null;   // Inti: "until your next end step"
-        for (const o of cand()) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim });
+        for (const o of cand()) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...(f.qualquerCor ? { qualquerCor: true } : {}) });
         return;
       }
       if (f.talvez) ctx.pagou = false;                              // "if you don't cast it" (Descendants' Path): {se:{pagou:false}} no efeito seguinte
@@ -1154,7 +1158,7 @@ const H = {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao'],
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA'],   // anexarA: Aura posta no campo presa a quem bate (303.4f; Storm Herald)
     qtd: q => qtdOk(q) || ateOk(q),
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
     fx(e, f, ctx, ask) {
@@ -1177,12 +1181,23 @@ const H = {
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
       ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
       if (f.talvez) ctx.pagou = ids.length > 0;                     // "se fizer": pôr ao menos uma
+      // CR 303.4f: Aura posta no campo sem ser conjurada: quem a controla escolhe a que objeto prende (não mira); só o que o
+      // encantar dela permite e bate em anexarA (Storm Herald: "attached to creatures you control"); sem nenhum, fica onde está (303.4g)
+      const host = new Map<number, any>();
+      if (f.para === 'campo' && f.anexarA) ids = ids.filter(id => {
+        const o = e.objs[id], d = M.dadoDe(e, o), k = (d.kw || []).find(x => x.k === 'encantar'); if (!(d.sub || []).includes('Aura') || !k || !k.f) return false;
+        const j = f.sobControle === 'voce' ? ctx.voce : o.dono;
+        const cs = M.objetosQue(e, { zona: 'campo', ...f.anexarA }, { ...ctx, voce: j }).filter(t => M.bate(e, t, { ...k.f, zona: 'campo' }, { voce: j, este: id }));
+        if (!cs.length) return false;
+        const t = cs.length === 1 || !ask ? cs[0] : e.objs[ask(j, 'um', cs.map(c => ({ a: 'um', id: c.id })), { op: 'anexar', aura: o.n }).id];
+        host.set(id, t); return true;
+      });
       const ent = f.para === 'campo' ? ids.map(id => M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: !!f.virada, ...(f.transformada ? { face: 0 } : {}) }, ask)) : [];
       // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
       const atk = f.atacando && e.turno.combate ? ent.map(p => M.escolherAtacado(e, p.ctrl, ask)) : [];
       // posta no campo por esta habilidade (Kodama: "if it wasn't put onto the battlefield with this ability"): e.postoAgora
       // vale durante a entrada (o gatilho de entrar olha na hora, 603.4); depois fica no objeto (id+ts)
-      if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k]) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)
+      if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; const h = host.get(p.id); if (h && h.zona === 'campo') p = { ...p, conc: { o: h.id, ts: h.ts } }; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o && h) o.concedida = false; if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k]) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)
       else for (const id of ids) M.mover(e, id, f.para, { topo: !f.fundo, pos: f.posicao });
       if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exiled with this" (607.2a)
@@ -1192,7 +1207,7 @@ const H = {
   // mana na resolução (CR 106.3, fora de habilidade de mana: Path of the Pyromancer, Neheb, Birgi). prod com várias
   // cores = uma delas, à escolha; ficaNoTurno: não esvazia entre etapas e fases até o fim do turno (Neheb, Birgi)
   mana: {
-    campos: ['prod', 'ficaNoTurno', 'ficaNoCombate', 'so'],
+    campos: ['prod', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
     ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e, f, ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
@@ -1204,6 +1219,9 @@ const H = {
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno
       if (f.so) { const m = M.zeroMana(); m[c] = q; (J.restrita || (J.restrita = [])).push({ m, f: M.filtroSo(F, f.so), ...(f.ficaNoTurno ? { fica: e.turno.n } : {}) }); M.log(e, J.nome, 'recebe', c.repeat(q), '(só para ' + (M.fmtFiltroSo(M.filtroSo(F, f.so)) || 'mágicas') + ')'); return; }
       J.reserva[c] += q;
+      // "if any of that mana is spent on a creature spell, it gains haste" (Arena of Glory) / "when that mana is spent to cast…,
+      // scry 1" (Path of Ancestry): a mana fica marcada na reserva comum (J.marcada) e o pagarMana (pilha.ts) vê onde foi gasta
+      if (f.aoGastar) { const m = M.zeroMana(); m[c] = q; (J.marcada || (J.marcada = [])).push({ m, g: f.aoGastar, fonte: F.id ?? -1, fts: F.ts ?? 0, ctrl: ctx.voce, n: F.n || '?' }); }
       if (f.ficaNoTurno) { if (!J.fica || J.fica.t !== e.turno.n) J.fica = { t: e.turno.n, m: M.zeroMana() }; J.fica.m[c] += q; }
       else if (f.ficaNoCombate) { if (!J.ficaC || J.ficaC.t !== e.turno.n) J.ficaC = { t: e.turno.n, m: M.zeroMana() }; J.ficaC.m[c] += q; }   // firebending: "until end of combat"
       M.log(e, J.nome, 'recebe', c.repeat(q));

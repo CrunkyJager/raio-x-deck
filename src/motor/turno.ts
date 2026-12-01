@@ -250,6 +250,7 @@ const RESP = {
     else if (op.a === 'conjurar') M.conjurar(e, p.j, op.id, op.face, op.baixo, op.semVida, op.normal);
     else if (op.a === 'ativar') M.ativar(e, p.j, op.id, op.k);
     else if (op.a === 'prever') M.prever(e, p.j, op.id);
+    else if (op.a === 'tramar') M.tramar(e, p.j, op.id);
     else if (op.a === 'suspender') M.suspender(e, p.j, op.id);
     else if (op.a === 'virarParaCima') M.virarParaCima(e, p.j, op.id);   // 116.2b
     else if (op.a === 'destrancar') M.destrancar(e, p.j, op.id, op.porta);

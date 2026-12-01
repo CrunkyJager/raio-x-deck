@@ -1,0 +1,87 @@
+[
+ {
+  "carta": "Knight of the Ebon Legion",
+  "situacao": "você perdeu 4 de vida neste turno (os oponentes não)",
+  "espera": "no seu final ganha um marcador +1/+1"
+ },
+ {
+  "carta": "Bloodletter of Aclazotz",
+  "situacao": "no seu turno, um oponente leva 3 de dano / perde 2 de vida / paga 2 de vida",
+  "espera": "perde 6 / perde 4 / paga só 2; fora do seu turno nada muda"
+ },
+ {
+  "carta": "Pain for All",
+  "situacao": "entra encantando sua criatura",
+  "espera": "o alvo do dano pode ser qualquer um, menos a criatura encantada"
+ },
+ {
+  "carta": "Thran Power Suit",
+  "situacao": "equipando uma criatura que também tem Bear Umbra",
+  "espera": "+2/+2 do Suit (2 anexos) e +2/+2 da Umbra"
+ },
+ {
+  "carta": "Strong Back",
+  "situacao": "encantando criatura com Thran Power Suit e Bear Umbra",
+  "espera": "+6/+6 (3 anexos); equipar nela custa {3} a menos, outras habilidades não"
+ },
+ {
+  "carta": "Rune of Might",
+  "situacao": "encantando um Equipamento preso a uma criatura",
+  "espera": "a criatura equipada ganha +1/+1 e atropelar; Equipamento solto: nada"
+ },
+ {
+  "carta": "Rune of Speed",
+  "situacao": "encantando uma criatura",
+  "espera": "ela ganha +1/+0 e pressa"
+ },
+ {
+  "carta": "Sting, the Glinting Dagger",
+  "situacao": "a equipada bloqueia ou é bloqueada por um Goblin",
+  "espera": "tem iniciativa só enquanto isso"
+ },
+ {
+  "carta": "Thousand-Year Elixir",
+  "situacao": "criatura sua acabou de entrar",
+  "espera": "usa o {T} dela; as dos oponentes não"
+ },
+ {
+  "carta": "Grenzo, Havoc Raiser",
+  "situacao": "exila uma carta verde do oponente; você só tem Mountain",
+  "espera": "conjura pagando a mana como se fosse de qualquer cor"
+ },
+ {
+  "carta": "Arena of Glory",
+  "situacao": "exerce e gasta o {R}{R} numa mágica de criatura",
+  "espera": "a criatura entra com pressa; gasto noutra mágica, nada"
+ },
+ {
+  "carta": "Conspicuous Snoop",
+  "situacao": "Krenko no topo do grimório",
+  "espera": "o topo fica revelado; o Snoop tem a habilidade do Krenko"
+ },
+ {
+  "carta": "Champions of the Perfect",
+  "situacao": "conjurado exilando um Elfo da mão ou do campo; depois sai do campo",
+  "espera": "o Elfo volta à mão do dono"
+ },
+ {
+  "carta": "Demonic Ruckus",
+  "situacao": "trama com {R} na sua principal",
+  "espera": "exilada para cima; num turno seguinte conjura sem pagar, só como feitiço"
+ },
+ {
+  "carta": "Storm Herald",
+  "situacao": "entra com Bear Umbra e Rune of Might no cemitério",
+  "espera": "as duas voltam presas a criaturas suas; no seu próximo final vão para o exílio; se fossem sair antes, exílio"
+ },
+ {
+  "carta": "Tyvar Kell",
+  "situacao": "emblema; você conjura um Elfo",
+  "espera": "ele entra com pressa até o fim do turno e você compra 2"
+ },
+ {
+  "carta": "Blood Moon",
+  "situacao": "Overgrown Tomb no campo",
+  "espera": "vira só Mountain, dá {R}, perde o texto"
+ }
+]

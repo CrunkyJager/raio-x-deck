@@ -8422,6 +8422,188 @@ caso('120.3', "Pain for All: o dano sai da criatura encantada (fonte 'equipada')
   } finally { M.evento = ev0; }
 });
 
+// ---------- T50 faltas (adepto-faltas, 30/11): as cartas que estavam com "falta" no banco ----------
+caso('119.3', "Knight of the Ebon Legion: \"if a player lost 4 or more life this turn\" conta você também (quem 'jogadores'), não só os oponentes", () => {
+  const K = M.carta('Knight of the Ebon Legion'); ok(K.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ jogs: 3, campo: [[0, 'Knight of the Ebon Legion']] }); const kn = objN(e, 0, 'Knight of the Ebon Legion');
+  const se = K.gat[0].se, ctx = { voce: 0, este: kn.id };
+  M.perderVida(e, 1, 3); M.perderVida(e, 2, 3); ok(!M.condicao(e, se, ctx), '3 e 3 nos oponentes: ninguém perdeu 4 (não soma)');
+  M.perderVida(e, 0, 4); ok(M.condicao(e, se, ctx), 'você perdeu 4: vale');
+  const f = cena({ jogs: 2, campo: [[0, 'Knight of the Ebon Legion']] }); M.perderVida(f, 1, 5);
+  ok(M.condicao(f, se, { voce: 0, este: objN(f, 0, 'Knight of the Ebon Legion').id }), 'o oponente perdeu 5: vale');
+});
+
+caso('614.1a', "Bloodletter of Aclazotz: no seu turno a perda de vida do oponente dobra (dano incluso, 120.3a, sem dobrar duas vezes); fora do seu turno, sua perda e vida paga não mudam", () => {
+  const B = M.carta('Bloodletter of Aclazotz'); ok(B.subst.every(s => M.substOk(s)), 'aceita');
+  const e = cena({ jogs: 3, campo: [[0, 'Bloodletter of Aclazotz'], [0, 'Grizzly Bears']] });
+  M.perderVida(e, 1, 3); igual(e.jogs[1].vida, 34, 'perder 3 vira 6');
+  const gb = objN(e, 0, 'Grizzly Bears');
+  M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 2 }, { voce: 0, alvos: [[{ jog: 2 }]], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
+  igual(e.jogs[2].vida, 36, 'dano 2 vira perda 4 (uma vez só)');
+  M.perderVida(e, 0, 3); igual(e.jogs[0].vida, 37, 'a sua não muda');
+  M.perderVida(e, 2, 2, { pago: true }); igual(e.jogs[2].vida, 34, 'vida paga não muda');
+  e.turno.ativo = 1; M.perderVida(e, 2, 2); igual(e.jogs[2].vida, 32, 'fora do seu turno não muda');
+});
+
+caso('115.1', "Pain for All: \"any other target\" — o alvo do gatilho de entrar não pode ser a própria criatura encantada (alvo exceto 'equipada')", () => {
+  const P = M.carta('Pain for All'); ok(M.alvoSuportado(P.gat[0].alvos[0]), 'aceita');
+  const e = cena({ campo: [[0, 'Vampire Nighthawk'], [1, 'Grizzly Bears']] }); const vn = objN(e, 0, 'Vampire Nighthawk'), gb = objN(e, 1, 'Grizzly Bears');
+  const pa = e.por(0, 'Pain for All', { obj: { anexo: { id: vn.id, ts: vn.ts } } });
+  const ops = M.alvosPossiveis(e, P.gat[0].alvos[0], { voce: 0, este: pa.id });
+  ok(!ops.some(x => x.o === vn.id), 'a encantada não é alvo'); ok(ops.some(x => x.o === gb.id), 'outra criatura é');
+  ok(ops.some(x => x.jog === 1) && ops.some(x => x.jog === 0), 'jogadores são');
+});
+
+caso('613.4c', "Thran Power Suit / Strong Back: +1/+1 (+2/+2) para cada Aura e Equipamento presos à criatura, contando a própria (anexadoA 'equipada')", () => {
+  for (const c of ['Thran Power Suit', 'Strong Back']) ok(M.carta(c).est.every(s => s.modo !== 'continuo' || M.estContOk(s)), c);
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  const preso = o => ({ obj: { anexo: { id: o.id, ts: o.ts } } });
+  e.por(0, 'Thran Power Suit', preso(gb)); e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [3, 3], 'só o Suit: +1/+1');
+  e.por(0, 'Bear Umbra', preso(gb)); e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [6, 6], 'Suit + Umbra: +2/+2 do Suit e +2/+2 da Umbra');
+  e.por(0, 'Strong Back', preso(gb)); e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [13, 13], '3 anexos: Suit +3, Umbra +2, Strong Back +6');
+  igual([M.poder(e, hg), M.resistencia(e, hg)], [3, 3], 'a outra não muda');
+});
+
+caso('601.2f', "Strong Back: só as habilidades de EQUIPAR que miram a encantada custam {3} a menos (soEquipar)", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears');
+  const sb = e.por(0, 'Strong Back', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); ok(M.estReduzMiraOk(M.dadoDe(e, sb).est[0]), 'aceita');
+  const alvo = [[{ o: gb.id, ts: gb.ts }]];
+  igual(M.reducaoAlvo(e, 0, alvo, { _equipar: true }).g, 3, 'equipar: 3 a menos');
+  igual(M.reducaoAlvo(e, 0, alvo, { fx: [] }).g, 0, 'outra habilidade: nada');
+  const hg = objN(e, 1, 'Hill Giant'); igual(M.reducaoAlvo(e, 0, [[{ o: hg.id, ts: hg.ts }]], { _equipar: true }).g, 0, 'mirando outra: nada');
+});
+
+caso('613.1f', "Rune of Might/Speed: encantando um Equipamento, a criatura equipada por ele ganha +1/+1 e atropelar (+1/+0 e pressa); encantando criatura, ela mesma; o Equipamento solto não dá nada", () => {
+  for (const c of ['Rune of Might', 'Rune of Speed']) ok(M.carta(c).est.every(s => M.estContOk(s)), c);
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  const eq = e.por(0, 'Thran Power Suit', { obj: { anexo: { id: gb.id, ts: gb.ts } } });
+  e.por(0, 'Rune of Might', { obj: { anexo: { id: eq.id, ts: eq.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [4, 4], 'Bears: Suit +1/+1 e Rune +1/+1');
+  ok(M.temKw(e, gb, 'atropelar'), 'atropelar');
+  e.por(0, 'Rune of Speed', { obj: { anexo: { id: hg.id, ts: hg.ts } } }); e.vCamada++;
+  igual(M.poder(e, hg), 4, 'Rune of Speed na criatura: +1/+0'); ok(M.temKw(e, hg, 'pressa'), 'pressa');
+  delete eq.anexo; e.vCamada++;
+  igual([M.poder(e, gb), M.resistencia(e, gb)], [2, 2], 'Equipamento solto: nada'); ok(!M.temKw(e, gb, 'atropelar'), 'sem atropelar');
+});
+
+caso('702.7b', "Sting, the Glinting Dagger: a equipada tem iniciativa só enquanto bloqueia ou é bloqueada por um Goblin ou Orc (filtro combateCom)", () => {
+  ok(M.carta('Sting, the Glinting Dagger').est.every(s => M.estContOk(s)), 'aceita');
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Goblin Guide'], [1, 'Hill Giant']] });
+  const gb = objN(e, 0, 'Grizzly Bears'), gp = objN(e, 1, 'Goblin Guide'), hg = objN(e, 1, 'Hill Giant');
+  e.por(0, 'Sting, the Glinting Dagger', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  ok(!M.temKw(e, gb, 'primeiroAtaque'), 'fora de combate: não');
+  e.turno.combate = { atk: [{ id: gb.id, ts: gb.ts, alvo: { jog: 1 }, def: 1, bloq: [{ id: hg.id, ts: hg.ts }], bloqueado: true }], etapa: 0, duas: false, deu1: {} };
+  ok(!M.temKw(e, gb, 'primeiroAtaque'), 'bloqueada por um Gigante: não');
+  e.turno.combate.atk[0].bloq.push({ id: gp.id, ts: gp.ts });
+  ok(M.temKw(e, gb, 'primeiroAtaque'), 'bloqueada também por um Goblin: sim');
+  e.turno.combate = { atk: [{ id: gp.id, ts: gp.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: gb.id, ts: gb.ts }], bloqueado: true }], etapa: 0, duas: false, deu1: {} };
+  ok(M.temKw(e, gb, 'primeiroAtaque'), 'bloqueando um Goblin: sim');
+});
+
+caso('302.6', "Thousand-Year Elixir: suas criaturas com enjoo usam {T} nas habilidades como se tivessem pressa; as dos oponentes não; atacar continua pedindo pressa", () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves', { doente: true }], [1, 'Llanowar Elves', { doente: true }]] });
+  const meu = objN(e, 0, 'Llanowar Elves'), dele = objN(e, 1, 'Llanowar Elves');
+  ok(M.enjooAtv(e, meu), 'sem o Elixir: enjoo');
+  e.por(0, 'Thousand-Year Elixir');
+  ok(!M.enjooAtv(e, meu), 'com o Elixir: ativa'); ok(M.podeCustoAtv(e, meu, { virar: true }), 'paga o {T}');
+  ok(M.enjooAtv(e, dele), 'a do oponente segue com enjoo');
+});
+
+caso('609.4b', "Grenzo, Havoc Raiser: a carta exilada do oponente pode ser conjurada gastando mana como se fosse de qualquer cor (permissão jogar com qualquerCor)", () => {
+  const G = M.carta('Grenzo, Havoc Raiser'); ok(G.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ campo: [[0, 'Mountain']] });
+  const ll = e.por(1, 'Llanowar Elves', { zona: 'exilio' });
+  e.permJogar = [{ j: 0, id: ll.id, ts: ll.ts, gratis: false, soConjurar: false, fim: 'turno', qualquerCor: true }];
+  ok(M.podeConjurar(e, 0, ll), 'com qualquerCor: Mountain paga {G}');
+  const f = cena({ campo: [[0, 'Mountain']] }); const l2 = f.por(1, 'Llanowar Elves', { zona: 'exilio' });
+  f.permJogar = [{ j: 0, id: l2.id, ts: l2.ts, gratis: false, soConjurar: false, fim: 'turno' }];
+  ok(!M.podeConjurar(f, 0, l2), 'sem qualquerCor: não paga');
+});
+
+caso('611.2c', "Tyvar Kell (emblema): a mágica de Elfo conjurada ganha pressa até o fim do turno e a criatura que ela vira continua com pressa", () => {
+  const T = M.carta('Tyvar Kell'), g = T.atv[2].fx[0].gat[0]; ok(M.gatOk(g), 'aceita');
+  const e = cena({ campo: [[0, 'Forest']] });
+  const ll = e.por(0, 'Llanowar Elves', { zona: 'mao' }); M.mover(e, ll.id, 'pilha'); const tsP = ll.ts;
+  M.executar(e, g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: -1, ev: { ev: 'conjura', id: ll.id, ts: tsP, j: 0 } }, () => ({ a: 'nao' }));
+  M.mover(e, ll.id, 'campo'); ok(ll.ts !== tsP && ll.doente, 'entrou (objeto novo, com enjoo)');
+  ok(M.temKw(e, ll, 'pressa'), 'tem pressa'); ok(!M.enjooAtv(e, ll), 'usa o {T}');
+  const gb = e.por(0, 'Grizzly Bears'); ok(!M.temKw(e, gb, 'pressa'), 'outra não');
+});
+
+caso('106.6', "Arena of Glory: a mana do exercer gasta numa mágica de criatura dá pressa a ela até o fim do turno (a criatura que entra mantém); gasta noutra mágica, nada; Path of Ancestry vira gatilho", () => {
+  const A = M.carta('Arena of Glory'); ok(M.fxSuportado(A.atv[1].fx), 'aceita');
+  const e = cena({ campo: [[0, 'Arena of Glory']] }); const ar = objN(e, 0, 'Arena of Glory'), J = e.jogs[0];
+  const X = () => M.executar(e, A.atv[1].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: ar.id }, () => ({ a: 'cor', v: 'R' }));
+  X(); igual([J.reserva.R, J.marcada.length], [2, 1], 'RR marcada');
+  const lb = e.por(0, 'Lightning Bolt', { zona: 'mao' }); M.mover(e, lb.id, 'pilha');
+  const antes = { ...J.reserva }; J.reserva.R -= 1; M.gastaMarcada(e, 0, lb, antes, J.reserva);
+  ok(!e.temp, 'gasta numa mágica que não é criatura: nada'); igual(J.marcada[0].m.R, 1, 'a marcada que sobrou');
+  const hg = e.por(0, 'Hill Giant', { zona: 'mao' }); M.mover(e, hg.id, 'pilha');
+  const a2 = { ...J.reserva }; J.reserva.R -= 1; M.gastaMarcada(e, 0, hg, a2, J.reserva);
+  M.mover(e, hg.id, 'campo'); ok(M.temKw(e, hg, 'pressa'), 'o Gigante entra com pressa'); ok(!J.marcada.length, 'gastou a marcada');
+  const P = M.carta('Path of Ancestry'), f = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Path of Ancestry']] }); const pa = objN(f, 0, 'Path of Ancestry');
+  M.executar(f, P.atv[0].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: pa.id }, () => ({ a: 'cor', v: 'R' }));
+  const gg = f.por(0, 'Goblin Guide', { zona: 'mao' }); M.mover(f, gg.id, 'pilha');
+  const a3 = { ...f.jogs[0].reserva }; f.jogs[0].reserva.R -= 1; M.gastaMarcada(f, 0, gg, a3, f.jogs[0].reserva);
+  igual(f.pend.map(p => p.k), ['aoGastar'], 'Path: Goblin em comum com o Krenko → gatilho de vidência');
+});
+
+caso('401.5', "Conspicuous Snoop: o topo do grimório fica revelado (todos veem); com um Goblin no topo, tem as habilidades ativadas dele (Krenko); sem Goblin, não", () => {
+  const e = cena({ campo: [[0, 'Conspicuous Snoop']] }); const sn = objN(e, 0, 'Conspicuous Snoop');
+  ok(M.topoRevelado(e, 0) && M.olhaTopo(e, 0) && !M.topoRevelado(e, 1), 'topo revelado (do controlador)');
+  const n0 = M.atvDe(e, sn).length;
+  e.por(0, 'Krenko, Mob Boss', { zona: 'grimorio' });
+  const kr = M.atvDe(e, sn); ok(kr.length === n0 + M.carta('Krenko, Mob Boss').atv.length, 'ganhou a do Krenko: ' + kr.length);
+  e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); igual(M.atvDe(e, sn).length, n0, 'Bolt no topo: nada');
+});
+
+caso('607.2a', "Champions of the Perfect: o Elfo exilado no custo (behold: da mão ou do campo) fica ligado à criatura; quando ela sai do campo, ele volta à mão do dono", () => {
+  for (const campoElfo of [false, true]) {
+    const campo = [...terras(4, 'Forest'), ...(campoElfo ? [[0, 'Llanowar Elves']] : [])], mao = [[0, 'Champions of the Perfect'], ...(campoElfo ? [] : [[0, 'Llanowar Elves']])];
+    const e = cena({ campo, mao }); e.pend = []; e.jogs[0].terrenos = 1;
+    M.avancar(e); conj(e, 'Champions of the Perfect');
+    resolveCom(e, p => p.tipo === 'custoOu' ? p.ops.findIndex(o => o.v.exilarDe && o.v.exilarDe.zona === (campoElfo ? 'campo' : 'mao')) : -1);
+    const ch = objN(e, 0, 'Champions of the Perfect'); ok(!!ch, 'entrou');
+    igual(naZona(e, 0, 'exilio'), ['Llanowar Elves'], 'Elfo exilado (' + (campoElfo ? 'campo' : 'mão') + ')');
+    const ll = e.objs[e.jogs[0].zonas.exilio[0]]; igual(ll.exPor, { id: ch.id, ts: ch.ts }, 'ligado à permanente');
+    M.mover(e, ch.id, 'cemiterio'); M.avancar(e); resolveCom(e);
+    ok(naZona(e, 0, 'mao').includes('Llanowar Elves'), 'saiu do campo: o Elfo volta à mão');
+  }
+});
+
+caso('702.170', "tramar (plot; Demonic Ruckus): na sua principal paga o custo e exila da mão com a face para cima; no mesmo turno não conjura; num turno seguinte conjura sem pagar a mana, só como feitiço", () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Demonic Ruckus']] }); const dr = e.objs[e.jogs[0].zonas.mao[0]];
+  ok(M.tramaDe(e, dr) && !M.podeTramar(e, 0, dr), 'Demonic Ruckus tem tramar; mas é Aura que mira e o motor ainda não a conjura: não trama à toa');
+  // a carta de teste: Hill Giant com "Plot {R}" (clone de dados) para conferir a conjuração (a Aura que mira ainda não é conjurada pelo motor)
+  const T = { ...M.carta('Hill Giant'), kw: [{ k: 'tramar', custo: { p: ['R'] } }] };
+  const f = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Hill Giant']] }); const hg = f.objs[f.jogs[0].zonas.mao[0]]; hg.clone = T;
+  ok(M.podeTramar(f, 0, hg), 'pode tramar com {R}'); M.tramar(f, 0, hg.id); hg.clone = T; igual([hg.zona, hg.tramado, !!hg.faceBaixo], ['exilio', 2, false], 'exilada para cima'); ok(f.jogs[0].reserva.R === 0, 'pagou {R}');
+  ok(!M.podeConjurar(f, 0, hg), 'no mesmo turno: não');
+  f.turno.n = 4; ok(M.podeConjurar(f, 0, hg), 'turno seguinte: conjura sem pagar (nenhum terreno desvirado preciso)');
+  for (const id of f.campo) M.virarObj(f, f.objs[id]); ok(M.podeConjurar(f, 0, hg), 'sem mana nenhuma: ainda conjura');
+  f.turno.ativo = 1; ok(!M.podeConjurar(f, 0, hg), 'fora do seu turno: não (só como feitiço)');
+});
+
+caso('303.4f', "Storm Herald: devolve Auras do cemitério ao campo presas a criaturas suas (não mira; só o que o encantar permite); no seu próximo final são exiladas; se fossem sair antes, vão para o exílio", () => {
+  const H = M.carta('Storm Herald'); ok(H.gat.every(g => M.gatOk(g)), 'aceita');
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Storm Herald']] }); const gb = objN(e, 0, 'Grizzly Bears'), sh = objN(e, 0, 'Storm Herald');
+  for (const n of ['Bear Umbra', 'Rune of Might', 'Lightning Bolt']) e.por(0, n, { zona: 'cemiterio' });
+  const ask = (j, tipo, ops) => ops.find(o => o.a !== 'nenhum') || ops[0];
+  const ask2 = (j, tipo, ops) => tipo === 'um' ? (ops.find(o => o.id === gb.id) || ops[0]) : ask(j, tipo, ops);
+  const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: sh.id };
+  for (const f of H.gat[0].fx) M.executar(e, f, ctx, ask2);
+  const bu = e.objs[e.campo.find(id => e.objs[id].n === 'Bear Umbra')], ru = e.objs[e.campo.find(id => e.objs[id].n === 'Rune of Might')];
+  ok(bu && ru, 'as duas Auras no campo'); ok(naZona(e, 0, 'cemiterio').includes('Lightning Bolt'), 'o Bolt fica');
+  igual([bu.anexo.id, !!bu.concedida, bu.ctrl], [gb.id, false, 0], 'Umbra presa a uma criatura sua');
+  ok(M.anexadoA(e, ru) && M.anexadoA(e, ru).ctrl === 0, 'Rune numa criatura sua');
+  igual(M.poder(e, gb) >= 4, true, 'Bear Umbra vale');
+  M.mover(e, bu.id, 'mao'); igual(bu.zona, 'exilio', 'ia para a mão: vai para o exílio');
+  igual((e.atras || []).length, 1, 'o gatilho atrasado ficou'); igual(e.atras[0].mem.movidos.length, 2, 'lembra as duas');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
