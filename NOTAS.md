@@ -23,6 +23,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `cards-db.js` — base de cartas (Scryfall + EDHREC). Campos: m, v, t, o, ci, r, gc, pm, usd, ban, tags, p. Não tem a resistência das criaturas.
 - `papeis-ia.js` — o que cada carta faz, em português. `exemplos.js` — 4 decks médios do EDHREC.
 
+## Organização do motor (T51, 01/12/2026, pedido do usuário: "não ficar um código gigante e pesado")
+- Ler `src/motor/MAPA.md` antes de mexer no motor: arquivos, portas únicas e regras de trabalho.
+- `efeitos.ts`, `pilha.ts` e `estado.ts` foram divididos em `fx/`, `pilha/` e `estado/`, em camadas sem ciclo (a parte de baixo não importa a de cima). Para dividir outro: `ferramentas/divide-modulo.py`.
+- `src/motor/testes/tamanho.test.ts` é catraca: a BASE de cada arquivo só desce.
+- Pendências: 858 linhas com mais de 160 caracteres (Prettier com printWidth 160 resolve quase todas, mas aumenta o arquivo uns 60%; decidir arquivo por arquivo). Depois, trocar o `M` global por módulos tipados, aos poucos.
+
 ## Arquitetura de jogo e site leve (T49, 30/11/2026, pedido do usuário)
 Plano em `planejamento/t49-plano.md` (7 passos). Régua: `node ferramentas/ci/carga.mjs` (1ª tela 11,60 MB em 30/11; meta < 1,50), também no `raiox-testes`.
 - Passo 2 feito: **porta única dos dados** `src/dados/porta.ts` (`bancoRaiox`, `papelIA`, `papeisIA`, `sinergia`, `precosMyp`, `exemplos`, `oponentesEdhrec`). Nenhuma tela lê `window.CARD_DB/PAPEIS_IA/SINERGIA/PRECOS_MYP/EXEMPLOS/OPONENTES_EDHREC` direto; por enquanto a porta lê esses globais.

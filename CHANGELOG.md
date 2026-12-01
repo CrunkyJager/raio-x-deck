@@ -2,6 +2,19 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.82.1 — 01/12/2026 · Motor organizado: arquivos menores, portas únicas e mapa
+Testes: check 0 erros · Vitest 825 passaram (fuzz incluído) · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 44.0 | 24.0 | 30.5 | turno 10.2 | erros 0 (igual à v0.82.0) · motor joga inteiras **1874/1874** · régua: 1 com falta, 4 simplificações.
+- Nada muda no jogo: é organização. A partida dá exatamente o mesmo resultado antes e depois.
+- Os três arquivos gigantes do motor foram divididos em partes de até ~400 linhas, em camadas sem ciclo:
+  - `efeitos.ts` (2017 linhas) vira o executor (704) mais `fx/` (5 famílias de efeito);
+  - `pilha.ts` (1612) vira o núcleo (412) mais `pilha/` (8 partes);
+  - `estado.ts` (1809) vira só um índice mais `estado/` (6 partes, a maior com 417).
+- `src/motor/MAPA.md`: o que cada arquivo faz, com o capítulo da CR, as portas únicas e as regras de trabalho (carta nova só com peça genérica; nunca `if` pelo nome da carta).
+- Travas novas: `tamanho.test.ts` (arquivo e linha não podem crescer; a base só desce) e `portas.test.ts` (marcadores, vida, dano e zona só pelas portas).
+- Darksteel Angel e Platinum Angel valem em qualquer situação: infectar e "foge com" passam pelas substituições (20 casos novos).
+- Ferramentas: `divide-modulo.py` (mede o que cada trecho usa, recusa ciclo), `vitrine.mjs`. `lacunas-novo` e `motor-cobertura` passam a ler as subpastas do motor.
+- Ainda falta: 858 linhas com mais de 160 caracteres (próxima rodada) e trocar o `M` global por módulos tipados, aos poucos.
+
 ## v0.82.0 — 01/12/2026 · Mesa em Svelte, 16 cartas que faltavam e motor mais rápido
 Testes: check 0 erros · Vitest 803 passaram (fuzz incluído) · testa 161/161 · partida-nova Stangg 200 5: 1.5 | 44.0 | 24.0 | 30.5 | turno 10.2 | erros 0 · motor joga inteiras **1874/1874**, 1 frase com falta (Strong Back) · 1ª tela 0,14 MB · site no Chrome headless: Mesa simulada e ao vivo rodando, 0 erros no console.
 - Mesa simulada e ao vivo reescritas em Svelte (T49 passo 5); `mesa-ui.js` saiu. O erro "O motor falhou" passa a ficar visível; "Jogar você mesmo" usa o deck do próprio lugar.
