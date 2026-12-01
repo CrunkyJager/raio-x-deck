@@ -75,3 +75,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 19h34 v0.94.0: T62 pedaços 4–6 (lucas-b3); TS7 do motor 4.046 → 3.438.
 - 01/12 19h51 v0.95.0: T62 pedaços 7–8 (lucas-b3); TS7 do motor 3.438 → 3.067.
 - 01/12 19h55 v0.96.0: T65 lotes 13–15; T65 no banco 150 / motor joga 112.
+- 01/12 20h12 v0.97.0: T65 lotes 16–18; T65 no banco 180 / motor joga 135.
