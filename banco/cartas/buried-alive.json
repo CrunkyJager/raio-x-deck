@@ -1,0 +1,1 @@
+{"v":2,"n":"Buried Alive","id":"8203c621-a1a0-4865-8c9a-0d4064c86107","oracleHash":"683e7bbd","custo":{"g":2,"p":["B"]},"vm":3,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"buscar","qtd":3,"f":{"tipo":["Creature"]},"para":"cemiterio"},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-5.json"}}

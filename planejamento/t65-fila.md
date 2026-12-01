@@ -11,10 +11,11 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - lote 2 (fila 11–20): no banco 10 / motor joga 8 — Animate Dead e Gemstone Caverns com falta. 20 partidas com Ramos: 0 erros.
 - lote 3 (fila 21–30): no banco 10 / motor joga 8 — Sylvan Library com falta; Mox Diamond o motor não lê (subst entra `para`). 20 partidas com Ramos: 0 erros.
 - lote 4 (fila 31–40): no banco 10 / motor joga 7 — Force of Negation (exilar a anulada), Reality Shift (manifestar), The Ozolith (marcadores de quem sai) com falta. 20 partidas com Ramos: 0 erros.
-- **total T65: no banco 40 / motor joga 31**
+- lote 5 (fila 41–50): no banco 10 / motor joga 6 — Utopia Sprawl trava (gatilho de mana com cor escolhida); Spark Double, Shifting Woodland e Eiganjo com falta. 20 partidas com Ramos: 0 erros.
+- **total T65: no banco 50 / motor joga 37**
 
 ## Como continuar (estado 01/12 18:00)
-- Próximo: lote 5 = fila 41–50 (Harmonize…). FARSEER juntou lotes 1–3 (até 2dccd49, v0.87.0); próximo aviso depois do lote 6.
+- Próximo: lote 6 = fila 51–60 (Nature's Claim…). FARSEER juntou lotes 1–3 (até 2dccd49, v0.87.0); próximo aviso depois do lote 6.
 - Ferramentas em `.adepto/` (grava.py, deck.py, lotes/lN.py; fora do git): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
 - Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
 - "motor joga" = inteira na cobertura E sem `falta`.

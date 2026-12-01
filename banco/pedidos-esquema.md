@@ -485,3 +485,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Force of Negation | "If that spell is countered this way, exile it instead of putting it into its owner's graveyard." | fx anular `para: 'exilio'` (destino da anulada) | |
 | Reality Shift | "Its controller manifests the top card of their library." | op `manifestar` (quem, qtd: topo virado para baixo como 2/2, 701.40) | |
 | The Ozolith | "Whenever a creature you control leaves the battlefield, if it had counters on it, put those counters on The Ozolith." | moverMarcador qtd `tudo` com em `doEvento` (LKI do objeto do evento); e `tudo` de objeto no campo (hoje só de quem saiu) | |
+| Utopia Sprawl | "Whenever enchanted Forest is tapped for mana, its controller adds an additional one mana of the chosen color." | motor: gat viraParaMana com `prod: 'escolhida'` (a cor escolhida ao entrar da Aura; mana.ts gatManaOk só aceita lista/qualquer/doTerreno) | |
+| Spark Double | "except it enters with an additional +1/+1 counter … loyalty counter … and it isn't legendary" | copiarPermanente na entrada com `naoLendaria` e `comMarc` (como a ficha copiaDe já tem naoLendaria) | |
+| Shifting Woodland | "This land becomes a copy of target permanent card in your graveyard until end of turn." | copiarPermanente com fonte no cemitério + dura fimDoTurno; e cond delirium (4 tipos no cemitério) | |
+| Eiganjo, Seat of the Empire | "target attacking or blocking creature" | filtro `bloqueando: true` (ou `emCombate: true` no filtro de objeto) | |

@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-5",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 5",
+ "casos": [
+  {
+   "carta": "Harmonize",
+   "situacao": "conjurada",
+   "espera": "compra 3"
+  },
+  {
+   "carta": "Whispersilk Cloak",
+   "situacao": "equipada numa criatura que ataca",
+   "espera": "não pode ser bloqueada nem alvo"
+  },
+  {
+   "carta": "Sevinne's Reclamation",
+   "situacao": "conjurada por flashback, alvo Sol Ring no cemitério",
+   "espera": "volta ao campo; pode copiar e mirar outra permanente de VM ≤3"
+  },
+  {
+   "carta": "Sapphire Medallion",
+   "situacao": "conjura mágica azul de {1}{U}",
+   "espera": "custa {U}"
+  },
+  {
+   "carta": "Utopia Sprawl",
+   "situacao": "encanta Floresta, escolhe vermelho; vira a Floresta para mana",
+   "espera": "dá {G}{R}"
+  },
+  {
+   "carta": "Buried Alive",
+   "situacao": "conjurada",
+   "espera": "até 3 criaturas do grimório ao cemitério"
+  },
+  {
+   "carta": "Spark Double",
+   "situacao": "entra copiando uma criatura lendária sua",
+   "espera": "cópia com +1 marcador +1/+1 e não lendária"
+  },
+  {
+   "carta": "Shifting Woodland",
+   "situacao": "sem Floresta / com Floresta",
+   "espera": "entra virada / desvirada"
+  },
+  {
+   "carta": "Eiganjo, Seat of the Empire",
+   "situacao": "channel com 1 criatura lendária, alvo atacante",
+   "espera": "custa {1}{W}; 4 de dano"
+  },
+  {
+   "carta": "Pact of Negation",
+   "situacao": "anula; na sua manutenção não paga {3}{U}{U}",
+   "espera": "perde o jogo"
+  }
+ ]
+}
