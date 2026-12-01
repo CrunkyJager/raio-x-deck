@@ -1,0 +1,613 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`análise e trocas (T60) > Edgar Markov 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Edgar Markov",
+  ],
+  "custoMedio": 2.83,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Vampiric Tutor → Erebos, Bleak-Hearted",
+    "Damn → Lorehold Command",
+    "Demonic Tutor → Bounty Board",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
+{
+  "bracket": 4,
+  "cmds": [
+    "Krenko, Mob Boss",
+  ],
+  "custoMedio": 2.59,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Blood Moon → Oketra's Monument",
+    "Boggart Shenanigans → Glaring Fleshraker",
+    "Goblin War Strike → Sword of Fire and Ice",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Lathril, Blade of the Elves",
+  ],
+  "custoMedio": 3.28,
+  "desconhecidas": 0,
+  "terrenos": 34,
+  "total": 100,
+  "trocas": [
+    "Harvest Season → Izoni, Center of the Web",
+    "Cultivate → Izoni, Thousand-Eyed",
+    "Moldervine Reclamation → Garruk's Uprising",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Stangg, Echo Warrior",
+  ],
+  "custoMedio": 2.47,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Goblin Anarchomancer → Sword of Fire and Ice",
+    "Cultivate → Bilbo's Ring",
+    "Heroic Intervention → Ordeal of Purphoros",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Anikthea, Hand of Erebos",
+  ],
+  "custoMedio": 3.29,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Arcane Signet → Killian, Decisive Mentor",
+    "Extinguish All Hope → Chains of Custody",
+    "Sol Ring → Athreos, God of Passage",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Baylen, the Haymaker",
+  ],
+  "custoMedio": 2.94,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Gilded Goose → Lorehold Command",
+    "Dazzling Theater // Prop Room → Malevolent Rumble",
+    "Lightning Greaves → Chandra, Flamecaller",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Bello, Bard of the Brambles",
+  ],
+  "custoMedio": 3.56,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Cultivate → Sword of Fire and Ice",
+    "Wandertale Mentor → Enchantress's Presence",
+    "Arcane Signet → Yarus, Roar of the Old Gods",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
+{
+  "bracket": 4,
+  "cmds": [
+    "Breya, Etherium Shaper",
+  ],
+  "custoMedio": 2.97,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Chromatic Lantern → Krark-Clan Engineers",
+    "Thopter Spy Network → Embersmith",
+    "Tezzeret, Master of the Bridge → Sword of Fire and Ice",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Clavileño, First of the Blessed",
+  ],
+  "custoMedio": 2.89,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Victimize → Bounty Board",
+    "Blade of the Bloodchief → Phial of Galadriel",
+    "Austere Command → Sorin, Solemn Visitor",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Cloud, Ex-SOLDIER",
+  ],
+  "custoMedio": 2.63,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Clever Concealment → Sword of Fire and Ice",
+    "Austere Command → Danitha, Sword of Hope",
+    "Heroic Intervention → Starfleet Communicator",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Éowyn, Shieldmaiden",
+  ],
+  "custoMedio": 3.31,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Boros Charm → Kirk, Commanding Officer",
+    "Akroma's Will → Sunset Strikemaster",
+    "Taunt from the Rampart → Prowl, Stoic Strategist // Prowl, Pursuit Vehicle",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/lifegain 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Frodo, Adventurous Hobbit",
+  ],
+  "custoMedio": 2.78,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 99,
+  "trocas": [
+    "Chromatic Lantern → Sorin, Solemn Visitor",
+    "Bag End Banquet → Exemplar of Light",
+    "Nuka-Cola Vending Machine → Gideon Blackblade",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Giada, Font of Hope",
+  ],
+  "custoMedio": 3.72,
+  "desconhecidas": 0,
+  "terrenos": 34,
+  "total": 100,
+  "trocas": [
+    "Flare of Fortitude → Bounty Board",
+    "Teferi's Protection → Phial of Galadriel",
+    "Land Tax → Oketra's Monument",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Go-Shintai of Life's Origin",
+  ],
+  "custoMedio": 2.97,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Aang's Journey → Firemind's Research",
+    "Hei Bai, Forest Guardian → Path to the World Tree",
+    "Yenna, Redtooth Regent → Fall of Gil-galad",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Hakbal of the Surging Soul",
+  ],
+  "custoMedio": 2.88,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Aetherize → Cankerbloom",
+    "Bident of Thassa → Staff of Compleation",
+    "Merrow Commerce → Bow of Nylea",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Inalla, Archmage Ritualist",
+  ],
+  "custoMedio": 3.16,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Cyclonic Rift → Firemind's Research",
+    "Panharmonicon → Archmage Emeritus",
+    "Counterspell → Lyra, Tolarian Archangel",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Isshin, Two Heavens as One",
+  ],
+  "custoMedio": 3.05,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Dolmen Gate → Sword of Fire and Ice",
+    "Lightning Greaves → Akiri, Fearless Voyager",
+    "Damn → Parapet Thrasher",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Kaalia of the Vast",
+  ],
+  "custoMedio": 4.21,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Lightning Greaves → The Beast, Deathless Prince",
+    "Archfiend of Depravity → Akiri, Fearless Voyager",
+    "Swiftfoot Boots → Memnarch, the Warden",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Ms. Bumbleflower",
+  ],
+  "custoMedio": 2.68,
+  "desconhecidas": 0,
+  "terrenos": 34,
+  "total": 100,
+  "trocas": [
+    "Faeburrow Elder → Cankerbloom",
+    "Propaganda → Bow of Nylea",
+    "Rishkar, Peema Renegade → Shang-Chi and the Ten Rings",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Nekusar, the Mindrazer",
+  ],
+  "custoMedio": 3.05,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Seizan, Perverter of Truth → Kazuul's Fury // Kazuul's Cliffs",
+    "Fate Unraveler → Sunset Strikemaster",
+    "Reforge the Soul → Firemind's Research",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Omnath, Locus of Creation",
+  ],
+  "custoMedio": 3.33,
+  "desconhecidas": 0,
+  "terrenos": 39,
+  "total": 100,
+  "trocas": [
+    "Risen Reef → Flubs, the Fool",
+    "Arcane Signet → Dragonback Assault",
+    "Sol Ring → Horn of Greed",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Pantlaza, Sun-Favored",
+  ],
+  "custoMedio": 4.4,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Ephemerate → Yarus, Roar of the Old Gods",
+    "Monstrous Vortex → Dracosaur Auxiliary",
+    "Chandra's Ignition → Raging Swordtooth",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Rin and Seri, Inseparable",
+  ],
+  "custoMedio": 2.94,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Second Harvest → Minsc & Boo, Timeless Heroes",
+    "Lightning Greaves → Lorehold Command",
+    "Pack Leader → Malevolent Rumble",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Teval, the Balanced Scale",
+  ],
+  "custoMedio": 3.25,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Gravecrawler → Bringer of the Last Gift",
+    "Wonder → Sheoldred // The True Scriptures",
+    "Ob Nixilis, the Fallen → Dusk Mangler",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
+{
+  "bracket": 4,
+  "cmds": [
+    "Teysa Karlov",
+  ],
+  "custoMedio": 2.78,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Reanimate → Erebos, Bleak-Hearted",
+    "Reassembling Skeleton → Skyclave Shadowcat",
+    "Inkshield → Sacrifice",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "The First Sliver",
+  ],
+  "custoMedio": 3.03,
+  "desconhecidas": 0,
+  "terrenos": 37,
+  "total": 100,
+  "trocas": [
+    "Heroic Intervention → Sword of Fire and Ice",
+    "Teferi's Protection → Eumidian Wastewaker",
+    "Root Sliver → Yarus, Roar of the Old Gods",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
+{
+  "bracket": 4,
+  "cmds": [
+    "The Ur-Dragon",
+  ],
+  "custoMedio": 4.17,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Chromatic Lantern → Niv-Mizzet, Guildpact",
+    "Dragonlord's Servant → Sword of Fire and Ice",
+    "Dracogenesis → Parapet Thrasher",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "The Wise Mothman",
+  ],
+  "custoMedio": 3.23,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Mesmeric Orb → Izoni, Center of the Web",
+    "Mindcrank → Cankerbloom",
+    "Fraying Sanity → Bow of Nylea",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Urza, Chief Artificer",
+  ],
+  "custoMedio": 3.3,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Solemn Simulacrum → Urza's Miter",
+    "One with the Machine → Scrap Trawler",
+    "Emergency Regeneration → Ultimo, Civilization's End",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
+{
+  "bracket": 4,
+  "cmds": [
+    "Vivi Ornitier",
+  ],
+  "custoMedio": 2.3,
+  "desconhecidas": 0,
+  "terrenos": 32.5,
+  "total": 100,
+  "trocas": [
+    "Tandem Lookout → Firemind's Research",
+    "Curiosity → Umara Wizard // Umara Skyfalls",
+    "Flusterstorm → Arcane Infusion",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Voja, Jaws of the Conclave",
+  ],
+  "custoMedio": 3,
+  "desconhecidas": 0,
+  "terrenos": 34,
+  "total": 100,
+  "trocas": [
+    "Cemetery Prowler → Generous Patron",
+    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Arcane Signet → Exemplar of Light",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
+{
+  "bracket": 3,
+  "cmds": [
+    "Wilhelt, the Rotcleaver",
+  ],
+  "custoMedio": 3.05,
+  "desconhecidas": 0,
+  "terrenos": 35,
+  "total": 100,
+  "trocas": [
+    "Toxic Deluge → Erebos, Bleak-Hearted",
+    "Rooftop Storm → Waste Not",
+    "Reanimate → Custodi Lich",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Xyris, the Writhing Storm",
+  ],
+  "custoMedio": 2.68,
+  "desconhecidas": 0,
+  "terrenos": 36,
+  "total": 100,
+  "trocas": [
+    "Font of Mythos → Firemind's Research",
+    "Teferi's Puzzle Box → Marjhan",
+    "Lightning Greaves → Pink Horror",
+  ],
+}
+`;
+
+exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
+{
+  "bracket": 2,
+  "cmds": [
+    "Zada, Hedron Grinder",
+  ],
+  "custoMedio": 2.38,
+  "desconhecidas": 0,
+  "terrenos": 34,
+  "total": 100,
+  "trocas": [
+    "Run Amok → Goblin Trashmaster",
+    "Temur Battle Rage → Gleeful Demolition",
+    "Ruby Medallion → Glaring Fleshraker",
+  ],
+}
+`;

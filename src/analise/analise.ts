@@ -271,7 +271,7 @@ function analyze(text: string, forcedCmd?: string[] | null): Analise {
     for (const r of A.refs) if (M[r.k] && M[r.k].alvo != null) { const larg = r.hi - r.lo; r.lo = M[r.k].alvo; r.hi = M[r.k].alvo + larg; r.why += ` (meta pelos ${M[r.k].conta})`; }
   }
   // dependência do comandante
-  const supportsCmd = (c: Carta) => [...themesOf(c, cmdThemes)].some(t => cmdThemes.has(t)) || (A.tribe && cmdCards.some(k => subtypes(k).includes(A.tribe![0])) && subtypes(c).includes(A.tribe![0]));
+  const supportsCmd = (c: Carta) => [...themesOf(c, cmdThemes)].some(t => cmdThemes.has(t)) || (A.tribe && cmdCards.some(k => subtypes(k).includes(A.tribe![0])) && (subtypes(c).includes(A.tribe![0]) || (!SEM_BANCO && !!perfilBanco(c.name)?.triboQualquer)));   // T60: Coat of Arms também puxa para a tribo
   const singleTarget = (c: Carta) => /Aura/.test(c.t) && /Enchant creature/.test(c.o) || /Equipment/.test(c.t);
   A.cmdSupport = uniq.filter(c => !isLand(c) && supportsCmd(c)).map(c => c.name);
   A.voltronCards = uniq.filter(singleTarget).map(c => c.name);
@@ -751,6 +751,7 @@ function valorPlano(A: Analise, c: Carta) {
   }
   if (P.goad && /\bgoad|attacks? each combat if able|can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o)) { v += 1.5; why.push(/\bgoad|each combat if able/i.test(c.o) ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); }
   if (P.tribo && subtypes(c).includes(P.tribo)) { v += 1; why.push(`é ${P.tribo}: conta para ${P.nome}`); }
+  else if (P.tribo && !SEM_BANCO && perfilBanco(c.name)?.triboQualquer) { v += 1; why.push(`cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`); }   // T60
   if (isTutor(c) && c.v <= 3) { v += 1.5; why.push(`tutor barato: busca a peça que ${P.nome} precisa na hora certa`); }
   if (rl.has('wipe') && (/\bnon-?(Vampire|Elf|Goblin|Zombie|[A-Z][a-z]+) creatures?|creatures your opponents control|each creature you don't control/.test(c.o) || (P.tribo && new RegExp('non-?' + P.tribo, 'i').test(c.o)))) { v += 2; why.push('limpa-mesa de um lado só: tira as criaturas dos outros e poupa as suas'); }
   if (P.voltron && e.reduz) { v += 2.5; why.push(`barateia auras/equipamentos: ${P.nome} fica armado mais cedo`); }
@@ -1080,7 +1081,9 @@ function temaSin(A: Analise) {
 // quanto a carta conversa com o tema: consome (paga por ele) vale 1, alimenta vale 0,7; as duas coisas = motor (+0,3)
 function sinTema(c: Carta, T: Dic<number>) {
   const [p, u] = sinDe(c.name); let su = 0, sp = 0; const rU: any[] = [], rP: any[] = [];
-  for (const r in T) { if (u[r]) { su += T[r] * u[r] / 10; rU.push(r); } if (p[r]) { sp += T[r] * p[r] / 10; rP.push(r); } }
+  // T60: carta de tribo que não cita o tipo (Coat of Arms, Shared Animosity) paga pela tribo do deck, qualquer que seja
+  const tq = !SEM_BANCO && !!perfilBanco(c.name)?.triboQualquer;
+  for (const r in T) { const ur = u[r] || (tq && r.startsWith('T:') ? 10 : 0); if (ur) { su += T[r] * ur / 10; rU.push(r); } if (p[r]) { sp += T[r] * p[r] / 10; rP.push(r); } }
   let s = su + 0.7 * sp; if (su > 0 && sp > 0) s += 0.3;
   return { s: Math.min(1.5, s), papel: su && sp ? 'motor' : su ? 'paga' : sp ? 'alimenta' : '', rU, rP };
 }
@@ -1118,6 +1121,8 @@ function efPlanoTema(A: Analise, c: Carta) {
   if (rl.has('wincon')) x += 0.4; else if (rl.has('threat')) x += /Planeswalker/.test(c.t.split(' // ')[0]) ? 0.15 : 0.4;
   if (['amplify', 'extra', 'copy'].some(k => rl.has(k))) x += 0.2;
   if (OVERRUN.test(o)) x += 0.4;
+  // T60: num deck de tribo, a que cresce com a tribo inteira (Coat of Arms, Shared Animosity) fecha o jogo como um Overrun
+  else if (temaSin(A).ks.includes('tribe') && !SEM_BANCO && perfilBanco(c.name)?.triboQualquer) x += 0.4;
   if (comboPar(A, c)) x += 1.1;
   if (isTutor(c)) x += c.v <= 2 ? 0.5 : 0.3;
   if (S === 0 && (A.noRole.includes(c.name) || A.bodyOnly.includes(c.name))) x -= 0.2;

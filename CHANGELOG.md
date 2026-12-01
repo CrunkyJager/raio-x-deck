@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.85.0 — 01/12/2026 · T60 parte 1: testes da análise e das trocas; tribo genérica não sai mais
+Testes: Vitest 834 + 3 falhas conhecidas (it.fails) · check 0 erros · src/analise/analise.test.ts fixa comandante, contagem, terrenos, custo médio, bracket e as 3 primeiras trocas de 34 decks (4 exemplos + 30 do banco de calibração).
+- Auditoria externa: Coat of Arms (Krenko) e Shared Animosity (Edgar) saíam como 1ª troca com nota 0,00. Causa: o sinergia-db só marca tribo quando a carta cita o tipo. Agora o perfil do banco próprio marca `triboQualquer` (tipoEmComum / tipo escolhido) e isso conta como sinergia com a tribo, puxa para o comandante de tribo e soma no plano como um Overrun.
+- Mudou em 9 dos 34 decks: deixaram de sair Coat of Arms, Shared Animosity, Kindred Discovery, Reflections of Littjara, Urza's Incubator, Patriarch's Bidding.
+- Falha conhecida (próximo conserto da T60): a fila de corte chega a staples — Vampiric/Demonic Tutor (Edgar), Teferi's Protection (slivers). Já saíam mais abaixo antes; agora sobem.
+
 ## v0.84.6 — 01/12/2026 · auditoria no roadmap
 - Roadmap: T60 testes da análise e das trocas → T61 separar o analise.ts → T62 tipos do motor (próximos); T63 globais/funções gigantes e T64 limpezas rápidas (backlog). Fonte: auditoria externa de 01/12.
 - Conserto: aspas em 'pegou' (T46) quebravam o script do roadmap.html; o Kanban do site estava vazio.

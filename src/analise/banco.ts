@@ -26,6 +26,8 @@ export interface Perfil {
   wipe: { lado: boolean; dano: number; sobrecarga: boolean; naoSub: string[] };
   counter: { pagavel: boolean; restrito: boolean };
   protect: { todas: boolean; fica: boolean };
+  /** paga por qualquer tribo: conta "tipo em comum" (Coat of Arms, Shared Animosity) ou age no tipo escolhido (Vanquisher's Banner) */
+  triboQualquer: boolean;
 }
 
 const NUM = (q: unknown, x = 3): number => typeof q === 'number' ? q : q === 'X' ? x : q == null ? 1 : 2;
@@ -52,6 +54,7 @@ function novo(c: CartaB): Perfil {
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
+    triboQualquer: /"tipoEmComum"|"o":"tipoCriatura"|"escolhido"/.test(JSON.stringify(c)),
   };
 }
 const manaN = (m: any) => m ? (m.g || 0) + (m.p || []).length : 0;
