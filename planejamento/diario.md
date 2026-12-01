@@ -77,3 +77,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 19h55 v0.96.0: T65 lotes 13–15; T65 no banco 150 / motor joga 112.
 - 01/12 20h12 v0.97.0: T65 lotes 16–18; T65 no banco 180 / motor joga 135.
 - 01/12 20h25 v0.98.0: T65 lotes 19–21; T65 no banco 210 / motor joga 158.
+- 01/12 20h29 v0.99.0: T67 (lucas-b3) troca recusada não desconta/conta função; rede e gabarito idênticos.
