@@ -20,10 +20,11 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - lote 11 (fila 101–110): no banco 10 / motor joga 4 — Laboratory Maniac trava (substituir compra por vitória); Return the Favor, Mindbreak Trap, Maze of Ith, Basalt Monolith e Saw in Half com falta. 20 partidas com Ramos: 0 erros.
 - lote 12 (fila 111–120): no banco 10 / motor joga 6 — Darksteel Mutation trava (aura com P/R base e perda de tipos); Thespian's Stage, Tibalt's Trickery e Opposition Agent com falta. 20 partidas com Ramos: 0 erros.
 - lote 13 (fila 121–130): no banco 10 / motor joga 7 — nenhuma trava; Hydroelectric Specimen, Trouble in Pairs e Shizo com falta. Evocar (Mulldrifter) = custoAlternativo + gatilho de entrar com conjuradaCom alternativo; exaltado (Ignoble Hierarch) = atacantesDeclarados com 1 atacante. 20 partidas com Ramos: 0 erros.
-- **total T65: no banco 130 / motor joga 94**
+- lote 14 (fila 131–140): no banco 10 / motor joga 9 — nenhuma trava; Torment of Hailfire com falta (repetir X vezes com escolha de sacrificar/descartar; escrito como perder 3×X). Fog = efeitoTemporario com subst dano de combate; Imp's Mischief usa o filtro `soMiraUma: {}` (mágica de alvo único); Plaguecrafter = repetirCada com descarte se não tem criatura/planeswalker. 20 partidas com Ramos: 0 erros.
+- **total T65: no banco 140 / motor joga 103**
 
-## Como continuar (estado 01/12 19:10)
-- Próximo: lote 14 = fila 131–140. Lotes 9–13 feitos; ramo rebaseado na origin/main v0.90.0 (nomes da T64: partida.mjs, lacunas.mjs, mesa.mjs; BRIEF corrigido). Lotes 1–6 já juntos pelo FARSEER (v0.89.0); lotes 7–9 avisados em 01/12 ~19h; lotes 10–12 avisados em 01/12 ~19h10. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
+## Como continuar (estado 01/12 19:40)
+- Próximo: lote 15 = fila 141–150. Lotes 9–14 feitos; ramo rebaseado na origin/main v0.90.0 (nomes da T64: partida.mjs, lacunas.mjs, mesa.mjs; BRIEF corrigido). Lotes 1–6 já juntos pelo FARSEER (v0.89.0); lotes 7–9 avisados em 01/12 ~19h; lotes 10–12 avisados em 01/12 ~19h10. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
 - Ferramentas em `.adepto/` (grava.py, deck.py, lotes/lN.py; fora do git): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
 - Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
 - "motor joga" = inteira na cobertura E sem `falta`.

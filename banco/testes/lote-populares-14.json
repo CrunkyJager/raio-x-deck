@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-14",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 14",
+ "casos": [
+  {
+   "carta": "Tribute to the World Tree",
+   "situacao": "entra uma criatura sua 2/2",
+   "espera": "ela ganha dois marcadores +1/+1"
+  },
+  {
+   "carta": "Archdruid's Charm",
+   "situacao": "modo 1 buscando um terreno",
+   "espera": "o terreno entra virado e o grimório é embaralhado"
+  },
+  {
+   "carta": "Torment of Hailfire",
+   "situacao": "X=3",
+   "espera": "cada oponente perde 9 de vida"
+  },
+  {
+   "carta": "Dig Through Time",
+   "situacao": "conjurada exilando 6 do cemitério",
+   "espera": "olha 7, põe 2 na mão e o resto embaixo"
+  },
+  {
+   "carta": "Imp's Mischief",
+   "situacao": "mira uma remoção de alvo único de vm 2",
+   "espera": "troca o alvo e você perde 2 de vida"
+  },
+  {
+   "carta": "The Earth Crystal",
+   "situacao": "um efeito põe 1 marcador +1/+1 numa criatura sua",
+   "espera": "ela recebe 2"
+  },
+  {
+   "carta": "Noxious Revival",
+   "situacao": "mira uma carta no seu cemitério",
+   "espera": "ela vai para o topo do grimório"
+  },
+  {
+   "carta": "Fog",
+   "situacao": "conjurada no combate do oponente",
+   "espera": "nenhum dano de combate neste turno"
+  },
+  {
+   "carta": "Plaguecrafter",
+   "situacao": "entra; um oponente não tem criatura nem planeswalker",
+   "espera": "os outros sacrificam e ele descarta 1"
+  },
+  {
+   "carta": "Rite of Flame",
+   "situacao": "uma Rite of Flame já no cemitério",
+   "espera": "adiciona {R}{R}{R}"
+  }
+ ]
+}

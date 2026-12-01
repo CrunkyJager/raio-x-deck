@@ -1,0 +1,1 @@
+{"v":2,"n":"Fog","id":"27e9db49-7af7-4bef-ad4c-bf5dfb92030d","oracleHash":"455a24ab","custo":{"p":["G"]},"vm":1,"ci":"G","cores":"G","tipos":["Instant"],"fx":[{"op":"efeitoTemporario","quem":"voce","dura":"fimDoTurno","subst":[{"ev":"dano","combate":true,"muda":{"prevenir":true}}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-14.json"}}
