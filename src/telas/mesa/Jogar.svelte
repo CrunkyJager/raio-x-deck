@@ -130,9 +130,10 @@
   <div class="ja-campo">
     <div class="ja-pl"><span title="Terrenos: {L.pl.liv} livres de {p.terr}">◆ <b>{L.pl.liv}</b><i>/{p.terr}</i></span><span title="{L.pl.cri} criatura{L.pl.cri === 1 ? '' : 's'}, poder somado {L.pl.pod}">⚔ <b>{L.pl.cri}</b><i>·{L.pl.pod}</i></span><span title="{p.mao.length} carta{p.mao.length === 1 ? '' : 's'} na mão"><i class="ic-mao"></i><b>{p.mao.length}</b></span></div>
     <div class="ja-row cri">{#each L.cri as c}{@render jc(c.n, c.o)}{/each}</div>
-    {#if L.out.length}<div class="ja-row">{#each L.out as c}{@render jc(c.n, c.o)}{/each}</div>{/if}
   </div>
-  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{x.n} <b>×{x.q}</b>{#if x.tap}<i>{x.tap} virado{x.tap > 1 ? 's' : ''}</i>{/if}</span>{:else}<span class="vazio">—</span>{/each}</div>
+  <!-- desenho do Felipe (01/12): criaturas no espaço grande, sagas/artefatos/encantamentos ao lado, terrenos numa faixa larga -->
+  <div class="ja-outros" title="Sagas, artefatos, encantamentos e outras permanentes">{#each L.out as c}{@render jc(c.n, c.o)}{/each}</div>
+  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{#if x.im}<img src={x.im[0]} alt={x.n}>{:else}<b class="tn">{x.n}</b>{/if}{#if x.q > 1}<em class="tq">×{x.q}</em>{/if}{#if x.tap && x.tap < x.q}<i class="tv">{x.q - x.tap} livre{x.q - x.tap > 1 ? 's' : ''}</i>{/if}</span>{:else}<span class="vazio">—</span>{/each}</div>
   <div class="ja-zonas">
     <div class="ja-z vid"><span class="ja-nm"><b>{L.ehEu ? 'Você' : S.nomes[k]}</b>{#if L.cmd && (L.ehEu || L.cmd !== S.nomes[k] || L.czs.length > 1)}<small>{L.czs.length > 1 ? L.czs.map((c: any) => c.n).join(' + ') : L.cmd}</small>{/if}</span>
       <span class="ja-vida {L.d ? 'bate' : ''}">{p.vida}{#if L.d}<i class="ja-flut {L.d < 0 ? 'neg' : 'pos'}">{L.d > 0 ? '+' : ''}{L.d}</i>{/if}</span>
