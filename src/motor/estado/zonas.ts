@@ -141,9 +141,9 @@ function protJogDe(e: Estado, j: number, fonte) {
 // seJog (Angelic Arbiter): a condição é do jogador afetado — 'atacouNoTurno' (atacou com criatura, 508.1) ou 'conjurouNoTurno'
 M.jogFez = (e: Estado, j: number, k) => k === 'atacouNoTurno' ? (e.turno.ataques || []).some(r => r.j === j && !r.entrou)
   : k === 'conjurouNoTurno' ? !!(e.jogs[j].conjT && e.jogs[j].conjT.t === e.turno.n && e.jogs[j].conjT.n > 0) : false;
-// "seus oponentes não podem conjurar…" de uma permanente de outro jogador (Myrel e Voice of Victory no seu turno, Angelic Arbiter)
-const naoConjOp = (e: Estado, j: number) => indice(e).est.some(id => {
-  const F = e.objs[id]; if (F.ctrl === j) return false;
+// "seus oponentes não podem conjurar…": efeito temporário de outro jogador (Silence) ou permanente dele (Myrel, Voice of Victory, Angelic Arbiter)
+const naoConjOp = (e: Estado, j: number) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some(s => s.modo === 'naoPodeConjurar'
+  && s.afeta === 'cadaOponente')) || indice(e).est.some(id => { const F = e.objs[id]; if (F.ctrl === j) return false;
   return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente') && !s.f
     && (!s.seJog || M.jogFez(e, j, s.seJog)) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });

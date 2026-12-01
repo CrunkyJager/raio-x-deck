@@ -3230,6 +3230,16 @@ caso('101.2', 'não pode conjurar neste turno (Conduit of Worlds, se conjurou pe
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
   igual(e.efTemp.length, 0, 'acabou');
 });
+caso('101.2', 'Silence: os oponentes não conjuram neste turno (nem no turno deles se o efeito for de antes); quem conjurou conjura; acaba no fim do turno', () => {
+  const e = cena({ jogs: 3, campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [2, 'Forest'], [2, 'Forest']], mao: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
+  const gb = j => e.objs[e.jogs[j].zonas.mao[0]];
+  ok(M.fxSuportado(M.carta('Silence').fx), 'o motor joga a Silence');
+  M.executar(e, M.carta('Silence').fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, true], 'só os oponentes');
+  ok(M.podeConjurar(e, 0, gb(0)), 'quem conjurou segue conjurando');
+  passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
+  igual([M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, false], 'acabou no fim do turno');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);
