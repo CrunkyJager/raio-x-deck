@@ -1,5 +1,5 @@
 # T44: diff carta a carta das funções e do peso (efetividade) com o banco próprio × sem ele (etiquetas + regex), nos decks do banco.json.
-# Uso: servidor na 8765 (`npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/t44_diff.py
+# Uso: `node ferramentas/db/pedacos.mjs` (gera db/, que o npx vite sozinho não gera) e servidor na 8765 (`npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/t44_diff.py
 # Grava ferramentas/calibra/t44-diff.json (tudo) e t44-diff.md (resumo, por função, e as mudanças mais pesadas).
 import json, os, time, collections
 from playwright.sync_api import sync_playwright
@@ -14,6 +14,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page()
     pg.goto('http://localhost:8765/?x=%d' % time.time()); pg.wait_for_function("!!(window.RAIOX && window.RAIOX.semBanco)", timeout=120000)
     for path, d in banco.items():
+        # T49: o run() baixa os pedaços de cor do deck; sem isso o analisar não conhece as cartas
+        pg.evaluate("l => { window.__ant = RAIOX.last; document.querySelector('#deck-in').value = l; RAIOX.run(); }", d['lista']); pg.wait_for_function('RAIOX.last && RAIOX.last !== window.__ant', timeout=120000)
         antes = pg.evaluate(JS, [d['lista'], True]); depois = pg.evaluate(JS, [d['lista'], False])
         for n in depois:
             a, z = antes.get(n), depois[n]

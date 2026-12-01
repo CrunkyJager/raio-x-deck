@@ -268,6 +268,8 @@ export function mexRamp(A: Analise, c: Carta, tr: string | null, o: string) {
     const bf = /(two|up to two)[^.]*basic land cards?[^.]*(put them|onto the battlefield)|up to two[^.]*onto the battlefield/i.test(o) && !/put one onto the battlefield/i.test(o) ? 2 : 1;
     const mao = /into your hand/i.test(o) ? 1 : 0; g = bf;
     mex = bf * rSoma(entra + 1) + 0.5 * mao * rSoma(entra + 2); if (mao) w.push('+1 terreno na mão (vale meio)'); if (bf === 2) w.push('dois terrenos');
+  } else if (tr === 'tesouro' && !est.semBanco && perfilBanco(c.name)?.rep.has('ramp') && !perfilBanco(c.name)!.falta) {
+    g = 1; mex = rSoma(entra + 1); w.push('um tesouro todo turno');   // T44: Black Market Connections (o banco diz que repete)
   } else if (tr === 'tesouro') {
     const m = o.match(/create (a|an|one|two|three|four|X|\d+)[^.]*Treasure/i);
     g = !m ? 1 : ({ a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, x: 2 })[m[1].toLowerCase()] || +m[1] || 1; vez = true;

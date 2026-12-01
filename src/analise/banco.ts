@@ -8,7 +8,7 @@ import type { Carta as CartaB, RxFx, RxFiltro, RxAlvo, RxKw } from '../tipos/car
 
 type F = RxFiltro;
 /** Onde o efeito está: mágica ao resolver, gatilho, ativada, estática. */
-interface Ctx { onde: 'mag' | 'gat' | 'atv' | 'est'; rep: boolean; alvos: RxAlvo[]; fase: boolean; atvMana: number; atvPede: boolean; modal: boolean }
+interface Ctx { onde: 'mag' | 'gat' | 'atv' | 'est'; rep: boolean; alvos: RxAlvo[]; fase: boolean; atvMana: number; atvPede: boolean; modal: boolean; virar?: boolean }
 
 export interface Perfil {
   /** funções (as chaves de ROLES) */
@@ -118,16 +118,18 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'mana': {
         if (c.tipos.includes('Land')) break;
         if (x.onde === 'mag') { poeRamp(P, 'ritual'); break; }
-        if (x.onde === 'atv' && x.atvPede) { P.f.add('sac'); break; }   // altar: peça de combo, não acelera
+        if (x.onde === 'atv' && x.atvPede) { if (x.virar) poeRamp(P, 'condicional'); else P.f.add('sac'); break; }   // altar (sem virar): peça de combo, não acelera; com {T} é uma vez por turno e depende do que sacrifica (Gilded Goose, Master of Dark Rites)
         if (x.onde === 'gat' && !x.fase) { poeRamp(P, 'condicional'); break; }
         poeRamp(P, c.tipos.includes('Creature') ? 'dork' : 'pedra'); break;
       }
       case 'ficha': {
         const nome = e.token && (e.token as any).nome;
         if (e.quem === 'controlador' && x.onde === 'mag') { P.removal.compensa = true; break; }
-        if (nome === 'Treasure' && quemEu) poeRamp(P, x.onde === 'gat' && !x.fase ? 'condicional' : 'tesouro');
+        if (nome === 'Treasure' && quemEu) { poeRamp(P, x.onde === 'gat' && !x.fase ? 'condicional' : 'tesouro'); if (x.fase || (x.onde === 'atv' && x.rep)) P.rep.add('ramp'); }   // Black Market Connections: um tesouro todo turno
         else if (nome === 'Powerstone' && quemEu) poeRamp(P, 'condicional');
         // fichas nomeadas: a habilidade está no nome (Clue {2}: compra; Food {2}: 3 de vida; Blood {1}: descarta e compra)
+        // ficha de terreno para você (Overlord of the Hauntwoods): terreno a mais
+        if (quemEu && e.token && ((e.token as any).tipos || []).includes('Land')) poeRamp(P, x.onde === 'mag' || (x as any).etb || x.fase ? 'terreno' : 'condicional');
         if (quemEu && nome === 'Clue') { poe(P, 'draw', x); P.draw.n = Math.max(P.draw.n, 1); P.draw.atv = true; P.draw.atvMana = Math.max(P.draw.atvMana || 0, 2); }
         if (quemEu && nome === 'Food') poe(P, 'lifegain', x);
         if (quemEu && nome === 'Blood') poe(P, 'cardflow', x);
@@ -143,8 +145,9 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'comprar': {
-        if (e.quem === 'cadaJogador' || (e.quem === 'doEvento' && (x as any).todosJog)) P.draw.todos = true;   // Howling Mine: o jogador da vez
-        else if (!quemEu) break;
+        const dq = (x as any).deQuem;
+        if (e.quem === 'cadaJogador' || e.quem === 'cadaAtual' || (e.quem === 'doEvento' && ((x as any).todosJog || dq === 'oponente'))) P.draw.todos = true;   // Howling Mine: o jogador da vez; Echo of Eons: cada um compra 7; Fevered Visions: o oponente também
+        else if (!quemEu && !(e.quem === 'doEvento' && x.fase && dq === 'voce')) break;
         const n = NUM(e.qtd); P.draw.n = Math.max(P.draw.n, n);
         if (x.fase) P.draw.fase = true; if (x.onde === 'atv') { P.draw.atv = true; P.draw.atvMana = x.atvMana; P.draw.atvPede = P.draw.atvPede || x.atvPede; }
         poe(P, 'draw', x);
@@ -207,6 +210,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'modificar': {
+        if ((e as any).habil && ((e as any).habil.atv || []).some((a: any) => (a.fx || []).some((f: any) => f.op === 'mana')) && (deMim(fl) || LAND(fl as F))) poeRamp(P, x.fase || x.onde === 'est' ? 'pedra' : 'condicional');   // Glorious Sunrise: um terreno dá {G}{G}{G} todo turno
         const neg = (q: unknown) => typeof q === 'number' ? q < 0 : !!q && typeof q === 'object' && (q as any).mult < 0;
         if (neg(e.r)) { if (e.em && typeof e.em === 'object' && 'todos' in e.em) limpa(P, fl as F, x); else remove(P, fl, x, 'sai'); break; }
         if (deMim(fl) || fl === 'este' || (fl && typeof fl === 'object' && !fl.ctrl && x.alvos.length)) {
@@ -239,7 +243,12 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'lutar': remove(P, filtroDe(e.com, x.alvos) || fl, x, 'dano'); break;
       case 'ganharJogo': P.f.add('wincon'); break;
       case 'perderJogo': if (e.quem !== 'voce') P.f.add('wincon'); break;
-      case 'desvirar': if (e.em && typeof e.em === 'object' && 'todos' in e.em && deMim(fl)) poe(P, 'amplify', x); break;
+      case 'desvirar': {
+        const todos = e.em && typeof e.em === 'object' && 'todos' in e.em, ff = fl && typeof fl === 'object' ? fl as F : null;
+        if (todos && deMim(fl)) { poe(P, 'amplify', x); if (LAND(ff!)) poeRamp(P, x.fase ? 'pedra' : 'condicional'); }   // Sword of Feast and Famine: desvira seus terrenos depois do dano
+        else if (!todos && x.onde === 'atv' && ff && (LAND(ff) || (ff.tipo || []).includes('Permanent'))) poeRamp(P, c.tipos.includes('Creature') ? 'dork' : 'pedra');   // Kiora's Follower: desvira um terreno
+        break;
+      }
       case 'jogar': {
         if (e.gratis) poe(P, 'speed', x);
         if (fl && typeof fl === 'object' && fl.zona === 'cemiterio') poe(P, 'recursion', x);
@@ -256,7 +265,8 @@ function est(P: Perfil, s: any, x: Ctx, c: CartaB, temporario = false) {
   const af = s.afeta, xx: Ctx = { ...x, onde: 'est', rep: !temporario };
   switch (s.modo) {
     case 'continuo': {
-      const meu = af === 'equipada' || af === 'este' || deMim(af);
+      // Slivers: "Sliver creatures have…" vale também para os dos outros, mas paga pelas suas
+      const meu = af === 'equipada' || af === 'este' || deMim(af) || (!!af && typeof af === 'object' && !af.ctrl && (af.sub || []).some((x: string) => (c.sub || []).includes(x)));
       if (meu && temKw(s.kw, PROT)) { poe(P, 'protect', xx); if (af !== 'este' && af !== 'equipada') P.protect.todas = true; if (!temporario) P.protect.fica = true; }
       if (meu && af !== 'este' && ((typeof s.p === 'number' && s.p > 0 && af !== 'equipada' || (s.p && typeof s.p === 'object')) || temKw(s.kw, COMBATE))) poe(P, 'combat', xx);
       if (af && typeof af === 'object' && af.ctrl === 'oponente' && typeof s.r === 'number' && s.r < 0) limpa(P, af, xx);
@@ -284,9 +294,11 @@ function gat(P: Perfil, g: any, x: Ctx, c: CartaB) {
   const xx: Ctx = { ...x, onde: 'gat', rep: !unico, alvos: g.alvos || x.alvos, fase: g.ev === 'fase' && (g.deQuem == null || g.deQuem === 'voce' || g.deQuem === 'cadaJogador') };
   (xx as any).etb = proprio && g.ev === 'entra';
   (xx as any).todosJog = g.ev === 'fase' && g.deQuem === 'cadaJogador';
+  (xx as any).deQuem = g.ev === 'fase' ? g.deQuem : undefined;
   fxs(P, g.fx, xx, c);
 }
 
+const temRegra = (c: CartaB): boolean => [c, ...((c as any).forma === 'fundir' ? [] : (c.faces || []))].some((x: any) => ['fx', 'gat', 'atv', 'est', 'subst'].some(k => (x[k] || []).length));
 function perfilDe(c: CartaB): Perfil {
   const P = novo(c); (P as any).terreno = c.tipos.includes('Land');   // terreno que busca terreno (Evolving Wilds) não é ramp
   const base: Ctx = { onde: 'mag', rep: false, alvos: c.alvos || [], fase: false, atvMana: 0, atvPede: false, modal: false };
@@ -296,7 +308,7 @@ function perfilDe(c: CartaB): Perfil {
     for (const a of cc.atv || []) {
       const ct: any = a.custo || {}, soEste = ct.sacrificar === 'este' || ct.exilarEste || ct.descartarEste;
       const pede = !!(ct.sacrificar && ct.sacrificar !== 'este') || !!ct.descartar || !!ct.exilarDe || !!ct.devolver;
-      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste, alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede }, c);
+      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste, alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede, virar: !!ct.virar }, c);
       if (pede && ct.sacrificar && a.deMana !== true) P.f.add('sac');
     }
     for (const s of cc.est || []) est(P, s, base, c);
@@ -316,10 +328,13 @@ function perfilDe(c: CartaB): Perfil {
     }
   };
   um(c);
-  for (const fc of c.faces || []) um(fc as any);
+  if ((c as any).forma !== 'fundir') for (const fc of c.faces || []) um(fc as any);   // fundir: a outra face só existe com a carta parceira (Mishra, Claimed by Gix)
   // sobrecarga: o mesmo efeito em todas (Cyclonic Rift); o banco escreve a versão de um alvo e marca a palavra-chave
   if (P.wipe.sobrecarga && P.f.has('removal')) { P.f.add('wipe'); const a = (c.alvos || [])[0]; if (a && typeof a.f === 'object' && a.f.ctrl === 'oponente') P.wipe.lado = true; }
   if (P.f.has('wipe')) P.f.delete('removal');   // como no rolesOf de antes: limpa-mesa não conta também como pontual
+  // T44: a carta tem regra além de palavra-chave e o banco não tirou função nenhuma (habilidade dada a um grupo, estática
+  // de tipo que o perfil ainda não lê): cai na reserva, como uma frase em `falta`. Só corpo (vanilla, só palavra-chave) não.
+  if (!P.f.size && temRegra(c)) P.falta = true;
   return P;
 }
 

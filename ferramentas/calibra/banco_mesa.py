@@ -1,5 +1,5 @@
 # Roda a Mesa (todas as trocas ligadas × lista original) nos decks do banco.json e grava banco_<tag>.json.
-# Uso: servidor na 8765 (T43: `npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/banco_mesa.py TAG [N=200] [paralelo=4]
+# Uso: `node ferramentas/db/pedacos.mjs` (gera db/) e servidor na 8765 (T43: `npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/banco_mesa.py TAG [N=200] [paralelo=4]
 # LOTE=10 mede só os próximos 10 que faltam (retoma do json); PORTA=8766 usa outro servidor (medir dois ramos lado a lado).
 # T44: SEMBANCO=1 desliga o banco próprio (RAIOX.semBanco) e mede só com etiquetas + regex, na mesma versão.
 import json, os, sys, time, statistics as st

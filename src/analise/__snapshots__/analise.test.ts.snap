@@ -11,9 +11,9 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Damn → Erebos, Bleak-Hearted",
-    "Anointed Procession → Lorehold Command",
-    "New Blood → Bounty Board",
+    "Damn → Priest of Forgotten Gods",
+    "Anointed Procession → Erebos, Bleak-Hearted",
+    "Ruinous Ultimatum → Lorehold Command",
   ],
 }
 `;
@@ -31,7 +31,7 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "trocas": [
     "Blood Moon → Oketra's Monument",
     "Goblin War Strike → Glaring Fleshraker",
-    "Sting, the Glinting Dagger → Sword of Fire and Ice",
+    "Sting, the Glinting Dagger → Memnarch, the Warden",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Gilded Goose → Lorehold Command",
+    "Lightning Greaves → Lorehold Command",
+    "Second Harvest → Chandra, Flamecaller",
     "Dazzling Theater // Prop Room → Malevolent Rumble",
-    "Lightning Greaves → Chandra, Flamecaller",
   ],
 }
 `;
@@ -228,8 +228,8 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "total": 100,
   "trocas": [
     "Flare of Fortitude → Bounty Board",
-    "Land Tax → Phial of Galadriel",
-    "Lightning Greaves → Oketra's Monument",
+    "Lightning Greaves → Phial of Galadriel",
+    "Cleansing Nova → Oketra's Monument",
   ],
 }
 `;
@@ -281,9 +281,9 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Vandalblast → Firemind's Research",
-    "Panharmonicon → Archmage Emeritus",
-    "Counterspell → Lyra, Tolarian Archangel",
+    "Vandalblast → Archmage Emeritus",
+    "Panharmonicon → Lyra, Tolarian Archangel",
+    "Counterspell → Nezahal, Primal Tide",
   ],
 }
 `;
@@ -301,7 +301,7 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "trocas": [
     "Dolmen Gate → Sword of Fire and Ice",
     "Lightning Greaves → Akiri, Fearless Voyager",
-    "Damn → Parapet Thrasher",
+    "Voice of Victory → Parapet Thrasher",
   ],
 }
 `;
@@ -337,7 +337,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "trocas": [
     "Faeburrow Elder → Cankerbloom",
     "Propaganda → Bow of Nylea",
-    "Rishkar, Peema Renegade → Shang-Chi and the Ten Rings",
+    "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
+    "Echo of Eons → Priest of Forgotten Gods",
     "Seizan, Perverter of Truth → Kazuul's Fury // Kazuul's Cliffs",
-    "Fate Unraveler → Sunset Strikemaster",
-    "Reforge the Soul → Firemind's Research",
+    "Reforge the Soul → Sunset Strikemaster",
   ],
 }
 `;
@@ -390,8 +390,8 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "total": 100,
   "trocas": [
     "Ephemerate → Yarus, Roar of the Old Gods",
-    "Monstrous Vortex → Dracosaur Auxiliary",
-    "Chandra's Ignition → Raging Swordtooth",
+    "Chandra's Ignition → Dracosaur Auxiliary",
+    "Monstrous Vortex → Raging Swordtooth",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Second Harvest → Minsc & Boo, Timeless Heroes",
-    "Lightning Greaves → Lorehold Command",
-    "Pack Leader → Malevolent Rumble",
+    "Second Harvest → Lorehold Command",
+    "Pack Leader → Minsc & Boo, Timeless Heroes",
+    "Lightning Greaves → Malevolent Rumble",
   ],
 }
 `;
@@ -462,8 +462,8 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
-    "Constricting Sliver → Eumidian Wastewaker",
-    "Crypt Sliver → Yarus, Roar of the Old Gods",
+    "Chromatic Lantern → Eumidian Wastewaker",
+    "Arcane Signet → The Beast, Deathless Prince",
   ],
 }
 `;
@@ -497,8 +497,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Mesmeric Orb → Izoni, Center of the Web",
-    "Mindcrank → Cankerbloom",
+    "Mesmeric Orb → Cankerbloom",
+    "Mindcrank → Izoni, Center of the Web",
     "Fraying Sanity → Bow of Nylea",
   ],
 }
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Firemind's Research",
-    "Curiosity → Umara Wizard // Umara Skyfalls",
-    "Flusterstorm → Arcane Infusion",
+    "Curiosity → Firemind's Research",
+    "Flusterstorm → Umara Wizard // Umara Skyfalls",
+    "Underworld Breach → Arcane Infusion",
   ],
 }
 `;
@@ -569,9 +569,9 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Erebos, Bleak-Hearted",
-    "Rooftop Storm → Waste Not",
-    "Reanimate → Custodi Lich",
+    "Toxic Deluge → Priest of Forgotten Gods",
+    "Rooftop Storm → Erebos, Bleak-Hearted",
+    "Reanimate → Waste Not",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Font of Mythos → Firemind's Research",
     "Teferi's Puzzle Box → Marjhan",
-    "Shared Animosity → Pink Horror",
+    "Dictate of Kruphix → Pink Horror",
   ],
 }
 `;
