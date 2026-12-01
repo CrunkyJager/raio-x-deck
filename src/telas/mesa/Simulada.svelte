@@ -17,8 +17,7 @@
 {#if S.A}
 <section class="panel">
   <h2>Mesa simulada</h2>
-  <p class="lead">Seu deck joga partidas inteiras contra decks de verdade. Cada jogador joga o próprio deck, carta a carta: terreno, mana, criaturas, remoção, limpa-mesa, contramágica, combate e combos conhecidos. Vida 40, 21 de dano de comandante, até 20 rodadas. O motor é o do Grimório Arena, do Edgar.</p>
-  {#if !S.rows}<p class="note">Base de cartas reduzida: sem a resistência das criaturas (o motor usa a força no lugar). Com o arquivo dados/cards.json do Grimório o combate fica mais fiel.</p>{/if}
+  <p class="lead">Seu deck joga partidas inteiras contra decks de verdade. Cada jogador joga o próprio deck, carta a carta: terreno, mana, criaturas, remoção, limpa-mesa, contramágica, combate e combos conhecidos. Vida 40, 21 de dano de comandante, até 20 rodadas. O motor é o nosso, escrito pelas regras oficiais do Commander.</p>
   <div class="row" style="gap:14px">
     <label class="field">Formato <select id="m-fmt" onchange={(e) => acao({ tipo: 'formato', k: e.currentTarget.value })}><option value="4" selected={fmt === '4'}>Mesa de 4</option><option value="1" selected={fmt === '1'}>1 contra 1</option></select></label>
     <label class="field">Partidas <select id="m-n" onchange={(e) => acao({ tipo: 'n', k: e.currentTarget.value })}>{#each [200, 500, 1000, 2000] as v}<option selected={+n === v}>{v}</option>{/each}</select></label>
@@ -31,7 +30,7 @@
 </section>
 <section class="panel">
   <h2>Contra quem</h2>
-  <p class="lead">Marque quem pode cair na sua mesa. A cada partida, {fmt === '1' ? '1 oponente é sorteado' : '3 oponentes são sorteados'} entre os marcados. {S.nDecks ? '' : 'Por enquanto são os decks médios do EDHREC que vêm de exemplo; com o arquivo dados/decks.json entram os decks do Grimório.'}</p>
+  <p class="lead">Marque quem pode cair na sua mesa. A cada partida, {fmt === '1' ? '1 oponente é sorteado' : '3 oponentes são sorteados'} entre os marcados. {S.nDecks ? '' : 'Por enquanto são os decks médios do EDHREC.'}</p>
   <div class="ops">{#each ops as o (o.id)}<label class="op {sel.has(o.id) ? 'on' : ''}"><input type="checkbox" data-op={o.id} checked={sel.has(o.id)} onchange={(e) => acao({ tipo: 'op', k: { id: o.id, on: e.currentTarget.checked } })}><span><b>{o.nome}</b><span class="note">{o.fonte}</span></span>{#if o.amigo}<button class="btn small" data-del={o.nome} title="Remover" onclick={(e) => { e.preventDefault(); acao({ tipo: 'delAmigo', k: o.nome }); }}>✕</button>{/if}</label>{/each}</div>
   <details style="margin-top:12px"><summary>Colocar o deck de um amigo</summary>
     <p class="note">Exporte do Moxfield, Archidekt ou LigaMagic e cole aqui. Fica salvo neste navegador.</p>
