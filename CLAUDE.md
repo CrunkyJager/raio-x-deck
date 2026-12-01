@@ -1,7 +1,7 @@
 # Instruções para o Claude (Raio-X do Deck)
 
 ## OBJETIVO DO PROJETO (ler antes de tudo — Felipe, 19/11/2026)
-O Raio-X existe para **simplificar cada carta no que ela faz e quanto pesa** (ramp, compra, remoção, proteção, plano do comandante…) e com isso **decidir o deck**: o que entra, o que sai, por quê. Isso é `efetiv`/`triangula` em `analise.js`.
+O Raio-X existe para **simplificar cada carta no que ela faz e quanto pesa** (ramp, compra, remoção, proteção, plano do comandante…) e com isso **decidir o deck**: o que entra, o que sai, por quê. Isso é `efetividade`/`triangula` em `src/analise/efeitos.ts` e `trocas.ts`.
 - A Mesa simulada e o banco de 30 decks (`ferramentas/calibra/banco*.py`) são **só a prova** de que os pesos acertam. Não são o assunto.
 - **Não ler carta adivinhando o inglês com regex.** O Felipe considera isso burro e foi o erro do projeto.
 - **Banco de cartas próprio (Felipe 25/11/2026):** o comportamento de cada carta é escrito por nós a partir do texto Oracle (Scryfall, público), um arquivo por carta em `banco/cartas/`, formato `banco/esquema.json`. **Nada copiado do Forge**: `cartas-rx.js`/`forge-db.js` servem só para conferir divergência e saem do repositório na T45. Coordenação dos adeptos: `planejamento/coordenacao.md`.
@@ -18,3 +18,9 @@ Ao começar uma conversa sobre este projeto:
 5. No fim: atualize o `NOTAS.md` (o que mudou e as pendências), faça commit e push.
 
 O usuário fala português; escreva tudo (interface, notas, commits) em português. Ele não gosta de tela apertada e quer ser avisado quando a conversa passar de ~100 mil tokens.
+
+## Nomes no código (Felipe, 01/12/2026)
+- **Tudo em português.** Hoje ainda convivem `cutScore`/`isTutor`/`parseList` com `aplicaMyp`/`temMyp` (e `parseList` ao lado de `parseLista`): o inglês sai aos poucos.
+- **Função com verbo no infinitivo:** `aplicar`, `contar`, `montarTrocas`; pergunta de sim/não começa com `eh`/`tem` (`ehCriatura`, não `isLand`).
+- **Nada com menos de 3 letras**, fora variável de laço e parâmetro curto (`A`, `C`, `D`, `fxs`, `jgQ`, `iDe` saem).
+- Cada tarefa renomeia o que tocar (sem caçar o projeto inteiro de uma vez). A T61 parte 2 já trocou analyze → `analisar`, buildSwaps → `montarTrocas`, efetiv → `efetividade`. Nomes com novo/velho/trad saem na T64.

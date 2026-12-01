@@ -1,19 +1,19 @@
 /* Raio-X do Deck: a TELA da análise (T61). Liga a página ao cálculo: run (lista → análise → telas), cotação do dólar,
    ideia do deck no localStorage, imagens do Scryfall, abas (hash) e o window.RAIOX que as telas Svelte e o Montar usam.
    O cálculo fica em módulos sem DOM, que recebem a carta/análise por parâmetro:
-     cartas.ts (nome → carta, lista, temas, funções) · analisa.ts (analyze) · efeitos.ts (efetividade, plano, ramp, terrenos)
-     sinergia.ts · trocas.ts (triangula, cutScore, buildSwaps) · conceito.ts (a ideia) · precos.ts · edh.ts (desligado)
+     cartas.ts (nome → carta, lista, temas, funções) · analisa.ts (analisar) · efeitos.ts (efetividade, plano, ramp, terrenos)
+     sinergia.ts · trocas.ts (triangula, cutScore, montarTrocas) · conceito.ts (a ideia) · precos.ts · edh.ts (desligado)
      estado.ts (o pouco que a tela muda e o cálculo lê) · tipos.ts · html.ts
    História: T43 (c) analise.js → módulo ES; T43 (d) → .ts; T61 separado do cálculo sem mudar o código (snapshot da T60 igual). */
 import type { Carta, Analise, Ideia, Dic, Troca } from './tipos';
 export type { Carta, Analise, Faixa, Ref, TemaDeck, Troca } from './tipos';
 import { esc, manaHTML, cardLink } from './html';
 import { addPtNames, DB, F, norm, C, ANY_NUMBER, PTIDX, lookupName, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
-import { analyze } from './analisa';
+import { analisar } from './analisa';
 import { temMyp, fonteMyp, fontePrecos, aplicaMyp, brlTxt, brl } from './precos';
-import { suggestions, TAPPED_RX, whyCut, semPreco, buildSwaps } from './trocas';
+import { suggestions, TAPPED_RX, whyCut, semPreco, montarTrocas } from './trocas';
 import { CONCEITOS, MODOS, concKey, concDetected, concOn, resolveNames } from './conceito';
-import { efeitos, planoDe, TIPO_RAMP, RAMP_N, tipoRamp, custoRamp, TERR_EDH, terrenosFormula, valorPlano, perfilDeck, EF, efetiv, efPlano } from './efeitos';
+import { efeitos, planoDe, TIPO_RAMP, RAMP_N, tipoRamp, custoRamp, TERR_EDH, terrenosFormula, valorPlano, perfilDeck, EF, efetividade, efPlano } from './efeitos';
 import { EDH_LIGADO, edhPagina, edhJa, edhCmdCam, EDH_TEMA_N, edhIdeia, edhCarta, edhNota, edhPorque } from './edh';
 import { TETO_EF, PORTA_EF, temaSin, sinTema, sinergia, sinTexto } from './sinergia';
 import { papelIA, papeisIA, carregarCores, temCores, identidadeDe } from '../dados/porta';
@@ -57,17 +57,17 @@ let LAST: Analise | null = null;
 est.aoEdhChegar = A => { if (LAST === A) rerenderTrocas(A); };
 est.metasDoMontar = () => { let refsMeta = false; try { refsMeta = localStorage.getItem('raiox:refsMeta') === '1'; } catch (e) {} return refsMeta && window.RAIOX_METAS ? window.RAIOX_METAS : null; };
 // T43 (d): o objeto ganha nome só para o tipo (RaioX) que o montar.ts importa; o window.RAIOX é o mesmo de antes
-const API = { esc, fmt, suggestions: (A: Analise, k: string, n?: number) => suggestions(A, k, n), terrenosHTML: (A: Analise) => terrenosHTML(A), THEMES, themesOf, valorPlano: (A: Analise, c: Carta) => valorPlano(A, c), edhPagina: (c: string) => edhPagina(c), edhJa: (c: string) => edhJa(c), edhCmdCam: (n: string[]) => edhCmdCam(n), edhIdeia: (t: Iterable<string>, i: Set<string>, tb?: string | null) => edhIdeia(t, i, tb), edhCarta: (I: Ideia | null, c: Carta) => edhCarta(I, c), edhNota: (I: Ideia | null, c: Carta) => edhNota(I, c), edhPorque: (I: Ideia | null, c: Carta) => edhPorque(I, c), planoDe: (A: Analise) => planoDe(A), tipoRamp: (c: Carta) => tipoRamp(c), custoRamp: (c: Carta) => custoRamp(c), terrenosFormula: (cs: Carta[], cm: Carta[]) => terrenosFormula(cs, cm), isMdfcLand, get RAMP_N() { return RAMP_N; }, efeitos: (c: Carta) => efeitos(c), subtypes, CONCEITOS: null as typeof CONCEITOS | null, COLORNAME, parseList, guessCommanders, C, rolesOf, isLand, lookupName: (n: string) => lookupName(n), analyze, ROLES, canBeCommander, norm, brl, brlTxt, fonteMyp, fontePrecos, temMyp, manaHTML, cardLink, isTutor, semPreco: (c: Carta) => semPreco(c), ANY_NUMBER, DB, PTIDX, aplicaMyp: () => aplicaMyp(), run: (cmds?: string[] | null, goTo?: string) => run(cmds, goTo), get usd() { return est.usdBrl; }, swaps: () => SWAPS.map((s, i) => ({ out: s.out, inn: s.inn, on: !!SWAP_ON[i] })), swapsFull: () => SWAPS, efetiv: (A: Analise, c: Carta) => efetiv(A, c), sinergia: (A: Analise, c: Carta) => sinergia(A, c), temaSin: (A: Analise) => temaSin(A), sinTema: (c: Carta, T: Dic<number>) => sinTema(c, T), sinTexto: (A: Analise, c: Carta) => sinTexto(A, c), buildSwaps: (A: Analise) => buildSwaps(A), get TETO_EF() { return TETO_EF; }, get PORTA_EF() { return PORTA_EF; }, perfilDeck: (A: Analise) => perfilDeck(A), efPlano: (A: Analise, c: Carta) => efPlano(A, c), imgFor: (n: string, v?: string) => imgFor(n, v), SCRY: (n: string, v?: string) => SCRY(n, v), roleNames: (c: Carta) => roleNames(c), imgsDe: (l: string[]) => imgsDe(l), get imgCache() { return IMGC; }, get last() { return LAST; },
+const API = { esc, fmt, suggestions: (A: Analise, k: string, n?: number) => suggestions(A, k, n), terrenosHTML: (A: Analise) => terrenosHTML(A), THEMES, themesOf, valorPlano: (A: Analise, c: Carta) => valorPlano(A, c), edhPagina: (c: string) => edhPagina(c), edhJa: (c: string) => edhJa(c), edhCmdCam: (n: string[]) => edhCmdCam(n), edhIdeia: (t: Iterable<string>, i: Set<string>, tb?: string | null) => edhIdeia(t, i, tb), edhCarta: (I: Ideia | null, c: Carta) => edhCarta(I, c), edhNota: (I: Ideia | null, c: Carta) => edhNota(I, c), edhPorque: (I: Ideia | null, c: Carta) => edhPorque(I, c), planoDe: (A: Analise) => planoDe(A), tipoRamp: (c: Carta) => tipoRamp(c), custoRamp: (c: Carta) => custoRamp(c), terrenosFormula: (cs: Carta[], cm: Carta[]) => terrenosFormula(cs, cm), isMdfcLand, get RAMP_N() { return RAMP_N; }, efeitos: (c: Carta) => efeitos(c), subtypes, CONCEITOS: null as typeof CONCEITOS | null, COLORNAME, parseList, guessCommanders, C, rolesOf, isLand, lookupName: (n: string) => lookupName(n), analisar, ROLES, canBeCommander, norm, brl, brlTxt, fonteMyp, fontePrecos, temMyp, manaHTML, cardLink, isTutor, semPreco: (c: Carta) => semPreco(c), ANY_NUMBER, DB, PTIDX, aplicaMyp: () => aplicaMyp(), run: (cmds?: string[] | null, goTo?: string) => run(cmds, goTo), get usd() { return est.usdBrl; }, swaps: () => SWAPS.map((s, i) => ({ out: s.out, inn: s.inn, on: !!SWAP_ON[i] })), swapsFull: () => SWAPS, efetividade: (A: Analise, c: Carta) => efetividade(A, c), sinergia: (A: Analise, c: Carta) => sinergia(A, c), temaSin: (A: Analise) => temaSin(A), sinTema: (c: Carta, T: Dic<number>) => sinTema(c, T), sinTexto: (A: Analise, c: Carta) => sinTexto(A, c), montarTrocas: (A: Analise) => montarTrocas(A), get TETO_EF() { return TETO_EF; }, get PORTA_EF() { return PORTA_EF; }, perfilDeck: (A: Analise) => perfilDeck(A), efPlano: (A: Analise, c: Carta) => efPlano(A, c), imgFor: (n: string, v?: string) => imgFor(n, v), SCRY: (n: string, v?: string) => SCRY(n, v), roleNames: (c: Carta) => roleNames(c), imgsDe: (l: string[]) => imgsDe(l), get imgCache() { return IMGC; }, get last() { return LAST; },
   /** o botão "Pedir a leitura do Claude" só aparece com o window.claude (sample) ligado */
   get temClaude() { return !!SAMPLE; }, perguntaClaude: (A: Analise, onText: (t: string) => void) => askClaude(A, onText) };
 // tela Trocas (src/telas/Trocas.svelte): o estado das trocas (SWAPS, SWAP_ON) e a ideia (est.conc) continuam aqui,
-// porque o buildSwaps, o newList e a Mesa (RAIOX.swaps) leem deles; a tela pede e muda por estas funções.
+// porque o montarTrocas, o newList e a Mesa (RAIOX.swaps) leem deles; a tela pede e muda por estas funções.
 const TROCAS = {
   get CONC() { return est.conc; }, get CONCEITOS() { return CONCEITOS; }, get MODOS() { return MODOS; },
   concOn: (A: Analise) => concOn(A), concDetected: (A: Analise) => concDetected(A), salva: (A: Analise) => saveConcept(A),
   resolveNames: (t: string) => resolveNames(t),
   /** refaz as trocas (todas marcadas), como o renderSwaps fazia a cada desenho */
-  novas: (A: Analise) => { SWAPS = buildSwaps(A); SWAP_ON = SWAPS.map(() => true); return SWAPS; },
+  novas: (A: Analise) => { SWAPS = montarTrocas(A); SWAP_ON = SWAPS.map(() => true); return SWAPS; },
   marca: (i: number, v: boolean) => { SWAP_ON[i] = v; },
   marcada: (i: number) => !!SWAP_ON[i],
   algumaMarcada: () => SWAP_ON.some(Boolean),
@@ -95,7 +95,7 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
   // T49: baixa antes os pedaços do banco contidos na identidade das cartas coladas (e dos comandantes escolhidos)
   const ident = [...parseList(text).cards, ...(forcedCmd || [])].map(n => identidadeDe(n) || '').join('');
   if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }, (e: Error) => { if (m) m.textContent = 'Não consegui baixar as cartas (' + e.message + '). Clique em Analisar de novo.'; }); return; }
-  const A = analyze(text, forcedCmd);
+  const A = analisar(text, forcedCmd);
   const out = $('#out');
   if (A.empty) { $('#go-msg').textContent = 'Não reconheci nenhuma carta.' + (A.unknown.length ? ' Exemplos do que não achei: ' + A.unknown.slice(0, 5).join(', ') : ''); return; }
   LAST = A;
@@ -281,7 +281,7 @@ function swapSum(A: Analise) {
 // funções e curva: hoje × com as trocas marcadas
 function swapGraf(A: Analise) {
   const n = SWAP_ON.filter(Boolean).length;
-  const B = n ? analyze(newList(A), A.cmds.map((c: Carta) => c.name)) : A;
+  const B = n ? analisar(newList(A), A.cmds.map((c: Carta) => c.name)) : A;
   const reguas = A.refs.map(r => {
     const r2 = (B.refs || []).find(x => x.k === r.k) || r;
     const max = Math.max(r.hi * 1.35, r.have, r2.have) + 1, x = (v: number) => (100 * v / max).toFixed(1) + '%';

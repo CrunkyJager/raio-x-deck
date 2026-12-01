@@ -1,12 +1,12 @@
-# T44: diff carta a carta das funções e do peso (efetiv) com o banco próprio × sem ele (etiquetas + regex), nos decks do banco.json.
+# T44: diff carta a carta das funções e do peso (efetividade) com o banco próprio × sem ele (etiquetas + regex), nos decks do banco.json.
 # Uso: servidor na 8765 (`npx vite --port 8765 --strictPort`); ~/.venv-pw/bin/python ferramentas/calibra/t44_diff.py
 # Grava ferramentas/calibra/t44-diff.json (tudo) e t44-diff.md (resumo, por função, e as mudanças mais pesadas).
 import json, os, time, collections
 from playwright.sync_api import sync_playwright
 D = os.path.dirname(os.path.abspath(__file__))
 banco = json.load(open(os.path.join(D, 'banco.json')))
-JS = """([lista, sem]) => { const R = window.RAIOX; R.semBanco(sem); const A = R.analyze(lista); const out = {};
-  for (const c of A.uniq.concat(A.cmds)) { if (/Land/.test(c.t.split(' // ')[0])) continue; const e = R.efetiv(A, c);
+JS = """([lista, sem]) => { const R = window.RAIOX; R.semBanco(sem); const A = R.analisar(lista); const out = {};
+  for (const c of A.uniq.concat(A.cmds)) { if (/Land/.test(c.t.split(' // ')[0])) continue; const e = R.efetividade(A, c);
     out[c.name] = { f: [...R.rolesOf(c)].sort(), v: Object.fromEntries(Object.entries(e.v).map(([k, x]) => [k, Math.round(x * 100) / 100])), why: e.why }; }
   R.semBanco(false); return out; }"""
 res = {}

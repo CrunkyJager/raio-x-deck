@@ -1,6 +1,6 @@
 // src/analise/banco.ts — T44: o que cada carta FAZ, lido do banco próprio (banco/cartas/*.json), não do texto em inglês.
 // Monta um perfil por carta: as funções do Raio-X (ramp, compra, remoção, limpa-mesa, proteção, contramágica, recursão,
-// tutor, fichas…) e os detalhes que pesam no efetiv (repete? na hora? quantas cartas? só um lado da mesa? o oponente
+// tutor, fichas…) e os detalhes que pesam na efetividade (repete? na hora? quantas cartas? só um lado da mesa? o oponente
 // pode pagar?). A análise usa o perfil quando a carta está no banco; a regex e as etiquetas do Scryfall ficam de reserva
 // para carta sem dado e para as frases que o banco ainda marca em `falta`.
 import { bancoProprio } from '../dados/cartas';

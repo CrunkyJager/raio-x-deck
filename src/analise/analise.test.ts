@@ -40,8 +40,8 @@ const DECKS: [string, () => string][] = [
 
 /** o que o usuário vê primeiro: comandante, contagem, terrenos, custo médio, bracket e as 3 primeiras trocas */
 function resumo(lista: string) {
-  const A = R.analyze(lista);
-  const sw = R.buildSwaps(A) || [];
+  const A = R.analisar(lista);
+  const sw = R.montarTrocas(A) || [];
   const lands = A.refs.find((r: any) => r.k === 'lands');
   return {
     cmds: A.cmds.map((c: any) => c.name), total: A.total, desconhecidas: A.unknown.length,

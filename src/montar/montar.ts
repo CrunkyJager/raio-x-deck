@@ -105,7 +105,7 @@ function deTexto(txt: string, nome?: string): { erro: string; d?: undefined; unk
 
 // ---------- análise ao vivo ----------
 let A: Analise | null = null;
-function analisa() { const d = D(); A = (d.cmds.length && total() > d.cmds.length) ? R.analyze(texto(d), d.cmds) : null; if (A && A.empty) A = null; }
+function analisa() { const d = D(); A = (d.cmds.length && total() > d.cmds.length) ? R.analisar(texto(d), d.cmds) : null; if (A && A.empty) A = null; }
 const LIM_GC: Dic<number> = { 2: 0, 3: 3 };
 
 // ---------- desenho ----------

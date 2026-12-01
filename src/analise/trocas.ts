@@ -1,9 +1,9 @@
-// src/analise/trocas.ts — T61: trocas: quem sai e quem entra (triangula, cutScore, buildSwaps) e sugestões por função. Saiu do analise.ts sem mudar o código.
+// src/analise/trocas.ts — trocas: quem sai e quem entra (triangula, cutScore, montarTrocas) e sugestões por função. T61: saiu do analise.ts; T61 parte 2: montarTrocas em etapas.
 import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
 import { DB, C, THEMES, themesOf, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetiv, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
@@ -22,7 +22,7 @@ export function suggestions(A: Analise, roleK: string, n = 8) {
     if (roleK === 'removal' && c.tags.includes('board-wipe')) continue;
     out.push(c);
   }
-  return out.sort((a, b) => ((efetiv(A, b).v[roleK] || 0) - (efetiv(A, a).v[roleK] || 0)) || a.r - b.r).slice(0, n); // pela efetividade na função; popularidade só desempata
+  return out.sort((a, b) => ((efetividade(A, b).v[roleK] || 0) - (efetividade(A, a).v[roleK] || 0)) || a.r - b.r).slice(0, n); // pela efetividade na função; popularidade só desempata
 }
 
 // ---------- trocas: quem sai e quem entra ----------
@@ -40,7 +40,7 @@ export function triangula(A: Analise, ctx: Dic) {
   // (30–48 cartas com peso cheio) fica sem multiplicador: lá a sinergia engolia remoção e limpa-mesa.
   const sinM = (c: Carta) => 1 + PESO_SIN * sinergia(A, c).s;
   const teto = (c: Carta, v: Dic<number>) => { const m = sinM(c); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.min(x, TETO_EF) * m])); };
-  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetiv(A, c).v), efMax(A, c) >= 0.6 ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
+  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= 0.6 ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
   const conta = (c: Carta, q: number) => { const e = efDe(c); for (const k in e) if (listas[k]) for (let i = 0; i < q; i++) listas[k].push(e[k]); };
   const qtd = deckCounts(A);
   for (const c of A.uniq) conta(c, qtd[c.name] || 1);
@@ -100,7 +100,7 @@ export function triangula(A: Analise, ctx: Dic) {
 export function textoTri(A: Analise, b: Dic) {
   const refOf = (k: string): Omit<Faixa, 'k'> | undefined => k === 'plano' ? { n: 'O plano (cartas do tema e ameaças)', lo: 30, hi: 48 } : k === 'corpos' ? REF_CORPOS : A.refs.find(r => r.k === k);
   const pior = b.det.filter(([, d]: [string, number]) => d < 0).sort((x: [string, number], y: [string, number]) => x[1] - y[1])[0], melhor = b.det.filter(([, d]: [string, number]) => d > 0).sort((x: [string, number], y: [string, number]) => y[1] - x[1])[0];
-  const efS = efetiv(A, b.sai), efE = efetiv(A, b.entra), vpS = valorPlano(A, b.sai), vpE = valorPlano(A, b.entra);
+  const efS = efetividade(A, b.sai), efE = efetividade(A, b.entra), vpS = valorPlano(A, b.sai), vpE = valorPlano(A, b.entra);
   const wP = (c: Carta) => { const x = sinergia(A, c); return x.t.papel ? `${x.t.papel === 'motor' ? 'alimenta e consome' : x.t.papel === 'paga' ? 'paga por' : 'alimenta'} ${listPt([...new Set<string>(x.t.rU.concat(x.t.rP))].map(sinNome))}` : rolesOf(c).has('threat') || rolesOf(c).has('wincon') ? 'é ameaça' : 'faz pouco pelo tema do deck'; };
   // @ts-ignore T43 (c): wP ignora o 2º argumento
   const ev = (k, c, e) => k === 'plano' ? efPlanoTema(A, c) : k === 'corpos' ? (b.corpoV || {})[c.name] || 0 : (e.v[k] || 0), ew = (k, c, e, vp) => k === 'plano' ? wP(c, vp) : k === 'corpos' ? `é criatura de poder ${c.p || 0}` : (e.why[k] || 'efeito fraco');
@@ -186,187 +186,290 @@ export function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
 }
 // temas da ideia nas trocas: os chips/texto da ideia; sem ideia, os temas que o comandante pede (lidos do texto)
 export function temasTroca(A: Analise) { const on = new Set(concOn(A)); if (!on.size) for (const t of A.cmdThemes) if (EDH_TEMA[t]) on.add(t); if (A.tribe && (on.has('tribe') || A.plano && A.plano.tribo)) on.add('tribe'); return on; }
-export function buildSwaps(A: Analise) {
-  A._concOn = null;
-  A.edh = edhIdeia(temasTroca(A), A.ident, A.tribe && A.tribe![0]);
-  if (A.edh.carrega) A.edh.carrega.then(() => { est.aoEdhChegar(A); });
-  if (!A.edh.pags.length) A.edh = null;
-  A._concOn = concOn(A); A._testBad = [];
-  A._tgt = +est.conc.br || A.bracket; A._gcMax = (<Dic<number>>{ 1: 0, 2: 0, 3: 3, 4: 99 })[A._tgt];
-  A._gcOk = A.gc.length < A._gcMax; A._capCard = toUsd(+est.conc.tetoCarta); A._capDeck = toUsd(+est.conc.teto);
-  let PRICE = A.price, GC = A.gc.length;
-  const usd = (n: string) => (C(n) || <Partial<Carta>>{}).usd || 0;
-  const cabe = (inC: Carta, outC: Carta | null) => (!inC.gc || A._gcOk || (outC && outC.gc)) && !(semPreco(inC) && (A._capDeck < Infinity || A._capCard < Infinity)) && (A._capDeck === Infinity || (inC.usd || 0) <= (outC ? outC.usd || 0 : 0) || PRICE + (inC.usd || 0) - (outC ? outC.usd || 0 : 0) <= A._capDeck);
-  const LOCK = new Set(resolveNames(est.conc.lock).ok);
-  const swaps: any[] = []; const usedOut = new Set(LOCK), usedIn = new Set();
-  const needRoles = new Set(A.refs.filter(r => r.k !== 'lands' && r.have < r.lo).map(r => r.k));
-  const cutsAll = A.uniq.filter((c: Carta) => !isLand(c)).map((c: Carta) => ({ c, s: cutScore(A, c, needRoles) })).sort((a, b) => b.s - a.s);
-  const nextCut = (avoid?: (c: Carta) => boolean) => cutsAll.find(x => !usedOut.has(x.c.name) && x.s > -20 && !(avoid && avoid(x.c)));
-  const MAX = (est.conc.br || est.conc.teto || est.conc.tetoCarta) ? 26 : 16;
-  // juiz pela ideia (EDHREC, decks do tema nessas cores): troca por faixa de função (ramp alto, remoção baixa, terrenos, foco)
-  // não tira carta claramente mais ligada à ideia (ou mais jogada nessas cores) do que a que entra. Regras duras (bracket, preço, cores, teste pedido) passam.
-  const DURA = new Set(['Seu teste', 'Nível de poder', 'Preço', 'Base de mana']);
-  const push = (sw: Troca) => { if (swaps.length >= MAX) return false;
-    if (A.edh && !DURA.has(sw.goal) && edhNota(A.edh, C(sw.inn)!) < edhNota(A.edh, C(sw.out)!) - 0.2) { (A._vetoEdh = A._vetoEdh || []).push(sw.out + ' → ' + sw.inn); return false; } swaps.push(sw); usedOut.add(sw.out); usedIn.add(sw.inn); PRICE += usd(sw.inn) - usd(sw.out); const ci = C(sw.inn), co = C(sw.out); GC += (ci && ci.gc ? 1 : 0) - (co && co.gc ? 1 : 0); A._gcOk = GC < A._gcMax; return true; };
-  const altsCut = (avoidFn?: (c: Carta) => boolean) => cutsAll.filter(x => !usedOut.has(x.c.name) && x.s > -20 && !(avoidFn && avoidFn(x.c))).slice(0, 4).map(x => x.c.name);
-  const label: Dic<string> = { ramp: 'Ramp', draw: 'Compra de cartas', removal: 'Remoção pontual', wipe: 'Limpa-mesa', protect: 'Proteção', counter: 'Contramágica' };
 
-  // 1) equilíbrio das funções: o que sobra (terrenos, ramp, proteção acima da faixa) paga o que falta
-  const lr = A.refs.find(r => r.k === 'lands');
-  const refOf = (k: string) => A.refs.find(r => r.k === k);
-  const cnt = Object.fromEntries(A.refs.map(r => [r.k, r.have]));
-  const realRoles = (c: Carta) => [...rolesOf(c)].filter(k => k !== 'lands' && refOf(k));
-  const mid = (r: Ref) => (r.lo + r.hi) / 2;
-  const pos = (r: Ref) => (cnt[r.k] - r.lo) / Math.max(1, r.hi - r.lo);
-  const pools: Dic<ReturnType<typeof rankAdds>> = {};
-  const poolFor = (k: string) => pools[k] || (pools[k] = rankAdds(A, suggestions(A, k, 40)));
-  const demand = () => {
-    const gaps = A.refs.filter(r => r.k !== 'lands' && cnt[r.k] < r.lo).sort((a, b) => pos(a) - pos(b));
-    if (gaps.length) return { r: gaps[0], gap: true };
-    const low = A.refs.filter(r => r.k !== 'lands' && cnt[r.k] < mid(r) - 0.5).sort((a, b) => pos(a) - pos(b));
-    return low.length ? { r: low[0], gap: false } : null;
-  };
-  // tirar a carta não pode derrubar outra função para baixo da faixa
-  const safeOut = (c: Carta) => realRoles(c).every(k => cnt[k] - 1 >= refOf(k)!.lo);
-  const pickSurplus = () => {
-    if (lr && cnt.lands > lr.hi) {
-      const tapped = A.uniq.filter((c: Carta) => isLand(c) && !/Basic/.test(c.t) && TAPPED_RX(c) && !usedOut.has(c.name));
-      const ident0 = [...A.ident]; const sur = (x: string) => A.sources[x] - A.colorNeed[x];
-      const basics = A.uniq.filter((c: Carta) => /Basic Land/.test(c.t) && !usedOut.has(c.name)).sort((a, b) => sur(b.pm.replace(/[^WUBRG]/g, '')[0]) - sur(a.pm.replace(/[^WUBRG]/g, '')[0]));
-      const c = tapped[0] || basics[0] || (ident0.length ? null : null);
-      if (c) return { c, k: 'lands', why: `o deck tem ${fmt(cnt.lands)} terrenos e a curva pede ${lr.lo}–${lr.hi}${TAPPED_RX(c) ? '; este ainda entra virado' : '; é um básico de uma cor que já tem fontes de sobra'}` };
-    }
-    const sur = A.refs.filter(r => r.k !== 'lands' && cnt[r.k] > r.hi).sort((a, b) => (cnt[b.k] - b.hi) / (b.hi - b.lo) - (cnt[a.k] - a.hi) / (a.hi - a.lo));
-    for (const r of sur) {
-      const cands = ((A.byRole[r.k] || []).map(([n]) => C(n)) as Carta[]).filter((c: Carta) => c && !isLand(c) && !usedOut.has(c.name) && !c.gc && safeOut(c))
-        .map((c: Carta) => ({ c, s: cutScore(A, c, new Set()) + (r.k === 'ramp' ? 6 * c.v : 0) + 6 * realRoles(c).filter(k => k === r.k).length })).sort((a, b) => b.s - a.s);
-      if (cands.length) { const c = cands[0].c; return { c, k: r.k, why: `${r.n} está em ${fmt(cnt[r.k])}, acima da faixa ${r.lo}–${r.hi}; ${r.k === 'ramp' && c.v >= 3 ? `esta custa ${c.v}, e ramp barato rende mais` : 'esta é das que menos rendem entre elas'}` }; }
-    }
-    return null;
-  };
-  const pickGeneric = () => { const x = cutsAll.find(x => !usedOut.has(x.c.name) && x.s > -20 && safeOut(x.c)); return x ? { c: x.c, k: null, why: whyCut(A, x.c) } : null; };
-  const thList = THEMES.filter(t => A.cmdThemes.has(t.k));
-  const themePool = thList.length ? rankAdds(A, addPool(A, (c: Carta) => !isLand(c) && thList.some(t => t.rx.test(c.o) || (t.type && t.type.test(c.t))), 40)) : [];
-  // cartas que você quer testar entrando: cada uma vira uma troca
-  const inDeckN = new Set(A.uniq.map((c: Carta) => c.name).concat(A.cmds.map((c: Carta) => c.name)));
-  for (const name of resolveNames(est.conc.test).ok) {
-    const n = C(name); if (!n || inDeckN.has(name) || usedIn.has(name)) continue;
-    if (!n.ci.split('').every(x => !x || A.ident.has(x))) { (A._testBad = A._testBad || []).push(name); continue; }
-    const cut = pickSurplus() || pickGeneric(); if (!cut) break;
-    const rn = roleNames(n);
-    push({ goal: 'Seu teste', out: cut.c.name, inn: name, whyOut: cut.why, whyIn: `Você pediu para testar. ${rn.length ? 'Ela traz ' + listPt(rn.map(x => x.toLowerCase())) + '.' : ''}${conceptFit(A, n) ? ' Encaixa na ideia do deck.' : ''}`, alts: [] as any[], altsOut: altsCut().filter(x => x !== cut.c.name).slice(0, 4) });
-    if (cut.k === 'lands') cnt.lands--; else realRoles(cut.c).forEach(k => cnt[k]--);
-    realRoles(n).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; });
-  }
-  // 0a) bracket alvo menor: sai o que o bracket não permite, entra carta da mesma função
-  const subst = (c: Carta, extra?: (c: Carta) => boolean) => {
-    const rs = realRoles(c);
-    for (const k of rs) { const add = poolFor(k).find(x => !usedIn.has(x.c.name) && !(extra && !extra(x.c)) && cabe(x.c, c)); if (add) return { add, k }; }
-    const add = themePool.find(x => !usedIn.has(x.c.name) && !isLand(x.c) && !(extra && !extra(x.c)) && cabe(x.c, c)); return add ? { add, k: null } : null;
-  };
-  const roleTxt = (k: string | null) => (k ? (label[k] || (ROLES.find(r => r.k === k) || {}).n || '').toLowerCase() : 'o tema do comandante');
-  const nivel: any[] = [];
-  const naoTrava = (c: Carta) => !LOCK.has(c.name) && !usedOut.has(c.name);
-  if (A._tgt < A.bracket || A.gc.length > A._gcMax) {
-    const gcs = A.uniq.filter((c: Carta) => c.gc && naoTrava(c)).sort((a, b) => cutScore(A, b, new Set()) - cutScore(A, a, new Set()));
-    gcs.slice(0, Math.max(0, A.gc.length - A._gcMax)).forEach((c: Carta) => nivel.push([c, `é uma das "game changers"; o Bracket ${A._tgt} ${A._gcMax ? `aceita no máximo ${A._gcMax}` : 'não aceita nenhuma'} e o deck tem ${A.gc.length}`]));
-  }
-  if (A._tgt < 4) A.uniq.filter((c: Carta) => c.tags.includes('mass-land-denial') && naoTrava(c)).forEach((c: Carta) => nivel.push([c, `destrói terrenos em massa, o que só cabe no Bracket 4`]));
-  if (A._tgt < 3) {
-    A.uniq.filter((c: Carta) => c.tags.includes('extra-turn') && naoTrava(c)).slice(A.extraTurns.length >= 2 ? 0 : 99).forEach((c: Carta) => nivel.push([c, `turnos extras em sequência sobem o deck para o Bracket 3`]));
-    const tut = A.tutorCards.filter((c: Carta) => naoTrava(c) && !c.gc).sort((a: Carta, b: Carta) => (b.r || 1e6) - (a.r || 1e6));
-    tut.slice(0, Math.max(0, A.tutors - 3)).forEach((c: Carta) => nivel.push([c, `o deck tem ${A.tutors} tutores; no Bracket ${A._tgt} o comum é até 3`]));
-  }
-  for (const [c, why] of nivel) {
-    if (usedOut.has(c.name)) continue;
-    const r = subst(c, (x: Carta) => !isLand(x) && (!isTutor(x) || A._tgt >= 3)); if (!r) continue;
-    push({ goal: 'Nível de poder', out: c.name, inn: r.add.c.name, whyOut: why, whyIn: `Cobre ${roleTxt(r.k)} sem passar do Bracket ${A._tgt}${r.add.c.usd ? `, por ${brlTxt(r.add.c.usd)}` : ''}.`, alts: (r.k ? poolFor(r.k) : themePool).filter(x => !usedIn.has(x.c.name) && x.c.name !== r.add.c.name && cabe(x.c, c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
-    realRoles(r.add.c).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; }); realRoles(c).forEach(k => cnt[k]--);
-  }
-  // 0b) bracket alvo maior: entram game changers das suas cores, até o limite do bracket
-  if (est.conc.br && A._tgt > A.bracket && A._gcOk) {
-    const quer = Math.min(A._gcMax - GC, A._tgt >= 4 ? 4 : 3);
-    const gcPool = rankAdds(A, addPool(A, (c: Carta) => c.gc && !isLand(c), 40));
-    for (let i = 0; i < quer; i++) {
-      const cut = pickSurplus() || pickGeneric(); if (!cut) break;
-      const add = gcPool.find(x => !usedIn.has(x.c.name) && cabe(x.c, cut.c)); if (!add) break;
-      const rn = roleNames(add.c);
-      push({ goal: 'Nível de poder', out: cut.c.name, inn: add.c.name, whyOut: cut.why, whyIn: `É uma das "game changers" mais jogadas nas suas cores${rn.length ? ` (${listPt(rn.map(x => x.toLowerCase()))})` : ''}: o tipo de carta que leva o deck ao Bracket ${A._tgt}.`, alts: gcPool.filter(x => !usedIn.has(x.c.name) && x.c.name !== add.c.name && cabe(x.c, cut.c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
-      if (cut.k === 'lands') cnt.lands--; else realRoles(cut.c).forEach(k => cnt[k]--);
-      realRoles(add.c).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; });
-    }
-  }
-  // 0c) preço: carta acima do teto por carta sai; se o deck passa do orçamento, as mais caras saem por outras da mesma função
-  if (A._capCard < Infinity || A._capDeck < Infinity) {
-    const caras = A.uniq.filter((c: Carta) => (c.usd || 0) > 1 && naoTrava(c)).sort((a, b) => b.usd - a.usd);
-    for (const c of caras) {
-      if (usedOut.has(c.name)) continue;
-      const acima = c.usd > A._capCard; if (!acima && PRICE <= A._capDeck) break;
-      let r: any = null;
-      if (isLand(c)) {
-        const cores = c.pm.replace(/[^WUBRG]/g, '');
-        const basicos: Dic<string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
-        const terras = rankAdds(A, addPool(A, (l: Carta) => isLand(l) && !/Basic/.test(l.t) && (l.usd || 0) < c.usd * 0.5 && [...cores].every(x => l.pm.includes(x)), 30)).filter(x => !usedIn.has(x.c.name));
-        const ide = [...A.ident].sort((a, b) => (A.sources[a] - A.colorNeed[a]) - (A.sources[b] - A.colorNeed[b]));
-        const b0 = ide.length ? C(basicos[ide[0]]) : null;
-        const add = terras.find(x => cabe(x.c, c)) || (b0 ? { c: b0 } : null);
-        if (add) r = { add, k: 'lands', alts: terras.filter(x => x.c.name !== add.c.name).slice(0, 5).map(x => x.c.name) };
-      } else {
-        const rs = realRoles(c);
-        for (const k of rs) { const pool = poolFor(k).filter(x => !usedIn.has(x.c.name) && !isLand(x.c) && (x.c.usd || 0) < c.usd * 0.5 && cabe(x.c, c)); if (pool.length) { r = { add: pool[0], k, alts: pool.slice(1, 6).map(x => x.c.name) }; break; } }
-        if (!r) { const pool = themePool.filter(x => !usedIn.has(x.c.name) && (x.c.usd || 0) < c.usd * 0.5 && cabe(x.c, c)); if (pool.length) r = { add: pool[0], k: null, alts: pool.slice(1, 6).map(x => x.c.name) }; }
-      }
-      if (!r) continue;
-      const tetoTxt = acima ? `custa ${brlTxt(c.usd)}, acima do seu teto de ${brlTxt(A._capCard)} por carta` : `é das mais caras do deck (${brlTxt(c.usd)}) e o deck está ${brlTxt(PRICE - A._capDeck)} acima do orçamento de ${brlTxt(A._capDeck)}`;
-      if (!push({ goal: 'Preço', out: c.name, inn: r.add.c.name, whyOut: tetoTxt, whyIn: `Faz ${r.k === 'lands' ? 'o papel de terreno' : 'o mesmo papel (' + roleTxt(r.k) + ')'} por ${brlTxt(r.add.c.usd, 1)}, uma economia de ${brlTxt(c.usd - (r.add.c.usd || 0))}.`, alts: r.alts, altsOut: [] as any[] })) break;
-      if (r.k !== 'lands') { realRoles(c).forEach(k => cnt[k]--); realRoles(r.add.c).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; }); }
-    }
-  }
-  // 1b) triangulação (20/11/2026): falta × sobra, pela efetividade de cada carta em cada função; o par de maior ganho vira troca
-  const terraQueSai = () => {
-    if (!lr || cnt.lands <= lr.lo) return null;
-    const tapped = A.uniq.filter((c: Carta) => isLand(c) && !/Basic/.test(c.t) && TAPPED_RX(c) && !usedOut.has(c.name) && !LOCK.has(c.name));
-    const sur = (x: string) => (x in A.sources ? A.sources[x] - A.colorNeed[x] : -99);
-    const basics = A.uniq.filter((c: Carta) => /Basic Land/.test(c.t) && !usedOut.has(c.name)).sort((a, b) => sur(b.pm.replace(/[^WUBRG]/g, '')[0]) - sur(a.pm.replace(/[^WUBRG]/g, '')[0]));
-    return tapped[0] || basics[0] || null;
-  };
-  // T60: a triangulação respeita a mesma regra de "não sai" das outras trocas (tutor, combo, game changer dentro do limite, função no mínimo)
-  const fica = new Set(cutsAll.filter(x => x.s <= -20).map(x => x.c.name));
-  const tri = triangula(A, { max: 10, usedOut, usedIn, LOCK, fica, cabe, terraQueSai, aceita: (b: Dic) => { const t = textoTri(A, b); return push({ goal: t.goal, out: b.sai.name, inn: b.entra.name, whyOut: t.whyOut, whyIn: t.whyIn, alts: b.alts, altsOut: b.altsOut, ganho: b.g }); } });
-  for (const b of tri) { if (isLand(b.sai)) cnt.lands--; else realRoles(b.sai).forEach(k => cnt[k]--); realRoles(b.entra).forEach(k => { if (cnt[k] < 1e8) cnt[k]++; }); }
-  A._tri = tri.length;
+// ---------- montarTrocas: a lista de trocas sugeridas ----------
+// T61 parte 2: a função de 182 linhas (buildSwaps) virou a Montagem (o estado que as etapas dividem: quem já sai, quem já entra,
+// a conta de cada função, o preço) + uma função por etapa, na mesma ordem de antes.
+type Opcao = ReturnType<typeof rankAdds>[number];
+type Corte = { c: Carta; k: string | null; why: string };
+/** a carta que entra no lugar de uma cara (trocasDePreco) e as alternativas */
+type Substituta = { add: Opcao | { c: Carta }; k: string | null; alts: string[] };
 
-  // 2) cores com poucas fontes: um básico da cor que sobra sai, um terreno que faz a cor que falta entra
-  const ident = [...A.ident]; const src = Object.assign({}, A.sources);
-  if (ident.length >= 2) {
-    const short = ident.filter(x => A.pips[x] >= 1 && src[x] < A.colorNeed[x]).sort((a, b) => (src[a] - A.colorNeed[a]) - (src[b] - A.colorNeed[b]));
-    const surplus = (x: string) => (x in src ? src[x] - A.colorNeed[x] : -99);
-    for (const x of short) {
-      const k = Math.min(3, A.colorNeed[x] - src[x]);
-      // @ts-ignore T43 (c): TAPPED_RX devolve booleano: ordena terreno desvirado primeiro
-      const lands = rankAdds(A, addPool(A, c => isLand(c) && !/Basic/.test(c.t) && c.pm.includes(x) && c.pm.replace(/[^WUBRG]/g, '').length >= 2, 40)).sort((a, b) => (TAPPED_RX(a.c) - TAPPED_RX(b.c)) || a.s - b.s);
-      for (let i = 0; i < k; i++) {
-        const add = lands.find(l => !usedIn.has(l.c.name) && cabe(l.c, null)); if (!add) break;
-        const basics = A.uniq.filter((c: Carta) => /Basic Land/.test(c.t) && !usedOut.has(c.name) && !c.pm.includes(x)).sort((a, b) => surplus(b.pm.replace(/[^WUBRG]/g, '')[0]) - surplus(a.pm.replace(/[^WUBRG]/g, '')[0]));
-        const tappedL = A.uniq.filter((c: Carta) => isLand(c) && !/Basic/.test(c.t) && TAPPED_RX(c) && !c.pm.includes(x) && !usedOut.has(c.name));
-        const cut = basics[0] || tappedL[0]; if (!cut) break;
-        const alts = lands.filter(l => !usedIn.has(l.c.name) && l.c.name !== add.c.name).slice(0, 5).map(l => l.c.name);
-        if (!push({ goal: 'Base de mana', out: cut.name, inn: add.c.name, whyOut: /Basic/.test(cut.t) ? `é um básico de uma cor que já tem fontes de sobra` : 'entra virado e não faz a cor que falta', whyIn: `${COLORNAME[x]}: ${src[x]} fontes para ${A.pips[x].toFixed(0)} símbolos; o recomendado é ${A.colorNeed[x]}. Este terreno faz ${COLORNAME[x].toLowerCase()} e mais uma cor${TAPPED_RX(add.c) ? '' : ', sem entrar virado'}.`, alts, altsOut: [] as any[] })) break;
-        src[x]++; // conta a troca para não pedir a mesma cor de novo
-      }
-    }
-  }
+/** juiz pela ideia: estas trocas passam mesmo quando a carta que entra é menos ligada à ideia que a que sai */
+const REGRAS_DURAS = new Set(['Seu teste', 'Nível de poder', 'Preço', 'Base de mana']);
+const NOME_FUNCAO: Dic<string> = { ramp: 'Ramp', draw: 'Compra de cartas', removal: 'Remoção pontual', wipe: 'Limpa-mesa', protect: 'Proteção', counter: 'Contramágica' };
+const BASICO_DA_COR: Dic<string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
+const MAX_GAME_CHANGERS: Dic<number> = { 1: 0, 2: 0, 3: 3, 4: 99 };
+const precoDe = (nome: string) => (C(nome) || <Partial<Carta>>{}).usd || 0;
+const textoFuncao = (k: string | null) => (k ? (NOME_FUNCAO[k] || (ROLES.find(r => r.k === k) || {}).n || '').toLowerCase() : 'o tema do comandante');
+const coresDe = (c: Carta) => c.pm.replace(/[^WUBRG]/g, '');
+const ehBasico = (c: Carta) => /Basic Land/.test(c.t);
+const ehTerraVirada = (c: Carta) => isLand(c) && !/Basic/.test(c.t) && TAPPED_RX(c);
 
-  // 3b) terrenos de menos
-  if (lr && cnt.lands < lr.lo) {
-    const k = Math.min(3, Math.ceil(lr.lo - lr.have));
-    const lands = rankAdds(A, addPool(A, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (ident.length < 2 ? true : c.pm.replace(/[^WUBRG]/g, '').length >= 2), 40));
-    for (let i = 0; i < k; i++) {
-      const cut = nextCut(); const add = cut && lands.find(l => !usedIn.has(l.c.name) && cabe(l.c, cut.c)); if (!add || !cut) break;
-      push({ goal: 'Terrenos', out: cut.c.name, inn: add.c.name, whyOut: whyCut(A, cut.c), whyIn: `O deck tem ${fmt(lr.have)} terrenos e a curva pede ${lr.lo}–${lr.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: lands.filter(l => !usedIn.has(l.c.name) && l.c.name !== add.c.name).slice(0, 5).map(l => l.c.name), altsOut: altsCut().filter(n => n !== cut.c.name).slice(0, 4) });
-    }
-  }
-
-  return swaps;
+export function montarTrocas(analise: Analise) {
+  prepararIdeia(analise);
+  const montagem = new Montagem(analise);
+  trocasDeTeste(montagem);
+  trocasDeBracketMenor(montagem);
+  trocasDeBracketMaior(montagem);
+  trocasDePreco(montagem);
+  trocasDaTriangulacao(montagem);
+  trocasDeCores(montagem);
+  trocasDeTerrenos(montagem);
+  return montagem.trocas;
 }
 
+/** a ideia do deck (EDHREC dos temas, chips ligados) e os limites que a pessoa pediu: bracket alvo, teto por carta e do deck */
+function prepararIdeia(analise: Analise) {
+  analise._concOn = null;
+  analise.edh = edhIdeia(temasTroca(analise), analise.ident, analise.tribe && analise.tribe![0]);
+  if (analise.edh.carrega) analise.edh.carrega.then(() => { est.aoEdhChegar(analise); });
+  if (!analise.edh.pags.length) analise.edh = null;
+  analise._concOn = concOn(analise); analise._testBad = [];
+  analise._tgt = +est.conc.br || analise.bracket; analise._gcMax = MAX_GAME_CHANGERS[analise._tgt];
+  analise._gcOk = analise.gc.length < analise._gcMax; analise._capCard = toUsd(+est.conc.tetoCarta); analise._capDeck = toUsd(+est.conc.teto);
+}
+
+/** o estado que as etapas dividem: trocas aceitas, quem já sai/entra, a conta de cada função, o preço e as game changers do deck */
+class Montagem {
+  readonly trocas: Troca[] = [];
+  readonly travadas: Set<string>;
+  readonly saem: Set<string>;
+  readonly entram = new Set<string>();
+  /** as cartas do deck (sem terrenos) da mais cortável para a menos; nota ≤ -20 = não sai */
+  readonly cortes: { c: Carta; s: number }[];
+  readonly maximo: number;
+  readonly faixaTerra: Ref | undefined;
+  /** quanto o deck tem de cada função, já contando as trocas aceitas */
+  readonly conta: Dic<number>;
+  /** cartas do tema do comandante para entrar */
+  readonly opcoesDoTema: Opcao[];
+  preco: number;
+  gameChangers: number;
+  private readonly opcoesPorFuncao: Dic<Opcao[]> = {};
+
+  constructor(readonly analise: Analise) {
+    this.preco = analise.price; this.gameChangers = analise.gc.length;
+    this.travadas = new Set(resolveNames(est.conc.lock).ok);
+    this.saem = new Set(this.travadas);
+    const faltam = new Set(analise.refs.filter(r => r.k !== 'lands' && r.have < r.lo).map(r => r.k));
+    this.cortes = analise.uniq.filter((c: Carta) => !isLand(c)).map((c: Carta) => ({ c, s: cutScore(analise, c, faltam) })).sort((a, b) => b.s - a.s);
+    this.maximo = (est.conc.br || est.conc.teto || est.conc.tetoCarta) ? 26 : 16;
+    this.faixaTerra = analise.refs.find(r => r.k === 'lands');
+    this.conta = Object.fromEntries(analise.refs.map(r => [r.k, r.have]));
+    const temasCmd = THEMES.filter(t => analise.cmdThemes.has(t.k));
+    this.opcoesDoTema = temasCmd.length ? rankAdds(analise, addPool(analise, (c: Carta) => !isLand(c) && temasCmd.some(t => t.rx.test(c.o) || (t.type && t.type.test(c.t))), 40)) : [];
+  }
+
+  /** a carta que entra respeita o limite de game changers e o teto de preço (por carta e do deck) */
+  cabe(entra: Carta, sai: Carta | null) {
+    const analise = this.analise;
+    return (!entra.gc || analise._gcOk || (sai && sai.gc)) && !(semPreco(entra) && (analise._capDeck < Infinity || analise._capCard < Infinity)) && (analise._capDeck === Infinity || (entra.usd || 0) <= (sai ? sai.usd || 0 : 0) || this.preco + (entra.usd || 0) - (sai ? sai.usd || 0 : 0) <= analise._capDeck);
+  }
+
+  /** aceita a troca (false se a lista encheu ou se o juiz da ideia vetou) e atualiza quem sai/entra, o preço e as game changers */
+  aceitar(troca: Troca) {
+    const analise = this.analise;
+    if (this.trocas.length >= this.maximo) return false;
+    if (analise.edh && !REGRAS_DURAS.has(troca.goal) && edhNota(analise.edh, C(troca.inn)!) < edhNota(analise.edh, C(troca.out)!) - 0.2) { (analise._vetoEdh = analise._vetoEdh || []).push(troca.out + ' → ' + troca.inn); return false; }
+    this.trocas.push(troca); this.saem.add(troca.out); this.entram.add(troca.inn);
+    this.preco += precoDe(troca.inn) - precoDe(troca.out);
+    const entra = C(troca.inn), sai = C(troca.out);
+    this.gameChangers += (entra && entra.gc ? 1 : 0) - (sai && sai.gc ? 1 : 0); analise._gcOk = this.gameChangers < analise._gcMax;
+    return true;
+  }
+
+  /** ainda não sai e não está no "não sai" (nota ≤ -20) */
+  private ehCortavel(x: { c: Carta; s: number }, evitar?: (c: Carta) => boolean) { return !this.saem.has(x.c.name) && x.s > -20 && !(evitar && evitar(x.c)); }
+  proximoCorte(evitar?: (c: Carta) => boolean) { return this.cortes.find(x => this.ehCortavel(x, evitar)); }
+  /** outras 4 que poderiam sair no lugar */
+  outrosCortes(evitar?: (c: Carta) => boolean) { return this.cortes.filter(x => this.ehCortavel(x, evitar)).slice(0, 4).map(x => x.c.name); }
+
+  faixaDe(k: string) { return this.analise.refs.find(r => r.k === k); }
+  /** funções da carta que têm faixa no deck (sem terrenos) */
+  funcoesReais(c: Carta) { return [...rolesOf(c)].filter(k => k !== 'lands' && this.faixaDe(k)); }
+  /** tirar a carta não pode derrubar outra função para baixo da faixa */
+  podeSair(c: Carta) { return this.funcoesReais(c).every(k => this.conta[k] - 1 >= this.faixaDe(k)!.lo); }
+  estaLivre(c: Carta) { return !this.travadas.has(c.name) && !this.saem.has(c.name); }
+  opcoesDaFuncao(k: string) { return this.opcoesPorFuncao[k] || (this.opcoesPorFuncao[k] = rankAdds(this.analise, suggestions(this.analise, k, 40))); }
+
+  contarEntrada(c: Carta) { this.funcoesReais(c).forEach(k => { if (this.conta[k] < 1e8) this.conta[k]++; }); }
+  descontarCarta(c: Carta) { this.funcoesReais(c).forEach(k => this.conta[k]--); }
+  descontarCorte(corte: Corte) { if (corte.k === 'lands') this.conta.lands--; else this.descontarCarta(corte.c); }
+  /** terreno sai da conta de terrenos; o resto, das suas funções */
+  descontarSaida(c: Carta) { if (isLand(c)) this.conta.lands--; else this.descontarCarta(c); }
+
+  /** o que sobra paga: terreno acima da faixa, depois a função mais acima da faixa */
+  escolherSobra(): Corte | null {
+    const analise = this.analise, faixa = this.faixaTerra, conta = this.conta;
+    if (faixa && conta.lands > faixa.hi) {
+      const viradas = analise.uniq.filter((c: Carta) => ehTerraVirada(c) && !this.saem.has(c.name));
+      const sobraDa = (x: string) => analise.sources[x] - analise.colorNeed[x];
+      const basicos = analise.uniq.filter((c: Carta) => ehBasico(c) && !this.saem.has(c.name)).sort((a, b) => sobraDa(coresDe(b)[0]) - sobraDa(coresDe(a)[0]));
+      const c = viradas[0] || basicos[0];
+      if (c) return { c, k: 'lands', why: `o deck tem ${fmt(conta.lands)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}${TAPPED_RX(c) ? '; este ainda entra virado' : '; é um básico de uma cor que já tem fontes de sobra'}` };
+    }
+    const acima = analise.refs.filter(r => r.k !== 'lands' && conta[r.k] > r.hi).sort((a, b) => (conta[b.k] - b.hi) / (b.hi - b.lo) - (conta[a.k] - a.hi) / (a.hi - a.lo));
+    for (const r of acima) {
+      const candidatas = ((analise.byRole[r.k] || []).map(([n]) => C(n)) as Carta[]).filter((c: Carta) => c && !isLand(c) && !this.saem.has(c.name) && !c.gc && this.podeSair(c))
+        .map((c: Carta) => ({ c, s: cutScore(analise, c, new Set()) + (r.k === 'ramp' ? 6 * c.v : 0) + 6 * this.funcoesReais(c).filter(k => k === r.k).length })).sort((a, b) => b.s - a.s);
+      if (candidatas.length) { const c = candidatas[0].c; return { c, k: r.k, why: `${r.n} está em ${fmt(conta[r.k])}, acima da faixa ${r.lo}–${r.hi}; ${r.k === 'ramp' && c.v >= 3 ? `esta custa ${c.v}, e ramp barato rende mais` : 'esta é das que menos rendem entre elas'}` }; }
+    }
+    return null;
+  }
+
+  /** sem sobra: a mais cortável que não derruba função */
+  escolherCorteComum(): Corte | null { const x = this.cortes.find(x => this.ehCortavel(x) && this.podeSair(x.c)); return x ? { c: x.c, k: null, why: whyCut(this.analise, x.c) } : null; }
+
+  /** uma carta que faz a mesma função (ou o tema do comandante) no lugar de c */
+  substituta(c: Carta, extra?: (c: Carta) => boolean) {
+    for (const k of this.funcoesReais(c)) { const opcao = this.opcoesDaFuncao(k).find(x => !this.entram.has(x.c.name) && !(extra && !extra(x.c)) && this.cabe(x.c, c)); if (opcao) return { add: opcao, k }; }
+    const opcao = this.opcoesDoTema.find(x => !this.entram.has(x.c.name) && !isLand(x.c) && !(extra && !extra(x.c)) && this.cabe(x.c, c)); return opcao ? { add: opcao, k: null } : null;
+  }
+}
+
+// TODO (herdado, revisão do lucas-b3 01/12): teste, bracket menor e bracket maior mexem na conta mesmo quando aceitar() devolve
+// false (lista cheia ou veto do juiz); só o preço olha o retorno. A T61 parte 2 só reorganiza: o conserto muda o resultado.
+/** cartas que você quer testar entrando: cada uma vira uma troca */
+function trocasDeTeste(m: Montagem) {
+  const analise = m.analise;
+  const noDeck = new Set(analise.uniq.map((c: Carta) => c.name).concat(analise.cmds.map((c: Carta) => c.name)));
+  for (const nome of resolveNames(est.conc.test).ok) {
+    const carta = C(nome); if (!carta || noDeck.has(nome) || m.entram.has(nome)) continue;
+    if (!carta.ci.split('').every(x => !x || analise.ident.has(x))) { (analise._testBad = analise._testBad || []).push(nome); continue; }
+    const corte = m.escolherSobra() || m.escolherCorteComum(); if (!corte) break;
+    const funcoes = roleNames(carta);
+    m.aceitar({ goal: 'Seu teste', out: corte.c.name, inn: nome, whyOut: corte.why, whyIn: `Você pediu para testar. ${funcoes.length ? 'Ela traz ' + listPt(funcoes.map(x => x.toLowerCase())) + '.' : ''}${conceptFit(analise, carta) ? ' Encaixa na ideia do deck.' : ''}`, alts: [] as any[], altsOut: m.outrosCortes().filter(x => x !== corte.c.name).slice(0, 4) });
+    m.descontarCorte(corte);
+    m.contarEntrada(carta);
+  }
+}
+
+/** o que o bracket alvo não permite: game changers acima do limite, destruição de terrenos, turnos extras, tutores demais */
+function foraDoBracket(m: Montagem): [Carta, string][] {
+  const analise = m.analise, lista: [Carta, string][] = [];
+  if (analise._tgt < analise.bracket || analise.gc.length > analise._gcMax) {
+    const gcs = analise.uniq.filter((c: Carta) => c.gc && m.estaLivre(c)).sort((a, b) => cutScore(analise, b, new Set()) - cutScore(analise, a, new Set()));
+    gcs.slice(0, Math.max(0, analise.gc.length - analise._gcMax)).forEach((c: Carta) => lista.push([c, `é uma das "game changers"; o Bracket ${analise._tgt} ${analise._gcMax ? `aceita no máximo ${analise._gcMax}` : 'não aceita nenhuma'} e o deck tem ${analise.gc.length}`]));
+  }
+  if (analise._tgt < 4) analise.uniq.filter((c: Carta) => c.tags.includes('mass-land-denial') && m.estaLivre(c)).forEach((c: Carta) => lista.push([c, `destrói terrenos em massa, o que só cabe no Bracket 4`]));
+  if (analise._tgt < 3) {
+    analise.uniq.filter((c: Carta) => c.tags.includes('extra-turn') && m.estaLivre(c)).slice(analise.extraTurns.length >= 2 ? 0 : 99).forEach((c: Carta) => lista.push([c, `turnos extras em sequência sobem o deck para o Bracket 3`]));
+    const tutores = analise.tutorCards.filter((c: Carta) => m.estaLivre(c) && !c.gc).sort((a: Carta, b: Carta) => (b.r || 1e6) - (a.r || 1e6));
+    tutores.slice(0, Math.max(0, analise.tutors - 3)).forEach((c: Carta) => lista.push([c, `o deck tem ${analise.tutors} tutores; no Bracket ${analise._tgt} o comum é até 3`]));
+  }
+  return lista;
+}
+
+/** 0a) bracket alvo menor: sai o que o bracket não permite, entra carta da mesma função */
+function trocasDeBracketMenor(m: Montagem) {
+  const analise = m.analise;
+  for (const [c, why] of foraDoBracket(m)) {
+    if (m.saem.has(c.name)) continue;
+    const sub = m.substituta(c, (x: Carta) => !isLand(x) && (!isTutor(x) || analise._tgt >= 3)); if (!sub) continue;
+    const opcoes = sub.k ? m.opcoesDaFuncao(sub.k) : m.opcoesDoTema;
+    m.aceitar({ goal: 'Nível de poder', out: c.name, inn: sub.add.c.name, whyOut: why, whyIn: `Cobre ${textoFuncao(sub.k)} sem passar do Bracket ${analise._tgt}${sub.add.c.usd ? `, por ${brlTxt(sub.add.c.usd)}` : ''}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== sub.add.c.name && m.cabe(x.c, c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
+    m.contarEntrada(sub.add.c); m.descontarCarta(c);
+  }
+}
+
+/** 0b) bracket alvo maior: entram game changers das suas cores, até o limite do bracket */
+function trocasDeBracketMaior(m: Montagem) {
+  const analise = m.analise;
+  if (!(est.conc.br && analise._tgt > analise.bracket && analise._gcOk)) return;
+  const quer = Math.min(analise._gcMax - m.gameChangers, analise._tgt >= 4 ? 4 : 3);
+  const opcoes = rankAdds(analise, addPool(analise, (c: Carta) => c.gc && !isLand(c), 40));
+  for (let i = 0; i < quer; i++) {
+    const corte = m.escolherSobra() || m.escolherCorteComum(); if (!corte) break;
+    const entra = opcoes.find(x => !m.entram.has(x.c.name) && m.cabe(x.c, corte.c)); if (!entra) break;
+    const funcoes = roleNames(entra.c);
+    m.aceitar({ goal: 'Nível de poder', out: corte.c.name, inn: entra.c.name, whyOut: corte.why, whyIn: `É uma das "game changers" mais jogadas nas suas cores${funcoes.length ? ` (${listPt(funcoes.map(x => x.toLowerCase()))})` : ''}: o tipo de carta que leva o deck ao Bracket ${analise._tgt}.`, alts: opcoes.filter(x => !m.entram.has(x.c.name) && x.c.name !== entra.c.name && m.cabe(x.c, corte.c)).slice(0, 5).map(x => x.c.name), altsOut: [] as any[] });
+    m.descontarCorte(corte);
+    m.contarEntrada(entra.c);
+  }
+}
+
+/** 0c) preço: carta acima do teto por carta sai; se o deck passa do orçamento, as mais caras saem por outras da mesma função */
+function trocasDePreco(m: Montagem) {
+  const analise = m.analise;
+  if (!(analise._capCard < Infinity || analise._capDeck < Infinity)) return;
+  const caras = analise.uniq.filter((c: Carta) => (c.usd || 0) > 1 && m.estaLivre(c)).sort((a, b) => b.usd - a.usd);
+  for (const c of caras) {
+    if (m.saem.has(c.name)) continue;
+    const acimaDoTeto = c.usd > analise._capCard; if (!acimaDoTeto && m.preco <= analise._capDeck) break;
+    const sub = isLand(c) ? terraMaisBarata(m, c) : mesmaFuncaoMaisBarata(m, c);
+    if (!sub) continue;
+    const porque = acimaDoTeto ? `custa ${brlTxt(c.usd)}, acima do seu teto de ${brlTxt(analise._capCard)} por carta` : `é das mais caras do deck (${brlTxt(c.usd)}) e o deck está ${brlTxt(m.preco - analise._capDeck)} acima do orçamento de ${brlTxt(analise._capDeck)}`;
+    if (!m.aceitar({ goal: 'Preço', out: c.name, inn: sub.add.c.name, whyOut: porque, whyIn: `Faz ${sub.k === 'lands' ? 'o papel de terreno' : 'o mesmo papel (' + textoFuncao(sub.k) + ')'} por ${brlTxt(sub.add.c.usd, 1)}, uma economia de ${brlTxt(c.usd - (sub.add.c.usd || 0))}.`, alts: sub.alts, altsOut: [] as any[] })) break;
+    if (sub.k !== 'lands') { m.descontarCarta(c); m.contarEntrada(sub.add.c); }
+  }
+}
+
+/** terreno que faz as mesmas cores por menos da metade do preço; sem ele, o básico da cor com menos fontes */
+function terraMaisBarata(m: Montagem, c: Carta): Substituta | null {
+  const analise = m.analise, cores = coresDe(c);
+  const terras = rankAdds(analise, addPool(analise, (l: Carta) => isLand(l) && !/Basic/.test(l.t) && (l.usd || 0) < c.usd * 0.5 && [...cores].every(x => l.pm.includes(x)), 30)).filter(x => !m.entram.has(x.c.name));
+  const porFalta = [...analise.ident].sort((a, b) => (analise.sources[a] - analise.colorNeed[a]) - (analise.sources[b] - analise.colorNeed[b]));
+  const basico = porFalta.length ? C(BASICO_DA_COR[porFalta[0]]) : null;
+  const add = terras.find(x => m.cabe(x.c, c)) || (basico ? { c: basico } : null);
+  return add ? { add, k: 'lands', alts: terras.filter(x => x.c.name !== add.c.name).slice(0, 5).map(x => x.c.name) } : null;
+}
+
+/** carta da mesma função (ou do tema) por menos da metade do preço */
+function mesmaFuncaoMaisBarata(m: Montagem, c: Carta): Substituta | null {
+  for (const k of m.funcoesReais(c)) { const opcoes = m.opcoesDaFuncao(k).filter(x => !m.entram.has(x.c.name) && !isLand(x.c) && (x.c.usd || 0) < c.usd * 0.5 && m.cabe(x.c, c)); if (opcoes.length) return { add: opcoes[0], k, alts: opcoes.slice(1, 6).map(x => x.c.name) }; }
+  const opcoes = m.opcoesDoTema.filter(x => !m.entram.has(x.c.name) && (x.c.usd || 0) < c.usd * 0.5 && m.cabe(x.c, c));
+  return opcoes.length ? { add: opcoes[0], k: null, alts: opcoes.slice(1, 6).map(x => x.c.name) } : null;
+}
+
+/** 1b) triangulação (20/11/2026): falta × sobra, pela efetividade de cada carta em cada função; o par de maior ganho vira troca */
+function trocasDaTriangulacao(m: Montagem) {
+  const analise = m.analise, conta = m.conta;
+  const terraQueSai = () => {
+    if (!m.faixaTerra || conta.lands <= m.faixaTerra.lo) return null;
+    const viradas = analise.uniq.filter((c: Carta) => ehTerraVirada(c) && !m.saem.has(c.name) && !m.travadas.has(c.name));
+    const sobraDa = (x: string) => (x in analise.sources ? analise.sources[x] - analise.colorNeed[x] : -99);
+    const basicos = analise.uniq.filter((c: Carta) => ehBasico(c) && !m.saem.has(c.name)).sort((a, b) => sobraDa(coresDe(b)[0]) - sobraDa(coresDe(a)[0]));
+    return viradas[0] || basicos[0] || null;
+  };
+  // T60: a triangulação respeita a mesma regra de "não sai" das outras trocas (tutor, combo, game changer dentro do limite, função no mínimo)
+  const fica = new Set(m.cortes.filter(x => x.s <= -20).map(x => x.c.name));
+  const aceita = (b: Dic) => { const t = textoTri(analise, b); return m.aceitar({ goal: t.goal, out: b.sai.name, inn: b.entra.name, whyOut: t.whyOut, whyIn: t.whyIn, alts: b.alts, altsOut: b.altsOut, ganho: b.g }); };
+  const pares = triangula(analise, { max: 10, usedOut: m.saem, usedIn: m.entram, LOCK: m.travadas, fica, cabe: (entra: Carta, sai: Carta | null) => m.cabe(entra, sai), terraQueSai, aceita });
+  for (const b of pares) { m.descontarSaida(b.sai); m.contarEntrada(b.entra); }
+  analise._tri = pares.length;
+}
+
+/** 2) cores com poucas fontes: um básico da cor que sobra sai, um terreno que faz a cor que falta entra */
+function trocasDeCores(m: Montagem) {
+  const analise = m.analise, ident = [...analise.ident], fontes = Object.assign({}, analise.sources);
+  if (ident.length < 2) return;
+  const faltando = ident.filter(x => analise.pips[x] >= 1 && fontes[x] < analise.colorNeed[x]).sort((a, b) => (fontes[a] - analise.colorNeed[a]) - (fontes[b] - analise.colorNeed[b]));
+  const sobraDa = (x: string) => (x in fontes ? fontes[x] - analise.colorNeed[x] : -99);
+  for (const x of faltando) {
+    const quantas = Math.min(3, analise.colorNeed[x] - fontes[x]);
+    // @ts-ignore T43 (c): TAPPED_RX devolve booleano: ordena terreno desvirado primeiro
+    const terras = rankAdds(analise, addPool(analise, c => isLand(c) && !/Basic/.test(c.t) && c.pm.includes(x) && coresDe(c).length >= 2, 40)).sort((a, b) => (TAPPED_RX(a.c) - TAPPED_RX(b.c)) || a.s - b.s);
+    for (let i = 0; i < quantas; i++) {
+      const entra = terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, null)); if (!entra) break;
+      const basicos = analise.uniq.filter((c: Carta) => ehBasico(c) && !m.saem.has(c.name) && !c.pm.includes(x)).sort((a, b) => sobraDa(coresDe(b)[0]) - sobraDa(coresDe(a)[0]));
+      const viradas = analise.uniq.filter((c: Carta) => ehTerraVirada(c) && !c.pm.includes(x) && !m.saem.has(c.name));
+      const sai = basicos[0] || viradas[0]; if (!sai) break;
+      const alts = terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name);
+      if (!m.aceitar({ goal: 'Base de mana', out: sai.name, inn: entra.c.name, whyOut: /Basic/.test(sai.t) ? `é um básico de uma cor que já tem fontes de sobra` : 'entra virado e não faz a cor que falta', whyIn: `${COLORNAME[x]}: ${fontes[x]} fontes para ${analise.pips[x].toFixed(0)} símbolos; o recomendado é ${analise.colorNeed[x]}. Este terreno faz ${COLORNAME[x].toLowerCase()} e mais uma cor${TAPPED_RX(entra.c) ? '' : ', sem entrar virado'}.`, alts, altsOut: [] as any[] })) break;
+      fontes[x]++; // conta a troca para não pedir a mesma cor de novo
+    }
+  }
+}
+
+/** 3b) terrenos de menos */
+function trocasDeTerrenos(m: Montagem) {
+  const analise = m.analise, faixa = m.faixaTerra;
+  if (!faixa || m.conta.lands >= faixa.lo) return;
+  const quantas = Math.min(3, Math.ceil(faixa.lo - faixa.have));
+  const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
+  for (let i = 0; i < quantas; i++) {
+    const corte = m.proximoCorte(); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
+    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes().filter(n => n !== corte.c.name).slice(0, 4) });
+  }
+}

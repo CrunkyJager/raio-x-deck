@@ -3,12 +3,14 @@
 
 /** Carta como a análise lê do cards-db.js (C). */
 export interface Carta { name: string; m: string; v: number; t: string; o: string; ci: string; r: number; gc: boolean; pm: any; usd: any; ban: boolean; tags: string[]; p: string }
-/** Resultado de analyze(): saco de campos montado aos poucos; os principais têm tipo, o resto fica aberto. */
+/** Resultado de analisar(): saco de campos montado aos poucos; os principais têm tipo, o resto fica aberto. */
 export interface Analise {
-  [k: string]: any; cmds: Carta[]; ident: Set<string>; cards: Carta[]; uniq: Carta[]; unknown: string[]; total: number; issues: any[];
+  [k: string]: any; cmds: Carta[]; ident: Set<string>; cards: Carta[]; uniq: Carta[]; unknown: string[]; total: number; issues: Problema[];
   refs: Ref[]; themes: TemaDeck[]; byRole: Dic<[string, number][]>; curve: number[]; legendCandidates: string[]; cmdThemes: Set<string>;
   tribe: [string, number] | null; edh: Ideia | null; price: number; pricey: Carta[];
 }
+/** Um problema do deck (aba Resumo): gravidade 1–3, área, texto; nas funções, qual e quanto falta. */
+export interface Problema { sev: number; area: string; t: string; role?: string; gap?: number }
 /** Faixa de uma função (terrenos, ramp, compra…): quanto o deck tem e quanto se recomenda. */
 export interface Faixa { k: string; n: string; lo: number; hi: number; [k: string]: any }
 export interface Ref extends Faixa { have: number; why: string }

@@ -291,132 +291,172 @@ export function mexRamp(A: Analise, c: Carta, tr: string | null, o: string) {
   return { nota, mex, bonus, bonusW, w };
 }
 export const EF: Dic = {};
-export function efetiv(A: Analise, c: Carta | null): { v: Dic<number>; why: Dic<string> } {
+/** o que a leitura de uma carta divide entre as funções (T61 parte 2: antes eram variáveis soltas do efetividade) */
+interface Leitura {
+  A: Analise; c: Carta; o: string; t: string; rl: Set<string>; cv: number;
+  /** o banco próprio responde pelos detalhes (null = carta sem dado: lê o texto) */
+  B: NonNullable<ReturnType<typeof perfilBanco>> | null; inst: boolean; cri: boolean;
+  autoSac: (l: string) => boolean; rep: (rx: RegExp, k: string) => boolean; custoAdj: (x: number, d: number) => number;
+}
+export function efetividade(A: Analise, c: Carta | null): { v: Dic<number>; why: Dic<string> } {
   if (!c || isLand(c)) return { v: {}, why: {} };
   const key = A._efKey || (A._efKey = Math.random()); const cache = EF[key] || (EF[key] = {}); if (cache[c.name]) return cache[c.name];
-  const o = semLembrete(c), t = c.t.split(' // ')[0], rl = rolesOf(c), cv = c.v, v: Dic<number> = {}, why: Dic<string> = {};
+  const L = lerCarta(A, c), v: Dic<number> = {}, why: Dic<string> = {};
+  for (const [k, ler] of POR_FUNCAO) if (L.rl.has(k)) [v[k], why[k]] = ler(L);
+  conferirTexto(L, v, why);
+  descontarSecundarias(L, v);
+  return (cache[c.name] = { v, why });
+}
+const POR_FUNCAO: [string, (L: Leitura) => [number, string]][] = [['ramp', efRamp], ['draw', efCompra], ['removal', efRemocao], ['wipe', efLimpaMesa], ['protect', efProtecao], ['counter', efContramagica]];
+function lerCarta(A: Analise, c: Carta): Leitura {
+  const o = semLembrete(c), t = c.t.split(' // ')[0], rl = rolesOf(c), cv = c.v;
   const pb = est.semBanco ? null : perfilBanco(c.name), B = pb && !pb.falta ? pb : null;   // B: o banco responde pelos detalhes
   const inst = B ? B.inst : /Instant/.test(t) || /\bFlash\b/.test(o), cri = /Creature/.test(t);
   const autoSac = (l: string) => new RegExp('Sacrifice (this|~|' + c.name.split(',')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i').test(l);
   const repTxt = (rx: RegExp) => o.split('\n').some(l => rx.test(l) && !autoSac(l) && /^(Whenever|At the beginning|[^:]*\{T\}[^:]*:|[^:]*\{\d*[WUBRGC]*\}[^:]*:)/.test(l.trim()));
   const rep = (rx: RegExp, k: string) => B ? B.rep.has(k) : repTxt(rx);
   const custoAdj = (x: number, d: number) => x - d * Math.max(0, cv - 2);
-  if (rl.has('ramp')) {
-    const tr = tipoRamp(c), cr = custoRamp(c), w: string[] = [];
-    if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const P = perfilDeck(A), tipo = /chosen type/i.test(o), tk = (o.match(/(Creature|Enchantment|Artifact|Instant|Sorcery|Aura|Equipment)( and \w+)? spells/i) || [])[1], nl = A.cards.filter(x => !isLand(x)), d = tipo ? P.tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
-      v.ramp = 0.2 + 0.8 * d; w.push(`reduz em 1 o custo de ${tipo ? (A.tribe ? A.tribe![0] + ' (' + Math.round(100 * d) + '% do deck)' : 'um tipo escolhido, e o deck não é de tribo') : Math.round(100 * d) + '% do deck'}`); }
-    else if (!tr) { v.ramp = 0.1; w.push('não dá mana de verdade (a etiqueta de ramp engana)'); }
-    else {
-      const M = mexRamp(A, c, tr, o); let x = M.nota; w.push(...M.w);
-      if (/Powerstone/.test(o)) { x *= 0.5; w.push('Powerstone: a mana só paga artefato'); }
-      const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i); if (so && !/creature/i.test(so[2]) && !(A.tribe && so[2].startsWith(A.tribe![0]))) { x *= 0.3; w.push(`a mana só paga ${so[2]}`); }
-      if (/gains control of this (artifact|permanent)/i.test(o)) { x *= 0.5; w.push('passa para outro jogador depois de usar'); }
-      if (M.bonus) { x += M.bonus; w.push(M.bonusW); }
-      v.ramp = x;
-    }
-    why.ramp = w.join('; ');
+  return { A, c, o, t, rl, cv, B, inst, cri, autoSac, rep, custoAdj };
+}
+/** ramp: quanta mana pesada rende até o T6 (reduz custo, mana restrita, passa de dono, comandante um turno antes) */
+function efRamp(L: Leitura): [number, string] {
+  const { A, c, o } = L;
+  const v: Dic<number> = {}, tr = tipoRamp(c), cr = custoRamp(c), w: string[] = [];
+  if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const P = perfilDeck(A), tipo = /chosen type/i.test(o), tk = (o.match(/(Creature|Enchantment|Artifact|Instant|Sorcery|Aura|Equipment)( and \w+)? spells/i) || [])[1], nl = A.cards.filter(x => !isLand(x)), d = tipo ? P.tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
+    v.ramp = 0.2 + 0.8 * d; w.push(`reduz em 1 o custo de ${tipo ? (A.tribe ? A.tribe![0] + ' (' + Math.round(100 * d) + '% do deck)' : 'um tipo escolhido, e o deck não é de tribo') : Math.round(100 * d) + '% do deck'}`); }
+  else if (!tr) { v.ramp = 0.1; w.push('não dá mana de verdade (a etiqueta de ramp engana)'); }
+  else {
+    const M = mexRamp(A, c, tr, o); let x = M.nota; w.push(...M.w);
+    if (/Powerstone/.test(o)) { x *= 0.5; w.push('Powerstone: a mana só paga artefato'); }
+    const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i); if (so && !/creature/i.test(so[2]) && !(A.tribe && so[2].startsWith(A.tribe![0]))) { x *= 0.3; w.push(`a mana só paga ${so[2]}`); }
+    if (/gains control of this (artifact|permanent)/i.test(o)) { x *= 0.5; w.push('passa para outro jogador depois de usar'); }
+    if (M.bonus) { x += M.bonus; w.push(M.bonusW); }
+    v.ramp = x;
   }
-  if (rl.has('draw')) {
-    const w: any[] = []; let x;
-    const NUM: Dic<number> = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, seven: 7, x: 3 };
-    const nM = o.match(/draws? (two|three|four|five|seven|X|\d+) cards/i), N0 = B ? Math.max(1, B.draw.n) : nM ? NUM[nM[1].toLowerCase()] || +nM[1] || 3 : 1;
-    // recursão (devolve do cemitério para a mão) conta como compra: é carta a mais na mão
-    const recT = !/draws? /i.test(o) && o.match(/[Rr]eturn (up to )?(a|an|one|another|two|three|X|\d+)? ?(other )?target [^.]*cards? from your graveyard to your hand/);
-    const rec = B ? B.draw.rec && !B.draw.fase && !B.draw.atv && !B.draw.topo && !B.rep.has('draw') : !!recT;
-    const N = B ? N0 : recT ? NUM[(recT[2] || 'one').toLowerCase()] || +recT[2] || 1 : N0;
-    // o topo do grimório que vira carta na mão ou mágica (Twilight Prophet, Herald's Horn, Realmwalker)
-    const topo = B ? B.draw.topo : /(reveal|look at) the top card[^\n]*into your hand|cast [^.]*from the top of your library/i.test(o);
-    const loot = B ? B.draw.loot : /draws? (a|one) card,? then (discard|exile|put) a card/i.test(o) && N === 1;
-    if (loot) { x = rep(/draw/i, 'draw') ? 0.45 : 0.2; w.push('compra e descarta: só filtra, não dá carta a mais'); }
-    else if (rep(/draw|exile the top|look at the top|reveal the top/i, 'draw') || (topo && (B ? B.rep.has('draw') : /from the top of your library/i.test(o)))) {
-      const lDraw = o.split('\n').filter(l => /draw|the top card|from the top of your library/i.test(l));
-      const up = B ? B.draw.fase : lDraw.some(l => /^At the beginning of (your|each)/i.test(l.trim())), tap = B ? B.draw.atv : lDraw.some(l => /^[^:\n]*(\{[^}]+\}|Pay \d+ life)[^:\n]*:/.test(l.trim()));
-      const estat = !up && !tap && (B ? B.draw.topo : /from the top of your library/i.test(o));
-      x = up || tap || estat ? 1.25 : 1.1; w.push(up ? 'compra todo turno' : tap ? 'compra toda vez que você ativa' : estat ? 'joga do topo do grimório o tempo todo' : 'compra mais de uma vez');
-      if (/chosen type/i.test(o)) { const P = perfilDeck(A), m = Math.min(1.05, 0.2 + 1.5 * P.tri); x *= m; w.push(A.tribe ? `só pega ${A.tribe![0]}: ${Math.round(100 * P.tri)}% do deck` : 'só pega o tipo escolhido, e o deck não é de tribo'); }
-      else if (/creature card/i.test(o) && topo) { const P = perfilDeck(A), m = Math.min(1, 0.2 + 1.2 * P.cri); x *= m; w.push(`só pega criatura: ${Math.round(100 * P.cri)}% do deck`); }
-      if (/city's blessing/i.test(o)) { x *= 0.75; w.push('só com 10 permanentes na mesa (bênção da cidade)'); }
-      const at = o.split('\n').find(l => /:/.test(l) && /draw/i.test(l.split(':').slice(1).join(':')));
-      if (B && tap) { const ca = B.draw.atvMana; if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (B.draw.atvPede) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
-      else if (tap && at) { const ca = custoN(at.split(':')[0]); if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (/Activate only|discard|Sacrifice an?/i.test(at)) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
-      if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
-      x = custoAdj(x, 0.08);
-    } else {
-      x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
-      if (rec && /When [^\n]*dies/i.test(o)) { x *= 0.8; w.push('só quando ela morre'); }
-      if (inst) { x += 0.1; w.push('instantânea'); }
-    }
-    if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) { x *= 0.6; w.push('os oponentes compram também'); }
-    if (/you lose \d+ life|pay \d+ life/i.test(o) && !/Whenever/.test(o)) w.push('custa vida');
-    v.draw = Math.max(0.1, x); why.draw = w.join('; ');
+  return [v.ramp, w.join('; ')];
+
+}
+/** compra: quantas cartas, quantas vezes (todo turno, ativação, topo do grimório), recursão, quem mais compra */
+function efCompra(L: Leitura): [number, string] {
+  const { A, c, o, B, inst, rep, custoAdj } = L;
+  const w: any[] = []; let x;
+  const NUM: Dic<number> = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, seven: 7, x: 3 };
+  const nM = o.match(/draws? (two|three|four|five|seven|X|\d+) cards/i), N0 = B ? Math.max(1, B.draw.n) : nM ? NUM[nM[1].toLowerCase()] || +nM[1] || 3 : 1;
+  // recursão (devolve do cemitério para a mão) conta como compra: é carta a mais na mão
+  const recT = !/draws? /i.test(o) && o.match(/[Rr]eturn (up to )?(a|an|one|another|two|three|X|\d+)? ?(other )?target [^.]*cards? from your graveyard to your hand/);
+  const rec = B ? B.draw.rec && !B.draw.fase && !B.draw.atv && !B.draw.topo && !B.rep.has('draw') : !!recT;
+  const N = B ? N0 : recT ? NUM[(recT[2] || 'one').toLowerCase()] || +recT[2] || 1 : N0;
+  // o topo do grimório que vira carta na mão ou mágica (Twilight Prophet, Herald's Horn, Realmwalker)
+  const topo = B ? B.draw.topo : /(reveal|look at) the top card[^\n]*into your hand|cast [^.]*from the top of your library/i.test(o);
+  const loot = B ? B.draw.loot : /draws? (a|one) card,? then (discard|exile|put) a card/i.test(o) && N === 1;
+  if (loot) { x = rep(/draw/i, 'draw') ? 0.45 : 0.2; w.push('compra e descarta: só filtra, não dá carta a mais'); }
+  else if (rep(/draw|exile the top|look at the top|reveal the top/i, 'draw') || (topo && (B ? B.rep.has('draw') : /from the top of your library/i.test(o)))) {
+    const lDraw = o.split('\n').filter(l => /draw|the top card|from the top of your library/i.test(l));
+    const up = B ? B.draw.fase : lDraw.some(l => /^At the beginning of (your|each)/i.test(l.trim())), tap = B ? B.draw.atv : lDraw.some(l => /^[^:\n]*(\{[^}]+\}|Pay \d+ life)[^:\n]*:/.test(l.trim()));
+    const estat = !up && !tap && (B ? B.draw.topo : /from the top of your library/i.test(o));
+    x = up || tap || estat ? 1.25 : 1.1; w.push(up ? 'compra todo turno' : tap ? 'compra toda vez que você ativa' : estat ? 'joga do topo do grimório o tempo todo' : 'compra mais de uma vez');
+    if (/chosen type/i.test(o)) { const P = perfilDeck(A), m = Math.min(1.05, 0.2 + 1.5 * P.tri); x *= m; w.push(A.tribe ? `só pega ${A.tribe![0]}: ${Math.round(100 * P.tri)}% do deck` : 'só pega o tipo escolhido, e o deck não é de tribo'); }
+    else if (/creature card/i.test(o) && topo) { const P = perfilDeck(A), m = Math.min(1, 0.2 + 1.2 * P.cri); x *= m; w.push(`só pega criatura: ${Math.round(100 * P.cri)}% do deck`); }
+    if (/city's blessing/i.test(o)) { x *= 0.75; w.push('só com 10 permanentes na mesa (bênção da cidade)'); }
+    const at = o.split('\n').find(l => /:/.test(l) && /draw/i.test(l.split(':').slice(1).join(':')));
+    if (B && tap) { const ca = B.draw.atvMana; if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (B.draw.atvPede) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
+    else if (tap && at) { const ca = custoN(at.split(':')[0]); if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (/Activate only|discard|Sacrifice an?/i.test(at)) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
+    if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
+    x = custoAdj(x, 0.08);
+  } else {
+    x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
+    if (rec && /When [^\n]*dies/i.test(o)) { x *= 0.8; w.push('só quando ela morre'); }
+    if (inst) { x += 0.1; w.push('instantânea'); }
   }
-  if (rl.has('removal')) {
-    const w: any[] = []; let x = 1;
-    if (inst) { x += 0.2; w.push('instantânea'); } else if (!cri && !/Enchantment|Artifact/.test(t)) { x -= 0.1; w.push('só no seu turno'); }
-    x += cv <= 1 ? 0.25 : cv === 2 ? 0.15 : cv >= 5 ? -0.3 : cv === 4 ? -0.15 : 0; w.push(`custa ${cv}`);
-    // o alcance vem só das frases que removem de fato (não de "untap target permanent" num modo ao lado)
-    const rem = (o.match(/[^.;\n•—]*(destroy|exile|damage to|gets -\d|-\d+\/-\d+|owner's hand|sacrifices?|fights?|shuffles it into)[^.;\n•—]*/gi) || []).join(' | ');
-    const R = B && B.removal, COR: Dic<string> = { W: 'branco', U: 'azul', B: 'preto', R: 'vermelho', G: 'verde', white: 'branco', blue: 'azul', black: 'preto', red: 'vermelho', green: 'verde' };
-    const cor = R ? (R.cor ? [R.cor, R.cor, R.cor[0]] : null) : rem.match(/if (it's|it is) (white|blue|black|red|green)|target (white|blue|black|red|green) (permanent|creature)/i);
-    if (cor) { x -= 0.6; w.push(`só pega ${R ? COR[R.cor[0]] || R.cor : COR[(cor[2] || cor[3]).toLowerCase()]}`); }
-    else if (R ? R.alcance === 'permanente' : /target (nonland )?permanent(?! with)/i.test(rem)) { x += 0.25; w.push('pega qualquer permanente'); }
-    else if (R ? R.alcance === 'criaturaMais' : /target (creature or planeswalker|artifact, creature|creature, artifact|artifact or creature|creature or artifact)/i.test(rem)) x += 0.1;
-    else if (R ? R.alcance === 'artenc' : !/target (\w+ )?creature|any target|each creature/i.test(rem) && /target (non-?\w+ )?(artifact|enchantment)/i.test(rem)) { x -= 0.55; w.push('só artefato ou encantamento'); }
-    if (R ? R.compensa : /(its controller|its owner|they) [^\n]*reveal[^\n]*onto the battlefield/i.test(o)) { x -= 0.35; w.push('o dono pode ganhar outra permanente no lugar'); }
-    const sacL = o.split('\n').find(l => autoSac(l) && /destroy|exile|damage/i.test(l)); if (sacL && /:/.test(sacL)) { const ca = custoN(sacL.split(':')[0]); if (ca + cv >= 4) { x -= 0.15; w.push(`no total custa ${ca + cv}`); } }
-    if (R ? R.restrito : /with (power|mana value|toughness) \d+ or (less|greater)|tapped creature|attacking (creature|or blocking)|blocking creature|target non(black|white|artifact|Elf|[A-Z][a-z]+) creature/i.test(o)) { x -= 0.3; w.push('só pega alguns alvos'); }
-    const dn = R ? (R.dano && R.dano < 99 ? [String(R.dano), String(R.dano)] : null) : o.match(/deals (\d+) damage to (any )?target/i); if (dn && (R || !/X damage/.test(o))) { const f = +dn[1] <= 1 ? 0.5 : +dn[1] === 2 ? 0.75 : +dn[1] === 3 ? 0.9 : 1; if (f < 1) { x *= f; w.push(`só ${dn[1]} de dano`); } }
-    if (/if (another|a) [^.]*with the same name/i.test(o)) { x -= 1; w.push('só funciona com outra de mesmo nome na mesa (quase nunca)'); }
-    if (R ? R.soMao : /[Rr]eturn target [^.]*to its owner's hand/.test(o) && !/[Dd]estroy|[Ee]xile target/.test(o)) { x -= 0.35; w.push('só devolve para a mão'); }
-    if (R ? R.edito : /(each|target|that) (opponent|player) sacrifices/i.test(o) && !/target (creature|permanent)/i.test(o)) { x -= 0.25; w.push('o oponente escolhe o que perde'); }
-    if (R ? R.todosSacrificam : /each player's upkeep|each player sacrifices/i.test(o)) { const nt = o.match(/sacrifices an? non-?(\w+) creature/i), poupa = nt && A.tribe && nt[1].toLowerCase().startsWith(A.tribe![0].toLowerCase().slice(0, 3));
-      if (poupa) w.push(`só os oponentes perdem: o deck é ${A.tribe![0]}, a tribo poupada`); else { x -= 0.4; w.push('você também sacrifica'); } }
-    const bl = /\bblights? \d/i.test(o); if (bl) w.push('põe −1/−1 numa criatura que o oponente escolhe');
-    if (rep(/destroy|exile|damage|-\d+\/-\d+|sacrifices/i, 'removal') && (B || !/^When [^\n]*enters/m.test(o))) { x += 0.3; w.push('remove mais de uma vez'); }
-    else if (cri && /When [^\n]*enters/.test(o)) { x += 0.1; w.push('deixa um corpo na mesa'); }
-    const linR = o.split('\n').find(l => /destroy|exile target|damage to (any )?target/i.test(l)) || ''; if (/^Whenever/.test(linR.trim())) { const [m, ww] = condDeck(A, c, linR); x *= m; w.push(ww); }
-    if (bl) x = Math.min(x, 0.7);
-    v.removal = Math.max(0.2, Math.min(1.6, x)); why.removal = w.join('; ');
-  }
-  if (rl.has('wipe')) {
-    const w: any[] = []; let x = 1; const P = perfilDeck(A);
-    const fr = (o.match(/[^.\n]*(destroy all|exile all|damage to each|each creature|all creatures|sacrifices? (a|all|each)|-\d+\/-\d+|-X\/-X)[^.\n]*/i) || [o])[0];
-    const lado = B ? B.wipe.lado || !!(A.tribe && B.wipe.naoSub.some(s => s.toLowerCase().startsWith(A.tribe![0].toLowerCase().slice(0, 4)))) : /(creatures?|nonland permanents|permanents) your opponents control|each creature you don't control|non-?(Vampire|Elf|Goblin|Zombie|Human|Dragon|Angel|[A-Z][a-z]+) creatures|each opponent sacrifices/i.test(fr) || (A.tribe && new RegExp('non-?' + A.tribe![0], 'i').test(fr));
-    const ov = o.match(/Overload ((\{[^}]+\})+)/), cvW = ov ? custoN(ov[1]) : cv;
-    if (ov) { x += 0.15; w.push(`com sobrecarga custa ${cvW} e pega todas; sem ela é remoção pontual de ${cv}`); }
-    const tribo = /aren't of the chosen type|isn't of the chosen type/i.test(fr);
-    if (tribo && A.tribe) { x += 0.5; w.push(`você escolhe ${A.tribe![0]}: poupa a sua tribo`); }
-    const dano = B ? (B.wipe.dano ? [String(B.wipe.dano), String(B.wipe.dano)] : null) : fr.match(/deals (\d+) damage to each/i); if (dano && +dano[1] <= 2) { x *= 0.55; w.push(`só ${dano[1]} de dano: mata as pequenas`); }
-    if (lado) { x += 0.5; w.push('só de um lado: poupa as suas'); }
-    else if (!(tribo && A.tribe) && (ov || tribo || B || /all creatures|each creature|all nonland permanents|all permanents|each player sacrifices/i.test(fr))) { x *= Math.max(0.35, 1.25 - 1.1 * P.cri); w.push(`simétrico: leva junto as suas ${P.nCri} criaturas`); }
-    x += cvW <= 4 ? 0.1 : cvW >= 6 ? -0.2 : 0; if (inst) { x += 0.15; w.push('instantânea'); }
-    v.wipe = Math.max(0.2, x); why.wipe = w.join('; ');
-  }
-  if (rl.has('protect')) {
-    const w: any[] = []; let x = 0.9;
-    if (inst) { x += 0.15; w.push('responde na hora'); }
-    x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
-    if (B ? B.protect.todas : /(creatures|permanents) you control (gain|have|get)|each creature you control/i.test(o)) { x += 0.25; w.push('protege todas as suas'); }
-    if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
-    v.protect = Math.max(0.2, x); why.protect = w.join('; ') || 'proteção de uma vez';
-  }
-  if (rl.has('counter')) {
-    const w: any[] = []; let x = 1;
-    x += cv <= 2 ? 0.2 : cv >= 4 ? -0.25 : 0; w.push(`custa ${cv}`);
-    if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
-    if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
-    if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }
-    v.counter = Math.max(0.2, x); why.counter = w.join('; ');
-  }
-  // o texto tem que fazer a função de verdade (as etiquetas juntam muito engano)
+  if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) { x *= 0.6; w.push('os oponentes compram também'); }
+  if (/you lose \d+ life|pay \d+ life/i.test(o) && !/Whenever/.test(o)) w.push('custa vida');
+  return [Math.max(0.1, x), w.join('; ')];
+
+}
+/** remoção pontual: velocidade, custo, alcance (qualquer permanente × só artefato), restrições, repetição */
+function efRemocao(L: Leitura): [number, string] {
+  const { A, c, o, t, cv, B, inst, cri, autoSac, rep } = L;
+  const w: any[] = []; let x = 1;
+  if (inst) { x += 0.2; w.push('instantânea'); } else if (!cri && !/Enchantment|Artifact/.test(t)) { x -= 0.1; w.push('só no seu turno'); }
+  x += cv <= 1 ? 0.25 : cv === 2 ? 0.15 : cv >= 5 ? -0.3 : cv === 4 ? -0.15 : 0; w.push(`custa ${cv}`);
+  // o alcance vem só das frases que removem de fato (não de "untap target permanent" num modo ao lado)
+  const rem = (o.match(/[^.;\n•—]*(destroy|exile|damage to|gets -\d|-\d+\/-\d+|owner's hand|sacrifices?|fights?|shuffles it into)[^.;\n•—]*/gi) || []).join(' | ');
+  const R = B && B.removal, COR: Dic<string> = { W: 'branco', U: 'azul', B: 'preto', R: 'vermelho', G: 'verde', white: 'branco', blue: 'azul', black: 'preto', red: 'vermelho', green: 'verde' };
+  const cor = R ? (R.cor ? [R.cor, R.cor, R.cor[0]] : null) : rem.match(/if (it's|it is) (white|blue|black|red|green)|target (white|blue|black|red|green) (permanent|creature)/i);
+  if (cor) { x -= 0.6; w.push(`só pega ${R ? COR[R.cor[0]] || R.cor : COR[(cor[2] || cor[3]).toLowerCase()]}`); }
+  else if (R ? R.alcance === 'permanente' : /target (nonland )?permanent(?! with)/i.test(rem)) { x += 0.25; w.push('pega qualquer permanente'); }
+  else if (R ? R.alcance === 'criaturaMais' : /target (creature or planeswalker|artifact, creature|creature, artifact|artifact or creature|creature or artifact)/i.test(rem)) x += 0.1;
+  else if (R ? R.alcance === 'artenc' : !/target (\w+ )?creature|any target|each creature/i.test(rem) && /target (non-?\w+ )?(artifact|enchantment)/i.test(rem)) { x -= 0.55; w.push('só artefato ou encantamento'); }
+  if (R ? R.compensa : /(its controller|its owner|they) [^\n]*reveal[^\n]*onto the battlefield/i.test(o)) { x -= 0.35; w.push('o dono pode ganhar outra permanente no lugar'); }
+  const sacL = o.split('\n').find(l => autoSac(l) && /destroy|exile|damage/i.test(l)); if (sacL && /:/.test(sacL)) { const ca = custoN(sacL.split(':')[0]); if (ca + cv >= 4) { x -= 0.15; w.push(`no total custa ${ca + cv}`); } }
+  if (R ? R.restrito : /with (power|mana value|toughness) \d+ or (less|greater)|tapped creature|attacking (creature|or blocking)|blocking creature|target non(black|white|artifact|Elf|[A-Z][a-z]+) creature/i.test(o)) { x -= 0.3; w.push('só pega alguns alvos'); }
+  const dn = R ? (R.dano && R.dano < 99 ? [String(R.dano), String(R.dano)] : null) : o.match(/deals (\d+) damage to (any )?target/i); if (dn && (R || !/X damage/.test(o))) { const f = +dn[1] <= 1 ? 0.5 : +dn[1] === 2 ? 0.75 : +dn[1] === 3 ? 0.9 : 1; if (f < 1) { x *= f; w.push(`só ${dn[1]} de dano`); } }
+  if (/if (another|a) [^.]*with the same name/i.test(o)) { x -= 1; w.push('só funciona com outra de mesmo nome na mesa (quase nunca)'); }
+  if (R ? R.soMao : /[Rr]eturn target [^.]*to its owner's hand/.test(o) && !/[Dd]estroy|[Ee]xile target/.test(o)) { x -= 0.35; w.push('só devolve para a mão'); }
+  if (R ? R.edito : /(each|target|that) (opponent|player) sacrifices/i.test(o) && !/target (creature|permanent)/i.test(o)) { x -= 0.25; w.push('o oponente escolhe o que perde'); }
+  if (R ? R.todosSacrificam : /each player's upkeep|each player sacrifices/i.test(o)) { const nt = o.match(/sacrifices an? non-?(\w+) creature/i), poupa = nt && A.tribe && nt[1].toLowerCase().startsWith(A.tribe![0].toLowerCase().slice(0, 3));
+    if (poupa) w.push(`só os oponentes perdem: o deck é ${A.tribe![0]}, a tribo poupada`); else { x -= 0.4; w.push('você também sacrifica'); } }
+  const bl = /\bblights? \d/i.test(o); if (bl) w.push('põe −1/−1 numa criatura que o oponente escolhe');
+  if (rep(/destroy|exile|damage|-\d+\/-\d+|sacrifices/i, 'removal') && (B || !/^When [^\n]*enters/m.test(o))) { x += 0.3; w.push('remove mais de uma vez'); }
+  else if (cri && /When [^\n]*enters/.test(o)) { x += 0.1; w.push('deixa um corpo na mesa'); }
+  const linR = o.split('\n').find(l => /destroy|exile target|damage to (any )?target/i.test(l)) || ''; if (/^Whenever/.test(linR.trim())) { const [m, ww] = condDeck(A, c, linR); x *= m; w.push(ww); }
+  if (bl) x = Math.min(x, 0.7);
+  return [Math.max(0.2, Math.min(1.6, x)), w.join('; ')];
+
+}
+/** limpa-mesa: só de um lado, poupa a tribo, dano baixo, sobrecarga; o simétrico pesa pelas suas criaturas */
+function efLimpaMesa(L: Leitura): [number, string] {
+  const { A, o, cv, B, inst } = L;
+  const w: any[] = []; let x = 1; const P = perfilDeck(A);
+  const fr = (o.match(/[^.\n]*(destroy all|exile all|damage to each|each creature|all creatures|sacrifices? (a|all|each)|-\d+\/-\d+|-X\/-X)[^.\n]*/i) || [o])[0];
+  const lado = B ? B.wipe.lado || !!(A.tribe && B.wipe.naoSub.some(s => s.toLowerCase().startsWith(A.tribe![0].toLowerCase().slice(0, 4)))) : /(creatures?|nonland permanents|permanents) your opponents control|each creature you don't control|non-?(Vampire|Elf|Goblin|Zombie|Human|Dragon|Angel|[A-Z][a-z]+) creatures|each opponent sacrifices/i.test(fr) || (A.tribe && new RegExp('non-?' + A.tribe![0], 'i').test(fr));
+  const ov = o.match(/Overload ((\{[^}]+\})+)/), cvW = ov ? custoN(ov[1]) : cv;
+  if (ov) { x += 0.15; w.push(`com sobrecarga custa ${cvW} e pega todas; sem ela é remoção pontual de ${cv}`); }
+  const tribo = /aren't of the chosen type|isn't of the chosen type/i.test(fr);
+  if (tribo && A.tribe) { x += 0.5; w.push(`você escolhe ${A.tribe![0]}: poupa a sua tribo`); }
+  const dano = B ? (B.wipe.dano ? [String(B.wipe.dano), String(B.wipe.dano)] : null) : fr.match(/deals (\d+) damage to each/i); if (dano && +dano[1] <= 2) { x *= 0.55; w.push(`só ${dano[1]} de dano: mata as pequenas`); }
+  if (lado) { x += 0.5; w.push('só de um lado: poupa as suas'); }
+  else if (!(tribo && A.tribe) && (ov || tribo || B || /all creatures|each creature|all nonland permanents|all permanents|each player sacrifices/i.test(fr))) { x *= Math.max(0.35, 1.25 - 1.1 * P.cri); w.push(`simétrico: leva junto as suas ${P.nCri} criaturas`); }
+  x += cvW <= 4 ? 0.1 : cvW >= 6 ? -0.2 : 0; if (inst) { x += 0.15; w.push('instantânea'); }
+  return [Math.max(0.2, x), w.join('; ')];
+
+}
+/** proteção: instantânea, barata, protege todas, fica na mesa */
+function efProtecao(L: Leitura): [number, string] {
+  const { o, t, cv, B, inst } = L;
+  const w: any[] = []; let x = 0.9;
+  if (inst) { x += 0.15; w.push('responde na hora'); }
+  x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
+  if (B ? B.protect.todas : /(creatures|permanents) you control (gain|have|get)|each creature you control/i.test(o)) { x += 0.25; w.push('protege todas as suas'); }
+  if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
+  return [Math.max(0.2, x), w.join('; ') || 'proteção de uma vez'];
+
+}
+/** contramágica: custo, se o oponente pode pagar, só alguns tipos, de graça */
+function efContramagica(L: Leitura): [number, string] {
+  const { o, cv, B } = L;
+  const w: any[] = []; let x = 1;
+  x += cv <= 2 ? 0.2 : cv >= 4 ? -0.25 : 0; w.push(`custa ${cv}`);
+  if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
+  if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
+  if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }
+  return [Math.max(0.2, x), w.join('; ')];
+
+}
+/** o texto tem que fazer a função de verdade (as etiquetas juntam muito engano); só para carta sem banco */
+function conferirTexto(L: Leitura, v: Dic<number>, why: Dic<string>) {
+  const { o, B } = L;
   const FAZ: Dic<RegExp> = { ramp: /Add \{|Add an amount of|adds an additional|Add (one|two|three|X|that much) mana|mana of any|Treasure|Powerstone|search your library for [^.]*(land|Forest|Plains|Island|Swamp|Mountain)|lands? cards? [^.]*onto the battlefield|costs? \{\d\} less|play an additional land/i, draw: /draws? (a|an|two|three|four|five|seven|X|\d+) cards?|draw cards|exile the top [^.]*(you may (play|cast))|put (it|that card|them) into your hand|cast [^.]*from the top of your library|[Rr]eturn [^.]*from your graveyard to your hand/i, removal: /destroy target|exile target|shuffles it into|on the (top|bottom) of (its owner's|their) library|damage to (any )?target|damage to (each|up to)|target [^.]*gets -\d|fights?|return target [^.]*owner's hand|sacrifices? (a|an) (non-?[\w-]+ )?(creature|permanent)|counters? on target|\bblights? \d/i, protect: /hexproof|indestructible|shroud|protection from|phases? out|[Pp]revent all (combat )?damage|[Cc]ounter target|[Rr]egenerate|\bward\b|can't be the target/i, counter: /[Cc]ounter target/ };
   for (const k in FAZ) if (!B && v[k] != null && !FAZ[k].test(o)) { v[k] = 0.15; why[k] = 'a etiqueta diz que faz, mas o texto não mostra o efeito'; }
+}
+/** a função principal vale cheia; as outras valem 60% (ou nada, se a carta é modal: faz uma OU outra) */
+function descontarSecundarias(L: Leitura, v: Dic<number>) {
+  const { o, autoSac } = L;
   const ks = Object.keys(v).sort((a, b) => v[b] - v[a]);
   const modal = /Choose one|choose one —/i.test(o) || o.split('\n').filter(l => autoSac(l) && /:/.test(l)).length >= 2;
   ks.slice(1).forEach(k => { v[k] = modal ? 0 : v[k] * 0.6; });
-  return (cache[c.name] = { v, why });
 }
-export const efMax = (A: Analise, c: Carta) => Math.max(0, ...Object.values<number>(efetiv(A, c).v));
+export const efMax = (A: Analise, c: Carta) => Math.max(0, ...Object.values<number>(efetividade(A, c).v));
 // quanto vale a i-ésima carta de uma função (0 = a melhor): cheia até o mínimo da faixa, cai até 0,25 no máximo, quase nada acima
 export function precisa(r: { lo: number; hi: number }, i: number) { if (i < r.lo) return 1; if (i < r.hi) return 1 - 0.75 * (i - r.lo + 1) / (r.hi - r.lo + 1); return 0.08; }
 export const PESO_K: Dic<number> = { ramp: 1, draw: 1, removal: 1, wipe: 0.8, protect: 0.8, counter: 0.7, lands: 1.2, plano: 1, corpos: 0.8 };

@@ -8,14 +8,14 @@ import vm from 'node:vm';
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const g = globalThis as any;
-let analyze: (t: string) => any, buildSwaps: (A: any) => any[];
+let analisar: (t: string) => any, montarTrocas: (A: any) => any[];
 
 beforeAll(async () => {
   g.window = g;   // os arquivos de dados gravam em window.* (no node, o global)
   for (const f of ['cards-db.js', 'sinergia-db.js', 'papeis-ia.js', 'exemplos.js'])
     vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { filename: f });
-  ({ analyze } = await import('./analisa'));
-  ({ buildSwaps } = await import('./trocas'));
+  ({ analisar } = await import('./analisa'));
+  ({ montarTrocas } = await import('./trocas'));
 }, 120000);
 
 describe('cálculo sem tela (T61)', () => {
@@ -24,10 +24,10 @@ describe('cálculo sem tela (T61)', () => {
     expect(typeof g.localStorage).toBe('undefined');
   });
   it('Krenko: analisa e sugere trocas sem tocar a tela', () => {
-    const A = analyze(g.EXEMPLOS['Krenko, Mob Boss']);
+    const A = analisar(g.EXEMPLOS['Krenko, Mob Boss']);
     expect(A.cmds.map((c: any) => c.name)).toEqual(['Krenko, Mob Boss']);
     expect(A.unknown).toEqual([]);
-    const sw = buildSwaps(A);
+    const sw = montarTrocas(A);
     expect(sw.length).toBeGreaterThan(0);
     expect(sw.map(s => s.out)).not.toContain('Coat of Arms');
   });
