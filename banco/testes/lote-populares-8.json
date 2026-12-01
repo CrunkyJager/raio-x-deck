@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-8",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 8",
+ "casos": [
+  {
+   "carta": "Treasure Vault",
+   "situacao": "X=2: paga 4, vira, sacrifica",
+   "espera": "2 fichas de Tesouro"
+  },
+  {
+   "carta": "Commander's Plate",
+   "situacao": "equipa o comandante por 3",
+   "espera": "+3/+3"
+  },
+  {
+   "carta": "Mystic Monastery",
+   "situacao": "entra",
+   "espera": "virado; dá U, R ou W"
+  },
+  {
+   "carta": "Mental Misstep",
+   "situacao": "mágica de VM 1 na pilha, paga com 2 de vida",
+   "espera": "anula"
+  },
+  {
+   "carta": "Rise of the Dark Realms",
+   "situacao": "criaturas em todos os cemitérios",
+   "espera": "todas entram sob seu controle"
+  },
+  {
+   "carta": "Redirect Lightning",
+   "situacao": "remoção mirando seu comandante; paga 5 de vida",
+   "espera": "troca o alvo"
+  },
+  {
+   "carta": "Bender's Waterskin",
+   "situacao": "virado para mana no seu turno",
+   "espera": "desvira na etapa de desvirar de cada oponente"
+  },
+  {
+   "carta": "Pyroblast",
+   "situacao": "mágica vermelha na pilha",
+   "espera": "pode mirar, não anula (não é azul)"
+  },
+  {
+   "carta": "Culling the Weak",
+   "situacao": "sacrifica uma criatura",
+   "espera": "BBBB"
+  },
+  {
+   "carta": "Diabolic Tutor",
+   "situacao": "conjurada",
+   "espera": "qualquer carta na mão"
+  }
+ ]
+}

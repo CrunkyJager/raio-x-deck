@@ -14,10 +14,11 @@ Faltavam 1737 das 2.548 cartas das listas do EDHREC.
 - lote 5 (fila 41–50): no banco 10 / motor joga 6 — Utopia Sprawl trava (gatilho de mana com cor escolhida); Spark Double, Shifting Woodland e Eiganjo com falta. 20 partidas com Ramos: 0 erros.
 - lote 6 (fila 51–60): no banco 10 / motor joga 6 — Silence trava (efeito temporário de 'oponentes não conjuram'); Dauthi Voidwalker, Toski e Cursed Mirror com falta. 20 partidas com Ramos: 0 erros.
 - lote 7 (fila 61–70): no banco 10 / motor joga 10 — nenhuma com falta nem trava. 20 partidas com Ramos: 0 erros. Snapshot da Lathril mudou (Disciple of Freyalise, elfo, virou sugestão de troca).
-- **total T65: no banco 70 / motor joga 53**
+- lote 8 (fila 71–80): no banco 10 / motor joga 8 — Commander's Plate (proteção das cores fora da identidade) e Redirect Lightning (só mágica de alvo único) com falta. 20 partidas com Ramos: 0 erros.
+- **total T65: no banco 80 / motor joga 61**
 
-## Como continuar (estado 01/12 18:30)
-- Próximo: lote 8 = fila 71–80. Ramo rebaseado em origin/main (v0.89.0, lotes 1–6 juntos pelo FARSEER). Lote 7 ainda não avisado; avisar o FARSEER depois do lote 9. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
+## Como continuar (estado 01/12 18:35)
+- Próximo: lote 9 = fila 81–90. Depois do lote 9: rebase na origin/main (v0.90.0, T64 renomeou partida-nova→partida, lacunas-novo→lacunas, mesa-nova→mesa) e corrigir os nomes no .adepto/BRIEF.md. Ramo rebaseado em origin/main (v0.89.0, lotes 1–6 juntos pelo FARSEER). Lote 7 ainda não avisado; avisar o FARSEER depois do lote 9. Parar até 23h30 (PC desliga 00:00). Base é origin/main (a main local está velha).
 - Ferramentas em `.adepto/` (grava.py, deck.py, lotes/lN.py; fora do git): `grava.py lote.py N` completa o esqueleto do `banco/ferramentas/mostra.py` com as partes escritas e grava `banco/testes/lote-populares-N.json`; `deck.py` monta deck de teste com Ramos + o lote + 30 criaturas do banco.
 - Por lote: `mostra.py` nos 10 nomes → escrever → `valida.py` → `motor-cobertura.mjs --cartas` (o que trava) → partida-deck 20 partidas → `npm run check && npm test` → pedidos-esquema.md + linha aqui → commit.
 - "motor joga" = inteira na cobertura E sem `falta`.

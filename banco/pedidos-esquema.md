@@ -493,3 +493,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Dauthi Voidwalker | "Shadow" / "exile it with a void counter on it" / "Choose an exiled card an opponent owns with a void counter on it" | kw `sombra` (702.28); subst vaiCemiterio com `muda.marcadores` no exílio; filtro de exilada `comMarcador` | |
 | Toski, Bearer of Secrets | "This spell can't be countered." | campo de carta `naoAnulavel: true` (a mágica dela) | |
 | Cursed Mirror | "become a copy of any creature on the battlefield until end of turn, except it has haste" | copiarPermanente na entrada com `dura: 'fimDoTurno'` e `kw` | |
+| Commander's Plate | "has protection from each color that's not in your commander's color identity" | kw protecao `de: 'foraDoComandante'` (cores fora da identidade do comandante) | |
+| Redirect Lightning | "target spell or ability with a single target" | filtro `alvoUnico: true` em magicaOuHab | |
