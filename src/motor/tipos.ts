@@ -34,6 +34,9 @@ export type Filtro = any;
 export type Efeito = any;
 export type Ctx = any;
 export type Quantidade = any;
+/** quem decide uma escolha no meio de um efeito: (jogador, tipo da pergunta, opções, contexto) → a opção escolhida.
+ * Pode faltar (null): o efeito então não pergunta; quem chama ask!(…) supõe que há quem responda. */
+export type Perguntar = ((j: number, tipo: string, ops: any[], ctx?: any) => any) | null | undefined;
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {
@@ -85,7 +88,7 @@ export interface Motor {
   podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
   // efeitos.ts
   fxSuportado(fx: Efeito, op?: any): boolean;
-  executar(e: Estado, f: Efeito, ctx: Ctx, ask?: any): any;
+  executar(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar): any;   // sem quem perguntar (null): o efeito não pergunta
   porMarcadores(e: Estado, o: Obj, t: string, q: number): any;
   criarFichas(e: Estado, j: number, tok: any, q: number, opc?: any): any;
   substDano(e: Estado, q: number, opc: any): any;
