@@ -146,11 +146,30 @@ const pagarCustoAtv = (e, o, c) => {
 };
 
 // habilidades de mana disponíveis de um jogador: [{id, k, pacotes}]
+// a habilidade de mana tem parte restrita (f.so)? só ela muda com o 'para' (pacotesDe); o resto é igual para toda mágica
+const temSo = a => (a.fx || []).some(f => f.op === 'mana' && f.so);
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id : '');
   if (mk && M.memo[mk]) return M.memo[mk];
+  if (mk && para) {                                                  // T50: no memo, a varredura do campo é uma só para todas as mágicas
+    const mb = 'F' + j + (soVirar ? 'v' : '');
+    let B = M.memo[mb];
+    if (!B) { B = M.memo[mb] = []; varreFontes(e, j, soVirar, null, B, true); }
+    const r: any[] = [];
+    for (const x of B) {
+      if (!x.dep) { r.push(x); continue; }
+      const p = M.pacotesDe(e, x.o, x.a, { para });
+      if (p && p.length && p.some(y => soma(y) > 0)) r.push({ id: x.id, k: x.k, pacotes: p, sac: x.sac });
+    }
+    return M.memo[mk] = r;
+  }
   const r: any[] = [];
   if (mk) M.memo[mk] = r;
+  varreFontes(e, j, soVirar, para, r, false);
+  return r;
+};
+// molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
+function varreFontes(e, j, soVirar, para, r, molde) {
   for (const id of e.campo) {
     const o = e.objs[id];
     if (o.ctrl !== j || M.ativBloqueada(e, o)) continue;   // Linvala: nem as de mana (605.1a)
@@ -158,12 +177,12 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
       // soVirar: sem pagar mana nem vida ({T} e/ou sacrificar este: terreno, Lotus Petal, Treasure, Gold)
       if (soVirar && Object.keys(a.custo).some(x => x !== 'virar' && !(x === 'sacrificar' && a.custo.sacrificar === 'este'))) return;
+      if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: a.custo.sacrificar === 'este' ? 1 : 0 }); return; }
       const p = M.pacotesDe(e, o, a, { para });
       if (p && p.length && p.some(x => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: a.custo.sacrificar === 'este' ? 1 : 0 });
     });
   }
-  return r;
-};
+}
 
 // ativar habilidade de mana (CR 605.3: não usa a pilha)
 M.ativarMana = (e, j, id, k, escolha = 0, para = null) => {
