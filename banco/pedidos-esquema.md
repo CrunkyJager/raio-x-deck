@@ -472,3 +472,9 @@ Campos novos no esquema (todos com caso no Vitest, número da CR):
 | fx mover `anexarA` | mover | Storm Herald (303.4f) |
 Sem campo novo: Blood Moon (já jogava: só tirada a falta), Tyvar Kell (modificar doEvento com kw na mágica), Acererak (já lia `nao`).
 Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted creature cost {3} less" — o motor novo ainda não conjura Aura que mira objeto (pilha.ts, podeConjurarFace: só Aura de jogador e concessão); depende disso.
+
+## Adepto populares (T65, 01/12/2026): cartas mais jogadas do EDHREC
+| carta | frase do Oracle | proposta | decisão |
+|---|---|---|---|
+| Mana Vault | "This artifact doesn't untap during your untap step." | est modo `naoDesvira` (afeta este/filtro), o permanente do Grim/Basalt Monolith | |
+| Mana Drain | "At the beginning of your next main phase" | gat `passo: 'proximaPrincipal'` no gatilhoAtrasado (a 2ª principal do mesmo turno se conjurada na 1ª). Escrito como principal1 do seu próximo turno | |

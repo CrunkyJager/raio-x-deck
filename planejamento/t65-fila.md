@@ -1,0 +1,1752 @@
+# T65 — cartas populares fora do banco
+
+Fonte: EDHREC top cards (geral + por cor, baixado em 01/12/2026, `json.edhrec.com/pages/top/*.json`). Ordem: nº de decks que jogam a carta (absoluto). % = decks com a carta / decks que podem jogá-la (identidade de cor). Cor: W U B R G, C = incolor/terreno, M = multicolor. Já no banco antes do T65: 1.875 cartas.
+Faltavam 1737 das 2.548 cartas das listas do EDHREC.
+
+## Andamento
+
+(lote N: no banco X / motor joga Y; "joga" = inteira, sem `falta`)
+
+- lote 1 (fila 1–10): no banco 10 / motor joga 8 — Mana Vault e Mana Drain com falta. 20 partidas com Ramos: 0 erros.
+
+## Fila
+
+| # | carta | % | cor | decks |
+|---|---|---|---|---|
+| 1 | Ancient Tomb | 9.1 | C | 976224 |
+| 2 | Urborg, Tomb of Yawgmoth | 8.8 | C | 940129 |
+| 3 | Boseiju, Who Endures | 19.0 | G | 930580 |
+| 4 | Temple of the False God | 8.2 | C | 882710 |
+| 5 | City of Brass | 8.0 | C | 859701 |
+| 6 | Deadly Rollick | 14.9 | B | 808894 |
+| 7 | Mana Confluence | 7.1 | C | 764254 |
+| 8 | Mana Drain | 14.2 | U | 748462 |
+| 9 | Mana Vault | 5.7 | C | 606296 |
+| 10 | Chrome Mox | 5.6 | C | 601357 |
+| 11 | Worldly Tutor | 11.3 | G | 551875 |
+| 12 | Mystic Sanctuary | 10.4 | U | 548473 |
+| 13 | Gemstone Caverns | 5.1 | C | 543458 |
+| 14 | Prismatic Vista | 4.8 | C | 510274 |
+| 15 | Fell the Profane | 9.2 | B | 501855 |
+| 16 | Cabal Coffers | 9.2 | B | 498098 |
+| 17 | Ash Barrens | 4.5 | C | 484456 |
+| 18 | Animate Dead | 8.9 | B | 480814 |
+| 19 | Sensei's Divining Top | 4.4 | C | 469407 |
+| 20 | Malakir Rebirth | 8.6 | B | 465453 |
+| 21 | Sign in Blood | 8.5 | B | 462751 |
+| 22 | Morbid Opportunist | 8.3 | B | 451467 |
+| 23 | Takenuma, Abandoned Mire | 8.3 | B | 449408 |
+| 24 | Mox Diamond | 4.1 | C | 444383 |
+| 25 | Everflowing Chalice | 4.1 | C | 441449 |
+| 26 | Grand Abolisher | 8.7 | W | 437234 |
+| 27 | Sylvan Library | 8.7 | G | 428567 |
+| 28 | Infernal Grasp | 7.9 | B | 426894 |
+| 29 | Untimely Malfunction | 8.0 | R | 424290 |
+| 30 | Withering Torment | 7.8 | B | 424095 |
+| 31 | Unexpected Windfall | 7.9 | R | 421745 |
+| 32 | Exsanguinate | 7.7 | B | 418814 |
+| 33 | Jet Medallion | 3.9 | C | 416737 |
+| 34 | Force of Negation | 7.9 | U | 415189 |
+| 35 | Ragavan, Nimble Pilferer | 7.5 | R | 401854 |
+| 36 | Reality Shift | 7.6 | U | 401014 |
+| 37 | Witch Enchanter | 8.0 | W | 400955 |
+| 38 | Scavenger Grounds | 3.7 | C | 395527 |
+| 39 | The Ozolith | 3.5 | C | 379557 |
+| 40 | Skyshroud Claim | 7.7 | G | 375721 |
+| 41 | Harmonize | 7.5 | G | 365032 |
+| 42 | Whispersilk Cloak | 3.4 | C | 359578 |
+| 43 | Sevinne's Reclamation | 7.1 | W | 355019 |
+| 44 | Sapphire Medallion | 3.2 | C | 347314 |
+| 45 | Utopia Sprawl | 7.1 | G | 346882 |
+| 46 | Buried Alive | 6.4 | B | 346861 |
+| 47 | Spark Double | 6.4 | U | 338387 |
+| 48 | Shifting Woodland | 6.9 | G | 337896 |
+| 49 | Eiganjo, Seat of the Empire | 6.7 | W | 334534 |
+| 50 | Pact of Negation | 6.3 | U | 333944 |
+| 51 | Nature's Claim | 6.7 | G | 327374 |
+| 52 | Silence | 6.5 | W | 323707 |
+| 53 | Helm of the Host | 3.0 | C | 323417 |
+| 54 | Demolition Field | 3.0 | C | 321612 |
+| 55 | Damnation | 5.9 | B | 321219 |
+| 56 | Dauthi Voidwalker | 5.9 | B | 319586 |
+| 57 | Toski, Bearer of Secrets | 6.5 | G | 318946 |
+| 58 | Rakdos Charm | 14.9 | M | 315899 |
+| 59 | Walking Ballista | 2.9 | C | 312318 |
+| 60 | Cursed Mirror | 5.8 | R | 310016 |
+| 61 | Cabal Ritual | 5.6 | B | 301993 |
+| 62 | Urza's Cave | 2.8 | C | 301046 |
+| 63 | Gaea's Cradle | 6.1 | G | 297759 |
+| 64 | Soul Warden | 5.9 | W | 296105 |
+| 65 | Disciple of Freyalise | 6.0 | G | 294948 |
+| 66 | Ohran Frostfang | 6.0 | G | 294729 |
+| 67 | Conjurer's Closet | 2.7 | C | 294199 |
+| 68 | Expedition Map | 2.7 | C | 293804 |
+| 69 | Plaza of Heroes | 2.7 | C | 292908 |
+| 70 | Red Elemental Blast | 5.5 | R | 291812 |
+| 71 | Treasure Vault | 2.7 | C | 291194 |
+| 72 | Commander's Plate | 2.7 | C | 285514 |
+| 73 | Mystic Monastery | 27.7 | M | 285239 |
+| 74 | Mental Misstep | 5.4 | U | 285146 |
+| 75 | Rise of the Dark Realms | 5.2 | B | 283822 |
+| 76 | Redirect Lightning | 7.1 | R | 283445 |
+| 77 | Bender's Waterskin | 3.5 | C | 281145 |
+| 78 | Pyroblast | 5.3 | R | 280581 |
+| 79 | Culling the Weak | 5.1 | B | 278777 |
+| 80 | Diabolic Tutor | 5.1 | B | 275233 |
+| 81 | Avacyn's Pilgrim | 12.3 | ? | 275118 |
+| 82 | Bolt Bend | 5.1 | R | 272790 |
+| 83 | Read the Bones | 5.0 | B | 272055 |
+| 84 | Overwhelming Stampede | 5.5 | G | 270169 |
+| 85 | Blasphemous Edict | 5.0 | B | 269886 |
+| 86 | Liquimetal Torque | 2.5 | C | 269190 |
+| 87 | Crypt Ghast | 5.0 | B | 269039 |
+| 88 | Massacre Wurm | 5.0 | B | 268955 |
+| 89 | Blind Obedience | 5.4 | W | 268812 |
+| 90 | Chord of Calling | 5.5 | G | 268793 |
+| 91 | Veil of Summer | 5.5 | G | 268226 |
+| 92 | Relic of Legends | 2.5 | C | 267350 |
+| 93 | Necropotence | 4.9 | B | 266316 |
+| 94 | Wishclaw Talisman | 4.9 | B | 265667 |
+| 95 | Green Sun's Zenith | 5.4 | G | 264812 |
+| 96 | Pinnacle Monk | 5.0 | R | 263808 |
+| 97 | Burnished Hart | 2.5 | C | 263165 |
+| 98 | Strip Mine | 2.5 | C | 263126 |
+| 99 | Emergence Zone | 2.4 | C | 262807 |
+| 100 | Imperial Seal | 4.8 | B | 259845 |
+| 101 | Return the Favor | 4.9 | R | 259682 |
+| 102 | Displacer Kitten | 4.9 | U | 259514 |
+| 103 | Laboratory Maniac | 4.9 | U | 258611 |
+| 104 | Mindbreak Trap | 4.8 | U | 255691 |
+| 105 | Springleaf Drum | 2.4 | C | 255452 |
+| 106 | Talon Gates of Madara | 2.4 | C | 253138 |
+| 107 | Maze of Ith | 2.4 | C | 252633 |
+| 108 | Basalt Monolith | 2.3 | C | 250382 |
+| 109 | Worn Powerstone | 2.3 | C | 248995 |
+| 110 | Saw in Half | 4.6 | B | 248682 |
+| 111 | Emerald Medallion | 2.3 | C | 244477 |
+| 112 | Reprieve | 4.9 | W | 244171 |
+| 113 | Bedevil | 11.5 | M | 243928 |
+| 114 | Thespian's Stage | 2.3 | C | 243339 |
+| 115 | Teferi's Ageless Insight | 4.6 | U | 242582 |
+| 116 | Selfless Spirit | 4.8 | W | 242042 |
+| 117 | Darksteel Mutation | 4.8 | W | 241384 |
+| 118 | Champion of Lambholt | 4.9 | G | 239503 |
+| 119 | Tibalt's Trickery | 4.5 | R | 237671 |
+| 120 | Opposition Agent | 4.3 | B | 235938 |
+| 121 | Mulldrifter | 4.4 | U | 234976 |
+| 122 | Arbor Elf | 4.8 | G | 234578 |
+| 123 | Hydroelectric Specimen | 4.4 | U | 234410 |
+| 124 | Minamo, School at Water's Edge | 4.4 | U | 234012 |
+| 125 | Strionic Resonator | 2.2 | C | 233068 |
+| 126 | Bitterblossom | 4.3 | B | 232728 |
+| 127 | Trouble in Pairs | 4.6 | W | 231069 |
+| 128 | Ignoble Hierarch | 25.0 | M | 227258 |
+| 129 | Shizo, Death's Storehouse | 4.2 | B | 226266 |
+| 130 | Boggart Trawler | 4.2 | B | 225617 |
+| 131 | Tribute to the World Tree | 4.6 | G | 225440 |
+| 132 | Archdruid's Charm | 4.6 | G | 225228 |
+| 133 | Torment of Hailfire | 4.1 | B | 224484 |
+| 134 | Dig Through Time | 4.2 | U | 223381 |
+| 135 | Imp's Mischief | 4.1 | B | 221689 |
+| 136 | The Earth Crystal | 5.4 | G | 221353 |
+| 137 | Noxious Revival | 4.5 | G | 220781 |
+| 138 | Fog | 4.5 | G | 220765 |
+| 139 | Plaguecrafter | 4.1 | B | 220484 |
+| 140 | Rite of Flame | 4.1 | R | 220403 |
+| 141 | Altar of Dementia | 2.1 | C | 220094 |
+| 142 | Borne Upon a Wind | 4.2 | U | 219874 |
+| 143 | Starting Town | 2.4 | C | 219225 |
+| 144 | Bontu's Monument | 2.0 | C | 218893 |
+| 145 | Goreclaw, Terror of Qal Sisma | 4.5 | G | 218652 |
+| 146 | All That Glitters | 4.4 | W | 218429 |
+| 147 | Snuff Out | 4.0 | B | 217678 |
+| 148 | Treasure Cruise | 4.1 | U | 217296 |
+| 149 | Consecrated Sphinx | 4.1 | U | 216852 |
+| 150 | Into the Flood Maw | 4.1 | U | 216551 |
+| 151 | Sea Gate Restoration | 4.1 | U | 216297 |
+| 152 | Bridgeworks Battle | 4.4 | G | 214943 |
+| 153 | Knight of the White Orchid | 4.3 | W | 214553 |
+| 154 | Grim Monolith | 2.0 | C | 214251 |
+| 155 | Midnight Clock | 4.1 | U | 214165 |
+| 156 | Dramatic Reversal | 4.0 | U | 212604 |
+| 157 | Haywire Mite | 4.3 | G | 212554 |
+| 158 | Wood Elves | 4.3 | G | 211975 |
+| 159 | Intangible Virtue | 4.2 | W | 211670 |
+| 160 | Culling Ritual | 10.8 | M | 211440 |
+| 161 | Mentor of the Meek | 4.2 | W | 210644 |
+| 162 | Mayhem Devil | 9.9 | M | 210629 |
+| 163 | Krosan Grip | 4.3 | G | 210536 |
+| 164 | Black Market | 3.9 | B | 210455 |
+| 165 | Pyretic Ritual | 3.9 | R | 210178 |
+| 166 | Curse of Opulence | 3.9 | R | 208992 |
+| 167 | Sundering Eruption | 3.9 | R | 208881 |
+| 168 | Fact or Fiction | 3.9 | U | 207370 |
+| 169 | Changeling Outcast | 3.8 | B | 207342 |
+| 170 | Chain Reaction | 3.9 | R | 207275 |
+| 171 | Opal Palace | 1.9 | C | 206917 |
+| 172 | Charcoal Diamond | 3.8 | B | 206327 |
+| 173 | Deathrite Shaman | 10.5 | M | 205530 |
+| 174 | Narset's Reversal | 3.9 | U | 205229 |
+| 175 | Innkeeper's Talent | 4.2 | G | 205137 |
+| 176 | Archivist of Oghma | 4.1 | W | 204830 |
+| 177 | Grim Tutor | 3.8 | B | 203783 |
+| 178 | Seize the Spoils | 3.8 | R | 203732 |
+| 179 | Riveteers Overlook | 1.9 | C | 203579 |
+| 180 | Muddle the Mixture | 3.9 | U | 203535 |
+| 181 | Terrasymbiosis | 5.3 | G | 203011 |
+| 182 | Whip of Erebos | 3.7 | B | 202890 |
+| 183 | Palladium Myr | 1.9 | C | 202363 |
+| 184 | Imperial Recruiter | 3.8 | R | 201990 |
+| 185 | Castle Garenbrig | 4.1 | G | 201211 |
+| 186 | Lion's Eye Diamond | 1.9 | C | 200275 |
+| 187 | Enduring Innocence | 4.0 | W | 200106 |
+| 188 | Mockingbird | 3.8 | U | 199934 |
+| 189 | Sheoldred, Whispering One | 3.7 | B | 199216 |
+| 190 | Cloudshift | 4.0 | W | 198736 |
+| 191 | Elvish Spirit Guide | 4.0 | G | 198276 |
+| 192 | Loyal Apprentice | 3.7 | R | 197612 |
+| 193 | Forbidden Orchard | 1.8 | C | 197524 |
+| 194 | Fire Diamond | 3.7 | R | 197431 |
+| 195 | Oran-Rief, the Vastwood | 4.0 | G | 196603 |
+| 196 | Aqueous Form | 3.7 | U | 196400 |
+| 197 | Kenrith's Transformation | 4.0 | G | 195990 |
+| 198 | Imprisoned in the Moon | 3.7 | U | 195799 |
+| 199 | Elspeth, Sun's Champion | 3.9 | W | 195701 |
+| 200 | Noble Hierarch | 15.8 | ? | 195033 |
+| 201 | Valley Floodcaller | 3.7 | U | 194933 |
+| 202 | Kaya's Ghostform | 3.6 | B | 194481 |
+| 203 | Vanquish the Horde | 3.9 | W | 194481 |
+| 204 | Leyline of Anticipation | 3.7 | U | 194401 |
+| 205 | Isochron Scepter | 1.8 | C | 193939 |
+| 206 | Soul's Attendant | 3.9 | W | 193913 |
+| 207 | Eldritch Evolution | 3.9 | G | 193450 |
+| 208 | Sylvan Safekeeper | 3.9 | G | 193400 |
+| 209 | Drannith Magistrate | 3.8 | W | 192653 |
+| 210 | Castle Locthwain | 3.5 | B | 192609 |
+| 211 | The Soul Stone | 4.6 | B | 191106 |
+| 212 | Dryad Arbor | 3.9 | G | 191032 |
+| 213 | Enduring Tenacity | 3.5 | B | 190842 |
+| 214 | Snow-Covered Forest | 3.9 | G | 190753 |
+| 215 | Tocasia's Welcome | 3.8 | W | 190008 |
+| 216 | Goblin Electromancer | 8.9 | M | 189954 |
+| 217 | High Tide | 3.6 | U | 189909 |
+| 218 | Spinerock Knoll | 3.6 | R | 189778 |
+| 219 | Bitter Triumph | 3.5 | B | 189396 |
+| 220 | Ornithopter | 1.8 | C | 189023 |
+| 221 | Meteor Golem | 1.8 | C | 188667 |
+| 222 | Nature's Rhythm | 4.2 | G | 186769 |
+| 223 | Ranger-Captain of Eos | 3.7 | W | 186586 |
+| 224 | Snow-Covered Swamp | 3.4 | B | 186458 |
+| 225 | Golgari Signet | 9.5 | M | 186349 |
+| 226 | Snow-Covered Island | 3.5 | U | 186078 |
+| 227 | Return to Nature | 3.8 | G | 185394 |
+| 228 | Brash Taunter | 3.5 | R | 184274 |
+| 229 | High Fae Trickster | 3.5 | U | 183763 |
+| 230 | Sky Diamond | 3.5 | U | 183674 |
+| 231 | Evendo, Waking Haven | 4.8 | G | 183086 |
+| 232 | Enduring Curiosity | 3.5 | U | 183042 |
+| 233 | Urza's Tower | 1.7 | C | 182887 |
+| 234 | Urza's Mine | 1.7 | C | 181702 |
+| 235 | Urza's Power Plant | 1.7 | C | 181467 |
+| 236 | Ledger Shredder | 3.4 | U | 181371 |
+| 237 | Forsaken Monument | 1.7 | C | 181344 |
+| 238 | The Mycosynth Gardens | 1.7 | C | 180420 |
+| 239 | Witch's Cottage | 3.3 | B | 180274 |
+| 240 | Lotus Field | 1.7 | C | 180216 |
+| 241 | Heraldic Banner | 1.7 | C | 178929 |
+| 242 | Ghost Quarter | 1.7 | C | 178677 |
+| 243 | Beseech the Mirror | 3.3 | B | 178300 |
+| 244 | Talrand, Sky Summoner | 3.4 | U | 178283 |
+| 245 | Abrupt Decay | 9.1 | M | 178268 |
+| 246 | Ayara, First of Locthwain | 3.3 | B | 177767 |
+| 247 | Nadier's Nightblade | 3.3 | B | 177384 |
+| 248 | Xorn | 3.3 | R | 176959 |
+| 249 | Blade of Selves | 1.6 | C | 176027 |
+| 250 | Curse of the Swine | 3.3 | U | 176023 |
+| 251 | Elesh Norn, Grand Cenobite | 3.5 | W | 175901 |
+| 252 | Kappa Cannoneer | 3.3 | U | 175895 |
+| 253 | Breach the Multiverse | 3.2 | B | 175693 |
+| 254 | Yawgmoth, Thran Physician | 3.2 | B | 175652 |
+| 255 | Rite of Replication | 3.3 | U | 175509 |
+| 256 | Zuran Orb | 1.6 | C | 175129 |
+| 257 | Spell Pierce | 3.3 | U | 174941 |
+| 258 | Disrupt Decorum | 3.3 | R | 174321 |
+| 259 | Tragic Slip | 3.2 | B | 173772 |
+| 260 | Essence Flux | 3.3 | U | 173632 |
+| 261 | Burgeoning | 3.5 | G | 173255 |
+| 262 | Descent into Avernus | 3.2 | R | 172720 |
+| 263 | Serum Visions | 3.3 | U | 172717 |
+| 264 | Reconnaissance Mission | 3.3 | U | 172137 |
+| 265 | Dismember | 3.2 | B | 172129 |
+| 266 | Tainted Pact | 3.2 | B | 172116 |
+| 267 | Grim Hireling | 3.2 | B | 171737 |
+| 268 | Shared Roots | 5.3 | G | 171477 |
+| 269 | Archmage of Runes | 3.2 | U | 171159 |
+| 270 | Throne of Eldraine | 1.6 | C | 170907 |
+| 271 | Delney, Streetwise Lookout | 3.4 | W | 170778 |
+| 272 | Vesuva | 1.6 | C | 170472 |
+| 273 | Archway of Innovation | 3.2 | U | 170378 |
+| 274 | City on Fire | 3.2 | R | 170146 |
+| 275 | Revitalizing Repast | 8.7 | M | 170044 |
+| 276 | Demonic Consultation | 3.1 | B | 169123 |
+| 277 | Archon of Cruelty | 3.1 | B | 168675 |
+| 278 | Pull from Tomorrow | 3.2 | U | 168355 |
+| 279 | Peregrine Drake | 3.2 | U | 168297 |
+| 280 | Eladamri's Call | 8.7 | M | 168181 |
+| 281 | Resculpt | 3.2 | U | 168039 |
+| 282 | Desperate Ritual | 3.2 | R | 168029 |
+| 283 | Cut a Deal | 3.3 | W | 167567 |
+| 284 | Solve the Equation | 3.2 | U | 167106 |
+| 285 | Approach of the Second Sun | 3.3 | W | 167085 |
+| 286 | Fountainport | 1.6 | C | 167027 |
+| 287 | Sejiri Shelter | 3.3 | W | 165626 |
+| 288 | All Is Dust | 1.5 | C | 164873 |
+| 289 | Crashing Drawbridge | 1.5 | C | 164710 |
+| 290 | Agadeem's Awakening | 3.0 | B | 164562 |
+| 291 | Cabal Stronghold | 3.0 | B | 164496 |
+| 292 | Cabaretti Courtyard | 1.5 | C | 163608 |
+| 293 | Mechanized Production | 3.1 | U | 163371 |
+| 294 | Dispel | 3.1 | U | 163344 |
+| 295 | Caged Sun | 1.5 | C | 163126 |
+| 296 | Sokenzan, Crucible of Defiance | 3.1 | R | 162949 |
+| 297 | Karmic Guide | 3.2 | W | 162775 |
+| 298 | Wilderness Reclamation | 3.3 | G | 162504 |
+| 299 | Blighted Woodland | 3.3 | G | 162497 |
+| 300 | Defile | 3.0 | B | 162135 |
+| 301 | Chain of Vapor | 3.1 | U | 161513 |
+| 302 | Restoration Magic | 3.9 | W | 161256 |
+| 303 | Last March of the Ents | 3.3 | G | 161107 |
+| 304 | Narset, Parter of Veils | 3.0 | U | 161079 |
+| 305 | Eerie Interlude | 3.2 | W | 160190 |
+| 306 | Fumigate | 3.2 | W | 159837 |
+| 307 | Monologue Tax | 3.2 | W | 159746 |
+| 308 | Windborn Muse | 3.2 | W | 159735 |
+| 309 | Serra Ascendant | 3.2 | W | 159120 |
+| 310 | Mines of Moria | 3.0 | R | 158979 |
+| 311 | Force of Vigor | 3.2 | G | 158803 |
+| 312 | Arcane Lighthouse | 1.5 | C | 158291 |
+| 313 | Abandoned Air Temple | 4.8 | W | 158242 |
+| 314 | Pest Infestation | 3.2 | G | 157602 |
+| 315 | Rewind | 3.0 | U | 157564 |
+| 316 | Training Grounds | 3.0 | U | 157341 |
+| 317 | Combustible Gearhulk | 3.0 | R | 157308 |
+| 318 | Omniscience | 3.0 | U | 157296 |
+| 319 | Rivendell | 3.0 | U | 157173 |
+| 320 | Necromancy | 2.9 | B | 156968 |
+| 321 | Herd Heirloom | 3.5 | G | 156554 |
+| 322 | Castle Vantress | 3.0 | U | 156518 |
+| 323 | Syphon Mind | 2.9 | B | 156200 |
+| 324 | Swarmyard | 1.5 | C | 156053 |
+| 325 | Spellskite | 2.9 | U | 155831 |
+| 326 | Three Steps Ahead | 2.9 | U | 155350 |
+| 327 | Krosan Verge | 1.4 | C | 154792 |
+| 328 | Torbran, Thane of Red Fell | 2.9 | R | 154704 |
+| 329 | Heliod, Sun-Crowned | 3.1 | W | 154295 |
+| 330 | Badgermole Cub | 4.7 | G | 154062 |
+| 331 | Unwind | 2.9 | U | 153360 |
+| 332 | Barren Moor | 2.8 | B | 152368 |
+| 333 | Slip Out the Back | 2.9 | U | 151613 |
+| 334 | Wurmcoil Engine | 1.4 | C | 151338 |
+| 335 | Hunter's Insight | 3.1 | G | 151325 |
+| 336 | Jace, Wielder of Mysteries | 2.9 | U | 151177 |
+| 337 | Tranquil Thicket | 3.1 | G | 150655 |
+| 338 | Ram Through | 3.1 | G | 150292 |
+| 339 | Marauding Blight-Priest | 2.8 | B | 149927 |
+| 340 | Secret Rendezvous | 3.0 | W | 149852 |
+| 341 | Tezzeret, Cruel Captain | 1.7 | C | 149554 |
+| 342 | The Darkness Crystal | 3.2 | B | 149466 |
+| 343 | Ugin, the Ineffable | 1.4 | C | 148490 |
+| 344 | Strix Serenade | 2.8 | U | 148255 |
+| 345 | Sakashima of a Thousand Faces | 2.8 | U | 148156 |
+| 346 | Marvin, Murderous Mimic | 1.4 | C | 147697 |
+| 347 | Thriving Heath | 2.9 | W | 147675 |
+| 348 | The Reality Chip | 2.8 | U | 147147 |
+| 349 | Stock Up | 2.9 | U | 147139 |
+| 350 | Not Dead After All | 2.7 | B | 146960 |
+| 351 | Wall of Omens | 2.9 | W | 146584 |
+| 352 | Elesh Norn, Mother of Machines | 2.9 | W | 146124 |
+| 353 | Marble Diamond | 2.9 | W | 146065 |
+| 354 | Snow-Covered Plains | 2.9 | W | 145511 |
+| 355 | Drakuseth, Maw of Flames | 2.7 | R | 145501 |
+| 356 | City of Traitors | 1.4 | C | 145243 |
+| 357 | Great Train Heist | 2.7 | R | 145209 |
+| 358 | Ethereal Armor | 2.9 | W | 144673 |
+| 359 | Sheoldred's Edict | 2.7 | B | 144534 |
+| 360 | Crackle with Power | 2.7 | R | 144133 |
+| 361 | Suture Priest | 2.9 | W | 144063 |
+| 362 | Plumb the Forbidden | 2.7 | B | 143960 |
+| 363 | Firebrand Archer | 2.7 | R | 143811 |
+| 364 | Up the Beanstalk | 2.9 | G | 142833 |
+| 365 | Nezahal, Primal Tide | 2.7 | U | 142784 |
+| 366 | Summon: Bahamut | 1.6 | C | 142739 |
+| 367 | Lonely Sandbar | 2.7 | U | 142451 |
+| 368 | Glasspool Mimic | 2.7 | U | 142033 |
+| 369 | Flare of Duplication | 2.7 | R | 141958 |
+| 370 | Mirrormade | 2.7 | U | 141906 |
+| 371 | Spymaster's Vault | 2.6 | B | 140956 |
+| 372 | Midgar, City of Mako | 3.1 | B | 140880 |
+| 373 | Formidable Speaker | 4.1 | G | 140729 |
+| 374 | Tekuthal, Inquiry Dominus | 2.7 | U | 140691 |
+| 375 | Fiery Inscription | 2.6 | R | 140480 |
+| 376 | Silent Arbiter | 1.3 | C | 140022 |
+| 377 | Tyrite Sanctum | 1.3 | C | 139868 |
+| 378 | Brainsurge | 2.6 | U | 139712 |
+| 379 | Triumph of the Hordes | 2.9 | G | 139654 |
+| 380 | Revel in Riches | 2.6 | B | 139487 |
+| 381 | Requisition Raid | 2.8 | W | 139344 |
+| 382 | Soul Shatter | 2.6 | B | 139021 |
+| 383 | Sphere Grid | 3.3 | G | 138843 |
+| 384 | Glaring Fleshraker | 1.3 | C | 138820 |
+| 385 | The Black Gate | 2.6 | B | 138755 |
+| 386 | Homeward Path | 1.3 | C | 138608 |
+| 387 | Wan Shi Tong, Librarian | 3.9 | U | 138568 |
+| 388 | Millikin | 1.3 | C | 138517 |
+| 389 | Goblin Engineer | 2.6 | R | 137683 |
+| 390 | Painful Quandary | 2.5 | B | 137216 |
+| 391 | Umbral Collar Zealot | 3.2 | B | 136898 |
+| 392 | Ezuri's Predation | 2.8 | G | 136681 |
+| 393 | Thriving Bluff | 2.6 | R | 136658 |
+| 394 | Cascading Cataracts | 1.3 | C | 136584 |
+| 395 | Steel Hellkite | 1.3 | C | 136536 |
+| 396 | Clever Impersonator | 2.6 | U | 136306 |
+| 397 | Shrine of the Forsaken Gods | 1.3 | C | 135782 |
+| 398 | Shark Typhoon | 2.6 | U | 135415 |
+| 399 | Siren Stormtamer | 2.6 | U | 135409 |
+| 400 | Wasteland | 1.3 | C | 135126 |
+| 401 | Thriving Moor | 2.5 | B | 135068 |
+| 402 | Artisan of Kozilek | 1.3 | C | 134931 |
+| 403 | Arachnogenesis | 2.8 | G | 134744 |
+| 404 | Lórien Revealed | 2.5 | U | 134541 |
+| 405 | Insatiable Avarice | 2.5 | B | 134293 |
+| 406 | Weftstalker Ardent | 3.2 | R | 134270 |
+| 407 | Secret Tunnel | 1.9 | C | 134195 |
+| 408 | Vraska, Betrayal's Sting | 2.5 | B | 134175 |
+| 409 | Electro, Assaulting Battery | 3.4 | R | 134001 |
+| 410 | Amphibian Downpour | 2.5 | U | 133845 |
+| 411 | Wheel of Misfortune | 2.5 | R | 133647 |
+| 412 | Light Up the Stage | 2.5 | R | 133260 |
+| 413 | Kardur, Doomscourge | 6.2 | M | 132604 |
+| 414 | Neheb, the Eternal | 2.5 | R | 132166 |
+| 415 | Coveted Jewel | 1.2 | C | 132090 |
+| 416 | Primal Vigor | 2.7 | G | 131909 |
+| 417 | Chromatic Orrery | 1.2 | C | 131864 |
+| 418 | Patriar's Seal | 1.2 | C | 131794 |
+| 419 | Migration Path | 2.7 | G | 131779 |
+| 420 | Sheltered by Ghosts | 2.6 | W | 131564 |
+| 421 | Bushwhack | 2.7 | G | 131540 |
+| 422 | Scourge of the Throne | 2.5 | R | 131201 |
+| 423 | Full Throttle | 2.5 | R | 130771 |
+| 424 | Duelist's Heritage | 2.6 | W | 130291 |
+| 425 | Valakut, the Molten Pinnacle | 2.4 | R | 130144 |
+| 426 | Snow-Covered Mountain | 2.4 | R | 129621 |
+| 427 | Astral Cornucopia | 1.2 | C | 129338 |
+| 428 | Dakmor Salvage | 2.4 | B | 129022 |
+| 429 | Vibrant Cityscape | 1.7 | C | 128997 |
+| 430 | Undying Malice | 2.4 | B | 128581 |
+| 431 | Explosive Vegetation | 2.6 | G | 128518 |
+| 432 | Defense of the Heart | 2.6 | G | 128491 |
+| 433 | Haliya, Guided by Light | 3.2 | W | 127906 |
+| 434 | Maestros Theater | 1.2 | C | 127855 |
+| 435 | Flare of Malice | 2.3 | B | 127074 |
+| 436 | Wandering Archaic | 1.2 | C | 126882 |
+| 437 | Pollywog Prodigy | 2.4 | U | 126842 |
+| 438 | Martial Coup | 2.5 | W | 126807 |
+| 439 | Experimental Augury | 2.4 | U | 126338 |
+| 440 | Sylvan Scrying | 2.6 | G | 126215 |
+| 441 | Guildless Commons | 1.2 | C | 125970 |
+| 442 | Prismari Command | 5.9 | M | 125815 |
+| 443 | Enter the Enigma | 2.4 | U | 125275 |
+| 444 | Teferi, Time Raveler | 6.0 | M | 125017 |
+| 445 | Awaken the Woods | 2.5 | G | 124817 |
+| 446 | Pristine Talisman | 1.2 | C | 124765 |
+| 447 | Staff of Compleation | 1.2 | C | 124678 |
+| 448 | Persist | 2.3 | B | 124635 |
+| 449 | Lindblum, Industrial Regency | 2.8 | R | 124468 |
+| 450 | Ulamog, the Ceaseless Hunger | 1.2 | C | 124450 |
+| 451 | Shimmer Myr | 1.2 | C | 124360 |
+| 452 | Finale of Revelation | 2.4 | U | 124290 |
+| 453 | Brokers Hideout | 1.2 | C | 124197 |
+| 454 | Ad Nauseam | 2.3 | B | 123599 |
+| 455 | Genesis Wave | 2.5 | G | 123169 |
+| 456 | Chronicle of Victory | 1.9 | C | 123106 |
+| 457 | Brass's Bounty | 2.3 | R | 122848 |
+| 458 | Bulk Up | 2.3 | R | 122378 |
+| 459 | Muraganda Raceway | 1.2 | C | 122250 |
+| 460 | Colossal Majesty | 2.5 | G | 122069 |
+| 461 | Adventurer's Inn | 1.3 | C | 121956 |
+| 462 | Rootborn Defenses | 2.4 | W | 121776 |
+| 463 | Carpet of Flowers | 2.5 | G | 121397 |
+| 464 | Electrodominance | 2.3 | R | 120915 |
+| 465 | Halimar Depths | 2.3 | U | 120859 |
+| 466 | Boltwave | 2.3 | R | 120772 |
+| 467 | Cleric Class | 2.4 | W | 119984 |
+| 468 | Deflecting Palm | 5.7 | M | 119833 |
+| 469 | Vampiric Rites | 2.2 | B | 119068 |
+| 470 | The Eternity Elevator | 1.4 | C | 118916 |
+| 471 | Shiny Impetus | 2.2 | R | 118838 |
+| 472 | Regrowth | 2.4 | G | 118664 |
+| 473 | Embercleave | 2.2 | R | 118659 |
+| 474 | Shalai, Voice of Plenty | 6.1 | M | 118346 |
+| 475 | Kambal, Profiteering Mayor | 5.7 | M | 118245 |
+| 476 | Ominous Seas | 2.2 | U | 118118 |
+| 477 | Legion Leadership | 5.5 | M | 117438 |
+| 478 | Avatar's Wrath | 3.5 | W | 117317 |
+| 479 | Legolas's Quick Reflexes | 2.4 | G | 117257 |
+| 480 | Delayed Blast Fireball | 2.2 | R | 117029 |
+| 481 | Exploration Broodship | 3.0 | G | 116850 |
+| 482 | Shatterskull Smashing | 2.2 | R | 116828 |
+| 483 | Echoes of Eternity | 1.1 | C | 116522 |
+| 484 | Reverberate | 2.2 | R | 116401 |
+| 485 | No Mercy | 2.1 | B | 116258 |
+| 486 | Fake Your Own Death | 2.1 | B | 116219 |
+| 487 | Feign Death | 2.1 | B | 115647 |
+| 488 | Fling | 2.2 | R | 115559 |
+| 489 | Comet Storm | 2.2 | R | 115354 |
+| 490 | Secluded Steppe | 2.3 | W | 115207 |
+| 491 | Invasion of Ikoria | 2.3 | G | 114833 |
+| 492 | Adagia, Windswept Bastion | 2.9 | W | 114781 |
+| 493 | Deep Analysis | 2.2 | U | 114633 |
+| 494 | Mantle of the Ancients | 2.3 | W | 114582 |
+| 495 | Gaea's Gift | 2.3 | G | 114523 |
+| 496 | Monumental Henge | 2.3 | W | 114262 |
+| 497 | Concordant Crossroads | 2.3 | G | 114165 |
+| 498 | Rain of Riches | 2.1 | R | 114161 |
+| 499 | Caduceus, Staff of Hermes | 2.3 | W | 114031 |
+| 500 | Fracture | 5.5 | M | 113892 |
+| 501 | Obscuring Haze | 2.3 | G | 113442 |
+| 502 | Stump Stomp | 5.7 | M | 113328 |
+| 503 | Cover of Darkness | 2.1 | B | 113268 |
+| 504 | Hangarback Walker | 1.1 | C | 113225 |
+| 505 | Diamond Pick-Axe | 2.1 | R | 112762 |
+| 506 | Lifecrafter's Bestiary | 2.3 | G | 112700 |
+| 507 | Sneak Attack | 2.1 | R | 112591 |
+| 508 | Chatterfang, Squirrel General | 5.7 | M | 112586 |
+| 509 | Rebuff the Wicked | 2.2 | W | 112404 |
+| 510 | Decree of Pain | 2.1 | B | 112269 |
+| 511 | Resourceful Defense | 2.2 | W | 112005 |
+| 512 | Westvale Abbey | 2.1 | B | 111965 |
+| 513 | Natural Order | 2.3 | G | 111906 |
+| 514 | Erode | 4.8 | W | 111757 |
+| 515 | Stonecoil Serpent | 1.0 | C | 111616 |
+| 516 | Coastal Piracy | 2.1 | U | 111589 |
+| 517 | Coiling Oracle | 5.5 | M | 111416 |
+| 518 | In Garruk's Wake | 2.1 | B | 111372 |
+| 519 | Uthros Research Craft | 2.7 | U | 111194 |
+| 520 | Heliod's Intervention | 2.2 | W | 111190 |
+| 521 | Horizon of Progress | 1.0 | C | 111092 |
+| 522 | Final Fortune | 2.1 | R | 111054 |
+| 523 | Fell the Mighty | 2.2 | W | 111026 |
+| 524 | Null Elemental Blast | 1.0 | C | 110809 |
+| 525 | Artist's Talent | 2.1 | R | 110618 |
+| 526 | Xenagos, God of Revels | 5.5 | M | 109734 |
+| 527 | Ba Sing Se | 3.4 | G | 109291 |
+| 528 | Freed from the Real | 2.1 | U | 109253 |
+| 529 | It That Betrays | 1.0 | C | 109179 |
+| 530 | Fire Nation Palace | 3.1 | R | 108812 |
+| 531 | Ugin, the Spirit Dragon | 1.0 | C | 108475 |
+| 532 | Unnatural Restoration | 2.2 | G | 108461 |
+| 533 | The Grey Havens | 1.0 | C | 108275 |
+| 534 | Stitch Together | 2.0 | B | 107731 |
+| 535 | Ulamog, the Defiler | 1.0 | C | 107318 |
+| 536 | Eldrazi Conscription | 1.0 | C | 106850 |
+| 537 | Seize the Day | 2.0 | R | 106794 |
+| 538 | Relentless Assault | 2.0 | R | 106776 |
+| 539 | Awakening Zone | 2.2 | G | 106070 |
+| 540 | Chameleon, Master of Disguise | 2.8 | U | 105973 |
+| 541 | Smuggler's Surprise | 2.2 | G | 105745 |
+| 542 | Time Wipe | 5.1 | M | 105386 |
+| 543 | Fiery Confluence | 2.0 | R | 105374 |
+| 544 | Parting Gust | 2.1 | W | 104702 |
+| 545 | Galadriel's Dismissal | 2.1 | W | 104598 |
+| 546 | Pirate's Pillage | 2.0 | R | 104582 |
+| 547 | Renewed Solidarity | 2.2 | W | 104460 |
+| 548 | Urza's Ruinous Blast | 2.1 | W | 104164 |
+| 549 | Overprotect | 2.1 | G | 103968 |
+| 550 | Waterlogged Teachings | 4.6 | M | 103743 |
+| 551 | Kozilek, the Great Distortion | 1.0 | C | 103307 |
+| 552 | Maddening Cacophony | 2.0 | U | 103288 |
+| 553 | Unmarked Grave | 1.9 | B | 103285 |
+| 554 | Smuggler's Share | 2.1 | W | 103201 |
+| 555 | Springleaf Parade | 3.6 | G | 103046 |
+| 556 | Orim's Chant | 2.1 | W | 102888 |
+| 557 | Thousand-Year Storm | 4.8 | M | 102877 |
+| 558 | Void Winnower | 1.0 | C | 102541 |
+| 559 | Drown in the Loch | 4.5 | M | 102263 |
+| 560 | Prismatic Lens | 1.0 | C | 102161 |
+| 561 | Unleash Fury | 1.9 | R | 102076 |
+| 562 | Oversold Cemetery | 1.9 | B | 101354 |
+| 563 | Lively Dirge | 1.9 | B | 101333 |
+| 564 | Call the Coppercoats | 2.0 | W | 101315 |
+| 565 | Susur Secundi, Void Altar | 2.4 | B | 101155 |
+| 566 | Bitterbloom Bearer | 2.6 | B | 100869 |
+| 567 | Izzet Charm | 4.7 | M | 100818 |
+| 568 | Extraplanar Lens | 0.9 | C | 100443 |
+| 569 | Traverse the Outlands | 2.0 | G | 100398 |
+| 570 | Quantum Misalignment | 1.9 | U | 100101 |
+| 571 | Druid Class | 2.0 | G | 100051 |
+| 572 | Spirit Mantle | 2.0 | W | 100003 |
+| 573 | Unstoppable Plan | 2.0 | U | 99979 |
+| 574 | Origin of Metalbending | 3.1 | G | 99879 |
+| 575 | Planar Genesis | 4.9 | M | 99870 |
+| 576 | Blood Money | 1.8 | B | 99855 |
+| 577 | Nissa, Who Shakes the World | 2.0 | G | 99329 |
+| 578 | Winds of Rath | 2.0 | W | 98917 |
+| 579 | Eerie Ultimatum | 10.6 | M | 98854 |
+| 580 | Proft's Eidetic Memory | 1.9 | U | 98590 |
+| 581 | Overrun | 2.0 | G | 98501 |
+| 582 | Praetor's Grasp | 1.8 | B | 98335 |
+| 583 | Molten Duplication | 1.8 | R | 98316 |
+| 584 | Open the Way | 2.0 | G | 98282 |
+| 585 | Intruder Alarm | 1.9 | U | 98145 |
+| 586 | Profane Tutor | 1.8 | B | 98135 |
+| 587 | Fable of the Mirror-Breaker | 1.8 | R | 97431 |
+| 588 | Paradise Mantle | 0.9 | C | 97317 |
+| 589 | Supernatural Stamina | 1.8 | B | 97211 |
+| 590 | Barad-dûr | 1.8 | B | 97071 |
+| 591 | Painful Truths | 1.8 | B | 97039 |
+| 592 | Gift of the Viper | 2.0 | G | 96841 |
+| 593 | The Aetherspark | 0.9 | C | 96566 |
+| 594 | Seize the Spotlight | 1.8 | R | 96539 |
+| 595 | Khalni Ambush | 2.0 | G | 96334 |
+| 596 | Call Forth the Tempest | 1.8 | R | 96218 |
+| 597 | The Walls of Ba Sing Se | 1.4 | C | 95972 |
+| 598 | Hit the Mother Lode | 1.8 | R | 95610 |
+| 599 | Tezzeret the Seeker | 1.8 | U | 95327 |
+| 600 | Season of Gathering | 1.9 | G | 95237 |
+| 601 | Insurrection | 1.8 | R | 95137 |
+| 602 | Psychic Corrosion | 1.8 | U | 95071 |
+| 603 | Timely Ward | 1.9 | W | 94979 |
+| 604 | Circuitous Route | 1.9 | G | 94681 |
+| 605 | The Eternal Wanderer | 1.9 | W | 94679 |
+| 606 | Brave the Sands | 1.9 | W | 94376 |
+| 607 | Darkness | 1.7 | B | 94329 |
+| 608 | Cycle of Renewal | 2.9 | G | 94276 |
+| 609 | Anticausal Vestige | 1.1 | C | 94268 |
+| 610 | Nyx Lotus | 0.9 | C | 94154 |
+| 611 | White Sun's Twilight | 1.9 | W | 93936 |
+| 612 | Skrelv's Hive | 1.9 | W | 93933 |
+| 613 | Scheming Symmetry | 1.7 | B | 93930 |
+| 614 | Extravagant Replication | 1.8 | U | 93843 |
+| 615 | Get Lost | 1.9 | W | 93613 |
+| 616 | Razorgrass Ambush | 1.9 | W | 93297 |
+| 617 | Song of the Dryads | 1.9 | G | 92649 |
+| 618 | Mana Reflection | 1.9 | G | 92569 |
+| 619 | Power Fist | 1.9 | G | 92125 |
+| 620 | True Conviction | 1.8 | W | 92030 |
+| 621 | Touch the Spirit Realm | 1.8 | W | 91435 |
+| 622 | Gift of Immortality | 1.8 | W | 91411 |
+| 623 | Passionate Archaeologist | 1.7 | R | 91324 |
+| 624 | Grave Researcher | 3.6 | B | 91230 |
+| 625 | Loran's Escape | 1.8 | W | 91112 |
+| 626 | Sage's Reverie | 1.8 | W | 90679 |
+| 627 | Divine Visitation | 1.8 | W | 90572 |
+| 628 | The Last Agni Kai | 2.5 | R | 90317 |
+| 629 | Day of Judgment | 1.8 | W | 90023 |
+| 630 | Angel's Grace | 1.8 | W | 89584 |
+| 631 | Eldritch Immunity | 0.8 | C | 89308 |
+| 632 | Winds of Abandon | 1.8 | W | 89294 |
+| 633 | As Foretold | 1.7 | U | 88811 |
+| 634 | Norn's Annex | 1.8 | W | 88811 |
+| 635 | Search for Tomorrow | 1.8 | G | 88643 |
+| 636 | Black Sun's Zenith | 1.6 | B | 88635 |
+| 637 | Walk-In Closet // Forgotten Cellar | 1.8 | G | 88417 |
+| 638 | Split Up | 1.8 | W | 88050 |
+| 639 | Deafening Silence | 1.7 | W | 87308 |
+| 640 | Warping Wail | 0.8 | C | 87279 |
+| 641 | Shinka, the Bloodsoaked Keep | 1.6 | R | 87014 |
+| 642 | Copy Enchantment | 1.6 | U | 86882 |
+| 643 | Tormenting Voice | 1.6 | R | 86857 |
+| 644 | Dreamstone Hedron | 0.8 | C | 86749 |
+| 645 | Whirlwind of Thought | 8.4 | M | 86530 |
+| 646 | Witness Protection | 1.6 | U | 86464 |
+| 647 | Sonic Screwdriver | 0.8 | C | 86273 |
+| 648 | Wound Reflection | 1.6 | B | 85969 |
+| 649 | Chart a Course | 1.6 | U | 85867 |
+| 650 | Nasty End | 1.6 | B | 85770 |
+| 651 | Winged Boots | 1.6 | U | 85391 |
+| 652 | Time Warp | 1.6 | U | 85210 |
+| 653 | Crystal Skull, Isu Spyglass | 1.6 | U | 85199 |
+| 654 | Wild Magic Surge | 1.6 | R | 84994 |
+| 655 | Hero's Downfall | 1.6 | B | 84957 |
+| 656 | Silundi Vision | 1.6 | U | 84946 |
+| 657 | Flicker of Fate | 1.7 | W | 84318 |
+| 658 | Virtue of Persistence | 1.5 | B | 84027 |
+| 659 | Kozilek's Command | 0.8 | C | 83926 |
+| 660 | Earthbender Ascension | 2.6 | G | 83746 |
+| 661 | Bootleggers' Stash | 1.7 | G | 83604 |
+| 662 | Frostcliff Siege | 5.1 | M | 83384 |
+| 663 | One with the Multiverse | 1.6 | U | 83311 |
+| 664 | There and Back Again | 1.6 | R | 83285 |
+| 665 | Alchemist's Talent | 1.6 | R | 83232 |
+| 666 | Overkill | 1.8 | B | 83022 |
+| 667 | Sunhome, Fortress of the Legion | 3.9 | M | 82930 |
+| 668 | Will of the Jeskai | 1.7 | R | 82683 |
+| 669 | Fractured Sanity | 1.6 | U | 82418 |
+| 670 | Jidoor, Aristocratic Capital | 1.8 | U | 82350 |
+| 671 | Maelstrom Wanderer | 8.2 | M | 82224 |
+| 672 | Relic of Sauron | 7.5 | M | 82214 |
+| 673 | Drown in Ichor | 1.5 | B | 81993 |
+| 674 | Dawn Charm | 1.6 | W | 81941 |
+| 675 | Crash Through | 1.5 | R | 81865 |
+| 676 | Overpowering Attack | 1.5 | R | 81839 |
+| 677 | Reckless Impulse | 1.5 | R | 81742 |
+| 678 | Birthing Pod | 1.7 | G | 81435 |
+| 679 | Everybody Lives! | 1.6 | W | 81354 |
+| 680 | Crippling Fear | 1.5 | B | 81205 |
+| 681 | Personal Tutor | 1.5 | U | 81197 |
+| 682 | Will of the Mardu | 1.8 | W | 81106 |
+| 683 | Single Combat | 1.6 | W | 80943 |
+| 684 | Mana Tithe | 1.6 | W | 80793 |
+| 685 | Sudden Spoiling | 1.5 | B | 80707 |
+| 686 | Teferi, Master of Time | 1.5 | U | 80648 |
+| 687 | Garruk, Primal Hunter | 1.6 | G | 80560 |
+| 688 | Coldsteel Heart | 0.8 | C | 80556 |
+| 689 | Duty Beyond Death | 1.8 | W | 80223 |
+| 690 | Airbender Ascension | 2.4 | W | 80193 |
+| 691 | Minas Morgul, Dark Fortress | 1.5 | B | 80114 |
+| 692 | Super State | 0.9 | C | 80067 |
+| 693 | Improvisation Capstone | 3.2 | R | 79947 |
+| 694 | Laughing Mad | 1.8 | R | 79903 |
+| 695 | Liliana of the Dark Realms | 1.5 | B | 79865 |
+| 696 | Wrenn's Resolve | 1.5 | R | 79659 |
+| 697 | Glimpse the Impossible | 1.5 | R | 79552 |
+| 698 | Rise of the Eldrazi | 0.7 | C | 79546 |
+| 699 | Rise of the Witch-king | 4.1 | M | 79450 |
+| 700 | Hagra Mauling | 1.5 | B | 79258 |
+| 701 | Aetheric Amplifier | 0.8 | C | 78991 |
+| 702 | Karn, the Great Creator | 0.7 | C | 78227 |
+| 703 | Carnelian Orb of Dragonkind | 1.5 | R | 77893 |
+| 704 | Insight Engine | 1.9 | U | 77869 |
+| 705 | Aura of Silence | 1.5 | W | 77275 |
+| 706 | Lightning Strike | 1.4 | R | 77030 |
+| 707 | Agna Qel'a | 2.2 | U | 76502 |
+| 708 | Strength of the Harvest | 4.0 | M | 76497 |
+| 709 | The Key to the Vault | 1.4 | U | 76199 |
+| 710 | Final Showdown | 1.5 | W | 76127 |
+| 711 | Imposter Mech | 1.4 | U | 76091 |
+| 712 | Ondu Inversion | 1.5 | W | 75952 |
+| 713 | Combat Research | 1.4 | U | 75874 |
+| 714 | Bloodline Bidding | 2.4 | B | 75866 |
+| 715 | Eureka Moment | 3.7 | M | 75731 |
+| 716 | Flare of Cultivation | 1.5 | G | 75664 |
+| 717 | Gut Shot | 1.4 | R | 75610 |
+| 718 | Season of Weaving | 1.4 | U | 75596 |
+| 719 | Doom Blade | 1.4 | B | 75592 |
+| 720 | Jaya's Immolating Inferno | 1.4 | R | 75493 |
+| 721 | Greed | 1.4 | B | 75153 |
+| 722 | Dance of the Dead | 1.4 | B | 75098 |
+| 723 | Oko, Thief of Crowns | 3.7 | M | 74705 |
+| 724 | Blacksmith's Skill | 1.5 | W | 74650 |
+| 725 | Sunforger | 3.5 | M | 74416 |
+| 726 | Spiteful Banditry | 1.4 | R | 74342 |
+| 727 | Deathreap Ritual | 3.8 | M | 73854 |
+| 728 | Broken Bond | 1.5 | G | 73846 |
+| 729 | Kindred Summons | 1.5 | G | 73787 |
+| 730 | Starfall Invocation | 1.5 | W | 73761 |
+| 731 | Rest in Peace | 1.5 | W | 73567 |
+| 732 | Wrap in Vigor | 1.5 | G | 73432 |
+| 733 | Constant Mists | 1.5 | G | 73163 |
+| 734 | Tainted Strike | 1.3 | B | 73104 |
+| 735 | Slaughter the Strong | 1.5 | W | 73086 |
+| 736 | Manabarbs | 1.4 | R | 73035 |
+| 737 | Virtue of Knowledge | 1.4 | U | 72810 |
+| 738 | Not of This World | 0.7 | C | 72783 |
+| 739 | Vraska's Fall | 1.3 | B | 72770 |
+| 740 | Turntimber Symbiosis | 1.5 | G | 72580 |
+| 741 | Chthonian Nightmare | 1.3 | B | 72476 |
+| 742 | Together Forever | 1.4 | W | 72450 |
+| 743 | Glittering Stockpile | 1.4 | R | 72399 |
+| 744 | Grim Backwoods | 3.7 | M | 71996 |
+| 745 | Dawn of Hope | 1.4 | W | 71779 |
+| 746 | Consuming Corruption | 1.3 | B | 71777 |
+| 747 | Grist, the Hunger Tide | 3.6 | M | 71459 |
+| 748 | Pyrohemia | 1.3 | R | 71185 |
+| 749 | Arcane Bombardment | 1.3 | R | 71104 |
+| 750 | Dictate of the Twin Gods | 1.3 | R | 70968 |
+| 751 | Professor Onyx | 1.3 | B | 70765 |
+| 752 | Crackling Doom | 6.8 | M | 70532 |
+| 753 | Outpost Siege | 1.3 | R | 70348 |
+| 754 | Whelming Wave | 1.3 | U | 70334 |
+| 755 | Force of Despair | 1.3 | B | 70247 |
+| 756 | Assemble the Legion | 3.3 | M | 70131 |
+| 757 | Desolate Lighthouse | 3.3 | M | 70077 |
+| 758 | Inscription of Abundance | 1.4 | G | 70073 |
+| 759 | The Indomitable | 1.3 | U | 69856 |
+| 760 | Invert Polarity | 3.3 | M | 69760 |
+| 761 | Ichormoon Gauntlet | 1.3 | U | 69751 |
+| 762 | The Queen of Dale | 4.6 | W | 69621 |
+| 763 | Naturalize | 1.4 | G | 69354 |
+| 764 | Bow of Nylea | 1.4 | G | 69236 |
+| 765 | Black Mage's Rod | 1.5 | B | 69173 |
+| 766 | Aminatou's Augury | 1.3 | U | 69000 |
+| 767 | Neoform | 3.4 | M | 68982 |
+| 768 | Llanowar Reborn | 1.4 | G | 68974 |
+| 769 | Ral, Crackling Wit | 3.3 | M | 68891 |
+| 770 | Abundant Countryside | 1.1 | C | 68798 |
+| 771 | Two-Handed Axe | 1.3 | R | 68605 |
+| 772 | The Seriema | 1.7 | W | 67946 |
+| 773 | Expropriate | 1.3 | U | 67920 |
+| 774 | Wand of Wonder | 1.3 | R | 67712 |
+| 775 | Heritage Reclamation | 1.5 | G | 67591 |
+| 776 | Merchant Scroll | 1.3 | U | 67579 |
+| 777 | Reiterate | 1.3 | R | 67567 |
+| 778 | Emeritus of Woe | 2.8 | B | 67444 |
+| 779 | Transpose | 1.5 | B | 67148 |
+| 780 | Manor Gate | 1.4 | G | 67105 |
+| 781 | Staff of the Storyteller | 1.3 | W | 67093 |
+| 782 | Timeless Lotus | 10.9 | M | 66952 |
+| 783 | Urabrask's Forge | 1.3 | R | 66787 |
+| 784 | Shivan Gorge | 1.3 | R | 66777 |
+| 785 | Court of Ambition | 1.2 | B | 66613 |
+| 786 | Urban Evolution | 3.3 | M | 66566 |
+| 787 | Eldrazi Confluence | 0.6 | C | 66533 |
+| 788 | Careful Study | 1.3 | U | 66452 |
+| 789 | Lair of the Hydra | 1.4 | G | 66318 |
+| 790 | Powerbalance | 1.2 | R | 66265 |
+| 791 | Pemmin's Aura | 1.2 | U | 66041 |
+| 792 | Ghoulish Impetus | 1.2 | B | 66017 |
+| 793 | Heartless Summoning | 1.2 | B | 65680 |
+| 794 | Momentous Fall | 1.3 | G | 65494 |
+| 795 | Kiora, Behemoth Beckoner | 3.2 | M | 65400 |
+| 796 | Aether Spellbomb | 1.2 | U | 65249 |
+| 797 | Kabira Takedown | 1.3 | W | 65098 |
+| 798 | Beamtown Beatstick | 1.2 | R | 65078 |
+| 799 | Roiling Vortex | 1.2 | R | 65070 |
+| 800 | Sea Gate | 1.2 | U | 64986 |
+| 801 | Escape to the Wilds | 3.3 | M | 64904 |
+| 802 | Mnemonic Betrayal | 2.9 | M | 64627 |
+| 803 | Lifestream's Blessing | 1.6 | G | 64622 |
+| 804 | Soul's Fire | 1.2 | R | 64516 |
+| 805 | Black Dragon Gate | 1.2 | B | 64500 |
+| 806 | Jwari Disruption | 1.2 | U | 64500 |
+| 807 | Bite Down | 1.3 | G | 64439 |
+| 808 | Villainous Wealth | 6.3 | M | 64409 |
+| 809 | Temporal Mastery | 1.2 | U | 64118 |
+| 810 | Lim-Dûl's Vault | 2.8 | M | 63989 |
+| 811 | Wrenn and Realmbreaker | 1.3 | G | 63897 |
+| 812 | Ascend from Avernus | 1.3 | W | 63791 |
+| 813 | Cunning Rhetoric | 1.2 | B | 63740 |
+| 814 | Leechridden Swamp | 1.2 | B | 63719 |
+| 815 | Mind's Dilation | 1.2 | U | 63656 |
+| 816 | Twinferno | 1.2 | R | 63243 |
+| 817 | Fated Firepower | 1.6 | R | 63148 |
+| 818 | Estrid's Invocation | 1.2 | U | 63140 |
+| 819 | Tyvar, Jubilant Brawler | 3.2 | M | 62849 |
+| 820 | Mistveil Plains | 1.3 | W | 62694 |
+| 821 | Emeria's Call | 1.2 | W | 62588 |
+| 822 | Ringsight | 2.8 | M | 62525 |
+| 823 | Hull Breach | 3.1 | M | 62501 |
+| 824 | Traumatize | 1.2 | U | 62436 |
+| 825 | Retreat to Hagra | 1.1 | B | 62390 |
+| 826 | Folio of Fancies | 1.2 | U | 62346 |
+| 827 | Saheeli, Sublime Artificer | 2.9 | M | 62290 |
+| 828 | The Mind Stone | 3.0 | W | 62273 |
+| 829 | Sleight of Hand | 1.2 | U | 62038 |
+| 830 | Tragic Arrogance | 1.2 | W | 62035 |
+| 831 | Planar Engineering | 2.8 | G | 61996 |
+| 832 | Vat of Rebirth | 1.1 | B | 61897 |
+| 833 | Firdoch Core | 1.0 | C | 61831 |
+| 834 | Expel the Interlopers | 1.2 | W | 61803 |
+| 835 | Court of Cunning | 1.2 | U | 61695 |
+| 836 | Infectious Bite | 1.3 | G | 61536 |
+| 837 | Volrath's Stronghold | 1.1 | B | 61334 |
+| 838 | Storm Herd | 1.2 | W | 61235 |
+| 839 | Parasitic Impetus | 1.1 | B | 61215 |
+| 840 | Raise the Past | 1.2 | W | 61072 |
+| 841 | Germination Practicum | 2.8 | G | 61021 |
+| 842 | Sacrifice | 1.1 | B | 60922 |
+| 843 | Double Vision | 1.1 | R | 60835 |
+| 844 | The Legend of Kyoshi | 1.9 | G | 60591 |
+| 845 | Temur Battlecrier | 7.9 | M | 60548 |
+| 846 | Geist of Saint Thalia | 6.0 | U | 60527 |
+| 847 | Price of Progress | 1.1 | R | 60420 |
+| 848 | Kozilek's Unsealing | 1.1 | U | 60353 |
+| 849 | Freyalise, Llanowar's Fury | 1.2 | G | 60316 |
+| 850 | Pyromancer's Goggles | 1.1 | R | 60139 |
+| 851 | Vraska Joins Up | 3.1 | M | 60098 |
+| 852 | Phyresis | 1.1 | B | 60009 |
+| 853 | Manamorphose | 3.0 | M | 59863 |
+| 854 | Debt to the Deathless | 2.9 | M | 59682 |
+| 855 | Vorpal Sword | 1.1 | B | 59664 |
+| 856 | Gingerbread Cabin | 1.2 | G | 59343 |
+| 857 | Savage Beating | 1.1 | R | 58959 |
+| 858 | Heaped Harvest | 1.2 | G | 58947 |
+| 859 | Wyll's Reversal | 1.1 | R | 58804 |
+| 860 | Eclipsed Realms | 0.9 | C | 58796 |
+| 861 | Finale of Glory | 1.2 | W | 58772 |
+| 862 | Archenemy's Charm | 1.4 | B | 58766 |
+| 863 | Primevals' Glorious Rebirth | 2.8 | M | 58454 |
+| 864 | Korvold, Fae-Cursed King | 6.4 | M | 57989 |
+| 865 | Decorum Dissertation | 2.4 | B | 57971 |
+| 866 | Spikefield Hazard | 1.1 | R | 57938 |
+| 867 | Machine God's Effigy | 1.1 | U | 57777 |
+| 868 | Hammer of Purphoros | 1.1 | R | 57653 |
+| 869 | Impostor Syndrome | 1.5 | U | 57630 |
+| 870 | Misleading Signpost | 1.1 | U | 57549 |
+| 871 | Oakhollow Village | 1.2 | G | 57312 |
+| 872 | Rip Apart | 2.7 | M | 57292 |
+| 873 | Sundering Growth | 3.0 | M | 57233 |
+| 874 | Bloodsoaked Insight | 2.7 | M | 57004 |
+| 875 | Mudflat Village | 1.0 | B | 56918 |
+| 876 | Domri, Anarch of Bolas | 2.9 | M | 56859 |
+| 877 | Ajani, Strength of the Pride | 1.1 | W | 56519 |
+| 878 | Smaug the Magnificent | 2.5 | R | 56321 |
+| 879 | Raging Ravine | 2.8 | M | 56253 |
+| 880 | Mindsplice Apparatus | 1.1 | U | 55979 |
+| 881 | Momentary Blink | 2.7 | M | 55957 |
+| 882 | Dance of the Manse | 2.7 | M | 55714 |
+| 883 | Robe of Stars | 1.1 | W | 55713 |
+| 884 | Worldsoul's Rage | 2.8 | M | 55705 |
+| 885 | Desert of the Fervent | 1.0 | R | 55597 |
+| 886 | Tablet of Discovery | 2.3 | R | 55592 |
+| 887 | Bred for the Hunt | 2.7 | M | 55545 |
+| 888 | Infantry Shield | 1.1 | R | 55160 |
+| 889 | Serra's Sanctum | 1.1 | W | 55000 |
+| 890 | Citadel Gate | 1.1 | W | 54849 |
+| 891 | Strength of Will | 1.5 | G | 54747 |
+| 892 | Cliffgate | 1.0 | R | 54658 |
+| 893 | Collective Effort | 1.1 | W | 54379 |
+| 894 | Chocobo Racetrack | 1.3 | G | 54285 |
+| 895 | Chitterspitter | 1.1 | G | 54104 |
+| 896 | Tolaria West | 1.0 | U | 53957 |
+| 897 | Jace, the Mind Sculptor | 1.0 | U | 53896 |
+| 898 | Hidden Hideout | 1.0 | C | 53887 |
+| 899 | Sunfall | 1.1 | W | 53416 |
+| 900 | Khalni Garden | 1.1 | G | 53394 |
+| 901 | Spirit Water Revival | 1.5 | U | 53281 |
+| 902 | Tangled Florahedron | 1.1 | G | 53175 |
+| 903 | Celestial Armor | 1.1 | W | 53172 |
+| 904 | Singularity Rupture | 3.8 | M | 52944 |
+| 905 | Hanweir Battlements | 1.0 | R | 52919 |
+| 906 | Eiganjo Castle | 1.0 | W | 52552 |
+| 907 | Glasswing Grace | 2.5 | M | 52528 |
+| 908 | Brokers Ascendancy | 5.0 | M | 52478 |
+| 909 | Desert of the True | 1.0 | W | 52221 |
+| 910 | Mask of Griselbrand | 1.0 | B | 52112 |
+| 911 | Creeping Tar Pit | 2.3 | M | 52022 |
+| 912 | Parhelion II | 1.0 | W | 51996 |
+| 913 | Riverchurn Monument | 1.0 | U | 51909 |
+| 914 | Dalkovan Encampment | 1.1 | W | 51755 |
+| 915 | Doppelgang | 2.5 | M | 51471 |
+| 916 | Worldwalker Helm | 1.0 | U | 51228 |
+| 917 | Teferi, Temporal Pilgrim | 1.0 | U | 51220 |
+| 918 | Merciless Eviction | 2.5 | M | 51121 |
+| 919 | Chandra, Awakened Inferno | 1.0 | R | 51074 |
+| 920 | Flagstones of Trokair | 1.0 | W | 50861 |
+| 921 | Cori Mountain Monastery | 1.0 | R | 50540 |
+| 922 | Selective Obliteration | 0.5 | C | 50124 |
+| 923 | Jeskai Ascendancy | 4.9 | M | 50014 |
+| 924 | Titan's Presence | 0.5 | C | 49814 |
+| 925 | Naya Charm | 4.6 | M | 49730 |
+| 926 | Waterbender Ascension | 1.4 | U | 48935 |
+| 927 | Salvation Engine | 1.0 | W | 48896 |
+| 928 | Oath of Teferi | 2.4 | M | 48852 |
+| 929 | White Auracite | 1.1 | W | 48725 |
+| 930 | Fires of Yavimaya | 2.5 | M | 48657 |
+| 931 | Lunar Convocation | 2.4 | M | 48516 |
+| 932 | Repurposing Bay | 0.9 | U | 48288 |
+| 933 | Restless Cottage | 2.5 | M | 48215 |
+| 934 | The Theorist, Jace Beleren | 3.1 | U | 48005 |
+| 935 | Flamekin Village | 0.9 | R | 47966 |
+| 936 | Mjölnir, Hammer of Thor | 2.4 | R | 47588 |
+| 937 | Level Up | 1.9 | G | 47487 |
+| 938 | Skarrg, the Rage Pits | 2.4 | M | 47268 |
+| 939 | Deadbridge Chant | 2.4 | M | 47239 |
+| 940 | Desert of the Indomitable | 1.0 | G | 47072 |
+| 941 | Extract from Darkness | 2.1 | M | 46893 |
+| 942 | Nephalia Drownyard | 2.1 | M | 46819 |
+| 943 | Cryogen Relic | 1.1 | U | 46551 |
+| 944 | Restoration Seminar | 2.0 | W | 46540 |
+| 945 | Bilbo's Gambit | 3.1 | W | 46331 |
+| 946 | Yavimaya Hollow | 0.9 | G | 46298 |
+| 947 | Kor Haven | 0.9 | W | 46290 |
+| 948 | Orb of Dragonkind | 0.9 | R | 46257 |
+| 949 | Invasion of Zendikar | 0.9 | G | 46108 |
+| 950 | The Spear of Leonidas | 0.9 | R | 45926 |
+| 951 | Desert of the Mindful | 0.9 | U | 45905 |
+| 952 | Zanarkand, Ancient Metropolis | 1.1 | G | 45807 |
+| 953 | Thopter Fabricator | 0.9 | U | 45772 |
+| 954 | Ninja Pizza | 1.8 | G | 45691 |
+| 955 | Shadow in the Warp | 2.3 | M | 45496 |
+| 956 | Hexplate Wallbreaker | 0.9 | R | 45473 |
+| 957 | Smoldering Crater | 0.8 | R | 45014 |
+| 958 | Hidden Nursery | 0.9 | G | 44889 |
+| 959 | Chainsaw | 0.8 | R | 44761 |
+| 960 | Echocasting Symposium | 1.9 | U | 44742 |
+| 961 | Storm the Vault | 2.1 | M | 44713 |
+| 962 | Ral, Storm Conduit | 2.1 | M | 44702 |
+| 963 | Shorikai, Genesis Engine | 2.1 | M | 44585 |
+| 964 | Nissa, Ascended Animist | 0.9 | G | 44573 |
+| 965 | Grave Venerations | 1.4 | B | 44370 |
+| 966 | Rakdos Joins Up | 2.1 | M | 44341 |
+| 967 | Eumidian Hatchery | 1.0 | B | 44265 |
+| 968 | Argoth, Sanctum of Nature | 0.9 | G | 44258 |
+| 969 | Hollowmurk Siege | 3.0 | M | 44198 |
+| 970 | Flow State | 1.8 | U | 44145 |
+| 971 | Desecrate Reality | 0.4 | C | 44041 |
+| 972 | Samut, Hazoret's Champion | 4.6 | R | 44014 |
+| 973 | Axgard Armory | 2.1 | M | 43918 |
+| 974 | Teferi, Temporal Archmage | 0.8 | U | 43793 |
+| 975 | The Legend of Roku | 1.2 | R | 43514 |
+| 976 | Maelstrom Pulse | 2.2 | M | 43345 |
+| 977 | Boomerang Basics | 1.2 | U | 43094 |
+| 978 | Steel of the Godhead | 2.1 | M | 42854 |
+| 979 | Ramunap Ruins | 0.8 | R | 42828 |
+| 980 | Lumbering Worldwagon | 0.9 | G | 42783 |
+| 981 | Encroaching Mycosynth | 0.8 | U | 42531 |
+| 982 | Vivien, Champion of the Wilds | 0.9 | G | 42385 |
+| 983 | Dancer's Chakrams | 1.0 | W | 42230 |
+| 984 | Cori-Steel Cutter | 0.9 | R | 41912 |
+| 985 | Kaito, Cunning Infiltrator | 0.8 | U | 41863 |
+| 986 | Demonic Junker | 0.8 | B | 41787 |
+| 987 | Hidden Volcano | 0.8 | R | 41717 |
+| 988 | Lilypad Village | 0.8 | U | 41566 |
+| 989 | Zuko's Exile | 0.6 | C | 41536 |
+| 990 | Mathemagics | 1.4 | U | 41442 |
+| 991 | Vivien Reid | 0.8 | G | 41401 |
+| 992 | Tezzeret, Betrayer of Flesh | 0.8 | U | 41219 |
+| 993 | Tarrian's Journal | 0.7 | B | 40652 |
+| 994 | Remote Isle | 0.8 | U | 40419 |
+| 995 | Garruk, Cursed Huntsman | 2.1 | M | 40232 |
+| 996 | Tevesh Szat, Doom of Fools | 0.7 | B | 40176 |
+| 997 | Maul of the Skyclaves | 0.8 | W | 40105 |
+| 998 | Unstable Amulet | 0.7 | R | 39841 |
+| 999 | Koth, Fire of Resistance | 0.7 | R | 39805 |
+| 1000 | Sorin Markov | 0.7 | B | 39717 |
+| 1001 | Restless Reef | 1.8 | M | 39573 |
+| 1002 | Idyllic Grange | 0.8 | W | 39541 |
+| 1003 | Cryptcaller Chariot | 0.8 | B | 39481 |
+| 1004 | Chandra, Hope's Beacon | 0.7 | R | 39365 |
+| 1005 | Ajani, Caller of the Pride | 0.8 | W | 39365 |
+| 1006 | My Precious | 1.7 | B | 39340 |
+| 1007 | Troop of Ponies | 1.3 | C | 39197 |
+| 1008 | Tezzeret, Artifice Master | 0.7 | U | 39159 |
+| 1009 | Genesis Ultimatum | 3.9 | M | 38912 |
+| 1010 | Restless Anchorage | 1.9 | M | 38831 |
+| 1011 | Lolth, Spider Queen | 0.7 | B | 38829 |
+| 1012 | Endless Foot Assault | 1.5 | W | 38794 |
+| 1013 | Ifnir Deadlands | 0.7 | B | 38773 |
+| 1014 | All-Out Assault | 4.8 | M | 38661 |
+| 1015 | Polluted Mire | 0.7 | B | 38544 |
+| 1016 | Rammas Echor, Ancient Shield | 0.8 | W | 38256 |
+| 1017 | Hashep Oasis | 0.8 | G | 37918 |
+| 1018 | Ob Nixilis Reignited | 0.7 | B | 37630 |
+| 1019 | Desert of the Glorified | 0.7 | B | 37342 |
+| 1020 | Vraska, Golgari Queen | 1.9 | M | 37302 |
+| 1021 | Moss Diamond | 0.8 | G | 37113 |
+| 1022 | Machinist's Arsenal | 0.9 | W | 36911 |
+| 1023 | Jegantha, the Wellspring | 6.0 | M | 36749 |
+| 1024 | Jade Orb of Dragonkind | 0.7 | G | 36558 |
+| 1025 | Calamity of the Titans | 0.3 | C | 36422 |
+| 1026 | Voyage Home | 2.1 | M | 36418 |
+| 1027 | In the Darkness Bind Them | 3.3 | M | 36023 |
+| 1028 | Skittering Invasion | 0.3 | C | 35922 |
+| 1029 | Sunken Palace | 0.7 | U | 35915 |
+| 1030 | Ugin's Mastery | 0.3 | C | 35700 |
+| 1031 | Abandon Attachments | 2.9 | M | 35437 |
+| 1032 | Vivid Creek | 0.7 | U | 35160 |
+| 1033 | RMS Titanic | 0.7 | R | 35146 |
+| 1034 | Esika, God of the Tree | 5.7 | M | 35124 |
+| 1035 | Kishla Village | 0.8 | G | 34929 |
+| 1036 | Riveteers Ascendancy | 3.8 | M | 34802 |
+| 1037 | Vivid Grove | 0.7 | G | 34783 |
+| 1038 | Long-Range Sensor | 0.8 | R | 34773 |
+| 1039 | Wand of Orcus | 0.6 | B | 34709 |
+| 1040 | Liliana Vess | 0.6 | B | 34694 |
+| 1041 | Dihada, Binder of Wills | 3.3 | M | 34615 |
+| 1042 | Peacewalker Colossus | 0.7 | W | 34613 |
+| 1043 | Fist of Suns | 5.6 | M | 34511 |
+| 1044 | Abzan Charm | 3.7 | M | 34470 |
+| 1045 | Trenzalore Clocktower | 0.7 | U | 34466 |
+| 1046 | Restless Fortress | 1.6 | M | 34278 |
+| 1047 | Restless Bivouac | 1.6 | M | 34212 |
+| 1048 | Teferi, Hero of Dominaria | 1.6 | M | 34126 |
+| 1049 | Arc Reactor | 0.9 | C | 34048 |
+| 1050 | The Wanderer | 0.7 | W | 33819 |
+| 1051 | Oboro, Palace in the Clouds | 0.6 | U | 33806 |
+| 1052 | Barbarian Ring | 0.6 | R | 33801 |
+| 1053 | Ajani Steadfast | 0.7 | W | 33791 |
+| 1054 | Tithing Blade | 0.6 | B | 33615 |
+| 1055 | Restless Ridgeline | 1.7 | M | 33612 |
+| 1056 | Lupinflower Village | 0.7 | W | 33376 |
+| 1057 | Hall of Echoes | 1.7 | C | 33361 |
+| 1058 | Fiendlash | 0.6 | R | 33219 |
+| 1059 | Elspeth Tirel | 0.7 | W | 33159 |
+| 1060 | Astrologian's Planisphere | 0.7 | U | 33138 |
+| 1061 | The Magic Mirror | 0.6 | U | 33065 |
+| 1062 | Kabira Crossroads | 0.7 | W | 33036 |
+| 1063 | Nicol Bolas, Dragon-God | 3.0 | M | 32970 |
+| 1064 | The Arkenstone | 1.6 | W | 32944 |
+| 1065 | Lumbering Falls | 1.6 | M | 32907 |
+| 1066 | Drifting Meadow | 0.7 | W | 32902 |
+| 1067 | Kaya, Geist Hunter | 1.6 | M | 32858 |
+| 1068 | Nissa, Vital Force | 0.7 | G | 32809 |
+| 1069 | Faerie Conclave | 0.6 | U | 32376 |
+| 1070 | Song of Creation | 3.2 | M | 32370 |
+| 1071 | Izzet Generatorium | 1.5 | M | 32295 |
+| 1072 | Teyo, Geometric Tactician | 0.6 | W | 32274 |
+| 1073 | Teferi, Who Slows the Sunset | 1.6 | M | 32269 |
+| 1074 | Haystack | 0.6 | W | 32063 |
+| 1075 | Doors of Durin | 1.6 | M | 31965 |
+| 1076 | Resonating Lute | 7.6 | M | 31948 |
+| 1077 | Robe of the Archmagi | 0.6 | U | 31905 |
+| 1078 | Aerial Surveyor | 0.6 | W | 31754 |
+| 1079 | Hex Magic | 1.7 | R | 31751 |
+| 1080 | Flickering Hound | 3.3 | W | 31735 |
+| 1081 | Lake of the Dead | 0.6 | B | 31651 |
+| 1082 | Scour from Existence | 0.3 | C | 31533 |
+| 1083 | Entropic Battlecruiser | 0.7 | B | 31508 |
+| 1084 | Expansion Algorithm | 1.3 | U | 31357 |
+| 1085 | Horn of Valhalla | 0.6 | W | 31285 |
+| 1086 | Hoard Hauler | 0.6 | R | 31281 |
+| 1087 | Dancing from Dark to Dawn | 2.3 | G | 31174 |
+| 1088 | Tomb Fortress | 0.6 | B | 31165 |
+| 1089 | Samut, Tyrant of Naktamun | 3.3 | U | 31107 |
+| 1090 | The Everflowing Well | 0.6 | U | 31091 |
+| 1091 | Nissa, Voice of Zendikar | 0.6 | G | 31000 |
+| 1092 | Maelstrom Nexus | 5.0 | M | 30942 |
+| 1093 | Restless Spire | 1.4 | M | 30918 |
+| 1094 | Calix, Destiny's Hand | 1.6 | M | 30780 |
+| 1095 | Xenagos, the Reveler | 1.5 | M | 30672 |
+| 1096 | Minsc & Boo, Timeless Heroes | 1.5 | M | 30661 |
+| 1097 | Elspeth Resplendent | 0.6 | W | 30406 |
+| 1098 | Karn, Scion of Urza | 0.3 | C | 30298 |
+| 1099 | Restless Vents | 1.4 | M | 30287 |
+| 1100 | Shefet Dunes | 0.6 | W | 30157 |
+| 1101 | Jace, the Perfected Mind | 0.6 | U | 30154 |
+| 1102 | Realm of Koh | 0.8 | B | 30122 |
+| 1103 | The Wandering Emperor | 0.6 | W | 30007 |
+| 1104 | Sultai Charm | 2.9 | M | 29963 |
+| 1105 | Archangel Elspeth | 0.6 | W | 29958 |
+| 1106 | Bant Charm | 2.8 | M | 29847 |
+| 1107 | Spear of Heliod | 0.6 | W | 29811 |
+| 1108 | Nihil Spellbomb | 0.5 | B | 29767 |
+| 1109 | Hidden Cataract | 0.6 | U | 29765 |
+| 1110 | Karoo | 0.6 | W | 29705 |
+| 1111 | Karn, Living Legacy | 0.3 | C | 29656 |
+| 1112 | Dowsing Device | 0.6 | R | 29521 |
+| 1113 | Wisdom of Ages | 1.2 | U | 29457 |
+| 1114 | Glimmer Lens | 0.6 | W | 29340 |
+| 1115 | Jeska, Thrice Reborn | 0.5 | R | 29285 |
+| 1116 | Kaito, Bane of Nightmares | 1.4 | M | 29254 |
+| 1117 | Slippery Karst | 0.6 | G | 29134 |
+| 1118 | Sandstone Needle | 0.5 | R | 29115 |
+| 1119 | The Kami War | 4.7 | M | 29100 |
+| 1120 | Pact Weapon | 0.5 | B | 28975 |
+| 1121 | Aether Refinery | 0.5 | R | 28951 |
+| 1122 | Chandra, Flameshaper | 0.5 | R | 28908 |
+| 1123 | Tamiyo, the Moon Sage | 0.5 | U | 28817 |
+| 1124 | Proteus Staff | 0.5 | U | 28764 |
+| 1125 | Fateful Discovery | 2.0 | U | 28692 |
+| 1126 | Introduction to Annihilation | 0.3 | C | 28673 |
+| 1127 | Battlemage's Bracers | 0.5 | R | 28649 |
+| 1128 | Sarkhan the Masterless | 0.5 | R | 28642 |
+| 1129 | Hall of Storm Giants | 0.5 | U | 28620 |
+| 1130 | Assassin Gauntlet | 0.5 | U | 28533 |
+| 1131 | Invasion of Segovia | 0.5 | U | 28482 |
+| 1132 | Jace, Unraveler of Secrets | 0.5 | U | 28453 |
+| 1133 | Jace, Memory Adept | 0.5 | U | 28288 |
+| 1134 | Changing Loyalty | 1.1 | B | 28251 |
+| 1135 | Garruk Wildspeaker | 0.6 | G | 28194 |
+| 1136 | Sorin, Vengeful Bloodlord | 1.4 | M | 28189 |
+| 1137 | Sarkhan, Fireblood | 0.5 | R | 28162 |
+| 1138 | Tasha, the Witch Queen | 1.2 | M | 27988 |
+| 1139 | Restless Prairie | 1.4 | M | 27829 |
+| 1140 | Hidden Courtyard | 0.6 | W | 27795 |
+| 1141 | Chandra, Acolyte of Flame | 0.5 | R | 27769 |
+| 1142 | Wand of the Worldsoul | 0.5 | W | 27572 |
+| 1143 | Needle Spires | 1.3 | M | 27562 |
+| 1144 | Elspeth, Knight-Errant | 0.5 | W | 27562 |
+| 1145 | Nissa of Shadowed Boughs | 1.4 | M | 27462 |
+| 1146 | Pre-War Formalwear | 0.5 | W | 27442 |
+| 1147 | Through the Forest Gate | 2.0 | G | 27439 |
+| 1148 | Bitter Work | 3.0 | M | 27417 |
+| 1149 | Coral Atoll | 0.5 | U | 27392 |
+| 1150 | Restless Vinestalk | 1.3 | M | 27362 |
+| 1151 | Treetop Village | 0.6 | G | 27187 |
+| 1152 | Fire Nation Turret | 0.8 | R | 27115 |
+| 1153 | Liliana, Waker of the Dead | 0.5 | B | 27075 |
+| 1154 | Song-Mad Treachery | 0.5 | R | 27055 |
+| 1155 | Thieves' Tools | 0.5 | B | 27013 |
+| 1156 | Energybending | 0.4 | C | 26877 |
+| 1157 | Hourglass of the Lost | 0.5 | W | 26867 |
+| 1158 | Quintorius Kand | 1.3 | M | 26774 |
+| 1159 | Chandra, Legacy of Fire | 0.5 | R | 26581 |
+| 1160 | Kavaron, Memorial World | 0.6 | R | 26580 |
+| 1161 | Jungle Basin | 0.5 | G | 26578 |
+| 1162 | Saprazzan Skerry | 0.5 | U | 26575 |
+| 1163 | Hickory Woodlot | 0.5 | G | 26216 |
+| 1164 | Peat Bog | 0.5 | B | 26186 |
+| 1165 | Hidden Necropolis | 0.5 | B | 26088 |
+| 1166 | Vivid Meadow | 0.5 | W | 25988 |
+| 1167 | Chandra, Spark Hunter | 0.5 | R | 25901 |
+| 1168 | Celestial Colonnade | 1.2 | M | 25835 |
+| 1169 | Shambling Vent | 1.2 | M | 25791 |
+| 1170 | Crystal Shard | 0.5 | U | 25639 |
+| 1171 | Kasmina, Enigmatic Mentor | 0.5 | U | 25597 |
+| 1172 | Combine Chrysalis | 1.3 | M | 25591 |
+| 1173 | Bone Sabres | 0.5 | G | 25534 |
+| 1174 | Okina, Temple to the Grandfathers | 0.5 | G | 25382 |
+| 1175 | Rockface Village | 0.5 | R | 25312 |
+| 1176 | Cruel Ultimatum | 2.3 | M | 25234 |
+| 1177 | Fractal Harness | 0.5 | G | 25211 |
+| 1178 | Emrakul, the Exigent Doom | 1.2 | C | 25210 |
+| 1179 | Nicol Bolas, God-Pharaoh | 2.3 | M | 25130 |
+| 1180 | Blazing Sunsteel | 0.5 | R | 25127 |
+| 1181 | The Misty Mountains Cold | 1.6 | R | 24988 |
+| 1182 | Blitzball Stadium | 0.6 | U | 24965 |
+| 1183 | Vastwood Fortification | 0.5 | G | 24841 |
+| 1184 | Environmental Sciences | 0.2 | C | 24731 |
+| 1185 | Loki's Scepter | 1.3 | R | 24714 |
+| 1186 | Aminatou, the Fateshifter | 2.2 | M | 24711 |
+| 1187 | Wargate | 2.4 | M | 24688 |
+| 1188 | Samurai's Katana | 0.5 | R | 24684 |
+| 1189 | Bladehold War-Whip | 1.2 | M | 24621 |
+| 1190 | Inspirit, Flagship Vessel | 3.8 | M | 24434 |
+| 1191 | The Enigma Jewel | 0.5 | U | 24413 |
+| 1192 | Daydream | 1.1 | W | 24359 |
+| 1193 | Zariel, Archduke of Avernus | 0.5 | R | 24205 |
+| 1194 | Jiang Yanggu, Wildcrafter | 0.5 | G | 24197 |
+| 1195 | Kaya the Inexorable | 1.2 | M | 24177 |
+| 1196 | Chandra, Dressed to Kill | 0.5 | R | 24111 |
+| 1197 | Kaito Shizuki | 1.1 | M | 24105 |
+| 1198 | Ral Zarek | 1.1 | M | 24047 |
+| 1199 | Oni-Cult Anvil | 1.1 | M | 23992 |
+| 1200 | Vision of Love | 1.3 | R | 23991 |
+| 1201 | Introduction to Prophecy | 0.2 | C | 23968 |
+| 1202 | Thunderous Velocipede | 0.5 | G | 23839 |
+| 1203 | The Lonely Mountain | 1.5 | R | 23807 |
+| 1204 | Vivien, Monsters' Advocate | 0.5 | G | 23726 |
+| 1205 | Five Hundred Year Diary | 0.4 | U | 23667 |
+| 1206 | Vivid Marsh | 0.4 | B | 23634 |
+| 1207 | Sinister Monolith | 0.4 | B | 23580 |
+| 1208 | Jace, Mirror Mage | 0.4 | U | 23497 |
+| 1209 | Bespoke Battlewagon | 0.4 | U | 23385 |
+| 1210 | Requiem Monolith | 0.5 | B | 23188 |
+| 1211 | Reaper's Scythe | 0.5 | B | 23162 |
+| 1212 | Dragonback Assault | 3.0 | M | 23007 |
+| 1213 | Esoteric Duplicator | 0.4 | U | 22986 |
+| 1214 | Vronos, Masked Inquisitor | 0.4 | U | 22976 |
+| 1215 | Cabal Pit | 0.4 | B | 22811 |
+| 1216 | Venser, the Sojourner | 1.1 | M | 22756 |
+| 1217 | Great Arashin City | 0.5 | B | 22688 |
+| 1218 | Invasion of Fiora | 0.4 | B | 22637 |
+| 1219 | Sapseep Forest | 0.5 | G | 22457 |
+| 1220 | Necklace of Girion | 1.6 | G | 22371 |
+| 1221 | Wrenn and Six | 1.1 | M | 22326 |
+| 1222 | Lapis Orb of Dragonkind | 0.4 | U | 22291 |
+| 1223 | Ajani Unrelenting | 1.4 | R | 22237 |
+| 1224 | The Circle of Loyalty | 0.4 | W | 22163 |
+| 1225 | Valor's Flagship | 0.5 | W | 22099 |
+| 1226 | Mythos of Snapdax | 2.1 | M | 21967 |
+| 1227 | Comet, Stellar Pup | 1.0 | M | 21808 |
+| 1228 | Waterbending Scroll | 0.6 | U | 21776 |
+| 1229 | Nissa, Steward of Elements | 1.1 | M | 21764 |
+| 1230 | Jace Reawakened | 0.4 | U | 21734 |
+| 1231 | The Prydwen, Steel Flagship | 0.4 | W | 21685 |
+| 1232 | Memorial to Glory | 0.4 | W | 21682 |
+| 1233 | Liliana, Untouched by Death | 0.4 | B | 21647 |
+| 1234 | Karn Liberated | 0.2 | C | 21620 |
+| 1235 | The Belligerent | 1.0 | M | 21604 |
+| 1236 | Basri Ket | 0.4 | W | 21544 |
+| 1237 | Leyline of Mutation | 3.7 | M | 21519 |
+| 1238 | Huatli, the Sun's Heart | 1.1 | M | 21459 |
+| 1239 | Jackdaw | 1.0 | M | 21457 |
+| 1240 | Belt of Giant Strength | 0.4 | G | 21303 |
+| 1241 | The Fair Basilica | 0.4 | W | 21172 |
+| 1242 | Jace, Architect of Thought | 0.4 | U | 21147 |
+| 1243 | Executioner's Capsule | 0.4 | B | 21009 |
+| 1244 | Blue Mage's Cane | 0.5 | U | 20990 |
+| 1245 | Crystal Fragments | 0.5 | W | 20950 |
+| 1246 | Larval Scoutlander | 0.5 | G | 20878 |
+| 1247 | Ajani, Sleeper Agent | 1.1 | M | 20757 |
+| 1248 | Norn's Wellspring | 0.4 | W | 20733 |
+| 1249 | Unidentified Hovership | 0.4 | W | 20699 |
+| 1250 | Deluxe Dragster | 0.4 | U | 20653 |
+| 1251 | Dimir Keyrune | 0.9 | M | 20576 |
+| 1252 | Emergent Ultimatum | 2.0 | M | 20552 |
+| 1253 | Carrot Cake | 0.4 | W | 20500 |
+| 1254 | Ajani Resolute | 1.4 | W | 20478 |
+| 1255 | Glamdring, Foe-hammer | 1.4 | U | 20419 |
+| 1256 | Balamb Garden, SeeD Academy | 1.5 | M | 20396 |
+| 1257 | The Hunter Maze | 0.4 | G | 20390 |
+| 1258 | Marina Vendrell's Grimoire | 0.4 | U | 20314 |
+| 1259 | Hissing Quagmire | 1.0 | M | 20305 |
+| 1260 | Loyal Tutor | 2.0 | W | 20260 |
+| 1261 | Greatsword of Tyr | 0.4 | W | 20150 |
+| 1262 | Vivid Crag | 0.4 | R | 20056 |
+| 1263 | Witherbloom Charm | 4.9 | M | 20029 |
+| 1264 | Chandra, Chill of Compliance | 0.9 | U | 20023 |
+| 1265 | Dragoon's Lance | 0.5 | W | 20001 |
+| 1266 | Altar of the Wretched | 0.4 | B | 19975 |
+| 1267 | Dack Fayden | 0.9 | M | 19917 |
+| 1268 | Magmatic Galleon | 0.4 | R | 19783 |
+| 1269 | Prodigy's Prototype | 1.0 | M | 19782 |
+| 1270 | Ancient Cornucopia | 0.4 | G | 19531 |
+| 1271 | Altar of Bhaal | 0.4 | B | 19512 |
+| 1272 | Moonsnare Prototype | 0.4 | U | 19461 |
+| 1273 | Godsend | 0.4 | W | 19454 |
+| 1274 | The Fire Nation Drill | 0.5 | B | 19361 |
+| 1275 | Liliana, the Last Hope | 0.4 | B | 19258 |
+| 1276 | Automated Assembly Line | 0.4 | W | 19212 |
+| 1277 | Novijen, Heart of Progress | 0.9 | M | 19206 |
+| 1278 | Summoner's Grimoire | 0.5 | G | 19191 |
+| 1279 | Spatial Contortion | 0.2 | C | 19178 |
+| 1280 | Cranial Ram | 0.9 | M | 19142 |
+| 1281 | Liliana, Death Wielder | 0.4 | B | 19136 |
+| 1282 | White Mage's Staff | 0.4 | W | 19130 |
+| 1283 | Cursecloth Wrappings | 0.4 | B | 19032 |
+| 1284 | Ajani's Anguish | 1.9 | R | 19002 |
+| 1285 | Vraska the Unseen | 1.0 | M | 18952 |
+| 1286 | Omnath, Locus of the Void | 1.0 | C | 18906 |
+| 1287 | Invasion of Theros | 0.9 | M | 18899 |
+| 1288 | The Dross Pits | 0.3 | B | 18891 |
+| 1289 | Mask of Riddles | 0.8 | M | 18819 |
+| 1290 | Lessons from Life | 3.3 | M | 18813 |
+| 1291 | Ninja's Blades | 0.4 | B | 18756 |
+| 1292 | Roiling Canopy | 2.1 | G | 18707 |
+| 1293 | Narset of the Ancient Way | 1.8 | M | 18667 |
+| 1294 | Stirring Wildwood | 1.0 | M | 18621 |
+| 1295 | Return to the Light Realms | 1.8 | W | 18459 |
+| 1296 | Blood Fountain | 0.3 | B | 18449 |
+| 1297 | Lumen-Class Frigate | 0.5 | W | 18346 |
+| 1298 | Ajani, Adversary of Tyrants | 0.4 | W | 18240 |
+| 1299 | Hive of the Eye Tyrant | 0.3 | B | 18217 |
+| 1300 | Door to Nothingness | 2.9 | M | 17920 |
+| 1301 | Improvised Arsenal | 0.6 | R | 17911 |
+| 1302 | Pumpkin Bombs | 0.4 | R | 17889 |
+| 1303 | Blighted Steppe | 0.4 | W | 17849 |
+| 1304 | Phoenix Down | 0.4 | W | 17808 |
+| 1305 | Sledge-Class Seedship | 0.5 | G | 17804 |
+| 1306 | Neurok Stealthsuit | 0.3 | U | 17790 |
+| 1307 | Lashwrithe | 0.3 | B | 17725 |
+| 1308 | Sorin the Mirthless | 0.3 | B | 17696 |
+| 1309 | Glider Staff | 0.5 | W | 17674 |
+| 1310 | Prismari Charm | 4.1 | M | 17671 |
+| 1311 | Dream Harvest | 2.2 | M | 17651 |
+| 1312 | Mordenkainen | 0.3 | U | 17651 |
+| 1313 | Cave of the Frost Dragon | 0.4 | W | 17588 |
+| 1314 | Adaptive Training Post | 0.4 | U | 17572 |
+| 1315 | Nicol Bolas, Planeswalker | 1.6 | M | 17568 |
+| 1316 | Ral Zarek, Guest Lecturer | 0.7 | B | 17554 |
+| 1317 | Country Roads | 0.4 | W | 17552 |
+| 1318 | Lavaclaw Reaches | 0.8 | M | 17541 |
+| 1319 | Lich's Relic | 1.8 | B | 17425 |
+| 1320 | Pendelhaven | 0.4 | G | 17399 |
+| 1321 | Sewer-veillance Cam | 0.6 | U | 17316 |
+| 1322 | Wandering Fumarole | 0.8 | M | 17261 |
+| 1323 | Aether Syphon | 0.3 | U | 17214 |
+| 1324 | Invasion of Tarkir | 0.3 | R | 17151 |
+| 1325 | Ghost Lantern | 0.3 | B | 17094 |
+| 1326 | Red Mage's Rapier | 0.4 | R | 17039 |
+| 1327 | Havenwood Battleground | 0.3 | G | 17011 |
+| 1328 | Mass of Mysteries | 7.2 | M | 16981 |
+| 1329 | Pyrite Spellbomb | 0.3 | R | 16981 |
+| 1330 | Dwarven Ruins | 0.3 | R | 16895 |
+| 1331 | Essence Anchor | 0.3 | U | 16752 |
+| 1332 | Plasma Caster | 0.3 | R | 16693 |
+| 1333 | Paladin's Arms | 0.4 | W | 16657 |
+| 1334 | Dina's Guidance | 4.6 | M | 16626 |
+| 1335 | Izzet Locket | 0.8 | M | 16610 |
+| 1336 | Invasion of Kaldheim | 0.3 | R | 16518 |
+| 1337 | The Autonomous Furnace | 0.3 | R | 16508 |
+| 1338 | Garruk, Unleashed | 0.3 | G | 16488 |
+| 1339 | Makindi Stampede | 0.3 | W | 16486 |
+| 1340 | Mephitic Draught | 0.3 | B | 16398 |
+| 1341 | Scepter of Celebration | 0.3 | G | 16383 |
+| 1342 | Subterranean Schooner | 0.3 | U | 16334 |
+| 1343 | Invasion of Shandalar | 0.3 | G | 16302 |
+| 1344 | Death Begets Life | 2.0 | M | 16164 |
+| 1345 | Conflux | 2.6 | M | 16155 |
+| 1346 | Melded Moxite | 0.4 | R | 16107 |
+| 1347 | The Falcon, Airship Restored | 0.3 | B | 16092 |
+| 1348 | Vivien on the Hunt | 0.3 | G | 16014 |
+| 1349 | Gideon Blackblade | 0.3 | W | 15953 |
+| 1350 | Invasion of Amonkhet | 0.7 | M | 15938 |
+| 1351 | Vitu-Ghazi, the City-Tree | 0.8 | M | 15901 |
+| 1352 | Gatewatch Beacon | 0.3 | W | 15726 |
+| 1353 | Invasion of Gobakhan | 0.3 | W | 15715 |
+| 1354 | Blackbloom Rogue | 0.3 | B | 15633 |
+| 1355 | Dragonspark Reactor | 0.3 | R | 15507 |
+| 1356 | Phoenix Fleet Airship | 0.4 | B | 15502 |
+| 1357 | Gideon, Ally of Zendikar | 0.3 | W | 15465 |
+| 1358 | The Temporal Anchor | 0.3 | U | 15443 |
+| 1359 | Remote Farm | 0.3 | W | 15435 |
+| 1360 | Chandra, Flamecaller | 0.3 | R | 15413 |
+| 1361 | Bearded Axe | 0.3 | R | 15393 |
+| 1362 | Teyo, the Shieldmage | 0.3 | W | 15340 |
+| 1363 | Rakdos Locket | 0.7 | M | 15309 |
+| 1364 | Way of the Pyromancer | 1.4 | R | 15274 |
+| 1365 | Colossal Plow | 0.3 | W | 15178 |
+| 1366 | Agent's Toolkit | 0.7 | M | 15114 |
+| 1367 | Beyeen Veil | 0.3 | U | 14943 |
+| 1368 | Dimir Locket | 0.7 | M | 14898 |
+| 1369 | Molten Slagheap | 0.7 | M | 14857 |
+| 1370 | Ipnu Rivulet | 0.3 | U | 14787 |
+| 1371 | Urborg | 0.3 | B | 14753 |
+| 1372 | Dormant Volcano | 0.3 | R | 14741 |
+| 1373 | Jace, Reality Sculptor | 1.5 | U | 14716 |
+| 1374 | Kazandu Mammoth | 0.3 | G | 14580 |
+| 1375 | Havengul Laboratory | 0.3 | B | 14552 |
+| 1376 | New Benalia | 0.3 | W | 14514 |
+| 1377 | Moorland Haunt | 0.7 | M | 14412 |
+| 1378 | Immoral Bargain | 3.6 | M | 14239 |
+| 1379 | Pelakka Predation | 0.3 | B | 14230 |
+| 1380 | Jaya Ballard | 0.3 | R | 14126 |
+| 1381 | The Surgical Bay | 0.3 | U | 14119 |
+| 1382 | Garruk, Caller of Beasts | 0.3 | G | 14106 |
+| 1383 | Gimli's Axe | 0.3 | R | 14082 |
+| 1384 | Hearthhull, the Worldseed | 2.4 | M | 13957 |
+| 1385 | Warmaker Gunship | 0.3 | R | 13846 |
+| 1386 | Lord Windgrace | 1.5 | M | 13792 |
+| 1387 | Hawkeye's Bow | 0.7 | R | 13780 |
+| 1388 | Experimental Synthesizer | 0.3 | R | 13756 |
+| 1389 | Meteoric Mace | 0.3 | R | 13711 |
+| 1390 | Gruesome Slaughter | 0.1 | C | 13653 |
+| 1391 | Junk Jet | 0.3 | R | 13616 |
+| 1392 | The Cauldron of Eternity | 0.3 | B | 13601 |
+| 1393 | Boxing Ring | 0.3 | G | 13563 |
+| 1394 | Zof Consumption | 0.2 | B | 13552 |
+| 1395 | Memorial to Genius | 0.3 | U | 13481 |
+| 1396 | Nahiri, the Lithomancer | 0.3 | W | 13476 |
+| 1397 | Nissa, Worldwaker | 0.3 | G | 13456 |
+| 1398 | Hexgold Halberd | 0.3 | R | 13418 |
+| 1399 | Netherborn Altar | 0.2 | B | 13373 |
+| 1400 | Hammerheim | 0.3 | R | 13346 |
+| 1401 | Goblin Burrows | 0.3 | R | 13319 |
+| 1402 | Koth of the Hammer | 0.2 | R | 13282 |
+| 1403 | Elbrus, the Binding Blade | 0.2 | B | 13249 |
+| 1404 | Theorist's Sanctum | 1.3 | U | 13232 |
+| 1405 | Geyadrone Dihada | 1.2 | M | 13101 |
+| 1406 | Ajani, Outland Chaperone | 0.4 | W | 13066 |
+| 1407 | Tainted Sigil | 0.6 | M | 13063 |
+| 1408 | Lorehold Charm | 2.9 | M | 12971 |
+| 1409 | Forger's Foundry | 0.2 | U | 12948 |
+| 1410 | Invasion of New Capenna | 0.6 | M | 12824 |
+| 1411 | Azorius Locket | 0.6 | M | 12822 |
+| 1412 | Ob Nixilis of the Black Oath | 0.2 | B | 12821 |
+| 1413 | Boros Locket | 0.6 | M | 12677 |
+| 1414 | Orzhov Locket | 0.6 | M | 12651 |
+| 1415 | Boots of Speed | 0.2 | R | 12596 |
+| 1416 | The Grim Captain's Locker | 0.2 | B | 12575 |
+| 1417 | Rocky Roads | 0.2 | R | 12565 |
+| 1418 | Junktown | 0.2 | R | 12514 |
+| 1419 | Skyclave Cleric | 0.2 | W | 12504 |
+| 1420 | Ajani Goldmane | 0.2 | W | 12501 |
+| 1421 | Twin Blades | 0.4 | R | 12482 |
+| 1422 | Skyline Cascade | 0.2 | U | 12480 |
+| 1423 | Rimefire Torque | 0.4 | U | 12385 |
+| 1424 | Fabrication Foundry | 0.2 | W | 12372 |
+| 1425 | Invasion of Tolvada | 0.6 | M | 12242 |
+| 1426 | Skyclave Pick-Axe | 0.2 | G | 12171 |
+| 1427 | Thief's Knife | 0.3 | U | 12077 |
+| 1428 | Ebon Stronghold | 0.2 | B | 12064 |
+| 1429 | Professor Dellian Fel | 3.0 | M | 12040 |
+| 1430 | Witch's Cauldron | 0.2 | B | 11991 |
+| 1431 | Rix Maadi, Dungeon Palace | 0.6 | M | 11952 |
+| 1432 | Dreadship Reef | 0.5 | M | 11938 |
+| 1433 | Cargo Ship | 0.3 | U | 11915 |
+| 1434 | Everglades | 0.2 | B | 11877 |
+| 1435 | Gisa's Favorite Shovel | 0.2 | B | 11805 |
+| 1436 | Fertile Thicket | 0.2 | G | 11757 |
+| 1437 | Jace, Cunning Castaway | 0.2 | U | 11755 |
+| 1438 | Gideon of the Trials | 0.2 | W | 11700 |
+| 1439 | Way of the Necromancer | 1.1 | B | 11692 |
+| 1440 | Seaside Haven | 0.6 | M | 11685 |
+| 1441 | Hostile Hostel | 0.2 | B | 11672 |
+| 1442 | Synthesizer Labship | 0.3 | U | 11665 |
+| 1443 | Warrior's Sword | 0.3 | R | 11604 |
+| 1444 | Invasion of Arcavios | 0.2 | U | 11482 |
+| 1445 | Assimilation Aegis | 0.6 | M | 11436 |
+| 1446 | Guidelight Pathmaker | 0.7 | M | 11428 |
+| 1447 | Invasion of New Phyrexia | 0.5 | M | 11423 |
+| 1448 | Chandra, Fire Artisan | 0.2 | R | 11342 |
+| 1449 | Mardu Banner | 1.1 | M | 11258 |
+| 1450 | Contested Cliffs | 0.6 | M | 10931 |
+| 1451 | Tangleweave Armor | 0.2 | G | 10902 |
+| 1452 | Boros Cluestone | 0.5 | M | 10886 |
+| 1453 | Garruk, Curse Breaker | 0.8 | G | 10878 |
+| 1454 | Jace, Arcane Strategist | 0.2 | U | 10760 |
+| 1455 | Izzet Cluestone | 0.5 | M | 10723 |
+| 1456 | Mind into Matter | 2.9 | M | 10702 |
+| 1457 | Biorganic Carapace | 1.0 | M | 10684 |
+| 1458 | Tibalt, Rakish Instigator | 0.2 | R | 10585 |
+| 1459 | Gideon Jura | 0.2 | W | 10506 |
+| 1460 | Rapturous Moment | 2.5 | M | 10407 |
+| 1461 | Rakdos Cluestone | 0.5 | M | 10389 |
+| 1462 | Forbidding Watchtower | 0.2 | W | 10228 |
+| 1463 | Dimir Cluestone | 0.5 | M | 10216 |
+| 1464 | Boosted Sloop | 0.6 | M | 10118 |
+| 1465 | Chocobo Camp | 0.3 | G | 10038 |
+| 1466 | Reef Roads | 0.2 | U | 10037 |
+| 1467 | Raugrin Crystal | 1.0 | M | 9944 |
+| 1468 | Foot Chopper | 0.3 | B | 9895 |
+| 1469 | Sejiri Steppe | 0.2 | W | 9824 |
+| 1470 | Invasion of Innistrad | 0.2 | B | 9820 |
+| 1471 | Dark Knight's Greatsword | 0.2 | B | 9791 |
+| 1472 | Glowcap Lantern | 0.2 | G | 9734 |
+| 1473 | Broodheart Engine | 0.6 | M | 9643 |
+| 1474 | Moonring Island | 0.2 | U | 9622 |
+| 1475 | Royal Talon Fighter Jet | 0.5 | W | 9471 |
+| 1476 | Orzhov Cluestone | 0.5 | M | 9450 |
+| 1477 | Case of the Shattered Pact | 0.1 | C | 9386 |
+| 1478 | Hard-Won Jitte | 0.3 | R | 9315 |
+| 1479 | Grove of the Guardian | 0.5 | M | 9300 |
+| 1480 | Jaya, Fiery Negotiator | 0.2 | R | 9293 |
+| 1481 | Jace, Ingenious Mind-Mage | 0.2 | U | 9244 |
+| 1482 | Invasion of Alara | 1.5 | M | 9243 |
+| 1483 | Centaur Garden | 0.2 | G | 9214 |
+| 1484 | Davriel, Rogue Shadowmage | 0.2 | B | 9186 |
+| 1485 | Gideon's Memorial | 0.9 | W | 9173 |
+| 1486 | Chaos Shrine's Black Crystal | 0.2 | B | 9137 |
+| 1487 | Ark of Hunger | 2.3 | M | 9107 |
+| 1488 | Starlit Sanctum | 0.4 | M | 9106 |
+| 1489 | Looming Spires | 0.2 | R | 9003 |
+| 1490 | Veloheart Bike | 0.2 | G | 8976 |
+| 1491 | Instrument of the Bards | 0.2 | G | 8947 |
+| 1492 | Sarkhan, Dragonsoul | 0.2 | R | 8939 |
+| 1493 | Calciform Pools | 0.4 | M | 8873 |
+| 1494 | Sandstone Bridge | 0.2 | W | 8837 |
+| 1495 | Arlinn, Voice of the Pack | 0.2 | G | 8768 |
+| 1496 | Ghitu Encampment | 0.2 | R | 8731 |
+| 1497 | Atmospheric Greenhouse | 0.2 | G | 8691 |
+| 1498 | Wild Roads | 0.2 | G | 8620 |
+| 1499 | Chandra, Heart of Fire | 0.2 | R | 8617 |
+| 1500 | Azorius Cluestone | 0.4 | M | 8605 |
+| 1501 | Chandra, Bold Pyromancer | 0.2 | R | 8565 |
+| 1502 | Piranha Marsh | 0.2 | B | 8560 |
+| 1503 | Chandra, Flame's Catalyst | 0.2 | R | 8552 |
+| 1504 | Invasion of Mercadia | 0.2 | R | 8500 |
+| 1505 | Lukka, Coppercoat Outcast | 0.2 | R | 8452 |
+| 1506 | Blighted Fen | 0.2 | B | 8392 |
+| 1507 | Will Kenrith | 0.2 | U | 8363 |
+| 1508 | Obelisk of Grixis | 0.8 | M | 8315 |
+| 1509 | Pictures of Spider-Man | 0.2 | G | 8248 |
+| 1510 | Jared Carthalion | 1.3 | M | 8216 |
+| 1511 | Invasion of Ergamon | 0.4 | M | 8205 |
+| 1512 | Type-03 Borg Vessel | 1.7 | W | 8166 |
+| 1513 | Vicious Rivalry | 2.2 | M | 8111 |
+| 1514 | Soaring Seacliff | 0.2 | U | 8107 |
+| 1515 | Expanded Anatomy | 0.1 | C | 8056 |
+| 1516 | Akoum Warrior | 0.1 | R | 7933 |
+| 1517 | Svogthos, the Restless Tomb | 0.4 | M | 7923 |
+| 1518 | Memorial to Unity | 0.2 | G | 7851 |
+| 1519 | Azorius Keyrune | 0.4 | M | 7819 |
+| 1520 | Duskmantle, House of Shadow | 0.3 | M | 7766 |
+| 1521 | Liliana, Death Mage | 0.1 | B | 7669 |
+| 1522 | Saltcrusted Steppe | 0.4 | M | 7634 |
+| 1523 | Chandra, Pyromaster | 0.1 | R | 7591 |
+| 1524 | Pursue the Past | 2.0 | M | 7497 |
+| 1525 | Mu Yanling, Sky Dancer | 0.1 | U | 7447 |
+| 1526 | Dwarven Shortsword | 0.5 | W | 7439 |
+| 1527 | Shore Leave Planet | 1.5 | U | 7417 |
+| 1528 | Lavabrink Floodgates | 0.1 | R | 7415 |
+| 1529 | Mascot Exhibition | 0.1 | C | 7367 |
+| 1530 | The Unicomplex | 1.3 | B | 7316 |
+| 1531 | Invasion of Ixalan | 0.1 | G | 7283 |
+| 1532 | Boommobile | 0.1 | R | 7264 |
+| 1533 | Damocles Base, Sword of Kang | 0.4 | B | 7163 |
+| 1534 | Drach'Nyen | 0.3 | M | 7129 |
+| 1535 | Invasion of Karsus | 0.1 | R | 7129 |
+| 1536 | Ether | 0.2 | U | 7096 |
+| 1537 | Golgari Locket | 0.4 | M | 7024 |
+| 1538 | Jeskai Banner | 0.7 | M | 6974 |
+| 1539 | Magosi, the Waterveil | 0.1 | U | 6845 |
+| 1540 | Blighted Cataract | 0.1 | U | 6839 |
+| 1541 | Nomad Stadium | 0.1 | W | 6795 |
+| 1542 | Galadhrim Bow | 0.1 | G | 6793 |
+| 1543 | Colossal Dreadmask | 0.1 | G | 6753 |
+| 1544 | Svyelunite Temple | 0.1 | U | 6727 |
+| 1545 | Gideon, Champion of Justice | 0.1 | W | 6725 |
+| 1546 | Jaya, Venerated Firemage | 0.1 | R | 6718 |
+| 1547 | Chandra, Novice Pyromancer | 0.1 | R | 6708 |
+| 1548 | Garruk, Veiled Butcher | 0.4 | B | 6651 |
+| 1549 | Chandra, the Firebrand | 0.1 | R | 6647 |
+| 1550 | Savai Crystal | 0.6 | M | 6637 |
+| 1551 | Master's Guide-Mural | 0.3 | M | 6449 |
+| 1552 | Ajani, Wise Counselor | 0.1 | W | 6440 |
+| 1553 | Borg Scout Sphere | 1.3 | U | 6429 |
+| 1554 | Guac & Marshmallow Pizza | 0.3 | G | 6395 |
+| 1555 | Memorial to War | 0.1 | R | 6365 |
+| 1556 | Stensia Bloodhall | 0.3 | M | 6304 |
+| 1557 | Explorer's Cache | 0.1 | G | 6289 |
+| 1558 | Infinite Guideline Station | 1.6 | M | 6216 |
+| 1559 | Invasion of Ravnica | 0.1 | C | 6205 |
+| 1560 | Chandra Nalaar | 0.1 | R | 6179 |
+| 1561 | Smoldering Spires | 0.1 | R | 6176 |
+| 1562 | Anthropological Mission | 1.2 | U | 6172 |
+| 1563 | Ashiok, Wicked Manipulator | 0.1 | B | 6143 |
+| 1564 | Obelisk of Esper | 0.5 | M | 6142 |
+| 1565 | Madblind Mountain | 0.1 | R | 6122 |
+| 1566 | Ragged Short Spear | 0.4 | R | 6121 |
+| 1567 | Raven Clan War-Axe | 0.3 | M | 6111 |
+| 1568 | Umara Wizard | 0.1 | U | 6062 |
+| 1569 | Rocketeer Boostbuggy | 0.4 | M | 6061 |
+| 1570 | Rowan Kenrith | 0.1 | R | 6009 |
+| 1571 | Anchovy & Banana Pizza | 0.2 | B | 6006 |
+| 1572 | Chandra Ablaze | 0.1 | R | 5980 |
+| 1573 | Earthrumbler | 0.1 | G | 5923 |
+| 1574 | Detective's Satchel | 0.3 | M | 5921 |
+| 1575 | Haunted Screen | 1.0 | M | 5868 |
+| 1576 | Ellywick Tumblestrum | 0.1 | G | 5863 |
+| 1577 | Elspeth, Sun's Nemesis | 0.1 | W | 5858 |
+| 1578 | Federation Outpost | 1.1 | W | 5824 |
+| 1579 | Jace, the Living Guildpact | 0.1 | U | 5820 |
+| 1580 | Foul Roads | 0.1 | B | 5779 |
+| 1581 | Sarkhan, the Dragonspeaker | 0.1 | R | 5739 |
+| 1582 | Rope | 0.1 | G | 5722 |
+| 1583 | Nissa Revane | 0.1 | G | 5703 |
+| 1584 | Invasion of Dominaria | 0.1 | W | 5639 |
+| 1585 | Ajani, Inspiring Leader | 0.1 | W | 5593 |
+| 1586 | Spawning Pool | 0.1 | B | 5551 |
+| 1587 | Mardu Monument | 0.7 | M | 5530 |
+| 1588 | Teetering Peaks | 0.1 | R | 5503 |
+| 1589 | Invasion of Kaladesh | 0.3 | M | 5502 |
+| 1590 | Fogwell's Gym | 0.3 | R | 5462 |
+| 1591 | Invasion of Vryn | 0.1 | U | 5462 |
+| 1592 | Kjeldoran Outpost | 0.1 | W | 5452 |
+| 1593 | Ni'Var Science Academy | 1.2 | U | 5427 |
+| 1594 | Gruul War Plow | 0.3 | M | 5415 |
+| 1595 | Chandra, Flame's Fury | 0.1 | R | 5356 |
+| 1596 | Quark's Bar | 0.9 | R | 5303 |
+| 1597 | Invasion of Regatha | 0.1 | R | 5273 |
+| 1598 | Aegis of the Legion | 0.2 | M | 5253 |
+| 1599 | Together as One | 0.1 | C | 5200 |
+| 1600 | Nissa, Genesis Mage | 0.1 | G | 5186 |
+| 1601 | Vraska, Scheming Gorgon | 0.1 | B | 5152 |
+| 1602 | Mu Yanling | 0.1 | U | 5141 |
+| 1603 | Infernal Idol | 0.1 | B | 5060 |
+| 1604 | Ruins of Trokair | 0.1 | W | 4970 |
+| 1605 | Pestilent Cauldron | 0.3 | M | 4962 |
+| 1606 | Great Gilded Boat | 0.3 | U | 4892 |
+| 1607 | Chandra, Pyrogenius | 0.1 | R | 4857 |
+| 1608 | Legacy Weapon | 0.8 | M | 4856 |
+| 1609 | Liliana, the Necromancer | 0.1 | B | 4829 |
+| 1610 | Bard's Bow | 0.1 | G | 4818 |
+| 1611 | Vivien, Arkbow Ranger | 0.1 | G | 4808 |
+| 1612 | Soldevi Excavations | 0.1 | U | 4803 |
+| 1613 | Vulshok Factory | 0.1 | R | 4678 |
+| 1614 | Stolen Stark Tech | 0.2 | B | 4662 |
+| 1615 | Abzan Monument | 0.6 | M | 4534 |
+| 1616 | Fungal Reaches | 0.2 | M | 4527 |
+| 1617 | Genesis Device | 1.1 | G | 4487 |
+| 1618 | Maturation Chamber | 1.0 | W | 4453 |
+| 1619 | Invasion of Belenon | 0.1 | W | 4426 |
+| 1620 | Zagoth Crystal | 0.4 | M | 4390 |
+| 1621 | Federation Resupply | 1.0 | W | 4389 |
+| 1622 | Shelldock Isle | 0.1 | U | 4369 |
+| 1623 | Worzel, the Protector | 0.3 | W | 4347 |
+| 1624 | Abzan Banner | 0.5 | M | 4323 |
+| 1625 | Invasion of Eldraine | 0.1 | B | 4300 |
+| 1626 | Gideon, Martial Paragon | 0.1 | W | 4277 |
+| 1627 | U.S.S. Discovery, at Black Alert | 0.9 | G | 4269 |
+| 1628 | Bag of Tricks | 0.1 | G | 4204 |
+| 1629 | Indatha Crystal | 0.5 | M | 4195 |
+| 1630 | Bottomless Vault | 0.1 | B | 4195 |
+| 1631 | U.S.S. Enterprise-A, Free Spirit | 0.8 | W | 4184 |
+| 1632 | Grim Reaper's Scythe | 0.2 | B | 4172 |
+| 1633 | Everything Pizza | 2.4 | M | 4168 |
+| 1634 | Vivien's Arkbow | 0.1 | G | 4145 |
+| 1635 | Unbender Tine | 0.2 | M | 4142 |
+| 1636 | Hunter's Axe | 0.5 | G | 4067 |
+| 1637 | Ketria Crystal | 0.4 | M | 3948 |
+| 1638 | Novel Nunchaku | 0.2 | G | 3941 |
+| 1639 | Shuttlecraft Galileo | 0.9 | W | 3930 |
+| 1640 | Dwarven Hold | 0.1 | R | 3837 |
+| 1641 | Crude Bent Blade | 0.3 | B | 3836 |
+| 1642 | Blighted Gorge | 0.1 | R | 3761 |
+| 1643 | Subway Train | 0.1 | G | 3698 |
+| 1644 | U.S.S. Enterprise-E, Sovereign | 0.8 | W | 3664 |
+| 1645 | Tangleroot | 0.1 | G | 3638 |
+| 1646 | Maze Skullbomb | 0.1 | G | 3635 |
+| 1647 | Invasion of Moag | 0.2 | M | 3616 |
+| 1648 | Temur Banner | 0.4 | M | 3586 |
+| 1649 | Nissa, Nature's Artisan | 0.1 | G | 3576 |
+| 1650 | Tibalt, the Fiend-Blooded | 0.1 | R | 3566 |
+| 1651 | Tomb of Urami | 0.1 | B | 3553 |
+| 1652 | Balduvian Trading Post | 0.1 | R | 3504 |
+| 1653 | Sand Silos | 0.1 | U | 3483 |
+| 1654 | Getaway Barrel | 0.2 | R | 3469 |
+| 1655 | U.S.S. Voyager, Lone Wanderer | 0.9 | G | 3434 |
+| 1656 | Gideon, the Oathsworn | 0.1 | W | 3428 |
+| 1657 | Q Continuum | 0.9 | G | 3384 |
+| 1658 | Saprazzan Cove | 0.1 | U | 3320 |
+| 1659 | Teferi's Isle | 0.1 | U | 3261 |
+| 1660 | Meltstrider's Gear | 0.1 | G | 3202 |
+| 1661 | Tundra Tank | 0.1 | B | 3176 |
+| 1662 | Invasion of Kamigawa | 0.1 | U | 3160 |
+| 1663 | Heart of Ramos | 0.1 | R | 3144 |
+| 1664 | Transwarp Hub | 0.6 | U | 3143 |
+| 1665 | Tolaria | 0.1 | U | 3126 |
+| 1666 | Grand Master of Flowers | 0.1 | W | 3094 |
+| 1667 | Turntimber Grove | 0.1 | G | 3078 |
+| 1668 | Invasion of Ulgrotha | 0.1 | B | 3002 |
+| 1669 | Cloudspire Skycycle | 0.2 | M | 2989 |
+| 1670 | Invasion of Azgol | 0.1 | M | 2965 |
+| 1671 | Orzhova, the Church of Deals | 0.1 | M | 2924 |
+| 1672 | Prahv, Spires of Order | 0.1 | M | 2880 |
+| 1673 | Keldon Megaliths | 0.1 | R | 2857 |
+| 1674 | Invasion of Muraganda | 0.1 | G | 2825 |
+| 1675 | Unscythe, Killer of Kings | 0.2 | M | 2737 |
+| 1676 | Eye of Ramos | 0.1 | U | 2709 |
+| 1677 | Hollow Trees | 0.1 | G | 2661 |
+| 1678 | Daru Encampment | 0.1 | W | 2647 |
+| 1679 | Rushwood Grove | 0.1 | G | 2550 |
+| 1680 | Invasion of Lorwyn | 0.1 | M | 2532 |
+| 1681 | Vivien, Nature's Avenger | 0.0 | G | 2391 |
+| 1682 | Dune Drifter | 0.1 | M | 2377 |
+| 1683 | Tooth of Ramos | 0.0 | W | 2377 |
+| 1684 | Garruk, Savage Herald | 0.0 | G | 2368 |
+| 1685 | Jeskai Monument | 0.3 | M | 2358 |
+| 1686 | Sorin, Vampire Lord | 0.0 | B | 2266 |
+| 1687 | Starnheim Memento | 0.0 | W | 2265 |
+| 1688 | Icatian Store | 0.0 | W | 2258 |
+| 1689 | Vivien of the Arkbow | 0.0 | G | 2253 |
+| 1690 | Skull of Ramos | 0.0 | B | 2213 |
+| 1691 | Elspeth, Undaunted Hero | 0.0 | W | 2193 |
+| 1692 | Invasion of Pyrulea | 0.1 | M | 2175 |
+| 1693 | Rowan, Fearless Sparkmage | 0.0 | R | 2127 |
+| 1694 | Temur Monument | 0.3 | M | 2101 |
+| 1695 | Fountain of Cho | 0.0 | W | 2073 |
+| 1696 | Jiang Yanggu | 0.0 | G | 2066 |
+| 1697 | Keldon Necropolis | 0.0 | R | 2054 |
+| 1698 | Chronatog Totem | 0.0 | U | 1986 |
+| 1699 | Mercadian Bazaar | 0.0 | R | 1974 |
+| 1700 | Invasion of Xerex | 0.1 | M | 1911 |
+| 1701 | Teferi, Timeless Voyager | 0.0 | U | 1894 |
+| 1702 | Thomil, the Destroyer | 0.1 | B | 1873 |
+| 1703 | Rustic Clachan | 0.0 | W | 1855 |
+| 1704 | Sultai Monument | 0.2 | M | 1854 |
+| 1705 | Invasion of Kylem | 0.1 | M | 1713 |
+| 1706 | Subspace Anomaly | 0.4 | W | 1639 |
+| 1707 | Abandoned Outpost | 0.0 | W | 1613 |
+| 1708 | Altar of Shadows | 0.0 | B | 1608 |
+| 1709 | Hellion Crucible | 0.0 | R | 1578 |
+| 1710 | D-7 Battle Cruiser | 0.3 | R | 1544 |
+| 1711 | Tezzeret, Cruel Machinist | 0.0 | U | 1518 |
+| 1712 | Temporal Anomaly | 0.4 | G | 1454 |
+| 1713 | Bog Wreckage | 0.0 | B | 1443 |
+| 1714 | Basri, Devoted Paladin | 0.0 | W | 1367 |
+| 1715 | Gaseous Anomaly | 0.3 | U | 1360 |
+| 1716 | Thunder Totem | 0.0 | W | 1268 |
+| 1717 | Mu Yanling, Celestial Wind | 0.0 | U | 1174 |
+| 1718 | Artificial Anomaly | 0.2 | B | 1132 |
+| 1719 | The Beacon of Kahless | 0.2 | R | 1033 |
+| 1720 | Seafloor Debris | 0.0 | U | 1000 |
+| 1721 | Timberland Ruins | 0.0 | G | 987 |
+| 1722 | Heart of Yavimaya | 0.0 | G | 938 |
+| 1723 | Spatial Anomaly | 0.2 | R | 887 |
+| 1724 | Horn of Ramos | 0.0 | G | 877 |
+| 1725 | Foriysian Totem | 0.0 | R | 860 |
+| 1726 | Blue Mana Battery | 0.0 | U | 860 |
+| 1727 | Dyfed, the Guiding Hand | 0.1 | U | 854 |
+| 1728 | Ravaged Highlands | 0.0 | R | 822 |
+| 1729 | Naked Singularity | 0.1 | M | 810 |
+| 1730 | Black Mana Battery | 0.0 | B | 671 |
+| 1731 | Weatherseed Totem | 0.0 | G | 669 |
+| 1732 | The Unluckiest Planeswalker | 0.0 | R | 544 |
+| 1733 | Greensleeves | 0.0 | G | 542 |
+| 1734 | Red Mana Battery | 0.0 | R | 512 |
+| 1735 | White Mana Battery | 0.0 | W | 427 |
+| 1736 | Green Mana Battery | 0.0 | G | 407 |
+| 1737 | Standard Procedure | 0.0 | C | 43 |

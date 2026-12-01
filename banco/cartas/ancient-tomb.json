@@ -1,0 +1,1 @@
+{"v":2,"n":"Ancient Tomb","id":"23467047-6dba-4498-b783-1ebc4f74b8c2","oracleHash":"fa032338","vm":0,"ci":"","cores":"","tipos":["Land"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":2},{"op":"dano","quem":"voce","qtd":2}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-1.json"}}
