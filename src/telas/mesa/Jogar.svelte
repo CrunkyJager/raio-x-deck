@@ -5,6 +5,7 @@
   import { S, acao, TP, TPN, JVEL, JVN, jVel, imgDe, regMostra, paraAqui, txtLance, fundoDe, contaPerm, zoomCarta, type TelaEu } from '../../mesa/mesa.svelte';
   import RegCtl from './RegCtl.svelte';
   import Pausa from './Pausa.svelte';
+  import { TC, entra, sai } from './cheia.svelte';
   // a tela é recriada a cada T novo ({#key T.n} no AoVivo): ler T só no início é de propósito
   const props: { T: TelaEu } = $props();
   // svelte-ignore state_referenced_locally
@@ -12,18 +13,19 @@
   const { Q, q, ev, eu } = T;
   const n = T.Ms.length;
   const PERG: Record<string, (q: any) => string> = {
-    mulligan: (q) => `Sua mão inicial${q.nm ? ` (depois de ${q.nm} mulligan${q.nm > 1 ? 's' : ''})` : ''}. Fica com ela?`,
+    mulligan: (q) => `Fica com esta mão?${q.nm ? ` (${q.nm}º mulligan)` : ''}`,
     fundo: (q) => `Clique na carta que vai para o fundo do grimório (falta${q.falta > 1 ? 'm' : ''} ${q.falta}).`,
-    terreno: () => 'Clique no terreno que quer baixar.',
-    lanca: (q) => (q.resp ? `Você tem prioridade${q.passo ? ' (' + (PASSO_NOME[q.passo] || q.passo) + ')' : ''} · ${q.mana} de mana. Use uma instantânea ou habilidade, gere mana, ou passe.` : `Sua fase principal · ${q.mana} de mana. Clique no que quer lançar.`) + (q.reserva ? ` Na reserva: ${q.reserva}.` : ''),
-    ataque: () => 'Combate: escolha o oponente e clique nas criaturas que atacam.',
+    terreno: () => 'Baixe um terreno.',
+    lanca: (q) => (q.resp ? `Sua prioridade${q.passo ? ' · ' + (PASSO_NOME[q.passo] || q.passo) : ''}: responda ou passe.` : 'Lance uma carta ou passe.') + (q.reserva ? ` Reserva: ${q.reserva}.` : ''),
+    ataque: () => 'Clique nas criaturas que atacam.',
     equipar: (q) => `Clique na criatura que vai receber ${q.x.n}.`,
     escolha: (q) => q.x.n,
     alvo: (q) => `${q.x.n}: ${q.x.dano} de dano — escolha o alvo.`,
     sacrificar: (q) => `${q.x.n} pede um sacrifício: clique no que vai sacrificar.`,
-    bloqueio: (q) => `${q.x.de} ataca você com ${q.x.n} (${q.x.p}/${q.x.t}). Clique na criatura que bloqueia.`,
-    descarte: (q) => `Fim do turno: clique na carta para descartar (falta${q.falta > 1 ? 'm' : ''} ${q.falta}).`,
+    bloqueio: (q) => `${q.x.de} ataca com ${q.x.n} (${q.x.p}/${q.x.t}). Quem bloqueia?`,
+    descarte: (q) => `Descarte ${q.falta} carta${q.falta > 1 ? 's' : ''}.`,
   };
+  const ZI: Record<string, string> = { exi: '⊘', gri: '▤', cem: '✝' };
   const PASSO_NOME: Record<string, string> = { manutencao: 'manutenção', compra: 'compra', principal1: '1ª fase principal', inicioCombate: 'início do combate', atacantes: 'declarar atacantes', bloqueadores: 'declarar bloqueadores', dano: 'dano de combate', fimCombate: 'fim do combate', principal2: '2ª fase principal', final: 'etapa final', limpeza: 'limpeza' };
   const FASES = [['mulligan', 'Mão'], ['terreno', 'Terreno'], ['lanca', 'Principal'], ['ataque', 'Combate'], ['bloqueio', 'Bloqueio'], ['descarte', 'Fim']];
   // lugares na mesa: você embaixo à esquerda e a vez segue no sentido horário; orient[n][k] = [em cima?, zonas à direita?]
@@ -118,22 +120,22 @@
 
 <!-- carta da mesa jogável: botão próprio (data-h = o que o clique faz); botão direito ou a lupa ampliam -->
 {#snippet jc(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<button class={['jc', o.tap ? 'tap' : '', o.atk ? 'atk' : '', o.cmd ? 'cmd' : '', o.ok ? 'ok' : '', o.sel ? 'sel' : '', o.cls || ''].join(' ')} data-h={o.h != null ? String(o.h) : undefined} title="{nome}{o.ok ? ' — clique para escolher' : ''}" disabled={T.trava}>{#if im}<img src={im[0]} alt={nome} data-zoom={im[1]}>{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}{#if o.p != null}<span class="mpt">{o.p}/{o.t}</span>{/if}{#if o.q > 1}<em class="jq">×{o.q}</em>{/if}{#if o.lac}<em class="jlac" title="O motor ainda ignora parte do texto desta carta: ela pode gastar a mana sem fazer tudo">⚠</em>{/if}</button>{/snippet}
-{#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet)}<div class="ja-z {cl}" style={st}><span class="ja-zr">{rot}</span>{#if n !== null}<b>{n}</b>{/if}{@render extra?.()}</div>{/snippet}
+{#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet)}<div class="ja-z {cl}" style={st} title={rot}><span class="ja-zr">{ZI[cl] || ''}<em> {rot}</em></span>{#if n !== null}<b>{n}</b>{/if}{@render extra?.()}</div>{/snippet}
 
 {#snippet jaLugar(p: any, k: number)}{@const L = lugar(p, k)}
 <div class="ja-lug {LUGAR[n][k]} {L.cima ? 'cima' : 'baixo'} {L.dir ? 'zdir' : 'zesq'} {L.fundo ? 'comfundo' : ''} {L.ehEu ? 'eu' : ''} {L.vez ? 'vez' : ''} {L.alvo ? 'alvo' : ''} {L.escolhe ? 'escolhe' : ''} {p.vivo ? '' : 'morto'}" data-alvo={L.ehEu ? undefined : k} style={L.fundo ? `--fundo:url('${L.fundo}')` : undefined}>
   <div class="ja-campo">
-    <div class="ja-pl"><span title="Terrenos em campo (desvirados entre parênteses)">◆ <b>{p.terr}</b> terreno{p.terr === 1 ? '' : 's'} <i>({L.pl.liv} livre{L.pl.liv === 1 ? '' : 's'})</i></span><span title="Criaturas em campo e poder somado">⚔ <b>{L.pl.cri}</b> criatura{L.pl.cri === 1 ? '' : 's'} <i>(poder {L.pl.pod})</i></span><span title="Cartas na mão"><b>{p.mao.length}</b> na mão</span></div>
+    <div class="ja-pl"><span title="Terrenos: {L.pl.liv} livres de {p.terr}">◆ <b>{L.pl.liv}</b><i>/{p.terr}</i></span><span title="{L.pl.cri} criatura{L.pl.cri === 1 ? '' : 's'}, poder somado {L.pl.pod}">⚔ <b>{L.pl.cri}</b><i>·{L.pl.pod}</i></span><span title="{p.mao.length} carta{p.mao.length === 1 ? '' : 's'} na mão"><i class="ic-mao"></i><b>{p.mao.length}</b></span></div>
     <div class="ja-row cri">{#each L.cri as c}{@render jc(c.n, c.o)}{/each}</div>
     {#if L.out.length}<div class="ja-row">{#each L.out as c}{@render jc(c.n, c.o)}{/each}</div>{/if}
   </div>
-  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{x.n} <b>×{x.q}</b>{#if x.tap}<i>{x.tap} virado{x.tap > 1 ? 's' : ''}</i>{/if}</span>{:else}<span class="vazio">sem terrenos</span>{/each}</div>
+  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{x.n} <b>×{x.q}</b>{#if x.tap}<i>{x.tap} virado{x.tap > 1 ? 's' : ''}</i>{/if}</span>{:else}<span class="vazio">—</span>{/each}</div>
   <div class="ja-zonas">
     <div class="ja-z vid"><span class="ja-nm"><b>{L.ehEu ? 'Você' : S.nomes[k]}</b>{#if L.cmd && (L.ehEu || L.cmd !== S.nomes[k])}<small>{L.cmd}</small>{/if}</span>
       <span class="ja-vida {L.d ? 'bate' : ''}">{p.vida}{#if L.d}<i class="ja-flut {L.d < 0 ? 'neg' : 'pos'}">{L.d > 0 ? '+' : ''}{L.d}</i>{/if}</span>
       {#if L.cmdD}<small class="mau" title="Maior dano de um comandante">cmd {L.cmdD}/21</small>{/if}
-      <button class="ja-fb" data-fundo={k} title="Escolher a imagem de fundo deste lugar{L.fundo ? ' (clique direito: tirar)' : ''}" disabled={T.trava}>fundo</button></div>
-    <div class="ja-z cmd {p.zona && L.cmd ? '' : 'fora'}"><span class="ja-zr">Comando</span>{#if L.ehEu}<button class="ja-av {cmdOk ? 'ok' : ''}" data-h={cmdOk ? 'cmd' : undefined} style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title="{L.cmd}{cmdOk ? ' — clique para lançar da zona de comando' : ''}" disabled={T.trava}></button>{:else}<span class="ja-av" style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title={L.cmd}></span>{/if}{#if p.tax}<small>imposto +{p.tax}</small>{/if}{#if !(p.zona || !L.cmd)}<small>em campo</small>{/if}</div>
+      <button class="ja-fb" data-fundo={k} title="Escolher a imagem de fundo deste lugar{L.fundo ? ' (clique direito: tirar)' : ''}" disabled={T.trava}>◩<em> fundo</em></button></div>
+    <div class="ja-z cmd {p.zona && L.cmd ? '' : 'fora'}"><span class="ja-zr">♛<em> Comando</em></span>{#if L.ehEu}<button class="ja-av {cmdOk ? 'ok' : ''}" data-h={cmdOk ? 'cmd' : undefined} style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title="{L.cmd}{cmdOk ? ' — clique para lançar da zona de comando' : ''}" disabled={T.trava}></button>{:else}<span class="ja-av" style={L.ci ? `background-image:url('${L.ci[2]}')` : ''} title={L.cmd}></span>{/if}{#if p.tax}<small>imposto +{p.tax}</small>{/if}{#if !(p.zona || !L.cmd)}<small>em campo</small>{/if}</div>
     {@render zona('exi', 'Exílio', p.ex ?? 0, '')}
     {#snippet topo()}{#if L.topo}<small title="Você pode olhar a carta do topo do seu grimório a qualquer momento">topo: {L.topo}</small>{/if}{/snippet}
     {@render zona('gri', 'Grimório', p.lib, '', topo)}
@@ -143,10 +145,12 @@
 </div>{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<section class="ja n{n}" onclick={clique} oncontextmenu={direito}>
+<section class="ja n{n} {TC.on ? 'cheia' : ''} {TC.on && TC.reg ? 'comreg' : ''}" onclick={clique} oncontextmenu={direito}>
+  <div class="ja-topo"><div class="ja-fases">{#each FASES as [t, r]}<span class={fase === t ? 'on' : ''}>{r}</span>{/each}</div>
+    <span class="ja-tb">{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
   <div class="ja-mesa">{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
     {#if q}
-      <div class="ja-meio perg"><span class="c-k">Sua vez de decidir · turno {q.t}</span>
+      <div class="ja-meio perg"><span class="c-k">Sua vez · turno {q.t}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
         {#if atkIm}<img class="ja-evim" src={atkIm[1] || atkIm[0]} alt={q.x.n} data-zoom={atkIm[1]}>{/if}<p><b>{PERG[q.tipo] ? PERG[q.tipo](q) : q.tipo}</b></p>
         <div class="j-ops">
           {#if q.tipo === 'mulligan'}<button class="btn primary" data-b="0" disabled={T.trava}>Ficar com a mão</button><button class="btn" data-b="1" disabled={T.trava}>Mulligan</button>{/if}
@@ -167,7 +171,6 @@
         <div class="ja-palco">{#if imEv}<img class="ja-evim lanca" src={imEv[1] || imEv[0]} alt={nomeEv} data-zoom={imEv[1]}>{/if}</div><p>{@html txtLance(ev, quemDe(ev.k), eu)}</p>{@render ctl()}</div>{/if}
     {:else}<div class="ja-meio"><p>A partida vai começar.</p></div>{/if}
   </div></div>
-  <div class="ja-fases">{#each FASES as [t, r]}<span class={fase === t ? 'on' : ''}>{r}</span>{/each}</div>
   <div class="ja-mao">{#each maoIs as i, j}{@const ok = okMao.has(i) || (!!q && q.tipo === 'fundo')}<span class="ja-mc" style="--r:{(j - (maoIs.length - 1) / 2) * 3}deg">{@render jc(nomeDe(eu, i), { ok, h: ok ? 'm' + i : null, cls: 'mao', lac: lacs.has(i) })}</span>{/each}</div>
   {#if q}<RegCtl /><div class="ja-lado">{#if R0.length}<div class="ja-res"><span class="c-k">Desde a sua última decisão</span>{#if !RV.length}<ul><li class="note">Nenhum lance destes tipos ainda.</li></ul>{:else}{#each porJ as [k, es]}<div><b>{k === eu ? 'Você' : S.nomes[k] || ''}</b><ul>{#each es as e}<li><span class="vt {e.tp}">{TP[e.tp] || '•'}</span>{e.txt}</li>{/each}</ul></div>{/each}{/if}</div>{/if}<details class="ja-hist"><summary>Histórico</summary><ol class="ja-log">{#each logV as l}<li><span class="vt {l.tp}">{TP[l.tp] || '•'}</span><span>{l.txt}</span></li>{/each}</ol></details></div>{/if}
 </section>

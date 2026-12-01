@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.83.0 — 01/12/2026 · Mesa ao vivo em tela cheia, com menos texto
+Testes: check 0 erros · Vitest 793 passaram · prints em 1366×768 e 1920×1080 (pergunta, lance do oponente, registro aberto, sair e voltar).
+- Ao clicar em **Jogar você mesmo** (ou entrar na sala do X1) a partida ocupa a tela toda: o navegador entra em tela cheia e a mesa fica presa no tamanho da janela, sem rolar. Os botões do centro ficam sempre embaixo, no mesmo lugar, e a mão cresce com a tela.
+- Menos texto: contadores viram ícone + número (◆ terrenos livres/total, ⚔ criaturas·poder, carta na mão), as zonas viram ícones (▤ grimório, ✝ cemitério, ⊘ exílio, ♛ comando; o nome aparece ao parar o mouse), perguntas mais curtas e a mana disponível num selo grande (⚡).
+- O resumo e o histórico saem da frente: abrem no botão **☰ Registro**, numa gaveta. **✕ Sair da tela cheia** volta a mesa para dentro da página (e **⛶ Tela cheia** entra de novo).
+
 ## v0.82.2 — 01/12/2026 · Mesa ao vivo: a sua compra aparece no seu turno
 Testes: check 0 erros · Vitest 793 passaram · mesa-nova 7 --humano --x1: refeito igual, os dois PCs IGUAIS · 8 partidas com humano (4 e 2 jogadores, sementes 3/7/11/19): todo turno com compra, nenhuma compra fora do próprio turno.
 - O motor sempre comprou; a tela é que enganava. A Mesa ao vivo escondia o lance "Você compra 1", e um turno seu sem nenhuma pergunta (nada para jogar) sumia do registro: a compra dele aparecia no meio do turno do jogador seguinte.

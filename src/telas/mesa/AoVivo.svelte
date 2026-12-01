@@ -5,6 +5,7 @@
   import { S, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl } from '../../mesa/mesa.svelte';
   import Replay from './Replay.svelte';
   import Jogar from './Jogar.svelte';
+  import { entra } from './cheia.svelte';
   const ops = $derived(listaOps());
   const fmt = $derived(S.P.vivoFmt), vida = $derived(S.P.vivoVida), nO = $derived(fmt === '1' ? 1 : 3);
   const sel = $derived(vivoSel());
@@ -26,8 +27,8 @@
     {#each Array.from({ length: nO }, (_, k) => k) as k (fmt + k)}<label class="field">Oponente {k + 1} <select data-vop={k} onchange={(e) => acao({ tipo: 'vivoOp', k: { j: k, id: e.currentTarget.value } })}>{#each ops as o (o.id)}<option value={o.id} selected={sel[k] === o.id}>{o.nome}</option>{/each}</select></label>{/each}
     {#if nTro}<label class="field">Seu deck <select id="v-tro" onchange={(e) => acao({ tipo: 'vivoTrocas', k: e.currentTarget.value })}><option value="0" selected={!vivoComTrocas()}>Lista atual</option><option value="1" selected={vivoComTrocas()}>Com as {nTro} trocas marcadas</option></select></label>{/if}
     <button class="btn" id="v-sort" onclick={() => acao({ tipo: 'sortear' })}>Sortear oponentes</button>
-    <button class="btn" id="v-eu" disabled={S.euOff} title="Você decide mulligan, terreno, o que lançar, ataques, bloqueios e descartes; o resto o motor faz por você" onclick={() => acao({ tipo: 'eu' })}>{S.euTxt ?? (S.jgOn ? 'Recomeçar jogando' : 'Jogar você mesmo')}</button>
-    <button class="btn" id="v-x1" title="X1 contra um amigo, cada um no seu PC: cria um link de sala para mandar a ele" onclick={() => acao({ tipo: 'x1' })}>{sala ? 'Entrar na sala do amigo' : 'Jogar com amigo'}</button>
+    <button class="btn" id="v-eu" disabled={S.euOff} title="Você decide mulligan, terreno, o que lançar, ataques, bloqueios e descartes; o resto o motor faz por você" onclick={() => { entra(); acao({ tipo: 'eu' }); }}>{S.euTxt ?? (S.jgOn ? 'Recomeçar jogando' : 'Jogar você mesmo')}</button>
+    <button class="btn" id="v-x1" title="X1 contra um amigo, cada um no seu PC: cria um link de sala para mandar a ele" onclick={() => { if (sala) entra(); acao({ tipo: 'x1' }); }}>{sala ? 'Entrar na sala do amigo' : 'Jogar com amigo'}</button>
     <button class="btn primary" id="v-go" disabled={S.goOff} onclick={() => acao({ tipo: 'partida' })}>{S.goTxt ?? (S.jogo ? 'Jogar outra partida' : 'Jogar uma partida')}</button>
   </div>
 </section>
