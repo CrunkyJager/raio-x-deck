@@ -68,3 +68,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 ~19h v0.88.0: T61 parte 2 — analisar/montarTrocas/efetividade em etapas; rede 34 decks + 84 casos idêntica; revisão do lucas-b3.
 - 01/12 ~19h30 v0.89.0: T65 lotes 4–6; T65 no banco 60 / motor joga 43.
 - 01/12 ~20h v0.90.0: T64 (lucas-b3) nomes sem novo/velho/trad + base.json do CI em dia.
+- 01/12 ~18h45 v0.91.0: T65 lotes 7–9; T65 no banco 90 / motor joga 70.

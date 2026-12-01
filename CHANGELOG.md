@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.91.0 — 01/12/2026 · T65 lotes 7–9: mais 30 cartas populares
+Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 7: no banco 10 · motor joga 10. Snapshot da Lathril: Disciple of Freyalise (elfo) entra como sugestão de troca.
+- Lote 8: no banco 10 · motor joga 8 (falta Commander's Plate, Redirect Lightning).
+- Lote 9: no banco 10 · motor joga 9 (falta Bolt Bend; extorsão escrita como gatilho de conjurar pagando W/B).
+- **T65 até aqui: no banco 90 · motor joga 70.** Pedidos novos em `banco/pedidos-esquema.md` (alvoUnico, kw extorsao).
+
 ## v0.90.0 — 01/12/2026 · T64: nomes sem novo/velho/trad; base do CI em dia
 Testes: check 0 erros · Vitest 845 · hash das 10 partidas da Stangg igual antes/depois · lacunas --confere ok · mesa.mjs 7 --humano --x1 IGUAIS.
 - Arquivos: arena-nova → arena, worker-novo → worker, motor-novo-cobertura → cobertura.json, contagem-trad → contagem-antiga, lacunas-novo/partida-nova/mesa-nova → lacunas/partida/mesa.mjs, planejamento/motor-novo.md → motor.md (CI, CLAUDE.md, tsconfig e docs acompanham).
