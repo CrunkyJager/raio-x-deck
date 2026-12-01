@@ -1,0 +1,1 @@
+{"v":2,"n":"Sign in Blood","id":"c6207f6a-a624-4754-88f5-dbe700c841ff","oracleHash":"85823d4e","custo":{"p":["B","B"]},"vm":2,"ci":"B","cores":"B","tipos":["Sorcery"],"alvos":[{"f":"jogador"}],"fx":[{"op":"comprar","quem":{"alvo":0},"qtd":2},{"op":"perderVida","quem":{"alvo":0},"qtd":2}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-3.json"}}
