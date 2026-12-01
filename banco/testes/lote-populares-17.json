@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-17",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 17",
+ "casos": [
+  {
+   "carta": "Mentor of the Meek",
+   "situacao": "entra uma 1/1 sua e você paga {1}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Mayhem Devil",
+   "situacao": "um oponente sacrifica um Treasure",
+   "espera": "1 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Krosan Grip",
+   "situacao": "mira um artefato",
+   "espera": "ninguém responde (segundo dividido) e o artefato é destruído"
+  },
+  {
+   "carta": "Black Market",
+   "situacao": "com 3 marcadores, começa sua 1ª fase principal",
+   "espera": "adiciona BBB"
+  },
+  {
+   "carta": "Pyretic Ritual",
+   "situacao": "conjurada",
+   "espera": "RRR"
+  },
+  {
+   "carta": "Curse of Opulence",
+   "situacao": "encantando um oponente que é atacado",
+   "espera": "você cria um Gold"
+  },
+  {
+   "carta": "Sundering Eruption",
+   "situacao": "mira terreno do oponente",
+   "espera": "destrói; ele pode buscar básico virado; sem voar não bloqueia no turno"
+  },
+  {
+   "carta": "Fact or Fiction",
+   "situacao": "conjurada",
+   "espera": "olha 5, uma pilha na mão, a outra no cemitério"
+  },
+  {
+   "carta": "Changeling Outcast",
+   "situacao": "ataca",
+   "espera": "não pode ser bloqueada; tem todos os tipos de criatura"
+  },
+  {
+   "carta": "Chain Reaction",
+   "situacao": "5 criaturas no campo",
+   "espera": "5 de dano em cada criatura"
+  }
+ ]
+}
