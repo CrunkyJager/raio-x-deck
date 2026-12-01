@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.87.0 — 01/12/2026 · T65 lotes 1–3: cartas populares do EDHREC no banco
+Testes: valida 1905/0 · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- O banco só tinha as cartas dos 34 decks; carta básica muito jogada (Wood Elves e afins) ficava sem dado. A T65 entra em lotes de 10 pela fila das mais jogadas do EDHREC que faltam (`planejamento/t65-fila.md`: 1.737 fora do banco).
+- 30 cartas novas (Ancient Tomb, Urborg, Boseiju, Mana Drain, Mana Vault, Chrome Mox, Worldly Tutor, Cabal Coffers, Sensei's Divining Top, Animate Dead, Mox Diamond, Sylvan Library, Grand Abolisher…). **No banco 30 · motor joga 24.**
+- O motor ainda não faz: Mana Vault (não desvira), Mana Drain (mana na próxima fase principal), Gemstone Caverns (mão inicial), Animate Dead (anexar à devolvida), Sylvan Library (escolha por carta), Mox Diamond (substituição ao entrar). Pedidos em `banco/pedidos-esquema.md`.
+
 ## v0.86.0 — 01/12/2026 · T61: análise separada em cálculo × tela
 Testes: Vitest 845 · check 0 erros · snapshot da T60 (34 decks) idêntico · gabarito igual.
 - `src/analise/analise.ts` (1.724 linhas) virou a tela (408) + módulos de cálculo sem DOM: cartas, analisa, efeitos, sinergia, trocas, conceito, precos, edh, estado, tipos, html. Código movido sem mudar; o pouco estado que a tela muda (cotação, ideia, banco ligado) ficou em `estado.ts`, e "EDHREC chegou"/"metas do Montar" viraram ganchos que a tela liga.

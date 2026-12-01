@@ -64,3 +64,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 26/11 ~13h30 v0.45.0: custo "ou", reflexo, milagre, Role, reconfigurar, descer, exilada com este, preparar, ferida por esta, Ashiok, terço da vida, ninjutsu, prever, rondar, buscar no grimório do oponente. Ivora 75/75 e masmorras 83/83 inteiras. Edgar's Coffin consertado.
 - 26/11 v0.46.0: mana com escolha no custo (manaEsc): altares, Krark-Clan, Skirk, Phyrexian Tower, Gilded Goose, Steam-Kin, Simian. Inteiras 1371/1753.
 - 26/11 v0.46.1: Mesa ao vivo, 9 perguntas que saíam com nome interno ganharam texto em português.
+- 01/12 ~18h v0.87.0: T65 lotes 1–3 (adepto CARTAS-POPULARES): 30 cartas populares do EDHREC; no banco 30 / motor joga 24.
