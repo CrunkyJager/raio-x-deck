@@ -510,3 +510,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Thespian's Stage | "becomes a copy of target land, except it has this ability" | copiarPermanente com `mantemAtv: true` (hoje só `mantemGat`, desencadeadas) | |
 | Tibalt's Trickery | "Choose 1, 2, or 3 at random. Its controller mills … exiles until a nonland card with a different name … may cast it free" | `qtd: {aleatorio: [1,3]}` no moer + cavar `ateAchar` com `nomeDiferenteDe` e jogar grátis pelo controlador da anulada | |
 | Opposition Agent | "You control your opponents while they're searching their libraries … they exile each card they find" | est `controlaBuscaOponente` (busca do oponente vai ao exílio e você pode jogar) | |
+| Hydroelectric Specimen | "change the target of target instant or sorcery spell with a single target to this creature" | filtro de alvo `magica` com tipo e `alvoUnico`; trocarAlvos com `para: "este"` | |
+| Trouble in Pairs | "If an opponent would begin an extra turn, that player skips that turn instead" | subst `ev: "turnoExtra"` com `jog: "oponente"` e `muda.impedir` | |
+| Shizo, Death's Storehouse | "Target legendary creature gains fear until end of turn" | kw `medo` (702.36: só bloqueada por artefato criatura e/ou criatura preta) | |
