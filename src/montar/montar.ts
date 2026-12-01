@@ -49,7 +49,7 @@ function indice() {
   if (IX) return IX;
   // T49: sem o cards-db.js no index, a busca do Montar precisa de todas as cores; baixa uma vez e redesenha
   const tudo = temCores('WUBRG');
-  if (!tudo && !baixando) { baixando = true; carregarCores('WUBRG').then(() => { R.aplicaMyp && R.aplicaMyp(); IX = null; desenha(); }); }
+  if (!tudo && !baixando) { baixando = true; carregarCores('WUBRG').then(() => { R.aplicaMyp && R.aplicaMyp(); IX = null; desenha(); }, (e: Error) => { baixando = false; console.error(e); }); } // falhou: a próxima busca tenta de novo
   const F: Dic<number> = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i]));
   const pt: Dic<string[]> = {}; for (const [k, en] of Object.entries<string>(R.PTIDX || {})) (pt[en] = pt[en] || []).push(k);
   const ix: Item[] = Object.keys(DB.cards).map(n => { const e = DB.cards[n]; return { n, k: norm(n), pt: (pt[n] || []).join(' '), t: e[F.t], ci: e[F.ci], v: e[F.v], r: e[F.r] || 1e6, ban: !!e[F.ban] }; });

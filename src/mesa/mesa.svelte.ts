@@ -36,7 +36,7 @@ const dados = Promise.all([
 });
 let CORES: Promise<void> | null = null;
 /** antes de montar decks: os dados acima e as cartas de todas as cores (só na primeira vez que a Mesa joga) */
-const pronto = () => Promise.all([dados, CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); })]);
+const pronto = () => Promise.all([dados, CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); }).catch(e => { CORES = null; throw e; })]); // falhou: a próxima partida baixa de novo
 function achar(nome: string): any[] | null {
   if (ROWS) { const r = ROWS.get(norm(nome)); if (r) return r; }
   const k = window.RAIOX.lookupName(nome); if (!k) return null;

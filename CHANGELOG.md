@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.85.2 — 01/12/2026 · T60 parte 3: dado que não veio dá erro (T60 feita)
+Testes: Vitest 843 · check 0 erros · src/dados/porta.test.ts.
+- A porta dos dados devolvia {} calada quando faltava o sinergia-db (no node) ou quando um pedaço db/*.json não baixava, e as trocas mudavam sem aviso. Agora dá erro. No site: "Não consegui baixar as cartas (…). Clique em Analisar de novo."; o pedaço que falhou é baixado de novo na próxima vez (Análise, Montar e Mesa).
+- ferramentas/gabarito/mede.js passa a carregar o sinergia-db.js (resultado do gabarito igual).
+
 ## v0.85.1 — 01/12/2026 · T60 parte 2: cartas fortes fora do corte
 Testes: Vitest 839 (0 falhas conhecidas) · check 0 erros · 15 dos 34 decks mudaram as 3 primeiras trocas.
 - Vampiric/Demonic Tutor (Edgar), Teferi's Protection, Cyclonic Rift e Rhystic Study (slivers), Sol Ring e Arcane Signet saíam como troca. Causa: a triangulação (troca falta × sobra) não olhava a regra de "não sai" das outras trocas (tutor, combo, função no mínimo). Agora olha.

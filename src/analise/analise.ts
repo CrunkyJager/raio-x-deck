@@ -428,7 +428,7 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
   const text = $<HTMLInputElement>('#deck-in').value;
   // T49: baixa antes os pedaços do banco contidos na identidade das cartas coladas (e dos comandantes escolhidos)
   const ident = [...parseList(text).cards, ...(forcedCmd || [])].map(n => identidadeDe(n) || '').join('');
-  if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }); return; }
+  if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }, (e: Error) => { if (m) m.textContent = 'Não consegui baixar as cartas (' + e.message + '). Clique em Analisar de novo.'; }); return; }
   const A = analyze(text, forcedCmd);
   const out = $('#out');
   if (A.empty) { $('#go-msg').textContent = 'Não reconheci nenhuma carta.' + (A.unknown.length ? ' Exemplos do que não achei: ' + A.unknown.slice(0, 5).join(', ') : ''); return; }

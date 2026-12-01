@@ -8,8 +8,13 @@ export const bancoRaiox = () => w.CARD_DB || MEM;
 /** Papéis por carta escritos pela IA: {nome: {p: [...], ...}} (vazio se não carregado). */
 export const papeisIA = (): Record<string, any> => w.PAPEIS_IA || PAP;
 export const papelIA = (nome: string | null | undefined) => (nome && papeisIA()[nome]) || null;
-/** Sinergia por carta (S de 0 a 2,5 por tema). */
-export const sinergia = (): Record<string, any> => w.SINERGIA || SIN;
+/** Sinergia por carta (S de 0 a 2,5 por tema). Com o banco no global (scripts clássicos, node) e sem o sinergia-db.js, dá erro:
+ *  antes devolvia {} calado e as trocas mudavam sem aviso (auditoria 01/12). Sem global, vem dos pedaços (carregarCores). */
+export function sinergia(): Record<string, any> {
+  if (w.SINERGIA) return w.SINERGIA;
+  if (usaGlobal()) throw new Error('porta: sinergia-db.js não carregado (o CARD_DB está no global, a SINERGIA não)');
+  return SIN;
+}
 /** Preços do MYP Cards: {p: {nome: R$}, data}. */
 export const precosMyp = (): { p?: Record<string, number>; data?: string } | null => w.PRECOS_MYP || (IND ? { p: MYP, data: IND.data } : null);
 /** Decks de exemplo e oponentes do EDHREC: {nome: lista}. */
@@ -47,9 +52,9 @@ export async function carregarCores(ident: string): Promise<void> {
   const cores = chave(ident).replace('C', '').split('').filter(Boolean), ks: string[] = [];
   for (let m = 0; m < 1 << cores.length; m++) ks.push(chave(cores.filter((_, i) => m & (1 << i)).join('')));
   await Promise.all(ks.map(k => {
-    if (!feitos.has(k)) feitos.set(k, fetch(`db/${k}.json`).then(r => (r.ok ? r.json() : {})).then((p: Record<string, any>) => {
+    if (!feitos.has(k)) feitos.set(k, fetch(`db/${k}.json`).then(r => { if (!r.ok) throw new Error(`porta: db/${k}.json não veio (${r.status})`); return r.json(); }).then((p: Record<string, any>) => {
       for (const [n, e] of Object.entries(p)) { MEM.cards[n] = e.c; if (e.s) SIN[n] = e.s; if (e.i) PAP[n] = e.i; if (e.m != null) MYP[n] = e.m; }
-    }));
+    }).catch(e => { feitos.delete(k); throw e; })); // pedaço que falhou não fica marcado como baixado: a próxima chamada tenta de novo
     return feitos.get(k);
   }));
 }

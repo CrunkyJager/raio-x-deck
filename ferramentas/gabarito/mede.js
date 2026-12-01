@@ -8,7 +8,7 @@ const ctx = { console, document: { addEventListener: noop, dispatchEvent: noop, 
   localStorage: { getItem: () => null, setItem: noop }, location: { search: '', hash: '' }, fetch: () => Promise.reject(new Error('offline')),
   setTimeout, CustomEvent: function () {}, scrollTo: noop, scrollY: 0, requestAnimationFrame: noop, addEventListener: noop };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['cards-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, f))) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctx, { filename: f });
+for (const f of ['cards-db.js', 'sinergia-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, f))) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), ctx, { filename: f });
 // src/analise/analise.ts é módulo ES sem import (T43 d): o TypeScript tira os tipos (transpileModule), os export somem,
 // e o corpo é embrulhado aqui numa função que expõe as funções só na memória
 // T44: analise.ts importa o perfil do banco próprio (src/analise/banco.ts); o banco.ts entra antes no mesmo embrulho e
