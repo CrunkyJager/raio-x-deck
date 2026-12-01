@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-11",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 11",
+ "casos": [
+  {
+   "carta": "Return the Favor",
+   "situacao": "paga os dois modos: oponente conjurou um feitiço e ativou habilidade de alvo único",
+   "espera": "copia o feitiço com novos alvos e muda o alvo da habilidade"
+  },
+  {
+   "carta": "Displacer Kitten",
+   "situacao": "conjura mágica não-criatura com um Sol Ring virado",
+   "espera": "Sol Ring é exilado e volta desvirado"
+  },
+  {
+   "carta": "Laboratory Maniac",
+   "situacao": "compra com o grimório vazio",
+   "espera": "ganha o jogo em vez de comprar"
+  },
+  {
+   "carta": "Mindbreak Trap",
+   "situacao": "duas mágicas na pilha",
+   "espera": "as duas exiladas (não anuladas)"
+  },
+  {
+   "carta": "Springleaf Drum",
+   "situacao": "vira o tambor e uma criatura sua desvirada",
+   "espera": "1 mana de qualquer cor"
+  },
+  {
+   "carta": "Talon Gates of Madara",
+   "situacao": "paga 4 com ela na mão e mira criatura atacante",
+   "espera": "entra no campo e a criatura fica em fase"
+  },
+  {
+   "carta": "Maze of Ith",
+   "situacao": "vira mirando um atacante",
+   "espera": "atacante desvirado e não causa dano de combate"
+  },
+  {
+   "carta": "Basalt Monolith",
+   "situacao": "vira por 3 e paga 3 para desvirar",
+   "espera": "3 incolores e ele volta desvirado"
+  },
+  {
+   "carta": "Worn Powerstone",
+   "situacao": "entra",
+   "espera": "entra virado; depois dá 2 incolores"
+  },
+  {
+   "carta": "Saw in Half",
+   "situacao": "mira criatura 3/3 que morre",
+   "espera": "o controlador dela cria 2 fichas cópia (2/2 pela regra)"
+  }
+ ]
+}

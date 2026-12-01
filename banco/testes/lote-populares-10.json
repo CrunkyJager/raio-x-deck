@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-10",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 10",
+ "casos": [
+  {
+   "carta": "Veil of Summer",
+   "situacao": "oponente conjurou mágica azul neste turno",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Relic of Legends",
+   "situacao": "vira uma criatura lendária sua desvirada",
+   "espera": "1 mana de qualquer cor"
+  },
+  {
+   "carta": "Necropotence",
+   "situacao": "paga 1 de vida três vezes",
+   "espera": "3 cartas exiladas viradas para baixo; vão para a mão na sua etapa final"
+  },
+  {
+   "carta": "Wishclaw Talisman",
+   "situacao": "no seu turno: paga 1, vira, tira marcador",
+   "espera": "qualquer carta na mão; um oponente ganha o controle dele"
+  },
+  {
+   "carta": "Green Sun's Zenith",
+   "situacao": "X=3",
+   "espera": "criatura verde de VM até 3 no campo; o Zenith volta ao grimório"
+  },
+  {
+   "carta": "Pinnacle Monk",
+   "situacao": "entra com um feitiço no cemitério",
+   "espera": "o feitiço volta à mão; face de terreno entra virada a menos que pague 3 de vida"
+  },
+  {
+   "carta": "Burnished Hart",
+   "situacao": "paga 3 e sacrifica",
+   "espera": "até 2 terrenos básicos virados no campo"
+  },
+  {
+   "carta": "Strip Mine",
+   "situacao": "vira e sacrifica mirando terreno do oponente",
+   "espera": "destrói o terreno"
+  },
+  {
+   "carta": "Emergence Zone",
+   "situacao": "paga 1, vira e sacrifica no turno do oponente",
+   "espera": "pode conjurar feitiço como se tivesse lampejo até o fim do turno"
+  },
+  {
+   "carta": "Imperial Seal",
+   "situacao": "conjurada",
+   "espera": "carta escolhida no topo; perde 2"
+  }
+ ]
+}
