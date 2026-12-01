@@ -1,0 +1,328 @@
+// src/motor/fx/zonas.ts — biblioteca de efeitos: cartas mudando de zona: comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar… (CR 400, 701).
+// Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
+import { M } from '../nucleo';
+import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
+
+Object.assign(H, {
+  // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
+  comprar: {
+    qtd: q => qtdOk(q) || (ateOk(q) && Number.isInteger(q.ate)),
+    fx(e, f, ctx, ask) {
+      const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
+      const n = ateOk(f.qtd) ? js.map(j => ask(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
+      const pl = js.map((j, i) => n[i] > 0 ? M.planoCompra(e, j, n[i], ask) : null);   // dragar (702.52a): pergunta a todos antes de comprar
+      js.forEach((j, i) => { if (n[i] > 0) M.comprar(e, j, n[i], { plano: pl[i] }); });
+    },
+  },
+  // persistir (CR 702.79a): a carta que morreu (mesmo objeto no cemitério: ev.tsCem) volta ao campo do dono com um -1/-1
+  desaparecer: {                                                    // 702.63a (vanishing), só do gatilho da palavra-chave: tira um marcador de tempo; tirou o último, sacrifica
+    ok: () => false,
+    fx(e, f, ctx) {
+      const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo' || (ctx.lki.este && o.ts !== ctx.lki.este.ts) || !(o.marc.time > 0)) return;
+      o.marc.time--; M.log(e, o.n, 'perde um marcador de tempo (' + o.marc.time + ')');
+      if (o.marc.time === 0) M.mover(e, o.id, 'cemiterio', { sac: true });   // 701.21
+    },
+  },
+  persistir: {
+    ok: () => false,
+    fx(e, f, ctx, ask) {
+      const o = e.objs[ctx.este]; if (!o || o.zona !== 'cemiterio' || !ctx.ev || o.ts !== ctx.ev.tsCem) return;
+      M.aplicarEntrada(e, { ...M.decidirEntrada(e, o.id, o.dono, {}, ask), marc: { [f.marc || '-1/-1']: 1 } });   // imortal: marc '+1/+1'
+    },
+  },
+  // explorar (CR 701.44a): revela o topo; terreno vai para a mão; senão, +1/+1 na criatura e o controlador pode pôr a
+  // revelada no cemitério (senão fica no topo). A que saiu do campo ainda explora, sem marcador (701.44b). Uma por vez (701.44c).
+  explorar: {
+    fx(e, f, ctx, ask) {
+      const feitos = ctx.expl || (ctx.expl = new Map());           // o processo roda de novo a cada pergunta: quem já explorou não repete
+      const vezes = o => substsDe(e, 'explorar').reduce((m, { F, s }) => substSe(e, F, s) && substQuem(e, F, s, o) ? m * s.muda.mult : m, 1);   // 614.1a: "instead it explores, then it explores again" (Topography Tracker)
+      const lista = feitos.get(f) || (feitos.set(f, { ids: objsDe(e, f, ctx).flatMap(o => Array(vezes(o)).fill(o.id)), n: 0 }), feitos.get(f));
+      for (; lista.n < lista.ids.length; lista.n++) {
+        const o = e.objs[lista.ids[lista.n]], j = o.ctrl, g = e.jogs[j].zonas.grimorio, top = g[g.length - 1];
+        if (top === undefined) { if (o.zona === 'campo') M.porMarcadores(e, o, '+1/+1', 1); M.evento(e, { ev: 'explora', id: o.id, j }); continue; }   // grimório vazio: nada revelado, não é terreno
+        const t = e.objs[top];
+        if (M.temTipo(e, t, 'Land')) { M.mover(e, top, 'mao'); M.log(e, o.n, 'explora: terreno', t.n); M.evento(e, { ev: 'explora', id: o.id, j, terreno: true }); continue; }
+        const r = ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'explorarCemiterio', id: top });   // pergunta antes de mexer
+        if (o.zona === 'campo') M.porMarcadores(e, o, '+1/+1', 1);
+        if (r.a === 'sim') M.mover(e, top, 'cemiterio');
+        M.log(e, o.n, 'explora:', t.n, r.a === 'sim' ? '→ cemitério' : '(fica no topo)');
+        M.evento(e, { ev: 'explora', id: o.id, j, terreno: false });   // gatilho "sempre que uma criatura sua explora" (lote B); terreno: o que revelou (Nicanzil)
+      }
+    },
+  },
+  fasear: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) M.fasearFora(e, o.id); } },   // CR 702.26
+  // semRegenerar ("can't be regenerated", 701.15c: Terminate, Putrefy): o escudo de regeneração não vale
+  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (!M.temKw(e, o, 'indestrutivel') && !M.salvaDestruir(e, o, !!f.semRegenerar)) M.mover(e, o.id, 'cemiterio'); } },   // CR 701.8, 702.12b
+  regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a
+  // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
+  // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
+  exilar: {
+    campos: ['dura'],
+    ok: f => f.dura === undefined || f.dura === 'enquantoNoCampo',
+    fx(e, f, ctx) {
+      let F: any = null;
+      if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
+      const os = objsDe(e, f, ctx); for (const o of os) M.mover(e, o.id, 'exilio'); ctx.movidos = movidos(e, os.map(o => o.id));
+      if (F && os.length) (e.volta || (e.volta = [])).push({ id: F.id, ts: F.ts, ids: ctx.movidos.map(m => ({ id: m.id, ts: m.ts })) });
+      if (F) for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') e.objs[m.id].exPor = { id: F.id, ts: F.ts };   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
+    },
+  },
+  mover: {
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA'],   // anexarA: Aura posta no campo presa a quem bate (303.4f; Storm Herald)
+    qtd: q => qtdOk(q) || ateOk(q),
+    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
+    fx(e, f, ctx, ask) {
+      let ids;
+      // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
+      if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
+      // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
+      else if (f.de && f.em && typeof f.em === 'object' && Number.isInteger(f.em.alvo)) { const v = objsDe(e, f, ctx).map(o => o.id); ids = [...v, ...((ctx.alvos || [])[f.em.alvo] || []).map(a => a.o).filter(id => { const o = e.objs[id]; return o && !v.includes(id) && o.zona === f.de && (ctx.movidos || []).some(m => m.id === id && m.ts === o.ts); })]; }
+      else if (f.em !== undefined) ids = objsDe(e, f, ctx).map(o => o.id);
+      else {                                                        // "ponha N cartas da sua mão…" (Brainstorm)
+        const j = jogsDe(e, f, ctx)[0]; if (j === undefined) return;
+        const z = f.de || f.f.zona || 'mao';
+        const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);
+        const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
+        if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
+        else ids = escolherN(ask, j, 'escolherCarta', cand, nq, { podeMenos: ateOk(f.qtd), ctx: { op: 'mover', para: f.para } });
+      }
+      if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
+      // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
+      if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
+      ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
+      if (f.talvez) ctx.pagou = ids.length > 0;                     // "se fizer": pôr ao menos uma
+      // CR 303.4f: Aura posta no campo sem ser conjurada: quem a controla escolhe a que objeto prende (não mira); só o que o
+      // encantar dela permite e bate em anexarA (Storm Herald: "attached to creatures you control"); sem nenhum, fica onde está (303.4g)
+      const host = new Map<number, any>();
+      if (f.para === 'campo' && f.anexarA) ids = ids.filter(id => {
+        const o = e.objs[id], d = M.dadoDe(e, o), k = (d.kw || []).find(x => x.k === 'encantar'); if (!(d.sub || []).includes('Aura') || !k || !k.f) return false;
+        const j = f.sobControle === 'voce' ? ctx.voce : o.dono;
+        const cs = M.objetosQue(e, { zona: 'campo', ...f.anexarA }, { ...ctx, voce: j }).filter(t => M.bate(e, t, { ...k.f, zona: 'campo' }, { voce: j, este: id }));
+        if (!cs.length) return false;
+        const t = cs.length === 1 || !ask ? cs[0] : e.objs[ask(j, 'um', cs.map(c => ({ a: 'um', id: c.id })), { op: 'anexar', aura: o.n }).id];
+        host.set(id, t); return true;
+      });
+      const ent = f.para === 'campo' ? ids.map(id => M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: !!f.virada, ...(f.transformada ? { face: 0 } : {}) }, ask)) : [];
+      // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
+      const atk = f.atacando && e.turno.combate ? ent.map(p => M.escolherAtacado(e, p.ctrl, ask)) : [];
+      // posta no campo por esta habilidade (Kodama: "if it wasn't put onto the battlefield with this ability"): e.postoAgora
+      // vale durante a entrada (o gatilho de entrar olha na hora, 603.4); depois fica no objeto (id+ts)
+      if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; const h = host.get(p.id); if (h && h.zona === 'campo') p = { ...p, conc: { o: h.id, ts: h.ts } }; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o && h) o.concedida = false; if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k]) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)
+      else for (const id of ids) M.mover(e, id, f.para, { topo: !f.fundo, pos: f.posicao });
+      if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
+      if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exiled with this" (607.2a)
+      ctx.movidos = movidos(e, ids);
+    },
+  },
+  // "look at target player's hand" (Gitaxian Probe, Peek): só informação; o log da Mesa mostra as cartas a quem olhou
+  olharMao: {
+    fx(e, f, ctx) {
+      for (const j of jogsDe(e, f, ctx)) { const J = e.jogs[j]; M.log(e, e.jogs[ctx.voce].nome, 'olha a mão de', J.nome + ':', J.zonas.mao.map(id => e.objs[id].n).join(', ') || '(vazia)'); }
+    },
+  },
+  // CR 701.9: quem descarta escolhe; {ate:N|'qualquer'} = "descarte quantas quiser". As descartadas ficam lembradas
+  // (conta 'lembrados': "draw that many", Neheb, Path of the Pyromancer) e "se descartar" (se.pagou) = ao menos uma.
+  descartar: {
+    campos: ['aleatorio'],
+    ok: f => f.aleatorio === undefined || (f.aleatorio === true && !ateOk(f.qtd)),
+    qtd: q => q === undefined || typeof q === 'number' || q === 'maoInteira' || (ateOk(q) && q.ate !== 'X') || (!ateOk(q) && qtdOk(q) && !dadoOk(q)),   // contagem (Honden: uma por Santuário seu)
+    fx(e, f, ctx, ask) {
+      const por: any[] = [];
+      for (const j of jogsDe(e, f, ctx)) {
+        const mao = e.jogs[j].zonas.mao;
+        if (f.qtd === 'maoInteira') { por.push([j, mao.slice()]); continue; }
+        if (f.aleatorio) {                                          // CR 701.9b: ao acaso, com o RNG da partida
+          const l = mao.slice(); M.embaralhar(e, l); por.push([j, l.slice(0, Math.min(qtdDe(e, f.qtd, ctx), l.length))]); continue;
+        }
+        const ate = ateOk(f.qtd);
+        por.push([j, escolherN(ask, j, 'descartar', mao, Math.min(ate ? qtdDe(e, f.qtd, ctx) : qtdDe(e, f.qtd, ctx), mao.length), { podeMenos: ate, ctx: { op: 'descartar' } })]);
+      }
+      const feitas: any[] = [];
+      for (const [j, ids] of por) feitas.push(...M.descartar(e, j, ids, { ask, efeito: true }));
+      ctx.lembrados = feitas; ctx.pagou = feitas.length > 0; ctx.movidos = movidos(e, feitas);   // em 'anterior': as descartadas ("if you discarded a nonland card", conivir 701.50a)
+    },
+  },
+  revelarTopo: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio; const ids = g.slice(-q).reverse(); if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', ')); } } },   // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true)
+  moer: { fx(e, f, ctx) {   // CR 701.13. Depois de mover: 'moe' por carta {id, j} e o lote 'moeGrupo' {ids, n} ("uma ou mais", Scorchbeast)
+    const q = qtdDe(e, f.qtd, ctx), ids: any[] = [];
+    const mais = j => q > 0 ? substsDe(e, 'moer').reduce((n, { F, s }) => (s.jog === 'voce' ? j === F.ctrl : s.jog === 'oponente' ? j !== F.ctrl : true) ? n + s.muda.soma : n, 0) : 0;   // 614.1a: "mill that many plus four instead"
+    for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, qj = q + mais(j); for (let i = 0; i < qj && g.length; i++) { const id = g[g.length - 1]; M.mover(e, id, 'cemiterio'); if (e.objs[id].zona === 'cemiterio') ids.push(id); } }   // substituída para outra zona (Rest in Peace): não foi moída
+    ctx.movidos = movidos(e, ids);                                   // "put a card from among them" (Ripples of Undeath: f.lembrada)
+    if (M.evento && ids.length) { for (const id of ids) M.evento(e, { ev: 'moe', id, j: e.objs[id].dono }); M.evento(e, { ev: 'moeGrupo', ids, n: ids.length }); }
+  } },
+
+  // qtd 'tudo' = "sacrifica todas" (Living Death, sem escolha); {ate:N|'qualquer'} = "quantas quiser" (Scapeshift)
+  sacrificar: {                                                     // CR 701.21: quem sacrifica escolhe
+    campos: ['f', 'exceto'],
+    qtd: q => qtdOk(q) || q === 'tudo' || (ateOk(q) && q.ate !== 'X'),
+    // exceto: "sacrifica todas menos N" (Promise of Loyalty, Archfiend) ou "escolhe uma de cada tipo e sacrifica o resto"
+    // (porTipo: Ajani; cada escolhida vale para um tipo só). Quem sacrifica escolhe as que ficam (o agente: as de menos valor vão).
+    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && Number.isInteger(f.exceto.qtd) && f.qtd === undefined
+      && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every(t => typeof t === 'string')))),
+    fx(e, f, ctx, ask) {
+      const esc: any[] = [];
+      if (f.em !== undefined) {                                     // "sacrifique-o(s)": os objetos ditos, se ainda estão no campo sob o controle de quem resolve (701.21a)
+        for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && o.ctrl === ctx.voce) esc.push(o.id);
+        ctx.resultado = esc.length; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;
+      }
+      const ficam: number[] = [];
+      for (const j of jogsDe(e, f, ctx)) {
+        const cand = M.objetosQue(e, { ...(f.f || {}), ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).map(o => o.id);
+        if (f.exceto && f.exceto.porTipo) {
+          const fica = new Set<number>();
+          for (const t of f.exceto.porTipo) {
+            const ops = cand.filter(id => !fica.has(id) && M.temTipo(e, e.objs[id], t));
+            for (let n = 0; n < f.exceto.qtd && ops.length; n++) { const v = ops.filter(id => !fica.has(id)); if (!v.length) break; fica.add(escolherN(ask, j, 'manter', v, 1)[0]); }
+          }
+          esc.push(...cand.filter(id => !fica.has(id))); ficam.push(...fica);
+          continue;
+        }
+        if (f.exceto) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
+        if (f.qtd === 'tudo') { esc.push(...cand); continue; }
+        esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.min(qtdDe(e, f.qtd, ctx), cand.length), { podeMenos: ateOk(f.qtd) }));
+      }
+      // marcaFicam/votoContra (Promise of Loyalty): o marcador vai antes do sacrifício (é a mesma ação, mas a ordem não muda nada);
+      // "can't attack you … for as long as it has a vow counter": preso ao objeto (o mover zera o.voto), lido em combate.ts
+      if (f.exceto && f.exceto.marcaFicam) for (const id of ficam) { const o = e.objs[id]; M.porMarcadores(e, o, f.exceto.marcaFicam, 1); if (f.exceto.votoContra) o.voto = { marc: f.exceto.marcaFicam, js: [...((o.voto && o.voto.js) || []), ctx.voce] }; }
+      ctx.resultado = esc.length;                                   // "reveal … until X Zombies" (Empty the Laboratory)
+      if (f.talvez && !esc.length) ctx.pagou = false;               // "pode sacrificar" sem nada para sacrificar: não fez (Braids: perde 2)
+      if (esc.length && !ctx.sacFx) ctx.sacFx = { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª sacrificada do efeito (filtro tipoCartaEmComum, Braids)
+      for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });
+    },
+  },
+  embaralhar: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
+  buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
+    campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio'],
+    qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
+    ok: f => (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every(d => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
+    fx(e, f, ctx, ask) {
+      const plano: any[] = [];
+      for (const j of jogsDe(e, f, ctx)) {
+        const bloq = j === ctx.voce && M.procuraBloqueada(e, j);
+        if (bloq && !f.ouCemiterio) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
+        // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
+        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue;
+        // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
+        const cand = [...(bloq ? [] : M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono })),
+          ...(f.ouCemiterio ? M.objetosQue(e, { ...f.f, zona: 'cemiterio', dono: 'voce' }, { ...ctx, voce: dono }) : [])].map(o => o.id);
+        let pegou;
+        if (f.tipoTerrenoComum) {                                   // "that share a land type" (Myriad Landscape): as seguintes têm um tipo de terreno da 1ª
+          const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, j, 'buscar', cand, Math.min(1, n), { podeMenos: true });
+          const tt = p1.length ? (M.dadoDe(e, e.objs[p1[0]]).sub || []).filter(x => SUB_TERRENO.has(x)) : [];
+          pegou = p1.concat(p1.length ? escolherN(ask, j, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some(x => tt.includes(x))), n - 1, { podeMenos: true }) : []);
+        } else pegou = escolherN(ask, j, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: id => e.objs[id].n } : {}) });
+        if (f.destinos) {                                           // Cultivate: separa entre os destinos
+          let resto = pegou.slice();
+          for (const d of f.destinos) {
+            const vai = resto.length <= (d.qtd || 1) ? resto.slice() : escolherN(ask, j, 'destino', resto, d.qtd || 1, { ctx: { para: d.para } });
+            resto = resto.filter(id => !vai.includes(id));
+            for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
+          }
+        } else for (const id of pegou) plano.push({ id, j, para: f.para || 'mao', virada: !!f.virada });
+      }
+      const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
+      plano.forEach((p, k) => { if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
+      ctx.movidos = movidos(e, plano.map(p => p.id));
+    },
+  },
+  cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
+    talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
+    ok: f => {
+      const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
+      if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false;
+      if (f.umDeCada !== undefined && !(f.umDeCada === true && f.f && Array.isArray(f.f.sub) && f.f.sub.length > 1 && f.pega && ateOk(f.pega))) return false;
+      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => k !== 'f' && k !== 'qtd') : !qtdOk(f.olha) || f.olha === undefined) return false;
+      if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && Number.isInteger(f.pega.ate)))) return false;
+      if (f.destinos ? !f.destinos.every(d => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
+      if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
+      return f.sobControle === undefined || f.sobControle === 'voce';
+    },
+    fx(e, f, ctx, ask) {
+      const plano: any[] = [], resto: any[] = [];
+      let pegos = 0;
+      for (const j of jogsDe(e, f, ctx)) {
+        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j };
+        const bateEm = filt => new Set(M.objetosQue(e, { ...filt, zona: 'grimorio', dono: 'voce' }, c2).map(o => o.id));
+        let vistos;                                                 // do topo para baixo
+        if (f.ateAchar) {                                           // revela até achar qtd que batem (o grimório pode acabar antes)
+          const q = qtdDe(e, f.ateAchar.qtd, ctx), b = bateEm(f.ateAchar.f);
+          vistos = []; let ach = 0;
+          for (let i = g.length - 1; i >= 0 && ach < q; i--) { vistos.push(g[i]); if (b.has(g[i])) ach++; }
+        } else vistos = g.slice(-qtdDe(e, f.olha, ctx)).reverse();
+        if (!vistos.length) continue;
+        if (f.revelar) M.log(e, e.jogs[j].nome, 'revela', vistos.map(id => e.objs[id].n).join(', '));
+        const b = f.f ? bateEm(f.f) : null;
+        const cand = vistos.filter(id => !b || b.has(id));
+        let sobra = cand.slice();
+        const tira = ids => { sobra = sobra.filter(id => !ids.includes(id)); };
+        if (f.destinos) {                                           // Expressive Iteration: 1 na mão, 1 no exílio, o resto no fundo
+          for (const d of f.destinos) {
+            const vai = escolherN(ask, j, 'destino', sobra, Math.min(d.qtd || 1, sobra.length), { podeMenos: !!f.talvez, ctx: { para: d.para } });
+            tira(vai);
+            for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
+          }
+        } else if (f.pega !== 0) {
+          let vai;
+          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice();
+          else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate; vai = escolherN(ask, j, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: id => f.f.sub.filter(t => (M.dadoDe(e, e.objs[id]).sub || []).includes(t)) } : {}) }); }
+          tira(vai);
+          for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada });
+        }
+        const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id));
+        resto.push(...vistos.filter(id => !pegou.has(id)));
+      }
+      pegos = plano.length;
+      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f._entraMarc ? { marc: f._entraMarc } : {}) } : null);   // _entraMarc: "onto the battlefield with N counters" (614.1c)
+      plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
+      ctx.movidos = movidos(e, plano.map(p => p.id));
+      if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
+      if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
+      if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
+        const r = f.resto === 'grimorio' && !f.fundo ? resto.slice().reverse() : resto;
+        if (f.aleatorio) M.embaralhar(e, r);                        // "in a random order" (Thassa's Oracle)
+        for (const id of r) M.mover(e, id, f.resto, { topo: !f.fundo });
+      }
+      for (const p of plano) if (p.para === 'grimorio') { const g = e.jogs[p.j].zonas.grimorio, k = g.indexOf(p.id); if (k >= 0) { g.splice(k, 1); g.push(p.id); } }   // destino grimório = fica no topo (fim da lista), depois do resto ir ao fundo
+      ctx.resultado = pegos;
+    },
+  },
+  videncia: {                                                       // CR 701.22: olha N, põe qualquer número no fundo
+    fx(e, f, ctx, ask) {
+      const q = qtdDe(e, f.qtd, ctx);
+      const fundo: any[] = [];
+      for (const j of jogsDe(e, f, ctx)) {
+        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
+        fundo.push(...topo.filter(id => ask(j, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
+      }
+      for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
+    },
+  },
+  vigiar: {                                                         // CR 701.25: olha N, põe qualquer número no cemitério e o resto de volta no topo
+    fx(e, f, ctx, ask) {
+      const q = qtdDe(e, f.qtd, ctx);
+      for (const j of jogsDe(e, f, ctx)) {
+        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
+        const cem = topo.filter(id => ask(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
+        for (const id of cem) M.mover(e, id, 'cemiterio');            // o resto fica no topo, na mesma ordem (uma das que a regra deixa)
+        M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');
+      }
+    },
+  },
+  // esconderijo N (CR 702.75a): gatilho de entrar da palavra-chave (gatilhos.ts). Olha os N do topo, exila um virado
+  // para baixo ligado a esta permanente (exPor: "the exiled card" das outras habilidades dela, 607.2a → filtro
+  // exiladaPorEste) e o resto vai para o fundo em ordem aleatória. Só o gatilho que o motor cria.
+  esconder: {
+    ok: () => false,
+    fx(e, f, ctx, ask) {
+      const J = e.jogs[ctx.voce], g = J.zonas.grimorio, top = g.slice(Math.max(0, g.length - (f.qtd || 0))).reverse();
+      if (!top.length) return;
+      const [esc] = escolherN(ask, ctx.voce, 'escolherCarta', top, 1, { ctx: { op: 'esconder' } });   // pergunta antes de mexer
+      const F = e.objs[ctx.este], ts = (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? (F && F.ts);
+      const x = M.mover(e, esc, 'exilio'); x.exPor = { id: ctx.este, ts }; x.faceBaixo = true; x.olham = [ctx.voce];   // 702.75a: você pode olhar
+      const resto = top.filter(id => id !== esc); M.embaralhar(e, resto);
+      for (const id of resto) M.mover(e, id, 'grimorio', { topo: false });
+      M.log(e, J.nome, 'esconde 1 de', top.length);
+    },
+  },
+});

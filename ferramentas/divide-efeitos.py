@@ -39,6 +39,9 @@ nomes = []
 for l in resto:
     m = re.match(r'^(?:const|let|function|var) ([A-Za-z0-9_]+)', l)
     if m and m.group(1) not in ('H',): nomes.append(m.group(1))
+    # 'let a = 0, b = 0;' declara mais de um nome na mesma linha
+    if re.match(r'^(?:let|var) [A-Za-z0-9_]+ = [^,;(]+,', l):
+        nomes += re.findall(r', *([A-Za-z0-9_]+) =', l.split(';')[0])
 # SERVO (definido depois da tabela, só fabricar usa) vai para a família
 servo = [l for l in L[fim + 1:] if l.startswith('const SERVO')]
 usados_total = set()
