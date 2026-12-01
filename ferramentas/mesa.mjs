@@ -1,6 +1,6 @@
-// ferramentas/mesa-nova.mjs — T22: joga uma partida da Mesa ao vivo com o motor novo (src/mesa/arena-nova.ts) no node,
+// ferramentas/mesa.mjs — T22: joga uma partida da Mesa ao vivo com o motor novo (src/mesa/arena.ts) no node,
 // com os 4 decks de exemplo montados como a página monta (src/mesa/modelo.ts).
-// Uso: node ferramentas/mesa-nova.mjs [semente] [--log] [--humano] [--x1]   (--x1: T47, dois humanos em dois "PCs" com a mesma lista de escolhas)
+// Uso: node ferramentas/mesa.mjs [semente] [--log] [--humano] [--x1]   (--x1: T47, dois humanos em dois "PCs" com a mesma lista de escolhas)
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -15,13 +15,13 @@ const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.c
 const nomes = Object.keys(ctx.EXEMPLOS);
 const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 try {
-  const { arenaNova, novaSessao } = await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
+  const { rodarArena, novaSessao } = await srv.ssrLoadModule('/src/mesa/arena.ts');
   const { monta, parseLista } = await srv.ssrLoadModule('/src/mesa/modelo.ts');
   // os decks passam por JSON, como na mensagem para o Worker
   const Ds = JSON.parse(JSON.stringify(nomes.map(n => monta(parseLista(ctx.EXEMPLOS[n]), achar, null))));
   const cfg = { log: true, T: 20, vida: 40, nomes: ['Você', ...nomes.slice(1)] };
   let t = Date.now();
-  const r = arenaNova(Ds, seed, cfg); const tn = Date.now() - t;
+  const r = rodarArena(Ds, seed, cfg); const tn = Date.now() - t;
   const conta = R => { const c = {}; for (const l of R.log) c[l.tp] = (c[l.tp] || 0) + 1; return JSON.stringify(c); };
   console.log(`novo:  venc ${cfg.nomes[r.venc]} rodada ${r.turno} (${r.fim}) · ${r.quadros.length} quadros · ${tn} ms · ${conta(r)}`);
   const sem = r.lacs.map((L, k) => L.filter((x, i) => x && x[0].startsWith('fora') && Ds[k].base.includes(i)).length);

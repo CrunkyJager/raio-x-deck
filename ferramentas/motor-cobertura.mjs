@@ -3,7 +3,7 @@
 // achar o motivo, tira um campo de cada vez: o campo cuja falta faz o bloco passar é o que o motor não lê.
 // Estáticas, palavras-chave e substituições: o motor lê por nome solto no código, então conta como lido o modo/kw
 // que aparece entre aspas em src/motor (aproximação: aparecer não quer dizer que todo parâmetro é lido).
-// Uso: node ferramentas/motor-cobertura.mjs [--cartas] [--json saida.json] [--por-carta src/mesa/motor-novo-cobertura.json]
+// Uso: node ferramentas/motor-cobertura.mjs [--cartas] [--json saida.json] [--por-carta src/mesa/cobertura.json]
 //   sai a fila: cada motivo com quantas cartas do banco ele trava (e as cartas), do mais para o menos.
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';

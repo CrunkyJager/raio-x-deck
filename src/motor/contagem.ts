@@ -11,8 +11,8 @@
 // Os nomes velhos continuam entrando por traduzQtd() (o cartas-rx.js de reserva, até a T45, usa os nomes velhos);
 // o banco próprio (banco/cartas) já é escrito no formato novo e o esquema não aceita mais nome velho.
 import { M } from './nucleo';
-import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-trad';
-export { traduzQtd, NOMES_VELHOS, PROPS_VELHOS } from './contagem-trad';
+import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
+export { traduzQtd, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
 
 // o motor recebe a mesma qtd milhares de vezes: traduz uma vez só por objeto
 const CACHE = new WeakMap();

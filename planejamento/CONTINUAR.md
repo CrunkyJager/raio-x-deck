@@ -105,7 +105,7 @@ Atualizado em 30/11/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeir
 ## Próximo passo (antigo, manhã de 26/11)
 1. ~~Habilidades de mana com escolha~~ FEITO na v0.46.0. Era: Habilidades de mana com escolha que o motor ainda não paga (10, aparecem como `custoMana.*` na cobertura): sacrificar outra (altares, Krark-Clan, Gilded Goose), tirar marcador (Steam-Kin, Ramos), exilar da mão (Simian Spirit Guide). Não pôr no solver automático (sacrificaria sem querer): virar ação com pergunta.
 2. ~~`falta` da Ivora e masmorras~~ FEITO na v0.45.0 (sobra o verso Tecutlan).
-3. ~~Revisão de textos da Mesa~~ FEITO na v0.46.1 (9 perguntas sem título/rótulo). Era: Revisão de textos da Mesa (PERG/botões em `src/mesa/mesa-ui.js`, rotulo/TITULO em `src/mesa/arena-nova.ts`).
+3. ~~Revisão de textos da Mesa~~ FEITO na v0.46.1 (9 perguntas sem título/rótulo). Era: Revisão de textos da Mesa (PERG/botões em `src/mesa/mesa-ui.js`, rotulo/TITULO em `src/mesa/arena.ts`).
 4. T44 medida em lotes → T46 depois da autorização.
 
 ## Próximo passo (antigo, 25/11)
@@ -115,7 +115,7 @@ Atualizado em 30/11/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeir
 1. [FEITO em casa 25/11, ramo casa-ivora] Ivora 75/75 jogando: as 4 que faltam (motor, `src/motor/`), uma por commit, com teste. Pronto = motor-cobertura sem nenhuma carta do `ivora.txt` + uma partida no node com flashback, ciclar e Sangue no registro.
 2. Mecânica de masmorras: venture (4 masmorras: Lost Mine of Phandelver, Dungeon of the Mad Mage, Tomb of Annihilation, Undercity), completar masmorra, iniciativa (CR 725) e antecedente (Background, CR 702.124). IA escolhe o caminho com critério. Teste em que a ordem dos gatilhos (`ordemGatilho`) muda o resultado.
 3. Cartas de masmorras no banco (B) → **motor joga 81/81**.
-4. Revisão de textos da Mesa (Felipe 25/11: "revise o UI para ser entendível"): ler as strings em `src/mesa/mesa-ui.js` (PERG, botões) e `src/mesa/arena-nova.ts` (rotulo, TITULO) direto no código, sem print. Toda opção tem que dizer PARA ONDE vai ou O QUE acontece.
+4. Revisão de textos da Mesa (Felipe 25/11: "revise o UI para ser entendível"): ler as strings em `src/mesa/mesa-ui.js` (PERG, botões) e `src/mesa/arena.ts` (rotulo, TITULO) direto no código, sem print. Toda opção tem que dizer PARA ONDE vai ou O QUE acontece.
 5. T44 medida em lotes → T46 depois da autorização.
 
 ## Amanhã (trabalho, coordenador /raiox)

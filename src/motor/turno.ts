@@ -356,8 +356,8 @@ M.abe = e => {
     }
     if (dup) { e.perg = { j: e.objs[dup[0]].ctrl, tipo: 'lenda', ops: dup.map(id => ({ a: 'fica', id })), ctx: { ids: dup } }; return; }
     // comandante no cemitério/exílio desde a última checagem (CR 903.9a): o dono pode mandar ao comando
-    while (e.abeNovo.length) {
-      const id = e.abeNovo.shift(), o = e.objs[id];
+    while (e.entrouCemiterioOuExilio.length) {
+      const id = e.entrouCemiterioOuExilio.shift(), o = e.objs[id];
       if (o && o.cmd && (o.zona === 'cemiterio' || o.zona === 'exilio') && !e.jogs[o.dono].saiu) {
         e.perg = { j: o.dono, tipo: 'cmdZona', ops: [{ a: 'comando' }, { a: 'ficar' }], ctx: { id } };
         return;

@@ -20,7 +20,7 @@ const achar = n => { const k = IDX[norm(n)]; if (!k) return null; const e = DB.c
 const nomes = Object.keys(ctx.EXEMPLOS);
 const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 try {
-  const { arenaNova } = await srv.ssrLoadModule('/src/mesa/arena-nova.ts');
+  const { rodarArena } = await srv.ssrLoadModule('/src/mesa/arena.ts');
   const { M } = await srv.ssrLoadModule('/src/motor/index.ts');
   const { monta, parseLista } = await srv.ssrLoadModule('/src/mesa/modelo.ts');
   const Ds = JSON.parse(JSON.stringify(nomes.map(n => monta(parseLista(ctx.EXEMPLOS[n]), achar, null))));
@@ -57,7 +57,7 @@ try {
   const cfg = { log: true, T, vida: 100000, nomes };
   const t0 = Date.now();
   let r, erro = null;
-  try { r = arenaNova(Ds, seed, cfg); } catch (x) { erro = x; }
+  try { r = rodarArena(Ds, seed, cfg); } catch (x) { erro = x; }
   M.novoJogo = novoJogo; M.agenteBasico = agente; M.sair = sair; M.comprar = comprar;
   if (erro) { console.log('O MOTOR QUEBROU:', erro.stack); process.exitCode = 1; }
   else {

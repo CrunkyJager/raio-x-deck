@@ -1,13 +1,13 @@
 // src/mesa/simulada.ts — T49 passo 4: a Mesa SIMULADA (centenas de partidas) no motor novo.
 // Porte de motor/mesa.js (torneio, resumoArena, testaTrocas, variantes, estudo) e dos ajudantes de motor/engine.js
 // (rngDe, emb, dif, troca, CONC, encaixa). Mesmos resultados de formato. A partida vem de uma função de arena
-// passada por parâmetro; por padrão é a arenaNova em modo leve (sem fotos nem lances).
-// 'quem' matou vem da arenaNova leve (controlador do topo da pilha, senão o jogador da vez).
-import { arenaNova } from './arena-nova';
+// passada por parâmetro; por padrão é a rodarArena em modo leve (sem fotos nem lances).
+// 'quem' matou vem da rodarArena leve (controlador do topo da pilha, senão o jogador da vez).
+import { rodarArena } from './arena';
 
 export type Arena = (Ds: any[], seed: number, cfg: any) => any;
 export type Prog = ((fase: string, p: number) => void) | null | undefined;
-const ARENA_LEVE: Arena = (Ds, seed, cfg) => arenaNova(Ds, seed, { ...cfg, leve: true });
+const ARENA_LEVE: Arena = (Ds, seed, cfg) => rodarArena(Ds, seed, { ...cfg, leve: true });
 
 // ---------- ajudantes (motor/engine.js) ----------
 export function rngDe(a: number) {

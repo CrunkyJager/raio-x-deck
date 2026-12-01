@@ -1,8 +1,8 @@
-// src/motor/contagem-trad.ts — tradução dos nomes velhos de contagem para o formato único (ver contagem.ts).
+// src/motor/contagem-antiga.ts — tradução dos nomes velhos de contagem para o formato único (ver contagem.ts).
 // Sem import nenhum: o motor usa, e o script ferramentas/contagens-converte.mjs (node) também, para converter o banco.
 const A = (n: number) => ({ alvo: n });
 // nome velho → conta nova (alvo N vem do q.alvo; marc/cores vêm do q.de velho)
-export const TRAD: Record<string, (q: any) => any> = {
+export const CONVERSAO: Record<string, (q: any) => any> = {
   poderDoAlvo: q => ({ de: A(q.alvo || 0), o: 'poder' }),
   resistDoAlvo: q => ({ de: A(q.alvo || 0), o: 'resist' }),
   vmDoAlvo: q => ({ de: A(q.alvo || 0), o: 'vm' }),
@@ -69,7 +69,7 @@ export const PROP: Record<string, any> = {
   somaVm: { o: 'vm', junta: 'soma' }, maiorVm: { o: 'vm', junta: 'maior' }, cores: { o: 'cores', junta: 'diferentes' },
   nomesDiferentes: { o: 'nome', junta: 'diferentes' }, tiposDiferentes: { o: 'tipos', junta: 'diferentes' },
 };
-export const NOMES_VELHOS = Object.keys(TRAD);
+export const NOMES_VELHOS = Object.keys(CONVERSAO);
 export const PROPS_VELHOS = Object.keys(PROP);
 export const nova = c => !!c && typeof c === 'object' && 'de' in c;
 /** qtd velha → nova; o que não é contagem (número, 'X', {ate}, {dado}) volta igual. Nome desconhecido → erro. */
@@ -80,7 +80,7 @@ export function traduzQtd(q) {
   const { conta, alvo, de, prop, cond, sim, nao, ...resto } = q;
   let c;
   if (conta === 'se') c = { de: 'se', cond, ...(sim !== undefined ? { sim } : {}), ...(nao !== undefined ? { nao } : {}) };
-  else if (typeof conta === 'string') { const t = TRAD[conta]; if (!t) throw new Error('conta velha desconhecida: ' + conta); c = t(q); }
+  else if (typeof conta === 'string') { const t = CONVERSAO[conta]; if (!t) throw new Error('conta velha desconhecida: ' + conta); c = t(q); }
   else { if (prop && !PROP[prop]) throw new Error('prop velho desconhecido: ' + prop); c = { de: { f: conta }, ...(prop ? PROP[prop] : { o: 'quantos' }) }; }
   for (const k of Object.keys(c)) if (c[k] === undefined) delete c[k];
   return { conta: c, ...resto };

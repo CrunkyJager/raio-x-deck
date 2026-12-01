@@ -1,16 +1,16 @@
-// src/mesa/arena-nova.ts — T22 (Mesa ao vivo, beta): uma partida jogada pelo motor novo (src/motor) com as cartas do
+// src/mesa/arena.ts — T22 (Mesa ao vivo, beta): uma partida jogada pelo motor novo (src/motor) com as cartas do
 // banco próprio (banco/cartas), devolvida no MESMO formato da arena() do motor velho (motor/mesa.js): {venc, fim,
 // turno, ordem, P, log, quadros}. Assim a tela da Mesa ao vivo (src/telas/mesa/Replay.svelte) desenha as duas sem mudar.
 // O que muda é o registro: cada efeito que resolve, cada gatilho que dispara e cada P/R que as camadas mexem vira
 // um lance (tp 'efeito', 'gatilho', 'camada', 'habil'), lido do próprio estado (antes × depois), não do texto da carta.
 // Carta fora do banco próprio entra pela reserva (só o corpo: tipo, custo, P/R; terreno dá mana das cores) e leva o
-// selo ⓘ; carta do banco que o motor não joga inteira leva o selo com os motivos (motor-novo-cobertura.json, gerado
-// por `node ferramentas/motor-cobertura.mjs --por-carta src/mesa/motor-novo-cobertura.json`).
+// selo ⓘ; carta do banco que o motor não joga inteira leva o selo com os motivos (cobertura.json, gerado
+// por `node ferramentas/motor-cobertura.mjs --por-carta src/mesa/cobertura.json`).
 // Você joga (cfg.humano): mesma conversa do motor velho (pergunta → resposta → continua); a sessão fica viva no
 // Worker e continua de onde parou; desfazer ou outra partida refaz do zero com a mesma semente (dá o mesmo jogo).
 import { M } from '../motor/index';
 import { bancoProprio } from '../dados/cartas';
-import COB from './motor-novo-cobertura.json';
+import COB from './cobertura.json';
 
 const COBERTURA = COB as Record<string, string[]>;
 const LAC_RESERVA = 'fora do banco próprio: o motor novo só joga o corpo (tipo, custo, P/R, palavras-chave simples; terreno dá mana)';
@@ -75,7 +75,7 @@ export function reservaDe(m: any) {
 }
 
 // ---------- a partida ----------
-export function arenaNova(Ds: any[], seed: number, cfg: any = {}) {
+export function rodarArena(Ds: any[], seed: number, cfg: any = {}) {
   const S = novaSessao(Ds, seed, cfg);
   return S.rodar();
 }
@@ -289,18 +289,18 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     }
   }
   let resolvendo = 0;
-  const logVelho = M.log, execVelho = M.executar, eventoVelho = M.evento;
+  const logOriginal = M.log, executarOriginal = M.executar, eventoOriginal = M.evento;
   const gancho = () => {
     M.log = (ee: any, ...p: any[]) => { if (ee === e) lance(p); };
     // turno novo: o cabeçalho "Turno X de Fulano" sai já na 1ª etapa, antes da compra. Sem isso, um turno sem
     // nenhuma pergunta (nada a fazer) sumia do registro e a compra dele aparecia no turno do jogador seguinte.
-    M.evento = (ee: any, ev: any, ...r: any[]) => { if (ee === e && ev && ev.ev === 'fase' && e.turno.n !== ultTurno && !resolvendo) despeja(); return eventoVelho(ee, ev, ...r); };
+    M.evento = (ee: any, ev: any, ...r: any[]) => { if (ee === e && ev && ev.ev === 'fase' && e.turno.n !== ultTurno && !resolvendo) despeja(); return eventoOriginal(ee, ev, ...r); };
     M.executar = (ee: any, f: any, ctx: any, ask: any) => {
-      if (ee !== e) return execVelho(ee, f, ctx, ask);
+      if (ee !== e) return executarOriginal(ee, f, ctx, ask);
       despeja();
       resolvendo++;
       let ok = false;
-      try { const r = execVelho(ee, f, ctx, ask); ok = true; return r; }
+      try { const r = executarOriginal(ee, f, ctx, ask); ok = true; return r; }
       finally {
         resolvendo--;
         if (ok) {
@@ -317,7 +317,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     };
   };
-  const solta = () => { M.log = logVelho; M.executar = execVelho; M.evento = eventoVelho; };
+  const solta = () => { M.log = logOriginal; M.executar = executarOriginal; M.evento = eventoOriginal; };
 
   // ---------- o humano (k = HK): a mesma conversa do motor velho ----------
   let esc: any[] = HU ? (HU.esc || []).slice() : [], HI = 0, HD = HU ? HU.desde || 0 : 0, fotoPendente = false;
@@ -501,16 +501,16 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     };
     const quem: number[] = e.jogs.map(() => 0);
-    const perderVelho = M.perderVida;
+    const perderVidaOriginal = M.perderVida;
     M.perderVida = (ee: any, j: number, q: number) => {
       if (ee === e && q > 0) {
         const topo = e.pilha.length ? e.objs[e.pilha[e.pilha.length - 1]] : null;
         const k = topo && topo.ctrl != null ? topo.ctrl : e.turno.ativo;
         quem[j] = k !== j ? k + 1 : 0;   // 1-based como no motor velho (0 = ele mesmo / ninguém)
       }
-      return perderVelho(ee, j, q);
+      return perderVidaOriginal(ee, j, q);
     };
-    const logVelho = M.log;
+    const logOriginal = M.log;
     M.log = (ee: any, ...p: any[]) => {
       if (ee !== e || p[1] !== 'conjura') return;
       const j = idxJog(String(p[0])), i = j >= 0 ? nomeObj(String(p[2]), j) : -1;
@@ -522,7 +522,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
         if (rodada > TMAX) break;
         M.responder(e, ag(e, e.perg)); nota();
       }
-    } finally { M.log = logVelho; M.perderVida = perderVelho; }
+    } finally { M.log = logOriginal; M.perderVida = perderVidaOriginal; }
     if (rodada === 3 || rodada === 5) for (let j = 0; j < n; j++) st[j][rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
     if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
     else { const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'tempo'; }
