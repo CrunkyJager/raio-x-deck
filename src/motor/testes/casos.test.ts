@@ -154,6 +154,18 @@ caso('614.1c', 'Temple entra virado', () => {
   M.avancar(e); resp(e, o => o.a === 'terreno');
   ok(e.objs[e.campo[0]].virada);
 });
+caso('614.1c', 'Starting Town: entra desvirada no 1º, 2º e 3º turno SEU (conta voce/turnos); no 4º, virada', () => {
+  const vira = (turnos, ativo = 0) => {
+    const e = cena({ mao: [[0, 'Starting Town']] });
+    e.jogs[0].turnos = turnos;
+    if (ativo === 0) { M.avancar(e); resp(e, o => o.a === 'terreno'); }
+    else { e.turno.ativo = ativo; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'campo' }, { voce: 0, alvos: [[{ o: e.jogs[0].zonas.mao[0], ts: e.objs[e.jogs[0].zonas.mao[0]].ts }]], ilegal: {}, lki: {} }, () => 0); }
+    return e.objs[e.campo[0]].virada;
+  };
+  igual([vira(1), vira(3), vira(4), vira(2, 1)], [false, false, true, true], '1º/3º desvirada, 4º virada, turno de outro virada');
+  const e = cena(); e.turno.passo = 'limpeza'; e.turno.feito = true; e.jogs[0].turnos = 1; e.jogs[1].turnos = 1;
+  passarAte(e, 'principal1'); igual([e.turno.ativo, e.jogs[1].turnos, e.jogs[0].turnos], [1, 2, 1], 'o turno novo conta para quem começa');
+});
 caso('614.1c', 'Sacred Foundry: paga 2 de vida e entra desvirado; sem pagar, virado', () => {
   const e = cena({ mao: [[0, 'Sacred Foundry']] });
   M.avancar(e); resp(e, o => o.a === 'terreno');
