@@ -366,10 +366,10 @@ M.novoJogo = (decks, cfg: any = {}) => {
     e.jogs.push(j);
     for (const n of d.comandante || []) {
       const o = novoObj(e, n, i, 'comando'); o.cmd = true;             // CR 903.6: começa na zona de comando
-      j.cmd.push(o.id); j.imposto[o.id] = 0; j.zonas.comando.push(o.id);
+      j.cmd.push(o.id); j.imposto[o.id] = 0; j.zonas.comando.push(o.id);   // porta-ok: montagem do jogo (903.6)
       j.ci = uneCores(j.ci, M.carta(n).ci || '');                       // CR 903.4: identidade de cor
     }
-    for (const n of d.cartas) { const o = novoObj(e, n, i, 'grimorio'); j.zonas.grimorio.push(o.id); }
+    for (const n of d.cartas) { const o = novoObj(e, n, i, 'grimorio'); j.zonas.grimorio.push(o.id); }   // porta-ok: montagem do jogo (103.3)
     M.embaralhar(e, j.zonas.grimorio);                                  // CR 103.3
   });
   e.turno.primeiro = e.turno.ativo = Math.floor(M.aleat(e) * decks.length);   // CR 103.1
@@ -396,7 +396,7 @@ M.listaDe = (e, o) => o.zona === 'campo' ? e.campo : o.zona === 'pilha' ? e.pilh
 // controlador (714.3b, turno.ts) e marcador/proliferar com 'lore' passam por aqui. Sacrifício nas ABE (714.4).
 M.capitulos = d => { const k = (d.kw || []).find(x => x.k === 'capitulo'); return k ? k.n || 0 : 0; };
 M.porHistoria = (e, o, n) => {
-  const de = o.marc.lore || 0; o.marc.lore = de + n;
+  const de = o.marc.lore || 0; o.marc.lore = de + n;   // porta-ok: porHistoria: lore pela porta/ação de turno 714.3b
   M.evento(e, { ev: 'capitulo', id: o.id, ts: o.ts, de, para: de + n });
 };
 
@@ -571,14 +571,14 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (zDe === 'pilha' && o.exCusto) o.exCusto = null;
   if (tsPilha !== null && e.temp) for (const t of e.temp) for (const x of t.ids || []) if (x.id === o.id && x.ts === tsPilha && !t.sempre) x.ts = o.ts;
   if (zona === 'campo' && anim) o.anim = anim.map(a => ({ ...a, ts: o.ts, fim: null }));   // entra já mudada ("It's an enchantment. It's not a creature", Enduring Courage): antes dos gatilhos de entrar
-  if (zona === 'campo' && M.dadoDe(e, o).leal) o.marc.lealdade = M.dadoDe(e, o).leal;   // CR 306.5b: entra com a lealdade impressa
-  if (zona === 'campo') for (const x of M.dadoDe(e, o).kw || []) if (x.k === 'desaparecer' && Number.isInteger(x.n)) o.marc.time = (o.marc.time || 0) + x.n;   // 702.63a: entra com N marcadores de tempo   // CR 306.5b: entra com a lealdade impressa
+  if (zona === 'campo' && M.dadoDe(e, o).leal) M.porMarcadores(e, o, 'lealdade', M.dadoDe(e, o).leal);   // CR 306.5b: entra com a lealdade impressa
+  if (zona === 'campo') for (const x of M.dadoDe(e, o).kw || []) if (x.k === 'desaparecer' && Number.isInteger(x.n)) M.porMarcadores(e, o, 'time', x.n);   // 702.63a: entra com N marcadores de tempo   // CR 306.5b: entra com a lealdade impressa
   if (zona === 'campo' && M.ehClasse(M.dadoBase(e, o))) o.nivel = 1;                       // CR 716.2c: a Classe entra no nível 1
   const para = M.listaDe(e, o);
   if (zona === 'grimorio' && Number.isInteger(pos) && pos > 1) para.splice(Math.max(0, para.length - (pos - 1)), 0, id);   // "fourth from the top" (Lost to Legend): pos 4 = 3 cartas por cima
   else if (zona === 'grimorio' && !topo) para.unshift(id); else para.push(id);   // grimório: fim do array = topo
   if (sub && sub.exPor) o.exPor = sub.exPor;
-  if (sub && sub.marc) for (const m in sub.marc) o.marc[m] = (o.marc[m] || 0) + sub.marc[m];   // "exile-a com um marcador hit" (fica no exílio)
+  if (sub && sub.marc) for (const m in sub.marc) o.marc[m] = (o.marc[m] || 0) + sub.marc[m];   // "exile-a com um marcador hit" (fica no exílio) · porta-ok: carta no exílio com marcador (não é permanente)
   if (sub && sub.embaralhar) M.embaralhar(e, para);
   if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); }
   if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some(x => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"
@@ -603,7 +603,7 @@ M.porRegen = (e, o) => { const R = o.regen && o.regen.ts === o.ts && o.regen.t =
 M.regenera = (e, o) => {
   if (!o.regen || o.regen.ts !== o.ts || o.regen.t !== e.turno.n || o.regen.n <= 0) return false;
   o.regen = { ...o.regen, n: o.regen.n - 1 };
-  M.virarObj(e, o); o.dano = 0; o.mortal = false;
+  M.virarObj(e, o); o.dano = 0; o.mortal = false;   // porta-ok: sai do campo: novo objeto sem dano (400.7)
   const C = e.turno.combate;                                        // CR 506.4: o atacante que já foi bloqueado continua bloqueado
   if (C) { C.atk = C.atk.filter(a => a.id !== o.id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter(b => b.id !== o.id); }
   M.log(e, o.n, 'regenera');
@@ -615,7 +615,7 @@ M.regenera = (e, o) => {
 // controla escolhe; assim a Aura fica). Aura indestrutível: a substituição vale e a Aura fica (702.89a só manda destruí-la).
 M.umbra = (e, o) => {
   const A = M.anexosDe(e, o).find(x => M.temKw(e, x, 'armaduraUmbra')); if (!A) return false;
-  o.dano = 0; o.mortal = false;
+  o.dano = 0; o.mortal = false;   // porta-ok: regenerar tira o dano (701.19c)
   M.log(e, o.n, 'armadura de umbra: ' + A.n + ' é destruída no lugar');
   if (!M.temKw(e, A, 'indestrutivel')) M.mover(e, A.id, 'cemiterio');
   return true;
@@ -653,7 +653,7 @@ M.preparar = (e, o) => {
   o.preparada = true;
   const id = e.prox++;
   e.objs[id] = { id, n: o.n, dono: o.ctrl, ctrl: o.ctrl, zona: 'exilio', ts: ++e.ts, virada: false, dano: 0, marc: {}, doente: false, cmd: false, face: null, copiaPrep: { id: o.id, ts: o.ts } };
-  e.jogs[o.ctrl].zonas.exilio.push(id);
+  e.jogs[o.ctrl].zonas.exilio.push(id);   // porta-ok: objeto novo no exílio (preparar)
   M.log(e, o.n, 'fica preparada');
 };
 // soulbond (CR 702.95): o.par = {id, ts, ctrl} dos dois lados. Pareadas enquanto as duas estiverem no campo, forem
@@ -770,7 +770,7 @@ M.recalcCtrl = e => {
       const o = e.objs[id]; if (!o || o.zona !== 'campo' || o.ctrl0 === undefined) continue;
       const ult = e.ctrlEf.filter(c => c.id === id && c.ts === o.ts).pop(), novo = ult ? ult.j : o.ctrl0;
       if (novo === o.ctrl || e.jogs[novo].saiu) continue;
-      o.ctrl = novo; o.doente = true; mudou = true;
+      o.ctrl = novo; o.doente = true; mudou = true;   // porta-ok: camada 2 (613.1b)
       if ((M.dadoDe(e, o).kw || []).some(x => x.k === 'eco')) o.eco = true;   // 702.30a: "came under your control since your last upkeep" vale para troca de controle
       const C = e.turno.combate;
       if (C) { C.atk = C.atk.filter(a => a.id !== id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter(b => b.id !== id); }
@@ -959,7 +959,7 @@ M.ganharVida = (e, j, q) => {
     }
   }
   q = (q + soma) * mult;
-  e.jogs[j].vida += q;
+  e.jogs[j].vida += q;   // porta-ok: a porta de ganhar vida
   { const J = e.jogs[j]; if (q > 0) J.vgT = { t: e.turno.n, n: (J.vgT && J.vgT.t === e.turno.n ? J.vgT.n : 0) + q }; }   // "life you gained this turn"
   M.evento(e, { ev: 'ganhaVida', j, q });
   return q;
@@ -985,7 +985,7 @@ M.perderVida = (e, j, q, opc: any = {}) => {
     }
     q = (q + soma) * mult; if (!(q > 0)) return 0;
   }
-  const J = e.jogs[j]; J.vida -= q;
+  const J = e.jogs[j]; J.vida -= q;   // porta-ok: a porta de perder vida
   J.perdT = { t: e.turno.n, n: (J.perdT && J.perdT.t === e.turno.n ? J.perdT.n : 0) + q };   // "the life that player lost this turn"
   M.evento(e, { ev: 'perdeVida', j, q });
   M.subirVelocidade(e, j);
@@ -1745,7 +1745,7 @@ M.condicao = (e, se, ctx) => {
   if (se.nao !== undefined) { const { nao, ...resto } = se; return !M.condicao(e, nao, ctx) && M.condicao(e, resto, ctx); }   // "unless …" (Wayward Swordtooth: sem a bênção da cidade)
   for (const k in se) if (!COND_OK.has(k)) throw new Error('condição sem suporte no motor2: ' + k);
   if (se.existe) {
-    const f = { ...se.existe.f }; if (!f.ctrl && (f.zona || 'campo') === 'campo') f.ctrl = 'qualquer';
+    const f = { ...se.existe.f }; if (!f.ctrl && (f.zona || 'campo') === 'campo') f.ctrl = 'qualquer';   // porta-ok: filtro, não estado
     const n = M.objetosQue(e, f, ctx).length;
     const c = se.existe;
     if (c.min === undefined && c.max === undefined && c.igual === undefined ? n < 1 : !compara(n, c)) return false;

@@ -361,7 +361,7 @@ M.prepararDano = e => {
 // 510.1c–d: dano letal considerando o dano já marcado; toque mortífero → 1 basta (702.2c)
 const letal = (e, b, fonte) => kw(e, fonte, 'toqueMortifero') ? 1 : Math.max(0, M.resistencia(e, b) - b.dano);
 
-M.PROC.dano = (e, P, ask) => {
+M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
   const C = e.turno.combate, a = e.turno.ativo, golpes: any[] = [];   // {fonte, alvo:{o}|{jog}, q}
   // montar os golpes só lê o estado (510.1): um lote (mil Goblins atacando com o Coat of Arms = uma contagem, não mil)
   M.loteSo(() => {

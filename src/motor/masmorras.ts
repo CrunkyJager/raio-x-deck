@@ -12,7 +12,7 @@ M.temInfectar = kw => !!kw && kw.some(k => k.k === 'infectar');
 /** dano (já sem prevenção) num jogador: veneno com infectar; senão perde vida, se a vida pode mudar (119.7, 119.8) */
 M.danoJogador = (e, j, q, kw) => {
   const J = e.jogs[j];
-  if (M.temInfectar(kw)) { J.veneno = (J.veneno || 0) + q; M.log(e, J.nome, 'recebe', q, 'veneno (infectar)'); return; }
+  if (M.temInfectar(kw)) { M.marcadorJogador(e, j, 'poison', q); return; }   // 120.3b: infectar dá marcadores de veneno pela porta dos marcadores (122.1, 614.1: Melira)
   if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);
 };
 // marcador num jogador (op marcador com quem e sem em): 'poison' (nome do vocabulário, decisão do coordenador 25/11;
@@ -20,7 +20,7 @@ M.danoJogador = (e, j, q, kw) => {
 M.marcadorJogador = (e, j, tipo, q, tirar) => {
   const J = e.jogs[j]; if (!J || J.saiu || !(q > 0)) return;
   if (!tirar && M.qtdMarcadorJogador) { q = M.qtdMarcadorJogador(e, j, tipo === 'veneno' ? 'poison' : tipo, q); if (!(q > 0)) return; }   // 614.1 (Winding Constrictor)
-  if (tipo === 'poison' || tipo === 'veneno') { J.veneno = Math.max(0, (J.veneno || 0) + (tirar ? -q : q)); M.log(e, J.nome, tirar ? 'perde' : 'recebe', q, 'veneno'); }
+  if (tipo === 'poison' || tipo === 'veneno') { J.veneno = Math.max(0, (J.veneno || 0) + (tirar ? -q : q)); M.log(e, J.nome, tirar ? 'perde' : 'recebe', q, 'veneno'); }   // porta-ok: a porta dos marcadores de jogador
   else { const m = J.marc || (J.marc = {}); m[tipo] = Math.max(0, (m[tipo] || 0) + (tirar ? -q : q)); }
   if (!tirar && M.evento) M.evento(e, { ev: 'marcadorPosto', jog: j, t: tipo === 'veneno' ? 'poison' : tipo, n: q, j: e.agente ?? j });   // marcador em jogador (122.1): o gatilho sem 'quem' vê (All Will Be One)
 };
