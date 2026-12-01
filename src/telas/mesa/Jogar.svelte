@@ -99,7 +99,7 @@
       if (['prox', 'pula', 'desf', 'sai', 'motor'].includes(v)) { acao({ tipo: v }); return; }
       if (!q) return;
       if (v === 'todos' || v === 'atk' || v === 'nao') { acao({ tipo: v }); return; }
-      if (v.slice(0, 2) === 'eq') { acao({ tipo: 'resp', k: v }); return; }
+      if (['eq', 'mn', 'me'].includes(v.slice(0, 2))) { acao({ tipo: 'resp', k: v }); return; }
       acao({ tipo: 'resp', k: +v }); return;
     }
     if (!q) { const im = t.closest<HTMLElement>('[data-zoom]'); if (im) zoomCarta(im.dataset.zoom!, (im as HTMLImageElement).alt || im.dataset.n); return; }
@@ -158,7 +158,7 @@
         <div class="j-ops">
           {#if q.tipo === 'mulligan'}<button class="btn primary" data-b="0" disabled={T.trava}>Ficar com a mão</button><button class="btn" data-b="1" disabled={T.trava}>Mulligan</button>{/if}
           {#if q.tipo === 'terreno'}<button class="btn" data-b="-1" disabled={T.trava}>Não baixar terreno</button>{/if}
-          {#if q.tipo === 'lanca'}{@const mn = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'mn')}{#each q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'eq') as x}<button class="btn small" data-b={x.v} disabled={T.trava}>🗡 {x.n}</button>{/each}{#if mn.length}<div class="ja-alvos"><span class="c-k">Gerar mana (fica na reserva até o fim da etapa):</span>{#each mn as x}<button class="btn small" data-b={x.v} title="Vira a carta e põe a mana na sua reserva" disabled={T.trava}>⚡ {x.n}</button>{/each}</div>{/if}<button class="btn primary" data-b="-1" disabled={T.trava}>Passar ▶</button>{/if}
+          {#if q.tipo === 'lanca'}{@const mn = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'mn')}{@const me = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'me')}{#each q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'eq') as x}<button class="btn small" data-b={x.v} disabled={T.trava}>🗡 {x.n}</button>{/each}{#each me as x}<button class="btn small" data-b={x.v} title="Mana com custo ou escolha: não entra no pagamento automático" disabled={T.trava}>⚡ {x.n}</button>{/each}{#if mn.length}<details class="ja-mais"><summary class="c-k" title="Não precisa: ao clicar numa carta, a mana é paga sozinha">mais ▾</summary><div class="ja-alvos"><span class="c-k">Gerar mana à mão (fica na reserva até o fim da etapa):</span>{#each mn as x}<button class="btn small" data-b={x.v} title="Vira a carta e põe a mana na sua reserva" disabled={T.trava}>⚡ {x.n}</button>{/each}</div></details>{/if}<button class="btn primary" data-b="-1" disabled={T.trava}>Passar ▶</button>{/if}
           {#if q.tipo === 'equipar' || q.tipo === 'sacrificar'}<button class="btn" data-b="-1" disabled={T.trava}>Cancelar</button>{/if}
           {#if q.tipo === 'ataque'}<div class="ja-alvos"><span class="c-k">Atacar quem?</span>{#each q.alvos as a}<button class="btn small {a.v === T.alvo ? 'primary' : ''}" data-alvo={a.v} disabled={T.trava}>{a.n} ♥{a.vida}</button>{/each}</div><button class="btn small" data-b="todos" disabled={T.trava}>Todas as criaturas</button><button class="btn primary" data-b="atk" disabled={T.trava || !T.sel.size}>⚔ Atacar {alvoNome} com {T.sel.size}</button><button class="btn" data-b="nao" disabled={T.trava}>Não atacar</button>{/if}
           {#if q.tipo === 'bloqueio'}<button class="btn" data-b="-1" disabled={T.trava}>Não bloquear</button>{/if}

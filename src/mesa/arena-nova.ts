@@ -395,6 +395,10 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
         // (instantânea, habilidade, lampejo: CR 117.1a) ou para responder; só passa sozinha quando o único lance é mana.
         const temLance = p.ops.some((o: any) => o.a !== 'passar' && o.a !== 'mana' && o.a !== 'manaEsc');
         if (!minha && !responde && !temLance && !M.somaMana(J.reserva)) return passar;
+        // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
+        // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
+        // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).
+        if (e.pilha.length && !responde) return passar;
         const ops: any[] = [];
         // gerar mana a qualquer momento em que você tem prioridade (CR 605.3a), mesmo sem nada para pagar: vira o
         // terreno/artefato e a mana fica na reserva até o fim da etapa (106.4)
