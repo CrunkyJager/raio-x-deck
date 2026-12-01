@@ -1796,6 +1796,10 @@
      "type": "boolean",
      "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle)"
     },
+    "combinar": {
+     "type": "boolean",
+     "description": "op mana com prod em lista: cada mana escolhe a sua cor (\"in any combination of {R} and/or {G}\", Grand Warlord Radha); sem ele as qtd saem todas numa cor só"
+    },
     "ficaNoTurno": {
      "type": "boolean",
      "description": "op mana: a mana não some entre passos e fases até o fim do turno (Birgi, Klauth)"

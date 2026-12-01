@@ -4441,6 +4441,22 @@ caso('106.6', "Klauth atacando: mana igual ao poder total dos atacantes, só par
   e.turno.passo = 'limpeza'; M.esvaziarReservas(e); igual(J.restrita.length, 0, 'some na limpeza');
 });
 
+caso('106.4', "Grand Warlord Radha: atacam 3 → 3 manas, cada uma R ou G à escolha (combinar), e ficam até o fim do turno", () => {
+  ok(M.carta('Grand Warlord Radha').gat.every(g => M.gatOk(g)), 'aceito');
+  const e = combate([[0, 'Grand Warlord Radha'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']], {});
+  const ids = ['Grand Warlord Radha', 'Grizzly Bears', 'Llanowar Elves'].map(n => objN(e, 0, n));
+  ate(e, 'atacar'); for (const o of ids) atacaCom(e, o); fecha(e, 'atacar');
+  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { const pr = x => x.turno.passo === 'principal2'; M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
+  const J = e.jogs[0], tot = (m: any) => Object.values<number>(m || {}).reduce((a, x) => a + x, 0);
+  igual(tot(J.reserva), 3, '3 atacantes = 3 manas, ainda na principal 2');
+  igual(J.reserva.R + J.reserva.G, 3, 'só R e G');
+  // escolha mista: G, R, G
+  const r = objN(e, 0, 'Grand Warlord Radha'), f = M.carta('Grand Warlord Radha').gat[0].fx[0], cores = ['G', 'R', 'G']; let i = 0;
+  J.reserva = M.zeroMana();
+  M.executar(e, { ...f, qtd: 3 }, { voce: 0, este: r.id, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => { const c = cores[i++]; return ops.find(o => o.v === c) || ops[0]; });
+  igual([J.reserva.R, J.reserva.G], [1, 2], 'uma R e duas G');
+});
+
 caso('122.1', "Wave Goodbye: volta para a mão cada criatura sem marcador +1/+1 (a com marcador fica; com outro marcador, volta)", () => {
   ok(M.fxSuportado(M.carta('Wave Goodbye').fx), 'aceito');
   const e = cena({ campo: [...terras(4, 'Island'), [0, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Serra Angel']], mao: [[0, 'Wave Goodbye']] });

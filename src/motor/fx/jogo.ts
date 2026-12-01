@@ -68,16 +68,16 @@ Object.assign(H, {
       M.log(e, P.n, 'anulada pelo resguardo'); M.anular(e, P.id);
     },
   },
-  // mana na resolução (CR 106.3, fora de habilidade de mana: Path of the Pyromancer, Neheb, Birgi). prod com várias
-  // cores = uma delas, à escolha; ficaNoTurno: não esvazia entre etapas e fases até o fim do turno (Neheb, Birgi)
+  // mana na resolução (CR 106.3: Neheb, Birgi). prod em lista = uma cor à escolha (combinar: cada mana a sua, Radha); ficaNoTurno: até o fim do turno
   mana: {
-    campos: ['prod', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
+    campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
     ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e, f, ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
-      const J = e.jogs[ctx.voce];
+      const vs = f.combinar && cs.length > 1 ? [...Array(q)].map(() => ask(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v) : 0;
+      const J = e.jogs[ctx.voce]; if (vs) { for (const v of vs) H.mana.fx(e, { ...f, combinar: false, prod: [v], qtd: 1 }, ctx, ask); return; }
       if (f.prod.cadaCor) { for (const c of cs) J.reserva[c] += q; M.log(e, J.nome, 'recebe', cs.map(c => c.repeat(q)).join('')); return; }   // uma de cada cor
       const c = cs.length === 1 ? cs[0] : ask(ctx.voce, 'escolha', cs.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno

@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.84.3 — 01/12/2026 · Grand Warlord Radha no banco (mana ao atacar)
+Testes: Vitest 798 (caso 106.4: 3 atacantes = 3 manas R/G, escolha mista G-R-G = 1 R + 2 G, mana ainda na principal 2) · tamanho do motor ok · check sem erro novo (3059 antigos) · partida-nova Stangg 200 5 erros 0 · deck Radha do Felipe: 100/100 no banco, 20 partidas, 0 erros, gatilho disparou 259 vezes.
+- Ficha da Grand Warlord Radha: ímpeto + "sempre que uma ou mais criaturas suas atacam, adiciona essa quantidade de mana em qualquer combinação de R e/ou G; não some até o fim do turno".
+- Esquema: campo `combinar` no efeito de mana (cada mana escolhe a sua cor). Antes, prod com várias cores dava todas numa cor só.
+
 ## v0.84.2 — 01/12/2026 · Mesa mostra e manda as cartas fora do banco
 Testes: Vitest src/mesa 6/6 (faltas.test.ts) · vite build ok · navegador: deck Radha + Strong Back + 98 terrenos → aviso "98 de 100 cartas jogam completas", Radha fora do banco, Strong Back com parte faltando, as duas enviadas (PATCH faltas/<nome>).
 - Felipe: "se a pessoa carregou o deck no site já não dá para ver quais tem e quais não tem?". A Mesa ao vivo diz, ao carregar o deck, quantas cartas jogam completas e lista as que estão fora do banco (só o básico) ou com parte do texto que o motor não faz.
