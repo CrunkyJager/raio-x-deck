@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.119.0 — 02/12/2026 · T65 lotes 61–63: mais 30 cartas populares
+Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5 igual à v0.118.0 (2,0/44/22/32, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
+- Lote 61: no banco 10 · motor joga 7. Lote 62: 10 · 6. Lote 63: 10 · 5. **T65 até aqui: no banco 630 · motor joga 455.**
+
 ## v0.118.0 — 02/12/2026 · Deck Stangg do Felipe completo no banco
 Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 · 20 partidas: 0 erros.
 - Lote 4: **deck Stangg do Felipe: no banco 38/38 · motor joga 34/38.** Com falta (4): Beamtown Beatstick (dano a batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (total exato 4), Strong Back (redução de custo de Aura mirando a encantada).
