@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-49",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 49",
+ "casos": [
+  {
+   "carta": "Exploration Broodship",
+   "situacao": "com 3 marcadores de carga; com 8",
+   "espera": "terreno extra; com 8, criatura 4/4 voadora e conjura permanente do cemitério uma vez por turno"
+  },
+  {
+   "carta": "Shatterskull Smashing",
+   "situacao": "X=6 em duas criaturas",
+   "espera": "12 de dano dividido; a face terreno entra virada sem pagar 3 de vida"
+  },
+  {
+   "carta": "Echoes of Eternity",
+   "situacao": "você conjura um Eldrazi incolor",
+   "espera": "copia a mágica (vira ficha); gatilhos de incolores disparam duas vezes"
+  },
+  {
+   "carta": "Reverberate",
+   "situacao": "mira mágica instantânea na pilha",
+   "espera": "copia com novos alvos"
+  },
+  {
+   "carta": "No Mercy",
+   "situacao": "criatura de oponente causa dano a você",
+   "espera": "ela é destruída"
+  },
+  {
+   "carta": "Fake Your Own Death",
+   "situacao": "sua criatura morre no turno",
+   "espera": "volta virada e você cria Treasure"
+  },
+  {
+   "carta": "Feign Death",
+   "situacao": "sua criatura morre no turno",
+   "espera": "volta virada com +1/+1"
+  },
+  {
+   "carta": "Fling",
+   "situacao": "sacrifica criatura de poder 5",
+   "espera": "5 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Comet Storm",
+   "situacao": "X=3 com chute 2 vezes",
+   "espera": "3 de dano em cada um de 3 alvos"
+  },
+  {
+   "carta": "Secluded Steppe",
+   "situacao": "jogada; ou ciclada por {W}",
+   "espera": "entra virada e dá {W}; ciclar compra"
+  }
+ ]
+}

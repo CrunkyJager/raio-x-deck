@@ -1,0 +1,1 @@
+{"v":2,"n":"No Mercy","id":"b9538d53-480b-481a-abbf-83ab17e1a45b","oracleHash":"1425b798","custo":{"g":2,"p":["B","B"]},"vm":4,"ci":"B","cores":"B","tipos":["Enchantment"],"gat":[{"ev":"dano","quem":{"tipo":["Creature"]},"aJogador":true,"jog":"voce","fx":[{"op":"destruir","em":"doEvento"}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-49.json"}}
