@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
+**Estado:** pedaços 9 e 10 feitos (commits ad08dd1 e 3208a5d, push ok). TS7 (`tsc -p src/motor --noImplicitAny`) 3.134 → 2.706. Próximo: pedaço 11 (fx/permanentes.ts 100, efeitos.ts 97, mana.ts 73 TS7); depois dele, avisar o FARSEER (pedaços 9–11). agentes.ts e combate.ts estão no teto de linhas do tamanho.test.ts.
+- Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- Pedaço 10: tabela H dos efeitos com tipo (Manipulador em tipos.ts: campos, qtd, ok, talvezDentro, fx); cada fx/*.ts fecha com `satisfies Record<string, Manipulador>`, então os parâmetros dos efeitos ganham tipo sem anotar um por um. Os efeitos de conjurar que marcam etapa() recebem ask: Responder; as outras chamadas a ask que podem ser nulas ganharam `ask!(` (só tipo, o JS não muda). TS7 2.860 → 2.706. Testes: check 0 · Vitest 898/1 · partida Stangg 200 5 igual à base.
+- Próximo (pedaço 11): o arquivo com mais TS7 fora dos testes (fx/permanentes.ts, efeitos.ts, mana.ts).
+
 ## v0.113.0 — 01/12/2026 · Motor: gatilho de nível de Classe e delve × alvos consertados
 Testes: vitest 866/33 no ramo (um caso novo por conserto, cada um falha sem ele) · tsc e check 0 erros · partida Stangg 200 5 igual à base (erros 0).
 - Classe com gatilhos só nos níveis (Cleric Class, Wizard Class): o M.gatilhoDe quebrava porque a carta impressa não tem `gat`. Agora o pendente leva o texto do gatilho (CR 716.2b). Achado pelo T65 no lote 47; conferir as sementes 7/10/13 do lote 47 de novo.
@@ -132,11 +138,6 @@ Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote
 - Lote 14: no banco 10 · motor joga 9 (falta Torment of Hailfire: repetir X com escolha).
 - Lote 15: no banco 10 · motor joga 9 (trava Starting Town: o motor não conta {de:'voce', o:'turnos'}; Into the Flood Maw: o motor ignora o tipo de presente 'peixeVirado').
 - **T65 até aqui: no banco 150 · motor joga 112.** Pedidos novos em `banco/pedidos-esquema.md` (2 são do motor).
-
-## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
-- Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
-- Pedaço 10: tabela H dos efeitos com tipo (Manipulador em tipos.ts: campos, qtd, ok, talvezDentro, fx); cada fx/*.ts fecha com `satisfies Record<string, Manipulador>`, então os parâmetros dos efeitos ganham tipo sem anotar um por um. Os efeitos de conjurar que marcam etapa() recebem ask: Responder; as outras chamadas a ask que podem ser nulas ganharam `ask!(` (só tipo, o JS não muda). TS7 2.860 → 2.706. Testes: check 0 · Vitest 898/1 · partida Stangg 200 5 igual à base.
-- Próximo (pedaço 11): o arquivo com mais TS7 fora dos testes (fx/permanentes.ts, efeitos.ts, mana.ts).
 
 ## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
 Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
