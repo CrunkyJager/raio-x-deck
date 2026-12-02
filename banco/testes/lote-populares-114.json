@@ -1,0 +1,83 @@
+{
+ "bloco": "lote-populares-114",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 114",
+ "casos": [
+  {
+   "carta": "Jace, Unraveler of Secrets",
+   "situacao": "+1",
+   "espera": "vidência 1 e compra 1"
+  },
+  {
+   "carta": "Jace, Unraveler of Secrets",
+   "situacao": "−8, oponente conjura a 1ª mágica do turno",
+   "espera": "a mágica é anulada"
+  },
+  {
+   "carta": "Jace, Memory Adept",
+   "situacao": "0",
+   "espera": "o jogador alvo moe 10"
+  },
+  {
+   "carta": "Changing Loyalty",
+   "situacao": "criatura encantada morre",
+   "espera": "volta ao campo sob seu controle"
+  },
+  {
+   "carta": "Garruk Wildspeaker",
+   "situacao": "−4",
+   "espera": "suas criaturas +3/+3 e atropelar até o fim do turno"
+  },
+  {
+   "carta": "Garruk Wildspeaker",
+   "situacao": "−1",
+   "espera": "ficha Fera 3/3"
+  },
+  {
+   "carta": "Sorin, Vengeful Bloodlord",
+   "situacao": "no seu turno",
+   "espera": "suas criaturas e planeswalkers têm vínculo com a vida"
+  },
+  {
+   "carta": "Sarkhan, Fireblood",
+   "situacao": "+1 mana",
+   "espera": "duas manas de qualquer cor só para Dragões"
+  },
+  {
+   "carta": "Sarkhan, Fireblood",
+   "situacao": "−7",
+   "espera": "quatro fichas Dragão 5/5 voadoras"
+  },
+  {
+   "carta": "Tasha, the Witch Queen",
+   "situacao": "você conjura mágica que não é sua",
+   "espera": "ficha Demônio 3/3"
+  },
+  {
+   "carta": "Tasha, the Witch Queen",
+   "situacao": "−3",
+   "espera": "conjura de graça uma carta exilada com marcador de página"
+  },
+  {
+   "carta": "Restless Prairie",
+   "situacao": "animada ataca",
+   "espera": "suas outras criaturas +1/+1 até o fim do turno"
+  },
+  {
+   "carta": "Hidden Courtyard",
+   "situacao": "{4}{W}, {T}, sacrificar",
+   "espera": "descobrir 4"
+  },
+  {
+   "carta": "Chandra, Acolyte of Flame",
+   "situacao": "0 (fichas)",
+   "espera": "duas Elementais 1/1 com pressa, sacrificadas na próxima etapa final"
+  },
+  {
+   "carta": "Chandra, Acolyte of Flame",
+   "situacao": "−2",
+   "espera": "conjura instantânea/feitiço de VM ≤ 3 do cemitério; vai para o exílio depois"
+  }
+ ]
+}
