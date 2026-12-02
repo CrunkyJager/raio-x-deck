@@ -1,0 +1,68 @@
+{
+ "bloco": "lote-populares-118",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 118",
+ "casos": [
+  {
+   "carta": "Combine Chrysalis",
+   "situacao": "{2}{G}{U}, {T}, sacrificar ficha",
+   "espera": "ficha Fera 4/4, só como feitiço"
+  },
+  {
+   "carta": "Bone Sabres",
+   "situacao": "equipada ataca",
+   "espera": "4 marcadores +1/+1 nela"
+  },
+  {
+   "carta": "Okina, Temple to the Grandfathers",
+   "situacao": "{G}, {T}",
+   "espera": "criatura lendária alvo +1/+1 até o fim do turno"
+  },
+  {
+   "carta": "Rockface Village",
+   "situacao": "{T} pela mana vermelha",
+   "espera": "{R} só para mágica de criatura"
+  },
+  {
+   "carta": "Cruel Ultimatum",
+   "situacao": "conjura",
+   "espera": "oponente sacrifica 1, descarta 3, perde 5; você volta criatura, compra 3, ganha 5"
+  },
+  {
+   "carta": "Fractal Harness",
+   "situacao": "entra com X=3",
+   "espera": "ficha Fractal 0/0 com 3 marcadores, equipada"
+  },
+  {
+   "carta": "Fractal Harness",
+   "situacao": "equipada ataca com 3 marcadores",
+   "espera": "fica com 6"
+  },
+  {
+   "carta": "Emrakul, the Exigent Doom",
+   "situacao": "conjura",
+   "espera": "desvira seus terrenos"
+  },
+  {
+   "carta": "Nicol Bolas, God-Pharaoh",
+   "situacao": "+1",
+   "espera": "cada oponente exila 2 cartas da mão"
+  },
+  {
+   "carta": "Nicol Bolas, God-Pharaoh",
+   "situacao": "−12",
+   "espera": "exila todo permanente não-terreno dos oponentes"
+  },
+  {
+   "carta": "Blazing Sunsteel",
+   "situacao": "equipada leva 3 de dano",
+   "espera": "ela causa 3 a qualquer alvo"
+  },
+  {
+   "carta": "The Misty Mountains Cold",
+   "situacao": "capítulo com 3 Tesouros",
+   "espera": "cria o 4º, sacrifica a Saga e cria Dragão 6/6 voador"
+  }
+ ]
+}
