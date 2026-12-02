@@ -11,6 +11,7 @@ import './fx/conjurar';
 import './fx/permanentes';
 import './fx/temporario';
 import './fx/animar';
+import './fx/copia';
 import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';

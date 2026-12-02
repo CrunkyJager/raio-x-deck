@@ -1964,6 +1964,53 @@
     "tiraTudo": {
      "type": "boolean",
      "description": "animar: perde todas as habilidades (613.1f; Oko +1). O que for dado depois (timestamp maior) volta"
+    },
+    "maisTipos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "copiarPermanente (707.9b): tipos de carta a mais (\"it's an artifact in addition to its other types\", Saheeli −2)"
+    },
+    "maisSub": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "copiarPermanente (707.9b): subtipos a mais"
+    },
+    "soTipos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "copiarPermanente/ficha cópia (707.9b): os tipos de carta passam a ser só estes (\"it's a Vehicle artifact … and loses all other card types\", Imposter Mech)"
+    },
+    "atv": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/atv"
+     },
+     "description": "copiarPermanente (707.9b): habilidades ativadas a mais (Machine God's Effigy: \"{T}: Add {U}\")"
+    },
+    "naoLendaria": {
+     "type": "boolean",
+     "description": "copiarPermanente (707.9b): a cópia não é lendária (Spark Double)"
+    },
+    "mantemHabil": {
+     "enum": [
+      true,
+      "esta"
+     ],
+     "description": "copiarPermanente (707.9b): true = tem também as outras habilidades de quem copia (Sakashima); 'esta' = tem esta habilidade de copiar (Thespian's Stage)"
+    },
+    "ptMetade": {
+     "type": "boolean",
+     "description": "cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)"
+    },
+    "marcExtra": {
+     "type": "boolean",
+     "description": "entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)"
     }
    },
    "additionalProperties": false,
@@ -2068,6 +2115,17 @@
       "$ref": "#/$defs/est"
      },
      "description": "estáticas da própria ficha; afeta 'este' = a ficha (Construct +1/+1 por artefato: continuo; Gnome Soldier P/R = artefatos e/ou criaturas: ptDefinido)"
+    },
+    "soTipos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "copiarPermanente/ficha cópia (707.9b): os tipos de carta passam a ser só estes (\"it's a Vehicle artifact … and loses all other card types\", Imposter Mech)"
+    },
+    "ptMetade": {
+     "type": "boolean",
+     "description": "cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)"
     }
    }
   },

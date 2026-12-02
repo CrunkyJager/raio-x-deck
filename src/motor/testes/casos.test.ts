@@ -9352,6 +9352,61 @@ caso('614.1c', 'Lake of the Dead: entra só sacrificando um Pântano; senão vai
     igual([l.zona, naZona(e, 0, 'cemiterio').includes('Swamp')], sac ? ['campo', true] : ['cemiterio', false], 'sacrifica=' + sac);
   }
 });
+// ---- T18 pedaço 4: cópia com exceção (707.9b/c) ----
+const entraCopia = (e: EstadoTeste, nome: string, de: string) => {
+  const id = e.por(0, nome, { zona: 'mao' }).id;
+  const ask = (_j: number, t: string, ops: any[]) => t === 'escolherCarta' ? ops.find(o => o.id !== undefined && e.objs[o.id].n === de) : ops[0];
+  return M.aplicarEntrada(e, M.decidirEntrada(e, id, 0, {}, ask));
+};
+caso('707.9b', 'Spark Double (não lendária, +1/+1 a mais), Sakashima (com as próprias habilidades), Chameleon (com o próprio nome)', () => {
+  const e = cena({ campo: [[0, 'Krenko, Mob Boss']] });
+  const s = entraCopia(e, 'Spark Double', 'Krenko, Mob Boss');
+  igual([M.dadoDe(e, s).n, (M.dadoDe(e, s).super || []).includes('Legendary'), s.marc['+1/+1'] || 0], ['Krenko, Mob Boss', false, 1], 'Spark Double');
+  const k = entraCopia(e, 'Sakashima of a Thousand Faces', 'Krenko, Mob Boss');
+  ok(M.dadoDe(e, k).est.some((x: Estatica) => x.modo === 'semRegraLenda') && M.temKw(e, k, 'parceiro'), 'Sakashima mantém as dele');
+  const c = entraCopia(e, 'Chameleon, Master of Disguise', 'Krenko, Mob Boss');
+  igual([M.dadoDe(e, c).n, M.dadoDe(e, c).atv.length], ['Chameleon, Master of Disguise', M.dadoDe(e, objN(e, 0, 'Krenko, Mob Boss')).atv.length], 'Chameleon');
+});
+caso('707.9b', "Imposter Mech e Machine God's Effigy: cópia que só é artefato (Veículo com tripular 3 / com {T}: Add {U})", () => {
+  const e = cena({ campo: [[1, 'Serra Angel']] });
+  const m = entraCopia(e, 'Imposter Mech', 'Serra Angel'), g = entraCopia(e, "Machine God's Effigy", 'Serra Angel');
+  igual([M.temTipo(e, m, 'Creature'), M.temTipo(e, m, 'Artifact'), M.dadoDe(e, m).sub.includes('Vehicle'), M.temKw(e, m, 'tripular')], [false, true, true, true], 'Mech');
+  igual([M.temTipo(e, g, 'Creature'), M.atvDe(e, g).some((a: Ativada) => a.fx[0].op === 'mana')], [false, true], 'Effigy');
+});
+caso('707.9b', 'Vesuva entra virada como cópia; Cursed Mirror é cópia com pressa só até o fim do turno', () => {
+  const e = cena({ campo: [[1, 'Forest'], [1, 'Serra Angel']], passo: 'final' });
+  const v = entraCopia(e, 'Vesuva', 'Forest');
+  igual([M.dadoDe(e, v).n, v.virada], ['Forest', true], 'Vesuva');
+  const c = entraCopia(e, 'Cursed Mirror', 'Serra Angel');
+  igual([M.dadoDe(e, c).n, M.temKw(e, c, 'pressa'), M.temKw(e, c, 'voar')], ['Serra Angel', true, true], 'Mirror no turno');
+  ateTurno(e, 3);
+  igual([M.dadoDe(e, c).n, M.temTipo(e, c, 'Creature')], ['Cursed Mirror', false], 'Mirror depois da limpeza');
+});
+caso('707.9b', 'ficha cópia: Helm of the Host (não lendária, pressa somada às do original), Saw in Half (metade, para cima)', () => {
+  const e = cena({ campo: [[0, 'Krenko, Mob Boss'], [0, 'Serra Angel']] });
+  const kr = objN(e, 0, 'Krenko, Mob Boss'), sa = objN(e, 0, 'Serra Angel'), c = (o: Obj) => ctxT(0, { alvos: [[{ o: o.id, ts: o.ts }]], criadas: [] });
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: { alvo: 0 }, naoLendaria: true, kw: [{ k: 'pressa' }] } }, c(kr), null);
+  const t = e.objs[e.campo[e.campo.length - 1]];
+  igual([t.n, (M.dadoDe(e, t).super || []).includes('Legendary'), M.temKw(e, t, 'pressa'), kr.zona], ['Krenko, Mob Boss', false, true, 'campo'], 'Helm: a lenda fica');
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: { alvo: 0 }, kw: [{ k: 'pressa' }] } }, c(sa), null);
+  const a = e.objs[e.campo[e.campo.length - 1]];
+  igual([M.temKw(e, a, 'voar'), M.temKw(e, a, 'pressa')], [true, true], 'kw da ficha soma (não troca)');
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: { alvo: 0 }, ptMetade: true } }, c(sa), null);
+  igual(pr(e, e.objs[e.campo[e.campo.length - 1]]), [2, 2], 'Saw in Half');
+});
+caso('707.9b', "Saheeli −2 (artefato vira cópia além de artefato), Thespian's Stage (com esta habilidade), Shifting Woodland (do cemitério)", () => {
+  const e = cena({ campo: [[0, 'Sol Ring'], [0, 'Serra Angel'], [0, "Thespian's Stage"], [0, 'Shifting Woodland'], [1, 'Forest']] });
+  const sr = objN(e, 0, 'Sol Ring'), sa = objN(e, 0, 'Serra Angel'), th = objN(e, 0, "Thespian's Stage"), sw = objN(e, 0, 'Shifting Woodland'), fo = objN(e, 1, 'Forest');
+  const f = M.carta('Saheeli, Sublime Artificer').atv[0].fx[0]; ok(M.fxSuportado([f]), 'Saheeli');
+  M.executar(e, f, ctxT(0, { alvos: [[{ o: sr.id, ts: sr.ts }], [{ o: sa.id, ts: sa.ts }]] }), null);
+  igual([M.dadoDe(e, sr).n, M.temTipo(e, sr, 'Artifact'), M.temTipo(e, sr, 'Creature')], ['Serra Angel', true, true], 'Saheeli');
+  M.executar(e, M.carta("Thespian's Stage").atv[1].fx[0], ctxT(0, { este: th.id, alvos: [[{ o: fo.id, ts: fo.ts }]] }), null);
+  igual([M.dadoDe(e, th).n, M.atvDe(e, th).some((a: Ativada) => a.fx[0].op === 'copiarPermanente')], ['Forest', true], 'Stage');
+  const g = e.por(0, 'Serra Angel', { zona: 'cemiterio' }), w = M.carta('Shifting Woodland').atv.find((a: Ativada) => a.fx[0].op === 'copiarPermanente');
+  ok(M.fxSuportado(w.fx), 'Woodland');
+  M.executar(e, w.fx[0], ctxT(0, { este: sw.id, alvos: [[{ o: g.id, ts: g.ts }]] }), null);
+  igual([M.dadoDe(e, sw).n, pr(e, sw)], ['Serra Angel', [4, 4]], 'Woodland');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -83,9 +83,7 @@ const SUBST: Record<string, (s: Subst) => boolean> = {
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))
     || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
-    // "você pode fazer esta entrar como cópia de [f] no campo (exceto que é [tipos/sub] e tem [kw])" (CR 707.5, 707.9b, 614.1c)
-    || (!!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'copiarPermanente' && !!s.quem && s.quem.este && M.filtroOk(s.emVez[0].f || {})
-      && Object.entries(s.emVez[0]).every(([k, v]) => ['op', 'f'].includes(k) || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v))))
+    || M.entraCopiaOk(s)   // entrar como cópia, com as exceções (fx/copia.ts)
     || sacEntraOk(s),
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),
   perdeVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult') && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'se'].includes(k)),   // estado.ts M.perderVida (Bloodletter)
@@ -555,10 +553,10 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
   const src = de === 'sacrificada' ? sac : de === 'doEvento' ? ctx.ev && e.objs[ctx.ev.id] : de === 'este' ? e.objs[ctx.este] : objsDe(e, { em: de }, ctx)[0];
   if (!src || src.hab) return null;
   const { faces, forma, ...base } = M.dadoBase(e, src);
-  const { maisSub, maisTipos, semCusto, ...over } = resto;          // "é Zombie além dos outros tipos", "não tem custo de mana" (707.9b, eternizar)
-  const r: any = { ...base, ...over, n: base.n || src.n };
-  if (maisSub) r.sub = [...new Set([...(base.sub || []), ...maisSub])];
-  if (maisTipos) r.tipos = [...new Set([...(base.tipos || []), ...maisTipos])];   // "a 1/1 Soldier creature in addition to its other types" (Urza, Prince of Kroog)
+  // as exceções (707.9b: "é Zombie além dos outros tipos", "não é lendária", "ganha pressa") somam ao copiado (fx/copia.ts);
+  // o resto (pt, cores, tipos, sub, nome) troca; semCusto: "não tem custo de mana" (eternizar)
+  const { maisSub, maisTipos, semCusto, naoLendaria, ptMetade, soTipos, kw, gat, atv, ...over } = resto;
+  const r: any = M.comExceto({ ...base, ...over, n: base.n || src.n }, { maisSub, maisTipos, naoLendaria, ptMetade, soTipos, kw, gat, atv });
   if (semCusto) { delete r.custo; r.vm = 0; }
   return r;
 }

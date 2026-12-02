@@ -135,27 +135,6 @@ Object.assign(H, {
       if (r.a !== 'parear') return; M.parear(e, F, e.objs[r.id]);
     },
   },
-  // "you may have this become a copy of [fonte] (until end of turn), except its name is … (and it has this ability)"
-  // CR 707.2/707.9b: o objeto passa a ter os valores copiáveis da fonte (camada 1, o.clone); dura fimDoTurno volta ao
-  // que era (o.clone0) na limpeza (turno.ts). Só 'em: este' no campo, a fonte no campo (Sunfrill Imitator, Sarkhan).
-  copiarPermanente: {
-    campos: ['fonte', 'mantemNome', 'mantemGat', 'super', 'dura'],
-    ok: f => f.em === 'este' && f.fonte !== undefined && emOk(f.fonte) && (f.dura === undefined || f.dura === 'fimDoTurno')
-      && (f.super === undefined || (Array.isArray(f.super) && f.super.every(x => typeof x === 'string'))),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const O = e.objs[ctx.este];
-      if (!O || O.zona !== 'campo' || (ctx.lki && ctx.lki.este && O.ts !== ctx.lki.este.ts)) return;
-      const S = objsDe(e, { em: f.fonte }, ctx).find(x => x.zona === 'campo' && x.id !== O.id);
-      if (!S) return;
-      const { faces, forma, ...base } = M.dadoBase(e, S), meu = O.ficha || M.carta(O.n);
-      const clone = { ...base, n: f.mantemNome ? O.n : base.n || S.n,
-        ...(f.super ? { super: [...new Set([...(base.super || []), ...f.super])] } : {}),
-        ...(f.mantemGat ? { gat: [...(base.gat || []), ...(meu.gat || [])] } : {}) };
-      if (f.dura === 'fimDoTurno') { if (O.cloneFim !== 'turno') O.clone0 = O.clone || null; O.cloneFim = 'turno'; } else { O.clone0 = null; O.cloneFim = null; }
-      O.clone = clone; e.vCamada = (e.vCamada || 0) + 1;
-      M.log(e, e.jogs[O.ctrl].nome, O.n, 'vira cópia de', S.n, f.dura === 'fimDoTurno' ? '(até o fim do turno)' : '');
-    },
-  },
   ficha: {                                                          // CR 111
     campos: ['token', 'virada', 'atacando', 'porJogadorAtacado', 'bloqueando'],
     ok: f => (!f.token || !Array.isArray(f.token.pt) || f.token.pt.every((x: Quantidade) => typeof x === 'number' || qtdOk(x))) && ((f.porJogadorAtacado === undefined || (f.porJogadorAtacado === true && f.atacando === true)) && (f.atacando === undefined || (f.atacando === true && f.virada === true)) && !f.token || f.token.copiaDe === undefined || f.token.copiaDe === 'doEvento' || f.token.copiaDe === 'este' || f.token.copiaDe === 'sacrificada' || f.token.copiaDe === 'equipada' || (f.token.copiaDe === 'cadaAtual' && dentroObj > 0) || (typeof f.token.copiaDe === 'object' && (typeof f.token.copiaDe.alvo === 'number' || (!!f.token.copiaDe.um && Object.keys(f.token.copiaDe).length === 1 && M.filtroOk(f.token.copiaDe.um)))))
