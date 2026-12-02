@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-36",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 36",
+ "casos": [
+  {
+   "carta": "Wall of Omens",
+   "situacao": "entra",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Elesh Norn, Mother of Machines",
+   "situacao": "entra uma criatura sua com gatilho de entrar",
+   "espera": "o gatilho dispara duas vezes; os de oponentes não disparam"
+  },
+  {
+   "carta": "Marble Diamond",
+   "situacao": "entra",
+   "espera": "virado; {W}"
+  },
+  {
+   "carta": "Snow-Covered Plains",
+   "situacao": "vira",
+   "espera": "{W}"
+  },
+  {
+   "carta": "Drakuseth, Maw of Flames",
+   "situacao": "ataca",
+   "espera": "4 de dano num alvo e 3 em até dois outros"
+  },
+  {
+   "carta": "City of Traitors",
+   "situacao": "você joga outro terreno",
+   "espera": "sacrifica a City"
+  },
+  {
+   "carta": "Great Train Heist",
+   "situacao": "no combate, paga os três modos",
+   "espera": "desvira, combate extra, +1/+0 e primeiro ataque, Treasure por dano no oponente"
+  },
+  {
+   "carta": "Ethereal Armor",
+   "situacao": "com 3 encantamentos",
+   "espera": "+3/+3 e primeiro ataque"
+  },
+  {
+   "carta": "Sheoldred's Edict",
+   "situacao": "modo 1",
+   "espera": "cada oponente sacrifica criatura não-ficha"
+  },
+  {
+   "carta": "Crackle with Power",
+   "situacao": "X=2",
+   "espera": "10 de dano em até 2 alvos"
+  }
+ ]
+}

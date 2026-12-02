@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-35",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 35",
+ "casos": [
+  {
+   "carta": "Tezzeret, Cruel Captain",
+   "situacao": "entra um artefato seu",
+   "espera": "+1 de lealdade"
+  },
+  {
+   "carta": "The Darkness Crystal",
+   "situacao": "criatura não-ficha de oponente morreria",
+   "espera": "é exilada e você ganha 2"
+  },
+  {
+   "carta": "Ugin, the Ineffable",
+   "situacao": "−3 mirando permanente colorida",
+   "espera": "destrói"
+  },
+  {
+   "carta": "Strix Serenade",
+   "situacao": "mira criatura na pilha",
+   "espera": "anula; o controlador cria Pássaro 2/2 voador"
+  },
+  {
+   "carta": "Sakashima of a Thousand Faces",
+   "situacao": "entra copiando sua criatura lendária",
+   "espera": "cópia sem a regra da lenda"
+  },
+  {
+   "carta": "Marvin, Murderous Mimic",
+   "situacao": "você controla Llanowar Elves",
+   "espera": "Marvin vira para {G}"
+  },
+  {
+   "carta": "Thriving Heath",
+   "situacao": "entra escolhendo azul",
+   "espera": "virada; {W} ou {U}"
+  },
+  {
+   "carta": "The Reality Chip",
+   "situacao": "anexada",
+   "espera": "joga do topo do grimório"
+  },
+  {
+   "carta": "Stock Up",
+   "situacao": "conjurada",
+   "espera": "olha 5, pega 2, resto no fundo"
+  },
+  {
+   "carta": "Not Dead After All",
+   "situacao": "a criatura morre no turno",
+   "espera": "volta virada com Papel Perverso"
+  }
+ ]
+}
