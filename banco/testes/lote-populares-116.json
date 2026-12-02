@@ -1,0 +1,68 @@
+{
+ "bloco": "lote-populares-116",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 116",
+ "casos": [
+  {
+   "carta": "Fire Nation Turret",
+   "situacao": "início do seu combate",
+   "espera": "até uma criatura alvo +2/+0"
+  },
+  {
+   "carta": "Fire Nation Turret",
+   "situacao": "tirar 50 marcadores de carga",
+   "espera": "50 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Liliana, Waker of the Dead",
+   "situacao": "−3",
+   "espera": "criatura alvo −X/−X, X = cartas no seu cemitério"
+  },
+  {
+   "carta": "Liliana, Waker of the Dead",
+   "situacao": "−7, início do seu combate",
+   "espera": "criatura de um cemitério volta sob seu controle com pressa"
+  },
+  {
+   "carta": "Song-Mad Treachery",
+   "situacao": "conjura",
+   "espera": "ganha controle da criatura até o fim do turno, desvira, pressa"
+  },
+  {
+   "carta": "Thieves' Tools",
+   "situacao": "entra",
+   "espera": "ficha Tesouro"
+  },
+  {
+   "carta": "Thieves' Tools",
+   "situacao": "equipada com poder ≤ 3",
+   "espera": "não pode ser bloqueada"
+  },
+  {
+   "carta": "Hourglass of the Lost",
+   "situacao": "{T}",
+   "espera": "{W} e um marcador de tempo"
+  },
+  {
+   "carta": "Quintorius Kand",
+   "situacao": "você conjura mágica do exílio",
+   "espera": "2 de dano a cada oponente e você ganha 2"
+  },
+  {
+   "carta": "Chandra, Legacy of Fire",
+   "situacao": "sua etapa final com 2 planeswalkers",
+   "espera": "2 de dano a cada oponente"
+  },
+  {
+   "carta": "Kavaron, Memorial World",
+   "situacao": "12+ marcadores, {1}{R}, {T}, sacrificar terreno",
+   "espera": "ficha Robô 2/2 e suas criaturas +1/+0 e pressa"
+  },
+  {
+   "carta": "Jungle Basin",
+   "situacao": "entra sem Floresta desvirada",
+   "espera": "é sacrificada"
+  }
+ ]
+}
