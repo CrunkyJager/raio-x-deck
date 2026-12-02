@@ -1,0 +1,88 @@
+{
+ "bloco": "lote-populares-113",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 113",
+ "casos": [
+  {
+   "carta": "Chandra, Flameshaper",
+   "situacao": "+2",
+   "espera": "{R}{R}{R}; exila as 3 do topo e pode jogar uma neste turno"
+  },
+  {
+   "carta": "Chandra, Flameshaper",
+   "situacao": "+1 numa criatura sua",
+   "espera": "ficha cópia com pressa, sacrificada na etapa final"
+  },
+  {
+   "carta": "Chandra, Flameshaper",
+   "situacao": "−4",
+   "espera": "8 de dano divididos entre criaturas e planeswalkers"
+  },
+  {
+   "carta": "Tamiyo, the Moon Sage",
+   "situacao": "+1",
+   "espera": "vira a permanente; não desvira no próximo desvirar do controlador"
+  },
+  {
+   "carta": "Tamiyo, the Moon Sage",
+   "situacao": "−2 num jogador com 3 criaturas viradas",
+   "espera": "compra 3"
+  },
+  {
+   "carta": "Proteus Staff",
+   "situacao": "{2}{U}, {T} numa criatura",
+   "espera": "vai para o fundo; o controlador revela até achar criatura e a põe no campo"
+  },
+  {
+   "carta": "Fateful Discovery",
+   "situacao": "entra um artefato seu",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Introduction to Annihilation",
+   "situacao": "resolve",
+   "espera": "exila a permanente não terreno; o controlador compra 1"
+  },
+  {
+   "carta": "Battlemage's Bracers",
+   "situacao": "criatura equipada ativa habilidade (não de mana), paga {1}",
+   "espera": "copia a habilidade"
+  },
+  {
+   "carta": "Sarkhan the Masterless",
+   "situacao": "−3",
+   "espera": "ficha Dragão 4/4 voadora"
+  },
+  {
+   "carta": "Sarkhan the Masterless",
+   "situacao": "+1",
+   "espera": "seus planeswalkers viram Dragões 4/4 voadores até o fim do turno"
+  },
+  {
+   "carta": "Hall of Storm Giants",
+   "situacao": "entra com 2 outros terrenos",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Hall of Storm Giants",
+   "situacao": "{5}{U}",
+   "espera": "vira Gigante 7/7 com resguardo {3} até o fim do turno"
+  },
+  {
+   "carta": "Assassin Gauntlet",
+   "situacao": "entra",
+   "espera": "anexa a uma criatura sua; vira todas as criaturas do oponente alvo"
+  },
+  {
+   "carta": "Assassin Gauntlet",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "compra 1 e descarta 1"
+  },
+  {
+   "carta": "Invasion of Segovia",
+   "situacao": "entra",
+   "espera": "duas fichas Kraken 1/1 com atropelar"
+  }
+ ]
+}

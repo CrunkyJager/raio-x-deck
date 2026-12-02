@@ -1,0 +1,78 @@
+{
+ "bloco": "lote-populares-112",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 112",
+ "casos": [
+  {
+   "carta": "Dowsing Device",
+   "situacao": "entra um artefato seu, com 4 artefatos",
+   "espera": "uma criatura sua +1/+0 e pressa; transforma em Geode Grotto"
+  },
+  {
+   "carta": "Dowsing Device",
+   "situacao": "Geode Grotto: {2}{R}, {T}",
+   "espera": "criatura alvo ganha pressa e +X/+0 (X = seus artefatos)"
+  },
+  {
+   "carta": "Wisdom of Ages",
+   "situacao": "resolve",
+   "espera": "todas as instantâneas e feitiços do seu cemitério voltam à mão; sem máximo de mão; exila-se"
+  },
+  {
+   "carta": "Glimmer Lens",
+   "situacao": "entra",
+   "espera": "ficha Rebel 2/2 equipada"
+  },
+  {
+   "carta": "Glimmer Lens",
+   "situacao": "equipada ataca com outra criatura",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Kaito, Bane of Nightmares",
+   "situacao": "−2",
+   "espera": "vira a criatura e põe 2 marcadores de atordoamento"
+  },
+  {
+   "carta": "Kaito, Bane of Nightmares",
+   "situacao": "+1",
+   "espera": "emblema: seus Ninjas +1/+1"
+  },
+  {
+   "carta": "Slippery Karst",
+   "situacao": "ciclar {2}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Sandstone Needle",
+   "situacao": "{T} duas vezes",
+   "espera": "{R}{R} cada vez; sacrificado na segunda"
+  },
+  {
+   "carta": "The Kami War",
+   "situacao": "capítulo I",
+   "espera": "exila uma permanente não terreno de oponente"
+  },
+  {
+   "carta": "The Kami War",
+   "situacao": "capítulo II",
+   "espera": "devolve até uma permanente não terreno e cada oponente descarta 1"
+  },
+  {
+   "carta": "Pact Weapon",
+   "situacao": "equipada ataca",
+   "espera": "compra 1; +X/+X e perde X (X = VM da comprada)"
+  },
+  {
+   "carta": "Pact Weapon",
+   "situacao": "equipada, vida 0",
+   "espera": "você não perde o jogo"
+  },
+  {
+   "carta": "Aether Refinery",
+   "situacao": "{T}",
+   "espera": "ganha {E} (dobrado) e cria Aetherborn do tamanho da energia paga"
+  }
+ ]
+}
