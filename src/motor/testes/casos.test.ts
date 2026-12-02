@@ -4,7 +4,7 @@
 // pula com aviso dizendo quais faltam; só o caso dos 4 decks de exemplo usa o cartas-rx.js, e pula sem ele.
 import { test, type TestContext } from 'vitest';
 import { M } from '../index';
-import type { Ativada, Atacado, Atacante, Alvo, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
+import type { Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
 // o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
 interface EstadoTeste extends Estado { perg: Pergunta; por: (j: number, n: string, o?: any) => Obj }
 type Opcao = Pergunta['ops'][number];
@@ -21,13 +21,13 @@ const casos: any[] = [];
 const caso = (cr: string, nome: string, fn: (ctx: TestContext) => void) => casos.push({ cr, nome, fn });
 const ok = (c: unknown, msg?: string) => { if (!c) throw new Error(msg || 'falhou'); };
 const igual = (a: unknown, b: unknown, msg?: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
-// o M.novoJogo segue any no motor (tipos.ts); nos casos o estado sai como EstadoTeste
-const novoJogo = (decks: any[], cfg?: any): EstadoTeste => M.novoJogo(decks, cfg);
+// nos casos o estado sai como EstadoTeste (perg sempre presente e e.por)
+const novoJogo = (decks: Deck[], cfg?: CfgJogo) => M.novoJogo(decks, cfg) as EstadoTeste;
 const enche = (n: number, c = 'Wastes') => Array(n).fill(c);
 
 // cena: pula o mulligan e começa na principal 1 do turno 2 do jogador 0
 function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo = 'principal1' }: any = {}): EstadoTeste {
-  const decks: any[] = [];
+  const decks: Deck[] = [];
   for (let i = 0; i < jogs; i++) decks.push({ comandante: cmd[i] ? [cmd[i]] : [], cartas: enche(grimorio) });
   const e = novoJogo(decks, { semente: 3 });
   Object.assign(e.turno, { n: 2, ativo: 0, primeiro: 0, passo, feito: true, passar: false });
@@ -5147,7 +5147,7 @@ caso('603.4', 'contagens pedidas: quantas vezes ESTA habilidade resolveu neste t
 caso('709.3', 'lista colada com "A // B" (carta de duas faces/portas): acha pelo nome da 1ª face e o objeto fica com esse nome', () => {
   igual(M.nomeBase('Dazzling Theater // Prop Room'), 'Dazzling Theater');
   igual(M.nomeBase('Nome Que Nao Existe // Outro'), 'Nome Que Nao Existe // Outro', 'sem a 1ª face no banco: fica igual (o erro aparece)');
-  const e = novoJogo([{ cmd: [], cartas: ['Dazzling Theater // Prop Room', ...enche(59, 'Forest')] }, { cmd: [], cartas: enche(60, 'Forest') }], { semente: 1 });
+  const e = novoJogo([{ comandante: [], cartas: ['Dazzling Theater // Prop Room', ...enche(59, 'Forest')] }, { comandante: [], cartas: enche(60, 'Forest') }], { semente: 1 });
   ok(Object.values<any>(e.objs).some(o => o.n === 'Dazzling Theater'), 'virou Dazzling Theater');
 });
 
