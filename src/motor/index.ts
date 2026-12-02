@@ -4,6 +4,7 @@ import './contagem';
 import './mana';
 import './pilha';
 import './pilha/sacrificarX';
+import './pilha/custosalt';
 import './efeitos';
 import './substdano';
 import './entrada';

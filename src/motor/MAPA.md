@@ -44,6 +44,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
 | `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
 | `pilha/pagar.ts` | escolher e pagar custos, impostos e reduções por alvo | 601.2g–h |
+| `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
 | `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |

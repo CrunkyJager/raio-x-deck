@@ -1391,7 +1391,8 @@ export interface RxKw {
     | 'disfarce'
     | 'cifrar'
     | 'soulbond'
-    | 'tramar';
+    | 'tramar'
+    | 'corridaLivre';
   custo?: RxMana;
   /**
    * prototipo (CR 702.160): P/R do protótipo; custo = o custo dele; cores = as do custo (ou 'cores')
