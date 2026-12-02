@@ -567,3 +567,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Sakashima of a Thousand Faces | "except it has Sakashima's other abilities" | clone na subst com `mantemHabil: true` (o mesmo pedido do Thespian's Stage) | |
 | The Reality Chip | "As long as The Reality Chip is attached to a creature, you may play lands and cast spells from the top of your library" | est podeJogar com `se: {anexada: true}` | |
 | Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
+| Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
+| Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |
