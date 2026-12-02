@@ -2,9 +2,13 @@
 // T43 (b): migrado de motor2/testes/casos.js sem mudar caso nenhum. Rodar: npx vitest run src/motor
 // T43: as cartas vêm do banco próprio (banco/cartas/, escritas do Oracle). Caso que pede carta que ainda não está lá
 // pula com aviso dizendo quais faltam; só o caso dos 4 decks de exemplo usa o cartas-rx.js, e pula sem ele.
-import { test } from 'vitest';
+import { test, type TestContext } from 'vitest';
 import { M } from '../index';
-import type { Perguntar, Responder } from '../tipos';
+import type { Ativada, Atacado, Atacante, Alvo, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
+// o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
+interface EstadoTeste extends Estado { perg: Pergunta; por: (j: number, n: string, o?: any) => Obj }
+type Opcao = Pergunta['ops'][number];
+type Pred = (o: Opcao) => boolean;
 import { temCartasRx, cartasRx, exemplos } from './cartas';
 import { bancoProprio, comReserva, anotandoFaltas } from '../../dados/cartas';
 import { comCenaFaces } from './faces-cena';
@@ -14,18 +18,20 @@ M.usarCartas(banco.db);
 // M.PROC direto (sem rodarProc): o ask do teste ganha um etapa() vazio
 const comEtapa = (responder: NonNullable<Perguntar>): Responder => Object.assign(responder, { etapa() {} });
 const casos: any[] = [];
-const caso = (cr, nome, fn) => casos.push({ cr, nome, fn });
-const ok = (c, msg?) => { if (!c) throw new Error(msg || 'falhou'); };
-const igual = (a, b, msg?) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
-const enche = (n, c = 'Wastes') => Array(n).fill(c);
+const caso = (cr: string, nome: string, fn: (ctx: TestContext) => void) => casos.push({ cr, nome, fn });
+const ok = (c: unknown, msg?: string) => { if (!c) throw new Error(msg || 'falhou'); };
+const igual = (a: unknown, b: unknown, msg?: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
+// o M.novoJogo segue any no motor (tipos.ts); nos casos o estado sai como EstadoTeste
+const novoJogo = (decks: any[], cfg?: any): EstadoTeste => M.novoJogo(decks, cfg);
+const enche = (n: number, c = 'Wastes') => Array(n).fill(c);
 
 // cena: pula o mulligan e começa na principal 1 do turno 2 do jogador 0
-function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo = 'principal1' }: any = {}) {
+function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo = 'principal1' }: any = {}): EstadoTeste {
   const decks: any[] = [];
   for (let i = 0; i < jogs; i++) decks.push({ comandante: cmd[i] ? [cmd[i]] : [], cartas: enche(grimorio) });
-  const e = M.novoJogo(decks, { semente: 3 });
+  const e = novoJogo(decks, { semente: 3 });
   Object.assign(e.turno, { n: 2, ativo: 0, primeiro: 0, passo, feito: true, passar: false });
-  const por = (j, n, o: any = {}) => {
+  const por = (j: number, n: string, o: any = {}): Obj => {
     const id = e.prox;
     const obj = { id, n, dono: j, ctrl: j, zona: 'grimorio' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false };
     e.objs[id] = obj; e.prox++; e.jogs[j].zonas.grimorio.push(id);
@@ -40,28 +46,28 @@ function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo =
   e.por = por;
   return e;
 }
-const opsDe = (e, a) => e.perg ? e.perg.ops.filter(o => o.a === a) : [];
-const resp = (e, pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe'); M.responder(e, k); };
-const passarAte = (e, passo) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = x => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };
+const opsDe = (e: EstadoTeste, a: string): Opcao[] => e.perg ? e.perg.ops.filter(o => o.a === a) : [];
+const resp = (e: EstadoTeste, pred: Pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe'); M.responder(e, k); };
+const passarAte = (e: EstadoTeste, passo: string) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = (x: Estado) => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };
 
 // ---------- começo do jogo ----------
 caso('103.4c', 'Commander começa com 40 de vida', () => {
-  const e = M.novoJogo([{ comandante: ['Krenko, Mob Boss'], cartas: enche(99, 'Mountain') }, { cartas: enche(99, 'Forest') }]);
+  const e = novoJogo([{ comandante: ['Krenko, Mob Boss'], cartas: enche(99, 'Mountain') }, { cartas: enche(99, 'Forest') }]);
   igual(e.jogs.map(j => j.vida), [40, 40]);
 });
 caso('903.6', 'comandante começa na zona de comando; identidade de cor (903.4)', () => {
-  const e = M.novoJogo([{ comandante: ['Lathril, Blade of the Elves'], cartas: enche(99, 'Forest') }]);
+  const e = novoJogo([{ comandante: ['Lathril, Blade of the Elves'], cartas: enche(99, 'Forest') }]);
   igual(e.jogs[0].zonas.comando.map(id => e.objs[id].n), ['Lathril, Blade of the Elves']);
   igual(e.jogs[0].ci, 'BG');
 });
 caso('103.5', 'cada um compra 7 e decide o mulligan na ordem do turno', () => {
-  const e = M.novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
+  const e = novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
   M.avancar(e);
   igual(e.jogs.map(j => j.zonas.mao.length), [7, 7, 7]);
   igual(e.perg.tipo, 'mulligan'); igual(e.perg.j, e.turno.primeiro);
 });
 caso('103.5c', 'multijogador: 1º mulligan grátis, o 2º põe 1 no fundo', () => {
-  const e = M.novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
+  const e = novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
   const quer = { [e.turno.primeiro]: 2 };
   M.avancar(e);
   while (e.perg && (e.perg.tipo === 'mulligan' || e.perg.tipo === 'fundo')) {
@@ -74,7 +80,7 @@ caso('103.5c', 'multijogador: 1º mulligan grátis, o 2º põe 1 no fundo', () =
   igual(e.jogs[p].zonas.grimorio.length, 33); igual(e.jogs[(p + 1) % 3].zonas.mao.length, 7);
 });
 caso('103.5', '2 jogadores: o 1º mulligan já põe 1 no fundo (London)', () => {
-  const e = M.novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
+  const e = novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
   M.avancar(e);
   const p = e.turno.primeiro;
   M.responder(e, 1); M.responder(e, 0);      // p pede, o outro mantém
@@ -83,14 +89,14 @@ caso('103.5', '2 jogadores: o 1º mulligan já põe 1 no fundo (London)', () => 
   igual(e.jogs[p].zonas.mao.length, 6); igual(e.jogs[p].zonas.grimorio.length, 34);
 });
 caso('103.8a', '2 jogadores: quem começa não compra no 1º turno', () => {
-  const e = M.novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
+  const e = novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
   const p = e.turno.primeiro;
   M.avancar(e); M.responder(e, 0); M.responder(e, 0);
   passarAte(e, 'principal1');
   igual(e.jogs[p].zonas.mao.length, 7);
 });
 caso('103.8c', 'multijogador: quem começa compra no 1º turno', () => {
-  const e = M.novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
+  const e = novoJogo([{ cartas: enche(40) }, { cartas: enche(40) }, { cartas: enche(40) }], { semente: 5 });
   const p = e.turno.primeiro;
   M.avancar(e); M.responder(e, 0); M.responder(e, 0); M.responder(e, 0);
   passarAte(e, 'principal1');
@@ -103,7 +109,7 @@ caso('500.1', 'ordem das etapas; sem atacantes pula bloqueio e dano (508.8)', ()
   const vistos: any[] = [];
   for (let g = 0; g < 40 && e.turno.n === 2; g++) {
     if (vistos[vistos.length - 1] !== e.turno.passo) vistos.push(e.turno.passo);
-    const p0 = e.turno.passo; const pr = x => x.turno.passo !== p0; M.avancar(e, pr); if (e.perg) M.responder(e, 0, pr);
+    const p0 = e.turno.passo; const pr = (x: Estado) => x.turno.passo !== p0; M.avancar(e, pr); if (e.perg) M.responder(e, 0, pr);
   }
   igual(vistos, ['desvirar', 'manutencao', 'compra', 'principal1', 'inicioCombate', 'atacantes', 'fimCombate', 'principal2', 'final', 'limpeza']);
 });
@@ -158,7 +164,7 @@ caso('614.1c', 'Temple entra virado', () => {
   ok(e.objs[e.campo[0]].virada);
 });
 caso('614.1c', 'Starting Town: entra desvirada no 1º, 2º e 3º turno SEU (conta voce/turnos); no 4º, virada', () => {
-  const vira = (turnos, ativo = 0) => {
+  const vira = (turnos: number, ativo = 0) => {
     const e = cena({ mao: [[0, 'Starting Town']] });
     e.jogs[0].turnos = turnos;
     if (ativo === 0) { M.avancar(e); resp(e, o => o.a === 'terreno'); }
@@ -350,10 +356,10 @@ caso('—', 'mesma semente = mesma partida; clonar no meio e continuar dá o mes
 });
 function mesmaSemente() {
   const ds = Object.values<any>(exemplos()).map(M.lerLista);
-  const roda = e => M.rodar(e, ds.map(() => M.agenteBasico()));
-  const a = roda(M.novoJogo(ds, { semente: 11 })), b = roda(M.novoJogo(ds, { semente: 11 }));
+  const roda = (e: Estado) => M.rodar(e, ds.map(() => M.agenteBasico()));
+  const a = roda(novoJogo(ds, { semente: 11 })), b = roda(novoJogo(ds, { semente: 11 }));
   igual(a.fim, b.fim); ok(a.fim.motivo !== 'limite de turnos', 'partida não acabou: ' + JSON.stringify(a.fim));
-  const c = M.novoJogo(ds, { semente: 11 }); M.avancar(c);
+  const c = novoJogo(ds, { semente: 11 }); M.avancar(c);
   const ag = M.agenteBasico();
   for (let i = 0; i < 300 && c.perg; i++) M.responder(c, ag(c, c.perg));
   const d = M.clonar(c);
@@ -363,12 +369,12 @@ function mesmaSemente() {
 
 // ---------- T15: pilha e prioridade ----------
 // responde e para quando a etapa muda (sem isso a partida segue sozinha até o próximo turno)
-const respE = (e, pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe: ' + JSON.stringify(e.perg.ops).slice(0, 150)); const { passo, n } = e.turno; M.responder(e, k, x => x.turno.passo !== passo || x.turno.n !== n); };
-const conj = (e, nome) => respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === nome);
-const alvoObj = (e, nome) => !e.perg || e.perg.tipo !== 'alvo' ? null : respE(e, o => o.a === 'alvo' && o.o !== undefined && e.objs[o.o].n === nome);
-const alvoJog = (e, j) => respE(e, o => o.a === 'alvo' && o.jog === j);
-const naZona = (e, j, z) => e.jogs[j].zonas[z].map(id => e.objs[id].n);
-const noCampo = e => e.campo.map(id => e.objs[id].n);
+const respE = (e: EstadoTeste, pred: Pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe: ' + JSON.stringify(e.perg.ops).slice(0, 150)); const { passo, n } = e.turno; M.responder(e, k, (x: Estado) => x.turno.passo !== passo || x.turno.n !== n); };
+const conj = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === nome);
+const alvoObj = (e: EstadoTeste, nome: string) => !e.perg || e.perg.tipo !== 'alvo' ? null : respE(e, o => o.a === 'alvo' && o.o !== undefined && e.objs[o.o].n === nome);
+const alvoJog = (e: EstadoTeste, j: number) => respE(e, o => o.a === 'alvo' && o.jog === j);
+const naZona = (e: Estado, j: number, z: ZonaJog) => e.jogs[j].zonas[z].map(id => e.objs[id].n);
+const noCampo = (e: Estado) => e.campo.map(id => e.objs[id].n);
 
 caso('601.2', 'Lightning Bolt: vai para a pilha, paga {R}, resolve e a criatura morre (704.5g); Bolt no cemitério (608.2n)', () => {
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt']] });
@@ -425,9 +431,9 @@ caso('400.7', 'alvo que mudou de zona e voltou é outro objeto (alvo ilegal)', (
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Lightning Bolt');
   const b = e.campo.find(id => e.objs[id].n === 'Grizzly Bears');
-  const esc = { o: b, ts: e.objs[b].ts };
+  const esc = { o: b, ts: e.objs[b!].ts };
   ok(M.alvoLegal(e, { f: 'qualquerAlvo' }, esc, { voce: 0 }));
-  M.mover(e, b, 'mao'); M.mover(e, b, 'campo');
+  M.mover(e, b!, 'mao'); M.mover(e, b!, 'campo');
   ok(!M.alvoLegal(e, { f: 'qualquerAlvo' }, esc, { voce: 0 }), 'ts novo');
 });
 caso('702.11b', 'antimagia: oponente não mira; o próprio controlador mira', () => {
@@ -443,7 +449,7 @@ caso('702.12b', 'indestrutível não é destruído (Murder em Darksteel Myr)', (
 });
 caso('115.1', 'Doom Blade: criatura preta não é alvo legal', () => {
   const e = cena({ campo: [[1, 'Vampire Nighthawk'], [1, 'Grizzly Bears']] });
-  const al = M.alvosPossiveis(e, { f: { nao: ['Black'], tipo: ['Creature'], zona: 'campo' } }, { voce: 0 }).map(a => e.objs[a.o].n);
+  const al = M.alvosPossiveis(e, { f: { nao: ['Black'], tipo: ['Creature'], zona: 'campo' } }, { voce: 0 }).map(a => e.objs[a.o!].n);
   igual(al, ['Grizzly Bears']);
 });
 caso('903.8', 'conjurar o comandante: sai do comando, entra no campo; o imposto sobe {2}', () => {
@@ -451,13 +457,13 @@ caso('903.8', 'conjurar o comandante: sai do comando, entra no campo; o imposto 
   M.avancar(e); conj(e, 'Krenko, Mob Boss');
   ok(noCampo(e).includes('Krenko, Mob Boss')); igual(Object.values<any>(e.jogs[0].imposto), [1]);
   const k = e.campo.find(id => e.objs[id].n === 'Krenko, Mob Boss');
-  M.mover(e, k, 'comando');
-  igual(M.custoComImposto(e, e.objs[k]).g, 4, 'segunda vez: {2} + {2}');
+  M.mover(e, k!, 'comando');
+  igual(M.custoComImposto(e, e.objs[k!]).g, 4, 'segunda vez: {2} + {2}');
 });
 caso('608.3', 'permanente resolve e entra sob o controle de quem conjurou, "doente" (302.6)', () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] });
   M.avancar(e); conj(e, 'Grizzly Bears');
-  const b = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')];
+  const b = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!];
   igual(b.ctrl, 0); ok(b.doente);
 });
 caso('601.2f', 'custo adicional: Village Rites pede sacrificar; sem criatura não conjura', () => {
@@ -557,18 +563,18 @@ caso('106.6', 'restrição que o núcleo não lê (tipo Card, filtro vazio) não
 
 // ---------- combate (T16, CR 506–511) ----------
 // vai até a pergunta do tipo dado passando prioridade (ops[0] = passar)
-const ate = (e, tipo) => { M.avancar(e); let g = 0; while (e.perg && e.perg.tipo !== tipo) { ok(e.perg.tipo === 'acao', 'pergunta inesperada: ' + e.perg.tipo); M.responder(e, 0); if (++g > 500) throw new Error('não chegou em ' + tipo); } ok(e.perg, 'não perguntou ' + tipo); };
+const ate = (e: EstadoTeste, tipo: string) => { M.avancar(e); let g = 0; while (e.perg && e.perg.tipo !== tipo) { ok(e.perg.tipo === 'acao', 'pergunta inesperada: ' + e.perg.tipo); M.responder(e, 0); if (++g > 500) throw new Error('não chegou em ' + tipo); } ok(e.perg, 'não perguntou ' + tipo); };
 // responde e para na principal 2 (sem isso o laço seguia para o turno do outro, que também ataca)
-const PARA2 = x => x.turno.passo === 'principal2';
-const respC = (e, pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe: ' + e.perg.tipo + ' ' + JSON.stringify(e.perg.ops).slice(0, 200)); M.responder(e, k, PARA2); };
-const atacaCom = (e, o, alvo: any = { jog: 1 }) => respC(e, x => x.a === 'atacar' && x.id === o.id && (alvo.jog !== undefined ? x.jog === alvo.jog : x.o === alvo.o));
-const pronto = e => respC(e, x => x.a === 'pronto');
+const PARA2 = (x: Estado) => x.turno.passo === 'principal2';
+const respC = (e: EstadoTeste, pred: Pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe: ' + e.perg.tipo + ' ' + JSON.stringify(e.perg.ops).slice(0, 200)); M.responder(e, k, PARA2); };
+const atacaCom = (e: EstadoTeste, o: Obj, alvo: any = { jog: 1 }) => respC(e, x => x.a === 'atacar' && x.id === o.id && (alvo.jog !== undefined ? x.jog === alvo.jog : x.o === alvo.o));
+const pronto = (e: EstadoTeste) => respC(e, x => x.a === 'pronto');
 // fecha a declaração se ela ainda estiver aberta (com uma opção só o núcleo fecha sozinho)
-const fecha = (e, tipo) => { if (e.perg && e.perg.tipo === tipo) pronto(e); };
-const bloqueia = (e, b, a) => respC(e, x => x.a === 'bloquear' && x.id === b.id && x.atk === a.id);
-const ateFimCombate = e => { let g = 0; while (e.turno.passo !== 'principal2' && !e.fim) { M.avancar(e, x => x.turno.passo === 'principal2'); if (e.perg) { ok(e.perg.tipo === 'acao', 'pergunta inesperada: ' + e.perg.tipo); M.responder(e, 0, x => x.turno.passo === 'principal2'); } if (++g > 500) throw new Error('não acabou o combate'); } };
-const combate = (campo, { jogs = 2 }: any = {}) => cena({ jogs, campo: [[0, 'Mountain'], ...campo] });
-const objN = (e, j, n) => e.objs[e.campo.find(id => e.objs[id].n === n && e.objs[id].ctrl === j)];
+const fecha = (e: EstadoTeste, tipo: string) => { if (e.perg && e.perg.tipo === tipo) pronto(e); };
+const bloqueia = (e: EstadoTeste, b: Obj, a: Obj) => respC(e, x => x.a === 'bloquear' && x.id === b.id && x.atk === a.id);
+const ateFimCombate = (e: EstadoTeste) => { let g = 0; while (e.turno.passo !== 'principal2' && !e.fim) { M.avancar(e, PARA2); if (e.perg) { ok(e.perg.tipo === 'acao', 'pergunta inesperada: ' + e.perg.tipo); M.responder(e, 0, PARA2); } if (++g > 500) throw new Error('não acabou o combate'); } };
+const combate = (campo: any[], { jogs = 2 }: any = {}) => cena({ jogs, campo: [[0, 'Mountain'], ...campo] });
+const objN = (e: Estado, j: number, n: string) => e.objs[e.campo.find(id => e.objs[id].n === n && e.objs[id].ctrl === j)!];
 
 caso('302.6', 'criatura "doente" não ataca; com pressa ataca (702.10b)', () => {
   const e = combate([[0, 'Grizzly Bears', { doente: true }], [0, 'Goblin Guide', { doente: true }]]);
@@ -620,7 +626,7 @@ caso('702.19c', 'atropelar: letal no bloqueador, o resto no jogador', () => {
   igual(e.jogs[1].vida, 36);
 });
 caso('702.19e', 'atropelar e o bloqueador sai antes do dano: tudo no jogador; sem atropelar, nada (509.1h)', () => {
-  for (const [n, vida] of [['Colossal Dreadmaw', 34], ['Hill Giant', 40]]) {
+  for (const [n, vida] of [['Colossal Dreadmaw', 34], ['Hill Giant', 40]] as [string, number][]) {
     const e = combate([[0, n], [1, 'Grizzly Bears']]);
     ate(e, 'atacar'); atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar');
     ate(e, 'bloquear'); const b = objN(e, 1, 'Grizzly Bears');
@@ -701,7 +707,7 @@ caso('903.10a', 'dano de combate do comandante conta por comandante; 21 perde', 
 });
 
 // ---------- gatilhos (T17, CR 603) ----------
-const contaLog = (e, txt) => e.log.filter(l => l.includes(txt)).length;
+const contaLog = (e: Estado, txt: string) => e.log.filter((l: string) => l.includes(txt)).length;
 caso('603.2', 'Phyrexian Rager entra: gatilho na pilha, resolve: compra 1 e perde 1', () => {
   const e = cena({ mao: [[0, 'Phyrexian Rager']] }); e.cfg.log = true;
   const id = e.jogs[0].zonas.mao[0], m0 = e.jogs[0].zonas.mao.length;
@@ -731,7 +737,7 @@ caso('603.3b', 'manutenção: Phyrexian Arena só na do controlador', () => {
 
 // ---------- fila do motor v0.4.0 (campos novos do banco) ----------
 // responde a pergunta do tipo dado (passando prioridade até ela) e segue
-const ateResp = (e, tipo, pred) => { ate(e, tipo); respE(e, pred); };
+const ateResp = (e: EstadoTeste, tipo: string, pred: Pred) => { ate(e, tipo); respE(e, pred); };
 caso('701.34', 'proliferar (Evolution Sage): terreno entra, escolhe a criatura com +1/+1 e ela ganha mais 1', () => {
   const e = cena({ campo: [[0, 'Evolution Sage'], [0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }], [1, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]], mao: [[0, 'Forest']] });
   const meu = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Grizzly Bears');
@@ -805,7 +811,7 @@ caso('106.7', "prod 'deSeusTerrenos' (Incubation Druid): tipos que terrenos SEUS
 });
 
 // ---------- cartas de mais de uma face (T43 faces; cartas do banco + testes/faces-cena.ts) ----------
-const naMao = (e, j, n) => e.objs[e.jogs[j].zonas.mao.find(id => e.objs[id].n === n)];
+const naMao = (e: Estado, j: number, n: string) => e.objs[e.jogs[j].zonas.mao.find(id => e.objs[id].n === n)!];
 caso('712.9', 'modal: joga a face de terreno (Bala Ged Sanctuary), entra virada e conta como a jogada de terreno', () => {
   const e = cena({ mao: [[0, 'Bala Ged Recovery'], [0, 'Forest']] });
   const c = naMao(e, 0, 'Bala Ged Recovery');
@@ -889,7 +895,7 @@ caso('702.102', 'fusão: Wear // Tear da mão paga as duas e resolve a esquerda 
   const c = naMao(e, 0, 'Wear');
   M.avancar(e);
   igual(opsDe(e, 'conjurar').filter(o => o.id === c.id).map(o => o.face ?? null), ['esq', 0, 'fundida']);
-  igual(M.dadoFace(M.carta('Wear'), 'fundida').fx.map(f => f.em.alvo), [0, 1], 'alvos de Tear depois dos de Wear');
+  igual(M.dadoFace(M.carta('Wear'), 'fundida').fx.map((f: Efeito) => f.em.alvo), [0, 1], 'alvos de Tear depois dos de Wear');
   respE(e, o => o.a === 'conjurar' && o.id === c.id && o.face === 'fundida');
   ok(!noCampo(e).includes('Sol Ring') && !noCampo(e).includes('Propaganda'), 'destruiu os dois');
   ok(e.campo.filter(id => e.objs[id].ctrl === 0).every(id => e.objs[id].virada), 'pagou {1}{R}{W}');
@@ -933,7 +939,7 @@ caso('604.3', 'ptDefinido (CDA, camada 7a): Beanstalk Giant com 5 terrenos é 5/
   igual([M.poder(e, b), M.resistencia(e, b)], [5, 5], 'no campo');
   const m = naMao(e, 0, 'Beanstalk Giant');
   igual([M.poder(e, m), M.resistencia(e, m)], [5, 5], 'na mão');
-  M.mover(e, e.campo.find(id => e.objs[id].n === 'Forest'), 'cemiterio');
+  M.mover(e, e.campo.find(id => e.objs[id].n === 'Forest')!, 'cemiterio');
   igual(M.poder(e, b), 4, 'acompanha a contagem');
 });
 
@@ -990,14 +996,14 @@ caso('611.2c', 'Heroic Intervention: só os permanentes que estavam no campo na 
 });
 
 // ---------- camadas, volta 2: anexar (CR 301.5, 701.3), equipar (702.6) e habilidade dada (613.1f) ----------
-const resolvePilha = e => { for (let g = 0; e.pilha.length && e.perg && g < 10; g++) respE(e, o => o.a === 'passar'); };
-const ativa = (e, nome) => respE(e, o => o.a === 'ativar' && e.objs[o.id].n === nome);
+const resolvePilha = (e: EstadoTeste) => { for (let g = 0; e.pilha.length && e.perg && g < 10; g++) respE(e, o => o.a === 'passar'); };
+const ativa = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'ativar' && e.objs[o.id].n === nome);
 caso('702.6a', 'Behemoth Sledge: equipar {3} só como feitiço; a equipada fica 4/4 com atropelar e vínculo; morreu, o Equipamento fica solto (704.5n)', () => {
   const e = cena({ campo: [[0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Behemoth Sledge'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
   const sl = objN(e, 0, 'Behemoth Sledge'), b = objN(e, 0, 'Grizzly Bears');
   M.avancar(e);
   ok(opsDe(e, 'ativar').some(o => o.id === sl.id), 'equipar oferecido na principal');
-  ok(M.alvosPossiveis(e, M.atvDe(e, sl)[0].alvos[0], { voce: 0, este: sl.id }).every(x => e.objs[x.o].ctrl === 0), 'só criatura sua');
+  ok(M.alvosPossiveis(e, M.atvDe(e, sl)[0].alvos[0], { voce: 0, este: sl.id }).every(x => e.objs[x.o!].ctrl === 0), 'só criatura sua');
   ativa(e, 'Behemoth Sledge'); if (e.perg) alvoObj(e, 'Grizzly Bears');   // um alvo só: não pergunta
   resolvePilha(e);
   igual(sl.anexo, { id: b.id, ts: b.ts }, 'preso ao Grizzly');
@@ -1026,7 +1032,7 @@ caso('701.3b', 'anexar ao que já está preso não muda nada; Equipamento não s
   const e = cena({ campo: [[0, 'Lightning Greaves'], [0, 'Grizzly Bears'], [0, 'Wastes']] });
   const g = objN(e, 0, 'Lightning Greaves'), b = objN(e, 0, 'Grizzly Bears'), w = objN(e, 0, 'Wastes');
   const fx = { op: 'anexar', em: 'este', a: { alvo: 0 } };
-  const ctx = alvo => ({ voce: 0, este: g.id, alvos: [[{ o: alvo.id, ts: alvo.ts }]], ilegal: {}, lki: { alvos: [] } });
+  const ctx = (alvo: Obj) => ({ voce: 0, este: g.id, alvos: [[{ o: alvo.id, ts: alvo.ts }]], ilegal: {}, lki: { alvos: [] } });
   M.executar(e, fx, ctx(w), () => ({ a: 'nao' }));
   igual(g.anexo, null, 'terreno não');
   M.executar(e, fx, ctx(b), () => ({ a: 'nao' }));
@@ -1060,14 +1066,14 @@ caso('603.10a', 'habilidade dada olha para trás: o Constricting Sliver que sai 
 });
 
 // fila do motor (depois da T22): op cavar — olhar/revelar do topo, pegar o que bate, o resto para outra zona
-const topoN = (e, j, n) => e.jogs[j].zonas.grimorio.slice(-n).reverse().map(id => e.objs[id].n);   // do topo para baixo
-const fundoN = (e, j, n) => e.jogs[j].zonas.grimorio.slice(0, n).map(id => e.objs[id].n);
-const ctxDe = (e?) => ({ voce: 0, este: undefined, alvos: [], ilegal: {}, lki: {}, item: undefined });
+const topoN = (e: Estado, j: number, n: number) => e.jogs[j].zonas.grimorio.slice(-n).reverse().map(id => e.objs[id].n);   // do topo para baixo
+const fundoN = (e: Estado, j: number, n: number) => e.jogs[j].zonas.grimorio.slice(0, n).map(id => e.objs[id].n);
+const ctxDe = (e?: Estado) => ({ voce: 0, este: undefined, alvos: [], ilegal: {}, lki: {}, item: undefined });
 caso('701.16', 'cavar: Grisly Salvage revela 5, pega 1 criatura/terreno para a mão, o resto vai ao cemitério', () => {
   const e = cena();
   for (const n of ['Forest', 'Wastes', 'Llanowar Elves', 'Wastes', 'Wastes']) e.por(0, n, { zona: 'grimorio' });   // o último fica no topo
   const g0 = e.jogs[0].zonas.grimorio.length, vistos: any[] = [];
-  M.executar(e, M.carta('Grisly Salvage').fx[0], ctxDe(e), (j, tipo, ops) => { vistos.push(tipo); return ops.find(o => o.a === 'cavar' && e.objs[o.id].n === 'Llanowar Elves') || ops[0]; });
+  M.executar(e, M.carta('Grisly Salvage').fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => { vistos.push(tipo); return ops.find(o => o.a === 'cavar' && e.objs[o.id].n === 'Llanowar Elves') || ops[0]; });
   igual(vistos, ['cavar'], 'uma pergunta (o "pode" fica dentro do cavar)');
   igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n), ['Llanowar Elves']);
   igual(e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n).sort(), ['Forest', 'Wastes', 'Wastes', 'Wastes']);
@@ -1077,14 +1083,14 @@ caso('701.16', 'cavar: Grisly Salvage revela 5, pega 1 criatura/terreno para a m
 caso('701.16', 'cavar com "pode": não pegar nada ainda manda as 5 ao cemitério', () => {
   const e = cena();
   for (const n of ['Forest', 'Wastes', 'Wastes', 'Wastes', 'Wastes']) e.por(0, n, { zona: 'grimorio' });
-  M.executar(e, M.carta('Grisly Salvage').fx[0], ctxDe(e), (j, tipo, ops) => ops.find(o => o.a === 'nenhum') || ops[0]);
+  M.executar(e, M.carta('Grisly Salvage').fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => ops.find(o => o.a === 'nenhum') || ops[0]);
   igual(e.jogs[0].zonas.mao.length, 0);
   igual(e.jogs[0].zonas.cemiterio.length, 5);
 });
 caso('701.16', 'cavar: Sea Gate Oracle olha 2, uma na mão, a outra no fundo', () => {
   const e = cena();
   e.por(0, 'Forest', { zona: 'grimorio' }); e.por(0, 'Island', { zona: 'grimorio' });
-  M.executar(e, M.carta('Sea Gate Oracle').gat[0].fx[0], ctxDe(e), (j, tipo, ops) => ops.find(o => o.a === 'cavar' && e.objs[o.id].n === 'Forest') || ops[0]);
+  M.executar(e, M.carta('Sea Gate Oracle').gat[0].fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => ops.find(o => o.a === 'cavar' && e.objs[o.id].n === 'Forest') || ops[0]);
   igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n), ['Forest']);
   igual(fundoN(e, 0, 1), ['Island']);
   igual(topoN(e, 0, 1), ['Wastes']);
@@ -1092,7 +1098,7 @@ caso('701.16', 'cavar: Sea Gate Oracle olha 2, uma na mão, a outra no fundo', (
 caso('701.16', 'cavar com destinos: Expressive Iteration — 1 na mão, 1 no exílio, 1 no fundo', () => {
   const e = cena();
   for (const n of ['Forest', 'Island', 'Mountain']) e.por(0, n, { zona: 'grimorio' });   // topo: Mountain
-  M.executar(e, M.carta('Expressive Iteration').fx[0], ctxDe(e), (j, tipo, ops, c) => {
+  M.executar(e, M.carta('Expressive Iteration').fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[], c: any) => {
     igual(tipo, 'destino');
     return ops.find(o => o.a === 'destino' && e.objs[o.id].n === (c.para === 'mao' ? 'Island' : 'Mountain'));
   });
@@ -1104,7 +1110,7 @@ caso('701.16', 'cavar até achar: Empty the Laboratory com X=2 revela até 2 Zum
   const e = cena({ campo: [[0, 'Gravecrawler'], [0, 'Gravecrawler']] });
   for (const n of ['Wastes', 'Gravecrawler', 'Forest', 'Feral Ghoul', 'Island']) e.por(0, n, { zona: 'grimorio' });   // topo: Island
   const c = { ...ctxDe(e), x: 2 };
-  for (const f of M.carta('Empty the Laboratory').fx) M.executar(e, f, c, (j, tipo, ops) => ops.find(o => o.a !== 'nenhum') || ops[0]);
+  for (const f of M.carta('Empty the Laboratory').fx) M.executar(e, f, c, (j: number, tipo: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);
   igual(e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n), ['Gravecrawler', 'Gravecrawler'], 'sacrificou os 2');
   igual(e.campo.map(id => e.objs[id].n).sort(), ['Feral Ghoul', 'Gravecrawler'], 'achou 2 Zumbis');
   igual(fundoN(e, 0, 2).sort(), ['Forest', 'Island'], 'os outros revelados no fundo');
@@ -1114,17 +1120,17 @@ caso('701.16', 'cavar até achar: Empty the Laboratory com X=2 revela até 2 Zum
 caso('701.16', 'cavar: Risen Reef — terreno do topo entra virado; se não for terreno (ou não quiser), vai para a mão', () => {
   const e = cena();
   e.por(0, 'Forest', { zona: 'grimorio' });
-  M.executar(e, M.carta('Risen Reef').gat[0].fx[0], ctxDe(e), (j, tipo, ops) => ops.find(o => o.a === 'destino') || ops[0]);
+  M.executar(e, M.carta('Risen Reef').gat[0].fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => ops.find(o => o.a === 'destino') || ops[0]);
   const f = objN(e, 0, 'Forest'); ok(f && f.virada, 'Forest no campo virada');
   e.por(0, 'Llanowar Elves', { zona: 'grimorio' });
-  M.executar(e, M.carta('Risen Reef').gat[0].fx[0], ctxDe(e), (j, tipo, ops) => ops[0]);
+  M.executar(e, M.carta('Risen Reef').gat[0].fx[0], ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => ops[0]);
   igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n), ['Llanowar Elves']);
 });
 caso('701.16', 'cavar: Ponder olha 3 e devolve no topo na mesma ordem (pega 0)', () => {
   const e = cena();
   for (const n of ['Forest', 'Island', 'Mountain']) e.por(0, n, { zona: 'grimorio' });
-  const fx = M.carta('Ponder').fx.find(f => f.op === 'cavar');
-  M.executar(e, fx, ctxDe(e), (j, tipo, ops) => ops[0]);
+  const fx = M.carta('Ponder').fx.find((f: Efeito) => f.op === 'cavar');
+  M.executar(e, fx, ctxDe(e), (j: number, tipo: string, ops: Opcao[]) => ops[0]);
   igual(topoN(e, 0, 3), ['Mountain', 'Island', 'Forest']);
 });
 
@@ -1154,7 +1160,7 @@ caso('604.3', 'token.est ptDefinido: Gnome Soldier P/R = seus artefatos e/ou cri
 
 // subst ganhaVida (correção 14 do banco): só o ganho. Fontes como fichas com o subst do banco (Angel of Vitality:
 // soma 1; The Wind Crystal: mult 2), para não depender do lote
-const SUBST_VIDA = (muda) => ({ n: 'Fonte ' + JSON.stringify(muda), tipos: ['Enchantment'], subst: [{ ev: 'ganhaVida', jog: 'voce', muda }] });
+const SUBST_VIDA = (muda: Record<string, unknown>) => ({ n: 'Fonte ' + JSON.stringify(muda), tipos: ['Enchantment'], subst: [{ ev: 'ganhaVida', jog: 'voce', muda }] });
 caso('614.1a', 'subst ganhaVida: +1 (Angel) e dobro (Wind Crystal) só no ganho de quem controla; somas antes do dobro (616.1)', () => {
   const e = cena();
   M.criarFicha(e, 0, SUBST_VIDA({ soma: 1 }));
@@ -1164,14 +1170,14 @@ caso('614.1a', 'subst ganhaVida: +1 (Angel) e dobro (Wind Crystal) só no ganho 
   igual(M.ganharVida(e, 0, 3), 8, '(3+1)×2');
   igual(M.ganharVida(e, 0, 0), 0, 'ganhar 0 não é ganho (119.3)');
   igual(e.jogs[0].vida, 52);
-  M.executar(e, { op: 'perderVida', quem: 'voce', qtd: 3 }, ctxDe(e), (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'perderVida', quem: 'voce', qtd: 3 }, ctxDe(e), (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.jogs[0].vida, 49, 'perda não dobra');
 });
 caso('702.15b', 'vínculo com a vida fora do combate passa pelo ganho (substituição e gatilho de ganhaVida)', () => {
   const e = cena();
   M.criarFicha(e, 0, SUBST_VIDA({ mult: 2 }));
   const fonte = M.criarFicha(e, 0, { n: 'Fonte', tipos: ['Creature'], pt: [1, 1], kw: [{ k: 'vinculoVida' }] });
-  M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { ...ctxDe(e), alvos: [[{ jog: 1 }]], defAlvos: [{}], item: fonte.id }, (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { ...ctxDe(e), alvos: [[{ jog: 1 }]], defAlvos: [{}], item: fonte.id }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.jogs[1].vida, 38); igual(e.jogs[0].vida, 44);
 });
 
@@ -1229,7 +1235,7 @@ caso('601.2f', 'reduzCusto afeta este de mao: conta o campo; fora da mão não v
   ok(!M.estReduzOk({ modo: 'reduzCusto', afeta: 'este', qtd: { conta: { tipo: ['Creature'], zona: 'campo' }, prop: 'outra' } }), 'prop desconhecida não');
 });
 caso('601.2f', 'reduzCusto com qtd.prop (Ghalta: soma do poder; The Great Henge: maior poder; Excalibur: soma do vm históricos)', () => {
-  const pr = prop => ({ modo: 'reduzCusto', afeta: 'este', de: 'mao', qtd: { conta: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, prop } });
+  const pr = (prop: string) => ({ modo: 'reduzCusto', afeta: 'este', de: 'mao', qtd: { conta: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, prop } });
   db['Cena Ghalta'] = { n: 'Cena Ghalta', custo: { g: 10, p: ['G', 'G'] }, cores: 'G', tipos: ['Creature'], pt: [12, 12], vm: 12, ci: 'G', est: [pr('somaPoder')] };
   db['Cena Henge'] = { n: 'Cena Henge', custo: { g: 7, p: ['G', 'G'] }, cores: 'G', tipos: ['Artifact'], vm: 9, ci: 'G', super: ['Legendary'], est: [pr('maiorPoder')] };
   db['Cena Espada'] = { n: 'Cena Espada', custo: { g: 11, p: ['W'] }, cores: 'W', tipos: ['Artifact'], sub: ['Equipment'], vm: 12, ci: 'W',
@@ -1295,12 +1301,12 @@ caso('120.3', 'dano com fonte {alvo:0} (Chandra\'s Ignition): toque mortífero d
   const fx = { op: 'dano', em: { todos: { tipo: ['Creature'], outro: true, zona: 'campo' } }, qtd: { conta: 'poderDoAlvo', alvo: 0 }, fonte: { alvo: 0 } };
   const morta = M.criarFicha(e, 0, { n: 'Mortífera', tipos: ['Creature'], pt: [1, 1], kw: [{ k: 'toqueMortifero' }] });
   const ctx = { ...ctxDe(e), alvos: [[{ o: morta.id, ts: morta.ts }]], defAlvos: [{}], lki: { alvos: [[M.lkiDe(e, morta)]] } };
-  M.executar(e, fx, ctx, (j, t, ops) => ops[0]);
+  M.executar(e, fx, ctx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual([big.dano, big.mortal, A.dano, A.mortal], [1, true, 1, true], 'o 1 de dano da mortífera é letal (a fonte é o alvo, não a mágica)');
   const e2 = cena({ campo: [[1, 'Grizzly Bears']] });
   const m2 = M.criarFicha(e2, 0, { n: 'Mortífera', tipos: ['Creature'], pt: [1, 1] });
   const ctx2 = { ...ctxDe(e2), alvos: [[{ o: m2.id, ts: m2.ts }]], defAlvos: [{}], ilegal: { '0:0': true }, lki: { alvos: [[M.lkiDe(e2, m2)]] } };
-  M.executar(e2, { op: 'dano', quem: 'cadaOponente', qtd: 3, fonte: { alvo: 0 } }, ctx2, (j, t, ops) => ops[0]);
+  M.executar(e2, { op: 'dano', quem: 'cadaOponente', qtd: 3, fonte: { alvo: 0 } }, ctx2, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e2.jogs[1].vida, 40, 'alvo ilegal: sem fonte, sem dano');
 });
 caso('201.2', 'filtro nome: conta as cópias com esse nome exato (Ancestral Anger no cemitério)', () => {
@@ -1330,7 +1336,7 @@ db['Cena Rasgar'] = { n: 'Cena Rasgar', custo: { g: 1, p: ['G'] }, cores: 'G', t
   alvos: [{ f: { tipo: ['Artifact', 'Enchantment'], zona: 'campo' }, opcao: 'semChute' }, { f: { tipo: ['Permanent'], nao: ['Land'], zona: 'campo' }, opcao: 'chute' }],
   fx: [{ op: 'exilar', em: { alvo: 0 } }, { op: 'exilar', em: { alvo: 1 } }] };
 caso('702.33', 'chute com alvo por opção (Tear Asunder): sem chute só artefato/encantamento; criatura só chutando', () => {
-  const pode = (lands, campoOp) => { const e = cena({ campo: [...lands.map(n => [0, n]), ...campoOp.map(n => [1, n])], mao: [[0, 'Cena Rasgar']] }); return [e, M.opcoesPrioridade(e, 0).some(o => o.a === 'conjurar')]; };
+  const pode = (lands: string[], campoOp: string[]): [EstadoTeste, boolean] => { const e = cena({ campo: [...lands.map(n => [0, n]), ...campoOp.map(n => [1, n])], mao: [[0, 'Cena Rasgar']] }); return [e, M.opcoesPrioridade(e, 0).some(o => o.a === 'conjurar')]; };
   igual(pode(['Forest', 'Swamp'], ['Grizzly Bears'])[1], false, 'criatura sem mana do chute');
   igual(pode(['Forest', 'Swamp'], ['Sol Ring'])[1], true, 'artefato sem chute');
   const [e, ok4] = pode(['Forest', 'Swamp', 'Swamp', 'Forest'], ['Grizzly Bears']);
@@ -1402,7 +1408,7 @@ caso('509.1c', 'bloqueio obrigatório: deveBloquear de modificar (Brutal Hordech
 });
 db['Cena Ameacador'] = { n: 'Cena Ameacador', custo: { g: 1, p: ['R'] }, cores: 'R', tipos: ['Creature'], sub: ['Goblin'], pt: [2, 2], vm: 2, ci: 'R', kw: [{ k: 'ameaca' }] };
 caso('509.1c', 'bloqueio obrigatório contra ameaça (702.110b): com outra candidata, as duas bloqueiam; sozinha, não força', () => {
-  const monta = defs => {
+  const monta = (defs: string[]) => {
     const e = combate([[0, 'Cena Ameacador'], ...defs.map(n => [1, n])]);
     ate(e, 'atacar');
     const hg = objN(e, 1, 'Hill Giant');
@@ -1427,7 +1433,7 @@ caso('509.1c', 'bloqueio obrigatório contra ameaça (702.110b): com outra candi
 caso('205.3m', 'tipoEmComum: tipo de criatura em comum com este, filtro ou comandante; metamorfo tem todos; não-criatura não tem', () => {
   const e = cena({ campo: [[0, 'Llanowar Elves'], [0, 'Elvish Mystic'], [0, 'Grizzly Bears'], [0, 'Mirror Entity'], [0, 'Forest']] });
   const [le, em, gb, me, fo] = ['Llanowar Elves', 'Elvish Mystic', 'Grizzly Bears', 'Mirror Entity', 'Forest'].map(n => objN(e, 0, n));
-  const b = (o, ref, este) => M.bate(e, o, { tipoEmComum: ref }, { voce: 0, este: este.id });
+  const b = (o: Obj, ref: string, este: Obj) => M.bate(e, o, { tipoEmComum: ref }, { voce: 0, este: este.id });
   igual([b(em, 'este', le), b(gb, 'este', le), b(me, 'este', gb), b(fo, 'este', me)], [true, false, true, false]);
   igual(M.bate(e, gb, { tipoEmComum: { sub: ['Elf'] } }, { voce: 0, este: gb.id }), true, 'Mirror Entity (metamorfo) é Elfo e Urso (702.73a)');
   igual(M.bate(e, le, { tipoEmComum: { tipo: ['Creature'] } }, { voce: 0, este: le.id }), true, 'Elvish Mystic e Mirror Entity');
@@ -1437,18 +1443,18 @@ caso('205.3m', 'tipoEmComum: tipo de criatura em comum com este, filtro ou coman
 caso('712.14a', 'mover transformada: Ojer Taq morre e volta virada como Temple of Civilization; carta sem outra face fica onde está', () => {
   const e = cena({ campo: [[0, 'Ojer Taq, Deepest Foundation']] });
   const o = objN(e, 0, 'Ojer Taq, Deepest Foundation');
-  M.avancar(e); M.mover(e, o.id, 'cemiterio'); e.perg = null; M.avancar(e); resolveCom(e);
+  M.avancar(e); M.mover(e, o.id, 'cemiterio'); (e as Estado).perg = null; M.avancar(e); resolveCom(e);
   ok(e.campo.includes(o.id), 'voltou: ' + noCampo(e).join());
   igual([M.dadoDe(e, o).n, o.virada, o.face], ['Temple of Civilization', true, 0]);
-  const g = cena({ mao: [[0, 'Grizzly Bears']] }), gb = g.objs[g.jogs[0].zonas.mao.find(id => g.objs[id].n === 'Grizzly Bears')];
+  const g = cena({ mao: [[0, 'Grizzly Bears']] }), gb = g.objs[g.jogs[0].zonas.mao.find(id => g.objs[id].n === 'Grizzly Bears')!];
   M.executar(g, { op: 'mover', em: { todos: { zona: 'mao', dono: 'voce' } }, para: 'campo', transformada: true }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, null);
   igual(gb.zona, 'mao');
 });
 
 // fichas predefinidas (CR 111.10): o banco escreve {nome}, o motor completa tipo e habilidades
-const ficha = (e, j, nome) => M.criarFicha(e, j, { nome });
-const resolve = e => { for (let i = 0; i < 6 && e.perg && e.pilha.length; i++) respE(e, o => o.a === 'passar'); };
-const ativaFicha = (e, nome) => respE(e, o => o.a === 'ativar' && e.objs[o.id].n === nome);
+const ficha = (e: Estado, j: number, nome: string) => M.criarFicha(e, j, { nome });
+const resolve = (e: EstadoTeste) => { for (let i = 0; i < 6 && e.perg && e.pilha.length; i++) respE(e, o => o.a === 'passar'); };
+const ativaFicha = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'ativar' && e.objs[o.id].n === nome);
 caso('111.10a', 'Treasure: {T}, sacrifique: um de qualquer cor; paga a mágica e some', () => {
   const t = cena({ campo: [[0, 'Forest']], mao: [[0, 'Grizzly Bears']] });
   ok(!M.opcoesPrioridade(t, 0).some(o => o.a === 'conjurar'), 'só a Floresta não paga');
@@ -1507,20 +1513,20 @@ caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa, Junk a
 
 // descarte (CR 701.9) e loucura (702.35): o deck da Ivora
 // resolve a pilha respondendo: prioridade passa; o resto pela função (−1 = agente básico)
-const resolveCom = (e, f = (p: any) => -1) => {
+const resolveCom = (e: EstadoTeste, f = (p: Pergunta) => -1) => {
   for (let i = 0; i < 80 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); i++) {
-    const p = e.perg, { passo, n } = e.turno, fim = x => x.turno.passo !== passo || x.turno.n !== n;
-    if (p.tipo === 'acao') { M.responder(e, p.ops.findIndex(o => o.a === 'passar'), fim); continue; }
+    const p = e.perg, { passo, n } = e.turno, fim = (x: Estado) => x.turno.passo !== passo || x.turno.n !== n;
+    if (p.tipo === 'acao') { M.responder(e, p.ops.findIndex((o: Opcao) => o.a === 'passar'), fim); continue; }
     const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), fim);
   }
 };
-const terras = (n, c = 'Mountain') => Array.from({ length: n }, () => [0, c]);
+const terras = (n: number, c = 'Mountain') => Array.from({ length: n }, () => [0, c]);
 caso('701.9a', 'descarta: um gatilho por carta, grupo uma vez com a conta do lote, quem descartou (Megrim) e lembrados (Path of the Pyromancer)', () => {
   const e = cena({ campo: [...terras(5), [0, 'Ivora, Insatiable Heir'], [0, 'Glint-Horn Buccaneer'], [0, 'Marauding Mako'], [1, 'Megrim']],
     mao: [[0, 'Path of the Pyromancer'], [0, 'Grizzly Bears'], [0, 'Forest']] });
   e.pend = [];
   M.avancar(e); conj(e, 'Path of the Pyromancer'); resolveCom(e);
-  const o = n => e.objs[e.campo.find(id => e.objs[id].n === n)];
+  const o = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!];
   igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', 'Path of the Pyromancer'], JSON.stringify(e.log.slice(-12)));
   igual(o('Ivora, Insatiable Heir').marc['+1/+1'], 2, 'Ivora: uma vez por carta');
   igual(o('Marauding Mako').marc['+1/+1'], 2, 'Mako: uma vez, com as 2 do lote');
@@ -1571,7 +1577,7 @@ caso('702.29a', 'ciclar: da mão, paga e descarta esta, compra 1; o descarte dis
   const k = M.agenteBasico()(e, e.perg), op = e.perg.ops[k];
   ok(op.a === 'ativar' && e.objs[op.id].n === 'Magmakin Artillerist', 'o agente cicla: ' + JSON.stringify(op));
   M.responder(e, k); resolveCom(e);
-  const o = n => e.objs[e.campo.find(id => e.objs[id].n === n)];
+  const o = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!];
   igual(naZona(e, 0, 'cemiterio'), ['Magmakin Artillerist']);
   igual([o('Ivora, Insatiable Heir').marc['+1/+1'], o('Marauding Mako').marc['+1/+1']], [1, 1]);
   igual(e.jogs[0].zonas.mao.length, 1, 'comprou 1');
@@ -1594,7 +1600,7 @@ caso('118.12', 'aMenosQue: Smothering Tithe (o oponente que comprou paga {2} e n
     const campo: any[] = [[0, 'Smothering Tithe']]; if (temMana) campo.push([1, 'Wastes'], [1, 'Wastes']);
     const e = cena({ campo });
     M.comprar(e, 1);
-    const fim = x => x.turno.n !== 2;
+    const fim = (x: Estado) => x.turno.n !== 2;
     M.avancar(e, fim);
     let perguntou: any = null;
     for (let g = 0; e.perg && !fim(e) && g < 40; g++) {
@@ -1613,7 +1619,7 @@ caso('118.12', 'aMenosQue: Smothering Tithe (o oponente que comprou paga {2} e n
   // vida e sacrifício, direto no executar
   const g = cena({ campo: [[1, 'Grizzly Bears']] });
   const ctx = { voce: 0, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } };
-  const paga = (j, t, ops) => ops.find(o => o.a === 'pagar') || ops[0];
+  const paga = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a === 'pagar') || ops[0];
   const v0 = g.jogs[0].vida;
   M.executar(g, { op: 'perderVida', quem: 'voce', qtd: 5, aMenosQue: { quem: { alvo: 0 }, custo: { vida: 3 } } }, ctx, paga);
   igual([g.jogs[0].vida, g.jogs[1].vida], [v0, 37], 'o alvo pagou 3 de vida');
@@ -1630,19 +1636,19 @@ caso('118.12', 'aMenosQue sacrificar "este": Withercrown (perde 1 a menos que sa
     const g = cena({ campo: [[0, 'Grizzly Bears']] }); g.jogs[0].vida = vida;
     const urso = g.campo.find(id => g.objs[id].n === 'Grizzly Bears');
     const ia = M.agenteBasico();
-    M.executar(g, f, { voce: 0, este: urso, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops, ctx) => ops[ia(g, { j, tipo: t, ops, ctx })]);
+    M.executar(g, f, { voce: 0, este: urso, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[], ctx: any) => ops[ia(g, { j, tipo: t, ops, ctx })]);
     igual([g.jogs[0].vida, naZona(g, 0, 'cemiterio')], vida === 40 ? [39, []] : [2, ['Grizzly Bears']], 'vida ' + vida);
   }
 });
 
 caso('101.4', 'repetirCada: Acererak ataca — para cada oponente, Zumbi 2/2 a menos que ele sacrifique uma criatura (ordem do turno)', () => {
-  const d = M.carta('Acererak the Archlich'), f = d.gat.find(g => g.ev === 'ataca').fx;
+  const d = M.carta('Acererak the Archlich'), f = d.gat.find((g: Gatilho) => g.ev === 'ataca').fx;
   ok(M.fxSuportado(f), 'repetirCada aceito');
   ok(!M.fxSuportado([{ op: 'perderVida', quem: 'cadaAtual', qtd: 1 }]), 'cadaAtual fora do repetirCada: recusado');
   const g = cena({ jogs: 3, campo: [[0, 'Acererak the Archlich'], [1, 'Grizzly Bears']] });
   const ac = g.campo.find(id => g.objs[id].n === 'Acererak the Archlich');
   const perg: any[] = [];
-  M.executar(g, f[0], { voce: 0, este: ac, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => { perg.push([j, t, ops.map(o => o.a)]); return ops.find(o => o.a === 'pagar') || ops[0]; });
+  M.executar(g, f[0], { voce: 0, este: ac, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => { perg.push([j, t, ops.map(o => o.a)]); return ops.find(o => o.a === 'pagar') || ops[0]; });
   igual(perg.filter(p => p[1] === 'aMenosQuePagar').map(p => [p[0], p[2]]), [[1, ['naoPagar', 'pagar']], [2, ['naoPagar']]], 'pergunta a cada oponente, na ordem');
   igual(naZona(g, 1, 'cemiterio'), ['Grizzly Bears'], 'oponente 1 sacrificou');
   igual(g.campo.filter(id => g.objs[id].n !== 'Acererak the Archlich' && g.objs[id].ctrl === 0).length, 1, 'só 1 Zumbi (o do oponente 2)');
@@ -1652,11 +1658,11 @@ caso('101.4', 'repetirCada com pausas (o processo roda de novo a cada resposta):
   ok(M.fxSuportado(fx), 'Braids aceita');
   const g = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] });
   const mao0 = g.jogs[0].zonas.mao.length, PAUSA = {};
-  const quer = { 0: 'sim', 1: 'sim', 2: 'nao' }, resp: any[] = [], quem: number[] = [];
+  const quer: Record<number, string> = { 0: 'sim', 1: 'sim', 2: 'nao' }, resp: any[] = [], quem: number[] = [];
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   let i = 0, ip = 0, voltas = 0;
-  const ask: any = (j, t, ops) => { if (ip < resp.length) return ops[resp[ip++]]; if (ops.length === 1) { resp.push(0); ip++; return ops[0]; }
-    quem.push(j); resp.push(ops.findIndex(o => o.a === quer[j] || o.a === 'sacrificar')); throw PAUSA; };
+  const ask: any = (j: number, t: string, ops: Opcao[]) => { if (ip < resp.length) return ops[resp[ip++]]; if (ops.length === 1) { resp.push(0); ip++; return ops[0]; }
+    quem.push(j); resp.push(ops.findIndex((o: Opcao) => o.a === quer[j] || o.a === 'sacrificar')); throw PAUSA; };
   ask.etapa = () => { resp.length = 0; ip = 0; };
   while (i < fx.length) { try { ip = 0; M.executar(g, fx[i], ctx, ask); i++; ask.etapa(); } catch (err) { if (err !== PAUSA) throw err; if (++voltas > 50) throw new Error('não termina'); } }
   igual(quem.filter(j => j !== 0), [1, 2], 'cada oponente perguntado uma vez, na ordem');
@@ -1679,10 +1685,10 @@ caso('613.1f', 'modificar com gat: Demonic Gifts — +2/+0 e "quando morrer, vol
   for (const limpa of [false, true]) {
     const e = cena({ campo: [[0, 'Grizzly Bears']], passo: 'final' });
     const u = e.campo.find(id => e.objs[id].n === 'Grizzly Bears');
-    M.executar(e, d.fx[0], { voce: 0, alvos: [[{ o: u, ts: e.objs[u].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
-    igual(M.poder(e, e.objs[u]), 4, '+2/+0');
+    M.executar(e, d.fx[0], { voce: 0, alvos: [[{ o: u, ts: e.objs[u!].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+    igual(M.poder(e, e.objs[u!]), 4, '+2/+0');
     if (limpa) { passarAte(e, 'limpeza'); M.avancar(e); if (e.perg) M.responder(e, 0); }   // limpeza do turno (514.2): a habilidade ganha acabou (514.2)
-    M.mover(e, u, 'cemiterio');
+    M.mover(e, u!, 'cemiterio');
     M.avancar(e);
     for (let i = 0; i < 6 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho');
     igual(noCampo(e).filter(n => n === 'Grizzly Bears').length, limpa ? 0 : 1, limpa ? 'depois da limpeza não volta' : 'voltou ao campo');
@@ -1692,10 +1698,10 @@ caso('122.1b', 'marcador de palavra-chave: Luminous Broodmoth devolve a que não
   const e = cena({ campo: [[0, 'Luminous Broodmoth'], [0, 'Grizzly Bears']] });
   const u = e.campo.find(id => e.objs[id].n === 'Grizzly Bears');
   for (let volta = 0; volta < 2; volta++) {
-    M.mover(e, u, 'cemiterio'); M.avancar(e);
+    M.mover(e, u!, 'cemiterio'); M.avancar(e);
     for (let i = 0; i < 12 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho' || o.a === 'pronto');
     igual(noCampo(e).includes('Grizzly Bears'), volta === 0, (volta === 0 ? 'voltou' : 'com voar não volta') + JSON.stringify(e.log.slice(-6)));
-    if (volta === 0) ok(M.temKw(e, e.objs[u], 'voar') && e.objs[u].marc.flying === 1, 'voa pelo marcador');
+    if (volta === 0) ok(M.temKw(e, e.objs[u!], 'voar') && e.objs[u!].marc.flying === 1, 'voa pelo marcador');
   }
 });
 caso('602.2b', 'custo virarOutros: Dungeon Descent — {4},{T}, virar uma criatura lendária sua desvirada (mesmo enjoada, 302.6): aventura', () => {
@@ -1713,9 +1719,9 @@ caso('602.2b', 'custo virarOutros: Dungeon Descent — {4},{T}, virar uma criatu
     resp(e, o => o === at);
     while (e.perg && e.perg.tipo !== 'acao') M.responder(e, 0);
     const ac = e.campo.find(id => e.objs[id].n === 'Acererak the Archlich');
-    ok(e.objs[ac].virada && e.objs[dd].virada, 'virou a lendária e o terreno');
+    ok(e.objs[ac!].virada && e.objs[dd!].virada, 'virou a lendária e o terreno');
     igual(e.campo.filter(id => e.objs[id].n === 'Wastes' && e.objs[id].virada).length, 4, 'pagou {4}');
-    ok(!e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')].virada, 'o urso (não lendário) fica');
+    ok(!e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!].virada, 'o urso (não lendário) fica');
   }
 });
 caso('502.3', 'naoDesvira: Junk Winder vira e ela não desvira no próximo desvirar; Fifty Feet of Rope (soNaoDesvira) não vira, só segura a virada', () => {
@@ -1733,7 +1739,7 @@ caso('502.3', 'naoDesvira: Junk Winder vira e ela não desvira no próximo desvi
 caso('510.2', 'danoUmaVez: Prosperous Thief — dois Rogues/Ninjas dão dano de combate juntos = 1 Tesouro; Urso não conta', () => {
   ok(M.gatOk(M.carta('Prosperous Thief').gat[0]), 'gatilho aceito');
   const e = cena({ campo: [[0, 'Prosperous Thief'], [0, 'Aarakocra Sneak'], [0, 'Grizzly Bears']] });
-  const id = n => e.campo.find(x => e.objs[x].n === n);
+  const id = (n: string) => e.campo.find(x => e.objs[x].n === n);
   M.evento(e, { ev: 'dano', fonte: id('Grizzly Bears'), combate: true, q: 2, jog: 1 });
   igual(e.pend.length, 0, 'Urso não é Ninja/Rogue');
   M.evento(e, { ev: 'dano', fonte: id('Prosperous Thief'), combate: true, q: 3, jog: 1 });
@@ -1744,19 +1750,19 @@ caso('510.2', 'danoUmaVez: Prosperous Thief — dois Rogues/Ninjas dão dano de 
 });
 caso('614.1a', 'subst morre/vaiCemiterio: Ravenloft exila a do oponente com marcador hit (a minha morre); Liesa exila; Blightsteel volta ao grimório', () => {
   const e = cena({ campo: [[0, 'Ravenloft Adventurer'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
-  const de = (j, n) => e.campo.find(id => e.objs[id].ctrl === j && e.objs[id].n === n);
+  const de = (j: number, n: string) => e.campo.find(id => e.objs[id].ctrl === j && e.objs[id].n === n);
   const meu = de(0, 'Grizzly Bears'), dele = de(1, 'Grizzly Bears'), elfo = de(1, 'Llanowar Elves');
-  M.mover(e, meu, 'cemiterio'); M.mover(e, dele, 'cemiterio');
+  M.mover(e, meu!, 'cemiterio'); M.mover(e, dele!, 'cemiterio');
   igual([naZona(e, 0, 'cemiterio'), naZona(e, 1, 'cemiterio'), naZona(e, 1, 'exilio')], [['Grizzly Bears'], [], ['Grizzly Bears']], 'só a do oponente vai ao exílio');
-  igual(e.objs[dele].marc.hit, 1, 'com marcador hit');
-  M.mover(e, elfo, 'exilio');                                       // exílio direto: não é morte, sem hit
-  const rav = M.carta('Ravenloft Adventurer'), g = rav.gat.find(x => x.ev === 'ataca');
+  igual(e.objs[dele!].marc.hit, 1, 'com marcador hit');
+  M.mover(e, elfo!, 'exilio');                                       // exílio direto: não é morte, sem hit
+  const rav = M.carta('Ravenloft Adventurer'), g = rav.gat.find((x: Gatilho) => x.ev === 'ataca');
   ok(M.gatOk(g), 'gatilho de ataque aceito');
   const v = e.jogs[1].vida;
   M.executar(e, g.fx[0], { voce: 0, este: de(0, 'Ravenloft Adventurer'), ev: { ev: 'ataca', def: 1 }, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   igual(v - e.jogs[1].vida, 1, 'perde 1 por carta dele no exílio com hit (o Elfo sem hit não conta)');
   const l = cena({ campo: [[1, 'Liesa, Forgotten Archangel'], [0, 'Grizzly Bears']], mao: [[0, 'Blightsteel Colossus']] });
-  M.mover(l, l.campo.find(id => l.objs[id].n === 'Grizzly Bears'), 'cemiterio');
+  M.mover(l, l.campo.find(id => l.objs[id].n === 'Grizzly Bears')!, 'cemiterio');
   igual(naZona(l, 0, 'exilio'), ['Grizzly Bears'], 'Liesa: a do oponente vai ao exílio');
   const bs = l.jogs[0].zonas.mao[0], n0 = l.jogs[0].zonas.grimorio.length;
   M.descartar(l, 0, [bs]);
@@ -1767,26 +1773,26 @@ caso('614.1a', 'subst vaiCemiterio com talvez: Library of Leng — descarte por 
   for (const quer of [true, false]) {
     const e = cena({ campo: [[0, 'Library of Leng']], mao: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
     const g0 = e.jogs[0].zonas.grimorio.length, vistos: any[] = [];
-    M.executar(e, { op: 'descartar', quem: 'voce', qtd: 2 }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, tipo, ops, c) => {
+    M.executar(e, { op: 'descartar', quem: 'voce', qtd: 2 }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, tipo: string, ops: Opcao[], c: any) => {
       if (tipo === 'talvez') { vistos.push(c && c.op); return quer && e.objs[c.id].n === 'Grizzly Bears' ? { a: 'sim' } : { a: 'nao' }; }
       return ops[0];
     });
     igual(vistos, ['subst', 'subst'], 'pergunta uma vez por carta');
     igual([naZona(e, 0, 'cemiterio').sort(), e.jogs[0].zonas.grimorio.length - g0], quer ? [['Llanowar Elves'], 1] : [['Grizzly Bears', 'Llanowar Elves'], 0], quer ? 'Ursos no topo, Elfo no cemitério' : 'sem usar: os dois no cemitério');
-    if (quer) igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)].n, 'Grizzly Bears', 'no topo');
+    if (quer) igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, 'Grizzly Bears', 'no topo');
   }
   const c = cena({ campo: [[0, 'Library of Leng']], mao: [[0, 'Grizzly Bears']] });
   M.descartar(c, 0, c.jogs[0].zonas.mao.slice());                  // custo/limpeza: sem ask, sem efeito
   igual(naZona(c, 0, 'cemiterio'), ['Grizzly Bears'], 'descarte como custo vai ao cemitério');
 });
 caso('101.2', 'não pode ser anulada: Rhythm of the Wild protege as minhas criaturas (a do oponente é anulada); Dovin\'s Veto protege a si mesma', () => {
-  for (const n of ['Rhythm of the Wild', "Dovin's Veto", 'Root Sliver', 'Destiny Spinner', 'Chimil, the Inner Sun']) for (const sb of M.carta(n).subst.filter(x => x.ev === 'anulada')) ok(M.substOk(sb), n + ': subst aceita');
+  for (const n of ['Rhythm of the Wild', "Dovin's Veto", 'Root Sliver', 'Destiny Spinner', 'Chimil, the Inner Sun']) for (const sb of M.carta(n).subst.filter((x: Subst) => x.ev === 'anulada')) ok(M.substOk(sb), n + ': subst aceita');
   const e = cena({ campo: [[0, 'Rhythm of the Wild']], mao: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [0, "Dovin's Veto"], [0, 'Lightning Bolt']] });
-  const daMao = (j, n) => e.jogs[j].zonas.mao.find(id => e.objs[id].n === n);
+  const daMao = (j: number, n: string) => e.jogs[j].zonas.mao.find(id => e.objs[id].n === n);
   const meu = daMao(0, 'Grizzly Bears'), dele = daMao(1, 'Grizzly Bears'), veto = daMao(0, "Dovin's Veto"), raio = daMao(0, 'Lightning Bolt');
-  for (const id of [meu, dele, veto, raio]) { M.mover(e, id, 'pilha'); e.pilha.push(id); }
+  for (const id of [meu, dele, veto, raio]) { M.mover(e, id!, 'pilha'); e.pilha.push(id!); }
   igual([M.anular(e, meu), M.anular(e, dele), M.anular(e, veto), M.anular(e, raio)], [false, true, false, true], 'Ursos meus e o Veto ficam; Ursos dele e o Raio são anulados');
-  igual([e.objs[meu].zona, e.objs[dele].zona, e.objs[veto].zona, e.objs[raio].zona], ['pilha', 'cemiterio', 'pilha', 'cemiterio']);
+  igual([e.objs[meu!].zona, e.objs[dele!].zona, e.objs[veto!].zona, e.objs[raio!].zona], ['pilha', 'cemiterio', 'pilha', 'cemiterio']);
 });
 caso('605.3', 'mana com custo de virar outras (Baylen): vira 2 fichas sem mana própria; com Treasure no lugar não conta como fonte', () => {
   const cx = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
@@ -1819,7 +1825,7 @@ caso('106.6', 'mana restrita na reserva: Master of Dark Rites dá {B}{B}{B} só 
   igual(M.fontesDeMana(e, 0).filter(f => f.id === ms).length, 0, 'fora do solver (sacrifica)');
   M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === ms);
   const J = e.jogs[0];
-  igual([naZona(e, 0, 'cemiterio'), M.somaMana(J.reserva), J.restrita.map(r => r.m.B)], [['Grizzly Bears'], 0, [3]], 'BBB restrita, reserva comum vazia');
+  igual([naZona(e, 0, 'cemiterio'), M.somaMana(J.reserva), J.restrita.map((r: ManaRestrita) => r.m.B)], [['Grizzly Bears'], 0, [3]], 'BBB restrita, reserva comum vazia');
   const conj = () => M.opcoesPrioridade(e, 0).filter(o => o.a === 'conjurar').map(o => e.objs[o.id].n);
   igual(conj(), ['Vampire Nighthawk'], "Night's Whisper não pode gastar a restrita");
   respE(e, o => o.a === 'conjurar');
@@ -1828,7 +1834,7 @@ caso('106.6', 'mana restrita na reserva: Master of Dark Rites dá {B}{B}{B} só 
 caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose vira e sacrifica Food; Phyrexian Tower tem as duas', () => {
   const cx = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   const e = cena({ campo: [[0, 'Krark-Clan Ironworks'], [0, 'Gilded Goose'], [0, 'Phyrexian Tower'], [0, 'Grizzly Bears']] });
-  const [kci, goose, torre] = e.campo, de = id => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
+  const [kci, goose, torre] = e.campo, de = (id: number) => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
   igual(de(kci).length, 1, 'Krark-Clan pode sacrificar a si mesma (é artefato)');
   igual(de(goose).length, 0, 'Goose sem Food: não');
   igual(M.fontesDeMana(e, 0).filter(f => f.id === torre).length, 1, 'Tower: {T} → {C} segue no solver');
@@ -1842,7 +1848,7 @@ caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose vira
 });
 caso('605.3a', 'mana com escolha: Runaway Steam-Kin tira 3 marcadores; Simian Spirit Guide se exila da mão', () => {
   const e = cena({ campo: [[0, 'Runaway Steam-Kin']], mao: [[0, 'Simian Spirit Guide'], [0, 'Simian Spirit Guide']] });
-  const sk = e.campo[0], de = id => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
+  const sk = e.campo[0], de = (id: number) => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
   e.objs[sk].marc['+1/+1'] = 2;
   igual(de(sk).length, 0, 'com 2 marcadores: não');
   e.objs[sk].marc['+1/+1'] = 4;
@@ -1855,7 +1861,7 @@ caso('605.3a', 'mana com escolha: Runaway Steam-Kin tira 3 marcadores; Simian Sp
 caso('105.2', 'conta coresDoEvento: Ramos ganha um +1/+1 por cor da mágica conjurada (incolor: 0); com 5 tira 5 e dá 10 de mana', () => {
   const e = cena({ campo: [[0, 'Ramos, Dragon Engine']] });
   const ra = e.campo[0], o = e.objs[ra];
-  const fx = { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: { conta: 'coresDoEvento' } }, cx = id => ({ voce: 0, este: ra, alvos: [], ilegal: {}, lki: { alvos: [] }, ev: { ev: 'conjura', id, j: 0 } });
+  const fx = { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: { conta: 'coresDoEvento' } }, cx = (id: number) => ({ voce: 0, este: ra, alvos: [], ilegal: {}, lki: { alvos: [] }, ev: { ev: 'conjura', id, j: 0 } });
   M.executar(e, fx, cx(ra), null);
   igual(o.marc['+1/+1'] || 0, 0, 'mágica incolor (o próprio Ramos, {6}): nenhum');
   const lat = e.por(0, 'Lathril, Blade of the Elves', { zona: 'mao' }).id;
@@ -1870,13 +1876,13 @@ caso('701.57a', 'descobrir 3: exila até a não-terreno com valor ≤ 3 (pula te
   const g = e.jogs[0].zonas.grimorio, cx = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(0, 'Krenko, Mob Boss', { zona: 'grimorio' }); e.por(0, 'Wastes', { zona: 'grimorio' });
   const n0 = g.length, perg: any[] = [];
-  const ask: any = (j, tipo, ops) => { perg.push(tipo); return ops.find(o => o.a === 'mao'); }; ask.etapa = () => {};
+  const ask: any = (j: number, tipo: string, ops: Opcao[]) => { perg.push(tipo); return ops.find((o: Opcao) => o.a === 'mao'); }; ask.etapa = () => {};
   M.executar(e, { op: 'descobrir', qtd: 3 }, cx, ask);
   igual(perg, ['jogar'], 'pergunta conjurar ou pôr na mão');
   igual(naZona(e, 0, 'mao'), ['Grizzly Bears'], 'escolheu a mão');
   igual([g.length, e.objs[g[0]].n === 'Krenko, Mob Boss' || e.objs[g[1]].n === 'Krenko, Mob Boss', naZona(e, 0, 'exilio')], [n0 - 1, true, []], 'Krenko e Wastes no fundo, nada no exílio');
   e.por(0, 'Grizzly Bears', { zona: 'grimorio' });
-  M.executar(e, { op: 'descobrir', qtd: 2 }, cx, Object.assign((j, t, ops) => ops[0], { etapa: () => {} }));
+  M.executar(e, { op: 'descobrir', qtd: 2 }, cx, Object.assign((j: number, t: string, ops: Opcao[]) => ops[0], { etapa: () => {} }));
   igual([e.pilha.map(id => e.objs[id].n), M.somaMana(e.jogs[0].reserva)], [['Grizzly Bears'], 0], 'conjurou de graça: na pilha');
 });
 caso('701.57a', "Tecutlan (verso de Brass's Tunnel-Grinder): conjurar permanente pagando com a mana dele descobre X = valor da mágica", () => {
@@ -1889,15 +1895,15 @@ caso('701.57a', "Tecutlan (verso de Brass's Tunnel-Grinder): conjurar permanente
   igual([e.campo.some(id => e.objs[id].n === 'Grizzly Bears'), naZona(e, 0, 'exilio').length], [true, 0], 'descobriu o urso (valor 2) e conjurou de graça');
 });
 caso('608.2h', 'repetirCada com filtro de objetos: Kalonian Hydra dobra os +1/+1 de cada criatura; Second Harvest copia cada ficha (lista tirada ao resolver); entrouNoTurno', () => {
-  const cx = (e, este?) => ({ voce: 0, este, alvos: [], ilegal: {}, lki: { alvos: [] } });
+  const cx = (e: Estado, este?: number) => ({ voce: 0, este, alvos: [], ilegal: {}, lki: { alvos: [] } });
   const e = cena({ campo: [[0, 'Kalonian Hydra'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Grizzly Bears']] });
-  const de = (j, n) => e.campo.find(id => e.objs[id].ctrl === j && e.objs[id].n === n);
+  const de = (j: number, n: string) => e.campo.find(id => e.objs[id].ctrl === j && e.objs[id].n === n);
   const hid = de(0, 'Kalonian Hydra'), urso = de(0, 'Grizzly Bears'), elfo = de(0, 'Llanowar Elves'), dele = de(1, 'Grizzly Bears');
-  e.objs[hid].marc['+1/+1'] = 4; e.objs[urso].marc['+1/+1'] = 1; e.objs[dele].marc['+1/+1'] = 2;
-  const g = M.carta('Kalonian Hydra').gat.find(x => x.ev === 'ataca');
+  e.objs[hid!].marc['+1/+1'] = 4; e.objs[urso!].marc['+1/+1'] = 1; e.objs[dele!].marc['+1/+1'] = 2;
+  const g = M.carta('Kalonian Hydra').gat.find((x: Gatilho) => x.ev === 'ataca');
   ok(M.gatOk(g), 'gatilho da Kalonian aceito');
   M.executar(e, g.fx[0], cx(e, hid), null);
-  igual([hid, urso, elfo, dele].map(id => e.objs[id].marc['+1/+1'] || 0), [8, 2, 0, 2], 'dobra só nas minhas com marcador');
+  igual([hid, urso, elfo, dele].map(id => e.objs[id!].marc['+1/+1'] || 0), [8, 2, 0, 2], 'dobra só nas minhas com marcador');
   const s = cena({ campo: [[0, 'Grizzly Bears']] });
   M.executar(s, { op: 'ficha', quem: 'voce', qtd: 2, token: { nome: 'Food' } }, cx(s), null);
   M.executar(s, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, cx(s), null);
@@ -1912,16 +1918,16 @@ caso('608.2h', 'repetirCada com filtro de objetos: Kalonian Hydra dobra os +1/+1
 caso('508.4', 'ficha virada e atacando: Hero of Bladehold escolhe quem ataca; Adeline cria 1 por oponente, cada uma atacando aquele jogador; fora do combate só virada', () => {
   const e = cena({ jogs: 3, campo: [[0, 'Adeline, Resplendent Cathar']] });
   e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
-  const g = M.carta('Adeline, Resplendent Cathar').gat.find(x => x.ev === 'atacantesDeclarados');
+  const g = M.carta('Adeline, Resplendent Cathar').gat.find((x: Gatilho) => x.ev === 'atacantesDeclarados');
   ok(M.gatOk(g), 'gatilho da Adeline aceito');
-  M.executar(e, g.fx[0], { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, tipo, ops) => ops[ops.length - 1]);
-  igual(e.turno.combate.atk.map(r => [e.objs[r.id].n, r.def]).sort(), [['Human Token', 1], ['Human Token', 2]], 'uma ficha atacando cada oponente');
-  ok(e.turno.combate.atk.every(r => e.objs[r.id].virada), 'viradas');
-  const h = M.carta('Hero of Bladehold').gat.find(x => x.ev === 'ataca' && x.fx.some(y => y.op === 'ficha')), fx = h.fx.find(x => x.op === 'ficha');
+  M.executar(e, g.fx[0], { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, tipo: string, ops: Opcao[]) => ops[ops.length - 1]);
+  igual(e.turno.combate.atk.map((r: Atacante) => [e.objs[r.id].n, r.def]).sort(), [['Human Token', 1], ['Human Token', 2]], 'uma ficha atacando cada oponente');
+  ok(e.turno.combate.atk.every((r: Atacante) => e.objs[r.id].virada), 'viradas');
+  const h = M.carta('Hero of Bladehold').gat.find((x: Gatilho) => x.ev === 'ataca' && x.fx.some((y: Efeito) => y.op === 'ficha')), fx = h.fx.find((x: Efeito) => x.op === 'ficha');
   ok(M.gatOk(h), 'gatilho do Hero aceito');
   const vistos: any[] = [];
-  M.executar(e, fx, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, tipo, ops) => { vistos.push(tipo); return ops.find(o => o.jog === 2) || ops[0]; });
-  igual([vistos, e.turno.combate.atk.filter(r => r.def === 2).length], [['atacado', 'atacado'], 3], 'Hero: cada ficha escolhe; as duas no jogador 2');
+  M.executar(e, fx, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, tipo: string, ops: Opcao[]) => { vistos.push(tipo); return ops.find(o => o.jog === 2) || ops[0]; });
+  igual([vistos, e.turno.combate.atk.filter((r: Atacante) => r.def === 2).length], [['atacado', 'atacado'], 3], 'Hero: cada ficha escolhe; as duas no jogador 2');
   e.turno.combate = null;
   const n0 = e.campo.length;
   M.executar(e, fx, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
@@ -1939,7 +1945,7 @@ caso('701.9', 'conta de descartadas no turno: Change of Fortune compra pelas des
   const sr = M.carta('Skull Raid').fx, c2 = cx([[{ jog: 1 }]]);
   ok(M.fxSuportado(sr), 'Skull Raid aceito');
   const m0 = e.jogs[0].zonas.mao.length;
-  for (const f of sr) M.executar(e, f, c2, (j, t, ops) => ops[0]);
+  for (const f of sr) M.executar(e, f, c2, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual([e.jogs[1].zonas.mao.length, e.jogs[0].zonas.mao.length - m0], [0, 1], 'oponente só tinha 1: você compra 1');
 });
 caso('115.3', '"outro": Kediss acerta cada OUTRO oponente; Markov Retribution não deixa o 2º alvo ser o 1º; Neheb dispara em jogador ou planeswalker, não em criatura', () => {
@@ -1951,29 +1957,29 @@ caso('115.3', '"outro": Kediss acerta cada OUTRO oponente; Markov Retribution n�
   igual(e.jogs.map((J, i) => v[i] - J.vida), [0, 0, 3], 'só o jogador 2 leva (o 1 já levou o de combate)');
   const m = cena({ campo: [[0, 'Vampire Nighthawk'], [1, 'Grizzly Bears']] });
   const d = M.carta('Markov Retribution'), vamp = m.campo[0], vistos: any[] = [];
-  M.escolherAlvos(m, 0, d, d.fx[0].modos[1], { voce: 0 }, (j, t, ops, c) => { vistos.push([c.i, ops.filter(o => o.a === 'alvo').map(o => o.o)]); return ops.find(o => o.a === 'alvo') || ops[0]; });
+  M.escolherAlvos(m, 0, d, d.fx[0].modos[1], { voce: 0 }, (j: number, t: string, ops: Opcao[], c: any) => { vistos.push([c.i, ops.filter((o: Opcao) => o.a === 'alvo').map((o: Opcao) => o.o)]); return ops.find((o: Opcao) => o.a === 'alvo') || ops[0]; });
   igual(vistos, [[0, [vamp]], [1, [m.campo[1]]]], 'o 2º alvo não oferece o Vampiro já escolhido');
   const n = M.carta('Neheb, Dreadhorde Champion').gat[0];
   ok(M.gatOk(n), 'gatilho do Neheb aceito');
 });
 caso('701.26b', 'gatilhos novos: desvirar (Key to the City paga {2} e compra), jogar terreno de fora da mão (Shadow of the Goblin), proliferar (Voidwing Hybrid volta do cemitério)', () => {
-  for (const [n, g] of [['Key to the City', 'desvira'], ['Shadow of the Goblin', 'jogaTerreno'], ['Voidwing Hybrid', 'prolifera']]) ok(M.gatOk(M.carta(n).gat.find(x => x.ev === g)), n + ': gatilho aceito');
+  for (const [n, g] of [['Key to the City', 'desvira'], ['Shadow of the Goblin', 'jogaTerreno'], ['Voidwing Hybrid', 'prolifera']]) ok(M.gatOk(M.carta(n).gat.find((x: Gatilho) => x.ev === g)), n + ': gatilho aceito');
   const e = cena({ campo: [...terras(3, 'Wastes'), [0, 'Key to the City'], [0, 'Shadow of the Goblin']], mao: [[0, 'Forest']] });
   e.pend = [];
-  const key = e.objs[e.campo.find(id => e.objs[id].n === 'Key to the City')];
+  const key = e.objs[e.campo.find(id => e.objs[id].n === 'Key to the City')!];
   key.virada = true; M.desvirarObj(e, key);
   M.avancar(e); resolveCom(e, p => p.tipo === 'talvez' || p.tipo === 'pagar' ? p.ops.findIndex(o => o.a === 'sim' || o.a === 'pagar') : -1);
   igual([e.jogs[0].zonas.mao.length, e.campo.filter(id => e.objs[id].virada).length], [2, 2], 'pagou {2} (2 Wastes viradas) e comprou 1');
   const v = e.jogs[1].vida, forest = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Forest');
-  e.perg = null; M.avancar(e); respE(e, o => o.a === 'terreno' && o.id === forest); resolveCom(e);
+  (e as Estado).perg = null; M.avancar(e); respE(e, o => o.a === 'terreno' && o.id === forest); resolveCom(e);
   igual(e.jogs[1].vida, v, 'terreno da mão: sem dano');
   const g = e.jogs[0].zonas.grimorio, wa = g[g.length - 1];
   M.mover(e, wa, 'exilio'); (e.permJogar = e.permJogar || []).push({ id: wa, ts: e.objs[wa].ts, j: 0 }); e.jogs[0].terrenos = 0;
-  e.perg = null; M.avancar(e); respE(e, o => o.a === 'terreno' && o.id === wa); resolveCom(e);
+  (e as Estado).perg = null; M.avancar(e); respE(e, o => o.a === 'terreno' && o.id === wa); resolveCom(e);
   igual(v - e.jogs[1].vida, 1, 'terreno do exílio: 1 de dano em cada oponente');
   const p = cena({ mao: [[0, 'Voidwing Hybrid']] }); p.pend = [];
   M.descartar(p, 0, p.jogs[0].zonas.mao.slice());
-  M.executar(p, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops[0]);
+  M.executar(p, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   M.avancar(p); resolveCom(p);
   igual(naZona(p, 0, 'mao'), ['Voidwing Hybrid'], 'proliferou (mesmo sem escolher nada): volta à mão');
 });
@@ -1981,7 +1987,7 @@ caso('700.2', 'modal sem repetir no turno (Monument to Endurance): cada descarte
   const e = cena({ campo: [[0, 'Monument to Endurance']] });
   const mon = e.campo[0], d = M.carta('Monument to Endurance').gat[0], dg = { alvos: [], fx: d.fx };
   const ofer: any[] = [];
-  const pega = () => M.escolherModos(e, 0, dg, d.fx[0], (j, t, ops) => { ofer.push(ops.filter(o => o.a === 'modo').map(o => o.m)); return ops.find(o => o.a === 'modo') || ops[0]; }, mon);
+  const pega = () => M.escolherModos(e, 0, dg, d.fx[0], (j: number, t: string, ops: Opcao[]) => { ofer.push(ops.filter((o: Opcao) => o.a === 'modo').map((o: Opcao) => o.m)); return ops.find((o: Opcao) => o.a === 'modo') || ops[0]; }, mon);
   igual([pega(), pega(), pega(), pega()], [[0], [1], [2], []], 'um de cada; o 4º fica sem modo (603.3c: sai)');
   igual(ofer, [[0, 1, 2], [1, 2], [2]]);
   e.turno.n++;
@@ -2003,7 +2009,7 @@ caso('601.2f', 'custo adicional com "ou" (Demand Answers): só artefato → sacr
     const campo = [...terras(2), ...(art ? [[0, 'Mind Stone']] : [])], mao = [[0, 'Demand Answers'], ...(outra ? [[0, 'Grizzly Bears']] : [])];
     const e = cena({ campo, mao }); e.pend = []; e.jogs[0].terrenos = 1;
     const id = e.jogs[0].zonas.mao.find(x => e.objs[x].n === 'Demand Answers');
-    igual(M.podeConjurar(e, 0, e.objs[id]), art || outra, `artefato ${art}, outra carta ${outra}`);
+    igual(M.podeConjurar(e, 0, e.objs[id!]), art || outra, `artefato ${art}, outra carta ${outra}`);
     if (!art && !outra) continue;
     let perguntou = false;
     M.avancar(e); conj(e, 'Demand Answers');
@@ -2025,23 +2031,23 @@ caso('603.12', 'gatilho reflexo (Inti): ataca → pode descartar; só se descart
       return -1; });
     igual([bears.marc['+1/+1'] || 0, M.temKw(e, bears, 'atropelar'), vistos.includes('alvo')], quer ? [1, true, true] : [0, false, false], quer ? 'descartou' : 'não descartou');
     if (!quer) continue;
-    const ex = e.jogs[0].zonas.exilio[0], perm = (e.permJogar || []).find(p => p.id === ex);
+    const ex = e.jogs[0].zonas.exilio[0], perm = (e.permJogar || []).find((p: any) => p.id === ex);
     igual(perm && perm.fim, { final: 0 }, 'exilada pelo outro gatilho: até o próximo passo final');
     passarAte(e, 'final');
-    ok(!(e.permJogar || []).some(p => p.id === ex), 'no passo final a permissão acabou');
+    ok(!(e.permJogar || []).some((p: any) => p.id === ex), 'no passo final a permissão acabou');
   }
 });
 caso('702.35', 'loucura dada (Falkenrath Gorger): Vampiro descartado vai ao exílio e é conjurado pelo custo de mana dele; sem o Gorger, ou não Vampiro, vai ao cemitério', () => {
   for (const [gorger, carta] of [[true, 'Furyblade Vampire'], [false, 'Furyblade Vampire'], [true, 'Grizzly Bears']]) {
     const e = cena({ campo: [...terras(5), ...(gorger ? [[0, 'Falkenrath Gorger']] : [])], mao: [[0, "Brass's Tunnel-Grinder"], [0, carta]] });
     const id = e.jogs[0].zonas.mao.find(x => e.objs[x].n === carta);
-    igual(!!M.loucuraDe(e, e.objs[id]), gorger && carta !== 'Grizzly Bears', 'tem loucura na mão');
+    igual(!!M.loucuraDe(e, e.objs[id!]), gorger && carta !== 'Grizzly Bears', 'tem loucura na mão');
     M.avancar(e); conj(e, "Brass's Tunnel-Grinder");
     let feitas = 0;
     resolveCom(e, p => p.tipo === 'descartar' ? (feitas++ ? p.ops.findIndex(o => o.a === 'nenhum') : p.ops.findIndex(o => o.a === 'descartar' && o.id === id))
       : p.tipo === 'talvez' && p.ctx && p.ctx.op === 'loucura' ? 0 : -1);
     const louca = gorger && carta === 'Furyblade Vampire';
-    igual([e.objs[id].zona, e.campo.filter(x => e.objs[x].n === 'Mountain' && e.objs[x].virada).length], [louca ? 'campo' : 'cemiterio', louca ? 5 : 3], `${carta}, Gorger ${gorger}`);
+    igual([e.objs[id!].zona, e.campo.filter(x => e.objs[x].n === 'Mountain' && e.objs[x].virada).length], [louca ? 'campo' : 'cemiterio', louca ? 5 : 3], `${carta}, Gorger ${gorger}`);
   }
 });
 caso('702.94', 'milagre (Reforge the Soul): a primeira compra do turno revela e conjura por {1}{R} fora da velocidade; a segunda compra não', () => {
@@ -2121,15 +2127,15 @@ caso('120', 'ferida por esta no turno (Markov Enforcer): a criatura que levou da
 caso('preparar', 'Pompous Battlemage entra preparada: cópia de Improvised Act no exílio; conjurar a cópia dispara proeza, desprepara e a cópia some ao resolver; criatura saiu → a cópia some', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Pompous Battlemage'], [0, 'Forest']] }); e.pend = []; e.jogs[0].terrenos = 1;
   const pb = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Pompous Battlemage');
-  M.mover(e, pb, 'campo'); e.objs[pb].doente = false;
+  M.mover(e, pb!, 'campo'); e.objs[pb!].doente = false;
   const cop = e.jogs[0].zonas.exilio.find(id => e.objs[id].copiaPrep);
-  ok(e.objs[pb].preparada && cop !== undefined, 'preparada com a cópia no exílio');
-  igual(M.facesParaConjurar(e, 0, e.objs[cop]), [0], 'só a mágica');
-  ok(M.podeConjurar(e, 0, e.objs[cop], 0), 'pode conjurar a cópia');
+  ok(e.objs[pb!].preparada && cop !== undefined, 'preparada com a cópia no exílio');
+  igual(M.facesParaConjurar(e, 0, e.objs[cop!]), [0], 'só a mágica');
+  ok(M.podeConjurar(e, 0, e.objs[cop!], 0), 'pode conjurar a cópia');
   M.avancar(e); respE(e, o => o.a === 'conjurar' && o.id === cop);
-  ok(!e.objs[pb].preparada, 'conjurar desprepara');
+  ok(!e.objs[pb!].preparada, 'conjurar desprepara');
   resolveCom(e, p => p.tipo === 'talvez' ? p.ops.findIndex(o => o.a === 'sim') : -1);
-  igual([M.poder(e, e.objs[pb]), naZona(e, 0, 'cemiterio'), e.jogs[0].zonas.exilio.length, e.objs[cop].zona, e.jogs[0].zonas.mao.length], [2, ['Forest'], 0, 'fora', 1], 'proeza, descartou e comprou, a cópia sumiu');
+  igual([M.poder(e, e.objs[pb!]), naZona(e, 0, 'cemiterio'), e.jogs[0].zonas.exilio.length, e.objs[cop!].zona, e.jogs[0].zonas.mao.length], [2, ['Forest'], 0, 'fora', 1], 'proeza, descartou e comprou, a cópia sumiu');
   ok(!M.opcoesPrioridade(e, 0).some(o => o.a === 'conjurar' && o.id === cop), 'não conjura de novo');
   const s = cena({ mao: [[0, 'Pompous Battlemage']] }); s.pend = [];
   const p2 = s.jogs[0].zonas.mao[0]; M.mover(s, p2, 'campo'); M.mover(s, p2, 'cemiterio'); M.avancar(s);
@@ -2140,7 +2146,7 @@ caso('Ashiok', 'Ashiok, Dream Render: a mágica do oponente não o faz procurar 
     const e = cena({ campo: [[0, 'Ashiok, Dream Render']] }); e.pend = [];
     const g = e.jogs[quem].zonas.grimorio; M.mover(e, g[0], 'grimorio'); e.objs[g[g.length - 1]].n = 'Forest';
     const antes = e.campo.length;
-    M.executar(e, M.carta('Rampant Growth').fx[0], { voce: quem, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => o.a !== 'nenhum') || ops[0]);
+    M.executar(e, M.carta('Rampant Growth').fx[0], { voce: quem, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);
     igual(e.campo.length - antes, quem === 1 ? 0 : 1, quem === 1 ? 'oponente não procura' : 'o dono do Ashiok procura');
   }
 });
@@ -2155,7 +2161,7 @@ caso('702.49', 'ninjutsu (Prosperous Thief): depois dos bloqueadores, devolve o 
   const b = objN(e, 0, 'Grizzly Bears'), th = e.jogs[0].zonas.mao[0];
   const k = M.atvDe(e, e.objs[th]).findIndex(a => a._ninjutsu);
   ok(k >= 0 && !M.podeAtivar(e, 0, e.objs[th], k), 'fora do combate: não');
-  const BL = x => x.turno.passo === 'bloqueadores';
+  const BL = (x: Estado) => x.turno.passo === 'bloqueadores';
   ate(e, 'atacar');
   M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === b.id && x.jog === 1), BL);
   if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), BL);
@@ -2177,7 +2183,7 @@ caso('702.143', 'prever (Skull Raid): no seu turno paga {2} e exila; no mesmo tu
   M.avancar(e); respE(e, o => o.a === 'prever' && o.id === sr);
   igual([e.objs[sr].zona, e.campo.filter(id => e.objs[id].virada).length, M.podeConjurar(e, 0, e.objs[sr])], ['exilio', 2, false], 'exilou pagando {2}; não neste turno');
   for (const id of e.campo) e.objs[id].virada = false;
-  e.turno.n++; e.turno.passo = 'principal1'; e.turno.prio = null; e.perg = null;
+  e.turno.n++; e.turno.passo = 'principal1'; e.turno.prio = null; (e as Estado).perg = null;
   ok(M.podeConjurar(e, 0, e.objs[sr]), 'turno seguinte: pode');
   M.avancar(e); conj(e, 'Skull Raid'); resolveCom(e);
   igual([e.objs[sr].zona, e.campo.filter(id => e.objs[id].virada).length], ['cemiterio', 2], 'conjurou do exílio por {1}{B}');
@@ -2197,12 +2203,12 @@ caso('702.76', 'Knowledge Exploitation: rondar por {3}{U} depois de um Ladino ca
 caso('702.138', 'fuga: Ox of Agonas do cemitério paga {R}{R} + exila 8 outras e entra com +1/+1; sem 8 outras não dá; Underworld Breach dá fuga (custo dela + 3)', () => {
   for (const n of [8, 7]) {
     const e = cena({ campo: terras(2) }); e.pend = []; e.jogs[0].terrenos = 1;
-    const ox = e.jogs[0].zonas.grimorio.pop(); e.objs[ox].n = 'Ox of Agonas'; M.mover(e, ox, 'cemiterio');
+    const ox = e.jogs[0].zonas.grimorio.pop(); e.objs[ox!].n = 'Ox of Agonas'; M.mover(e, ox!, 'cemiterio');
     for (let i = 0; i < n; i++) M.mover(e, e.jogs[0].zonas.grimorio[0], 'cemiterio');
-    igual(M.podeConjurar(e, 0, e.objs[ox]), n === 8, n + ' outras no cemitério');
+    igual(M.podeConjurar(e, 0, e.objs[ox!]), n === 8, n + ' outras no cemitério');
     if (n !== 8) continue;
     M.avancar(e); respE(e, o => o.a === 'conjurar' && o.id === ox); resolveCom(e);
-    igual([e.objs[ox].zona, e.objs[ox].marc['+1/+1'], e.jogs[0].zonas.exilio.length, e.jogs[0].zonas.cemiterio.length], ['campo', 1, 8, 0], 'fugiu: no campo com +1/+1, as 8 no exílio');
+    igual([e.objs[ox!].zona, e.objs[ox!].marc['+1/+1'], e.jogs[0].zonas.exilio.length, e.jogs[0].zonas.cemiterio.length], ['campo', 1, 8, 0], 'fugiu: no campo com +1/+1, as 8 no exílio');
   }
   const b = cena({ campo: [...terras(1), [0, 'Underworld Breach']], mao: [[0, 'Lightning Bolt']] }); b.pend = [];
   const bolt = b.jogs[0].zonas.mao[0]; M.mover(b, bolt, 'cemiterio');
@@ -2227,7 +2233,7 @@ caso('611.2b', "modificar até o seu próximo turno (For the Common Good, Savage
   ok(M.fxSuportado([{ op: 'modificar', em: 'este', kw: [{ k: 'indestrutivel' }], dura: 'proximoTurnoSeu' }], {}) && M.fxSuportado([{ op: 'modificar', em: 'este', kw: [{ k: 'pressa' }], dura: 'enquantoNoCampo' }], {}), 'aceitos');
   M.executar(e, { op: 'modificar', em: 'este', kw: [{ k: 'indestrutivel' }], dura: 'proximoTurnoSeu' }, ctx, null);
   M.executar(e, { op: 'modificar', em: 'este', kw: [{ k: 'pressa' }], dura: 'enquantoNoCampo' }, { ...ctx, este: v }, null);
-  const tem = (id, k) => M.temKw(e, e.objs[id], k);
+  const tem = (id: number, k: string) => M.temKw(e, e.objs[id], k);
   passarAte(e, 'principal1'); igual([e.turno.ativo, tem(u, 'indestrutivel'), tem(v, 'pressa')], [1, true, true], 'no turno do outro: ainda indestrutível; ímpeto fica');
   passarAte(e, 'final'); passarAte(e, 'principal1'); igual([e.turno.ativo, tem(u, 'indestrutivel'), tem(v, 'pressa')], [0, false, true], 'no seu próximo turno: acabou; ímpeto fica');
   M.mover(e, v, 'mao'); M.mover(e, v, 'campo'); ok(!tem(v, 'pressa'), 'mudou de zona: objeto novo (400.7)');
@@ -2243,16 +2249,16 @@ caso('603.7', "Hellkite Courser: o comandante sai da zona de comando com ímpeto
   igual(e.objs[bear].zona, 'comando', 'voltou na etapa final');
 });
 caso('122.6', "gatilho 'marcador posto' (Simic Ascendancy: tantos de crescimento quantos +1/+1; Fathom Mage compra); proliferar também põe", () => {
-  for (const c of ['Simic Ascendancy', 'Fathom Mage', 'Exemplar of Light', 'Shalai and Hallar', 'All Will Be One', 'Benthic Biomancer', 'Evolution Witness']) ok(M.carta(c).gat.filter(g => g.ev === 'marcadorPosto').every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Simic Ascendancy', 'Fathom Mage', 'Exemplar of Light', 'Shalai and Hallar', 'All Will Be One', 'Benthic Biomancer', 'Evolution Witness']) ok(M.carta(c).gat.filter((g: Gatilho) => g.ev === 'marcadorPosto').every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Simic Ascendancy'], [0, 'Fathom Mage'], [1, 'Grizzly Bears']], passo: 'principal2' }); e.pend = [];
   const [sa, fm, gb] = e.campo, mao = () => e.jogs[0].zonas.mao.length, m0 = mao();
   M.executar(e, { op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 2 }, { voce: 0, este: sa, alvos: [[{ o: fm, ts: e.objs[fm].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
   M.avancar(e); resolveCom(e, p => p.ops.findIndex(o => o.a === 'sim'));
   igual([e.objs[sa].marc.growth, mao() - m0], [2, 1], '2 de crescimento e o Mago comprou 1');
-  M.porMarcadores(e, e.objs[gb], '+1/+1', 1); e.perg = null; M.avancar(e); resolveCom(e);
+  M.porMarcadores(e, e.objs[gb], '+1/+1', 1); (e as Estado).perg = null; M.avancar(e); resolveCom(e);
   igual(e.objs[sa].marc.growth, 2, 'criatura do oponente não conta');
-  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 0, este: sa, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => o.id === fm) || ops.find(o => o.a === 'pronto'));
-  e.perg = null; M.avancar(e); resolveCom(e, p => p.ops.findIndex(o => o.a === 'sim'));
+  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 0, este: sa, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id === fm) || ops.find(o => o.a === 'pronto'));
+  (e as Estado).perg = null; M.avancar(e); resolveCom(e, p => p.ops.findIndex(o => o.a === 'sim'));
   igual([e.objs[fm].marc['+1/+1'], e.objs[sa].marc.growth], [3, 3], 'proliferar no Mago: +1 e +1 de crescimento');
 });
 caso('613.1b', "Hellkite Tyrant: só os artefatos do jogador que levou o dano (filtro ctrl 'doEvento'), não os de todos", () => {
@@ -2267,7 +2273,7 @@ caso('613.1b', "ganhar o controle (camada 2): Zealous Conscripts até o fim do t
   ok(M.gatOk(Z.gat[0]) && M.gatOk(R.gat[0]), 'gatilhos aceitos');
   const e = cena({ campo: [[0, 'Zealous Conscripts'], [0, 'Roil Elemental'], [1, 'Grizzly Bears', { virada: true }], [1, 'Hill Giant']], passo: 'principal2' }); e.pend = [];
   const [zc, re, gb, hg] = e.campo;
-  const ctx = (este, alvo): any => ({ voce: 0, este, alvos: [[{ o: alvo, ts: e.objs[alvo].ts }]], ilegal: {}, lki: { alvos: [] } });
+  const ctx = (este: number, alvo: number): any => ({ voce: 0, este, alvos: [[{ o: alvo, ts: e.objs[alvo].ts }]], ilegal: {}, lki: { alvos: [] } });
   for (const f of Z.gat[0].fx) M.executar(e, f, ctx(zc, gb), null);
   const o = e.objs[gb];
   igual([o.ctrl, o.virada, M.temKw(e, o, 'pressa')], [0, false, true], 'é seu, desvirado e com ímpeto');
@@ -2282,7 +2288,7 @@ caso('613.1b', "ganhar o controle (camada 2): Zealous Conscripts até o fim do t
 });
 caso('601.3', "jogar do topo do grimório com permissão (Courser of Kruphix: terreno; Emperor Mihail II: Merfolk); só a carta do topo, só com a fonte no campo", () => {
   const e = cena({ campo: [[0, 'Courser of Kruphix'], [0, 'Emperor Mihail II'], [0, 'Island'], [0, 'Island']], passo: 'principal1' });
-  const noTopo = n => { const o = e.por(0, n, { zona: 'mao' }); const J = e.jogs[0]; J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; return o; };
+  const noTopo = (n: string) => { const o = e.por(0, n, { zona: 'mao' }); const J = e.jogs[0]; J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; return o; };
   ok(M.olhaTopo(e, 0) && !M.olhaTopo(e, 1), 'olha o topo: só quem controla o Courser');
   const fo = noTopo('Forest');
   const ops = () => M.opcoesPrioridade(e, 0);
@@ -2292,16 +2298,16 @@ caso('601.3', "jogar do topo do grimório com permissão (Courser of Kruphix: te
   ok(ops().some(o => o.a === 'conjurar' && o.id === mf.id), 'Merfolk do topo: pode conjurar (Mihail)');
   const gb = noTopo('Grizzly Bears');
   ok(!ops().some(o => o.id === gb.id), 'Urso do topo: sem permissão');
-  M.mover(e, e.campo.find(id => e.objs[id].n === 'Courser of Kruphix'), 'cemiterio');
+  M.mover(e, e.campo.find(id => e.objs[id].n === 'Courser of Kruphix')!, 'cemiterio');
   e.jogs[0].zonas.grimorio.push(e.jogs[0].zonas.grimorio.splice(e.jogs[0].zonas.grimorio.indexOf(fo.id), 1)[0]);
   ok(!ops().some(o => o.id === fo.id), 'sem o Courser: não joga terreno do topo');
 });
 caso('605.1b', "gatilho de mana ao virar terreno (Wild Growth, Regal Behemoth): resolve na hora, o solver conta com ele; Behemoth só se for o monarca", () => {
-  for (const c of ['Wild Growth', 'Fertile Ground', 'Regal Behemoth', "Mirari's Wake"]) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Wild Growth', 'Fertile Ground', 'Regal Behemoth', "Mirari's Wake"]) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Forest'], [0, 'Wild Growth'], [0, 'Regal Behemoth']], passo: 'principal2' }); e.pend = [];
   const [fo, wg] = e.campo;
   e.objs[wg].anexo = { id: fo, ts: e.objs[fo].ts };
-  const tot = p => Object.values(p).reduce((a: number, b: any) => a + b, 0);
+  const tot = (p: Mana) => Object.values(p).reduce((a: number, b: any) => a + b, 0);
   igual(M.fontesDeMana(e, 0).find(f => f.id === fo).pacotes.map(tot), [2], 'sem monarca: Forest + Wild Growth = 2');
   ok(!!M.planoMana(e, 0, { g: 1, p: ['G'] }), 'paga {1}{G} só com a Forest');
   M.virarMonarca(e, 0);
@@ -2311,17 +2317,17 @@ caso('605.1b', "gatilho de mana ao virar terreno (Wild Growth, Regal Behemoth): 
   igual([e.objs[fo].virada, tot(e.jogs[0].reserva)], [true, 3], 'virou e a reserva tem 3');
 });
 caso('605.1b', 'Utopia Sprawl: a Floresta encantada virada para mana dá a cor escolhida pela Aura a mais (para quem controla a Floresta, mesmo com a Aura do oponente); sem cor escolhida, só a da Floresta', () => {
-  ok(M.carta('Utopia Sprawl').gat.every(g => M.gatOk(g)), 'gatilho aceito');
+  ok(M.carta('Utopia Sprawl').gat.every((g: Gatilho) => M.gatOk(g)), 'gatilho aceito');
   const e = cena({ campo: [[0, 'Forest'], [1, 'Utopia Sprawl']], passo: 'principal2' }); e.pend = [];
   const [fo, us] = e.campo;
   e.objs[us].anexo = { id: fo, ts: e.objs[fo].ts };
-  const pac = () => M.fontesDeMana(e, 0).find(f => f.id === fo).pacotes.map(p => Object.entries(p).filter(([, q]) => q).map(([c, q]) => c + q).join(''));
+  const pac = () => M.fontesDeMana(e, 0).find(f => f.id === fo).pacotes.map((p: Mana) => Object.entries(p).filter(([, q]) => q).map(([c, q]) => c + q).join(''));
   igual(pac(), ['G1'], 'sem cor escolhida: só G');
   e.objs[us].escolha = { cor: 'R' };
   ok(/G1/.test(pac()[0]) && /R1/.test(pac()[0]) && pac().length === 1, 'G + R num pacote só');
 });
 caso('605.5a', 'Forbidden Orchard: virar para mana dá a mana na hora; o gatilho tem alvo, então vai à pilha (não é de mana) e o oponente alvo cria um Espírito 1/1; virar sem ser para mana não dispara', () => {
-  ok(M.carta('Forbidden Orchard').gat.every(g => M.gatOk(g)) && !M.gatManaOk(M.carta('Forbidden Orchard').gat[0]), 'aceito, e não como habilidade de mana');
+  ok(M.carta('Forbidden Orchard').gat.every((g: Gatilho) => M.gatOk(g)) && !M.gatManaOk(M.carta('Forbidden Orchard').gat[0]), 'aceito, e não como habilidade de mana');
   const e = cena({ jogs: 3, campo: [[0, 'Forbidden Orchard'], [0, 'Forest']] }); e.pend = [];
   const [fo, fr] = e.campo;
   M.virarObj(e, e.objs[fr]); igual(e.pend.length, 0, 'virar à toa não dispara');
@@ -2329,7 +2335,7 @@ caso('605.5a', 'Forbidden Orchard: virar para mana dá a mana na hora; o gatilho
   igual([e.objs[fo].virada, Object.values(e.jogs[0].reserva).reduce((a: number, b: any) => a + b, 0), e.pend.length], [true, 1, 1], 'mana na hora, gatilho pendente');
   M.avancar(e);
   resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 2) : -1);
-  const espiritos = j => e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spirit')).length;
+  const espiritos = (j: number) => e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spirit')).length;
   igual([espiritos(0), espiritos(1), espiritos(2)], [0, 0, 1], 'o oponente escolhido cria o Espírito');
 });
 caso('707.9b', 'Mockingbird: pode entrar como cópia de criatura com VM ≤ mana gasta nela, mas é Pássaro (além dos outros tipos) e voa', () => {
@@ -2337,7 +2343,7 @@ caso('707.9b', 'Mockingbird: pode entrar como cópia de criatura com VM ≤ mana
   const mb = e.objs[e.jogs[0].zonas.mao[0]];
   mb.manaGasta = 3;                                                  // X = 2 + {U}
   let ops: any = null;
-  M.entrarPermanente(e, mb.id, 0, {}, (_j, tipo, o) => { if (tipo === 'escolherCarta') { ops = o.filter(x => x.id !== undefined).map(x => e.objs[x.id].n); return o.find(x => x.id !== undefined && e.objs[x.id].n === 'Grizzly Bears'); } return o[0]; });
+  M.entrarPermanente(e, mb.id, 0, {}, (_j: number, tipo: string, o: Opcao[]) => { if (tipo === 'escolherCarta') { ops = o.filter(x => x.id !== undefined).map(x => e.objs[x.id].n); return o.find(x => x.id !== undefined && e.objs[x.id].n === 'Grizzly Bears'); } return o[0]; });
   igual(ops, ['Grizzly Bears'], 'o Anjo (VM 5) passa da mana gasta');
   const d = M.dadoDe(e, mb);
   igual([d.n, M.poder(e, mb), (d.sub || []).includes('Bear') && (d.sub || []).includes('Bird'), M.temKw(e, mb, 'voar')], ['Grizzly Bears', 2, true, true], 'cópia do Urso, Pássaro e voa');
@@ -2381,7 +2387,7 @@ caso('502.3', 'Grim Monolith: não desvira na etapa de desvirar (est naoDesvira)
 caso('707.2', 'clone ao entrar (Phyrexian Metamorph) copiando Wall of Omens: o gatilho de entrar copiado dispara e resolve (a carta impressa do clone não tem gatilho: antes dava exceção em M.gatilhoDe)', () => {
   const e = cena({ campo: [[1, 'Wall of Omens']], mao: [[0, 'Phyrexian Metamorph']] }); e.pend = [];
   const mm = e.objs[e.jogs[0].zonas.mao[0]];
-  M.entrarPermanente(e, mm.id, 0, {}, (_j, tipo, o) => tipo === 'escolherCarta' ? o.find(x => x.id !== undefined && e.objs[x.id].n === 'Wall of Omens') : o[0]);
+  M.entrarPermanente(e, mm.id, 0, {}, (_j: number, tipo: string, o: Opcao[]) => tipo === 'escolherCarta' ? o.find(x => x.id !== undefined && e.objs[x.id].n === 'Wall of Omens') : o[0]);
   igual(M.dadoDe(e, mm).n, 'Wall of Omens', 'é cópia');
   ok(e.pend.length === 1, 'o gatilho de entrar disparou');
   const m = e.jogs[0].zonas.mao.length;
@@ -2396,11 +2402,11 @@ caso('118.12', "pagar para fazer (pagando) e depois perguntar no mesmo efeito: o
   const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, resp: number[] = [], tipos: string[] = [];
   const roda = () => {                                               // o mesmo laço do rodarProc (pilha.ts): roda de novo com as respostas gravadas
     const A = { ip: 0 };
-    const ask: any = (j, t, ops) => { if (A.ip < resp.length) return ops[resp[A.ip++]]; if (ops.length === 1) { resp.push(0); A.ip++; return ops[0]; } throw { pausa: { t, ops } }; };
+    const ask: any = (j: number, t: string, ops: Opcao[]) => { if (A.ip < resp.length) return ops[resp[A.ip++]]; if (ops.length === 1) { resp.push(0); A.ip++; return ops[0]; } throw { pausa: { t, ops } }; };
     ask.etapa = () => { resp.length = 0; A.ip = 0; };
     try { M.executar(e, fx, ctx, ask); return null; } catch (x: any) { if (x && x.pausa) return x.pausa; throw x; }
   };
-  for (let p = roda(), g = 0; p && g < 10; p = roda(), g++) { tipos.push(p.t); resp.push(Math.max(0, p.ops.findIndex(o => o.a === 'pagar' || (o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Grizzly Bears')))); }
+  for (let p = roda(), g = 0; p && g < 10; p = roda(), g++) { tipos.push(p.t); resp.push(Math.max(0, p.ops.findIndex((o: Opcao) => o.a === 'pagar' || (o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Grizzly Bears')))); }
   igual(tipos.filter(t => t === 'aMenosQuePagar').length, 1, 'perguntou pagar uma vez só');
   ok(objN(e, 0, 'Forest').virada, 'pagou {1} uma vez');
   ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Grizzly Bears'), 'buscou o Urso');
@@ -2408,7 +2414,7 @@ caso('118.12', "pagar para fazer (pagando) e depois perguntar no mesmo efeito: o
 caso('702.174b', 'presente de Peixe virado (Into the Flood Maw): prometido, o oponente escolhido ganha um Peixe 1/1 azul virado antes dos efeitos; e a mágica devolve a não-terreno em vez da criatura', () => {
   const e = cena({ jogs: 3, campo: [[0, 'Island'], [1, 'Grizzly Bears'], [1, 'Sol Ring']], mao: [[0, 'Into the Flood Maw']] }); e.pend = [];
   M.avancar(e);
-  const fim = x => x.turno.n !== 2 || x.turno.passo !== 'principal1';
+  const fim = (x: Estado) => x.turno.n !== 2 || x.turno.passo !== 'principal1';
   M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Into the Flood Maw'), fim);
   let viuPresente = false;
   for (let g = 0; g < 10 && e.perg && e.perg.tipo !== 'acao'; g++) {
@@ -2441,7 +2447,7 @@ caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si m
   igual(r, 1, 'IA escolhe ela mesma para virar monarca');
   M.executar(e, Eo.gat[0].fx[0], { voce: 0, este: -1, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } }, null);
   igual(e.monarca, 1, 'o jogador-alvo virou o monarca');
-  const fichas = x => x.campo.filter(id => x.objs[id].ficha && x.objs[id].ctrl === 0).length;
+  const fichas = (x: Estado) => x.campo.filter((id: number) => x.objs[id].ficha && x.objs[id].ctrl === 0).length;
   passarAte(e, 'final'); M.avancar(e); resolveCom(e);
   igual(fichas(e), 0, 'não é o monarca: sem fichas');
   const e2 = cena({ campo: [[0, 'Faramir, Steward of Gondor']], passo: 'principal2' }); e2.pend = [];   // na principal2: o combate não trava o passarAte
@@ -2456,7 +2462,7 @@ caso('613.4b', "Sephiroth: criaturas modificadas (700.9) viram 7/5 base até o f
   ok(!M.bate(e, e.objs[u], { modificada: true }, { voce: 0 }), 'sem marcador: não modificada');
   const ctx: any = { voce: 0, este: sp, alvos: [[{ o: u, ts: e.objs[u].ts }]], ilegal: {}, lki: { alvos: [] } };
   for (const f of S.gat[0].fx) M.executar(e, f, ctx, () => ({ a: 'sim' }));
-  const pt = id => [M.poder(e, e.objs[id]), M.resistencia(e, e.objs[id])];
+  const pt = (id: number) => [M.poder(e, e.objs[id]), M.resistencia(e, e.objs[id])];
   igual([e.objs[u].marc.cell, pt(u), pt(v), pt(w)], [1, [7, 5], [2, 2], [2, 2]], 'só a com marcador vira 7/5');
   M.executar(e, { op: 'modificar', em: 'este', p: 3, r: 3, dura: 'fimDoTurno' }, { ...ctx, este: u }, null);
   igual(pt(u), [10, 8], '7c depois da 7b');
@@ -2470,9 +2476,9 @@ caso('603.7', 'gatilho atrasado com o alvo de quem o criou: Alora — a atacante
   for (const piscou of [false, true]) {
     const e = cena({ campo: [[0, 'Alora, Merry Thief'], [0, 'Grizzly Bears']], passo: 'principal2' });
     const u = e.campo.find(id => e.objs[id].n === 'Grizzly Bears'), al = e.campo.find(id => e.objs[id].n === 'Alora, Merry Thief');
-    const ctx: any = { voce: 0, este: al, alvos: [[{ o: u, ts: e.objs[u].ts }]], ilegal: {}, lki: { alvos: [] } };
+    const ctx: any = { voce: 0, este: al, alvos: [[{ o: u, ts: e.objs[u!].ts }]], ilegal: {}, lki: { alvos: [] } };
     for (const f of g.fx) M.executar(e, f, ctx, null);
-    if (piscou) { M.mover(e, u, 'exilio'); M.mover(e, u, 'campo'); }
+    if (piscou) { M.mover(e, u!, 'exilio'); M.mover(e, u!, 'campo'); }
     passarAte(e, 'final'); M.avancar(e);
     for (let i = 0; i < 8 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho');
     igual(naZona(e, 0, 'mao'), piscou ? [] : ['Grizzly Bears'], piscou ? 'objeto novo: fica' : 'voltou à mão');
@@ -2485,7 +2491,7 @@ caso('614.1c', 'entra com marcadores: Kalonian Hydra entra com 4 (+1 com Hardene
     const e = cena({ campo, mao: [[0, 'Kalonian Hydra']] });
     const h = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Kalonian Hydra');
     M.entrarPermanente(e, h, 0, {}, null);
-    igual(e.objs[h].marc['+1/+1'], escamas ? 5 : 4, escamas ? 'com Hardened Scales' : 'sozinha');
+    igual(e.objs[h!].marc['+1/+1'], escamas ? 5 : 4, escamas ? 'com Hardened Scales' : 'sozinha');
   }
 });
 caso('614.1a', 'fichas: Parallel Lives dobra; Doubling Season + Parallel Lives = ×4; marcador com Doubling Season dobra', () => {
@@ -2499,7 +2505,7 @@ caso('614.1a', 'fichas: Parallel Lives dobra; Doubling Season + Parallel Lives =
   igual(g.campo.filter(id => g.objs[id].n === 'Food').length, 4, '1 × 2 × 2');
   const urso = g.campo.find(id => g.objs[id].n === 'Grizzly Bears');
   M.executar(g, { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: 1 }, { voce: 0, este: urso, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  igual(g.objs[urso].marc['+1/+1'], 2, 'Doubling Season nos marcadores');
+  igual(g.objs[urso!].marc['+1/+1'], 2, 'Doubling Season nos marcadores');
 });
 caso('615', 'dano: Gisela dobra o dano no oponente e corta pela metade (arredonda para cima) o dano em você', () => {
   const e = cena({ campo: [[0, 'Gisela, Blade of Goldnight']] });
@@ -2510,11 +2516,11 @@ caso('615', 'dano: Gisela dobra o dano no oponente e corta pela metade (arredond
 });
 
 // efeitoTemporario (611.2b) e fases (702.26): Teferi's Protection, Rogue's Passage
-const ateTurno = (e, n, passo = 'principal1') => {
-  const fim = x => x.turno.n === n && x.turno.passo === passo;
+const ateTurno = (e: EstadoTeste, n: number, passo = 'principal1') => {
+  const fim = (x: Estado) => x.turno.n === n && x.turno.passo === passo;
   for (let g = 0; !fim(e) && g < 400; g++) {
     M.avancar(e, fim); if (fim(e) || !e.perg) continue;
-    const p = e.perg; M.responder(e, p.tipo === 'acao' ? p.ops.findIndex(o => o.a === 'passar') : M.agenteBasico()(e, p), fim);
+    const p = e.perg; M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: Opcao) => o.a === 'passar') : M.agenteBasico()(e, p), fim);
   }
   ok(fim(e), 'não chegou no turno ' + n);
 };
@@ -2596,9 +2602,9 @@ caso('613.1d', 'Brotherhood Regalia: a equipada vira Assassin (camada 4), ganha 
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Hill Giant']] });
   const [gb, le, hg] = [objN(e, 0, 'Grizzly Bears'), objN(e, 0, 'Llanowar Elves'), objN(e, 1, 'Hill Giant')];
   const rg = e.por(0, 'Brotherhood Regalia');
-  ok(M.carta('Brotherhood Regalia').est.every(x => x.modo !== 'continuo' || M.estContOk(x)), 'o motor lê a estática');
+  ok(M.carta('Brotherhood Regalia').est.every((x: Estatica) => x.modo !== 'continuo' || M.estContOk(x)), 'o motor lê a estática');
   ok(!M.estTipoEquipOk({ modo: 'continuo', afeta: 'equipada', sub: ['Forest'] }), 'tipo de terreno básico: recusa (305.6)');
-  const sub = o => M.dadoDe(e, o).sub || [];
+  const sub = (o: Obj) => M.dadoDe(e, o).sub || [];
   igual(sub(gb).includes('Assassin'), false);
   rg.anexo = { id: gb.id, ts: gb.ts }; e.vCamada = (e.vCamada || 0) + 1;
   igual([sub(gb).includes('Assassin'), sub(gb).includes('Bear'), sub(le).includes('Assassin')], [true, true, false], 'soma o subtipo, só na equipada');
@@ -2643,7 +2649,7 @@ caso('716.2', 'Classe (Cool but Rude): entra no nível 1; subir só do nível an
   M.executar(g, M.atvDe(g, c2)[kk[0]].fx[0], { voce: 0, este: c2.id, alvos: [], ilegal: {}, lki: {} }, null);
   M.executar(g, M.atvDe(g, c2)[kk[1]].fx[0], { voce: 0, este: c2.id, alvos: [], ilegal: {}, lki: {} }, null);
   igual([c2.nivel, g.pend.length], [3, 1], 'o gatilho do nível 3 disparou');
-  ok(M.fxSuportado(M.gatDe(g, c2).find(x => x.ev === 'nivel').fx), 'busca e descarte ao acaso lidos');
+  ok(M.fxSuportado(M.gatDe(g, c2).find(x => x.ev === 'nivel')!.fx), 'busca e descarte ao acaso lidos');
   const mao0 = g.jogs[0].zonas.mao.length, vida1 = g.jogs[1].vida;
   M.avancar(g); resolveCom(g);
   igual(g.jogs[0].zonas.mao.length, mao0, '+1 da busca, −1 ao acaso');
@@ -2661,7 +2667,7 @@ caso('700.5', 'devoção (Clive): símbolos da cor nos custos dos seus permanent
   ok(M.gatOk(gm), 'o gatilho de entrar é lido');
   const ctx: any = { voce: 0, este: cl.id, alvos: [], ilegal: {}, lki: {} };
   const mao0 = e.jogs[0].zonas.mao.length;
-  const sim = (j, t, ops) => ops.find(o => o.a === 'sim') || ops[0];
+  const sim = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a === 'sim') || ops[0];
   for (const f of gm.fx) M.executar(e, f, ctx, sim);
   igual([e.jogs[0].zonas.cemiterio.length, e.jogs[0].zonas.mao.length], [mao0, 3], 'descartou a mão (3) e comprou a devoção (3)');
   // Ifrit (verso, saga): "se tiver 3 ou mais marcadores de lore" lê o tipo do marcador
@@ -2675,11 +2681,11 @@ caso('700.5', 'devoção (Clive): símbolos da cor nos custos dos seus permanent
 caso('104.2b', "Thassa's Oracle: vence se a devoção a azul (X) ≥ cartas no grimório; comparação entre duas contagens", () => {
   for (const [n, vence] of [[1, true], [2, true], [10, false]] as const) {
     const e = cena({ campo: [[0, "Thassa's Oracle"]], grimorio: n });
-    const th = e.objs[e.campo.find(id => e.objs[id].n === "Thassa's Oracle")];
+    const th = e.objs[e.campo.find(id => e.objs[id].n === "Thassa's Oracle")!];
     const g = M.carta("Thassa's Oracle").gat[0];
     ok(M.gatOk(g), 'o gatilho é lido inteiro (cavar + vitória)');
     const ctx: any = { voce: 0, este: th.id, alvos: [], ilegal: {}, lki: {} };
-    const sim = (j, t, ops) => ops.find(o => o.a === 'sim') || ops[0];
+    const sim = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a === 'sim') || ops[0];
     for (const f of g.fx) M.executar(e, f, ctx, sim);
     M.avancar(e);
     igual(!!(e.fim && e.fim.vencedor === 0), vence, `devoção 2, grimório ${n}`);
@@ -2699,7 +2705,7 @@ caso('601.2i', "Aetherflux Reservoir: ganha 1 de vida por mágica que você conj
 caso('601.2', "filtro conjurada (The One Ring: 'if you cast it'): conjurada entra marcada; posta por efeito não", () => {
   const e = cena({ campo: terras(4, 'Wastes'), mao: [[0, 'The One Ring']] });
   M.avancar(e); conj(e, 'The One Ring'); resolveCom(e);
-  const r = e.objs[e.campo.find(id => e.objs[id].n === 'The One Ring')];
+  const r = e.objs[e.campo.find(id => e.objs[id].n === 'The One Ring')!];
   ok(r && M.bate(e, r, { conjurada: true }, { voce: 0 }), 'conjurada');
   const e2 = cena({ campo: [[0, 'The One Ring']] });
   ok(!M.bate(e2, e2.por(0, 'The One Ring'), { conjurada: true }, { voce: 0 }), 'posta no campo pela cena: não conjurada');
@@ -2711,13 +2717,13 @@ caso('701.23', "buscar para o grimório (Mystical Tutor): a carta achada fica no
   const b = e.por(0, 'Lightning Bolt', { zona: 'grimorio' });
   const g = e.jogs[0].zonas.grimorio;
   g.splice(g.indexOf(b.id), 1); g.unshift(b.id);   // no fundo
-  for (const f of M.carta('Mystical Tutor').fx) M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops.find(o => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Lightning Bolt') || ops[0]);
+  for (const f of M.carta('Mystical Tutor').fx) M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Lightning Bolt') || ops[0]);
   igual([e.objs[g[g.length - 1]].n, g.length], ['Lightning Bolt', 4], 'no topo, nada some');
 });
 
 caso('603.4', "maisTerrenosOponente (Land Tax 'algum'; Archaeomancer's Map 'doEvento'): conta os terrenos de cada um", () => {
   const e = cena({ campo: [...terras(2, 'Plains'), [1, 'Plains'], [1, 'Plains'], [1, 'Plains'], [0, 'Land Tax']] });
-  const lt = e.objs[e.campo.find(id => e.objs[id].n === 'Land Tax')];
+  const lt = e.objs[e.campo.find(id => e.objs[id].n === 'Land Tax')!];
   const g = M.carta('Land Tax').gat[0];
   ok(M.gatOk(g), 'o gatilho é lido');
   igual(M.condicao(e, g.se, { voce: 0, este: lt.id }), true, '3 contra 2');
@@ -2736,7 +2742,7 @@ caso('608.2c', "pode + pagar (Leaf-Crowned Visionary: 'you may pay {G}. If you d
   resolveCom(e, p => { perguntas.push(p.tipo); return p.tipo === 'aMenosQuePagar' ? p.ops.findIndex(o => o.a === 'pagar') : -1; });
   igual(perguntas.filter(t => t === 'talvez').length, 0, 'com pagando, o pagar já é o "pode"');
   igual(e.jogs[0].zonas.mao.length, mao0 + 1, 'pagou {G} e comprou');
-  igual(e.objs[e.campo.find(id => e.objs[id].n === 'Llanowar Elves')].zona, 'campo');
+  igual(e.objs[e.campo.find(id => e.objs[id].n === 'Llanowar Elves')!].zona, 'campo');
 });
 
 caso('502.3', 'Unwinding Clock: seus artefatos desviram na etapa de desvirar dos outros; as criaturas não', () => {
@@ -2758,7 +2764,7 @@ caso('702.41', 'afinidade por artefatos (Mycosynth Golem): {1} a menos por artef
 });
 
 caso('702.126', 'improvisar (Organic Extinction): artefatos virados pagam {1} genérico cada; primeiro os que não dão mana', () => {
-  const arts = ['Darksteel Forge', 'Panharmonicon', 'Dolmen Gate', 'Swiftfoot Boots', 'Basilisk Collar', 'Ruby Medallion'].map(n => [0, n]);
+  const arts = ['Darksteel Forge', 'Panharmonicon', 'Dolmen Gate', 'Swiftfoot Boots', 'Basilisk Collar', 'Ruby Medallion'].map((n): [number, string] => [0, n]);
   const e = cena({ campo: [...terras(2, 'Plains'), [0, 'Sol Ring'], [0, 'Mind Stone'], ...arts, [1, 'Grizzly Bears']], mao: [[0, 'Organic Extinction']] });
   const oe = e.objs[e.jogs[0].zonas.mao[0]], ms = objN(e, 0, 'Mind Stone');
   ok(M.podeConjurar(e, 0, oe), 'WW + 6 artefatos + Sol Ring = 10');
@@ -2773,7 +2779,7 @@ caso('702.126', 'improvisar (Organic Extinction): artefatos virados pagam {1} ge
 caso('118.9', 'custo alternativo: grátis com comandante no campo (Flawless Maneuver, Deflecting Swat); custo de mana alternativo mais barato (Baleful Mastery)', () => {
   const e = cena({ cmd: ['Krenko, Mob Boss'], campo: [...terras(3, 'Plains'), [1, 'Grizzly Bears']], mao: [[0, 'Flawless Maneuver'], [0, 'Baleful Mastery']] });
   const [fm, bm] = e.jogs[0].zonas.mao.map(id => e.objs[id]);
-  ok(M.carta('Deflecting Swat').est.every(s => M.estAltOk(s)) && M.carta('Flawless Maneuver').est.every(s => M.estAltOk(s)), 'lidos');
+  ok(M.carta('Deflecting Swat').est.every((s: Estatica) => M.estAltOk(s)) && M.carta('Flawless Maneuver').est.every((s: Estatica) => M.estAltOk(s)), 'lidos');
   igual(M.altDe(e, 0, fm), undefined, 'comandante na zona de comando: paga o normal');
   const kr = e.objs[e.jogs[0].zonas.comando[0]]; M.mover(e, kr.id, 'campo');
   igual(M.altDe(e, 0, fm), {}, 'com o comandante no campo: grátis');
@@ -2784,7 +2790,7 @@ caso('118.9', 'custo alternativo: grátis com comandante no campo (Flawless Mane
 
 caso('714.2b', "saga: Urza's Saga entra com 1 (capítulo I), +1 na sua 1ª principal (II, III), habilidades ganhas e sacrifício nas ABE (714.4)", () => {
   const e = cena({ campo: terras(2, 'Wastes') });
-  const sr = e.por(0, 'Sol Ring', { zona: 'grimorio' }), gr = e.jogs[0].zonas.grimorio; gr.unshift(gr.pop());   // no fundo: não é comprado
+  const sr = e.por(0, 'Sol Ring', { zona: 'grimorio' }), gr = e.jogs[0].zonas.grimorio; gr.unshift(gr.pop()!);   // no fundo: não é comprado
   const us = e.por(0, "Urza's Saga");
   igual(us.marc.lore, 1, 'entra com 1 (714.3a)');
   M.avancar(e); resolveCom(e);
@@ -2799,7 +2805,7 @@ caso('714.2b', "saga: Urza's Saga entra com 1 (capítulo I), +1 na sua 1ª princ
   // capítulo na pilha segura o sacrifício (714.4); proliferar sobe e dispara
   const g = cena({});
   const s2 = g.por(0, "Urza's Saga"); s2.marc.lore = 3; g.pend = [];
-  g.pilha.push((() => { const id = g.prox++; g.objs[id] = { id, n: "Urza's Saga", dono: 0, ctrl: 0, zona: 'pilha', ts: ++g.ts, marc: {}, hab: { fonte: s2.id, fonteTs: s2.ts, gat: 2, fx: [] }, pil: { x: 0, alvos: [], ctrl: 0, lki: {} } }; return id; })());
+  g.pilha.push((() => { const id = g.prox++; g.objs[id] = { id, n: "Urza's Saga", dono: 0, ctrl: 0, zona: 'pilha', ts: ++g.ts, marc: {}, hab: { fonte: s2.id, fonteTs: s2.ts, gat: 2, fx: [] }, pil: { x: 0, alvos: [], ctrl: 0, lki: {} } } as Partial<Obj> as Obj; return id; })());
   M.abe(g); igual(s2.zona, 'campo', 'com o capítulo na pilha fica');
   const h = cena({}); const s3 = h.por(0, "Urza's Saga"); h.pend = [];
   M.porHistoria(h, s3, 1);
@@ -2826,13 +2832,13 @@ caso('603.5', '"you may" do gatilho inteiro (Bloodghast no cemitério): escolhe 
 });
 
 // anda até o passo (sem parar nele), passando a prioridade; as outras perguntas: f(p) ou o agente básico
-const andaAte = (e, passo, f = (p: any) => -1) => {
-  const pr = x => x.turno.passo === passo;
+const andaAte = (e: EstadoTeste, passo: string, f = (p: Pergunta) => -1) => {
+  const pr = (x: Estado) => x.turno.passo === passo;
   for (let g = 0; !pr(e) && !e.fim; g++) {
     if (g > 400) throw new Error('não chegou em ' + passo);
     if (!e.perg) { M.avancar(e, pr); continue; }
     const p = e.perg;
-    if (p.tipo === 'acao') { M.responder(e, p.ops.findIndex(o => o.a === 'passar'), pr); continue; }
+    if (p.tipo === 'acao') { M.responder(e, p.ops.findIndex((o: Opcao) => o.a === 'passar'), pr); continue; }
     const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), pr);
   }
 };
@@ -2867,9 +2873,9 @@ caso('603.7c', 'gatilho atrasado "neste turno" que não disparou acaba; o que di
   const um = objN(e, 0, 'Ultra Magnus, Tactician');
   const g = M.carta('Ultra Magnus, Tactician').gat[0].fx[1];
   M.executar(e, { ...g, se: undefined }, { voce: 0, este: um.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, um) }, item: undefined }, () => { throw new Error('não pergunta'); });
-  igual(e.atras.length, 1);
+  igual(e.atras!.length, 1);
   e.turno.n++; M.fimAtrasados(e);
-  igual(e.atras.length, 0, 'acabou com o turno');
+  igual(e.atras!.length, 0, 'acabou com o turno');
 });
 caso('702.21a', 'resguardo {2}: Lightning Bolt do oponente no Ultra Magnus é anulado a menos que ele pague {2}', () => {
   for (const [terrasOp, paga] of [[3, true], [1, false]] as any[]) {
@@ -2976,7 +2982,7 @@ caso('603.2h', 'Losheel: "uma ou mais criaturas artefato entram" dispara uma vez
 
 // ---------- masmorras (deck da Safana): infectar e veneno (702.90, 704.5c) ----------
 // cartas da cena escritas como o banco vai escrever (o B ainda tem o infectar em 'falta'; quando reescrever, valem as do banco)
-const criat = (n, pt, kw: any[] = [], o: any = {}) => ({ n, custo: { g: 1, p: ['B'] }, cores: 'B', tipos: ['Creature'], sub: ['Horror'], pt, vm: 2, ci: 'B', kw, ...o });
+const criat = (n: string, pt: number[], kw: any[] = [], o: any = {}) => ({ n, custo: { g: 1, p: ['B'] }, cores: 'B', tipos: ['Creature'], sub: ['Horror'], pt, vm: 2, ci: 'B', kw, ...o });
 db['Cena Infecta Voa'] = criat('Cena Infecta Voa', [1, 1], [{ k: 'voar' }, { k: 'infectar' }]);                       // Plague Stinger
 db['Cena Infecta Livre'] = criat('Cena Infecta Livre', [1, 1], [{ k: 'infectar' }], { est: [{ modo: 'naoPodeSerBloqueada', afeta: 'este' }] });   // Blighted Agent
 db['Cena Infecta 2/2'] = criat('Cena Infecta 2/2', [2, 2], [{ k: 'infectar' }]);                                     // Contagious Nim
@@ -3019,11 +3025,11 @@ caso('702.90b', 'infectar + vínculo: 2 venenos no jogador e o controlador ganha
 
 // ---------- masmorras (309, 701.49) e iniciativa (727) ----------
 // escolhe a masmorra / a sala pelo nome; o resto, o agente básico
-const escolheM = (masm?, sala?) => (p: any) => p.tipo === 'masmorra' && masm ? p.ops.findIndex(o => o.nome === masm) : p.tipo === 'sala' && sala ? p.ops.findIndex(o => o.n === sala) : -1;
-const morreEsqueleto = e => { const o = e.por(0, 'Clattering Skeletons'); M.mover(e, o.id, 'cemiterio'); };   // "quando morre, aventure"
-const seguir = e => { e.perg = null; M.avancar(e); };   // a cena mexeu no estado com uma pergunta aberta: o laço segue (ABE, gatilhos)
-const masm = (e, j = 0) => e.jogs[j].masm ? e.jogs[j].masm.nome + ':' + M.MASMORRAS[e.jogs[j].masm.nome].salas[e.jogs[j].masm.sala].n : null;
-const fichasN = (e, j, n) => e.campo.filter(id => e.objs[id].ctrl === j && e.objs[id].n === n).length;
+const escolheM = (masm?: string | null, sala?: string | null) => (p: Pergunta) => p.tipo === 'masmorra' && masm ? p.ops.findIndex(o => o.nome === masm) : p.tipo === 'sala' && sala ? p.ops.findIndex(o => o.n === sala) : -1;
+const morreEsqueleto = (e: EstadoTeste) => { const o = e.por(0, 'Clattering Skeletons'); M.mover(e, o.id, 'cemiterio'); };   // "quando morre, aventure"
+const seguir = (e: Estado) => { (e as Estado).perg = null; M.avancar(e); };   // a cena mexeu no estado com uma pergunta aberta: o laço segue (ABE, gatilhos)
+const masm = (e: Estado, j = 0) => e.jogs[j].masm ? e.jogs[j].masm.nome + ':' + M.MASMORRAS[e.jogs[j].masm.nome].salas[e.jogs[j].masm.sala].n : null;
+const fichasN = (e: Estado, j: number, n: string) => e.campo.filter(id => e.objs[id].ctrl === j && e.objs[id].n === n).length;
 caso('701.49a', 'Clattering Skeletons morre sem masmorra: escolhe uma das três (a Undercity não), entra na 1ª sala e a sala dispara (309.4c); depois avança pela seta escolhida (701.49b)', () => {
   const e = cena({ grimorio: 10 });
   morreEsqueleto(e); seguir(e);
@@ -3052,15 +3058,15 @@ caso('701.49c', 'aventurar na última sala (a habilidade dela ainda na pilha): c
   const ts = ++e.ts; e.jogs[0].masm = { nome: 'Tomb of Annihilation', sala: 4, ts };
   e.pend.push({ fonte: -1, ts, ctrl: 0, k: 'sala:4', g: { ev: 'sala', fx: [] }, n: 'x', face: null, ficha: null, lki: null, ev: {} });   // o Cradle esperando
   ok(!M.abeMasmorras(e), 'não sai com a sala esperando (704.5t)');
-  M.aventurar(e, 0, (j, t, ops) => t === 'masmorra' ? ops.find(o => o.nome === 'Dungeon of the Mad Mage') : ops[0]);
+  M.aventurar(e, 0, (j: number, t: string, ops: Opcao[]) => t === 'masmorra' ? ops.find((o: Opcao) => o.nome === 'Dungeon of the Mad Mage') : ops[0]);
   igual([e.jogs[0].completas, masm(e)], [['Tomb of Annihilation'], 'Dungeon of the Mad Mage:Yawning Portal']);
 });
 caso('701.21a', 'Oubliette: artefato, criatura e terreno escolhidos juntos; a criatura artefato paga um tipo só e o resto completa (609.3)', () => {
-  const sala = M.MASMORRAS['Tomb of Annihilation'].salas.find(s => s.n === 'Oubliette');
-  const roda = (campo, esc) => {
+  const sala = M.MASMORRAS['Tomb of Annihilation'].salas.find((s: { n: string }) => s.n === 'Oubliette');
+  const roda = (campo: string[], esc: string[]) => {
     const e = cena({ campo: campo.map(n => [0, n]) });
-    const sac = sala.fx.find(f => f.op === '_sacUmDeCada');
-    M.executar(e, sac, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => e.objs[o.id].n === esc[0] && esc.shift()) || ops[0]);
+    const sac = sala.fx.find((f: Efeito) => f.op === '_sacUmDeCada');
+    M.executar(e, sac, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => e.objs[o.id].n === esc[0] && esc.shift()) || ops[0]);
     return noCampo(e).sort();
   };
   // Simulacrum e Sol Ring escolhidos (um é o artefato, o outro a criatura): Bears não cabe mais, a Forest é o terreno
@@ -3072,17 +3078,17 @@ caso('614.1c', "Throne of the Dead Three: a criatura vai ao campo já com três 
   const e = cena();
   for (const n of ['Forest', 'Wastes', 'Grizzly Bears', 'Wastes']) e.por(0, n, { zona: 'grimorio' });
   const g0 = e.jogs[0].zonas.grimorio.length;
-  const sala = M.MASMORRAS['Undercity'].salas.find(s => s.n === 'Throne of the Dead Three');
-  ok(!sala.fx.some(f => f.op === 'marcador'), 'sem marcador depois de entrar');
+  const sala = M.MASMORRAS['Undercity'].salas.find((s: { n: string }) => s.n === 'Throne of the Dead Three');
+  ok(!sala.fx.some((f: Efeito) => f.op === 'marcador'), 'sem marcador depois de entrar');
   const ctx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  for (const f of sala.fx) M.executar(e, f, ctx, (j, t, ops) => ops[0]);
+  for (const f of sala.fx) M.executar(e, f, ctx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   const b = objN(e, 0, 'Grizzly Bears');
   igual([b.zona, b.marc['+1/+1'], M.poder(e, b), M.temKw(e, b, 'antimagia')], ['campo', 3, 5, true]);
   igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto voltou ao grimório');
 });
 caso('114.4', 'emblema com gatilho (Chandra, Torch of Defiance): cada mágica que você conjura dá 5 de dano a um alvo, toda vez', () => {
   const e = cena({ campo: terras(4, 'Forest'), mao: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears']] });
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta('Chandra, Torch of Defiance')), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   M.avancar(e);
   conj(e, 'Grizzly Bears');
@@ -3095,11 +3101,11 @@ caso('114.4', 'emblema com gatilho (Chandra, Torch of Defiance): cada mágica qu
 });
 caso('114.4', 'emblema com estática (Sorin, Lord of Innistrad): suas criaturas +1/+0, inclusive as que entram depois; as do oponente não', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears']] }); e.pend = [];
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta('Sorin, Lord of Innistrad')), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  const pr = j => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && o.n === 'Grizzly Bears').map(o => [M.poder(e, o), M.resistencia(e, o)]);
+  const pr = (j: number) => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && o.n === 'Grizzly Bears').map(o => [M.poder(e, o), M.resistencia(e, o)]);
   igual(pr(0), [[3, 2]], 'sua: 3/2'); igual(pr(1), [[2, 2]], 'do oponente: 2/2');
-  e.efTemp = e.efTemp.filter(t => t.fim !== 'turno');       // a limpeza (514.2) tira só os 'até o fim do turno'
+  e.efTemp = e.efTemp!.filter(t => t.fim !== 'turno');       // a limpeza (514.2) tira só os 'até o fim do turno'
   igual(pr(0), [[3, 2]], 'emblema não some na limpeza');
 });
 caso('724', 'monarca: compra no começo da etapa final dele; dano de combate no monarca passa a coroa; condição se.monarca', () => {
@@ -3111,7 +3117,7 @@ caso('724', 'monarca: compra no começo da etapa final dele; dano de combate no 
   M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 });
   igual(e.pend.map(p => p.k), ['monarca:final'], 'compra na etapa final');
   e.pend = [];
-  const urso = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')];
+  const urso = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!];
   M.evento(e, { ev: 'dano', id: urso.id, fonte: urso.id, jog: 0, qtd: 2, combate: true });
   igual(e.pend.map(p => p.k), ['monarca:dano'], 'dano de combate no monarca');
   M.EFEITOS.virarMonarca.fx(e, e.pend[0].g.fx[0], { voce: 0, este: -1, ev: e.pend[0].ev, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
@@ -3119,17 +3125,17 @@ caso('724', 'monarca: compra no começo da etapa final dele; dano de combate no 
 });
 caso('614.1a', 'dano em dobro até o seu próximo turno no jogador do evento e nas permanentes dele (Lightning, Army of One)', () => {
   const e = cena({ campo: [[1, 'Grizzly Bears'], [0, 'Grizzly Bears']] }); e.pend = [];
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta('Lightning, Army of One')), { voce: 0, este: -1, ev: { ev: 'dano', jog: 1 }, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  const urso = j => e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === j)];
+  const urso = (j: number) => e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === j)!];
   igual([M.substDano(e, 3, { jog: 1 }), M.substDano(e, 3, { o: urso(1) }), M.substDano(e, 3, { jog: 0 }), M.substDano(e, 3, { o: urso(0) })], [6, 6, 3, 3]);
 });
 caso('603.7a', 'gatilho só neste turno (Forth Eorlingas!): criatura sua dá dano de combate a jogador → você vira monarca; some na limpeza', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.pend = [];
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta('Forth Eorlingas!')), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  igual(e.efTemp.length, 1); igual(e.efTemp[0].gat.length, 1);
-  const urso = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')];
+  igual(e.efTemp!.length, 1); igual(e.efTemp![0].gat.length, 1);
+  const urso = e.objs[e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!];
   M.evento(e, { ev: 'dano', id: urso.id, fonte: urso.id, jog: 1, qtd: 2, combate: true });
   igual(e.pend.length, 1, 'disparou'); igual(e.pend[0].g.fx[0].op, 'virarMonarca');
   M.evento(e, { ev: 'dano', id: urso.id, fonte: urso.id, jog: 1, qtd: 2, combate: false });
@@ -3168,10 +3174,10 @@ caso('701.38b', 'Undercity, Arena ("Goad target creature"): incitada de verdade 
   igual(masm(e), 'Undercity:Arena');
   ok(M.tempDe(e, 'incitado').some(({ s, t }) => t.ctrl === 0 && M.tempAfeta(e, b, s, t)), 'incitada por mim');
   e.turno.ativo = 1; e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
-  const ops: any[] = []; const ask: any = (j, t, o) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
+  const ops: any[] = []; const ask: any = (j: number, t: string, o: Opcao[]) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
   M.PROC.atacar(e, { j: 1 }, ask);
-  ok(!ops[0].some(o => o.a === 'pronto'), 'tem que atacar');
-  ok(ops[0].filter(o => o.a === 'atacar').every(o => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
+  ok(!ops[0].some((o: Opcao) => o.a === 'pronto'), 'tem que atacar');
+  ok(ops[0].filter((o: Opcao) => o.a === 'atacar').every((o: Opcao) => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
 });
 caso('702.124k', 'Zombie Ogre (morbid): na etapa final aventura só se uma criatura morreu neste turno', () => {
   for (const morreu of [true, false]) {
@@ -3229,7 +3235,7 @@ caso('602.5b', 'Sarevok\'s Tome: "ative só se" na habilidade de mana — {C} se
     const e = cena(); const t = e.por(0, "Sarevok's Tome"); e.pend = [];
     if (ini) e.iniciativa = 0;
     const f = M.fontesDeMana(e, 0).filter(x => x.id === t.id);
-    igual(f.map(x => x.pacotes.map(p => M.somaMana(p))), [[ini ? 2 : 1]], ini ? 'com' : 'sem');
+    igual(f.map(x => x.pacotes.map((p: Mana) => M.somaMana(p))), [[ini ? 2 : 1]], ini ? 'com' : 'sem');
   }
 });
 
@@ -3307,17 +3313,17 @@ caso('614.12', 'escolher modo ao entrar (Mirrodin Besieged): as opções são os
     const e = cena({ campo: terras(5, 'Island'), mao: [[0, 'Mirrodin Besieged'], [0, 'Sol Ring']] }); e.pend = [];
     M.avancar(e); conj(e, 'Mirrodin Besieged');
     resolveCom(e, p => { if (p.tipo === 'escolha') { igual(p.ops.map(o => o.v), ['Mirran', 'Phyrexian'], 'opções'); return p.ops.findIndex(o => o.v === modo); } return -1; });
-    const mb = e.objs[e.campo.find(id => e.objs[id].n === 'Mirrodin Besieged')];
+    const mb = e.objs[e.campo.find(id => e.objs[id].n === 'Mirrodin Besieged')!];
     igual(mb.escolha && mb.escolha.modo, modo, 'modo guardado');
     M.avancar(e); conj(e, 'Sol Ring'); resolveCom(e);
     igual(e.campo.filter(id => e.objs[id].n === 'Myr' || (e.objs[id].ficha && (e.objs[id].ficha.sub || []).includes('Myr'))).length, modo === 'Mirran' ? 1 : 0, modo);
   }
 });
 caso('615.1', 'prevenir dano até o fim do turno (efeitoTemporario): Selfless Squire protege só você; Spore Frog só o de combate e vale com ela já no cemitério; some na limpeza', () => {
-  const fxDe = n => { const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
+  const fxDe = (n: string) => { const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
   const e = cena({ campo: [[0, 'Spore Frog']] }); e.pend = [];
   const sapo = objN(e, 0, 'Spore Frog');
-  const ctx = id => ({ voce: 0, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } });
+  const ctx = (id: number) => ({ voce: 0, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } });
   M.executar(e, fxDe('Selfless Squire'), ctx(-1), null);
   igual([M.substDano(e, 5, { jog: 0 }), M.substDano(e, 5, { jog: 1 })], [0, 5], 'Squire: só você');
   e.efTemp = [];
@@ -3327,7 +3333,7 @@ caso('615.1', 'prevenir dano até o fim do turno (efeitoTemporario): Selfless Sq
   igual(M.substDano(e, 3, { jog: 1, combate: true }), 3, 'acabou no fim do turno');
 });
 caso('611.2b', 'efeitoTemporario de regra do jogador: Explore dá terreno extra só neste turno; Ancient Silver Dragon tira o limite de mão pelo resto da partida', () => {
-  const fxDe = n => { const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
+  const fxDe = (n: string) => { const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
   const e = cena(); e.pend = [];
   const ctx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
   M.executar(e, fxDe('Explore'), ctx, null); M.executar(e, fxDe('Ancient Silver Dragon'), ctx, null);
@@ -3338,18 +3344,18 @@ caso('611.2b', 'efeitoTemporario de regra do jogador: Explore dá terreno extra 
 caso('702.8', 'como se tivesse lampejo: Singer of Swift Rivers deixa conjurar Merfolk no turno do oponente (Grizzly não); Alchemist\'s Refuge vale para tudo só neste turno', () => {
   const e = cena({ campo: [...terras(3, 'Island'), ...terras(3, 'Forest'), [0, 'Singer of Swift Rivers']], mao: [[0, 'Lord of Atlantis'], [0, 'Grizzly Bears']] }); e.pend = [];
   e.turno.ativo = 1;                                         // turno do oponente: velocidade de feitiço não vale
-  const id = n => e.jogs[0].zonas.mao.find(x => e.objs[x].n === n);
-  igual([M.podeConjurar(e, 0, e.objs[id('Lord of Atlantis')]), M.podeConjurar(e, 0, e.objs[id('Grizzly Bears')])], [true, false], 'Singer');
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const id = (n: string) => e.jogs[0].zonas.mao.find(x => e.objs[x].n === n);
+  igual([M.podeConjurar(e, 0, e.objs[id('Lord of Atlantis')!]), M.podeConjurar(e, 0, e.objs[id('Grizzly Bears')!])], [true, false], 'Singer');
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta("Alchemist's Refuge")), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  ok(M.podeConjurar(e, 0, e.objs[id('Grizzly Bears')]), 'Refuge');
-  igual(M.podeConjurar(e, 1, e.objs[id('Grizzly Bears')]), false, 'só para quem ativou');
+  ok(M.podeConjurar(e, 0, e.objs[id('Grizzly Bears')!]), 'Refuge');
+  igual(M.podeConjurar(e, 1, e.objs[id('Grizzly Bears')!]), false, 'só para quem ativou');
 });
 caso('702.11c', 'jogador com antimagia até o fim do turno (Lazotep Plating): oponente não mira você, você mesmo pode; some na limpeza', () => {
   const e = cena(); e.pend = [];
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   M.executar(e, ach(M.carta('Lazotep Plating')), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  const mira = q => M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: q });
+  const mira = (q: number) => M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: q });
   igual([mira(1), mira(0)], [false, true], 'neste turno');
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
   igual(mira(1), true, 'acabou');
@@ -3362,11 +3368,11 @@ caso('101.2', 'não pode conjurar neste turno (Conduit of Worlds, se conjurou pe
   M.executar(e, fx, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] }, pagou: true }, null);
   igual(M.podeConjurar(e, 0, gb), false, 'depois');
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
-  igual(e.efTemp.length, 0, 'acabou');
+  igual(e.efTemp!.length, 0, 'acabou');
 });
 caso('101.2', 'Silence: os oponentes não conjuram neste turno (nem no turno deles se o efeito for de antes); quem conjurou conjura; acaba no fim do turno', () => {
   const e = cena({ jogs: 3, campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [2, 'Forest'], [2, 'Forest']], mao: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
-  const gb = j => e.objs[e.jogs[j].zonas.mao[0]];
+  const gb = (j: number) => e.objs[e.jogs[j].zonas.mao[0]];
   ok(M.fxSuportado(M.carta('Silence').fx), 'o motor joga a Silence');
   M.executar(e, M.carta('Silence').fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, true], 'só os oponentes');
@@ -3378,7 +3384,7 @@ caso('608.2c', 'Veil of Summer: compra 1 só se um OPONENTE conjurou mágica azu
   const e = cena({ jogs: 3 }); e.pend = [];
   const veil = M.carta('Veil of Summer').fx[0];
   ok(M.fxSuportado([veil]), 'o motor joga a Veil');
-  const conjurou = (j, n) => { const o = e.por(j, n, { zona: 'mao' }); const H = e.jogs[j].conjH; e.jogs[j].conjH = { t: e.turno.n, l: [...(H && H.t === e.turno.n ? H.l : []), { ...o, zona: 'pilha' }] }; };
+  const conjurou = (j: number, n: string) => { const o = e.por(j, n, { zona: 'mao' }); const H = e.jogs[j].conjH; e.jogs[j].conjH = { t: e.turno.n, l: [...(H && H.t === e.turno.n ? H.l : []), { ...o, zona: 'pilha' }] }; };
   const compra = () => { const m = e.jogs[0].zonas.mao.length; M.executar(e, veil, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null); return e.jogs[0].zonas.mao.length - m; };
   conjurou(0, 'Counterspell'); conjurou(1, 'Lightning Bolt');
   igual(compra(), 0, 'azul só minha, vermelha do oponente: não compra');
@@ -3399,7 +3405,7 @@ caso('614.1a', 'Laboratory Maniac: comprar com o grimório vazio vira ganhar o j
 });
 caso('101.2', 'Ranger-Captain of Eos: sacrificar → os oponentes não conjuram mágica que não é de criatura neste turno (criatura pode); acaba no fim do turno', () => {
   const e = cena({ campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [1, 'Forest'], [1, 'Forest']], mao: [[1, 'Grizzly Bears'], [1, 'Cultivate']] }); e.pend = [];
-  const mao = n => e.objs[e.jogs[1].zonas.mao.find(id => e.objs[id].n === n)];
+  const mao = (n: string) => e.objs[e.jogs[1].zonas.mao.find(id => e.objs[id].n === n)!];
   const fx = M.carta('Ranger-Captain of Eos').atv[0].fx;
   ok(M.fxSuportado(fx), 'o motor joga a habilidade');
   M.executar(e, fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
@@ -3409,11 +3415,11 @@ caso('101.2', 'Ranger-Captain of Eos: sacrificar → os oponentes não conjuram 
   igual(M.naoConjura(e, 1, mao('Cultivate')), false, 'acabou no fim do turno');
 });
 caso('614.1c', 'Mox Diamond: ao entrar, descarta um terreno e entra; sem descartar (ou sem terreno na mão) vai ao cemitério e não entra', () => {
-  const entra = (mao, quer) => {
-    const e = cena({ mao: [[0, 'Mox Diamond'], ...mao.map(n => [0, n])] }); e.pend = [];
-    const mox = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Mox Diamond')];
+  const entra = (mao: string[], quer: boolean) => {
+    const e = cena({ mao: [[0, 'Mox Diamond'], ...mao.map((n: string) => [0, n])] }); e.pend = [];
+    const mox = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Mox Diamond')!];
     let ops: any = null;
-    const r = M.entrarPermanente(e, mox.id, 0, {}, (_j, tipo, o) => { ops = o.map(x => x.a); return quer && o.find(x => x.a === 'descartar') || o[0]; });
+    const r = M.entrarPermanente(e, mox.id, 0, {}, (_j: number, tipo: string, o: Opcao[]) => { ops = o.map(x => x.a); return quer && o.find(x => x.a === 'descartar') || o[0]; });
     return [mox.zona, e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n).sort(), ops, !!r];
   };
   igual(entra(['Forest', 'Grizzly Bears'], true), ['campo', ['Forest'], ['naoPagar', 'descartar'], true], 'descarta o terreno (só ele é opção) e entra');
@@ -3423,8 +3429,8 @@ caso('614.1c', 'Mox Diamond: ao entrar, descarta um terreno e entra; sem descart
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);
-  const mp = e.objs[e.campo.find(id => e.objs[id].n === 'Mortarpod')];
-  const germe = e.objs[e.campo.find(id => e.objs[id].n === 'Phyrexian Germ')];
+  const mp = e.objs[e.campo.find(id => e.objs[id].n === 'Mortarpod')!];
+  const germe = e.objs[e.campo.find(id => e.objs[id].n === 'Phyrexian Germ')!];
   ok(germe, 'Germe no campo (não morreu como 0/0)');
   igual([mp.anexo && mp.anexo.id, M.poder(e, germe), M.resistencia(e, germe)], [germe.id, 0, 1], 'anexado, 0/1');
   const k = M.atvDe(e, germe).findIndex(a => a.custo && a.custo.sacrificar === 'este');
@@ -3435,7 +3441,7 @@ caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anex
 });
 caso('615.12', 'dano não pode ser prevenido neste turno (Bonecrusher Giant): o Spore Frog não previne mais', () => {
   const e = cena(); e.pend = [];
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   const ctx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
   M.executar(e, ach(M.carta('Spore Frog')), ctx, null);
   igual(M.substDano(e, 3, { jog: 1, combate: true }), 0, 'prevenido');
@@ -3443,7 +3449,7 @@ caso('615.12', 'dano não pode ser prevenido neste turno (Bonecrusher Giant): o 
   igual(M.substDano(e, 3, { jog: 1, combate: true }), 3, 'não prevenível');
 });
 caso('702.124k', 'Escolha um Antecedente: Safana + Dungeon Delver começam no comando (identidade UB, 903.4); cada um é conjurado de lá com o próprio imposto (702.124d)', () => {
-  const d = M.novoJogo([{ comandante: ['Safana, Calimport Cutthroat', 'Dungeon Delver'], cartas: enche(20) }, { cartas: enche(20) }]);
+  const d = novoJogo([{ comandante: ['Safana, Calimport Cutthroat', 'Dungeon Delver'], cartas: enche(20) }, { cartas: enche(20) }]);
   igual(naZona(d, 0, 'comando').sort(), ['Dungeon Delver', 'Safana, Calimport Cutthroat']); igual(d.jogs[0].ci, 'UB');
   const e = cena({ cmd: ['Safana, Calimport Cutthroat'], campo: [...terras(5, 'Swamp'), ...terras(2, 'Island')] });
   const dv = e.por(0, 'Dungeon Delver', { zona: 'comando', obj: { cmd: true } }); e.jogs[0].cmd.push(dv.id); e.jogs[0].imposto[dv.id] = 0;
@@ -3487,7 +3493,7 @@ caso('704.5a', 'Sanguine Bond + Exquisite Blood: um Bolt no oponente vira laço,
 });
 
 caso('701.21', "gatilho 'sacrificado': Tracker cresce com a Pista quebrada (custo); Carmen vê qualquer sacrifício, até o dela (603.10a); morrer não é sacrificar; Bats só com ficha sua", () => {
-  for (const c of ['Captain Lannery Storm', 'Carmen, Cruel Skymarcher', 'Mirkwood Bats', 'Nuka-Cola Vending Machine', 'Rapacious Guest', 'The Sackville-Bagginses', 'Tireless Tracker']) ok(M.carta(c).gat.filter(g => g.ev === 'sacrificado').every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Captain Lannery Storm', 'Carmen, Cruel Skymarcher', 'Mirkwood Bats', 'Nuka-Cola Vending Machine', 'Rapacious Guest', 'The Sackville-Bagginses', 'Tireless Tracker']) ok(M.carta(c).gat.filter((g: Gatilho) => g.ev === 'sacrificado').every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Wastes'], [0, 'Wastes'], [0, 'Tireless Tracker'], [0, 'Mirkwood Bats'], [0, 'Carmen, Cruel Skymarcher'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
   const [, , tt, mb, ca, gb, le] = e.campo;
   ficha(e, 0, 'Clue'); e.pend = [];
@@ -3496,7 +3502,7 @@ caso('701.21', "gatilho 'sacrificado': Tracker cresce com a Pista quebrada (cust
   igual([e.objs[tt].marc['+1/+1'], e.objs[ca].marc['+1/+1'], e.jogs[1].vida], [1, 1, v1 - 1], 'Pista sacrificada: Tracker +1, Carmen +1, Bats drena 1');
   e.pend = []; M.mover(e, gb, 'cemiterio');
   igual(e.pend.length, 0, 'morrer sem sacrificar não dispara');
-  const sacr = (j, nome) => M.executar(e, { op: 'sacrificar', quem: 'voce', qtd: 1, f: { nome } }, { voce: j, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (_j, _t, ops) => ops[0]);
+  const sacr = (j: number, nome: string) => M.executar(e, { op: 'sacrificar', quem: 'voce', qtd: 1, f: { nome } }, { voce: j, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   sacr(1, 'Llanowar Elves');
   igual(e.pend.map(p => p.n), ['Carmen, Cruel Skymarcher'], 'o oponente sacrificou: só a Carmen (Bats pede ficha sua; Tracker, Pista)');
   e.pend = []; const vida = e.jogs[0].vida;
@@ -3520,7 +3526,7 @@ caso('205.3m', "op escolher na resolução: Kindred Dominance destrói o que nã
   const [l1, l2, g0, g1, l3] = e.campo;
   const ctx = (): any => ({ voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } });
   const pede: any[] = [];
-  const escolhe = v => (_j, t, ops) => { pede.push([t, ops.map(o => o.v).join()]); return ops.find(o => o.v === v) || ops[0]; };
+  const escolhe = (v: unknown) => (_j: number, t: string, ops: Opcao[]) => { pede.push([t, ops.map((o: Opcao) => o.v).join()]); return ops.find((o: Opcao) => o.v === v) || ops[0]; };
   const m0 = e.jogs[0].zonas.mao.length;
   const cm = ctx(); for (const f of M.carta('Distant Melody').fx) M.executar(e, f, cm, escolhe('Elf'));
   igual(e.jogs[0].zonas.mao.length - m0, 2, 'Distant Melody: 2 Elfos meus');
@@ -3542,7 +3548,7 @@ caso('500.8', "fases extras: Aggravated Assault na 1ª principal põe combate + 
   for (let g = 0; g < 80 && e.turno.n === 2; g++) {
     if (vistos[vistos.length - 1] !== e.turno.passo) vistos.push(e.turno.passo);
     if (e.turno.passo === 'principal1' && !feito) { feito = true; const cx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }; for (const f of M.carta('Aggravated Assault').atv[0].fx) M.executar(e, f, cx, null); }   // um ctx: a mesma resolução
-    const p0 = e.turno.passo; const pr = x => x.turno.passo !== p0; M.avancar(e, pr); if (e.perg) M.responder(e, 0, pr);
+    const p0 = e.turno.passo; const pr = (x: Estado) => x.turno.passo !== p0; M.avancar(e, pr); if (e.perg) M.responder(e, 0, pr);
   }
   const C = ['inicioCombate', 'atacantes', 'fimCombate'];
   igual(vistos, ['desvirar', 'manutencao', 'compra', 'principal1', ...C, 'principal2', ...C, 'principal2', 'final', 'limpeza'], 'combate e principal extras antes do combate normal');
@@ -3551,7 +3557,7 @@ caso('500.8', "fases extras: Aggravated Assault na 1ª principal põe combate + 
   igual(t.turno.extras, ['combate', 'combate', 'principal'], 'a de outro efeito vai na frente; as do mesmo ficam juntas');
 });
 caso('500.8', "Aurelia: ataca, desvira e ganha um 2º combate; no 2º ataque não dispara de novo (1ª vez no turno); primeiroCombate", () => {
-  ok(['Aurelia, the Warleader', 'Combat Celebrant', 'Genji Glove', 'Karlach, Fury of Avernus', 'Moraug, Fury of Akoum'].every(c => (M.carta(c).gat || []).every(g => M.gatOk(g))), 'gatilhos aceitos');
+  ok(['Aurelia, the Warleader', 'Combat Celebrant', 'Genji Glove', 'Karlach, Fury of Avernus', 'Moraug, Fury of Akoum'].every(c => (M.carta(c).gat || []).every((g: Gatilho) => M.gatOk(g))), 'gatilhos aceitos');
   const e = combate([[0, 'Aurelia, the Warleader']]);
   const au = objN(e, 0, 'Aurelia, the Warleader'), v0 = e.jogs[1].vida;
   ok(M.condicao(e, { primeiroCombate: true }, { voce: 0 }) === true, 'antes de combater, conta como 1º');
@@ -3562,22 +3568,22 @@ caso('500.8', "Aurelia: ataca, desvira e ganha um 2º combate; no 2º ataque nã
 });
 
 caso('603.2', "gatilho 'sai do cemitério': Syr Konrad por criatura que sai do seu; Teval uma vez pelo grupo (uma ou mais); carta do oponente não conta", () => {
-  for (const c of ['Insidious Roots', 'Kheru Goldkeeper', 'Kishla Skimmer', 'Syr Konrad, the Grim', "Teval's Judgment", 'Teval, the Balanced Scale']) ok(M.carta(c).gat.filter(g => g.ev === 'saiCemiterio').every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Insidious Roots', 'Kheru Goldkeeper', 'Kishla Skimmer', 'Syr Konrad, the Grim', "Teval's Judgment", 'Teval, the Balanced Scale']) ok(M.carta(c).gat.filter((g: Gatilho) => g.ev === 'saiCemiterio').every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Syr Konrad, the Grim'], [0, 'Teval, the Balanced Scale']], passo: 'principal2' });
   const gb = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), le = e.por(0, 'Llanowar Elves', { zona: 'cemiterio' }), fo = e.por(0, 'Forest', { zona: 'cemiterio' }), op = e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
   e.pend = [];
   for (const o of [gb, le, fo]) M.mover(e, o.id, 'exilio');
-  const n = nm => e.pend.filter(p => p.n === nm).length;
+  const n = (nm: string) => e.pend.filter(p => p.n === nm).length;
   igual([n('Syr Konrad, the Grim'), n('Teval, the Balanced Scale')], [2, 1], 'Konrad: 2 criaturas; Teval: 1 pelo grupo');
   e.pend = []; M.mover(e, op.id, 'exilio');
   igual(e.pend.length, 0, 'carta do oponente saindo do cemitério dele não conta');
 });
 
 caso('120.3', "dano fora do combate é evento: Bolt no Ripjaw Raptor dispara o enrage (compra); dano em outra criatura não", () => {
-  for (const c of ['Apex Altisaur', 'Metropolis Reformer', 'Ripjaw Raptor', 'Spiteful Sliver', 'Strong, the Brutish Thespian', 'Wrathful Raptors']) ok((M.carta(c).gat || []).filter(g => g.recebe).every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Apex Altisaur', 'Metropolis Reformer', 'Ripjaw Raptor', 'Spiteful Sliver', 'Strong, the Brutish Thespian', 'Wrathful Raptors']) ok((M.carta(c).gat || []).filter((g: Gatilho) => g.recebe).every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Ripjaw Raptor'], [0, 'Grizzly Bears']], passo: 'principal2' });
   const [rr, gb] = e.campo;
-  const bolt = (id) => M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 3 }, { voce: 1, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  const bolt = (id: number) => M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 3 }, { voce: 1, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
   e.pend = []; bolt(gb);
   igual(e.pend.length, 0, 'dano no Urso não dispara o Ripjaw');
   const m = e.jogs[0].zonas.mao.length;
@@ -3619,11 +3625,11 @@ caso('701.15c', "destruir sem regenerar: Terminate mata o Urso (o campo semRegen
 });
 
 caso('702.96', "sobrecarga: Cyclonic Rift com 7 terrenos devolve TODA permanente não-terreno do oponente; com 2 terrenos só o alvo", () => {
-  const ilhas = n => Array.from({ length: n }, () => [0, 'Island']);
+  const ilhas = (n: number) => Array.from({ length: n }, () => [0, 'Island']);
   const e = cena({ campo: [...ilhas(7), [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Sol Ring'], [1, 'Forest']], mao: [[0, 'Cyclonic Rift']] });
   M.avancar(e); conj(e, 'Cyclonic Rift'); ok(e.perg && e.perg.tipo === 'opcao', 'pergunta: normal ou sobrecarga'); respE(e, o => o.v.sobrecarga);
   M.avancar(e);
-  const no = (n, j) => e.campo.filter(id => e.objs[id].n === n && e.objs[id].ctrl === j).length;
+  const no = (n: string, j: number) => e.campo.filter(id => e.objs[id].n === n && e.objs[id].ctrl === j).length;
   igual(no('Grizzly Bears', 1) + no('Sol Ring', 1), 0, 'as não-terreno do oponente voltaram');
   igual(no('Forest', 1), 1, 'terreno fica'); igual(no('Grizzly Bears', 0), 1, 'a minha fica');
   igual(e.jogs[1].zonas.mao.filter(id => ['Grizzly Bears', 'Sol Ring'].includes(e.objs[id].n)).length, 2, 'foram para a mão do dono');
@@ -3633,13 +3639,13 @@ caso('702.96', "sobrecarga: Cyclonic Rift com 7 terrenos devolve TODA permanente
 });
 
 caso('701.13', "gatilho de moer: Glowing One ganha 1 por carta não-terreno moída; Scorchbeast uma vez pelo lote com tantas fichas; Radroach volta do cemitério quando o oponente mói", () => {
-  for (const c of ['Glowing One', 'Infesting Radroach', 'Mirelurk Queen', 'Screeching Scorchbeast', 'The Wise Mothman']) ok(M.carta(c).gat.filter(g => g.ev === 'moe').every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Glowing One', 'Infesting Radroach', 'Mirelurk Queen', 'Screeching Scorchbeast', 'The Wise Mothman']) ok(M.carta(c).gat.filter((g: Gatilho) => g.ev === 'moe').every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Glowing One'], [0, 'Screeching Scorchbeast']] });
   e.por(1, 'Grizzly Bears', { zona: 'grimorio' }); e.por(1, 'Sol Ring', { zona: 'grimorio' });   // topo: Sol Ring, Grizzly Bears, depois Wastes
   const rr = e.por(0, 'Infesting Radroach', { zona: 'cemiterio' });
   e.pend = [];
   M.executar(e, { op: 'moer', quem: 'cadaOponente', qtd: 3 }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
-  const n = nm => e.pend.filter(p => p.n === nm);
+  const n = (nm: string) => e.pend.filter(p => p.n === nm);
   igual(e.jogs[1].zonas.cemiterio.length, 3, 'moeu 3');
   igual(n('Glowing One').length, 2, 'Glowing One: 2 não-terreno');
   igual(n('Screeching Scorchbeast').map(p => p.ev.n), [2], 'Scorchbeast: 1 disparo, 2 fichas');
@@ -3651,7 +3657,7 @@ caso('701.13', "gatilho de moer: Glowing One ganha 1 por carta não-terreno moí
 });
 
 caso('702.131', "ascender: com 10 permanentes e uma com ascender ganha a bênção e fica com ela; sem a permanente com ascender, não", () => {
-  const ilhas = n => Array.from({ length: n }, () => [0, 'Island']);
+  const ilhas = (n: number) => Array.from({ length: n }, () => [0, 'Island']);
   const e = cena({ campo: [...ilhas(9), [0, 'Twilight Prophet'], [1, 'Island']] });
   M.abe(e); ok(e.jogs[0].bencao, '10 permanentes com ascender: bênção'); ok(!e.jogs[1].bencao, 'o oponente não');
   for (const id of e.campo.filter(id => e.objs[id].n === 'Island' && e.objs[id].ctrl === 0).slice(0, 5)) M.mover(e, id, 'cemiterio');
@@ -3695,7 +3701,7 @@ caso('702.29e', "ciclo de tipo: Step Through (ciclo de Wizard {2}) procura um Wi
 
 caso('121.1', "comprar com conta: Windfall (o maior descarte), Peer into the Abyss (metade do grimório e da vida do alvo, para cima), One with the Machine (maior VM)", () => {
   const e = cena({ mao: [[0, 'Grizzly Bears'], [0, 'Forest'], [1, 'Forest'], [1, 'Forest'], [1, 'Sol Ring']] });
-  const X = (c, ctx = {}) => M.executar(e, c, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, ...ctx }, () => ({ a: 'nao' }));
+  const X = (c: Efeito, ctx = {}) => M.executar(e, c, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, ...ctx }, () => ({ a: 'nao' }));
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const f of M.carta('Windfall').fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
   igual([e.jogs[0].zonas.mao.length, e.jogs[1].zonas.mao.length], [3, 3], 'cada um compra 3 (o maior descarte)');
@@ -3712,9 +3718,9 @@ caso('121.1', "comprar com conta: Windfall (o maior descarte), Peer into the Aby
 
 caso('701.15', "regenerar: o escudo troca destruir e dano letal por virar + tirar o dano + sair do combate; um por escudo; semRegenerar e resistência 0 não; acaba no turno", () => {
   const e = cena({ campo: [[0, 'Nightscape Familiar'], [1, 'Grizzly Bears']] });
-  const nf = e.objs[e.campo.find(id => e.objs[id].n === 'Nightscape Familiar')];
-  const X = (f, ctx: any = {}) => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: nf.id, ...ctx }, () => ({ a: 'nao' }));
-  ok(M.fxSuportado(M.carta('Nightscape Familiar').atv.find(a => a.fx.some(f => f.op === 'regenerar')).fx), 'aceito');
+  const nf = e.objs[e.campo.find(id => e.objs[id].n === 'Nightscape Familiar')!];
+  const X = (f: Efeito, ctx: any = {}) => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: nf.id, ...ctx }, () => ({ a: 'nao' }));
+  ok(M.fxSuportado(M.carta('Nightscape Familiar').atv.find((a: Ativada) => a.fx.some((f: Efeito) => f.op === 'regenerar')).fx), 'aceito');
   X({ op: 'regenerar', em: 'este' }); X({ op: 'regenerar', em: 'este' });
   X({ op: 'destruir', em: 'este' });
   ok(nf.zona === 'campo' && nf.virada, '1º destruir: regenera (vira)');
@@ -3723,7 +3729,7 @@ caso('701.15', "regenerar: o escudo troca destruir e dano letal por virar + tira
   nf.dano = 5; M.abe(e);
   ok(nf.zona === 'cemiterio', 'sem escudo: morre');
   const f = cena({ campo: [[0, 'Grizzly Bears']] }); const gb = f.objs[f.campo[0]];
-  const Y = fx => M.executar(f, fx, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
+  const Y = (fx: Efeito) => M.executar(f, fx, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
   Y({ op: 'regenerar', em: 'este' }); Y({ op: 'destruir', em: 'este', semRegenerar: true });
   ok(gb.zona === 'cemiterio', "can't be regenerated: vai");
   const g = cena({ campo: [[0, 'Grizzly Bears']] }); const g2 = g.objs[g.campo[0]];
@@ -3741,7 +3747,7 @@ caso('613.1d', "tiraTipo: deus de Theros não é criatura com devoção < 5 (Pur
   ok(!(M.dadoDe(e, p).sub || []).includes('God'), 'sem o subtipo de criatura');
   e.por(0, 'Krenko, Mob Boss'); ok(!M.temTipo(e, p, 'Creature'), 'devoção 3: ainda não');
   e.por(0, 'Krenko, Mob Boss'); ok(M.temTipo(e, p, 'Creature') && M.poder(e, p) === 6, 'devoção 5: criatura 6/5');
-  for (const c of ['Athreos, God of Passage', 'Iroas, God of Victory', 'Nylea, God of the Hunt']) ok(M.carta(c).est.filter(s => s.tiraTipo).every(s => M.estContOk(s)), c);
+  for (const c of ['Athreos, God of Passage', 'Iroas, God of Victory', 'Nylea, God of the Hunt']) ok(M.carta(c).est.filter((s: Estatica) => s.tiraTipo).every((s: Estatica) => M.estContOk(s)), c);
 });
 
 caso('701.47', "amassar: sem Armada cria a ficha 0/0 com o tipo e põe os marcadores; com Armada, só marca a que existe e dá o tipo", () => {
@@ -3766,7 +3772,7 @@ caso('701.47', "amassar: sem Armada cria a ficha 0/0 com o tipo e põe os marcad
 });
 
 caso('111.1', "quantidade de fichas: metade dos Zumbis (para baixo), marcadores de experiência seus, poder e marcadores da que morreu (LKI)", () => {
-  for (const c of ['Chasm Skulker', 'Elenda, the Dusk Rose', "Elenda's Hierophant", 'Endless Ranks of the Dead', "Otharri, Suns' Glory"]) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Chasm Skulker', 'Elenda, the Dusk Rose', "Elenda's Hierophant", 'Endless Ranks of the Dead', "Otharri, Suns' Glory"]) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const cx = () => ({ voce: 0, alvos: [], ilegal: {}, lki: {} });
   const zumbi = { pt: [2, 2], cores: 'B', tipos: ['Creature'], sub: ['Zombie'] };
   const e = cena({ campo: [] });
@@ -3777,10 +3783,10 @@ caso('111.1', "quantidade de fichas: metade dos Zumbis (para baixo), marcadores 
   igual(M.qtdDe(e, { conta: { de: 'voce', o: 'marcadores', marc: 'experience' } }, cx()), 3, '3 de experiência');
   const f = cena({ campo: [[0, 'Chasm Skulker'], [0, 'Elenda, the Dusk Rose']] });
   const sk = f.campo.map(id => f.objs[id]).find(o => o.n === 'Chasm Skulker'), el = f.campo.map(id => f.objs[id]).find(o => o.n === 'Elenda, the Dusk Rose');
-  sk.marc['+1/+1'] = 3; el.marc['+1/+1'] = 2;
-  const lk = o => ({ voce: 0, alvos: [], ilegal: {}, lki: { este: M.lkiDe(f, o) }, este: o.id });
-  const ls = lk(sk), le = lk(el);
-  M.mover(f, sk.id, 'cemiterio'); M.mover(f, el.id, 'cemiterio');
+  sk!.marc['+1/+1'] = 3; el!.marc['+1/+1'] = 2;
+  const lk = (o: Obj) => ({ voce: 0, alvos: [], ilegal: {}, lki: { este: M.lkiDe(f, o) }, este: o.id });
+  const ls = lk(sk!), le = lk(el!);
+  M.mover(f, sk!.id, 'cemiterio'); M.mover(f, el!.id, 'cemiterio');
   const antes = f.campo.length;
   M.executar(f, M.carta('Chasm Skulker').gat[1].fx[0], ls, () => ({ a: 'nao' }));
   igual(f.campo.length - antes, 3, 'Skulker: 3 Lulas');
@@ -3821,8 +3827,8 @@ caso('702.75a', "esconderijo: ao entrar olha 4, exila 1 ligado a ela e o resto v
 
 caso('613.1d', "modificar: subtipo e cor além dos outros, sem prazo (Liliana −3: Zombie preto); disparada ganha para sempre (Rivaz: o Dragão do cemitério é exilado ao morrer)", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] }); const gb = e.objs[e.campo[0]];
-  const X = (f, ctx: any = {}) => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, ...ctx }, () => ({ a: 'nao' }));
-  const lil = M.carta("Liliana, Death's Majesty").atv.find(a => a.lealdade === -3).fx[1];
+  const X = (f: Efeito, ctx: any = {}) => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, ...ctx }, () => ({ a: 'nao' }));
+  const lil = M.carta("Liliana, Death's Majesty").atv.find((a: Ativada) => a.lealdade === -3).fx[1];
   ok(M.fxSuportado([lil], { topo: false }), 'Liliana aceita');
   X(lil, { movidos: [{ id: gb.id, ts: gb.ts }] });
   ok(M.temTipo(e, gb, 'Creature') && (M.dadoDe(e, gb).sub || []).includes('Zombie') && (M.dadoDe(e, gb).sub || []).includes('Bear'), 'Zombie além de Bear');
@@ -3842,15 +3848,15 @@ caso('111.2', "gatilho de criar ficha: Mirkwood Bats (cada ficha criada: oponent
   igual(e.pend.filter(p => p.n === 'Mirkwood Bats').length, 2, 'uma por ficha');
   e.pend = []; M.criarFichas(e, 1, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1);
   igual(e.pend.filter(p => p.n === 'Mirkwood Bats').length, 0, 'ficha do oponente: não');
-  for (const c of ['Rosie Cotton of South Lane', 'Mirkwood Bats', "Caretaker's Talent"]) ok(M.carta(c).gat.filter(g => g.ev === 'fichaCriada').every(g => M.gatOk(g)), c);
+  for (const c of ['Rosie Cotton of South Lane', 'Mirkwood Bats', "Caretaker's Talent"]) ok(M.carta(c).gat.filter((g: Gatilho) => g.ev === 'fichaCriada').every((g: Gatilho) => M.gatOk(g)), c);
 });
 
 caso('702.14c', "caminhada de terreno: Cold-Eyed Selkie não pode ser bloqueada por quem tem Island; sem Island, pode; Lord of Atlantis dá aos Merfolk", () => {
   const e = cena({ campo: [[0, 'Cold-Eyed Selkie'], [1, 'Grizzly Bears'], [1, 'Island']] });
-  const o = n => e.objs[e.campo.find(id => e.objs[id].n === n)];
+  const o = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!];
   ok(!M.bloqueiaEste(e, o('Grizzly Bears'), o('Cold-Eyed Selkie')), 'defensor com Island: não bloqueia');
   const f = cena({ campo: [[0, 'Cold-Eyed Selkie'], [1, 'Grizzly Bears'], [1, 'Forest']] });
-  const p = n => f.objs[f.campo.find(id => f.objs[id].n === n)];
+  const p = (n: string) => f.objs[f.campo.find(id => f.objs[id].n === n)!];
   ok(M.bloqueiaEste(f, p('Grizzly Bears'), p('Cold-Eyed Selkie')), 'sem Island: bloqueia');
   const g = cena({ campo: [[0, 'Lord of Atlantis'], [0, 'Cold-Eyed Selkie'], [1, 'Island']] });
   ok(M.kwDe(g, g.objs[g.campo[1]]).filter(x => x.k === 'caminhadaTerreno').length >= 1, 'Lord dá islandwalk');
@@ -3882,10 +3888,10 @@ caso('702.122a', "tripular: Rolling Hamsphere (tripular 3) vira as criaturas com
 caso('701.19', "buscar até uma contagem (Scapeshift: tantos terrenos quanto sacrificou; The World Tree: quantos God quiser); ganhar vida igual à resistência de quem entrou (Verdant Sun's Avatar)", () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest']] });
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  const sim = (j, t, ops) => ops.find(o => o.a !== 'pronto' && o.a !== 'nenhum') || ops[0];
+  const sim = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a !== 'pronto' && o.a !== 'nenhum') || ops[0];
   for (const f of M.carta('Scapeshift').fx) M.executar(e, f, ctx, sim);
   igual(e.campo.map(id => e.objs[id].n), ['Wastes', 'Wastes'], 'sacrificou as 2 Forest, buscou 2');
-  ok(['Scapeshift', 'Living Death', 'The World Tree', 'Kyoshi Island Plaza', "Verdant Sun's Avatar", 'Righteous Valkyrie'].every(c => { const d = M.carta(c); return M.fxSuportado(d.fx || []) && (d.atv || []).every(a => M.fxSuportado(a.fx, { topo: false })) && (d.gat || []).every(g => M.gatOk(g)); }), 'aceitas');
+  ok(['Scapeshift', 'Living Death', 'The World Tree', 'Kyoshi Island Plaza', "Verdant Sun's Avatar", 'Righteous Valkyrie'].every(c => { const d = M.carta(c); return M.fxSuportado(d.fx || []) && (d.atv || []).every((a: Ativada) => M.fxSuportado(a.fx, { topo: false })) && (d.gat || []).every((g: Gatilho) => M.gatOk(g)); }), 'aceitas');
   const lv = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears']] }); lv.por(1, 'Cold-Eyed Selkie', { zona: 'cemiterio' });
   const cl: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const x of M.carta('Living Death').fx) M.executar(lv, x, cl, () => ({ a: 'nao' }));
@@ -3900,27 +3906,27 @@ caso('701.36a', "popular: cria cópia de uma ficha de criatura sua; sem ficha, n
   const e = cena({});
   M.criarFichas(e, 0, { pt: [2, 2], tipos: ['Creature'], sub: ['Wolf'], cores: 'G' }, 1);
   M.criarFichas(e, 1, { pt: [5, 5], tipos: ['Creature'], sub: ['Wurm'], cores: 'G' }, 1);
-  M.executar(e, { op: 'popular', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'popular', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.campo.filter(id => e.objs[id].ctrl === 0).map(id => e.objs[id].ficha.sub[0]), ['Wolf', 'Wolf'], 'copiou o Lobo');
   const f = cena({});
-  M.executar(f, { op: 'popular', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops[0]);
+  M.executar(f, { op: 'popular', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(f.campo.length, 0, 'sem ficha: nada');
-  for (const c of ['Growing Ranks', 'Song of the Worldsoul', 'Promise of Aclazotz']) { const d = M.carta(c); ok([...(d.gat || []).map(g => M.gatOk(g)), M.fxSuportado(d.fx || [])].every(Boolean), c); }
+  for (const c of ['Growing Ranks', 'Song of the Worldsoul', 'Promise of Aclazotz']) { const d = M.carta(c); ok([...(d.gat || []).map((g: Gatilho) => M.gatOk(g)), M.fxSuportado(d.fx || [])].every(Boolean), c); }
 });
 
 caso('701.54', "o Anel te tenta: escolhe o Portador (vira lendário, não é bloqueado por poder maior); na 2ª vez, ao atacar compra e descarta", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Llanowar Elves']] });
-  const o = n => e.objs[e.campo.find(id => e.objs[id].n === n)];
+  const o = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!];
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, ctx, (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, ctx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   const gb = o('Grizzly Bears');
   ok(M.ehPortador(e, gb) && (M.dadoDe(e, gb).super || []).includes('Legendary'), 'Portador lendário');
   ok(!M.bloqueiaEste(e, o('Hill Giant'), gb) && M.bloqueiaEste(e, o('Llanowar Elves'), gb), 'poder 3 não bloqueia o 2; poder 1 bloqueia');
   igual(M.gatDe(e, gb).length, 0, 'nível 1: sem gatilho');
-  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, ctx, (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, ctx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(M.gatDe(e, gb).map(g => g.ev), ['ataca'], 'nível 2: ao atacar, saquear');
   M.mover(e, gb.id, 'cemiterio'); ok(!M.ehPortador(e, gb), 'saiu: não é mais o Portador');
-  for (const c of ['Call of the Ring', 'Boromir, Warden of the Tower']) ok(M.carta(c).gat ? M.carta(c).gat.some(g => M.gatOk(g)) : (M.carta(c).atv || []).some(a => M.fxSuportado(a.fx, { topo: false })), c);
+  for (const c of ['Call of the Ring', 'Boromir, Warden of the Tower']) ok(M.carta(c).gat ? M.carta(c).gat.some((g: Gatilho) => M.gatOk(g)) : (M.carta(c).atv || []).some((a: Ativada) => M.fxSuportado(a.fx, { topo: false })), c);
 });
 
 caso('601.2f', "impostoPorAlvo: o motor declara o campo (M.CARTA_OK) para a cobertura; Twinflame paga {2}{R} por alvo a mais", () => {
@@ -3933,7 +3939,7 @@ caso('601.2f', "impostoPorAlvo: o motor declara o campo (M.CARTA_OK) para a cobe
 
 caso('602.5', "não pode ativar: Linvala trava as habilidades (até as de mana) das criaturas do oponente; Myrel só no turno do dono", () => {
   const e = cena({ campo: [[0, 'Linvala, Keeper of Silence'], [1, 'Llanowar Elves'], [0, 'Llanowar Elves']] });
-  const el = j => e.objs[e.campo.find(id => e.objs[id].n === 'Llanowar Elves' && e.objs[id].ctrl === j)];
+  const el = (j: number) => e.objs[e.campo.find(id => e.objs[id].n === 'Llanowar Elves' && e.objs[id].ctrl === j)!];
   ok(M.ativBloqueada(e, el(1)) && !M.ativBloqueada(e, el(0)), 'só a do oponente');
   el(1).doente = false; el(0).doente = false;
   ok(!M.fontesDeMana(e, 1).some(x => x.id === el(1).id) && M.fontesDeMana(e, 0).some(x => x.id === el(0).id), 'a mana do Elves do oponente some; a minha fica');
@@ -3955,8 +3961,8 @@ caso('610.3', "exilar até a fonte sair (Battle at the Helvault, Grasp of Fate):
   M.executar(f, { op: 'exilar', em: { alvo: 0 }, dura: 'enquantoNoCampo' }, { voce: 0, alvos: [[{ o: fb.id, ts: fb.ts }]], ilegal: {}, lki: { alvos: [] }, este: 999 }, () => ({ a: 'nao' }));
   ok(fb.zona === 'campo', 'fonte fora do campo: não exila (610.3c)');
   const h = cena({ mao: [[0, 'Forest']] }); const lb = h.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
-  const cap3 = M.carta('Awaken the Honored Dead').gat.find(x => x.n === 3).fx[0];
-  M.executar(h, cap3, { voce: 0, alvos: [[{ o: lb.id, ts: lb.ts }]], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => o.a === 'pagar') || ops[0]);
+  const cap3 = M.carta('Awaken the Honored Dead').gat.find((x: Gatilho) => x.n === 3).fx[0];
+  M.executar(h, cap3, { voce: 0, alvos: [[{ o: lb.id, ts: lb.ts }]], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'pagar') || ops[0]);
   ok(h.jogs[0].zonas.mao.length === 1 && h.objs[h.jogs[0].zonas.mao[0]].n === 'Grizzly Bears', 'descartou a Forest e a Bears voltou para a mão');
 });
 
@@ -3972,9 +3978,9 @@ caso('701.26a', "gatilho de virar: Dionus no seu turno desvira e ganha +1/+1 (um
 });
 
 caso('614.1a', "troca de ficha: Academy Manufactor faz Pista+Comida+Tesouro (×2 com Doubling Season); Jinnie Fay troca o Servo 1/1 por Gato 2/2 e deixa o Tesouro", () => {
-  for (const c of ['Academy Manufactor', "Jinnie Fay, Jetmir's Second"]) ok(M.carta(c).subst.every(s => M.substOk(s)), c + ' aceita');
+  for (const c of ['Academy Manufactor', "Jinnie Fay, Jetmir's Second"]) ok(M.carta(c).subst.every((s: Subst) => M.substOk(s)), c + ' aceita');
   const cx = () => ({ voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } });
-  const conta = (e, n) => e.campo.filter(id => e.objs[id].n === n && e.objs[id].ctrl === 0).length;
+  const conta = (e: Estado, n: string) => e.campo.filter((id: number) => e.objs[id].n === n && e.objs[id].ctrl === 0).length;
   const e = cena({ campo: [[0, 'Academy Manufactor'], [0, 'Doubling Season']] });
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, cx(), null);
   igual([conta(e, 'Clue'), conta(e, 'Food'), conta(e, 'Treasure')], [2, 2, 2], 'um de cada, ×2 com Doubling Season');
@@ -3988,7 +3994,7 @@ caso('614.1a', "troca de ficha: Academy Manufactor faz Pista+Comida+Tesouro (×2
   igual(conta(f, 'Treasure'), 1, 'Tesouro fica (talvez)');
   // 614.1a "you may": quem cria decide (pergunta talvez/trocaFicha); quem quiser troca até o Tesouro
   const g = cena({ campo: [[0, "Jinnie Fay, Jetmir's Second"]] }); const vistas: any[] = [];
-  M.executar(g, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, cx(), (j, t, ops, c) => { if (t === 'talvez' && c && c.op === 'trocaFicha') vistas.push(j); return ops[0]; });
+  M.executar(g, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, cx(), (j: number, t: string, ops: Opcao[], c: any) => { if (t === 'talvez' && c && c.op === 'trocaFicha') vistas.push(j); return ops[0]; });
   ok(vistas.length >= 1 && vistas.every(j => j === 0), 'perguntou a quem cria');
   igual([conta(g, 'Treasure'), g.campo.filter(id => g.objs[id].ctrl === 0 && g.objs[id].ficha).length], [0, 1], 'escolheu trocar: uma ficha no lugar do Tesouro');
   const p0 = { j: 0, tipo: 'talvez', ops: [{ a: 'sim' }, { a: 'nao' }] };
@@ -4008,18 +4014,18 @@ caso('601.2b', "Toxic Deluge: anuncia X, paga X de vida (custo adicional) e toda
 });
 
 caso('602.2b', "Devoted Druid: pôr um marcador −1/−1 nela é custo — desvira; na segunda vez morre (0/0) pela ação de estado", () => {
-  ok(M.carta('Devoted Druid').atv.every(a => M.custoSuportado(a.custo)), 'custos aceitos');
+  ok(M.carta('Devoted Druid').atv.every((a: Ativada) => M.custoSuportado(a.custo)), 'custos aceitos');
   const e = cena({ campo: [[0, 'Devoted Druid', { virada: true }]] });
   const d = e.campo.map(id => e.objs[id]).find(o => o.n === 'Devoted Druid');
   M.avancar(e);
-  respE(e, o => o.a === 'ativar' && o.id === d.id && o.k === 1); resolvePilha(e);
-  ok(!d.virada, 'desvirou'); igual(d.marc['-1/-1'], 1); igual(M.resistencia(e, d), 1);
-  respE(e, o => o.a === 'ativar' && o.id === d.id && o.k === 1); resolvePilha(e);
-  igual(d.zona, 'cemiterio', '0/0 morre');
+  respE(e, o => o.a === 'ativar' && o.id === d!.id && o.k === 1); resolvePilha(e);
+  ok(!d!.virada, 'desvirou'); igual(d!.marc['-1/-1'], 1); igual(M.resistencia(e, d!), 1);
+  respE(e, o => o.a === 'ativar' && o.id === d!.id && o.k === 1); resolvePilha(e);
+  igual(d!.zona, 'cemiterio', '0/0 morre');
 });
 
 caso('613.4c', "Conqueror's Flail: a equipada ganha +1/+1 por cor entre as suas permanentes (Urso verde + Krenko vermelho = +2/+2)", () => {
-  ok(M.carta("Conqueror's Flail").est.every(s => s.modo !== 'continuo' || M.estContOk(s)), 'estática aceita');
+  ok(M.carta("Conqueror's Flail").est.every((s: Estatica) => s.modo !== 'continuo' || M.estContOk(s)), 'estática aceita');
   const e = cena({ campo: [[0, "Conqueror's Flail"], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Sol Ring'], [1, 'Lightning Greaves']] });
   const fl = objN(e, 0, "Conqueror's Flail"), b = objN(e, 0, 'Grizzly Bears');
   fl.anexo = { id: b.id, ts: b.ts }; e.vCamada = (e.vCamada || 0) + 1;
@@ -4029,7 +4035,7 @@ caso('613.4c', "Conqueror's Flail: a equipada ganha +1/+1 por cor entre as suas 
 });
 
 caso('305.7', "tipo dado por filtro (613.1d): Dryad faz seus terrenos de todo tipo básico (Forest dá as 5 cores, 305.6); Ashaya faz suas criaturas não-ficha Florestas (viram para {G})", () => {
-  for (const c of ['Dryad of the Ilysian Grove', 'Ashaya, Soul of the Wild']) ok(M.carta(c).est.every(s => s.modo !== 'continuo' || M.estContOk(s)), c + ' aceita');
+  for (const c of ['Dryad of the Ilysian Grove', 'Ashaya, Soul of the Wild']) ok(M.carta(c).est.every((s: Estatica) => s.modo !== 'continuo' || M.estContOk(s)), c + ' aceita');
   const e = cena({ campo: [[0, 'Forest'], [0, 'Dryad of the Ilysian Grove'], [1, 'Island']] });
   const fo = objN(e, 0, 'Forest'), il = objN(e, 1, 'Island');
   igual(M.dadoDe(e, fo).sub.slice().sort(), ['Forest', 'Island', 'Mountain', 'Plains', 'Swamp']);
@@ -4042,11 +4048,11 @@ caso('305.7', "tipo dado por filtro (613.1d): Dryad faz seus terrenos de todo ti
   igual(M.poder(f, a), 3, 'Ashaya conta 3 terrenos (ela, o Urso e a Floresta)');
   M.criarFichas(f, 0, { pt: [1, 1], tipos: ['Creature'], sub: ['Elf'] }, 1);
   const tk = f.campo.map(id => f.objs[id]).find(o => o.ficha);
-  ok(!M.temTipo(f, tk, 'Land'), 'ficha não');
+  ok(!M.temTipo(f, tk!, 'Land'), 'ficha não');
 });
 
 caso('613.1d', "Skyknight Squire: com 3 marcadores +1/+1 voa e é Cavaleiro (tipo e palavra-chave na mesma estática); com 2, não", () => {
-  ok(M.carta('Skyknight Squire').est.every(s => M.estContOk(s)), 'estática aceita');
+  ok(M.carta('Skyknight Squire').est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
   const e = cena({ campo: [[0, 'Skyknight Squire']] });
   const k = objN(e, 0, 'Skyknight Squire');
   k.marc['+1/+1'] = 2; e.vCamada = (e.vCamada || 0) + 1;
@@ -4057,7 +4063,7 @@ caso('613.1d', "Skyknight Squire: com 3 marcadores +1/+1 voa e é Cavaleiro (tip
 });
 
 caso('118.9', "Flare of Fortitude: sem mana, conjura sacrificando uma criatura branca não-ficha (custo alternativo); sem branca, não dá", () => {
-  ok(M.carta('Flare of Fortitude').est.every(s => s.modo !== 'custoAlternativo' || M.estAltOk(s)), 'custo aceito');
+  ok(M.carta('Flare of Fortitude').est.every((s: Estatica) => s.modo !== 'custoAlternativo' || M.estAltOk(s)), 'custo aceito');
   const e = cena({ campo: [[0, 'Serra Angel'], [0, 'Grizzly Bears']], mao: [[0, 'Flare of Fortitude']] });
   M.avancar(e);
   ok(opsDe(e, 'conjurar').some(o => e.objs[o.id].n === 'Flare of Fortitude'), 'oferecida sem mana');
@@ -4070,7 +4076,7 @@ caso('118.9', "Flare of Fortitude: sem mana, conjura sacrificando uma criatura b
 });
 
 caso('603.2d', "Ancient Greenwarden: o gatilho de terreno entrando (Aesi) dispara uma vez a mais; sem ele, uma", () => {
-  ok(M.carta('Ancient Greenwarden').est.some(s => s.modo === 'dobraGatilho'), 'como dobraGatilho (evs entra, causa terreno)');
+  ok(M.carta('Ancient Greenwarden').est.some((s: Estatica) => s.modo === 'dobraGatilho'), 'como dobraGatilho (evs entra, causa terreno)');
   const e = cena({ campo: [[0, 'Ancient Greenwarden'], [0, 'Aesi, Tyrant of Gyre Strait']] }); e.pend = [];
   e.por(0, 'Forest');
   igual(e.pend.filter(p => p.n === 'Aesi, Tyrant of Gyre Strait').length, 2, 'Aesi 2 vezes');
@@ -4149,7 +4155,7 @@ caso('700.x', 'contagens pedidas: tipos de card diferentes no cemitério (deliri
 caso('603.4', 'Omnath, Locus of Creation: 1º terreno no turno ganha 4 de vida, 2º dá mana, 3º 4 de dano em cada oponente', () => {
   const e = cena({ campo: [[0, 'Omnath, Locus of Creation']], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest']] }); e.cfg.log = true;
   const v0 = e.jogs[0].vida, o0 = e.jogs[1].vida;
-  const entra = () => { e.perg = null; M.entrarPermanente(e, e.jogs[0].zonas.mao[0], 0); M.avancar(e); };
+  const entra = () => { (e as Estado).perg = null; M.entrarPermanente(e, e.jogs[0].zonas.mao[0], 0); M.avancar(e); };
   entra(); igual(e.jogs[0].vida, v0 + 4, '1ª vez: +4 de vida ' + e.log.slice(-4).join(' / '));
   entra(); igual(e.jogs[0].vida, v0 + 4, '2ª vez: vida igual'); igual(e.jogs[1].vida, o0, '2ª vez: sem dano');
   entra(); igual(e.jogs[1].vida, o0 - 4, '3ª vez: 4 de dano no oponente ' + e.log.slice(-4).join(' / '));
@@ -4161,7 +4167,7 @@ caso('603.6a', "entra vindo de uma zona: River Kelpie dispara com permanente que
   M.mover(e, b.id, 'campo'); igual(e.pend.filter(p => p.n === 'River Kelpie').length, 1, 'do cemitério: compra');
   e.pend = []; const c = e.por(0, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, c.id, 'campo');
   igual(e.pend.filter(p => p.n === 'River Kelpie').length, 0, 'da mão: não');
-  ok(M.carta('Kotis, Sibsig Champion').gat.every(g => M.gatOk(g)), 'Kotis aceito');
+  ok(M.carta('Kotis, Sibsig Champion').gat.every((g: Gatilho) => M.gatOk(g)), 'Kotis aceito');
 });
 
 caso('201.2', "filtros de gatilho: Guardian Project só compra com nome que não tenho no campo nem no cemitério; Kutzil olha poder acima do base", () => {
@@ -4181,10 +4187,10 @@ caso('702.129a', "eternizar: do cemitério, como feitiço, exila a carta e cria 
   const k = e.perg.ops.findIndex(op => op.a === 'ativar' && op.id === f.id);
   ok(k >= 0, 'oferecida do cemitério'); M.responder(e, k); resolveCom(e);
   ok(f.zona === 'exilio', 'exilada no custo');
-  const t = e.objs[e.campo.find(id => e.objs[id].ficha)];
+  const t = e.objs[e.campo.find(id => e.objs[id].ficha)!];
   ok(t && M.poder(e, t) === 4 && M.resistencia(e, t) === 4, '4/4');
   const d = M.dadoDe(e, t); ok(d.cores === 'B' && d.sub.includes('Zombie') && d.sub.length > 1 && !d.custo && d.vm === 0, JSON.stringify([d.cores, d.sub, d.vm]));
-  ok(M.carta('Timeless Witness').kw.some(x => x.k === 'eternizar'), 'Timeless Witness');
+  ok(M.carta('Timeless Witness').kw.some((x: PalavraChave) => x.k === 'eternizar'), 'Timeless Witness');
 });
 
 caso('702.116a', "miríade: atacando um de 3 jogadores, cria cópias viradas e atacando os outros 2 oponentes; exiladas no fim do combate; X1 não cria nada", () => {
@@ -4195,9 +4201,9 @@ caso('702.116a', "miríade: atacando um de 3 jogadores, cria cópias viradas e a
   const p = e.pend.find(x => x.k === 'miriade'); ok(p, 'gatilho');
   M.executar(e, { op: 'miriade' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [], este: M.lkiDe(e, s) }, este: s.id }, () => ({ a: 'sim' }));
   const tok = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
-  igual(tok.length, 1, 'uma cópia (para o jogador 2)'); ok(tok[0].virada && e.turno.combate.atk.some(a => a.id === tok[0].id && a.def === 2), 'virada atacando o 2');
+  igual(tok.length, 1, 'uma cópia (para o jogador 2)'); ok(tok[0].virada && e.turno.combate.atk.some((a: Atacante) => a.id === tok[0].id && a.def === 2), 'virada atacando o 2');
   ok((e.atras || []).some(a => a.g.passo === 'fimCombate'), 'exílio no fim do combate agendado');
-  ok(M.carta('Battle Angels of Tyr').kw.some(x => x.k === 'miriade'));
+  ok(M.carta('Battle Angels of Tyr').kw.some((x: PalavraChave) => x.k === 'miriade'));
 });
 
 caso('702.116a', "miríade: a ficha ataca aquele jogador OU um planeswalker que ele controla (nunca o de outro jogador)", () => {
@@ -4206,11 +4212,11 @@ caso('702.116a', "miríade: a ficha ataca aquele jogador OU um planeswalker que 
   e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} }; M.porAtacando(e, s, { jog: 1 }); e.pend = [];
   const vistos: any[] = [];
   M.executar(e, { op: 'miriade' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [], este: M.lkiDe(e, s) }, este: s.id },
-    (_j, t, ops) => { if (t === 'atacado') { vistos.push(...ops); return ops.find(x => x.o === jace.id) || ops[0]; } return { a: 'sim' }; });
+    (_j: number, t: string, ops: Opcao[]) => { if (t === 'atacado') { vistos.push(...ops); return ops.find(x => x.o === jace.id) || ops[0]; } return { a: 'sim' }; });
   ok(vistos.some(x => x.jog === 2) && vistos.some(x => x.o === jace.id), 'pode escolher o jogador 2 ou o Jace dele');
   ok(!vistos.some(x => x.jog === 1 || x.o === e.campo[1]), 'nem o jogador 1 nem a Chandra dele');
   const tok = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
-  igual(tok.length, 1); ok(e.turno.combate.atk.some(a => a.id === tok[0].id && a.alvo.o === jace.id && a.def === 2), 'ataca o Jace');
+  igual(tok.length, 1); ok(e.turno.combate.atk.some((a: Atacante) => a.id === tok[0].id && a.alvo.o === jace.id && a.def === 2), 'ataca o Jace');
 });
 
 caso('702.79a', "persistir: Puppeteer Clique morre e volta com -1/-1; morrendo com o marcador, fica no cemitério", () => {
@@ -4219,17 +4225,17 @@ caso('702.79a', "persistir: Puppeteer Clique morre e volta com -1/-1; morrendo c
   M.mover(e, p.id, 'cemiterio'); M.avancar(e); resolveCom(e);
   ok(p.zona === 'campo' && p.marc['-1/-1'] === 1, 'voltou com -1/-1: ' + p.zona);
   e.pend = []; M.mover(e, p.id, 'cemiterio'); igual(e.pend.filter(x => x.k === 'persistir').length, 0, 'com o marcador: não persiste');
-  ok(M.carta('River Kelpie').kw.some(x => x.k === 'persistir'));
+  ok(M.carta('River Kelpie').kw.some((x: PalavraChave) => x.k === 'persistir'));
 });
 
 caso('701.44a', "explorar: terreno no topo vai para a mão; não-terreno dá +1/+1 e pode ir ao cemitério (Path of Discovery, Hakbal)", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] }); const b = e.objs[e.campo[0]];
-  const X = (ask) => M.executar(e, { op: 'explorar', em: 'este' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: b.id }, ask);
+  const X = (ask: Perguntar) => M.executar(e, { op: 'explorar', em: 'este' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: b.id }, ask);
   const l = e.por(0, 'Forest', { zona: 'grimorio' }); X(() => ({ a: 'nao' }));
   ok(l.zona === 'mao' && !b.marc['+1/+1'], 'terreno: mão, sem marcador');
-  const s = e.por(0, 'Sol Ring', { zona: 'grimorio' }); X((j, t, ops) => ops[0]);
+  const s = e.por(0, 'Sol Ring', { zona: 'grimorio' }); X((j: number, t: string, ops: Opcao[]) => ops[0]);
   ok(s.zona === 'cemiterio' && b.marc['+1/+1'] === 1, 'não-terreno: +1/+1 e cemitério');
-  for (const c of ['Path of Discovery', 'Hakbal of the Surging Soul']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c);
+  for (const c of ['Path of Discovery', 'Hakbal of the Surging Soul']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c);
 });
 
 caso('701.38a', "incitar: a criatura do oponente tem que atacar e ataca outro jogador, não quem incitou; acaba no próximo turno de quem incitou", () => {
@@ -4237,38 +4243,38 @@ caso('701.38a', "incitar: a criatura do oponente tem que atacar e ataca outro jo
   const b = e.objs[e.campo[0]]; b.doente = false;
   M.executar(e, M.carta('Taunt from the Rampart').fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
   e.turno.ativo = 1; e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
-  const ops: any[] = []; const ask: any = (j, t, o) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
+  const ops: any[] = []; const ask: any = (j: number, t: string, o: Opcao[]) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
   M.PROC.atacar(e, { j: 1 }, ask);
-  ok(!ops[0].some(o => o.a === 'pronto'), 'tem que atacar');
-  ok(ops[0].filter(o => o.a === 'atacar').every(o => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
-  ok(M.carta('Marisi, Breaker of the Coil').gat.every(g => M.gatOk(g)), 'Marisi');
+  ok(!ops[0].some((o: Opcao) => o.a === 'pronto'), 'tem que atacar');
+  ok(ops[0].filter((o: Opcao) => o.a === 'atacar').every((o: Opcao) => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
+  ok(M.carta('Marisi, Breaker of the Coil').gat.every((g: Gatilho) => M.gatOk(g)), 'Marisi');
 });
 
 caso('701.38b', "Shiny Impetus: a criatura encantada do oponente tem que atacar e não ataca quem controla a Aura; você cria Tesouro quando ela ataca", () => {
   const e = cena({ jogs: 3, campo: [[1, 'Grizzly Bears'], [0, 'Shiny Impetus']] });
   const [b, si] = e.campo.map(id => e.objs[id]); b.doente = false;
-  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: si.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: {} }, (_j, _t, o) => o[0]);
+  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: si.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: {} }, (_j: number, _t: string, o: Opcao[]) => o[0]);
   igual([M.poder(e, b), M.resistencia(e, b)], [4, 4], '+2/+2');
   e.turno.ativo = 1; e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
-  const ops: any[] = []; const ask: any = (j, t, o) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
+  const ops: any[] = []; const ask: any = (j: number, t: string, o: Opcao[]) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
   M.PROC.atacar(e, { j: 1 }, ask);
-  ok(!ops[0].some(o => o.a === 'pronto'), 'tem que atacar');
-  ok(ops[0].filter(o => o.a === 'atacar').every(o => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
+  ok(!ops[0].some((o: Opcao) => o.a === 'pronto'), 'tem que atacar');
+  ok(ops[0].filter((o: Opcao) => o.a === 'atacar').every((o: Opcao) => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
 });
 
 caso('707.5', "entra como cópia: Phyrexian Metamorph copia Grizzly Bears e é artefato além disso; Sculpting Steel copia Sol Ring; ao sair, volta a ser ele", () => {
   const e = cena({ campo: [[1, 'Grizzly Bears']] });
   const m = e.por(0, 'Phyrexian Metamorph', { zona: 'mao' }), gb = e.objs[e.campo[0]];
-  const ask = (j, t, ops) => ops.find(o => o.id === gb.id) || ops[0];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.id === gb.id) || ops[0];
   M.aplicarEntrada(e, M.decidirEntrada(e, m.id, 0, {}, ask));
   const d = M.dadoDe(e, m);
   ok(d.n === 'Grizzly Bears' && M.temTipo(e, m, 'Creature') && M.temTipo(e, m, 'Artifact') && M.poder(e, m) === 2, JSON.stringify([d.n, d.tipos]));
   ok(m.ctrl === 0, 'meu');
   M.mover(e, m.id, 'mao'); ok(M.dadoDe(e, m).n === 'Phyrexian Metamorph', 'fora do campo: a carta de novo');
   const f = cena({ campo: [[0, 'Sol Ring']] }); const ss = f.por(0, 'Sculpting Steel', { zona: 'mao' });
-  M.aplicarEntrada(f, M.decidirEntrada(f, ss.id, 0, {}, (j, t, ops) => ops[0]));
+  M.aplicarEntrada(f, M.decidirEntrada(f, ss.id, 0, {}, (j: number, t: string, ops: Opcao[]) => ops[0]));
   ok(M.dadoDe(f, ss).n === 'Sol Ring' && M.fontesDeMana(f, 0).some(x => x.id === ss.id), 'Sculpting Steel vira Sol Ring e dá mana');
-  for (const c of ['Phyrexian Metamorph', 'Sculpting Steel']) ok(M.carta(c).subst.every(x => M.substOk(x)), c);
+  for (const c of ['Phyrexian Metamorph', 'Sculpting Steel']) ok(M.carta(c).subst.every((x: Subst) => M.substOk(x)), c);
 });
 
 caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa (explorar); Junk existe mas não ativa; nome fora da tabela fica só com o nome', () => {
@@ -4287,21 +4293,21 @@ caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa (explor
 
 // descarte (CR 701.9) e loucura (702.35): o deck da Ivora
 caso('305.7', "tipo dado por estática: Yavimaya faz todo terreno Floresta (e dá {T}: G); Metallic Mimic é do tipo escolhido", () => {
-  for (const c of ['Yavimaya, Cradle of Growth', 'Metallic Mimic', 'Roaming Throne']) ok(M.carta(c).est.filter(s => s.modo === 'continuo').every(s => M.estContOk(s)), c + ' aceito');
+  for (const c of ['Yavimaya, Cradle of Growth', 'Metallic Mimic', 'Roaming Throne']) ok(M.carta(c).est.filter((s: Estatica) => s.modo === 'continuo').every((s: Estatica) => M.estContOk(s)), c + ' aceito');
   const e = cena({ campo: [[0, 'Yavimaya, Cradle of Growth'], [1, 'Island'], [0, 'Metallic Mimic']] });
   const ilha = e.campo.map(id => e.objs[id]).find(o => o.n === 'Island');
-  ok(M.dadoDe(e, ilha).sub.includes('Forest') && M.dadoDe(e, ilha).sub.includes('Island'), 'a Ilha do oponente é Floresta também');
-  ok(M.atvDe(e, ilha).some(a => a.deMana && a.fx[0].prod[0] === 'G'), 'e faz G');
+  ok(M.dadoDe(e, ilha!).sub.includes('Forest') && M.dadoDe(e, ilha!).sub.includes('Island'), 'a Ilha do oponente é Floresta também');
+  ok(M.atvDe(e, ilha!).some(a => a.deMana && a.fx[0].prod[0] === 'G'), 'e faz G');
   const mm = e.campo.map(id => e.objs[id]).find(o => o.n === 'Metallic Mimic');
-  ok(!(M.dadoDe(e, mm).sub || []).includes('escolhido'), 'sem escolha: nada');
-  mm.escolha = { tipo: 'Elf' };
-  ok(M.dadoDe(e, mm).sub.includes('Elf'), 'escolheu Elf: é Elf');
-  const y = e.campo.find(id => e.objs[id].n === 'Yavimaya, Cradle of Growth'); M.mover(e, y, 'cemiterio');
-  ok(!M.dadoDe(e, ilha).sub.includes('Forest'), 'sem Yavimaya volta a ser só Ilha');
+  ok(!(M.dadoDe(e, mm!).sub || []).includes('escolhido'), 'sem escolha: nada');
+  mm!.escolha = { tipo: 'Elf' };
+  ok(M.dadoDe(e, mm!).sub.includes('Elf'), 'escolheu Elf: é Elf');
+  const y = e.campo.find(id => e.objs[id].n === 'Yavimaya, Cradle of Growth'); M.mover(e, y!, 'cemiterio');
+  ok(!M.dadoDe(e, ilha!).sub.includes('Forest'), 'sem Yavimaya volta a ser só Ilha');
 });
 
 caso('118.9', "custo alternativo dado por permanente: Dracogenesis conjura Dragão de graça; Demon of Fate's Design paga vida = valor de mana, uma vez por turno", () => {
-  for (const c of ["Bolas's Citadel", "Demon of Fate's Design", 'Dracogenesis', 'Rooftop Storm']) ok(M.carta(c).est.filter(s => s.modo === 'custoAlternativo').every(s => M.estAltOk(s)), c + ' aceito');
+  for (const c of ["Bolas's Citadel", "Demon of Fate's Design", 'Dracogenesis', 'Rooftop Storm']) ok(M.carta(c).est.filter((s: Estatica) => s.modo === 'custoAlternativo').every((s: Estatica) => M.estAltOk(s)), c + ' aceito');
   const e = cena({ campo: [[0, 'Dracogenesis']], mao: [[0, 'Dragonlord Dromoka'], [0, 'Gravecrawler']] });
   M.avancar(e);
   ok(opsDe(e, 'conjurar').every(o => e.objs[o.id].n === 'Dragonlord Dromoka'), 'sem terreno: só o Dragão');
@@ -4314,10 +4320,10 @@ caso('118.9', "custo alternativo dado por permanente: Dracogenesis conjura Drag�
 });
 
 caso('603.2', "\"a segunda vez que esta habilidade resolve neste turno\": Tannuk compra só na 2ª entrada de terreno", () => {
-  for (const c of ['Belladonna Took', 'Ms. Bumbleflower', 'Tannuk, Memorial Ensign']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Belladonna Took', 'Ms. Bumbleflower', 'Tannuk, Memorial Ensign']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Tannuk, Memorial Ensign']] });
   const mao0 = e.jogs[0].zonas.mao.length;
-  const entra = () => { e.por(0, 'Mountain'); const fim = x => !x.pilha.length && !x.pend.length; M.avancar(e, fim); for (let g = 0; !fim(e) && e.perg && g < 10; g++) M.responder(e, e.perg.ops.findIndex(o => o.a === 'passar'), fim); };
+  const entra = () => { e.por(0, 'Mountain'); const fim = (x: Estado) => !x.pilha.length && !x.pend.length; M.avancar(e, fim); for (let g = 0; !fim(e) && e.perg && g < 10; g++) M.responder(e, e.perg.ops.findIndex(o => o.a === 'passar'), fim); };
   entra(); igual(e.jogs[0].zonas.mao.length, mao0, '1ª: não compra'); igual(e.jogs[1].vida, 39);
   entra(); igual(e.jogs[0].zonas.mao.length, mao0 + 1, '2ª: compra');
   entra(); igual(e.jogs[0].zonas.mao.length, mao0 + 1, '3ª: não'); igual(e.jogs[1].vida, 37);
@@ -4328,13 +4334,13 @@ caso('701.25', "vigiar: olha o topo e põe no cemitério o que quiser; o resto f
   const e = cena({ campo: [] });
   e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(0, 'Sol Ring', { zona: 'grimorio' });   // topo: Sol Ring
   const g = e.jogs[0].zonas.grimorio;
-  M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 2 }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops.find(x => x.a === (e.objs[x.id].n === 'Sol Ring' ? 'cemiterio' : 'topo')));
+  M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 2 }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops.find(x => x.a === (e.objs[x.id].n === 'Sol Ring' ? 'cemiterio' : 'topo')));
   igual(naZona(e, 0, 'cemiterio'), ['Sol Ring']);
   igual(e.objs[g[g.length - 1]].n, 'Grizzly Bears', 'Bears ficou no topo');
 });
 
 caso('707.10', "magecraft (\"conjura ou copia\"): Archmage Emeritus dispara ao copiar a mágica; a cópia feita pelo oponente não", () => {
-  for (const c of ['Archmage Emeritus', 'Storm-Kiln Artist', 'Veyran, Voice of Duality']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Archmage Emeritus', 'Storm-Kiln Artist', 'Veyran, Voice of Duality']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Archmage Emeritus'], [1, 'Grizzly Bears']] });
   const b = e.por(0, 'Lightning Bolt', { zona: 'mao' });
   M.mover(e, b.id, 'pilha'); b.pil = { x: 0, alvos: [[{ jog: 1 }]], ctrl: 0, opc: {} };
@@ -4354,7 +4360,7 @@ caso('702.175', "prole: pago o custo a mais, a criatura entra e cria uma ficha c
   const ags = e.campo.map(id => e.objs[id]).filter(o => M.dadoDe(e, o).n === 'Agate Instigator' || o.n === 'Agate Instigator');
   igual(ags.length, 2, 'a carta e a ficha');
   const fi = ags.find(o => o.ficha); ok(fi, 'uma é ficha');
-  igual([M.poder(e, fi), M.resistencia(e, fi)], [1, 1], 'a ficha é 1/1');
+  igual([M.poder(e, fi!), M.resistencia(e, fi!)], [1, 1], 'a ficha é 1/1');
   const f = cena({ campo: [[0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Agate Instigator']] });
   M.avancar(f); respE(f, o => o.a === 'conjurar');
   for (let g = 0; f.pilha.length + f.pend.length && f.perg && g < 10; g++) respE(f, o => o.a === 'passar');
@@ -4362,7 +4368,7 @@ caso('702.175', "prole: pago o custo a mais, a criatura entra e cria uma ficha c
 });
 
 caso('701.3', "anexar ao objeto do evento: Hero's Blade se prende ao lendário que entra; Sword of the Meek volta do cemitério e equipa a 1/1", () => {
-  for (const c of ["Hero's Blade", 'Nim Deathmantle', 'Sword of the Meek']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ["Hero's Blade", 'Nim Deathmantle', 'Sword of the Meek']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, "Hero's Blade"]] });
   const hb = e.objs[e.campo[0]];
   const k = e.por(0, 'Krenko, Mob Boss');
@@ -4378,17 +4384,17 @@ caso('701.3', "anexar ao objeto do evento: Hero's Blade se prende ao lendário q
 });
 
 caso('120.3', "dano igual ao poder da criatura do evento (Terror of the Peaks) e ao maior grupo de um tipo de criatura (Basalt Ravager)", () => {
-  for (const c of ['Basalt Ravager', 'Terror of the Peaks', 'Warstorm Surge']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Basalt Ravager', 'Terror of the Peaks', 'Warstorm Surge']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Llanowar Elves'], [0, 'Elvish Mystic'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
-  const cx = (ev?) => ({ voce: 0, alvos: [], ilegal: {}, lki: {}, ev });
+  const cx = (ev?: Evento) => ({ voce: 0, alvos: [], ilegal: {}, lki: {}, ev });
   igual(M.qtdDe(e, { conta: { de: 'tipoMaisComum' } }, cx()), 2, 'dois Elfos');
   const hg = e.campo.map(id => e.objs[id]).find(o => o.n === 'Hill Giant');
-  igual(M.qtdDe(e, { conta: { de: 'evento', o: 'poder' } }, cx({ ev: 'zona', id: hg.id, para: 'campo' })), 3, 'Hill Giant 3/3');
+  igual(M.qtdDe(e, { conta: { de: 'evento', o: 'poder' } }, cx({ ev: 'zona', id: hg!.id, para: 'campo' })), 3, 'Hill Giant 3/3');
 });
 
 caso('122.5', "mover marcadores: Nesting Grounds tira um e põe no outro; Zack Fair sacrificado passa os +1/+1 que tinha; Forgotten Ancient um a um", () => {
-  for (const c of ['Forgotten Ancient']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
-  for (const c of ['Nesting Grounds', 'Zack Fair']) ok(M.carta(c).atv.every(a => M.fxSuportado(a.fx, { topo: false })), c + ' aceito');
+  for (const c of ['Forgotten Ancient']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Nesting Grounds', 'Zack Fair']) ok(M.carta(c).atv.every((a: Ativada) => M.fxSuportado(a.fx, { topo: false })), c + ' aceito');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] });
   const [gb, hg] = e.campo.map(id => e.objs[id]);
   gb.marc['+1/+1'] = 2;
@@ -4401,29 +4407,29 @@ caso('122.5', "mover marcadores: Nesting Grounds tira um e põe no outro; Zack F
   M.executar(e, M.carta('Zack Fair').atv[0].fx[1], cz, () => ({ a: 'nao' }));
   igual(hg.marc['+1/+1'], 4, 'Zack passou os 3');
   const fa = e.por(0, 'Forgotten Ancient'); fa.marc['+1/+1'] = 2;
-  M.executar(e, M.carta('Forgotten Ancient').gat[1].fx[0], { voce: 0, este: fa.id, alvos: [], ilegal: {}, lki: {} }, (_j, t, ops) => t === 'talvez' ? { a: 'sim' } : ops.find(o => o.id === gb.id) || ops[0]);
+  M.executar(e, M.carta('Forgotten Ancient').gat[1].fx[0], { voce: 0, este: fa.id, alvos: [], ilegal: {}, lki: {} }, (_j: number, t: string, ops: Opcao[]) => t === 'talvez' ? { a: 'sim' } : ops.find(o => o.id === gb.id) || ops[0]);
   igual([fa.marc['+1/+1'], gb.marc['+1/+1']], [0, 3], 'Ancient passou os 2 para os Bears');
 });
 
 caso('701.21', "sacrificar todas menos N (Promise of Loyalty) e \"uma de cada tipo, o resto vai\" (Ajani): quem sacrifica escolhe as que ficam", () => {
-  for (const c of ['Archfiend of Depravity']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Archfiend of Depravity']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   ok(M.fxSuportado(M.carta('Promise of Loyalty').fx), 'Promise aceito');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Llanowar Elves'], [1, 'Sol Ring'], [1, 'Grizzly Bears'], [1, 'Island']] });
   const ag = M.agenteBasico();
-  const ask = (j, tipo, ops, cx) => ops[ag(e, { j, tipo, ops, ctx: cx })];
+  const ask = (j: number, tipo: string, ops: Opcao[], cx: any) => ops[ag(e, { j, tipo, ops, ctx: cx })];
   M.executar(e, { op: 'sacrificar', quem: 'cadaJogador', f: { tipo: ['Creature'], zona: 'campo' }, exceto: { qtd: 1 } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, ask);
   igual(noCampo(e).filter(n => n !== 'Sol Ring' && n !== 'Island').length, 2, 'uma criatura de cada');
   ok(noCampo(e).includes('Hill Giant'), 'fica a de mais valor');
   const f = cena({ campo: [[1, 'Llanowar Elves'], [1, 'Grizzly Bears'], [1, 'Sol Ring'], [1, 'Island']] });
-  M.executar(f, { op: 'sacrificar', quem: 'cadaOponente', f: { tipo: ['Permanent'], nao: ['Land'], zona: 'campo' }, exceto: { qtd: 1, porTipo: ['Artifact', 'Creature', 'Enchantment', 'Planeswalker'] } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, tipo, ops, cx) => ops[ag(f, { j, tipo, ops, ctx: cx })]);
+  M.executar(f, { op: 'sacrificar', quem: 'cadaOponente', f: { tipo: ['Permanent'], nao: ['Land'], zona: 'campo' }, exceto: { qtd: 1, porTipo: ['Artifact', 'Creature', 'Enchantment', 'Planeswalker'] } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, tipo: string, ops: Opcao[], cx: any) => ops[ag(f, { j, tipo, ops, ctx: cx })]);
   igual(noCampo(f).sort(), ['Island', 'Sol Ring', noCampo(f).find(n => n === 'Llanowar Elves' || n === 'Grizzly Bears')].sort(), 'fica um artefato, uma criatura e o terreno');
   igual(noCampo(f).length, 3);
 });
 
 caso('614.12', "entra virada/desvirada por outra permanente: Authority of the Consuls vira a criatura do oponente; Spelunking desvira seu terreno que entraria virado", () => {
-  for (const c of ['Authority of the Consuls', "Kinjalli's Sunwing", 'Spelunking']) ok(M.carta(c).subst.every(s => M.substOk(s)), c + ' aceito');
+  for (const c of ['Authority of the Consuls', "Kinjalli's Sunwing", 'Spelunking']) ok(M.carta(c).subst.every((s: Subst) => M.substOk(s)), c + ' aceito');
   const e = cena({ campo: [[0, 'Authority of the Consuls']] });
-  const ent = (x, j, n) => { const o = x.por(j, n, { zona: 'mao' }); M.entrarPermanente(x, o.id, j, {}, (_j, _t, ops) => ops[0]); return o; };
+  const ent = (x: EstadoTeste, j: number, n: string) => { const o = x.por(j, n, { zona: 'mao' }); M.entrarPermanente(x, o.id, j, {}, (_j: number, _t: string, ops: Opcao[]) => ops[0]); return o; };
   const b1 = ent(e, 1, 'Grizzly Bears'), b0 = ent(e, 0, 'Hill Giant');
   ok(b1.virada && !b0.virada, 'só a do oponente entra virada');
   ok(M.criarFichas(e, 1, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1)[0].virada, 'ficha do oponente também');
@@ -4433,7 +4439,7 @@ caso('614.12', "entra virada/desvirada por outra permanente: Authority of the Co
 });
 
 caso('601.2f', "custo a mais para o oponente que mira: Lightning Bolt no Terror of the Peaks custa 3 de vida a mais; Kopala: {2} a mais para mirar um Tritão", () => {
-  for (const c of ['Kopala, Warden of Waves', 'Terror of the Peaks']) ok(M.carta(c).est.filter(s => s.modo === 'aumentaCusto').every(s => M.estAumentaOk(s)), c + ' aceito');
+  for (const c of ['Kopala, Warden of Waves', 'Terror of the Peaks']) ok(M.carta(c).est.filter((s: Estatica) => s.modo === 'aumentaCusto').every((s: Estatica) => M.estAumentaOk(s)), c + ' aceito');
   const e = cena({ campo: [[1, 'Terror of the Peaks'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Lightning Bolt'); alvoObj(e, 'Terror of the Peaks');
   igual(e.jogs[0].vida, 37, 'pagou 3 de vida');
@@ -4447,7 +4453,7 @@ caso('601.2f', "custo a mais para o oponente que mira: Lightning Bolt no Terror 
 });
 
 caso('111.4', "ficha com habilidade própria: o alvo da habilidade da ficha não conta como alvo do gatilho que a cria (Weapons Manufacturing → Munitions); gatilho da ficha que o motor não lê trava a carta", () => {
-  ok(M.carta('Weapons Manufacturing').gat.every(g => M.gatOk(g)), 'Weapons Manufacturing aceito');
+  ok(M.carta('Weapons Manufacturing').gat.every((g: Gatilho) => M.gatOk(g)), 'Weapons Manufacturing aceito');
   const e = cena({ campo: [[0, 'Weapons Manufacturing']] });
   M.executar(e, M.carta('Weapons Manufacturing').gat[0].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
   const mu = e.campo.map(id => e.objs[id]).find(o => o.n === 'Munitions');
@@ -4455,22 +4461,22 @@ caso('111.4', "ficha com habilidade própria: o alvo da habilidade da ficha não
 });
 
 caso('701.44', "explorar: terreno no topo vai para a mão; senão +1/+1 e pode ir ao cemitério; \"quando uma criatura sua explora\" (Merfolk Cave-Diver)", () => {
-  for (const c of ['Merfolk Cave-Diver', 'Nicanzil, Current Conductor']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Merfolk Cave-Diver', 'Nicanzil, Current Conductor']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Merfolk Cave-Diver'], [0, 'Grizzly Bears']] });
   const gb = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears');
   const mao0 = e.jogs[0].zonas.mao.length;
   e.por(0, 'Forest', { zona: 'grimorio' });
   e.pend = [];
-  M.executar(e, { op: 'explorar', em: { todos: { nome: 'Grizzly Bears', zona: 'campo' } } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
-  igual(e.jogs[0].zonas.mao.length, mao0 + 1, 'Forest na mão'); igual(gb.marc['+1/+1'] || 0, 0);
+  M.executar(e, { op: 'explorar', em: { todos: { nome: 'Grizzly Bears', zona: 'campo' } } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  igual(e.jogs[0].zonas.mao.length, mao0 + 1, 'Forest na mão'); igual(gb!.marc['+1/+1'] || 0, 0);
   igual(e.pend.map(p => p.n), ['Merfolk Cave-Diver'], 'Cave-Diver dispara');
   e.por(0, 'Sol Ring', { zona: 'grimorio' });
-  M.executar(e, { op: 'explorar', em: { todos: { nome: 'Grizzly Bears', zona: 'campo' } } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops.find(o => o.a === 'cemiterio') || ops[0]);
-  igual(gb.marc['+1/+1'], 1, 'não-terreno: +1/+1'); igual(naZona(e, 0, 'cemiterio'), ['Sol Ring']);
+  M.executar(e, { op: 'explorar', em: { todos: { nome: 'Grizzly Bears', zona: 'campo' } } }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops.find(o => o.a === 'cemiterio') || ops[0]);
+  igual(gb!.marc['+1/+1'], 1, 'não-terreno: +1/+1'); igual(naZona(e, 0, 'cemiterio'), ['Sol Ring']);
 });
 
 caso('508.3a', "\"sempre que uma ou mais atacam\" (grupo): Meriadoc dispara uma vez com dois Halflings atacando", () => {
-  for (const c of ['Mavren Fein, Dusk Apostle', 'Meriadoc Brandybuck']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Mavren Fein, Dusk Apostle', 'Meriadoc Brandybuck']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Meriadoc Brandybuck'], [0, 'Meriadoc Brandybuck']] });
   const [a, b] = e.campo.map(id => e.objs[id]);
   e.pend = [];
@@ -4489,8 +4495,8 @@ caso('702.141', "bis: do cemitério, exila a carta e cria uma ficha cópia por o
   const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.n === 'Mist Dancer');
   igual(fs.length, 2, 'uma ficha por oponente');
   ok(fs.every(o => M.temKw(e, o, 'pressa')), 'com ímpeto');
-  igual(e.atras.length, 1, 'sacrifício atrasado');
-  M.executar(e, e.atras[0].g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: e.atras[0].mem.criadas }, () => ({ a: 'nao' }));
+  igual(e.atras!.length, 1, 'sacrifício atrasado');
+  M.executar(e, e.atras![0].g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: e.atras![0].mem.criadas }, () => ({ a: 'nao' }));
   igual(e.campo.filter(id => e.objs[id].n === 'Mist Dancer').length, 0, 'sacrificadas');
 });
 
@@ -4506,7 +4512,7 @@ caso('702.141a', 'bis: cada ficha ataca aquele oponente se puder (não qualquer 
   for (const o of fs) igual([...new Set(opsDe(e, 'atacar').filter(x => x.id === o.id).map(x => x.jog))], [o.bisJog], 'só aquele oponente');
   const ag = M.agenteBasico();
   for (let g = 0; g < 10 && e.perg && e.perg.tipo === 'atacar'; g++) M.responder(e, ag(e, e.perg), PARA2);
-  igual(fs.map(o => ((e.turno.ataques || []).find(r => r.id === o.id) || {}).def), fs.map(o => o.bisJog), 'o agente cumpre: cada uma no seu');
+  igual(fs.map(o => ((e.turno.ataques || []).find((r: any) => r.id === o.id) || {}).def), fs.map(o => o.bisJog), 'o agente cumpre: cada uma no seu');
 });
 caso('702.121', "corpo a corpo: atacando dois oponentes, Tifa ganha +2/+2; atacar só um dá +1/+1", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Tifa, Martial Artist'], [0, 'Grizzly Bears']] });
@@ -4515,20 +4521,20 @@ caso('702.121', "corpo a corpo: atacando dois oponentes, Tifa ganha +2/+2; ataca
   e.pend = [];
   M.evento(e, { ev: 'ataca', id: t.id, def: 1 });
   const p = e.pend.find(x => x.k === 'corpo-a-corpo'); ok(p, 'disparou');
-  igual(p.g.fx[0].p, 2, '+2/+2');
+  igual(p!.g.fx[0].p, 2, '+2/+2');
   e.turno.combate.atk[1].alvo = { jog: 1 }; e.pend = [];
   M.evento(e, { ev: 'ataca', id: t.id, def: 1 });
-  igual(e.pend.find(x => x.k === 'corpo-a-corpo').g.fx[0].p, 1, 'um oponente: +1/+1');
+  igual(e.pend.find(x => x.k === 'corpo-a-corpo')!.g.fx[0].p, 1, 'um oponente: +1/+1');
 });
 
 caso('603.2', "Esper Sentinel dispara só na 1ª mágica não-criatura do oponente no turno; Xyris não conta a 1ª compra da etapa de compra dele", () => {
-  for (const c of ['Esper Sentinel', 'Xyris, the Writhing Storm']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Esper Sentinel', 'Xyris, the Writhing Storm']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[1, 'Esper Sentinel']], mao: [[0, 'Grizzly Bears'], [0, 'Sol Ring'], [0, 'Lightning Bolt']] });
   const [urso, anel, bolt] = ['Grizzly Bears', 'Sol Ring', 'Lightning Bolt'].map(n => e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === n));
-  const conjura = o => { M.mover(e, o.id, 'pilha'); const J = e.jogs[0]; J.conjH = { t: e.turno.n, l: [...(J.conjH ? J.conjH.l : []), { ...o }] }; e.pend = []; M.evento(e, { ev: 'conjura', id: o.id, j: 0 }); return e.pend.filter(p => p.n === 'Esper Sentinel').length; };
-  igual(conjura(urso), 0, 'criatura: não');
-  igual(conjura(anel), 1, '1ª não-criatura: dispara');
-  igual(conjura(bolt), 0, '2ª não-criatura: não');
+  const conjura = (o: Obj) => { M.mover(e, o.id, 'pilha'); const J = e.jogs[0]; J.conjH = { t: e.turno.n, l: [...(J.conjH ? J.conjH.l : []), { ...o }] }; e.pend = []; M.evento(e, { ev: 'conjura', id: o.id, j: 0 }); return e.pend.filter(p => p.n === 'Esper Sentinel').length; };
+  igual(conjura(urso!), 0, 'criatura: não');
+  igual(conjura(anel!), 1, '1ª não-criatura: dispara');
+  igual(conjura(bolt!), 0, '2ª não-criatura: não');
   const f = cena({ campo: [[0, 'Xyris, the Writhing Storm']], passo: 'compra' });
   f.turno.ativo = 1; f.pend = [];
   M.comprar(f, 1, 1); igual(f.pend.filter(p => p.n === 'Xyris, the Writhing Storm').length, 0, 'a da etapa de compra não');
@@ -4586,7 +4592,7 @@ caso('702.30a', 'eco depois de troca de controle: quem ganha o controle paga o e
 });
 
 caso('613.1f', "animar: Shadowspear tira antimagia e indestrutível das permanentes do oponente até o fim do turno; Mirror Entity X=3 faz as suas 3/3 com todos os tipos de criatura", () => {
-  for (const c of ['Shadowspear', 'Mirror Entity']) ok(M.carta(c).atv.every(a => M.fxSuportado(a.fx)), c + ' aceito');
+  for (const c of ['Shadowspear', 'Mirror Entity']) ok(M.carta(c).atv.every((a: Ativada) => M.fxSuportado(a.fx)), c + ' aceito');
   const e = cena({ campo: [[0, 'Shadowspear'], [1, 'Swiftfoot Boots'], [1, 'Darksteel Myr']] });
   const sb = objN(e, 1, 'Swiftfoot Boots'), b = objN(e, 1, 'Darksteel Myr'); sb.anexo = { id: b.id, ts: b.ts }; e.vCamada = (e.vCamada || 0) + 1;
   ok(M.temKw(e, b, 'antimagia') && M.temKw(e, b, 'indestrutivel'), 'antes: antimagia (Botas) e indestrutível (Myr)');
@@ -4614,7 +4620,7 @@ caso('613.7', "camada 6 em ordem de timestamp: a Shadowspear tira antimagia/inde
 });
 
 caso('701.26', "virar/desvirar 'até N': Snap devolve a criatura e desvira até 2 terrenos; Myr Battlesphere atacando vira os Myr desvirados e ganha +X/+0 e causa X", () => {
-  for (const c of ['Snap', 'Myr Battlesphere']) ok(M.fxSuportado(M.carta(c).fx || []) && (M.carta(c).gat || []).every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Snap', 'Myr Battlesphere']) ok(M.fxSuportado(M.carta(c).fx || []) && (M.carta(c).gat || []).every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Island', { virada: true }], [0, 'Island', { virada: true }], [0, 'Island', { virada: true }], [0, 'Island'], [0, 'Island'], [1, 'Grizzly Bears']], mao: [[0, 'Snap']] });
   M.avancar(e); conj(e, 'Snap'); if (e.perg && e.perg.tipo === 'alvo') alvoObj(e, 'Grizzly Bears'); resolveCom(e);
   igual(objN(e, 1, 'Grizzly Bears'), undefined, 'o Urso voltou');
@@ -4623,14 +4629,14 @@ caso('701.26', "virar/desvirar 'até N': Snap devolve a criatura e desvira até 
   const bs = objN(f, 0, 'Myr Battlesphere');
   for (let i = 0; i < 2; i++) M.criarFicha(f, 0, { pt: [1, 1], tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
   ate(f, 'atacar'); atacaCom(f, bs); fecha(f, 'atacar');
-  for (let g = 0; f.turno.passo !== 'principal2' && !f.fim && g < 300; g++) { const pr = x => x.turno.passo === 'principal2'; M.avancar(f, pr); if (f.perg) M.responder(f, f.perg.tipo === 'acao' ? 0 : M.agenteBasico()(f, f.perg), pr); }
+  for (let g = 0; f.turno.passo !== 'principal2' && !f.fim && g < 300; g++) { const pr = (x: Estado) => x.turno.passo === 'principal2'; M.avancar(f, pr); if (f.perg) M.responder(f, f.perg.tipo === 'acao' ? 0 : M.agenteBasico()(f, f.perg), pr); }
   igual(f.campo.filter(id => f.objs[id].ficha && f.objs[id].virada).length, 2, 'virou os 2 Myr');
   igual(M.poder(f, bs), 6, '+2/+0'); igual(f.jogs[1].vida, 40 - 2 - 6, '2 da habilidade + 6 de combate');
 });
 
 caso('702.34a', "Increasing Devotion: 5 Humanos; com flashback, 10. Return to Dust na sua principal exila os 2 alvos", () => {
   ok(M.fxSuportado(M.carta('Increasing Devotion').fx) && M.fxSuportado(M.carta('Return to Dust').fx), 'aceitos');
-  const conta = e => e.campo.filter(id => e.objs[id].ficha).length;
+  const conta = (e: Estado) => e.campo.filter((id: number) => e.objs[id].ficha).length;
   const e = cena({ campo: terras(5, 'Plains'), mao: [[0, 'Increasing Devotion']] });
   M.avancar(e); conj(e, 'Increasing Devotion'); resolveCom(e); igual(conta(e), 5, 'da mão: 5');
   const f = cena({ campo: terras(9, 'Plains') }); f.por(0, 'Increasing Devotion', { zona: 'cemiterio' });
@@ -4641,13 +4647,13 @@ caso('702.34a', "Increasing Devotion: 5 Humanos; com flashback, 10. Return to Du
 });
 
 caso('106.6', "Klauth atacando: mana igual ao poder total dos atacantes, só para conjurar mágicas, e fica até o fim do turno", () => {
-  ok(M.carta('Klauth, Unrivaled Ancient').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Klauth, Unrivaled Ancient').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = combate([[0, 'Klauth, Unrivaled Ancient'], [0, 'Grizzly Bears']], {}); e.jogs[0].zonas.mao.length = 0;
   const k = objN(e, 0, 'Klauth, Unrivaled Ancient'), b = objN(e, 0, 'Grizzly Bears');
   e.por(0, 'Krenko, Mob Boss', { zona: 'mao' });
   ate(e, 'atacar'); atacaCom(e, k); atacaCom(e, b); fecha(e, 'atacar');
-  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { const pr = x => x.turno.passo === 'principal2'; M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
-  const J = e.jogs[0], soma = J.restrita.reduce((s, r) => s + Object.values<number>(r.m).reduce((a, x) => a + x, 0), 0);
+  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { const pr = (x: Estado) => x.turno.passo === 'principal2'; M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
+  const J = e.jogs[0], soma = J.restrita.reduce((s: number, r: ManaRestrita) => s + Object.values<number>(r.m).reduce((a, x) => a + x, 0), 0);
   igual(soma, 6, '4 + 2 de poder, restrita, ainda na principal 2');
   const kr = J.zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Krenko, Mob Boss');
   const R = M.reservaCom(e, 0, kr); igual(Object.values<number>(R).reduce((a, x) => a + x, 0), 6, 'a mágica enxerga');
@@ -4656,18 +4662,18 @@ caso('106.6', "Klauth atacando: mana igual ao poder total dos atacantes, só par
 });
 
 caso('106.4', "Grand Warlord Radha: atacam 3 → 3 manas, cada uma R ou G à escolha (combinar), e ficam até o fim do turno", () => {
-  ok(M.carta('Grand Warlord Radha').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Grand Warlord Radha').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = combate([[0, 'Grand Warlord Radha'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']], {});
   const ids = ['Grand Warlord Radha', 'Grizzly Bears', 'Llanowar Elves'].map(n => objN(e, 0, n));
   ate(e, 'atacar'); for (const o of ids) atacaCom(e, o); fecha(e, 'atacar');
-  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { const pr = x => x.turno.passo === 'principal2'; M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
+  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { const pr = (x: Estado) => x.turno.passo === 'principal2'; M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
   const J = e.jogs[0], tot = (m: any) => Object.values<number>(m || {}).reduce((a, x) => a + x, 0);
   igual(tot(J.reserva), 3, '3 atacantes = 3 manas, ainda na principal 2');
   igual(J.reserva.R + J.reserva.G, 3, 'só R e G');
   // escolha mista: G, R, G
   const r = objN(e, 0, 'Grand Warlord Radha'), f = M.carta('Grand Warlord Radha').gat[0].fx[0], cores = ['G', 'R', 'G']; let i = 0;
   J.reserva = M.zeroMana();
-  M.executar(e, { ...f, qtd: 3 }, { voce: 0, este: r.id, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => { const c = cores[i++]; return ops.find(o => o.v === c) || ops[0]; });
+  M.executar(e, { ...f, qtd: 3 }, { voce: 0, este: r.id, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => { const c = cores[i++]; return ops.find(o => o.v === c) || ops[0]; });
   igual([J.reserva.R, J.reserva.G], [1, 2], 'uma R e duas G');
 });
 
@@ -4680,18 +4686,18 @@ caso('122.1', "Wave Goodbye: volta para a mão cada criatura sem marcador +1/+1 
 });
 
 caso('118.12', "Ripples of Undeath: mói 3 e pode pagar {1} e 3 de vida para pôr uma delas na mão", () => {
-  ok(M.carta('Ripples of Undeath').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Ripples of Undeath').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Ripples of Undeath']] });
   for (const n of ['Grizzly Bears', 'Sol Ring', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' });
   const g = M.carta('Ripples of Undeath').gat[0], cx = { voce: 0, este: objN(e, 0, 'Ripples of Undeath').id, alvos: [], ilegal: {}, lki: {} };
-  for (const f of g.fx) M.executar(e, f, cx, (j, t, ops) => ops.findIndex(o => o.a === 'sim' || o.a === 'pagar' || o.a === 'mover') >= 0 ? ops[ops.findIndex(o => o.a === 'sim' || o.a === 'pagar' || o.a === 'mover')] : ops[0]);
+  for (const f of g.fx) M.executar(e, f, cx, (j: number, t: string, ops: Opcao[]) => ops.findIndex(o => o.a === 'sim' || o.a === 'pagar' || o.a === 'mover') >= 0 ? ops[ops.findIndex(o => o.a === 'sim' || o.a === 'pagar' || o.a === 'mover')] : ops[0]);
   igual(e.jogs[0].vida, 37, 'pagou 3 de vida'); ok(objN(e, 0, 'Swamp').virada, 'e {1}');
   igual(e.jogs[0].zonas.mao.filter(id => ['Grizzly Bears', 'Sol Ring', 'Lightning Bolt'].includes(e.objs[id].n)).length, 1, 'uma das moídas na mão');
   igual(e.jogs[0].zonas.cemiterio.length, 2);
 });
 
 caso('614.1c', "Feasting Hobbit: ao entrar sacrifica as Comidas que quiser e entra com 3 marcadores +1/+1 por Comida; sem Comida, entra 2/2", () => {
-  ok(M.carta('Feasting Hobbit').subst.every(s => M.substOk(s)), 'aceito');
+  ok(M.carta('Feasting Hobbit').subst.every((s: Subst) => M.substOk(s)), 'aceito');
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest']], mao: [[0, 'Feasting Hobbit']] });
   M.criarFichas(e, 0, { nome: 'Food' }, 2);
   M.avancar(e); conj(e, 'Feasting Hobbit'); resolveCom(e);
@@ -4709,7 +4715,7 @@ caso('601.2f', "custo adicional revelar OU {1} (Thunderherd Migration): com Dino
     const e = cena({ campo, mao }); e.pend = []; e.jogs[0].terrenos = 1;
     e.por(0, 'Forest', { zona: 'grimorio' });
     const tm = e.jogs[0].zonas.mao.find(x => e.objs[x].n === 'Thunderherd Migration');
-    igual(M.podeConjurar(e, 0, e.objs[tm]), dino || n === 3, `pode conjurar: dino ${dino}, ${n}`);
+    igual(M.podeConjurar(e, 0, e.objs[tm!]), dino || n === 3, `pode conjurar: dino ${dino}, ${n}`);
     if (!(dino || n === 3)) continue;
     M.avancar(e); conj(e, 'Thunderherd Migration');
     resolveCom(e, () => -1);
@@ -4746,9 +4752,9 @@ caso('105.2', "Faeburrow Elder: +1/+1 por cor entre as suas permanentes e {T}: u
 caso('613.8a', "dependência na camada 4: a Ashaya faz o Urso terreno e a Dryad (mais velha no campo) o faz de todo tipo básico; a Leyline (camada 5, 'não-terreno') já não pinta o Urso", () => {
   const e = cena({ campo: [[0, 'Dryad of the Ilysian Grove'], [0, 'Ashaya, Soul of the Wild'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']] });
   const meu = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 0), dele = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 1);
-  igual(M.dadoDe(e, meu).sub.filter(x => x !== 'Bear').sort(), ['Forest', 'Island', 'Mountain', 'Plains', 'Swamp'], 'Urso: Floresta pela Ashaya e o resto pela Dryad');
-  igual(M.atvDe(e, meu).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort(), ['B', 'G', 'R', 'U', 'W'], 'vira para as 5 cores');
-  ok(!M.temTipo(e, dele, 'Land'), 'o do oponente não');
+  igual(M.dadoDe(e, meu!).sub.filter((x: string) => x !== 'Bear').sort(), ['Forest', 'Island', 'Mountain', 'Plains', 'Swamp'], 'Urso: Floresta pela Ashaya e o resto pela Dryad');
+  igual(M.atvDe(e, meu!).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort(), ['B', 'G', 'R', 'U', 'W'], 'vira para as 5 cores');
+  ok(!M.temTipo(e, dele!, 'Land'), 'o do oponente não');
   const f = cena({ campo: [[0, 'Leyline of the Guildpact'], [0, 'Ashaya, Soul of the Wild'], [0, 'Grizzly Bears']] });
   igual(M.dadoDe(f, objN(f, 0, 'Grizzly Bears')).cores, 'G', 'terreno pela Ashaya: a Leyline (não-terreno) não pega');
 });
@@ -4767,8 +4773,8 @@ caso('613.1e', "camada 5: Nim Deathmantle deixa a equipada preta (Zumbi, +2/+2, 
   igual([M.dadoDe(e, gb).cores, M.poder(e, gb), M.temKw(e, gb, 'intimidar'), (M.dadoDe(e, gb).sub || []).includes('Zombie')], ['B', 4, true, true], 'equipada');
   const f = cena({ campo: [[0, 'Leyline of the Guildpact'], [0, 'Grizzly Bears'], [0, 'Forest'], [1, 'Grizzly Bears']] });
   const meu = f.campo.map(id => f.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 0), dele = f.campo.map(id => f.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 1);
-  igual([M.dadoDe(f, meu).cores, M.dadoDe(f, dele).cores, M.dadoDe(f, objN(f, 0, 'Forest')).cores || ''], ['WUBRG', 'G', ''], 'só as suas não-terreno');
-  ok(M.bate(f, meu, { cor: ['R'], zona: 'campo' }, { voce: 0 }), 'o filtro de cor enxerga a camada 5');
+  igual([M.dadoDe(f, meu!).cores, M.dadoDe(f, dele!).cores, M.dadoDe(f, objN(f, 0, 'Forest')).cores || ''], ['WUBRG', 'G', ''], 'só as suas não-terreno');
+  ok(M.bate(f, meu!, { cor: ['R'], zona: 'campo' }, { voce: 0 }), 'o filtro de cor enxerga a camada 5');
 });
 caso('702.13b', "intimidar (Mikaeus): só criatura artefato ou que divide cor bloqueia", () => {
   const e = cena({ campo: [[0, 'Mikaeus, the Unhallowed'], [1, 'Grizzly Bears'], [1, 'Vampire Nighthawk'], [1, 'Ornithopter of Paradise']] });
@@ -4805,10 +4811,10 @@ caso('118.9', "custo alternativo físico: Force of Will sem mana paga 1 de vida 
     const alvo = e.por(1, 'Lightning Bolt', { zona: 'mao' });
     M.mover(e, alvo.id, 'pilha'); alvo.pil = { x: 0, alvos: [[{ jog: 0 }]], ctrl: 1, opc: {} };
     const fow = e.jogs[0].zonas.mao.find(x => e.objs[x].n === 'Force of Will');
-    igual(M.podeConjurar(e, 0, e.objs[fow]), azul, 'com carta azul na mão: ' + azul);
+    igual(M.podeConjurar(e, 0, e.objs[fow!]), azul, 'com carta azul na mão: ' + azul);
     if (!azul) continue;
-    M.PROC.conjurar(e, { j: 0, id: fow }, comEtapa((j, tipo, ops) => { const i = ops.findIndex(o => o.a === 'alvo' && o.o === alvo.id); return ops[i >= 0 ? i : 0]; }));
-    igual([e.objs[fow].zona, e.jogs[0].vida, naZona(e, 0, 'exilio')], ['pilha', 39, ['Brainstorm']], 'pagou 1 de vida e exilou a azul');
+    M.PROC.conjurar(e, { j: 0, id: fow }, comEtapa((j: number, tipo: string, ops: Opcao[]) => { const i = ops.findIndex(o => o.a === 'alvo' && o.o === alvo.id); return ops[i >= 0 ? i : 0]; }));
+    igual([e.objs[fow!].zona, e.jogs[0].vida, naZona(e, 0, 'exilio')], ['pilha', 39, ['Brainstorm']], 'pagou 1 de vida e exilou a azul');
   }
   const f = cena({ campo: [[0, 'Plains'], ...Array.from({ length: 4 }, () => [0, 'Vampire Nighthawk'])], mao: [[0, "Sephara, Sky's Blade"]] });
   f.pend = []; f.jogs[0].terrenos = 1;
@@ -4845,19 +4851,19 @@ caso('702.116a', "miríade dada (Cybermen Squadron): com 3 jogadores, ao atacar 
     const e = cena({ jogs, campo: [[0, 'Cybermen Squadron']] });
     const cs = objN(e, 0, 'Cybermen Squadron');
     ok(M.temKw(e, cs, 'miriade'), 'ganha miríade (é artefato criatura não lendária)');
-    const BLQ = x => x.turno.passo === 'bloqueadores';
+    const BLQ = (x: Estado) => x.turno.passo === 'bloqueadores';
     ate(e, 'atacar'); M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === cs.id && x.jog === 1), BLQ);
     if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), BLQ);
     resolveCom(e);
     const C = e.turno.combate, copias = e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === 'Cybermen Squadron');
-    igual([copias.length, C ? C.atk.filter(r => e.objs[r.id] && e.objs[r.id].ficha).map(r => r.alvo.jog) : []], jogs === 3 ? [1, [2]] : [0, []], jogs + ' jogadores');
+    igual([copias.length, C ? C.atk.filter((r: Atacante) => e.objs[r.id] && e.objs[r.id].ficha).map((r: Atacante) => r.alvo.jog) : []], jogs === 3 ? [1, [2]] : [0, []], jogs + ' jogadores');
     ateFimCombate(e);
     igual(e.campo.filter(id => e.objs[id].ficha).length, 0, 'a cópia saiu no fim do combate');
   }
 });
 caso('702.29e', "ciclagem de tipo: Homing Sliver da mão busca um Sliver; com um Homing Sliver no campo, outro Sliver na mão também cicla", () => {
   const e = cena({ campo: [...terras(3), [0, 'Homing Sliver']], mao: [[0, 'Blur Sliver'], [0, 'Homing Sliver']] }); e.pend = [];
-  const gr = e.jogs[0].zonas.grimorio; const alvo = e.por(0, 'Crypt Sliver', { zona: 'grimorio' }); gr.unshift(gr.pop());
+  const gr = e.jogs[0].zonas.grimorio; const alvo = e.por(0, 'Crypt Sliver', { zona: 'grimorio' }); gr.unshift(gr.pop()!);
   const ops = M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar' && e.objs[o.id].zona === 'mao').map(o => e.objs[o.id].n).sort();
   igual(ops, ['Blur Sliver', 'Homing Sliver', 'Homing Sliver'], 'Blur ganhou; a Homing da mão tem a dela e a dada');
   M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Blur Sliver');
@@ -4870,12 +4876,12 @@ caso('613.1f', "animar com habilidade (Den of the Bugbear): vira Goblin 3/2 até
   const den = objN(e, 0, 'Den of the Bugbear');
   M.executar(e, M.carta('Den of the Bugbear').atv[1].fx[0], { voce: 0, este: den.id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
   igual([M.temTipo(e, den, 'Creature'), M.poder(e, den), M.gatDe(e, den).length], [true, 3, 1], 'animada com o gatilho');
-  const BLQ = x => x.turno.passo === 'bloqueadores';
+  const BLQ = (x: Estado) => x.turno.passo === 'bloqueadores';
   ate(e, 'atacar'); M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === den.id), BLQ);
   if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), BLQ);
   resolveCom(e);
   const gob = e.campo.map(id => e.objs[id]).filter(o => o.ficha && (M.dadoDe(e, o).sub || []).includes('Goblin'));
-  igual([gob.length, gob.length && gob[0].virada, !!(e.turno.combate && e.turno.combate.atk.some(r => gob[0] && r.id === gob[0].id))], [1, true, true], 'Goblin atacando');
+  igual([gob.length, gob.length && gob[0].virada, !!(e.turno.combate && e.turno.combate.atk.some((r: Atacante) => gob[0] && r.id === gob[0].id))], [1, true, true], 'Goblin atacando');
   ateTurno(e, 3);
   igual([M.temTipo(e, den, 'Creature'), M.gatDe(e, den).length], [false, 0], 'acabou no fim do turno');
 });
@@ -4885,7 +4891,7 @@ caso('701.9', "descartar com contagem (Honden of Night's Reach): no começo da s
   for (let i = 0; i < 4; i++) e.por(1, 'Grizzly Bears', { zona: 'mao' });
   const h = objN(e, 0, "Honden of Night's Reach");
   ok(M.gatOk(M.carta("Honden of Night's Reach").gat[0]), 'lido');
-  M.executar(e, M.carta("Honden of Night's Reach").gat[0].fx[0], { voce: 0, este: h.id, alvos: [[{ jog: 1 }]], ilegal: {}, lki: {} }, (j, t, ops) => ops[0]);
+  M.executar(e, M.carta("Honden of Night's Reach").gat[0].fx[0], { voce: 0, este: h.id, alvos: [[{ jog: 1 }]], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual([e.jogs[1].zonas.mao.length, e.jogs[1].zonas.cemiterio.length], [2, 2], 'dois Santuários: descarta 2');
 });
 
@@ -4893,7 +4899,7 @@ caso('122.1', "Damning Verdict: destrói só as criaturas sem marcador nenhum", 
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
   const b0 = objN(e, 0, 'Grizzly Bears'); b0.marc['+1/+1'] = 1;
   const el = objN(e, 1, 'Llanowar Elves'); el.marc['-1/-1'] = 0;
-  M.executar(e, M.carta('Damning Verdict').fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops[0]);
+  M.executar(e, M.carta('Damning Verdict').fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(noCampo(e).sort(), ['Grizzly Bears'], 'só a com marcador fica (marcador zerado não conta)');
 });
 
@@ -4911,7 +4917,7 @@ caso('118.12', "Masked Vandal: ao entrar pode exilar um card de criatura do seu 
     e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });
     const sr = objN(e, 1, 'Sol Ring'), mv = e.por(0, 'Masked Vandal');
     ok(M.gatOk(M.carta('Masked Vandal').gat[0]), 'lido');
-    M.executar(e, M.carta('Masked Vandal').gat[0].fx[0], { voce: 0, este: mv.id, alvos: [[{ o: sr.id, ts: sr.ts }]], ilegal: {}, lki: {} }, (j, t, ops) => ops[ops.length - 1]);
+    M.executar(e, M.carta('Masked Vandal').gat[0].fx[0], { voce: 0, este: mv.id, alvos: [[{ o: sr.id, ts: sr.ts }]], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops[ops.length - 1]);
     igual([sr.zona, naZona(e, 0, 'exilio')], tem ? ['exilio', ['Grizzly Bears']] : ['campo', []], tem ? 'com criatura no cemitério' : 'só mágica no cemitério');
   }
 });
@@ -4927,15 +4933,15 @@ caso('707.2', "Cleaver Skaab: {3},{T}, sacrifique outro Zumbi: cria duas fichas 
 caso('506.2', "Soaring Lightbringer: quando você ataca, uma ficha Glimmer 1/1 virada e atacando cada jogador que você ataca", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Soaring Lightbringer'], [0, 'Grizzly Bears']] });
   const sl = objN(e, 0, 'Soaring Lightbringer'), gb = objN(e, 0, 'Grizzly Bears');
-  const BLQ = x => x.turno.passo === 'bloqueadores';
+  const BLQ = (x: Estado) => x.turno.passo === 'bloqueadores';
   ate(e, 'atacar');
   M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === sl.id && x.jog === 1), BLQ);
   M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === gb.id && x.jog === 2), BLQ);
   if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), BLQ);
   resolveCom(e);
-  const C = e.turno.combate, gl = C.atk.filter(r => e.objs[r.id].ficha);
-  igual(gl.map(r => r.alvo.jog).sort(), [1, 2], 'uma em cada jogador atacado');
-  ok(gl.every(r => e.objs[r.id].virada && M.temKw(e, e.objs[r.id], 'voar')), 'viradas e com voar (é encantamento criatura)');
+  const C = e.turno.combate, gl = C.atk.filter((r: Atacante) => e.objs[r.id].ficha);
+  igual(gl.map((r: Atacante) => r.alvo.jog).sort(), [1, 2], 'uma em cada jogador atacado');
+  ok(gl.every((r: Atacante) => e.objs[r.id].virada && M.temKw(e, e.objs[r.id], 'voar')), 'viradas e com voar (é encantamento criatura)');
 });
 
 caso('122.1', "Finality: pode pôr dois +1/+1 numa criatura sua (escolhida, sem alvo) e depois todas as criaturas levam -4/-4", () => {
@@ -4943,7 +4949,7 @@ caso('122.1', "Finality: pode pôr dois +1/+1 numa criatura sua (escolhida, sem 
   const fx = M.carta('Find').faces[0].fx;
   ok(M.fxSuportado(fx), 'lido');
   const vn = objN(e, 0, 'Vampire Nighthawk');
-  M.executar(e, fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => t === 'talvez' ? ops.find(o => o.a === 'sim') : ops.find(o => o.id === vn.id));
+  M.executar(e, fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => t === 'talvez' ? ops.find(o => o.a === 'sim') : ops.find(o => o.id === vn.id));
   igual(vn.marc['+1/+1'], 2, 'no Nighthawk');
   igual(objN(e, 0, 'Grizzly Bears').marc['+1/+1'] || 0, 0);
 });
@@ -4958,7 +4964,7 @@ caso('105.3', "Crimson Wisps: a criatura alvo VIRA vermelha (perde o verde) e ga
   for (const passo of ['principal1', 'fimCombate']) {
     const f = cena({ campo: [[0, 'Grizzly Bears']], passo });
     const b = objN(f, 0, 'Grizzly Bears');
-    for (const x of M.carta('Unbreakable Formation').fx) M.executar(f, x, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops[0]);
+    for (const x of M.carta('Unbreakable Formation').fx) M.executar(f, x, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops[0]);
     igual([M.temKw(f, b, 'indestrutivel'), b.marc['+1/+1'] || 0, M.temKw(f, b, 'vigilancia')], passo === 'principal1' ? [true, 1, true] : [true, 0, false], passo);
   }
 });
@@ -5004,7 +5010,7 @@ caso('701.19', "Myriad Landscape: busca até duas básicas que têm um tipo de t
 
 caso('701.44c', "Nicanzil: explorar terreno dispara só o 1º gatilho (pôr terreno da mão); não-terreno, só o 2º (+1/+1 nela)", () => {
   const e = cena({ campo: [[0, 'Nicanzil, Current Conductor'], [0, 'Grizzly Bears']] }); const b = objN(e, 0, 'Grizzly Bears');
-  const X = (ask) => M.executar(e, { op: 'explorar', em: 'este' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: b.id }, ask);
+  const X = (ask: Perguntar) => M.executar(e, { op: 'explorar', em: 'este' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: b.id }, ask);
   const gs = () => e.pend.filter(p => p.n === 'Nicanzil, Current Conductor').map(p => M.carta('Nicanzil, Current Conductor').gat[p.k].revelaTerreno);
   e.por(0, 'Forest', { zona: 'grimorio' }); e.pend = []; X(() => ({ a: 'nao' }));
   igual(gs(), [true], 'terreno: só o de terreno');
@@ -5013,7 +5019,7 @@ caso('701.44c', "Nicanzil: explorar terreno dispara só o 1º gatilho (pôr terr
 });
 
 caso('509.1b', "Nightkin Ambusher: não pode ser bloqueada enquanto o jogador defensor tiver marcador rad (conta de: 'atacado')", () => {
-  ok(M.carta('Nightkin Ambusher').est.every(s => M.seOk(s.se)), 'condição aceita');
+  ok(M.carta('Nightkin Ambusher').est.every((s: Estatica) => M.seOk(s.se)), 'condição aceita');
   const e = cena({ campo: [[0, 'Nightkin Ambusher'], [1, 'Grizzly Bears']] });
   const n = objN(e, 0, 'Nightkin Ambusher'), b = objN(e, 1, 'Grizzly Bears');
   const pode = () => M.bloqueiaEste(e, b, n);
@@ -5025,7 +5031,7 @@ caso('509.1b', "Nightkin Ambusher: não pode ser bloqueada enquanto o jogador de
 });
 
 caso('205.1b', "Nim Deathmantle: a equipada é um Zumbi preto (perde Urso e verde), +2/+2 e intimidar", () => {
-  ok(M.carta('Nim Deathmantle').est.every(s => M.estContOk(s)), 'estática aceita');
+  ok(M.carta('Nim Deathmantle').est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
   const e = cena({ campo: [[0, 'Nim Deathmantle'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Esper Sentinel']] });
   const nm = objN(e, 0, 'Nim Deathmantle'), b = objN(e, 0, 'Grizzly Bears');
   nm.anexo = { id: b.id, ts: b.ts }; e.vCamada = (e.vCamada || 0) + 1;
@@ -5036,14 +5042,14 @@ caso('205.1b', "Nim Deathmantle: a equipada é um Zumbi preto (perde Urso e verd
 
 caso('601.2f', "Otawara: canalizar custa {1} a menos por criatura lendária sua (redução da própria carta, na mão)", () => {
   const e = cena({ campo: [[0, 'Krenko, Mob Boss'], [0, 'Lathril, Blade of the Elves']], mao: [[0, 'Otawara, Soaring City']] });
-  const ot = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Otawara, Soaring City')];
+  const ot = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Otawara, Soaring City')!];
   const a = M.atvDe(e, ot).find(x => x.zona === 'mao');
   igual(M.custoAtv(e, ot, a), { g: 1, p: ['U'] }, 'duas lendárias: {1}{U}');
 });
 
 caso('702.176a', "Overlord of the Hauntwoods: iminente {1}{G}{G} entra com 4 marcadores de tempo e não é criatura até tirar o último; custo cheio, criatura", () => {
   const d = M.carta('Overlord of the Hauntwoods');
-  ok(d.gat.every(g => M.gatOk(g)) && d.est.every(s => M.estContOk(s)), 'gatilhos e estática aceitos');
+  ok(d.gat.every((g: Gatilho) => M.gatOk(g)) && d.est.every((s: Estatica) => M.estContOk(s)), 'gatilhos e estática aceitos');
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Overlord of the Hauntwoods']] });
   M.avancar(e); conj(e, 'Overlord of the Hauntwoods');
   for (let g = 0; g < 20 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); g++) respE(e, o => o.a === 'passar' || o.a === 'opcao' && o.v.iminente || o.a !== 'opcao');
@@ -5083,8 +5089,8 @@ caso('608.2c', "Patriarch's Bidding: cada jogador escolhe um tipo; cada um devol
   ok(M.fxSuportado(M.carta("Patriarch's Bidding").fx), 'efeito aceito');
   const e = cena({});
   const el = e.por(0, 'Llanowar Elves', { zona: 'cemiterio' }), gb = e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }), g0 = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), kr = e.por(1, 'Krenko, Mob Boss', { zona: 'cemiterio' });
-  const quer = { 0: 'Elf', 1: 'Bear' }, quem: number[] = [];
-  const ask = (j, t, ops) => { if (t === 'escolha') { quem.push(j); return ops.find(o => o.v === quer[j]) || ops[0]; } return ops[0]; };
+  const quer: Record<number, string> = { 0: 'Elf', 1: 'Bear' }, quem: number[] = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') { quem.push(j); return ops.find((o: Opcao) => o.v === quer[j]) || ops[0]; } return ops[0]; };
   (ask as any).etapa = () => {};
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const f of M.carta("Patriarch's Bidding").fx) M.executar(e, f, ctx, ask);
@@ -5126,7 +5132,7 @@ caso('603.7', "Phelia: a exilada volta no final; se voltou sob seu controle (era
     const ctx: any = { voce: 0, este: ph.id, alvos: [[{ o: sr.id, ts: sr.ts }]], ilegal: {}, lki: { alvos: [[M.lkiDe(e, sr)]], este: M.lkiDe(e, ph) } };
     for (const f of g.fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
     igual(sr.zona, 'exilio', 'exilada');
-    const A = e.atras[0], c2: any = { voce: 0, este: ph.id, alvos: [], ilegal: {}, lki: { alvos: [], este: A.lki }, ...A.mem };
+    const A = e.atras![0], c2: any = { voce: 0, este: ph.id, alvos: [], ilegal: {}, lki: { alvos: [], este: A.lki }, ...A.mem };
     for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
     ok(sr.zona === 'campo' && sr.ctrl === dono, 'voltou para o dono');
     igual(ph.marc['+1/+1'], marca, dono === 0 ? 'sua: +1/+1' : 'do oponente: nada');
@@ -5141,7 +5147,7 @@ caso('603.4', 'contagens pedidas: quantas vezes ESTA habilidade resolveu neste t
 caso('709.3', 'lista colada com "A // B" (carta de duas faces/portas): acha pelo nome da 1ª face e o objeto fica com esse nome', () => {
   igual(M.nomeBase('Dazzling Theater // Prop Room'), 'Dazzling Theater');
   igual(M.nomeBase('Nome Que Nao Existe // Outro'), 'Nome Que Nao Existe // Outro', 'sem a 1ª face no banco: fica igual (o erro aparece)');
-  const e = M.novoJogo([{ cmd: [], cartas: ['Dazzling Theater // Prop Room', ...enche(59, 'Forest')] }, { cmd: [], cartas: enche(60, 'Forest') }], { semente: 1 });
+  const e = novoJogo([{ cmd: [], cartas: ['Dazzling Theater // Prop Room', ...enche(59, 'Forest')] }, { cmd: [], cartas: enche(60, 'Forest') }], { semente: 1 });
   ok(Object.values<any>(e.objs).some(o => o.n === 'Dazzling Theater'), 'virou Dazzling Theater');
 });
 
@@ -5153,7 +5159,7 @@ caso('205.2a', "Demonic Counsel: sem delirium busca um Demônio; com 4+ tipos de
     const fx = M.carta('Demonic Counsel').fx;
     ok(M.fxSuportado(fx), 'lido');
     const quer = tem ? 'Counterspell' : 'Archfiend of Despair';
-    for (const x of fx) M.executar(e, x, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops.find(o => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === quer) || ops[0]);
+    for (const x of fx) M.executar(e, x, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === quer) || ops[0]);
     igual(naZona(e, 0, 'mao'), [quer], tem ? 'com delirium' : 'sem delirium');
   }
 });
@@ -5200,16 +5206,16 @@ caso('702.66a', "delve: o alvo não é exilado, então a IA não mira a criatura
 });
 caso('122.6', "All Will Be One: dispara quando VOCÊ põe marcadores (em permanente ou jogador), com a quantidade; o marcador que o oponente põe não dispara", () => {
   const e = cena({ campo: [[0, 'All Will Be One'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']] });
-  const [, meu, dele] = e.campo.map(id => e.objs[id]), ask: any = (j, t, o) => o[0];
+  const [, meu, dele] = e.campo.map(id => e.objs[id]), ask: any = (j: number, t: string, o: Opcao[]) => o[0];
   e.pend = [];
   M.executar(e, { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: 2 }, { voce: 1, este: dele.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);
   igual(e.pend.length, 0, 'o oponente pôs: não dispara');
   M.executar(e, { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: 2 }, { voce: 0, este: meu.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);
   igual(e.pend.length, 1, 'você pôs: dispara'); igual(M.contar(e, { de: 'evento', o: 'marcadores' }, { voce: 0, ev: e.pend[0].ev }), 2, 'that much');
   e.pend = []; e.jogs[1].veneno = 1;
-  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, o) => o.find(x => x.jog === 1 && !e.pend.length) || o[0]);
+  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, o: Opcao[]) => o.find(x => x.jog === 1 && !e.pend.length) || o[0]);
   igual(e.jogs[1].veneno, 2); ok(e.pend.some(p => p.ev && p.ev.jog === 1), 'marcador em jogador dispara: ' + JSON.stringify(e.pend.map(p => p.ev)));
-  ok(M.carta('All Will Be One').gat.every(g => M.gatOk(g)), 'gatOk');
+  ok(M.carta('All Will Be One').gat.every((g: Gatilho) => M.gatOk(g)), 'gatOk');
 });
 
 caso('702.100', "evoluir: entra criatura sua maior (poder ou resistência) → +1/+1; menor ou do oponente, não", () => {
@@ -5228,13 +5234,13 @@ caso('702.100b', "evoluir: a comparação é refeita ao resolver (603.4); se a q
   e.pend = []; e.por(0, 'Grizzly Bears');
   const p = e.pend.find(x => x.k === 'evoluir'); ok(p, 'disparou');
   const pil = (ev: any) => ({ hab: { fonte: gs.id, fonteTs: gs.ts, gat: 'evoluir', fx: [], alvos: [] }, ctrl: 0, pil: { ev } });
-  ok(M.gatilhoAindaVale(e, pil(p.ev)), 'Bears 2/2 > Sage 1/2 ao resolver');
-  M.mover(e, p.ev.id, 'cemiterio');
-  ok(M.gatilhoAindaVale(e, pil(p.ev)), 'Bears saiu: vale o 2/2 de quando estava no campo');
+  ok(M.gatilhoAindaVale(e, pil(p!.ev)), 'Bears 2/2 > Sage 1/2 ao resolver');
+  M.mover(e, p!.ev.id, 'cemiterio');
+  ok(M.gatilhoAindaVale(e, pil(p!.ev)), 'Bears saiu: vale o 2/2 de quando estava no campo');
   e.pend = []; e.por(0, 'Grizzly Bears');
   const q = e.pend.find(x => x.k === 'evoluir');
   gs.marc['+1/+1'] = 2;
-  ok(!M.gatilhoAindaVale(e, pil(q.ev)), 'Sage virou 3/4 antes de resolver: não evolui');
+  ok(!M.gatilhoAindaVale(e, pil(q!.ev)), 'Sage virou 3/4 antes de resolver: não evolui');
 });
 
 caso('702.181', "mobilizar: Zurgo ataca e cria 1 Guerreiro virado e atacando; sacrificado na etapa final", () => {
@@ -5245,40 +5251,40 @@ caso('702.181', "mobilizar: Zurgo ataca e cria 1 Guerreiro virado e atacando; sa
   M.evento(e, { ev: 'ataca', id: z.id, def: 1 });
   const p = e.pend.find(x => x.k === 'mobilizar'); ok(p, 'disparou');
   const cx: any = { voce: 0, este: z.id, alvos: [], ilegal: {}, lki: {} };
-  for (const f of p.g.fx) M.executar(e, f, cx, (_j, _t, ops) => ops[0]);
+  for (const f of p!.g.fx) M.executar(e, f, cx, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   const w = e.campo.map(id => e.objs[id]).find(o => o.ficha && (o.ficha.sub || []).includes('Warrior'));
   ok(w && w.virada && M.atacando(e, w), 'Guerreiro virado e atacando');
-  const A = e.atras[e.atras.length - 1];
+  const A = e.atras![e.atras!.length - 1];
   M.executar(e, A.g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: A.mem.criadas }, () => ({ a: 'nao' }));
-  ok(w.zona !== 'campo', 'sacrificado');
+  ok(w!.zona !== 'campo', 'sacrificado');
 });
 
 caso('707.2', "Stangg, Echo Warrior ataca com Bonesplitter e Boar Umbra: Stangg Twin 3/4 virada e atacando com cópias-ficha dos dois presas; tudo sacrificado na etapa final", () => {
   const e = cena({ campo: [[0, 'Stangg, Echo Warrior'], [0, 'Bonesplitter'], [0, 'Boar Umbra']] });
   const [st, bs, bu] = e.campo.map(id => e.objs[id]);
-  for (const x of [bs, bu]) M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: x.id, alvos: [[{ o: st.id, ts: st.ts }]], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  for (const x of [bs, bu]) M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: x.id, alvos: [[{ o: st.id, ts: st.ts }]], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   ok(M.anexosDe(e, st).length === 2, 'os dois presos no Stangg');
   e.turno.combate = { atk: [{ id: st.id, ts: st.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }] };
   e.pend = [];
   M.evento(e, { ev: 'ataca', id: st.id, def: 1 });
   const p = e.pend.find(x => x.fonte === st.id); ok(p, 'disparou');
   const cx: any = { voce: 0, este: st.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, st) } };
-  for (const f of M.carta('Stangg, Echo Warrior').gat[0].fx) M.executar(e, f, cx, (_j, _t, ops) => ops[0]);
+  for (const f of M.carta('Stangg, Echo Warrior').gat[0].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   const tw = e.campo.map(id => e.objs[id]).find(o => M.dadoDe(e, o).n === 'Stangg Twin');
   ok(tw && tw.virada && M.atacando(e, tw), 'gêmea virada e atacando');
   const anx = M.anexosDe(e, tw);
-  igual(anx.map(o => M.dadoDe(e, o).n).sort(), ['Boar Umbra', 'Bonesplitter'], 'cópias presas na gêmea');
-  ok(anx.every(o => o.ficha), 'as cópias são fichas');
-  igual([M.poder(e, tw), M.resistencia(e, tw)], [8, 7], 'P/R da gêmea');
+  igual(anx.map((o: Obj) => M.dadoDe(e, o).n).sort(), ['Boar Umbra', 'Bonesplitter'], 'cópias presas na gêmea');
+  ok(anx.every((o: Obj) => o.ficha), 'as cópias são fichas');
+  igual([M.poder(e, tw!), M.resistencia(e, tw!)], [8, 7], 'P/R da gêmea');
   ok(M.anexosDe(e, st).length === 2, 'os originais seguem no Stangg');
-  const A = e.atras[e.atras.length - 1];
+  const A = e.atras![e.atras!.length - 1];
   M.executar(e, A.g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: A.mem.criadas }, () => ({ a: 'nao' }));
-  ok(tw.zona !== 'campo' && anx.every(o => o.zona !== 'campo'), 'gêmea e cópias sacrificadas');
+  ok(tw!.zona !== 'campo' && anx.every((o: Obj) => o.zona !== 'campo'), 'gêmea e cópias sacrificadas');
   ok(st.zona === 'campo' && bs.zona === 'campo' && bu.zona === 'campo', 'Stangg e os originais ficam');
 });
 
 caso('610.3', "exilar até esta sair do campo: Grasp of Fate exila; quando sai, a carta volta sob o controle do dono; fonte que já saiu não exila", () => {
-  for (const c of ['Bronzebeak Foragers', 'Grasp of Fate']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Bronzebeak Foragers', 'Grasp of Fate']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Grasp of Fate'], [1, 'Hill Giant']] });
   const [gf, hg] = e.campo.map(id => e.objs[id]);
   const cx: any = { voce: 0, este: gf.id, alvos: [[{ o: hg.id, ts: hg.ts }]], ilegal: {}, lki: { este: M.lkiDe(e, gf) } };
@@ -5296,10 +5302,10 @@ caso('610.3', "exilar até esta sair do campo: Grasp of Fate exila; quando sai, 
 
 
 caso('701.42', "fundir: Gisela com Bruna no campo vira Brisela (9/10); quando Brisela sai, as duas cartas vão para o cemitério", () => {
-  for (const c of ['Gisela, the Broken Blade', 'Mishra, Claimed by Gix']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Gisela, the Broken Blade', 'Mishra, Claimed by Gix']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Gisela, the Broken Blade'], [0, 'Bruna, the Fading Light']] });
   const [gi, br] = e.campo.map(id => e.objs[id]);
-  M.executar(e, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: gi.id, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  M.executar(e, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: gi.id, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   igual(e.campo.length, 1, 'um permanente só');
   const b = e.objs[e.campo[0]];
   igual(M.dadoDe(e, b).n, 'Brisela, Voice of Nightmares'); igual([M.poder(e, b), M.resistencia(e, b)], [9, 10]);
@@ -5307,7 +5313,7 @@ caso('701.42', "fundir: Gisela com Bruna no campo vira Brisela (9/10); quando Br
   M.mover(e, b.id, 'cemiterio');
   igual(naZona(e, 0, 'cemiterio').sort(), ['Bruna, the Fading Light', 'Gisela, the Broken Blade']);
   const f = cena({ campo: [[0, 'Gisela, the Broken Blade'], [1, 'Bruna, the Fading Light']] });
-  M.executar(f, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: f.campo[0], alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  M.executar(f, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: f.campo[0], alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   igual(f.campo.length, 2, 'Bruna do oponente: não funde');
 });
 
@@ -5323,14 +5329,14 @@ caso('603.7', "Arcane Denial: anula; no começo da manutenção do próximo turn
   passarAte(e, 'manutencao'); M.avancar(e);
   resolveCom(e, p => p.tipo === 'x' ? p.ops.findIndex(o => o.v === 1) : -1);
   igual([e.jogs[0].zonas.mao.length - m0, e.jogs[1].zonas.mao.length - m1], [1, 1], 'escolheu comprar 1 das 2; você compra 1');
-  igual(e.atras.length, 0, 'uma vez só (603.7c)');
+  igual(e.atras!.length, 0, 'uma vez só (603.7c)');
 });
 
 caso('611.2', "Mistrise Village: a próxima mágica que você conjurar neste turno não pode ser anulada; a seguinte e a de antes, sim", () => {
   ok(M.fxSuportado(M.carta('Mistrise Village').atv[1].fx), 'aceito');
   const e = cena({ campo: [[0, 'Mistrise Village']], mao: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Llanowar Elves']] });
   const [a, b, c] = e.jogs[0].zonas.mao.slice();
-  const conjura = id => { M.mover(e, id, 'pilha'); M.evento(e, { ev: 'conjura', id, j: 0 }); };
+  const conjura = (id: number) => { M.mover(e, id, 'pilha'); M.evento(e, { ev: 'conjura', id, j: 0 }); };
   conjura(a);
   M.executar(e, M.carta('Mistrise Village').atv[1].fx[0], { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: {} }, null);
   conjura(b); conjura(c);
@@ -5343,14 +5349,14 @@ caso('205.3m', "Mirror Entity (X=4): as suas criaturas viram 4/4 e de todos os t
   ok(M.fxSuportado(M.carta('Mirror Entity').atv[0].fx), 'animar com todosTipos aceito');
   const e = cena({ campo: [[0, 'Mirror Entity'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [0, 'Forest']] });
   const me = objN(e, 0, 'Mirror Entity'), u = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 0);
-  M.executar(e, M.carta('Mirror Entity').atv[0].fx[0], { ...ctxDe(e), este: me.id, item: me.id, x: 4 }, (j, t, ops) => ops[0]);
-  igual([M.poder(e, u), M.resistencia(e, u)], [4, 4], 'Urso 4/4');
+  M.executar(e, M.carta('Mirror Entity').atv[0].fx[0], { ...ctxDe(e), este: me.id, item: me.id, x: 4 }, (j: number, t: string, ops: Opcao[]) => ops[0]);
+  igual([M.poder(e, u!), M.resistencia(e, u!)], [4, 4], 'Urso 4/4');
   ok(M.tiposCriatura(e, u) === 'todos', 'Urso de todos os tipos');
-  ok(M.bate(e, u, { sub: ['Goblin'] }, ctxDe(e)), 'conta como Goblin');
+  ok(M.bate(e, u!, { sub: ['Goblin'] }, ctxDe(e)), 'conta como Goblin');
   ok(!M.bate(e, objN(e, 0, 'Forest'), { sub: ['Goblin'] }, ctxDe(e)), 'terreno não');
   const o = e.campo.map(id => e.objs[id]).find(x => x.n === 'Grizzly Bears' && x.ctrl === 1);
-  ok(M.tiposCriatura(e, o) !== 'todos' && M.poder(e, o) === 2, 'a do oponente fica igual');
-  ok(!M.bate(e, u, { sub: ['Forest'] }, ctxDe(e)), 'não ganha tipo de terreno');
+  ok(M.tiposCriatura(e, o) !== 'todos' && M.poder(e, o!) === 2, 'a do oponente fica igual');
+  ok(!M.bate(e, u!, { sub: ['Forest'] }, ctxDe(e)), 'não ganha tipo de terreno');
 });
 
 caso('702.34a', "Increasing Devotion: da mão cria 5 Humanos; conjurada do cemitério (flashback) cria 10 e vai ao exílio", () => {
@@ -5377,7 +5383,7 @@ caso('701.26a', "Myr Battlesphere ataca: vira 2 dos 3 Myr desvirados (escolhe), 
     const k = t === 'talvez' ? e.perg.ops.findIndex(x => x.a === 'sim') : t === 'virar' ? (viradas++ < 2 ? e.perg.ops.findIndex(x => x.a === 'virar') : e.perg.ops.findIndex(x => x.a === 'nenhum')) : 0;
     M.responder(e, k, PARA2);
   }
-  igual(myr.filter(o => o.virada).length, 2, '2 Myr virados');
+  igual(myr.filter((o: Obj) => o.virada).length, 2, '2 Myr virados');
   igual(e.jogs[1].vida, 40 - 2 - 6, '2 do gatilho + 6 do combate (4+2)');
 });
 
@@ -5405,9 +5411,9 @@ caso('119.3', "Archfiend of Despair: no final, cada oponente perde o que ELE per
   const e = cena({ jogs: 3, campo: [[0, 'Archfiend of Despair']] });
   const af = objN(e, 0, 'Archfiend of Despair');
   M.perderVida(e, 1, 5); M.perderVida(e, 0, 4);
-  M.executar(e, M.carta('Archfiend of Despair').gat[0].fx[0], { ...ctxDe(e), este: af.id, item: af.id }, (j, t, ops) => ops[0]);
+  M.executar(e, M.carta('Archfiend of Despair').gat[0].fx[0], { ...ctxDe(e), este: af.id, item: af.id }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.jogs.map(j => j.vida), [36, 30, 40], 'o 1 perde mais 5; o 2 nada; você não');
-  e.turno.n++; M.executar(e, M.carta('Archfiend of Despair').gat[0].fx[0], { ...ctxDe(e), este: af.id, item: af.id }, (j, t, ops) => ops[0]);
+  e.turno.n++; M.executar(e, M.carta('Archfiend of Despair').gat[0].fx[0], { ...ctxDe(e), este: af.id, item: af.id }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.jogs[1].vida, 30, 'turno novo: zera');
 });
 caso('120.3', "Molten Psyche: cada um embaralha a mão e compra o mesmo tanto; com metalcraft, dano a cada oponente = o que ele comprou no turno", () => {
@@ -5415,7 +5421,7 @@ caso('120.3', "Molten Psyche: cada um embaralha a mão e compra o mesmo tanto; c
   for (let i = 0; i < 3; i++) e.por(1, 'Forest', { zona: 'mao' });
   const fx = M.carta('Molten Psyche').fx;
   ok(M.fxSuportado(fx), 'aceito');
-  for (const f of fx) M.executar(e, f, ctxDe(e), (j, t, ops) => ops[0]);
+  for (const f of fx) M.executar(e, f, ctxDe(e), (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual([e.jogs[0].zonas.mao.length, e.jogs[1].zonas.mao.length], [2, 3], 'mesmo tanto na mão');
   igual(e.jogs[1].vida, 37, '3 de dano (comprou 3)');
 });
@@ -5427,7 +5433,7 @@ caso('500.7', "turno extra: dois extras, o último criado vem primeiro; depois v
   M.executar(e, { op: 'turnoExtra', quem: 'voce' }, { ...ctxDe(e), voce: 2 }, null);
   const vez: number[] = [];
   for (let t = 0; t < 4; t++) {
-    const a = e.turno.n, pr = x => x.turno.n !== a;
+    const a = e.turno.n, pr = (x: Estado) => x.turno.n !== a;
     for (let g = 0; g < 300 && e.turno.n === a && !e.fim; g++) { M.avancar(e, pr); if (e.perg && e.turno.n === a) M.responder(e, e.perg.tipo === 'acao' ? 0 : M.agenteBasico()(e, e.perg), pr); }
     vez.push(e.turno.ativo);
   }
@@ -5445,8 +5451,8 @@ caso('603.7', "Faramir: escolhe um oponente; o atrasado só dispara na etapa fin
   const F = objN(e, 0, 'Faramir, Prince of Ithilien');
   const g = M.carta('Faramir, Prince of Ithilien').gat[0].fx[0];
   let pergs = 0;
-  M.executar(e, g, { voce: 0, este: F.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, F) } }, (j, tipo, ops) => { pergs++; igual(ops.map(o => o.jog), [1, 2]); return ops[1]; });
-  igual([pergs, e.atras.length, e.atras[0].mem.jog], [1, 1, 2], 'perguntou e guardou o jogador 2');
+  M.executar(e, g, { voce: 0, este: F.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, F) } }, (j: number, tipo: string, ops: Opcao[]) => { pergs++; igual(ops.map(o => o.jog), [1, 2]); return ops[1]; });
+  igual([pergs, e.atras!.length, e.atras![0].mem.jog], [1, 1, 2], 'perguntou e guardou o jogador 2');
   e.turno.n = 3; e.pend = [];
   M.evento(e, { ev: 'fase', passo: 'final', ativo: 1 });
   igual(e.pend.length, 0, 'final do jogador 1: não');
@@ -5506,7 +5512,7 @@ caso('122.8', "moverMarcador: Forgotten Ancient divide os +1/+1 entre outras cri
   const fa = objN(e, 0, 'Forgotten Ancient'), b = objN(e, 0, 'Grizzly Bears'), l = objN(e, 1, 'Llanowar Elves');
   fa.marc['+1/+1'] = 3;
   const f = M.carta('Forgotten Ancient').gat[1].fx[0], fila: any[] = [b.id, l.id, 'pronto'];
-  M.executar(e, { ...f, talvez: false }, { voce: 0, este: fa.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, fa) } }, (j, tipo, ops) => { const q = fila.shift(); return ops.find(o => q === 'pronto' ? o.a === 'pronto' : o.id === q); });
+  M.executar(e, { ...f, talvez: false }, { voce: 0, este: fa.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, fa) } }, (j: number, tipo: string, ops: Opcao[]) => { const q = fila.shift(); return ops.find(o => q === 'pronto' ? o.a === 'pronto' : o.id === q); });
   igual([fa.marc['+1/+1'], b.marc['+1/+1'], l.marc['+1/+1']], [1, 1, 1], '1 no urso, 1 no elfo, parou com 1');
 });
 
@@ -5537,7 +5543,7 @@ caso('506.2', "Frontier Warmonger: quando criaturas (de qualquer um) atacam um o
 caso('508.3a', "Preacher of the Schism: ficha se ataca o jogador de mais vida (empate vale); compra se VOCÊ tem mais vida; conta {de:'atacado', o:'vida'} e {de:'jogadores', o:'vida', junta:'maior'}", () => {
   const [g1, g2] = M.carta('Preacher of the Schism').gat; ok(M.gatOk(g1) && M.gatOk(g2), 'gatilhos aceitos');
   const e = cena({ jogs: 3, campo: [[0, 'Preacher of the Schism']] });
-  const p = objN(e, 0, 'Preacher of the Schism'), c = def => ({ voce: 0, este: p.id, ev: { ev: 'ataca', id: p.id, def } });
+  const p = objN(e, 0, 'Preacher of the Schism'), c = (def: number) => ({ voce: 0, este: p.id, ev: { ev: 'ataca', id: p.id, def } });
   ok(M.condicao(e, g1.se, c(1)) && M.condicao(e, g2.se, c(1)), 'todos com 40: as duas');
   e.jogs[1].vida = 30; e.jogs[2].vida = 45;
   ok(!M.condicao(e, g1.se, c(1)) && M.condicao(e, g1.se, c(2)), 'ficha só atacando o de 45');
@@ -5584,23 +5590,23 @@ caso('107.3m', "Rampaging Yao Guai: X=2 entra com 2 marcadores e o gatilho de en
 caso('508.1c', "Promise of Loyalty: cada jogador fica com 1 criatura com marcador de voto e sacrifica o resto; a do oponente não ataca você nem seu planeswalker enquanto tiver o voto", () => {
   ok(M.fxSuportado(M.carta('Promise of Loyalty').fx), 'aceito');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Serra Angel'], [1, 'Grizzly Bears'], [0, 'Jace Beleren']] });
-  const ag = M.agenteBasico(), ask = (j, tipo, ops, cx) => ops[ag(e, { j, tipo, ops, ctx: cx })];
+  const ag = M.agenteBasico(), ask = (j: number, tipo: string, ops: Opcao[], cx: any) => ops[ag(e, { j, tipo, ops, ctx: cx })];
   M.executar(e, M.carta('Promise of Loyalty').fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, ask);
-  const cr = j => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.temTipo(e, o, 'Creature'));
+  const cr = (j: number) => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.temTipo(e, o, 'Creature'));
   igual([cr(0).length, cr(1).length], [1, 1], 'uma de cada');
   const a = cr(1)[0]; igual(a.marc.vow, 1, 'voto');
   ok(e.campo.some(id => e.objs[id].n === 'Jace Beleren'), 'planeswalker não é sacrificado');
   a.doente = false; e.turno.ativo = 1; e.turno.passo = 'declararAtacantes';
   const P: any = { j: 1 }; let vistos: any[] = [];
-  M.PROC.atacar(e, P, comEtapa((j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
+  M.PROC.atacar(e, P, comEtapa((j: number, tipo: string, ops: Opcao[]) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
   ok(!vistos.some(o => o.a === 'atacar' && o.id === a.id), 'sem alvo possível para a do voto (2 jogadores): ' + JSON.stringify(vistos));
   a.marc.vow = 0;
-  M.PROC.atacar(e, P, comEtapa((j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
+  M.PROC.atacar(e, P, comEtapa((j: number, tipo: string, ops: Opcao[]) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
   ok(vistos.some(o => o.a === 'atacar' && o.id === a.id), 'sem o marcador, ataca');
 });
 
 caso('602.2b', "Professor Hojo: a 1ª habilidade ativada do seu turno que mira criatura sua custa {2} a menos; mirada por habilidade ativada compra 1 (uma vez por turno)", () => {
-  const H = M.carta('Professor Hojo'); ok(H.gat.every(g => M.gatOk(g)) && M.estReduzMiraOk(H.est[0]), 'aceito');
+  const H = M.carta('Professor Hojo'); ok(H.gat.every((g: Gatilho) => M.gatOk(g)) && M.estReduzMiraOk(H.est[0]), 'aceito');
   const e = cena({ campo: [[0, 'Professor Hojo'], [0, 'Grizzly Bears'], [0, 'Basilisk Collar'], [0, 'Forest']] });
   const m0 = e.jogs[0].zonas.mao.length;
   M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Basilisk Collar'); alvoObj(e, 'Grizzly Bears'); resolveCom(e);
@@ -5628,12 +5634,12 @@ caso('613.1f', "Quicksilver Elemental: {U} ganha as ativadas da criatura alvo at
 });
 
 caso('205.2a', "escolher tipo de carta ao entrar: Cloud Key (instantânea custa 1 a menos, criatura não) e Serra's Emissary (proteção contra criatura: suas criaturas e você)", () => {
-  ok(M.carta('Cloud Key').subst.every(sb => M.substOk(sb)) && M.carta("Serra's Emissary").subst.every(sb => M.substOk(sb)), 'subst escolher/tipo aceita');
+  ok(M.carta('Cloud Key').subst.every((sb: Subst) => M.substOk(sb)) && M.carta("Serra's Emissary").subst.every((sb: Subst) => M.substOk(sb)), 'subst escolher/tipo aceita');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], [0, 'Llanowar Elves'], [0, 'Shock']] });
-  const pega = v => (_j, t, ops) => t === 'escolha' ? ops.find(x => x.v === v) : ops[0];
+  const pega = (v: unknown) => (_j: number, t: string, ops: Opcao[]) => t === 'escolha' ? ops.find((x: Opcao) => x.v === v) : ops[0];
   const ck = e.por(0, 'Cloud Key', { zona: 'mao' }), ser = e.por(0, "Serra's Emissary", { zona: 'mao' });
-  M.entrarPermanente(e, ck.id, 0, {}, (j, t, ops) => { if (t === 'escolha') igual(ops.map(x => x.v), ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery'], 'as 5 opções'); return pega('Instant')(j, t, ops); });
-  const custo = n => M.custoComImposto(e, e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === n)]);
+  M.entrarPermanente(e, ck.id, 0, {}, (j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') igual(ops.map((x: Opcao) => x.v), ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery'], 'as 5 opções'); return pega('Instant')(j, t, ops); });
+  const custo = (n: string) => M.custoComImposto(e, e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === n)!]);
   igual([custo('Lightning Bolt').p.length + (custo('Lightning Bolt').g || 0), custo('Shock').g || 0, custo('Llanowar Elves').g || 0], [1, 0, 0], 'Bolt {R} (genérico não fica negativo), Elfo igual');
   igual(M.TIPOS_DE_CARTA.length, 9, '9 tipos de carta');
   M.entrarPermanente(e, ser.id, 0, {}, pega('Creature'));
@@ -5656,7 +5662,7 @@ caso('120.3', "Ghyrson Starn: outra fonte sua causa exatamente 1 de dano numa cr
   const e = cena({ campo: [[0, 'Ghyrson Starn, Kelermorph'], [0, 'Llanowar Elves'], [1, 'Hill Giant']] });
   const gh = objN(e, 0, 'Ghyrson Starn, Kelermorph'), el = objN(e, 0, 'Llanowar Elves'), hg = objN(e, 1, 'Hill Giant');
   const g = M.carta('Ghyrson Starn, Kelermorph').gat[0], v1 = e.jogs[1].vida;
-  const ctx = ev => ({ voce: 0, este: gh.id, ev, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, gh) } });
+  const ctx = (ev: Evento) => ({ voce: 0, este: gh.id, ev, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, gh) } });
   M.executar(e, g.fx[0], ctx({ ev: 'dano', fonte: el.id, o: hg.id, q: 1 }), null);
   igual([hg.dano, e.jogs[1].vida], [2, v1], '2 no gigante, jogador intacto');
   M.executar(e, g.fx[0], ctx({ ev: 'dano', fonte: el.id, jog: 1, q: 1 }), null);
@@ -5667,7 +5673,7 @@ caso('701.20', "Gitaxian Probe olha a mão do alvo (log) e compra; Glass-Cast He
   const e = cena({ mao: [[1, 'Lightning Bolt']] }); e.cfg.log = true;
   const n0 = e.jogs[0].zonas.mao.length;
   M.executar(e, { op: 'olharMao', quem: { alvo: 0 } }, { voce: 0, este: -1, alvos: [[{ jog: 1 }]], ilegal: {}, lki: {} }, null);
-  ok(e.log.some(l => String(l).includes('Lightning Bolt')), 'a mão no log');
+  ok(e.log.some((l: string) => String(l).includes('Lightning Bolt')), 'a mão no log');
   igual(e.jogs[0].zonas.mao.length, n0);
   const g = cena({ campo: [[0, 'Glass-Cast Heart'], [0, 'Swamp'], [0, 'Swamp']] });
   M.criarFichas(g, 0, { nome: 'Blood' }, 13);
@@ -5684,7 +5690,7 @@ caso('604.3', "Hallowed Haunting: a ficha Espírito tem P/R = Espíritos seus (C
   const ctx = () => ({ voce: 0, este: H.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, H) } });
   ok(M.fxSuportado([fx]), 'aceito');
   M.executar(e, fx, ctx(), null);
-  const t1 = e.objs[e.campo.find(id => e.objs[id].ficha)];
+  const t1 = e.objs[e.campo.find(id => e.objs[id].ficha)!];
   igual([M.poder(e, t1), M.resistencia(e, t1)], [1, 1], 'sozinha: 1/1');
   M.executar(e, fx, ctx(), null); e.vCamada = (e.vCamada || 0) + 1;
   igual([M.poder(e, t1), M.resistencia(e, t1)], [2, 2], 'com outra: 2/2');
@@ -5756,7 +5762,7 @@ caso('701.20', "Kaalia, Zenith Seeker: dos 6 do topo pega no máximo um de cada 
   const G = e.jogs[0].zonas.grimorio;
   for (const n of ['Wastes', 'Serra Angel', 'Serra Angel', "Demon of Fate's Design", 'Wastes', 'Wastes']) { const o = e.por(0, n, { zona: 'grimorio' }); G.splice(G.indexOf(o.id), 1); G.push(o.id); }
   const K = objN(e, 0, 'Kaalia, Zenith Seeker'), m0 = e.jogs[0].zonas.mao.length;
-  M.executar(e, M.carta('Kaalia, Zenith Seeker').gat[0].fx[0], { voce: 0, este: K.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, K) } }, (j, tipo, ops) => ops.find(o => o.a !== 'nenhum') || ops[0]);
+  M.executar(e, M.carta('Kaalia, Zenith Seeker').gat[0].fx[0], { voce: 0, este: K.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, K) } }, (j: number, tipo: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);
   const mao = e.jogs[0].zonas.mao.slice(m0).map(id => e.objs[id].n).sort();
   igual(mao, ["Demon of Fate's Design", 'Serra Angel']);
 });
@@ -5768,7 +5774,7 @@ caso('603.4', "Kodama of the East Tree: entrou um permanente seu → pode pôr d
   igual(e.pend.filter(p => p.n === 'Kodama of the East Tree').length, 1, 'o Gigante dispara');
   const K = objN(e, 0, 'Kodama of the East Tree'), g = M.carta('Kodama of the East Tree').gat[0];
   const gi = objN(e, 0, 'Hill Giant'); e.pend = [];
-  M.executar(e, { ...g.fx[0], talvez: false }, { voce: 0, este: K.id, ev: { ev: 'entra', id: gi.id, ts: gi.ts }, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, K) } }, (j, t, ops) => ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears') || ops[0]);
+  M.executar(e, { ...g.fx[0], talvez: false }, { voce: 0, este: K.id, ev: { ev: 'entra', id: gi.id, ts: gi.ts }, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, K) } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears') || ops[0]);
   ok(e.campo.some(id => e.objs[id].n === 'Grizzly Bears'), 'pôs o urso');
   igual(e.pend.filter(p => p.n === 'Kodama of the East Tree').length, 0, 'o urso posto por ele não dispara');
 });
@@ -5779,9 +5785,9 @@ caso('104.3e', "Angel of Destiny: com 15 de vida acima da inicial, perde só que
   e.jogs[0].vida = 54; ok(!M.condicao(e, g.se, ctx), '54 < 40+15');
   e.jogs[0].vida = 55; ok(M.condicao(e, g.se, ctx), '55');
   e.turno.ataques = [{ id: a.id, ts: a.ts, j: 0, def: 2, jog: 2 }];
-  for (const f of g.fx) M.executar(e, f, ctx, (j, t, o) => o[0]);
+  for (const f of g.fx) M.executar(e, f, ctx, (j: number, t: string, o: Opcao[]) => o[0]);
   ok(e.jogs[2].saiu && !e.jogs[1].saiu, 'só o 2 perde');
-  ok(M.carta('Angel of Destiny').gat.every(x => M.gatOk(x)), 'gatOk');
+  ok(M.carta('Angel of Destiny').gat.every((x: Gatilho) => M.gatOk(x)), 'gatOk');
 });
 
 caso('118.3', "Angel of Jubilation: ninguém sacrifica criatura (Viscera Seer) nem paga vida (Gitaxian Probe sem mana) para conjurar/ativar; sacrificar artefato (Lotus Petal) pode", () => {
@@ -5818,12 +5824,12 @@ caso('607.2a', "Angel of Serenity: exila criaturas do campo e/ou cartas de criat
   const poss = M.alvosPossiveis(e, g[0].alvos[0], ctx).map(x => x.o);
   ok(poss.includes(gb.id) && poss.includes(cem.id) && !poss.includes(an.id), 'campo e cemitério, não ela mesma');
   ctx.alvos = [[{ o: gb.id, ts: gb.ts }, { o: cem.id, ts: cem.ts }]];
-  for (const f of g[0].fx) M.executar(e, f, ctx, (j, t, o) => o.find(x => x.a === 'sim') || o[0]);
+  for (const f of g[0].fx) M.executar(e, f, ctx, (j: number, t: string, o: Opcao[]) => o.find(x => x.a === 'sim') || o[0]);
   igual(naZona(e, 1, 'exilio').length, 2);
   const lki = M.lkiDe(e, an); M.mover(e, an.id, 'cemiterio');
-  for (const f of g[1].fx) M.executar(e, f, { voce: 0, este: an.id, alvos: [], ilegal: {}, lki: { este: lki, alvos: [] } }, (j, t, o) => o[0]);
+  for (const f of g[1].fx) M.executar(e, f, { voce: 0, este: an.id, alvos: [], ilegal: {}, lki: { este: lki, alvos: [] } }, (j: number, t: string, o: Opcao[]) => o[0]);
   igual(naZona(e, 1, 'mao').filter(n => n === 'Grizzly Bears').length, 2, 'voltam à mão');
-  ok(g.every(x => M.gatOk(x)), 'gatOk');
+  ok(g.every((x: Gatilho) => M.gatOk(x)), 'gatOk');
 });
 
 caso('101.2', "Angelic Arbiter: o oponente que conjurou mágica no turno não ataca; o que atacou com criatura não conjura; quem não fez nada joga normal", () => {
@@ -5854,7 +5860,7 @@ caso('119.7', "Archfiend of Despair: oponente não ganha vida (você ganha); no 
   ok(M.ganharVida(e, 0, 2) > 0, 'você ganha');
   M.danoJogador(e, 1, 3); M.perderVida(e, 2, 1); M.perderVida(e, 0, 4);
   const g = M.carta('Archfiend of Despair').gat[0];
-  for (const f of g.fx) M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, o) => o[0]);
+  for (const f of g.fx) M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, o: Opcao[]) => o[0]);
   igual([e.jogs[1].vida, e.jogs[2].vida], [34, 38]);
   ok(M.gatOk(g), 'gatOk');
 });
@@ -5864,7 +5870,7 @@ caso('608.2c', "Battle Angels of Tyr: cada parte só se o jogador que levou o da
   const g = M.carta('Battle Angels of Tyr').gat[0], ctx: any = { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] }, ev: { ev: 'dano', jog: 1, q: 4 } };
   e.jogs[0].zonas.mao.length = 0; e.jogs[1].vida = 30;
   const m0 = e.jogs[0].zonas.mao.length;
-  for (const f of g.fx) M.executar(e, f, ctx, (j, t, o) => o[0]);
+  for (const f of g.fx) M.executar(e, f, ctx, (j: number, t: string, o: Opcao[]) => o[0]);
   igual(e.jogs[0].zonas.mao.length, m0 + (e.jogs[1].zonas.mao.length > m0 ? 1 : 0), 'compra se ele tem mais na mão');
   ok(e.campo.some(id => e.objs[id].n === 'Treasure' || (e.objs[id].ficha && e.objs[id].ctrl === 0)), 'tesouro: ele tem mais terrenos');
   igual(e.jogs[0].vida, 40, 'não ganha 3: ele tem menos vida');
@@ -5874,7 +5880,7 @@ caso('608.2c', "Battle Angels of Tyr: cada parte só se o jogador que levou o da
 caso('122.1', "filtro semMarcador: true = sem nenhum marcador (Damning Verdict); com tipo = sem marcador daquele tipo (Wave Goodbye)", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Serra Angel']] });
   objN(e, 0, 'Grizzly Bears').marc['-1/-1'] = 1; objN(e, 0, 'Serra Angel').marc['+1/+1'] = 1;
-  const nomes = f => M.objetosQue(e, { tipo: ['Creature'], zona: 'campo', ...f }, { voce: 0 }).map(o => o.n).sort();
+  const nomes = (f: Filtro) => M.objetosQue(e, { tipo: ['Creature'], zona: 'campo', ...f }, { voce: 0 }).map(o => o.n).sort();
   igual(nomes({ semMarcador: true }), ['Llanowar Elves']);
   igual(nomes({ semMarcador: '+1/+1' }), ['Grizzly Bears', 'Llanowar Elves']);
 });
@@ -5918,20 +5924,20 @@ caso('118.9', "Baleful Mastery: pagou o custo alternativo {1}{B} → um oponente
   const f = cena({ campo: [[1, 'Grizzly Bears']], mao: [[0, 'Baleful Mastery']] });
   const b = f.jogs[0].zonas.mao[0], u = f.campo.find(id => f.objs[id].n === 'Grizzly Bears');
   M.mover(f, b, 'pilha'); const n1 = f.jogs[1].zonas.mao.length;
-  const ctx: any = { voce: 0, este: b, alvos: [[{ o: u, ts: f.objs[u].ts }]], ilegal: {}, lki: {} };
+  const ctx: any = { voce: 0, este: b, alvos: [[{ o: u, ts: f.objs[u!].ts }]], ilegal: {}, lki: {} };
   for (const x of M.carta('Baleful Mastery').fx) M.executar(f, x, ctx, null);
   igual(f.jogs[1].zonas.mao.length, n1, 'sem o alternativo: ninguém compra');
 });
 
 caso('101.4', "Gluntch: no seu fim de turno escolhe um jogador para cada parte (2 marcadores numa criatura dele, compra 1, 2 Tesouros)", () => {
-  ok(M.carta('Gluntch, the Bestower').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Gluntch, the Bestower').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Gluntch, the Bestower'], [1, 'Grizzly Bears'], [1, 'Hill Giant']], passo: 'principal2' }); e.pend = [];
   const m1 = e.jogs[1].zonas.mao.length;
   passarAte(e, 'final'); M.avancar(e);
   let k = 0;
   resolveCom(e, p => p.tipo === 'jogador' ? (k++ < 2 ? p.ops.findIndex(o => o.jog === 1) : p.ops.findIndex(o => o.jog === 0)) : p.tipo === 'um' ? p.ops.findIndex(o => e.objs[o.id].n === 'Grizzly Bears') : -1);
   const ursos = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears');
-  igual(ursos.marc['+1/+1'], 2, 'o jogador 1 escolheu os Ursos');
+  igual(ursos!.marc['+1/+1'], 2, 'o jogador 1 escolheu os Ursos');
   igual(e.jogs[1].zonas.mao.length - m1, 1, 'o jogador 1 compra');
   igual(e.campo.filter(id => e.objs[id].n === 'Treasure' && e.objs[id].ctrl === 0).length, 2, 'eu crio 2 Tesouros');
 });
@@ -5939,7 +5945,7 @@ caso('101.4', "Gluntch: no seu fim de turno escolhe um jogador para cada parte (
 caso('205.4', "Cacophony Unleashed: vira criatura LENDÁRIA 6/6 até o fim do turno (animar super); Captivating Vampire: a roubada vira Vampire além dos outros tipos", () => {
   const e = cena({ campo: [[0, 'Cacophony Unleashed'], [1, 'Grizzly Bears']] });
   const c = objN(e, 0, 'Cacophony Unleashed'), u = objN(e, 1, 'Grizzly Bears');
-  ok(M.carta('Cacophony Unleashed').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Cacophony Unleashed').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const ctx = { voce: 0, este: c.id, alvos: [], ilegal: {}, lki: {} };
   M.executar(e, M.carta('Cacophony Unleashed').gat[1].fx[0], ctx, null);
   ok(M.temTipo(e, c, 'Creature') && (M.dadoDe(e, c).super || []).includes('Legendary') && M.poder(e, c) === 6, 'lendária 6/6');
@@ -5951,20 +5957,20 @@ caso('205.4', "Cacophony Unleashed: vira criatura LENDÁRIA 6/6 até o fim do tu
 
 caso('701.54a', "Call of the Ring: escolher o Portador dispara 'pode pagar 2 de vida: compre'", () => {
   const e = cena({ campo: [[0, 'Call of the Ring'], [0, 'Grizzly Bears']] });
-  ok(M.carta('Call of the Ring').gat.every(g => M.gatOk(g)), 'aceito');
-  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops[0]);
+  ok(M.carta('Call of the Ring').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
+  M.executar(e, { op: 'tentarAnel', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.pend.filter(p => p.ev && p.ev.ev === 'portador' && p.n === 'Call of the Ring').length, 1, 'disparou');
 });
 
 caso('707.2', "Calix: cópia de um encantamento não lendário seu, escolhido ao resolver (copiaDe {um}); Caretaker's Talent no nível 2 copia uma ficha alvo", () => {
-  ok(M.carta('Calix, Guided by Fate').gat.every(g => M.gatOk(g)), 'Calix aceito');
+  ok(M.carta('Calix, Guided by Fate').gat.every((g: Gatilho) => M.gatOk(g)), 'Calix aceito');
   const e = cena({ campo: [[0, 'Calix, Guided by Fate'], [0, 'Dragon Tempest'], [0, 'Cacophony Unleashed'], [0, 'Call of the Ring']] });
   const cx = objN(e, 0, 'Calix, Guided by Fate');
   const fx = M.carta('Calix, Guided by Fate').gat[1].fx[0];
   const f = cena({ campo: [[0, 'Dragon Tempest'], [0, 'Call of the Ring']] });
-  M.executar(f, { ...fx }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => ops.find(o => f.objs[o.id] && f.objs[o.id].n === 'Call of the Ring') || ops[0]);
+  M.executar(f, { ...fx }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => ops.find(o => f.objs[o.id] && f.objs[o.id].n === 'Call of the Ring') || ops[0]);
   igual(f.campo.filter(id => f.objs[id].n === 'Call of the Ring').length, 2, 'copiou a escolhida');
-  ok(M.carta("Caretaker's Talent").niveis[0].gat.every(g => M.gatOk(g)), 'Caretaker aceito');
+  ok(M.carta("Caretaker's Talent").niveis[0].gat.every((g: Gatilho) => M.gatOk(g)), 'Caretaker aceito');
 });
 
 caso('719.3', "Case of the Locked Hothouse: no seu passo final com 7+ terrenos fica resolvido (dali em diante joga do topo); com 6, não", () => {
@@ -5977,7 +5983,7 @@ caso('719.3', "Case of the Locked Hothouse: no seu passo final com 7+ terrenos f
 });
 
 caso('702.171', "Caustic Bronco: ao atacar revela e põe na mão; sem selar você perde o valor de mana, selada cada oponente perde; Selar 3 só como feitiço", () => {
-  ok(M.carta('Caustic Bronco').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Caustic Bronco').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   for (const sela of [false, true]) {
     const e = cena({ campo: [[0, 'Caustic Bronco'], [0, 'Hill Giant']] });
     const b = objN(e, 0, 'Caustic Bronco');
@@ -6000,14 +6006,14 @@ caso('509.1b', "Hei Bai: a ficha Spirit não bloqueia nem é bloqueada por criat
   const f = M.carta('Hei Bai, Forest Guardian').atv[0].fx[0];
   ok(M.fxSuportado([f]), 'aceito');
   M.executar(e, { ...f, qtd: 1 }, { voce: 1, este: -1, alvos: [], ilegal: {}, lki: {} }, null);
-  const sp = e.objs[e.campo.find(id => e.objs[id].ficha)], b0 = objN(e, 0, 'Grizzly Bears'), b1 = objN(e, 1, 'Grizzly Bears');
+  const sp = e.objs[e.campo.find(id => e.objs[id].ficha)!], b0 = objN(e, 0, 'Grizzly Bears'), b1 = objN(e, 1, 'Grizzly Bears');
   ok(!M.bloqueiaEste(e, sp, b0), 'não bloqueia não-Spirit');
   ok(!M.bloqueiaEste(e, b0, sp) && M.podeBloquear(e, b1, 1), 'não é bloqueada por não-Spirit; o urso dele bloqueia normal');
 });
 
 caso('510.2', "Hordewing Skaab: um disparo pela etapa de dano, compra (e descarta) uma por oponente ferido", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Hordewing Skaab'], [0, 'Grizzly Bears']] });
-  ok(M.carta('Hordewing Skaab').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Hordewing Skaab').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const h = objN(e, 0, 'Hordewing Skaab');
   M.evento(e, { ev: 'dano', fonte: h.id, combate: true, q: 3, jog: 1 });
   M.evento(e, { ev: 'dano', fonte: h.id, combate: true, q: 3, jog: 2 });
@@ -6036,11 +6042,11 @@ caso('601.2', "Cyclone Summoner: só devolve as permanentes se foi conjurada DA 
 });
 
 caso('104.3', "Darksteel Angel (naoPerdeJogo): com vida 0 não perde; o oponente não vence por efeito; sem o Anjo, perde", () => {
-  ok(M.carta('Darksteel Angel').est.some(s => s.modo === 'naoPerdeJogo' && s.afeta === 'voce'), 'escrito');
+  ok(M.carta('Darksteel Angel').est.some((s: Estatica) => s.modo === 'naoPerdeJogo' && s.afeta === 'voce'), 'escrito');
   const e = cena({ campo: [[0, 'Darksteel Angel']] });
   e.jogs[0].vida = 0; M.avancar(e);
   ok(!e.jogs[0].saiu, 'vida 0: continua');
-  M.executar(e, { op: 'ganharJogo', quem: 'voce' }, { ...ctxDe(e), voce: 1 }, (j, t, ops) => ops[0]); ok(!e.fim, 'o oponente não vence');
+  M.executar(e, { op: 'ganharJogo', quem: 'voce' }, { ...ctxDe(e), voce: 1 }, (j: number, t: string, ops: Opcao[]) => ops[0]); ok(!e.fim, 'o oponente não vence');
   const f = cena({ campo: [[0, 'Grizzly Bears']] }); f.jogs[0].vida = 0; M.avancar(f); ok(!!f.jogs[0].saiu, 'sem o Anjo: perde');
 });
 
@@ -6130,7 +6136,7 @@ caso('601.2f', "tipo de card em comum / escolhido (Semblance Anvil, Cemetery Pro
   const P2 = objN(f, 0, 'Cemetery Prowler'), a2 = f.por(0, 'Arcane Signet', { zona: 'exilio' }); a2.exPor = { id: P2.id, ts: P2.ts };
   const sc = f.por(0, 'Sol Ring', { zona: 'exilio' }); sc.exPor = { id: P2.id, ts: P2.ts };
   igual(M.custoComImposto(f, naMao(f, 0, 'Arcane Signet')).g, 1, 'dois artefatos exilados: o tipo conta uma vez só (Arcane Signet {2} → {1})');
-  ok(M.carta('Cloud Key').subst.every(x => M.substOk(x)) && M.carta('Semblance Anvil').est.every(x => M.estReduzOk(x)), 'aceitas');
+  ok(M.carta('Cloud Key').subst.every((x: Subst) => M.substOk(x)) && M.carta('Semblance Anvil').est.every((x: Estatica) => M.estReduzOk(x)), 'aceitas');
 });
 
 caso('115.10', "naoAlvo (Chandra's Ignition): a criatura alvo causa dano igual ao poder a cada OUTRA criatura e a cada oponente; ela mesma não leva", () => {
@@ -6151,13 +6157,13 @@ caso('508.1d', "Champions of Minas Tirith: no começo do combate do oponente, se
   igual(e.pend.filter(p => p.n === 'Champions of Minas Tirith').length, 1, 'dispara no combate do oponente');
   const g = M.carta('Champions of Minas Tirith').gat[1], ctx = () => ({ voce: 0, este: C.id, ev: { ev: 'fase', passo: 'inicioCombate', ativo: 1 }, alvos: [], ilegal: {}, lki: { alvos: [] } });
   ok(M.gatOk(g), 'gatilho aceito');
-  M.executar(e, g.fx[0], ctx(), (j, t, ops) => ops.find(o => o.a === 'naoPagar'));
-  ok(!M.alvosAtaque(e, 1).some(t => t.jog === 0), 'não pagou: não pode atacar o monarca');
+  M.executar(e, g.fx[0], ctx(), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'naoPagar'));
+  ok(!M.alvosAtaque(e, 1).some((t: Atacado) => t.jog === 0), 'não pagou: não pode atacar o monarca');
   e.efTemp = [];
   let perguntou = -1;
-  M.executar(e, g.fx[0], ctx(), (j, t, ops) => { perguntou = j; return ops.find(o => o.a === 'pagar') || ops[0]; });
+  M.executar(e, g.fx[0], ctx(), (j: number, t: string, ops: Opcao[]) => { perguntou = j; return ops.find(o => o.a === 'pagar') || ops[0]; });
   igual(perguntou, 1, 'quem paga é o oponente da vez');
-  ok(M.alvosAtaque(e, 1).some(t => t.jog === 0), 'pagou {2}: ataca normal');
+  ok(M.alvosAtaque(e, 1).some((t: Atacado) => t.jog === 0), 'pagou {2}: ataca normal');
   e.pend = []; e.monarca = 1; M.evento(e, { ev: 'fase', passo: 'inicioCombate', ativo: 1 });
   igual(e.pend.filter(p => p.n === 'Champions of Minas Tirith').length, 0, 'sem ser monarca: não');
 });
@@ -6173,7 +6179,7 @@ caso('613.1f', "est continuo tiraKw (Colossus Hammer): a equipada ganha +10/+10 
 });
 
 caso('702.120a', "custo por modo: Tiered (Cloud's Limit Break: {0}/{1}/{3}{W}) e Escalate (Collective Resistance: {G} por modo além do primeiro); Blade Beam com controladores diferentes", () => {
-  const vir = (e, j, n) => { const o = objN(e, j, n); o.virada = true; return o; };
+  const vir = (e: Estado, j: number, n: string) => { const o = objN(e, j, n); o.virada = true; return o; };
   const e = cena({ jogs: 3, campo: [...terras(2, 'Plains'), [1, 'Grizzly Bears'], [2, 'Serra Angel']], mao: [[0, "Cloud's Limit Break"]] });
   vir(e, 1, 'Grizzly Bears'); vir(e, 2, 'Serra Angel');
   M.avancar(e); conj(e, "Cloud's Limit Break");
@@ -6200,11 +6206,11 @@ caso('702.120a', "custo por modo: Tiered (Cloud's Limit Break: {0}/{1}/{3}{W}) e
 });
 
 caso('701.16', "Thassa's Oracle: o resto vai ao fundo em ordem aleatória (aleatorio no cavar); sem resto, aleatorio é recusado", () => {
-  ok(M.carta("Thassa's Oracle").gat.every(g => M.gatOk(g)), 'aceita');
+  ok(M.carta("Thassa's Oracle").gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   ok(!M.fxSuportado([{ op: 'cavar', olha: 3, pega: 1, para: 'mao', aleatorio: true }]), 'aleatorio sem resto: não');
   const e = cena({ grimorio: 0 });
   for (const n of ['Forest', 'Island', 'Swamp', 'Mountain', 'Plains', 'Grizzly Bears']) e.por(0, n, { zona: 'grimorio' });
-  M.executar(e, { op: 'cavar', quem: 'voce', olha: 5, pega: 0, resto: 'grimorio', fundo: true, aleatorio: true }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'cavar', quem: 'voce', olha: 5, pega: 0, resto: 'grimorio', fundo: true, aleatorio: true }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   const g = e.jogs[0].zonas.grimorio.map(id => e.objs[id].n);
   igual(g.length, 6); igual(g[5], 'Forest', 'a de baixo da pilha vista fica no topo');
   igual(g.slice(0, 5).sort(), ['Grizzly Bears', 'Island', 'Mountain', 'Plains', 'Swamp'], 'as 5 vistas no fundo');
@@ -6212,11 +6218,11 @@ caso('701.16', "Thassa's Oracle: o resto vai ao fundo em ordem aleatória (aleat
 
 caso('104.3b', "não pode perder o jogo: The Book of Exalted Deeds dá ao Anjo 'você não pode perder e seus oponentes não podem vencer' — vida 0 não tira, perderJogo não tira, ganharJogo do oponente não vence; o Anjo sai e a ABE tira", () => {
   const d = M.carta('The Book of Exalted Deeds');
-  ok(d.atv.every(a => M.fxSuportado(a.fx, { topo: false })), 'ativada aceita');
+  ok(d.atv.every((a: Ativada) => M.fxSuportado(a.fx, { topo: false })), 'ativada aceita');
   const e = cena({ campo: [[0, 'Serra Angel']] });
   const an = objN(e, 0, 'Serra Angel');
   const cx: any = { voce: 0, alvos: [[{ o: an.id, ts: an.ts }]], ilegal: {}, lki: { alvos: [] } };
-  for (const f of d.atv[0].fx) M.executar(e, f, cx, (j, t, ops) => ops[0]);
+  for (const f of d.atv[0].fx) M.executar(e, f, cx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(an.marc.enlightened, 1, 'marcador');
   ok(M.naoPerde(e, 0) && !M.naoPerde(e, 1), 'só o controlador do Anjo');
   e.jogs[0].vida = 0; M.abe(e); ok(!e.jogs[0].saiu, 'vida 0: fica');
@@ -6238,11 +6244,11 @@ caso('702.85a', "cascata: The First Sliver dá cascata às mágicas Sliver suas 
   igual(g[g.length - 1], 'Island', 'a de baixo fica no topo'); igual(g.slice(0, 2).sort(), ['Forest', 'Serra Angel'], 'as exiladas no fundo');
   const f = cena({ campo: [[0, 'The First Sliver'], ...terras(2, 'Forest')], mao: [[0, 'Grizzly Bears']] });
   M.avancar(f); conj(f, 'Grizzly Bears'); ok(!f.pend.some(p => p.k === 'cascata'), 'Bears não é Sliver');
-  resolveCom(f); igual(f.jogs[0].zonas.grimorio.length, 30, 'nada exilado'); ok(!f.log.some(l => String(l).includes('cascata')), 'sem cascata no log');
+  resolveCom(f); igual(f.jogs[0].zonas.grimorio.length, 30, 'nada exilado'); ok(!f.log.some((l: string) => String(l).includes('cascata')), 'sem cascata no log');
 });
 
 caso('120.3', "contagem de cemitérios: The Master of Lake-town morre e compra 1 por cemitério com 7+ cartas ({de:'jogadores', o:'cemiterio', min:7})", () => {
-  ok(M.carta('The Master of Lake-town').gat.every(g => M.gatOk(g)), 'aceita');
+  ok(M.carta('The Master of Lake-town').gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   ok(!M.contaOk({ de: 'jogadores', o: 'cemiterio' }), 'sem min: não');
   const e = cena({ campo: [[0, 'The Master of Lake-town']] });
   for (let i = 0; i < 6; i++) e.por(0, 'Forest', { zona: 'cemiterio' });
@@ -6258,7 +6264,7 @@ caso('205.1b', "The Master, Transcendent: a criatura que volta do cemitério é 
   const e = cena({});
   const a = e.por(1, 'Serra Angel', { zona: 'cemiterio' });
   const cx: any = { voce: 0, alvos: [[{ o: a.id, ts: a.ts }]], ilegal: {}, lki: { alvos: [] } };
-  for (const f of d.atv[0].fx) M.executar(e, f, cx, (j, t, ops) => ops[0]);
+  for (const f of d.atv[0].fx) M.executar(e, f, cx, (j: number, t: string, ops: Opcao[]) => ops[0]);
   const o = e.objs[a.id];
   igual(o.zona, 'campo'); igual(o.ctrl, 0, 'sob meu controle');
   igual([M.poder(e, o), M.resistencia(e, o)], [3, 3]); igual(M.dadoDe(e, o).sub, ['Mutant']); igual(M.dadoDe(e, o).cores, 'G');
@@ -6266,7 +6272,7 @@ caso('205.1b', "The Master, Transcendent: a criatura que volta do cemitério é 
 });
 
 caso('603.10a', "The Skullspore Nexus: duas criaturas não-ficha minhas morrem juntas (Wrath) → UMA ficha Fungus Dinosaur com P/R = soma do poder delas (2+4 = 6/6)", () => {
-  ok(M.carta('The Skullspore Nexus').gat.every(g => M.gatOk(g)), 'aceita');
+  ok(M.carta('The Skullspore Nexus').gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ campo: [[0, 'The Skullspore Nexus'], [0, 'Grizzly Bears'], [0, 'Serra Angel'], [1, 'Llanowar Elves']] }); e.pend = [];
   M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   M.abe(e); M.avancar(e); resolveCom(e);
@@ -6278,15 +6284,15 @@ caso('603.10a', "The Skullspore Nexus: duas criaturas não-ficha minhas morrem j
 caso('702.18a', "eminência: The Ur-Dragon na zona de comando já reduz em {1} as mágicas Dragão suas; do oponente e não-Dragão não", () => {
   ok(M.estReduzOk(M.carta('The Ur-Dragon').est[0]), 'aceita');
   const e = cena({ cmd: ['The Ur-Dragon'], mao: [[0, 'Ancient Copper Dragon'], [0, 'Grizzly Bears'], [1, 'Ancient Copper Dragon']] });
-  const m = n => e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === n);
-  igual(M.custoComImposto(e, m('Ancient Copper Dragon')).g, 3, 'Dragão: {4} vira {3}');
-  igual(M.custoComImposto(e, m('Grizzly Bears')).g, 1, 'Urso: igual');
+  const m = (n: string) => e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === n);
+  igual(M.custoComImposto(e, m('Ancient Copper Dragon')!).g, 3, 'Dragão: {4} vira {3}');
+  igual(M.custoComImposto(e, m('Grizzly Bears')!).g, 1, 'Urso: igual');
   const op = e.objs[e.jogs[1].zonas.mao[0]]; igual(M.custoComImposto(e, op).g, 4, 'do oponente: igual');
   const ur = e.objs[e.jogs[0].zonas.comando[0]]; igual(M.custoComImposto(e, ur).g, 4, 'ela mesma não (other)');
 });
 
 caso('614.1a', "The Water Crystal: o oponente que moeria 2 mói 6 (subst moer soma 4); eu mesmo mói 2; e moer 0 não vira 4", () => {
-  ok(M.carta('The Water Crystal').subst.every(s => M.substOk(s)), 'aceita');
+  ok(M.carta('The Water Crystal').subst.every((s: Subst) => M.substOk(s)), 'aceita');
   const e = cena({ campo: [[0, 'The Water Crystal']] });
   const cx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   M.executar(e, { op: 'moer', quem: 'cadaOponente', qtd: 2 }, cx, null); igual(e.jogs[1].zonas.cemiterio.length, 6, 'oponente: 2+4');
@@ -6314,7 +6320,7 @@ caso('603.2c', "\"uma ou mais\" uma vez por ação: duas moagens na mesma resolu
   igual(e.pend.filter(p => p.n === 'The Wise Mothman').length, 2, 'outra moagem (outra ação) antes da pilha: outro gatilho');
 });
 caso('115.1d', "The Wise Mothman: moer 3 com 2 não-terreno → um gatilho com até 2 alvos (max contado do evento); +1/+1 em cada", () => {
-  ok(M.carta('The Wise Mothman').gat.every(g => M.gatOk(g)) && M.carta('The Wise Mothman').gat[2].alvos.every(a => M.alvoSuportado(a)), 'aceita');
+  ok(M.carta('The Wise Mothman').gat.every((g: Gatilho) => M.gatOk(g)) && M.carta('The Wise Mothman').gat[2].alvos.every((a: Alvo) => M.alvoSuportado(a)), 'aceita');
   const e = cena({ campo: [[0, 'The Wise Mothman'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Serra Angel']], grimorio: 0 }); e.pend = [];
   for (const n of ['Grizzly Bears', 'Forest', 'Serra Angel']) e.por(1, n, { zona: 'grimorio' });
   M.executar(e, { op: 'moer', quem: 'cadaOponente', qtd: 3 }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
@@ -6347,11 +6353,11 @@ caso('702.33d', "Thieving Skydiver: chute {X} com X mínimo 1 — com 2 terrenos
 });
 
 caso('701.26a', "Thousand Moons Smithy: na principal pode virar 5 artefatos/criaturas desviradas suas (pagando virarOutros) e transforma; com 4, não", () => {
-  const c = M.carta('Thousand Moons Smithy'); ok(c.gat.every(g => M.gatOk(g)) && c.faces[0].gat.every(g => M.gatOk(g)), 'aceita');
+  const c = M.carta('Thousand Moons Smithy'); ok(c.gat.every((g: Gatilho) => M.gatOk(g)) && c.faces[0].gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const fx = c.gat[1].fx[0];
   const e = cena({ campo: [[0, 'Thousand Moons Smithy'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Sol Ring'], [0, 'Llanowar Elves']] });
   const s = objN(e, 0, 'Thousand Moons Smithy');
-  const sim = (j, t, ops) => ops.find(o => o.a === 'pagar') || ops[0];
+  const sim = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a === 'pagar') || ops[0];
   M.executar(e, fx, { voce: 0, este: s.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, sim);
   igual(s.face, 0, 'transformou (Smithy + 2 Ursos + Sol Ring + Elfo = 5)');
   igual(e.campo.filter(id => e.objs[id].virada).length, 5, 'virou as 5');
@@ -6376,14 +6382,14 @@ caso('701.19', "Tiamat: busca até 5 Dragões de nomes diferentes e não Tiamat 
   const fx = M.carta('Tiamat').gat[0].fx; ok(M.fxSuportado(fx), 'aceita');
   const e = cena({ grimorio: 0 });
   for (const n of ['Tiamat', 'Ancient Copper Dragon', 'Ancient Copper Dragon', 'Ancient Gold Dragon', 'Forest']) e.por(0, n, { zona: 'grimorio' });
-  const pega = (j, t, ops) => ops.find(o => o.a !== 'nenhum') || ops[0];
+  const pega = (j: number, t: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a !== 'nenhum') || ops[0];
   M.executar(e, fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, pega);
   igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n).sort(), ['Ancient Copper Dragon', 'Ancient Gold Dragon'], 'um de cada nome, sem Tiamat');
 });
 
 caso('602.2b', "Timestream Navigator: pôr no fundo do grimório é custo (fundoEste) — vai ao fundo e o turno extra fica na pilha; Tifa aceita (danoUmaVez)", () => {
   const a = M.carta('Timestream Navigator').atv[0]; ok(M.custoSuportado(a.custo), 'custo aceito'); ok(M.fxSuportado(a.fx, { topo: false }), 'fx aceito');
-  ok(M.carta('Tifa, Martial Artist').gat.every(g => M.gatOk(g)), 'Tifa aceita');
+  ok(M.carta('Tifa, Martial Artist').gat.every((g: Gatilho) => M.gatOk(g)), 'Tifa aceita');
   const e = cena({ campo: [[0, 'Timestream Navigator'], ...terras(4, 'Island')] });
   const t = objN(e, 0, 'Timestream Navigator'); e.jogs[0].bencao = true;
   M.avancar(e);
@@ -6399,16 +6405,16 @@ caso('602.2b', "Timestream Navigator: pôr no fundo do grimório é custo (fundo
 
 // ---------- custo para atacar/bloquear e desanexar (mecânicas T43) ----------
 caso('506.4', "Reconnaissance: a atacante sai do combate e desvira; Retreat to Coralhelm: virar, desvirar ou vidência", () => {
-  ok(M.fxSuportado(M.carta('Reconnaissance').atv[0].fx) && M.carta('Retreat to Coralhelm').gat.every(g => M.gatOk(g)), 'aceitos');
+  ok(M.fxSuportado(M.carta('Reconnaissance').atv[0].fx) && M.carta('Retreat to Coralhelm').gat.every((g: Gatilho) => M.gatOk(g)), 'aceitos');
   const e = cena({ campo: [[0, 'Grizzly Bears', { virada: true }], [0, 'Hill Giant', { virada: true }]] });
   const u = objN(e, 0, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant');
   e.turno.combate = { atk: [{ id: u.id, ts: u.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }, { id: h.id, ts: h.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }], etapa: 0, deu1: {} };
   for (const f of M.carta('Reconnaissance').atv[0].fx) M.executar(e, f, { voce: 0, este: -1, alvos: [[{ o: u.id, ts: u.ts }]], ilegal: {}, lki: {} }, null);
-  igual([e.turno.combate.atk.map(r => r.id), u.virada], [[h.id], false], 'só o Gigante segue atacando; o Urso desvirou');
+  igual([e.turno.combate.atk.map((r: Atacante) => r.id), u.virada], [[h.id], false], 'só o Gigante segue atacando; o Urso desvirou');
 });
 
 caso('120.10', "Rith: no seu passo final, só se uma criatura de um oponente levou dano excedente neste turno; Righteous Valkyrie: +2/+2 com 7 de vida acima da inicial", () => {
-  ok(M.carta('Rith, Liberated Primeval').gat.every(g => M.gatOk(g)), 'Rith aceito');
+  ok(M.carta('Rith, Liberated Primeval').gat.every((g: Gatilho) => M.gatOk(g)), 'Rith aceito');
   const e = cena({ campo: [[0, 'Rith, Liberated Primeval'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
   const se = M.carta('Rith, Liberated Primeval').gat[0].se, ctx = { voce: 0, este: -1 };
   M.danoEm(e, objN(e, 1, 'Hill Giant'), 3, { kw: [] });
@@ -6421,7 +6427,7 @@ caso('120.10', "Rith: no seu passo final, só se uma criatura de um oponente lev
 });
 
 caso('602.2', "Runic Armasaur: um oponente ativa habilidade (não de mana) de criatura ou terreno → pode comprar; a minha não", () => {
-  ok(M.carta('Runic Armasaur').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Runic Armasaur').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Runic Armasaur'], [1, 'Grizzly Bears'], [0, 'Grizzly Bears']] });
   M.evento(e, { ev: 'ativa', id: objN(e, 0, 'Grizzly Bears').id, j: 0 });
   igual(e.pend.length, 0, 'a minha: não');
@@ -6436,7 +6442,7 @@ caso('702.109', "Riders of Rohan: investida (dash) é opção de conjuração; o
   resolveCom(e);
   const r = objN(e, 0, 'Riders of Rohan');
   ok(r && M.temKw(e, r, 'pressa'), 'com pressa');
-  igual(e.atras.length, 1, 'volta no próximo passo final');
+  igual(e.atras!.length, 1, 'volta no próximo passo final');
   ok(M.fxSuportado(M.carta('Urza, Lord High Artificer').atv[1].fx), 'Urza aceito');
 });
 
@@ -6451,14 +6457,14 @@ caso('729.1', "radiação: na principal pré-combate de quem tem rad, moe N; por
   M.masmorrasEvento(e, { ev: 'fase', passo: 'principal1', ativo: 0 });
   const p = e.pend.find(x => x.k === 'radiacao'); ok(p, 'disparou');
   const v0 = e.jogs[0].vida;
-  for (const f of p.g.fx) M.executar(e, f, { voce: p.ctrl, alvos: [], ilegal: {}, lki: {} }, (_j, _t, o) => o[0]);
+  for (const f of p!.g.fx) M.executar(e, f, { voce: p!.ctrl, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, o: Opcao[]) => o[0]);
   igual(e.jogs[0].zonas.cemiterio.length, 3, 'moeu 3');
   igual(e.jogs[0].vida, v0 - 2, '2 não terrenos: perde 2');
   igual(e.jogs[0].marc.rad, 1, 'tira 2 rad');
 });
 
 caso('615.5', "Bloatfly Swarm: dano nela com +1/+1 é prevenido, tira tantos marcadores e dá a cada jogador 1 rad por marcador tirado", () => {
-  ok(M.carta('Bloatfly Swarm').subst.every(s => M.substOk(s)), 'aceito');
+  ok(M.carta('Bloatfly Swarm').subst.every((s: Subst) => M.substOk(s)), 'aceito');
   const e = cena({ campo: [[0, 'Bloatfly Swarm']] });
   const b = e.objs[e.campo[0]]; b.marc['+1/+1'] = 2;
   igual(M.substDano(e, 3, { o: b }), 0, 'prevenido');
@@ -6470,14 +6476,14 @@ caso('615.5', "Bloatfly Swarm: dano nela com +1/+1 é prevenido, tira tantos mar
 caso('122.1', "Vexing Radgull: o jogador sem rad ganha 2; com rad, prolifera (conta {de:'evento', o:'marcadores', marc:'rad'})", () => {
   const g = M.carta('Vexing Radgull').gat[0]; ok(M.gatOk(g), 'aceito');
   const e = cena({ campo: [[0, 'Vexing Radgull']] });
-  const ask = (_j, t, o) => t === 'proliferar' ? (o.find(x => x.jog === 1 && !x._ja && (x._ja = true)) || o[0]) : o[0];   // prolifera só o oponente
+  const ask = (_j: number, t: string, o: Opcao[]) => t === 'proliferar' ? (o.find(x => x.jog === 1 && !x._ja && (x._ja = true)) || o[0]) : o[0];   // prolifera só o oponente
   const roda = () => { for (const f of g.fx) M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: {}, ev: { ev: 'dano', jog: 1, q: 1, combate: true } }, ask); };
   roda(); igual((e.jogs[1].marc || {}).rad, 2, 'sem rad: ganha 2');
   roda(); igual(e.jogs[1].marc.rad, 3, 'com rad: proliferou (+1), não +2');
 });
 
 caso('614.1a', "Branching Evolution: dobra só marcadores +1/+1 (subst marc), não os de outro tipo", () => {
-  ok(M.carta('Branching Evolution').subst.every(s => M.substOk(s)), 'aceito');
+  ok(M.carta('Branching Evolution').subst.every((s: Subst) => M.substOk(s)), 'aceito');
   const e = cena({ campo: [[0, 'Branching Evolution'], [0, 'Grizzly Bears']] });
   const b = e.objs[e.campo[1]];
   M.porMarcadores(e, b, '+1/+1', 2); igual(b.marc['+1/+1'], 4, '+1/+1 dobrado');
@@ -6488,7 +6494,7 @@ caso('701.21', "Braids, Arisen Nightmare: o oponente só pode sacrificar permane
   const g = M.carta('Braids, Arisen Nightmare').gat[0]; ok(M.gatOk(g), 'aceito');
   const e = cena({ campo: [[0, 'Braids, Arisen Nightmare'], [0, 'Sol Ring'], [1, 'Forest'], [1, 'Grizzly Bears']] });
   const vistos: string[][] = [];
-  const ask = (_j, t, o) => {
+  const ask = (_j: number, t: string, o: Opcao[]) => {
     if (t === 'talvez') return o[0];
     if (t === 'sacrificar' || t === 'escolherCarta') { vistos.push(o.map(x => e.objs[x.id ?? x].n)); return o.find(x => e.objs[x.id ?? x].n === 'Sol Ring') || o[0]; }
     return o[0];
@@ -6504,12 +6510,12 @@ caso('701.21', "Braids, Arisen Nightmare: o oponente só pode sacrificar permane
 });
 
 caso('109.2', "filtro ou: 'a Human or artifact card' (Boromir, Gondor's Hope) bate em Humano ou artefato, não em outro", () => {
-  ok(M.carta("Boromir, Gondor's Hope").gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta("Boromir, Gondor's Hope").gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   ok(!M.filtroOk({ ou: [{ sub: ['Human'] }] }) && !M.filtroOk({ ou: [{ sub: ['Human'] }, { xyz: 1 }] }), 'ou precisa de 2 filtros válidos');
   const e = cena({ campo: [[0, 'Sol Ring'], [0, 'Grizzly Bears'], [0, "Boromir, Gondor's Hope"]] });
   const f = M.carta("Boromir, Gondor's Hope").gat[0].fx[0].f;
   igual(e.campo.map(id => e.objs[id]).filter(o => M.bate(e, o, f, { voce: 0 })).map(o => o.n).join(','), "Sol Ring,Boromir, Gondor's Hope", 'artefato e Humano; o Urso não');
-  ok(M.carta('Battle at the Helvault').gat.filter(g => g.alvos).every(g => g.alvos[0].porJogador && M.gatOk(g)), 'Helvault: 1 alvo por jogador');
+  ok(M.carta('Battle at the Helvault').gat.filter((g: Gatilho) => g.alvos).every((g: Gatilho) => g.alvos[0].porJogador && M.gatOk(g)), 'Helvault: 1 alvo por jogador');
 });
 
 caso('702.63a', "desaparecer 2 (Dreamtide Whale): entra com 2 de tempo; cada manutenção sua tira 1; tirou o último, sacrifica", () => {
@@ -6519,12 +6525,12 @@ caso('702.63a', "desaparecer 2 (Dreamtide Whale): entra com 2 de tempo; cada man
   e.pend = []; M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 1 }); igual(e.pend.length, 0, 'a do oponente: não');
   M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e); resolveCom(e);
   igual(w.marc.time, 1, 'tira 1'); igual(w.zona, 'campo', 'fica');
-  e.perg = null; M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e); resolveCom(e);
+  (e as Estado).perg = null; M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e); resolveCom(e);
   igual(w.zona, 'cemiterio', 'o último: sacrificada');
 });
 
 caso('701.21', "contagem {de:'turno', o:'sacrificadas', f}: Elanor Gardner só busca terreno no fim do turno se você sacrificou uma Comida neste turno", () => {
-  ok(M.carta('Elanor Gardner').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Elanor Gardner').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Elanor Gardner'], [0, 'Grizzly Bears']] });
   const q = { conta: { de: 'turno', o: 'sacrificadas', f: { sub: ['Food'] } } };
   igual(M.qtd(e, q, { voce: 0 }), 0, 'nada ainda');
@@ -6541,7 +6547,7 @@ caso('701.20', "cavar aleatorio (Empty the Laboratory): os Zumbis revelados entr
   const e = cena({});
   for (const n of ['Forest', 'Island', 'Gravecrawler', 'Mountain', 'Swamp']) e.por(0, n, { zona: 'grimorio' });
   const g0 = e.jogs[0].zonas.grimorio.length;
-  M.executar(e, { op: 'cavar', quem: 'voce', ateAchar: { f: { tipo: ['Creature'], sub: ['Zombie'] }, qtd: 1 }, pega: 'tudo', revelar: true, f: { tipo: ['Creature'], sub: ['Zombie'] }, para: 'campo', resto: 'grimorio', fundo: true, aleatorio: true }, ctxDe(e), (j, t, ops) => ops[0]);
+  M.executar(e, { op: 'cavar', quem: 'voce', ateAchar: { f: { tipo: ['Creature'], sub: ['Zombie'] }, qtd: 1 }, pega: 'tudo', revelar: true, f: { tipo: ['Creature'], sub: ['Zombie'] }, para: 'campo', resto: 'grimorio', fundo: true, aleatorio: true }, ctxDe(e), (j: number, t: string, ops: Opcao[]) => ops[0]);
   ok(e.campo.some(id => e.objs[id].n === 'Gravecrawler'), 'o Zumbi entrou');
   igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto voltou ao grimório');
 });
@@ -6558,7 +6564,7 @@ caso('601.3', "Emry: vira e escolhe artefato do cemitério; pode conjurá-lo nes
 
 caso('613.1d', "Enduring Courage/Vitality: morre e volta ao campo como encantamento, sem ser criatura (mover tiraTipo), já ao entrar", () => {
   for (const n of ['Enduring Courage', 'Enduring Vitality']) {
-    ok(M.carta(n).gat.every(g => M.gatOk(g)), n + ' aceito');
+    ok(M.carta(n).gat.every((g: Gatilho) => M.gatOk(g)), n + ' aceito');
     const e = cena({ campo: [[0, n]] });
     const c = objN(e, 0, n); M.mover(e, c.id, 'cemiterio'); M.avancar(e); resolvePilha(e);
     igual(c.zona, 'campo', n + ': voltou');
@@ -6570,10 +6576,10 @@ caso('702.88a', "rebote (Ephemerate): da mão, exila ao resolver e na sua próxi
   const e = cena({ campo: [[0, 'Plains'], [0, 'Grizzly Bears']], mao: [[0, 'Ephemerate']] });
   const ep = e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Ephemerate');
   M.avancar(e); conj(e, 'Ephemerate'); alvoObj(e, 'Grizzly Bears'); resolveCom(e);
-  igual(ep.zona, 'exilio', 'exilada (rebote)');
+  igual(ep!.zona, 'exilio', 'exilada (rebote)');
   igual((e.atras || []).length, 1, 'atrasado para a próxima manutenção');
   const b = objN(e, 0, 'Grizzly Bears'), ts = b.ts;
-  e.perg = null; e.turno.n++; M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e);
+  (e as Estado).perg = null; e.turno.n++; M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e);
   for (let i = 0; i < 30 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); i++) {
     const p = e.perg;
     if (p.tipo === 'jogar') { respE(e, o => o.a === 'jogar'); continue; }
@@ -6581,7 +6587,7 @@ caso('702.88a', "rebote (Ephemerate): da mão, exila ao resolver e na sua próxi
     if (p.tipo === 'acao') { respE(e, o => o.a === 'passar'); continue; }
     M.responder(e, M.agenteBasico()(e, p));
   }
-  igual(ep.zona, 'cemiterio', 'conjurada do exílio: agora vai ao cemitério');
+  igual(ep!.zona, 'cemiterio', 'conjurada do exílio: agora vai ao cemitério');
   ok(objN(e, 0, 'Grizzly Bears').ts > ts, 'piscou de novo');
 });
 
@@ -6616,18 +6622,18 @@ caso('702.95a', 'soulbond (Tandem Lookout): entra e pareia com outra criatura su
   let perguntou = 0; resolveCom(e, p => p.tipo === 'parear' ? (perguntou++, p.ops.findIndex(o => o.a === 'parear')) : -1);
   const T = objN(e, 0, 'Tandem Lookout'), B = objN(e, 0, 'Grizzly Bears');
   igual(perguntou, 1, 'perguntou uma vez'); ok(M.parDe(e, T) === B && M.parDe(e, B) === T, 'pareadas');
-  const temG = o => M.gatDe(e, o).some(g => g.ev === 'dano' && g.aOponente);
+  const temG = (o: Obj) => M.gatDe(e, o).some(g => g.ev === 'dano' && g.aOponente);
   ok(temG(T) && temG(B) && !temG(objN(e, 1, 'Hill Giant')), 'as duas ganharam o gatilho; a do oponente não');
   const m0 = e.jogs[0].zonas.mao.length;
-  e.perg = null; M.evento(e, { ev: 'dano', fonte: B.id, combate: true, q: 2, jog: 1 }); M.avancar(e); resolveCom(e);
+  (e as Estado).perg = null; M.evento(e, { ev: 'dano', fonte: B.id, combate: true, q: 2, jog: 1 }); M.avancar(e); resolveCom(e);
   igual(e.jogs[0].zonas.mao.length, m0 + 1, 'o Urso causou dano: comprou');
-  M.mover(e, B.id, 'mao'); e.perg = null; M.avancar(e);
+  M.mover(e, B.id, 'mao'); (e as Estado).perg = null; M.avancar(e);
   ok(!M.parDe(e, T) && !T.par, 'o Urso saiu: o par quebrou');
   ok(!temG(T), 'sem par, sem gatilho');
-  M.mover(e, B.id, 'campo'); e.perg = null; M.avancar(e);
+  M.mover(e, B.id, 'campo'); (e as Estado).perg = null; M.avancar(e);
   perguntou = 0; resolveCom(e, p => p.tipo === 'parear' ? (perguntou++, p.ops.findIndex(o => o.a === 'parear')) : -1);
   ok(perguntou === 1 && M.parDe(e, T) === objN(e, 0, 'Grizzly Bears'), 'outra criatura entrou: o Lookout pareou de novo');
-  e.por(0, 'Hill Giant'); e.perg = null; M.avancar(e);
+  e.por(0, 'Hill Giant'); (e as Estado).perg = null; M.avancar(e);
   igual(e.pend.filter(p => p.k === 'soulbond').length + e.pilha.length, 0, 'já pareada: o soulbond não dispara');
   const B2 = objN(e, 0, 'Grizzly Bears'); B2.ctrl = 1; e.vCamada = (e.vCamada || 0) + 1;
   ok(!M.parDe(e, T), 'mudou de controlador: não estão mais pareadas');
@@ -6638,14 +6644,14 @@ caso('702.99a', "cifrar (Whispering Madness): ao resolver pode exilar codificada
   const w = e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Whispering Madness');
   let perguntou = false;
   M.avancar(e); conj(e, 'Whispering Madness'); resolveCom(e, p => { if (p.tipo !== 'cifrar') return -1; perguntou = true; return p.ops.findIndex(o => o.a === 'cifrar'); });
-  ok(perguntou, 'perguntou onde codificar'); igual(w.zona, 'exilio', 'exilada codificada');
+  ok(perguntou, 'perguntou onde codificar'); igual(w!.zona, 'exilio', 'exilada codificada');
   const B = objN(e, 0, 'Grizzly Bears'); ok(M.gatDe(e, B).some(g => g.fx[0].em === 'cifrada'), 'o Urso ganhou o gatilho');
   igual(e.jogs[1].zonas.mao.length, 2, 'descartou 2 e comprou 2'); const g1 = e.jogs[1].zonas.grimorio.length;
-  e.perg = null; M.evento(e, { ev: 'dano', fonte: B.id, combate: true, q: 2, jog: 1 }); M.avancar(e);
+  (e as Estado).perg = null; M.evento(e, { ev: 'dano', fonte: B.id, combate: true, q: 2, jog: 1 }); M.avancar(e);
   let conjurou = false;
   resolveCom(e, p => { if (p.tipo !== 'jogar') return -1; conjurou = true; return p.ops.findIndex(o => o.a === 'jogar'); });
   ok(conjurou, 'ofereceu conjurar a cópia');
-  igual(w.zona, 'exilio', 'a carta continua codificada no exílio');
+  igual(w!.zona, 'exilio', 'a carta continua codificada no exílio');
   igual(e.jogs[1].zonas.grimorio.length, g1 - 2, 'a cópia resolveu: comprou 2 de novo');
   ok(!e.pilha.length, 'a cópia sumiu da pilha');
   const ex = e.jogs[0].zonas.exilio.length;
@@ -6655,16 +6661,16 @@ caso('702.99a', "cifrar (Whispering Madness): ao resolver pode exilar codificada
   const f = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Whispering Madness']] });
   const w2 = f.jogs[0].zonas.mao.map(id => f.objs[id]).find(o => o.n === 'Whispering Madness');
   M.avancar(f); conj(f, 'Whispering Madness'); resolveCom(f);
-  igual(w2.zona, 'cemiterio', 'sem criatura: vai ao cemitério');
+  igual(w2!.zona, 'cemiterio', 'sem criatura: vai ao cemitério');
 });
 
 caso('702.185a', "dobra/warp (Exalted Sunborn): da mão por {1}{W}; no final é exilada e depois pode ser conjurada do exílio", () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains']], mao: [[0, 'Exalted Sunborn']] });
   const s = e.jogs[0].zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Exalted Sunborn');
   M.avancar(e); conj(e, 'Exalted Sunborn'); resolveCom(e);
-  igual(s.zona, 'campo', 'entrou pagando 2');
-  e.perg = null; M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); M.avancar(e); resolvePilha(e);
-  igual(s.zona, 'exilio', 'no final: exilada');
+  igual(s!.zona, 'campo', 'entrou pagando 2');
+  (e as Estado).perg = null; M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); M.avancar(e); resolvePilha(e);
+  igual(s!.zona, 'exilio', 'no final: exilada');
   ok(!!M.permJogar(e, 0, s), 'pode conjurar do exílio depois');
 });
 
@@ -6672,12 +6678,12 @@ caso('701.21', "duasPilhas (Liliana of the Veil −6): quem resolve separa as pe
   ok(M.fxSuportado(M.carta('Liliana of the Veil').atv[2].fx) && M.fxSuportado(M.carta('Liliana, Dreadhorde General').atv[2].fx), 'aceitos');
   const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Forest'], [1, 'Sol Ring']] });
   const ag = M.agenteBasico();
-  M.executar(e, { op: 'duasPilhas', quem: 'alvoJogador' }, { ...ctxDe(e), alvos: [[{ jog: 1 }]] }, (j, t, ops, c) => ops[ag(e, { j, tipo: t, ops, ctx: c })]);
+  M.executar(e, { op: 'duasPilhas', quem: 'alvoJogador' }, { ...ctxDe(e), alvos: [[{ jog: 1 }]] }, (j: number, t: string, ops: Opcao[], c: any) => ops[ag(e, { j, tipo: t, ops, ctx: c })]);
   const fica = e.campo.filter(id => e.objs[id].ctrl === 1).length;
   ok(fica > 0 && fica < 4, 'uma pilha foi, a outra ficou: ' + fica);
   igual(e.jogs[1].zonas.cemiterio.length, 4 - fica, 'as da pilha no cemitério');
   const f = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Forest'], [1, 'Mountain'], [1, 'Sol Ring']] });
-  M.executar(f, M.carta('Liliana, Dreadhorde General').atv[2].fx[0], ctxDe(f), (j, t, ops) => ops[0]);
+  M.executar(f, M.carta('Liliana, Dreadhorde General').atv[2].fx[0], ctxDe(f), (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(f.campo.filter(id => f.objs[id].ctrl === 1).length, 3, 'fica 1 criatura, 1 terreno, 1 artefato');
 });
 
@@ -6694,13 +6700,13 @@ caso('401.4', "mover posicao (Lost to Legend): a permanente histórica vai para 
   const e = cena({ campo: [[1, 'Sol Ring']] });
   for (const n of ['Forest', 'Island', 'Mountain', 'Swamp', 'Plains']) e.por(1, n, { zona: 'grimorio' });
   const sr = objN(e, 1, 'Sol Ring');
-  M.executar(e, M.carta('Lost to Legend').fx[0], { ...ctxDe(e), alvos: [[{ o: sr.id, ts: sr.ts }]] }, (j, t, ops) => ops[0]);
+  M.executar(e, M.carta('Lost to Legend').fx[0], { ...ctxDe(e), alvos: [[{ o: sr.id, ts: sr.ts }]] }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   const g = e.jogs[1].zonas.grimorio; igual(e.objs[g[g.length - 4]].n, 'Sol Ring', 'quarta do topo');
 });
 
 caso('601.2h', "contagem {de:{alvo:0}, o:'manaGasta'} (Mana Sculpt): a mana gasta na mágica alvo (com X), lida do LKI da pilha", () => {
   const e = cena({ campo: [...terras(4, 'Mountain')], mao: [[0, 'Fireball']] });
-  M.avancar(e); const naPilha = x => x.pilha.length > 0;
+  M.avancar(e); const naPilha = (x: Estado) => x.pilha.length > 0;
   M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Fireball'), naPilha);
   M.responder(e, e.perg.ops.findIndex(o => o.v === 3), naPilha); M.responder(e, e.perg.ops.findIndex(o => o.a === 'alvo' && o.jog === 1), naPilha);
   const fb = e.objs[e.pilha[e.pilha.length - 1]];
@@ -6710,15 +6716,15 @@ caso('601.2h', "contagem {de:{alvo:0}, o:'manaGasta'} (Mana Sculpt): a mana gast
 });
 
 caso('725.1', "Mariposa Military Base: pode entrar virada e ganhar 2 rad; a compra custa {1} a menos por rad; radiação na 1ª principal moe e tira rad por não-terreno", () => {
-  ok(M.carta('Mariposa Military Base').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Mariposa Military Base').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Forest']] });
   const mp = e.por(0, 'Mariposa Military Base', { zona: 'mao' });
-  M.aplicarEntrada(e, M.decidirEntrada(e, mp.id, 0, {}, (j, t, ops, c) => c && c.op === 'entraVirada' ? ops[0] : ops[0]));
+  M.aplicarEntrada(e, M.decidirEntrada(e, mp.id, 0, {}, (j: number, t: string, ops: Opcao[], c: any) => c && c.op === 'entraVirada' ? ops[0] : ops[0]));
   ok(mp.virada, 'entrou virada (escolheu)'); M.avancar(e); resolvePilha(e);
   igual((e.jogs[0].marc || {}).rad, 2, '2 rad');
   igual(M.vmDe(M.custoAtv(e, mp, M.atvDe(e, mp)[1])), 3, 'a compra custa {3}');
   for (const n of ['Forest', 'Grizzly Bears', 'Hill Giant']) e.por(0, n, { zona: 'grimorio' });
-  const v0 = e.jogs[0].vida; e.perg = null; e.turno.radFeito = false;
+  const v0 = e.jogs[0].vida; (e as Estado).perg = null; e.turno.radFeito = false;
   M.evento(e, { ev: 'fase', passo: 'principal1', ativo: 0 }); M.avancar(e); resolvePilha(e);
   igual(e.jogs[0].vida, v0 - 2, 'moeu Hill Giant e Bears: perde 2'); igual(e.jogs[0].marc.rad, 0, 'tirou 2 rad');
 });
@@ -6748,13 +6754,13 @@ caso('701.43', "exert / monarca ausente / diferença de poder / metade para cima
   const g = cena({ campo: [[0, 'Crown of Gondor']] }); g.pend = [];
   g.por(0, 'Aesi, Tyrant of Gyre Strait'); igual(g.pend.filter(p => p.n === 'Crown of Gondor').length, 1, 'sem monarca: dispara');
   g.pend = []; g.monarca = 1; g.por(0, 'Aesi, Tyrant of Gyre Strait'); igual(g.pend.filter(p => p.n === 'Crown of Gondor').length, 0, 'já há monarca: não');
-  const K = objN(g, 0, 'Crown of Gondor'), eq = M.atvDe(g, K).findIndex(a => a.equipar || (a.fx || []).some(x => x.op === 'anexar' || x.op === 'equipar'));
+  const K = objN(g, 0, 'Crown of Gondor'), eq = M.atvDe(g, K).findIndex(a => a.equipar || (a.fx || []).some((x: Efeito) => x.op === 'anexar' || x.op === 'equipar'));
   const custoEq = () => M.custoAtv(g, K, M.atvDe(g, K)[eq >= 0 ? eq : 0]);
   igual(custoEq().g, 4, 'equipar {4} sem ser o monarca'); g.monarca = 0; igual(custoEq().g, 1, 'monarca: {3} a menos');
   // Conformer Shuriken: marcadores = poder do alvo − poder deste, se maior
   const q = { conta: { de: { alvo: 0 }, o: 'poderAcimaDeste' } };
   const h = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Llanowar Elves']] });
-  const U = objN(h, 0, 'Grizzly Bears'), lk = o => ({ voce: 0, este: U.id, lki: { alvos: [[M.lkiDe(h, o)]] } });
+  const U = objN(h, 0, 'Grizzly Bears'), lk = (o: Obj) => ({ voce: 0, este: U.id, lki: { alvos: [[M.lkiDe(h, o)]] } });
   igual([M.qtdDe(h, q, lk(objN(h, 1, 'Serra Angel'))), M.qtdDe(h, q, lk(objN(h, 1, 'Llanowar Elves')))], [2, 0], '4−2 = 2; menor: 0');
   // Contaminated Drink: metade de X arredondada para cima
   const r = M.carta('Contaminated Drink').fx[1].qtd;
@@ -6762,7 +6768,7 @@ caso('701.43', "exert / monarca ausente / diferença de poder / metade para cima
 });
 
 caso('615.1', "Inkshield: previne o dano de combate a você e cria uma Inkling 2/1 voadora para cada 1 prevenido; dano fora de combate passa", () => {
-  const ach = x => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
+  const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; };
   const e = cena(); e.pend = [];
   M.executar(e, ach(M.carta('Inkshield')), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   igual([M.substDano(e, 3, { jog: 0, combate: true }), M.substDano(e, 2, { jog: 0 }), M.substDano(e, 4, { jog: 1, combate: true })], [0, 2, 4], 'só o de combate em você');
@@ -6790,7 +6796,7 @@ caso('701.16', "Kaalia, Zenith Seeker: entre as 6 do topo pega no máximo um Anj
   ok(!M.fxSuportado([{ op: 'cavar', olha: 6, pega: { ate: 3 }, f: { sub: ['Angel'] }, para: 'mao', umDeCada: true }]), 'umDeCada com um subtipo só: não');
   const e = cena({ grimorio: 0 });
   for (const n of ['Forest', 'Island', 'Balefire Dragon', 'Archfiend of Despair', 'Reya Dawnbringer', 'Serra Angel']) e.por(0, n, { zona: 'grimorio' });
-  M.executar(e, fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => o.a !== 'nenhum') || ops[0]);
+  M.executar(e, fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);
   const mao = naZona(e, 0, 'mao').sort();
   igual(mao.length, 3, 'três: ' + mao.join(', '));
   ok(mao.includes('Balefire Dragon') && mao.includes('Archfiend of Despair') && mao.filter(n => n === 'Serra Angel' || n === 'Reya Dawnbringer').length === 1, 'um de cada');
@@ -6873,7 +6879,7 @@ caso('702.131', "Wayward Swordtooth: não ataca nem bloqueia a menos que você t
 
 caso('603.4', "Wedding Ring: o oponente com um Wedding Ring compra NO TURNO DELE → você compra; no turno de um terceiro, não (cond turno 'doEvento')", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Wedding Ring'], [1, 'Wedding Ring']] });
-  const g = M.carta('Wedding Ring').gat[1], W = objN(e, 0, 'Wedding Ring'), ctx = ev => ({ voce: 0, este: W.id, ev });
+  const g = M.carta('Wedding Ring').gat[1], W = objN(e, 0, 'Wedding Ring'), ctx = (ev: Evento) => ({ voce: 0, este: W.id, ev });
   ok(M.seOk(g.se), 'condição aceita');
   e.turno.ativo = 1; ok(M.condicao(e, g.se, ctx({ ev: 'compra', j: 1 })), 'turno do 1, o 1 compra: sim');
   e.turno.ativo = 2; ok(!M.condicao(e, g.se, ctx({ ev: 'compra', j: 1 })), 'turno do 2, o 1 compra: não');
@@ -6896,23 +6902,23 @@ caso('707.9b', "copiarPermanente (fx): Sunfrill Imitator vira cópia do Dinossau
 
 caso('114.4', "Tamiyo, Field Researcher: +1 — dano de combate das criaturas escolhidas faz VOCÊ comprar (mesmo a do oponente), até seu próximo turno; −7 — emblema: mágicas da mão sem pagar", () => {
   const T = M.carta('Tamiyo, Field Researcher');
-  ok(T.atv.every(a => M.fxSuportado(a.fx, { topo: false })), 'as três aceitas');
+  ok(T.atv.every((a: Ativada) => M.fxSuportado(a.fx, { topo: false })), 'as três aceitas');
   const e = cena({ campo: [[0, 'Tamiyo, Field Researcher'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Grizzly Bears']], mao: [[0, 'Serra Angel']] });
   const t = objN(e, 0, 'Tamiyo, Field Researcher'), l = objN(e, 1, 'Llanowar Elves'), b1 = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears' && o.ctrl === 1);
   M.executar(e, T.atv[0].fx[0], { voce: 0, este: t.id, alvos: [[{ o: l.id, ts: l.ts }]], ilegal: {}, lki: { este: M.lkiDe(e, t) } }, () => null);
-  e.pend = []; M.evento(e, { ev: 'dano', fonte: l.id, combate: true, jog: 0, q: 1 }); M.evento(e, { ev: 'dano', fonte: b1.id, combate: true, jog: 0, q: 2 });
+  e.pend = []; M.evento(e, { ev: 'dano', fonte: l.id, combate: true, jog: 0, q: 1 }); M.evento(e, { ev: 'dano', fonte: b1!.id, combate: true, jog: 0, q: 2 });
   igual(e.pend.length, 1, 'só o elfo escolhido dispara');
   igual(e.pend[0].ctrl, 0, 'quem controla o gatilho (e compra) é você');
   e.pend = [];
   M.executar(e, T.atv[2].fx[1], { voce: 0, este: t.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, t) } }, () => null);
-  const sa = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Serra Angel')];
+  const sa = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Serra Angel')!];
   igual(M.altDe(e, 0, sa), {}, 'emblema: Serra Angel da mão por {0}');
   igual(M.altDe(e, 1, sa), undefined, 'o oponente não tem o emblema');
 });
 
 caso('603.4', "Tataru Taru: oponente compra fora do turno DELE → Tesouro (cond nao turno doEvento); no turno dele, não; no seu, sim", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Tataru Taru']] });
-  const g = M.carta('Tataru Taru').gat[1], ctx = ev => ({ voce: 0, este: objN(e, 0, 'Tataru Taru').id, ev });
+  const g = M.carta('Tataru Taru').gat[1], ctx = (ev: Evento) => ({ voce: 0, este: objN(e, 0, 'Tataru Taru').id, ev });
   ok(M.gatOk(g), 'gatilho aceito');
   e.turno.ativo = 1; ok(!M.condicao(e, g.se, ctx({ ev: 'compra', j: 1 })), 'turno do 1, o 1 compra: não');
   e.turno.ativo = 2; ok(M.condicao(e, g.se, ctx({ ev: 'compra', j: 1 })), 'turno do 2, o 1 compra: sim');
@@ -6929,7 +6935,7 @@ caso('400.7', "Welcome the Dead: X Zumbis = cartas suas que foram da mão/grimó
 
 caso('611.2b', "Welcome to . . .: I — artefato não-criatura de um oponente vira Muralha 0/4 com defensor enquanto você tiver a Saga (animar enquantoNoCampo); II — Dinossauro 3/3 com pressa só neste turno", () => {
   const W = M.carta('Welcome to . . .');
-  ok(W.gat.every(g => M.gatOk(g)), 'capítulos aceitos');
+  ok(W.gat.every((g: Gatilho) => M.gatOk(g)), 'capítulos aceitos');
   const e = cena({ campo: [[0, 'Welcome to . . .'], [1, 'Mind Stone']] });
   const sg = objN(e, 0, 'Welcome to . . .'), ms = objN(e, 1, 'Mind Stone');
   M.executar(e, W.gat[0].fx[0], { voce: 0, este: sg.id, alvos: [[{ o: ms.id, ts: ms.ts }]], ilegal: {}, lki: { este: M.lkiDe(e, sg) } }, () => null);
@@ -6942,7 +6948,7 @@ caso('611.2b', "Welcome to . . .: I — artefato não-criatura de um oponente vi
   const d = f.campo.map(id => f.objs[id]).find(o => o.ficha);
   ok(d && M.temKw(f, d, 'atropelar') && M.temKw(f, d, 'pressa'), 'Dinossauro com atropelar e pressa');
   f.turno.passo = 'final'; passarAte(f, 'principal1');
-  ok(M.temKw(f, d, 'atropelar') && !M.temKw(f, d, 'pressa'), 'no turno seguinte: sem pressa');
+  ok(M.temKw(f, d!, 'atropelar') && !M.temKw(f, d!, 'pressa'), 'no turno seguinte: sem pressa');
 });
 
 caso('107.3', "Well of Lost Dreams: ganhou 3 de vida → pode pagar {X} com X ≤ 3 e comprar X (fx pagando + xAte); com 2 terras, X = 2", () => {
@@ -6950,7 +6956,7 @@ caso('107.3', "Well of Lost Dreams: ganhou 3 de vida → pode pagar {X} com X �
   ok(M.gatOk(g), 'gatilho aceito');
   const e = cena({ campo: [[0, 'Well of Lost Dreams'], ...terras(2, 'Forest')] }), w = objN(e, 0, 'Well of Lost Dreams');
   const mao = e.jogs[0].zonas.mao.length; let vistos: any = null;
-  M.executar(e, g.fx[0], { voce: 0, este: w.id, ev: { ev: 'ganhaVida', j: 0, q: 3 }, alvos: [], ilegal: {}, lki: {} }, (j, t, ops) => { if (t === 'escolha') vistos = ops.map(o => o.v); return ops[0]; });
+  M.executar(e, g.fx[0], { voce: 0, este: w.id, ev: { ev: 'ganhaVida', j: 0, q: 3 }, alvos: [], ilegal: {}, lki: {} }, (j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') vistos = ops.map(o => o.v); return ops[0]; });
   igual(vistos, [2, 1, 0], 'X de 2 a 0 (só 2 manas)');
   igual([e.jogs[0].zonas.mao.length - mao, e.campo.filter(id => e.objs[id].virada).length], [2, 2], 'pagou {2}, comprou 2');
 });
@@ -6975,10 +6981,10 @@ caso('707.10', "copiar mágica: Zada não copia o Bolt no jogador (só o que mir
 });
 
 caso('701.6b', "Tishana's Tidebinder: anula uma habilidade desencadeada na pilha (alvo 'habilidade'); magia não é alvo", () => {
-  const g = M.carta("Tishana's Tidebinder").gat[0]; ok(M.gatOk(g) && g.alvos.every(a => M.alvoSuportado(a)), 'aceita');
+  const g = M.carta("Tishana's Tidebinder").gat[0]; ok(M.gatOk(g) && g.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'aceita');
   const e = cena({ campo: [[1, 'Llanowar Elves']], mao: [[0, 'Grizzly Bears']] });
   e.pilha.push(...[]);
-  const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[0], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} };
+  const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[0], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj;
   e.objs[h.id] = h; e.pilha.push(h.id);
   const cx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   igual(M.alvosPossiveis(e, g.alvos[0], cx).map(x => x.o), [h.id], 'a habilidade é alvo');
@@ -6987,22 +6993,22 @@ caso('701.6b', "Tishana's Tidebinder: anula uma habilidade desencadeada na pilha
 });
 
 caso('508.1', "Tolsimir: o Lobo que ataca dispara só se Tolsimir atacou neste combate (atacouNoTurno); Lobo sozinho, não", () => {
-  ok(M.carta("Tolsimir, Midnight's Light").gat.every(g => M.gatOk(g)), 'aceita');
+  ok(M.carta("Tolsimir, Midnight's Light").gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ campo: [[0, "Tolsimir, Midnight's Light"], [1, 'Grizzly Bears']] });
   M.criarFichas(e, 0, { pt: [5, 5], cores: 'GW', tipos: ['Creature'], sub: ['Wolf'] }, 1); e.pend = [];
-  const t = objN(e, 0, "Tolsimir, Midnight's Light"), w = e.objs[e.campo.find(id => e.objs[id].ficha)];
+  const t = objN(e, 0, "Tolsimir, Midnight's Light"), w = e.objs[e.campo.find(id => e.objs[id].ficha)!];
   w.doente = false;
   ate(e, 'atacar'); atacaCom(e, t); atacaCom(e, w); fecha(e, 'atacar');
   const f = cena({ campo: [[0, "Tolsimir, Midnight's Light"], [1, 'Grizzly Bears']] });
   M.criarFichas(f, 0, { pt: [5, 5], cores: 'GW', tipos: ['Creature'], sub: ['Wolf'] }, 1); f.pend = [];
-  const w2 = f.objs[f.campo.find(id => f.objs[id].ficha)];
+  const w2 = f.objs[f.campo.find(id => f.objs[id].ficha)!];
   const g = M.carta("Tolsimir, Midnight's Light").gat[1];
   ok(!M.condicao(f, g.se, { voce: 0, este: objN(f, 0, "Tolsimir, Midnight's Light").id }), 'Tolsimir não atacou: não');
   ok(M.condicao(e, g.se, { voce: 0, este: t.id }), 'atacou: sim');
 });
 
 caso('701.44', "Topography Tracker: a criatura minha que exploraria explora duas vezes (2 marcadores com 2 não-terrenos no topo); a do oponente, uma", () => {
-  ok(M.carta('Topography Tracker').subst.every(s => M.substOk(s)), 'aceita');
+  ok(M.carta('Topography Tracker').subst.every((s: Subst) => M.substOk(s)), 'aceita');
   const e = cena({ campo: [[0, 'Topography Tracker'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves']], grimorio: 0 });
   for (const n of ['Serra Angel', 'Serra Angel']) { e.por(0, n, { zona: 'grimorio' }); e.por(1, n, { zona: 'grimorio' }); }
   const b = objN(e, 0, 'Grizzly Bears'), l = objN(e, 1, 'Llanowar Elves');
@@ -7027,7 +7033,7 @@ caso('118.3', "Tortured Existence: o descarte do custo tem que ser carta de cria
 });
 
 caso('701.63', "expend: Wandertale Mentor ganha o marcador quando a mana gasta em mágicas no turno chega a 4 (2+2), uma vez só; Trailtracker aceita expend 8", () => {
-  ok(M.carta('Trailtracker Scout').gat.every(g => M.gatOk(g)), 'Trailtracker aceita');
+  ok(M.carta('Trailtracker Scout').gat.every((g: Gatilho) => M.gatOk(g)), 'Trailtracker aceita');
   const e = cena({ campo: [...terras(6, 'Forest'), [0, 'Wandertale Mentor']], mao: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears']] }); e.pend = [];
   const w = objN(e, 0, 'Wandertale Mentor');
   M.avancar(e); conj(e, 'Grizzly Bears'); resolveCom(e);
@@ -7039,7 +7045,7 @@ caso('701.63', "expend: Wandertale Mentor ganha o marcador quando a mana gasta e
 });
 
 caso('701.16', "Twilight Prophet: com a bênção, revela o topo, põe na mão e o oponente perde / você ganha o valor de mana dele (Serra Angel: 5); Twenty-Toed Toad conta marcador de qualquer tipo", () => {
-  ok(M.carta('Twilight Prophet').gat.every(g => M.gatOk(g)), 'aceita');
+  ok(M.carta('Twilight Prophet').gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ campo: [[0, 'Twilight Prophet']], grimorio: 0 }); e.por(0, 'Serra Angel', { zona: 'grimorio' });
   const t = objN(e, 0, 'Twilight Prophet'), g = M.carta('Twilight Prophet').gat[0];
   const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
@@ -7092,7 +7098,7 @@ caso('702.72', "Wren's Run Packmaster: campeão — exila outro Elfo meu; sem El
   const e = cena({ campo: [[0, "Wren's Run Packmaster"], [0, 'Llanowar Elves']] }); e.pend = [];
   const p = objN(e, 0, "Wren's Run Packmaster"), l = objN(e, 0, 'Llanowar Elves');
   const cx: any = { voce: 0, este: p.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  for (const fx of g1.fx) M.executar(e, fx, cx, (j, t, ops) => ops && ops.length ? ops[0] : { a: 'sim' });
+  for (const fx of g1.fx) M.executar(e, fx, cx, (j: number, t: string, ops: Opcao[]) => ops && ops.length ? ops[0] : { a: 'sim' });
   igual([e.objs[l.id].zona, e.objs[p.id].zona], ['exilio', 'campo'], 'Elfo exilado, fica');
   const lki = { este: { ...p } }; M.mover(e, p.id, 'cemiterio');
   for (const fx of g2.fx) M.executar(e, fx, { voce: 0, este: p.id, alvos: [], ilegal: {}, lki }, () => ({ a: 'sim' }));
@@ -7136,14 +7142,14 @@ caso('702.85a', "Wildsear: encantamento conjurado DA MÃO tem cascata (continuo 
 
 caso('615', "Selfless Squire: com o dano a você prevenido neste turno, dispara 'danoPrevenido' e ganha tantos +1/+1 quanto o dano prevenido", () => {
   const S = M.carta('Selfless Squire');
-  ok(S.gat.every(g => M.gatOk(g)), 'gatilhos aceitos');
+  ok(S.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
   const e = cena({ campo: [[0, 'Selfless Squire'], [1, 'Grizzly Bears']] }), q = objN(e, 0, 'Selfless Squire');
   M.executar(e, S.gat[0].fx[0], { voce: 0, este: q.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, q) } }, () => null);
   e.pend = [];
   igual(M.substDano(e, 3, { fonte: objN(e, 1, 'Grizzly Bears'), jog: 0, combate: true }), 0, 'prevenido');
   const p = e.pend.find(x => x.fonte === q.id);
   ok(p, 'o Escudeiro dispara');
-  igual(M.contar(e, { de: 'evento', o: 'dano' }, { voce: 0, ev: p.ev }), 3, 'that many = 3');
+  igual(M.contar(e, { de: 'evento', o: 'dano' }, { voce: 0, ev: p!.ev }), 3, 'that many = 3');
   e.pend = []; M.substDano(e, 2, { jog: 1 }); igual(e.pend.length, 0, 'dano no oponente: nada');
 });
 
@@ -7152,7 +7158,7 @@ caso('208.1', "Selvala, Heart of the Wilds: quem controla a criatura que entrou 
   ok(M.gatOk(g), 'gatilho aceito');
   const e = cena({ campo: [[0, 'Selvala, Heart of the Wilds'], [1, 'Ghalta, Primal Hunger'], [1, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
   const s = objN(e, 0, 'Selvala, Heart of the Wilds'), gh = objN(e, 1, 'Ghalta, Primal Hunger'), b = objN(e, 1, 'Grizzly Bears');
-  const c = o => M.condicao(e, g.fx[0].se, { voce: 0, este: s.id, ev: { ev: 'zona', id: o.id, ts: o.ts, para: 'campo' } });
+  const c = (o: Obj) => M.condicao(e, g.fx[0].se, { voce: 0, este: s.id, ev: { ev: 'zona', id: o.id, ts: o.ts, para: 'campo' } });
   ok(c(gh) && !c(b), 'Ghalta 12: sim; urso 2: não (Selvala tem 2: empate não conta)');
 });
 
@@ -7161,7 +7167,7 @@ caso('701.20', "Selvala, Explorer Returned (parley): cada um revela o topo; {G} 
   ok(M.fxSuportado(a.fx, { topo: false }), 'aceito');
   const e = cena({ campo: [[0, 'Selvala, Explorer Returned']] }), s = objN(e, 0, 'Selvala, Explorer Returned');
   e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(1, 'Forest', { zona: 'grimorio' });
-  const topo = j => e.objs[e.jogs[j].zonas.grimorio[e.jogs[j].zonas.grimorio.length - 1]].n;
+  const topo = (j: number) => e.objs[e.jogs[j].zonas.grimorio[e.jogs[j].zonas.grimorio.length - 1]].n;
   igual([topo(0), topo(1)], ['Grizzly Bears', 'Forest'], 'topos: urso e floresta');
   const ctx: any = { voce: 0, este: s.id, alvos: [], ilegal: {}, lki: {} };
   for (const f of a.fx) M.executar(e, f, ctx, () => null);
@@ -7183,7 +7189,7 @@ caso('701.34', "Vexing Radgull: dano de combate no jogador sem rad → 2 rad; j�
   const g = M.carta('Vexing Radgull').gat[0];
   ok(M.gatOk(g), 'aceito');
   const e = cena({ campo: [[0, 'Vexing Radgull']] }), r = objN(e, 0, 'Vexing Radgull');
-  const vai = () => { e.turno.combate = { atk: [{ id: r.id, ts: r.ts, alvo: { jog: 1 } }] }; const ctx: any = { voce: 0, este: r.id, ev: { ev: 'dano', fonte: r.id, combate: true, jog: 1, q: 1 }, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, r) } }; for (const f of g.fx) M.executar(e, f, ctx, (j, t, ops) => t === 'proliferar' ? (ops.find(o => o.jog === 1) || ops[0]) : ops[0]); };
+  const vai = () => { e.turno.combate = { atk: [{ id: r.id, ts: r.ts, alvo: { jog: 1 } }] }; const ctx: any = { voce: 0, este: r.id, ev: { ev: 'dano', fonte: r.id, combate: true, jog: 1, q: 1 }, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, r) } }; for (const f of g.fx) M.executar(e, f, ctx, (j: number, t: string, ops: Opcao[]) => t === 'proliferar' ? (ops.find(o => o.jog === 1) || ops[0]) : ops[0]); };
   vai(); igual((e.jogs[1].marc || {}).rad || 0, 2, 'sem rad: 2');
   vai(); igual((e.jogs[1].marc || {}).rad || 0, 3, 'com rad: proliferou (+1), sem os 2');
 });
@@ -7198,7 +7204,7 @@ caso('603.2d', "Veyran: conjurar OU copiar instantânea/feitiço faz o gatilho d
 
 caso('702.61a', "Siege Smash: com segundo dividido na pilha, ninguém conjura nem ativa (só mana); depois de resolver, volta", () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears'], [1, 'Sol Ring']], mao: [[0, 'Siege Smash'], [0, 'Lightning Bolt']] });
-  M.avancar(e); const s = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Siege Smash')];
+  M.avancar(e); const s = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Siege Smash')!];
   M.mover(e, s.id, 'pilha'); s.pil = { alvos: [], ctrl: 0, modos: [0] };
   ok(M.segundoDividido(e), 'na pilha');
   const ops = M.opcoesPrioridade(e, 0);
@@ -7211,7 +7217,7 @@ caso('115.1', "Sink into Stupor: mira mágica do oponente na pilha ou permanente
   const e = cena({ campo: [[1, 'Forest'], [1, 'Sol Ring'], [0, 'Grizzly Bears']], mao: [[1, 'Llanowar Elves']] }); M.avancar(e);
   const l = e.objs[e.jogs[1].zonas.mao[0]]; M.mover(e, l.id, 'pilha'); l.pil = { alvos: [], ctrl: 1 };
   const d = M.carta('Sink into Stupor'), cx = { voce: 0, este: -1 };
-  const ids = M.alvosPossiveis(e, d.alvos[0], cx).map(x => e.objs[x.o].n).sort();
+  const ids = M.alvosPossiveis(e, d.alvos[0], cx).map(x => e.objs[x.o!].n).sort();
   igual(ids, ['Llanowar Elves', 'Sol Ring'], 'a mágica e o Sol Ring');
   M.executar(e, d.fx[0], { voce: 0, alvos: [[{ o: l.id, ts: l.ts }]], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
   igual(naZona(e, 1, 'mao'), ['Llanowar Elves'], 'voltou à mão');
@@ -7242,7 +7248,7 @@ caso('601.2h', "Boromir, Warden of the Tower: anula mágica do oponente sem mana
   const g = M.carta('Boromir, Warden of the Tower').gat[0]; ok(M.gatOk(g), 'aceito');
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears'], [1, "Boromir, Warden of the Tower"]], mao: [[0, 'Fists of Flame']] });
   M.avancar(e); conj(e, 'Fists of Flame'); if (e.perg && e.perg.tipo === 'alvo') alvoObj(e, 'Grizzly Bears');
-  const fi = e.objs[e.pilha.find(id => e.objs[id].n === 'Fists of Flame')];
+  const fi = e.objs[e.pilha.find(id => e.objs[id].n === 'Fists of Flame')!];
   igual(fi.manaGasta, 2, 'gastou {1}{R}');
   const cx: any = { voce: 1, este: e.campo[3], alvos: [], ilegal: {}, lki: {}, ev: { ev: 'conjura', id: fi.id, j: 0 } };
   ok(!M.condicao(e, g.se, cx), 'com mana: não anula');
@@ -7265,20 +7271,20 @@ caso('107.3', "Bronzebeak Foragers {X}{W}: card exilado por ela com VM X vai par
 });
 
 caso('509.1h', "Brimaz bloqueia: cria um Gato 1/1 com vigilância que entra bloqueando aquela criatura (ficha bloqueando)", () => {
-  const g = M.carta('Brimaz, King of Oreskos').gat.find(x => x.ev === 'bloqueia'); ok(M.gatOk(g), 'aceito');
+  const g = M.carta('Brimaz, King of Oreskos').gat.find((x: Gatilho) => x.ev === 'bloqueia'); ok(M.gatOk(g), 'aceito');
   const e = cena({ campo: [[0, 'Brimaz, King of Oreskos'], [1, 'Hill Giant']] });
   const [bz, hg] = e.campo.map(id => e.objs[id]);
   e.turno.combate = { atk: [{ id: hg.id, ts: hg.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: bz.id, ts: bz.ts }], bloqueado: true }] };
   const cx: any = { voce: 0, este: bz.id, alvos: [], ilegal: {}, lki: {}, ev: { ev: 'bloqueia', id: bz.id, atk: hg.id } };
-  for (const f of g.fx) M.executar(e, f, cx, (_j, _t, o) => o[0]);
+  for (const f of g.fx) M.executar(e, f, cx, (_j: number, _t: string, o: Opcao[]) => o[0]);
   const gato = e.campo.map(id => e.objs[id]).find(o => o.ficha && (o.ficha.sub || []).includes('Cat'));
   ok(gato, 'criou o Gato');
   igual(e.turno.combate.atk[0].bloq.length, 2, 'Brimaz e o Gato bloqueando o Hill Giant');
-  ok(e.turno.combate.atk[0].bloq.some(b => b.id === gato.id), 'o Gato está no bloqueio');
+  ok(e.turno.combate.atk[0].bloq.some((b: Ref) => b.id === gato!.id), 'o Gato está no bloqueio');
 });
 
 caso('508.1h', 'Ghostly Prison: atacar paga {2} por criatura (508.1d/g–h); sem pagar ou sem mana, ela não ataca', () => {
-  const mk = n => { const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], ...terras(n)]); e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; }); return e; };
+  const mk = (n: number) => { const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], ...terras(n)]); e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; }); return e; };
   const e = mk(1);                                                            // 2 Mountains: paga
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
   igual(e.perg && e.perg.tipo, 'custoCombate', 'pergunta o custo'); igual(e.perg.ctx.custo, { g: 2, p: [] });
@@ -7343,7 +7349,7 @@ caso('707.9b', "Urza, Prince of Kroog: cópia de artefato seu que é 1/1 Soldier
   const f = M.carta('Urza, Prince of Kroog').atv[0].fx[0];
   ok(M.fxSuportado([f]), 'aceito');
   M.executar(e, f, { voce: 0, este: -1, alvos: [[{ o: sr.id, ts: sr.ts }]], ilegal: {}, lki: {} }, null);
-  const c = e.objs[e.campo.find(id => e.objs[id].ficha)];
+  const c = e.objs[e.campo.find(id => e.objs[id].ficha)!];
   ok(M.temTipo(e, c, 'Artifact') && M.temTipo(e, c, 'Creature') && (M.dadoDe(e, c).sub || []).includes('Soldier') && M.poder(e, c) === 1, 'artefato criatura Soldier 1/1');
   const v = cena({ jogs: 3 });
   M.marcadorJogador(v, 0, 'rad', 3); M.marcadorJogador(v, 1, 'rad', 3); M.marcadorJogador(v, 2, 'rad', 2);
@@ -7360,7 +7366,7 @@ caso('614.1', "Winding Constrictor: marcador em você também ganha +1; Wilhelt:
   const [t2] = M.criarFichas(f, 0, { pt: [2, 2], cores: 'B', tipos: ['Creature'], sub: ['Zombie'] }, 1);
   const cx = { voce: 0, este: objN(f, 0, 'Wilhelt, the Rotcleaver').id };
   igual([M.bate(f, tk, w, cx), M.bate(f, t2, w, cx)], [false, true], 'decaída fica de fora');
-  ok(M.carta('Venser, Shaper Savant').gat.every(g => M.gatOk(g)) && M.carta('Vaultborn Tyrant').gat.every(g => M.gatOk(g)) && M.carta('Wizard Class').niveis[0].gat.every(g => M.gatOk(g)), 'Venser, Vaultborn, Wizard Class aceitos');
+  ok(M.carta('Venser, Shaper Savant').gat.every((g: Gatilho) => M.gatOk(g)) && M.carta('Vaultborn Tyrant').gat.every((g: Gatilho) => M.gatOk(g)) && M.carta('Wizard Class').niveis[0].gat.every((g: Gatilho) => M.gatOk(g)), 'Venser, Vaultborn, Wizard Class aceitos');
   const v = cena({ mao: [[1, 'Lightning Bolt']] }); const b = v.jogs[1].zonas.mao[0]; M.mover(v, b, 'pilha');
   ok(M.alvosPossiveis(v, M.carta('Venser, Shaper Savant').gat[0].alvos[0], { voce: 0, este: -1 }).some(a => a.o === b), 'a mágica é alvo');
 });
@@ -7372,7 +7378,7 @@ caso('506.1', "Marisi (cond emCombate): os oponentes não conjuram durante o com
 });
 
 caso('701.26b', "Mesmeric Orb: cada permanente que desvira faz o controlador dela moer 1", () => {
-  ok(M.carta('Mesmeric Orb').gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta('Mesmeric Orb').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Mesmeric Orb'], [1, 'Forest'], [1, 'Forest']] });
   for (let i = 0; i < 5; i++) e.por(1, 'Island', { zona: 'grimorio' });
   for (const id of e.campo) if (e.objs[id].n === 'Forest') e.objs[id].virada = true;
@@ -7391,20 +7397,20 @@ caso('702.93a', "imortal (Mikaeus dá às outras não-Humanas): o Urso morre sem
 });
 
 caso('106.7', "Mirari's Wake (prod doTerreno): virar Forest para mana dá G a mais, não qualquer cor", () => {
-  ok(M.carta("Mirari's Wake").gat.every(g => M.gatOk(g)), 'aceito');
+  ok(M.carta("Mirari's Wake").gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, "Mirari's Wake"], [0, 'Forest']] });
   const fo = objN(e, 0, 'Forest'), k = M.atvDe(e, fo).findIndex(a => a.deMana);
-  igual(M.pacotesDe(e, fo, M.atvDe(e, fo)[k]).map(p => p.G + '/' + p.R), ['2/0'], 'GG');
+  igual(M.pacotesDe(e, fo, M.atvDe(e, fo)[k]).map((p: Mana) => p.G + '/' + p.R), ['2/0'], 'GG');
 });
 
 caso('509.1c', "Mirri: ao atacar, cada oponente bloqueia com no máximo uma criatura; virada, só uma criatura ataca o dono dela por combate", () => {
-  ok(M.carta('Mirri, Weatherlight Duelist').gat.every(g => M.gatOk(g)) && M.fxSuportado(M.carta('Mirri, Weatherlight Duelist').gat[0].fx), 'aceito');
+  ok(M.carta('Mirri, Weatherlight Duelist').gat.every((g: Gatilho) => M.gatOk(g)) && M.fxSuportado(M.carta('Mirri, Weatherlight Duelist').gat[0].fx), 'aceito');
   const e = cena({ campo: [[0, 'Mirri, Weatherlight Duelist']] });
   const mi = objN(e, 0, 'Mirri, Weatherlight Duelist');
   igual(M.maxAtacantes(e, 0), Infinity, 'desvirada: sem limite');
   mi.virada = true; igual(M.maxAtacantes(e, 0), 1, 'virada: 1');
   e.turno.combate = { atk: [], etapa: 0 } as any;
-  M.executar(e, M.carta('Mirri, Weatherlight Duelist').gat[0].fx[0], ctxDe(e), (j, t, ops) => ops[0]);
+  M.executar(e, M.carta('Mirri, Weatherlight Duelist').gat[0].fx[0], ctxDe(e), (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(e.turno.combate.limBloq, { 1: 1 }, 'o oponente bloqueia com 1');
 });
 
@@ -7420,7 +7426,7 @@ caso('506.4', "Shared Animosity: +1/+0 por OUTRA atacante que compartilha tipo (
 
 caso('702.61a', "segundo dividido (Siege Smash): com ela na pilha, ninguém conjura nem ativa (só mana)", () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [1, 'Island'], [1, 'Island'], [1, 'Sol Ring']], mao: [[0, 'Siege Smash'], [1, 'Counterspell']] });
-  M.avancar(e); const naPilha = x => x.pilha.length > 0;
+  M.avancar(e); const naPilha = (x: Estado) => x.pilha.length > 0;
   M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Siege Smash'), naPilha);
   for (let i = 0; i < 5 && e.perg && e.perg.tipo !== 'acao'; i++) M.responder(e, M.agenteBasico()(e, e.perg), naPilha);
   ok(e.pilha.length === 1, 'na pilha');
@@ -7431,14 +7437,14 @@ caso('702.61a', "segundo dividido (Siege Smash): com ela na pilha, ninguém conj
 
 caso('115.1', "Sink into Stupor (alvo ou): devolve a mágica do oponente na pilha OU a permanente não-terreno dele", () => {
   const e = cena({ campo: [[1, 'Forest'], [1, 'Forest'], [1, 'Sol Ring']], mao: [[1, 'Grizzly Bears']] });
-  e.turno.ativo = 1; M.avancar(e); const naPilha = x => x.pilha.length > 0;
+  e.turno.ativo = 1; M.avancar(e); const naPilha = (x: Estado) => x.pilha.length > 0;
   M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'), naPilha);
   for (let i = 0; i < 5 && e.perg && e.perg.tipo !== 'acao'; i++) M.responder(e, M.agenteBasico()(e, e.perg), naPilha);
   const a = M.carta('Sink into Stupor').alvos[0], ctx = { voce: 0, este: -1 };
-  const ps = M.alvosPossiveis(e, a, ctx).map(x => e.objs[x.o].n).sort();
+  const ps = M.alvosPossiveis(e, a, ctx).map(x => e.objs[x.o!].n).sort();
   igual(ps, ['Grizzly Bears', 'Sol Ring'], 'a mágica e o Sol Ring (terreno não)');
   const gb = e.objs[e.pilha[0]];
-  M.executar(e, M.carta('Sink into Stupor').fx[0], { ...ctxDe(e), alvos: [[{ o: gb.id, ts: gb.ts }]] }, (j, t, ops) => ops[0]);
+  M.executar(e, M.carta('Sink into Stupor').fx[0], { ...ctxDe(e), alvos: [[{ o: gb.id, ts: gb.ts }]] }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   igual(gb.zona, 'mao', 'a mágica voltou para a mão'); igual(e.pilha.length, 0, 'pilha vazia');
 });
 
@@ -7506,7 +7512,7 @@ caso('601.2h', "Liberator, Urza's Battlethopter: mágica incolor ou artefato com
   const e = cena({ campo: [...terras(4, 'Forest'), [0, "Liberator, Urza's Battlethopter"]], mao: [[0, 'Sol Ring'], [0, 'Grizzly Bears']] }); e.pend = [];
   const L = objN(e, 0, "Liberator, Urza's Battlethopter");
   e.turno.ativo = 1;
-  const pode = n => M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao.find(x => e.objs[x].n === n)]);
+  const pode = (n: string) => M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao.find(x => e.objs[x].n === n)!]);
   igual([pode('Sol Ring'), pode('Grizzly Bears')], [true, false], 'turno do oponente: o artefato sim, a criatura verde não');
   e.turno.ativo = 0;
   M.avancar(e); conj(e, 'Sol Ring'); resolveCom(e);
@@ -7524,7 +7530,7 @@ caso('104.4b', "laço: 800 fichas entrando com Impact Tremors é finito (800 gat
   const gob = { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' } };
   e.campo.splice(1); e.pend = [];
   for (let i = 0; i < 600 && !e.fim; i++) {   // entra uma ficha, o gatilho sai e a ficha some: o mesmo estado a cada volta, sem fim
-    M.executar(e, gob, cx, null); const t = e.campo.pop(); e.objs[t].zona = 'fora'; e.pend = [];
+    M.executar(e, gob, cx, null); const t = e.campo.pop(); e.objs[t!].zona = 'fora'; e.pend = [];
   }
   ok(e.fim && e.fim.vencedor === null && /laço obrigatório \(104\.4b\)/.test(e.fim.motivo), 'estado repetido: ' + JSON.stringify(e.fim));
 });
@@ -7602,7 +7608,7 @@ caso('122.1', "radiação: no começo da 1ª principal, mói N (rad); por não-t
     e.jogs[0].marc = { rad: 3 }; const v = e.jogs[0].vida;
     M.masmorrasEvento(e, { ev: 'fase', passo: 'principal1', ativo: 0 });   // a radiação é a do masmorras.ts (gatilho inerente, 729.1)
     const p = e.pend.find(x => x.k === 'radiacao'); ok(p, 'disparou');
-    for (const f of p.g.fx) M.executar(e, f, { voce: p.ctrl, alvos: [], ilegal: {}, lki: {} }, (_j, _t, o) => o[0]);
+    for (const f of p!.g.fx) M.executar(e, f, { voce: p!.ctrl, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, o: Opcao[]) => o[0]);
     igual(e.jogs[0].zonas.cemiterio.length, 3, 'moeu 3');
     igual([e.jogs[0].vida, e.jogs[0].marc.rad], [comStrong ? v + 2 : v - 2, 1], comStrong ? 'Strong: +2' : '-2, sobra 1 rad');
   }
@@ -7685,7 +7691,7 @@ caso('701.19', "Sanctum of All: buscar com ouCemiterio acha o Santuário no cemi
   e.por(0, 'Sanctum of Fruitful Harvest', { zona: 'cemiterio' });
   const f = M.carta('Sanctum of All').gat[0].fx[0];
   ok(M.fxSuportado([f]), 'aceito');
-  M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j, t, ops) => ops.find(o => o.id !== undefined) || ops[0]);
+  M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined) || ops[0]);
   ok(noCampo(e).includes('Sanctum of Fruitful Harvest'), 'veio do cemitério');
 });
 
@@ -7727,7 +7733,7 @@ caso('509.1', "Brutal Hordechief: 'and you choose how those creatures block' —
   if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
   igual([e.perg.j, e.perg.ctx.def], [0, 1], 'quem escolhe é o atacante');
   for (let i = 0; i < 6 && e.perg && e.perg.tipo === 'bloquear'; i++) M.responder(e, M.agenteBasico()(e, e.perg));
-  const de = id => e.turno.combate.atk.find(r => r.bloq.some(b => b.id === id));
+  const de = (id: number) => e.turno.combate.atk.find((r: Atacante) => r.bloq.some(b => b.id === id));
   igual([e.objs[de(hg.id).id].n, !!de(em.id)], ['Brutal Hordechief', true], 'o Gigante troca com o Hordechief em vez de matar o Urso; o Mystic bloqueia e morre');
 });
 
@@ -7738,17 +7744,17 @@ caso('702.127', "aftermath (Dusk // Dawn): da mão só Dusk; do cemitério só D
   M.avancar(e);
   const mao = naMao(e, 0, 'Dusk'), cem = e.jogs[0].zonas.cemiterio.map(id => e.objs[id]).find(o => o.n === 'Dusk');
   igual(opsDe(e, 'conjurar').filter(o => o.id === mao.id).map(o => o.face ?? null), ['esq'], 'da mão: só Dusk');
-  igual(opsDe(e, 'conjurar').filter(o => o.id === cem.id).map(o => o.face ?? null), [0], 'do cemitério: só Dawn');
-  respE(e, o => o.a === 'conjurar' && o.id === cem.id && o.face === 0); resolveCom(e);
-  igual([naMao(e, 0, 'Grizzly Bears') ? 1 : 0, e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Hill Giant') ? 1 : 0, cem.zona], [1, 0, 'exilio'], 'o Urso volta, o Gigante não; Dawn vai para o exílio');
+  igual(opsDe(e, 'conjurar').filter(o => o.id === cem!.id).map(o => o.face ?? null), [0], 'do cemitério: só Dawn');
+  respE(e, o => o.a === 'conjurar' && o.id === cem!.id && o.face === 0); resolveCom(e);
+  igual([naMao(e, 0, 'Grizzly Bears') ? 1 : 0, e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Hill Giant') ? 1 : 0, cem!.zona], [1, 0, 'exilio'], 'o Urso volta, o Gigante não; Dawn vai para o exílio');
 });
 
 caso('106.4', "firebending 1 (ficha da Firebender Ascension): ao atacar, {R} que fica até o fim do combate (op mana ficaNoCombate)", () => {
   const e = combate([[0, 'Firebender Ascension']]), A = objN(e, 0, 'Firebender Ascension');
   M.executar(e, M.carta('Firebender Ascension').gat[0].fx[0], { voce: 0, este: A.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   const f = e.campo.map(id => e.objs[id]).find(o => o.ficha && o.ctrl === 0); ok(!!f, 'a ficha 2/2');
-  ate(e, 'atacar'); const pare = x => x.jogs[0].reserva.R > 0 || x.turno.passo === 'principal2';
-  M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === f.id), pare); if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), pare);
+  ate(e, 'atacar'); const pare = (x: Estado) => x.jogs[0].reserva.R > 0 || x.turno.passo === 'principal2';
+  M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === f!.id), pare); if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), pare);
   for (let g = 0; g < 20 && !pare(e) && e.perg; g++) M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex(o => o.a === 'passar') : M.agenteBasico()(e, e.perg), pare);   // a Ascension também dispara (disparaAtacando): ordem dos gatilhos
   igual(e.jogs[0].reserva.R, 1, 'firebending: +R');
   e.turno.passo = 'atacantes'; M.esvaziarReservas(e); igual(e.jogs[0].reserva.R, 1, 'fica entre etapas do combate');
@@ -7761,7 +7767,7 @@ caso('707.10', "Frontline Heroism: mágica que mira só UMA criatura sua (filtro
   M.avancar(e); conj(e, 'Giant Growth'); alvoObj(e, 'Grizzly Bears'); resolveCom(e);
   const t = e.campo.map(id => e.objs[id]).find(o => o.ficha && o.ctrl === 0), gb = objN(e, 0, 'Grizzly Bears');
   ok(!!t && M.temKw(e, t, 'pressa'), 'a ficha 1/1 com pressa');
-  igual([M.poder(e, gb), M.poder(e, t)], [5, 4], 'o Urso e a ficha +3/+3');
+  igual([M.poder(e, gb), M.poder(e, t!)], [5, 4], 'o Urso e a ficha +3/+3');
   const f = cena({ campo: [[0, 'Forest'], [0, 'Frontline Heroism'], [1, 'Grizzly Bears']], mao: [[0, 'Giant Growth']] });
   M.avancar(f); conj(f, 'Giant Growth'); alvoObj(f, 'Grizzly Bears'); resolveCom(f);
   ok(!f.campo.some(id => f.objs[id].ficha), 'criatura do oponente: não dispara');
@@ -7818,7 +7824,7 @@ caso('702.122c', "fica tripulado (Mobilizer Mech): quando a tripular resolve, di
 });
 
 caso('702.122a', "agente tripula com critério: Rolling Hamsphere (4/4, tripular 3) com dois ursos enjoados tripula (não perde ataque); com dois ursos prontos (4 de poder) não", () => {
-  const vez = enjoo => {
+  const vez = (enjoo: boolean) => {
     const e = cena({ campo: [[0, 'Rolling Hamsphere'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears']] }); e.pend = [];
     const h = objN(e, 0, 'Rolling Hamsphere');
     for (const id of e.campo) if (e.objs[id].n === 'Grizzly Bears') e.objs[id].doente = enjoo;
@@ -7844,23 +7850,23 @@ caso('702.33c', "multikicker (Marshal's Anthem): paga o chute N vezes (opções 
 
 caso('702.134', "mentor: ao atacar, +1/+1 numa atacante com poder menor (Legion Warboss 2/2 → a 1/1); a de poder igual não serve; o poder menor é rechecado ao resolver (608.2b)", () => {
   const e = cena({ campo: [[0, 'Legion Warboss'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears']] });
-  const os = n => e.objs[e.campo.find(id => e.objs[id].n === n)];
+  const os = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!];
   const W = os('Legion Warboss'), Gg = os('Llanowar Elves'), B = os('Grizzly Bears');
   e.turno.combate = { atk: [W, Gg, B].map(o => ({ id: o.id, ts: o.ts, def: 1 })) };
   e.pend = [];
   M.evento(e, { ev: 'ataca', id: W.id, def: 1 });
   const p = e.pend.find(x => x.k === 'mentor'); ok(p, 'mentor disparou');
-  const f = p.g.alvos[0].f;
+  const f = p!.g.alvos[0].f;
   const cx = { voce: 0, este: W.id };
   ok(M.bate(e, Gg, f, cx) && !M.bate(e, B, f, cx) && !M.bate(e, W, f, cx), 'só a de poder menor é alvo');
   Gg.marc['+1/+1'] = 1;   // 608.2b: na resolução vale o poder de então — a Elves 2/2 não é mais menor que o Warboss 2/2
   ok(!M.bate(e, Gg, f, cx), 'cresceu antes de resolver: alvo ilegal');
 });
 caso('701.42', "fundir: Gisela com Bruna no campo vira Brisela (9/10); quando Brisela sai, as duas cartas vão para o cemitério; valor de mana = soma (712.8g)", () => {
-  for (const c of ['Gisela, the Broken Blade', 'Mishra, Claimed by Gix']) ok(M.carta(c).gat.every(g => M.gatOk(g)), c + ' aceito');
+  for (const c of ['Gisela, the Broken Blade', 'Mishra, Claimed by Gix']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Gisela, the Broken Blade'], [0, 'Bruna, the Fading Light']] });
   const [gi, br] = e.campo.map(id => e.objs[id]);
-  M.executar(e, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: gi.id, alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  M.executar(e, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: gi.id, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   igual(e.campo.length, 1, 'um permanente só');
   const b = e.objs[e.campo[0]];
   igual(M.dadoDe(e, b).n, 'Brisela, Voice of Nightmares'); igual([M.poder(e, b), M.resistencia(e, b)], [9, 10]);
@@ -7868,28 +7874,28 @@ caso('701.42', "fundir: Gisela com Bruna no campo vira Brisela (9/10); quando Br
   M.mover(e, b.id, 'cemiterio');
   igual(naZona(e, 0, 'cemiterio').sort(), ['Bruna, the Fading Light', 'Gisela, the Broken Blade']);
   const f = cena({ campo: [[0, 'Gisela, the Broken Blade'], [1, 'Bruna, the Fading Light']] });
-  M.executar(f, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: f.campo[0], alvos: [], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  M.executar(f, M.carta('Gisela, the Broken Blade').gat[0].fx[0], { voce: 0, este: f.campo[0], alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
   igual(f.campo.length, 2, 'Bruna do oponente: não funde');
 });
 
 caso('103.6a', "Leyline of the Guildpact na mão inicial: o jogador escolhe começar o jogo com ela no campo (depois dos mulligans)", () => {
-  const e = M.novoJogo([{ cartas: Array(40).fill('Leyline of the Guildpact') }, { cartas: enche(40) }], { semente: 3 });
+  const e = novoJogo([{ cartas: Array(40).fill('Leyline of the Guildpact') }, { cartas: enche(40) }], { semente: 3 });
   M.avancar(e);
   let perguntas = 0;
   while (e.perg && (e.perg.tipo === 'mulligan' || e.perg.tipo === 'fundo' || e.perg.tipo === 'comecaNoCampo')) { if (e.perg.tipo === 'comecaNoCampo') perguntas++; M.responder(e, e.perg.tipo === 'comecaNoCampo' ? M.agenteBasico()(e, e.perg) : 0); }
   const n = e.campo.filter(id => e.objs[id].n === 'Leyline of the Guildpact').length;
   ok(n >= 6 && e.campo.every(id => e.objs[id].ctrl === 0), 'as 7 da mão inicial (menos a comprada depois) no campo: ' + n);
   igual(perguntas, 7, 'pergunta carta a carta ("you may", 103.6a); o agente diz sim');
-  const f = M.novoJogo([{ cartas: Array(40).fill('Leyline of the Guildpact') }, { cartas: enche(40) }], { semente: 3 });
+  const f = novoJogo([{ cartas: Array(40).fill('Leyline of the Guildpact') }, { cartas: enche(40) }], { semente: 3 });
   M.avancar(f);
   while (f.perg && (f.perg.tipo === 'mulligan' || f.perg.tipo === 'fundo' || f.perg.tipo === 'comecaNoCampo')) M.responder(f, f.perg.tipo === 'comecaNoCampo' ? f.perg.ops.findIndex(o => o.a === 'nao') : 0);
   igual(f.campo.filter(id => f.objs[id].n === 'Leyline of the Guildpact').length, 0, 'dizendo não, ficam na mão');
 });
 
 caso('119.4', "pagar vida no lugar da mana (118.9): a regra só pede vida ≥ pagamento; pagar ou não é do agente (Demon of Fate's Design)", () => {
-  const cena2 = (vida, terras) => { const e = cena({ campo: [[0, "Demon of Fate's Design"], ...terras.map(t => [0, t])], mao: [[0, 'Dragon Tempest']] }); e.jogs[0].vida = vida; M.avancar(e); return e; };
-  const conjs = e => (e.perg.ops as any[]).filter(o => o.a === 'conjurar');
-  const escolha = e => e.perg.ops[M.agenteBasico()(e, e.perg)];
+  const cena2 = (vida: number, terras: string[]) => { const e = cena({ campo: [[0, "Demon of Fate's Design"], ...terras.map(t => [0, t])], mao: [[0, 'Dragon Tempest']] }); e.jogs[0].vida = vida; M.avancar(e); return e; };
+  const conjs = (e: EstadoTeste) => (e.perg.ops as any[]).filter(o => o.a === 'conjurar');
+  const escolha = (e: EstadoTeste) => e.perg.ops[M.agenteBasico()(e, e.perg)];
   igual(conjs(cena2(1, [])).length, 0, '1 de vida: não paga 2 (119.4)');
   const a = cena2(10, []);
   igual(conjs(a).map(o => !!o.semVida), [false], '10 de vida: pode pagar (fica com 8)');
@@ -7991,7 +7997,7 @@ caso('603.3b', "Firebender Ascension na outra ordem de campo: o agente põe o ga
 caso('122.1', "filtro semMarcador: true = sem nenhum marcador (Damning Verdict); com tipo = sem marcador daquele tipo (Wave Goodbye)", () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Serra Angel']] });
   objN(e, 0, 'Grizzly Bears').marc['-1/-1'] = 1; objN(e, 0, 'Serra Angel').marc['+1/+1'] = 1;
-  const nomes = f => M.objetosQue(e, { tipo: ['Creature'], zona: 'campo', ...f }, { voce: 0 }).map(o => o.n).sort();
+  const nomes = (f: Filtro) => M.objetosQue(e, { tipo: ['Creature'], zona: 'campo', ...f }, { voce: 0 }).map(o => o.n).sort();
   igual(nomes({ semMarcador: true }), ['Llanowar Elves']);
   igual(nomes({ semMarcador: '+1/+1' }), ['Grizzly Bears', 'Llanowar Elves']);
 });
@@ -8030,7 +8036,7 @@ caso('613.1f', "Tishana's Tidebinder: anulada a habilidade de uma criatura, ela 
   const T = objN(e, 0, "Tishana's Tidebinder"), S = objN(e, 1, 'Serra Angel'), L = objN(e, 1, 'Llanowar Elves');
   const cx: any = { voce: 0, este: T.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
   M.executar(e, { op: 'modificar', em: 'este', kw: [{ k: 'atropelar' }], dura: 'fimDoTurno' }, { ...cx, voce: 1, este: S.id }, null);   // antes: some
-  const hab = (F) => { const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} }; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
+  const hab = (F: Obj) => { const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
   const h = hab(S);
   M.executar(e, M.carta("Tishana's Tidebinder").gat[0].fx[0], { ...cx, alvos: [[{ o: h.id, ts: h.ts }]] }, null);
   igual(e.pilha.length, 0, 'anulada');
@@ -8044,7 +8050,7 @@ caso('613.1f', "Tishana's Tidebinder: anulada a habilidade de uma criatura, ela 
   M.mover(e, T.id, 'cemiterio');
   ok(M.temKw(e, S, 'voar') && M.atvDe(e, L).length > 0, 'a Tidebinder saiu: volta tudo');
   const f = cena({ campo: [[0, "Tishana's Tidebinder"], [1, 'Grizzly Bears']] }), T2 = objN(f, 0, "Tishana's Tidebinder");
-  const h3 = { id: f.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++f.ts, hab: { fonte: 999, fonteTs: 0, k: 0, fx: [], alvos: [] }, marc: {} }; f.objs[h3.id] = h3; f.pilha.push(h3.id);
+  const h3 = { id: f.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++f.ts, hab: { fonte: 999, fonteTs: 0, k: 0, fx: [], alvos: [] }, marc: {} } as Partial<Obj> as Obj; f.objs[h3.id] = h3; f.pilha.push(h3.id);
   M.executar(f, M.carta("Tishana's Tidebinder").gat[0].fx[0], { ...cx, este: T2.id, alvos: [[{ o: h3.id, ts: h3.ts }]] }, null);
   igual(f.pilha.length, 0, 'fonte fora do campo: só anula');
 });
@@ -8053,14 +8059,14 @@ caso('707.10', 'Weaver of Harmony: copia habilidade ativada/desencadeada SUA de 
   const W = M.carta('Weaver of Harmony').atv[0]; ok(M.fxSuportado(W.fx) && W.alvos.every(M.alvoSuportado), 'aceita');
   const e = cena({ campo: [[0, 'Weaver of Harmony'], [0, 'Forest'], [0, 'Weaver of Harmony'], [0, 'Grizzly Bears'], [1, 'Weaver of Harmony']] });
   const ws = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Weaver of Harmony'), Wa = ws.find(o => o.ctrl === 0), Wb = ws.filter(o => o.ctrl === 0)[1], Wo = ws.find(o => o.ctrl === 1);
-  const hab = (F, ctrl) => { const h = { id: e.prox++, n: F.n, dono: ctrl, ctrl, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, pil: { ctrl, alvos: [], x: 0, lki: { este: M.lkiDe(e, F) } }, marc: {} }; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
-  const hE = hab(Wb, 0), hC = hab(objN(e, 0, 'Grizzly Bears'), 0), hO = hab(Wo, 1);
-  const pos = M.alvosPossiveis(e, W.alvos[0], { voce: 0, este: Wa.id }).map(a => a.o);
+  const hab = (F: Obj, ctrl: number) => { const h = { id: e.prox++, n: F.n, dono: ctrl, ctrl, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, pil: { ctrl, alvos: [], x: 0, lki: { este: M.lkiDe(e, F) } }, marc: {} } as Partial<Obj> as Obj; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
+  const hE = hab(Wb, 0), hC = hab(objN(e, 0, 'Grizzly Bears'), 0), hO = hab(Wo!, 1);
+  const pos = M.alvosPossiveis(e, W.alvos[0], { voce: 0, este: Wa!.id }).map(a => a.o);
   igual(pos, [hE.id], 'só a minha de fonte encantamento');
   M.mover(e, Wb.id, 'cemiterio');
-  igual(M.alvosPossiveis(e, W.alvos[0], { voce: 0, este: Wa.id }).map(a => a.o), [hE.id], 'a fonte saiu do campo: vale o que ela era');
+  igual(M.alvosPossiveis(e, W.alvos[0], { voce: 0, este: Wa!.id }).map(a => a.o), [hE.id], 'a fonte saiu do campo: vale o que ela era');
   e.pilha = [hE.id];
-  M.executar(e, W.fx[0], { voce: 0, este: Wa.id, alvos: [[{ o: hE.id, ts: hE.ts }]], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+  M.executar(e, W.fx[0], { voce: 0, este: Wa!.id, alvos: [[{ o: hE.id, ts: hE.ts }]], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
   igual(e.pilha.length, 2, 'cópia na pilha');
   const c = e.objs[e.pilha[1]];
   ok(c.copia && c.hab && c.hab.fonte === Wb.id && c.pil.ctrl === 0, 'cópia: habilidade, mesma fonte, minha');
@@ -8072,14 +8078,14 @@ caso('707.10', 'Weaver of Harmony: copia habilidade ativada/desencadeada SUA de 
 });
 
 caso('613.1f', "Poppet Factory: as fichas de criatura suas perdem todas as habilidades (voar da ficha) e são 3/3; a criatura que não é ficha e a ficha do oponente, não; a estática dada por quem entrou depois vale (613.7a)", () => {
-  const F = M.carta('Poppet Stitcher').faces[0]; ok(F.est.every(s => M.estContOk(s) || s.modo === 'ptDefinido'), 'aceita');
+  const F = M.carta('Poppet Stitcher').faces[0]; ok(F.est.every((s: Estatica) => M.estContOk(s) || s.modo === 'ptDefinido'), 'aceita');
   const e = cena({ campo: [[0, 'Poppet Stitcher', { obj: { face: 0 } }], [0, 'Serra Angel']] });
   e.vCamada = (e.vCamada || 0) + 1;
   M.criarFichas(e, 0, { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] }, 1);
   M.criarFichas(e, 1, { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] }, 1); e.pend = [];
   const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha), meu = fs.find(o => o.ctrl === 0), dele = fs.find(o => o.ctrl === 1);
-  ok(!M.temKw(e, meu, 'voar'), 'a minha ficha perde voar'); igual([M.poder(e, meu), M.resistencia(e, meu)], [3, 3], 'base 3/3');
-  ok(M.temKw(e, dele, 'voar'), 'a do oponente voa');
+  ok(!M.temKw(e, meu!, 'voar'), 'a minha ficha perde voar'); igual([M.poder(e, meu!), M.resistencia(e, meu!)], [3, 3], 'base 3/3');
+  ok(M.temKw(e, dele!, 'voar'), 'a do oponente voa');
   ok(M.temKw(e, objN(e, 0, 'Serra Angel'), 'voar'), 'não ficha: voa');
   ok(M.perdeTs(e, meu) > 0 && !M.perdeTs(e, objN(e, 0, 'Serra Angel')), 'perdeTs');
 });
@@ -8101,13 +8107,13 @@ caso('702.52b', 'dragar: com menos de N cartas no grimório não dá; carta com 
   const J = e.jogs[0];
   J.zonas.grimorio.splice(0, J.zonas.grimorio.length - 2);          // sobram 2 < 3
   const vistos: any[] = [];
-  const ask = (j, tipo, ops) => { vistos.push(ops.map(o => o.a)); return ops[0]; };
+  const ask = (j: number, tipo: string, ops: Opcao[]) => { vistos.push(ops.map((o: Opcao) => o.a)); return ops[0]; };
   igual(M.planoCompra(e, 0, 1, ask), [null], 'só compra');
   igual(vistos.length, 0, 'uma opção: não pergunta');
   const e2 = cena({ campo: [[0, 'Life from the Loam', { zona: 'cemiterio' }]] }), J2 = e2.jogs[0];
   const g = J2.zonas.grimorio; e2.objs[g[g.length - 2]].n = 'Life from the Loam';   // a 2ª do topo também draga
   const ops2: any[] = [];
-  const pl = M.planoCompra(e2, 0, 2, (j, tipo, ops) => { ops2.push(ops.filter(o => o.a === 'dragar').map(o => o.id)); return ops.find(o => o.a === 'dragar') || ops[0]; });
+  const pl = M.planoCompra(e2, 0, 2, (j: number, tipo: string, ops: Opcao[]) => { ops2.push(ops.filter((o: Opcao) => o.a === 'dragar').map((o: Opcao) => o.id)); return ops.find((o: Opcao) => o.a === 'dragar') || ops[0]; });
   igual(ops2.length, 2, 'pergunta nas duas compras');
   ok(ops2[1].includes(g[g.length - 2]), 'a moída na 1ª é opção na 2ª');
   M.comprar(e2, 0, 2, { plano: pl });
@@ -8115,12 +8121,12 @@ caso('702.52b', 'dragar: com menos de N cartas no grimório não dá; carta com 
 });
 
 caso('702.103', "Indebted Spirit: concessão {2}{W} vira Aura na Grizzly Bears (+1/+1 e pós-vida); a encantada sai e o Spirit volta a ser criatura (702.103f); alvo ilegal ao resolver entra como criatura (702.103e)", () => {
-  ok(M.carta('Indebted Spirit').est.every(s => M.estContOk(s)), 'estática aceita');
+  ok(M.carta('Indebted Spirit').est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
   const mesa = () => cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, 'Indebted Spirit']] });
-  const concede = (e, alvo) => {                     // conjura com concessão e para com a mágica na pilha
+  const concede = (e: EstadoTeste, alvo: Obj) => {                     // conjura com concessão e para com a mágica na pilha
     M.avancar(e); conj(e, 'Indebted Spirit');
     respE(e, o => o.a === 'opcao' && o.v.concessao);
-    M.responder(e, e.perg.ops.findIndex(o => o.o === alvo.id), x => x.pilha.length > 0);
+    M.responder(e, e.perg.ops.findIndex((o: Opcao) => o.o === alvo.id), x => x.pilha.length > 0);
   };
   const e = mesa(), ursos = objN(e, 0, 'Grizzly Bears');
   concede(e, ursos);
@@ -8176,7 +8182,7 @@ caso('702.62a', "suspender: a criatura conjurada pelo último marcador tem ímpe
   c.kw = [...(kw0 || []), { k: 'suspender', n: 1, custo: { g: 1 } }];
   try {
     const e = cena({ campo: [[0, 'Grizzly Bears', { zona: 'exilio' }]] }); e.pend = [];
-    const gb = e.objs[e.jogs[0].zonas.exilio.find(id => e.objs[id].n === 'Grizzly Bears')]; gb.suspensa = true; gb.marc.time = 1;
+    const gb = e.objs[e.jogs[0].zonas.exilio.find(id => e.objs[id].n === 'Grizzly Bears')!]; gb.suspensa = true; gb.marc.time = 1;
     for (let t = 2; t <= 8 && gb.zona !== 'campo'; t++) ateTurno(e, t);
     igual(gb.zona, 'campo', 'tirou o último marcador: conjurou e entrou');
     ok(M.temKw(e, gb, 'pressa'), 'com ímpeto');
@@ -8208,7 +8214,7 @@ caso('702.62c', 'suspender de criatura: conjurada ao tirar o último marcador ga
       const e = cena({ campo: terras(1, 'Forest'), mao: [[0, nm]] }); e.pend = [];
       const c = e.jogs[0].zonas.mao[0];
       M.avancar(e); respE(e, o => o.a === 'suspender' && o.id === c);
-      e.turno.n = 3; e.turno.ativo = 1; e.turno.passo = 'final'; e.turno.prio = null; e.perg = null;
+      e.turno.n = 3; e.turno.ativo = 1; e.turno.passo = 'final'; e.turno.prio = null; (e as Estado).perg = null;
       ateTurno(e, 4, 'manutencao');
       M.avancar(e); let g = 0;
       while (e.perg && e.perg.tipo !== 'jogar' && g++ < 50) M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex(o => o.a === 'passar') : 0);
@@ -8228,7 +8234,7 @@ caso('613.1f', "Tishana's Tidebinder: anulada a habilidade de uma criatura, ela 
   const T = objN(e, 0, "Tishana's Tidebinder"), S = objN(e, 1, 'Serra Angel'), L = objN(e, 1, 'Llanowar Elves');
   const cx: any = { voce: 0, este: T.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
   M.executar(e, { op: 'modificar', em: 'este', kw: [{ k: 'atropelar' }], dura: 'fimDoTurno' }, { ...cx, voce: 1, este: S.id }, null);   // antes: some
-  const hab = (F) => { const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} }; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
+  const hab = (F: Obj) => { const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
   const h = hab(S);
   M.executar(e, M.carta("Tishana's Tidebinder").gat[0].fx[0], { ...cx, alvos: [[{ o: h.id, ts: h.ts }]] }, null);
   igual(e.pilha.length, 0, 'anulada');
@@ -8242,20 +8248,20 @@ caso('613.1f', "Tishana's Tidebinder: anulada a habilidade de uma criatura, ela 
   M.mover(e, T.id, 'cemiterio');
   ok(M.temKw(e, S, 'voar') && M.atvDe(e, L).length > 0, 'a Tidebinder saiu: volta tudo');
   const f = cena({ campo: [[0, "Tishana's Tidebinder"], [1, 'Grizzly Bears']] }), T2 = objN(f, 0, "Tishana's Tidebinder");
-  const h3 = { id: f.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++f.ts, hab: { fonte: 999, fonteTs: 0, k: 0, fx: [], alvos: [] }, marc: {} }; f.objs[h3.id] = h3; f.pilha.push(h3.id);
+  const h3 = { id: f.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++f.ts, hab: { fonte: 999, fonteTs: 0, k: 0, fx: [], alvos: [] }, marc: {} } as Partial<Obj> as Obj; f.objs[h3.id] = h3; f.pilha.push(h3.id);
   M.executar(f, M.carta("Tishana's Tidebinder").gat[0].fx[0], { ...cx, este: T2.id, alvos: [[{ o: h3.id, ts: h3.ts }]] }, null);
   igual(f.pilha.length, 0, 'fonte fora do campo: só anula');
 });
 
 caso('613.1f', "Poppet Factory: as fichas de criatura suas perdem todas as habilidades (voar da ficha) e são 3/3; a criatura que não é ficha e a ficha do oponente, não; a estática dada por quem entrou depois vale (613.7a)", () => {
-  const F = M.carta('Poppet Stitcher').faces[0]; ok(F.est.every(s => M.estContOk(s) || s.modo === 'ptDefinido'), 'aceita');
+  const F = M.carta('Poppet Stitcher').faces[0]; ok(F.est.every((s: Estatica) => M.estContOk(s) || s.modo === 'ptDefinido'), 'aceita');
   const e = cena({ campo: [[0, 'Poppet Stitcher', { obj: { face: 0 } }], [0, 'Serra Angel']] });
   e.vCamada = (e.vCamada || 0) + 1;
   M.criarFichas(e, 0, { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] }, 1);
   M.criarFichas(e, 1, { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] }, 1); e.pend = [];
   const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha), meu = fs.find(o => o.ctrl === 0), dele = fs.find(o => o.ctrl === 1);
-  ok(!M.temKw(e, meu, 'voar'), 'a minha ficha perde voar'); igual([M.poder(e, meu), M.resistencia(e, meu)], [3, 3], 'base 3/3');
-  ok(M.temKw(e, dele, 'voar'), 'a do oponente voa');
+  ok(!M.temKw(e, meu!, 'voar'), 'a minha ficha perde voar'); igual([M.poder(e, meu!), M.resistencia(e, meu!)], [3, 3], 'base 3/3');
+  ok(M.temKw(e, dele!, 'voar'), 'a do oponente voa');
   ok(M.temKw(e, objN(e, 0, 'Serra Angel'), 'voar'), 'não ficha: voa');
   ok(M.perdeTs(e, meu) > 0 && !M.perdeTs(e, objN(e, 0, 'Serra Angel')), 'perdeTs');
 });
@@ -8305,7 +8311,7 @@ caso('709.5e', "Room: destrancar só com pilha vazia na principal do próprio tu
   const f = cena({ campo: terras(8, 'Swamp'), mao: [[0, 'Funeral Room']] }); f.pend = [];
   const g = f.jogs[0].zonas.grimorio, gid = g[0]; f.objs[gid].n = 'Grizzly Bears'; M.mover(f, gid, 'cemiterio');
   M.avancar(f); respE(f, op => op.a === 'conjurar' && op.face === 0); resolveCom(f);
-  const r = f.objs[f.campo.find(id => f.objs[id].n === 'Funeral Room')];
+  const r = f.objs[f.campo.find(id => f.objs[id].n === 'Funeral Room')!];
   igual([r.portas.e, r.portas.d], [false, true], 'entrou com a direita');
   ok(noCampo(f).includes('Grizzly Bears'), 'entrar destrancada também é destrancar');
 });
@@ -8324,7 +8330,7 @@ caso('406.3', "Lobelia: exila o topo de cada oponente virado para baixo (faceBai
 });
 
 caso('508.1c', "Master of Cruelties: só pode atacar sozinha (506.5); atacou um jogador e não foi bloqueada (509.3g) → a vida dele vira 1 (119.5) e ela não causa dano de combate", () => {
-  const M0 = M.carta('Master of Cruelties'); ok(M0.gat.every(g => M.gatOk(g)), 'gatilho aceito');
+  const M0 = M.carta('Master of Cruelties'); ok(M0.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilho aceito');
   {
     const e = combate([[0, 'Master of Cruelties'], [0, 'Grizzly Bears']]);
     ate(e, 'atacar');
@@ -8354,7 +8360,7 @@ caso('506.4', "Illusionist's Gambit: só nos bloqueadores do turno de um oponent
   ok(!M.podeConjurar(e, 0, gb), 'no meu turno, não');
   e.turno.ativo = 1; e.turno.passo = 'principal1'; e.turno.feito = true;
   ate(e, 'atacar'); igual(e.perg.j, 1);
-  const noDano = x => x.turno.passo === 'dano';
+  const noDano = (x: Estado) => x.turno.passo === 'dano';
   atacaCom(e, u, { jog: 0 }); M.responder(e, e.perg.ops.findIndex(o => o.a === 'atacar' && o.id === h.id && o.jog === 0), noDano);   // a última: o núcleo fecha sozinho
   let g = 0;   // sem bloqueador possível o núcleo fecha a declaração sozinho; passa até a minha prioridade nos bloqueadores
   while (!(e.perg && e.perg.j === 0 && e.perg.tipo === 'acao' && e.turno.passo === 'bloqueadores')) { ok(e.perg && e.perg.tipo === 'acao' && !noDano(e) && ++g < 50, 'pergunta inesperada'); M.responder(e, e.perg.ops.findIndex(o => o.a === 'passar'), noDano); }
@@ -8365,7 +8371,7 @@ caso('506.4', "Illusionist's Gambit: só nos bloqueadores do turno de um oponent
   ate(e, 'atacar'); igual([e.perg.j, e.turno.n], [1, 2], 'combate extra no mesmo turno');
   ok(!e.perg.ops.some(o => o.a === 'pronto'), 'tem que atacar');
   ok(e.perg.ops.filter(o => o.a === 'atacar').every(o => o.jog === 2), 'só o outro jogador');
-  atacaCom(e, u, { jog: 2 }); if (e.perg && e.perg.tipo === 'atacar') atacaCom(e, h, { jog: 2 });   // a última opção o núcleo escolhe sozinho
+  atacaCom(e, u, { jog: 2 }); if (e.perg && (e.perg.tipo as string) === 'atacar') atacaCom(e, h, { jog: 2 });   // a última opção o núcleo escolhe sozinho
   ateFimCombate(e);
   igual([e.jogs[0].vida, e.jogs[2].vida], [40, 35], 'o 3º jogador leva 5');
 });
@@ -8382,18 +8388,18 @@ caso('702.56a', "Hatchery Sliver: replicar {1}{G} pago 2 vezes → 2 cópias (fi
   const ms = e.por(0, 'Muscle Sliver', { zona: 'mao' }), gb = e.por(0, 'Grizzly Bears', { zona: 'mao' });
   igual(M.replicarDe(e, 0, ms), { g: 1, p: ['G'] }, 'Muscle Sliver ganha replicar {1}{G} (o custo dela)');
   igual(M.replicarDe(e, 0, gb), null, 'Grizzly Bears não é Sliver');
-  M.mover(e, H.id, 'cemiterio');
+  M.mover(e, H!.id, 'cemiterio');
   ok(hs.filter(o => o.ficha).length && M.replicarDe(e, 0, ms) !== null, 'as fichas (cópias) também dão');
 });
 
 caso('117.3', "Springheart Nantuko: concedida, terreno entra → pode pagar {1}{G} e criar cópia da encantada; sem pagar (ou solta) → Inseto 1/1", () => {
-  const mesa = (n) => cena({ campo: [...enche(n, 'Forest').map(x => [0, x]), [0, 'Grizzly Bears']], mao: [[0, 'Springheart Nantuko']] });
+  const mesa = (n: number) => cena({ campo: [...enche(n, 'Forest').map(x => [0, x]), [0, 'Grizzly Bears']], mao: [[0, 'Springheart Nantuko']] });
   const ag = M.agenteBasico();
-  const concede = e => { M.avancar(e); conj(e, 'Springheart Nantuko'); respE(e, o => o.a === 'opcao' && o.v.concessao);
-    if (e.perg && e.perg.tipo === 'concessao') M.responder(e, e.perg.ops.findIndex(o => o.o === objN(e, 0, 'Grizzly Bears').id), x => x.pilha.length > 0);
+  const concede = (e: EstadoTeste) => { M.avancar(e); conj(e, 'Springheart Nantuko'); respE(e, o => o.a === 'opcao' && o.v.concessao);
+    if (e.perg && e.perg.tipo === 'concessao') M.responder(e, e.perg.ops.findIndex((o: Opcao) => o.o === objN(e, 0, 'Grizzly Bears').id), x => x.pilha.length > 0);
     resolvePilha(e); ok(M.anexadoA(e, objN(e, 0, 'Springheart Nantuko')) === objN(e, 0, 'Grizzly Bears'), 'concedida na Grizzly Bears'); };
-  const terreno = e => { e.por(0, 'Forest'); M.avancar(e); resolveCom(e, p => p.tipo === 'aMenosQuePagar' ? ag(e, p) : -1); };
-  const conta = (e, n) => e.campo.map(id => e.objs[id]).filter(o => o.n === n || o.n === n + ' Token').length;
+  const terreno = (e: EstadoTeste) => { e.por(0, 'Forest'); M.avancar(e); resolveCom(e, p => p.tipo === 'aMenosQuePagar' ? ag(e, p) : -1); };
+  const conta = (e: Estado, n: string) => e.campo.map((id: number) => e.objs[id]).filter(o => o.n === n || o.n === n + ' Token').length;
   ok(M.gatOk(M.carta('Springheart Nantuko').gat[0]), 'gatilho aceito (pagando + copiaDe equipada)');
   const e = mesa(4); concede(e);   // 2 dos 4 Forest ficam (o novo entra desvirado)
   terreno(e);
@@ -8422,7 +8428,7 @@ caso('702.37', "Grim Haruspex: metamorfose — da mão por {3} virada para baixo
   igual([M.poder(e, h), M.resistencia(e, h), d.n, (d.sub || []).length, d.vm, d.cores], [2, 2, '', 0, 0, ''], '2/2 sem nome, subtipo, custo nem cor');
   ok(!M.bate(e, h, { nome: 'Grim Haruspex' }, { voce: 0 }), 'não tem o nome');
   const u1 = e.campo.find(id => e.objs[id].n === 'Grizzly Bears');
-  M.mover(e, u1, 'cemiterio');
+  M.mover(e, u1!, 'cemiterio');
   ok(!e.pend.some(p => p.fonte === h.id), 'virada: sem a habilidade, não dispara');
   ok(!M.podeVirarParaCima(e, 1, h), 'o oponente não desvira');
   e.por(0, 'Swamp');
@@ -8432,7 +8438,7 @@ caso('702.37', "Grim Haruspex: metamorfose — da mão por {3} virada para baixo
   ok(!h.faceBaixo && h.ts === ts && e.pilha.length === pil, 'para cima, mesmo objeto, sem usar a pilha');
   igual([M.poder(e, h), M.resistencia(e, h)], [3, 2], 'agora é a Grim Haruspex 3/2');
   e.pend = [];
-  M.mover(e, e.campo.find(id => e.objs[id].n === 'Grizzly Bears'), 'cemiterio');
+  M.mover(e, e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!, 'cemiterio');
   ok(e.pend.some(p => p.fonte === h.id), 'para cima: a outra que morre faz comprar');
   const f = cena({ campo: terras(3, 'Island'), mao: [[0, 'Grim Haruspex']] }); M.avancar(f);
   respE(f, o => o.a === 'conjurar' && o.baixo); M.avancar(f, x => !x.pilha.length);
@@ -8444,9 +8450,9 @@ caso('702.37', "Grim Haruspex: metamorfose — da mão por {3} virada para baixo
 
 // ---------- escolhas do agente básico nas mecânicas novas (T43 mecânica: dragar, suspender, desaparecer, concessão,
 // custo para atacar/bloquear, replicar, More Than Meets the Eye, perder habilidades) ----------
-const escolha = e => { const p = e.perg; return p.ops[M.agenteBasico()(e, p)]; };
+const escolha = (e: EstadoTeste) => { const p = e.perg; return p.ops[M.agenteBasico()(e, p)]; };
 caso('702.52a', 'agente: draga o Life from the Loam com 2+ terrenos no cemitério; grimório curto (sobrariam < 10) ou sem terreno para voltar, compra', () => {
-  const mk = (terrasCem, grim) => { const e = cena({ passo: 'manutencao', grimorio: grim, campo: [[0, 'Life from the Loam', { zona: 'cemiterio' }], ...Array.from({ length: terrasCem }, () => [0, 'Forest', { zona: 'cemiterio' }])] }); ate(e, 'dragar'); return e; };
+  const mk = (terrasCem: number, grim: number) => { const e = cena({ passo: 'manutencao', grimorio: grim, campo: [[0, 'Life from the Loam', { zona: 'cemiterio' }], ...Array.from({ length: terrasCem }, () => [0, 'Forest', { zona: 'cemiterio' }])] }); ate(e, 'dragar'); return e; };
   igual(escolha(mk(2, 30)).a, 'dragar', '2 terrenos no cemitério, grimório cheio: draga');
   igual(escolha(mk(2, 12)).a, 'comprar', 'grimório 12: moer 3 deixa 9, compra');
   igual(escolha(mk(0, 30)).a, 'comprar', 'sem terreno no cemitério: o Loam não faz nada, compra');
@@ -8469,14 +8475,14 @@ caso('702.63a', 'agente: Dreamtide Whale (desaparecer) é conjurada como criatur
   const w = objN(e, 0, 'Dreamtide Whale'); ok(w && w.marc.time === 2, 'entrou com 2 de tempo');
 });
 caso('702.103', 'agente: concessão só com criatura minha de poder 2+ (Grizzly Bears); com Llanowar Elves (1/1) ou só a do oponente, conjura normal', () => {
-  const mk = minha => { const e = cena({ campo: [...terras(3, 'Plains'), ...(minha ? [[0, minha]] : []), [1, 'Hill Giant']], mao: [[0, 'Indebted Spirit']] }); M.avancar(e); conj(e, 'Indebted Spirit'); return e; };
+  const mk = (minha: string | null) => { const e = cena({ campo: [...terras(3, 'Plains'), ...(minha ? [[0, minha]] : []), [1, 'Hill Giant']], mao: [[0, 'Indebted Spirit']] }); M.avancar(e); conj(e, 'Indebted Spirit'); return e; };
   const e = mk('Grizzly Bears'); igual(e.perg.tipo, 'opcao'); ok(escolha(e).v.concessao, 'Bears: concede');
   respE(e, o => o.a === 'opcao' && o.v.concessao); igual(e.objs[escolha(e).o].n, 'Grizzly Bears', 'na minha, não no Hill Giant');
   const f = mk('Llanowar Elves'); ok(!f.perg || f.perg.tipo !== 'opcao' || !escolha(f).v.concessao, 'Elves 1/1: normal (dois corpos valem mais)');
   const g = mk(null); ok(!g.perg || g.perg.tipo !== 'opcao' || !escolha(g).v.concessao, 'só criatura do oponente: normal');
 });
 caso('508.1h', 'agente: paga o Ghostly Prison com a mana que sobrou; não paga se a mana é a de uma mágica da mão para a principal 2 (salvo ataque letal)', () => {
-  const mk = n => { const e = cena({ campo: [[0, 'Mountain'], [1, 'Ghostly Prison'], [0, 'Grizzly Bears'], ...terras(n)] }); e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; }); return e; };
+  const mk = (n: number) => { const e = cena({ campo: [[0, 'Mountain'], [1, 'Ghostly Prison'], [0, 'Grizzly Bears'], ...terras(n)] }); e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; }); return e; };
   const e = mk(1); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
   igual(e.perg.tipo, 'custoCombate'); igual(escolha(e).a, 'pagar', 'sobra mana: paga');
   const f = mk(1); ate(f, 'atacar'); f.por(0, 'Hill Giant', { zona: 'mao' }); atacaCom(f, objN(f, 0, 'Grizzly Bears')); fecha(f, 'atacar');
@@ -8493,21 +8499,21 @@ caso('509.1d', 'agente: bloquear com taxa (Archangel of Tithes) — o defensor p
   igual(e.perg.tipo, 'custoCombate'); igual(escolha(e).a, 'pagar');
 });
 caso('702.56a', 'agente: replicar — paga quantas cópias a mana deixa (4 Forests: 1 cópia; 2 Forests: nenhuma)', () => {
-  const run = n => { const e = cena({ campo: enche(n, 'Forest').map(x => [0, x]), mao: [[0, 'Hatchery Sliver']] }); const ag = M.agenteBasico();
+  const run = (n: number) => { const e = cena({ campo: enche(n, 'Forest').map(x => [0, x]), mao: [[0, 'Hatchery Sliver']] }); const ag = M.agenteBasico();
     M.avancar(e); conj(e, 'Hatchery Sliver'); for (let i = 0; i < 20 && e.perg && e.perg.tipo !== 'acao'; i++) M.responder(e, ag(e, e.perg)); resolvePilha(e);
     return e.campo.filter(id => e.objs[id].n === 'Hatchery Sliver').length; };
   igual(run(4), 2, '4 terrenos: a carta + 1 cópia'); igual(run(2), 1, '2 terrenos: só a carta');
 });
 caso('702.162a', 'agente: Ratchet — com {2}{W} conjura pela frente; com só {1}{W}, convertida (a opção que fecha)', () => {
-  const run = n => { const e = cena({ campo: terras(n, 'Plains'), mao: [[0, 'Ratchet, Field Medic']] }); M.avancar(e); conj(e, 'Ratchet, Field Medic'); resolveCom(e); return objN(e, 0, 'Ratchet, Field Medic'); };
+  const run = (n: number) => { const e = cena({ campo: terras(n, 'Plains'), mao: [[0, 'Ratchet, Field Medic']] }); M.avancar(e); conj(e, 'Ratchet, Field Medic'); resolveCom(e); return objN(e, 0, 'Ratchet, Field Medic'); };
   const a = run(3); ok(a && a.face == null, '3 terrenos: frente');
   const b = run(2); ok(b && b.face === 0, '2 terrenos: convertida');
 });
 caso('613.1f', "agente: Tishana's Tidebinder mira a habilidade do oponente; a minha, não (\"up to one\": nenhuma)", () => {
   const g = M.carta("Tishana's Tidebinder").gat[0];
-  const mk = dono => {
+  const mk = (dono: number): [EstadoTeste, Obj] => {
     const e = cena({ campo: [[0, "Tishana's Tidebinder"], [dono, 'Llanowar Elves']] });
-    const h = { id: e.prox++, n: 'Llanowar Elves', dono, ctrl: dono, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[1], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} };
+    const h = { id: e.prox++, n: 'Llanowar Elves', dono, ctrl: dono, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[1], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj;
     e.objs[h.id] = h; e.pilha.push(h.id);
     const ops = [...M.alvosPossiveis(e, g.alvos[0], { voce: 0, este: e.campo[0] }).map(x => ({ a: 'alvo', ...x })), { a: 'pronto' }];
     e.perg = { tipo: 'alvo', j: 0, ops, ctx: { de: e.campo[0] } };
@@ -8517,15 +8523,15 @@ caso('613.1f', "agente: Tishana's Tidebinder mira a habilidade do oponente; a mi
   const [f] = mk(0); igual(escolha(f).a, 'pronto', 'só a minha: não anula');
 });
 caso('702.184a', 'agente: estação — na principal 2 vira a criatura de mais poder que sobrou (não a que vai atacar na principal 1)', () => {
-  const mk = passo => { const e = cena({ passo, campo: [[0, 'Uthros, Titanic Godcore'], [0, 'Hill Giant'], [0, 'Llanowar Elves']] }); e.pend = []; M.avancar(e); return e; };
-  const ehEst = (e, op) => op.a === 'ativar' && M.atvDe(e, e.objs[op.id])[op.k] && M.atvDe(e, e.objs[op.id])[op.k]._estacao;
+  const mk = (passo: string) => { const e = cena({ passo, campo: [[0, 'Uthros, Titanic Godcore'], [0, 'Hill Giant'], [0, 'Llanowar Elves']] }); e.pend = []; M.avancar(e); return e; };
+  const ehEst = (e: Estado, op: Opcao) => op.a === 'ativar' && M.atvDe(e, e.objs[op.id])[op.k] && M.atvDe(e, e.objs[op.id])[op.k]._estacao;
   const e = mk('principal1'); ok(!ehEst(e, escolha(e)), 'principal 1: não vira quem pode atacar');
   const f = mk('principal2'); ok(ehEst(f, escolha(f)), 'principal 2: estação');
   M.responder(f, M.agenteBasico()(f, f.perg)); for (let i = 0; i < 10 && f.perg && f.perg.tipo !== 'acao'; i++) M.responder(f, M.agenteBasico()(f, f.perg));
   resolveCom(f); igual(objN(f, 0, 'Uthros, Titanic Godcore').marc.charge, 3, 'virou o Hill Giant (poder 3), não o Elves');
 });
 caso('702.179', 'agente: velocidade 4 (Max speed) — a Howlsquad Heavy dá mana por Goblin e o agente conjura com ela; velocidade 3, não', () => {
-  const mk = vel => { const e = cena({ campo: [[0, 'Howlsquad Heavy'], [0, 'Goblin Guide'], [0, 'Goblin Guide']], mao: [[0, 'Lightning Bolt']] }); e.pend = []; e.jogs[0].vel = vel; M.avancar(e); return e; };
+  const mk = (vel: unknown) => { const e = cena({ campo: [[0, 'Howlsquad Heavy'], [0, 'Goblin Guide'], [0, 'Goblin Guide']], mao: [[0, 'Lightning Bolt']] }); e.pend = []; e.jogs[0].vel = vel; M.avancar(e); return e; };
   const e = mk(4); const op = escolha(e); igual([op.a, e.objs[op.id].n], ['conjurar', 'Lightning Bolt'], 'Max speed: conjura com a mana dos Goblins');
   ok(!opsDe(mk(3), 'conjurar').length, 'velocidade 3: sem mana');
 });
@@ -8537,7 +8543,7 @@ caso('702.95a', 'agente: soulbond pareia com a criatura mais forte (Hill Giant, 
 });
 caso('702.99a', 'agente: cifrar codifica na criatura que voa (Serra Angel), não na maior no chão', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Hill Giant'], [0, 'Serra Angel']], mao: [[0, 'Whispering Madness']] });
-  M.avancar(e); conj(e, 'Whispering Madness'); let qual = null;
+  M.avancar(e); conj(e, 'Whispering Madness'); let qual: string | null = null;
   resolveCom(e, p => { if (p.tipo !== 'cifrar') return -1; const k = M.agenteBasico()(e, p); qual = e.objs[p.ops[k].id] && e.objs[p.ops[k].id].n; return k; });
   igual(qual, 'Serra Angel');
 });
@@ -8552,18 +8558,18 @@ caso('707.10', 'agente: Weaver of Harmony copia a habilidade sua de fonte encant
   const W = M.carta('Weaver of Harmony').atv[0];
   const e = cena({ campo: [[0, 'Weaver of Harmony'], [0, 'Weaver of Harmony'], [1, 'Weaver of Harmony']] });
   const ws = e.campo.map(id => e.objs[id]);
-  const hab = (F, ctrl) => { const h = { id: e.prox++, n: F.n, dono: ctrl, ctrl, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, pil: { ctrl, alvos: [] }, marc: {} }; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
+  const hab = (F: Obj, ctrl: number) => { const h = { id: e.prox++, n: F.n, dono: ctrl, ctrl, zona: 'pilha', ts: ++e.ts, hab: { fonte: F.id, fonteTs: F.ts, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, pil: { ctrl, alvos: [] }, marc: {} } as Partial<Obj> as Obj; e.objs[h.id] = h; e.pilha.push(h.id); return h; };
   const hm = hab(ws[1], 0); hab(ws[2], 1);
   const ops = M.alvosPossiveis(e, W.alvos[0], { voce: 0, este: ws[0].id }).map(x => ({ a: 'alvo', ...x }));   // min 1: sem 'pronto'
   e.perg = { tipo: 'alvo', j: 0, ops, ctx: { de: ws[0].id } };
   igual(escolha(e).o, hm.id, 'copia a minha (a do oponente nem é opção)');
 });
 caso('709.5e', 'agente: Room — conjura primeiro a mágica da mão; destranca a outra porta com a mana que sobra; sem mana, não', () => {
-  const mk = n => { const e = cena({ campo: [...terras(n, 'Swamp'), [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); e.pend = []; const x = e.por(0, 'Funeral Room', { zona: 'mao' }); M.mover(e, x.id, 'campo'); M.avancar(e); return e; };
+  const mk = (n: number) => { const e = cena({ campo: [...terras(n, 'Swamp'), [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); e.pend = []; const x = e.por(0, 'Funeral Room', { zona: 'mao' }); M.mover(e, x.id, 'campo'); M.avancar(e); return e; };
   const e = mk(10); igual(escolha(e).a, 'conjurar', 'a mágica antes');
-  const f = mk(8); f.jogs[0].zonas.mao = []; f.perg = null; M.avancar(f);
+  const f = mk(8); f.jogs[0].zonas.mao = []; (f as Estado).perg = null; M.avancar(f);
   ok(opsDe(f, 'destrancar').length, 'pode destrancar'); igual(escolha(f).a, 'destrancar', 'sobrou mana: destranca');
-  const g = mk(0); g.jogs[0].zonas.mao = []; g.perg = null; M.avancar(g); ok(escolha(g).a !== 'destrancar', 'sem mana: não');
+  const g = mk(0); g.jogs[0].zonas.mao = []; (g as Estado).perg = null; M.avancar(g); ok(escolha(g).a !== 'destrancar', 'sem mana: não');
 });
 caso('702.37', 'agente: Grim Haruspex — com {B} conjura normal (não virada); virada no campo, desvira na principal com {B} sobrando', () => {
   const e = cena({ campo: terras(3, 'Swamp'), mao: [[0, 'Grim Haruspex']] }); M.avancar(e);
@@ -8571,11 +8577,11 @@ caso('702.37', 'agente: Grim Haruspex — com {B} conjura normal (não virada); 
   const f = cena({ campo: terras(3, 'Island'), mao: [[0, 'Grim Haruspex']] }); M.avancar(f);
   M.responder(f, f.perg.ops.findIndex(o => o.a === 'conjurar' && o.baixo), x => x.pilha.length > 0); M.avancar(f, x => !x.pilha.length);
   const h = objN(f, 0, 'Grim Haruspex'); ok(h.faceBaixo, 'virada');
-  f.por(0, 'Swamp'); f.perg = null; M.avancar(f);
+  f.por(0, 'Swamp'); (f as Estado).perg = null; M.avancar(f);
   const v = escolha(f); igual([v.a, v.id], ['virarParaCima', h.id], 'desvira');
   const g = cena({ campo: terras(3, 'Island'), mao: [[0, 'Grim Haruspex']] }); M.avancar(g);
   M.responder(g, g.perg.ops.findIndex(o => o.a === 'conjurar' && o.baixo), x => x.pilha.length > 0); M.avancar(g, x => !x.pilha.length);
-  g.perg = null; M.avancar(g); ok(!opsDe(g, 'virarParaCima').length && escolha(g).a !== 'virarParaCima', 'sem {B}: não desvira');
+  (g as Estado).perg = null; M.avancar(g); ok(!opsDe(g, 'virarParaCima').length && escolha(g).a !== 'virarParaCima', 'sem {B}: não desvira');
 });
 caso('701.3d', 'agente: Akiri não gasta {W} desanexando Equipamento à toa na própria principal; quando ativa, aceita o "se fizer" (sim)', () => {
   const e = cena({ campo: [[0, 'Akiri, Fearless Voyager'], [0, 'Grizzly Bears'], [0, "Hero's Blade"], [0, 'Plains']] });
@@ -8587,7 +8593,7 @@ caso('701.3d', 'agente: Akiri não gasta {W} desanexando Equipamento à toa na p
   igual(p.ops[M.agenteBasico()(e, p)].a, 'sim', 'desanexar: sim');
 });
 caso('104.4b', 'agente: laço falso — 600 fichas com Impact Tremors é finito: o agente resolve os gatilhos e o oponente morre (vitória, não empate); gatilho opcional que já disparou 500 vezes no turno, o agente para', () => {
-  const e = cena({ campo: [[0, 'Impact Tremors']] }); e.pend = []; e.perg = null;
+  const e = cena({ campo: [[0, 'Impact Tremors']] }); e.pend = []; (e as Estado).perg = null;
   const cx: any = { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: {} };
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 600, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' } }, cx, null);
   const ag = M.agenteBasico();
@@ -8642,10 +8648,10 @@ caso('120.3', "agente: dano em qualquer alvo vai na criatura do oponente que mor
 });
 
 caso('702.89a', "armadura de umbra (Bear/Lion/Snake Umbra): destruir ou dano letal na encantada destrói a Aura no lugar e tira o dano; vale contra semRegenerar; não vira; sem Aura, morre", () => {
-  for (const c of ['Bear Umbra', 'Lion Umbra', 'Snake Umbra']) ok(M.carta(c).kw.some(k => k.k === 'armaduraUmbra'), c);
+  for (const c of ['Bear Umbra', 'Lion Umbra', 'Snake Umbra']) ok(M.carta(c).kw.some((k: PalavraChave) => k.k === 'armaduraUmbra'), c);
   const e = cena({ campo: [[0, 'Grizzly Bears']] }); const gb = objN(e, 0, 'Grizzly Bears');
   const au = e.por(0, 'Snake Umbra', { obj: { anexo: { id: gb.id, ts: gb.ts } } });
-  const X = f => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
+  const X = (f: Efeito) => M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: gb.id }, () => ({ a: 'nao' }));
   gb.dano = 1; X({ op: 'destruir', em: 'este', semRegenerar: true });
   ok(gb.zona === 'campo' && !gb.virada && gb.dano === 0, 'fica, sem dano, desvirada');
   ok(au.zona === 'cemiterio', 'a Aura vai no lugar');
@@ -8658,11 +8664,11 @@ caso('702.89a', "armadura de umbra (Bear/Lion/Snake Umbra): destruir ou dano let
 });
 
 caso('305.7', "Blood Moon: terrenos não básicos viram Montanha (perdem os outros subtipos de terreno e o texto, só dão {R}); o básico não muda; sem a Blood Moon voltam", () => {
-  ok(M.carta('Blood Moon').est.every(s => M.estContOk(s)), 'aceita');
+  ok(M.carta('Blood Moon').est.every((s: Estatica) => M.estContOk(s)), 'aceita');
   const e = cena({ campo: [[0, 'Blood Moon'], [1, 'Overgrown Tomb'], [1, 'Command Tower'], [1, 'Forest']] });
   e.vCamada = (e.vCamada || 0) + 1;
   const ot = objN(e, 1, 'Overgrown Tomb'), ct = objN(e, 1, 'Command Tower'), fo = objN(e, 1, 'Forest');
-  const prod = o => M.atvDe(e, o).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort();
+  const prod = (o: Obj) => M.atvDe(e, o).filter(a => a.deMana).flatMap(a => a.fx[0].prod).sort();
   igual(M.dadoDe(e, ot).sub, ['Mountain'], 'Overgrown Tomb: só Mountain');
   ok(!M.dadoDe(e, ot).subst && !M.dadoDe(e, ot).est, 'perde o texto (entra virado/paga 2)');
   igual(prod(ot), ['R'], 'Overgrown Tomb dá R'); igual(prod(ct), ['R'], 'Command Tower dá R');
@@ -8673,7 +8679,7 @@ caso('305.7', "Blood Moon: terrenos não básicos viram Montanha (perdem os outr
 });
 
 caso('120.3', "Pain for All: o dano sai da criatura encantada (fonte 'equipada'): vínculo com a vida dela vale; 'sempre que a encantada leva dano' causa o mesmo tanto a cada oponente", () => {
-  const P = M.carta('Pain for All'); ok(P.gat.every(g => M.gatOk(g)), 'aceita');
+  const P = M.carta('Pain for All'); ok(P.gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ jogs: 3, campo: [[0, 'Vampire Nighthawk']] }); const vn = objN(e, 0, 'Vampire Nighthawk');
   const pa = e.por(0, 'Pain for All', { obj: { anexo: { id: vn.id, ts: vn.ts } } });
   const fontes: any[] = []; const ev0 = M.evento; M.evento = (x, ev) => { if (ev.ev === 'dano') fontes.push(ev.fonte); return ev0(x, ev); };
@@ -8688,7 +8694,7 @@ caso('120.3', "Pain for All: o dano sai da criatura encantada (fonte 'equipada')
 
 // ---------- T50 faltas (adepto-faltas, 30/11): as cartas que estavam com "falta" no banco ----------
 caso('119.3', "Knight of the Ebon Legion: \"if a player lost 4 or more life this turn\" conta você também (quem 'jogadores'), não só os oponentes", () => {
-  const K = M.carta('Knight of the Ebon Legion'); ok(K.gat.every(g => M.gatOk(g)), 'aceita');
+  const K = M.carta('Knight of the Ebon Legion'); ok(K.gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ jogs: 3, campo: [[0, 'Knight of the Ebon Legion']] }); const kn = objN(e, 0, 'Knight of the Ebon Legion');
   const se = K.gat[0].se, ctx = { voce: 0, este: kn.id };
   M.perderVida(e, 1, 3); M.perderVida(e, 2, 3); ok(!M.condicao(e, se, ctx), '3 e 3 nos oponentes: ninguém perdeu 4 (não soma)');
@@ -8698,7 +8704,7 @@ caso('119.3', "Knight of the Ebon Legion: \"if a player lost 4 or more life this
 });
 
 caso('614.1a', "Bloodletter of Aclazotz: no seu turno a perda de vida do oponente dobra (dano incluso, 120.3a, sem dobrar duas vezes); fora do seu turno, sua perda e vida paga não mudam", () => {
-  const B = M.carta('Bloodletter of Aclazotz'); ok(B.subst.every(s => M.substOk(s)), 'aceita');
+  const B = M.carta('Bloodletter of Aclazotz'); ok(B.subst.every((s: Subst) => M.substOk(s)), 'aceita');
   const e = cena({ jogs: 3, campo: [[0, 'Bloodletter of Aclazotz'], [0, 'Grizzly Bears']] });
   M.perderVida(e, 1, 3); igual(e.jogs[1].vida, 34, 'perder 3 vira 6');
   const gb = objN(e, 0, 'Grizzly Bears');
@@ -8719,9 +8725,9 @@ caso('115.1', "Pain for All: \"any other target\" — o alvo do gatilho de entra
 });
 
 caso('613.4c', "Thran Power Suit / Strong Back: +1/+1 (+2/+2) para cada Aura e Equipamento presos à criatura, contando a própria (anexadoA 'equipada')", () => {
-  for (const c of ['Thran Power Suit', 'Strong Back']) ok(M.carta(c).est.every(s => s.modo !== 'continuo' || M.estContOk(s)), c);
+  for (const c of ['Thran Power Suit', 'Strong Back']) ok(M.carta(c).est.every((s: Estatica) => s.modo !== 'continuo' || M.estContOk(s)), c);
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
-  const preso = o => ({ obj: { anexo: { id: o.id, ts: o.ts } } });
+  const preso = (o: Obj) => ({ obj: { anexo: { id: o.id, ts: o.ts } } });
   e.por(0, 'Thran Power Suit', preso(gb)); e.vCamada = (e.vCamada || 0) + 1;
   igual([M.poder(e, gb), M.resistencia(e, gb)], [3, 3], 'só o Suit: +1/+1');
   e.por(0, 'Bear Umbra', preso(gb)); e.vCamada++;
@@ -8741,7 +8747,7 @@ caso('601.2f', "Strong Back: só as habilidades de EQUIPAR que miram a encantada
 });
 
 caso('613.1f', "Rune of Might/Speed: encantando um Equipamento, a criatura equipada por ele ganha +1/+1 e atropelar (+1/+0 e pressa); encantando criatura, ela mesma; o Equipamento solto não dá nada", () => {
-  for (const c of ['Rune of Might', 'Rune of Speed']) ok(M.carta(c).est.every(s => M.estContOk(s)), c);
+  for (const c of ['Rune of Might', 'Rune of Speed']) ok(M.carta(c).est.every((s: Estatica) => M.estContOk(s)), c);
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
   const eq = e.por(0, 'Thran Power Suit', { obj: { anexo: { id: gb.id, ts: gb.ts } } });
   e.por(0, 'Rune of Might', { obj: { anexo: { id: eq.id, ts: eq.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
@@ -8754,7 +8760,7 @@ caso('613.1f', "Rune of Might/Speed: encantando um Equipamento, a criatura equip
 });
 
 caso('702.7b', "Sting, the Glinting Dagger: a equipada tem iniciativa só enquanto bloqueia ou é bloqueada por um Goblin ou Orc (filtro combateCom)", () => {
-  ok(M.carta('Sting, the Glinting Dagger').est.every(s => M.estContOk(s)), 'aceita');
+  ok(M.carta('Sting, the Glinting Dagger').est.every((s: Estatica) => M.estContOk(s)), 'aceita');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Goblin Guide'], [1, 'Hill Giant']] });
   const gb = objN(e, 0, 'Grizzly Bears'), gp = objN(e, 1, 'Goblin Guide'), hg = objN(e, 1, 'Hill Giant');
   e.por(0, 'Sting, the Glinting Dagger', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
@@ -8777,7 +8783,7 @@ caso('302.6', "Thousand-Year Elixir: suas criaturas com enjoo usam {T} nas habil
 });
 
 caso('609.4b', "Grenzo, Havoc Raiser: a carta exilada do oponente pode ser conjurada gastando mana como se fosse de qualquer cor (permissão jogar com qualquerCor)", () => {
-  const G = M.carta('Grenzo, Havoc Raiser'); ok(G.gat.every(g => M.gatOk(g)), 'aceita');
+  const G = M.carta('Grenzo, Havoc Raiser'); ok(G.gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ campo: [[0, 'Mountain']] });
   const ll = e.por(1, 'Llanowar Elves', { zona: 'exilio' });
   e.permJogar = [{ j: 0, id: ll.id, ts: ll.ts, gratis: false, soConjurar: false, fim: 'turno', qualquerCor: true }];
@@ -8852,20 +8858,20 @@ caso('702.170', "tramar (plot; Demonic Ruckus): na sua principal paga o custo e 
 });
 
 caso('303.4f', "Storm Herald: devolve Auras do cemitério ao campo presas a criaturas suas (não mira; só o que o encantar permite); no seu próximo final são exiladas; se fossem sair antes, vão para o exílio", () => {
-  const H = M.carta('Storm Herald'); ok(H.gat.every(g => M.gatOk(g)), 'aceita');
+  const H = M.carta('Storm Herald'); ok(H.gat.every((g: Gatilho) => M.gatOk(g)), 'aceita');
   const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Storm Herald']] }); const gb = objN(e, 0, 'Grizzly Bears'), sh = objN(e, 0, 'Storm Herald');
   for (const n of ['Bear Umbra', 'Rune of Might', 'Lightning Bolt']) e.por(0, n, { zona: 'cemiterio' });
-  const ask = (j, tipo, ops) => ops.find(o => o.a !== 'nenhum') || ops[0];
-  const ask2 = (j, tipo, ops) => tipo === 'um' ? (ops.find(o => o.id === gb.id) || ops[0]) : ask(j, tipo, ops);
+  const ask = (j: number, tipo: string, ops: Opcao[]) => ops.find((o: Opcao) => o.a !== 'nenhum') || ops[0];
+  const ask2 = (j: number, tipo: string, ops: Opcao[]) => tipo === 'um' ? (ops.find((o: Opcao) => o.id === gb.id) || ops[0]) : ask(j, tipo, ops);
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: sh.id };
   for (const f of H.gat[0].fx) M.executar(e, f, ctx, ask2);
-  const bu = e.objs[e.campo.find(id => e.objs[id].n === 'Bear Umbra')], ru = e.objs[e.campo.find(id => e.objs[id].n === 'Rune of Might')];
+  const bu = e.objs[e.campo.find(id => e.objs[id].n === 'Bear Umbra')!], ru = e.objs[e.campo.find(id => e.objs[id].n === 'Rune of Might')!];
   ok(bu && ru, 'as duas Auras no campo'); ok(naZona(e, 0, 'cemiterio').includes('Lightning Bolt'), 'o Bolt fica');
   igual([bu.anexo.id, !!bu.concedida, bu.ctrl], [gb.id, false, 0], 'Umbra presa a uma criatura sua');
   ok(M.anexadoA(e, ru) && M.anexadoA(e, ru).ctrl === 0, 'Rune numa criatura sua');
   igual(M.poder(e, gb) >= 4, true, 'Bear Umbra vale');
   M.mover(e, bu.id, 'mao'); igual(bu.zona, 'exilio', 'ia para a mão: vai para o exílio');
-  igual((e.atras || []).length, 1, 'o gatilho atrasado ficou'); igual(e.atras[0].mem.movidos.length, 2, 'lembra as duas');
+  igual((e.atras || []).length, 1, 'o gatilho atrasado ficou'); igual(e.atras![0].mem.movidos.length, 2, 'lembra as duas');
 });
 
 // ---------- Platinum Angel / Darksteel Angel em qualquer situação (Felipe 01/12/2026: "funcionar independente do que
@@ -8894,7 +8900,7 @@ for (const A of ANJOS) caso('104.3e', `${A}: efeito "perde o jogo" (Angel of Des
   M.executar(f, { op: 'perderJogo', quem: 'voce' }, { ...ctxDe(f), voce: 0 }, () => 0); ok(!!f.jogs[0].saiu, 'sem o anjo');
 });
 for (const A of ANJOS) caso('104.2b', `${A}: Thassa's Oracle do oponente com grimório vazio não vence; sem o anjo, vence`, () => {
-  const fx = M.carta("Thassa's Oracle").gat[0].fx.find(f => f.op === 'ganharJogo');
+  const fx = M.carta("Thassa's Oracle").gat[0].fx.find((f: Efeito) => f.op === 'ganharJogo');
   for (const comAnjo of [true, false]) {
     const e = cena({ campo: [[1, "Thassa's Oracle"], ...(comAnjo ? [[0, A]] : [])] });
     e.jogs[1].zonas.grimorio.length = 0;
@@ -8940,7 +8946,7 @@ caso('613.1b', 'Wishclaw Talisman: busca, e um oponente à escolha de quem ativo
   const w = objN(e, 0, 'Wishclaw Talisman');
   ok(M.fxSuportado(M.carta('Wishclaw Talisman').atv[0].fx), 'o motor joga a habilidade');
   let viu: any = null;
-  M.executar(e, { op: 'ganharControle', em: 'este', quem: 'oponente' }, { ...ctxDe(e), este: w.id }, (j, tipo, ops) => { viu = [j, ops.map(o => o.jog)]; return ops[1]; });
+  M.executar(e, { op: 'ganharControle', em: 'este', quem: 'oponente' }, { ...ctxDe(e), este: w.id }, (j: number, tipo: string, ops: Opcao[]) => { viu = [j, ops.map(o => o.jog)]; return ops[1]; });
   igual(viu, [0, [1, 2]], 'quem ativou escolhe entre os oponentes');
   igual(w.ctrl, 2, 'o oponente escolhido controla');
   e.turno.passo = 'limpeza'; e.turno.feito = true; passarAte(e, 'principal1');
