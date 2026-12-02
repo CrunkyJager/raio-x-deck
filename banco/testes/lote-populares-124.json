@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-124",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 124",
+ "casos": [
+  {
+   "carta": "Memorial to Glory",
+   "situacao": "{3}{W}, {T}, sacrificar",
+   "espera": "duas fichas Soldado 1/1"
+  },
+  {
+   "carta": "Liliana, Untouched by Death",
+   "situacao": "+1 e moe um Zumbi",
+   "espera": "cada oponente perde 2 e você ganha 2"
+  },
+  {
+   "carta": "Liliana, Untouched by Death",
+   "situacao": "−3",
+   "espera": "pode conjurar Zumbis do cemitério neste turno"
+  },
+  {
+   "carta": "Karn Liberated",
+   "situacao": "+4",
+   "espera": "jogador alvo exila uma carta da mão"
+  },
+  {
+   "carta": "The Belligerent",
+   "situacao": "ataca",
+   "espera": "Tesouro e pode jogar do topo até o fim do turno"
+  },
+  {
+   "carta": "Basri Ket",
+   "situacao": "−2 e ataca com 2 não-fichas",
+   "espera": "2 Soldados virados e atacando"
+  },
+  {
+   "carta": "Leyline of Mutation",
+   "situacao": "conjura mágica",
+   "espera": "pode pagar {W}{U}{B}{R}{G} no lugar do custo"
+  },
+  {
+   "carta": "Huatli, the Sun's Heart",
+   "situacao": "−3 com criatura de resistência 6",
+   "espera": "ganha 6"
+  },
+  {
+   "carta": "Jackdaw",
+   "situacao": "dano de combate a jogador, descarta a mão, 4 artefatos",
+   "espera": "compra 4"
+  },
+  {
+   "carta": "Belt of Giant Strength",
+   "situacao": "equipada",
+   "espera": "P/R base 10/10"
+  },
+  {
+   "carta": "The Fair Basilica",
+   "situacao": "{1}{W}, {T}, sacrificar",
+   "espera": "compra 1"
+  }
+ ]
+}
