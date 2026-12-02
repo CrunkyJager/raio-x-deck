@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.106.0 — 01/12/2026 · Motor destrava 3 cartas (Utopia Sprawl, Forbidden Orchard, Mockingbird)
+Testes: tsc e check 0 erros · Vitest 857/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (erros 0). Cobertura do motor: 2138 → 2141 inteiras.
+- Utopia Sprawl: gatilho de mana com produção 'escolhida'.
+- Forbidden Orchard: gatilho de mana com alvo não é habilidade de mana (CR 605.5a) e vai à pilha. O pagamento de mana marca e.viraMana: virar à toa não dispara, e o Wild Growth não dispara duas vezes.
+- Mockingbird: o clone ao entrar aceita sub e kw (CR 707.9b); a contagem este/manaGasta passa a valer também no filtro.
+
 ## v0.105.0 — 01/12/2026 · T65 lotes 31–33: mais 30 cartas populares
 Testes: valida 2205 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 31: no banco 10 · motor joga 7 (Restoration Magic reescrita com escolhe.custoModos; falta Last March of the Ents: comprar.qtd com {o:'resist', junta:'maior'}).
