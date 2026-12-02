@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.107.0 — 01/12/2026 · T65 lotes 34–36: mais 30 cartas populares
+Testes: valida 2235 cartas 0 erros · check 0 erros · Vitest 886 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Com a v0.104.0, Ranger-Captain of Eos, Laboratory Maniac, Jace, Wielder of Mysteries e Mox Diamond passaram a contar.
+- Lote 34: no banco 10 · motor joga 9.
+- Lote 35: no banco 10 · motor joga 4 (The Darkness Crystal trava: substituição de morrer com emVez [exilar, ganharVida]; faltam Tezzeret, Ugin, Sakashima, Reality Chip, Not Dead After All).
+- Lote 36: no banco 10 · motor joga 8 (faltam Elesh Norn // Mother of Machines e Great Train Heist).
+- **T65 até aqui: no banco 360 · motor joga 274.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.106.0 — 01/12/2026 · Motor destrava 3 cartas (Utopia Sprawl, Forbidden Orchard, Mockingbird)
 Testes: tsc e check 0 erros · Vitest 857/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (erros 0). Cobertura do motor: 2138 → 2141 inteiras.
 - Utopia Sprawl: gatilho de mana com produção 'escolhida'.
