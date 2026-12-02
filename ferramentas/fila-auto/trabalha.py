@@ -6,7 +6,8 @@ do Apps Script, ou à mão). Este script pega o pedido mais antigo, acha as cart
 (conta do PC: Max no trabalho, Pro em casa) para escrevê-las em lotes, roda valida.py e os testes e faz commit
 num ramo `fila-auto`. Carta escrita aqui sai com rev.por = "fila-auto" (provisória até revisão).
 
-uso: python3 ferramentas/fila-auto/trabalha.py [--planilha] [--seco] [--teto N] [--lote N] [--repo CAMINHO] [--sem-push]
+uso: python3 ferramentas/fila-auto/trabalha.py [--firestore] [--planilha] [--seco] [--teto N] [--lote N] [--repo CAMINHO] [--sem-push]
+  --firestore antes, traz a main e transforma as faltas que a Mesa grava no Firestore (ferramentas/faltas.mjs) num pedido
   --planilha  antes, pega 1 pedido novo do web app (Apps Script em apps-script/)
   --seco   não chama o Claude nem faz commit: só mostra o que faria
   --teto   cartas por dia neste PC (padrão 300; casa/Pro: 50)
@@ -99,6 +100,32 @@ def busca_planilha():
         print('pedido novo da planilha:', r['id'])
 
 
+def atualiza(repo):
+    """o ramo da fila parte da main de hoje (senão escreve carta que já existe); False se não deu"""
+    lock = lambda: roda(['git', 'rev-parse', 'HEAD:package-lock.json'], repo)[1]
+    antes = lock()
+    roda(['git', 'fetch', '-q', 'origin'], repo)
+    r, saida = roda(['git', 'merge', '-q', '--no-edit', 'origin/main'], repo)
+    if r:
+        roda(['git', 'merge', '--abort'], repo); print('não juntei a main no ramo da fila:\n' + saida[-600:])
+    elif lock() != antes:
+        roda(['npm', 'ci', '--no-audit', '--no-fund'], repo, 900)
+    return not r
+
+
+def busca_firestore(repo):
+    """Felipe 02/12: a Mesa grava as cartas do deck fora do banco em faltas/<nome> (src/mesa/faltas.ts) → pedidos/firestore.txt"""
+    r, saida = roda(['node', 'ferramentas/faltas.mjs', '--json'], repo, 120)
+    if r:
+        print('Firestore fora do ar:', saida[-300:]); return
+    nomes = [x['nome'] for x in json.loads(saida.strip().splitlines()[-1])]
+    p = os.path.join(PED, 'firestore.txt')
+    if nomes:
+        open(p, 'w').write('\n'.join(nomes) + '\n'); print(f'Firestore: {len(nomes)} cartas pedidas pela Mesa')
+    elif os.path.exists(p):
+        os.remove(p)
+
+
 def avisa_planilha(arq, estado, n):
     if re.fullmatch(r'[0-9a-f]{8}\.txt', arq):
         try: web(acao='marcar', id=arq[:-4], estado=estado, cartas=n)
@@ -111,6 +138,10 @@ def main():
     repo = os.path.abspath(arg('--repo', os.path.join(AQUI, '..', '..')))
     for d in (PED, FEITOS):
         os.makedirs(d, exist_ok=True)
+    if '--firestore' in sys.argv:
+        if not seco and not atualiza(repo):
+            return 1
+        busca_firestore(repo)
     if '--planilha' in sys.argv and not seco:
         busca_planilha()
     pedidos = sorted((os.path.getmtime(os.path.join(PED, f)), f) for f in os.listdir(PED) if f.endswith('.txt'))
