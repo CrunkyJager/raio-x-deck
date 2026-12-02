@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-93",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 93",
+ "casos": [
+  {
+   "carta": "Jeskai Ascendancy",
+   "situacao": "conjura uma mágica não-criatura com 3 criaturas viradas",
+   "espera": "elas ganham +1/+1 e desviram; pode comprar e descartar"
+  },
+  {
+   "carta": "Naya Charm",
+   "situacao": "modo 3 mirando um oponente",
+   "espera": "vira todas as criaturas dele"
+  },
+  {
+   "carta": "Waterbender Ascension",
+   "situacao": "4º marcador de missão por dano de combate",
+   "espera": "compra uma carta"
+  },
+  {
+   "carta": "Salvation Engine",
+   "situacao": "ataca com um artefato no cemitério",
+   "espera": "o artefato volta ao campo"
+  },
+  {
+   "carta": "Oath of Teferi",
+   "situacao": "entra mirando um Sol Ring seu",
+   "espera": "Sol Ring exilado volta na etapa final"
+  },
+  {
+   "carta": "White Auracite",
+   "situacao": "entra mirando um encantamento do oponente e depois é destruída",
+   "espera": "o encantamento volta"
+  },
+  {
+   "carta": "Lunar Convocation",
+   "situacao": "ganhou e perdeu vida no turno",
+   "espera": "cada oponente perde 1 e você cria um Morcego 1/1 voador"
+  }
+ ]
+}
