@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## T09 Análise da partida, como no xadrez (concluída, ramo t09-analise) — 02/12/2026
+**Estado:** pedaços 1–6 feitos (push ok); esperam a próxima junção. Combinado com o FARSEER (Felipe): atalhos (a)+(b)+(c), 4–6 min aceitáveis, em segundo plano com barra, site usável.
+- Pedaços 1–4: registro das decisões do humano e jogarAteOFim (rodada.ts); núcleo Monte Carlo (capturar, determinizar o que você não via, opções, números aleatórios comuns; ferramentas/analisa.mjs); nota da posição 0–100 com horizonte H=2 (H=1 da rodada 8 em diante); classes melhor/boa/imprecisão/erro/grave/inconclusivo (LIMIARES) e motivo em português; Worker 'analisar' com progresso; gerar mana não é decisão; N adaptativo (6 a 20 simulações).
+- Pedaço 5: a tela (src/telas/mesa/AnalisePartida.svelte), abaixo do replay quando você jogou: Analisar, barra com o tempo que falta, as notas aparecendo conforme saem, contagem por classe, as opções de cada decisão (nota, vitórias, vida média) e "Ver" (o replay vai ao quadro da pergunta; o registro guarda q). Worker próprio: o resto do site segue usável; Parar termina o Worker e o que saiu fica. Outra partida ou o X1 param e limpam; X1 fica de fora. Pesos do FARSEER: terreno no campo 3, carta na mão 2; depois que você sai, nada é analisado. No seu turno, "Passar" vira "Passar o turno" (a IA, que joga o resto do turno, baixava o terreno na 2ª principal e "Baixar terreno × Passar" empatava sempre): agora dá Imprecisão/Erro.
+- Pedaço 6 (medido): partida 3, 35 decisões em 229 s, 23 inconclusivas (eram 28); partida 7, 10 decisões em 52 s, 6 inconclusivas (eram 9). No Chrome: partida jogada clicando até o fim, 19 decisões analisadas em 1 min 19 s, replay usável enquanto analisa, sem erro de página. Testes: check 0 · Vitest 920/1 pulado · build ok.
+
 ## T63 Globais e funções gigantes fora do motor (concluída, ramo t63-globais) — 02/12/2026
 **Estado:** T63 concluída: pedaços 1–6 feitos (push ok; 1–3 na v0.127.0; 4–6 esperam a próxima junção).
 **Plano em pedaços** (sem mudar comportamento; cada pedaço: check 0 · Vitest 900/1 · partida Stangg 200 5 = 2,0/40,5/18,5/39,0, turno 10,1, erros 0; FARSEER avisado a cada 3):

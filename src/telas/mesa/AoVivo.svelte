@@ -4,6 +4,7 @@
   // ou um aviso. Só desenha S (src/mesa/mesa.svelte.ts) e manda ações.
   import { S, FALTAS, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl } from '../../mesa/mesa.svelte';
   import Replay from './Replay.svelte';
+  import AnalisePartida from './AnalisePartida.svelte';
   import Jogar from './Jogar.svelte';
   import { entra } from './cheia.svelte';
   const ops = $derived(listaOps());
@@ -43,6 +44,7 @@
   {#if vm.k === 'replay' && S.jogo}
     {#if vm.fim}<div class="verdict {vm.fim.bom ? 'v-good' : 'v-bad'}">{vm.fim.txt} Reveja a partida abaixo, lance a lance.</div>{/if}
     <Replay />
+    <AnalisePartida />
   {:else if vm.k === 'erro'}<div class="verdict v-bad">O motor falhou: {vm.msg}</div>
   {:else if vm.k === 'aviso'}<div class="verdict {vm.mau ? 'v-bad' : ''}">{vm.txt}</div>
   {:else if vm.k === 'sala'}{@const url = vm.url}<div class="verdict">Sala criada. Mande este link para o seu amigo (ele abre, cola o deck dele e clica em <b>Entrar na sala do amigo</b>):<br><input readonly value={url} style="width:100%" onclick={(e) => e.currentTarget.select()}> <button class="btn" id="x1-cp" onclick={() => copia(url)}>{copiado ? 'Copiado' : 'Copiar link'}</button><br>Esperando ele entrar…</div>
