@@ -121,3 +121,40 @@ export function analisarPartida(Ds: any[], seed: number, esc: any[], cfg: any, o
   caps.forEach((c, i) => { fora.push(analisarDecisao(c, cfg, opt, rnd)); if (opt.prog) opt.prog(i + 1, caps.length); });
   return fora;
 }
+
+// ---------- 5. classificação (como no xadrez) e o motivo em português ----------
+/** quanto a sua opção ficou abaixo da melhor, em pontos percentuais de vitória: até cada limiar, a classe dele.
+ *  Os limiares estão só aqui (T09, FARSEER): boa < 3, imprecisão 3–8, erro 8–15, grave > 15. */
+export const LIMIARES = { boa: 3, imprecisao: 8, erro: 15 } as const;
+export type Classe = 'melhor' | 'boa' | 'imprecisao' | 'erro' | 'grave' | 'inconclusivo';
+export const NOME_CLASSE: Record<Classe, string> = { melhor: 'Melhor jogada', boa: 'Boa', imprecisao: 'Imprecisão', erro: 'Erro', grave: 'Erro grave', inconclusivo: 'Inconclusivo' };
+export interface Veredito { classe: Classe; perda: number; melhor: ResultadoOpcao; sua: ResultadoOpcao; motivo: string }
+
+const pctTxt = (o: ResultadoOpcao) => `${Math.round(o.pct * 100)}%`;
+/** a classe de uma perda em pp (perda ≤ 0: a sua foi a melhor) */
+export function classeDaPerda(perda: number): Classe {
+  if (perda <= 0) return 'melhor';
+  if (perda < LIMIARES.boa) return 'boa';
+  if (perda < LIMIARES.imprecisao) return 'imprecisao';
+  if (perda <= LIMIARES.erro) return 'erro';
+  return 'grave';
+}
+
+/** o veredito de uma decisão: compara a sua opção com a que mais venceu (empate em vitórias: a vida média desempata) */
+export function classificar(d: DecisaoAnalisada): Veredito {
+  const sua = d.ops.find(o => o.humano) || d.ops[0];
+  const melhor = d.ops.reduce((a, b) => (b.pct > a.pct || (b.pct === a.pct && b.vidaMedia > a.vidaMedia + 1e-9) ? b : a), sua);
+  const N = sua.n, ia = d.ops.find(o => o.ia && !o.humano);
+  if (d.ops.length < 2) return { classe: 'inconclusivo', perda: 0, melhor, sua, motivo: 'Só havia uma jogada que contava aqui.' };
+  if (d.ops.every(o => o.vitorias === sua.vitorias)) {
+    const tudo = sua.vitorias === N ? 'você venceu em todas' : sua.vitorias === 0 ? 'você perdeu em todas' : `todas venceram ${pctTxt(sua)}`;
+    return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Nenhuma opção mudou o resultado nas ${N} partidas simuladas (${tudo}).` };
+  }
+  const perda = Math.round((melhor.pct - sua.pct) * 1000) / 10, classe = classeDaPerda(perda);
+  let motivo: string;
+  if (classe === 'melhor') motivo = `"${sua.rotulo}" foi a jogada que mais venceu: ${pctTxt(sua)} das ${N} partidas simuladas.`;
+  else motivo = `"${melhor.rotulo}" venceu ${pctTxt(melhor)} das partidas simuladas; "${sua.rotulo}", ${pctTxt(sua)} (${perda.toLocaleString('pt-BR')} pontos a menos).`;
+  if (ia && ia !== melhor && classe !== 'melhor') motivo += ` A IA jogaria "${ia.rotulo}" (${pctTxt(ia)}).`;
+  else if (ia && ia === melhor && classe !== 'melhor') motivo += ' É o que a IA jogaria.';
+  return { classe, perda: Math.max(0, perda), melhor, sua, motivo };
+}

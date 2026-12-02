@@ -133,3 +133,36 @@ describe('T09 pedaço 2: Monte Carlo', () => {
     expect(prog).toEqual(caps.map((_, i) => i + 1));
   }, 240000);
 });
+
+// ---------- pedaço 3: classificação ----------
+import { classificar, classeDaPerda, LIMIARES } from './analise-partida';
+const op = (rotulo: string, vit: number, extra: any = {}) => ({ rotulo, humano: false, ia: false, n: 20, vitorias: vit, pct: vit / 20, vidaMedia: 10, rodadaMedia: 8, vencDe: [], ...extra });
+const dec = (ops: any[]) => ({ n: 0, t: 1, tipo: 'prioridade', ops });
+describe('T09 pedaço 3: classificação', () => {
+  it('limiares: melhor / boa / imprecisão / erro / grave', () => {
+    expect(classeDaPerda(0)).toBe('melhor');
+    expect(classeDaPerda(LIMIARES.boa - 0.1)).toBe('boa');
+    expect(classeDaPerda(LIMIARES.boa)).toBe('imprecisao');
+    expect(classeDaPerda(LIMIARES.imprecisao)).toBe('erro');
+    expect(classeDaPerda(LIMIARES.erro)).toBe('erro');
+    expect(classeDaPerda(LIMIARES.erro + 0.1)).toBe('grave');
+  });
+  it('a sua foi a melhor', () => {
+    const v = classificar(dec([op('Passar', 9, { humano: true }), op('Conjurar Bear', 5, { ia: true })]));
+    expect(v.classe).toBe('melhor'); expect(v.perda).toBe(0); expect(v.motivo).toContain('"Passar" foi a jogada que mais venceu: 45%');
+  });
+  it('erro grave, com o que a IA jogaria', () => {
+    const v = classificar(dec([op('Passar', 2, { humano: true }), op('Conjurar Bear', 8), op('Baixar Forest', 4, { ia: true })]));
+    expect(v.classe).toBe('grave'); expect(v.perda).toBe(30); expect(v.melhor.rotulo).toBe('Conjurar Bear');
+    expect(v.motivo).toContain('"Conjurar Bear" venceu 40%'); expect(v.motivo).toContain('30 pontos a menos'); expect(v.motivo).toContain('A IA jogaria "Baixar Forest" (20%)');
+  });
+  it('imprecisão quando a melhor é a da IA', () => {
+    const v = classificar(dec([op('Passar', 10, { humano: true }), op('Conjurar Bear', 11, { ia: true })]));
+    expect(v.classe).toBe('imprecisao'); expect(v.motivo).toContain('É o que a IA jogaria.');
+  });
+  it('inconclusivo: todas iguais ou só uma opção', () => {
+    expect(classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)])).classe).toBe('inconclusivo');
+    expect(classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)])).motivo).toContain('você perdeu em todas');
+    expect(classificar(dec([op('Passar', 20, { humano: true })])).classe).toBe('inconclusivo');
+  });
+});

@@ -36,7 +36,8 @@ try {
   t = Date.now(); let nOps = 0;
   for (const c of lista) {
     const t1 = Date.now(), d = A.analisarDecisao(c, cfg, { N }, rnd); nOps += d.ops.length;
-    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms): ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.pct * 100)}%`).join(' | '));
+    const v = A.classificar(d);
+    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms) [${A.NOME_CLASSE[v.classe]}]: ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.pct * 100)}%`).join(' | ') + `\n    ${v.motivo}`);
   }
   const ms = Date.now() - t;
   console.log(`análise: ${lista.length} decisões, ${nOps} opções × ${N} amostras = ${nOps * N} partidas em ${ms} ms (${(ms / Math.max(1, nOps * N)).toFixed(1)} ms por partida)`);
