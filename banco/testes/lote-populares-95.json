@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-95",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 95",
+ "casos": [
+  {
+   "carta": "Nephalia Drownyard",
+   "situacao": "{1}{U}{B},{T} mirando um oponente",
+   "espera": "ele mói 3"
+  },
+  {
+   "carta": "Cryogen Relic",
+   "situacao": "entra e depois é sacrificado numa criatura virada",
+   "espera": "compra 1 ao entrar e 1 ao sair; a criatura fica com marcador de atordoar"
+  },
+  {
+   "carta": "Restoration Seminar",
+   "situacao": "Sol Ring no seu cemitério",
+   "espera": "volta ao campo"
+  },
+  {
+   "carta": "Bilbo's Gambit",
+   "situacao": "oponente conjura uma criatura",
+   "espera": "a mágica volta à mão do dono"
+  },
+  {
+   "carta": "Yavimaya Hollow",
+   "situacao": "{G},{T} antes de um Doom Blade na sua criatura",
+   "espera": "ela regenera e fica"
+  },
+  {
+   "carta": "Kor Haven",
+   "situacao": "criatura 5/5 atacando você",
+   "espera": "não causa dano de combate"
+  },
+  {
+   "carta": "Orb of Dragonkind",
+   "situacao": "{R},{T}, sacrifica com um Dragão entre as 7 de cima",
+   "espera": "o Dragão vai para a mão; o resto ao fundo"
+  },
+  {
+   "carta": "Invasion of Zendikar",
+   "situacao": "entra",
+   "espera": "busca até 2 terrenos básicos virados"
+  },
+  {
+   "carta": "The Spear of Leonidas",
+   "situacao": "equipada ataca, escolhe Summon",
+   "espera": "cria Phobos 3/2 lendário"
+  },
+  {
+   "carta": "Desert of the Mindful",
+   "situacao": "cicla por {1}{U}",
+   "espera": "compra 1"
+  }
+ ]
+}
