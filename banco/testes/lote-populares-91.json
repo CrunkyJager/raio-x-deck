@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-91",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 91",
+ "casos": [
+  {
+   "carta": "Tangled Florahedron",
+   "situacao": "jogada como terreno",
+   "espera": "entra virada e dá {G}"
+  },
+  {
+   "carta": "Celestial Armor",
+   "situacao": "lampejo no combate numa criatura sua",
+   "espera": "anexa; ela ganha resistência a magia e indestrutível até o fim do turno; +2/+0 e voar"
+  },
+  {
+   "carta": "Singularity Rupture",
+   "situacao": "mira um oponente com 40 cartas no grimório",
+   "espera": "todas as criaturas destruídas; ele mói 20"
+  },
+  {
+   "carta": "Hanweir Battlements",
+   "situacao": "{R},{T} numa criatura que acabou de entrar",
+   "espera": "ela ganha ímpeto"
+  },
+  {
+   "carta": "Eiganjo Castle",
+   "situacao": "{W},{T} no comandante lendário",
+   "espera": "(não escrito) só dá {W}"
+  },
+  {
+   "carta": "Glasswing Grace",
+   "situacao": "conjurada numa criatura 2/2",
+   "espera": "4/4 com voar e vínculo com a vida"
+  },
+  {
+   "carta": "Brokers Ascendancy",
+   "situacao": "sua etapa final com 3 criaturas e 1 planeswalker",
+   "espera": "cada criatura +1/+1, o planeswalker +1 lealdade"
+  },
+  {
+   "carta": "Desert of the True",
+   "situacao": "ciclada por {1}{W}",
+   "espera": "descarta e compra 1"
+  },
+  {
+   "carta": "Mask of Griselbrand",
+   "situacao": "criatura 5/5 equipada morre, paga 5 de vida",
+   "espera": "compra 5"
+  },
+  {
+   "carta": "Creeping Tar Pit",
+   "situacao": "ativa {1}{U}{B} e ataca",
+   "espera": "3/2 Elemental que não pode ser bloqueada"
+  }
+ ]
+}
