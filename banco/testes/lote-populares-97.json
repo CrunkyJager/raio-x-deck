@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-97",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 97",
+ "casos": [
+  {
+   "carta": "Ral, Storm Conduit",
+   "situacao": "você conjura um instantâneo; depois usa −2 e conjura um feitiço",
+   "espera": "1 de dano ao oponente alvo; o feitiço é copiado"
+  },
+  {
+   "carta": "Shorikai, Genesis Engine",
+   "situacao": "{1},{T}",
+   "espera": "compra 2, descarta 1 e cria um Pilot 1/1"
+  },
+  {
+   "carta": "Nissa, Ascended Animist",
+   "situacao": "+1 com 8 de lealdade",
+   "espera": "cria um Horror 8/8 verde"
+  },
+  {
+   "carta": "Grave Venerations",
+   "situacao": "entra; uma criatura sua morre; no final você é o monarca",
+   "espera": "vira monarca; oponentes perdem 1 e você ganha 1; volta uma criatura do cemitério à mão"
+  },
+  {
+   "carta": "Rakdos Joins Up",
+   "situacao": "entra com uma 3/3 no cemitério; depois seu comandante lendário de poder 5 morre",
+   "espera": "a 3/3 volta com 2 marcadores +1/+1; 5 de dano no oponente alvo"
+  },
+  {
+   "carta": "Eumidian Hatchery",
+   "situacao": "vira 3 vezes pagando 1 de vida e vai ao cemitério",
+   "espera": "cria 3 Insetos 1/1 voadores"
+  },
+  {
+   "carta": "Argoth, Sanctum of Nature",
+   "situacao": "entra sem lendária verde; depois {2}{G}{G},{T}",
+   "espera": "entra virado; cria Bear 2/2 e moi 3"
+  },
+  {
+   "carta": "Hollowmurk Siege",
+   "situacao": "escolhe Abzan e ataca",
+   "espera": "um atacante ganha +1/+1 e ameaça"
+  },
+  {
+   "carta": "Flow State",
+   "situacao": "com instantâneo e feitiço no cemitério",
+   "espera": "pega 2 das 3 do topo"
+  },
+  {
+   "carta": "Desecrate Reality",
+   "situacao": "3 oponentes com um permanente cada",
+   "espera": "exila até um de cada oponente"
+  }
+ ]
+}
