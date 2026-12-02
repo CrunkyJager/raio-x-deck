@@ -28,7 +28,7 @@ function invariantes(e: Estado) {
 }
 
 function partida(Mx: Motor, i: number, checa: boolean) {
-  const ds = Object.values(exemplos()).map(Mx.lerLista);
+  const ds = Object.values<string>(exemplos()).map(Mx.lerLista);
   const e = Mx.novoJogo(ds, { semente: 1000 + i, maxTurnos: 400 });
   const ag = i % 2 ? Mx.agenteAleatorio() : Mx.agenteBasico();
   const hist: number[] = []; let perguntas = 0;

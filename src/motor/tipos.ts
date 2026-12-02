@@ -40,6 +40,9 @@ export interface Combate {
 export type Golpe = { fonte: Obj; alvo: Atacado; q: number };
 export type CustoMana = { g: number; p: string[] };   // genérico + símbolos ({W}, {2/U}…), como M.planoMana lê
 export type Agente = (e: Estado, p: Pergunta) => number;
+// M.novoJogo: os decks (comandante na zona de comando, CR 903.6) e a configuração da partida
+export interface Deck { nome?: string; comandante?: string[]; cartas: string[] }
+export interface CfgJogo { semente?: number; maxTurnos?: number; log?: boolean }
 
 // T62 pedaço 8: os formatos do banco (banco/esquema.json), por enquanto largos ([campo: string]: any): dão nome ao
 // parâmetro sem obrigar a provar cada campo opcional. Fechar depois com src/tipos/carta.ts. Ctx e Quantidade seguem abertos.
@@ -119,7 +122,7 @@ export interface Motor {
   tempDe(e: Estado, modo: string): { s: any; t: any }[];
   porRegen(e: Estado, o: Obj): void;
   log(e: Estado, ...p: any[]): void;
-  novoJogo(decks: any, cfg?: any): any;   // fica any até os testes tratarem e.perg nulo
+  novoJogo(decks: Deck[], cfg?: CfgJogo): Estado;
   mover(e: Estado, id: number, zona: Zona, opc?: any): any;
   // estado/jogo.ts
   temTipo(e: Estado, o: Obj, t: string): boolean;
@@ -173,6 +176,7 @@ export interface Motor {
   evento(e: Estado, ev: any, ...resto: any[]): any;
   // agentes.ts
   agenteBasico(): Agente;
+  lerLista(texto: string): Deck;   // lista Moxfield/Arena → Deck
   // pilha.ts (combate, gatilhos e turno penduram os seus)
   PROC: Record<string, Procedimento>;
   [nome: string]: any;

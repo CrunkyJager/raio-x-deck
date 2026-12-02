@@ -1,5 +1,6 @@
 // src/motor/estado/zonas.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Dado, type EfTemp, type Estado, type Estatica, type Obj, type PalavraChave, type Ref, type Zona } from '../nucleo';
+import { M, type CfgJogo, type Ctx, type Dado, type Deck, type EfTemp, type Estado } from '../nucleo';
+import type { Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
 import { CORES, ZONAS_JOG } from './base'; import { indice } from './dados';
 
 M.embaralhar = <T>(e: Estado, arr: T[]) => {
@@ -14,7 +15,7 @@ M.log = (e, ...p) => { if (e.cfg.log) e.log.push(`T${e.turno.n} ${e.turno.passo}
 
 // ---- novo jogo (CR 103; Commander CR 903) ----
 // decks: [{nome, comandante:[nomes], cartas:[nomes]}]
-M.novoJogo = (decks: { nome?: string; [campo: string]: any }[], cfg: any = {}) => {
+M.novoJogo = (decks: Deck[], cfg: CfgJogo = {}) => {
   const e: any = {
     v: 1, ts: 0, prox: 1, rng: (cfg.semente ?? 1) >>> 0,
     cfg: { log: !!cfg.log, maxTurnos: cfg.maxTurnos || 400 },
@@ -41,8 +42,7 @@ M.novoJogo = (decks: { nome?: string; [campo: string]: any }[], cfg: any = {}) =
   return e;
 };
 
-const zeroMana = () => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 });
-M.zeroMana = zeroMana;
+const zeroMana = () => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }); M.zeroMana = zeroMana;
 const uneCores = (a: string, b: string) => CORES.filter(c => a.includes(c) || b.includes(c)).join('');
 
 function novoObj(e: Estado, n: string, dono: number, zona: Zona) {
