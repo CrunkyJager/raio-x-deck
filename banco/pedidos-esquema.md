@@ -550,3 +550,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
 | Mechanized Production | "if you control eight or more artifacts with the same name as one another, you win the game" | cond `mesmoNome: {f, min: 8}` + ganharJogo | |
 | Caged Sun | "Creatures you control of the chosen color get +1/+1" / "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one" | filtro `cor: 'escolhida'` (Heraldic Banner) + gat viraParaMana com `produziu: 'escolhida'` | |
+| Last March of the Ents | "Draw cards equal to the greatest toughness among creatures you control" / "This spell can't be countered" | MOTOR: comprar.qtd com `{conta de: {f}, o: 'resist', junta: 'maior'}`; campo `naoAnulavel` (Toski, Abrupt Decay) | |
+| Chain of Vapor | "that permanent's controller may sacrifice a land … they may copy this spell and may choose a new target" | copiarMagica `quem: 'controlador'` com `pagando: {sacrificar: terreno}` | |
+| Restoration Magic | "Tiered (Choose one additional cost.)" | kw `escalonado` (702.183: modal com custo adicional por modo; `modos[].custo`) | |
+| Narset, Parter of Veils | "Each opponent can't draw more than one card each turn." | est `compraMax: 1` em `cadaOponente` (a 1ª compra do turno vale, a partir da 2ª é ignorada) | |
