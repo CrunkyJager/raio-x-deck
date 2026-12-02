@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-87",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 87",
+ "casos": [
+  {
+   "carta": "Archenemy's Charm",
+   "situacao": "modo 3 numa criatura 2/2 sua",
+   "espera": "4/4 com vínculo com a vida até o fim do turno"
+  },
+  {
+   "carta": "Primevals' Glorious Rebirth",
+   "situacao": "cemitério com 2 lendárias e 1 não lendária",
+   "espera": "as 2 lendárias voltam ao campo"
+  },
+  {
+   "carta": "Korvold, Fae-Cursed King",
+   "situacao": "entra e sacrifica um Treasure",
+   "espera": "marcador +1/+1 e compra 1"
+  },
+  {
+   "carta": "Decorum Dissertation",
+   "situacao": "mira você",
+   "espera": "compra 2, perde 2"
+  },
+  {
+   "carta": "Spikefield Hazard",
+   "situacao": "mira criatura 1/1",
+   "espera": "1 de dano"
+  },
+  {
+   "carta": "Machine God's Effigy",
+   "situacao": "entra copiando uma criatura",
+   "espera": "cópia; vira para {U}"
+  },
+  {
+   "carta": "Hammer of Purphoros",
+   "situacao": "{2}{R}, vira, sacrifica terreno",
+   "espera": "Golem 3/3; suas criaturas com pressa"
+  },
+  {
+   "carta": "Impostor Syndrome",
+   "situacao": "criatura não ficha lendária causa dano de combate",
+   "espera": "ficha cópia não lendária"
+  },
+  {
+   "carta": "Misleading Signpost",
+   "situacao": "vira",
+   "espera": "adiciona {U}"
+  },
+  {
+   "carta": "Oakhollow Village",
+   "situacao": "vira para criatura",
+   "espera": "adiciona {G}"
+  }
+ ]
+}
