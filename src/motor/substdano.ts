@@ -1,6 +1,9 @@
 // src/motor/substdano.ts — substituição e prevenção de dano (CR 614.1a, 615, 616.1). Saiu de efeitos.ts na T19 (02/12/2026).
-import { M, type EfTemp, type Estado, type Estatica } from './nucleo';
-import { substQuem, substSe, substsDe } from './efeitos';
+import { M, type EfTemp, type Estado, type Estatica, type Quantidade } from './nucleo';
+import { qtdOk, substQuem, substSe, substsDe } from './efeitos';
+
+// dano "mais N" (Torbran) ou "mais o número de marcadores…" (Fated Firepower): número ou quantidade contada (CR 614.1a)
+M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'object' && qtdOk(q));
 
 // dano (CR 615, 614.1a): dobrar (mult), metade arredondada para cima, prevenir, "todo menos N" (teto). jog = o jogador
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.

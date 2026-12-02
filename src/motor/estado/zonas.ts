@@ -2,6 +2,7 @@
 import { M, type CfgJogo, type Ctx, type Dado, type Deck, type EfTemp, type Estado } from '../nucleo';
 import type { Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
 import { CORES, ZONAS_JOG } from './base'; import { indice } from './dados';
+import { substCemiterio, cmdVaiAoComando } from './substzona';
 
 M.embaralhar = <T>(e: Estado, arr: T[]) => {
   for (let i = arr.length - 1; i > 0; i--) { const k = Math.floor(M.aleat(e) * (i + 1)); [arr[i], arr[k]] = [arr[k], arr[i]]; }
@@ -174,33 +175,9 @@ M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'proteca
 
 // Mover de zona. CR 400.7: vira objeto novo — o id fica (é a carta física, a designação de comandante vai junto,
 // CR 903.3), mas timestamp novo e o estado do campo zera. Ficha fora do campo deixa de existir (CR 704.5d, nas ABE).
-// CR 903.9b (comandante iria para mão/grimório → pode ir ao comando): escolha do dono; por ora sempre aceita.
+// CR 903.9b (comandante iria para mão/grimório → pode ir ao comando) e as substituições de cemitério: estado/substzona.ts.
 // Face: entra no campo com a face que estava na pilha (712.10) ou a pedida (terreno modal, 712.9); de outra zona,
 // com a frente (712.11). Em qualquer outra zona volta à frente (712.6a, 716.4) e perde a permissão da aventura.
-// CR 614.1a: "se iria morrer / ir ao cemitério, em vez disso…" — a fonte no campo (ou a própria carta, de qualquer zona:
-// Blightsteel). Várias: a primeira (616.1, a escolha do afetado fica para depois). Retorna {zona, marc?, embaralhar?}.
-// talvez ("you may put it on top… instead", Library of Leng): só com quem decide (opc.ask) e só em descarte por EFEITO
-// (custo e limpeza não são efeito; ruling de Leng). Quem escolhe é o controlador da fonte, carta a carta.
-function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
-  const fontes = M.indiceCampo(e).sb.map((i: number) => e.objs[i]);
-  if (o.zona !== 'campo' && (M.dadoDe(e, o).subst || []).length) fontes.push(o);
-  for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
-    if (sb.ev !== 'vaiCemiterio' && !(sb.ev === 'morre' && o.zona === 'campo' && M.temTipo(e, o, 'Creature'))) continue;
-    if (!M.substOk(sb)) continue;
-    const ctx = { voce: F.ctrl ?? F.dono, este: F.id };
-    if (sb.quem && (sb.quem.este ? o.id !== F.id : !M.bate(e, o, sb.quem, ctx))) continue;
-    if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
-    if (sb.talvez) {
-      if (!opc.ask || !opc.efeito) continue;
-      if (opc.ask(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'subst', fonte: F.id, id: o.id, para: sb.muda && sb.muda.para }).a === 'nao') continue;
-    }
-    if (sb.muda) return { zona: sb.muda.para, n: F.n };
-    const [a, b] = sb.emVez;
-    if (a.op === 'exilar') return { zona: 'exilio', marc: b && b.op === 'marcador' ? { [b.tipoMarc]: b.qtd } : null, vida: b && b.op === 'ganharVida' ? { j: ctx.voce, q: b.qtd } : null, n: F.n, ...(a.comEste ? { exPor: { id: F.id, ts: F.ts } } : {}) };   // comEste: "exiled with Valgavoth" (607.2a)
-    return { zona: 'grimorio', embaralhar: true, n: F.n };
-  }
-  return null;
-}
 M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = null, conjDe = null, anim = null, pos = null, ask = null, efeito = false, sac = false, clone = null, conjurada = false, conc = null, anexo = null, baixo = null }: any = {}) => {   // baixo: entra virada para baixo (708.4, metamorfose 702.37c)   // sac: sacrifício (701.21), vai no evento
   M.loteMesmo(e, false);   // T49 p4: mexeu no estado, o lote guardado não vale (zera SALVO e SALVO_OK)
   const o = e.objs[id];
@@ -215,7 +192,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (o.zona === 'campo' && o.exilaAoSair && zona !== 'exilio' && zona !== 'campo') { zona = 'exilio'; M.log(e, o.n, 'vai para o exílio em vez de sair (desenterrar)'); }   // 702.84a: "se fosse sair do campo, exile-a"
   const sub = zona === 'cemiterio' ? substCemiterio(e, o, { ask, efeito }) : null;
   if (sub) { zona = sub.zona; M.log(e, o.n, 'vai para', zona, 'em vez do cemitério (' + sub.n + ')'); }
-  if (o.cmd && (zona === 'mao' || zona === 'grimorio')) zona = 'comando';
+  if (o.cmd && (zona === 'mao' || zona === 'grimorio') && cmdVaiAoComando(e, o, zona, ask)) zona = 'comando';
   const zDe = o.zona, snap: import('../tipos').Obj | null = zDe === 'campo' ? { ...o, marc: { ...o.marc } } : null;   // LKI de quem sai (603.10a)
   const snapCem = zDe === 'cemiterio' ? { ...o } : null;
   if (sac && snap) { const J = e.jogs[snap.ctrl]; if (J) J.sacT = { t: e.turno.n, l: [...(J.sacT && J.sacT.t === e.turno.n ? J.sacT.l : []), snap] }; }   // "if you sacrificed a Food this turn" (Elanor Gardner): o LKI das sacrificadas no turno

@@ -1,0 +1,55 @@
+// src/motor/estado/substzona.ts — substituições ao mudar de zona (T19, 02/12/2026; saiu de estado/zonas.ts).
+// CR 614.1a: "se iria morrer / ir ao cemitério, em vez disso…" — a fonte no campo (ou a própria carta, de qualquer zona:
+// Blightsteel). Várias que valem: quem controla o objeto afetado (o dono, fora do campo) escolhe UMA (616.1); com ela
+// aplicada o objeto já não vai ao cemitério, então as outras não valem mais (616.1e). Sem quem decida (opc.ask), a primeira.
+// talvez ("you may put it on top… instead", Library of Leng): só com quem decide e só em descarte por EFEITO (custo e
+// limpeza não são efeito; ruling de Leng). Quem diz sim ou não é o controlador da fonte; se diz não, sai da lista.
+// Retorna {zona, marc?, vida?, exPor?, embaralhar?}.
+import { M, type Estado, type Obj, type Subst } from '../nucleo';
+
+type Cand = { F: Obj, sb: Subst, voce: number };
+function candidatas(e: Estado, o: Obj, opc: any): Cand[] {
+  const fontes = M.indiceCampo(e).sb.map((i: number) => e.objs[i]);
+  if (o.zona !== 'campo' && (M.dadoDe(e, o).subst || []).length) fontes.push(o);
+  const r: Cand[] = [];
+  for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
+    if (sb.ev !== 'vaiCemiterio' && !(sb.ev === 'morre' && o.zona === 'campo' && M.temTipo(e, o, 'Creature'))) continue;
+    if (!M.substOk(sb)) continue;
+    const ctx = { voce: F.ctrl ?? F.dono, este: F.id };
+    if (sb.quem && (sb.quem.este ? o.id !== F.id : !M.bate(e, o, sb.quem, ctx))) continue;
+    if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
+    if (sb.talvez && (!opc.ask || !opc.efeito)) continue;
+    r.push({ F, sb, voce: ctx.voce });
+  }
+  return r;
+}
+const resultado = ({ F, sb, voce }: Cand) => {
+  if (sb.muda) return { zona: sb.muda.para, n: F.n };
+  const [a, b] = sb.emVez;
+  if (a.op !== 'exilar') return { zona: 'grimorio', embaralhar: true, n: F.n };
+  const marc = b && b.op === 'marcador' ? { [b.tipoMarc]: b.qtd } : null, vida = b && b.op === 'ganharVida' ? { j: voce, q: b.qtd } : null;
+  return { zona: 'exilio', marc, vida, n: F.n, ...(a.comEste ? { exPor: { id: F.id, ts: F.ts } } : {}) };   // comEste: "exiled with Valgavoth" (607.2a)
+};
+export function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
+  const lista = candidatas(e, o, opc);
+  while (lista.length) {
+    let k = 0;
+    if (lista.length > 1 && opc.ask) {                                  // 616.1: o afetado escolhe (o agente básico: a primeira)
+      const ops = lista.map((c, i) => ({ a: 'subst', i, fonte: c.F.id, para: resultado(c).zona }));
+      k = opc.ask(o.zona === 'campo' ? o.ctrl : o.dono, 'ordemSubst', ops, { id: o.id }).i ?? 0;
+    }
+    const c = lista[k];
+    const pq = { op: 'subst', fonte: c.F.id, id: o.id, para: c.sb.muda && c.sb.muda.para };
+    if (c.sb.talvez && opc.ask(c.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], pq).a === 'nao') {
+      lista.splice(k, 1); continue;
+    }
+    return resultado(c);
+  }
+  return null;
+}
+// CR 903.9b: o comandante que iria para a mão ou o grimório pode ir para a zona de comando — escolha do dono. Sem quem
+// decida (ask), vai ao comando; o agente básico também manda (a 1ª opção), como antes da T19.
+export function cmdVaiAoComando(e: Estado, o: Obj, zona: string, ask: any) {
+  if (!ask) return true;
+  return ask(o.dono, 'cmdMao', [{ a: 'comando' }, { a: 'irPara', para: zona }], { id: o.id }).a === 'comando';
+}

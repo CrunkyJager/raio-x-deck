@@ -2555,6 +2555,36 @@ caso('614.1a', 'morre com exílio e vida: The Darkness Crystal exila a criatura 
   ok(M.bate(e, e.objs[urso], { tipo: ['Creature'], exiladaPorEste: true, zona: 'exilio' }, { voce: 0, este: dc }), 'exilada pela Darkness Crystal');
 });
 
+caso('616.1', 'duas substituições de morrer: quem controla a criatura escolhe uma (Rest in Peace ou Darkness Crystal); sem quem decida, a primeira', () => {
+  for (const esc of ['Rest in Peace', 'The Darkness Crystal', null]) {
+    const e = cena({ campo: [[0, 'The Darkness Crystal'], [0, 'Rest in Peace'], [1, 'Grizzly Bears']] });
+    const urso = e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!, v0 = e.jogs[0].vida, vistos: any[] = [];
+    const ask = (j: number, t: string, ops: Opcao[]) => { vistos.push([j, t]); return ops.find(o => e.objs[o.fonte!].n === esc) || ops[0]; };
+    M.mover(e, urso, 'cemiterio', esc ? { ask } : {});
+    igual(e.objs[urso].zona, 'exilio', 'as duas exilam');
+    if (esc) igual(vistos, [[1, 'ordemSubst']], 'pergunta ao controlador da criatura (o oponente), uma vez');
+    if (esc === 'Rest in Peace') igual(e.jogs[0].vida, v0, 'só a escolhida vale (616.1e): sem vida');
+    if (esc === 'The Darkness Crystal') igual(e.jogs[0].vida - v0, 2, 'a da Darkness Crystal: ganha 2');
+  }
+});
+caso('903.9b', 'comandante que iria para a mão ou o grimório: o dono escolhe (comando ou deixa ir); sem quem decida, vai ao comando', () => {
+  for (const [z, quer] of [['mao', 'irPara'], ['grimorio', 'irPara'], ['mao', 'comando']] as const) {
+    const e = cena({ cmd: ['Krenko, Mob Boss'] }); const id = e.jogs[0].cmd[0], vistos: string[] = [];
+    M.mover(e, id, 'campo');
+    M.mover(e, id, z, { ask: (_j: number, t: string, ops: Opcao[]) => { vistos.push(t); return ops.find(o => o.a === quer)!; } });
+    igual([e.objs[id].zona, vistos], [quer === 'comando' ? 'comando' : z, ['cmdMao']]);
+  }
+  const p = cena({ cmd: ['Krenko, Mob Boss'] }); const id = p.jogs[0].cmd[0];
+  M.mover(p, id, 'campo'); M.mover(p, id, 'mao', { ask: (j: number, t: string, ops: Opcao[]) => ops[M.agenteBasico()(p, { j, tipo: t, ops } as Pergunta)] });
+  igual(p.objs[id].zona, 'comando', 'o agente básico manda ao comando');
+});
+caso('614.1c', 'entra virada e com marcadores na mesma substituição: Vivid Creek entra virada com 2 de carga', () => {
+  ok(M.substOk(M.carta('Vivid Creek').subst[0]), 'subst aceita');
+  const e = cena({ mao: [[0, 'Vivid Creek']] }); const v = e.jogs[0].zonas.mao[0];
+  M.entrarPermanente(e, v, 0, {}, null);
+  igual([e.objs[v].virada, e.objs[v].marc.carga], [true, 2]);
+});
+
 // efeitoTemporario (611.2b) e fases (702.26): Teferi's Protection, Rogue's Passage
 const ateTurno = (e: EstadoTeste, n: number, passo = 'principal1') => {
   const fim = (x: Estado) => x.turno.n === n && x.turno.passo === passo;

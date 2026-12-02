@@ -9,7 +9,7 @@ const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artef
 const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
   ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
   buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
-  cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha',
+  cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', cmdMao: 'Seu comandante iria para a mão ou o grimório. Para onde ele vai?', ordemSubst: 'Mais de uma substituição vale: qual se aplica?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha',
   masmorra: 'Aventurar: em qual masmorra entrar?', sala: 'Aventurar: para qual sala seguir?', evitarPerda: 'Perder vida ou pagar para não perder?',
   atacado: 'Ela entra atacando: quem ela ataca?', custoOu: 'Qual custo adicional você paga?', dividir: 'Dividir: quanto vai para este alvo?', presente: 'Presente: para qual oponente?',
   jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', encantar: 'O que a Aura vai encantar?', cavar: 'Escolha a carta' };
@@ -58,6 +58,8 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'desfazer': return 'Desfazer bloqueios';
       case 'fica': return `Manter esta ${nomeOp(ob)} (a outra vai para o cemitério)`;
       case 'comando': return 'Mandar de volta para a zona de comando (pode lançar de novo)';
+      case 'irPara': return op.para === 'mao' ? 'Deixar ir para a mão' : 'Deixar ir para o grimório';
+      case 'subst': return `${nomeOp(e.objs[op.fonte])}: ${({ grimorio: 'vai para o grimório', exilio: 'vai para o exílio', mao: 'vai para a mão' } as any)[op.para] || op.para}`;
       case 'ficar': { const z = p.ctx && e.objs[p.ctx.id] ? e.objs[p.ctx.id].zona : ''; return z === 'exilio' ? 'Deixar no exílio' : 'Deixar no cemitério'; }
       case 'marcadores': return `${op.q} marcadores nela`; case 'fichas': return `${op.q} Servos 1/1`;
       case 'pagar': if (p.tipo === 'custoCombate') { const c = p.ctx.custo; return `Pagar {${c.g}}${c.p.map((x: string) => '{' + x + '}').join('')} (${p.ctx.n} criatura${p.ctx.n > 1 ? 's' : ''})`; } return 'Pagar a vida';
@@ -161,11 +163,11 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const f = opIdx(o => o.a === 'atacar' && o.jog === planoAtk.alvo); return f >= 0 ? f : 0;   // 508.1d: tem que atacar
       }
       default: {
-        const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : p.tipo === 'cmdZona' ? p.ctx.id : undefined) : undefined;
+        const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : ['cmdZona', 'cmdMao', 'ordemSubst'].includes(p.tipo) ? p.ctx.id : undefined) : undefined;
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' })) });
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara' })) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

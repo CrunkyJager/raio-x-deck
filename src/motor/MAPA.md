@@ -26,6 +26,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/substzona.ts` | substituições de cemitério/morrer (a escolha do afetado, 616.1) e comandante indo à mão/grimório (pergunta `cmdMao`) | 614.1a, 616.1, 903.9b |
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
 | `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
