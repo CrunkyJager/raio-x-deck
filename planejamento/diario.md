@@ -96,3 +96,5 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12 ~08h30 v0.114.0: T65 lotes 49–51; T65 no banco 510 / motor joga 379.
 - 02/12 ~09h v0.115.0: Mesa com campo maior e mão menor (pedido do Felipe); T65 lotes 52–54; T65 no banco 540 / motor joga 402.
 - 02/12 ~09h20 v0.116.0: T65 lotes 55–57; T65 no banco 570 / motor joga 422.
+
+- 02/12 manhã: v0.117.0 — Stangg do Felipe lotes 1–3 (30/38 · 27/38), T65 58–60 (600/437), fila passa a ler o Firestore da Mesa + cron de hora em hora.
