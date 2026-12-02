@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-66",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 66",
+ "casos": [
+  {
+   "carta": "Winged Boots",
+   "situacao": "equipada no comandante",
+   "espera": "voar e resguardo 4"
+  },
+  {
+   "carta": "Time Warp",
+   "situacao": "conjurada no seu turno",
+   "espera": "turno extra depois deste"
+  },
+  {
+   "carta": "Crystal Skull, Isu Spyglass",
+   "situacao": "topo é criatura lendária",
+   "espera": "pode conjurar do topo"
+  },
+  {
+   "carta": "Wild Magic Surge",
+   "situacao": "mira artefato do oponente",
+   "espera": "artefato destruído"
+  },
+  {
+   "carta": "Hero's Downfall",
+   "situacao": "oponente tem planeswalker",
+   "espera": "planeswalker destruído"
+  },
+  {
+   "carta": "Silundi Vision",
+   "situacao": "6 do topo com uma instantânea",
+   "espera": "instantânea na mão; o resto no fundo"
+  },
+  {
+   "carta": "Flicker of Fate",
+   "situacao": "criatura com gatilho de entrar",
+   "espera": "sai e volta, gatilho de novo"
+  },
+  {
+   "carta": "Virtue of Persistence",
+   "situacao": "criatura no cemitério de oponente na sua manutenção",
+   "espera": "volta ao campo sob seu controle"
+  },
+  {
+   "carta": "Kozilek's Command",
+   "situacao": "X=3, modos ficha e vidência",
+   "espera": "3 Spawns 0/1; vidência 3 e compra 1"
+  },
+  {
+   "carta": "Earthbender Ascension",
+   "situacao": "entra",
+   "espera": "básico virado no campo; cada terreno põe marcador de missão"
+  }
+ ]
+}
