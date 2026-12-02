@@ -96,7 +96,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
     for (const id of doPerm) { const p = M.permJogar(e, j, e.objs[id]); if (p && !p.soConjurar && M.temTipo(e, e.objs[id], 'Land')) ops.push({ a: 'terreno', id }); }
   for (const id of [...J.zonas.mao, ...J.zonas.comando, ...doCem, ...doTopo, ...doExilio, ...doExPerm, ...doFlash, ...doPerm])
     for (const face of M.facesParaConjurar(e, j, e.objs[id]))
-      if (M.podeConjurar(e, j, e.objs[id], face)) {
+      if (!desistiu(e, id, 'c' + (face ?? '')) && M.podeConjurar(e, j, e.objs[id], face)) {   // desistiu (custo não fechou): não volta nesta etapa
         const op: any = face === undefined ? { a: 'conjurar', id } : { a: 'conjurar', id, face };
         ops.push(op);
         if (M.vidaConj(e, j, e.objs[id], face) && !permVida(e, j, e.objs[id]) && M.podeConjurar(e, j, e.objs[id], face, { semVida: true })) ops.push({ ...op, semVida: true });   // 118.9: pagar vida é opcional
@@ -144,6 +144,6 @@ M.passoPrioridade = (e: Estado) => {
 M.passar = (e: Estado) => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P.j); };
 // desistiu de ativar (o custo não fechou depois de escolher os alvos: o desconto do Professor Hojo depende do alvo): a mesma
 // habilidade não volta à lista nesta etapa, senão a IA escolhe de novo para sempre
-const desistiu = (e: Estado, id: number, k: number) => !!e.turno.desist && e.turno.desist.includes(id + ':' + k + ':' + e.turno.passo);
-M.desisteAtivar = (e: Estado, j: number, o: Obj, k: number) => { M.log(e, e.jogs[j].nome, 'desiste de ativar', o.n); (e.turno.desist ||= []).push(o.id + ':' + k + ':' + e.turno.passo); };
+const desistiu = (e: Estado, id: number, k: number | string) => !!e.turno.desist && e.turno.desist.includes(id + ':' + k + ':' + e.turno.passo);
+M.desisteAtivar = (e: Estado, j: number, o: Obj, k: number | string) => { M.log(e, e.jogs[j].nome, typeof k === 'string' ? 'desiste de conjurar' : 'desiste de ativar', o.n); (e.turno.desist ||= []).push(o.id + ':' + k + ':' + e.turno.passo); };
 M.agiu = (e: Estado, j: number) => { const P = e.turno.prio; if (P) { P.n = 0; P.j = j; } };   // CR 117.3c: quem age recebe de novo

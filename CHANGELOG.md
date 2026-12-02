@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.111.0 — 01/12/2026 · Motor: 2 exceções e 1 laço consertados; Grim Monolith e Peixe virado
+Testes: tsc e check 0 erros · Vitest 864/33 no ramo (um caso novo por conserto, cada um falha sem ele) · partida Stangg 200 5 igual à base (erros 0) · Breya e Teval do banco, 12 sementes contra Edgar/Stangg/Lathril no modo leve: 24/24 terminam, 0 exceções. Achados pela T44 (P4) e pelo T65 (lote 37).
+- Clone com gatilho: quando o clone (Glasspool Mimic, Mirrormade, Phyrexian Metamorph, Clever Impersonator) copiava um permanente com gatilho e a carta original não tinha `gat`, o M.gatilhoDe quebrava. Agora o pendente leva o texto do gatilho.
+- pagouParaImpedir: um efeito que paga e depois pergunta, no mesmo efeito, perdia a resposta ao repetir o processo. Agora o pagamento fica anotado no ctx, e resposta inexistente conta como não pagar.
+- Conjurar que desistiu (Afterlife from the Loam na Teval, semente 47514): sai da lista até a etapa seguinte, a mesma família da Rogue's Passage na v0.107.1. Fica pendente descobrir por que o podeConjurar aceita a carta e o plano de mana não fecha.
+- Estática naoDesvira (CR 502.3): Grim Monolith, Basalt Monolith e Mana Vault passam a contar.
+- Presente de Peixe virado (M.darPresente): Into the Flood Maw oferece o presente.
+
 ## v0.110.0 — 01/12/2026 · T65 lotes 43–45: mais 30 cartas populares
 Testes: valida 2325 cartas 0 erros · check 0 erros · Vitest 891 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 43: no banco 10 · motor joga 8 (faltam Scourge of the Throne e Full Throttle).
