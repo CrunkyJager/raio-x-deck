@@ -1,0 +1,1 @@
+{"v":2,"n":"Naturalize","id":"bdb3ca68-ec1f-4e16-81cc-d23f8f52c728","oracleHash":"7e54e656","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Instant"],"alvos":[{"f":{"tipo":["Artifact","Enchantment"],"zona":"campo"}}],"fx":[{"op":"destruir","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-77.json"}}

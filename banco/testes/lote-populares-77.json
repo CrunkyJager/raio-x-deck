@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-77",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 77",
+ "casos": [
+  {
+   "carta": "Ichormoon Gauntlet",
+   "situacao": "planeswalker no campo",
+   "espera": "ganha [0] proliferar e [-12] turno extra"
+  },
+  {
+   "carta": "The Queen of Dale",
+   "situacao": "oponente conjura a 1ª não-criatura do turno",
+   "espera": "compra, descarta e, se descartou não-terreno, ficha 1/1"
+  },
+  {
+   "carta": "Naturalize",
+   "situacao": "artefato do oponente",
+   "espera": "destruído"
+  },
+  {
+   "carta": "Bow of Nylea",
+   "situacao": "ataca com criaturas",
+   "espera": "têm toque mortífero"
+  },
+  {
+   "carta": "Black Mage's Rod",
+   "situacao": "entra",
+   "espera": "ficha Herói 1/1 equipada; mágica não-criatura causa 1 a cada oponente"
+  },
+  {
+   "carta": "Aminatou's Augury",
+   "situacao": "8 cartas exiladas",
+   "espera": "põe um terreno e conjura de graça"
+  },
+  {
+   "carta": "Neoform",
+   "situacao": "sacrifica criatura de VM 2",
+   "espera": "busca criatura de VM 3 com +1/+1"
+  },
+  {
+   "carta": "Llanowar Reborn",
+   "situacao": "criatura entra",
+   "espera": "pode mover o +1/+1 para ela"
+  },
+  {
+   "carta": "Ral, Crackling Wit",
+   "situacao": "conjura não-criatura",
+   "espera": "ganha lealdade"
+  },
+  {
+   "carta": "Abundant Countryside",
+   "situacao": "conjura criatura",
+   "espera": "mana de qualquer cor"
+  }
+ ]
+}
