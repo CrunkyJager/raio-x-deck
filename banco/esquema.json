@@ -1712,6 +1712,10 @@
      },
      "description": "animar: perde estas palavras-chave"
     },
+    "recebido": {
+     "type": "boolean",
+     "description": "semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)"
+    },
     "perdeFonte": {
      "type": "object",
      "additionalProperties": false,
@@ -3128,9 +3132,10 @@
       "perdeVida",
       "moer",
       "explorar",
-        "proliferar"
+        "proliferar",
+        "turnoExtra"
      ],
-     "description": " ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: \"would mill\" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)"
+     "description": " ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: \"would mill\" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)"
     },
     "quem": {
      "$ref": "#/$defs/filtro"

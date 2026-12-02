@@ -2787,6 +2787,21 @@ caso('615', 'Caduceus, Staff of Hermes: previne todo o dano à criatura equipada
   const f = M.criarFicha(e, 1, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
   igual([M.substDano(e, 4, { fonte: f, o: urso }), M.substDano(e, 4, { fonte: f, o: elfo })], [0, 4]);
 });
+caso('615', 'Maze of Ith: previne o dano de combate causado pela criatura e o causado a ela (fora de combate, não)', () => {
+  const e = cena({ campo: [[0, 'Maze of Ith'], [1, 'Grizzly Bears']] }), urso = objN(e, 1, 'Grizzly Bears');
+  (e.turno as any).combate = { semDano: {} };
+  M.executar(e, M.carta('Maze of Ith').atv[0].fx[1], { voce: 0, alvos: [[{ o: urso.id, ts: urso.ts }]], ilegal: {}, lki: {} }, null);
+  const f = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  igual([M.substDano(e, 3, { fonte: f, o: urso, combate: true }), M.substDano(e, 3, { fonte: f, o: urso })], [0, 3]);
+  ok(e.turno.combate.semDano[urso.id] === urso.ts, 'e o dano causado por ela');
+});
+caso('614.1b', 'Trouble in Pairs: o oponente pula o turno extra (o meu, não); emblema do Ajani Steadfast: dano a você e aos seus planeswalkers fica em 1', () => {
+  const e = cena({ campo: [[0, 'Trouble in Pairs']] });
+  igual([M.pulaTurnoExtra(e, 1), M.pulaTurnoExtra(e, 0)], [true, false]);
+  const a = cena(), f = M.criarFicha(a, 1, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  M.executar(a, M.carta('Ajani Steadfast').atv[2].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([M.substDano(a, 5, { fonte: f, jog: 0 }), M.substDano(a, 5, { fonte: f, jog: 1 })], [1, 5]);
+});
 caso('716.2', 'Classe (Cool but Rude): entra no nível 1; subir só do nível anterior, como feitiço; o nível 2 soma o gatilho de descarte', () => {
   const e = cena({ campo: terras(6, 'Mountain') });
   const cr = e.por(0, 'Cool but Rude');

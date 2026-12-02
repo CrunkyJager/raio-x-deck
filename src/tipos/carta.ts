@@ -896,6 +896,8 @@ export interface RxFx {
    * animar: perde estas palavras-chave
    */
   tiraKw?: RxKw[];
+  /** semDanoCombate: também o dano de combate a ela (Maze of Ith) */
+  recebido?: boolean;
   /**
    * anular: se anulou uma habilidade cuja fonte está no campo e bate f, a fonte perde todas as habilidades enquanto esta permanente estiver no campo (Tishana's Tidebinder; CR 613.1f)
    */
@@ -1867,7 +1869,8 @@ export interface RxSubst {
     | 'perdeVida'
     | 'moer'
     | 'explorar'
-    | 'proliferar';
+    | 'proliferar'
+    | 'turnoExtra';
   quem?: RxFiltro;
   muda?: {
     virada?: boolean;
