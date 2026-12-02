@@ -530,7 +530,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Kaya's Ghostform | "When enchanted permanent dies or is put into exile, return that card to the battlefield" | gat `ev: 'sai'` com `para: 'exilio'` (ou `ev: 'exilada'`) para a encantada | |
 | The Soul Stone | "Harness The Soul Stone. (Once harnessed, its ∞ ability is active.)" | op `aproveitar` (701.64) + campo `infinito` (habilidades que só valem aproveitada) | |
 | Spinerock Knoll | "if an opponent was dealt 7 or more damage this turn" | contagem `{de: 'turno', o: 'dano', quem: 'cadaOponente'}` (máximo entre oponentes) | |
-| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: o mesmo da Silence (efeitoTemporario naoPodeConjurar com `afeta: 'cadaOponente'`, aqui com `f`) | |
+| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: a v0.102.0 já aceita o da Silence; falta aceitar `f` (`nao: ['Creature']`) no naoPodeConjurar do efeitoTemporario — ainda trava | |
 | Nature's Rhythm | "Harmonize {X}{G}{G}{G}{G}" | kw `harmonizar` com custo (702.180: do cemitério, virar criatura reduz pelo poder, depois exila) | |
 | Ledger Shredder | "this creature connives" | op `tramar` (701.50: compra 1, descarta 1, marcador +1/+1 se descartou não-terreno) | |
 | Forsaken Monument | "Whenever you tap a permanent for {C}, add an additional {C}" | gat viraParaMana com `produziu: ['C']` (filtro pela mana produzida, não pelo terreno) | |
