@@ -1,0 +1,1 @@
+{"v":2,"n":"Scour from Existence","id":"241a50c5-f65f-4847-89c7-5c0ef6025dc1","oracleHash":"e85fbc6e","custo":{"g":7},"vm":7,"ci":"","cores":"","tipos":["Instant"],"alvos":[{"f":{"tipo":["Permanent"],"zona":"campo"}}],"fx":[{"op":"exilar","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-109.json"}}
