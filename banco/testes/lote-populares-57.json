@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-57",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 57",
+ "casos": [
+  {
+   "carta": "Unleash Fury",
+   "situacao": "criatura 4/4",
+   "espera": "vira 8/4 até o fim do turno"
+  },
+  {
+   "carta": "Oversold Cemetery",
+   "situacao": "manutenção com 4 criaturas no cemitério",
+   "espera": "volta uma para a mão (com 3, nada)"
+  },
+  {
+   "carta": "Lively Dirge",
+   "situacao": "os dois modos ({B}+{1}+{2})",
+   "espera": "põe uma carta do grimório no cemitério e volta até 2 criaturas ao campo"
+  },
+  {
+   "carta": "Call the Coppercoats",
+   "situacao": "oponente com 5 criaturas",
+   "espera": "5 Soldados Humanos 1/1"
+  },
+  {
+   "carta": "Susur Secundi, Void Altar",
+   "situacao": "12 marcadores; sacrifica criatura de poder 4",
+   "espera": "paga {1}{B} e 2 de vida, compra 4"
+  },
+  {
+   "carta": "Bitterbloom Bearer",
+   "situacao": "sua manutenção",
+   "espera": "perde 1 de vida e cria Fada 1/1 voadora"
+  },
+  {
+   "carta": "Izzet Charm",
+   "situacao": "oponente conjura mágica não-criatura e não paga {2}",
+   "espera": "anulada; ou 2 de dano; ou compra 2 e descarta 2"
+  },
+  {
+   "carta": "Extraplanar Lens",
+   "situacao": "entra",
+   "espera": "pode exilar um terreno seu (a mana extra fica na falta)"
+  },
+  {
+   "carta": "Traverse the Outlands",
+   "situacao": "maior poder entre suas criaturas = 5",
+   "espera": "até 5 terrenos básicos virados no campo; embaralha"
+  },
+  {
+   "carta": "Quantum Misalignment",
+   "situacao": "mira criatura lendária sua",
+   "espera": "ficha cópia não-lendária; rebote: de novo na próxima manutenção"
+  }
+ ]
+}

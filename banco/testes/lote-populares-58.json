@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-58",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 58",
+ "casos": [
+  {
+   "carta": "Druid Class",
+   "situacao": "nível 3, 7 terrenos",
+   "espera": "cada terreno que entra: +1 de vida; terreno extra por turno; o terreno alvo vira criatura 7/7 com pressa"
+  },
+  {
+   "carta": "Spirit Mantle",
+   "situacao": "encanta criatura 2/2",
+   "espera": "3/3 com proteção contra criaturas (não é bloqueada por criaturas)"
+  },
+  {
+   "carta": "Unstoppable Plan",
+   "situacao": "sua etapa final com 3 artefatos virados",
+   "espera": "os 3 desviram (terrenos não)"
+  },
+  {
+   "carta": "Origin of Metalbending",
+   "situacao": "modo 2 numa criatura 2/2 sua",
+   "espera": "3/3 indestrutível até o fim do turno"
+  },
+  {
+   "carta": "Planar Genesis",
+   "situacao": "topo com 1 terreno",
+   "espera": "terreno no campo virado; o resto embaixo"
+  },
+  {
+   "carta": "Blood Money",
+   "situacao": "4 criaturas não-ficha no campo",
+   "espera": "todas destruídas; 4 Tesouros virados"
+  },
+  {
+   "carta": "Nissa, Who Shakes the World",
+   "situacao": "+1 num terreno não-criatura",
+   "espera": "vira Elemental 0/0 com 3 marcadores (3/3), vigilância, pressa, desvirado; Floresta dá {G} a mais"
+  },
+  {
+   "carta": "Winds of Rath",
+   "situacao": "3 criaturas, uma encantada",
+   "espera": "destrói as 2 sem Aura"
+  },
+  {
+   "carta": "Eerie Ultimatum",
+   "situacao": "5 permanentes de nomes diferentes no cemitério",
+   "espera": "os 5 voltam ao campo"
+  },
+  {
+   "carta": "Proft's Eidetic Memory",
+   "situacao": "comprou 3 no turno",
+   "espera": "no início do combate: 2 marcadores +1/+1 numa criatura sua"
+  }
+ ]
+}

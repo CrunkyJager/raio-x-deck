@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-64",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 64",
+ "casos": [
+  {
+   "carta": "Eldritch Immunity",
+   "situacao": "sua criatura mirada por remoção vermelha",
+   "espera": "proteção de cada cor até o fim do turno; sobrecarga protege todas"
+  },
+  {
+   "carta": "Winds of Abandon",
+   "situacao": "exila criatura do oponente",
+   "espera": "oponente põe um básico virado"
+  },
+  {
+   "carta": "As Foretold",
+   "situacao": "2 marcadores de tempo, mágica VM 2 na mão",
+   "espera": "conjura de graça uma vez no turno"
+  },
+  {
+   "carta": "Norn's Annex",
+   "situacao": "oponente ataca com 3 criaturas",
+   "espera": "paga W ou 2 de vida por criatura"
+  },
+  {
+   "carta": "Search for Tomorrow",
+   "situacao": "conjurada no turno 2",
+   "espera": "básico desvirado no campo"
+  },
+  {
+   "carta": "Black Sun's Zenith",
+   "situacao": "X=2, criaturas 2/2 e 4/4",
+   "espera": "a 2/2 morre, a 4/4 fica 2/2; a carta volta ao grimório"
+  },
+  {
+   "carta": "Walk-In Closet",
+   "situacao": "terreno no cemitério, já jogou nenhum",
+   "espera": "pode jogar o terreno do cemitério"
+  },
+  {
+   "carta": "Split Up",
+   "situacao": "oponentes atacaram e estão virados",
+   "espera": "destrói as criaturas viradas"
+  },
+  {
+   "carta": "Deafening Silence",
+   "situacao": "oponente conjura uma mágica não criatura",
+   "espera": "não conjura a segunda no turno"
+  },
+  {
+   "carta": "Warping Wail",
+   "situacao": "oponente conjura feitiço",
+   "espera": "anula o feitiço"
+  }
+ ]
+}

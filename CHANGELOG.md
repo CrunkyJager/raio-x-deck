@@ -3,12 +3,50 @@
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
 ## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
-**Estado:** pedaços 9 a 12 feitos (push ok). Aviso ao FARSEER dos pedaços 9–12 pendente: a sessão dele não estava aberta. TS7 (`tsc -p src/motor --noImplicitAny`) 3.134 → 2.252. Próximo: pedaço 13 (pilha/escolher.ts 50, pilha/conjurar.ts 49, estado/zonas.ts 49 TS7); avisar o FARSEER de novo depois do pedaço 14. agentes.ts e combate.ts estão no teto de linhas do tamanho.test.ts.
+**Estado:** pedaços 9 a 12 feitos (push ok). Pedaços 9–12 avisados ao FARSEER. Main v0.120.0 trazida no começo do pedaço 13. TS7 (`tsc -p src/motor --noImplicitAny`) 3.134 → 2.252. Próximo: pedaço 13 (pilha/escolher.ts 50, pilha/conjurar.ts 49, estado/zonas.ts 49 TS7); avisar o FARSEER de novo depois do pedaço 14. agentes.ts e combate.ts estão no teto de linhas do tamanho.test.ts.
 - Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - Pedaço 10: tabela H dos efeitos com tipo (Manipulador em tipos.ts: campos, qtd, ok, talvezDentro, fx); cada fx/*.ts fecha com `satisfies Record<string, Manipulador>`, então os parâmetros dos efeitos ganham tipo sem anotar um por um. Os efeitos de conjurar que marcam etapa() recebem ask: Responder; as outras chamadas a ask que podem ser nulas ganharam `ask!(` (só tipo, o JS não muda). TS7 2.860 → 2.706. Testes: check 0 · Vitest 898/1 · partida Stangg 200 5 igual à base.
 - Pedaço 11: efeitos.ts, mana.ts e fx/permanentes.ts fechados e no tsconfig.fechados.json (TS7 2.706 → 2.452). objsDe devolve Obj[] e substsDe devolve SubstNoCampo[] (as funções de fx/*.ts que os usam ganham tipo sem anotar); comCada/comObj genéricos; M.escolherN chama escolherN sem `as any`. Tipos novos em tipos.ts: Mana (a reserva), PalavraChave, Cond, Contagem, Ficha, Evento, EfTemp (abertos, como os do pedaço 8) e AlvoEscolhido. No mana.ts: FonteMana, ManaRestrita, ManaMarcada, PassoMana, PlanoMana; escolherAtacado, restritaPara, manaDoCusto, gatManaOk e estSeu com assinatura no Motor. Linhas encurtadas para caber na trava de tamanho (efeitos.ts 613, mana.ts 446, fx/permanentes.ts 372, sem mudar o que fazem). Testes: check 0 · Vitest 898/1 pulado · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - Pedaço 12: estado/base.ts, estado/dados.ts, estado/filtros.ts e gatilhos.ts fechados e no tsconfig.fechados.json (TS7 2.452 → 2.252; o dados.ts entrou junto porque o filtros.ts o importa). Estado ganhou `pend: Pendente[]` e `atras?: Atrasado[]`; tipos novos em tipos.ts: Pendente, Atrasado, FonteGat (a fonte de um gatilho: a permanente ou {id, ctrl, ts} do atrasado/emblema) e TiposCriat. No filtros.ts, alvosDa(o) junta os alvos da mágica na pilha (miraUm, soMiraEste, soMiraUma liam cada um do seu jeito); M.loteSo ficou genérico. Linhas no teto da trava de tamanho (base 236, filtros 344, gatilhos 547), sem mudar o que fazem. Testes: check 0 · Vitest 898/1 pulado · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - Próximo (pedaço 13): pilha/escolher.ts, pilha/conjurar.ts, estado/zonas.ts.
+
+## v0.120.0 — 02/12/2026 · 1ª entrega da fila automática da Mesa; T65 lotes 64–66
+Testes: Vitest 900/1 · check 0 erros · valida 0 erros · partida 200 5: Stangg 2,0 / Krenko 40,5 / Lathril 18,5 / Edgar 39,0, turno 10,1, erros 0. O Edgar sobe de 32 para 39 porque o comandante dele agora joga pela ficha (eminência cria Vampiros, ataque põe marcadores); antes jogava só o corpo.
+- Fila (rodou sozinha às 10h pelo cron): Edgar Markov e Dockside Extortionist, pedidas pela Mesa. rev.por = fila-auto (provisórias).
+- T65 lote 64: no banco 10 · joga 6. Lote 65: 10 · 8. Lote 66: 10 · 6. **T65 até aqui: no banco 660 · motor joga 475.** Pedidos ao motor em banco/pedidos-esquema.md (Walk-In Closet, Witness Protection, limite do Deafening Silence, X máximo de alvos do Kozilek's Command).
+
+## v0.119.0 — 02/12/2026 · T65 lotes 61–63: mais 30 cartas populares
+Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5 igual à v0.118.0 (2,0/44/22/32, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
+- Lote 61: no banco 10 · motor joga 7. Lote 62: 10 · 6. Lote 63: 10 · 5. **T65 até aqui: no banco 630 · motor joga 455.**
+
+## v0.118.0 — 02/12/2026 · Deck Stangg do Felipe completo no banco
+Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 · 20 partidas: 0 erros.
+- Lote 4: **deck Stangg do Felipe: no banco 38/38 · motor joga 34/38.** Com falta (4): Beamtown Beatstick (dano a batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (total exato 4), Strong Back (redução de custo de Aura mirando a encantada).
+- Motor: Shiny Impetus — Aura que incita conta o controlador dela em `alvosDe` (combate.ts); `incitado` no EST_REGRA e no esquema. Caso 701.38b no Vitest.
+
+## v0.117.0 — 02/12/2026 · Deck Stangg do Felipe (lotes 1–3), T65 lotes 58–60, fila lê a Mesa
+Testes: Vitest 899/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 (Stangg 1,5 → 2,0 com a gêmea agora levando as cópias presas) · 20 partidas por lote: 0 erros.
+- Pedido do Felipe: o deck Stangg dele tinha 37 cartas fora do banco. Lotes 1–3: **no banco 30/38 · motor joga 27/38**. Com falta: Beamtown Beatstick (batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (modo não se repete).
+- Motor: `token.anexadaA: 'criadas'` agora funciona (src/motor/fx/anexada.ts): a gêmea do Stangg entra com cópias dos equipamentos/auras. Caso 707.2 no Vitest.
+- T65 lotes 58–60: **T65 até aqui: no banco 600 · motor joga 437** (pausada para o Stangg).
+- Fila: `trabalha.py --firestore` lê as cartas que a Mesa manda para o Firestore (antes só lia a planilha, por isso o "mandamos para a fila" não chegava) e parte da main do dia; `raiox-fila` no cron de hora em hora.
+
+## v0.116.0 — 02/12/2026 · T65 lotes 55–57: mais 30 cartas populares
+Testes: Vitest 898/1 · check 0 erros · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote: 0 erros.
+- Lote 55: no banco 10 · motor joga 8. Lote 56: 10 · 5 (Orim's Chant e outra travam no motor, escritas certas no esquema). Lote 57: 10 · 7.
+- Total refeito pelo adepto contando no próprio banco (a linha estava parada desde o lote 50). **T65 até aqui: no banco 570 · motor joga 422.**
+
+## v0.115.0 — 02/12/2026 · Mesa: cartas do campo maiores, mão menor; T65 lotes 52–54
+Testes: check 0 erros · Vitest 898/1 · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote: 0 erros · print da Mesa ao vivo em tela cheia (1600×900) conferido.
+- Pedido do Felipe: o campo estava pequeno perto da mão. Mão menor (cerca de 25% menor; no mouse cresce até o tamanho que já crescia antes). Criaturas no campo 58 → 80 px, outras permanentes 44 → 62 px, terrenos 46 → 58 px.
+- T65 lote 52: no banco 10 · motor joga 8. Lote 53: 10 · 7. Lote 54: 10 · 8.
+- **T65 até aqui: no banco 540 · motor joga 402.** Achado: `se` com `{conta: {de: 'voce', o: 'cemiterio'}}` não passa no seOk (anotado em pedidos-esquema.md).
+
+## v0.114.0 — 02/12/2026 · T65 lotes 49–51: mais 30 cartas populares
+Testes: Vitest 898/1 · check 0 erros · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 47 conferido com a v0.113.0: a Cleric Class joga sem erro (sementes 7/10/13 e 20 partidas).
+- Lote 49: no banco 10 · motor joga 8. Lote 50: no banco 10 · motor joga 5. Lote 51: no banco 10 · motor joga 7. Nenhuma trava.
+- **T65 até aqui: no banco 510 · motor joga 379.** Pedidos novos em `banco/pedidos-esquema.md` (medo, filtro "mágica que mira permanente sua", maisFicha "that many").
 
 ## v0.113.0 — 01/12/2026 · Motor: gatilho de nível de Classe e delve × alvos consertados
 Testes: vitest 866/33 no ramo (um caso novo por conserto, cada um falha sem ele) · tsc e check 0 erros · partida Stangg 200 5 igual à base (erros 0).

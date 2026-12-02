@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-61",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 61",
+ "casos": [
+  {
+   "carta": "Insurrection",
+   "situacao": "oponentes com 6 criaturas viradas",
+   "espera": "desviram, ficam suas até o fim do turno, com pressa"
+  },
+  {
+   "carta": "Psychic Corrosion",
+   "situacao": "você compra 2",
+   "espera": "cada oponente moe 4"
+  },
+  {
+   "carta": "Timely Ward",
+   "situacao": "encanta criatura",
+   "espera": "indestrutível"
+  },
+  {
+   "carta": "Circuitous Route",
+   "situacao": "grimório com básicas e Portões",
+   "espera": "até 2 no campo viradas"
+  },
+  {
+   "carta": "The Eternal Wanderer",
+   "situacao": "0",
+   "espera": "Samurai 2/2 com golpe duplo; +1 exila e devolve na etapa final"
+  },
+  {
+   "carta": "Brave the Sands",
+   "situacao": "suas criaturas",
+   "espera": "vigilância"
+  },
+  {
+   "carta": "Darkness",
+   "situacao": "no combate do oponente",
+   "espera": "nenhum dano de combate"
+  },
+  {
+   "carta": "Cycle of Renewal",
+   "situacao": "sacrifica 1 terreno",
+   "espera": "2 básicas viradas"
+  },
+  {
+   "carta": "Anticausal Vestige",
+   "situacao": "sai do campo com 5 terrenos",
+   "espera": "compra 1 e pode pôr permanente de vm ≤5 da mão virada"
+  },
+  {
+   "carta": "Nyx Lotus",
+   "situacao": "devoção a verde 6",
+   "espera": "6 manas verdes"
+  }
+ ]
+}

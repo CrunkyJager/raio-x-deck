@@ -1,0 +1,1 @@
+{"v":2,"n":"Unmarked Grave","id":"134dfb35-0c32-4143-aa63-7701f406b59e","oracleHash":"278787be","custo":{"g":1,"p":["B"]},"vm":2,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"buscar","f":{"nao":["Legendary"]},"qtd":1,"para":"cemiterio"},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-56.json"}}

@@ -1,0 +1,1 @@
+{"v":2,"n":"Vulshok Morningstar","id":"12a8adc4-927f-4314-b2ef-9c647ace68d5","oracleHash":"1e17e119","custo":{"g":2},"vm":2,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":2}}],"est":[{"modo":"continuo","afeta":"equipada","p":2,"r":2}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-4.json"}}

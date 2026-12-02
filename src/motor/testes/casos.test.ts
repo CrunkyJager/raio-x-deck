@@ -4244,6 +4244,18 @@ caso('701.38a', "incitar: a criatura do oponente tem que atacar e ataca outro jo
   ok(M.carta('Marisi, Breaker of the Coil').gat.every(g => M.gatOk(g)), 'Marisi');
 });
 
+caso('701.38b', "Shiny Impetus: a criatura encantada do oponente tem que atacar e não ataca quem controla a Aura; você cria Tesouro quando ela ataca", () => {
+  const e = cena({ jogs: 3, campo: [[1, 'Grizzly Bears'], [0, 'Shiny Impetus']] });
+  const [b, si] = e.campo.map(id => e.objs[id]); b.doente = false;
+  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: si.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: {} }, (_j, _t, o) => o[0]);
+  igual([M.poder(e, b), M.resistencia(e, b)], [4, 4], '+2/+2');
+  e.turno.ativo = 1; e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
+  const ops: any[] = []; const ask: any = (j, t, o) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
+  M.PROC.atacar(e, { j: 1 }, ask);
+  ok(!ops[0].some(o => o.a === 'pronto'), 'tem que atacar');
+  ok(ops[0].filter(o => o.a === 'atacar').every(o => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
+});
+
 caso('707.5', "entra como cópia: Phyrexian Metamorph copia Grizzly Bears e é artefato além disso; Sculpting Steel copia Sol Ring; ao sair, volta a ser ele", () => {
   const e = cena({ campo: [[1, 'Grizzly Bears']] });
   const m = e.por(0, 'Phyrexian Metamorph', { zona: 'mao' }), gb = e.objs[e.campo[0]];
@@ -5239,6 +5251,30 @@ caso('702.181', "mobilizar: Zurgo ataca e cria 1 Guerreiro virado e atacando; sa
   const A = e.atras[e.atras.length - 1];
   M.executar(e, A.g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: A.mem.criadas }, () => ({ a: 'nao' }));
   ok(w.zona !== 'campo', 'sacrificado');
+});
+
+caso('707.2', "Stangg, Echo Warrior ataca com Bonesplitter e Boar Umbra: Stangg Twin 3/4 virada e atacando com cópias-ficha dos dois presas; tudo sacrificado na etapa final", () => {
+  const e = cena({ campo: [[0, 'Stangg, Echo Warrior'], [0, 'Bonesplitter'], [0, 'Boar Umbra']] });
+  const [st, bs, bu] = e.campo.map(id => e.objs[id]);
+  for (const x of [bs, bu]) M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: x.id, alvos: [[{ o: st.id, ts: st.ts }]], ilegal: {}, lki: {} }, (_j, _t, ops) => ops[0]);
+  ok(M.anexosDe(e, st).length === 2, 'os dois presos no Stangg');
+  e.turno.combate = { atk: [{ id: st.id, ts: st.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }] };
+  e.pend = [];
+  M.evento(e, { ev: 'ataca', id: st.id, def: 1 });
+  const p = e.pend.find(x => x.fonte === st.id); ok(p, 'disparou');
+  const cx: any = { voce: 0, este: st.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, st) } };
+  for (const f of M.carta('Stangg, Echo Warrior').gat[0].fx) M.executar(e, f, cx, (_j, _t, ops) => ops[0]);
+  const tw = e.campo.map(id => e.objs[id]).find(o => M.dadoDe(e, o).n === 'Stangg Twin');
+  ok(tw && tw.virada && M.atacando(e, tw), 'gêmea virada e atacando');
+  const anx = M.anexosDe(e, tw);
+  igual(anx.map(o => M.dadoDe(e, o).n).sort(), ['Boar Umbra', 'Bonesplitter'], 'cópias presas na gêmea');
+  ok(anx.every(o => o.ficha), 'as cópias são fichas');
+  igual([M.poder(e, tw), M.resistencia(e, tw)], [8, 7], 'P/R da gêmea');
+  ok(M.anexosDe(e, st).length === 2, 'os originais seguem no Stangg');
+  const A = e.atras[e.atras.length - 1];
+  M.executar(e, A.g.fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {}, criadas: A.mem.criadas }, () => ({ a: 'nao' }));
+  ok(tw.zona !== 'campo' && anx.every(o => o.zona !== 'campo'), 'gêmea e cópias sacrificadas');
+  ok(st.zona === 'campo' && bs.zona === 'campo' && bu.zona === 'campo', 'Stangg e os originais ficam');
 });
 
 caso('610.3', "exilar até esta sair do campo: Grasp of Fate exila; quando sai, a carta volta sob o controle do dono; fonte que já saiu não exila", () => {

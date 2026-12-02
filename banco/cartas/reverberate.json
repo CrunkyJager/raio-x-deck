@@ -1,0 +1,1 @@
+{"v":2,"n":"Reverberate","id":"a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca","oracleHash":"484cf0a2","custo":{"p":["R","R"]},"vm":2,"ci":"R","cores":"R","tipos":["Instant"],"alvos":[{"f":{"tipo":["Instant","Sorcery"],"zona":"pilha"}}],"fx":[{"op":"copiarMagica","em":{"alvo":0},"novoAlvo":true}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-49.json"}}

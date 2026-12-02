@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-65",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 65",
+ "casos": [
+  {
+   "carta": "Shinka, the Bloodsoaked Keep",
+   "situacao": "comandante lendário atacando",
+   "espera": "ganha iniciativa (primeiro golpe) por R"
+  },
+  {
+   "carta": "Copy Enchantment",
+   "situacao": "oponente tem um encantamento forte",
+   "espera": "entra como cópia dele"
+  },
+  {
+   "carta": "Tormenting Voice",
+   "situacao": "conjura descartando uma carta",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Dreamstone Hedron",
+   "situacao": "virar",
+   "espera": "CCC; depois 3 + virar + sacrificar compra 3"
+  },
+  {
+   "carta": "Whirlwind of Thought",
+   "situacao": "conjura feitiço",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Witness Protection",
+   "situacao": "encanta o comandante do oponente",
+   "espera": "vira 1/1 Citizen sem habilidades"
+  },
+  {
+   "carta": "Sonic Screwdriver",
+   "situacao": "virar",
+   "espera": "mana de qualquer cor"
+  },
+  {
+   "carta": "Wound Reflection",
+   "situacao": "oponente perdeu 7 no turno",
+   "espera": "perde mais 7 na etapa final"
+  },
+  {
+   "carta": "Chart a Course",
+   "situacao": "atacou neste turno",
+   "espera": "compra 2 sem descartar"
+  },
+  {
+   "carta": "Nasty End",
+   "situacao": "sacrifica criatura comum",
+   "espera": "compra 2"
+  }
+ ]
+}

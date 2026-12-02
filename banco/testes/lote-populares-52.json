@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-52",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 52",
+ "casos": [
+  {
+   "carta": "Resourceful Defense",
+   "situacao": "paga {4}{W} com dois alvos seus",
+   "espera": "move marcadores do 1º para o 2º"
+  },
+  {
+   "carta": "Westvale Abbey",
+   "situacao": "paga {5}, vira e 1 de vida; depois sacrifica 5 criaturas",
+   "espera": "ficha Human Cleric 1/1; transforma em Ormendahl 9/7 e desvira"
+  },
+  {
+   "carta": "Natural Order",
+   "situacao": "sacrifica criatura verde",
+   "espera": "busca criatura verde para o campo"
+  },
+  {
+   "carta": "Erode",
+   "situacao": "mira criatura do oponente",
+   "espera": "destrói; o controlador pode buscar terreno básico virado"
+  },
+  {
+   "carta": "Stonecoil Serpent",
+   "situacao": "X=3",
+   "espera": "entra com 3 marcadores, alcance e atropelar"
+  },
+  {
+   "carta": "Coastal Piracy",
+   "situacao": "sua criatura causa dano de combate a oponente",
+   "espera": "pode comprar 1"
+  },
+  {
+   "carta": "Coiling Oracle",
+   "situacao": "entra com terreno no topo",
+   "espera": "o terreno vai para o campo (senão, para a mão)"
+  },
+  {
+   "carta": "In Garruk's Wake",
+   "situacao": "criaturas e planeswalkers dos dois lados",
+   "espera": "só os dos oponentes são destruídos"
+  },
+  {
+   "carta": "Uthros Research Craft",
+   "situacao": "3 marcadores; conjura artefato",
+   "espera": "compra 1 e ganha um marcador charge"
+  },
+  {
+   "carta": "Heliod's Intervention",
+   "situacao": "X=2, modo 1",
+   "espera": "destrói 2 artefatos/encantamentos"
+  }
+ ]
+}

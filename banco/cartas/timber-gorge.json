@@ -1,0 +1,1 @@
+{"v":2,"n":"Timber Gorge","id":"00b34fab-5a80-4a4d-b6cf-72479197677a","oracleHash":"f55f1e0e","vm":0,"ci":"RG","cores":"","tipos":["Land"],"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R","G"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-4.json"}}

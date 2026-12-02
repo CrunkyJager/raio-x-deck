@@ -1,0 +1,1 @@
+{"v":2,"n":"Winds of Rath","id":"a6fd90dc-0ec3-4dce-a77a-4d04f5e254bf","oracleHash":"0ebb1c9e","custo":{"g":3,"p":["W","W"]},"vm":5,"ci":"W","cores":"W","tipos":["Sorcery"],"fx":[{"op":"destruir","em":{"todos":{"tipo":["Creature"],"zona":"campo","encantada":false}},"semRegenerar":true}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-58.json"}}

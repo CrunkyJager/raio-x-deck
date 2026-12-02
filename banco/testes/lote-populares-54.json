@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-54",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 54",
+ "casos": [
+  {
+   "carta": "Ugin, the Spirit Dragon",
+   "situacao": "+2 numa criatura; depois −10",
+   "espera": "3 de dano; ganha 7, compra 7 e põe até 7 permanentes da mão"
+  },
+  {
+   "carta": "Unnatural Restoration",
+   "situacao": "permanente no cemitério e marcadores no campo",
+   "espera": "volta para a mão e prolifera"
+  },
+  {
+   "carta": "The Grey Havens",
+   "situacao": "criatura lendária verde no cemitério",
+   "espera": "vigia 1 ao entrar; {T}: {C} ou {G}"
+  },
+  {
+   "carta": "Stitch Together",
+   "situacao": "7+ cartas no cemitério",
+   "espera": "a criatura volta ao campo (com menos, à mão)"
+  },
+  {
+   "carta": "Ulamog, the Defiler",
+   "situacao": "conjura mirando oponente com 40 cartas; maior vm no exílio 6",
+   "espera": "exila 20; entra com 6 marcadores e aniquilador 6"
+  },
+  {
+   "carta": "Eldrazi Conscription",
+   "situacao": "encanta criatura 2/2 que ataca",
+   "espera": "12/12 atropelar; o defensor sacrifica 2"
+  },
+  {
+   "carta": "Seize the Day",
+   "situacao": "criatura virada depois do combate",
+   "espera": "desvira e há outro combate"
+  },
+  {
+   "carta": "Relentless Assault",
+   "situacao": "atacou com 3",
+   "espera": "as 3 desviram e há outro combate"
+  },
+  {
+   "carta": "Awakening Zone",
+   "situacao": "manutenção sua",
+   "espera": "pode criar Eldrazi Spawn 0/1 que sacrifica por {C}"
+  },
+  {
+   "carta": "Chameleon, Master of Disguise",
+   "situacao": "entra com uma criatura sua no campo",
+   "espera": "pode entrar como cópia dela"
+  }
+ ]
+}

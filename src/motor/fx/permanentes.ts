@@ -210,7 +210,7 @@ Object.assign(H, {
     ok: f => (!f.token || !Array.isArray(f.token.pt) || f.token.pt.every((x: Quantidade) => typeof x === 'number' || qtdOk(x))) && ((f.porJogadorAtacado === undefined || (f.porJogadorAtacado === true && f.atacando === true)) && (f.atacando === undefined || (f.atacando === true && f.virada === true)) && !f.token || f.token.copiaDe === undefined || f.token.copiaDe === 'doEvento' || f.token.copiaDe === 'este' || f.token.copiaDe === 'sacrificada' || f.token.copiaDe === 'equipada' || (f.token.copiaDe === 'cadaAtual' && dentroObj > 0) || (typeof f.token.copiaDe === 'object' && (typeof f.token.copiaDe.alvo === 'number' || (!!f.token.copiaDe.um && Object.keys(f.token.copiaDe).length === 1 && M.filtroOk(f.token.copiaDe.um)))))
       && (!f.token || !f.token.gat || f.token.gat.every((g: Gatilho) => M.gatOk(g))),   // a habilidade desencadeada da ficha também tem que ser lida (Munitions, Elemental do Wildfire Awakener)
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const q = qtdDe(e, f.qtd, ctx); ctx.criadas = [];
+      const q = qtdDe(e, f.qtd, ctx), hosp = M.hospedeFicha(e, f, ctx); if (hosp === false) return;   // token.anexadaA: fx/anexada.ts
       let tok = f.token && f.token.copiaDe !== undefined ? copiaDe(e, f.token, ctx) : f.token;
       if (!tok) return;
       if (Array.isArray(tok.pt) && tok.pt.some((x: Quantidade) => typeof x !== 'number')) tok = { ...tok, pt: tok.pt.map((x: Quantidade) => typeof x === 'number' ? x : Math.max(0, qtdDe(e, x, ctx))) };   // "X/X", "P/R igual a…": vale ao criar (Skullspore Nexus, Assemble the Entmoot)
@@ -222,7 +222,7 @@ Object.assign(H, {
         return;
       }
       for (const j of jogsDe(e, f, ctx)) for (const o of M.criarFichas(e, j, tok, q, { virada: !!f.virada })) {
-        ctx.criadas.push({ id: o.id, ts: o.ts });
+        ctx.criadas.push({ id: o.id, ts: o.ts }); if (hosp) M.prenderFicha(e, o, hosp);
         // CR 508.4: "virada e atacando" — fora do combate só entra virada; no "para cada oponente", ataca aquele jogador
         if (f.atacando && e.turno.combate) { const t = M.escolherAtacado(e, o.ctrl, ask || ((_j, _t, ops) => ops[0]), ctx.cadaAtual); if (t) M.porAtacando(e, o, t); }
         // "that's blocking that creature" (Brimaz, 506.3/509.1h): entra bloqueando o atacante do evento 'bloqueia' (não foi declarada: não dispara "bloqueia")

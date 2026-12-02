@@ -1,0 +1,1 @@
+{"v":2,"n":"Fracture","id":"f21d0319-0509-4ac1-b6e3-10955a26fd7a","oracleHash":"cf22223e","custo":{"p":["W","B"]},"vm":2,"ci":"WB","cores":"WB","tipos":["Instant"],"alvos":[{"f":{"tipo":["Artifact","Enchantment","Planeswalker"],"zona":"campo"}}],"fx":[{"op":"destruir","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-50.json"}}

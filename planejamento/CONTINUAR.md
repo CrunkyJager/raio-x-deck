@@ -1,6 +1,6 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 30/11/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 02/12/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 ## Como começar (qualquer PC)
 1. `git clone https://github.com/CrunkyJager/raio-x-deck` (ou `git pull` se já tiver) → `npm ci`.
@@ -12,6 +12,13 @@ Atualizado em 30/11/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeir
 ## Regra que faltou hoje (Felipe 25/11)
 "Carta no banco" ≠ "carta funcionando". Toda entrega de deck informa os DOIS números:
 **no banco X/Y** e **motor joga X/Y** (motor-cobertura.mjs). Hoje eu disse que o deck da Ivora estava visto e 23 cartas ainda travavam (flashback, classe, lutar...). Não repetir.
+
+## Estado em 02/12 manhã — v0.113.0 na main
+- 01/12: Mesa ao vivo em tela cheia com ícones (v0.83), compra visível (v0.82.2), 2º comandante chega ao motor (v0.83.1), mana/Ritual consertados (v0.84).
+- T60 e T61 feitas (análise em etapas, rede de 34 decks idêntica). T62 (tipos do motor) em andamento: TS7 5.094 → 3.067. T64 e T67 feitas.
+- T65 (cartas populares do EDHREC, fila em `planejamento/t65-fila.md`): lotes 1–48 na main = **no banco 480 · motor joga 359**. Pedidos de esquema em `banco/pedidos-esquema.md`.
+- Motor: Classe com gatilho só nos níveis, delve × alvos, clone com gatilho, 2 laços infinitos (Rogue's Passage+Hojo, Snoop+Kiki) consertados.
+- Próximo: T65 lote 49+ (ramo `t65-cartas-populares`) e T62 pedaço 9+ (ramo `t62-tipos-9`); o coordenador junta a cada 3 lotes/pedaços.
 
 ## Estado em 30/11 (fim da T43)
 - main = **v0.79.0**: camadas dependentes (613.8a, camadas 4–6), velocidade na pilha, ataque taxado refaz a declaração, Firebender = 707.10. Motor joga **1762/1762**; Vitest 798 verde; fuzz local 100%.

@@ -1,0 +1,1 @@
+{"v":2,"n":"Ogre's Cleaver","id":"e32c2ed2-be8b-497c-8b94-9c104f203b49","oracleHash":"e5300091","custo":{"g":2},"vm":2,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":5}}],"est":[{"modo":"continuo","afeta":"equipada","p":5}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-3.json"}}

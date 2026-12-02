@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-59",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 59",
+ "casos": [
+  {
+   "carta": "Overrun",
+   "situacao": "3 criaturas suas",
+   "espera": "+3/+3 e atropelar até o fim do turno"
+  },
+  {
+   "carta": "Praetor's Grasp",
+   "situacao": "oponente com Sol Ring no grimório",
+   "espera": "exilada virada para baixo; você pode jogá-la enquanto estiver exilada"
+  },
+  {
+   "carta": "Molten Duplication",
+   "situacao": "criatura 3/3 sua",
+   "espera": "ficha cópia com pressa, sacrificada na etapa final"
+  },
+  {
+   "carta": "Open the Way",
+   "situacao": "X=2",
+   "espera": "revela até 2 terrenos: entram virados; o resto embaixo em ordem aleatória"
+  },
+  {
+   "carta": "Intruder Alarm",
+   "situacao": "criaturas viradas; entra uma criatura",
+   "espera": "todas desviram (no passo de desvirar não desviram)"
+  },
+  {
+   "carta": "Profane Tutor",
+   "situacao": "suspensa por {1}{B}",
+   "espera": "2 turnos depois: busca qualquer carta para a mão"
+  },
+  {
+   "carta": "Fable of the Mirror-Breaker",
+   "situacao": "capítulos I–III",
+   "espera": "Goblin 2/2 que cria Tesouro ao atacar; descarta até 2 e compra o mesmo número; vira Reflection of Kiki-Jiki"
+  },
+  {
+   "carta": "Paradise Mantle",
+   "situacao": "equipada",
+   "espera": "a criatura vira para mana de qualquer cor"
+  },
+  {
+   "carta": "Supernatural Stamina",
+   "situacao": "criatura bloqueia e morre",
+   "espera": "volta ao campo virada"
+  },
+  {
+   "carta": "Barad-dûr",
+   "situacao": "sem criatura lendária; depois X=2",
+   "espera": "entra virada; {2}{2}{B}: amassar Orcs 2"
+  }
+ ]
+}

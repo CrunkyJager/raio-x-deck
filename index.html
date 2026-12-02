@@ -764,7 +764,7 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .ja-pl span { font: 600 .74rem/1 var(--mono); padding: 4px 7px; border-radius: 7px; background: rgba(255, 255, 255, .08); }
 .ja-pl b { font-size: .95rem; } .ja-pl i { font-style: normal; opacity: .7; }
 .ja-terras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.ja-tc { position: relative; display: block; width: 46px; aspect-ratio: 488 / 680; border-radius: 4px; overflow: hidden; background: #1a1a1a; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); cursor: zoom-in; flex: none; }
+.ja-tc { position: relative; display: block; width: 58px; aspect-ratio: 488 / 680; border-radius: 4px; overflow: hidden; background: #1a1a1a; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); cursor: zoom-in; flex: none; }
 .ja-tc img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ja-tc .tn { display: block; padding: 3px; font: 600 .55rem/1.1 var(--mono); white-space: normal; }
 .ja-tc .tq { position: absolute; right: 2px; bottom: 2px; font: 800 .74rem/1 var(--mono); font-style: normal; padding: 2px 4px; border-radius: 5px; background: #000c; color: #e8c35a; }
@@ -795,12 +795,12 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .ja-fases span.on { background: #e8c35a; color: #1a1a1a; opacity: 1; }
 .ja-log { margin: 0; padding: 8px 10px; list-style: none; max-height: 220px; overflow: auto; font-size: .78rem; border-radius: 12px; background: rgba(0, 0, 0, .25); }
 .ja-log li { display: flex; gap: 6px; padding: 2px 0; }
-.ja-mao { display: flex; justify-content: center; align-items: flex-end; gap: 0; height: 190px; padding: 14px 0 2px; overflow: hidden visible; }
+.ja-mao { display: flex; justify-content: center; align-items: flex-end; gap: 0; height: 150px; padding: 14px 0 2px; overflow-x: clip; overflow-y: visible; position: relative; z-index: 5; }
 .ja-mc { margin-left: -14px; transform: rotate(var(--r)); transition: transform .15s; } .ja-mc:first-child { margin-left: 0; }
-.ja-mc:hover { transform: translateY(-14px) scale(1.12); z-index: 2; }
+.ja-mc { transform-origin: 50% 100%; } .ja-mc:hover { transform: translateY(-10px) scale(1.5); z-index: 2; } /* Felipe 02/12: mão menor; no mouse fica do tamanho que já crescia antes (84 × 1,5 ≈ 112 × 1,12) */
 .jc { position: relative; display: block; width: 74px; aspect-ratio: 488 / 680; padding: 0; border: 0; border-radius: 5px; background: #111; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); cursor: zoom-in; transition: transform .15s, box-shadow .15s, filter .15s; }
 .jc img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
-.jc.mao { width: 112px; } .jc.pq { width: 58px; } .jc.mini { width: 44px; }
+.jc.mao { width: 84px; } .jc.pq { width: 80px; } .jc.mini { width: 62px; } /* Felipe 02/12: cartas do campo maiores (eram 58 e 44) */
 .jc.tap { transform: rotate(14deg); filter: brightness(.65) saturate(.6); }
 .jc.atk { transform: translateY(-6px); box-shadow: 0 0 0 3px #e0594f, 0 6px 14px rgba(0, 0, 0, .6); }
 .jc.cmd { box-shadow: 0 0 0 2px #e8c35a, 0 3px 8px rgba(0, 0, 0, .5); }
@@ -820,7 +820,7 @@ html:has(.ja.cheia) { overflow: hidden; }
 .ja.cheia { position: fixed; inset: 0; z-index: 25; height: 100dvh; box-sizing: border-box; border: 0; border-radius: 0; padding: 8px 12px; gap: 6px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
 .ja-topo { display: flex; align-items: center; gap: 8px; } .ja-topo .ja-fases { flex: 1; } .ja-tb { display: flex; gap: 6px; flex: none; }
 .ja.cheia .ja-mesa { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-.ja.cheia .ja-mao { height: clamp(150px, 20vh, 230px); padding-top: 12px; } .ja.cheia .jc.mao { width: clamp(98px, 14vh, 150px); }
+.ja.cheia .ja-mao { height: clamp(116px, 15vh, 176px); padding-top: 12px; } .ja.cheia .jc.mao { width: clamp(74px, 10.5vh, 112px); }
 .ja.cheia .ja-campo::after, .ja.cheia .ja-outros::after, .ja.cheia .ja-lug .ja-terras::after { content: none; }
 .ja.cheia .ja-campo, .ja.cheia .ja-outros, .ja.cheia .ja-lug .ja-terras { padding-bottom: 4px; }
 .ja.cheia .ja-zr em, .ja.cheia .ja-fb em { display: none; } .ja.cheia .ja-zr { font: 1rem/1 var(--body); opacity: .75; }
@@ -991,7 +991,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
 <script src="exemplos.js?v=202612011615"></script>
-<script>window.RAIOX_V = "202612011615";</script>
+<script>window.RAIOX_V = "202612020900";</script>
 
 <script src="oponentes-edhrec.js?v=202612011615"></script>
 <script type="module" src="/src/main.ts"></script>

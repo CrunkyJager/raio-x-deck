@@ -90,6 +90,10 @@ Na linguagem do Grimório Arena (KPI, trilho com tracinho da média, colunas, r�
 ## Aba Análise (18/11/2026)
 Funções, Mana e curva e Plano e cortes viraram uma aba só, a pedido do usuário. Tela `funcoes`, com três blocos `.sub` (`#sub-funcoes`, `#sub-mana`, `#sub-plano`), cada um com o seu `--h` (142, 186, 268). No topo, um índice fixo (`.subnav`) leva a cada bloco. `SUBS` em `analise.js` manda `#mana`/`#plano` para a aba e rola até o bloco. As abas ficaram 01–06.
 
+## Tamanho das cartas na Mesa ao vivo (02/12/2026, pedido do usuário)
+- "O campo estava pequeno perto da mão": mão menor (`.jc.mao` 84 px; tela cheia `clamp(74px, 10.5vh, 112px)`, faixa da mão `clamp(116px, 15vh, 176px)`); no mouse `.ja-mc:hover` cresce 1,5× até o tamanho que já crescia antes. `.ja-mao` com `overflow-x: clip` para a carta crescida não ser cortada em cima.
+- Campo maior: criaturas `.jc.pq` 58 → 80 px, outras permanentes `.jc.mini` 44 → 62 px, terrenos `.ja-tc` 46 → 58 px.
+
 ## Mesa ao vivo, versão legível (18/11/2026)
 O usuário achou feia e difícil: não via os terrenos, faltavam detalhes. Mudou em `lugarHTML` (`mesa-ui.js`) e no bloco "Mesa ao vivo, versão mais legível" do CSS:
 - Terrenos aparecem como cartas (imagem), agrupados por nome com selo ×N e "N virados"; o título da zona diz quantos estão virados, quantos dá para usar e "+1 agora" quando entrou um.
