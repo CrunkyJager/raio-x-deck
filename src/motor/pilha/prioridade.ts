@@ -1,5 +1,5 @@
 // src/motor/pilha/prioridade.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ativada, type Ctx, type Estado, type Filtro, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ativada, type Ctx, type Estado, type Filtro, type Mana, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { daAventura, permDe, permVida, porAftermath, porPreparo, porPrevisao, porTrama } from './conjurar';
 import { candSac, custoFisicoOk, plano } from './custos';
@@ -8,17 +8,17 @@ import { reducaoAlvo } from './pagar';
 import { flashDe, permTopo, permissoes, porFuga } from './permissoes';
 export { pacotesEsc, restritaEsc } from './manaesc';   // a mana com escolha saiu para manaesc.ts; pilha.ts importa daqui
 
-M.podeVangloriar = (e: Estado, o: Obj, k) => {
-  if (!(e.turno.ataques || []).some(r => r.id === o.id && r.ts === o.ts && !r.entrou)) return false;   // entrou atacando não atacou (508.4)
+M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
+  // entrou atacando não atacou (508.4)
+  if (!(e.turno.ataques || []).some((r: Ref & { entrou?: boolean }) => r.id === o.id && r.ts === o.ts && !r.entrou)) return false;
   const u = (o.vang || {})[k], usou = u && u.t === e.turno.n ? u.n : 0;
   return usou < (e.turno.ativo === o.ctrl && M.estSeu(e, o.ctrl, 'vangloriarDuas') ? 2 : 1);
 };
 M.podeAtivar = (e, j, o, k) => {
-  const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k];
-  if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
+  const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
   if (o.zona === 'campo' && M.ativBloqueada(e, o)) return false;   // Linvala, Myrel (602.5)
   if (!M.atvSeOk(e, a, o)) return false;                             // "Activate only if …" (602.5b)
-  if ((d.falta || []).some(s => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
+  if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
   if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: false })) return false;
   if (a.lealdade !== undefined) {                                     // CR 606.3: feitiço, uma por turno por permanente
     if (!M.velFeitico(e, j) || o.lealTurno === e.turno.n) return false;
@@ -31,8 +31,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (!custoFisicoOk(e, j, o, a.custo, { daMao: a.custo.descartarEste ? o.id : undefined })) return false;
   const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : {}) };   // "Sacrifice X": o maior X possível
   for (const i of alvosUsados(a.fx)) {
-    const al = (a.alvos || [])[i];
-    if (!al || !M.alvoSuportado(al)) return false;
+    const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
     if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;
   }
   if (a.custo.mana) {
@@ -46,12 +45,13 @@ M.podeAtivar = (e, j, o, k) => {
 };
 
 // ---------- prioridade (CR 117) ----------
-M.temPrioridadeNoPasso = passo => passo !== 'desvirar' && passo !== 'limpeza';   // CR 502.4, 514.3
+M.temPrioridadeNoPasso = (passo: string) => passo !== 'desvirar' && passo !== 'limpeza';   // CR 502.4, 514.3
 M.proxVivo = (e: Estado, j: number) => { const n = e.jogs.length; let p = j; do p = (p + 1) % n; while (e.jogs[p].saiu && p !== j); return p; };
 
 // opções de quem tem prioridade. O núcleo só pergunta quando há algo além de passar e virar mana.
 // segundo dividido (CR 702.61): uma mágica com ela na pilha (cópia também tem: 707.2)
-M.segundoDividido = e => e.pilha.some(id => { const o = e.objs[id]; return !o.hab && (M.dadoDe(e, o).kw || []).some(x => x.k === 'segundoDividido'); });
+M.segundoDividido = (e: Estado) => e.pilha.some(id => {
+  const o = e.objs[id]; return !o.hab && (M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === 'segundoDividido'); });
 // soAcao (T49 p4): quem só quer saber se há jogada além de passar/mana (o laço de prioridade) — sem jogada, volta sem
 // as opções de mana (o laço passa sem olhá-las); com jogada, a lista vem inteira
 M.opcoesPrioridade = (e, j, soAcao = false) => {
@@ -62,12 +62,12 @@ function opcoes(e: Estado, j: number, soAcao = false) {
   const J = e.jogs[j], ops: any[] = [{ a: 'passar' }];
   if (M.segundoDividido(e)) {                                         // CR 702.61a: com ela na pilha, só habilidade de mana (e ação especial: prever, 702.61b)
     for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });
-    for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p, k) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
+    for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p: Mana, k: number) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
     ops.push(...M.manaEscOps(e, j));
     return ops;
   }
   if (e.pilha.some(id => { const o = e.objs[id]; return o && !o.hab && M.temKw(e, o, 'segundoDividido'); })) {   // 702.61a: só mana (e passar) enquanto a mágica com segundo dividido está na pilha
-    for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p, k) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
+    for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p: Mana, k: number) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
     ops.push(...M.manaEscOps(e, j));
     return ops;
   }
@@ -121,7 +121,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
   }
   const esc = M.manaEscOps(e, j);
   if (soAcao && ops.length === 1 && !esc.length) return ops;          // só passar: as de mana não mudam a decisão (manaEsc conta como jogada)
-  for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p, k) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
+  for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p: Mana, k: number) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
   ops.push(...esc);
   return ops;
 }

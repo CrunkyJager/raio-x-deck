@@ -4,5 +4,6 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "noImplicitAny": true, "noEmit": true },
   "include": [],
-  "files": ["./nucleo.ts", "./tipos.ts", "./agentes.ts", "./combate.ts", "./efeitos.ts", "./mana.ts", "./fx/permanentes.ts", "./estado/base.ts", "./estado/dados.ts", "./estado/filtros.ts", "./gatilhos.ts", "./estado/zonas.ts"]
+  "files": ["./nucleo.ts", "./tipos.ts", "./agentes.ts", "./combate.ts", "./efeitos.ts", "./mana.ts", "./fx/permanentes.ts", "./estado/base.ts", "./estado/dados.ts", "./estado/filtros.ts", "./gatilhos.ts", "./estado/zonas.ts", "./turno.ts", "./pilha.ts", "./pilha/alvos.ts", "./pilha/conjurar.ts", "./pilha/custos.ts", "./pilha/escolher.ts", "./pilha/manaesc.ts", "./pilha/opcoes.ts",
+    "./pilha/pagar.ts", "./pilha/permissoes.ts", "./pilha/prioridade.ts", "./masmorras.ts", "./contagem-antiga.ts", "./contagem.ts"]
 }

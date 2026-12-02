@@ -1,23 +1,24 @@
 // src/motor/masmorras.ts — o deck de masmorras (Safana do Edigar): infectar e veneno (CR 702.90, 704.5c), masmorras e
 // aventurar (CR 309, 701.49), iniciativa (CR 727; o pedido chamava de 725, que no cr.txt de hoje é "Ending Turns").
 // Arquivo próprio para mexer o mínimo em estado.ts/efeitos.ts: os outros módulos chamam as funções daqui pelo M.
-import { M, type Ctx, type Efeito, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type AlvoEscolhido, type Cond, type Ctx, type Efeito, type Estado, type Evento, type Gatilho, type Obj, type PalavraChave,
+  type Perguntar } from './nucleo';
 
 // ---------- infectar (702.90) e marcadores no jogador (122.1) ----------
 // Dano de fonte com infectar: em jogador vira veneno em vez de perda de vida (702.90b); em criatura vira marcadores
 // −1/−1 em vez de dano marcado (702.90c, em M.danoEm). Vínculo com a vida continua (o dano foi causado). O veneno mora
 // em J.veneno (proliferar e a ABE dos 10 venenos, 704.5c, já liam ali). Limite conhecido: infectar + toque mortífero
 // numa criatura não destrói (a ABE olha o.mortal com dano marcado, e o infectar não marca dano).
-M.temInfectar = kw => !!kw && kw.some(k => k.k === 'infectar');
+M.temInfectar = (kw?: PalavraChave[]) => !!kw && kw.some((k: PalavraChave) => k.k === 'infectar');
 /** dano (já sem prevenção) num jogador: veneno com infectar; senão perde vida, se a vida pode mudar (119.7, 119.8) */
-M.danoJogador = (e: Estado, j: number, q, kw) => {
+M.danoJogador = (e: Estado, j: number, q: number, kw?: PalavraChave[]) => {
   const J = e.jogs[j];
   if (M.temInfectar(kw)) { M.marcadorJogador(e, j, 'poison', q); return; }   // 120.3b: infectar dá marcadores de veneno pela porta dos marcadores (122.1, 614.1: Melira)
   if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);
 };
 // marcador num jogador (op marcador com quem e sem em): 'poison' (nome do vocabulário, decisão do coordenador 25/11;
 // 'veneno' fica aceito até a normalização do banco) em J.veneno; os outros (rad, experience…) em J.marc, que por ora só guarda.
-M.marcadorJogador = (e: Estado, j: number, tipo, q, tirar) => {
+M.marcadorJogador = (e: Estado, j: number, tipo: string, q: number, tirar?: boolean) => {
   const J = e.jogs[j]; if (!J || J.saiu || !(q > 0)) return;
   if (!tirar && M.qtdMarcadorJogador) { q = M.qtdMarcadorJogador(e, j, tipo === 'veneno' ? 'poison' : tipo, q); if (!(q > 0)) return; }   // 614.1 (Winding Constrictor)
   if (tipo === 'poison' || tipo === 'veneno') { J.veneno = Math.max(0, (J.veneno || 0) + (tirar ? -q : q)); M.log(e, J.nome, tirar ? 'perde' : 'recebe', q, 'veneno'); }   // porta-ok: a porta dos marcadores de jogador
@@ -35,10 +36,10 @@ M.marcadorJogador = (e: Estado, j: number, tipo, q, tirar) => {
 //   _comprarLembra: compra e lembra as compradas para o efeito seguinte (Mad Wizard's Lair).
 //   _sacUmDeCada: "sacrifica um artefato, uma criatura e um terreno" (Oubliette), escolhidos juntos e sacrificados juntos.
 // A Throne põe a criatura no campo já com os marcadores (614.1c: cavar com _entraMarc).
-const tok = (pt, cores, sub, kw?) => ({ pt, cores, tipos: ['Creature'], sub, ...(kw ? { kw } : {}) });
+const tok = (pt: number[], cores: string, sub: string[], kw?: PalavraChave[]) => ({ pt, cores, tipos: ['Creature'], sub, ...(kw ? { kw } : {}) });
 const TESOURO = { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } };
 const ALVO_CRIATURA = [{ f: { tipo: ['Creature'], zona: 'campo' } }];
-const vid = n => ({ op: 'videncia', quem: 'voce', qtd: n });
+const vid = (n: number) => ({ op: 'videncia', quem: 'voce', qtd: n });
 export const MASMORRAS: Record<string, { undercity?: boolean; salas: { n: string; fx: any[]; alvos?: any[]; vai: number[] }[] }> = {
   'Lost Mine of Phandelver': { salas: [
     { n: 'Cave Entrance', fx: [vid(1)], vai: [1, 2] },
@@ -81,8 +82,7 @@ export const MASMORRAS: Record<string, { undercity?: boolean; salas: { n: string
       { op: '_ateSeuTurno', em: 'anterior', kw: [{ k: 'antimagia' }] }, { op: 'embaralhar', quem: 'voce' }], vai: [] },
   ] },
 };
-M.MASMORRAS = MASMORRAS;
-const NOMES = Object.keys(MASMORRAS);
+M.MASMORRAS = MASMORRAS; const NOMES = Object.keys(MASMORRAS);
 // o "dado" da masmorra como fonte dos gatilhos de sala (no gatilho, ficha = dado da fonte: fonteDado em efeitos.ts)
 const DADO = new Map(NOMES.map(n => [n, { n, tipos: ['Dungeon'], cores: '', kw: [] as any[], vm: 0 }]));
 // Estado: J.masm = {nome, sala, ts} (a masmorra de que ele é dono na zona de comando, 309.3: uma só), J.completas =
@@ -92,14 +92,13 @@ const DADO = new Map(NOMES.map(n => [n, { n, tipos: ['Dungeon'], cores: '', kw: 
 const fonteId = (j: number) => -(j + 1);
 /** a masmorra de j como objeto de filtro (Dungeon Delver: afeta {tipo Dungeon, dono voce, zona comando}) */
 M.masmorraObj = (e: Estado, j: number) => { const A = e.jogs[j].masm; return A ? { id: fonteId(j), n: A.nome, dono: j, ctrl: j, zona: 'comando', ts: A.ts, virada: false, dano: 0, marc: {}, doente: false, cmd: false, ficha: DADO.get(A.nome) } : null; };
-const ultima = (nome, i) => !MASMORRAS[nome].salas[i].vai.length;
+const ultima = (nome: string, i: number) => !MASMORRAS[nome].salas[i].vai.length;
 
 // dobraGatilho com evs ['sala'] (Dungeon Delver dado ao comandante, Hama Pashar): cada estática do campo que vale soma
 // uma vez (603.2d). A fonte do gatilho de sala é a masmorra no comando: o extras() de gatilhos.ts põe a fonte no campo
 // para olhar para trás (603.10a), então a sala conta aqui, com a masmorra na zona dela.
 function extrasSala(e: Estado, j: number) {
-  const F = M.masmorraObj(e, j); if (!F) return 0;
-  let n = 0;
+  const F = M.masmorraObj(e, j); if (!F) return 0; let n = 0;
   for (const id of M.indiceCampo(e).est) {
     const S = e.objs[id];
     for (const s of M.dadoDe(e, S).est || []) {
@@ -112,7 +111,7 @@ function extrasSala(e: Estado, j: number) {
   return n;
 }
 // move o marcador de j para a sala i da masmorra que ele tem (309.4a/309.5a): a habilidade da sala dispara
-function entrarSala(e: Estado, j: number, i) {
+function entrarSala(e: Estado, j: number, i: number) {
   const A = e.jogs[j].masm, s = MASMORRAS[A.nome].salas[i];
   A.sala = i;
   M.log(e, e.jogs[j].nome, 'entra na sala', s.n, '(' + A.nome + ')');
@@ -128,7 +127,7 @@ function completar(e: Estado, j: number) {
   M.evento(e, { ev: 'completaMasmorra', j, nome });
 }
 // pôr uma masmorra no comando (309.2a, 309.4a) e entrar na primeira sala
-function porMasmorra(e: Estado, j: number, nome) {
+function porMasmorra(e: Estado, j: number, nome: string) {
   e.jogs[j].masm = { nome, sala: 0, ts: ++e.ts };
   M.log(e, e.jogs[j].nome, 'aventura em', nome);
   entrarSala(e, j, 0);
@@ -137,15 +136,13 @@ function porMasmorra(e: Estado, j: number, nome) {
 // com masmorra fora da última sala, escolhe a seta (701.49b; vale para a Undercity também: a regra olha a masmorra que
 // você tem, não como entrou); na última sala, completa e começa outra (701.49c). Pergunta tudo antes de mexer.
 M.aventurar = (e: Estado, j: number, ask: Perguntar, undercity = false) => {
-  const J = e.jogs[j]; if (!J || J.saiu) return;
-  const A = J.masm;
+  const J = e.jogs[j]; if (!J || J.saiu) return; const A = J.masm;
   const novaOps = () => undercity ? ['Undercity'] : NOMES.filter(n => !MASMORRAS[n].undercity);
   const escolheNova = () => ask!(j, 'masmorra', novaOps().map(nome => ({ a: 'masmorra', nome })), { undercity }).nome;
   if (A && !ultima(A.nome, A.sala)) {
     const vai = MASMORRAS[A.nome].salas[A.sala].vai;
     const i = ask!(j, 'sala', vai.map(k => ({ a: 'sala', i: k, n: MASMORRAS[A.nome].salas[k].n })), { nome: A.nome, desde: A.sala }).i;
-    entrarSala(e, j, i);
-    return;
+    entrarSala(e, j, i); return;
   }
   const nome = escolheNova();
   if (A) completar(e, j);
@@ -182,7 +179,8 @@ M.abeMasmorras = (e: Estado) => {
 const INI = { n: 'Iniciativa', tipos: [] as any[], cores: '', kw: [] as any[], vm: 0 };
 const G_AVENTURA = { ev: 'tomaIniciativa', fx: [{ op: 'aventurar', quem: 'voce', undercity: true }] };
 const G_TOMA = { ev: 'dano', fx: [{ op: 'tomarIniciativa', quem: 'doEvento' }] };
-const pendIni = (e, j, k, g, ev) => e.pend.push({ fonte: -1000 - j, ts: 0, ctrl: j, k, g, n: 'Iniciativa', face: null, ficha: INI, lki: null, ev });
+const pendIni = (e: Estado, j: number, k: string, g: Gatilho, ev: Evento) =>
+  e.pend.push({ fonte: -1000 - j, ts: 0, ctrl: j, k, g, n: 'Iniciativa', face: null, ficha: INI, lki: null, ev });
 M.tomarIniciativa = (e: Estado, j: number) => {
   if (e.jogs[j].saiu) return;
   const de = e.iniciativa; e.iniciativa = j;                                     // 727.3: só um tem
@@ -196,7 +194,8 @@ M.tomarIniciativa = (e: Estado, j: number) => {
 const MON = { n: 'Monarca', tipos: [] as any[], cores: '', kw: [] as any[], vm: 0 };
 const G_MON_COMPRA = { ev: 'fase', fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] };
 const G_MON_TOMA = { ev: 'dano', fx: [{ op: 'virarMonarca', quem: 'doEvento' }] };
-const pendMon = (e, j, k, g, ev) => e.pend.push({ fonte: -2000 - j, ts: 0, ctrl: j, k, g, n: 'Monarca', face: null, ficha: MON, lki: null, ev });
+const pendMon = (e: Estado, j: number, k: string, g: Gatilho, ev: Evento) =>
+  e.pend.push({ fonte: -2000 - j, ts: 0, ctrl: j, k, g, n: 'Monarca', face: null, ficha: MON, lki: null, ev });
 // ---------- radiação (CR 729) ----------
 // Habilidade inerente sem fonte, controlada pelo jogador ativo (729.1): no começo da principal pré-combate de quem tem rad.
 const RAD = { n: 'Radiação', tipos: [] as any[], cores: '', kw: [] as any[], vm: 0 };
@@ -209,12 +208,12 @@ M.virarMonarca = (e: Estado, j: number) => {
   M.evento(e, { ev: 'viraMonarca', j, de });
 };
 // eventos (chamado no fim do M.evento, gatilhos.ts)
-M.masmorrasEvento = (e: Estado, ev) => {
+M.masmorrasEvento = (e: Estado, ev: Evento) => {
   if (ev.ev === 'fase') {
     if (ev.passo === 'principal1' && ((e.jogs[ev.ativo].marc || {}).rad || 0) > 0 && !e.jogs[ev.ativo].saiu && !(e.turno && e.turno.radFeito)) { if (e.turno) e.turno.radFeito = true; pendRad(e, ev.ativo); }   // CR 729.1: só a 1ª principal pré-combate do turno
     if (ev.passo === 'final' && e.monarca === ev.ativo && !e.jogs[ev.ativo].saiu) pendMon(e, ev.ativo, 'monarca:final', G_MON_COMPRA, { ev: 'fase', passo: 'final', j: ev.ativo });
     if (ev.passo === 'manutencao' && e.iniciativa === ev.ativo && !e.jogs[ev.ativo].saiu) pendIni(e, ev.ativo, 'iniciativa:manutencao', G_AVENTURA, { ev: 'fase', passo: 'manutencao', j: ev.ativo });
-    if (ev.passo === 'desvirar' && e.temp && e.temp.some(t => t.ate === ev.ativo)) e.temp = e.temp.filter(t => t.ate !== ev.ativo);   // "até o seu próximo turno"
+    if (ev.passo === 'desvirar' && e.temp && e.temp.some((t: { ate: number }) => t.ate === ev.ativo)) e.temp = e.temp.filter((t: { ate: number }) => t.ate !== ev.ativo);   // "até o seu próximo turno"
     return;
   }
   if (ev.ev === 'dano' && ev.combate && ev.jog !== undefined && ev.jog === e.monarca) {
@@ -236,11 +235,11 @@ M.morbido = (e: Estado) => e.morreuT === e.turno.n;
 
 // ---------- condições (temIniciativa, completouMasmorra) ----------
 // completouMasmorra: true = completou alguma; false = nenhuma; {nome} = aquela; {nome, nao: true} = não aquela (Acererak)
-M.condMasmorraOk = se => (se.monarca === undefined || typeof se.monarca === 'boolean') && (se.haMonarca === undefined || typeof se.haMonarca === 'boolean') && (se.temIniciativa === undefined || typeof se.temIniciativa === 'boolean') && (se.desceu === undefined || typeof se.desceu === 'boolean')
+M.condMasmorraOk = (se: Cond) => (se.monarca === undefined || typeof se.monarca === 'boolean') && (se.haMonarca === undefined || typeof se.haMonarca === 'boolean') && (se.temIniciativa === undefined || typeof se.temIniciativa === 'boolean') && (se.desceu === undefined || typeof se.desceu === 'boolean')
   && (se.completouMasmorra === undefined || typeof se.completouMasmorra === 'boolean'
     || (!!se.completouMasmorra && typeof se.completouMasmorra === 'object' && typeof se.completouMasmorra.nome === 'string'
       && Object.keys(se.completouMasmorra).every(k => k === 'nome' || k === 'nao')));
-M.condMasmorra = (e: Estado, se, ctx: Ctx) => {
+M.condMasmorra = (e: Estado, se: Cond, ctx: Ctx) => {
   if (se.temIniciativa !== undefined && (e.iniciativa === ctx.voce) !== se.temIniciativa) return false;
   if (se.monarca !== undefined && (e.monarca === ctx.voce) !== se.monarca) return false;          // se você é o monarca
   if (se.haMonarca !== undefined && (e.monarca !== undefined && e.monarca !== null && !(e.jogs[e.monarca] || {}).saiu) !== se.haMonarca) return false;   // "if there is no monarch" (Crown of Gondor)
@@ -256,27 +255,27 @@ M.condMasmorra = (e: Estado, se, ctx: Ctx) => {
 
 // ---------- efeitos ----------
 const H = M.EFEITOS;
-const jogsDe = (e: Estado, f: Efeito, ctx: Ctx) => { const q = f.quem; const vivos = M.vivos(e); return q === undefined || q === 'voce' ? (vivos.includes(ctx.voce) ? [ctx.voce] : []) : q === 'doEvento' ? (ctx.ev && ctx.ev.j !== undefined && vivos.includes(ctx.ev.j) ? [ctx.ev.j] : []) : q === 'alvoJogador' ? (ctx.alvos || []).map((l, i) => (l || []).filter((a, k) => a.jog !== undefined && !(ctx.ilegal || {})[i + ':' + k] && vivos.includes(a.jog)).map(a => a.jog)).find(js => js.length) || [] : q === 'cadaJogador' ? vivos : q === 'cadaOponente' ? vivos.filter(j => j !== ctx.voce) : []; };
+const jogsDe = (e: Estado, f: Efeito, ctx: Ctx) => { const q = f.quem; const vivos = M.vivos(e); return q === undefined || q === 'voce' ? (vivos.includes(ctx.voce) ? [ctx.voce] : []) : q === 'doEvento' ? (ctx.ev && ctx.ev.j !== undefined && vivos.includes(ctx.ev.j) ? [ctx.ev.j] : []) : q === 'alvoJogador' ? (ctx.alvos || []).map((l: AlvoEscolhido[], i: number) => (l || []).filter((a: AlvoEscolhido, k: number) => a.jog !== undefined && !(ctx.ilegal || {})[i + ':' + k] && vivos.includes(a.jog!)).map((a: AlvoEscolhido) => a.jog!)).find((js: number[]) => js.length) || [] : q === 'cadaJogador' ? vivos : q === 'cadaOponente' ? vivos.filter(j => j !== ctx.voce) : []; };
 // fx aventurar (701.49) e tomarIniciativa (727): quem = voce (o banco) ou doEvento (o gatilho inerente do dano)
 H.aventurar = {
   campos: ['undercity'],
-  ok: f => (f.quem === undefined || f.quem === 'voce') && (f.undercity === undefined || f.undercity === true),
+  ok: (f: Efeito) => (f.quem === undefined || f.quem === 'voce') && (f.undercity === undefined || f.undercity === true),
   fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) { for (const j of jogsDe(e, f, ctx)) M.aventurar(e, j, ask, !!f.undercity); },
 };
 H.virarMonarca = {
-  ok: f => f.quem === undefined || f.quem === 'voce' || f.quem === 'alvoJogador',   // Éomer: "target player becomes the monarch"
+  ok: (f: Efeito) => f.quem === undefined || f.quem === 'voce' || f.quem === 'alvoJogador',   // Éomer: "target player becomes the monarch"
   fx(e: Estado, f: Efeito, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.virarMonarca(e, j); },
 };
 H.tomarIniciativa = {
-  ok: f => f.quem === undefined || f.quem === 'voce',
+  ok: (f: Efeito) => f.quem === undefined || f.quem === 'voce',
   fx(e: Estado, f: Efeito, ctx: Ctx) { for (const j of jogsDe(e, f, ctx)) M.tomarIniciativa(e, j); },
 };
 // "até o seu próximo turno": e.temp com sempre (a limpeza não tira) e ate = quem fez; sai quando o turno dele começa
 H._ateSeuTurno = {
   campos: ['p', 'r', 'kw'], ok: () => false,
   fx(e: Estado, f: Efeito, ctx: Ctx) {
-    const os = M.objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
-    (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: f.p || 0, r: f.r || 0, kw: f.kw || [], sempre: true, ate: ctx.voce, ts: ++e.ts });
+    const os = M.objsDe(e, f, ctx).filter((o: Obj) => o.zona === 'campo'); if (!os.length) return;
+    (e.temp || (e.temp = [])).push({ ids: os.map((o: Obj) => ({ id: o.id, ts: o.ts })), p: f.p || 0, r: f.r || 0, kw: f.kw || [], sempre: true, ate: ctx.voce, ts: ++e.ts });
   },
 };
 // cada jogador, na ordem do turno (101.4), escolhe pagar (descartar 1 / sacrificar 1 que bate) ou perder qtd; tudo

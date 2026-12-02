@@ -66,7 +66,7 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
 };
 M.altDe = (e: Estado, j: number, o: Obj) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
