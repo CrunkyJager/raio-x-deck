@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## T18 Núcleo 5: estáticas e camadas (concluída, ramo t18-camadas) — 02/12/2026
+**Estado:** pedaços 1–5 feitos (push ok); 1–2 já na main v0.141.0, 3–5 esperam a próxima junção. Banco 3053 cartas; o motor joga inteiras 3036 (travadas 17; antes da T18, 2986/3023).
+- **Muda a partida (pedaço 4):** a ficha cópia passa a SOMAR as palavras-chave e os gatilhos dados (707.9b) aos da criatura copiada; antes os trocava. Nos 4 decks só o Kiki-Jiki (deck do Krenko) usa isso. Base nova (aceita pelo FARSEER): Stangg 200 5 = 9,0/40,5/16,5/34,0, turno 9,7, erros 0 (era 9,0/40,0/17,0/34,0); com a ficha cópia antiga volta exata. `ferramentas/ci/base.json` atualizado.
+- Pedaço 1 (`fx/temporario.ts`): efeito temporário e emblema com estáticas — jogador alvo (Orim's Chant), naoGanhaVida (Roiling Vortex), podeJogar do cemitério com limite/exilaAoSair (Tarrian's Journal, Walk-In Closet, Wrenn and Realmbreaker), habilidade dada por emblema (Liliana of the Dark Realms), ficha ×2 (Kaya, Geist Hunter), naoPerdeJogo neste turno (Angel's Grace, Everybody Lives!), Oko +1 (animar com tiraTipo/trocaSub/tiraTudo), Mnemonic Betrayal (jogar com qualquerCor), Chandra, Acolyte of Flame −2 (jogar com exilaAoSair).
+- Pedaço 2 (`estado/estaticas.ts`): Aura/Equipamento que muda o objeto — tipo, tiraTipo, trocaSub, P/R base, cor, perde tudo e habilidade dada (Kenrith's Transformation, Darksteel Mutation, Amphibian Downpour, Witness Protection, Super State, Song of the Dryads, Imprisoned in the Moon); Machinist's Arsenal (conta 'quantos').
+- Pedaço 3 (`fx/animar.ts`): animar até o seu próximo turno (Nissa, Vital Force; Karn, the Great Creator; Wrenn +1) e com estática (Creeping Tar Pit); modificar enquanto a fonte está no campo (There and Back Again); Lake of the Dead (entra sacrificando um Pântano).
+- Pedaço 4 (`fx/copia.ts`): cópia com exceção (707.9b) nos três caminhos — Spark Double, Sakashima, Chameleon, Vesuva, Cursed Mirror, Imposter Mech, Machine God's Effigy, Molten Duplication, Saw in Half, Saheeli −2, Thespian's Stage, Shifting Woodland; o naoLendaria das fichas cópia (Helm of the Host) passa a ser lido.
+- Pedaço 5: timestamps (613.7) nas camadas 4, 5 e 7b (animar, estáticas próprias, anexos, filtros e cor por ts; P/R base mais novo vence entre dado e camadas).
+- Testes: check 0 · Vitest 967/1 · 27 casos de regra novos (613.x, 707.9b, 611.2b, 305.7, 114.4, 614.1, 104.3a).
+
 ## T17 Núcleo 4: gatilhos (concluída, ramo t17-gatilhos) — 02/12/2026
 **Estado:** pedaços 1–5 feitos (push ok); esperam a próxima junção. Banco 2904 cartas; o motor joga inteiras 2872 (travadas 32).
 - **Muda a partida:** Auras que miram objeto passam a ser conjuradas (Rancor, Bequeathal, Ancestral Mask, Dragon Mantle no Stangg). Base nova (aceita pelo FARSEER): Stangg 200 5 = 9,0/40,0/17,0/34,0, turno 9,7, erros 0 (era 1,5/45,0/22,0/31,5, turno 10,2); `ferramentas/ci/base.json` atualizado.

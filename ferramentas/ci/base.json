@@ -1,10 +1,10 @@
 {
- "_nota": "02/12/2026 T17: Auras que miram objeto passam a ser conjuradas (Rancor, Bequeathal, Ancestral Mask, Dragon Mantle no Stangg); base nova aceita pelo FARSEER. Antes, v0.90.0: 1.5|45.0|22.0|31.5 turno 10.2.",
+ "_nota": "02/12/2026 T18: a ficha cópia soma kw/gat à criatura copiada (707.9b; Kiki-Jiki no deck do Krenko); base nova aceita pelo FARSEER. Antes (T17): 9.0|40.0|17.0|34.0 turno 9.7.",
  "testa": "161/161",
  "partida": {
   "Stangg": 9.0,
-  "Krenko": 40.0,
-  "Lathril": 17.0,
+  "Krenko": 40.5,
+  "Lathril": 16.5,
   "Edgar Markov": 34.0,
   "turno": 9.7
  },
