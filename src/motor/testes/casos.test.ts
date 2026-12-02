@@ -2188,6 +2188,40 @@ caso('702.143', 'prever (Skull Raid): no seu turno paga {2} e exila; no mesmo tu
   M.avancar(e); conj(e, 'Skull Raid'); resolveCom(e);
   igual([e.objs[sr].zona, e.campo.filter(id => e.objs[id].virada).length], ['cemiterio', 2], 'conjurou do exílio por {1}{B}');
 });
+caso('702.137', 'espetáculo como custo alternativo com condição: Light Up the Stage por {R} só se um oponente perdeu vida neste turno', () => {
+  const e = cena({ campo: terras(1, 'Mountain'), mao: [[0, 'Light Up the Stage']] }); const l = e.jogs[0].zonas.mao[0];
+  ok(!M.podeConjurar(e, 0, e.objs[l]), 'sem vida perdida: {2}{R} não cabe em 1 Montanha');
+  M.perderVida(e, 0, 1); ok(!M.podeConjurar(e, 0, e.objs[l]), 'a minha vida não conta');
+  M.perderVida(e, 1, 1); ok(M.podeConjurar(e, 0, e.objs[l]), 'oponente perdeu 1: por {R}');
+});
+caso('702.173', 'freerunning: Overpowering Attack por {2}{R} depois de dano de combate a jogador com Assassino ou com o comandante', () => {
+  for (const [D, pode] of [[null, false], [{ sub: ['Elf'] }, false], [{ sub: ['Assassin'] }, true], [{ sub: ['Goblin'], cmd: true }, true]] as const) {
+    const e = cena({ campo: terras(3, 'Mountain'), mao: [[0, 'Overpowering Attack']] });
+    if (D) e.jogs[0].danoCombT = { t: e.turno.n, ...D };
+    igual(M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao[0]]), pode, JSON.stringify(D));
+  }
+  const f = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Mountain']] }); const kr = f.jogs[0].cmd[0];
+  M.mover(f, kr, 'campo'); f.objs[kr].doente = false;
+  ate(f, 'atacar'); atacaCom(f, f.objs[kr]); fecha(f, 'atacar');
+  for (let g = 0; f.turno.passo !== 'principal2' && g < 300; g++) { M.avancar(f, x => x.turno.passo === 'principal2'); if (f.perg) M.responder(f, f.perg.tipo === 'acao' ? 0 : M.agenteBasico()(f, f.perg)); }
+  ok(f.jogs[0].danoCombT && f.jogs[0].danoCombT.cmd, 'o combate marca o comandante');
+});
+caso('601.2b', "custo adicional revelar: Titan's Presence só com criatura incolor na mão; exila se o poder do alvo ≤ o da revelada", () => {
+  const sem = cena({ campo: terras(3, 'Island'), mao: [[0, "Titan's Presence"], [0, 'Grizzly Bears']] });
+  ok(!M.podeConjurar(sem, 0, sem.objs[sem.jogs[0].zonas.mao[0]]), 'sem criatura incolor na mão, não conjura');
+  for (const [rev, alvo, sai] of [['Wurmcoil Engine', 'Grizzly Bears', true], ['Burnished Hart', 'Wurmcoil Engine', false]] as const) {
+    const e = cena({ campo: [...terras(3, 'Island'), [1, alvo]], mao: [[0, "Titan's Presence"], [0, rev]] });
+    M.avancar(e); conj(e, "Titan's Presence");
+    resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o !== undefined && e.objs[o.o].ctrl === 1) : p.tipo === 'custo' ? p.ops.findIndex(o => e.objs[o.id!].n === rev) : -1);
+    igual([objN(e, 1, alvo) === undefined, naZona(e, 0, 'mao')], [sai, [rev]], rev + ' revelada: ' + (sai ? 'exila' : 'fica') + '; a revelada fica na mão');
+  }
+});
+caso('601.2b', 'custo adicional revelar: Calamity of the Titans exila criaturas e planeswalkers de valor de mana menor que o da revelada', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Solemn Simulacrum'], [1, 'Wurmcoil Engine']], mao: [[0, 'Solemn Simulacrum']] });
+  ok(M.custoAdSuportado(M.carta('Calamity of the Titans').custoAd) && M.fxSuportado(M.carta('Calamity of the Titans').fx), 'aceita');
+  M.executar(e, M.carta('Calamity of the Titans').fx[0], { voce: 0, rev: [e.jogs[0].zonas.mao[0]], alvos: [], ilegal: {}, lki: {} }, null);
+  igual(e.campo.map(id => e.objs[id].n).sort(), ['Solemn Simulacrum', 'Wurmcoil Engine'], 'revelou valor 4: só o Urso (2) sai');
+});
 caso('702.76', 'Knowledge Exploitation: rondar por {3}{U} depois de um Ladino causar dano de combate; procura no grimório do oponente uma instantânea e conjura de graça', () => {
   for (const rondou of [false, true]) {
     const e = cena({ campo: terras(rondou ? 4 : 7, 'Island'), mao: [[0, 'Knowledge Exploitation']] }); e.pend = []; e.jogs[0].terrenos = 1;
@@ -4704,6 +4738,15 @@ caso('701.26', "virar/desvirar 'até N': Snap devolve a criatura e desvira até 
   igual(M.poder(f, bs), 6, '+2/+0'); igual(f.jogs[1].vida, 40 - 2 - 6, '2 da habilidade + 6 de combate');
 });
 
+caso('702.34a', 'flashback com vida a mais: Deep Analysis do cemitério custa {1}{U} e 3 de vida (119.4: sem a vida, não paga)', () => {
+  const f = cena({ campo: terras(2, 'Island') }); f.por(0, 'Deep Analysis', { zona: 'cemiterio' });
+  const v0 = f.jogs[0].vida, m0 = f.jogs[0].zonas.mao.length;
+  M.avancar(f); conj(f, 'Deep Analysis'); resolveCom(f, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 0) : -1);
+  igual([v0 - f.jogs[0].vida, f.jogs[0].zonas.mao.length - m0], [3, 2], 'pagou 3 de vida e comprou 2');
+  const g = cena({ campo: terras(2, 'Island') }); const da = g.por(0, 'Deep Analysis', { zona: 'cemiterio' }); g.jogs[0].vida = 2;
+  M.avancar(g); if (g.perg && g.perg.ops.some(o => o.a === 'conjurar' && o.id === da.id)) conj(g, 'Deep Analysis');
+  igual([g.objs[da.id].zona, g.jogs[0].vida], ['cemiterio', 2], 'com 2 de vida não conjura');
+});
 caso('702.34a', "Increasing Devotion: 5 Humanos; com flashback, 10. Return to Dust na sua principal exila os 2 alvos", () => {
   ok(M.fxSuportado(M.carta('Increasing Devotion').fx) && M.fxSuportado(M.carta('Return to Dust').fx), 'aceitos');
   const conta = (e: Estado) => e.campo.filter((id: number) => e.objs[id].ficha).length;
