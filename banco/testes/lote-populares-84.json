@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-84",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 84",
+ "casos": [
+  {
+   "carta": "Vat of Rebirth",
+   "situacao": "4 criaturas suas morrem, depois {2}{B}, virar, tira 4 óleo",
+   "espera": "criatura do cemitério volta ao campo"
+  },
+  {
+   "carta": "Firdoch Core",
+   "situacao": "{4}",
+   "espera": "artefato criatura 4/4 até o fim do turno"
+  },
+  {
+   "carta": "Expel the Interlopers",
+   "situacao": "escolhe 4; criaturas de poder 2, 4 e 6",
+   "espera": "destrói as de 4 e 6"
+  },
+  {
+   "carta": "Court of Cunning",
+   "situacao": "manutenção, você é o monarca",
+   "espera": "oponente mói 10"
+  },
+  {
+   "carta": "Infectious Bite",
+   "situacao": "sua 4/4 mira criatura 3/3 do oponente",
+   "espera": "4 de dano nela; cada oponente 1 veneno"
+  },
+  {
+   "carta": "Volrath's Stronghold",
+   "situacao": "{1}{B}, virar, criatura no cemitério",
+   "espera": "vai ao topo do grimório"
+  },
+  {
+   "carta": "Storm Herd",
+   "situacao": "vida 25",
+   "espera": "25 Pégasos 1/1 voar"
+  },
+  {
+   "carta": "Parasitic Impetus",
+   "situacao": "na criatura do oponente, ela ataca",
+   "espera": "+2/+2, incitada; ele perde 2, você ganha 2"
+  },
+  {
+   "carta": "Raise the Past",
+   "situacao": "cemitério com criaturas vm 1, 2 e 3",
+   "espera": "voltam as de vm 1 e 2"
+  },
+  {
+   "carta": "Germination Practicum",
+   "situacao": "3 criaturas suas",
+   "espera": "dois +1/+1 em cada"
+  }
+ ]
+}
