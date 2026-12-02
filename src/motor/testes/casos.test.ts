@@ -3263,6 +3263,17 @@ caso('614.1a', 'Laboratory Maniac: comprar com o grimório vazio vira ganhar o j
   igual(e.fim && e.fim.vencedor, 0, 'grimório vazio: ganha em vez de comprar');
   ok(!e.jogs[0].comprouVazio, 'não marcou a compra do vazio');
 });
+caso('101.2', 'Ranger-Captain of Eos: sacrificar → os oponentes não conjuram mágica que não é de criatura neste turno (criatura pode); acaba no fim do turno', () => {
+  const e = cena({ campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [1, 'Forest'], [1, 'Forest']], mao: [[1, 'Grizzly Bears'], [1, 'Cultivate']] }); e.pend = [];
+  const mao = n => e.objs[e.jogs[1].zonas.mao.find(id => e.objs[id].n === n)];
+  const fx = M.carta('Ranger-Captain of Eos').atv[0].fx;
+  ok(M.fxSuportado(fx), 'o motor joga a habilidade');
+  M.executar(e, fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([M.naoConjura(e, 1, mao('Grizzly Bears')), M.naoConjura(e, 1, mao('Cultivate')), M.naoConjura(e, 0, mao('Cultivate'))], [false, true, false], 'só a não-criatura do oponente');
+  igual(M.naoConjura(e, 1), false, 'sem a mágica, o filtro não vale');
+  passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
+  igual(M.naoConjura(e, 1, mao('Cultivate')), false, 'acabou no fim do turno');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);
