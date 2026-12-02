@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-83",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 83",
+ "casos": [
+  {
+   "carta": "Ringsight",
+   "situacao": "com comandante azul",
+   "espera": "o Anel tenta; busca uma carta azul ou preta para a mão"
+  },
+  {
+   "carta": "Hull Breach",
+   "situacao": "modo 3 com artefato e encantamento do oponente",
+   "espera": "destrói os dois"
+  },
+  {
+   "carta": "Traumatize",
+   "situacao": "oponente com 61 cartas no grimório",
+   "espera": "mói 30"
+  },
+  {
+   "carta": "Retreat to Hagra",
+   "situacao": "terreno seu entra, modo 2",
+   "espera": "cada oponente perde 1, você ganha 1"
+  },
+  {
+   "carta": "Folio of Fancies",
+   "situacao": "{X}{X} com X=2",
+   "espera": "cada jogador compra 2"
+  },
+  {
+   "carta": "Saheeli, Sublime Artificer",
+   "situacao": "você conjura um artefato",
+   "espera": "ficha Servo 1/1 artefato"
+  },
+  {
+   "carta": "The Mind Stone",
+   "situacao": "virar",
+   "espera": "W"
+  },
+  {
+   "carta": "Sleight of Hand",
+   "situacao": "conjurada",
+   "espera": "olha 2, uma na mão, outra no fundo"
+  },
+  {
+   "carta": "Tragic Arrogance",
+   "situacao": "oponente com 2 criaturas e 1 artefato",
+   "espera": "fica 1 criatura e o artefato"
+  },
+  {
+   "carta": "Planar Engineering",
+   "situacao": "5 terrenos",
+   "espera": "sacrifica 2, 4 básicos virados: 7 terrenos"
+  }
+ ]
+}
