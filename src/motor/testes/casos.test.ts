@@ -3274,6 +3274,18 @@ caso('101.2', 'Ranger-Captain of Eos: sacrificar → os oponentes não conjuram 
   passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
   igual(M.naoConjura(e, 1, mao('Cultivate')), false, 'acabou no fim do turno');
 });
+caso('614.1c', 'Mox Diamond: ao entrar, descarta um terreno e entra; sem descartar (ou sem terreno na mão) vai ao cemitério e não entra', () => {
+  const entra = (mao, quer) => {
+    const e = cena({ mao: [[0, 'Mox Diamond'], ...mao.map(n => [0, n])] }); e.pend = [];
+    const mox = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Mox Diamond')];
+    let ops: any = null;
+    const r = M.entrarPermanente(e, mox.id, 0, {}, (_j, tipo, o) => { ops = o.map(x => x.a); return quer && o.find(x => x.a === 'descartar') || o[0]; });
+    return [mox.zona, e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n).sort(), ops, !!r];
+  };
+  igual(entra(['Forest', 'Grizzly Bears'], true), ['campo', ['Forest'], ['naoPagar', 'descartar'], true], 'descarta o terreno (só ele é opção) e entra');
+  igual(entra(['Forest'], false), ['cemiterio', ['Mox Diamond'], ['naoPagar', 'descartar'], false], 'não descarta: cemitério');
+  igual(entra(['Grizzly Bears'], true), ['cemiterio', ['Mox Diamond'], null, false], 'sem terreno: nem pergunta, cemitério');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);

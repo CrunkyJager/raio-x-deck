@@ -14,7 +14,6 @@ const BASE: Record<string, [number, number]> = {
   'combate.ts': [460, 22],
   'contagem.ts': [222, 42],
   'efeitos.ts': [613, 83],
-  'entrada.ts': [96, 9],   // saiu de efeitos.ts (01/12/2026): as 9 longas vieram de lá
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [194, 14],
   'fx/marcadores.ts': [130, 10],

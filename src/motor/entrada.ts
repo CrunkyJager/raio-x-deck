@@ -16,10 +16,13 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
     if (s.aMenosQue && ask) {
       const ops: any[] = [{ a: 'naoPagar' }], c = s.aMenosQue.custo;
       if (c.vida && e.jogs[ctrl].vida >= c.vida && !M.vidaFixa(e, ctrl)) ops.push({ a: 'pagar' });   // CR 119.4, 119.8
-      if (c.revelar) for (const r of M.objetosQue(e, { ...c.revelar.f, dono: 'voce', zona: 'mao' }, ctx)) if (r.id !== id) ops.push({ a: 'revelar', rid: r.id });
+      const rev = c.revelar ? M.objetosQue(e, { ...c.revelar.f, dono: 'voce', zona: 'mao' }, ctx).filter(r => r.id !== id) : [];
+      for (const r of rev) ops.push({ a: 'revelar', rid: r.id });
       const r = ask(ctrl, 'aMenosQue', ops, { id, vida: c.vida || 0 });
       if (r.a === 'naoPagar') vir = true; else if (r.a === 'pagar') pagaVida = c.vida;
-    } else if (s.talvez) { if (ask && ask(ctrl, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'entraVirada', id }).a === 'sim') vir = true; }   // "you may have this land enter tapped" (Mariposa Military Base)
+    } else if (s.talvez) {   // "you may have this land enter tapped" (Mariposa Military Base)
+      if (ask && ask(ctrl, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'entraVirada', id }).a === 'sim') vir = true;
+    }
     else vir = true;
   }
   let escolha: any = null, clone: any = null;
@@ -43,7 +46,8 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         if (fz.o === 'cor') ops = (fz.cores || 'WUBRG').split('').map(c => ({ a: 'cor', v: c }));
         else if (fz.o === 'tipoCriatura') {      // opções = tipos das criaturas do próprio deck (lista finita e útil)
           const t = new Set<any>();
-          for (const x of Object.values<any>(e.objs)) if (x.dono === o.dono && !x.hab && M.temTipo(e, x, 'Creature')) (M.dadoDe(e, x).sub || []).forEach(s2 => t.add(s2));
+          const doDeck = Object.values<any>(e.objs).filter(x => x.dono === o.dono && !x.hab && M.temTipo(e, x, 'Creature'));
+          for (const x of doDeck) (M.dadoDe(e, x).sub || []).forEach(s2 => t.add(s2));
           ops = [...t].sort().map(v => ({ a: 'tipo', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'tipoCarta') {        // "choose a card type" (Cloud Key: artifact, creature, enchantment, instant ou sorcery)
@@ -51,7 +55,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         } else if (fz.o === 'modo') {             // "As this enters, choose X or Y" (Mirrodin Besieged, Sieges): os modos são os nomes que as habilidades leem
           ops = M.modosDe(d).map(v => ({ a: 'modo', v }));
           if (!ops.length) continue;
-        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map(v => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a); Cloud Key dá a lista
+        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map(v => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
         escolha = fz.o === 'cor' ? { cor: r.v } : fz.o === 'modo' ? { modo: r.v } : fz.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v };
@@ -68,8 +72,20 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   // tumulto (702.136a): entra com um marcador +1/+1 a mais OU ganha pressa. Vale a dela e a dada por permanente sua (Rhythm
   // of the Wild: "criaturas não-ficha que você controla têm tumulto"), olhando-a como vai estar no campo (614.12)
   const tumulto = ask && temTumulto(e, o, d, ctrl) ? ask(ctrl, 'tumulto', [{ a: 'marcador' }, { a: 'pressa' }], { id }).a : null;
-  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}) };
+  // "se esta fosse entrar, você pode descartar [f] em vez disso; se não, ela vai para [zona]" (614.1c, Mox Diamond): sem pagar, não entra
+  const sp = (d.subst || []).find(x => x.ev === 'entra' && x.muda && x.muda.para && x.quem && x.quem.este);
+  let desvio = null, descarta = null;
+  if (sp) {
+    const fd = sp.aMenosQue && sp.aMenosQue.custo.descartarF;
+    const cand = fd ? M.objetosQue(e, { ...fd, dono: 'voce', zona: 'mao' }, ctx).filter(x => x.id !== id) : [];
+    const r = ask && cand.length ? ask(ctrl, 'aMenosQue', [{ a: 'naoPagar' }, ...cand.map(x => ({ a: 'descartar', rid: x.id }))], { id }) : { a: 'naoPagar' };
+    if (r.a === 'descartar') descarta = r.rid; else desvio = sp.muda.para;
+  }
+  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta } : {}) };
 };
+// a substituição de entrar com outro destino que o motor sabe aplicar: só "a menos que descarte 1 [f]" (decidirEntrada)
+M.desvioEntraOk = s => typeof s.muda.para === 'string' && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && s.aMenosQue.custo.descartar === 1
+  && Object.keys(s.aMenosQue.custo).every(k => k === 'descartar' || k === 'descartarF') && M.filtroOk(s.aMenosQue.custo.descartarF || {})));
 function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   if (!(d.tipos || []).includes('Creature')) return false;
   if ((d.kw || []).some(x => x.k === 'tumulto')) return true;
@@ -80,16 +96,24 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   }
   return false;
 }
-M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null, sacEntra = null, tumulto = null, conjurada = false, conc = null, baixo = null }: any) => {
+M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
+  sacEntra = null, desvio = null, descarta = null, tumulto = null, conjurada = false, conc = null, baixo = null }: any) => {
+  if (descarta !== null) M.descartar(e, ctrl, [descarta]);
+  if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
   if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
-  if (sacEntra) for (const sid of sacEntra.ids) if (e.objs[sid] && e.objs[sid].zona === 'campo') M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
-  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, baixo });   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar)   // conc: entra já anexada como Aura (702.103b)
-  o.ctrl = ctrl; o.escolha = escolha; e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts) · porta-ok: controle ao entrar (M.mover, 110.2)
+  const sacs = sacEntra ? sacEntra.ids.filter(sid => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
+  for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
+  // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
+  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, baixo });
+  o.ctrl = ctrl;   // porta-ok: controle ao entrar (M.mover, 110.2)
+  o.escolha = escolha;
+  e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
   entraComMarcadores(e, o, x);                                       // 614.1c: já entra com eles (antes das ABE)
   if (marc) for (const t in marc) M.porMarcadores(e, o, t, marc[t]);   // "volta com um marcador -1/-1" (persistir)
   if (sacEntra && sacEntra.q > 0) M.porMarcadores(e, o, sacEntra.t, sacEntra.q);
   if (tumulto === 'marcador') M.porMarcadores(e, o, '+1/+1', 1);
   else if (tumulto === 'pressa') (o.anim || (o.anim = [])).push({ ts: o.ts, kw: [{ k: 'pressa' }], fim: null });   // 702.136a: pressa enquanto estiver no campo
-  M.log(e, e.jogs[ctrl].nome, 'põe no campo', baixo ? 'uma criatura virada para baixo' : o.n, vir ? '(virado)' : '', conc && e.objs[conc.o] ? '(Aura em ' + e.objs[conc.o].n + ')' : '');
+  const aura = conc && e.objs[conc.o] ? '(Aura em ' + e.objs[conc.o].n + ')' : '';
+  M.log(e, e.jogs[ctrl].nome, 'põe no campo', baixo ? 'uma criatura virada para baixo' : o.n, vir ? '(virado)' : '', aura);
   return o;
 };
