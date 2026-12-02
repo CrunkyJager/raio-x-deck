@@ -219,7 +219,7 @@ M.gatAlvos = (e: Estado) => {
   if (e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && daGat(s)))) return null;
   const r: { id: number; ts: number }[] = [];
   for (const [x, s] of gatFontes(e)) {
-    if (s.tiraTudo) continue;
+    if (s.tiraTudo && !s.habil) continue;
     const F = typeof x === 'object' ? x : e.objs[x];
     if (s.afeta === 'este') r.push({ id: F.id, ts: F.ts });
     else if (s.afeta === 'equipada') { if (F.anexo) r.push({ id: F.anexo.id, ts: F.anexo.ts }); }
@@ -236,7 +236,7 @@ function atvCamadaPode(e: Estado, o: Obj) {
   for (const [, s] of fontesFora(e)) if (daAtv(s)) return true;
   if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daAtv(s)) return true;
   for (const [x, s] of l) {
-    if (s.tiraTudo) continue;
+    if (s.tiraTudo && !s.habil) continue;
     if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
     const F = typeof x === 'object' ? x : e.objs[x];
     try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }
@@ -249,7 +249,7 @@ function gatCamadaPode(e: Estado, o: Obj) {
   for (const [, s] of fontesFora(e)) if (daGat(s)) return true;
   if (e.efTemp) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo' && daGat(s)) return true;
   for (const [x, s] of l) {
-    if (s.tiraTudo) continue;
+    if (s.tiraTudo && !s.habil) continue;
     if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) return true;
     const F = typeof x === 'object' ? x : e.objs[x];
     try { if (afeta(e, F, s, o, { voce: F.ctrl, este: F.id })) return true; } catch (_) { return true; }

@@ -1,6 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
+import { PERDE_OK } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
@@ -86,7 +87,6 @@ function dadoCampo(e: Estado, o: Obj) {
 // habilidades"; timestamp = o da fonte, 613.7a). Devolve o timestamp mais novo que vale (0 = não perde). Quem decide
 // se a estática afeta lê o objeto sem a perda (613.8 simplificado). Estática de fonte que também perdeu tudo não vale.
 export let perdendo = 0;
-const PERDE_OK = (s: Estatica) => s.modo === 'continuo' && s.tiraTudo === true && !s.sub && !s.tipo;   // sub de terreno básico: camada 4 (Blood Moon, no misto)
 const temPerde = (d: Dado) => (d.est || []).some(PERDE_OK);
 function perdeTs(e: Estado, o: Obj, I: { ph: number[] }): number {
   let P = 0;
@@ -372,7 +372,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
     };
     for (const [x, s] of fontes) {
       const F = typeof x === 'object' ? x : e.objs[x];
-      if (s.tiraTudo) continue;
+      if (s.tiraTudo && !s.habil && !(s.kw || []).length && s.p === undefined && s.r === undefined) continue;   // só a perda: no perdeTs
       if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
       if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC)) continue;   // a fonte perdeu as próprias estáticas
       const ctx = { voce: F.ctrl, este: F.id };

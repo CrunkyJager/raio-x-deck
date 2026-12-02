@@ -3,6 +3,7 @@ import { M, type Atacante, type CtrlEf, type Ctx, type Dado, type Estado, type E
 import type { PalavraChave, Quantidade, Ref } from '../nucleo';
 import { afeta, estTipoFiltro } from './base';
 import { camadas, indice, presoA } from './dados';
+import { EQ_K, TERRA_BASICA, equipMais, equipMuda, semEquip } from './estaticas';
 
 // descartar (CR 701.9): o único caminho do descarte (efeito, custo, limpeza). Cada carta dispara 'descarta' {id, j, ts}
 // e o lote todo 'descartaGrupo' {j, n, ids} (gatilho com grupo: "uma ou mais cartas", Marauding Mako).
@@ -159,13 +160,12 @@ M.kwListaOk = (kw: PalavraChave[] | undefined) => (kw || []).every(x => x && typ
 // habil (CR 613.1f): habilidades dadas, no formato da carta (gat/atv); quem lê cada uma decide se joga (gatOk, podeAtivar)
 const habilOk = (h: Record<string, unknown> | undefined) => h === undefined || (!!h && typeof h === 'object' && Object.keys(h).length > 0
   && Object.keys(h).every(k => (k === 'gat' || k === 'atv') && Array.isArray(h[k])));
-// tipo/sub dado à 'equipada' (Brotherhood Regalia: "equipped creature has ward {2} and is an Assassin"): a parte de
-// tipo é lida no M.dadoDe (camada 4, pelo índice I.tp); a de kw/P/R/habil, nas camadas como as outras. Subtipo de
-// terreno básico fica de fora (dá mana, CR 305.6/305.7: precisaria tirar as habilidades de mana de antes).
-const TERRA_BASICA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
-M.estTipoEquipOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'equipada' && !!(s.tipo || s.sub)
-  && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && !(s.sub || []).some((x: string) => x === 'escolhido' || TERRA_BASICA.has(x))
-  && Object.keys(s).every(k => CONT_OK.has(k) || k === 'tipo' || k === 'sub' || k === 'trocaSub' || k.startsWith('_')) && (!s.se || M.seOk(s.se));
+// tipo/sub/P-R base dado à 'equipada' (Brotherhood Regalia "… and is an Assassin"; Kenrith's Transformation): ver estaticas.ts.
+// Terreno básico só com tiraTudo (Song of the Dryads, 305.7: a mana dele no lugar das habilidades).
+M.estTipoEquipOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'equipada' && equipMuda(s)
+  && [...(s.tipo || []), ...(s.tiraTipo || [])].every((t: string) => TIPOS_CARTA.has(t)) && (s.pBase === undefined || Number.isInteger(s.rBase))
+  && !(s.sub || []).some((x: string) => x === 'escolhido' || (TERRA_BASICA.has(x) && s.tiraTudo !== true))
+  && Object.keys(s).every(k => CONT_OK.has(k) || EQ_K.has(k) || k.startsWith('_')) && (!s.se || M.seOk(s.se));
 // tipo/sub/P-R base dados a quem bate um filtro (Bello, Bard of the Brambles): a parte de tipo e P/R no M.dadoDe
 // (camadas 4 e 7b), a de kw/habil nas camadas. Subtipo de terreno básico fica de fora (como na equipada).
 const estAnimFiltroOk = (s: Estatica) => s.modo === 'continuo' && estTipoFiltro(s) && M.filtroOk(s.afeta)
@@ -183,8 +183,8 @@ const semTipo = (s: Estatica) => { let r = SEM_TIPO.get(s); if (!r) { const { ti
 const soTipo = (s: Estatica) => {
   const r: any = { modo: s.modo, afeta: s.afeta }; for (const k of ['tipo', 'sub', 'se']) if (s[k] !== undefined) r[k] = s[k]; return r; };
 M.estContOk = s => M.estTipoOk(s) || M.estTipoFiltroOk(s) || (!!s && estTipoFiltro(s) && estAnimFiltroOk(s))
-  || (!!s && s.afeta === 'este' && !!(s.tipo || s.sub) && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || s.habil !== undefined) && M.estTipoOk(soTipo(s)) && contOk(semTipo(s))) || (!!s && s.afeta === 'equipada' && !!(s.tipo || s.sub)
-  ? M.estTipoEquipOk(s) && (!(s.p !== undefined || s.r !== undefined || (s.kw || []).length || s.habil) || contOk(semTipo(s)))
+  || (!!s && s.afeta === 'este' && !!(s.tipo || s.sub) && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || s.habil !== undefined) && M.estTipoOk(soTipo(s)) && contOk(semTipo(s))) || (!!s && s.afeta === 'equipada' && equipMuda(s)
+  ? M.estTipoEquipOk(s) && (!equipMais(s) || contOk(semEquip(s)))
   : contOk(s));
 const contOk = (s: Estatica) => !!s && s.modo === 'continuo' && Object.keys(s).every(k => CONT_OK.has(k) || k.startsWith('_'))
   && (s.afeta === 'este' || s.afeta === 'equipada' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))

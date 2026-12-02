@@ -1,5 +1,6 @@
 // src/motor/estado/base.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Custo, type Dado, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
+import { equipTipo } from './estaticas';
 
 export const CORES = ['W', 'U', 'B', 'R', 'G']; export const ZONAS_JOG = ['grimorio', 'mao', 'cemiterio', 'exilio', 'comando'];
 M.CORES = CORES; M.ZONAS_JOG = ZONAS_JOG;
@@ -43,9 +44,8 @@ const TIPO_ESTE = new WeakMap<object, any[]>();
 // (com kw/P/R junto — Skyknight Squire "has flying and is a Knight" — fica só a parte de tipo; o resto vai pelas camadas)
 export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo))
   .map((s: Estatica) => !s.p && !s.r && !s.kw && !s.habil ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, tiraTipo: s.tiraTipo, se: s.se }))); return l as any[]; };
-// a parte de tipo das estáticas que dão tipo/sub à 'equipada' (só {tipo, sub, se}: a kw vai pelas camadas)
-const TIPO_EQUIP = new WeakMap<object, any[]>();
-export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoEquipOk(s)).map((s: Estatica) => ({ tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub })))); return l as any[]; };
+const TIPO_EQUIP = new WeakMap<object, any[]>();   // a parte de tipo/P-R base das estáticas da 'equipada' (estaticas.ts equipTipo)
+export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoEquipOk(s)).map(equipTipo))); return l as any[]; };
 const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 const SUB_NAO_CRIATURA = new Set(['Equipment', 'Aura', 'Vehicle', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Curse', 'Role', 'Fortification']);
 // subtipos que não são de criatura (205.3g-j: terreno, artefato, mágica): metamorfo não os tem
@@ -91,7 +91,7 @@ export const misto = (d: Dado, m: Estatica) => {
   if (m.super) r.super = un(d.super, m.super);
   if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
     // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)
-    r.sub = [...(d.sub || []).filter((x: string) => !SUB_TERRA.has(x)), ...m.sub];
+    r.sub = [...(r.sub || []).filter((x: string) => !SUB_TERRA.has(x)), ...m.sub];   // r: já sem os de criatura se tiraTipo (Song of the Dryads)
     for (const k of ['kw', 'est', 'gat', 'atv', 'subst', 'niveis']) delete r[k];
     r.atv = m.sub.filter((t: string) => ATV_BASICA[t]).map((t: string) => ATV_BASICA[t]);
     c.set(m, r);

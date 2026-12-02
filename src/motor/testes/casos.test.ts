@@ -9274,6 +9274,37 @@ caso('104.3a', "Angel's Grace e Everybody Lives!: neste turno não perde o jogo 
 caso('609.4b', 'Mnemonic Betrayal: conjura do exílio as cartas dos oponentes com mana de qualquer cor', () => {
   ok(M.fxSuportado(M.carta('Mnemonic Betrayal').fx), 'suportado');
 });
+// ---- T18 pedaço 2: estáticas de anexo que mudam o objeto (613.1d–f, 613.4b) ----
+const comAura = (e: EstadoTeste, aura: string, alvo: Obj, j = 0) => { const a = e.por(j, aura); a.anexo = { id: alvo.id, ts: alvo.ts }; e.vCamada = (e.vCamada || 0) + 1; return a; };
+const pr = (e: Estado, o: Obj) => [M.poder(e, o), M.resistencia(e, o)];
+caso('613.1f', "Kenrith's Transformation e Amphibian Downpour: a encantada vira Alce verde 3/3 / Sapo azul 1/1 sem habilidades", () => {
+  for (const [aura, sub, cor, p] of [["Kenrith's Transformation", 'Elk', 'G', 3], ['Amphibian Downpour', 'Frog', 'U', 1]] as const) {
+    const e = cena({ campo: [[1, 'Serra Angel']] }); const o = objN(e, 1, 'Serra Angel');
+    comAura(e, aura, o);
+    igual([M.dadoDe(e, o).sub, M.dadoDe(e, o).cores, pr(e, o), M.temKw(e, o, 'voar'), M.temKw(e, o, 'vigilancia')], [[sub], cor, [p, p], false, false], aura);
+    M.executar(e, { op: 'modificar', em: { alvo: 0 }, p: 2, r: 2, kw: [{ k: 'voar' }], dura: 'fimDoTurno' }, ctxT(0, { alvos: [[{ o: o.id, ts: o.ts }]] }), null);
+    igual([pr(e, o), M.temKw(e, o, 'voar')], [[p + 2, p + 2], true], aura + ': 7c soma e o voar dado depois volta (613.7)');
+  }
+});
+caso('613.1f', 'Darksteel Mutation: Inseto artefato criatura 0/1 indestrutível, sem as outras habilidades', () => {
+  const e = cena({ campo: [[1, 'Serra Angel']] }); const o = objN(e, 1, 'Serra Angel');
+  comAura(e, 'Darksteel Mutation', o);
+  igual([M.temTipo(e, o, 'Artifact'), M.dadoDe(e, o).sub, pr(e, o), M.temKw(e, o, 'indestrutivel'), M.temKw(e, o, 'voar')], [true, ['Insect'], [0, 1], true, false]);
+});
+caso('305.7', 'Song of the Dryads e Imprisoned in the Moon: o permanente vira terreno incolor (Floresta / "{T}: Add {C}")', () => {
+  const e = cena({ campo: [[1, 'Sol Ring'], [1, 'Serra Angel']] }); const s = objN(e, 1, 'Sol Ring'), a = objN(e, 1, 'Serra Angel');
+  comAura(e, 'Song of the Dryads', s); comAura(e, 'Imprisoned in the Moon', a);
+  igual([M.temTipo(e, s, 'Land'), M.temTipo(e, s, 'Artifact'), M.dadoDe(e, s).sub, M.dadoDe(e, s).cores, M.atvDe(e, s).map((x: Ativada) => x.fx[0].prod)], [true, false, ['Forest'], '', [['G']]], 'Song');
+  igual([M.temTipo(e, a, 'Land'), M.temTipo(e, a, 'Creature'), M.dadoDe(e, a).cores, M.temKw(e, a, 'voar'), M.atvDe(e, a).map((x: Ativada) => x.fx[0].prod)], [true, false, '', false, [['C']]], 'Imprisoned');
+});
+caso('613.4b', "Super State (P/R base 9/9 e palavras-chave) e Machinist's Arsenal (+2/+2 por artefato e é Artífice)", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Sol Ring']] });
+  const g = objN(e, 0, 'Grizzly Bears'), l = objN(e, 0, 'Llanowar Elves');
+  comAura(e, 'Super State', g);
+  igual([pr(e, g), M.temKw(e, g, 'voar'), M.temKw(e, g, 'atropelar')], [[9, 9], true, true], 'Super State');
+  comAura(e, "Machinist's Arsenal", l);
+  igual([pr(e, l), M.dadoDe(e, l).sub.includes('Artificer'), M.dadoDe(e, l).sub.includes('Elf')], [[1 + 2 * 2, 1 + 2 * 2], true, true], 'Arsenal: 2 artefatos (Sol Ring e ele mesmo)');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
