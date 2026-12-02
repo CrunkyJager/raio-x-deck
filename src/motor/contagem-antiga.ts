@@ -71,14 +71,14 @@ export const PROP: Record<string, any> = {
 };
 export const NOMES_VELHOS = Object.keys(CONVERSAO);
 export const PROPS_VELHOS = Object.keys(PROP);
-export const nova = c => !!c && typeof c === 'object' && 'de' in c;
+export const nova = (c: any): boolean => !!c && typeof c === 'object' && 'de' in c;
 /** qtd velha → nova; o que não é contagem (número, 'X', {ate}, {dado}) volta igual. Nome desconhecido → erro. */
-export function traduzQtd(q) {
+export function traduzQtd(q: any): any {
   if (!q || typeof q !== 'object' || Array.isArray(q)) return q;
   if ('ate' in q && q.ate && typeof q.ate === 'object') return { ...q, ate: traduzQtd(q.ate) };
   if (!('conta' in q) || nova(q.conta)) return q;
   const { conta, alvo, de, prop, cond, sim, nao, ...resto } = q;
-  let c;
+  let c: Record<string, any>;
   if (conta === 'se') c = { de: 'se', cond, ...(sim !== undefined ? { sim } : {}), ...(nao !== undefined ? { nao } : {}) };
   else if (typeof conta === 'string') { const t = CONVERSAO[conta]; if (!t) throw new Error('conta velha desconhecida: ' + conta); c = t(q); }
   else { if (prop && !PROP[prop]) throw new Error('prop velho desconhecido: ' + prop); c = { de: { f: conta }, ...(prop ? PROP[prop] : { o: 'quantos' }) }; }
