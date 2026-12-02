@@ -2339,6 +2339,18 @@ caso('707.9b', 'Mockingbird: pode entrar como cópia de criatura com VM ≤ mana
   const d = M.dadoDe(e, mb);
   igual([d.n, M.poder(e, mb), (d.sub || []).includes('Bear') && (d.sub || []).includes('Bird'), M.temKw(e, mb, 'voar')], ['Grizzly Bears', 2, true, true], 'cópia do Urso, Pássaro e voa');
 });
+caso('732.2a', 'laço opcional Conspicuous Snoop + Kiki-Jiki no topo: o agente para sozinho (até 30 ativações da mesma carta no turno) em vez de travar a partida', () => {
+  const e = cena({ campo: [[0, 'Conspicuous Snoop']] }); e.pend = [];
+  const g = e.jogs[0].zonas.grimorio, ki = e.por(0, 'Kiki-Jiki, Mirror Breaker', { zona: 'grimorio' });
+  g.splice(g.indexOf(ki.id), 1); g.push(ki.id);                     // a Kiki no topo
+  ok(M.atvDe(e, objN(e, 0, 'Conspicuous Snoop')).length > 0, 'o Snoop tem a habilidade da Kiki');
+  const IA = M.agenteBasico(), t0 = Date.now();
+  for (let i = 0; i < 2000 && !e.fim && e.turno.passo === 'principal1'; i++) { M.avancar(e, x => x.turno.passo !== 'principal1'); if (e.perg) M.responder(e, IA(e, e.perg), x => x.turno.passo !== 'principal1'); }
+  const snoops = e.campo.filter(id => e.objs[id].n === 'Conspicuous Snoop').length;
+  ok(e.turno.passo !== 'principal1', 'saiu da principal');
+  ok(snoops > 1 && snoops <= 32, 'copiou e parou: ' + snoops + ' Snoops');
+  ok(Date.now() - t0 < 20000, 'sem travar');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');

@@ -125,7 +125,7 @@ const basico = (e: Estado, p) => {
         if (kb >= 0) return kb;
       }
       if (meu) {
-        const k3 = p.ops.findIndex(op => op.a === 'ativar' && (() => { const a = M.atvDe(e, o(op.id))[op.k]; return a.lealdade !== undefined || (a.custo.virar && !(o(op.id).ficha && a.custo.sacrificar === 'este')); })());
+        const k3 = p.ops.findIndex(op => op.a === 'ativar' && ((e.turno.atvs || {})[p.j + ':' + o(op.id).n] || 0) < 30 && (() => { const a = M.atvDe(e, o(op.id))[op.k]; return a.lealdade !== undefined || (a.custo.virar && !(o(op.id).ficha && a.custo.sacrificar === 'este')); })());   // 732.2a: laço opcional (Snoop + Kiki-Jiki): para depois de 30 ativações da mesma carta no turno
         if (k3 >= 0) return k3;
         // ficha de sacrificar (Clue, Food, Blood, Shard, Lander): com a mana que sobrou; Blood só descartando terreno de sobra
         const k4 = p.ops.findIndex(op => op.a === 'ativar' && o(op.id).ficha && (() => { const c = M.atvDe(e, o(op.id))[op.k].custo; return c.sacrificar === 'este' && (!c.descartar || querDescartar(e, p.j)); })());
