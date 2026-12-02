@@ -1,0 +1,1 @@
+{"v":2,"n":"Snow-Covered Forest","id":"5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d","oracleHash":"37d65cdf","vm":0,"ci":"G","cores":"","tipos":["Land"],"super":["Basic","Snow"],"sub":["Forest"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-22.json"}}

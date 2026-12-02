@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-23",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 23",
+ "casos": [
+  {
+   "carta": "Meteor Golem",
+   "situacao": "entra",
+   "espera": "destrói permanente não-terreno de oponente"
+  },
+  {
+   "carta": "Nature's Rhythm",
+   "situacao": "X=4",
+   "espera": "busca criatura de vm ≤4 para o campo"
+  },
+  {
+   "carta": "Ranger-Captain of Eos",
+   "situacao": "sacrificada no seu turno",
+   "espera": "oponentes não conjuram não-criatura no turno"
+  },
+  {
+   "carta": "Snow-Covered Swamp",
+   "situacao": "vira",
+   "espera": "{B}"
+  },
+  {
+   "carta": "Golgari Signet",
+   "situacao": "paga {1} e vira",
+   "espera": "{B}{G}"
+  },
+  {
+   "carta": "Snow-Covered Island",
+   "situacao": "vira",
+   "espera": "{U}"
+  },
+  {
+   "carta": "Return to Nature",
+   "situacao": "modo 3 mirando carta no cemitério",
+   "espera": "exila a carta"
+  },
+  {
+   "carta": "Brash Taunter",
+   "situacao": "leva 5 de dano",
+   "espera": "causa 5 a oponente alvo"
+  },
+  {
+   "carta": "High Fae Trickster",
+   "situacao": "no campo",
+   "espera": "você conjura qualquer mágica com lampejo"
+  },
+  {
+   "carta": "Sky Diamond",
+   "situacao": "entra",
+   "espera": "virado; depois {U}"
+  }
+ ]
+}

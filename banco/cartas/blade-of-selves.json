@@ -1,0 +1,1 @@
+{"v":2,"n":"Blade of Selves","id":"9c329f3d-4d0a-4012-8aa6-92afdd120a52","oracleHash":"276148ba","custo":{"g":2},"vm":2,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":4}}],"est":[{"modo":"continuo","afeta":"equipada","kw":[{"k":"miriade"}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-25.json"}}

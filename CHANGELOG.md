@@ -2,6 +2,28 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.102.0 — 01/12/2026 · Motor destrava 4 cartas (Starting Town, Wishclaw Talisman, Silence, Veil of Summer)
+Testes: tsc e check 0 erros · Vitest 851/33 no ramo (um teste novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2072 → 2076 inteiras.
+- Starting Town: o motor conta {de:'voce', o:'turnos'}; entre as substituições de "entra virada", vale a primeira cuja condição bate. Carta corrigida: entra virada no turno de outro jogador ou do seu 4º turno em diante.
+- Wishclaw Talisman: ganharControle com quem 'oponente'. A escolha de oponente (M.escolherOponente) ficou num lugar só, junto com o atrasado do Faramir.
+- Silence: efeito temporário "seus oponentes não podem conjurar" (naoPodeConjurar com afeta 'cadaOponente').
+- Veil of Summer: conta magias do turno com quem e filtro de cor.
+- NOTAS: a T17 parte 2 (gatilhos atrasados, reflexivos e modais) já estava feita no motor TS. Lacunas sem carta travada anotadas (adepto lucas-b3).
+
+## v0.101.0 — 01/12/2026 · T65 lotes 25–27: mais 30 cartas populares
+Testes: valida 2145 cartas 0 erros · check 0 erros · Vitest 879 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 25: no banco 10 · motor joga 7 (falta Heraldic Banner, Beseech the Mirror, Abrupt Decay).
+- Lote 26: no banco 10 · motor joga 9 (falta Breach the Multiverse).
+- Lote 27: no banco 10 · motor joga 8 (falta Tainted Pact, Throne of Eldraine).
+- **T65 até aqui: no banco 270 · motor joga 205.** Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.100.0 — 01/12/2026 · T65 lotes 22–24: mais 30 cartas populares
+Testes: valida 2115 cartas 0 erros · check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 22: no banco 10 · motor joga 8 (falta Soul Stone e Spinerock Knoll).
+- Lote 23: no banco 10 · motor joga 8 (Ranger-Captain of Eos trava como a Silence).
+- Lote 24: no banco 10 · motor joga 7 (falta Ledger Shredder, Forsaken Monument, Mycosynth Gardens).
+- **T65 até aqui: no banco 240 · motor joga 181.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.99.0 — 01/12/2026 · T67: troca recusada não mexe na conta
 Testes: Vitest 847/33 no ramo (sobre v0.96.0) + teste novo `src/analise/trocas.test.ts` (2 casos, falhava antes) · rede 34 decks + 84 casos e 102 casos com teste longo idênticos byte a byte (bug latente) · gabarito T06 igual (109, exato 10, previsto 18, palpites 24).
 - trocasDeTeste, trocasDeBracketMenor e trocasDeBracketMaior descontavam a carta que sairia e contavam a função da que entraria mesmo quando a troca era recusada. Agora só depois de aceita (adepto lucas-b3).
