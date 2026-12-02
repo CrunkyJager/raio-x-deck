@@ -599,3 +599,4 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Defense of the Heart | "if an opponent controls three or more creatures" | cond `existe` com `porJogador: 'oponente'` (algum oponente sozinho) | |
 | Flare of Malice | "a creature or planeswalker with the greatest mana value" | filtro `maiorVm` (o mesmo da Soul Shatter) | |
 | Wandering Archaic | Explore the Vastlands: "Each player looks at the top five cards … may reveal a land card and/or an instant or sorcery card … Each player gains 3 life" | cavar `quem: cadaJogador` com `umDeCada` [terreno, instantânea/feitiço] na face de aventura | |
+| Teferi, Time Raveler | "Each opponent can cast spells only any time they could cast a sorcery." | est `soComoFeitico` em `cadaOponente` | |

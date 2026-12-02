@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-45",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 45",
+ "casos": [
+  {
+   "carta": "Guildless Commons",
+   "situacao": "entra",
+   "espera": "virada; devolve um terreno seu à mão; {C}{C}"
+  },
+  {
+   "carta": "Prismari Command",
+   "situacao": "modos 1 e 4",
+   "espera": "2 de dano e destrói artefato"
+  },
+  {
+   "carta": "Enter the Enigma",
+   "situacao": "mira sua criatura",
+   "espera": "não pode ser bloqueada; compra 1"
+  },
+  {
+   "carta": "Teferi, Time Raveler",
+   "situacao": "−3 mirando criatura",
+   "espera": "volta à mão do dono; compra 1"
+  },
+  {
+   "carta": "Awaken the Woods",
+   "situacao": "X=3",
+   "espera": "3 Forest Dryad 1/1 terreno criatura"
+  },
+  {
+   "carta": "Pristine Talisman",
+   "situacao": "vira",
+   "espera": "{C} e ganha 1"
+  },
+  {
+   "carta": "Staff of Compleation",
+   "situacao": "vira pagando 4 de vida",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Persist",
+   "situacao": "mira criatura não-lendária no seu cemitério",
+   "espera": "volta com −1/−1"
+  },
+  {
+   "carta": "Lindblum, Industrial Regency",
+   "situacao": "aventura Mage Siege",
+   "espera": "Mago 0/1 que causa 1 a cada oponente quando você conjura não-criatura"
+  },
+  {
+   "carta": "Ulamog, the Ceaseless Hunger",
+   "situacao": "conjurado",
+   "espera": "exila 2 permanentes alvo; ao atacar, o defensor exila 20 do topo"
+  }
+ ]
+}
