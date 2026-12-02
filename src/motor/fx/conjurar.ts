@@ -106,14 +106,14 @@ Object.assign(H, {
     },
   },
   // CR 603.12: gatilho reflexo ("when you do, …"): criado na resolução, dispara na hora; vai à pilha da próxima vez que
-  // alguém receberia prioridade, e os alvos dele são escolhidos só então (Inti: o alvo vem depois do descarte)
+  // alguém receberia prioridade, e os alvos dele são escolhidos só então (Inti: o alvo vem depois do descarte); leva o X pago (Electro)
   reflexo: {
     campos: ['quando'],
     ok: f => !!f.quando && f.quando.ev === 'reflexo' && M.gatOk(f.quando),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const F = e.objs[ctx.este] || {};
       e.pend.push({ fonte: ctx.este, ts: F.ts, ctrl: ctx.voce, k: 'reflexo', g: f.quando, n: F.n, face: F.face ?? null, ficha: F.ficha || null,
-        lki: (ctx.lki && ctx.lki.este) || (F.zona === 'campo' ? M.lkiDe(e, F) : null), ev: { ev: 'reflexo', j: ctx.voce } });
+        lki: (ctx.lki && ctx.lki.este) || (F.zona === 'campo' ? M.lkiDe(e, F) : null), ev: { ev: 'reflexo', j: ctx.voce }, mem: ctx.x ? { x: ctx.x } : null });
     },
   },
   // "para cada oponente/jogador, …" (Acererak, Tempt with…): os efeitos de dentro valem para o jogador da vez (quem/ctrl/dono

@@ -9031,6 +9031,20 @@ caso('603.7', "Mana Drain: anula; no começo da sua PRÓXIMA fase principal (a 2
   M.avancar(e, x => x.pilha.length > 0); M.avancar(e, x => !x.pilha.length);
   igual([e.jogs[0].reserva.C, e.turno.passo], [4, 'principal2'], '{C}{C}{C}{C}');
 });
+caso('603.12', "Electro: sai do campo → pode pagar {X}; quando paga, reflexo com o X pago causa X de dano no jogador alvo; sem pagar, nada", () => {
+  ok(M.gatOk(M.carta('Electro, Assaulting Battery').gat[1]), 'gatilho aceito');
+  for (const paga of [true, false]) {
+    const e = cena({ campo: [[0, 'Electro, Assaulting Battery'], ...terras(3)] }); e.pend = [];
+    const el = objN(e, 0, 'Electro, Assaulting Battery'), vida = e.jogs[1].vida; let xs: any = null;
+    M.mover(e, el.id, 'cemiterio');
+    igual(e.pend.length, 1, 'saiu: disparou');
+    M.avancar(e); resolveCom(e, p => {
+      if (p.tipo === 'escolha' && p.ctx && p.ctx.op === 'pagarX') { xs = p.ops.map((o: Opcao) => o.v); return paga ? 0 : p.ops.length - 1; }
+      return p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.j === 1) : -1; });
+    igual(xs, [3, 2, 1, 0], 'X até 3 (três terras)');
+    igual([vida - e.jogs[1].vida, e.campo.filter(id => e.objs[id].virada).length], paga ? [3, 3] : [0, 0], paga ? 'pagou 3: 3 de dano' : 'não pagou: nada');
+  }
+});
 caso('603.7', "Ugin, the Ineffable +1: exila o topo virado para baixo, cria um Espírito 2/2; quando a ficha sai do campo, a carta exilada vai para a mão", () => {
   const e = cena({ campo: [[0, 'Ugin, the Ineffable']] });
   const ug = objN(e, 0, 'Ugin, the Ineffable'), topo = e.jogs[0].zonas.grimorio.at(-1)!;
