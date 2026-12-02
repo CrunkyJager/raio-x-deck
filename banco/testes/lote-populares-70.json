@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-70",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 70",
+ "casos": [
+  {
+   "carta": "Minas Morgul, Dark Fortress",
+   "situacao": "entra",
+   "espera": "entra virado; dá B"
+  },
+  {
+   "carta": "Super State",
+   "situacao": "encanta criatura 2/2 sua",
+   "espera": "9/9 com voar, primeiro ataque, atropelar e pressa; dano copiado aos outros oponentes"
+  },
+  {
+   "carta": "Improvisation Capstone",
+   "situacao": "conjurada",
+   "espera": "exila do topo e conjura grátis o que der"
+  },
+  {
+   "carta": "Laughing Mad",
+   "situacao": "conjurada descartando 1",
+   "espera": "compra 2; flashback depois"
+  },
+  {
+   "carta": "Liliana of the Dark Realms",
+   "situacao": "+1",
+   "espera": "Pântano do grimório para a mão"
+  },
+  {
+   "carta": "Wrenn's Resolve",
+   "situacao": "conjurada",
+   "espera": "2 do topo exiladas, jogáveis até o fim do próximo turno"
+  },
+  {
+   "carta": "Glimpse the Impossible",
+   "situacao": "conjurada",
+   "espera": "3 do topo exiladas, jogáveis neste turno"
+  },
+  {
+   "carta": "Rise of the Eldrazi",
+   "situacao": "conjurada",
+   "espera": "destrói permanente, compra 4, turno extra, exila a si"
+  },
+  {
+   "carta": "Rise of the Witch-king",
+   "situacao": "cada jogador com criatura",
+   "espera": "cada um sacrifica 1; você devolve permanente do cemitério"
+  },
+  {
+   "carta": "Hagra Mauling",
+   "situacao": "criatura do oponente",
+   "espera": "destruída; ou joga como terreno virado"
+  }
+ ]
+}
