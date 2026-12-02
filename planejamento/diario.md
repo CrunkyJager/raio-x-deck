@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 16:35 · FARSEER · v0.134.0: T65 lotes 97–99 (987/686).
 - 02/12 15:50 · FARSEER · v0.133.0: T65 lotes 94–96 (957/665). T09 pedaço 4 (worker + atalhos): semente 3 em 204 s; Felipe aceitou 4–6 min; terreno 3 × mão 2.
 - 02/12 14:55 · FARSEER · v0.132.0: T65 lotes 91–93 (927 no banco / 642 motor joga). T09: pedaços 1–3 no ramo; métrica trocada para horizonte curto + nota da posição (pedaço 3b).
 - 02/12 14:10 · FARSEER · v0.131.0: T65 lotes 88–90 (900 no banco / 623 motor joga). T09 (análise da partida) com o BONESINGER, plano de 6 pedaços aprovado.
