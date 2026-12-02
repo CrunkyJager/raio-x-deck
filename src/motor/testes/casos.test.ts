@@ -2420,6 +2420,15 @@ caso('702.174b', 'presente de Peixe virado (Into the Flood Maw): prometido, o op
   igual(peixes.map(o => [o.virada, M.poder(e, o), M.dadoDe(e, o).cores]), [[true, 1, 'U']], 'Peixe 1/1 azul virado para o oponente');
   igual(['Grizzly Bears', 'Sol Ring'].map(n => e.jogs[1].zonas.mao.some(id => e.objs[id].n === n)), [false, true], 'com presente: em vez da criatura, devolve a não-terreno');
 });
+caso('601.2', 'conjurar que desistiu (custo não fechou depois das escolhas) não volta a ser oferecida na mesma etapa; na seguinte, sim (antes: Afterlife from the Loam em laço, Teval semente 47514)', () => {
+  const e = cena({ campo: terras(2, 'Forest'), mao: [[0, 'Grizzly Bears']] }); e.pend = [];
+  const gb = e.objs[e.jogs[0].zonas.mao[0]], conjs = () => M.opcoesPrioridade(e, 0).filter(o => o.a === 'conjurar' && o.id === gb.id).length;
+  igual(conjs(), 1, 'oferecida');
+  M.desisteAtivar(e, 0, gb, 'c');                                    // o que o PROC.conjurar faz quando o plano não fecha
+  igual(conjs(), 0, 'não volta na mesma etapa');
+  e.turno.passo = 'principal2';
+  igual(conjs(), 1, 'na etapa seguinte, de novo');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
