@@ -211,12 +211,12 @@ Object.assign(H, {
   // perdeFonte (Tishana's Tidebinder): anulada uma habilidade de [f], a fonte perde todas as habilidades enquanto esta
   // estiver no campo (613.1f; o.anim semHab com src, lido no M.dadoDe). Fonte que já saiu, ou esta que já saiu: nada.
   anular: {
-    campos: ['perdeFonte'],
-    ok: f => f.perdeFonte === undefined || (!!f.perdeFonte && Object.keys(f.perdeFonte).every(k => k === 'f') && M.filtroOk(f.perdeFonte.f || {})),
+    campos: ['perdeFonte', 'para'],
+    ok: f => (f.para === undefined || f.para === 'exilio') && M.perdeFonteOk(f.perdeFonte),   // para 'exilio': Force of Negation
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const o of objsDe(e, f, ctx)) {
         if (o.zona !== 'pilha') continue;
-        const h = o.hab, foi = M.anular(e, o.id);
+        const h = o.hab, foi = M.anularPara(e, o, f.para);
         if (!foi || !f.perdeFonte || !h) continue;
         const S = e.objs[h.fonte], F0 = e.objs[ctx.este];
         if (!S || S.zona !== 'campo' || S.ts !== h.fonteTs || !F0 || F0.zona !== 'campo' || !M.bate(e, S, { ...(f.perdeFonte.f || {}), zona: 'campo' }, ctx)) continue;

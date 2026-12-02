@@ -7,6 +7,7 @@ import './pilha/sacrificarX';
 import './pilha/custosalt';
 import './efeitos';
 import './substdano';
+import './substeventos';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
