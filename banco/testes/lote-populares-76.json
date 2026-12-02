@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-76",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 76",
+ "casos": [
+  {
+   "carta": "Professor Onyx",
+   "situacao": "conjura instantâneo",
+   "espera": "cada oponente perde 2 e você ganha 2"
+  },
+  {
+   "carta": "Crackling Doom",
+   "situacao": "oponentes com criatura grande",
+   "espera": "2 de dano e sacrificam a maior"
+  },
+  {
+   "carta": "Outpost Siege",
+   "situacao": "Khans",
+   "espera": "exila o topo e pode jogar neste turno"
+  },
+  {
+   "carta": "Whelming Wave",
+   "situacao": "campo cheio",
+   "espera": "todas as criaturas voltam à mão, menos Serpentes etc."
+  },
+  {
+   "carta": "Force of Despair",
+   "situacao": "oponente fez fichas no turno dele",
+   "espera": "destrói as que entraram"
+  },
+  {
+   "carta": "Assemble the Legion",
+   "situacao": "3 manutenções",
+   "espera": "1+2+3 Soldados"
+  },
+  {
+   "carta": "Desolate Lighthouse",
+   "situacao": "sobra mana",
+   "espera": "compra e descarta"
+  },
+  {
+   "carta": "Inscription of Abundance",
+   "situacao": "sua criatura maior que a do oponente",
+   "espera": "luta e mata"
+  },
+  {
+   "carta": "The Indomitable",
+   "situacao": "criatura causa dano de combate",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Invert Polarity",
+   "situacao": "mágica do oponente",
+   "espera": "anulada ou roubada"
+  }
+ ]
+}
