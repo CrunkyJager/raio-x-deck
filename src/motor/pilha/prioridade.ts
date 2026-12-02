@@ -6,6 +6,7 @@ import { candSac, custoFisicoOk, plano } from './custos';
 import { minAlvo } from './escolher';
 import { reducaoAlvo } from './pagar';
 import { flashDe, permTopo, permissoes, porFuga } from './permissoes';
+export { pacotesEsc, restritaEsc } from './manaesc';   // a mana com escolha saiu para manaesc.ts; pilha.ts importa daqui
 
 M.podeVangloriar = (e: Estado, o: Obj, k) => {
   if (!(e.turno.ataques || []).some(r => r.id === o.id && r.ts === o.ts && !r.entrou)) return false;   // entrou atacando não atacou (508.4)
@@ -43,39 +44,6 @@ M.podeAtivar = (e, j, o, k) => {
   }
   return true;
 };
-
-// ---------- mana com escolha no custo (CR 605.3: não usa a pilha) ----------
-// Altares, Krark-Clan, Gilded Goose (sacrificar outra), Steam-Kin/Ramos (tirar marcador), Simian Spirit Guide (exilar
-// da mão). Fica fora do solver automático (sacrificaria sem querer): é uma ação de prioridade que pergunta o custo.
-// mana restrita (so: Master of Dark Rites): a parte restrita vai para J.restrita (CR 106.6) e só a mágica que bate a gasta.
-const MANA_ESC = new WeakMap<object, boolean>();   // T50: a é dado fixo: a resposta fica guardada
-M.manaEscSuportada = (a: Ativada) => { if (!a || typeof a !== 'object') return manaEscSup0(a); let r = MANA_ESC.get(a); if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a)); return r; };
-const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));   // restrita: vai para J.restrita (106.6)
-M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
-  const a = M.atvDe(e, o)[k];
-  if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
-  if (!M.atvSeOk(e, a, o)) return false;
-  if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;
-  if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
-  return custoFisicoOk(e, j, o, a.custo);
-};
-export const pacotesEsc = (e: Estado, o: Obj, a: Ativada) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
-// a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
-export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
-  const fs = (a.fx || []).filter(f => f.so); if (!fs.length) return null;
-  const m = M.zeroMana();
-  for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
-  return { m, f: M.filtroSo(o, fs[0].so) };
-};
-M.fmtFiltroSo = (f: Filtro) => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
-M.manaEscOps = (e: Estado, j: number) => {
-  const ops: any[] = [];
-  const ve = (id: number) => { const o = e.objs[id]; M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); }); };
-  for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
-  for (const id of e.jogs[j].zonas.mao) ve(id);
-  return ops;
-};
-M.manaEsc = (e: Estado, j: number, id: number, k, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
 
 // ---------- prioridade (CR 117) ----------
 M.temPrioridadeNoPasso = passo => passo !== 'desvirar' && passo !== 'limpeza';   // CR 502.4, 514.3
@@ -136,7 +104,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
       }
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
-    M.atvDe(e, o).forEach((a, k) => { if (!a.deMana && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k }); });
+    M.atvDe(e, o).forEach((a, k) => { if (!a.deMana && !desistiu(e, id, k) && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k }); });
   }
   // habilidade ativada da mão (atv zona 'mao': canalizar, Trumpeting Carnosaur); do cemitério logo abaixo
   for (const id of J.zonas.mao) {
@@ -174,4 +142,8 @@ M.passoPrioridade = (e: Estado) => {
   return 'passou';
 };
 M.passar = (e: Estado) => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P.j); };
+// desistiu de ativar (o custo não fechou depois de escolher os alvos: o desconto do Professor Hojo depende do alvo): a mesma
+// habilidade não volta à lista nesta etapa, senão a IA escolhe de novo para sempre
+const desistiu = (e: Estado, id: number, k: number) => !!e.turno.desist && e.turno.desist.includes(id + ':' + k + ':' + e.turno.passo);
+M.desisteAtivar = (e: Estado, j: number, o: Obj, k: number) => { M.log(e, e.jogs[j].nome, 'desiste de ativar', o.n); (e.turno.desist ||= []).push(o.id + ':' + k + ':' + e.turno.passo); };
 M.agiu = (e: Estado, j: number) => { const P = e.turno.prio; if (P) { P.n = 0; P.j = j; } };   // CR 117.3c: quem age recebe de novo

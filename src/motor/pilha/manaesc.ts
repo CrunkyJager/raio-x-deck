@@ -1,0 +1,46 @@
+// src/motor/pilha/manaesc.ts — mana com escolha no custo (CR 605.3, 106.6): altares, Gilded Goose, mana restrita.
+// Saiu de pilha/prioridade.ts em 01/12/2026 (ver MAPA.md).
+import { M, type Ativada, type Estado, type Filtro, type Obj } from '../nucleo';
+import { custoFisicoOk } from './custos';
+// ---------- mana com escolha no custo (CR 605.3: não usa a pilha) ----------
+// Altares, Krark-Clan, Gilded Goose (sacrificar outra), Steam-Kin/Ramos (tirar marcador), Simian Spirit Guide (exilar
+// da mão). Fica fora do solver automático (sacrificaria sem querer): é uma ação de prioridade que pergunta o custo.
+// mana restrita (so: Master of Dark Rites): a parte restrita vai para J.restrita (CR 106.6) e só a mágica que bate a gasta.
+const MANA_ESC = new WeakMap<object, boolean>();   // T50: a é dado fixo: a resposta fica guardada
+M.manaEscSuportada = (a: Ativada) => {
+  if (!a || typeof a !== 'object') return manaEscSup0(a);
+  let r = MANA_ESC.get(a);
+  if (r === undefined) MANA_ESC.set(a, r = manaEscSup0(a));
+  return r;
+};
+// restrita (so): vai para J.restrita (106.6)
+const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar
+  && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));
+M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
+  const a = M.atvDe(e, o)[k];
+  if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
+  if (!M.atvSeOk(e, a, o)) return false;
+  if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;
+  if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
+  return custoFisicoOk(e, j, o, a.custo);
+};
+export const pacotesEsc = (e: Estado, o: Obj, a: Ativada) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
+// a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
+export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
+  const fs = (a.fx || []).filter(f => f.so); if (!fs.length) return null;
+  const m = M.zeroMana();
+  for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
+  return { m, f: M.filtroSo(o, fs[0].so) };
+};
+M.fmtFiltroSo = (f: Filtro) => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
+M.manaEscOps = (e: Estado, j: number) => {
+  const ops: any[] = [];
+  const ve = (id: number) => {
+    const o = e.objs[id];
+    M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); });
+  };
+  for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
+  for (const id of e.jogs[j].zonas.mao) ve(id);
+  return ops;
+};
+M.manaEsc = (e: Estado, j: number, id: number, k, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
