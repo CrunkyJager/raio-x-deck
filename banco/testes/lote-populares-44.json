@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-44",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 44",
+ "casos": [
+  {
+   "carta": "Explosive Vegetation",
+   "situacao": "conjurada",
+   "espera": "até 2 básicos virados"
+  },
+  {
+   "carta": "Defense of the Heart",
+   "situacao": "oponente com 3 criaturas na sua manutenção",
+   "espera": "sacrifica e põe até 2 criaturas do grimório no campo"
+  },
+  {
+   "carta": "Haliya, Guided by Light",
+   "situacao": "ganhou 3 de vida no turno",
+   "espera": "compra 1 na sua etapa final"
+  },
+  {
+   "carta": "Maestros Theater",
+   "situacao": "entra",
+   "espera": "sacrifica, busca Island/Swamp/Mountain básico virado e ganha 1"
+  },
+  {
+   "carta": "Flare of Malice",
+   "situacao": "sacrifica criatura preta não-ficha",
+   "espera": "cada oponente sacrifica a de maior vm"
+  },
+  {
+   "carta": "Wandering Archaic",
+   "situacao": "oponente conjura instantânea e não paga {2}",
+   "espera": "você pode copiar"
+  },
+  {
+   "carta": "Pollywog Prodigy",
+   "situacao": "poder 3; oponente conjura não-criatura de vm 2",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Martial Coup",
+   "situacao": "X=5",
+   "espera": "destrói as outras criaturas e cria 5 Soldados"
+  },
+  {
+   "carta": "Experimental Augury",
+   "situacao": "conjurada",
+   "espera": "pega 1 de 3 e prolifera"
+  },
+  {
+   "carta": "Sylvan Scrying",
+   "situacao": "conjurada",
+   "espera": "terreno para a mão"
+  }
+ ]
+}
