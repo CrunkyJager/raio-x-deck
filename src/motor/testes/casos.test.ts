@@ -9271,6 +9271,15 @@ caso('104.3a', "Angel's Grace e Everybody Lives!: neste turno não perde o jogo 
   for (const f of M.carta('Everybody Lives!').fx) { ok(M.fxSuportado([f]), 'Everybody ' + f.op); M.executar(g, f, ctxT(), null); }
   igual([0, 1, 2].map(j => M.naoPerde(g, j) && M.vidaFixa(g, j) && M.antimagiaJog(g, j)), [true, true, true]);
 });
+caso('614.1', 'Chandra, Acolyte of Flame −2: conjura do cemitério neste turno e a mágica vai ao exílio em vez do cemitério', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']] });
+  const b = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), f = M.carta('Chandra, Acolyte of Flame').atv[2].fx[0];
+  ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(0, { alvos: [[{ o: b.id, ts: b.ts }]] }), null);
+  ok(M.podeJogarDe(e, 0, b), 'pode conjurar');
+  M.avancar(e); conj(e, 'Lightning Bolt'); alvoObj(e, 'Grizzly Bears'); resolvePilha(e);
+  igual([b.zona, objN(e, 1, 'Grizzly Bears')], ['exilio', undefined]);
+});
 caso('609.4b', 'Mnemonic Betrayal: conjura do exílio as cartas dos oponentes com mana de qualquer cor', () => {
   ok(M.fxSuportado(M.carta('Mnemonic Betrayal').fx), 'suportado');
 });
