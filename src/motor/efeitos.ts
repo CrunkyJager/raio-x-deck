@@ -415,13 +415,13 @@ export function tempEstOk(s: Subst, f: Efeito) {
   }
   return false;
 }
-// "a menos que [quem] pague": cada jogador de quem (em geral um só), na ordem do turno, escolhe pagar ou não; o primeiro
-// que paga impede o efeito. Mana paga na hora (pode ativar habilidade de mana, 608.2g); X da conta qtd (Esper Sentinel).
+// "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
 export const desviradas = (e: Estado, v, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
   const a = f.aMenosQue, c = a.custo;
   for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
-    const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }];
+    const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }], chave = JSON.stringify([f, j, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]);
+    if (ctx.pagosImp && ctx.pagosImp.includes(chave)) return true;   // já pagou nesta resolução (o processo rodou de novo depois de uma pergunta)
     let mana: any = null, x = 0;
     if (c.mana) { mana = { ...c.mana }; if (mana.x) { x = qtdDe(e, a.qtd, ctx); } if (M.planoMana(e, j, mana, { x }) && (!c.vida || (J.vida >= c.vida && !M.vidaFixa(e, j)))) ops.push({ a: 'pagar' }); }
     else if (c.vida) { if (J.vida >= c.vida && !M.vidaFixa(e, j)) ops.push({ a: 'pagar' }); }   // CR 119.4, 119.8
@@ -433,7 +433,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     if (c.exilarDe && candEx().length >= (c.exilarDe.qtd || 1)) ops.push({ a: 'pagar' });
     const fo = e.objs[ctx.item] || e.objs[ctx.este];
     const r = ask!(j, 'aMenosQuePagar', ops, { op: f.op, fonte: fo ? fo.n : '?', de: ctx.voce, custo: c, x });
-    if (r.a !== 'pagar') continue;
+    if (!r || r.a !== 'pagar') continue;
     if (mana) { M.pagarComPlano(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
     else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
@@ -457,7 +457,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
       }
       for (const id of sac) M.mover(e, id, 'cemiterio', { sac: true });
     }
-    M.log(e, J.nome, 'paga para impedir', fo ? fo.n : '');
+    M.log(e, J.nome, 'paga para impedir', fo ? fo.n : ''); (ctx.pagosImp ||= []).push(chave); (ask as any)?.etapa?.();   // pagou: etapa nova
     return true;
   }
   return false;
@@ -471,7 +471,7 @@ let profExec = 0;
 M.executar = (e, f, ctx, ask) => {
   if (!profExec) e.nAcao = (e.nAcao || 0) + 1;
   profExec++;
-  try { executar0(e, f, ctx, ask); } finally { profExec--; }
+  try { executar0(e, f, ctx, ask); if (profExec === 1 && ctx) ctx.pagosImp = undefined; } finally { profExec--; }   // pagosImp: só no efeito
 };
 const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (ctx.rep && ctx.rep.f === f) { H.repetirCada.fx(e, f, ctx, ask); return; }   // repetirCada no meio (voltou de uma pergunta): condição já lida

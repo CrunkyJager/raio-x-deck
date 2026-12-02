@@ -2366,6 +2366,69 @@ caso('602.2b', "Rogue's Passage ({4},{T}) com Professor Hojo e 2 Florestas: ofer
   igual(e.turno.passo, 'inicioCombate', 'na principal 1 não perguntou de novo (antes: a mesma pergunta para sempre)');
   igual(ativa().length, 1, 'na etapa seguinte, oferecida de novo');
 });
+caso('502.3', 'Grim Monolith: não desvira na etapa de desvirar (est naoDesvira); a habilidade de {4} desvira; a Floresta ao lado desvira normal', () => {
+  const e = cena({ campo: [[0, 'Grim Monolith', { virada: true }], [0, 'Forest', { virada: true }]], passo: 'limpeza' });
+  const gm = objN(e, 0, 'Grim Monolith'), fo = objN(e, 0, 'Forest');
+  e.turno.ativo = 1; e.turno.feito = true;
+  passarAte(e, 'principal1');
+  igual([e.turno.ativo, gm.virada, fo.virada], [0, true, false], 'o Monolith segue virado');
+  M.executar(e, M.carta('Grim Monolith').atv[1].fx[0], { voce: 0, este: gm.id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual(gm.virada, false, 'a habilidade desvira');
+});
+caso('707.2', 'clone ao entrar (Phyrexian Metamorph) copiando Wall of Omens: o gatilho de entrar copiado dispara e resolve (a carta impressa do clone não tem gatilho: antes dava exceção em M.gatilhoDe)', () => {
+  const e = cena({ campo: [[1, 'Wall of Omens']], mao: [[0, 'Phyrexian Metamorph']] }); e.pend = [];
+  const mm = e.objs[e.jogs[0].zonas.mao[0]];
+  M.entrarPermanente(e, mm.id, 0, {}, (_j, tipo, o) => tipo === 'escolherCarta' ? o.find(x => x.id !== undefined && e.objs[x.id].n === 'Wall of Omens') : o[0]);
+  igual(M.dadoDe(e, mm).n, 'Wall of Omens', 'é cópia');
+  ok(e.pend.length === 1, 'o gatilho de entrar disparou');
+  const m = e.jogs[0].zonas.mao.length;
+  M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length - m, 1, 'comprou 1 (o gatilho resolveu)');
+});
+caso('118.12', "pagar para fazer (pagando) e depois perguntar no mesmo efeito: o processo roda de novo sem perguntar nem pagar outra vez (antes: a resposta gravada 'pagar' sumia das opções e pagouParaImpedir lia undefined)", () => {
+  const e = cena({ campo: [[0, 'Forest']], grimorio: 0 }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(0, 'Mountain', { zona: 'grimorio' });
+  const fx = { op: 'buscar', f: {}, para: 'mao', pagando: { mana: { g: 1 } } };
+  ok(M.fxSuportado([fx]), 'efeito aceito');
+  const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, resp: number[] = [], tipos: string[] = [];
+  const roda = () => {                                               // o mesmo laço do rodarProc (pilha.ts): roda de novo com as respostas gravadas
+    const A = { ip: 0 };
+    const ask: any = (j, t, ops) => { if (A.ip < resp.length) return ops[resp[A.ip++]]; if (ops.length === 1) { resp.push(0); A.ip++; return ops[0]; } throw { pausa: { t, ops } }; };
+    ask.etapa = () => { resp.length = 0; A.ip = 0; };
+    try { M.executar(e, fx, ctx, ask); return null; } catch (x: any) { if (x && x.pausa) return x.pausa; throw x; }
+  };
+  for (let p = roda(), g = 0; p && g < 10; p = roda(), g++) { tipos.push(p.t); resp.push(Math.max(0, p.ops.findIndex(o => o.a === 'pagar' || (o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Grizzly Bears')))); }
+  igual(tipos.filter(t => t === 'aMenosQuePagar').length, 1, 'perguntou pagar uma vez só');
+  ok(objN(e, 0, 'Forest').virada, 'pagou {1} uma vez');
+  ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Grizzly Bears'), 'buscou o Urso');
+});
+caso('702.174b', 'presente de Peixe virado (Into the Flood Maw): prometido, o oponente escolhido ganha um Peixe 1/1 azul virado antes dos efeitos; e a mágica devolve a não-terreno em vez da criatura', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Island'], [1, 'Grizzly Bears'], [1, 'Sol Ring']], mao: [[0, 'Into the Flood Maw']] }); e.pend = [];
+  M.avancar(e);
+  const fim = x => x.turno.n !== 2 || x.turno.passo !== 'principal1';
+  M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Into the Flood Maw'), fim);
+  let viuPresente = false;
+  for (let g = 0; g < 10 && e.perg && e.perg.tipo !== 'acao'; g++) {
+    const kp = e.perg.ops.findIndex(o => o.v && o.v.presente);
+    if (kp >= 0) { viuPresente = e.perg.ops.some(o => o.v && !o.v.presente); M.responder(e, kp, fim); continue; }
+    const sol = e.perg.ops.findIndex(o => o.o !== undefined && e.objs[o.o] && e.objs[o.o].n === 'Sol Ring');
+    M.responder(e, sol >= 0 ? sol : Math.max(0, e.perg.ops.findIndex(o => o.jog === 1 || (o.o !== undefined && e.objs[o.o] && e.objs[o.o].ctrl === 1))), fim);
+  }
+  ok(viuPresente, 'oferece com e sem presente');
+  resolveCom(e);
+  const peixes = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === 1 && (M.dadoDe(e, o).sub || []).includes('Fish'));
+  igual(peixes.map(o => [o.virada, M.poder(e, o), M.dadoDe(e, o).cores]), [[true, 1, 'U']], 'Peixe 1/1 azul virado para o oponente');
+  igual(['Grizzly Bears', 'Sol Ring'].map(n => e.jogs[1].zonas.mao.some(id => e.objs[id].n === n)), [false, true], 'com presente: em vez da criatura, devolve a não-terreno');
+});
+caso('601.2', 'conjurar que desistiu (custo não fechou depois das escolhas) não volta a ser oferecida na mesma etapa; na seguinte, sim (antes: Afterlife from the Loam em laço, Teval semente 47514)', () => {
+  const e = cena({ campo: terras(2, 'Forest'), mao: [[0, 'Grizzly Bears']] }); e.pend = [];
+  const gb = e.objs[e.jogs[0].zonas.mao[0]], conjs = () => M.opcoesPrioridade(e, 0).filter(o => o.a === 'conjurar' && o.id === gb.id).length;
+  igual(conjs(), 1, 'oferecida');
+  M.desisteAtivar(e, 0, gb, 'c');                                    // o que o PROC.conjurar faz quando o plano não fecha
+  igual(conjs(), 0, 'não volta na mesma etapa');
+  e.turno.passo = 'principal2';
+  igual(conjs(), 1, 'na etapa seguinte, de novo');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
