@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-33",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 33",
+ "casos": [
+  {
+   "carta": "Herd Heirloom",
+   "situacao": "vira mirando sua 5/5",
+   "espera": "atropelar e compra ao causar dano de combate a jogador"
+  },
+  {
+   "carta": "Castle Vantress",
+   "situacao": "paga {2}{U}{U} e vira",
+   "espera": "vidência 2"
+  },
+  {
+   "carta": "Syphon Mind",
+   "situacao": "3 oponentes",
+   "espera": "cada um descarta 1; você compra 3"
+  },
+  {
+   "carta": "Swarmyard",
+   "situacao": "vira mirando seu Rato",
+   "espera": "regenera"
+  },
+  {
+   "carta": "Spellskite",
+   "situacao": "paga {U/P} mirando remoção no seu comandante",
+   "espera": "o alvo passa a ser a Spellskite"
+  },
+  {
+   "carta": "Three Steps Ahead",
+   "situacao": "paga {1}{U} e {2}",
+   "espera": "anula a mágica e compra 2, descarta 1"
+  },
+  {
+   "carta": "Krosan Verge",
+   "situacao": "paga {2}, vira e sacrifica",
+   "espera": "Forest e Plains virados"
+  },
+  {
+   "carta": "Torbran, Thane of Red Fell",
+   "situacao": "sua criatura vermelha causa 3 a oponente",
+   "espera": "causa 5"
+  },
+  {
+   "carta": "Heliod, Sun-Crowned",
+   "situacao": "você ganha vida",
+   "espera": "+1/+1 em criatura/encantamento seu"
+  },
+  {
+   "carta": "Badgermole Cub",
+   "situacao": "vira um elfo para mana",
+   "espera": "mais um {G}"
+  }
+ ]
+}

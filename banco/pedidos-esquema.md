@@ -550,3 +550,12 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
 | Mechanized Production | "if you control eight or more artifacts with the same name as one another, you win the game" | cond `mesmoNome: {f, min: 8}` + ganharJogo | |
 | Caged Sun | "Creatures you control of the chosen color get +1/+1" / "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one" | filtro `cor: 'escolhida'` (Heraldic Banner) + gat viraParaMana com `produziu: 'escolhida'` | |
+| Last March of the Ents | "Draw cards equal to the greatest toughness among creatures you control" / "This spell can't be countered" | MOTOR: comprar.qtd com `{conta de: {f}, o: 'resist', junta: 'maior'}`; campo `naoAnulavel` (Toski, Abrupt Decay) | |
+| Chain of Vapor | "that permanent's controller may sacrifice a land … they may copy this spell and may choose a new target" | copiarMagica `quem: 'controlador'` com `pagando: {sacrificar: terreno}` | |
+| Narset, Parter of Veils | "Each opponent can't draw more than one card each turn." | est `compraMax: 1` em `cadaOponente` (a 1ª compra do turno vale, a partir da 2ª é ignorada) | |
+| Necromancy | "it becomes an Aura with 'enchant creature put onto the battlefield with Necromancy' … attach this enchantment to it" / "sacrifices it at the beginning of the next cleanup step" | MOTOR: op anexar de encantamento que vira Aura (o mesmo do Animate Dead); gatilhoAtrasado na limpeza se `conjuradaCom: 'lampejo'` | |
+| Arcane Lighthouse | "creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud" | efeitoTemporario est continuo com `tiraKw: ['antimagia','manto']` e `naoGanhaKw` | |
+| Combustible Gearhulk | "target opponent may have you draw three cards. If the player doesn't, you mill three cards, then … damage equal to the total mana value" | op `escolher` pelo oponente (`quem: alvoJogador`, `o: 'modo'`) entre dois blocos de fx | |
+| Torbran, Thane of Red Fell | "it deals that much damage plus 2 instead" | MOTOR: subst dano com `muda.soma` (hoje só mult/metade/prevenir) | |
+| Spellskite | "Change a target of target spell or ability to this creature" | trocarAlvos com `para: 'este'` (o mesmo da Hydroelectric Specimen) | |
+| Badgermole Cub | "earthbend 1" | op `dobrarTerra` (terreno alvo seu vira criatura 0/0 com pressa + N marcadores; volta virado ao morrer/ser exilado) | |
