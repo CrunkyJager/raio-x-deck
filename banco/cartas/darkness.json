@@ -1,0 +1,1 @@
+{"v":2,"n":"Darkness","id":"932708ae-9d5c-4561-aa8b-0d2222d37fdc","oracleHash":"455a24ab","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Instant"],"fx":[{"op":"efeitoTemporario","quem":"voce","dura":"fimDoTurno","subst":[{"ev":"dano","combate":true,"muda":{"prevenir":true}}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-61.json"}}
