@@ -276,7 +276,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
   if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
-  const alts = d.custoAd ? altsAd(e, j, o, d.custoAd) : null;
+  const cAd = M.custoAdDe(e, j, o, d), alts = cAd ? altsAd(e, j, o, cAd) : null;
   if (alts && !alts.length) return false;   // custo adicional (com "ou": basta um pagável)
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;

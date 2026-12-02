@@ -2493,7 +2493,7 @@
     },
     "pagar": {
      "$ref": "#/$defs/custoAtv",
-     "description": "custo que não é mana: resguardo (pagar vida); flashback com vida a mais (Deep Analysis: {vida: 3})"
+     "description": "custo que não é mana: resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2})"
     },
     "exilar": {
      "type": "integer",
@@ -2933,6 +2933,10 @@
     },
     "de": {
      "$ref": "#/$defs/zona"
+    },
+    "custoAd": {
+     "$ref": "#/$defs/custoAtv",
+     "description": "podeJogar: custo adicional ao conjurar daquela zona (Exploration Broodship: sacrificar um terreno, 601.2b)"
     },
     "pagarVida": {
      "const": true,

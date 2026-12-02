@@ -870,6 +870,26 @@ caso('716.3d', 'aventura: Heart’s Desire cria a ficha, a carta vai ao exílio 
   ok(c.zona === 'campo' && c.face === null && c.aventura === null, 'a criatura entrou');
   igual(M.poder(e, c), 5);
 });
+caso('702.6a', 'My Precious: equipar custa {2} e 2 de vida; Allure of Power (aventura) tem sacrificar criatura como custo adicional e compra 2', () => {
+  const e = cena({ campo: [[0, 'My Precious'], [0, 'Grizzly Bears'], ...terras(2, 'Swamp')] });
+  const mp = objN(e, 0, 'My Precious'), urso = objN(e, 0, 'Grizzly Bears'), v0 = e.jogs[0].vida;
+  M.avancar(e); ativa(e, 'My Precious'); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o === urso.id) : -1);
+  igual([M.anexadoA(e, mp) && M.anexadoA(e, mp).id, v0 - e.jogs[0].vida], [urso.id, 2], 'equipou e pagou 2 de vida');
+  const sem = cena({ campo: terras(2, 'Swamp'), mao: [[0, 'My Precious']] }); const c0 = sem.jogs[0].zonas.mao[0];
+  ok(!M.podeConjurar(sem, 0, sem.objs[c0], 0), 'Allure sem criatura para sacrificar: não conjura');
+  const f = cena({ campo: [[0, 'Grizzly Bears'], ...terras(2, 'Swamp')], mao: [[0, 'My Precious']] }); const c = f.jogs[0].zonas.mao[0], m0 = f.jogs[0].zonas.mao.length;
+  M.avancar(f); respE(f, o => o.a === 'conjurar' && o.id === c && o.face === 0); resolveCom(f);
+  igual([objN(f, 0, 'Grizzly Bears'), f.jogs[0].zonas.mao.length - m0, f.objs[c].zona], [undefined, 1, 'exilio'], 'sacrificou, comprou 2 (a carta saiu da mão) e foi ao exílio da aventura');
+});
+caso('601.2b', 'custo adicional da permissão: Exploration Broodship conjura permanente do cemitério sacrificando um terreno (da mão, sem)', () => {
+  const e = cena({ campo: [[0, 'Exploration Broodship'], ...terras(3, 'Forest')], mao: [[0, 'Llanowar Elves']] }); e.jogs[0].terrenos = 1;
+  const urso = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }).id;
+  M.avancar(e); respE(e, o => o.a === 'conjurar' && o.id === urso); resolveCom(e);
+  igual([e.objs[urso].zona, e.campo.filter(id => e.objs[id].n === 'Forest').length], ['campo', 2], 'o Urso entrou e um terreno foi sacrificado');
+  const f = cena({ campo: [[0, 'Exploration Broodship'], ...terras(3, 'Forest')], mao: [[0, 'Grizzly Bears']] }); f.jogs[0].terrenos = 1;
+  M.avancar(f); conj(f, 'Grizzly Bears'); resolveCom(f);
+  igual(f.campo.filter(id => f.objs[id].n === 'Forest').length, 3, 'da mão não sacrifica');
+});
 caso('716.3a', 'aventura: cada face é uma opção à parte (o gigante e Stomp, que agora tem efeito lido)', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Bonecrusher Giant']] });
   const c = naMao(e, 0, 'Bonecrusher Giant');
