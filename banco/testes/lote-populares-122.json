@@ -1,0 +1,73 @@
+{
+ "bloco": "lote-populares-122",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 122",
+ "casos": [
+  {
+   "carta": "Dragonback Assault",
+   "situacao": "entra",
+   "espera": "3 de dano em cada criatura e planeswalker"
+  },
+  {
+   "carta": "Dragonback Assault",
+   "situacao": "terreno seu entra",
+   "espera": "ficha Dragão 4/4 voador"
+  },
+  {
+   "carta": "Esoteric Duplicator",
+   "situacao": "sacrifica um artefato e paga {2}",
+   "espera": "na próxima etapa final, ficha cópia dele"
+  },
+  {
+   "carta": "Vronos, Masked Inquisitor",
+   "situacao": "−7",
+   "espera": "artefato vira Construto 9/9 com vigilância, indestrutível e imbloqueável"
+  },
+  {
+   "carta": "Cabal Pit",
+   "situacao": "{T}",
+   "espera": "{B} e 1 de dano em você"
+  },
+  {
+   "carta": "Cabal Pit",
+   "situacao": "limiar, {B}, {T}, sacrificar",
+   "espera": "criatura alvo −2/−2"
+  },
+  {
+   "carta": "Venser, the Sojourner",
+   "situacao": "+2",
+   "espera": "exila permanente seu, volta na próxima etapa final"
+  },
+  {
+   "carta": "Venser, the Sojourner",
+   "situacao": "−1",
+   "espera": "criaturas não podem ser bloqueadas neste turno"
+  },
+  {
+   "carta": "Great Arashin City",
+   "situacao": "entra sem Floresta nem Planície",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Invasion of Fiora",
+   "situacao": "entra, escolhe os dois modos",
+   "espera": "destrói todas as criaturas"
+  },
+  {
+   "carta": "Sapseep Forest",
+   "situacao": "{G}, {T} com 2 permanentes verdes",
+   "espera": "ganha 1"
+  },
+  {
+   "carta": "Necklace of Girion",
+   "situacao": "conjura mágica verde",
+   "espera": "marcador +1/+1 em criatura sua"
+  },
+  {
+   "carta": "Wrenn and Six",
+   "situacao": "+1",
+   "espera": "terreno do cemitério para a mão"
+  }
+ ]
+}
