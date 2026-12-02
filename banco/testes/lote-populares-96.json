@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-96",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 96",
+ "casos": [
+  {
+   "carta": "Zanarkand, Ancient Metropolis",
+   "situacao": "Lasting Fayth com 6 terrenos",
+   "espera": "cria Hero 1/1 com 6 marcadores +1/+1"
+  },
+  {
+   "carta": "Thopter Fabricator",
+   "situacao": "no seu turno compra uma carta a mais depois do passo de compra",
+   "espera": "cria um Thopter 1/1 voador"
+  },
+  {
+   "carta": "Ninja Pizza",
+   "situacao": "começo da sua segunda fase principal",
+   "espera": "cria um Food, que vira e se sacrifica por 1 mana de qualquer cor"
+  },
+  {
+   "carta": "Shadow in the Warp",
+   "situacao": "oponente conjura a primeira mágica não criatura do turno",
+   "espera": "ele toma 2"
+  },
+  {
+   "carta": "Hexplate Wallbreaker",
+   "situacao": "entra; a criatura equipada ataca no primeiro combate",
+   "espera": "cria Rebel 2/2 equipado; os atacantes desviram e há outro combate"
+  },
+  {
+   "carta": "Smoldering Crater",
+   "situacao": "cicla por {2}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Hidden Nursery",
+   "situacao": "{4}{G},{T}, sacrifica na fase principal",
+   "espera": "descobrir 4"
+  },
+  {
+   "carta": "Chainsaw",
+   "situacao": "entra mirando uma 3/3; depois morrem 2 criaturas juntas",
+   "espera": "a 3/3 morre; ganha 1 marcador rev por grupo e a equipada fica +X/+0"
+  },
+  {
+   "carta": "Echocasting Symposium",
+   "situacao": "você mesmo como jogador alvo e sua criatura",
+   "espera": "cria uma ficha cópia dela"
+  },
+  {
+   "carta": "Storm the Vault",
+   "situacao": "criaturas suas causam dano de combate a um jogador; final do turno com 5 artefatos",
+   "espera": "cria Treasure; transforma em Vault of Catlacan"
+  }
+ ]
+}
