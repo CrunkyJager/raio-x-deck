@@ -1,0 +1,1 @@
+{"v":2,"n":"Mana Tithe","id":"948217ac-289e-455f-8c7c-519aa75fa345","oracleHash":"aff1d401","custo":{"p":["W"]},"vm":1,"ci":"W","cores":"W","tipos":["Instant"],"alvos":[{"f":{"zona":"pilha"}}],"fx":[{"op":"anular","em":{"alvo":0},"aMenosQue":{"quem":"controlador","custo":{"mana":{"g":1}}}}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-69.json"}}
