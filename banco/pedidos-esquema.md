@@ -573,3 +573,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Plumb the Forbidden | "you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed" | custoAd sacrificar `qtd: 'X'` opcional + gat conjura copiarMagica `qtd: {conta de: sacrificadas}` | |
 | Nezahal, Primal Tide | "This spell can't be countered." | `naoAnulavel` (Toski, Abrupt Decay, Last March) | |
 | Glasspool Mimic | "except it's a Shapeshifter Rogue in addition to its other types" | MOTOR: clone na subst aceitar `sub` (o mesmo da Mockingbird) | |
+| Spymaster's Vault | "connives X, where X is the number of creatures that died this turn" | op `tramar` com qtd (Ledger Shredder) + contagem `{de: turno, o: mortes}` | |
+| Tekuthal, Inquiry Dominus | "If you would proliferate, proliferate twice instead" / "Remove three counters from among other artifacts, creatures, and planeswalkers you control" | subst `ev: prolifera` com `muda.mult`; custo `tirarMarcadores: {qtd, f}` | |
+| Silent Arbiter | "No more than one creature can block each combat." | est `maxBloqueadores` (como maxAtacantes) | |

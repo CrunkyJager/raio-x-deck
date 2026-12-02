@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-38",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 38",
+ "casos": [
+  {
+   "carta": "Spymaster's Vault",
+   "situacao": "entra sem Swamp",
+   "espera": "virada; {B}"
+  },
+  {
+   "carta": "Midgar, City of Mako",
+   "situacao": "aventura: sacrifica um artefato",
+   "espera": "compra 2; depois joga o terreno do exílio"
+  },
+  {
+   "carta": "Formidable Speaker",
+   "situacao": "entra e descarta",
+   "espera": "busca criatura para a mão"
+  },
+  {
+   "carta": "Tekuthal, Inquiry Dominus",
+   "situacao": "você prolifera",
+   "espera": "prolifera duas vezes"
+  },
+  {
+   "carta": "Fiery Inscription",
+   "situacao": "você conjura instantânea",
+   "espera": "2 de dano em cada oponente"
+  },
+  {
+   "carta": "Silent Arbiter",
+   "situacao": "oponente ataca com 3",
+   "espera": "só 1 pode atacar"
+  },
+  {
+   "carta": "Tyrite Sanctum",
+   "situacao": "paga {2} e vira mirando seu comandante lendário",
+   "espera": "vira Deus e ganha +1/+1"
+  },
+  {
+   "carta": "Brainsurge",
+   "situacao": "conjurada",
+   "espera": "compra 4 e devolve 2 ao topo"
+  },
+  {
+   "carta": "Triumph of the Hordes",
+   "situacao": "conjurada",
+   "espera": "+1/+1, atropelar e infectar no turno"
+  },
+  {
+   "carta": "Revel in Riches",
+   "situacao": "10 Treasures na sua manutenção",
+   "espera": "você vence"
+  }
+ ]
+}
