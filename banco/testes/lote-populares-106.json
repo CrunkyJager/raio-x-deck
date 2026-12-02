@@ -1,0 +1,68 @@
+{
+ "bloco": "lote-populares-106",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 106",
+ "casos": [
+  {
+   "carta": "Barbarian Ring",
+   "situacao": "{T} para mana",
+   "espera": "gera {R} e causa 1 de dano a você"
+  },
+  {
+   "carta": "Barbarian Ring",
+   "situacao": "7 cartas no cemitério, {R}, {T}, sacrificar",
+   "espera": "2 de dano a qualquer alvo"
+  },
+  {
+   "carta": "Ajani Steadfast",
+   "situacao": "−2 com outro planeswalker",
+   "espera": "+1/+1 em cada criatura sua e +1 de lealdade no outro planeswalker"
+  },
+  {
+   "carta": "Tithing Blade",
+   "situacao": "entra",
+   "espera": "cada oponente sacrifica uma criatura"
+  },
+  {
+   "carta": "Restless Ridgeline",
+   "situacao": "animada ataca com outra criatura",
+   "espera": "a outra ganha +2/+0 e desvira"
+  },
+  {
+   "carta": "Lupinflower Village",
+   "situacao": "{1}{W}, {T}, sacrificar",
+   "espera": "olha 6 e pode pegar um Bat, Bird, Mouse ou Rabbit"
+  },
+  {
+   "carta": "Hall of Echoes",
+   "situacao": "{5} mirando criatura sua",
+   "espera": "vira cópia dela até o fim do turno"
+  },
+  {
+   "carta": "Fiendlash",
+   "situacao": "equipada 4/2 sofre dano",
+   "espera": "4 de dano no jogador ou planeswalker alvo"
+  },
+  {
+   "carta": "Elspeth Tirel",
+   "situacao": "−5",
+   "espera": "destrói os outros permanentes que não são terreno nem ficha"
+  },
+  {
+   "carta": "Astrologian's Planisphere",
+   "situacao": "entra",
+   "espera": "ficha Hero 1/1 equipada, vira Wizard"
+  },
+  {
+   "carta": "The Magic Mirror",
+   "situacao": "3 instantâneas/feitiços no cemitério",
+   "espera": "custa {3} a menos"
+  },
+  {
+   "carta": "The Magic Mirror",
+   "situacao": "2ª manutenção",
+   "espera": "2 marcadores de conhecimento; compra 2"
+  }
+ ]
+}
