@@ -1,0 +1,1 @@
+{"v":2,"n":"Eladamri's Call","id":"4acb6612-54e8-428d-acb6-c7259a5ad6a8","oracleHash":"06ab0680","custo":{"p":["G","W"]},"vm":2,"ci":"WG","cores":"WG","tipos":["Instant"],"fx":[{"op":"buscar","f":{"tipo":["Creature"]},"qtd":1,"para":"mao","revelar":true},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-28.json"}}

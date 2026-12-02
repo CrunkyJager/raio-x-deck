@@ -1,0 +1,1 @@
+{"v":2,"n":"Desperate Ritual","id":"3620ab8f-b693-4225-bb96-5ca3cb3fa465","oracleHash":"f4e3e44c","custo":{"g":1,"p":["R"]},"vm":2,"ci":"R","cores":"R","tipos":["Instant"],"sub":["Arcane"],"fx":[{"op":"mana","prod":["R"],"qtd":3}],"falta":["Splice onto Arcane {1}{R}"],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-29.json"}}

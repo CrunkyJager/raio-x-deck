@@ -530,7 +530,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Kaya's Ghostform | "When enchanted permanent dies or is put into exile, return that card to the battlefield" | gat `ev: 'sai'` com `para: 'exilio'` (ou `ev: 'exilada'`) para a encantada | |
 | The Soul Stone | "Harness The Soul Stone. (Once harnessed, its ∞ ability is active.)" | op `aproveitar` (701.64) + campo `infinito` (habilidades que só valem aproveitada) | |
 | Spinerock Knoll | "if an opponent was dealt 7 or more damage this turn" | contagem `{de: 'turno', o: 'dano', quem: 'cadaOponente'}` (máximo entre oponentes) | |
-| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: o mesmo da Silence (efeitoTemporario naoPodeConjurar com `afeta: 'cadaOponente'`, aqui com `f`) | |
+| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: a v0.102.0 já aceita o da Silence; falta aceitar `f` (`nao: ['Creature']`) no naoPodeConjurar do efeitoTemporario — ainda trava | |
 | Nature's Rhythm | "Harmonize {X}{G}{G}{G}{G}" | kw `harmonizar` com custo (702.180: do cemitério, virar criatura reduz pelo poder, depois exila) | |
 | Ledger Shredder | "this creature connives" | op `tramar` (701.50: compra 1, descarta 1, marcador +1/+1 se descartou não-terreno) | |
 | Forsaken Monument | "Whenever you tap a permanent for {C}, add an additional {C}" | gat viraParaMana com `produziu: ['C']` (filtro pela mana produzida, não pelo terreno) | |
@@ -541,3 +541,12 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Breach the Multiverse | "For each player, choose a creature or planeswalker card in that player's graveyard. Put those cards onto the battlefield under your control. Then each creature you control becomes a Phyrexian" | repetirCada por jogador com mover `um` do cemitério dele `sobControle: voce`; modificar `sub` +Phyrexian dura sempre | |
 | Tainted Pact | "Repeat this process until you put a card into your hand or you exile two cards with the same name" | cavar `ateAchar` com parada por nome repetido e escolha de pegar a cada carta | |
 | Throne of Eldraine | "Spend this mana only to cast monocolored spells of that color" / "Spend only mana of the chosen color to activate this ability" | mana `so` com `monocolor: true` + cor escolhida; custo de ativação com `soCor: 'escolhida'` | |
+| Delney, Streetwise Lookout | "If a triggered ability of a creature you control with power 2 or less triggers, that ability triggers an additional time" | est `dobraGatilho` com filtro da fonte (hoje só `dobraGatilhoEntrar`) | |
+| Vesuva | "You may have this land enter tapped as a copy of any land" | MOTOR: clone na subst de entrar com `virada: true` | |
+| Archway of Innovation | "The next spell you cast this turn has improvise" | efeitoTemporario `proximaMagica` com kw `improvisar` | |
+| Demonic Consultation | "Choose a card name … reveal cards from the top … until you reveal a card with the chosen name" | escolher `o: 'nome'` + cavar `ateAchar: {nome: 'escolhido'}` com resto no exílio | |
+| Desperate Ritual | "Splice onto Arcane {1}{R}" | kw `unir` com custo e `sub` alvo (702.47: soma os efeitos desta à mágica Arcana conjurada) | |
+| Approach of the Second Sun | "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game" | cond `conjurouNome: {de: 'partida', min: 1}` (outra mágica de mesmo nome conjurada na partida) + `conjuradaCom: 'mao'` | |
+| Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
+| Mechanized Production | "if you control eight or more artifacts with the same name as one another, you win the game" | cond `mesmoNome: {f, min: 8}` + ganharJogo | |
+| Caged Sun | "Creatures you control of the chosen color get +1/+1" / "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one" | filtro `cor: 'escolhida'` (Heraldic Banner) + gat viraParaMana com `produziu: 'escolhida'` | |

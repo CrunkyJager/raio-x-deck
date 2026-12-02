@@ -1,0 +1,1 @@
+{"v":2,"n":"Dispel","id":"6d7be242-a072-40ce-b540-95880506cccd","oracleHash":"636542a0","custo":{"p":["U"]},"vm":1,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":{"tipo":["Instant"],"zona":"pilha"}}],"fx":[{"op":"anular","em":{"alvo":0}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-30.json"}}
