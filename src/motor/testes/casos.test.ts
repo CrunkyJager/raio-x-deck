@@ -4,12 +4,15 @@
 // pula com aviso dizendo quais faltam; só o caso dos 4 decks de exemplo usa o cartas-rx.js, e pula sem ele.
 import { test } from 'vitest';
 import { M } from '../index';
+import type { Perguntar, Responder } from '../tipos';
 import { temCartasRx, cartasRx, exemplos } from './cartas';
 import { bancoProprio, comReserva, anotandoFaltas } from '../../dados/cartas';
 import { comCenaFaces } from './faces-cena';
 const banco = anotandoFaltas(comCenaFaces(bancoProprio()));   // T43 faces: o que falta no banco para os casos de faces
 M.usarCartas(banco.db);
 
+// M.PROC direto (sem rodarProc): o ask do teste ganha um etapa() vazio
+const comEtapa = (responder: NonNullable<Perguntar>): Responder => Object.assign(responder, { etapa() {} });
 const casos: any[] = [];
 const caso = (cr, nome, fn) => casos.push({ cr, nome, fn });
 const ok = (c, msg?) => { if (!c) throw new Error(msg || 'falhou'); };
@@ -4792,7 +4795,7 @@ caso('118.9', "custo alternativo físico: Force of Will sem mana paga 1 de vida 
     const fow = e.jogs[0].zonas.mao.find(x => e.objs[x].n === 'Force of Will');
     igual(M.podeConjurar(e, 0, e.objs[fow]), azul, 'com carta azul na mão: ' + azul);
     if (!azul) continue;
-    M.PROC.conjurar(e, { j: 0, id: fow }, (j, tipo, ops) => { const i = ops.findIndex(o => o.a === 'alvo' && o.o === alvo.id); return ops[i >= 0 ? i : 0]; });
+    M.PROC.conjurar(e, { j: 0, id: fow }, comEtapa((j, tipo, ops) => { const i = ops.findIndex(o => o.a === 'alvo' && o.o === alvo.id); return ops[i >= 0 ? i : 0]; }));
     igual([e.objs[fow].zona, e.jogs[0].vida, naZona(e, 0, 'exilio')], ['pilha', 39, ['Brainstorm']], 'pagou 1 de vida e exilou a azul');
   }
   const f = cena({ campo: [[0, 'Plains'], ...Array.from({ length: 4 }, () => [0, 'Vampire Nighthawk'])], mao: [[0, "Sephara, Sky's Blade"]] });
@@ -5553,10 +5556,10 @@ caso('508.1c', "Promise of Loyalty: cada jogador fica com 1 criatura com marcado
   ok(e.campo.some(id => e.objs[id].n === 'Jace Beleren'), 'planeswalker não é sacrificado');
   a.doente = false; e.turno.ativo = 1; e.turno.passo = 'declararAtacantes';
   const P: any = { j: 1 }; let vistos: any[] = [];
-  M.PROC.atacar(e, P, (j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); });
+  M.PROC.atacar(e, P, comEtapa((j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
   ok(!vistos.some(o => o.a === 'atacar' && o.id === a.id), 'sem alvo possível para a do voto (2 jogadores): ' + JSON.stringify(vistos));
   a.marc.vow = 0;
-  M.PROC.atacar(e, P, (j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); });
+  M.PROC.atacar(e, P, comEtapa((j, tipo, ops) => { vistos = ops; return ops.find(o => o.a === 'pronto'); }));
   ok(vistos.some(o => o.a === 'atacar' && o.id === a.id), 'sem o marcador, ataca');
 });
 

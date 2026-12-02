@@ -1,9 +1,9 @@
 // src/motor/agentes.ts (T43: migrado de motor2/agentes.js) — agentes simples que respondem às perguntas do núcleo (a IA de verdade é a T21).
-import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar } from './nucleo';
+import { M, type Dado, type Efeito, type Estado, type Obj, type Pergunta, type Ativada, type Gatilho, type Alvo, type Estatica, type Custo } from './nucleo';
 // tripular (702.122a): quanto custa virar esta para tripular — a que não pode atacar (enjoo, 302.6) quase nada; as outras, o poder
-const custoTripular = (e: Estado, x) => (x.doente && !M.temKw(e, x, 'pressa') ? 0 : 10 + M.poder(e, x)) + M.resistencia(e, x) / 100;
+const custoTripular = (e: Estado, x: Obj) => (x.doente && !M.temKw(e, x, 'pressa') ? 0 : 10 + M.poder(e, x)) + M.resistencia(e, x) / 100;
 // vale tripular? só se o Veículo ainda não é criatura, pode atacar (atacar) e o poder dele passa o das que virariam (as baratas primeiro)
-const valeTripular = (e: Estado, j: number, V, a, para) => {
+const valeTripular = (e: Estado, j: number, V: Obj, a: Ativada, para: string) => {
   if (M.temTipo(e, V, 'Creature') || e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.fonte === V.id)) return false;
   if (para === 'atacar' && V.doente && !M.temKw(e, V, 'pressa')) return false;
   const n = a.custo.virarOutros.poder, cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === j && x.id !== V.id && !x.virada && M.temTipo(e, x, 'Creature') && M.poder(e, x) > 0)
@@ -17,12 +17,12 @@ const valeTripular = (e: Estado, j: number, V, a, para) => {
 // dragar (702.52a): troca a compra quando a carta de volta vale mais que uma compra às cegas e o grimório aguenta
 // (sobram 10+ depois de moer). Vale mais: ela devolve terrenos do cemitério e há 2+ lá (Life from the Loam); você tem
 // gatilho de moer/cemitério no campo; ou é mágica cara (vm 3+). Senão compra.
-const escolheDragar = (e: Estado, p) => {
-  const J = e.jogs[p.j], o = id => e.objs[id];
+const escolheDragar = (e: Estado, p: Pergunta) => {
+  const J = e.jogs[p.j], o = (id: number) => e.objs[id];
   const terrasCem = J.zonas.cemiterio.filter(id => M.temTipo(e, o(id), 'Land')).length;
-  const plano = e.campo.some(id => o(id).ctrl === p.j && (M.dadoDe(e, o(id)).gat || []).some(g => g.ev === 'moe' || g.ev === 'moeGrupo'));
-  const devolveTerra = (d: Dado) => (d.fx || []).some(f => f.op === 'mover' && f.para === 'mao' && f.de === 'cemiterio')
-    && (d.alvos || []).some(a => a.f && a.f.zona === 'cemiterio' && (a.f.tipo || []).includes('Land'));
+  const plano = e.campo.some(id => o(id).ctrl === p.j && (M.dadoDe(e, o(id)).gat || []).some((g: Gatilho) => g.ev === 'moe' || g.ev === 'moeGrupo'));
+  const devolveTerra = (d: Dado) => (d.fx || []).some((f: Efeito) => f.op === 'mover' && f.para === 'mao' && f.de === 'cemiterio')
+    && (d.alvos || []).some((a: Alvo) => a.f && a.f.zona === 'cemiterio' && (a.f.tipo || []).includes('Land'));
   let b = 0, bv = 0;
   p.ops.forEach((op, k) => {
     if (op.a !== 'dragar' || J.zonas.grimorio.length - op.n < 10) return;
@@ -32,11 +32,11 @@ const escolheDragar = (e: Estado, p) => {
   });
   return b;
 };
-M.agenteAleatorio = () => (e, p) => Math.floor(M.aleat(e) * p.ops.length);
+M.agenteAleatorio = () => (e: Estado, p: Pergunta) => Math.floor(M.aleat(e) * p.ops.length);
 // básico: mantém mão com 2–5 terrenos, joga terreno (desvirado primeiro), não gasta mana à toa,
 // descarta/põe no fundo a carta de maior valor de mana, comandante sempre volta ao comando
-const basico = (e: Estado, p) => {
-  const J = e.jogs[p.j], o = id => e.objs[id];
+const basico = (e: Estado, p: Pergunta) => {
+  const J = e.jogs[p.j], o = (id: number) => e.objs[id];
   const terra = (id: number) => M.temTipo(e, o(id), 'Land');
   switch (p.tipo) {
     case 'mulligan': {
@@ -71,7 +71,7 @@ const basico = (e: Estado, p) => {
       return b;
     }
     case 'acao': {                    // terreno (desvirado primeiro) → a mágica mais cara → habilidade de {T}/lealdade → passa
-      const dOp = op => op.face === undefined ? M.dadoDe(e, o(op.id)) : M.dadoFace(M.carta(o(op.id).n), op.face);   // a face da opção
+      const dOp = (op: any) => op.face === undefined ? M.dadoDe(e, o(op.id)) : M.dadoFace(M.carta(o(op.id).n), op.face);   // a face da opção
       const k = p.ops.findIndex(op => op.a === 'terreno' && !(dOp(op).subst || []).length);
       if (k >= 0) return k;
       const k2 = p.ops.findIndex(op => op.a === 'terreno');
@@ -120,7 +120,7 @@ const basico = (e: Estado, p) => {
         if (kv >= 0) return kv;
       }
       // tripular para bloquear (702.122a): no turno do outro, atacado, se o Veículo segura mais que as que viram
-      if (!meu && e.turno.passo === 'atacantes' && e.turno.combate && e.turno.combate.atk.some(r => r.def === p.j)) {
+      if (!meu && e.turno.passo === 'atacantes' && e.turno.combate && e.turno.combate.atk.some((r: any) => r.def === p.j)) {
         const kb = p.ops.findIndex(op => op.a === 'ativar' && M.atvDe(e, o(op.id))[op.k]._tripular && valeTripular(e, p.j, o(op.id), M.atvDe(e, o(op.id))[op.k], 'bloquear'));
         if (kb >= 0) return kb;
       }
@@ -154,7 +154,7 @@ const basico = (e: Estado, p) => {
     // concessão (702.103): vira Aura só se já tenho criatura boa (poder ≥ 2) e a carta dá bônus à encantada; senão conjura normal
     case 'opcao': {
       const k = p.ops.findIndex(op => op.v && op.v.concessao); if (k < 0) return 0;
-      const F = p.ctx && o(p.ctx.id), da = !!F && (M.dadoDe(e, F).est || []).some(s => s.afeta === 'equipada');
+      const F = p.ctx && o(p.ctx.id), da = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.afeta === 'equipada');
       const boa = e.campo.some(id => { const x = o(id); return x.ctrl === p.j && x.id !== p.ctx.id && M.temTipo(e, x, 'Creature') && M.poder(e, x) >= 2; });
       return da && boa ? k : k === 0 ? 1 : 0;
     }
@@ -204,7 +204,7 @@ const basico = (e: Estado, p) => {
       return Math.max(0, p.ops.findIndex(op => op.v === v));
     }
     case 'custoOu': {                 // custo adicional com "ou": a opção que perde menos (ficha < descartar o que sobra < o resto)
-      const perda = c => {
+      const perda = (c: Custo) => {
         let v = 0;
         if (c.sacrificar && c.sacrificar !== 'este') {
           const l = e.campo.map(o).filter(x => x.ctrl === p.j && x.id !== p.ctx.id && M.bate(e, x, { ...(c.sacrificar.f || {}), zona: 'campo' }, { voce: p.j }));
@@ -236,7 +236,7 @@ const basico = (e: Estado, p) => {
     case 'custoCombate': {
       const pg = p.ops.findIndex(op => op.a === 'pagar'), np = p.ops.findIndex(op => op.a === 'naoPagar');
       if (pg < 0 || np < 0 || !p.ctx || p.ctx.tipo !== 'atacar') return Math.max(0, pg);
-      const dano = (p.ctx.ids || []).reduce((s, id) => s + Math.max(0, e.objs[id] ? M.poder(e, o(id)) : 0), 0);
+      const dano = (p.ctx.ids || []).reduce((s: number, id: number) => s + Math.max(0, e.objs[id] ? M.poder(e, o(id)) : 0), 0);
       if (M.vivos(e).some(x => x !== p.j && e.jogs[x].vida <= dano)) return pg;
       const mata = J.zonas.mao.some(id => { const d = M.dadoDe(e, o(id)); return !terra(id) && d.custo && M.planoMana(e, p.j, d.custo) && !M.planoMana(e, p.j, M.somaCusto(d.custo, p.ctx.custo)); });
       return mata ? np : pg;
@@ -260,7 +260,7 @@ const basico = (e: Estado, p) => {
     case 'escolha': {
       if (p.ctx && p.ctx.o === 'trocaTexto') return 0;   // 612: as opções vêm do tipo mais citado no texto dele (o que mais muda)
       if (p.ops.some(op => op.a === 'tipoCarta')) {   // "choose a card type": redução (Cloud Key) → o tipo mais comum nas suas mágicas; proteção (Serra's Emissary) → o mais comum nos oponentes
-        const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some(s => s.modo === 'reduzCusto');
+        const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'reduzCusto');
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
@@ -270,7 +270,7 @@ const basico = (e: Estado, p) => {
   }
 };
 // a decisão só lê o estado: lê em lote (contagens das estáticas valem para a pergunta inteira)
-M.agenteBasico = () => (e, p) => M.lote(() => basico(e, p));
+M.agenteBasico = () => (e: Estado, p: Pergunta) => M.lote(() => basico(e, p));
 
 // ---- descarte (filtrar a mão) ----
 // valor de descartar a carta (menor = melhor descartar): loucura que dá para pagar depois (−3), terreno que sobra (−2),
@@ -288,7 +288,7 @@ function valorDescarte(e: Estado, j: number, id: number) {
 }
 // tem permanente com gatilho de descarte seu (Ivora, Glint-Horn, Brallin, Marauding Mako…)?
 function gatilhoDescarte(e: Estado, j: number) {
-  return e.campo.some(id => { const x = e.objs[id]; return x.ctrl === j && M.gatDe(e, x).some(g => g.ev === 'descarta' && (g.jog || 'qualquer') !== 'oponente' && M.gatOk(g)); });
+  return e.campo.some(id => e.objs[id].ctrl === j && M.gatDe(e, e.objs[id]).some((g: Gatilho) => g.ev === 'descarta' && g.jog !== 'oponente' && M.gatOk(g)));
 }
 function querDescartar(e: Estado, j: number) {
   const mao = e.jogs[j].zonas.mao; if (!mao.length) return false;
@@ -296,7 +296,7 @@ function querDescartar(e: Estado, j: number) {
   return melhor < 0 || (gatilhoDescarte(e, j) && melhor <= 1);
 }
 // índice da opção de descarte; −1 = deixa para a regra antiga (descarte obrigatório sem carta boa de descartar)
-function escolheDescarte(e: Estado, p) {
+function escolheDescarte(e: Estado, p: Pergunta) {
   const ops = p.ops.map((op, i) => [op, i]).filter(([op]) => op.a === 'descartar');
   const nenhum = p.ops.findIndex(op => op.a === 'nenhum');
   if (!ops.length) return Math.max(0, nenhum);
@@ -307,7 +307,7 @@ function escolheDescarte(e: Estado, p) {
 }
 
 // ataque: no oponente com menos vida, com quem não morre de graça num bloqueio (sem troca) e tem poder > 0
-function atacarBasico(e: Estado, p) {
+function atacarBasico(e: Estado, p: Pergunta) {
   const a = p.j, vit = M.vivos(e).filter(j => j !== a && p.ops.some(op => op.jog === j)).sort((x, y) => e.jogs[x].vida - e.jogs[y].vida)[0];
   const pronto = p.ops.findIndex(op => op.a === 'pronto');
   if (vit === undefined) return Math.max(0, pronto);
@@ -335,9 +335,9 @@ function atacarBasico(e: Estado, p) {
 }
 // bloqueio: bloqueia quando o bloqueador sobrevive ou troca por algo que vale mais; bloqueia "de sacrifício" quando
 // o dano que passa mata
-function bloquearBasico(e: Estado, p) {
-  const d = p.ctx.def ?? p.j, o = id => e.objs[id], vm = x => M.dadoDe(e, x).vm || 0;
-  const ja = new Set(p.ctx.bl.map(x => x[1]));
+function bloquearBasico(e: Estado, p: Pergunta) {
+  const d = p.ctx.def ?? p.j, o = (id: number) => e.objs[id], vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
+  const ja = new Set(p.ctx.bl.map((x: number[]) => x[1]));
   const pronto = p.ops.findIndex(op => op.a === 'pronto');
   if (d !== p.j) {                                                                // quem escolhe é o atacante (Brutal Hordechief): o pior bloqueio para o defensor
     if (pronto >= 0) return pronto;
@@ -356,7 +356,7 @@ function bloquearBasico(e: Estado, p) {
     if (k >= 0) return k;
   }
   if (pronto < 0) {                                                               // ameaça com um só: põe outro ou desfaz
-    const k = p.ops.findIndex(op => op.a === 'bloquear' && p.ctx.bl.some(x => x[1] === op.atk));
+    const k = p.ops.findIndex(op => op.a === 'bloquear' && p.ctx.bl.some((x: number[]) => x[1] === op.atk));
     return k >= 0 ? k : Math.max(0, p.ops.findIndex(op => op.a === 'desfazer'));
   }
   let melhor = -1, mv = 0;
@@ -370,7 +370,7 @@ function bloquearBasico(e: Estado, p) {
     if (v > mv) { mv = v; melhor = i; }
   });
   if (melhor >= 0) return melhor;
-  const passa = p.ctx.atacantes.filter(id => !ja.has(id)).reduce((s, id) => s + Math.max(0, M.poder(e, o(id))), 0);
+  const passa = p.ctx.atacantes.filter((id: number) => !ja.has(id)).reduce((s: number, id: number) => s + Math.max(0, M.poder(e, o(id))), 0);
   if (passa >= e.jogs[d].vida) {                                                  // vai morrer: para o maior
     let k = -1, kv = -1;
     p.ops.forEach((op, i) => { if (op.a === 'bloquear' && !ja.has(op.atk) && !M.temKw(e, o(op.atk), 'ameaca') && M.poder(e, o(op.atk)) > kv) { kv = M.poder(e, o(op.atk)); k = i; } });
@@ -389,8 +389,8 @@ function bloquearBasico(e: Estado, p) {
 // a 1ª sala. Bônus de completar: 2 + 1 por carta sua (qualquer zona) que lê completouMasmorra/completaMasmorra (até 6),
 // +3 para a masmorra que uma delas nomeia (Acererak: Tomb of Annihilation). Sem bônus a Dungeon of the Mad Mage ganha
 // (mais compra); com bônus o caminho curto da Tomb (Oubliette) sobe — ela completa em 3 aventuras.
-const melhorOp = (ops, v) => { let b = 0, bv = -Infinity; ops.forEach((op, i) => { const x = v(op); if (x > bv) { bv = x; b = i; } }); return b; };
-const temCriatura = (e: Estado, j: number, dele) => e.campo.some(id => { const o = e.objs[id]; return (dele ? o.ctrl === j : o.ctrl !== j) && M.temTipo(e, o, 'Creature') && (dele || M.poder(e, o) > 0); });
+const melhorOp = (ops: any[], avaliar: (op: any) => number) => { let b = 0, bv = -Infinity; ops.forEach((op, i) => { const x = avaliar(op); if (x > bv) { bv = x; b = i; } }); return b; };
+const temCriatura = (e: Estado, j: number, dele: boolean) => e.campo.some(id => { const o = e.objs[id]; return (dele ? o.ctrl === j : o.ctrl !== j) && M.temTipo(e, o, 'Creature') && (dele || M.poder(e, o) > 0); });
 function valorFx(e: Estado, j: number, f: Efeito) {
   const J = e.jogs[j], q = typeof f.qtd === 'number' ? f.qtd : 1, nOp = M.vivos(e).filter(x => x !== j).length;
   const meuPonto = J.vida <= 10 ? 1 : 0.2;
@@ -412,11 +412,11 @@ function valorFx(e: Estado, j: number, f: Efeito) {
     case 'descartar': return J.zonas.mao.length ? -0.7 : 0;
     case 'sacrificar': { const l = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.bate(e, o, { ...(f.f || {}), zona: 'campo' }, { voce: j })); return !l.length ? 0 : l.some(o => o.ficha) ? -0.3 : -1.5; }
     case '_perdeAMenosQue': return 0.4 * nOp - 0.5;
-    case '_sacUmDeCada': return f.tipos.reduce((s, t) => s + valorFx(e, j, { op: 'sacrificar', f: { tipo: [t] } }), 0);
+    case '_sacUmDeCada': return f.tipos.reduce((s: number, t: string) => s + valorFx(e, j, { op: 'sacrificar', f: { tipo: [t] } }), 0);
   }
   return 0;
 }
-const valorSala = (e: Estado, j: number, nome, i) => M.MASMORRAS[nome].salas[i].fx.reduce((s, f) => s + valorFx(e, j, f), 0);
+const valorSala = (e: Estado, j: number, nome: string, i: number) => M.MASMORRAS[nome].salas[i].fx.reduce((s: number, f: Efeito) => s + valorFx(e, j, f), 0);
 // bônus de completar: cartas de j (qualquer zona) que leem completouMasmorra/completaMasmorra; o nome que elas citam
 const PAGA = new Map<string, { sim: boolean; nomes: string[] }>();
 function pagaCompletar(e: Estado, j: number) {
@@ -429,16 +429,16 @@ function pagaCompletar(e: Estado, j: number) {
   }
   return { geral: n ? Math.min(6, 2 + n) : 0, nomes };
 }
-function taxaCaminho(e: Estado, j: number, nome, i) {
+function taxaCaminho(e: Estado, j: number, nome: string, i: number) {
   const P = pagaCompletar(e, j), bonus = P.geral + (P.nomes.has(nome) ? 3 : 0), S = M.MASMORRAS[nome].salas;
   let melhor = -Infinity;
-  const anda = (k, soma, n) => { const s = soma + valorSala(e, j, nome, k); if (!S[k].vai.length) { melhor = Math.max(melhor, (s + bonus) / (n + 1)); return; } for (const x of S[k].vai) anda(x, s, n + 1); };
+  const anda = (k: number, soma: number, n: number) => { const s = soma + valorSala(e, j, nome, k); if (!S[k].vai.length) { melhor = Math.max(melhor, (s + bonus) / (n + 1)); return; } for (const x of S[k].vai) anda(x, s, n + 1); };
   anda(i, 0, 0);
   return melhor;
 }
 // alvo de dano (ctx.dano = quanto): a criatura ou planeswalker de um oponente que o dano destrói (704.5g/h, 704.5i) e
 // vale mais (valor de mana, depois poder); se nenhuma morre, -1 (cai no geral: o oponente com menos vida)
-function alvoDano(e: Estado, p) {
+function alvoDano(e: Estado, p: Pergunta) {
   const n = p.ctx.dano, F = e.objs[p.ctx.de], mortal = !!F && M.temKw(e, F, 'toqueMortifero');
   let b = -1, bv = -Infinity;
   p.ops.forEach((op, i) => {
@@ -453,9 +453,9 @@ function alvoDano(e: Estado, p) {
   return b;
 }
 // alvo de sala: +1/+1 na sua criatura de maior poder; −4/−0, "não ataca" e incitar na do oponente de maior poder
-function alvoSala(e: Estado, p) {
+function alvoSala(e: Estado, p: Pergunta) {
   const A = e.jogs[p.j].masm; if (!A) return -1;
-  const fx = M.MASMORRAS[A.nome].salas[A.sala].fx, bom = fx.some(f => f.op === 'marcador');
+  const fx = M.MASMORRAS[A.nome].salas[A.sala].fx, bom = fx.some((f: Efeito) => f.op === 'marcador');
   let b = -1, bv = -Infinity;
   p.ops.forEach((op, i) => {
     if (op.o === undefined) return;
@@ -466,7 +466,7 @@ function alvoSala(e: Estado, p) {
 }
 // "perde N a menos que descarte/sacrifique" (Veils of Fear, Sandfall Cell): paga com o que sobra (terreno de sobra,
 // ficha); com a vida baixa paga com o mais barato; senão perde a vida
-function evitarPerda(e: Estado, p) {
+function evitarPerda(e: Estado, p: Pergunta) {
   const J = e.jogs[p.j], baixa = J.vida - p.ctx.q <= 6;
   let b = 0, bv = baixa ? Infinity : 0.5;
   p.ops.forEach((op, i) => {
@@ -479,9 +479,9 @@ function evitarPerda(e: Estado, p) {
 }
 
 // lista no formato Moxfield/Arena: "Commander\n1 X\n\nDeck\n1 Y..."
-M.lerLista = texto => {
-  const d = { comandante: [] as any[], cartas: [] as any[] };
-  let sec = 'cartas';
+M.lerLista = (texto: string) => {
+  const d = { comandante: [] as string[], cartas: [] as string[] };
+  let sec: keyof typeof d = 'cartas';
   for (const l of texto.split('\n').map(s => s.trim())) {
     if (!l) continue;
     if (/^commander$/i.test(l)) { sec = 'comandante'; continue; }

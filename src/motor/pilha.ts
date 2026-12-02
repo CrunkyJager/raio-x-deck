@@ -1,6 +1,6 @@
 // src/motor/pilha.ts (T43: migrado de motor2/pilha.js) — prioridade (CR 117), pilha (CR 405), alvos (CR 115), conjurar (CR 601), ativar (CR 602),
 // resolver (CR 608: alvo ilegal 608.2b, informação guardada 608.2h) e o "processo com perguntas" que eles usam.
-import { M, type Alvo, type Ctx, type Estado, type Estatica, type Obj, type Perguntar, type Responder } from './nucleo';
+import { M, type Alvo, type Ctx, type Estado, type Estatica, type Obj, type Perguntar, type Responder, type Proc } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { candSac, maxX, plano } from './pilha/custos';
@@ -84,7 +84,7 @@ M.alvoSuportado = (a: Alvo) => {
 // "activated or triggered ability you control from an enchantment source" (Weaver of Harmony): quem controla a
 // habilidade e o que é a fonte (113.7: a fonte é o objeto que a gerou; saiu do campo/zona, vale o último estado conhecido)
 const PROC = {
-  conjurar(e: Estado, P, ask: Responder) {
+  conjurar(e: Estado, P: Proc, ask: Responder) {
     if (P.baixo) return conjurarVirada(e, P);
     const j = P.j, o = e.objs[P.id], ctx = { voce: j, este: o.id };
     o.face = P.face ?? null;                                                          // 709.3, 712.8b, 716.3: a face vem antes
@@ -161,7 +161,7 @@ const PROC = {
     if (!P.loucura && !P.milagre && !P.agora) M.agiu(e, j);                                                     // CR 601.2i → 117.3c (loucura: no meio da resolução)
   },
 
-  ativar(e: Estado, P, ask: Responder) {
+  ativar(e: Estado, P: Proc, ask: Responder) {
     const j = P.j, o = e.objs[P.id], a = M.atvDe(e, o)[P.k], c = a.custo, ctx = { voce: j, este: o.id };
     const ex = c.virar || c.sacrificar === 'este' || (c.sacrificar && c.sacrificar.comEste) || c.devolver === 'este' ? [o.id] : [];
     let mana = M.custoAtv(e, o, a);   // CR 602.2b → 601.2f (reduzCusto deHabil). Desistiu (não pagou): não é oferecida de novo nesta etapa
@@ -211,7 +211,7 @@ const PROC = {
     M.agiu(e, j);
   },
 
-  manaEsc(e: Estado, P, ask: Responder) {                                              // CR 605.3a: paga o custo (com escolha) e a mana vai direto à reserva
+  manaEsc(e: Estado, P: Proc, ask: Responder) {   // CR 605.3a: paga o custo (com escolha) e a mana vai direto à reserva
     const j = P.j, o = e.objs[P.id], a = M.atvDe(e, o)[P.k], c = a.custo;
     if (!M.podeManaEsc(e, j, o, P.k)) throw new Error('mana ilegal: ' + o.n);
     const pac = pacotesEsc(e, o, a)[P.escolha || 0];                 // antes de pagar: o custo pode mudar o que ela produz
@@ -229,7 +229,7 @@ const PROC = {
   },
 
   // CR 608.2: resolve o objeto do topo
-  resolver(e: Estado, P, ask: Responder) {
+  resolver(e: Estado, P: Proc, ask: Responder) {
     const o = e.objs[P.id], pil = o.pil, j = pil.ctrl;
     const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.dadoDe(e, o);
     const fx0 = fxEfetivo(d, d.fx || [], pil.modos), fx = !o.hab && pil.opc && pil.opc.sobrecarga ? M.fxSobrecarga(d, fx0) || fx0 : fx0;   // 702.96b

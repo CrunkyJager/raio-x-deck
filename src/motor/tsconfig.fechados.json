@@ -1,0 +1,8 @@
+{
+  // T62: os arquivos do motor que já fecharam a tipagem ficam com noImplicitAny ligado (entra no npm run check).
+  // Arquivo que fecha: entra em "files". Os que ele importa também são checados, então só entra quem só importa fechados.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noImplicitAny": true, "noEmit": true },
+  "include": [],
+  "files": ["./nucleo.ts", "./tipos.ts", "./agentes.ts", "./combate.ts"]
+}

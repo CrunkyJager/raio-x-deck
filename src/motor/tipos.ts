@@ -25,6 +25,16 @@ export interface Estado {
   perg: Pergunta | null; fim: any; proc?: any;
   [campo: string]: any;
 }
+// combate (combate.ts): o que foi atacado, quem ataca e a etapa de dano. turno.combate segue any (por ora só os parâmetros)
+export type Atacado = { jog: number; o?: undefined } | { o: number; jog?: undefined };   // jogador ou planeswalker/batalha (506.2)
+export type Ref = { id: number; ts: number };          // objeto naquele momento: mudou de zona, o ts muda (400.7)
+export interface Atacante extends Ref { alvo: Atacado; def: number; bloq: Ref[]; bloqueado: boolean; [campo: string]: any }
+export interface Combate {
+  atk: Atacante[]; etapa: number; duas: boolean; deu1: Record<number, boolean>;
+  limBloq?: Record<number, number>; semDano?: Record<number, number>; [campo: string]: any;
+}
+export type Golpe = { fonte: Obj; alvo: Atacado; q: number };
+export type CustoMana = { g: number; p: string[] };   // genérico + símbolos ({W}, {2/U}…), como M.planoMana lê
 export type Agente = (e: Estado, p: Pergunta) => number;
 
 // T62 pedaço 8: os formatos do banco (banco/esquema.json), por enquanto largos ([campo: string]: any): dão nome ao
@@ -38,6 +48,8 @@ export type Alvo = Aberto;                    // $defs/alvo: f (filtro ou 'jogad
 export type Estatica = Aberto;                // $defs/est: modo, afeta, se…
 export type Ativada = Aberto;                 // $defs/atv: custo, fx, alvos, vel, zona…
 export type Subst = Aberto;                   // $defs/subst: ev, quem, muda, emVez…
+export type Gatilho = Aberto;                 // $defs/gat: ev, quem, jog, se, fx…
+export type Proc = Aberto;                    // e.proc: o procedimento em curso (tp, j, resp e os campos do passo)
 export type Ctx = any;
 export type Quantidade = any;
 /** quem decide uma escolha no meio de um efeito: (jogador, tipo da pergunta, opções, contexto) → a opção escolhida.
@@ -45,6 +57,8 @@ export type Quantidade = any;
 export type Perguntar = ((j: number, tipo: string, ops: any[], ctx?: any) => any) | null | undefined;
 /** o ask de um procedimento da pilha (rodarProc): sempre existe e marca com etapa() o fim de cada passo já respondido */
 export type Responder = NonNullable<Perguntar> & { etapa(): void };
+/** um passo de M.PROC (conjurar, ativar, atacar, bloquear, dano, gatilhos…): roda de novo do começo a cada resposta */
+export type Procedimento = (e: Estado, P: Proc, ask: Responder) => any;
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {
@@ -113,5 +127,7 @@ export interface Motor {
   evento(e: Estado, ev: any, ...resto: any[]): any;
   // agentes.ts
   agenteBasico(): Agente;
+  // pilha.ts (combate, gatilhos e turno penduram os seus)
+  PROC: Record<string, Procedimento>;
   [nome: string]: any;
 }

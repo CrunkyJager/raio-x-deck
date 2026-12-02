@@ -2,14 +2,14 @@
 // (510) com primeiro ataque/golpe duplo em duas etapas (510.4), atropelar (702.19), toque mortífero (702.2), vínculo
 // (702.15), voar/alcance (702.9/702.17), ameaça (702.110), vigilância (702.20), defensor (702.3), pressa (702.10),
 // proteção de cor no bloqueio e no dano (702.16b/e) e dano de comandante (903.10a).
-// As declarações são processos com perguntas (e.proc, pilha.js): nada muda no estado até o "pronto".
-// Estado: e.turno.combate = { atk: [{id, ts, alvo:{jog}|{o}, def, bloq:[{id, ts}], bloqueado}], etapa, duas, deu1:{} }.
-import { M, type Ctx, type Estado, type Filtro, type Obj, type Perguntar } from './nucleo';
+// As declarações são processos com perguntas (e.proc, pilha.js): nada muda no estado até o "pronto". Estado: e.turno.combate (Combate, tipos.ts).
+import { M, type Ctx, type Estado, type Filtro, type Obj, type Perguntar, type Dado, type Estatica } from './nucleo';
+import type { Atacado, Atacante, Combate, CustoMana, Golpe, Ref } from './nucleo';
 
-const kw = (e: Estado, o: Obj, k) => M.temKw(e, o, k);
+const kw = (e: Estado, o: Obj, k: string) => M.temKw(e, o, k);
 // estática "este" com condição: condição que o núcleo não lê → restrição vale (não ataca/bloqueia),
 // liberação não vale (pode ser bloqueada). Nunca dá vantagem sem ler a regra.
-function estEste(e: Estado, o: Obj, modo, seNaoLe) {
+function estEste(e: Estado, o: Obj, modo: string, seNaoLe: boolean) {
   for (const s of M.dadoDe(e, o).est || []) {
     if (s.modo !== modo || s.afeta !== 'este' || s.por) continue;   // com 'por': só contra alguns atacantes (bloqueiaEste)
     if (!s.se) return true;
@@ -23,12 +23,12 @@ function estEste(e: Estado, o: Obj, modo, seNaoLe) {
   return M.tempNoObj(e, o, modo);                                                           // efeitoTemporario (Taunt from the Rampart, Bident)
 }
 // continua em combate? (CR 506.4: sai do campo ou muda de controle → sai do combate)
-const emCombate = (e, r, ctrl?) => { const o = e.objs[r.id]; return o && o.zona === 'campo' && o.ts === r.ts && (ctrl === undefined || o.ctrl === ctrl); };
+const emCombate = (e: Estado, r: Ref, ctrl?: number) => { const o = e.objs[r.id]; return o?.zona === 'campo' && o.ts === r.ts && (ctrl ?? o.ctrl) === o.ctrl; };
 M.emCombate = emCombate;
 
 // proteção (CR 702.16): cor da fonte bate com "de"? 'tudo'/'everything' pega qualquer fonte; o resto (texto que o
 // conversor não separou) ainda não é lido — fica anotado em NOTAS.md.
-function protegeDe(e: Estado, alvo, fonteDado) {
+function protegeDe(e: Estado, alvo: Obj, fonteDado: Dado) {
   const cores = fonteDado.cores || '';
   for (const x of M.kwDe(e, alvo)) {
     if (x.k !== 'protecao') continue;
@@ -40,21 +40,21 @@ function protegeDe(e: Estado, alvo, fonteDado) {
 }
 M.protegeDe = protegeDe;
 // "de" de uma proteção bate com a fonte? cor (W/U/B/R/G), tipo de carta (Serra's Emissary) ou subtipo (Dog, Rat)
-M.protKwBate = (de, fd) => /^[WUBRG]+$/.test(de) ? [...de].some(c => (fd.cores || '').includes(c)) :   // uma cor ou várias ("each of that creature's colors")
-   (fd.tipos || []).includes(de) || (fd.sub || []).includes(de);
+M.protKwBate = (de: string, fd: Dado) => /^[WUBRG]+$/.test(de) ? [...de].some(c => (fd.cores || '').includes(c)) :
+   (fd.tipos || []).includes(de) || (fd.sub || []).includes(de);   // uma cor ou várias ("each of that creature's colors")
 
 // ---------- atacantes (CR 508.1) ----------
 // "[criaturas que batem] não podem atacar", de outra permanente (est naoPodeAtacar com afeta filtro; seJog: o controlador
 // da atacante fez algo no turno — Angelic Arbiter: quem conjurou mágica neste turno não ataca)
 // T50: só quem tem estática (M.indiceCampo(e).est, na ordem do campo) — com milhares de fichas era O(n) por atacante
-const proibidaDeAtacar = (e: Estado, o: Obj) => M.indiceCampo(e).est.some(id => {
+const proibidaDeAtacar = (e: Estado, o: Obj) => M.indiceCampo(e).est.some((id: number) => {
   const F = e.objs[id];
-  return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeAtacar' && s.afeta && typeof s.afeta === 'object' && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog))
-    && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
+  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeAtacar' && s.afeta && typeof s.afeta === 'object'
+    && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog)) && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
 });
 const bateF = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, { ...f, zona: 'campo' }, ctx); } catch (_) { return false; } };
-M.podeAtacarObj = (e: Estado, o: Obj, a) => podeAtacar(e, o, a);
-function podeAtacar(e: Estado, o: Obj, a) {
+M.podeAtacarObj = (e: Estado, o: Obj, a: number) => podeAtacar(e, o, a);
+function podeAtacar(e: Estado, o: Obj, a: number) {
   if (o.ctrl !== a || !M.temTipo(e, o, 'Creature') || o.virada) return false;           // 508.1a
   if (o.doente && !kw(e, o, 'pressa')) return false;                                       // 302.6
   if (kw(e, o, 'defensor') || estEste(e, o, 'naoPodeAtacar', true)) return false;          // 702.3b, 508.1c
@@ -64,7 +64,7 @@ function podeAtacar(e: Estado, o: Obj, a) {
 // quem pode ser atacado: oponentes vivos e seus planeswalkers (506.2, 508.1b). Batalha precisa do protetor
 // (CR 310.8), que só existe quando a batalha entra pelo motor (T18): por ora não é atacada.
 // Custo de atacar (Ghostly Prison) é pago no fim da declaração (cobrarCombate, abaixo).
-function alvosAtaque(e: Estado, a) {
+function alvosAtaque(e: Estado, a: number) {
   const r: any[] = [], semAtaque = new Set(M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && s.contra.jog === 'voce' && !t.ids).map(({ t }) => t.ctrl));   // "não podem atacar você" (efeito temporário)
   for (const j of M.vivos(e)) {
     if (j === a) continue;
@@ -75,21 +75,21 @@ function alvosAtaque(e: Estado, a) {
 }
 // voto (Promise of Loyalty): de quem esta não pode atacar enquanto tiver o marcador
 const votoDe = (o: Obj) => o && o.voto && (o.marc[o.voto.marc] || 0) > 0 ? o.voto.js : [];
-M.alvosAtaque = (e: Estado, a) => alvosAtaque(e, a);
-const defDe = (e: Estado, alvo) => alvo.jog !== undefined ? alvo.jog : e.objs[alvo.o].ctrl;
+M.alvosAtaque = (e: Estado, a: number) => alvosAtaque(e, a);
+const defDe = (e: Estado, alvo: Atacado) => alvo.jog !== undefined ? alvo.jog : e.objs[alvo.o].ctrl;
 // CR 508.4: permanente que entra atacando. Quem a controla escolhe um jogador ou planeswalker que ela poderia atacar
 // (508.4a); primeiro o mais atacado agora (o agente básico pega o primeiro). Não foi declarada: não dispara "ataca".
 // soDe: só aquele jogador ou um planeswalker/batalha dele ("attacking that player", Adeline e Ainok no repetirCada)
 M.escolherAtacado = (e: Estado, j: number, ask: Perguntar, soDe = undefined) => {
   const C = e.turno.combate, alvos = alvosAtaque(e, j).filter(t => soDe === undefined || defDe(e, t) === soDe);
   if (!C || !alvos.length) return null;
-  const n = t => C.atk.filter(r => t.jog !== undefined ? r.alvo.jog === t.jog : r.alvo.o === t.o).length;
+  const n = (t: Atacado) => C.atk.filter((r: Atacante) => t.jog !== undefined ? r.alvo.jog === t.jog : r.alvo.o === t.o).length;
   alvos.sort((a, b) => n(b) - n(a));
   const op = ask!(j, 'atacado', alvos.map(t => ({ a: 'atacado', ...t })), {});
   const ok = alvos.find(t => op && (t.jog !== undefined ? op.jog === t.jog : op.o === t.o)) || alvos[0];   // resposta fora da lista: o primeiro
   return ok.jog !== undefined ? { jog: ok.jog } : { o: ok.o };
 };
-M.porAtacando = (e: Estado, o: Obj, alvo) => {
+M.porAtacando = (e: Estado, o: Obj, alvo: Atacado) => {
   const C = e.turno.combate; if (!C || !o || o.zona !== 'campo' || !M.temTipo(e, o, 'Creature')) return;   // 506.3: só criatura ataca
   if (alvo.o !== undefined && (!e.objs[alvo.o] || e.objs[alvo.o].zona !== 'campo')) return;
   C.atk.push({ id: o.id, ts: o.ts, alvo, def: defDe(e, alvo), bloq: [] as any[], bloqueado: false });
@@ -101,7 +101,7 @@ M.porAtacando = (e: Estado, o: Obj, alvo) => {
 // est ataqueCusta (contra: o jogador e/ou os planeswalkers dele) / bloqueioCusta, de qualquer permanente: o controlador
 // da criatura paga custo (× qtd, se houver: Sphere of Safety) por cada uma que bate em afeta. Condição que o núcleo
 // não lê → o custo vale (restrição nunca some sem ler a regra).
-function custoCombate(e: Estado, modo, o: Obj, alvo?) {
+function custoCombate(e: Estado, modo: string, o: Obj, alvo?: Atacado) {
   const r = { g: 0, p: [] as string[] };
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.zona !== 'campo') continue;
@@ -111,9 +111,9 @@ function custoCombate(e: Estado, modo, o: Obj, alvo?) {
       if (s.se) { let v = true; try { v = M.condicao(e, s.se, ctx); } catch (_) { v = true; } if (!v) continue; }
       if (s.afeta && typeof s.afeta === 'object' && !bateF(e, o, s.afeta, ctx)) continue;
       if (modo === 'ataqueCusta') {
-        const c = s.contra || { jog: 'voce' };
-        const ok = alvo.jog !== undefined ? c.jog === 'voce' && alvo.jog === F.ctrl
-          : !!c.f && !!e.objs[alvo.o] && bateF(e, e.objs[alvo.o], c.f, ctx);
+        const c = s.contra || { jog: 'voce' }, atacado = alvo!;   // ataqueCusta sempre vem com o alvo
+        const ok = atacado.jog !== undefined ? c.jog === 'voce' && atacado.jog === F.ctrl
+          : !!c.f && !!e.objs[atacado.o] && bateF(e, e.objs[atacado.o], c.f, ctx);
         if (!ok) continue;
       }
       let n = 1; if (s.qtd !== undefined) { try { n = M.qtd(e, s.qtd, ctx) ?? 1; } catch (_) { n = 1; } }
@@ -125,14 +125,14 @@ function custoCombate(e: Estado, modo, o: Obj, alvo?) {
   return r;
 }
 M.custoCombate = custoCombate;
-const somaCusto = cs => ({ g: cs.reduce((s, c) => s + c.g, 0), p: cs.flatMap(c => c.p) });
+const somaCusto = (cs: CustoMana[]) => ({ g: cs.reduce((s, c) => s + c.g, 0), p: cs.flatMap(c => c.p) });
 // fim da declaração: total das criaturas taxadas. Se não fecha, tira a de custo maior até fechar; depois pergunta
 // pagar ou não (sem pagar, as taxadas saem — a declaração com elas seria ilegal, 508.1d/509.1d). Devolve as que saem.
 // No ataque, quem não pagou refaz a declaração inteira sem elas (508.1h → 508.1: declaração ilegal volta ao início).
-function cobrarCombate(e: Estado, j: number, tx, ask: Perguntar, tipo) {                     // tx: [{k, c}] chave + custo de cada taxada
+function cobrarCombate(e: Estado, j: number, tx: { k: string; c: CustoMana }[], ask: Perguntar, tipo: string) {   // tx: chave + custo de cada taxada
   const fica = tx.filter(x => x.c.g || x.c.p.length).sort((a, b) => (a.c.g + a.c.p.length) - (b.c.g + b.c.p.length));
   const sai: any[] = [];
-  while (fica.length && !M.planoMana(e, j, somaCusto(fica.map(x => x.c)))) sai.push(fica.pop().k);
+  while (fica.length && !M.planoMana(e, j, somaCusto(fica.map(x => x.c)))) sai.push(fica.pop()!.k);
   if (!fica.length) return sai;
   const total = somaCusto(fica.map(x => x.c));
   const op = ask!(j, 'custoCombate', [{ a: 'pagar' }, { a: 'naoPagar' }], { tipo, custo: total, n: fica.length, ids: fica.map(x => x.k) });
@@ -143,7 +143,7 @@ M.PROC.atacar = (e, P, ask) => {
   const a = P.j, alvos = alvosAtaque(e, a);
   const aptos = alvos.length ? M.lote(() => e.campo.filter(id => podeAtacar(e, e.objs[id], a))) : [];
   // fora: [id, alvo] taxados que quem ataca não quis pagar (508.1h); na declaração refeita, aquele alvo sai para ela
-  const fora = (id: number, t) => (P.fora || []).some(([i, x]) => i === id && x.jog === t.jog && x.o === t.o);
+  const fora = (id: number, t: Atacado) => (P.fora || []).some(([i, x]: [number, Atacado]) => i === id && x.jog === t.jog && x.o === t.o);
   // declarações ficam no próprio processo (P.decl) e cada resposta fecha uma etapa: com centenas de fichas, refazer
   // tudo a cada resposta ficaria cúbico. Nada muda no estado até o "pronto".
   const decl = P.decl = P.decl || {};                                                     // id → alvo
@@ -160,10 +160,10 @@ M.PROC.atacar = (e, P, ask) => {
     return ls;
   };
   // bis (702.141a): "that token attacks that opponent this turn if able" — o requisito é aquele jogador; sem poder, nenhum
-  const bisDe = id => { const o = e.objs[id]; return o && o.bisJog !== undefined && o.bisT === e.turno.n && !e.jogs[o.bisJog].saiu ? o.bisJog : undefined; };
+  const bisDe = (id: number) => { const o = e.objs[id]; return o && o.bisJog >= 0 && o.bisT === e.turno.n && !e.jogs[o.bisJog].saiu ? o.bisJog : undefined; };
   // "no more than one creature can attack you each combat" (Mirri, Weatherlight Duelist, 506.6): limite por jogador atacado
-  const limAtk = t => t.jog === undefined ? Infinity : M.maxAtacantes(e, t.jog);
-  const cabeAtk = t => Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < limAtk(t);
+  const limAtk = (t: Atacado) => t.jog === undefined ? Infinity : M.maxAtacantes(e, t.jog);
+  const cabeAtk = (t: Atacado) => Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < limAtk(t);
   // "só pode atacar sozinha" (506.5, 508.1c): declarada uma dessas, nenhuma outra; com outra declarada, ela não entra
   const sozinha = (id: number) => estEste(e, e.objs[id], 'atacaSozinha', true);
   for (;;) {
@@ -185,7 +185,7 @@ M.PROC.atacar = (e, P, ask) => {
     if (op.a === 'todos') { for (const id of juntas) if (alvosDe(id).some(x => x.jog === t.jog && x.o === t.o)) decl[id] = t; } else decl[op.id] = t;
     ask.etapa();
   }
-  const sai = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[k], decl[k]) })), ask, 'atacar');
+  const sai = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k]) })), ask, 'atacar');
   // 508.1/508.1h: sem pagar, a declaração não vale; refaz do zero sem as taxadas que ficaram de fora (podem mudar os
   // alvos das outras, "ataca sozinha", limites por jogador). As de fora não são mais requisito (508.1d).
   if (sai.length) {
@@ -210,10 +210,10 @@ M.PROC.atacar = (e, P, ask) => {
 };
 
 // ---------- bloqueadores (CR 509.1), um defensor de cada vez na ordem do turno ----------
-function podeBloquear(e: Estado, b, d) {
+function podeBloquear(e: Estado, b: Obj, d: number) {
   return b.ctrl === d && M.temTipo(e, b, 'Creature') && !b.virada && !estEste(e, b, 'naoPodeBloquear', true);
 }
-function bloqueiaEste(e: Estado, b, at) {                                                          // 509.1b: restrições do atacante
+function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                                                          // 509.1b: restrições do atacante
   for (const s of M.dadoDe(e, at).est || []) {                                             // "não pode ser bloqueada (por X)"
     if (s.modo !== 'naoPodeSerBloqueada' || s.afeta !== 'este') continue;
     let vale = !s.se; if (s.se) try { vale = M.condicao(e, s.se, { voce: at.ctrl, este: at.id, ev: { def: b.ctrl } }); } catch (_) { vale = false; }   // ev.def: "as long as defending player…" (Nightkin)
@@ -257,12 +257,12 @@ M.maxAtacantes = (e: Estado, j: number) => {
 // mas se outra candidata pode bloqueá-lo junto (livre ou já nele), o requisito vale — a declaração tem que levar as duas.
 // Sem cands/bl (chamada de fora) o atacante com ameaça não força. Simplificação: a ajudante pode ir para outro atacante
 // (aí o requisito cai), em vez de escolher a declaração com mais requisitos cumpridos.
-function ajudaAmeaca(e: Estado, b, i, C, cands, bl) {
+function ajudaAmeaca(e: Estado, b: Obj, i: number, C: Combate, cands: number[], bl: Record<string, number>) {
   const at = e.objs[C.atk[i].id], d = C.atk[i].def, lim = (C.limBloq || {})[d];
   if (lim !== undefined && Object.keys(bl).filter(k => +k !== b.id && bl[k] !== i).length + 2 > lim) return false;
   return cands.some(c => c !== b.id && (bl[c] === undefined || bl[c] === i) && bloqueiaEste(e, e.objs[c], at));
 }
-function requisitoBloqueio(e: Estado, b, meus, C, cands?, bl?) {
+function requisitoBloqueio(e: Estado, b: Obj, meus: number[], C: Combate, cands?: number[], bl?: Record<string, number>) {
   let geral = estEste(e, b, 'deveBloquear', false);
   const atks: any[] = [];
   for (const t of e.temp || []) {
@@ -270,7 +270,7 @@ function requisitoBloqueio(e: Estado, b, meus, C, cands?, bl?) {
     for (const s of t.est) if (s.modo === 'deveBloquear') { if (s.atk) atks.push(s.atk); else geral = true; }
   }
   if (!geral && !atks.length) return null;
-  const pode = i => { const at = e.objs[C.atk[i].id]; return bloqueiaEste(e, b, at) && (!kw(e, at, 'ameaca') || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl))); };
+  const pode = (i: number) => { const at = e.objs[C.atk[i].id]; return bloqueiaEste(e, b, at) && (!kw(e, at, 'ameaca') || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl!))); };
   const esp = meus.filter(i => atks.some(a => a.id === C.atk[i].id && a.ts === C.atk[i].ts) && pode(i));
   if (esp.length) return esp;                                      // aquele atacante, se der; senão o "se puder" geral
   if (geral && meus.some(pode)) return 'qualquer';
@@ -278,7 +278,7 @@ function requisitoBloqueio(e: Estado, b, meus, C, cands?, bl?) {
 }
 M.requisitoBloqueio = requisitoBloqueio;
 M.PROC.bloquear = (e, P, ask) => {
-  const d = P.j, C = e.turno.combate;
+  const d = P.j, C: Combate = e.turno.combate;
   const meus = C.atk.map((r, i) => i).filter(i => C.atk[i].def === d && emCombate(e, C.atk[i]));
   const cands = M.lote(() => e.campo.filter(id => podeBloquear(e, e.objs[id], d)));
   const bl = P.bl = P.bl || {};                                                           // bloqueador → índice do atacante
@@ -287,7 +287,7 @@ M.PROC.bloquear = (e, P, ask) => {
   let quem = d;
   for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu && cands.some(id => M.tempTem(t, e.objs[id]))) quem = s.escolhe;
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
-  const umSo = i => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
+  const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
   for (;;) {
     const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;
     // 702.110b: ameaça precisa de dois ou mais; fechar só quando nenhuma está com um só
@@ -305,8 +305,8 @@ M.PROC.bloquear = (e, P, ask) => {
     // quem tem requisito para aquele atacante com ameaça não desfaz enquanto há ajudante (509.1c): falta outra se juntar
     if (presa.length) for (const k in bl) if (presa.includes(bl[k])) {
       const sem = { ...bl }; delete sem[k];
-      const rq = requisitoBloqueio(e, e.objs[k], meus, C, cands, sem);
-      if (rq && (rq === 'qualquer' || rq.includes(bl[k])) && ajudaAmeaca(e, e.objs[k], bl[k], C, cands, sem)) continue;
+      const rq = requisitoBloqueio(e, e.objs[+k], meus, C, cands, sem);
+      if (rq && (rq === 'qualquer' || rq.includes(bl[k])) && ajudaAmeaca(e, e.objs[+k], bl[k], C, cands, sem)) continue;
       ops.push({ a: 'desfazer', id: +k });
     }
     const op = ask(quem, 'bloquear', ops, { atacantes: meus.map(i => C.atk[i].id), bl: Object.keys(bl).map(k => [+k, C.atk[bl[k]].id]), devem, def: d });
@@ -315,7 +315,7 @@ M.PROC.bloquear = (e, P, ask) => {
     else bl[op.id] = meus.find(i => C.atk[i].id === op.atk);
     ask.etapa();
   }
-  for (const k of cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[k]) })), ask, 'bloquear')) delete bl[k];
+  for (const k of cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[+k]) })), ask, 'bloquear')) delete bl[k];
   { const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;   // 702.110b: ameaça que ficou com um só bloqueador → ele sai também
     for (const k in bl) if (conta[bl[k]] === 1 && kw(e, e.objs[C.atk[bl[k]].id], 'ameaca')) delete bl[k]; }
   e.proc = null;
@@ -336,7 +336,7 @@ M.proximoDefensor = (e: Estado) => {
   for (let k = 1; k < n; k++) {
     const d = (e.turno.ativo + k) % n;
     if (e.jogs[d].saiu || (C.bloqueou && C.bloqueou[d])) continue;
-    if (C.atk.some(r => r.def === d && emCombate(e, r))) return d;
+    if (C.atk.some((r: Atacante) => r.def === d && emCombate(e, r))) return d;
   }
   return -1;
 };
@@ -344,7 +344,7 @@ M.proximoDefensor = (e: Estado) => {
 // ---------- dano (CR 510) ----------
 const temPrimeiro = (e: Estado, o: Obj) => kw(e, o, 'primeiroAtaque') || kw(e, o, 'golpeDuplo');
 // quem causa dano nesta etapa (510.4): na 1ª só primeiro ataque/golpe duplo; na 2ª quem não causou na 1ª + golpe duplo
-function causaAgora(e: Estado, o: Obj, C) {
+function causaAgora(e: Estado, o: Obj, C: Combate) {
   if (!C.duas) return true;
   if (C.etapa === 1) return temPrimeiro(e, o);
   return !C.deu1[o.id] || kw(e, o, 'golpeDuplo');
@@ -359,10 +359,10 @@ M.prepararDano = (e: Estado) => {
 };
 
 // 510.1c–d: dano letal considerando o dano já marcado; toque mortífero → 1 basta (702.2c)
-const letal = (e: Estado, b, fonte) => kw(e, fonte, 'toqueMortifero') ? 1 : Math.max(0, M.resistencia(e, b) - b.dano);
+const letal = (e: Estado, b: Obj, fonte: Obj) => kw(e, fonte, 'toqueMortifero') ? 1 : Math.max(0, M.resistencia(e, b) - b.dano);
 
 M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
-  const C = e.turno.combate, a = e.turno.ativo, golpes: any[] = [];   // {fonte, alvo:{o}|{jog}, q}
+  const C: Combate = e.turno.combate, a = e.turno.ativo, golpes: Golpe[] = [];   // {fonte, alvo:{o}|{jog}, q}
   // montar os golpes só lê o estado (510.1): um lote (mil Goblins atacando com o Coat of Arms = uma contagem, não mil)
   M.loteSo(() => {
   for (const r of C.atk) {
@@ -409,7 +409,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
 };
 
 // 510.2: todo o dano da etapa ao mesmo tempo
-function aplicarGolpes(e: Estado, golpes) {
+function aplicarGolpes(e: Estado, golpes: Golpe[]) {
   const vida: any = {};
   for (let g of golpes) {
     g = { ...g, q: M.substDano(e, g.q, { fonte: g.fonte, combate: true, ...(g.alvo.jog !== undefined ? { jog: g.alvo.jog } : { o: e.objs[g.alvo.o] }) }) };   // 615, 614.1a
@@ -450,7 +450,7 @@ M.acaoCombate = (e: Estado) => {
   }
 };
 // depois do passo: há atacantes? (508.8) Segunda etapa de dano? (510.4) Fim do combate limpa (511.3)
-M.depoisDoPasso = (e: Estado, passo) => {
+M.depoisDoPasso = (e: Estado, passo: string) => {
   const C = e.turno.combate;
   if (passo === 'atacantes' && !(C && C.atk.length)) return 'fimCombate';
   if (passo === 'dano' && C && C.etapa === 1) { C.etapa = 2; return 'dano'; }

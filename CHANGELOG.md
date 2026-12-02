@@ -133,6 +133,10 @@ Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote
 - Lote 15: no banco 10 · motor joga 9 (trava Starting Town: o motor não conta {de:'voce', o:'turnos'}; Into the Flood Maw: o motor ignora o tipo de presente 'peixeVirado').
 - **T65 até aqui: no banco 150 · motor joga 112.** Pedidos novos em `banco/pedidos-esquema.md` (2 são do motor).
 
+## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
+- Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
+- Próximo (pedaço 10): tabela H dos efeitos com tipo (Manipulador).
+
 ## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
 Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
 - `tsc -p src/motor --noImplicitAny` | TS7: 3.438 → 3.067 (1.585 dos restantes estão em testes/casos.test.ts).
