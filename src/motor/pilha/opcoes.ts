@@ -9,12 +9,14 @@ export const iminenteDe = (d: Dado) => (d.kw || []).find(k => k.k === 'iminente'
 const investidaDe = (d: Dado) => (d.kw || []).find(k => k.k === 'investida' && k.custo);   // CR 702.109a: custo alternativo; ganha pressa e volta à mão no próximo passo final
 const dobraDe = (d: Dado) => (d.kw || []).find(k => k.k === 'dobra' && k.custo);   // warp (702.185a): custo alternativo da mão; exila no próximo final, depois pode conjurar do exílio
 const converterDe = (d: Dado) => (d.kw || []).find(k => k.k === 'converter' && k.custo && d.forma === 'duplaFace');   // CR 702.162a: More Than Meets the Eye (conjurar convertida por um custo alternativo)
-// concessão (CR 702.103): custo alternativo; conjurada assim é mágica de Aura com "encantar criatura" (702.103b) e entra
-// anexada à criatura alvo (o.concedida); solta, volta a ser criatura (702.103e/f, nas ABE em turno.ts)
+// concessão (702.103): alternativo; conjurada é Aura com "encantar criatura" e entra presa à alvo (o.concedida); solta, é criatura (702.103f)
 const concessaoDe = (d: Dado) => (d.kw || []).find(k => k.k === 'concessao' && k.custo);
 export const ALVO_CONC = { f: { tipo: ['Creature'], zona: 'campo' } };
 M.ALVO_CONC = ALVO_CONC;
-const presenteDe = (d: Dado) => (d.kw || []).find(k => k.k === 'ofertaPresente' && k.tipo === 'carta');
+const presenteDe = (d: Dado) => (d.kw || []).find(k => k.k === 'ofertaPresente' && (k.tipo === 'carta' || k.tipo === 'peixeVirado'));
+// presente (702.174b): quem foi prometido recebe antes dos efeitos — uma carta, ou um Peixe 1/1 azul virado
+M.darPresente = (e: Estado, j: number, d: Dado) => (presenteDe(d) || {}).tipo === 'peixeVirado'
+  ? M.criarFichas(e, j, { n: 'Fish', tipos: ['Creature'], sub: ['Fish'], pt: [1, 1], cores: 'U', vm: 0 }, 1, { virada: true }) : M.comprar(e, j, 1);
 export const alvoAtivo = (a: Alvo, opc) => opc && opc.sobrecarga ? false : !a || !a.opcao || !opc ? true : a.opcao === 'chute' ? !!opc.chute : a.opcao === 'semChute' ? !opc.chute
   : a.opcao === 'presente' ? !!opc.presente : !opc.presente;
 M.alvoAtivo = alvoAtivo;
@@ -54,18 +56,16 @@ export const estAltManaOk = (s: Estatica) => !!s && s.modo === 'custoAlternativo
   && Object.keys(s).every(k => ['modo', 'afeta', 'gratis', 'pagar', 'se', ...(s.afeta === 'este' ? [] : ['limite'])].includes(k)) && (s.limite === undefined || s.limite === 1)
   && (s.gratis === true ? !s.pagar : !!s.pagar && (Object.keys(s.pagar).length === 0 ? s.afeta !== 'este'
     : Object.keys(s.pagar).length === 1 && (!!s.pagar.mana || (s.afeta !== 'este' && altVidaOk(s.pagar.vida))))) && (!s.se || M.seOk(s.se));
-// alternativo com parte física (Force of Will: 1 de vida + exilar uma carta azul da mão; Sephara: {W} + virar quatro
-// criaturas com voar): vira uma opção de conjurar ({alt: i}, 601.2b) — paga a mana dele (com imposto, 601.2f) e o resto
-// como custo físico. O agente básico pega a primeira opção que fecha: o custo normal vem antes.
+// alternativo com parte física (Force of Will: vida + exilar carta azul; Sephara: {W} + virar quatro com voar): opção de conjurar
+// ({alt: i}, 601.2b) — paga a mana (com imposto, 601.2f) e o resto como custo físico. O agente pega a 1ª que fecha: a normal antes.
 const estAltFisOk = s => !!s && s.modo === 'custoAlternativo' && s.afeta === 'este' && Object.keys(s).every(k => ['modo', 'afeta', 'pagar', 'se'].includes(k))
   && !!s.pagar && Object.keys(s.pagar).some(k => k !== 'mana') && M.custoSuportado(s.pagar) && (!s.se || M.seOk(s.se));
 M.estAltOk = (s: Estatica) => estAltManaOk(s) || estAltFisOk(s);
 const altFis = (e: Estado, j: number, o: Obj, d: Dado) => (d.est || []).map((s, i) => [s, i]).filter(([s]) => estAltFisOk(s)).filter(([s]) => {
   if (!s.se) return true; try { return M.condicao(e, s.se, { voce: j, este: o.id }); } catch (_) { return false; } }).map(([, i]) => i);
 export const fisAlt = (d: Dado, opc) => { const { mana, ...r } = d.est[opc.alt].pagar; return r; };
-// replicar (CR 702.56a): custo adicional pago quantas vezes quiser; ao conjurar, copia uma vez por pagamento.
-// kw replicar {custo} da própria carta, ou est darReplicar {afeta} de permanente sua: custo = o custo de mana da mágica
-// (Hatchery Sliver). Várias instâncias (702.56b) contam separadas; aqui vale uma só (a da carta primeiro).
+// replicar (702.56a): custo adicional pago quantas vezes quiser; copia uma vez por pagamento. kw replicar {custo} da carta, ou est
+// darReplicar {afeta} de permanente sua: custo = o de mana da mágica (Hatchery Sliver). Várias instâncias (702.56b): vale uma só.
 const replicarDe = (e: Estado, j: number, o: Obj) => {
   const d = M.dadoDe(e, o), k = (d.kw || []).find(x => x.k === 'replicar' && x.custo);
   if (k) return k.custo;

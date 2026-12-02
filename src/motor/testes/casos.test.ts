@@ -2402,6 +2402,24 @@ caso('118.12', "pagar para fazer (pagando) e depois perguntar no mesmo efeito: o
   ok(objN(e, 0, 'Forest').virada, 'pagou {1} uma vez');
   ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Grizzly Bears'), 'buscou o Urso');
 });
+caso('702.174b', 'presente de Peixe virado (Into the Flood Maw): prometido, o oponente escolhido ganha um Peixe 1/1 azul virado antes dos efeitos; e a mágica devolve a não-terreno em vez da criatura', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Island'], [1, 'Grizzly Bears'], [1, 'Sol Ring']], mao: [[0, 'Into the Flood Maw']] }); e.pend = [];
+  M.avancar(e);
+  const fim = x => x.turno.n !== 2 || x.turno.passo !== 'principal1';
+  M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Into the Flood Maw'), fim);
+  let viuPresente = false;
+  for (let g = 0; g < 10 && e.perg && e.perg.tipo !== 'acao'; g++) {
+    const kp = e.perg.ops.findIndex(o => o.v && o.v.presente);
+    if (kp >= 0) { viuPresente = e.perg.ops.some(o => o.v && !o.v.presente); M.responder(e, kp, fim); continue; }
+    const sol = e.perg.ops.findIndex(o => o.o !== undefined && e.objs[o.o] && e.objs[o.o].n === 'Sol Ring');
+    M.responder(e, sol >= 0 ? sol : Math.max(0, e.perg.ops.findIndex(o => o.jog === 1 || (o.o !== undefined && e.objs[o.o] && e.objs[o.o].ctrl === 1))), fim);
+  }
+  ok(viuPresente, 'oferece com e sem presente');
+  resolveCom(e);
+  const peixes = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === 1 && (M.dadoDe(e, o).sub || []).includes('Fish'));
+  igual(peixes.map(o => [o.virada, M.poder(e, o), M.dadoDe(e, o).cores]), [[true, 1, 'U']], 'Peixe 1/1 azul virado para o oponente');
+  igual(['Grizzly Bears', 'Sol Ring'].map(n => e.jogs[1].zonas.mao.some(id => e.objs[id].n === n)), [false, true], 'com presente: em vez da criatura, devolve a não-terreno');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
