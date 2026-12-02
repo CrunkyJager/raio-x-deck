@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-117",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 117",
+ "casos": [
+  {
+   "carta": "Peat Bog",
+   "situacao": "{T} com 1 marcador de esgotamento",
+   "espera": "{B}{B}, tira o marcador e é sacrificada"
+  },
+  {
+   "carta": "Hidden Necropolis",
+   "situacao": "{4}{B}, {T}, sacrificar",
+   "espera": "descobrir 4, só como feitiço"
+  },
+  {
+   "carta": "Vivid Meadow",
+   "situacao": "{T} e tirar marcador de carga",
+   "espera": "uma mana de qualquer cor"
+  },
+  {
+   "carta": "Chandra, Spark Hunter",
+   "situacao": "início do seu combate com Veículo",
+   "espera": "vira criatura artefato com pressa até o fim do turno"
+  },
+  {
+   "carta": "Chandra, Spark Hunter",
+   "situacao": "0",
+   "espera": "ficha Veículo 3/2 incolor com tripular 1"
+  },
+  {
+   "carta": "Chandra, Spark Hunter",
+   "situacao": "−7, entra um artefato seu",
+   "espera": "3 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Celestial Colonnade",
+   "situacao": "{3}{W}{U}",
+   "espera": "vira 4/4 Elemental branco e azul com voar e vigilância até o fim do turno"
+  },
+  {
+   "carta": "Shambling Vent",
+   "situacao": "{1}{W}{B}",
+   "espera": "vira 2/3 Elemental com vínculo com a vida até o fim do turno"
+  },
+  {
+   "carta": "Crystal Shard",
+   "situacao": "{U}, {T}, controlador não paga {1}",
+   "espera": "criatura alvo volta à mão do dono"
+  },
+  {
+   "carta": "Kasmina, Enigmatic Mentor",
+   "situacao": "oponente conjura mágica que mira sua criatura",
+   "espera": "custa {2} a mais"
+  },
+  {
+   "carta": "Kasmina, Enigmatic Mentor",
+   "situacao": "−2",
+   "espera": "ficha Mago 2/2 azul, compra 1 e descarta 1"
+  }
+ ]
+}
