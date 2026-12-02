@@ -4,6 +4,7 @@
 # Antes de cada medida olha a memória e a carga: "available" < 1500 MB ou carga de 1 min > 10 → paralelo cai em 1 (até 1).
 # PARAR_AS=23:30 (padrão): não começa medida nova depois desse horário. MEDIDA_MAX=25 (min): medida que passa disso vira 'falha' (banco_mesa.py).
 # 'laço': partidas cortadas pelo teto do modo leve (src/mesa/arena-nova.ts), original → todas as trocas.
+# 'erro': partidas em que o motor lançou exceção (modo leve: fim 'erro', vence quem tem mais permanentes, como no laço).
 import json, os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 sys.argv = [sys.argv[0]] + sys.argv[1:]
@@ -37,7 +38,7 @@ def mede(job):
         if True:
             RES[sem][path] = r; json.dump(RES[sem], open(OUT[sem], 'w'), ensure_ascii=False, indent=1)
             braco = 'sem' if sem else 'com'
-            txt = f"falha {r['falha'][:80]}" if 'falha' in r else (f"{len(r['sw']):2d} trocas  {r['d']:+5.1f} ±{r['se']:.1f}  vit {r['base']['wr']:.3f} → {r['todas']['wr']:.3f}  turno {r['base']['tMed']:.1f} → {r['todas']['tMed']:.1f}  laço {r['base'].get('laco', '?')} → {r['todas'].get('laco', '?')}" if r['sw'] else 'sem trocas')
+            txt = f"falha {r['falha'][:80]}" if 'falha' in r else (f"{len(r['sw']):2d} trocas  {r['d']:+5.1f} ±{r['se']:.1f}  vit {r['base']['wr']:.3f} → {r['todas']['wr']:.3f}  turno {r['base']['tMed']:.1f} → {r['todas']['tMed']:.1f}  laço {r['base'].get('laco', '?')} → {r['todas'].get('laco', '?')}  erro {r['base'].get('erro', '?')} → {r['todas'].get('erro', '?')}" if r['sw'] else 'sem trocas')
             print(f"{time.strftime('%H:%M')} {braco} {path:45s} {txt}  ({time.time()-t0:.0f} s)", flush=True)
 REFAZ = os.environ.get('REFAZ_FALHA') == '1'   # padrão: falha (timeout) não é refeita sozinha
 jobs = [(k, sem) for k in bm.banco for sem in (False, True) if k not in RES[sem] or (REFAZ and 'falha' in RES[sem][k])]
