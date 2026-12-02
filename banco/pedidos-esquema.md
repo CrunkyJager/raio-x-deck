@@ -619,3 +619,4 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
 - T65 lote 51: kw **medo** (fear, 702.36) — Cover of Darkness dá medo ao tipo escolhido. Filtro **"mira uma permanente sua"** para mágica na pilha — Rebuff the Wicked. **maisFicha com qtd = quantas fichas o evento cria** — Chatterfang ("plus that many").
+- T65 lote 52: kw proteção **de multicoloridas** — Stonecoil Serpent. Gatilho "sai do campo" com **os marcadores que ela tinha** (LKI) para pôr em alvo — Resourceful Defense.
