@@ -8,6 +8,7 @@ import { bancoRaiox, carregarCores, exemplos, oponentesEdhrec } from '../dados/p
 import { norm, parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { pagina, definirTeste } from '../pagina';
+import type { DecisaoNaTela } from './analise-partida';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
@@ -67,6 +68,8 @@ export type TelaEu = {
   n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<number>; alvo: number | null; nEsc: number; rede: boolean;
   resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string;
 };
+/** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
+export type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
 export type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
 class Mesa {
   A = $state.raw<any>(null);
@@ -82,6 +85,7 @@ class Mesa {
   jogo = $state.raw<any>(null); passo = $state(0); mostrado = $state.raw<any>(null); prev = $state.raw<any>(null);
   tocando = $state<'' | 'play' | 'cont'>(''); vel = $state(800);
   nomes = $state.raw<string[]>([]); jogoTrocas = $state(0); x1eu = $state(0); fundoV = $state(0);
+  an = $state.raw<Analise | null>(null);   // T09: a análise da partida que acabou de ser jogada (Worker próprio)
 }
 export const S = new Mesa();
 export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
@@ -275,6 +279,7 @@ function vaiPara(i: number) {
   S.prev = S.mostrado; S.passo = p; S.mostrado = q[p];
 }
 function abreJogo(jogo: any, passo: number, fim?: { txt: string; bom: boolean }) {
+  if (jogo !== S.jogo) pararAnalise(true);
   parar(); S.vel = 800; S.jogo = jogo; S.mostrado = null; S.prev = null; S.vm = { k: 'replay', fim }; vaiPara(passo);
 }
 function rodar() {
@@ -305,7 +310,7 @@ function opsVivo() {
 const cmdNomes = (Ds: any[], Ms: any[][]) => Ms.map((M, k) => { const D = Ds[k]; return D.cmd ? (M[D.cmd.i].frente || M[D.cmd.i].nome) : ''; });
 const espera6s = (p: Promise<any>) => Promise.race([p, new Promise(r => setTimeout(r, 6000))]);
 async function jogaPartida() {
-  await pronto(); JG = null; S.jgOn = false;
+  await pronto(); JG = null; S.jgOn = false; pararAnalise(true);
   const { Ops, nomes } = opsVivo();
   S.goOff = true; S.goTxt = 'Embaralhando…';
   try {
@@ -323,6 +328,37 @@ async function jogaPartida() {
   S.goOff = false; S.goTxt = 'Jogar outra partida';
 }
 
+// ---------- T09 pedaço 5: análise da partida (Worker próprio: leva minutos e o resto do site segue usável) ----------
+/** a análise é a do lugar 0 com a mesma mensagem do 'jogar': o X1 (o convidado joga no lugar 1) fica de fora */
+export const podeAnalisar = () => { const P = S.jogo && S.jogo.partida; return !!(P && !P.rede && P.eu === 0 && P.esc.length); };
+let AW: Worker | null = null;
+function analisar() {
+  if (!podeAnalisar()) return;
+  pararAnalise(true);
+  const P = S.jogo.partida, jogo = S.jogo, t0 = Date.now();
+  S.an = { on: true, p: 0, fase: 'refazer', t0, decs: [] };
+  const w = AW = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const vale = () => AW === w && S.jogo === jogo;
+  w.onmessage = (e) => {
+    if (!vale()) return; const d = e.data, a = S.an!;
+    if (d.prog) { S.an = { ...a, p: d.prog.p, fase: d.prog.fase, decs: d.prog.decisao ? [...a.decs, d.prog.decisao] : a.decs }; return; }
+    w.terminate(); AW = null;
+    S.an = d.erro ? { ...a, on: false, erro: String(d.erro).slice(0, 300) } : { ...a, on: false, p: 1, decs: d.r.decisoes, ms: d.r.ms };
+  };
+  w.onerror = (e) => { if (!vale()) return; w.terminate(); AW = null; S.an = { ...S.an!, on: false, erro: e.message || 'o motor parou' }; };
+  w.postMessage({ id: 1, tipo: 'analisar', ...P.msg, esc: P.esc, N: 20, H: 2 });
+}
+/** parar = terminar o Worker (as notas que já saíram ficam na tela); limpa = some com a análise (outra partida) */
+function pararAnalise(limpa = false) {
+  if (AW) { AW.terminate(); AW = null; if (S.an) S.an = { ...S.an, on: false, parado: true }; }
+  if (limpa) S.an = null;
+}
+/** o replay vai até o quadro da pergunta daquela decisão (registro do motor) */
+function irDecisao(n: number) {
+  const r = S.jogo && S.jogo.decisoes ? S.jogo.decisoes.find((x: any) => x.n === n) : null;
+  if (r && r.q >= 0) { irPara(r.q); document.getElementById('v-bar')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
 // ---------- T27: você joga (o motor pergunta, a tela responde e o motor refaz a partida do zero com a mesma semente) ----------
 let JG: any = null;
 let X1: any = null;
@@ -332,7 +368,7 @@ function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
 async function jogaEu() {
-  await pronto(); parar(); S.jogo = null; S.x1eu = 0; X1 = null;
+  await pronto(); parar(); pararAnalise(true); S.jogo = null; S.x1eu = 0; X1 = null;
   const { Ops, nomes } = opsVivo();
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
@@ -369,7 +405,7 @@ async function avancaEu() {
   const eu = G.eu !== undefined ? G.eu : S.x1eu;
   const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
-  J.partida = { msg: G.msg, esc: G.esc.slice(), eu };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
+  J.partida = { msg: G.msg, esc: G.esc.slice(), eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
   abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
 }
 async function mostraPassos(ps: any[]) {
@@ -400,7 +436,7 @@ const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
 const x1Peer = async () => { const m = await import(/* @vite-ignore */ PEERJS); return new m.Peer(); };
 const x1Aviso = (txt: string, mau?: boolean) => { S.vm = { k: 'aviso', txt, mau }; };
 export const salaUrl = () => new URLSearchParams(location.search).get('sala');
-function x1Comum(eu: number) { parar(); S.jogo = null; JG = null; S.jgOn = false; S.x1eu = eu; }
+function x1Comum(eu: number) { parar(); pararAnalise(true); S.jogo = null; JG = null; S.jgOn = false; S.x1eu = eu; }
 async function x1Criar() {
   await pronto(); x1Comum(0);
   if (!meuCmd()) { x1Aviso('Cole o seu deck na aba Lista antes de criar a sala.', true); return; }
@@ -480,6 +516,10 @@ export function acao(a: Acao): string | void {
     // você joga
     case 'jVel': pref('jVel2', k); return;
     case 'prox': if (JG && JG.acorda) JG.acorda(); return;
+    // T09: análise da partida
+    case 'analisar': analisar(); return;
+    case 'pararAn': pararAnalise(); return;
+    case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
     case 'desf': if (!JG || JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
     case 'sai': JG = null; S.jgOn = false; S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;

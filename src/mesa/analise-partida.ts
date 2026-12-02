@@ -58,6 +58,7 @@ export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura
       if (atk && atk.t === e.turno.n) { atk.seq!.push(k); atk.passos!.push(passo); return; }
     }
     if (n < 0) return;                                              // automática (só mana, pilha toda sua): não é escolha
+    if (e.jogs[eu].saiu) return;                                    // FARSEER 02/12: depois que você sai, nada é analisado
     caps.push({ e: cloneLeve(e), k, n, rel: { ...rel }, tipo: p.tipo });
   } }).rodar();
   return caps;
@@ -136,13 +137,21 @@ export function opcoesDe(c: Captura, eu: number, maxOps: number): Opcao[] {
     if (MANA.has(op.a) || vistas.has(ch)) continue;
     vistas.add(ch); ks.push(k);
   }
-  return ks.map(k => ({ rotulo: rotuloOp(e, p.ops[k]), de: k === c.k ? 'humano' : k === ia ? 'ia' : 'outra', k, humano: k === c.k, ia: k === ia }));
+  // FARSEER 02/12: no seu turno, "Passar" é passar o turno: sem isto a IA, que joga o resto do turno, baixava o
+  // terreno na 2ª fase principal e "Baixar terreno × Passar" empatava sempre (as duas acabavam no mesmo lugar)
+  const t = e.turno.n, seuTurno = e.turno.ativo === eu;
+  const passaTurno = () => (e2: any, p2: any) => {
+    if (e2.turno.n !== t || p2.j !== eu || p2.tipo !== p.tipo) return undefined;
+    const k = p2.ops.findIndex((o: any) => o.a === 'passar'); return k >= 0 ? k : undefined;
+  };
+  return ks.map(k => ({ rotulo: seuTurno && k === passar ? 'Passar o turno' : rotuloOp(e, p.ops[k]), de: k === c.k ? 'humano' : k === ia ? 'ia' : 'outra', k, humano: k === c.k, ia: k === ia,
+    ...(seuTurno && k === passar ? { pol: passaTurno } : {}) }));
 }
 
 // ---------- 4. a nota da posição ----------
 /** pesos da nota (pontos de "força"; a vida conta 1 por ponto). Próprios da Mesa: os pesos da análise do deck
  *  (src/analise/efeitos.ts) pedem a Analise inteira, e aqui só há o estado da partida. */
-export const PESOS = { vida: 1, criatura: 1.5, evasao: 2, permanente: 1.5, mao: 2, terreno: 2, terrenosMax: 10, comandante: 6, danoCmd: 1.5, veneno: 3 } as const;
+export const PESOS = { vida: 1, criatura: 1.5, evasao: 2, permanente: 1.5, mao: 2, terreno: 3, terrenosMax: 10, comandante: 6, danoCmd: 1.5, veneno: 3 } as const;
 const EVASAO = ['voar', 'atropelar', 'ameaca'];
 /** a força de um jogador vivo: vida, mesa, mão, terrenos, comandante na mesa; menos o dano de comandante e veneno */
 export function forca(e: any, j: number): number {

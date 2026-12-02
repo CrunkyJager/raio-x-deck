@@ -14,8 +14,8 @@ const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha 
   atacado: 'Ela entra atacando: quem ela ataca?', custoOu: 'Qual custo adicional você paga?', dividir: 'Dividir: quanto vai para este alvo?', presente: 'Presente: para qual oponente?',
   jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', cavar: 'Escolha a carta' };
 
-/** uma resposta do humano: n = posição na lista de respostas (esc), t = rodada, r = a resposta (valor da tela) */
-export interface Decisao { n: number; t: number; j: number; tipo: string; ops: { v: any; n: string }[]; alvos?: { v: any; n: string }[]; r: any }
+/** uma resposta do humano: n = posição na lista de respostas (esc), t = rodada, q = o quadro da pergunta (para a tela ir até ela), r = a resposta (valor da tela) */
+export interface Decisao { n: number; t: number; q: number; j: number; tipo: string; ops: { v: any; n: string }[]; alvos?: { v: any; n: string }[]; r: any }
 
 /** humano: {esc: respostas já dadas, desde: 1º quadro dos passos a mostrar}; foto: a do narrador */
 export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
@@ -28,7 +28,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
     if (!fotoPendente) foto(s.daVez); fotoPendente = false;
     if (usadas < esc.length) {
       // T09: a decisão fica no registro (o que a tela perguntou, as opções e a resposta), para a análise da partida
-      registro.push({ n: usadas, t: s.rodada, j: s.daVez, tipo, ops: (info.ops || []).map((o: any) => ({ v: o.v, n: o.n })), ...(info.alvos ? { alvos: info.alvos.map((a: any) => ({ v: a.v, n: a.n })) } : {}), r: esc[usadas] });
+      registro.push({ n: usadas, t: s.rodada, q: quadros.length - 1, j: s.daVez, tipo, ops: (info.ops || []).map((o: any) => ({ v: o.v, n: o.n })), ...(info.alvos ? { alvos: info.alvos.map((a: any) => ({ v: a.v, n: a.n })) } : {}), r: esc[usadas] });
       return esc[usadas++];
     }
     const q: any = { tipo, j: s.daVez, n: usadas, t: s.rodada, ...info, quadro: quadros[quadros.length - 1], nq: quadros.length, lacs };

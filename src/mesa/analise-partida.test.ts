@@ -116,6 +116,16 @@ describe('T09 pedaço 2: Monte Carlo', () => {
     }
   }, 120000);
 
+  it('opções: no seu turno, "Passar" é passar o turno (a IA não faz mais nada por você até o turno acabar)', () => {
+    const c = caps.find(x => x.tipo !== 'ataque' && x.e.turno.ativo === 0 && x.e.perg.ops.some((o: any) => o.a === 'passar'))!;
+    expect(c).toBeTruthy();
+    const pass = opcoesDe(c, 0, 9).find(o => o.k === c.e.perg.ops.findIndex((o2: any) => o2.a === 'passar'))!;
+    expect(pass.rotulo).toBe('Passar o turno');
+    const pol = pass.pol!(), p = c.e.perg;
+    expect(p.ops[pol(c.e, p)!].a).toBe('passar');                                        // mesma pergunta: passa
+    expect(pol({ ...c.e, turno: { ...c.e.turno, n: c.e.turno.n + 1 } }, p)).toBeUndefined(); // turno seguinte: volta a ser a IA
+  }, 120000);
+
   it('analisarDecisao: mesma semente, mesmo resultado; as contas de cada opção fecham', () => {
     const c = caps.find(x => x.tipo !== 'ataque')!;
     const d = analisarDecisao(c, CFG, { N: 3, maxOps: 2 }, rngDe(42));
