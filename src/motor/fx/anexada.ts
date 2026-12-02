@@ -2,15 +2,15 @@
 // Stangg, Echo Warrior: "para cada Aura e Equipamento preso ao Stangg, crie uma ficha cópia dele presa à Stangg Twin".
 // 'criadas' = presa a uma criatura que ESTE efeito já criou (a lista de criadas segue somando, para o "sacrifique todas
 // as fichas criadas assim" pegar a gêmea e as cópias); 'este' = presa a esta. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj, type Ref } from '../nucleo';
 
 // chamado no começo do op ficha: arruma ctx.criadas e devolve a hospedeira (null = sem anexadaA; false = não há onde prender)
 M.hospedeFicha = (e: Estado, f: Efeito, ctx: Ctx): Obj | null | false => {
   const anx = f.token && f.token.anexadaA, ant = ctx.criadas || [];
   ctx.criadas = anx === 'criadas' ? ant : [];
   if (!anx) return null;
-  const vivo = (c): Obj | undefined => (o => o && o.zona === 'campo' && o.ts === c.ts ? o : undefined)(e.objs[c.id]);
-  const h = anx === 'criadas' ? ant.map(vivo).find(o => o && M.temTipo(e, o, 'Creature'))
+  const vivo = (c: Ref): Obj | undefined => (o => o && o.zona === 'campo' && o.ts === c.ts ? o : undefined)(e.objs[c.id]);
+  const h = anx === 'criadas' ? ant.map(vivo).find((o: Obj | undefined) => o && M.temTipo(e, o, 'Creature'))
     : anx === 'este' && ctx.este !== undefined ? vivo({ id: ctx.este, ts: (e.objs[ctx.este] || {}).ts }) : undefined;
   return h || false;
 };

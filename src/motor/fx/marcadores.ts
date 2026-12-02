@@ -1,6 +1,6 @@
 // src/motor/fx/marcadores.ts — biblioteca de efeitos: marcadores: pôr, mover, proliferar, monstruosidade, nível, radiação (CR 122).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Manipulador, type Obj, type Ref } from '../nucleo';
 import { H, ateOk, qtdOk, emOk, objsDe, jogsDe, qtdDe, escolherN, CORES_WUBRG, emparelhaCores } from '../efeitos';
 
 Object.assign(H, {
@@ -44,8 +44,7 @@ Object.assign(H, {
         for (let n = 0; n < q && (de.marc[t] || 0) > 0; n++) {
           const ops = [{ a: 'pronto' }, ...e.campo.filter(id => id !== de.id && M.temTipo(e, e.objs[id], 'Creature')).map(id => ({ a: 'objeto', id }))];
           const x = ask!(ctx.voce, 'moverMarcador', ops, { o: t }); if (x.a === 'pronto') break;
-          de.marc[t]--; M.porMarcadores(e, e.objs[x.id], t, 1);
-        }
+          de.marc[t]--; M.porMarcadores(e, e.objs[x.id], t, 1); }
         return;
       }
       const para = objsDe(e, { em: f.paraObj }, ctx).find(o => o.zona === 'campo'); if (!para) return;
@@ -65,7 +64,8 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       if (f.cadaCor) {   // "for each color, put a +1/+1 counter on a Dragon you control of that color" (Call the Spirit Dragons; 105.1): uma escolha por cor
-        const cand = M.objetosQue(e, { ...f.f, zona: f.f.zona || 'campo' }, ctx), deCor = c => cand.filter(o => M.bate(e, o, { cor: c }, ctx)).map(o => o.id);
+        const cand = M.objetosQue(e, { ...f.f, zona: f.f.zona || 'campo' }, ctx);
+        const deCor = (c: string) => cand.filter(o => M.bate(e, o, { cor: c }, ctx)).map(o => o.id);
         const sug = emparelhaCores(CORES_WUBRG.map(deCor)), esc: number[] = [];   // a 1ª opção de cada cor = um emparelhamento máximo (o "cinco Dragões" quando dá)
         CORES_WUBRG.forEach((c, i) => {   // todas as escolhas antes de pôr (a pergunta repete o passo: nada muda até a última resposta)
           const l = deCor(c); if (!l.length) return;
@@ -97,10 +97,10 @@ Object.assign(H, {
       const j = ctx.voce, J = e.jogs[j], n = (J.marc || {}).rad || 0;
       if (!n || J.saiu) return;
       H.moer.fx(e, { op: 'moer', quem: 'voce', qtd: n }, ctx);
-      const k = (ctx.movidos || []).filter(x => !M.temTipo(e, e.objs[x.id], 'Land')).length;
+      const k = (ctx.movidos || []).filter((x: Ref) => !M.temTipo(e, e.objs[x.id], 'Land')).length;
       M.log(e, J.nome, 'radiação: moe', n, '—', k, 'não terreno');
       // "you gain life rather than lose life from radiation" (Strong, the Brutish Thespian): estática radiacaoGanhaVida
-      const ganha = k && M.indiceCampo(e).est.some(id => { const F = e.objs[id]; return F.ctrl === j && (M.dadoDe(e, F).est || []).some(s => s.modo === 'radiacaoGanhaVida'); });
+      const ganha = k && M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id]; return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'radiacaoGanhaVida'); });
       if (k) { if (ganha) M.ganharVida(e, j, k); else M.perderVida(e, j, k); M.marcadorJogador(e, j, 'rad', k, true); }
     },
   },

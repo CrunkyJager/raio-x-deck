@@ -1,6 +1,7 @@
 // src/motor/entrada.ts — entrar no campo (CR 110.2, 614.1c, 614.12): M.decidirEntrada pergunta tudo antes de mexer e
 // M.aplicarEntrada mexe. Saiu de efeitos.ts em 01/12/2026 (ver MAPA.md); M.entrarPermanente (efeitos.ts) junta as duas.
 import { M, type Dado, type Estado, type Obj, type Perguntar } from './nucleo';
+import type { PalavraChave, Subst } from './nucleo';
 import { TIPOS_DE_CARTA, entraComMarcadores, escolherN, sacEntraOk, viradaPorOutras } from './efeitos';
 
 M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face = undefined }: any = {}, ask: Perguntar) => {
@@ -10,7 +11,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   // escolhe a ordem (616.1), aplica a desvirada por último → entra desvirada. A própria: a 1ª cuja condição vale (Starting Town).
   const vo = viradaPorOutras(e, { ...o, ctrl }), desv = vo === false;
   if (vo === true) vir = true;
-  const s = desv ? null : (d.subst || []).find(x => x.ev === 'entra' && x.muda && x.muda.virada && x.quem && x.quem.este && M.condicao(e, x.se, ctx));
+  const s = desv ? null : (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.muda && x.muda.virada && x.quem && x.quem.este && M.condicao(e, x.se, ctx));
   if (desv) vir = false;
   if (s) {
     if (s.aMenosQue && ask) {
@@ -26,7 +27,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
     else vir = true;
   }
   let escolha: any = null, clone: any = null;
-  const cp = ask && (d.subst || []).find(x => x.ev === 'entra' && x.emVez && x.emVez[0] && x.emVez[0].op === 'copiarPermanente');
+  const cp = ask && (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.emVez && x.emVez[0] && x.emVez[0].op === 'copiarPermanente');
   if (cp) {                                                          // clone (707.5): escolhe ao entrar; a cópia são os valores copiáveis (707.2)
     const fz = cp.emVez[0], cand = M.objetosQue(e, { ...(fz.f || {}), zona: 'campo' }, ctx).filter(x => x.id !== id);
     if (cand.length) {
@@ -34,7 +35,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       if (r.a !== 'nenhum' && e.objs[r.id]) {
         const S = e.objs[r.id], { faces, forma, ...base } = M.dadoBase(e, S);
         // 707.9b: as exceções ("except it's a Bird … and it has flying") fazem parte dos valores copiáveis
-        const mais = k => fz[k] ? { [k]: k === 'kw' ? [...(base.kw || []), ...fz.kw] : [...new Set([...(base[k] || []), ...fz[k]])] } : {};
+        const mais = (k: string) => fz[k] ? { [k]: k === 'kw' ? [...(base.kw || []), ...fz.kw] : [...new Set([...(base[k] || []), ...fz[k]])] } : {};
         clone = { ...base, n: base.n || S.n, ...mais('tipos'), ...mais('sub'), ...mais('kw') };
       }
     }
@@ -45,19 +46,19 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       for (const fz of sb.emVez) {
         if (fz.op !== 'escolher') continue;
         let ops;
-        if (fz.o === 'cor') ops = (fz.cores || 'WUBRG').split('').map(c => ({ a: 'cor', v: c }));
+        if (fz.o === 'cor') ops = (fz.cores || 'WUBRG').split('').map((c: string) => ({ a: 'cor', v: c }));
         else if (fz.o === 'tipoCriatura') {      // opções = tipos das criaturas do próprio deck (lista finita e útil)
           const t = new Set<any>();
           const doDeck = Object.values<any>(e.objs).filter(x => x.dono === o.dono && !x.hab && M.temTipo(e, x, 'Creature'));
-          for (const x of doDeck) (M.dadoDe(e, x).sub || []).forEach(s2 => t.add(s2));
+          for (const x of doDeck) (M.dadoDe(e, x).sub || []).forEach((s2: string) => t.add(s2));
           ops = [...t].sort().map(v => ({ a: 'tipo', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'tipoCarta') {        // "choose a card type" (Cloud Key: artifact, creature, enchantment, instant ou sorcery)
-          ops = (fz.tipos || ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery']).map(v => ({ a: 'tipoCarta', v }));
+          ops = (fz.tipos || ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery']).map((v: string) => ({ a: 'tipoCarta', v }));
         } else if (fz.o === 'modo') {             // "As this enters, choose X or Y" (Mirrodin Besieged, Sieges): os modos são os nomes que as habilidades leem
-          ops = M.modosDe(d).map(v => ({ a: 'modo', v }));
+          ops = M.modosDe(d).map((v: string) => ({ a: 'modo', v }));
           if (!ops.length) continue;
-        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map(v => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
+        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
         escolha = fz.o === 'cor' ? { cor: r.v } : fz.o === 'modo' ? { modo: r.v } : fz.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v };
@@ -75,7 +76,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   // of the Wild: "criaturas não-ficha que você controla têm tumulto"), olhando-a como vai estar no campo (614.12)
   const tumulto = ask && temTumulto(e, o, d, ctrl) ? ask(ctrl, 'tumulto', [{ a: 'marcador' }, { a: 'pressa' }], { id }).a : null;
   // "se esta fosse entrar, você pode descartar [f] em vez disso; se não, ela vai para [zona]" (614.1c, Mox Diamond): sem pagar, não entra
-  const sp = (d.subst || []).find(x => x.ev === 'entra' && x.muda && x.muda.para && x.quem && x.quem.este);
+  const sp = (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.muda && x.muda.para && x.quem && x.quem.este);
   let desvio = null, descarta = null;
   if (sp) {
     const fd = sp.aMenosQue && sp.aMenosQue.custo.descartarF;
@@ -86,14 +87,15 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta } : {}) };
 };
 // a substituição de entrar com outro destino que o motor sabe aplicar: só "a menos que descarte 1 [f]" (decidirEntrada)
-M.desvioEntraOk = s => typeof s.muda.para === 'string' && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && s.aMenosQue.custo.descartar === 1
+M.desvioEntraOk = (s: Subst) => typeof s.muda.para === 'string' && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && s.aMenosQue.custo.descartar === 1
   && Object.keys(s.aMenosQue.custo).every(k => k === 'descartar' || k === 'descartarF') && M.filtroOk(s.aMenosQue.custo.descartarF || {})));
 function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   if (!(d.tipos || []).includes('Creature')) return false;
-  if ((d.kw || []).some(x => x.k === 'tumulto')) return true;
+  if ((d.kw || []).some((x: PalavraChave) => x.k === 'tumulto')) return true;
   for (const id of e.campo) {
     const F = e.objs[id]; if (F.ctrl !== ctrl) continue;
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'continuo' && (s.kw || []).some(x => x.k === 'tumulto') && s.afeta && typeof s.afeta === 'object'
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'continuo' && (s.kw || []).some((x: PalavraChave) => x.k === 'tumulto')
+      && s.afeta && typeof s.afeta === 'object'
       && M.bate(e, { ...o, ctrl }, { ...s.afeta, zona: o.zona }, { voce: F.ctrl, este: F.id })) return true;
   }
   return false;
@@ -103,7 +105,7 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
   if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
-  const sacs = sacEntra ? sacEntra.ids.filter(sid => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
+  const sacs = sacEntra ? sacEntra.ids.filter((sid: number) => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
   for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
   const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, baixo });

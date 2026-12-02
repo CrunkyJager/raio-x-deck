@@ -3,6 +3,7 @@
 // histórico e estado final; o motor2/ saiu depois disso). FUZZ=n muda o número de partidas (padrão 30, como antes).
 import { test, expect } from 'vitest';
 import { M } from '../index';
+import type { Estado, Motor, ZonaJog } from '../tipos';
 import { temCartasRx, cartasRx, exemplos } from './cartas';
 
 // cartas reais dos 4 decks de exemplo: do cartas-rx.js enquanto o banco próprio não tiver os decks (T20)
@@ -11,11 +12,11 @@ if (TEM) M.usarCartas(cartasRx());
 else console.warn('fuzz: sem cartas-rx.js (gerado, fora do git) — pulado; depois da T20 passa a usar banco/cartas');
 const N = +(process.env.FUZZ || 30);
 
-function invariantes(e) {
-  const visto = new Map();
-  const marca = (id, onde) => { if (visto.has(id)) throw new Error(`objeto ${id} em duas zonas: ${visto.get(id)} e ${onde}`); visto.set(id, onde); };
-  e.campo.forEach(id => marca(id, 'campo')); e.pilha.forEach(id => marca(id, 'pilha')); (e.faseados || []).forEach(id => marca(id, 'faseado'));
-  for (const Jg of e.jogs) for (const z of M.ZONAS_JOG) Jg.zonas[z].forEach(id => marca(id, Jg.nome + ':' + z));
+function invariantes(e: Estado) {
+  const visto = new Map<number, string>();
+  const marca = (id: number, onde: string) => { if (visto.has(id)) throw new Error(`objeto ${id} em duas zonas: ${visto.get(id)} e ${onde}`); visto.set(id, onde); };
+  e.campo.forEach(id => marca(id, 'campo')); e.pilha.forEach(id => marca(id, 'pilha')); (e.faseados || []).forEach((id: number) => marca(id, 'faseado'));
+  for (const Jg of e.jogs) for (const z of M.ZONAS_JOG as ZonaJog[]) Jg.zonas[z].forEach(id => marca(id, Jg.nome + ':' + z));
   for (const id in e.objs) {
     const o = e.objs[id], onde = visto.get(+id);
     if (!onde) throw new Error(`objeto ${id} (${o.n}) sem zona`);
@@ -26,7 +27,7 @@ function invariantes(e) {
   for (const id of e.campo) if (e.jogs[e.objs[id].ctrl].saiu) throw new Error('permanente de quem saiu');
 }
 
-function partida(Mx, i, checa) {
+function partida(Mx: Motor, i: number, checa: boolean) {
   const ds = Object.values(exemplos()).map(Mx.lerLista);
   const e = Mx.novoJogo(ds, { semente: 1000 + i, maxTurnos: 400 });
   const ag = i % 2 ? Mx.agenteAleatorio() : Mx.agenteBasico();

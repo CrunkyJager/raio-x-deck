@@ -5,5 +5,6 @@
   "compilerOptions": { "noImplicitAny": true, "noEmit": true },
   "include": [],
   "files": ["./nucleo.ts", "./tipos.ts", "./agentes.ts", "./combate.ts", "./efeitos.ts", "./mana.ts", "./fx/permanentes.ts", "./estado/base.ts", "./estado/dados.ts", "./estado/filtros.ts", "./gatilhos.ts", "./estado/zonas.ts", "./turno.ts", "./pilha.ts", "./pilha/alvos.ts", "./pilha/conjurar.ts", "./pilha/custos.ts", "./pilha/escolher.ts", "./pilha/manaesc.ts", "./pilha/opcoes.ts",
-    "./pilha/pagar.ts", "./pilha/permissoes.ts", "./pilha/prioridade.ts", "./masmorras.ts", "./contagem-antiga.ts", "./contagem.ts"]
+    "./pilha/pagar.ts", "./pilha/permissoes.ts", "./pilha/prioridade.ts", "./masmorras.ts", "./contagem-antiga.ts", "./contagem.ts", "./estado/jogo.ts", "./estado/habilidades.ts",
+    "./entrada.ts", "./estado.ts", "./estado/compras.ts", "./fx/anexada.ts", "./fx/conjurar.ts", "./fx/jogo.ts", "./fx/marcadores.ts", "./fx/zonas.ts", "./index.ts"]
 }

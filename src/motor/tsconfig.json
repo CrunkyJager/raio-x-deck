@@ -1,7 +1,7 @@
 {
   // T22: a ponte da Mesa ao vivo (src/mesa/arena.ts e o Worker) é checada aqui, com o motor (T49 passo 4: e a Mesa simulada).
-  // T43 (b): o motor migrou mecânico do JS; strict sem noImplicitAny até a tipagem ser fechada função a função.
+  // T43 (b): o motor migrou mecânico do JS; T62 (pedaço 19) fechou a tipagem: noImplicitAny ligado no motor todo, testes incluídos.
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "noImplicitAny": false, "types": ["node", "vite/client"] },
+  "compilerOptions": { "noImplicitAny": true, "types": ["node", "vite/client"] },
   "include": ["./**/*.ts", "../mesa/arena.ts", "../mesa/worker.ts", "../mesa/simulada.ts", "../mesa/simulada.test.ts", "../mesa/reserva.test.ts"], "exclude": []
 }

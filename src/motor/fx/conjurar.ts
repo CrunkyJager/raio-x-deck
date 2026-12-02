@@ -1,10 +1,12 @@
 // src/motor/fx/conjurar.ts — biblioteca de efeitos: jogar e copiar mágicas e habilidades, anular, escolhas e repetições (CR 601, 608, 707).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Perguntar, type Responder } from '../nucleo';
+import type { AlvoEscolhido, PalavraChave } from '../nucleo';
+type Escolhidos = AlvoEscolhido[] | null;   // os alvos de um índice na mágica copiada
 import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, copiaDe } from '../efeitos';
 
 // escolhe agora um oponente vivo (quem resolve; um só ou sem pergunta: o primeiro) — Faramir, Wishclaw Talisman
-M.escolherOponente = (e: Estado, ctx: Ctx, ask?) => { const ops = M.vivos(e).filter(x => x !== ctx.voce);
+M.escolherOponente = (e: Estado, ctx: Ctx, ask?: Perguntar) => { const ops = M.vivos(e).filter(x => x !== ctx.voce);
   return ops.length < 2 || !ask ? ops[0] : ask(ctx.voce, 'escolha', ops.map(x => ({ a: 'jogador', jog: x })), { o: 'oponente', fonte: (e.objs[ctx.este] || {}).n }).jog; };
 Object.assign(H, {
   // jogar/conjurar uma carta de outra zona (CR 601.2, 305.1). Com dura: permissão (e.permJogar, por objeto e ts) que
@@ -34,21 +36,18 @@ Object.assign(H, {
         if (!ops.length) return;
         if (f.talvez || ops.length > 1 || f.f) ops.push({ a: 'nenhum' });
         const r = ask(j, 'jogar', ops, { gratis: !!f.gratis });
-        if (r.a === 'nenhum') return;
-        const P0 = e.proc;
+        if (r.a === 'nenhum') return; const P0 = e.proc;
         let id = r.id;
         if (f.copia) {                                              // CR 707.12: "copy it, and you may cast the copy" (Mizzix's Mastery): a cópia
           const cps = ctx.copiasJogo || (ctx.copiasJogo = new Map());   // nasce na zona da carta e é ela que vai à pilha; fora da pilha deixa de existir
           if (!cps.has(r.id)) {                                     // (704.5e, M.mover); a original fica onde está. Memo: a pergunta repetida não copia de novo
             const o = e.objs[r.id], c = e.prox++;
             e.objs[c] = { id: c, n: o.n, dono: j, ctrl: j, zona: o.zona, ts: ++e.ts, virada: false, dano: 0, marc: {}, doente: false, cmd: false, face: null, copia: true };
-            M.listaDe(e, e.objs[c]).push(c);
-            cps.set(r.id, c);
+            M.listaDe(e, e.objs[c]).push(c); cps.set(r.id, c);
           }
           id = cps.get(r.id);
         }
-        M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, resp: [] }, ask);
-        e.proc = P0;
+        M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, resp: [] }, ask); e.proc = P0;
         if (f.copia) { (ctx.copiasFeitas || (ctx.copiasFeitas = new Set())).add(r.id); if (e.objs[id].zona !== 'pilha') M.mover(e, id, 'fora'); }   // desistiu: a cópia some
         feitos.set(f, n + 1); if (f.talvez) ctx.pagou = true;
         ask.etapa();                                                // o conjurar mexeu no estado: a próxima pergunta começa do zero
@@ -157,18 +156,19 @@ Object.assign(H, {
       else o = objsDe(e, f, ctx).find(x => x.zona === 'pilha') || null;                      // a mágica alvo (Dualcaster)
       if (!o || o.zona !== 'pilha' || o.hab || !o.pil) return;
       if (f.cadaOutroAlvo) {                                         // "copy that spell for each other creature you control that the spell could target" (Zada): cada cópia mira uma delas
-        const d = M.dadoDe(e, o), F = e.objs[ctx.este], i = (o.pil.alvos || []).findIndex(l => l && l.length === 1 && F && l[0].o === F.id);
+        const d = M.dadoDe(e, o), F = e.objs[ctx.este], i = (o.pil.alvos || []).findIndex((l: Escolhidos) => l && l.length === 1 && F && l[0].o === F.id);
         const a = i >= 0 && (d.alvos || [])[i]; if (!a) return;
         const cx = { voce: o.pil.ctrl ?? o.ctrl, este: o.id, x: o.pil.x };
         for (const id of [...e.campo]) {
           const x = e.objs[id]; if (id === F.id || x.ctrl !== ctx.voce || !M.temTipo(e, x, 'Creature') || !M.alvoLegal(e, a, { o: x.id, ts: x.ts }, cx)) continue;
-          M.criarCopia(e, o, ctx.voce, { alvos: o.pil.alvos.map((l, k) => k === i ? [{ o: x.id, ts: x.ts }] : (l || []).map(y => ({ ...y }))), novos: true });
+          M.criarCopia(e, o, ctx.voce, {
+            alvos: o.pil.alvos.map((l: Escolhidos, k: number) => k === i ? [{ o: x.id, ts: x.ts }] : (l || []).map(y => ({ ...y }))), novos: true });
         }
         return;
       }
       if (f.miraCriada) {                                            // "then copy that spell. The copy targets that token" (Frontline Heroism): o único alvo vira a ficha criada
         const t = objsDe(e, { em: 'criadas' }, ctx)[0]; if (!t) return;
-        M.criarCopia(e, o, ctx.voce, { alvos: (o.pil.alvos || []).map(l => (l || []).map(y => y && y.o !== undefined ? { o: t.id, ts: t.ts } : { ...y })), novos: true });
+        M.criarCopia(e, o, ctx.voce, { alvos: (o.pil.alvos || []).map((l: Escolhidos) => (l || []).map(y => y && y.o !== undefined ? { o: t.id, ts: t.ts } : { ...y })), novos: true });
         return;
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx));
@@ -231,7 +231,7 @@ Object.assign(H, {
   bis: {
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const base = copiaDe(e, { copiaDe: 'este' }, ctx); if (!base) return;
-      const tok = { ...base, kw: [...(base.kw || []).filter(x => x.k !== 'bis'), { k: 'pressa' }] };
+      const tok = { ...base, kw: [...(base.kw || []).filter((x: PalavraChave) => x.k !== 'bis'), { k: 'pressa' }] };
       ctx.criadas = [];
       for (const j of M.vivos(e)) if (j !== ctx.voce) for (const o of M.criarFichas(e, ctx.voce, tok, 1)) { o.bisJog = j; o.bisT = e.turno.n; ctx.criadas.push({ id: o.id, ts: o.ts }); }
       H.gatilhoAtrasado.fx(e, { op: 'gatilhoAtrasado', quando: { ev: 'fase', passo: 'final', deQuem: 'cadaJogador', fx: [{ op: 'sacrificar', em: 'criadas' }] } }, ctx);
@@ -300,7 +300,7 @@ Object.assign(H, {
       if (f.o === 'cor') ops = 'WUBRG'.split('').map(v => ({ a: 'cor', v }));
       else {                                                         // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
-        for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) (M.dadoDe(e, x).sub || []).forEach(s => t.add(s));
+        for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const s of M.dadoDe(e, x).sub || []) t.add(s);
         ops = [...(t.size ? t : new Set(['Human']))].sort().map(v => ({ a: 'tipo', v }));
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
@@ -313,7 +313,7 @@ Object.assign(H, {
   // their choice" (Liliana of the Veil −6): quem resolve separa (uma pergunta por permanente), o jogador escolhe a pilha
   duasPilhas: { fx(e, f, ctx, ask) {
     for (const j of jogsDe(e, f, ctx)) {
-      const P: number[][] = [[], []], soma = [0, 0], val = id => M.dadoDe(e, e.objs[id]).vm || 0.5;
+      const P: number[][] = [[], []], soma = [0, 0], val = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0.5;
       for (const id of e.campo.filter(id => e.objs[id].ctrl === j)) {
         const k = ask!(ctx.voce, 'pilha', [0, 1].map(v => ({ a: 'pilha', v, id })), { id, somas: [...soma] }).v;
         P[k].push(id); soma[k] += val(id);

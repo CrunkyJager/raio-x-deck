@@ -1,6 +1,6 @@
 // src/motor/fx/jogo.ts — biblioteca de efeitos: dano, vida, mana, combate, turnos extras e mecânicas de jogo (CR 120, 119, 106, 500, 506).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
+import { M, type Atacante, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
 
 Object.assign(H, {
@@ -18,12 +18,12 @@ Object.assign(H, {
       const fonte = f.fonte === undefined ? { kw: fonteDado(e, ctx).kw, ctrl: ctx.voce, o: it && !it.hab ? it : e.objs[ctx.este] } : fonteOutra(e, f.fonte, ctx);
       if (!fonte) return;
       let total = 0; const evs: any[] = [];
-      const parte = (o: Obj | null, jg?) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
+      const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
       for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, parte(o), { fonte: fonte.o, o }); if (v > 0) { danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7
-      if (total && (fonte.kw || []).some(k => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, total);   // CR 702.15b: quem controla a fonte
+      if (total && (fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, total);   // CR 702.15b: quem controla a fonte
       if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida)
     },
   },
@@ -75,11 +75,11 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
-      const cs = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
+      const cs: string[] = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
       const vs = f.combinar && cs.length > 1 ? [...Array(q)].map(() => ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v) : 0;
       const J = e.jogs[ctx.voce]; if (vs) { for (const v of vs) H.mana.fx(e, { ...f, combinar: false, prod: [v], qtd: 1 }, ctx, ask); return; }
       if (f.prod.cadaCor) { for (const c of cs) J.reserva[c] += q; M.log(e, J.nome, 'recebe', cs.map(c => c.repeat(q)).join('')); return; }   // uma de cada cor
-      const c = cs.length === 1 ? cs[0] : ask!(ctx.voce, 'escolha', cs.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;
+      const c = cs.length === 1 ? cs[0] : ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v;
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno
       if (f.so) { const m = M.zeroMana(); m[c] = q; (J.restrita || (J.restrita = [])).push({ m, f: M.filtroSo(F, f.so), ...(f.ficaNoTurno ? { fica: e.turno.n } : {}) }); M.log(e, J.nome, 'recebe', c.repeat(q), '(só para ' + (M.fmtFiltroSo(M.filtroSo(F, f.so)) || 'mágicas') + ')'); return; }
       J.reserva[c] += q;
@@ -141,11 +141,11 @@ Object.assign(H, {
     ok: f => f.em !== undefined && f.quem === undefined,
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const C = e.turno.combate; if (!C) return;
-      const os = objsDe(e, f, ctx).filter(o => C.atk.some(r => r.id === o.id) || C.atk.some(r => r.bloq.some(b => b.id === o.id)));
+      const os = objsDe(e, f, ctx).filter(o => C.atk.some((r: Atacante) => r.id === o.id) || C.atk.some((r: Atacante) => r.bloq.some(b => b.id === o.id)));
       ctx.movidos = movidos(e, os.map(o => o.id));                  // em 'anterior': as que saíram do combate ("and untap them", Illusionist's Gambit)
       for (const o of os) {
-        C.atk = C.atk.filter(r => r.id !== o.id);
-        for (const r of C.atk) r.bloq = r.bloq.filter(b => b.id !== o.id);
+        C.atk = C.atk.filter((r: Atacante) => r.id !== o.id);
+        for (const r of C.atk) r.bloq = r.bloq.filter((b: Ref) => b.id !== o.id);
         M.log(e, o.n, 'sai do combate');
       }
     },

@@ -30,6 +30,8 @@ export interface Estado {
 // combate (combate.ts): o que foi atacado, quem ataca e a etapa de dano. turno.combate segue any (por ora só os parâmetros)
 export type Atacado = { jog: number; o?: undefined } | { o: number; jog?: undefined };   // jogador ou planeswalker/batalha (506.2)
 export type Ref = { id: number; ts: number };          // objeto naquele momento: mudou de zona, o ts muda (400.7)
+// e.ctrlEf: efeito de controle (613.1b), o mais novo vale; fim 'turno', 'nunca' ou "enquanto você controlar" a fonte
+export type CtrlEf = Ref & { j: number; fim?: 'turno' | 'nunca' | (Ref & { j: number }) };
 export interface Atacante extends Ref { alvo: Atacado; def: number; bloq: Ref[]; bloqueado: boolean; [campo: string]: any }
 export interface Combate {
   atk: Atacante[]; etapa: number; duas: boolean; deu1: Record<number, boolean>;
@@ -96,6 +98,8 @@ export type PlanoPago = PlanoMana & { improv?: number[]; delve?: number[]; custo
 export type OpcConj = Aberto;                 // uma opção de conjurar (pilha/opcoes): chute, alt, presente, sobrecarga, dobra, replicar…
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
+/** M.avancar/M.responder: para o laço quando devolve true (a etapa mudou, chegou o passo pedido) */
+export type Parar = (e: Estado) => boolean;
 export interface Motor {
   // estado/base.ts
   usarCartas(db: Record<string, any> | null): void;   // o banco ainda chega sem tipo (cartasRx)
@@ -128,6 +132,7 @@ export interface Motor {
   // estado/habilidades.ts
   kwDe(e: Estado, o: Obj): any[];
   atvDe(e: Estado, o: Obj): any[];
+  gatDe(e: Estado, o: Obj, lote?: Obj[]): Gatilho[];
   // estado/filtros.ts
   filtroOk(f: Filtro): boolean;
   bate(e: Estado, o: Obj, f: Filtro, ctx?: Ctx): boolean;
@@ -151,6 +156,7 @@ export interface Motor {
   lkiDe(e: Estado, o: Obj): any;
   podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
+  alvosPossiveis(e: Estado, a: Alvo, ctx: Ctx): AlvoEscolhido[];
   podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
   // efeitos.ts
   fxSuportado(fx: Efeito[], op?: any): boolean;
@@ -159,8 +165,8 @@ export interface Motor {
   criarFichas(e: Estado, j: number, tok: any, q: number, opc?: any): any;
   substDano(e: Estado, q: number, opc: any): any;
   // turno.ts
-  avancar(e: Estado, parar?: any, soPassou?: boolean): any;
-  responder(e: Estado, k: number, parar?: any): any;
+  avancar(e: Estado, parar?: Parar, soPassou?: boolean): any;
+  responder(e: Estado, k: number, parar?: Parar): any;
   abe(e: Estado): any;
   // gatilhos.ts
   gatOk(g: any): boolean;
