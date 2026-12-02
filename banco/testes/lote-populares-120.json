@@ -1,0 +1,78 @@
+{
+ "bloco": "lote-populares-120",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 120",
+ "casos": [
+  {
+   "carta": "Daydream",
+   "situacao": "conjura",
+   "espera": "criatura sua exilada volta com marcador +1/+1"
+  },
+  {
+   "carta": "Zariel, Archduke of Avernus",
+   "situacao": "0",
+   "espera": "ficha Diabo 1/1 que causa 1 de dano ao morrer"
+  },
+  {
+   "carta": "Zariel, Archduke of Avernus",
+   "situacao": "+1",
+   "espera": "suas criaturas +1/+0 e pressa"
+  },
+  {
+   "carta": "Jiang Yanggu, Wildcrafter",
+   "situacao": "criatura sua com marcador +1/+1",
+   "espera": "{T}: uma mana de qualquer cor"
+  },
+  {
+   "carta": "Kaya the Inexorable",
+   "situacao": "+1 e a criatura morre",
+   "espera": "volta para a mão e cria Espírito 1/1 voador"
+  },
+  {
+   "carta": "Kaya the Inexorable",
+   "situacao": "−3",
+   "espera": "exila permanente não-terreno alvo"
+  },
+  {
+   "carta": "Chandra, Dressed to Kill",
+   "situacao": "+1 (primeira)",
+   "espera": "{R} e 1 de dano em até um jogador/planeswalker"
+  },
+  {
+   "carta": "Kaito Shizuki",
+   "situacao": "+1 sem ter atacado",
+   "espera": "compra 1 e descarta 1"
+  },
+  {
+   "carta": "Kaito Shizuki",
+   "situacao": "entrou neste turno, sua etapa final",
+   "espera": "fica em fase"
+  },
+  {
+   "carta": "Ral Zarek",
+   "situacao": "+1",
+   "espera": "vira um permanente alvo e desvira outro"
+  },
+  {
+   "carta": "Oni-Cult Anvil",
+   "situacao": "{T}, sacrificar artefato",
+   "espera": "1 de dano a cada oponente e você ganha 1"
+  },
+  {
+   "carta": "Oni-Cult Anvil",
+   "situacao": "artefato seu sai no seu turno",
+   "espera": "ficha Construto 1/1, uma vez por turno"
+  },
+  {
+   "carta": "Vision of Love",
+   "situacao": "sacrifica artefato",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Introduction to Prophecy",
+   "situacao": "conjura",
+   "espera": "vidência 2 e compra 1"
+  }
+ ]
+}
