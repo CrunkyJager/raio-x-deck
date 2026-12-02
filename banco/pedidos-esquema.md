@@ -585,3 +585,8 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Ezuri's Predation | "Each of those tokens fights a different one of those creatures" | lutar `com: {todos: f}` pareando `criadas` uma a uma | |
 | Steel Hellkite | "Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn" | filtro `ctrl: 'feridosPorEste'` (já é jogador) + vm X; `limite: umaPorTurno` na ativada | |
 | Siren Stormtamer | "Counter target spell or ability that targets you or a creature you control" | filtro de magicaOuHab `miraUm: {ctrl: voce}` ou jogador você | |
+| Amphibian Downpour | "Enchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1" | MOTOR: o mesmo da Darksteel Mutation/Kenrith's Transformation | |
+| Insatiable Avarice | "Search your library for a card, then shuffle and put that card on top" | buscar `para: 'grimorio'` com `posicao: 1` depois do embaralhar | |
+| Vraska, Betrayal's Sting | "Compleated" / "Target creature becomes a Treasure artifact" / "they get a number of poison counters equal to the difference" | kw `completado` (702.150); est continuo vira Treasure (Darksteel); marcador poison `ate: 9` | |
+| Electro, Assaulting Battery | "You don't lose unspent red mana as steps and phases end" / "When Electro leaves the battlefield, you may pay {X}" | est `manaNaoEsvai: ['R']`; gat sai com `pagando: {mana: {x:1}}` + reflexo | |
+| Secret Tunnel | "Two target creatures you control that share a creature type can't be blocked this turn" | alvos 2 com `tipoEmComum: true` | |
