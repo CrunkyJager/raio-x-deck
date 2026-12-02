@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.104.0 — 01/12/2026 · Motor destrava 3 cartas (Laboratory Maniac, Ranger-Captain of Eos, Mox Diamond)
+Testes: tsc e check 0 erros · Vitest 854/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2136 → 2138 inteiras.
+- Laboratory Maniac: substituição de compra com emVez. Comprar/dragar/milagre saem de estado/jogo.ts para estado/compras.ts (BASE do jogo.ts 277 → 196).
+- Ranger-Captain of Eos: o naoPodeConjurar temporário aceita filtro `f` (M.naoConjura recebe a mágica). Pedido da T65 atendido.
+- Mox Diamond: "entra, a menos que descarte [f]; senão vai para [zona]".
+- Estrutura: a entrada no campo (decidirEntrada/aplicarEntrada) sai de efeitos.ts para src/motor/entrada.ts, só move código (BASE do efeitos 704/92 → 613/83; entrada.ts já nasce dentro da meta).
+
 ## v0.103.0 — 01/12/2026 · T65 lotes 28–30: mais 30 cartas populares
 Testes: valida 2175 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Lote 28: no banco 10 · motor joga 6 (falta Delney, Vesuva, Archway of Innovation, Demonic Consultation).
