@@ -53,3 +53,15 @@ export function cmdVaiAoComando(e: Estado, o: Obj, zona: string, ask: any) {
   if (!ask) return true;
   return ask(o.dono, 'cmdMao', [{ a: 'comando' }, { a: 'irPara', para: zona }], { id: o.id }).a === 'comando';
 }
+
+// "counter that spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard"
+// (Force of Negation, 614.1a; op anular para 'exilio'): a mágica nunca passa pelo cemitério (o.exPerm, tirarDaPilha).
+// Se não pôde ser anulada, volta como estava.
+M.anularPara = (e: Estado, o: Obj, para?: string) => {
+  const exA = para === 'exilio' && !o.hab && !o.exPerm;
+  if (exA) o.exPerm = true;
+  const foi = M.anular(e, o.id);
+  if (exA && !foi) delete o.exPerm;
+  return foi;
+};
+M.perdeFonteOk = (p: any) => p === undefined || (!!p && Object.keys(p).every(k => k === 'f') && M.filtroOk(p.f || {}));   // anular (fx/conjurar.ts)

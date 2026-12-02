@@ -109,6 +109,7 @@ export interface Carta {
     est?: RxEst[];
     gat?: RxGat[];
     atv?: RxAtv[];
+    subst?: RxSubst[];
   }[];
   /**
    * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)
@@ -1865,7 +1866,8 @@ export interface RxSubst {
     | 'ganhaVida'
     | 'perdeVida'
     | 'moer'
-    | 'explorar';
+    | 'explorar'
+    | 'proliferar';
   quem?: RxFiltro;
   muda?: {
     virada?: boolean;
