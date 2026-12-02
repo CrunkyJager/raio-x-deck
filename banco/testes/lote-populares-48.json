@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-48",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 48",
+ "casos": [
+  {
+   "carta": "Shiny Impetus",
+   "situacao": "encanta criatura de oponente que ataca",
+   "espera": "+2/+2, incitada; você cria Treasure"
+  },
+  {
+   "carta": "Regrowth",
+   "situacao": "mira carta no seu cemitério",
+   "espera": "volta à mão"
+  },
+  {
+   "carta": "Embercleave",
+   "situacao": "com 3 atacantes",
+   "espera": "custa {3} a menos; entra equipando; golpe duplo e atropelar"
+  },
+  {
+   "carta": "Shalai, Voice of Plenty",
+   "situacao": "no campo",
+   "espera": "você, seus planeswalkers e outras criaturas com antimagia"
+  },
+  {
+   "carta": "Kambal, Profiteering Mayor",
+   "situacao": "você cria fichas",
+   "espera": "cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Ominous Seas",
+   "situacao": "tira 8 marcadores",
+   "espera": "Kraken 8/8"
+  },
+  {
+   "carta": "Legion Leadership",
+   "situacao": "mira criatura de poder 4",
+   "espera": "poder 8 e primeiro ataque"
+  },
+  {
+   "carta": "Avatar's Wrath",
+   "situacao": "mira sua criatura",
+   "espera": "exila as outras; a mágica se exila"
+  },
+  {
+   "carta": "Legolas's Quick Reflexes",
+   "situacao": "mira sua criatura virada",
+   "espera": "desvira; alcance, antimagia e dano ao virar"
+  },
+  {
+   "carta": "Delayed Blast Fireball",
+   "situacao": "conjurada do exílio (prever)",
+   "espera": "5 em cada oponente e nas criaturas deles"
+  }
+ ]
+}

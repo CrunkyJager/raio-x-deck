@@ -607,3 +607,8 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Carpet of Flowers | "At the beginning of each of your main phases, if you haven't added mana with this ability this turn" | gat fase `passo: ['principal1','principal2']` com `limite: umaPorTurno` contando só quando adicionou | |
 | Halimar Depths | "look at the top three cards of your library, then put them back in any order" | op `reordenarTopo` (videncia sem fundo) | |
 | Deflecting Palm | "The next time a source of your choice would deal damage to you this turn, prevent that damage … deals that much damage to that source's controller" | escolher fonte + subst dano `vezes: 1` com `depois` dano ao controlador | |
+| Shiny Impetus | "Enchanted creature … is goaded" | est continuo `incitada: true` em `equipada` | |
+| Embercleave | "When Embercleave enters, attach it to target creature you control" | MOTOR: op anexar de Equipamento ao entrar (o mesmo do Animate Dead/Necromancy) | |
+| Shalai, Voice of Plenty | "You … have hexproof" | est `protecaoJogador` com kw antimagia em `voce` | |
+| Kambal, Profiteering Mayor | "for each of them, create a tapped token that's a copy of it" | ficha `copiaDe: 'doEvento'` por objeto do grupo, `virada`, `limite: umaPorTurno` | |
+| Avatar's Wrath | "airbend all other creatures" / "your opponents can't cast spells from anywhere other than their hands" | op `dobrarAr` (exila; o dono pode conjurar por {2}); efeitoTemporario naoPodeConjurar com `f.zona` fora da mão (Drannith) | |
