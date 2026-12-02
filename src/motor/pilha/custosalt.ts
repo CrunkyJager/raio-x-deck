@@ -1,6 +1,7 @@
 // src/motor/pilha/custosalt.ts — custos alternativos e a mais que dependem do turno (T19, 02/12/2026). Pendurados em M
 // (conjurar.ts e pilha.ts estão no teto de tamanho). Ver MAPA.md.
 import { M, type Estado, type Obj, type PalavraChave } from '../nucleo';
+import { permDe } from './conjurar';
 import { porFlash } from './permissoes';
 
 const kwDe = (e: Estado, o: Obj, k: string) => (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === k && x.custo);
@@ -25,3 +26,12 @@ M.somaReveladas = (e: Estado, ctx: any, o: string) => (ctx.rev || []).reduce((t:
   const x = e.objs[id];
   return t + ((o === 'vm' ? M.dadoDe(e, x).vm : M.poder(e, x)) || 0);
 }, 0);
+
+// o custo adicional da mágica: o da carta e o da permissão que a deixa conjurar daquela zona ("you may cast a permanent
+// spell from your graveyard by sacrificing a land in addition to paying its other costs", Exploration Broodship, 601.2b)
+M.custoAdDe = (e: Estado, j: number, o: Obj, d: any) => {
+  const p = o.zona !== 'mao' && !M.permJogar(e, j, o) && !porFlash(e, j, o) ? permDe(e, j, o) : null;
+  const extra = p && p.s.custoAd;
+  if (!extra) return d.custoAd;
+  return d.custoAd && !d.custoAd.ou ? { ...extra, ...d.custoAd } : d.custoAd || extra;
+};
