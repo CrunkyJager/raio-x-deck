@@ -7,6 +7,10 @@
 // Pedaço 3b (FARSEER): horizonte curto, como num motor de xadrez — depois da opção joga só H rodadas e dá uma nota à
 // posição (avaliar, 0 a 1). Quem morre ou vence dentro do horizonte vale 0 ou 1 de verdade.
 // O ataque é uma decisão só (T09, FARSEER): o plano do humano × o plano da IA × não atacar.
+// Pedaço 4 (Felipe/FARSEER 02/12, atalhos a+b+c, meta 4–6 min analisando tudo): (a) decisão com uma opção só não
+// simula, e a que dá a mesma nota em todas as amostras para cedo; (b) N adaptativo: começa com NMIN amostras e só vai
+// até N enquanto a classe ainda pode mudar (intervalo de 2 erros-padrão da diferença pareada); (c) H=1 no fim da
+// partida (rodada ≥ HFIM.desde), onde cada rodada custa mais. Inconclusivo = uma opção real ou notas empatadas dentro do ruído.
 import { M } from '../motor/index';
 import { novaSessao } from './arena';
 import { jogarAteOFim, type Relogio } from './rodada';
@@ -17,12 +21,25 @@ type Agente = (e: any, p: any) => number;
 type Politica = (e: any, p: any) => number | undefined;
 
 /** o momento de uma decisão do humano: o estado antes da resposta, a resposta e o relógio */
-export interface Captura { e: any; k: number; n: number; rel: Relogio; tipo: string; t?: number; seq?: number[] }
+export interface Captura { e: any; k: number; n: number; rel: Relogio; tipo: string; t?: number; seq?: number[]; passos?: any[] }
 /** uma opção testada: k = resposta forçada na pergunta (null = só a política); pol = cria a política de uma amostra */
 export interface Opcao { rotulo: string; de: 'humano' | 'ia' | 'outra'; k: number | null; pol?: () => Politica; humano?: boolean; ia?: boolean }
 export interface ResultadoOpcao { rotulo: string; humano: boolean; ia: boolean; n: number; nota: number; vitorias: number; pct: number; vidaMedia: number; rodadaMedia: number; vencDe: number[] }
-export interface DecisaoAnalisada { n: number; t: number; tipo: string; ops: ResultadoOpcao[] }
-export interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void }
+/** ruido = 2 erros-padrão (pontos de 0 a 100) da diferença pareada entre a maior e a menor nota; H = o horizonte usado */
+export interface DecisaoAnalisada { n: number; t: number; tipo: string; ops: ResultadoOpcao[]; ruido?: number; H?: number; mana?: boolean }
+export interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void;
+  /** dentro de uma decisão: amostras feitas de N (a barra anda entre uma decisão e outra) */
+  passo?: (feitas: number, N: number) => void;
+  /** (b) amostras mínimas antes de poder parar (padrão NMIN); N é o máximo */
+  Nmin?: number;
+  /** (c) horizonte do fim da partida (padrão HFIM) */
+  Hfim?: { desde: number; H: number } }
+export const NMIN = 6;
+/** (a) empate exato (mesma nota em cada amostra, em todas as opções) já para com estas amostras */
+export const NIGUAL = 3;
+/** (b) a partir daqui basta a classe ficar entre duas vizinhas (ex.: imprecisão ou erro) */
+export const NVIZINHA = 12;
+export const HFIM = { desde: 8, H: 1 } as const;
 
 // ---------- 1. refazer a partida e guardar cada decisão do humano ----------
 /** cópia para a análise: sem o registro de lances (não serve para jogar e pesa em cada clone) */
@@ -36,8 +53,9 @@ export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura
   novaSessao(Ds, seed, { ...cfg, humano: { k: eu, esc }, aoHumano: (e: any, p: any, k: number, n: number, rel: Relogio) => {
     if (p.tipo === 'atacar') {
       // a resposta da tela ("ataca com estas neste jogador") vira várias perguntas atacar no mesmo turno: guarda a sequência
-      if (n >= 0) { atk = { e: cloneLeve(e), k, n, rel: { ...rel }, tipo: 'ataque', t: e.turno.n, seq: [k] }; caps.push(atk); return; }
-      if (atk && atk.t === e.turno.n) { atk.seq!.push(k); return; }
+      const passo = passoAtk(e, p.ops[k]);
+      if (n >= 0) { atk = { e: cloneLeve(e), k, n, rel: { ...rel }, tipo: 'ataque', t: e.turno.n, seq: [k], passos: [passo] }; caps.push(atk); return; }
+      if (atk && atk.t === e.turno.n) { atk.seq!.push(k); atk.passos!.push(passo); return; }
     }
     if (n < 0) return;                                              // automática (só mana, pilha toda sua): não é escolha
     caps.push({ e: cloneLeve(e), k, n, rel: { ...rel }, tipo: p.tipo });
@@ -60,6 +78,28 @@ export function determinizar(e: any, eu: number, semente: number) {
 }
 
 // ---------- 3. as opções de cada decisão ----------
+/** um passo da declaração de ataque, já com nomes: {quem, alvo} ('todas' = o atalho da tela; null = pronto) */
+function passoAtk(e: any, op: any) {
+  if (!op || op.a === 'pronto') return null;
+  const alvo = op.jog !== undefined ? e.jogs[op.jog].nome : op.o !== undefined && e.objs[op.o] ? e.objs[op.o].n : '?';
+  return { quem: op.a === 'todos' ? 'todas' : e.objs[op.id] ? e.objs[op.id].n : '?', alvo };
+}
+/** "Atacar Oponente com Grizzly Bears e Llanowar Elves" (vários alvos separados por ";"); nenhum = "Não atacar" */
+export function rotuloAtaque(passos: any[]): string {
+  const por = new Map<string, string[]>();
+  for (const x of passos) if (x) { if (!por.has(x.alvo)) por.set(x.alvo, []); por.get(x.alvo)!.push(x.quem === 'todas' ? 'todas as criaturas' : x.quem); }
+  if (!por.size) return 'Não atacar';
+  const lista = (v: string[]) => (v.length > 1 ? v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1] : v[0]);
+  return [...por].map(([alvo, v]) => `Atacar ${alvo} com ${lista(v)}`).join('; ');
+}
+/** o ataque que a IA declararia aqui (num clone: pergunta a pergunta até sair do 'atacar' deste turno) */
+function ataqueDaIA(e0: any, eu: number): string {
+  const e = cloneLeve(e0), ag = M.agenteBasico(), t = e.turno.n, passos: any[] = [];
+  for (let i = 0; i < 60 && e.perg && !e.fim && e.perg.tipo === 'atacar' && e.perg.j === eu && e.turno.n === t; i++) {
+    const k = ag(e, e.perg); passos.push(passoAtk(e, e.perg.ops[k])); M.responder(e, k);
+  }
+  return rotuloAtaque(passos);
+}
 const VERBO: Record<string, string> = { conjurar: 'Conjurar', terreno: 'Baixar', ativar: 'Ativar', passar: 'Passar', virarParaCima: 'Desvirar', suspender: 'Suspender', prever: 'Prever', tramar: 'Tramar', destrancar: 'Destrancar' };
 export function rotuloOp(e: any, op: any): string {
   const ob = op.id !== undefined ? e.objs[op.id] : null, jog = op.jog !== undefined ? e.jogs[op.jog] : null;
@@ -79,9 +119,10 @@ export function opcoesDe(c: Captura, eu: number, maxOps: number): Opcao[] {
   if (c.tipo === 'ataque') {
     const t = c.t, seq = c.seq!;
     const meu = (e2: any, p2: any) => p2.tipo === 'atacar' && p2.j === eu && e2.turno.n === t;
-    const ops: Opcao[] = [{ rotulo: 'O seu ataque', de: 'humano', k: null, humano: true, pol: () => { let i = 0; return (e2, p2) => (meu(e2, p2) && i < seq.length && seq[i] < p2.ops.length ? seq[i++] : undefined); } }];
-    ops.push({ rotulo: 'O ataque da IA', de: 'ia', k: null, ia: true });
-    if (p.ops.some((o: any) => o.a === 'pronto')) ops.push({ rotulo: 'Não atacar', de: 'outra', k: null, pol: () => (e2, p2) => { if (!meu(e2, p2)) return undefined; const k = p2.ops.findIndex((o: any) => o.a === 'pronto'); return k >= 0 ? k : undefined; } });
+    const seu = c.passos ? rotuloAtaque(c.passos) : 'O seu ataque', daIA = ataqueDaIA(e, eu);
+    const ops: Opcao[] = [{ rotulo: seu, de: 'humano', k: null, humano: true, ia: daIA === seu, pol: () => { let i = 0; return (e2, p2) => (meu(e2, p2) && i < seq.length && seq[i] < p2.ops.length ? seq[i++] : undefined); } }];
+    if (daIA !== seu) ops.push({ rotulo: daIA, de: 'ia', k: null, ia: true });
+    if (p.ops.some((o: any) => o.a === 'pronto') && !ops.some(o => o.rotulo === 'Não atacar')) ops.push({ rotulo: 'Não atacar', de: 'outra', k: null, pol: () => (e2, p2) => { if (!meu(e2, p2)) return undefined; const k = p2.ops.findIndex((o: any) => o.a === 'pronto'); return k >= 0 ? k : undefined; } });
     return ops;
   }
   const ks: number[] = [c.k];
@@ -132,11 +173,36 @@ export function avaliar(e: any, eu: number): number {
 }
 
 // ---------- 5. Monte Carlo ----------
+/** média e erro-padrão de uma lista */
+function mediaEp(v: number[]) {
+  const n = v.length, m = v.reduce((a, b) => a + b, 0) / n;
+  return { m, ep: n > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1) / n) : Infinity };
+}
+/** a diferença pareada (amostra a amostra, mesmos números aleatórios) entre duas opções, em pontos de 0 a 100 */
+const difPar = (va: number[], vb: number[]) => mediaEp(va.map((x, a) => (x - vb[a]) * 100));
+const ORDEM: Classe[] = ['melhor', 'boa', 'imprecisao', 'erro', 'grave'];
+/** (a)+(b): dá para parar? notas iguais em todas as amostras (desde NIGUAL), ou a classe da perda não muda dentro de
+ *  2 erros-padrão (desde Nmin), ou muda só para a vizinha (desde NVIZINHA) */
+function podeParar(vals: number[][], sua: number, feitas: number, Nmin: number): boolean {
+  if (feitas >= Math.min(NIGUAL, Nmin) && vals.every(v => v.every((x, a) => x === vals[0][a]))) return true;
+  if (feitas < Nmin) return false;
+  let pior = -1, dm = -Infinity;
+  vals.forEach((v, x) => { if (x === sua) return; const m = difPar(v, vals[sua]).m; if (m > dm) { dm = m; pior = x; } });
+  const { m, ep } = difPar(vals[pior], vals[sua]);
+  const salto = ORDEM.indexOf(classeDaPerda(Math.max(0, m + 2 * ep))) - ORDEM.indexOf(classeDaPerda(Math.max(0, m - 2 * ep)));
+  return salto === 0 || (salto === 1 && feitas >= NVIZINHA);
+}
+
 export function analisarDecisao(c: Captura, cfg: any, opt: OpcoesAnalise, rnd: () => number): DecisaoAnalisada {
-  const eu = cfg.eu ?? 0, N = opt.N ?? 20, T = cfg.T || 20, n = c.e.jogs.length, H = opt.H ?? 2;
+  const eu = cfg.eu ?? 0, N = opt.N ?? 20, T = cfg.T || 20, n = c.e.jogs.length, hf = opt.Hfim ?? HFIM;
+  const H = c.rel.rodada >= hf.desde ? Math.min(hf.H, opt.H ?? 2) : opt.H ?? 2, Nmin = Math.min(N, opt.Nmin ?? NMIN);
   const ops = opcoesDe(c, eu, opt.maxOps ?? 6), ag: Agente = M.agenteBasico();
-  const est = ops.map(() => ({ nota: 0, vit: 0, vida: 0, rod: 0, vencDe: new Array(n + 1).fill(0) }));   // vencDe[n] = ninguém (ou não acabou)
-  for (let a = 0; a < N; a++) {
+  const est = ops.map(() => ({ vals: [] as number[], vit: 0, vida: 0, rod: 0, vencDe: new Array(n + 1).fill(0) }));   // vencDe[n] = ninguém (ou não acabou)
+  const sua = Math.max(0, ops.findIndex(o => o.humano));
+  // (a) gerar mana não é decisão (o que conta é o que se faz com ela): não simula
+  const mana = c.tipo !== 'ataque' && !!c.e.perg.ops[c.k] && MANA.has(c.e.perg.ops[c.k].a);
+  let feitas = 0;
+  if (ops.length >= 2 && !mana) for (let a = 0; a < N; a++) {                // (a) uma opção só: nada a comparar
     const base = determinizar(M.clonar(c.e), eu, (rnd() * 4294967296) >>> 0);
     ops.forEach((o, x) => {
       const e = M.clonar(base);
@@ -147,11 +213,20 @@ export function analisarDecisao(c: Captura, cfg: any, opt: OpcoesAnalise, rnd: (
       const s = est[x], acabou = !!(e.fim && e.fim.vencedor != null);
       if (acabou && r.venc === eu) s.vit++;
       s.vencDe[acabou && r.venc >= 0 ? r.venc : n]++;
-      s.nota += avaliar(e, eu);
+      s.vals.push(avaliar(e, eu));
       s.vida += e.jogs[eu].saiu ? 0 : e.jogs[eu].vida; s.rod += r.rodada;
     });
+    feitas = a + 1;
+    if (opt.passo) opt.passo(feitas, N);
+    if (podeParar(est.map(s => s.vals), sua, feitas, Nmin)) break;
   }
-  return { n: c.n, t: c.rel.rodada, tipo: c.tipo, ops: ops.map((o, x) => ({ rotulo: o.rotulo, humano: !!o.humano, ia: !!o.ia, n: N, nota: est[x].nota / N, vitorias: est[x].vit, pct: est[x].vit / N, vidaMedia: est[x].vida / N, rodadaMedia: est[x].rod / N, vencDe: est[x].vencDe })) };
+  const div = Math.max(1, feitas), media = (v: number[]) => v.reduce((a, b) => a + b, 0) / div;
+  let ruido = 0;
+  if (feitas > 0 && ops.length >= 2) {
+    const ms = est.map(s => media(s.vals)), hi = ms.indexOf(Math.max(...ms)), lo = ms.indexOf(Math.min(...ms));
+    const d = difPar(est[hi].vals, est[lo].vals); ruido = hi === lo || !isFinite(d.ep) ? 0 : Math.round(2 * d.ep * 10) / 10;
+  }
+  return { n: c.n, t: c.rel.rodada, tipo: c.tipo, H, ruido, ...(mana ? { mana } : {}), ops: ops.map((o, x) => ({ rotulo: o.rotulo, humano: !!o.humano, ia: !!o.ia, n: feitas, nota: media(est[x].vals), vitorias: est[x].vit, pct: est[x].vit / div, vidaMedia: est[x].vida / div, rodadaMedia: est[x].rod / div, vencDe: est[x].vencDe })) };
 }
 
 /** a partida inteira: uma DecisaoAnalisada por resposta do humano (o ataque conta uma vez) */
@@ -161,6 +236,30 @@ export function analisarPartida(Ds: any[], seed: number, esc: any[], cfg: any, o
   const fora: DecisaoAnalisada[] = [];
   caps.forEach((c, i) => { fora.push(analisarDecisao(c, cfg, opt, rnd)); if (opt.prog) opt.prog(i + 1, caps.length); });
   return fora;
+}
+
+// ---------- 5b. o pedido do Worker (pedaço 4) ----------
+/** uma decisão pronta para a tela: os números de cada opção e o veredito (melhor = índice em ops) */
+export interface DecisaoNaTela extends DecisaoAnalisada { classe: Classe; perda: number; motivo: string; melhor: number }
+export interface AnaliseNaTela { decisoes: DecisaoNaTela[]; N: number; H: number; ms: number }
+/** o que o Worker roda para 'analisar': a partida do humano (lugar 0) pela mesma mensagem do 'jogar'
+ *  {Dv, Ops, seed, T, vida, nomes, esc} + {N, H, maxOps, Nmin}. Progresso: ('refazer', 0) e depois ('analise', 0..1),
+ *  que anda a cada amostra (uma decisão leva segundos); no fim de cada decisão vem junto a DecisaoNaTela pronta. */
+export function analisarParaTela(d: any, pg: (fase: string, p: number, decisao?: DecisaoNaTela) => void = () => {}): AnaliseNaTela {
+  const t0 = Date.now(), N = d.N ?? 20, H = d.H ?? 2;
+  const Ds = [d.Dv, ...d.Ops], cfg = { log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes, eu: 0 };
+  pg('refazer', 0);
+  const caps = capturar(Ds, d.seed, d.esc || [], cfg);
+  const rnd = rngDe((d.semente ?? d.seed ^ 0x51ED) >>> 0), total = Math.max(1, caps.length);
+  pg('analise', 0);
+  const decisoes = caps.map((c, i) => {
+    const r = analisarDecisao(c, cfg, { N, H, maxOps: d.maxOps, Nmin: d.Nmin, passo: (a, n) => pg('analise', (i + a / n) / total) }, rnd);
+    const v = classificar(r);
+    const pronta = { ...r, classe: v.classe, perda: v.perda, motivo: v.motivo, melhor: r.ops.indexOf(v.melhor) };
+    pg('analise', (i + 1) / total, pronta);                         // a nota sai assim que fica pronta (a tela vai mostrando)
+    return pronta;
+  });
+  return { decisoes, N, H, ms: Date.now() - t0 };
 }
 
 // ---------- 6. classificação (como no xadrez) e o motivo em português ----------
@@ -181,21 +280,25 @@ export function classeDaPerda(perda: number): Classe {
   return 'grave';
 }
 
-/** o veredito de uma decisão: compara a nota média da sua opção com a da melhor (empate: a vida média desempata) */
+/** abaixo disto (pontos) duas notas contam como iguais mesmo sem ruído medido */
+export const EMPATE_MIN = 0.5;
+const ptsTxt = (x: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+/** o veredito de uma decisão: compara a nota média da sua opção com a da melhor (empate: a vida média desempata).
+ *  Inconclusivo só com uma opção real ou com todas as notas empatadas dentro do ruído (e abaixo de LIMIARES.boa). */
 export function classificar(d: DecisaoAnalisada): Veredito {
   const sua = d.ops.find(o => o.humano) || d.ops[0];
   const melhor = d.ops.reduce((a, b) => (b.nota > a.nota || (b.nota === a.nota && b.vidaMedia > a.vidaMedia + 1e-9) ? b : a), sua);
   const N = sua.n, ia = d.ops.find(o => o.ia && !o.humano);
-  if (d.ops.length < 2) return { classe: 'inconclusivo', perda: 0, melhor, sua, motivo: 'Só havia uma jogada que contava aqui.' };
-  if (d.ops.every(o => o.nota === sua.nota)) {
-    const tudo = sua.nota === 1 ? 'você venceu em todas' : sua.nota === 0 ? 'você perdeu em todas' : `nota ${notaTxt(sua)} em todas`;
-    return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Nenhuma opção mudou a posição nas ${N} simulações (${tudo}).` };
-  }
+  const voce = `Você jogou "${sua.rotulo}" (nota ${notaTxt(sua)}).`;
+  const daIA = ia ? ` A IA jogaria "${ia.rotulo}"${ia === melhor ? '' : ` (nota ${notaTxt(ia)})`}.` : sua.ia ? ' A IA jogaria o mesmo.' : '';
+  if (d.mana) return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Você gerou mana ("${sua.rotulo}"): isso não conta como decisão; o que conta é o que você fez com ela.` };
+  if (d.ops.length < 2 || !N) return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Só havia uma jogada que contava aqui: "${sua.rotulo}".` };
+  const notas = d.ops.map(o => o.nota * 100), espalho = Math.max(...notas) - Math.min(...notas);
+  if (espalho < Math.max(EMPATE_MIN, d.ruido ?? 0) && espalho < LIMIARES.boa)
+    return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `${voce} As ${d.ops.length} opções ficaram empatadas dentro do ruído das ${N} simulações (±${ptsTxt(Math.max(EMPATE_MIN, d.ruido ?? 0))} pontos).` };
   const perda = Math.round((melhor.nota - sua.nota) * 1000) / 10, classe = classeDaPerda(perda);
-  let motivo: string;
-  if (classe === 'melhor') motivo = `"${sua.rotulo}" foi a jogada que deixou a melhor posição: nota ${notaTxt(sua)} de 100 (média de ${N} simulações).`;
-  else motivo = `"${melhor.rotulo}" deixava a posição com nota ${notaTxt(melhor)} de 100; "${sua.rotulo}", ${notaTxt(sua)} (${perda.toLocaleString('pt-BR')} pontos a menos).`;
-  if (ia && ia !== melhor && classe !== 'melhor') motivo += ` A IA jogaria "${ia.rotulo}" (${notaTxt(ia)}).`;
-  else if (ia && ia === melhor && classe !== 'melhor') motivo += ' É o que a IA jogaria.';
+  const motivo = classe === 'melhor'
+    ? `Você jogou "${sua.rotulo}" (nota ${notaTxt(sua)}), a melhor jogada (${N} simulações).` + daIA
+    : `${voce} Melhor: "${melhor.rotulo}" (nota ${notaTxt(melhor)}, +${ptsTxt(perda)} pontos).` + (ia === melhor ? ' É o que a IA jogaria.' : daIA);
   return { classe, perda: Math.max(0, perda), melhor, sua, motivo };
 }

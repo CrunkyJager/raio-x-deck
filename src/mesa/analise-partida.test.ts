@@ -135,7 +135,7 @@ describe('T09 pedaço 2: Monte Carlo', () => {
 });
 
 // ---------- pedaço 3: classificação ----------
-import { classificar, classeDaPerda, LIMIARES } from './analise-partida';
+import { classificar, classeDaPerda, LIMIARES, rotuloAtaque } from './analise-partida';
 const op = (rotulo: string, vit: number, extra: any = {}) => ({ rotulo, humano: false, ia: false, n: 20, nota: vit / 20, vitorias: vit, pct: vit / 20, vidaMedia: 10, rodadaMedia: 8, vencDe: [], ...extra });
 const dec = (ops: any[]) => ({ n: 0, t: 1, tipo: 'prioridade', ops });
 describe('T09 pedaço 3: classificação', () => {
@@ -149,21 +149,30 @@ describe('T09 pedaço 3: classificação', () => {
   });
   it('a sua foi a melhor', () => {
     const v = classificar(dec([op('Passar', 9, { humano: true }), op('Conjurar Bear', 5, { ia: true })]));
-    expect(v.classe).toBe('melhor'); expect(v.perda).toBe(0); expect(v.motivo).toContain('"Passar" foi a jogada que deixou a melhor posição: nota 45 de 100');
+    expect(v.classe).toBe('melhor'); expect(v.perda).toBe(0);
+    expect(v.motivo).toBe('Você jogou "Passar" (nota 45), a melhor jogada (20 simulações). A IA jogaria "Conjurar Bear" (nota 25).');
   });
-  it('erro grave, com o que a IA jogaria', () => {
+  it('erro grave: diz o que você jogou, a melhor e o que a IA jogaria', () => {
     const v = classificar(dec([op('Passar', 2, { humano: true }), op('Conjurar Bear', 8), op('Baixar Forest', 4, { ia: true })]));
     expect(v.classe).toBe('grave'); expect(v.perda).toBe(30); expect(v.melhor.rotulo).toBe('Conjurar Bear');
-    expect(v.motivo).toContain('"Conjurar Bear" deixava a posição com nota 40 de 100'); expect(v.motivo).toContain('30 pontos a menos'); expect(v.motivo).toContain('A IA jogaria "Baixar Forest" (20)');
+    expect(v.motivo).toBe('Você jogou "Passar" (nota 10). Melhor: "Conjurar Bear" (nota 40, +30 pontos). A IA jogaria "Baixar Forest" (nota 20).');
   });
   it('imprecisão quando a melhor é a da IA', () => {
     const v = classificar(dec([op('Passar', 10, { humano: true }), op('Conjurar Bear', 11, { ia: true })]));
     expect(v.classe).toBe('imprecisao'); expect(v.motivo).toContain('É o que a IA jogaria.');
   });
-  it('inconclusivo: todas iguais ou só uma opção', () => {
-    expect(classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)])).classe).toBe('inconclusivo');
-    expect(classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)])).motivo).toContain('você perdeu em todas');
+  it('inconclusivo: só uma opção, ou empate dentro do ruído; perder em todas não é inconclusivo', () => {
     expect(classificar(dec([op('Passar', 20, { humano: true })])).classe).toBe('inconclusivo');
+    const igual = classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)]));
+    expect(igual.classe).toBe('inconclusivo'); expect(igual.motivo).not.toContain('perdeu em todas');
+    const ruido = (r: number) => classificar({ ...dec([op('Passar', 10, { humano: true }), op('Conjurar Bear', 10, { nota: 0.52 })]), ruido: r }).classe;
+    expect(ruido(2.5)).toBe('inconclusivo');                         // 2 pontos de diferença, ruído ±2,5
+    expect(ruido(1)).toBe('boa');                                    // a mesma diferença, medida com folga
+    expect(classificar({ ...dec([op('Passar', 2, { humano: true }), op('Conjurar Bear', 8)]), ruido: 40 }).classe).toBe('grave');   // ruído não esconde erro
+  });
+  it('rótulo do ataque com os nomes', () => {
+    expect(rotuloAtaque([{ quem: 'Grizzly Bears', alvo: 'Oponente' }, { quem: 'Llanowar Elves', alvo: 'Oponente' }, null])).toBe('Atacar Oponente com Grizzly Bears e Llanowar Elves');
+    expect(rotuloAtaque([null])).toBe('Não atacar');
   });
 });
 
@@ -199,4 +208,37 @@ describe('T09 pedaço 3b: nota da posição', () => {
     const d = analisarDecisao(c, { ...CFG, T: 50 }, { N: 2, maxOps: 2, H: 1 }, rngDe(9));
     for (const o of d.ops) expect(o.rodadaMedia).toBeLessThanOrEqual(c.rel.rodada + 2);
   }, 120000);
+});
+
+// ---------- pedaço 4: o pedido do Worker ----------
+import { analisarParaTela } from './analise-partida';
+describe('T09 pedaço 4: analisar no Worker', () => {
+  it('mesma mensagem do jogar; progresso só sobe e chega a 1; veredito em cada decisão', () => {
+    const Ds = [deckVerde('Você'), deckVerde('Oponente')];
+    const { esc } = jogaHumano(Ds, 5);
+    const msg = { Dv: Ds[0], Ops: [Ds[1]], seed: 5, T: CFG.T, vida: CFG.vida, nomes: CFG.nomes, esc, N: 2, H: 1, maxOps: 2 };
+    const prog: any[] = [];
+    const r = analisarParaTela(JSON.parse(JSON.stringify(msg)), (f, p, d) => prog.push(d ? [f, p, d] : [f, p]));
+    expect(prog[0]).toEqual(['refazer', 0]);
+    const ps = prog.filter(x => x[0] === 'analise').map(x => x[1]);
+    expect(ps).toEqual([...ps].sort((a, b) => a - b));
+    expect(ps[ps.length - 1]).toBeCloseTo(1, 9);
+    const saidas = prog.filter((x: any) => x[2]).map((x: any) => x[2]);
+    expect(saidas).toEqual(r.decisoes);                              // cada decisão sai assim que fica pronta
+    expect(r.decisoes.length).toBe(capturar(Ds, 5, esc, { ...CFG, eu: 0 }).length);
+    for (const d of r.decisoes) { expect(d.ops[d.melhor]).toBeTruthy(); expect(typeof d.motivo).toBe('string'); }
+    expect(JSON.parse(JSON.stringify(r))).toEqual(r);                 // passa pelo postMessage sem perder nada
+    expect(analisarParaTela(JSON.parse(JSON.stringify(msg))).decisoes).toEqual(r.decisoes);
+  }, 240000);
+  it('N adaptativo para entre Nmin e N; H=1 no fim da partida', () => {
+    const Ds = [deckVerde('Você'), deckVerde('Oponente')];
+    const { esc } = jogaHumano(Ds, 5);
+    const caps = capturar(Ds, 5, esc, { ...CFG, eu: 0 });
+    const c = caps.find(x => opcoesDe(x, 0, 3).length >= 2)!;
+    const d = analisarDecisao(c, CFG, { N: 12, Nmin: 4, maxOps: 3 }, rngDe(9));
+    expect(d.ops[0].n).toBeGreaterThanOrEqual(4); expect(d.ops[0].n).toBeLessThanOrEqual(12);
+    expect(new Set(d.ops.map(o => o.n)).size).toBe(1);
+    expect(analisarDecisao(c, CFG, { N: 2, H: 2, Hfim: { desde: 0, H: 1 }, maxOps: 2 }, rngDe(9)).H).toBe(1);
+    expect(analisarDecisao(c, CFG, { N: 2, H: 2, Hfim: { desde: 99, H: 1 }, maxOps: 2 }, rngDe(9)).H).toBe(2);
+  }, 240000);
 });

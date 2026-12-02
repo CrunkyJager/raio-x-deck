@@ -49,11 +49,11 @@ function achar(nome: string): any[] | null {
 const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, cmd2: D.cmd2 || null, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
 
 // ---------- motor no Worker ----------
-let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number) => void }>();
-function roda(tipo: string, msg: any, prog?: (f: string, p: number) => void): Promise<any> {
+let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number, extra?: any) => void }>();
+function roda(tipo: string, msg: any, prog?: (f: string, p: number, extra?: any) => void): Promise<any> {
   if (!WK) {
     WK = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
+    WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p, e.data.prog); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
     WK.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor parou')); WP.delete(id); } WK = null; };
   }
   const id = ++WID; return new Promise((res, rej) => { WP.set(id, { res, rej, prog }); WK!.postMessage(Object.assign({ id, tipo }, msg)); });

@@ -1,6 +1,7 @@
 // ferramentas/analisa.mjs — T09: análise da partida no node. Joga uma partida da Mesa ao vivo com os 4 decks de
-// exemplo e um "humano" de mentira (responde sempre a 2ª opção da tela; ataca com tudo no 1º alvo) e analisa cada
+// exemplo e um "humano" de mentira (responde sempre a 2ª opção da tela, sem contar gerar mana; ataca com tudo no 1º alvo) e analisa cada
 // decisão dele por Monte Carlo (src/mesa/analise-partida.ts). Pesado: rode por raiox-pesado.
+// Pedaço 4: N é o máximo (N adaptativo a partir de NMIN), H=1 no fim (HFIM).
 // Uso: raiox-pesado node ferramentas/analisa.mjs [semente] [N amostras por opção = 20] [máx. decisões = todas] [H rodadas = 2]
 import { createServer } from 'vite';
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ try {
   // 1. a partida do "humano"
   const S = novaSessao(Ds, seed, { ...cfg, humano: { k: 0, esc: [] } }), esc = []; let fim;
   for (;;) { try { fim = S.rodar(); break; } catch (x) { if (!x.raioxPergunta) throw x; const q = x.raioxPergunta;
-    esc.push(q.tipo === 'mulligan' ? 0 : q.tipo === 'lanca' ? (q.ops[1] ? q.ops[1].v : q.ops[0] ? q.ops[0].v : -1) : q.tipo === 'ataque' ? { alvo: q.alvos[0].v, at: q.ops.map(o => o.v) } : q.ops && q.ops[0] ? q.ops[0].v : 0);
+    esc.push(q.tipo === 'mulligan' ? 0 : q.tipo === 'lanca' ? ((l) => (l[1] ? l[1].v : l[0] ? l[0].v : -1))(q.ops.filter(o => o.a !== 'mana')) : q.tipo === 'ataque' ? { alvo: q.alvos[0].v, at: q.ops.map(o => o.v) } : q.ops && q.ops[0] ? q.ops[0].v : 0);
     S.continua(esc.slice(), q.nq); } }
   console.log(`partida ${seed}: venc ${cfg.nomes[fim.venc]} rodada ${fim.turno} · ${esc.length} respostas do humano`);
   // 2. a análise
@@ -33,12 +34,13 @@ try {
   const lista = maxD ? caps.slice(0, maxD) : caps;
   const { rngDe } = await srv.ssrLoadModule('/src/mesa/simulada.ts');
   const rnd = rngDe((seed ^ 0x51ED) >>> 0);
-  t = Date.now(); let nOps = 0;
+  t = Date.now(); let nOps = 0, nAm = 0; const classes = {};
   for (const c of lista) {
-    const t1 = Date.now(), d = A.analisarDecisao(c, cfg, { N, H }, rnd); nOps += d.ops.length;
-    const v = A.classificar(d);
-    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms) [${A.NOME_CLASSE[v.classe]}]: ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.nota * 100)}`).join(' | ') + `\n    ${v.motivo}`);
+    const t1 = Date.now(), d = A.analisarDecisao(c, cfg, { N, H }, rnd); nOps += d.ops.length; nAm += d.ops.length * (d.ops[0] ? d.ops[0].n : 0);
+    const v = A.classificar(d); classes[A.NOME_CLASSE[v.classe]] = (classes[A.NOME_CLASSE[v.classe]] || 0) + 1;
+    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms, n=${d.ops[0] ? d.ops[0].n : 0}, H=${d.H}, ±${d.ruido}) [${A.NOME_CLASSE[v.classe]}]: ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.nota * 100)}`).join(' | ') + `\n    ${v.motivo}`);
   }
   const ms = Date.now() - t;
-  console.log(`análise (H=${H}): ${lista.length} decisões em ${(ms / 1000).toFixed(1)} s, ${(ms / Math.max(1, lista.length)).toFixed(0)} ms por decisão; ${nOps} opções × ${N} amostras = ${nOps * N} partidas em ${ms} ms (${(ms / Math.max(1, nOps * N)).toFixed(1)} ms por partida)`);
+  console.log(`análise (H=${H}): ${lista.length} decisões em ${(ms / 1000).toFixed(1)} s, ${(ms / Math.max(1, lista.length)).toFixed(0)} ms por decisão; ${nOps} opções, ${nAm} partidas (N máx. ${N}) em ${ms} ms (${(ms / Math.max(1, nAm)).toFixed(1)} ms por partida)`);
+  console.log('classes: ' + Object.entries(classes).map(([k, v]) => `${v} ${k}`).join(', '));
 } finally { await srv.close(); }
