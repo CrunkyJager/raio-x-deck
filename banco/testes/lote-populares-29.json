@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-29",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 29",
+ "casos": [
+  {
+   "carta": "Resculpt",
+   "situacao": "mira criatura de oponente",
+   "espera": "exila; ele cria Elemental 4/4 azul e vermelho"
+  },
+  {
+   "carta": "Desperate Ritual",
+   "situacao": "conjurada",
+   "espera": "RRR"
+  },
+  {
+   "carta": "Cut a Deal",
+   "situacao": "3 oponentes",
+   "espera": "cada um compra 1; você compra 3"
+  },
+  {
+   "carta": "Solve the Equation",
+   "situacao": "conjurada",
+   "espera": "instantânea/feitiço para a mão"
+  },
+  {
+   "carta": "Approach of the Second Sun",
+   "situacao": "primeira vez",
+   "espera": "vai 7ª do topo e você ganha 7"
+  },
+  {
+   "carta": "Fountainport",
+   "situacao": "paga {4} e vira",
+   "espera": "Treasure"
+  },
+  {
+   "carta": "Sejiri Shelter",
+   "situacao": "mira sua criatura e escolhe preto",
+   "espera": "proteção contra preto no turno"
+  },
+  {
+   "carta": "All Is Dust",
+   "situacao": "conjurada",
+   "espera": "cada jogador sacrifica as permanentes coloridas"
+  },
+  {
+   "carta": "Crashing Drawbridge",
+   "situacao": "vira",
+   "espera": "suas criaturas ganham pressa"
+  },
+  {
+   "carta": "Agadeem's Awakening",
+   "situacao": "X=3",
+   "espera": "volta criaturas de vm ≤3 (vm diferentes) do cemitério"
+  }
+ ]
+}

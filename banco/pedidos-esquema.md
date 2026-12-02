@@ -545,3 +545,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Vesuva | "You may have this land enter tapped as a copy of any land" | MOTOR: clone na subst de entrar com `virada: true` | |
 | Archway of Innovation | "The next spell you cast this turn has improvise" | efeitoTemporario `proximaMagica` com kw `improvisar` | |
 | Demonic Consultation | "Choose a card name … reveal cards from the top … until you reveal a card with the chosen name" | escolher `o: 'nome'` + cavar `ateAchar: {nome: 'escolhido'}` com resto no exílio | |
+| Desperate Ritual | "Splice onto Arcane {1}{R}" | kw `unir` com custo e `sub` alvo (702.47: soma os efeitos desta à mágica Arcana conjurada) | |
+| Approach of the Second Sun | "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game" | cond `conjurouNome: {de: 'partida', min: 1}` (outra mágica de mesmo nome conjurada na partida) + `conjuradaCom: 'mao'` | |
+| Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
