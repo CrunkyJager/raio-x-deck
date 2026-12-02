@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.116.0 — 02/12/2026 · T65 lotes 55–57: mais 30 cartas populares
+Testes: Vitest 898/1 · check 0 erros · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote: 0 erros.
+- Lote 55: no banco 10 · motor joga 8. Lote 56: 10 · 5 (Orim's Chant e outra travam no motor, escritas certas no esquema). Lote 57: 10 · 7.
+- Total refeito pelo adepto contando no próprio banco (a linha estava parada desde o lote 50). **T65 até aqui: no banco 570 · motor joga 422.**
+
 ## v0.115.0 — 02/12/2026 · Mesa: cartas do campo maiores, mão menor; T65 lotes 52–54
 Testes: check 0 erros · Vitest 898/1 · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote: 0 erros · print da Mesa ao vivo em tela cheia (1600×900) conferido.
 - Pedido do Felipe: o campo estava pequeno perto da mão. Mão menor (cerca de 25% menor; no mouse cresce até o tamanho que já crescia antes). Criaturas no campo 58 → 80 px, outras permanentes 44 → 62 px, terrenos 46 → 58 px.
