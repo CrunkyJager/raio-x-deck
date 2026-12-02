@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-121",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 121",
+ "casos": [
+  {
+   "carta": "Thunderous Velocipede",
+   "situacao": "entra outra criatura sua de VM 3",
+   "espera": "um marcador +1/+1 a mais"
+  },
+  {
+   "carta": "Thunderous Velocipede",
+   "situacao": "entra outra criatura sua de VM 6",
+   "espera": "três marcadores +1/+1 a mais"
+  },
+  {
+   "carta": "The Lonely Mountain",
+   "situacao": "entra sem Equipamento",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "The Lonely Mountain",
+   "situacao": "{4}{R}, {T} com 2 Equipamentos",
+   "espera": "custa {2}{R}; ficha Anão 2/2"
+  },
+  {
+   "carta": "Vivien, Monsters' Advocate",
+   "situacao": "criatura no topo do grimório",
+   "espera": "pode conjurá-la"
+  },
+  {
+   "carta": "Vivien, Monsters' Advocate",
+   "situacao": "−2 e conjura criatura de VM 5",
+   "espera": "busca criatura de VM ≤ 4 para o campo"
+  },
+  {
+   "carta": "Five Hundred Year Diary",
+   "situacao": "{T} com 3 Pistas",
+   "espera": "{U}{U}{U}"
+  },
+  {
+   "carta": "Sinister Monolith",
+   "situacao": "início do seu combate",
+   "espera": "cada oponente perde 1 e você ganha 1"
+  },
+  {
+   "carta": "Jace, Mirror Mage",
+   "situacao": "conjurado com chute",
+   "espera": "ficha cópia de Jace"
+  },
+  {
+   "carta": "Bespoke Battlewagon",
+   "situacao": "{T}, pagar {E}{E}{E}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Reaper's Scythe",
+   "situacao": "2 marcadores de alma",
+   "espera": "equipada +2/+2"
+  }
+ ]
+}
