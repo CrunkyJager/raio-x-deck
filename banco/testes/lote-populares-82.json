@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-82",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 82",
+ "casos": [
+  {
+   "carta": "Ascend from Avernus",
+   "situacao": "X=3, cemitério com criatura vm 2 e vm 5",
+   "espera": "volta só a de vm 2"
+  },
+  {
+   "carta": "Cunning Rhetoric",
+   "situacao": "oponente ataca você",
+   "espera": "exila o topo dele; você pode jogar com mana de qualquer cor"
+  },
+  {
+   "carta": "Leechridden Swamp",
+   "situacao": "duas permanentes pretas, B e virar",
+   "espera": "cada oponente perde 1"
+  },
+  {
+   "carta": "Mind's Dilation",
+   "situacao": "primeira mágica do oponente no turno",
+   "espera": "ele exila o topo; não-terreno você conjura de graça"
+  },
+  {
+   "carta": "Twinferno",
+   "situacao": "modo 1 e depois uma instantânea",
+   "espera": "copia a instantânea"
+  },
+  {
+   "carta": "Fated Firepower",
+   "situacao": "X=2, criatura sua causa 3 ao oponente",
+   "espera": "causa 5"
+  },
+  {
+   "carta": "Estrid's Invocation",
+   "situacao": "com outro encantamento seu",
+   "espera": "entra como cópia dele"
+  },
+  {
+   "carta": "Tyvar, Jubilant Brawler",
+   "situacao": "−2 com criatura vm 2 moída",
+   "espera": "mói 3 e pode devolver ao campo"
+  },
+  {
+   "carta": "Mistveil Plains",
+   "situacao": "duas permanentes brancas, W e virar",
+   "espera": "carta do cemitério vai ao fundo"
+  },
+  {
+   "carta": "Emeria's Call",
+   "situacao": "conjurada",
+   "espera": "dois Anjos 4/4 voar; não-Anjos indestrutíveis até seu próximo turno"
+  }
+ ]
+}
