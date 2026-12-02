@@ -13,6 +13,16 @@
    "carta": "Thassa's Oracle",
    "situacao": "entra com devoção a azul 2 e 10 cartas no grimório",
    "espera": "olha as 2 do topo, deixa até 1 no topo e o resto no fundo; não vence"
+  },
+  {
+   "carta": "Edgar Markov",
+   "situacao": "Edgar na zona de comando, você conjura um Vampiro; depois, com Edgar e mais 2 Vampiros no campo, ataca com Edgar",
+   "espera": "cria 1 ficha 1/1 preta de Vampiro ao conjurar; ao atacar, cada Vampiro seu (Edgar e a ficha inclusos) recebe 1 marcador +1/+1"
+  },
+  {
+   "carta": "Dockside Extortionist",
+   "situacao": "entra com os oponentes controlando 3 artefatos e 2 encantamentos, sendo um deles artefato e encantamento ao mesmo tempo",
+   "espera": "cria 4 Tesouros (cada permanente conta uma vez)"
   }
  ]
 }
