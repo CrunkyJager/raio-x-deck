@@ -1,0 +1,1 @@
+{"v":2,"n":"Gut Shot","id":"9afb3b6e-4909-4efa-aa79-81c0229411c9","oracleHash":"444e3ced","custo":{"p":["R/P"]},"vm":1,"ci":"R","cores":"R","tipos":["Instant"],"alvos":[{"f":"qualquerAlvo"}],"fx":[{"op":"dano","em":{"alvo":0},"qtd":1}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-72.json"}}

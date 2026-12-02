@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-72",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 72",
+ "casos": [
+  {
+   "carta": "Imposter Mech",
+   "situacao": "oponente com criatura grande",
+   "espera": "entra como cópia dela"
+  },
+  {
+   "carta": "Ondu Inversion",
+   "situacao": "campo cheio",
+   "espera": "destrói tudo que não é terreno"
+  },
+  {
+   "carta": "Combat Research",
+   "situacao": "encanta comandante lendário",
+   "espera": "+1/+1, resguardo {1}, compra ao causar dano de combate"
+  },
+  {
+   "carta": "Bloodline Bidding",
+   "situacao": "3 Vampiros no cemitério",
+   "espera": "voltam ao campo"
+  },
+  {
+   "carta": "Eureka Moment",
+   "situacao": "terreno na mão",
+   "espera": "compra 2 e põe terreno"
+  },
+  {
+   "carta": "Flare of Cultivation",
+   "situacao": "sacrifica criatura verde",
+   "espera": "1 básico no campo virado, 1 na mão"
+  },
+  {
+   "carta": "Gut Shot",
+   "situacao": "criatura 1/1",
+   "espera": "morre"
+  },
+  {
+   "carta": "Season of Weaving",
+   "situacao": "5 pontos",
+   "espera": "devolve as permanentes e copia uma sua"
+  },
+  {
+   "carta": "Doom Blade",
+   "situacao": "criatura não preta",
+   "espera": "destruída"
+  },
+  {
+   "carta": "Jaya's Immolating Inferno",
+   "situacao": "X=3 com comandante lendário",
+   "espera": "3 de dano em até 3 alvos"
+  }
+ ]
+}
