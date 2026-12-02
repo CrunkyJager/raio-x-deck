@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-98",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 98",
+ "casos": [
+  {
+   "carta": "Samut, Hazoret's Champion",
+   "situacao": "entra uma criatura sua",
+   "espera": "ela tem pressa"
+  },
+  {
+   "carta": "Axgard Armory",
+   "situacao": "{1}{R}{R}{W},{T}, sacrifica",
+   "espera": "busca uma Aura e um Equipamento para a mão"
+  },
+  {
+   "carta": "Teferi, Temporal Archmage",
+   "situacao": "−1 com 4 terrenos virados",
+   "espera": "desvira os 4"
+  },
+  {
+   "carta": "The Legend of Roku",
+   "situacao": "capítulo I",
+   "espera": "exila 3 do topo; pode jogá-las até o fim do seu próximo turno"
+  },
+  {
+   "carta": "Maelstrom Pulse",
+   "situacao": "alvo um artefato do oponente",
+   "espera": "destrói o artefato"
+  },
+  {
+   "carta": "Boomerang Basics",
+   "situacao": "alvo um permanente seu",
+   "espera": "volta à mão e você compra 1"
+  },
+  {
+   "carta": "Steel of the Godhead",
+   "situacao": "em criatura azul",
+   "espera": "+1/+1 e não pode ser bloqueada"
+  },
+  {
+   "carta": "Ramunap Ruins",
+   "situacao": "{2}{R}{R},{T}, sacrifica um Deserto",
+   "espera": "2 de dano em cada oponente"
+  },
+  {
+   "carta": "Lumbering Worldwagon",
+   "situacao": "entra com 5 terrenos",
+   "espera": "busca um básico virado; poder 6"
+  },
+  {
+   "carta": "Encroaching Mycosynth",
+   "situacao": "você tem uma criatura",
+   "espera": "ela também é artefato"
+  }
+ ]
+}
