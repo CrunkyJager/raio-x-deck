@@ -369,6 +369,7 @@ async function avancaEu() {
   const eu = G.eu !== undefined ? G.eu : S.x1eu;
   const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
+  J.partida = { msg: G.msg, esc: G.esc.slice(), eu };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
   abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
 }
 async function mostraPassos(ps: any[]) {

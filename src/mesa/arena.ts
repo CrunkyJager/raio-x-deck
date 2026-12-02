@@ -11,6 +11,7 @@
 import { M } from '../motor/index';
 import { criarNarrador, indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { criarPerguntas } from './perguntas';
+import { contarRodada, vencedorDe } from './rodada';
 import { bancoProprio } from '../dados/cartas';
 import COB from './cobertura.json';
 
@@ -117,14 +118,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     const st = e.jogs.map(() => ({ viu: new Set<number>(), lanc: {} as Record<number, number>, cmdT: 0, terrT3: 0, terrT5: 0, mortoT: 0 }));
     const terr = (j: number) => { let c = 0; for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && M.temTipo(e, o, 'Land')) c++; } return c; };
     const nota = () => {
-      if (e.turno.n !== s.ultTurno && e.turno.passo !== 'mulligan') {
-        const pos = (e.turno.ativo - e.turno.primeiro + n) % n;
-        if (pos <= s.ultAtivo || s.ultAtivo < 0) {
-          if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
-          s.rodada++;
-        }
-        s.ultAtivo = pos; s.ultTurno = e.turno.n;
-      }
+      contarRodada(s, e, n, () => { if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j); });
       for (let j = 0; j < n; j++) {
         const J = e.jogs[j], est = st[j];
         for (const id of J.zonas.mao) { const i = indiceDe(s, e.objs[id]); if (i >= 0) est.viu.add(i); }
@@ -155,8 +149,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     } finally { M.ouvir(e, null); }
     if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
-    if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
-    else { const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'tempo'; }
+    { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
     return { venc, fim: fimTipo, turno: s.rodada, ordem, motor: 'novo',
       P: e.jogs.map((J: any, j: number) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, mortoT: st[j].mortoT || undefined, quem: J.saiu && quem[j] && (J.vida <= 0 || J.zonas.grimorio.length) ? quem[j] : undefined,   // grimório vazio com vida: ninguém derrubou
@@ -171,19 +164,22 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
         narrador.despeja();
         if (s.rodada > TMAX) break;
         const p = e.perg;
-        const k = humanos.includes(p.j) ? (s.daVez = p.j, perguntas.humano(p)) : agente(e, p);
+        let k: number;
+        if (humanos.includes(p.j)) {
+          s.daVez = p.j;
+          const antes = perguntas.usadas();
+          k = perguntas.humano(p);
+          // T09: a análise da partida clona o estado aqui (antes da resposta); n = a resposta da tela que decidiu (-1 = automática)
+          if (cfg.aoHumano) cfg.aoHumano(e, p, k, perguntas.usadas() > antes ? antes : -1, { rodada: s.rodada, ultAtivo: s.ultAtivo, ultTurno: s.ultTurno });
+        } else k = agente(e, p);
         M.responder(e, k);
       }
       narrador.despeja();
     } finally { M.ouvir(e, null); }
-    if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
-    else {
-      const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida);
-      venc = v.length ? v[0].i : -1; fimTipo = 'tempo';
-    }
+    { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
     narrador.diz(venc, 'fim', fimTipo === 'tempo' ? `Acabou o tempo (${TMAX} rodadas): ${nomeDoJogador(s, venc)} na frente` : `${nomeDoJogador(s, venc)} vence a mesa na rodada ${s.rodada}`);
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
-    return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {} })), log: s.log, quadros: s.quadros, lacs, motor: 'novo' };
+    return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {} })), log: s.log, quadros: s.quadros, lacs, motor: 'novo', ...(hu ? { decisoes: perguntas.registro } : {}) };
   }
   return { rodar, continua: perguntas.continua };
 }

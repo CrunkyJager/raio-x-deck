@@ -1,6 +1,7 @@
 // src/mesa/narrador.ts — T63 pedaço 3: o registro da Mesa ao vivo (saiu da novaSessao da arena.ts). Tira a foto do
 // estado (o quadro que a tela desenha), compara antes × depois e vira lances (log); o ouvinte liga isso ao motor.
 import { M, type Ouvinte } from '../motor/index';
+import { contarRodada } from './rodada';
 
 /** o que a sessão divide entre narrador, perguntas e laço (o que muda durante a partida fica aqui, não em variável solta) */
 export interface Sessao {
@@ -163,12 +164,7 @@ export function criarNarrador(s: Sessao) {
     const B = snap();
     if (ult) for (const f of fatos(ult, B)) diz(f.k, f.tp, f.txt, f.c, f.a);
     ult = B;
-    if (e.turno.n !== s.ultTurno && e.turno.passo !== 'mulligan') {
-      const pos = (e.turno.ativo - e.turno.primeiro + n) % n;               // rodada = volta na mesa a partir de quem começou
-      if (pos <= s.ultAtivo || s.ultAtivo < 0) s.rodada++;
-      s.ultAtivo = pos; s.ultTurno = e.turno.n;
-      diz(e.turno.ativo, 'turno', `Turno ${s.rodada} de ${nomeJ(e.turno.ativo)}`);
-    }
+    if (contarRodada(s, e, n)) diz(e.turno.ativo, 'turno', `Turno ${s.rodada} de ${nomeJ(e.turno.ativo)}`);   // rodada = volta na mesa a partir de quem começou
   }
 
   // ---------- ganchos no motor: o log de texto (conjura, ativa, gatilho, combate) e cada efeito que resolve ----------
