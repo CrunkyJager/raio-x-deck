@@ -205,7 +205,7 @@ M.PROC.atacar = (e, P, ask) => {
   e.turno.ataques = (e.turno.ataques || []).concat(C.atk.map(r => ({ id: r.id, ts: r.ts, j: a, def: r.def, jog: r.alvo.jog })));
   for (const r of C.atk) M.evento(e, { ev: 'ataca', id: r.id, def: r.def });          // 508.3a
   if (C.atk.length) M.evento(e, { ev: 'atacantesDeclarados', j: a, n: C.atk.length });
-  for (const d of [...new Set(C.atk.filter(r => r.alvo.jog !== undefined).map(r => r.alvo.jog))]) M.evento(e, { ev: 'atacaJogador', j: a, jog: d });   // "whenever a player attacks one of your opponents" (Breena): um por jogador atacado (não planeswalker)
+  for (const d of new Set([...C.atk.filter(r => r.alvo.jog !== undefined).map(r => r.alvo.jog), ...C.atk.map(r => defDe(e, r.alvo))])) M.evento(e, { ev: 'atacaJogador', j: a, jog: d, ...(C.atk.some(r => r.alvo.jog === d) ? {} : { soPw: true }) });   // "whenever a player attacks one of your opponents" (Breena): um por jogador atacado; soPw: só um planeswalker dele foi atacado ("attacks you and/or planeswalkers you control", Cunning Rhetoric: defensor 'voceOuPw')
   if (C.atk.length) M.log(e, e.jogs[a].nome, 'ataca com', C.atk.map(r => e.objs[r.id].n + '→' + (r.alvo.jog !== undefined ? e.jogs[r.alvo.jog].nome : e.objs[r.alvo.o].n)).join(', '));
 };
 

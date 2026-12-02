@@ -524,10 +524,13 @@
        "type": "boolean"
       },
       {
-       "const": "oponente"
+       "enum": [
+        "oponente",
+        "maisVida"
+       ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger)"
+     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne)"
     },
     "equipada": {
      "type": "boolean",
@@ -566,6 +569,10 @@
     "lembrada": {
      "type": "boolean",
      "description": "objeto lembrado pelo efeito"
+    },
+    "doLote": {
+     "type": "boolean",
+     "description": "um dos objetos do lote do gatilho de grupo (\"for each of them\": Kambal, Profiteering Mayor)"
     },
     "encantada": {
      "type": "boolean",
@@ -2334,6 +2341,7 @@
       "parceiroCom",
       "escolhaAntecedente",
       "mentor",
+      "destronar",
       "proeza",
       "tripular",
       "selar",
@@ -2549,6 +2557,7 @@
       "completaMasmorra",
       "sala",
       "tomaIniciativa",
+      "procura",
       "nivel",
       "monstruosa",
       "portador",
@@ -2606,6 +2615,14 @@
     "aJogadorOuPw": {
      "type": "boolean",
      "description": "o dano é a um jogador ou planeswalker (Neheb)"
+    },
+    "defensor": {
+     "enum": [
+      "voce",
+      "voceOuPw",
+      "encantado"
+     ],
+     "description": "no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence)"
     },
     "aOponente": {
      "type": "boolean",

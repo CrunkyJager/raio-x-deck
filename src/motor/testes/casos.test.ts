@@ -9114,6 +9114,65 @@ caso('603.7c', "Twinferno: a próxima instantânea ou feitiço que você conjura
   e.turno.n++; M.fimAtrasados(e); igual(e.atras!.length, 0, 'acabou com o turno');
 });
 
+// ---------- T17 pedaço 4: gatilhos de evento com LKI, atacado, busca, dethrone ----------
+caso('603.10a', "The Ozolith: criatura sua sai com marcadores → eles vão para o Ozolith (LKI do objeto do evento); sem marcadores, não dispara", () => {
+  ok(M.carta('The Ozolith').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
+  const e = cena({ campo: [[0, 'The Ozolith'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const oz = objN(e, 0, 'The Ozolith'), gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  gb.marc['+1/+1'] = 2; gb.marc['escudo'] = 1;
+  M.mover(e, gb.id, 'cemiterio'); M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  igual([oz.marc['+1/+1'], oz.marc['escudo']], [2, 1], 'os dois tipos passaram');
+  M.mover(e, hg.id, 'cemiterio');
+  igual(e.pend.length + e.pilha.length, 0, 'sem marcadores: nada');
+});
+caso('603.2c', "Kambal: fichas do oponente entram (duas juntas) → uma cópia virada de cada, sua; só uma vez por turno", () => {
+  ok(M.carta('Kambal, Profiteering Mayor').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
+  const e = cena({ campo: [[0, 'Kambal, Profiteering Mayor']] });
+  const GOB = { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' };
+  M.criarFichas(e, 1, GOB, 2); M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  const minhas = () => e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.ctrl === 0 && (o.ficha.sub || []).includes('Goblin'));
+  igual(minhas().length, 2, 'duas cópias'); ok(minhas().every(o => o.virada), 'viradas');
+  M.criarFichas(e, 1, GOB, 1); M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  igual(minhas().length, 2, 'no mesmo turno, não de novo');
+});
+caso('508.1', "atacado: Cunning Rhetoric dispara com você ou um planeswalker seu atacado, não com outro jogador; Curse of Opulence: o jogador encantado atacado → Gold seu e do atacante", () => {
+  for (const c of ['Cunning Rhetoric', 'Curse of Opulence']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
+  const e = cena({ jogs: 3, campo: [[0, 'Cunning Rhetoric']] });
+  M.evento(e, { ev: 'atacaJogador', j: 1, jog: 2 }); igual(e.pend.length, 0, 'atacou outro: nada');
+  M.evento(e, { ev: 'atacaJogador', j: 1, jog: 0, soPw: true }); igual(e.pend.length, 1, 'só o planeswalker: dispara');
+  e.pend = []; M.evento(e, { ev: 'atacaJogador', j: 1, jog: 0 }); igual(e.pend.length, 1, 'você: dispara');
+  const f = cena({ jogs: 3 });
+  f.por(0, 'Curse of Opulence', { obj: { encJog: 2 } });
+  M.evento(f, { ev: 'atacaJogador', j: 1, jog: 0 }); igual(f.pend.length, 0, 'outro jogador atacado: nada');
+  M.evento(f, { ev: 'atacaJogador', j: 1, jog: 2, soPw: true }); igual(f.pend.length, 0, 'só o planeswalker dele: não é "is attacked"');
+  f.turno.ativo = 1; M.evento(f, { ev: 'atacaJogador', j: 1, jog: 2 }); igual(f.pend.length, 1, 'encantado atacado: dispara'); M.avancar(f); resolveCom(f);
+  const gold = (j: number) => f.campo.map(id => f.objs[id]).filter(o => o.ficha && o.n === 'Gold' && o.ctrl === j).length;
+  igual([gold(0), gold(1)], [1, 1], 'um Gold seu e um do atacante');
+});
+caso('701.19', "procura: Archivist of Oghma e Wan Shi Tong disparam quando um oponente procura no próprio grimório; você procurar não", () => {
+  for (const c of ['Archivist of Oghma', 'Wan Shi Tong, Librarian']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
+  const e = cena({ campo: [[0, 'Archivist of Oghma'], [0, 'Wan Shi Tong, Librarian']] });
+  const BUSCA = { op: 'buscar', quem: 'voce', qtd: 1, f: { tipo: ['Land'] }, para: 'mao' };
+  M.executar(e, BUSCA, { voce: 0, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  igual(e.pend.length, 0, 'você procurou: nada');
+  M.executar(e, BUSCA, { voce: 1, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  igual(e.pend.length, 2, 'o oponente procurou: os dois');
+  const vida = e.jogs[0].vida, mao = e.jogs[0].zonas.mao.length;
+  M.avancar(e); resolveCom(e);
+  igual([e.jogs[0].vida - vida, e.jogs[0].zonas.mao.length - mao, objN(e, 0, 'Wan Shi Tong, Librarian').marc['+1/+1']], [1, 2, 1], '+1 vida, 2 cartas, +1/+1');
+});
+caso('702.105a', "destronar: Scourge of the Throne atacando o jogador com mais vida (ou empatado) ganha +1/+1 e desvira as atacantes com combate extra (uma vez por turno); o de menos vida não", () => {
+  ok(M.carta('Scourge of the Throne').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
+  const e = cena({ jogs: 3, campo: [[0, 'Scourge of the Throne', { virada: true }]] });
+  const S = objN(e, 0, 'Scourge of the Throne');
+  e.jogs[1].vida = 30; e.jogs[2].vida = 40;
+  const ataca = (jog: number) => { e.pend = []; e.turno.combate = { atk: [{ id: S.id, ts: S.ts, alvo: { jog } }] } as any; M.evento(e, { ev: 'ataca', id: S.id, def: jog }); };
+  ataca(1); igual(e.pend.length, 0, 'menos vida: nada');
+  ataca(2); igual(e.pend.length, 2, 'destronar e o desvirar'); ok(e.pend.some(p => p.k === 'destronar'), 'destronar');
+  M.avancar(e); resolveCom(e); igual(S.marc['+1/+1'], 1, '+1/+1');
+  e.jogs[1].vida = 40; ataca(1); igual(e.pend.length, 1, 'empatado: destronar; o outro já foi neste turno');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

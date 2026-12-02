@@ -34,7 +34,7 @@ Object.assign(H, {
   moverMarcador: {
     campos: ['paraObj', 'tipoMarc'],
     qtd: q => qtdOk(q) || ateOk(q) || q === 'tudo',                 // "any number of" = {ate: 'qualquer'}; 'tudo' sem tipoMarc = todos os de cada tipo (do LKI)
-    ok: f => f.em !== undefined && (f.qtd !== 'tudo' || (f.em === 'este' && !f.tipoMarc && f.paraObj !== 'escolhida')) && (f.paraObj === 'escolhida' ? f.tipoMarc !== undefined : f.paraObj !== undefined && f.paraObj !== 'escolhida' && emOk(f.paraObj)),
+    ok: f => f.em !== undefined && (f.qtd !== 'tudo' || ((f.em === 'este' || f.em === 'doEvento') && !f.tipoMarc && f.paraObj !== 'escolhida')) && (f.paraObj === 'escolhida' ? f.tipoMarc !== undefined : f.paraObj !== undefined && f.paraObj !== 'escolhida' && emOk(f.paraObj)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const de = objsDe(e, f, ctx)[0];
       let q = f.qtd === 'tudo' ? 0 : qtdDe(e, f.qtd, ctx);
@@ -53,8 +53,8 @@ Object.assign(H, {
         q = Math.min(q, de.marc[t] || 0); if (q <= 0) return;
         de.marc[t] -= q; M.porMarcadores(e, para, t, q);   // porta-ok: mover marcadores: tira de um, põe pela porta
       } else if (f.tipoMarc && (!de || de.zona !== 'campo') && q > 0) M.porMarcadores(e, para, f.tipoMarc, q);   // "move its counters" de quem saiu: os do LKI
-      else if (!f.tipoMarc && f.qtd === 'tudo' && f.em === 'este' && (!de || de.zona !== 'campo') && ctx.lki && ctx.lki.este)   // "put [its] counters on" (Zack Fair): cada tipo do LKI
-        for (const [t, n] of Object.entries<any>(ctx.lki.este.marc || {})) if (n > 0) M.porMarcadores(e, para, t, n);
+      else if (!f.tipoMarc && f.qtd === 'tudo' && (!de || de.zona !== 'campo'))   // "put [its] counters on" (Zack Fair; The Ozolith): cada tipo do LKI
+        for (const [t, n] of Object.entries<any>((f.em === 'este' ? ctx.lki?.este?.marc : ctx.ev?.marcLki) || {})) if (n > 0) M.porMarcadores(e, para, t, n);
     },
   },
   // f (sem em): "ponha N marcadores numa criatura que você controla" — escolhida na resolução, sem alvo (Finality), como o sacrificar
