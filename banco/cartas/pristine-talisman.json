@@ -1,0 +1,1 @@
+{"v":2,"n":"Pristine Talisman","id":"1b3d7fce-e9fe-4176-9d9a-472415826cdd","oracleHash":"8b48a08e","custo":{"g":3},"vm":3,"ci":"","cores":"","tipos":["Artifact"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":1},{"op":"ganharVida","quem":"voce","qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-45.json"}}

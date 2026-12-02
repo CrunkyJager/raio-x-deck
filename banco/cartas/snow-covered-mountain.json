@@ -1,0 +1,1 @@
+{"v":2,"n":"Snow-Covered Mountain","id":"ca9f660b-e07d-4f42-a46e-abd0ca72510c","oracleHash":"4fc7efaa","vm":0,"ci":"R","cores":"","tipos":["Land"],"super":["Basic","Snow"],"sub":["Mountain"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-43.json"}}

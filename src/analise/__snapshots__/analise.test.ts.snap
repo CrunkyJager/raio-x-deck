@@ -30,7 +30,7 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Oketra's Monument",
-    "Goblin War Strike → Glaring Fleshraker",
+    "Goblin War Strike → Memnarch, the Warden",
     "Sting, the Glinting Dagger → Sword of Fire and Ice",
   ],
 }
@@ -607,7 +607,7 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "trocas": [
     "Run Amok → Goblin Trashmaster",
     "Temur Battle Rage → Gleeful Demolition",
-    "Ruby Medallion → Glaring Fleshraker",
+    "Titan's Strength → Arms Dealer",
   ],
 }
 `;

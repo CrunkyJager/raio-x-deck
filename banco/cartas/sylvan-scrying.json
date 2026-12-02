@@ -1,0 +1,1 @@
+{"v":2,"n":"Sylvan Scrying","id":"ee24bf27-484d-4e1c-998e-6a74e3d3f6c4","oracleHash":"fdd86a61","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Sorcery"],"fx":[{"op":"buscar","f":{"tipo":["Land"]},"qtd":1,"para":"mao","revelar":true},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-44.json"}}

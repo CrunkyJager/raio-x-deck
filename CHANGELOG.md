@@ -2,6 +2,28 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.110.0 — 01/12/2026 · T65 lotes 43–45: mais 30 cartas populares
+Testes: valida 2325 cartas 0 erros · check 0 erros · Vitest 891 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 43: no banco 10 · motor joga 8 (faltam Scourge of the Throne e Full Throttle).
+- Lote 44: no banco 10 · motor joga 7 (faltam Defense of the Heart, Flare of Malice e Wandering Archaic).
+- Lote 45: no banco 10 · motor joga 9 (falta Teferi, Time Raveler).
+- **T65 até aqui: no banco 450 · motor joga 337.** Nenhuma trava nova.
+
+## v0.109.0 — 01/12/2026 · T65 lotes 40–42: mais 30 cartas populares
+Testes: valida 2295 cartas 0 erros · check 0 erros · Vitest 891 · partidas por lote (deck Ramos + o lote).
+- Lote 40: no banco 10 · motor joga 7. Clever Impersonator expõe o mesmo bug do clone do lote 37 (conserto da lucas-b3 a caminho); sem ela, 40 partidas 0 erros.
+- Lote 41: no banco 10 · motor joga 5 (Amphibian Downpour trava como Kenrith's Transformation).
+- Lote 42: no banco 10 · motor joga 6 (Chromatic Orrery: comprar.qtd {o:'cores'}; Wheel of Misfortune: descartar qtd 'tudo' de cadaJogador).
+- **T65 até aqui: no banco 420 · motor joga 313.** Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.108.0 — 01/12/2026 · T65 lotes 37–39: mais 30 cartas populares
+Testes: valida 2265 cartas 0 erros · check 0 erros · Vitest 891 · partidas por lote (deck Ramos + o lote).
+- Com a v0.106.0, Forbidden Orchard, Utopia Sprawl e Mockingbird passaram a contar (+3).
+- Lote 37: no banco 10 · motor joga 7. Glasspool Mimic e Mirrormade expõem um bug do motor (clone copiando permanente com gatilho → exceção em gatilhoDe); repassado à lucas-b3.
+- Lote 38: no banco 10 · motor joga 7.
+- Lote 39: no banco 10 · motor joga 4. Snapshot de src/analise atualizado (Krenko e Zada): Glaring Fleshraker com dado próprio deixou de ser sugestão de troca.
+- **T65 até aqui: no banco 390 · motor joga 295.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.107.1 — 01/12/2026 · Motor: dois laços infinitos consertados (Rogue's Passage com Professor Hojo; Conspicuous Snoop + Kiki-Jiki)
 Testes: tsc e check 0 erros · Vitest 859/33 no ramo (um caso novo por conserto, cada um falha sem ele) · partida Stangg 200 5 igual à base (erros 0). Achados pela T44 na medida (partidas que não terminavam).
 - Ativação desistida: o podeAtivar contava o desconto de {2} do Professor Hojo pelo melhor alvo; a IA mirava outra criatura, o custo voltava a {4}, desistia e a mesma pergunta voltava para sempre (Cloud, semente 1121257252). Agora a desistência fica gravada (e.turno.desist) e a habilidade sai da lista até a próxima etapa. A mana com escolha sai de prioridade.ts para pilha/manaesc.ts (BASE 178/24 → 150/22).
