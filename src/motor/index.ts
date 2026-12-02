@@ -8,6 +8,7 @@ import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
 import './fx/permanentes';
+import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';
 import './turno';

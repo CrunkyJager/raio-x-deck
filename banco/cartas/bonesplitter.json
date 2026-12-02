@@ -1,0 +1,1 @@
+{"v":2,"n":"Bonesplitter","id":"452e3f5f-ce17-4682-966b-5cc100210aee","oracleHash":"a59a7974","custo":{"g":1},"vm":1,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":1}}],"est":[{"modo":"continuo","afeta":"equipada","p":2}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-1.json"}}

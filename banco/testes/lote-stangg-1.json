@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-stangg-1",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "Deck Stangg do Felipe (Mesa ao vivo 02/12): cartas fora do banco, lote 1",
+ "casos": [
+  {
+   "carta": "Stangg, Echo Warrior",
+   "situacao": "ataca com Bonesplitter e Boar Umbra presos",
+   "espera": "Stangg Twin 3/4 lendária virada e atacando, com cópias-ficha de Bonesplitter e Boar Umbra presas (8/7); tudo sacrificado na etapa final"
+  },
+  {
+   "carta": "Ancient Animus",
+   "situacao": "seu comandante lendário 3/4 contra 3/3",
+   "espera": "+1/+1 (4/5) e lutam: a dele morre"
+  },
+  {
+   "carta": "Beamtown Beatstick",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "+1/+0, ameaça; 1 Tesouro"
+  },
+  {
+   "carta": "Boar Umbra",
+   "situacao": "encantada seria destruída",
+   "espera": "+3/+3; a Aura é destruída no lugar"
+  },
+  {
+   "carta": "Bonesplitter",
+   "situacao": "equipada",
+   "espera": "+2/+0"
+  },
+  {
+   "carta": "Cultivator's Caravan",
+   "situacao": "tripulada com poder 3",
+   "espera": "criatura 5/5 até o fim do turno; vira para mana de qualquer cor"
+  },
+  {
+   "carta": "Elephant Guide",
+   "situacao": "encantada morre",
+   "espera": "+3/+3; ao morrer, Elefante 3/3"
+  },
+  {
+   "carta": "Elvish Rejuvenator",
+   "situacao": "entra com 1 terreno no topo 5",
+   "espera": "terreno no campo virado; resto embaixo"
+  },
+  {
+   "carta": "Explorer's Scope",
+   "situacao": "equipada ataca com terreno no topo",
+   "espera": "terreno no campo virado"
+  },
+  {
+   "carta": "Fecundity",
+   "situacao": "criatura de oponente morre",
+   "espera": "o controlador dela pode comprar 1"
+  }
+ ]
+}
