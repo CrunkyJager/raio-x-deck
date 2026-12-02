@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-104",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 104",
+ "casos": [
+  {
+   "carta": "Vivid Creek",
+   "situacao": "entra",
+   "espera": "virada com dois marcadores de carga; {T}: {U}; {T} e tira um: qualquer cor"
+  },
+  {
+   "carta": "Vivid Grove",
+   "situacao": "entra",
+   "espera": "virada com dois marcadores de carga; {T}: {G}; {T} e tira um: qualquer cor"
+  },
+  {
+   "carta": "RMS Titanic",
+   "situacao": "tripulado, causa 7 de combate a um jogador",
+   "espera": "é sacrificado e cria sete Tesouros"
+  },
+  {
+   "carta": "Esika, God of the Tree",
+   "situacao": "com outra criatura lendária",
+   "espera": "ela ganha vigilância e {T}: qualquer cor"
+  },
+  {
+   "carta": "Kishla Village",
+   "situacao": "entra sem Ilha nem Pântano",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Riveteers Ascendancy",
+   "situacao": "sacrifica criatura de valor 4",
+   "espera": "volta do cemitério uma criatura de valor 3 ou menos, virada"
+  },
+  {
+   "carta": "Long-Range Sensor",
+   "situacao": "dois ataques depois",
+   "espera": "{1} e dois marcadores: descobrir 4"
+  },
+  {
+   "carta": "Wand of Orcus",
+   "situacao": "equipada causa 3 de combate a um jogador",
+   "espera": "três Zumbis 2/2 pretos"
+  },
+  {
+   "carta": "Liliana Vess",
+   "situacao": "−2",
+   "espera": "busca uma carta e põe no topo"
+  },
+  {
+   "carta": "Dihada, Binder of Wills",
+   "situacao": "+2 numa criatura lendária",
+   "espera": "vigilância, vínculo com a vida e indestrutível até seu próximo turno"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "bloco": "lote-populares-107",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 107",
+ "casos": [
+  {
+   "carta": "Kabira Crossroads",
+   "situacao": "entra",
+   "espera": "entra virada e você ganha 2 de vida"
+  },
+  {
+   "carta": "Nicol Bolas, Dragon-God",
+   "situacao": "−3",
+   "espera": "destrói criatura ou planeswalker alvo"
+  },
+  {
+   "carta": "The Arkenstone",
+   "situacao": "no campo, seu passo final",
+   "espera": "criaturas suas +1/+1; compra 1"
+  },
+  {
+   "carta": "The Arkenstone",
+   "situacao": "aventura Seek the Heart",
+   "espera": "busca criatura lendária para a mão"
+  },
+  {
+   "carta": "Lumbering Falls",
+   "situacao": "{2}{G}{U}",
+   "espera": "vira 3/3 Elemental com antimagia até o fim do turno"
+  },
+  {
+   "carta": "Drifting Meadow",
+   "situacao": "ciclar {2}",
+   "espera": "descarta e compra 1"
+  },
+  {
+   "carta": "Kaya, Geist Hunter",
+   "situacao": "−2 e cria 2 fichas",
+   "espera": "cria 4"
+  },
+  {
+   "carta": "Kaya, Geist Hunter",
+   "situacao": "−6 com 9 cartas nos cemitérios",
+   "espera": "exila tudo e cria 9 Spirits 1/1 voadores"
+  },
+  {
+   "carta": "Nissa, Vital Force",
+   "situacao": "+1 num terreno virado",
+   "espera": "desvira e vira 5/5 com pressa até o seu próximo turno"
+  },
+  {
+   "carta": "Faerie Conclave",
+   "situacao": "{1}{U}",
+   "espera": "vira 2/1 Faerie voadora"
+  },
+  {
+   "carta": "Song of Creation",
+   "situacao": "conjura uma mágica",
+   "espera": "compra 2; no passo final descarta a mão"
+  },
+  {
+   "carta": "Izzet Generatorium",
+   "situacao": "ganharia 2 {E}",
+   "espera": "ganha 3"
+  }
+ ]
+}

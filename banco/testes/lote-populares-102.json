@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-102",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 102",
+ "casos": [
+  {
+   "carta": "Endless Foot Assault",
+   "situacao": "você ataca com três oponentes",
+   "espera": "três Ninjas 1/1 virados e atacando"
+  },
+  {
+   "carta": "Ifnir Deadlands",
+   "situacao": "{2}{B}{B}, {T}, sacrifica um Deserto",
+   "espera": "dois marcadores −1/−1 na criatura do oponente"
+  },
+  {
+   "carta": "All-Out Assault",
+   "situacao": "entra na fase principal",
+   "espera": "combate extra e fase principal extra; suas criaturas +1/+1 com toque mortífero"
+  },
+  {
+   "carta": "Polluted Mire",
+   "situacao": "entra",
+   "espera": "entra virada; ciclar {2}"
+  },
+  {
+   "carta": "Rammas Echor, Ancient Shield",
+   "situacao": "segunda mágica do turno",
+   "espera": "compra uma e cria Muralha 0/3 com defensor"
+  },
+  {
+   "carta": "Hashep Oasis",
+   "situacao": "{1}{G}{G}, {T}, sacrifica um Deserto",
+   "espera": "criatura alvo +3/+3 até o fim do turno"
+  },
+  {
+   "carta": "Ob Nixilis Reignited",
+   "situacao": "−3",
+   "espera": "destrói a criatura alvo"
+  },
+  {
+   "carta": "Desert of the Glorified",
+   "situacao": "entra",
+   "espera": "entra virada; ciclar {1}{B}"
+  },
+  {
+   "carta": "Vraska, Golgari Queen",
+   "situacao": "+2 sacrificando um Tesouro",
+   "espera": "ganha 1 de vida e compra uma"
+  },
+  {
+   "carta": "Moss Diamond",
+   "situacao": "entra",
+   "espera": "entra virada; {T}: {G}"
+  }
+ ]
+}
