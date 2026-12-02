@@ -530,7 +530,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Kaya's Ghostform | "When enchanted permanent dies or is put into exile, return that card to the battlefield" | gat `ev: 'sai'` com `para: 'exilio'` (ou `ev: 'exilada'`) para a encantada | |
 | The Soul Stone | "Harness The Soul Stone. (Once harnessed, its ∞ ability is active.)" | op `aproveitar` (701.64) + campo `infinito` (habilidades que só valem aproveitada) | |
 | Spinerock Knoll | "if an opponent was dealt 7 or more damage this turn" | contagem `{de: 'turno', o: 'dano', quem: 'cadaOponente'}` (máximo entre oponentes) | |
-| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: o mesmo da Silence (efeitoTemporario naoPodeConjurar com `afeta: 'cadaOponente'`, aqui com `f`) | |
+| Ranger-Captain of Eos | "Your opponents can't cast noncreature spells this turn." | MOTOR: a v0.102.0 já aceita o da Silence; falta aceitar `f` (`nao: ['Creature']`) no naoPodeConjurar do efeitoTemporario — ainda trava || feito na v0.104 |
 | Nature's Rhythm | "Harmonize {X}{G}{G}{G}{G}" | kw `harmonizar` com custo (702.180: do cemitério, virar criatura reduz pelo poder, depois exila) | |
 | Ledger Shredder | "this creature connives" | op `tramar` (701.50: compra 1, descarta 1, marcador +1/+1 se descartou não-terreno) | |
 | Forsaken Monument | "Whenever you tap a permanent for {C}, add an additional {C}" | gat viraParaMana com `produziu: ['C']` (filtro pela mana produzida, não pelo terreno) | |
@@ -541,3 +541,31 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Breach the Multiverse | "For each player, choose a creature or planeswalker card in that player's graveyard. Put those cards onto the battlefield under your control. Then each creature you control becomes a Phyrexian" | repetirCada por jogador com mover `um` do cemitério dele `sobControle: voce`; modificar `sub` +Phyrexian dura sempre | |
 | Tainted Pact | "Repeat this process until you put a card into your hand or you exile two cards with the same name" | cavar `ateAchar` com parada por nome repetido e escolha de pegar a cada carta | |
 | Throne of Eldraine | "Spend this mana only to cast monocolored spells of that color" / "Spend only mana of the chosen color to activate this ability" | mana `so` com `monocolor: true` + cor escolhida; custo de ativação com `soCor: 'escolhida'` | |
+| Delney, Streetwise Lookout | "If a triggered ability of a creature you control with power 2 or less triggers, that ability triggers an additional time" | est `dobraGatilho` com filtro da fonte (hoje só `dobraGatilhoEntrar`) | |
+| Vesuva | "You may have this land enter tapped as a copy of any land" | MOTOR: clone na subst de entrar com `virada: true` | |
+| Archway of Innovation | "The next spell you cast this turn has improvise" | efeitoTemporario `proximaMagica` com kw `improvisar` | |
+| Demonic Consultation | "Choose a card name … reveal cards from the top … until you reveal a card with the chosen name" | escolher `o: 'nome'` + cavar `ateAchar: {nome: 'escolhido'}` com resto no exílio | |
+| Desperate Ritual | "Splice onto Arcane {1}{R}" | kw `unir` com custo e `sub` alvo (702.47: soma os efeitos desta à mágica Arcana conjurada) | |
+| Approach of the Second Sun | "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game" | cond `conjurouNome: {de: 'partida', min: 1}` (outra mágica de mesmo nome conjurada na partida) + `conjuradaCom: 'mao'` | |
+| Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
+| Mechanized Production | "if you control eight or more artifacts with the same name as one another, you win the game" | cond `mesmoNome: {f, min: 8}` + ganharJogo | |
+| Caged Sun | "Creatures you control of the chosen color get +1/+1" / "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one" | filtro `cor: 'escolhida'` (Heraldic Banner) + gat viraParaMana com `produziu: 'escolhida'` | |
+| Last March of the Ents | "Draw cards equal to the greatest toughness among creatures you control" / "This spell can't be countered" | MOTOR: comprar.qtd com `{conta de: {f}, o: 'resist', junta: 'maior'}`; campo `naoAnulavel` (Toski, Abrupt Decay) | |
+| Chain of Vapor | "that permanent's controller may sacrifice a land … they may copy this spell and may choose a new target" | copiarMagica `quem: 'controlador'` com `pagando: {sacrificar: terreno}` | |
+| Narset, Parter of Veils | "Each opponent can't draw more than one card each turn." | est `compraMax: 1` em `cadaOponente` (a 1ª compra do turno vale, a partir da 2ª é ignorada) | |
+| Necromancy | "it becomes an Aura with 'enchant creature put onto the battlefield with Necromancy' … attach this enchantment to it" / "sacrifices it at the beginning of the next cleanup step" | MOTOR: op anexar de encantamento que vira Aura (o mesmo do Animate Dead); gatilhoAtrasado na limpeza se `conjuradaCom: 'lampejo'` | |
+| Arcane Lighthouse | "creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud" | efeitoTemporario est continuo com `tiraKw: ['antimagia','manto']` e `naoGanhaKw` | |
+| Combustible Gearhulk | "target opponent may have you draw three cards. If the player doesn't, you mill three cards, then … damage equal to the total mana value" | op `escolher` pelo oponente (`quem: alvoJogador`, `o: 'modo'`) entre dois blocos de fx | |
+| Torbran, Thane of Red Fell | "it deals that much damage plus 2 instead" | MOTOR: subst dano com `muda.soma` (hoje só mult/metade/prevenir) | |
+| Spellskite | "Change a target of target spell or ability to this creature" | trocarAlvos com `para: 'este'` (o mesmo da Hydroelectric Specimen) | |
+| Badgermole Cub | "earthbend 1" | op `dobrarTerra` (terreno alvo seu vira criatura 0/0 com pressa + N marcadores; volta virado ao morrer/ser exilado) | |
+| Jace, Wielder of Mysteries | "If you would draw a card while your library has no cards in it, you win the game instead" | MOTOR: o mesmo do Laboratory Maniac (subst compra com emVez ganharJogo) || feito na v0.104 |
+| Ram Through | "If the creature you control has trample, excess damage is dealt to that creature's controller instead" | dano com `excessoAoControlador: true` (se a fonte tem atropelar) | |
+| The Darkness Crystal | "If a nontoken creature an opponent controls would die, instead exile it and you gain 2 life" / "target creature card exiled with The Darkness Crystal" | MOTOR: subst morre com emVez [exilar, ganharVida] (hoje trava) e o exílio da substituição marcar `exiladaPorEste` | |
+| Tezzeret, Cruel Captain | "If it's not a creature, it becomes a 0/0 Robot artifact creature" | animar com `se` (não é criatura) no emblema, com pBase/rBase 0 e sub Robot | |
+| Ugin, the Ineffable | "Exile the top card … face down and look at it … When that token leaves the battlefield, put the exiled card into your hand" | exilar topo `faceBaixo` + ficha com gat sai que move a `lembrada` para a mão | |
+| Sakashima of a Thousand Faces | "except it has Sakashima's other abilities" | clone na subst com `mantemHabil: true` (o mesmo pedido do Thespian's Stage) | |
+| The Reality Chip | "As long as The Reality Chip is attached to a creature, you may play lands and cast spells from the top of your library" | est podeJogar com `se: {anexada: true}` | |
+| Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
+| Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
+| Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |

@@ -81,3 +81,9 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 20h39 v0.100.0: T65 lotes 22–24; T65 no banco 240 / motor joga 181.
 - 01/12 20h53 v0.101.0: T65 lotes 25–27; T65 no banco 270 / motor joga 205.
 - 01/12 20h57 v0.102.0: motor destrava Starting Town, Wishclaw, Silence, Veil of Summer (lucas-b3); cobertura 2072→2076.
+- 01/12 21h07 v0.103.0: T65 lotes 28–30; T65 no banco 300 / motor joga 229.
+- 01/12 21h17 v0.104.0: motor destrava Laboratory Maniac, Ranger-Captain of Eos, Mox Diamond; entrada.ts e compras.ts (lucas-b3); cobertura 2136→2138.
+- 01/12 21h22 v0.105.0: T65 lotes 31–33; T65 no banco 330 / motor joga 250.
+- 01/12 21h33 v0.106.0: motor destrava Utopia Sprawl, Forbidden Orchard, Mockingbird (lucas-b3); cobertura 2138→2141.
+- 01/12 21h36 v0.107.0: T65 lotes 34–36; T65 no banco 360 / motor joga 274.
+- 01/12 21h56 v0.107.1: motor conserta 2 laços infinitos achados pela T44 (Rogue's Passage+Hojo; Snoop+Kiki) (lucas-b3).

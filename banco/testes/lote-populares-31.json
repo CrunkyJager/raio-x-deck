@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-31",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 31",
+ "casos": [
+  {
+   "carta": "Chain of Vapor",
+   "situacao": "mira artefato do oponente",
+   "espera": "volta à mão do dono"
+  },
+  {
+   "carta": "Restoration Magic",
+   "situacao": "modo Cure mirando seu comandante",
+   "espera": "antimagia e indestrutível no turno"
+  },
+  {
+   "carta": "Last March of the Ents",
+   "situacao": "sua maior resistência é 5",
+   "espera": "compra 5 e põe criaturas da mão no campo"
+  },
+  {
+   "carta": "Narset, Parter of Veils",
+   "situacao": "−2",
+   "espera": "olha 4, pode pegar uma não-criatura não-terreno; resto no fundo"
+  },
+  {
+   "carta": "Eerie Interlude",
+   "situacao": "mira 3 criaturas suas",
+   "espera": "exila e voltam na etapa final"
+  },
+  {
+   "carta": "Fumigate",
+   "situacao": "5 criaturas no campo",
+   "espera": "destrói todas; ganha 5"
+  },
+  {
+   "carta": "Monologue Tax",
+   "situacao": "oponente conjura a 2ª mágica no turno",
+   "espera": "você cria um Treasure"
+  },
+  {
+   "carta": "Windborn Muse",
+   "situacao": "oponente ataca você com 2",
+   "espera": "paga {4} ou não ataca"
+  },
+  {
+   "carta": "Serra Ascendant",
+   "situacao": "com 40 de vida",
+   "espera": "6/6 voadora com vínculo com a vida"
+  },
+  {
+   "carta": "Mines of Moria",
+   "situacao": "paga {3}{R}, vira e exila 3 do cemitério",
+   "espera": "2 Treasure"
+  }
+ ]
+}

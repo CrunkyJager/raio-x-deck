@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-28",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 28",
+ "casos": [
+  {
+   "carta": "Delney, Streetwise Lookout",
+   "situacao": "sua 2/2 ataca; oponente tem uma 4/4",
+   "espera": "a 4/4 não pode bloqueá-la"
+  },
+  {
+   "carta": "Vesuva",
+   "situacao": "entra copiando um Cabal Coffers",
+   "espera": "vira um Cabal Coffers (virado)"
+  },
+  {
+   "carta": "Archway of Innovation",
+   "situacao": "entra sem Island",
+   "espera": "virada; depois {U}"
+  },
+  {
+   "carta": "City on Fire",
+   "situacao": "sua fonte causaria 2 de dano",
+   "espera": "causa 6"
+  },
+  {
+   "carta": "Revitalizing Repast",
+   "situacao": "mira sua criatura",
+   "espera": "+1/+1 e indestrutível no turno"
+  },
+  {
+   "carta": "Demonic Consultation",
+   "situacao": "nomeia uma carta",
+   "espera": "exila 6, revela até achar, põe na mão"
+  },
+  {
+   "carta": "Archon of Cruelty",
+   "situacao": "ataca",
+   "espera": "oponente alvo sacrifica, descarta e perde 3; você compra e ganha 3"
+  },
+  {
+   "carta": "Pull from Tomorrow",
+   "situacao": "X=4",
+   "espera": "compra 4 e descarta 1"
+  },
+  {
+   "carta": "Peregrine Drake",
+   "situacao": "entra com 5 terrenos virados",
+   "espera": "desvira os 5"
+  },
+  {
+   "carta": "Eladamri's Call",
+   "situacao": "conjurada",
+   "espera": "criatura para a mão"
+  }
+ ]
+}

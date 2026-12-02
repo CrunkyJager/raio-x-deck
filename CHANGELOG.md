@@ -2,6 +2,47 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.107.1 — 01/12/2026 · Motor: dois laços infinitos consertados (Rogue's Passage com Professor Hojo; Conspicuous Snoop + Kiki-Jiki)
+Testes: tsc e check 0 erros · Vitest 859/33 no ramo (um caso novo por conserto, cada um falha sem ele) · partida Stangg 200 5 igual à base (erros 0). Achados pela T44 na medida (partidas que não terminavam).
+- Ativação desistida: o podeAtivar contava o desconto de {2} do Professor Hojo pelo melhor alvo; a IA mirava outra criatura, o custo voltava a {4}, desistia e a mesma pergunta voltava para sempre (Cloud, semente 1121257252). Agora a desistência fica gravada (e.turno.desist) e a habilidade sai da lista até a próxima etapa. A mana com escolha sai de prioridade.ts para pilha/manaesc.ts (BASE 178/24 → 150/22).
+- Laço Snoop + Kiki-Jiki: o núcleo conta ativações por jogador e nome de carta no turno (e.turno.atvs); o agente básico para de ativar {T}/lealdade de uma carta depois de 30 no turno (CR 732.2a).
+
+## v0.107.0 — 01/12/2026 · T65 lotes 34–36: mais 30 cartas populares
+Testes: valida 2235 cartas 0 erros · check 0 erros · Vitest 886 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Com a v0.104.0, Ranger-Captain of Eos, Laboratory Maniac, Jace, Wielder of Mysteries e Mox Diamond passaram a contar.
+- Lote 34: no banco 10 · motor joga 9.
+- Lote 35: no banco 10 · motor joga 4 (The Darkness Crystal trava: substituição de morrer com emVez [exilar, ganharVida]; faltam Tezzeret, Ugin, Sakashima, Reality Chip, Not Dead After All).
+- Lote 36: no banco 10 · motor joga 8 (faltam Elesh Norn // Mother of Machines e Great Train Heist).
+- **T65 até aqui: no banco 360 · motor joga 274.** Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.106.0 — 01/12/2026 · Motor destrava 3 cartas (Utopia Sprawl, Forbidden Orchard, Mockingbird)
+Testes: tsc e check 0 erros · Vitest 857/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (erros 0). Cobertura do motor: 2138 → 2141 inteiras.
+- Utopia Sprawl: gatilho de mana com produção 'escolhida'.
+- Forbidden Orchard: gatilho de mana com alvo não é habilidade de mana (CR 605.5a) e vai à pilha. O pagamento de mana marca e.viraMana: virar à toa não dispara, e o Wild Growth não dispara duas vezes.
+- Mockingbird: o clone ao entrar aceita sub e kw (CR 707.9b); a contagem este/manaGasta passa a valer também no filtro.
+
+## v0.105.0 — 01/12/2026 · T65 lotes 31–33: mais 30 cartas populares
+Testes: valida 2205 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 31: no banco 10 · motor joga 7 (Restoration Magic reescrita com escolhe.custoModos; falta Last March of the Ents: comprar.qtd com {o:'resist', junta:'maior'}).
+- Lote 32: no banco 10 · motor joga 7 (falta Necromancy: anexar igual ao Animate Dead).
+- Lote 33: no banco 10 · motor joga 7 (falta Torbran: substituição de dano com muda.soma).
+- **T65 até aqui: no banco 330 · motor joga 250** (recontado por script). Pedidos novos em `banco/pedidos-esquema.md`.
+
+## v0.104.0 — 01/12/2026 · Motor destrava 3 cartas (Laboratory Maniac, Ranger-Captain of Eos, Mox Diamond)
+Testes: tsc e check 0 erros · Vitest 854/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2136 → 2138 inteiras.
+- Laboratory Maniac: substituição de compra com emVez. Comprar/dragar/milagre saem de estado/jogo.ts para estado/compras.ts (BASE do jogo.ts 277 → 196).
+- Ranger-Captain of Eos: o naoPodeConjurar temporário aceita filtro `f` (M.naoConjura recebe a mágica). Pedido da T65 atendido.
+- Mox Diamond: "entra, a menos que descarte [f]; senão vai para [zona]".
+- Estrutura: a entrada no campo (decidirEntrada/aplicarEntrada) sai de efeitos.ts para src/motor/entrada.ts, só move código (BASE do efeitos 704/92 → 613/83; entrada.ts já nasce dentro da meta).
+
+## v0.103.0 — 01/12/2026 · T65 lotes 28–30: mais 30 cartas populares
+Testes: valida 2175 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 28: no banco 10 · motor joga 6 (falta Delney, Vesuva, Archway of Innovation, Demonic Consultation).
+- Lote 29: no banco 10 · motor joga 7 (falta Desperate Ritual, Approach of the Second Sun, Agadeem's Awakening).
+- Lote 30: no banco 10 · motor joga 8 (falta Mechanized Production, Caged Sun).
+- Com a v0.102.0, Silence, Starting Town e Wishclaw Talisman passaram a contar (+3). Ranger-Captain of Eos ainda trava: o naoPodeConjurar temporário não aceita filtro `f` (pedido anotado).
+- **T65 até aqui: no banco 300 · motor joga 229.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.102.0 — 01/12/2026 · Motor destrava 4 cartas (Starting Town, Wishclaw Talisman, Silence, Veil of Summer)
 Testes: tsc e check 0 erros · Vitest 851/33 no ramo (um teste novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2072 → 2076 inteiras.
 - Starting Town: o motor conta {de:'voce', o:'turnos'}; entre as substituições de "entra virada", vale a primeira cuja condição bate. Carta corrigida: entra virada no turno de outro jogador ou do seu 4º turno em diante.

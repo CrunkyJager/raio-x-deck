@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-34",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 34",
+ "casos": [
+  {
+   "carta": "Unwind",
+   "situacao": "mira feitiço",
+   "espera": "anula e desvira até 3 terrenos"
+  },
+  {
+   "carta": "Barren Moor",
+   "situacao": "cicla por {B}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Slip Out the Back",
+   "situacao": "mira sua criatura alvo de remoção",
+   "espera": "+1/+1 e some (fase) até o seu próximo turno"
+  },
+  {
+   "carta": "Wurmcoil Engine",
+   "situacao": "morre",
+   "espera": "duas Wurm 3/3: uma com toque mortífero, outra com vínculo com a vida"
+  },
+  {
+   "carta": "Hunter's Insight",
+   "situacao": "a criatura causa 5 de dano de combate a jogador",
+   "espera": "compra 5"
+  },
+  {
+   "carta": "Jace, Wielder of Mysteries",
+   "situacao": "compra com o grimório vazio",
+   "espera": "você vence"
+  },
+  {
+   "carta": "Tranquil Thicket",
+   "situacao": "entra",
+   "espera": "virada; {G}"
+  },
+  {
+   "carta": "Ram Through",
+   "situacao": "sua 6/6 mira uma 2/2",
+   "espera": "6 de dano na 2/2"
+  },
+  {
+   "carta": "Marauding Blight-Priest",
+   "situacao": "você ganha vida",
+   "espera": "cada oponente perde 1"
+  },
+  {
+   "carta": "Secret Rendezvous",
+   "situacao": "mira oponente",
+   "espera": "você e ele compram 3"
+  }
+ ]
+}
