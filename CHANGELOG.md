@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.105.0 — 01/12/2026 · T65 lotes 31–33: mais 30 cartas populares
+Testes: valida 2205 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 31: no banco 10 · motor joga 7 (Restoration Magic reescrita com escolhe.custoModos; falta Last March of the Ents: comprar.qtd com {o:'resist', junta:'maior'}).
+- Lote 32: no banco 10 · motor joga 7 (falta Necromancy: anexar igual ao Animate Dead).
+- Lote 33: no banco 10 · motor joga 7 (falta Torbran: substituição de dano com muda.soma).
+- **T65 até aqui: no banco 330 · motor joga 250** (recontado por script). Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.104.0 — 01/12/2026 · Motor destrava 3 cartas (Laboratory Maniac, Ranger-Captain of Eos, Mox Diamond)
 Testes: tsc e check 0 erros · Vitest 854/33 no ramo (um caso novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2136 → 2138 inteiras.
 - Laboratory Maniac: substituição de compra com emVez. Comprar/dragar/milagre saem de estado/jogo.ts para estado/compras.ts (BASE do jogo.ts 277 → 196).
