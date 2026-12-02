@@ -107,3 +107,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12: v0.124.0 — T65 73–75 (750/531).
 - 02/12 ~12h: v0.125.0 — T62 CONCLUÍDA (TS7 0, noImplicitAny no motor) + T65 76–78 (780/550).
 - 02/12: v0.126.0 — T65 79–81 (810/572). T63 pedaços 1–2 no ramo t63-globais.
+- 02/12 ~13h: v0.127.0 — T63 pedaços 1–3.
