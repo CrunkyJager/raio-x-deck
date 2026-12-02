@@ -5,6 +5,15 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 ## v0.144.0 — 02/12/2026 · T19 pedaço 4 (partes 1–2) + T65 lotes 118–120
 T19 (BONESINGER): custos — flashback pago com vida, espetáculo, freerunning, revelar como custo adicional (`pilha/custosalt.ts`), equipar pagando vida (My Precious), podeJogar com custo adicional (Exploration Broodship). T65 (SPIRITSEER): 1192 no banco / 857 que o motor joga; travam Bladehold War-Whip (reduzCusto soEquipar) e Blitzball Stadium (gatilho temporário dado por modificar). Testes: Vitest 981/1 · lacunas 3113 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 
+## T19 Núcleo 6: substituição e custos alternativos (concluída, ramo t19-substituicao) — 02/12/2026
+**Estado:** pedaços 1–5 feitos (push ok); pedaço 4 já na main v0.144.0, o resto espera a próxima junção. Banco 3063 cartas; o motor joga inteiras 3048 (travadas 15; antes 3046).
+- **Não muda a partida:** Stangg 200 5 = 9,0/40,5/16,5/34,0, turno 9,7, erros 0 (base igual; `base.json` não muda).
+- Pedaço 1 (`substdano.ts`): dano soma (Torbran, Fated Firepower; 614.1a), dobrar e somar na ordem de quem recebe (616.1); morrer com exílio + vida (Darkness Crystal).
+- Pedaço 2 (`estado/substzona.ts`): várias substituições → o controlador escolhe (pergunta `ordemSubst`, 616.1); comandante indo à mão/grimório pergunta ao dono (`cmdMao`, 903.9b); Vivid numa subst só (virada + marcadores).
+- Pedaço 3 (`substeventos.ts`): anular para o exílio (Force of Negation), proliferar ×2 (Tekuthal), subst em nível de Classe (Artist's/Innkeeper's Talent), Rest in Peace com fichas, Dauthi (marcador void), Caduceus; Maze of Ith (também o dano a ela), Trouble in Pairs (pula turno extra), emblema do Ajani Steadfast.
+- Pedaço 4 (`pilha/custosalt.ts`): flashback com vida (Deep Analysis), espetáculo (Light Up the Stage), freerunning (Overpowering Attack), revelar como custo adicional (Calamity of the Titans, Titan's Presence), equipar com vida (My Precious), podeJogar com custo adicional (Exploration Broodship, 601.2b).
+- Pedaço 5: NOTAS (seção T19 + pendências). Testes: check 0 · Vitest 988.
+
 ## T18 Núcleo 5: estáticas e camadas (concluída, ramo t18-camadas) — 02/12/2026
 **Estado:** pedaços 1–5 feitos (push ok); 1–2 já na main v0.141.0, 3–5 esperam a próxima junção. Banco 3053 cartas; o motor joga inteiras 3036 (travadas 17; antes da T18, 2986/3023).
 - **Muda a partida (pedaço 4):** a ficha cópia passa a SOMAR as palavras-chave e os gatilhos dados (707.9b) aos da criatura copiada; antes os trocava. Nos 4 decks só o Kiki-Jiki (deck do Krenko) usa isso. Base nova (aceita pelo FARSEER): Stangg 200 5 = 9,0/40,5/16,5/34,0, turno 9,7, erros 0 (era 9,0/40,0/17,0/34,0); com a ficha cópia antiga volta exata. `ferramentas/ci/base.json` atualizado.

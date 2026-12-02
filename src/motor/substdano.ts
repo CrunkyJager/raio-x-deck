@@ -10,6 +10,9 @@ M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'o
 M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
+  // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
+  const SR = combate && o && e.turno.combate && e.turno.combate.semDanoRec;
+  if (SR && SR[o.id] === o.ts && !M.danoNaoPrevenivel(e)) return 0;
   const lista = substsDe(e, 'dano').filter(({ F, s }) => {
     if (s.combate !== undefined && !!s.combate !== !!combate) return false;
     if (s._j !== undefined) {                                          // "esse jogador ou permanente que ele controla" (Lightning, Army of One)
