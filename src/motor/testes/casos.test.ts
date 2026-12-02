@@ -2366,6 +2366,15 @@ caso('602.2b', "Rogue's Passage ({4},{T}) com Professor Hojo e 2 Florestas: ofer
   igual(e.turno.passo, 'inicioCombate', 'na principal 1 não perguntou de novo (antes: a mesma pergunta para sempre)');
   igual(ativa().length, 1, 'na etapa seguinte, oferecida de novo');
 });
+caso('502.3', 'Grim Monolith: não desvira na etapa de desvirar (est naoDesvira); a habilidade de {4} desvira; a Floresta ao lado desvira normal', () => {
+  const e = cena({ campo: [[0, 'Grim Monolith', { virada: true }], [0, 'Forest', { virada: true }]], passo: 'limpeza' });
+  const gm = objN(e, 0, 'Grim Monolith'), fo = objN(e, 0, 'Forest');
+  e.turno.ativo = 1; e.turno.feito = true;
+  passarAte(e, 'principal1');
+  igual([e.turno.ativo, gm.virada, fo.virada], [0, true, false], 'o Monolith segue virado');
+  M.executar(e, M.carta('Grim Monolith').atv[1].fx[0], { voce: 0, este: gm.id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual(gm.virada, false, 'a habilidade desvira');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
