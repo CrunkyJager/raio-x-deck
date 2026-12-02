@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-99",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 99",
+ "casos": [
+  {
+   "carta": "Vivien, Champion of the Wilds",
+   "situacao": "criatura na mão no turno do oponente",
+   "espera": "pode conjurar com lampejo"
+  },
+  {
+   "carta": "Dancer's Chakrams",
+   "situacao": "entra",
+   "espera": "cria um Herói 1/1 e se anexa a ele (3/3 com vínculo com a vida)"
+  },
+  {
+   "carta": "Cori-Steel Cutter",
+   "situacao": "segunda mágica no turno",
+   "espera": "cria um Monge 1/1 com proeza e pode equipar nele"
+  },
+  {
+   "carta": "Kaito, Cunning Infiltrator",
+   "situacao": "−2",
+   "espera": "cria um Ninja 2/1 azul"
+  },
+  {
+   "carta": "Demonic Junker",
+   "situacao": "entra com criaturas de dois oponentes",
+   "espera": "destrói até uma de cada"
+  },
+  {
+   "carta": "Hidden Volcano",
+   "situacao": "{4}{R},{T}, sacrifica",
+   "espera": "descobrir 4"
+  },
+  {
+   "carta": "Lilypad Village",
+   "situacao": "{T} para criatura",
+   "espera": "dá {U} só para mágica de criatura"
+  },
+  {
+   "carta": "Zuko's Exile",
+   "situacao": "alvo uma criatura do oponente",
+   "espera": "exila; o oponente cria uma Pista"
+  },
+  {
+   "carta": "Mathemagics",
+   "situacao": "X=2 em você",
+   "espera": "compra 4"
+  },
+  {
+   "carta": "Vivien Reid",
+   "situacao": "−3 em criatura com voar",
+   "espera": "destrói"
+  }
+ ]
+}
