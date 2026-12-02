@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-71",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 71",
+ "casos": [
+  {
+   "carta": "Aetheric Amplifier",
+   "situacao": "virar",
+   "espera": "1 mana de qualquer cor"
+  },
+  {
+   "carta": "Karn, the Great Creator",
+   "situacao": "oponente com Sol Ring",
+   "espera": "oponente não ativa o Sol Ring"
+  },
+  {
+   "carta": "Carnelian Orb of Dragonkind",
+   "situacao": "mana gasta em Dragão",
+   "espera": "Dragão com pressa"
+  },
+  {
+   "carta": "Insight Engine",
+   "situacao": "ativada pela 2ª vez",
+   "espera": "2 marcadores, compra 2"
+  },
+  {
+   "carta": "Aura of Silence",
+   "situacao": "oponente com artefato",
+   "espera": "sacrifica e destrói o artefato"
+  },
+  {
+   "carta": "Lightning Strike",
+   "situacao": "criatura 3/3",
+   "espera": "3 de dano, morre"
+  },
+  {
+   "carta": "Agna Qel'a",
+   "situacao": "você tem Ilha básica",
+   "espera": "entra desvirada"
+  },
+  {
+   "carta": "Strength of the Harvest",
+   "situacao": "3 criaturas e 1 encantamento seus",
+   "espera": "+4/+4 na encantada"
+  },
+  {
+   "carta": "The Key to the Vault",
+   "situacao": "equipada dá 3 de dano",
+   "espera": "olha 3, conjura 1 grátis"
+  },
+  {
+   "carta": "Final Showdown",
+   "situacao": "paga os 3 modos",
+   "espera": "sua criatura indestrutível sobrevive à destruição em massa"
+  }
+ ]
+}

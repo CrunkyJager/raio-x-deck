@@ -1,0 +1,1 @@
+{"v":2,"n":"Lightning Strike","id":"f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb","oracleHash":"b5efd58e","custo":{"g":1,"p":["R"]},"vm":2,"ci":"R","cores":"R","tipos":["Instant"],"alvos":[{"f":"qualquerAlvo"}],"fx":[{"op":"dano","em":{"alvo":0},"qtd":3}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-71.json"}}
