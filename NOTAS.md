@@ -29,6 +29,14 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `src/motor/testes/tamanho.test.ts` é catraca: a BASE de cada arquivo só desce.
 - Pendências: 858 linhas com mais de 160 caracteres (Prettier com printWidth 160 resolve quase todas, mas aumenta o arquivo uns 60%; decidir arquivo por arquivo). Depois, trocar o `M` global por módulos tipados, aos poucos.
 
+## Estado da página e sessão da Mesa sem globais (T63, 02/12/2026)
+- `src/pagina.ts` guarda com tipo o que as partes da página trocam (raioX, saida, teste, volta, vivoJa, metas, guiado, montar). `window.RAIOX` e `window.RAIOX_TESTE` são só espelhos para as ferramentas de fora (banco_mesa.py, partida.mjs…); o `src` lê de `pagina`. O `src/globais.d.ts` não aceita mais nome solto no window: sobraram RAIOX, RAIOX_TESTE, RAIOX_TETO/PORTA/PSIN (pesos da sinergia que a calibração troca) e claude, cada um com tipo.
+- Motor com ouvinte por partida (`src/motor/ouvinte.ts`: `M.novoJogo(decks, cfg, ouv)`, `M.ouvir`; aoLogar, aoEvento, aoExecutar, aoPerderVida). Não trocar mais M.log/M.executar/M.evento/M.perderVida de fora.
+- A sessão da arena: `src/mesa/narrador.ts` (foto e lances), `src/mesa/perguntas.ts` (conversa com o humano) e o laço em `arena.ts`; o que muda na partida fica no objeto Sessao.
+- Montar guiado em `src/montar/guiado/` (um módulo por passo; o objeto G que a tela lê é montado em guiado.ts).
+- Conferência no navegador (pedaço 6): X1 (`ferramentas/x1-navegador.py`) até o fim com as duas telas iguais; Mesa ao vivo com `Math.random` fixo igual à de antes da T63 (motor × motor e "Jogar você mesmo").
+- Pendência: funções com 100+ linhas fora do motor ainda são 4 (narrador 205, perguntas 153, banco.fxs 152, novaSessao 112).
+
 ## Nomes sem novo/velho (T64, 01/12/2026, lucas-b3)
 - Arquivos: `src/mesa/arena.ts` (era arena-nova), `src/mesa/worker.ts` (worker-novo), `src/mesa/cobertura.json` (motor-novo-cobertura), `src/motor/contagem-antiga.ts` (contagem-trad: o motor ainda traduz as contagens no formato antigo), `ferramentas/lacunas.mjs`, `ferramentas/partida.mjs`, `ferramentas/mesa.mjs` (eram -novo/-nova) e `planejamento/motor.md`. O CHANGELOG e o diário ficam com os nomes antigos, porque são histórico.
 - Identificadores: `arenaNova` → `rodarArena`; `logVelho`/`execVelho`/`eventoVelho`/`perderVelho` → `…Original`; `e.abeNovo` → `e.entrouCemiterioOuExilio`; `TRAD` → `CONVERSAO`.
