@@ -5,6 +5,7 @@ import './mana';
 import './pilha';
 import './pilha/sacrificarX';
 import './efeitos';
+import './substdano';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';

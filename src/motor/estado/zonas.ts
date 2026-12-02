@@ -174,8 +174,7 @@ M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'proteca
 
 // Mover de zona. CR 400.7: vira objeto novo — o id fica (é a carta física, a designação de comandante vai junto,
 // CR 903.3), mas timestamp novo e o estado do campo zera. Ficha fora do campo deixa de existir (CR 704.5d, nas ABE).
-// CR 903.9b (comandante iria para mão/grimório → pode ir ao comando): escolha do dono; por ora sempre aceita
-// (pergunta de substituição entra na T19).
+// CR 903.9b (comandante iria para mão/grimório → pode ir ao comando): escolha do dono; por ora sempre aceita.
 // Face: entra no campo com a face que estava na pilha (712.10) ou a pedida (terreno modal, 712.9); de outra zona,
 // com a frente (712.11). Em qualquer outra zona volta à frente (712.6a, 716.4) e perde a permissão da aventura.
 // CR 614.1a: "se iria morrer / ir ao cemitério, em vez disso…" — a fonte no campo (ou a própria carta, de qualquer zona:
@@ -197,7 +196,7 @@ function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
     }
     if (sb.muda) return { zona: sb.muda.para, n: F.n };
     const [a, b] = sb.emVez;
-    if (a.op === 'exilar') return { zona: 'exilio', marc: b ? { [b.tipoMarc]: b.qtd } : null, n: F.n, ...(a.comEste ? { exPor: { id: F.id, ts: F.ts } } : {}) };   // comEste: "exiled with Valgavoth" (607.2a)
+    if (a.op === 'exilar') return { zona: 'exilio', marc: b && b.op === 'marcador' ? { [b.tipoMarc]: b.qtd } : null, vida: b && b.op === 'ganharVida' ? { j: ctx.voce, q: b.qtd } : null, n: F.n, ...(a.comEste ? { exPor: { id: F.id, ts: F.ts } } : {}) };   // comEste: "exiled with Valgavoth" (607.2a)
     return { zona: 'grimorio', embaralhar: true, n: F.n };
   }
   return null;
@@ -245,6 +244,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   else if (zona === 'grimorio' && !topo) para.unshift(id); else para.push(id);   // grimório: fim do array = topo
   if (sub && sub.exPor) o.exPor = sub.exPor;
   if (sub && sub.marc) for (const m in sub.marc) o.marc[m] = (o.marc[m] || 0) + sub.marc[m];   // "exile-a com um marcador hit" (fica no exílio) · porta-ok: carta no exílio com marcador (não é permanente)
+  if (sub && sub.vida) M.ganharVida(e, sub.vida.j, sub.vida.q);   // "instead exile it and you gain 2 life" (The Darkness Crystal, 614.1a)
   if (sub && sub.embaralhar) M.embaralhar(e, para);
   if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); }
   if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some((x: PalavraChave) => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"

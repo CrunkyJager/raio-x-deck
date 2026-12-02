@@ -3132,7 +3132,8 @@
        "type": "integer"
       },
       "soma": {
-       "type": "integer"
+       "$ref": "#/$defs/qtd",
+       "description": "a mais: número, ou quantidade contada (dano: Fated Firepower, marcadores de fogo nela)"
       },
       "marcadores": {
        "type": "object",
