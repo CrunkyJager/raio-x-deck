@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.118.0 — 02/12/2026 · Deck Stangg do Felipe completo no banco
+Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 · 20 partidas: 0 erros.
+- Lote 4: **deck Stangg do Felipe: no banco 38/38 · motor joga 34/38.** Com falta (4): Beamtown Beatstick (dano a batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (total exato 4), Strong Back (redução de custo de Aura mirando a encantada).
+- Motor: Shiny Impetus — Aura que incita conta o controlador dela em `alvosDe` (combate.ts); `incitado` no EST_REGRA e no esquema. Caso 701.38b no Vitest.
+
 ## v0.117.0 — 02/12/2026 · Deck Stangg do Felipe (lotes 1–3), T65 lotes 58–60, fila lê a Mesa
 Testes: Vitest 899/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 (Stangg 1,5 → 2,0 com a gêmea agora levando as cópias presas) · 20 partidas por lote: 0 erros.
 - Pedido do Felipe: o deck Stangg dele tinha 37 cartas fora do banco. Lotes 1–3: **no banco 30/38 · motor joga 27/38**. Com falta: Beamtown Beatstick (batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (modo não se repete).
