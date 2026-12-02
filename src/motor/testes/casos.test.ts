@@ -2515,6 +2515,76 @@ caso('615', 'dano: Gisela dobra o dano no oponente e corta pela metade (arredond
   igual([v1 - e.jogs[1].vida, v0 - e.jogs[0].vida], [6, 2], 'oponente 3→6; você 3→2');
 });
 
+// T19 pedaço 1: dano "mais N" (614.1a) e morrer com exílio + vida
+const ctxFonte = (j: number, id: number) => ({ voce: j, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } });
+caso('614.1a', 'dano soma: Torbran põe +2 no dano de fonte vermelha sua ao oponente e às permanentes dele; não na verde nem em você', () => {
+  const e = cena({ campo: [[0, 'Torbran, Thane of Red Fell'], [1, 'Grizzly Bears']] });
+  ok(M.carta('Torbran, Thane of Red Fell').subst.every((s: Subst) => M.substOk(s)), 'subst do Torbran aceita');
+  const verm = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' }), verde = M.criarFicha(e, 0, { n: 'Elfo', tipos: ['Creature'], pt: [1, 1], cores: 'G' });
+  const v1 = e.jogs[1].vida, v0 = e.jogs[0].vida, urso = e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!;
+  M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 3 }, ctxFonte(0, verm.id), null);
+  igual(v1 - e.jogs[1].vida, 5, 'vermelha: 3 → 5');
+  M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 3 }, ctxFonte(0, verde.id), null);
+  igual(v1 - e.jogs[1].vida, 8, 'verde: 3 sem soma');
+  igual(M.substDano(e, 1, { fonte: verm, o: e.objs[urso] }), 3, 'na criatura do oponente: 1 → 3');
+  igual(M.substDano(e, 1, { fonte: verm, jog: 0 }), 1, 'em você: sem soma');
+  igual(e.jogs[0].vida, v0);
+});
+caso('616.1', 'dano soma com dobrar: quem recebe escolhe a ordem, dobra antes de somar (Torbran + Gisela: 3 → 8, não 10)', () => {
+  const e = cena({ campo: [[0, 'Torbran, Thane of Red Fell'], [0, 'Gisela, Blade of Goldnight']] });
+  const verm = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  igual(M.substDano(e, 3, { fonte: verm, jog: 1 }), 8);
+});
+caso('614.1a', 'dano soma contada: Fated Firepower soma os marcadores de fogo dela, de qualquer fonte sua', () => {
+  const e = cena({ campo: [[0, 'Fated Firepower']] });
+  ok(M.carta('Fated Firepower').subst.every((s: Subst) => M.substOk(s)), 'subst aceita');
+  const ff = e.campo.find(id => e.objs[id].n === 'Fated Firepower')!; e.objs[ff].marc.fire = 2;
+  const verde = M.criarFicha(e, 0, { n: 'Elfo', tipos: ['Creature'], pt: [1, 1], cores: 'G' }), dele = M.criarFicha(e, 1, { n: 'Elfo', tipos: ['Creature'], pt: [1, 1], cores: 'G' });
+  igual(M.substDano(e, 3, { fonte: verde, jog: 1 }), 5, '3 + 2 marcadores');
+  igual(M.substDano(e, 3, { fonte: dele, jog: 0 }), 3, 'fonte do oponente: sem soma');
+});
+caso('614.1a', 'morre com exílio e vida: The Darkness Crystal exila a criatura não-ficha do oponente, você ganha 2 e pode trazê-la de volta', () => {
+  const e = cena({ campo: [[0, 'The Darkness Crystal'], [1, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
+  ok(M.substOk(M.carta('The Darkness Crystal').subst[0]), 'subst aceita');
+  const dc = e.campo.find(id => e.objs[id].n === 'The Darkness Crystal')!, urso = e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!;
+  const elfo = e.campo.find(id => e.objs[id].n === 'Llanowar Elves')!, ficha = M.criarFicha(e, 1, { n: 'Elfo', tipos: ['Creature'], pt: [1, 1], cores: 'G' });
+  const v0 = e.jogs[0].vida;
+  M.mover(e, urso, 'cemiterio'); M.mover(e, elfo, 'cemiterio'); M.mover(e, ficha.id, 'cemiterio');
+  igual([e.objs[urso].zona, e.objs[elfo].zona], ['exilio', 'cemiterio'], 'só a do oponente vai ao exílio');
+  igual(e.jogs[0].vida - v0, 2, 'ganha 2 (uma vez: a ficha não conta, nem a minha)');
+  ok(M.bate(e, e.objs[urso], { tipo: ['Creature'], exiladaPorEste: true, zona: 'exilio' }, { voce: 0, este: dc }), 'exilada pela Darkness Crystal');
+});
+
+caso('616.1', 'duas substituições de morrer: quem controla a criatura escolhe uma (Rest in Peace ou Darkness Crystal); sem quem decida, a primeira', () => {
+  for (const esc of ['Rest in Peace', 'The Darkness Crystal', null]) {
+    const e = cena({ campo: [[0, 'The Darkness Crystal'], [0, 'Rest in Peace'], [1, 'Grizzly Bears']] });
+    const urso = e.campo.find(id => e.objs[id].n === 'Grizzly Bears')!, v0 = e.jogs[0].vida, vistos: any[] = [];
+    const ask = (j: number, t: string, ops: Opcao[]) => { vistos.push([j, t]); return ops.find(o => e.objs[o.fonte!].n === esc) || ops[0]; };
+    M.mover(e, urso, 'cemiterio', esc ? { ask } : {});
+    igual(e.objs[urso].zona, 'exilio', 'as duas exilam');
+    if (esc) igual(vistos, [[1, 'ordemSubst']], 'pergunta ao controlador da criatura (o oponente), uma vez');
+    if (esc === 'Rest in Peace') igual(e.jogs[0].vida, v0, 'só a escolhida vale (616.1e): sem vida');
+    if (esc === 'The Darkness Crystal') igual(e.jogs[0].vida - v0, 2, 'a da Darkness Crystal: ganha 2');
+  }
+});
+caso('903.9b', 'comandante que iria para a mão ou o grimório: o dono escolhe (comando ou deixa ir); sem quem decida, vai ao comando', () => {
+  for (const [z, quer] of [['mao', 'irPara'], ['grimorio', 'irPara'], ['mao', 'comando']] as const) {
+    const e = cena({ cmd: ['Krenko, Mob Boss'] }); const id = e.jogs[0].cmd[0], vistos: string[] = [];
+    M.mover(e, id, 'campo');
+    M.mover(e, id, z, { ask: (_j: number, t: string, ops: Opcao[]) => { vistos.push(t); return ops.find(o => o.a === quer)!; } });
+    igual([e.objs[id].zona, vistos], [quer === 'comando' ? 'comando' : z, ['cmdMao']]);
+  }
+  const p = cena({ cmd: ['Krenko, Mob Boss'] }); const id = p.jogs[0].cmd[0];
+  M.mover(p, id, 'campo'); M.mover(p, id, 'mao', { ask: (j: number, t: string, ops: Opcao[]) => ops[M.agenteBasico()(p, { j, tipo: t, ops } as Pergunta)] });
+  igual(p.objs[id].zona, 'comando', 'o agente básico manda ao comando');
+});
+caso('614.1c', 'entra virada e com marcadores na mesma substituição: Vivid Creek entra virada com 2 de carga', () => {
+  ok(M.substOk(M.carta('Vivid Creek').subst[0]), 'subst aceita');
+  const e = cena({ mao: [[0, 'Vivid Creek']] }); const v = e.jogs[0].zonas.mao[0];
+  M.entrarPermanente(e, v, 0, {}, null);
+  igual([e.objs[v].virada, e.objs[v].marc.carga], [true, 2]);
+});
+
 // efeitoTemporario (611.2b) e fases (702.26): Teferi's Protection, Rogue's Passage
 const ateTurno = (e: EstadoTeste, n: number, passo = 'principal1') => {
   const fim = (x: Estado) => x.turno.n === n && x.turno.passo === passo;

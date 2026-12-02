@@ -90,8 +90,9 @@ const SUBST: Record<string, (s: Subst) => boolean> = {
   explorar: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && s.muda.mult > 1 && Object.keys(s).every(k => ['ev', 'quem', 'muda'].includes(k)),   // efeitos.ts explorar
   moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
   compra: s => !!s.muda !== !!s.emVez && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira', 'emVez', 'se'].includes(k)) && (s.muda ? Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && !s.se : Array.isArray(s.emVez) && s.emVez.length > 0 && !s.naoPrimeira && M.fxSuportado(s.emVez)),   // estado/compras.ts (Bard: mult; Laboratory Maniac: emVez)
-  // "entra com N marcadores" (614.1c): a própria (quem.este) ou outras que entram (quem filtro); N = número, X pago, conta
-  entraMarc: s => !!s.muda && Object.keys(s.muda).length === 1 && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
+  // "entra com N marcadores" (614.1c): a própria (quem.este) ou outras (quem filtro); N = número, X, conta; virada junto só a própria (Vivid)
+  entraMarc: s => !!s.muda && Object.keys(s.muda).every(k => k === 'marcadores' || (k === 'virada' && s.muda.virada === true && !!s.quem && !!s.quem.este))
+    && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
     && Object.values<any>(s.muda.marcadores).every((q: any) => qtdOk(q === 'X' ? q : M.qn(q) && typeof q === 'object' && M.qn(q).conta && M.qn(q).conta.de === 'X' ? 'X' : q)),
   ficha: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || (!!s.muda.maisFicha && typeof s.muda.maisFicha === 'object')
     || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every((t: Ficha) => !!t && typeof t === 'object')))
@@ -103,7 +104,7 @@ const SUBST: Record<string, (s: Subst) => boolean> = {
   vaiCemiterio: s => saidaOk(s),
   anulada: s => !!s.muda && Object.keys(s.muda).length === 1 && s.muda.impedir === true && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k))
     && !!s.quem && s.quem.zona === 'pilha',   // "não pode ser anulada" (M.anular, pilha.ts)
-  dano: s => !!s.muda && ((Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || s.muda.metade === true || s.muda.prevenir === true || Number.isInteger(s.muda.teto) || (s.muda.vidaMin === 1 && s.jog === 'voce' && s.quem === undefined)))
+  dano: s => !!s.muda && ((Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || M.somaDanoOk(s.muda.soma) || s.muda.metade === true || s.muda.prevenir === true || Number.isInteger(s.muda.teto) || (s.muda.vidaMin === 1 && s.jog === 'voce' && s.quem === undefined)))
     || (Object.keys(s.muda).length === 2 && s.muda.prevenir === true && !!s.muda.fichaPorDano && typeof s.muda.fichaPorDano === 'object'))
     && Object.keys(s).every(k => ['ev', 'quem', 'jog', 'por', 'combate', 'muda', 'se', 'depois'].includes(k)) && (!s.por || M.filtroOk(s.por)) && (!s.jog || s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'doEvento')
     && (s.depois === undefined || (s.muda.prevenir === true && Array.isArray(s.depois)
@@ -124,7 +125,8 @@ function saidaOk(s: Subst) {
   if (s.talvez !== undefined && (s.talvez !== true || s.ev !== 'vaiCemiterio' || !s.quem || s.quem.zona !== 'mao')) return false;   // só "descartada por efeito" (Leng)
   if (s.muda) return Object.keys(s.muda).length === 1 && ['exilio', 'grimorio', 'mao'].includes(s.muda.para);
   const [a, b, ...r] = s.emVez; if (r.length || !a) return false;
-  if (a.op === 'exilar' && a.em === 'doEvento' && Object.keys(a).every(k => ['op', 'em', 'comEste'].includes(k)) && (a.comEste === undefined || a.comEste === true)) return !b || (b.op === 'marcador' && b.em === 'doEvento' && typeof b.tipoMarc === 'string' && Number.isInteger(b.qtd) && Object.keys(b).length === 4);
+  if (a.op === 'exilar' && a.em === 'doEvento' && Object.keys(a).every(k => ['op', 'em', 'comEste'].includes(k)) && (a.comEste === undefined || a.comEste === true)) return !b || (b.op === 'marcador' && b.em === 'doEvento' && typeof b.tipoMarc === 'string' && Number.isInteger(b.qtd) && Object.keys(b).length === 4)
+    || (b.op === 'ganharVida' && b.quem === 'voce' && Number.isInteger(b.qtd) && Object.keys(b).length === 3);   // "…and you gain 2 life" (Darkness Crystal)
   if (a.op === 'mover' && a.em === 'este' && a.para === 'grimorio' && Object.keys(a).length === 3) return !!b && b.op === 'embaralhar' && b.quem === 'dono' && Object.keys(b).length === 2 && !!s.quem && s.quem.este;
   return false;
 }
@@ -219,40 +221,6 @@ M.criarFichas = (e, j, tok, q, opc: any = {}) => {
   for (const x of extras) for (let i = 0; i < multDe(moldes[0]); i++) out.push(criarFicha(e, j, x, {}));
   return out;
 };
-// dano (CR 615, 614.1a): dobrar (mult), metade arredondada para cima, prevenir, "todo menos N" (teto). jog = o jogador
-// que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
-M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
-M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
-  if (!(q > 0)) return 0;
-  const lista = substsDe(e, 'dano').filter(({ F, s }) => {
-    if (s.combate !== undefined && !!s.combate !== !!combate) return false;
-    if (s._j !== undefined) {                                          // "esse jogador ou permanente que ele controla" (Lightning, Army of One)
-      if (jog !== undefined ? jog !== s._j : !(o && o.ctrl === s._j)) return false;
-    } else if (s.jog === 'doEvento') return false;                     // sem o jogador do evento fixado: não vale
-    else if (s.jog !== undefined || s.quem !== undefined) {
-      const okJ = s.jog !== undefined && jog !== undefined && (s.jog === 'voce' ? jog === F.ctrl : jog !== F.ctrl);
-      const okO = s.quem !== undefined && o !== undefined && substQuem(e, F, s, o);
-      if (!okJ && !okO) return false;
-    }
-    if (s.por && !(fonte && M.bate(e, fonte, s.por, { voce: F.ctrl, este: F.id }))) return false;
-    return substSe(e, F, s);
-  });
-  if (lista.some(r => r.s.muda.prevenir) && !M.danoNaoPrevenivel(e)) {   // Bonecrusher Giant: prevenir não vale (615.12)
-    if (jog !== undefined && M.evento) M.evento(e, { ev: 'danoPrevenido', jog, q, combate });   // "whenever damage that would be dealt to you is prevented" (Selfless Squire)
-    const r = lista.find(r => r.s.muda.prevenir && r.s.muda.fichaPorDano);   // "for each 1 damage prevented this way, create…" (Inkshield): um escudo só leva o crédito
-    if (r) M.criarFichas(e, r.F.ctrl, r.s.muda.fichaPorDano, q);
-    // "prevent that damage, remove that many +1/+1 counters…, then give each player a rad counter for each removed" (Bloatfly
-    // Swarm, 615.5): depois = efeitos da própria substituição; resultado = o dano prevenido (e depois, quantos tirou)
-    for (const { F, s } of lista) if (s.muda.prevenir && s.depois) { const ctx: any = { voce: F.ctrl, este: F.id, resultado: q, alvos: [], ilegal: {}, lki: {} }; for (const f of s.depois) M.executar(e, f, ctx, (_j, _t, ops) => ops[0]); }
-    return 0;
-  }
-  for (const r of lista) if (r.s.muda.teto !== undefined) q = Math.min(q, r.s.muda.teto);
-  for (const r of lista) if (r.s.muda.mult) q *= r.s.muda.mult;
-  for (const r of lista) if (r.s.muda.metade) q = Math.ceil(q / 2);
-  if (jog !== undefined && lista.some(r => r.s.muda.vidaMin === 1)) q = Math.max(0, Math.min(q, e.jogs[jog].vida - 1));   // "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Serra the Benevolent, Worship)
-  return q;
-};
-
 // ---------- leitura no meio da resolução ----------
 export const objsDeQualquer = (e: Estado, f: Efeito, ctx: Ctx) => objsDe(e, f, ctx);
 export const movidos = (e: Estado, ids: number[]) => ids.map(id => ({ id, ts: e.objs[id].ts }));
