@@ -561,3 +561,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Badgermole Cub | "earthbend 1" | op `dobrarTerra` (terreno alvo seu vira criatura 0/0 com pressa + N marcadores; volta virado ao morrer/ser exilado) | |
 | Jace, Wielder of Mysteries | "If you would draw a card while your library has no cards in it, you win the game instead" | MOTOR: o mesmo do Laboratory Maniac (subst compra com emVez ganharJogo) || feito na v0.104 |
 | Ram Through | "If the creature you control has trample, excess damage is dealt to that creature's controller instead" | dano com `excessoAoControlador: true` (se a fonte tem atropelar) | |
+| The Darkness Crystal | "If a nontoken creature an opponent controls would die, instead exile it and you gain 2 life" / "target creature card exiled with The Darkness Crystal" | MOTOR: subst morre com emVez [exilar, ganharVida] (hoje trava) e o exílio da substituição marcar `exiladaPorEste` | |
+| Tezzeret, Cruel Captain | "If it's not a creature, it becomes a 0/0 Robot artifact creature" | animar com `se` (não é criatura) no emblema, com pBase/rBase 0 e sub Robot | |
+| Ugin, the Ineffable | "Exile the top card … face down and look at it … When that token leaves the battlefield, put the exiled card into your hand" | exilar topo `faceBaixo` + ficha com gat sai que move a `lembrada` para a mão | |
+| Sakashima of a Thousand Faces | "except it has Sakashima's other abilities" | clone na subst com `mantemHabil: true` (o mesmo pedido do Thespian's Stage) | |
+| The Reality Chip | "As long as The Reality Chip is attached to a creature, you may play lands and cast spells from the top of your library" | est podeJogar com `se: {anexada: true}` | |
+| Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
