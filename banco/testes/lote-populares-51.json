@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-51",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 51",
+ "casos": [
+  {
+   "carta": "Obscuring Haze",
+   "situacao": "com seu comandante no campo, conjurada de graça no combate",
+   "espera": "previne o dano das criaturas dos oponentes neste turno"
+  },
+  {
+   "carta": "Stump Stomp",
+   "situacao": "sua criatura 4/4 mira criatura do oponente",
+   "espera": "4 de dano nela; a face de trás é terreno virado de R ou G"
+  },
+  {
+   "carta": "Cover of Darkness",
+   "situacao": "entra",
+   "espera": "escolhe um tipo de criatura"
+  },
+  {
+   "carta": "Hangarback Walker",
+   "situacao": "X=2 e morre",
+   "espera": "entra com 2 marcadores; ao morrer, 2 Thopters 1/1 voadores"
+  },
+  {
+   "carta": "Diamond Pick-Axe",
+   "situacao": "equipada ataca",
+   "espera": "+1/+1 e 1 Treasure"
+  },
+  {
+   "carta": "Lifecrafter's Bestiary",
+   "situacao": "sua manutenção; depois conjura criatura e paga G",
+   "espera": "vidência 1; compra 1"
+  },
+  {
+   "carta": "Sneak Attack",
+   "situacao": "paga R com criatura na mão",
+   "espera": "põe a criatura no campo com pressa e a sacrifica no fim do turno"
+  },
+  {
+   "carta": "Chatterfang, Squirrel General",
+   "situacao": "cria 1 Treasure; depois paga B e sacrifica 2 Squirrels",
+   "espera": "Treasure + Squirrel 1/1; alvo +2/-2"
+  },
+  {
+   "carta": "Rebuff the Wicked",
+   "situacao": "mira mágica na pilha",
+   "espera": "anula"
+  },
+  {
+   "carta": "Decree of Pain",
+   "situacao": "4 criaturas no campo",
+   "espera": "destrói as 4 sem regenerar e compra 4; ciclada: −2/−2 em todas"
+  }
+ ]
+}

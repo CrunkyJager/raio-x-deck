@@ -617,3 +617,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Deep Analysis | "Flashback—{1}{U}, Pay 3 life" | kw flashback com `pagar` (custo que não é mana, como no resguardo) | |
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
+
+- T65 lote 51: kw **medo** (fear, 702.36) — Cover of Darkness dá medo ao tipo escolhido. Filtro **"mira uma permanente sua"** para mágica na pilha — Rebuff the Wicked. **maisFicha com qtd = quantas fichas o evento cria** — Chatterfang ("plus that many").
