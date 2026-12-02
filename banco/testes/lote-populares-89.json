@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-89",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 89",
+ "casos": [
+  {
+   "carta": "Dance of the Manse",
+   "situacao": "X=3 com 2 artefatos de VM ≤ 3 no cemitério",
+   "espera": "os 2 voltam ao campo"
+  },
+  {
+   "carta": "Robe of Stars",
+   "situacao": "equipada numa 2/2",
+   "espera": "2/5; {1}{W} faseia a criatura"
+  },
+  {
+   "carta": "Worldsoul's Rage",
+   "situacao": "X=3 com 2 terrenos na mão",
+   "espera": "3 de dano; 2 terrenos entram virados"
+  },
+  {
+   "carta": "Desert of the Fervent",
+   "situacao": "cicla por {1}{R}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Tablet of Discovery",
+   "situacao": "entra e moe um terreno",
+   "espera": "pode jogar o terreno neste turno"
+  },
+  {
+   "carta": "Bred for the Hunt",
+   "situacao": "criatura com marcador +1/+1 causa dano de combate a jogador",
+   "espera": "pode comprar 1"
+  },
+  {
+   "carta": "Infantry Shield",
+   "situacao": "equipada numa 3/3 que ataca",
+   "espera": "ameaça; 3 Warriors 1/1 virados e atacando"
+  },
+  {
+   "carta": "Serra's Sanctum",
+   "situacao": "3 encantamentos seus",
+   "espera": "adiciona {W}{W}{W}"
+  },
+  {
+   "carta": "Citadel Gate",
+   "situacao": "entra escolhendo azul",
+   "espera": "entra virada; vira para {W} ou {U}"
+  },
+  {
+   "carta": "Strength of Will",
+   "situacao": "criatura 2/2 sua leva 2 de dano",
+   "espera": "não morre; ganha 2 marcadores +1/+1"
+  }
+ ]
+}
