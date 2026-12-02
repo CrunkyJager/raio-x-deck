@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.117.0 — 02/12/2026 · Deck Stangg do Felipe (lotes 1–3), T65 lotes 58–60, fila lê a Mesa
+Testes: Vitest 899/1 · check 0 erros · partida Stangg 200 5: 2,0/44/22/32, turno 10,1, erros 0 (Stangg 1,5 → 2,0 com a gêmea agora levando as cópias presas) · 20 partidas por lote: 0 erros.
+- Pedido do Felipe: o deck Stangg dele tinha 37 cartas fora do banco. Lotes 1–3: **no banco 30/38 · motor joga 27/38**. Com falta: Beamtown Beatstick (batalha), Kodama's Might (emendar ao Arcano), Pick Your Poison (modo não se repete).
+- Motor: `token.anexadaA: 'criadas'` agora funciona (src/motor/fx/anexada.ts): a gêmea do Stangg entra com cópias dos equipamentos/auras. Caso 707.2 no Vitest.
+- T65 lotes 58–60: **T65 até aqui: no banco 600 · motor joga 437** (pausada para o Stangg).
+- Fila: `trabalha.py --firestore` lê as cartas que a Mesa manda para o Firestore (antes só lia a planilha, por isso o "mandamos para a fila" não chegava) e parte da main do dia; `raiox-fila` no cron de hora em hora.
+
 ## v0.116.0 — 02/12/2026 · T65 lotes 55–57: mais 30 cartas populares
 Testes: Vitest 898/1 · check 0 erros · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote: 0 erros.
 - Lote 55: no banco 10 · motor joga 8. Lote 56: 10 · 5 (Orim's Chant e outra travam no motor, escritas certas no esquema). Lote 57: 10 · 7.
