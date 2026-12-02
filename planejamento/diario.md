@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 · FARSEER · v0.139.0: T17 gatilhos (BONESINGER) com base nova Stangg 9,0/40,0/17,0/34,0 t9,7 (Auras conjuradas) + T65 lotes 109–111 (1107/756). Próxima: T18.
 - 02/12 · FARSEER · v0.138.0: T65 lotes 106–108 (1077/742). T17 pedaços 1–4 no ramo; base nova aceita (Auras que miram objeto conjuradas: Stangg 9,0/40,0/17,0/34,0, turno 9,7).
 - 02/12 18:10 · FARSEER · v0.137.0: T65 lotes 103–105 (1047/725).
 - 02/12 17:50 · FARSEER · v0.136.0: T65 lotes 100–102 (1017/702). T17 com o BONESINGER (plano 1–5 aprovado).
