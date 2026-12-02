@@ -1,12 +1,13 @@
 <script lang="ts">
+  import { pagina } from '../pagina';
   import { exemplos } from '../dados/porta';
   import MeusDecks from '../conta/MeusDecks.svelte';
   // Aba Lista (T43 d): primeira tela em componente. A caixa #deck-in continua sem bind (análise e montar leem e
-  // escrevem .value direto); o Analisar e os exemplos chamam window.RAIOX.run, que lê a caixa como antes.
+  // escrevem .value direto); o Analisar e os exemplos chamam pagina.raioX.run, que lê a caixa como antes.
   const ex: Record<string, string> = exemplos();
   // 27/11: clique antes da análise carregar (RAIOX ainda não existe) não fazia nada; agora avisa e roda quando ela chegar
   const analisa = () => {
-    if (window.RAIOX) { window.RAIOX.run(); return; }
+    if (pagina.raioX) { pagina.raioX.run(); return; }
     const m = document.getElementById('go-msg'); if (m) m.textContent = 'Carregando as cartas…';
     setTimeout(analisa, 200);
   };

@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { pagina } from '../pagina';
   // Tela Análise (T43 d): funções, mana e curva, plano e cortes. Era o fim do render(A) no analise.ts; entra pelo
   // mesmo gancho do Resumo (Saida.svelte, ver main.ts). A conta dos terrenos (terrenosHTML) e as
   // sugestões vêm do analise.ts pelo API, como estavam.
   import type { Analise, Carta, RaioX } from '../analise/analise';
   let { A }: { A: Analise } = $props();
-  const R: RaioX = window.RAIOX;
+  const R: RaioX = pagina.raioX!;
   const listLinks = (arr: string[], max = 40) => arr.slice(0, max).map(R.cardLink).join('') + (arr.length > max ? `<span class="note"> e mais ${arr.length - max}</span>` : '');
   const ident = $derived([...A.ident] as string[]);
   const st = (r: { have: number; lo: number; hi: number }) => r.have < r.lo ? 'low' : r.have > r.hi ? 'high' : 'ok';

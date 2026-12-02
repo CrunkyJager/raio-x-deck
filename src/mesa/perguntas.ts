@@ -1,0 +1,171 @@
+// src/mesa/perguntas.ts — T63 pedaço 3: o humano na Mesa ao vivo (saiu da novaSessao da arena.ts). Cada pergunta do
+// motor vira a pergunta da tela (a mesma conversa do motor velho); as respostas já dadas (esc) são lidas de volta em
+// ordem, e a primeira que falta para tudo com throw raioxPergunta (o Worker mostra e chama continua com a lista maior).
+import { M } from '../motor/index';
+import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
+
+const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
+const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
+const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
+  ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
+  buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
+  cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha',
+  masmorra: 'Aventurar: em qual masmorra entrar?', sala: 'Aventurar: para qual sala seguir?', evitarPerda: 'Perder vida ou pagar para não perder?',
+  atacado: 'Ela entra atacando: quem ela ataca?', custoOu: 'Qual custo adicional você paga?', dividir: 'Dividir: quanto vai para este alvo?', presente: 'Presente: para qual oponente?',
+  jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', cavar: 'Escolha a carta' };
+
+/** humano: {esc: respostas já dadas, desde: 1º quadro dos passos a mostrar}; foto: a do narrador */
+export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
+  const { e, log, quadros, lacs, piDe } = s;
+  const indice = (o: any) => indiceDe(s, o), nomeJ = (j: number) => nomeDoJogador(s, j);
+  let esc: any[] = hu ? (hu.esc || []).slice() : [], usadas = 0, primeiroPasso = hu ? hu.desde || 0 : 0, fotoPendente = false;
+  let planoAtk: any = null;
+  function pede(tipo: string, info: any) {
+    if (!fotoPendente) foto(s.daVez); fotoPendente = false;
+    if (usadas < esc.length) return esc[usadas++];
+    const q: any = { tipo, j: s.daVez, n: usadas, t: s.rodada, ...info, quadro: quadros[quadros.length - 1], nq: quadros.length, lacs };
+    q.passos = quadros.slice(primeiroPasso, -1).map(Q => ({ Q, ev: log[Q.log - 1] || null }));
+    q.log = log.slice(-40);
+    fotoPendente = true;
+    const er: any = new Error('pergunta'); er.raioxPergunta = q; throw er;
+  }
+  const nomeOp = (o: any) => (o ? o.n : '?');
+  function rotulo(p: any, op: any) {
+    const ob = op.id !== undefined ? e.objs[op.id] : null;
+    switch (op.a) {
+      case 'alvo': return op.jog !== undefined ? nomeJ(op.jog) : `${nomeOp(e.objs[op.o])} (${nomeJ(e.objs[op.o].ctrl)})`;
+      case 'pronto': return 'Pronto';
+      case 'sim': return 'Sim'; case 'nao': return 'Não';
+      case 'modo': { const fx = p.ctx && p.ctx.modos ? p.ctx.modos[op.m] : null, oq = fx ? [...new Set((Array.isArray(fx) ? fx : fx.fx || [fx]).map((x: any) => x && x.op).filter(Boolean))].join(', ') : ''; return 'Modo ' + (op.m + 1) + (oq ? ' — ' + oq : ''); }
+      case 'x': return 'X = ' + op.v;
+      case 'nenhum': return 'Nenhum';
+      case 'comprar': return 'Comprar normalmente';
+      case 'dragar': return `Dragar ${op.n}: moer ${op.n} e ${nomeOp(ob)} volta à mão`;
+      case 'cor': return { W: 'Branco', U: 'Azul', B: 'Preto', R: 'Vermelho', G: 'Verde' }[op.v as string] || op.v;
+      case 'tipo': return op.v;
+      case 'modo': return op.v;
+      case 'topo': return `${nomeOp(ob)}: fica no topo`; case 'fundo': return `${nomeOp(ob)}: vai para o fundo`;
+      case 'gatilho': return 'Gatilho de ' + (ob ? ob.n : ((e.pend || [])[op.i] || {}).n || '?');   // sala de masmorra/iniciativa: sem objeto, o nome está no pendente
+      case 'bloquear': return `Bloquear ${nomeOp(e.objs[op.atk])} com ${nomeOp(ob)}`;
+      case 'desfazer': return 'Desfazer bloqueios';
+      case 'fica': return `Manter esta ${nomeOp(ob)} (a outra vai para o cemitério)`;
+      case 'comando': return 'Mandar de volta para a zona de comando (pode lançar de novo)';
+      case 'ficar': { const z = p.ctx && e.objs[p.ctx.id] ? e.objs[p.ctx.id].zona : ''; return z === 'exilio' ? 'Deixar no exílio' : 'Deixar no cemitério'; }
+      case 'marcadores': return `${op.q} marcadores nela`; case 'fichas': return `${op.q} Servos 1/1`;
+      case 'pagar': if (p.tipo === 'custoCombate') { const c = p.ctx.custo; return `Pagar {${c.g}}${c.p.map((x: string) => '{' + x + '}').join('')} (${p.ctx.n} criatura${p.ctx.n > 1 ? 's' : ''})`; } return 'Pagar a vida';
+      case 'naoPagar': return p.tipo === 'custoCombate' ? (p.ctx.tipo === 'atacar' ? 'Não pagar (essas não atacam)' : 'Não pagar (essas não bloqueiam)') : 'Não pagar (entra virado)'; case 'revelar': return 'Revelar ' + nomeOp(e.objs[op.rid]);
+      case 'proliferar': return op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob);
+      case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
+      case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
+      case 'masmorra': return `Entrar em ${op.nome} (o marcador vai para a 1ª sala e ela acontece)`;
+      case 'sala': return `Ir para a sala ${op.n} (o efeito dela acontece)`;
+      case 'perder': return `Perder ${op.q} de vida`;
+      case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
+      case 'desvirar': return `Desvirar ${nomeOp(ob)} (custo)`;
+      case 'descartar': case 'sacrificar': if (p.tipo === 'evitarPerda') return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)} (e não perde vida)`; return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)}`;
+      case 'devolver': return `Devolver ${nomeOp(ob)} para a mão (custo)`;
+      case 'custo': return p.ctx && p.ctx.o === 'exilar' ? `Exilar ${nomeOp(ob)} do cemitério` : nomeOp(ob);
+      case 'atacado': return op.jog !== undefined ? nomeJ(op.jog) : `${nomeOp(e.objs[op.o])} (${nomeJ(e.objs[op.o].ctrl)})`;
+      case 'jogador': return nomeJ(op.jog);
+      case 'jogar': return `Conjurar ${nomeOp(ob)}${p.ctx && p.ctx.gratis ? ' de graça' : ''}`;
+      case 'naoJogar': return 'Não conjurar (fica no exílio)';
+      case 'mao': return `Pôr ${nomeOp(ob)} na mão`;
+      case 'primeiro': return `${nomeOp(ob)} recebe o dano primeiro`;
+      case 'dividir': return String(op.v);
+      case 'opcao': { const v = op.v || {}; const l = [v.sobrecarga ? 'com sobrecarga (paga o custo de sobrecarga; vale para cada um, sem alvo)' : '', v.chute ? (typeof v.chute === 'number' ? 'com chute ' + v.chute + 'x (paga o custo extra ' + v.chute + ' vezes)' : 'com chute (paga o custo extra)') : '', v.presente ? 'com presente para um oponente' : '', v.concessao ? 'com concessão (Aura: encanta uma criatura)' : ''].filter(Boolean); return l.length ? 'Conjurar ' + l.join(' e ') : 'Conjurar normal'; }
+      case 'custoOu': { const c = op.v || {}, l: string[] = [];
+        if (c.sacrificar) l.push(c.sacrificar === 'este' ? 'sacrificar esta' : `sacrificar ${c.sacrificar.qtd || 1} ${((c.sacrificar.f || {}).tipo || ['permanente']).map((t: string) => TIPO_PT[t] || t).join(' ou ')}`);
+        if (c.descartar) l.push(`descartar ${c.descartar} carta${c.descartar > 1 ? 's' : ''}`);
+        if (c.vida) l.push(`pagar ${c.vida} de vida`);
+        if (c.mana) l.push('pagar ' + ((c.mana.g ? `{${c.mana.g}}` : '') + (c.mana.p || []).map((x: string) => `{${x}}`).join('') || 'mana'));
+        if (c.devolver) l.push('devolver um permanente para a mão');
+        if (c.exilarEste) l.push('exilar esta');
+        return l.length ? l.join(' e ').replace(/^./, (x: string) => x.toUpperCase()) : 'Outro custo'; }
+      default: return ob ? `${op.a}: ${ob.n}` : op.a;
+    }
+  }
+  function humano(p: any) {
+    const J = e.jogs[s.daVez], opIdx = (pred: (o: any) => boolean) => p.ops.findIndex(pred);
+    const cmdV = (ob: any) => { const c = J.cmd.indexOf(ob.id); return c > 0 ? 'cmd' + c : 'cmd'; };   // 2º comandante (parceiro/antecedente) = 'cmd1'
+    const mao = () => J.zonas.mao.map((id: number) => ({ v: indice(e.objs[id]), n: e.objs[id].n }));
+    switch (p.tipo) {
+      case 'mulligan': return pede('mulligan', { nm: J.mulls }) === 1 ? 1 : 0;
+      case 'fundo': case 'descartar': {
+        const r = pede(p.tipo === 'fundo' ? 'fundo' : 'descarte', { falta: p.ctx && p.ctx.faltam || 1, ops: mao(), mao: mao() });
+        const k = opIdx(o => indice(e.objs[o.id]) === r); return k >= 0 ? k : 0;
+      }
+      case 'acao': {
+        const passar = opIdx(o => o.a === 'passar');
+        const minha = e.turno.ativo === s.daVez && (e.turno.passo === 'principal1' || e.turno.passo === 'principal2') && !e.pilha.length;
+        const responde = e.pilha.some((id: number) => e.objs[id].ctrl !== s.daVez);
+        // Felipe 26/11: a Mesa indica, não limita. Fora da fase principal ela para sempre que você tem algo para usar
+        // (instantânea, habilidade, lampejo: CR 117.1a) ou para responder; só passa sozinha quando o único lance é mana.
+        const temLance = p.ops.some((o: any) => o.a !== 'passar' && o.a !== 'mana' && o.a !== 'manaEsc');
+        if (!minha && !responde && !temLance && !M.somaMana(J.reserva)) return passar;
+        // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
+        // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
+        // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).
+        if (e.pilha.length && !responde) return passar;
+        const ops: any[] = [];
+        // gerar mana a qualquer momento em que você tem prioridade (CR 605.3a), mesmo sem nada para pagar: vira o
+        // terreno/artefato e a mana fica na reserva até o fim da etapa (106.4)
+        const fontes = M.fontesDeMana(e, s.daVez);
+        p.ops.forEach((o: any, k: number) => {
+          if (o.a !== 'mana') return;
+          const ob = e.objs[o.id], f = fontes.find((x: any) => x.id === o.id && x.k === o.k), pac = f && f.pacotes[o.escolha];
+          const sac = f && f.sac ? ' (sacrifica)' : '';
+          ops.push({ v: 'mn' + k, n: `${ob.n}${sac} → ${pac ? M.fmtMana(pac).replace(/[WUBRGC]/g, '{$&}') : 'mana'}`, k, a: 'mana' });
+        });
+        // mana com escolha no custo (altar, Krark-Clan, Steam-Kin, Simian Spirit Guide): o custo é perguntado depois
+        p.ops.forEach((o: any, k: number) => {
+          if (o.a !== 'manaEsc') return;
+          const ob = e.objs[o.id], a = M.atvDe(e, ob)[o.k], c = a.custo, pac = (M.pacotesDe(e, ob, a) || []).filter((x: any) => M.somaMana(x) > 0)[o.escolha];
+          const cu = c.sacrificar && c.sacrificar !== 'este' ? ' (sacrifica uma)' : c.tirarMarcador ? ` (tira ${c.tirarMarcador.qtd || 1} marcadores)` : c.exilarEste ? ' (exila da mão)' : '';
+          ops.push({ v: 'me' + k, n: `${ob.n}${cu} → ${pac ? M.fmtMana(pac).replace(/[WUBRGC]/g, '{$&}') : 'mana'}`, k, a: 'mana' });
+        });
+        p.ops.forEach((o: any, k: number) => {
+          if (o.a === 'passar' || o.a === 'mana' || o.a === 'manaEsc') return;
+          const ob = e.objs[o.id], i = indice(ob);
+          if (ob.zona === 'mao' && o.face === undefined && !o.baixo && !o.semVida && !o.normal && i >= 0 && ops.some(x => x.v === i && x.a === o.a)) return;   // outra cópia da mesma carta
+
+          if (o.a === 'terreno' && o.face === undefined && ob.zona === 'mao' && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a });
+          else if (o.a === 'conjurar' && ob.cmd && ob.zona === 'comando' && !ops.some(x => x.v === cmdV(ob))) ops.push({ v: cmdV(ob), n: ob.n, k });
+          else if (o.a === 'conjurar' && ob.zona === 'mao' && o.face === undefined && !o.baixo && !o.semVida && !o.normal && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a, lac: !!(lacs[s.daVez][i] && lacs[s.daVez][i]!.length) });
+          else ops.push({ v: 'eq' + k, n: o.a === 'ativar' ? `Ativar ${ob.n}` : o.semVida ? `Conjurar ${ob.n} pagando a mana (sem pagar vida)` : o.normal ? `Conjurar ${ob.n} pelo custo normal (sem o alternativo)` : o.baixo ? `Conjurar ${ob.n} virada para baixo por {3} (${o.baixo === 'disfarce' ? 'disfarce' : 'metamorfose'})` : o.a === 'virarParaCima' ? `Desvirar ${ob.n} (paga ${((c: any) => (c.g ? '{' + c.g + '}' : '') + (c.p || []).map((s: string) => '{' + s + '}').join(''))(M.custoParaCima(e, ob) || {})})` : o.a === 'destrancar' ? `Destrancar ${(o.porta === 'e' ? M.carta(ob.n) : M.carta(ob.n).faces[0]).n} (porta de ${ob.n})` : o.a === 'suspender' ? `Suspender ${ob.n} (${(M.suspenderDe(e, ob) || {}).n} marcadores de tempo)` : o.a === 'prever' ? `Prever ${ob.n} (exila virada por {2})` : o.a === 'tramar' ? `Tramar ${ob.n} (exila; num turno seguinte, conjura sem pagar)` : o.a === 'terreno' ? `Baixar ${ob.n} (${o.face != null ? 'outra face' : DE_ZONA[ob.zona] || ob.zona})` : `Conjurar ${ob.n}${o.face != null ? ' (outra face)' : ob.zona !== 'mao' ? ' (' + (DE_ZONA[ob.zona] || ob.zona) + ')' : ''}`, k });
+        });
+        const mana = M.somaMana(J.reserva) + M.fontesDeMana(e, s.daVez).length;
+        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
+        if (r === -1) return passar;
+        const x = ops.find(o => o.v === r);
+        return x ? x.k : passar;
+      }
+      case 'atacar': {
+        if (!planoAtk || planoAtk.t !== e.turno.n) {
+          const alvos = [...new Set(p.ops.filter((o: any) => o.jog !== undefined).map((o: any) => o.jog))].map((j: any) => ({ v: j, n: nomeJ(j), vida: e.jogs[j].vida }));
+          const cri = [...new Set(p.ops.filter((o: any) => o.a === 'atacar').map((o: any) => o.id))].map((id: any) => ({ v: id, pi: piDe.get(id) ?? -1, n: e.objs[id].n }));
+          if (!alvos.length || !cri.length) { const k = opIdx(o => o.a === 'pronto'); return k >= 0 ? k : 0; }
+          const r = pede('ataque', { alvos, ops: cri });
+          planoAtk = { t: e.turno.n, alvo: r.alvo, at: new Set(r.at || []) };
+        }
+        const k = opIdx(o => o.a === 'atacar' && planoAtk.at.has(o.id) && o.jog === planoAtk.alvo);
+        if (k >= 0) { planoAtk.at.delete(p.ops[k].id); return k; }
+        const pr = opIdx(o => o.a === 'pronto'); if (pr >= 0) return pr;
+        const f = opIdx(o => o.a === 'atacar' && o.jog === planoAtk.alvo); return f >= 0 ? f : 0;   // 508.1d: tem que atacar
+      }
+      default: {
+        const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : p.tipo === 'cmdZona' ? p.ctx.id : undefined) : undefined;
+        const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
+        const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
+          ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' })) });
+        return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
+      }
+    }
+  }  /** continua com mais respostas (a mesma lista, maior); devolve false se não é continuação (aí refaz do zero) */
+  function continua(novas: any[], desde: number) {
+    if (novas.length < usadas || novas.slice(0, usadas).some((v, i) => JSON.stringify(v) !== JSON.stringify(esc[i]))) return false;
+    esc = novas.slice(); primeiroPasso = desde || 0;
+    return true;
+  }
+  return { humano, continua };
+}

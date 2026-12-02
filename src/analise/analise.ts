@@ -1,5 +1,5 @@
 /* Raio-X do Deck: a TELA da análise (T61). Liga a página ao cálculo: run (lista → análise → telas), cotação do dólar,
-   ideia do deck no localStorage, imagens do Scryfall, abas (hash) e o window.RAIOX que as telas Svelte e o Montar usam.
+   ideia do deck no localStorage, imagens do Scryfall, abas (hash) e a API (pagina.raioX, espelhada no window.RAIOX) que as telas Svelte e o Montar usam.
    O cálculo fica em módulos sem DOM, que recebem a carta/análise por parâmetro:
      cartas.ts (nome → carta, lista, temas, funções) · analisa.ts (analisar) · efeitos.ts (efetividade, plano, ramp, terrenos)
      sinergia.ts · trocas.ts (triangula, cutScore, montarTrocas) · conceito.ts (a ideia) · precos.ts · edh.ts (desligado)
@@ -18,6 +18,7 @@ import { EDH_LIGADO, edhPagina, edhJa, edhCmdCam, EDH_TEMA_N, edhIdeia, edhCarta
 import { TETO_EF, PORTA_EF, temaSin, sinTema, sinergia, sinTexto } from './sinergia';
 import { papelIA, papeisIA, carregarCores, temCores, identidadeDe } from '../dados/porta';
 import { est } from './estado';
+import { pagina, definirRaioX } from '../pagina';
 // nomes em português (dados/nomes-pt.json) chegam depois: entram no índice de nomes (addPtNames, cartas.ts)
 if (typeof fetch === 'function' && location.protocol !== 'file:') fetch('dados/nomes-pt.json').then(r => (r.ok ? r.json() : null)).then(m => { if (m) addPtNames(m); }).catch(() => {});
 // o código sempre supôs que o elemento existe: o tipo segue a mesma suposição (HTMLElement, não null)
@@ -55,8 +56,8 @@ let COTA_ESPERA: Promise<void> = Promise.resolve();
 let LAST: Analise | null = null;
 // T61: o cálculo (trocas.ts, analisa.ts) não olha a tela; estes ganchos fazem a ponte
 est.aoEdhChegar = A => { if (LAST === A) rerenderTrocas(A); };
-est.metasDoMontar = () => { let refsMeta = false; try { refsMeta = localStorage.getItem('raiox:refsMeta') === '1'; } catch (e) {} return refsMeta && window.RAIOX_METAS ? window.RAIOX_METAS : null; };
-// T43 (d): o objeto ganha nome só para o tipo (RaioX) que o montar.ts importa; o window.RAIOX é o mesmo de antes
+est.metasDoMontar = () => { let refsMeta = false; try { refsMeta = localStorage.getItem('raiox:refsMeta') === '1'; } catch (e) {} return refsMeta ? pagina.metas : null; };
+// T43 (d): o objeto ganha nome só para o tipo (RaioX) que o montar.ts importa; vai para pagina.raioX (e window.RAIOX, para as ferramentas)
 const API = { esc, fmt, suggestions: (A: Analise, k: string, n?: number) => suggestions(A, k, n), terrenosHTML: (A: Analise) => terrenosHTML(A), THEMES, themesOf, valorPlano: (A: Analise, c: Carta) => valorPlano(A, c), edhPagina: (c: string) => edhPagina(c), edhJa: (c: string) => edhJa(c), edhCmdCam: (n: string[]) => edhCmdCam(n), edhIdeia: (t: Iterable<string>, i: Set<string>, tb?: string | null) => edhIdeia(t, i, tb), edhCarta: (I: Ideia | null, c: Carta) => edhCarta(I, c), edhNota: (I: Ideia | null, c: Carta) => edhNota(I, c), edhPorque: (I: Ideia | null, c: Carta) => edhPorque(I, c), planoDe: (A: Analise) => planoDe(A), tipoRamp: (c: Carta) => tipoRamp(c), custoRamp: (c: Carta) => custoRamp(c), terrenosFormula: (cs: Carta[], cm: Carta[]) => terrenosFormula(cs, cm), isMdfcLand, get RAMP_N() { return RAMP_N; }, efeitos: (c: Carta) => efeitos(c), subtypes, CONCEITOS: null as typeof CONCEITOS | null, COLORNAME, parseList, guessCommanders, C, rolesOf, isLand, lookupName: (n: string) => lookupName(n), analisar, ROLES, canBeCommander, norm, brl, brlTxt, fonteMyp, fontePrecos, temMyp, manaHTML, cardLink, isTutor, semPreco: (c: Carta) => semPreco(c), ANY_NUMBER, DB, PTIDX, aplicaMyp: () => aplicaMyp(), run: (cmds?: string[] | null, goTo?: string) => run(cmds, goTo), get usd() { return est.usdBrl; }, swaps: () => SWAPS.map((s, i) => ({ out: s.out, inn: s.inn, on: !!SWAP_ON[i] })), swapsFull: () => SWAPS, efetividade: (A: Analise, c: Carta) => efetividade(A, c), sinergia: (A: Analise, c: Carta) => sinergia(A, c), temaSin: (A: Analise) => temaSin(A), sinTema: (c: Carta, T: Dic<number>) => sinTema(c, T), sinTexto: (A: Analise, c: Carta) => sinTexto(A, c), montarTrocas: (A: Analise) => montarTrocas(A), get TETO_EF() { return TETO_EF; }, get PORTA_EF() { return PORTA_EF; }, perfilDeck: (A: Analise) => perfilDeck(A), efPlano: (A: Analise, c: Carta) => efPlano(A, c), imgFor: (n: string, v?: string) => imgFor(n, v), SCRY: (n: string, v?: string) => SCRY(n, v), roleNames: (c: Carta) => roleNames(c), imgsDe: (l: string[]) => imgsDe(l), get imgCache() { return IMGC; }, get last() { return LAST; },
   /** o botão "Pedir a leitura do Claude" só aparece com o window.claude (sample) ligado */
   get temClaude() { return !!SAMPLE; }, perguntaClaude: (A: Analise, onText: (t: string) => void) => askClaude(A, onText) };
@@ -87,7 +88,7 @@ const TROCAS = {
 (API as any).trocas = TROCAS;
 /** T44: liga/desliga o banco na leitura das funções (para medir a diferença); limpa os caches */
 (API as any).semBanco = (v: boolean) => { est.semBanco = v; for (const k in TIPO_RAMP) delete TIPO_RAMP[k]; for (const k in EF) delete EF[k]; };
-window.RAIOX = API;
+definirRaioX(API as RaioX);
 export type RaioX = typeof API & { trocas: typeof TROCAS };
 function run(forcedCmd?: string[] | null, goTo?: string) {
   if (!COTA_OK) { const m = $('#go-msg'); if (m) m.textContent = 'Buscando a cotação do dólar…'; COTA_ESPERA.then(() => run(forcedCmd, goTo)); return; }
@@ -111,9 +112,9 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
 }
 
 // T43 (d): o #out inteiro é o componente src/telas/Saida.svelte (Resumo, Trocas e Análise), que o main.ts registra
-// em window.RAIOX_TELAS.saida. Sem o gancho (no node, pelo mede.js) a tela só não aparece.
+// em pagina.saida. Sem o gancho (no node, pelo mede.js) a tela só não aparece.
 function telas(out: HTMLElement, A: Analise) {
-  const f = window.RAIOX_TELAS && window.RAIOX_TELAS.saida;
+  const f = pagina.saida;
   if (f) f(out, A); else out.innerHTML = '';
 }
 
@@ -133,7 +134,7 @@ async function askClaude(A: Analise, onText: (t: string) => void) {
   } catch (e: any) { onText(e && e.code === 'rate_limited' ? 'Muitas perguntas seguidas. Espere um pouco.' : 'Não deu para perguntar agora.'); }
 }
 
-if (window.RAIOX) window.RAIOX.CONCEITOS = CONCEITOS;
+if (pagina.raioX) (pagina.raioX as any).CONCEITOS = CONCEITOS;
 function loadConcept(A: Analise) { est.conc = { text: '', man: {}, mode: 'seguir', lock: '', test: '', br: '', teto: '', tetoCarta: '' }; try { const s = localStorage.getItem(concKey(A)); if (s) est.conc = Object.assign(est.conc, JSON.parse(s)); } catch (e) {} }
 function saveConcept(A: Analise) { try { localStorage.setItem(concKey(A), JSON.stringify(est.conc)); } catch (e) {} }
 
@@ -248,8 +249,8 @@ function planoBox(A: Analise) {
 const pctTxt = (v: number | null | undefined) => (v == null ? '—' : (100 * v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%');
 const ptsTxt = (d: number) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const swKey = (s: Troca) => s.out + '→' + s.inn;
-function teste() { const T = window.RAIOX_TESTE; return T && T.deck === LAST ? T : null; }
-function testeDe(s: Troca) { const T = teste(); return T ? T.pares.find((t: Troca) => t.out === s.out && t.inn === s.inn) || null : null; }
+function teste() { const T = pagina.teste; return T && T.deck === LAST ? T : null; }
+function testeDe(s: Troca) { const T = teste(); return T ? T.pares.find(t => t.out === s.out && t.inn === s.inn) || null : null; }
 function onKeys() { return SWAPS.filter((s, i) => SWAP_ON[i]).map(swKey).sort().join('|'); }
 function kpi(rot: string, antes: any, depois: any, nota?: string, tom?: string) {
   const mudou = depois != null && depois !== antes;

@@ -9,6 +9,7 @@ import Saida from './telas/Saida.svelte';
 import Janelas from './telas/Janelas.svelte';
 import type { Analise } from './analise/analise';
 import './versao';
+import { pagina } from './pagina';
 
 // A casca (App.svelte) vai primeiro e direto no <body>, antes do primeiro <script>, no mesmo lugar onde o HTML
 // fixo estava: os módulos abaixo procuram #deck-in, #examples, #out… assim que sobem.
@@ -17,12 +18,10 @@ mount(App, { target: document.body, anchor: document.body.querySelector('script'
 // O #out (Resumo, Trocas e Análise) é a Saida.svelte, que o analise.ts desenha a cada análise (ver telas() lá):
 // desmonta a anterior e monta a nova com o A novo, porque o #out inteiro é refeito a cada run().
 let saida: ReturnType<typeof mount> | null = null;
-window.RAIOX_TELAS = {
-  saida: (out: Element, A: Analise) => {
+pagina.saida = (out: Element, A: Analise) => {
     if (saida) unmount(saida);
     out.innerHTML = '';
-    saida = mount(Saida, { target: out, props: { A } });
-  },
+  saida = mount(Saida, { target: out, props: { A } });
 };
 
 async function sobe(nome: string, carrega: () => Promise<unknown>) {
@@ -30,8 +29,8 @@ async function sobe(nome: string, carrega: () => Promise<unknown>) {
 }
 
 await sobe('análise', () => import('./analise/analise'));
-// janelas da análise (prévia, detalhe da carta, zoom): no fim do <body>, onde o #hov e o #zoom eram criados; usam o window.RAIOX
-if (window.RAIOX) mount(Janelas, { target: document.body });
+// janelas da análise (prévia, detalhe da carta, zoom): no fim do <body>, onde o #hov e o #zoom eram criados; usam o pagina.raioX
+if (pagina.raioX) mount(Janelas, { target: document.body });
 // T49 passo 5: a Mesa (simulada e ao vivo) é Svelte; o estado e o Worker ficam em src/mesa/mesa.svelte.ts
 await sobe('mesa', async () => (await import('./telas/mesa/monta')).montaMesa());
-if (window.RAIOX) await sobe('montar', () => import('./montar/montar'));   // antes: if (!R) return; no começo do montar.js
+if (pagina.raioX) await sobe('montar', () => import('./montar/montar'));   // antes: if (!R) return; no começo do montar.js

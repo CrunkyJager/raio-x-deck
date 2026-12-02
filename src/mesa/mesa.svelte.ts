@@ -7,6 +7,7 @@ import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentesEdhrec } from '../dados/porta';
 import { norm, parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
+import { pagina, definirTeste } from '../pagina';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
@@ -39,7 +40,7 @@ let CORES: Promise<void> | null = null;
 const pronto = () => Promise.all([dados, CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); }).catch(e => { CORES = null; throw e; })]); // falhou: a próxima partida baixa de novo
 function achar(nome: string): any[] | null {
   if (ROWS) { const r = ROWS.get(norm(nome)); if (r) return r; }
-  const k = window.RAIOX.lookupName(nome); if (!k) return null;
+  const k = pagina.raioX!.lookupName(nome); if (!k) return null;
   if (ROWS) { const r = ROWS.get(norm(k)); if (r) return r; }
   const e = DB && DB.cards[k]; if (!e) return null; const p = String(e[F.p] || '').split(' // ')[0];
   // a base do Raio-X não guarda a resistência: usa a força como aproximação
@@ -88,7 +89,7 @@ export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store
 // ---------- seu deck e os oponentes ----------
 let EU: any = null; const OPC = new Map<string, any>();
 /* o seu deck com as trocas marcadas na aba Trocas (sai → entra) */
-export function trocasOn(): { out: string; inn: string; on: boolean }[] { void S.ver; return ((window.RAIOX && window.RAIOX.swaps && window.RAIOX.swaps()) || []).filter((s: any) => s.on); }
+export function trocasOn(): { out: string; inn: string; on: boolean }[] { void S.ver; return (pagina.raioX?.swaps?.() || []).filter((s: any) => s.on); }
 function deckComTrocas() {
   const D = meuDeck(), M = D.M.slice(), base = D.base.slice(); let n = 0;
   for (const s of trocasOn()) {
@@ -152,7 +153,7 @@ async function jogar() {
   S.res = { r, N, nOp: nOp(), M: Dv.M };
 }
 async function testarTrocas() {
-  const sw = (window.RAIOX.swaps() || []).filter((s: any) => s.on);
+  const sw = (pagina.raioX!.swaps() || []).filter((s: any) => s.on);
   if (!sw.length) throw new Error('Nenhuma troca marcada na aba Trocas.');
   const D = meuDeck();
   const pares: { sai: number; entra: number; nomeS: string; nomeE: string }[] = [];
@@ -167,9 +168,9 @@ async function testarTrocas() {
   const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
   S.rtrocas = { r, N };
   // a tela Trocas desenha os gráficos com este resultado (vale para este deck e estas trocas)
-  window.RAIOX_TESTE = { deck: S.A, N, nOp: nOp(), base: r.base, todas: r.todas, pares: r.pares.map((t: any) => ({ out: t.nomeS, inn: t.nomeE, d: t.d, se: t.se, ok: t.ok, wr: t.wr, cSai: t.cSai, cEntra: t.cEntra })), testadas: pares.map(p => p.nomeS + '→' + p.nomeE) };
+  definirTeste({ deck: S.A, N, nOp: nOp(), base: r.base, todas: r.todas, pares: r.pares.map((t: any) => ({ out: t.nomeS, inn: t.nomeE, d: t.d, se: t.se, ok: t.ok, wr: t.wr, cSai: t.cSai, cEntra: t.cEntra })), testadas: pares.map(p => p.nomeS + '→' + p.nomeE) });
   document.dispatchEvent(new CustomEvent('raiox:teste'));
-  if (window.RAIOX_VOLTA === 'trocas') { window.RAIOX_VOLTA = null; setTimeout(() => { location.hash = 'trocas'; }, 400); }
+  if (pagina.volta === 'trocas') { pagina.volta = null; setTimeout(() => { location.hash = 'trocas'; }, 400); }
 }
 // ---------- terrenos pela fórmula do Karsten: pura × ajustada × lista atual (19/11/2026) ----------
 const BASICO: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
@@ -235,8 +236,8 @@ export const JVEL: Record<string, number> = { clique: 0, lento: 3500, normal: 22
 export const JVN: Record<string, string> = { clique: 'passo a passo', lento: 'lento', normal: 'normal', rapido: 'rápido' };
 export const jVel = () => { const v = S.P.jVel2; return v in JVEL ? v : 'clique'; };
 // imagens do Scryfall: o carregador em lote e o cache ficam no analise.ts (um só para a página)
-export const imgDe = (n: string): string[] | null => { const IMGS = window.RAIOX.imgCache; return IMGS.get(n) || IMGS.get(String(n).split(' // ')[0]) || null; };
-const buscaImagens = (nomes: string[]) => window.RAIOX.imgsDe(nomes.filter(n => n && !/\(carta vazia\)|não achada/.test(n)));
+export const imgDe = (n: string): string[] | null => { const IMGS = pagina.raioX!.imgCache; return IMGS.get(n) || IMGS.get(String(n).split(' // ')[0]) || null; };
+const buscaImagens = (nomes: string[]) => pagina.raioX!.imgsDe(nomes.filter(n => n && !/\(carta vazia\)|não achada/.test(n)));
 export const meuLugar = () => (JG && JG.eu !== undefined ? JG.eu : S.x1eu);
 /** texto do lance com o nome de quem jogou em negrito (HTML já escapado) */
 export function txtLance(ev: any, quem: string, eu: number) {
@@ -498,8 +499,8 @@ export const temJG = () => !!JG;
 export const jgQ = () => (JG ? JG.q : null);
 
 // ---------- liga com o resto do Raio-X ----------
-// Trocas → "Jogar ao vivo com as trocas": marca RAIOX_VIVO_JA e abre #aovivo; a partida começa sozinha
-function vivoJa() { if (window.RAIOX_VIVO_JA && S.A) { window.RAIOX_VIVO_JA = false; setTimeout(() => { if (!S.goOff) acao({ tipo: 'partida' }); }, 60); } }
+// Trocas → "Jogar ao vivo com as trocas": marca pagina.vivoJa e abre #aovivo; a partida começa sozinha
+function vivoJa() { if (pagina.vivoJa && S.A) { pagina.vivoJa = false; setTimeout(() => { if (!S.goOff) acao({ tipo: 'partida' }); }, 60); } }
 // carta fora do banco: a Mesa mostra e manda para a fila (faltas.ts)
 export let FALTAS = $state<{ f: Faltas | null; env: boolean }>({ f: null, env: false });
 function contaFaltas(A: any) {
@@ -513,7 +514,7 @@ function novoDeck(A: any) {
   if (location.hash === '#aovivo') vivoJa();
 }
 document.addEventListener('raiox:deck', (e: any) => novoDeck(e.detail));
-if (window.RAIOX && window.RAIOX.last) { S.A = window.RAIOX.last; contaFaltas(S.A); }
+if (pagina.raioX?.last) { S.A = pagina.raioX.last; contaFaltas(S.A); }
 // a aba Trocas mexe nas trocas marcadas e no 'raiox:vivoTrocas' direto: ao voltar para a Mesa ao vivo, relê
 window.addEventListener('hashchange', () => { if (location.hash !== '#aovivo') parar(); else if (S.A) { S.P.vivoTrocas = store.get('vivoTrocas', '0'); S.ver++; vivoJa(); } });
 dados.then(() => { S.rows = !!ROWS; S.nDecks = DECKS.length; if (location.hash === '#aovivo') vivoJa(); });

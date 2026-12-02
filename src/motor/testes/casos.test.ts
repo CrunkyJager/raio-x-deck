@@ -8715,6 +8715,14 @@ caso('614.1a', "Bloodletter of Aclazotz: no seu turno a perda de vida do oponent
   e.turno.ativo = 1; M.perderVida(e, 2, 2); igual(e.jogs[2].vida, 32, 'fora do seu turno não muda');
 });
 
+caso('614.1a', "Ouvinte por partida (T63): com ouvinte ligado, a vida paga segue sem dobrar no Bloodletter (o opc chega ao M.perderVida)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Bloodletter of Aclazotz']] });
+  const vistos: number[] = []; M.ouvir(e, { aoPerderVida: (j, q) => { vistos.push(j, q); } });
+  M.perderVida(e, 2, 2, { pago: true }); igual(e.jogs[2].vida, 38, 'vida paga não muda');
+  M.perderVida(e, 1, 3); igual(e.jogs[1].vida, 34, 'perder 3 vira 6');
+  M.ouvir(e, null); M.perderVida(e, 1, 1); igual(vistos.join(','), '2,2,1,3', 'o ouvinte viu as duas perdas, e não a de depois');
+});
+
 caso('115.1', "Pain for All: \"any other target\" — o alvo do gatilho de entrar não pode ser a própria criatura encantada (alvo exceto 'equipada')", () => {
   const P = M.carta('Pain for All'); ok(M.alvoSuportado(P.gat[0].alvos[0]), 'aceita');
   const e = cena({ campo: [[0, 'Vampire Nighthawk'], [1, 'Grizzly Bears']] }); const vn = objN(e, 0, 'Vampire Nighthawk'), gb = objN(e, 1, 'Grizzly Bears');

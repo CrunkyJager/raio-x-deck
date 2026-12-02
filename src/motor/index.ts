@@ -16,7 +16,9 @@ import './combate';
 import './gatilhos';
 import './agentes';
 import './masmorras';
+import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';
 
 export { M };
+export type { Ouvinte } from './ouvinte';
 export default M;

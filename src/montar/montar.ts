@@ -1,11 +1,12 @@
 /* Raio-X do Deck: aba Montar — construtor de decks com busca na base, análise ao vivo e ida e volta com o Moxfield. */
 // T43 (c): era o montar.js (script clássico dentro de uma função anônima); virou módulo ES, carregado pelo src/main.ts.
 // T43 (d): virou montar.ts estrito, só com anotações de tipo (o JS que sai é o mesmo). Conversa com as outras partes
-// pelos mesmos window.* de antes até as telas virarem Svelte; o tipo do window.RAIOX vem do analise.ts (RaioX).
+// pelo src/pagina.ts (T63); o tipo do pagina.raioX vem do analise.ts (RaioX).
 import type { RaioX, Carta, Analise } from '../analise/analise';
 import { mount, flushSync } from 'svelte';
 import Montar from '../telas/montar/Montar.svelte';
 import { papelIA, temCores, carregarCores } from '../dados/porta';
+import { pagina } from '../pagina';
 type Dic<T = any> = Record<string, T>;
 type Campo = HTMLInputElement;   // input, select ou textarea: aqui só se lê e escreve o value
 /** um deck salvo: comandantes, cartas (nome → cópias), alvo (bracket e orçamento) e o estado da montagem guiada */
@@ -15,7 +16,7 @@ type DeckPronto = Deck & Required<Pick<Deck, 'passo' | 'ideia' | 'recusadas'>>;
 interface Salvos { atual: string | null; decks: Dic<Deck> }
 /** linha do índice da busca: nome, nome normalizado, nomes em português, tipo, identidade, valor de mana, posição, banida */
 interface Item { n: string; k: string; pt: string; t: string; ci: string; v: number; r: number; ban: boolean }
-const R: RaioX = window.RAIOX;   // o src/main.ts só carrega o Montar se a Análise subiu (antes: if (!R) return)
+const R: RaioX = pagina.raioX!;   // o src/main.ts só carrega o Montar se a Análise subiu (antes: if (!R) return)
 // o código sempre supôs que o elemento existe: o tipo segue a mesma suposição (como no analise.ts)
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -318,7 +319,7 @@ const G = (() => {
     barato: [-0.1,2.2,2.4,-0,-1.7,-0.6],
     // terrenos = a + b × custo médio das mágicas (regressão nos decks médios) + a mais/a menos por tema, bracket e orçamento
     terrenos: { a: 31.53, b: 1.28, tema: { voltron: 0.1, tokens: -0.4, counters: 0.3, graveyard: 0.4, artifacts: -1, enchant: -0.2, spells: -0.7, sac: -0.6, life: -0.3, lands: 1.9, combat: -0.5, draw: 0.1, flying: -0.5, tribe: -0.2 }, bracket: { 1: 1, 2: 0.5, 3: 0.2, 4: -0.5 }, barato: 1 } };
-  window.RAIOX_METAS = (on: Set<string>, I: Set<string>, d: Deck, tb: string) => metas(on, I, d, tb); // para a análise usar as mesmas metas (teste: raiox:refsMeta)
+  pagina.metas = (on: Set<string>, I: Set<string>, d: Deck, tb: string) => metas(on, I, d, tb); // para a análise usar as mesmas metas (teste: raiox:refsMeta)
   const META_N: Dic<string> = { voltron: 'Auras e equipamentos', tokens: 'Fichas', counters: 'Marcadores', graveyard: 'Cemitério', artifacts: 'Artefatos', enchant: 'Encantamentos', spells: 'Mágicas', sac: 'Sacrifício', life: 'Ganho de vida', lands: 'Landfall', combat: 'Ataque', draw: 'Comprar muitas', flying: 'Voar', tribe: 'Tribo' };
   // vários temas: média das diferenças dos temas marcados. Cada meta vem com a conta, para a tela mostrar.
   function metas(on: Set<string>, I: Set<string>, d: Deck, tb: string) {
@@ -587,7 +588,7 @@ const G = (() => {
   const P = () => ({ P1, P3 });
   return { acoes, P, listaCmds, perfil, temaNome, nomeCores, pipsHTML, ordena, ORDEM, temasIdeia, triboDeck, CONC, BR_TX, junto, PASSOS, imagens, estado, sugestoes, porque, salvaConceito };
 })();
-window.RAIOX_GUIADO = G;
+pagina.guiado = G;
 
 // cliques nas listas (um só ouvinte para a tela toda)
 document.addEventListener('click', (e: any) => {
@@ -645,4 +646,4 @@ export type { Deck, Item };
 function abre(t: string) { if (t !== 'montar') return; if (!S.atual || !S.decks[S.atual]) { const ids = Object.keys(S.decks); S.atual = ids[0] || null; if (!S.atual) novoDeck(); } desenha(); }
 document.addEventListener('raiox:tela', (e: any) => abre(e.detail));
 if (location.hash === '#montar') { ROOT() && (ROOT().hidden = false); abre('montar'); }
-window.RAIOX_MONTAR = { texto: () => texto(), get deck() { return D(); }, deTexto };
+pagina.montar = { texto: () => texto(), get deck() { return D(); }, deTexto };

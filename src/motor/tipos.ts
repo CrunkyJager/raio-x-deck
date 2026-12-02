@@ -1,5 +1,6 @@
 // src/motor/tipos.ts — tipos do estado do motor. T43 (b): tipagem gradual; os campos dinâmicos ficam abertos
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
+import type { Ouvinte } from './ouvinte';
 export type Cor = 'W' | 'U' | 'B' | 'R' | 'G';
 export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
 export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora' | 'faseado';   // 'fora': ficha ou cópia que deixou de existir; 'faseado': 702.26
@@ -122,7 +123,8 @@ export interface Motor {
   tempDe(e: Estado, modo: string): { s: any; t: any }[];
   porRegen(e: Estado, o: Obj): void;
   log(e: Estado, ...p: any[]): void;
-  novoJogo(decks: Deck[], cfg?: CfgJogo): Estado;
+  novoJogo(decks: Deck[], cfg?: CfgJogo, ouv?: Ouvinte): Estado;
+  ouvir(e: Estado, ouv: Ouvinte | null): void;
   mover(e: Estado, id: number, zona: Zona, opc?: any): any;
   // estado/jogo.ts
   temTipo(e: Estado, o: Obj, t: string): boolean;
