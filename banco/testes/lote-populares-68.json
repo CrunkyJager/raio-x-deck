@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-68",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 68",
+ "casos": [
+  {
+   "carta": "Maelstrom Wanderer",
+   "situacao": "conjurada",
+   "espera": "cascata duas vezes; criaturas com pressa"
+  },
+  {
+   "carta": "Relic of Sauron",
+   "situacao": "virar",
+   "espera": "2 manas entre U, B e R"
+  },
+  {
+   "carta": "Drown in Ichor",
+   "situacao": "criatura 4/4 e marcadores no campo",
+   "espera": "criatura morre; prolifera"
+  },
+  {
+   "carta": "Dawn Charm",
+   "situacao": "oponente ataca com tudo",
+   "espera": "nenhum dano de combate"
+  },
+  {
+   "carta": "Crash Through",
+   "situacao": "antes de atacar",
+   "espera": "atropelar em todas e compra 1"
+  },
+  {
+   "carta": "Overpowering Attack",
+   "situacao": "segunda fase principal depois de atacar",
+   "espera": "desvira quem atacou e combate extra"
+  },
+  {
+   "carta": "Reckless Impulse",
+   "situacao": "conjurada",
+   "espera": "2 do topo exiladas, jogáveis até o fim do próximo turno"
+  },
+  {
+   "carta": "Birthing Pod",
+   "situacao": "sacrifica criatura de vm 2",
+   "espera": "busca criatura de vm 3 para o campo"
+  },
+  {
+   "carta": "Everybody Lives!",
+   "situacao": "oponente conjura remoção em massa",
+   "espera": "criaturas indestrutíveis e com antimagia"
+  },
+  {
+   "carta": "Crippling Fear",
+   "situacao": "escolhe Goblin",
+   "espera": "o que não é Goblin ganha -3/-3"
+  }
+ ]
+}

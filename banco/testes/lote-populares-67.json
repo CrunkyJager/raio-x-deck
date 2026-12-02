@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-67",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 67",
+ "casos": [
+  {
+   "carta": "Bootleggers' Stash",
+   "situacao": "5 terrenos",
+   "espera": "cada terreno vira e cria um Tesouro"
+  },
+  {
+   "carta": "Frostcliff Siege",
+   "situacao": "escolheu Temur",
+   "espera": "suas criaturas +1/+0, atropelar e pressa"
+  },
+  {
+   "carta": "One with the Multiverse",
+   "situacao": "topo é mágica",
+   "espera": "pode conjurar do topo; uma por turno grátis"
+  },
+  {
+   "carta": "There and Back Again",
+   "situacao": "capítulo III",
+   "espera": "Smaug 6/6 voar e pressa; ao morrer 14 Tesouros"
+  },
+  {
+   "carta": "Alchemist's Talent",
+   "situacao": "entra",
+   "espera": "2 Tesouros virados"
+  },
+  {
+   "carta": "Overkill",
+   "situacao": "mira criatura indestrutível",
+   "espera": "resistência -9999, morre"
+  },
+  {
+   "carta": "Sunhome, Fortress of the Legion",
+   "situacao": "paga 2RW e vira",
+   "espera": "criatura com golpe duplo até o fim do turno"
+  },
+  {
+   "carta": "Will of the Jeskai",
+   "situacao": "controla o comandante",
+   "espera": "os dois modos: roda de 5 e flashback"
+  },
+  {
+   "carta": "Fractured Sanity",
+   "situacao": "conjurada",
+   "espera": "cada oponente moe 14"
+  },
+  {
+   "carta": "Jidoor, Aristocratic Capital",
+   "situacao": "Overture no oponente com 60 no grimório",
+   "espera": "moe 30"
+  }
+ ]
+}

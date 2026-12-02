@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-69",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 69",
+ "casos": [
+  {
+   "carta": "Personal Tutor",
+   "situacao": "conjurada",
+   "espera": "feitiço buscado no topo do grimório"
+  },
+  {
+   "carta": "Will of the Mardu",
+   "situacao": "com comandante, oponente com 4 criaturas",
+   "espera": "4 Guerreiros 1/1 e dano numa criatura"
+  },
+  {
+   "carta": "Single Combat",
+   "situacao": "cada jogador com 3 criaturas",
+   "espera": "cada um fica com 1; ninguém conjura criatura até seu próximo turno"
+  },
+  {
+   "carta": "Mana Tithe",
+   "situacao": "oponente conjura sem mana sobrando",
+   "espera": "mágica anulada"
+  },
+  {
+   "carta": "Sudden Spoiling",
+   "situacao": "oponente ataca com criaturas grandes",
+   "espera": "criaturas dele viram 0/2 sem habilidades"
+  },
+  {
+   "carta": "Teferi, Master of Time",
+   "situacao": "turno do oponente",
+   "espera": "+1 compra e descarta no turno do oponente"
+  },
+  {
+   "carta": "Garruk, Primal Hunter",
+   "situacao": "campo com criatura 6/6",
+   "espera": "-3 compra 6"
+  },
+  {
+   "carta": "Coldsteel Heart",
+   "situacao": "entra",
+   "espera": "entra virado; depois dá 1 mana da cor escolhida"
+  },
+  {
+   "carta": "Duty Beyond Death",
+   "situacao": "oponente conjura remoção em massa",
+   "espera": "sacrifica 1; resto indestrutível com +1/+1"
+  },
+  {
+   "carta": "Airbender Ascension",
+   "situacao": "4 criaturas entraram",
+   "espera": "4 marcadores de missão; pisca uma criatura no final"
+  }
+ ]
+}
