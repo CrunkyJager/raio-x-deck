@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pagina } from '../pagina';
   // Tela Trocas (T43 d): a ideia do deck (renderConcept/wireConcept) e as trocas sugeridas (renderSwaps/wireSwaps)
   // do analise.ts, dentro da Saida.svelte, como as outras telas do #out. O estado das trocas
   // e a ideia continuam no analise.ts (R.trocas), porque o montarTrocas, o newList e a Mesa leem de lá; os pedaços
@@ -8,7 +9,7 @@
   import { onMount, untrack } from 'svelte';
   import type { Analise, Carta, RaioX, Troca } from '../analise/analise';
   let { A }: { A: Analise } = $props();
-  const R: RaioX = window.RAIOX;
+  const R: RaioX = pagina.raioX!;
   const T = R.trocas;
   const cmdNames = () => A.cmds.map((c: Carta) => c.name);
 
@@ -65,8 +66,8 @@
   const caixa = () => document.querySelector<HTMLTextAreaElement>('#deck-in')!;
   async function copiar() { try { await navigator.clipboard.writeText(T.listaNova(A)); msg = 'Lista copiada. Cole no Moxfield ou no Archidekt.'; } catch (e) { caixa().value = T.listaNova(A); msg = 'Não deu para copiar daqui; a lista nova foi para a caixa da aba Lista.'; } }
   function aplicar() { if (!T.nMarcadas()) { msg = 'Nenhuma troca marcada.'; return; } caixa().value = T.listaNova(A); R.run(cmdNames(), 'resumo'); }
-  function aoVivo() { if (!T.algumaMarcada()) { msg = 'Nenhuma troca marcada.'; return; } try { localStorage.setItem('raiox:vivoTrocas', '1'); } catch (e) {} window.RAIOX_VIVO_JA = true; location.hash = 'aovivo'; }
-  function testar() { window.RAIOX_VOLTA = 'trocas'; location.hash = 'mesa'; setTimeout(() => { const b = document.querySelector<HTMLButtonElement>('#m-tro'); if (b && !b.disabled) b.click(); }, 60); }
+  function aoVivo() { if (!T.algumaMarcada()) { msg = 'Nenhuma troca marcada.'; return; } try { localStorage.setItem('raiox:vivoTrocas', '1'); } catch (e) {} pagina.vivoJa = true; location.hash = 'aovivo'; }
+  function testar() { pagina.volta = 'trocas'; location.hash = 'mesa'; setTimeout(() => { const b = document.querySelector<HTMLButtonElement>('#m-tro'); if (b && !b.disabled) b.click(); }, 60); }
   const botaoTeste = (e: MouseEvent) => { if ((e.target as Element).closest('[data-swtest]')) testar(); };
 </script>
 

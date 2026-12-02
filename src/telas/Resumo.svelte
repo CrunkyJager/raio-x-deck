@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { pagina } from '../pagina';
   // Tela Resumo (T43 d): era o primeiro pedaço do render(A) no analise.ts; entra pela Saida.svelte. Trocar o
   // comandante e pedir a leitura do Claude (antes no wire(A)) ficam aqui; os nomes de carta, nas Janelas.
   import type { Analise, Carta, RaioX } from '../analise/analise';
   let { A }: { A: Analise } = $props();
-  const R: RaioX = window.RAIOX;
+  const R: RaioX = pagina.raioX!;
   const listLinks = (arr: string[], max = 40) => arr.slice(0, max).map(R.cardLink).join('') + (arr.length > max ? `<span class="note"> e mais ${arr.length - max}</span>` : '');
   const sevName = ['', 'ajuste', 'importante', 'regra'];
   const BRACKET: Record<number, string> = { 2: 'Bracket 2 (núcleo): o nível de um deck pré-montado bem ajustado.', 3: 'Bracket 3 (melhorado): cartas fortes, mas sem combos rápidos nem trava de terrenos.', 4: 'Bracket 4 (otimizado): sem restrições, pensado para ganhar rápido.' };

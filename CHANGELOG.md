@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## T63 Globais e funções gigantes fora do motor (em andamento, ramo t63-globais) — 02/12/2026
+**Plano em pedaços** (sem mudar comportamento; cada pedaço: check 0 · Vitest 900/1 · partida Stangg 200 5 = 2,0/40,5/18,5/39,0, turno 10,1, erros 0; FARSEER avisado a cada 3):
+1. Módulo de estado da página com tipo (src/pagina.ts) no lugar de window.RAIOX_TELAS/VOLTA/VIVO_JA/METAS/GUIADO/MONTAR; window.RAIOX e window.RAIOX_TESTE seguem espelhados para as ferramentas (banco_mesa.py, partida.mjs…).
+2. Ouvinte por partida no motor: novoJogo(…, {aoLogar, aoExecutar, aoEvento}) e a arena para de trocar M.log/M.executar/M.evento/M.perderVida.
+3. novaSessao (arena.ts) em narrador + perguntas + laço.
+4. Bloco G do montar.ts (construção guiada) em uma função por passo.
+5. globais.d.ts sem o `[nome: string]: any`: cada window.* que sobrar com tipo; funções com 100+ linhas fora do motor caem de 10.
+Conferência no fim: Mesa ao vivo e X1 iguais (x1-navegador.py).
+
 ## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
 **Estado:** T62 concluída (v0.125.0 na main). Pedaços 9 a 20 feitos (push ok); 9–13 na v0.121.0, 14–16 na v0.123.0, 17–19 na v0.125.0; o 20 (limpeza) espera a próxima junção. Próxima tarefa do adepto: T63 (ramo novo t63-globais a partir da origin/main).
 - Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
