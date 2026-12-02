@@ -596,3 +596,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Coveted Jewel | "Whenever one or more creatures an opponent controls attack you and aren't blocked, that player draws three cards and gains control of this artifact" | gat `naoBloqueada` agrupado do atacante + ganharControle `quem: doEvento` | |
 | Scourge of the Throne | "Dethrone" / "attacks for the first time each turn, if it's attacking the player with the most life … additional combat phase" | kw `destronar` (702.105); gat ataca com `primeiraNoTurno` e `se: {atacadoMaisVida}` | |
 | Full Throttle | "At the beginning of each combat this turn, untap all creatures that attacked this turn" | efeitoTemporario gat inicioCombate com desvirar `{atacouNoTurno: true}` | |
+| Defense of the Heart | "if an opponent controls three or more creatures" | cond `existe` com `porJogador: 'oponente'` (algum oponente sozinho) | |
+| Flare of Malice | "a creature or planeswalker with the greatest mana value" | filtro `maiorVm` (o mesmo da Soul Shatter) | |
+| Wandering Archaic | Explore the Vastlands: "Each player looks at the top five cards … may reveal a land card and/or an instant or sorcery card … Each player gains 3 life" | cavar `quem: cadaJogador` com `umDeCada` [terreno, instantânea/feitiço] na face de aventura | |
