@@ -1,8 +1,7 @@
 // src/motor/estado/base.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
+import { M, type Ctx, type Custo, type Dado, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
-export const CORES = ['W', 'U', 'B', 'R', 'G'];
-export const ZONAS_JOG = ['grimorio', 'mao', 'cemiterio', 'exilio', 'comando'];
+export const CORES = ['W', 'U', 'B', 'R', 'G']; export const ZONAS_JOG = ['grimorio', 'mao', 'cemiterio', 'exilio', 'comando'];
 M.CORES = CORES; M.ZONAS_JOG = ZONAS_JOG;
 
 // ---- base de cartas (fora do estado: o estado guarda só o nome) ----
@@ -42,11 +41,11 @@ const dadoFundida = (e: Estado, o: Obj) => {
 // que muda é guardado por dado base + mudança (WeakMap), então ler continua sem alocar.
 const TIPO_ESTE = new WeakMap<object, any[]>();
 // (com kw/P/R junto — Skyknight Squire "has flying and is a Knight" — fica só a parte de tipo; o resto vai pelas camadas)
-export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter(s => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo))
-  .map(s => !s.p && !s.r && !s.kw && !s.habil ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, tiraTipo: s.tiraTipo, se: s.se }))); return l as any[]; };
+export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo))
+  .map((s: Estatica) => !s.p && !s.r && !s.kw && !s.habil ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, tiraTipo: s.tiraTipo, se: s.se }))); return l as any[]; };
 // a parte de tipo das estáticas que dão tipo/sub à 'equipada' (só {tipo, sub, se}: a kw vai pelas camadas)
 const TIPO_EQUIP = new WeakMap<object, any[]>();
-export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter(s => M.estTipoEquipOk(s)).map(s => ({ tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub })))); return l as any[]; };
+export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoEquipOk(s)).map((s: Estatica) => ({ tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub })))); return l as any[]; };
 const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 const SUB_NAO_CRIATURA = new Set(['Equipment', 'Aura', 'Vehicle', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Curse', 'Role', 'Fortification']);
 // subtipos que não são de criatura (205.3g-j: terreno, artefato, mágica): metamorfo não os tem
@@ -55,50 +54,50 @@ export const SUB_NAO_CRIAT_TODOS = new Set([...SUB_NAO_CRIATURA, 'Plains', 'Isla
 // a parte de tipo das estáticas que dão tipo/sub a quem bate um filtro (Ashaya: "nontoken creatures you control are
 // Forest lands"; Dryad: "lands you control are every basic land type", CR 613.1d, 305.7 "in addition")
 const TIPO_FILTRO = new WeakMap<object, any[]>();
-export const tipoFiltro = (d: Dado): any[] => { let l: any[] | undefined = TIPO_FILTRO.get(d); if (!l) TIPO_FILTRO.set(d, (l = (d.est || []).filter(s => M.estTipoFiltroOk(s)))); return l as any[]; };
+export const tipoFiltro = (d: Dado): any[] => { let l: any[] | undefined = TIPO_FILTRO.get(d); if (!l) TIPO_FILTRO.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoFiltroOk(s)))); return l as any[]; };
 // tipo básico de terreno ganho (CR 305.6): "{T}: Add [cor]" intrínseca; objetos fixos para o cache de atv
 const MANA_BASICA = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' };
 const ATV_BASICA = Object.fromEntries(Object.entries(MANA_BASICA).map(([t, c]) => [t, { custo: { virar: true }, deMana: true, fx: [{ op: 'mana', prod: [c], qtd: 1 }] }]));
 // 'escolhido' no sub da estática de tipo (Metallic Mimic, Roaming Throne): o tipo escolhido ao entrar (o.escolha.tipo)
 const ESCOLHIDO = new WeakMap<object, Map<string, any>>();
-export const comEscolhido = (s: Estatica, t) => { let c = ESCOLHIDO.get(s); if (!c) ESCOLHIDO.set(s, (c = new Map())); let r = c.get(t); if (!r) c.set(t, (r = { ...s, sub: s.sub.map(x => x === 'escolhido' ? t : x) })); return r; };
+export const comEscolhido = (s: Estatica, t: string) => { let c = ESCOLHIDO.get(s); if (!c) ESCOLHIDO.set(s, (c = new Map())); let r = c.get(t); if (!r) c.set(t, (r = { ...s, sub: s.sub.map((x: string) => x === 'escolhido' ? t : x) })); return r; };
 const KW_ESC = new WeakMap<object, Map<string, any>>();
-export const kwEscolhido = (k, v) => { let c = KW_ESC.get(k); if (!c) KW_ESC.set(k, (c = new Map())); let r = c.get(v); if (!r) c.set(v, (r = { ...k, de: v })); return r; };
+export const kwEscolhido = (k: PalavraChave, v: string) => { let c = KW_ESC.get(k); if (!c) KW_ESC.set(k, (c = new Map())); let r = c.get(v); if (!r) c.set(v, (r = { ...k, de: v })); return r; };
 // camada 5 (cor, CR 613.1e): estática 'continuo' com cores ("é preto", Nim Deathmantle; "são de todas as cores",
 // Leyline of the Guildpact) e camadas 4/7b com filtro (Bello: "cada artefato … é uma criatura 4/4"). Lidas no M.dadoDe
 // pelo índice I.cor; quem ela afeta é decidido com os tipos da camada 4 já postos (613.8, PARCIAL no M.dadoDe).
 const COR_EST = new WeakMap<object, any[]>();
-export const corEst = (d: Dado): any[] => { let l: any[] | undefined = COR_EST.get(d); if (!l) COR_EST.set(d, (l = (d.est || []).filter(s => s.modo === 'continuo' && (typeof s.cores === 'string' || (estTipoFiltro(s) && !M.estTipoFiltroOk(s))) && M.estContOk(s)))); return l as any[]; };
+export const corEst = (d: Dado): any[] => { let l: any[] | undefined = COR_EST.get(d); if (!l) COR_EST.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && (typeof s.cores === 'string' || (estTipoFiltro(s) && !M.estTipoFiltroOk(s))) && M.estContOk(s)))); return l as any[]; };
 const COR_M = new WeakMap<object, any>();
 export const corM = (s: Estatica) => { let m = COR_M.get(s); if (!m) COR_M.set(s, (m = estTipoFiltro(s) ? { tipo: s.tipo, sub: s.sub, pt: s.pt, cores: s.cores } : { cores: s.cores })); return m; };
 export const estTipoFiltro = (s: Estatica) => !!s && !!s.afeta && typeof s.afeta === 'object' && !!(s.tipo || s.sub || s.pt);
 // protótipo (CR 702.160b): custo, cor e P/R do protótipo valem como os valores copiáveis da permanente
 const PROTO = new WeakMap<object, any>();
-M.prototipoDe = (d: Dado) => (d.kw || []).find(x => x.k === 'prototipo' && x.custo && Array.isArray(x.pt));
+M.prototipoDe = (d: Dado) => (d.kw || []).find((x: PalavraChave) => x.k === 'prototipo' && x.custo && Array.isArray(x.pt));
 export const comProto = (d: Dado) => { let r = PROTO.get(d); if (r) return r; const k = M.prototipoDe(d); if (!k) return d;
   const c = k.custo, vm = (c.g || 0) + (c.p || []).length;
-  PROTO.set(d, (r = { ...d, custo: c, vm, pt: k.pt, cores: k.cores ?? (c.p || []).filter(x => /^[WUBRG]$/.test(x)).filter((x, i, a) => a.indexOf(x) === i).join('') })); return r; };
+  PROTO.set(d, (r = { ...d, custo: c, vm, pt: k.pt, cores: k.cores ?? (c.p || []).filter((x: string) => /^[WUBRG]$/.test(x)).filter((x: string, i: number, a: string[]) => a.indexOf(x) === i).join('') })); return r; };
 const MISTO = new WeakMap<object, Map<any, any>>();
-export const misto = (d: Dado, m) => {
+export const misto = (d: Dado, m: Estatica) => {
   let c = MISTO.get(d); if (!c) MISTO.set(d, (c = new Map()));
   let r = c.get(m); if (r) return r;
-  const un = (a, b) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
-  r = { ...d, tipos: un(d.tipos, m.tipos || m.tipo), sub: m.trocaSub ? [...(d.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)), ...(m.sub || [])] : un(d.sub, m.sub) };   // animar escreve tipos; a estática, tipo
+  const un = (a?: string[], b?: string[]) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
+  r = { ...d, tipos: un(d.tipos, m.tipos || m.tipo), sub: m.trocaSub ? [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...(m.sub || [])] : un(d.sub, m.sub) };   // animar escreve tipos; a estática, tipo
   // trocaSub: "is a black Zombie" (Nim Deathmantle, 205.1b): os tipos de criatura viram só estes (os de outro tipo ficam)
   // tiraTipo (camada 4): "isn't a creature" (deuses de Theros com pouca devoção). Sem o tipo Criatura, perde os
   // subtipos de criatura (205.1b; fica o de Equipamento/Aura etc. que é de outro tipo) e o P/R
-  if (m.soSub) r.sub = [...(d.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
-  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter(t => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter(x => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
+  if (m.soSub) r.sub = [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
+  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter((t: string) => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
   if (m.super) r.super = un(d.super, m.super);
   if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
     // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)
-    r.sub = [...(d.sub || []).filter(x => !SUB_TERRA.has(x)), ...m.sub];
+    r.sub = [...(d.sub || []).filter((x: string) => !SUB_TERRA.has(x)), ...m.sub];
     for (const k of ['kw', 'est', 'gat', 'atv', 'subst', 'niveis']) delete r[k];
-    r.atv = m.sub.filter(t => ATV_BASICA[t]).map(t => ATV_BASICA[t]);
+    r.atv = m.sub.filter((t: string) => ATV_BASICA[t]).map((t: string) => ATV_BASICA[t]);
     c.set(m, r);
     return r;
   }
-  const novas = (m.sub || []).filter(t => ATV_BASICA[t] && !(d.sub || []).includes(t));
+  const novas: string[] = (m.sub || []).filter((t: string) => ATV_BASICA[t] && !(d.sub || []).includes(t));
   if (novas.length && (r.tipos || []).includes('Land')) r.atv = [...(d.atv || []), ...novas.map(t => ATV_BASICA[t])];
   if (m.pt) r.pt = m.pt === 'vm' ? [d.vm || 0, d.vm || 0] : m.pt;   // 'vm': P/R base = o valor de mana dele (Starfield of Nyx)
   if (m.kw && m.kw.length) r.kw = [...(d.kw || []), ...m.kw];
@@ -112,7 +111,7 @@ export const TRAVA: { lendoTipo: number; KW_PARC: { o: any; kw: any[] } | null }
 // Classe (CR 716): no campo, o dado soma as habilidades dos níveis atingidos (716.2b/c; niveis[] do banco, n ≥ 2).
 // Guardado por dado + nível: ler continua sem alocar.
 const NIVEL = new WeakMap<object, Map<number, any>>();
-export const comNivel = (d: Dado, nv) => {
+export const comNivel = (d: Dado, nv: number) => {
   let m = NIVEL.get(d); if (!m) NIVEL.set(d, (m = new Map()));
   let r = m.get(nv); if (r) return r;
   r = { ...d };
@@ -130,16 +129,17 @@ const ANEL_GAT = [
   { ev: 'dano', combate: true, aJogador: true, quem: { este: true }, fx: [{ op: 'perderVida', quem: 'cadaOponente', qtd: 3 }], _anel: 4 }];
 const ANEL_GATS = [0, 1, 2, 3, 4].map(n => ANEL_GAT.filter(g => g._anel <= n));
 M.gatAnel = (e: Estado, o: Obj) => M.ehPortador(e, o) ? ANEL_GATS[Math.min(4, e.jogs[o.ctrl].anel.n)] : NADA.atv;
-M.ehClasse = (d: Dado) => (d.kw || []).some(x => x.k === 'classe');
+M.ehClasse = (d: Dado) => (d.kw || []).some((x: PalavraChave) => x.k === 'classe');
 // animar enquantoNoCampo: vale enquanto a fonte (mesmo objeto, ts) está no campo sob o mesmo controlador (611.2b)
 export const animFonteOk = (e: Estado, s: Estatica) => { const F = e.objs[s.id]; return !!F && F.zona === 'campo' && F.ts === s.ts && (s.ctrl === undefined || F.ctrl === s.ctrl); };   // sem ctrl: "enquanto esta permanecer no campo" (Tidebinder)
 // troca de texto (CR 612, camada 3 = 613.1c): o.texto [{ts, de, para}] troca a palavra de tipo de criatura em todo o
 // dado (linha de tipo e texto: sub, filtros, fichas criadas); o nome não muda. Guardado por dado + troca (WeakMap)
 const TEXTO = new WeakMap<object, Map<string, any>>();
 const SEM_TROCA = new Set(['n', 'id', 'oracleHash', 'rev', 'falta', 'faces', 'v']);
-const trocaFundo = (x, de, para) => typeof x === 'string' ? (x === de ? para : x) : Array.isArray(x) ? x.map(y => trocaFundo(y, de, para))
+const trocaFundo = (x: any, de: string, para: string): any => typeof x === 'string' ? (x === de ? para : x)
+  : Array.isArray(x) ? x.map(y => trocaFundo(y, de, para))
   : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, trocaFundo(v, de, para)])) : x;
-export const comTexto = (d: Dado, de, para) => {
+export const comTexto = (d: Dado, de: string, para: string) => {
   let m = TEXTO.get(d); if (!m) TEXTO.set(d, (m = new Map()));
   const k = de + '>' + para; let r = m.get(k); if (r) return r;
   r = {}; for (const [c, v] of Object.entries(d)) r[c] = SEM_TROCA.has(c) ? v : trocaFundo(v, de, para);
@@ -150,7 +150,7 @@ M.tiposNoTexto = (e: Estado, o: Obj) => {
   const tipos = new Set<string>();
   for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const t of M.dadoDe(e, x).sub || []) if (!SUB_NAO_CRIAT_TODOS.has(t)) tipos.add(t);
   const d = M.dadoDe(e, o), achados = new Map<string, number>();
-  const anda = (x, k?) => { if (typeof x === 'string') { if (tipos.has(x) || (k === 'sub' && !SUB_NAO_CRIAT_TODOS.has(x))) achados.set(x, (achados.get(x) || 0) + 1); }
+  const anda = (x: unknown, k?: string): void => { if (typeof x === 'string') { if (tipos.has(x) || (k === 'sub' && !SUB_NAO_CRIAT_TODOS.has(x))) achados.set(x, (achados.get(x) || 0) + 1); }
     else if (Array.isArray(x)) x.forEach(y => anda(y, k)); else if (x && typeof x === 'object') for (const [c, v] of Object.entries(x)) if (!SEM_TROCA.has(c)) anda(v, c); };
   anda(d);
   return [...achados.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
@@ -160,12 +160,12 @@ M.tiposNoTexto = (e: Estado, o: Obj) => {
 const SEM_HAB = new WeakMap<object, any>();
 export const semHab = (d: Dado) => { let r = SEM_HAB.get(d); if (!r) { r = { ...d }; for (const k of ['kw', 'est', 'gat', 'atv', 'subst', 'niveis']) delete r[k]; SEM_HAB.set(d, r); } return r; };
 const COM_KW = new WeakMap<object, Map<any, any>>();
-export const comKw = (d: Dado, kw) => { let c = COM_KW.get(d); if (!c) COM_KW.set(d, (c = new Map())); let r = c.get(kw); if (!r) c.set(kw, (r = { ...d, kw: [...(d.kw || []), ...kw] })); return r; };
+export const comKw = (d: Dado, kw: PalavraChave[]) => { let c = COM_KW.get(d); if (!c) COM_KW.set(d, (c = new Map())); let r = c.get(kw); if (!r) c.set(kw, (r = { ...d, kw: [...(d.kw || []), ...kw] })); return r; };
 // reconfigurar (702.151b): enquanto anexada, perde o tipo Criatura e os subtipos de criatura (fica o Equipamento)
 const SEM_CRIATURA = new WeakMap<object, any>();
 export const semCriatura = (d: Dado) => {
   let r = SEM_CRIATURA.get(d);
-  if (!r) SEM_CRIATURA.set(d, (r = { ...d, tipos: (d.tipos || []).filter(t => t !== 'Creature'), sub: (d.sub || []).filter(s => s === 'Equipment'), pt: undefined }));
+  if (!r) SEM_CRIATURA.set(d, (r = { ...d, tipos: (d.tipos || []).filter((t: string) => t !== 'Creature'), sub: (d.sub || []).filter((s: string) => s === 'Equipment'), pt: undefined }));
   return r;
 };
 
@@ -173,7 +173,7 @@ export const semCriatura = (d: Dado) => {
 const COMO_AURA = new WeakMap<object, any>();
 export const comoAura = (d: Dado) => {
   let r = COMO_AURA.get(d);
-  if (!r) COMO_AURA.set(d, (r = { ...d, tipos: (d.tipos || []).filter(t => t !== 'Creature'), sub: ['Aura'], pt: undefined, kw: [...(d.kw || []), { k: 'encantar', f: { tipo: ['Creature'] } }] }));
+  if (!r) COMO_AURA.set(d, (r = { ...d, tipos: (d.tipos || []).filter((t: string) => t !== 'Creature'), sub: ['Aura'], pt: undefined, kw: [...(d.kw || []), { k: 'encantar', f: { tipo: ['Creature'] } }] }));
   return r;
 };
 
@@ -181,9 +181,9 @@ export const comoAura = (d: Dado) => {
 // No banco: os campos de cima são a frente (ou a metade esquerda / a criatura da aventura) e faces[0] é a outra.
 // o.face: undefined/null = frente; 0 = faces[0]; na pilha um split pode estar 'esq' (só a metade esquerda, 709.3b)
 // ou 'fundida' (as duas, 702.102b). Fora da pilha e do campo a carta tem só a frente (712.6a, 716.4) — o mover zera.
-const coresDoCusto = custo => CORES.filter(c => JSON.stringify((custo && custo.p) || []).includes(c)).join('');
+const coresDoCusto = (custo?: Custo) => CORES.filter(c => JSON.stringify((custo && custo.p) || []).includes(c)).join('');
 // os alvos da metade direita vêm depois dos da esquerda na mágica fundida: {alvo: N} anda N + deslocamento
-const deslocaAlvos = (v, d: number) => Array.isArray(v) ? v.map(x => deslocaAlvos(x, d))
+const deslocaAlvos = (v: any, d: number): any => Array.isArray(v) ? v.map(x => deslocaAlvos(x, d))
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'alvo' && typeof x === 'number' ? x + d : deslocaAlvos(x, d)])) : v;
 const FACES = new WeakMap<object, Map<any, any>>();
 M.dadoFace = (c, face) => {
@@ -194,7 +194,7 @@ M.dadoFace = (c, face) => {
   let d;
   if (face === 'esq') d = { ...frente, vm: M.vmDe(c.custo || {}), cores: coresDoCusto(c.custo) };   // 709.3b
   else if (face === 'portas') {                                                                     // Room com as duas portas destrancadas (709.5): o texto das duas
-    const jun = k => [...(c[k] || []), ...(f[k] || [])];
+    const jun = (k: string) => [...(c[k] || []), ...(f[k] || [])];
     d = { ...frente, custo: M.somaCusto(c.custo || {}, f.custo || {}), vm: M.vmDe(c.custo || {}) + M.vmDe(f.custo || {}), cores: coresDoCusto(M.somaCusto(c.custo || {}, f.custo || {})),
       est: jun('est'), gat: jun('gat'), atv: jun('atv'), subst: jun('subst'), kw: jun('kw') };
     for (const k of ['est', 'gat', 'atv', 'subst', 'kw']) if (!d[k].length) delete d[k];
@@ -217,8 +217,8 @@ M.dadoFace = (c, face) => {
 M.formaDe = (e: Estado, o: Obj) => (o.ficha ? null : M.carta(o.n).forma) || null;
 // Room (709.5): carta dividida com uma linha de tipo só (subtipo Room). No campo cada metade (porta) está trancada ou
 // destrancada (o.portas {e, d}); a face lida é a das portas destrancadas: 'esq', 0 (direita), 'portas' (as duas) ou 'trancada'.
-M.ehRoom = c => !!c && c.forma === 'split' && !!c.faces && (c.sub || []).includes('Room');
-M.facePortas = P => P.e && P.d ? 'portas' : P.e ? 'esq' : P.d ? 0 : 'trancada';
+M.ehRoom = (c?: Dado | null) => !!c && c.forma === 'split' && !!c.faces && (c.sub || []).includes('Room');
+M.facePortas = (P: { e?: boolean; d?: boolean }) => P.e && P.d ? 'portas' : P.e ? 'esq' : P.d ? 0 : 'trancada';
 
 // ---- sorteio determinístico (mulberry32; o estado guarda a semente, clone repete a sorte) ----
 M.aleat = (e: Estado) => {
