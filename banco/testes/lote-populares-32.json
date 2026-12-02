@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-32",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 32",
+ "casos": [
+  {
+   "carta": "Force of Vigor",
+   "situacao": "no turno do oponente, exila carta verde da mão",
+   "espera": "de graça, destrói até 2 artefatos/encantamentos"
+  },
+  {
+   "carta": "Arcane Lighthouse",
+   "situacao": "paga {1} e vira",
+   "espera": "criaturas dos oponentes perdem antimagia/manto no turno"
+  },
+  {
+   "carta": "Abandoned Air Temple",
+   "situacao": "paga {3}{W} e vira",
+   "espera": "+1/+1 em cada criatura sua"
+  },
+  {
+   "carta": "Pest Infestation",
+   "situacao": "X=2",
+   "espera": "destrói até 2 artefatos/encantamentos e cria 4 Pragas"
+  },
+  {
+   "carta": "Rewind",
+   "situacao": "mira mágica",
+   "espera": "anula e desvira até 4 terrenos"
+  },
+  {
+   "carta": "Training Grounds",
+   "situacao": "habilidade de criatura que custa {3}{G}",
+   "espera": "custa {1}{G}"
+  },
+  {
+   "carta": "Combustible Gearhulk",
+   "situacao": "entra; oponente deixa comprar",
+   "espera": "você compra 3"
+  },
+  {
+   "carta": "Omniscience",
+   "situacao": "no campo",
+   "espera": "conjura da mão sem pagar"
+  },
+  {
+   "carta": "Rivendell",
+   "situacao": "com criatura lendária, paga {1}{U} e vira",
+   "espera": "vidência 2"
+  },
+  {
+   "carta": "Necromancy",
+   "situacao": "entra",
+   "espera": "criatura de qualquer cemitério volta sob seu controle, encantada"
+  }
+ ]
+}

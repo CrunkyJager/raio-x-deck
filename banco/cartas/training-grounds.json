@@ -1,0 +1,1 @@
+{"v":2,"n":"Training Grounds","id":"8de3eabe-9a8f-4865-beef-a4888c081d39","oracleHash":"8c2d6c58","custo":{"p":["U"]},"vm":1,"ci":"U","cores":"U","tipos":["Enchantment"],"est":[{"modo":"reduzCusto","afeta":{"tipo":["Creature"],"ctrl":"voce","zona":"campo"},"deHabil":true,"qtd":2,"minimo":1}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-32.json"}}
