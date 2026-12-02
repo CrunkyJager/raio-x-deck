@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-105",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 105",
+ "casos": [
+  {
+   "carta": "Peacewalker Colossus",
+   "situacao": "{1}{W} com outro Veículo",
+   "espera": "o outro Veículo vira criatura artefato até o fim do turno"
+  },
+  {
+   "carta": "Fist of Suns",
+   "situacao": "mágica de valor 8 na mão com WUBRG",
+   "espera": "pode conjurar pagando {W}{U}{B}{R}{G}"
+  },
+  {
+   "carta": "Abzan Charm",
+   "situacao": "modo 2",
+   "espera": "compra duas e perde 2 de vida"
+  },
+  {
+   "carta": "Trenzalore Clocktower",
+   "situacao": "{T}",
+   "espera": "gera {U} e põe um marcador de tempo"
+  },
+  {
+   "carta": "Restless Fortress",
+   "situacao": "animada ataca",
+   "espera": "o defensor perde 2 e você ganha 2"
+  },
+  {
+   "carta": "Restless Bivouac",
+   "situacao": "animada ataca",
+   "espera": "marcador +1/+1 numa criatura sua"
+  },
+  {
+   "carta": "Teferi, Hero of Dominaria",
+   "situacao": "+1",
+   "espera": "compra uma; na etapa final desvira até dois terrenos"
+  },
+  {
+   "carta": "Arc Reactor",
+   "situacao": "entra",
+   "espera": "virado; {T}: {C}{C}{C}"
+  },
+  {
+   "carta": "The Wanderer",
+   "situacao": "3 de dano fora de combate em você",
+   "espera": "prevenido"
+  },
+  {
+   "carta": "Oboro, Palace in the Clouds",
+   "situacao": "{1}",
+   "espera": "volta para a mão"
+  }
+ ]
+}
