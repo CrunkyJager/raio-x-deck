@@ -52,14 +52,14 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
     if (!melhor || M.vmDe(c) < M.vmDe(melhor)) melhor = c;
   }
   for (const a of altDados(e, j, o, semVida)) if (!melhor || M.vmDe(a.custo) < M.vmDe(melhor) || (M.vmDe(a.custo) === M.vmDe(melhor) && info && a.vida < info.vida)) { melhor = a.custo; info = a; }
-  // rondar (702.76a): custo alternativo se neste turno você causou dano de combate a um jogador com uma fonte que tem um tipo de criatura desta
-  // ou dado por permanente seu (est darRondar {afeta, custo}: Hunting Velociraptor, "Dinosaur spells you cast have prowl {2}{R}")
+  // rondar (702.76a): alternativo se neste turno uma fonte com um tipo desta causou dano de combate a jogador; ou dado (est darRondar: Velociraptor)
   const D = e.jogs[j].danoCombT, ro = kwsDe(e, o).find(x => x.k === 'rondar' && x.custo) || (() => {
     for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRondar' && s.custo && M.bate(e, o, { ...(s.afeta || {}), zona: o.zona }, { voce: j, este: F.id })) return { k: 'rondar', custo: s.custo }; }
     return null;
   })();
   if (ro && D && D.t === e.turno.n && (M.dadoDe(e, o).sub || []).some((s: string) => D.sub.includes(s))
     && (!melhor || M.vmDe(ro.custo) < M.vmDe(melhor))) { melhor = ro.custo; info = null; }
+  { const fr = M.corridaLivre(e, j, o); if (fr && (!melhor || M.vmDe(fr) < M.vmDe(melhor))) { melhor = fr; info = null; } }   // freerunning (702.173a)
   if (!melhor) return undefined;
   if (info && info.custo !== melhor) info = null;
   return M.vmDe(melhor) < M.vmDe(M.dadoDe(e, o).custo || {}) ? { custo: melhor, ...(info ? { F: info.F, s: info.s, vida: info.vida } : {}) } : undefined;
@@ -276,7 +276,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
   if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
-  const alts = d.custoAd ? altsAd(e, j, o, d.custoAd) : null;
+  const cAd = M.custoAdDe(e, j, o, d), alts = cAd ? altsAd(e, j, o, cAd) : null;
   if (alts && !alts.length) return false;   // custo adicional (com "ou": basta um pagável)
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;
