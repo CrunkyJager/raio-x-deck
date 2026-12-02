@@ -6,7 +6,7 @@ import { alvoAtivo } from './opcoes';
 // ---------- conjurar (CR 601.2) ----------
 // Ordem da CR: anunciar (move para a pilha), modos, X, alvos, custos. Aqui as escolhas vêm primeiro e a carta só
 // vai para a pilha quando tudo fecha — o resultado é o mesmo (nada do jogo muda entre um passo e outro).
-// cabe(n): o custo ainda fecha com n alvos no total (impostoPorAlvo, CR 601.2f); sem ele, qualquer número.
+// cabe(n, alvos): o custo fecha com n alvos (impostoPorAlvo, 601.2f) e estes fora do delve (Afterlife from the Loam).
 // o alvo-jogador i é o primeiro de jogador e o efeito que o usa é bom para quem ganha (Éomer: "target player becomes the monarch")
 // quanto dano o efeito põe no alvo i (op dano em {alvo:i}, quantidade lida agora: o X já foi escolhido) — o agente usa
 // para ver se a criatura morre; sem dano conhecido, nada
@@ -42,7 +42,7 @@ export const xPorSac = (e: Estado, d: Dado, ctx: Ctx, mx) => {
   const os = M.alvosPossiveis(e, a, { ...ctx, x: mx }).filter(t => t.o !== undefined).map(t => M.poder(e, e.objs[t.o]));
   return os.length ? Math.min(mx, Math.max(0, ...os)) : -1;
 };
-export function escolherAlvos(e: Estado, j: number, d: Dado, fx, ctx: Ctx, ask: Responder, cabe?: (n: number) => boolean, opc?: any) {
+export function escolherAlvos(e: Estado, j: number, d: Dado, fx, ctx: Ctx, ask: Responder, cabe?: (n: number, alvos?: any[]) => boolean, opc?: any) {
   const esc: any[] = [];
   let total = 0;
   for (const i of alvosUsadosDe(d, fx)) {
@@ -53,7 +53,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx, ctx: Ctx, ask: 
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o].ctrl))).map(x => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
       if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); });   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada)
       if (a.vmTotal !== undefined) { const lim = M.qtd(e, a.vmTotal, ctx) ?? 0, ja = lista.reduce((t, y) => t + (y.o !== undefined ? M.dadoDe(e, e.objs[y.o]).vm || 0 : 0), 0); ops = ops.filter(x => x.o === undefined || ja + (M.dadoDe(e, e.objs[x.o]).vm || 0) <= lim); }   // "total mana value N or less" (601.2c)
-      if (lista.length >= min && cabe && !cabe(total + 1)) ops = [];   // mais um alvo não dá para pagar
+      if (lista.length >= min && cabe) ops = ops.filter(x => cabe(total + 1, [...esc.flat().filter(Boolean), ...lista, x]));   // não dá para pagar
       if (lista.length >= min) ops.unshift({ a: 'pronto' });
       if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto' && max === Infinity)) break;
       const r = ask(j, 'alvo', ops, { i, de: ctx.este, ...(paraSi(fx, d.alvos, i) ? { paraSi: true } : {}), ...danoNoAlvo(e, fx, i, ctx), ...(trazDeVolta(fx, d.alvos, i) ? { traz: trazDeVolta(fx, d.alvos, i) } : {}) });
