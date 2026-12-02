@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-74",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 74",
+ "casos": [
+  {
+   "carta": "Rest in Peace",
+   "situacao": "oponente com reanimação",
+   "espera": "cemitérios exilados; nada vai ao cemitério"
+  },
+  {
+   "carta": "Wrap in Vigor",
+   "situacao": "remoção em massa por destruir",
+   "espera": "suas criaturas regeneram"
+  },
+  {
+   "carta": "Constant Mists",
+   "situacao": "ataque grande do oponente",
+   "espera": "sem dano de combate"
+  },
+  {
+   "carta": "Tainted Strike",
+   "situacao": "criatura sem bloqueio",
+   "espera": "+1/+0 e infectar"
+  },
+  {
+   "carta": "Slaughter the Strong",
+   "situacao": "criaturas grandes no campo",
+   "espera": "cada um fica com poder total até 4"
+  },
+  {
+   "carta": "Manabarbs",
+   "situacao": "oponente vira terrenos",
+   "espera": "1 de dano por terreno"
+  },
+  {
+   "carta": "Virtue of Knowledge",
+   "situacao": "criatura com gatilho ao entrar",
+   "espera": "gatilho dispara duas vezes"
+  },
+  {
+   "carta": "Not of This World",
+   "situacao": "remoção no seu comandante",
+   "espera": "anulada"
+  },
+  {
+   "carta": "Vraska's Fall",
+   "situacao": "oponentes com criaturas",
+   "espera": "cada um sacrifica 1 e ganha 1 veneno"
+  },
+  {
+   "carta": "Turntimber Symbiosis",
+   "situacao": "criatura de VM 3 no topo",
+   "espera": "entra com 3 marcadores +1/+1"
+  }
+ ]
+}

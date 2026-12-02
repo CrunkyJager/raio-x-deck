@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Aetherize → Cankerbloom",
     "Bident of Thassa → Staff of Compleation",
-    "Bygone Marvels → Bow of Nylea",
+    "Bygone Marvels → Contagion Clasp",
   ],
 }
 `;
@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → Cankerbloom",
-    "Propaganda → Bow of Nylea",
-    "Rishkar, Peema Renegade → Shang-Chi and the Ten Rings",
+    "Propaganda → Shang-Chi and the Ten Rings",
+    "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
   ],
 }
 `;
@@ -499,7 +499,7 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "trocas": [
     "Mesmeric Orb → Izoni, Center of the Web",
     "Mindcrank → Cankerbloom",
-    "Fraying Sanity → Bow of Nylea",
+    "Fraying Sanity → Tyvar Kell",
   ],
 }
 `;
