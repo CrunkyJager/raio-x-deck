@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-stangg-3",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "Deck Stangg do Felipe (Mesa ao vivo 02/12): cartas fora do banco, lote 3",
+ "casos": [
+  {
+   "carta": "Madcap Skills",
+   "situacao": "encanta 2/2",
+   "espera": "5/2 com ameaça"
+  },
+  {
+   "carta": "Ogre's Cleaver",
+   "situacao": "equipada (equipar {5})",
+   "espera": "+5/+0"
+  },
+  {
+   "carta": "Pick Your Poison",
+   "situacao": "[2]+[2]",
+   "espera": "2 Cobras 1/1 com toque mortífero"
+  },
+  {
+   "carta": "Primal Might",
+   "situacao": "X=3, sua 3/3 contra 5/5",
+   "espera": "6/6 luta: a 5/5 morre"
+  },
+  {
+   "carta": "Prowler's Helm",
+   "situacao": "equipada ataca",
+   "espera": "só Muralhas bloqueiam"
+  },
+  {
+   "carta": "Rabid Bite",
+   "situacao": "sua 5/5 contra 4/4",
+   "espera": "5 de dano: morre (a sua não toma dano)"
+  },
+  {
+   "carta": "Raiders' Karve",
+   "situacao": "tripulada ataca com terreno no topo",
+   "espera": "terreno no campo virado"
+  },
+  {
+   "carta": "Ranger's Guile",
+   "situacao": "oponente mira sua criatura",
+   "espera": "+1/+1 e antimagia em resposta"
+  },
+  {
+   "carta": "Rogue's Gloves",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "pode comprar 1"
+  },
+  {
+   "carta": "Rugged Highlands",
+   "situacao": "entra",
+   "espera": "virada, ganha 1; {R} ou {G}"
+  }
+ ]
+}
