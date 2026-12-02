@@ -3,6 +3,7 @@
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
 ## T63 Globais e funções gigantes fora do motor (em andamento, ramo t63-globais) — 02/12/2026
+**Estado:** pedaços 1–2 feitos (push ok). Próximo: pedaço 3 (novaSessao da arena.ts em narrador + perguntas + laço).
 **Plano em pedaços** (sem mudar comportamento; cada pedaço: check 0 · Vitest 900/1 · partida Stangg 200 5 = 2,0/40,5/18,5/39,0, turno 10,1, erros 0; FARSEER avisado a cada 3):
 1. Módulo de estado da página com tipo (src/pagina.ts) no lugar de window.RAIOX_TELAS/VOLTA/VIVO_JA/METAS/GUIADO/MONTAR; window.RAIOX e window.RAIOX_TESTE seguem espelhados para as ferramentas (banco_mesa.py, partida.mjs…).
 2. Ouvinte por partida no motor: novoJogo(…, {aoLogar, aoExecutar, aoEvento}) e a arena para de trocar M.log/M.executar/M.evento/M.perderVida.
@@ -10,6 +11,8 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 4. Bloco G do montar.ts (construção guiada) em uma função por passo.
 5. globais.d.ts sem o `[nome: string]: any`: cada window.* que sobrar com tipo; funções com 100+ linhas fora do motor caem de 10.
 Conferência no fim: Mesa ao vivo e X1 iguais (x1-navegador.py).
+- Pedaço 1: src/pagina.ts guarda com tipo o que as partes da página trocam (raioX, saida, teste, volta, vivoJa, metas, guiado, montar); main.ts, analise.ts, montar.ts, mesa.svelte.ts e as telas Svelte leem daqui. window.RAIOX e window.RAIOX_TESTE seguem espelhados (definirRaioX/definirTeste) porque as ferramentas de fora leem deles; RAIOX_TELAS/VOLTA/VIVO_JA/METAS/GUIADO/MONTAR saíram do window (o G e o Montar ficam em pagina.guiado/pagina.montar). Testes: check 0 · Vitest 900/1.
+- Pedaço 2: ouvinte por partida no motor (src/motor/ouvinte.ts): M.novoJogo(decks, cfg, ouv) e M.ouvir(e, ouv | null), com aoLogar, aoEvento, aoExecutar(f, ctx, ask, seguir) e aoPerderVida. Vale só para aquele Estado (WeakMap; as cópias da IA não levam). A arena (registro de lances do humano e contagem da partida simulada) liga o ouvinte em vez de trocar M.log/M.executar/M.evento/M.perderVida. De quebra, o perderVida da partida simulada volta a passar o opc (pago) adiante (a troca antiga o perdia). Testes: check 0 · Vitest 900/1 · partida Stangg 200 5 igual à base (2,0/40,5/18,5/39,0, turno 10,1, erros 0).
 
 ## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
 **Estado:** T62 concluída (v0.125.0 na main). Pedaços 9 a 20 feitos (push ok); 9–13 na v0.121.0, 14–16 na v0.123.0, 17–19 na v0.125.0; o 20 (limpeza) espera a próxima junção. Próxima tarefa do adepto: T63 (ramo novo t63-globais a partir da origin/main).

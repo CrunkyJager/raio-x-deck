@@ -8,7 +8,7 @@
 // por `node ferramentas/motor-cobertura.mjs --por-carta src/mesa/cobertura.json`).
 // Você joga (cfg.humano): mesma conversa do motor velho (pergunta → resposta → continua); a sessão fica viva no
 // Worker e continua de onde parou; desfazer ou outra partida refaz do zero com a mesma semente (dá o mesmo jogo).
-import { M } from '../motor/index';
+import { M, type Ouvinte } from '../motor/index';
 import { bancoProprio } from '../dados/cartas';
 import COB from './cobertura.json';
 
@@ -289,24 +289,23 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     }
   }
   let resolvendo = 0;
-  const logOriginal = M.log, executarOriginal = M.executar, eventoOriginal = M.evento;
-  const gancho = () => {
-    M.log = (ee: any, ...p: any[]) => { if (ee === e) lance(p); };
+  // T63: ouvinte desta partida (antes trocava M.log/M.executar/M.evento enquanto o humano jogava)
+  const ouvinte: Ouvinte = {
+    aoLogar: p => lance(p),
     // turno novo: o cabeçalho "Turno X de Fulano" sai já na 1ª etapa, antes da compra. Sem isso, um turno sem
     // nenhuma pergunta (nada a fazer) sumia do registro e a compra dele aparecia no turno do jogador seguinte.
-    M.evento = (ee: any, ev: any, ...r: any[]) => { if (ee === e && ev && ev.ev === 'fase' && e.turno.n !== ultTurno && !resolvendo) despeja(); return eventoOriginal(ee, ev, ...r); };
-    M.executar = (ee: any, f: any, ctx: any, ask: any) => {
-      if (ee !== e) return executarOriginal(ee, f, ctx, ask);
+    aoEvento: ev => { if (ev && ev.ev === 'fase' && e.turno.n !== ultTurno && !resolvendo) despeja(); },
+    aoExecutar: (f, ctx, ask, seguir) => {
       despeja();
       resolvendo++;
       let ok = false;
-      try { const r = executarOriginal(ee, f, ctx, ask); ok = true; return r; }
+      try { const r = seguir(); ok = true; return r; }
       finally {
         resolvendo--;
         if (ok) {
           const B = snap(), fs = fatos(ult, B); ult = B;
           if (fs.length) {
-            const it = e.objs[ctx.item], fonte = it ? it.n : ctx.lki && ctx.lki.este ? ctx.lki.este.n : '';
+            const it = e.objs[ctx.item!], fonte = it ? it.n : ctx.lki && ctx.lki.este ? ctx.lki.este.n : '';
             const j = it ? it.ctrl : ctx.voce, ci = it && !it.hab ? iDe(it) : nomeObj(fonte, j);
             // um lance por efeito: "Lightning Bolt: Grizzly Bears leva 3 de dano; Grizzly Bears morre"
             const tp = fs.some(x => x.tp === 'morte') ? 'remo' : fs.every(x => x.tp === 'camada') ? 'camada' : fs.every(x => x.tp === 'compra') ? 'compra' : 'efeito';
@@ -315,9 +314,9 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
           }
         }
       }
-    };
+    },
   };
-  const solta = () => { M.log = logOriginal; M.executar = executarOriginal; M.evento = eventoOriginal; };
+  const gancho = () => M.ouvir(e, ouvinte), solta = () => M.ouvir(e, null);
 
   // ---------- o humano (k = HK): a mesma conversa do motor velho ----------
   let esc: any[] = HU ? (HU.esc || []).slice() : [], HI = 0, HD = HU ? HU.desde || 0 : 0, fotoPendente = false;
@@ -501,28 +500,27 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     };
     const quem: number[] = e.jogs.map(() => 0);
-    const perderVidaOriginal = M.perderVida;
-    M.perderVida = (ee: any, j: number, q: number) => {
-      if (ee === e && q > 0) {
-        const topo = e.pilha.length ? e.objs[e.pilha[e.pilha.length - 1]] : null;
-        const k = topo && topo.ctrl != null ? topo.ctrl : e.turno.ativo;
-        quem[j] = k !== j ? k + 1 : 0;   // 1-based como no motor velho (0 = ele mesmo / ninguém)
-      }
-      return perderVidaOriginal(ee, j, q);
-    };
-    const logOriginal = M.log;
-    M.log = (ee: any, ...p: any[]) => {
-      if (ee !== e || p[1] !== 'conjura') return;
-      const j = idxJog(String(p[0])), i = j >= 0 ? nomeObj(String(p[2]), j) : -1;
-      if (i >= 0) st[j].lanc[i] = (st[j].lanc[i] || 0) + 1;
-    };
+    M.ouvir(e, {
+      aoPerderVida: (j, q) => {
+        if (q > 0) {
+          const topo = e.pilha.length ? e.objs[e.pilha[e.pilha.length - 1]] : null;
+          const k = topo && topo.ctrl != null ? topo.ctrl : e.turno.ativo;
+          quem[j] = k !== j ? k + 1 : 0;   // 1-based como no motor velho (0 = ele mesmo / ninguém)
+        }
+      },
+      aoLogar: p => {
+        if (p[1] !== 'conjura') return;
+        const j = idxJog(String(p[0])), i = j >= 0 ? nomeObj(String(p[2]), j) : -1;
+        if (i >= 0) st[j].lanc[i] = (st[j].lanc[i] || 0) + 1;
+      },
+    });
     try {
       M.avancar(e); nota();
       while (e.perg && !e.fim) {
         if (rodada > TMAX) break;
         M.responder(e, ag(e, e.perg)); nota();
       }
-    } finally { M.log = logOriginal; M.perderVida = perderVidaOriginal; }
+    } finally { M.ouvir(e, null); }
     if (rodada === 3 || rodada === 5) for (let j = 0; j < n; j++) st[j][rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
     if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
     else { const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'tempo'; }
