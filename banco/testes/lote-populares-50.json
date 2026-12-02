@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-50",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 50",
+ "casos": [
+  {
+   "carta": "Invasion of Ikoria",
+   "situacao": "X=4 ao entrar",
+   "espera": "busca no grimório ou cemitério criatura não-Humano vm ≤4 para o campo"
+  },
+  {
+   "carta": "Adagia, Windswept Bastion",
+   "situacao": "com 12 marcadores, mira seu artefato",
+   "espera": "ficha cópia lendária"
+  },
+  {
+   "carta": "Deep Analysis",
+   "situacao": "conjurada; depois flashback pagando 3 de vida",
+   "espera": "jogador alvo compra 2 cada vez"
+  },
+  {
+   "carta": "Mantle of the Ancients",
+   "situacao": "criatura com 1 Equipamento e esta Aura",
+   "espera": "+2/+2"
+  },
+  {
+   "carta": "Gaea's Gift",
+   "situacao": "mira sua criatura",
+   "espera": "+1/+1 e alcance, atropelar, antimagia, indestrutível"
+  },
+  {
+   "carta": "Monumental Henge",
+   "situacao": "sem Plains; ativa a 2ª",
+   "espera": "entra virada; olha 5 e pega um histórico"
+  },
+  {
+   "carta": "Concordant Crossroads",
+   "situacao": "no campo",
+   "espera": "todas as criaturas com pressa"
+  },
+  {
+   "carta": "Rain of Riches",
+   "situacao": "entra",
+   "espera": "2 Treasures"
+  },
+  {
+   "carta": "Caduceus, Staff of Hermes",
+   "situacao": "equipada com você em 30 de vida",
+   "espera": "vínculo com a vida, +5/+5, indestrutível"
+  },
+  {
+   "carta": "Fracture",
+   "situacao": "mira planeswalker",
+   "espera": "destrói"
+  }
+ ]
+}

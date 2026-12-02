@@ -612,3 +612,10 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Shalai, Voice of Plenty | "You … have hexproof" | est `protecaoJogador` com kw antimagia em `voce` | |
 | Kambal, Profiteering Mayor | "for each of them, create a tapped token that's a copy of it" | ficha `copiaDe: 'doEvento'` por objeto do grupo, `virada`, `limite: umaPorTurno` | |
 | Avatar's Wrath | "airbend all other creatures" / "your opponents can't cast spells from anywhere other than their hands" | op `dobrarAr` (exila; o dono pode conjurar por {2}); efeitoTemporario naoPodeConjurar com `f.zona` fora da mão (Drannith) | |
+| Exploration Broodship | "you may cast a permanent spell from your graveyard by sacrificing a land in addition to paying its other costs" | est podeJogar com `custoAd` (custo adicional ao conjurar daquela zona) | |
+| Echoes of Eternity | "If a triggered ability of a colorless spell you control … triggers an additional time" | est dobraGatilho com `afeta` que inclua mágicas na pilha (`zona: ['campo','pilha']`) | |
+| Deep Analysis | "Flashback—{1}{U}, Pay 3 life" | kw flashback com `pagar` (custo que não é mana, como no resguardo) | |
+| Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
+| Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
+
+- T65 lote 51: kw **medo** (fear, 702.36) — Cover of Darkness dá medo ao tipo escolhido. Filtro **"mira uma permanente sua"** para mágica na pilha — Rebuff the Wicked. **maisFicha com qtd = quantas fichas o evento cria** — Chatterfang ("plus that many").
