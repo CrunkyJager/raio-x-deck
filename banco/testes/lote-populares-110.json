@@ -1,0 +1,78 @@
+{
+ "bloco": "lote-populares-110",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 110",
+ "casos": [
+  {
+   "carta": "Maelstrom Nexus",
+   "situacao": "primeira mágica do turno",
+   "espera": "tem cascata"
+  },
+  {
+   "carta": "Restless Spire",
+   "situacao": "{U}{R} e ataca",
+   "espera": "2/1 Elemental com primeiro ataque, vidência 1"
+  },
+  {
+   "carta": "Calix, Destiny's Hand",
+   "situacao": "+1 com encantamento entre as 4 do topo",
+   "espera": "vai para a mão, o resto no fundo"
+  },
+  {
+   "carta": "Calix, Destiny's Hand",
+   "situacao": "−7",
+   "espera": "devolve todos os encantamentos do seu cemitério ao campo"
+  },
+  {
+   "carta": "Xenagos, the Reveler",
+   "situacao": "+1 com 3 criaturas",
+   "espera": "3 manas"
+  },
+  {
+   "carta": "Xenagos, the Reveler",
+   "situacao": "0",
+   "espera": "Satyr 2/2 com pressa"
+  },
+  {
+   "carta": "Minsc & Boo, Timeless Heroes",
+   "situacao": "entra",
+   "espera": "pode criar Boo 1/1 com atropelar e pressa"
+  },
+  {
+   "carta": "Minsc & Boo, Timeless Heroes",
+   "situacao": "−2 sacrificando Boo com 4 de poder",
+   "espera": "4 de dano no alvo"
+  },
+  {
+   "carta": "Elspeth Resplendent",
+   "situacao": "−7",
+   "espera": "cinco Angel 3/3 com voar"
+  },
+  {
+   "carta": "Karn, Scion of Urza",
+   "situacao": "−2 com 3 artefatos",
+   "espera": "Construct que vira 4/4 (conta ele mesmo)"
+  },
+  {
+   "carta": "Restless Vents",
+   "situacao": "ataca",
+   "espera": "pode descartar 1 para comprar 1"
+  },
+  {
+   "carta": "Shefet Dunes",
+   "situacao": "{T}, pagar 1 de vida",
+   "espera": "{W}"
+  },
+  {
+   "carta": "Shefet Dunes",
+   "situacao": "{2}{W}{W}, {T}, sacrificar Deserto",
+   "espera": "suas criaturas +1/+1 até o fim do turno"
+  },
+  {
+   "carta": "Jace, the Perfected Mind",
+   "situacao": "−2 num jogador com cemitério de 18",
+   "espera": "moe 3, você compra 3"
+  }
+ ]
+}
