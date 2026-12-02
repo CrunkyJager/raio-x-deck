@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-42",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 42",
+ "casos": [
+  {
+   "carta": "Wheel of Misfortune",
+   "situacao": "todos escolhem números",
+   "espera": "o maior número leva dano; quem não escolheu o menor descarta a mão e compra 7"
+  },
+  {
+   "carta": "Light Up the Stage",
+   "situacao": "conjurada",
+   "espera": "exila 2 do topo; pode jogá-las até o fim do seu próximo turno"
+  },
+  {
+   "carta": "Kardur, Doomscourge",
+   "situacao": "entra",
+   "espera": "criaturas dos oponentes são incitadas"
+  },
+  {
+   "carta": "Neheb, the Eternal",
+   "situacao": "oponentes perderam 7 no turno; 2ª fase principal",
+   "espera": "adiciona 7 {R}"
+  },
+  {
+   "carta": "Coveted Jewel",
+   "situacao": "entra",
+   "espera": "compra 3; vira para 3 manas de uma cor"
+  },
+  {
+   "carta": "Primal Vigor",
+   "situacao": "você cria 2 fichas",
+   "espera": "cria 4"
+  },
+  {
+   "carta": "Chromatic Orrery",
+   "situacao": "vira",
+   "espera": "{C}x5, gastos como qualquer cor"
+  },
+  {
+   "carta": "Patriar's Seal",
+   "situacao": "paga {1} e vira mirando seu comandante lendário",
+   "espera": "desvira"
+  },
+  {
+   "carta": "Migration Path",
+   "situacao": "conjurada",
+   "espera": "até 2 básicos virados"
+  },
+  {
+   "carta": "Sheltered by Ghosts",
+   "situacao": "entra",
+   "espera": "exila permanente não-terreno de oponente enquanto ficar; +1/+0, vínculo com a vida, resguardo {2}"
+  }
+ ]
+}

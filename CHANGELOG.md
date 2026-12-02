@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.109.0 — 01/12/2026 · T65 lotes 40–42: mais 30 cartas populares
+Testes: valida 2295 cartas 0 erros · check 0 erros · Vitest 891 · partidas por lote (deck Ramos + o lote).
+- Lote 40: no banco 10 · motor joga 7. Clever Impersonator expõe o mesmo bug do clone do lote 37 (conserto da lucas-b3 a caminho); sem ela, 40 partidas 0 erros.
+- Lote 41: no banco 10 · motor joga 5 (Amphibian Downpour trava como Kenrith's Transformation).
+- Lote 42: no banco 10 · motor joga 6 (Chromatic Orrery: comprar.qtd {o:'cores'}; Wheel of Misfortune: descartar qtd 'tudo' de cadaJogador).
+- **T65 até aqui: no banco 420 · motor joga 313.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.108.0 — 01/12/2026 · T65 lotes 37–39: mais 30 cartas populares
 Testes: valida 2265 cartas 0 erros · check 0 erros · Vitest 891 · partidas por lote (deck Ramos + o lote).
 - Com a v0.106.0, Forbidden Orchard, Utopia Sprawl e Mockingbird passaram a contar (+3).

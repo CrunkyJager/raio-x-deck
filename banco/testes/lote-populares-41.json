@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-41",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 41",
+ "casos": [
+  {
+   "carta": "Thriving Moor",
+   "situacao": "entra escolhendo azul",
+   "espera": "virada; {B} ou {U}"
+  },
+  {
+   "carta": "Artisan of Kozilek",
+   "situacao": "conjurada",
+   "espera": "pode devolver criatura do cemitério ao campo; ao atacar, o defensor sacrifica 2"
+  },
+  {
+   "carta": "Arachnogenesis",
+   "situacao": "4 criaturas atacando você",
+   "espera": "4 Aranhas 1/2 com alcance; só Aranhas causam dano de combate"
+  },
+  {
+   "carta": "Lórien Revealed",
+   "situacao": "cicla por {1}",
+   "espera": "busca Island"
+  },
+  {
+   "carta": "Insatiable Avarice",
+   "situacao": "paga {B}{B} mirando você",
+   "espera": "compra 3 e perde 3"
+  },
+  {
+   "carta": "Weftstalker Ardent",
+   "situacao": "entra artefato seu",
+   "espera": "1 de dano em cada oponente"
+  },
+  {
+   "carta": "Secret Tunnel",
+   "situacao": "no campo",
+   "espera": "terreno que não pode ser bloqueado"
+  },
+  {
+   "carta": "Vraska, Betrayal's Sting",
+   "situacao": "0",
+   "espera": "compra 1, perde 1 e prolifera"
+  },
+  {
+   "carta": "Electro, Assaulting Battery",
+   "situacao": "você conjura instantânea",
+   "espera": "adiciona {R}"
+  },
+  {
+   "carta": "Amphibian Downpour",
+   "situacao": "encanta criatura",
+   "espera": "Sapo azul 1/1 sem habilidades"
+  }
+ ]
+}

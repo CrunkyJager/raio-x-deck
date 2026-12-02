@@ -569,7 +569,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
 | Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
 | Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |
-| Glasspool Mimic, Mirrormade (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
+| Glasspool Mimic, Mirrormade, Clever Impersonator (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
 | Plumb the Forbidden | "you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed" | custoAd sacrificar `qtd: 'X'` opcional + gat conjura copiarMagica `qtd: {conta de: sacrificadas}` | |
 | Nezahal, Primal Tide | "This spell can't be countered." | `naoAnulavel` (Toski, Abrupt Decay, Last March) | |
 | Glasspool Mimic | "except it's a Shapeshifter Rogue in addition to its other types" | MOTOR: clone na subst aceitar `sub` (o mesmo da Mockingbird) | |
@@ -582,3 +582,15 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Homeward Path | "Each player gains control of all creatures they own." | ganharControle `quem: 'dono'` em todas as criaturas | |
 | Wan Shi Tong, Librarian | "draw half X cards, rounded down" / "Whenever an opponent searches their library" | qtd `{conta de X, div: 2}`; gat `busca` (Archivist of Oghma) | |
 | Millikin | "{T}, Mill a card: Add {C}" | custo `moer: 1` | |
+| Ezuri's Predation | "Each of those tokens fights a different one of those creatures" | lutar `com: {todos: f}` pareando `criadas` uma a uma | |
+| Steel Hellkite | "Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn" | filtro `ctrl: 'feridosPorEste'` (já é jogador) + vm X; `limite: umaPorTurno` na ativada | |
+| Siren Stormtamer | "Counter target spell or ability that targets you or a creature you control" | filtro de magicaOuHab `miraUm: {ctrl: voce}` ou jogador você | |
+| Amphibian Downpour | "Enchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1" | MOTOR: o mesmo da Darksteel Mutation/Kenrith's Transformation | |
+| Insatiable Avarice | "Search your library for a card, then shuffle and put that card on top" | buscar `para: 'grimorio'` com `posicao: 1` depois do embaralhar | |
+| Vraska, Betrayal's Sting | "Compleated" / "Target creature becomes a Treasure artifact" / "they get a number of poison counters equal to the difference" | kw `completado` (702.150); est continuo vira Treasure (Darksteel); marcador poison `ate: 9` | |
+| Electro, Assaulting Battery | "You don't lose unspent red mana as steps and phases end" / "When Electro leaves the battlefield, you may pay {X}" | est `manaNaoEsvai: ['R']`; gat sai com `pagando: {mana: {x:1}}` + reflexo | |
+| Secret Tunnel | "Two target creatures you control that share a creature type can't be blocked this turn" | alvos 2 com `tipoEmComum: true` | |
+| Chromatic Orrery | "Draw a card for each color among permanents you control" | MOTOR: comprar.qtd com `{conta de: {f}, o: 'cores'}` | |
+| Wheel of Misfortune | "Each player secretly chooses a number … Each player who didn't choose the lowest number discards their hand, then draws seven cards" | MOTOR: descartar `qtd: 'tudo'` com `quem: 'cadaJogador'`; op `escolherNumero` secreto por jogador | |
+| Light Up the Stage | "Spectacle {R}" | kw `espetaculo` com custo (702.137: custo alternativo se um oponente perdeu vida no turno) | |
+| Coveted Jewel | "Whenever one or more creatures an opponent controls attack you and aren't blocked, that player draws three cards and gains control of this artifact" | gat `naoBloqueada` agrupado do atacante + ganharControle `quem: doEvento` | |
