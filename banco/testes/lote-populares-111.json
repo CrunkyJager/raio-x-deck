@@ -1,0 +1,68 @@
+{
+ "bloco": "lote-populares-111",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 111",
+ "casos": [
+  {
+   "carta": "Realm of Koh",
+   "situacao": "entra sem terreno básico",
+   "espera": "entra virado"
+  },
+  {
+   "carta": "Realm of Koh",
+   "situacao": "{3}{B}, {T}",
+   "espera": "ficha Spirit 1/1"
+  },
+  {
+   "carta": "The Wandering Emperor",
+   "situacao": "−2 numa criatura virada",
+   "espera": "exila e você ganha 2"
+  },
+  {
+   "carta": "Sultai Charm",
+   "situacao": "modo 3",
+   "espera": "compra 2 e descarta 1"
+  },
+  {
+   "carta": "Archangel Elspeth",
+   "situacao": "−2",
+   "espera": "2 marcadores +1/+1, vira Angel e ganha voar"
+  },
+  {
+   "carta": "Archangel Elspeth",
+   "situacao": "−6",
+   "espera": "devolve as permanentes não terreno de VM ≤ 3 do cemitério"
+  },
+  {
+   "carta": "Bant Charm",
+   "situacao": "mirando uma criatura",
+   "espera": "vai para o fundo do grimório do dono"
+  },
+  {
+   "carta": "Spear of Heliod",
+   "situacao": "no campo",
+   "espera": "suas criaturas +1/+1"
+  },
+  {
+   "carta": "Nihil Spellbomb",
+   "situacao": "{T}, sacrificar, mirando um jogador",
+   "espera": "exila o cemitério dele; pagando {B} compra 1"
+  },
+  {
+   "carta": "Hidden Cataract",
+   "situacao": "{4}{U}, {T}, sacrificar",
+   "espera": "descobrir 4"
+  },
+  {
+   "carta": "Karoo",
+   "situacao": "entra com Planície desvirada",
+   "espera": "devolve a Planície; {T} dá {C}{W}"
+  },
+  {
+   "carta": "Karn, Living Legacy",
+   "situacao": "+1",
+   "espera": "Powerstone virada"
+  }
+ ]
+}

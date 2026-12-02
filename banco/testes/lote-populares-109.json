@@ -1,0 +1,83 @@
+{
+ "bloco": "lote-populares-109",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 109",
+ "casos": [
+  {
+   "carta": "Scour from Existence",
+   "situacao": "mirando uma permanente",
+   "espera": "ela é exilada"
+  },
+  {
+   "carta": "Entropic Battlecruiser",
+   "situacao": "com 1 marcador de carga, oponente descarta",
+   "espera": "ele perde 3"
+  },
+  {
+   "carta": "Entropic Battlecruiser",
+   "situacao": "ataca, um oponente sem mão",
+   "espera": "os outros descartam 1, ele perde 3"
+  },
+  {
+   "carta": "Expansion Algorithm",
+   "situacao": "X=1 com marcadores no campo",
+   "espera": "prolifera"
+  },
+  {
+   "carta": "Horn of Valhalla",
+   "situacao": "equipada, você com 4 criaturas",
+   "espera": "+4/+4"
+  },
+  {
+   "carta": "Horn of Valhalla",
+   "situacao": "aventura Ysgard's Call com X=3",
+   "espera": "3 Soldier 1/1"
+  },
+  {
+   "carta": "Hoard Hauler",
+   "situacao": "dano de combate a jogador com 2 artefatos",
+   "espera": "2 Tesouros"
+  },
+  {
+   "carta": "Dancing from Dark to Dawn",
+   "situacao": "conjura criatura de VM 4",
+   "espera": "4 marcadores +1/+1 numa criatura sua"
+  },
+  {
+   "carta": "Dancing from Dark to Dawn",
+   "situacao": "terreno seu entra",
+   "espera": "Bear 2/2"
+  },
+  {
+   "carta": "Tomb Fortress",
+   "situacao": "{2}{B}{B}{B}, {T}, exilar",
+   "espera": "moe 4 e devolve uma criatura do cemitério ao campo"
+  },
+  {
+   "carta": "Samut, Tyrant of Naktamun",
+   "situacao": "você conjura instantânea",
+   "espera": "tem segundo dividido"
+  },
+  {
+   "carta": "The Everflowing Well",
+   "situacao": "entra",
+   "espera": "moe 2 e compra 2"
+  },
+  {
+   "carta": "The Everflowing Well",
+   "situacao": "manutenção com 8 permanentes no cemitério",
+   "espera": "transforma em The Myriad Pools"
+  },
+  {
+   "carta": "Nissa, Voice of Zendikar",
+   "situacao": "−2",
+   "espera": "+1/+1 em cada criatura sua"
+  },
+  {
+   "carta": "Nissa, Voice of Zendikar",
+   "situacao": "−7 com 6 terrenos",
+   "espera": "ganha 6 e compra 6"
+  }
+ ]
+}
