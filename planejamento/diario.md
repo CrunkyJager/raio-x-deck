@@ -93,3 +93,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 22h51 v0.111.0: motor conserta exceções do clone e do pagouParaImpedir e o laço do conjurar desistido (Teval); Grim Monolith, Peixe virado (lucas-b3).
 - 01/12 23h04 v0.112.0: T65 lotes 46–48; T65 no banco 480 / motor joga 359 (bug da Cleric Class repassado à lucas-b3).
 - 01/12 23h09 v0.113.0: motor conserta gatilho de nível de Classe (Cleric/Wizard Class) e delve × alvos (Afterlife from the Loam) (lucas-b3).
+- 02/12 ~08h30 v0.114.0: T65 lotes 49–51; T65 no banco 510 / motor joga 379.

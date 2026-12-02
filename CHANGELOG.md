@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.114.0 — 02/12/2026 · T65 lotes 49–51: mais 30 cartas populares
+Testes: Vitest 898/1 · check 0 erros · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0) · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 47 conferido com a v0.113.0: a Cleric Class joga sem erro (sementes 7/10/13 e 20 partidas).
+- Lote 49: no banco 10 · motor joga 8. Lote 50: no banco 10 · motor joga 5. Lote 51: no banco 10 · motor joga 7. Nenhuma trava.
+- **T65 até aqui: no banco 510 · motor joga 379.** Pedidos novos em `banco/pedidos-esquema.md` (medo, filtro "mágica que mira permanente sua", maisFicha "that many").
+
 ## v0.113.0 — 01/12/2026 · Motor: gatilho de nível de Classe e delve × alvos consertados
 Testes: vitest 866/33 no ramo (um caso novo por conserto, cada um falha sem ele) · tsc e check 0 erros · partida Stangg 200 5 igual à base (erros 0).
 - Classe com gatilhos só nos níveis (Cleric Class, Wizard Class): o M.gatilhoDe quebrava porque a carta impressa não tem `gat`. Agora o pendente leva o texto do gatilho (CR 716.2b). Achado pelo T65 no lote 47; conferir as sementes 7/10/13 do lote 47 de novo.
