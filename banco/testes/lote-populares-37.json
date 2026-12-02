@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-37",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 37",
+ "casos": [
+  {
+   "carta": "Suture Priest",
+   "situacao": "entra criatura de oponente",
+   "espera": "pode fazer ele perder 1"
+  },
+  {
+   "carta": "Plumb the Forbidden",
+   "situacao": "sacrifica 2 criaturas",
+   "espera": "3 vezes: compra 1 e perde 1"
+  },
+  {
+   "carta": "Firebrand Archer",
+   "situacao": "você conjura instantânea",
+   "espera": "1 de dano em cada oponente"
+  },
+  {
+   "carta": "Up the Beanstalk",
+   "situacao": "você conjura mágica de vm 6",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Nezahal, Primal Tide",
+   "situacao": "oponente conjura não-criatura",
+   "espera": "você compra 1"
+  },
+  {
+   "carta": "Summon: Bahamut",
+   "situacao": "capítulo IV com permanentes de vm total 12",
+   "espera": "12 de dano em cada oponente"
+  },
+  {
+   "carta": "Lonely Sandbar",
+   "situacao": "cicla por {U}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Glasspool Mimic",
+   "situacao": "entra copiando sua criatura",
+   "espera": "cópia, também Shapeshifter Rogue"
+  },
+  {
+   "carta": "Flare of Duplication",
+   "situacao": "sacrifica criatura vermelha não-ficha",
+   "espera": "copia instantânea/feitiço de graça"
+  },
+  {
+   "carta": "Mirrormade",
+   "situacao": "entra copiando Sol Ring",
+   "espera": "vira um Sol Ring"
+  }
+ ]
+}

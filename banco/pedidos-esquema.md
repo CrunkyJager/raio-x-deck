@@ -569,3 +569,16 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
 | Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
 | Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |
+| Glasspool Mimic, Mirrormade (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
+| Plumb the Forbidden | "you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed" | custoAd sacrificar `qtd: 'X'` opcional + gat conjura copiarMagica `qtd: {conta de: sacrificadas}` | |
+| Nezahal, Primal Tide | "This spell can't be countered." | `naoAnulavel` (Toski, Abrupt Decay, Last March) | |
+| Glasspool Mimic | "except it's a Shapeshifter Rogue in addition to its other types" | MOTOR: clone na subst aceitar `sub` (o mesmo da Mockingbird) | |
+| Spymaster's Vault | "connives X, where X is the number of creatures that died this turn" | op `tramar` com qtd (Ledger Shredder) + contagem `{de: turno, o: mortes}` | |
+| Tekuthal, Inquiry Dominus | "If you would proliferate, proliferate twice instead" / "Remove three counters from among other artifacts, creatures, and planeswalkers you control" | subst `ev: prolifera` com `muda.mult`; custo `tirarMarcadores: {qtd, f}` | |
+| Silent Arbiter | "No more than one creature can block each combat." | est `maxBloqueadores` (como maxAtacantes) | |
+| Soul Shatter | "a creature or planeswalker with the greatest mana value among creatures and planeswalkers they control" | filtro `maiorVm: true` (como `maiorPoder`) | |
+| Sphere Grid | "Unlock Ability — Creatures you control with +1/+1 counters on them have reach and trample" | destrancar (709.5, Rooms) com custo; est que só vale destrancada | |
+| The Black Gate | "Choose a player with the most life or tied for most life. Target creature can't be blocked by creatures that player controls" | escolher jogador com `maisVida` + naoPodeSerBloqueada `por: {ctrl: 'escolhido'}` | |
+| Homeward Path | "Each player gains control of all creatures they own." | ganharControle `quem: 'dono'` em todas as criaturas | |
+| Wan Shi Tong, Librarian | "draw half X cards, rounded down" / "Whenever an opponent searches their library" | qtd `{conta de X, div: 2}`; gat `busca` (Archivist of Oghma) | |
+| Millikin | "{T}, Mill a card: Add {C}" | custo `moer: 1` | |
