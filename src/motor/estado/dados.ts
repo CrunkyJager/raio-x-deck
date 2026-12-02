@@ -1,7 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
-import { PERDE_OK } from './estaticas';
+import { PERDE_OK, comPtTs, corDe, semCor, semPt, somaTemp } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
@@ -22,28 +22,32 @@ function dadoCampo(e: Estado, o: Obj) {
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
   if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
-  const A = o.anim;
-  if (A && A.length) for (const a of A) if (a.ts === o.ts && !a.semHab && (!a.src || animFonteOk(e, a.src))) d = misto(d, a);
-  const st = tipoEste(d);
-  if (st.length && !TRAVA.lendoTipo) {
-    TRAVA.lendoTipo++;
-    try { for (let s of st) { let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, { voce: o.ctrl, este: o.id }); } catch (_) { ok = false; } } if ((s.sub || []).includes('escolhido')) { const t = o.escolha && o.escolha.tipo; if (!t) ok = false; else s = comEscolhido(s, t); } if (ok) d = misto(d, s); } }
-    finally { TRAVA.lendoTipo--; }
-  }
+  // camadas 4 e 7b sem filtro em ordem de timestamp (613.7): o animar (tE, preso ao objeto), as estáticas do próprio
+  // objeto (o.ts) e as de quem está preso a ele (F.ts). A cor do animar vai na camada 5, junto das estáticas de cor.
+  const A = o.anim, L: [number, any][] = [], cs = (x: any, c: Ctx) => { try { return M.condicao(e, x.se, c); } catch (_) { return false; } };
+  if (A && A.length) for (const a of A) if (a.ts === o.ts && !a.semHab && (!a.src || animFonteOk(e, a.src))) L.push([a.tE || o.ts, semCor(a)]);
+  const st = TRAVA.lendoTipo ? [] : tipoEste(d), lendo = !TRAVA.lendoTipo;
+  if (lendo) TRAVA.lendoTipo++;
+  try {
+    for (let s of st) { if ((s.sub || []).includes('escolhido')) { const t = o.escolha && o.escolha.tipo; if (!t) continue; s = comEscolhido(s, t); } if (!s.se || cs(s, { voce: o.ctrl, este: o.id })) L.push([o.ts, s]); }
+    if (lendo) for (const id of indice(e).tp) {
+      const F = e.objs[id]; if (F && presoA(e, F, o)) for (const s of tipoEquip(M.dadoDe(e, F))) if (!s.se || cs(s, { voce: F.ctrl, este: F.id })) L.push([F.ts, s]);
+    }
+  } finally { if (lendo) TRAVA.lendoTipo--; }
+  let ptTs = 0;
+  for (const [t, m] of L.sort((x, y) => x[0] - y[0])) { d = misto(d, m); if (m.pt) ptTs = t; }
+  if (!lendo && A) for (const a of A) if (a.ts === o.ts && corDe(a) && !a.semHab) d = misto(d, corDe(a));   // lendo o índice: sem a camada 5 das estáticas
   if (!TRAVA.lendoTipo) {
     TRAVA.lendoTipo++;
     try {
-      const I = indice(e), tp = I.tp;
-      for (const id of tp) {
-        const F = e.objs[id]; if (!F || !presoA(e, F, o)) continue;
-        for (const s of tipoEquip(M.dadoDe(e, F))) { let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { ok = false; } } if (ok) d = misto(d, s); }
-      }
+      const I = indice(e);
       // camada 4 com filtro, dependência CR 613.8a: o filtro lê o objeto JÁ com os tipos dados antes (PARCIAL); o que
       // passa a bater depois que outro efeito mudou o tipo vale depois dele (Ashaya faz o Urso terreno → a Dryad o faz
-      // de todo tipo básico). Repete até nada mais entrar; entre os independentes vale a ordem do campo (≈ 613.7).
+      // de todo tipo básico). Repete até nada mais entrar; entre os independentes, a ordem de timestamp (613.7).
       // Não tira o que já valeu (efeito que deixaria de bater depois de outro: não há no banco).
       const tfs: [any, any, any][] = [];
       for (const id of I.tf) { const F = e.objs[id]; if (F) for (const s of tipoFiltro(M.dadoDe(e, F))) tfs.push([F, s, { voce: F.ctrl, este: F.id }]); }
+      tfs.sort((x, y) => x[0].ts - y[0].ts);
       if (tfs.length) {
         const usado = new Array(tfs.length).fill(false), ant = PARCIAL;
         try {
@@ -54,22 +58,23 @@ function dadoCampo(e: Estado, o: Obj) {
               const [, s, cx] = tfs[i];
               PARCIAL = { o, d };
               let ok = false; try { ok = M.bate(e, o, s.afeta, cx) && (!s.se || M.condicao(e, s.se, cx)); } catch (_) { ok = false; }
-              if (ok) { d = misto(d, s); usado[i] = true; mudou = true; }
+              if (ok) { d = misto(d, s.pt && tfs[i][0].ts < ptTs ? semPt(s) : s); if (s.pt && tfs[i][0].ts >= ptTs) ptTs = tfs[i][0].ts; usado[i] = true; mudou = true; }
             }
           }
         } finally { PARCIAL = ant; }
       }
-      for (const id of I.cor) {                                   // camada 5, em ordem de campo (≈ timestamp, 613.7)
+      // camada 5 em ordem de timestamp (613.7): estáticas de cor (F.ts) e a cor do animar (tE)
+      const C5: [number, any][] = []; if (A) for (const a of A) if (a.ts === o.ts && corDe(a) && !a.semHab) C5.push([a.tE || o.ts, corDe(a)]);
+      for (const id of I.cor) {
         const F = e.objs[id]; if (!F || F.zona !== 'campo') continue;
         const ctx = { voce: F.ctrl, este: F.id };
         for (const s of corEst(M.dadoDe(e, F))) {
           const ant = PARCIAL; PARCIAL = { o, d };                // o filtro da camada 5 vê os tipos da camada 4 (613.8)
           let vale = false; try { vale = afeta(e, F, s, o, ctx); } finally { PARCIAL = ant; }
-          if (!vale) continue;
-          let ok = true; if (s.se) { try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } }
-          if (ok) d = misto(d, corM(s));
+          if (vale && (!s.se || cs(s, ctx))) C5.push([F.ts, corM(s)]);
         }
       }
+      for (const [, m] of C5.sort((x, y) => x[0] - y[0])) d = misto(d, m);
       // perder todas as habilidades (camada 6, CR 613.1f): depois dos tipos e cores (as camadas 4/5 das próprias
       // estáticas já valeram, 613.6); o que foi dado depois (timestamp maior, 613.7) volta
       const P = perdeTs(e, o, I);
@@ -79,7 +84,7 @@ function dadoCampo(e: Estado, o: Obj) {
   if (o.anexo && (d.kw || []).some((x: PalavraChave) => x.k === 'reconfigurar')) d = semCriatura(d);   // 702.151b: anexada, não é criatura
   if (o.concedida && o.anexo) d = comoAura(d); else if (o.virouAura && o.anexo) d = M.comoAuraVirada(d);   // 702.103b; Necromancy
   if (e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && M.ehPortador(e, o)) d = misto(d, ANEL_LEND);   // 701.54c: o Portador do Anel é lendário
-  return d;
+  return ptTs ? comPtTs(d, ptTs) : d;   // 7b: quem fixou o P/R base e quando (M.poder compara com o das camadas)
 }
 // ---- perder todas as habilidades (CR 613.1f, camada 6) ----
 // Fontes: o.anim {semHab, tE, src} (efeito de resolução preso ao objeto: Tishana's Tidebinder "enquanto esta criatura
@@ -262,22 +267,6 @@ M.tempTem = (t: { ids?: Ref[] }, o: Obj) => {
   let S = IDS_T.get(t.ids); if (!S) IDS_T.set(t.ids, S = new Set(t.ids.map(x => x.id + ':' + x.ts)));
   return S.has(o.id + ':' + o.ts);
 };
-// soma dos 'modificar' até o fim do turno por objeto (id:ts). e.temp só cresce no turno (e vira [] novo na virada),
-// então o índice só acrescenta as entradas novas.
-const SOMA_T = new WeakMap<any[], { n: number; m: Map<string, { p: number; r: number; kw: any[]; kts: number[]; base?: number[] }> }>();
-function somaTemp(temp: any[]) {
-  let I = SOMA_T.get(temp);
-  if (!I || I.n > temp.length) SOMA_T.set(temp, I = { n: 0, m: new Map() });
-  for (; I.n < temp.length; I.n++) {
-    const t = temp[I.n];
-    for (const x of t.ids) {
-      const k = x.id + ':' + x.ts; let v = I.m.get(k); if (!v) I.m.set(k, v = { p: 0, r: 0, kw: [], kts: [] });
-      v.p += t.p || 0; v.r += t.r || 0; for (const w of t.kw || []) { v.kw.push(w); v.kts.push(t.ts || 0); }
-      if (t.base) v.base = t.base;   // 7b: o mais novo vale (613.7, ordem de ts = ordem do e.temp)
-    }
-  }
-  return I.m;
-}
 // Leitura em lote (M.lote): enquanto o estado não muda (ABE olhando o campo, opções de prioridade/ataque/bloqueio,
 // agente decidindo), a contagem de uma estática ('conta', ex. Coat of Arms) é a mesma para todo objeto afetado: ela
 // só depende da fonte (ctx = controlador e a própria fonte, lida sem camadas). Sem isso, mil fichas de Goblin com o
@@ -351,7 +340,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
   if (!fontes.length && !temp.length) return NADA;
   lendoCamada++;
   try {
-    let p = 0, r = 0, base: number[] | undefined; const kw: any[] = [], kts: number[] = [], gat: any[] = [], atv: any[] = [], tira: string[] = [], tiraTs: number[] = [];
+    let p = 0, r = 0, base: number[] | undefined, baseTs = 0; const kw: any[] = [], kts: number[] = [], gat: any[] = [], atv: any[] = [], tira: string[] = [], tiraTs: number[] = [];
     const P = FC.ph.length || o.anim ? perdeTs(e, o, FC) : 0;   // perdeu tudo (613.1f): o dado antes disso não vale (613.7)
     // 613.8a na camada 6: estática cujo filtro lê palavra-chave (Sephara: "with flying") vale depois das outras e vê as
     // palavras-chave já dadas (TRAVA.KW_PARC no M.kwDe), até nada mais entrar
@@ -361,7 +350,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) return false;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) return false; }
-      if (s.modo === 'ptDefinido') { base = [s.pBase, s.rBase]; return true; }
+      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = [s.pBase, s.rBase]; baseTs = F.ts || 0; } return true; }
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) return true;
@@ -378,7 +367,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) continue;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
-      if (s.modo === 'ptDefinido') { base = [s.pBase, s.rBase]; continue; }   // 7b: em ordem de campo, o mais novo vale (613.7)
+      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = [s.pBase, s.rBase]; baseTs = F.ts || 0; } continue; }   // 7b: o mais novo vale (613.7)
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) continue;   // camada 6 mais velha que a perda
@@ -401,7 +390,8 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
         }
       } finally { TRAVA.KW_PARC = ant; }
     }
-    return { p, r, kw, kts, gat, atv, ...(tira.length ? { tira, tiraTs } : {}), ...(T && T.base ? { base: T.base } : base ? { base } : {}) };   // o de resolução (Sephiroth) é o mais novo
+    if (T && T.base && (T.baseTs || 0) >= baseTs) { base = T.base; baseTs = T.baseTs || 0; }   // de resolução (Sephiroth): o mais novo vale
+    return { p, r, kw, kts, gat, atv, ...(tira.length ? { tira, tiraTs } : {}), ...(base ? { base, baseTs } : {}) };
   } finally { lendoCamada--; }
 }
 M.camadas = camadas;

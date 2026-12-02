@@ -9407,6 +9407,39 @@ caso('707.9b', "Saheeli −2 (artefato vira cópia além de artefato), Thespian'
   M.executar(e, w.fx[0], ctxT(0, { este: sw.id, alvos: [[{ o: g.id, ts: g.ts }]] }), null);
   igual([M.dadoDe(e, sw).n, pr(e, sw)], ['Serra Angel', [4, 4]], 'Woodland');
 });
+// ---- T18 pedaço 5: timestamps (613.7) nas camadas 4, 5 e 7b ----
+const anima = (e: EstadoTeste, o: Obj, x: any) => M.executar(e, { op: 'animar', em: { alvo: 0 }, dura: 'sempre', ...x }, ctxT(0, { alvos: [[{ o: o.id, ts: o.ts }]] }), null);
+caso('613.7', "7b: Kenrith's Transformation × animar — o P/R base mais novo vence, nos dois sentidos", () => {
+  const e = cena({ campo: [[1, 'Serra Angel'], [1, 'Hill Giant']] }); const a = objN(e, 1, 'Serra Angel'), h = objN(e, 1, 'Hill Giant');
+  comAura(e, "Kenrith's Transformation", a); anima(e, a, { p: 5, r: 5 });
+  igual(pr(e, a), [5, 5], 'animar depois da Aura');
+  anima(e, h, { p: 5, r: 5 }); comAura(e, "Kenrith's Transformation", h);
+  igual(pr(e, h), [3, 3], 'Aura depois do animar');
+});
+caso('613.7', '7b: P/R base de resolução (e.temp, Sephiroth) × animar depois: o mais novo vence', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const g = objN(e, 0, 'Grizzly Bears');
+  M.executar(e, { op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', est: [{ modo: 'ptDefinido', afeta: { tipo: ['Creature'], zona: 'campo' }, pBase: 1, rBase: 1 }] }, ctxT(), null);
+  igual(pr(e, g), [1, 1], 'base 1/1');
+  anima(e, g, { p: 4, r: 4 });
+  igual(pr(e, g), [4, 4], 'o animar é mais novo');
+  M.executar(e, { op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', est: [{ modo: 'ptDefinido', afeta: { tipo: ['Creature'], zona: 'campo' }, pBase: 2, rBase: 2 }] }, ctxT(), null);
+  igual(pr(e, g), [2, 2], 'outro 1/1 de resolução depois: vence');
+});
+caso('613.7', 'camada 5: Leyline of the Guildpact (todas as cores) × Oko (verde) — a mais nova vence', () => {
+  const e = cena({ campo: [[0, 'Leyline of the Guildpact'], [0, 'Sol Ring']] }); const s = objN(e, 0, 'Sol Ring');
+  igual(M.dadoDe(e, s).cores, 'WUBRG', 'só a Leyline');
+  M.executar(e, M.carta('Oko, Thief of Crowns').atv[1].fx[0], ctxT(0, { alvos: [[{ o: s.id, ts: s.ts }]] }), null);
+  igual(M.dadoDe(e, s).cores, 'G', 'Oko depois');
+  const f = cena({ campo: [[0, 'Sol Ring']] }); const t = objN(f, 0, 'Sol Ring');
+  M.executar(f, M.carta('Oko, Thief of Crowns').atv[1].fx[0], ctxT(0, { alvos: [[{ o: t.id, ts: t.ts }]] }), null);
+  f.por(0, 'Leyline of the Guildpact'); f.vCamada = (f.vCamada || 0) + 1;
+  igual(M.dadoDe(f, t).cores, 'WUBRG', 'Leyline depois');
+});
+caso('613.7', 'camada 4: animar (tE) e a estática do próprio objeto em ordem de timestamp; lorde (7c) soma em qualquer ordem', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, "Marshal's Anthem"]] }); const g = objN(e, 0, 'Grizzly Bears');
+  anima(e, g, { tipos: ['Artifact'], sub: ['Golem'], soSub: true });
+  igual([M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).sub, pr(e, g)], [true, ['Golem'], [3, 3]]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

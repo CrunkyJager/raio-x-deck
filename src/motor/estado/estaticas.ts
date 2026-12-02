@@ -31,3 +31,38 @@ export const equipTipo = (s: Estatica) => ({
  *  com tipo/sub, só a da equipada (Kenrith's Transformation): a de filtro com tipo ainda não é lida */
 export const PERDE_OK = (s: Estatica) => s.modo === 'continuo' && s.tiraTudo === true && !temBasica(s)
   && (s.afeta === 'equipada' || (!s.sub && !s.tipo));
+
+// ---- ordem de timestamp nas camadas 4, 5 e 7b (613.7; T18 pedaço 5) ----
+// o animar (o.anim) junta camadas 4, 5 e 7b num registro; a cor vai à parte, para a camada 5 ficar em ordem com as
+// estáticas de cor. As cópias são guardadas por objeto (WeakMap): ler continua sem alocar.
+const SEM_COR = new WeakMap<object, any>(), COR_DE = new WeakMap<object, any>(), SEM_PT = new WeakMap<object, any>();
+export const semCor = (a: any) => {
+  if (a.cores === undefined && !a.maisCores) return a;
+  let r = SEM_COR.get(a); if (!r) { const { cores, maisCores, ...x } = a; SEM_COR.set(a, (r = x)); } return r; };
+export const corDe = (a: any) => {
+  if (a.cores === undefined && !a.maisCores) return null;
+  let r = COR_DE.get(a); if (!r) COR_DE.set(a, (r = { cores: a.cores, maisCores: a.maisCores })); return r; };
+/** a estática de filtro sem o P/R base (um 7b mais novo já fixou) */
+export const semPt = (s: any) => { let r = SEM_PT.get(s); if (!r) { const { pt, ...x } = s; SEM_PT.set(s, (r = x)); } return r; };
+/** o dado com o timestamp de quem fixou o P/R base nele (_ptTs): M.poder compara com o 7b das camadas */
+const PT_TS = new WeakMap<object, Map<number, any>>();
+export const comPtTs = (d: any, ts: number) => {
+  let m = PT_TS.get(d); if (!m) PT_TS.set(d, (m = new Map()));
+  let r = m.get(ts); if (!r) m.set(ts, (r = { ...d, _ptTs: ts })); return r; };
+
+// soma dos 'modificar' até o fim do turno por objeto (id:ts). e.temp só cresce no turno (e vira [] novo na virada),
+// então o índice só acrescenta as entradas novas.
+const SOMA_T = new WeakMap<any[], { n: number; m: Map<string, { p: number; r: number; kw: any[]; kts: number[]; base?: number[]; baseTs?: number }> }>();
+export function somaTemp(temp: any[]) {
+  let I = SOMA_T.get(temp);
+  if (!I || I.n > temp.length) SOMA_T.set(temp, I = { n: 0, m: new Map() });
+  for (; I.n < temp.length; I.n++) {
+    const t = temp[I.n];
+    for (const x of t.ids) {
+      const k = x.id + ':' + x.ts; let v = I.m.get(k); if (!v) I.m.set(k, v = { p: 0, r: 0, kw: [], kts: [] });
+      v.p += t.p || 0; v.r += t.r || 0; for (const w of t.kw || []) { v.kw.push(w); v.kts.push(t.ts || 0); }
+      if (t.base) { v.base = t.base; v.baseTs = t.ts || 0; }   // 7b: o mais novo vale (613.7, ordem de ts = ordem do e.temp)
+    }
+  }
+  return I.m;
+}
