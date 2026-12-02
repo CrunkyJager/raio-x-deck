@@ -10,10 +10,11 @@ export interface Obj {
   virada: boolean; dano: number; marc: Record<string, number>; doente: boolean; cmd: boolean;
   [campo: string]: any;
 }
+export type Mana = Record<string, number>;   // reserva ou pacote de mana: W U B R G C → quantidade (CR 106.4)
 export interface Jogador {
   nome: string; vida: number; saiu?: boolean;
   zonas: Record<ZonaJog, number[]>;
-  reserva: Record<string, number>;
+  reserva: Mana;
   [campo: string]: any;
 }
 /** pergunta pendente: o núcleo nunca decide, quem responde é o agente */
@@ -49,6 +50,13 @@ export type Estatica = Aberto;                // $defs/est: modo, afeta, se…
 export type Ativada = Aberto;                 // $defs/atv: custo, fx, alvos, vel, zona…
 export type Subst = Aberto;                   // $defs/subst: ev, quem, muda, emVez…
 export type Gatilho = Aberto;                 // $defs/gat: ev, quem, jog, se, fx…
+export type PalavraChave = Aberto;            // $defs/kw: k, de, custo, n… (M.kwDe devolve a lista)
+export type Cond = Aberto;                    // $defs/se: a condição de um efeito, gatilho ou estática
+export type Contagem = Aberto;                // $defs/conta: o que contar (de, o, f, junta…), lida em contagem.ts
+export type Ficha = Aberto;                   // molde de ficha (nome, tipos, sub, pt, kw, copiaDe…), M.fichaDe completa
+export type Evento = Aberto;                  // o evento de M.evento / ctx.ev: ev, id, ts, jog, de, para…
+export type EfTemp = Aberto;                  // e.efTemp: estáticas/substituições/gatilhos com prazo (ctrl, est, subst, ids, fim)
+export type AlvoEscolhido = { o?: number; jog?: number; ts?: number; [campo: string]: any };   // ctx.alvos[i][k]
 export type Proc = Aberto;                    // e.proc: o procedimento em curso (tp, j, resp e os campos do passo)
 export type Ctx = any;
 export type Quantidade = any;
@@ -64,6 +72,19 @@ export interface Manipulador {
   campos?: string[]; qtd?: (q: Quantidade) => boolean; ok?: (f: Efeito) => boolean; talvezDentro?: boolean;   // talvezDentro: o próprio fx pergunta o "pode"
   fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar): void;
 }
+
+// efeitos.ts: uma substituição no campo com a permanente que a tem (no efeitoTemporario, só id e controlador); a fonte do dano
+export type FonteSubst = Pick<Obj, 'id' | 'ctrl'>;
+export type SubstNoCampo = { F: FonteSubst; s: Subst };
+export type FonteDano = { kw: PalavraChave[]; ctrl: number; o?: Obj };
+// mana.ts
+/** uma habilidade de mana que pode ser ativada: os pacotes que ela dá (dep: a parte restrita, lida com cada 'para') */
+export type FonteMana = { id: number; k: number; pacotes?: Mana[]; sac: number; dep?: boolean; o?: Obj; a?: Ativada };
+export type ManaRestrita = { m: Mana; f: Filtro; fica?: number };   // J.restrita: só paga a mágica que bate f (CR 106.6)
+export type ManaMarcada = { m: Mana; g: Aberto; fonte: number; fts: number; ctrl: number; n: string };   // J.marcada
+export type Reducoes = { g: number; p: string[]; lim: { g: number, min: number }[] };
+export type PassoMana = { id: number; k: number; escolha: number; para: Obj | null };
+export type PlanoMana = { passos: PassoMana[]; resto: Mana; vida: number };
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {
@@ -109,6 +130,11 @@ export interface Motor {
   // mana.ts
   fontesDeMana(e: Estado, j: number, opc?: any): any[];
   vmDe(custo: any): number;
+  manaDoCusto(custo: Custo, x?: number): number;
+  gatManaOk(g: Gatilho): boolean;
+  restritaPara(e: Estado, j: number, para: Obj | null): ManaRestrita[];
+  estSeu(e: Estado, j: number, modo: string): boolean;
+  escolherAtacado(e: Estado, j: number, ask: Perguntar, soDe?: number): Atacado | null;
   custoComImposto(e: Estado, o: Obj, base?: any): any;
   custoAtv(e: Estado, o: Obj, a: any): any;
   // pilha.ts e pilha/

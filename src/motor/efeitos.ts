@@ -1,7 +1,9 @@
 // src/motor/efeitos.ts (T43: migrado de motor2/efeitos.js) — efeitos do formato RX que o núcleo já executa na resolução (CR 608.2c–h) e o teste de suporte.
 // O que não está aqui (ou tem campo que o handler não conhece) faz a carta/habilidade NÃO ser oferecida: melhor
 // não jogar do que jogar errado em silêncio. Regra de cada handler: perguntar tudo antes de mexer no estado.
-import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Quantidade, type Manipulador, type Subst } from './nucleo';
+import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Quantidade, type Manipulador, type Subst, type Evento,
+  type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
+  type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'aMenosQue', 'pagando', 'xAte']);
 const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome']);
@@ -9,35 +11,34 @@ const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
 export let dentroCada = 0, dentroObj = 0;
-export const comCada = fn => { dentroCada++; try { return fn(); } finally { dentroCada--; } };
+export const comCada = <T>(fn: () => T): T => { dentroCada++; try { return fn(); } finally { dentroCada--; } };
 // dentro de um repetirCada com filtro de objetos (Kalonian Hydra): em/copiaDe 'cadaAtual' = o objeto da vez
-export const comObj = fn => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
+export const comObj = <T>(fn: () => T): T => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
 // contagens: formato único em contagem.ts (M.contaOk / M.contar); nome velho entra traduzido por M.qn
-const vidaEv = ev => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
+const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
 const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
 
 // ---------- suporte (estático, olhando só o dado) ----------
 // quem: {alvo: N} = o jogador escolhido no alvo N ("target player discards", Kolaghan's Command)
-const quemAlvo = q => !!q && typeof q === 'object' && typeof q.alvo === 'number' && Object.keys(q).length === 1;
+const quemAlvo = (q: Quantidade) => !!q && typeof q === 'object' && typeof q.alvo === 'number' && Object.keys(q).length === 1;
 // {dado:N}: rola um dado de N lados (CR 706) com o RNG da partida; {ate:N|'X'|'qualquer'} ("up to") só onde o handler aceita
-export const dadoOk = q => !!q && typeof q === 'object' && Number.isInteger(q.dado) && q.dado >= 2 && Object.keys(q).length === 1;
-export const ateOk = q => !!q && typeof q === 'object' && Object.keys(q).length === 1 && (Number.isInteger(q.ate) || q.ate === 'X' || q.ate === 'qualquer');
+export const dadoOk = (q: Quantidade) => !!q && typeof q === 'object' && Number.isInteger(q.dado) && q.dado >= 2 && Object.keys(q).length === 1;
+export const ateOk = (q: Quantidade) => (Number.isInteger(q?.ate) || q?.ate === 'X' || q?.ate === 'qualquer') && Object.keys(q).length === 1;
 // {ate: conta}: "up to that many / up to X onde X é uma contagem" (Scapeshift, Kyoshi Island Plaza) — só onde o handler aceita
-export const ateContaOk = q => !!q && typeof q === 'object' && Object.keys(q).length === 1 && !!q.ate && typeof q.ate === 'object' && qtdOk(q.ate);
-const ehConj = c => !!c.de && typeof c.de === 'object' && 'f' in c.de;
+export const ateContaOk = (q: Quantidade) => !!q?.ate && typeof q.ate === 'object' && Object.keys(q).length === 1 && qtdOk(q.ate);
+const ehConj = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de;
 export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === undefined || typeof q === 'number' || q === 'X' || dadoOk(q)
   || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => ['conta', 'mult', 'soma', 'divCima', 'metade'].includes(k))
     && (q.metade === undefined || (q.metade === true && !(ehConj(q.conta) && q.conta.junta))) && (q.divCima === undefined || (Number.isInteger(q.divCima) && q.divCima > 1))
     && !(q.conta.de === 'cada' && q.conta.o === 'vida' && !(dentroCada > 0)) && !(q.conta.de === 'cada' && q.conta.o === 'marcadores' && !(dentroObj > 0))); };
-export const emOk = v => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
-const seOk = se => !se || (se.nao !== undefined ? !!se.nao && typeof se.nao === 'object' && seOk(se.nao) && seOk((({ nao, ...r }) => r)(se)) : Object.keys(se).every(k => COND_OK.has(k)) && (se.portadorDoAnel === undefined || se.portadorDoAnel === true || se.portadorDoAnel === 'este')
+export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
+const seOk = M.seOk = (se: Cond | undefined): boolean => !se || (se.nao !== undefined ? !!se.nao && typeof se.nao === 'object' && seOk(se.nao) && seOk((({ nao, ...r }) => r)(se)) : Object.keys(se).every(k => COND_OK.has(k)) && (se.portadorDoAnel === undefined || se.portadorDoAnel === true || se.portadorDoAnel === 'este')
   && M.condValorOk(se) && (!se.objBate || (Object.keys(se.objBate).every(k => ['em', 'f', 'nao'].includes(k)) && se.objBate.em !== undefined && emOk(se.objBate.em) && M.filtroOk(se.objBate.f || {}))) && (!se.existe || M.filtroOk(se.existe.f)) && (!se.controla || M.filtroOk(se.controla.f)) && (!se.conta || (qtdOk(se.conta.q) && ['min', 'max', 'igual'].every(k => se.conta[k] === undefined || typeof se.conta[k] === 'number' || qtdOk(se.conta[k]))))
-  && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every(z => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
-M.seOk = seOk;
+  && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every((z: string) => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
 // modos que a carta oferece ao entrar = os valores de se.modoEscolhido nas habilidades dela, na ordem em que aparecem
-M.modosDe = (d: Dado) => { const l: string[] = []; const ver = x => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(ver); return; } for (const [k, v] of Object.entries<any>(x)) { if (k === 'modoEscolhido' && typeof v === 'string' && !l.includes(v)) l.push(v); else ver(v); } }; ver([d.gat, d.est, d.atv]); return l; };
+M.modosDe = (d: Dado) => { const l: string[] = []; const ver = (x: unknown) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(ver); return; } for (const [k, v] of Object.entries<any>(x)) { if (k === 'modoEscolhido' && typeof v === 'string' && !l.includes(v)) l.push(v); else ver(v); } }; ver([d.gat, d.est, d.atv]); return l; };
 // aMenosQue (CR 118.12): "X unless [quem] pays [custo]". Custo: mana fixa, {x:1} com qtd (Esper Sentinel), vida, sacrificar {f, qtd}
-const amqOk = a => !!a && typeof a === 'object' && Object.keys(a).every(k => ['quem', 'custo', 'qtd'].includes(k))
+const amqOk = (a: Efeito['aMenosQue']) => !!a && typeof a === 'object' && Object.keys(a).every(k => ['quem', 'custo', 'qtd'].includes(k))
   && (QUEM_OK.has(a.quem) || quemAlvo(a.quem)) && (a.quem !== 'cadaAtual' || dentroCada > 0) && !!a.custo && typeof a.custo === 'object'
   // mana + vida juntos ("pay {1} and 3 life", Ripples of Undeath); fora isso, um custo só
   && (Object.keys(a.custo).length === 1 || (Object.keys(a.custo).length === 2 && !!a.custo.mana && Number.isInteger(a.custo.vida)))
@@ -58,8 +59,8 @@ M.fxSuportado = (fx, op: any = {}) => {
   let c = FX_SUP.get(fx); if (!c) FX_SUP.set(fx, c = {});
   return c[k] ??= fxSup0(fx, { topo });
 };
-const fxSup0 = (fx, { topo = true }: any = {}) => (fx || []).every(f => {
-  if (f.op === 'modal') return topo && fx.length === 1 && f.modos.some(m => M.fxSuportado(m, { topo: false }));
+const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f: Efeito) => {
+  if (f.op === 'modal') return topo && fx.length === 1 && f.modos.some((m: Efeito[]) => M.fxSuportado(m, { topo: false }));
   const h = H[f.op];
   if (!h) return false;
   for (const k in f) if (!BASE.has(k) && !(h.campos || []).includes(k)) return false;
@@ -77,11 +78,11 @@ const fxSup0 = (fx, { topo = true }: any = {}) => (fx || []).every(f => {
 // substituições (CR 614) que o motor aplica de verdade; o resto é recusado (a cobertura conta como trava). Lidas em:
 // entra (decidirEntrada/aplicarEntrada), ganhaVida (estado.ts), ficha (criarFichas), marcador (porMarcadores),
 // dano (substDano), anulada (pilha.ts), morre/vaiCemiterio (estado.ts, M.destinoSaida).
-const SUBST: Record<string, (s) => boolean> = {
+const SUBST: Record<string, (s: Subst) => boolean> = {
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))
-    || (!!s.emVez && s.emVez.every(f => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every(t => TIPOS_DE_CARTA.includes(t))))))))
+    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
     // "você pode fazer esta entrar como cópia de [f] no campo (exceto que é [tipos/sub] e tem [kw])" (CR 707.5, 707.9b, 614.1c)
     || (!!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'copiarPermanente' && !!s.quem && s.quem.este && M.filtroOk(s.emVez[0].f || {})
       && Object.entries(s.emVez[0]).every(([k, v]) => ['op', 'f'].includes(k) || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v))))
@@ -95,7 +96,7 @@ const SUBST: Record<string, (s) => boolean> = {
   entraMarc: s => !!s.muda && Object.keys(s.muda).length === 1 && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
     && Object.values<any>(s.muda.marcadores).every((q: any) => qtdOk(q === 'X' ? q : M.qn(q) && typeof q === 'object' && M.qn(q).conta && M.qn(q).conta.de === 'X' ? 'X' : q)),
   ficha: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || (!!s.muda.maisFicha && typeof s.muda.maisFicha === 'object')
-    || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every(t => !!t && typeof t === 'object')))
+    || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every((t: Ficha) => !!t && typeof t === 'object')))
     && (s.talvez === undefined || (s.talvez === true && !!s.muda.trocaPor)),
   marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || Number.isInteger(s.muda.soma) || s.muda.impedir === true)
     && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog'].includes(k)) && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente') && !s.quem)),   // jog: no jogador (Winding Constrictor)
@@ -107,13 +108,13 @@ const SUBST: Record<string, (s) => boolean> = {
   dano: s => !!s.muda && ((Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || s.muda.metade === true || s.muda.prevenir === true || Number.isInteger(s.muda.teto) || (s.muda.vidaMin === 1 && s.jog === 'voce' && s.quem === undefined)))
     || (Object.keys(s.muda).length === 2 && s.muda.prevenir === true && !!s.muda.fichaPorDano && typeof s.muda.fichaPorDano === 'object'))
     && Object.keys(s).every(k => ['ev', 'quem', 'jog', 'por', 'combate', 'muda', 'se', 'depois'].includes(k)) && (!s.por || M.filtroOk(s.por)) && (!s.jog || s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'doEvento')
-    && (s.depois === undefined || (s.muda.prevenir === true && Array.isArray(s.depois) && s.depois.every(f => f.op === 'marcador') && M.fxSuportado(s.depois))),
+    && (s.depois === undefined || (s.muda.prevenir === true && Array.isArray(s.depois)
+      && s.depois.every((f: Efeito) => f.op === 'marcador') && M.fxSuportado(s.depois))),
 };
 // "As this enters, you may sacrifice any number of Foods. It enters with three +1/+1 counters for each" (Feasting
 // Hobbit, 614.1c): emVez [sacrificar {f, qtd ate qualquer}, marcador {em este, qtd {conta resultado, mult}}]
 // tipos de carta (CR 205.2a; Kindred = o antigo Tribal) — as opções de "choose a card type"
-export const TIPOS_DE_CARTA = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Land', 'Planeswalker', 'Sorcery'];
-M.TIPOS_DE_CARTA = TIPOS_DE_CARTA;
+export const TIPOS_DE_CARTA = M.TIPOS_DE_CARTA = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Land', 'Planeswalker', 'Sorcery'];
 export function sacEntraOk(s: Subst) {
   if (!s.emVez || s.emVez.length !== 2 || !s.quem || !s.quem.este) return false;
   const [a, b] = s.emVez;
@@ -131,18 +132,19 @@ function saidaOk(s: Subst) {
 }
 export const tipoSubst = (s: Subst) => s.ev === 'entra' && s.muda && s.muda.marcadores ? 'entraMarc' : s.ev;
 M.substOk = (s: Subst) => !!s && !!SUBST[tipoSubst(s)] && SUBST[tipoSubst(s)](s) && (!s.se || seOk(s.se)) && (!s.quem || typeof s.quem !== 'object' || M.filtroOk(s.quem));
-M.SUBST = SUBST;
 // as substituições de um tipo que estão no campo, com a permanente que as tem (F)
-export function substsDe(e: Estado, tipo: string) {
-  const r: any[] = [];
+export function substsDe(e: Estado, tipo: string): SubstNoCampo[] {
+  const r: SubstNoCampo[] = [];
   for (const id of M.indiceCampo(e).sb) { const F = e.objs[id]; if (!F) continue; for (const s of M.dadoDe(e, F).subst || []) if (tipoSubst(s) === tipo && M.substOk(s)) r.push({ F, s }); }   // índice: só quem tem substituição
   // efeitoTemporario com substituição (Spore Frog, Riot Control, Selfless Squire): vale mesmo que a fonte já tenha saído
   // (611.2b); o "você" é quem resolveu o efeito
   for (const t of e.efTemp || []) if (!t.proxMag) for (const s of t.subst || []) if (tipoSubst(s) === tipo) r.push({ F: { id: t.este ? t.este.id : -1, ctrl: t.ctrl }, s });
   return r;
 }
-export const substSe = (e, F, s) => { if (!s.se) return true; try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } };
-export const substQuem = (e: Estado, F, s, o) => !s.quem || (s.quem.este ? !!o && o.id === F.id : !!o && M.bate(e, o, s.quem, { voce: F.ctrl, este: F.id }));
+export const substSe = (e: Estado, F: FonteSubst, s: Subst) => {
+  if (!s.se) return true; try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } };
+export const substQuem = (e: Estado, F: FonteSubst, s: Subst, o?: Obj | null) =>
+  !s.quem || (s.quem.este ? !!o && o.id === F.id : !!o && M.bate(e, o, s.quem, { voce: F.ctrl, este: F.id }));
 // pôr marcadores num objeto (CR 122.6) com as substituições 'marcador' (614.1, 616.1: o controlador escolhe a ordem —
 // aqui a melhor para ele: impedir, depois somas, depois multiplicações). Devolve quantos pôs.
 M.porMarcadores = (e, o, t, q) => {
@@ -160,7 +162,7 @@ M.porMarcadores = (e, o, t, q) => {
   return q;
 };
 // marcador num jogador (122.1): as substituições 'marcador' com jog ("if you would get one or more counters", Winding Constrictor)
-M.qtdMarcadorJogador = (e: Estado, j: number, t, q) => {
+M.qtdMarcadorJogador = (e: Estado, j: number, t: string, q: number) => {
   let soma = 0, mult = 1;
   for (const { F, s } of substsDe(e, 'marcador')) {
     if (!s.jog || (s.marc && s.marc !== t) || (s.jog === 'voce') !== (F.ctrl === j) || !substSe(e, F, s)) continue;
@@ -170,8 +172,8 @@ M.qtdMarcadorJogador = (e: Estado, j: number, t, q) => {
   return (q + soma) * mult;
 };
 // "entra com marcadores" (614.1c, 614.12): os da própria carta e os dados por outras permanentes (Arwen, Bramblewood)
-export function entraComMarcadores(e: Estado, o: Obj, x) {
-  const d = M.dadoDe(e, o), lista: any[] = (d.subst || []).filter(s => tipoSubst(s) === 'entraMarc' && s.quem && s.quem.este && M.substOk(s)).map(s => ({ F: o, s }));
+export function entraComMarcadores(e: Estado, o: Obj, x?: number) {
+  const d = M.dadoDe(e, o), lista: any[] = (d.subst || []).filter((s: Subst) => tipoSubst(s) === 'entraMarc' && s.quem && s.quem.este && M.substOk(s)).map((s: Subst) => ({ F: o, s }));
   for (const r of substsDe(e, 'entraMarc')) if (r.F.id !== o.id && !(r.s.quem && r.s.quem.este)) lista.push(r);
   for (const { F, s } of lista) {
     if (!substQuem(e, F, s, o) || !substSe(e, F, s)) continue;
@@ -188,17 +190,16 @@ export function entraComMarcadores(e: Estado, o: Obj, x) {
 // Manufactor, Jinnie Fay). Primeiro as trocas ("instead create", 614.1a: cada molde que bate vira os de trocaPor; cada fonte
 // vale uma vez por ficha, 614.5), depois "mais uma" e multiplicar (a ordem boa para o controlador, 616.1). O filtro de
 // cada substituição olha uma amostra do molde (sem entrar no campo).
-const amostraFicha = (j: number, tok0) => { const tok = M.fichaDe(tok0), n = tok.n || ((tok.sub || []).join(' ') + ' Token').trim(); return { id: -1, n, dono: j, ctrl: j, zona: 'pilha', ts: 0, dano: 0, marc: {}, ficha: { ...tok, n } } as Partial<Obj> as Obj; };
+const amostraFicha = (j: number, tok0: Ficha) => { const tok = M.fichaDe(tok0), n = tok.n || ((tok.sub || []).join(' ') + ' Token').trim(); return { id: -1, n, dono: j, ctrl: j, zona: 'pilha', ts: 0, dano: 0, marc: {}, ficha: { ...tok, n } } as Partial<Obj> as Obj; };
 // "you may instead" (Jinnie Fay, 614.1a): quem cria escolhe (pergunta talvez, op trocaFicha, uma por fonte que bate; a 1ª
 // aceita vale). Sem pergunta (fora de um efeito) e no agente: troca só ficha de criatura por uma criatura maior (P+R, depois
 // nº de palavras-chave) — Tesouro/Pista/Comida ficam.
-const valorFicha = t => { const x = M.fichaDe(t) || {}; return (x.tipos || []).includes('Creature') && x.pt ? (+x.pt[0] || 0) + (+x.pt[1] || 0) + (x.kw || []).length / 10 : -1; };
-M.valeTrocarFicha = (t, por) => { const v = valorFicha(t); return v >= 0 && Math.min(...por.map(valorFicha)) > v; };
+const valorFicha = (t: Ficha) => { const x = M.fichaDe(t) || {}; return (x.tipos || []).includes('Creature') && x.pt ? (+x.pt[0] || 0) + (+x.pt[1] || 0) + (x.kw || []).length / 10 : -1; };
+M.valeTrocarFicha = (t: Ficha, por: Ficha[]) => { const v = valorFicha(t); return v >= 0 && Math.min(...por.map(valorFicha)) > v; };
 M.criarFichas = (e, j, tok, q, opc: any = {}) => {
-  const out: any[] = [];
-  if (!(q > 0)) return out;
+  const out: any[] = []; if (!(q > 0)) return out;
   const lista = substsDe(e, 'ficha').filter(({ F, s }) => substSe(e, F, s));
-  const bateM = ({ F, s }, t) => { try { return substQuem(e, F, s, amostraFicha(j, t)); } catch (_) { return false; } };
+  const bateM = ({ F, s }: SubstNoCampo, t: Ficha) => { try { return substQuem(e, F, s, amostraFicha(j, t)); } catch (_) { return false; } };
   let moldes = [tok];
   const fontes = [...new Set(lista.filter(r => r.s.muda.trocaPor).map(r => r.F.id))];
   for (const fid of fontes) {
@@ -213,7 +214,7 @@ M.criarFichas = (e, j, tok, q, opc: any = {}) => {
       return melhor ? melhor.s.muda.trocaPor : [t];
     });
   }
-  const multDe = t => lista.reduce((m, r) => r.s.muda.mult && bateM(r, t) ? m * r.s.muda.mult : m, 1);
+  const multDe = (t: Ficha) => lista.reduce((m, r) => r.s.muda.mult && bateM(r, t) ? m * r.s.muda.mult : m, 1);
   for (const t of moldes) { const m = multDe(t); for (let i = 0; i < q * m; i++) out.push(criarFicha(e, j, t, opc)); }
   // "those tokens plus an additional" (Queen Allenal, Bilbo): uma a mais por evento, multiplicada pelo dobro do primeiro molde
   const extras = lista.filter(r => r.s.muda.maisFicha && moldes.some(t => bateM(r, t))).map(r => r.s.muda.maisFicha);
@@ -222,7 +223,7 @@ M.criarFichas = (e, j, tok, q, opc: any = {}) => {
 };
 // dano (CR 615, 614.1a): dobrar (mult), metade arredondada para cima, prevenir, "todo menos N" (teto). jog = o jogador
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
-M.danoNaoPrevenivel = (e: Estado) => !!(e.efTemp && e.efTemp.length) && e.efTemp.some(t => t.est.some(s => s.modo === 'danoNaoPrevenivel'));
+M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   const lista = substsDe(e, 'dano').filter(({ F, s }) => {
@@ -258,12 +259,12 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
 export const objsDeQualquer = (e: Estado, f: Efeito, ctx: Ctx) => objsDe(e, f, ctx);
 export const movidos = (e: Estado, ids: number[]) => ids.map(id => ({ id, ts: e.objs[id].ts }));
 
-const c0ts = (ctx: Ctx, id: number) => (ctx.criadas.find(c => c.id === id) || {}).ts;
+const c0ts = (ctx: Ctx, id: number) => (ctx.criadas.find((c: Ref) => c.id === id) || {}).ts;
 // objetos que o efeito afeta (alvo ilegal fica de fora, CR 608.2b)
-export function objsDe(e: Estado, f: Efeito, ctx: Ctx) {
+export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
   const v = f.em;
   if (v === undefined) return [];
-  if (v === 'descartadaCusto') { const S = e.objs[ctx.este]; return ((S && S.descCusto) || []).map(c => e.objs[c.id]).filter((o, k) => o && o.ts === S.descCusto[k].ts); }   // a carta descartada para pagar o custo desta ("if the discarded card wasn't a land")
+  if (v === 'descartadaCusto') { const S = e.objs[ctx.este]; return ((S && S.descCusto) || []).map((c: Ref) => e.objs[c.id]).filter((o: Obj, k: number) => o && o.ts === S.descCusto[k].ts); }   // a carta descartada para pagar o custo desta ("if the discarded card wasn't a land")
   if (v && typeof v === 'object' && v.um) {   // "a creature you control" sem alvo: quem faz (quem, padrão você) escolhe uma ao resolver
     const ids = M.objetosQue(e, v.um.zona ? v.um : { ...v.um, zona: 'campo' }, ctx).map(o => o.id), j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;
     if (ids.length <= 1 || !askAtual) return ids.slice(0, 1).map(id => e.objs[id]);
@@ -276,11 +277,11 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx) {
     return o && o.zona === 'campo' && (!ctx.lki.este || o.ts === ctx.lki.este.ts) ? [o] : [];
   }
   if (typeof v.alvo === 'number') {
-    return (ctx.alvos[v.alvo] || []).map((a, k) => ctx.ilegal[v.alvo + ':' + k] || a.o === undefined ? null : e.objs[a.o])
-      .filter(o => o && (ctx.alvos[v.alvo].find(a => a.o === o.id) || {}).ts === o.ts);
+    return (ctx.alvos[v.alvo] || []).map((a: AlvoEscolhido, k: number) => ctx.ilegal[v.alvo + ':' + k] || a.o === undefined ? null : e.objs[a.o])
+      .filter((o: Obj | null) => o && (ctx.alvos[v.alvo].find((a: AlvoEscolhido) => a.o === o.id) || {}).ts === o.ts);
   }
-  if (v === 'anterior') return (ctx.movidos || []).map(m => e.objs[m.id]).filter(o => o && (ctx.movidos.find(m => m.id === o.id) || {}).ts === o.ts);   // o que o efeito anterior moveu
-  if (v === 'criadas') return (ctx.criadas || []).map(c => e.objs[c.id]).filter(o => o && o.zona === 'campo' && o.ts === c0ts(ctx, o.id));   // as fichas que este efeito criou
+  if (v === 'anterior') return (ctx.movidos || []).map((m: Ref) => e.objs[m.id]).filter((o: Obj) => o && (ctx.movidos.find((m: Ref) => m.id === o.id) || {}).ts === o.ts);   // o que o efeito anterior moveu
+  if (v === 'criadas') return (ctx.criadas || []).map((c: Ref) => e.objs[c.id]).filter((o: Obj) => o && o.zona === 'campo' && o.ts === c0ts(ctx, o.id));   // as fichas que este efeito criou
   if (v === 'equipada') {                                            // o objeto a que a fonte está presa (CR 301.5a, 303.4a)
     const F = e.objs[ctx.este], t = F && F.zona === 'campo' && (!ctx.lki.este || F.ts === ctx.lki.este.ts) ? M.anexadoA(e, F) : null;
     return t ? [t] : [];
@@ -298,13 +299,13 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx) {
   throw new Error('em sem suporte: ' + JSON.stringify(v));
 }
 // jogadores-alvo legais de um efeito com em:{alvo}
-export function jogsAlvo(e: Estado, i, ctx: Ctx) { return (ctx.alvos[i] || []).filter((a, k) => a.jog !== undefined && !ctx.ilegal[i + ':' + k] && !e.jogs[a.jog].saiu).map(a => a.jog); }
+export function jogsAlvo(e: Estado, i: number, ctx: Ctx) { return (ctx.alvos[i] || []).filter((a: AlvoEscolhido, k: number) => a.jog !== undefined && !ctx.ilegal[i + ':' + k] && !e.jogs[a.jog].saiu).map((a: AlvoEscolhido) => a.jog); }
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
 function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] {
   const v = f.em;
-  if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l, k) => l && !ctx.ilegal[v.alvo + ':' + k]);
+  if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l: Obj, k: number) => l && !ctx.ilegal[v.alvo + ':' + k]);
   if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
-  return objsDe(e, f, ctx).map(o => M.lkiDe(e, o));
+  return objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o));
 }
 export function jogsDe(e: Estado, f: Efeito, ctx: Ctx) {
   const vivos = M.vivos(e);
@@ -314,7 +315,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx) {
     case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : [];
     case 'cadaOponente': return vivos.filter(j => j !== ctx.voce);
     case 'cadaOutroOponente': { const d = ctx.ev && ctx.ev.jog; return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o que levou o dano (Kediss)
-    case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some(r => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
+    case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
     case 'cadaJogador': return vivos;
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
@@ -344,8 +345,7 @@ export function qtdDe(e: Estado, q0: Quantidade, ctx: Ctx) {
   if (v === null) throw new Error('qtd sem suporte: ' + JSON.stringify(q));
   return Math.max(0, v);
 }
-M.qtdDe = qtdDe;
-M.jogsAlvo = jogsAlvo;
+M.qtdDe = qtdDe; M.jogsAlvo = jogsAlvo;
 M.objsDe = (e: Estado, f: Efeito, ctx: Ctx) => objsDe(e, f, { lki: {}, alvos: [], ilegal: {}, ...ctx });
 export const fonteDado = (e: Estado, ctx: Ctx) => {
   const it = e.objs[ctx.item];
@@ -357,7 +357,7 @@ export const fonteDado = (e: Estado, ctx: Ctx) => {
 // fonte do dano que não é esta carta (CR 120.3, 609.7): {alvo:N} = o objeto alvo (Chandra's Ignition); 'doEvento' = o
 // objeto do evento do gatilho (a que entrou/atacou: Warstorm Surge, Ingris; no ev dano, a que recebeu). No campo, com
 // as camadas (palavra-chave dada vale); fora dele, a última informação (LKI do alvo, ou a carta). null = não há fonte.
-export function fonteOutra(e: Estado, fo, ctx: Ctx) {
+export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | { alvo: number }, ctx: Ctx) {
   let o: any = null, l: any = null;
   if (fo === 'doEvento') { const ev = ctx.ev; o = ev ? e.objs[ev.ev === 'dano' ? (ev.o ?? ev.fonte) : ev.id] : null; }   // dano em jogador: a fonte (Kediss)
   else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; }   // "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
@@ -377,24 +377,24 @@ export function fonteOutra(e: Estado, fo, ctx: Ctx) {
 export const habilDeOk = (f: Efeito) => f.dura === 'fimDoTurno' && f.em === 'este' && !!f.habilDe && typeof f.habilDe === 'object' && Number.isInteger(f.habilDe.alvo) && Object.keys(f.habilDe).length === 1
   && ['p', 'r', 'kw', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor'].every(k => f[k] === undefined);
 export const ganhoOk = (f: Efeito) => f.em === 'este' && f.p === undefined && f.r === undefined && !(f.kw || []).length && !(f.est || []).length
-  && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every(a => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
+  && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every((a: Ativada) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
 export const gatSempre = (f: Efeito) => f.dura === 'sempre' && !!f.habil && Array.isArray(f.habil.gat);
 // tipo/cor "além dos outros" e/ou disparada ganha para sempre; P/R e kw juntos só se a parte de P/R/kw sozinha passa
 // trocaCor: "vira [cor]" (105.3: perde as outras), também até o fim do turno (Crimson Wisps); sem ele, cores é "além das outras"
 export const modTipoOk = (f: Efeito) => (f.dura === 'sempre' || (f.trocaCor === true && f.dura === 'fimDoTurno' && f.sub === undefined)) && (f.trocaCor === undefined || (f.trocaCor === true && f.cores !== undefined)) && f.em !== undefined && f.gat === undefined && !(f.est || []).length
   && (f.sub === undefined || (Array.isArray(f.sub) && f.sub.length > 0 && f.sub.every(x => typeof x === 'string' && x !== 'escolhido')))
   && (f.cores === undefined || (typeof f.cores === 'string' && /^[WUBRG]+$/.test(f.cores)))
-  && (f.habil === undefined || (gatSempre(f) && Object.keys(f.habil).length === 1 && f.habil.gat.length > 0 && f.habil.gat.every(g => M.gatOk(g))))
+  && (f.habil === undefined || (gatSempre(f) && Object.keys(f.habil).length === 1 && f.habil.gat.length > 0 && f.habil.gat.every((g: Gatilho) => M.gatOk(g))))
   && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw);
 // "protection from each of that creature's colors" (Éowyn, Fearless Knight): as cores do que o efeito anterior moveu, na resolução
-export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos || []).flatMap(m => e.objs[m.id] ? [...(M.dadoDe(e, e.objs[m.id]).cores || '')] : []))].join('');
+export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos || []).flatMap((m: Ref) => e.objs[m.id] ? [...(M.dadoDe(e, e.objs[m.id]).cores || '')] : []))].join('');
 // "ganha 'você não pode perder o jogo e seus oponentes não podem vencer'" para sempre (lido por M.naoPerde em estado.ts)
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar'];
 // estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
 export function tempEstOk(s: Subst, f: Efeito) {
-  const ks = Object.keys(s), so = (...a) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
+  const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
   const objOk = s.afeta === 'este' || (s.afeta === undefined && f.em !== undefined) || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta));
   switch (s.modo) {
     case 'vidaNaoMuda': return s.afeta === 'voce' && so();
@@ -416,7 +416,7 @@ export function tempEstOk(s: Subst, f: Efeito) {
   return false;
 }
 // "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
-export const desviradas = (e: Estado, v, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
+export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
   const a = f.aMenosQue, c = a.custo;
   for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
@@ -429,7 +429,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     else if (c.virarOutros) { if (desviradas(e, c.virarOutros, j, ctx).length >= c.virarOutros.qtd) ops.push({ a: 'pagar' }); }
     else if (c.descartar) { if (J.zonas.mao.length >= c.descartar) ops.push({ a: 'pagar' }); }
     else if (c.sacrificar) { if (M.temPeloMenos(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }, c.sacrificar.qtd || 1)) ops.push({ a: 'pagar' }); }
-    const candEx = () => c.exilarDe ? M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => J.zonas[c.exilarDe.zona].includes(o.id) && o.id !== ctx.este) : [];
+    const candEx = () => c.exilarDe ? M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => J.zonas[c.exilarDe.zona as ZonaJog].includes(o.id) && o.id !== ctx.este) : [];
     if (c.exilarDe && candEx().length >= (c.exilarDe.qtd || 1)) ops.push({ a: 'pagar' });
     const fo = e.objs[ctx.item] || e.objs[ctx.este];
     const r = ask!(j, 'aMenosQuePagar', ops, { op: f.op, fonte: fo ? fo.n : '?', de: ctx.voce, custo: c, x });
@@ -504,25 +504,26 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
 
 // entrar no campo (CR 110.2: sob o controle de quem conjurou/pôs; 614.1c "entra virado"; 614.12 escolha ao entrar)
 // Em duas metades: decidirEntrada só pergunta (pode rodar de novo), aplicarEntrada mexe no estado.
-M.entrarPermanente = (e: Estado, id: number, ctrl: number, opc, ask: Perguntar) => M.aplicarEntrada(e, M.decidirEntrada(e, id, ctrl, opc, ask));
+M.entrarPermanente = (e: Estado, id: number, ctrl: number, opc: any, ask: Perguntar) => M.aplicarEntrada(e, M.decidirEntrada(e, id, ctrl, opc, ask));
 // face: a face que vai entrar para cima quando não é a de agora (terreno modal, 712.9); sem ela, a do objeto
 // entra virada/desvirada pelas substituições de outras permanentes: true, false (desvirada ganha: 616.1) ou null
-export function viradaPorOutras(e: Estado, ob) {
+export function viradaPorOutras(e: Estado, ob: Obj) {
   const fora = substsDe(e, 'entra').filter(({ F, s: x }) => x.quem && !x.quem.este && x.muda && typeof x.muda.virada === 'boolean' && F.id !== ob.id && substQuem(e, F, x, ob) && substSe(e, F, x));
   return fora.some(r => r.s.muda.virada === false) ? false : fora.length ? true : null;
 }
 // "até N" dos objetos do em que passam no teste: quem resolve escolhe (sem ask, todos até N)
-export function escolherAte(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar, tipo: string, ok) {
-  const ids = objsDe(e, f, ctx).filter(o => o.zona === 'campo' && ok(o)).map(o => o.id), n = qtdDe(e, f.qtd, ctx);
+export function escolherAte(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar, tipo: string, ok: (o: Obj) => boolean) {
+  const ids = objsDe(e, f, ctx).filter((o: Obj) => o.zona === 'campo' && ok(o)).map((o: Obj) => o.id), n = qtdDe(e, f.qtd, ctx);
   const esc = ask ? escolherN(ask, ctx.voce, tipo, ids, n, { podeMenos: true }) : ids.slice(0, n);
-  return esc.map(id => e.objs[id]);
+  return esc.map((id: number) => e.objs[id]);
 }
 // escolher n objetos de uma lista, um por pergunta (pode parar antes se 'podeMenos')
-M.escolherN = (...a) => (escolherN as any)(...a);
+M.escolherN = (...a: Parameters<typeof escolherN>) => escolherN(...a);
 export const SUB_TERRENO = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', 'Urza\'s', 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 // "an Angel card, a Demon card, and/or a Dragon card" (Kaalia): cada carta pega ocupa uma vaga diferente (categorias(id) = as vagas que ela preenche)
-const cabemVagas = (ids, cat, usadas: any[] = []) => !ids.length || cat(ids[0]).some(v => !usadas.includes(v) && cabemVagas(ids.slice(1), cat, [...usadas, v]));
-export function escolherN(ask: Perguntar, j: number, tipo: string, ids: number[], n, { podeMenos = false, ctx = {}, distinto, vagas }: any = {}) {
+const cabemVagas = (ids: number[], cat: (id: number) => string[], usadas: string[] = []): boolean =>
+  !ids.length || cat(ids[0]).some(v => !usadas.includes(v) && cabemVagas(ids.slice(1), cat, [...usadas, v]));
+export function escolherN(ask: Perguntar, j: number, tipo: string, ids: number[], n: number, { podeMenos = false, ctx = {}, distinto, vagas }: any = {}) {
   const r: any[] = [];
   while (r.length < n) {
     const ops: { a: string; id?: number }[] = ids.filter(id => !r.includes(id) && (!distinto || !r.some(x => distinto(x) === distinto(id))) && (!vagas || cabemVagas([...r, id], vagas))).map(id => ({ a: tipo, id }));   // distinto: "each have different names" (Tiamat)
@@ -538,7 +539,7 @@ export function escolherN(ask: Perguntar, j: number, tipo: string, ids: number[]
 // escritos a partir do texto Oracle da ficha. O que o token trouxer além do nome vale por cima.
 // Powerstone: a restrição vira so {tipo:Artifact} (paga mágica de artefato; ainda não paga habilidade).
 // Junk (exila o topo e pode jogar) usa op que o motor não tem: a ficha existe, a habilidade não é ativada.
-const art = (sub, atv) => ({ tipos: ['Artifact'], sub: [sub], cores: '', vm: 0, atv });
+const art = (sub: string, atv: Ativada[]) => ({ tipos: ['Artifact'], sub: [sub], cores: '', vm: 0, atv });
 const sacE = (c: any = {}) => ({ ...c, sacrificar: 'este' });
 M.FICHAS = {
   Treasure: art('Treasure', [{ custo: sacE({ virar: true }), deMana: true, fx: [{ op: 'mana', prod: 'qualquer', qtd: 1 }] }]),
@@ -552,12 +553,11 @@ M.FICHAS = {
   Lander: art('Lander', [{ custo: sacE({ mana: { g: 2 }, virar: true }), fx: [{ op: 'buscar', f: { tipo: ['Land'], super: ['Basic'] }, para: 'campo', virada: true }, { op: 'embaralhar', quem: 'voce' }] }]),
   Shard: { tipos: ['Enchantment'], sub: ['Shard'], cores: '', vm: 0, atv: [{ custo: sacE({ mana: { g: 2 } }), fx: [{ op: 'videncia', quem: 'voce', qtd: 1 }, { op: 'comprar', quem: 'voce', qtd: 1 }] }] },
 };
-M.fichaDe = tok => {
-  if (!tok || !tok.nome) return tok;
-  const { nome, ...resto } = tok, pre = M.FICHAS[nome];
+M.fichaDe = (tok: Ficha) => {
+  if (!tok || !tok.nome) return tok; const { nome, ...resto } = tok, pre = M.FICHAS[nome];
   return pre ? { ...pre, ...resto, n: nome } : { ...resto, n: nome };
 };
-function criarFicha(e: Estado, j: number, tok0, { virada = false }: any = {}) {
+function criarFicha(e: Estado, j: number, tok0: Ficha, { virada = false }: any = {}) {
   const id = e.prox++, tok = M.fichaDe(tok0);
   const n = tok.n || ((tok.sub || []).join(' ') + ' Token').trim();
   const o = { id, n, dono: j, ctrl: j, zona: 'campo' as const, ts: ++e.ts, tEntrou: e.turno.n, virada, dano: 0, marc: {} as any, doente: true, cmd: false, ficha: { ...tok, n } };
@@ -571,7 +571,7 @@ function criarFicha(e: Estado, j: number, tok0, { virada = false }: any = {}) {
 M.criarFicha = criarFicha;
 // ficha cópia (CR 707.2, 111.4): os valores copiáveis = o dado impresso (a face de cima), sem marcadores nem camadas;
 // o que o token trouxer além do copiaDe vale por cima (707.9b). Fonte que saiu: o objeto guarda o nome e a face.
-export function copiaDe(e: Estado, token, ctx: Ctx) {
+export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
   const { copiaDe: de, ...resto } = token;
   // sacrificada: a sacrificada no custo (Cleaver Skaab), como estava ao sair (LKI: a face; 707.2 valores copiáveis)
   const sac = de === 'sacrificada' && ctx.sac && ctx.sac[0] && e.objs[ctx.sac[0].id] ? { ...e.objs[ctx.sac[0].id], face: ctx.sac[0].face } : null;
@@ -586,9 +586,9 @@ export function copiaDe(e: Estado, token, ctx: Ctx) {
   return r;
 }
 // est oponentesNaoProcuram (Ashiok, Dream Render): mágica/habilidade de um oponente de quem controla não faz o próprio controlador procurar
-M.procuraBloqueada = (e: Estado, j: number) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl !== j && (M.dadoDe(e, F).est || []).some(s => s.modo === 'oponentesNaoProcuram'); });
-M.danoEm = (e: Estado, o: Obj, q, fd) => danoEm(e, o, q, fd);
-export function danoEm(e: Estado, alvoObj, q, fonte) {
+M.procuraBloqueada = (e: Estado, j: number) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'oponentesNaoProcuram'); });
+M.danoEm = (e: Estado, o: Obj, q: number, fd: FonteDano) => danoEm(e, o, q, fd);
+export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano) {
   // dano excedente (120.10): mais do que o letal (criatura: resistência − dano marcado, ou 1 com toque mortífero; planeswalker: a lealdade)
   { const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');
     const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.lealdade || 0) : Infinity;
@@ -604,9 +604,8 @@ export function danoEm(e: Estado, alvoObj, q, fonte) {
 export const CORES_WUBRG = ['W', 'U', 'B', 'R', 'G'];
 export function emparelhaCores(l: number[][]) {
   const dono = new Map<number, number>();
-  const tenta = (i, visto) => { for (const id of l[i]) { if (visto.has(id)) continue; visto.add(id); const k = dono.get(id); if (k === undefined || tenta(k, visto)) { dono.set(id, i); return true; } } return false; };
+  const tenta = (i: number, visto: Set<number>): boolean => { for (const id of l[i]) { if (visto.has(id)) continue; visto.add(id); const k = dono.get(id); if (k === undefined || tenta(k, visto)) { dono.set(id, i); return true; } } return false; };
   l.forEach((_, i) => tenta(i, new Set()));
   const r: (number | undefined)[] = l.map(() => undefined); for (const [id, i] of dono) r[i] = id; return r;
 }
-export const H: Record<string, Manipulador> = {};   // a tabela de efeitos é preenchida pelos arquivos de src/motor/fx/ (um por família)
-M.EFEITOS = H;
+export const H: Record<string, Manipulador> = M.EFEITOS = {};   // a tabela de efeitos é preenchida pelos arquivos de src/motor/fx/ (um por família)
