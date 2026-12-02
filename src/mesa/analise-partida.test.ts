@@ -68,3 +68,68 @@ describe('T09 pedaço 1: registro das decisões', () => {
     expect(fim.decisoes.length).toBe(esc.length);
   }, 120000);
 });
+
+// ---------- pedaço 2: o núcleo Monte Carlo (src/mesa/analise-partida.ts) ----------
+import { capturar, determinizar, analisarDecisao, analisarPartida, opcoesDe } from './analise-partida';
+import { rngDe } from './simulada';
+
+const nomesDe = (e: any, ids: number[]) => ids.map(id => e.objs[id].n).sort();
+describe('T09 pedaço 2: Monte Carlo', () => {
+  const Ds = [deckVerde('Você'), deckVerde('Oponente')];
+  const { esc } = jogaHumano(Ds, 5);
+  const caps = capturar(Ds, 5, esc, CFG);
+
+  it('capturar: uma decisão por resposta (o ataque da tela conta uma vez), na ordem', () => {
+    expect(caps.length).toBeGreaterThan(2);
+    expect(caps.length).toBeLessThanOrEqual(esc.length);
+    const ns = caps.map(c => c.n);
+    expect(ns).toEqual([...ns].sort((a, b) => a - b));
+    for (const c of caps) expect(c.e.perg).toBeTruthy();
+  }, 120000);
+
+  it('determinizar não vaza: o que eu vejo fica igual; o escondido mantém as contagens e muda de ordem', () => {
+    const c = caps[caps.length - 1], antes = JSON.stringify(c.e);
+    const d = determinizar(M.clonar(c.e), 0, 12345);
+    expect(JSON.stringify(c.e)).toBe(antes);                          // o original não muda
+    const eu0 = c.e.jogs[0], eu1 = d.jogs[0];
+    expect(eu1.zonas.mao).toEqual(eu0.zonas.mao);                     // a minha mão é a mesma
+    expect([...eu1.zonas.grimorio].sort()).toEqual([...eu0.zonas.grimorio].sort());
+    for (const z of Object.keys(eu0.zonas)) if (z !== 'grimorio' && z !== 'mao') expect(eu1.zonas[z]).toEqual(eu0.zonas[z]);
+    const o0 = c.e.jogs[1], o1 = d.jogs[1];
+    expect(o1.zonas.mao.length).toBe(o0.zonas.mao.length);           // contagens iguais
+    expect(o1.zonas.grimorio.length).toBe(o0.zonas.grimorio.length);
+    expect(nomesDe(d, [...o1.zonas.mao, ...o1.zonas.grimorio])).toEqual(nomesDe(c.e, [...o0.zonas.mao, ...o0.zonas.grimorio]));
+    for (const id of o1.zonas.mao) expect(d.objs[id].zona).toBe('mao');
+    for (const id of o1.zonas.grimorio) expect(d.objs[id].zona).toBe('grimorio');
+    // sementes diferentes sorteiam ordens diferentes (não é a ordem real)
+    const d2 = determinizar(M.clonar(c.e), 0, 999);
+    expect([...d2.jogs[1].zonas.mao, ...d2.jogs[1].zonas.grimorio]).not.toEqual([...o1.zonas.mao, ...o1.zonas.grimorio]);
+  }, 120000);
+
+  it('opções: a do humano vem primeiro, a da IA marcada, sem repetir a mesma ação', () => {
+    for (const c of caps) {
+      const ops = opcoesDe(c, 0, 4);
+      expect(ops[0].humano).toBe(true);
+      expect(ops.length).toBeLessThanOrEqual(4);
+      expect(ops.filter(o => o.ia).length).toBeLessThanOrEqual(1);
+      expect(new Set(ops.map(o => o.rotulo + '|' + o.k)).size).toBe(ops.length);
+    }
+  }, 120000);
+
+  it('analisarDecisao: mesma semente, mesmo resultado; as contas de cada opção fecham', () => {
+    const c = caps.find(x => x.tipo !== 'ataque')!;
+    const d = analisarDecisao(c, CFG, { N: 3, maxOps: 2 }, rngDe(42));
+    const r = analisarDecisao({ ...c }, CFG, { N: 3, maxOps: 2 }, rngDe(42));
+    expect(r).toEqual(d);                                              // mesma semente, mesmo resultado
+    for (const o of d.ops) { expect(o.n).toBe(3); expect(o.vencDe.reduce((a, b) => a + b, 0)).toBe(3); expect(o.pct).toBe(o.vitorias / 3); }
+  }, 120000);
+
+  it('analisarPartida é determinística pela semente e avisa o progresso', () => {
+    const prog: number[] = [];
+    const a = analisarPartida(Ds, 5, esc, CFG, { N: 2, maxOps: 2, prog: (f) => prog.push(f) });
+    const b = analisarPartida(Ds, 5, esc, CFG, { N: 2, maxOps: 2 });
+    expect(a).toEqual(b);
+    expect(a.length).toBe(caps.length);
+    expect(prog).toEqual(caps.map((_, i) => i + 1));
+  }, 240000);
+});
