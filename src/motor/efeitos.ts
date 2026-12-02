@@ -90,7 +90,7 @@ const SUBST: Record<string, (s) => boolean> = {
   perdeVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult') && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'se'].includes(k)),   // estado.ts M.perderVida (Bloodletter)
   explorar: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && s.muda.mult > 1 && Object.keys(s).every(k => ['ev', 'quem', 'muda'].includes(k)),   // efeitos.ts explorar
   moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
-  compra: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira'].includes(k)),   // estado.ts M.comprar (Bard)
+  compra: s => !!s.muda !== !!s.emVez && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira', 'emVez', 'se'].includes(k)) && (s.muda ? Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && !s.se : Array.isArray(s.emVez) && s.emVez.length > 0 && !s.naoPrimeira && M.fxSuportado(s.emVez)),   // estado/compras.ts (Bard: mult; Laboratory Maniac: emVez)
   // "entra com N marcadores" (614.1c): a própria (quem.este) ou outras que entram (quem filtro); N = número, X pago, conta
   entraMarc: s => !!s.muda && Object.keys(s.muda).length === 1 && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
     && Object.values<any>(s.muda.marcadores).every((q: any) => qtdOk(q === 'X' ? q : M.qn(q) && typeof q === 'object' && M.qn(q).conta && M.qn(q).conta.de === 'X' ? 'X' : q)),

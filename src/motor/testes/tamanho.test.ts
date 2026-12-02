@@ -23,7 +23,7 @@ const BASE: Record<string, [number, number]> = {
   'estado/dados.ts': [417, 26],
   'estado/filtros.ts': [344, 72],
   'estado/habilidades.ts': [272, 13],
-  'estado/jogo.ts': [277, 14],
+  'estado/jogo.ts': [196, 13],
   'estado/zonas.ts': [291, 29],
   'gatilhos.ts': [547, 73],
   'mana.ts': [446, 19],

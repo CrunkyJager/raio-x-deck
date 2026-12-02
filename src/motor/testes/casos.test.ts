@@ -3253,6 +3253,16 @@ caso('608.2c', 'Veil of Summer: compra 1 só se um OPONENTE conjurou mágica azu
   e.turno.n++;
   igual(compra(), 0, 'no turno seguinte não vale mais');
 });
+caso('614.1a', 'Laboratory Maniac: comprar com o grimório vazio vira ganhar o jogo; com carta no grimório compra normal; o oponente de grimório vazio não ganha', () => {
+  const e = cena({ campo: [[0, 'Laboratory Maniac']], grimorio: 1 });
+  M.comprar(e, 1, 1); e.jogs[1].zonas.grimorio.length = 0;
+  M.comprar(e, 1, 1); ok(!e.fim && e.jogs[1].comprouVazio, 'o oponente comprou do vazio: perde nas ABE, não ganha');
+  const m = e.jogs[0].zonas.mao.length; M.comprar(e, 0, 1);
+  igual([e.jogs[0].zonas.mao.length - m, !!e.fim], [1, false], 'com carta: compra normal');
+  M.comprar(e, 0, 1);
+  igual(e.fim && e.fim.vencedor, 0, 'grimório vazio: ganha em vez de comprar');
+  ok(!e.jogs[0].comprouVazio, 'não marcou a compra do vazio');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);
