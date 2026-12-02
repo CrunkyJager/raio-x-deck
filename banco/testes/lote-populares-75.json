@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-75",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 75",
+ "casos": [
+  {
+   "carta": "Chthonian Nightmare",
+   "situacao": "entra",
+   "espera": "3 de energia"
+  },
+  {
+   "carta": "Together Forever",
+   "situacao": "duas criaturas suas",
+   "espera": "+1/+1 em cada"
+  },
+  {
+   "carta": "Glittering Stockpile",
+   "situacao": "vira 3 vezes e sacrifica",
+   "espera": "3 manas de uma cor"
+  },
+  {
+   "carta": "Grim Backwoods",
+   "situacao": "criatura com gatilho de morrer",
+   "espera": "sacrifica e compra"
+  },
+  {
+   "carta": "Dawn of Hope",
+   "situacao": "ganha vida com 2 sobrando",
+   "espera": "paga e compra"
+  },
+  {
+   "carta": "Consuming Corruption",
+   "situacao": "4 Pântanos",
+   "espera": "4 de dano e ganha 4"
+  },
+  {
+   "carta": "Grist, the Hunger Tide",
+   "situacao": "+1 todo turno",
+   "espera": "Inseto 1/1 e moe 1"
+  },
+  {
+   "carta": "Pyrohemia",
+   "situacao": "oponentes com fichas 1/1",
+   "espera": "R: 1 em cada criatura e jogador"
+  },
+  {
+   "carta": "Arcane Bombardment",
+   "situacao": "primeira mágica instantânea do turno",
+   "espera": "exila uma do cemitério e conjura as cópias"
+  },
+  {
+   "carta": "Dictate of the Twin Gods",
+   "situacao": "ataque com 5 de poder",
+   "espera": "10 de dano"
+  }
+ ]
+}
