@@ -102,7 +102,7 @@ M.tempNoObj = (e: Estado, o: Obj, modo: string) => !!(e.efTemp && e.efTemp.lengt
 const protTudo = (s: Estatica) => s.de === 'tudo' || s.de === 'everything'
   || (s.kw || []).some((k: PalavraChave) => k.k === 'protecao' && (k.de === 'tudo' || k.de === 'everything'));
 function estJog(e: Estado, j: number, ok: (s: Estatica) => boolean) {
-  for (const t of e.efTemp || []) if (t.ctrl === j && t.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true;
+  for (const t of e.efTemp || []) if (t.est.some((s: Estatica) => (s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador') && ok(s))) return true;
   for (const id of indice(e).est) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
     for (const s of M.dadoDe(e, o).est || []) if (s.afeta === 'voce' && !s.se && ok(s)) return true;

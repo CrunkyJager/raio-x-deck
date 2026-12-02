@@ -161,7 +161,7 @@ M.campoSai = (e: Estado, id: number) => {
 // The Wind Crystal (mult). Cada uma vale uma vez por evento (616.5); a ordem é de quem ganha (616.1): somas antes
 // dos dobros, que é a que dá mais. jog: de quem é o ganho, visto do controlador da fonte. Devolve o que ganhou.
 // "your opponents can't gain life" (est naoGanhaVida afeta cadaOponente: Archfiend of Despair; afeta voce: o próprio)
-M.semGanhoVida = (e: Estado, j: number) => indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
+M.semGanhoVida = (e: Estado, j: number) => (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? t.ctrl !== j : s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador'))) || indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
 M.ganharVida = (e, j, q) => {
   if (!(q > 0) || e.jogs[j].saiu || M.vidaFixa(e, j) || M.semGanhoVida(e, j)) return 0;
   let soma = 0, mult = 1;

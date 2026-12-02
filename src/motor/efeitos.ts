@@ -392,29 +392,6 @@ export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];
-// estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
-export function tempEstOk(s: Subst, f: Efeito) {
-  const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
-  const objOk = s.afeta === 'este' || (s.afeta === undefined && f.em !== undefined) || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta));
-  switch (s.modo) {
-    case 'vidaNaoMuda': return s.afeta === 'voce' && so();
-    case 'protecaoJogador': return s.afeta === 'voce' && so('kw', 'de') && (s.de === 'tudo' || (s.kw || []).length === 1 && ((s.kw[0].k === 'protecao' && s.kw[0].de === 'tudo' && Object.keys(s.kw[0]).length === 2) || (s.kw[0].k === 'antimagia' && Object.keys(s.kw[0]).length === 1)));
-    case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': return objOk && so();
-    case 'terraExtra': return s.afeta === 'voce' && so('qtd') && Number.isInteger(s.qtd) && s.qtd > 0;               // lido em turno.ts
-    case 'maoMax': return s.afeta === 'voce' && so('qtd') && (s.qtd === 'tudo' || Number.isInteger(s.qtd));
-    case 'danoNaoPrevenivel': return s.afeta === 'cadaJogador' && so();                                             // efeitos.ts M.substDano
-    case 'ptDefinido': return f.em === undefined && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && so('pBase', 'rBase')   // 7b (Sephiroth): e.temp.base
-      && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && f.dura === 'fimDoTurno';
-    case 'naoPodeAtacar': return s.afeta === undefined && so('contra') && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';   // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
-    case 'custoAlternativo': return f.em === undefined && !!s.afeta && typeof s.afeta === 'object' && s.gratis === true && !s.limite && M.estAltOk(s);   // emblema da Tamiyo: lido no altDados (pilha.ts)
-    case 'naoPodeConjurar': return s.afeta === 'voce' ? so() : s.afeta === 'cadaOponente' && so('f') && (!s.f || M.filtroOk(s.f));   // M.naoConjura
-    case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));                   // lido em pilha.ts (M.lampejoDado)
-    case 'continuo': return f.em === undefined && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)        // emblema do Sorin: lido nas camadas (estado.ts)
-      && (((s.afeta.zona === undefined || s.afeta.zona === 'campo') && M.estContOk(s) && !s.habil)
-        || (s.afeta.zona === 'cemiterio' && so('kw') && (s.kw || []).length === 1 && s.kw[0].k === 'flashback'));   // Past in Flames: lido no flashDe (pilha.ts)
-  }
-  return false;
-}
 // "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
 export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {

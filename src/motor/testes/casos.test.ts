@@ -9200,6 +9200,80 @@ caso('601.2b', 'Plumb the Forbidden: sacrifica quantas quiser ao conjurar (0 tir
   const f = cena({ campo: [[0, 'Grizzly Bears']], mao: [[0, 'Plumb the Forbidden']] });
   igual(M.xSacrificio(f, 0, [{ v: 1 }, { v: 0 }], f.jogs[0].zonas.mao[0]), 1, 'agente: sem ficha, não sacrifica');
 });
+// ---- T18 pedaço 1: efeito temporário e emblema com estáticas (611.2, 114.4) ----
+const ctxT = (j = 0, x: any = {}) => ({ voce: j, alvos: [], ilegal: {}, lki: {}, ...x });
+caso('614.1', 'Kaya, Geist Hunter −2: neste turno, criar fichas cria o dobro (substituição por efeito temporário)', () => {
+  const e = cena({ campo: [[0, 'Kaya, Geist Hunter']] });
+  const f = M.carta('Kaya, Geist Hunter').atv[1].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(), null);
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, ctxT(), null);
+  igual(e.campo.filter(id => e.objs[id].n === 'Treasure').length, 2, 'dobrou');
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } }, ctxT(1), null);
+  igual(e.campo.filter(id => e.objs[id].n === 'Treasure' && e.objs[id].ctrl === 1).length, 1, 'a do oponente não');
+});
+caso('119.7', 'Roiling Vortex: neste turno seus oponentes não ganham vida', () => {
+  const e = cena({ campo: [[0, 'Roiling Vortex']] });
+  const f = M.carta('Roiling Vortex').atv[0].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(), null);
+  igual([M.ganharVida(e, 1, 3), M.ganharVida(e, 0, 3)], [0, 3]);
+});
+caso('101.2', "Orim's Chant: o jogador alvo não conjura neste turno; com chute, criaturas não atacam", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const [a, b] = M.carta("Orim's Chant").fx; ok(M.fxSuportado([a, b]), 'suportado');
+  const c = ctxT(0, { alvos: [[{ jog: 1 }]] });
+  M.executar(e, a, c, null);
+  igual([M.naoConjura(e, 1), M.naoConjura(e, 0)], [true, false], 'só o alvo');
+  ok(M.podeAtacarObj(e, objN(e, 0, 'Grizzly Bears'), 0), 'sem chute ataca');
+  M.executar(e, { ...b, se: undefined }, c, null);
+  ok(!M.podeAtacarObj(e, objN(e, 0, 'Grizzly Bears'), 0) && !M.podeAtacarObj(e, objN(e, 1, 'Hill Giant'), 1), 'ninguém ataca');
+});
+caso('601.3', "Tarrian's Journal (The Tomb of Aclazotz): uma vez neste turno, conjura criatura do cemitério", () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest']] });
+  const b1 = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), b2 = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), s = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });
+  const f = M.carta("Tarrian's Journal").faces[0].atv[1].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(), null);
+  igual([M.podeJogarDe(e, 0, b1), M.podeJogarDe(e, 0, s), M.podeJogarDe(e, 1, b1)], [true, false, false], 'só criatura, só o dono');
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolvePilha(e);
+  ok(b1.zona === 'campo' || b2.zona === 'campo', 'conjurou do cemitério');
+  const fica = b1.zona === 'cemiterio' ? b1 : b2;
+  igual(M.podeJogarDe(e, 0, fica), false, 'só uma vez');
+});
+caso('114.4', 'Wrenn and Realmbreaker −7 e Walk-In Closet: jogar do cemitério por emblema; exilaAoSair', () => {
+  const e = cena({});
+  const t = e.por(0, 'Forest', { zona: 'cemiterio' }), b = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), s = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });
+  const w = M.carta('Wrenn and Realmbreaker').atv[2].fx[0]; ok(M.fxSuportado([w]), 'Wrenn suportado');
+  M.executar(e, w, ctxT(), null);
+  igual([M.podeJogarDe(e, 0, t), M.podeJogarDe(e, 0, b), M.podeJogarDe(e, 0, s)], [true, true, false]);
+  const c = M.carta('Walk-In Closet').faces[0].gat[0].fx[0]; ok(M.fxSuportado([c]), 'Closet suportado');
+  M.executar(e, c, ctxT(), null);
+  igual(M.podeJogarDe(e, 0, s), true, 'não-terreno do cemitério');
+});
+caso('114.4', 'Liliana of the Dark Realms −6: emblema dá "{T}: Add {B}{B}{B}{B}" aos seus Pântanos', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [1, 'Swamp']] });
+  const f = M.carta('Liliana of the Dark Realms').atv[2].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  const n0 = M.atvDe(e, objN(e, 0, 'Swamp')).length;
+  M.executar(e, f, ctxT(), null);
+  igual([M.atvDe(e, objN(e, 0, 'Swamp')).length, M.atvDe(e, objN(e, 1, 'Swamp')).length], [n0 + 1, n0], 'só os meus');
+});
+caso('613.1f', 'Oko +1: o artefato vira um Alce verde 3/3 sem habilidades (camadas 4, 5, 6, 7b), para sempre', () => {
+  const e = cena({ campo: [[1, 'Sol Ring']] });
+  const o = objN(e, 1, 'Sol Ring'), f = M.carta('Oko, Thief of Crowns').atv[1].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(0, { alvos: [[{ o: o.id, ts: o.ts }]] }), null);
+  igual([M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Artifact'), M.dadoDe(e, o).sub, M.dadoDe(e, o).cores, M.poder(e, o), M.resistencia(e, o), M.atvDe(e, o).length], [true, false, ['Elk'], 'G', 3, 3, 0]);
+  M.executar(e, { op: 'modificar', em: { alvo: 0 }, kw: [{ k: 'voar' }], dura: 'fimDoTurno' }, ctxT(0, { alvos: [[{ o: o.id, ts: o.ts }]] }), null);
+  ok(M.temKw(e, o, 'voar'), 'o que vem depois (613.7) vale');
+});
+caso('104.3a', "Angel's Grace e Everybody Lives!: neste turno não perde o jogo (e ninguém vence por isso)", () => {
+  const e = cena({ jogs: 3 });
+  for (const f of M.carta("Angel's Grace").fx) { ok(M.fxSuportado([f]), 'Grace'); M.executar(e, f, ctxT(), null); }
+  igual([M.naoPerde(e, 0), M.naoPerde(e, 1), M.naoVence(e, 1)], [true, false, true]);
+  const g = cena({ jogs: 3 });
+  for (const f of M.carta('Everybody Lives!').fx) { ok(M.fxSuportado([f]), 'Everybody ' + f.op); M.executar(g, f, ctxT(), null); }
+  igual([0, 1, 2].map(j => M.naoPerde(g, j) && M.vidaFixa(g, j) && M.antimagiaJog(g, j)), [true, true, true]);
+});
+caso('609.4b', 'Mnemonic Betrayal: conjura do exílio as cartas dos oponentes com mana de qualquer cor', () => {
+  ok(M.fxSuportado(M.carta('Mnemonic Betrayal').fx), 'suportado');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

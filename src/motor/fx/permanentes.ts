@@ -2,7 +2,7 @@
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Estatica, type Subst, type Gatilho, type Quantidade, type PalavraChave,
   type Atacante, type Combate } from '../nucleo';
-import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, tipoSubst, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, tempEstOk, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
+import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
 
 Object.assign(H, {
@@ -101,39 +101,15 @@ Object.assign(H, {
       }
     },
   },
-  // estáticas de regra que valem até o fim do turno ou até o próximo turno de quem fez (CR 611.2b): e.efTemp (estado.ts)
-  efeitoTemporario: {
-    campos: ['dura', 'est', 'subst', 'emblema', 'gat', 'proximaMagica'],
-    qtd: q => q === undefined,
-    ok: f => (f.quem === undefined || f.quem === 'voce') && (f.dura === 'fimDoTurno' || f.dura === 'proximoTurnoSeu' || f.dura === 'sempre')
-      && (f.em === undefined || f.em === 'este' || f.em === 'anterior' || (f.em && typeof f.em.alvo === 'number')) && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length) > 0
-      && (f.est || []).every((s: Estatica) => tempEstOk(s, f)) && (f.subst || []).every((s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1 : tipoSubst(s) === 'dano' && M.substOk(s) && !(s.quem && s.quem.este))
-      && (!f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
-        && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo')))))   // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
-      && (f.gat || []).every((g: Gatilho) => (f.em === undefined || (typeof f.em === 'object' && !!g.quem && g.quem.lembrada === true)) && M.gatOk(g) && !(g.quem && g.quem.este)),   // em alvo + quem lembrada: "sempre que uma delas…" (Tamiyo +1)
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const F = e.objs[ctx.este], este = F && F.zona === 'campo' && (!ctx.lki.este || F.ts === ctx.lki.este.ts) ? { id: F.id, ts: F.ts } : null;
-      const ids = f.em === undefined ? null : objsDe(e, f, ctx).map(o => ({ id: o.id, ts: o.ts }));
-      if (ids && !ids.length) return;                                // alvo ilegal: nada a afetar (608.2b)
-      // gat: habilidade disparada do emblema (114.4) ou "neste turno, sempre que…" (603.7a, Forth Eorlingas): M.evento (gatilhos.ts) a dispara sem objeto
-      const D = F || e.objs[ctx.item], n = f.emblema ? 'Emblema (' + (D ? D.n : '?') + ')' : D ? D.n : '?';
-      const subst = (f.subst || []).map((x: Subst) => x.jog === 'doEvento' ? { ...x, _j: ctx.ev && ctx.ev.jog } : x).filter((x: Subst) => !(x.jog === 'doEvento' && x._j === undefined));
-      for (const s of (f.est || []).filter((x: Estatica) => x.modo === 'ptDefinido')) {   // 611.2c: o conjunto fica preso na resolução
-        const os = M.objetosQue(e, { zona: 'campo', ...s.afeta }, ctx).filter(o => o.zona === 'campo');
-        if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base: [s.pBase, s.rBase], ts: ++e.ts });
-      }
-      if (!(f.est || []).some((x: Estatica) => x.modo !== 'ptDefinido') && !subst.length && !(f.gat || []).length) return;
-      (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido'), subst, gat: f.gat || [], n, este, ids, ...(f.proximaMagica ? { proxMag: true, mag: null } : {}), fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca' : ctx.voce, ts: ++e.ts });   // 'sempre': resto da partida / emblema (114)
-    },
-  },
   // CR 613.1d/613.4b: vira um P/R com tipos (camada 4 e 7b), "além dos outros tipos". Preso ao objeto (o.anim, mesmo ts);
   // fimDoTurno sai na limpeza (514.2). Os números são lidos na resolução (611.2c). Lido no M.dadoDe (estado.ts).
   animar: {
-    campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super'],   // super: "becomes a legendary …" (Cacophony Unleashed)
+    campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super', 'tiraTipo', 'trocaSub', 'tiraTudo'],   // tiraTipo/trocaSub/tiraTudo: "becomes a green Elk creature with base 3/3 and loses all abilities" (Oko +1: camadas 4, 5, 6 e 7b)   // super: "becomes a legendary …" (Cacophony Unleashed)
     qtd: q => q === undefined,
     // habil: só gatilhos, só até o fim do turno (Den of the Bugbear: "e ganha 'sempre que ataca, …'"): vão para o.ganhos.gat, que a limpeza zera (514.2)
     ok: f => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0)) && (f.habil === undefined || (f.dura === 'fimDoTurno' && !!f.habil && Object.keys(f.habil).every(k => k === 'gat') && Array.isArray(f.habil.gat) && f.habil.gat.every((g: Gatilho) => M.gatOk(g)))) && (f.dura === 'fimDoTurno' || f.dura === 'sempre' || (f.dura === 'enquantoNoCampo' && !f.habil)) && (f.p === undefined) === (f.r === undefined)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw) && M.kwListaOk(f.tiraKw) && (f.todosTipos === undefined || f.todosTipos === true)
+      && (f.tiraTudo === undefined || (f.tiraTudo === true && f.dura !== 'enquantoNoCampo')) && (f.trocaSub === undefined || f.trocaSub === true) && (f.tiraTipo === undefined || (Array.isArray(f.tiraTipo) && f.tiraTipo.every((t: unknown) => typeof t === 'string')))
       && (f.p !== undefined || (f.tipos || []).length > 0 || (f.sub || []).length > 0 || (f.kw || []).length > 0 || (f.tiraKw || []).length > 0),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
@@ -144,7 +120,8 @@ Object.assign(H, {
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;
-        (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, ...(f.super ? { super: f.super } : {}), pt, kw, cores: f.cores, ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), fim: f.dura === 'fimDoTurno' ? 'turno' : null, tE: ++e.ts, ...(f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {}) });   // src: "for as long as you control [fonte]" (Welcome to . . . I)
+        (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, ...(f.super ? { super: f.super } : {}), ...(f.tiraTipo ? { tiraTipo: f.tiraTipo } : {}), ...(f.trocaSub ? { trocaSub: true } : {}), pt, kw, cores: f.cores, ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), fim: f.dura === 'fimDoTurno' ? 'turno' : null, tE: ++e.ts, ...(f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {}) });   // src: "for as long as you control [fonte]" (Welcome to . . . I)
+        if (f.tiraTudo) o.anim.push({ ts: o.ts, semHab: true, tE: ++e.ts, fim: f.dura === 'fimDoTurno' ? 'turno' : null });   // 613.1f: perde as habilidades (o que vier depois, tE maior, volta)
         if (f.habil) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.habil.gat] };   // 613.1f
         M.log(e, o.n, 'vira', [pt ? pt.join('/') : '', ...(f.sub || []), ...(f.tipos || [])].filter(Boolean).join(' '));
       }

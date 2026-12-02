@@ -964,7 +964,7 @@ export interface RxFx {
    */
   posicao?: number;
   /**
-   * mover para o campo: entra sem estes tipos ("It's an enchantment. (It's not a creature.)", Enduring Courage)
+   * mover para o campo: entra sem estes tipos ("It's an enchantment. (It's not a creature.)", Enduring Courage) | animar: perde estes tipos de carta (Oko +1: deixa de ser artefato)
    */
   tiraTipo?: string[];
   /**
@@ -1105,6 +1105,14 @@ export interface RxFx {
    * op mover para campo: cada Aura entra presa a um objeto que bate neste filtro e que o encantar dela permite, à escolha de quem a controla (não mira, 303.4f); sem nenhum, fica onde está (Storm Herald: "attached to creatures you control")
    */
   anexarA?: RxFiltro;
+  /**
+   * animar: os subtipos de criatura passam a ser só os de sub ("becomes a green Elk", Oko; 205.1b)
+   */
+  trocaSub?: boolean;
+  /**
+   * animar: perde todas as habilidades (613.1f; Oko +1). O que for dado depois (timestamp maior) volta
+   */
+  tiraTudo?: boolean;
   /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".

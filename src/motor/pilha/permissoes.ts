@@ -16,7 +16,7 @@ export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
   };
   for (const id of e.campo) if (e.objs[id].ctrl === j) le(e.objs[id], 'campo');
   for (const id of e.jogs[j].zonas.cemiterio) le(e.objs[id], 'cemiterio');
-  if (mk) M.memo[mk] = r;
+  r.push(...M.permTemp(e, j)); if (mk) M.memo[mk] = r;   // + as de efeito temporário / emblema (fx/temporario.ts)
   return r;
 }
 M.temPermissaoCemiterio = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'cemiterio');

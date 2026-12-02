@@ -194,14 +194,14 @@ const atvDe0 = (e: Estado, o: Obj) => {
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
   if (o.ganhos && o.ganhos.atv && !sem) b = b.concat(o.ganhos.atv);
   if (o.ganhos && o.ganhos.atvT && !sem) b = b.concat(o.ganhos.atvT);   // até o fim do turno (Quicksilver Elemental)
-  const h = fontesCont(e).hab && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
+  const h = M.temHabil(e) && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
   return h.length ? b.concat(h) : b;
 };
-/** alguém no campo dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */
-M.temHabil = (e: Estado) => fontesCont(e).hab;
+/** alguém no campo (ou emblema/efeito temporário: Liliana −6) dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */
+M.temHabil = (e: Estado) => fontesCont(e).hab || !!e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && !!s.habil));
 /** habilidades desencadeadas: as da carta e as dadas pelas camadas; quantas são da carta = (dadoDe.gat || []).length.
  *  lote: só os que saíram do campo E dão habilidade (M.loteHabil) — o lote inteiro aqui ficava O(n²) num Blasphemous Act */
 M.loteHabil = (e: Estado, lote?: Obj[]) => (lote || []).filter((S: Obj) => (M.dadoDe(e, S).est || []).some((s: Estatica) => s.modo === 'continuo' && s.habil));
@@ -262,7 +262,7 @@ M.gatDe = (e: Estado, o: Obj, lote?: Obj[]) => {
   if (o.ganhos && o.ganhos.gatS && !sem) b = b.concat(o.ganhos.gatS);
   if (o.zona === 'campo' && e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && !sem) { const ga = M.gatAnel(e, o); if (ga.length) b = b.concat(ga); }   // ganho sem prazo (Rivaz): antes do de fim de turno, que sai na limpeza
   if (o.ganhos && o.ganhos.gat && !sem) b = b.concat(o.ganhos.gat);   // ganho por resolução até o fim do turno (Demonic Gifts); o mover zera
-  if (!fontesCont(e).hab && !(lote && lote.length)) return b;
+  if (!M.temHabil(e) && !(lote && lote.length)) return b;
   if (!(lote && lote.length) && !gatCamadaPode(e, o)) return b;   // nenhuma fonte que dá gatilho afeta o: as camadas não dariam nenhum
   const h = camadas(e, o, lote, true).gat;   // só os gatilhos: sem somar P/R (SO_KW)
   return h.length ? b.concat(h) : b;
