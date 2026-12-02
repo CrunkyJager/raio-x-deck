@@ -32,6 +32,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
 | `efeitos.ts` | o executor (`M.executar`), substituições, fichas, quantidade | 608, 614, 111 |
+| `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, marcadores, jogo | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
