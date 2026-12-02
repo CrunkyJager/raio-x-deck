@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-73",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 73",
+ "casos": [
+  {
+   "carta": "Greed",
+   "situacao": "B e 2 de vida",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Dance of the Dead",
+   "situacao": "criatura no cemitério",
+   "espera": "volta virada com +1/+1"
+  },
+  {
+   "carta": "Oko, Thief of Crowns",
+   "situacao": "+2 todo turno",
+   "espera": "cria Comida"
+  },
+  {
+   "carta": "Blacksmith's Skill",
+   "situacao": "remoção no comandante",
+   "espera": "antimagia e indestrutível"
+  },
+  {
+   "carta": "Sunforger",
+   "situacao": "RW com o equipamento preso",
+   "espera": "conjura instantâneo vermelho/branco de VM até 4 de graça"
+  },
+  {
+   "carta": "Spiteful Banditry",
+   "situacao": "X=2, oponentes com criaturas pequenas",
+   "espera": "morrem e dá 1 Tesouro"
+  },
+  {
+   "carta": "Deathreap Ritual",
+   "situacao": "criatura morreu no turno",
+   "espera": "compra no passo final"
+  },
+  {
+   "carta": "Broken Bond",
+   "situacao": "artefato do oponente e terreno na mão",
+   "espera": "destrói e põe terreno"
+  },
+  {
+   "carta": "Kindred Summons",
+   "situacao": "3 Elfos no campo",
+   "espera": "3 Elfos do grimório no campo"
+  },
+  {
+   "carta": "Starfall Invocation",
+   "situacao": "com presente",
+   "espera": "destrói tudo e volta uma criatura sua"
+  }
+ ]
+}
