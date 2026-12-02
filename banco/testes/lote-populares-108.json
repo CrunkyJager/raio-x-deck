@@ -1,0 +1,73 @@
+{
+ "bloco": "lote-populares-108",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 108",
+ "casos": [
+  {
+   "carta": "Teyo, Geometric Tactician",
+   "situacao": "entra",
+   "espera": "ficha Wall 0/4 com defensor e voar"
+  },
+  {
+   "carta": "Teyo, Geometric Tactician",
+   "situacao": "+1 mirando oponente",
+   "espera": "você e ele compram 1"
+  },
+  {
+   "carta": "Teferi, Who Slows the Sunset",
+   "situacao": "−2",
+   "espera": "olha 3, uma para a mão, o resto no fundo"
+  },
+  {
+   "carta": "Haystack",
+   "situacao": "{2}, {T} numa criatura sua",
+   "espera": "ela faseia"
+  },
+  {
+   "carta": "Doors of Durin",
+   "situacao": "você ataca e o topo é criatura",
+   "espera": "vidência 2 e ela entra virada e atacando"
+  },
+  {
+   "carta": "Resonating Lute",
+   "situacao": "terreno virado para mana",
+   "espera": "2 de uma cor só para instantânea/feitiço"
+  },
+  {
+   "carta": "Resonating Lute",
+   "situacao": "7 cartas na mão, {T}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Robe of the Archmagi",
+   "situacao": "equipada causa 3 de dano de combate a jogador",
+   "espera": "compra 3"
+  },
+  {
+   "carta": "Aerial Surveyor",
+   "situacao": "ataca",
+   "espera": "busca Plains básica virada"
+  },
+  {
+   "carta": "Hex Magic",
+   "situacao": "5 cartas na mão",
+   "espera": "exila as 5, compra 5, pode jogar as exiladas até o fim do seu próximo turno"
+  },
+  {
+   "carta": "Flickering Hound",
+   "situacao": "conjura criatura",
+   "espera": "pisca outra criatura sua"
+  },
+  {
+   "carta": "Lake of the Dead",
+   "situacao": "entra sem Pântano para sacrificar",
+   "espera": "vai para o cemitério"
+  },
+  {
+   "carta": "Lake of the Dead",
+   "situacao": "{T}, sacrificar Pântano",
+   "espera": "{B}{B}{B}{B}"
+  }
+ ]
+}
