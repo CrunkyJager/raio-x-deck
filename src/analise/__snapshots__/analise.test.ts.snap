@@ -193,7 +193,7 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "trocas": [
     "Akroma's Will → Kirk, Commanding Officer",
     "Flawless Maneuver → Sunset Strikemaster",
-    "Taunt from the Rampart → Prowl, Stoic Strategist // Prowl, Pursuit Vehicle",
+    "Taunt from the Rampart → The Theorist, Jace Beleren",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Aetherize → Cankerbloom",
     "Bident of Thassa → Staff of Compleation",
-    "Bygone Marvels → Contagion Clasp",
+    "Bygone Marvels → The Theorist, Jace Beleren",
   ],
 }
 `;
@@ -336,7 +336,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → Cankerbloom",
-    "Propaganda → Shang-Chi and the Ten Rings",
+    "Propaganda → The Theorist, Jace Beleren",
     "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
   ],
 }

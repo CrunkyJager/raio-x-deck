@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-94",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 94",
+ "casos": [
+  {
+   "carta": "Repurposing Bay",
+   "situacao": "sacrifica um Sol Ring (VM 1)",
+   "espera": "busca um artefato de VM 2 e põe no campo"
+  },
+  {
+   "carta": "Restless Cottage",
+   "situacao": "ativa {2}{B}{G} e ataca",
+   "espera": "4/4 Horror; cria Comida e exila até 1 carta de cemitério"
+  },
+  {
+   "carta": "The Theorist, Jace Beleren",
+   "situacao": "−2 com dois oponentes",
+   "espera": "até um artefato ou criatura de cada oponente volta à mão"
+  },
+  {
+   "carta": "The Theorist, Jace Beleren",
+   "situacao": "etapa de compra de um oponente",
+   "espera": "você compra 1"
+  },
+  {
+   "carta": "Flamekin Village",
+   "situacao": "entra sem Elemental na mão",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Mjölnir, Hammer of Thor",
+   "situacao": "equipada causa 3 de dano",
+   "espera": "causa 6"
+  },
+  {
+   "carta": "Level Up",
+   "situacao": "criatura com 5 marcadores e poder base 0 ataca",
+   "espera": "fica com 10 marcadores e compra 1"
+  },
+  {
+   "carta": "Skarrg, the Rage Pits",
+   "situacao": "{R}{G},{T} numa criatura 2/2",
+   "espera": "fica 3/3 com atropelar até o fim do turno"
+  },
+  {
+   "carta": "Desert of the Indomitable",
+   "situacao": "cicla da mão por {1}{G}",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Deadbridge Chant",
+   "situacao": "manutenção, sorteia uma criatura do cemitério",
+   "espera": "ela vai ao campo"
+  },
+  {
+   "carta": "Extract from Darkness",
+   "situacao": "oponente moeu uma criatura grande",
+   "espera": "ela entra no campo sob seu controle"
+  }
+ ]
+}
