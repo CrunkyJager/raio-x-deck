@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-43",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 43",
+ "casos": [
+  {
+   "carta": "Bushwhack",
+   "situacao": "modo 2",
+   "espera": "sua criatura luta com uma do oponente"
+  },
+  {
+   "carta": "Scourge of the Throne",
+   "situacao": "ataca o jogador com mais vida pela 1ª vez no turno",
+   "espera": "+1/+1, desvira os atacantes e combate extra"
+  },
+  {
+   "carta": "Full Throttle",
+   "situacao": "na 1ª fase principal",
+   "espera": "dois combates a mais; quem atacou desvira no início de cada combate"
+  },
+  {
+   "carta": "Duelist's Heritage",
+   "situacao": "criaturas atacam",
+   "espera": "uma atacante ganha golpe duplo"
+  },
+  {
+   "carta": "Valakut, the Molten Pinnacle",
+   "situacao": "entra sua 6ª Mountain",
+   "espera": "3 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Snow-Covered Mountain",
+   "situacao": "vira",
+   "espera": "{R}"
+  },
+  {
+   "carta": "Astral Cornucopia",
+   "situacao": "X=3",
+   "espera": "entra com 3 marcadores; vira para 3 manas de uma cor"
+  },
+  {
+   "carta": "Dakmor Salvage",
+   "situacao": "no cemitério, você compraria",
+   "espera": "pode moer 2 e devolvê-la à mão"
+  },
+  {
+   "carta": "Vibrant Cityscape",
+   "situacao": "vira e sacrifica",
+   "espera": "básico virado"
+  },
+  {
+   "carta": "Undying Malice",
+   "situacao": "a criatura morre no turno",
+   "espera": "volta virada com +1/+1"
+  }
+ ]
+}
