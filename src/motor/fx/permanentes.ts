@@ -343,8 +343,8 @@ Object.assign(H, {
     },
   },
   anexar: {
-    campos: ['a', 'reconf'],
-    ok: f => f.em !== undefined && emOk(f.a) && f.a !== undefined && (f.a === 'este' || f.a === 'criadas' || f.a === 'doEvento' || typeof f.a.alvo === 'number'),   // criadas: arma viva (702.92a); doEvento: a criatura que entrou/voltou (Hero's Blade, Nim Deathmantle)
+    campos: ['a', 'reconf', 'virarAura'],
+    ok: f => f.em !== undefined && emOk(f.a) && f.a !== undefined && (f.virarAura === undefined || (f.virarAura === true && f.em === 'este')) && (f.a === 'este' || f.a === 'criadas' || f.a === 'doEvento' || f.a === 'anterior' || typeof f.a.alvo === 'number'),   // criadas: arma viva (702.92a); doEvento: a criatura que entrou/voltou (Hero's Blade, Nim Deathmantle)
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const t = objsDe(e, { em: f.a }, ctx).find(o => o.zona === 'campo'); if (!t) return;
       for (const o of objsDe(e, f, ctx)) {
@@ -352,7 +352,7 @@ Object.assign(H, {
         const d = M.dadoDe(e, o), sub = d.sub || [];
         if (sub.includes('Equipment')) { if (!M.temTipo(e, t, 'Creature') || (M.temTipo(e, o, 'Creature') && !f.reconf)) continue; }   // reconfigurar: anexa mesmo sendo criatura (702.151a)
         else if (sub.includes('Aura')) { const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar'); if (!k || !k.f || !M.bate(e, t, { ...k.f, zona: 'campo' }, ctx)) continue; }
-        else continue;
+        else if (!M.viraAuraOk(e, f, o, t)) continue;   // virarAura: Necromancy (estado/auras.ts)
         if (o.anexo && o.anexo.id === t.id && o.anexo.ts === t.ts) continue;
         o.anexo = { id: t.id, ts: t.ts }; e.vCamada = (e.vCamada || 0) + 1;
         M.log(e, o.n, 'anexado a', t.n);

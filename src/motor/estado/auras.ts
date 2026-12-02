@@ -1,0 +1,91 @@
+// src/motor/estado/auras.ts — Aura que mira objeto e o anexar da T17 (02/12/2026).
+// Conjurar: a Aura mira o que vai encantar (303.4a, 601.2c), no campo ou na zona que o encantar diz (Animate Dead:
+// carta de criatura num cemitério); ao resolver entra presa a ele (608.3a) ou, com o alvo ilegal, não resolve (608.3b).
+// Anexar: 'anterior' (a criatura que o efeito acabou de pôr) e virarAura (Necromancy). Destruir guarda as destruídas
+// como estavam, para o "se uma criatura sua foi destruída assim" (608.2h, Demonic Junker).
+import { M, type Alvo, type Ctx, type Dado, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
+
+// o alvo da Aura que encanta objeto (null: encanta jogador, ou não tem encantar)
+export const alvoAura = (d: Dado): Alvo | null => {
+  const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar');
+  return k && k.f ? { f: { zona: 'campo', ...k.f } } : null;
+};
+M.alvoAura = alvoAura;
+
+// sem nada que possa mirar, não conjura
+M.auraSemAlvo = (e: Estado, j: number, o: Obj, d: Dado) => {
+  const A = alvoAura(d);
+  return !A || !M.alvosPossiveis(e, A, { voce: j, este: o.id, alvos: [], ilegal: {} } as Ctx).length;
+};
+
+// ao conjurar (601.2c): o objeto que a Aura vai encantar; null se não é Aura de objeto
+M.mirarAura = (e: Estado, j: number, o: Obj, d: Dado, ask: any, ctx: Ctx) => {
+  const A = M.ehPermanente(e, o) ? alvoAura(d) : null; if (!A) return null;
+  const ops = M.alvosPossiveis(e, A, ctx).map((x: any) => ({ a: 'alvo', ...x }));
+  const r = ask(j, 'encantar', ops, { id: o.id, aura: true });
+  return { o: r.o, ts: r.ts };
+};
+
+// ao resolver: o anexo com que ela entra (608.3a), null se não mirou objeto, false se o alvo ficou ilegal (608.3b:
+// a mágica não resolve e vai ao cemitério)
+M.auraAoResolver = (e: Estado, o: Obj) => {
+  const eo = o.pil && o.pil.encObj; if (!eo) return null;
+  const A = alvoAura(M.dadoDe(e, o));
+  if (!A || !M.alvoLegal(e, A, eo, { voce: o.pil.ctrl, este: o.id } as Ctx)) {
+    o.pil = null; M.mover(e, o.id, 'cemiterio'); M.log(e, o.n, 'alvo ilegal: não resolve (608.3b)');
+    return false;
+  }
+  const t = e.objs[eo.o];
+  return { o: eo.o, ts: t.ts, ...(t.zona !== 'campo' ? { zona: t.zona } : {}) };   // zona: presa a carta no cemitério
+};
+
+// a fonte saiu do campo: a que ela estava presa (603.10a; "When Animate Dead leaves the battlefield, that creature's
+// controller sacrifices it")
+M.presaAntes = (e: Estado, ctx: Ctx): Obj[] => {
+  const A = ctx.lki && ctx.lki.este && ctx.lki.este.anexo, X = A && e.objs[A.id];
+  return X && X.ts === A.ts && X.zona === 'campo' ? [X] : [];
+};
+
+// anexar com virarAura: o encantamento que não é Aura vira Aura presa à criatura (Necromancy)
+M.viraAuraOk = (e: Estado, f: Efeito, o: Obj, t: Obj) => {
+  if (!f.virarAura || !M.temTipo(e, o, 'Enchantment') || !M.temTipo(e, t, 'Creature')) return false;
+  o.virouAura = true; return true;
+};
+const VIRA_AURA = new WeakMap<object, Dado>();
+M.comoAuraVirada = (d: Dado) => {
+  let r = VIRA_AURA.get(d);
+  if (!r) VIRA_AURA.set(d, (r = { ...d, sub: [...(d.sub || []), 'Aura'] }));
+  return r;
+};
+
+// destruir (701.8, 702.12b) guardando em ctx.movidos as destruídas e como estavam (antes)
+M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx) => {
+  const feitos: any[] = [];
+  for (const o of os) {
+    if (M.temKw(e, o, 'indestrutivel') || M.salvaDestruir(e, o, semRegenerar)) continue;
+    const antes = { ...o, marc: { ...o.marc } };
+    M.mover(e, o.id, 'cemiterio');
+    if (o.zona !== 'campo') feitos.push({ id: o.id, ts: o.ts, antes });
+  }
+  ctx.movidos = feitos;
+};
+// objBate em 'anterior' depois de um destruir: as destruídas como estavam; null = o caminho normal
+M.antesDe = (ctx: Ctx, em: any) => {
+  const ms = em === 'anterior' ? ctx.movidos || [] : [];
+  return ms.some((m: any) => m.antes) ? ms.map((m: any) => m.antes).filter(Boolean) : null;
+};
+
+// agente: do cemitério (Animate Dead) a carta mais cara; a que atrapalha (P/R negativo, "não pode…", perde
+// habilidade) na maior do oponente; a que ajuda na minha maior
+M.escolherAura = (e: Estado, p: any) => {
+  const F = p.ctx && e.objs[p.ctx.id], est: Estatica[] = F ? M.dadoDe(e, F).est || [] : [];
+  const ruim = est.some(s => s.afeta === 'equipada' && ((s.p || 0) + (s.r || 0) < 0 || /^(nao|perde)/.test(s.modo || '')));
+  const nota = (x: Obj) => {
+    const vm = M.dadoDe(e, x).vm || 0; if (x.zona !== 'campo') return vm;
+    const tam = M.temTipo(e, x, 'Creature') ? M.poder(e, x) + M.resistencia(e, x) : vm;
+    return ((x.ctrl === p.j) !== ruim ? 100 : -100) + tam;
+  };
+  let b = 0, bv = -Infinity;
+  p.ops.forEach((op: any, i: number) => { const v = nota(e.objs[op.o]); if (v > bv) { bv = v; b = i; } });
+  return b;
+};

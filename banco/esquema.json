@@ -1620,6 +1620,10 @@
      "$ref": "#/$defs/objeto",
      "description": "anexar: a quem"
     },
+    "virarAura": {
+     "type": "boolean",
+     "description": "anexar em este: o encantamento que não é Aura vira Aura presa à criatura (Necromancy: 'it becomes an Aura with enchant creature put onto the battlefield with Necromancy')"
+    },
     "tipos": {
      "type": "array",
      "items": {

@@ -12,7 +12,6 @@ const valeTripular = (e: Estado, j: number, V: Obj, a: Ativada, para: string) =>
   for (const x of cs) { if (soma >= n) break; soma += M.poder(e, x); if (para === 'bloquear' || !x.doente || M.temKw(e, x, 'pressa')) perde += para === 'bloquear' ? M.resistencia(e, x) : M.poder(e, x); }
   return soma >= n && (para === 'atacar' ? M.poder(e, V) > perde : M.resistencia(e, V) > perde);
 };
-
 // aleatório (fuzz): sorteia com a semente do próprio estado
 // dragar (702.52a): troca a compra quando a carta de volta vale mais que uma compra às cegas e o grimório aguenta
 // (sobram 10+ depois de moer). Vale mais: ela devolve terrenos do cemitério e há 2+ lá (Life from the Loam); você tem
@@ -158,6 +157,7 @@ const basico = (e: Estado, p: Pergunta) => {
       const boa = e.campo.some(id => { const x = o(id); return x.ctrl === p.j && x.id !== p.ctx.id && M.temTipo(e, x, 'Creature') && M.poder(e, x) >= 2; });
       return da && boa ? k : k === 0 ? 1 : 0;
     }
+    case 'encantar': return M.escolherAura(e, p);   // Aura que mira objeto (estado/auras.ts)
     case 'concessao': return melhorOp(p.ops, op => { const x = o(op.o); return (x.ctrl === p.j ? 100 : -100) + M.poder(e, x) + M.resistencia(e, x); });   // a minha maior
     // "choose a player"/"an opponent" sem alvo (Gluntch, Baleful Mastery): o que é bom fica comigo; entre oponentes, o de menos vida
     case 'jogador': { if (p.ctx && p.ctx.encantar && p.ops.some(op => op.jog !== p.j)) return melhorOp(p.ops, op => op.jog === p.j ? -Infinity : -e.jogs[op.jog].vida);   // Curse (303.4a): no oponente

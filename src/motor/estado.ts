@@ -8,3 +8,4 @@ import './estado/compras';
 import './estado/habilidades';
 import './estado/filtros';
 import './estado/base';
+import './estado/auras';

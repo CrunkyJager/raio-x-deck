@@ -284,7 +284,7 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
   if (v === 'criadas') return (ctx.criadas || []).map((c: Ref) => e.objs[c.id]).filter((o: Obj) => o && o.zona === 'campo' && o.ts === c0ts(ctx, o.id));   // as fichas que este efeito criou
   if (v === 'equipada') {                                            // o objeto a que a fonte está presa (CR 301.5a, 303.4a)
     const F = e.objs[ctx.este], t = F && F.zona === 'campo' && (!ctx.lki.este || F.ts === ctx.lki.este.ts) ? M.anexadoA(e, F) : null;
-    return t ? [t] : [];
+    return t ? [t] : M.presaAntes(e, ctx);   // a fonte saiu: a que ela estava presa (603.10a, Animate Dead)
   }
   if (v.todos) return M.objetosQue(e, v.todos.zona ? v.todos : { ...v.todos, zona: 'campo' }, ctx);
   if (v === 'danificado') {                                          // no gatilho de dano: a permanente que LEVOU o dano (Ghyrson Starn: "that permanent or player")

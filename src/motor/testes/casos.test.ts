@@ -8961,6 +8961,63 @@ caso('613.1b', 'Wishclaw Talisman: busca, e um oponente à escolha de quem ativo
   igual(w.ctrl, 2, 'segue com ele no turno seguinte (sem duração)');
 });
 
+// ---------- T17 pedaço 1: Aura que mira objeto, anexar 'anterior' (SPIRITSEER) ----------
+const encanta = (e: EstadoTeste, nome: string, alvo: Obj) => {   // conjura a Aura, mira o alvo e para com a mágica na pilha
+  M.avancar(e); conj(e, nome);
+  ok(e.perg && e.perg.tipo === 'encantar', 'pergunta o que a Aura vai encantar (601.2c)');
+  M.responder(e, e.perg.ops.findIndex((o: Opcao) => o.o === alvo.id), x => x.pilha.length > 0);
+};
+caso('303.4a', "Rancor mira a criatura ao conjurar e entra presa a ela (608.3a); o alvo saiu antes de resolver: não resolve e vai ao cemitério (608.3b)", () => {
+  const mesa = () => cena({ campo: [[0, 'Forest'], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, 'Rancor']] });
+  const e = mesa(), ursos = objN(e, 0, 'Grizzly Bears');
+  encanta(e, 'Rancor', ursos);
+  M.avancar(e, x => !x.pilha.length);
+  const r = objN(e, 0, 'Rancor');
+  ok(r && M.anexadoA(e, r) === ursos, 'entrou presa à Grizzly Bears');
+  igual(M.poder(e, ursos), 4, '+2/+0');
+  const f = mesa(), u2 = objN(f, 0, 'Grizzly Bears');
+  encanta(f, 'Rancor', u2);
+  M.mover(f, u2.id, 'cemiterio');
+  M.avancar(f, x => !x.pilha.length);
+  ok(!objN(f, 0, 'Rancor'), 'não entrou no campo');
+  ok(f.jogs[0].zonas.cemiterio.some(id => f.objs[id].n === 'Rancor'), 'foi ao cemitério (608.3b)');
+});
+caso('303.4a', "Animate Dead: mira a carta de criatura no cemitério do oponente; ao entrar, devolve sob seu controle e se anexa a ela (anexar a 'anterior') com -1/-0; a Aura sai: sacrifica a criatura", () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Animate Dead']] });
+  const g = e.por(1, 'Hill Giant', { zona: 'cemiterio' }); e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+  encanta(e, 'Animate Dead', g);
+  M.avancar(e, x => !x.pilha.length && !x.pend.length);
+  M.avancar(e, x => !x.pilha.length && !x.pend.length);
+  const ad = objN(e, 0, 'Animate Dead'), gig = objN(e, 0, 'Hill Giant');
+  ok(gig, 'o Hill Giant voltou sob meu controle');
+  ok(ad && M.anexadoA(e, ad) === gig, 'Animate Dead presa a ele');
+  igual([M.poder(e, gig), M.resistencia(e, gig)], [2, 3], '-1/-0');
+  M.mover(e, ad.id, 'cemiterio'); M.avancar(e, x => !x.pilha.length && !x.pend.length);
+  ok(!objN(e, 0, 'Hill Giant') && e.jogs[1].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'sacrificado: volta ao cemitério do dono');
+});
+caso('303.4a', "Necromancy: o gatilho de entrada devolve a criatura e o encantamento vira Aura presa a ela (virarAura); a criatura sai e ele vai ao cemitério (704.5m)", () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Necromancy']] });
+  const g = e.por(1, 'Hill Giant', { zona: 'cemiterio' });
+  const n = e.por(0, 'Necromancy');
+  const ctx: any = { ...ctxDe(e), este: n.id, lki: { este: M.lkiDe(e, n) }, alvos: [[{ o: g.id, ts: g.ts }]] };
+  for (const f of M.carta('Necromancy').gat[0].fx) M.executar(e, f, ctx, null);
+  const gig = objN(e, 0, 'Hill Giant');
+  ok(gig && M.anexadoA(e, n) === gig, 'presa ao Hill Giant');
+  ok((M.dadoDe(e, n).sub || []).includes('Aura'), 'virou Aura');
+  M.mover(e, gig.id, 'exilio'); M.abe(e);
+  ok(n.zona === 'cemiterio', 'Aura presa a nada vai ao cemitério');
+});
+caso('608.2h', "Demonic Junker: dois marcadores +1/+1 só se uma criatura SUA foi destruída assim (olha como estava antes de sair)", () => {
+  for (const [dono, marc] of [[0, 2], [1, 0]]) {
+    const e = cena({ campo: [[0, 'Demonic Junker'], [dono, 'Grizzly Bears']] });
+    const j = objN(e, 0, 'Demonic Junker'), u = objN(e, dono, 'Grizzly Bears');
+    const ctx: any = { ...ctxDe(e), este: j.id, lki: { este: M.lkiDe(e, j) }, alvos: [[{ o: u.id, ts: u.ts }]] };
+    for (const f of M.carta('Demonic Junker').gat[0].fx) M.executar(e, f, ctx, null);
+    ok(u.zona === 'cemiterio', 'destruída');
+    igual(j.marc['+1/+1'] || 0, marc, dono ? 'do oponente: nada' : 'minha: +2');
+  }
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

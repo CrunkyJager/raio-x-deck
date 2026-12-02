@@ -101,14 +101,14 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   return false;
 }
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
-  sacEntra = null, desvio = null, descarta = null, tumulto = null, conjurada = false, conc = null, baixo = null }: any) => {
+  sacEntra = null, desvio = null, descarta = null, tumulto = null, conjurada = false, conc = null, anexo = null, baixo = null }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
   if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
   const sacs = sacEntra ? sacEntra.ids.filter((sid: number) => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
   for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
-  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, baixo });
+  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo });   // anexo: Aura presa ao alvo (608.3a)
   o.ctrl = ctrl;   // porta-ok: controle ao entrar (M.mover, 110.2)
   o.escolha = escolha;
   e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
@@ -117,7 +117,7 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   if (sacEntra && sacEntra.q > 0) M.porMarcadores(e, o, sacEntra.t, sacEntra.q);
   if (tumulto === 'marcador') M.porMarcadores(e, o, '+1/+1', 1);
   else if (tumulto === 'pressa') (o.anim || (o.anim = [])).push({ ts: o.ts, kw: [{ k: 'pressa' }], fim: null });   // 702.136a: pressa enquanto estiver no campo
-  const aura = conc && e.objs[conc.o] ? '(Aura em ' + e.objs[conc.o].n + ')' : '';
+  const pres = conc || anexo, aura = pres && e.objs[pres.o] ? '(Aura em ' + e.objs[pres.o].n + ')' : '';
   M.log(e, e.jogs[ctrl].nome, 'põe no campo', baixo ? 'uma criatura virada para baixo' : o.n, vir ? '(virado)' : '', aura);
   return o;
 };

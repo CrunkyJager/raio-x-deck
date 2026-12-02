@@ -29,6 +29,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
 | `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
+| `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
 | `efeitos.ts` | o executor (`M.executar`), substituições, fichas, quantidade | 608, 614, 111 |

@@ -12,7 +12,7 @@ const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha 
   cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha',
   masmorra: 'Aventurar: em qual masmorra entrar?', sala: 'Aventurar: para qual sala seguir?', evitarPerda: 'Perder vida ou pagar para não perder?',
   atacado: 'Ela entra atacando: quem ela ataca?', custoOu: 'Qual custo adicional você paga?', dividir: 'Dividir: quanto vai para este alvo?', presente: 'Presente: para qual oponente?',
-  jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', cavar: 'Escolha a carta' };
+  jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', encantar: 'O que a Aura vai encantar?', cavar: 'Escolha a carta' };
 
 /** uma resposta do humano: n = posição na lista de respostas (esc), t = rodada, q = o quadro da pergunta (para a tela ir até ela), r = a resposta (valor da tela) */
 export interface Decisao { n: number; t: number; q: number; j: number; tipo: string; ops: { v: any; n: string }[]; alvos?: { v: any; n: string }[]; r: any }

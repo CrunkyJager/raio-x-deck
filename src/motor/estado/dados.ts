@@ -76,7 +76,7 @@ function dadoCampo(e: Estado, o: Obj) {
     } finally { TRAVA.lendoTipo--; }
   }
   if (o.anexo && (d.kw || []).some((x: PalavraChave) => x.k === 'reconfigurar')) d = semCriatura(d);   // 702.151b: anexada, não é criatura
-  if (o.concedida && o.anexo) d = comoAura(d);   // 702.103b: concedida = Aura, não criatura
+  if (o.concedida && o.anexo) d = comoAura(d); else if (o.virouAura && o.anexo) d = M.comoAuraVirada(d);   // 702.103b; Necromancy
   if (e.jogs[o.ctrl] && e.jogs[o.ctrl].anel && M.ehPortador(e, o)) d = misto(d, ANEL_LEND);   // 701.54c: o Portador do Anel é lendário
   return d;
 }

@@ -117,9 +117,9 @@ M.prever = (e: Estado, j: number, id: number) => {
   M.mover(e, id, 'exilio'); o.previsto = e.turno.n; o.faceBaixo = true; o.olham = [j];   // 702.143a: virada para baixo; o dono pode olhar
   M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)'); M.agiu(e, j);
 };
-// Aura que mira objeto ao conjurar (303.4a): o motor ainda não conjura (anexar = T18); a de jogador (Curse) sim
-const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) =>
-  ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length);
+// Aura mira ao conjurar o que vai encantar (303.4a): jogador (Curse) ou objeto (estado/auras.ts); sem alvo, não conjura
+const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar'))
+  && (M.encantarJog(d) ? !jogsEncantaveis(e, j, d).length : M.auraSemAlvo(e, j, o, d));
 // tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
 // custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
 // feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)

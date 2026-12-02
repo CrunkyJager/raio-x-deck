@@ -114,7 +114,7 @@ M.poder = (e, o) => {
 M.anexadoA = (e: Estado, o: Obj) => {
   const a = o && o.anexo; if (!a) return null;
   const t = e.objs[a.id];
-  return t && t.ts === a.ts && t.zona === 'campo' ? t : null;
+  return t && t.ts === a.ts && (t.zona === 'campo' || t.zona === a.zona) ? t : null;   // a.zona: presa a carta no cemitério (Animate Dead)
 };
 M.anexosDe = (e: Estado, o: Obj) => e.campo.map(id => e.objs[id]).filter(x => presoA(e, x, o));
 // estáticas de regra de quem está preso a o ("equipped creature can't be blocked", Brotherhood Regalia; "enchanted

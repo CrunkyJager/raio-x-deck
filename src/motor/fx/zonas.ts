@@ -52,7 +52,7 @@ Object.assign(H, {
   },
   fasear: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) M.fasearFora(e, o.id); } },   // CR 702.26
   // semRegenerar ("can't be regenerated", 701.15c: Terminate, Putrefy): o escudo de regeneração não vale
-  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (!M.temKw(e, o, 'indestrutivel') && !M.salvaDestruir(e, o, !!f.semRegenerar)) M.mover(e, o.id, 'cemiterio'); } },   // CR 701.8, 702.12b
+  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { M.destruirGuardando(e, objsDe(e, f, ctx), !!f.semRegenerar, ctx); } },   // 701.8 (auras.ts)
   regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a
   // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
   // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
