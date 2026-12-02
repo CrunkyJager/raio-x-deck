@@ -2307,6 +2307,38 @@ caso('605.1b', "gatilho de mana ao virar terreno (Wild Growth, Regal Behemoth): 
   M.ativarMana(e, 0, fo, 0, 0);
   igual([e.objs[fo].virada, tot(e.jogs[0].reserva)], [true, 3], 'virou e a reserva tem 3');
 });
+caso('605.1b', 'Utopia Sprawl: a Floresta encantada virada para mana dá a cor escolhida pela Aura a mais (para quem controla a Floresta, mesmo com a Aura do oponente); sem cor escolhida, só a da Floresta', () => {
+  ok(M.carta('Utopia Sprawl').gat.every(g => M.gatOk(g)), 'gatilho aceito');
+  const e = cena({ campo: [[0, 'Forest'], [1, 'Utopia Sprawl']], passo: 'principal2' }); e.pend = [];
+  const [fo, us] = e.campo;
+  e.objs[us].anexo = { id: fo, ts: e.objs[fo].ts };
+  const pac = () => M.fontesDeMana(e, 0).find(f => f.id === fo).pacotes.map(p => Object.entries(p).filter(([, q]) => q).map(([c, q]) => c + q).join(''));
+  igual(pac(), ['G1'], 'sem cor escolhida: só G');
+  e.objs[us].escolha = { cor: 'R' };
+  ok(/G1/.test(pac()[0]) && /R1/.test(pac()[0]) && pac().length === 1, 'G + R num pacote só');
+});
+caso('605.5a', 'Forbidden Orchard: virar para mana dá a mana na hora; o gatilho tem alvo, então vai à pilha (não é de mana) e o oponente alvo cria um Espírito 1/1; virar sem ser para mana não dispara', () => {
+  ok(M.carta('Forbidden Orchard').gat.every(g => M.gatOk(g)) && !M.gatManaOk(M.carta('Forbidden Orchard').gat[0]), 'aceito, e não como habilidade de mana');
+  const e = cena({ jogs: 3, campo: [[0, 'Forbidden Orchard'], [0, 'Forest']] }); e.pend = [];
+  const [fo, fr] = e.campo;
+  M.virarObj(e, e.objs[fr]); igual(e.pend.length, 0, 'virar à toa não dispara');
+  M.ativarMana(e, 0, fo, 0, 0);
+  igual([e.objs[fo].virada, Object.values(e.jogs[0].reserva).reduce((a: number, b: any) => a + b, 0), e.pend.length], [true, 1, 1], 'mana na hora, gatilho pendente');
+  M.avancar(e);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 2) : -1);
+  const espiritos = j => e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spirit')).length;
+  igual([espiritos(0), espiritos(1), espiritos(2)], [0, 0, 1], 'o oponente escolhido cria o Espírito');
+});
+caso('707.9b', 'Mockingbird: pode entrar como cópia de criatura com VM ≤ mana gasta nela, mas é Pássaro (além dos outros tipos) e voa', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Serra Angel']], mao: [[0, 'Mockingbird']] }); e.pend = [];
+  const mb = e.objs[e.jogs[0].zonas.mao[0]];
+  mb.manaGasta = 3;                                                  // X = 2 + {U}
+  let ops: any = null;
+  M.entrarPermanente(e, mb.id, 0, {}, (_j, tipo, o) => { if (tipo === 'escolherCarta') { ops = o.filter(x => x.id !== undefined).map(x => e.objs[x.id].n); return o.find(x => x.id !== undefined && e.objs[x.id].n === 'Grizzly Bears'); } return o[0]; });
+  igual(ops, ['Grizzly Bears'], 'o Anjo (VM 5) passa da mana gasta');
+  const d = M.dadoDe(e, mb);
+  igual([d.n, M.poder(e, mb), (d.sub || []).includes('Bear') && (d.sub || []).includes('Bird'), M.temKw(e, mb, 'voar')], ['Grizzly Bears', 2, true, true], 'cópia do Urso, Pássaro e voa');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');

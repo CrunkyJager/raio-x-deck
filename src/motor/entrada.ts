@@ -33,7 +33,9 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       const r = ask(ctrl, 'escolherCarta', [...cand.map(x => ({ a: 'escolherCarta', id: x.id })), { a: 'nenhum' }], { id, op: 'copiarPermanente' });
       if (r.a !== 'nenhum' && e.objs[r.id]) {
         const S = e.objs[r.id], { faces, forma, ...base } = M.dadoBase(e, S);
-        clone = { ...base, n: base.n || S.n, ...(fz.tipos ? { tipos: [...new Set([...(base.tipos || []), ...fz.tipos])] } : {}) };
+        // 707.9b: as exceções ("except it's a Bird … and it has flying") fazem parte dos valores copiáveis
+        const mais = k => fz[k] ? { [k]: k === 'kw' ? [...(base.kw || []), ...fz.kw] : [...new Set([...(base[k] || []), ...fz[k]])] } : {};
+        clone = { ...base, n: base.n || S.n, ...mais('tipos'), ...mais('sub'), ...mais('kw') };
       }
     }
   }
