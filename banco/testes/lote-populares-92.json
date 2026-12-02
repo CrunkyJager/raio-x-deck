@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-92",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 92",
+ "casos": [
+  {
+   "carta": "Parhelion II",
+   "situacao": "tripulada e atacando",
+   "espera": "cria dois Anjos 4/4 com voar e vigilância já atacando"
+  },
+  {
+   "carta": "Riverchurn Monument",
+   "situacao": "mira um oponente com 15 cartas no cemitério",
+   "espera": "ele mói 15"
+  },
+  {
+   "carta": "Dalkovan Encampment",
+   "situacao": "ativada no principal 1, depois ataca",
+   "espera": "dois Guerreiros 1/1 virados e atacando, sacrificados no final"
+  },
+  {
+   "carta": "Doppelgang",
+   "situacao": "X=2 em duas criaturas",
+   "espera": "2 cópias de cada"
+  },
+  {
+   "carta": "Worldwalker Helm",
+   "situacao": "você cria um Tesouro",
+   "espera": "cria também um Mapa"
+  },
+  {
+   "carta": "Teferi, Temporal Pilgrim",
+   "situacao": "compra na etapa de compra",
+   "espera": "+1 lealdade"
+  },
+  {
+   "carta": "Merciless Eviction",
+   "situacao": "modo criaturas",
+   "espera": "exila todas as criaturas"
+  },
+  {
+   "carta": "Chandra, Awakened Inferno",
+   "situacao": "+2 com 3 oponentes",
+   "espera": "cada oponente toma 1 na manutenção dele, para sempre"
+  },
+  {
+   "carta": "Flagstones of Trokair",
+   "situacao": "destruída por Armageddon",
+   "espera": "busca uma Planície virada"
+  },
+  {
+   "carta": "Cori Mountain Monastery",
+   "situacao": "{3}{R},{T}",
+   "espera": "exila o topo; pode jogá-la até o fim do seu próximo turno"
+  }
+ ]
+}
