@@ -1,0 +1,1 @@
+{"v":2,"n":"Concordant Crossroads","id":"ff01b408-6d17-40a3-9efd-a1b341ec1307","oracleHash":"808b47a5","custo":{"p":["G"]},"vm":1,"ci":"G","cores":"G","tipos":["Enchantment"],"super":["World"],"est":[{"modo":"continuo","afeta":{"tipo":["Creature"],"zona":"campo"},"kw":[{"k":"pressa"}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-50.json"}}
