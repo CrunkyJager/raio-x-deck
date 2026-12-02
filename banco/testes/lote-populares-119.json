@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-119",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 119",
+ "casos": [
+  {
+   "carta": "Blitzball Stadium",
+   "situacao": "entra com X=2",
+   "espera": "marcador +1/+1 em até 2 criaturas alvo"
+  },
+  {
+   "carta": "Blitzball Stadium",
+   "situacao": "{3}, {T}",
+   "espera": "criatura alvo não pode ser bloqueada e compra ao causar dano de combate a jogador"
+  },
+  {
+   "carta": "Vastwood Fortification",
+   "situacao": "conjura",
+   "espera": "marcador +1/+1 na criatura alvo; ou terreno que entra virado e dá {G}"
+  },
+  {
+   "carta": "Environmental Sciences",
+   "situacao": "conjura",
+   "espera": "terreno básico na mão e ganha 2"
+  },
+  {
+   "carta": "Loki's Scepter",
+   "situacao": "entra",
+   "espera": "ganha controle da criatura até o fim do turno, desvira, pressa"
+  },
+  {
+   "carta": "Aminatou, the Fateshifter",
+   "situacao": "−1",
+   "espera": "exila outro permanente seu e ele volta"
+  },
+  {
+   "carta": "Wargate",
+   "situacao": "X=3",
+   "espera": "permanente de VM ≤ 3 do grimório no campo"
+  },
+  {
+   "carta": "Samurai's Katana",
+   "situacao": "entra",
+   "espera": "ficha Herói 1/1 equipada, +2/+2, atropelar e pressa"
+  },
+  {
+   "carta": "Bladehold War-Whip",
+   "situacao": "equipar outro Equipamento",
+   "espera": "custa {1} a menos"
+  },
+  {
+   "carta": "Inspirit, Flagship Vessel",
+   "situacao": "8 marcadores de carga",
+   "espera": "criatura voadora; outros artefatos seus com antimagia e indestrutíveis"
+  },
+  {
+   "carta": "The Enigma Jewel",
+   "situacao": "{T}",
+   "espera": "{C}{C}"
+  }
+ ]
+}
