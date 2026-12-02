@@ -2329,6 +2329,16 @@ caso('605.5a', 'Forbidden Orchard: virar para mana dá a mana na hora; o gatilho
   const espiritos = j => e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spirit')).length;
   igual([espiritos(0), espiritos(1), espiritos(2)], [0, 0, 1], 'o oponente escolhido cria o Espírito');
 });
+caso('707.9b', 'Mockingbird: pode entrar como cópia de criatura com VM ≤ mana gasta nela, mas é Pássaro (além dos outros tipos) e voa', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Serra Angel']], mao: [[0, 'Mockingbird']] }); e.pend = [];
+  const mb = e.objs[e.jogs[0].zonas.mao[0]];
+  mb.manaGasta = 3;                                                  // X = 2 + {U}
+  let ops: any = null;
+  M.entrarPermanente(e, mb.id, 0, {}, (_j, tipo, o) => { if (tipo === 'escolherCarta') { ops = o.filter(x => x.id !== undefined).map(x => e.objs[x.id].n); return o.find(x => x.id !== undefined && e.objs[x.id].n === 'Grizzly Bears'); } return o[0]; });
+  igual(ops, ['Grizzly Bears'], 'o Anjo (VM 5) passa da mana gasta');
+  const d = M.dadoDe(e, mb);
+  igual([d.n, M.poder(e, mb), (d.sub || []).includes('Bear') && (d.sub || []).includes('Bird'), M.temKw(e, mb, 'voar')], ['Grizzly Bears', 2, true, true], 'cópia do Urso, Pássaro e voa');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
