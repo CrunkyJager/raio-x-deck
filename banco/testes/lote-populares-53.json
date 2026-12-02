@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-53",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 53",
+ "casos": [
+  {
+   "carta": "Horizon of Progress",
+   "situacao": "vira pagando 1 de vida; depois {3},{T} com terreno na mão",
+   "espera": "mana de um tipo que seus terrenos produzem; põe o terreno virado"
+  },
+  {
+   "carta": "Final Fortune",
+   "situacao": "resolve no seu turno",
+   "espera": "turno extra; na etapa final dele você perde o jogo"
+  },
+  {
+   "carta": "Fell the Mighty",
+   "situacao": "mira uma 2/2; há 1/1, 2/2 e 5/5",
+   "espera": "só a 5/5 é destruída"
+  },
+  {
+   "carta": "Null Elemental Blast",
+   "situacao": "modo 2 em permanente",
+   "espera": "destrói (restrição multicolorida em falta)"
+  },
+  {
+   "carta": "Artist's Talent",
+   "situacao": "conjura mágica não-criatura; nível 2",
+   "espera": "pode descartar e comprar; não-criaturas custam {1} a menos"
+  },
+  {
+   "carta": "Xenagos, God of Revels",
+   "situacao": "devoção RG 4; início do combate com uma 3/3",
+   "espera": "não é criatura; a 3/3 vira 6/6 com pressa"
+  },
+  {
+   "carta": "Ba Sing Se",
+   "situacao": "sem terreno básico",
+   "espera": "entra virada; vira para {G}"
+  },
+  {
+   "carta": "Freed from the Real",
+   "situacao": "encanta criatura; paga {U} duas vezes",
+   "espera": "vira e desvira a criatura encantada"
+  },
+  {
+   "carta": "It That Betrays",
+   "situacao": "ataca; oponente sacrifica 2 permanentes não-ficha",
+   "espera": "elas entram sob seu controle"
+  },
+  {
+   "carta": "Fire Nation Palace",
+   "situacao": "{1}{R},{T} numa criatura sua e ela ataca",
+   "espera": "adiciona {R}{R}{R}{R} até o fim do combate"
+  }
+ ]
+}
