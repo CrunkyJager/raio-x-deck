@@ -2375,6 +2375,16 @@ caso('502.3', 'Grim Monolith: não desvira na etapa de desvirar (est naoDesvira)
   M.executar(e, M.carta('Grim Monolith').atv[1].fx[0], { voce: 0, este: gm.id, alvos: [], ilegal: {}, lki: {} }, null);
   igual(gm.virada, false, 'a habilidade desvira');
 });
+caso('707.2', 'clone ao entrar (Phyrexian Metamorph) copiando Wall of Omens: o gatilho de entrar copiado dispara e resolve (a carta impressa do clone não tem gatilho: antes dava exceção em M.gatilhoDe)', () => {
+  const e = cena({ campo: [[1, 'Wall of Omens']], mao: [[0, 'Phyrexian Metamorph']] }); e.pend = [];
+  const mm = e.objs[e.jogs[0].zonas.mao[0]];
+  M.entrarPermanente(e, mm.id, 0, {}, (_j, tipo, o) => tipo === 'escolherCarta' ? o.find(x => x.id !== undefined && e.objs[x.id].n === 'Wall of Omens') : o[0]);
+  igual(M.dadoDe(e, mm).n, 'Wall of Omens', 'é cópia');
+  ok(e.pend.length === 1, 'o gatilho de entrar disparou');
+  const m = e.jogs[0].zonas.mao.length;
+  M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length - m, 1, 'comprou 1 (o gatilho resolveu)');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
