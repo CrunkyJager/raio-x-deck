@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-86",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 86",
+ "casos": [
+  {
+   "carta": "Phyresis",
+   "situacao": "encanta criatura 3/3",
+   "espera": "ela tem infectar"
+  },
+  {
+   "carta": "Manamorphose",
+   "situacao": "conjura",
+   "espera": "adiciona 2 manas; compra 1"
+  },
+  {
+   "carta": "Debt to the Deathless",
+   "situacao": "X=3, 3 oponentes",
+   "espera": "cada oponente perde 6; você ganha 18"
+  },
+  {
+   "carta": "Vorpal Sword",
+   "situacao": "equipada numa 2/2",
+   "espera": "4/2 com toque mortífero"
+  },
+  {
+   "carta": "Gingerbread Cabin",
+   "situacao": "entra com 3 outras Florestas",
+   "espera": "entra desvirada e cria Food"
+  },
+  {
+   "carta": "Savage Beating",
+   "situacao": "modo 2 no combate",
+   "espera": "desvira suas criaturas; combate extra"
+  },
+  {
+   "carta": "Heaped Harvest",
+   "situacao": "entra; depois sacrifica por {2}",
+   "espera": "busca básico virado; ganha 3 e busca outro"
+  },
+  {
+   "carta": "Wyll's Reversal",
+   "situacao": "mágica do oponente mira sua criatura",
+   "espera": "troca o alvo"
+  },
+  {
+   "carta": "Eclipsed Realms",
+   "situacao": "escolhe Elf, vira para pagar criatura Elf",
+   "espera": "mana de qualquer cor"
+  },
+  {
+   "carta": "Finale of Glory",
+   "situacao": "X=4",
+   "espera": "4 Soldados 2/2 com vigilância"
+  }
+ ]
+}
