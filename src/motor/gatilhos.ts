@@ -88,7 +88,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'ativa': return ev.ev === 'ativa' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);   // 602.2 (habilidade que não é de mana)
     case 'portador': return ev.ev === 'portador' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
     case 'nivel': return ev.ev === 'nivel' && ev.id === F.id && ev.ts === F.ts && ev.n === g.n;   // CR 716.2b: "quando esta Classe vira nível N"
-    case 'fase': return ev.ev === 'fase' && ev.passo === g.passo && relJog(g.deQuem || 'voce', ev.ativo, F.ctrl);
+    case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || (g.passo === 'proximaPrincipal' && /^principal/.test(ev.passo))) && relJog(g.deQuem || 'voce', ev.ativo, F.ctrl);
     case 'compra': return ev.ev === 'compra' && (!g.quem || relJog(g.quem.ctrl || 'qualquer', ev.j, F.ctrl)) && (!g.jog || relJog(g.jog, ev.j, F.ctrl));
     case 'descarta': return g.grupo                    // CR 701.9: uma vez por carta, ou uma vez pelo lote ("one or more")
       ? ev.ev === 'descartaGrupo' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.quem || ev.ids.some((id: number) => bate(e, e.objs[id], g.quem, ctx)))
@@ -113,25 +113,14 @@ const deQualquerLugar = (g: Gatilho) => g.ev === 'vaiCemiterio' && !!g.quem && g
 const zonas = (g: Gatilho): string[] => g.zonaAtiva || (deQualquerLugar(g) ? ['campo', 'cemiterio'] : ['campo']);
 
 // ---------- gatilho atrasado (CR 603.7) ----------
-// e.atras = [{g, ctrl, fonte, n, t (turno em que nasceu), lki, mem, ts}]. g é um gatilho comum com nesteTurno/proximoTurno.
-const memoAtr = new WeakMap();
-M.atrasadoOk = (g: Gatilho) => {
-  if (!g || typeof g !== 'object') return false;
-  if (memoAtr.has(g)) return memoAtr.get(g);
-  const { nesteTurno, proximoTurno, ...resto } = g;
-  // {alvo:N} dentro do atrasado = o alvo N de quem o criou (Alora: "devolva aquela criatura"), herdado no mem; o ts diz se ainda é o mesmo (400.7)
-  const us = M.alvosUsados(g.fx), comAlvos = us.length ? { ...resto, alvos: Array.from({ length: Math.max(...us) + 1 }, () => ({ f: {} })) } : resto;
-  const ok = ['fase', 'conjura'].includes(g.ev) && !g.alvos && !g.zonaAtiva && M.gatOk(comAlvos);   // "anterior" = o que o efeito antes dele moveu (Hellkite Courser), guardado no mem com o ts
-  memoAtr.set(g, ok);
-  return ok;
-};
+// e.atras = [{g, ctrl, fonte, n, t (turno em que nasceu), lki, mem, ts}]. g é um gatilho comum com nesteTurno/proximoTurno (M.atrasadoOk: atrasados.ts).
 function atrasados(e: Estado, ev: Evento) {
   if (!e.atras || !e.atras.length) return;
   for (const A of e.atras) {
     if (A.feito) continue;
     if (A.g.proximoTurno && e.turno.n <= A.t) continue;
     if (A.g.nesteTurno && e.turno.n !== A.t) { A.feito = true; continue; }
-    const F = { id: A.fonte, ctrl: A.ctrl, ts: A.lki ? A.lki.ts : -1 };
+    const F = { id: A.fonte, ctrl: A.ctrl, ts: A.lki ? A.lki.ts : -1, movidos: A.mem && A.mem.lembradas };   // quem {lembrada}: "that token" (Ugin +1)
     if (A.g.deQuem === 'oponenteEscolhido' && (ev.ev !== 'fase' || ev.ativo !== (A.mem && A.mem.jog))) continue;   // o oponente escolhido ao criar
     if (!bateEv(e, A.g, ev, F) || !cond(e, A.g.se, { voce: A.ctrl, este: A.fonte })) continue;
     A.feito = true;                                                                       // 603.7c: uma vez só

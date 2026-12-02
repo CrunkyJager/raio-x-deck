@@ -2582,9 +2582,10 @@
       "final",
       "principal1",
       "principal2",
-      "fimCombate"
+      "fimCombate",
+      "proximaPrincipal"
      ],
-     "description": "ev fase"
+     "description": "ev fase (proximaPrincipal: \"at the beginning of your next main phase\", a 1ª ou 2ª principal que vier, Mana Drain)"
     },
     "deQuem": {
      "enum": [

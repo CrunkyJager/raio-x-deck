@@ -244,8 +244,8 @@ const PROC = {
         if (M.alvoLegal(e, d.alvos[i], esc, ctx0)) legais++; else P.ilegal[i + ':' + k] = true;
       }));
       // CR 608.2h: o que se sabe dos alvos agora (o efeito pode tirá-los do campo no meio)
-      pil.lki = pil.lki || {};
-      pil.lki.alvos = (pil.alvos || []).map((l: Esc[]) => (l || []).map((esc: Esc) => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));
+      pil.lki = pil.lki || {}; pil.lki.alvos = pil.mem?.lkiAlvos;   // o atrasado herda o LKI de quem o criou (Mana Drain)
+      pil.lki.alvos ||= (pil.alvos || []).map((l: Esc[]) => (l || []).map((esc: Esc) => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));
       if (tem && !legais) { e.proc = null; M.log(e, o.n, 'não resolve: alvos ilegais'); tirarDaPilha(e, o); return; }
       P.i = 0;
       if (pil.opc && pil.opc.presente && !e.jogs[pil.opc.jog].saiu) { M.darPresente(e, pil.opc.jog, d); M.log(e, e.jogs[pil.opc.jog].nome, 'recebe o presente'); }   // 702.174b: antes dos efeitos

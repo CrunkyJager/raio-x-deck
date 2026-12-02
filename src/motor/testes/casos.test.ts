@@ -9018,6 +9018,88 @@ caso('608.2h', "Demonic Junker: dois marcadores +1/+1 só se uma criatura SUA fo
   }
 });
 
+// ---------- T17 pedaço 2: gatilhos atrasados (CR 603.7) ----------
+const fxDe = (e: EstadoTeste, fxs: any[], ctx: any, ask: any = null) => { for (const f of fxs) M.executar(e, f, ctx, ask); };
+caso('603.7', "Mana Drain: anula; no começo da sua PRÓXIMA fase principal (a 2ª, se foi na 1ª) você ganha {C} igual ao valor de mana da mágica", () => {
+  const e = cena({ mao: [[1, 'Hill Giant']] });
+  const u = e.jogs[1].zonas.mao[0]; M.mover(e, u, 'pilha'); const U = e.objs[u];
+  fxDe(e, M.carta('Mana Drain').fx, { voce: 0, este: -1, alvos: [[{ o: u, ts: U.ts }]], ilegal: {}, lki: { alvos: [[M.lkiDe(e, U)]] } });
+  igual(U.zona, 'cemiterio', 'anulada');
+  igual(e.atras!.length, 1, 'atrasado criado');
+  passarAte(e, 'principal2');
+  igual([e.pend.length, e.atras!.length, e.turno.n], [1, 0, 2], 'disparou na 2ª principal do mesmo turno');
+  M.avancar(e, x => x.pilha.length > 0); M.avancar(e, x => !x.pilha.length);
+  igual([e.jogs[0].reserva.C, e.turno.passo], [4, 'principal2'], '{C}{C}{C}{C}');
+});
+caso('603.7', "Ugin, the Ineffable +1: exila o topo virado para baixo, cria um Espírito 2/2; quando a ficha sai do campo, a carta exilada vai para a mão", () => {
+  const e = cena({ campo: [[0, 'Ugin, the Ineffable']] });
+  const ug = objN(e, 0, 'Ugin, the Ineffable'), topo = e.jogs[0].zonas.grimorio.at(-1)!;
+  fxDe(e, M.carta('Ugin, the Ineffable').atv[0].fx, { ...ctxDe(e), este: ug.id, lki: { este: M.lkiDe(e, ug) } }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  ok(e.objs[topo].zona === 'exilio' && e.objs[topo].faceBaixo, 'exilada virada para baixo');
+  const fx = e.campo.map(id => e.objs[id]).find(o => o.ficha)!;
+  ok(fx, 'ficha criada'); igual(e.atras!.length, 1, 'atrasado criado');
+  M.mover(e, e.por(0, 'Grizzly Bears').id, 'cemiterio');
+  igual(e.pend.length, 0, 'outra criatura sair não dispara');
+  M.mover(e, fx.id, 'cemiterio');
+  igual(e.pend.length, 1, 'a ficha saiu: disparou'); igual(e.atras!.length, 0, 'uma vez só');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  ok(e.objs[topo].zona === 'mao', 'a carta exilada foi para a mão');
+});
+caso('603.7a', "Together Forever {1}: escolhe criatura com marcador; quando ela morre neste turno, volta para a mão do dono", () => {
+  const e = cena({ campo: [[0, 'Together Forever'], [1, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }], [1, 'Hill Giant', { obj: { marc: { '+1/+1': 1 } } }]] });
+  const tf = objN(e, 0, 'Together Forever'), u = objN(e, 1, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant');
+  ok(M.fxSuportado(M.carta('Together Forever').atv[0].fx), 'aceito');
+  fxDe(e, M.carta('Together Forever').atv[0].fx, { ...ctxDe(e), este: tf.id, alvos: [[{ o: u.id, ts: u.ts }]] });
+  M.mover(e, h.id, 'cemiterio'); igual(e.pend.length, 0, 'outra criatura morrer não dispara');
+  M.mover(e, u.id, 'cemiterio'); igual(e.pend.length, 1, 'a escolhida morreu: disparou');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  ok(e.jogs[1].zonas.mao.some(id => e.objs[id].n === 'Grizzly Bears'), 'voltou para a mão do dono');
+});
+caso('603.7a', "Full Throttle: no começo de cada combate deste turno, desvira as criaturas que atacaram neste turno", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { virada: true }], [0, 'Hill Giant', { virada: true }]] });
+  const u = objN(e, 0, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant');
+  e.turno.ataques = [{ id: u.id, ts: u.ts }];
+  fxDe(e, M.carta('Full Throttle').fx, ctxDe(e));
+  M.evento(e, { ev: 'fase', passo: 'inicioCombate', ativo: 0 });
+  igual(e.pend.length, 1, 'disparou no começo do combate');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  igual([u.virada, h.virada], [false, true], 'só a que atacou desvira');
+  M.evento(e, { ev: 'fase', passo: 'inicioCombate', ativo: 0 });
+  igual(e.pend.length, 1, 'dispara de novo no combate seguinte (não é de uma vez só)');
+});
+caso('603.7', "Gift of Immortality: a criatura encantada morre e volta; no começo do próximo passo final a Aura volta presa a ela", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] });
+  const u = objN(e, 0, 'Grizzly Bears');
+  const gi = e.por(0, 'Gift of Immortality', { obj: { anexo: { id: u.id, ts: u.ts } } });
+  M.mover(e, u.id, 'cemiterio'); M.abe(e);
+  ok(gi.zona === 'cemiterio', 'a Aura foi ao cemitério (704.5m)');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  const u2 = objN(e, 0, 'Grizzly Bears'); ok(u2, 'a criatura voltou');
+  igual(e.atras!.length, 1, 'atrasado do passo final');
+  passarAte(e, 'final'); M.avancar(e, x => !x.pend.length && !x.pilha.length && !!objN(x, 0, 'Gift of Immortality'));
+  const g2 = objN(e, 0, 'Gift of Immortality');
+  ok(g2 && M.anexadoA(e, g2) === objN(e, 0, 'Grizzly Bears'), 'a Aura voltou presa à criatura');
+});
+caso('603.7', "All-Out Assault: entra na fase principal → combate e principal extras; quando você atacar de novo neste turno, desvira suas criaturas", () => {
+  const e = cena({ campo: [[0, 'All-Out Assault'], [0, 'Grizzly Bears', { virada: true }]] });
+  const a = objN(e, 0, 'All-Out Assault'), u = objN(e, 0, 'Grizzly Bears');
+  ok(M.gatOk(M.carta('All-Out Assault').gat[0]), 'aceito');
+  igual([M.poder(e, u), M.temKw(e, u, 'toqueMortifero')], [3, true], '+1/+1 e toque mortífero');
+  fxDe(e, M.carta('All-Out Assault').gat[0].fx, { ...ctxDe(e), este: a.id, lki: { este: M.lkiDe(e, a) } });
+  igual(e.atras!.length, 1, 'atrasado criado');
+  M.evento(e, { ev: 'atacantesDeclarados', j: 1 }); igual(e.pend.length, 0, 'ataque do oponente não conta');
+  M.evento(e, { ev: 'atacantesDeclarados', j: 0 }); igual(e.pend.length, 1, 'você atacou: disparou');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  igual(u.virada, false, 'desvirou');
+});
+caso('603.7c', "Twinferno: a próxima instantânea ou feitiço que você conjurar neste turno é copiada; acaba no fim do turno", () => {
+  const m = M.carta('Twinferno').fx[0].modos[0][0];
+  ok(M.fxSuportado(M.carta('Twinferno').fx) && m.quando.nesteTurno && m.quando.fx, 'aceito, com o efeito dentro do atrasado');
+  const e = cena({});
+  fxDe(e, [m], ctxDe(e)); igual(e.atras!.length, 1);
+  e.turno.n++; M.fimAtrasados(e); igual(e.atras!.length, 0, 'acabou com o turno');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

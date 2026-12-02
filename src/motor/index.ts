@@ -14,6 +14,7 @@ import './fx/jogo';
 import './turno';
 import './combate';
 import './gatilhos';
+import './atrasados';
 import './agentes';
 import './masmorras';
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
