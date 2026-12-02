@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-100",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 100",
+ "casos": [
+  {
+   "carta": "Tezzeret, Betrayer of Flesh",
+   "situacao": "−2 num artefato não-Veículo",
+   "espera": "vira criatura artefato 4/4"
+  },
+  {
+   "carta": "Tarrian's Journal",
+   "situacao": "{T}, sacrifica outro artefato",
+   "espera": "compra uma (só como feitiço)"
+  },
+  {
+   "carta": "Remote Isle",
+   "situacao": "entra",
+   "espera": "entra virada; ciclar {2}"
+  },
+  {
+   "carta": "Garruk, Cursed Huntsman",
+   "situacao": "0 e um Lobo morre",
+   "espera": "dois Lobos 2/2; Garruk ganha um marcador de lealdade"
+  },
+  {
+   "carta": "Tevesh Szat, Doom of Fools",
+   "situacao": "+1 sacrificando outra criatura",
+   "espera": "compra duas"
+  },
+  {
+   "carta": "Maul of the Skyclaves",
+   "situacao": "entra com criatura sua",
+   "espera": "se anexa; +2/+2 com voar e iniciativa"
+  },
+  {
+   "carta": "Unstable Amulet",
+   "situacao": "conjura mágica do exílio",
+   "espera": "1 de dano em cada oponente"
+  },
+  {
+   "carta": "Koth, Fire of Resistance",
+   "situacao": "−3 com 5 Montanhas",
+   "espera": "5 de dano na criatura alvo"
+  },
+  {
+   "carta": "Sorin Markov",
+   "situacao": "−3 em oponente com 40",
+   "espera": "a vida dele vira 10"
+  },
+  {
+   "carta": "Restless Reef",
+   "situacao": "ataca animada",
+   "espera": "o jogador alvo mói quatro"
+  }
+ ]
+}
