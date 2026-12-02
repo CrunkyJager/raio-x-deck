@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-63",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 63",
+ "casos": [
+  {
+   "carta": "Touch the Spirit Realm",
+   "situacao": "entra mirando criatura do oponente",
+   "espera": "exilada enquanto o encantamento ficar"
+  },
+  {
+   "carta": "Gift of Immortality",
+   "situacao": "criatura encantada morre",
+   "espera": "volta ao campo (a Aura não volta: falta)"
+  },
+  {
+   "carta": "Passionate Archaeologist",
+   "situacao": "comandante no campo, conjura do exílio mágica VM 4",
+   "espera": "4 de dano no oponente"
+  },
+  {
+   "carta": "Grave Researcher",
+   "situacao": "sua manutenção",
+   "espera": "vigia 1"
+  },
+  {
+   "carta": "Loran's Escape",
+   "situacao": "sua criatura mirada por remoção",
+   "espera": "antimagia e indestrutível até o fim do turno; vidência 1"
+  },
+  {
+   "carta": "Sage's Reverie",
+   "situacao": "entra numa criatura, você tem outra Aura",
+   "espera": "compra 2; +2/+2"
+  },
+  {
+   "carta": "Divine Visitation",
+   "situacao": "você cria 3 fichas de Soldado",
+   "espera": "3 Anjos 4/4 voar vigilância"
+  },
+  {
+   "carta": "The Last Agni Kai",
+   "situacao": "sua 5/5 luta com 2/2 do oponente",
+   "espera": "a 2/2 morre"
+  },
+  {
+   "carta": "Day of Judgment",
+   "situacao": "criaturas no campo",
+   "espera": "todas destruídas"
+  },
+  {
+   "carta": "Angel's Grace",
+   "situacao": "vida 3, leva 10",
+   "espera": "fica com 1; não perde neste turno"
+  }
+ ]
+}
