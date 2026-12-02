@@ -1,0 +1,1 @@
+{"v":2,"n":"Personal Tutor","id":"90f54959-2c9b-4b8a-84c9-d6893eb43553","oracleHash":"e8c7807f","custo":{"p":["U"]},"vm":1,"ci":"U","cores":"U","tipos":["Sorcery"],"fx":[{"op":"embaralhar","quem":"voce"},{"op":"buscar","f":{"tipo":["Sorcery"]},"revelar":true,"para":"grimorio"}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-69.json"}}
