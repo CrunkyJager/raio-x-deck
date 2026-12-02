@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-103",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 103",
+ "casos": [
+  {
+   "carta": "Machinist's Arsenal",
+   "situacao": "entra com dois artefatos seus no campo (ele incluso)",
+   "espera": "Hero 1/1 equipado vira 5/5 Artífice"
+  },
+  {
+   "carta": "Jegantha, the Wellspring",
+   "situacao": "{T}",
+   "espera": "{W}{U}{B}{R}{G}"
+  },
+  {
+   "carta": "Jade Orb of Dragonkind",
+   "situacao": "{T}",
+   "espera": "{G}"
+  },
+  {
+   "carta": "Calamity of the Titans",
+   "situacao": "criatura incolor de valor 7 na mão",
+   "espera": "exila criaturas e planeswalkers de valor 6 ou menos"
+  },
+  {
+   "carta": "Voyage Home",
+   "situacao": "com quatro artefatos",
+   "espera": "custa 4 a menos; compra três e ganha 3"
+  },
+  {
+   "carta": "In the Darkness Bind Them",
+   "situacao": "capítulo IV com dois oponentes",
+   "espera": "toma uma criatura de cada até o fim do turno, desvirada e com ímpeto; o Anel tenta"
+  },
+  {
+   "carta": "Skittering Invasion",
+   "situacao": "resolve",
+   "espera": "cinco Eldrazi Spawn 0/1 que sacrificam por {C}"
+  },
+  {
+   "carta": "Sunken Palace",
+   "situacao": "entra",
+   "espera": "entra virada; {T}: {U}"
+  },
+  {
+   "carta": "Ugin's Mastery",
+   "situacao": "conjura criatura incolor",
+   "espera": "uma 2/2 virada para baixo"
+  },
+  {
+   "carta": "Abandon Attachments",
+   "situacao": "descarta uma",
+   "espera": "compra duas"
+  }
+ ]
+}
