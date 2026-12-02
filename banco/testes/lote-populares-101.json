@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-101",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 101",
+ "casos": [
+  {
+   "carta": "Idyllic Grange",
+   "situacao": "entra com três outras Planícies",
+   "espera": "entra desvirada; +1/+1 numa criatura sua"
+  },
+  {
+   "carta": "Cryptcaller Chariot",
+   "situacao": "você descarta duas cartas",
+   "espera": "duas fichas Zumbi 2/2 viradas"
+  },
+  {
+   "carta": "Chandra, Hope's Beacon",
+   "situacao": "conjura a primeira instantânea do turno",
+   "espera": "copia a mágica"
+  },
+  {
+   "carta": "Ajani, Caller of the Pride",
+   "situacao": "−8 com 20 de vida",
+   "espera": "20 fichas Gato 2/2"
+  },
+  {
+   "carta": "My Precious",
+   "situacao": "equipada",
+   "espera": "a criatura tem resguardo e não pode ser bloqueada"
+  },
+  {
+   "carta": "Troop of Ponies",
+   "situacao": "{2}, {T}, sacrifica",
+   "espera": "um terreno básico virado no campo e outro na mão"
+  },
+  {
+   "carta": "Tezzeret, Artifice Master",
+   "situacao": "0 com três artefatos",
+   "espera": "compra duas"
+  },
+  {
+   "carta": "Genesis Ultimatum",
+   "situacao": "resolve",
+   "espera": "permanentes das cinco do topo no campo, o resto na mão; ela é exilada"
+  },
+  {
+   "carta": "Restless Anchorage",
+   "situacao": "ataca animada",
+   "espera": "cria uma ficha Mapa"
+  },
+  {
+   "carta": "Lolth, Spider Queen",
+   "situacao": "uma criatura sua morre",
+   "espera": "Lolth ganha um marcador de lealdade"
+  }
+ ]
+}
