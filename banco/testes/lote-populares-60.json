@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-60",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 60",
+ "casos": [
+  {
+   "carta": "Painful Truths",
+   "situacao": "paga com 3 cores",
+   "espera": "compra 3 e perde 3"
+  },
+  {
+   "carta": "Gift of the Viper",
+   "situacao": "criatura 2/2 virada",
+   "espera": "3/3 com alcance e toque mortífero; desvira"
+  },
+  {
+   "carta": "The Aetherspark",
+   "situacao": "+1 numa criatura sua",
+   "espera": "anexa e põe +1/+1; −5 compra 2; −10 dez manas de uma cor"
+  },
+  {
+   "carta": "Seize the Spotlight",
+   "situacao": "3 oponentes escolhem fortuna",
+   "espera": "compra 3 e 3 Tesouros"
+  },
+  {
+   "carta": "Khalni Ambush",
+   "situacao": "sua 4/4 contra 3/3 do oponente",
+   "espera": "lutam: a dele morre"
+  },
+  {
+   "carta": "Call Forth the Tempest",
+   "situacao": "conjurada",
+   "espera": "cascata duas vezes"
+  },
+  {
+   "carta": "The Walls of Ba Sing Se",
+   "situacao": "no campo",
+   "espera": "suas outras permanentes indestrutíveis"
+  },
+  {
+   "carta": "Hit the Mother Lode",
+   "situacao": "conjurada",
+   "espera": "descobrir 10"
+  },
+  {
+   "carta": "Tezzeret the Seeker",
+   "situacao": "−5 com 3 artefatos",
+   "espera": "os 3 viram criaturas 5/5 até o fim do turno"
+  },
+  {
+   "carta": "Season of Gathering",
+   "situacao": "5 patas: modo 3 + modo 2",
+   "espera": "compra = maior poder; destrói artefatos"
+  }
+ ]
+}

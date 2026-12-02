@@ -1,0 +1,42 @@
+# Deck Stangg do Felipe (Mesa ao vivo 02/12): 37 cartas fora do banco + 1 com falta. PRIORIDADE antes da T65.
+Stangg, Echo Warrior
+Ancient Animus
+Beamtown Beatstick
+Boar Umbra
+Bonesplitter
+Cultivator's Caravan
+Elephant Guide
+Elvish Rejuvenator
+Explorer's Scope
+Fecundity
+Fires of Yavimaya
+Fireshrieker
+Gift of Paradise
+Golem-Skin Gauntlets
+Gruul Guildgate
+Gruul Locket
+Hellkite Charger
+Jaspera Sentinel
+Kodama's Might
+Leafkin Druid
+Madcap Skills
+Ogre's Cleaver
+Pick Your Poison
+Primal Might
+Prowler's Helm
+Rabid Bite
+Raiders' Karve
+Ranger's Guile
+Rogue's Gloves
+Rugged Highlands
+Spider Umbra
+Strider Harness
+Sword of Vengeance
+Tail Swipe
+Timber Gorge
+Uncontrollable Anger
+Vulshok Morningstar
+# com falta: Shiny Impetus (incitada enquanto encantada), Strong Back (Aura que mira a encantada custa 3 a menos)
+
+## Andamento (adepto-populares, 02/12)
+- lote-stangg-1 (Stangg + Ancient Animus … Fecundity): no banco 10 / motor joga 9 — Beamtown Beatstick com falta (dano a batalha). MOTOR: `token.anexadaA` estava no esquema mas o motor ignorava (a gêmea entrava sem as cópias, e a cobertura contava como "joga"); agora em `src/motor/fx/anexada.ts` (+ 2 linhas trocadas no op ficha). Caso novo no Vitest (707.2: gêmea 8/7 com Bonesplitter + Boar Umbra copiadas, tudo sacrificado na etapa final). 20 partidas com Stangg de comandante: 0 erros, 113 cópias presas à gêmea; partida.mjs Stangg 200 5: 2.0% (base 1.5), erros 0.
