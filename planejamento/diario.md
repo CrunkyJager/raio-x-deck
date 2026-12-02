@@ -103,3 +103,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12: v0.120.0 — 1ª entrega da fila da Mesa (Edgar Markov, Dockside) + T65 64–66 (660/475).
 - 02/12: v0.121.0 — T62 pedaços 9–13 (TS7 2.118) + T65 67–69 (690/497). WARLOCK (analista leve, %12) aberto a pedido do Felipe.
 - 02/12: v0.122.0 — T65 70–72 (720/516). CPU: raiox-pesado agora tem 2 vagas no PC todo (Felipe: bateu 100%).
+- 02/12: v0.123.0 — T62 pedaços 14–16 (TS7 1.746).
