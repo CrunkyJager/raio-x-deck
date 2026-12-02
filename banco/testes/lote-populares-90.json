@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-90",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 90",
+ "casos": [
+  {
+   "carta": "Cliffgate",
+   "situacao": "entra escolhendo verde",
+   "espera": "entra virada; vira para {R} ou {G}"
+  },
+  {
+   "carta": "Collective Effort",
+   "situacao": "escolhe destruir criatura 5/5 e encantamento",
+   "espera": "os dois são destruídos"
+  },
+  {
+   "carta": "Chocobo Racetrack",
+   "situacao": "terreno entra sob seu controle",
+   "espera": "ficha Bird 2/2; ela ganha +1/+0 no próximo terreno"
+  },
+  {
+   "carta": "Chitterspitter",
+   "situacao": "manutenção sacrificando uma ficha, 2 Squirrels",
+   "espera": "1 marcador acorn; Squirrels +1/+1"
+  },
+  {
+   "carta": "Tolaria West",
+   "situacao": "transmuta da mão por {1}{U}{U}",
+   "espera": "busca uma carta de VM 0"
+  },
+  {
+   "carta": "Jace, the Mind Sculptor",
+   "situacao": "usa o 0",
+   "espera": "compra 3, devolve 2 ao topo"
+  },
+  {
+   "carta": "Hidden Hideout",
+   "situacao": "{2},{T} numa criatura com marcador",
+   "espera": "ela ganha vínculo com a vida até o fim do turno"
+  },
+  {
+   "carta": "Sunfall",
+   "situacao": "4 criaturas no campo",
+   "espera": "todas exiladas"
+  },
+  {
+   "carta": "Khalni Garden",
+   "situacao": "entra",
+   "espera": "entra virada e cria Plant 0/1"
+  },
+  {
+   "carta": "Spirit Water Revival",
+   "situacao": "conjurada sem pagar o waterbend",
+   "espera": "compra 2 e vai para o exílio"
+  }
+ ]
+}
