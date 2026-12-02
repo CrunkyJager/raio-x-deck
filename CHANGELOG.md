@@ -11,6 +11,11 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Pedaço 13: main v0.120.0 trazida (conflito só no CHANGELOG; o permanentes.ts juntou sozinho; o `F` novo do combate.ts ganhou tipo). Com a main o TS7 foi a 2.269; pilha/escolher.ts, pilha/conjurar.ts e estado/zonas.ts fechados → 2.118. Só o estado/zonas.ts entra no tsconfig.fechados.json: escolher e conjurar importam pilha/alvos, custos, opcoes, pagar e permissoes, ainda abertos (entram quando esses fecharem). Estado ganhou `efTemp?: EfTemp[]` e `volta?: Volta[]` (Volta em tipos.ts). No conjurar.ts, kwsDe(e, o) (as palavras-chave do dado atual) e o tipo Teste (e, j, o, face?) encurtam as linhas; saiu o import de Perguntar, que não era usado. Linhas no teto da trava de tamanho (escolher 154/14, conjurar 312/18, zonas 291/29), sem mudar o que fazem. Testes: check 0 · Vitest 900/1 pulado · partida Stangg 200 5 igual à base nova da v0.120.0 (2,0/40,5/18,5/39,0, turno 10,1, erros 0).
 - Próximo (pedaço 14): pilha/custos.ts, turno.ts, pilha.ts.
 
+## v0.121.0 — 02/12/2026 · T62 pedaços 9–13 (tipos do motor) e T65 lotes 67–69
+Testes: tsc 0 erros · Vitest 900/1 · partida Stangg 200 5 igual à v0.120.0 (2,0/40,5/18,5/39,0, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
+- T62 (só tipos, sem mudar comportamento): pedaços 9–13 dão tipo a agentes, combate, efeitos, mana, fx/permanentes, estado/base e zonas, dados, filtros, gatilhos, pilha/escolher e pilha/conjurar. Erros de tipo implícito (TS7) 3.134 → 2.118.
+- T65 lote 67: no banco 10 · joga 7. Lote 68: 10 · 7. Lote 69: 10 · 8. **T65 até aqui: no banco 690 · motor joga 497.** Pedidos ao motor em banco/pedidos-esquema.md (There and Back Again, Single Combat, airbend, Dawn Charm, Freerunning, Everybody Lives!).
+
 ## v0.120.0 — 02/12/2026 · 1ª entrega da fila automática da Mesa; T65 lotes 64–66
 Testes: Vitest 900/1 · check 0 erros · valida 0 erros · partida 200 5: Stangg 2,0 / Krenko 40,5 / Lathril 18,5 / Edgar 39,0, turno 10,1, erros 0. O Edgar sobe de 32 para 39 porque o comandante dele agora joga pela ficha (eminência cria Vampiros, ataque põe marcadores); antes jogava só o corpo.
 - Fila (rodou sozinha às 10h pelo cron): Edgar Markov e Dockside Extortionist, pedidas pela Mesa. rev.por = fila-auto (provisórias).
