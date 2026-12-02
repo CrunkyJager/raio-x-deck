@@ -77,18 +77,23 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   const tumulto = ask && temTumulto(e, o, d, ctrl) ? ask(ctrl, 'tumulto', [{ a: 'marcador' }, { a: 'pressa' }], { id }).a : null;
   // "se esta fosse entrar, você pode descartar [f] em vez disso; se não, ela vai para [zona]" (614.1c, Mox Diamond): sem pagar, não entra
   const sp = (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.muda && x.muda.para && x.quem && x.quem.este);
-  let desvio = null, descarta = null;
+  let desvio = null, descarta = null, sacrifica = null;
   if (sp) {
-    const fd = sp.aMenosQue && sp.aMenosQue.custo.descartarF;
-    const cand = fd ? M.objetosQue(e, { ...fd, dono: 'voce', zona: 'mao' }, ctx).filter(x => x.id !== id) : [];
-    const r = ask && cand.length ? ask(ctrl, 'aMenosQue', [{ a: 'naoPagar' }, ...cand.map(x => ({ a: 'descartar', rid: x.id }))], { id }) : { a: 'naoPagar' };
-    if (r.a === 'descartar') descarta = r.rid; else desvio = sp.muda.para;
+    const C = sp.aMenosQue && sp.aMenosQue.custo, fd = C && C.descartarF, fs = C && C.sacrificar && C.sacrificar.e[0];   // fs: Lake of the Dead
+    const cand = fd ? M.objetosQue(e, { ...fd, dono: 'voce', zona: 'mao' }, ctx).filter(x => x.id !== id)
+      : fs ? M.objetosQue(e, { ...fs, ctrl: 'voce', zona: 'campo' }, ctx).filter(x => x.id !== id) : [];
+    const a = fs ? 'sacrificar' : 'descartar';
+    const r = ask && cand.length ? ask(ctrl, 'aMenosQue', [{ a: 'naoPagar' }, ...cand.map(x => ({ a, rid: x.id }))], { id }) : { a: 'naoPagar' };
+    if (r.a === 'descartar') descarta = r.rid; else if (r.a === 'sacrificar') sacrifica = r.rid; else desvio = sp.muda.para;
   }
-  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta } : {}) };
+  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta, sacrifica } : {}) };
 };
-// a substituição de entrar com outro destino que o motor sabe aplicar: só "a menos que descarte 1 [f]" (decidirEntrada)
-M.desvioEntraOk = (s: Subst) => typeof s.muda.para === 'string' && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && s.aMenosQue.custo.descartar === 1
-  && Object.keys(s.aMenosQue.custo).every(k => k === 'descartar' || k === 'descartarF') && M.filtroOk(s.aMenosQue.custo.descartarF || {})));
+// a substituição de entrar com outro destino que o motor sabe aplicar: "a menos que descarte 1 [f]" (Mox Diamond) ou sacrifique um [f] (Lake of the Dead)
+const sacUm = (c: any) => Object.keys(c).length === 1 && !!c.sacrificar && Object.keys(c.sacrificar).length === 1
+  && (c.sacrificar.e || []).length === 1 && M.filtroOk(c.sacrificar.e[0]);
+const descUm = (c: any) => c.descartar === 1 && Object.keys(c).every(k => k === 'descartar' || k === 'descartarF') && M.filtroOk(c.descartarF || {});
+M.desvioEntraOk = (s: Subst) => typeof s.muda.para === 'string'
+  && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && (sacUm(s.aMenosQue.custo) || descUm(s.aMenosQue.custo))));
 function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   if (!(d.tipos || []).includes('Creature')) return false;
   if ((d.kw || []).some((x: PalavraChave) => x.k === 'tumulto')) return true;
@@ -101,8 +106,9 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   return false;
 }
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
-  sacEntra = null, desvio = null, descarta = null, tumulto = null, conjurada = false, conc = null, anexo = null, baixo = null }: any) => {
+  sacEntra = null, desvio = null, descarta = null, sacrifica = null, tumulto = null, conjurada = false, conc = null, anexo = null, baixo = null }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
+  if (sacrifica !== null) M.mover(e, sacrifica, 'cemiterio', { sac: true });   // Lake of the Dead (701.21)
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
   if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
   const sacs = sacEntra ? sacEntra.ids.filter((sid: number) => e.objs[sid] && e.objs[sid].zona === 'campo') : [];

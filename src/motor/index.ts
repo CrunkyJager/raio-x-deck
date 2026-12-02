@@ -10,6 +10,7 @@ import './fx/zonas';
 import './fx/conjurar';
 import './fx/permanentes';
 import './fx/temporario';
+import './fx/animar';
 import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';

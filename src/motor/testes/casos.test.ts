@@ -9314,6 +9314,44 @@ caso('613.4b', "Super State (P/R base 9/9 e palavras-chave) e Machinist's Arsena
   comAura(e, "Machinist's Arsenal", l);
   igual([pr(e, l), M.dadoDe(e, l).sub.includes('Artificer'), M.dadoDe(e, l).sub.includes('Elf')], [[1 + 2 * 2, 1 + 2 * 2], true, true], 'Arsenal: 2 artefatos (Sol Ring e ele mesmo)');
 });
+// ---- T18 pedaço 3: animar até o seu próximo turno, com estática; modificar enquanto a fonte está no campo; Lake of the Dead ----
+caso('611.2b', 'Nissa, Vital Force +1 e Karn, the Great Creator +1: animar até o seu próximo turno (P/R pelo valor de mana no Karn)', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Sol Ring']] });
+  const fo = objN(e, 0, 'Forest'), sr = objN(e, 0, 'Sol Ring');
+  const n = M.carta('Nissa, Vital Force').atv[0].fx[1], k = M.carta('Karn, the Great Creator').atv[0].fx[0];
+  ok(M.fxSuportado([n]) && M.fxSuportado([k]), 'suportados');
+  M.executar(e, n, ctxT(0, { alvos: [[{ o: fo.id, ts: fo.ts }]] }), null);
+  M.executar(e, k, ctxT(0, { alvos: [[{ o: sr.id, ts: sr.ts }]], lki: { alvos: [[M.lkiDe(e, sr)]] } }), null);
+  igual([pr(e, fo), M.temKw(e, fo, 'pressa'), pr(e, sr)], [[5, 5], true, [1, 1]]);
+  ateTurno(e, 3);
+  ok(M.temTipo(e, fo, 'Creature') && M.temTipo(e, sr, 'Creature'), 'no turno do oponente continua');
+  ateTurno(e, 4);
+  ok(!M.temTipo(e, fo, 'Creature') && !M.temTipo(e, sr, 'Creature'), 'acaba no começo do seu turno');
+});
+caso('613.1d', 'Creeping Tar Pit: vira 3/2 que não pode ser bloqueada até o fim do turno', () => {
+  const e = cena({ campo: [[0, 'Creeping Tar Pit']] }); const o = objN(e, 0, 'Creeping Tar Pit');
+  const f = M.carta('Creeping Tar Pit').atv.find((a: Ativada) => a.fx[0].op === 'animar').fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(0, { este: o.id }), null);
+  igual([pr(e, o), M.dadoDe(e, o).est.some((s: Estatica) => s.modo === 'naoPodeSerBloqueada')], [[3, 2], true]);
+});
+caso('611.2b', 'There and Back Again cap. I: a criatura alvo não bloqueia enquanto a Saga estiver no campo', () => {
+  const e = cena({ campo: [[0, 'There and Back Again'], [1, 'Hill Giant']] });
+  const s = objN(e, 0, 'There and Back Again'), h = objN(e, 1, 'Hill Giant');
+  const f = M.carta('There and Back Again').gat[0].fx[0]; ok(M.fxSuportado([f]), 'suportado');
+  M.executar(e, f, ctxT(0, { este: s.id, alvos: [[{ o: h.id, ts: h.ts }]] }), null);
+  ok(M.tempNoObj(e, h, 'naoPodeBloquear'), 'não bloqueia');
+  M.mover(e, s.id, 'cemiterio');
+  ok(!M.tempNoObj(e, h, 'naoPodeBloquear'), 'a Saga saiu: acabou');
+});
+caso('614.1c', 'Lake of the Dead: entra só sacrificando um Pântano; senão vai ao cemitério', () => {
+  for (const sac of [true, false]) {
+    const e = cena({ campo: [[0, 'Swamp']], mao: [[0, 'Lake of the Dead']] });
+    const l = e.objs[e.jogs[0].zonas.mao[0]];
+    const ask = (_j: number, t: string, ops: any[]) => t === 'aMenosQue' ? ops.find(o => o.a === (sac ? 'sacrificar' : 'naoPagar')) : ops[0];
+    M.aplicarEntrada(e, M.decidirEntrada(e, l.id, 0, {}, ask));
+    igual([l.zona, naZona(e, 0, 'cemiterio').includes('Swamp')], sac ? ['campo', true] : ['cemiterio', false], 'sacrifica=' + sac);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

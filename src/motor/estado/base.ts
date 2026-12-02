@@ -100,7 +100,7 @@ export const misto = (d: Dado, m: Estatica) => {
   const novas: string[] = (m.sub || []).filter((t: string) => ATV_BASICA[t] && !(d.sub || []).includes(t));
   if (novas.length && (r.tipos || []).includes('Land')) r.atv = [...(d.atv || []), ...novas.map(t => ATV_BASICA[t])];
   if (m.pt) r.pt = m.pt === 'vm' ? [d.vm || 0, d.vm || 0] : m.pt;   // 'vm': P/R base = o valor de mana dele (Starfield of Nyx)
-  if (m.kw && m.kw.length) r.kw = [...(d.kw || []), ...m.kw];
+  if (m.kw && m.kw.length) r.kw = [...(d.kw || []), ...m.kw]; if (m.est) r.est = [...(d.est || []), ...m.est];   // est: animar (Creeping Tar Pit)
   if (m.cores !== undefined) r.cores = m.cores;
   if (m.maisCores) r.cores = [...new Set([...(r.cores || ''), ...m.maisCores])].join('');   // "in addition to its other colors" (105.3)
   c.set(m, r);

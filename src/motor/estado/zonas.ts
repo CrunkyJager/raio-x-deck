@@ -91,7 +91,7 @@ M.fasearDentro = (e: Estado, j: number) => {
 // do turno (limpeza, 514.2) ou até o próximo turno de j ("until your next turn": acaba quando ele começa).
 // afeta: 'voce' (o jogador ctrl), 'este' (a fonte presa por id+ts), filtro (lido na hora: regra, não característica,
 // então o conjunto não fica preso, 611.2c) ou nada (os objetos do em, presos na resolução).
-M.tempDe = (e, modo) => { const r: any[] = []; for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === modo) r.push({ s, t }); return r; };
+M.tempDe = (e, modo) => { const r: any[] = []; for (const t of M.efTempVivos(e)) for (const s of t.est) if (s.modo === modo) r.push({ s, t }); return r; };
 M.tempAfeta = (e: Estado, o: Obj, s: Estatica, t: EfTemp) => {
   if (s.afeta === 'este') return !!t.este && o.id === t.este.id && o.ts === t.este.ts;
   if (s.afeta === undefined) return M.tempTem(t, o);

@@ -196,7 +196,7 @@ function proximoPasso(e: Estado) {
   T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
   M.fimAtrasados(e);                                                // 603.7: "neste turno" que não disparou acaba
-  if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== p);   // "até o seu próximo turno" (611.2b)
+  M.fimProxTurno(e, p);   // "até o seu próximo turno" (611.2b): efeitos temporários e animar (fx/temporario.ts)
   M.evento(e, { ev: 'fase', passo: 'desvirar', ativo: p });
   if (T.n > e.cfg.maxTurnos) e.fim = { vencedor: null, motivo: 'limite de turnos' };
 }

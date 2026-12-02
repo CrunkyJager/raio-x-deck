@@ -63,6 +63,18 @@ M.permTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j
   .filter((s: Estatica) => s.modo === 'podeJogar' && s.de === 'cemiterio' && !(s.limite && t.pjUso === e.turno.n))
   .map((s: Estatica) => ({ s, ctx: { voce: j, este: -1, temp: t } as Ctx })));
 
+// "até o seu próximo turno" acaba no começo do turno de j (611.2b): o e.efTemp e o o.anim do animar (Nissa, Karn)
+M.fimProxTurno = (e: Estado, j: number) => {
+  if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== j);
+  for (const id of e.campo) {
+    const o = e.objs[id]; if (!o.anim || !o.anim.some((a: any) => a.fim === j)) continue;
+    o.anim = o.anim.filter((a: any) => a.fim !== j); e.vCamada = (e.vCamada || 0) + 1;
+  }
+};
+// enq: "for as long as you control [fonte]" (There and Back Again, modificar enquantoNoCampo): acaba quando a fonte sai
+const enqVale = (e: Estado, t: any) => !t.enq || (!!e.objs[t.enq.id] && e.objs[t.enq.id].ts === t.enq.ts && e.objs[t.enq.id].zona === 'campo');
+M.efTempVivos = (e: Estado) => { const l = e.efTemp || []; return l.some(t => t.enq) ? l.filter(t => enqVale(e, t)) : l; };
+
 Object.assign(H, {
   // estáticas de regra que valem até o fim do turno ou até o próximo turno de quem fez (CR 611.2b): e.efTemp (estado.ts)
   efeitoTemporario: {

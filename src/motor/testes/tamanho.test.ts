@@ -17,7 +17,7 @@ const BASE: Record<string, [number, number]> = {
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [194, 14],
   'fx/marcadores.ts': [130, 10],
-  'fx/permanentes.ts': [349, 45],
+  'fx/permanentes.ts': [323, 40],
   'fx/zonas.ts': [329, 47],
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
