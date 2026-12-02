@@ -30,6 +30,8 @@ export interface Estado {
 // combate (combate.ts): o que foi atacado, quem ataca e a etapa de dano. turno.combate segue any (por ora só os parâmetros)
 export type Atacado = { jog: number; o?: undefined } | { o: number; jog?: undefined };   // jogador ou planeswalker/batalha (506.2)
 export type Ref = { id: number; ts: number };          // objeto naquele momento: mudou de zona, o ts muda (400.7)
+// e.ctrlEf: efeito de controle (613.1b), o mais novo vale; fim 'turno', 'nunca' ou "enquanto você controlar" a fonte
+export type CtrlEf = Ref & { j: number; fim?: 'turno' | 'nunca' | (Ref & { j: number }) };
 export interface Atacante extends Ref { alvo: Atacado; def: number; bloq: Ref[]; bloqueado: boolean; [campo: string]: any }
 export interface Combate {
   atk: Atacante[]; etapa: number; duas: boolean; deu1: Record<number, boolean>;
