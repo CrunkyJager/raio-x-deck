@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-39",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 39",
+ "casos": [
+  {
+   "carta": "Requisition Raid",
+   "situacao": "paga os 3 modos",
+   "espera": "destrói artefato e encantamento; +1/+1 nas criaturas do jogador alvo"
+  },
+  {
+   "carta": "Soul Shatter",
+   "situacao": "oponente com criaturas de vm 2 e 6",
+   "espera": "sacrifica a de vm 6"
+  },
+  {
+   "carta": "Sphere Grid",
+   "situacao": "sua criatura causa dano de combate a jogador",
+   "espera": "ganha marcador +1/+1"
+  },
+  {
+   "carta": "Glaring Fleshraker",
+   "situacao": "você conjura mágica incolor",
+   "espera": "cria Cria Eldrazi 0/1"
+  },
+  {
+   "carta": "The Black Gate",
+   "situacao": "entra sem pagar vida",
+   "espera": "virada"
+  },
+  {
+   "carta": "Homeward Path",
+   "situacao": "vira com criatura sua roubada",
+   "espera": "ela volta ao seu controle"
+  },
+  {
+   "carta": "Wan Shi Tong, Librarian",
+   "situacao": "X=4",
+   "espera": "4 marcadores e compra 2"
+  },
+  {
+   "carta": "Millikin",
+   "situacao": "vira e moe 1",
+   "espera": "{C}"
+  },
+  {
+   "carta": "Goblin Engineer",
+   "situacao": "entra",
+   "espera": "pode pôr artefato do grimório no cemitério"
+  },
+  {
+   "carta": "Painful Quandary",
+   "situacao": "oponente conjura e não descarta",
+   "espera": "ele perde 5"
+  }
+ ]
+}

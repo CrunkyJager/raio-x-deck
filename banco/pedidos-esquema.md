@@ -576,3 +576,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Spymaster's Vault | "connives X, where X is the number of creatures that died this turn" | op `tramar` com qtd (Ledger Shredder) + contagem `{de: turno, o: mortes}` | |
 | Tekuthal, Inquiry Dominus | "If you would proliferate, proliferate twice instead" / "Remove three counters from among other artifacts, creatures, and planeswalkers you control" | subst `ev: prolifera` com `muda.mult`; custo `tirarMarcadores: {qtd, f}` | |
 | Silent Arbiter | "No more than one creature can block each combat." | est `maxBloqueadores` (como maxAtacantes) | |
+| Soul Shatter | "a creature or planeswalker with the greatest mana value among creatures and planeswalkers they control" | filtro `maiorVm: true` (como `maiorPoder`) | |
+| Sphere Grid | "Unlock Ability — Creatures you control with +1/+1 counters on them have reach and trample" | destrancar (709.5, Rooms) com custo; est que só vale destrancada | |
+| The Black Gate | "Choose a player with the most life or tied for most life. Target creature can't be blocked by creatures that player controls" | escolher jogador com `maisVida` + naoPodeSerBloqueada `por: {ctrl: 'escolhido'}` | |
+| Homeward Path | "Each player gains control of all creatures they own." | ganharControle `quem: 'dono'` em todas as criaturas | |
+| Wan Shi Tong, Librarian | "draw half X cards, rounded down" / "Whenever an opponent searches their library" | qtd `{conta de X, div: 2}`; gat `busca` (Archivist of Oghma) | |
+| Millikin | "{T}, Mill a card: Add {C}" | custo `moer: 1` | |
