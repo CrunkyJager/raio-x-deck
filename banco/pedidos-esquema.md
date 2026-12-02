@@ -569,7 +569,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
 | Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
 | Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |
-| Glasspool Mimic, Mirrormade (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
+| Glasspool Mimic, Mirrormade, Clever Impersonator (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
 | Plumb the Forbidden | "you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed" | custoAd sacrificar `qtd: 'X'` opcional + gat conjura copiarMagica `qtd: {conta de: sacrificadas}` | |
 | Nezahal, Primal Tide | "This spell can't be countered." | `naoAnulavel` (Toski, Abrupt Decay, Last March) | |
 | Glasspool Mimic | "except it's a Shapeshifter Rogue in addition to its other types" | MOTOR: clone na subst aceitar `sub` (o mesmo da Mockingbird) | |
@@ -582,3 +582,6 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Homeward Path | "Each player gains control of all creatures they own." | ganharControle `quem: 'dono'` em todas as criaturas | |
 | Wan Shi Tong, Librarian | "draw half X cards, rounded down" / "Whenever an opponent searches their library" | qtd `{conta de X, div: 2}`; gat `busca` (Archivist of Oghma) | |
 | Millikin | "{T}, Mill a card: Add {C}" | custo `moer: 1` | |
+| Ezuri's Predation | "Each of those tokens fights a different one of those creatures" | lutar `com: {todos: f}` pareando `criadas` uma a uma | |
+| Steel Hellkite | "Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn" | filtro `ctrl: 'feridosPorEste'` (já é jogador) + vm X; `limite: umaPorTurno` na ativada | |
+| Siren Stormtamer | "Counter target spell or ability that targets you or a creature you control" | filtro de magicaOuHab `miraUm: {ctrl: voce}` ou jogador você | |

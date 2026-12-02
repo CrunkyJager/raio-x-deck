@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-40",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 40",
+ "casos": [
+  {
+   "carta": "Umbral Collar Zealot",
+   "situacao": "sacrifica um Treasure",
+   "espera": "vigiar 1"
+  },
+  {
+   "carta": "Ezuri's Predation",
+   "situacao": "oponentes com 3 criaturas",
+   "espera": "3 Bestas 4/4, cada uma luta com uma diferente"
+  },
+  {
+   "carta": "Thriving Bluff",
+   "situacao": "entra escolhendo verde",
+   "espera": "virada; {R} ou {G}"
+  },
+  {
+   "carta": "Cascading Cataracts",
+   "situacao": "paga {5} e vira",
+   "espera": "5 manas de quaisquer cores"
+  },
+  {
+   "carta": "Steel Hellkite",
+   "situacao": "paga {2}",
+   "espera": "+1/+0"
+  },
+  {
+   "carta": "Clever Impersonator",
+   "situacao": "entra copiando um planeswalker",
+   "espera": "vira cópia"
+  },
+  {
+   "carta": "Shrine of the Forsaken Gods",
+   "situacao": "com 7 terrenos",
+   "espera": "{C}{C} só para mágica incolor"
+  },
+  {
+   "carta": "Shark Typhoon",
+   "situacao": "cicla com X=3",
+   "espera": "compra 1 e cria Tubarão 3/3 voador"
+  },
+  {
+   "carta": "Siren Stormtamer",
+   "situacao": "remoção mira sua criatura",
+   "espera": "paga {U}, sacrifica e anula"
+  },
+  {
+   "carta": "Wasteland",
+   "situacao": "vira e sacrifica mirando terreno não-básico",
+   "espera": "destrói"
+  }
+ ]
+}
