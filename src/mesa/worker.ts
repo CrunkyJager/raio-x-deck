@@ -4,8 +4,11 @@
 // A sessão do 'jogar' fica viva aqui: a resposta nova continua de onde parou; desfazer (lista menor ou diferente)
 // refaz do zero com a mesma semente. T49 passo 4: também a Mesa simulada (torneio, estudo, trocas, variantes; src/mesa/simulada.ts),
 // com mensagens de progresso {id, prog: {fase, p}} como no motor/mesa.js.
+// T09 pedaço 4: 'analisar' = a análise da partida (src/mesa/analise-partida.ts), mesma mensagem do 'jogar' + {N, H, maxOps};
+// progresso ('refazer', 0) e ('analise', 0..1), com {decisao} quando uma fica pronta. Pesada (segundos por decisão): parar = terminar o Worker.
 import { rodarArena, novaSessao } from './arena';
 import { torneio, resumoArena, estudo, testaTrocas, variantes } from './simulada';
+import { analisarParaTela } from './analise-partida';
 
 let SESS: { chave: string; s: ReturnType<typeof novaSessao> } | null = null;
 const cfgDe = (d: any) => ({ log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes });
@@ -20,7 +23,7 @@ function jogar(d: any) {
 
 self.onmessage = (ev: MessageEvent) => {
   const d = ev.data, id = d.id;
-  const pg = (fase: string, p: number) => (self as any).postMessage({ id, prog: { fase, p } });
+  const pg = (fase: string, p: number, decisao?: any) => (self as any).postMessage({ id, prog: decisao ? { fase, p, decisao } : { fase, p } });
   try {
     let r;
     if (d.tipo === 'torneio') r = resumoArena(d.Dv, d.Ops, torneio(d.Dv, d.Ops, d.N, d.seed, pg, d.nOp));
@@ -29,6 +32,7 @@ self.onmessage = (ev: MessageEvent) => {
     else if (d.tipo === 'variantes') r = variantes(d.Dv, d.Ops, d.bases, d.N, d.seed, pg, d.nOp);
     else if (d.tipo === 'partida') r = rodarArena([d.Dv, ...d.Ops], d.seed, cfgDe(d));
     else if (d.tipo === 'jogar') r = jogar(d);
+    else if (d.tipo === 'analisar') r = analisarParaTela(d, pg);
     else throw new Error('motor: pedido desconhecido (' + d.tipo + ')');
     (self as any).postMessage({ id, r });
   } catch (x: any) { (self as any).postMessage({ id, erro: String(x) + ' ' + (x && x.stack || '') }); }

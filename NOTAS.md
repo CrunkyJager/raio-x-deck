@@ -359,8 +359,15 @@ Antes cada carta nova criava um nome de contagem (poderDoAlvo, vmDoEvento, maior
 - `src/motor/contagem-antiga.ts`: tabela nome velho → novo, usada pelo conversor e pelo motor para o `cartas-rx.js` de reserva (sai na T45 junto com ele).
 - Prova: cobertura carta a carta igual antes/depois da troca (137 travadas), partidas iguais; depois as 5 contagens que os adeptos pediram (compras e vida ganha no turno, vezes que a habilidade resolveu, mão do jogador do evento, tipos no cemitério) destravaram 10 cartas (Omnath testado de ponta a ponta).
 
+## Análise da partida, como no xadrez (T09, 02/12/2026, ramo `t09-analise`)
+- Depois de "Jogar você mesmo", abaixo do replay: **Analisar a partida**. Cada decisão sua (fora gerar mana) é refeita de 6 a 20 vezes com cada alternativa (a sua, a da IA, Passar e outras até 4), sorteando de novo a mão dos oponentes e o seu grimório, e jogada mais 2 rodadas (1 da rodada 8 em diante). A nota 0–100 vem da força da posição (`PESOS` em `src/mesa/analise-partida.ts`: vida 1, criatura, evasão, permanente, mão 2, terreno no campo 3…); vitória vale 100, sair vale 0.
+- Classes pela perda em pontos (`LIMIARES`): boa < 3, imprecisão 3–8, erro 8–15, grave > 15. Inconclusivo só com uma opção ou com todas empatadas dentro do ruído.
+- No seu turno, "Passar" é **passar o turno** (a IA não faz mais nada por você até o turno acabar).
+- Roda num Worker só dela (`analisar()` em `src/mesa/mesa.svelte.ts`); o site segue usável. Tela: `src/telas/mesa/AnalisePartida.svelte`. Node: `nice -n 15 node ferramentas/analisa.mjs 3 20` (semente, N máx.).
+- Pendências: muitas decisões ainda Inconclusivas no fim da partida (todas as opções dão 0 quando você vai perder de qualquer jeito); o ataque e o bloqueio testam poucas alternativas; X1 sem análise.
+
 ## Pendências (ordem sugerida para a próxima conversa)
-- **Novo (24/11):** trocas por sinergia derrubam Rin&Seri (−9 no banco de 30: Beastmaster Ascension → Garruk's Uprising); T09 análise da partida (roadmap).
+- **Novo (24/11):** trocas por sinergia derrubam Rin&Seri (−9 no banco de 30: Beastmaster Ascension → Garruk's Uprising); T09 análise da partida feita no ramo t09-analise (ver seção), espera junção.
 - **Novo (20/11):** (a) força do efeito na sinergia (o que o gatilho faz: compra/dreno/ficha > +1/+1 nela mesma > vida); (b) Montar guiado (passo 3) usar a mesma nota (hoje: popularidade + plano do comandante); (c) **terrenos básicos no Montar**: só aparecem no fim (botão "Completar com básicos"), dividem pelos símbolos e não pelas fontes de cada cor (`colorNeed` da Análise) e não descontam as fontes dos terrenos especiais — confirmar com o usuário o que ele esperava; (d) a condição do ramp (Pitiless Plunderer) medida contra o tema, não só contra as cartas que já estão no deck.
 - **Novo (19/11 fim da tarde):** `variaTerrenos` (Comparar terrenos) não deve cortar peça de combo (`comboPar`) nem a carta do plano; Stangg segue negativo nas trocas (Swiftfoot → Swashbuckling, Storm Herald → Instill Energy, Red XIII → Fear of Missing Out); Mesa pune planeswalker e "olhe o topo" porque o motor ignora.
 0. **Ouvir o usuário sobre o Montar guiado** (imagens em lote e ramp sem estourar, da rodada de 19/11) e sobre as trocas pelo plano.
