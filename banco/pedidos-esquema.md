@@ -559,3 +559,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Torbran, Thane of Red Fell | "it deals that much damage plus 2 instead" | MOTOR: subst dano com `muda.soma` (hoje só mult/metade/prevenir) | |
 | Spellskite | "Change a target of target spell or ability to this creature" | trocarAlvos com `para: 'este'` (o mesmo da Hydroelectric Specimen) | |
 | Badgermole Cub | "earthbend 1" | op `dobrarTerra` (terreno alvo seu vira criatura 0/0 com pressa + N marcadores; volta virado ao morrer/ser exilado) | |
+| Jace, Wielder of Mysteries | "If you would draw a card while your library has no cards in it, you win the game instead" | MOTOR: o mesmo do Laboratory Maniac (subst compra com emVez ganharJogo) | |
+| Ram Through | "If the creature you control has trample, excess damage is dealt to that creature's controller instead" | dano com `excessoAoControlador: true` (se a fonte tem atropelar) | |
