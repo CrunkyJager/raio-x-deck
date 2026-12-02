@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-88",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 88",
+ "casos": [
+  {
+   "carta": "Rip Apart",
+   "situacao": "modo 1 numa criatura 3/3",
+   "espera": "3 de dano, morre"
+  },
+  {
+   "carta": "Sundering Growth",
+   "situacao": "destrói artefato com ficha 1/1 sua no campo",
+   "espera": "artefato destruído; nova ficha cópia"
+  },
+  {
+   "carta": "Bloodsoaked Insight",
+   "situacao": "mira oponente",
+   "espera": "3 cartas do topo dele exiladas, jogáveis até o fim do seu próximo turno"
+  },
+  {
+   "carta": "Mudflat Village",
+   "situacao": "vira para criatura",
+   "espera": "adiciona {B}"
+  },
+  {
+   "carta": "Domri, Anarch of Bolas",
+   "situacao": "−2 com 3/3 sua contra 2/2 do oponente",
+   "espera": "luta; a 2/2 morre"
+  },
+  {
+   "carta": "Ajani, Strength of the Pride",
+   "situacao": "+1 com 3 criaturas e Ajani",
+   "espera": "ganha 4 de vida"
+  },
+  {
+   "carta": "Smaug the Magnificent",
+   "situacao": "ataca com 2 Treasures",
+   "espera": "2 de dano a qualquer alvo"
+  },
+  {
+   "carta": "Raging Ravine",
+   "situacao": "{2}{R}{G} e ataca",
+   "espera": "3/3 vira 4/4 com marcador"
+  },
+  {
+   "carta": "Mindsplice Apparatus",
+   "situacao": "2 marcadores de óleo",
+   "espera": "instantâneas e feitiços custam {2} a menos"
+  },
+  {
+   "carta": "Momentary Blink",
+   "situacao": "mira criatura sua",
+   "espera": "sai e volta ao campo; flashback {3}{U}"
+  }
+ ]
+}
