@@ -1,5 +1,6 @@
 // src/motor/estado/jogo.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
+import { M, type Atacante, type CtrlEf, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
+import type { PalavraChave, Quantidade, Ref } from '../nucleo';
 import { afeta, estTipoFiltro } from './base';
 import { camadas, indice, presoA } from './dados';
 
@@ -46,13 +47,13 @@ M.parDe = (e: Estado, o: Obj) => {
   if (o.ctrl !== p.ctrl || q.ctrl !== p.ctrl || !M.temTipo(e, o, 'Creature') || !M.temTipo(e, q, 'Creature')) return null;
   return q;
 };
-M.parear = (e: Estado, a, b) => { a.par = { id: b.id, ts: b.ts, ctrl: a.ctrl }; b.par = { id: a.id, ts: a.ts, ctrl: a.ctrl }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, a.n, 'pareada com', b.n); };
-M.prepValida = (e: Estado, c) => { const o = c && c.copiaPrep && e.objs[c.copiaPrep.id]; return !!o && o.zona === 'campo' && o.ts === c.copiaPrep.ts && !!o.preparada; };
+M.parear = (e: Estado, a: Obj, b: Obj) => { a.par = { id: b.id, ts: b.ts, ctrl: a.ctrl }; b.par = { id: a.id, ts: a.ts, ctrl: a.ctrl }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, a.n, 'pareada com', b.n); };
+M.prepValida = (e: Estado, c: Obj) => { const o = c && c.copiaPrep && e.objs[c.copiaPrep.id]; return !!o && o.zona === 'campo' && o.ts === c.copiaPrep.ts && !!o.preparada; };
 M.vivos = e => e.jogs.filter(j => !j.saiu).map(j => j.i);
 // encantar jogador (303.4a, Curse): o jogador que a Aura ctx.este encanta (o.encJog; LKI se ela já saiu); undefined se nenhum
 M.encantadoDe = (e: Estado, ctx: Ctx) => { const F = e.objs[ctx.este], L = ctx.lki && ctx.lki.este; const j = F && F.zona === 'campo' ? F.encJog : L ? L.encJog : undefined; return j !== undefined && M.vivos(e).includes(j) ? j : undefined; };
 // a Aura encanta jogador? kw encantar {jog: 'jogador' | 'oponente'} ("Enchant player" / "Enchant opponent")
-M.encantarJog = (d: Dado) => { const k = (d.kw || []).find(x => x.k === 'encantar'); return k && k.jog && !k.f ? k.jog : null; };
+M.encantarJog = (d: Dado) => { const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar'); return k && k.jog && !k.f ? k.jog : null; };
 
 // ---------- controle (CR 613.1b, camada 2; 800.4) ----------
 // e.ctrlEf: [{id, ts, j, fim}] na ordem em que foram criados (o mais novo vale, 613.7). fim: 'turno' (sai na limpeza),
@@ -60,7 +61,7 @@ M.encantarJog = (d: Dado) => { const k = (d.kw || []).find(x => x.k === 'encanta
 // (o mover zera). Mudou de controlador: enjoo (302.6) e sai do combate (506.4).
 M.recalcCtrl = (e: Estado) => {
   for (let volta = 0; volta < 4 && e.ctrlEf; volta++) {
-    const vivo = c => { const o = e.objs[c.id]; if (!o || o.ts !== c.ts || o.zona !== 'campo') return false;
+    const vivo = (c: CtrlEf) => { const o = e.objs[c.id]; if (!o || o.ts !== c.ts || o.zona !== 'campo') return false;
       if (c.fim && typeof c.fim === 'object') { const F = e.objs[c.fim.id]; if (!F || F.ts !== c.fim.ts || F.zona !== 'campo' || F.ctrl !== c.fim.j) return false; }
       return true; };
     const antes = e.ctrlEf, ids = e.campo.filter(id => e.objs[id].ctrl0 !== undefined);   // quem já trocou de controlador (o efeito pode ter saído antes)
@@ -68,12 +69,12 @@ M.recalcCtrl = (e: Estado) => {
     let mudou = false;
     for (const id of ids) {
       const o = e.objs[id]; if (!o || o.zona !== 'campo' || o.ctrl0 === undefined) continue;
-      const ult = e.ctrlEf.filter(c => c.id === id && c.ts === o.ts).pop(), novo = ult ? ult.j : o.ctrl0;
+      const ult = e.ctrlEf.filter((c: CtrlEf) => c.id === id && c.ts === o.ts).pop(), novo = ult ? ult.j : o.ctrl0;
       if (novo === o.ctrl || e.jogs[novo].saiu) continue;
       o.ctrl = novo; o.doente = true; mudou = true;   // porta-ok: camada 2 (613.1b)
-      if ((M.dadoDe(e, o).kw || []).some(x => x.k === 'eco')) o.eco = true;   // 702.30a: "came under your control since your last upkeep" vale para troca de controle
+      if ((M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === 'eco')) o.eco = true;   // 702.30a: "came under your control since your last upkeep" vale para troca de controle
       const C = e.turno.combate;
-      if (C) { C.atk = C.atk.filter(a => a.id !== id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter(b => b.id !== id); }
+      if (C) { C.atk = C.atk.filter((a: Atacante) => a.id !== id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter((b: Ref) => b.id !== id); }
       M.log(e, e.jogs[novo].nome, 'ganha o controle de', o.n);
     }
     if (!mudou && e.ctrlEf.length === antes.length) break;
@@ -85,13 +86,12 @@ M.temTipo = (e, o, t) => (M.dadoDe(e, o).tipos || []).includes(t);
 M.ehPermanente = (e: Estado, o: Obj) => ['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle'].some(t => M.temTipo(e, o, t));
 // est ptDefinido (CDA, CR 604.3 e camada 7a): P/R '*' definido por uma contagem; vale em todas as zonas (Beanstalk Giant,
 // Adeline, Psychosis Crawler). Quem conta é o controlador (fora do campo, o dono).
-const ptCda = (e: Estado, o: Obj, i) => {
-  const s = (M.dadoDe(e, o).est || []).find(x => x.modo === 'ptDefinido' && x.afeta === 'este' && x[i ? 'rBase' : 'pBase'] !== undefined);
+const ptCda = (e: Estado, o: Obj, i: number) => {
+  const s = (M.dadoDe(e, o).est || []).find((x: Estatica) => x.modo === 'ptDefinido' && x.afeta === 'este' && x[i ? 'rBase' : 'pBase'] !== undefined);
   if (!s) return null;
   const q = s[i ? 'rBase' : 'pBase'], voce = o.ctrl ?? o.dono;
   return M.qtd(e, q, { voce, este: o.id });
-};
-M.ptCda = ptCda;
+}; M.ptCda = ptCda;
 // P/R (CR 613.4): 7a base ou CDA, 7c somas das camadas (estáticas 'continuo' e 'modificar' até o fim do turno), 7d marcadores.
 // A CDA vale mesmo com P/R numérico no dado: a ficha do banco escreve pt [0,0] + est ptDefinido (Gnome Soldier, token.est).
 // 7b: P/R base fixado até o fim do turno (efeitoTemporario ptDefinido, Sephiroth) vence a 7a (camadas().base).
@@ -120,7 +120,7 @@ M.anexosDe = (e: Estado, o: Obj) => e.campo.map(id => e.objs[id]).filter(x => pr
 // estáticas de regra de quem está preso a o ("equipped creature can't be blocked", Brotherhood Regalia; "enchanted
 // creature can't block"): [fonte, est] com afeta 'equipada' e o modo pedido. Pelo índice das estáticas (I.est), não
 // pelo campo inteiro: o combate pergunta isto por par bloqueador × atacante.
-M.estDaEquipada = (e: Estado, o: Obj, modo) => {
+M.estDaEquipada = (e: Estado, o: Obj, modo: string) => {
   const r: [any, any][] = [];
   for (const id of indice(e).est) {
     const F = e.objs[id]; if (!F || !F.anexo || !presoA(e, F, o)) continue;
@@ -131,7 +131,7 @@ M.estDaEquipada = (e: Estado, o: Obj, modo) => {
 // equipar N (CR 702.6a): "{N}: anexe a uma criatura alvo que você controla; só como feitiço". A palavra-chave vira
 // uma habilidade ativada como as do banco (atv), depois das da carta: o índice k delas não muda.
 const EQUIPAR = new WeakMap<object, any>();
-export const equiparDe = kw => {
+export const equiparDe = (kw: PalavraChave) => {
   let a = EQUIPAR.get(kw);
   if (!a) EQUIPAR.set(kw, (a = { custo: { mana: kw.custo || {} }, vel: 'feitico', _equipar: true,
     alvos: [{ f: { ...(kw.f || {}), tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }], fx: [{ op: 'anexar', em: 'este', a: { alvo: 0 } }] }));
@@ -150,38 +150,38 @@ const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores'
 const TIPOS_CARTA = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle']);
 // tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Dryad): M.estTipoFiltroOk, também no M.dadoDe
 M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se'].includes(k))
-  && (s.tiraTipo === undefined || (Array.isArray(s.tiraTipo) && s.tiraTipo.every(t => TIPOS_CARTA.has(t))))
-  && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && (s.sub || []).every(x => typeof x === 'string') && (!s.se || M.seOk(s.se));
+  && (s.tiraTipo === undefined || (Array.isArray(s.tiraTipo) && s.tiraTipo.every((t: string) => TIPOS_CARTA.has(t))))
+  && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && (s.sub || []).every((x: unknown) => typeof x === 'string') && (!s.se || M.seOk(s.se));
 // contagens da estática (sem evento/alvo): M.contaOk(c, 'est') em contagem.ts — antes CONTA_EST + PROP_EST
-const qtdEstOk = q0 => { const q = M.qn(q0); return q === undefined || typeof q === 'number'
-  || (!!q && typeof q === 'object' && Object.keys(q).every(k => ['conta', 'mult', 'soma'].includes(k)) && M.contaOk(q.conta, 'est')); };
-M.qtdEstOk = qtdEstOk;
-M.kwListaOk = kw => (kw || []).every(x => x && typeof x.k === 'string');   // palavra-chave dada = mesmo formato da kw da carta
+const qtdEstOk = (q0: Quantidade) => { const q = M.qn(q0); return q === undefined || typeof q === 'number'
+  || (!!q && typeof q === 'object' && Object.keys(q).every(k => ['conta', 'mult', 'soma'].includes(k)) && M.contaOk(q.conta, 'est')); }; M.qtdEstOk = qtdEstOk;
+M.kwListaOk = (kw: PalavraChave[] | undefined) => (kw || []).every(x => x && typeof x.k === 'string');   // palavra-chave dada = mesmo formato da kw da carta
 // habil (CR 613.1f): habilidades dadas, no formato da carta (gat/atv); quem lê cada uma decide se joga (gatOk, podeAtivar)
-const habilOk = h => h === undefined || (!!h && typeof h === 'object' && Object.keys(h).length > 0
+const habilOk = (h: Record<string, unknown> | undefined) => h === undefined || (!!h && typeof h === 'object' && Object.keys(h).length > 0
   && Object.keys(h).every(k => (k === 'gat' || k === 'atv') && Array.isArray(h[k])));
 // tipo/sub dado à 'equipada' (Brotherhood Regalia: "equipped creature has ward {2} and is an Assassin"): a parte de
 // tipo é lida no M.dadoDe (camada 4, pelo índice I.tp); a de kw/P/R/habil, nas camadas como as outras. Subtipo de
 // terreno básico fica de fora (dá mana, CR 305.6/305.7: precisaria tirar as habilidades de mana de antes).
 const TERRA_BASICA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
 M.estTipoEquipOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'equipada' && !!(s.tipo || s.sub)
-  && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && !(s.sub || []).some(x => x === 'escolhido' || TERRA_BASICA.has(x))
+  && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && !(s.sub || []).some((x: string) => x === 'escolhido' || TERRA_BASICA.has(x))
   && Object.keys(s).every(k => CONT_OK.has(k) || k === 'tipo' || k === 'sub' || k === 'trocaSub' || k.startsWith('_')) && (!s.se || M.seOk(s.se));
 // tipo/sub/P-R base dados a quem bate um filtro (Bello, Bard of the Brambles): a parte de tipo e P/R no M.dadoDe
 // (camadas 4 e 7b), a de kw/habil nas camadas. Subtipo de terreno básico fica de fora (como na equipada).
 const estAnimFiltroOk = (s: Estatica) => s.modo === 'continuo' && estTipoFiltro(s) && M.filtroOk(s.afeta)
-  && (s.tipo || []).every(t => TIPOS_CARTA.has(t)) && !(s.sub || []).some(x => x === 'escolhido' || TERRA_BASICA.has(x))
+  && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && !(s.sub || []).some((x: string) => x === 'escolhido' || TERRA_BASICA.has(x))
   && (s.pt === undefined || s.pt === 'vm' || (Array.isArray(s.pt) && s.pt.length === 2 && s.pt.every(n => Number.isInteger(n))))
   && Object.keys(s).every(k => CONT_OK.has(k) || k === 'tipo' || k === 'sub' || k === 'pt' || k.startsWith('_')) && (!s.se || M.seOk(s.se))
 // tiraTudo junto de sub só de terreno básico: "Nonbasic lands are Mountains" (Blood Moon, 305.7), o subtipo de terreno é
 // trocado e o texto sai (no misto); sem tipo de carta junto
 const defineTerra = (s: Estatica) => s.tiraTudo === true && !s.tipo && Array.isArray(s.sub) && s.sub.length > 0 && s.sub.every(x => TERRA_BASICA.has(x));
 M.estTipoFiltroOk = (s: Estatica) => !!s && s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && !!(s.tipo || s.sub)
-  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every(t => TIPOS_CARTA.has(t))
+  && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t))
   && !(s.sub || []).includes('escolhido') && (!s.se || M.seOk(s.se));
 const SEM_TIPO = new WeakMap<object, any>();
 const semTipo = (s: Estatica) => { let r = SEM_TIPO.get(s); if (!r) { const { tipo, sub, trocaSub, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };
-const soTipo = s => { const r: any = { modo: s.modo, afeta: s.afeta }; for (const k of ['tipo', 'sub', 'se']) if (s[k] !== undefined) r[k] = s[k]; return r; };
+const soTipo = (s: Estatica) => {
+  const r: any = { modo: s.modo, afeta: s.afeta }; for (const k of ['tipo', 'sub', 'se']) if (s[k] !== undefined) r[k] = s[k]; return r; };
 M.estContOk = s => M.estTipoOk(s) || M.estTipoFiltroOk(s) || (!!s && estTipoFiltro(s) && estAnimFiltroOk(s))
   || (!!s && s.afeta === 'este' && !!(s.tipo || s.sub) && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || s.habil !== undefined) && M.estTipoOk(soTipo(s)) && contOk(semTipo(s))) || (!!s && s.afeta === 'equipada' && !!(s.tipo || s.sub)
   ? M.estTipoEquipOk(s) && (!(s.p !== undefined || s.r !== undefined || (s.kw || []).length || s.habil) || contOk(semTipo(s)))
