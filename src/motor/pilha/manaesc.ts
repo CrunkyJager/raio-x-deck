@@ -1,6 +1,6 @@
 // src/motor/pilha/manaesc.ts — mana com escolha no custo (CR 605.3, 106.6): altares, Gilded Goose, mana restrita.
 // Saiu de pilha/prioridade.ts em 01/12/2026 (ver MAPA.md).
-import { M, type Ativada, type Estado, type Filtro, type Obj } from '../nucleo';
+import { M, type Ativada, type Efeito, type Estado, type Filtro, type Mana, type Obj } from '../nucleo';
 import { custoFisicoOk } from './custos';
 // ---------- mana com escolha no custo (CR 605.3: não usa a pilha) ----------
 // Altares, Krark-Clan, Gilded Goose (sacrificar outra), Steam-Kin/Ramos (tirar marcador), Simian Spirit Guide (exilar
@@ -15,8 +15,8 @@ M.manaEscSuportada = (a: Ativada) => {
 };
 // restrita (so): vai para J.restrita (106.6)
 const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar
-  && !a.custo.devolver && (a.fx || []).every(f => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));
-M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
+  && !a.custo.devolver && (a.fx || []).every((f: Efeito) => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));
+M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   const a = M.atvDe(e, o)[k];
   if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
   if (!M.atvSeOk(e, a, o)) return false;
@@ -24,10 +24,10 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k) => {
   if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
   return custoFisicoOk(e, j, o, a.custo);
 };
-export const pacotesEsc = (e: Estado, o: Obj, a: Ativada) => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter(p => M.somaMana(p) > 0);
+export const pacotesEsc = (e: Estado, o: Obj, a: Ativada): Mana[] => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter((p: Mana) => M.somaMana(p) > 0);
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
 export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
-  const fs = (a.fx || []).filter(f => f.so); if (!fs.length) return null;
+  const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
   return { m, f: M.filtroSo(o, fs[0].so) };
@@ -43,4 +43,4 @@ M.manaEscOps = (e: Estado, j: number) => {
   for (const id of e.jogs[j].zonas.mao) ve(id);
   return ops;
 };
-M.manaEsc = (e: Estado, j: number, id: number, k, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
+M.manaEsc = (e: Estado, j: number, id: number, k: number, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });

@@ -1,23 +1,22 @@
 // src/motor/pilha/alvos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Alvo, type Ctx, type Dado, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, type Estado, type Obj } from '../nucleo';
 
 const ehMagica = (o: Obj) => o.zona === 'pilha' && !o.hab;
 const vivo = (e: Estado, j: number) => !e.jogs[j].saiu;
 
 const TIPOS_ALVO_OBJ = ['Creature', 'Planeswalker', 'Battle'];
-const alcancavel = (e: Estado, o: Obj, voce) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
-function habBate(e: Estado, o: Obj, h, ctx: Ctx) {
+const alcancavel = (e: Estado, o: Obj, voce: number) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
+function habBate(e: Estado, o: Obj, h: Alvo, ctx: Ctx) {
   const ctl = o.pil ? o.pil.ctrl ?? o.ctrl : o.ctrl;
   if (h.ctrl === 'voce' && ctl !== ctx.voce) return false;
   if (h.ctrl === 'oponente' && ctl === ctx.voce) return false;
   if (h.tipo && h.tipo !== (o.hab.gat !== undefined ? 'desencadeada' : 'ativada')) return false;
-  if (!h.fonte) return true;
-  const F = e.objs[o.hab.fonte];
+  if (!h.fonte) return true; const F = e.objs[o.hab.fonte];
   if (F && F.ts === o.hab.fonteTs) return M.bate(e, F, { ...h.fonte, zona: F.zona }, ctx);
   const d = o.hab.ficha || M.carta(o.n) || {};                       // a fonte mudou de zona: os tipos impressos dela
-  return (h.fonte.tipo || []).every(t => (d.tipos || []).includes(t)) && Object.keys(h.fonte).every(k => k === 'tipo');
+  return (h.fonte.tipo || []).every((t: string) => (d.tipos || []).includes(t)) && Object.keys(h.fonte).every(k => k === 'tipo');
 }
-M.alvoLegal = (e: Estado, a: Alvo, esc, ctx: Ctx) => {
+M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   const f = a.f, voce = ctx.voce;
   if (esc.jog !== undefined) {
     if (!vivo(e, esc.jog)) return false;
@@ -27,7 +26,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc, ctx: Ctx) => {
     if (f === 'oponente' || a.jog === 'oponente') return esc.jog !== voce;
     return false;
   }
-  const o = e.objs[esc.o];
+  const o = e.objs[esc.o!];
   if (!o || o.ts !== esc.ts) return false;                         // mudou de zona: não é mais o mesmo objeto
   if (f === 'magica') return ehMagica(o);
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
@@ -49,7 +48,7 @@ function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
   const r: any[] = [], f = a.f;
   const jog = f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog;
   if (jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx)) r.push({ jog: J.i });
-  let ids;
+  let ids: number[];
   if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
   else if (f === 'qualquerAlvo') ids = e.campo;
   else if (typeof f === 'string') ids = [];
@@ -61,7 +60,7 @@ function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
 }
 // há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
 // viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
-M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n) => M.lote(() => {
+M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n: number) => M.lote(() => {
   if (n <= 0) return true;
   const f = a.f;
   if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
@@ -81,14 +80,14 @@ M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n) => M.lote(() => {
 });
 // índices de alvo que os efeitos usam (modal: só os modos escolhidos pedem alvo, CR 601.2c)
 const ALVOS_US = new WeakMap<object, number[]>();   // T50: o fx é dado fixo da carta: a lista fica guardada
-export const alvosUsados = fx => {
+export const alvosUsados = (fx: Efeito[]): number[] => {
   if (!fx || typeof fx !== 'object') return alvosUsados0(fx);
   let r = ALVOS_US.get(fx); if (!r) ALVOS_US.set(fx, r = alvosUsados0(fx));
   return r;
 };
-const alvosUsados0 = fx => {
+const alvosUsados0 = (fx: Efeito[]) => {
   const s = new Set<any>();
-  const anda = v => {
+  const anda = (v: any) => {
     if (!v || typeof v !== 'object') return;
     if (Array.isArray(v)) { v.forEach(anda); return; }
     if (typeof v.alvo === 'number') s.add(v.alvo);
@@ -103,9 +102,10 @@ const alvosUsados0 = fx => {
 };
 // quem: 'alvoJogador' ("target player loses 1 life": Blood Artist, Sanguine Bond, Hedron Crab, Liliana) não diz o
 // índice; usa o alvo de jogador declarado (f 'jogador'/'oponente'). Sem isso o alvo nunca era escolhido e o efeito sumia.
-export const alvosUsadosDe = (d: Dado, fx) => {
+export const alvosUsadosDe = (d: Dado, fx: Efeito[]) => {
   const s = new Set<number>(alvosUsados(fx));
-  if (JSON.stringify(fx || []).includes('"alvoJogador"')) (d.alvos || []).forEach((a, i) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
+  if (JSON.stringify(fx || []).includes('"alvoJogador"'))
+    (d.alvos || []).forEach((a: Alvo, i: number) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
   return [...s].sort((a, b) => a - b);
 };
 

@@ -91,6 +91,9 @@ export type ManaMarcada = { m: Mana; g: Aberto; fonte: number; fts: number; ctrl
 export type Reducoes = { g: number; p: string[]; lim: { g: number, min: number }[] };
 export type PassoMana = { id: number; k: number; escolha: number; para: Obj | null };
 export type PlanoMana = { passos: PassoMana[]; resto: Mana; vida: number };
+/** pilha/custos.plano: o plano de mana com o que improvisar/convocar (improv) ou delve vira/exila e o custo que sobra */
+export type PlanoPago = PlanoMana & { improv?: number[]; delve?: number[]; custo?: Custo };
+export type OpcConj = Aberto;                 // uma opção de conjurar (pilha/opcoes): chute, alt, presente, sobrecarga, dobra, replicar…
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {

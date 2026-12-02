@@ -1,6 +1,6 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
-type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
+export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia']);
 M.custoSuportado = (c: Custo) => {
