@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-55",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 55",
+ "casos": [
+  {
+   "carta": "Smuggler's Surprise",
+   "situacao": "paga os três modos com 2 criaturas grandes na mão",
+   "espera": "cava 4 (até 2 criaturas/terrenos à mão), põe 2 criaturas, as de poder 4+ ganham antimagia e indestrutível"
+  },
+  {
+   "carta": "Time Wipe",
+   "situacao": "criatura sua e criaturas do oponente",
+   "espera": "a sua volta à mão; todas as outras são destruídas"
+  },
+  {
+   "carta": "Fiery Confluence",
+   "situacao": "escolhe o modo 2 três vezes",
+   "espera": "6 de dano em cada oponente"
+  },
+  {
+   "carta": "Parting Gust",
+   "situacao": "sem presente, mira criatura não-ficha",
+   "espera": "exila; volta na etapa final com +1/+1"
+  },
+  {
+   "carta": "Galadriel's Dismissal",
+   "situacao": "com chute mirando oponente",
+   "espera": "todas as criaturas dele saem de fase"
+  },
+  {
+   "carta": "Pirate's Pillage",
+   "situacao": "descarta 1",
+   "espera": "compra 2 e cria 2 Tesouros"
+  },
+  {
+   "carta": "Renewed Solidarity",
+   "situacao": "escolhe Goblin; 2 fichas Goblin entraram no turno",
+   "espera": "Goblins +1/+0; na etapa final copia as 2 fichas"
+  },
+  {
+   "carta": "Urza's Ruinous Blast",
+   "situacao": "comandante lendário e outros permanentes não-terreno",
+   "espera": "exila tudo que não é terreno nem lendário"
+  },
+  {
+   "carta": "Overprotect",
+   "situacao": "criatura sua alvo de remoção",
+   "espera": "+3/+3, atropelar, antimagia e indestrutível até o fim do turno"
+  },
+  {
+   "carta": "Waterlogged Teachings",
+   "situacao": "grimório com mágica instantânea",
+   "espera": "busca a instantânea; o verso é terreno virado que dá {U} ou {B}"
+  }
+ ]
+}
