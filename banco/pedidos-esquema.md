@@ -600,3 +600,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Flare of Malice | "a creature or planeswalker with the greatest mana value" | filtro `maiorVm` (o mesmo da Soul Shatter) | |
 | Wandering Archaic | Explore the Vastlands: "Each player looks at the top five cards … may reveal a land card and/or an instant or sorcery card … Each player gains 3 life" | cavar `quem: cadaJogador` com `umDeCada` [terreno, instantânea/feitiço] na face de aventura | |
 | Teferi, Time Raveler | "Each opponent can cast spells only any time they could cast a sorcery." | est `soComoFeitico` em `cadaOponente` | |
+| Finale of Revelation | "If X is 10 or more, instead shuffle your graveyard into your library, draw X cards, untap up to five lands, and you have no maximum hand size" | já dá com `se` X≥10 em cada fx + efeitoTemporario maoMax `dura: sempre` — falta só o `senao` (cond 'instead') | |
+| Ad Nauseam | "You may repeat this process any number of times" | op `repetir` com `talvez` (o mesmo pedido da Torment of Hailfire) | |
