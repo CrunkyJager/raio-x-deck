@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-115",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 115",
+ "casos": [
+  {
+   "carta": "Needle Spires",
+   "situacao": "{2}{R}{W}",
+   "espera": "vira Elemental 2/1 com golpe duplo até o fim do turno"
+  },
+  {
+   "carta": "Elspeth, Knight-Errant",
+   "situacao": "+1 (ficha)",
+   "espera": "ficha Soldado 1/1"
+  },
+  {
+   "carta": "Elspeth, Knight-Errant",
+   "situacao": "−8",
+   "espera": "artefatos, criaturas, encantamentos e terrenos seus indestrutíveis"
+  },
+  {
+   "carta": "Nissa of Shadowed Boughs",
+   "situacao": "terreno seu entra",
+   "espera": "marcador de lealdade na Nissa"
+  },
+  {
+   "carta": "Nissa of Shadowed Boughs",
+   "situacao": "−5",
+   "espera": "criatura da mão ou cemitério com VM ≤ terrenos entra com dois +1/+1"
+  },
+  {
+   "carta": "Pre-War Formalwear",
+   "situacao": "entra",
+   "espera": "volta criatura de VM ≤ 3 do cemitério e se anexa a ela"
+  },
+  {
+   "carta": "Through the Forest Gate",
+   "situacao": "conjura",
+   "espera": "terrenos dos 20 do topo entram virados; ganha 8"
+  },
+  {
+   "carta": "Bitter Work",
+   "situacao": "ataca jogador com criatura de poder 4+",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Coral Atoll",
+   "situacao": "entra sem Ilha desvirada",
+   "espera": "é sacrificada"
+  },
+  {
+   "carta": "Restless Vinestalk",
+   "situacao": "animada ataca",
+   "espera": "outra criatura alvo fica 3/3 de base até o fim do turno"
+  },
+  {
+   "carta": "Treetop Village",
+   "situacao": "{1}{G}",
+   "espera": "vira Macaco 3/3 com atropelar"
+  }
+ ]
+}
