@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.103.0 — 01/12/2026 · T65 lotes 28–30: mais 30 cartas populares
+Testes: valida 2175 cartas 0 erros · check 0 erros · Vitest 883 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
+- Lote 28: no banco 10 · motor joga 6 (falta Delney, Vesuva, Archway of Innovation, Demonic Consultation).
+- Lote 29: no banco 10 · motor joga 7 (falta Desperate Ritual, Approach of the Second Sun, Agadeem's Awakening).
+- Lote 30: no banco 10 · motor joga 8 (falta Mechanized Production, Caged Sun).
+- Com a v0.102.0, Silence, Starting Town e Wishclaw Talisman passaram a contar (+3). Ranger-Captain of Eos ainda trava: o naoPodeConjurar temporário não aceita filtro `f` (pedido anotado).
+- **T65 até aqui: no banco 300 · motor joga 229.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.102.0 — 01/12/2026 · Motor destrava 4 cartas (Starting Town, Wishclaw Talisman, Silence, Veil of Summer)
 Testes: tsc e check 0 erros · Vitest 851/33 no ramo (um teste novo por conserto) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, erros 0). Cobertura do motor: 2072 → 2076 inteiras.
 - Starting Town: o motor conta {de:'voce', o:'turnos'}; entre as substituições de "entra virada", vale a primeira cuja condição bate. Carta corrigida: entra virada no turno de outro jogador ou do seu 4º turno em diante.
