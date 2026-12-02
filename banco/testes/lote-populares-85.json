@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-85",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 85",
+ "casos": [
+  {
+   "carta": "Sacrifice",
+   "situacao": "sacrifica criatura de vm 5",
+   "espera": "adiciona {B}{B}{B}{B}{B}"
+  },
+  {
+   "carta": "Double Vision",
+   "situacao": "primeira instantânea do turno: Lightning Bolt no oponente",
+   "espera": "copia; 6 de dano no total"
+  },
+  {
+   "carta": "The Legend of Kyoshi",
+   "situacao": "capítulo I, maior poder entre suas criaturas 4",
+   "espera": "compra 4"
+  },
+  {
+   "carta": "Temur Battlecrier",
+   "situacao": "seu turno, 2 criaturas de poder 4+ (ela conta)",
+   "espera": "mágicas custam {2} a menos"
+  },
+  {
+   "carta": "Geist of Saint Thalia",
+   "situacao": "conjura artefato de {3}",
+   "espera": "custa {2}"
+  },
+  {
+   "carta": "Price of Progress",
+   "situacao": "oponente com 3 terrenos não básicos, você com 1",
+   "espera": "6 de dano nele, 2 em você"
+  },
+  {
+   "carta": "Kozilek's Unsealing",
+   "situacao": "conjura criatura vm 5; depois uma vm 8",
+   "espera": "2 Spawn 0/1; depois compra 3"
+  },
+  {
+   "carta": "Freyalise, Llanowar's Fury",
+   "situacao": "+2",
+   "espera": "ficha Elfo Druida 1/1 que vira para {G}; lealdade 5"
+  },
+  {
+   "carta": "Pyromancer's Goggles",
+   "situacao": "virar",
+   "espera": "adiciona {R}"
+  },
+  {
+   "carta": "Vraska Joins Up",
+   "situacao": "entra com 3 criaturas suas; comandante lendário causa dano de combate",
+   "espera": "marcador toque mortífero em cada; compra 1"
+  }
+ ]
+}
