@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-30",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 30",
+ "casos": [
+  {
+   "carta": "Cabal Stronghold",
+   "situacao": "paga {3} e vira com 4 Swamps básicos",
+   "espera": "{B}{B}{B}{B}"
+  },
+  {
+   "carta": "Cabaretti Courtyard",
+   "situacao": "entra",
+   "espera": "sacrifica, busca Mountain/Forest/Plains básico virado e ganha 1"
+  },
+  {
+   "carta": "Mechanized Production",
+   "situacao": "sua manutenção",
+   "espera": "cria cópia do artefato encantado"
+  },
+  {
+   "carta": "Dispel",
+   "situacao": "mira instantânea",
+   "espera": "anula"
+  },
+  {
+   "carta": "Caged Sun",
+   "situacao": "escolhe vermelho",
+   "espera": "criaturas vermelhas +1/+1; terreno que dá R dá mais um R"
+  },
+  {
+   "carta": "Sokenzan, Crucible of Defiance",
+   "situacao": "canaliza com 1 criatura lendária",
+   "espera": "custa {2}{R}; duas Espírito 1/1 com pressa"
+  },
+  {
+   "carta": "Karmic Guide",
+   "situacao": "entra",
+   "espera": "criatura do cemitério volta ao campo"
+  },
+  {
+   "carta": "Wilderness Reclamation",
+   "situacao": "sua etapa final",
+   "espera": "desvira seus terrenos"
+  },
+  {
+   "carta": "Blighted Woodland",
+   "situacao": "paga {3}{G}, vira e sacrifica",
+   "espera": "até 2 básicos virados"
+  },
+  {
+   "carta": "Defile",
+   "situacao": "com 3 Swamps",
+   "espera": "−3/−3 no alvo"
+  }
+ ]
+}

@@ -548,3 +548,5 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Desperate Ritual | "Splice onto Arcane {1}{R}" | kw `unir` com custo e `sub` alvo (702.47: soma os efeitos desta à mágica Arcana conjurada) | |
 | Approach of the Second Sun | "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game" | cond `conjurouNome: {de: 'partida', min: 1}` (outra mágica de mesmo nome conjurada na partida) + `conjuradaCom: 'mao'` | |
 | Agadeem's Awakening | "any number of target creature cards that each have a different mana value X or less" | alvos com `vmDiferentes: true` | |
+| Mechanized Production | "if you control eight or more artifacts with the same name as one another, you win the game" | cond `mesmoNome: {f, min: 8}` + ganharJogo | |
+| Caged Sun | "Creatures you control of the chosen color get +1/+1" / "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one" | filtro `cor: 'escolhida'` (Heraldic Banner) + gat viraParaMana com `produziu: 'escolhida'` | |
