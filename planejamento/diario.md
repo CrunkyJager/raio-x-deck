@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 18:10 · FARSEER · v0.137.0: T65 lotes 103–105 (1047/725).
 - 02/12 17:50 · FARSEER · v0.136.0: T65 lotes 100–102 (1017/702). T17 com o BONESINGER (plano 1–5 aprovado).
 - 02/12 16:55 · FARSEER · v0.135.0: T09 Análise da partida (BONESINGER, pedaços 1–6, 3b). Felipe escolheu atalhos + 4–6 min; terreno 3 × mão 2; "Passar o turno" como opção.
 - 02/12 16:35 · FARSEER · v0.134.0: T65 lotes 97–99 (987/686).
