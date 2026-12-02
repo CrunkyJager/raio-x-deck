@@ -322,7 +322,7 @@ M.evento = (e, ev) => {
     const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined), dgat = M.dadoDe(e, F).gat || [], nb = dgat.length;
     // o pendente guarda só o índice quando o gatilho é o impresso (M.gatilhoDe relê a carta); o dado mudado no campo
     // (nível de Classe, animar, tipo dado) ou de clone (707.2: a carta impressa não tem o gatilho copiado) leva o texto
-    const mudado = !!F.clone || dgat !== ((F.ficha || M.dadoFace(M.carta(F.n), F.face ?? null)).gat || dgat);
+    const mudado = !!F.clone || dgat !== ((F.ficha || M.dadoFace(M.carta(F.n), F.face ?? null)).gat || []);   // sem gat impresso (Cleric Class: só nos níveis)
     for (let k = 0; k < gs.length; k++) {
       const g = gs[k];
       if (!M.gatOk(g)) continue;

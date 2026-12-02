@@ -2608,6 +2608,15 @@ caso('613.1d', 'Brotherhood Regalia: a equipada vira Assassin (camada 4), ganha 
   igual(sub(le).includes('Assassin'), false, 'fora do campo, só o impresso');
 });
 
+caso('716.2b', "Classe sem gatilho impresso (Wizard Class, Cleric Class: só nos níveis): o do nível 2 dispara levando o texto (antes: pendente sem g, M.gatilhoDe quebrava em 'reading 1')", () => {
+  const e = cena({ campo: terras(3, 'Island') }), wc = e.por(0, 'Wizard Class'); e.pend = [];
+  for (let k = 0; k < 4; k++) e.por(0, 'Island', { zona: 'grimorio' });
+  const k2 = M.atvDe(e, wc).findIndex(a => a._nivel === 2);
+  M.executar(e, M.atvDe(e, wc)[k2].fx[0], { voce: 0, este: wc.id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([wc.nivel, e.pend.length, !!e.pend[0].g], [2, 1, true]);
+  const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length, mao0 + 2, 'comprou 2');
+});
 caso('716.2', 'Classe (Cool but Rude): entra no nível 1; subir só do nível anterior, como feitiço; o nível 2 soma o gatilho de descarte', () => {
   const e = cena({ campo: terras(6, 'Mountain') });
   const cr = e.por(0, 'Cool but Rude');
