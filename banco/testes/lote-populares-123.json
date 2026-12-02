@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-123",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 123",
+ "casos": [
+  {
+   "carta": "Ajani Unrelenting",
+   "situacao": "ativa +1",
+   "espera": "ficha Cadet 2/2 e suas criaturas +1/+0 e pressa"
+  },
+  {
+   "carta": "Ajani Unrelenting",
+   "situacao": "−3",
+   "espera": "4 de dano em cada criatura menos suas fichas"
+  },
+  {
+   "carta": "The Circle of Loyalty",
+   "situacao": "conjura mágica lendária",
+   "espera": "ficha Cavaleiro 2/2 com vigilância"
+  },
+  {
+   "carta": "Valor's Flagship",
+   "situacao": "cicla com X=3",
+   "espera": "compra 1 e 3 fichas Piloto 1/1"
+  },
+  {
+   "carta": "Waterbending Scroll",
+   "situacao": "{6},{T} com 4 Ilhas",
+   "espera": "custa {2}; compra 1"
+  },
+  {
+   "carta": "Nissa, Steward of Elements",
+   "situacao": "0 com terreno no topo",
+   "espera": "pode pô-lo no campo"
+  },
+  {
+   "carta": "Nissa, Steward of Elements",
+   "situacao": "−6",
+   "espera": "até dois terrenos desviram e viram 5/5 voadores com pressa"
+  },
+  {
+   "carta": "Jace Reawakened",
+   "situacao": "−6 e conjura mágica",
+   "espera": "copia a mágica"
+  },
+  {
+   "carta": "The Prydwen, Steel Flagship",
+   "situacao": "outro artefato não-ficha entra",
+   "espera": "ficha Humano Cavaleiro 2/2 (+2/+2 neste turno)"
+  }
+ ]
+}
