@@ -26,7 +26,11 @@ def um(path, sem=os.environ.get('SEMBANCO') == '1'):
             if not sw: return path, {'sw': [], 'd': 0, 'se': 0, 'base': None, 'erros': erros}
             pg.evaluate("location.hash='#mesa'"); pg.wait_for_timeout(1500)
             # T44: só a lista original × todas as trocas (2 torneios pelo 'variantes'; o botão "Testar trocas" joga 12)
-            T = pg.evaluate("n => window.RAIOX_MEDIR(n)", int(N))
+            # T44 P4: com limite de tempo (MEDIDA_MAX minutos, padrão 25): a medida roda no Worker e a página fica livre para a espera
+            pg.evaluate("n => { window.__M = null; window.RAIOX_MEDIR(n).then(r => { window.__M = r; }, e => { window.__M = { erro: String(e) }; }); }", int(N))
+            pg.wait_for_function("!!window.__M", timeout=int(float(os.environ.get('MEDIDA_MAX', '25')) * 60000), polling=5000)
+            T = pg.evaluate("window.__M")
+            if 'erro' in T: raise RuntimeError(T['erro'])
             return path, {'sw': T['sw'], 'N': T['N'], 'd': T['todas']['d'], 'se': T['todas']['se'], 'base': T['base'], 'todas': T['todas'], 'erros': erros}
         except Exception as e:
             return path, {'falha': str(e)[:300], 'erros': erros}

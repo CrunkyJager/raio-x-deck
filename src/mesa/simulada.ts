@@ -122,7 +122,7 @@ export function testaTrocas(Dv: any, Ops: any[], pares: { sai: number; entra: nu
 /** listas inteiras contra a atual, mesmas sementes (ex.: quantidade de terrenos pela fórmula pura e pela ajustada) */
 export function variantes(Dv: any, Ops: any[], bases: number[][], N: number, seed: number, prog?: Prog, nOp?: number, arena: Arena = ARENA_LEVE) {
   let f = 0; const pg = () => { if (prog) prog('Comparando listas', ++f / (bases.length + 1)); };
-  const res = (D: any, Q: any[]) => { const R = resumoArena(D, Ops, Q); return { wr: R.wr, t3: R.t3, t5: R.t5, cmdT: R.cmdT, tMed: R.tMed }; };
+  const res = (D: any, Q: any[]) => { const R = resumoArena(D, Ops, Q); return { wr: R.wr, t3: R.t3, t5: R.t5, cmdT: R.cmdT, tMed: R.tMed, laco: Q.filter(r => r.fim === 'laço').length }; };   // laco: partidas cortadas pelo teto (T44 P4)
   const Q0 = torneio(Dv, Ops, N, seed, null, nOp, arena), v0 = Q0.map(r => r.venc === 0 ? 1 : 0), r0 = res(Dv, Q0); pg();
   const out = bases.map(b => { const D2 = { ...Dv, base: b }, Q = torneio(D2, Ops, N, seed, null, nOp, arena), v = Q.map(r => r.venc === 0 ? 1 : 0), d = dif(v0, v); pg(); return { ...res(D2, Q), d: d.d, se: d.se }; });
   return { base: r0, out };

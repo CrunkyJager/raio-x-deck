@@ -110,7 +110,8 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   for (const J of e.jogs) J.vida = VIDA;
   const ag = M.agenteBasico();
   const log: any[] = [], quadros: any[] = [];
-  let rodada = 0, ultAtivo = -1, ultTurno = -1, venc = -1, fimTipo = 'mesa';
+  let rodada = 0, ultAtivo = -1, ultTurno = -1, venc = -1, fimTipo = 'mesa', laco = false;
+  const LACO = cfg.laco || 400, CAMPO = cfg.campoMax || 1500;   // T44 P4: perguntas no mesmo turno (partida normal chega a ~235) e objetos no campo (modo leve)
   const iDe = (o: any) => (!o || o.ficha ? -1 : idx[o.dono] && idx[o.dono].has(o.n) ? idx[o.dono].get(o.n)! : -1);
   const nomeJ = (j: number) => NOM[j] || 'J' + (j + 1);
   // Room no campo (709.5): o nome é o das portas destrancadas; trancadas ficam marcadas
@@ -518,13 +519,23 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     };
     try {
       M.avancar(e); nota();
+      // T44 P4: tetos do modo leve. Perguntas no mesmo turno (laço que a IA não para: Conspicuous Snoop com Kiki-Jiki no
+      // topo, cópias com ímpeto que copiam de novo) e tamanho do campo (Krenko desvirado pelo Thousand-Year Elixir chega a
+      // 10 mil Goblins; cada ficha nova varre o campo). Acaba como 'laço' e vence quem controla mais permanentes (quem gerou).
+      let pt = 0, tAt = -1;
       while (e.perg && !e.fim) {
         if (rodada > TMAX) break;
+        if (e.turno.n !== tAt) { tAt = e.turno.n; pt = 0; }
+        if (++pt > LACO || e.campo.length > CAMPO) { laco = true; break; }
         M.responder(e, ag(e, e.perg)); nota();
       }
     } finally { M.log = logVelho; M.perderVida = perderVelho; }
     if (rodada === 3 || rodada === 5) for (let j = 0; j < n; j++) st[j][rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
     if (e.fim && e.fim.vencedor != null) venc = e.fim.vencedor;
+    else if (laco) {
+      const np = e.jogs.map(() => 0); for (const id of e.campo) { const c = e.objs[id].ctrl; if (c >= 0 && c < n) np[c]++; }
+      const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => np[b.i] - np[a.i] || b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'laço';
+    }
     else { const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida); venc = v.length ? v[0].i : -1; fimTipo = 'tempo'; }
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
     return { venc, fim: fimTipo, turno: rodada, ordem, motor: 'novo',
