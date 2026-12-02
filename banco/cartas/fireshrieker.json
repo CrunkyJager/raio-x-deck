@@ -1,0 +1,1 @@
+{"v":2,"n":"Fireshrieker","id":"a02e1ca7-23c5-41e3-a744-72fc9e9dd8ba","oracleHash":"ae0734eb","custo":{"g":3},"vm":3,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":2}}],"est":[{"modo":"continuo","afeta":"equipada","kw":[{"k":"golpeDuplo"}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-2.json"}}
