@@ -1,21 +1,20 @@
 // src/motor/estado/zonas.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
-import { CORES, ZONAS_JOG } from './base';
-import { indice } from './dados';
+import { M, type Ctx, type Dado, type EfTemp, type Estado, type Estatica, type Obj, type PalavraChave, type Ref, type Zona } from '../nucleo';
+import { CORES, ZONAS_JOG } from './base'; import { indice } from './dados';
 
-M.embaralhar = (e: Estado, arr) => {
+M.embaralhar = <T>(e: Estado, arr: T[]) => {
   for (let i = arr.length - 1; i > 0; i--) { const k = Math.floor(M.aleat(e) * (i + 1)); [arr[i], arr[k]] = [arr[k], arr[i]]; }
   return arr;
 };
 
 // ---- clonar (base da IA e da análise: continuar de onde parou) ----
-M.clonar = typeof structuredClone === 'function' ? e => structuredClone(e) : e => JSON.parse(JSON.stringify(e));
+M.clonar = typeof structuredClone === 'function' ? (e: Estado) => structuredClone(e) : (e: Estado) => JSON.parse(JSON.stringify(e));
 
 M.log = (e, ...p) => { if (e.cfg.log) e.log.push(`T${e.turno.n} ${e.turno.passo}: ` + p.join(' ')); };
 
 // ---- novo jogo (CR 103; Commander CR 903) ----
 // decks: [{nome, comandante:[nomes], cartas:[nomes]}]
-M.novoJogo = (decks, cfg: any = {}) => {
+M.novoJogo = (decks: { nome?: string; [campo: string]: any }[], cfg: any = {}) => {
   const e: any = {
     v: 1, ts: 0, prox: 1, rng: (cfg.semente ?? 1) >>> 0,
     cfg: { log: !!cfg.log, maxTurnos: cfg.maxTurnos || 400 },
@@ -44,9 +43,9 @@ M.novoJogo = (decks, cfg: any = {}) => {
 
 const zeroMana = () => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 });
 M.zeroMana = zeroMana;
-const uneCores = (a, b) => CORES.filter(c => a.includes(c) || b.includes(c)).join('');
+const uneCores = (a: string, b: string) => CORES.filter(c => a.includes(c) || b.includes(c)).join('');
 
-function novoObj(e: Estado, n, dono, zona) {
+function novoObj(e: Estado, n: string, dono: number, zona: Zona) {
   n = M.nomeBase(n);
   const o = { id: e.prox++, n, dono, ctrl: dono, zona, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: true, cmd: false };
   e.objs[o.id] = o;
@@ -60,8 +59,8 @@ M.listaDe = (e: Estado, o: Obj) => o.zona === 'campo' ? e.campo : o.zona === 'pi
 // capítulo final = kw capitulo n; marcadores de história (lore) em marc.lore. Pôr marcador dispara 'capitulo' {de, para}:
 // o capítulo N desencadeia quando a contagem passa de < N para ≥ N (714.2b). Entrar (714.3a), a 1ª principal do
 // controlador (714.3b, turno.ts) e marcador/proliferar com 'lore' passam por aqui. Sacrifício nas ABE (714.4).
-M.capitulos = (d: Dado) => { const k = (d.kw || []).find(x => x.k === 'capitulo'); return k ? k.n || 0 : 0; };
-M.porHistoria = (e: Estado, o: Obj, n) => {
+M.capitulos = (d: Dado) => { const k = (d.kw || []).find((x: PalavraChave) => x.k === 'capitulo'); return k ? k.n || 0 : 0; };
+M.porHistoria = (e: Estado, o: Obj, n: number) => {
   const de = o.marc.lore || 0; o.marc.lore = de + n;   // porta-ok: porHistoria: lore pela porta/ação de turno 714.3b
   M.evento(e, { ev: 'capitulo', id: o.id, ts: o.ts, de, para: de + n });
 };
@@ -70,17 +69,16 @@ M.porHistoria = (e: Estado, o: Obj, n) => {
 // Faseada = como se não existisse (702.26b), mas é o mesmo objeto (702.26d: sem mudar de zona, sem evento, ts igual).
 // Fica na lista e.faseados com zona 'faseado'; o que está preso a ela fase junto (702.26g, indireto). Volta no
 // desvirar de quem a controlava (702.26c, 502.1), antes de desvirar; quem estava em combate já saiu (emCombate olha a zona).
-M.fasearFora = (e: Estado, id: number, quando?) => {
+M.fasearFora = (e: Estado, id: number, quando?: number) => {
   const o = e.objs[id]; if (!o || o.zona !== 'campo') return;
   const k = e.campo.lastIndexOf(id); if (k < 0) return;
   const presos = e.campo.filter(x => { const a = e.objs[x].anexo; return x !== id && a && a.id === id && a.ts === o.ts; });
   e.campo.splice(k, 1); M.campoSai(e, id);
-  o.zona = 'faseado'; o.faseVolta = quando === undefined ? o.ctrl : quando;
-  (e.faseados || (e.faseados = [])).push(id);
+  o.zona = 'faseado'; o.faseVolta = quando === undefined ? o.ctrl : quando; (e.faseados || (e.faseados = [])).push(id);
   for (const x of presos) M.fasearFora(e, x, o.faseVolta);
 };
 M.fasearDentro = (e: Estado, j: number) => {
-  for (const id of (e.faseados || []).filter(x => e.objs[x].faseVolta === j)) {
+  for (const id of (e.faseados || []).filter((x: number) => e.objs[x].faseVolta === j)) {
     const o = e.objs[id];
     e.faseados.splice(e.faseados.indexOf(id), 1);
     o.zona = 'campo'; o.faseVolta = null; e.campo.push(id); M.campoEntra(e, id);
@@ -94,21 +92,22 @@ M.fasearDentro = (e: Estado, j: number) => {
 // afeta: 'voce' (o jogador ctrl), 'este' (a fonte presa por id+ts), filtro (lido na hora: regra, não característica,
 // então o conjunto não fica preso, 611.2c) ou nada (os objetos do em, presos na resolução).
 M.tempDe = (e, modo) => { const r: any[] = []; for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === modo) r.push({ s, t }); return r; };
-M.tempAfeta = (e: Estado, o: Obj, s: Estatica, t) => {
+M.tempAfeta = (e: Estado, o: Obj, s: Estatica, t: EfTemp) => {
   if (s.afeta === 'este') return !!t.este && o.id === t.este.id && o.ts === t.este.ts;
   if (s.afeta === undefined) return M.tempTem(t, o);
   if (s.afeta && typeof s.afeta === 'object') { try { return M.bate(e, o, s.afeta, { voce: t.ctrl, este: t.este ? t.este.id : undefined }); } catch (_) { return false; } }
   return false;
 };
-M.tempNoObj = (e: Estado, o: Obj, modo) => !!(e.efTemp && e.efTemp.length) && M.tempDe(e, modo).some(({ s, t }) => M.tempAfeta(e, o, s, t));
-const protTudo = s => s.de === 'tudo' || s.de === 'everything' || (s.kw || []).some(k => k.k === 'protecao' && (k.de === 'tudo' || k.de === 'everything'));
-function estJog(e: Estado, j: number, ok) {
-  for (const t of e.efTemp || []) if (t.ctrl === j && t.est.some(s => s.afeta === 'voce' && ok(s))) return true;
+M.tempNoObj = (e: Estado, o: Obj, modo: string) => !!(e.efTemp && e.efTemp.length) && M.tempDe(e, modo).some(({ s, t }) => M.tempAfeta(e, o, s, t));
+const protTudo = (s: Estatica) => s.de === 'tudo' || s.de === 'everything'
+  || (s.kw || []).some((k: PalavraChave) => k.k === 'protecao' && (k.de === 'tudo' || k.de === 'everything'));
+function estJog(e: Estado, j: number, ok: (s: Estatica) => boolean) {
+  for (const t of e.efTemp || []) if (t.ctrl === j && t.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true;
   for (const id of indice(e).est) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
     for (const s of M.dadoDe(e, o).est || []) if (s.afeta === 'voce' && !s.se && ok(s)) return true;
   }
-  for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && o.ganhos && o.ganhos.est && o.ganhos.est.some(s => s.afeta === 'voce' && ok(s))) return true; }   // ganhas por efeito (modificar dura sempre)
+  for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && o.ganhos && o.ganhos.est && o.ganhos.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true; }   // ganhas por efeito (modificar dura sempre)
   return false;
 }
 // virar (CR 701.26a): dispara 'vira' ("whenever … becomes tapped": Dionus, Deeproot Pilgrimage). Entrar virado não é virar.
@@ -129,22 +128,23 @@ M.vidaFixa = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'vidaNaoMuda
 M.naoPerde = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'naoPerdeJogo');
 M.naoVence = (e: Estado, j: number) => e.jogs.some(J => J.i !== j && !J.saiu && M.naoPerde(e, J.i));
 // "você tem proteção contra tudo" (702.16j, 702.16b): não é alvo, dano a você é prevenido. Só 'tudo' por ora.
-M.protegeJog = (e: Estado, j: number, fonte?) => estJog(e, j, s => s.modo === 'protecaoJogador' && protTudo(s)) || (!!fonte && protJogDe(e, j, fonte));
+M.protegeJog = (e: Estado, j: number, fonte?: Obj) => estJog(e, j, s => s.modo === 'protecaoJogador' && protTudo(s)) || (!!fonte && protJogDe(e, j, fonte));
 // "you have protection from the chosen card type" (Serra's Emissary, 702.16j): da fonte (objeto) com esse tipo/cor
-function protJogDe(e: Estado, j: number, fonte) {
-  const ks = (F: Obj, s: Estatica) => s.modo === 'protecaoJogador' && s.afeta === 'voce' && !s.se ? (s.kw || []).filter(k => k.k === 'protecao' && k.de !== 'tudo').map(k => k.de === 'escolhido' ? (F.escolha && (F.escolha.tipoCarta || F.escolha.cor)) : k.de) : [];
+function protJogDe(e: Estado, j: number, fonte: Obj) {
+  const ks = (F: Obj, s: Estatica) => s.modo === 'protecaoJogador' && s.afeta === 'voce' && !s.se ? (s.kw || []).filter((k: PalavraChave) => k.k === 'protecao' && k.de !== 'tudo').map((k: PalavraChave) => k.de === 'escolhido' ? (F.escolha && (F.escolha.tipoCarta || F.escolha.cor)) : k.de) : [];
   for (const id of indice(e).est) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) for (const de of ks(F, s)) if (de && M.protKwBate(de, M.dadoDe(e, fonte))) return true; }
   return false;
 }
 // "você tem antimagia" (702.11c: oponente não mira você; Dawn's Truce) e "você não pode conjurar neste turno" (Conduit of Worlds, 101.2)
 // seJog (Angelic Arbiter): a condição é do jogador afetado — 'atacouNoTurno' (atacou com criatura, 508.1) ou 'conjurouNoTurno'
-M.jogFez = (e: Estado, j: number, k) => k === 'atacouNoTurno' ? (e.turno.ataques || []).some(r => r.j === j && !r.entrou)
+M.jogFez = (e: Estado, j: number, k: string) =>
+  k === 'atacouNoTurno' ? (e.turno.ataques || []).some((r: Ref & { j: number; entrou?: boolean }) => r.j === j && !r.entrou)
   : k === 'conjurouNoTurno' ? !!(e.jogs[j].conjT && e.jogs[j].conjT.t === e.turno.n && e.jogs[j].conjT.n > 0) : false;
 // "seus oponentes não podem conjurar [f]…": efeito temporário de outro jogador (Silence; com f e a mágica o: Ranger-Captain) ou permanente dele
-const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some(s => s.modo === 'naoPodeConjurar'
+const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some((s: Estatica) => s.modo === 'naoPodeConjurar'
   && s.afeta === 'cadaOponente' && (!s.f || (!!o && M.bate(e, o, s.f, { voce: t.ctrl }))))) || indice(e).est.some(id => {
   const F = e.objs[id]; if (F.ctrl === j) return false;
-  return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente') && !s.f
+  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente') && !s.f
     && (!s.seJog || M.jogFez(e, j, s.seJog)) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o);
@@ -152,7 +152,7 @@ M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === '
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
 M.ativBloqueada = (e: Estado, o: Obj) => {
   if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
-    const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some(s => s.modo === 'naoPodeAtivar')));
+    const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'naoPodeAtivar')));
     if (!L.length) return false;
     return ativBloq0(e, o, L);
   }
@@ -170,7 +170,7 @@ const ativBloq0 = (e: Estado, o: Obj, ids: number[]) => {
   }
   return false;
 };
-M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'protecaoJogador' && (s.kw || []).some(k => k.k === 'antimagia'));
+M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'protecaoJogador' && (s.kw || []).some((k: PalavraChave) => k.k === 'antimagia'));
 
 // Mover de zona. CR 400.7: vira objeto novo — o id fica (é a carta física, a designação de comandante vai junto,
 // CR 903.3), mas timestamp novo e o estado do campo zera. Ficha fora do campo deixa de existir (CR 704.5d, nas ABE).
@@ -183,7 +183,7 @@ M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'proteca
 // talvez ("you may put it on top… instead", Library of Leng): só com quem decide (opc.ask) e só em descarte por EFEITO
 // (custo e limpeza não são efeito; ruling de Leng). Quem escolhe é o controlador da fonte, carta a carta.
 function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
-  const fontes = M.indiceCampo(e).sb.map(i => e.objs[i]);
+  const fontes = M.indiceCampo(e).sb.map((i: number) => e.objs[i]);
   if (o.zona !== 'campo' && (M.dadoDe(e, o).subst || []).length) fontes.push(o);
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
     if (sb.ev !== 'vaiCemiterio' && !(sb.ev === 'morre' && o.zona === 'campo' && M.temTipo(e, o, 'Creature'))) continue;
@@ -236,7 +236,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (tsPilha !== null && o.exCusto) for (const c of o.exCusto) { const x = e.objs[c.id]; if (x && x.ts === c.ts && x.exPor && x.exPor.id === o.id && x.exPor.ts === tsPilha) x.exPor = { id: o.id, ts: o.ts }; }   // exilada no custo da mágica (607.2a)
   if (zDe === 'pilha' && o.exCusto) o.exCusto = null;
   if (tsPilha !== null && e.temp) for (const t of e.temp) for (const x of t.ids || []) if (x.id === o.id && x.ts === tsPilha && !t.sempre) x.ts = o.ts;
-  if (zona === 'campo' && anim) o.anim = anim.map(a => ({ ...a, ts: o.ts, fim: null }));   // entra já mudada ("It's an enchantment. It's not a creature", Enduring Courage): antes dos gatilhos de entrar
+  if (zona === 'campo' && anim) o.anim = anim.map((a: object) => ({ ...a, ts: o.ts, fim: null }));   // entra já mudada ("It's an enchantment. It's not a creature", Enduring Courage): antes dos gatilhos de entrar
   if (zona === 'campo' && M.dadoDe(e, o).leal) M.porMarcadores(e, o, 'lealdade', M.dadoDe(e, o).leal);   // CR 306.5b: entra com a lealdade impressa
   if (zona === 'campo') for (const x of M.dadoDe(e, o).kw || []) if (x.k === 'desaparecer' && Number.isInteger(x.n)) M.porMarcadores(e, o, 'time', x.n);   // 702.63a: entra com N marcadores de tempo   // CR 306.5b: entra com a lealdade impressa
   if (zona === 'campo' && M.ehClasse(M.dadoBase(e, o))) o.nivel = 1;                       // CR 716.2c: a Classe entra no nível 1
@@ -247,15 +247,15 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (sub && sub.marc) for (const m in sub.marc) o.marc[m] = (o.marc[m] || 0) + sub.marc[m];   // "exile-a com um marcador hit" (fica no exílio) · porta-ok: carta no exílio com marcador (não é permanente)
   if (sub && sub.embaralhar) M.embaralhar(e, para);
   if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); }
-  if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some(x => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"
+  if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some((x: PalavraChave) => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"
   if (zona === 'cemiterio' || zona === 'exilio') e.entrouCemiterioOuExilio.push(id);
   if (zDe === 'campo' && e.ctrlEf && e.ctrlEf.length) M.recalcCtrl(e);   // a fonte do "enquanto você controlar" saiu (Roil Elemental)
   if (M.evento && (zDe === 'campo' || zona === 'campo' || zona === 'cemiterio' || zDe === 'cemiterio')) M.evento(e, { ev: 'zona', id, de: zDe, para: zona, snap, ...(sac && zDe === 'campo' ? { sac: true } : {}), ...(snapCem ? { snapCem } : {}), ...(zona === 'campo' && e.fxFonte !== undefined ? { porFx: e.fxFonte } : {}) });   // snapCem: a carta como era no cemitério (saiCemiterio)   // gatilhos.js
-  if (portas && M.evento) for (const k of ['e', 'd']) if (portas[k]) M.evento(e, { ev: 'destranca', id, ts: o.ts, porta: k, j: o.ctrl });   // 709.5h: entrar destrancada também é destrancar
+  if (portas && M.evento) for (const k of ['e', 'd'] as const) if (portas[k]) M.evento(e, { ev: 'destranca', id, ts: o.ts, porta: k, j: o.ctrl });   // 709.5h: entrar destrancada também é destrancar
   if (zona === 'campo' && M.capitulos(M.dadoDe(e, o))) M.porHistoria(e, o, 1);   // CR 714.3a: a saga entra com 1 marcador de história
   if (zDe === 'campo' && e.volta && e.volta.length && snap) {        // CR 610.3: o exilado "até esta sair" volta agora (sob o dono, 610.3c)
     const vai = e.volta.filter(v => v.id === id && v.ts === snap.ts); e.volta = e.volta.filter(v => !vai.includes(v));
-    for (const v of vai) for (const x of v.ids) { const X = e.objs[x.id]; if (X && X.zona === 'exilio' && X.ts === x.ts) M.aplicarEntrada(e, M.decidirEntrada(e, x.id, X.dono, {}, (_j, _t, ops) => ops[0])); }
+    for (const v of vai) for (const x of v.ids) { const X = e.objs[x.id]; if (X && X.zona === 'exilio' && X.ts === x.ts) M.aplicarEntrada(e, M.decidirEntrada(e, x.id, X.dono, {}, (_j: number, _t: string, ops: any[]) => ops[0])); }
   }
   if (o.ficha && zona !== 'campo') (e.fichasFora = e.fichasFora || []).push(id);   // CR 704.5d: some nas ABE        // CR 903.9a olha "desde a última checagem"
   if (zDe === 'campo' && snap && snap.fundidaCom) { const P = e.objs[snap.fundidaCom.id]; if (P && P.zona === 'exilio' && P.ts === snap.fundidaCom.ts && zona !== 'exilio') M.mover(e, P.id, zona); }   // 712.4c: a fundida sai, as duas cartas vão
@@ -271,7 +271,7 @@ M.regenera = (e: Estado, o: Obj) => {
   o.regen = { ...o.regen, n: o.regen.n - 1 };
   M.virarObj(e, o); o.dano = 0; o.mortal = false;   // porta-ok: sai do campo: novo objeto sem dano (400.7)
   const C = e.turno.combate;                                        // CR 506.4: o atacante que já foi bloqueado continua bloqueado
-  if (C) { C.atk = C.atk.filter(a => a.id !== o.id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter(b => b.id !== o.id); }
+  if (C) { C.atk = C.atk.filter((a: Ref) => a.id !== o.id); for (const a of C.atk) if (a.bloq) a.bloq = a.bloq.filter((b: Ref) => b.id !== o.id); }
   M.log(e, o.n, 'regenera');
   return true;
 };
@@ -280,7 +280,7 @@ M.regenera = (e: Estado, o: Obj) => {
 // vira nem tira do combate. Com regeneração e umbra juntas, o motor usa primeiro o escudo de regeneração (616.1: quem
 // controla escolhe; assim a Aura fica). Aura indestrutível: a substituição vale e a Aura fica (702.89a só manda destruí-la).
 M.umbra = (e: Estado, o: Obj) => {
-  const A = M.anexosDe(e, o).find(x => M.temKw(e, x, 'armaduraUmbra')); if (!A) return false;
+  const A = M.anexosDe(e, o).find((x: Obj) => M.temKw(e, x, 'armaduraUmbra')); if (!A) return false;
   o.dano = 0; o.mortal = false;   // porta-ok: regenerar tira o dano (701.19c)
   M.log(e, o.n, 'armadura de umbra: ' + A.n + ' é destruída no lugar');
   if (!M.temKw(e, A, 'indestrutivel')) M.mover(e, A.id, 'cemiterio');

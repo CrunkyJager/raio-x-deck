@@ -24,6 +24,7 @@ export interface Estado {
   prox: number; ts: number;
   turno: { n: number; ativo: number; primeiro: number; passo: string; [campo: string]: any };
   perg: Pergunta | null; fim: any; proc?: any; pend: Pendente[]; atras?: Atrasado[];
+  efTemp?: EfTemp[]; volta?: Volta[];
   [campo: string]: any;
 }
 // combate (combate.ts): o que foi atacado, quem ataca e a etapa de dano. turno.combate segue any (por ora só os parâmetros)
@@ -57,6 +58,7 @@ export type Ficha = Aberto;                   // molde de ficha (nome, tipos, su
 export type Evento = Aberto;                  // o evento de M.evento / ctx.ev: ev, id, ts, jog, de, para…
 export type EfTemp = Aberto;                  // e.efTemp: estáticas/substituições/gatilhos com prazo (ctrl, est, subst, ids, fim)
 export type AlvoEscolhido = { o?: number; jog?: number; ts?: number; [campo: string]: any };   // ctx.alvos[i][k]
+export type Volta = { id: number; ts: number; ids: Ref[] };   // e.volta: exilados "até esta sair" (610.3), voltam quando id/ts sai
 export type Pendente = Aberto;                // e.pend: gatilho que disparou e espera a pilha (fonte, ts, ctrl, k, g, ev, lki, mem…)
 export type Atrasado = Aberto;                // e.atras: gatilho atrasado (603.7): g, ctrl, fonte, n, t, lki, mem, feito
 export type FonteGat = { id: number; ctrl: number; ts: number; [campo: string]: any };   // gatilhos.ts: a permanente, ou {id, ctrl, ts} do atrasado/emblema

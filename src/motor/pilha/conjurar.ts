@@ -1,11 +1,13 @@
 // src/motor/pilha/conjurar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ativada, type Ctx, type Dado, type Estado, type Obj, type Perguntar } from '../nucleo';
+import { M, type Ativada, type Ctx, type Custo, type Dado, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave, type Proc } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { custoFisicoOk, manaMax, plano, vidaPhy } from './custos';
 import { minAlvo } from './escolher';
 import { ALVO_CONC, alvoAtivo, custoOpc, estAltManaOk, fisAlt, opcoesConj } from './opcoes';
 import { altsAd, gastar, pagarMana } from './pagar';
 import { flashDe, fugaDe, permissoes, porFlash, porFuga } from './permissoes';
+const kwsDe = (e: Estado, o: Obj): PalavraChave[] => M.dadoDe(e, o).kw || [];   // as palavras-chave impressas do dado atual
+type Teste = (e: Estado, j: number, o: Obj, face?: number) => boolean;
 
 // o alternativo dado pelas permanentes de j que vale para o (com o F e a estática, para marcar o limite)
 const altDados = (e: Estado, j: number, o: Obj, semVida = false) => {
@@ -52,27 +54,28 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
   for (const a of altDados(e, j, o, semVida)) if (!melhor || M.vmDe(a.custo) < M.vmDe(melhor) || (M.vmDe(a.custo) === M.vmDe(melhor) && info && a.vida < info.vida)) { melhor = a.custo; info = a; }
   // rondar (702.76a): custo alternativo se neste turno você causou dano de combate a um jogador com uma fonte que tem um tipo de criatura desta
   // ou dado por permanente seu (est darRondar {afeta, custo}: Hunting Velociraptor, "Dinosaur spells you cast have prowl {2}{R}")
-  const D = e.jogs[j].danoCombT, ro = (M.dadoDe(e, o).kw || []).find(x => x.k === 'rondar' && x.custo) || (() => {
+  const D = e.jogs[j].danoCombT, ro = kwsDe(e, o).find(x => x.k === 'rondar' && x.custo) || (() => {
     for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRondar' && s.custo && M.bate(e, o, { ...(s.afeta || {}), zona: o.zona }, { voce: j, este: F.id })) return { k: 'rondar', custo: s.custo }; }
     return null;
   })();
-  if (ro && D && D.t === e.turno.n && (M.dadoDe(e, o).sub || []).some(s => D.sub.includes(s)) && (!melhor || M.vmDe(ro.custo) < M.vmDe(melhor))) { melhor = ro.custo; info = null; }
+  if (ro && D && D.t === e.turno.n && (M.dadoDe(e, o).sub || []).some((s: string) => D.sub.includes(s))
+    && (!melhor || M.vmDe(ro.custo) < M.vmDe(melhor))) { melhor = ro.custo; info = null; }
   if (!melhor) return undefined;
   if (info && info.custo !== melhor) info = null;
   return M.vmDe(melhor) < M.vmDe(M.dadoDe(e, o).custo || {}) ? { custo: melhor, ...(info ? { F: info.F, s: info.s, vida: info.vida } : {}) } : undefined;
 };
 M.altDe = (e: Estado, j: number, o: Obj) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-export const altUsado = (e: Estado, j: number, o: Obj, opts) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
-export const custoBase = (e: Estado, j: number, o: Obj, opts) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
+export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
   if (!p || !p.qualquerCor) return c0;
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
-  const fica = c.p.filter(x => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
-const custoBase1 = (e: Estado, j: number, o: Obj, opts) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
+  const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
+const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
-export const permDe = (e: Estado, j: number, o: Obj) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
+export const permDe = (e: Estado, j: number, o: Obj) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }: { s: Estatica; ctx: Ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
   if (s.de !== o.zona) return false;
   if (s.limite) { const F = e.objs[ctx.este]; if (F && F.pjUso && F.pjUso.t === e.turno.n && F.pjUso.ts === F.ts) return false; }
   if (Number.isInteger(s.exilar) && e.jogs[j].zonas.cemiterio.filter(id => id !== o.id).length < s.exilar) return false;   // o custo a mais de exilar N outras
@@ -87,10 +90,10 @@ export const permVida = (e: Estado, j: number, o: Obj) => { if (o.zona !== 'exil
 // Faces que dá para anunciar (a escolha vem antes de ir para a pilha: 709.3, 712.8b, 716.3, 702.102a):
 // modal, as duas; aventura, a criatura ou a Aventura (do exílio da aventura, só a criatura: 716.3d);
 // split, uma metade ou as duas fundidas (fusão só da mão, 702.102a); dupla face que transforma, só a frente (712.8).
-const temFusao = c => (c.kw || []).some(k => k.k === 'fusao');
+const temFusao = (c: Dado | null) => (c!.kw || []).some((k: PalavraChave) => k.k === 'fusao');
 // aftermath (702.127): a metade de baixo (faces[0] com kw aftermath) só se conjura do cemitério e depois vai para o exílio
-export const temAftermath = (c: Dado | null) => !!c && c.forma === 'split' && !!c.faces && (c.faces[0].kw || []).some(k => k.k === 'aftermath');
-export const porAftermath = (e, j, o, face) => face === 0 && o.zona === 'cemiterio' && o.dono === j && !o.ficha && temAftermath(M.carta(o.n));
+export const temAftermath = (c: Dado | null) => !!c && c.forma === 'split' && !!c.faces && (c.faces[0].kw || []).some((k: PalavraChave) => k.k === 'aftermath');
+export const porAftermath: Teste = (e, j, o, face) => face === 0 && o.zona === 'cemiterio' && o.dono === j && !o.ficha && temAftermath(M.carta(o.n));
 M.facesParaConjurar = (e: Estado, j: number, o: Obj) => {
   if (o.copiaPrep) return [0];                                      // a cópia preparada é só a mágica
   const c = o.ficha ? null : M.carta(o.n);
@@ -104,35 +107,35 @@ M.facesParaConjurar = (e: Estado, j: number, o: Obj) => {
 // carta exilada pela própria aventura: o dono pode conjurá-la enquanto ela ficar lá (716.3d)
 export const daAventura = (e: Estado, j: number, o: Obj) => o.zona === 'exilio' && o.aventura === j;
 // prever (702.143): no seu turno, pague {2} e exile da mão (ação especial, 116.2h); num turno seguinte, conjure do exílio pelo custo de prever
-M.previsaoDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'prever' && x.custo); return k ? k.custo : null; };
-export const porPrevisao = (e, j, o) => o.zona === 'exilio' && o.previsto != null && o.previsto < e.turno.n && o.dono === j && !!M.previsaoDe(e, o);
-M.podePrever = (e, j, o) => o.zona === 'mao' && o.dono === j && e.turno.ativo === j && !!M.previsaoDe(e, o) && !!plano(e, j, { g: 2 }, 0, null, o);
+M.previsaoDe = (e: Estado, o: Obj) => { const k = kwsDe(e, o).find(x => x.k === 'prever' && x.custo); return k ? k.custo : null; };
+export const porPrevisao: Teste = (e, j, o) => o.zona === 'exilio' && o.previsto != null && o.previsto < e.turno.n && o.dono === j && !!M.previsaoDe(e, o);
+M.podePrever = (e: Estado, j: number, o: Obj) =>
+  o.zona === 'mao' && o.dono === j && e.turno.ativo === j && !!M.previsaoDe(e, o) && !!plano(e, j, { g: 2 }, 0, null, o);
 M.prever = (e: Estado, j: number, id: number) => {
   const o = e.objs[id], pl = M.podePrever(e, j, o) && plano(e, j, { g: 2 }, 0, null, o); if (!pl) return;
   pagarMana(e, j, pl, { g: 2 }, 0);
   M.mover(e, id, 'exilio'); o.previsto = e.turno.n; o.faceBaixo = true; o.olham = [j];   // 702.143a: virada para baixo; o dono pode olhar
-  M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)');
-  M.agiu(e, j);
+  M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)'); M.agiu(e, j);
 };
 // Aura que mira objeto ao conjurar (303.4a): o motor ainda não conjura (anexar = T18); a de jogador (Curse) sim
-const auraNaoConjura = (e, j, o, d) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length);
+const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) =>
+  ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar')) && !(M.encantarJog(d) && jogsEncantaveis(e, j, d).length);
 // tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
 // custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
 // feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)
-M.tramaDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
-export const porTrama = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
+M.tramaDe = (e: Estado, o: Obj) => { const k = kwsDe(e, o).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
+export const porTrama: Teste = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
 M.podeTramar = (e: Estado, j: number, o: Obj) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !auraNaoConjura(e, j, o, M.dadoDe(e, o)) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
 M.tramar = (e: Estado, j: number, id: number) => {
   const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
   pagarMana(e, j, pl, c, 0);
   M.mover(e, id, 'exilio'); o.tramado = e.turno.n;   // face para cima (702.170b)
-  M.log(e, e.jogs[j].nome, 'trama', o.n);
-  M.agiu(e, j);
+  M.log(e, e.jogs[j].nome, 'trama', o.n); M.agiu(e, j);
 };
 // suspender (702.62): ação especial (116.2f) quando você poderia começar a conjurar a carta da mão (velocidade dela, 702.62a):
 // pague o custo de suspender e exile-a com N marcadores de tempo. Ela fica "suspensa" (702.62b) enquanto estiver no exílio
 // com marcador de tempo; os dois gatilhos (tirar na manutenção, conjurar ao tirar o último) estão em M.suspensoEvento.
-M.suspenderDe = (e: Estado, o: Obj) => (M.dadoDe(e, o).kw || []).find(x => x.k === 'suspender' && x.custo && Number.isInteger(x.n) && x.n > 0) || null;
+M.suspenderDe = (e: Estado, o: Obj) => kwsDe(e, o).find(x => x.k === 'suspender' && x.custo && Number.isInteger(x.n) && x.n > 0) || null;
 M.podeSuspender = (e: Estado, j: number, o: Obj) => {
   const k = o.zona === 'mao' && o.dono === j && M.suspenderDe(e, o); if (!k || M.naoConjura(e, j, o)) return false;
   const inst = M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o);
@@ -142,18 +145,16 @@ M.suspender = (e: Estado, j: number, id: number) => {
   const o = e.objs[id], k = M.podeSuspender(e, j, o) && M.suspenderDe(e, o), pl = k && plano(e, j, k.custo, 0, null, o); if (!pl) return;
   pagarMana(e, j, pl, k.custo, 0);
   M.mover(e, id, 'exilio'); o.marc.time = k.n; o.suspensa = true;   // porta-ok: suspender é ação especial, não efeito (702.62a)
-  M.log(e, e.jogs[j].nome, 'suspende', o.n, `(${k.n} marcadores de tempo)`);
-  M.agiu(e, j);
+  M.log(e, e.jogs[j].nome, 'suspende', o.n, `(${k.n} marcadores de tempo)`); M.agiu(e, j);
 };
 // destrancar (116.2m, 709.5e): ação especial de quem controla a Room, com prioridade, pilha vazia, na fase principal do
 // próprio turno: paga o custo de mana da porta trancada e ela fica destrancada (gatilho "when you unlock this door", 709.5h)
-M.custoPorta = (o: Obj, k) => { const c = M.carta(o.n); return (k === 'e' ? c.custo : c.faces[0].custo) || {}; };
-M.podeDestrancar = (e: Estado, j: number, o: Obj, k) => !!o && o.zona === 'campo' && o.ctrl === j && !!o.portas && !o.portas[k] && M.velFeitico(e, j) && !!plano(e, j, M.custoPorta(o, k), 0, null, o);
-M.destrancar = (e: Estado, j: number, id: number, k) => {
+M.custoPorta = (o: Obj, k: string) => { const c = M.carta(o.n); return (k === 'e' ? c.custo : c.faces[0].custo) || {}; };
+M.podeDestrancar = (e: Estado, j: number, o: Obj, k: string) => !!o && o.zona === 'campo' && o.ctrl === j && !!o.portas && !o.portas[k] && M.velFeitico(e, j) && !!plano(e, j, M.custoPorta(o, k), 0, null, o);
+M.destrancar = (e: Estado, j: number, id: number, k: string) => {
   const o = e.objs[id]; if (!M.podeDestrancar(e, j, o, k)) return;
   const custo = M.custoPorta(o, k), pl = plano(e, j, custo, 0, null, o); if (!pl) return;
-  pagarMana(e, j, pl, custo, 0);
-  M.porPorta(e, o, k, true);
+  pagarMana(e, j, pl, custo, 0); M.porPorta(e, o, k, true);
   M.agiu(e, j);
 };
 // ---- virada para baixo no campo (CR 708) ----
@@ -163,14 +164,14 @@ M.destrancar = (e: Estado, j: number, id: number, k) => {
 // a qualquer momento com prioridade: paga o custo de metamorfose/disfarce (ou, manifestada/oculta, o custo de mana da
 // carta de criatura, 701.40b/701.58b) e ela fica para cima — mesmo objeto, sem entrar de novo (708.8); dispara
 // "when this is turned face up" (ev viradaParaCima).
-const kwVirada = (c: Dado) => (c.kw || []).find(k => (k.k === 'metamorfose' || k.k === 'disfarce') && k.custo);
+const kwVirada = (c: Dado) => (c.kw || []).find((k: PalavraChave) => (k.k === 'metamorfose' || k.k === 'disfarce') && k.custo);
 M.podeConjurarVirada = (e: Estado, j: number, o: Obj) => {
   if (!o || o.zona !== 'mao' || o.dono !== j || o.ficha) return null;
   const c = M.carta(o.n), k = kwVirada(c); if (!k || c.faces) return null;
   if (M.naoConjura(e, j) || !M.velFeitico(e, j)) return null;
   return plano(e, j, M.custoComImposto(e, o, { g: 3 }), 0, null, o) ? k.k : null;
 };
-export function conjurarVirada(e: Estado, P) {
+export function conjurarVirada(e: Estado, P: Proc) {
   const j = P.j, o = e.objs[P.id];
   const custo = M.custoComImposto(e, o, { g: 3 }), pl = plano(e, j, custo, 0, null, o);
   e.proc = null;
@@ -183,7 +184,7 @@ export function conjurarVirada(e: Estado, P) {
     J.conjH = { t: e.turno.n, l: [...(J.conjH && J.conjH.t === e.turno.n ? J.conjH.l : []), { ...o }] }; }
   const antes = e.conjTodas && e.conjTodas.t === e.turno.n ? e.conjTodas.n : 0; e.conjTodas = { t: e.turno.n, n: antes + 1 };
   o.manaGasta = M.manaDoCusto(custo, 0);
-  M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map(p => p.id) });   // 601.2i (é uma mágica de criatura 2/2)
+  M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) });   // 601.2i (é uma mágica de criatura 2/2)
   gastar(e, j, pagarMana(e, j, pl, custo, 0, o));
   if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo);
   o.manaGasta ??= M.vmDe(custo);
@@ -203,8 +204,7 @@ M.podeVirarParaCima = (e: Estado, j: number, o: Obj) => { const c = M.custoParaC
 M.virarParaCima = (e: Estado, j: number, id: number) => {
   const o = e.objs[id]; if (!M.podeVirarParaCima(e, j, o)) return;
   const custo = M.custoParaCima(e, o), pl = plano(e, j, custo, 0, null, o); if (!pl) return;
-  pagarMana(e, j, pl, custo, 0);
-  M.porParaCima(e, o);
+  pagarMana(e, j, pl, custo, 0); M.porParaCima(e, o);
   M.agiu(e, j);
 };
 // fica para cima (708.8): mesmo objeto (o mesmo ts: efeitos e marcadores continuam), sem entrar de novo; dispara viradaParaCima
@@ -216,7 +216,7 @@ M.porParaCima = (e: Estado, o: Obj) => {
   M.evento(e, { ev: 'viradaParaCima', id: o.id, ts: o.ts, j: o.ctrl });
 };
 // dá (ou tira, 709.5g) a designação de destrancada da porta k; destrancar dispara o gatilho da porta (709.5h)
-M.porPorta = (e: Estado, o: Obj, k, aberta) => {
+M.porPorta = (e: Estado, o: Obj, k: string, aberta?: boolean) => {
   if (!o.portas || !!o.portas[k] === aberta) return;
   o.portas = { ...o.portas, [k]: aberta }; o.face = M.facePortas(o.portas);
   e.vCamada = (e.vCamada || 0) + 1; M.idxSujo && M.idxSujo(e);
@@ -230,12 +230,12 @@ export const porPreparo = (e: Estado, j: number, o: Obj) => !!o.copiaPrep && o.z
 // opts.loucura: a carta exilada pela loucura, conjurada na resolução do gatilho (CR 702.35b), sem olhar a velocidade
 // a vida que a conjuração paga no lugar da mana (118.9, 119.4): alternativo de vida dado por permanente (Bolas's Citadel) ou
 // a permissão do exílio da Valgavoth; com semVida, o alternativo de vida fica de fora (paga o normal)
-M.vidaConj = (e: Estado, j: number, o: Obj, face?, opts: any = {}) => {
+M.vidaConj = (e: Estado, j: number, o: Obj, face?: number, opts: any = {}) => {
   const antes = o.face; o.face = face ?? null;
   try { const a = altUsado(e, j, o, opts); return a && a.vida || 0; } finally { o.face = antes; }
 };
 // há um alternativo de mana mais barato que o normal (o que a opção 'normal' deixaria de usar)
-M.altManaConj = (e: Estado, j: number, o: Obj, face?) => {
+M.altManaConj = (e: Estado, j: number, o: Obj, face?: number) => {
   const antes = o.face; o.face = face ?? null;
   try { const imp = M.dadoDe(e, o).custo || {}; return M.vmDe(custoBase(e, j, o, {}) || imp) < M.vmDe(custoBase(e, j, o, { normal: true }) || imp); } finally { o.face = antes; }   // sem alternativo: o impresso
 };
@@ -246,7 +246,7 @@ M.podeConjurar = (e, j, o, face?, opts?) => {
 };
 // loucura (702.35): da carta ou dada por um permanente do dono (est darLoucura {afeta}: Falkenrath Gorger, custo = o custo de mana dela)
 M.loucuraDe = (e: Estado, o: Obj) => {
-  const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'loucura' && x.custo);
+  const k = kwsDe(e, o).find(x => x.k === 'loucura' && x.custo);
   if (k) return k.custo;
   if (o.zona === 'campo' || !M.dadoDe(e, o).custo) return null;
   for (const id of e.campo) {
@@ -257,8 +257,8 @@ M.loucuraDe = (e: Estado, o: Obj) => {
 };
 const custoLoucura = (e: Estado, o: Obj) => M.loucuraDe(e, o);
 // restrição de quando conjurar (CR 601.3): passo do turno e/ou de quem é o turno
-const conjurarSoOk = (e: Estado, j: number, c) => (!c.passo || e.turno.passo === c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j));
-function podeConjurarFace(e: Estado, j: number, o: Obj, face, opts: any = {}) {
+const conjurarSoOk = (e: Estado, j: number, c: Dado) => (!c.passo || e.turno.passo === c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j));
+function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined, opts: any = {}) {
   const louc = !!opts.loucura && o.zona === 'exilio' && o.loucura && !!custoLoucura(e, o);
   const milag = !!opts.milagre && o.zona === 'mao' && !!M.milagreDe(e, o);   // milagre (702.94a): na resolução do gatilho, sem olhar a velocidade
   const agora = !!opts.agora && o.zona !== 'campo' && o.zona !== 'pilha';   // op jogar sem dura: na resolução, de onde estiver
@@ -281,11 +281,11 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face, opts: any = {}) {
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;
   const custo0 = M.custoComImposto(e, o, custoBase(e, j, o, opts));
-  const cs = alts ? [...new Set(alts.map(a => a.mana ? M.somaCusto(custo0, a.mana) : custo0))] : [custo0];   // "ou pague {1}": a mana entra no total
+  const cs = alts ? [...new Set(alts.map((a: Custo) => a.mana ? M.somaCusto(custo0, a.mana) : custo0))] : [custo0];   // "ou pague {1}": a mana entra no total
   return cs.some(c0 => opcoesConj(e, j, d, opts.gratis || opts.loucura || opts.milagre ? undefined : o).some(opc => opcOk(e, j, d, usados, c0, opc, o)));
 }
 // a combinação de opções fecha? alvos ativos com escolha legal (CR 601.2c) e custo pagável
-export function opcOk(e: Estado, j: number, d: Dado, usados, custo0, opc, o: Obj) {
+export function opcOk(e: Estado, j: number, d: Dado, usados: Iterable<number>, custo0: Custo, opc: any, o: Obj) {
   const ctx = { voce: j, este: o.id };
   for (const i of usados) {
     const a = d.alvos[i];
@@ -304,7 +304,7 @@ export const modalTopo = (d: Dado) => d.fx && d.fx.length === 1 && d.fx[0].op ==
 // ---------- o que pode ser ativado (CR 602.2; lealdade CR 606) ----------
 // atv.se = "ative só se …" (602.5b; também na de mana: Mox Opal, Sarevok's Tome). Condição que o motor não lê: não ativa.
 M.atvSeOk = (e: Estado, a: Ativada, o: Obj) => { if (!a.se) return true; if (!M.seOk(a.se)) return false; try { return M.condicao(e, a.se, { voce: o.ctrl, este: o.id }); } catch (_) { return false; } };
-const saiDoCem = (a: Ativada) => (a.fx || []).some(f => f.op === 'mover' && f.em === 'este' && f.para && f.para !== 'cemiterio');
+const saiDoCem = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mover' && f.em === 'este' && f.para && f.para !== 'cemiterio');
 // vangloriar (Boast, 702.142a): "activate only if this creature attacked this turn and only once each turn"; Birgi (est
 // vangloriarDuas do controlador): duas vezes em cada turno dele. Conta por habilidade (cada boast da criatura tem o seu)
 // encantar jogador (303.4a): os jogadores que a Aura pode encantar, oponentes primeiro (a IA pega o 1º: Curse no oponente)
