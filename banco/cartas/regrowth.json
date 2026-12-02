@@ -1,0 +1,1 @@
+{"v":2,"n":"Regrowth","id":"e6e4a8bd-5c40-4654-8de1-0da9afed90fd","oracleHash":"c5db47b7","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Sorcery"],"alvos":[{"f":{"tipo":["Card"],"dono":"voce","zona":"cemiterio"}}],"fx":[{"op":"mover","em":{"alvo":0},"para":"mao"}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-48.json"}}

@@ -91,3 +91,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 01/12 22h33 v0.109.0: T65 lotes 40–42; T65 no banco 420 / motor joga 313.
 - 01/12 22h47 v0.110.0: T65 lotes 43–45; T65 no banco 450 / motor joga 337.
 - 01/12 22h51 v0.111.0: motor conserta exceções do clone e do pagouParaImpedir e o laço do conjurar desistido (Teval); Grim Monolith, Peixe virado (lucas-b3).
+- 01/12 23h04 v0.112.0: T65 lotes 46–48; T65 no banco 480 / motor joga 359 (bug da Cleric Class repassado à lucas-b3).

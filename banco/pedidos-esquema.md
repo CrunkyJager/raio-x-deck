@@ -600,3 +600,15 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Flare of Malice | "a creature or planeswalker with the greatest mana value" | filtro `maiorVm` (o mesmo da Soul Shatter) | |
 | Wandering Archaic | Explore the Vastlands: "Each player looks at the top five cards … may reveal a land card and/or an instant or sorcery card … Each player gains 3 life" | cavar `quem: cadaJogador` com `umDeCada` [terreno, instantânea/feitiço] na face de aventura | |
 | Teferi, Time Raveler | "Each opponent can cast spells only any time they could cast a sorcery." | est `soComoFeitico` em `cadaOponente` | |
+| Finale of Revelation | "If X is 10 or more, instead shuffle your graveyard into your library, draw X cards, untap up to five lands, and you have no maximum hand size" | já dá com `se` X≥10 em cada fx + efeitoTemporario maoMax `dura: sempre` — falta só o `senao` (cond 'instead') | |
+| Ad Nauseam | "You may repeat this process any number of times" | op `repetir` com `talvez` (o mesmo pedido da Torment of Hailfire) | |
+| Cleric Class (BUG) | Classe com gatilho só nos níveis | MOTOR (bug): em gatilhos.ts `mudado = dgat !== ((base).gat || dgat)` dá falso quando a carta não tem `gat` no topo e o nível 2/3 acrescenta gatilhos; o pendente vai sem `g` e `M.gatilhoDe` quebra (`reading '1'`). Repro: deck do lote 47 com Ramos (sementes 7, 10, 13). Trocar o `|| dgat` por `|| []` resolve os dois casos (clone e Classe) | |
+| Electrodominance | "You may cast a spell with mana value X or less from your hand without paying its mana cost" | MOTOR: op jogar com `em: {um: filtro na mão}` e `gratis` | |
+| Carpet of Flowers | "At the beginning of each of your main phases, if you haven't added mana with this ability this turn" | gat fase `passo: ['principal1','principal2']` com `limite: umaPorTurno` contando só quando adicionou | |
+| Halimar Depths | "look at the top three cards of your library, then put them back in any order" | op `reordenarTopo` (videncia sem fundo) | |
+| Deflecting Palm | "The next time a source of your choice would deal damage to you this turn, prevent that damage … deals that much damage to that source's controller" | escolher fonte + subst dano `vezes: 1` com `depois` dano ao controlador | |
+| Shiny Impetus | "Enchanted creature … is goaded" | est continuo `incitada: true` em `equipada` | |
+| Embercleave | "When Embercleave enters, attach it to target creature you control" | MOTOR: op anexar de Equipamento ao entrar (o mesmo do Animate Dead/Necromancy) | |
+| Shalai, Voice of Plenty | "You … have hexproof" | est `protecaoJogador` com kw antimagia em `voce` | |
+| Kambal, Profiteering Mayor | "for each of them, create a tapped token that's a copy of it" | ficha `copiaDe: 'doEvento'` por objeto do grupo, `virada`, `limite: umaPorTurno` | |
+| Avatar's Wrath | "airbend all other creatures" / "your opponents can't cast spells from anywhere other than their hands" | op `dobrarAr` (exila; o dono pode conjurar por {2}); efeitoTemporario naoPodeConjurar com `f.zona` fora da mão (Drannith) | |

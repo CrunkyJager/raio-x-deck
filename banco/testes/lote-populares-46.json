@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-46",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 46",
+ "casos": [
+  {
+   "carta": "Shimmer Myr",
+   "situacao": "no campo",
+   "espera": "artefatos com lampejo"
+  },
+  {
+   "carta": "Finale of Revelation",
+   "situacao": "X=4",
+   "espera": "compra 4 e a mágica se exila"
+  },
+  {
+   "carta": "Brokers Hideout",
+   "situacao": "entra",
+   "espera": "sacrifica, busca Forest/Plains/Island básico virado e ganha 1"
+  },
+  {
+   "carta": "Ad Nauseam",
+   "situacao": "topo de vm 3",
+   "espera": "vai à mão e perde 3; pode repetir"
+  },
+  {
+   "carta": "Genesis Wave",
+   "situacao": "X=6",
+   "espera": "revela 6; permanentes de vm ≤6 vão ao campo; o resto ao cemitério"
+  },
+  {
+   "carta": "Chronicle of Victory",
+   "situacao": "escolheu Dragon",
+   "espera": "Dragões +2/+2, primeiro ataque, atropelar; conjurar Dragão compra 1"
+  },
+  {
+   "carta": "Brass's Bounty",
+   "situacao": "7 terrenos",
+   "espera": "7 Treasure"
+  },
+  {
+   "carta": "Bulk Up",
+   "situacao": "mira criatura de poder 5",
+   "espera": "poder 10 até o fim do turno"
+  },
+  {
+   "carta": "Muraganda Raceway",
+   "situacao": "velocidade 4",
+   "espera": "{C}{C}"
+  },
+  {
+   "carta": "Colossal Majesty",
+   "situacao": "sua manutenção com uma 4/4",
+   "espera": "compra 1"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-47",
+ "por": "adepto-populares",
+ "em": "2026-12-01",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 47",
+ "casos": [
+  {
+   "carta": "Adventurer's Inn",
+   "situacao": "entra",
+   "espera": "ganha 2; {C}"
+  },
+  {
+   "carta": "Rootborn Defenses",
+   "situacao": "com uma ficha de criatura",
+   "espera": "cria cópia dela; suas criaturas indestrutíveis"
+  },
+  {
+   "carta": "Carpet of Flowers",
+   "situacao": "oponente alvo com 4 Islands, sua 1ª fase principal",
+   "espera": "pode adicionar 4 manas de uma cor"
+  },
+  {
+   "carta": "Electrodominance",
+   "situacao": "X=3",
+   "espera": "3 de dano e pode conjurar de graça mágica de vm ≤3 da mão"
+  },
+  {
+   "carta": "Halimar Depths",
+   "situacao": "entra",
+   "espera": "virada; reordena os 3 do topo"
+  },
+  {
+   "carta": "Boltwave",
+   "situacao": "conjurada",
+   "espera": "3 de dano em cada oponente"
+  },
+  {
+   "carta": "Cleric Class",
+   "situacao": "você ganharia 2",
+   "espera": "ganha 3"
+  },
+  {
+   "carta": "Deflecting Palm",
+   "situacao": "escolhe a fonte de 5 de dano",
+   "espera": "previne e causa 5 ao controlador dela"
+  },
+  {
+   "carta": "Vampiric Rites",
+   "situacao": "paga {1}{B} e sacrifica criatura",
+   "espera": "ganha 1 e compra 1"
+  },
+  {
+   "carta": "The Eternity Elevator",
+   "situacao": "com 20 marcadores",
+   "espera": "20 manas de uma cor"
+  }
+ ]
+}

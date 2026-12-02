@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.112.0 — 01/12/2026 · T65 lotes 46–48: mais 30 cartas populares
+Testes: valida 2355 cartas 0 erros · check 0 erros · Vitest 896 · 20 partidas por lote (deck Ramos + o lote).
+- Com a v0.111.0, o conserto do clone vale: as partidas dos lotes 37 e 40 deram 0 erros. A contagem 'motor joga' foi refeita.
+- Lote 46: no banco 10 · motor joga 8.
+- Lote 47: no banco 10 · motor joga 6 (Electrodominance trava em op jogar com em:{um} da mão). A Cleric Class expõe um bug do motor com a mesma raiz do clone (Classe com gatilhos só nos níveis → exceção em gatilhoDe; 3 erros em 20); repassado à lucas-b3.
+- Lote 48: no banco 10 · motor joga 5 (0 erros).
+- **T65 até aqui: no banco 480 · motor joga 359.** Pedidos novos em `banco/pedidos-esquema.md`.
+
 ## v0.111.0 — 01/12/2026 · Motor: 2 exceções e 1 laço consertados; Grim Monolith e Peixe virado
 Testes: tsc e check 0 erros · Vitest 864/33 no ramo (um caso novo por conserto, cada um falha sem ele) · partida Stangg 200 5 igual à base (erros 0) · Breya e Teval do banco, 12 sementes contra Edgar/Stangg/Lathril no modo leve: 24/24 terminam, 0 exceções. Achados pela T44 (P4) e pelo T65 (lote 37).
 - Clone com gatilho: quando o clone (Glasspool Mimic, Mirrormade, Phyrexian Metamorph, Clever Impersonator) copiava um permanente com gatilho e a carta original não tinha `gat`, o M.gatilhoDe quebrava. Agora o pendente leva o texto do gatilho.
