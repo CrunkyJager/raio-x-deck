@@ -4,6 +4,7 @@ import './contagem';
 import './mana';
 import './pilha';
 import './efeitos';
+import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
 import './fx/permanentes';

@@ -4,6 +4,7 @@
 import './estado/dados';
 import './estado/zonas';
 import './estado/jogo';
+import './estado/compras';
 import './estado/habilidades';
 import './estado/filtros';
 import './estado/base';
