@@ -1,15 +1,16 @@
 // src/motor/estado/compras.ts — comprar (CR 121), substituições de compra (614.1a), dragar (702.52) e milagre (702.94).
 // Saiu de estado/jogo.ts em 01/12/2026 (ver MAPA.md).
-import { M, type Estado, type Obj } from '../nucleo';
+import { M, type Estado, type Obj, type PalavraChave, type Perguntar, type Subst } from '../nucleo';
 import { indice } from './dados';
 
 const GAT_MILAGRE = { ev: 'compra', fx: [{ op: 'milagre' }] };
-M.milagreDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'milagre' && x.custo); return k ? k.custo : null; };
+M.milagreDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'milagre' && x.custo);
+  return k ? k.custo : null; };
 
 // comprar (CR 121; grimório vazio → perde nas ABE, 704.5b). Quantas compras de fato (614.1a/614.5: "draw two instead", Bard)
 // vale uma vez por compra; naoPrimeira: fora a 1ª da sua etapa de compra (504.1). As compras a mais não são substituídas de novo.
 // Não mexe no estado (o processo com perguntas roda de novo): prim diz se a 1ª da etapa foi usada agora.
-const contarCompras = (e: Estado, j: number, qtd) => {
+const contarCompras = (e: Estado, j: number, qtd: number) => {
   const J = e.jogs[j];
   let brutas = 0, usou = false;
   for (let i = 0; i < qtd; i++) {
@@ -34,8 +35,8 @@ const contarCompras = (e: Estado, j: number, qtd) => {
 // substituição com emVez que vale (jog e condição vistos por quem a controla) troca esta compra pelos efeitos dela
 const compraEmVez = (e: Estado, j: number) => indice(e).sb.some(id => {
   const F = e.objs[id], c = { voce: F.ctrl, este: F.id, alvos: [], ilegal: {}, lki: {} };
-  const deQuem = x => x.jog === 'voce' ? j === F.ctrl : x.jog === 'oponente' ? j !== F.ctrl : true;
-  const s = (M.dadoDe(e, F).subst || []).find(x => x.ev === 'compra' && x.emVez && deQuem(x) && M.condicao(e, x.se, c));
+  const deQuem = (x: Subst) => x.jog === 'voce' ? j === F.ctrl : x.jog === 'oponente' ? j !== F.ctrl : true;
+  const s = (M.dadoDe(e, F).subst || []).find((x: Subst) => x.ev === 'compra' && x.emVez && deQuem(x) && M.condicao(e, x.se, c));
   if (!s) return false;
   for (const f of s.emVez) M.executar(e, f, c, null);
   return true;
@@ -45,9 +46,10 @@ const compraEmVez = (e: Estado, j: number) => indice(e).sb.some(id => {
 // ([comprar, dragar X…]). M.planoDragar pergunta TODAS antes de mexer no estado (regra do processo, pilha.ts): simula o
 // grimório e o cemitério (a carta com dragar moída agora pode dragar na compra seguinte). Sem ask (mulligan, presente,
 // masmorra): compra normal. Na execução a escolha é conferida de novo (moeu menos/outra zona: compra).
-M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(x => x.k === 'dragar' && Number.isInteger(x.n) && x.n > 0); return k ? k.n : 0; };
+M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'dragar' && Number.isInteger(x.n) && x.n > 0);
+  return k ? k.n : 0; };
 M.temDragar = (e: Estado, j: number) => e.jogs[j].zonas.cemiterio.some(id => M.dragarDe(e, e.objs[id]) > 0);
-M.planoDragar = (e: Estado, j: number, brutas, ask) => {
+M.planoDragar = (e: Estado, j: number, brutas: number, ask: Perguntar) => {
   if (!ask || !brutas || e.turno.passo === 'mulligan' || !M.temDragar(e, j)) return null;
   const J = e.jogs[j], g = J.zonas.grimorio, cem = J.zonas.cemiterio.filter(id => M.dragarDe(e, e.objs[id]) > 0), esc: any[] = [];
   let topo = g.length;                                              // g[topo-1] = a carta de cima que sobra na simulação
@@ -62,7 +64,7 @@ M.planoDragar = (e: Estado, j: number, brutas, ask) => {
   }
   return esc;
 };
-M.planoCompra = (e: Estado, j: number, qtd, ask) => M.planoDragar(e, j, contarCompras(e, j, qtd).brutas, ask);
+M.planoCompra = (e: Estado, j: number, qtd: number, ask: Perguntar) => M.planoDragar(e, j, contarCompras(e, j, qtd).brutas, ask);
 
 // opc.plano (M.planoCompra) ou opc.ask (pergunta aqui; opc.antes() roda depois das perguntas, antes de mexer: e.proc = null)
 M.comprar = (e, j, qtd = 1, opc: any = {}) => {

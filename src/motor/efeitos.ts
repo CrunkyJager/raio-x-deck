@@ -307,7 +307,7 @@ function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] {
   if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
   return objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o));
 }
-export function jogsDe(e: Estado, f: Efeito, ctx: Ctx) {
+export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   const vivos = M.vivos(e);
   if (f.em && typeof f.em.alvo === 'number' && !f.quem) { const js = jogsAlvo(e, f.em.alvo, ctx); if (js.length) return js; }
   if (quemAlvo(f.quem)) return jogsAlvo(e, f.quem.alvo, ctx);
