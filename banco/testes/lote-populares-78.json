@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-78",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 78",
+ "casos": [
+  {
+   "carta": "Two-Handed Axe",
+   "situacao": "criatura equipada ataca",
+   "espera": "poder dobra até o fim do turno"
+  },
+  {
+   "carta": "The Seriema",
+   "situacao": "entra",
+   "espera": "busca criatura lendária para a mão"
+  },
+  {
+   "carta": "Expropriate",
+   "situacao": "conjurada",
+   "espera": "turno extra"
+  },
+  {
+   "carta": "Wand of Wonder",
+   "situacao": "ativada",
+   "espera": "conjura de graça instantâneo/feitiço do grimório do oponente"
+  },
+  {
+   "carta": "Heritage Reclamation",
+   "situacao": "artefato do oponente",
+   "espera": "destruído"
+  },
+  {
+   "carta": "Merchant Scroll",
+   "situacao": "conjurada",
+   "espera": "busca instantâneo azul"
+  },
+  {
+   "carta": "Reiterate",
+   "situacao": "mágica sua na pilha",
+   "espera": "copiada"
+  },
+  {
+   "carta": "Emeritus of Woe",
+   "situacao": "entra preparada",
+   "espera": "conjura a cópia do Demonic Tutor"
+  },
+  {
+   "carta": "Transpose",
+   "situacao": "conjurada da mão",
+   "espera": "compra, descarta, perde 1 e cria o Mago 0/1"
+  },
+  {
+   "carta": "Manor Gate",
+   "situacao": "entra",
+   "espera": "virada, produz G ou a cor escolhida"
+  }
+ ]
+}
