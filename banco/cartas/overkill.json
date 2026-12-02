@@ -1,0 +1,1 @@
+{"v":2,"n":"Overkill","id":"571cb4b6-b4e5-40a2-a970-42c1ab65c8a9","oracleHash":"029f940b","custo":{"g":2,"p":["B"]},"vm":3,"ci":"B","cores":"B","tipos":["Instant"],"alvos":[{"f":{"tipo":["Creature"],"zona":"campo"}}],"fx":[{"op":"modificar","em":{"alvo":0},"p":0,"r":-9999,"dura":"fimDoTurno"}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-populares-67.json"}}
