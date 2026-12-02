@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-81",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 81",
+ "casos": [
+  {
+   "carta": "Mnemonic Betrayal",
+   "situacao": "oponentes com mágicas no cemitério",
+   "espera": "exila os cemitérios e pode conjurá-las neste turno com mana de qualquer tipo"
+  },
+  {
+   "carta": "Lifestream's Blessing",
+   "situacao": "maior poder 5, prevista",
+   "espera": "compra 5 e ganha 10"
+  },
+  {
+   "carta": "Soul's Fire",
+   "situacao": "criatura sua de poder 4",
+   "espera": "4 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Black Dragon Gate",
+   "situacao": "entra escolhendo verde",
+   "espera": "entra virada, dá B ou G"
+  },
+  {
+   "carta": "Jwari Disruption",
+   "situacao": "magia do oponente e ele não paga 1",
+   "espera": "anulada; verso é terreno U virado"
+  },
+  {
+   "carta": "Bite Down",
+   "situacao": "criatura sua de poder 3",
+   "espera": "3 de dano na criatura ou planeswalker do oponente"
+  },
+  {
+   "carta": "Villainous Wealth",
+   "situacao": "X=7",
+   "espera": "exila 7 do oponente e conjura de graça as de valor até 7"
+  },
+  {
+   "carta": "Temporal Mastery",
+   "situacao": "conjurada",
+   "espera": "turno extra"
+  },
+  {
+   "carta": "Lim-Dûl's Vault",
+   "situacao": "conjurada",
+   "espera": "arruma o topo do grimório"
+  },
+  {
+   "carta": "Wrenn and Realmbreaker",
+   "situacao": "+1 num terreno",
+   "espera": "terreno vira Elemental 3/3 com vigilância, antimagia e pressa; terrenos dão qualquer cor"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-79",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 79",
+ "casos": [
+  {
+   "carta": "Staff of the Storyteller",
+   "situacao": "entra e depois cria ficha",
+   "espera": "Espírito 1/1 voador e marcador de história; W, virar, tirar marcador: compra"
+  },
+  {
+   "carta": "Timeless Lotus",
+   "situacao": "virada para mana",
+   "espera": "WUBRG"
+  },
+  {
+   "carta": "Urabrask's Forge",
+   "situacao": "início do combate",
+   "espera": "marcador de óleo e Horror X/1 com atropelar e pressa, sacrificado no fim"
+  },
+  {
+   "carta": "Shivan Gorge",
+   "situacao": "2R e virar",
+   "espera": "1 de dano em cada oponente"
+  },
+  {
+   "carta": "Court of Ambition",
+   "situacao": "manutenção sendo monarca",
+   "espera": "cada oponente perde 6 a menos que descarte 2"
+  },
+  {
+   "carta": "Urban Evolution",
+   "situacao": "conjurada",
+   "espera": "compra 3 e pode jogar um terreno a mais"
+  },
+  {
+   "carta": "Eldrazi Confluence",
+   "situacao": "três vezes ficha",
+   "espera": "três Eldrazi Scion"
+  },
+  {
+   "carta": "Careful Study",
+   "situacao": "conjurada",
+   "espera": "compra 2 e descarta 2"
+  },
+  {
+   "carta": "Lair of the Hydra",
+   "situacao": "X=4",
+   "espera": "vira Hidra 4/4 até o fim do turno"
+  },
+  {
+   "carta": "Powerbalance",
+   "situacao": "oponente conjura mágica de valor 3 e o topo tem valor 3",
+   "espera": "conjura o topo de graça"
+  }
+ ]
+}

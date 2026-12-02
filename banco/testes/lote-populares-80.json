@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-80",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 80",
+ "casos": [
+  {
+   "carta": "Pemmin's Aura",
+   "situacao": "U na criatura encantada já virada",
+   "espera": "desvira; U dá voar ou manto; 1 dá +1/-1 ou -1/+1"
+  },
+  {
+   "carta": "Ghoulish Impetus",
+   "situacao": "criatura encantada morre",
+   "espera": "+1/+1, toque mortífero e incitada; Aura volta no fim do turno"
+  },
+  {
+   "carta": "Heartless Summoning",
+   "situacao": "conjurar criatura de 4",
+   "espera": "custa 2 e entra com -1/-1"
+  },
+  {
+   "carta": "Momentous Fall",
+   "situacao": "sacrificando uma 5/3",
+   "espera": "compra 5 e ganha 3"
+  },
+  {
+   "carta": "Kiora, Behemoth Beckoner",
+   "situacao": "entra criatura de poder 4",
+   "espera": "compra 1; −1 desvira uma permanente"
+  },
+  {
+   "carta": "Aether Spellbomb",
+   "situacao": "U e sacrificar",
+   "espera": "criatura alvo volta para a mão"
+  },
+  {
+   "carta": "Kabira Takedown",
+   "situacao": "com 3 criaturas",
+   "espera": "3 de dano na criatura ou planeswalker alvo; verso é terreno W virado"
+  },
+  {
+   "carta": "Roiling Vortex",
+   "situacao": "oponente conjura sem gastar mana",
+   "espera": "5 de dano nele; 1 na manutenção de cada um"
+  },
+  {
+   "carta": "Sea Gate",
+   "situacao": "entra escolhendo preto",
+   "espera": "entra virada, dá U ou B"
+  },
+  {
+   "carta": "Escape to the Wilds",
+   "situacao": "conjurada",
+   "espera": "exila 5 do topo, pode jogá-las até o próximo turno, terreno a mais"
+  }
+ ]
+}
