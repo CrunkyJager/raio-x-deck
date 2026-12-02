@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 14:10 · FARSEER · v0.131.0: T65 lotes 88–90 (900 no banco / 623 motor joga). T09 (análise da partida) com o BONESINGER, plano de 6 pedaços aprovado.
 - 02/12 13:50 · FARSEER · v0.130.0: T65 lotes 85–87 (870 no banco / 605 motor joga). T63 já na v0.129.0, marcada feita.
 - 01/12 · Raio-X · v0.84.0: layout da folha do Felipe (coordenador) + adepto MANA (t55-mana, 4064df6): Ritual resolve no clique, botões de mana consertados (+v = NaN). v0.83.2 antes: conserto urgente da zona de comando. O t49-sem-global passa a ser v0.85.
 - 01/12 · Raio-X · v0.83.1: Edigar testou a Safana e o antecedente não estava. Causa: a Mesa (modelo.ts/arena-nova.ts) só passava D.cmd ao motor; o 2º comandante ia para o grimório. As 40 partidas de antes eram da ferramenta de linha de comando com os dois comandantes à mão: o caminho do site nunca tinha sido testado.
