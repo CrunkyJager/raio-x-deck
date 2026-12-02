@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.107.1 — 01/12/2026 · Motor: dois laços infinitos consertados (Rogue's Passage com Professor Hojo; Conspicuous Snoop + Kiki-Jiki)
+Testes: tsc e check 0 erros · Vitest 859/33 no ramo (um caso novo por conserto, cada um falha sem ele) · partida Stangg 200 5 igual à base (erros 0). Achados pela T44 na medida (partidas que não terminavam).
+- Ativação desistida: o podeAtivar contava o desconto de {2} do Professor Hojo pelo melhor alvo; a IA mirava outra criatura, o custo voltava a {4}, desistia e a mesma pergunta voltava para sempre (Cloud, semente 1121257252). Agora a desistência fica gravada (e.turno.desist) e a habilidade sai da lista até a próxima etapa. A mana com escolha sai de prioridade.ts para pilha/manaesc.ts (BASE 178/24 → 150/22).
+- Laço Snoop + Kiki-Jiki: o núcleo conta ativações por jogador e nome de carta no turno (e.turno.atvs); o agente básico para de ativar {T}/lealdade de uma carta depois de 30 no turno (CR 732.2a).
+
 ## v0.107.0 — 01/12/2026 · T65 lotes 34–36: mais 30 cartas populares
 Testes: valida 2235 cartas 0 erros · check 0 erros · Vitest 886 · 20 partidas por lote (deck Ramos + o lote): 0 erros.
 - Com a v0.104.0, Ranger-Captain of Eos, Laboratory Maniac, Jace, Wielder of Mysteries e Mox Diamond passaram a contar.
