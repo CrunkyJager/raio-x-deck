@@ -2385,6 +2385,23 @@ caso('707.2', 'clone ao entrar (Phyrexian Metamorph) copiando Wall of Omens: o g
   M.avancar(e); resolveCom(e);
   igual(e.jogs[0].zonas.mao.length - m, 1, 'comprou 1 (o gatilho resolveu)');
 });
+caso('118.12', "pagar para fazer (pagando) e depois perguntar no mesmo efeito: o processo roda de novo sem perguntar nem pagar outra vez (antes: a resposta gravada 'pagar' sumia das opções e pagouParaImpedir lia undefined)", () => {
+  const e = cena({ campo: [[0, 'Forest']], grimorio: 0 }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(0, 'Mountain', { zona: 'grimorio' });
+  const fx = { op: 'buscar', f: {}, para: 'mao', pagando: { mana: { g: 1 } } };
+  ok(M.fxSuportado([fx]), 'efeito aceito');
+  const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, resp: number[] = [], tipos: string[] = [];
+  const roda = () => {                                               // o mesmo laço do rodarProc (pilha.ts): roda de novo com as respostas gravadas
+    const A = { ip: 0 };
+    const ask: any = (j, t, ops) => { if (A.ip < resp.length) return ops[resp[A.ip++]]; if (ops.length === 1) { resp.push(0); A.ip++; return ops[0]; } throw { pausa: { t, ops } }; };
+    ask.etapa = () => { resp.length = 0; A.ip = 0; };
+    try { M.executar(e, fx, ctx, ask); return null; } catch (x: any) { if (x && x.pausa) return x.pausa; throw x; }
+  };
+  for (let p = roda(), g = 0; p && g < 10; p = roda(), g++) { tipos.push(p.t); resp.push(Math.max(0, p.ops.findIndex(o => o.a === 'pagar' || (o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Grizzly Bears')))); }
+  igual(tipos.filter(t => t === 'aMenosQuePagar').length, 1, 'perguntou pagar uma vez só');
+  ok(objN(e, 0, 'Forest').virada, 'pagou {1} uma vez');
+  ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Grizzly Bears'), 'buscou o Urso');
+});
 caso('724', "Éomer: 'target player becomes the monarch' — a IA escolhe a si mesma; Faramir: na sua etapa final, se você é o monarca (603.4), 2 fichas", () => {
   const Eo = M.carta('Éomer, King of Rohan'), Fa = M.carta('Faramir, Steward of Gondor');
   ok(M.gatOk(Eo.gat[0]) && M.gatOk(Fa.gat[1]), 'gatilhos aceitos');
