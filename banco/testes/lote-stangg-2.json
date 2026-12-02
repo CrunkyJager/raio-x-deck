@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-stangg-2",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "Deck Stangg do Felipe (Mesa ao vivo 02/12): cartas fora do banco, lote 2",
+ "casos": [
+  {
+   "carta": "Fires of Yavimaya",
+   "situacao": "criatura recém-conjurada; depois sacrifica",
+   "espera": "ataca no mesmo turno; +2/+2 até o fim do turno"
+  },
+  {
+   "carta": "Fireshrieker",
+   "situacao": "equipada",
+   "espera": "golpe duplo"
+  },
+  {
+   "carta": "Gift of Paradise",
+   "situacao": "encanta Floresta",
+   "espera": "ganha 3; a Floresta dá 2 manas de uma cor"
+  },
+  {
+   "carta": "Golem-Skin Gauntlets",
+   "situacao": "criatura com 3 Equipamentos (incluindo esta)",
+   "espera": "+3/+0"
+  },
+  {
+   "carta": "Gruul Guildgate",
+   "situacao": "entra",
+   "espera": "virada; {R} ou {G}"
+  },
+  {
+   "carta": "Gruul Locket",
+   "situacao": "{R/G}×4, virar, sacrificar",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Hellkite Charger",
+   "situacao": "ataca e paga {5}{R}{R}",
+   "espera": "desvira os atacantes; combate extra"
+  },
+  {
+   "carta": "Jaspera Sentinel",
+   "situacao": "vira com outra criatura desvirada",
+   "espera": "1 mana de qualquer cor"
+  },
+  {
+   "carta": "Kodama's Might",
+   "situacao": "criatura 3/3",
+   "espera": "5/5 até o fim do turno"
+  },
+  {
+   "carta": "Leafkin Druid",
+   "situacao": "com 4 criaturas",
+   "espera": "{G}{G} (com 3, {G})"
+  }
+ ]
+}
