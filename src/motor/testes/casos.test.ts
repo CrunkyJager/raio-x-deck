@@ -3253,6 +3253,39 @@ caso('608.2c', 'Veil of Summer: compra 1 só se um OPONENTE conjurou mágica azu
   e.turno.n++;
   igual(compra(), 0, 'no turno seguinte não vale mais');
 });
+caso('614.1a', 'Laboratory Maniac: comprar com o grimório vazio vira ganhar o jogo; com carta no grimório compra normal; o oponente de grimório vazio não ganha', () => {
+  const e = cena({ campo: [[0, 'Laboratory Maniac']], grimorio: 1 });
+  M.comprar(e, 1, 1); e.jogs[1].zonas.grimorio.length = 0;
+  M.comprar(e, 1, 1); ok(!e.fim && e.jogs[1].comprouVazio, 'o oponente comprou do vazio: perde nas ABE, não ganha');
+  const m = e.jogs[0].zonas.mao.length; M.comprar(e, 0, 1);
+  igual([e.jogs[0].zonas.mao.length - m, !!e.fim], [1, false], 'com carta: compra normal');
+  M.comprar(e, 0, 1);
+  igual(e.fim && e.fim.vencedor, 0, 'grimório vazio: ganha em vez de comprar');
+  ok(!e.jogs[0].comprouVazio, 'não marcou a compra do vazio');
+});
+caso('101.2', 'Ranger-Captain of Eos: sacrificar → os oponentes não conjuram mágica que não é de criatura neste turno (criatura pode); acaba no fim do turno', () => {
+  const e = cena({ campo: [...terras(4, 'Forest'), [1, 'Forest'], [1, 'Forest'], [1, 'Forest'], [1, 'Forest']], mao: [[1, 'Grizzly Bears'], [1, 'Cultivate']] }); e.pend = [];
+  const mao = n => e.objs[e.jogs[1].zonas.mao.find(id => e.objs[id].n === n)];
+  const fx = M.carta('Ranger-Captain of Eos').atv[0].fx;
+  ok(M.fxSuportado(fx), 'o motor joga a habilidade');
+  M.executar(e, fx[0], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([M.naoConjura(e, 1, mao('Grizzly Bears')), M.naoConjura(e, 1, mao('Cultivate')), M.naoConjura(e, 0, mao('Cultivate'))], [false, true, false], 'só a não-criatura do oponente');
+  igual(M.naoConjura(e, 1), false, 'sem a mágica, o filtro não vale');
+  passarAte(e, 'limpeza'); passarAte(e, 'manutencao');
+  igual(M.naoConjura(e, 1, mao('Cultivate')), false, 'acabou no fim do turno');
+});
+caso('614.1c', 'Mox Diamond: ao entrar, descarta um terreno e entra; sem descartar (ou sem terreno na mão) vai ao cemitério e não entra', () => {
+  const entra = (mao, quer) => {
+    const e = cena({ mao: [[0, 'Mox Diamond'], ...mao.map(n => [0, n])] }); e.pend = [];
+    const mox = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Mox Diamond')];
+    let ops: any = null;
+    const r = M.entrarPermanente(e, mox.id, 0, {}, (_j, tipo, o) => { ops = o.map(x => x.a); return quer && o.find(x => x.a === 'descartar') || o[0]; });
+    return [mox.zona, e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n).sort(), ops, !!r];
+  };
+  igual(entra(['Forest', 'Grizzly Bears'], true), ['campo', ['Forest'], ['naoPagar', 'descartar'], true], 'descarta o terreno (só ele é opção) e entra');
+  igual(entra(['Forest'], false), ['cemiterio', ['Mox Diamond'], ['naoPagar', 'descartar'], false], 'não descarta: cemitério');
+  igual(entra(['Grizzly Bears'], true), ['cemiterio', ['Mox Diamond'], null, false], 'sem terreno: nem pergunta, cemitério');
+});
 caso('702.92a', 'arma viva (Mortarpod): ao entrar cria Germe 0/0 preto e se anexa a ele — o Germe fica 0/1 e vive; sacrificar o Germe dá 1 de dano', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Mortarpod']] }); e.pend = [];
   M.avancar(e); conj(e, 'Mortarpod'); resolveCom(e);

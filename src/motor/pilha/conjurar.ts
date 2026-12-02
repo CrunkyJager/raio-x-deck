@@ -134,7 +134,7 @@ M.tramar = (e: Estado, j: number, id: number) => {
 // com marcador de tempo; os dois gatilhos (tirar na manutenção, conjurar ao tirar o último) estão em M.suspensoEvento.
 M.suspenderDe = (e: Estado, o: Obj) => (M.dadoDe(e, o).kw || []).find(x => x.k === 'suspender' && x.custo && Number.isInteger(x.n) && x.n > 0) || null;
 M.podeSuspender = (e: Estado, j: number, o: Obj) => {
-  const k = o.zona === 'mao' && o.dono === j && M.suspenderDe(e, o); if (!k || M.naoConjura(e, j)) return false;
+  const k = o.zona === 'mao' && o.dono === j && M.suspenderDe(e, o); if (!k || M.naoConjura(e, j, o)) return false;
   const inst = M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o);
   return (inst || M.velFeitico(e, j)) && !!plano(e, j, k.custo, 0, null, o);
 };
@@ -268,7 +268,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face, opts: any = {}) {
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && !(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o))) return false;   // velocidade (antes das contas caras; T49 p4)
-  if (M.naoConjura(e, j)) return false;
+  if (M.naoConjura(e, j, o)) return false;
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
   if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura

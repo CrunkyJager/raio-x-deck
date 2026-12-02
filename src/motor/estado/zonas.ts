@@ -136,18 +136,18 @@ function protJogDe(e: Estado, j: number, fonte) {
   for (const id of indice(e).est) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) for (const de of ks(F, s)) if (de && M.protKwBate(de, M.dadoDe(e, fonte))) return true; }
   return false;
 }
-// "você tem antimagia" (702.11c): oponente não mira você (Dawn's Truce, Lazotep Plating, Metropolis Reformer)
-// "você não pode conjurar mágicas neste turno" (Conduit of Worlds, 101.2: o "não pode" vence)
+// "você tem antimagia" (702.11c: oponente não mira você; Dawn's Truce) e "você não pode conjurar neste turno" (Conduit of Worlds, 101.2)
 // seJog (Angelic Arbiter): a condição é do jogador afetado — 'atacouNoTurno' (atacou com criatura, 508.1) ou 'conjurouNoTurno'
 M.jogFez = (e: Estado, j: number, k) => k === 'atacouNoTurno' ? (e.turno.ataques || []).some(r => r.j === j && !r.entrou)
   : k === 'conjurouNoTurno' ? !!(e.jogs[j].conjT && e.jogs[j].conjT.t === e.turno.n && e.jogs[j].conjT.n > 0) : false;
-// "seus oponentes não podem conjurar…": efeito temporário de outro jogador (Silence) ou permanente dele (Myrel, Voice of Victory, Angelic Arbiter)
-const naoConjOp = (e: Estado, j: number) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some(s => s.modo === 'naoPodeConjurar'
-  && s.afeta === 'cadaOponente')) || indice(e).est.some(id => { const F = e.objs[id]; if (F.ctrl === j) return false;
+// "seus oponentes não podem conjurar [f]…": efeito temporário de outro jogador (Silence; com f e a mágica o: Ranger-Captain) ou permanente dele
+const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some(s => s.modo === 'naoPodeConjurar'
+  && s.afeta === 'cadaOponente' && (!s.f || (!!o && M.bate(e, o, s.f, { voce: t.ctrl }))))) || indice(e).est.some(id => {
+  const F = e.objs[id]; if (F.ctrl === j) return false;
   return (M.dadoDe(e, F).est || []).some(s => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente') && !s.f
     && (!s.seJog || M.jogFez(e, j, s.seJog)) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
-});
-M.naoConjura = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j);
+});   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
+M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
 M.ativBloqueada = (e: Estado, o: Obj) => {
