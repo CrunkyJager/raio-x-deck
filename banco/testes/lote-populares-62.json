@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-62",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 62",
+ "casos": [
+  {
+   "carta": "White Sun's Twilight",
+   "situacao": "X=5",
+   "espera": "ganha 5, destrói as outras criaturas, 5 Ácaros 1/1 que não bloqueiam"
+  },
+  {
+   "carta": "Skrelv's Hive",
+   "situacao": "sua manutenção",
+   "espera": "perde 1, Ácaro 1/1"
+  },
+  {
+   "carta": "Scheming Symmetry",
+   "situacao": "você e um oponente",
+   "espera": "cada um busca 1 carta e põe no topo"
+  },
+  {
+   "carta": "Extravagant Replication",
+   "situacao": "manutenção com Sol Ring",
+   "espera": "ficha cópia do Sol Ring"
+  },
+  {
+   "carta": "Get Lost",
+   "situacao": "mira criatura do oponente",
+   "espera": "destruída; ele cria 2 Mapas"
+  },
+  {
+   "carta": "Razorgrass Ambush",
+   "situacao": "criatura atacante 3/3",
+   "espera": "3 de dano: morre"
+  },
+  {
+   "carta": "Song of the Dryads",
+   "situacao": "encanta o comandante do oponente",
+   "espera": "vira Floresta incolor, só terreno"
+  },
+  {
+   "carta": "Mana Reflection",
+   "situacao": "no campo",
+   "espera": "(falta: dobrar mana)"
+  },
+  {
+   "carta": "Power Fist",
+   "situacao": "equipada causa 4 a jogador",
+   "espera": "atropelar; 4 marcadores +1/+1"
+  },
+  {
+   "carta": "True Conviction",
+   "situacao": "no campo",
+   "espera": "suas criaturas com golpe duplo e vínculo com a vida"
+  }
+ ]
+}
