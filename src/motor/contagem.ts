@@ -53,7 +53,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return o === 'poder' && j === 'soma' ? chaves(c, ['junta']) : o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc))
       : ['quantos', 'vida', 'dano', 'poder', 'resist', 'vm', 'cores', 'mao', 'jogadores', 'manaGasta'].includes(o) && chaves(c, []);   // poder+soma: o lote do "uma ou mais morrem" (Skullspore Nexus)
     case 'tipoMaisComum': return chaves(c, []) && o === undefined;
-    case 'sacrificadas': return ['poder', 'vm'].includes(o) && j === 'soma' && chaves(c, ['junta']);
+    case 'sacrificadas': return (['poder', 'vm'].includes(o) && j === 'soma' || o === 'quantos' && !j) && chaves(c, ['junta']);   // quantos: Plumb
     case 'viradas': return o === 'poder' && j === 'soma' && chaves(c, ['junta']);   // as viradas para pagar o custo (estação, 702.184a)
     case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
@@ -201,8 +201,8 @@ M.contar = (e, c, ctx: any = {}) => {
       return Math.max(0, ...Object.values(n)) + todos;   // metamorfo é de todos os tipos (702.73a)
     }
     case 'viradas': return (ctx.vir || []).reduce((s: number, l: Ref & { poder: number }) => { const x = e.objs[l.id]; return s + Math.max(0, x && x.zona === 'campo' && x.ts === l.ts ? M.poder(e, x) : l.poder); }, 0);   // ainda no campo: o poder de agora; senão LKI (608.2h)
-    case 'sacrificadas': return (ctx.sac || [])
-      .reduce((s: number, l: { poder: number; vm?: number }) => s + (o === 'poder' ? Math.max(0, l.poder) : l.vm || 0), 0);   // LKI, 608.2h
+    case 'sacrificadas': return M.sacDoCtx(e, ctx)   // LKI, 608.2h
+      .reduce((s: number, l: { poder: number; vm?: number }) => s + (o === 'quantos' ? 1 : o === 'poder' ? Math.max(0, l.poder) : l.vm || 0), 0);
     case 'cada':
       if (o === 'vida') return ctx.cadaAtual !== undefined ? e.jogs[ctx.cadaAtual].vida : 0;   // o jogador da vez (Dire Fleet Ravager)
       { const cc = ctx.cadaObj, ob = cc && e.objs[cc.id]; if (!ob || ob.ts !== cc.ts) return 0;

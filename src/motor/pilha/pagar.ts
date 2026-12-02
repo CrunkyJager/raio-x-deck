@@ -15,8 +15,8 @@ export function altsAd(e: Estado, j: number, o: Obj, c: Custo) {
 export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?: Custo, x = 0) {
   let alts = altsAd(e, j, o, c);
   if (custo && alts.length > 1) { const pag = alts.filter((a: Custo) => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
-  if (alts.length <= 1) return alts[0] || c;
-  return ask(j, 'custoOu', alts.map((v: Custo) => ({ a: 'custoOu', v })), { id: o.id }).v;
+  const r = alts.length <= 1 ? alts[0] || c : ask(j, 'custoOu', alts.map((v: Custo) => ({ a: 'custoOu', v })), { id: o.id }).v;
+  return M.sacrificarXAd(e, j, o, r, ask);   // "you may sacrifice one or more creatures" (Plumb the Forbidden): sacrificarX.ts
 }
 // porPoder: o efeito conta o poder das viradas (estação): a de mais poder
 export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false) {

@@ -105,6 +105,10 @@ export type OpcConj = Aberto;                 // uma opção de conjurar (pilha/
 /** M.avancar/M.responder: para o laço quando devolve true (a etapa mudou, chegou o passo pedido) */
 export type Parar = (e: Estado) => boolean;
 export interface Motor {
+  // pilha/sacrificarX.ts
+  sacrificarXAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder): Custo;
+  sacDoCtx(e: Estado, ctx: Ctx): any[];
+  xSacrificio(e: Estado, j: number, ops: { v: number }[], id: number): number;
   // estado/base.ts
   usarCartas(db: Record<string, any> | null): void;   // o banco ainda chega sem tipo (cartasRx)
   nomeBase(n: string): string;

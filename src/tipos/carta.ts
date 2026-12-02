@@ -238,9 +238,9 @@ export interface RxFiltro {
   zona?: RxZona | [RxZona, RxZona, ...RxZona[]];
   virada?: boolean;
   /**
-   * 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger)
+   * 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne)
    */
-  atacando?: boolean | 'oponente';
+  atacando?: boolean | ('oponente' | 'maisVida');
   /**
    * a criatura que este equipamento/aura está anexado
    */
@@ -266,6 +266,10 @@ export interface RxFiltro {
    * objeto lembrado pelo efeito
    */
   lembrada?: boolean;
+  /**
+   * um dos objetos do lote do gatilho de grupo ("for each of them": Kambal, Profiteering Mayor)
+   */
+  doLote?: boolean;
   /**
    * com pelo menos uma Aura anexada (ex.: Calix)
    */
@@ -1330,6 +1334,7 @@ export interface RxKw {
     | 'parceiroCom'
     | 'escolhaAntecedente'
     | 'mentor'
+    | 'destronar'
     | 'proeza'
     | 'tripular'
     | 'selar'
@@ -1490,6 +1495,7 @@ export interface RxGat {
     | 'completaMasmorra'
     | 'sala'
     | 'tomaIniciativa'
+    | 'procura'
     | 'nivel'
     | 'monstruosa'
     | 'portador'
@@ -1513,9 +1519,17 @@ export interface RxGat {
    */
   jog?: RxJogador;
   /**
-   * ev fase
+   * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain)
    */
-  passo?: 'manutencao' | 'compra' | 'inicioCombate' | 'final' | 'principal1' | 'principal2' | 'fimCombate' | 'proximaPrincipal';
+  passo?:
+    | 'manutencao'
+    | 'compra'
+    | 'inicioCombate'
+    | 'final'
+    | 'principal1'
+    | 'principal2'
+    | 'fimCombate'
+    | 'proximaPrincipal';
   /**
    * ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
@@ -1529,6 +1543,10 @@ export interface RxGat {
    * o dano é a um jogador ou planeswalker (Neheb)
    */
   aJogadorOuPw?: boolean;
+  /**
+   * no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence)
+   */
+  defensor?: 'voce' | 'voceOuPw' | 'encantado';
   /**
    * o dano/alvo é um OPONENTE de quem controla o gatilho (Curiosity); no atacaJogador: o jogador atacado é seu oponente (Breena)
    */
@@ -1648,6 +1666,7 @@ export interface RxEst {
     | 'podeJogar'
     | 'podeOlhar'
     | 'dobraGatilho'
+    | 'naoDispara'
     | 'ataqueCusta'
     | 'bloqueioCusta'
     | 'naoPodeAtivar'
@@ -1721,11 +1740,11 @@ export interface RxEst {
    */
   f?: RxFiltro;
   /**
-   * dobraGatilho: só gatilhos destes eventos
+   * dobraGatilho/naoDispara: só gatilhos destes eventos
    */
   evs?: string[];
   /**
-   * dobraGatilho: objeto que causa o evento
+   * dobraGatilho/naoDispara: objeto que causa o evento
    */
   causa?: RxFiltro;
   /**

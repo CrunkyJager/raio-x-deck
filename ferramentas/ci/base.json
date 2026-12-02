@@ -1,12 +1,12 @@
 {
- "_nota": "01/12/2026 v0.90.0: base atualizada pelos números do CI (iguais desde a v0.83/v0.84, antes da T61; as trocas de carta do banco mudam a partida de propósito). Antes, v0.82.0: 1.5|44.0|24.0|30.5 turno 10.2.",
+ "_nota": "02/12/2026 T17: Auras que miram objeto passam a ser conjuradas (Rancor, Bequeathal, Ancestral Mask, Dragon Mantle no Stangg); base nova aceita pelo FARSEER. Antes, v0.90.0: 1.5|45.0|22.0|31.5 turno 10.2.",
  "testa": "161/161",
  "partida": {
-  "Stangg": 1.5,
-  "Krenko": 45.0,
-  "Lathril": 22.0,
-  "Edgar Markov": 31.5,
-  "turno": 10.2
+  "Stangg": 9.0,
+  "Krenko": 40.0,
+  "Lathril": 17.0,
+  "Edgar Markov": 34.0,
+  "turno": 9.7
  },
  "gabarito": {
   "exato": 10,

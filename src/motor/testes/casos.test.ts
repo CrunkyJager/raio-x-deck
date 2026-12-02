@@ -9173,6 +9173,33 @@ caso('702.105a', "destronar: Scourge of the Throne atacando o jogador com mais v
   e.jogs[1].vida = 40; ataca(1); igual(e.pend.length, 1, 'empatado: destronar; o outro já foi neste turno');
 });
 
+caso('603.2d', 'Elesh Norn, Mother of Machines: gatilho de entrar meu dispara 2 vezes; o do oponente não dispara (naoDispara)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Elesh Norn, Mother of Machines'], [0, 'Soul Warden'], [1, 'Soul Warden']], mao: [[0, 'Grizzly Bears']] });
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.entrarPermanente(e, e.jogs[0].zonas.mao[0], 0); M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].vida - v0, 2, 'meu Soul Warden 2 vezes'); igual(e.jogs[1].vida - v1, 0, 'o do oponente não dispara');
+});
+caso('603.2d', 'Delney: gatilho de criatura minha com poder 2 ou menos dispara 2 vezes', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Delney, Streetwise Lookout'], [0, 'Soul Warden']], mao: [[1, 'Grizzly Bears']] });
+  const v0 = e.jogs[0].vida;
+  M.entrarPermanente(e, e.jogs[1].zonas.mao[0], 1); M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].vida - v0, 2);
+});
+caso('601.2b', 'Plumb the Forbidden: sacrifica quantas quiser ao conjurar (0 tira o custo); o gatilho copia uma vez por sacrificada', () => {
+  ok(M.custoAdSuportado(M.carta('Plumb the Forbidden').custoAd), 'custo aceito');
+  for (const n of [2, 0]) {
+    const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']], mao: [[0, 'Plumb the Forbidden']] });
+    M.avancar(e); conj(e, 'Plumb the Forbidden');
+    igual(e.perg.tipo, 'x'); igual(e.perg.ops.map((o: any) => o.v), [2, 1, 0], 'de 0 a 2');
+    respE(e, o => o.v === n);
+    while (e.perg && e.perg.tipo === 'custo') respE(e, () => true);
+    resolvePilha(e);
+    igual(e.campo.filter(id => M.temTipo(e, e.objs[id], 'Creature')).length, 2 - n, 'sacrificadas ' + n);
+    igual(e.jogs[0].zonas.mao.length, 1 + n, 'compras com ' + n); igual(e.jogs[0].vida, 40 - 1 - n, 'vida com ' + n);
+  }
+  const f = cena({ campo: [[0, 'Grizzly Bears']], mao: [[0, 'Plumb the Forbidden']] });
+  igual(M.xSacrificio(f, 0, [{ v: 1 }, { v: 0 }], f.jogs[0].zonas.mao[0]), 1, 'agente: sem ficha, não sacrifica');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

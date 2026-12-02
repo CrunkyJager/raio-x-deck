@@ -198,7 +198,7 @@ const basico = (e: Estado, p: Pergunta) => {
       return p.ops.findIndex(op => op.a === (atacaJa ? 'pressa' : 'marcador'));
     }
     case 'x': {                       // X de vida (Toxic Deluge): o menor que mata a maior criatura do oponente, sem morrer
-      if (!(p.ctx && p.ctx.vida)) return 0;
+      if (!(p.ctx && p.ctx.vida)) return p.ctx && p.ctx.sacX ? M.xSacrificio(e, p.j, p.ops, p.ctx.id) : 0;
       const r = Math.max(0, ...e.campo.map(o).filter(x => x.ctrl !== p.j && M.temTipo(e, x, 'Creature')).map(x => M.resistencia(e, x)));
       const v = Math.min(r, J.vida - 1);
       return Math.max(0, p.ops.findIndex(op => op.v === v));

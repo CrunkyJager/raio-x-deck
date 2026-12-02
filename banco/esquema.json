@@ -2764,6 +2764,7 @@
       "podeJogar",
       "podeOlhar",
       "dobraGatilho",
+      "naoDispara",
       "ataqueCusta",
       "bloqueioCusta",
       "naoPodeAtivar",
@@ -2900,11 +2901,11 @@
      "items": {
       "type": "string"
      },
-     "description": "dobraGatilho: só gatilhos destes eventos"
+     "description": "dobraGatilho/naoDispara: só gatilhos destes eventos"
     },
     "causa": {
      "$ref": "#/$defs/filtro",
-     "description": "dobraGatilho: objeto que causa o evento"
+     "description": "dobraGatilho/naoDispara: objeto que causa o evento"
     },
     "tiraTipo": {
      "type": "array",

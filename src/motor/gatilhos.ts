@@ -184,6 +184,7 @@ M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atr
 // ---------- dobraGatilho (CR 603.2d): "dispara uma vez a mais" ----------
 // est {modo:'dobraGatilho', afeta: filtro da FONTE do gatilho, evs?: só esses eventos, causa?: filtro do objeto que
 // causa o evento}. Cada estática que vale soma 1 (duas Harmonic Prodigy = 3 vezes). Afeta só gatilho de permanente.
+// naoDispara, mesmos campos (Elesh Norn do lado do oponente, Torpor Orb): uma que vale e o gatilho não dispara (-1).
 const causasDe = (e: Estado, ev: Evento): Obj[] => {
   if (ev.ev === 'atacantesDeclarados') return ((e.turno.combate || {}).atk || []).map((r: Atacante) => e.objs[r.id]).filter(Boolean);
   const o = ev.snap || e.objs[ev.id];
@@ -194,12 +195,13 @@ function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
   for (const id of M.indiceCampo(e).est) {                                               // só quem tem estática
     const S = e.objs[id];
     for (const s of M.dadoDe(e, S).est || []) {
-      if (s.modo !== 'dobraGatilho' || !s.afeta || typeof s.afeta !== 'object') continue;
+      if ((s.modo !== 'dobraGatilho' && s.modo !== 'naoDispara') || !s.afeta || typeof s.afeta !== 'object') continue;
       if (s.evs && !s.evs.includes(g.ev)) continue;
       const ctx = { voce: S.ctrl, este: S.id };
       const Fz = F.zona === 'campo' ? F : { ...F, zona: 'campo' as const };   // olhou para trás (603.10a): era permanente
       if (!M.filtroOk(s.afeta) || !bate(e, Fz, s.afeta, ctx)) continue;
       if (s.causa && (!M.filtroOk(s.causa) || !causasDe(e, ev).some(c => bate(e, c, s.causa, ctx)))) continue;
+      if (s.modo === 'naoDispara') return -1;
       n++;
     }
   }

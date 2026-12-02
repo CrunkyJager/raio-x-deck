@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## T17 Núcleo 4: gatilhos (concluída, ramo t17-gatilhos) — 02/12/2026
+**Estado:** pedaços 1–5 feitos (push ok); esperam a próxima junção. Banco 2904 cartas; o motor joga inteiras 2872 (travadas 32).
+- **Muda a partida:** Auras que miram objeto passam a ser conjuradas (Rancor, Bequeathal, Ancestral Mask, Dragon Mantle no Stangg). Base nova (aceita pelo FARSEER): Stangg 200 5 = 9,0/40,0/17,0/34,0, turno 9,7, erros 0 (era 1,5/45,0/22,0/31,5, turno 10,2); `ferramentas/ci/base.json` atualizado.
+- Pedaço 1: Aura que mira ao conjurar e ao resolver, anexo no cemitério, virarAura (Animate Dead, Dance of the Dead, Necromancy, Demonic Junker).
+- Pedaço 2: gatilhos atrasados (Mana Drain, Ugin the Ineffable, Together Forever, Full Throttle, Gift of Immortality, Twinferno, All-Out Assault).
+- Pedaço 3: gatilho reflexo leva o X pago (Electro, Assaulting Battery).
+- Pedaço 4: The Ozolith (marcadores do LKI do evento), Kambal (lote do gatilho de grupo, filtro `doLote`), gatilho `defensor` (Cunning Rhetoric, Curse of Opulence), evento `procura` (Archivist of Oghma, Wan Shi Tong), destronar (Scourge of the Throne; a 2ª habilidade usa `umaPorTurno`, imprecisão aceita).
+- Pedaço 5: estática `naoDispara` (mesmos campos do `dobraGatilho`: o gatilho que bate não dispara) — Elesh Norn, Mother of Machines inteira (dobra os meus de entrar, os do oponente não disparam); Delney dobra gatilho de criatura sua com poder 2 ou menos; Plumb the Forbidden: custo adicional "sacrifique quantas quiser" (`sacrificar.qtd 'X'` no `custoAd`, anunciado ao conjurar, `pilha/sacrificarX.ts`), a mágica copia uma vez por sacrificada (conta `sacrificadas/quantos`, lida também no gatilho da própria mágica); o agente só sacrifica fichas e deixa 6 de vida. Echoes of Eternity segue sem o gatilho de mágica incolor na pilha (falta).
+- Testes: check 0 · Vitest 940/1 pulado · Stangg 200 5 = 9,0/40,0/17,0/34,0, turno 9,7, erros 0.
+
 ## T09 Análise da partida, como no xadrez (concluída, ramo t09-analise) — 02/12/2026
 **Estado:** pedaços 1–6 feitos (push ok); esperam a próxima junção. Combinado com o FARSEER (Felipe): atalhos (a)+(b)+(c), 4–6 min aceitáveis, em segundo plano com barra, site usável.
 - Pedaços 1–4: registro das decisões do humano e jogarAteOFim (rodada.ts); núcleo Monte Carlo (capturar, determinizar o que você não via, opções, números aleatórios comuns; ferramentas/analisa.mjs); nota da posição 0–100 com horizonte H=2 (H=1 da rodada 8 em diante); classes melhor/boa/imprecisão/erro/grave/inconclusivo (LIMIARES) e motivo em português; Worker 'analisar' com progresso; gerar mana não é decisão; N adaptativo (6 a 20 simulações).

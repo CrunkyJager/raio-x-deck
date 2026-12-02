@@ -3,6 +3,7 @@ import './estado';
 import './contagem';
 import './mana';
 import './pilha';
+import './pilha/sacrificarX';
 import './efeitos';
 import './entrada';
 import './fx/zonas';
