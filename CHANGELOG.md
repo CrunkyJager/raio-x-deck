@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.120.0 — 02/12/2026 · 1ª entrega da fila automática da Mesa; T65 lotes 64–66
+Testes: Vitest 900/1 · check 0 erros · valida 0 erros · partida 200 5: Stangg 2,0 / Krenko 40,5 / Lathril 18,5 / Edgar 39,0, turno 10,1, erros 0. O Edgar sobe de 32 para 39 porque o comandante dele agora joga pela ficha (eminência cria Vampiros, ataque põe marcadores); antes jogava só o corpo.
+- Fila (rodou sozinha às 10h pelo cron): Edgar Markov e Dockside Extortionist, pedidas pela Mesa. rev.por = fila-auto (provisórias).
+- T65 lote 64: no banco 10 · joga 6. Lote 65: 10 · 8. Lote 66: 10 · 6. **T65 até aqui: no banco 660 · motor joga 475.** Pedidos ao motor em banco/pedidos-esquema.md (Walk-In Closet, Witness Protection, limite do Deafening Silence, X máximo de alvos do Kozilek's Command).
+
 ## v0.119.0 — 02/12/2026 · T65 lotes 61–63: mais 30 cartas populares
 Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5 igual à v0.118.0 (2,0/44/22/32, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
 - Lote 61: no banco 10 · motor joga 7. Lote 62: 10 · 6. Lote 63: 10 · 5. **T65 até aqui: no banco 630 · motor joga 455.**

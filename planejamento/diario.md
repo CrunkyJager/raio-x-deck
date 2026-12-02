@@ -100,3 +100,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12 manhã: v0.117.0 — Stangg do Felipe lotes 1–3 (30/38 · 27/38), T65 58–60 (600/437), fila passa a ler o Firestore da Mesa + cron de hora em hora.
 - 02/12: v0.118.0 — deck Stangg do Felipe no banco 38/38 · motor joga 34/38; fila da Mesa liberada (cron de hora em hora).
 - 02/12: v0.119.0 — T65 lotes 61–63 (630/455).
+- 02/12: v0.120.0 — 1ª entrega da fila da Mesa (Edgar Markov, Dockside) + T65 64–66 (660/475).
