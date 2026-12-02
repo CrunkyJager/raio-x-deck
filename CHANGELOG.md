@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.113.0 — 01/12/2026 · Motor: gatilho de nível de Classe e delve × alvos consertados
+Testes: vitest 866/33 no ramo (um caso novo por conserto, cada um falha sem ele) · tsc e check 0 erros · partida Stangg 200 5 igual à base (erros 0).
+- Classe com gatilhos só nos níveis (Cleric Class, Wizard Class): o M.gatilhoDe quebrava porque a carta impressa não tem `gat`. Agora o pendente leva o texto do gatilho (CR 716.2b). Achado pelo T65 no lote 47; conferir as sementes 7/10/13 do lote 47 de novo.
+- Delve × alvos (Afterlife from the Loam): o delve não conta a carta escolhida como alvo, e a IA não oferece como alvo a criatura do próprio cemitério que deixaria o custo genérico sem fechar (CR 702.66a). É o conserto de verdade do laço da Teval na v0.111.0.
+
 ## v0.112.0 — 01/12/2026 · T65 lotes 46–48: mais 30 cartas populares
 Testes: valida 2355 cartas 0 erros · check 0 erros · Vitest 896 · 20 partidas por lote (deck Ramos + o lote).
 - Com a v0.111.0, o conserto do clone vale: as partidas dos lotes 37 e 40 deram 0 erros. A contagem 'motor joga' foi refeita.

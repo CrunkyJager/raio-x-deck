@@ -2608,6 +2608,15 @@ caso('613.1d', 'Brotherhood Regalia: a equipada vira Assassin (camada 4), ganha 
   igual(sub(le).includes('Assassin'), false, 'fora do campo, só o impresso');
 });
 
+caso('716.2b', "Classe sem gatilho impresso (Wizard Class, Cleric Class: só nos níveis): o do nível 2 dispara levando o texto (antes: pendente sem g, M.gatilhoDe quebrava em 'reading 1')", () => {
+  const e = cena({ campo: terras(3, 'Island') }), wc = e.por(0, 'Wizard Class'); e.pend = [];
+  for (let k = 0; k < 4; k++) e.por(0, 'Island', { zona: 'grimorio' });
+  const k2 = M.atvDe(e, wc).findIndex(a => a._nivel === 2);
+  M.executar(e, M.atvDe(e, wc)[k2].fx[0], { voce: 0, este: wc.id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([wc.nivel, e.pend.length, !!e.pend[0].g], [2, 1, true]);
+  const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length, mao0 + 2, 'comprou 2');
+});
 caso('716.2', 'Classe (Cool but Rude): entra no nível 1; subir só do nível anterior, como feitiço; o nível 2 soma o gatilho de descarte', () => {
   const e = cena({ campo: terras(6, 'Mountain') });
   const cr = e.por(0, 'Cool but Rude');
@@ -5164,6 +5173,16 @@ caso('702.66a', "delve + um alvo por jogador: Afterlife from the Loam exila 5 do
   ok(e.campo.map(id => e.objs[id]).filter(o => o.n === 'Swamp').every(o => o.virada), 'BBB dos pântanos');
 });
 
+caso('702.66a', "delve: o alvo não é exilado, então a IA não mira a criatura do próprio cemitério quando sem ela o delve não fecha (antes: Afterlife from the Loam desistia sempre, Teval)", () => {
+  const ofertas = (bolts: number) => {
+    const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Afterlife from the Loam']] });
+    for (let k = 0; k < bolts; k++) e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });
+    const meu = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+    M.avancar(e); conj(e, 'Afterlife from the Loam');
+    return e.perg && e.perg.tipo === 'alvo' && e.perg.ops.some(o => o.o === meu.id);
+  };
+  igual([ofertas(4), ofertas(5)], [false, true], '4 Bolts + o Bears: mirar o Bears deixa 4 para o {5}');
+});
 caso('122.6', "All Will Be One: dispara quando VOCÊ põe marcadores (em permanente ou jogador), com a quantidade; o marcador que o oponente põe não dispara", () => {
   const e = cena({ campo: [[0, 'All Will Be One'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']] });
   const [, meu, dele] = e.campo.map(id => e.objs[id]), ask: any = (j, t, o) => o[0];
