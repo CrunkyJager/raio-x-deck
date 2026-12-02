@@ -1,12 +1,13 @@
 // src/motor/estado/habilidades.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
+import { M, type Atacante, type Ativada, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
+type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda sem tipo próprio
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
 import { equiparDe } from './jogo';
 
 /** palavras-chave do objeto: as da carta (ou face/ficha) e as dadas pelas camadas (CR 613.1f) */
 // CR 122.1b: marcador de palavra-chave dá a palavra-chave (Luminous Broodmoth põe "flying"; sem isso a que voltou voltava de novo)
-const MARC_KW = { flying: 'voar', 'first strike': 'primeiroAtaque', 'double strike': 'golpeDuplo', deathtouch: 'toqueMortifero', haste: 'pressa', hexproof: 'antimagia',
+const MARC_KW: Record<string, string> = { flying: 'voar', 'first strike': 'primeiroAtaque', 'double strike': 'golpeDuplo', deathtouch: 'toqueMortifero', haste: 'pressa', hexproof: 'antimagia',
   indestructible: 'indestrutivel', lifelink: 'vinculoVida', menace: 'ameaca', reach: 'alcance', trample: 'atropelar', vigilance: 'vigilancia' };
 M.MARC_KW = MARC_KW;
 // Camada 6 em ordem de timestamp (CR 613.7, 613.1f): "perde X" só tira o X dado antes dele (impresso, estática de fonte
@@ -16,13 +17,13 @@ M.MARC_KW = MARC_KW;
 M.kwDe = (e, o) => {
   if (TRAVA.KW_PARC && TRAVA.KW_PARC.o === o) return TRAVA.KW_PARC.kw;
   const d = M.dadoDe(e, o); let b = d.kw || []; const C: any = camadas(e, o, undefined, true), c = C.kw;
-  const tiras: [string, number][] = (C.tira || []).map((k, i) => [k, C.tiraTs[i]]);
-  const anim = o.anim && o.zona === 'campo' ? o.anim.filter(a => a.ts === o.ts) : [];
+  const tiras: [string, number][] = (C.tira || []).map((k: string, i: number) => [k, C.tiraTs[i]]);
+  const anim = o.anim && o.zona === 'campo' ? o.anim.filter((a: Aberto) => a.ts === o.ts) : [];
   for (const a of anim) if (a.tiraKw) for (const k of a.tiraKw) tiras.push([k, a.tE || 0]);
   if (tiras.length) {
     const tsAnim = new Map<any, number>(); for (const a of anim) if (a.kw && !a.semHab) for (const x of a.kw) tsAnim.set(x, a.tE || 0);
-    const vive = (x, t) => !tiras.some(([k, T]) => k === x.k && t < T);
-    b = b.filter(x => vive(x, tsAnim.get(x) || 0)).concat(c.filter((x, i) => vive(x, C.kts[i] || 0)));
+    const vive = (x: PalavraChave, t: number) => !tiras.some(([k, T]) => k === x.k && t < T);
+    b = b.filter((x: PalavraChave) => vive(x, tsAnim.get(x) || 0)).concat(c.filter((x: PalavraChave, i: number) => vive(x, C.kts[i] || 0)));
   } else if (c.length) b = b.concat(c);
   // marcador de palavra-chave (122.1b): perdeu tudo, o marcador fica e a palavra-chave não; a perda de uma palavra-chave
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
@@ -33,8 +34,8 @@ M.kwDe = (e, o) => {
 // resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá
 // e tiram; marcador só dá as de MARC_KW). Por lista de fontes (I.l) a resposta é guardada.
 const KWP = new WeakMap<object, Map<string, boolean>>();
-const kwEm = (l, k) => { if (l) for (const x of l) if (x.k === k) return true; return false; };
-M.kwCamadaPode = (e: Estado, k) => {
+const kwEm = (l: PalavraChave[] | undefined, k: string) => { if (l) for (const x of l) if (x.k === k) return true; return false; };
+M.kwCamadaPode = (e: Estado, k: string) => {
   const l = fontesCont(e).l; let m = KWP.get(l); if (!m) KWP.set(l, m = new Map());
   let v = m.get(k); if (v === undefined) m.set(k, v = l.some(([, s]) => kwEm(s.kw, k)));
   if (v) return true;
@@ -52,8 +53,7 @@ function kwTemp(temp: any[]) {
   for (; I.n < temp.length; I.n++) for (const x of temp[I.n].kw || []) I.s.add(x.k);
   return I.s;
 }
-const KW_MARC = new Set(Object.values(MARC_KW));
-M.kwMarcPode = k => KW_MARC.has(k);
+const KW_MARC = new Set(Object.values(MARC_KW)); M.kwMarcPode = (k: string) => KW_MARC.has(k);
 // "cada card de Sliver na sua mão tem ciclo de Sliver {3}" (Homing Sliver): as camadas só olham o campo, então a
 // palavra-chave de ciclo dada à mão (afeta.zona 'mao') vira a ativada aqui, só para os cards do controlador da fonte
 const cicloNaMao = (e: Estado, o: Obj) => {
@@ -69,7 +69,7 @@ const cicloNaMao = (e: Estado, o: Obj) => {
 const ATV_CARTA = new WeakMap<object, any[]>();   // atv da carta + equipar, por dado (não muda na partida)
 // ciclar N (CR 702.29a): "[custo], descarte esta carta: compre um card", ativada da mão. O descarte dispara 'descarta'.
 const CICLAR = new WeakMap<object, any>();
-const ciclarDe = kw => {
+const ciclarDe = (kw: PalavraChave) => {
   let a = CICLAR.get(kw);
   if (!a) CICLAR.set(kw, (a = { custo: { mana: kw.custo || {}, descartarEste: true }, zona: 'mao', _ciclar: true, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] }));
   return a;
@@ -77,7 +77,7 @@ const ciclarDe = kw => {
 // ciclo de tipo (CR 702.29e/f): "[custo], descarte esta carta: procure no grimório um card [tipo], revele, ponha na mão,
 // embaralhe". É ciclar (dispara 'cicla'). tipo é tipo de card (Creature…) ou subtipo (Plains, Wizard, Sliver).
 const TIPO_DE_CARD = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle', 'Instant', 'Sorcery']);
-const cicloTipoDe = kw => {
+const cicloTipoDe = (kw: PalavraChave) => {
   let a = CICLAR.get(kw);
   if (!a) CICLAR.set(kw, (a = { custo: { mana: kw.custo || {}, descartarEste: true }, zona: 'mao', _ciclar: true,
     fx: [{ op: 'buscar', f: TIPO_DE_CARD.has(kw.tipo) ? { tipo: [kw.tipo] } : kw.tipo === 'Basic' ? { tipo: ['Land'], super: ['Basic'] } : { sub: [kw.tipo] }, qtd: 1, para: 'mao', revelar: true }, { op: 'embaralhar', quem: 'voce' }] }));
@@ -86,7 +86,7 @@ const cicloTipoDe = kw => {
 // tripular N (CR 702.122a): "vire criaturas desviradas que você controla com poder total N ou mais: este Veículo vira
 // criatura artefato até o fim do turno" (velocidade de instantâneo)
 const TRIP = new WeakMap<object, any>();
-const tripularDe = kw => {
+const tripularDe = (kw: PalavraChave) => {
   let a = TRIP.get(kw);
   if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
   return a;
@@ -94,7 +94,7 @@ const tripularDe = kw => {
 // selar N (CR 702.171a): "vire outras criaturas desviradas suas com poder total N ou mais: esta Montaria fica selada até o
 // fim do turno. Só como feitiço." (o.selada {ts, t}: mudou de zona ou passou o turno, não está mais)
 const SELA = new WeakMap<object, any>();
-const selarDe = kw => {
+const selarDe = (kw: PalavraChave) => {
   let a = SELA.get(kw);
   if (!a) SELA.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, vel: 'feitico', _selar: true, fx: [{ op: 'selar' }] }));
   return a;
@@ -109,17 +109,17 @@ M.selada = (e: Estado, o: Obj) => !!o.selada && o.selada.ts === o.ts && o.selada
 // eternizar (CR 702.129a): "[custo], exile esta carta do cemitério: crie uma ficha cópia dela, exceto que é uma Zombie
 // 4/4 preta além dos outros tipos e não tem custo de mana. Ative só como feitiço."
 const ETERN = new WeakMap<object, any>();
-const eternizarDe = kw => {
+const eternizarDe = (kw: PalavraChave) => {
   let a = ETERN.get(kw);
   if (!a) ETERN.set(kw, (a = { custo: { mana: kw.custo || {}, exilarEste: true }, zona: 'cemiterio', vel: 'feitico', _eternizar: true,
     fx: [{ op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: 'este', pt: [4, 4], cores: 'B', maisSub: ['Zombie'], semCusto: true } }] }));
   return a;
 };
-const ehCiclo = x => (x.k === 'ciclar' && x.custo && Object.keys(x).length === 2) || (x.k === 'cicloTipo' && x.custo && typeof x.tipo === 'string' && Object.keys(x).length === 3);
-const cicloDe = x => x.k === 'ciclar' ? ciclarDe(x) : cicloTipoDe(x);
+const ehCiclo = (x: PalavraChave) => (x.k === 'ciclar' && x.custo && Object.keys(x).length === 2) || (x.k === 'cicloTipo' && x.custo && typeof x.tipo === 'string' && Object.keys(x).length === 3);
+const cicloDe = (x: PalavraChave) => x.k === 'ciclar' ? ciclarDe(x) : cicloTipoDe(x);
 // subir de nível (CR 716.2a): "[custo]: Nível N" — ativada como feitiço, só com a Classe no nível N−1 (pilha.ts podeAtivar)
 const SUBIR = new WeakMap<object, any>();
-const subirDe = l => {
+const subirDe = (l: Aberto) => {
   let a = SUBIR.get(l);
   if (!a) SUBIR.set(l, (a = { custo: { mana: l.custo || {} }, vel: 'feitico', _nivel: l.n, fx: [{ op: 'subirNivel', n: l.n }] }));
   return a;
@@ -129,11 +129,11 @@ const subirDe = l => {
 M.naoBloqueada = (e: Estado, o: Obj) => {
   const C = e.turno.combate, p = e.turno.passo;
   if (!C || (p !== 'bloqueadores' && p !== 'dano')) return false;
-  return C.atk.some(a => a.id === o.id && a.ts === o.ts && !a.bloqueado);
+  return C.atk.some((a: Atacante) => a.id === o.id && a.ts === o.ts && !a.bloqueado);
 };
 // ninjutsu (702.49a): "[custo], devolva à mão um atacante seu não bloqueado: ponha esta carta da mão no campo virada e atacando"
 const NINJA = new WeakMap<object, any>();
-const ninjutsuDe = kw => {
+const ninjutsuDe = (kw: PalavraChave) => {
   let a = NINJA.get(kw);
   if (!a) NINJA.set(kw, (a = { zona: 'mao', custo: { mana: kw.custo || {}, devolver: { f: { tipo: ['Creature'], naoBloqueada: true } } }, _ninjutsu: true, fx: [{ op: 'ninjutsu' }] }));
   return a;
@@ -141,13 +141,13 @@ const ninjutsuDe = kw => {
 // bis (CR 702.141a): "[custo], exile esta carta do seu cemitério: para cada oponente, uma ficha cópia que ataca esse
 // oponente neste turno se puder; ganham ímpeto; sacrifique-as no começo da próxima etapa final" — só como feitiço
 const BIS = new WeakMap<object, any>();
-const bisDe = kw => {
+const bisDe = (kw: PalavraChave) => {
   let a = BIS.get(kw);
   if (!a) BIS.set(kw, (a = { zona: 'cemiterio', custo: { mana: kw.custo || {}, exilarEste: true }, vel: 'feitico', _bis: true, fx: [{ op: 'bis' }] }));
   return a;
 };
 const RECONF = new WeakMap<object, any>();
-const reconfDe = kw => {
+const reconfDe = (kw: PalavraChave) => {
   let a = RECONF.get(kw);
   if (!a) RECONF.set(kw, (a = [
     { custo: { mana: kw.custo || {} }, vel: 'feitico', _equipar: true, alvos: [{ f: { tipo: ['Creature'], ctrl: 'voce', outro: true, zona: 'campo' } }], fx: [{ op: 'anexar', em: 'este', a: { alvo: 0 }, reconf: true }] },
@@ -157,11 +157,11 @@ const reconfDe = kw => {
 const atvCarta = (d: Dado) => {
   let l = ATV_CARTA.get(d);
   if (!l) {
-    const rc = (d.kw || []).filter(x => x.k === 'reconfigurar' && x.custo).flatMap(reconfDe);
-    const nj = (d.kw || []).filter(x => x.k === 'ninjutsu' && x.custo).map(ninjutsuDe);
-    const eq = (d.kw || []).filter(x => x.k === 'equipar'), ci = (d.kw || []).filter(ehCiclo);
-    const tp = [...(d.kw || []).filter(x => x.k === 'tripular' && Number.isInteger(x.n)).map(tripularDe), ...(d.kw || []).filter(x => x.k === 'eternizar' && x.custo).map(eternizarDe), ...(d.kw || []).filter(x => x.k === 'bis' && x.custo).map(bisDe), ...(d.kw || []).filter(x => x.k === 'selar' && Number.isInteger(x.n)).map(selarDe), ...(d.kw || []).filter(x => x.k === 'estacao').map(() => ESTACAO)];
-    const nv = M.ehClasse(d) && Array.isArray(d.niveis) ? d.niveis.filter(x => Number.isInteger(x.n) && x.n >= 2) : [];
+    const rc = (d.kw || []).filter((x: PalavraChave) => x.k === 'reconfigurar' && x.custo).flatMap(reconfDe);
+    const nj = (d.kw || []).filter((x: PalavraChave) => x.k === 'ninjutsu' && x.custo).map(ninjutsuDe);
+    const eq = (d.kw || []).filter((x: PalavraChave) => x.k === 'equipar'), ci = (d.kw || []).filter(ehCiclo);
+    const tp = [...(d.kw || []).filter((x: PalavraChave) => x.k === 'tripular' && Number.isInteger(x.n)).map(tripularDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'eternizar' && x.custo).map(eternizarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'bis' && x.custo).map(bisDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'selar' && Number.isInteger(x.n)).map(selarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'estacao').map(() => ESTACAO)];
+    const nv = M.ehClasse(d) && Array.isArray(d.niveis) ? d.niveis.filter((x: Aberto) => Number.isInteger(x.n) && x.n >= 2) : [];
     ATV_CARTA.set(d, (l = eq.length || ci.length || nv.length || rc.length || nj.length || tp.length ? [...(d.atv || []), ...eq.map(equiparDe), ...ci.map(cicloDe), ...nv.map(subirDe), ...rc, ...nj, ...tp] : d.atv || NADA.atv));
   }
   return l as any[];
@@ -179,7 +179,7 @@ const bisDado = (e: Estado, o: Obj) => {
 };
 // Drana and Linvala (609.4b): a habilidade ganha com _qualquerCor paga cor com qualquer mana (M.custoAtv); cópia guardada (k estável)
 const QQ_COR = new WeakMap<any, any>();
-const qualquerCorDe = a => { let c = QQ_COR.get(a); if (!c) QQ_COR.set(a, (c = { ...a, _qualquerCor: true })); return c; };
+const qualquerCorDe = (a: Ativada) => { let c = QQ_COR.get(a); if (!c) QQ_COR.set(a, (c = { ...a, _qualquerCor: true })); return c; };
 // T50: na lista de opções (M.memo, estado parado) a lista de cada objeto é lida uma vez (ativar, mana com escolha,
 // fontes de mana liam a mesma); a face entra na chave (podeConjurar troca o.face enquanto confere)
 M.atvDe = (e, o) => {
@@ -204,7 +204,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
 M.temHabil = (e: Estado) => fontesCont(e).hab;
 /** habilidades desencadeadas: as da carta e as dadas pelas camadas; quantas são da carta = (dadoDe.gat || []).length.
  *  lote: só os que saíram do campo E dão habilidade (M.loteHabil) — o lote inteiro aqui ficava O(n²) num Blasphemous Act */
-M.loteHabil = (e: Estado, lote) => (lote || []).filter(S => (M.dadoDe(e, S).est || []).some(s => s.modo === 'continuo' && s.habil));
+M.loteHabil = (e: Estado, lote?: Obj[]) => (lote || []).filter((S: Obj) => (M.dadoDe(e, S).est || []).some((s: Estatica) => s.modo === 'continuo' && s.habil));
 // T49 p4: fontes do campo que dão gatilho (habil.gat), por lista I.l. gatCamadaPode = alguma fonte (do campo, de fora
 // ou "neste turno") pode dar gatilho a o — o mesmo que as camadas olham (sem a condição: na dúvida, sim)
 const GATF = new WeakMap<object, [any, any][]>();
@@ -216,7 +216,7 @@ const gatFontes = (e: Estado) => { const FC = fontesCont(e); let l = GATF.get(FC
  *  evento não precisa ler o campo inteiro (milhares de Goblins do Krenko com um Thornbite Staff = O(n²) na partida) */
 M.gatAlvos = (e: Estado) => {
   if (fontesFora(e).some(([, s]) => daGat(s))) return null;
-  if (e.efTemp && e.efTemp.some(t => t.est.some(s => s.modo === 'continuo' && daGat(s)))) return null;
+  if (e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && daGat(s)))) return null;
   const r: { id: number; ts: number }[] = [];
   for (const [x, s] of gatFontes(e)) {
     if (s.tiraTudo) continue;
@@ -256,7 +256,7 @@ function gatCamadaPode(e: Estado, o: Obj) {
   }
   return false;
 }
-M.gatDe = (e: Estado, o: Obj, lote?) => {
+M.gatDe = (e: Estado, o: Obj, lote?: Obj[]) => {
   let b = M.dadoDe(e, o).gat || [];
   const sem = (!!o.ganhos || (!!e.jogs[o.ctrl] && !!e.jogs[o.ctrl].anel)) && perdeu(e, o);   // perdeu tudo: ganhos e o Anel contam como mais velhos
   if (o.ganhos && o.ganhos.gatS && !sem) b = b.concat(o.ganhos.gatS);

@@ -1,24 +1,26 @@
 // src/motor/pilha/pagar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Custo, type Estado, type Estatica, type Obj, type Perguntar, type Responder } from '../nucleo';
-import { candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
-
-const opcoesAd = (c: Custo) => { const { ou, ...resto } = c; return ou ? ou.map(a => ({ ...resto, ...a })) : [c]; };
+import { M, type AlvoEscolhido as Esc, type Ativada, type Custo, type Estado, type Estatica, type Filtro, type Mana, type Obj,
+  type PlanoPago, type Responder } from '../nucleo';
+import { type Id, candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
+type EscFisica = ReturnType<typeof escolherCustoFisico>; type Esc0 = Pick<EscFisica, 'sac' | 'desc' | 'dev'> & Partial<EscFisica>;   // o custo pago
+const opcoesAd = (c: Custo) => { const { ou, ...resto } = c; return ou ? ou.map((a: Custo) => ({ ...resto, ...a })) : [c]; };
 // "pague X de vida" como custo adicional (Toxic Deluge, CR 601.2b/119.4): o X é anunciado na conjuração (vidaX)
 const vidaX = (c: Custo) => !!c && c.vida === 'X' && !c.ou;
 // vida do custo: número, ou contagem lida ao pagar ("pay life equal to the number of colors in your commanders' color identity", War Room)
 M.custoAdSuportado = (c: Custo) => vidaX(c) ? M.custoSuportado({ ...c, vida: 1 }) : opcoesAd(c).some(M.custoSuportado);
 export function altsAd(e: Estado, j: number, o: Obj, c: Custo) {
   if (vidaX(c)) return M.vidaFixa(e, j) ? [{ ...c, vida: 0 }] : [c];   // 119.8: vida fixa só paga X = 0
-  return opcoesAd(c).filter(a => M.custoSuportado(a) && custoFisicoOk(e, j, null, a, { daMao: o.id }));
+  return opcoesAd(c).filter((a: Custo) => M.custoSuportado(a) && custoFisicoOk(e, j, null, a, { daMao: o.id }));
 }
-export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?, x = 0) {
+export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?: Custo, x = 0) {
   let alts = altsAd(e, j, o, c);
-  if (custo && alts.length > 1) { const pag = alts.filter(a => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
+  if (custo && alts.length > 1) { const pag = alts.filter((a: Custo) => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
   if (alts.length <= 1) return alts[0] || c;
-  return ask(j, 'custoOu', alts.map(v => ({ a: 'custoOu', v })), { id: o.id }).v;
+  return ask(j, 'custoOu', alts.map((v: Custo) => ({ a: 'custoOu', v })), { id: o.id }).v;
 }
-export function escolherCustoFisico(e, j, c, fonte, daMao, ask, porPoder = false) {   // porPoder: o efeito conta o poder das viradas (estação): a de mais poder
-  const r = { sac: [] as any[], desc: [] as any[], dev: [] as any[], vir: [] as any[], desv: [] as any[], rev: [] as any[], exi: [] as any[] };
+// porPoder: o efeito conta o poder das viradas (estação): a de mais poder
+export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false) {
+  const r: Record<'sac' | 'desc' | 'dev' | 'vir' | 'desv' | 'rev' | 'exi', number[]> = { sac: [], desc: [], dev: [], vir: [], desv: [], rev: [], exi: [] };
   if (c.exilarDe) {
     for (let i = 0; i < (c.exilarDe.qtd || 1); i++) {
       const ops = candExi(e, j, c, daMao || fonte).filter(o => !r.exi.includes(o.id)).map(o => ({ a: 'exilar', id: o.id }));
@@ -49,7 +51,7 @@ export function escolherCustoFisico(e, j, c, fonte, daMao, ask, porPoder = false
     r.desv.push(ask(j, 'custo', ops, { o: 'desvirar' }).id);
   }
   if (c.sacrificar && c.sacrificar.e) {
-    c.sacrificar.e.forEach((f, k) => {   // um de cada filtro, sem travar os seguintes
+    c.sacrificar.e.forEach((f: Filtro, k: number) => {   // um de cada filtro, sem travar os seguintes
       const ops = candSac(e, j, c, fonte, f).filter(o => !r.sac.includes(o.id) && sacE(e, j, { sacrificar: { e: c.sacrificar.e.slice(k + 1) } }, fonte, [...r.sac, o.id])).map(o => ({ a: 'sacrificar', id: o.id }));
       r.sac.push(ask(j, 'custo', ops, { o: 'sacrificar' }).id);
     });
@@ -78,9 +80,8 @@ export function escolherCustoFisico(e, j, c, fonte, daMao, ask, porPoder = false
   }
   return r;
 }
-export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc) {
-  const J = e.jogs[j];
-  if (c.virar) M.virarObj(e, o);
+export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
+  const J = e.jogs[j]; if (c.virar) M.virarObj(e, o);
   if (c.exercer && o) o.naoDesv = o.ts;                             // exercer (CR 701.43a): não desvira no seu próximo passo de desvirar
   if (c.desvirar) M.desvirarObj(e, o);
   for (const id of esc.vir || []) M.virarObj(e, e.objs[id]);          // virarOutros
@@ -89,7 +90,7 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc) {
     // a mágica lembra o que exilou no custo (607.2a: "return the exiled card", Champions of the Perfect); o M.mover passa para a permanente
     if (x && o && o.zona === 'pilha' && !o.hab) { x.exPor = { id: o.id, ts: o.ts }; (o.exCusto || (o.exCusto = [])).push({ id: x.id, ts: x.ts }); }
   }
-  if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
+  if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev!.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
   if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c), { pago: true });
   if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd || 1);   // porta-ok: custo: tirar marcador
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
@@ -104,21 +105,20 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc) {
   for (const id of esc.dev || []) M.mover(e, id, 'mao');            // à mão do dono (Master Transmuter, Mina and Denn)
   if (c.devolver === 'este') M.mover(e, o.id, 'mao');              // Shigeki
 }
-export function pagarMana(e: Estado, j: number, pl, custo, x, para?, mag = false) {
-  if (pl.improv) { for (const id of pl.improv) M.virarObj(e, e.objs[id]); custo = pl.custo; }   // improvisar (702.126a) e convocar (702.51a)
+export function pagarMana(e: Estado, j: number, pl: PlanoPago, custo: Custo, x: number, para?: Obj | null, mag = false) {
+  if (pl.improv) { for (const id of pl.improv) M.virarObj(e, e.objs[id]); custo = pl.custo!; }   // improvisar (702.126a) e convocar (702.51a)
   if (para && M.temKw(e, para, 'convocar')) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
-  if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo; }       // delve (702.66a)
-  for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
-  const C0 = { ...e.jogs[j].reserva };
+  if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo!; }       // delve (702.66a)
+  for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para); const C0 = { ...e.jogs[j].reserva };
   const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // mana restrita (106.6) que bate a mágica
-  if (para && pg) { const soma = r => Object.values<number>(r || {}).reduce((a, b) => a + (+b || 0), 0); para.manaGasta = soma(R0) - soma(pg.resto); }   // "the amount of mana spent to cast that spell" (Liberator, 601.2h)
+  if (para && pg) { const soma = (r: Mana) => Object.values<number>(r || {}).reduce((a, b) => a + (+b || 0), 0); para.manaGasta = soma(R0) - soma(pg.resto); }   // "the amount of mana spent to cast that spell" (Liberator, 601.2h)
   M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   if (e.jogs[j].marcada) M.gastaMarcada(e, j, para && para.zona === 'pilha' && !para.hab ? para : null, C0, e.jogs[j].reserva);
   const sm = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)) + (custo.p || []).length - Math.floor((pg.vida || 0) / 2);   // manas gastas (phyrexiano pago em vida não conta)
   return Math.max(0, sm);
 }
 // expend N: "as you spend your Nth total mana to cast spells during a turn" — um evento por limite cruzado
-export function gastar(e: Estado, j: number, n) {
+export function gastar(e: Estado, j: number, n: number) {
   if (!n) return;
   const J = e.jogs[j], antes = J.gastoT && J.gastoT.t === e.turno.n ? J.gastoT.n : 0;
   J.gastoT = { t: e.turno.n, n: antes + n };
@@ -130,8 +130,8 @@ export function gastar(e: Estado, j: number, n) {
 M.estAumentaOk = (s: Estatica) => !!s && s.modo === 'aumentaCusto' && s.aoMirar === true && s.quem === 'oponente' && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'quem', 'qtd', 'deHabil', 'pagar'].includes(k))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.pagar === undefined ? Number.isInteger(s.qtd) && s.qtd > 0 : s.qtd === undefined && Object.keys(s.pagar).length === 1 && Number.isInteger(s.pagar.vida));
-export const impostoAlvo = (e: Estado, j: number, alvos, deHabil) => {
-  const r = { g: 0, vida: 0 }, os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean);
+export const impostoAlvo = (e: Estado, j: number, alvos: Esc[][], deHabil: boolean) => {
+  const r = { g: 0, vida: 0 }, os = (alvos || []).flat().filter((a: Esc) => a && a.o !== undefined).map((a: Esc) => e.objs[a.o!]).filter(Boolean);
   if (!os.length) return r;
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.ctrl === j) continue;
@@ -148,8 +148,8 @@ M.impostoAlvo = impostoAlvo;
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
 M.estReduzMiraOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
   && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
-export const reducaoAlvo = (e: Estado, j: number, alvos, hab?) => {   // hab: a habilidade ativada (soEquipar: só as de equipar, 702.6a — Strong Back)
-  const os = (alvos || []).flat().filter(a => a && a.o !== undefined).map(a => e.objs[a.o]).filter(Boolean), J = e.jogs[j];
+export const reducaoAlvo = (e: Estado, j: number, alvos: Esc[][], hab?: Ativada) => {   // hab: a ativada (soEquipar: só as de equipar, 702.6a, Strong Back)
+  const os = (alvos || []).flat().filter((a: Esc) => a && a.o !== undefined).map((a: Esc) => e.objs[a.o!]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };
   for (const id of M.indiceCampo(e).est) {
@@ -165,4 +165,4 @@ export const reducaoAlvo = (e: Estado, j: number, alvos, hab?) => {   // hab: a 
 
 M.reducaoAlvo = reducaoAlvo;
 // T49 p4: leitura com o estado parado (só olha: opções/plano de mana do conjurar) num lote próprio, com memo das fontes de mana
-export const parado = fn => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
+export const parado = <T>(fn: () => T): T => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
