@@ -1,6 +1,6 @@
 // src/motor/fx/jogo.ts — biblioteca de efeitos: dano, vida, mana, combate, turnos extras e mecânicas de jogo (CR 120, 119, 106, 500, 506).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
 
 Object.assign(H, {
@@ -76,10 +76,10 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
-      const vs = f.combinar && cs.length > 1 ? [...Array(q)].map(() => ask(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v) : 0;
+      const vs = f.combinar && cs.length > 1 ? [...Array(q)].map(() => ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v) : 0;
       const J = e.jogs[ctx.voce]; if (vs) { for (const v of vs) H.mana.fx(e, { ...f, combinar: false, prod: [v], qtd: 1 }, ctx, ask); return; }
       if (f.prod.cadaCor) { for (const c of cs) J.reserva[c] += q; M.log(e, J.nome, 'recebe', cs.map(c => c.repeat(q)).join('')); return; }   // uma de cada cor
-      const c = cs.length === 1 ? cs[0] : ask(ctx.voce, 'escolha', cs.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;
+      const c = cs.length === 1 ? cs[0] : ask!(ctx.voce, 'escolha', cs.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno
       if (f.so) { const m = M.zeroMana(); m[c] = q; (J.restrita || (J.restrita = [])).push({ m, f: M.filtroSo(F, f.so), ...(f.ficaNoTurno ? { fica: e.turno.n } : {}) }); M.log(e, J.nome, 'recebe', c.repeat(q), '(só para ' + (M.fmtFiltroSo(M.filtroSo(F, f.so)) || 'mágicas') + ')'); return; }
       J.reserva[c] += q;
@@ -190,4 +190,4 @@ Object.assign(H, {
     const q = qtdDe(e, f.qtd, ctx); C.limBloq = C.limBloq || {};
     for (const j of jogsDe(e, f, ctx)) C.limBloq[j] = Math.min(C.limBloq[j] ?? Infinity, q);
   } },
-});
+} satisfies Record<string, Manipulador>);

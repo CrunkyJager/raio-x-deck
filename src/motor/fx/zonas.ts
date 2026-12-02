@@ -1,6 +1,6 @@
 // src/motor/fx/zonas.ts — biblioteca de efeitos: cartas mudando de zona: comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar… (CR 400, 701).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
 
 Object.assign(H, {
@@ -9,7 +9,7 @@ Object.assign(H, {
     qtd: q => qtdOk(q) || (ateOk(q) && Number.isInteger(q.ate)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
-      const n = ateOk(f.qtd) ? js.map(j => ask(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
+      const n = ateOk(f.qtd) ? js.map(j => ask!(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
       const pl = js.map((j, i) => n[i] > 0 ? M.planoCompra(e, j, n[i], ask) : null);   // dragar (702.52a): pergunta a todos antes de comprar
       js.forEach((j, i) => { if (n[i] > 0) M.comprar(e, j, n[i], { plano: pl[i] }); });
     },
@@ -42,7 +42,7 @@ Object.assign(H, {
         if (top === undefined) { if (o.zona === 'campo') M.porMarcadores(e, o, '+1/+1', 1); M.evento(e, { ev: 'explora', id: o.id, j }); continue; }   // grimório vazio: nada revelado, não é terreno
         const t = e.objs[top];
         if (M.temTipo(e, t, 'Land')) { M.mover(e, top, 'mao'); M.log(e, o.n, 'explora: terreno', t.n); M.evento(e, { ev: 'explora', id: o.id, j, terreno: true }); continue; }
-        const r = ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'explorarCemiterio', id: top });   // pergunta antes de mexer
+        const r = ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'explorarCemiterio', id: top });   // pergunta antes de mexer
         if (o.zona === 'campo') M.porMarcadores(e, o, '+1/+1', 1);
         if (r.a === 'sim') M.mover(e, top, 'cemiterio');
         M.log(e, o.n, 'explora:', t.n, r.a === 'sim' ? '→ cemitério' : '(fica no topo)');
@@ -264,7 +264,7 @@ Object.assign(H, {
           }
         } else if (f.pega !== 0) {
           let vai;
-          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice();
+          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice();
           else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate; vai = escolherN(ask, j, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: id => f.f.sub.filter(t => (M.dadoDe(e, e.objs[id]).sub || []).includes(t)) } : {}) }); }
           tira(vai);
           for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada });
@@ -293,7 +293,7 @@ Object.assign(H, {
       const fundo: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
-        fundo.push(...topo.filter(id => ask(j, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
+        fundo.push(...topo.filter(id => ask!(j, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
       }
       for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
     },
@@ -303,7 +303,7 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx);
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
-        const cem = topo.filter(id => ask(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
+        const cem = topo.filter(id => ask!(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
         for (const id of cem) M.mover(e, id, 'cemiterio');            // o resto fica no topo, na mesma ordem (uma das que a regra deixa)
         M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');
       }
@@ -325,4 +325,4 @@ Object.assign(H, {
       M.log(e, J.nome, 'esconde 1 de', top.length);
     },
   },
-});
+} satisfies Record<string, Manipulador>);

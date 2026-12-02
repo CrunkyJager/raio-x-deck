@@ -1,6 +1,6 @@
 // src/motor/fx/permanentes.ts — biblioteca de efeitos: mudar permanentes: modificar, controle, animar, fichas, cópia, virar, transformar, anexar (CR 613, 701, 111).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, tipoSubst, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, tempEstOk, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
 
@@ -94,7 +94,7 @@ Object.assign(H, {
       for (const o of objsDe(e, f, ctx).filter(x => x.zona === 'campo')) {
         const ops = M.tiposNoTexto(e, o).filter(t => t !== f.novoTipo).map(v => ({ a: 'tipo', v }));
         if (!ops.length) continue;                                     // nenhuma palavra de tipo de criatura: trocar não muda nada
-        const r = ask(ctx.voce, 'escolha', ops, { o: 'trocaTexto', id: o.id, para: f.novoTipo, fonte: (e.objs[ctx.este] || {}).n });
+        const r = ask!(ctx.voce, 'escolha', ops, { o: 'trocaTexto', id: o.id, para: f.novoTipo, fonte: (e.objs[ctx.este] || {}).n });
         (o.texto || (o.texto = [])).push({ ts: o.ts, de: r.v, para: f.novoTipo });
         M.log(e, e.jogs[ctx.voce].nome, 'troca o texto de', o.n + ':', r.v, '→', f.novoTipo);
       }
@@ -159,7 +159,7 @@ Object.assign(H, {
       const o = e.objs[ctx.este], C = e.turno.combate; if (!o || o.zona !== 'campo' || !C) return;
       const a = C.atk.find(x => x.id === o.id), def = a ? a.def : undefined;
       const quem = M.vivos(e).filter(j => j !== ctx.voce && j !== def)
-        .filter(j => ask(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'miriade', jog: j }).a === 'sim');
+        .filter(j => ask!(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'miriade', jog: j }).a === 'sim');
       if (!quem.length) return;
       const onde = quem.map(j => M.escolherAtacado(e, ctx.voce, ask || ((_j, _t, ops) => ops[0]), j) || { jog: j });   // 702.116a: "that player or a planeswalker they control"
       const tok = copiaDe(e, { copiaDe: 'este' }, ctx); if (!tok) return;
@@ -179,7 +179,7 @@ Object.assign(H, {
       const cand = f.em === 'doEvento' ? objsDe(e, f, ctx).filter(o => o.id !== F.id && livre(o))
         : e.campo.map(id => e.objs[id]).filter(o => o.id !== F.id && livre(o));
       if (!cand.length) return;
-      const r = ask(j, 'parear', [...cand.map(o => ({ a: 'parear', id: o.id })), { a: 'nenhum' }], { id: F.id });
+      const r = ask!(j, 'parear', [...cand.map(o => ({ a: 'parear', id: o.id })), { a: 'nenhum' }], { id: F.id });
       if (r.a !== 'parear') return;
       M.parear(e, F, e.objs[r.id]);
     },
@@ -334,7 +334,7 @@ Object.assign(H, {
       const preso = (o: Obj) => o.zona === 'campo' && !!M.anexadoA(e, o);
       let os = f.em !== undefined ? objsDe(e, f, ctx).filter(preso)
         : M.objetosQue(e, { ...(f.f || { sub: ['Equipment'] }), zona: 'campo' }, ctx).filter(o => preso(o) && M.bate(e, M.anexadoA(e, o), { ...f.presaA, zona: 'campo' }, ctx));
-      if (f.em === undefined && os.length > 1) { const id = ask(ctx.voce, 'um', os.map(o => ({ a: 'um', id: o.id })), { op: 'desanexar' }).id; os = os.filter(o => o.id === id); }
+      if (f.em === undefined && os.length > 1) { const id = ask!(ctx.voce, 'um', os.map(o => ({ a: 'um', id: o.id })), { op: 'desanexar' }).id; os = os.filter(o => o.id === id); }
       else if (f.em === undefined) os = os.slice(0, 1);
       const de: any[] = [];
       for (const o of os) { const t = M.anexadoA(e, o); o.anexo = null; de.push(t.id); e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'desanexado de', t.n); }
@@ -363,9 +363,9 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx), o = e.objs[ctx.este];
       const nela = o && o.zona === 'campo' && (!ctx.lki.este || o.ts === ctx.lki.este.ts);   // saiu: só as fichas
-      const r = nela ? ask(ctx.voce, 'fabricar', [{ a: 'marcadores', q }, { a: 'fichas', q }], {}) : { a: 'fichas' };
+      const r = nela ? ask!(ctx.voce, 'fabricar', [{ a: 'marcadores', q }, { a: 'fichas', q }], {}) : { a: 'fichas' };
       if (r.a === 'marcadores') { M.porMarcadores(e, o, '+1/+1', q); return; }
       M.criarFichas(e, ctx.voce, SERVO, q);
     },
   },
-});
+} satisfies Record<string, Manipulador>);

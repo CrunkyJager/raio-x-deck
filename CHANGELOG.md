@@ -135,7 +135,8 @@ Testes: check 0 erros · Vitest 877 · 20 partidas por lote (deck Ramos + o lote
 
 ## T62 pedaços 9+ (em andamento, ramo t62-tipos-9) — 02/12/2026
 - Pedaço 9: agentes.ts e combate.ts fechados (TS7 3.134 → 2.860), M.PROC com tipo (Procedimento), tipos do combate em tipos.ts (Combate, Atacante, Atacado, Ref, Golpe, CustoMana), src/motor/tsconfig.fechados.json (noImplicitAny nos arquivos fechados) no npm run check. Linhas encurtadas para caber na trava de tamanho. Testes: check 0 · Vitest 898/1 pulado (4 workers) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).
-- Próximo (pedaço 10): tabela H dos efeitos com tipo (Manipulador).
+- Pedaço 10: tabela H dos efeitos com tipo (Manipulador em tipos.ts: campos, qtd, ok, talvezDentro, fx); cada fx/*.ts fecha com `satisfies Record<string, Manipulador>`, então os parâmetros dos efeitos ganham tipo sem anotar um por um. Os efeitos de conjurar que marcam etapa() recebem ask: Responder; as outras chamadas a ask que podem ser nulas ganharam `ask!(` (só tipo, o JS não muda). TS7 2.860 → 2.706. Testes: check 0 · Vitest 898/1 · partida Stangg 200 5 igual à base.
+- Próximo (pedaço 11): o arquivo com mais TS7 fora dos testes (fx/permanentes.ts, efeitos.ts, mana.ts).
 
 ## v0.95.0 — 01/12/2026 · T62 pedaços 7–8: tipos no motor
 Testes: tsc sem erro · check 0 erros · Vitest 845/33 (--maxWorkers=2) · partida Stangg 200 5 igual à base (1,5/45/22/31,5, turno 10,2, erros 0).

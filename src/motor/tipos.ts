@@ -59,6 +59,11 @@ export type Perguntar = ((j: number, tipo: string, ops: any[], ctx?: any) => any
 export type Responder = NonNullable<Perguntar> & { etapa(): void };
 /** um passo de M.PROC (conjurar, ativar, atacar, bloquear, dano, gatilhos…): roda de novo do começo a cada resposta */
 export type Procedimento = (e: Estado, P: Proc, ask: Responder) => any;
+/** um efeito da tabela H (efeitos.ts e fx/*.ts): campos que aceita além da base, se a qtd e o efeito servem, e o que faz */
+export interface Manipulador {
+  campos?: string[]; qtd?: (q: Quantidade) => boolean; ok?: (f: Efeito) => boolean; talvezDentro?: boolean;   // talvezDentro: o próprio fx pergunta o "pode"
+  fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar): void;
+}
 
 /** o objeto M: cada módulo pendura as suas funções nele (T62: as mais chamadas já com tipo; o resto ainda aberto) */
 export interface Motor {

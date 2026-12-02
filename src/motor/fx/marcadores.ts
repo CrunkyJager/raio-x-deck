@@ -1,6 +1,6 @@
 // src/motor/fx/marcadores.ts — biblioteca de efeitos: marcadores: pôr, mover, proliferar, monstruosidade, nível, radiação (CR 122).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, ateOk, qtdOk, emOk, objsDe, jogsDe, qtdDe, escolherN, CORES_WUBRG, emparelhaCores } from '../efeitos';
 
 Object.assign(H, {
@@ -43,7 +43,7 @@ Object.assign(H, {
         const t = f.tipoMarc;
         for (let n = 0; n < q && (de.marc[t] || 0) > 0; n++) {
           const ops = [{ a: 'pronto' }, ...e.campo.filter(id => id !== de.id && M.temTipo(e, e.objs[id], 'Creature')).map(id => ({ a: 'objeto', id }))];
-          const x = ask(ctx.voce, 'moverMarcador', ops, { o: t }); if (x.a === 'pronto') break;
+          const x = ask!(ctx.voce, 'moverMarcador', ops, { o: t }); if (x.a === 'pronto') break;
           de.marc[t]--; M.porMarcadores(e, e.objs[x.id], t, 1);
         }
         return;
@@ -112,7 +112,7 @@ Object.assign(H, {
         for (const J of e.jogs) if (!J.saiu && (J.veneno > 0 || Object.values<any>(J.marc || {}).some(n => n > 0))) cand.push({ a: 'proliferar', jog: J.i });   // jogador com qualquer marcador (veneno, rad, experiência: 701.34a)
         const esc: any[] = [];
         while (cand.length) {
-          const x = ask(j, 'proliferar', [{ a: 'pronto' }, ...cand], {});
+          const x = ask!(j, 'proliferar', [{ a: 'pronto' }, ...cand], {});
           if (x.a === 'pronto') break;
           esc.push(x); cand.splice(cand.indexOf(x), 1);
         }
@@ -126,4 +126,4 @@ Object.assign(H, {
       }
     },
   },
-});
+} satisfies Record<string, Manipulador>);

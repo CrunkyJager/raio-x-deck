@@ -1,7 +1,7 @@
 // src/motor/efeitos.ts (T43: migrado de motor2/efeitos.js) — efeitos do formato RX que o núcleo já executa na resolução (CR 608.2c–h) e o teste de suporte.
 // O que não está aqui (ou tem campo que o handler não conhece) faz a carta/habilidade NÃO ser oferecida: melhor
 // não jogar do que jogar errado em silêncio. Regra de cada handler: perguntar tudo antes de mexer no estado.
-import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Quantidade, type Subst } from './nucleo';
+import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Quantidade, type Manipulador, type Subst } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'aMenosQue', 'pagando', 'xAte']);
 const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome']);
@@ -608,5 +608,5 @@ export function emparelhaCores(l: number[][]) {
   l.forEach((_, i) => tenta(i, new Set()));
   const r: (number | undefined)[] = l.map(() => undefined); for (const [id, i] of dono) r[i] = id; return r;
 }
-export const H: any = {};   // a tabela de efeitos é preenchida pelos arquivos de src/motor/fx/ (um por família)
+export const H: Record<string, Manipulador> = {};   // a tabela de efeitos é preenchida pelos arquivos de src/motor/fx/ (um por família)
 M.EFEITOS = H;

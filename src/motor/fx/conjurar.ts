@@ -1,6 +1,6 @@
 // src/motor/fx/conjurar.ts — biblioteca de efeitos: jogar e copiar mágicas e habilidades, anular, escolhas e repetições (CR 601, 608, 707).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
-import { M, type Ctx, type Efeito, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Perguntar, type Responder } from '../nucleo';
 import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, copiaDe } from '../efeitos';
 
 // escolhe agora um oponente vivo (quem resolve; um só ou sem pergunta: o primeiro) — Faramir, Wishclaw Talisman
@@ -17,7 +17,7 @@ Object.assign(H, {
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = ctx.voce;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
@@ -62,7 +62,7 @@ Object.assign(H, {
   descobrir: {
     campos: ['cascata'],
     ok: f => f.cascata === undefined || f.cascata === true,
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = ctx.voce, J = e.jogs[j];
       // o exílio mexe no estado antes da pergunta: guarda o achado em ctx para a pergunta repetida não exilar de novo
       const feitos = ctx.desc || (ctx.desc = new Map());
@@ -127,7 +127,7 @@ Object.assign(H, {
     ok: f => !dentroCada && !dentroObj && Array.isArray(f.fx) && f.fx.length > 0 && f.fx.every(x => x.op !== 'modal')
       && ((f.cada === 'cadaOponente' || f.cada === 'cadaJogador' || f.cada === 'umJogador' || f.cada === 'oponente') ? comCada(() => M.fxSuportado(f.fx, { topo: false }))
         : !!f.cada && typeof f.cada === 'object' && (Number.isInteger(f.cada.alvo) && Object.keys(f.cada).length === 1 || M.filtroOk(f.cada)) && comObj(() => M.fxSuportado(f.fx, { topo: false }))),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar & { etapa?(): void }) {
       const obj = typeof f.cada === 'object';
       let R = ctx.rep;
       if (!R) {   // a lista sai antes de tudo; se perguntou (cada 'umJogador'), a resposta já ficou na lista: zera para os efeitos de dentro
@@ -240,7 +240,7 @@ Object.assign(H, {
   // loucura (CR 702.35): o gatilho da carta exilada pela loucura. O dono pode conjurá-la pagando o custo de loucura
   // (na resolução, sem olhar a velocidade: 608.2g); se não conjurar, ela vai para o cemitério.
   loucura: {
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const o = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
       if (!o || o.zona !== 'exilio' || !o.loucura || (L && L.ts !== o.ts)) return;
       if (M.podeConjurar(e, o.dono, o, undefined, { loucura: true }) && ask(o.dono, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'loucura', id: o.id }).a === 'sim') {
@@ -254,7 +254,7 @@ Object.assign(H, {
   // milagre (CR 702.94): o gatilho da primeira carta comprada no turno. Se ela ainda está na mão, o dono pode conjurá-la
   // pagando o custo de milagre (na resolução, sem olhar a velocidade: 608.2g).
   milagre: {
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const o = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
       if (!o || o.zona !== 'mao' || (L && L.ts !== o.ts)) return;
       if (M.podeConjurar(e, o.dono, o, undefined, { milagre: true }) && ask(o.dono, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'milagre', id: o.id }).a === 'sim') {
@@ -277,7 +277,7 @@ Object.assign(H, {
     },
   },
   suspensoConjura: {
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const o = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
       if (!o || o.zona !== 'exilio' || (L && L.ts !== o.ts)) return;   // "if it's exiled"
       o.suspensa = false;
@@ -304,7 +304,7 @@ Object.assign(H, {
         ops = [...(t.size ? t : new Set(['Human']))].sort().map(v => ({ a: 'tipo', v }));
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
-      const r = ask(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
+      const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
       ctx.escolha = f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
@@ -315,12 +315,12 @@ Object.assign(H, {
     for (const j of jogsDe(e, f, ctx)) {
       const P: number[][] = [[], []], soma = [0, 0], val = id => M.dadoDe(e, e.objs[id]).vm || 0.5;
       for (const id of e.campo.filter(id => e.objs[id].ctrl === j)) {
-        const k = ask(ctx.voce, 'pilha', [0, 1].map(v => ({ a: 'pilha', v, id })), { id, somas: [...soma] }).v;
+        const k = ask!(ctx.voce, 'pilha', [0, 1].map(v => ({ a: 'pilha', v, id })), { id, somas: [...soma] }).v;
         P[k].push(id); soma[k] += val(id);
       }
-      const sac = ask(j, 'pilha', [0, 1].map(v => ({ a: 'pilha', v })), { somas: [...soma], sacrifica: true }).v;
+      const sac = ask!(j, 'pilha', [0, 1].map(v => ({ a: 'pilha', v })), { somas: [...soma], sacrifica: true }).v;
       M.log(e, e.jogs[j].nome, 'sacrifica a pilha', sac + 1, '(' + P[sac].length + ' permanentes)');
       for (const id of P[sac]) if (e.objs[id] && e.objs[id].zona === 'campo' && e.objs[id].ctrl === j) M.mover(e, id, 'cemiterio', { sac: true });   // 701.21
     }
   } },
-});
+} satisfies Record<string, Manipulador>);
