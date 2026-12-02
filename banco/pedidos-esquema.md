@@ -590,3 +590,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Vraska, Betrayal's Sting | "Compleated" / "Target creature becomes a Treasure artifact" / "they get a number of poison counters equal to the difference" | kw `completado` (702.150); est continuo vira Treasure (Darksteel); marcador poison `ate: 9` | |
 | Electro, Assaulting Battery | "You don't lose unspent red mana as steps and phases end" / "When Electro leaves the battlefield, you may pay {X}" | est `manaNaoEsvai: ['R']`; gat sai com `pagando: {mana: {x:1}}` + reflexo | |
 | Secret Tunnel | "Two target creatures you control that share a creature type can't be blocked this turn" | alvos 2 com `tipoEmComum: true` | |
+| Chromatic Orrery | "Draw a card for each color among permanents you control" | MOTOR: comprar.qtd com `{conta de: {f}, o: 'cores'}` | |
+| Wheel of Misfortune | "Each player secretly chooses a number … Each player who didn't choose the lowest number discards their hand, then draws seven cards" | MOTOR: descartar `qtd: 'tudo'` com `quem: 'cadaJogador'`; op `escolherNumero` secreto por jogador | |
+| Light Up the Stage | "Spectacle {R}" | kw `espetaculo` com custo (702.137: custo alternativo se um oponente perdeu vida no turno) | |
+| Coveted Jewel | "Whenever one or more creatures an opponent controls attack you and aren't blocked, that player draws three cards and gains control of this artifact" | gat `naoBloqueada` agrupado do atacante + ganharControle `quem: doEvento` | |
