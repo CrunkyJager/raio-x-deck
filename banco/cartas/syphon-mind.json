@@ -1,0 +1,1 @@
+{"v":2,"n":"Syphon Mind","id":"abc37d6c-6300-47b5-a679-9db5b83eb54f","oracleHash":"c8998846","custo":{"g":3,"p":["B"]},"vm":4,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"descartar","quem":"cadaOponente","qtd":1},{"op":"comprar","quem":"voce","qtd":{"conta":{"de":"resultado"}}}],"rev":{"por":"adepto-populares","em":"2026-12-01","teste":"lote-populares-33.json"}}
