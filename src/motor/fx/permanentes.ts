@@ -68,18 +68,18 @@ Object.assign(H, {
       (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p, r, kw: (f.kw || []).map(k => k.de === 'escolhido' && ctx.escolha && ctx.escolha.cor ? { ...k, de: ctx.escolha.cor } : k.de === 'coresDoAnterior' ? { ...k, de: coresDoAnterior(e, ctx) } : k).filter(k => k.de !== ''), ...(est.length ? { est } : {}), ...(f.dura !== 'fimDoTurno' ? { sempre: true } : {}), ...(f.dura === 'proximoTurnoSeu' ? { ate: ctx.voce } : {}), ts: ++e.ts });   // sempre/enquantoNoCampo: preso ao objeto (ts); até o seu próximo turno: sai no desvirar (masmorras.ts)
     },
   },
-  // CR 613.1b / 800.4: ganhar o controle (camada 2, M.recalcCtrl em estado.ts). Sem dura = para sempre (611.2a).
-  // enquantoNoCampo = "enquanto você controlar [a fonte]": se a fonte já saiu, não faz nada (611.2b).
+  // CR 613.1b: ganhar o controle (camada 2, M.recalcCtrl). Sem dura = sempre (611.2a); enquantoNoCampo: sem a fonte, nada (611.2b).
   ganharControle: {
     campos: ['dura'],
     qtd: q => q === undefined,
-    ok: f => (f.quem === undefined || f.quem === 'voce') && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
-      && !!f.em && (typeof f.em.alvo === 'number' || (!!f.em.todos && M.filtroOk(f.em.todos))),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
+    ok: f => (f.quem === 'oponente' ? !f.dura : [undefined, 'voce'].includes(f.quem)) && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
+      && !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || (!!f.em.todos && M.filtroOk(f.em.todos))),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {   // quem 'oponente': "an opponent gains control of this" (Wishclaw Talisman)
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
-      if (!os.length || (f.dura === 'enquantoNoCampo' && !fonte)) return;
-      for (const o of os) { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j: ctx.voce, fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca' }); }
+      const j = !os.length || (f.dura === 'enquantoNoCampo' && !fonte) ? undefined : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask) : ctx.voce;
+      if (j === undefined) return;
+      for (const o of os) { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j, fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca' }); }
       M.recalcCtrl(e);
     },
   },
