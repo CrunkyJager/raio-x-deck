@@ -1,6 +1,7 @@
 // src/motor/pilha.ts (T43: migrado de motor2/pilha.js) — prioridade (CR 117), pilha (CR 405), alvos (CR 115), conjurar (CR 601), ativar (CR 602),
 // resolver (CR 608: alvo ilegal 608.2b, informação guardada 608.2h) e o "processo com perguntas" que eles usam.
-import { M, type Alvo, type Ctx, type Estado, type Estatica, type Obj, type Perguntar, type Responder, type Proc } from './nucleo';
+import { M, type Alvo, type Ctx, type Efeito, type Estado, type Estatica, type AlvoEscolhido as Esc, type Obj,
+  type PalavraChave, type Responder, type Proc, type Ref, type Subst } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { candSac, maxX, plano } from './pilha/custos';
@@ -19,24 +20,22 @@ const PAUSA = { pausa: true };
 // ESTADO. Na resolução cada efeito é um passo (P.i): ao terminar um efeito as respostas zeram.
 // Ganho: desistir no meio (custo que não fecha) não deixa nada pela metade — CR 727 (voltar atrás) de graça.
 function rodarProc(e: Estado) {
-  const P = e.proc, A = { ip: 0 };
-  const ask = (j: number, tipo, ops, ctx: Ctx) => {
+  const P = e.proc, A = { ip: 0 }; const ask = (j: number, tipo: string, ops: any[], ctx: Ctx) => {
     if (A.ip < P.resp.length) return ops[P.resp[A.ip++]];
     if (!ops.length) throw new Error('pergunta sem opções: ' + tipo);
     if (ops.length === 1) { P.resp.push(0); A.ip++; return ops[0]; }     // uma opção só: não pergunta
-    e.perg = { j, tipo, ops, ctx, proc: true };
-    throw PAUSA;
+    e.perg = { j, tipo, ops, ctx, proc: true }; throw PAUSA;
   };
   ask.etapa = () => { P.resp = []; A.ip = 0; };
-  try { PROC[P.tp](e, P, ask); } catch (err) { if (err !== PAUSA) throw err; }
+  try { PROC[P.tp as keyof typeof PROC](e, P, ask); } catch (err) { if (err !== PAUSA) throw err; }
 }
-M.iniciarProc = (e: Estado, proc) => { e.proc = { ...proc, resp: [] as any[] }; rodarProc(e); };
-M.continuarProc = (e: Estado, k) => { e.proc.resp.push(k); rodarProc(e); };
+M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any[] }; rodarProc(e); };
+M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e); };
 
 // ---------- leitura ----------
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
 M.temKw = (e, o, k) => {
-  if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some(x => x.k === k) && !M.kwCamadaPode(e, k)) return false;
+  if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
   return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
 };
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
@@ -94,7 +93,7 @@ const PROC = {
     const fx = fxEfetivo(d, d.fx || [], modos);
     const custo0 = modos ? M.somaCusto(custoB, custoModos(d.fx[0], modos)) : custoB, usados = alvosUsados(fx), alt = altUsado(e, j, o, P);   // 601.2f: custo dos modos
     const viaveis = parado(() => opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin)));
-    let opc: any = viaveis.length > 1 ? ask(j, 'opcao', viaveis.map(v => ({ a: 'opcao', v })), { id: o.id }).v : viaveis[0] || {};   // 601.2b
+    let opc: any = viaveis.length > 1 ? ask(j, 'opcao', viaveis.map((v: any) => ({ a: 'opcao', v })), { id: o.id }).v : viaveis[0] || {};   // 601.2b
     if (opc.presente) opc = { ...opc, jog: ask(j, 'presente', M.vivos(e).filter(x => x !== j).map(x => ({ a: 'jogador', jog: x })), { id: o.id }).jog };   // 702.174a: um oponente
     if (alt && opc.alt === undefined && !opc.altSac && !opc.sobrecarga) opc = { ...opc, altPago: true };            // pagou o custo alternativo ("if the {1}{B} cost was paid", Baleful Mastery)
     let custo = custoOpc(d, custo0, opc, e, o);
@@ -104,13 +103,14 @@ const PROC = {
       if (mx < mn) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // X mínimo do chute não cabe
       x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
     }
-    const comAlvos = n => d.impostoPorAlvo && n > 1 ? M.somaCusto(custo, d.impostoPorAlvo, n - 1) : custo;   // Fireball: {1} por alvo além do 1º (601.2f)
+    const comAlvos = (n: number) => d.impostoPorAlvo && n > 1 ? M.somaCusto(custo, d.impostoPorAlvo, n - 1) : custo;   // Fireball: {1} por alvo a mais (601.2f)
     const foraCampo = (ls: any[]) => ls.filter(a => a.o !== undefined && e.objs[a.o] && e.objs[a.o].zona !== 'campo').map(a => a.o);   // o delve não exila os alvos
-    const cabe = d.impostoPorAlvo || (custo.g && M.temKw(e, o, 'delve')) ? (n, ls: any[] = []) => !!plano(e, j, comAlvos(n), x, foraCampo(ls), o) : undefined;
+    const cabe = d.impostoPorAlvo || (custo.g && M.temKw(e, o, 'delve'))
+      ? (n: number, ls: any[] = []) => !!plano(e, j, comAlvos(n), x, foraCampo(ls), o) : undefined;
     const alvos = escolherAlvos(e, j, d, fx, { ...ctx, x }, ask, cabe, opc);          // CR 601.2c
     custo = comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0));
     const encJ = M.ehPermanente(e, o) && M.encantarJog(d) ? ask(j, 'jogador', jogsEncantaveis(e, j, d).map(jj => ({ a: 'jogador', jog: jj })), { id: o.id, encantar: true }).jog : undefined;   // 303.4a/601.2c: a Aura mira o jogador que vai encantar
-    const conc = opc.concessao ? (r => ({ o: r.o, ts: r.ts }))(ask(j, 'concessao', M.alvosPossiveis(e, ALVO_CONC, ctx).map(x => ({ a: 'alvo', ...x })), { id: o.id })) : null;   // 702.103b: a criatura que vai encantar
+    const conc = opc.concessao ? (r => ({ o: r.o, ts: r.ts }))(ask(j, 'concessao', M.alvosPossiveis(e, ALVO_CONC, ctx).map((x: Esc) => ({ a: 'alvo', ...x })), { id: o.id })) : null;   // 702.103b: a criatura que vai encantar
     const imp = impostoAlvo(e, j, alvos, false);                                     // 601.2f: Kopala, Terror of the Peaks
     if (imp.g) custo = M.somaCusto(custo, { g: imp.g });
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
@@ -144,7 +144,7 @@ const PROC = {
     for (let c = M.cascatas(e, o); c > 0; c--) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'cascata', g: { ev: 'conjura', fx: [{ op: 'descobrir', qtd: Math.max(-1, (M.dadoDe(e, o).vm || 0) - 1), cascata: true }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.85a/c: cada instância dispara
     const firVida = Math.floor((pl.vida || 0) / 2);                                  // firexiana que o plano paga com vida não é mana gasta (601.2h, 107.4f)
     o.manaGasta = Math.max(0, M.manaDoCusto(pl.improv || pl.delve ? pl.custo : custo, x) - firVida);   // o gatilho "if the amount of mana spent…" (603.4) é visto já no evento; o pagarMana grava o exato
-    M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map(p => p.id) });                                      // 601.2i: "quando conjura"
+    M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) });   // 601.2i: "quando conjura"
     M.eventosAlvo(e, conc ? [...alvos, [conc]] : alvos, o.id);
     gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
     if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + (custo && custo.x ? Math.max(0, custo.x * x - (custo.redX || 0)) : 0);   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h)
@@ -185,7 +185,7 @@ const PROC = {
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
-    const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some(f => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
+    const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
     const pl = mana ? plano(e, j, mana, x, [...ex, ...fis.sac, ...fis.dev, ...fis.vir]) : { passos: [] as any[], vida: 0 };
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
@@ -199,7 +199,7 @@ const PROC = {
     M.eventosAlvo(e, alvos, id);
     if (mana) pagarMana(e, j, pl, mana, x);
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
-    const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find(x => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
+    const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
@@ -240,13 +240,13 @@ const PROC = {
       const ctx0 = { voce: j, este: o.hab ? o.hab.fonte : o.id, x: pil.x };
       P.ilegal = {};
       let tem = 0, legais = 0;
-      (pil.alvos || []).forEach((lista, i) => (lista || []).forEach((esc, k) => {
+      (pil.alvos || []).forEach((lista: Esc[], i: number) => (lista || []).forEach((esc: Esc, k: number) => {
         tem++;
         if (M.alvoLegal(e, d.alvos[i], esc, ctx0)) legais++; else P.ilegal[i + ':' + k] = true;
       }));
       // CR 608.2h: o que se sabe dos alvos agora (o efeito pode tirá-los do campo no meio)
       pil.lki = pil.lki || {};
-      pil.lki.alvos = (pil.alvos || []).map(l => (l || []).map(esc => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));
+      pil.lki.alvos = (pil.alvos || []).map((l: Esc[]) => (l || []).map((esc: Esc) => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));
       if (tem && !legais) { e.proc = null; M.log(e, o.n, 'não resolve: alvos ilegais'); tirarDaPilha(e, o); return; }
       P.i = 0;
       if (pil.opc && pil.opc.presente && !e.jogs[pil.opc.jog].saiu) { M.darPresente(e, pil.opc.jog, d); M.log(e, e.jogs[pil.opc.jog].nome, 'recebe o presente'); }   // 702.174b: antes dos efeitos
@@ -273,7 +273,7 @@ const PROC = {
 M.PROC = PROC;
 
 // CR 608.3 (permanente entra no campo), 608.2n (instantânea/feitiço vai ao cemitério do dono), 113.7 (habilidade some)
-function tirarDaPilha(e: Estado, o: Obj, resolveu?, ask?) {
+function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   if (!o.hab && o.zona !== 'pilha') { o.pil = null; return; }        // 608.2n: a própria mágica já se moveu (se exila ao resolver)
   if (o.copia && !(resolveu && M.ehPermanente(e, o))) {              // 707.10a/704.5e: a cópia some (resolvida ou anulada)
     const k = e.pilha.indexOf(o.id); if (k >= 0) e.pilha.splice(k, 1); o.pil = null; o.zona = 'fora'; return;
@@ -305,7 +305,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?, ask?) {
     return;
   }
   const ctrl = o.pil && o.pil.ctrl, deZona = o.pil && o.pil.de;
-  const cifra = resolveu && M.temKw(e, o, 'cifrar') ? escolheCifra(e, o, ctrl, ask) : null;   // pergunta antes de mexer
+  const cifra = resolveu && M.temKw(e, o, 'cifrar') ? escolheCifra(e, o, ctrl, ask!) : null;   // pergunta antes de mexer
   o.pil = null;
   if (resolveu && deZona === 'mao' && M.temKw(e, o, 'rebote')) {                 // 702.88a rebote: exila ao resolver; na sua próxima manutenção, pode conjurá-la de graça
     M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (rebote)');
@@ -331,7 +331,7 @@ function escolheCifra(e: Estado, o: Obj, ctrl: number, ask: Responder) {
   const r = ask(ctrl, 'cifrar', [...cs.map(x => ({ a: 'cifrar', id: x.id })), { a: 'nenhum' }], { id: o.id, n: o.n });
   return r && r.a === 'cifrar' ? e.objs[r.id] : null;
 }
-function cifrar(e: Estado, o: Obj, C) {
+function cifrar(e: Estado, o: Obj, C: Obj) {
   M.mover(e, o.id, 'exilio');
   const x = e.objs[o.id];
   const g = { ev: 'dano', combate: true, aJogador: true, quem: { este: true }, fx: [{ op: 'jogar', em: 'cifrada', cifra: { id: x.id, ts: x.ts }, copia: true, gratis: true, talvez: true, qtd: 1 }] };
@@ -346,16 +346,16 @@ function cifrar(e: Estado, o: Obj, C) {
 // de novo). novoAlvo: "you may choose new targets for the copy" — mesmo número de alvos (707.10c). Fora da pilha a
 // cópia deixa de existir (704.5e, no M.mover); cópia de mágica de permanente vira ficha ao resolver (608.3f).
 // Duas partes por causa do processo com perguntas: M.alvosDaCopia pergunta (antes de mexer), M.criarCopia mexe.
-M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo, ask: Responder) => {
-  const alvos = (o.pil.alvos || []).map(l => (l || []).map(a => ({ ...a })));
+M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responder) => {
+  const alvos: Esc[][] = (o.pil.alvos || []).map((l: Esc[]) => (l || []).map((a: Esc) => ({ ...a })));
   if (!novoAlvo || !alvos.some(l => l.length)) return { alvos, novos: false };
   if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
   const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.dadoDe(e, o), fx = fxEfetivo(d, d.fx || [], o.pil.modos);   // habilidade na pilha: os alvos dela (trocarAlvos)
-  const dFixo = { ...d, alvos: (d.alvos || []).map((a, i) => a && { ...a, min: alvos[i] ? alvos[i].length : 0, max: alvos[i] ? alvos[i].length : 0, dividir: false }) };
+  const dFixo = { ...d, alvos: (d.alvos || []).map((a: Alvo, i: number) => a && { ...a, min: alvos[i] ? alvos[i].length : 0, max: alvos[i] ? alvos[i].length : 0, dividir: false }) };
   const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, ask, undefined, o.pil.opc);
-  return { alvos: alvos.map((l, i) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
+  return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
 };
-M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }) => {
+M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]; novos: boolean }) => {
   const id = e.prox++;
   e.objs[id] = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false, face: o.face ?? null, copia: true,
     ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.copiaPrep ? { copiaPrep: o.copiaPrep } : {}),
@@ -372,24 +372,24 @@ M.resolverTopo = (e: Estado) => {
   const id = e.pilha[e.pilha.length - 1];
   M.iniciarProc(e, { tp: 'resolver', id });
 };
-M.conjurar = (e: Estado, j: number, id: number, face?, baixo?, semVida?, normal?) => M.iniciarProc(e, baixo ? { tp: 'conjurar', j, id, baixo } : { tp: 'conjurar', j, id, ...(face === undefined ? {} : { face }), ...(semVida ? { semVida: true } : {}), ...(normal ? { normal: true } : {}) });
+M.conjurar = (e: Estado, j: number, id: number, face?: number, baixo?: boolean, semVida?: boolean, normal?: boolean) => M.iniciarProc(e, baixo ? { tp: 'conjurar', j, id, baixo } : { tp: 'conjurar', j, id, ...(face === undefined ? {} : { face }), ...(semVida ? { semVida: true } : {}), ...(normal ? { normal: true } : {}) });
 // face de terreno de uma carta modal cuja frente não é terreno (Bala Ged Recovery → Bala Ged Sanctuary); 712.9
 M.faceTerreno = (e: Estado, o: Obj) => M.formaDe(e, o) === 'modal' && ((M.carta(o.n).faces[0] || {}).tipos || []).includes('Land');
-M.ativar = (e: Estado, j: number, id: number, k) => M.iniciarProc(e, { tp: 'ativar', j, id, k });
+M.ativar = (e: Estado, j: number, id: number, k: number) => M.iniciarProc(e, { tp: 'ativar', j, id, k });
 
 // anular (CR 701.6): a mágica sai da pilha para o cemitério do dono; habilidade some
 // CR 101.2 / 701.6: "não pode ser anulada" — a própria mágica (quem.este, Dovin's Veto) ou as que um permanente protege
 // (Rhythm of the Wild, Root Sliver, Chimil). Só mágica (habilidade na pilha não é "spell"). O "não pode" vence o "anule".
 function naoAnulavel(e: Estado, o: Obj) {
   if (o.hab) return null;
-  const fontes = [o, ...M.indiceCampo(e).sb.map(i => e.objs[i])];
+  const fontes = [o, ...M.indiceCampo(e).sb.map((i: number) => e.objs[i])];
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
     if (sb.ev !== 'anulada' || !M.substOk(sb)) continue;
     if (sb.quem && sb.quem.este ? F.id !== o.id : F.zona !== 'campo' || (sb.quem && !M.bate(e, o, sb.quem, { voce: F.ctrl, este: F.id }))) continue;
     if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl ?? F.dono, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
     return F;
   }
-  for (const t of e.efTemp || []) if (t.mag && t.mag.id === o.id && t.mag.ts === o.ts && t.subst.some(sb => sb.ev === 'anulada')) return { n: t.n, id: -1 };   // efeitoTemporario proximaMagica
+  for (const t of e.efTemp || []) if (t.mag && t.mag.id === o.id && t.mag.ts === o.ts && t.subst.some((sb: Subst) => sb.ev === 'anulada')) return { n: t.n, id: -1 };   // efeitoTemporario proximaMagica
   return null;
 }
 M.naoAnulavel = naoAnulavel;
@@ -402,10 +402,10 @@ M.anular = (e: Estado, id: number) => {
 
 function lkiDe(e: Estado, o: Obj) {
   return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}),
-    ...(o.zona === 'campo' ? { anexos: M.anexosDe(e, o).map(x => ({ id: x.id, ts: x.ts })) } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
+    ...(o.zona === 'campo' ? { anexos: M.anexosDe(e, o).map((x: Obj) => ({ id: x.id, ts: x.ts })) } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
 }
 M.lkiDe = lkiDe;
-function descAlvos(e: Estado, alvos) {
-  const t = (alvos || []).flat().filter(Boolean).map(a => a.jog !== undefined ? e.jogs[a.jog].nome : (e.objs[a.o] || {}).n);
+function descAlvos(e: Estado, alvos: Esc[][]) {
+  const t = (alvos || []).flat().filter(Boolean).map((a: Esc) => a.jog !== undefined ? e.jogs[a.jog].nome : (e.objs[a.o!] || {}).n);
   return t.length ? '→ ' + t.join(', ') : '';
 }

@@ -12,7 +12,7 @@ export interface Obj {
 }
 export type Mana = Record<string, number>;   // reserva ou pacote de mana: W U B R G C → quantidade (CR 106.4)
 export interface Jogador {
-  nome: string; vida: number; saiu?: boolean;
+  nome: string; vida: number; saiu?: string | boolean;   // o motivo (M.sair) ou true
   zonas: Record<ZonaJog, number[]>;
   reserva: Mana;
   [campo: string]: any;
