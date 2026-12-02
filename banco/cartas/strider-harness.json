@@ -1,0 +1,1 @@
+{"v":2,"n":"Strider Harness","id":"bd4ad383-8c40-4dda-bc9c-ba8a001d6882","oracleHash":"a246b8a7","custo":{"g":3},"vm":3,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"kw":[{"k":"equipar","custo":{"g":1}}],"est":[{"modo":"continuo","afeta":"equipada","p":1,"r":1,"kw":[{"k":"pressa"}]}],"rev":{"por":"adepto-populares","em":"2026-12-02","teste":"lote-stangg-4.json"}}

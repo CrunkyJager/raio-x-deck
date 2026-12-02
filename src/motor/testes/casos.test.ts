@@ -4241,6 +4241,18 @@ caso('701.38a', "incitar: a criatura do oponente tem que atacar e ataca outro jo
   ok(M.carta('Marisi, Breaker of the Coil').gat.every(g => M.gatOk(g)), 'Marisi');
 });
 
+caso('701.38b', "Shiny Impetus: a criatura encantada do oponente tem que atacar e não ataca quem controla a Aura; você cria Tesouro quando ela ataca", () => {
+  const e = cena({ jogs: 3, campo: [[1, 'Grizzly Bears'], [0, 'Shiny Impetus']] });
+  const [b, si] = e.campo.map(id => e.objs[id]); b.doente = false;
+  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: si.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: {} }, (_j, _t, o) => o[0]);
+  igual([M.poder(e, b), M.resistencia(e, b)], [4, 4], '+2/+2');
+  e.turno.ativo = 1; e.turno.combate = { atk: [], etapa: 0, duas: false, deu1: {} };
+  const ops: any[] = []; const ask: any = (j, t, o) => { ops.push(o); return o.find(x => x.a === 'atacar') || o[0]; }; ask.etapa = () => {};
+  M.PROC.atacar(e, { j: 1 }, ask);
+  ok(!ops[0].some(o => o.a === 'pronto'), 'tem que atacar');
+  ok(ops[0].filter(o => o.a === 'atacar').every(o => o.jog === 2 || (o.o !== undefined && e.objs[o.o].ctrl === 2)), 'só o jogador 2: ' + JSON.stringify(ops[0]));
+});
+
 caso('707.5', "entra como cópia: Phyrexian Metamorph copia Grizzly Bears e é artefato além disso; Sculpting Steel copia Sol Ring; ao sair, volta a ser ele", () => {
   const e = cena({ campo: [[1, 'Grizzly Bears']] });
   const m = e.por(0, 'Phyrexian Metamorph', { zona: 'mao' }), gb = e.objs[e.campo[0]];

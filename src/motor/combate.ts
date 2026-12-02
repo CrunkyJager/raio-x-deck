@@ -147,9 +147,9 @@ M.PROC.atacar = (e, P, ask) => {
   // declarações ficam no próprio processo (P.decl) e cada resposta fecha uma etapa: com centenas de fichas, refazer
   // tudo a cada resposta ficaria cúbico. Nada muda no estado até o "pronto".
   const decl = P.decl = P.decl || {};                                                     // id → alvo
-  // incitada (701.38b): ataca quem não a incitou, se puder (só sobra o incitador se não houver outro alvo)
-  const alvosDe = (id: number) => {
-    const inc = M.tempDe(e, 'incitado').filter(({ s, t }) => M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl);
+  const alvosDe = (id: number) => {   // incitada (701.38b): ataca quem não a incitou, se puder (sobra o incitador sem outro alvo)
+    const inc = M.tempDe(e, 'incitado').filter(({ s, t }) => M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl)
+      .concat(M.estDaEquipada(e, e.objs[id], 'incitado').map(([F]) => F.ctrl));   // Aura que incita (Shiny Impetus)
     const nao = M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && t.ids && M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl);   // "they can't attack you or planeswalkers you control" (Illusionist's Gambit)
     let ls = alvos;
     if (nao.length) ls = alvos.filter(t => !nao.includes(defDe(e, t)));

@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-stangg-4",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "Deck Stangg do Felipe (Mesa ao vivo 02/12): cartas fora do banco, lote 4",
+ "casos": [
+  {
+   "carta": "Spider Umbra",
+   "situacao": "encantada seria destruída",
+   "espera": "+1/+1 e alcance; a Aura é destruída no lugar"
+  },
+  {
+   "carta": "Strider Harness",
+   "situacao": "equipada recém-conjurada",
+   "espera": "+1/+1 e ataca no turno"
+  },
+  {
+   "carta": "Sword of Vengeance",
+   "situacao": "equipada",
+   "espera": "+2/+0, iniciativa, vigilância, atropelar, pressa"
+  },
+  {
+   "carta": "Tail Swipe",
+   "situacao": "na sua fase principal, sua 3/3 contra 4/4",
+   "espera": "4/4 luta: as duas morrem"
+  },
+  {
+   "carta": "Timber Gorge",
+   "situacao": "entra",
+   "espera": "virada; {R} ou {G}"
+  },
+  {
+   "carta": "Uncontrollable Anger",
+   "situacao": "encanta criatura do oponente",
+   "espera": "+2/+2 e ela ataca todo combate"
+  },
+  {
+   "carta": "Vulshok Morningstar",
+   "situacao": "equipada",
+   "espera": "+2/+2"
+  },
+  {
+   "carta": "Shiny Impetus",
+   "situacao": "encanta criatura de oponente (mesa de 4)",
+   "espera": "+2/+2; ataca todo combate e não ataca você; ao atacar, você cria Tesouro"
+  }
+ ]
+}
