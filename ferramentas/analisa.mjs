@@ -1,11 +1,11 @@
 // ferramentas/analisa.mjs — T09: análise da partida no node. Joga uma partida da Mesa ao vivo com os 4 decks de
 // exemplo e um "humano" de mentira (responde sempre a 2ª opção da tela; ataca com tudo no 1º alvo) e analisa cada
 // decisão dele por Monte Carlo (src/mesa/analise-partida.ts). Pesado: rode por raiox-pesado.
-// Uso: raiox-pesado node ferramentas/analisa.mjs [semente] [N amostras por opção = 20] [máx. decisões = todas]
+// Uso: raiox-pesado node ferramentas/analisa.mjs [semente] [N amostras por opção = 20] [máx. decisões = todas] [H rodadas = 2]
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const arg = process.argv.slice(2), seed = +(arg[0] || 7), N = +(arg[1] || 20), maxD = +(arg[2] || 0);
+const arg = process.argv.slice(2), seed = +(arg[0] || 7), N = +(arg[1] || 20), maxD = +(arg[2] || 0), H = +(arg[3] || 2);
 const ctx = { console, window: {} }; ctx.window = ctx; vm.createContext(ctx);
 for (const f of ['cards-db.js', 'exemplos.js']) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
 const DB = ctx.CARD_DB, F = Object.fromEntries(DB.fields.map((f, i) => [f, i]));
@@ -35,10 +35,10 @@ try {
   const rnd = rngDe((seed ^ 0x51ED) >>> 0);
   t = Date.now(); let nOps = 0;
   for (const c of lista) {
-    const t1 = Date.now(), d = A.analisarDecisao(c, cfg, { N }, rnd); nOps += d.ops.length;
+    const t1 = Date.now(), d = A.analisarDecisao(c, cfg, { N, H }, rnd); nOps += d.ops.length;
     const v = A.classificar(d);
-    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms) [${A.NOME_CLASSE[v.classe]}]: ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.pct * 100)}%`).join(' | ') + `\n    ${v.motivo}`);
+    console.log(`R${d.t} #${d.n} ${d.tipo} (${Date.now() - t1} ms) [${A.NOME_CLASSE[v.classe]}]: ` + d.ops.map(o => `${o.humano ? '*' : ''}${o.ia ? '◆' : ''}${o.rotulo} ${Math.round(o.nota * 100)}`).join(' | ') + `\n    ${v.motivo}`);
   }
   const ms = Date.now() - t;
-  console.log(`análise: ${lista.length} decisões, ${nOps} opções × ${N} amostras = ${nOps * N} partidas em ${ms} ms (${(ms / Math.max(1, nOps * N)).toFixed(1)} ms por partida)`);
+  console.log(`análise (H=${H}): ${lista.length} decisões em ${(ms / 1000).toFixed(1)} s, ${(ms / Math.max(1, lista.length)).toFixed(0)} ms por decisão; ${nOps} opções × ${N} amostras = ${nOps * N} partidas em ${ms} ms (${(ms / Math.max(1, nOps * N)).toFixed(1)} ms por partida)`);
 } finally { await srv.close(); }

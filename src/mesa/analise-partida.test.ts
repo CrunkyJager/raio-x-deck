@@ -121,7 +121,7 @@ describe('T09 pedaço 2: Monte Carlo', () => {
     const d = analisarDecisao(c, CFG, { N: 3, maxOps: 2 }, rngDe(42));
     const r = analisarDecisao({ ...c }, CFG, { N: 3, maxOps: 2 }, rngDe(42));
     expect(r).toEqual(d);                                              // mesma semente, mesmo resultado
-    for (const o of d.ops) { expect(o.n).toBe(3); expect(o.vencDe.reduce((a, b) => a + b, 0)).toBe(3); expect(o.pct).toBe(o.vitorias / 3); }
+    for (const o of d.ops) { expect(o.n).toBe(3); expect(o.vencDe.reduce((a, b) => a + b, 0)).toBe(3); expect(o.pct).toBe(o.vitorias / 3); expect(o.nota).toBeGreaterThanOrEqual(0); expect(o.nota).toBeLessThanOrEqual(1); }
   }, 120000);
 
   it('analisarPartida é determinística pela semente e avisa o progresso', () => {
@@ -136,7 +136,7 @@ describe('T09 pedaço 2: Monte Carlo', () => {
 
 // ---------- pedaço 3: classificação ----------
 import { classificar, classeDaPerda, LIMIARES } from './analise-partida';
-const op = (rotulo: string, vit: number, extra: any = {}) => ({ rotulo, humano: false, ia: false, n: 20, vitorias: vit, pct: vit / 20, vidaMedia: 10, rodadaMedia: 8, vencDe: [], ...extra });
+const op = (rotulo: string, vit: number, extra: any = {}) => ({ rotulo, humano: false, ia: false, n: 20, nota: vit / 20, vitorias: vit, pct: vit / 20, vidaMedia: 10, rodadaMedia: 8, vencDe: [], ...extra });
 const dec = (ops: any[]) => ({ n: 0, t: 1, tipo: 'prioridade', ops });
 describe('T09 pedaço 3: classificação', () => {
   it('limiares: melhor / boa / imprecisão / erro / grave', () => {
@@ -149,12 +149,12 @@ describe('T09 pedaço 3: classificação', () => {
   });
   it('a sua foi a melhor', () => {
     const v = classificar(dec([op('Passar', 9, { humano: true }), op('Conjurar Bear', 5, { ia: true })]));
-    expect(v.classe).toBe('melhor'); expect(v.perda).toBe(0); expect(v.motivo).toContain('"Passar" foi a jogada que mais venceu: 45%');
+    expect(v.classe).toBe('melhor'); expect(v.perda).toBe(0); expect(v.motivo).toContain('"Passar" foi a jogada que deixou a melhor posição: nota 45 de 100');
   });
   it('erro grave, com o que a IA jogaria', () => {
     const v = classificar(dec([op('Passar', 2, { humano: true }), op('Conjurar Bear', 8), op('Baixar Forest', 4, { ia: true })]));
     expect(v.classe).toBe('grave'); expect(v.perda).toBe(30); expect(v.melhor.rotulo).toBe('Conjurar Bear');
-    expect(v.motivo).toContain('"Conjurar Bear" venceu 40%'); expect(v.motivo).toContain('30 pontos a menos'); expect(v.motivo).toContain('A IA jogaria "Baixar Forest" (20%)');
+    expect(v.motivo).toContain('"Conjurar Bear" deixava a posição com nota 40 de 100'); expect(v.motivo).toContain('30 pontos a menos'); expect(v.motivo).toContain('A IA jogaria "Baixar Forest" (20)');
   });
   it('imprecisão quando a melhor é a da IA', () => {
     const v = classificar(dec([op('Passar', 10, { humano: true }), op('Conjurar Bear', 11, { ia: true })]));
@@ -165,4 +165,38 @@ describe('T09 pedaço 3: classificação', () => {
     expect(classificar(dec([op('Passar', 0, { humano: true }), op('Conjurar Bear', 0)])).motivo).toContain('você perdeu em todas');
     expect(classificar(dec([op('Passar', 20, { humano: true })])).classe).toBe('inconclusivo');
   });
+});
+
+// ---------- pedaço 3b: horizonte curto e nota da posição ----------
+import { avaliar, forca } from './analise-partida';
+describe('T09 pedaço 3b: nota da posição', () => {
+  const Ds = [deckVerde('Você'), deckVerde('Oponente')];
+  const { esc } = jogaHumano(Ds, 5);
+  const caps = capturar(Ds, 5, esc, CFG);
+  const ultimo = () => M.clonar(caps[caps.length - 1].e);
+
+  it('o clone da análise vem sem registro de lances', () => {
+    for (const c of caps) { expect(c.e.log).toEqual([]); expect(c.e.cfg.log).toBe(false); }
+  }, 120000);
+
+  it('avaliar: fim de jogo vale 0 ou 1; posição igual 0,5; mais vida, mais nota; dano de comandante tira', () => {
+    const e = ultimo();
+    expect(avaliar({ ...e, fim: { vencedor: 0 } }, 0)).toBe(1);
+    expect(avaliar({ ...e, fim: { vencedor: 1 } }, 0)).toBe(0);
+    const morto = ultimo(); morto.jogs[0].saiu = true; expect(avaliar(morto, 0)).toBe(0);
+    const so = ultimo(); so.jogs[1].saiu = true; expect(avaliar(so, 0)).toBe(1);
+    const igual = ultimo(); igual.campo = []; igual.jogs[0].zonas.mao = []; igual.jogs[1].zonas.mao = []; igual.jogs[0].vida = igual.jogs[1].vida = 20;
+    expect(avaliar(igual, 0)).toBeCloseTo(0.5, 9);
+    const n0 = avaliar(e, 0), mais = ultimo(); mais.jogs[0].vida += 10;
+    expect(avaliar(mais, 0)).toBeGreaterThan(n0);
+    const cmd = ultimo(); cmd.jogs[0].danoCmd = { 999: 10 };
+    expect(forca(cmd, 0)).toBeLessThan(forca(e, 0));
+    expect(n0).toBeGreaterThan(0); expect(n0).toBeLessThan(1);
+  }, 120000);
+
+  it('horizonte: depois da opção joga só H rodadas', () => {
+    const c = caps.find(x => x.tipo !== 'ataque')!;
+    const d = analisarDecisao(c, { ...CFG, T: 50 }, { N: 2, maxOps: 2, H: 1 }, rngDe(9));
+    for (const o of d.ops) expect(o.rodadaMedia).toBeLessThanOrEqual(c.rel.rodada + 2);
+  }, 120000);
 });

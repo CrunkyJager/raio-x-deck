@@ -4,6 +4,8 @@
 // e grimório juntos e redistribuídos com as mesmas contagens — nunca a ordem real nem a mão real dos outros); para cada
 // opção, o resto da partida é jogado pelo agente do motor em todos os lugares. As mesmas amostras valem para todas as
 // opções da decisão (números aleatórios comuns): a diferença entre elas é a da escolha, não a da sorte.
+// Pedaço 3b (FARSEER): horizonte curto, como num motor de xadrez — depois da opção joga só H rodadas e dá uma nota à
+// posição (avaliar, 0 a 1). Quem morre ou vence dentro do horizonte vale 0 ou 1 de verdade.
 // O ataque é uma decisão só (T09, FARSEER): o plano do humano × o plano da IA × não atacar.
 import { M } from '../motor/index';
 import { novaSessao } from './arena';
@@ -18,22 +20,27 @@ type Politica = (e: any, p: any) => number | undefined;
 export interface Captura { e: any; k: number; n: number; rel: Relogio; tipo: string; t?: number; seq?: number[] }
 /** uma opção testada: k = resposta forçada na pergunta (null = só a política); pol = cria a política de uma amostra */
 export interface Opcao { rotulo: string; de: 'humano' | 'ia' | 'outra'; k: number | null; pol?: () => Politica; humano?: boolean; ia?: boolean }
-export interface ResultadoOpcao { rotulo: string; humano: boolean; ia: boolean; n: number; vitorias: number; pct: number; vidaMedia: number; rodadaMedia: number; vencDe: number[] }
+export interface ResultadoOpcao { rotulo: string; humano: boolean; ia: boolean; n: number; nota: number; vitorias: number; pct: number; vidaMedia: number; rodadaMedia: number; vencDe: number[] }
 export interface DecisaoAnalisada { n: number; t: number; tipo: string; ops: ResultadoOpcao[] }
-export interface OpcoesAnalise { N?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void }
+export interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void }
 
 // ---------- 1. refazer a partida e guardar cada decisão do humano ----------
+/** cópia para a análise: sem o registro de lances (não serve para jogar e pesa em cada clone) */
+function cloneLeve(e: any) {
+  const log = e.log; e.log = [];
+  try { const c = M.clonar(e); c.cfg = { ...c.cfg, log: false }; return c; } finally { e.log = log; }
+}
 export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura[] {
   const eu = cfg.eu ?? 0, caps: Captura[] = [];
   let atk: Captura | null = null;
   novaSessao(Ds, seed, { ...cfg, humano: { k: eu, esc }, aoHumano: (e: any, p: any, k: number, n: number, rel: Relogio) => {
     if (p.tipo === 'atacar') {
       // a resposta da tela ("ataca com estas neste jogador") vira várias perguntas atacar no mesmo turno: guarda a sequência
-      if (n >= 0) { atk = { e: M.clonar(e), k, n, rel: { ...rel }, tipo: 'ataque', t: e.turno.n, seq: [k] }; caps.push(atk); return; }
+      if (n >= 0) { atk = { e: cloneLeve(e), k, n, rel: { ...rel }, tipo: 'ataque', t: e.turno.n, seq: [k] }; caps.push(atk); return; }
       if (atk && atk.t === e.turno.n) { atk.seq!.push(k); return; }
     }
     if (n < 0) return;                                              // automática (só mana, pilha toda sua): não é escolha
-    caps.push({ e: M.clonar(e), k, n, rel: { ...rel }, tipo: p.tipo });
+    caps.push({ e: cloneLeve(e), k, n, rel: { ...rel }, tipo: p.tipo });
   } }).rodar();
   return caps;
 }
@@ -91,11 +98,44 @@ export function opcoesDe(c: Captura, eu: number, maxOps: number): Opcao[] {
   return ks.map(k => ({ rotulo: rotuloOp(e, p.ops[k]), de: k === c.k ? 'humano' : k === ia ? 'ia' : 'outra', k, humano: k === c.k, ia: k === ia }));
 }
 
-// ---------- 4. Monte Carlo ----------
+// ---------- 4. a nota da posição ----------
+/** pesos da nota (pontos de "força"; a vida conta 1 por ponto). Próprios da Mesa: os pesos da análise do deck
+ *  (src/analise/efeitos.ts) pedem a Analise inteira, e aqui só há o estado da partida. */
+export const PESOS = { vida: 1, criatura: 1.5, evasao: 2, permanente: 1.5, mao: 2, terreno: 2, terrenosMax: 10, comandante: 6, danoCmd: 1.5, veneno: 3 } as const;
+const EVASAO = ['voar', 'atropelar', 'ameaca'];
+/** a força de um jogador vivo: vida, mesa, mão, terrenos, comandante na mesa; menos o dano de comandante e veneno */
+export function forca(e: any, j: number): number {
+  const J = e.jogs[j];
+  let f = Math.max(0, J.vida) * PESOS.vida + J.zonas.mao.length * PESOS.mao, terrenos = 0;
+  for (const id of e.campo) {
+    const o = e.objs[id]; if (!o || o.ctrl !== j) continue;
+    if (M.temTipo(e, o, 'Land')) { terrenos++; continue; }
+    if (M.temTipo(e, o, 'Creature')) {
+      f += (Math.max(0, M.poder(e, o)) + Math.max(0, M.resistencia(e, o)) / 2) * PESOS.criatura;
+      if (EVASAO.some(k => M.temKw(e, o, k))) f += PESOS.evasao;
+    } else f += Math.max(1, M.dadoDe(e, o).vm || 0) * PESOS.permanente;
+    if (o.cmd) f += PESOS.comandante;
+  }
+  f += Math.min(terrenos, PESOS.terrenosMax) * PESOS.terreno;
+  f -= Math.max(0, ...Object.values<number>(J.danoCmd || {})) * PESOS.danoCmd + (J.veneno || 0) * PESOS.veneno;
+  return Math.max(0, f);
+}
+/** a nota da posição para o lugar eu, de 0 a 1: a minha força contra a média dos oponentes vivos (0,5 = parelho).
+ *  Fim de jogo vale de verdade: venceu 1, saiu 0. */
+export function avaliar(e: any, eu: number): number {
+  if (e.fim && e.fim.vencedor != null) return e.fim.vencedor === eu ? 1 : 0;
+  if (e.jogs[eu].saiu) return 0;
+  const ops = e.jogs.filter((J: any) => J.i !== eu && !J.saiu);
+  if (!ops.length) return 1;
+  const minha = forca(e, eu), deles = ops.reduce((s: number, J: any) => s + forca(e, J.i), 0) / ops.length;
+  return minha + deles > 0 ? minha / (minha + deles) : 0.5;
+}
+
+// ---------- 5. Monte Carlo ----------
 export function analisarDecisao(c: Captura, cfg: any, opt: OpcoesAnalise, rnd: () => number): DecisaoAnalisada {
-  const eu = cfg.eu ?? 0, N = opt.N ?? 20, T = cfg.T || 20, n = c.e.jogs.length;
+  const eu = cfg.eu ?? 0, N = opt.N ?? 20, T = cfg.T || 20, n = c.e.jogs.length, H = opt.H ?? 2;
   const ops = opcoesDe(c, eu, opt.maxOps ?? 6), ag: Agente = M.agenteBasico();
-  const est = ops.map(() => ({ vit: 0, vida: 0, rod: 0, vencDe: new Array(n + 1).fill(0) }));   // vencDe[n] = ninguém
+  const est = ops.map(() => ({ nota: 0, vit: 0, vida: 0, rod: 0, vencDe: new Array(n + 1).fill(0) }));   // vencDe[n] = ninguém (ou não acabou)
   for (let a = 0; a < N; a++) {
     const base = determinizar(M.clonar(c.e), eu, (rnd() * 4294967296) >>> 0);
     ops.forEach((o, x) => {
@@ -103,14 +143,15 @@ export function analisarDecisao(c: Captura, cfg: any, opt: OpcoesAnalise, rnd: (
       if (o.k != null) M.responder(e, o.k);
       const pol = o.pol ? o.pol() : null;
       const agente: Agente = pol ? (e2, p2) => { const k = pol(e2, p2); return k !== undefined ? k : ag(e2, p2); } : ag;
-      const r = jogarAteOFim(e, agente, T, { ...c.rel });
-      const s = est[x];
-      if (r.venc === eu) s.vit++;
-      s.vencDe[r.venc >= 0 ? r.venc : n]++;
+      const r = jogarAteOFim(e, agente, Math.min(T, c.rel.rodada + H), { ...c.rel });
+      const s = est[x], acabou = !!(e.fim && e.fim.vencedor != null);
+      if (acabou && r.venc === eu) s.vit++;
+      s.vencDe[acabou && r.venc >= 0 ? r.venc : n]++;
+      s.nota += avaliar(e, eu);
       s.vida += e.jogs[eu].saiu ? 0 : e.jogs[eu].vida; s.rod += r.rodada;
     });
   }
-  return { n: c.n, t: c.rel.rodada, tipo: c.tipo, ops: ops.map((o, x) => ({ rotulo: o.rotulo, humano: !!o.humano, ia: !!o.ia, n: N, vitorias: est[x].vit, pct: est[x].vit / N, vidaMedia: est[x].vida / N, rodadaMedia: est[x].rod / N, vencDe: est[x].vencDe })) };
+  return { n: c.n, t: c.rel.rodada, tipo: c.tipo, ops: ops.map((o, x) => ({ rotulo: o.rotulo, humano: !!o.humano, ia: !!o.ia, n: N, nota: est[x].nota / N, vitorias: est[x].vit, pct: est[x].vit / N, vidaMedia: est[x].vida / N, rodadaMedia: est[x].rod / N, vencDe: est[x].vencDe })) };
 }
 
 /** a partida inteira: uma DecisaoAnalisada por resposta do humano (o ataque conta uma vez) */
@@ -122,15 +163,15 @@ export function analisarPartida(Ds: any[], seed: number, esc: any[], cfg: any, o
   return fora;
 }
 
-// ---------- 5. classificação (como no xadrez) e o motivo em português ----------
-/** quanto a sua opção ficou abaixo da melhor, em pontos percentuais de vitória: até cada limiar, a classe dele.
+// ---------- 6. classificação (como no xadrez) e o motivo em português ----------
+/** quanto a nota da sua opção ficou abaixo da melhor, em pontos (nota de 0 a 100): até cada limiar, a classe dele.
  *  Os limiares estão só aqui (T09, FARSEER): boa < 3, imprecisão 3–8, erro 8–15, grave > 15. */
 export const LIMIARES = { boa: 3, imprecisao: 8, erro: 15 } as const;
 export type Classe = 'melhor' | 'boa' | 'imprecisao' | 'erro' | 'grave' | 'inconclusivo';
 export const NOME_CLASSE: Record<Classe, string> = { melhor: 'Melhor jogada', boa: 'Boa', imprecisao: 'Imprecisão', erro: 'Erro', grave: 'Erro grave', inconclusivo: 'Inconclusivo' };
 export interface Veredito { classe: Classe; perda: number; melhor: ResultadoOpcao; sua: ResultadoOpcao; motivo: string }
 
-const pctTxt = (o: ResultadoOpcao) => `${Math.round(o.pct * 100)}%`;
+const notaTxt = (o: ResultadoOpcao) => String(Math.round(o.nota * 100));
 /** a classe de uma perda em pp (perda ≤ 0: a sua foi a melhor) */
 export function classeDaPerda(perda: number): Classe {
   if (perda <= 0) return 'melhor';
@@ -140,21 +181,21 @@ export function classeDaPerda(perda: number): Classe {
   return 'grave';
 }
 
-/** o veredito de uma decisão: compara a sua opção com a que mais venceu (empate em vitórias: a vida média desempata) */
+/** o veredito de uma decisão: compara a nota média da sua opção com a da melhor (empate: a vida média desempata) */
 export function classificar(d: DecisaoAnalisada): Veredito {
   const sua = d.ops.find(o => o.humano) || d.ops[0];
-  const melhor = d.ops.reduce((a, b) => (b.pct > a.pct || (b.pct === a.pct && b.vidaMedia > a.vidaMedia + 1e-9) ? b : a), sua);
+  const melhor = d.ops.reduce((a, b) => (b.nota > a.nota || (b.nota === a.nota && b.vidaMedia > a.vidaMedia + 1e-9) ? b : a), sua);
   const N = sua.n, ia = d.ops.find(o => o.ia && !o.humano);
   if (d.ops.length < 2) return { classe: 'inconclusivo', perda: 0, melhor, sua, motivo: 'Só havia uma jogada que contava aqui.' };
-  if (d.ops.every(o => o.vitorias === sua.vitorias)) {
-    const tudo = sua.vitorias === N ? 'você venceu em todas' : sua.vitorias === 0 ? 'você perdeu em todas' : `todas venceram ${pctTxt(sua)}`;
-    return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Nenhuma opção mudou o resultado nas ${N} partidas simuladas (${tudo}).` };
+  if (d.ops.every(o => o.nota === sua.nota)) {
+    const tudo = sua.nota === 1 ? 'você venceu em todas' : sua.nota === 0 ? 'você perdeu em todas' : `nota ${notaTxt(sua)} em todas`;
+    return { classe: 'inconclusivo', perda: 0, melhor: sua, sua, motivo: `Nenhuma opção mudou a posição nas ${N} simulações (${tudo}).` };
   }
-  const perda = Math.round((melhor.pct - sua.pct) * 1000) / 10, classe = classeDaPerda(perda);
+  const perda = Math.round((melhor.nota - sua.nota) * 1000) / 10, classe = classeDaPerda(perda);
   let motivo: string;
-  if (classe === 'melhor') motivo = `"${sua.rotulo}" foi a jogada que mais venceu: ${pctTxt(sua)} das ${N} partidas simuladas.`;
-  else motivo = `"${melhor.rotulo}" venceu ${pctTxt(melhor)} das partidas simuladas; "${sua.rotulo}", ${pctTxt(sua)} (${perda.toLocaleString('pt-BR')} pontos a menos).`;
-  if (ia && ia !== melhor && classe !== 'melhor') motivo += ` A IA jogaria "${ia.rotulo}" (${pctTxt(ia)}).`;
+  if (classe === 'melhor') motivo = `"${sua.rotulo}" foi a jogada que deixou a melhor posição: nota ${notaTxt(sua)} de 100 (média de ${N} simulações).`;
+  else motivo = `"${melhor.rotulo}" deixava a posição com nota ${notaTxt(melhor)} de 100; "${sua.rotulo}", ${notaTxt(sua)} (${perda.toLocaleString('pt-BR')} pontos a menos).`;
+  if (ia && ia !== melhor && classe !== 'melhor') motivo += ` A IA jogaria "${ia.rotulo}" (${notaTxt(ia)}).`;
   else if (ia && ia === melhor && classe !== 'melhor') motivo += ' É o que a IA jogaria.';
   return { classe, perda: Math.max(0, perda), melhor, sua, motivo };
 }
