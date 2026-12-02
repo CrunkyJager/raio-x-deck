@@ -15,6 +15,11 @@
    "espera": "ele mói 15"
   },
   {
+   "carta": "Riverchurn Monument",
+   "situacao": "{1},{T} mirando dois oponentes",
+   "espera": "cada um mói 2"
+  },
+  {
    "carta": "Dalkovan Encampment",
    "situacao": "ativada no principal 1, depois ataca",
    "espera": "dois Guerreiros 1/1 virados e atacando, sacrificados no final"
@@ -28,6 +33,11 @@
    "carta": "Worldwalker Helm",
    "situacao": "você cria um Tesouro",
    "espera": "cria também um Mapa"
+  },
+  {
+   "carta": "Worldwalker Helm",
+   "situacao": "{1}{U},{T} mirando um Tesouro seu",
+   "espera": "cria uma cópia do Tesouro e, pelo próprio Helm, um Mapa a mais"
   },
   {
    "carta": "Teferi, Temporal Pilgrim",
