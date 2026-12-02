@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-56",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 56",
+ "casos": [
+  {
+   "carta": "Kozilek, the Great Distortion",
+   "situacao": "conjura com 2 cartas na mão",
+   "espera": "compra 5 (até 7)"
+  },
+  {
+   "carta": "Maddening Cacophony",
+   "situacao": "com chute; oponente com 41 cartas no grimório",
+   "espera": "ele moe 21 (sem chute, 8)"
+  },
+  {
+   "carta": "Unmarked Grave",
+   "situacao": "grimório com criatura não-lendária",
+   "espera": "vai para o cemitério; embaralha"
+  },
+  {
+   "carta": "Smuggler's Share",
+   "situacao": "oponente comprou 2 e baixou 2 terrenos no turno",
+   "espera": "na etapa final você compra 1 e cria 1 Tesouro"
+  },
+  {
+   "carta": "Springleaf Parade",
+   "situacao": "X=3",
+   "espera": "3 Metamorfos 1/1; fichas de criatura viram para mana de qualquer cor"
+  },
+  {
+   "carta": "Orim's Chant",
+   "situacao": "com chute, mira oponente",
+   "espera": "ele não conjura e nenhuma criatura ataca no turno"
+  },
+  {
+   "carta": "Thousand-Year Storm",
+   "situacao": "3ª instantânea no turno",
+   "espera": "2 cópias"
+  },
+  {
+   "carta": "Void Winnower",
+   "situacao": "no campo",
+   "espera": "corpo 11/9 (as restrições de vm par ficam na falta)"
+  },
+  {
+   "carta": "Drown in the Loch",
+   "situacao": "oponente com 4 cartas no cemitério conjura mágica de vm 3",
+   "espera": "anula"
+  },
+  {
+   "carta": "Prismatic Lens",
+   "situacao": "virar",
+   "espera": "{C}; ou {1},{T}: mana de qualquer cor"
+  }
+ ]
+}
