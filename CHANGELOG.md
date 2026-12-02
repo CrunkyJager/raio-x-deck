@@ -11,6 +11,12 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Pedaço 13: main v0.120.0 trazida (conflito só no CHANGELOG; o permanentes.ts juntou sozinho; o `F` novo do combate.ts ganhou tipo). Com a main o TS7 foi a 2.269; pilha/escolher.ts, pilha/conjurar.ts e estado/zonas.ts fechados → 2.118. Só o estado/zonas.ts entra no tsconfig.fechados.json: escolher e conjurar importam pilha/alvos, custos, opcoes, pagar e permissoes, ainda abertos (entram quando esses fecharem). Estado ganhou `efTemp?: EfTemp[]` e `volta?: Volta[]` (Volta em tipos.ts). No conjurar.ts, kwsDe(e, o) (as palavras-chave do dado atual) e o tipo Teste (e, j, o, face?) encurtam as linhas; saiu o import de Perguntar, que não era usado. Linhas no teto da trava de tamanho (escolher 154/14, conjurar 312/18, zonas 291/29), sem mudar o que fazem. Testes: check 0 · Vitest 900/1 pulado · partida Stangg 200 5 igual à base nova da v0.120.0 (2,0/40,5/18,5/39,0, turno 10,1, erros 0).
 - Próximo (pedaço 14): pilha/custos.ts, turno.ts, pilha.ts.
 
+## v0.122.0 — 02/12/2026 · T65 lotes 70–72
+Testes: Vitest 900/1 · check 0 erros · partida Stangg 200 5 igual à v0.121.0 (2,0/40,5/18,5/39,0, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
+- Lote 70: no banco 10 · joga 2. Lote 71: 10 · 8. Lote 72: 10 · 9 (Final Showdown: 2º modo escolhe sem mirar). **T65 até aqui: no banco 720 · motor joga 516.**
+- Snapshot do Nekusar (analise.test.ts): a troca do Seizan passa a ser Hagra Mauling, que agora tem ficha no banco.
+- Pedidos ao motor e ao esquema em banco/pedidos-esquema.md (Super State, Liliana of the Dark Realms, Karn the Great Creator, Aura of Silence; shadow, Paradigm, "can't be countered", dobrar marcadores…).
+
 ## v0.121.0 — 02/12/2026 · T62 pedaços 9–13 (tipos do motor) e T65 lotes 67–69
 Testes: tsc 0 erros · Vitest 900/1 · partida Stangg 200 5 igual à v0.120.0 (2,0/40,5/18,5/39,0, turno 10,1, erros 0) · 20 partidas por lote: 0 erros.
 - T62 (só tipos, sem mudar comportamento): pedaços 9–13 dão tipo a agentes, combate, efeitos, mana, fx/permanentes, estado/base e zonas, dados, filtros, gatilhos, pilha/escolher e pilha/conjurar. Erros de tipo implícito (TS7) 3.134 → 2.118.
