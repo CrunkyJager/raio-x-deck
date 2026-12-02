@@ -569,3 +569,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Not Dead After All | "create a Wicked Role token attached to it" | ficha predefinida `Wicked Role` (Papel; 303.7) com `anexadaA` | |
 | Elesh Norn, Mother of Machines | "Permanents entering don't cause abilities of permanents your opponents control to trigger" | est `naoDisparaGatilho` com `evs: ['entra']` e `afeta` as permanentes dos oponentes (Torpor Orb, Hushbringer) | |
 | Great Train Heist | "Whenever a creature you control deals combat damage to that player this turn" | gat dano com `jog: 'alvoJogador'` (o jogador alvo da mágica) no efeitoTemporario | |
+| Glasspool Mimic, Mirrormade (BUG) | clone copiando permanente com gatilho | MOTOR (bug, não esquema): em gatilhos.ts `mudado = dgat !== ((F.ficha || dadoFace(carta(F.n))).gat || dgat)` dá falso quando a carta original não tem `gat`; o pendente vai sem `g` e `M.gatilhoDe` quebra (`Cannot read properties of undefined (reading '0')`). Usar também `F.clone` (como na linha 287). Repro: deck do lote 37, semente 3 | |
+| Plumb the Forbidden | "you may sacrifice one or more creatures. When you do, copy this spell for each creature sacrificed" | custoAd sacrificar `qtd: 'X'` opcional + gat conjura copiarMagica `qtd: {conta de: sacrificadas}` | |
+| Nezahal, Primal Tide | "This spell can't be countered." | `naoAnulavel` (Toski, Abrupt Decay, Last March) | |
+| Glasspool Mimic | "except it's a Shapeshifter Rogue in addition to its other types" | MOTOR: clone na subst aceitar `sub` (o mesmo da Mockingbird) | |
