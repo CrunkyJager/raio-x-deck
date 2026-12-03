@@ -618,6 +618,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 170: revelar o topo e comprar se for terreno ou dupla face (Invasion of Pyrulea); conceder kw a 'permanentes transformadas' (Gargantuan Slabhorn); pular o próximo turno (Chronatog Totem); ganhar controle de todas as criaturas até o fim do turno (Rowan −9); sair de fase até o fim do seu próximo turno (Teferi, Timeless Voyager −8)
 - T65 lote 169: dano de combate como se não bloqueada (Garruk, Savage Herald −7); conceder habilidade ativada de ganhar controle a um subtipo (Sorin, Vampire Lord −8); 'pode escolher não desvirar' (Icatian Store)
 - T65 lote 168: fx/est 'perde todas as habilidades' (semHabil no modificar: Primordial Plasm); prevenir o dano de uma fonte à escolha (Prahv); gatilho 'morre uma criatura ferida pela equipada neste turno' (Unscythe); 'pode escolher não desvirar' (Hollow Trees)
 - T65 lote 167: modificar com dura proximoTurnoSeu (naoPodeAtacar/naoPodeBloquear até o seu próximo turno) e est continuo que vira criatura 7/7 com pBase/rBase pela lealdade (Grand Master of Flowers); contagem do turno 'permanente foi do campo ao cemitério' (Ashen Reaper)

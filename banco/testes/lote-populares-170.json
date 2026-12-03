@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-170",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 170",
+ "casos": [
+  {
+   "carta": "Keldon Necropolis",
+   "situacao": "{4}{R},{T}, sacrificar criatura",
+   "espera": "2 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Mercadian Bazaar",
+   "situacao": "{T} com 3 marcadores",
+   "espera": "{R}{R}{R}"
+  },
+  {
+   "carta": "Jiang Yanggu",
+   "situacao": "−1 sem Mowu",
+   "espera": "cria Mowu 3/3 lendária"
+  },
+  {
+   "carta": "Invasion of Xerex",
+   "situacao": "entra",
+   "espera": "devolve até uma criatura à mão do dono"
+  },
+  {
+   "carta": "Temur Monument",
+   "situacao": "{3}{G}{U}{R},{T}, sacrificar",
+   "espera": "ficha Elefante 5/5"
+  }
+ ]
+}
