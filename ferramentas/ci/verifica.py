@@ -37,6 +37,12 @@ else:
         if dif: avisos.append(f'partida {k}: {a} (base {b})')
     linhas.append(f"| partida erros | {err} | 0 | {'✔' if err == 0 else '✘'} |")
     if err: falhas.append(f'partida.mjs com {err} erros:\n' + out[-1500:])
+    # T23: velocidade (partidas de 4 por segundo, 1 núcleo, modo leve). Meta do roadmap ≥ 10/s; por enquanto só avisa.
+    ms = re.search(r'(\d+) ms', l)
+    if ms:
+        vel = 200 / (int(ms.group(1)) / 1000)
+        linhas.append(f"| partidas/s (1 núcleo) | {vel:.2f} | meta 10 | {'✔' if vel >= 10 else '⚠'} |")
+        if vel < 10: avisos.append(f'velocidade {vel:.2f} partidas/s (meta T23: 10)')
 
 # 2b) modo jogável (T08 → T49 no motor novo): um "humano robô" responde todas as perguntas, a partida chega ao fim
 # e refeita do zero com as mesmas respostas dá o mesmo jogo; e o X1 (T47) não dessincroniza

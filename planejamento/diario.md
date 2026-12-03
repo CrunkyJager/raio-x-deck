@@ -153,3 +153,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 03/12 ~18h55: v0.169.0 — visual novo da Mesa (Raio-X × Grimório Arena), BONESINGER ramo mesa-visual.
 - 03/12 ~19h20: v0.170.0 — IA com teto por tamanho de mesa (2 sementes que explodiam), SPIRITSEER ramo ia-explode. Libera o pedaço 6 da T21.
 - 03/12 ~19h45: v0.171.0 — T65 motor (Abzan/Tibalt/Grand Master/convergir/Starlit/Battery/Cerco), SPIRITSEER ramo t65-motor. Testes = base. T21 pedaço 6 mandado ao BONESINGER.
+- 03/12 ~20h20: v0.172.0 — T23 começa (FARSEER): fuzz no banco próprio roda no CI; velocidade 1,46 partidas/s (meta 10). T22 já estava feita pela T49 (Worker com as 7 mensagens no motor novo, motor velho fora).
