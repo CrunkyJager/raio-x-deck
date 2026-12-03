@@ -37,13 +37,19 @@ try {
   };
   const t0 = Date.now();
   if (modo === 'cabeca' || modo === 'tudo') {
-    const base = []; for (let g = 0; g < N; g++) base.push(jogar(decks, seed * 1000 + g, decks.map(() => 'basico')));
+    // intercalado (a do básico e as 4 da IA de cada semente, em seguida): com outros processos na máquina, a carga pesa
+    // igual nos dois lados do R4 (rodar todas do básico antes mudava a razão de uma rodada para outra)
+    const base = [], jogo = decks.map(() => []);
+    for (let g = 0; g < N; g++) {
+      base.push(jogar(decks, seed * 1000 + g, decks.map(() => 'basico')));
+      decks.forEach((_, d) => jogo[d].push(jogar(decks, seed * 1000 + g, decks.map((_, j) => (j === d ? 'ia' : 'basico')))));
+    }
     console.log(`R1 cabeça a cabeça (N=${N}, semente ${seed})`);
     const deltas = [];
     decks.forEach((_, d) => {
-      const ag = decks.map((_, j) => (j === d ? 'ia' : 'basico')), dif = []; let mudou = 0, vIA = 0, vB = 0;
+      const dif = []; let mudou = 0, vIA = 0, vB = 0;
       for (let g = 0; g < N; g++) {
-        const v = jogar(decks, seed * 1000 + g, ag);
+        const v = jogo[d][g];
         if (v !== base[g]) mudou++;
         vIA += v === d; vB += base[g] === d; dif.push((v === d) - (base[g] === d));
       }

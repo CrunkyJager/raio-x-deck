@@ -11,6 +11,10 @@ export function rotuloOp(e: any, op: any): string {
   if (op.a === 'passar') return 'Passar';
   if (op.a === 'pronto') return 'Pronto';
   if (op.a === 'sim') return 'Sim'; if (op.a === 'nao') return 'Não';
+  const nomeDe = (id: number) => e.objs[id]?.n ?? '?', quem = jog ? jog.nome : op.o !== undefined ? nomeDe(op.o) : '';
+  if (op.a === 'atacar') return `Atacar ${quem} com ${ob ? ob.n : '?'}`;
+  if (op.a === 'todos') return `Atacar ${quem} com todas`;
+  if (op.a === 'bloquear') return `Bloquear ${nomeDe(op.atk)} com ${ob ? ob.n : '?'}`;
   if (VERBO[op.a]) return `${VERBO[op.a]} ${ob ? ob.n : ''}`.trim();
   const alvo = jog ? jog.nome : op.o !== undefined && e.objs[op.o] ? e.objs[op.o].n : '';
   return [op.a, ob ? ob.n : '', alvo ? '→ ' + alvo : '', op.v !== undefined && typeof op.v !== 'object' ? String(op.v) : ''].filter(Boolean).join(' ');

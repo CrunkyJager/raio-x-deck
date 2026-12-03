@@ -17,22 +17,26 @@ export const MAX_OPS = 8, MAX_PASSOS = 400;
  *  "melhora" a nota vira laço sem fim; o básico tem o freio dele, 30, em agentes.ts) */
 export const MAX_ATV = 10;
 
+/** os passos do combate (506.1): no combate o passo à frente para quando ele acaba (soCombate) */
+const PASSOS_COMBATE = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']);
 /** responde k num clone e joga com o básico até o fim do turno (o mesmo horizonte para toda opção: parar quando a vez
  *  volta deixava a última mágica do turno pagar a compra do oponente, que vem junto quando o turno passa sozinho) */
-export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente): number {
+export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, soCombate = false): number {
   const c = clonarLeve(e), t = c.turno.n;
   try {
     M.responder(c, k);
     for (let n = 0; c.perg && !c.fim && n < MAX_PASSOS; n++) {
-      if (c.turno.n !== t) break;
+      if (c.turno.n !== t || (soCombate && !PASSOS_COMBATE.has(c.turno.passo))) break;
       M.responder(c, basico(c, c.perg));
     }
   } catch { return -Infinity; }
   return avaliarIA(c, p.j);
 }
 
-/** quantas decisões já foram ao Monte Carlo no turno t (uma por agente: fica na closure de agente.ts) */
-export type MemoMC = { t: number; n: number };
+/** quantas decisões já foram ao Monte Carlo no turno t e quantas olhadas já foram feitas (uma por agente: closure de agente.ts) */
+export type MemoMC = { t: number; n: number; olh?: { t: number; n: number } };
+/** olhadas à frente (uma por opção) por turno; acabou o orçamento, decide o básico. Limita o custo (R4 ≤ ×3) */
+export const OLHADAS_TURNO = 12;
 
 /** ação no próprio turno, na fase principal, com mais de uma opção de verdade. Passo à frente em cada opção; se as duas
  *  melhores ficam a menos de PERTO e a decisão é grande (montecarlo.ts), o Monte Carlo desempata (até MAX_MC_TURNO) */
@@ -42,8 +46,11 @@ export function decidirAcao(e: Estado, p: Pergunta, basico: Agente, memo?: MemoM
   const atvs = e.turno.atvs || {};
   // "Passar" quando o básico quer agir não entra: até o fim do turno o básico faria a mesma jogada depois (empate), e
   // o horizonte não vê o turno dos outros, onde segurar a carta poderia valer
-  const kbPassa = (p.ops[kb] as any)?.a === 'passar';
+  // Terreno do básico: só outros terrenos (a mágica que viria antes volta como escolha logo depois, com o terreno já na
+  // mesa). Pular terreno contra terreno de vez custou 6 pontos no R1 N=20
+  const kbPassa = (p.ops[kb] as any)?.a === 'passar', kbTerreno = (p.ops[kb] as any)?.a === 'terreno';
   const cands = p.ops.map((op: any, i: number) => ({ op, i })).filter(({ op }) => op.a !== 'mana' && (kbPassa || op.a !== 'passar')
+    && (!kbTerreno || op.a === 'terreno')
     && !(op.a === 'ativar' && (atvs[p.j + ':' + e.objs[op.id]?.n] || 0) >= MAX_ATV));
   if (cands.length < 2) return kb;
   // cópias da mesma carta (quatro Forest na mão) dão o mesmo futuro: olha uma só (a do básico, se for uma delas)
@@ -53,8 +60,22 @@ export function decidirAcao(e: Estado, p: Pergunta, basico: Agente, memo?: MemoM
   const unicas = cands.map(x => x.i).filter((i: number) => {
     const c = chave(i); if (i === kb || vistas.has(c)) return false; vistas.add(c); return true; });
   if (!unicas.length) return kb;
-  const lista = [kb, ...unicas].slice(0, MAX_OPS);
-  const notas = lista.map(i => olharAFrente(e, p, i, basico) + (i === kb ? MARGEM : 0));
+  return escolherOlhando(e, p, basico, kb, [kb, ...unicas], memo);
+}
+
+/** passo à frente em cada opção de lista (kb, a do básico, primeiro; no máximo MAX_OPS); se as duas melhores ficam a menos
+ *  de PERTO e a decisão é grande, o Monte Carlo desempata. Serve à ação (acima) e ao combate (combate.ts) */
+export function escolherOlhando(e: Estado, p: Pergunta, basico: Agente, kb: number, todas: number[], memo?: MemoMC): number {
+  const soCombate = p.tipo === 'atacar' || p.tipo === 'bloquear';
+  let lista = todas.slice(0, MAX_OPS);
+  if (memo) {
+    const o = memo.olh || (memo.olh = { t: -1, n: 0 });
+    if (o.t !== e.turno.n) { o.t = e.turno.n; o.n = 0; }
+    lista = lista.slice(0, OLHADAS_TURNO - o.n);
+    if (lista.length < 2) return kb;
+    o.n += lista.length;
+  }
+  const notas = lista.map(i => olharAFrente(e, p, i, basico, soCombate) + (i === kb ? MARGEM : 0));
   const ord = lista.map((k, x) => ({ k, v: notas[x] })).sort((a, b) => b.v - a.v);
   // empate exato (sem a MARGEM) = o mesmo futuro (o básico joga a outra depois): não vale o Monte Carlo
   const empate = ord.length >= 2 && Math.abs(semMargem(ord, kb)[0].v - semMargem(ord, kb)[1].v) < 1e-9;
