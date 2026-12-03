@@ -49,4 +49,14 @@ describe('IA que joga (T21)', () => {
     expect(ditos.filter(t => /^"Passar" em vez de "Conjurar/.test(t))).toEqual([]);
     if (process.env.VER_MOTIVOS) require("node:fs").writeFileSync(process.env.VER_MOTIVOS, [...new Set(ditos)].slice(0, 40).join('\n'));
   }, 120000);
+  it('a Mesa mostra o que a IA pensa (lance ❝ "pensa", 5.3) e a partida não muda', () => {
+    const Ds = [deck('A'), deck('B')], cfg = { T: 4, agentes: ['ia', 'basico'] };
+    const r: any = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, cfg), sem: any = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, { T: 4 });
+    const pensa = r.log.filter((l: any) => l.tp === 'pensa');
+    expect(pensa.length).toBeGreaterThan(0);
+    for (const l of pensa) { expect(l.k).toBe(0); expect(l.txt).toMatch(/^.+ \(IA\): "/); }
+    expect(sem.log.some((l: any) => l.tp === 'pensa')).toBe(false);
+    const leve = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, { ...cfg, leve: true }), curto = (x: any) => [x.venc, x.turno, x.P.map((P: any) => P.vida)];
+    expect(curto(leve)).toEqual(curto(r));   // narrar (com o ouvinte) não muda a partida da IA
+  }, 120000);
 });

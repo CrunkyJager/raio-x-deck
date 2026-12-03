@@ -189,6 +189,7 @@ export function criarNarrador(s: Sessao) {
         diz(j, 'ataque', txt, -1, alvos.find(x => x >= 0) ?? -1); return;
       }
       case 'bloqueia:': despeja(); diz(j, 'bloqueio', txt); return;
+      case 'pensa:': despeja(); diz(j, 'pensa', `${nomeJ(j)} (IA): ${a2}`); return;   // T21: o motivo da IA (ia/motivo.ts)
       case 'sai do jogo:': despeja(); diz(j, 'morte', `${nomeJ(j)} sai do jogo (${a2})`); return;
       case 'põe no campo': if (!s.resolvendo) despeja(); return;           // terreno jogado ou permanente que resolveu
       default:

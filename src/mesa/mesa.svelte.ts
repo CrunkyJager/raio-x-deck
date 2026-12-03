@@ -20,7 +20,7 @@ const store = {
 };
 
 // ---------- preferências (localStorage 'raiox:*', as mesmas chaves de antes) ----------
-const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique' };
+const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique', vivoIA: '0' };
 export type Pref = typeof PREF_PAD;
 const carregaPref = (): Pref => Object.fromEntries(Object.entries(PREF_PAD).map(([k, d]) => [k, store.get(k, d)])) as Pref;
 
@@ -228,10 +228,10 @@ function addAmigo(nome: string, lista: string): string {
 }
 
 // ---------- Mesa ao vivo: registro, pausa, imagens ----------
-export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★' };
-export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo' };
+export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★', pensa: '❝' };
+export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo', pensa: 'A IA pensa' };
 // T22 parte 2 (Felipe 25/11): filtro do registro por tipo (vários juntos; nenhum = todos) e pausa opcional em gatilho/efeito
-export const REG: [string, string][] = [['gatilho', '⚡ gatilho'], ['efeito', '✧ efeito'], ['camada', '▲ camada'], ['habil', '⚙ habilidade']];
+export const REG: [string, string][] = [['gatilho', '⚡ gatilho'], ['efeito', '✧ efeito'], ['camada', '▲ camada'], ['habil', '⚙ habilidade'], ['pensa', '❝ IA pensa']];
 const PARA_EM = new Set(['gatilho', 'efeito']);
 export const regFiltro = () => { const f = S.P.vivoReg; return Array.isArray(f) ? f.filter(t => REG.some(r => r[0] === t)) : []; };
 export const regMostra = (tp: string) => { const f = regFiltro(); return !f.length || f.includes(tp); };
@@ -317,7 +317,9 @@ async function jogaPartida() {
     const seed = (Math.random() * 4294967296) >>> 0;
     const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
     const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
-    const jogo = roda('partida', { Dv, Ops, seed, T: 20, vida: +S.P.vivoVida, nomes });
+    // T21: 'IA nova' joga o seu deck (lugar 0) e diz o que pensa no registro; os oponentes seguem no básico
+    const agentes = S.P.vivoIA === '1' ? ['ia'] : undefined;
+    const jogo = roda('partida', { Dv, Ops, seed, T: 20, vida: +S.P.vivoVida, nomes, agentes });
     S.goTxt = 'Buscando as cartas…';
     const imgs = buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome)));
     const J = await jogo; J.Ms = comLacs(Ms, J.lacs); J.cmdNome = cmdNomes([Dv, ...Ops], Ms);
@@ -501,6 +503,7 @@ export function acao(a: Acao): string | void {
     // Mesa ao vivo: painel
     case 'vivoFmt': pref('vivoFmt', k); pref('vivoOps', null); S.goTxt = null; return;
     case 'vivoVida': pref('vivoVida', +k); return;
+    case 'vivoIA': pref('vivoIA', k === '1' ? '1' : '0'); return;
     case 'vivoOp': { const ids = vivoSel().slice(); ids[k.j] = k.id; pref('vivoOps', ids); return; }
     case 'vivoTrocas': pref('vivoTrocas', k); return;
     case 'sortear': { const nO = S.P.vivoFmt === '1' ? 1 : 3; const ids = listaOps().map(o => o.id).filter(id => id !== 'ex:' + meuCmd()); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } pref('vivoOps', ids.slice(0, nO)); return; }
