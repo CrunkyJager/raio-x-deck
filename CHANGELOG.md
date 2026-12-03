@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.162.0 — 03/12/2026 · T65 lotes 171–173
+T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1677 no banco / 1157 que o motor joga (lotes 171: 10/7, 172: 10/9, 173: 10/6). Testes: Vitest 995/1 · lacunas 3643 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.161.0 — 03/12/2026 · T65 lotes 168–170
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1647 no banco / 1135 que o motor joga (lotes 168: 10/5, 169: 10/7, 170: 10/5). Faltas de motor anotadas em `planejamento/t65-fila.md` (Cerco das Invasions segue o maior grupo). Testes: Vitest 995/1 · lacunas 3613 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
