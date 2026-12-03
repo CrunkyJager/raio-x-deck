@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-145",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 145",
+ "casos": [
+  {
+   "carta": "Synthesizer Labship",
+   "situacao": "2 marcadores, início do seu combate",
+   "espera": "outro artefato vira 2/2 voador"
+  },
+  {
+   "carta": "Invasion of Arcavios",
+   "situacao": "Invocation of the Founders, conjura instantânea da mão",
+   "espera": "pode copiá-la"
+  },
+  {
+   "carta": "Guidelight Pathmaker",
+   "situacao": "entra",
+   "espera": "artefato de VM ≤ 2 do grimório para o campo"
+  },
+  {
+   "carta": "Invasion of New Phyrexia",
+   "situacao": "entra com X=3",
+   "espera": "3 fichas Cavaleiro 2/2 com vigilância"
+  },
+  {
+   "carta": "Chandra, Fire Artisan",
+   "situacao": "+1",
+   "espera": "exila o topo e pode jogá-la neste turno"
+  },
+  {
+   "carta": "Contested Cliffs",
+   "situacao": "{R}{G}, {T}",
+   "espera": "sua Fera luta com criatura do oponente"
+  },
+  {
+   "carta": "Tangleweave Armor",
+   "situacao": "comandante de VM 5",
+   "espera": "Germe 5/5"
+  }
+ ]
+}
