@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-148",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 148",
+ "casos": [
+  {
+   "carta": "Glowcap Lantern",
+   "situacao": "criatura equipada ataca",
+   "espera": "explora"
+  },
+  {
+   "carta": "Broodheart Engine",
+   "situacao": "sua manutenção",
+   "espera": "vigiar 1"
+  },
+  {
+   "carta": "Royal Talon Fighter Jet",
+   "situacao": "X=3, entra",
+   "espera": "3 marcadores +1/+1 e 3 Soldados 1/1"
+  },
+  {
+   "carta": "Case of the Shattered Pact",
+   "situacao": "entra",
+   "espera": "busca terreno básico para a mão"
+  },
+  {
+   "carta": "Grove of the Guardian",
+   "situacao": "{3}{G}{W}, {T}, virar 2 criaturas, sacrificar",
+   "espera": "Elemental 8/8 vigilância"
+  },
+  {
+   "carta": "Jaya, Fiery Negotiator",
+   "situacao": "−8 e conjura instantânea vermelha",
+   "espera": "copia 2 vezes"
+  },
+  {
+   "carta": "Jace, Ingenious Mind-Mage",
+   "situacao": "−9",
+   "espera": "controla até 3 criaturas alvo"
+  }
+ ]
+}
