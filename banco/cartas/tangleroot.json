@@ -1,0 +1,1 @@
+{"v":2,"n":"Tangleroot","id":"b94efd70-705d-4cdf-9990-3a065a541f28","oracleHash":"ce8d6ed9","custo":{"g":3},"vm":3,"ci":"G","cores":"","tipos":["Artifact"],"gat":[{"ev":"conjura","jog":"cadaJogador","quem":{"tipo":["Creature"]},"fx":[{"op":"mana","quem":"doEvento","prod":["G"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-03","teste":"lote-populares-165.json"}}

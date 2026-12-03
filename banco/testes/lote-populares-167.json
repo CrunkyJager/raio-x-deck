@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-167",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 167",
+ "casos": [
+  {
+   "carta": "Heart of Ramos",
+   "situacao": "sacrificar",
+   "espera": "{R}"
+  },
+  {
+   "carta": "Transwarp Hub",
+   "situacao": "entra",
+   "espera": "moe 5 e pega até 2 artefatos"
+  },
+  {
+   "carta": "Turntimber Grove",
+   "situacao": "entra",
+   "espera": "criatura alvo +1/+1"
+  },
+  {
+   "carta": "Invasion of Ulgrotha",
+   "situacao": "entra",
+   "espera": "3 de dano e ganha 3"
+  },
+  {
+   "carta": "Orzhova, the Church of Deals",
+   "situacao": "{3}{W}{B},{T}",
+   "espera": "jogador perde 1, você ganha 1"
+  }
+ ]
+}
