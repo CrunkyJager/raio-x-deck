@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.157.0 — 03/12/2026 · T21 pedaço 5.2 + T65 lotes 159–160
+T21 (BONESINGER), IA ainda desligada por padrão: pedaço 5.2 mulligan e combate avaliados (até 2 mulligans em mesa de 3+, 1 em duelo; motivos 'Atacar X com Y' / 'Bloquear X com Y'); orçamento de 12 olhadas por turno; R1 intercala básico e IA por semente. R1 N=20: Δ +15,0 (5.1: +12,5; Stangg −10, Krenko 0, Lathril +45, Edgar +25); custo ×3,2 (teto R4 ×3; a máquina carregada oscila ×3,2–3,5). T65 (SPIRITSEER): 1547 no banco / 1079 que o motor joga (lotes 159: 10/6, 160: 10/5); trava nova: Together as One (`conta de este o coresPagas`). Testes: Vitest 994/1 · lacunas 3513 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.156.0 — 03/12/2026 · T65 lotes 156–158
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1527 no banco / 1068 que o motor joga (lotes 156: 10/6, 157: 10/6, 158: 10/5). Travas corrigidas no banco: descartar a mão é `qtd maoInteira` (`tudo` travava: Chandra Ablaze, Sarkhan the Dragonspeaker, Wheel of Misfortune) e 'não pode bloquear' em alvo vira `modificar` (Smoldering Spires). Snapshot da Vivi Ornitier mudou (lote 157). Testes: Vitest 994/1 · lacunas 3493 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
