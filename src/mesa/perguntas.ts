@@ -22,7 +22,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
   const { e, log, quadros, lacs, piDe } = s;
   const indice = (o: any) => indiceDe(s, o), nomeJ = (j: number) => nomeDoJogador(s, j);
   let esc: any[] = hu ? (hu.esc || []).slice() : [], usadas = 0, primeiroPasso = hu ? hu.desde || 0 : 0, fotoPendente = false;
-  let planoAtk: any = null;
+  let planoAtk: any = null, planoPag: any = null;
   const registro: Decisao[] = [];
   function pede(tipo: string, info: any) {
     if (!fotoPendente) foto(s.daVez); fotoPendente = false;
@@ -160,6 +160,33 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         if (r === -1) return passar;
         const x = ops.find(o => o.v === r);
         return x ? x.k : passar;
+      }
+      case 'pagarMana': {
+        // Felipe 03/12 (reporte C5apEoo2Iic0mEQ4ZXLV): a tela mostra as fontes livres, já marcadas como o motor pagaria;
+        // você marca e desmarca e confirma. A resposta é uma só; o motor pergunta uma fonte por vez e aqui sai da lista.
+        const c = p.ctx, chave = (o: any) => `${o.id}:${o.k}:${o.escolha}`;
+        if (!c.marcadas.length || !planoPag) {
+          const para = c.id !== undefined ? e.objs[c.id] : null;
+          const fontes = M.fontesDeMana(e, s.daVez, { soVirar: true, para });
+          const porId = new Map<number, any>();
+          for (const o of p.ops) {
+            if (o.a !== 'fonte') continue;
+            const f = fontes.find((x: any) => x.id === o.id && x.k === o.k), pac = f ? f.pacotes[o.escolha] : null, ob = e.objs[o.id];
+            if (!pac || !ob) continue;
+            if (!porId.has(o.id)) porId.set(o.id, { id: o.id, n: ob.n, pi: piDe.get(o.id) ?? -1, terra: M.temTipo(e, ob, 'Land'), sac: !!(f && f.sac), c: cartaDe(p, { id: o.id }), pacs: [] });
+            porId.get(o.id).pacs.push({ v: chave(o), mana: pac, txt: M.fmtMana(pac) });
+          }
+          const custoTxt = (c.custo.g ? `{${c.custo.g}}` : '') + (c.custo.x ? `{X=${c.x}}`.repeat(c.custo.x) : '') + (c.custo.p || []).map((x: string) => `{${x}}`).join('');
+          const r = pede('pagar', { x: { n: para ? para.n : 'Habilidade' }, carta: para ? cartaDe(p, { id: para.id }) : undefined, custo: custoTxt || '{0}',
+            sim: M.simbolos(c.custo, c.x), vida: c.vida, reserva: M.reservaCom(e, s.daVez, para), fontes: [...porId.values()], plano: c.plano.map(chave) });
+          planoPag = r;
+        }
+        const r = planoPag, k = (a: string) => opIdx(o => o.a === a);
+        if (r === 'cancelar') return k('cancelar');
+        if (!r || r === 'auto' || !Array.isArray(r.k)) return k('auto');
+        const feitas = new Set(c.marcadas.map(chave));
+        for (const v of r.k) { if (feitas.has(v)) continue; const j = opIdx(o => o.a === 'fonte' && chave(o) === v); if (j >= 0) return j; }
+        const pr = k('pronto'); return pr >= 0 ? pr : k('auto');   // a tela só confirma o que paga; se não pagar, o motor paga sozinho
       }
       case 'atacar': {
         if (!planoAtk || planoAtk.t !== e.turno.n) {

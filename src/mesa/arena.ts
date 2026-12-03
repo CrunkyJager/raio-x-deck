@@ -101,6 +101,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   const n = Ds.length;
   const e: any = M.novoJogo(decks, { semente: seed >>> 0, maxTurnos: TMAX * n + n, log: true });
   for (const J of e.jogs) J.vida = VIDA;
+  if (hu && hu.pagaAMao) for (const j of humanos) e.jogs[j].pagaAMao = true;   // Felipe 03/12: o humano escolhe as fontes de mana (partida salva antes disso segue no automático)
   const s: Sessao = { e, n, nomes, idx, lacs, humanos, daVez: humanos.length ? humanos[0] : -1, log: [], quadros: [], piDe: new Map(),
     rodada: 0, ultAtivo: -1, ultTurno: -1, resolvendo: 0 };
   const narrador = criarNarrador(s), perguntas = criarPerguntas(s, hu, narrador.foto);

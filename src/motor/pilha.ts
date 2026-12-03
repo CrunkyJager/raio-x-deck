@@ -7,7 +7,7 @@ import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk,
 import { candSac, maxX, plano } from './pilha/custos';
 import { GAT_DOBRA, GAT_REBOTE, custoModos, dividir, escolherAlvos, escolherModos, fxEfetivo, tetoXAlvos, xPorSac } from './pilha/escolher';
 import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj } from './pilha/opcoes';
-import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarFisico, pagarMana, parado, reducaoAlvo } from './pilha/pagar';
+import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
 import { fugaDe, porFlash, porFuga, terrasNaMao } from './pilha/permissoes';
 import { pacotesEsc, restritaEsc } from './pilha/prioridade';
 
@@ -127,7 +127,7 @@ const PROC = {
     const exFuga = exN ? M.escolherN(ask, j, 'custo', e.jogs[j].zonas.cemiterio.filter(id => id !== o.id), exN, { ctx: { o: 'exilar' } }) : [];
     const descRetr = fuga && fuga.descTerreno ? ask(j, 'custo', terrasNaMao(e, j).map(id => ({ a: 'descartar', id })), { o: 'descartar' }).id : null;   // 702.81a
     const alvoIds = foraCampo(alvos.flat().filter(Boolean));   // permanente alvo pode virar para mana (601.2g: Command Tower alvo de Tamiyo's Safekeeping)
-    const pl = parado(() => plano(e, j, custo, x, [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], o));   // CR 601.2g: mana antes de pagar
+    const excl = [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], pl = pagarAMao(e, j, parado(() => plano(e, j, custo, x, excl, o)), custo, x, excl, o, ask);   // CR 601.2g
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); o.face = null; return; }   // CR 727: volta atrás (custo não fecha)
     const doComando = o.zona === 'comando', de = o.zona, flash = porFlash(e, j, o) && !P.gratis;
@@ -185,7 +185,7 @@ const PROC = {
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
-    const pl = mana ? plano(e, j, mana, x, [...ex, ...fis.sac, ...fis.dev, ...fis.vir]) : { passos: [] as any[], vida: 0 };
+    const exA = [...ex, ...fis.sac, ...fis.dev, ...fis.vir], pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA), mana, x, exA, null, ask) : semMana();
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
     if (red.marca) e.jogs[j].habMiraT = e.turno.n;                                    // a 1ª do turno que mira (Hojo) já foi

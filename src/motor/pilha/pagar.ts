@@ -1,6 +1,6 @@
 // src/motor/pilha/pagar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type AlvoEscolhido as Esc, type Ativada, type Custo, type Estado, type Estatica, type Filtro, type Mana, type Obj,
-  type PlanoPago, type Responder } from '../nucleo';
+  type PlanoPago, type Responder } from '../nucleo'; export { pagarAMao, semMana } from './pagar-mao';
 import { type Id, candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
 type EscFisica = ReturnType<typeof escolherCustoFisico>; type Esc0 = Pick<EscFisica, 'sac' | 'desc' | 'dev'> & Partial<EscFisica>;   // o custo pago
 const opcoesAd = (c: Custo) => { const { ou, ...resto } = c; return ou ? ou.map((a: Custo) => ({ ...resto, ...a })) : [c]; };

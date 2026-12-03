@@ -8,6 +8,8 @@
   import Reportar from '../Reportar.svelte';
   import Pausa from './Pausa.svelte';
   import { TC, entra, sai } from './cheia.svelte';
+  import { contaPagamento, fmtM, somaM } from '../../mesa/pagamento';
+  import { manaHTML } from '../../analise/html';
   // a tela é recriada a cada T novo ({#key T.n} no AoVivo): ler T só no início é de propósito
   const props: { T: TelaEu } = $props();
   // svelte-ignore state_referenced_locally
@@ -26,6 +28,7 @@
     sacrificar: (q) => `${q.x.n} pede um sacrifício: clique no que vai sacrificar.`,
     bloqueio: (q) => `${q.x.de} ataca com ${q.x.n} (${q.x.p}/${q.x.t}). Quem bloqueia?`,
     descarte: (q) => `Descarte ${q.falta} carta${q.falta > 1 ? 's' : ''}.`,
+    pagar: () => 'De onde sai a mana? Clique nas fontes para marcar ou desmarcar.',
   };
   const ZI: Record<string, string> = { exi: '⊘', gri: '▤', cem: '✝' };
   const PASSO_NOME: Record<string, string> = { manutencao: 'manutenção', compra: 'compra', principal1: '1ª fase principal', inicioCombate: 'início do combate', atacantes: 'declarar atacantes', bloqueadores: 'declarar bloqueadores', dano: 'dano de combate', fimCombate: 'fim do combate', principal2: '2ª fase principal', final: 'etapa final', limpeza: 'limpeza' };
@@ -46,7 +49,7 @@
   const cmdOk = new Set<string>(q && q.tipo === 'lanca' ? q.ops.filter((x: any) => typeof x.v === 'string' && /^cmd\d*$/.test(x.v)).map((x: any) => x.v) : []);
   const maoIs: number[] = q && q.mao ? q.mao.map((c: any) => c.v) : me ? me.mao : [];
   const lacs = new Set(q && q.tipo === 'lanca' ? q.ops.filter((x: any) => x.lac).map((x: any) => x.v) : []);
-  const fase = q ? q.tipo : '';
+  const fase = q ? (q.tipo === 'pagar' ? 'lanca' : q.tipo) : '';
   const logV = (q ? q.log : []).filter((l: any) => regMostra(l.tp)).slice(-14);
 
   // placar do jogador: terrenos livres/total, criaturas e poder em mesa
@@ -100,6 +103,26 @@
     for (const x of q.ops.filter((o: any) => o.c)) { const C = cartaOp(x)!, curto = String(x.n).replace(/^[^\s:]+: /, ''), rot = curto === C.nome ? C.nome : x.n, k = C.nome + '|' + rot;
       const j = g.get(k); if (j) j.q++; else g.set(k, { x, C, rot, q: 1 }); }
     return [...g.values()]; })();
+  // Felipe 03/12 (reporte C5apEoo2Iic0mEQ4ZXLV): pagamento à mão. As fontes vêm já marcadas como o motor pagaria;
+  // fontes iguais de uma cor só (Pântano ×3) viram uma carta com "marcadas/total"; a de várias cores mostra uma
+  // pílula por cor. Pagar só acende quando o marcado + a reserva pagam (a mesma conta do motor).
+  const pag = q && q.tipo === 'pagar' ? contaPagamento(q, T.sel) : null;
+  const pgCarta = q && q.tipo === 'pagar' && q.carta ? cartaOp({ c: q.carta }) : null;
+  const pgGrupos = (() => { if (!q || q.tipo !== 'pagar') return [];
+    const g = new Map<string, any[]>();
+    for (const f of q.fontes) { const k = f.pacs.length === 1 ? `${f.n}|${f.pacs[0].v.split(':')[1]}|${f.pacs[0].txt}|${f.sac ? 1 : 0}` : 'u' + f.id; const x = g.get(k); if (x) x.push(f); else g.set(k, [f]); }
+    return [...g.values()].map(fs => ({ fs, f0: fs[0], C: cartaOp({ c: fs[0].c }), marc: fs.filter((f: any) => f.pacs.some((p: any) => T.sel.has(p.v))).length })); })();
+  function marcaPag(G: any, ev: MouseEvent, menos = false) {
+    ev.stopPropagation(); if (menos) ev.preventDefault(); if (T.trava) return;
+    if (G.fs.length === 1) { const f = G.f0, on = f.pacs.some((p: any) => T.sel.has(p.v)); acao({ tipo: 'selPag', k: on || menos ? { tira: f.pacs.map((p: any) => p.v) } : { poe: [f.pacs[0].v] } }); return; }
+    const marcadas = G.fs.filter((f: any) => T.sel.has(f.pacs[0].v)), livre = G.fs.find((f: any) => !T.sel.has(f.pacs[0].v));
+    if (menos) { if (marcadas.length) acao({ tipo: 'selPag', k: { tira: [marcadas[marcadas.length - 1].pacs[0].v] } }); return; }   // botão direito: uma a menos
+    acao({ tipo: 'selPag', k: livre ? { poe: [livre.pacs[0].v] } : { tira: G.fs.map((f: any) => f.pacs[0].v) } });   // uma a mais; todas marcadas → desmarca todas
+  }
+  function corPag(f: any, v: string, ev: MouseEvent) { ev.stopPropagation(); if (T.trava) return; acao({ tipo: 'selPag', k: { tira: f.pacs.map((p: any) => p.v), poe: T.sel.has(v) ? [] : [v] } }); }
+  const pagaCom = (k: string) => (ev: MouseEvent) => { ev.stopPropagation(); acao({ tipo: 'pagar', k }); };
+  const limpaPag = (ev: MouseEvent) => { ev.stopPropagation(); acao({ tipo: 'selPag', k: { tira: [...T.sel] } }); };
+
   // Felipe 03/12: na janela de resposta (pilha de outro, ou fora da sua fase principal) a Mesa passa sozinha em 5 s;
   // qualquer clique seu (inclusive ampliar carta) para o relógio. No X1 não corre (a escolha vai para o amigo).
   const principal = !!q && (q.passo === 'principal1' || q.passo === 'principal2');
@@ -181,9 +204,15 @@
         <div class="j-ops">
           {#if q.tipo === 'mulligan'}<button class="btn primary" data-b="0" disabled={T.trava}>Ficar com a mão</button><button class="btn" data-b="1" disabled={T.trava}>Mulligan</button>{/if}
           {#if q.tipo === 'terreno'}<button class="btn" data-b="-1" disabled={T.trava}>Não baixar terreno</button>{/if}
-          {#if q.tipo === 'lanca'}{@const mn = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'mn')}{@const me = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'me')}{#each q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'eq') as x}<button class="btn small" data-b={x.v} disabled={T.trava}>🗡 {x.n}</button>{/each}{#each me as x}<button class="btn small" data-b={x.v} title="Mana com custo ou escolha: não entra no pagamento automático" disabled={T.trava}>⚡ {x.n}</button>{/each}{#if mn.length}<details class="ja-mais"><summary class="c-k" title="Não precisa: ao clicar numa carta, a mana é paga sozinha">mais ▾</summary><div class="ja-alvos"><span class="c-k">Gerar mana à mão (fica na reserva até o fim da etapa):</span>{#each mn as x}<button class="btn small" data-b={x.v} title="Vira a carta e põe a mana na sua reserva" disabled={T.trava}>⚡ {x.n}</button>{/each}</div></details>{/if}<button class="btn primary" data-b="-1" disabled={T.trava}>Passar ▶{falta > 0 ? ` (${falta})` : ''}</button>{#if falta > 0}<span class="ja-rel" title="Clique em qualquer lugar da mesa para parar o relógio">passa sozinho em <b>{falta}</b> s · clique para parar</span>{/if}{/if}
+          {#if q.tipo === 'lanca'}{@const mn = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'mn')}{@const me = q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'me')}{#each q.ops.filter((x: any) => typeof x.v === 'string' && x.v.slice(0, 2) === 'eq') as x}<button class="btn small" data-b={x.v} disabled={T.trava}>🗡 {x.n}</button>{/each}{#each me as x}<button class="btn small" data-b={x.v} title="Mana com custo ou escolha: não entra no pagamento automático" disabled={T.trava}>⚡ {x.n}</button>{/each}{#if mn.length}<details class="ja-mais"><summary class="c-k" title="Não precisa: ao clicar numa carta, você escolhe as fontes na hora de pagar">mais ▾</summary><div class="ja-alvos"><span class="c-k">Gerar mana à mão (fica na reserva até o fim da etapa):</span>{#each mn as x}<button class="btn small" data-b={x.v} title="Vira a carta e põe a mana na sua reserva" disabled={T.trava}>⚡ {x.n}</button>{/each}</div></details>{/if}<button class="btn primary" data-b="-1" disabled={T.trava}>Passar ▶{falta > 0 ? ` (${falta})` : ''}</button>{#if falta > 0}<span class="ja-rel" title="Clique em qualquer lugar da mesa para parar o relógio">passa sozinho em <b>{falta}</b> s · clique para parar</span>{/if}{/if}
           {#if q.tipo === 'equipar' || q.tipo === 'sacrificar'}<button class="btn" data-b="-1" disabled={T.trava}>Cancelar</button>{/if}
           {#if q.tipo === 'ataque'}<div class="ja-alvos"><span class="c-k">Atacar quem?</span>{#each q.alvos as a}<button class="btn small {a.v === T.alvo ? 'primary' : ''}" data-alvo={a.v} disabled={T.trava}>{a.n} ♥{a.vida}</button>{/each}</div><button class="btn small" data-b="todos" disabled={T.trava}>Todas as criaturas</button><button class="btn primary" data-b="atk" disabled={T.trava || !T.sel.size}>⚔ Atacar {alvoNome} com {T.sel.size}</button><button class="btn" data-b="nao" disabled={T.trava}>Não atacar</button>{/if}
+          {#if q.tipo === 'pagar' && pag}
+            <div class="pg-cab">{#if pgCarta && pgCarta.im}<img class="pg-carta" src={pgCarta.im[0]} alt={pgCarta.nome} data-zoom={pgCarta.im[1]}>{/if}<div class="pg-info"><b>{q.x.n}</b><span class="pg-custo" title="Custo a pagar">{@html manaHTML(q.custo)}</span>{#if somaM(q.reserva || {})}<small title="Mana que já está na sua reserva entra primeiro">reserva: {@html manaHTML(fmtM(q.reserva))}</small>{/if}<span class="pg-st {pag.paga ? 'ok' : 'mau'}">{pag.paga ? '✓ ' : ''}{@html manaHTML(pag.txt)}</span></div></div>
+            <div class="j-grade pg">{#each pgGrupos as G}<div class="pg-f {G.marc ? 'on' : ''}"><button class="jgo pg" onclick={(ev) => marcaPag(G, ev)} oncontextmenu={(ev) => marcaPag(G, ev, true)} title="{G.f0.n}{G.fs.length > 1 ? ` (${G.fs.length} livres): clique marca mais uma, botão direito desmarca uma` : ': clique para marcar ou desmarcar'}" disabled={T.trava}>{#if G.C && G.C.im}<img src={G.C.im[0]} alt={G.C.nome}>{:else}<span class="mtok"><b>{G.f0.n}</b></span>{/if}{#if G.marc}<i class="pg-v">✓</i>{/if}{#if G.fs.length > 1}<em class="jq">{G.marc}/{G.fs.length}</em>{/if}<small>{G.f0.n}{G.f0.sac ? ' (sacrifica)' : ''}</small></button>
+              <span class="pg-pacs">{#if G.fs.length === 1 && G.f0.pacs.length > 1}{#each G.f0.pacs as pc}<button class="pg-pac {T.sel.has(pc.v) ? 'on' : ''}" onclick={(ev) => corPag(G.f0, pc.v, ev)} title="Tirar esta mana: {pc.txt}" disabled={T.trava}>{@html manaHTML(fmtM(pc.mana))}</button>{/each}{:else}<span class="pg-pac">{@html manaHTML(fmtM(G.f0.pacs[0].mana))}</span>{/if}</span></div>{/each}</div>
+            <button class="btn primary" onclick={pagaCom('pagar')} disabled={T.trava || !pag.paga} title={pag.paga ? 'Vira as fontes marcadas e paga; o que sobrar fica na reserva' : 'O que está marcado ainda não paga o custo'}>✓ Pagar</button><button class="btn small" onclick={pagaCom('auto')} disabled={T.trava} title="Paga como o motor escolher (sem mexer nas marcações)">Automático</button><button class="btn small" onclick={limpaPag} disabled={T.trava || !T.sel.size}>Limpar</button><button class="btn" onclick={pagaCom('cancelar')} disabled={T.trava} title="Não conjura: a carta volta para onde estava">Cancelar</button>
+          {/if}
           {#if q.tipo === 'bloqueio'}<button class="btn" data-b="-1" disabled={T.trava}>Não bloquear</button>{/if}
           {#if comCarta}<div class="j-grade" class:larga={grade.length > 4}>{#each grade as G}<button class="jgo" data-b={G.x.v} title="{G.x.n}{G.q > 1 ? ` (${G.q} cópias)` : ''} — clique para escolher; botão direito amplia" disabled={T.trava}>{#if G.C.im}<img src={G.C.im[0]} alt={G.C.nome} data-zoom={G.C.im[1]}>{:else}<span class="mtok"><b>{G.C.nome}</b>{#if G.C.tok}<i>ficha</i>{/if}</span>{/if}{#if G.q > 1}<em class="jq">×{G.q}</em>{/if}<small>{G.rot}</small></button>{/each}</div>{/if}
           {#if q.tipo === 'escolha'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn{x.v === -1 || x.sec ? '' : ' primary'}" data-b={x.v} disabled={T.trava}>{x.n}</button>{/each}{/if}
