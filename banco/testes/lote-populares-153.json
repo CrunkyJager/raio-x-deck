@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-153",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 153",
+ "casos": [
+  {
+   "carta": "Chandra, Pyromaster",
+   "situacao": "0",
+   "espera": "exila a do topo e pode jogá-la neste turno"
+  },
+  {
+   "carta": "Pursue the Past",
+   "situacao": "descarta 1",
+   "espera": "ganha 2 e compra 2"
+  },
+  {
+   "carta": "Mu Yanling, Sky Dancer",
+   "situacao": "−3",
+   "espera": "ficha 4/4 voadora"
+  },
+  {
+   "carta": "Dwarven Shortsword",
+   "situacao": "entra",
+   "espera": "ficha Dwarf 2/2 equipada, 3/4"
+  },
+  {
+   "carta": "Mascot Exhibition",
+   "situacao": "conjura",
+   "espera": "fichas 2/1 voar, 3/2 e 4/4"
+  },
+  {
+   "carta": "The Unicomplex",
+   "situacao": "entra com 2 outros terrenos",
+   "espera": "desvirada; vidência 1 ou criatura do cemitério no topo"
+  },
+  {
+   "carta": "Invasion of Ixalan",
+   "situacao": "entra",
+   "espera": "olha 5, uma permanente para a mão"
+  }
+ ]
+}
