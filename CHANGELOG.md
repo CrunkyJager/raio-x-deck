@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.148.0 — 02/12/2026 · T65 lotes 130–132
+T65 (SPIRITSEER): 1296 no banco / 931 que o motor joga; Vronos −2 com `porJogador`. Lote 132 joga só 3/10 (ultimates de planeswalker sem forma no esquema). Pedidos de motor: dano/descartar com lembradas (Narset), animar com habilidade ativada (Lavaclaw Reaches). Testes: Vitest 992/1 · lacunas 3233 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
+
 ## v0.147.0 — 02/12/2026 · T65 lotes 127–129
 T65 (SPIRITSEER): 1270 no banco / 914 que o motor joga. Pedidos de motor: comprar/moer com conta de sacrificadas (Altar of the Wretched), perderVida com conta do vm das lembradas (Ninja's Blades). Testes: Vitest 992/1 · lacunas 3203 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 
