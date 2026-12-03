@@ -618,6 +618,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 167: modificar com dura proximoTurnoSeu (naoPodeAtacar/naoPodeBloquear até o seu próximo turno) e est continuo que vira criatura 7/7 com pBase/rBase pela lealdade (Grand Master of Flowers); contagem do turno 'permanente foi do campo ao cemitério' (Ashen Reaper)
 - T65 lote 165: MOTOR: **mão do jogador alvo** como quantidade (`conta {de:{alvo:N}, o:'mao'}`; Tibalt, the Fiend-Blooded −4). ESQUEMA: **Cerco** (Invasion of Moag), **sacrificar todos os seus terrenos como custo** (Tomb of Urami).
 - T65 lote 164: ESQUEMA: **desencadeada reflexa** "when you do" com alvo próprio (Novel Nunchaku).
 - T65 lote 163: ESQUEMA: **qualquer grimório** na condição (Shelldock Isle), **rolar dado** (Bag of Tricks), **mana por marcadores removidos** (Bottomless Vault), **prevenir dano a si** no turno (Gideon, Martial Paragon).
