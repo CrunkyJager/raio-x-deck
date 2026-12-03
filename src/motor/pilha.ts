@@ -107,13 +107,14 @@ const PROC = {
     const foraCampo = (ls: any[]) => ls.filter(a => a.o !== undefined && e.objs[a.o] && e.objs[a.o].zona !== 'campo').map(a => a.o);   // o delve não exila os alvos
     const cabe = d.impostoPorAlvo || (custo.g && M.temKw(e, o, 'delve'))
       ? (n: number, ls: any[] = []) => !!plano(e, j, comAlvos(n), x, foraCampo(ls), o) : undefined;
-    const alvos = escolherAlvos(e, j, d, fx, { ...ctx, x }, ask, cabe, opc);          // CR 601.2c
+    const alvos = escolherAlvos(e, j, M.unirD(d, opc), M.unirFx(fx, opc), { ...ctx, x }, ask, cabe, opc);          // CR 601.2c
     custo = comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0));
     const encJ = M.ehPermanente(e, o) && M.encantarJog(d) ? ask(j, 'jogador', jogsEncantaveis(e, j, d).map(jj => ({ a: 'jogador', jog: jj })), { id: o.id, encantar: true }).jog : undefined;   // 303.4a/601.2c: a Aura mira o jogador que vai encantar
     const conc = opc.concessao ? (r => ({ o: r.o, ts: r.ts }))(ask(j, 'concessao', M.alvosPossiveis(e, ALVO_CONC, ctx).map((x: Esc) => ({ a: 'alvo', ...x })), { id: o.id })) : null;   // 702.103b: a criatura que vai encantar
     const encO = !conc && encJ === undefined ? M.mirarAura(e, j, o, d, ask, ctx) : null;   // 303.4a/601.2c: o objeto que a Aura vai encantar
     const imp = M.vidaFlash(e, j, o, impostoAlvo(e, j, alvos, false), P.gratis);      // 601.2f: Kopala, Terror of the Peaks; vida do flashback
     if (imp.g) custo = M.somaCusto(custo, { g: imp.g });
+    if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
@@ -158,7 +159,7 @@ const PROC = {
     if (descRetr != null) M.descartar(e, j, [descRetr]);
     if (doComando) e.jogs[j].imposto[o.id] = (e.jogs[j].imposto[o.id] || 0) + 1;      // CR 903.8
     e.turno.magias = (e.turno.magias || 0) + 1;
-    M.log(e, e.jogs[j].nome, 'conjura', o.copiaPrep ? M.dadoDe(e, o).n + ' (cópia preparada de ' + o.n + ')' : o.n, x ? `(X=${x})` : '', opc.chute ? (typeof opc.chute === 'number' ? `(chute ${opc.chute}x)` : '(com chute)') : '', opc.prole ? '(com prole)' : '', opc.iminente ? '(iminente)' : '', conc ? '(concessão em ' + e.objs[conc.o].n + ')' : '', opc.investida ? '(investida)' : '', opc.converter ? '(convertida)' : '', opc.prototipo ? '(protótipo)' : '', opc.replicar ? `(replicar ×${opc.replicar})` : '', opc.sobrecarga ? '(sobrecarga)' : '', opc.alt !== undefined ? '(custo alternativo)' : '', fuga ? '(fuga: exila ' + exFuga.length + ' do cemitério)' : '', opc.presente ? `(presente para ${e.jogs[opc.jog].nome})` : '', descAlvos(e, alvos));
+    M.log(e, e.jogs[j].nome, 'conjura', o.copiaPrep ? M.dadoDe(e, o).n + ' (cópia preparada de ' + o.n + ')' : o.n, x ? `(X=${x})` : '', opc.chute ? (typeof opc.chute === 'number' ? `(chute ${opc.chute}x)` : '(com chute)') : '', opc.prole ? '(com prole)' : '', opc.iminente ? '(iminente)' : '', conc ? '(concessão em ' + e.objs[conc.o].n + ')' : '', opc.investida ? '(investida)' : '', opc.converter ? '(convertida)' : '', opc.prototipo ? '(protótipo)' : '', opc.replicar ? `(replicar ×${opc.replicar})` : '', opc.unir ? '(emenda ' + opc.unir.join(', ') + ')' : '', opc.sobrecarga ? '(sobrecarga)' : '', opc.alt !== undefined ? '(custo alternativo)' : '', fuga ? '(fuga: exila ' + exFuga.length + ' do cemitério)' : '', opc.presente ? `(presente para ${e.jogs[opc.jog].nome})` : '', descAlvos(e, alvos));
     if (!P.loucura && !P.milagre && !P.agora) M.agiu(e, j);                                                     // CR 601.2i → 117.3c (loucura: no meio da resolução)
   },
 
@@ -229,8 +230,8 @@ const PROC = {
   // CR 608.2: resolve o objeto do topo
   resolver(e: Estado, P: Proc, ask: Responder) {
     const o = e.objs[P.id], pil = o.pil, j = pil.ctrl;
-    const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.dadoDe(e, o);
-    const fx0 = fxEfetivo(d, d.fx || [], pil.modos), fx = !o.hab && pil.opc && pil.opc.sobrecarga ? M.fxSobrecarga(d, fx0) || fx0 : fx0;   // 702.96b
+    const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), pil.opc), op = !o.hab && pil.opc;   // emendar (unir.ts)
+    const fx0 = M.unirFx(fxEfetivo(d, d.fx || [], pil.modos), op), fx = op && op.sobrecarga ? M.fxSobrecarga(d, fx0) || fx0 : fx0;   // 702.96b
     if (!P.checou) {
       P.checou = true;
       if (!M.gatilhoAindaVale(e, o)) { e.proc = null; M.log(e, o.n, 'não resolve: condição do gatilho falhou (603.4)'); tirarDaPilha(e, o); return; }
@@ -349,7 +350,7 @@ M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responde
   const alvos: Esc[][] = (o.pil.alvos || []).map((l: Esc[]) => (l || []).map((a: Esc) => ({ ...a })));
   if (!novoAlvo || !alvos.some(l => l.length)) return { alvos, novos: false };
   if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
-  const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.dadoDe(e, o), fx = fxEfetivo(d, d.fx || [], o.pil.modos);   // habilidade na pilha: os alvos dela (trocarAlvos)
+  const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc), fx = M.unirFx(fxEfetivo(d, d.fx || [], o.pil.modos), !o.hab && o.pil.opc);   // habilidade: os alvos dela
   const dFixo = { ...d, alvos: (d.alvos || []).map((a: Alvo, i: number) => a && { ...a, min: alvos[i] ? alvos[i].length : 0, max: alvos[i] ? alvos[i].length : 0, dividir: false }) };
   const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, ask, undefined, o.pil.opc);
   return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };

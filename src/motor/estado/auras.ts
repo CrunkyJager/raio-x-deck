@@ -18,6 +18,31 @@ M.auraSemAlvo = (e: Estado, j: number, o: Obj, d: Dado) => {
   return !A || !M.alvosPossiveis(e, A, { voce: j, este: o.id, alvos: [], ilegal: {} } as Ctx).length;
 };
 
+// "Aura spells you cast that target enchanted creature cost {3} less" (Strong Back): o custo com o desconto do melhor alvo
+// possível, para saber se dá para conjurar (o desconto de verdade vem do alvo escolhido, pilha.ts)
+M.descontoAura = (e: Estado, j: number, o: Obj, d: Dado, c: any) => {
+  const A = c.g && M.ehPermanente(e, o) ? alvoAura(d) : null; if (!A) return c;
+  const ps = M.alvosPossiveis(e, A, { voce: j, este: o.id, alvos: [], ilegal: {} } as Ctx);
+  const r = Math.max(0, ...ps.map((x: any) => M.reducaoMag(e, j, x, o)));
+  return r ? { ...c, g: Math.max(0, c.g - r) } : c;
+};
+// reduzCusto aoMirar SEM deHabil: de = o filtro da mágica conjurada (Strong Back: {sub: ['Aura']}); a de habilidade é a do
+// Professor Hojo (pilha/pagar.ts, M.estReduzMiraOk)
+M.estReduzMagOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && !s.deHabil && Number.isInteger(s.qtd) && s.qtd > 0
+  && !!s.de && typeof s.de === 'object' && M.filtroOk(s.de) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)
+  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'de', 'qtd'].includes(k));
+/** quanto a mágica mag, mirando alvo, custa a menos (601.2f) */
+M.reducaoMag = (e: Estado, j: number, alvo: any, mag: Obj) => {
+  const T = alvo && alvo.o !== undefined ? e.objs[alvo.o] : null; let g = 0; if (!T) return 0;
+  for (const id of M.indiceCampo(e).est) {
+    const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
+    const ctx = { voce: F.ctrl, este: F.id };
+    for (const s of M.dadoDe(e, F).est || [])
+      if (M.estReduzMagOk(s) && M.bate(e, mag, { zona: mag.zona, ...s.de }, ctx) && M.bate(e, T, s.afeta, ctx)) g += s.qtd;
+  }
+  return g;
+};
+
 // ao conjurar (601.2c): o objeto que a Aura vai encantar; null se não é Aura de objeto
 M.mirarAura = (e: Estado, j: number, o: Obj, d: Dado, ask: any, ctx: Ctx) => {
   const A = M.ehPermanente(e, o) ? alvoAura(d) : null; if (!A) return null;

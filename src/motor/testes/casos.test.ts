@@ -9804,6 +9804,52 @@ caso('118.12', 'Professor Onyx −8: CADA oponente decide se descarta; quem não
   igual(e.jogs.map((J, i) => v[i] - J.vida), [0, 0, 3], 'o 1 descartou; o 2 não tinha carta');
   igual(e.jogs[1].zonas.mao.length, 0);
 });
+// ---------- motor-faltas: as cartas do Stangg do Felipe com frase que o motor não fazia ----------
+caso('310.11', 'Beamtown Beatstick: dano de combate da equipada a um jogador OU BATALHA cria Tesouro (gat dano aJogadorOuBatalha)', () => {
+  const e = cena({ campo: [[0, 'Beamtown Beatstick'], [0, 'Grizzly Bears'], [1, 'Invasion of Belenon'], [1, 'Wall of Omens']] });
+  const bs = objN(e, 0, 'Beamtown Beatstick'), b = objN(e, 0, 'Grizzly Bears'), inv = objN(e, 1, 'Invasion of Belenon'), w = objN(e, 1, 'Wall of Omens');
+  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: bs.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+  ok(M.gatOk(M.carta('Beamtown Beatstick').gat[0]), 'gatilho aceito'); e.pend = [];
+  M.evento(e, { ev: 'dano', fonte: b.id, combate: true, q: 3, o: w.id });
+  igual(e.pend.length, 0, 'criatura não');
+  M.evento(e, { ev: 'dano', fonte: b.id, combate: true, q: 3, o: inv.id });
+  igual(e.pend.length, 1, 'batalha sim');
+  M.evento(e, { ev: 'dano', fonte: b.id, combate: true, q: 3, jog: 1 });
+  igual(e.pend.length, 2, 'jogador sim');
+});
+caso('702.47a', "emendar: Desperate Ritual (Arcana) conjurada com Kodama's Might emendado: RRR e +2/+2 na alvo; a emendada fica na mão", () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, 'Desperate Ritual'], [0, "Kodama's Might"], [0, 'Lightning Bolt']] }); e.pend = [];
+  const b = objN(e, 0, 'Grizzly Bears');   // o Bolt na mão segura a prioridade (a reserva não esvazia)
+  M.avancar(e); conj(e, 'Desperate Ritual'); resolveCom(e);
+  igual([pr(e, b), e.jogs[0].reserva.R], [[4, 4], 3], 'os dois efeitos');
+  igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n).sort(), ["Kodama's Might", 'Lightning Bolt'], 'a emendada não sai da mão (702.47c)');
+});
+caso('702.47b', "emendar: sem Arcana não emenda; sem mana para o custo de emendar, conjura só a mágica", () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears']], mao: [[0, 'Desperate Ritual'], [0, "Kodama's Might"], [0, 'Lightning Bolt']] }); e.pend = [];
+  const b = objN(e, 0, 'Grizzly Bears');
+  M.avancar(e); conj(e, 'Desperate Ritual'); resolveCom(e);
+  igual([pr(e, b), e.jogs[0].reserva.R], [[2, 2], 3], 'sem {G}: só o ritual');
+  const d = M.carta("Kodama's Might"), o = { id: -1, zona: 'mao' } as any;
+  igual(M.uniOpc(e, 0, { ...d, sub: [] }, o, [{}]).length, 1, 'mágica sem subtipo: nada a emendar');
+});
+caso('700.2h', 'Pick Your Poison: modos que somam EXATAMENTE 4; o de alvo repete escrito de novo (cada vez o seu alvo)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const d = M.carta('Pick Your Poison');
+  const quer = [0, 4, 1], prontos: boolean[] = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => { prontos.push(ops.some(o => o.a === 'pronto')); const m = quer.shift(); return ops.find(o => o.m === m) || ops[0]; };
+  const modos = M.escolherModos(e, 0, d, d.fx[0], ask);
+  igual([modos, prontos], [[0, 1, 4], [false, false, false]], '+1/+1, +1/+1 (outro alvo) e Cobra: 1+1+2; sem "pronto" antes de 4');
+  igual(M.fxEfetivo(d, d.fx, modos).map((f: Efeito) => f.em && f.em.alvo), [0, 1, undefined]);
+});
+caso('601.2f', 'Strong Back: Aura que MIRA a encantada custa {3} a menos (reduzCusto aoMirar com de = filtro da mágica); conjura Ancestral Mask com 1 Floresta', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Forest']], mao: [[0, 'Ancestral Mask'], [0, 'Lightning Bolt']] }); e.pend = [];
+  const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant');
+  e.por(0, 'Strong Back', { obj: { anexo: { id: gb.id, ts: gb.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  const m = e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Ancestral Mask')!];
+  igual([M.reducaoMag(e, 0, { o: gb.id, ts: gb.ts }, m), M.reducaoMag(e, 0, { o: hg.id, ts: hg.ts }, m)], [3, 0], 'só mirando a encantada');
+  igual(M.reducaoAlvo(e, 0, [[{ o: gb.id, ts: gb.ts }]], { _equipar: true }).g, 3, 'o de equipar continua');
+  M.avancar(e); conj(e, 'Ancestral Mask'); resolveCom(e, p => p.tipo === 'encantar' ? p.ops.findIndex((o: Opcao) => o.o === gb.id) : -1);
+  igual(M.anexadoA(e, objN(e, 0, 'Ancestral Mask'))?.id, gb.id, 'pagou só o {G} e prendeu no Urso');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

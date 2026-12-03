@@ -120,7 +120,7 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
     let resto = es.maxPontos ?? 0;                                  // Modo com alvo que repete é escrito de novo, com alvo próprio (cada vez mira o seu)
     for (;;) {
       const ops: any[] = [];
-      if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
+      if (modos.length >= (es.min ?? 1) && (!es.exatoPontos || resto === 0)) ops.push({ a: 'pronto' });   // exatoPontos: "total exactly 4" (Pick Your Poison)
       for (let m = 0; m < n; m++) if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m])) ops.push({ a: 'modo', m });
       if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
       const r = ask(j, 'modo', ops, { de, modos: f.modos, pontos: P, resto });
