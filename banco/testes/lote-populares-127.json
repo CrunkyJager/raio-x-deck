@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-127",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 127",
+ "casos": [
+  {
+   "carta": "Witherbloom Charm",
+   "situacao": "modo 3",
+   "espera": "destrói permanente não-terreno de VM ≤ 2"
+  },
+  {
+   "carta": "Witherbloom Charm",
+   "situacao": "modo 1, sacrifica",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Chandra, Chill of Compliance",
+   "situacao": "+1 vigia uma mágica não-criatura",
+   "espera": "volta para a mão"
+  },
+  {
+   "carta": "Chandra, Chill of Compliance",
+   "situacao": "−6, conjura mágica",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Dragoon's Lance",
+   "situacao": "seu turno",
+   "espera": "equipada +1/+0 com voar"
+  },
+  {
+   "carta": "Altar of the Wretched",
+   "situacao": "entra, sacrifica criatura de poder 4",
+   "espera": "compra 4 e moe 4"
+  },
+  {
+   "carta": "Dack Fayden",
+   "situacao": "−2",
+   "espera": "ganha controle do artefato alvo"
+  },
+  {
+   "carta": "Magmatic Galleon",
+   "situacao": "entra",
+   "espera": "5 de dano na criatura alvo do oponente"
+  },
+  {
+   "carta": "Prodigy's Prototype",
+   "situacao": "Veículos seus atacam",
+   "espera": "ficha Piloto 1/1"
+  },
+  {
+   "carta": "Ancient Cornucopia",
+   "situacao": "conjura mágica de 2 cores",
+   "espera": "pode ganhar 2, uma vez por turno"
+  },
+  {
+   "carta": "Altar of Bhaal",
+   "situacao": "Bone Offering",
+   "espera": "ficha Esqueleto 4/1 virada com ameaça"
+  }
+ ]
+}
