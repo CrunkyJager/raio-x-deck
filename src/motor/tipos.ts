@@ -182,7 +182,10 @@ export interface Motor {
   evento(e: Estado, ev: any, ...resto: any[]): any;
   // agentes.ts
   agenteBasico(): Agente;
-  lerLista(texto: string): Deck;   // lista Moxfield/Arena → Deck
+  lerLista(texto: string): Deck;
+  // ia/agente.ts (T21)
+  agenteIA(): Agente;
+  agenteDe(nome?: string): Agente;   // 'basico' | 'ia'   // lista Moxfield/Arena → Deck
   // pilha.ts (combate, gatilhos e turno penduram os seus)
   PROC: Record<string, Procedimento>;
   [nome: string]: any;
