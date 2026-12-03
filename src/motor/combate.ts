@@ -161,12 +161,12 @@ M.PROC.atacar = (e, P, ask) => {
   };
   // bis (702.141a): "that token attacks that opponent this turn if able" — o requisito é aquele jogador; sem poder, nenhum
   const bisDe = (id: number) => { const o = e.objs[id]; return o && o.bisJog >= 0 && o.bisT === e.turno.n && !e.jogs[o.bisJog].saiu ? o.bisJog : undefined; };
-  // "no more than one creature can attack you each combat" (Mirri, Weatherlight Duelist, 506.6): limite por jogador atacado
-  const limAtk = (t: Atacado) => t.jog === undefined ? Infinity : M.maxAtacantes(e, t.jog);
-  const cabeAtk = (t: Atacado) => Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < limAtk(t);
+  // "no more than one creature can attack you each combat" (Mirri, 506.6). lim por etapa; sem limite, nem conta (mil fichas)
+  let lim: number[] = []; const limAtk = (t: Atacado) => t.jog === undefined ? Infinity : lim[t.jog] ??= M.maxAtacantes(e, t.jog);
+  const cabeAtk = (t: Atacado) => limAtk(t) === Infinity || Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < limAtk(t);
   // "só pode atacar sozinha" (506.5, 508.1c): declarada uma dessas, nenhuma outra; com outra declarada, ela não entra
   const sozinha = (id: number) => estEste(e, e.objs[id], 'atacaSozinha', true);
-  for (;;) {
+  for (;;) { lim = [];
     const ja = Object.keys(decl), soloJa = ja.some(id => sozinha(+id));
     const livres = soloJa ? [] : aptos.filter(id => !decl[id]);
     // 508.1d: quem "ataca se puder" tem que atacar (qualquer alvo cumpre); só então dá para fechar
@@ -235,7 +235,7 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
   }
   // caminhada de terreno (702.14c): não pode ser bloqueada enquanto o defensor controla terreno daquele tipo
   for (const x of M.kwDe(e, at)) if (x.k === 'caminhadaTerreno' && typeof x.tipo === 'string'
-    && M.objetosQue(e, { tipo: ['Land'], sub: [x.tipo], ctrl: 'voce', zona: 'campo' }, { voce: b.ctrl }).length) return false;
+    && M.loteMemo('cam' + b.ctrl + x.tipo, () => M.temPeloMenos(e, { tipo: ['Land'], sub: [x.tipo], ctrl: 'voce' }, { voce: b.ctrl }, 1))) return false;
   if (protegeDe(e, at, M.dadoDe(e, b))) return false;                                     // 702.16b
   return true;
 }

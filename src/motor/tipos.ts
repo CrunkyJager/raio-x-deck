@@ -121,6 +121,7 @@ export interface Motor {
   // estado/dados.ts
   dadoDe(e: Estado, o: Obj): Dado;
   lote<T>(fn: () => T): T;
+  loteMemo<T>(chave: string, fn: () => T): T;
   ganharVida(e: Estado, j: number, q: number): any;
   perderVida(e: Estado, j: number, q: number, opc?: any): any;
   ehPortador(e: Estado, o: Obj): boolean;

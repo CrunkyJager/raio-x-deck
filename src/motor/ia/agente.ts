@@ -5,6 +5,7 @@
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { decidirAcao, decidirAlvo } from './politica';
 import { decidirCombate, decidirMulligan } from './combate';
+import { CAMPO_IA } from './montecarlo';
 
 export type NomeAgente = 'basico' | 'ia';
 export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia'];
@@ -12,6 +13,7 @@ export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia'];
 M.agenteIA = () => {
   const basico = M.agenteBasico(), memo = { t: -1, n: 0 };
   return (e: Estado, p: Pergunta) => {
+    if (e.campo.length > CAMPO_IA) return basico(e, p);   // mesa enorme: olhar à frente custaria demais (montecarlo.ts)
     switch (p.tipo) {
       case 'acao': return decidirAcao(e, p, basico, memo);
       case 'alvo': return decidirAlvo(e, p, basico(e, p));

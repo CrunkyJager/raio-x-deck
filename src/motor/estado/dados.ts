@@ -122,15 +122,15 @@ export let lendoCamada = 0;
 // O mover e o criarFicha avisam quem entra e sai (M.campoEntra/M.campoSai); e.vCamada (transformar, trocar de
 // controle, anexar) ou o tamanho do campo fora do esperado refazem tudo. Antes a chave era e.ts: cada ficha nova
 // refazia a varredura, e com milhares de Goblins do Krenko cada evento era O(campo) — O(n²) na partida.
-type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; l: [any, any][] | null; hab: boolean };
+type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; ge: number[]; l: [any, any][] | null; hab: boolean };
 const IDX = new WeakMap<any, Idx>();
 export function indice(e: Estado): Idx {
   let I = IDX.get(e);
   if (I && I.v === (e.vCamada || 0) && I.n === e.campo.length) return I;
-  I = { v: e.vCamada || 0, n: e.campo.length, pos: new Map(), seq: e.campo.length, gat: [], est: [], sb: [], tp: [], tf: [], cor: [], ph: [], l: null, hab: false };
+  I = { v: e.vCamada || 0, n: e.campo.length, pos: new Map(), seq: e.campo.length, gat: [], est: [], sb: [], tp: [], tf: [], cor: [], ph: [], ge: [], l: null, hab: false };
   TRAVA.lendoTipo++;   // o dadoDe daqui não lê o tipo dado pela equipada (é o próprio índice que ele usa)
   e.campo.forEach((id, k) => I!.pos.set(id, k));   // posição no campo (só cresce no fim): ordena a varredura de gatilhos
-  try { for (const id of e.campo) { const o = e.objs[id], d = M.dadoDe(e, o); if (d.gat || (o.ganhos && (o.ganhos.gat || o.ganhos.gatS)) || M.ehPortador(e, o)) I.gat.push(id); if (d.est) I.est.push(id); if (d.subst) I.sb.push(id); if (tipoEquip(d).length) I.tp.push(id); if (tipoFiltro(d).length) I.tf.push(id); if (corEst(d).length) I.cor.push(id); if (temPerde(d)) I.ph.push(id); } }
+  try { for (const id of e.campo) { const o = e.objs[id], d = M.dadoDe(e, o); if (d.gat || (o.ganhos && (o.ganhos.gat || o.ganhos.gatS)) || M.ehPortador(e, o)) I.gat.push(id); if (d.est) I.est.push(id); if (d.subst) I.sb.push(id); if (tipoEquip(d).length) I.tp.push(id); if (tipoFiltro(d).length) I.tf.push(id); if (corEst(d).length) I.cor.push(id); if (temPerde(d)) I.ph.push(id); if (o.ganhos && o.ganhos.est) I.ge.push(id); } }
   finally { TRAVA.lendoTipo--; }
   IDX.set(e, I);
   return I;
@@ -145,7 +145,7 @@ M.campoEntra = (e: Estado, id: number) => {
   if (I.v !== (e.vCamada || 0) || I.n + 1 !== e.campo.length) { IDX.delete(e); return; }
   let d; TRAVA.lendoTipo++; try { d = M.dadoDe(e, e.objs[id]); } finally { TRAVA.lendoTipo--; }
   if (tipoEquip(d).length || tipoFiltro(d).length || corEst(d).length || temPerde(d)) { IDX.delete(e); return; }   // raro (Equipamento que dá tipo): refaz tudo, a equipada pode mudar de tipo
-  const o = e.objs[id]; if ((o.ganhos && (o.ganhos.gat || o.ganhos.gatS)) || M.ehPortador(e, o)) { IDX.delete(e); return; }   // entrou com gatilho ganho (gatPilha): refaz, como a montagem
+  const o = e.objs[id]; if ((o.ganhos && (o.ganhos.gat || o.ganhos.gatS || o.ganhos.est)) || M.ehPortador(e, o)) { IDX.delete(e); return; }   // entrou com gatilho ganho (gatPilha): refaz, como a montagem
   I.n++; I.pos.set(id, I.seq++);
   if (d.gat) I.gat.push(id);
   if (d.est) { I.est.push(id); I.l = null; }
@@ -161,6 +161,7 @@ M.campoSai = (e: Estado, id: number) => {
   k = I.tp.indexOf(id); if (k >= 0) I.tp.splice(k, 1);
   k = I.tf.indexOf(id); if (k >= 0) I.tf.splice(k, 1);
   k = I.ph.indexOf(id); if (k >= 0) I.ph.splice(k, 1);
+  k = I.ge.indexOf(id); if (k >= 0) I.ge.splice(k, 1);
 };
 // ganho de vida (CR 119.3) com as substituições 'ganhaVida' do campo (CR 614.1a): Angel of Vitality/Bilbo (soma),
 // The Wind Crystal (mult). Cada uma vale uma vez por evento (616.5); a ordem é de quem ganha (616.1): somas antes
@@ -278,6 +279,8 @@ let LOTE_D: Map<any, any> | null = null, LOTE_C: Map<any, any> | null = null, LO
 // T50: LOTE_CK = as camadas só de palavras-chave/gatilhos/ativadas (soKw: kwDe, gatDe) de quem ainda não tem as completas
 // no LOTE_C. Antes não ficavam guardadas: no bloqueio, cada par bloqueador × atacante remontava as do atacante (Krenko)
 let LOTE_CK: Map<any, any> | null = null;
+// LOTE_M: leituras avulsas de um lote só (M.loteMemo), nunca guardadas no SALVO
+let LOTE_M: Map<string, any> | null = null;
 // SALVO: as do último lote; o laço (turno.ts) diz quando o estado é o mesmo (só passes desde então) e o próximo lote as reusa
 let SALVO: any = null, SALVO_OK: any = null;
 const chaveLote = (e: Estado) => ({ e, t: e.turno.n, p: e.turno.passo, n: e.campo.length, pl: e.pilha.length });
@@ -289,14 +292,20 @@ M.lote = fn => {
   if (LOTE) return fn();
   if (salvoVale()) { LOTE = SALVO.L; LOTE_D = SALVO.D; LOTE_C = SALVO.C; LOTE_DC = SALVO.DC; LOTE_CK = SALVO.CK; }
   else { LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map(); }
-  const ok = SALVO_OK;
-  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC, CK: LOTE_CK } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }   // mudou no meio (loteMesmo): não guarda
+  const ok = SALVO_OK; LOTE_M = new Map();
+  try { return fn(); } finally { SALVO = ok && SALVO_OK === ok ? { e: ok.e, L: LOTE, D: LOTE_D, C: LOTE_C, DC: LOTE_DC, CK: LOTE_CK } : null; LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; LOTE_M = null; }   // mudou no meio (loteMesmo): não guarda
 };
 // lote de uma leitura só (varredura de gatilhos de um evento): maps novos, não mexe no SALVO entre passes
 M.loteSo = <T>(fn: () => T): T => {
   if (LOTE) return fn();
-  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map();
-  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; }
+  LOTE = new Map(); LOTE_D = new Map(); LOTE_C = new Map(); LOTE_DC = new Map(); LOTE_CK = new Map(); LOTE_M = new Map();
+  try { return fn(); } finally { LOTE = null; LOTE_D = null; LOTE_C = null; LOTE_DC = null; LOTE_CK = null; LOTE_M = null; }
+};
+// leitura guardada pelo lote aberto (o estado não muda dentro dele); fora de lote, só calcula
+M.loteMemo = <T>(chave: string, fn: () => T): T => {
+  if (!LOTE_M) return fn();
+  if (LOTE_M.has(chave)) return LOTE_M.get(chave);
+  const v = fn(); LOTE_M.set(chave, v); return v;
 };
 // conta de 'cada' (o objeto afetado: Moraug) muda por objeto: a chave do lote leva o afetado
 const porObj = (q: Quantidade) => { const c = q && typeof q === 'object' && M.qn(q).conta; return !!c && c.de === 'cada'; };
