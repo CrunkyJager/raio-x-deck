@@ -100,6 +100,8 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
   const out = $('#out');
   if (A.empty) { $('#go-msg').textContent = 'Não reconheci nenhuma carta.' + (A.unknown.length ? ' Exemplos do que não achei: ' + A.unknown.slice(0, 5).join(', ') : ''); return; }
   LAST = A;
+  // Felipe 03/12: o deck analisado fica salvo neste navegador; ao recarregar, a análise volta sozinha (fim do arquivo)
+  try { localStorage.setItem('raiox:deckAtual', JSON.stringify({ texto: text, cmds: A.cmds.map(c => c.name), t: Date.now() })); } catch (e) { /* sem espaço */ }
   $('#go-msg').textContent = '';
   loadConcept(A);
   telas(out, A);
@@ -411,4 +413,13 @@ document.addEventListener('error', (e: any) => {
 
 // a aba Lista (caixa, Analisar e exemplos) é o src/telas/Lista.svelte; chama RAIOX.run
 show(location.hash.slice(1));
+// Felipe 03/12 ("quando recarrega a página tudo some"): volta o último deck analisado, na mesma aba (o hash fica na URL)
+(() => {
+  let sv: { texto: string; cmds: string[] } | null = null;
+  try { sv = JSON.parse(localStorage.getItem('raiox:deckAtual') || 'null'); } catch (e) { sv = null; }
+  const caixa = $<HTMLInputElement>('#deck-in');
+  if (!sv || !sv.texto || !caixa || caixa.value.trim()) return;
+  caixa.value = sv.texto;
+  run(sv.cmds && sv.cmds.length ? sv.cmds : null, location.hash.slice(1) || 'resumo');
+})();
 export {};   // é módulo (escopo próprio), não script global
