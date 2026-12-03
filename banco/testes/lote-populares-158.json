@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-158",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 158",
+ "casos": [
+  {
+   "carta": "Chandra Ablaze",
+   "situacao": "−2",
+   "espera": "cada jogador descarta a mão e compra 3"
+  },
+  {
+   "carta": "Detective's Satchel",
+   "situacao": "entra",
+   "espera": "duas fichas Clue"
+  },
+  {
+   "carta": "Elspeth, Sun's Nemesis",
+   "situacao": "−2",
+   "espera": "duas fichas 1/1 Human Soldier"
+  },
+  {
+   "carta": "Federation Outpost",
+   "situacao": "entra com 2 outros terrenos",
+   "espera": "desvirada; ganha 2 ou vidência 1"
+  },
+  {
+   "carta": "Jace, the Living Guildpact",
+   "situacao": "−3",
+   "espera": "devolve permanente não-terreno à mão"
+  },
+  {
+   "carta": "Sarkhan, the Dragonspeaker",
+   "situacao": "−3",
+   "espera": "4 de dano em criatura alvo"
+  }
+ ]
+}

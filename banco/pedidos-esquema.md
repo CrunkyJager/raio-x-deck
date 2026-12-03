@@ -618,6 +618,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 158: ESQUEMA: **condição sobre a cor do card descartado** (Chandra Ablaze +1), **ativar só uma vez** (Haunted Screen; igual ao Exhaust do lote 154).
 - T65 lote 157: ESQUEMA: **substituir pagar vida por exilar do topo** (Ashiok), **buscar no grimório e/ou cemitério** (Raven Clan War-Axe), **ataque obrigatório no próximo turno do jogador alvo** (Rowan +2).
 - T65 lote 156: ESQUEMA: **lealdade −X** (Chandra Nalaar), **filtro multicolorida / exatamente duas cores** (Infinite Guideline Station, Invasion of Ravnica; já pedido no lote 151).
 - T65 lote 155: ESQUEMA: **prevenir todo o dano a este neste turno** (Gideon, Champion of Justice 0), **'se você sacrificou' no sacrificar de cadaJogador** (Garruk −2), **contar oponentes que não descartaram 2 não-terreno** (Garruk −3).
