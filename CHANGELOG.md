@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.152.0 — 02/12/2026 · T21 pedaço 5 + T65 lotes 142–146 (fim do dia)
+T21 (BONESINGER), IA ainda desligada por padrão: pedaço 5 motivo em português de cada decisão (`ia/motivo.ts`, vai ao registro como 'pensa:' com cfg.log; a Mesa ainda não mostra). Achado: a IA prefere passar a conjurar Llanowar Elves (o passo único não vê a mana do turno seguinte) → próximo ajuste. O que falta na T21 em `planejamento/adeptos/A.md`. R1 N=20: Δ +1,3; IA ×2,7. T65 (SPIRITSEER): 1407 no banco / 997 que o motor joga; pedido de motor: cavar para o grimório (Fertile Thicket). Testes: Vitest 994/1 · lacunas 3373 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
+
 ## v0.151.0 — 02/12/2026 · T21 pedaço 4 + T65 lotes 139–141
 T21 (BONESINGER), IA ainda desligada por padrão: pedaço 4 Monte Carlo nas decisões grandes (`ia/montecarlo.ts`, 2 mundos, até 1 MC por turno). Régua R1 N=20: Δ +1,3 (dentro do ruído; a prova fica para o R1 com N grande no fechamento); IA ×2,8 o tempo do básico (teto ×3); erros 0. T65 (SPIRITSEER): 1372 no banco / 977 que o motor joga. Testes: Vitest 993/1 · lacunas 3323 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 

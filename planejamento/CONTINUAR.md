@@ -1,6 +1,6 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 02/12/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 ## Como começar (qualquer PC)
 1. `git clone https://github.com/CrunkyJager/raio-x-deck` (ou `git pull` se já tiver) → `npm ci`.
@@ -12,6 +12,17 @@ Atualizado em 02/12/2026 (sessão /raiox). Quem retomar lê ESTE arquivo primeir
 ## Regra que faltou hoje (Felipe 25/11)
 "Carta no banco" ≠ "carta funcionando". Toda entrega de deck informa os DOIS números:
 **no banco X/Y** e **motor joga X/Y** (motor-cobertura.mjs). Hoje eu disse que o deck da Ivora estava visto e 23 cartas ainda travavam (flashback, classe, lutar...). Não repetir.
+
+## Estado em 02/12 noite — v0.152.0 na main (fim do dia)
+- 02/12 entrou na main: T63 (funções globais), T09 (análise da partida, como no xadrez), T17 (gatilhos), T18 (estáticas e camadas), T19 (substituição e custos alternativos, concluída v0.145.0), T21 pedaços 1–5 (IA que joga, desligada por padrão), T65 até o lote 146.
+- Base (Stangg 200 5): 9,0/40,5/16,5/34,0, turno 9,7, erros 0 (`ferramentas/ci/base.json`). Cobertura do motor: 3048/3063 depois da T19 (hoje o banco tem mais cartas pela T65; ver `lacunas.mjs --confere`).
+- T65: no banco 1407 · motor joga 997 (fila em `planejamento/t65-fila.md`). Pedidos de motor anotados no CHANGELOG (v0.144–v0.150): soEquipar, Blitzball, Jace Mirror Mage, Vronos, Huatli, Belligerent, Wrenn and Six, Altar of the Wretched, Ninja's Blades, Narset, Lavaclaw, Gideon Blackblade, Urborg, Fertile Thicket.
+
+## Próximo passo (03/12, nesta ordem)
+1. T21 IA que joga (ramo `t21-ia`, plano aprovado em 6 pedaços): pedaços 1–5 feitos (esqueleto+régua, avaliar/valor, política 1 passo, Monte Carlo, motivo). Falta, nesta ordem (`planejamento/adeptos/A.md`): ramp/potencial de mana na nota (a IA passa em vez de conjurar Llanowar Elves) → mulligan e combate avaliados → motivo 'pensa:' na tela da Mesa → R1 N=400 → fechamento. R1 N=20 até agora: Δ +1,3 (ruído); IA ×2,7 o tempo do básico. A IA nova é chave por lugar (`cfg.agentes`), padrão = básico. Régua: `ferramentas/ia-regua.mjs` (R1 cabeça a cabeça, meta Δ médio ≥ +8; R2 espelho > 25%; R3 analista da T09; R4 custo ≤ ×3; R5 base intacta). **Pedaço 6 (IA nova vira padrão = base nova) só com ok do Felipe**, com os números de R1–R3.
+2. T65 lote 147+ (ramo `t65-cartas-populares`); o coordenador junta a cada 3 lotes.
+3. Pedidos de motor da T65 (lista acima) depois da T21.
+- Pendências do Felipe: arte dos tokens; lista do Ultra Magnus com nomes reais; T46 (Apps Script "Acesso negado"); ok do pedaço 6 da T21.
 
 ## Estado em 02/12 manhã — v0.113.0 na main
 - 01/12: Mesa ao vivo em tela cheia com ícones (v0.83), compra visível (v0.82.2), 2º comandante chega ao motor (v0.83.1), mana/Ritual consertados (v0.84).
