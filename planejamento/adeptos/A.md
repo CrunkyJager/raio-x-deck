@@ -67,12 +67,10 @@ Feito masmorras (casa, 25/11; adepto A2, ramo casa-masmorras-motor, código novo
 Casos: 702.90b ×2, 702.90c ×2, 704.5c, 701.49a ×2, 701.49b ×3, 701.49c, 309.7 ×2, 702.124k ×3, 727.1, 727.2 ×3, 727.3, 727.4, 602.5b, 603.3b (a ordem dos gatilhos muda a masmorra). Vitest 248 verde (era 220 + 2 do casa-ivora). Partida do deck (Safana|Dungeon Delver, lista limpa sem a 1ª coluna) × 3 exemplos: 40 partidas, 0 erros; no registro 63 "aventura em", 139 salas, 13 masmorras completadas, 67 "toma a iniciativa", 27 venenos de infectar. Cobertura 1263 → 1282/1753 (o banco do B entrou junto); deck masmorras.txt: 69/83 inteiras (sem trava e sem falta), 9 travadas, 7 com falta.
 Próximo passo exato (na ordem): 1. Juntar o origin/casa-ivora (1696c2f, c63c4cf): conflito só em estado.ts, COND_OK/condValorOk — ficar com a tabela PALAVRA do coordenador e pôr 'morbid' nela (morbid: (e) => M.morbido(e)), manter 'temIniciativa', 'completouMasmorra' no COND_OK e o "&& M.condMasmorraOk(se)" no condValorOk; no M.condicao trocar a linha do morbid pela da PALAVRA; não juntei porque o coordenador pediu para só anotar. 2. Travas do deck que são motor: Acererak (op repetirCada), Withercrown (perderVida.aMenosQue), Ravenloft Adventurer (perderVida.qtd com filtro comMarcador 'hit'), Alora (gatilhoAtrasado com {alvo}), Corpse Cur (gat entra com filtro "com infect": precisa de filtro kw), Demonic Gifts (modificar.gat), Dungeon Descent (custo virarOutros), Fifty Feet of Rope (virar.naoDesvira), Prosperous Thief (gat ev danoUmaVez). 3. Simplificações a fechar: incitar de verdade (701.15: ataca um jogador que não quem incitou) para a Arena; Oubliette sacrificando os três de uma vez (criatura artefato paga um só); Throne "entra com" os marcadores; infectar + toque mortífero em criatura (a ABE só olha o.mortal com dano marcado). 4. Imposto separado do antecedente já funciona; falta a montagem validar a dupla (702.124k: só Background lendário com quem tem escolhaAntecedente).
 
-## T21 IA que joga: o que falta (02/12 23:10, ordem para amanhã)
-Feito no ramo t21-ia: pedaços 1–5 (esqueleto, nota com valor Raio-X, passo à frente, Monte Carlo, motivo em português).
-R1 cabeca 20 7: Δ +1,3 (meta ≥ +8), IA ×2,7 o tempo do básico. R5 Stangg 200 5 = 9,0/40,5/16,5/34,0 t9,7.
-1. **Ramp / potencial de mana na nota** (avaliarIA): o motivo mostra "Passar" em vez de "Conjurar Llanowar Elves"
-   (+0,6 ponto), porque o passo único não vê a mana do elfo no turno seguinte.
-2. **Mulligan e combate avaliados** (hoje no básico).
-3. **Motivo na tela da Mesa**: o narrador (src/mesa/narrador.ts, lance()) ignora o verbo 'pensa:'.
-4. **R1 com N grande** (N=400) para medir o Δ de verdade.
-5. **Fechamento**: seção no NOTAS.md, CHANGELOG, planejamento/diario.md.
+## T21 IA que joga: fechada no ramo (03/12 17:35)
+Feito no ramo t21-ia: pedaços 1–5 e 5.1–5.4 (ramp na nota + passo à frente até o fim do turno; mulligan e combate; motivo na Mesa; régua em pedaços).
+R1 N=398 (7·0–399): Δ médio +18,1 (Stangg +11,1, Krenko +17,6, Lathril +26,1, Edgar +17,6; ± 2,1–2,6), R4 ×2,87, erros 0. R5 igual à base.
+O que falta:
+1. **Ok do Felipe para o pedaço 6** (IA nova vira padrão = base nova), com estes números.
+2. **2 partidas que explodem só com a IA**: `ia-regua.mjs uma 3 7 193` (Edgar) e `uma 1 7 338` (Krenko) passam de 240 s / heap out of memory; perfil aponta ações de estado (M.abe → camadas/resistência) e combate numa mesa enorme. Achar o que cresce (fichas? laço de ativação que o freio não pega?) e pôr um teto antes do pedaço 6.
+3. R4 no limite (×2,87, oscila até ×3,5 com a máquina carregada).
