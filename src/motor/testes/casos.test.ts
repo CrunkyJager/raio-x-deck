@@ -9664,6 +9664,13 @@ caso('207.2c', 'convergir: Painful Truths compra e perde vida igual às CORES de
     igual([v - e.jogs[0].vida, e.jogs[0].zonas.mao.length - (m - 1)], [n, n], ts.join('+'));
   }
 });
+caso('608.2h', 'Starlit Sanctum: ganha vida igual à RESISTÊNCIA da sacrificada (LKI; conta de sacrificadas o resist)', () => {
+  const e = cena({ campo: [[0, 'Starlit Sanctum'], [0, 'Wall of Omens']] }); const w = objN(e, 0, 'Wall of Omens');
+  const sac = [M.lkiDe(e, w)]; M.mover(e, w.id, 'cemiterio', { sac: true });
+  const v = e.jogs[0].vida;
+  M.executar(e, M.carta('Starlit Sanctum').atv[1].fx[0], ctxT(0, { este: objN(e, 0, 'Starlit Sanctum').id, sac }), null);
+  igual(e.jogs[0].vida, v + 4, 'Wall of Omens 0/4');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
