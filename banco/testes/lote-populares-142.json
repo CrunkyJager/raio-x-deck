@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-142",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 142",
+ "casos": [
+  {
+   "carta": "Ob Nixilis of the Black Oath",
+   "situacao": "+2 com 3 oponentes",
+   "espera": "cada oponente perde 1 e você ganha 3"
+  },
+  {
+   "carta": "Ob Nixilis of the Black Oath",
+   "situacao": "−2",
+   "espera": "Demônio 5/5 voador e você perde 2"
+  },
+  {
+   "carta": "Boots of Speed",
+   "situacao": "equipada",
+   "espera": "+1/+0 e pressa"
+  },
+  {
+   "carta": "Junktown",
+   "situacao": "{4}{R}, {T}, sacrificar",
+   "espera": "três fichas Junk"
+  },
+  {
+   "carta": "Skyclave Cleric",
+   "situacao": "entra",
+   "espera": "ganha 2"
+  },
+  {
+   "carta": "Ajani Goldmane",
+   "situacao": "−6 com 30 de vida",
+   "espera": "ficha Avatar 30/30"
+  },
+  {
+   "carta": "Twin Blades",
+   "situacao": "entra",
+   "espera": "anexa a criatura sua alvo, golpe duplo até o fim do turno"
+  }
+ ]
+}
