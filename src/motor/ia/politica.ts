@@ -5,6 +5,7 @@ import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
 import { valorCarta } from './valor';
 import { clonarLeve, ehGrande, escolherMC, MAX_MC_TURNO, PERTO } from './montecarlo';
+import { logLigado, motivoAcao, motivoAlvo, registrar, type ResultadoMC } from './motivo';
 export { clonarLeve };
 
 type Agente = (e: Estado, p: Pergunta) => number;
@@ -48,10 +49,18 @@ export function decidirAcao(e: Estado, p: Pergunta, basico: Agente, memo?: MemoM
   if (memo && ord.length >= 2 && isFinite(ord[1].v) && ord[0].v - ord[1].v < PERTO) {
     if (memo.t !== e.turno.n) { memo.t = e.turno.n; memo.n = 0; }
     const ks = [...new Set([ord[0].k, ord[1].k, kb])];
-    if (memo.n < MAX_MC_TURNO && ehGrande(e, p, ks)) { memo.n++; return escolherMC(e, p, ks, kb, basico, MARGEM); }
+    if (memo.n < MAX_MC_TURNO && ehGrande(e, p, ks)) {
+      memo.n++;
+      const mc = {} as ResultadoMC, k = escolherMC(e, p, ks, kb, basico, MARGEM, mc);
+      if (logLigado(e)) registrar(e, p.j, motivoAcao(e, p, k, kb, semMargem(ord, kb), mc));
+      return k;
+    }
   }
+  if (logLigado(e)) registrar(e, p.j, motivoAcao(e, p, ord[0].k, kb, semMargem(ord, kb)));
   return ord[0].k;
 }
+/** as notas como saíram do passo à frente (a do básico sem o bônus MARGEM), na mesma ordem */
+const semMargem = (ord: { k: number; v: number }[], kb: number) => ord.map(o => ({ k: o.k, v: o.k === kb ? o.v - MARGEM : o.v }));
 
 /** quanto um objeto pesa na força do dono (a mesma conta de forcaIA, só dele) */
 export function pesoObjeto(e: Estado, id: number): number {
@@ -77,6 +86,7 @@ export function decidirAlvo(e: Estado, p: Pergunta, kb: number): number {
     const v = pesoObjeto(e, op.o);
     if (v > mv) { mv = v; melhor = i; }
   });
+  if (melhor !== kb && logLigado(e)) registrar(e, p.j, motivoAlvo(e, p, melhor, kb, id => pesoObjeto(e, id)));
   return melhor;
 }
 

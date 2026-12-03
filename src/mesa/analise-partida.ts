@@ -69,6 +69,7 @@ export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura
 // T21: determinizar mora em src/motor/ia/montecarlo.ts (a IA usa o mesmo)
 export { determinizar } from '../motor/ia/montecarlo';
 import { determinizar } from '../motor/ia/montecarlo';
+import { rotuloOp } from '../motor/ia/motivo';
 
 // ---------- 3. as opções de cada decisão ----------
 /** um passo da declaração de ataque, já com nomes: {quem, alvo} ('todas' = o atalho da tela; null = pronto) */
@@ -93,16 +94,7 @@ function ataqueDaIA(e0: any, eu: number): string {
   }
   return rotuloAtaque(passos);
 }
-const VERBO: Record<string, string> = { conjurar: 'Conjurar', terreno: 'Baixar', ativar: 'Ativar', passar: 'Passar', virarParaCima: 'Desvirar', suspender: 'Suspender', prever: 'Prever', tramar: 'Tramar', destrancar: 'Destrancar' };
-export function rotuloOp(e: any, op: any): string {
-  const ob = op.id !== undefined ? e.objs[op.id] : null, jog = op.jog !== undefined ? e.jogs[op.jog] : null;
-  if (op.a === 'passar') return 'Passar';
-  if (op.a === 'pronto') return 'Pronto';
-  if (op.a === 'sim') return 'Sim'; if (op.a === 'nao') return 'Não';
-  if (VERBO[op.a]) return `${VERBO[op.a]} ${ob ? ob.n : ''}`.trim();
-  const alvo = jog ? jog.nome : op.o !== undefined && e.objs[op.o] ? e.objs[op.o].n : '';
-  return [op.a, ob ? ob.n : '', alvo ? '→ ' + alvo : '', op.v !== undefined && typeof op.v !== 'object' ? String(op.v) : ''].filter(Boolean).join(' ');
-}
+export { rotuloOp };
 const MANA = new Set(['mana', 'manaEsc']);
 /** a ação que conta (mana não é decisão; cópias da mesma carta valem uma) */
 const chaveOp = (e: any, op: any) => op.a + '|' + (op.id !== undefined ? e.objs[op.id].n : '') + '|' + JSON.stringify({ ...op, id: undefined });

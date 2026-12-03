@@ -2,6 +2,7 @@
 // deixa duas opções quase empatadas e uma delas é conjurar uma carta cara, sorteia AMOSTRAS mundos com o que a IA não vê
 // (mãos dos outros e grimórios: determinizar, o mesmo da análise da partida, T09), joga cada opção com o básico até o
 // fim do turno do próximo jogador e fica com a de maior nota média (pareada: as opções veem os mesmos mundos).
+import type { ResultadoMC } from './motivo';
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
 
@@ -50,7 +51,7 @@ export function rolar(c: Estado, eu: number, basico: Agente): number {
 const sementeDe = (e: Estado, a: number) => ((e.rng >>> 0) ^ Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(e.turno.n + 1, 7919)) >>> 0;
 
 /** compara ks nos mesmos AMOSTRAS mundos; kb (a do básico) leva a MARGEM de vantagem por mundo */
-export function escolherMC(e: Estado, p: Pergunta, ks: number[], kb: number, basico: Agente, margem: number): number {
+export function escolherMC(e: Estado, p: Pergunta, ks: number[], kb: number, basico: Agente, margem: number, saida?: ResultadoMC): number {
   const soma = ks.map(k => (k === kb ? margem * AMOSTRAS : 0));
   for (let a = 0; a < AMOSTRAS; a++) {
     const base = determinizar(clonarLeve(e), p.j, sementeDe(e, a));
@@ -61,5 +62,6 @@ export function escolherMC(e: Estado, p: Pergunta, ks: number[], kb: number, bas
   }
   let m = 0;
   soma.forEach((v, x) => { if (v > soma[m]) m = x; });
+  if (saida) Object.assign(saida, { ks, mundos: AMOSTRAS, medias: soma.map((v, x) => (v - (ks[x] === kb ? margem * AMOSTRAS : 0)) / AMOSTRAS) });
   return ks[m];
 }
