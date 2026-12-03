@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-143",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 143",
+ "casos": [
+  {
+   "carta": "Rimefire Torque",
+   "situacao": "entra permanente seu do tipo escolhido",
+   "espera": "marcador de carga"
+  },
+  {
+   "carta": "Invasion of Tolvada",
+   "situacao": "entra",
+   "espera": "permanente não-batalha do cemitério volta"
+  },
+  {
+   "carta": "Invasion of Tolvada",
+   "situacao": "The Broken Sky, sua etapa final",
+   "espera": "Espírito 1/1 voador"
+  },
+  {
+   "carta": "Skyclave Pick-Axe",
+   "situacao": "terreno seu entra",
+   "espera": "equipada +2/+2"
+  },
+  {
+   "carta": "Thief's Knife",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Professor Dellian Fel",
+   "situacao": "−6, você ganha 3",
+   "espera": "oponente alvo perde 3"
+  },
+  {
+   "carta": "Witch's Cauldron",
+   "situacao": "{1}{B}, {T}, sacrificar criatura",
+   "espera": "ganha 1 e compra 1"
+  },
+  {
+   "carta": "Rix Maadi, Dungeon Palace",
+   "situacao": "{1}{B}{R}, {T}",
+   "espera": "cada jogador descarta 1"
+  }
+ ]
+}
