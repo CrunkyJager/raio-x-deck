@@ -254,15 +254,16 @@ const basico = (e: Estado, p: Pergunta) => {
     case 'evitarPerda': return evitarPerda(e, p);
     case 'proliferar': {              // o que é meu e não tem −1/−1; do oponente, veneno ou −1/−1
       const k = p.ops.findIndex(op => op.a === 'proliferar' && (op.jog !== undefined ? op.jog !== p.j
-        : (o(op.id).ctrl === p.j) === !((o(op.id).marc['-1/-1'] || 0) > 0)));
-      return k >= 0 ? k : 0;
+        : (o(op.id).ctrl === p.j) === !((o(op.id).marc['-1/-1'] || 0) > 0))); return k >= 0 ? k : 0;
     }
-    case 'escolha': {
+    case 'escolha': {   // numero (Expel the Interlopers: destrói poder ≥ N): um acima do maior poder seu
       if (p.ctx && p.ctx.o === 'trocaTexto') return 0;   // 612: as opções vêm do tipo mais citado no texto dele (o que mais muda)
       if (p.ops.some(op => op.a === 'tipoCarta')) {   // "choose a card type": redução (Cloud Key) → o tipo mais comum nas suas mágicas; proteção (Serra's Emissary) → o mais comum nos oponentes
         const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'reduzCusto');
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
+      if (p.ops[0].a === 'numero')
+        return Math.min(10, Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1)));
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       const k = p.ops.findIndex(op => op.a === 'cor' && J.ci.includes(op.v)); return k >= 0 ? k : 0;
     }
@@ -271,7 +272,6 @@ const basico = (e: Estado, p: Pergunta) => {
 };
 // a decisão só lê o estado: lê em lote (contagens das estáticas valem para a pergunta inteira)
 M.agenteBasico = () => (e: Estado, p: Pergunta) => M.lote(() => basico(e, p));
-
 // ---- descarte (filtrar a mão) ----
 // valor de descartar a carta (menor = melhor descartar): loucura que dá para pagar depois (−3), terreno que sobra (−2),
 // o resto pelo valor de mana. Terreno sobra quando a mão já tem o da jogada deste turno e o campo tem 5 ou mais.

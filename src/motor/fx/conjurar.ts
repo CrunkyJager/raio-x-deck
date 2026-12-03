@@ -291,13 +291,13 @@ Object.assign(H, {
       M.log(e, o.n, 'fica no exílio (não conjurada pelo suspender)');
     },
   },
-  escolher: {                                                       // "choose a creature type / a color" na resolução: vale para os efeitos seguintes (ctx.escolha)
+  escolher: {                                                       // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
     campos: ['o'],
     qtd: q => q === undefined,
-    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor') && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && f.o === 'tipoCriatura' && dentroCada > 0)),
+    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || (f.o === 'numero' && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && f.o === 'tipoCriatura' && dentroCada > 0)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ops;
-      if (f.o === 'cor') ops = 'WUBRG'.split('').map(v => ({ a: 'cor', v }));
+      if (f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
       else {                                                         // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
         for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const s of M.dadoDe(e, x).sub || []) t.add(s);
@@ -305,7 +305,7 @@ Object.assign(H, {
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
       const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
-      ctx.escolha = f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : { tipo: r.v }) };
+      ctx.escolha = f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
   },
