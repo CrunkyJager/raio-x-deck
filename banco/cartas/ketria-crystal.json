@@ -1,0 +1,1 @@
+{"v":2,"n":"Ketria Crystal","id":"3ee5d7b6-0263-4239-a5fb-de1e1a220c55","oracleHash":"4e4f935d","custo":{"g":3},"vm":3,"ci":"URG","cores":"","tipos":["Artifact"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G","U","R"],"qtd":1}]}],"kw":[{"k":"ciclar","custo":{"g":2}}],"rev":{"por":"adepto-populares","em":"2026-12-03","teste":"lote-populares-164.json"}}

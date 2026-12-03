@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-164",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 164",
+ "casos": [
+  {
+   "carta": "Grim Reaper's Scythe",
+   "situacao": "criatura sai do seu cemitério",
+   "espera": "ficha Zombie 2/2 preta"
+  },
+  {
+   "carta": "Everything Pizza",
+   "situacao": "entra",
+   "espera": "busca terreno básico para a mão"
+  },
+  {
+   "carta": "Unbender Tine",
+   "situacao": "{T}",
+   "espera": "desvira outra permanente alvo"
+  },
+  {
+   "carta": "Ketria Crystal",
+   "situacao": "{T}",
+   "espera": "G, U ou R"
+  },
+  {
+   "carta": "Crude Bent Blade",
+   "situacao": "entra",
+   "espera": "oponente alvo sacrifica uma criatura"
+  },
+  {
+   "carta": "Shuttlecraft Galileo",
+   "situacao": "terreno seu entra",
+   "espera": "ficha Officer 1/1 vermelha"
+  }
+ ]
+}
