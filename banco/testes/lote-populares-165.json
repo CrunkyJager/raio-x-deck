@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-165",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 165",
+ "casos": [
+  {
+   "carta": "Blighted Gorge",
+   "situacao": "{4}{R},{T},sacrificar",
+   "espera": "2 de dano em qualquer alvo"
+  },
+  {
+   "carta": "U.S.S. Enterprise-E, Sovereign",
+   "situacao": "entra",
+   "espera": "destrói as criaturas viradas"
+  },
+  {
+   "carta": "Maze Skullbomb",
+   "situacao": "{1},sacrificar",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Temur Banner",
+   "situacao": "{T}",
+   "espera": "G, U ou R"
+  },
+  {
+   "carta": "Nissa, Nature's Artisan",
+   "situacao": "+3",
+   "espera": "ganha 3 de vida"
+  },
+  {
+   "carta": "Tibalt, the Fiend-Blooded",
+   "situacao": "+1",
+   "espera": "compra 1 e descarta 1 ao acaso"
+  }
+ ]
+}
