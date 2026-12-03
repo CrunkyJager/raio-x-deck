@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.156.0 — 03/12/2026 · T65 lotes 156–158
+T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1527 no banco / 1068 que o motor joga (lotes 156: 10/6, 157: 10/6, 158: 10/5). Travas corrigidas no banco: descartar a mão é `qtd maoInteira` (`tudo` travava: Chandra Ablaze, Sarkhan the Dragonspeaker, Wheel of Misfortune) e 'não pode bloquear' em alvo vira `modificar` (Smoldering Spires). Snapshot da Vivi Ornitier mudou (lote 157). Testes: Vitest 994/1 · lacunas 3493 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.155.0 — 03/12/2026 · T65 lotes 153–155
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1497 no banco / 1051 que o motor joga (lotes 153: 10/4, 154: 10/5, 155: 10/6). Sem trava nova (Mu Yanling −8 ficou com fx vazio: emblema com est vazia travaria o motor). Pedidos de esquema novos em `banco/pedidos-esquema.md`; faltas em `planejamento/t65-fila.md`. Testes: Vitest 994/1 · lacunas 3463 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
