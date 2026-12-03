@@ -1,5 +1,6 @@
 <script lang="ts">
   import Lista from './telas/Lista.svelte';
+  import Reportar from './telas/Reportar.svelte';
   // Casca Svelte 5 (T43 d): a parte fixa da página (cabeçalho, abas, aba Lista, as caixas onde análise, montar e mesa
   // desenham e o rodapé) sai do index.html e vem daqui, igual ao HTML de antes. main.ts monta esta casca
   // direto no <body> (antes dos <script>) e só depois sobe os módulos, que continuam desenhando dentro de #out, #montar…
@@ -39,5 +40,6 @@
   <div id="out"></div>
   <div id="mesa" class="tout" data-s="mesa" hidden></div>
   <div id="aovivo" class="tout" data-s="aovivo" hidden></div>
+  <div class="rep-rodape"><span class="note">Testando o Raio-X? Achou um erro ou tem uma ideia?</span><Reportar /></div>
   <p class="note" style="margin-top:8px">Preços em reais: menor anúncio no <a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">MYP Cards</a> (API pública); carta sem anúncio lá usa o preço do Scryfall convertido pela cotação do dia. Dados e imagens de cartas: Scryfall. Funções e popularidade: Scryfall e EDHREC, atualizados em 15/11/2026. As faixas de referência seguem o que decks de Commander costumam usar; são ponto de partida, não lei.</p>
 </div>

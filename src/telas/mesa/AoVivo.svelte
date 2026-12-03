@@ -41,6 +41,7 @@
     {:else}<div class="verdict v-good" id="v-faltas">Todas as {F.tot} cartas do seu deck estão no banco do motor e jogam completas.</div>{/if}
   {/if}
 </section>
+{#if S.salva}<div class="verdict v-good" id="v-salva">Partida retomada de onde você parou (salva neste navegador às {new Date(S.salva.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, {S.salva.n} escolha{S.salva.n === 1 ? '' : 's'}). <button class="btn small" data-descarta onclick={() => acao({ tipo: 'descartaSalva' })}>Descartar partida salva</button></div>{/if}
 <div id="v-mesa">
   {#if vm.k === 'replay' && S.jogo}
     {#if vm.fim}<div class="verdict {vm.fim.bom ? 'v-good' : 'v-bad'}">{vm.fim.txt} Reveja a partida abaixo, lance a lance.</div>{/if}

@@ -86,8 +86,17 @@ class Mesa {
   tocando = $state<'' | 'play' | 'cont'>(''); vel = $state(800);
   nomes = $state.raw<string[]>([]); jogoTrocas = $state(0); x1eu = $state(0); fundoV = $state(0);
   an = $state.raw<Analise | null>(null);   // T09: a análise da partida que acabou de ser jogada (Worker próprio)
+  salva = $state.raw<{ t: number; n: number } | null>(null);   // Felipe 03/12: partida retomada do navegador (hora em que foi salva, nº de escolhas)
 }
 export const S = new Mesa();
+// Felipe 03/12: o botão "Reportar problema" manda junto a mesa, o turno e as últimas linhas do registro da partida aberta
+const linhaReg = (l: any) => (l.t != null ? `T${l.t} ` : '') + String(l.txt || '');
+pagina.contextoMesa = () => {
+  const vm = S.vm, mesa = S.nomes.join(' · ');
+  if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q; return { mesa, turno: Q ? Q.t ?? null : null, registro: (T.q ? T.q.log || [] : (T.resumo || [])).map(linhaReg) }; }
+  if (S.jogo && S.mostrado) return { mesa, turno: S.mostrado.t ?? null, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg) };
+  return { mesa, turno: null, registro: [] };
+};
 export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
 
 // ---------- seu deck e os oponentes ----------
@@ -363,6 +372,28 @@ function irDecisao(n: number) {
 
 // ---------- T27: você joga (o motor pergunta, a tela responde e o motor refaz a partida do zero com a mesma semente) ----------
 let JG: any = null;
+// Felipe 03/12 ("quando recarrega a página tudo some, inclusive a batalha"): a partida é a semente + as suas escolhas
+// (JG.msg + JG.esc), então guardar isso a cada decisão basta: ao abrir a página o motor refaz tudo até a mesma pergunta
+// (como o Desfazer). Só neste navegador (localStorage); o X1 não (depende do amigo do outro lado).
+const SALVA_K = 'raiox:partidaSalva';
+function salvaPartida(G: any = JG) {
+  if (!G || G.rede) return;
+  try { localStorage.setItem(SALVA_K, JSON.stringify({ v: 1, t: Date.now(), msg: G.msg, esc: G.esc, Ms: G.Ms, cmdNome: G.cmdNome, nomes: S.nomes, trocas: S.jogoTrocas })); }
+  catch (_) { /* sem espaço ou sem localStorage: segue sem salvar */ }
+}
+function lePartida(): any { try { const v = JSON.parse(localStorage.getItem(SALVA_K) || 'null'); return v && v.v === 1 && v.msg && Array.isArray(v.esc) ? v : null; } catch (_) { return null; } }
+function apagaPartida() { try { localStorage.removeItem(SALVA_K); } catch (_) { /* nada */ } S.salva = null; }
+/** ao abrir a página: se há partida salva, refaz até a pergunta onde ela parou */
+async function retomaPartida() {
+  const sv = lePartida(); if (!sv) return;
+  await pronto(); parar(); pararAnalise(true); S.jogo = null; S.x1eu = 0; X1 = null;
+  S.nomes = sv.nomes || []; S.jogoTrocas = sv.trocas || 0; S.salva = { t: sv.t, n: sv.esc.length };
+  JG = { msg: sv.msg, esc: sv.esc, Ms: sv.Ms, cmdNome: sv.cmdNome, q: null, visto: 1e9, sel: new Set(), alvo: null };
+  S.jgOn = true; S.vm = { k: 'nada' };
+  await espera6s(buscaImagens(JG.Ms.flatMap((M: any[]) => M.map((m: any) => m.nome))));
+  avancaEu();
+}
+let retomou = false;
 let X1: any = null;
 function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }): void {
   const G = JG, prev = G.ultQ && G.ultQ !== Q ? G.ultQ : null; G.ultQ = Q;
@@ -374,6 +405,7 @@ async function jogaEu() {
   const { Ops, nomes } = opsVivo();
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
+  apagaPartida();
   JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   S.euOff = true; S.euTxt = 'Buscando as cartas…';
@@ -399,7 +431,7 @@ async function avancaEu() {
     if (JG.rede && q.j !== JG.eu) {                                   // T47: a pergunta é do amigo; espera a escolha dele chegar
       JG.q = null; telaEu(q.quadro, { espera: `Vez de ${S.nomes[q.j] || 'seu amigo'}… esperando a escolha dele.` }); return;
     }
-    desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); return;
+    desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); salvaPartida(); return;
   }
   // acabou: vira a Mesa ao vivo normal, para rever a partida inteira lance a lance
   const G = JG; JG = null; S.jgOn = false;
@@ -408,6 +440,7 @@ async function avancaEu() {
   const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
   J.partida = { msg: G.msg, esc: G.esc.slice(), eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
+  if (!G.rede) salvaPartida(G);   // a partida que acabou também volta depois de recarregar (como replay)
   abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
 }
 async function mostraPassos(ps: any[]) {
@@ -438,7 +471,7 @@ const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm';
 const x1Peer = async () => { const m = await import(/* @vite-ignore */ PEERJS); return new m.Peer(); };
 const x1Aviso = (txt: string, mau?: boolean) => { S.vm = { k: 'aviso', txt, mau }; };
 export const salaUrl = () => new URLSearchParams(location.search).get('sala');
-function x1Comum(eu: number) { parar(); pararAnalise(true); S.jogo = null; JG = null; S.jgOn = false; S.x1eu = eu; }
+function x1Comum(eu: number) { apagaPartida(); parar(); pararAnalise(true); S.jogo = null; JG = null; S.jgOn = false; S.x1eu = eu; }
 async function x1Criar() {
   await pronto(); x1Comum(0);
   if (!meuCmd()) { x1Aviso('Cole o seu deck na aba Lista antes de criar a sala.', true); return; }
@@ -507,7 +540,7 @@ export function acao(a: Acao): string | void {
     case 'vivoOp': { const ids = vivoSel().slice(); ids[k.j] = k.id; pref('vivoOps', ids); return; }
     case 'vivoTrocas': pref('vivoTrocas', k); return;
     case 'sortear': { const nO = S.P.vivoFmt === '1' ? 1 : 3; const ids = listaOps().map(o => o.id).filter(id => id !== 'ex:' + meuCmd()); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } pref('vivoOps', ids.slice(0, nO)); return; }
-    case 'partida': JG = null; S.jgOn = false; jogaPartida(); return;
+    case 'partida': JG = null; S.jgOn = false; apagaPartida(); jogaPartida(); return;
     case 'eu': jogaEu(); return;
     case 'x1': { const sala = salaUrl(); sala ? x1Entrar(sala) : x1Criar(); return; }
     case 'reg': { let f = regFiltro(); f = k === 'todos' ? [] : f.includes(k) ? f.filter(x => x !== k) : [...f, k]; if (f.length === REG.length) f = []; pref('vivoReg', f); if (JG && JG.q) desenhaEu(); return; }
@@ -525,7 +558,8 @@ export function acao(a: Acao): string | void {
     case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
     case 'desf': if (!JG || JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'sai': JG = null; S.jgOn = false; S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    case 'sai': JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
     case 'resp': responde(k); return;
@@ -556,9 +590,10 @@ function novoDeck(A: any) {
   S.A = A; EU = null; S.res = null; S.rtrocas = null; S.rterra = null; S.erro = ''; S.jogo = null; JG = null; S.jgOn = false; parar();
   S.vm = { k: 'nada' }; S.goTxt = null; S.euTxt = null; S.ver++;
   if (location.hash === '#aovivo') vivoJa();
+  if (!retomou) { retomou = true; retomaPartida(); }   // 1ª análise depois de abrir a página (o deck salvo): volta a partida
 }
 document.addEventListener('raiox:deck', (e: any) => novoDeck(e.detail));
-if (pagina.raioX?.last) { S.A = pagina.raioX.last; contaFaltas(S.A); }
+if (pagina.raioX?.last) { S.A = pagina.raioX.last; contaFaltas(S.A); retomou = true; retomaPartida(); }
 // a aba Trocas mexe nas trocas marcadas e no 'raiox:vivoTrocas' direto: ao voltar para a Mesa ao vivo, relê
 window.addEventListener('hashchange', () => { if (location.hash !== '#aovivo') parar(); else if (S.A) { S.P.vivoTrocas = store.get('vivoTrocas', '0'); S.ver++; vivoJa(); } });
 dados.then(() => { S.rows = !!ROWS; S.nDecks = DECKS.length; if (location.hash === '#aovivo') vivoJa(); });

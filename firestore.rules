@@ -16,5 +16,23 @@ service cloud.firestore {
         && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() < 150
         && request.resource.data.em is timestamp;
     }
+    // 03/12 (Felipe): "Reportar problema" dos testers (src/reportar.ts). Qualquer visitante só CRIA, com estes campos e
+    // tamanhos; ninguém lê, muda ou apaga pelo site (o Felipe lê com a conta do projeto: ferramentas/reportes.mjs).
+    match /reportes/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'texto', 'contato', 'versao', 'pagina', 'deck', 'mesa', 'turno', 'registro', 'ua', 'em'])
+        && request.resource.data.keys().hasAll(['tipo', 'texto', 'em'])
+        && request.resource.data.tipo in ['erro', 'duvida', 'sugestao']
+        && request.resource.data.texto is string && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 4000
+        && (!('contato' in request.resource.data) || (request.resource.data.contato is string && request.resource.data.contato.size() <= 150))
+        && (!('versao' in request.resource.data) || (request.resource.data.versao is string && request.resource.data.versao.size() <= 40))
+        && (!('pagina' in request.resource.data) || (request.resource.data.pagina is string && request.resource.data.pagina.size() <= 200))
+        && (!('deck' in request.resource.data) || (request.resource.data.deck is string && request.resource.data.deck.size() <= 1500))
+        && (!('mesa' in request.resource.data) || (request.resource.data.mesa is string && request.resource.data.mesa.size() <= 600))
+        && (!('turno' in request.resource.data) || (request.resource.data.turno is int && request.resource.data.turno >= 0 && request.resource.data.turno <= 999))
+        && (!('registro' in request.resource.data) || (request.resource.data.registro is string && request.resource.data.registro.size() <= 12000))
+        && (!('ua' in request.resource.data) || (request.resource.data.ua is string && request.resource.data.ua.size() <= 400))
+        && request.resource.data.em is timestamp;
+    }
   }
 }

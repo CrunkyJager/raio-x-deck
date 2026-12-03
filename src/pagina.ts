@@ -27,6 +27,8 @@ export const pagina = {
   /** a construção guiada (objeto G) e o texto/deck do Montar, para olhar no console */
   guiado: null as unknown,
   montar: null as unknown,
+  /** Felipe 03/12 (Reportar problema): o que a Mesa sabe da partida aberta (mesa, turno, registro); null fora da Mesa */
+  contextoMesa: null as (() => { mesa: string; turno: number | null; registro: string[] }) | null,
 };
 
 export function definirRaioX(R: RaioX) { pagina.raioX = R; window.RAIOX = R; }
