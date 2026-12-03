@@ -33,4 +33,17 @@ describe('IA que joga (T21)', () => {
     expect(r1.turno).toBeGreaterThan(0);
     expect(resumo(r1)).toBe(resumo(r2));
   }, 120000);
+  it('a IA diz em português o motivo de cada decisão (pedaço 5) e isso não muda a partida', () => {
+    const Ds = [deck('A'), deck('B')], cfg = { T: 6, leve: true, agentes: ['ia', 'basico'] };
+    const antes = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, cfg);
+    const log = M.log, ditos: string[] = [];
+    M.log = (e: any, ...p: any[]) => { if (p[1] === 'pensa:') ditos.push(p[2]); return log(e, ...p); };
+    try {
+      const r = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, cfg);
+      expect(resumo(r)).toBe(resumo(antes));
+    } finally { M.log = log; }
+    expect(ditos.length).toBeGreaterThan(0);
+    for (const t of ditos) expect(t).toMatch(/^"[^"]+"(, igual ao básico| em vez de "[^"]+" \(a do básico\)):.*\d+,\d/);
+    if (process.env.VER_MOTIVOS) console.log([...new Set(ditos)].slice(0, 12).join('\n'));
+  }, 120000);
 });
