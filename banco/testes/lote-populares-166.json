@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-166",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 166",
+ "casos": [
+  {
+   "carta": "Balduvian Trading Post",
+   "situacao": "{T}",
+   "espera": "{C}{R}"
+  },
+  {
+   "carta": "Getaway Barrel",
+   "situacao": "vai do campo ao cemitério",
+   "espera": "põe criatura aleatória do topo 13 no campo"
+  },
+  {
+   "carta": "U.S.S. Voyager, Lone Wanderer",
+   "situacao": "entra",
+   "espera": "dois terrenos do topo entram virados"
+  },
+  {
+   "carta": "Gideon, the Oathsworn",
+   "situacao": "−9",
+   "espera": "exila Gideon e as criaturas dos oponentes"
+  },
+  {
+   "carta": "Teferi's Isle",
+   "situacao": "{T}",
+   "espera": "{U}{U}"
+  },
+  {
+   "carta": "Meltstrider's Gear",
+   "situacao": "entra",
+   "espera": "anexa a uma criatura sua: +2/+1 e alcance"
+  }
+ ]
+}
