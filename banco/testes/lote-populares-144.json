@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-144",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 144",
+ "casos": [
+  {
+   "carta": "Cargo Ship",
+   "situacao": "{T}",
+   "espera": "{C} só para artefato"
+  },
+  {
+   "carta": "Everglades",
+   "situacao": "entra sem Pântano desvirado",
+   "espera": "é sacrificada"
+  },
+  {
+   "carta": "Gisa's Favorite Shovel",
+   "situacao": "equipada ataca",
+   "espera": "defensor sacrifica criatura; você cria Walker"
+  },
+  {
+   "carta": "Jace, Cunning Castaway",
+   "situacao": "−2",
+   "espera": "Ilusão 2/2"
+  },
+  {
+   "carta": "Gideon of the Trials",
+   "situacao": "0 (primeira)",
+   "espera": "vira 4/4 indestrutível"
+  },
+  {
+   "carta": "Way of the Necromancer",
+   "situacao": "criatura sua morre",
+   "espera": "+1 lealdade em cada planeswalker seu"
+  },
+  {
+   "carta": "Seaside Haven",
+   "situacao": "{W}{U}, {T}, sacrificar Pássaro",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Hostile Hostel",
+   "situacao": "3º marcador de alma",
+   "espera": "transforma em Creeping Inn"
+  }
+ ]
+}
