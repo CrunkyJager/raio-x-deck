@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-150",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 150",
+ "casos": [
+  {
+   "carta": "Sarkhan, Dragonsoul",
+   "situacao": "+2",
+   "espera": "1 de dano em cada oponente e em cada criatura deles"
+  },
+  {
+   "carta": "Arlinn, Voice of the Pack",
+   "situacao": "Lobo seu entra",
+   "espera": "com um marcador +1/+1 a mais"
+  },
+  {
+   "carta": "Ghitu Encampment",
+   "situacao": "{1}{R}",
+   "espera": "vira 2/1 Guerreiro com iniciativa"
+  },
+  {
+   "carta": "Atmospheric Greenhouse",
+   "situacao": "entra / 8 marcadores de carga",
+   "espera": "+1/+1 em cada criatura sua; vira criatura voadora com atropelar"
+  },
+  {
+   "carta": "Chandra, Heart of Fire",
+   "situacao": "primeiro +1",
+   "espera": "descarta a mão, exila 3 do topo e pode jogá-las no turno"
+  },
+  {
+   "carta": "Chandra, Bold Pyromancer",
+   "situacao": "−7",
+   "espera": "10 no jogador alvo e em cada criatura e planeswalker dele"
+  }
+ ]
+}
