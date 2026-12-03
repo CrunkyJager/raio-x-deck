@@ -66,18 +66,9 @@ export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura
 }
 
 // ---------- 2. o que o humano não via, sorteado de novo ----------
-export function determinizar(e: any, eu: number, semente: number) {
-  e.rng = semente >>> 0;
-  for (const J of e.jogs) {
-    if (J.i === eu) { M.embaralhar(e, J.zonas.grimorio); continue; }
-    const nm = J.zonas.mao.length, todos = M.embaralhar(e, [...J.zonas.mao, ...J.zonas.grimorio]);
-    J.zonas.mao = todos.slice(0, nm); J.zonas.grimorio = todos.slice(nm);
-    for (const id of J.zonas.mao) e.objs[id].zona = 'mao';
-    for (const id of J.zonas.grimorio) e.objs[id].zona = 'grimorio';
-  }
-  e.rng = (semente ^ 0x9E3779B9) >>> 0;                             // a sorte do resto da partida também é a da amostra
-  return e;
-}
+// T21: determinizar mora em src/motor/ia/montecarlo.ts (a IA usa o mesmo)
+export { determinizar } from '../motor/ia/montecarlo';
+import { determinizar } from '../motor/ia/montecarlo';
 
 // ---------- 3. as opções de cada decisão ----------
 /** um passo da declaração de ataque, já com nomes: {quem, alvo} ('todas' = o atalho da tela; null = pronto) */
