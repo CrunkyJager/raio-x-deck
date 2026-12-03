@@ -2,7 +2,10 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 21:05 · FARSEER · v0.145.0: T19 concluída + T65 lotes 121–123 (1217/880); base igual.
+- 02/12 · FARSEER · v0.144.0: T19 pedaço 4 partes 1–2 + T65 lotes 118–120 (1192/857); base igual.
 - 02/12 · FARSEER · v0.143.0: T19 pedaços 1–2 + T65 lotes 116–117 (1162/836); base igual.
+- 02/12 20:55 · T19 · concluída no ramo t19-substituicao (pedaços 1–5): cobertura 3048/3063, base igual, Vitest 988. 15 travadas de outras famílias ficam para depois.
 - 02/12 20:00 · FARSEER · v0.142.0: T18 concluída (base nova 9,0/40,5/16,5/34,0 t9,7, Kiki-Jiki) + T65 lote 115. Próxima: T19.
 - 02/12 19:00 · FARSEER · v0.141.0: T18 pedaços 1–2 (temporários + anexos); cobertura 3031/3053; base igual.
 - 02/12 · FARSEER · v0.140.0: T65 lotes 112–114 (1136/792). T18 com o BONESINGER (plano 1–5 aprovado).
@@ -124,4 +127,3 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12 ~13h: v0.127.0 — T63 pedaços 1–3.
 - 02/12: v0.128.0 — T65 82–84 (840/589).
 - 02/12 ~13h40: v0.129.0 — T63 pedaços 4–6.
-- 02/12 · FARSEER · v0.144.0: T19 pedaço 4 partes 1–2 + T65 lotes 118–120 (1192/857); base igual.

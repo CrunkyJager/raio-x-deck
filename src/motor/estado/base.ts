@@ -115,7 +115,7 @@ export const comNivel = (d: Dado, nv: number) => {
   let m = NIVEL.get(d); if (!m) NIVEL.set(d, (m = new Map()));
   let r = m.get(nv); if (r) return r;
   r = { ...d };
-  for (const l of d.niveis) if (l.n <= nv) for (const k of ['gat', 'est', 'atv']) if (l[k] && l[k].length) r[k] = [...(r[k] || []), ...l[k]];
+  for (const l of d.niveis) if (l.n <= nv) for (const k of ['gat', 'est', 'atv', 'subst']) if (l[k] && l[k].length) r[k] = [...(r[k] || []), ...l[k]];
   m.set(nv, r);
   return r;
 };

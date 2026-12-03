@@ -78,7 +78,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
 // substituições (CR 614) que o motor aplica de verdade; o resto é recusado (a cobertura conta como trava). Lidas em:
 // entra (decidirEntrada/aplicarEntrada), ganhaVida (estado.ts), ficha (criarFichas), marcador (porMarcadores),
 // dano (substDano), anulada (pilha.ts), morre/vaiCemiterio (estado.ts, M.destinoSaida).
-const SUBST: Record<string, (s: Subst) => boolean> = {
+export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módulos registram os seus (substeventos.ts)
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))

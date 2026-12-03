@@ -407,6 +407,30 @@ caso('117.1a', 'oponente responde com instantânea: Counterspell anula Bolt (701
   conj(e, 'Counterspell');
   igual(e.jogs[1].vida, 40); igual(naZona(e, 0, 'cemiterio'), ['Lightning Bolt']); igual(naZona(e, 1, 'cemiterio'), ['Counterspell']);
 });
+caso('614.1a', 'anular com exílio: Force of Negation anula uma não-criatura e ela vai ao exílio em vez do cemitério', () => {
+  const e = cena({ campo: [[0, 'Mountain'], ...terras(3, 'Island').map(([, n]: any) => [1, n])], mao: [[0, 'Lightning Bolt'], [1, 'Force of Negation']] });
+  M.avancar(e); conj(e, 'Lightning Bolt'); alvoJog(e, 1);
+  conj(e, 'Force of Negation'); if (e.perg && e.perg.tipo === 'alvo') respE(e, o => o.o !== undefined);
+  for (let g = 0; e.pilha.length && g < 20; g++) { if (!e.perg) M.avancar(e); else M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex(o => o.a === 'passar') : 0); }
+  igual([e.jogs[1].vida, naZona(e, 0, 'exilio'), naZona(e, 0, 'cemiterio'), naZona(e, 1, 'cemiterio')], [40, ['Lightning Bolt'], [], ['Force of Negation']]);
+});
+caso('614.1a', 'Rest in Peace: carta ou ficha que iria ao cemitério vai ao exílio; Dauthi Voidwalker exila a do oponente com marcador void', () => {
+  const e = cena({ campo: [[0, 'Rest in Peace'], [0, 'Grizzly Bears']] });
+  const f = M.criarFicha(e, 0, { n: 'Soldado', tipos: ['Creature'], pt: [1, 1] }), urso = objN(e, 0, 'Grizzly Bears');
+  M.mover(e, urso.id, 'cemiterio'); M.mover(e, f.id, 'cemiterio');
+  igual([e.objs[urso.id].zona, e.objs[f.id].zona, e.jogs[0].zonas.cemiterio.length], ['exilio', 'exilio', 0], 'a carta e a ficha vão ao exílio');
+  const d = cena({ campo: [[0, 'Dauthi Voidwalker'], [1, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
+  const dele = objN(d, 1, 'Grizzly Bears'), meu = objN(d, 0, 'Llanowar Elves');
+  M.mover(d, dele.id, 'cemiterio'); M.mover(d, meu.id, 'cemiterio');
+  igual([d.objs[dele.id].zona, d.objs[dele.id].marc.void, d.objs[meu.id].zona], ['exilio', 1, 'cemiterio']);
+});
+caso('614.1a', 'proliferar duas vezes: com Tekuthal, cada proliferar seu vira dois (do oponente, um)', () => {
+  const e = cena({ campo: [[0, 'Tekuthal, Inquiry Dominus'], [0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }], [1, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]] });
+  const meu = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Grizzly Bears'), escolhe = (id: number) => (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id === id) || ops[0];
+  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, escolhe(meu.id));
+  M.executar(e, { op: 'proliferar', quem: 'voce' }, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } }, escolhe(dele.id));
+  igual([meu.marc['+1/+1'], dele.marc['+1/+1']], [3, 2]);
+});
 caso('307.1', 'feitiço só na principal do ativo com a pilha vazia; instantânea em qualquer prioridade', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Mountain']],
     mao: [[0, 'Divination'], [1, 'Divination'], [1, 'Lightning Bolt']] });
@@ -2749,6 +2773,34 @@ caso('716.2b', "Classe sem gatilho impresso (Wizard Class, Cleric Class: só nos
   igual([wc.nivel, e.pend.length, !!e.pend[0].g], [2, 1, true]);
   const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); resolveCom(e);
   igual(e.jogs[0].zonas.mao.length, mao0 + 2, 'comprou 2');
+});
+caso('716.2b', "substituição de nível de Classe: Artist's Talent no nível 3 põe +2 no dano fora de combate de fonte sua ao oponente", () => {
+  const e = cena(), at = e.por(0, "Artist's Talent"), verm = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  igual(M.substDano(e, 3, { fonte: verm, jog: 1 }), 3, 'nível 1: sem soma');
+  for (const n of [2, 3]) M.executar(e, M.atvDe(e, at).find(a => a._nivel === n).fx[0], { voce: 0, este: at.id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([at.nivel, M.substDano(e, 3, { fonte: verm, jog: 1 }), M.substDano(e, 3, { fonte: verm, jog: 1, combate: true })], [3, 5, 3], 'nível 3: +2 fora de combate');
+});
+caso('615', 'Caduceus, Staff of Hermes: previne todo o dano à criatura equipada (e só a ela)', () => {
+  const e = cena({ campo: [[0, 'Caduceus, Staff of Hermes'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
+  const cd = objN(e, 0, 'Caduceus, Staff of Hermes'), urso = objN(e, 0, 'Grizzly Bears'), elfo = objN(e, 0, 'Llanowar Elves');
+  M.executar(e, { op: 'anexar', em: 'este', a: { alvo: 0 } }, { voce: 0, este: cd.id, alvos: [[{ o: urso.id, ts: urso.ts }]], ilegal: {}, lki: {} }, null);
+  const f = M.criarFicha(e, 1, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  igual([M.substDano(e, 4, { fonte: f, o: urso }), M.substDano(e, 4, { fonte: f, o: elfo })], [0, 4]);
+});
+caso('615', 'Maze of Ith: previne o dano de combate causado pela criatura e o causado a ela (fora de combate, não)', () => {
+  const e = cena({ campo: [[0, 'Maze of Ith'], [1, 'Grizzly Bears']] }), urso = objN(e, 1, 'Grizzly Bears');
+  (e.turno as any).combate = { semDano: {} };
+  M.executar(e, M.carta('Maze of Ith').atv[0].fx[1], { voce: 0, alvos: [[{ o: urso.id, ts: urso.ts }]], ilegal: {}, lki: {} }, null);
+  const f = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  igual([M.substDano(e, 3, { fonte: f, o: urso, combate: true }), M.substDano(e, 3, { fonte: f, o: urso })], [0, 3]);
+  ok(e.turno.combate.semDano[urso.id] === urso.ts, 'e o dano causado por ela');
+});
+caso('614.1b', 'Trouble in Pairs: o oponente pula o turno extra (o meu, não); emblema do Ajani Steadfast: dano a você e aos seus planeswalkers fica em 1', () => {
+  const e = cena({ campo: [[0, 'Trouble in Pairs']] });
+  igual([M.pulaTurnoExtra(e, 1), M.pulaTurnoExtra(e, 0)], [true, false]);
+  const a = cena(), f = M.criarFicha(a, 1, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' });
+  M.executar(a, M.carta('Ajani Steadfast').atv[2].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([M.substDano(a, 5, { fonte: f, jog: 0 }), M.substDano(a, 5, { fonte: f, jog: 1 })], [1, 5]);
 });
 caso('716.2', 'Classe (Cool but Rude): entra no nível 1; subir só do nível anterior, como feitiço; o nível 2 soma o gatilho de descarte', () => {
   const e = cena({ campo: terras(6, 'Mountain') });

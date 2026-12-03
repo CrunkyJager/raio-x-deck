@@ -151,11 +151,11 @@ Object.assign(H, {
     },
   },
   // "this creature assigns no combat damage this combat" (Master of Cruelties): combate.ts pula o atacante no dano (C.semDano)
-  semDanoCombate: {
-    ok: f => f.quem === undefined,
+  semDanoCombate: {                                                 // recebido: também o dano de combate a ela (Maze of Ith; substdano.ts)
+    ok: f => f.quem === undefined && (f.recebido === undefined || f.recebido === true),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const C = e.turno.combate; if (!C) return;
-      for (const o of objsDe(e, f, ctx)) { C.semDano = C.semDano || {}; C.semDano[o.id] = o.ts; }
+      for (const o of objsDe(e, f, ctx)) { C.semDano = C.semDano || {}; C.semDano[o.id] = o.ts; if (f.recebido) (C.semDanoRec ??= {})[o.id] = o.ts; }
     },
   },
   // CR 701.3: prende o Equipamento/Aura (em) ao objeto a. Equipamento só em criatura e nunca em si mesmo (301.5c);

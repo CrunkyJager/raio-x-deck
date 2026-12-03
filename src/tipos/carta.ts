@@ -109,6 +109,7 @@ export interface Carta {
     est?: RxEst[];
     gat?: RxGat[];
     atv?: RxAtv[];
+    subst?: RxSubst[];
   }[];
   /**
    * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)
@@ -895,6 +896,8 @@ export interface RxFx {
    * animar: perde estas palavras-chave
    */
   tiraKw?: RxKw[];
+  /** semDanoCombate: também o dano de combate a ela (Maze of Ith) */
+  recebido?: boolean;
   /**
    * anular: se anulou uma habilidade cuja fonte está no campo e bate f, a fonte perde todas as habilidades enquanto esta permanente estiver no campo (Tishana's Tidebinder; CR 613.1f)
    */
@@ -1865,7 +1868,9 @@ export interface RxSubst {
     | 'ganhaVida'
     | 'perdeVida'
     | 'moer'
-    | 'explorar';
+    | 'explorar'
+    | 'proliferar'
+    | 'turnoExtra';
   quem?: RxFiltro;
   muda?: {
     virada?: boolean;
