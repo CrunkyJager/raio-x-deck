@@ -32,7 +32,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && chaves(c, ['junta']);
   if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
-    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
+    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
@@ -113,7 +113,7 @@ M.contar = (e, c, ctx: any = {}) => {
         const q = ctx.opc && ctx.opc.chute !== undefined ? ctx.opc.chute : ob && ob.zona === 'pilha' && ob.pil && ob.pil.opc ? ob.pil.opc.chute : ob && ob.conjCom ? ob.conjCom.kicker : 0;
         return q === true ? 1 : typeof q === 'number' ? q : 0;
       }
-      if (!este) return 0;
+      if (o === 'coresPagas') return (ob && ob.zona === 'pilha' && ob.coresPagas) || L?.este?.coresPagas || 0; if (!este) return 0;   // convergir
       if (o === 'marcadores') return c.marc ? este.marc[c.marc] || 0 : Object.values<any>(este.marc).reduce((s, n) => s + n, 0);
       if (!L && (o === 'poder' || o === 'resist')) return o === 'poder' ? M.poder(e, ob) : M.resistencia(e, ob);   // fora da resolução (condição do gatilho): o de agora
       return este[o];

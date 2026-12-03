@@ -9656,6 +9656,14 @@ caso('613.4b', 'Grand Master of Flowers: com 7+ de lealdade é Dragão Deus cria
   g.marc.loyalty = 7; e.vCamada = (e.vCamada || 0) + 1;
   igual([M.temTipo(e, g, 'Creature'), M.dadoDe(e, g).sub.includes('Dragon'), pr(e, g), M.kwDe(e, g).some((x: PalavraChave) => x.k === 'voar')], [true, true, [7, 7], true]);
 });
+caso('207.2c', 'convergir: Painful Truths compra e perde vida igual às CORES de mana gastas (conta de este o coresPagas)', () => {
+  for (const [ts, n] of [[['Swamp', 'Island', 'Mountain'], 3], [['Swamp', 'Wastes', 'Wastes'], 1]] as [string[], number][]) {
+    const e = cena({ campo: ts.map(t => [0, t]), mao: [[0, 'Painful Truths']] }); e.pend = [];
+    const v = e.jogs[0].vida, m = e.jogs[0].zonas.mao.length;
+    M.avancar(e); conj(e, 'Painful Truths'); resolveCom(e);
+    igual([v - e.jogs[0].vida, e.jogs[0].zonas.mao.length - (m - 1)], [n, n], ts.join('+'));
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
