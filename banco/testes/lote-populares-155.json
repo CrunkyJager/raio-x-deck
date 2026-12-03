@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-155",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 155",
+ "casos": [
+  {
+   "carta": "Galadhrim Bow",
+   "situacao": "entra",
+   "espera": "anexa a criatura sua, desvira, +1/+2 e alcance"
+  },
+  {
+   "carta": "Colossal Dreadmask",
+   "situacao": "entra",
+   "espera": "Germe 6/6 com atropelar"
+  },
+  {
+   "carta": "Svyelunite Temple",
+   "situacao": "{T}, sacrificar",
+   "espera": "{U}{U}"
+  },
+  {
+   "carta": "Gideon, Champion of Justice",
+   "situacao": "+1, oponente com 3 criaturas",
+   "espera": "+3 lealdade além do +1"
+  },
+  {
+   "carta": "Jaya, Venerated Firemage",
+   "situacao": "outra fonte vermelha sua causa 2",
+   "espera": "causa 3"
+  },
+  {
+   "carta": "Chandra, Novice Pyromancer",
+   "situacao": "−1",
+   "espera": "{R}{R}"
+  },
+  {
+   "carta": "Garruk, Veiled Butcher",
+   "situacao": "+2",
+   "espera": "criatura alvo −4/−1 até o seu próximo turno"
+  },
+  {
+   "carta": "Chandra, the Firebrand",
+   "situacao": "−6 em 3 alvos",
+   "espera": "6 em cada"
+  },
+  {
+   "carta": "Master's Guide-Mural",
+   "situacao": "entra",
+   "espera": "ficha Golem 4/4 artefato"
+  }
+ ]
+}

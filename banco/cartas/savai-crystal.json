@@ -1,0 +1,1 @@
+{"v":2,"n":"Savai Crystal","id":"cd0c1165-673d-4936-8254-deedd0ebbe97","oracleHash":"0ca9046d","custo":{"g":3},"vm":3,"ci":"WBR","cores":"","tipos":["Artifact"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R","W","B"],"qtd":1}]}],"kw":[{"k":"ciclar","custo":{"g":2}}],"rev":{"por":"adepto-populares","em":"2026-12-03","teste":"lote-populares-155.json"}}
