@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-149",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 149",
+ "casos": [
+  {
+   "carta": "Centaur Garden",
+   "situacao": "7 cartas no cemitério, {G},{T}, sacrificar",
+   "espera": "criatura alvo +3/+3"
+  },
+  {
+   "carta": "Davriel, Rogue Shadowmage",
+   "situacao": "manutenção do oponente com 1 carta na mão",
+   "espera": "2 de dano nele"
+  },
+  {
+   "carta": "Gideon's Memorial",
+   "situacao": "ficha criatura sua",
+   "espera": "+1/+0 e vigilância"
+  },
+  {
+   "carta": "Chaos Shrine's Black Crystal",
+   "situacao": "criatura não-ficha sua morre",
+   "espera": "exilada; volta na sua manutenção"
+  },
+  {
+   "carta": "Ark of Hunger",
+   "situacao": "cartas saem do seu cemitério",
+   "espera": "1 de dano em cada oponente e ganha 1"
+  },
+  {
+   "carta": "Starlit Sanctum",
+   "situacao": "{W},{T}, sacrifica Clérigo 2/4",
+   "espera": "ganha 4"
+  },
+  {
+   "carta": "Instrument of the Bards",
+   "situacao": "3 marcadores, {3}{G},{T}",
+   "espera": "busca criatura de VM 3; Tesouro se lendária"
+  },
+  {
+   "carta": "Veloheart Bike",
+   "situacao": "entra",
+   "espera": "ganha 2"
+  }
+ ]
+}
