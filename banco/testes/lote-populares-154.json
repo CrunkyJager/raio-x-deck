@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-154",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 154",
+ "casos": [
+  {
+   "carta": "Boommobile",
+   "situacao": "X=3, {X}{2}{R}",
+   "espera": "3 de dano em qualquer alvo e marcador +1/+1"
+  },
+  {
+   "carta": "Drach'Nyen",
+   "situacao": "exila criatura 4/x e equipa",
+   "espera": "equipada +4/+0 e ameaça"
+  },
+  {
+   "carta": "Invasion of Karsus",
+   "situacao": "entra",
+   "espera": "3 de dano a cada criatura e planeswalker"
+  },
+  {
+   "carta": "Golgari Locket",
+   "situacao": "{B/G}x4,{T},sacrificar",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Jeskai Banner",
+   "situacao": "{U}{R}{W},{T},sacrificar",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Blighted Cataract",
+   "situacao": "{5}{U},{T},sacrificar",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Nomad Stadium",
+   "situacao": "7 no cemitério, {W},{T},sacrificar",
+   "espera": "ganha 4"
+  }
+ ]
+}

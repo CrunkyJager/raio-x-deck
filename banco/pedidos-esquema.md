@@ -618,6 +618,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 154: ESQUEMA: **mana restrita a ativar habilidades** (Boommobile), **Exhaust: ativar só uma vez** (Boommobile), **escolha vilã** (Damocles Base), **copiar a próxima instantânea/feitiço do turno** (Ether), **pular o próximo turno** (Magosi).
 - T65 lote 51: kw **medo** (fear, 702.36) — Cover of Darkness dá medo ao tipo escolhido. Filtro **"mira uma permanente sua"** para mágica na pilha — Rebuff the Wicked. **maisFicha com qtd = quantas fichas o evento cria** — Chatterfang ("plus that many").
 - T65 lote 52: kw proteção **de multicoloridas** — Stonecoil Serpent. Gatilho "sai do campo" com **os marcadores que ela tinha** (LKI) para pôr em alvo — Resourceful Defense.
 - T65 lote 53: filtro **multicolorida** (mágica/permanente) — Null Elemental Blast (o mesmo do lote 52). **subst no nível da Classe** — Artist's Talent nível 3 (+2 de dano não-combate; o mesmo do Innkeeper's Talent e do `muda.soma` do Torbran). **dobrarTerra** (earthbend) — Ba Sing Se (mesmo pedido da Badgermole Cub).
