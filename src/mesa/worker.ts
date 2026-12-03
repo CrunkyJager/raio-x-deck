@@ -11,7 +11,7 @@ import { torneio, resumoArena, estudo, testaTrocas, variantes } from './simulada
 import { analisarParaTela } from './analise-partida';
 
 let SESS: { chave: string; s: ReturnType<typeof novaSessao> } | null = null;
-const cfgDe = (d: any) => ({ log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes });
+const cfgDe = (d: any) => ({ log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes, ...(d.agentes ? { agentes: d.agentes } : {}) });
 
 function jogar(d: any) {
   const chave = JSON.stringify([d.seed, d.T, d.vida, d.nomes, d.ks || null, d.Dv.base, d.Dv.M.map((m: any) => m.nome), d.Ops.map((o: any) => [o.base, o.M.map((m: any) => m.nome)])]);
