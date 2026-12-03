@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-152",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 152",
+ "casos": [
+  {
+   "carta": "Type-03 Borg Vessel",
+   "situacao": "7 marcadores de carga e você conjura",
+   "espera": "ficha Borg 1/1 artefato"
+  },
+  {
+   "carta": "Vicious Rivalry",
+   "situacao": "X=3",
+   "espera": "paga 3 de vida e destrói artefatos e criaturas de VM ≤ 3"
+  },
+  {
+   "carta": "Expanded Anatomy",
+   "situacao": "conjura",
+   "espera": "2 marcadores +1/+1 e vigilância"
+  },
+  {
+   "carta": "Svogthos, the Restless Tomb",
+   "situacao": "4 criaturas no cemitério, ativa",
+   "espera": "criatura 4/4"
+  },
+  {
+   "carta": "Memorial to Unity",
+   "situacao": "{2}{G},{T},sacrificar",
+   "espera": "olha 5, uma criatura para a mão"
+  },
+  {
+   "carta": "Duskmantle, House of Shadow",
+   "situacao": "{U}{B},{T}",
+   "espera": "jogador alvo moe 1"
+  },
+  {
+   "carta": "Liliana, Death Mage",
+   "situacao": "−3",
+   "espera": "destrói criatura alvo e o controlador perde 2"
+  }
+ ]
+}

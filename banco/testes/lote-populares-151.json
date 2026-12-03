@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-151",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 151",
+ "casos": [
+  {
+   "carta": "Piranha Marsh",
+   "situacao": "entra",
+   "espera": "jogador alvo perde 1"
+  },
+  {
+   "carta": "Chandra, Flame's Catalyst",
+   "situacao": "−2",
+   "espera": "conjura instantânea vermelha do cemitério; exilada depois"
+  },
+  {
+   "carta": "Lukka, Coppercoat Outcast",
+   "situacao": "−7 com criaturas de poder 2 e 3",
+   "espera": "5 de dano em cada oponente"
+  },
+  {
+   "carta": "Blighted Fen",
+   "situacao": "{4}{B},{T}, sacrificar",
+   "espera": "oponente alvo sacrifica uma criatura"
+  },
+  {
+   "carta": "Pictures of Spider-Man",
+   "situacao": "entra",
+   "espera": "olha 5, até 2 criaturas para a mão"
+  },
+  {
+   "carta": "Jared Carthalion",
+   "situacao": "−3 em criatura de 2 cores",
+   "espera": "2 marcadores +1/+1"
+  },
+  {
+   "carta": "Invasion of Ergamon",
+   "situacao": "entra",
+   "espera": "Tesouro; pode descartar 1 e comprar 1"
+  }
+ ]
+}
