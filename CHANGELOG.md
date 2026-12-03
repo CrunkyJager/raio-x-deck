@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.171.0 — 03/12/2026 · T65 motor: pedidos que a T65 juntou
+SPIRITSEER (ramo t65-motor): o motor passa a jogar Abzan Monument (X = maior resistência), Tibalt −4 (mão do alvo), Grand Master of Flowers (+1 até o seu próximo turno; vira Dragão Deus 7/7 com 7+ de lealdade), convergir (Painful Truths), Starlit Sanctum (resistência da sacrificada), Red Mana Battery (tira qualquer número de marcadores) e Cerco/batalhas (36 Invasions, CR 310: defesa, protetor, derrotada → exila e conjura transformada). Testes: partida Stangg 200 5 = base (10,5/35,5/18,0/36,0, turno 9,7, erros 0) · Vitest 1005/1 · lacunas 3649 · 1ª tela 0,93 MB.
+
 ## v0.170.0 — 03/12/2026 · IA não explode mais em mesa enorme (antes do pedaço 6 da T21)
 SPIRITSEER: as 2 partidas de 400 que explodiam só com a IA (fichas de Goblin do Krenko dobrando até ~12 mil) agora terminam: 7·338 em 10,8 s (antes heap out of memory), 7·193 em 33–38 s (antes > 300 s). Teto na IA por tamanho de mesa (CAMPO_IA 200: acima disso joga como o básico; CAMPO_SIM 400: o clone para de simular), determinístico. Motor só mais rápido, resultado igual (memo no bloqueiaEste, índice no estJog, atacar sem recontar). Testes: partida Stangg 200 5 = base (10,5/35,5/18,0/36,0, turno 9,7, erros 0) · Vitest 997/1 · lacunas 3649.
 

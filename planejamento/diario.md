@@ -152,3 +152,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 03/12 ~18h20: v0.168.0 — pagamento de mana à mão + plano de mana sem fonte sobrando (reporte do Edigar); base nova 10,5/35,5/18,0/36,0.
 - 03/12 ~18h55: v0.169.0 — visual novo da Mesa (Raio-X × Grimório Arena), BONESINGER ramo mesa-visual.
 - 03/12 ~19h20: v0.170.0 — IA com teto por tamanho de mesa (2 sementes que explodiam), SPIRITSEER ramo ia-explode. Libera o pedaço 6 da T21.
+- 03/12 ~19h45: v0.171.0 — T65 motor (Abzan/Tibalt/Grand Master/convergir/Starlit/Battery/Cerco), SPIRITSEER ramo t65-motor. Testes = base. T21 pedaço 6 mandado ao BONESINGER.
