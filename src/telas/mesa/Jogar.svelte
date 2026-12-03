@@ -93,6 +93,12 @@
   const cartaOp = (x: any) => { const c = x.c; if (!c) return null; const m = c.i >= 0 && T.Ms[c.k] ? T.Ms[c.k][c.i] : null, nome = m ? (m.frente || m.nome) : c.n;
     return { nome, im: c.tok ? null : imgDe(nome), tok: !!c.tok }; };
   const comCarta = !!q && (q.tipo === 'escolha' || q.tipo === 'alvo') && q.ops.some((x: any) => x.c);
+  // cópias iguais (Forest, Forest…) viram uma carta só com ×N (qualquer uma serve); embaixo vai o nome, sem o "buscar: "
+  const grade = (() => { if (!comCarta) return [];
+    const g = new Map<string, { x: any; C: any; rot: string; q: number }>();
+    for (const x of q.ops.filter((o: any) => o.c)) { const C = cartaOp(x)!, curto = String(x.n).replace(/^[^\s:]+: /, ''), rot = curto === C.nome ? C.nome : x.n, k = C.nome + '|' + rot;
+      const j = g.get(k); if (j) j.q++; else g.set(k, { x, C, rot, q: 1 }); }
+    return [...g.values()]; })();
   // Felipe 03/12: na janela de resposta (pilha de outro, ou fora da sua fase principal) a Mesa passa sozinha em 5 s;
   // qualquer clique seu (inclusive ampliar carta) para o relógio. No X1 não corre (a escolha vai para o amigo).
   const principal = !!q && (q.passo === 'principal1' || q.passo === 'principal2');
@@ -178,7 +184,7 @@
           {#if q.tipo === 'equipar' || q.tipo === 'sacrificar'}<button class="btn" data-b="-1" disabled={T.trava}>Cancelar</button>{/if}
           {#if q.tipo === 'ataque'}<div class="ja-alvos"><span class="c-k">Atacar quem?</span>{#each q.alvos as a}<button class="btn small {a.v === T.alvo ? 'primary' : ''}" data-alvo={a.v} disabled={T.trava}>{a.n} ♥{a.vida}</button>{/each}</div><button class="btn small" data-b="todos" disabled={T.trava}>Todas as criaturas</button><button class="btn primary" data-b="atk" disabled={T.trava || !T.sel.size}>⚔ Atacar {alvoNome} com {T.sel.size}</button><button class="btn" data-b="nao" disabled={T.trava}>Não atacar</button>{/if}
           {#if q.tipo === 'bloqueio'}<button class="btn" data-b="-1" disabled={T.trava}>Não bloquear</button>{/if}
-          {#if comCarta}<div class="j-grade" class:muitas={q.ops.length > 8}>{#each q.ops.filter((x: any) => x.c) as x}{@const C = cartaOp(x)!}<button class="jgo" data-b={x.v} title="{x.n} — clique para escolher; botão direito amplia" disabled={T.trava}>{#if C.im}<img src={C.im[0]} alt={C.nome} data-zoom={C.im[1]}>{:else}<span class="mtok"><b>{C.nome}</b>{#if C.tok}<i>ficha</i>{/if}</span>{/if}<small>{x.n}</small></button>{/each}</div>{/if}
+          {#if comCarta}<div class="j-grade" class:muitas={grade.length > 8}>{#each grade as G}<button class="jgo" data-b={G.x.v} title="{G.x.n}{G.q > 1 ? ` (${G.q} cópias)` : ''} — clique para escolher; botão direito amplia" disabled={T.trava}>{#if G.C.im}<img src={G.C.im[0]} alt={G.C.nome} data-zoom={G.C.im[1]}>{:else}<span class="mtok"><b>{G.C.nome}</b>{#if G.C.tok}<i>ficha</i>{/if}</span>{/if}{#if G.q > 1}<em class="jq">×{G.q}</em>{/if}<small>{G.rot}</small></button>{/each}</div>{/if}
           {#if q.tipo === 'escolha'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn{x.v === -1 || x.sec ? '' : ' primary'}" data-b={x.v} disabled={T.trava}>{x.n}</button>{/each}{/if}
           {#if q.tipo === 'alvo'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn" data-b={x.v} disabled={T.trava}>🎯 {x.n}</button>{/each}{/if}
         </div>
