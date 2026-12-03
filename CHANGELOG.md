@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.146.0 — 02/12/2026 · T21 pedaços 1–2 + T65 lotes 124–126
+T21 IA que joga (BONESINGER), desligada por padrão (chave `cfg.agentes` por lugar; sem chave = básico, base igual): pedaço 1 esqueleto (`src/motor/ia/agente.ts`) + régua `ferramentas/ia-regua.mjs` (cabeça a cabeça, espelho, custo); pedaço 2 avaliação do estado (`ia/avaliar.ts`, a T09 importa daqui) e valor Raio-X da carta lido do banco próprio (`ia/valor.ts`). T65 (SPIRITSEER): 1243 no banco / 904 que o motor joga; Chandra, Dressed to Kill agora joga inteira e muda 2 snapshots da análise (Nekusar e The First Sliver passam a indicar a Chandra). Pedidos de motor: resist com junta maior (Huatli), podeJogar temporário do topo (The Belligerent), darRetrace em emblema (Wrenn and Six). Testes: Vitest 992/1 · lacunas 3173 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
+
 ## v0.145.0 — 02/12/2026 · T19 concluída + T65 lotes 121–123
 T19 Núcleo 6 (BONESINGER) inteira na main: pedaços 3 e 5 (Force of Negation, Rest in Peace, Tekuthal, Talents, Caduceus, Maze of Ith, Trouble in Pairs, Ajani Steadfast). Cobertura 3048/3063; 15 travadas de outras famílias ficam para depois. T65 (SPIRITSEER): 1217 no banco / 880 que o motor joga; pedidos de motor: comprar com revelar (Jace, Mirror Mage), habilidade dada para sempre a um alvo (Vronos −7). Testes: Vitest 988/1 · lacunas 3143 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 
