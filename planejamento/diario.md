@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 02/12 22:55 · FARSEER · v0.151.0: T21 pedaço 4 (Monte Carlo) + T65 lotes 139–141 (1372/977); base igual.
 - 02/12 22:30 · FARSEER · v0.150.0: T21 pedaço 3 + T65 lotes 136–138 (1349/961); base igual.
 - 02/12 22:15 · FARSEER · v0.149.0: T65 lotes 133–135 (1324/947); base igual.
 - 02/12 21:55 · FARSEER · v0.148.0: T65 lotes 130–132 (1296/931); base igual.
