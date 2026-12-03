@@ -4,7 +4,7 @@
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
 import { valorCarta } from './valor';
-import { clonarLeve, ehGrande, escolherMC, MAX_MC_TURNO, PERTO } from './montecarlo';
+import { CAMPO_SIM, clonarLeve, ehGrande, escolherMC, MAX_MC_TURNO, PERTO } from './montecarlo';
 import { logLigado, motivoAcao, motivoAlvo, registrar, type ResultadoMC } from './motivo';
 export { clonarLeve };
 
@@ -26,7 +26,7 @@ export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, 
   try {
     M.responder(c, k);
     for (let n = 0; c.perg && !c.fim && n < MAX_PASSOS; n++) {
-      if (c.turno.n !== t || (soCombate && !PASSOS_COMBATE.has(c.turno.passo))) break;
+      if (c.turno.n !== t || (soCombate && !PASSOS_COMBATE.has(c.turno.passo)) || c.campo.length > CAMPO_SIM) break;
       M.responder(c, basico(c, c.perg));
     }
   } catch { return -Infinity; }
