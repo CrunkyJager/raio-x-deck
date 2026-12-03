@@ -20,7 +20,7 @@ const store = {
 };
 
 // ---------- preferências (localStorage 'raiox:*', as mesmas chaves de antes) ----------
-const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique', vivoIA: '0' };
+const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique', vivoIA: '0', vivoOpIA: '1' };
 export type Pref = typeof PREF_PAD;
 const carregaPref = (): Pref => Object.fromEntries(Object.entries(PREF_PAD).map(([k, d]) => [k, store.get(k, d)])) as Pref;
 
@@ -329,6 +329,9 @@ function opsVivo() {
   S.nomes = [meuCmd(), ...ids.map(id => ops.find(o => o.id === id)!.nome)];
   return { Ops, nomes: ['Você', ...ids.map(id => ops.find(o => o.id === id)!.nome)] };
 }
+/** T21 pedaço 6: quem joga cada lugar da Mesa ao vivo. Os oponentes são a IA nova por padrão (vivoOpIA, 'Robô básico' volta
+ *  ao de antes); o lugar 0 segue a escolha "Quem joga o seu deck" (no "Jogar você mesmo" é você, e o agente dele não é usado) */
+const agentesVivo = (nOps: number, eu: string) => [eu, ...Array(nOps).fill(S.P.vivoOpIA === '0' ? 'basico' : 'ia')];
 const cmdNomes = (Ds: any[], Ms: any[][]) => Ms.map((M, k) => { const D = Ds[k]; return D.cmd ? (M[D.cmd.i].frente || M[D.cmd.i].nome) : ''; });
 const espera6s = (p: Promise<any>) => Promise.race([p, new Promise(r => setTimeout(r, 6000))]);
 async function jogaPartida() {
@@ -339,8 +342,8 @@ async function jogaPartida() {
     const seed = (Math.random() * 4294967296) >>> 0;
     const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
     const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
-    // T21: 'IA nova' joga o seu deck (lugar 0) e diz o que pensa no registro; os oponentes seguem no básico
-    const agentes = S.P.vivoIA === '1' ? ['ia'] : undefined;
+    // T21: 'IA nova' joga o seu deck (lugar 0) e diz o que pensa no registro; pedaço 6: os oponentes são a IA por padrão
+    const agentes = agentesVivo(Ops.length, S.P.vivoIA === '1' ? 'ia' : 'basico');
     const jogo = roda('partida', { Dv, Ops, seed, T: 20, vida: +S.P.vivoVida, nomes, agentes });
     S.goTxt = 'Buscando as cartas…';
     const imgs = buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome)));
@@ -419,7 +422,7 @@ async function jogaEu() {
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
   apagaPartida();
-  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
+  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true, agentes: agentesVivo(Ops.length, 'basico') }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   S.euOff = true; S.euTxt = 'Buscando as cartas…';
   await espera6s(buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome))));
@@ -550,6 +553,7 @@ export function acao(a: Acao): string | void {
     case 'vivoFmt': pref('vivoFmt', k); pref('vivoOps', null); S.goTxt = null; return;
     case 'vivoVida': pref('vivoVida', +k); return;
     case 'vivoIA': pref('vivoIA', k === '1' ? '1' : '0'); return;
+    case 'vivoOpIA': pref('vivoOpIA', k === '0' ? '0' : '1'); return;
     case 'vivoOp': { const ids = vivoSel().slice(); ids[k.j] = k.id; pref('vivoOps', ids); return; }
     case 'vivoTrocas': pref('vivoTrocas', k); return;
     case 'sortear': { const nO = S.P.vivoFmt === '1' ? 1 : 3; const ids = listaOps().map(o => o.id).filter(id => id !== 'ex:' + meuCmd()); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } pref('vivoOps', ids.slice(0, nO)); return; }

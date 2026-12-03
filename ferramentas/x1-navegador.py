@@ -22,8 +22,11 @@ async def main():
         await B.locator('a[href="#aovivo"]').first.click(); await B.wait_for_selector('#v-x1', timeout=60000)
         print('B botão:', await B.inner_text('#v-x1')); await B.click('#v-x1')
         await B.wait_for_function("() => /Vez de|SUA VEZ/i.test(document.querySelector('#v-mesa')?.innerText || '')", timeout=60000)
-        ESTADO = """() => [...document.querySelectorAll('#v-mesa .ja-lug')].map(l => l.innerText.replace(/\\s+/g, ' ').replace(/^.*?(Você )?/, '').replace('Você ', '').slice(0, 160)).sort().join(' || ')"""
-        CLICA = """() => { const m = document.querySelector('#v-mesa .ja-meio.perg'); if (!m) { const p = document.querySelector('#v-mesa [data-b=pula]'); if (p) { p.click(); return 'pula'; } return ''; }
+        ESTADO = """() => [...document.querySelectorAll('#v-mesa .ja-lug')].map(l => l.innerText.replace(/\\s+/g, ' ').replace(/^\\S /, '').replace('Você ', '').slice(0, 160)).sort().join(' || ')"""
+        CLICA = """() => { const mn = document.querySelector('#v-mesa .ja-menu button'); if (mn) { mn.click(); return 'menu ' + mn.innerText.slice(0, 40); }   // v0.169: a carta da mão abre um menu (2º clique)
+          const es = document.querySelector('#v-mesa .ja-esc .jgo.esc'); if (es) { es.click(); const ok = [...document.querySelectorAll('#v-mesa .ja-esc button')].find(x => /Confirmar/.test(x.innerText) && !x.disabled); if (ok) { ok.click(); return 'escolha ' + es.title.slice(0, 40); } }   // v0.169: escolha como na Arena
+          const pg = [...document.querySelectorAll('#v-mesa button')].find(x => x.innerText.trim() === 'Automático' && !x.disabled); if (pg) { pg.click(); return 'paga automático'; }   // v0.168: pagamento à mão
+          const m = document.querySelector('#v-mesa .ja-meio.perg'); if (!m) { const p = document.querySelector('#v-mesa [data-b=pula]'); if (p) { p.click(); return 'pula'; } return ''; }
           const h = document.querySelector('#v-mesa [data-h]:not([data-h^=cmd])'); if (h && !/esta mão|criaturas que atacam/i.test(m.innerText)) { h.click(); return 'h ' + h.title.slice(0, 40) + ' @ ' + m.querySelector('p').innerText.slice(0, 50); }
           for (const v of ['0', 'nao', '-1']) { const b = m.querySelector(`.j-ops [data-b="${v}"]:not([disabled])`); if (b) { b.click(); return v + ' ' + m.querySelector('p').innerText.slice(0, 60); } }
           const b = m.querySelector('.j-ops button:not([disabled]):not([hidden]):not([data-b=motor]):not([data-b=desf]):not([data-b=sai])'); if (b) { b.click(); return 'x ' + b.innerText.slice(0, 40) + ' @ ' + m.querySelector('p').innerText.slice(0, 80); } return 'SEM ' + m.innerText.slice(0, 200).split(String.fromCharCode(10)).join(' | '); }"""
