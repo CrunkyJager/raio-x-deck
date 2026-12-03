@@ -9671,6 +9671,15 @@ caso('608.2h', 'Starlit Sanctum: ganha vida igual à RESISTÊNCIA da sacrificada
   M.executar(e, M.carta('Starlit Sanctum').atv[1].fx[0], ctxT(0, { este: objN(e, 0, 'Starlit Sanctum').id, sac }), null);
   igual(e.jogs[0].vida, v + 4, 'Wall of Omens 0/4');
 });
+caso('605.3a', 'Red Mana Battery: tira QUALQUER número de marcadores (até 0): {R} mais {R} por marcador tirado (tirarMarcador qtd 0)', () => {
+  // Bolt na mão: com o que fazer, a prioridade para e a reserva não esvazia na troca de etapa
+  for (const [tem, tira] of [[0, 0], [2, 2]]) {
+    const e = cena({ campo: [[0, 'Red Mana Battery', { obj: { marc: tem ? { charge: tem } : {} } }]], mao: [[0, 'Lightning Bolt']] }); const b = objN(e, 0, 'Red Mana Battery');
+    M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === b.id);
+    if (e.perg && e.perg.tipo === 'x') respE(e, o => o.v === tira);
+    igual([e.jogs[0].reserva.R, b.marc.charge || 0, b.virada], [1 + tira, tem - tira, true], `com ${tem}`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

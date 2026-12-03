@@ -92,7 +92,7 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
   }
   if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev!.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
   if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c), { pago: true });
-  if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd || 1);   // porta-ok: custo: tirar marcador
+  if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd ?? 1);   // porta-ok: custo: tirar marcador
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
   if (c.porMarcador) M.porMarcadores(e, o, c.porMarcador.tipo, c.porMarcador.qtd || 1);   // 122.6: com as substituições de marcador
   for (const id of esc.sac) M.mover(e, id, 'cemiterio', { sac: true });            // CR 701.21

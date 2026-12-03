@@ -102,7 +102,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
       continue;
     }
     const cs = M.coresDeProd(e, o, f.prod);
-    const q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x });
+    const q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x, tirados: ctx.tirados });   // tirados: Mana Battery
     if (!cs || q === null) return null;
     if (!cs.length || q <= 0) continue;
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }
