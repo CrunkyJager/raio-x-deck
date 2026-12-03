@@ -537,11 +537,12 @@
       {
        "enum": [
         "oponente",
-        "maisVida"
+        "maisVida",
+        "ouBloqueando"
        ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne)"
+     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
     },
     "equipada": {
      "type": "boolean",
@@ -959,6 +960,10 @@
     "exceto": {
      "const": "equipada",
      "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
+    },
+    "umAlvo": {
+     "const": true,
+     "description": "magicaOuHab: só mágica/habilidade com um alvo só (\"with a single target\": Redirect Lightning, Bolt Bend; 115.7)"
     }
    }
   },

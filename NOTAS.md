@@ -76,6 +76,7 @@ Pedido do FARSEER: as cartas do banco com `falta` (frase do Oracle que o motor n
 - Esquema: kw `unir {custo, tipo}`, gat `aJogadorOuBatalha`, escolhe `exatoPontos`, est `de` aceita filtro (reduzCusto aoMirar).
 - Partida Stangg 200 5: 10,5/36,0/17,5/36,0 t9,7, erros 0 (v0.171: 10,5/35,5/18,0/36,0). Medido por partes: as 15 travadas não mudam nada; a diferença (1 partida de Lathril para Krenko) vem do Stangg usar o desconto do Strong Back e emendar o Kodama's Might.
 - Banco de 30 decks (`ferramentas/calibra/banco.json`): 2999/2999 no banco e nenhuma carta com `falta`.
+- Lote 2 (as mais jogadas do EDHREC com `falta`): Toski e Abrupt Decay ("can't be countered" = subst anulada quem este, como Dovin's Veto); Eiganjo (filtro atacando `ouBloqueando`); Redirect Lightning, Bolt Bend (alvo `umAlvo`: "with a single target"; Return the Favor ganhou o mesmo, mas segue com a falta da cópia só de instantânea/feitiço). Leituras pequenas novas em `estado/leituras.ts` (M.bloqueando, M.atacaOuBloqueia, M.umAlvoSo), porque filtros.ts/alvos.ts estão no teto. Cuidado: `M.emCombate` já existe em combate.ts (outra coisa).
 
 ## Faltas do banco no motor novo (T50, adepto-faltas, 30/11/2026, ramo `t50-faltas`)
 As 17 cartas com `falta` (lacunas) passaram a jogar a regra inteira; sobra 1 frase (Strong Back, abaixo). Campos novos do esquema e decisões em `banco/pedidos-esquema.md` (seção "Adepto-faltas"); um caso Vitest por carta (número da CR) e as situações em `banco/testes/faltas-t50.json`.

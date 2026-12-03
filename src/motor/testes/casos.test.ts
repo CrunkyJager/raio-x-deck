@@ -4,7 +4,7 @@
 // pula com aviso dizendo quais faltam; só o caso dos 4 decks de exemplo usa o cartas-rx.js, e pula sem ele.
 import { test, type TestContext } from 'vitest';
 import { M } from '../index';
-import type { Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
+import type { AlvoEscolhido, Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
 // o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
 interface EstadoTeste extends Estado { perg: Pergunta; por: (j: number, n: string, o?: any) => Obj }
 type Opcao = Pergunta['ops'][number];
@@ -9849,6 +9849,29 @@ caso('601.2f', 'Strong Back: Aura que MIRA a encantada custa {3} a menos (reduzC
   igual(M.reducaoAlvo(e, 0, [[{ o: gb.id, ts: gb.ts }]], { _equipar: true }).g, 3, 'o de equipar continua');
   M.avancar(e); conj(e, 'Ancestral Mask'); resolveCom(e, p => p.tipo === 'encantar' ? p.ops.findIndex((o: Opcao) => o.o === gb.id) : -1);
   igual(M.anexadoA(e, objN(e, 0, 'Ancestral Mask'))?.id, gb.id, 'pagou só o {G} e prendeu no Urso');
+});
+// ---------- motor-faltas lote 2 ----------
+caso('101.2', "Toski e Abrupt Decay: 'This spell can't be countered' (subst anulada quem este na pilha)", () => {
+  const e = cena({ mao: [[0, 'Toski, Bearer of Secrets'], [0, 'Abrupt Decay'], [0, 'Lightning Bolt']] });
+  const ids = e.jogs[0].zonas.mao.slice(); for (const id of ids) { M.mover(e, id, 'pilha'); e.pilha.push(id); }
+  igual(ids.map(id => [e.objs[id].n, M.anular(e, id)]).sort(), [['Abrupt Decay', false], ['Lightning Bolt', true], ['Toski, Bearer of Secrets', false]]);
+});
+caso('509.1h', 'Eiganjo: mira criatura ATACANDO OU BLOQUEANDO (filtro atacando ouBloqueando)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Wall of Omens']] });
+  const b = objN(e, 0, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant'), w = objN(e, 1, 'Wall of Omens');
+  e.turno.combate = { atk: [{ id: b.id, ts: b.ts, alvo: { jog: 1 }, def: 1, bloq: [{ id: h.id, ts: h.ts }], bloqueado: true }] } as any;
+  const a = M.carta('Eiganjo, Seat of the Empire').atv[1].alvos[0];
+  igual(M.alvosPossiveis(e, a, { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n).sort(), ['Grizzly Bears', 'Hill Giant'], 'a Wall fora do combate não');
+});
+caso('115.7', 'Redirect Lightning / Bolt Bend: só mágica ou habilidade com UM alvo (alvo umAlvo)', () => {
+  const e = cena({ mao: [[1, 'Lightning Bolt'], [1, 'Opt']], campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const [raio, opt] = e.jogs[1].zonas.mao.slice(), b = objN(e, 0, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant');
+  for (const id of [raio, opt]) { M.mover(e, id, 'pilha'); e.pilha.push(id); }
+  e.objs[raio].pil = { alvos: [[{ o: b.id, ts: b.ts }]], ctrl: 1 }; e.objs[opt].pil = { alvos: [], ctrl: 1 };
+  const a = M.carta('Bolt Bend').alvos[0], pode = () => [...new Set(M.alvosPossiveis(e, a, { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n))];
+  igual(pode(), ['Lightning Bolt'], 'o Opt não tem alvo');
+  e.objs[raio].pil.alvos = [[{ o: b.id, ts: b.ts }, { o: h.id, ts: h.ts }]];
+  igual(pode(), [], 'com dois alvos, não');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
