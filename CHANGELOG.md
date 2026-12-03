@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## (versão a definir pelo FARSEER) — 03/12/2026 · T21 pedaços 5.1–5.4 (fechamento)
+T21 (BONESINGER), IA ainda desligada por padrão: 5.1 potencial de mana na nota e passo à frente até o fim do turno (a IA conjurava "Passar" em vez de Llanowar Elves); 5.2 mulligan e combate pela IA; 5.3 o que a IA pensa aparece na Mesa ao vivo ("Quem joga o seu deck": IA nova); 5.4 régua em pedaços (`ia-regua.mjs` grava por semente, `soma`, `uma`). **R1 N=398: Δ médio +18,1** (meta ≥ +8; Stangg +11,1, Krenko +17,6, Lathril +26,1, Edgar +17,6), R4 ×2,87, erros 0. Achado: 2 de 400 partidas explodem só com a IA (7·193 Edgar, 7·338 Krenko; ações de estado numa mesa que não para de crescer). Pedaço 6 (IA vira padrão) espera o ok do Felipe. Testes: R5 Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
+
 ## v0.152.0 — 02/12/2026 · T21 pedaço 5 + T65 lotes 142–146 (fim do dia)
 T21 (BONESINGER), IA ainda desligada por padrão: pedaço 5 motivo em português de cada decisão (`ia/motivo.ts`, vai ao registro como 'pensa:' com cfg.log; a Mesa ainda não mostra). Achado: a IA prefere passar a conjurar Llanowar Elves (o passo único não vê a mana do turno seguinte) → próximo ajuste. O que falta na T21 em `planejamento/adeptos/A.md`. R1 N=20: Δ +1,3; IA ×2,7. T65 (SPIRITSEER): 1407 no banco / 997 que o motor joga; pedido de motor: cavar para o grimório (Fertile Thicket). Testes: Vitest 994/1 · lacunas 3373 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 

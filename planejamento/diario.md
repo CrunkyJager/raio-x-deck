@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 03/12 17:35 · BONESINGER · T21 fechada no ramo t21-ia (pedaços 5.1–5.4): R1 N=398 Δ médio +18,1 (todos os decks > +11), R4 ×2,87, erros 0; 2/400 partidas explodem com a IA (7·193 Edgar, 7·338 Krenko). Pedaço 6 espera o ok do Felipe.
 - 02/12 23:30 · FARSEER · v0.152.0 (fim do dia): T21 pedaço 5 + T65 lotes 142–146 (1407/997); base igual; CONTINUAR.md em dia.
 - 02/12 22:55 · FARSEER · v0.151.0: T21 pedaço 4 (Monte Carlo) + T65 lotes 139–141 (1372/977); base igual.
 - 02/12 22:30 · FARSEER · v0.150.0: T21 pedaço 3 + T65 lotes 136–138 (1349/961); base igual.
