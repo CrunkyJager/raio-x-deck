@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-128",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 128",
+ "casos": [
+  {
+   "carta": "Moonsnare Prototype",
+   "situacao": "{T} e virar outro artefato",
+   "espera": "{C}"
+  },
+  {
+   "carta": "The Fire Nation Drill",
+   "situacao": "entra e vira",
+   "espera": "destrói criatura de poder ≤ 4"
+  },
+  {
+   "carta": "Liliana, the Last Hope",
+   "situacao": "+1",
+   "espera": "até uma criatura −2/−1 até seu próximo turno"
+  },
+  {
+   "carta": "Liliana, the Last Hope",
+   "situacao": "emblema, 3 Zumbis",
+   "espera": "5 fichas Zumbi 2/2 na sua etapa final"
+  },
+  {
+   "carta": "Automated Assembly Line",
+   "situacao": "pagar {E}{E}{E}",
+   "espera": "ficha Robô 3/3 virada"
+  },
+  {
+   "carta": "Novijen, Heart of Progress",
+   "situacao": "{G}{U}, {T}",
+   "espera": "+1/+1 em cada criatura que entrou no turno"
+  },
+  {
+   "carta": "Summoner's Grimoire",
+   "situacao": "equipada ataca",
+   "espera": "pode pôr criatura da mão no campo"
+  },
+  {
+   "carta": "Spatial Contortion",
+   "situacao": "conjura",
+   "espera": "+3/−3 até o fim do turno"
+  },
+  {
+   "carta": "Cranial Ram",
+   "situacao": "entra com 3 artefatos",
+   "espera": "ficha Germe 0/0 equipada, +3/+1"
+  },
+  {
+   "carta": "Liliana, Death Wielder",
+   "situacao": "−10",
+   "espera": "todas as criaturas do seu cemitério voltam"
+  }
+ ]
+}
