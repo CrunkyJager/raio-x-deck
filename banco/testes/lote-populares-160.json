@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-160",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 160",
+ "casos": [
+  {
+   "carta": "Kjeldoran Outpost",
+   "situacao": "{1}{W},{T}",
+   "espera": "ficha Soldier 1/1"
+  },
+  {
+   "carta": "Quark's Bar",
+   "situacao": "entra com 2 outros terrenos",
+   "espera": "desvirada; 1 de dano a cada oponente ou vidência 1"
+  },
+  {
+   "carta": "Gruul War Plow",
+   "situacao": "{1}{R}{G}",
+   "espera": "vira 4/4 até o fim do turno; suas criaturas têm atropelar"
+  },
+  {
+   "carta": "Chandra, Flame's Fury",
+   "situacao": "−2",
+   "espera": "4 na criatura alvo e 2 no controlador"
+  },
+  {
+   "carta": "Together as One",
+   "situacao": "paga 3 cores",
+   "espera": "compra 3, 3 de dano, ganha 3"
+  },
+  {
+   "carta": "Nissa, Genesis Mage",
+   "situacao": "−3",
+   "espera": "criatura alvo +5/+5"
+  },
+  {
+   "carta": "Vraska, Scheming Gorgon",
+   "situacao": "−3",
+   "espera": "destrói criatura alvo"
+  }
+ ]
+}
