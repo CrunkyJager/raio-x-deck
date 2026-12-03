@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-125",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 125",
+ "casos": [
+  {
+   "carta": "Jace, Architect of Thought",
+   "situacao": "+1, criatura do oponente ataca",
+   "espera": "−1/−0 até o fim do turno"
+  },
+  {
+   "carta": "Executioner's Capsule",
+   "situacao": "{1}{B}, {T}, sacrificar",
+   "espera": "destrói criatura não-preta alvo"
+  },
+  {
+   "carta": "Blue Mage's Cane",
+   "situacao": "entra",
+   "espera": "ficha Herói 1/1 equipada com +0/+2"
+  },
+  {
+   "carta": "Larval Scoutlander",
+   "situacao": "entra e sacrifica um terreno",
+   "espera": "até dois básicos virados no campo"
+  },
+  {
+   "carta": "Ajani, Sleeper Agent",
+   "situacao": "−6, conjura criatura",
+   "espera": "oponente alvo ganha 2 marcadores de veneno"
+  },
+  {
+   "carta": "Norn's Wellspring",
+   "situacao": "criatura sua morre",
+   "espera": "vidência 1 e marcador de óleo"
+  },
+  {
+   "carta": "Unidentified Hovership",
+   "situacao": "entra",
+   "espera": "exila até uma criatura de resistência ≤ 5"
+  },
+  {
+   "carta": "Dimir Keyrune",
+   "situacao": "{U}{B}",
+   "espera": "Horror 2/2 imbloqueável até o fim do turno"
+  }
+ ]
+}

@@ -354,8 +354,8 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "total": 100,
   "trocas": [
     "Seizan, Perverter of Truth → Hagra Mauling // Hagra Broodpit",
-    "Fate Unraveler → Sunset Strikemaster",
-    "Reforge the Soul → Firemind's Research",
+    "Reforge the Soul → Chandra, Dressed to Kill",
+    "Fate Unraveler → Firemind's Research",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
     "Constricting Sliver → Eumidian Wastewaker",
-    "Crypt Sliver → Yarus, Roar of the Old Gods",
+    "Chromatic Lantern → Chandra, Dressed to Kill",
   ],
 }
 `;
