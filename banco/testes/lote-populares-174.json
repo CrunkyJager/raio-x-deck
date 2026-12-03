@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-populares-174",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 174",
+ "casos": [
+  {
+   "carta": "Red Mana Battery",
+   "situacao": "{T} tirando 1 marcador",
+   "espera": "{R}{R}"
+  },
+  {
+   "carta": "Greensleeves",
+   "situacao": "−3",
+   "espera": "moe 3 e põe as permanentes na mão"
+  },
+  {
+   "carta": "The Unluckiest Planeswalker",
+   "situacao": "−3 com 2 Auras",
+   "espera": "descarta a mão e compra 4"
+  }
+ ]
+}
