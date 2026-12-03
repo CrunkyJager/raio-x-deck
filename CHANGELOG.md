@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.154.0 — 03/12/2026 · T21 pedaço 5.1 + T65 lotes 150–152
+T21 (BONESINGER), IA ainda desligada por padrão: pedaço 5.1, ramp na nota (`forcaIA` soma o potencial de mana: 2,5 por fonte que não é terreno, 0,7 se sacrifica) e cada opção olha até o fim do turno (o 'Passar' em vez de Llanowar Elves vinha do clone deixar o oponente comprar). Monte Carlo só em VM ≥ 5. R1 N=20: Δ +12,5 (antes +1,3; Stangg +0, Krenko −5, Lathril +25, Edgar +30); custo ×3,1 (teto R4 ×3: a ver no R1 N=400). T65 (SPIRITSEER): 1467 no banco / 1036 que o motor joga (lotes 150: 10/6, 151: 10/4, 152: 10/10). Testes: Vitest 994/1 · lacunas 3433 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.153.0 — 03/12/2026 · T65 lotes 147–149
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1437 no banco / 1016 que o motor joga (lotes 147: 10/6, 148: 10/7, 149: 10/6). Trava nova: Starlit Sanctum (o motor não conta `sacrificadas o resist`). Faltas de motor anotadas em `planejamento/t65-fila.md` (Cerco das Invasions, Chocobo Camp, Reef Roads, Moonring Island, Jaya…). Testes: Vitest 994/1 · lacunas 3403 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
