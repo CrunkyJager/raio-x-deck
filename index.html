@@ -785,6 +785,15 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .ja-ban { display: grid; gap: 4px; animation: jaBan .7s ease-out; }
 .ja-ban b { font: 800 2.4rem/1 var(--mono); color: #e8c35a; letter-spacing: .04em; } .ja-ban span { opacity: .8; }
 .ja-meio .j-ops { justify-content: center; }
+/* Felipe 03/12: escolha com carta = a carta (imagem, nome embaixo); muitas opções → grade rolável */
+.j-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; width: min(720px, 100%); max-height: 52vh; overflow-y: auto; padding: 6px; }
+.j-grade.muitas { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.jgo { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.jgo img, .jgo .mtok { width: 100%; aspect-ratio: 488 / 680; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); transition: transform .15s, box-shadow .15s; }
+.jgo:hover:not(:disabled) img, .jgo:hover:not(:disabled) .mtok { transform: translateY(-3px); box-shadow: 0 0 0 2px #5fd38d, 0 6px 14px rgba(0, 0, 0, .6); }
+.jgo small { font-size: .74rem; line-height: 1.2; text-align: center; }
+.jgo .mtok b { font-size: .8rem; }
+.ja-rel { align-self: center; font-size: .8rem; opacity: .85; } .ja-rel b { color: #f5c542; font-size: 1rem; }
 .ja-alvos { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; } .ja-alvos .c-k { flex-basis: 100%; text-align: center; }
 .ja-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 .ja-res { padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .25); font-size: .8rem; max-height: 220px; overflow: auto; }

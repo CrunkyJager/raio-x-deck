@@ -94,6 +94,15 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       default: return ob ? `${op.a}: ${ob.n}` : op.a;
     }
   }
+  // Felipe 03/12 ("quem joga só sabe o que acontece VENDO"): a carta de cada opção vai junto, para a tela desenhar a
+  // imagem (variante = arte e nome do deck: k = dono, i = índice no modelo dele). Virada para baixo de outro = sem imagem.
+  function cartaDe(op: any) {
+    const id = op.a === 'revelar' ? op.rid : (op.a === 'alvo' || op.a === 'atacado' || op.a === 'todos') && op.jog === undefined ? op.o : op.a === 'proliferar' && op.jog !== undefined ? undefined : op.id;
+    const ob = id !== undefined ? e.objs[id] : null;
+    if (!ob) return undefined;
+    if (ob.faceBaixo && ob.ctrl !== s.daVez) return { k: ob.dono, i: -1, n: 'Carta virada para baixo', tok: true };
+    return { k: ob.dono, i: indice(ob), n: ob.n, tok: !!ob.ficha };
+  }
   function humano(p: any) {
     const J = e.jogs[s.daVez], opIdx = (pred: (o: any) => boolean) => p.ops.findIndex(pred);
     const cmdV = (ob: any) => { const c = J.cmd.indexOf(ob.id); return c > 0 ? 'cmd' + c : 'cmd'; };   // 2º comandante (parceiro/antecedente) = 'cmd1'
@@ -144,7 +153,8 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
           else ops.push({ v: 'eq' + k, n: o.a === 'ativar' ? `Ativar ${ob.n}` : o.semVida ? `Conjurar ${ob.n} pagando a mana (sem pagar vida)` : o.normal ? `Conjurar ${ob.n} pelo custo normal (sem o alternativo)` : o.baixo ? `Conjurar ${ob.n} virada para baixo por {3} (${o.baixo === 'disfarce' ? 'disfarce' : 'metamorfose'})` : o.a === 'virarParaCima' ? `Desvirar ${ob.n} (paga ${((c: any) => (c.g ? '{' + c.g + '}' : '') + (c.p || []).map((s: string) => '{' + s + '}').join(''))(M.custoParaCima(e, ob) || {})})` : o.a === 'destrancar' ? `Destrancar ${(o.porta === 'e' ? M.carta(ob.n) : M.carta(ob.n).faces[0]).n} (porta de ${ob.n})` : o.a === 'suspender' ? `Suspender ${ob.n} (${(M.suspenderDe(e, ob) || {}).n} marcadores de tempo)` : o.a === 'prever' ? `Prever ${ob.n} (exila virada por {2})` : o.a === 'tramar' ? `Tramar ${ob.n} (exila; num turno seguinte, conjura sem pagar)` : o.a === 'terreno' ? `Baixar ${ob.n} (${o.face != null ? 'outra face' : DE_ZONA[ob.zona] || ob.zona})` : `Conjurar ${ob.n}${o.face != null ? ' (outra face)' : ob.zona !== 'mao' ? ' (' + (DE_ZONA[ob.zona] || ob.zona) + ')' : ''}`, k });
         });
         const mana = M.somaMana(J.reserva) + M.fontesDeMana(e, s.daVez).length;
-        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
+        // ativo = turno de quem decide (a tela não corre o relógio de 5 s na fase principal dele)
+        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
         if (r === -1) return passar;
         const x = ops.find(o => o.v === r);
         return x ? x.k : passar;
@@ -167,7 +177,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara' })) });
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(o) })) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }
