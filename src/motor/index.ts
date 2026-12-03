@@ -25,6 +25,7 @@ import './atrasados';
 import './agentes';
 import './ia/agente';   // T21
 import './masmorras';
+import './cerco';   // batalhas e Cerco (CR 310)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';
 

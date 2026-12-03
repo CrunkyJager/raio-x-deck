@@ -221,9 +221,9 @@ caso('106.6', 'mana restrita (Unclaimed Territory) não entra na reserva comum; 
 });
 caso('306.5b', 'planeswalker entra com a lealdade impressa e não morre nas ABE', () => {
   const e = cena({ campo: [[0, 'Chandra, Torch of Defiance']] });
-  const o = e.objs[e.campo[0]]; igual(o.marc.lealdade, 4);
+  const o = e.objs[e.campo[0]]; igual(o.marc.loyalty, 4);
   M.avancar(e); igual(e.campo.length, 1);
-  o.marc.lealdade = 0; e.turno.passar = false; M.abe(e); igual(e.campo.length, 0, '704.5i');
+  o.marc.loyalty = 0; e.turno.passar = false; M.abe(e); igual(e.campo.length, 0, '704.5i');
 });
 
 // ---------- mana e custos ----------
@@ -537,9 +537,9 @@ caso('113.7a', 'habilidade resolve mesmo sem a fonte (Mind Stone sacrificado com
 });
 caso('606.3', 'lealdade: velocidade de feitiço, uma vez por turno; Liliana +1 faz cada um descartar', () => {
   const e = cena({ campo: [[0, 'Liliana of the Veil']], mao: [[0, 'Forest'], [1, 'Forest']] });
-  const L = e.objs[e.campo[0]]; igual(L.marc.lealdade, 3);
+  const L = e.objs[e.campo[0]]; igual(L.marc.loyalty, 3);
   M.avancar(e); respE(e, o => o.a === 'ativar' && o.k === 0);
-  igual(L.marc.lealdade, 4); igual(e.jogs[0].zonas.mao.length + e.jogs[1].zonas.mao.length, 0, JSON.stringify([e.perg, e.pilha.length, e.log]));
+  igual(L.marc.loyalty, 4); igual(e.jogs[0].zonas.mao.length + e.jogs[1].zonas.mao.length, 0, JSON.stringify([e.perg, e.pilha.length, e.log]));
   igual(M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar').length, 0, 'segunda no mesmo turno');
 });
 caso('608.2h', 'Swords to Plowshares: exila e o controlador ganha vida igual ao poder (informação guardada)', () => {
@@ -716,7 +716,7 @@ caso('508.1d', 'criatura que ataca se puder: não fecha sem ela', () => {
 });
 caso('506.2', 'multijogador: ataca qualquer oponente ou planeswalker dele; dano tira lealdade (120.3c)', () => {
   const e = combate([[0, 'Hill Giant'], [2, 'Jace Beleren']], { jogs: 3 });
-  const jace = objN(e, 2, 'Jace Beleren'), l0 = jace.marc.lealdade;
+  const jace = objN(e, 2, 'Jace Beleren'), l0 = jace.marc.loyalty;
   ate(e, 'atacar');
   igual(opsDe(e, 'atacar').map(o => o.jog !== undefined ? 'J' + o.jog : 'pw'), ['J1', 'J2', 'pw']);
   atacaCom(e, objN(e, 0, 'Hill Giant'), { o: jace.id }); fecha(e, 'atacar'); ateFimCombate(e);
@@ -7486,14 +7486,14 @@ caso('508.1h', 'Ghostly Prison: atacar paga {2} por criatura (508.1d/g–h); sem
 caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a taxada (não só a tira) e pode atacar o planeswalker, que não custa', () => {
   const e = combate([[1, 'Ghostly Prison'], [1, 'Liliana of the Veil'], [0, 'Grizzly Bears'], ...terras(1)]);
   e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
-  const gb = objN(e, 0, 'Grizzly Bears'), li = objN(e, 1, 'Liliana of the Veil'), lea = li.marc.lealdade;
+  const gb = objN(e, 0, 'Grizzly Bears'), li = objN(e, 1, 'Liliana of the Veil'), lea = li.marc.loyalty;
   ate(e, 'atacar'); atacaCom(e, gb); fecha(e, 'atacar');
   igual(e.perg && e.perg.tipo, 'custoCombate'); respC(e, x => x.a === 'naoPagar');
   igual(e.perg && e.perg.tipo, 'atacar', 'volta a declarar');
   ok(e.perg.ops.some(x => x.a === 'atacar' && x.id === gb.id && x.o === li.id) && !e.perg.ops.some(x => x.a === 'atacar' && x.jog === 1), 'o Urso só pode ir no planeswalker (o jogador ficou de fora)');
   atacaCom(e, gb, { o: li.id }); fecha(e, 'atacar');
   ok(!e.perg || e.perg.tipo !== 'custoCombate', 'atacar o planeswalker não custa');
-  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.lealdade < lea, 'Liliana levou o dano');
+  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.loyalty < lea, 'Liliana levou o dano');
 });
 caso('509.1d', 'Archangel of Tithes atacando: bloquear custa {1} por criatura (509.1d/f); desvirada, atacá-la custa {1} (508.1d)', () => {
   const e = combate([[0, 'Archangel of Tithes'], [1, 'Giant Spider'], [1, 'Forest']]);
@@ -9679,6 +9679,19 @@ caso('605.3a', 'Red Mana Battery: tira QUALQUER número de marcadores (até 0): 
     if (e.perg && e.perg.tipo === 'x') respE(e, o => o.v === tira);
     igual([e.jogs[0].reserva.R, b.marc.charge || 0, b.virada], [1 + tira, tem - tira, true], `com ${tem}`);
   }
+});
+caso('310.11', 'Cerco: entra com a defesa em marcadores e um oponente protetor; você ataca, ele não; derrotada → exila e conjura transformada de graça', () => {
+  const e = cena({ campo: [[0, 'Invasion of Belenon'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const b = objN(e, 0, 'Invasion of Belenon');
+  igual([b.marc.defense, b.protetor], [5, 1], 'defesa 5 (310.4b), protetor o oponente (310.11a)');
+  ok(M.alvosAtaque(e, 0).some((t: Atacado) => t.o === b.id), 'o controlador pode atacar o Cerco');
+  ok(!M.alvosAtaque(e, 1).some((t: Atacado) => t.o === b.id), 'o protetor não');
+  M.executar(e, { op: 'dano', qtd: 5, em: { alvo: 0 } }, { ...ctxT(1), alvos: [[{ o: b.id, ts: b.ts }]], defAlvos: [{}] }, null);
+  M.abe(e); ok(b.zona === 'campo', 'fica enquanto o gatilho de derrota não sai da pilha (704.5v)');
+  M.avancar(e); resolveCom(e, p => p.tipo === 'jogar' ? p.ops.findIndex((o: Opcao) => o.a === 'jogar') : -1);
+  const a = objN(e, 0, 'Invasion of Belenon');
+  ok(a && a.face === 0, 'voltou transformada: Belenon War Anthem');
+  igual(pr(e, objN(e, 0, 'Grizzly Bears')), [3, 3], 'o hino dá +1/+1');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

@@ -290,7 +290,7 @@ M.abe = e => {
         if (r <= 0) morrem.push(id);                                   // CR 704.5f
         else if ((o.dano >= r || (o.mortal && o.dano > 0)) && !M.temKw(e, o, 'indestrutivel')) letal.push(id);   // 704.5g–h (destruída: o escudo de regeneração e a armadura de umbra valem, 701.15, 702.89)
       }
-      if (M.temTipo(e, o, 'Planeswalker') && (o.marc.lealdade || 0) <= 0) morrem.push(id);
+      if ((M.temTipo(e, o, 'Planeswalker') && (o.marc.loyalty || 0) <= 0) || M.batalhaSai(e, o)) morrem.push(id);   // 704.5i, 704.5v/w
     } });
     if (letal.length) sujo();
     for (const id of letal) if (M.salvaDestruir(e, e.objs[id])) mudou = true; else morrem.push(id);   // fora do lote: regenerar muda o estado

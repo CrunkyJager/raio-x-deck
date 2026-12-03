@@ -71,12 +71,12 @@ function alvosAtaque(e: Estado, a: number) {
     if (!semAtaque.has(j)) r.push({ jog: j });
     for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && M.temTipo(e, o, 'Planeswalker')) r.push({ o: id }); }
   }
-  return r;
+  return r.concat(M.batalhasAtacaveis(e, a).map((id: number) => ({ o: id })));   // batalhas (310.5, cerco.ts)
 }
 // voto (Promise of Loyalty): de quem esta não pode atacar enquanto tiver o marcador
 const votoDe = (o: Obj) => o && o.voto && (o.marc[o.voto.marc] || 0) > 0 ? o.voto.js : [];
 M.alvosAtaque = (e: Estado, a: number) => alvosAtaque(e, a);
-const defDe = (e: Estado, alvo: Atacado) => alvo.jog !== undefined ? alvo.jog : e.objs[alvo.o].ctrl;
+const defDe = (e: Estado, alvo: Atacado) => alvo.jog !== undefined ? alvo.jog : e.objs[alvo.o].protetor ?? e.objs[alvo.o].ctrl;   // batalha: o protetor
 // CR 508.4: permanente que entra atacando. Quem a controla escolhe um jogador ou planeswalker que ela poderia atacar
 // (508.4a); primeiro o mais atacado agora (o agente básico pega o primeiro). Não foi declarada: não dispara "ataca".
 // soDe: só aquele jogador ou um planeswalker/batalha dele ("attacking that player", Adeline e Ainok no repetirCada)

@@ -37,6 +37,10 @@ export interface Carta {
    * lealdade inicial
    */
   leal?: number;
+  /**
+   * defesa impressa da batalha (CR 310.4b: entra com tantos marcadores de defesa)
+   */
+  def?: number;
   kw?: RxKw[];
   atv?: RxAtv[];
   gat?: RxGat[];
@@ -109,6 +113,9 @@ export interface Carta {
     est?: RxEst[];
     gat?: RxGat[];
     atv?: RxAtv[];
+    /**
+     * substituições ganhas no nível (Artist's Talent, Innkeeper's Talent; CR 716.2b)
+     */
     subst?: RxSubst[];
   }[];
   /**
@@ -896,7 +903,9 @@ export interface RxFx {
    * animar: perde estas palavras-chave
    */
   tiraKw?: RxKw[];
-  /** semDanoCombate: também o dano de combate a ela (Maze of Ith) */
+  /**
+   * semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)
+   */
   recebido?: boolean;
   /**
    * anular: se anulou uma habilidade cuja fonte está no campo e bate f, a fonte perde todas as habilidades enquanto esta permanente estiver no campo (Tishana's Tidebinder; CR 613.1f)
@@ -1117,6 +1126,38 @@ export interface RxFx {
    */
   tiraTudo?: boolean;
   /**
+   * copiarPermanente (707.9b): tipos de carta a mais ("it's an artifact in addition to its other types", Saheeli −2)
+   */
+  maisTipos?: string[];
+  /**
+   * copiarPermanente (707.9b): subtipos a mais
+   */
+  maisSub?: string[];
+  /**
+   * copiarPermanente/ficha cópia (707.9b): os tipos de carta passam a ser só estes ("it's a Vehicle artifact … and loses all other card types", Imposter Mech)
+   */
+  soTipos?: string[];
+  /**
+   * copiarPermanente (707.9b): habilidades ativadas a mais (Machine God's Effigy: "{T}: Add {U}")
+   */
+  atv?: RxAtv[];
+  /**
+   * copiarPermanente (707.9b): a cópia não é lendária (Spark Double)
+   */
+  naoLendaria?: boolean;
+  /**
+   * copiarPermanente (707.9b): true = tem também as outras habilidades de quem copia (Sakashima); 'esta' = tem esta habilidade de copiar (Thespian's Stage)
+   */
+  mantemHabil?: true | 'esta';
+  /**
+   * cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)
+   */
+  ptMetade?: boolean;
+  /**
+   * entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)
+   */
+  marcExtra?: boolean;
+  /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".
    */
@@ -1163,6 +1204,14 @@ export interface RxToken {
    * estáticas da própria ficha; afeta 'este' = a ficha (Construct +1/+1 por artefato: continuo; Gnome Soldier P/R = artefatos e/ou criaturas: ptDefinido)
    */
   est?: RxEst[];
+  /**
+   * copiarPermanente/ficha cópia (707.9b): os tipos de carta passam a ser só estes ("it's a Vehicle artifact … and loses all other card types", Imposter Mech)
+   */
+  soTipos?: string[];
+  /**
+   * cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)
+   */
+  ptMetade?: boolean;
 }
 
 /**
@@ -1296,7 +1345,7 @@ export interface RxCond {
 
 export interface RxKw {
   /**
-   * replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço
+   * replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço
    */
   k:
     | 'voar'
@@ -1413,7 +1462,7 @@ export interface RxKw {
   tipo?: string;
   f?: RxFiltro;
   /**
-   * resguardo com custo que não é mana (pagar vida)
+   * custo que não é mana: resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2})
    */
   pagar?: RxCustoAtv;
   /**
@@ -1729,6 +1778,10 @@ export interface RxEst {
   camada?: string;
   de?: RxZona;
   /**
+   * podeJogar: custo adicional ao conjurar daquela zona (Exploration Broodship: sacrificar um terreno, 601.2b)
+   */
+  custoAd?: RxCustoAtv;
+  /**
    * podeJogar de 'exilio': a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Valgavoth, Terror Eater; 118.9, 119.4)
    */
   pagarVida?: true;
@@ -1853,7 +1906,7 @@ export interface RxEst {
  */
 export interface RxSubst {
   /**
-   *  ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
+   *  ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
    */
   ev:
     | 'entra'
@@ -1875,7 +1928,10 @@ export interface RxSubst {
   muda?: {
     virada?: boolean;
     mult?: number;
-    soma?: number;
+    /**
+     * a mais: número, ou quantidade contada (dano: Fated Firepower, marcadores de fogo nela)
+     */
+    soma?: RxQtd;
     /**
      * entra com estes marcadores a mais: {tipo: qtd}
      */
@@ -2036,6 +2092,7 @@ export interface RxContagem {
         | 'se'
         | 'custo'
         | 'viradas'
+        | 'reveladas'
       )
     | {
         alvo: number;

@@ -97,6 +97,7 @@ def cabecalho(c, face=None):
     if sub: out['sub'] = sub
     if 'power' in f: out['pt'] = [_pt(f['power']), _pt(f['toughness'])]
     if 'loyalty' in f: out['leal'] = _pt(f['loyalty'])
+    if 'defense' in f: out['def'] = _pt(f['defense'])   # batalha (CR 310.4b)
     return out
 
 def esqueleto(c, por='adepto-b', em=None):
