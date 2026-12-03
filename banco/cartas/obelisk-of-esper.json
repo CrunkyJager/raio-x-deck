@@ -1,0 +1,1 @@
+{"v":2,"n":"Obelisk of Esper","id":"9da963f6-734b-4d3c-a3be-dd5cca2c7b19","oracleHash":"97f360a7","custo":{"g":3},"vm":3,"ci":"WUB","cores":"","tipos":["Artifact"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W","U","B"],"qtd":1}]}],"rev":{"por":"adepto-populares","em":"2026-12-03","teste":"lote-populares-157.json"}}
