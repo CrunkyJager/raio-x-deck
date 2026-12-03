@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-138",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 138",
+ "casos": [
+  {
+   "carta": "Dormant Volcano",
+   "situacao": "entra sem Montanha desvirada",
+   "espera": "é sacrificada"
+  },
+  {
+   "carta": "Jace, Reality Sculptor",
+   "situacao": "−3, criatura do oponente ataca",
+   "espera": "−5/−0"
+  },
+  {
+   "carta": "Kazandu Mammoth",
+   "situacao": "terreno seu entra",
+   "espera": "+2/+2 até o fim do turno"
+  },
+  {
+   "carta": "Havengul Laboratory",
+   "situacao": "{4}, {T}",
+   "espera": "ficha Pista"
+  },
+  {
+   "carta": "New Benalia",
+   "situacao": "entra",
+   "espera": "vidência 1"
+  },
+  {
+   "carta": "Moorland Haunt",
+   "situacao": "{W}{U}, {T}, exilar criatura do cemitério",
+   "espera": "Espírito 1/1 voador"
+  },
+  {
+   "carta": "Immoral Bargain",
+   "situacao": "sacrifica 2 criaturas",
+   "espera": "destrói 2 permanentes não-terreno"
+  },
+  {
+   "carta": "Jaya Ballard",
+   "situacao": "−8",
+   "espera": "pode conjurar instantâneas e feitiços do cemitério (exilados depois)"
+  }
+ ]
+}
