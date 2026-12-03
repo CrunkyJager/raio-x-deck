@@ -5,6 +5,7 @@ import './mana';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';
+import './pilha/unir';   // emendar (702.47)
 import './efeitos';
 import './substdano';
 import './substeventos';

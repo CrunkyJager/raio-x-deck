@@ -1588,6 +1588,10 @@
          "type": "integer"
         }
        }
+      },
+      "exatoPontos": {
+       "type": "boolean",
+       "description": "os modos somam EXATAMENTE maxPontos (\"modes that total exactly 4\", Pick Your Poison)"
       }
      }
     },
@@ -2475,9 +2479,10 @@
       "cifrar",
       "soulbond",
       "tramar",
-      "corridaLivre"
+      "corridaLivre",
+      "unir"
      ],
-     "description": "replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço"
+     "description": "replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual)."
     },
     "custo": {
      "$ref": "#/$defs/mana"
@@ -2697,6 +2702,10 @@
     "aJogadorOuPw": {
      "type": "boolean",
      "description": "o dano é a um jogador ou planeswalker (Neheb)"
+    },
+    "aJogadorOuBatalha": {
+     "type": "boolean",
+     "description": "dano: o dano é a um jogador ou batalha (Beamtown Beatstick, CR 310)"
     },
     "defensor": {
      "enum": [
@@ -2947,7 +2956,15 @@
      "description": "CR 613: '1','2','3','4','5','6','7a'…'7d'; o conversor preenche"
     },
     "de": {
-     "$ref": "#/$defs/zona"
+     "oneOf": [
+      {
+       "$ref": "#/$defs/zona"
+      },
+      {
+       "$ref": "#/$defs/filtro"
+      }
+     ],
+     "description": "zona de origem (reduzCusto/podeJogar); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})"
     },
     "custoAd": {
      "$ref": "#/$defs/custoAtv",
@@ -3030,7 +3047,7 @@
     },
     "aoMirar": {
      "type": "boolean",
-     "description": "aumentaCusto/reduzCusto: só mágicas/habilidades que miram o afetado (reduzCusto aoMirar: só com deHabil, Professor Hojo)"
+     "description": "aumentaCusto/reduzCusto: só mágicas/habilidades que miram o afetado (reduzCusto aoMirar: com deHabil, habilidades — Professor Hojo; sem deHabil, com de = filtro da mágica — Strong Back: Aura que mira a encantada)"
     },
     "quem": {
      "$ref": "#/$defs/jogador",
@@ -3136,8 +3153,8 @@
       "perdeVida",
       "moer",
       "explorar",
-        "proliferar",
-        "turnoExtra"
+      "proliferar",
+      "turnoExtra"
      ],
      "description": " ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: \"would mill\" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)"
     },
