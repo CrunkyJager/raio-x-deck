@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-161",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 161",
+ "casos": [
+  {
+   "carta": "Mu Yanling",
+   "situacao": "−3",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Infernal Idol",
+   "situacao": "{1}{B}{B},{T},sacrificar",
+   "espera": "compra 2 e perde 2"
+  },
+  {
+   "carta": "Ruins of Trokair",
+   "situacao": "{T}, sacrificar",
+   "espera": "{W}{W}"
+  },
+  {
+   "carta": "Chandra, Pyrogenius",
+   "situacao": "+2",
+   "espera": "2 de dano a cada oponente"
+  },
+  {
+   "carta": "Legacy Weapon",
+   "situacao": "iria ao cemitério",
+   "espera": "embaralha no grimório"
+  },
+  {
+   "carta": "Bard's Bow",
+   "situacao": "entra",
+   "espera": "ficha Hero 3/3 com alcance"
+  },
+  {
+   "carta": "Vivien, Arkbow Ranger",
+   "situacao": "−3",
+   "espera": "sua criatura causa dano igual ao poder"
+  }
+ ]
+}
