@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-171",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 171",
+ "casos": [
+  {
+   "carta": "Thomil, the Destroyer",
+   "situacao": "0 sacrificando criatura",
+   "espera": "{B}{B}{B}"
+  },
+  {
+   "carta": "Altar of Shadows",
+   "situacao": "{7},{T}",
+   "espera": "destrói criatura e põe marcador de carga"
+  },
+  {
+   "carta": "Hellion Crucible",
+   "situacao": "com 2 marcadores de pressão",
+   "espera": "ficha Hellion 4/4 com ímpeto"
+  },
+  {
+   "carta": "Abandoned Outpost",
+   "situacao": "{T}, sacrificar",
+   "espera": "uma mana de qualquer cor"
+  },
+  {
+   "carta": "Sultai Monument",
+   "situacao": "entra",
+   "espera": "busca Pântano, Floresta ou Ilha básica"
+  }
+ ]
+}
