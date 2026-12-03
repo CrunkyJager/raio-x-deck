@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-156",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 156",
+ "casos": [
+  {
+   "carta": "Ajani, Wise Counselor",
+   "situacao": "+2 com 4 criaturas",
+   "espera": "ganha 4"
+  },
+  {
+   "carta": "Guac & Marshmallow Pizza",
+   "situacao": "entra",
+   "espera": "criatura alvo +2/+2 e desvira"
+  },
+  {
+   "carta": "Memorial to War",
+   "situacao": "{4}{R},{T},sacrificar",
+   "espera": "destrói terreno alvo"
+  },
+  {
+   "carta": "Explorer's Cache",
+   "situacao": "{T}",
+   "espera": "move um +1/+1 para criatura alvo"
+  },
+  {
+   "carta": "Smoldering Spires",
+   "situacao": "entra",
+   "espera": "criatura alvo não bloqueia neste turno"
+  }
+ ]
+}

@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Firemind's Research",
-    "Curiosity → Umara Wizard // Umara Skyfalls",
-    "Flusterstorm → Arcane Infusion",
+    "Curiosity → Arcane Infusion",
+    "Flusterstorm → Nezahal, Primal Tide",
   ],
 }
 `;

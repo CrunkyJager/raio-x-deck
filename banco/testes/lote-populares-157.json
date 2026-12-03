@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-157",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 157",
+ "casos": [
+  {
+   "carta": "Anthropological Mission",
+   "situacao": "conjura não-criatura com 0 marcadores",
+   "espera": "marcador, compra 1 e descarta 1"
+  },
+  {
+   "carta": "Ashiok, Wicked Manipulator",
+   "situacao": "+1",
+   "espera": "olha 2, uma na mão e a outra no exílio"
+  },
+  {
+   "carta": "Ragged Short Spear",
+   "situacao": "entra, descarta 1",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Umara Wizard",
+   "situacao": "conjura instantânea",
+   "espera": "ganha voar até o fim do turno"
+  },
+  {
+   "carta": "Rocketeer Boostbuggy",
+   "situacao": "ataca",
+   "espera": "ficha Treasure"
+  },
+  {
+   "carta": "Rowan Kenrith",
+   "situacao": "−2",
+   "espera": "3 de dano em cada criatura virada do jogador alvo"
+  },
+  {
+   "carta": "Anchovy & Banana Pizza",
+   "situacao": "entra",
+   "espera": "destrói criatura alvo"
+  }
+ ]
+}
