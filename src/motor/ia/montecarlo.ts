@@ -9,8 +9,9 @@ import { avaliarIA } from './avaliar';
 type Agente = (e: Estado, p: Pergunta) => number;
 /** mundos sorteados por decisão; "quase empatadas" = nota a menos de PERTO; decisões com Monte Carlo por turno */
 export const AMOSTRAS = 2, PERTO = 0.02, MAX_MC_TURNO = 1, MAX_PASSOS_MC = 1500;
-/** custo mínimo (valor de mana) da carta conjurada para a decisão contar como grande */
-export const VM_GRANDE = 3;
+/** custo mínimo (valor de mana) da carta conjurada para a decisão contar como grande. Era 3; com o passo à frente
+ *  indo até o fim do turno (T21 ramp), R1 N=20 deu o mesmo Δ sem o Monte Carlo e ×2,9 em vez de ×3,5: ficou 5 */
+export const VM_GRANDE = 5;
 
 /** cópia para olhar à frente: sem o registro de lances e sem ouvinte (o ouvinte fica no WeakMap do original) */
 export function clonarLeve(e: Estado): Estado {
