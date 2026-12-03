@@ -16,6 +16,7 @@ export interface Jogador {
   nome: string; vida: number; saiu?: string | boolean;   // o motivo (M.sair) ou true
   zonas: Record<ZonaJog, number[]>;
   reserva: Mana;
+  pagaAMao?: boolean;   // humano na Mesa: escolhe as fontes de mana ao conjurar/ativar (pilha/pagar.ts pagarAMao); a IA usa o plano
   [campo: string]: any;
 }
 /** pergunta pendente: o núcleo nunca decide, quem responde é o agente */

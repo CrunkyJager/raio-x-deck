@@ -51,13 +51,14 @@ function cloneLeve(e: any) {
 export function capturar(Ds: any[], seed: number, esc: any[], cfg: any): Captura[] {
   const eu = cfg.eu ?? 0, caps: Captura[] = [];
   let atk: Captura | null = null;
-  novaSessao(Ds, seed, { ...cfg, humano: { k: eu, esc }, aoHumano: (e: any, p: any, k: number, n: number, rel: Relogio) => {
+  novaSessao(Ds, seed, { ...cfg, humano: { k: eu, esc, pagaAMao: !!cfg.pagaAMao }, aoHumano: (e: any, p: any, k: number, n: number, rel: Relogio) => {
     if (p.tipo === 'atacar') {
       // a resposta da tela ("ataca com estas neste jogador") vira várias perguntas atacar no mesmo turno: guarda a sequência
       const passo = passoAtk(e, p.ops[k]);
       if (n >= 0) { atk = { e: cloneLeve(e), k, n, rel: { ...rel }, tipo: 'ataque', t: e.turno.n, seq: [k], passos: [passo] }; caps.push(atk); return; }
       if (atk && atk.t === e.turno.n) { atk.seq!.push(k); atk.passos!.push(passo); return; }
     }
+    if (p.tipo === 'pagarMana') return;                              // de quais fontes sai a mana: não é lance (a análise paga no automático)
     if (n < 0) return;                                              // automática (só mana, pilha toda sua): não é escolha
     if (e.jogs[eu].saiu) return;                                    // FARSEER 02/12: depois que você sai, nada é analisado
     caps.push({ e: cloneLeve(e), k, n, rel: { ...rel }, tipo: p.tipo });
@@ -213,7 +214,7 @@ export interface AnaliseNaTela { decisoes: DecisaoNaTela[]; N: number; H: number
  *  que anda a cada amostra (uma decisão leva segundos); no fim de cada decisão vem junto a DecisaoNaTela pronta. */
 export function analisarParaTela(d: any, pg: (fase: string, p: number, decisao?: DecisaoNaTela) => void = () => {}): AnaliseNaTela {
   const t0 = Date.now(), N = d.N ?? 20, H = d.H ?? 2;
-  const Ds = [d.Dv, ...d.Ops], cfg = { log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes, eu: 0 };
+  const Ds = [d.Dv, ...d.Ops], cfg = { log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes, eu: 0, pagaAMao: !!d.pagaAMao };
   pg('refazer', 0);
   const caps = capturar(Ds, d.seed, d.esc || [], cfg);
   const rnd = rngDe((d.semente ?? d.seed ^ 0x51ED) >>> 0), total = Math.max(1, caps.length);

@@ -1,11 +1,11 @@
 {
- "_nota": "02/12/2026 T18: a ficha cópia soma kw/gat à criatura copiada (707.9b; Kiki-Jiki no deck do Krenko); base nova aceita pelo FARSEER. Antes (T17): 9.0|40.0|17.0|34.0 turno 9.7.",
+ "_nota": "03/12/2026 mesa-pagar: o plano de mana não vira mais fonte que não faz falta (reporte C5apEoo2Iic0mEQ4ZXLV, Plague Myr no Dark Ritual); vale para a IA. Antes: 9.0|40.5|16.5|34.0 turno 9.7 (T18).",
  "testa": "161/161",
  "partida": {
-  "Stangg": 9.0,
-  "Krenko": 40.5,
-  "Lathril": 16.5,
-  "Edgar Markov": 34.0,
+  "Stangg": 10.5,
+  "Krenko": 35.5,
+  "Lathril": 18.0,
+  "Edgar Markov": 36.0,
   "turno": 9.7
  },
  "gabarito": {

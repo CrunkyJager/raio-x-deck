@@ -2,6 +2,7 @@
 // imposto do comandante (CR 903.8) e o plano automático de quais fontes virar.
 import { M, type Ativada, type Ctx, type Custo, type Estado, type Estatica, type Obj, type Perguntar, type Efeito, type Filtro, type Gatilho, type Mana,
   type FonteMana, type ManaRestrita, type ManaMarcada, type Reducoes, type PassoMana, type PlanoMana } from './nucleo';
+import { pagarSimbolos } from './pagar-simbolos';
 
 const CORES: string[] = M.CORES, TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
 
@@ -282,33 +283,8 @@ M.vmDe = custo => { const s = simbolos(custo); return s.g + s.cor.length + s.hib
 // a mana que pagar este custo gasta (com o X anunciado; o {2/W} conta 2 e o phyrexiano 1: antes de escolher vida)
 M.manaDoCusto = (custo, x = 0) => { const s = simbolos(custo || {}, x); return s.g + s.cor.length + s.hib.length + s.fir.length + s.neve + 2 * s.dois.length; };
 
-// Pagar da reserva. Retorna {resto, vida} ou null. vidaDisp = quanto de vida pode gastar em phyrexiano (0 = não).
-// Ordem: símbolo exato → híbridos (testa as opções) → phyrexiano → 2/cor → genérico (gasta incolor primeiro,
-// depois a cor mais sobrando).
-M.pagarDaReserva = (reserva: Mana, custo: Custo, { x = 0, vidaDisp = 0 }: any = {}) => {
-  const s = simbolos(custo, x);
-  if (s.neve) return null;                         // mana de neve: sem fonte modelada ainda
-  const r = { ...reserva };
-  for (const c of s.cor) { if (r[c] <= 0) return null; r[c]--; }
-  const resto = (r: Mana, i: number, vida: number): { resto: Mana; vida: number } | null => {
-    if (i < s.hib.length) {
-      const h = s.hib[i];
-      for (const c of h) {
-        if (c === 'P') { if (vida + 2 <= vidaDisp) { const v = resto(r, i + 1, vida + 2); if (v) return v; } continue; }
-        if (r[c] > 0) { r[c]--; const v = resto(r, i + 1, vida); if (v) return v; r[c]++; }
-      }
-      return null;
-    }
-    const q = { ...r }; let v = vida;
-    for (const c of s.fir) { if (q[c] > 0) q[c]--; else if (v + 2 <= vidaDisp) v += 2; else return null; }
-    let g = s.g;
-    for (const c of s.dois) { if (q[c] > 0) q[c]--; else g += 2; }
-    const ordem = ['C', ...CORES.slice().sort((a, b) => q[b] - q[a])];
-    for (const c of ordem) { const t = Math.min(g, q[c]); q[c] -= t; g -= t; }
-    return g > 0 ? null : { resto: q, vida: v };
-  };
-  return resto(r, 0, 0);
-};
+// Pagar da reserva: a conta pura está em pagar-simbolos.ts (a tela do pagamento à mão usa a mesma).
+M.pagarDaReserva = (reserva: Mana, custo: Custo, { x = 0, vidaDisp = 0 }: any = {}) => pagarSimbolos(reserva, simbolos(custo, x), vidaDisp);
 
 // imposto do comandante (CR 903.8): +{2} por vez que já foi conjurado da zona de comando
 // custo + vezes × extra (só a parte de mana: genérico g e símbolos p)
@@ -413,9 +389,21 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   for (let i = fontes.length - 1; i >= 0; i--) { acc += fontes[i].max; sufixo[i] = acc; }
   let nos = 0;
   const passos: PassoMana[] = [], r = { ...R }, usados = new Set<any>();
+  // a busca prova "virar a fonte" antes de "pular": achado o plano, tira a fonte que não faz falta (reporte
+  // C5apEoo2Iic0mEQ4ZXLV: {B} com Plague Myr e Pântano virava os dois, e o {C} do Myr sobrava na reserva)
+  const enxugar = (p: any): PlanoMana => {
+    const ps = passos.slice(), rr = { ...r };
+    for (let i = ps.length - 1; i >= 0; i--) {
+      const f = fontes.find(x => x.id === ps[i].id && x.k === ps[i].k)!, pac = f.pacotes[ps[i].escolha];
+      for (const c of TIPOS) rr[c] -= pac[c];
+      const sem = M.pagarDaReserva(rr, custo, { x, vidaDisp });
+      if (sem) { ps.splice(i, 1); p = sem; } else for (const c of TIPOS) rr[c] += pac[c];
+    }
+    return { passos: ps, ...p };
+  };
   const dfs = (i: number, tem: number): PlanoMana | null => {
     if (++nos > limite) return null;
-    if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return { passos: passos.slice(), ...p }; }
+    if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return enxugar(p); }
     if (i >= fontes.length || tem + sufixo[i] < precisa) return null;
     const f = fontes[i];
     if (usados.has(f.id)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só

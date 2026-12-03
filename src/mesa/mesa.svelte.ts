@@ -65,7 +65,7 @@ const comLacs = (Ms: any[][], lacs: any) => (lacs ? Ms.map((M, k) => M.map((m, i
 
 // ---------- o estado que as telas desenham ----------
 export type TelaEu = {
-  n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<number>; alvo: number | null; nEsc: number; rede: boolean;
+  n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<any>; /* ataque: índices das criaturas; pagar: chaves 'id:k:escolha' */ alvo: number | null; nEsc: number; rede: boolean;
   resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string;
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
@@ -91,11 +91,23 @@ class Mesa {
 export const S = new Mesa();
 // Felipe 03/12: o botão "Reportar problema" manda junto a mesa, o turno e as últimas linhas do registro da partida aberta
 const linhaReg = (l: any) => (l.t != null ? `T${l.t} ` : '') + String(l.txt || '');
+// Felipe 03/12 (reporte sem turno/registro): sem partida aberta, vai a última que acabou (ou de que você desistiu):
+// as últimas 30 linhas e o turno final, marcada "partida encerrada"
+type CtxMesa = { mesa: string; turno: number | null; registro: string[] };
+let ULTIMA: CtxMesa | null = null;
+const encerrada = (mesa: string, turno: number | null, log: any[]): CtxMesa =>
+  ({ mesa: `${mesa} · partida encerrada${turno != null ? ' no turno ' + turno : ''}`, turno, registro: ['— partida encerrada —', ...log.slice(-30).map(linhaReg)] });
+function guardaUltima(turno: number | null, log: any[]) { if (log && log.length) ULTIMA = encerrada(S.nomes.join(' · '), turno, log); }
 pagina.contextoMesa = () => {
   const vm = S.vm, mesa = S.nomes.join(' · ');
-  if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q; return { mesa, turno: Q ? Q.t ?? null : null, registro: (T.q ? T.q.log || [] : (T.resumo || [])).map(linhaReg) }; }
-  if (S.jogo && S.mostrado) return { mesa, turno: S.mostrado.t ?? null, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg) };
-  return { mesa, turno: null, registro: [] };
+  if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q, reg = ((T.q || (JG && JG.q) || {}).log || T.resumo || []).slice(-30).map(linhaReg);   // vendo os lances antes da pergunta: o registro da pergunta que vem
+    if (reg.length || !ULTIMA) return { mesa, turno: Q ? Q.t ?? null : null, registro: reg }; }
+  if (S.jogo && S.mostrado && S.jogo.log) {
+    const fim = S.mostrado.t ?? null, ult = S.jogo.turno ?? fim;
+    return { mesa: `${mesa} · partida encerrada no turno ${ult}${fim != null && fim !== ult ? ` (revendo o turno ${fim})` : ''}`, turno: fim, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg) };
+  }
+  if (S.jogo && S.jogo.log && S.jogo.log.length) return encerrada(mesa, S.jogo.turno ?? null, S.jogo.log);
+  return ULTIMA || { mesa, turno: null, registro: [] };
 };
 export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
 
@@ -288,6 +300,7 @@ function vaiPara(i: number) {
   S.prev = S.mostrado; S.passo = p; S.mostrado = q[p];
 }
 function abreJogo(jogo: any, passo: number, fim?: { txt: string; bom: boolean }) {
+  guardaUltima(jogo.turno ?? null, jogo.log || []);
   if (jogo !== S.jogo) pararAnalise(true);
   parar(); S.vel = 800; S.jogo = jogo; S.mostrado = null; S.prev = null; S.vm = { k: 'replay', fim }; vaiPara(passo);
 }
@@ -406,7 +419,7 @@ async function jogaEu() {
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
   apagaPartida();
-  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
+  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   S.euOff = true; S.euTxt = 'Buscando as cartas…';
   await espera6s(buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome))));
@@ -421,7 +434,7 @@ async function avancaEu() {
   if (!JG) return;
   const lacsN = r.perg ? r.perg.lacs : r.fim && r.fim.lacs; if (lacsN && !JG.lacs) { JG.lacs = 1; JG.Ms = comLacs(JG.Ms, lacsN); }
   if (r.perg) {
-    const q = r.perg; JG.q = q; JG.sel = new Set(); JG.alvo = q.alvos ? q.alvos[0].v : null;
+    const q = r.perg; JG.q = q; JG.sel = new Set(q.tipo === 'pagar' ? q.plano : []); JG.alvo = q.alvos ? q.alvos[0].v : null;
     // os lances novos (sobretudo dos oponentes) aparecem um por vez antes da pergunta
     // compras dos oponentes ficam de fora (ruído); a sua aparece, senão parece que o turno passou sem comprar
     const ps = (q.passos || []).filter((p: any) => p.ev && (p.ev.tp !== 'compra' || p.ev.k === JG!.eu));
@@ -503,7 +516,7 @@ function x1Recebe(d: any) {
   if (typeof d === 'string') d = x1Obj(d);
   if (!X1 || !d) return;
   if (d.tp === 'deck' && X1.eu === 0) {
-    const msg = { Dv: deckVivo(), Ops: [d.Dv], seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes: [meuCmd(), d.nome || 'Amigo'], ks: [0, 1] };
+    const msg = { Dv: deckVivo(), Ops: [d.Dv], seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes: [meuCmd(), d.nome || 'Amigo'], ks: [0, 1], pagaAMao: true };
     x1Envia({ tp: 'inicio', msg }); x1Comeca(msg, 0);
   } else if (d.tp === 'inicio' && X1.eu === 1) x1Comeca(d.msg, 1);
   else if (d.tp === 'esc' && JG && JG.rede && d.n === JG.esc.length) { JG.esc.push(d.v); avancaEu(); }
@@ -558,7 +571,7 @@ export function acao(a: Acao): string | void {
     case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
     case 'desf': if (!JG || JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'sai': JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    case 'sai': if (JG && JG.q) guardaUltima(JG.q.t ?? null, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
@@ -568,6 +581,9 @@ export function acao(a: Acao): string | void {
     case 'nao': if (JG && JG.q) responde({ alvo: JG.q.alvos[0].v, at: [] }); return;
     case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); } return;
     case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); } return;
+    // Felipe 03/12: pagamento à mão. sel = as chaves 'id:k:escolha' marcadas; k = {tira, poe} (trocar a cor de uma fonte = tira uma, põe outra)
+    case 'selPag': if (JG && JG.q && JG.q.tipo === 'pagar') { for (const v of k.tira || []) JG.sel.delete(v); for (const v of k.poe || []) JG.sel.add(v); desenhaEu(); } return;
+    case 'pagar': if (JG && JG.q && JG.q.tipo === 'pagar') responde(k === 'auto' || k === 'cancelar' ? k : { k: [...JG.sel] }); return;
     case 'fundo': escolheFundo(k); return;
     case 'tiraFundo': try { localStorage.removeItem(FUNDO_K(k)); } catch (_) { /* sem localStorage */ } redesenha(); return;
     default: console.error('Mesa: ação desconhecida', a);

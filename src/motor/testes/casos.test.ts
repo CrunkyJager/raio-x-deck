@@ -9625,6 +9625,32 @@ caso('613.7', 'camada 4: animar (tE) e a estática do próprio objeto em ordem d
   anima(e, g, { tipos: ['Artifact'], sub: ['Golem'], soSub: true });
   igual([M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).sub, pr(e, g)], [true, ['Golem'], [3, 3]]);
 });
+caso('601.2g', 'plano de mana não vira fonte que não paga nada (reporte C5apEoo2Iic0mEQ4ZXLV: Dark Ritual com Pântano e Plague Myr desvirados → BBB e o Myr fica)', () => {
+  const e = cena({ campo: [[0, 'Wastes', { virada: true }], [0, 'Island', { virada: true }], [0, 'Plague Myr'], [0, 'Swamp']], mao: [[0, 'Dark Ritual']] });
+  const myr = objN(e, 0, 'Plague Myr');
+  igual(M.planoMana(e, 0, { g: 0, p: ['B'] }).passos.map((p: any) => e.objs[p.id].n), ['Swamp'], 'só o Pântano no plano');
+  M.avancar(e); const k = e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Dark Ritual');
+  M.responder(e, k, (x: Estado) => x.jogs[0].zonas.cemiterio.length > 0);
+  igual([e.jogs[0].reserva.B, e.jogs[0].reserva.C, myr.virada], [3, 0, false], 'BBB na reserva e o Myr desvirado');
+});
+caso('601.2g', 'pagamento à mão (J.pagaAMao): o humano escolhe as fontes; o que sobra fica na reserva (106.4); cancelar volta atrás (727)', () => {
+  const monta = () => { const e = cena({ campo: [[0, 'Plague Myr'], [0, 'Swamp']], mao: [[0, 'Dark Ritual']] }); e.jogs[0].pagaAMao = true; M.avancar(e);
+    M.responder(e, e.perg.ops.findIndex(o => o.a === 'conjurar' && e.objs[o.id].n === 'Dark Ritual')); return e; };
+  const fonte = (e: EstadoTeste, n: string) => resp(e, o => o.a === 'fonte' && e.objs[o.id].n === n);
+  const e = monta();
+  igual(e.perg.tipo, 'pagarMana', 'pergunta as fontes');
+  igual(e.perg.ctx.plano.map((p: any) => e.objs[p.id].n), ['Swamp'], 'o plano vem marcado');
+  ok(!opsDe(e, 'pronto').length, 'nada marcado: não paga ainda');
+  fonte(e, 'Plague Myr'); ok(!opsDe(e, 'pronto').length, 'só o {C} do Myr não paga {B}');
+  fonte(e, 'Swamp'); const k = e.perg.ops.findIndex(o => o.a === 'pronto');
+  M.responder(e, k, (x: Estado) => x.jogs[0].zonas.cemiterio.length > 0);
+  igual([e.jogs[0].reserva.B, e.jogs[0].reserva.C, objN(e, 0, 'Plague Myr').virada], [3, 1, true], 'escolheu o Myr também: o {C} sobra na reserva');
+  const f = monta(); resp(f, o => o.a === 'cancelar');
+  igual([naZona(f, 0, 'mao'), objN(f, 0, 'Swamp').virada, f.pilha.length], [['Dark Ritual'], false, 0], 'cancelar: a carta volta para a mão e nada vira');
+  const g = cena({ campo: [[0, 'Plague Myr'], [0, 'Swamp']], mao: [[0, 'Dark Ritual']] }); M.avancar(g);
+  M.responder(g, g.perg.ops.findIndex(o => o.a === 'conjurar'));
+  ok(g.perg && g.perg.tipo !== 'pagarMana', 'sem pagaAMao (IA): não pergunta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
