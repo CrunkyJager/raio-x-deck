@@ -154,3 +154,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 03/12 ~19h20: v0.170.0 — IA com teto por tamanho de mesa (2 sementes que explodiam), SPIRITSEER ramo ia-explode. Libera o pedaço 6 da T21.
 - 03/12 ~19h45: v0.171.0 — T65 motor (Abzan/Tibalt/Grand Master/convergir/Starlit/Battery/Cerco), SPIRITSEER ramo t65-motor. Testes = base. T21 pedaço 6 mandado ao BONESINGER.
 - 03/12 ~20h20: v0.172.0 — T23 começa (FARSEER): fuzz no banco próprio roda no CI; velocidade 1,46 partidas/s (meta 10). T22 já estava feita pela T49 (Worker com as 7 mensagens no motor novo, motor velho fora).
+- 03/12 ~21h05: v0.173.0 — motor-faltas lote 1 (Stangg 38/38 joga) + T23 fumaça por carta (2 bugs → SPIRITSEER). Base nova 10,5/36,0/17,5/36,0.

@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.173.0 — 03/12/2026 · Stangg do Felipe 38/38 jogando + fumaça por carta (T23)
+SPIRITSEER (motor-faltas lote 1): o motor joga as 15 últimas cartas travadas da cobertura (motor joga 3649/3649) e as 4 que faltavam no Stangg do Felipe (Beamtown Beatstick, Kodama's Might/Desperate Ritual com emendar 702.47, Pick Your Poison, Strong Back): **Stangg no banco 38/38 · motor joga 38/38**. FARSEER (T23): fumaça por carta: cada carta do banco entra em 3 partidas curtas de 2 jogadores e o motor não pode dar erro nem quebrar as zonas; no CI roda 1 a cada 8 cartas, FUMACA=todas roda as 3076 não-terreno (~5 min). No banco inteiro: 2845 conjuradas, 2 erros achados (Firebender Ascension sem a ficha Soldier; um lote que não termina) → SPIRITSEER. **Base nova aceita**: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 (1 partida Lathril→Krenko pelo Strong Back/emendar). Testes: Vitest 1061/1 · lacunas 3649 (524 com falta) · 1ª tela 0,93 MB.
+
 ## v0.172.0 — 03/12/2026 · T23 começa: fuzz no CI e velocidade medida
 FARSEER: o fuzz de invariantes (partidas dos 4 decks com agente aleatório/básico, checando zonas, mana e objetos a cada pergunta) passa a usar o banco próprio (banco/cartas) em vez do cartas-rx.js do Forge, que fica fora do git, então agora roda também no GitHub (antes era pulado). Os 4 decks de exemplo estão 100% no banco. O relatório do CI ganha a linha "partidas/s (1 núcleo)": hoje 1,46 contra a meta de 10 do roadmap (só avisa). Testes = base (10,5/35,5/18,0/36,0, turno 9,7, erros 0) · Vitest 1005/1.
 

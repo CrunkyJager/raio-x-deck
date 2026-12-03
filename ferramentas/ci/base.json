@@ -1,10 +1,10 @@
 {
- "_nota": "03/12/2026 mesa-pagar: o plano de mana não vira mais fonte que não faz falta (reporte C5apEoo2Iic0mEQ4ZXLV, Plague Myr no Dark Ritual); vale para a IA. Antes: 9.0|40.5|16.5|34.0 turno 9.7 (T18).",
+ "_nota": "03/12/2026 v0.173.0 motor-faltas lote 1: Stangg usa Strong Back/emendar (1 partida Lathril→Krenko). Antes: 10.5|35.5|18.0|36.0 (mesa-pagar).",
  "testa": "161/161",
  "partida": {
   "Stangg": 10.5,
-  "Krenko": 35.5,
-  "Lathril": 18.0,
+  "Krenko": 36.0,
+  "Lathril": 17.5,
   "Edgar Markov": 36.0,
   "turno": 9.7
  },
