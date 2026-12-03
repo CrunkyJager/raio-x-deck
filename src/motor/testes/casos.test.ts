@@ -9625,6 +9625,14 @@ caso('613.7', 'camada 4: animar (tE) e a estática do próprio objeto em ordem d
   anima(e, g, { tipos: ['Artifact'], sub: ['Golem'], soSub: true });
   igual([M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).sub, pr(e, g)], [true, ['Golem'], [3, 3]]);
 });
+// ---------- T65 motor: pedidos que a T65 juntou ----------
+caso('208.3', 'Abzan Monument: ficha X/X com X = a MAIOR resistência entre as suas criaturas (conta resist junta maior)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Wall of Omens'], [1, 'Wall of Stone']] });
+  M.executar(e, M.carta('Abzan Monument').atv[0].fx[0], ctxT(), null);
+  const f = e.campo.map(id => e.objs[id]).find(o => o.ctrl === 0 && o.n !== 'Grizzly Bears' && o.n !== 'Wall of Omens')!;
+  ok(f, 'a ficha entrou');
+  igual(pr(e, f), [4, 4], 'a Wall of Omens (0/4) é a maior; a Wall of Stone do oponente não conta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
