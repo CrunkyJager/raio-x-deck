@@ -92,7 +92,7 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
   }
   if ((esc.rev || []).length) M.log(e, J.nome, 'revela', esc.rev!.map(id => e.objs[id].n).join(', '));   // CR 701.20: só mostra
   if (c.vida) M.perderVida(e, j, vidaCusto(e, j, o, c), { pago: true });
-  if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd || 1);   // porta-ok: custo: tirar marcador
+  if (c.tirarMarcador) o.marc[c.tirarMarcador.tipo] -= (c.tirarMarcador.qtd ?? 1);   // porta-ok: custo: tirar marcador
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
   if (c.porMarcador) M.porMarcadores(e, o, c.porMarcador.tipo, c.porMarcador.qtd || 1);   // 122.6: com as substituições de marcador
   for (const id of esc.sac) M.mover(e, id, 'cemiterio', { sac: true });            // CR 701.21
@@ -110,8 +110,8 @@ export function pagarMana(e: Estado, j: number, pl: PlanoPago, custo: Custo, x: 
   if (para && M.temKw(e, para, 'convocar')) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
   if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo!; }       // delve (702.66a)
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para); const C0 = { ...e.jogs[j].reserva };
-  const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // mana restrita (106.6) que bate a mágica
-  if (para && pg) { const soma = (r: Mana) => Object.values<number>(r || {}).reduce((a, b) => a + (+b || 0), 0); para.manaGasta = soma(R0) - soma(pg.resto); }   // "the amount of mana spent to cast that spell" (Liberator, 601.2h)
+  const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // restrita 106.6; gasta 601.2h; convergir 207.2c
+  if (para && pg) Object.assign(para, { manaGasta: M.somaMana(R0) - M.somaMana(pg.resto), coresPagas: [...'WUBRG'].filter(k => R0[k] > pg.resto[k]).length });
   M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   if (e.jogs[j].marcada) M.gastaMarcada(e, j, para && para.zona === 'pilha' && !para.hab ? para : null, C0, e.jogs[j].reserva);
   const sm = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)) + (custo.p || []).length - Math.floor((pg.vida || 0) / 2);   // manas gastas (phyrexiano pago em vida não conta)

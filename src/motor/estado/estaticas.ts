@@ -21,6 +21,9 @@ export const equipMais = (s: Estatica) => s.p !== undefined || s.r !== undefined
   || s.cores !== undefined || !!s.tiraTudo;
 
 /** a parte de tipo e P/R base que o M.dadoDe aplica (misto); tiraTudo só com terreno básico (como a Blood Moon, 305.7) */
+// P/R base junto do tipo dado a 'este' (7b, "is a 7/7 Dragon God creature": Grand Master of Flowers); só de criatura
+export const ptBaseOk = (s: Estatica) => s.pBase === undefined ? s.rBase === undefined
+  : Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && (s.tipo || []).includes('Creature');
 export const equipTipo = (s: Estatica) => ({
   tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub, tiraTipo: s.tiraTipo,
   ...(Number.isInteger(s.pBase) ? { pt: [s.pBase, s.rBase] } : {}),

@@ -59,6 +59,16 @@ Plano em `planejamento/t49-plano.md` (7 passos). Régua: `node ferramentas/ci/ca
   - **Por que não chega a 150 ms:** o perfil está plano (nenhuma função passa de ~8% de tempo próprio; `dadoDe` é chamado ~940 mil vezes por partida, quase tudo acerto de cache). Por partida (Stangg): ~1540 listas de opções de prioridade, ~585 verificações de ABE, ~843 lotes novos, ~2100 `loteSo` (eventos) e ~11,7 mil `camadas0`. Cada mudança de estado relê tudo (o lote só vale enquanto nada muda; trocar de passo já muda reserva, desvira, compra). Para cair 3× precisa de **recálculo incremental com dependência** (o que mudou → quem reler): p.ex. camadas por objeto guardadas entre lotes e invalidadas por fonte/objeto alterado, ou opções de prioridade por carta invalidadas pelo que a carta lê (mana, velocidade, alvos). Isso mexe na base do motor (todo lugar que escreve no estado teria de avisar) e não cabe numa rodada sem arriscar o resultado.
   - Krenko 5002/5140 (o que sobra): a ABE relê a resistência de ~550 criaturas a cada verificação (Coat of Arms por criatura); ideia: camadas por "assinatura" de ficha idêntica (mesma ficha, marcadores, anexos, controlador, estado de combate), mas o filtro de muitas estáticas lê o id (este/outro/equipada/atacando), então a assinatura tem de ser feita com cuidado.
 
+## Pedidos de motor da T65 (03/12/2026, ramo `t65-motor`, adepto-banco)
+Um pedido por commit "T65 motor: ...", cada um com caso de regra no Vitest e "motor joga X/Y" (`ferramentas/motor-cobertura.mjs`); `src/motor/ia` fica de fora.
+- Contagem resist com `junta: 'maior'` (Abzan Monument, Huatli); contagem da mão do jogador alvo (Tibalt, the Fiend-Blooded −4).
+- Grand Master of Flowers: `modificar` com est `naoPodeAtacar`/`naoPodeBloquear` e `dura: 'proximoTurnoSeu'`; Dragão Deus 7/7 (pBase/rBase com o tipo, camada 7b). 3630/3649.
+- Convergir: contagem `este`/`coresPagas` (Painful Truths). 3632/3649.
+- Starlit Sanctum: contagem `sacrificadas`/`resist`. 3634.
+- Red Mana Battery: `tirarMarcador` com `qtd: 0` + `umOuMais` = "qualquer número" (pergunta de 0 até o que tem); a conta `de: 'custo'` vale em condição (`contaOk 'cond'`). No caso de teste, deixe uma carta na mão: só com a Battery em campo a prioridade passa sozinha e a reserva esvazia na troca de etapa.
+- Batalhas e Cerco (CR 310): entra com a defesa em marcadores e um oponente protetor; você ataca, o protetor não; derrotada → exila e conjura a face transformada de graça (36 Invasions jogam como batalha).
+- Conferido no fim: check 0 erros, Vitest 1003 ok, partida Stangg 200 5: 9,0/40,5/16,5/34,0, turno 9,7, erros 0 (base não mudou).
+
 ## Faltas do banco no motor novo (T50, adepto-faltas, 30/11/2026, ramo `t50-faltas`)
 As 17 cartas com `falta` (lacunas) passaram a jogar a regra inteira; sobra 1 frase (Strong Back, abaixo). Campos novos do esquema e decisões em `banco/pedidos-esquema.md` (seção "Adepto-faltas"); um caso Vitest por carta (número da CR) e as situações em `banco/testes/faltas-t50.json`.
 - Knight of the Ebon Legion: contagem `quem: 'jogadores'`. **Defeito antigo achado:** a conta de turno `vidaPerdida` não valia em condição (`M.contaOk 'cond'` devolvia null), então Knight, Bloodchief Ascension, Luminarch Ascension e afins nunca disparavam; corrigido em contagem.ts (estOk).

@@ -24,7 +24,8 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
   return custoFisicoOk(e, j, o, a.custo);
 };
-export const pacotesEsc = (e: Estado, o: Obj, a: Ativada): Mana[] => (M.pacotesDe(e, o, a, { comSo: true }) || []).filter((p: Mana) => M.somaMana(p) > 0);
+export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0): Mana[] =>   // tirados: Mana Battery
+  (M.pacotesDe(e, o, a, { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
 export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;

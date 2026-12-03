@@ -1,7 +1,7 @@
 // src/motor/pilha.ts (T43: migrado de motor2/pilha.js) — prioridade (CR 117), pilha (CR 405), alvos (CR 115), conjurar (CR 601), ativar (CR 602),
 // resolver (CR 608: alvo ilegal 608.2b, informação guardada 608.2h) e o "processo com perguntas" que eles usam.
 import { M, type Alvo, type Ctx, type Efeito, type Estado, type Estatica, type AlvoEscolhido as Esc, type Obj,
-  type PalavraChave, type Responder, type Proc, type Ref, type Subst } from './nucleo';
+  type Custo, type PalavraChave, type Responder, type Proc, type Ref, type Subst } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { candSac, maxX, plano } from './pilha/custos';
@@ -80,6 +80,8 @@ M.alvoSuportado = (a: Alvo) => {
 // alvo.opcao: o alvo só existe com (ou sem) a opção (Tear Asunder, Wear Down, Long River's Pull).
 // "activated or triggered ability you control from an enchantment source" (Weaver of Harmony): quem controla a
 // habilidade e o que é a fonte (113.7: a fonte é o objeto que a gerou; saiu do campo/zona, vale o último estado conhecido)
+const quantosTirar = (e: Estado, j: number, o: Obj, tm: Custo['tirarMarcador'], ask: Responder): number => !tm || !tm.umOuMais ? 0   // qtd 0: "any number"
+  : ask(j, 'x', Array.from({ length: Math.max(0, (o.marc[tm.tipo] || 0) - (tm.qtd ?? 1) + 1) }, (_, v) => ({ a: 'x', v: (tm.qtd ?? 1) + v })).reverse(), { id: o.id }).v;
 const PROC = {
   conjurar(e: Estado, P: Proc, ask: Responder) {
     if (P.baixo) return conjurarVirada(e, P);
@@ -174,11 +176,7 @@ const PROC = {
       if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
       x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
     }
-    let tir = 0;                                                                      // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos tira é escolha de quem ativa
-    if (c.tirarMarcador && c.tirarMarcador.umOuMais) {
-      const tem = o.marc[c.tirarMarcador.tipo] || 0, mn = c.tirarMarcador.qtd || 1;
-      tir = ask(j, 'x', Array.from({ length: Math.max(0, tem - mn + 1) }, (_, v) => ({ a: 'x', v: mn + v })).reverse(), { id: o.id, op: 'tirarMarcador' }).v;
-    }
+    const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
     const alvos = escolherAlvos(e, j, a, a.fx, { ...ctx, x, tirados: tir }, ask);     // CR 602.2b → 601.2c
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
@@ -202,7 +200,7 @@ const PROC = {
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
-    if (a.lealdade !== undefined) { o.marc.lealdade = (o.marc.lealdade || 0) + a.lealdade; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
+    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + a.lealdade; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;
@@ -213,17 +211,18 @@ const PROC = {
   manaEsc(e: Estado, P: Proc, ask: Responder) {   // CR 605.3a: paga o custo (com escolha) e a mana vai direto à reserva
     const j = P.j, o = e.objs[P.id], a = M.atvDe(e, o)[P.k], c = a.custo;
     if (!M.podeManaEsc(e, j, o, P.k)) throw new Error('mana ilegal: ' + o.n);
-    const pac = pacotesEsc(e, o, a)[P.escolha || 0];                 // antes de pagar: o custo pode mudar o que ela produz
+    const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);        // "remove any number of charge counters" (Mana Battery)
+    const pac = pacotesEsc(e, o, a, tir)[P.escolha || 0];            // antes de pagar: o custo pode mudar o que ela produz
     const fis = escolherCustoFisico(e, j, c, o.id, null, ask);
     e.proc = null;
     const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n);
     if (c.mana) J.reserva = M.pagarDaReserva(J.reserva, c.mana).resto;
-    pagarFisico(e, j, o, c, fis);
+    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);
-    M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${c.tirarMarcador.qtd || 1} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
+    M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
     M.agiu(e, j);
   },
 
@@ -401,7 +400,7 @@ M.anular = (e: Estado, id: number) => {
 };
 
 function lkiDe(e: Estado, o: Obj) {
-  return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}),
+  return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}), ...(o.zona === 'pilha' && o.coresPagas ? { coresPagas: o.coresPagas } : {}),
     ...(o.zona === 'campo' ? { anexos: M.anexosDe(e, o).map((x: Obj) => ({ id: x.id, ts: x.ts })) } : {}), ...(o.zona === 'campo' && o.anexo ? { anexo: { ...o.anexo } } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
 }
 M.lkiDe = lkiDe;

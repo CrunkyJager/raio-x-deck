@@ -140,8 +140,8 @@ export function criarNarrador(s: Sessao) {
       if (b.dano > a.dano) r.push({ k: b.ctrl, tp: 'dano', txt: `${b.n} leva ${b.dano - a.dano} de dano`, c: indice(x), a: b.ctrl });
       if (b.marc !== a.marc) for (const t of new Set([...Object.keys(a.m), ...Object.keys(b.m)])) {
         const d = (b.m[t] || 0) - (a.m[t] || 0);
-        if (d && t !== 'lealdade') r.push({ k: b.ctrl, tp: 'efeito', txt: `${b.n}: ${d > 0 ? '+' : ''}${d} marcador${Math.abs(d) > 1 ? 'es' : ''} ${t}`, c: indice(x) });
-        else if (d && t === 'lealdade') r.push({ k: b.ctrl, tp: 'efeito', txt: `${b.n}: lealdade ${d > 0 ? '+' : ''}${d} (${b.m[t]})`, c: indice(x) });
+        if (d && t !== 'loyalty') r.push({ k: b.ctrl, tp: 'efeito', txt: `${b.n}: ${d > 0 ? '+' : ''}${d} marcador${Math.abs(d) > 1 ? 'es' : ''} ${t}`, c: indice(x) });
+        else if (d && t === 'loyalty') r.push({ k: b.ctrl, tp: 'efeito', txt: `${b.n}: lealdade ${d > 0 ? '+' : ''}${d} (${b.m[t]})`, c: indice(x) });
       }
       if (b.anexo !== a.anexo && b.anexo) { const t = M.anexadoA(e, x); if (t) r.push({ k: b.ctrl, tp: 'camada', txt: `${b.n} fica preso a ${t.n}`, c: indice(x) }); }
       else if (b.anexo !== a.anexo) r.push({ k: b.ctrl, tp: 'camada', txt: `${b.n} fica solto`, c: indice(x) });

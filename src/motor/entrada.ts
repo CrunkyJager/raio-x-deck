@@ -39,7 +39,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         if (fz.virada) vir = true;                                     // "enter tapped as a copy" (Vesuva)
         if (fz.dura === 'fimDoTurno') cloneFim = true;                  // "… until end of turn" (Cursed Mirror)
         const tc = clone.tipos || [];                                   // Spark Double: um marcador a mais
-        if (fz.marcExtra) marcE = tc.includes('Planeswalker') ? { lealdade: 1 } : tc.includes('Creature') ? { '+1/+1': 1 } : null;
+        if (fz.marcExtra) marcE = tc.includes('Planeswalker') ? { loyalty: 1 } : tc.includes('Creature') ? { '+1/+1': 1 } : null;
       }
     }
   }
@@ -89,7 +89,8 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
     const r = ask && cand.length ? ask(ctrl, 'aMenosQue', [{ a: 'naoPagar' }, ...cand.map(x => ({ a, rid: x.id }))], { id }) : { a: 'naoPagar' };
     if (r.a === 'descartar') descarta = r.rid; else if (r.a === 'sacrificar') sacrifica = r.rid; else desvio = sp.muda.para;
   }
-  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta, sacrifica } : {}),
+  const protetor = M.escolherProtetor(e, id, ctrl, d, ask);   // 310.11a (cerco.ts)
+  return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, protetor, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta, sacrifica } : {}),
     ...(cloneFim ? { cloneFim } : {}), ...(marcE ? { marc: marcE } : {}) };
 };
 // a substituição de entrar com outro destino que o motor sabe aplicar: "a menos que descarte 1 [f]" (Mox Diamond) ou sacrifique um [f] (Lake of the Dead)
@@ -111,7 +112,7 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
 }
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
   cloneFim = false, sacEntra = null, desvio = null, descarta = null, sacrifica = null, tumulto = null,
-  conjurada = false, conc = null, anexo = null, baixo = null }: any) => {
+  conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (sacrifica !== null) M.mover(e, sacrifica, 'cemiterio', { sac: true });   // Lake of the Dead (701.21)
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
@@ -121,7 +122,7 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
   const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo });   // anexo: Aura presa ao alvo (608.3a)
   o.ctrl = ctrl;   // porta-ok: controle ao entrar (M.mover, 110.2)
-  o.escolha = escolha; if (cloneFim) o.cloneFim = 'turno';   // a limpeza volta ao que era (o.clone0 = nada)
+  o.escolha = escolha; if (protetor !== undefined) o.protetor = protetor; if (cloneFim) o.cloneFim = 'turno';   // a limpeza volta ao que era (o.clone0 = nada)
   e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
   entraComMarcadores(e, o, x);                                       // 614.1c: já entra com eles (antes das ABE)
   if (marc) for (const t in marc) M.porMarcadores(e, o, t, marc[t]);   // "volta com um marcador -1/-1" (persistir)

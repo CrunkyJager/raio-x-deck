@@ -6,7 +6,7 @@
 //   o     = O QUE se lê: 'quantos' | 'poder' | 'resist' | 'vm' | 'cores' | 'marcadores' (marc = tipo) | 'vida' | 'mao'
 //           | 'grimorio' | 'devocao' (cores) | 'magias' | 'descartes' | 'ataques' | 'atacantes' | 'atacantesEmVoce' | 'dano'
 //           | 'tipos' (junta 'diferentes': delirium) | 'resolucoesDestaHab' (de 'turno': Omnath) | 'poderAcimaDeste' (de {alvo:N}) …
-//   junta = como junta vários: 'soma' | 'maior' | 'diferentes' | 'maiorPorDono' (sem junta = quantos / o valor do único)
+//   junta = como junta vários: 'soma' | 'maior' (resist: Abzan Monument) | 'diferentes' | 'maiorPorDono' (sem junta = quantos / o valor do único)
 // Nomes velhos entram por traduzQtd() (o cartas-rx.js de reserva, até a T45); o banco próprio é escrito no novo (o esquema recusa o velho).
 import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Estado, type Evento, type Obj, type Quantidade, type Ref } from './nucleo';
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
@@ -26,13 +26,13 @@ M.traduzQtd = traduzQtd; M.NOMES_VELHOS = NOMES_VELHOS; M.PROPS_VELHOS = PROPS_V
 const temF = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de && Object.keys(c.de).length === 1;
 const temAlvo = (c: Contagem) => !!c.de && typeof c.de === 'object' && Number.isInteger(c.de.alvo) && Object.keys(c.de).length === 1;
 const chaves = (c: Contagem, ks: string[]) => Object.keys(c).every(k => ['de', 'o', ...ks].includes(k));
-const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], poder: ['soma', 'maior'], resist: ['soma'], vm: ['soma', 'maior'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes'] };
+const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], poder: ['soma', 'maior'], resist: ['soma', 'maior'], vm: ['soma', 'maior'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes'] };
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && chaves(c, ['junta']);
-  if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
+  if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
-    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
+    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
@@ -53,7 +53,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return o === 'poder' && j === 'soma' ? chaves(c, ['junta']) : o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc))
       : ['quantos', 'vida', 'dano', 'poder', 'resist', 'vm', 'cores', 'mao', 'jogadores', 'manaGasta'].includes(o) && chaves(c, []);   // poder+soma: o lote do "uma ou mais morrem" (Skullspore Nexus)
     case 'tipoMaisComum': return chaves(c, []) && o === undefined;
-    case 'sacrificadas': return (['poder', 'vm'].includes(o) && j === 'soma' || o === 'quantos' && !j) && chaves(c, ['junta']);   // quantos: Plumb
+    case 'sacrificadas': return (['poder', 'resist', 'vm'].includes(o) && j === 'soma' || o === 'quantos' && !j) && chaves(c, ['junta']);   // quantos: Plumb
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
     case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
@@ -73,7 +73,7 @@ M.contaOk = (c: Contagem, onde: 'efeito' | 'est' | 'cond' = 'efeito') => {
   if (!nova(c) || !base(c)) return false;
   if (onde === 'efeito') return true;
   if (estOk(c)) return true;
-  return onde === 'cond' && (c.de === 'atacado' || c.de === 'X' || c.de === 'resultado' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && c.junta === undefined) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta')) || c.de === 'combate' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
+  return onde === 'cond' && (c.de === 'atacado' || c.de === 'X' || c.de === 'custo' || c.de === 'resultado' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && c.junta === undefined) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta')) || c.de === 'combate' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
 };
 M.contaEstOk = (c: Contagem) => M.contaOk(c, 'est');
 
@@ -89,14 +89,14 @@ M.contar = (e, c, ctx: any = {}) => {
     if (o === 'quantos') return os.length;
     if (o === 'tipos') return new Set(os.flatMap(x => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_CARTA.has(t)))).size;   // delirium (CR 700.x: tipos de card)
     if (o === 'nome') return new Set(os.map(x => M.dadoDe(e, x).n || x.n)).size;
-    if (o === 'resist') return os.reduce((s, x) => s + Math.max(0, M.resistencia(e, x)), 0);
+    if (o === 'resist') return os.reduce((m, x) => c.junta === 'maior' ? Math.max(m, M.resistencia(e, x)) : m + Math.max(0, M.resistencia(e, x)), 0);
     if (o === 'cores') return new Set(os.flatMap(x => (M.dadoDe(e, x).cores || '').replace(/[^WUBRG]/g, '').split('')).filter(Boolean)).size;
     if (o === 'vm') return c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
   if (temAlvo(c)) {
     const i = c.de.alvo;
-    if (o === 'vida' || o === 'grimorio') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas.grimorio.length; }
+    if (o === 'vida' || o === 'grimorio' || o === 'mao') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas[o as 'mao' | 'grimorio'].length; }   // mao: "damage equal to the number of cards in that player's hand" (Tibalt, the Fiend-Blooded)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;
@@ -113,7 +113,7 @@ M.contar = (e, c, ctx: any = {}) => {
         const q = ctx.opc && ctx.opc.chute !== undefined ? ctx.opc.chute : ob && ob.zona === 'pilha' && ob.pil && ob.pil.opc ? ob.pil.opc.chute : ob && ob.conjCom ? ob.conjCom.kicker : 0;
         return q === true ? 1 : typeof q === 'number' ? q : 0;
       }
-      if (!este) return 0;
+      if (o === 'coresPagas') return (ob && ob.zona === 'pilha' && ob.coresPagas) || L?.este?.coresPagas || 0; if (!este) return 0;   // convergir
       if (o === 'marcadores') return c.marc ? este.marc[c.marc] || 0 : Object.values<any>(este.marc).reduce((s, n) => s + n, 0);
       if (!L && (o === 'poder' || o === 'resist')) return o === 'poder' ? M.poder(e, ob) : M.resistencia(e, ob);   // fora da resolução (condição do gatilho): o de agora
       return este[o];
@@ -202,7 +202,7 @@ M.contar = (e, c, ctx: any = {}) => {
     }
     case 'viradas': return (ctx.vir || []).reduce((s: number, l: Ref & { poder: number }) => { const x = e.objs[l.id]; return s + Math.max(0, x && x.zona === 'campo' && x.ts === l.ts ? M.poder(e, x) : l.poder); }, 0);   // ainda no campo: o poder de agora; senão LKI (608.2h)
     case 'sacrificadas': return M.sacDoCtx(e, ctx)   // LKI, 608.2h
-      .reduce((s: number, l: { poder: number; vm?: number }) => s + (o === 'quantos' ? 1 : o === 'poder' ? Math.max(0, l.poder) : l.vm || 0), 0);
+      .reduce((s: number, l: any) => s + (o === 'quantos' ? 1 : o === 'vm' ? l.vm || 0 : Math.max(0, l[o])), 0);
     case 'cada':
       if (o === 'vida') return ctx.cadaAtual !== undefined ? e.jogs[ctx.cadaAtual].vida : 0;   // o jogador da vez (Dire Fleet Ravager)
       { const cc = ctx.cadaObj, ob = cc && e.objs[cc.id]; if (!ob || ob.ts !== cc.ts) return 0;

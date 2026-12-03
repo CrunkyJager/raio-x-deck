@@ -445,7 +445,7 @@ function alvoDano(e: Estado, p: Pergunta) {
     if (op.o === undefined) return; const x = e.objs[op.o]; if (!x || x.ctrl === p.j) return;
     let morre = false;
     if (M.temTipo(e, x, 'Creature') && !M.temKw(e, x, 'indestrutivel')) morre = mortal || M.resistencia(e, x) - (x.dano || 0) <= n;
-    if (!morre && M.temTipo(e, x, 'Planeswalker')) morre = (x.marc.lealdade || 0) <= n;
+    if (!morre && M.temTipo(e, x, 'Planeswalker')) morre = (x.marc.loyalty || 0) <= n;
     if (!morre) return;
     const v = (M.dadoDe(e, x).vm || 0) * 10 + Math.max(0, M.poder(e, x) || 0);
     if (v > bv) { bv = v; b = i; }

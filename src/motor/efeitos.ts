@@ -357,7 +357,7 @@ export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos
 // "ganha 'você não pode perder o jogo e seus oponentes não podem vencer'" para sempre (lido por M.naoPerde em estado.ts)
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
-export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];
+export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
 // "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
 export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
@@ -507,7 +507,7 @@ function criarFicha(e: Estado, j: number, tok0: Ficha, { virada = false }: any =
   { const vo = viradaPorOutras(e, o); if (vo !== null) o.virada = vo; }   // 614.12: Authority of the Consuls vale para ficha
   e.objs[id] = o; e.campo.push(id);
   M.campoEntra(e, id); M.registraEntrada(e, o);
-  if (tok.leal) M.porMarcadores(e, o, 'lealdade', tok.leal);   // 306.5b pela porta (614.1c: Doubling Season)
+  if (tok.leal) M.porMarcadores(e, o, 'loyalty', tok.leal);   // 306.5b pela porta (614.1c: Doubling Season)
   if (M.evento) { M.evento(e, { ev: 'zona', id, de: null, para: 'campo' }); M.evento(e, { ev: 'fichaCriada', id, j, ts: o.ts }); }   // CR 111.2: "whenever you create a token"
   return o;
 }
@@ -534,11 +534,11 @@ M.danoEm = (e: Estado, o: Obj, q: number, fd: FonteDano) => danoEm(e, o, q, fd);
 export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano) {
   // dano excedente (120.10): mais do que o letal (criatura: resistência − dano marcado, ou 1 com toque mortífero; planeswalker: a lealdade)
   { const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');
-    const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.lealdade || 0) : Infinity;
+    const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
     if ((cr || pw) && q > let0) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT && J.excT.t === e.turno.n ? J.excT.n : 0) + 1 }; } }
-  if (M.temTipo(e, alvoObj, 'Planeswalker')) alvoObj.marc.lealdade = (alvoObj.marc.lealdade || 0) - q;   // CR 120.3c · porta-ok: dano tira lealdade (120.3c)
+  if (M.temTipo(e, alvoObj, 'Planeswalker')) alvoObj.marc.loyalty = (alvoObj.marc.loyalty || 0) - q;   // CR 120.3c · porta-ok: dano tira lealdade (120.3c)
   if (M.temTipo(e, alvoObj, 'Creature')) { if (M.temInfectar(fonte.kw)) M.porMarcadores(e, alvoObj, '-1/-1', q); else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
-  if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defesa = (alvoObj.marc.defesa || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
+  if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defense = (alvoObj.marc.defense || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
   if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n });   // "dealt damage by this creature this turn" (Markov Enforcer)
 }
 

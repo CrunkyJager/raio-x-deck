@@ -209,6 +209,7 @@ M.virarMonarca = (e: Estado, j: number) => {
 };
 // eventos (chamado no fim do M.evento, gatilhos.ts)
 M.masmorrasEvento = (e: Estado, ev: Evento) => {
+  M.cercoEvento(e, ev);   // derrota do Cerco (cerco.ts)
   if (ev.ev === 'fase') {
     if (ev.passo === 'principal1' && ((e.jogs[ev.ativo].marc || {}).rad || 0) > 0 && !e.jogs[ev.ativo].saiu && !(e.turno && e.turno.radFeito)) { if (e.turno) e.turno.radFeito = true; pendRad(e, ev.ativo); }   // CR 729.1: só a 1ª principal pré-combate do turno
     if (ev.passo === 'final' && e.monarca === ev.ativo && !e.jogs[ev.ativo].saiu) pendMon(e, ev.ativo, 'monarca:final', G_MON_COMPRA, { ev: 'fase', passo: 'final', j: ev.ativo });
