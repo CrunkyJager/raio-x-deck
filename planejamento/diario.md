@@ -146,3 +146,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12 ~13h: v0.127.0 — T63 pedaços 1–3.
 - 02/12: v0.128.0 — T65 82–84 (840/589).
 - 02/12 ~13h40: v0.129.0 — T63 pedaços 4–6.
+- 03/12 ~16h30: v0.165.0 — salvar deck e partida ao recarregar (BONESINGER, ramo salvar-estado); vigia de reportes */10 no cron.
