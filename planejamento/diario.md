@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 03/12 ~13h30 · FARSEER · v0.161.0: T65 168–170 (1647/1135); base igual.
 - 03/12 ~13h · FARSEER · v0.160.0: T65 165–167 (1617/1118); base igual.
 - 03/12 ~12h30 · FARSEER · v0.159.0: T65 162–164 (1587/1102); base igual. R1 N=400 da T21 rodando desde 11h45 (~2 h).
 - 03/12 ~12h05 · FARSEER · v0.158.0: T21 pedaço 5.3 (pensa: na Mesa) + T65 161 (1557/1084); base igual. 11h46 CPU 100%: adeptos rodavam vitest sem raiox-pesado → avisados.

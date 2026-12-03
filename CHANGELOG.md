@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.161.0 — 03/12/2026 · T65 lotes 168–170
+T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1647 no banco / 1135 que o motor joga (lotes 168: 10/5, 169: 10/7, 170: 10/5). Faltas de motor anotadas em `planejamento/t65-fila.md` (Cerco das Invasions segue o maior grupo). Testes: Vitest 995/1 · lacunas 3613 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.160.0 — 03/12/2026 · T65 lotes 165–167
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1617 no banco / 1118 que o motor joga (lotes 165: 10/7, 166: 10/5, 167: 10/4). Travas novas (pedidos de motor): Tibalt, the Fiend-Blooded (`dano.qtd` com `conta de {alvo} o mao`) e Grand Master of Flowers (até o seu próximo turno; 7/7 pela lealdade). Testes: Vitest 995/1 · lacunas 3583 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
