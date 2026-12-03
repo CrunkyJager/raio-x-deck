@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-135",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 135",
+ "casos": [
+  {
+   "carta": "Subterranean Schooner",
+   "situacao": "ataca",
+   "espera": "criatura alvo explora"
+  },
+  {
+   "carta": "Invasion of Shandalar",
+   "situacao": "entra",
+   "espera": "até três permanentes do cemitério para a mão"
+  },
+  {
+   "carta": "Death Begets Life",
+   "situacao": "destrói 6",
+   "espera": "compra 6"
+  },
+  {
+   "carta": "Conflux",
+   "situacao": "conjura",
+   "espera": "uma carta de cada cor para a mão"
+  },
+  {
+   "carta": "Melded Moxite",
+   "situacao": "entra e descarta",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "The Falcon, Airship Restored",
+   "situacao": "dano de combate, sacrifica",
+   "espera": "criatura do cemitério volta"
+  },
+  {
+   "carta": "Vivien on the Hunt",
+   "situacao": "+2 sacrificando VM 3",
+   "espera": "busca criatura de VM 4 para o campo"
+  },
+  {
+   "carta": "Vivien on the Hunt",
+   "situacao": "+1",
+   "espera": "moe 5 e pega as criaturas moídas"
+  },
+  {
+   "carta": "Gideon Blackblade",
+   "situacao": "seu turno",
+   "espera": "criatura 4/4 indestrutível"
+  },
+  {
+   "carta": "Invasion of Amonkhet",
+   "situacao": "entra",
+   "espera": "todos moem 3, oponentes descartam 1, você compra 1"
+  },
+  {
+   "carta": "Vitu-Ghazi, the City-Tree",
+   "situacao": "{2}{G}{W}, {T}",
+   "espera": "ficha Saproling 1/1"
+  }
+ ]
+}
