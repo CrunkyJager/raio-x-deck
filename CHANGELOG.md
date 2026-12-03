@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.170.0 — 03/12/2026 · IA não explode mais em mesa enorme (antes do pedaço 6 da T21)
+SPIRITSEER: as 2 partidas de 400 que explodiam só com a IA (fichas de Goblin do Krenko dobrando até ~12 mil) agora terminam: 7·338 em 10,8 s (antes heap out of memory), 7·193 em 33–38 s (antes > 300 s). Teto na IA por tamanho de mesa (CAMPO_IA 200: acima disso joga como o básico; CAMPO_SIM 400: o clone para de simular), determinístico. Motor só mais rápido, resultado igual (memo no bloqueiaEste, índice no estJog, atacar sem recontar). Testes: partida Stangg 200 5 = base (10,5/35,5/18,0/36,0, turno 9,7, erros 0) · Vitest 997/1 · lacunas 3649.
+
 ## v0.169.0 — 03/12/2026 · Mesa com visual novo (mistura Raio-X × Grimório Arena)
 Pedido do Felipe: a Mesa "Você joga" ficou azul-escura, no estilo da Grimório Arena do Edigar. Você embaixo, largo; oponentes em cima (1×1 = faixa larga; mesa de 4 = 3 faixas). Selo de vida redondo (azul você, vermelho oponente), contadores redondos de zona, barra de fases Mão/Início/P1/Combate/P2/Fim, letreiro "SEU TURNO" uma vez por turno, mão em leque com menu curto (Jogar terreno / Conjurar / Ver carta), escolha de carta em carrossel grande com ✓ dourado. Animações só CSS (desligadas com prefers-reduced-motion). Mantidos Registro, Reportar, tela cheia, Descartar partida salva, relógio de 5 s e pagamento à mão. Testes (BONESINGER): check 0, Vitest 965, Chrome 1×1 e mesa de 4 sem erro; motor não mudou.
 
