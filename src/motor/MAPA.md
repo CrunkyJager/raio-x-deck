@@ -57,6 +57,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
 | `ia/agente.ts` | T21: a IA que joga (`M.agenteIA`, `M.agenteDe(nome)`); a arena escolhe por lugar com `cfg.agentes` (padrão: básico). Régua: `ferramentas/ia-regua.mjs` | — |
+| `ia/avaliar.ts`, `ia/valor.ts` | nota da posição (T09: `forca`/`avaliar`; T21: `forcaIA`/`avaliarIA` somam o valor Raio-X das cartas, lido de `perfilBanco`, com os pesos de PESO_K) | — |
 
 ## Portas únicas (um só caminho para cada mudança de estado)
 - **Marcadores** em permanente: `M.porMarcadores`. Em jogador: `M.marcadorJogador`. Assim, Doubling Season, Hardened Scales e Darksteel Angel valem para qualquer carta.
