@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-populares-126",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 126",
+ "casos": [
+  {
+   "carta": "Carrot Cake",
+   "situacao": "entra",
+   "espera": "ficha Coelho 1/1 e vidência 1"
+  },
+  {
+   "carta": "Carrot Cake",
+   "situacao": "sacrificada",
+   "espera": "ficha Coelho 1/1 e vidência 1"
+  },
+  {
+   "carta": "Ajani Resolute",
+   "situacao": "você ganha vida",
+   "espera": "um marcador de lealdade"
+  },
+  {
+   "carta": "Ajani Resolute",
+   "situacao": "−4",
+   "espera": "ficha Ajani's Pridemate 2/2 que cresce quando você ganha vida"
+  },
+  {
+   "carta": "Glamdring, Foe-hammer",
+   "situacao": "equipada com poder 3, conjura instantânea",
+   "espera": "custa {3} a menos"
+  },
+  {
+   "carta": "Glamdring, Foe-hammer",
+   "situacao": "Gleam of Death",
+   "espera": "moe 6 e pega as instantâneas e feitiços moídos"
+  },
+  {
+   "carta": "Balamb Garden, SeeD Academy",
+   "situacao": "{5}{G}{U}, {T} com 2 outras Cidades",
+   "espera": "custa {3}{G}{U}; transforma"
+  },
+  {
+   "carta": "Marina Vendrell's Grimoire",
+   "situacao": "ganha 3 de vida",
+   "espera": "compra 3"
+  },
+  {
+   "carta": "Hissing Quagmire",
+   "situacao": "{1}{B}{G}",
+   "espera": "Elemental 2/2 com toque mortífero até o fim do turno"
+  },
+  {
+   "carta": "Loyal Tutor",
+   "situacao": "conjura",
+   "espera": "planeswalker revelado no topo do grimório"
+  },
+  {
+   "carta": "Greatsword of Tyr",
+   "situacao": "equipada ataca",
+   "espera": "marcador +1/+1 nela e vira até uma criatura do defensor"
+  }
+ ]
+}
