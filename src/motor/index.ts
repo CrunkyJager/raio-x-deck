@@ -23,6 +23,7 @@ import './combate';
 import './gatilhos';
 import './atrasados';
 import './agentes';
+import './ia/agente';   // T21
 import './masmorras';
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';

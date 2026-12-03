@@ -15,6 +15,7 @@ import { M } from '../motor/index';
 import { novaSessao } from './arena';
 import { jogarAteOFim, type Relogio } from './rodada';
 import { rngDe } from './simulada';
+import { avaliar } from '../motor/ia/avaliar';
 
 type Agente = (e: any, p: any) => number;
 /** responde por cima do agente enquanto quiser (undefined = o agente decide) */
@@ -151,35 +152,8 @@ export function opcoesDe(c: Captura, eu: number, maxOps: number): Opcao[] {
 // ---------- 4. a nota da posição ----------
 /** pesos da nota (pontos de "força"; a vida conta 1 por ponto). Próprios da Mesa: os pesos da análise do deck
  *  (src/analise/efeitos.ts) pedem a Analise inteira, e aqui só há o estado da partida. */
-export const PESOS = { vida: 1, criatura: 1.5, evasao: 2, permanente: 1.5, mao: 2, terreno: 3, terrenosMax: 10, comandante: 6, danoCmd: 1.5, veneno: 3 } as const;
-const EVASAO = ['voar', 'atropelar', 'ameaca'];
-/** a força de um jogador vivo: vida, mesa, mão, terrenos, comandante na mesa; menos o dano de comandante e veneno */
-export function forca(e: any, j: number): number {
-  const J = e.jogs[j];
-  let f = Math.max(0, J.vida) * PESOS.vida + J.zonas.mao.length * PESOS.mao, terrenos = 0;
-  for (const id of e.campo) {
-    const o = e.objs[id]; if (!o || o.ctrl !== j) continue;
-    if (M.temTipo(e, o, 'Land')) { terrenos++; continue; }
-    if (M.temTipo(e, o, 'Creature')) {
-      f += (Math.max(0, M.poder(e, o)) + Math.max(0, M.resistencia(e, o)) / 2) * PESOS.criatura;
-      if (EVASAO.some(k => M.temKw(e, o, k))) f += PESOS.evasao;
-    } else f += Math.max(1, M.dadoDe(e, o).vm || 0) * PESOS.permanente;
-    if (o.cmd) f += PESOS.comandante;
-  }
-  f += Math.min(terrenos, PESOS.terrenosMax) * PESOS.terreno;
-  f -= Math.max(0, ...Object.values<number>(J.danoCmd || {})) * PESOS.danoCmd + (J.veneno || 0) * PESOS.veneno;
-  return Math.max(0, f);
-}
-/** a nota da posição para o lugar eu, de 0 a 1: a minha força contra a média dos oponentes vivos (0,5 = parelho).
- *  Fim de jogo vale de verdade: venceu 1, saiu 0. */
-export function avaliar(e: any, eu: number): number {
-  if (e.fim && e.fim.vencedor != null) return e.fim.vencedor === eu ? 1 : 0;
-  if (e.jogs[eu].saiu) return 0;
-  const ops = e.jogs.filter((J: any) => J.i !== eu && !J.saiu);
-  if (!ops.length) return 1;
-  const minha = forca(e, eu), deles = ops.reduce((s: number, J: any) => s + forca(e, J.i), 0) / ops.length;
-  return minha + deles > 0 ? minha / (minha + deles) : 0.5;
-}
+// T21: PESOS, forca e avaliar moraram aqui; agora em src/motor/ia/avaliar.ts (a IA usa as mesmas)
+export { PESOS, forca, avaliar } from '../motor/ia/avaliar';
 
 // ---------- 5. Monte Carlo ----------
 /** média e erro-padrão de uma lista */
