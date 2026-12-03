@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-137",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 137",
+ "casos": [
+  {
+   "carta": "Teyo, the Shieldmage",
+   "situacao": "−2",
+   "espera": "ficha Muralha 0/3 com defensor"
+  },
+  {
+   "carta": "Rakdos Locket",
+   "situacao": "{B/R}×4, {T}, sacrificar",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Way of the Pyromancer",
+   "situacao": "planeswalker seu",
+   "espera": "ganha '+1: {R}'"
+  },
+  {
+   "carta": "Colossal Plow",
+   "situacao": "ataca",
+   "espera": "{W}{W}{W} e ganha 3"
+  },
+  {
+   "carta": "Agent's Toolkit",
+   "situacao": "entra",
+   "espera": "com marcadores +1/+1, voar, toque mortífero e escudo"
+  },
+  {
+   "carta": "Beyeen Veil",
+   "situacao": "conjura",
+   "espera": "criaturas dos oponentes −2/−0"
+  },
+  {
+   "carta": "Ipnu Rivulet",
+   "situacao": "{T}, pagar 1 de vida",
+   "espera": "{U}"
+  },
+  {
+   "carta": "Urborg",
+   "situacao": "{T} pela mana",
+   "espera": "{B}"
+  }
+ ]
+}
