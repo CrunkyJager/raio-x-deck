@@ -848,6 +848,19 @@ html:has(.ja.cheia) { overflow: hidden; }
 .vchip { background: var(--felt-3); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: var(--ink-2); cursor: pointer; min-height: 32px; }
 .vchip:hover { border-color: var(--accent); }
 .vchip.on { background: color-mix(in srgb, var(--accent) 22%, var(--felt-3)); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+/* Felipe 03/12: Reportar problema (testers) */
+.vreg-rep { margin-left: auto; } .ja .vreg-rep { display: none; }  /* na partida jogada o botão fica na barra de cima, ao lado do ☰ Registro */
+.rep-rodape { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; margin-top: 18px; }
+.rep-fundo { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .62); }
+.rep-caixa { width: min(560px, 100%); max-height: 92vh; overflow-y: auto; display: grid; gap: 14px; padding: 22px 24px; border-radius: 14px; background: var(--felt-2, #1b2420); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0, 0, 0, .6); color: var(--ink); text-align: left; }
+.rep-caixa h3 { margin: 0; }
+.rep-tipos { display: flex; gap: 8px; flex-wrap: wrap; }
+.rep-campo { display: grid; gap: 6px; } .rep-campo span { font-size: .9rem; color: var(--ink-2); }
+.rep-campo textarea, .rep-campo input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--felt-3); color: var(--ink); font: inherit; }
+.rep-campo textarea { min-height: 130px; resize: vertical; } .rep-campo small { justify-self: end; opacity: .6; font-size: .75rem; }
+.rep-junto { font-size: .85rem; color: var(--ink-2); } .rep-junto ul { margin: 6px 0 0; padding-left: 18px; } .rep-junto li { overflow-wrap: anywhere; }
+.rep-bts { display: flex; gap: 10px; justify-content: flex-end; }
+.rep-ok { margin: 0; font-size: 1.1rem; color: #5fd38d; font-weight: 600; } .rep-erro { margin: 0; color: #ff8a7a; }
 .vpausa { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--ink-2); cursor: pointer; padding: 4px 8px; }
 .vpausa input { accent-color: var(--accent); width: 16px; height: 16px; }
 .vpausou { margin: 6px 0 0; font-size: .85rem; color: var(--accent-2); }
@@ -991,7 +1004,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
 <script src="exemplos.js?v=202612011615"></script>
-<script>window.RAIOX_V = "202612031421";</script>
+<script>window.RAIOX_V = "202612031515";</script>
 
 <script src="oponentes-edhrec.js?v=202612011615"></script>
 <script type="module" src="/src/main.ts"></script>

@@ -1,0 +1,49 @@
+<script lang="ts">
+  // Felipe 03/12: "Reportar problema" para os testers. Caixinha com tipo, texto e contato opcional; vai junto, sozinho,
+  // a versão, o deck, a mesa, o turno, as últimas 30 linhas do registro, o navegador e a data (src/reportar.ts).
+  import { pagina } from '../pagina';
+  import { mandarReporte, LIMITE, type TipoReporte, type Contexto } from '../reportar';
+  const props: { compacto?: boolean } = $props();
+  const TIPOS: [TipoReporte, string][] = [['erro', 'Erro'], ['duvida', 'Dúvida'], ['sugestao', 'Sugestão']];
+  let aberto = $state(false), tipo = $state<TipoReporte>('erro'), texto = $state(''), contato = $state('');
+  let estado = $state<'' | 'enviando' | 'ok' | 'erro'>(''), ctx = $state.raw<Contexto | null>(null);
+
+  function contexto(): Contexto {
+    const A: any = pagina.raioX?.last, m = pagina.contextoMesa ? pagina.contextoMesa() : null;
+    const deck = A && !A.empty ? `${(A.cmds || []).map((c: any) => c.name).join(' + ') || 'sem comandante'} (${(A.cards || []).length + (A.cmds || []).length} cartas)` : '';
+    return { deck, mesa: m ? m.mesa : '', turno: m ? m.turno : null, registro: m ? m.registro : [] };
+  }
+  function abre(e: MouseEvent) { e.stopPropagation(); ctx = contexto(); estado = ''; aberto = true; }
+  function fecha() { aberto = false; if (estado === 'ok') { texto = ''; estado = ''; } }
+  async function envia() {
+    if (!texto.trim() || estado === 'enviando') return;
+    estado = 'enviando';
+    estado = (await mandarReporte(tipo, texto, contato, ctx || contexto())) ? 'ok' : 'erro';
+  }
+</script>
+
+<button class="btn small rep-bt" class:compacto={props.compacto} onclick={abre} title="Achou um erro, ficou com dúvida ou tem uma ideia? Conte aqui: vai direto para o Felipe">⚑ Reportar problema</button>
+{#if aberto}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="rep-fundo" onclick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) fecha(); }}>
+    <div class="rep-caixa" role="dialog" aria-modal="true" aria-labelledby="rep-tit">
+      <h3 id="rep-tit">Reportar problema</h3>
+      {#if estado === 'ok'}
+        <p class="rep-ok">Recebido, obrigado!</p>
+        <div class="rep-bts"><button class="btn primary" onclick={fecha}>Fechar</button></div>
+      {:else}
+        <div class="rep-tipos" role="radiogroup" aria-label="Tipo">{#each TIPOS as [v, r]}<button class="vchip {tipo === v ? 'on' : ''}" role="radio" aria-checked={tipo === v} onclick={() => (tipo = v)}>{r}</button>{/each}</div>
+        <label class="rep-campo"><span>O que aconteceu?</span><textarea bind:value={texto} maxlength={LIMITE.texto} rows="6" placeholder="Ex.: conjurei Cultivate e nenhum terreno apareceu para escolher."></textarea><small>{texto.length}/{LIMITE.texto}</small></label>
+        <label class="rep-campo"><span>Seu nome ou contato (opcional)</span><input bind:value={contato} maxlength={LIMITE.contato} placeholder="para o Felipe poder responder"></label>
+        <details class="rep-junto"><summary>Vai junto, sozinho</summary><ul>
+          <li>Versão {(window as any).RAIOX_V || '?'} · {navigator.userAgent.slice(0, 80)}…</li>
+          {#if ctx?.deck}<li>Deck: {ctx.deck}</li>{/if}
+          {#if ctx?.mesa}<li>Mesa: {ctx.mesa}{ctx.turno ? ` · turno ${ctx.turno}` : ''}</li>{/if}
+          {#if ctx?.registro.length}<li>Últimas {Math.min(30, ctx.registro.length)} linhas do registro da partida</li>{/if}
+        </ul></details>
+        {#if estado === 'erro'}<p class="rep-erro">Não foi enviado (sem internet?). Seu texto continua aqui: tente de novo.</p>{/if}
+        <div class="rep-bts"><button class="btn" onclick={fecha}>Cancelar</button><button class="btn primary" onclick={envia} disabled={!texto.trim() || estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviar'}</button></div>
+      {/if}
+    </div>
+  </div>
+{/if}

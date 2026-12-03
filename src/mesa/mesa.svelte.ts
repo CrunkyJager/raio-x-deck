@@ -88,6 +88,14 @@ class Mesa {
   an = $state.raw<Analise | null>(null);   // T09: a análise da partida que acabou de ser jogada (Worker próprio)
 }
 export const S = new Mesa();
+// Felipe 03/12: o botão "Reportar problema" manda junto a mesa, o turno e as últimas linhas do registro da partida aberta
+const linhaReg = (l: any) => (l.t != null ? `T${l.t} ` : '') + String(l.txt || '');
+pagina.contextoMesa = () => {
+  const vm = S.vm, mesa = S.nomes.join(' · ');
+  if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q; return { mesa, turno: Q ? Q.t ?? null : null, registro: (T.q ? T.q.log || [] : (T.resumo || [])).map(linhaReg) }; }
+  if (S.jogo && S.mostrado) return { mesa, turno: S.mostrado.t ?? null, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg) };
+  return { mesa, turno: null, registro: [] };
+};
 export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
 
 // ---------- seu deck e os oponentes ----------

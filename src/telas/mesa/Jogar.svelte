@@ -4,6 +4,7 @@
   // e manda as respostas por acao({tipo, k}). AoVivo.svelte recria este componente a cada tela nova (T.n).
   import { S, acao, TP, TPN, JVEL, JVN, jVel, imgDe, regMostra, paraAqui, txtLance, fundoDe, contaPerm, zoomCarta, type TelaEu } from '../../mesa/mesa.svelte';
   import RegCtl from './RegCtl.svelte';
+  import Reportar from '../Reportar.svelte';
   import Pausa from './Pausa.svelte';
   import { TC, entra, sai } from './cheia.svelte';
   // a tela é recriada a cada T novo ({#key T.n} no AoVivo): ler T só no início é de propósito
@@ -151,7 +152,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <section class="ja n{n} {TC.on ? 'cheia' : ''} {TC.on && TC.reg ? 'comreg' : ''}" onclick={clique} oncontextmenu={direito}>
   <div class="ja-topo"><div class="ja-fases">{#each FASES as [t, r]}<span class={fase === t ? 'on' : ''}>{r}</span>{/each}</div>
-    <span class="ja-tb">{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
+    <span class="ja-tb"><Reportar compacto />{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
   <div class="ja-mesa">{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
     {#if q}
       <div class="ja-meio perg"><span class="c-k">Sua vez · turno {q.t}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
