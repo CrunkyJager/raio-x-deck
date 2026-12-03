@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.166.0 — 03/12/2026 · Mesa: ver as cartas em toda escolha + relógio de 5 s na resposta
+Pedido do Felipe. Toda escolha de carta (busca no grimório, alvo, descarte…) mostra a imagem com o nome embaixo; cópias iguais viram ×N; com mais de 4 cartas abre um painel largo por cima da mesa; ficha vira cartão de texto; carta virada de outro jogador não é revelada; bloqueio com um bloqueador só mostra o atacante. Na janela de resposta (fora da sua fase principal) um relógio de 5 s passa sozinho; qualquer clique ou zoom para. Não corre no X1. Testes (BONESINGER, com a v0.165.0 junto): partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · Vitest 963/33 pulados · check 0.
+
 ## v0.165.0 — 03/12/2026 · Recarregar a página não apaga mais o deck nem a partida
 Pedido do Felipe ("quando recarrega a página tudo some, inclusive a batalha"). Neste navegador (localStorage): o deck analisado volta sozinho na mesma aba; a partida "Você joga" (semente + escolhas) é gravada a cada pergunta e, ao abrir, o motor refaz até a mesma pergunta (mesmo turno, mão, vidas e campo). Botão "Descartar partida salva" no painel da Mesa ao vivo e na barra de cima da partida; Nova partida, X1 e Desistir também apagam. X1 não é salvo. Também: os reportes dos testers chegam sozinhos (vigia a cada 10 min fora do repo, grava em ~/raio-x-reportes e avisa na tela).
 
