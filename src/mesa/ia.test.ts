@@ -27,4 +27,10 @@ describe('IA que joga (T21)', () => {
     const com = rodarArena(JSON.parse(JSON.stringify(Ds)), 5, { T: 6, leve: true, agentes: ['basico', 'basico'] });
     expect(resumo(com)).toBe(resumo(sem));
   }, 120000);
+  it('a IA joga a partida até o fim, sem erro e sempre igual com a mesma semente (pedaço 3)', () => {
+    const Ds = [deck('A'), deck('B')], cfg = { T: 6, leve: true, agentes: ['ia', 'basico'] };
+    const r1 = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, cfg), r2 = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, cfg);
+    expect(r1.turno).toBeGreaterThan(0);
+    expect(resumo(r1)).toBe(resumo(r2));
+  }, 120000);
 });

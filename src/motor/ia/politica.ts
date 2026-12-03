@@ -1,0 +1,78 @@
+// src/motor/ia/politica.ts — T21 pedaço 3: a política barata da IA, um passo à frente. Para a pergunta de ação no
+// próprio turno: clona o estado, responde cada opção, deixa o básico jogar até a pilha esvaziar e a vez voltar (ou o
+// passo mudar) e dá a nota (avaliarIA). A opção do básico só perde para outra que ganha por mais de MARGEM.
+import { M, type Estado, type Pergunta } from '../nucleo';
+import { avaliarIA } from './avaliar';
+import { valorCarta } from './valor';
+
+type Agente = (e: Estado, p: Pergunta) => number;
+/** quanto (na nota de 0 a 1) a opção precisa ganhar da do básico para trocar: abaixo disso é ruído da nota */
+export const MARGEM = 0.004;
+/** opções avaliadas por pergunta (a do básico sempre entra) e respostas do básico no clone, no máximo */
+export const MAX_OPS = 8, MAX_PASSOS = 400;
+/** ativações da mesma carta no turno que a IA ainda escolhe por conta própria (sem isso, uma habilidade que sempre
+ *  "melhora" a nota vira laço sem fim; o básico tem o freio dele, 30, em agentes.ts) */
+export const MAX_ATV = 10;
+
+/** cópia para olhar à frente: sem o registro de lances e sem ouvinte (o ouvinte fica no WeakMap do original) */
+export function clonarLeve(e: Estado): Estado {
+  const log = e.log; e.log = [];
+  try { const c = M.clonar(e); c.cfg = { ...c.cfg, log: false }; return c; } finally { e.log = log; }
+}
+
+/** responde k num clone e joga com o básico até a vez voltar a j com a pilha vazia, ou o turno/passo mudar */
+export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente): number {
+  const c = clonarLeve(e), t = c.turno.n, passo = c.turno.passo;
+  try {
+    M.responder(c, k);
+    for (let n = 0; c.perg && !c.fim && n < MAX_PASSOS; n++) {
+      if (c.turno.n !== t || c.turno.passo !== passo) break;
+      if (c.perg.j === p.j && c.perg.tipo === 'acao' && !c.pilha.length) break;
+      M.responder(c, basico(c, c.perg));
+    }
+  } catch { return -Infinity; }
+  return avaliarIA(c, p.j);
+}
+
+/** ação no próprio turno, na fase principal, com mais de uma opção de verdade */
+export function decidirAcao(e: Estado, p: Pergunta, basico: Agente): number {
+  const kb = basico(e, p);
+  if (e.turno.ativo !== p.j || !/^principal/.test(e.turno.passo) || e.pilha.length) return kb;
+  const atvs = e.turno.atvs || {};
+  const cands = p.ops.map((op: any, i: number) => ({ op, i })).filter(({ op }) => op.a !== 'mana'
+    && !(op.a === 'ativar' && (atvs[p.j + ':' + e.objs[op.id]?.n] || 0) >= MAX_ATV));
+  if (cands.length < 2) return kb;
+  const lista = [kb, ...cands.map(x => x.i).filter((i: number) => i !== kb)].slice(0, MAX_OPS);
+  const nb = olharAFrente(e, p, kb, basico);
+  let melhor = kb, mv = nb + MARGEM;
+  for (const i of lista) { if (i === kb) continue; const v = olharAFrente(e, p, i, basico); if (v > mv) { mv = v; melhor = i; } }
+  return melhor;
+}
+
+/** quanto um objeto pesa na força do dono (a mesma conta de forcaIA, só dele) */
+export function pesoObjeto(e: Estado, id: number): number {
+  const o = e.objs[id];
+  if (!o || M.temTipo(e, o, 'Land')) return 1;
+  let v = M.temTipo(e, o, 'Creature') ? (Math.max(0, M.poder(e, o)) + Math.max(0, M.resistencia(e, o)) / 2) * 1.5 : Math.max(1, M.dadoDe(e, o).vm || 0) * 1.5;
+  if (['voar', 'atropelar', 'ameaca'].some(k => M.temKw(e, o, k))) v += 2;
+  if (o.cmd) v += 6;
+  return v + (o.ficha ? 0 : valorCarta(o.n) * 1.5);
+}
+
+/** alvo: quando o básico mira um objeto de oponente, troca pelo objeto de oponente que mais pesa (a maior ameaça) */
+export function decidirAlvo(e: Estado, p: Pergunta, kb: number): number {
+  const ob = p.ops[kb];
+  if (!ob || ob.o === undefined || (p.ctx && (p.ctx.traz || p.ctx.dano || p.ctx.de < 0))) return kb;
+  const x = e.objs[ob.o];
+  if (!x || x.ctrl === p.j) return kb;
+  let melhor = kb, mv = pesoObjeto(e, ob.o);
+  p.ops.forEach((op: any, i: number) => {
+    if (op.o === undefined) return;
+    const y = e.objs[op.o];
+    if (!y || y.ctrl === p.j) return;
+    const v = pesoObjeto(e, op.o);
+    if (v > mv) { mv = v; melhor = i; }
+  });
+  return melhor;
+}
+
