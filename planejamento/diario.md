@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 03/12 ~15h45 · FARSEER · v0.164.0: botão Reportar problema (BONESINGER ffa4e937); regra do Firestore publicada.
 - 03/12 ~14h20 · FARSEER · v0.163.0: T65 lote 174, fila concluída (1706/1156); base igual.
 - 03/12 ~13h50 · FARSEER · v0.162.0: T65 171–173 (1677/1157); base igual.
 - 03/12 ~13h30 · FARSEER · v0.161.0: T65 168–170 (1647/1135); base igual.

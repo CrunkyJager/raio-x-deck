@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.164.0 — 03/12/2026 · Botão "Reportar problema" para os testers
+Pedido do Felipe (prioridade total). Botão no rodapé da página, na barra de cima da Mesa jogada (ao lado do ☰ Registro) e no filtro do Registro do replay: tipo (Erro / Dúvida / Sugestão), texto até 4000 e contato opcional; vai junto, sozinho, versão, deck, mesa/turno e as últimas 30 linhas do registro. Vai para a coleção `reportes` do Firestore (REST com a apiKey pública, como as faltas); a regra só deixa criar, ninguém lê pelo site. Lemos com `ferramentas/reportes.mjs` (--ultimos N, --registro, --json). Publicado sem esperar o raiox-testes local (CPU ocupada pelo R1); conferência pelo CI.
+
 ## v0.163.0 — 03/12/2026 · T65 lote 174: fila concluída
 T65 (SPIRITSEER): último lote (6 cartas: 6/3). **Fila das cartas populares do EDHREC concluída**: 1706 no banco / 1156 que o motor joga (o SPIRITSEER recontou; 174 lotes, fila 1–1741). As faltas de motor ficam em `planejamento/t65-fila.md` e `banco/pedidos-esquema.md` (Cerco das Invasions, Mana Batteries/armazenamento, travas Abzan Monument, Tibalt, Grand Master of Flowers, Together as One, Starlit Sanctum). Testes: Vitest 995/1 · lacunas 3649 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
