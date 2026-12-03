@@ -1,9 +1,10 @@
 // src/motor/ia/agente.ts — T21: a IA que joga. Pedaço 1: o esqueleto; por enquanto repassa toda pergunta ao agente básico
 // (src/motor/agentes.ts), para a régua (ferramentas/ia-regua.mjs) provar Δ 0. Pedaço 3: ação e alvo vão para
-// ia/politica.ts; pedaço 4: Monte Carlo nas decisões grandes (ia/montecarlo.ts).
+// ia/politica.ts; pedaço 4: Monte Carlo nas decisões grandes (ia/montecarlo.ts); 5.2: mulligan e combate (ia/combate.ts).
 // Os pedaços seguintes trocam, tipo de pergunta por tipo, a resposta do básico pela da IA (o que ela não sabe fica no básico).
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { decidirAcao, decidirAlvo } from './politica';
+import { decidirCombate, decidirMulligan } from './combate';
 
 export type NomeAgente = 'basico' | 'ia';
 export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia'];
@@ -14,6 +15,8 @@ M.agenteIA = () => {
     switch (p.tipo) {
       case 'acao': return decidirAcao(e, p, basico, memo);
       case 'alvo': return decidirAlvo(e, p, basico(e, p));
+      case 'atacar': case 'bloquear': return decidirCombate(e, p, basico, memo);
+      case 'mulligan': return decidirMulligan(e, p, basico);
       default: return basico(e, p);
     }
   };
