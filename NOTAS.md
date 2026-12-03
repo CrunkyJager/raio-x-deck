@@ -98,6 +98,17 @@ Na linguagem do Grimório Arena (KPI, trilho com tracinho da média, colunas, r�
 ## Aba Análise (18/11/2026)
 Funções, Mana e curva e Plano e cortes viraram uma aba só, a pedido do usuário. Tela `funcoes`, com três blocos `.sub` (`#sub-funcoes`, `#sub-mana`, `#sub-plano`), cada um com o seu `--h` (142, 186, 268). No topo, um índice fixo (`.subnav`) leva a cada bloco. `SUBS` em `analise.js` manda `#mana`/`#plano` para a aba e rola até o bloco. As abas ficaram 01–06.
 
+## Mesa "Você joga" com o visual da Grimório Arena (03/12/2026, Felipe: "faz uma mistura do que você viu, o nosso e do arena"; ramo `mesa-visual`)
+- Só a Mesa ficou azul-escura (variáveis `--az/--vm/--ouro` em `.ja`); o resto do site mantém as cores. CSS no `index.html` (bloco "Mesa Você joga com o visual da Grimório Arena"), markup em `src/telas/mesa/Jogar.svelte`.
+- Lugares: você embaixo, largo (`s0`); todos os oponentes em cima (1×1 = uma faixa larga; mesa de 4 = 3 faixas menores). O lugar é relativo a quem joga (`lugarDe(k)`), não ao índice. Cada lugar tem uma **barra** (selo de vida redondo azul/vermelho com a vida embaixo, nome, zona de comando, placar ◆/⚔ e contadores redondos de cemitério, exílio, grimório em verso de carta e mão) e "Campo vazio." / "Sem criaturas." no centro.
+- Barra de fases da Arena: Mão · Início · Principal 1 · Combate · Principal 2 · Fim, pela fase do turno (`q.passo`/tipo do lance), acende com animação quando muda.
+- Letreiro "SEU TURNO · TURNO N" atravessando a mesa uma vez por turno (o dos oponentes menor); não aparece no mulligan.
+- Mão em leque em arco; carta comprada entra deslizando; clique numa carta jogável abre menu curto (Jogar terreno / Conjurar / Ver carta). Descarte e "fundo do grimório" continuam com clique direto.
+- Escolha com cartas: janela grande em carrossel (‹ ›), borda dourada + ✓ na marcada, "N de 1 escolhida", Confirmar (ou clique duplo), "Ver a mesa" esconde a janela.
+- Ataque pulsa (x1Atk), fontes marcadas do pagamento pulsam no mesmo estilo em dourado, selo de vida treme no dano e cresce na cura, entrada de carta com brilho. Tudo transform/opacity/filter e desligado com prefers-reduced-motion.
+- Corrigido: o vão em cima do painel de pagamento (era o `margin-top: auto` da 1ª fila de botões na tela cheia) e a tela cheia rolando ao clicar na mão (`overflow: clip`).
+- Prints lado a lado (Arena × nosso 1×1 × nosso mesa de 4) em `~/raio-x-visual/lado-a-lado/`.
+
 ## Tamanho das cartas na Mesa ao vivo (02/12/2026, pedido do usuário)
 - "O campo estava pequeno perto da mão": mão menor (`.jc.mao` 84 px; tela cheia `clamp(74px, 10.5vh, 112px)`, faixa da mão `clamp(116px, 15vh, 176px)`); no mouse `.ja-mc:hover` cresce 1,5× até o tamanho que já crescia antes. `.ja-mao` com `overflow-x: clip` para a carta crescida não ser cortada em cima.
 - Campo maior: criaturas `.jc.pq` 58 → 80 px, outras permanentes `.jc.mini` 44 → 62 px, terrenos `.ja-tc` 46 → 58 px.
