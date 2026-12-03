@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.163.0 — 03/12/2026 · T65 lote 174: fila concluída
+T65 (SPIRITSEER): último lote (6 cartas: 6/3). **Fila das cartas populares do EDHREC concluída**: 1706 no banco / 1156 que o motor joga (o SPIRITSEER recontou; 174 lotes, fila 1–1741). As faltas de motor ficam em `planejamento/t65-fila.md` e `banco/pedidos-esquema.md` (Cerco das Invasions, Mana Batteries/armazenamento, travas Abzan Monument, Tibalt, Grand Master of Flowers, Together as One, Starlit Sanctum). Testes: Vitest 995/1 · lacunas 3649 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.162.0 — 03/12/2026 · T65 lotes 171–173
 T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1677 no banco / 1157 que o motor joga (lotes 171: 10/7, 172: 10/9, 173: 10/6). Testes: Vitest 995/1 · lacunas 3643 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
