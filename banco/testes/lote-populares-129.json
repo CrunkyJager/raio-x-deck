@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-129",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 129",
+ "casos": [
+  {
+   "carta": "White Mage's Staff",
+   "situacao": "equipada ataca",
+   "espera": "ganha 1"
+  },
+  {
+   "carta": "Cursecloth Wrappings",
+   "situacao": "Zumbis seus",
+   "espera": "+1/+1"
+  },
+  {
+   "carta": "Ajani's Anguish",
+   "situacao": "entra com X=4",
+   "espera": "4 de dano em qualquer alvo; suas criaturas com atropelar"
+  },
+  {
+   "carta": "Vraska the Unseen",
+   "situacao": "−3",
+   "espera": "destrói permanente não-terreno alvo"
+  },
+  {
+   "carta": "Omnath, Locus of the Void",
+   "situacao": "terreno seu entra",
+   "espera": "{C}{C}"
+  },
+  {
+   "carta": "Invasion of Theros",
+   "situacao": "entra",
+   "espera": "Aura, Deus ou Semideus do grimório para a mão"
+  },
+  {
+   "carta": "Mask of Riddles",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "pode comprar 1"
+  },
+  {
+   "carta": "Lessons from Life",
+   "situacao": "conjura",
+   "espera": "compra 3 e pode pôr um terreno da mão virado"
+  },
+  {
+   "carta": "Ninja's Blades",
+   "situacao": "equipada causa dano, descarta carta de VM 3",
+   "espera": "compra 1, descarta 1, jogador perde 3"
+  }
+ ]
+}
