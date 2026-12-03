@@ -149,3 +149,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 02/12 ~13h40: v0.129.0 — T63 pedaços 4–6.
 - 03/12 ~16h30: v0.165.0 — salvar deck e partida ao recarregar (BONESINGER, ramo salvar-estado); vigia de reportes */10 no cron.
 - 03/12 ~16h50: v0.166.0 — Mesa mostra a carta em toda escolha + relógio de 5 s na resposta (BONESINGER, ramo mesa-ver-cartas).
+- 03/12 ~18h20: v0.168.0 — pagamento de mana à mão + plano de mana sem fonte sobrando (reporte do Edigar); base nova 10,5/35,5/18,0/36,0.
