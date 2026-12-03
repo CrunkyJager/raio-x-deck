@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-169",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 169",
+ "casos": [
+  {
+   "carta": "Dune Drifter",
+   "situacao": "conjurado com X=3",
+   "espera": "volta artefato ou criatura de VM ≤3 do cemitério ao campo"
+  },
+  {
+   "carta": "Skull of Ramos",
+   "situacao": "sacrificar",
+   "espera": "{B}"
+  },
+  {
+   "carta": "Sorin, Vampire Lord",
+   "situacao": "−2",
+   "espera": "4 de dano e ganha 4"
+  },
+  {
+   "carta": "Vivien of the Arkbow",
+   "situacao": "−3",
+   "espera": "sua criatura causa dano igual ao poder na do oponente"
+  },
+  {
+   "carta": "Jeskai Monument",
+   "situacao": "{1}{U}{R}{W},{T}, sacrificar",
+   "espera": "duas fichas Pássaro 1/1 voadoras"
+  }
+ ]
+}
