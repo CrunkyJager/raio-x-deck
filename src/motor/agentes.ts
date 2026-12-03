@@ -318,7 +318,7 @@ function atacarBasico(e: Estado, p: Pergunta) {
     return !bloqs.some(b => M.bloqueiaEste(e, b, at) && M.poder(e, b) >= ra && !(pa >= M.resistencia(e, b) || M.temKw(e, at, 'toqueMortifero')));
   };
   const meus = p.ops.filter(op => op.a === 'atacar' && op.jog === vit);
-  const bons = meus.filter(op => seguro(op.id));
+  const bons = M.lote(() => meus.filter(op => seguro(op.id)));
   const todos = p.ops.findIndex(op => op.a === 'todos' && op.jog === vit);
   if (todos >= 0 && bons.length && bons.length === meus.length) return todos;
   // ataque em massa: cada bloqueador para um atacante (o mais forte); se o que passa mata, vão todos. Sem isso, mesa

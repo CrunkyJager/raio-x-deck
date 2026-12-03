@@ -108,7 +108,7 @@ function estJog(e: Estado, j: number, ok: (s: Estatica) => boolean) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
     for (const s of M.dadoDe(e, o).est || []) if (s.afeta === 'voce' && !s.se && ok(s)) return true;
   }
-  for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && o.ganhos && o.ganhos.est && o.ganhos.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true; }   // ganhas por efeito (modificar dura sempre)
+  for (const id of indice(e).ge) { const o = e.objs[id]; if (o.ctrl === j && o.ganhos && o.ganhos.est && o.ganhos.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true; }   // ganhas por efeito (modificar dura sempre); índice ge: varrer mil fichas por golpe de combate pesava
   return false;
 }
 // virar (CR 701.26a): dispara 'vira' ("whenever … becomes tapped": Dionus, Deeproot Pilgrimage). Entrar virado não é virar.
