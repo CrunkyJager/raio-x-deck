@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-140",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 140",
+ "casos": [
+  {
+   "carta": "The Cauldron of Eternity",
+   "situacao": "criatura sua morre",
+   "espera": "vai para o fundo do grimório"
+  },
+  {
+   "carta": "The Cauldron of Eternity",
+   "situacao": "5 criaturas no cemitério",
+   "espera": "custa {10} a menos"
+  },
+  {
+   "carta": "Boxing Ring",
+   "situacao": "criatura sua de VM 3 entra",
+   "espera": "luta com até uma criatura do oponente de VM 3"
+  },
+  {
+   "carta": "Zof Consumption",
+   "situacao": "conjura",
+   "espera": "cada oponente perde 4, você ganha 4"
+  },
+  {
+   "carta": "Nahiri, the Lithomancer",
+   "situacao": "−10",
+   "espera": "ficha Stoneforged Blade (+5/+5, golpe duplo, equipar {0})"
+  },
+  {
+   "carta": "Nissa, Worldwaker",
+   "situacao": "+1",
+   "espera": "terreno seu vira Elemental 4/4 com atropelar"
+  },
+  {
+   "carta": "Hexgold Halberd",
+   "situacao": "seu turno",
+   "espera": "equipada com primeiro ataque e atropelar"
+  },
+  {
+   "carta": "Goblin Burrows",
+   "situacao": "{1}{R}, {T}",
+   "espera": "Goblin alvo +2/+0"
+  }
+ ]
+}
