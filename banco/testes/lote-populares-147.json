@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-147",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 147",
+ "casos": [
+  {
+   "carta": "Forbidding Watchtower",
+   "situacao": "{1}{W}",
+   "espera": "vira criatura 1/5 Soldado branca até o fim do turno"
+  },
+  {
+   "carta": "Boosted Sloop",
+   "situacao": "você ataca",
+   "espera": "compra 1 e descarta 1"
+  },
+  {
+   "carta": "Chocobo Camp",
+   "situacao": "sem criatura lendária",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Foot Chopper",
+   "situacao": "Ninja equipado causa dano de combate e você sacrifica",
+   "espera": "compra cartas igual ao poder dele"
+  },
+  {
+   "carta": "Sejiri Steppe",
+   "situacao": "entra",
+   "espera": "criatura sua alvo ganha proteção da cor escolhida"
+  },
+  {
+   "carta": "Invasion of Innistrad",
+   "situacao": "entra",
+   "espera": "criatura de oponente alvo −13/−13"
+  },
+  {
+   "carta": "Invasion of Innistrad",
+   "situacao": "Deluge: exila carta de criatura",
+   "espera": "cria Zumbi 2/2"
+  },
+  {
+   "carta": "Dark Knight's Greatsword",
+   "situacao": "equipar",
+   "espera": "paga 3 de vida; +3/+0 e Cavaleiro"
+  }
+ ]
+}
