@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-134",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 134",
+ "casos": [
+  {
+   "carta": "Plasma Caster",
+   "situacao": "equipada ataca",
+   "espera": "{E}{E}"
+  },
+  {
+   "carta": "Paladin's Arms",
+   "situacao": "entra",
+   "espera": "Herói 1/1 equipado, +2/+1 e resguardo {1}"
+  },
+  {
+   "carta": "Dina's Guidance",
+   "situacao": "conjura",
+   "espera": "criatura do grimório para a mão ou o cemitério"
+  },
+  {
+   "carta": "Izzet Locket",
+   "situacao": "{U/R}×4, {T}, sacrificar",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Invasion of Kaldheim",
+   "situacao": "entra com 4 na mão",
+   "espera": "exila a mão, compra 4, pode jogar as exiladas até o fim do próximo turno"
+  },
+  {
+   "carta": "Garruk, Unleashed",
+   "situacao": "+1",
+   "espera": "até uma criatura +3/+3 e atropelar"
+  },
+  {
+   "carta": "Makindi Stampede",
+   "situacao": "conjura",
+   "espera": "suas criaturas +2/+2"
+  },
+  {
+   "carta": "Mephitic Draught",
+   "situacao": "vai do campo ao cemitério",
+   "espera": "compra 1 e perde 1"
+  },
+  {
+   "carta": "Scepter of Celebration",
+   "situacao": "equipada causa 4 de dano de combate a jogador",
+   "espera": "4 fichas Cidadão 1/1"
+  }
+ ]
+}
