@@ -30,7 +30,7 @@ const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], 
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && chaves(c, ['junta']);
-  if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
+  if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
@@ -96,7 +96,7 @@ M.contar = (e, c, ctx: any = {}) => {
   }
   if (temAlvo(c)) {
     const i = c.de.alvo;
-    if (o === 'vida' || o === 'grimorio') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas.grimorio.length; }
+    if (o === 'vida' || o === 'grimorio' || o === 'mao') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas[o].length; }   // mao: "damage equal to the number of cards in that player's hand" (Tibalt, the Fiend-Blooded)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;

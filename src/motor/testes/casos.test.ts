@@ -9633,6 +9633,12 @@ caso('208.3', 'Abzan Monument: ficha X/X com X = a MAIOR resistência entre as s
   ok(f, 'a ficha entrou');
   igual(pr(e, f), [4, 4], 'a Wall of Omens (0/4) é a maior; a Wall of Stone do oponente não conta');
 });
+caso('120.3', 'Tibalt, the Fiend-Blooded −4: dano ao jogador alvo igual ao número de cartas na MÃO DELE (conta de {alvo} o mao)', () => {
+  const e = cena({ campo: [[0, 'Tibalt, the Fiend-Blooded']], mao: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Wastes'], [0, 'Wastes']] });
+  const v = e.jogs[1].vida;
+  M.executar(e, M.carta('Tibalt, the Fiend-Blooded').atv[1].fx[0], { ...ctxT(), este: objN(e, 0, 'Tibalt, the Fiend-Blooded').id, alvos: [[{ jog: 1 }]], defAlvos: [{ f: 'jogador' }] }, null);
+  igual(e.jogs[1].vida, v - 3, 'três cartas na mão do jogador 1 (a do jogador 0 não conta)');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
