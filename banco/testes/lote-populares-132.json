@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-132",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 132",
+ "casos": [
+  {
+   "carta": "Mordenkainen",
+   "situacao": "−2 com 4 cartas na mão",
+   "espera": "ficha Cão Ilusão 8/8"
+  },
+  {
+   "carta": "Cave of the Frost Dragon",
+   "situacao": "{4}{W}",
+   "espera": "Dragão 3/4 voador até o fim do turno"
+  },
+  {
+   "carta": "Adaptive Training Post",
+   "situacao": "tirar 3 marcadores, conjura instantânea",
+   "espera": "copia a mágica"
+  },
+  {
+   "carta": "Nicol Bolas, Planeswalker",
+   "situacao": "+3",
+   "espera": "destrói permanente não-criatura alvo"
+  },
+  {
+   "carta": "Ral Zarek, Guest Lecturer",
+   "situacao": "−2",
+   "espera": "criatura de VM ≤ 3 do cemitério para o campo"
+  },
+  {
+   "carta": "Country Roads",
+   "situacao": "entra sem Montaria nem Veículo",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Lavaclaw Reaches",
+   "situacao": "{1}{B}{R}",
+   "espera": "Elemental 2/2 preto e vermelho até o fim do turno"
+  },
+  {
+   "carta": "Lich's Relic",
+   "situacao": "entra e paga {2}",
+   "espera": "destrói até uma criatura/planeswalker de cada oponente"
+  },
+  {
+   "carta": "Pendelhaven",
+   "situacao": "{T} em criatura 1/1",
+   "espera": "+1/+2"
+  }
+ ]
+}
