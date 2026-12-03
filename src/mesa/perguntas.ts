@@ -96,7 +96,9 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
   }
   // Felipe 03/12 ("quem joga só sabe o que acontece VENDO"): a carta de cada opção vai junto, para a tela desenhar a
   // imagem (variante = arte e nome do deck: k = dono, i = índice no modelo dele). Virada para baixo de outro = sem imagem.
-  function cartaDe(op: any) {
+  function cartaDe(p: any, op: any) {
+    // bloqueio: se todas as opções usam o mesmo bloqueador, a carta que distingue é a do atacante
+    if (op.a === 'bloquear' && new Set(p.ops.filter((o: any) => o.a === 'bloquear').map((o: any) => o.id)).size === 1) op = { ...op, id: op.atk };
     const id = op.a === 'revelar' ? op.rid : (op.a === 'alvo' || op.a === 'atacado' || op.a === 'todos') && op.jog === undefined ? op.o : op.a === 'proliferar' && op.jog !== undefined ? undefined : op.id;
     const ob = id !== undefined ? e.objs[id] : null;
     if (!ob) return undefined;
@@ -177,7 +179,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(o) })) });
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }
