@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.159.0 — 03/12/2026 · T65 lotes 162–164
+T65 (SPIRITSEER): mais 30 cartas populares do EDHREC; 1587 no banco / 1102 que o motor joga (lotes 162: 10/5, 163: 10/5, 164: 10/8). Trava nova: Abzan Monument (pedido de motor: `resist junta maior` não existe em DO_CONJ, `src/motor/contagem.ts`). T21: R1 N=400 rodando no ramo (BONESINGER). Testes: Vitest 995/1 · lacunas 3553 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
+
 ## v0.158.0 — 03/12/2026 · T21 pedaço 5.3 + T65 lote 161
 T21 (BONESINGER), IA ainda desligada por padrão: pedaço 5.3, o que a IA pensa aparece na Mesa ao vivo (lances 'pensa:' no centro e no registro, ❝ colorido; worker repassa `cfg.agentes`); narrar não muda a partida. Visto no Chrome headless (Stangg, IA nova: motivo do mulligan na tela). Próximo: R1 N=400 e fechamento. T65 (SPIRITSEER): 1557 no banco / 1084 que o motor joga (lote 161: 10/5). Testes: Vitest 995/1 · lacunas 3523 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0) · 1ª tela 0,92 MB.
 
