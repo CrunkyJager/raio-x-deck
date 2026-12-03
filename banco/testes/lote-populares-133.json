@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-133",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 133",
+ "casos": [
+  {
+   "carta": "Wandering Fumarole",
+   "situacao": "{2}{U}{R}",
+   "espera": "Elemental 1/4 até o fim do turno"
+  },
+  {
+   "carta": "Aether Syphon",
+   "situacao": "velocidade máxima, você compra",
+   "espera": "cada oponente moe 2"
+  },
+  {
+   "carta": "Invasion of Tarkir",
+   "situacao": "entra sem revelar",
+   "espera": "2 de dano em outro alvo"
+  },
+  {
+   "carta": "Ghost Lantern",
+   "situacao": "criatura sua morre",
+   "espera": "+1/+1 na equipada"
+  },
+  {
+   "carta": "Red Mage's Rapier",
+   "situacao": "conjura não-criatura",
+   "espera": "equipada +2/+0"
+  },
+  {
+   "carta": "Havenwood Battleground",
+   "situacao": "{T}, sacrificar",
+   "espera": "{G}{G}"
+  },
+  {
+   "carta": "Mass of Mysteries",
+   "situacao": "início do seu combate",
+   "espera": "outro Elemental seu ganha miríade"
+  },
+  {
+   "carta": "Pyrite Spellbomb",
+   "situacao": "{R}, sacrificar",
+   "espera": "2 de dano"
+  },
+  {
+   "carta": "Essence Anchor",
+   "situacao": "sua manutenção",
+   "espera": "vigiar 1"
+  }
+ ]
+}
