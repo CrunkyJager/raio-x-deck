@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-136",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 136",
+ "casos": [
+  {
+   "carta": "Gatewatch Beacon",
+   "situacao": "planeswalker seu entra",
+   "espera": "pode mover um marcador de lealdade para ele"
+  },
+  {
+   "carta": "Invasion of Gobakhan",
+   "situacao": "Lightshield Array, sua etapa final",
+   "espera": "+1/+1 em cada criatura que atacou"
+  },
+  {
+   "carta": "Blackbloom Rogue",
+   "situacao": "oponente com 8 no cemitério",
+   "espera": "+3/+0"
+  },
+  {
+   "carta": "Dragonspark Reactor",
+   "situacao": "{4}, sacrificar com 3 marcadores",
+   "espera": "3 no jogador alvo e 3 em até uma criatura"
+  },
+  {
+   "carta": "Phoenix Fleet Airship",
+   "situacao": "sacrificou permanente no turno, etapa final",
+   "espera": "ficha cópia"
+  },
+  {
+   "carta": "Gideon, Ally of Zendikar",
+   "situacao": "0",
+   "espera": "ficha Cavaleiro Aliado 2/2"
+  },
+  {
+   "carta": "Remote Farm",
+   "situacao": "{T} com 1 marcador",
+   "espera": "{W}{W} e é sacrificada"
+  },
+  {
+   "carta": "Chandra, Flamecaller",
+   "situacao": "0 com 3 cartas",
+   "espera": "descarta 3, compra 4"
+  },
+  {
+   "carta": "Bearded Axe",
+   "situacao": "2 Equipamentos e 1 Anão",
+   "espera": "+3/+3"
+  }
+ ]
+}
