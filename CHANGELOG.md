@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.150.0 — 02/12/2026 · T21 pedaço 3 + T65 lotes 136–138
+T21 (BONESINGER), IA ainda desligada por padrão: pedaço 3 política barata (`ia/politica.ts`): na fase principal clona, joga cada opção um passo à frente e fica com a de maior nota (margem 0,004, até 8 opções); alvo no objeto de oponente que mais pesa; freio de 10 ativações da mesma carta por turno (sem ele a IA entrava em laço). Régua R1 N=20: Δ médio +2,5 (ruído ±5–12); IA ×1,46 o tempo do básico. T65 (SPIRITSEER): 1349 no banco / 961 que o motor joga; pedido de motor: modificar com tiraKw (Urborg). Testes: Vitest 993/1 · lacunas 3293 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
+
 ## v0.149.0 — 02/12/2026 · T65 lotes 133–135
 T65 (SPIRITSEER): 1324 no banco / 947 que o motor joga. Pedido de motor: estática contínua com tipo+sub+P/R base+palavra-chave juntos (Gideon Blackblade, escrito por ora em três estáticas). Testes: Vitest 992/1 · lacunas 3263 · partida Stangg 200 5 igual à base (9,0/40,5/16,5/34,0, turno 9,7, erros 0).
 
