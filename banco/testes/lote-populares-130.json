@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-populares-130",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 130",
+ "casos": [
+  {
+   "carta": "Roiling Canopy",
+   "situacao": "Floresta entra com 5 outras",
+   "espera": "criatura sua alvo +3/+3"
+  },
+  {
+   "carta": "Narset of the Ancient Way",
+   "situacao": "−2, descarta carta de VM 4",
+   "espera": "4 de dano na criatura/planeswalker alvo"
+  },
+  {
+   "carta": "Narset of the Ancient Way",
+   "situacao": "−6, conjura não-criatura",
+   "espera": "2 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Stirring Wildwood",
+   "situacao": "{1}{G}{W}",
+   "espera": "Elemental 3/4 com alcance"
+  },
+  {
+   "carta": "Return to the Light Realms",
+   "situacao": "conjura",
+   "espera": "todos os permanentes não-terreno do seu cemitério voltam"
+  },
+  {
+   "carta": "Blood Fountain",
+   "situacao": "{3}{B}, {T}, sacrificar",
+   "espera": "até duas criaturas do cemitério para a mão"
+  },
+  {
+   "carta": "Lumen-Class Frigate",
+   "situacao": "2 marcadores de carga",
+   "espera": "suas outras criaturas +1/+1"
+  },
+  {
+   "carta": "Ajani, Adversary of Tyrants",
+   "situacao": "−2",
+   "espera": "criatura de VM ≤ 2 do cemitério para o campo"
+  },
+  {
+   "carta": "Hive of the Eye Tyrant",
+   "situacao": "entra com 2 outros terrenos",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Improvised Arsenal",
+   "situacao": "{4}{R}",
+   "espera": "ficha cópia do Equipamento"
+  }
+ ]
+}
