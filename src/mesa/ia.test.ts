@@ -44,6 +44,9 @@ describe('IA que joga (T21)', () => {
     } finally { M.log = log; }
     expect(ditos.length).toBeGreaterThan(0);
     for (const t of ditos) expect(t).toMatch(/^"[^"]+"(, igual ao básico| em vez de "[^"]+" \(a do básico\)):.*\d+,\d/);
-    if (process.env.VER_MOTIVOS) console.log([...new Set(ditos)].slice(0, 12).join('\n'));
+    // T21 ramp: o elfo de mana vale mais no campo que na mão (forcaIA conta as fontes de mana) e o passo à frente vai até
+    // o fim do turno para toda opção; antes saía '"Passar" em vez de "Conjurar Llanowar Elves"'
+    expect(ditos.filter(t => /^"Passar" em vez de "Conjurar/.test(t))).toEqual([]);
+    if (process.env.VER_MOTIVOS) require("node:fs").writeFileSync(process.env.VER_MOTIVOS, [...new Set(ditos)].slice(0, 12).join('\n'));
   }, 120000);
 });
