@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-173",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 173",
+ "casos": [
+  {
+   "carta": "Blue Mana Battery",
+   "situacao": "{T} tirando 2 marcadores",
+   "espera": "{U}{U}{U}"
+  },
+  {
+   "carta": "Spatial Anomaly",
+   "situacao": "{4}{R},{T}, sacrificar",
+   "espera": "2 de dano em criatura e New Planet virado"
+  },
+  {
+   "carta": "Horn of Ramos",
+   "situacao": "sacrificar",
+   "espera": "{G}"
+  },
+  {
+   "carta": "Weatherseed Totem",
+   "situacao": "morre como criatura",
+   "espera": "volta à mão"
+  },
+  {
+   "carta": "Dyfed, the Guiding Hand",
+   "situacao": "+1",
+   "espera": "duas fichas Powerstone viradas"
+  }
+ ]
+}
