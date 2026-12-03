@@ -104,7 +104,8 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   const s: Sessao = { e, n, nomes, idx, lacs, humanos, daVez: humanos.length ? humanos[0] : -1, log: [], quadros: [], piDe: new Map(),
     rodada: 0, ultAtivo: -1, ultTurno: -1, resolvendo: 0 };
   const narrador = criarNarrador(s), perguntas = criarPerguntas(s, hu, narrador.foto);
-  const agente = M.agenteBasico();
+  // T21: cfg.agentes[j] = 'basico' | 'ia' por lugar (padrão: básico, o mesmo de antes; a base dos 4 decks não muda)
+  const agentes = Ds.map((_, j) => M.agenteDe((cfg.agentes || [])[j]));
   let venc = -1, fimTipo = 'mesa';
 
   // ---------- laço ----------
@@ -145,7 +146,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       M.avancar(e); nota();
       while (e.perg && !e.fim) {
         if (s.rodada > TMAX) break;
-        M.responder(e, agente(e, e.perg)); nota();
+        M.responder(e, agentes[e.perg.j](e, e.perg)); nota();
       }
     } finally { M.ouvir(e, null); }
     if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
@@ -171,7 +172,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
           k = perguntas.humano(p);
           // T09: a análise da partida clona o estado aqui (antes da resposta); n = a resposta da tela que decidiu (-1 = automática)
           if (cfg.aoHumano) cfg.aoHumano(e, p, k, perguntas.usadas() > antes ? antes : -1, { rodada: s.rodada, ultAtivo: s.ultAtivo, ultTurno: s.ultTurno });
-        } else k = agente(e, p);
+        } else k = agentes[p.j](e, p);
         M.responder(e, k);
       }
       narrador.despeja();
