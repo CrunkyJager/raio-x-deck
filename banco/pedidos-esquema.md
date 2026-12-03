@@ -618,6 +618,7 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 172: contagem 'oponentes que você atacou neste turno' para mana (Battlefront, The Beacon of Kahless)
 - T65 lote 171: ficha com 'sacrifique outra criatura; se não puder, 7 de dano' (Lord of the Pit, Thomil −5); gatilho 'ataca junto com outra ficha' (Valor's Reach Tag Team); pôr cartas da mão no campo viradas para baixo como 5/5 (Tezzeret, Cruel Machinist −7)
 - T65 lote 170: revelar o topo e comprar se for terreno ou dupla face (Invasion of Pyrulea); conceder kw a 'permanentes transformadas' (Gargantuan Slabhorn); pular o próximo turno (Chronatog Totem); ganhar controle de todas as criaturas até o fim do turno (Rowan −9); sair de fase até o fim do seu próximo turno (Teferi, Timeless Voyager −8)
 - T65 lote 169: dano de combate como se não bloqueada (Garruk, Savage Herald −7); conceder habilidade ativada de ganhar controle a um subtipo (Sorin, Vampire Lord −8); 'pode escolher não desvirar' (Icatian Store)

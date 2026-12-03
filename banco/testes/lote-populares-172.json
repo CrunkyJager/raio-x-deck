@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-172",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 172",
+ "casos": [
+  {
+   "carta": "Gaseous Anomaly",
+   "situacao": "{5}{U},{T}, sacrificar",
+   "espera": "compra 2 e cria New Planet virado"
+  },
+  {
+   "carta": "Artificial Anomaly",
+   "situacao": "{3}{B},{T}, sacrificar",
+   "espera": "cada oponente perde 2, você ganha 2"
+  },
+  {
+   "carta": "Timberland Ruins",
+   "situacao": "{T}, sacrificar",
+   "espera": "uma mana de qualquer cor"
+  },
+  {
+   "carta": "Basri, Devoted Paladin",
+   "situacao": "−6",
+   "espera": "suas criaturas +2/+2 e voar"
+  },
+  {
+   "carta": "Mu Yanling, Celestial Wind",
+   "situacao": "−3",
+   "espera": "devolve até duas criaturas à mão"
+  }
+ ]
+}
