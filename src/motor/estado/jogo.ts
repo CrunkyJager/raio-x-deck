@@ -3,7 +3,7 @@ import { M, type Atacante, type CtrlEf, type Ctx, type Dado, type Estado, type E
 import type { PalavraChave, Quantidade, Ref } from '../nucleo';
 import { afeta, estTipoFiltro } from './base';
 import { camadas, indice, presoA } from './dados';
-import { EQ_K, TERRA_BASICA, equipMais, equipMuda, semEquip } from './estaticas';
+import { EQ_K, TERRA_BASICA, equipMais, equipMuda, ptBaseOk, semEquip } from './estaticas';
 
 // descartar (CR 701.9): o único caminho do descarte (efeito, custo, limpeza). Cada carta dispara 'descarta' {id, j, ts}
 // e o lote todo 'descartaGrupo' {j, n, ids} (gatilho com grupo: "uma ou mais cartas", Marauding Mako).
@@ -149,7 +149,7 @@ export const equiparDe = (kw: PalavraChave) => {
 const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores', 'tiraKw', 'tiraTudo']);   // tiraTudo: "perdem todas as habilidades" (Poppet Factory, 613.1f; lido no M.dadoDe)   // tiraKw: "e perde voar" (Colossus Hammer, 613.1f)
 const TIPOS_CARTA = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle']);
 // tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Dryad): M.estTipoFiltroOk, também no M.dadoDe
-M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se'].includes(k))
+M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se', 'pBase', 'rBase'].includes(k)) && ptBaseOk(s)
   && (s.tiraTipo === undefined || (Array.isArray(s.tiraTipo) && s.tiraTipo.every((t: string) => TIPOS_CARTA.has(t))))
   && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && (s.sub || []).every((x: unknown) => typeof x === 'string') && (!s.se || M.seOk(s.se));
 // contagens da estática (sem evento/alvo): M.contaOk(c, 'est') em contagem.ts — antes CONTA_EST + PROP_EST
@@ -178,9 +178,10 @@ M.estTipoFiltroOk = (s: Estatica) => !!s && s.modo === 'continuo' && !!s.afeta &
   && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t))
   && !(s.sub || []).includes('escolhido') && (!s.se || M.seOk(s.se));
 const SEM_TIPO = new WeakMap<object, any>();
-const semTipo = (s: Estatica) => { let r = SEM_TIPO.get(s); if (!r) { const { tipo, sub, trocaSub, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };
+const semTipo = (s: Estatica) => { let r = SEM_TIPO.get(s);
+  if (!r) { const { tipo, sub, trocaSub, pBase, rBase, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };
 const soTipo = (s: Estatica) => {
-  const r: any = { modo: s.modo, afeta: s.afeta }; for (const k of ['tipo', 'sub', 'se']) if (s[k] !== undefined) r[k] = s[k]; return r; };
+  const r: any = { modo: s.modo, afeta: s.afeta }; for (const k of ['tipo', 'sub', 'se', 'pBase', 'rBase']) if (s[k] !== undefined) r[k] = s[k]; return r; };
 M.estContOk = s => M.estTipoOk(s) || M.estTipoFiltroOk(s) || (!!s && estTipoFiltro(s) && estAnimFiltroOk(s))
   || (!!s && s.afeta === 'este' && !!(s.tipo || s.sub) && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || s.habil !== undefined) && M.estTipoOk(soTipo(s)) && contOk(semTipo(s))) || (!!s && s.afeta === 'equipada' && equipMuda(s)
   ? M.estTipoEquipOk(s) && (!equipMais(s) || contOk(semEquip(s)))

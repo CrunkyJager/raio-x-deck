@@ -2,7 +2,7 @@
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Estatica, type Subst, type Gatilho, type Quantidade, type PalavraChave,
   type Atacante, type Combate } from '../nucleo';
-import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
+import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, REGRA_MOD, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
 
 Object.assign(H, {
@@ -18,11 +18,11 @@ Object.assign(H, {
     campos: ['p', 'r', 'kw', 'dura', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor', 'habilDe'],
     qtd: q => q === undefined,
     ok: f => f.habilDe !== undefined ? habilDeOk(f) : naoPerdeGanho(f) ? f.em !== undefined && Object.keys(f).every(k => ['op', 'em', 'dura', 'est'].includes(k))
-      : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : (f.dura === 'enquantoNoCampo' && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || (f.dura === 'enquantoNoCampo' && f.est.every((s: Estatica) => EST_REGRA.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
+      : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : (f.dura === 'enquantoNoCampo' && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || ((f.dura === 'enquantoNoCampo' || f.dura === 'proximoTurnoSeu') && f.est.every((s: Estatica) => REGRA_MOD.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
       && (f.gat === undefined || (Array.isArray(f.gat) && f.gat.every(g => M.gatOk(g))))   // "ganha 'quando morrer, …'" até o fim do turno (Demonic Gifts)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw)
       && (f.est || []).every((s: Estatica) => s.afeta === 'este' && (s.modo === 'deveBloquear' ? Object.keys(s).every(k => ['modo', 'afeta', 'atacante', 'voceEscolhe'].includes(k)) && (s.atacante === undefined || s.atacante === 'doEvento')
-        : EST_REGRA.includes(s.modo) && Object.keys(s).every(k => ['modo', 'afeta'].includes(k))))),
+        : REGRA_MOD.includes(s.modo) && Object.keys(s).every(k => ['modo', 'afeta'].includes(k))))),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       if (f.habilDe !== undefined) {   // "gains all activated abilities of target creature until end of turn" (Quicksilver Elemental): as que o alvo tem agora
         const ia = f.habilDe.alvo, a = (ctx.alvos[ia] || [])[0], T = a && !(ctx.ilegal && ctx.ilegal[ia + ':0']) ? e.objs[a.o] : null, F = e.objs[ctx.este];
@@ -62,9 +62,9 @@ Object.assign(H, {
         : q && q.mult < 0 && !q.soma ? -qtdDe(e, { ...q, mult: -q.mult }, ctx) : qtdDe(e, q, ctx), p = n(f.p), r = n(f.r);
       const ev = ctx.ev, at = ev && e.objs[ev.id];
       if ((f.gat || []).length) { for (const o of os) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.gat] }; e.vCamada = (e.vCamada || 0) + 1; }   // sai na limpeza (514.2) ou ao mudar de zona
-      const regra = (f.est || []).filter((s: Estatica) => EST_REGRA.includes(s.modo));   // "não pode ser bloqueada até o fim do turno": e.efTemp com os objetos presos (611.2c)
+      const regra = (f.est || []).filter((s: Estatica) => REGRA_MOD.includes(s.modo));   // "não pode ser bloqueada até o fim do turno": e.efTemp com os objetos presos (611.2c)
       const F0 = e.objs[ctx.este], enq = f.dura === 'enquantoNoCampo' ? (F0 && F0.zona === 'campo' ? { id: F0.id, ts: F0.ts } : null) : undefined;   // There and Back Again
-      if (regra.length && enq !== null) (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: regra.map((s: Estatica) => ({ modo: s.modo })), este: null, ids: os.map(o => ({ id: o.id, ts: o.ts })), fim: enq ? 'nunca' : 'turno', ...(enq ? { enq } : {}), ts: ++e.ts });
+      if (regra.length && enq !== null) (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: regra.map((s: Estatica) => ({ modo: s.modo })), este: null, ids: os.map(o => ({ id: o.id, ts: o.ts })), fim: enq ? 'nunca' : f.dura === 'proximoTurnoSeu' ? ctx.voce : 'turno', ...(enq ? { enq } : {}), ts: ++e.ts });
       const est = (f.est || []).filter((s: Estatica) => s.modo === 'deveBloquear').map((s: Estatica) => ({ modo: s.modo, atk: s.atacante === 'doEvento' ? (at && at.zona === 'campo' ? { id: at.id, ts: at.ts } : { id: -1, ts: -1 }) : null, ...(s.voceEscolhe ? { escolhe: ctx.voce } : {}) }));
       if (f.p === undefined && f.r === undefined && !(f.kw || []).length && !est.length) return;
       (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p, r, kw: (f.kw || []).map((k: PalavraChave) => k.de === 'escolhido' && ctx.escolha && ctx.escolha.cor ? { ...k, de: ctx.escolha.cor } : k.de === 'coresDoAnterior' ? { ...k, de: coresDoAnterior(e, ctx) } : k).filter((k: PalavraChave) => k.de !== ''), ...(est.length ? { est } : {}), ...(f.dura !== 'fimDoTurno' ? { sempre: true } : {}), ...(f.dura === 'proximoTurnoSeu' ? { ate: ctx.voce } : {}), ts: ++e.ts });   // sempre/enquantoNoCampo: preso ao objeto (ts); até o seu próximo turno: sai no desvirar (masmorras.ts)

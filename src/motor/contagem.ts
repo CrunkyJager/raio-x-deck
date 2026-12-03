@@ -6,7 +6,7 @@
 //   o     = O QUE se lê: 'quantos' | 'poder' | 'resist' | 'vm' | 'cores' | 'marcadores' (marc = tipo) | 'vida' | 'mao'
 //           | 'grimorio' | 'devocao' (cores) | 'magias' | 'descartes' | 'ataques' | 'atacantes' | 'atacantesEmVoce' | 'dano'
 //           | 'tipos' (junta 'diferentes': delirium) | 'resolucoesDestaHab' (de 'turno': Omnath) | 'poderAcimaDeste' (de {alvo:N}) …
-//   junta = como junta vários: 'soma' | 'maior' | 'diferentes' | 'maiorPorDono' (sem junta = quantos / o valor do único)
+//   junta = como junta vários: 'soma' | 'maior' (resist: Abzan Monument) | 'diferentes' | 'maiorPorDono' (sem junta = quantos / o valor do único)
 // Nomes velhos entram por traduzQtd() (o cartas-rx.js de reserva, até a T45); o banco próprio é escrito no novo (o esquema recusa o velho).
 import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Estado, type Evento, type Obj, type Quantidade, type Ref } from './nucleo';
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
@@ -89,14 +89,14 @@ M.contar = (e, c, ctx: any = {}) => {
     if (o === 'quantos') return os.length;
     if (o === 'tipos') return new Set(os.flatMap(x => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_CARTA.has(t)))).size;   // delirium (CR 700.x: tipos de card)
     if (o === 'nome') return new Set(os.map(x => M.dadoDe(e, x).n || x.n)).size;
-    if (o === 'resist') return c.junta === 'maior' ? os.reduce((m, x) => Math.max(m, M.resistencia(e, x)), 0) : os.reduce((s, x) => s + Math.max(0, M.resistencia(e, x)), 0);   // maior: "greatest toughness among creatures you control" (Abzan Monument, Huatli)
+    if (o === 'resist') return os.reduce((m, x) => c.junta === 'maior' ? Math.max(m, M.resistencia(e, x)) : m + Math.max(0, M.resistencia(e, x)), 0);
     if (o === 'cores') return new Set(os.flatMap(x => (M.dadoDe(e, x).cores || '').replace(/[^WUBRG]/g, '').split('')).filter(Boolean)).size;
     if (o === 'vm') return c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
   if (temAlvo(c)) {
     const i = c.de.alvo;
-    if (o === 'vida' || o === 'grimorio' || o === 'mao') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas[o].length; }   // mao: "damage equal to the number of cards in that player's hand" (Tibalt, the Fiend-Blooded)
+    if (o === 'vida' || o === 'grimorio' || o === 'mao') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas[o as 'mao' | 'grimorio'].length; }   // mao: "damage equal to the number of cards in that player's hand" (Tibalt, the Fiend-Blooded)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;

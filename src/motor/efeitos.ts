@@ -357,7 +357,7 @@ export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos
 // "ganha 'você não pode perder o jogo e seus oponentes não podem vencer'" para sempre (lido por M.naoPerde em estado.ts)
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
-export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];
+export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
 // "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
 export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {

@@ -9639,6 +9639,23 @@ caso('120.3', 'Tibalt, the Fiend-Blooded −4: dano ao jogador alvo igual ao nú
   M.executar(e, M.carta('Tibalt, the Fiend-Blooded').atv[1].fx[0], { ...ctxT(), este: objN(e, 0, 'Tibalt, the Fiend-Blooded').id, alvos: [[{ jog: 1 }]], defAlvos: [{ f: 'jogador' }] }, null);
   igual(e.jogs[1].vida, v - 3, 'três cartas na mão do jogador 1 (a do jogador 0 não conta)');
 });
+caso('611.2b', 'Grand Master of Flowers +1: a criatura alvo não ataca nem bloqueia ATÉ O SEU PRÓXIMO TURNO (modificar com est e dura proximoTurnoSeu)', () => {
+  const e = cena({ campo: [[0, 'Grand Master of Flowers'], [1, 'Grizzly Bears']] }); const g = objN(e, 1, 'Grizzly Bears');
+  ok(M.fxSuportado(M.carta('Grand Master of Flowers').atv[0].fx), 'o motor joga o +1');
+  M.executar(e, M.carta('Grand Master of Flowers').atv[0].fx[0], ctxT(0, { este: objN(e, 0, 'Grand Master of Flowers').id, alvos: [[{ o: g.id, ts: g.ts }]] }), null);
+  igual([M.podeAtacarObj(e, g, 1), M.podeBloquear(e, g, 1)], [false, false], 'presa');
+  M.fimProxTurno(e, 1);
+  igual([M.podeAtacarObj(e, g, 1), M.podeBloquear(e, g, 1)], [false, false], 'o turno do oponente não solta');
+  M.fimProxTurno(e, 0);
+  igual([M.podeAtacarObj(e, g, 1), M.podeBloquear(e, g, 1)], [true, true], 'no seu próximo turno, solta');
+});
+caso('613.4b', 'Grand Master of Flowers: com 7+ de lealdade é Dragão Deus criatura 7/7 com voar e indestrutível (est continuo tipo+sub+pBase+rBase)', () => {
+  const e = cena({ campo: [[0, 'Grand Master of Flowers']] }); const g = objN(e, 0, 'Grand Master of Flowers');
+  g.marc.loyalty = 3; e.vCamada = (e.vCamada || 0) + 1;
+  ok(!M.temTipo(e, g, 'Creature'), 'com 3 não é criatura');
+  g.marc.loyalty = 7; e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.temTipo(e, g, 'Creature'), M.dadoDe(e, g).sub.includes('Dragon'), pr(e, g), M.kwDe(e, g).some((x: PalavraChave) => x.k === 'voar')], [true, true, [7, 7], true]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
