@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-159",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 159",
+ "casos": [
+  {
+   "carta": "Rope",
+   "situacao": "{2}, sacrificar",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Nissa Revane",
+   "situacao": "+1 (segunda) com 3 Elfos",
+   "espera": "ganha 6"
+  },
+  {
+   "carta": "Ajani, Inspiring Leader",
+   "situacao": "−3",
+   "espera": "exila criatura alvo; o controlador ganha 2"
+  },
+  {
+   "carta": "Mardu Monument",
+   "situacao": "entra",
+   "espera": "busca Mountain, Plains ou Swamp básico para a mão"
+  },
+  {
+   "carta": "Teetering Peaks",
+   "situacao": "entra",
+   "espera": "criatura alvo +2/+0"
+  },
+  {
+   "carta": "Fogwell's Gym",
+   "situacao": "{2}{R},{T},descarta",
+   "espera": "compra 1"
+  }
+ ]
+}
