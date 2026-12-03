@@ -59,6 +59,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `ia/agente.ts` | T21: a IA que joga (`M.agenteIA`, `M.agenteDe(nome)`); a arena escolhe por lugar com `cfg.agentes` (padrão: básico). Régua: `ferramentas/ia-regua.mjs` | — |
 | `ia/avaliar.ts`, `ia/valor.ts` | nota da posição (T09: `forca`/`avaliar`; T21: `forcaIA`/`avaliarIA` somam o valor Raio-X das cartas, lido de `perfilBanco`, com os pesos de PESO_K) | — |
 | `ia/politica.ts` | T21: política barata, um passo à frente (`decidirAcao`: clona, responde cada opção, o básico joga até a vez voltar, `avaliarIA` dá a nota, troca só com ganho > MARGEM; `decidirAlvo`: mira o objeto de oponente que mais pesa) | — |
+| `ia/montecarlo.ts` | T21 pedaço 4: Monte Carlo nas decisões grandes (`ehGrande`: conjurar carta de valor ≥3; `determinizar` sorteia a mão oculta, movido da Mesa; `escolherMC`: 2 mundos pareados, o básico rola até o fim do turno do próximo jogador; `clonarLeve`). Entra só quando as 2 melhores notas ficam a menos de PERTO, 1 vez por turno (com 3 mundos e 2 vezes: ×3,6 no tempo e o mesmo Δ) | — |
 
 ## Portas únicas (um só caminho para cada mudança de estado)
 - **Marcadores** em permanente: `M.porMarcadores`. Em jogador: `M.marcadorJogador`. Assim, Doubling Season, Hardened Scales e Darksteel Angel valem para qualquer carta.

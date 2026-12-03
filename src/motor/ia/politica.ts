@@ -4,6 +4,8 @@
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
 import { valorCarta } from './valor';
+import { clonarLeve, ehGrande, escolherMC, MAX_MC_TURNO, PERTO } from './montecarlo';
+export { clonarLeve };
 
 type Agente = (e: Estado, p: Pergunta) => number;
 /** quanto (na nota de 0 a 1) a opção precisa ganhar da do básico para trocar: abaixo disso é ruído da nota */
@@ -13,12 +15,6 @@ export const MAX_OPS = 8, MAX_PASSOS = 400;
 /** ativações da mesma carta no turno que a IA ainda escolhe por conta própria (sem isso, uma habilidade que sempre
  *  "melhora" a nota vira laço sem fim; o básico tem o freio dele, 30, em agentes.ts) */
 export const MAX_ATV = 10;
-
-/** cópia para olhar à frente: sem o registro de lances e sem ouvinte (o ouvinte fica no WeakMap do original) */
-export function clonarLeve(e: Estado): Estado {
-  const log = e.log; e.log = [];
-  try { const c = M.clonar(e); c.cfg = { ...c.cfg, log: false }; return c; } finally { e.log = log; }
-}
 
 /** responde k num clone e joga com o básico até a vez voltar a j com a pilha vazia, ou o turno/passo mudar */
 export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente): number {
@@ -34,8 +30,12 @@ export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente):
   return avaliarIA(c, p.j);
 }
 
-/** ação no próprio turno, na fase principal, com mais de uma opção de verdade */
-export function decidirAcao(e: Estado, p: Pergunta, basico: Agente): number {
+/** quantas decisões já foram ao Monte Carlo no turno t (uma por agente: fica na closure de agente.ts) */
+export type MemoMC = { t: number; n: number };
+
+/** ação no próprio turno, na fase principal, com mais de uma opção de verdade. Passo à frente em cada opção; se as duas
+ *  melhores ficam a menos de PERTO e a decisão é grande (montecarlo.ts), o Monte Carlo desempata (até MAX_MC_TURNO) */
+export function decidirAcao(e: Estado, p: Pergunta, basico: Agente, memo?: MemoMC): number {
   const kb = basico(e, p);
   if (e.turno.ativo !== p.j || !/^principal/.test(e.turno.passo) || e.pilha.length) return kb;
   const atvs = e.turno.atvs || {};
@@ -43,10 +43,14 @@ export function decidirAcao(e: Estado, p: Pergunta, basico: Agente): number {
     && !(op.a === 'ativar' && (atvs[p.j + ':' + e.objs[op.id]?.n] || 0) >= MAX_ATV));
   if (cands.length < 2) return kb;
   const lista = [kb, ...cands.map(x => x.i).filter((i: number) => i !== kb)].slice(0, MAX_OPS);
-  const nb = olharAFrente(e, p, kb, basico);
-  let melhor = kb, mv = nb + MARGEM;
-  for (const i of lista) { if (i === kb) continue; const v = olharAFrente(e, p, i, basico); if (v > mv) { mv = v; melhor = i; } }
-  return melhor;
+  const notas = lista.map(i => olharAFrente(e, p, i, basico) + (i === kb ? MARGEM : 0));
+  const ord = lista.map((k, x) => ({ k, v: notas[x] })).sort((a, b) => b.v - a.v);
+  if (memo && ord.length >= 2 && isFinite(ord[1].v) && ord[0].v - ord[1].v < PERTO) {
+    if (memo.t !== e.turno.n) { memo.t = e.turno.n; memo.n = 0; }
+    const ks = [...new Set([ord[0].k, ord[1].k, kb])];
+    if (memo.n < MAX_MC_TURNO && ehGrande(e, p, ks)) { memo.n++; return escolherMC(e, p, ks, kb, basico, MARGEM); }
+  }
+  return ord[0].k;
 }
 
 /** quanto um objeto pesa na força do dono (a mesma conta de forcaIA, só dele) */
