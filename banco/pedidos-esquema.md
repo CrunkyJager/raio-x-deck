@@ -618,6 +618,9 @@ Fica em `falta` (1): Strong Back "Aura spells you cast that target enchanted cre
 | Invasion of Ikoria | Cerco (Siege): oponente protege, derrotada → exilar e conjurar transformada; Zilortha "as though it weren't blocked" | MOTOR: batalha Siege; est `danoComoNaoBloqueada` | |
 | Caduceus, Staff of Hermes | "Prevent all damage that would be dealt to this creature" concedido com condição | est continuo com subst concedida (prevenir) | |
 
+- T65 lote 164: ESQUEMA: **desencadeada reflexa** "when you do" com alvo próprio (Novel Nunchaku).
+- T65 lote 163: ESQUEMA: **qualquer grimório** na condição (Shelldock Isle), **rolar dado** (Bag of Tricks), **mana por marcadores removidos** (Bottomless Vault), **prevenir dano a si** no turno (Gideon, Martial Paragon).
+- T65 lote 162: MOTOR: **resist junta maior** (Abzan Monument: resistência da ficha = maior resistência entre suas criaturas). ESQUEMA: **Cerco** (Invasion of Belenon), **Beam me up** (Federation Resupply).
 - T65 lote 161: ESQUEMA: **alvos todos do mesmo cemitério** (Pestilent Cauldron), **mágica que se exila ao resolver** (Restorative Burst), **recrutar** (Great Gilded Boat: ficha se o descartado não for terreno).
 - T65 lote 160: MOTOR: **`conta de este o coresPagas` como qtd** (Together as One, Painful Truths). ESQUEMA: **marcador de escudo ao usar mentor** (Aegis of the Legion), **'perde o jogo' dado às criaturas** (Vraska −10).
 - T65 lote 159: ESQUEMA: **animar dando habilidade ativada** (Spawning Pool: '{B}: Regenerate this creature' até o fim do turno).

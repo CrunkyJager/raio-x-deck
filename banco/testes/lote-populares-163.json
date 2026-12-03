@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-populares-163",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 163",
+ "casos": [
+  {
+   "carta": "Worzel, the Protector",
+   "situacao": "−8",
+   "espera": "dez fichas Scryb Sprites 1/1 voadoras"
+  },
+  {
+   "carta": "Abzan Banner",
+   "situacao": "{W}{B}{G},{T},sacrificar",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Invasion of Eldraine",
+   "situacao": "entra",
+   "espera": "oponente alvo descarta 2"
+  },
+  {
+   "carta": "Gideon, Martial Paragon",
+   "situacao": "+2",
+   "espera": "desvira suas criaturas, +1/+1"
+  },
+  {
+   "carta": "U.S.S. Discovery, at Black Alert",
+   "situacao": "entra",
+   "espera": "descobrir 5"
+  },
+  {
+   "carta": "U.S.S. Enterprise-A, Free Spirit",
+   "situacao": "entra",
+   "espera": "três fichas Officer 1/1"
+  }
+ ]
+}

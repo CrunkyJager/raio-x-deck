@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-populares-162",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 162",
+ "casos": [
+  {
+   "carta": "Vulshok Factory",
+   "situacao": "3 marcadores, {2}{R},{T},sacrificar",
+   "espera": "Golem 3/3 com pressa"
+  },
+  {
+   "carta": "Stolen Stark Tech",
+   "situacao": "entra",
+   "espera": "anexa a criatura sua, indestrutível até o fim do turno"
+  },
+  {
+   "carta": "Abzan Monument",
+   "situacao": "maior resistência 5, ativa",
+   "espera": "Spirit 5/5"
+  },
+  {
+   "carta": "Genesis Device",
+   "situacao": "entra",
+   "espera": "terreno básico virado no campo"
+  },
+  {
+   "carta": "Maturation Chamber",
+   "situacao": "3 marcadores, {4},{T}",
+   "espera": "3 fichas Borg 1/1"
+  },
+  {
+   "carta": "Zagoth Crystal",
+   "situacao": "{T}",
+   "espera": "{B}, {G} ou {U}"
+  },
+  {
+   "carta": "Federation Resupply",
+   "situacao": "conjura",
+   "espera": "busca Aura, Equipamento ou Nave para a mão"
+  }
+ ]
+}

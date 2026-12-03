@@ -1,0 +1,1 @@
+{"v":2,"n":"Zagoth Crystal","id":"87edb566-8929-4961-9c03-d3657a8c6feb","oracleHash":"f8e882fc","custo":{"g":3},"vm":3,"ci":"UBG","cores":"","tipos":["Artifact"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B","G","U"],"qtd":1}]}],"kw":[{"k":"ciclar","custo":{"g":2}}],"rev":{"por":"adepto-populares","em":"2026-12-03","teste":"lote-populares-162.json"}}
