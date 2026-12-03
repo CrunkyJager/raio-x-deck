@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-146",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 146",
+ "casos": [
+  {
+   "carta": "Boros Cluestone",
+   "situacao": "{R}{W}, {T}, sacrificar",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Garruk, Curse Breaker",
+   "situacao": "entra criatura sua de poder 4",
+   "espera": "compra 1"
+  },
+  {
+   "carta": "Jace, Arcane Strategist",
+   "situacao": "segunda compra do turno",
+   "espera": "+1/+1 em criatura sua alvo"
+  },
+  {
+   "carta": "Jace, Arcane Strategist",
+   "situacao": "−7",
+   "espera": "suas criaturas não podem ser bloqueadas"
+  },
+  {
+   "carta": "Mind into Matter",
+   "situacao": "X=3",
+   "espera": "compra 3 e pode pôr permanente de VM ≤ 3 virado"
+  },
+  {
+   "carta": "Tibalt, Rakish Instigator",
+   "situacao": "oponente ganharia vida",
+   "espera": "não ganha"
+  },
+  {
+   "carta": "Gideon Jura",
+   "situacao": "−2",
+   "espera": "destrói criatura virada alvo"
+  },
+  {
+   "carta": "Rapturous Moment",
+   "situacao": "conjura",
+   "espera": "compra 3, descarta 2, {U}{U}{R}{R}{R}"
+  }
+ ]
+}
