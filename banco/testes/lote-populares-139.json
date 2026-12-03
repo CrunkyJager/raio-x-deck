@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-populares-139",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 139",
+ "casos": [
+  {
+   "carta": "Garruk, Caller of Beasts",
+   "situacao": "+1",
+   "espera": "revela 5, criaturas para a mão, resto no fundo"
+  },
+  {
+   "carta": "Gimli's Axe",
+   "situacao": "equipada lendária",
+   "espera": "+3/+0 e ameaça"
+  },
+  {
+   "carta": "Hearthhull, the Worldseed",
+   "situacao": "você sacrifica terreno",
+   "espera": "cada oponente perde 2"
+  },
+  {
+   "carta": "Warmaker Gunship",
+   "situacao": "entra com 4 artefatos",
+   "espera": "4 de dano na criatura do oponente"
+  },
+  {
+   "carta": "Lord Windgrace",
+   "situacao": "+2 descartando terreno",
+   "espera": "compra 2"
+  },
+  {
+   "carta": "Hawkeye's Bow",
+   "situacao": "equipada vira",
+   "espera": "1 de dano a cada oponente"
+  },
+  {
+   "carta": "Experimental Synthesizer",
+   "situacao": "entra",
+   "espera": "exila o topo e pode jogá-la neste turno"
+  },
+  {
+   "carta": "Meteoric Mace",
+   "situacao": "conjura",
+   "espera": "cascata"
+  },
+  {
+   "carta": "Junk Jet",
+   "situacao": "{3}, sacrificar outro artefato, equipada com poder 3",
+   "espera": "+3/+0 (dobra)"
+  }
+ ]
+}
