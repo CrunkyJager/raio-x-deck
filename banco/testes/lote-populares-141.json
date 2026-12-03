@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-141",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 141",
+ "casos": [
+  {
+   "carta": "Koth of the Hammer",
+   "situacao": "−2 com 5 Montanhas",
+   "espera": "{R}{R}{R}{R}{R}"
+  },
+  {
+   "carta": "Koth of the Hammer",
+   "situacao": "+1",
+   "espera": "desvira Montanha alvo e vira Elemental 4/4"
+  },
+  {
+   "carta": "Elbrus, the Binding Blade",
+   "situacao": "equipada causa dano de combate a jogador",
+   "espera": "transforma em Withengar Unbound 13/13"
+  },
+  {
+   "carta": "Geyadrone Dihada",
+   "situacao": "−7",
+   "espera": "ganha controle de todo permanente com marcador de corrupção"
+  },
+  {
+   "carta": "Ajani, Outland Chaperone",
+   "situacao": "−2",
+   "espera": "4 de dano em criatura virada alvo"
+  },
+  {
+   "carta": "Tainted Sigil",
+   "situacao": "jogadores perderam 9 no turno",
+   "espera": "ganha 9"
+  },
+  {
+   "carta": "Lorehold Charm",
+   "situacao": "modo 2",
+   "espera": "artefato/criatura de VM ≤ 2 do cemitério para o campo"
+  },
+  {
+   "carta": "Invasion of New Capenna",
+   "situacao": "entra e sacrifica",
+   "espera": "exila artefato/criatura alvo do oponente"
+  }
+ ]
+}
