@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-populares-131",
+ "por": "adepto-populares",
+ "em": "2026-12-02",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 131",
+ "casos": [
+  {
+   "carta": "Pumpkin Bombs",
+   "situacao": "{T}, descartar 2",
+   "espera": "compra 3, marcador de pavio, dano igual aos marcadores no oponente alvo"
+  },
+  {
+   "carta": "Blighted Steppe",
+   "situacao": "{3}{W}, {T}, sacrificar com 4 criaturas",
+   "espera": "ganha 8"
+  },
+  {
+   "carta": "Phoenix Down",
+   "situacao": "modo 1",
+   "espera": "criatura de VM ≤ 4 do cemitério volta virada"
+  },
+  {
+   "carta": "Sledge-Class Seedship",
+   "situacao": "ataca",
+   "espera": "pode pôr criatura da mão no campo"
+  },
+  {
+   "carta": "Neurok Stealthsuit",
+   "situacao": "{U}{U}",
+   "espera": "anexa a criatura sua alvo"
+  },
+  {
+   "carta": "Lashwrithe",
+   "situacao": "entra com 4 Pântanos",
+   "espera": "Germe 4/4 equipado"
+  },
+  {
+   "carta": "Sorin the Mirthless",
+   "situacao": "−7",
+   "espera": "13 de dano e ganha 13"
+  },
+  {
+   "carta": "Prismari Charm",
+   "situacao": "modo 2 com dois alvos",
+   "espera": "1 de dano em cada"
+  }
+ ]
+}
