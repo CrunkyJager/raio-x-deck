@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-populares-168",
+ "por": "adepto-populares",
+ "em": "2026-12-03",
+ "nota": "T65: cartas mais jogadas do EDHREC fora do banco, lote 168",
+ "casos": [
+  {
+   "carta": "Keldon Megaliths",
+   "situacao": "{1}{R},{T} sem cartas na mão",
+   "espera": "1 de dano em qualquer alvo"
+  },
+  {
+   "carta": "Eye of Ramos",
+   "situacao": "sacrificar",
+   "espera": "{U}"
+  },
+  {
+   "carta": "Rushwood Grove",
+   "situacao": "{T} com 2 marcadores",
+   "espera": "{G}{G}"
+  },
+  {
+   "carta": "Invasion of Lorwyn",
+   "situacao": "entra com 4 terrenos",
+   "espera": "destrói criatura não-Elfo de poder ≤4"
+  },
+  {
+   "carta": "Vivien, Nature's Avenger",
+   "situacao": "−1",
+   "espera": "revela até uma criatura e põe na mão"
+  }
+ ]
+}
