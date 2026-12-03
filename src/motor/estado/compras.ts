@@ -73,6 +73,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
   const plano = opc.plano !== undefined ? opc.plano : M.planoDragar(e, j, brutas, opc.ask);
   if (opc.antes) opc.antes();
   if (usou) J.primPasso = e.turno.n;
+  const feitas: number[] = [];   // as cartas compradas (comprar com revelar: Pact Weapon)
   for (let i = 0; i < brutas; i++) {
     const g = J.zonas.grimorio, dr = plano && plano[i] !== null && plano[i] !== undefined ? e.objs[plano[i]] : null;
     if (dr && dr.zona === 'cemiterio' && dr.dono === j && M.dragarDe(e, dr) > 0 && g.length >= M.dragarDe(e, dr)) {   // 702.52a/b
@@ -85,7 +86,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
     if (e.turno.passo !== 'mulligan' && compraEmVez(e, j)) continue;
     if (!g.length) { J.comprouVazio = true; continue; }
     const id = g[g.length - 1];
-    M.mover(e, id, 'mao');
+    M.mover(e, id, 'mao'); feitas.push(id);
     J.compT = { t: e.turno.n, n: (J.compT && J.compT.t === e.turno.n ? J.compT.n : 0) + 1 };
     // milagre (702.94a): a primeira compra do turno com milagre é revelada e o gatilho vai para a pilha; revelar é opcional,
     // mas não revelar só equivale a recusar a conjuração no gatilho (o "may cast" da resolução)
@@ -99,4 +100,6 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
     if (etapa) J.compEt = { t: e.turno.n, n: (J.compEt && J.compEt.t === e.turno.n ? J.compEt.n : 0) + 1 };
     if (M.evento) M.evento(e, { ev: 'compra', j, ...(etapa && J.compEt.n === 1 ? { primeiraEtapa: true } : {}) });
   }
+  if (opc.revelar && feitas.length) M.log(e, J.nome, 'revela', feitas.map(id => e.objs[id].n).join(', '));   // comprar com revelar (Pact Weapon)
+  return feitas;
 };

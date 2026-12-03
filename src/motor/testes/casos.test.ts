@@ -9719,6 +9719,91 @@ caso('310.11', 'Cerco: entra com a defesa em marcadores e um oponente protetor; 
   ok(a && a.face === 0, 'voltou transformada: Belenon War Anthem');
   igual(pr(e, objN(e, 0, 'Grizzly Bears')), [3, 3], 'o hino dá +1/+1');
 });
+// ---------- T65 motor: as 15 últimas cartas travadas (03/12 noite) ----------
+const askBas = (e: EstadoTeste) => (j: number, tipo: string, ops: Opcao[], c?: any) => ops[M.agenteBasico()(e, { j, tipo, ops, ctx: c } as Pergunta)];
+caso('701.13', 'Riverchurn Monument: o jogador alvo mói o número de cartas do PRÓPRIO cemitério (conta de {alvo} o cemiterio)', () => {
+  const e = cena(); const g = e.jogs[1].zonas.grimorio;
+  for (const id of g.slice(-3)) M.mover(e, id, 'cemiterio');
+  const n = g.length;
+  M.executar(e, M.carta('Riverchurn Monument').atv[1].fx[0], { ...ctxT(0), alvos: [[{ jog: 1 }]], defAlvos: [{ f: 'jogador' }] }, null);
+  igual([n - g.length, e.jogs[1].zonas.cemiterio.length], [3, 6], 'moeu 3 (o cemitério dele tinha 3)');
+});
+caso('701.13', 'Folio of Fancies: cada oponente mói o número de cartas da MÃO dele (repetirCada, conta de cada o mao)', () => {
+  const e = cena({ jogs: 3, mao: [[1, 'Grizzly Bears'], [1, 'Opt'], [2, 'Opt']] });
+  const n = e.jogs.map(J => J.zonas.grimorio.length);
+  M.executar(e, M.carta('Folio of Fancies').atv[1].fx[0], ctxT(0), null);
+  igual(e.jogs.map((J, i) => n[i] - J.zonas.grimorio.length), [0, 2, 1]);
+});
+caso('608.2h', 'Altar of the Wretched: compra o PODER da única sacrificada (conta de sacrificadas o poder, sem junta)', () => {
+  const e = cena({ campo: [[0, 'Altar of the Wretched'], [0, 'Hill Giant']] }); const h = objN(e, 0, 'Hill Giant');
+  const sac = [M.lkiDe(e, h)]; M.mover(e, h.id, 'cemiterio', { sac: true });
+  const m = e.jogs[0].zonas.mao.length;
+  M.executar(e, M.carta('Altar of the Wretched').gat[0].fx[1], ctxT(0, { este: objN(e, 0, 'Altar of the Wretched').id, sac, pagou: true }), null);
+  igual(e.jogs[0].zonas.mao.length - m, 3, 'Hill Giant 3/3');
+});
+caso('701.20', 'Pact Weapon: compra e REVELA; a equipada ganha +X/+X e você perde X, X = vm da comprada (comprar revelar → lembradas)', () => {
+  const e = cena({ campo: [[0, 'Pact Weapon'], [0, 'Grizzly Bears']], mao: [[0, 'Hill Giant']] }); const b = objN(e, 0, 'Grizzly Bears');
+  const hg = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Hill Giant')!; M.mover(e, hg, 'grimorio');
+  igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, 'Hill Giant', 'no topo');
+  const fx = M.carta('Pact Weapon').gat[0].fx; ok(M.fxSuportado(fx), 'o motor joga');
+  const v = e.jogs[0].vida, ctx = ctxT(0, { este: objN(e, 0, 'Pact Weapon').id, ev: { ev: 'ataca', id: b.id, ts: b.ts } });
+  for (const f of fx) M.executar(e, f, ctx, null);
+  igual([v - e.jogs[0].vida, pr(e, b)], [4, [6, 6]], 'Hill Giant vm 4');
+});
+caso('107.1', 'Chromatic Orrery: compra uma carta por COR entre as suas permanentes (conta de {f} o cores junta diferentes)', () => {
+  const e = cena({ campo: [[0, 'Chromatic Orrery'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Serra Angel'], [1, 'Wall of Omens']] });
+  const m = e.jogs[0].zonas.mao.length;
+  M.executar(e, M.carta('Chromatic Orrery').atv[1].fx[0], ctxT(0, { este: objN(e, 0, 'Chromatic Orrery').id }), null);
+  igual(e.jogs[0].zonas.mao.length - m, 3, 'verde, vermelho e branco (o azul do oponente não conta)');
+});
+caso('702.6', 'Bladehold War-Whip: equipar os OUTROS Equipamentos custa {1} a menos (reduzCusto deHabil soEquipar)', () => {
+  const e = cena({ campo: [[0, 'Blazing Sunsteel'], [0, 'Grizzly Bears']] }); const s = objN(e, 0, 'Blazing Sunsteel');
+  const eq = (o: Obj) => M.atvDe(e, o).find((a: Ativada) => a._equipar)!;
+  const antes = M.custoAtv(e, s, eq(s)).g;
+  e.por(0, 'Bladehold War-Whip'); e.vCamada = (e.vCamada || 0) + 1; const w = objN(e, 0, 'Bladehold War-Whip');
+  igual([M.custoAtv(e, s, eq(s)).g, M.custoAtv(e, w, eq(w)).g], [antes - 1, 3], 'a do próprio Whip não baixa');
+});
+caso('107.3', 'Expel the Interlopers: escolhe um número 0–10 e destrói as criaturas com poder ≥ ele (escolher numero, conta escolhido)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Serra Angel'], [1, 'Wall of Omens']] });
+  const ctx = ctxT(0);
+  for (const f of M.carta('Expel the Interlopers').fx) M.executar(e, f, ctx, askBas(e));
+  igual(ctx.escolha.n, 3, 'o agente escolhe o maior poder seu + 1');
+  igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Wall of Omens']);
+});
+caso('607.2a', 'Arcane Bombardment: exila ao acaso uma instantânea/feitiço do seu cemitério ligada a ele e conjura cópias das exiladas de graça', () => {
+  const e = cena({ campo: [[0, 'Arcane Bombardment']], mao: [[0, 'Divination']] }); const A = objN(e, 0, 'Arcane Bombardment');
+  const d = e.jogs[0].zonas.mao[0]; M.mover(e, d, 'cemiterio');
+  const fx = M.carta('Arcane Bombardment').gat[0].fx; ok(M.fxSuportado(fx), 'o motor joga');
+  const ctx = ctxT(0, { este: A.id });
+  M.executar(e, fx[0], ctx, null);
+  igual([e.objs[d].zona, e.objs[d].exPor && e.objs[d].exPor.id], ['exilio', A.id], 'exilada com o Bombardment');
+  const ops: string[] = [];
+  M.executar(e, fx[1], ctx, Object.assign((j: number, tipo: string, o: Opcao[]) => { ops.push(tipo); return o[0]; }, { etapa() {} }));
+  ok(ops.includes('jogar'), 'oferece conjurar a cópia');
+  igual(e.objs[d].zona, 'exilio', 'a carta fica no exílio (conjura a cópia)');
+  ok(e.pilha.some(id => e.objs[id].n === 'Divination' && e.objs[id].copia), 'a cópia está na pilha');
+});
+caso('608.2c', 'Electrodominance: pode conjurar de graça da mão uma mágica com vm ≤ X (jogar com f)', () => {
+  const e = cena({ mao: [[0, 'Hill Giant'], [0, 'Divination']] });
+  const ops: Opcao[][] = [];
+  M.executar(e, M.carta('Electrodominance').fx[1], ctxT(0, { x: 3 }), Object.assign((j: number, t: string, o: Opcao[]) => { ops.push(o); return o.find(x => x.a === 'nenhum')!; }, { etapa() {} }));
+  igual(ops[0].filter(o => o.a === 'jogar').map(o => e.objs[o.id!].n), ['Divination'], 'Hill Giant (vm 4) não');
+});
+caso('611.2a', 'Strength of Will: até o fim do turno, indestrutível e "quando sofre dano, põe esse tanto de +1/+1" (modificar gat)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const b = objN(e, 0, 'Grizzly Bears');
+  const f = M.carta('Strength of Will').fx[0]; ok(M.fxSuportado([f]), 'o motor joga');
+  M.executar(e, f, ctxT(0, { alvos: [[{ o: b.id, ts: b.ts }]] }), null);
+  ok(M.kwDe(e, b).some((x: PalavraChave) => x.k === 'indestrutivel'), 'indestrutível');
+  ok(M.gatDe(e, b).some((g: Gatilho) => g.ev === 'dano'), 'ganhou o gatilho de dano');
+});
+caso('118.12', 'Professor Onyx −8: CADA oponente decide se descarta; quem não descarta perde 3 (repetirCada com aMenosQue cadaAtual)', () => {
+  const e = cena({ jogs: 3, mao: [[1, 'Opt']] });
+  const fx = M.carta('Professor Onyx').atv[2].fx; igual(fx.length, 7); ok(M.fxSuportado(fx), 'o motor joga');
+  const v = e.jogs.map(J => J.vida);
+  M.executar(e, fx[0], ctxT(0), (j: number, t: string, o: Opcao[]) => o.find(x => x.a === 'pagar') || o[0]);
+  igual(e.jogs.map((J, i) => v[i] - J.vida), [0, 0, 3], 'o 1 descartou; o 2 não tinha carta');
+  igual(e.jogs[1].zonas.mao.length, 0);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
