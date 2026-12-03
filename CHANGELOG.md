@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.169.0 — 03/12/2026 · Mesa com visual novo (mistura Raio-X × Grimório Arena)
+Pedido do Felipe: a Mesa "Você joga" ficou azul-escura, no estilo da Grimório Arena do Edigar. Você embaixo, largo; oponentes em cima (1×1 = faixa larga; mesa de 4 = 3 faixas). Selo de vida redondo (azul você, vermelho oponente), contadores redondos de zona, barra de fases Mão/Início/P1/Combate/P2/Fim, letreiro "SEU TURNO" uma vez por turno, mão em leque com menu curto (Jogar terreno / Conjurar / Ver carta), escolha de carta em carrossel grande com ✓ dourado. Animações só CSS (desligadas com prefers-reduced-motion). Mantidos Registro, Reportar, tela cheia, Descartar partida salva, relógio de 5 s e pagamento à mão. Testes (BONESINGER): check 0, Vitest 965, Chrome 1×1 e mesa de 4 sem erro; motor não mudou.
+
 ## v0.168.0 — 03/12/2026 · Pagamento de mana à mão + conserto do reporte do Edigar
 Pedido do Felipe depois do 1º reporte real (Edigar: Dark Ritual virou também o Plague Myr). Na partida "Você joga", toda vez que gastar mana o jogador marca as fontes (clica marca/desmarca, ✓ dourado, "faltam N" / "sobra {C} na reserva"); Pagar só libera quando paga; Automático, Limpar e Cancelar. Causa do reporte: o plano de mana virava fonte que não fazia falta; agora enxuga o plano (vale para a IA e para os bots). O reporte também leva o registro da partida já encerrada. **Base nova aceita** (o conserto vale para todos): Stangg 200 5 = 10,5/35,5/18,0/36,0, turno 9,7, erros 0 (antes 9,0/40,5/16,5/34,0). Testes: Vitest 997/1 · lacunas 3649 · check 0 · 1ª tela 0,92 MB.
 
