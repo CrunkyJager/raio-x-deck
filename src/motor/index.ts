@@ -20,7 +20,6 @@ import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';
 import './fx/topo';
-import './fx/extra';   // motor-faltas lote 21+
 import './turno';
 import './combate';
 import './gatilhos';
@@ -29,6 +28,7 @@ import './agentes';
 import './ia/agente';   // T21
 import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
+import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';
 

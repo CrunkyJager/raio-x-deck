@@ -82,6 +82,33 @@ M.lembradasQue = (e: Estado, ctx: Ctx, f: any) =>
 M.lembradasOk = (o: string, j: string, c: any) =>
   (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))) && (!c.f || M.filtroOk(c.f));
 
+// ---- compra: est maxCompras {afeta 'cadaOponente', qtd} — "Each opponent can't draw more than one card each turn" (Narset, Parter of Veils) ----
+M.compraBarrada = (e: Estado, j: number) => {
+  const J = e.jogs[j], n = J.compT && J.compT.t === e.turno.n ? J.compT.n : 0;
+  if (!n || e.turno.passo === 'mulligan') return false;
+  return M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
+    return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'maxCompras' && s.afeta === 'cadaOponente' && n >= (s.qtd || 1)); });
+};
+
+// ---- mágicas conjuradas na partida, por nome (pilha.ts, ao conjurar) ----
+M.contaNome = (J: any, n: string) => { (J.nomesConj ||= {})[n] = (J.nomesConj[n] || 0) + 1; };
+/** palavra 'segundaDoNome': esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida (Approach of the Second Sun) */
+M.PALAVRA.segundaDoNome = (e: Estado, ctx: Ctx) => {
+  const o = e.objs[ctx.este], J = e.jogs[ctx.voce];
+  return !!o && o.zona === 'pilha' && !!o.pil && o.pil.de === 'mao' && !o.copia && ((J.nomesConj || {})[o.n] || 0) >= 2;
+};
+
+// ---- dano a cada jogador no turno (J.danoT): "if an opponent was dealt 7 or more damage this turn" (Spinerock Knoll) ----
+const evento0 = M.evento;
+M.evento = (e: Estado, ev: any, ...r: any[]) => {
+  if (ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0) {
+    const J = e.jogs[ev.jog], T = J.danoT; J.danoT = { t: e.turno.n, q: (T && T.t === e.turno.n ? T.q : 0) + ev.q };
+  }
+  return evento0(e, ev, ...r);
+};
+const danoNoTurno = (e: Estado, j: number) => { const T = e.jogs[j].danoT; return T && T.t === e.turno.n ? T.q : 0; };
+M.PALAVRA.oponenteFerido7 = (e: Estado, ctx: Ctx) => M.vivos(e).some((j: number) => j !== ctx.voce && danoNoTurno(e, j) >= 7);
+
 // ---- efeitos novos ----
 /** agente básico, pergunta 'pilha': ao separar, põe na mais leve; escolher a sacrificada (Liliana of the Veil): a mais leve;
  *  pega (Fact or Fiction): a mais pesada */

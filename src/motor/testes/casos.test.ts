@@ -10180,6 +10180,33 @@ caso('701.50a', 'Ledger Shredder (conspirar): compra, descarta; se descartou car
   };
   igual([roda('Lightning Bolt'), roda('Forest')], [1, 0]);
 });
+caso('104.2a', 'Approach of the Second Sun: vence se foi conjurada da mão e você já conjurou outra com esse nome na partida; Narset: oponente compra no máximo 1 por turno', () => {
+  const e = cena({ mao: [[0, 'Approach of the Second Sun']] });
+  const ap = e.jogs[0].zonas.mao[0]; M.mover(e, ap, 'pilha'); e.objs[ap].pil = { alvos: [], ctrl: 0, x: 0, de: 'mao' };
+  const ctx = ctxT(0, { este: ap }), sim = () => M.condicao(e, M.carta('Approach of the Second Sun').fx[0].se, ctx);
+  M.contaNome(e.jogs[0], 'Approach of the Second Sun'); const a1 = sim();
+  M.contaNome(e.jogs[0], 'Approach of the Second Sun'); const a2 = sim();
+  e.objs[ap].pil.de = 'cemiterio';
+  igual([a1, a2, sim()], [false, true, false], 'a 1ª não; a 2ª sim; não da mão, não');
+  const f = cena({ campo: [[0, 'Narset, Parter of Veils']] }), n = () => f.jogs[1].zonas.mao.length;
+  M.comprar(f, 1, 3); const op = n(); M.comprar(f, 0, 3);
+  igual([op, f.jogs[0].zonas.mao.length], [1, 3], 'o oponente compra 1 de 3; o dono da Narset compra as 3');
+});
+caso('120.3', 'Spinerock Knoll: a ativada só vale se um oponente levou 7+ de dano neste turno (somado, de qualquer fonte)', () => {
+  const e = cena({ campo: [[0, 'Spinerock Knoll']] });
+  const se = M.carta('Spinerock Knoll').atv[1].se, sk = objN(e, 0, 'Spinerock Knoll'), v = () => M.condicao(e, se, { voce: 0, este: sk.id });
+  const a = v(); M.evento(e, { ev: 'dano', fonte: sk.id, jog: 1, q: 4 }); const b = v(); M.evento(e, { ev: 'dano', fonte: sk.id, jog: 1, q: 3 }); const c = v();
+  M.evento(e, { ev: 'dano', fonte: sk.id, jog: 0, q: 9 }); e.turno.n++;
+  igual([a, b, c, v()], [false, false, true, false], '4 não; 4+3 sim; no turno seguinte zera; dano em você não conta');
+});
+caso('702.53a', 'Muddle the Mixture (transmutar): da mão, só como feitiço, paga {1}{U}{U} e descarta; busca uma carta de valor de mana 2', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island']], mao: [[0, 'Muddle the Mixture']] });
+  igual(M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar').length, 1, 'a da mão aparece');
+  e.turno.passo = 'combate'; const noCombate = M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar').length; e.turno.passo = 'principal1';
+  igual(noCombate, 0, 'só como feitiço');
+  const f = M.carta('Muddle the Mixture').atv[0].fx[0].f, dois = e.por(0, 'Counterspell', { zona: 'grimorio' }), tres = e.por(0, 'Hill Giant', { zona: 'grimorio' });
+  igual([M.bate(e, dois, { ...f, zona: 'grimorio' }, { voce: 0 }), M.bate(e, tres, { ...f, zona: 'grimorio' }, { voce: 0 })], [true, false]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
