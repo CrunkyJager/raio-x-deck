@@ -1,12 +1,12 @@
 {
- "_nota": "03/12/2026 mesa-pagar: o plano de mana não vira mais fonte que não faz falta (reporte C5apEoo2Iic0mEQ4ZXLV, Plague Myr no Dark Ritual); vale para a IA. Antes: 9.0|40.5|16.5|34.0 turno 9.7 (T18).",
+ "_nota": "03/12/2026 T21 pedaço 6: partida.mjs joga os 4 lugares com a IA nova (RAIOX_AGENTE=basico volta ao robô) + CAMPO_TETO 2000 (semente 5158). Antes (básico, mesa-pagar): 10.5|35.5|18.0|36.0 turno 9.7.",
  "testa": "161/161",
  "partida": {
   "Stangg": 10.5,
-  "Krenko": 35.5,
-  "Lathril": 18.0,
-  "Edgar Markov": 36.0,
-  "turno": 9.7
+  "Krenko": 33.0,
+  "Lathril": 21.0,
+  "Edgar Markov": 35.5,
+  "turno": 9.5
  },
  "gabarito": {
   "exato": 10,
