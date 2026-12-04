@@ -268,3 +268,14 @@ M.parteExc = (e: Estado, f: Efeito, o: Obj, v: number, fonte: any): number => {
   }
   return letal;
 };
+
+// ---- Omnath, Locus of Mana: a mana verde não esvazia (est manaFica, 106.4) e conta {de 'voce', o 'reserva', cores} ----
+/** quanta mana das cores (sem gastar) o jogador tem na reserva */
+M.naReserva = (J: any, cores: string): number => [...(cores || '')].reduce((s, k) => s + ((J.reserva || {})[k] || 0), 0);
+/** esvaziarReservas (mana.ts): r é o que fica; as cores de est manaFica (afeta 'voce') de uma permanente do jogador não saem */
+M.manaQueFica = (e: Estado, J: any, r: any) => {
+  const j = e.jogs.indexOf(J);
+  for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue;
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') for (const k of s.cores || '') r[k] = J.reserva[k]; }
+  return r;
+};
