@@ -190,7 +190,8 @@ async function testarTrocas() {
     if (iE < 0) { const rec = achar(s.inn); if (!rec) continue; D.M.push(modelo(rec)); iE = D.M.length - 1; }
     pares.push({ sai: iS, entra: iE, nomeS: s.out, nomeE: s.inn });
   }
-  const Ops = opsEscolhidos(), N = Math.max(500, +S.P.n);
+  // mínimo de 500 partidas para o resultado valer; o banco de 30 (banco_mesa.py) baixa com raiox:trocasMin (motor novo ~2,7 partidas/s no CI)
+  const Ops = opsEscolhidos(), N = Math.max(+(localStorage.getItem('raiox:trocasMin') ?? 500), +S.P.n);
   progr(0, 'Testando trocas');
   const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
   S.rtrocas = { r, N };

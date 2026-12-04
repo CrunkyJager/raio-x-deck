@@ -53,7 +53,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return o === 'poder' && j === 'soma' ? chaves(c, ['junta']) : o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc))
       : ['quantos', 'vida', 'dano', 'poder', 'resist', 'vm', 'cores', 'mao', 'jogadores', 'manaGasta'].includes(o) && chaves(c, []);   // poder+soma: o lote do "uma ou mais morrem" (Skullspore Nexus)
     case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && o === undefined;   // escolhido: o número do escolher 'numero' (Expel the Interlopers)
-    case 'sacrificadas': return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
+    case 'sacrificadas': return M.sacContaOk(c, chaves);   // fx/extra.ts
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
     case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'mao', 'grimorio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
@@ -201,7 +201,7 @@ M.contar = (e, c, ctx: any = {}) => {
       return Math.max(0, ...Object.values(n)) + todos;   // metamorfo é de todos os tipos (702.73a)
     }
     case 'viradas': return (ctx.vir || []).reduce((s: number, l: Ref & { poder: number }) => { const x = e.objs[l.id]; return s + Math.max(0, x && x.zona === 'campo' && x.ts === l.ts ? M.poder(e, x) : l.poder); }, 0);   // ainda no campo: o poder de agora; senão LKI (608.2h)
-    case 'sacrificadas': return M.sacDoCtx(e, ctx)   // LKI, 608.2h
+    case 'sacrificadas': return M.sacDoCtx(e, ctx).filter((l: any) => !c.f || M.bate(e, l, c.f, ctx))   // LKI, 608.2h
       .reduce((s: number, l: any) => s + (o === 'quantos' ? 1 : o === 'vm' ? l.vm || 0 : Math.max(0, l[o])), 0);
     case 'cada':
       if (['vida', 'mao', 'grimorio'].includes(o)) { const P = e.jogs[ctx.cadaAtual]; return !P ? 0 : o === 'vida' ? P.vida : P.zonas[o as 'mao'].length; }

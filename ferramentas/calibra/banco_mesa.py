@@ -16,7 +16,7 @@ def um(path):
         pg.on('pageerror', lambda e: erros.append(str(e)))
         try:
             pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("!!window.RAIOX", timeout=60000)
-            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0')" % N)
+            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0'); localStorage.setItem('raiox:trocasMin','0')" % N)
             pg.reload(); pg.wait_for_function("!!window.RAIOX", timeout=60000)
             pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()")
             # T49 (v0.80.0): as cartas vêm em pedaços por cor; o run() baixa as cores do deck e só então analisa
@@ -26,7 +26,7 @@ def um(path):
             if not sw: return path, {'sw': [], 'd': 0, 'se': 0, 'base': None, 'erros': erros}
             pg.evaluate("location.hash='#mesa'"); pg.wait_for_timeout(1500)
             pg.locator('#m-tro').click()
-            pg.wait_for_function("window.RAIOX_TESTE && window.RAIOX_TESTE.todas", timeout=1500000, polling=2000)
+            pg.wait_for_function("window.RAIOX_TESTE && window.RAIOX_TESTE.todas", timeout=3000000, polling=2000)
             T = pg.evaluate("(()=>{const T=window.RAIOX_TESTE;return {base:T.base, todas:T.todas, pares:T.pares.map(t=>[t.out,t.inn,t.d,t.se])}})()")
             return path, {'sw': sw, 'd': T['todas']['d'], 'se': T['todas']['se'], 'base': T['base'], 'pares': T['pares'], 'erros': erros}
         except Exception as e:

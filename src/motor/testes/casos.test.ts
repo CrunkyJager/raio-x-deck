@@ -10393,6 +10393,46 @@ caso('613.1f', 'Arcane Lighthouse: {1},{T}: as criaturas dos oponentes perdem an
   M.executar(e, M.carta('Arcane Lighthouse').atv[1].fx[0], { voce: 0, este: objN(e, 0, 'Arcane Lighthouse').id, alvos: [], ilegal: {}, lki: {} }, null);
   igual([M.temKw(e, m, 'antimagia'), M.temKw(e, b, 'manto'), M.temKw(e, h, 'manto')], [false, false, true], 'depois: só as do oponente perdem');
 });
+// ---- motor-faltas lote 31 ----
+caso('701.?', 'earthbend (Badgermole Cub, Ba Sing Se, Earthbender Ascension): o terreno alvo vira criatura 0/0 com pressa (ainda terreno) e N +1/+1; ao morrer ou ser exilado volta ao campo virado', () => {
+  ok(M.carta('Ba Sing Se').atv.every((a: Ativada) => M.fxSuportado(a.fx)), 'Ba Sing Se aceito');
+  for (const c of ['Badgermole Cub', 'Earthbender Ascension']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
+  const e = cena({ campo: [[0, 'Badgermole Cub'], [0, 'Forest'], [0, 'Mountain']], passo: 'principal2' });
+  const terra = (n: string) => objN(e, 0, n), dobra = (n: string, qtd: number) => {
+    const t = terra(n), cx = ctxT(0, { este: terra('Forest').id, alvos: [[{ o: t.id, ts: t.ts }]], defAlvos: [{}], lki: { alvos: [[M.lkiDe(e, t)]] } });
+    const g = qtd === 1 ? M.carta('Badgermole Cub').gat[0] : M.carta('Ba Sing Se').atv[1];
+    for (const f of g.fx) M.executar(e, f, cx, null);
+  };
+  dobra('Forest', 1); const f = terra('Forest');
+  igual([M.temTipo(e, f, 'Creature'), M.temTipo(e, f, 'Land'), M.temKw(e, f, 'pressa'), M.poder(e, f), M.resistencia(e, f)], [true, true, true, 1, 1]);
+  M.executar(e, { op: 'destruir', em: 'este' } as any, ctxT(1, { este: f.id }), null);
+  if (e.perg) respE(e, o => o.a === 'passar'); else M.avancar(e); resolvePilha(e);
+  const f2 = terra('Forest');
+  igual([f2.zona, f2.virada, M.temTipo(e, f2, 'Creature')], ['campo', true, false], 'morreu: volta virado, só terreno');
+  dobra('Mountain', 2); const m = terra('Mountain');
+  igual([M.poder(e, m), M.resistencia(e, m)], [2, 2], 'earthbend 2');
+  M.executar(e, { op: 'exilar', em: 'este' } as any, ctxT(1, { este: m.id }), null);
+  if (e.perg) respE(e, o => o.a === 'passar'); else M.avancar(e); resolvePilha(e);
+  const m2 = terra('Mountain');
+  igual([m2.zona, m2.virada], ['campo', true], 'exilado: volta virado');
+});
+// ---- motor-faltas lote 32 ----
+caso('101.2', "não pode ser anulada (Rise of the Eldrazi, Abrupt Decay, Chandra, Awakened Inferno): a substituição 'anulada' da própria mágica", () => {
+  for (const n of ['Rise of the Eldrazi', 'Abrupt Decay', 'Chandra, Awakened Inferno']) {
+    const e = cena({ mao: [[0, n]] }), o = e.por(0, n, { zona: 'pilha' });
+    ok(!!M.naoAnulavel(e, o), n + ' não pode ser anulada');
+  }
+  const e = cena({}), o = e.por(0, 'Lightning Bolt', { zona: 'pilha' }); ok(!M.naoAnulavel(e, o), 'o Bolt pode');
+});
+caso('608.2h', 'Nasty End: compra duas; três se a criatura sacrificada (custo) era lendária', () => {
+  ok(M.fxSuportado(M.carta('Nasty End').fx), 'aceito');
+  for (const [n, q] of [['Grizzly Bears', 2], ['Krenko, Mob Boss', 3]] as [string, number][]) {
+    const e = cena({ campo: [[0, n]], grimorio: 5 }); const c = objN(e, 0, n), m0 = e.jogs[0].zonas.mao.length;
+    const cx = ctxT(0, { sac: [M.lkiDe(e, c)] }); M.mover(e, c.id, 'cemiterio');
+    for (const f of M.carta('Nasty End').fx) M.executar(e, f, cx, null);
+    igual(e.jogs[0].zonas.mao.length - m0, q, n);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

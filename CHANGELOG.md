@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.191.1 — 04/12/2026 · banco de 30 volta a medir
+FARSEER: desde o motor novo (03/12) o banco de 30 não media nenhum deck: o teste de trocas força 500 partidas por lista (13 listas por deck) e o motor faz ~2,7 partidas/s no GitHub, então cada deck passava dos 25 min e era cortado. O banco agora pede o N dele (`raiox:trocasMin` = 0) e espera até 50 min por deck; no site o mínimo de 500 continua. Conferido local: Bello com 4 partidas termina e mede.
+
+## v0.191.0 — 04/12/2026 · motor-faltas lote 32
+SPIRITSEER: o motor passa a respeitar "não pode ser anulada" em Rise of the Eldrazi, Chandra, Awakened Inferno (fica o −X) e Abrupt Decay, e joga Nasty End (compra 3 se a sacrificada era lendária). Lacunas: 445 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1134/2.
+
+## v0.190.0 — 04/12/2026 · motor-faltas lote 31
+SPIRITSEER: o motor passa a jogar earthbend (animar terreno 0/0 com pressa, marcador +1/+1; se morrer ou for exilado volta virado), usado em Badgermole Cub, Ba Sing Se e Earthbender Ascension. Lacunas: 447 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1132/2.
+
 ## v0.189.0 — 04/12/2026 · Mesa: clique esquerdo joga, direito amplia (pedido do Felipe)
 SPIRITSEER, ramo mesa-clique: na mão, clique esquerdo joga o terreno ou abre o pagamento direto (sai o menu Jogar/Conjurar); clique direito amplia a carta. Terrenos e permanentes virados aparecem girados 90°, e a terra paga fica separada das livres até desvirar. Conferido no Chromium: erros de página 0. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1131/2 · 1ª tela 0,93 MB.
 

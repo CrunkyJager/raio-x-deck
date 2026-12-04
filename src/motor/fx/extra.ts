@@ -284,3 +284,9 @@ M.contaMorte = (e: Estado) => {
   (e as any).mortesT = { t: e.turno.n, n: M.mortesT(e) + 1 }; e.morreuT = e.turno.n;
 };
 M.mortesT = (e: Estado): number => { const T = (e as any).mortesT; return T && T.t === e.turno.n ? T.n : 0; };
+/** contagem {de 'sacrificadas'}: poder/resist/vm (soma) ou quantos; f só com quantos ("if the sacrificed creature was legendary", Nasty End) */
+M.sacContaOk = (c: any, chaves: (c: any, l: string[]) => boolean) => {
+  const j = c.junta, o = c.o;
+  if (c.f !== undefined) return o === 'quantos' && !j && M.filtroOk(c.f) && chaves(c, ['f']);
+  return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
+};
