@@ -130,6 +130,19 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence sacrificando criaturas e drenando os oponentes aos poucos`,
   },
   {
+    // T27 parte 2 (planos.md #10): tirar vida de todos sem combate. Sinal: o comandante drena/causa dano a cada
+    // oponente fora do combate e o deck tem >= 4 gatilhos disso, ou >= 8 cartas que fazem isso em gatilho (Whenever/At the beginning).
+    k: 'dreno', n: 'Dreno / group slug', sinonimos: ['dreno', 'drain', 'group slug', 'burn'], edh: 'group-slug', tipo: 'plano',
+    detecta: ({ A, o, ativos }) => {
+      if (ativos.has('aristo')) return false;   // aristocratas já pesa o dreno pela morte
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && DRENO_RX.test(c.o || '') && /Whenever|At the beginning/i.test(c.o || '')).length;
+      // comandante que drena só conta com apoio no deck (Vivi e Omnath drenam de lado; o plano deles é outro)
+      return (DRENO_RX.test(o) && !/combat damage/i.test(o) && n >= 4) || n >= 8;
+    },
+    quer: () => ['gatilhos que drenam ou causam dano a cada oponente (todo turno ou a cada ação)', 'multiplicadores (dobrar dano ou gatilho)', 'defesa: o deck ganha devagar e vira alvo'],
+    frase: nome => `${nome} vence tirando vida de todos os oponentes sem precisar atacar`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -147,13 +160,14 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
 export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
 export const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
 export const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
+export const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that much)|deals? (\d+|X|that much) damage to each opponent|loses \d+ life for each|Whenever an opponent [^.]*deals? \d+ damage to (that player|them)/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
