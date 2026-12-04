@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.175.0 — 04/12/2026 · T25: guia CONTRIBUINDO.md
+FARSEER: `CONTRIBUINDO.md` na raiz (objetivo, começar, como ler uma carta pelo banco próprio, como mexer em plano, como validar com a base do CI, como entra na main, escrita em português). README com os arquivos de hoje (src/analise, src/motor + banco/cartas, src/mesa) e link para o guia. A skill /raiox aponta para o guia. Só documentação: código e testes não mudam.
+
 ## v0.174.0 — 04/12/2026 · T21 fechada: IA padrão nos oponentes + motor-faltas 2–20 + T23 decidida
 BONESINGER (t21-p6): a IA nova vira o padrão dos oponentes na Mesa ao vivo; teto CAMPO_TETO para mesa enorme (semente 5·158). A Mesa simulada continua no robô básico (IA ali = ~3× mais lenta). SPIRITSEER (motor-faltas lotes 2–20): mais cartas jogáveis pelo motor (lacunas: 524 → 485 com falta). T23, decisão do Felipe (opção 1): a meta de velocidade vira "não piorar" (CI avisa se cair mais de 20% da base vel_ci 2,69 partidas/s no GitHub); o CI roda a partida do robô básico (200, compara com a base) e uma amostra de 20 partidas com a IA (erro trava; % diferente só avisa). **Bases**: básico Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · IA Stangg 20 5 = 10,0/25,0/30,0/35,0, turno 10,8, erros 0. Testes: Vitest 1094/1 · lacunas 3649 (485 com falta) · 1ª tela 0,93 MB.
 
