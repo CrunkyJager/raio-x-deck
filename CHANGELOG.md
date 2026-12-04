@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.183.0 — 04/12/2026 · motor-faltas lote 27
+SPIRITSEER: o motor passa a jogar Silent Arbiter, Homeward Path, Millikin e Ram Through (lacunas: 460 → 456 com falta). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1121/1 · 1ª tela 0,93 MB.
+
 ## v0.182.0 — 04/12/2026 · motor-faltas lotes 25–26 + fila das faltas
 SPIRITSEER: o motor passa a jogar Flare of Malice, Defense of the Heart, Ad Nauseam, Smuggler's Surprise, Ugin −X, Tezzeret −X, Void Winnower, Open the Way e Planar Genesis (lacunas: 469 → 460 com falta); `ferramentas/fila-faltas.mjs` ordena as faltas por popularidade. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1117/1 · 1ª tela 0,93 MB.
 
