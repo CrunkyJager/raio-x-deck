@@ -10002,6 +10002,24 @@ caso('702.11d', 'Veil of Summer: suas mágicas não podem ser anuladas neste tur
   igual([M.alvoLegal(e, A, { o: b.id, ts: b.ts }, { voce: 1, este: preta.id }), M.alvoLegal(e, A, { o: b.id, ts: b.ts }, { voce: 1, este: verm.id })], [false, true], 'fonte preta não mira; vermelha sim');
   igual([M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: 1, este: preta.id }), M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: 1, este: verm.id })], [false, true], 'você também');
 });
+// ---------- motor-faltas lote 11 ----------
+caso('307.1', 'Teferi, Time Raveler: cada oponente só conjura como feitiço (est soComoFeitico); você não', () => {
+  const e = cena({ campo: [[0, 'Teferi, Time Raveler'], [0, 'Mountain'], [1, 'Mountain']], mao: [[0, 'Lightning Bolt'], [1, 'Lightning Bolt']] });
+  e.turno.passo = 'inicioCombate';   // fora da principal: só instantânea
+  const [meu, dele] = [0, 1].map(j => e.objs[e.jogs[j].zonas.mao[0]]);
+  igual([M.podeConjurar(e, 0, meu), M.podeConjurar(e, 1, dele)], [true, false]);
+});
+caso('702.16', 'Stonecoil Serpent: proteção de MULTICOLORIDAS; Shalai: você tem antimagia; Rebuff the Wicked: só mágica que mira permanente sua', () => {
+  const e = cena({ campo: [[0, 'Stonecoil Serpent'], [0, 'Shalai, Voice of Plenty'], [1, 'Hill Giant']] }); const sc = objN(e, 0, 'Stonecoil Serpent');
+  igual([M.protegeDe(e, sc, M.carta('Abrupt Decay')), M.protegeDe(e, sc, M.carta('Lightning Bolt'))], [true, false], 'BG sim, R não');
+  igual([M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: 1, este: objN(e, 1, 'Hill Giant').id }), M.alvoLegal(e, { f: 'jogador' }, { jog: 1 }, { voce: 0 })], [false, true], 'Shalai');
+  const b = e.jogs[1].zonas.grimorio.at(-1)!; e.objs[b].n = 'Lightning Bolt'; M.mover(e, b, 'pilha');
+  e.objs[b].pil = { alvos: [[{ o: sc.id, ts: sc.ts }]], ctrl: 1 };
+  const A = M.carta('Rebuff the Wicked').alvos[0];
+  igual(M.alvoLegal(e, A, { o: b, ts: e.objs[b].ts }, { voce: 0 }), true, 'mira o meu Stonecoil');
+  e.objs[b].pil.alvos = [[{ jog: 0 }]];
+  igual(M.alvoLegal(e, A, { o: b, ts: e.objs[b].ts }, { voce: 0 }), false, 'mira a mim (jogador), não permanente');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

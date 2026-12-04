@@ -32,7 +32,7 @@ function protegeDe(e: Estado, alvo: Obj, fonteDado: Dado) {
   const cores = fonteDado.cores || '';
   for (const x of M.kwDe(e, alvo)) {
     if (x.k !== 'protecao') continue;
-    if (x.de === 'tudo' || x.de === 'everything') return true;
+    if (x.de === 'tudo' || x.de === 'everything') return true; if (x.de === 'multicolorida' && M.nCores(fonteDado) > 1) return true;   // Stonecoil
     if ((x.de === 'cadaCor' || x.de === 'each color') && cores) return true; if (x.de === 'foraDaIdentidade' && M.foraDaId(e, alvo, cores)) return true;
     if (x.de && M.protKwBate(x.de, fonteDado)) return true;
   }
