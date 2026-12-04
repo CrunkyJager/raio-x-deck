@@ -40,7 +40,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior'))
       : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f', 'junta']) && M.magiasDeOk(c)   // leituras.ts
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
-      : ['magias', 'vmMagias', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
+      : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
     case 'combate': return ['atacantes', 'atacantesEmVoce'].includes(o) && chaves(c, []);
     case 'atacado': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : o === 'vida' && chaves(c, []);   // o jogador defensor (Nightkin Ambusher: rad; Preacher: vida)
     case 'oponentes': return o === 'quantos' && chaves(c, []);
@@ -63,7 +63,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
 function estOk(c: Contagem) {
   if (temF(c)) return true;
   if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'reserva', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
-  if (c.de === 'turno') return ['magias', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
+  if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
   if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta';   // manaGasta: a gasta para conjurar este (Mockingbird)
   if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum';   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
   return c.de === 'oponentes' || c.de === 'jogadores';
@@ -135,7 +135,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'descartes') { const D = J.descT; return D && D.t === e.turno.n ? D.n : 0; }
       if (o === 'cartasAoCemiterio') { const jj = c.quem === 'encantado' ? M.encantadoDe(e, ctx) : c.quem === 'cadaAtual' ? ctx.cadaAtual ?? ctx.voce : ctx.voce; const D = jj === undefined ? null : e.jogs[jj].cemTodasT; return D && D.t === e.turno.n ? D.n : 0; }   // estado.ts M.mover
       if (o === 'aoCemiterio') { const D = J.cemT; return D && D.t === e.turno.n ? D.n : 0; }   // da mão ou do grimório (estado.ts M.mover)
-      if (o === 'vidaGanha') { const D = J.vgT; return D && D.t === e.turno.n ? D.n : 0; }     // "life you gained this turn" (Gwaihir, Gollum)
+      if (o === 'vidaGanha') { const D = J.vgT; return D && D.t === e.turno.n ? D.n : 0; } if (o === 'morreram') return M.mortesT(e);   // fx/extra.ts
       if (o === 'resolucoesDestaHab') return ctx.resHab || 0; if (o === 'vmMagias') return M.vmMagiasT(e, ctx);   // leituras.ts
       if (o === 'excesso') {   // "if a creature or planeswalker an opponent controlled was dealt excess damage this turn" (Rith)
         const de = (jj: number) => { const T = e.jogs[jj].excT; return T && T.t === e.turno.n ? T.n : 0; };

@@ -279,3 +279,8 @@ M.manaQueFica = (e: Estado, J: any, r: any) => {
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') for (const k of s.cores || '') r[k] = J.reserva[k]; }
   return r;
 };
+/** morbid e "the number of creatures that died this turn" (Spymaster's Vault): masmorras.ts chama a cada criatura que morre */
+M.contaMorte = (e: Estado) => {
+  (e as any).mortesT = { t: e.turno.n, n: M.mortesT(e) + 1 }; e.morreuT = e.turno.n;
+};
+M.mortesT = (e: Estado): number => { const T = (e as any).mortesT; return T && T.t === e.turno.n ? T.n : 0; };
