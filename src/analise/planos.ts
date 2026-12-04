@@ -341,6 +341,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence ajudando a mesa toda e aproveitando melhor que todos`,
   },
   {
+    // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
+    // Sinal: o comandante tem caos ou o deck tem >= 6 cartas de caos.
+    k: 'caos', n: 'Caos', sinonimos: ['caos', 'chaos'], edh: 'chaos', tipo: 'plano',
+    detecta: ({ A, o }) => CAOS_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && CAOS_RX.test(c.o || '')).length >= 6,
+    quer: () => ['caos que você aproveita', 'proteção', 'compra para se recuperar'],
+    frase: nome => `${nome} vence bagunçando a mesa e aproveitando o caos melhor que todos`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -358,7 +366,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -389,6 +397,7 @@ export const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles 
 export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
 export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
 export const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
+export const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
