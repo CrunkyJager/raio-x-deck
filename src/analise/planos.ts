@@ -305,6 +305,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence deixando os oponentes sem mana`,
   },
   {
+    // T27 parte 2 (planos.md #27): ganhar com as cartas dos oponentes. Sinal: o comandante rouba/joga o que é deles,
+    // ou o deck tem >= 6 cartas de roubo.
+    k: 'roubo', n: 'Roubo (theft)', sinonimos: ['roubo', 'theft', 'roubar'], edh: 'theft', tipo: 'plano',
+    detecta: ({ A, o }) => ROUBO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ROUBO_RX.test(c.o || '')).length >= 6,
+    quer: () => ['roubo e cópia do que é deles', 'sacrificar o que roubou', 'mana de qualquer cor'],
+    frase: nome => `${nome} vence jogando com as cartas dos oponentes`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -322,7 +330,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -348,6 +356,7 @@ export const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmba
 export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
 export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
 export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
+export const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
