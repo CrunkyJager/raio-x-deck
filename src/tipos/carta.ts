@@ -437,6 +437,10 @@ export interface RxFiltro {
    * carta na mão comprada neste turno ("cards in your hand drawn this turn": Sylvan Library)
    */
   compradaNoTurno?: boolean;
+  /**
+   * o de maior valor de mana entre os do mesmo controlador que batem no resto do filtro (Soul Shatter)
+   */
+  maiorVm?: boolean;
 }
 
 export interface RxCompara {
@@ -530,6 +534,13 @@ export interface RxAlvo {
    * "that each have a different mana value" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente
    */
   vmDiferentes?: true;
+  /**
+   * magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)
+   */
+  mira?: {
+    voce?: boolean;
+    f?: RxFiltro;
+  };
 }
 
 /**
