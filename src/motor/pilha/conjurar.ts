@@ -53,12 +53,12 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
   }
   for (const a of altDados(e, j, o, semVida)) if (!melhor || M.vmDe(a.custo) < M.vmDe(melhor) || (M.vmDe(a.custo) === M.vmDe(melhor) && info && a.vida < info.vida)) { melhor = a.custo; info = a; }
   // rondar (702.76a): alternativo se neste turno uma fonte com um tipo desta causou dano de combate a jogador; ou dado (est darRondar: Velociraptor)
-  const D = e.jogs[j].danoCombT, ro = kwsDe(e, o).find(x => x.k === 'rondar' && x.custo) || (() => {
+  // T23: só procura o rondar (a da carta ou a dada) quando houve dano de combate de um tipo desta neste turno
+  const D = e.jogs[j].danoCombT, ro = D && D.t === e.turno.n && (M.dadoDe(e, o).sub || []).some((s: string) => D.sub.includes(s)) ? kwsDe(e, o).find(x => x.k === 'rondar' && x.custo) || (() => {
     for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRondar' && s.custo && M.bate(e, o, { ...(s.afeta || {}), zona: o.zona }, { voce: j, este: F.id })) return { k: 'rondar', custo: s.custo }; }
     return null;
-  })();
-  if (ro && D && D.t === e.turno.n && (M.dadoDe(e, o).sub || []).some((s: string) => D.sub.includes(s))
-    && (!melhor || M.vmDe(ro.custo) < M.vmDe(melhor))) { melhor = ro.custo; info = null; }
+  })() : null;
+  if (ro && (!melhor || M.vmDe(ro.custo) < M.vmDe(melhor))) { melhor = ro.custo; info = null; }
   { const fr = M.corridaLivre(e, j, o); if (fr && (!melhor || M.vmDe(fr) < M.vmDe(melhor))) { melhor = fr; info = null; } }   // freerunning (702.173a)
   if (!melhor) return undefined;
   if (info && info.custo !== melhor) info = null;

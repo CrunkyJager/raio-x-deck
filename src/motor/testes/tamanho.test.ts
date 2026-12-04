@@ -34,7 +34,7 @@ const BASE: Record<string, [number, number]> = {
   'pilha/custos.ts': [165, 24],
   'pilha/escolher.ts': [154, 14],
   'pilha/opcoes.ts': [79, 17],
-  'pilha/pagar.ts': [169, 9],
+  'pilha/pagar.ts': [150, 7],
   'pilha/permissoes.ts': [83, 11],
   'pilha/prioridade.ts': [150, 22],
   'turno.ts': [386, 23],

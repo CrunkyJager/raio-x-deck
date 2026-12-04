@@ -1,6 +1,7 @@
 // src/motor/pilha/pagar.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type AlvoEscolhido as Esc, type Ativada, type Custo, type Estado, type Estatica, type Filtro, type Mana, type Obj,
+import { M, type AlvoEscolhido as Esc, type Custo, type Estado, type Estatica, type Filtro, type Mana, type Obj,
   type PlanoPago, type Responder } from '../nucleo'; export { pagarAMao, semMana } from './pagar-mao';
+export { reducaoAlvo, temReducaoMira } from './mira';
 import { type Id, candDesc, candDesv, candDev, candExi, candRev, candSac, candVir, custoFisicoOk, plano, sacE, vidaCusto } from './custos';
 type EscFisica = ReturnType<typeof escolherCustoFisico>; type Esc0 = Pick<EscFisica, 'sac' | 'desc' | 'dev'> & Partial<EscFisica>;   // o custo pago
 const opcoesAd = (c: Custo) => { const { ou, ...resto } = c; return ou ? ou.map((a: Custo) => ({ ...resto, ...a })) : [c]; };
@@ -144,25 +145,5 @@ export const impostoAlvo = (e: Estado, j: number, alvos: Esc[][], deHabil: boole
   return r;
 };
 M.impostoAlvo = impostoAlvo;
-// "the first activated ability you activate during your turn that targets [f] costs {N} less" (Professor Hojo, 601.2f via 602.2b):
-// reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
-M.estReduzMiraOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && s.aoMirar === true && s.deHabil === true && Number.isInteger(s.qtd) && s.qtd > 0
-  && Object.keys(s).every(k => ['modo', 'afeta', 'aoMirar', 'deHabil', 'qtd', 'primeiraNoSeuTurno', 'soEquipar'].includes(k)) && (s.soEquipar === undefined || s.soEquipar === true) && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta);
-export const reducaoAlvo = (e: Estado, j: number, alvos: Esc[][], hab?: Ativada) => {   // hab: a ativada (soEquipar: só as de equipar, 702.6a, Strong Back)
-  const os = (alvos || []).flat().filter((a: Esc) => a && a.o !== undefined).map((a: Esc) => e.objs[a.o!]).filter(Boolean), J = e.jogs[j];
-  let g = 0, primeira = false;
-  if (!os.length) return { g: 0, marca: false };
-  for (const id of M.indiceCampo(e).est) {
-    const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, F).est || []) {
-      if (!M.estReduzMiraOk(s) || (s.soEquipar && !(hab && hab._equipar)) || !os.some(o => M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }))) continue;
-      if (s.primeiraNoSeuTurno) { primeira = true; if (e.turno.ativo !== j || J.habMiraT === e.turno.n) continue; }
-      g += s.qtd;
-    }
-  }
-  return { g, marca: primeira && e.turno.ativo === j };
-};
-
-M.reducaoAlvo = reducaoAlvo;
 // T49 p4: leitura com o estado parado (só olha: opções/plano de mana do conjurar) num lote próprio, com memo das fontes de mana
 export const parado = <T>(fn: () => T): T => { if (M.memo) return M.loteSo(fn); M.memo = {}; try { return M.loteSo(fn); } finally { M.memo = null; } };
