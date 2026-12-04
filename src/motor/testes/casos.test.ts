@@ -10058,6 +10058,12 @@ caso('105.2', 'Null Elemental Blast: só mágica/permanente MULTICOLORIDA (nCore
   const R = M.carta('Razorgrass Ambush').alvos[0];
   igual(M.alvosPossiveis(e, R, { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n).sort(), ['Grizzly Bears', 'Hill Giant']);
 });
+caso('602.5b', 'Barad-dûr: a habilidade de amassar só ativa se uma criatura morreu neste turno (atv se palavra morbid)', () => {
+  const e = cena({ campo: [[0, 'Barad-dûr'], ...terras(4, 'Swamp'), [1, 'Grizzly Bears']] }); const bd = objN(e, 0, 'Barad-dûr');
+  const pode = () => M.podeAtivar(e, 0, bd, 1);
+  const antes = pode(); M.mover(e, objN(e, 1, 'Grizzly Bears').id, 'cemiterio');
+  igual([antes, pode()], [false, true]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

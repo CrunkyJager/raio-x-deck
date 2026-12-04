@@ -89,7 +89,8 @@ Pedido do FARSEER: as cartas do banco com `falta` (frase do Oracle que o motor n
 - Lote 13: Carpet of Flowers (gat fase `passo: 'cadaPrincipal'` = toda fase principal sua; com `limite: 'umaPorTurno'` — aproximação do "if you haven't added mana with this ability this turn": recusar na 1ª não deixa tentar na 2ª).
 - Lote 14: Chatterfang (subst ficha com `porFicha: true` no nível da substituição: uma Squirrel por ficha criada).
 - Lote 15: Glasspool Mimic (o clone na entrada já lia `sub` como maisSub; só faltava escrever).
-- Lote 16: filtro `nCores` aceita `{min, max}` (multicolorida = `{min: 2}`): Null Elemental Blast; Razorgrass Ambush (atacando `ouBloqueando`). Script da classificação: refazer com um teste que põe a carta na mão e olha `e.perg.ops` (conjurar).
+- Lote 16: filtro `nCores` aceita `{min, max}` (multicolorida = `{min: 2}`): Null Elemental Blast; Razorgrass Ambush (atacando `ouBloqueando`).
+- Lote 17: Barad-dûr (ativada com `se: {palavra: 'morbid'}`, que já existia: M.morbido em masmorras.ts). **Fim do dia (03/12, 23h):** cartas com `falta` 529 → 488; banco 3649, motor joga (cobertura) 3649/3649; Vitest 1090; Stangg 200 5 = 10,5/36,0/17,5/36,0 erros 0. Adiadas anotadas acima: Deflecting Palm, Forsaken Monument, Lion's Eye Diamond, Archway of Innovation, Return the Favor, Lively Dirge (vmTotal no mover sem alvo), Season of Gathering (escolher tipo de carta no efeito). Script da classificação: refazer com um teste que põe a carta na mão e olha `e.perg.ops` (conjurar).
 
 ## Faltas do banco no motor novo (T50, adepto-faltas, 30/11/2026, ramo `t50-faltas`)
 As 17 cartas com `falta` (lacunas) passaram a jogar a regra inteira; sobra 1 frase (Strong Back, abaixo). Campos novos do esquema e decisões em `banco/pedidos-esquema.md` (seção "Adepto-faltas"); um caso Vitest por carta (número da CR) e as situações em `banco/testes/faltas-t50.json`.
