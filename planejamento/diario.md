@@ -168,3 +168,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~10h25: v0.181.0 — motor-faltas lotes 23–24 (SPIRITSEER): 7 cartas, 469 com falta; testes = base.
 - 04/12 ~10h05: v0.182.0 — motor-faltas lotes 25–26 + fila-faltas.mjs (SPIRITSEER): 460 com falta; testes = base.
 - 04/12 ~10h45: v0.183.0 — motor-faltas lote 27 (SPIRITSEER): 456 com falta; testes = base.
+- 04/12 ~11h00: v0.184.0 — motor-faltas lote 28 (Omnath, Locus of Mana, pedido do Felipe); testes = base.
