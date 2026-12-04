@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.185.0 — 04/12/2026 · IA no combate e mana aberta (pedido do Felipe)
+BONESINGER, ramo ia-combate (pedaços 1–4): a IA decide bombeio/truque depois do bloqueio, segura mana para contramágica ou remoção instantânea no turno do oponente (`src/motor/ia/reserva.ts`) e o olhar-à-frente deixa de contar a compra do oponente só na opção que gastava a última mana. Régua N=50: ramo +15,5 × main +16,0 (ruído ±7), IA 2537 × 2729 ms por partida. Pedaço 5 (Monte Carlo no turno do oponente) adiado: decidi sem você (revisar). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1125/2 · 1ª tela 0,93 MB.
+
 ## v0.184.0 — 04/12/2026 · motor-faltas lote 28 (Omnath)
 SPIRITSEER: o motor passa a jogar Omnath, Locus of Mana (pedido do Felipe): a mana verde fica na reserva entre as fases e Omnath ganha +1/+1 por cada uma. Lacunas: 456 com falta (+1 carta nova no banco). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1121/2 · 1ª tela 0,93 MB.
 

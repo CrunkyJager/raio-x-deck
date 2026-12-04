@@ -169,3 +169,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~10h05: v0.182.0 — motor-faltas lotes 25–26 + fila-faltas.mjs (SPIRITSEER): 460 com falta; testes = base.
 - 04/12 ~10h45: v0.183.0 — motor-faltas lote 27 (SPIRITSEER): 456 com falta; testes = base.
 - 04/12 ~11h00: v0.184.0 — motor-faltas lote 28 (Omnath, Locus of Mana, pedido do Felipe); testes = base.
+- 04/12 ~11h25: v0.185.0 — ia-combate 1–4 (BONESINGER): IA age depois do bloqueio e segura mana aberta; régua sem piora; testes = base.
