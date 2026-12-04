@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill'), controle = ativos.has('controle'), limpa = ativos.has('limpa');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, controle, limpa, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill'), controle = ativos.has('controle'), limpa = ativos.has('limpa'), stax = ativos.has('stax');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, controle, limpa, stax, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -177,6 +177,10 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   }
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
+  if (P.stax) {   // T27 parte 2 (#25): trava assimétrica 2 (simétrica 1), +0,5 se custa até 2
+    const o = semLembrete(c);
+    if (rolesOf(c).has('stax')) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); v += (asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0); why.push(asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
+  }
   if (P.limpa) {   // T27 parte 2 (#24): limpa-mesa 2, proteção própria/indestrutível em massa 1, motor que não é criatura 0,5
     const rl = rolesOf(c), t = c.t.split(' // ')[0], o = semLembrete(c);
     if (rl.has('wipe')) { v += 2; why.push('limpa-mesa: é o plano'); }

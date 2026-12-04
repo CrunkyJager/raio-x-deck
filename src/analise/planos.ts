@@ -283,6 +283,17 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence limpando a mesa e sobrevivendo melhor que todos`,
   },
   {
+    // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 6 peças de stax/imposto (função 'stax'),
+    // ou o comandante trava e o deck tem >= 4.
+    k: 'stax', n: 'Stax / trava', sinonimos: ['stax', 'trava', 'prison'], edh: 'stax', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && rolesOf(c).has('stax')).length;
+      return (A.cmds.some(c => rolesOf(c).has('stax')) ? n >= 4 : n >= 6) && !/\b(each|all) players? (draws?|adds?)/i.test(o);
+    },
+    quer: () => ['travas assimétricas', 'peças de stax baratas', 'motor que não sofre a própria trava'],
+    frase: nome => `${nome} vence travando a mesa para os oponentes não jogarem`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -300,7 +311,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
