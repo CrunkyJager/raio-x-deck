@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.181.0 — 04/12/2026 · motor-faltas lotes 23–24
+SPIRITSEER: o motor passa a jogar Narset, Approach of the Second Sun, Spinerock Knoll, Muddle the Mixture, Spellskite, Siren Stormtamer e Soul Shatter (lacunas: 476 → 469 com falta; 5 simplificações). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1107/1 · 1ª tela 0,93 MB.
+
 ## v0.180.0 — 04/12/2026 · motor-faltas lote 22
 SPIRITSEER: o motor passa a jogar Fact or Fiction, Torment of Hailfire e Ledger Shredder (lacunas: 479 → 476 com falta). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1103/1 · 1ª tela 0,93 MB.
 

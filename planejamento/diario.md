@@ -165,3 +165,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~09h20: v0.178.1 — banco de 30 no GitHub: npm run dev (predev gera db/); a v0.177.1 não bastava.
 - 04/12 ~09h35: v0.179.0 — T24 (BONESINGER): oponentes próprios (oponentes.js), oponentes-edhrec.js apagado; testes = base.
 - 04/12 ~09h50: v0.180.0 — motor-faltas lote 22 (SPIRITSEER): 3 cartas, 476 com falta; testes = base.
+- 04/12 ~10h25: v0.181.0 — motor-faltas lotes 23–24 (SPIRITSEER): 7 cartas, 469 com falta; testes = base.
