@@ -168,7 +168,7 @@ const PROC = {
     const ex = c.virar || c.sacrificar === 'este' || (c.sacrificar && c.sacrificar.comEste) || c.devolver === 'este' ? [o.id] : [];
     let mana = M.custoAtv(e, o, a);   // CR 602.2b → 601.2f (reduzCusto deHabil). Desistiu (não pagou): não é oferecida de novo nesta etapa
     if (a._equipar && e.turno.ativo === j) e.jogs[j].equipT = e.turno.n;                // o 1º equipar do seu turno já foi (Forge Anew)
-    let x = 0;
+    let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
     if (mana && mana.x) {
       const mx = tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex));
       x = ask(j, 'x', Array.from({ length: mx + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id }).v;
@@ -201,7 +201,7 @@ const PROC = {
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
-    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + a.lealdade; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
+    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;

@@ -277,6 +277,10 @@
     }
    },
    "description": "\"cast this spell only during …\" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)"
+  },
+  "xMax": {
+   "$ref": "#/$defs/qtd",
+   "description": "o X anunciado não passa disto (\"X can't be greater than the number of players\": Open the Way)"
   }
  },
  "$defs": {
@@ -822,6 +826,10 @@
     "maiorVm": {
      "type": "boolean",
      "description": "o de maior valor de mana entre os do mesmo controlador que batem no resto do filtro (Soul Shatter)"
+    },
+    "vmPar": {
+     "type": "boolean",
+     "description": "valor de mana par (0 é par; Void Winnower)"
     }
    }
   },
@@ -2128,6 +2136,10 @@
     "sacrificar": {
      "$ref": "#/$defs/filtro",
      "description": "perderAMenosQue: pode sacrificar uma permanente que bate para não perder"
+    },
+    "senao": {
+     "const": "mao",
+     "description": "cavar: se não pegou nenhuma, põe uma das vistas na mão (\"If you don't, put a card from among them into your hand\": Planar Genesis)"
     }
    },
    "additionalProperties": false,
@@ -2694,7 +2706,15 @@
      "description": "habilidade de mana: não usa a pilha (CR 605)"
     },
     "lealdade": {
-     "type": "integer"
+     "oneOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "const": "-X"
+      }
+     ],
+     "description": "custo de lealdade (606.4); '-X' = −X: anuncia o X de 0 até a lealdade (Ugin, Tezzeret the Seeker)"
     },
     "se": {
      "$ref": "#/$defs/cond",

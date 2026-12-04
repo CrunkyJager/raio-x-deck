@@ -136,6 +136,10 @@ export interface Carta {
       | 'final';
     turno?: 'seu' | 'oponente';
   };
+  /**
+   * o X anunciado não passa disto ("X can't be greater than the number of players": Open the Way)
+   */
+  xMax?: RxQtd;
 }
 
 /**
@@ -441,6 +445,10 @@ export interface RxFiltro {
    * o de maior valor de mana entre os do mesmo controlador que batem no resto do filtro (Soul Shatter)
    */
   maiorVm?: boolean;
+  /**
+   * valor de mana par (0 é par; Void Winnower)
+   */
+  vmPar?: boolean;
 }
 
 export interface RxCompara {
@@ -1245,6 +1253,10 @@ export interface RxFx {
    */
   sacrificar?: RxFiltro;
   /**
+   * cavar: se não pegou nenhuma, põe uma das vistas na mão ("If you don't, put a card from among them into your hand": Planar Genesis)
+   */
+  senao?: 'mao';
+  /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".
    */
@@ -1601,7 +1613,10 @@ export interface RxAtv {
    * habilidade de mana: não usa a pilha (CR 605)
    */
   deMana?: boolean;
-  lealdade?: number;
+  /**
+   * custo de lealdade (606.4); '-X' = −X: anuncia o X de 0 até a lealdade (Ugin, Tezzeret the Seeker)
+   */
+  lealdade?: number | '-X';
   /**
    * "Activate only if …"
    */

@@ -10244,6 +10244,58 @@ caso('701.13a', "Smuggler's Surprise (modo 1): MOE 4 (dispara moer) e põe até 
   const cx = ctxT(0, {}); for (const f of M.carta("Smuggler's Surprise").fx[0].modos[0]) M.executar(e, f, cx, ask);
   igual([e.jogs[0].zonas.cemiterio.length + e.jogs[0].zonas.mao.length, [...new Set(vistas)].sort()], [4, ['Forest', 'Grizzly Bears', 'Hill Giant']], 'as 4 de cima moídas (o Bolt, embaixo, fica); só criatura/terreno');
 });
+// ---- motor-faltas lote 26 ----
+caso('606.4', 'Ugin, the Spirit Dragon −X: anuncia o X (0 até a lealdade), tira X de lealdade e exila as permanentes coloridas de VM ≤ X', () => {
+  const e = cena({ campo: [[0, 'Ugin, the Spirit Dragon'], [0, 'Llanowar Elves'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Sol Ring']], mao: [[0, 'Forest']] });
+  const U = objN(e, 0, 'Ugin, the Spirit Dragon'); igual(U.marc.loyalty, 7);
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.k === 1);
+  igual([e.perg.tipo, e.perg.ops.map((o: any) => o.v)], ['x', [7, 6, 5, 4, 3, 2, 1, 0]]);
+  respE(e, o => o.v === 2);
+  igual([U.marc.loyalty, naZona(e, 0, 'exilio'), naZona(e, 1, 'exilio')], [5, ['Llanowar Elves'], ['Grizzly Bears']], 'Hill Giant (VM 4) e Sol Ring (incolor) ficam');
+});
+caso('606.4', 'Ugin −X na IA: o X que exila mais do oponente que dela, sem matar o Ugin', () => {
+  const e = cena({ campo: [[0, 'Ugin, the Spirit Dragon'], [0, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
+  const U = objN(e, 0, 'Ugin, the Spirit Dragon'), ops = Array.from({ length: 8 }, (_, v) => ({ a: 'x', v })).reverse();
+  igual(ops[M.agenteBasico()(e, { j: 0, tipo: 'x', ops, ctx: { id: U.id, leal: true } } as any)].v, 2, 'X=2 pega os 3 do oponente e poupa o Hill Giant');
+});
+caso('606.4', 'Tezzeret the Seeker −X: busca artefato de VM ≤ X para o campo; −X com 0 de lealdade sobrando mata (704.5i)', () => {
+  const e = cena({ campo: [[0, 'Tezzeret the Seeker']], mao: [[0, 'Forest']], grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0;
+  for (const n of ['Sol Ring', 'Hedron Archive', 'Mind Stone']) e.por(0, n, { zona: 'grimorio' });
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.k === 1);
+  igual(e.perg.ops.map((o: any) => o.v), [4, 3, 2, 1, 0]);
+  respE(e, o => o.v === 2);
+  const vistas = e.perg && e.perg.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n).sort();
+  if (e.perg && e.perg.tipo !== 'acao') respE(e, (o: any) => o.id !== undefined && e.objs[o.id].n === 'Mind Stone');
+  ok(!vistas || JSON.stringify(vistas) === JSON.stringify(['Mind Stone', 'Sol Ring']), 'só VM ≤ 2: ' + vistas);
+  igual([objN(e, 0, 'Tezzeret the Seeker').marc.loyalty, !!objN(e, 0, 'Mind Stone') || !!objN(e, 0, 'Sol Ring')], [2, true]);
+});
+caso('601.3', 'Void Winnower: oponentes não conjuram VM par nem bloqueiam com criatura de VM par (0 é par); vale só para os oponentes', () => {
+  const e = cena({ campo: [[0, 'Void Winnower'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']], mao: [[1, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Ornithopter'], [0, 'Hill Giant']] });
+  const m1 = (n: string) => e.objs[e.jogs[1].zonas.mao.find(id => e.objs[id].n === n)!];
+  igual([M.naoConjura(e, 1, m1('Grizzly Bears')), M.naoConjura(e, 1, m1('Llanowar Elves')), M.naoConjura(e, 1, m1('Ornithopter')), M.naoConjura(e, 1)], [true, false, true, false]);
+  igual(M.naoConjura(e, 0, e.objs[e.jogs[0].zonas.mao[0]]), false, 'o controlador conjura o Hill Giant');
+  igual([M.podeBloquear(e, objN(e, 1, 'Grizzly Bears'), 1), M.podeBloquear(e, objN(e, 1, 'Llanowar Elves'), 1), M.podeBloquear(e, objN(e, 0, 'Grizzly Bears'), 0)], [false, true, true]);
+});
+caso('601.3', 'Drannith Magistrate: o "não pode conjurar" com filtro de zona agora vale (antes a permanente com f era ignorada)', () => {
+  const e = cena({ campo: [[0, 'Drannith Magistrate']] });
+  e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(1, 'Llanowar Elves', { zona: 'mao' });
+  const g = e.objs[e.jogs[1].zonas.cemiterio[0]], l = e.objs[e.jogs[1].zonas.mao[0]];
+  igual([M.naoConjura(e, 1, g), M.naoConjura(e, 1, l)], [true, false]);
+});
+caso('107.3', 'Open the Way: X não passa do número de jogadores', () => {
+  const d = M.carta('Open the Way');
+  igual([M.tetoXCarta(cena({ jogs: 3 }), d, { voce: 0 }, 10), M.tetoXCarta(cena({ jogs: 4 }), d, { voce: 0 }, 2), M.tetoXCarta(cena(), M.carta('Hill Giant'), { voce: 0 }, 9)], [3, 2, 9]);
+});
+caso('608.2c', 'Planar Genesis: sem terreno entre as 4, uma delas vai para a mão; com terreno, ele entra virado e nada vai para a mão', () => {
+  const pg = (nomes: string[]) => {
+    const e = cena({ grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0;
+    for (const n of nomes) e.por(0, n, { zona: 'grimorio' });
+    for (const f of M.carta('Planar Genesis').fx) M.executar(e, f, ctxT(0, {}), (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Forest') || ops[0]);
+    return [naZona(e, 0, 'mao').length, e.campo.map(id => e.objs[id].n + (e.objs[id].virada ? '*' : '')), e.jogs[0].zonas.grimorio.length];
+  };
+  igual(pg(['Hill Giant', 'Lightning Bolt', 'Counterspell', 'Grizzly Bears']), [1, [], 3]);
+  igual(pg(['Hill Giant', 'Forest', 'Counterspell', 'Grizzly Bears']), [0, ['Forest*'], 3]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

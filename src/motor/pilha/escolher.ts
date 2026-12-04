@@ -34,7 +34,7 @@ const jogDoAlvo = (e: Estado, x: AlvoEscolhido) => x.jog !== undefined ? x.jog :
 export const minAlvo = (a: Alvo, ctx?: Ctx) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min ?? 1;
 // o X não passa do número de alvos possíveis quando são exatamente X
 export const tetoXAlvos = (e: Estado, d: Dado, ctx: Ctx, mx: number) =>
-  (d.alvos || []).reduce((m: number, a: Alvo) => a && a.min === 'X' ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, mx);
+  (d.alvos || []).reduce((m: number, a: Alvo) => a && a.min === 'X' ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, M.tetoXCarta(e, d, ctx, mx));
 // X do "Sacrifice X …" com alvo de poder até X: não passa do maior poder entre os alvos possíveis (não sacrifica à toa)
 export const xPorSac = (e: Estado, d: Dado, ctx: Ctx, mx: number) => {
   const a = (d.alvos || [])[0], pm = a && a.f && a.f.poder && a.f.poder.max === 'X' ? a.f.poder : null;

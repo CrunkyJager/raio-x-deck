@@ -211,7 +211,7 @@ M.PROC.atacar = (e, P, ask) => {
 
 // ---------- bloqueadores (CR 509.1), um defensor de cada vez na ordem do turno ----------
 function podeBloquear(e: Estado, b: Obj, d: number) {
-  return b.ctrl === d && M.temTipo(e, b, 'Creature') && !b.virada && !estEste(e, b, 'naoPodeBloquear', true);
+  return b.ctrl === d && M.temTipo(e, b, 'Creature') && !b.virada && !estEste(e, b, 'naoPodeBloquear', true) && !M.bloqueioProibido(e, b);
 }
 function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                                                          // 509.1b: restrições do atacante
   for (const s of M.dadoDe(e, at).est || []) {                                             // "não pode ser bloqueada (por X)"

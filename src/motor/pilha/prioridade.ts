@@ -22,7 +22,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: false })) return false;
   if (a.lealdade !== undefined) {                                     // CR 606.3: feitiço, uma por turno por permanente
     if (!M.velFeitico(e, j) || o.lealTurno === e.turno.n) return false;
-    if (a.lealdade < 0 && (o.marc.loyalty || 0) < -a.lealdade) return false;
+    const cl = M.custoLeal(a, 0); if (cl < 0 && (o.marc.loyalty || 0) < -cl) return false;
   } else if (a.vel === 'feitico' && !M.velFeitico(e, j) && !(a._equipar && e.turno.ativo === j && M.estSeu(e, j, 'equiparComoInstantanea'))) return false;   // Forge Anew: no seu turno, equipar na velocidade de instantânea
   if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;
   if (a.limite === 'vangloriar' && !M.podeVangloriar(e, o, k)) return false;   // 702.142a

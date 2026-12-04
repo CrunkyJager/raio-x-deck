@@ -226,7 +226,7 @@ Object.assign(H, {
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
@@ -236,7 +236,7 @@ Object.assign(H, {
       if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && Number.isInteger(f.pega.ate)))) return false;
       if (f.destinos ? !f.destinos.every((d: { para: string }) => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
       if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
-      return f.sobControle === undefined || f.sobControle === 'voce';
+      return (f.sobControle === undefined || f.sobControle === 'voce') && (f.senao === undefined || f.senao === 'mao');
     },
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], resto: any[] = [];
@@ -267,7 +267,7 @@ Object.assign(H, {
           if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice();
           else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate; vai = escolherN(ask, j, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: (id: number) => f.f.sub.filter((t: string) => (M.dadoDe(e, e.objs[id]).sub || []).includes(t)) } : {}) }); }
           tira(vai);
-          for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada });
+          for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada }); if (!vai.length) M.cavarSenao(e, f, j, vistos, plano, ask);
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id));
         resto.push(...vistos.filter(id => !pegou.has(id)));

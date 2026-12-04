@@ -145,8 +145,8 @@ M.jogFez = (e: Estado, j: number, k: string) =>
 const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some((s: Estatica) => s.modo === 'naoPodeConjurar'
   && s.afeta === 'cadaOponente' && (!s.f || (!!o && M.bate(e, o, s.f, { voce: t.ctrl }))))) || indice(e).est.some(id => {
   const F = e.objs[id]; if (F.ctrl === j) return false;
-  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente') && !s.f
-    && (!s.seJog || M.jogFez(e, j, s.seJog)) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
+  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente')
+    && M.naoConjVale(e, j, s, o, F) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,

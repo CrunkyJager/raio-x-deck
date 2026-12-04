@@ -2,7 +2,7 @@
 // (testes/tamanho.test.ts). Cada função fica pendurada em M e o arquivo de origem só chama numa linha.
 import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta } from '../nucleo';
 import type { AlvoEscolhido } from '../nucleo';
-import { H, jogsDe, qtdDe, pagouParaImpedir } from '../efeitos';
+import { H, jogsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
 
 // ---- começo do jogo (103.6a): Leylines e Gemstone Caverns (turno.ts) ----
 const kwComeco = (e: Estado, id: number) => (M.dadoDe(e, e.objs[id]).kw || []).find((k: PalavraChave) => k.k === 'comecaNoCampo');
@@ -116,6 +116,7 @@ M.PALAVRA.oponenteFerido7 = (e: Estado, ctx: Ctx) => M.vivos(e).some((j: number)
  *  planeswalkers they control" (Soul Shatter) = o de maior VM entre os do mesmo controlador que batem no resto do filtro */
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
+  if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
   if (f.maiorVm) {
     const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
     if (e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && vm(x) > vm(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); })) return true;
@@ -200,3 +201,37 @@ Object.assign(H, {
     },
   },
 });
+
+// ---- lote 26: −X de lealdade (Ugin, Tezzeret the Seeker), VM par (Void Winnower), cavar senão-mão (Planar Genesis), teto do X (Open the Way) ----
+/** custo de lealdade (606.4): '-X' tira o X anunciado */
+M.custoLeal = (a: any, x: number): number => a.lealdade === '-X' ? -x : a.lealdade;
+/** −X: anuncia o X (601.2b via 602.2b), de 0 até a lealdade que tem (pilha.ts ativar) */
+M.xLealdade = (e: Estado, j: number, o: Obj, a: any, ask: any): number => a.lealdade !== '-X' ? 0
+  : ask(j, 'x', Array.from({ length: (o.marc.loyalty || 0) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, leal: true }).v;
+/** IA do −X: "exile/destroy each …" → o X que tira mais do oponente que dela; senão o maior X que deixa o planeswalker vivo */
+M.xLealIA = (e: Estado, p: Pergunta): number => {
+  const F = e.objs[p.ctx.id], a = (M.atvDe(e, F) || []).find((x: any) => x.lealdade === '-X'), f0 = a && (a.fx || [])[0];
+  const vivo = Math.max(0, p.ops.findIndex((op: any) => op.v === Math.max(0, (F.marc.loyalty || 0) - 1)));
+  if (!f0 || !f0.em || !f0.em.todos || !['exilar', 'destruir'].includes(f0.op)) return vivo;
+  const nota = (v: number) => M.objetosQue(e, f0.em.todos, { voce: p.j, este: F.id, x: v })
+    .reduce((s: number, x: Obj) => s + (x.ctrl === p.j ? -1.5 : 1) * (1 + (M.dadoDe(e, x).vm || 0) / 4), 0);
+  let melhor = -1, nm = 0;
+  p.ops.forEach((op: any, k: number) => { const n = nota(op.v); if (n > 0 && n >= nm) { nm = n; melhor = k; } });   // empate: o menor X (guarda lealdade)
+  return melhor >= 0 ? melhor : p.ops.findIndex((op: any) => op.v === 0);
+};
+/** "Your opponents can't block with creatures …" de uma permanente: est naoPodeBloquear com afeta filtro (combate.ts podeBloquear) */
+M.bloqueioProibido = (e: Estado, b: Obj): boolean => e.campo.some(id => {
+  const F = e.objs[id];
+  return (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'naoPodeBloquear' && s.afeta && typeof s.afeta === 'object' && !s.afeta.este
+    && !s.se && M.bate(e, b, { ...s.afeta, zona: 'campo' }, { voce: F.ctrl, este: F.id }));
+});
+/** cavar senao 'mao': não pegou nenhuma → uma das vistas vai para a mão (fx/zonas.ts cavar) */
+M.cavarSenao = (e: Estado, f: Efeito, j: number, vistos: number[], plano: any[], ask: any) => {
+  if (f.senao !== 'mao' || !vistos.length) return;
+  for (const id of escolherN(ask, j, 'cavar', vistos, 1, { ctx: { para: 'mao' } })) plano.push({ id, j, para: 'mao', virada: false });
+};
+/** "seus oponentes não podem conjurar" de permanente: seJog (Angelic Arbiter) e o filtro f da mágica o (Void Winnower, Drannith) — estado/zonas.ts */
+M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): boolean =>
+  (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl })));
+/** "X can't be greater than …" (xMax da carta): o teto do X ao conjurar (pilha/escolher.ts tetoXAlvos) */
+M.tetoXCarta = (e: Estado, d: any, ctx: Ctx, mx: number): number => d.xMax === undefined ? mx : Math.min(mx, Math.max(0, qtdDe(e, d.xMax, ctx)));
