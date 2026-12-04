@@ -44,3 +44,13 @@ M.magiasDeOk = (c: any) => [undefined, 'oponentes', 'jogadores'].includes(c.quem
 /** conta {f} o 'nome' junta 'maior': o maior grupo com o mesmo nome ("eight or more artifacts with the same name", Mechanized Production) */
 M.maiorMesmoNome = (e: Estado, os: Obj[]) => { const n: Record<string, number> = {};
   for (const x of os) { const k = M.dadoDe(e, x).n || x.n; n[k] = (n[k] || 0) + 1; } return Math.max(0, ...Object.values(n)); };
+/** a palavra-chave é antimagia que vale contra a fonte F: sem 'de', contra qualquer uma; com 'de' (cores, como a proteção),
+ *  só contra fonte daquelas cores ("hexproof from blue and from black", Veil of Summer; 702.11d) */
+M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de || (!!F && M.protKwBate(k.de, M.dadoDe(e, F))));
+/** pode ser alvo de quem controla voce, vindo da fonte F (702.18 manto, 702.11 antimagia) */
+M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'manto')
+  || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F))));
+/** efeito temporário que impede anular a mágica o: o da próxima mágica (proximaMagica, t.mag) ou "spells you control can't be
+ *  countered this turn" (subst anulada com quem = filtro da mágica, sem proximaMagica: Veil of Summer; 101.2) */
+M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id && t.mag.ts === o.ts && t.subst.some((sb: any) => sb.ev === 'anulada')
+  : !t.proxMag && t.subst.some((sb: any) => sb.ev === 'anulada' && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl }));

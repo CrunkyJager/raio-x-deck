@@ -9992,6 +9992,16 @@ caso('104.2b', 'Mechanized Production: vence com 8+ artefatos de MESMO NOME (con
     igual(!!e.fim, vence, `${n} Sol Rings`);
   }
 });
+caso('702.11d', 'Veil of Summer: suas mágicas não podem ser anuladas neste turno; você e suas permanentes têm antimagia de AZUL e de PRETO', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Vampire Nighthawk'], [1, 'Hill Giant']], mao: [[0, 'Lightning Bolt'], [1, 'Lightning Bolt']] });
+  M.executar(e, M.carta('Veil of Summer').fx[1], ctxT(0), null);
+  const [meu, dele] = [0, 1].map(j => e.jogs[j].zonas.mao.find(id => e.objs[id].n === 'Lightning Bolt')!);
+  M.mover(e, meu, 'pilha'); M.mover(e, dele, 'pilha');
+  igual([M.anular(e, meu), M.anular(e, dele)], [false, true], 'só a minha é inanulável');
+  const b = objN(e, 0, 'Grizzly Bears'), preta = objN(e, 1, 'Vampire Nighthawk'), verm = objN(e, 1, 'Hill Giant'), A = { f: { tipo: ['Creature'], zona: 'campo' } };
+  igual([M.alvoLegal(e, A, { o: b.id, ts: b.ts }, { voce: 1, este: preta.id }), M.alvoLegal(e, A, { o: b.id, ts: b.ts }, { voce: 1, este: verm.id })], [false, true], 'fonte preta não mira; vermelha sim');
+  igual([M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: 1, este: preta.id }), M.alvoLegal(e, { f: 'jogador' }, { jog: 0 }, { voce: 1, este: verm.id })], [false, true], 'você também');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
