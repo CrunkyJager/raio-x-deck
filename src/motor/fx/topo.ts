@@ -19,6 +19,22 @@ Object.assign(H, {
       ctx.movidos = movidos(e, ids.filter(id => e.objs[id].zona === 'exilio'));
     },
   },
+  // "look at the top three cards of your library, then put them back in any order" (Halimar Depths, 401.4): quem olha escolhe,
+  // uma por vez, a que fica mais embaixo das N; a última escolhida fica no topo
+  reordenarTopo: {
+    qtd: q => Number.isInteger(q) && (q as number) > 0,
+    ok: f => f.em === undefined,
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      for (const j of jogsDe(e, f, ctx)) {
+        const g = e.jogs[j].zonas.grimorio, n = Math.min(f.qtd, g.length); if (n < 2) continue;
+        const resto = g.splice(g.length - n, n), nova: number[] = [];
+        while (resto.length > 1) {
+          const [id] = escolherN(ask!, j, 'escolherCarta', resto, 1, { ctx: { op: 'reordenarTopo' } }); resto.splice(resto.indexOf(id), 1); nova.push(id);
+        }
+        g.push(...nova, ...resto);
+      }
+    },
+  },
   // "An opponent chooses one of those cards. Shuffle that card into your library" (Emergent Ultimatum): das que o efeito anterior
   // moveu, o próximo oponente na ordem do turno escolhe uma, que volta ao grimório do dono embaralhada; 'anterior' fica o resto
   oponenteDevolve: {

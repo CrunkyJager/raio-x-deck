@@ -10020,6 +10020,16 @@ caso('702.16', 'Stonecoil Serpent: proteção de MULTICOLORIDAS; Shalai: você t
   e.objs[b].pil.alvos = [[{ jog: 0 }]];
   igual(M.alvoLegal(e, A, { o: b, ts: e.objs[b].ts }, { voce: 0 }), false, 'mira a mim (jogador), não permanente');
 });
+caso('401.4', 'Halimar Depths: olha as 3 do topo e devolve na ordem que quiser (reordenarTopo); Embercleave entra presa à criatura alvo', () => {
+  const e = cena({ mao: [[0, 'Opt'], [0, 'Hill Giant'], [0, 'Divination']], campo: [[0, 'Grizzly Bears']] });
+  for (const id of e.jogs[0].zonas.mao.slice()) M.mover(e, id, 'grimorio');   // topo: Divination, Hill Giant, Opt
+  const quer = ['Opt', 'Divination'];   // a 1ª escolhida fica mais embaixo; a que sobra (Hill Giant) no topo
+  M.executar(e, M.carta('Halimar Depths').gat[0].fx[0], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => e.objs[o.id!].n === quer[0] && quer.shift()) || ops[0]);
+  igual(e.jogs[0].zonas.grimorio.slice(-3).map(id => e.objs[id].n), ['Opt', 'Divination', 'Hill Giant']);
+  const b = objN(e, 0, 'Grizzly Bears'), ec = e.por(0, 'Embercleave');
+  M.executar(e, M.carta('Embercleave').gat[0].fx[0], { ...ctxT(0, { este: ec.id }), alvos: [[{ o: b.id, ts: b.ts }]] }, () => ({ a: 'nao' }));
+  igual(M.anexadoA(e, ec)?.id, b.id, 'Embercleave presa ao Urso');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
