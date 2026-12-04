@@ -38,11 +38,12 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, n = Math.min(f.qtd, g.length); if (n < 2) continue;
-        const resto = g.splice(g.length - n, n), nova: number[] = [];
+        // as cartas ficam no grimório enquanto o jogador escolhe a ordem (com a pergunta aberta, nenhuma fica sem zona)
+        const resto = g.slice(g.length - n), nova: number[] = [];
         while (resto.length > 1) {
           const [id] = escolherN(ask!, j, 'escolherCarta', resto, 1, { ctx: { op: 'reordenarTopo' } }); resto.splice(resto.indexOf(id), 1); nova.push(id);
         }
-        g.push(...nova, ...resto);
+        g.splice(g.length - n, n, ...nova, ...resto);
       }
     },
   },

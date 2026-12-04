@@ -1,0 +1,103 @@
+{
+ "bloco": "lote-modelos-37",
+ "por": "adepto-b",
+ "em": "2026-12-04",
+ "nota": "Plano Arena: os 10 primeiros modelos da fila de ferramentas/modelos.mjs --pedacos --popular 5000 (31 cartas novas)",
+ "casos": [
+  {
+   "carta": "Turbulent Springs",
+   "situacao": "oponentes com 7 terrenos somados",
+   "espera": "entra virada; com 8, desvirada"
+  },
+  {
+   "carta": "Abraded Bluffs",
+   "situacao": "entra",
+   "espera": "virada; 1 de dano no oponente alvo"
+  },
+  {
+   "carta": "Bloodforged Battle-Axe",
+   "situacao": "criatura equipada causa dano de combate a jogador",
+   "espera": "ficha cópia do Machado"
+  },
+  {
+   "carta": "Homunculus Horde",
+   "situacao": "segunda compra no turno",
+   "espera": "ficha cópia dele"
+  },
+  {
+   "carta": "Giant Adephage",
+   "situacao": "dano de combate em jogador",
+   "espera": "ficha cópia dele"
+  },
+  {
+   "carta": "Polyraptor",
+   "situacao": "leva dano",
+   "espera": "ficha cópia dele"
+  },
+  {
+   "carta": "Valgavoth's Lair",
+   "situacao": "entra escolhendo azul",
+   "espera": "virada; {T}: {U}; resistência a magia"
+  },
+  {
+   "carta": "Iridescent Vinelasher",
+   "situacao": "terreno seu entra",
+   "espera": "1 de dano no oponente alvo"
+  },
+  {
+   "carta": "Aragorn, the Uniter",
+   "situacao": "conjura mágica vermelha",
+   "espera": "3 de dano no oponente alvo"
+  },
+  {
+   "carta": "Hedron Detonator",
+   "situacao": "vira e sacrifica 2 artefatos",
+   "espera": "exila o topo; pode jogar neste turno"
+  },
+  {
+   "carta": "Third Path Iconoclast",
+   "situacao": "conjura mágica não-criatura",
+   "espera": "Soldado 1/1 artefato incolor"
+  },
+  {
+   "carta": "Urza's Factory",
+   "situacao": "paga {7} e vira",
+   "espera": "Assembly-Worker 2/2"
+  },
+  {
+   "carta": "Impulsive Pilferer",
+   "situacao": "morre",
+   "espera": "Tesouro"
+  },
+  {
+   "carta": "Angel of Indemnity",
+   "situacao": "entra com permanente de VM 4 no cemitério",
+   "espera": "volta ao campo"
+  },
+  {
+   "carta": "Studious First-Year",
+   "situacao": "entra preparada",
+   "espera": "pode conjurar cópia de Rampant Growth"
+  },
+  {
+   "carta": "Somberwald Sage",
+   "situacao": "vira",
+   "espera": "3 manas de uma cor só para criatura"
+  },
+  {
+   "carta": "Mishra's Workshop",
+   "situacao": "vira",
+   "espera": "{C}{C}{C} só para artefato"
+  },
+  {
+   "carta": "Beledros Witherbloom",
+   "situacao": "manutenção de qualquer jogador",
+   "espera": "Peste 1/1; paga 10 de vida, desvira terrenos 1x por turno"
+  },
+  {
+   "carta": "Sedgemoor Witch",
+   "situacao": "conjura instantânea",
+   "espera": "Peste 1/1 que dá 1 de vida ao morrer"
+  }
+ ]
+}

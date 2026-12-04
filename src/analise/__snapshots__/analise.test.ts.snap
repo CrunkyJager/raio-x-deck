@@ -12,8 +12,8 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "total": 100,
   "trocas": [
     "Damn → Erebos, Bleak-Hearted",
-    "Anointed Procession → Lorehold Command",
-    "New Blood → Bounty Board",
+    "New Blood → Lorehold Command",
+    "Ruinous Ultimatum → Bounty Board",
   ],
 }
 `;
@@ -84,8 +84,8 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "total": 100,
   "trocas": [
     "Extinguish All Hope → Fall of Gil-galad",
-    "Composer of Spring → Song of Freyalise",
     "Battle at the Helvault → Killian, Decisive Mentor",
+    "Assassin's Trophy → Chains of Custody",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Gilded Goose → Malevolent Rumble",
     "Dazzling Theater // Prop Room → Lorehold Command",
-    "Lightning Greaves → Basking Broodscale",
+    "Lightning Greaves → Chandra, Flamecaller",
+    "Drumbellower → Outcaster Trailblazer",
   ],
 }
 `;
@@ -157,7 +157,7 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "trocas": [
     "Victimize → Bounty Board",
     "Blade of the Bloodchief → Phial of Galadriel",
-    "Austere Command → Carrier Thrall",
+    "Austere Command → Sorin, Solemn Visitor",
   ],
 }
 `;
@@ -192,8 +192,8 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "total": 100,
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
-    "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gran-Gran",
+    "Flawless Maneuver → Kozilek's Command",
+    "Taunt from the Rampart → Dismissive Pyromancer",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Chromatic Lantern → Sorin, Solemn Visitor",
     "Bag End Banquet → Waste Not",
-    "Nuka-Cola Vending Machine → Exemplar of Light",
+    "Cultivate → Exemplar of Light",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Flawless Maneuver → The Beast, Deathless Prince",
-    "Archfiend of Depravity → Akiri, Fearless Voyager",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Archfiend of Depravity → The Beast, Deathless Prince",
+    "Deflecting Swat → Akiri, Fearless Voyager",
+    "Reanimate → Memnarch, the Warden",
   ],
 }
 `;
@@ -354,8 +354,8 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "total": 100,
   "trocas": [
     "Seizan, Perverter of Truth → Sunset Strikemaster",
-    "Reforge the Soul → Firemind's Research",
-    "Fate Unraveler → Emrakul's Messenger",
+    "Propaganda → Firemind's Research",
+    "Font of Mythos → Emrakul's Messenger",
   ],
 }
 `;
@@ -372,8 +372,8 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "total": 100,
   "trocas": [
     "Risen Reef → Flubs, the Fool",
-    "Lotus Cobra → Dragonback Assault",
-    "Spelunking → Firemind's Research",
+    "Cultivate → Dragonback Assault",
+    "Arcane Signet → Firemind's Research",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Second Harvest → Malevolent Rumble",
     "Pack Leader → Kozilek's Command",
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Heroic Intervention → Lorehold Command",
   ],
 }
 `;
@@ -425,9 +425,9 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Gravecrawler → Bringer of the Last Gift",
-    "Wonder → Sheoldred // The True Scriptures",
-    "Ob Nixilis, the Fallen → Smuggler's Surprise",
+    "Wonder → Bringer of the Last Gift",
+    "Ob Nixilis, the Fallen → Sheoldred // The True Scriptures",
+    "Tatyova, Benthic Druid → Smuggler's Surprise",
   ],
 }
 `;
@@ -445,7 +445,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "trocas": [
     "Reanimate → Erebos, Bleak-Hearted",
     "Reassembling Skeleton → The Sackville-Bagginses",
-    "Inkshield → Skyclave Shadowcat",
+    "Toxic Deluge → Skyclave Shadowcat",
   ],
 }
 `;
@@ -479,8 +479,8 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Chromatic Lantern → Niv-Mizzet, Guildpact",
-    "Dragonlord's Servant → Sword of Fire and Ice",
+    "Dragonlord's Servant → Niv-Mizzet, Guildpact",
+    "Sarkhan, Soul Aflame → Sword of Fire and Ice",
     "Dracogenesis → Parapet Thrasher",
   ],
 }
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Cryptex",
-    "Mindcrank → Aberrant",
-    "Fraying Sanity → Cankerbloom",
+    "Fraying Sanity → Aberrant",
+    "Altar of the Brood → Cankerbloom",
   ],
 }
 `;
@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Firemind's Research",
-    "Flusterstorm → Arcane Infusion",
-    "Underworld Breach → Peer Through Depths",
+    "Underworld Breach → Arcane Infusion",
+    "Ophidian Eye → Peer Through Depths",
   ],
 }
 `;
@@ -607,7 +607,7 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "trocas": [
     "Run Amok → Goblin Trashmaster",
     "Temur Battle Rage → Gleeful Demolition",
-    "Titan's Strength → Conspicuous Snoop",
+    "Ruby Medallion → Conspicuous Snoop",
   ],
 }
 `;

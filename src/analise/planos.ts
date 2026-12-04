@@ -3,6 +3,7 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise } from './tipos';
+import { rolesOf, isLand, subtypes, isTutor } from './cartas';
 
 /** o que a detecção lê do deck */
 export interface ContextoPlano {
@@ -10,6 +11,8 @@ export interface ContextoPlano {
   /** texto Oracle dos comandantes (só a 1ª face) */
   o: string;
   nome: string;
+  /** maior custo entre os comandantes */
+  mv: number;
   /** cartas do deck que são aura/equipamento */
   nAnexo: number;
   /** planos já detectados antes deste (o voltron usa o ataque) */
@@ -42,7 +45,8 @@ const VOLTRON_RX = /Aura|Equipment|attached|equipped|enchanted creature/i;
 export const PLANOS: Plano[] = [
   {
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics'], edh: 'goad', tipo: 'plano',
-    detecta: ({ o }) => GOAD_RX.test(o),
+    // T27 parte 2 (planos.md #29): também liga com >= 6 cartas de goad no deck (antes só pelo comandante)
+    detecta: ({ A, o }) => GOAD_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && GOAD_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
     frase: nome => `${nome} vence fazendo os oponentes se atacarem enquanto você fica protegido`,
   },
@@ -51,6 +55,330 @@ export const PLANOS: Plano[] = [
     detecta: ({ o }) => ATAQUE_RX.test(o),
     quer: () => ['ímpeto (atacar no turno em que entra)'],
     frase: nome => `${nome} vence atacando`,
+  },
+  {
+    // T27 parte 2 (planos.md #2): muitas criaturas/fichas + hino/finalizador. Sinal: >= 15 geradores de ficha (função
+    // 'tokens' lida do banco próprio; regex só para carta sem dado) ou tribo grande (>= 25 criaturas do tipo, custo médio <= 3,5).
+    k: 'largo', n: 'Ir largo (go-wide)', sinonimos: ['ir largo', 'go-wide', 'go wide', 'fichas', 'tokens'], edh: 'tokens', tipo: 'plano',
+    detecta: ({ A }) => {
+      if (A.uniq.filter(c => !isLand(c) && rolesOf(c).has('tokens')).length >= 15) return true;
+      if (!A.tribe || A.tribe[1] < 25) return false;
+      // tribo grande só é ir largo com criatura barata (dragões de 5+ manas são criaturas grandes, não mesa larga)
+      const cri = A.uniq.filter(c => /Creature/.test(c.t.split(' // ')[0]) && subtypes(c).includes(A.tribe![0]));
+      return cri.reduce((s, c) => s + c.v, 0) / Math.max(1, cri.length) <= 3.5;
+    },
+    quer: () => ['geradores de fichas que repetem (todo turno ou a cada gatilho)', 'hinos que dão força a todas as suas criaturas', 'um finalizador em massa (Overrun, Craterhoof) para fechar o jogo de uma vez'],
+    frase: nome => `${nome} vence enchendo a mesa de criaturas e fechando com um finalizador em massa`,
+  },
+  {
+    // T27 parte 2 (planos.md #4): poucas criaturas enormes com atropelar. Sinal: >= 12 criaturas no deck (fora o
+    // comandante) com custo médio >= 4 e força média >= 4 (força '*' não conta). Ir largo tem prioridade (fichas).
+    k: 'grande', n: 'Criaturas grandes (stompy)', sinonimos: ['criaturas grandes', 'stompy', 'big creatures'], edh: null, tipo: 'plano',
+    detecta: ({ A, ativos }) => {
+      if (ativos.has('largo')) return false;
+      const cri = A.uniq.filter(c => /Creature/.test(c.t.split(' // ')[0]) && !A.cmds.includes(c));
+      if (cri.length < 12) return false;
+      const fp = cri.map(c => parseInt(String(c.p || ''), 10)).filter(n => !isNaN(n));
+      return cri.reduce((s, c) => s + c.v, 0) / cri.length >= 4 && fp.reduce((s, n) => s + n, 0) / Math.max(1, fp.length) >= 4;
+    },
+    quer: () => ['ramp barato para chegar cedo às criaturas enormes', 'atropelar (para o dano passar pelos bloqueadores)', 'proteção para a criatura grande que está na mesa'],
+    frase: nome => `${nome} vence com poucas criaturas enormes que atropelam`,
+  },
+  {
+    // T27 parte 2 (planos.md #5): 10 marcadores de veneno. Sinal: o comandante tem infect/toxic/veneno, ou >= 8 cartas
+    // com infect/toxic/poison (proliferar sozinho não basta: Superamigos e +1/+1 também proliferam).
+    k: 'veneno', n: 'Veneno (infect/toxic)', sinonimos: ['veneno', 'infect', 'toxic', 'poison'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => VENENO_RX.test(o) || A.uniq.filter(c => VENENO_RX.test(c.o || '')).length >= 8,
+    quer: () => ['criaturas com infect ou toxic, de preferência com evasão', 'proliferar (cada um põe mais veneno em todos de uma vez)', 'bônus de força barato para a criatura com infect'],
+    frase: nome => `${nome} vence dando 10 marcadores de veneno`,
+  },
+  {
+    // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
+    k: 'combates', n: 'Combate extra', sinonimos: ['combate extra', 'extra combat', 'combates extras'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
+    quer: () => ['cartas de combate extra', 'desvirar as criaturas (para atacar de novo)', 'ímpeto'],
+    frase: nome => `${nome} vence atacando várias vezes no mesmo turno`,
+  },
+  {
+    // T27 parte 2 (planos.md #7): devolver as coisas deles e bater com criatura barata/evasiva. Sinal: ninjutsu no
+    // comandante ou em >= 5 cartas; ou comandante evasivo de até 3 manas com >= 8 devoluções (bounce) no deck.
+    k: 'tempo', n: 'Tempo / devolver', sinonimos: ['tempo', 'devolver', 'bounce', 'ninjutsu', 'ninjas'], edh: null, tipo: 'plano',
+    detecta: ({ A, o, mv }) => {
+      if (/Ninjutsu/i.test(o) || A.uniq.filter(c => /Ninjutsu/i.test(c.o || '')).length >= 5) return true;
+      return mv <= 3 && EVASAO_RX.test(o) && A.uniq.filter(c => BOUNCE_RX.test(c.o || '')).length >= 8;
+    },
+    quer: () => ['devoluções baratas (1–2 manas) para tirar bloqueador ou atrasar o oponente', 'criaturas baratas com evasão', 'ninjutsu (trocar a criatura que passou por uma melhor)'],
+    frase: nome => `${nome} vence atrasando os oponentes e batendo com criaturas baratas e evasivas`,
+  },
+  {
+    // T27 parte 2 (planos.md #8): pôr coisa enorme em jogo sem pagar. Sinal: o comandante põe da mão no campo
+    // (Kaalia, Ilharg; cascata no comandante não conta: The First Sliver é ir largo) ou >= 4 peças de trapaça (Sneak Attack, Elvish Piper, Quicksilver Amulet, cascata/descobrir).
+    k: 'trapaca', n: 'Trapaça de custo (cheat)', sinonimos: ['trapaça', 'cheat', 'trapaca'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => TRAPACA_RX.test(o.replace(/\bCascade\b|\bDiscover \d/gi, '')) || A.uniq.filter(c => !A.cmds.includes(c) && TRAPACA_RX.test(c.o || '')).length >= 4,
+    quer: () => ['peças que põem a criatura da mão no campo sem pagar (Sneak Attack, Elvish Piper)', 'alvos enormes (7+ manas) que valem a trapaça', 'proteção para a peça de trapaça'],
+    frase: nome => `${nome} vence pondo criaturas enormes em jogo sem pagar o custo`,
+  },
+  {
+    // T27 parte 2 (planos.md #9): sacrificar e drenar 1 de cada vez. Sinal: o comandante tem gatilho de morte ou é
+    // saída de sacrifício; ou o deck tem >= 5 saídas de sacrifício e >= 5 gatilhos de morte que drenam/compram.
+    k: 'aristo', n: 'Aristocratas', sinonimos: ['aristocratas', 'aristocrats', 'sacrifício'], edh: 'aristocrats', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      if (MORTE_RX.test(o) || SAIDA_RX.test(o)) return true;
+      const n = (rx: RegExp) => A.uniq.filter(c => !A.cmds.includes(c) && rx.test(c.o || '')).length;
+      return n(SAIDA_RX) >= 5 && n(MORTE_RX) >= 5;
+    },
+    quer: () => ['saídas de sacrifício grátis (sacrificar sem pagar mana)', 'gatilhos de morte que drenam ou compram', 'fonte de corpos (fichas, criaturas que voltam)'],
+    frase: nome => `${nome} vence sacrificando criaturas e drenando os oponentes aos poucos`,
+  },
+  {
+    // T27 parte 2 (planos.md #10): tirar vida de todos sem combate. Sinal: o comandante drena/causa dano a cada
+    // oponente fora do combate e o deck tem >= 4 gatilhos disso, ou >= 8 cartas que fazem isso em gatilho (Whenever/At the beginning).
+    k: 'dreno', n: 'Dreno / group slug', sinonimos: ['dreno', 'drain', 'group slug', 'burn'], edh: 'group-slug', tipo: 'plano',
+    detecta: ({ A, o, ativos }) => {
+      if (ativos.has('aristo')) return false;   // aristocratas já pesa o dreno pela morte
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && DRENO_RX.test(c.o || '') && /Whenever|At the beginning/i.test(c.o || '')).length;
+      // comandante que drena só conta com apoio no deck (Vivi e Omnath drenam de lado; o plano deles é outro)
+      return (DRENO_RX.test(o) && !/combat damage/i.test(o) && n >= 4) || n >= 8;
+    },
+    quer: () => ['gatilhos que drenam ou causam dano a cada oponente (todo turno ou a cada ação)', 'multiplicadores (dobrar dano ou gatilho)', 'defesa: o deck ganha devagar e vira alvo'],
+    frase: nome => `${nome} vence tirando vida de todos os oponentes sem precisar atacar`,
+  },
+  {
+    // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
+    // life", ou >= 2 pagamentos (Sanguine Bond, Exquisite Blood) e >= 8 fontes de ganho de vida repetido.
+    k: 'vida', n: 'Ganho de vida que vira dano', sinonimos: ['ganho de vida', 'lifegain', 'vida'], edh: 'lifegain', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      if (VIDA_PAGA_RX.test(o)) return true;
+      const n = (f: (c: any) => boolean) => A.uniq.filter(c => !A.cmds.includes(c) && f(c)).length;
+      return n(c => VIDA_PAGA_RX.test(c.o || '')) >= 2 && n(c => VIDA_FONTE_RX.test(c.o || '')) >= 8;
+    },
+    quer: () => ['pagamentos que transformam vida ganha em perda do oponente ou em força', 'fontes de ganho de vida que repetem (cada criatura que entra, cada ataque)', 'vínculo com a vida (lifelink) barato'],
+    frase: nome => `${nome} vence transformando cada vida ganha em dano nos oponentes`,
+  },
+  {
+    // T27 parte 2 (planos.md #12): cada terreno gera valor/dano/fichas. Sinal: landfall no comandante, ou >= 8 cartas.
+    k: 'landfall', n: 'Landfall', sinonimos: ['landfall', 'terrenos'], edh: 'landfall', tipo: 'plano',
+    detecta: ({ A, o }) => LANDFALL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && LANDFALL_RX.test(c.o || '')).length >= 8,
+    quer: () => ['jogar terreno extra por turno', 'buscar terreno direto para o campo (fetch, ramp de terreno)', 'cartas com landfall que dão valor, dano ou fichas'],
+    frase: nome => `${nome} vence ganhando valor a cada terreno que entra`,
+  },
+  {
+    // T27 parte 2 (planos.md #13): reusar terrenos do cemitério. Sinal: comandante joga/devolve terreno do cemitério,
+    // ou >= 3 peças disso no deck (Crucible of Worlds, Ramunap Excavator, Conduit of Worlds…).
+    k: 'terrcemit', n: 'Terrenos do cemitério', sinonimos: ['terrenos do cemitério', 'lands', 'lands matter'], edh: 'lands', tipo: 'plano',
+    detecta: ({ A, o }) => TERRCEMIT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TERRCEMIT_RX.test(c.o || '')).length >= 3,
+    quer: () => ['jogar terreno do cemitério (Crucible, Ramunap)', 'sacrificar terreno com valor (fetch, terreno que se sacrifica)', 'terreno extra por turno'],
+    frase: nome => `${nome} vence reusando os terrenos do cemitério`,
+  },
+  {
+    // T27 parte 2 (planos.md #14): repetir "quando entra". Sinal: o comandante faz blink (exila e devolve) ou dobra
+    // gatilho de entrar, ou >= 8 cartas de blink no deck.
+    k: 'blink', n: 'Blink / ETB', sinonimos: ['blink', 'flicker', 'etb'], edh: 'blink', tipo: 'plano',
+    detecta: ({ A, o }) => BLINK_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && BLINK_RX.test(c.o || '')).length >= 8,
+    quer: () => ['blink barato (exilar e devolver na hora)', 'criaturas com gatilho forte ao entrar', 'dobrar gatilho de entrar (Panharmonicon)'],
+    frase: nome => `${nome} vence repetindo os gatilhos de entrar no campo`,
+  },
+  {
+    // T27 parte 2 (planos.md #15): comprar/gerar a cada encantamento ou artefato. Sinal: o comandante é motor por
+    // tipo (Constellation, "Whenever you cast an enchantment/artifact spell"), ou >= 6 motores no deck.
+    k: 'enchant', n: 'Enchantress / artefatos', sinonimos: ['enchantress', 'encantamentos', 'artefatos'], edh: 'enchantress', tipo: 'plano',
+    detecta: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
+    quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
+    frase: nome => `${nome} vence ganhando cartas e valor a cada encantamento ou artefato`,
+  },
+  {
+    // T27 parte 2 (planos.md #16): gatilhos de instantânea/feitiço. Sinal: o comandante tem gatilho de mágica
+    // (magecraft, prowess, "Whenever you cast an instant or sorcery") e o deck tem >= 20 instantâneas/feitiços; ou >= 28.
+    k: 'spells', n: 'Spellslinger', sinonimos: ['spellslinger', 'mágicas', 'spells'], edh: 'spellslinger', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const n = A.uniq.filter(c => /Instant|Sorcery/.test(c.t.split(' // ')[0])).length;
+      return (MAGICA_RX.test(o) && n >= 20) || n >= 28;
+    },
+    quer: () => ['instantâneas e feitiços baratos', 'redutores de custo', 'cópia de mágica'],
+    frase: nome => `${nome} vence com gatilhos a cada instantânea ou feitiço`,
+  },
+  {
+    // T27 parte 2 (planos.md #17): um turno com muitas mágicas. Sinal: o comandante conta mágicas do turno/tem Storm,
+    // ou o deck tem >= 2 cartas de Storm/"spells cast this turn" e >= 4 rituais.
+    k: 'storm', n: 'Storm / turno explosivo', sinonimos: ['storm', 'turno explosivo'], edh: 'storm', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nS = A.uniq.filter(c => STORM_RX.test(c.o || '')).length;
+      const nR = A.uniq.filter(c => /Instant|Sorcery/.test(c.t.split(' // ')[0]) && RITUAL_RX.test(c.o || '')).length;
+      return STORM_RX.test(o) ? nR >= 2 || nS >= 2 : nS >= 2 && nR >= 4;
+    },
+    quer: () => ['rituais', 'redutores de custo', 'recursão de mágica', 'finalizador de Storm'],
+    frase: nome => `${nome} vence num turno explosivo com muitas mágicas`,
+  },
+  {
+    // T27 parte 2 (planos.md #18): encadear turnos extras. Sinal: o comandante dá turno extra ou o deck tem >= 4.
+    k: 'turnos', n: 'Turnos extras', sinonimos: ['turnos extras', 'extra turns'], edh: 'extra turns', tipo: 'plano',
+    detecta: ({ A, o }) => TURNO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TURNO_RX.test(c.o || '')).length >= 4,
+    quer: () => ['turnos extras', 'recursão de mágica', 'cópia de mágica'],
+    frase: nome => `${nome} vence encadeando turnos extras`,
+  },
+  {
+    // T27 parte 2 (planos.md #19): rampar muito e ganhar com uma mágica X enorme. Sinal: o comandante dobra mana/
+    // barateia X ou o deck tem >= 4 mágicas X de dano/dreno.
+    k: 'fireball', n: 'Fireball / mágica X', sinonimos: ['fireball', 'mágica x', 'x spells'], edh: 'x spells', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nX = A.uniq.filter(c => !A.cmds.includes(c) && XDANO_RX.test(c.o || '') && /\{X\}/.test(c.m || '')).length;
+      return (DOBRA_RX.test(o) || /\{X\}[^.]*cost|X is (twice|doubled)/i.test(o)) ? nX >= 2 : nX >= 4;
+    },
+    quer: () => ['mágicas X que causam dano ou drenam', 'ramp grande', 'dobradores de mana'],
+    frase: nome => `${nome} vence rampando muito e soltando uma mágica X enorme`,
+  },
+  {
+    // T27 parte 2 (planos.md #20): pôr coisa grande no cemitério e trazer de volta. Sinal: o comandante reanima,
+    // ou o deck tem >= 6 reanimações e >= 4 enchedores (descarte/moer próprio).
+    k: 'reanimar', n: 'Reanimador', sinonimos: ['reanimador', 'reanimator', 'reanimar'], edh: 'reanimator', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nR = A.uniq.filter(c => !A.cmds.includes(c) && REANIMA_RX.test(c.o || '')).length;
+      const nE = A.uniq.filter(c => ENCHE_RX.test(c.o || '')).length;
+      return REANIMA_RX.test(o) ? nR >= 3 : nR >= 6 && nE >= 4;
+    },
+    quer: () => ['reanimação barata', 'enchedores de cemitério (descarte, moer)', 'alvos grandes'],
+    frase: nome => `${nome} vence trazendo criaturas grandes de volta do cemitério`,
+  },
+  {
+    // T27 parte 2 (planos.md #21): jogar a partir do cemitério. Sinal: o comandante lê o cemitério/joga de lá,
+    // ou o deck tem >= 8 cartas de flashback/escape/dredge/jogar do cemitério e >= 4 enchedores.
+    k: 'cemit', n: 'Valor do cemitério', sinonimos: ['self-mill', 'cemitério', 'graveyard'], edh: 'self-mill', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nJ = A.uniq.filter(c => !A.cmds.includes(c) && CEMIT_RX.test(c.o || '')).length;
+      const nE = A.uniq.filter(c => ENCHE_RX.test(c.o || '')).length;
+      return (CEMIT_RX.test(o) || /cards? in your graveyard|leaves? your graveyard/i.test(o) || (/\bmills?\b/i.test(o) && !MILL_RX.test(o))) ? nE >= 6 : nJ >= 8 && nE >= 4;
+    },
+    quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
+    frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
+  },
+  {
+    // T27 parte 2 (planos.md #22): esvaziar o grimório dos oponentes. Sinal: o comandante moe oponente, ou o deck tem >= 8 moedores.
+    k: 'mill', n: 'Mill (oponentes)', sinonimos: ['mill', 'moer'], edh: 'mill', tipo: 'plano',
+    detecta: ({ A, o }) => MILL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MILL_RX.test(c.o || '')).length >= 8,
+    quer: () => ['moedores em massa', 'multiplicadores de mill', 'defesa até o fim'],
+    frase: nome => `${nome} vence esvaziando o grimório dos oponentes`,
+  },
+  {
+    // T27 parte 2 (planos.md #23): responder a tudo e ganhar tarde. Sinal: >= 15 respostas (contramágica, remoção,
+    // limpa-mesa) com >= 6 contramágicas e poucas criaturas (<= 15).
+    k: 'controle', n: 'Controle (draw-go)', sinonimos: ['controle', 'control', 'draw-go'], edh: 'control', tipo: 'plano',
+    detecta: ({ A }) => {
+      const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
+      const nCri = A.uniq.filter(c => !A.cmds.includes(c) && /Creature/.test(c.t.split(' // ')[0])).length;
+      return r('counter') >= 6 && r('counter') + r('removal') + r('wipe') >= 15 && nCri <= 15;
+    },
+    quer: () => ['respostas baratas (contramágica, remoção instantânea)', 'compra de cartas', '1 a 3 finalizadores'],
+    frase: nome => `${nome} vence respondendo a tudo e ganhando no fim do jogo`,
+  },
+  {
+    // T27 parte 2 (planos.md #24): limpar a mesa sempre e sobreviver melhor que todos. Sinal: >= 5 limpa-mesas
+    // e >= 3 proteções/indestrutível/recursão; ou o comandante sobrevive ou se beneficia do limpa-mesa (>= 4). Sempre com <= 18 criaturas.
+    k: 'limpa', n: 'Limpa e reconstrói', sinonimos: ['limpa-mesa', 'wrath', 'boardwipe'], edh: 'wraths', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
+      const nW = r('wipe'), nCri = A.uniq.filter(c => !A.cmds.includes(c) && /Creature/.test(c.t.split(' // ')[0])).length;
+      if (nCri > 18) return false;   // deck de criaturas com alguns limpa-mesas não é este plano
+      return (/Whenever (a|another) creature (you control )?dies|Indestructible|Whenever one or more creatures die|destroy all/i.test(o) && nW >= 4) || (nW >= 5 && r('protect') + r('recursion') >= 3);
+    },
+    quer: () => ['limpa-mesas', 'proteção própria (indestrutível, fase)', 'recursão e motores que não são criatura'],
+    frase: nome => `${nome} vence limpando a mesa e sobrevivendo melhor que todos`,
+  },
+  {
+    // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 7 peças de trava/imposto (STAX_RX; a função
+    // 'stax' do Scryfall pega hatebear demais: 6 decks do banco ligavam), ou o comandante trava e o deck tem >= 4.
+    k: 'stax', n: 'Stax / trava', sinonimos: ['stax', 'trava', 'prison'], edh: 'stax', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && STAX_RX.test(c.o || '')).length;
+      return (STAX_RX.test(o) ? n >= 4 : n >= 7) && !/\b(each|all) players? (draws?|adds?)/i.test(o);
+    },
+    quer: () => ['travas assimétricas', 'peças de stax baratas', 'motor que não sofre a própria trava'],
+    frase: nome => `${nome} vence travando a mesa para os oponentes não jogarem`,
+  },
+  {
+    // T27 parte 2 (planos.md #26): deixar os oponentes sem mana. Sinal: >= 4 cartas de destruição de terreno
+    // (ou >= 2 se o comandante destrói terreno).
+    k: 'mld', n: 'Destruição de terrenos (MLD)', sinonimos: ['mld', 'destruição de terrenos', 'land destruction'], edh: 'land destruction', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && LD_RX.test(c.o || '')).length;
+      return LD_RX.test(o) ? n >= 2 : n >= 4;
+    },
+    quer: () => ['destruição de terreno', 'mana de artefato que sobrevive', 'recuperação de terrenos'],
+    frase: nome => `${nome} vence deixando os oponentes sem mana`,
+  },
+  {
+    // T27 parte 2 (planos.md #27): ganhar com as cartas dos oponentes. Sinal: o comandante rouba/joga o que é deles,
+    // ou o deck tem >= 6 cartas de roubo.
+    k: 'roubo', n: 'Roubo (theft)', sinonimos: ['roubo', 'theft', 'roubar'], edh: 'theft', tipo: 'plano',
+    detecta: ({ A, o }) => ROUBO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ROUBO_RX.test(c.o || '')).length >= 6,
+    quer: () => ['roubo e cópia do que é deles', 'sacrificar o que roubou', 'mana de qualquer cor'],
+    frase: nome => `${nome} vence jogando com as cartas dos oponentes`,
+  },
+  {
+    // T27 parte 2 (planos.md #28): castigar quem compra/descarta. Sinal: o comandante pune compra/descarte e o deck
+    // tem >= 2 wheels; ou >= 3 wheels e >= 3 punições.
+    k: 'mao', n: 'Punir mão (wheel/descarte)', sinonimos: ['wheel', 'punir mão', 'descarte'], edh: 'wheels', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nW = A.uniq.filter(c => !A.cmds.includes(c) && WHEEL_RX.test(c.o || '')).length;
+      const nP = A.uniq.filter(c => !A.cmds.includes(c) && PUNE_RX.test(c.o || '')).length;
+      return PUNE_RX.test(o) ? nW >= 2 : nW >= 3 && nP >= 3;
+    },
+    quer: () => ['wheels (todos descartam e compram)', 'punição por compra ou descarte', 'descarte forçado'],
+    frase: nome => `${nome} vence castigando cada carta que os oponentes compram ou descartam`,
+  },
+  {
+    // T27 parte 2 (planos.md #30): não ser atacado e ganhar devagar. Sinal: >= 4 impostos de ataque/névoas.
+    k: 'fort', n: 'Pillow fort', sinonimos: ['pillow fort', 'forte'], edh: 'pillowfort', tipo: 'plano',
+    detecta: ({ A, o }) => FORT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && FORT_RX.test(c.o || '')).length >= 4,
+    quer: () => ['imposto de ataque', 'encantamentos defensivos', 'finalizador que não ataca'],
+    frase: nome => `${nome} vence sem ser atacado, devagar`,
+  },
+  {
+    // T27 parte 2 (planos.md #31): ajudar todos e ganhar com o que sobra. Sinal: o comandante é simétrico ("each player draws/adds")
+    // ou o deck tem >= 6 cartas simétricas de compra/mana.
+    k: 'hug', n: 'Group hug', sinonimos: ['group hug', 'hug'], edh: 'group hug', tipo: 'plano',
+    detecta: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
+    quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
+    frase: nome => `${nome} vence ajudando a mesa toda e aproveitando melhor que todos`,
+  },
+  {
+    // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
+    // Sinal: o comandante tem caos ou o deck tem >= 6 cartas de caos.
+    k: 'caos', n: 'Caos', sinonimos: ['caos', 'chaos'], edh: 'chaos', tipo: 'plano',
+    detecta: ({ A, o }) => CAOS_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && CAOS_RX.test(c.o || '')).length >= 6,
+    quer: () => ['caos que você aproveita', 'proteção', 'compra para se recuperar'],
+    frase: nome => `${nome} vence bagunçando a mesa e aproveitando o caos melhor que todos`,
+  },
+  {
+    // T27 parte 2 (planos.md #33): vários planeswalkers e o ultimate. Sinal: o comandante fala de planeswalkers/lealdade
+    // (Commodore Guff, Dihada, Teferi Temporal Archmage), ou o deck tem >= 10 planeswalkers.
+    k: 'pw', n: 'Superamigos', sinonimos: ['superamigos', 'superfriends', 'planeswalkers'], edh: 'superfriends', tipo: 'plano',
+    detecta: ({ A, o }) => PW_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && /Planeswalker/.test(c.t)).length >= 10,
+    quer: () => ['planeswalkers', 'proliferar e cartas que dão lealdade', 'proteção para os planeswalkers'],
+    frase: nome => `${nome} vence com vários planeswalkers chegando ao ultimate`,
+  },
+  {
+    // T27 parte 2 (planos.md #34): 2–3 cartas que juntas geram infinito e ganham. Sinal (dado por nome, COMBOS): o deck
+    // fecha >= 2 combos conhecidos, ou fecha 1 e tem >= 3 tutores para achar as peças.
+    k: 'combo', n: 'Combo infinito', sinonimos: ['combo', 'combo infinito'], edh: 'combo', tipo: 'plano',
+    detecta: ({ A }) => { const n = combosDoDeck([...A.uniq, ...A.cmds].map(c => c.name)).length; return n >= 2 || (n >= 1 && A.uniq.filter(c => isTutor(c)).length >= 3); },
+    quer: () => ['as peças do combo', 'tutores para achar a peça que falta', 'proteção do combo (anulação, resistência)'],
+    frase: nome => `${nome} vence montando um combo infinito`,
+  },
+  {
+    // T27 parte 2 (planos.md #35): carta que diz "você ganha o jogo" (Thassa's Oracle, Approach, Coalition Victory).
+    // Sinal: o comandante tem vitória alternativa, ou o deck tem >= 2 cartas de vitória alternativa.
+    k: 'altwin', n: 'Vitória alternativa', sinonimos: ['vitória alternativa', 'alt win', 'alternate win'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => ALTWIN_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ALTWIN_RX.test(c.o || '')).length >= 2,
+    quer: () => ['as cartas de vitória', 'o que leva à condição (encher, contar, buscar)', 'proteção da carta de vitória'],
+    frase: nome => `${nome} vence cumprindo a condição de vitória alternativa`,
+  },
+  {
+    // T27 parte 2 (planos.md #36): buscar a peça certa para cada situação. Sinal: o comandante é tutor (busca carta que
+    // não é terreno), ou o deck tem >= 3 tutores repetíveis (Birthing Pod, Survival of the Fittest, Fauna Shaman).
+    k: 'toolbox', n: 'Toolbox', sinonimos: ['toolbox', 'cadeia de tutor', 'tutor'], edh: 'toolbox', tipo: 'plano',
+    detecta: ({ A }) => A.cmds.some(c => isTutor(c)) || A.uniq.filter(c => !A.cmds.includes(c) && TOOLBOX_RX.test(c.o || '')).length >= 3,
+    quer: () => ['tutores repetíveis', 'peças de 1 cópia para cada resposta', 'proteção para o tutor'],
+    frase: nome => `${nome} vence buscando a peça certa para cada situação`,
   },
   {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
@@ -70,7 +398,57 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'toolbox', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const COMBATE_RX = /additional combat phase|extra combat/i;
+export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
+export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
+export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
+export const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
+export const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
+export const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that much)|deals? (\d+|X|that much) damage to each opponent|loses \d+ life for each|Whenever an opponent [^.]*deals? \d+ damage to (that player|them)/i;
+export const VIDA_PAGA_RX = /Whenever you gain life|Whenever you gain \d+ or more life|for each 1 life you gained|equal to the (amount of )?life you('ve)? gained/i;
+export const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifelink\b|creatures you control have lifelink|Soul Warden|you gain life equal/i;
+export const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
+export const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
+export const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
+export const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
+export const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
+export const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
+export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|X) mana|Add an amount of/i;
+export const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
+export const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
+export const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
+export const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another target) (\w+ )?creature cards? (with [^.]* )?from (a|your|any|target player's|an opponent's) graveyard (on)?to the battlefield|put (target|a) creature card from a graveyard onto the battlefield|Enchant creature card in a graveyard|creature cards? (from|in) (their|your) graveyards?[^.]*onto the battlefield|creature cards in your graveyard\. [^.]*return the chosen cards to the battlefield|(return|put) (that card|it) (on)?to the battlefield[^.]*(experience|graveyard)|cast (a )?creature spells? from your graveyard/i;
+export const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
+export const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
+export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
+export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
+export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
+export const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
+export const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles (their|his or her) hand[^.]*into (their|his or her) library)[^.]*(,|\.)? (then )?(draws|each player draws)|Each player discards (their|his or her) hand,? then draws|each player draws (seven|that many|\w+) cards|Each player draws three cards/i;
+export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
+export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
+export const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
+export const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
+export const PW_RX = /planeswalkers? you control|loyalty abilit|loyalty counters? on (each|target|a|another)|\bProliferate\b/i;
+// combos conhecidos de 2 cartas (Commander Spellbook), por nome: dado, não frase do inglês
+export const COMBOS: [string, string][] = [
+  ["Thassa's Oracle", 'Demonic Consultation'], ["Thassa's Oracle", 'Tainted Pact'], ['Laboratory Maniac', 'Demonic Consultation'], ['Jace, Wielder of Mysteries', 'Demonic Consultation'],
+  ['Isochron Scepter', 'Dramatic Reversal'], ['Exquisite Blood', 'Sanguine Bond'], ['Exquisite Blood', 'Vito, Thorn of the Dusk Rose'], ['Exquisite Blood', 'Marauding Blight-Priest'],
+  ['Kiki-Jiki, Mirror Breaker', 'Zealous Conscripts'], ['Kiki-Jiki, Mirror Breaker', 'Pestermite'], ['Kiki-Jiki, Mirror Breaker', 'Deceiver Exarch'], ['Kiki-Jiki, Mirror Breaker', 'Felidar Guardian'],
+  ['Splinter Twin', 'Pestermite'], ['Splinter Twin', 'Deceiver Exarch'], ['Saheeli Rai', 'Felidar Guardian'], ['Dualcaster Mage', 'Twinflame'], ['Dualcaster Mage', 'Heat Shimmer'],
+  ['Heliod, Sun-Crowned', 'Walking Ballista'], ['Mikaeus, the Unhallowed', 'Triskelion'], ['Devoted Druid', 'Vizier of Remedies'], ['Basalt Monolith', 'Rings of Brighthearth'],
+  ['Grim Monolith', 'Power Artifact'], ['Basalt Monolith', 'Power Artifact'], ['Niv-Mizzet, Parun', 'Curiosity'], ['Niv-Mizzet, the Firemind', 'Curiosity'], ['Niv-Mizzet, Visionary', 'Curiosity'],
+  ['Deadeye Navigator', 'Peregrine Drake'], ['Deadeye Navigator', 'Palinchron'], ['Worldgorger Dragon', 'Animate Dead'], ['Bloodchief Ascension', 'Mindcrank'], ['Thopter Foundry', 'Sword of the Meek'],
+  ['Painter\'s Servant', 'Grindstone'], ['Godo, Bandit Warlord', 'Helm of the Host'], ['Food Chain', 'Eternal Scourge'], ['Food Chain', 'Misthollow Griffin'], ['Sage of Hours', 'Ezuri, Claw of Progress'],
+  ['Ashnod\'s Altar', 'Nim Deathmantle'], ['Gravecrawler', 'Phyrexian Altar'], ['Sanguine Bond', 'Vito, Thorn of the Dusk Rose'], ['Underworld Breach', 'Lion\'s Eye Diamond'], ['Kinnan, Bonder Prodigy', 'Basalt Monolith'],
+  ['Walking Ballista', 'Mikaeus, the Unhallowed'], ['Hullbreaker Horror', 'Sol Ring'], ['Witherbloom Apprentice', 'Chain of Smog'], ['Professor Onyx', 'Chain of Smog'],
+];
+export const combosDoDeck = (nomes: string[]) => { const t = new Set(nomes); return COMBOS.filter(([a, b]) => t.has(a) && t.has(b)); };
+export const ALTWIN_RX = /\byou win the game|each opponent loses the game|target (player|opponent) loses the game|that player loses the game/i;
+// tutor repetível: habilidade ativada (antes do ':') que busca carta que não é terreno no grimório
+export const TOOLBOX_RX = /(^|\n)[^\n:]*:[^\n]*search your library for (a|an) (creature|artifact|enchantment|card|[A-Z][a-z]+ (creature )?card)(?! [^\n.]*\bland)/i;
+export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 
