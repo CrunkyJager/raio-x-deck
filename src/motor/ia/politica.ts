@@ -4,7 +4,7 @@
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
 import { valorCarta } from './valor';
-import { CAMPO_SIM, clonarLeve, ehGrande, escolherMC, MAX_MC_TURNO, PERTO } from './montecarlo';
+import { CAMPO_SIM, clonarLeve, determinizar, ehGrande, escolherMC, MAX_MC_TURNO, MAX_PASSOS_MC, PERTO } from './montecarlo';
 import { logLigado, motivoAcao, motivoAlvo, registrar, type ResultadoMC } from './motivo';
 export { clonarLeve };
 
@@ -21,14 +21,15 @@ export const MAX_ATV = 10;
 const PASSOS_COMBATE = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']);
 /** responde k num clone e joga com o básico até o fim do turno (o mesmo horizonte para toda opção: parar quando a vez
  *  volta deixava a última mágica do turno pagar a compra do oponente, que vem junto quando o turno passa sozinho) */
-export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, soCombate = false): number {
-  const c = clonarLeve(e), t = c.turno.n;
+export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, soCombate = false, mundo?: Estado, turnos = 0): number {
+  const c = mundo ? M.clonar(mundo) : clonarLeve(e), t = c.turno.n;
   // a parada vai também para dentro do responder: sem pergunta no caminho (ninguém com mana), o motor andava sozinho
   // até a principal do turno seguinte e a compra do oponente entrava só na opção que gastou a última mana (ia-combate)
-  const parar = (x: Estado) => x.turno.n !== t || (soCombate && !PASSOS_COMBATE.has(x.turno.passo));
+  // turnos > 0 (Difícil, ataque): segue pelos turnos dos oponentes até a vez voltar, no mundo sorteado (sem ver o escondido)
+  const parar = (x: Estado) => (turnos ? x.turno.n > t + turnos : x.turno.n !== t || (soCombate && !PASSOS_COMBATE.has(x.turno.passo)));
   try {
     M.responder(c, k, parar);
-    for (let n = 0; c.perg && !c.fim && n < MAX_PASSOS; n++) {
+    for (let n = 0, teto = turnos ? MAX_PASSOS_MC : MAX_PASSOS; c.perg && !c.fim && n < teto; n++) {
       if (parar(c) || c.campo.length > CAMPO_SIM) break;
       M.responder(c, basico(c, c.perg), parar);
     }
@@ -37,7 +38,10 @@ export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, 
 }
 
 /** quantas decisões já foram ao Monte Carlo no turno t e quantas olhadas já foram feitas (uma por agente: closure de agente.ts) */
-export type MemoMC = { t: number; n: number; olh?: { t: number; n: number }; olhC?: { t: number; n: number }; semMC?: boolean; maxMC?: number };
+export type MemoMC = { t: number; n: number; olh?: { t: number; n: number }; olhC?: { t: number; n: number }; semMC?: boolean; maxMC?: number;
+  /** Difícil (04/12): mais olhadas por turno (no lugar de OLHADAS_TURNO) e o ataque olhando até a vez voltar
+   *  (o contra-ataque dos oponentes), num mundo sorteado */
+  olhadas?: number; ataqueLongo?: boolean };
 /** olhadas à frente (uma por opção) por turno; acabou o orçamento, decide o básico. Limita o custo (R4 ≤ ×3) */
 export const OLHADAS_TURNO = 12;
 /** olhadas por turno na etapa de bloqueadores (orçamento à parte: não rouba o da principal) */
@@ -137,11 +141,15 @@ export function escolherOlhando(e: Estado, p: Pergunta, basico: Agente, kb: numb
   if (memo) {
     const o = bloqueio ? (memo.olhC || (memo.olhC = { t: -1, n: 0 })) : (memo.olh || (memo.olh = { t: -1, n: 0 }));
     if (o.t !== e.turno.n) { o.t = e.turno.n; o.n = 0; }
-    lista = lista.slice(0, (bloqueio ? OLHADAS_COMBATE : OLHADAS_TURNO) - o.n);
+    lista = lista.slice(0, (bloqueio ? OLHADAS_COMBATE : memo.olhadas ?? OLHADAS_TURNO) - o.n);
     if (lista.length < 2) return kb;
     o.n += lista.length;
   }
-  const notas = lista.map(i => olharAFrente(e, p, i, basico, soCombate) + (i === kb ? MARGEM : 0));
+  // Difícil: no ataque, todas as opções no mesmo mundo sorteado, até a vez voltar (os outros vivos jogam uma vez cada)
+  const longo = !!memo?.ataqueLongo && p.tipo === 'atacar';
+  const mundo = longo ? determinizar(clonarLeve(e), p.j, ((e.rng >>> 0) ^ Math.imul(e.turno.n + 1, 0x9E3779B1)) >>> 0) : undefined;
+  const turnos = longo ? Math.max(1, M.vivos(e).length - 1) : 0;
+  const notas = lista.map(i => olharAFrente(e, p, i, basico, soCombate, mundo, turnos) + (i === kb ? MARGEM : 0));
   const ord = lista.map((k, x) => ({ k, v: notas[x] })).sort((a, b) => b.v - a.v);
   // empate exato (sem a MARGEM) = o mesmo futuro (o básico joga a outra depois): não vale o Monte Carlo
   const empate = ord.length >= 2 && Math.abs(semMargem(ord, kb)[0].v - semMargem(ord, kb)[1].v) < 1e-9;
