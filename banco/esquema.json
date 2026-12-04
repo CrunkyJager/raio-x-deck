@@ -2075,6 +2075,10 @@
     "vmTotal": {
      "type": "integer",
      "description": "mover sem alvo: as escolhidas somam VM até N (Lively Dirge)"
+    },
+    "semFichas": {
+     "type": "boolean",
+     "description": "destruir: o resultado conta só as não-ficha (\"for each nontoken creature destroyed this way\", Blood Money)"
     }
    },
    "additionalProperties": false,

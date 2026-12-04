@@ -10077,6 +10077,16 @@ caso('601.2c', 'Lively Dirge: devolve até duas criaturas do cemitério com VM T
   M.executar(e, M.carta('Lively Dirge').fx[0].modos[1][0], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && quer.includes(e.objs[o.id].n) && quer.splice(quer.indexOf(e.objs[o.id].n), 1)) || ops.find(o => o.a !== 'escolherCarta') || ops[0]);
   igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Wall of Omens'], '2 + 2 = 4; o Gigante (4) já não cabe');
 });
+caso('701.8', 'destruir grava o resultado (quantas foram destruídas): Fumigate ganha 1 de vida por criatura; Blood Money conta só as NÃO-FICHA', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Wall of Omens']] });
+  const v = e.jogs[0].vida, ctx = ctxT(0);
+  for (const f of M.carta('Fumigate').fx) M.executar(e, f, ctx, null);
+  igual(e.jogs[0].vida - v, 3, 'Fumigate');
+  const g = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  M.executar(g, { op: 'ficha', quem: 'voce', qtd: 2, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Soldier'] } }, ctxT(0), null);
+  const c2 = ctxT(0); for (const f of M.carta('Blood Money').fx) M.executar(g, f, c2, null);
+  igual(g.campo.filter(id => g.objs[id].ficha && (M.dadoDe(g, g.objs[id]).sub || []).includes('Treasure')).length, 2, 'Blood Money: 2 não-ficha');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
