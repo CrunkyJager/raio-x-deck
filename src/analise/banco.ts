@@ -8,7 +8,7 @@ import type { Carta as CartaB, RxFx, RxFiltro, RxAlvo, RxKw } from '../tipos/car
 
 type F = RxFiltro;
 /** Onde o efeito está: mágica ao resolver, gatilho, ativada, estática. */
-interface Ctx { onde: 'mag' | 'gat' | 'atv' | 'est'; rep: boolean; alvos: RxAlvo[]; fase: boolean; atvMana: number; atvPede: boolean; modal: boolean }
+interface Ctx { onde: 'mag' | 'gat' | 'atv' | 'est'; rep: boolean; alvos: RxAlvo[]; fase: boolean; atvMana: number; atvPede: boolean; modal: boolean; cada?: string }
 
 export interface Perfil {
   /** funções (as chaves de ROLES) */
@@ -143,7 +143,9 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'comprar': {
-        if (e.quem === 'cadaJogador' || (e.quem === 'doEvento' && (x as any).todosJog)) P.draw.todos = true;   // Howling Mine: o jogador da vez
+        // Howling Mine: o jogador da vez; roda (Winds of Change): 'para cada jogador' → o jogador atual compra
+        if (e.quem === 'cadaJogador' || (e.quem === 'doEvento' && (x as any).todosJog) || (e.quem === 'cadaAtual' && x.cada === 'cadaJogador')) P.draw.todos = true;
+        else if (e.quem === 'cadaAtual') break;
         else if (!quemEu) break;
         const n = NUM(e.qtd); P.draw.n = Math.max(P.draw.n, n);
         if (x.fase) P.draw.fase = true; if (x.onde === 'atv') { P.draw.atv = true; P.draw.atvMana = x.atvMana; P.draw.atvPede = P.draw.atvPede || x.atvPede; }
@@ -248,7 +250,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'descartar': if (e.quem && e.quem !== 'voce' && e.quem !== 'cadaJogador') P.f.add('stax'); break;
     }
     if (e.op === 'modal') for (const m of e.modos || []) fxs(P, m, { ...x, modal: true }, c);
-    else if (e.fx) fxs(P, e.fx, x, c);
+    else if (e.fx) fxs(P, e.fx, e.op === 'repetirCada' ? { ...x, cada: (e as any).cada } : x, c);
     if (e.op === 'gatilhoAtrasado' && e.quando) gat(P, e.quando as any, x, c);
   }
 }
