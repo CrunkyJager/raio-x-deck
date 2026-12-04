@@ -143,6 +143,18 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence tirando vida de todos os oponentes sem precisar atacar`,
   },
   {
+    // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
+    // life", ou >= 2 pagamentos (Sanguine Bond, Exquisite Blood) e >= 8 fontes de ganho de vida repetido.
+    k: 'vida', n: 'Ganho de vida que vira dano', sinonimos: ['ganho de vida', 'lifegain', 'vida'], edh: 'lifegain', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      if (VIDA_PAGA_RX.test(o)) return true;
+      const n = (f: (c: any) => boolean) => A.uniq.filter(c => !A.cmds.includes(c) && f(c)).length;
+      return n(c => VIDA_PAGA_RX.test(c.o || '')) >= 2 && n(c => VIDA_FONTE_RX.test(c.o || '')) >= 8;
+    },
+    quer: () => ['pagamentos que transformam vida ganha em perda do oponente ou em força', 'fontes de ganho de vida que repetem (cada criatura que entra, cada ataque)', 'vínculo com a vida (lifelink) barato'],
+    frase: nome => `${nome} vence transformando cada vida ganha em dano nos oponentes`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -160,7 +172,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -168,6 +180,8 @@ export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|
 export const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
 export const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
 export const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that much)|deals? (\d+|X|that much) damage to each opponent|loses \d+ life for each|Whenever an opponent [^.]*deals? \d+ damage to (that player|them)/i;
+export const VIDA_PAGA_RX = /Whenever you gain life|Whenever you gain \d+ or more life|for each 1 life you gained|equal to the (amount of )?life you('ve)? gained/i;
+export const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifelink\b|creatures you control have lifelink|Soul Warden|you gain life equal/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);

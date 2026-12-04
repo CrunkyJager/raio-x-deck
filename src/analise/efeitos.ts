@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -177,6 +177,11 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   }
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
+  if (P.vida) {   // T27 parte 2 (#11): pagamento de vida ganha 2, fonte repetida 1
+    const o = semLembrete(c);
+    if (VIDA_PAGA_RX.test(o)) { v += 2; why.push('transforma a vida ganha em perda dos oponentes ou em força: é o pagamento do plano'); }
+    else if (VIDA_FONTE_RX.test(o)) { v += 1; why.push('ganha vida de novo a cada gatilho: alimenta os pagamentos'); }
+  }
   if (P.dreno) {   // T27 parte 2 (#10): dreno pesa o gatilho repetido; o que só drena uma vez vale pouco
     const o = semLembrete(c);
     if (DRENO_RX.test(o)) { const rep = /Whenever|At the beginning/i.test(o); v += rep ? 2 : 0.5; if (rep) why.push('drena todos os oponentes de novo a cada gatilho: é o motor do plano'); }
