@@ -64,7 +64,7 @@ M.filtroSo = (o: Obj, so: Filtro) => {
 // direto à reserva do outro no ativarMana.
 M.gatManaOk = g => !!g && g.ev === 'viraParaMana' && Object.keys(g).every(k => ['ev', 'quem', 'se', 'fx'].includes(k)) && (!g.quem || M.filtroOk(g.quem))
   && (!g.se || (Object.keys(g.se).every(k => ['monarca', 'controla', 'existe'].includes(k)) && M.condValorOk(g.se))) && (g.fx || []).length > 0
-  && g.fx.every((f: Efeito) => f.op === 'mana' && Object.keys(f).every(k => ['op', 'prod', 'qtd', 'quem'].includes(k)) && [undefined, 'voce', 'controlador'].includes(f.quem)
+  && g.fx.every((f: Efeito) => f.op === 'mana' && Object.keys(f).every(k => ['op', 'prod', 'qtd', 'quem', 'seProd'].includes(k)) && [undefined, 'voce', 'controlador'].includes(f.quem)
     && (f.qtd === undefined || (Number.isInteger(f.qtd) && f.qtd > 0)) && (['qualquer', 'doTerreno', 'escolhida'].includes(f.prod) || (Array.isArray(f.prod) && f.prod.every((c: string) => TIPOS.includes(c)))));
 // [fonte, fx, quem recebe] dos gatilhos de mana que olham para o terreno o
 const gatsMana = (e: Estado, o: Obj) => {
@@ -118,7 +118,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   if (atv.custo && atv.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) {   // 605.1b: só "virado para mana"
     if (quem !== o.ctrl || f.prod === 'doTerreno') continue;
     const cs = M.coresDeProd(e, F, f.prod), q = f.qtd ?? 1, novo: any[] = [];   // escolhida: a cor que a fonte escolheu ao entrar (Utopia Sprawl)
-    for (const p of pac) for (const c of cs) { const n = { ...p }; n[c] += q; novo.push(n); }
+    for (const p of pac) for (const c of cs) { const n = { ...p }; if (!f.seProd || p[c] > 0) n[c] += q; novo.push(n); }   // seProd (Caged Sun)
     if (cs.length) pac = novo;                    // sem cor (não escolheu): o gatilho não soma nada
   }
   return pac;

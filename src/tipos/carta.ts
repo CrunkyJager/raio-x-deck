@@ -809,6 +809,10 @@ export interface RxFx {
     | {
         cadaCor: RxFiltro;
       };
+  /**
+   * mana do gatilho viraParaMana: só soma se aquela fonte já produziu essa cor (Caged Sun: 'mana of the chosen color'; Forsaken Monument: 'tap a permanent for {C}')
+   */
+  seProd?: boolean;
   de?: RxZona;
   para?: RxZona;
   /**

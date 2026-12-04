@@ -10373,6 +10373,26 @@ caso('303.7', 'Not Dead After All: a criatura que morrer volta virada com um Pap
   if (e.perg) respE(e, o => o.a === 'passar'); else M.avancar(e); resolvePilha(e);
   igual(e.jogs[1].vida, 39, 'o Papel foi ao cemitério: oponente perde 1');
 });
+// ---- motor-faltas lote 30 ----
+caso('605.1b', 'Caged Sun: terreno seu virado para mana da cor escolhida dá mais uma dessa cor (o de outra cor não); Forsaken Monument: permanente sua virada para {C} dá mais um {C}', () => {
+  for (const c of ['Caged Sun', 'Forsaken Monument']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
+  const e = cena({ campo: [[0, 'Caged Sun'], [0, 'Forest'], [0, 'Mountain'], [1, 'Forest']], passo: 'principal2' }); e.pend = [];
+  const pac = (j: number, n: string) => M.fontesDeMana(e, j).find(f => f.id === objN(e, j, n).id).pacotes.map((p: Mana) => Object.entries(p).filter(([, q]) => q).map(([c, q]) => c + q).join(''));
+  objN(e, 0, 'Caged Sun').escolha = { cor: 'G' };
+  igual([pac(0, 'Forest'), pac(0, 'Mountain'), pac(1, 'Forest')], [['G2'], ['R1'], ['G1']], 'só a Floresta sua');
+  const f = cena({ campo: [[0, 'Forsaken Monument'], [0, 'Sol Ring'], [0, 'Wastes'], [0, 'Forest']], passo: 'principal2' }); f.pend = [];
+  const pf = (n: string) => M.fontesDeMana(f, 0).find(x => x.id === objN(f, 0, n).id).pacotes.map((p: Mana) => Object.entries(p).filter(([, q]) => q).map(([c, q]) => c + q).join(''));
+  igual([pf('Sol Ring'), pf('Wastes'), pf('Forest')], [['C3'], ['C2'], ['G1']]);
+});
+caso('613.1f', 'Arcane Lighthouse: {1},{T}: as criaturas dos oponentes perdem antimagia e manto até o fim do turno (as suas não)', () => {
+  ok(M.carta('Arcane Lighthouse').atv.every((a: Ativada) => M.fxSuportado(a.fx)), 'aceito');
+  const e = cena({ campo: [[0, 'Arcane Lighthouse'], [1, 'Swiftfoot Boots'], [1, 'Lightning Greaves'], [1, 'Darksteel Myr'], [1, 'Grizzly Bears'], [0, 'Lightning Greaves'], [0, 'Hill Giant']] });
+  const m = objN(e, 1, 'Darksteel Myr'), b = objN(e, 1, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant');
+  objN(e, 1, 'Swiftfoot Boots').anexo = { id: m.id, ts: m.ts }; objN(e, 1, 'Lightning Greaves').anexo = { id: b.id, ts: b.ts }; objN(e, 0, 'Lightning Greaves').anexo = { id: h.id, ts: h.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.temKw(e, m, 'antimagia'), M.temKw(e, b, 'manto'), M.temKw(e, h, 'manto')], [true, true, true], 'antes');
+  M.executar(e, M.carta('Arcane Lighthouse').atv[1].fx[0], { voce: 0, este: objN(e, 0, 'Arcane Lighthouse').id, alvos: [], ilegal: {}, lki: {} }, null);
+  igual([M.temKw(e, m, 'antimagia'), M.temKw(e, b, 'manto'), M.temKw(e, h, 'manto')], [false, false, true], 'depois: só as do oponente perdem');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
