@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.189.0 — 04/12/2026 · Mesa: clique esquerdo joga, direito amplia (pedido do Felipe)
+SPIRITSEER, ramo mesa-clique: na mão, clique esquerdo joga o terreno ou abre o pagamento direto (sai o menu Jogar/Conjurar); clique direito amplia a carta. Terrenos e permanentes virados aparecem girados 90°, e a terra paga fica separada das livres até desvirar. Conferido no Chromium: erros de página 0. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1131/2 · 1ª tela 0,93 MB.
+
 ## v0.188.0 — 04/12/2026 · motor-faltas lote 30
 SPIRITSEER: o motor passa a jogar Caged Sun, Forsaken Monument (o gatilho de mana ganha o campo seProd) e Arcane Lighthouse. Lacunas: 450 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1131/2 · 1ª tela 0,93 MB.
 

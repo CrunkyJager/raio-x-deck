@@ -173,3 +173,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~11h00: v0.184.0 — motor-faltas lote 28 (Omnath, Locus of Mana, pedido do Felipe); testes = base.
 - 04/12 ~11h25: v0.185.0 — ia-combate 1–4 (BONESINGER): IA age depois do bloqueio e segura mana aberta; régua sem piora; testes = base.
 - 04/12 ~12h00: v0.186.0 — dificuldade Fácil/Médio/Difícil na Mesa (BONESINGER); testes = base.
+- 04/12 12:25 v0.189.0: mesa-clique (clique esquerdo joga/conjura, direito amplia, fontes pagas viradas). Testes = base.
