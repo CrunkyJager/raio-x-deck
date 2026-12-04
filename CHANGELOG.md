@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.195.0 — 04/12/2026 · motor-faltas lote 37 (primeiro lote por modelo de frase)
+SPIRITSEER: 31 cartas novas no banco, dos 10 primeiros modelos de frase do Oracle (ferramentas/modelos.mjs, plano Arena sem Forge); 31/31 passam no teste isolado de carta. Medição dos modelos: a cauda é longa (do 50º modelo em diante cada um completa 1–2 cartas), então depois dos ~100 primeiros o leitor passa a montar a carta por pedaços (gatilho + efeito + alvo). Lacunas: 3681 cartas, 434 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1145/2.
+
 ## v0.194.0 — 04/12/2026 · motor-faltas lotes 35 e 36
 SPIRITSEER: o motor passa a jogar Temporal Mastery, Ascend from Avernus e Mnemonic Betrayal (exilar a própria carta ao resolver) e Transpose (condição "conjurada da mão": a ficha não sai no rebote). Lacunas: 434 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0.
 
