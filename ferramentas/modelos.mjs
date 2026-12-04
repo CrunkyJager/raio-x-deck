@@ -7,7 +7,20 @@
 //   --zero      começa sem nada conhecido (ignora o banco)
 //   --popular N  só as N cartas mais jogadas (edhrec_rank)
 //   --pedacos   modelo = pedaço (custo de ativação, gatilho, efeito) em vez da frase inteira
+//   --comuns N  lista os N modelos mais frequentes nas cartas incompletas
 //   --top N     quantos modelos da fila listar (padrão 40)
+//
+// MEDIDO 04/12 (--pedacos --popular 5000). Base do leitor composicional (FARSEER):
+// Pedaços mais comuns nas 5000 (com --zero; nº de cartas): CUSTO {T} 829 · GAT When CARDNAME enters 533 · Add {M}. 528 ·
+//   Flying 416 · CUSTO {M}, {T} 286 · CARDNAME enters tapped. 254 · Draw a card. 226 · CUSTO {M} 191 · Add {M} or {M}. 163 ·
+//   Trample 134 · GAT At the beginning of your upkeep 127 · Equip {M} 125 · Add N mana of any color. 121 ·
+//   GAT Whenever CARDNAME attacks 112 · Choose N — 103 · GAT At the beginning of your end step 96 · Flash 92 · Vigilance 92 ·
+//   CUSTO −N 81 · Activate only as a TIPO. 78.  Sozinhos não destravam nada: são a gramática (custo/gatilho/efeito).
+// Faltando de verdade (banco sem falta como conhecido; cartas que têm / que destrava sozinho): Exile target card from a
+//   graveyard. 7/0 · Create a token that's a copy of CARDNAME. 6/4 · Create a N/N colorless … token 5/2 · Copy target TIPO
+//   spell you control 5/1 · Exile CARDNAME, then return it transformed 5/0 · Paradigm 5/1 · If that spell would be put into
+//   your graveyard, exile it instead 5/0 · enters tapped unless opponents control N or more TIPO 5/5 · You may play it this
+//   turn 5/0 · It deals N damage to target opponent 5/5. Cauda longa: nenhum pedaço faltando passa de 7 cartas.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import os from 'node:os';
@@ -110,6 +123,12 @@ console.log(`cartas: ${total}${POP ? ` (as ${POP} mais jogadas)` : ''} · modelo
 console.log(`frases por carta: média ${(C.reduce((s, x) => s + frases(x.c).length, 0) / total).toFixed(2)} · modelos usados por 1 carta só: ${[...freq.values()].filter(v => v === 1).length}`);
 const base = prontas();
 console.log(`completas sem nada novo: ${base} (${(100 * base / total).toFixed(1)}%)`);
+const COMUNS = +arg('--comuns', 0);   // os N modelos que mais aparecem nas cartas que faltam (base do leitor composicional)
+if (COMUNS) {
+  console.log(`\nmais comuns entre as cartas incompletas: modelo · cartas que o têm · cartas que destrava sozinho`);
+  const so = new Map(); for (const x of C) if (x.falta.size === 1) { const [m] = x.falta; so.set(m, (so.get(m) || 0) + 1); }
+  for (const [m, v] of [...freq].sort((a, b) => b[1] - a[1]).slice(0, COMUNS)) console.log(`${v}\t${so.get(m) || 0}\t${m}`);
+}
 const fila = []; const marcos = [10, 50, 100, 200, 500, 1000, 2000];
 for (let passo = 1; passo <= Math.max(...marcos); passo++) {
   const ganho = new Map(), meio = new Map();
@@ -121,11 +140,12 @@ for (let passo = 1; passo <= Math.max(...marcos); passo++) {
   let best = null, bg = -1, bm = -1;
   for (const [m, v] of meio) { const g = ganho.get(m) || 0; if (g > bg || (g === bg && v > bm)) { best = m; bg = g; bm = v; } }
   const ex = C.find(x => x.falta.has(best)).c.name;
+  const novas = C.filter(x => x.falta.size === 1 && x.falta.has(best)).map(x => x.c.name);
   for (const x of C) x.falta.delete(best);
   const p = prontas();
-  fila.push({ passo, modelo: best, completa: bg, usada: freq.get(best), ex, pct: +(100 * p / total).toFixed(2) });
+  fila.push({ passo, modelo: best, completa: bg, usada: freq.get(best), ex, cartas: novas, pct: +(100 * p / total).toFixed(2) });
   if (marcos.includes(passo)) console.log(`+${passo} modelos → ${p} cartas completas (${(100 * p / total).toFixed(1)}%)`);
 }
 console.log(`\nfila (primeiros ${TOP}): passo · completa · usada em · modelo · exemplo`);
-for (const f of fila.slice(0, TOP)) console.log(`${f.passo}\t${f.completa}\t${f.usada}\t${f.modelo}\t[${f.ex}]`);
+for (const f of fila.slice(0, TOP)) console.log(`${f.passo}\t${f.completa}\t${f.usada}\t${f.modelo}\t[${f.cartas.join(' | ')}]`);
 const j = arg('--json'); if (j) writeFileSync(j, JSON.stringify(fila, null, 1));

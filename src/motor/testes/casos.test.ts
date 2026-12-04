@@ -10507,6 +10507,21 @@ caso('608.2c', "Transpose: a ficha de Wizard só se foi conjurada da MÃO (no re
     igual(e.campo.filter(id => e.objs[id].ficha).length, q, de);
   }
 });
+caso('614.1c', "lote 37 (modelos): Turbulent Springs entra virada com 7 terrenos somados dos oponentes; com 8, desvirada (existe max 7)", () => {
+  for (const [q, vir] of [[7, true], [8, false]] as [number, boolean][]) {
+    const e = cena({ jogs: 3, campo: [...enche(4, 'Island').map(n => [1, n]), ...enche(q - 4, 'Island').map(n => [2, n])], mao: [[0, 'Turbulent Springs']] });
+    M.avancar(e); resp(e, o => o.a === 'terreno');
+    igual(e.objs[e.campo.find(id => e.objs[id].n === 'Turbulent Springs')!].virada, vir, 'com ' + q);
+  }
+});
+caso('707.2', "lote 37 (modelos): 'create a token that's a copy of this creature' — ficha copiaDe 'este' (Polyraptor, Giant Adephage)", () => {
+  for (const n of ['Polyraptor', 'Giant Adephage', 'Homunculus Horde']) {
+    const d = M.carta(n); ok(M.fxSuportado(d.gat[0].fx), n);
+    const e = cena({ campo: [[0, n]] }); const o = e.objs[e.campo[0]];
+    M.executar(e, d.gat[0].fx[0], { voce: 0, este: o.id, item: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+    igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === n).length, 1, n);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
