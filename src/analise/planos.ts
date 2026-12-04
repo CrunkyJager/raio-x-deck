@@ -3,6 +3,8 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise } from './tipos';
+import { marcasBanco } from './banco';
+import { est } from './estado';
 
 /** o que a detecção lê do deck */
 export interface ContextoPlano {
@@ -42,7 +44,8 @@ const VOLTRON_RX = /Aura|Equipment|attached|equipped|enchanted creature/i;
 export const PLANOS: Plano[] = [
   {
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics'], edh: 'goad', tipo: 'plano',
-    detecta: ({ o }) => GOAD_RX.test(o),
+    // T32: comandante do banco → marca goad; fora do banco (ou com falta) → regex de reserva no texto dele
+    detecta: ({ A, o }) => A.cmds.length ? A.cmds.some(c => { const mk = est.semBanco ? null : marcasBanco(c.name); return mk ? mk.goad : GOAD_RX.test(c.o.split('\n//\n')[0]); }) : GOAD_RX.test(o),
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
     frase: nome => `${nome} vence fazendo os oponentes se atacarem enquanto você fica protegido`,
   },

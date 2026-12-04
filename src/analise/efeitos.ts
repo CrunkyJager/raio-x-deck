@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco } from './banco';
+import { perfilBanco, marcasBanco } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, planoPorK } from './planos';
 
@@ -159,7 +159,12 @@ export function valorPlano(A: Analise, c: Carta) {
     if (x >= 1 && e.diz.length) why.push(`${listPt(e.diz)} por ${fmt(custo)} de mana${e.equip ? ' (contando o equipar)' : ''}: bom retorno para ${P.nome}`);
     else if (x < 0) why.push(`custa ${fmt(custo)} de mana${e.equip ? ' com o equipar' : ''} e dá pouco a ${P.nome}`);
   }
-  if (P.goad && /\bgoad|attacks? each combat if able|can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o)) { v += 1.5; why.push(/\bgoad|each combat if able/i.test(c.o) ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); }
+  if (P.goad) {   // T32: pela marca do banco; regex só para carta sem dado
+    const mk = est.semBanco ? null : marcasBanco(c.name);
+    const incita = mk ? mk.goad : /\bgoad|attacks? each combat if able/i.test(c.o);
+    const forte = mk ? mk.trava.quem === 'oponentes' && mk.trava.modos.some(m => m === 'ataqueCusta' || m === 'naoPodeAtacar') : /can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o);
+    if (incita || forte) { v += 1.5; why.push(incita ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); }
+  }
   if (P.tribo && subtypes(c).includes(P.tribo)) { v += 1; why.push(`é ${P.tribo}: conta para ${P.nome}`); }
   else if (P.tribo && !est.semBanco && perfilBanco(c.name)?.triboQualquer) { v += 1; why.push(`cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`); }   // T60
   if (isTutor(c) && c.v <= 3) { v += 1.5; why.push(`tutor barato: busca a peça que ${P.nome} precisa na hora certa`); }

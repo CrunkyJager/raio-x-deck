@@ -380,10 +380,15 @@ function perfilDe(c: CartaB): Perfil {
   // sobrecarga: o mesmo efeito em todas (Cyclonic Rift); o banco escreve a versão de um alvo e marca a palavra-chave
   if (P.wipe.sobrecarga && P.f.has('removal')) { P.f.add('wipe'); const a = (c.alvos || [])[0]; if (a && typeof a.f === 'object' && a.f.ctrl === 'oponente') P.wipe.lado = true; }
   if (P.f.has('wipe')) P.f.delete('removal');   // como no rolesOf de antes: limpa-mesa não conta também como pontual
+  // T32: travar e política saem das marcas (antes eram só regex no inglês, SEMPRE_RESERVA)
+  if (P.marcas.trava.quem) P.f.add('stax');
+  if (P.marcas.goad || P.marcas.controle === 'doa') P.f.add('politics');
   return P;
 }
 
 const CACHE = new Map<string, Perfil | null>();
+/** marcas da carta quando o banco a conhece por inteiro (sem `falta`); null = use a reserva (regex) */
+export function marcasBanco(nome: string): Marcas | null { const p = perfilBanco(nome); return p && !p.falta ? p.marcas : null; }
 /** Perfil da carta pelo nome (o da análise: "Frente // Trás" ou só a frente); null se o banco não tem a carta. */
 export function perfilBanco(nome: string): Perfil | null {
   if (CACHE.has(nome)) return CACHE.get(nome)!;

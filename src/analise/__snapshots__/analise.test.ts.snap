@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → Cankerbloom",
-    "Propaganda → The Theorist, Jace Beleren",
-    "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
+    "Rishkar, Peema Renegade → The Theorist, Jace Beleren",
+    "Scrawling Crawler → Shang-Chi and the Ten Rings",
   ],
 }
 `;
