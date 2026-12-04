@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 16h40 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 18h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 04/12 18h20 — main = v0.199.0
+- v0.198.1 T23 cortes exatos (BONESINGER; ganho 0–3%; contador de versão medido 1,03× → T23 fechada por ora) · v0.199.0 sinergia do banco próprio (sem Forge) + ramp ≤2 = 0,28 terreno.
+- Banco n=100 (24 decks em comum): main −0,88 · forge-fora +0,04 · karsten −0,29. Piores que sobram: Breya −9 (nos três), Bello −4, Ms. Bumbleflower −5, Frodo −3/−5. Estouram 50 min: Omnath, Pantlaza, Rin and Seri, Urza.
+- **Decidi sem você (revisar):** T23 pelo caminho seguro (cortes exatos), parada porque a mudança grande mediu < 1,5×; juntei os dois ramos juntos numa versão.
+- **AGORA:** Breya −9 (artefatos): ver as trocas que o banco faz e por que pioram.
 
 ## 04/12 16h40 — main = v0.198.0
 - Hoje à tarde: v0.196.1 banco de 30 ~7× mais rápido (só base × todas) · v0.197.0 lote 38 (SPIRITSEER, 20 cartas) · v0.198.0 Difícil forte (BONESINGER: +5,2 ± 1,4 sobre o Médio, ×1,86 o tempo).
