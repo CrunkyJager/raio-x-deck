@@ -68,6 +68,20 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence enchendo a mesa de criaturas e fechando com um finalizador em massa`,
   },
   {
+    // T27 parte 2 (planos.md #4): poucas criaturas enormes com atropelar. Sinal: >= 12 criaturas no deck (fora o
+    // comandante) com custo médio >= 4 e força média >= 4 (força '*' não conta). Ir largo tem prioridade (fichas).
+    k: 'grande', n: 'Criaturas grandes (stompy)', sinonimos: ['criaturas grandes', 'stompy', 'big creatures'], edh: null, tipo: 'plano',
+    detecta: ({ A, ativos }) => {
+      if (ativos.has('largo')) return false;
+      const cri = A.uniq.filter(c => /Creature/.test(c.t.split(' // ')[0]) && !A.cmds.includes(c));
+      if (cri.length < 12) return false;
+      const fp = cri.map(c => parseInt(String(c.p || ''), 10)).filter(n => !isNaN(n));
+      return cri.reduce((s, c) => s + c.v, 0) / cri.length >= 4 && fp.reduce((s, n) => s + n, 0) / Math.max(1, fp.length) >= 4;
+    },
+    quer: () => ['ramp barato para chegar cedo às criaturas enormes', 'atropelar (para o dano passar pelos bloqueadores)', 'proteção para a criatura grande que está na mesa'],
+    frase: nome => `${nome} vence com poucas criaturas enormes que atropelam`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -85,7 +99,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'largo', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'largo', 'grande', 'ataque'];
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 

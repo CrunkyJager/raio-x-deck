@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo');
-  const P: Dic = { nome, mv, atk, voltron, largo, goad: ativos.has('goad'), ativo: atk || voltron || largo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -171,10 +171,16 @@ export function valorPlano(A: Analise, c: Carta) {
     if (OVERRUN.test(o)) { v += 2.5; why.push('finalizador em massa: a mesa larga vira dano letal de uma vez'); }
     else if (HINO.test(o) && !/Whenever/i.test(o)) { v += 1.5; why.push('hino: cada ficha e criatura bate mais forte'); }
   }
+  if (P.grande) {   // T27 parte 2 (#4): stompy pesa atropelar, criatura enorme que atropela e proteção
+    const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]), f = parseInt(String(c.p || ''), 10);
+    if (/(creatures|other creatures) you control (have|gain|get [^.]*and gain) trample|(target|each) creature[^.]* gains? trample/i.test(o)) { v += 1.5; why.push('dá atropelar: o dano das criaturas grandes passa pelos bloqueadores'); }
+    else if (cri && f >= 5 && /Trample/.test(o)) { v += 1; why.push(`força ${f} com atropelar: é a peça que o plano quer`); }
+    if (rl.has('protect') && !e.anexo) { v += 1; why.push('protege a criatura grande, que custou caro para entrar'); }
+  }
   if (P.voltron && e.reduz) { v += 2.5; why.push(`barateia auras/equipamentos: ${P.nome} fica armado mais cedo`); }
   if (P.voltron && e.engine) { v += 2.5; why.push('compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas'); }
   if (P.voltron && rl.has('protect') && !e.anexo) { v += 1.5; why.push(`protege ${P.nome}, que carrega o deck`); }
-  if (P.ativo && !P.goad && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !OVERRUN.test(semLembrete(c))) { v -= 0.6 * (c.v - 4); why.push(`custa ${c.v}: chega tarde para um deck que quer atacar cedo`); }
+  if (P.ativo && !P.goad && !P.grande && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !OVERRUN.test(semLembrete(c))) { v -= 0.6 * (c.v - 4); why.push(`custa ${c.v}: chega tarde para um deck que quer atacar cedo`); }
   return (cache[c.name] = { v, why });
 }
 
