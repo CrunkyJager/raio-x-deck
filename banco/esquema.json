@@ -796,8 +796,24 @@
      "description": "nem incolor nem só da cor que o CONTROLADOR escolheu (escolher o cor quem cadaAtual no repetirCada; Selective Obliteration)"
     },
     "nCores": {
-     "type": "integer",
-     "description": "quantas cores tem (1 = monocolorida, 105.2: Emergent Ultimatum, Sultai Charm)"
+     "oneOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "min": {
+         "type": "integer"
+        },
+        "max": {
+         "type": "integer"
+        }
+       },
+       "additionalProperties": false
+      }
+     ],
+     "description": "quantas cores tem: número exato (1 = monocolorida: Emergent Ultimatum) ou {min, max} ({min: 2} = multicolorida: Null Elemental Blast, Stonecoil)"
     }
    }
   },

@@ -10048,6 +10048,16 @@ caso('707.9b', 'Glasspool Mimic: cópia de criatura sua, exceto que é Shapeshif
   const g = entraCopia(e, 'Glasspool Mimic', 'Hill Giant');
   igual([M.dadoDe(e, g).n, [...(M.dadoDe(e, g).sub || [])].sort()], ['Hill Giant', ['Giant', 'Rogue', 'Shapeshifter']]);
 });
+caso('105.2', 'Null Elemental Blast: só mágica/permanente MULTICOLORIDA (nCores min 2); Razorgrass Ambush: atacando ou bloqueando', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[1, 'Abrupt Decay'], [1, 'Lightning Bolt']] });
+  const [ad, lb] = e.jogs[1].zonas.mao.slice(); M.mover(e, ad, 'pilha'); M.mover(e, lb, 'pilha');
+  const A = M.carta('Null Elemental Blast').alvos[0];
+  igual([M.alvoLegal(e, A, { o: ad, ts: e.objs[ad].ts }, { voce: 0 }), M.alvoLegal(e, A, { o: lb, ts: e.objs[lb].ts }, { voce: 0 })], [true, false]);
+  const b = objN(e, 0, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant');
+  e.turno.combate = { atk: [{ id: h.id, ts: h.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: b.id, ts: b.ts }], bloqueado: true }] } as any;
+  const R = M.carta('Razorgrass Ambush').alvos[0];
+  igual(M.alvosPossiveis(e, R, { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n).sort(), ['Grizzly Bears', 'Hill Giant']);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
