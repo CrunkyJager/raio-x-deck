@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.193.0 — 04/12/2026 · motor-faltas lote 34
+SPIRITSEER: o motor passa a jogar As Foretold (custo {0} de qualquer zona) e One with the Multiverse (conjurar de graça da mão ou do grimório), Dawn Charm (anular mágica que mira você) e Everybody Lives! (ninguém perde vida, só ganha). Lacunas: 437 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1141/2.
+
 ## v0.192.0 — 04/12/2026 · motor-faltas lote 33
 SPIRITSEER: o motor passa a jogar Single Combat e Deafening Silence (proibição de conjurar por jogador e com limite por turno), Time Warp com alvo e Hagra Mauling (fica mais barata se algum oponente não tem terreno básico). Na análise, redução de custo da própria carta deixa de contar como rampa; o exemplo do Nekusar foi atualizado (Kazuul's Fury entra no lugar de Seizan). Lacunas: 441 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1138/2.
 
