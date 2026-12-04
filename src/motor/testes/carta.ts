@@ -18,7 +18,7 @@ function mesa(nome: string, noCampo?: string): EstadoTeste {
   const campo: any[] = [];
   for (const b of BASICOS) campo.push([0, b, { virada: true }]);   // viradas: desvirar terra aparece no efeito
   for (const j of [0, 1]) campo.push([j, 'Grizzly Bears'], [j, 'Ornithopter']);
-  campo.push([0, 'Ornithopter'], [1, 'Forest'], [1, 'Mana Reflection']);   // 2º artefato do dono (Hedron Detonator); encantamento do oponente como alvo   // encantamento do oponente como alvo (efeito dele é falta: fica parado)
+  campo.push([0, 'Ornithopter'], [1, 'Forest'], [1, 'Mana Reflection']);   // 2º artefato do dono (Hedron Detonator); encantamento do oponente como alvo (o efeito dele é falta: fica parado)
   const e = cena({ campo, mao: [[0, nome], [1, 'Grizzly Bears']] });
   for (const j of [0, 1]) {
     for (const c of ['Grizzly Bears', 'Ornithopter', 'Lightning Bolt']) e.por(j, c, { zona: 'cemiterio' });
