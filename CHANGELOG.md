@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.186.0 — 04/12/2026 · dificuldade dos oponentes (pedido do Felipe)
+BONESINGER, ramo ia-dificuldade: na Mesa, "Dificuldade dos oponentes" Fácil / Médio (padrão) / Difícil. Fácil = bot básico errando 40%; Médio = IA sem Monte Carlo; Difícil = IA com até 3 Monte Carlo por turno. Régua contra o básico (N=30): Fácil −6,7 (776 ms), Médio +15,8 (2360 ms), Difícil +15,0 (2561 ms), erros 0. Difícil ≈ Médio: o Monte Carlo quase não dispara nos 4 decks (próximo passo). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1126/2 · 1ª tela 0,93 MB.
+
 ## v0.185.0 — 04/12/2026 · IA no combate e mana aberta (pedido do Felipe)
 BONESINGER, ramo ia-combate (pedaços 1–4): a IA decide bombeio/truque depois do bloqueio, segura mana para contramágica ou remoção instantânea no turno do oponente (`src/motor/ia/reserva.ts`) e o olhar-à-frente deixa de contar a compra do oponente só na opção que gastava a última mana. Régua N=50: ramo +15,5 × main +16,0 (ruído ±7), IA 2537 × 2729 ms por partida. Pedaço 5 (Monte Carlo no turno do oponente) adiado: decidi sem você (revisar). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1125/2 · 1ª tela 0,93 MB.
 
