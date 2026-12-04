@@ -283,12 +283,12 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence limpando a mesa e sobrevivendo melhor que todos`,
   },
   {
-    // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 6 peças de stax/imposto (função 'stax'),
-    // ou o comandante trava e o deck tem >= 4.
+    // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 7 peças de trava/imposto (STAX_RX; a função
+    // 'stax' do Scryfall pega hatebear demais: 6 decks do banco ligavam), ou o comandante trava e o deck tem >= 4.
     k: 'stax', n: 'Stax / trava', sinonimos: ['stax', 'trava', 'prison'], edh: 'stax', tipo: 'plano',
     detecta: ({ A, o }) => {
-      const n = A.uniq.filter(c => !A.cmds.includes(c) && rolesOf(c).has('stax')).length;
-      return (A.cmds.some(c => rolesOf(c).has('stax')) ? n >= 4 : n >= 6) && !/\b(each|all) players? (draws?|adds?)/i.test(o);
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && STAX_RX.test(c.o || '')).length;
+      return (STAX_RX.test(o) ? n >= 4 : n >= 7) && !/\b(each|all) players? (draws?|adds?)/i.test(o);
     },
     quer: () => ['travas assimétricas', 'peças de stax baratas', 'motor que não sofre a própria trava'],
     frase: nome => `${nome} vence travando a mesa para os oponentes não jogarem`,
@@ -335,6 +335,7 @@ export const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another targe
 export const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
 export const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
 export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
+export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);

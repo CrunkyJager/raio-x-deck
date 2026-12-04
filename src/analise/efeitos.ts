@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX, STAX_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -179,7 +179,7 @@ export function valorPlano(A: Analise, c: Carta) {
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   if (P.stax) {   // T27 parte 2 (#25): trava assimétrica 2 (simétrica 1), +0,5 se custa até 2
     const o = semLembrete(c);
-    if (rolesOf(c).has('stax')) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); v += (asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0); why.push(asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
+    if (STAX_RX.test(o)) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); v += (asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0); why.push(asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
   }
   if (P.limpa) {   // T27 parte 2 (#24): limpa-mesa 2, proteção própria/indestrutível em massa 1, motor que não é criatura 0,5
     const rl = rolesOf(c), t = c.t.split(' // ')[0], o = semLembrete(c);
