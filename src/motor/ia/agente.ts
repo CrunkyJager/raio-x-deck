@@ -11,11 +11,11 @@ import { reservarMana } from './reserva';
 export type NomeAgente = 'basico' | 'ia' | 'facil' | 'medio' | 'dificil';
 export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia', 'facil', 'medio', 'dificil'];
 /** dificuldade da Mesa (Felipe 04/12): Fácil = básico errando ERRO_FACIL das jogadas; Médio = IA sem Monte Carlo;
- *  Difícil = a IA inteira ('ia') */
-export const ERRO_FACIL = 0.25;
+ *  Difícil = a IA com até MC_DIFICIL decisões de Monte Carlo por turno (a 'ia' faz 1) */
+export const ERRO_FACIL = 0.4, MC_DIFICIL = 3;
 
-M.agenteIA = (semMC = false) => {
-  const basico = comTruques(M.agenteBasico()), memo = { t: -1, n: 0, semMC };
+M.agenteIA = (semMC = false, maxMC?: number) => {
+  const basico = comTruques(M.agenteBasico()), memo = { t: -1, n: 0, semMC, maxMC };
   return (e: Estado, p: Pergunta) => {
     if (e.campo.length > CAMPO_TETO && p.tipo === 'acao') {   // mesa gigante: não dobra de novo (montecarlo.ts)
       const passa = p.ops.findIndex((op: any) => op.a === 'passar');
@@ -58,5 +58,5 @@ function agenteFacil() {
 }
 
 /** o agente pelo nome (cfg.agentes da arena); nome desconhecido ou vazio = básico */
-M.agenteDe = (nome?: string) => (nome === 'ia' || nome === 'dificil' ? M.agenteIA() : nome === 'medio' ? M.agenteIA(true)
+M.agenteDe = (nome?: string) => (nome === 'ia' ? M.agenteIA() : nome === 'dificil' ? M.agenteIA(false, MC_DIFICIL) : nome === 'medio' ? M.agenteIA(true)
   : nome === 'facil' ? agenteFacil() : M.agenteBasico());

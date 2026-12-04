@@ -186,7 +186,7 @@ export interface Motor {
   agenteBasico(): Agente;
   lerLista(texto: string): Deck;
   // ia/agente.ts (T21)
-  agenteIA(semMC?: boolean): Agente;
+  agenteIA(semMC?: boolean, maxMC?: number): Agente;
   agenteDe(nome?: string): Agente;   // 'basico' | 'ia'   // lista Moxfield/Arena → Deck
   // pilha.ts (combate, gatilhos e turno penduram os seus)
   PROC: Record<string, Procedimento>;
