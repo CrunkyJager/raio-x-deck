@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 04/12 ~10h30 · FARSEER · v0.188.0: motor-faltas lote 30 (SPIRITSEER 21be757d: Caged Sun, Forsaken Monument, Arcane Lighthouse); 450 com falta; base igual. SPIRITSEER passa ao pedido da Mesa (ramo mesa-clique).
 - 04/12 ~10h · FARSEER · v0.187.0: motor-faltas lote 29 (SPIRITSEER cf02668b: Electro, Spymaster's Vault, Not Dead After All); 453 com falta; base igual.
 - 03/12 17:35 · BONESINGER · T21 fechada no ramo t21-ia (pedaços 5.1–5.4): R1 N=398 Δ médio +18,1 (todos os decks > +11), R4 ×2,87, erros 0; 2/400 partidas explodem com a IA (7·193 Edgar, 7·338 Krenko). Pedaço 6 espera o ok do Felipe.
 - 03/12 ~15h45 · FARSEER · v0.164.0: botão Reportar problema (BONESINGER ffa4e937); regra do Firestore publicada.

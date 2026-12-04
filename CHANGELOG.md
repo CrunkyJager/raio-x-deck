@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.188.0 — 04/12/2026 · motor-faltas lote 30
+SPIRITSEER: o motor passa a jogar Caged Sun, Forsaken Monument (o gatilho de mana ganha o campo seProd) e Arcane Lighthouse. Lacunas: 450 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1131/2 · 1ª tela 0,93 MB.
+
 ## v0.187.0 — 04/12/2026 · motor-faltas lote 29
 SPIRITSEER: o motor passa a jogar Electro, Assaulting Battery (a mana vermelha fica na reserva), Spymaster's Vault (conta as criaturas que morreram no turno) e Not Dead After All (o efeito fica preso ao objeto que voltou). Lacunas: 453 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1129/2 · 1ª tela 0,93 MB.
 
