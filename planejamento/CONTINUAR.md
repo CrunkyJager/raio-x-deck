@@ -1,6 +1,13 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 12h45 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+
+## 04/12 12h45 — main = v0.189.0
+- Hoje na main: v0.178–v0.184 (T27 largo + motor-faltas), v0.185 IA no combate, v0.186 dificuldade Fácil/Médio/Difícil, v0.187–v0.188 motor-faltas lotes 29–30, **v0.189 Mesa: clique esquerdo joga/conjura, direito amplia, fontes pagas viradas** (pedido do Felipe 12h).
+- **T27 parte 2 (#2–#36) completa em ramos em cadeia** (cada um sobre o anterior): … t27-hug #31 → t27-caos #32 → t27-pw #33 → t27-combo #34 (lista COMBOS por nome em planos.ts) → t27-altwin #35 → t27-toolbox #36 (topo). Os 45 decks de comparação só mudam onde o plano é real.
+- **Banco de 30 do topo:** run 47366594003 (t27-toolbox). Comparar por deck com a main; não piorou → juntar a cadeia toda numa versão e atualizar os 7 snapshots do analise.test (Teval, Vivi, Omnath, Nekusar, Ur-Dragon, Kaalia, Anikthea), que mudam de propósito.
+- **Decidi sem você (revisar):** Combo = lista de ~45 pares famosos por nome (sem Commander Spellbook ainda); plano liga com 2 combos fechados ou 1 + 3 tutores. Caos não conta "random order" (cascata/descobrir). Bello −5,4 no banco é das trocas de antes do T27 (mesmas trocas na main): fica para depois da cadeia.
+- **Pendências do Felipe:** arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
 
 ## 04/12 ~09h — main = v0.177.1
 - Feito hoje: v0.174 (T21/T22/T23), v0.175 T25 guia (aprovada), v0.176 T26 docs/+LICENSE+aviso de fã, v0.177 T27 parte 1 (catálogo src/analise/planos.ts; 34 decks idênticos), v0.177.1 banco de 30 consertado (quebrado desde 29/11).
