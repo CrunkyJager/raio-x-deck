@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 13h15 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 16h40 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 04/12 16h40 — main = v0.198.0
+- Hoje à tarde: v0.196.1 banco de 30 ~7× mais rápido (só base × todas) · v0.197.0 lote 38 (SPIRITSEER, 20 cartas) · v0.198.0 Difícil forte (BONESINGER: +5,2 ± 1,4 sobre o Médio, ×1,86 o tempo).
+- **Rodando:** bancos n=100 main 47405927944 × forge-fora-2 47405945007 (sinergia do nosso banco, sem Forge) × karsten-barato-2 47405959878 (compra/ramp ≤2 vale 0,28 terreno, para o Bello). Não piorou → junta.
+- **T23 velocidade:** perfil Stangg 100 5 plano (opções de prioridade 34%, ABE 18%, dadoDe 16%, podeConjurar 12%), igual ao achado da T50 (ramo t50-veloc, NOTAS). Caminho: recálculo incremental com a régua partida-hash. Passada ao BONESINGER.
+- SPIRITSEER segue nos lotes por modelo de frase (lote 39 = modelos 21–30).
 
 ## 04/12 13h15 — main = v0.191.1
 - **Banco de 30 consertado (v0.191.1):** estava sem medir nada desde o motor novo (500 partidas × 13 listas > 25 min por deck). Agora o banco usa o N dele e espera 50 min.
