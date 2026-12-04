@@ -162,8 +162,8 @@ M.PROC.atacar = (e, P, ask) => {
   // bis (702.141a): "that token attacks that opponent this turn if able" — o requisito é aquele jogador; sem poder, nenhum
   const bisDe = (id: number) => { const o = e.objs[id]; return o && o.bisJog >= 0 && o.bisT === e.turno.n && !e.jogs[o.bisJog].saiu ? o.bisJog : undefined; };
   // "no more than one creature can attack you each combat" (Mirri, 506.6). lim por etapa; sem limite, nem conta (mil fichas)
-  let lim: number[] = []; const limAtk = (t: Atacado) => t.jog === undefined ? Infinity : lim[t.jog] ??= M.maxAtacantes(e, t.jog);
-  const cabeAtk = (t: Atacado) => limAtk(t) === Infinity || Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < limAtk(t);
+  let lim: number[] = []; const tot = M.maxAtkTotal(e), limAtk = (t: Atacado) => M.limAtk(e, t, lim, tot);
+  const cabeAtk = (t: Atacado) => M.cabeAtk(decl, t, limAtk(t), tot);   // + Silent Arbiter: no máximo tot no combate todo (fx/extra.ts)
   // "só pode atacar sozinha" (506.5, 508.1c): declarada uma dessas, nenhuma outra; com outra declarada, ela não entra
   const sozinha = (id: number) => estEste(e, e.objs[id], 'atacaSozinha', true);
   for (;;) { lim = [];
@@ -258,7 +258,7 @@ M.maxAtacantes = (e: Estado, j: number) => {
 // Sem cands/bl (chamada de fora) o atacante com ameaça não força. Simplificação: a ajudante pode ir para outro atacante
 // (aí o requisito cai), em vez de escolher a declaração com mais requisitos cumpridos.
 function ajudaAmeaca(e: Estado, b: Obj, i: number, C: Combate, cands: number[], bl: Record<string, number>) {
-  const at = e.objs[C.atk[i].id], d = C.atk[i].def, lim = (C.limBloq || {})[d];
+  const at = e.objs[C.atk[i].id], d = C.atk[i].def, lim = M.limBloqueio(e, C, d);
   if (lim !== undefined && Object.keys(bl).filter(k => +k !== b.id && bl[k] !== i).length + 2 > lim) return false;
   return cands.some(c => c !== b.id && (bl[c] === undefined || bl[c] === i) && bloqueiaEste(e, e.objs[c], at));
 }
@@ -299,7 +299,7 @@ M.PROC.bloquear = (e, P, ask) => {
       if (rq) devem.push(id);
       for (const i of meus) if ((!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
     } });
-    const lim = (C.limBloq || {})[d];                                                    // "can't block with more than one creature this combat" (Mirri, 509.1c)
+    const lim = M.limBloqueio(e, C, d);                                                  // "can't block with more than one creature this combat" (Mirri, 509.1c)
     if (lim !== undefined && Object.keys(bl).length >= lim) { ops.length = 0; devem.length = 0; }
     if (!presa.length && !devem.length) ops.unshift({ a: 'pronto' });
     // quem tem requisito para aquele atacante com ameaça não desfaz enquanto há ajudante (509.1c): falta outra se juntar

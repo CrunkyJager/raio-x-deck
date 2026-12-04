@@ -127,7 +127,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // ---- custo de ativação simples (o que a T14 sabe pagar): virar, mana, sacrificar este, vida, virar outros ----
 // virarOutros na mana (Baylen: "vire duas fichas desviradas"): sem pergunta (605.3, mana não usa a pilha); só conta quem
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
-const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros']);
+const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer']);
 M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || c.sacrificar === 'este') && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
 const virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
@@ -137,6 +137,7 @@ M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.vida && (typeof c.vida !== 'number' || e.jogs[o.ctrl].vida < c.vida || M.vidaFixa(e, o.ctrl))) return false; // CR 119.4, 119.8
   if (c.mana && !M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana)) return false;
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
+  if (c.moer && e.jogs[o.ctrl].zonas.grimorio.length < c.moer) return false;   // "Mill a card" como custo (Millikin): sem carta, não paga
   return true;
 };
 const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
@@ -145,6 +146,7 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
   if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
   if (c.sacrificar === 'este') M.mover(e, o.id, 'cemiterio', { sac: true });
+  if (c.moer) M.executar(e, { op: 'moer', quem: 'voce', qtd: c.moer }, { voce: o.ctrl, este: o.id });
 };
 
 // habilidades de mana disponíveis de um jogador: [{id, k, pacotes}]
@@ -178,7 +180,7 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
       // soVirar: sem pagar mana nem vida ({T} e/ou sacrificar este: terreno, Lotus Petal, Treasure, Gold)
-      if (soVirar && Object.keys(a.custo).some(x => x !== 'virar' && !(x === 'sacrificar' && a.custo.sacrificar === 'este'))) return;
+      if (soVirar && Object.keys(a.custo).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && a.custo.sacrificar === 'este'))) return;
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: a.custo.sacrificar === 'este' ? 1 : 0 }); return; }
       const p = M.pacotesDe(e, o, a, { para });
       if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: a.custo.sacrificar === 'este' ? 1 : 0 });

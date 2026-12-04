@@ -74,14 +74,14 @@ Object.assign(H, {
   ganharControle: {
     campos: ['dura'],
     qtd: q => q === undefined,
-    ok: f => (f.quem === 'oponente' ? !f.dura : [undefined, 'voce'].includes(f.quem)) && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
+    ok: f => (f.quem === 'oponente' ? !f.dura : /^(voce|dono)?$/.test(f.quem || '')) && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
       && !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || (!!f.em.todos && M.filtroOk(f.em.todos))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {   // quem 'oponente': "an opponent gains control of this" (Wishclaw Talisman)
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
       const j = !os.length || (f.dura === 'enquantoNoCampo' && !fonte) ? undefined : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask) : ctx.voce;
       if (j === undefined) return;
-      for (const o of os) { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j, fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca' }); }
+      for (const o of os) { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j: f.quem === 'dono' ? o.dono : j, fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca' }); }
       M.recalcCtrl(e);
     },
   },

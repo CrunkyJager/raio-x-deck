@@ -235,3 +235,36 @@ M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): bool
   (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl })));
 /** "X can't be greater than …" (xMax da carta): o teto do X ao conjurar (pilha/escolher.ts tetoXAlvos) */
 M.tetoXCarta = (e: Estado, d: any, ctx: Ctx, mx: number): number => d.xMax === undefined ? mx : Math.min(mx, Math.max(0, qtdDe(e, d.xMax, ctx)));
+
+// ---- lote 27: Silent Arbiter (506.6/509.1c), Ram Through (dano excedente, 120.10), Millikin (moer como custo de mana) ----
+const totalArbitro = (e: Estado, modo: string) => {
+  let m = Infinity;
+  for (const id of e.campo) for (const s of M.dadoDe(e, e.objs[id]).est || [])
+    if (s.modo === modo && s.afeta === 'cadaJogador' && Number.isInteger(s.qtd)) m = Math.min(m, s.qtd);
+  return m;
+};
+/** "No more than one creature can attack each combat": teto de atacantes no combate todo (combate.ts) */
+M.maxAtkTotal = (e: Estado): number => totalArbitro(e, 'maxAtacantes');
+/** o teto de atacantes num alvo: o do jogador atacado (Mirri, cache em lim) e o do combate todo */
+M.limAtk = (e: Estado, t: any, lim: number[], tot: number): number => t.jog === undefined ? tot : Math.min(tot, lim[t.jog] ??= M.maxAtacantes(e, t.jog));
+M.cabeAtk = (decl: Record<string, any>, t: any, lim: number, tot: number): boolean => Object.keys(decl).length < tot
+  && (lim === Infinity || Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < lim);
+/** "No more than one creature can block each combat": o teto do defensor d (C.limBloq, Mirri) e o do combate todo menos os já declarados */
+M.limBloqueio = (e: Estado, C: any, d: number): number | undefined => {
+  const l = (C.limBloq || {})[d], t = totalArbitro(e, 'maxBloqueadores'); if (t === Infinity) return l;
+  const ja = (C.atk || []).reduce((s: number, r: any) => s + (r.bloq || []).length, 0);
+  return Math.min(l ?? Infinity, Math.max(0, t - ja));
+};
+/** dano com excedente 'controlador' (Ram Through): com atropelar, o que passa do letal vai para o controlador da criatura (fx/jogo.ts dano) */
+M.parteExc = (e: Estado, f: Efeito, o: Obj, v: number, fonte: any): number => {
+  if (f.excedente !== 'controlador' || !M.temTipo(e, o, 'Creature') || !(fonte.kw || []).some((k: PalavraChave) => k.k === 'atropelar')) return v;
+  const letal = (fonte.kw || []).some((k: PalavraChave) => k.k === 'toqueMortifero') ? (o.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, o) - o.dano);
+  const exc = v - letal; if (exc <= 0) return v;
+  const j = o.ctrl, w = M.substDano(e, exc, { fonte: fonte.o, jog: j });
+  if (w > 0 && !M.protegeJog(e, j, fonte.o)) {
+    M.danoJogador(e, j, w, fonte.kw);
+    if ((fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, w);
+    M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, jog: j, q: w });
+  }
+  return letal;
+};
