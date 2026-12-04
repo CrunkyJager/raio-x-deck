@@ -68,13 +68,7 @@
     return { t: k === eu ? 'Seu turno' : `Vez de ${S.nomes[k] || '?'}`, n: Q.t, eu: k === eu }; })();
   // cartas que chegaram na mão desde o quadro anterior (animação de compra)
   const maoAntes = T.prev && T.prev.j[eu] ? new Set<number>(T.prev.j[eu].mao) : null;
-  // Felipe 03/12 (Arena): clique numa carta da mão que dá para jogar abre um menu curto (Jogar terreno / Conjurar / Ver carta)
-  let menu = $state<{ i: number; nome: string; acao: string; x: number; y: number } | null>(null);
-  function abreMenu(i: number, el: HTMLElement) {
-    const op = q.ops.find((x: any) => x.v === i), r = el.getBoundingClientRect();
-    menu = { i, nome: nomeDe(eu, i), acao: q.tipo === 'terreno' || (op && op.a === 'terreno') ? 'Jogar terreno' : 'Conjurar', x: r.left + r.width / 2, y: r.top };
-  }
-  const verCarta = (nome: string) => { const im = imgDe(nome); if (im) zoomCarta(im[1], nome); };
+  // Felipe 04/12: clique esquerdo na carta da mão joga/conjura direto (sem menu); o direito amplia (direito())
   // escolha com cartas: janela grande em carrossel (marca e confirma, ou clique duplo)
   let escV = $state<any>(null), escSome = $state(false), trilho = $state<HTMLElement | null>(null);
   const rola = (lado: number) => (ev: MouseEvent) => { ev.stopPropagation(); trilho?.scrollBy({ left: lado * trilho.clientWidth * .8, behavior: 'smooth' }); };
@@ -82,11 +76,12 @@
 
   // placar do jogador: terrenos livres/total, criaturas e poder em mesa
   const placarDe = (p: any) => { const cri = p.perm.filter((x: any) => x.p != null); return { cri: cri.length, pod: cri.reduce((s: number, x: any) => s + (x.p || 0), 0), liv: p.tl.filter((l: any) => !l.tap).length }; };
-  // terrenos viram fichas: "Mountain ×3 · 2 virados" (clique amplia a carta)
+  // terrenos viram fichas: "Mountain ×3"; os virados num grupo à parte, girados (Felipe 04/12: "não estão aparecendo tapadas")
   function gruposTerra(p: any, M: any[]) {
     const g = new Map<string, { n: string; q: number; tap: number }>();
-    p.tl.forEach((l: any) => { const n = l.i != null && M[l.i] ? (M[l.i].frente || M[l.i].nome) : 'Terreno'; const x = g.get(n) || { n, q: 0, tap: 0 }; x.q++; if (l.tap) x.tap++; g.set(n, x); });
-    return [...g.values()];
+    p.tl.forEach((l: any) => { const n = l.i != null && M[l.i] ? (M[l.i].frente || M[l.i].nome) : 'Terreno', k = n + (l.tap ? '|v' : '');
+      const x = g.get(k) || { n, q: 0, tap: 0 }; x.q++; if (l.tap) x.tap++; g.set(k, x); });
+    return [...g.values()].sort((a, b) => a.n.localeCompare(b.n) || a.tap - b.tap);
   }
   function lugar(p: any, k: number) {
     const M = T.Ms[k], ehEu = k === eu, cmd = T.cmdNome[k], ci = cmd ? imgDe(cmd) : null;
@@ -165,7 +160,6 @@
   // cliques: os mesmos de antes (data-b = botão, data-h = carta que responde, data-alvo = lugar do oponente, data-zoom = ampliar)
   function clique(e: MouseEvent) {
     const t = e.target as HTMLElement;
-    menu = null;
     const fb = t.closest<HTMLElement>('[data-fundo]'); if (fb) { e.stopPropagation(); acao({ tipo: 'fundo', k: +fb.dataset.fundo! }); return; }
     const b = t.closest<HTMLElement>('[data-b]'), h = t.closest<HTMLElement>('[data-h]'), al = t.closest<HTMLElement>('[data-alvo]');
     if (b) {
@@ -180,7 +174,7 @@
     if (h) {
       const v = h.dataset.h!;
       if (/^cmd\d*$/.test(v)) { acao({ tipo: 'resp', k: v }); return; }
-      if (v[0] === 'm') { if (q.tipo === 'terreno' || q.tipo === 'lanca') abreMenu(+v.slice(1), h); else acao({ tipo: 'resp', k: +v.slice(1) }); return; }
+      if (v[0] === 'm') { acao({ tipo: 'resp', k: +v.slice(1) }); return; }
       if (v[0] === 'p') { const pi = +v.slice(1), j = q.ops.findIndex((x: any) => x.pi === pi);
         if (q.tipo === 'bloqueio' || q.tipo === 'equipar' || q.tipo === 'sacrificar') { acao({ tipo: 'resp', k: q.ops[j].v }); return; }
         acao({ tipo: 'selAtk', k: j }); return; }
@@ -219,7 +213,7 @@
   <div class="ja-campo"><div class="ja-row cri">{#each L.cri as c}{@render jc(c.n, c.o)}{/each}</div>{#if !L.cri.length}<span class="ja-vz">{L.out.length || L.terras.length ? 'Sem criaturas.' : 'Campo vazio.'}</span>{/if}</div>
   <!-- desenho do Felipe (01/12): criaturas no espaço grande, sagas/artefatos/encantamentos ao lado, terrenos numa faixa larga -->
   <div class="ja-outros" title="Sagas, artefatos, encantamentos e outras permanentes">{#each L.out as c}{@render jc(c.n, c.o)}{/each}</div>
-  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} em campo, {x.q - x.tap} livre{x.q - x.tap === 1 ? '' : 's'}">{#if x.im}<img src={x.im[0]} alt={x.n}>{:else}<b class="tn">{x.n}</b>{/if}{#if x.q > 1}<em class="tq">×{x.q}</em>{/if}{#if x.tap && x.tap < x.q}<i class="tv">{x.q - x.tap} livre{x.q - x.tap > 1 ? 's' : ''}</i>{/if}</span>{/each}</div>
+  <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} {x.tap ? 'virado' : 'livre'}{x.q === 1 ? '' : 's'}">{#if x.im}<img src={x.im[0]} alt={x.n}>{:else}<b class="tn">{x.n}</b>{/if}{#if x.q > 1}<em class="tq">×{x.q}</em>{/if}</span>{/each}</div>
   {#if !p.vivo}<div class="s-x">fora</div>{/if}
 </div>{/snippet}
 
@@ -259,7 +253,6 @@
     {:else}<div class="ja-meio"><p>A partida vai começar.</p></div>{/if}
   </div></div>
   <div class="ja-mao">{#each maoIs as i, j}{@const ok = okMao.has(i) || (!!q && q.tipo === 'fundo')}{@const d = j - (maoIs.length - 1) / 2}<span class="ja-mc {maoAntes && !maoAntes.has(i) ? 'compra' : ''}" style="--r:{d * 3.2}deg;--y:{d * d * 1.6}px">{@render jc(nomeDe(eu, i), { ok, h: ok ? 'm' + i : null, cls: 'mao', lac: lacs.has(i) })}</span>{/each}</div>
-  {#if menu}{@const M = menu}<div class="ja-menu" style="left:{M.x}px;top:{M.y}px" role="menu" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => { if (e.key === 'Escape') menu = null; }}><b>{M.nome}</b><button role="menuitem" onclick={() => { const i = M.i; menu = null; acao({ tipo: 'resp', k: i }); }} disabled={T.trava}>▶ {M.acao}</button><button role="menuitem" onclick={() => { const nome = M.nome; menu = null; verCarta(nome); }}>⤢ Ver carta</button></div>{/if}
   {#if comCarta && !escSome}{@const nEsc = grade.filter((G) => G.x.v === escV).length}
     <div class="ja-esc-fundo"><div class="ja-esc" role="dialog" aria-label="Escolha">
       <header><b>{PERG[q.tipo](q)}</b><button class="ja-x" onclick={(e) => { e.stopPropagation(); escSome = true; }} title="Esconde a janela para olhar a mesa (o botão 'Voltar à escolha' traz de volta)">▾ Ver a mesa</button></header>

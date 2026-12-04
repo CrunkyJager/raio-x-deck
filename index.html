@@ -745,8 +745,8 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .ja-tc img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ja-tc .tn { display: block; padding: 3px; font: 600 .55rem/1.1 var(--mono); white-space: normal; }
 .ja-tc .tq { position: absolute; right: 2px; bottom: 2px; font: 800 .74rem/1 var(--mono); font-style: normal; padding: 2px 4px; border-radius: 5px; background: #000c; color: #e8c35a; }
-.ja-tc .tv { position: absolute; left: 0; right: 0; top: 0; font: 600 .55rem/1.3 var(--mono); font-style: normal; text-align: center; background: #000b; color: #9fe8b6; }
-.ja-tc.tap { filter: brightness(.5) saturate(.5); } .ja-tc.tap img { transform: rotate(0); }
+.ja-tc.tap { transform: rotate(90deg) scale(.72); filter: brightness(.6) saturate(.55); transition: transform .25s; }   /* virado cabe na mesma caixa (488/680) */
+.ja-tc.tap .tq, .jc.tap .mpt, .jc.tap .jq { transform: rotate(-90deg); }   /* o número fica de pé na carta virada */
 .ja-tc.entra { animation: jaEntraC .6s cubic-bezier(.2, 1.4, .4, 1); }
 .ja-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin-top: 6px; }
 .ja-row:empty { display: none; }
@@ -799,7 +799,7 @@ button.pg-pac { cursor: pointer; } button.pg-pac.on { border-color: #e8c15a; box
 .jc { position: relative; display: block; width: 74px; aspect-ratio: 488 / 680; padding: 0; border: 0; border-radius: 5px; background: #111; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); cursor: zoom-in; transition: transform .15s, box-shadow .15s, filter .15s; }
 .jc img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .jc.mao { width: 84px; } .jc.pq { width: 80px; } .jc.mini { width: 62px; } /* Felipe 02/12: cartas do campo maiores (eram 58 e 44) */
-.jc.tap { transform: rotate(14deg); filter: brightness(.65) saturate(.6); }
+.jc.tap { transform: rotate(90deg) scale(.72); filter: brightness(.65) saturate(.6); transition: transform .25s; }
 .jc.atk { transform: translateY(-6px); box-shadow: 0 0 0 3px #e0594f, 0 6px 14px rgba(0, 0, 0, .6); }
 .jc.cmd { box-shadow: 0 0 0 2px #e8c35a, 0 3px 8px rgba(0, 0, 0, .5); }
 .jc.ok { cursor: pointer; box-shadow: 0 0 0 3px #5fd38d, 0 0 16px #5fd38daa; } .jc.ok:hover { transform: translateY(-6px); }
@@ -906,10 +906,6 @@ html:has(.ja.cheia) { overflow: hidden; }
 .jc.ok { box-shadow: 0 0 0 2px var(--verde), 0 0 18px rgba(95, 211, 141, .8); }
 .jc.atk { animation: x1Atk 1.2s ease-in-out infinite; }
 .jc.entra, .ja-tc.entra { animation: x1Entra .6s cubic-bezier(.2, 1.4, .4, 1); }
-.ja-menu { position: fixed; z-index: 70; transform: translate(-50%, calc(-100% - 8px)); display: grid; min-width: 170px; padding: 6px; border-radius: 12px; background: #f4f6fb; color: #121a2b; box-shadow: 0 14px 34px rgba(0, 0, 0, .6); animation: x1z .15s ease-out; }
-.ja-menu b { padding: 6px 10px 4px; font-size: .78rem; color: #5a6580; }
-.ja-menu button { text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: 600 .95rem/1.2 var(--body); cursor: pointer; }
-.ja-menu button:hover:not(:disabled) { background: #dfe8fb; }
 /* escolha com cartas: janela grande em carrossel */
 .ja-esc-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(3, 6, 14, .72); animation: x1FimIn .2s ease-out; }
 .ja-esc { width: min(1240px, 100%); max-height: calc(100dvh - 40px); box-sizing: border-box; display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #0d1424; border: 1px solid #2a3b60; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); text-align: left; }
@@ -938,7 +934,7 @@ html:has(.ja.cheia) { overflow: hidden; }
 @keyframes x1FaseP { from { transform: scale(1.35); filter: brightness(1.6); } }
 @keyframes x1z { from { opacity: 0; transform: translate(-50%, calc(-100% - 2px)) scale(.92); } }
 @keyframes x1FimIn { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ja-letreiro { display: none; } .ja-esc-fundo, .ja-menu { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ja-letreiro { display: none; } .ja-esc-fundo { animation: none !important; } }
 .ja.cheia.n3 .ja-mesa, .ja.cheia.n4 .ja-mesa { grid-template-rows: minmax(0, .82fr) minmax(0, 1.18fr); }
 @media (max-width: 900px) { .ja.cheia .ja-mao { background: #080d1ae6; } .ja.n2 .ja-mesa, .ja.n3 .ja-mesa, .ja.n4 .ja-mesa { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "s1" "s2" "s3" "s0"; } .ja-lug { min-height: 260px; } .ja-pl { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ja *, .ja { animation: none !important; transition: none !important; } }
