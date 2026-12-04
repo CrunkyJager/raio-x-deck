@@ -20,6 +20,7 @@ import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';
 import './fx/topo';
+import './fx/extra';   // motor-faltas lote 21+
 import './turno';
 import './combate';
 import './gatilhos';

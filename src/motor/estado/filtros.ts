@@ -5,7 +5,7 @@ import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+  'equipada', 'anexadoA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 const alvosDa = (o: Obj): AlvoEscolhido[] => o.zona === 'pilha' && o.pil ? (o.pil.alvos || []).flat().filter(Boolean) : [];   // os alvos da mágica na pilha
@@ -47,7 +47,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.semKw && f.semKw.some((k: string) => M.temKw(e, o, k))) return false;   // "if it didn't have decayed" (Wilhelt)
   if (f.semMarcador && (f.semMarcador === true ? Object.values<any>(o.marc || {}).some(n => n > 0) : (o.marc || {})[f.semMarcador] > 0)) return false;   // true: sem marcador nenhum (Damning Verdict); tipo: "without a +1/+1 counter on it" (Wave Goodbye)
   if (f.comMarcador && !(f.comMarcador === true ? Object.values<any>(o.marc || {}).some(n => n > 0) : (o.marc || {})[f.comMarcador] > 0)) return false;   // true: "with counters on them" (Mutational Advantage)   // "com um marcador hit" (Ravenloft Adventurer)   // "com infectar" (Corpse Cur): palavras-chave dela, com as camadas
-  if (f.virada !== undefined && !!o.virada !== !!f.virada) return false;
+  if ((f.virada !== undefined && !!o.virada !== !!f.virada) || M.falhaComprada(e, o, f)) return false;   // Sylvan Library
   if (f.entrouNoTurno !== undefined && (o.zona === 'campo' && o.tEntrou === e.turno.n) !== !!f.entrouNoTurno) return false;   // "que entrou neste turno" (Ocelot Pride)
   if (f.comandante !== undefined && !!o.cmd !== !!f.comandante) return false;
   if (f.ficha !== undefined && !!o.ficha !== !!f.ficha) return false; if (f.nCores !== undefined && !compara(M.nCores(d), f.nCores)) return false;

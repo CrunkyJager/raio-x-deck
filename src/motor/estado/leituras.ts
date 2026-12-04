@@ -8,6 +8,9 @@ M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atac
 /** "attacking or blocking creature" (Eiganjo): filtro atacando 'ouBloqueando' */
 M.atacaOuBloqueia = (e: Estado, o: Obj) => M.atacando(e, o) || M.bloqueando(e, o);
 /** "spell or ability with a single target" (Redirect Lightning, Bolt Bend; 115.7): um alvo só (objeto ou jogador) */
+/** "cards in your hand drawn this turn" (Sylvan Library): comprada neste turno e ainda o mesmo objeto (o.compT, gravado em M.comprar) */
+M.compradaNoTurno = (e: Estado, o: Obj) => o.zona === 'mao' && !!o.compT && o.compT.t === e.turno.n && o.compT.ts === o.ts;
+M.falhaComprada = (e: Estado, o: Obj, f: any) => f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno;
 M.umAlvoSo = (o: Obj) => !!o.pil && (o.pil.alvos || []).flat().filter((a: AlvoEscolhido) => !!a).length === 1;
 /** criatura 0/0 que cresce pelo X (Walking Ballista) e só dá para conjurar com X = 0: entra e morre (704.5f). O agente
  *  básico não conjura (com Walk-In Closet ela voltava do cemitério sem parar: fumaça lote 293) */
@@ -58,7 +61,8 @@ M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id &&
 M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });
 /** "ponha N cartas …" do op mover sem em: quem move escolhe; até N (qtd {ate}); nomesDiferentes: Eerie Ultimatum */
-M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any): number[] => f.vmTotal !== undefined ? porVmTotal(e, ask, j, cand, nq, f)
+M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any, ctx?: any): number[] =>
+  f.cadaPaga ? M.cadaPaga(e, ask, j, cand, nq, f, ctx) : f.vmTotal !== undefined ? porVmTotal(e, ask, j, cand, nq, f)
   : M.escolherN(ask, j, 'escolherCarta', cand, nq,
   { podeMenos: !!f.qtd && typeof f.qtd === 'object' && 'ate' in f.qtd, ctx: { op: 'mover', para: f.para },
     ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });

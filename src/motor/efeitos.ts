@@ -518,15 +518,15 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
   const { copiaDe: de, ...resto } = token;
   // sacrificada: a sacrificada no custo (Cleaver Skaab), como estava ao sair (LKI: a face; 707.2 valores copiáveis)
   const sac = de === 'sacrificada' && ctx.sac && ctx.sac[0] && e.objs[ctx.sac[0].id] ? { ...e.objs[ctx.sac[0].id], face: ctx.sac[0].face } : null;
-  const src = de === 'sacrificada' ? sac : de === 'doEvento' ? ctx.ev && e.objs[ctx.ev.id] : de === 'este' ? e.objs[ctx.este] : objsDe(e, { em: de }, ctx)[0];
-  if (!src || src.hab) return null;
+  let src = de === 'sacrificada' ? sac : de === 'doEvento' ? ctx.ev && e.objs[ctx.ev.id] : de === 'este' ? e.objs[ctx.este] : objsDe(e, { em: de }, ctx)[0];
+  if (!(src ||= M.srcDoLki(e, de, ctx)) || src.hab) return null;   // alvo que já saiu (Saw in Half): como estava (fx/extra.ts)
   const { faces, forma, ...base } = M.dadoBase(e, src);
   // as exceções (707.9b: "é Zombie além dos outros tipos", "não é lendária", "ganha pressa") somam ao copiado (fx/copia.ts);
   // o resto (pt, cores, tipos, sub, nome) troca; semCusto: "não tem custo de mana" (eternizar)
   const { maisSub, maisTipos, semCusto, naoLendaria, ptMetade, soTipos, kw, gat, atv, ...over } = resto;
   const r: any = M.comExceto({ ...base, ...over, n: base.n || src.n }, { maisSub, maisTipos, naoLendaria, ptMetade, soTipos, kw, gat, atv });
   if (semCusto) { delete r.custo; r.vm = 0; }
-  return r;
+  return ptMetade ? M.ptMetadeLki(r, de, ctx) : r;   // "half that creature's power" = como estava (fx/extra.ts)
 }
 // est oponentesNaoProcuram (Ashiok, Dream Render): mágica/habilidade de um oponente de quem controla não faz o próprio controlador procurar
 M.procuraBloqueada = (e: Estado, j: number) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'oponentesNaoProcuram'); });

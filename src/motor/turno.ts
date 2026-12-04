@@ -103,10 +103,8 @@ function passoMulligan(e: Estado) {
   }
   // CR 103.6a (Leylines): "se esta carta estiver na sua mão inicial, você pode começar o jogo com ela no campo" —
   // na ordem do turno, depois dos mulligans; cada jogador decide carta a carta (pergunta 'comecaNoCampo', o agente diz sim).
-  m.leyVistas = m.leyVistas || [];
-  for (let i = 0; i < n; i++) { const j = (e.turno.primeiro + i) % n, J = e.jogs[j];
-    const id = J.zonas.mao.find(x => !m.leyVistas.includes(x) && (M.dadoDe(e, e.objs[x]).kw || []).some((k: PalavraChave) => k.k === 'comecaNoCampo'));
-    if (id !== undefined) { m.leyVistas.push(id); e.perg = { j, tipo: 'comecaNoCampo', ops: [{ a: 'sim', id }, { a: 'nao', id }], ctx: { de: id } }; return; } }
+  // (Gemstone Caverns: só quem não é o primeiro, com marcador, e exila da mão — fx/extra.ts)
+  if ((e.perg = M.perguntaInicial(e, m, n))) return;
   e.mull = null;
   Object.assign(e.turno, { n: 1, passo: 'desvirar', feito: false, passar: false }); e.jogs[e.turno.ativo].turnos = 1;   // 1º turno dele (Starting Town)
 }
@@ -241,7 +239,8 @@ M.jogarTerreno = jogarTerreno;
 const RESP = {
   mulligan(e: Estado, p: Pergunta, op: any) { const m = e.mull; if (op.a === 'mulligan') m.querem.push(p.j); m.i++; },
   fundo(e: Estado, p: Pergunta, op: any) { M.mover(e, op.id, 'grimorio', { topo: false }); e.mull.fundo[p.j]--; },
-  comecaNoCampo(e: Estado, p: Pergunta, op: any) { if (op.a === 'sim') { M.mover(e, op.id, 'campo'); M.log(e, e.jogs[p.j].nome, 'começa o jogo com', e.objs[op.id].n, 'no campo'); } },   // 103.6a
+  comecaNoCampo: (e: Estado, p: Pergunta, op: any) => M.respComeco(e, p, op),   // 103.6a (fx/extra.ts)
+  exilarMao(e: Estado, p: Pergunta, op: any) { M.mover(e, op.id, 'exilio'); M.log(e, e.jogs[p.j].nome, 'exila', e.objs[op.id].n, 'da mão'); },
   acao(e: Estado, p: Pergunta, op: any) {
     if (op.a === 'passar') M.passar(e);
     else if (op.a === 'terreno') jogarTerreno(e, p.j, op.id, op.face);
