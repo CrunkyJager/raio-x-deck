@@ -10345,6 +10345,34 @@ caso('106.4', 'Omnath, Locus of Mana: a mana verde fica na reserva entre etapas 
   M.mover(e, O.id, 'cemiterio'); M.esvaziarReservas(e);
   igual(e.jogs[0].reserva.G, 0, 'sem o Omnath a verde esvazia');
 });
+// ---- motor-faltas lote 29 ----
+caso('106.4', 'Electro, Assaulting Battery: a mana vermelha não esvazia entre etapas e fases (a verde sai)', () => {
+  const e = cena({ campo: [[0, 'Electro, Assaulting Battery']] });
+  e.jogs[0].reserva.R = 2; e.jogs[0].reserva.G = 1; M.esvaziarReservas(e);
+  igual([e.jogs[0].reserva.R, e.jogs[0].reserva.G], [2, 0]);
+});
+caso('701.50a', "Spymaster's Vault: a criatura alvo conspira X = criaturas que morreram no turno (compra X, descarta X, +1/+1 por não-terreno descartado)", () => {
+  const e = cena({ campo: [[0, "Spymaster's Vault"], [0, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Hill Giant']], grimorio: 0 });
+  const J = e.jogs[0]; J.zonas.grimorio.length = 0; J.zonas.mao.length = 0;
+  for (const n of ['Forest', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' });
+  igual(M.qtd(e, { conta: { de: 'turno', o: 'morreram' } }, { voce: 0 }), 0);
+  for (const n of ['Llanowar Elves', 'Hill Giant']) M.executar(e, { op: 'destruir', em: 'este' } as any, ctxT(1, { este: objN(e, 1, n).id }), null);
+  const b = objN(e, 0, 'Grizzly Bears');
+  const cx = ctxT(0, { alvos: [[{ o: b.id, ts: b.ts }]], defAlvos: [{}], lki: { alvos: [[M.lkiDe(e, b)]] } });
+  for (const f of M.atvDe(e, objN(e, 0, "Spymaster's Vault"))[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([M.mortesT(e), J.zonas.mao.length, J.zonas.cemiterio.length, b.marc['+1/+1'] || 0, M.poder(e, b)], [2, 0, 2, 1, 3], 'X=2: compra as 2, descarta as 2; só o Bolt dá marcador');
+});
+caso('303.7', 'Not Dead After All: a criatura que morrer volta virada com um Papel Perverso (+1/+1; ao ir ao cemitério, cada oponente perde 1)', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Grizzly Bears']], mao: [[0, 'Not Dead After All']] });
+  M.avancar(e); conj(e, 'Not Dead After All'); alvoObj(e, 'Grizzly Bears'); resolvePilha(e);
+  M.executar(e, { op: 'destruir', em: 'este' } as any, ctxT(1, { este: objN(e, 0, 'Grizzly Bears').id }), null);
+  M.avancar(e); resolvePilha(e);
+  const b = objN(e, 0, 'Grizzly Bears'), r = objN(e, 0, 'Wicked Role');
+  igual([!!b && b.virada, !!r && r.anexo && r.anexo.id === b.id, b && M.poder(e, b)], [true, true, 3], JSON.stringify(e.log.slice(-6)));
+  M.executar(e, { op: 'destruir', em: 'este' } as any, ctxT(1, { este: r.id }), null);
+  if (e.perg) respE(e, o => o.a === 'passar'); else M.avancar(e); resolvePilha(e);
+  igual(e.jogs[1].vida, 39, 'o Papel foi ao cemitério: oponente perde 1');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

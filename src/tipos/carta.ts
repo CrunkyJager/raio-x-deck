@@ -2290,7 +2290,8 @@ export interface RxContagem {
     | 'tipoEmComum'
     | 'cartasAoCemiterio'
     | 'vmMagias'
-    | 'reserva';
+    | 'reserva'
+    | 'morreram';
   /**
    * só os que batem — turno/entraram (Éowyn, Shieldmaiden: outro Humano seu); turno/sacrificadas ("if you sacrificed a Food this turn": {sub:['Food']}); lembradas: só as lembradas que batem ("if you discarded a nonland card": Ledger Shredder)
    */
