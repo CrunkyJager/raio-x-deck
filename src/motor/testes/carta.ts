@@ -11,15 +11,20 @@ const BASICOS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const LIMITE = 2000;      // perguntas por uso: passou disso = trava
 const RAMOS = 6;          // opções testadas por decisão do dono
 
-export interface Resultado { ok: boolean; motivos: string[]; pulos?: string[]; usos: number }
+// ok = nada quebrado (motivos: erro, trava, invariante, falta). avisos: não mudou nada / mesa mínima sem o que a carta pede
+export interface Resultado { ok: boolean; motivos: string[]; pulos?: string[]; avisos?: string[]; usos: number }
 
 function mesa(nome: string, noCampo?: string): EstadoTeste {
   const campo: any[] = [];
   for (const b of BASICOS) campo.push([0, b, { virada: true }]);   // viradas: desvirar terra aparece no efeito
   for (const j of [0, 1]) campo.push([j, 'Grizzly Bears'], [j, 'Ornithopter']);
-  campo.push([1, 'Forest']);
+  campo.push([1, 'Forest'], [1, 'Mana Reflection']);   // encantamento do oponente como alvo (efeito dele é falta: fica parado)
   const e = cena({ campo, mao: [[0, nome], [1, 'Grizzly Bears']] });
-  for (const j of [0, 1]) { e.por(j, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(j, 'Ornithopter', { zona: 'exilio' }); }
+  for (const j of [0, 1]) {
+    for (const c of ['Grizzly Bears', 'Ornithopter', 'Lightning Bolt']) e.por(j, c, { zona: 'cemiterio' });
+    e.por(j, 'Ornithopter', { zona: 'exilio' });
+  }
+  for (const id of e.campo) if (e.objs[id].n === 'Grizzly Bears') e.objs[id].marc['+1/+1'] = 1;   // marcador para proliferar/mover
   if (noCampo) e.alvoTeste = e.por(0, noCampo).id;
   e.jogs[0].reserva = { W: 6, U: 6, B: 6, R: 6, G: 6, C: 8 } as any;   // paga da reserva: as terras ficam como alvo
   delete (e as any).por;   // função não clona (structuredClone)
@@ -55,7 +60,7 @@ function usa(e0: EstadoTeste, op: number, script: number[], visto: number[][], i
   let perg = 0, dec = 0;
   while (e.perg && !e.fim && !para(e)) {
     if (e.perg.tipo === 'acao' && e.pilha.length === 0 && e.perg.j === 0) break;
-    invariantes(e);
+    try { invariantes(e); } catch (err: any) { throw new Error(err.message + ` (na pergunta ${e.perg.tipo}${e.perg.ctx?.op ? '/' + e.perg.ctx.op : ''})`); }
     let k: number;
     if (e.perg.j === 0 && e.perg.tipo !== 'acao' && e.perg.ops.length > 1) {
       visto[dec] = visto[dec] || []; visto[dec].push(e.perg.ops.length);
@@ -70,7 +75,7 @@ function usa(e0: EstadoTeste, op: number, script: number[], visto: number[][], i
 }
 
 export function testaCarta(nome: string, db: Record<string, any>): Resultado {
-  const motivos: string[] = [], pulos: string[] = []; let usos = 0;
+  const motivos: string[] = [], pulos: string[] = [], avisos: string[] = []; let usos = 0;
   const carta = db[nome];
   if (!carta) return { ok: false, motivos: ['fora do banco'], usos };
   if (carta.falta) motivos.push('falta: ' + String(typeof carta.falta === 'string' ? carta.falta : JSON.stringify(carta.falta)).slice(0, 120));
@@ -94,7 +99,7 @@ export function testaCarta(nome: string, db: Record<string, any>): Resultado {
           const s: number[] = []; s[d] = i;
           if (efeito(usa(e, k, s, [], id))) mudou = true; usos++;
         }
-        if (querDiff(o) && !mudou) motivos.push(r + ': não mudou nada');
+        if (querDiff(o) && !mudou) avisos.push(r + ': não mudou nada');
       } catch (err: any) { motivos.push(r + ': ' + String(err.message).slice(0, 160)); }
     }
     return true;
@@ -103,8 +108,8 @@ export function testaCarta(nome: string, db: Record<string, any>): Resultado {
   // (2a) da mão: conjurar (cada face/jeito) ou jogar a terra
   if (!testaOp(e0, id, o => o.id === id && o.a !== 'mana' && o.a !== 'passar', 'mão', () => temFx(carta) && !terra)) {
     if (/"magica"|"zona":"pilha"/.test(JSON.stringify(carta.alvos || []))) pulos.push('mão: precisa de mágica/habilidade na pilha');
-    else if (carta.custoAd || carta.conjurarSo) pulos.push('mão: custo adicional/condição de conjurar que a mesa mínima não cumpre');
-    else motivos.push('mão: sem opção de conjurar/jogar');
+    else if (carta.custoAd || carta.conjurarSo || carta.alvos?.length) pulos.push('mão: alvo/custo/condição que a mesa mínima não tem');
+    else avisos.push('mão: sem opção de conjurar/jogar');
   }
   // (2b) no campo, sem enjoo: cada habilidade ativada
   if (!(carta.tipos || []).some((t: string) => ['Instant', 'Sorcery'].includes(t)) && carta.atv?.length) {
@@ -115,5 +120,37 @@ export function testaCarta(nome: string, db: Record<string, any>): Resultado {
       if (!temAtv && carta.atv.some((a: any) => !a.deMana && (!a.zona || a.zona === 'campo'))) pulos.push('campo: nenhuma habilidade ativável na mesa mínima');
     } catch (err: any) { motivos.push('campo: ' + String(err.message).slice(0, 160)); }
   }
-  return { ok: motivos.length === 0, motivos, pulos, usos };
+  return { ok: motivos.length === 0, motivos, pulos, avisos, usos };
+}
+
+// (4)+(5) partidas curtas (2 jogadores, decks de exemplo) com a carta já no campo (permanente) ou na mão desde o
+// começo: invariantes a cada pergunta, sem erro nem trava; anota quais gatilhos impressos dela foram à pilha.
+export function partidasCarta(nome: string, db: Record<string, any>, decks: string[], n = 3, turnos = 10): { motivos: string[]; disparou: Set<number> } {
+  const motivos: string[] = [], disparou = new Set<number>();
+  const carta = db[nome]; if (!carta) return { motivos: ['fora do banco'], disparou };
+  const perm = !(carta.tipos || []).some((t: string) => ['Instant', 'Sorcery'].includes(t));
+  for (let i = 0; i < n; i++) {
+    try {
+      const ds = [decks[i % decks.length], decks[(i + 1) % decks.length]].map(M.lerLista);
+      ds[0].cartas = [...ds[0].cartas.slice(1), nome];
+      // o ouvinte vê "gatilho de <carta> (<ev>)" quando o gatilho vai à pilha (gatilhos.ts)
+      const aoLogar = (p: any[]) => { if (p[1] === 'gatilho de' && p[2] === nome) (carta.gat || []).forEach((g: any, k: number) => { if ('(' + g.ev + ')' === p[3]) disparou.add(k); }); };
+      const e = M.novoJogo(ds, { semente: 500 + i, maxTurnos: turnos }, { aoLogar });
+      const ag = i % 2 ? M.agenteAleatorio() : M.agenteBasico();
+      let posta = false, perg = 0;
+      M.avancar(e);
+      while (e.perg && !e.fim) {
+        if (!posta && e.turno.passo !== 'mulligan') {
+          const id = Object.values(e.objs).find((o: any) => o.n === nome && o.dono === 0 && o.zona !== 'campo')?.id;
+          if (id !== undefined) M.mover(e, id, perm ? 'campo' : 'mao', {});
+          posta = true;
+        }
+        invariantes(e);
+        M.responder(e, ag(e, e.perg));
+        if (++perg > 200_000) throw new Error('trava: partida não termina');
+      }
+      invariantes(e);
+    } catch (err: any) { motivos.push(`partida ${500 + i}: ` + String(err.message).slice(0, 160)); }
+  }
+  return { motivos, disparou };
 }

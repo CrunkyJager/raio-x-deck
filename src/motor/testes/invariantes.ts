@@ -9,10 +9,11 @@ export function invariantes(e: Estado) {
   for (const Jg of e.jogs) for (const z of M.ZONAS_JOG as ZonaJog[]) Jg.zonas[z].forEach(id => marca(id, Jg.nome + ':' + z));
   for (const id in e.objs) {
     const o = e.objs[id], onde = visto.get(+id);
+    if (!onde && o.zona === 'fora') continue;                             // ficha/cópia que deixou de existir (tipos.ts: Zona)
     if (!onde) throw new Error(`objeto ${id} (${o.n}) sem zona`);
     if (!onde.endsWith(o.zona)) throw new Error(`objeto ${id} diz ${o.zona}, está em ${onde}`);
   }
-  if (visto.size !== Object.keys(e.objs).length) throw new Error('id em zona sem objeto');
+  for (const id of visto.keys()) if (!e.objs[id]) throw new Error(`id ${id} em zona sem objeto`);
   for (const Jg of e.jogs) for (const c in Jg.reserva) if (Jg.reserva[c] < 0) throw new Error('mana negativa');
   for (const id of e.campo) if (e.jogs[e.objs[id].ctrl].saiu) throw new Error('permanente de quem saiu');
 }
