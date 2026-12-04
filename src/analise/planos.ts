@@ -118,6 +118,18 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence pondo criaturas enormes em jogo sem pagar o custo`,
   },
   {
+    // T27 parte 2 (planos.md #9): sacrificar e drenar 1 de cada vez. Sinal: o comandante tem gatilho de morte ou é
+    // saída de sacrifício; ou o deck tem >= 5 saídas de sacrifício e >= 5 gatilhos de morte que drenam/compram.
+    k: 'aristo', n: 'Aristocratas', sinonimos: ['aristocratas', 'aristocrats', 'sacrifício'], edh: 'aristocrats', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      if (MORTE_RX.test(o) || SAIDA_RX.test(o)) return true;
+      const n = (rx: RegExp) => A.uniq.filter(c => !A.cmds.includes(c) && rx.test(c.o || '')).length;
+      return n(SAIDA_RX) >= 5 && n(MORTE_RX) >= 5;
+    },
+    quer: () => ['saídas de sacrifício grátis (sacrificar sem pagar mana)', 'gatilhos de morte que drenam ou compram', 'fonte de corpos (fichas, criaturas que voltam)'],
+    frase: nome => `${nome} vence sacrificando criaturas e drenando os oponentes aos poucos`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -135,11 +147,13 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
 export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
+export const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
+export const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
