@@ -373,6 +373,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence cumprindo a condição de vitória alternativa`,
   },
   {
+    // T27 parte 2 (planos.md #36): buscar a peça certa para cada situação. Sinal: o comandante é tutor (busca carta que
+    // não é terreno), ou o deck tem >= 3 tutores repetíveis (Birthing Pod, Survival of the Fittest, Fauna Shaman).
+    k: 'toolbox', n: 'Toolbox', sinonimos: ['toolbox', 'cadeia de tutor', 'tutor'], edh: 'toolbox', tipo: 'plano',
+    detecta: ({ A }) => A.cmds.some(c => isTutor(c)) || A.uniq.filter(c => !A.cmds.includes(c) && TOOLBOX_RX.test(c.o || '')).length >= 3,
+    quer: () => ['tutores repetíveis', 'peças de 1 cópia para cada resposta', 'proteção para o tutor'],
+    frase: nome => `${nome} vence buscando a peça certa para cada situação`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -390,7 +398,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'toolbox', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -438,6 +446,8 @@ export const COMBOS: [string, string][] = [
 ];
 export const combosDoDeck = (nomes: string[]) => { const t = new Set(nomes); return COMBOS.filter(([a, b]) => t.has(a) && t.has(b)); };
 export const ALTWIN_RX = /\byou win the game|each opponent loses the game|target (player|opponent) loses the game|that player loses the game/i;
+// tutor repetível: habilidade ativada (antes do ':') que busca carta que não é terreno no grimório
+export const TOOLBOX_RX = /(^|\n)[^\n:]*:[^\n]*search your library for (a|an) (creature|artifact|enchantment|card|[A-Z][a-z]+ (creature )?card)(?! [^\n.]*\bland)/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
