@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gera sinergia-db.js (raiz do site) a partir de efeitos.json (saída do extrai.py).
+"""ANTIGO (Forge, não usar: Felipe 04/12). O gerador agora é do_banco.py.
+Gera sinergia-db.js (raiz do site) a partir de efeitos.json (saída do extrai.py).
 Dados derivados dos roteiros de cartas do Forge (GPL-3.0, github.com/Card-Forge/forge).
 
 Formato: window.SINERGIA = {"Nome": [{alimenta}, {consome}]}, valores x10 inteiros.

@@ -502,6 +502,6 @@ export function efPlano(A: Analise, c: Carta) {
 }
 // ---------- sinergia com o tema (20/11/2026) ----------
 // Sem comandante: só o TEMA do deck (a ideia escolhida; sem ideia, o tema que o próprio deck mostra).
-// sinergia-db.js (gerada dos roteiros do Forge) diz o que cada carta ALIMENTA e CONSOME; a fórmula é uma só para todo tema.
+// sinergia-db.js (gerada do banco próprio por ferramentas/sinergia/do_banco.py) diz o que cada carta ALIMENTA e CONSOME; a fórmula é uma só para todo tema.
 // nota numa função = mín(efetividade; TETO_EF) + S_tema + S_deck. Acima do teto, ser mais rápida não soma (Signet = Sol Ring),
 // então a carta que conversa com o tema ganha da pedra genérica. PORTA_EF: abaixo disso a carta não entra só pela sinergia.

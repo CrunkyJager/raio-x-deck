@@ -11,9 +11,9 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Damn → Erebos, Bleak-Hearted",
-    "Anointed Procession → Lorehold Command",
-    "New Blood → Bounty Board",
+    "New Blood → Braids, Arisen Nightmare",
+    "Damn → Priest of Forgotten Gods",
+    "Sorin, Imperious Bloodlord → The Sackville-Bagginses",
   ],
 }
 `;
@@ -29,9 +29,9 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Blood Moon → Oketra's Monument",
-    "Goblin War Strike → Memnarch, the Warden",
-    "Sting, the Glinting Dagger → Sword of Fire and Ice",
+    "Blood Moon → Memnarch, the Warden",
+    "Sting, the Glinting Dagger → Professional Face-Breaker",
+    "Thousand-Year Elixir → Chandra, Flamecaller",
   ],
 }
 `;
@@ -48,8 +48,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "total": 100,
   "trocas": [
     "Harvest Season → Garruk, Cursed Huntsman",
+    "Crown of Skemfar → Disciple of Freyalise // Garden of Freyalise",
     "Cultivate → Izoni, Center of the Web",
-    "Moldervine Reclamation → Disciple of Freyalise // Garden of Freyalise",
   ],
 }
 `;
@@ -65,9 +65,9 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Sword of Fire and Ice",
-    "Cultivate → Bilbo's Ring",
-    "Decimate → Ordeal of Purphoros",
+    "Storm Herald → Sword of Fire and Ice",
+    "Goblin Anarchomancer → Mask of Memory",
+    "Cultivate → Hexplate Wallbreaker",
   ],
 }
 `;
@@ -83,7 +83,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Extinguish All Hope → Killian, Decisive Mentor",
+    "Extinguish All Hope → Athreos, God of Passage",
     "Composer of Spring → Chains of Custody",
     "Battle at the Helvault → Hardlight Containment",
   ],
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Gilded Goose → Lorehold Command",
-    "Dazzling Theater // Prop Room → Malevolent Rumble",
-    "Lightning Greaves → Chandra, Flamecaller",
+    "Gilded Goose → Minsc & Boo, Timeless Heroes",
+    "Second Harvest → Chandra, Flamecaller",
+    "Drumbellower → Garruk's Uprising",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Cultivate → Sword of Fire and Ice",
     "Wandertale Mentor → Enchantress's Presence",
-    "Arcane Signet → Yarus, Roar of the Old Gods",
+    "Fanatic of Rhonas → Bitter Work",
+    "Arcane Signet → Verduran Enchantress",
   ],
 }
 `;
@@ -137,9 +137,9 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Chromatic Lantern → Krark-Clan Engineers",
-    "Thopter Spy Network → Embersmith",
-    "Tezzeret, Master of the Bridge → Sword of Fire and Ice",
+    "Trash for Treasure → Sword of Fire and Ice",
+    "Chromatic Lantern → Ultimo, Civilization's End",
+    "Thopter Spy Network → Dragonspark Reactor",
   ],
 }
 `;
@@ -155,9 +155,9 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Victimize → Bounty Board",
-    "Blade of the Bloodchief → Phial of Galadriel",
-    "Austere Command → Sorin, Solemn Visitor",
+    "New Blood → Exemplar of Light",
+    "Victimize → Professor Onyx",
+    "Blade of the Bloodchief → Herald's Horn",
   ],
 }
 `;
@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Austere Command → Sword of Fire and Ice",
-    "Professor Hojo → Danitha, Sword of Hope",
-    "Darksteel Plate → Starfleet Communicator",
+    "Forge Anew → Sword of Fire and Ice",
+    "Austere Command → Starfleet Communicator",
+    "Professor Hojo → Tanglespan Lookout",
   ],
 }
 `;
@@ -191,9 +191,9 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Akroma's Will → Kirk, Commanding Officer",
-    "Flawless Maneuver → Sunset Strikemaster",
-    "Taunt from the Rampart → The Theorist, Jace Beleren",
+    "Akroma's Will → Sunset Strikemaster",
+    "Flawless Maneuver → The Theorist, Jace Beleren",
+    "Taunt from the Rampart → Mentor of the Meek",
   ],
 }
 `;
@@ -209,9 +209,9 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "terrenos": 35,
   "total": 99,
   "trocas": [
-    "Chromatic Lantern → Sorin, Solemn Visitor",
-    "Bag End Banquet → Exemplar of Light",
-    "Nuka-Cola Vending Machine → Gideon Blackblade",
+    "Jaheira, Friend of the Forest → Exemplar of Light",
+    "Bag End Banquet → Enduring Innocence",
+    "Chromatic Lantern → Waste Not",
   ],
 }
 `;
@@ -227,9 +227,9 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Flare of Fortitude → Bounty Board",
-    "Land Tax → Phial of Galadriel",
-    "Lightning Greaves → Oketra's Monument",
+    "Land Tax → Bontu's Monument",
+    "Lightning Greaves → Enduring Innocence",
+    "Swiftfoot Boots → Kozilek's Command",
   ],
 }
 `;
@@ -246,7 +246,7 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "total": 100,
   "trocas": [
     "Aang's Journey → Firemind's Research",
-    "Hei Bai, Forest Guardian → Path to the World Tree",
+    "Resurgent Belief → Path to the World Tree",
     "Yenna, Redtooth Regent → Fall of Gil-galad",
   ],
 }
@@ -263,9 +263,9 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Aetherize → Cankerbloom",
-    "Bident of Thassa → Staff of Compleation",
-    "Bygone Marvels → The Theorist, Jace Beleren",
+    "Wave Goodbye → Harbinger of the Tides",
+    "Bident of Thassa → The Theorist, Jace Beleren",
+    "Bygone Marvels → Evolution Witness",
   ],
 }
 `;
@@ -281,8 +281,8 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Vandalblast → Firemind's Research",
-    "Panharmonicon → Archmage Emeritus",
+    "Vandalblast → Archmage Emeritus",
+    "Panharmonicon → Nezahal, Primal Tide",
     "Counterspell → Lyra, Tolarian Archangel",
   ],
 }
@@ -299,9 +299,9 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Dolmen Gate → Sword of Fire and Ice",
-    "Lightning Greaves → Akiri, Fearless Voyager",
-    "Damn → Parapet Thrasher",
+    "Dolmen Gate → Akiri, Fearless Voyager",
+    "Damn → Damocles Base, Sword of Kang",
+    "Voice of Victory → Chandra, Torch of Defiance",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Flawless Maneuver → The Beast, Deathless Prince",
+    "Flawless Maneuver → Memnarch, the Warden",
     "Archfiend of Depravity → Akiri, Fearless Voyager",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Deflecting Swat → Caesar, Legion's Emperor",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Faeburrow Elder → Cankerbloom",
-    "Propaganda → The Theorist, Jace Beleren",
-    "Rishkar, Peema Renegade → Drowner of Truth // Drowned Jungle",
+    "Faeburrow Elder → The Theorist, Jace Beleren",
+    "Propaganda → Exemplar of Light",
+    "Scrawling Crawler → Fathom Mage",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Seizan, Perverter of Truth → Kazuul's Fury // Kazuul's Cliffs",
-    "Reforge the Soul → Chandra, Dressed to Kill",
-    "Fate Unraveler → Firemind's Research",
+    "Seizan, Perverter of Truth → Chandra, Dressed to Kill",
+    "Font of Mythos → Kazuul's Fury // Kazuul's Cliffs",
+    "Fate Unraveler → Hagra Mauling // Hagra Broodpit",
   ],
 }
 `;
@@ -371,9 +371,9 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "terrenos": 39,
   "total": 100,
   "trocas": [
-    "Risen Reef → Flubs, the Fool",
     "Arcane Signet → Dragonback Assault",
-    "Explore → Horn of Greed",
+    "Farseek → Song of Creation",
+    "Nature's Lore → Sundering Eruption // Volcanic Fissure",
   ],
 }
 `;
@@ -389,9 +389,9 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ephemerate → Yarus, Roar of the Old Gods",
-    "Monstrous Vortex → Dracosaur Auxiliary",
+    "Ephemerate → Akiri, Fearless Voyager",
     "Chandra's Ignition → Raging Swordtooth",
+    "Monstrous Vortex → Dracosaur Auxiliary",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Second Harvest → Minsc & Boo, Timeless Heroes",
-    "Lightning Greaves → Lorehold Command",
-    "Pack Leader → Malevolent Rumble",
+    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Second Harvest → Boxing Ring",
+    "Pack Leader → Garruk's Uprising",
   ],
 }
 `;
@@ -425,9 +425,9 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Gravecrawler → Bringer of the Last Gift",
-    "Wonder → Sheoldred // The True Scriptures",
-    "Ob Nixilis, the Fallen → Dusk Mangler",
+    "Conduit of Worlds → Jace, the Living Guildpact",
+    "Gravecrawler → The Eldest Reborn",
+    "Wonder → Liliana, the Last Hope",
   ],
 }
 `;
@@ -443,9 +443,9 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Reanimate → Erebos, Bleak-Hearted",
-    "Reassembling Skeleton → Skyclave Shadowcat",
-    "Inkshield → Sacrifice",
+    "Inkshield → The Sackville-Bagginses",
+    "Reanimate → Scrap Trawler",
+    "Indebted Spirit → Morbid Opportunist",
   ],
 }
 `;
@@ -461,9 +461,9 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "terrenos": 37,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Sword of Fire and Ice",
-    "Constricting Sliver → Eumidian Wastewaker",
-    "Chromatic Lantern → Chandra, Dressed to Kill",
+    "Heroic Intervention → Chandra, Dressed to Kill",
+    "Hatchery Sliver → Frostcliff Siege",
+    "Chromatic Lantern → Damocles Base, Sword of Kang",
   ],
 }
 `;
@@ -480,7 +480,7 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "total": 100,
   "trocas": [
     "Chromatic Lantern → Niv-Mizzet, Guildpact",
-    "Dragonlord's Servant → Sword of Fire and Ice",
+    "Arcane Signet → Frostcliff Siege",
     "Dracogenesis → Parapet Thrasher",
   ],
 }
@@ -497,9 +497,9 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Mesmeric Orb → Izoni, Center of the Web",
-    "Mindcrank → Cankerbloom",
-    "Fraying Sanity → Tyvar Kell",
+    "Mesmeric Orb → Jace, the Living Guildpact",
+    "Mindcrank → Tyvar Kell",
+    "Fraying Sanity → Liliana, the Last Hope",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "One with the Machine → Urza's Miter",
-    "Foundry Inspector → Ultimo, Civilization's End",
-    "Emergency Regeneration → Scrap Trawler",
+    "Tempered Steel → Scrap Trawler",
+    "Etherium Sculptor → Ultimo, Civilization's End",
+    "Thopter Spy Network → Uthros Research Craft",
   ],
 }
 `;
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Firemind's Research",
-    "Curiosity → Arcane Infusion",
-    "Flusterstorm → Nezahal, Primal Tide",
+    "Tandem Lookout → Nezahal, Primal Tide",
+    "Curiosity → Supplant Form",
+    "Flusterstorm → Furnace Reins",
   ],
 }
 `;
@@ -551,9 +551,9 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Cemetery Prowler → Generous Patron",
-    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
-    "Anara, Wolvid Familiar → Exemplar of Light",
+    "Cemetery Prowler → Minsc & Boo, Timeless Heroes",
+    "Akroma's Will → Disciple of Freyalise // Garden of Freyalise",
+    "Flawless Maneuver → Exemplar of Light",
   ],
 }
 `;
@@ -569,9 +569,9 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Erebos, Bleak-Hearted",
-    "Rooftop Storm → Waste Not",
-    "Reanimate → Custodi Lich",
+    "Toxic Deluge → Waste Not",
+    "Rooftop Storm → Braids, Arisen Nightmare",
+    "Empty the Laboratory → Priest of Forgotten Gods",
   ],
 }
 `;
@@ -587,9 +587,9 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Font of Mythos → Firemind's Research",
-    "Teferi's Puzzle Box → Marjhan",
-    "Shared Animosity → Pink Horror",
+    "Fevered Visions → Marjhan",
+    "Font of Mythos → Chandra, Dressed to Kill",
+    "Teferi's Puzzle Box → Parapet Thrasher",
   ],
 }
 `;
@@ -605,9 +605,9 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Run Amok → Goblin Trashmaster",
-    "Temur Battle Rage → Gleeful Demolition",
-    "Titan's Strength → Arms Dealer",
+    "Monstrous Rage → Goblin Trashmaster",
+    "Run Amok → Gempalm Incinerator",
+    "Temur Battle Rage → Hobgoblin Bandit Lord",
   ],
 }
 `;
