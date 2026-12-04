@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.178.1 — 04/12/2026 · conserto: banco de 30 no GitHub sobe o db/
+O CI do banco subia `npx vite` direto e pulava o `predev` (`pedacos.mjs`), que gera o `db/` (fora do git); sem o `db/indice.json` a análise não subia e os 30 decks falhavam esperando `window.RAIOX`. Agora sobe com `npm run dev`. Conferido num checkout limpo: sem o `db/` não sobe, com ele sobe.
+
 ## v0.178.0 — 04/12/2026 · motor-faltas lote 21
 SPIRITSEER: o motor passa a jogar Gemstone Caverns, Sylvan Library, Reality Shift, Dauthi Voidwalker, Saw in Half e Hydroelectric Specimen (lacunas: 485 → 479 com falta). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1100/1 · lacunas 3649 · 1ª tela 0,93 MB.
 
