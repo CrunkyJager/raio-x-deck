@@ -9951,6 +9951,20 @@ caso('603.10a', "Kaya's Ghostform: dispara se a encantada morre OU é exilada (g
     igual(e.pend.filter((p: any) => p.n === "Kaya's Ghostform").length, n, para);
   }
 });
+caso('702.36b', 'medo (fear): só bloqueada por criatura artefato e/ou preta (Mask of Riddles dá à equipada; Shizo e Cover of Darkness também)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Wall of Omens'], [1, 'Vampire Nighthawk'], [1, 'Walking Ballista']] }); const b = objN(e, 0, 'Grizzly Bears');
+  e.por(0, 'Mask of Riddles', { obj: { anexo: { id: b.id, ts: b.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  ok(M.temKw(e, b, 'medo'), 'a equipada tem medo');
+  igual(['Wall of Omens', 'Vampire Nighthawk', 'Walking Ballista'].map(n => M.bloqueiaEste(e, objN(e, 1, n), b)), [false, true, true]);
+});
+caso('701.6', 'Last March of the Ents: não pode ser anulada; põe QUALQUER NÚMERO de criaturas da mão no campo (mover f qtd ate qualquer)', () => {
+  const e = cena({ mao: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Opt'], [0, 'Last March of the Ents']] });
+  const lm = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Last March of the Ents')!;
+  M.executar(e, M.carta('Last March of the Ents').fx[1], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Hill Giant') || ops.find(o => o.a === 'pronto' || o.a === 'nenhum') || ops[0]);
+  ok(e.campo.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante entrou');
+  ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Opt'), 'o Opt fica');
+  M.mover(e, lm, 'pilha'); igual(M.anular(e, lm), false, 'inanulável');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
