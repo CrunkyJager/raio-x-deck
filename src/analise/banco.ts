@@ -264,7 +264,7 @@ function est(P: Perfil, s: any, x: Ctx, c: CartaB, temporario = false) {
       if (meu && af !== 'este' && s.habil && (s.habil.atv || []).some((a: any) => (a.fx || []).some((f: any) => f.op === 'mana'))) poeRamp(P, 'dork');
       break;
     }
-    case 'reduzCusto': if (!s.deHabil && (s.quem == null || s.quem === 'voce')) poeRamp(P, 'reduz'); break;
+    case 'reduzCusto': if (!s.deHabil && s.afeta !== 'este' && (s.quem == null || s.quem === 'voce')) poeRamp(P, 'reduz'); break;   // barateia só a si (Hagra Mauling, Blasphemous Act): não é ramp
     case 'terraExtra': P.f.add('ramp'); if (P.ramp == null) P.ramp = 'condicional'; break;
     case 'aumentaCusto': case 'naoPodeConjurar': case 'naoPodeAtacar': case 'maoMax': if (s.quem !== 'voce') P.f.add('stax'); break;
     case 'dobraGatilhoEntrar': P.f.add('amplify'); break;

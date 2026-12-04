@@ -14,7 +14,7 @@ const danoNoAlvo = (e: Estado, fx: Efeito[], i: number, ctx: Ctx) => {
   let n; try { n = M.qtd(e, f.qtd, ctx); } catch (_) { return {}; }
   return Number.isInteger(n) && n > 0 ? { dano: n } : {};
 };
-const paraSi = (fx: Efeito[], alvos: Alvo[], i: number) => (alvos || []).findIndex((a: Alvo) => a && (a.f === 'jogador' || a.f === 'qualquerAlvo')) === i && (fx || []).some((f: Efeito) => f && f.op === 'virarMonarca' && f.quem === 'alvoJogador');
+const paraSi = (fx: Efeito[], alvos: Alvo[], i: number) => (alvos || []).findIndex((a: Alvo) => a && (a.f === 'jogador' || a.f === 'qualquerAlvo')) === i && (fx || []).some((f: Efeito) => f && (f.op === 'virarMonarca' || f.op === 'turnoExtra') && f.quem === 'alvoJogador');   // turno extra (Time Warp): para si
 // o efeito traz o alvo i de volta (cemitério/exílio → campo ou mão: Marshal's Anthem, reanimar, Raise Dead)? 'voce' = sob o
 // controle de quem conjura (sobControle voce), 'dono' = volta para o dono (campo ou mão dele). O agente então mira a carta que volta
 // para ele em vez da do oponente (agentes.ts, caso 'alvo').

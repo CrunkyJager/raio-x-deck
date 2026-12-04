@@ -34,7 +34,8 @@ export function tempEstOk(s: Estatica, f: Efeito) {
       && (s.limite === undefined || s.limite === 1) && (s.exilaAoSair === undefined || s.exilaAoSair === true);
     // emblema da Tamiyo: lido no altDados (pilha.ts)
     case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && s.gratis === true && !s.limite && M.estAltOk(s);
-    case 'naoPodeConjurar': return s.afeta === 'voce' ? so() : s.afeta === 'cadaOponente' && so('f') && (!s.f || M.filtroOk(s.f));   // M.naoConjura
+    case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
+      : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
     case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));     // pilha.ts (M.lampejoDado)
     // emblema do Sorin: lido nas camadas; com habil: emblema da Liliana of the Dark Realms (M.temHabil olha o e.efTemp)
     case 'continuo': return f.em === undefined && ehFiltro(s.afeta)

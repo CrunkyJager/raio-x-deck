@@ -281,9 +281,8 @@ M.condicao = (e, se, ctx) => {
   for (const k in se) if (!COND_OK.has(k)) throw new Error('condição sem suporte no motor2: ' + k);
   if (se.existe) {
     const f = { ...se.existe.f }; if (!f.ctrl && (f.zona || 'campo') === 'campo') f.ctrl = 'qualquer';   // porta-ok: filtro, não estado
-    const n = se.existe.porOponente ? M.maiorPorOponente(e, f, ctx) : M.objetosQue(e, f, ctx).length;   // fx/extra.ts
-    const c = se.existe;
-    if (c.min === undefined && c.max === undefined && c.igual === undefined ? n < 1 : !compara(n, c)) return false;
+    const c = se.existe, vale = (n: number) => c.min === undefined && c.max === undefined && c.igual === undefined ? n >= 1 : compara(n, c);
+    if (!(se.existe.porOponente ? M.porOponente(e, f, ctx).some(vale) : vale(M.objetosQue(e, f, ctx).length))) return false;   // fx/extra.ts
   }
   if (se.controla && M.objetosQue(e, { ...se.controla.f, ctrl: 'voce' }, ctx).length < (se.controla.min || 1)) return false;
   if (se.turno === 'doEvento') { if (!ctx.ev || ctx.ev.j === undefined || e.turno.ativo !== ctx.ev.j) return false; }   // "during their turn" (Wedding Ring): o turno de quem compra/ganha

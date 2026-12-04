@@ -141,11 +141,11 @@ function protJogDe(e: Estado, j: number, fonte: Obj) {
 M.jogFez = (e: Estado, j: number, k: string) =>
   k === 'atacouNoTurno' ? (e.turno.ataques || []).some((r: Ref & { j: number; entrou?: boolean }) => r.j === j && !r.entrou)
   : k === 'conjurouNoTurno' ? !!(e.jogs[j].conjT && e.jogs[j].conjT.t === e.turno.n && e.jogs[j].conjT.n > 0) : false;
-// "seus oponentes não podem conjurar [f]…": efeito temporário de outro jogador (Silence; com f e a mágica o: Ranger-Captain) ou permanente dele
-const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.ctrl !== j && t.est.some((s: Estatica) => s.modo === 'naoPodeConjurar'
-  && s.afeta === 'cadaOponente' && (!s.f || (!!o && M.bate(e, o, s.f, { voce: t.ctrl }))))) || indice(e).est.some(id => {
-  const F = e.objs[id]; if (F.ctrl === j) return false;
-  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && (s.afeta === 'cadaOponente' || s.afeta === 'oponente')
+// "seus oponentes / cada jogador não podem conjurar [f]…": efeito temporário (Silence, Single Combat) ou permanente (Deafening Silence: limite)
+const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'naoPodeConjurar'
+  && M.naoConjQuem(s, t.ctrl, j) && M.naoConjVale(e, j, s, o, { ctrl: t.ctrl } as Obj))) || indice(e).est.some(id => {
+  const F = e.objs[id];
+  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && M.naoConjQuem(s, F.ctrl, j)
     && M.naoConjVale(e, j, s, o, F) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o);

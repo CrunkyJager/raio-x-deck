@@ -131,10 +131,11 @@ M.miraOk = (e: Estado, o: Obj, a: any, ctx: any) => {
   return !!o.pil && (o.pil.alvos || []).flat().some((x: AlvoEscolhido) => !!x && bate(x));
 };
 
-/** cond existe com porOponente: "if an opponent controls three or more creatures" (Defense of the Heart) = o maior número
- *  entre os oponentes, cada um contado à parte (o filtro vem com ctrl 'oponente') */
-M.maiorPorOponente = (e: Estado, f: any, ctx: any) =>
-  Math.max(0, ...M.vivos(e).filter((j: number) => j !== ctx.voce).map((j: number) => M.objetosQue(e, f, ctx).filter((o: Obj) => o.ctrl === j).length));
+/** cond existe com porOponente: "if an opponent controls three or more creatures" (Defense of the Heart), "if an opponent controls
+ *  no basic lands" (Hagra Mauling, max 0) = ALGUM oponente cumpre; a contagem de cada um à parte (o filtro vem com ctrl 'oponente') */
+M.porOponente = (e: Estado, f: any, ctx: any): number[] => {
+  const l = M.objetosQue(e, f, ctx); return M.vivos(e).filter((j: number) => j !== ctx.voce).map((j: number) => l.filter((o: Obj) => o.ctrl === j).length);
+};
 
 // ---- efeitos novos ----
 /** agente básico, pergunta 'pilha': ao separar, põe na mais leve; escolher a sacrificada (Liliana of the Veil): a mais leve;
@@ -232,7 +233,14 @@ M.cavarSenao = (e: Estado, f: Efeito, j: number, vistos: number[], plano: any[],
 };
 /** "seus oponentes não podem conjurar" de permanente: seJog (Angelic Arbiter) e o filtro f da mágica o (Void Winnower, Drannith) — estado/zonas.ts */
 M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): boolean =>
-  (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl })));
+  (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl }))) && (!s.limite || conjFeitas(e, j, s.f, F.ctrl) >= s.limite);
+/** de quem é o "não pode conjurar": cadaOponente/oponente = dos outros; cadaJogador = de todos (Single Combat, Deafening Silence) */
+M.naoConjQuem = (s: any, dono: number, j: number): boolean =>
+  s.afeta === 'cadaOponente' || s.afeta === 'oponente' ? dono !== j : s.afeta === 'cadaJogador';
+/** "can't cast more than N [f] each turn" (Deafening Silence): as mágicas [f] que j já conjurou neste turno (conjH, cópia na pilha) */
+const conjFeitas = (e: Estado, j: number, f: any, voce: number) => {
+  const H = e.jogs[j] && e.jogs[j].conjH; return H && H.t === e.turno.n ? H.l.filter((m: Obj) => !f || M.bate(e, m, f, { voce })).length : 0;
+};
 /** "X can't be greater than …" (xMax da carta): o teto do X ao conjurar (pilha/escolher.ts tetoXAlvos) */
 M.tetoXCarta = (e: Estado, d: any, ctx: Ctx, mx: number): number => d.xMax === undefined ? mx : Math.min(mx, Math.max(0, qtdDe(e, d.xMax, ctx)));
 

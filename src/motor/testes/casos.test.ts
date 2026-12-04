@@ -10433,6 +10433,39 @@ caso('608.2h', 'Nasty End: compra duas; três se a criatura sacrificada (custo) 
     igual(e.jogs[0].zonas.mao.length - m0, q, n);
   }
 });
+// ---- motor-faltas lote 33 ----
+caso('101.2', 'Single Combat: depois do sacrifício, NINGUÉM (você também) conjura criatura nem planeswalker até o fim do seu próximo turno', () => {
+  const e = cena({ jogs: 3, mao: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Cultivate']] }); e.pend = [];
+  const mao = (j: number, n: string) => e.objs[e.jogs[j].zonas.mao.find(id => e.objs[id].n === n)!];
+  const fx = M.carta('Single Combat').fx; ok(M.fxSuportado(fx), 'o motor joga a Single Combat');
+  M.executar(e, fx[1], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([M.naoConjura(e, 0, mao(0, 'Grizzly Bears')), M.naoConjura(e, 1, mao(1, 'Grizzly Bears')), M.naoConjura(e, 1, mao(1, 'Cultivate'))],
+    [true, true, false], 'criatura de todos não; feitiço pode');
+});
+caso('101.2', 'Deafening Silence: cada jogador conjura no máximo UMA mágica não criatura por turno; criatura sem limite; vira o turno, zera', () => {
+  const e = cena({ campo: [[1, 'Deafening Silence']], mao: [[0, 'Grizzly Bears'], [0, 'Cultivate'], [0, 'Lightning Bolt']] }); e.pend = [];
+  const mao = (n: string) => e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === n)!];
+  const conjurou = (n: string) => { const H = e.jogs[0].conjH; e.jogs[0].conjH = { t: e.turno.n, l: [...(H && H.t === e.turno.n ? H.l : []), { ...mao(n), zona: 'pilha' }] }; };
+  igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'a primeira pode');
+  conjurou('Grizzly Bears'); igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'criatura não conta');
+  conjurou('Lightning Bolt');
+  igual([M.naoConjura(e, 0, mao('Cultivate')), M.naoConjura(e, 0, mao('Grizzly Bears'))], [true, false], 'a segunda não criatura não; criatura pode');
+  igual(M.naoConjura(e, 0), false, 'sem a mágica, não vale');
+  e.turno.n++; igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'turno novo: zera');
+});
+caso('500.7', 'Time Warp: o jogador ALVO tem o turno extra (o bot mira a si mesmo)', () => {
+  const d = M.carta('Time Warp'); ok(M.fxSuportado(d.fx), 'aceito');
+  const e = cena({ jogs: 3 }); e.pend = [];
+  M.executar(e, d.fx[0], { voce: 0, este: -1, alvos: [[{ jog: 2 }]], ilegal: {}, lki: { alvos: [] } }, null);
+  igual(e.turnosExtra, [2], 'o turno extra é do alvo');
+});
+caso('601.2f', 'Hagra Mauling: custa {1} a menos se ALGUM oponente não controla terreno básico (cond existe porOponente max 0)', () => {
+  const e = cena({ jogs: 3, campo: [[1, 'Forest'], [2, 'Forest']], mao: [[0, 'Hagra Mauling']] });
+  igual(M.custoComImposto(e, naMao(e, 0, 'Hagra Mauling')).g, 2, 'todos com básico: custo cheio');
+  M.mover(e, e.campo.find(id => e.objs[id].ctrl === 2)!, 'cemiterio');
+  igual(M.custoComImposto(e, naMao(e, 0, 'Hagra Mauling')).g, 1, 'um oponente sem básico: {1} a menos');
+  ok(M.condicao(e, { existe: { f: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' }, porOponente: true } }, { voce: 0 }) === false, 'min (padrão ≥1) segue igual');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -1376,7 +1376,7 @@ export interface RxCond {
     max?: number;
     igual?: number;
     /**
-     * conta cada oponente à parte e vale o maior ("if an opponent controls three or more creatures": Defense of the Heart)
+     * conta cada oponente à parte: vale se ALGUM oponente cumpre ("if an opponent controls three or more creatures": Defense of the Heart; "no basic lands", max 0: Hagra Mauling)
      */
     porOponente?: boolean;
   };
