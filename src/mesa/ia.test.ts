@@ -1,6 +1,6 @@
 // T21 pedaço 1: a chave cfg.agentes da arena. Sem chave = básico (a base não muda); 'basico' explícito dá a mesma partida.
 import { describe, it, expect } from 'vitest';
-import { rodarArena } from './arena';
+import { rodarArena, novaSessao } from './arena';
 import { monta } from './modelo';
 import M from '../motor';
 
@@ -15,6 +15,20 @@ const deck = (nome: string) => { const D = monta([{ q: 1, nome: 'Craterhoof Behe
   { q: 15, nome: 'Grizzly Bears', set: '', num: '', cmd: false }, { q: 20, nome: 'Forest', set: '', num: '', cmd: false }], achar);
   return { M: D.M, base: D.base, cmd: D.cmd, nome, cand: D.cand, vazio: D.vazio, extras: [] }; };
 const resumo = (r: any) => JSON.stringify([r.venc, r.turno, r.P.map((P: any) => [P.vida, P.st.lanc])]);
+
+/** "Jogar você mesmo": o humano (lugar 0) fica sempre com a 1ª opção da tela; devolve o fim e as respostas */
+function jogaHumano(Ds: any[], seed: number, cfg: any) {
+  const S = novaSessao(Ds, seed, { ...cfg, humano: { k: 0, esc: [] } }), esc: any[] = [];
+  for (let i = 0; i < 2000; i++) {
+    try { return { fim: S.rodar() as any, esc }; } catch (x: any) {
+      if (!x.raioxPergunta) throw x;
+      const q = x.raioxPergunta;
+      esc.push(q.tipo === 'ataque' ? { alvo: q.alvos[0].v, at: q.ops.map((o: any) => o.v) } : q.ops && q.ops[0] ? q.ops[0].v : 0);
+      S.continua(esc.slice(), q.nq);
+    }
+  }
+  throw new Error('perguntas demais');
+}
 
 describe('IA que joga (T21)', () => {
   it('agenteDe: nome desconhecido ou vazio é o básico', () => {
@@ -58,5 +72,12 @@ describe('IA que joga (T21)', () => {
     expect(sem.log.some((l: any) => l.tp === 'pensa')).toBe(false);
     const leve = rodarArena(JSON.parse(JSON.stringify(Ds)), 9, { ...cfg, leve: true }), curto = (x: any) => [x.venc, x.turno, x.P.map((P: any) => P.vida)];
     expect(curto(leve)).toEqual(curto(r));   // narrar (com o ouvinte) não muda a partida da IA
+  }, 120000);
+  it('pedaço 6: "Jogar você mesmo" com a IA no oponente joga até o fim, refaz igual e não mostra o que ela pensa', () => {
+    const Ds = [deck('A'), deck('B')], cfg = { log: true, T: 5, vida: 20, nomes: ['Você', 'Oponente'], agentes: ['basico', 'ia'] };
+    const a = jogaHumano(JSON.parse(JSON.stringify(Ds)), 9, cfg), b = jogaHumano(JSON.parse(JSON.stringify(Ds)), 9, cfg);
+    expect(b.esc).toEqual(a.esc);
+    expect(JSON.stringify(b.fim.log)).toBe(JSON.stringify(a.fim.log));
+    expect(a.fim.log.some((l: any) => l.tp === 'pensa')).toBe(false);   // o motivo cita as cartas da mão do oponente
   }, 120000);
 });
