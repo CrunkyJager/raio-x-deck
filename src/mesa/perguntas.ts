@@ -43,6 +43,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
     switch (op.a) {
       case 'alvo': return op.jog !== undefined ? nomeJ(op.jog) : `${nomeOp(e.objs[op.o])} (${nomeJ(e.objs[op.o].ctrl)})`;
       case 'pronto': return 'Pronto';
+      case 'pilha': return op.id !== undefined ? `${nomeOp(ob)} → pilha ${op.v + 1}` : `${p.ctx && p.ctx.pega ? 'Ficar com' : 'Escolher'} a pilha ${op.v + 1}`;   // Liliana of the Veil, Fact or Fiction
       case 'sim': return 'Sim'; case 'nao': return 'Não';
       case 'modo': { const fx = p.ctx && p.ctx.modos ? p.ctx.modos[op.m] : null, oq = fx ? [...new Set((Array.isArray(fx) ? fx : fx.fx || [fx]).map((x: any) => x && x.op).filter(Boolean))].join(', ') : ''; return 'Modo ' + (op.m + 1) + (oq ? ' — ' + oq : ''); }
       case 'x': return 'X = ' + op.v;
