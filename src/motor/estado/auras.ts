@@ -84,7 +84,8 @@ M.comoAuraVirada = (d: Dado) => {
 };
 
 // destruir (701.8, 702.12b) guardando em ctx.movidos as destruídas e como estavam (antes)
-M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx) => {
+// resultado = quantas foram destruídas ("gain 1 life for each creature destroyed this way", Fumigate); semFichas: só as não-ficha (Blood Money)
+M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx, semFichas?: boolean) => {
   const feitos: any[] = [];
   for (const o of os) {
     if (M.temKw(e, o, 'indestrutivel') || M.salvaDestruir(e, o, semRegenerar)) continue;
@@ -92,7 +93,7 @@ M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx) =>
     M.mover(e, o.id, 'cemiterio');
     if (o.zona !== 'campo') feitos.push({ id: o.id, ts: o.ts, antes });
   }
-  ctx.movidos = feitos;
+  ctx.movidos = feitos; ctx.resultado = feitos.filter(m => !(semFichas && m.antes.ficha)).length;
 };
 // objBate em 'anterior' depois de um destruir: as destruídas como estavam; null = o caminho normal
 M.antesDe = (ctx: Ctx, em: any) => {
