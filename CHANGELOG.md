@@ -2,6 +2,8 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.200.0 — 04/12/2026 · tribo do comandante pelo nome inteiro
+FARSEER: o plano Tribo comparava só as 3 primeiras letras do nome da tribo com o texto do comandante. "Art" de Artificer batia com "artifact", e a Breya (13 Artificers por acaso) virava deck de tribo: as trocas punham Herald's Horn e tiravam os redutores de artefato (banco: −9). Agora é o nome inteiro, no singular ou no plural (triboRx: Elf/Elves, Ally/Allies). Nos 30 decks do banco: Breya deixa de ser tribal, e Voja passa a ser ("Elves" não batia com "Elf"); os outros 28 ficam iguais.
 ## v0.199.2 — 04/12/2026 · Mesa simulada: campo cheio decide a partida
 FARSEER: 6 decks do banco de 30 nunca acabavam (Omnath, Urza, Vivi, Pantlaza, Rin and Seri, Go-Shintai: estouravam os 50 min). Achado no Omnath: uma partida com Scute Swarm, que se copia a cada terreno e dobra a cada landfall, chegou a 6 559 cópias no turno 39, e cada gatilho relia o campo inteiro. Agora a Mesa simulada (modo leve) para quando o campo passa de 1 000 objetos e dá a vitória a quem controla mais dele (fim 'campo'). A partida que travava acaba em 21 s (turno 10, Omnath vence). A Mesa ao vivo não muda.
 

@@ -4,6 +4,12 @@
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor } from './cartas';
+/** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
+ *  letras pegavam outras palavras: "Art" de Artificer batia com "artifact" (Breya virava deck de tribo de Artificer) */
+export function triboRx(t: string) {
+  const pl = /f$/.test(t) ? t.slice(0, -1) + 'ves' : /y$/.test(t) ? t.slice(0, -1) + 'ies' : t + 'e?s';
+  return new RegExp(`\\b(${t}|${pl})\\b`, 'i');
+}
 
 /** o que a detecção lê do deck */
 export interface ContextoPlano {
@@ -382,7 +388,7 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
-    detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
+    detecta: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
   },
   {
