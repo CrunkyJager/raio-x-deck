@@ -53,7 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const P: Dic = { nome, mv, atk, voltron, goad: ativos.has('goad'), ativo: atk || voltron, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo');
+  const P: Dic = { nome, mv, atk, voltron, largo, goad: ativos.has('goad'), ativo: atk || voltron || largo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -164,6 +165,12 @@ export function valorPlano(A: Analise, c: Carta) {
   else if (P.tribo && !est.semBanco && perfilBanco(c.name)?.triboQualquer) { v += 1; why.push(`cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`); }   // T60
   if (isTutor(c) && c.v <= 3) { v += 1.5; why.push(`tutor barato: busca a peça que ${P.nome} precisa na hora certa`); }
   if (rl.has('wipe') && (/\bnon-?(Vampire|Elf|Goblin|Zombie|[A-Z][a-z]+) creatures?|creatures your opponents control|each creature you don't control/.test(c.o) || (P.tribo && new RegExp('non-?' + P.tribo, 'i').test(c.o)))) { v += 2; why.push('limpa-mesa de um lado só: tira as criaturas dos outros e poupa as suas'); }
+  if (P.largo) {   // T27 parte 2: ir largo pesa gerador de ficha que repete, hino e finalizador em massa
+    const pb = est.semBanco ? null : perfilBanco(c.name), o = semLembrete(c);
+    if (rl.has('tokens')) { const rep = pb ? pb.rep.has('tokens') : /Whenever|At the beginning|\{T\}[^:\n]*:[^\n]*create/i.test(o); v += rep ? 1.5 : 0.5; if (rep) why.push('gera fichas de novo a cada turno ou gatilho: enche a mesa para o plano'); }
+    if (OVERRUN.test(o)) { v += 2.5; why.push('finalizador em massa: a mesa larga vira dano letal de uma vez'); }
+    else if (HINO.test(o) && !/Whenever/i.test(o)) { v += 1.5; why.push('hino: cada ficha e criatura bate mais forte'); }
+  }
   if (P.voltron && e.reduz) { v += 2.5; why.push(`barateia auras/equipamentos: ${P.nome} fica armado mais cedo`); }
   if (P.voltron && e.engine) { v += 2.5; why.push('compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas'); }
   if (P.voltron && rl.has('protect') && !e.anexo) { v += 1.5; why.push(`protege ${P.nome}, que carrega o deck`); }
@@ -176,6 +183,7 @@ export function valorPlano(A: Analise, c: Carta) {
 // velocidade, alcance, se é simétrica, se tem desvantagem) e a CONDIÇÃO é medida contra o deck
 // (Ragavan num deck que bate cedo com ímpeto vale muito; num deck lento, pouco). Popularidade não entra.
 export const EF_K = ['ramp', 'draw', 'removal', 'wipe', 'protect', 'counter'];
+export const HINO = /(creatures|tokens|other [A-Z][a-z]+s?|[A-Z][a-z]+s) you control (get|have) \+|each (other )?creature (you control )?gets \+|shares a creature type|counter on each (other )?(attacking )?(creature|[A-Z][a-z]+) you control/i;
 export const OVERRUN_RX = /[^.\n]*creatures you control (gain [^.]*and )?get \+(X|\d)\/\+(X|\d)[^.\n]*/i;
 // finalizador de mesa larga (Craterhoof, Overrun): +N/+N até o fim do turno COM atropelar, ou +X/+X pelo número de criaturas/da tribo.
 // +2/+2 ou +3/+3 sem atropelar (Invasion Tactics, Rydia's Return) e X por Food/artefato não fecham o jogo.
@@ -482,7 +490,7 @@ export function efPlano(A: Analise, c: Carta) {
   if (isTutor(c)) x += c.v <= 2 ? 0.7 : 0.4; // tutor: vira a peça que falta
   // pagamento: o gatilho bate com o que o deck faz (fichas, criaturas entrando, ataques) e o efeito fecha o jogo
   const o = semLembrete(c);
-  const hino = /(creatures|tokens|other [A-Z][a-z]+s?|[A-Z][a-z]+s) you control (get|have) \+|each (other )?creature (you control )?gets \+|shares a creature type|counter on each (other )?(attacking )?(creature|[A-Z][a-z]+) you control/i.test(o);
+  const hino = HINO.test(o);
   const dreno = /Whenever[^\n]*(damage to (each opponent|the player|that player|target opponent|any target|defending player)|loses? \d+ life|each opponent loses)|double the damage|deals that much damage/i.test(o);
   // motor ou fim de jogo (o dreno lido do texto já paga abaixo: não conta duas vezes)
   if (['amplify', 'extra', 'wincon', 'copy'].some(k => rl.has(k)) || (rl.has('drain') && !dreno && !hino)) x += 0.3;

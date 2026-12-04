@@ -3,6 +3,7 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise } from './tipos';
+import { rolesOf, isLand, subtypes } from './cartas';
 
 /** o que a detecção lê do deck */
 export interface ContextoPlano {
@@ -53,6 +54,20 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence atacando`,
   },
   {
+    // T27 parte 2 (planos.md #2): muitas criaturas/fichas + hino/finalizador. Sinal: >= 15 geradores de ficha (função
+    // 'tokens' lida do banco próprio; regex só para carta sem dado) ou tribo grande (>= 25 criaturas do tipo, custo médio <= 3,5).
+    k: 'largo', n: 'Ir largo (go-wide)', sinonimos: ['ir largo', 'go-wide', 'go wide', 'fichas', 'tokens'], edh: 'tokens', tipo: 'plano',
+    detecta: ({ A }) => {
+      if (A.uniq.filter(c => !isLand(c) && rolesOf(c).has('tokens')).length >= 15) return true;
+      if (!A.tribe || A.tribe[1] < 25) return false;
+      // tribo grande só é ir largo com criatura barata (dragões de 5+ manas são criaturas grandes, não mesa larga)
+      const cri = A.uniq.filter(c => /Creature/.test(c.t.split(' // ')[0]) && subtypes(c).includes(A.tribe![0]));
+      return cri.reduce((s, c) => s + c.v, 0) / Math.max(1, cri.length) <= 3.5;
+    },
+    quer: () => ['geradores de fichas que repetem (todo turno ou a cada gatilho)', 'hinos que dão força a todas as suas criaturas', 'um finalizador em massa (Overrun, Craterhoof) para fechar o jogo de uma vez'],
+    frase: nome => `${nome} vence enchendo a mesa de criaturas e fechando com um finalizador em massa`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -70,7 +85,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'largo', 'ataque'];
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 
