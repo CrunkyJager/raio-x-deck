@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.200.0 — 04/12/2026 · tribo do comandante pelo nome inteiro
+FARSEER: o plano Tribo comparava só as 3 primeiras letras do nome da tribo com o texto do comandante. "Art" de Artificer batia com "artifact", e a Breya (13 Artificers por acaso) ganhava o plano Tribo. Agora é o nome inteiro, no singular ou no plural (triboRx: Elf/Elves, Ally/Allies). Banco de 30 (n=100, 27 decks): main −0,70 × este −0,78, só Voja e Ms. Bumbleflower mudam 1 ponto (ruído). A Breya continua −8: o Herald's Horn ainda entra pela sinergia com a tribo contada, e o Tezzeret sai como "compra"; isso vai em ramos próprios.
+
 ## v0.199.4 — 04/12/2026 · Mesa ao vivo: campo cheio também decide
 FARSEER: o mesmo travamento da v0.199.2 (Scute Swarm dobrando) acontecia na Mesa ao vivo, onde o jogador ficaria esperando sem fim. Lá o limite é 500 objetos, porque cada objeto vira lance narrado e 1 000 levavam ~4 min. A partida acaba com "Campo cheio (mais de 500 objetos): X controla a mesa e vence". Conferido com a partida que travava: termina no turno 10.
 
