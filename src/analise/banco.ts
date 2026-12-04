@@ -28,6 +28,8 @@ export interface Perfil {
   protect: { todas: boolean; fica: boolean };
   /** paga por qualquer tribo: conta "tipo em comum" (Coat of Arms, Shared Animosity) ou age no tipo escolhido (Vanquisher's Banner) */
   triboQualquer: boolean;
+  /** dano ou perda de vida em cada oponente que se repete (ativada sem se sacrificar, gatilho, lealdade +): fecha o jogo sozinha */
+  fim: boolean;
 }
 
 const NUM = (q: unknown, x = 3): number => typeof q === 'number' ? q : q === 'X' ? x : q == null ? 1 : 2;
@@ -55,12 +57,14 @@ function novo(c: CartaB): Perfil {
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
     triboQualquer: /"tipoEmComum"|"o":"tipoCriatura"|"escolhido"/.test(JSON.stringify(c)),
+    fim: false,
   };
 }
 const manaN = (m: any) => m ? (m.g || 0) + (m.p || []).length : 0;
 const RAMP_ORDEM = ['pedra', 'dork', 'terreno', 'reduz', 'tesouro', 'ritual', 'condicional'];
 function poeRamp(P: Perfil, t: string) { if ((P as any).terreno) return; P.f.add('ramp'); if (P.ramp == null || RAMP_ORDEM.indexOf(t) < RAMP_ORDEM.indexOf(P.ramp)) P.ramp = t; }
 function poe(P: Perfil, k: string, x: Ctx) { P.f.add(k); if (x.rep) P.rep.add(k); }
+const fimSe = (P: Perfil, e: any, x: Ctx) => { if (e.quem === 'cadaOponente' && x.rep) P.fim = true; };
 
 function alcance(f: F | string | null): Perfil['removal']['alcance'] {
   if (f === 'qualquerAlvo') return 'criaturaMais';
@@ -185,7 +189,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'dano': {
-        if (e.quem === 'cadaOponente' || e.quem === 'atacado' || e.quem === 'alvoJogador' || (e.quem && typeof e.quem === 'object')) { poe(P, 'drain', x); break; }
+        if (e.quem === 'cadaOponente' || e.quem === 'atacado' || e.quem === 'alvoJogador' || (e.quem && typeof e.quem === 'object')) { poe(P, 'drain', x); fimSe(P, e, x); break; }
         if (e.quem) break;
         if (fl === 'qualquerAlvo') poe(P, 'drain', x);
         const al = e.em && typeof e.em === 'object' && 'alvo' in e.em ? x.alvos[(e.em as any).alvo] : null;
@@ -195,7 +199,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'perderVida': {
-        if (e.quem !== 'voce' && e.quem !== 'controlador') poe(P, 'drain', x); break;
+        if (e.quem !== 'voce' && e.quem !== 'controlador') { poe(P, 'drain', x); fimSe(P, e, x); } break;
       }
       case 'ganharVida': { if (quemEu) poe(P, 'lifegain', x); break; }
       case 'sacrificar': {
@@ -296,7 +300,7 @@ function perfilDe(c: CartaB): Perfil {
     for (const a of cc.atv || []) {
       const ct: any = a.custo || {}, soEste = ct.sacrificar === 'este' || ct.exilarEste || ct.descartarEste;
       const pede = !!(ct.sacrificar && ct.sacrificar !== 'este') || !!ct.descartar || !!ct.exilarDe || !!ct.devolver;
-      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste, alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede }, c);
+      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste && !((a as any).lealdade < 0), alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede }, c);
       if (pede && ct.sacrificar && a.deMana !== true) P.f.add('sac');
     }
     for (const s of cc.est || []) est(P, s, base, c);

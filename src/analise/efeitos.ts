@@ -651,6 +651,8 @@ export function comboPar(A: Analise, c: Carta) {
   for (const [a, b] of COMBO_RX) { const outro = a.test(o) ? b : b.test(o) ? a : null; if (!outro) continue; const p = A.uniq.concat(A.cmds).find(x => x.name !== c.name && !isLand(x) && outro.test(semLembrete(x))); if (p) return p.name; }
   return null;
 }
+/** o banco diz que a carta fecha o jogo sozinha: dano/perda de vida em cada oponente que se repete (Tezzeret, Master of the Bridge) */
+export const fechaJogo = (c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); return !!(p && !p.falta && p.fim); };
 // 'plano' = as vagas que sobram para o que faz o deck ganhar: ameaças, peças que o comandante usa, cartas do plano.
 // Toda não-terreno entra nessa fila com a nota dela no plano; as 25 melhores contam cheio.
 export function efPlano(A: Analise, c: Carta) {
@@ -664,18 +666,19 @@ export function efPlano(A: Analise, c: Carta) {
   const dreno = /Whenever[^\n]*(damage to (each opponent|the player|that player|target opponent|any target|defending player)|loses? \d+ life|each opponent loses)|double the damage|deals that much damage/i.test(o);
   // motor ou fim de jogo (o dreno lido do texto já paga abaixo: não conta duas vezes)
   if (['amplify', 'extra', 'wincon', 'copy'].some(k => rl.has(k)) || (rl.has('drain') && !dreno && !hino)) x += 0.3;
+  const fimB = fechaJogo(c); if (fimB && !dreno && !hino) x += 0.6;   // dreno em cada oponente que se repete (lealdade +, ativada): o banco lê
   if (hino || dreno) { const [m] = hino && !/Whenever/i.test(o) ? [Math.min(1, 0.4 + 1.2 * perfilDeck(A).cri)] : condDeck(A, c, o); x += 0.6 * Math.min(1, m); }
   if (A.noRole.includes(c.name) || A.bodyOnly.includes(c.name)) x -= 0.3;
   // deck de tribo: criatura de fora da tribo que não conversa com o comandante é só um corpo
   // (finalizador e quem dá força a todas, como Craterhoof, ficam fora do corte)
-  const fim = ['wincon', 'amplify', 'extra'].some(k => rl.has(k)) || OVERRUN.test(o);
+  const fim = fimB || ['wincon', 'amplify', 'extra'].some(k => rl.has(k)) || OVERRUN.test(o);
   if (OVERRUN.test(o)) x += 0.4 + 0.6 * Math.min(1, perfilDeck(A).cri * 2); // fecha o jogo com a mesa larga
   if (A.tribe && /Creature/.test(c.t.split(' // ')[0]) && !subtypes(c).includes(A.tribe![0]) && !/Changeling/.test(c.o || '') && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim) x *= 0.45;
   // planeswalker que não conversa com o deck: rende pouco numa mesa de criaturas
   // voltron: o deck ganha com o comandante armado; criatura que não arma, não protege nem conversa com ele é só mais um corpo
   if (A.plano && A.plano.voltron && /Creature/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim && !efeitos(c).anexo) x *= 0.6;
   if (/Planeswalker/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim) x *= 0.6;
-  if (efMax(A, c) >= 0.6) x *= 0.4; // o valor desta já conta na função básica
+  if (efMax(A, c) >= 0.6 && !fimB) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
   return Math.max(0, Math.min(1.6, x));
 }
 // ---------- sinergia com o tema (20/11/2026) ----------
