@@ -1,6 +1,12 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 12h45 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 13h15 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+
+## 04/12 13h15 — main = v0.191.1
+- **Banco de 30 consertado (v0.191.1):** estava sem medir nada desde o motor novo (500 partidas × 13 listas > 25 min por deck). Agora o banco usa o N dele e espera 50 min.
+- **Cadeia T27 inteira juntada em `juntar-t27`** (sobre a main, snapshots atualizados, testes = base). Bancos n=100: main 47371391951 × juntar-t27 47371398450. Não piorou → main = juntar-t27 + versão nova.
+- **Depois:** Bello −5,4 (já na main): 35 terrenos + 25 ramp; as trocas tiram 8 ramp e põem 2 terrenos. Hipótese: o ramp que cobre falta de terreno não conta na triangulação; validar nos 30 decks. T23: motor 2,7 partidas/s no CI (meta 10).
+- **Decidi sem você (revisar):** bancos de hoje com 100 partidas por lista (não 200) para caber no tempo do GitHub.
 
 ## 04/12 12h45 — main = v0.189.0
 - Hoje na main: v0.178–v0.184 (T27 largo + motor-faltas), v0.185 IA no combate, v0.186 dificuldade Fácil/Médio/Difícil, v0.187–v0.188 motor-faltas lotes 29–30, **v0.189 Mesa: clique esquerdo joga/conjura, direito amplia, fontes pagas viradas** (pedido do Felipe 12h).
