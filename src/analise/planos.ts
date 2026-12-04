@@ -313,6 +313,18 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence jogando com as cartas dos oponentes`,
   },
   {
+    // T27 parte 2 (planos.md #28): castigar quem compra/descarta. Sinal: o comandante pune compra/descarte e o deck
+    // tem >= 2 wheels; ou >= 3 wheels e >= 3 punições.
+    k: 'mao', n: 'Punir mão (wheel/descarte)', sinonimos: ['wheel', 'punir mão', 'descarte'], edh: 'wheels', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nW = A.uniq.filter(c => !A.cmds.includes(c) && WHEEL_RX.test(c.o || '')).length;
+      const nP = A.uniq.filter(c => !A.cmds.includes(c) && PUNE_RX.test(c.o || '')).length;
+      return PUNE_RX.test(o) ? nW >= 2 : nW >= 3 && nP >= 3;
+    },
+    quer: () => ['wheels (todos descartam e compram)', 'punição por compra ou descarte', 'descarte forçado'],
+    frase: nome => `${nome} vence castigando cada carta que os oponentes compram ou descartam`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -330,7 +342,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -357,6 +369,8 @@ export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (
 export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
 export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
 export const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
+export const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles (their|his or her) hand[^.]*into (their|his or her) library)[^.]*(,|\.)? (then )?(draws|each player draws)|Each player discards (their|his or her) hand,? then draws|each player draws (seven|that many|\w+) cards|Each player draws three cards/i;
+export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
