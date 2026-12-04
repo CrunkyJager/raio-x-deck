@@ -83,6 +83,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
       if (dr.zona === 'cemiterio') M.mover(e, dr.id, 'mao');       // não é compra: não dispara 'compra' (702.52a)
       continue;
     }
+    if (M.compraBarrada(e, j)) continue;                            // "can't draw more than one card each turn" (Narset, fx/extra.ts)
     if (e.turno.passo !== 'mulligan' && compraEmVez(e, j)) continue;
     if (!g.length) { J.comprouVazio = true; continue; }
     const id = g[g.length - 1];
