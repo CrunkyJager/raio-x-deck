@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -177,6 +177,11 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   }
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
+  if (P.mill) {   // T27 parte 2 (#22): multiplicador 2, moedor 1,5 (em massa/repetido +0,5)
+    const o = semLembrete(c);
+    if (/If an opponent would mill|mills? (twice that many|an additional)|mill that many cards plus|mills cards equal to the number of cards put into (their|that player.s) graveyard/i.test(o)) { v += 2; why.push('multiplica o mill: acelera o plano'); }
+    else if (MILL_RX.test(o)) { v += /each opponent|Whenever|At the beginning/i.test(o) ? 2 : 1.5; why.push('moe o grimório dos oponentes'); }
+  }
   if (P.cemit) {   // T27 parte 2 (#21): moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5, recursão 1
     const o = semLembrete(c);
     if (!P.reanimar && ENCHE_RX.test(o)) { v += 1.5; why.push('enche o cemitério: combustível do plano'); }
