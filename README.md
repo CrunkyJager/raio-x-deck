@@ -12,7 +12,7 @@ Site estático: só HTML e JavaScript, tudo roda no navegador. Publicado pelo Gi
 - `src/mesa/`, `src/telas/` — Mesa simulada e Mesa ao vivo (motor num Worker)
 - `cards-db.js` — base de cartas (Scryfall + EDHREC); `papeis-ia.js` — o que cada carta faz, em português; `exemplos.js` — decks de exemplo
 
-Para trabalhar no projeto: [CONTRIBUINDO.md](CONTRIBUINDO.md).
+Para trabalhar no projeto: [CONTRIBUINDO.md](CONTRIBUINDO.md). Arquitetura e decisões: [docs/](docs/). Licença: GPL-3 ([LICENSE](LICENSE)).
 
 ## Imagens
 

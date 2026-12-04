@@ -158,3 +158,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 03/12 ~21h35: T21 pedaço 6 pronto — IA nova vira o padrão dos oponentes na Mesa ao vivo; base nova com a IA 10,5/33,0/21,0/35,5 t9,5; CAMPO_TETO (semente 5·158). BONESINGER, ramo t21-p6.
 - 04/12 ~08h: v0.174.0 — juntar-174: T21 fechada (IA padrão, t21-p6) + motor-faltas 2–20 (485 com falta) + T23 opção 1 (não piorar; IA em amostra de 20 no CI). Base IA 10,0/25,0/30,0/35,0.
 - 04/12 ~08h20: v0.175.0 — T25 (FARSEER): CONTRIBUINDO.md + README atualizado; skill /raiox aponta para o guia.
+- 04/12 ~08h40: v0.176.0 — T26 (FARSEER): docs/ (ARQUITETURA + 9 decisões), LICENSE GPL-3, aviso de não oficial no rodapé.

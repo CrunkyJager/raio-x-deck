@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.176.0 — 04/12/2026 · T26: docs/, licença GPL-3 e aviso de não oficial
+FARSEER: pasta `docs/` com índice, `ARQUITETURA.md` (partes do sistema e fluxo dos dados) e `decisoes/` (9 decisões, uma página cada: grátis, GPL-3, EDHREC só link, banco próprio do Oracle, motor próprio, Vite+TS+Svelte, IA nos oponentes, velocidade "não piorar", numeração das tarefas). `LICENSE` GPL-3 na raiz (decisão de 23/11). Rodapé do site: "conteúdo de fã, gratuito e não oficial". Motor e análise não mudam.
+
 ## v0.175.0 — 04/12/2026 · T25: guia CONTRIBUINDO.md
 FARSEER: `CONTRIBUINDO.md` na raiz (objetivo, começar, como ler uma carta pelo banco próprio, como mexer em plano, como validar com a base do CI, como entra na main, escrita em português). README com os arquivos de hoje (src/analise, src/motor + banco/cartas, src/mesa) e link para o guia. A skill /raiox aponta para o guia. Só documentação: código e testes não mudam.
 
