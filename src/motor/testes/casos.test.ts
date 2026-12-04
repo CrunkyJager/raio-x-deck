@@ -10064,6 +10064,12 @@ caso('602.5b', 'Barad-dûr: a habilidade de amassar só ativa se uma criatura mo
   const antes = pode(); M.mover(e, objN(e, 1, 'Grizzly Bears').id, 'cemiterio');
   igual([antes, pode()], [false, true]);
 });
+caso('701.23', 'Eerie Ultimatum: devolve qualquer número de permanentes do cemitério com NOMES DIFERENTES (mover nomesDiferentes)', () => {
+  const e = cena({ mao: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Opt']] });
+  for (const id of e.jogs[0].zonas.mao.slice()) M.mover(e, id, 'cemiterio');
+  M.executar(e, M.carta('Eerie Ultimatum').fx[0], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'pronto' && o.a !== 'nenhum') || ops[0]);
+  igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Hill Giant'], 'um Urso só; o Opt não é permanente');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
