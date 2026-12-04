@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.192.0 — 04/12/2026 · motor-faltas lote 33
+SPIRITSEER: o motor passa a jogar Single Combat e Deafening Silence (proibição de conjurar por jogador e com limite por turno), Time Warp com alvo e Hagra Mauling (fica mais barata se algum oponente não tem terreno básico). Na análise, redução de custo da própria carta deixa de contar como rampa; o exemplo do Nekusar foi atualizado (Kazuul's Fury entra no lugar de Seizan). Lacunas: 441 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1138/2.
+
 ## v0.191.1 — 04/12/2026 · banco de 30 volta a medir
 FARSEER: desde o motor novo (03/12) o banco de 30 não media nenhum deck: o teste de trocas força 500 partidas por lista (13 listas por deck) e o motor faz ~2,7 partidas/s no GitHub, então cada deck passava dos 25 min e era cortado. O banco agora pede o N dele (`raiox:trocasMin` = 0) e espera até 50 min por deck; no site o mínimo de 500 continua. Conferido local: Bello com 4 partidas termina e mede.
 
