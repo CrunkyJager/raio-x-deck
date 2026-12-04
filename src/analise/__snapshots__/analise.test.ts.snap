@@ -84,8 +84,8 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "total": 100,
   "trocas": [
     "Extinguish All Hope → Killian, Decisive Mentor",
-    "Composer of Spring → Chains of Custody",
-    "Battle at the Helvault → Hardlight Containment",
+    "Battle at the Helvault → Chains of Custody",
+    "Assassin's Trophy → Hardlight Containment",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Flawless Maneuver → The Beast, Deathless Prince",
-    "Archfiend of Depravity → Akiri, Fearless Voyager",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Archfiend of Depravity → The Beast, Deathless Prince",
+    "Deflecting Swat → Akiri, Fearless Voyager",
+    "Reanimate → Memnarch, the Warden",
   ],
 }
 `;
@@ -354,8 +354,8 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "total": 100,
   "trocas": [
     "Seizan, Perverter of Truth → Hagra Mauling // Hagra Broodpit",
-    "Reforge the Soul → Chandra, Dressed to Kill",
-    "Fate Unraveler → Firemind's Research",
+    "Propaganda → Chandra, Dressed to Kill",
+    "Font of Mythos → Firemind's Research",
   ],
 }
 `;
@@ -373,7 +373,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "trocas": [
     "Risen Reef → Flubs, the Fool",
     "Arcane Signet → Dragonback Assault",
-    "Explore → Horn of Greed",
+    "Cultivate → Horn of Greed",
   ],
 }
 `;
@@ -425,9 +425,9 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Gravecrawler → Bringer of the Last Gift",
-    "Wonder → Sheoldred // The True Scriptures",
-    "Ob Nixilis, the Fallen → Dusk Mangler",
+    "Wonder → Bringer of the Last Gift",
+    "Ob Nixilis, the Fallen → Sheoldred // The True Scriptures",
+    "Tatyova, Benthic Druid → Dusk Mangler",
   ],
 }
 `;
@@ -479,8 +479,8 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Chromatic Lantern → Niv-Mizzet, Guildpact",
-    "Dragonlord's Servant → Sword of Fire and Ice",
+    "Dragonlord's Servant → Niv-Mizzet, Guildpact",
+    "Sarkhan, Soul Aflame → Sword of Fire and Ice",
     "Dracogenesis → Parapet Thrasher",
   ],
 }
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Izoni, Center of the Web",
-    "Mindcrank → Cankerbloom",
-    "Fraying Sanity → Tyvar Kell",
+    "Fraying Sanity → Cankerbloom",
+    "Altar of the Brood → The Theorist, Jace Beleren",
   ],
 }
 `;
@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Firemind's Research",
-    "Curiosity → Arcane Infusion",
-    "Flusterstorm → Nezahal, Primal Tide",
+    "Underworld Breach → Arcane Infusion",
+    "Ophidian Eye → Nezahal, Primal Tide",
   ],
 }
 `;
