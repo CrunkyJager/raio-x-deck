@@ -23,6 +23,13 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `cards-db.js` — base de cartas (Scryfall + EDHREC). Campos: m, v, t, o, ci, r, gc, pm, usd, ban, tags, p. Não tem a resistência das criaturas.
 - `papeis-ia.js` — o que cada carta faz, em português. `exemplos.js` — 4 decks médios do EDHREC.
 
+## Motor velho aposentado e oponentes próprios (T24, 04/12/2026, BONESINGER, ramo `t24-migracao`)
+- O motor velho (engine.js, mesa.js, forge-motor.js, worker.js, lacunas.js) já tinha saído na T49 passo 4 (v0.81.0); banco de 30 (`banco_mesa.py`) e análise da T09 (`worker.ts` tipo `analisar`) já rodavam no motor novo. Levantamento em `planejamento/t24-plano.md`.
+- **Saiu o `oponentes-edhrec.js`** (30 decks médios do EDHREC, termos não deixam no site). No lugar, `oponentes.js` (`window.OPONENTES`, `porta.oponentes()`), gerado por `ferramentas/oponentes.mjs`: para os mesmos 30 comandantes/temas o Raio-X monta o deck sozinho com o Scryfall (`cards-db.js`) e os pesos dele: cotas por função (ramp 10, compra 10, remoção 8, limpa-mesa 2, proteção 3, contramágica 2 com azul) pela `efetividade`; tribo com 18 criaturas da tribo; resto por `efPlano` + `sinergia` + tema; terrenos pela fórmula (33–38), Torre de Comando + terrenos de 2 cores do deck, básicos pelos símbolos. Bracket 2 (sem game changer, MLD, turno extra), carta até US$ 10. A popularidade do Scryfall (`c.r`) só desempata nota no mesmo quarto, como nas sugestões. Rodar: `raiox-pesado node ferramentas/oponentes.mjs [comandante]` (~20 s por deck).
+- Na Mesa os 30 continuam extras e desmarcados; fonte "deck montado pelo Raio-X", id `rx:` (escolha salva com `ed:` vira `rx:` sozinha).
+- Os decks mostram os pesos como são (ex.: Brittle Effigy 1,55 > Swords to Plowshares 1,45 na remoção): é pendência dos pesos, não do gerador.
+- Fica: `exemplos.js` (4 decks médios do EDHREC, régua de todos os testes e padrão da Mesa) — trocar muda toda a base; pendência à parte.
+
 ## Organização do motor (T51, 01/12/2026, pedido do usuário: "não ficar um código gigante e pesado")
 - Ler `src/motor/MAPA.md` antes de mexer no motor: arquivos, portas únicas e regras de trabalho.
 - `efeitos.ts`, `pilha.ts` e `estado.ts` foram divididos em `fx/`, `pilha/` e `estado/`, em camadas sem ciclo (a parte de baixo não importa a de cima). Para dividir outro: `ferramentas/divide-modulo.py`.

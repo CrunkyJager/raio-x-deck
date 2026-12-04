@@ -26,3 +26,8 @@ Resto do escopo, conferido:
 ## Fica de fora (anotado, decisão segura)
 - `exemplos.js` (4 decks médios do EDHREC: Stangg/Krenko/Lathril/Edgar) é régua de todos os testes e o padrão da Mesa: trocar mudaria toda a base. Não está no escopo da T24; fica como pendência (licencas.md já aponta o risco).
 - `ferramentas/calibra/banco.json` (30 decks médios do EDHREC) é calibração offline, permitido em `decisoes.md` §3.
+
+## Andamento
+- Pedaço 1 (04/12 08h05): este levantamento.
+- Pedaço 2 (04/12): `ferramentas/oponentes.mjs` + `oponentes.js`; `porta.oponentes()`; Mesa com fonte "deck montado pelo Raio-X", id `rx:` (escolha salva `ed:` migra sozinha); comentários e docs (motor.md, decisoes.md, licencas.md, NOTAS.md). Parceiros ("Frodo // Sam") viram dois comandantes.
+- Pedaço 3: `git rm oponentes-edhrec.js` + testes.
