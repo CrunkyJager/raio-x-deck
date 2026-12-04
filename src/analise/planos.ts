@@ -241,8 +241,8 @@ export const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to
 export const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
 export const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
 export const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
-export const STORM_RX = /\bStorm\b(?! Crow)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/i;
-export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (three|four|five|X) mana|Add an amount of/i;
+export const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
+export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|X) mana|Add an amount of/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
