@@ -86,7 +86,7 @@ const basico = (e: Estado, p: Pergunta) => {
         if (vida && e.jogs[p.j].vida - vida <= 10) return;
         if (op.normal && p.ops.some(x => x.a === 'conjurar' && x.id === op.id && x.face === op.face && !x.normal)) return;   // 118.9: o alternativo mais barato
         if (op.semVida && e.jogs[p.j].vida - M.vidaConj(e, p.j, o(op.id), op.face) > 10 && p.ops.some(x => x.a === 'conjurar' && x.id === op.id && x.face === op.face && !x.semVida)) return;   // com vida sobrando, paga a vida e guarda a mana
-        if (inst && !d.alvos && !meu) return;            // instantânea sem alvo: no próprio turno
+        if ((inst && !d.alvos && !meu) || M.morreComX0(e, p.j, o(op.id), d)) return;   // instantânea sem alvo: no próprio turno; 0/0 com X = 0
         if ((d.vm || 0) > bv) { bv = d.vm || 0; b = i; }
       });
       if (b >= 0) return b;

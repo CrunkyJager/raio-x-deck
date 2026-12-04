@@ -1,6 +1,7 @@
 // src/motor/estado/leituras.ts — leituras pequenas usadas pelos filtros (estado/filtros.ts) e alvos (pilha/alvos.ts),
 // que estão no teto de tamanho (testes/tamanho.test.ts). O M.atacando fica em estado/filtros.ts.
-import { M, type AlvoEscolhido, type Atacante, type Estado, type Obj, type Ref } from '../nucleo';
+import { M, type AlvoEscolhido, type Atacante, type Dado, type Estado, type Obj, type Ref } from '../nucleo';
+import { maxX } from '../pilha/custos';
 
 /** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
 M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atacante) => r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts));
@@ -8,3 +9,7 @@ M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atac
 M.atacaOuBloqueia = (e: Estado, o: Obj) => M.atacando(e, o) || M.bloqueando(e, o);
 /** "spell or ability with a single target" (Redirect Lightning, Bolt Bend; 115.7): um alvo só (objeto ou jogador) */
 M.umAlvoSo = (o: Obj) => !!o.pil && (o.pil.alvos || []).flat().filter((a: AlvoEscolhido) => !!a).length === 1;
+/** criatura 0/0 que cresce pelo X (Walking Ballista) e só dá para conjurar com X = 0: entra e morre (704.5f). O agente
+ *  básico não conjura (com Walk-In Closet ela voltava do cemitério sem parar: fumaça lote 293) */
+M.morreComX0 = (e: Estado, j: number, o: Obj, d: Dado) => !!(d.custo && d.custo.x) && !!d.pt && Number(d.pt[1]) === 0
+  && maxX(e, j, M.custoComImposto(e, o, d.custo), null, o) < 1;

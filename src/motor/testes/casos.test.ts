@@ -9873,6 +9873,12 @@ caso('115.7', 'Redirect Lightning / Bolt Bend: só mágica ou habilidade com UM 
   e.objs[raio].pil.alvos = [[{ o: b.id, ts: b.ts }, { o: h.id, ts: h.ts }]];
   igual(pode(), [], 'com dois alvos, não');
 });
+caso('704.5f', 'Walking Ballista: o agente básico não conjura a 0/0 de X quando só cabe X = 0 (entra e morre; com Walk-In Closet virava laço)', () => {
+  for (const [n, morre] of [[0, true], [2, false]] as [number, boolean][]) {
+    const e = cena({ campo: terras(n, 'Wastes'), mao: [[0, 'Walking Ballista']] }); const b = e.objs[e.jogs[0].zonas.mao[0]];
+    igual(M.morreComX0(e, 0, b, M.dadoDe(e, b)), morre, `${n} terrenos`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
