@@ -294,6 +294,17 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence travando a mesa para os oponentes não jogarem`,
   },
   {
+    // T27 parte 2 (planos.md #26): deixar os oponentes sem mana. Sinal: >= 4 cartas de destruição de terreno
+    // (ou >= 2 se o comandante destrói terreno).
+    k: 'mld', n: 'Destruição de terrenos (MLD)', sinonimos: ['mld', 'destruição de terrenos', 'land destruction'], edh: 'land destruction', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const n = A.uniq.filter(c => !A.cmds.includes(c) && LD_RX.test(c.o || '')).length;
+      return LD_RX.test(o) ? n >= 2 : n >= 4;
+    },
+    quer: () => ['destruição de terreno', 'mana de artefato que sobrevive', 'recuperação de terrenos'],
+    frase: nome => `${nome} vence deixando os oponentes sem mana`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -311,7 +322,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -336,6 +347,7 @@ export const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two
 export const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
 export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
 export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
+export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);

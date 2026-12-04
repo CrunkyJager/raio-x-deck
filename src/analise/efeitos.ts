@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX, STAX_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX, STAX_RX, LD_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill'), controle = ativos.has('controle'), limpa = ativos.has('limpa'), stax = ativos.has('stax');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, controle, limpa, stax, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill'), controle = ativos.has('controle'), limpa = ativos.has('limpa'), stax = ativos.has('stax'), mld = ativos.has('mld');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, controle, limpa, stax, mld, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -177,6 +177,11 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   }
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
+  if (P.mld) {   // T27 parte 2 (#26): destruição de terreno 2 (em massa 2,5), mana de artefato 1
+    const o = semLembrete(c), t = c.t.split(' // ')[0];
+    if (LD_RX.test(o)) { const massa = /all (lands|permanents)|each player sacrifices/i.test(o); v += massa ? 2.5 : 2; why.push(massa ? 'destrói os terrenos de todos: é o plano' : 'destrói terreno'); }
+    else if (/Artifact/.test(t) && rolesOf(c).has('ramp')) { v += 1; why.push('mana de artefato: sobrevive à destruição de terrenos'); }
+  }
   if (P.stax) {   // T27 parte 2 (#25): trava assimétrica 2 (simétrica 1), +0,5 se custa até 2
     const o = semLembrete(c);
     if (STAX_RX.test(o)) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); v += (asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0); why.push(asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
