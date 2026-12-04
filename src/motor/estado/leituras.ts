@@ -35,3 +35,9 @@ M.foraDaCor = (e: Estado, o: Obj, ctx: any) => { const c = (M.dadoDe(e, o).cores
 M.nCores = (d: any) => new Set((d.cores || '').replace(/[^WUBRG]/g, '')).size;
 /** filtro cor 'escolhida': a cor que a fonte escolheu ao entrar (Heraldic Banner: "creatures you control of the chosen color") */
 M.corEscolhida = (e: Estado, ctx: any) => (e.objs[ctx.este]?.escolha?.cor as string) || '\u0000';
+/** proteção de 'foraDaIdentidade': "protection from each color that's not in your commander's color identity" (Commander's Plate) */
+M.foraDaId = (e: Estado, alvo: Obj, cores: string) => {
+  const ci = e.jogs[alvo.ctrl].ci || ''; return [...cores.replace(/[^WUBRG]/g, '')].some(c => !ci.includes(c)); };
+/** conta {de: 'turno', o: 'magias'} com quem/f/junta: quem oponentes|jogadores, f filtro, junta 'maior' = de UM jogador (Mindbreak Trap) */
+M.magiasDeOk = (c: any) => [undefined, 'oponentes', 'jogadores'].includes(c.quem) && (!c.f || M.filtroOk(c.f))
+  && (!c.junta || (c.junta === 'maior' && !!c.quem));

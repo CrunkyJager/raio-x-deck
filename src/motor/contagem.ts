@@ -38,7 +38,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
       if (o === 'excesso') return chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'oponentes');   // objetos (criatura/planeswalker) que levaram dano excedente (120.10)
       return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior'))
-      : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f']) && [undefined, 'oponentes', 'jogadores'].includes(c.quem) && (!c.f || M.filtroOk(c.f))
+      : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f', 'junta']) && M.magiasDeOk(c)   // leituras.ts
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
       : ['magias', 'vmMagias', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
     case 'combate': return ['atacantes', 'atacantesEmVoce'].includes(o) && chaves(c, []);
@@ -129,8 +129,8 @@ M.contar = (e, c, ctx: any = {}) => {
       return c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0;   // "for each experience counter you have" (122.1)
     case 'turno':
       if (o === 'magias') return !c.quem && !c.f ? M.magiasT(e, ctx) : (c.quem ? M.vivos(e).filter(x => c.quem === 'jogadores' || x !== ctx.voce) : [ctx.voce])
-        .reduce((t, x) => { const H = e.jogs[x].conjH;
-          return t + (H && H.t === e.turno.n ? H.l.filter((m: Obj) => !c.f || M.bate(e, m, c.f, ctx)).length : 0); }, 0);
+        .reduce((t, x) => { const H = e.jogs[x].conjH, n = H && H.t === e.turno.n ? H.l.filter((m: Obj) => !c.f || M.bate(e, m, c.f, ctx)).length : 0;
+          return c.junta === 'maior' ? Math.max(t, n) : t + n; }, 0);   // maior: o oponente que mais conjurou (Mindbreak Trap)
       if (o === 'entraram') { const R = e.turno.entraram; if (!R || R.t !== e.turno.n) return 0; const { zona, ...f } = c.f || {}; return R.l.filter((x: Obj) => M.bate(e, x, f, ctx)).length; }   // como era ao entrar (Éowyn, Shieldmaiden)
       if (o === 'descartes') { const D = J.descT; return D && D.t === e.turno.n ? D.n : 0; }
       if (o === 'cartasAoCemiterio') { const jj = c.quem === 'encantado' ? M.encantadoDe(e, ctx) : c.quem === 'cadaAtual' ? ctx.cadaAtual ?? ctx.voce : ctx.voce; const D = jj === undefined ? null : e.jogs[jj].cemTodasT; return D && D.t === e.turno.n ? D.n : 0; }   // estado.ts M.mover

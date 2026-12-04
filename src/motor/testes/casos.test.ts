@@ -9965,6 +9965,18 @@ caso('701.6', 'Last March of the Ents: não pode ser anulada; põe QUALQUER NÚM
   ok(e.jogs[0].zonas.mao.some(id => e.objs[id].n === 'Opt'), 'o Opt fica');
   M.mover(e, lm, 'pilha'); igual(M.anular(e, lm), false, 'inanulável');
 });
+caso('118.9', 'Mindbreak Trap: de graça se UM oponente conjurou 3+ mágicas no turno (conta turno magias quem oponentes junta maior)', () => {
+  const e = cena({ jogs: 3 }); const T = e.turno.n, se = M.carta('Mindbreak Trap').est[0].se;
+  e.jogs[1].conjH = { t: T, l: [{ id: 901 }, { id: 902 }] } as any; e.jogs[2].conjH = { t: T, l: [{ id: 903 }, { id: 904 }] } as any;
+  igual([M.contar(e, se.conta.q.conta, { voce: 0 }), M.condicao(e, se, { voce: 0 })], [2, false], '2 + 2 em oponentes diferentes: não');
+  e.jogs[2].conjH.l.push({ id: 905 } as any);
+  igual(M.condicao(e, se, { voce: 0 }), true, '3 do mesmo oponente');
+});
+caso('702.16', "Commander's Plate: proteção das cores FORA da identidade do seu comandante (protecao de foraDaIdentidade)", () => {
+  const e = cena({ cmd: ['Lathril, Blade of the Elves'], campo: [[0, 'Grizzly Bears']] }); const b = objN(e, 0, 'Grizzly Bears');
+  e.por(0, "Commander's Plate", { obj: { anexo: { id: b.id, ts: b.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  igual([e.jogs[0].ci, M.protegeDe(e, b, M.carta('Lightning Bolt')), M.protegeDe(e, b, M.carta('Vampire Nighthawk')), M.protegeDe(e, b, M.carta('Sol Ring'))], ['BG', true, false, false]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
