@@ -27,3 +27,10 @@ Pedido do Felipe (04/12): a IA passa a decidir também no combate e deixa de gas
 ## Decidi sem você (revisar)
 - Orçamento de olhadas separado para o combate (4 por turno) em vez de dividir as 12 da principal.
 - Pedaço 3 (segurar para o bloqueio) vem antes da reserva para o turno do oponente, porque reaproveita o mesmo passo à frente.
+
+## Andamento
+- **Pedaço 2 (04/12):** `decidirAcao` abre também depois do bloqueio (`ehDepoisDoBloqueio`); orçamento à parte `OLHADAS_COMBATE` = 8. Achado no caminho: `olharAFrente` parava a troca de turno só entre perguntas; sem pergunta no meio (sem mana) o motor andava até a principal do turno seguinte e a compra do oponente entrava só na opção que gastava a última mana. A parada agora vai também para dentro do `M.responder`.
+- Truque de combate (`ehTruqueDeCombate`, pelo `fx` da carta: só `modificar`/`efeitoTemporario` até o fim do turno, sem `{T}`) não entra como candidata na principal 1: espera o bloqueio. O agente do clone (`comTruques`) bombeia o atacante depois do bloqueio quando ajuda (sem bloqueio, ou para matar/sobreviver ao bloqueador), para o passo à frente do ataque enxergar o bombeio.
+- Teste: `src/motor/ia/combate-acao.test.ts` (Scourge of Valkas + 3 Mountain: básico 4 de dano, IA 7, as 3 ativações no passo de bloqueadores).
+- **Pedaço 4 (04/12, adiantado: é barato e independente do 3):** `src/motor/ia/reserva.ts`. Na principal da IA, com resposta na mão (instantânea com `anular`, ou instantânea com alvo que destrói/exila — lido do `fx`), a jogada do básico que deixaria de caber junto com a resposta só sai se vale mais que ela (`valorCarta`); senão a IA joga a mais cara que ainda cabe junto, ou passa. No turno dos outros o básico já conjura instantânea com alvo (a contramágica entra quando há mágica na pilha). Teste: 3 Island + Counterspell + Darksteel Myr → o básico baixa o Myr, a IA guarda.
+- Achado: no valor Raio-X, Counterspell (0,56) vale menos que Divination (0,8): a reserva só segura contra carta de pouco valor. Se o Felipe quiser segurar mais, o peso de `anular`/remoção em `PESO_K` é o botão.
