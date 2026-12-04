@@ -30,6 +30,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `cards-db.js` — base de cartas (Scryfall + EDHREC). Campos: m, v, t, o, ci, r, gc, pm, usd, ban, tags, p. Não tem a resistência das criaturas.
 - `papeis-ia.js` — o que cada carta faz, em português. `exemplos.js` — 4 decks médios do EDHREC.
 
+## Marcas da mesa por carta (T32, 04/12/2026, BONESINGER, ramo `t32-marcas`)
+- `src/analise/banco.ts` → `Perfil.marcas` (`marcasDe`): goad, controle (temporario/permanente/doa/troca), aleatório, simétrico (ops que valem para todos), trava (modos, quem: oponentes/todos, tipos), `daOponente`, `puneCompra`. **Derivadas** de op/modo/quem do banco próprio, sem etiqueta à mão; `marcasBanco(nome)` devolve null para carta com `falta` (aí vale a regex de reserva).
+- `stax` e `politics` saíram de SEMPRE_RESERVA (cartas.ts): para carta do banco vêm das marcas. Goad do plano e da carta pela marca (planos.ts, efeitos.ts).
+- `marcasNoPlano` no `valorPlano` (efeitos.ts): ±0,5 por marca (trava só nos oponentes; trava em todos × quem sofre mais; dá a todos × comandante que pune/dá compra; tira de todos × fichas; roubo temporário no ataque).
+- Tela: etiquetas na janela da carta (`R.marcasNomes`, Janelas.svelte). 29 cartas novas de stax/hug/caos; modo `maxDesvirar` no esquema. Plano e números: `planejamento/t32-plano.md`.
+
 ## Motor velho aposentado e oponentes próprios (T24, 04/12/2026, BONESINGER, ramo `t24-migracao`)
 - O motor velho (engine.js, mesa.js, forge-motor.js, worker.js, lacunas.js) já tinha saído na T49 passo 4 (v0.81.0); banco de 30 (`banco_mesa.py`) e análise da T09 (`worker.ts` tipo `analisar`) já rodavam no motor novo. Levantamento em `planejamento/t24-plano.md`.
 - **Saiu o `oponentes-edhrec.js`** (30 decks médios do EDHREC, termos não deixam no site). No lugar, `oponentes.js` (`window.OPONENTES`, `porta.oponentes()`), gerado por `ferramentas/oponentes.mjs`: para os mesmos 30 comandantes/temas o Raio-X monta o deck sozinho com o Scryfall (`cards-db.js`) e os pesos dele: cotas por função (ramp 10, compra 10, remoção 8, limpa-mesa 2, proteção 3, contramágica 2 com azul) pela `efetividade`; tribo com 18 criaturas da tribo; resto por `efPlano` + `sinergia` + tema; terrenos pela fórmula (33–38), Torre de Comando + terrenos de 2 cores do deck, básicos pelos símbolos. Bracket 2 (sem game changer, MLD, turno extra), carta até US$ 10. A popularidade do Scryfall (`c.r`) só desempata nota no mesmo quarto, como nas sugestões. Rodar: `raiox-pesado node ferramentas/oponentes.mjs [comandante]` (~20 s por deck).

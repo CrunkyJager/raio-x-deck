@@ -1,6 +1,6 @@
 // T44: o perfil de função lido do banco próprio, conferido em cartas de função conhecida.
 import { describe, it, expect } from 'vitest';
-import { perfilBanco } from './banco';
+import { perfilBanco, nomesMarcas } from './banco';
 
 const f = (n: string) => { const p = perfilBanco(n); if (!p) throw new Error('fora do banco: ' + n); return p; };
 const tem = (n: string, ...k: string[]) => it(`${n}: ${k.join(', ')}`, () => { for (const x of k) expect([...f(n).f]).toContain(x); });
@@ -64,5 +64,14 @@ describe('marcas T32', () => {
   it('trava só nos oponentes: Stranglehold, Vow of Duty', () => { for (const n of ['Stranglehold', 'Vow of Duty']) expect(m(n).trava.quem, n).toBe('oponentes'); });
   it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
     for (const n of ['Reliquary Tower', 'Folio of Fancies', 'Aragorn, King of Gondor', 'Topiary Stomper', 'Kopala, Warden of Waves', 'Terror of the Peaks']) expect(m(n).trava.quem, n).toBe('');
+  });
+});
+
+describe('marcas na tela (T32)', () => {
+  it('Wheel of Fortune, Threaten, Null Rod em palavras; Sol Ring sem marca', () => {
+    expect(nomesMarcas('Wheel of Fortune')).toEqual(['para todos: descarte, carta']);
+    expect(nomesMarcas('Threaten')).toEqual(['toma até o fim do turno']);
+    expect(nomesMarcas('Null Rod')).toEqual(['trava todos (você também)']);
+    expect(nomesMarcas('Sol Ring')).toEqual([]);
   });
 });

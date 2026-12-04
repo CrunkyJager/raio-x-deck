@@ -398,6 +398,18 @@ function perfilDe(c: CartaB): Perfil {
 const CACHE = new Map<string, Perfil | null>();
 /** marcas da carta quando o banco a conhece por inteiro (sem `falta`); null = use a reserva (regex) */
 export function marcasBanco(nome: string): Marcas | null { const p = perfilBanco(nome); return p && !p.falta ? p.marcas : null; }
+const NOME_SIM: Record<string, string> = { comprar: 'carta', mana: 'mana', ficha: 'ficha', ganharVida: 'vida', buscar: 'terreno', jogar: 'jogada', mover: 'terreno', descartar: 'descarte', sacrificar: 'sacrifício', destruir: 'destruição', exilar: 'exílio', perderVida: 'perda de vida', dano: 'dano', moer: 'moer', marcador: 'marcador' };
+/** T32: as marcas em palavras, para a tela (detalhe da carta) */
+export function nomesMarcas(nome: string): string[] {
+  const m = marcasBanco(nome); if (!m) return [];
+  const out: string[] = [];
+  if (m.goad) out.push('força a atacar (goad)');
+  if (m.controle) out.push({ temporario: 'toma até o fim do turno', permanente: 'toma o controle', doa: 'dá o controle', troca: 'troca o controle' }[m.controle]);
+  if (m.trava.quem) out.push(m.trava.quem === 'oponentes' ? 'trava os oponentes' : 'trava todos (você também)');
+  if (m.simetrico.length) out.push('para todos: ' + [...new Set(m.simetrico.map(k => NOME_SIM[k] || k))].join(', '));
+  if (m.aleatorio) out.push('ao acaso');
+  return out;
+}
 /** Perfil da carta pelo nome (o da análise: "Frente // Trás" ou só a frente); null se o banco não tem a carta. */
 export function perfilBanco(nome: string): Perfil | null {
   if (CACHE.has(nome)) return CACHE.get(nome)!;
