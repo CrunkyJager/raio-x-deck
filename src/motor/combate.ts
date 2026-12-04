@@ -155,7 +155,7 @@ M.PROC.atacar = (e, P, ask) => {
     if (nao.length) ls = alvos.filter(t => !nao.includes(defDe(e, t)));
     else { const v = votoDe(e.objs[id]); if (v.length) ls = alvos.filter(t => !v.includes(defDe(e, t)));   // voto (Promise of Loyalty): não ataca aquele jogador nem os planeswalkers dele
       else if (inc.length) { const fora = alvos.filter(t => !inc.includes(defDe(e, t))); ls = fora.length ? fora : alvos; } }
-    if (P.fora) ls = ls.filter(t => !fora(id, t));
+    if (P.fora) ls = ls.filter(t => !fora(id, t)); ls = M.semReataque(e, id, ls);   // Port Razer: não volta a atacar quem já atacou
     const bj = bisDe(id); if (bj !== undefined && ls.some(t => t.jog === bj)) return ls.filter(t => t.jog === bj);   // bis (702.141a): aquele oponente, se puder
     return ls;
   };

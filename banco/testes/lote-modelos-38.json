@@ -1,0 +1,83 @@
+{
+ "bloco": "lote-modelos-38",
+ "por": "adepto-b",
+ "em": "2026-12-04",
+ "nota": "Plano Arena: modelos 11–20 da fila de ferramentas/modelos.mjs --pedacos --popular 5000 (20 cartas novas)",
+ "casos": [
+  {
+   "carta": "Interplanar Beacon",
+   "situacao": "conjura planeswalker",
+   "espera": "ganha 1; {1},{T}: 2 manas só para planeswalker"
+  },
+  {
+   "carta": "Firemind Vessel",
+   "situacao": "entra",
+   "espera": "virado; 2 manas"
+  },
+  {
+   "carta": "Floodfarm Verge",
+   "situacao": "sem Planície/Ilha",
+   "espera": "só {W}; com Ilha, {U} também"
+  },
+  {
+   "carta": "Oketra's Monument",
+   "situacao": "conjura criatura branca",
+   "espera": "custa 1 a menos; Guerreiro 1/1 vigilância"
+  },
+  {
+   "carta": "Virtue of Loyalty",
+   "situacao": "fim do seu turno",
+   "espera": "+1/+1 em cada criatura sua e desvira"
+  },
+  {
+   "carta": "Kambal, Consul of Allocation",
+   "situacao": "oponente conjura não-criatura",
+   "espera": "ele perde 2, você ganha 2"
+  },
+  {
+   "carta": "Polluted Bonds",
+   "situacao": "terreno do oponente entra",
+   "espera": "ele perde 2, você ganha 2"
+  },
+  {
+   "carta": "Duskshell Crawler",
+   "situacao": "criatura com marcador +1/+1",
+   "espera": "tem atropelar"
+  },
+  {
+   "carta": "Misdirection",
+   "situacao": "exila carta azul da mão",
+   "espera": "troca o alvo da mágica"
+  },
+  {
+   "carta": "Snapback",
+   "situacao": "exila carta azul da mão",
+   "espera": "devolve criatura"
+  },
+  {
+   "carta": "Felidar Sovereign",
+   "situacao": "manutenção com 40 de vida",
+   "espera": "vence"
+  },
+  {
+   "carta": "Grand Arbiter Augustin IV",
+   "situacao": "oponente conjura",
+   "espera": "custa 1 a mais"
+  },
+  {
+   "carta": "God-Pharaoh's Statue",
+   "situacao": "fim do seu turno",
+   "espera": "cada oponente perde 1; mágicas deles custam 2 a mais"
+  },
+  {
+   "carta": "Port Razer",
+   "situacao": "dano de combate em jogador",
+   "espera": "desvira tudo, combate extra; não ataca de novo quem já atacou"
+  },
+  {
+   "carta": "Scourge of Fleets",
+   "situacao": "entra com 2 Ilhas",
+   "espera": "devolve criaturas dos oponentes com resistência ≤ 2"
+  }
+ ]
+}

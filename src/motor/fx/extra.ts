@@ -257,6 +257,12 @@ M.maxAtkTotal = (e: Estado): number => totalArbitro(e, 'maxAtacantes');
 M.limAtk = (e: Estado, t: any, lim: number[], tot: number): number => t.jog === undefined ? tot : Math.min(tot, lim[t.jog] ??= M.maxAtacantes(e, t.jog));
 M.cabeAtk = (decl: Record<string, any>, t: any, lim: number, tot: number): boolean => Object.keys(decl).length < tot
   && (lim === Infinity || Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < lim);
+/** "can't attack a player it has already attacked this turn" (Port Razer): tira dos alvos os jogadores que esta já atacou (combate.ts) */
+M.semReataque = (e: Estado, id: number, ls: any[]): any[] => {
+  const o = e.objs[id]; if (!(M.dadoDe(e, o).est || []).some((s: any) => s.modo === 'naoAtacaJaAtacado')) return ls;
+  const ja = (e.turno.ataques || []).filter((r: any) => r.id === o.id && r.ts === o.ts).map((r: any) => r.jog);
+  return ls.filter(t => t.jog === undefined || !ja.includes(t.jog));
+};
 /** "No more than one creature can block each combat": o teto do defensor d (C.limBloq, Mirri) e o do combate todo menos os já declarados */
 M.limBloqueio = (e: Estado, C: any, d: number): number | undefined => {
   const l = (C.limBloq || {})[d], t = totalArbitro(e, 'maxBloqueadores'); if (t === Infinity) return l;

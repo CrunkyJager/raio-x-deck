@@ -10501,6 +10501,20 @@ caso('707.2', "lote 37 (modelos): 'create a token that's a copy of this creature
     igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === n).length, 1, n);
   }
 });
+caso('506.4', "lote 38 (modelos): Port Razer não ataca de novo o jogador que já atacou no turno (est naoAtacaJaAtacado, M.semReataque)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Port Razer'], [0, 'Grizzly Bears']] }); const [r, b] = e.campo.map(id => e.objs[id]);
+  const ls = [{ jog: 1 }, { jog: 2 }];
+  e.turno.ataques = [{ id: r.id, ts: r.ts, j: 0, jog: 1 }, { id: b.id, ts: b.ts, j: 0, jog: 2 }];
+  igual(M.semReataque(e, r.id, ls).map((t: any) => t.jog), [2], 'Razer só no 2');
+  igual(M.semReataque(e, b.id, ls).length, 2, 'Bears sem a regra');
+});
+caso('702.24', "lote 38 (modelos): Scourge of Fleets devolve criaturas dos oponentes com resistência ≤ nº de Ilhas suas", () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const d = M.carta('Scourge of Fleets'); ok(M.fxSuportado(d.gat[0].fx), 'aceito');
+  const cx = { voce: 0, este: e.campo[0], item: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } };
+  M.executar(e, d.gat[0].fx[0], cx, null);
+  igual(e.jogs[1].zonas.mao.map(id => e.objs[id].n), ['Grizzly Bears']);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
