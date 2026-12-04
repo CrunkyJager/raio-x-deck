@@ -44,7 +44,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
 | `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
-| `pilha/pagar.ts` | escolher e pagar custos, impostos e reduções por alvo | 601.2g–h |
+| `pilha/pagar.ts` | escolher e pagar custos, impostos por alvo | 601.2g–h |
+| `pilha/mira.ts` | reduções de custo ao mirar (Professor Hojo, Strong Back): `reducaoAlvo`, `temReducaoMira` | 601.2f |
 | `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |

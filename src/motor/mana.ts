@@ -155,10 +155,11 @@ const temSo = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' &
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id : '');
   if (mk && M.memo[mk]) return M.memo[mk];
-  if (mk && para) {                                                  // T50: no memo, a varredura do campo é uma só para todas as mágicas
-    const mb = 'F' + j + (soVirar ? 'v' : '');
-    let B = M.memo[mb];
-    if (!B) { B = M.memo[mb] = []; varreFontes(e, j, soVirar, null, B, true); }
+  if (mk) {                                                          // T50: no memo, a varredura do campo é uma só para todas as mágicas
+    // T23: e uma só também para 'só virar' e sem 'para' (antes eram três varreduras por lista de opções)
+    let B = M.memo['F' + j];
+    if (!B) { B = M.memo['F' + j] = []; varreFontes(e, j, false, null, B, true); }
+    if (soVirar) B = M.memo['F' + j + 'v'] ??= B.filter((x: any) => custoSoVirar((x.a || M.atvDe(e, e.objs[x.id])[x.k]).custo));
     const r: any[] = [];
     for (const x of B) {
       if (!x.dep) { r.push(x); continue; }
@@ -168,10 +169,11 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
     return M.memo[mk] = r;
   }
   const r: any[] = [];
-  if (mk) M.memo[mk] = r;
   varreFontes(e, j, soVirar, para, r, false);
   return r;
 };
+// soVirar: sem pagar mana nem vida ({T} e/ou sacrificar este: terreno, Lotus Petal, Treasure, Gold)
+const custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && c.sacrificar === 'este'));
 // molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
 function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean) {
   for (const id of e.campo) {
@@ -179,8 +181,7 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
     if (o.ctrl !== j || M.ativBloqueada(e, o)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
-      // soVirar: sem pagar mana nem vida ({T} e/ou sacrificar este: terreno, Lotus Petal, Treasure, Gold)
-      if (soVirar && Object.keys(a.custo).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && a.custo.sacrificar === 'este'))) return;
+      if (soVirar && !custoSoVirar(a.custo)) return;
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: a.custo.sacrificar === 'este' ? 1 : 0 }); return; }
       const p = M.pacotesDe(e, o, a, { para });
       if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: a.custo.sacrificar === 'este' ? 1 : 0 });
