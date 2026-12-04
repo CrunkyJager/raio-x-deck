@@ -1,0 +1,153 @@
+{
+ "bloco": "t32-marcas",
+ "por": "adepto-motor",
+ "em": "2026-12-04",
+ "nota": "T32: cartas-chave de stax/group hug/caos para as marcas (planejamento/t32-plano.md)",
+ "casos": [
+  {
+   "carta": "Rule of Law",
+   "situacao": "2ª mágica no mesmo turno",
+   "espera": "não pode conjurar (falta: limite 1)"
+  },
+  {
+   "carta": "Sphere of Resistance",
+   "situacao": "qualquer mágica",
+   "espera": "custa {1} a mais"
+  },
+  {
+   "carta": "Winter Orb",
+   "situacao": "passo de desvirar com 5 terrenos virados, Orb desvirado",
+   "espera": "desvira 1 terreno (falta)"
+  },
+  {
+   "carta": "Static Orb",
+   "situacao": "passo de desvirar, Orb desvirado",
+   "espera": "desvira 2 permanentes (falta)"
+  },
+  {
+   "carta": "Stranglehold",
+   "situacao": "oponente conjura tutor",
+   "espera": "não procura; turno extra dele é pulado (falta)"
+  },
+  {
+   "carta": "Collector Ouphe",
+   "situacao": "ativar Sol Ring",
+   "espera": "não pode (artefato)"
+  },
+  {
+   "carta": "Null Rod",
+   "situacao": "ativar Sol Ring",
+   "espera": "não pode (artefato)"
+  },
+  {
+   "carta": "Cursed Totem",
+   "situacao": "ativar Llanowar Elves",
+   "espera": "não pode (criatura)"
+  },
+  {
+   "carta": "Torpor Orb",
+   "situacao": "criatura entra com gatilho de entrar",
+   "espera": "não dispara"
+  },
+  {
+   "carta": "Hushbringer",
+   "situacao": "criatura morre com gatilho de morrer",
+   "espera": "não dispara"
+  },
+  {
+   "carta": "Armageddon",
+   "situacao": "resolve",
+   "espera": "destrói todos os terrenos"
+  },
+  {
+   "carta": "Vow of Duty",
+   "situacao": "encanta criatura do oponente",
+   "espera": "+2/+2, vigilância, não ataca você nem seus planeswalkers"
+  },
+  {
+   "carta": "Kynaios and Tiro of Meletis",
+   "situacao": "sua etapa final",
+   "espera": "você compra 1; cada jogador pode pôr 1 terreno da mão (quem não pôs compra: falta)"
+  },
+  {
+   "carta": "Phelddagrif",
+   "situacao": "{G} mirando oponente",
+   "espera": "atropelar até o fim do turno; o oponente cria Hippo 1/1"
+  },
+  {
+   "carta": "Minds Aglow",
+   "situacao": "X = 4 pago no total",
+   "espera": "cada jogador compra 4 (votação de mana: falta)"
+  },
+  {
+   "carta": "Veteran Explorer",
+   "situacao": "morre",
+   "espera": "cada jogador pode buscar até 2 básicos para o campo"
+  },
+  {
+   "carta": "Zedruu the Greathearted",
+   "situacao": "{U}{R}{W} mirando oponente e permanente sua",
+   "espera": "o oponente ganha o controle"
+  },
+  {
+   "carta": "Coercive Portal",
+   "situacao": "sua manutenção, homenagem vence",
+   "espera": "compra 1 (votação: falta)"
+  },
+  {
+   "carta": "Council's Judgment",
+   "situacao": "resolve",
+   "espera": "exila a permanente não terreno do oponente escolhida (votação: falta)"
+  },
+  {
+   "carta": "Possibility Storm",
+   "situacao": "jogador conjura da mão",
+   "espera": "exila e troca por outra do mesmo tipo (falta)"
+  },
+  {
+   "carta": "Grip of Chaos",
+   "situacao": "mágica com 1 alvo",
+   "espera": "alvo ao acaso (falta)"
+  },
+  {
+   "carta": "Scrambleverse",
+   "situacao": "resolve",
+   "espera": "cada permanente não terreno vai a um jogador ao acaso (falta)"
+  },
+  {
+   "carta": "Warp World",
+   "situacao": "resolve",
+   "espera": "embaralha e repõe permanentes (falta)"
+  },
+  {
+   "carta": "Threaten",
+   "situacao": "mira criatura do oponente",
+   "espera": "desvira, toma até o fim do turno, pressa"
+  },
+  {
+   "carta": "Act of Treason",
+   "situacao": "mira criatura do oponente",
+   "espera": "toma até o fim do turno, desvira, pressa"
+  },
+  {
+   "carta": "Bazaar Trader",
+   "situacao": "{T} mirando jogador e artefato seu",
+   "espera": "o jogador ganha o controle"
+  },
+  {
+   "carta": "Humble Defector",
+   "situacao": "{T} no seu turno",
+   "espera": "compra 2; o oponente alvo ganha o controle dela"
+  },
+  {
+   "carta": "Gilded Drake",
+   "situacao": "entra mirando criatura do oponente",
+   "espera": "trocam de controle"
+  },
+  {
+   "carta": "Vedalken Plotter",
+   "situacao": "entra mirando terreno seu e do oponente",
+   "espera": "trocam de controle"
+  }
+ ]
+}
