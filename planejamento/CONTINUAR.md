@@ -155,3 +155,4 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 ## Decidi sem você (revisar) — T32, BONESINGER 04/12
 - Marcas da T32 (goad, troca de controle, aleatório, simétrico, trava) são **derivadas** do dado do banco próprio em `src/analise/banco.ts`, não etiqueta escrita à mão por carta nem Forge (o roadmap ainda cita converte.py). Plano: `planejamento/t32-plano.md`.
 - Faltam ~32 cartas-chave de stax/group hug/caos no banco (Rule of Law, Winter Orb, Kynaios and Tiro, Possibility Storm, Threaten…): o pedaço 3 escreve.
+- T32 pedaços 2–6 feitos no ramo `t32-marcas` (43790fa4). Pesos das marcas ±0,5 (faixa do goad), escolhidos sem você; o banco de 30 do ramo (run 47338855511) decide se ficam. Possibility Storm/Grip of Chaos/Warp World só com `falta` (sem marca pelo dado).
