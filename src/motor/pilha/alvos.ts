@@ -36,7 +36,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
   if (typeof f === 'string') return false;
-  if (o.hab) return false;
+  if (o.hab || (a.umAlvo && !M.umAlvoSo(o))) return false;          // umAlvo: "spell with a single target" (Hydroelectric Specimen, 115.7)
   if (a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
   const ff = f.zona ? f : { ...f, zona: 'campo' };
   if (a.ouZona && o.zona === a.ouZona) return M.bate(e, o, { ...f, zona: a.ouZona }, ctx);   // "from the battlefield and/or … from graveyards" (Angel of Serenity)

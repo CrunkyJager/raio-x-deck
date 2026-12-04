@@ -8077,6 +8077,17 @@ caso('103.6a', "Leyline of the Guildpact na mão inicial: o jogador escolhe come
   igual(f.campo.filter(id => f.objs[id].n === 'Leyline of the Guildpact').length, 0, 'dizendo não, ficam na mão');
 });
 
+caso('103.6a', 'Gemstone Caverns: só quem NÃO é o primeiro começa com ela no campo, com marcador de sorte, e exila uma carta da mão', () => {
+  const e = novoJogo([{ cartas: Array(40).fill('Gemstone Caverns') }, { cartas: Array(40).fill('Gemstone Caverns') }], { semente: 3 });
+  M.avancar(e);
+  const quem: number[] = [];
+  while (e.perg && ['mulligan', 'fundo', 'comecaNoCampo', 'exilarMao'].includes(e.perg.tipo)) { if (e.perg.tipo === 'comecaNoCampo') quem.push(e.perg.j); M.responder(e, e.perg.tipo === 'mulligan' || e.perg.tipo === 'fundo' ? 0 : M.agenteBasico()(e, e.perg)); }
+  const p1 = e.turno.primeiro, p2 = 1 - p1, noCampo = e.campo.filter(id => e.objs[id].n === 'Gemstone Caverns');
+  ok(!quem.includes(p1) && quem.includes(p2), 'só o segundo jogador é perguntado');
+  ok(noCampo.length >= 1 && noCampo.every(id => e.objs[id].ctrl === p2 && e.objs[id].marc.sorte === 1), 'no campo do segundo, com 1 marcador de sorte');
+  igual([noCampo.length, e.jogs[p2].zonas.exilio.length, e.jogs[p2].zonas.mao.length], [4, 3, 0], 'mão de 7: 4 no campo e 3 exiladas (a 4ª entra com a mão já vazia)');
+});
+
 caso('119.4', "pagar vida no lugar da mana (118.9): a regra só pede vida ≥ pagamento; pagar ou não é do agente (Demon of Fate's Design)", () => {
   const cena2 = (vida: number, terras: string[]) => { const e = cena({ campo: [[0, "Demon of Fate's Design"], ...terras.map(t => [0, t])], mao: [[0, 'Dragon Tempest']] }); e.jogs[0].vida = vida; M.avancar(e); return e; };
   const conjs = (e: EstadoTeste) => (e.perg.ops as any[]).filter(o => o.a === 'conjurar');
@@ -10086,6 +10097,62 @@ caso('701.8', 'destruir grava o resultado (quantas foram destruídas): Fumigate 
   M.executar(g, { op: 'ficha', quem: 'voce', qtd: 2, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Soldier'] } }, ctxT(0), null);
   const c2 = ctxT(0); for (const f of M.carta('Blood Money').fx) M.executar(g, f, c2, null);
   igual(g.campo.filter(id => g.objs[id].ficha && (M.dadoDe(g, g.objs[id]).sub || []).includes('Treasure')).length, 2, 'Blood Money: 2 não-ficha');
+});
+caso('121.1', 'Sylvan Library: escolhe duas cartas da mão compradas NESTE turno; por carta, paga 4 de vida ou ela volta ao topo', () => {
+  const e = cena({ campo: [[0, 'Sylvan Library']], mao: [[0, 'Grizzly Bears']] });
+  const velha = e.objs[e.jogs[0].zonas.mao[0]], cand: string[][] = []; let pagos = 0;
+  M.comprar(e, 0, 1);   // a compra da etapa
+  const ask = (_j: number, t: string, ops: any[]) => {
+    if (t === 'escolherCarta') { cand.push(ops.map(o => e.objs[o.id].n)); return ops[0]; }
+    if (t === 'aMenosQuePagar') { pagos++; return pagos === 1 ? ops.find(o => o.a === 'pagar') : ops.find(o => o.a === 'naoPagar'); }
+    return ops[0];
+  };
+  for (const f of M.carta('Sylvan Library').gat[0].fx) M.executar(e, f, { voce: 0, este: e.campo[0], alvos: [], ilegal: {}, lki: {} }, ask);
+  ok(cand.every(c => !c.includes('Grizzly Bears')), 'a carta que já estava na mão não é escolhível');
+  igual([pagos, e.jogs[0].vida, e.jogs[0].zonas.mao.length, velha.zona], [2, 36, 3, 'mao'], 'uma paga (4 de vida), a outra volta: 4 compradas − 1');
+  const topo = e.jogs[0].zonas.grimorio[e.jogs[0].zonas.grimorio.length - 1];
+  ok(!e.jogs[0].zonas.mao.includes(topo) && e.objs[topo].zona === 'grimorio' && !M.compradaNoTurno(e, e.objs[topo]), 'a devolvida está no topo');
+});
+caso('701.40a', 'Reality Shift: exila a criatura e o controlador dela manifesta o topo (2/2 virada para baixo; ele pode olhar)', () => {
+  const e = cena({ campo: [[1, 'Hill Giant']] });
+  const h = objN(e, 1, 'Hill Giant'), topo = e.jogs[1].zonas.grimorio[e.jogs[1].zonas.grimorio.length - 1];
+  const ctx = { voce: 0, este: -1, alvos: [[{ o: h.id, ts: h.ts }]], ilegal: {}, lki: { alvos: [[M.lkiDe(e, h)]] } };
+  for (const f of M.carta('Reality Shift').fx) M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  const m = e.objs[topo];
+  igual([h.zona, m.zona, m.ctrl, m.faceBaixo, m.viradaComo, M.poder(e, m), M.resistencia(e, m), m.olham], ['exilio', 'campo', 1, true, 'manifestar', 2, 2, [1]]);
+});
+caso('702.28b', 'Dauthi Voidwalker: sombra (só bloqueia/é bloqueada por sombra); {T}, sacrifique: UMA exilada do oponente com marcador void para jogar de graça no turno', () => {
+  const e = cena({ campo: [[0, 'Dauthi Voidwalker'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const d = objN(e, 0, 'Dauthi Voidwalker'), b = objN(e, 1, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant');
+  igual([M.bloqueiaEste(e, b, d), M.bloqueiaEste(e, d, h)], [false, false]);
+  const x1 = e.por(1, 'Lightning Bolt', { zona: 'exilio' }), x2 = e.por(1, 'Llanowar Elves', { zona: 'exilio' }), x3 = e.por(1, 'Counterspell', { zona: 'exilio' });
+  x1.marc.void = 1; x2.marc.void = 1;
+  const vistas: string[] = [];
+  const ask = (_j: number, t: string, ops: any[]) => { if (t === 'um') { vistas.push(...ops.map(o => e.objs[o.id].n)); return ops.find(o => e.objs[o.id].n === 'Llanowar Elves'); } return ops[0]; };
+  for (const f of M.carta('Dauthi Voidwalker').atv[0].fx) M.executar(e, f, { voce: 0, este: d.id, alvos: [], ilegal: {}, lki: {} }, ask);
+  igual([vistas.sort(), (e.permJogar || []).map((p: any) => [e.objs[p.id].n, p.gratis, p.fim])], [['Lightning Bolt', 'Llanowar Elves'], [['Llanowar Elves', true, 'turno']]], 'só as com void; uma só, de graça até o fim do turno');
+  ok(x3.zona === 'exilio');
+});
+caso('707.9b', 'Saw in Half: metade do P/R da criatura COMO ESTAVA (com marcadores), não do impresso', () => {
+  const e = cena({ campo: [[0, 'Serra Angel']] });
+  const sa = objN(e, 0, 'Serra Angel'); M.porMarcadores(e, sa, '+1/+1', 3);   // 7/7
+  const ctx = ctxT(0, { alvos: [[{ o: sa.id, ts: sa.ts }]], lki: { alvos: [[M.lkiDe(e, sa)]] }, criadas: [] });
+  for (const f of M.carta('Saw in Half').fx) M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  const fichas = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+  igual([sa.zona, fichas.length, ...fichas.map(o => pr(e, o))], ['cemiterio', 2, [4, 4], [4, 4]], '7/7 → 4/4 (para cima); a impressa daria 2/3');
+});
+caso('115.7a', 'Hydroelectric Specimen: instantânea/feitiço com UM alvo só; o alvo passa a ser a Specimen (se for alvo legal para a mágica)', () => {
+  const e = cena({ campo: [[0, 'Hydroelectric Specimen'], [0, 'Grizzly Bears']], mao: [[1, 'Lightning Bolt'], [1, 'Lightning Bolt'], [1, 'Hill Giant']] });
+  const hs = objN(e, 0, 'Hydroelectric Specimen'), gb = objN(e, 0, 'Grizzly Bears');
+  const [b1, b2, hg] = e.jogs[1].zonas.mao.slice(); for (const id of [b1, b2, hg]) M.mover(e, id, 'pilha');
+  e.objs[b1].pil = { alvos: [[{ o: gb.id, ts: gb.ts }]], ctrl: 1, x: 0 };
+  e.objs[b2].pil = { alvos: [[{ o: gb.id, ts: gb.ts }], [{ jog: 0 }]], ctrl: 1, x: 0 };
+  e.objs[hg].pil = { alvos: [], ctrl: 1, x: 0 };
+  const A = M.carta('Hydroelectric Specimen').gat[0].alvos[0], v = (id: number) => M.alvoLegal(e, A, { o: id, ts: e.objs[id].ts }, { voce: 0, este: hs.id });
+  igual([v(b1), v(b2), v(hg)], [true, false, false], 'um alvo só; criatura na pilha não');
+  const ctx = { voce: 0, este: hs.id, alvos: [[{ o: b1, ts: e.objs[b1].ts }]], ilegal: {}, lki: {} };
+  for (const f of M.carta('Hydroelectric Specimen').gat[0].fx) M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual(e.objs[b1].pil.alvos, [[{ o: hs.id, ts: hs.ts }]]);
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

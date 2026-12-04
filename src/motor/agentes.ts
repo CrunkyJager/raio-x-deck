@@ -64,7 +64,7 @@ const basico = (e: Estado, p: Pergunta) => {
       if (p.ctx && p.ctx.op === 'subst' && p.ctx.para === 'grimorio') return terra(p.ctx.id) || !!M.loucuraDe(e, o(p.ctx.id)) ? 1 : 0;   // Leng: carta boa volta ao topo; terreno/loucura não
       return 0;
     }
-    case 'fundo': {
+    case 'fundo': case 'exilarMao': {   // exilarMao: Gemstone Caverns (a mais cara; terreno vale meio)
       let b = 0, bv = -1;
       p.ops.forEach((op, k) => { const v = terra(op.id) ? 0.5 : (M.dadoDe(e, o(op.id)).vm || 0); if (v > bv) { bv = v; b = k; } });
       return b;
@@ -165,7 +165,7 @@ const basico = (e: Estado, p: Pergunta) => {
     case 'modo': if (p.ctx && p.ctx.pontos) return melhorOp(p.ops, op => op.a === 'modo' ? p.ctx.pontos[op.m] ?? 1 : 0); return 0;   // {P}: o modo mais caro que ainda cabe (pronto quando não cabe nada)
     case 'parear': return melhorOp(p.ops, op => op.a !== 'parear' ? -1 : 100 + M.poder(e, o(op.id)));   // 702.95a: parear sempre (o par só dá), com a mais forte
     case 'cifrar': return melhorOp(p.ops, op => op.a !== 'cifrar' ? -1 : 100 + (M.temKw(e, o(op.id), 'voar') ? 10 : 0) + M.poder(e, o(op.id)));   // 702.99a: codifica na que mais passa (voa) e bate
-    case 'um': return melhorOp(p.ops, op => M.poder(e, o(op.id)));   // "a creature you control" sem alvo: a de mais poder
+    case 'um': return melhorOp(p.ops, op => M.valorUm(e, p, o(op.id)));   // fx/extra.ts   // "a creature you control" sem alvo: a de mais poder
     case 'buscar': case 'cavar': case 'destino': return p.ops.length > 1 && p.ops[0].a === 'nenhum' ? 1 : 0;
     case 'manter': {                  // a que fica: a de mais valor (não ficha, maior valor de mana)
       let b = 0, bv = -Infinity;

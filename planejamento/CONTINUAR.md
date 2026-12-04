@@ -2,11 +2,12 @@
 
 Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
-## 04/12 ~08h05 — main = v0.174.0
-- **v0.174.0 publicada:** T21 (IA padrão nos oponentes), T22 (feita pela T49) e T23 (opção 1: não piorar velocidade; IA em amostra de 20 no CI) FECHADAS. Base básico 10,5/36,0/17,5/36,0 t9,7 · IA 10,0/25,0/30,0/35,0 t10,8 · vel_ci 2,69.
-- **T24 liberada pelo Felipe (04/12 08h):** BONESINGER no ramo `t24-migracao` (aviso "T24 pedaço N").
-- **SPIRITSEER:** ramo `motor-faltas` — faltas por popularidade + 2 bugs da fumaça (Firebender Ascension; lote que não termina). Adiadas: Deflecting Palm, Forsaken Monument, Lion's Eye Diamond, Archway of Innovation, Return the Favor, Season of Gathering.
-- **Decidi sem você (revisar):** Mesa simulada segue no robô básico (com IA ~3× mais lenta).
+## 04/12 ~09h — main = v0.177.1
+- Feito hoje: v0.174 (T21/T22/T23), v0.175 T25 guia (aprovada), v0.176 T26 docs/+LICENSE+aviso de fã, v0.177 T27 parte 1 (catálogo src/analise/planos.ts; 34 decks idênticos), v0.177.1 banco de 30 consertado (quebrado desde 29/11).
+- **T27 parte 2 em teste:** ramo `t27-largo` (plano Ir largo, 15 dos 34 decks; foto da análise já atualizada). Banco de 30 no GitHub: main 47328206886 × t27-largo 47328211813. Não piorou → juntar como v0.178.0; depois o próximo plano do planos.md (#4 criaturas grandes).
+- **T24:** BONESINGER, ramo `t24-migracao` (pedaços 1–2 no GitHub; pedaço 3 apaga oponentes-edhrec.js). Juntar quando ele avisar.
+- **SPIRITSEER:** ramo `motor-faltas` (faltas por popularidade + 2 bugs da fumaça).
+- **Decidi sem você (revisar):** Mesa simulada segue no robô básico (com IA ~3× mais lenta). Felipe 04/12: não perguntar mais — escolher a recomendada e anotar aqui.
 - **Pendências do Felipe:** arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
 
 ## Como começar (qualquer PC)
