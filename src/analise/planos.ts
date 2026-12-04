@@ -90,6 +90,13 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence dando 10 marcadores de veneno`,
   },
   {
+    // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
+    k: 'combates', n: 'Combate extra', sinonimos: ['combate extra', 'extra combat', 'combates extras'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
+    quer: () => ['cartas de combate extra', 'desvirar as criaturas (para atacar de novo)', 'ímpeto'],
+    frase: nome => `${nome} vence atacando várias vezes no mesmo turno`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -107,7 +114,8 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'largo', 'grande', 'ataque'];
+export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
