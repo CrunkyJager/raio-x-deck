@@ -162,6 +162,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence ganhando valor a cada terreno que entra`,
   },
   {
+    // T27 parte 2 (planos.md #13): reusar terrenos do cemitério. Sinal: comandante joga/devolve terreno do cemitério,
+    // ou >= 3 peças disso no deck (Crucible of Worlds, Ramunap Excavator, Conduit of Worlds…).
+    k: 'terrcemit', n: 'Terrenos do cemitério', sinonimos: ['terrenos do cemitério', 'lands', 'lands matter'], edh: 'lands', tipo: 'plano',
+    detecta: ({ A, o }) => TERRCEMIT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TERRCEMIT_RX.test(c.o || '')).length >= 3,
+    quer: () => ['jogar terreno do cemitério (Crucible, Ramunap)', 'sacrificar terreno com valor (fetch, terreno que se sacrifica)', 'terreno extra por turno'],
+    frase: nome => `${nome} vence reusando os terrenos do cemitério`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -179,7 +187,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -190,6 +198,7 @@ export const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that muc
 export const VIDA_PAGA_RX = /Whenever you gain life|Whenever you gain \d+ or more life|for each 1 life you gained|equal to the (amount of )?life you('ve)? gained/i;
 export const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifelink\b|creatures you control have lifelink|Soul Warden|you gain life equal/i;
 export const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
+export const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
