@@ -33,7 +33,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'cemiterio', 'vida','manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
-    case 'voce': return o === 'devocao' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
+    case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
       if (o === 'excesso') return chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'oponentes');   // objetos (criatura/planeswalker) que levaram dano excedente (120.10)
@@ -62,7 +62,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
 // estática: só o que não depende de evento/alvo/efeito anterior (é o CONTA_EST + PROP_EST de antes)
 function estOk(c: Contagem) {
   if (temF(c)) return true;
-  if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
+  if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'reserva', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
   if (c.de === 'turno') return ['magias', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
   if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta';   // manaGasta: a gasta para conjurar este (Mockingbird)
   if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum';   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
@@ -123,7 +123,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'grimorio') return J.zonas.grimorio.length;
       if (o === 'vida') return J.vida;
       if (o === 'vidaInicial') return J.vidaInicial ?? 40;   // 103.4: a vida com que começou (Angel of Destiny)
-      if (o === 'devocao') return M.devocao(e, ctx.voce, c.cores);
+      if (o === 'devocao' || o === 'reserva') return o === 'reserva' ? M.naReserva(J, c.cores) : M.devocao(e, ctx.voce, c.cores);   // Omnath
       if (o === 'tentacoes' || o === 'turnos') return o === 'turnos' ? J.turnos || 0 : (J.anel && J.anel.n) || 0;
       if (o === 'cores') return coresN(J.ci);   // "the number of colors in your commanders' color identity" (903.4)   // "the Ring has tempted you N or more times this game" (701.54d)
       return c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0;   // "for each experience counter you have" (122.1)

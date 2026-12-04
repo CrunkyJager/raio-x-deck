@@ -10331,6 +10331,20 @@ caso('120.10', 'Ram Through: com atropelar, o dano além do letal vai para o con
   };
   igual([rt('Colossal Dreadmaw'), rt('Hill Giant')], [[36, 2], [40, 3]]);
 });
+// ---- motor-faltas lote 28 (pedido do Felipe) ----
+caso('106.4', 'Omnath, Locus of Mana: a mana verde fica na reserva entre etapas e fases (a vermelha sai) e ele ganha +1/+1 por G; some quando ele sai', () => {
+  const e = combate([[0, 'Omnath, Locus of Mana'], [0, 'Forest'], [0, 'Forest']]);
+  const O = objN(e, 0, 'Omnath, Locus of Mana'); O.doente = false;
+  for (const n of ['Forest', 'Forest']) { const f = e.objs[e.campo.find(id => e.objs[id].n === n && !e.objs[id].virada)!]; M.ativarMana(e, 0, f.id, 0); }
+  e.jogs[0].reserva.R += 1;
+  const antes = [M.poder(e, O), M.resistencia(e, O)];
+  ate(e, 'atacar');
+  const noCombate = [e.turno.passo, e.jogs[0].reserva.G, e.jogs[0].reserva.R, M.poder(e, O)];
+  atacaCom(e, O); fecha(e, 'atacar'); ateFimCombate(e);
+  igual([antes, noCombate, e.jogs[1].vida], [[3, 3], ['atacantes', 2, 0, 3], 37], 'principal 1: 2 G guardados → 3/3; bate 3');
+  M.mover(e, O.id, 'cemiterio'); M.esvaziarReservas(e);
+  igual(e.jogs[0].reserva.G, 0, 'sem o Omnath a verde esvazia');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

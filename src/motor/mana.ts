@@ -211,7 +211,7 @@ M.esvaziarReservas = (e: Estado) => {
     const C = J.ficaC && J.ficaC.t === e.turno.n && ['inicioCombate', 'atacantes', 'bloqueadores', 'dano'].includes(e.turno.passo) ? J.ficaC : null;
     if (F || C) for (const c of TIPOS) { const f = F ? F.m[c] : 0; r[c] = Math.min(J.reserva[c], f + (C ? C.m[c] : 0)); if (F) F.m[c] = Math.min(f, r[c]); if (C) C.m[c] = r[c] - (F ? F.m[c] : 0); }
     if (!C) J.ficaC = null;
-    J.reserva = r; J.marcada = null; J.restrita = (J.restrita || []).filter((x: ManaRestrita) => x.fica === e.turno.n && e.turno.passo !== 'limpeza');   // restrita com ficaNoTurno (Klauth)
+    J.reserva = M.manaQueFica(e, J, r); J.marcada = null; J.restrita = (J.restrita || []).filter((x: ManaRestrita) => x.fica === e.turno.n && e.turno.passo !== 'limpeza');   // restrita com ficaNoTurno (Klauth)
   }
 };
 

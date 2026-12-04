@@ -1886,7 +1886,8 @@ export interface RxEst {
     | 'pularCompra'
     | 'soComoFeitico'
     | 'maxCompras'
-    | 'maxBloqueadores';
+    | 'maxBloqueadores'
+    | 'manaFica';
   afeta?: RxFiltro | RxJogador | ('este' | 'equipada');
   p?: RxQtd;
   r?: RxQtd;
@@ -1993,7 +1994,7 @@ export interface RxEst {
    */
   sub?: string[];
   /**
-   * continuo: o objeto passa a ter SÓ estas cores (Nim Deathmantle 'B'; Leyline of the Guildpact 'WUBRG')
+   * continuo: o objeto passa a ter SÓ estas cores (Nim Deathmantle 'B'; Leyline of the Guildpact 'WUBRG'); manaFica (afeta 'voce'): a mana destas cores não esvazia da sua reserva entre etapas e fases (Omnath, Locus of Mana, 106.4)
    */
   cores?: string;
   /**
@@ -2288,7 +2289,8 @@ export interface RxContagem {
     | 'alvos'
     | 'tipoEmComum'
     | 'cartasAoCemiterio'
-    | 'vmMagias';
+    | 'vmMagias'
+    | 'reserva';
   /**
    * só os que batem — turno/entraram (Éowyn, Shieldmaiden: outro Humano seu); turno/sacrificadas ("if you sacrificed a Food this turn": {sub:['Food']}); lembradas: só as lembradas que batem ("if you discarded a nonland card": Ledger Shredder)
    */
