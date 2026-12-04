@@ -16,6 +16,8 @@
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
+// dificuldade (04/12): RAIOX_NIVEL=facil|medio|dificil mede esse nível no lugar da 'ia' (padrão 'ia' = Difícil)
+const NIVEL = process.env.RAIOX_NIVEL || 'ia';
 const [modo = 'tudo', nArg = '50', sArg = '7', iArg = '0', arq = ''] = process.argv.slice(2);
 const N = +nArg, seed = +sArg, inicio = +iArg;
 // soma dos pedaços: lê as linhas do arquivo e mostra o R1 como se fosse uma rodada só
@@ -50,7 +52,7 @@ try {
   const ms = { basico: [0, 0], ia: [0, 0] }; let erros = 0;
   // uma partida: o vencedor (-1 = ninguém/erro); conta o tempo no agente de quem tem a IA (ou básico, se ninguém tem)
   const jogar = (Ds, s, agentes) => {
-    const t0 = performance.now(), qual = agentes.includes('ia') ? 'ia' : 'basico';
+    const t0 = performance.now(), qual = agentes.includes(NIVEL) ? 'ia' : 'basico';
     try { const r = rodarArena(JSON.parse(JSON.stringify(Ds)), s, { T: 20, leve: true, agentes }); return r.venc; }
     catch (e) { erros++; if (erros < 3) console.log(String(e.stack || e).slice(0, 800)); return -1; }
     finally { ms[qual][0] += performance.now() - t0; ms[qual][1]++; }
@@ -59,7 +61,7 @@ try {
   // uma partida só (para achar a que trava): ia-regua.mjs uma <d: -1 = todos no básico, 0–3 = deck com a IA> <semente> <g>
   if (modo === 'uma') {
     const d = N, g = inicio, t1 = Date.now();
-    const v = jogar(decks, seed * 1000 + g, decks.map((_, j) => (j === d ? 'ia' : 'basico')));
+    const v = jogar(decks, seed * 1000 + g, decks.map((_, j) => (j === d ? NIVEL : 'basico')));
     console.log(`uma: semente ${seed}·${g}, IA no deck ${d < 0 ? '(nenhum)' : nomes[d]} → vencedor ${v} em ${((Date.now() - t1) / 1000).toFixed(1)} s, erros ${erros}`);
   }
   if (modo === 'cabeca' || modo === 'tudo') {
@@ -71,7 +73,7 @@ try {
       if (feitas.has(g)) continue;
       const e0 = erros, b0 = ms.basico[0], i0 = ms.ia[0];
       base.push(jogar(decks, seed * 1000 + g, decks.map(() => 'basico')));
-      decks.forEach((_, d) => jogo[d].push(jogar(decks, seed * 1000 + g, decks.map((_, j) => (j === d ? 'ia' : 'basico')))));
+      decks.forEach((_, d) => jogo[d].push(jogar(decks, seed * 1000 + g, decks.map((_, j) => (j === d ? NIVEL : 'basico')))));
       if (arq) fs.appendFileSync(arq, JSON.stringify({ s: seed, g, nomes, base: base.at(-1), ia: jogo.map(v => v.at(-1)), erros: erros - e0, ms: { basico: Math.round(ms.basico[0] - b0), ia: Math.round(ms.ia[0] - i0) } }) + '\n');
     }
     if (!base.length) { console.log('nada a fazer: todas as sementes já estão no arquivo'); process.exit(0); }
@@ -94,7 +96,7 @@ try {
     console.log(`R2 espelho (N=${N}, semente ${seed}): IA num lugar que roda; sem ganho = 25%`);
     decks.forEach((D, d) => {
       const Ds = decks.map(() => D), v = [];
-      for (let g = 0; g < N; g++) { const k = g % Ds.length; v.push(+(jogar(Ds, seed * 1000 + g, Ds.map((_, j) => (j === k ? 'ia' : 'basico'))) === k)); }
+      for (let g = 0; g < N; g++) { const k = g % Ds.length; v.push(+(jogar(Ds, seed * 1000 + g, Ds.map((_, j) => (j === k ? NIVEL : 'basico'))) === k)); }
       const { m, ep } = mediaEp(v);
       console.log(`  ${nomes[d].padEnd(14)} IA vence ${pct(m).padStart(5)}% ± ${pct(ep)}`);
     });

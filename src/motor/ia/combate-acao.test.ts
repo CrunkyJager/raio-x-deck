@@ -74,3 +74,20 @@ describe('ia-combate pedaço 4: reserva de mana para a resposta', () => {
     expect(ia.desviradas).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('dificuldade da Mesa (04/12)', () => {
+  it('Fácil/Médio/Difícil existem; o Fácil às vezes deixa de jogar o que o básico jogaria', () => {
+    for (const n of ['facil', 'medio', 'dificil']) expect(typeof M.agenteDe(n)).toBe('function');
+    const campo: [number, string][] = [[0, 'Grizzly Bears'], [0, 'Forest'], [0, 'Forest']];
+    let perdeu = 0;
+    for (let s = 0; s < 12; s++) {   // a semente da partida muda o sorteio do Fácil
+      const e = mesa(campo, [[0, 'Grizzly Bears']]); e.rng = (s + 1) * 7919;
+      const f = M.agenteDe('facil'), b = M.agenteBasico();
+      M.avancar(e);
+      const p = e.perg!; if (p.tipo !== 'acao') continue;
+      if ((p.ops[b(e, p)] as any).a === 'conjurar' && (p.ops[f(e, p)] as any).a === 'passar') perdeu++;
+    }
+    expect(perdeu).toBeGreaterThan(0);
+    expect(perdeu).toBeLessThan(12);
+  });
+});
