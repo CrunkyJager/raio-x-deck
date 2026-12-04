@@ -151,3 +151,7 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Oponentes próprios (`oponentes.js`): popularidade do Scryfall só desempata nota igual; só cartas do banco próprio; bracket 2, até US$ 10.
 - `exemplos.js` (4 decks médios do EDHREC, régua dos testes) ficou: trocar muda toda a base → pendência à parte.
 - Banco de 30 não rodado: a Mesa padrão não usa os 30 extras, igual por construção.
+
+## Decidi sem você (revisar) — T32, BONESINGER 04/12
+- Marcas da T32 (goad, troca de controle, aleatório, simétrico, trava) são **derivadas** do dado do banco próprio em `src/analise/banco.ts`, não etiqueta escrita à mão por carta nem Forge (o roadmap ainda cita converte.py). Plano: `planejamento/t32-plano.md`.
+- Faltam ~32 cartas-chave de stax/group hug/caos no banco (Rule of Law, Winter Orb, Kynaios and Tiro, Possibility Storm, Threaten…): o pedaço 3 escreve.
