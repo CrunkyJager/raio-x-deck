@@ -10030,6 +10030,13 @@ caso('401.4', 'Halimar Depths: olha as 3 do topo e devolve na ordem que quiser (
   M.executar(e, M.carta('Embercleave').gat[0].fx[0], { ...ctxT(0, { este: ec.id }), alvos: [[{ o: b.id, ts: b.ts }]] }, () => ({ a: 'nao' }));
   igual(M.anexadoA(e, ec)?.id, b.id, 'Embercleave presa ao Urso');
 });
+caso('505.1', 'Carpet of Flowers: dispara no começo de CADA fase principal sua (passo cadaPrincipal), não em outra fase nem no turno do oponente', () => {
+  const conta = (passo: string, ativo: number) => { const e = cena({ campo: [[0, 'Carpet of Flowers'], [1, 'Island']] }); e.pend = []; M.evento(e, { ev: 'fase', passo, ativo }); return e.pend.filter((p: any) => p.n === 'Carpet of Flowers').length; };
+  igual([conta('principal1', 0), conta('principal2', 0), conta('final', 0), conta('principal1', 1)], [1, 1, 0, 0]);
+  const e = cena({ campo: [[0, 'Carpet of Flowers'], [1, 'Island']] }); e.pend = [];
+  for (const passo of ['principal1', 'principal2']) M.evento(e, { ev: 'fase', passo, ativo: 0 });
+  igual(e.pend.length, 1, 'uma vez por turno (aproximação de "if you haven\'t added mana with this ability this turn")');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -2705,7 +2705,8 @@
       "principal1",
       "principal2",
       "fimCombate",
-      "proximaPrincipal"
+      "proximaPrincipal",
+      "cadaPrincipal"
      ],
      "description": "ev fase (proximaPrincipal: \"at the beginning of your next main phase\", a 1ª ou 2ª principal que vier, Mana Drain)"
     },

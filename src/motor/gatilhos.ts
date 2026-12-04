@@ -88,7 +88,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'ativa': return ev.ev === 'ativa' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);   // 602.2 (habilidade que não é de mana)
     case 'portador': return ev.ev === 'portador' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
     case 'nivel': return ev.ev === 'nivel' && ev.id === F.id && ev.ts === F.ts && ev.n === g.n;   // CR 716.2b: "quando esta Classe vira nível N"
-    case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || (g.passo === 'proximaPrincipal' && /^principal/.test(ev.passo))) && relJog(g.deQuem || 'voce', ev.ativo, F.ctrl);
+    case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || ((g.passo === 'proximaPrincipal' || g.passo === 'cadaPrincipal') && /^principal/.test(ev.passo))) && relJog(g.deQuem || 'voce', ev.ativo, F.ctrl);
     case 'compra': return ev.ev === 'compra' && (!g.quem || relJog(g.quem.ctrl || 'qualquer', ev.j, F.ctrl)) && (!g.jog || relJog(g.jog, ev.j, F.ctrl));
     case 'descarta': return g.grupo                    // CR 701.9: uma vez por carta, ou uma vez pelo lote ("one or more")
       ? ev.ev === 'descartaGrupo' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.quem || ev.ids.some((id: number) => bate(e, e.objs[id], g.quem, ctx)))
