@@ -110,6 +110,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence atrasando os oponentes e batendo com criaturas baratas e evasivas`,
   },
   {
+    // T27 parte 2 (planos.md #8): pôr coisa enorme em jogo sem pagar. Sinal: o comandante põe da mão no campo
+    // (Kaalia, Ilharg; cascata no comandante não conta: The First Sliver é ir largo) ou >= 4 peças de trapaça (Sneak Attack, Elvish Piper, Quicksilver Amulet, cascata/descobrir).
+    k: 'trapaca', n: 'Trapaça de custo (cheat)', sinonimos: ['trapaça', 'cheat', 'trapaca'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => TRAPACA_RX.test(o.replace(/\bCascade\b|\bDiscover \d/gi, '')) || A.uniq.filter(c => !A.cmds.includes(c) && TRAPACA_RX.test(c.o || '')).length >= 4,
+    quer: () => ['peças que põem a criatura da mão no campo sem pagar (Sneak Attack, Elvish Piper)', 'alvos enormes (7+ manas) que valem a trapaça', 'proteção para a peça de trapaça'],
+    frase: nome => `${nome} vence pondo criaturas enormes em jogo sem pagar o custo`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -127,10 +135,11 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
+export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
