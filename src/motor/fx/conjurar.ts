@@ -294,7 +294,7 @@ Object.assign(H, {
   escolher: {                                                       // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
     campos: ['o'],
     qtd: q => q === undefined,
-    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || (f.o === 'numero' && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && f.o === 'tipoCriatura' && dentroCada > 0)),
+    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || (f.o === 'numero' && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ops;
       if (f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
@@ -305,7 +305,7 @@ Object.assign(H, {
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
       const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
-      ctx.escolha = f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : { tipo: r.v }) };
+      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
   },

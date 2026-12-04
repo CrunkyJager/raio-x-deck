@@ -9,3 +9,4 @@ import './estado/habilidades';
 import './estado/filtros';
 import './estado/base';
 import './estado/auras';
+import './estado/leituras';

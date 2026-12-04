@@ -52,7 +52,7 @@ Object.assign(H, {
   },
   fasear: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) M.fasearFora(e, o.id); } },   // CR 702.26
   // semRegenerar ("can't be regenerated", 701.15c: Terminate, Putrefy): o escudo de regeneração não vale
-  destruir: { campos: ['semRegenerar'], fx(e, f, ctx) { M.destruirGuardando(e, objsDe(e, f, ctx), !!f.semRegenerar, ctx); } },   // 701.8 (auras.ts)
+  destruir: { campos: ['semRegenerar', 'semFichas'], fx(e, f, ctx) { M.destruirGuardando(e, objsDe(e, f, ctx), !!f.semRegenerar, ctx, f.semFichas); } },
   regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a
   // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
   // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
@@ -68,7 +68,7 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA'],   // anexarA: Aura posta no campo presa a quem bate (303.4f; Storm Herald)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q),
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
@@ -84,7 +84,7 @@ Object.assign(H, {
         const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
-        else ids = escolherN(ask, j, 'escolherCarta', cand, nq, { podeMenos: ateOk(f.qtd), ctx: { op: 'mover', para: f.para } });
+        else ids = M.escolherMover(e, ask, j, cand, nq, f) as number[];   // estado/leituras.ts
       }
       if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
@@ -157,7 +157,7 @@ Object.assign(H, {
     qtd: q => qtdOk(q) || q === 'tudo' || (ateOk(q) && q.ate !== 'X'),
     // exceto: "sacrifica todas menos N" (Promise of Loyalty, Archfiend) ou "escolhe uma de cada tipo e sacrifica o resto"
     // (porTipo: Ajani; cada escolhida vale para um tipo só). Quem sacrifica escolhe as que ficam (o agente: as de menos valor vão).
-    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && Number.isInteger(f.exceto.qtd) && f.qtd === undefined
+    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra', 'poderMax'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && (Number.isInteger(f.exceto.qtd) !== Number.isInteger(f.exceto.poderMax)) && f.qtd === undefined
       && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every((t: unknown) => typeof t === 'string')))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const esc: any[] = [];
@@ -177,8 +177,8 @@ Object.assign(H, {
           esc.push(...cand.filter(id => !fica.has(id))); ficam.push(...fica);
           continue;
         }
-        if (f.exceto) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
-        if (f.qtd === 'tudo') { esc.push(...cand); continue; }
+        if (f.exceto && f.exceto.poderMax === undefined) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
+        if (f.qtd === 'tudo' || f.exceto) { const r = M.ficamPorPoder(e, j, cand, f.exceto, ask); esc.push(...r.sai); ficam.push(...r.fica); continue; }
         esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.min(qtdDe(e, f.qtd, ctx), cand.length), { podeMenos: ateOk(f.qtd) }));
       }
       // marcaFicam/votoContra (Promise of Loyalty): o marcador vai antes do sacrifício (é a mesma ação, mas a ordem não muda nada);

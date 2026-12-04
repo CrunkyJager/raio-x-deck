@@ -19,6 +19,7 @@ import './fx/copia';
 import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';
+import './fx/topo';
 import './turno';
 import './combate';
 import './gatilhos';

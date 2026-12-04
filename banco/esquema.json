@@ -537,11 +537,12 @@
       {
        "enum": [
         "oponente",
-        "maisVida"
+        "maisVida",
+        "ouBloqueando"
        ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne)"
+     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
     },
     "equipada": {
      "type": "boolean",
@@ -789,6 +790,30 @@
     "combateCom": {
      "$ref": "#/$defs/filtro",
      "description": "bloqueando ou bloqueada por uma criatura que bate neste filtro (Sting: \"as long as it's blocking or blocked by a Goblin or Orc\")"
+    },
+    "foraDaCorEscolhida": {
+     "const": true,
+     "description": "nem incolor nem só da cor que o CONTROLADOR escolheu (escolher o cor quem cadaAtual no repetirCada; Selective Obliteration)"
+    },
+    "nCores": {
+     "oneOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "min": {
+         "type": "integer"
+        },
+        "max": {
+         "type": "integer"
+        }
+       },
+       "additionalProperties": false
+      }
+     ],
+     "description": "quantas cores tem: número exato (1 = monocolorida: Emergent Ultimatum) ou {min, max} ({min: 2} = multicolorida: Null Elemental Blast, Stonecoil)"
     }
    }
   },
@@ -959,6 +984,14 @@
     "exceto": {
      "const": "equipada",
      "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
+    },
+    "umAlvo": {
+     "const": true,
+     "description": "magicaOuHab: só mágica/habilidade com um alvo só (\"with a single target\": Redirect Lightning, Bolt Bend; 115.7)"
+    },
+    "vmDiferentes": {
+     "const": true,
+     "description": "\"that each have a different mana value\" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente"
     }
    }
   },
@@ -1345,7 +1378,10 @@
       "vidaVira",
       "semDanoCombate",
       "copiarHabilidade",
-      "parear"
+      "parear",
+      "exilarTopoAte",
+      "oponenteDevolve",
+      "reordenarTopo"
      ],
      "description": "fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties)"
     },
@@ -1845,9 +1881,6 @@
     "exceto": {
      "type": "object",
      "additionalProperties": false,
-     "required": [
-      "qtd"
-     ],
      "properties": {
       "qtd": {
        "type": "integer"
@@ -1866,6 +1899,10 @@
       "votoContra": {
        "type": "boolean",
        "description": "as que ficam não podem atacar você (quem resolve) nem seus planeswalkers enquanto tiverem o marcador de marcaFicam (Promise of Loyalty)"
+      },
+      "poderMax": {
+       "type": "integer",
+       "description": "no lugar de qtd: ficam as que o jogador escolher com PODER TOTAL até N (Slaughter the Strong)"
       }
      },
      "description": "op sacrificar: cada jogador escolhe N que ficam e sacrifica o resto do filtro (Archfiend of Depravity, Ajani Nacatl Pariah, Promise of Loyalty)"
@@ -2030,6 +2067,18 @@
     "marcExtra": {
      "type": "boolean",
      "description": "entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)"
+    },
+    "vm": {
+     "type": "integer",
+     "description": "exilarTopoAte: exila do topo até a soma de valor de mana chegar a vm (Dream Harvest)"
+    },
+    "vmTotal": {
+     "type": "integer",
+     "description": "mover sem alvo: as escolhidas somam VM até N (Lively Dirge)"
+    },
+    "semFichas": {
+     "type": "boolean",
+     "description": "destruir: o resultado conta só as não-ficha (\"for each nontoken creature destroyed this way\", Blood Money)"
     }
    },
    "additionalProperties": false,
@@ -2480,9 +2529,10 @@
       "soulbond",
       "tramar",
       "corridaLivre",
-      "unir"
+      "unir",
+      "medo"
      ],
-     "description": "replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual)."
+     "description": "replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas"
     },
     "custo": {
      "$ref": "#/$defs/mana"
@@ -2679,7 +2729,8 @@
       "principal1",
       "principal2",
       "fimCombate",
-      "proximaPrincipal"
+      "proximaPrincipal",
+      "cadaPrincipal"
      ],
      "description": "ev fase (proximaPrincipal: \"at the beginning of your next main phase\", a 1ª ou 2ª principal que vier, Mana Drain)"
     },
@@ -2819,6 +2870,13 @@
     "porAtivada": {
      "type": "boolean",
      "description": "ev alvoDe: só quando o que mira é uma habilidade ATIVADA (\"becomes the target of an activated ability\", Professor Hojo)"
+    },
+    "paraZona": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/zona"
+     },
+     "description": "ev sai: só quando vai para uma destas zonas (Kaya's Ghostform: \"is put into exile\"; o 'dies' fica no ev morre)"
     }
    }
   },
@@ -2881,7 +2939,9 @@
       "vangloriarDuas",
       "ativaComoPressa",
       "revelaTopo",
-      "naoDesvira"
+      "naoDesvira",
+      "pularCompra",
+      "soComoFeitico"
      ],
      "description": "oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | bloqueadaPorUmSo (afeta 'este' ou 'equipada'): não pode ser bloqueada por mais de uma criatura (509.1b; Alpha Authority) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | vangloriarDuas (afeta voce): suas criaturas vangloriam duas vezes em cada turno seu (Birgi, 702.142a); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) · ativaComoPressa: as criaturas de afeta (filtro) ativam habilidades com {T}/{Q} como se tivessem pressa (Thousand-Year Elixir); atacar não · revelaTopo: \"play with the top card of your library revealed\" (todos veem o topo do grimório do controlador: Conspicuous Snoop) · naoDesvira (afeta 'este'): não desvira na etapa de desvirar do controlador (502.3, Grim Monolith)"
     },
@@ -3265,6 +3325,10 @@
     "depois": {
      "$ref": "#/$defs/fxs",
      "description": "dano com muda.prevenir: efeitos da própria substituição depois de prevenir; conta resultado = o dano prevenido (Bloatfly Swarm)"
+    },
+    "porFicha": {
+     "const": true,
+     "description": "ev ficha com muda.maisFicha: uma a mais POR ficha criada (\"plus that many 1/1 Squirrels\", Chatterfang)"
     }
    }
   },
@@ -3521,7 +3585,8 @@
       "aoCemiterio",
       "alvos",
       "tipoEmComum",
-      "cartasAoCemiterio"
+      "cartasAoCemiterio",
+      "vmMagias"
      ],
      "description": "o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: \"put that many +1/+1 counters\"); marcadores (de custo): os tirados no custo \"remove one or more\" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity)"
     },

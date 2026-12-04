@@ -171,7 +171,7 @@ const ativBloq0 = (e: Estado, o: Obj, ids: number[]) => {
   }
   return false;
 };
-M.antimagiaJog = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'protecaoJogador' && (s.kw || []).some((k: PalavraChave) => k.k === 'antimagia'));
+M.antimagiaJog = (e: Estado, j: number, F?: Obj) => estJog(e, j, s => s.modo === 'protecaoJogador' && (s.kw || []).some((k: any) => M.antimagiaVale(e, k, F)));
 
 // Mover de zona. CR 400.7: vira objeto novo — o id fica (é a carta física, a designação de comandante vai junto,
 // CR 903.3), mas timestamp novo e o estado do campo zera. Ficha fora do campo deixa de existir (CR 704.5d, nas ABE).

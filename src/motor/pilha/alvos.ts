@@ -5,7 +5,7 @@ const ehMagica = (o: Obj) => o.zona === 'pilha' && !o.hab;
 const vivo = (e: Estado, j: number) => !e.jogs[j].saiu;
 
 const TIPOS_ALVO_OBJ = ['Creature', 'Planeswalker', 'Battle'];
-const alcancavel = (e: Estado, o: Obj, voce: number) => !(M.temKw(e, o, 'manto') || (M.temKw(e, o, 'antimagia') && o.ctrl !== voce));
+const alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => M.alcancavel(e, o, voce, F);   // manto e antimagia (de cor): estado/leituras.ts
 function habBate(e: Estado, o: Obj, h: Alvo, ctx: Ctx) {
   const ctl = o.pil ? o.pil.ctrl ?? o.ctrl : o.ctrl;
   if (h.ctrl === 'voce' && ctl !== ctx.voce) return false;
@@ -21,7 +21,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (esc.jog !== undefined) {
     if (!vivo(e, esc.jog)) return false;
     if (M.protegeJog(e, esc.jog, e.objs[ctx.este])) return false;                    // 702.16b: proteção contra tudo, não é alvo
-    if (esc.jog !== voce && M.antimagiaJog(e, esc.jog)) return false;   // 702.11c: jogador com antimagia
+    if (esc.jog !== voce && M.antimagiaJog(e, esc.jog, e.objs[ctx.este])) return false;   // 702.11c: jogador com antimagia
     if (f === 'qualquerAlvo' || f === 'jogador' || a.jog === 'jogador') return true;
     if (f === 'oponente' || a.jog === 'oponente') return esc.jog !== voce;
     return false;
@@ -30,9 +30,9 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (!o || o.ts !== esc.ts) return false;                         // mudou de zona: não é mais o mesmo objeto
   if (f === 'magica') return ehMagica(o);
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
-  if (f === 'magicaOuHab') return o.zona === 'pilha';               // "target spell or ability" (Deflecting Swat)
+  if (f === 'magicaOuHab') return o.zona === 'pilha' && (!a.umAlvo || M.umAlvoSo(o));   // Deflecting Swat; umAlvo: "with a single target" (Bolt Bend)
   if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
-  if (o.zona === 'campo' && !alcancavel(e, o, voce)) return false;
+  if (o.zona === 'campo' && !alcancavel(e, o, voce, e.objs[ctx.este])) return false;
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
   if (typeof f === 'string') return false;

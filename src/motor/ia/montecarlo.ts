@@ -14,6 +14,11 @@ export const AMOSTRAS = 2, PERTO = 0.02, MAX_MC_TURNO = 1, MAX_PASSOS_MC = 1500;
  *  2430 goblins) faziam cada olhada custar segundos e, nos clones, estourar a memória (sementes 7·193 e 7·338 do R1).
  *  Por tamanho e não por relógio: a mesma partida dá sempre a mesma escolha em qualquer máquina */
 export const CAMPO_IA = 200, CAMPO_SIM = 400;
+/** mesa maior que CAMPO_TETO na partida = o lugar com a IA não age mais por conta própria (passa a prioridade; combate
+ *  e o resto seguem no básico). Krenko com Thornbite Staff (semente 5·158 da base): 13 goblins morrem, 13 desviradas,
+ *  13 ativações em resposta e a mesa dobra 13 vezes (160 → 532 mil fichas, memória estourada). A partida já está
+ *  decidida bem antes disso; o básico (a base antiga) não muda */
+export const CAMPO_TETO = 2000;
 /** custo mínimo (valor de mana) da carta conjurada para a decisão contar como grande. Era 3; com o passo à frente
  *  indo até o fim do turno (T21 ramp), R1 N=20 deu o mesmo Δ sem o Monte Carlo e ×2,9 em vez de ×3,5: ficou 5 */
 export const VM_GRANDE = 5;

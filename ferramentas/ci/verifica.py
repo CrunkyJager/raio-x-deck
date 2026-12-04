@@ -8,8 +8,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 base = json.load(open(os.path.join(RAIZ, 'ferramentas/ci/base.json'), encoding='utf-8'))
 linhas, falhas, avisos = ['## Raio-X — testes', '', '| teste | agora | base | |', '|---|---|---|---|'], [], []
 
-def roda(cmd):
-    r = subprocess.run(cmd, cwd=RAIZ, capture_output=True, text=True)
+def roda(cmd, env=None):
+    r = subprocess.run(cmd, cwd=RAIZ, capture_output=True, text=True, env={**os.environ, **(env or {})})
     return r.returncode, r.stdout + r.stderr
 
 # 1) conversor do Forge: gabarito de cartas 100%
@@ -23,7 +23,9 @@ else:
     if not ok: falhas.append('testa.py abaixo de 100%:\n' + out[-1500:])
 
 # 2) partida no motor (sementes fixas → resultado repetível)
-rc, out = roda(['node', 'ferramentas/partida.mjs', 'Stangg', '200', '5'])   # T49: motor novo (o velho saiu)
+# T23 (Felipe 04/12, opção 1): a base do CI é o robô básico (200 partidas, rápido); a IA (padrão na Mesa desde a T21
+# pedaço 6, ~3× mais lenta) roda numa amostra de 20 partidas mais abaixo.
+rc, out = roda(['node', 'ferramentas/partida.mjs', 'Stangg', '200', '5'], {'RAIOX_AGENTE': 'basico'})
 ult = [l for l in out.splitlines() if 'turno médio' in l]
 if rc or not ult:
     falhas.append('partida.mjs não rodou:\n' + out[-1500:]); linhas.append('| partida | falhou | | ✘ |')
@@ -37,12 +39,29 @@ else:
         if dif: avisos.append(f'partida {k}: {a} (base {b})')
     linhas.append(f"| partida erros | {err} | 0 | {'✔' if err == 0 else '✘'} |")
     if err: falhas.append(f'partida.mjs com {err} erros:\n' + out[-1500:])
-    # T23: velocidade (partidas de 4 por segundo, 1 núcleo, modo leve). Meta do roadmap ≥ 10/s; por enquanto só avisa.
+    # T23 (Felipe 04/12): meta de velocidade = NÃO PIORAR. No GitHub (CI=true) avisa se cair mais de 20% da base
+    # vel_ci; fora dele (PC carregado com adeptos) só mostra.
     ms = re.search(r'(\d+) ms', l)
     if ms:
-        vel = 200 / (int(ms.group(1)) / 1000)
-        linhas.append(f"| partidas/s (1 núcleo) | {vel:.2f} | meta 10 | {'✔' if vel >= 10 else '⚠'} |")
-        if vel < 10: avisos.append(f'velocidade {vel:.2f} partidas/s (meta T23: 10)')
+        vel, vb = 200 / (int(ms.group(1)) / 1000), base.get('vel_ci', 0)
+        pior = bool(os.environ.get('CI')) and vb and vel < 0.8 * vb
+        linhas.append(f"| partidas/s (básico, 1 núcleo) | {vel:.2f} | {vb} no CI | {'⚠' if pior else '✔'} |")
+        if pior: avisos.append(f'velocidade {vel:.2f} partidas/s: caiu mais de 20% da base do CI ({vb})')
+
+# 2a) IA (T21 pedaço 6): amostra de 20 partidas; erro trava, % diferente da base só avisa
+rc, out = roda(['node', 'ferramentas/partida.mjs', 'Stangg', '20', '5'])
+ult = [l for l in out.splitlines() if 'turno médio' in l]
+if rc or not ult:
+    falhas.append('partida.mjs (IA) não rodou:\n' + out[-1500:]); linhas.append('| partida IA | falhou | | ✘ |')
+else:
+    l = ult[-1]; err = int(re.search(r'erros (\d+)', l).group(1))
+    agora = {k.strip(' |'): float(v) for k, v in re.findall(r'([A-Za-zÀ-ú ]+?): ([\d.]+)%', l)}
+    for k, b in base.get('partida_ia', {}).items():
+        a = agora.get(k); dif = a is None or abs(a - b) > 1e-9
+        linhas.append(f"| partida IA {k} | {a} | {b} | {'⚠' if dif else '✔'} |")
+        if dif: avisos.append(f'partida IA {k}: {a} (base {b})')
+    linhas.append(f"| partida IA erros | {err} | 0 | {'✔' if err == 0 else '✘'} |")
+    if err: falhas.append(f'partida.mjs (IA) com {err} erros:\n' + out[-1500:])
 
 # 2b) modo jogável (T08 → T49 no motor novo): um "humano robô" responde todas as perguntas, a partida chega ao fim
 # e refeita do zero com as mesmas respostas dá o mesmo jogo; e o X1 (T47) não dessincroniza

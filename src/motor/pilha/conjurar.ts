@@ -267,7 +267,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (!opts.gratis && permVida(e, j, o) && e.jogs[j].vida < (d.vm || 0)) return false;   // 119.4: só paga vida quem tem essa vida (se vale a pena é do agente)
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
-  if (!louc && !milag && !agora && !M.velFeitico(e, j) && !(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o))) return false;   // velocidade (antes das contas caras; T49 p4)
+  if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j, o)) return false;
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a

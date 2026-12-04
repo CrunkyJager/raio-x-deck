@@ -1,0 +1,74 @@
+// src/motor/estado/leituras.ts — leituras pequenas usadas pelos filtros (estado/filtros.ts) e alvos (pilha/alvos.ts),
+// que estão no teto de tamanho (testes/tamanho.test.ts). O M.atacando fica em estado/filtros.ts.
+import { M, type AlvoEscolhido, type Atacante, type Dado, type Estado, type Obj, type Ref } from '../nucleo';
+import { maxX } from '../pilha/custos';
+
+/** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
+M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atacante) => r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts));
+/** "attacking or blocking creature" (Eiganjo): filtro atacando 'ouBloqueando' */
+M.atacaOuBloqueia = (e: Estado, o: Obj) => M.atacando(e, o) || M.bloqueando(e, o);
+/** "spell or ability with a single target" (Redirect Lightning, Bolt Bend; 115.7): um alvo só (objeto ou jogador) */
+M.umAlvoSo = (o: Obj) => !!o.pil && (o.pil.alvos || []).flat().filter((a: AlvoEscolhido) => !!a).length === 1;
+/** criatura 0/0 que cresce pelo X (Walking Ballista) e só dá para conjurar com X = 0: entra e morre (704.5f). O agente
+ *  básico não conjura (com Walk-In Closet ela voltava do cemitério sem parar: fumaça lote 293) */
+M.morreComX0 = (e: Estado, j: number, o: Obj, d: Dado) => !!(d.custo && d.custo.x) && !!d.pt && Number(d.pt[1]) === 0
+  && maxX(e, j, M.custoComImposto(e, o, d.custo), null, o) < 1;
+/** "the total mana value of other spells you've cast this turn" (Call Forth the Tempest): conta {de: 'turno', o: 'vmMagias'} */
+M.vmMagiasT = (e: Estado, ctx: any) => { const H = e.jogs[ctx.voce].conjH;
+  return H && H.t === e.turno.n ? H.l.filter((m: Obj) => m.id !== ctx.este).reduce((t: number, m: Obj) => t + (M.dadoDe(e, m).vm || 0), 0) : 0; };
+/** sacrificar exceto {poderMax}: "chooses any number of creatures they control with total power 4 or less, then sacrifices
+ *  all other" (Slaughter the Strong): escolhe uma por vez enquanto a soma cabe; sem exceto (qtd 'tudo'), nenhuma fica */
+M.ficamPorPoder = (e: Estado, j: number, cand: number[], ex: any, ask: any) => {
+  const fica = new Set<number>(); let soma = 0;
+  while (ex) {
+    const v = cand.filter(id => !fica.has(id) && soma + M.poder(e, e.objs[id]) <= ex.poderMax); if (!v.length) break;
+    const r = ask(j, 'manter', [...v.map(id => ({ a: 'manter', id })), { a: 'pronto' }], { op: 'sacrificar' });
+    if (!r || r.a !== 'manter') break; fica.add(r.id); soma += M.poder(e, e.objs[r.id]);
+  }
+  return { fica: [...fica], sai: cand.filter(id => !fica.has(id)) };
+};
+/** filtro foraDaCorEscolhida: nem incolor nem SÓ da cor que o controlador escolheu (escolher cor quem cadaAtual → escolha.corDe;
+ *  Selective Obliteration: "exile each permanent unless it's colorless or it's only the color its controller chose") */
+M.foraDaCor = (e: Estado, o: Obj, ctx: any) => { const c = (M.dadoDe(e, o).cores || '').replace(/[^WUBRG]/g, ''), x = ctx.escolha?.corDe?.[o.ctrl];
+  return !!c && !(new Set(c).size === 1 && c[0] === x); };
+/** filtro nCores: quantas cores o objeto tem (1 = monocolorido: Emergent Ultimatum; 105.2) */
+M.nCores = (d: any) => new Set((d.cores || '').replace(/[^WUBRG]/g, '')).size;
+/** filtro cor 'escolhida': a cor que a fonte escolheu ao entrar (Heraldic Banner: "creatures you control of the chosen color") */
+M.corEscolhida = (e: Estado, ctx: any) => (e.objs[ctx.este]?.escolha?.cor as string) || '\u0000';
+/** proteção de 'foraDaIdentidade': "protection from each color that's not in your commander's color identity" (Commander's Plate) */
+M.foraDaId = (e: Estado, alvo: Obj, cores: string) => {
+  const ci = e.jogs[alvo.ctrl].ci || ''; return [...cores.replace(/[^WUBRG]/g, '')].some(c => !ci.includes(c)); };
+/** conta {de: 'turno', o: 'magias'} com quem/f/junta: quem oponentes|jogadores, f filtro, junta 'maior' = de UM jogador (Mindbreak Trap) */
+M.magiasDeOk = (c: any) => [undefined, 'oponentes', 'jogadores'].includes(c.quem) && (!c.f || M.filtroOk(c.f))
+  && (!c.junta || (c.junta === 'maior' && !!c.quem));
+/** conta {f} o 'nome' junta 'maior': o maior grupo com o mesmo nome ("eight or more artifacts with the same name", Mechanized Production) */
+M.maiorMesmoNome = (e: Estado, os: Obj[]) => { const n: Record<string, number> = {};
+  for (const x of os) { const k = M.dadoDe(e, x).n || x.n; n[k] = (n[k] || 0) + 1; } return Math.max(0, ...Object.values(n)); };
+/** a palavra-chave é antimagia que vale contra a fonte F: sem 'de', contra qualquer uma; com 'de' (cores, como a proteção),
+ *  só contra fonte daquelas cores ("hexproof from blue and from black", Veil of Summer; 702.11d) */
+M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de || (!!F && M.protKwBate(k.de, M.dadoDe(e, F))));
+/** pode ser alvo de quem controla voce, vindo da fonte F (702.18 manto, 702.11 antimagia) */
+M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'manto')
+  || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F))));
+/** efeito temporário que impede anular a mágica o: o da próxima mágica (proximaMagica, t.mag) ou "spells you control can't be
+ *  countered this turn" (subst anulada com quem = filtro da mágica, sem proximaMagica: Veil of Summer; 101.2) */
+M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id && t.mag.ts === o.ts && t.subst.some((sb: any) => sb.ev === 'anulada')
+  : !t.proxMag && t.subst.some((sb: any) => sb.ev === 'anulada' && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl }));
+/** "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler): est soComoFeitico afeta cadaOponente */
+M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
+  return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });
+/** "ponha N cartas …" do op mover sem em: quem move escolhe; até N (qtd {ate}); nomesDiferentes: Eerie Ultimatum */
+M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any): number[] => f.vmTotal !== undefined ? porVmTotal(e, ask, j, cand, nq, f)
+  : M.escolherN(ask, j, 'escolherCarta', cand, nq,
+  { podeMenos: !!f.qtd && typeof f.qtd === 'object' && 'ate' in f.qtd, ctx: { op: 'mover', para: f.para },
+    ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+// vmTotal: "up to two creature cards with total mana value 4 or less" (Lively Dirge): uma por vez, só as que ainda cabem
+function porVmTotal(e: Estado, ask: any, j: number, cand: number[], nq: number, f: any) {
+  const r: number[] = []; let soma = 0; const vm = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0;
+  while (r.length < nq) {
+    const v = cand.filter(id => !r.includes(id) && soma + vm(id) <= f.vmTotal); if (!v.length) break;
+    const [id] = M.escolherN(ask, j, 'escolherCarta', v, 1, { podeMenos: true, ctx: { op: 'mover', para: f.para } }); if (id === undefined) break;
+    r.push(id); soma += vm(id);
+  }
+  return r;
+}

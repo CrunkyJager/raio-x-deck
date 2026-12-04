@@ -32,8 +32,8 @@ function protegeDe(e: Estado, alvo: Obj, fonteDado: Dado) {
   const cores = fonteDado.cores || '';
   for (const x of M.kwDe(e, alvo)) {
     if (x.k !== 'protecao') continue;
-    if (x.de === 'tudo' || x.de === 'everything') return true;
-    if ((x.de === 'cadaCor' || x.de === 'each color') && cores) return true;
+    if (x.de === 'tudo' || x.de === 'everything') return true; if (x.de === 'multicolorida' && M.nCores(fonteDado) > 1) return true;   // Stonecoil
+    if ((x.de === 'cadaCor' || x.de === 'each color') && cores) return true; if (x.de === 'foraDaIdentidade' && M.foraDaId(e, alvo, cores)) return true;
     if (x.de && M.protKwBate(x.de, fonteDado)) return true;
   }
   return false;
@@ -229,9 +229,9 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
   if (M.tempNoObj(e, at, 'naoPodeSerBloqueada')) return false;                            // efeitoTemporario (Rogue's Passage)
   if (kw(e, at, 'voar') && !kw(e, b, 'voar') && !kw(e, b, 'alcance')) return false;      // 702.9b, 702.17b
   if (M.ehPortador(e, at) && M.poder(e, b) > M.poder(e, at)) return false;               // 701.54c: Portador não é bloqueado por poder maior
-  if (kw(e, at, 'intimidar') && !M.temTipo(e, b, 'Artifact')) {                          // 702.13b: só criatura artefato ou que divide cor
+  if ((kw(e, at, 'intimidar') || kw(e, at, 'medo')) && !M.temTipo(e, b, 'Artifact')) {   // 702.13b: artefato ou divide cor; medo (702.36b): artefato ou preta
     const ca = M.dadoDe(e, at).cores || '', cb = M.dadoDe(e, b).cores || '';
-    if (![...ca].some(c => cb.includes(c))) return false;
+    if ((kw(e, at, 'intimidar') && ![...ca].some(c => cb.includes(c))) || (kw(e, at, 'medo') && !cb.includes('B'))) return false;
   }
   // caminhada de terreno (702.14c): não pode ser bloqueada enquanto o defensor controla terreno daquele tipo
   for (const x of M.kwDe(e, at)) if (x.k === 'caminhadaTerreno' && typeof x.tipo === 'string'

@@ -8,7 +8,7 @@ const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a =
 const voceOuTodos = (s: Estatica) => s.afeta === 'voce' || s.afeta === 'cadaJogador';
 const protOk = (s: Estatica) => s.de === 'tudo' || ((s.kw || []).length === 1
   && ((s.kw[0].k === 'protecao' && s.kw[0].de === 'tudo' && Object.keys(s.kw[0]).length === 2)
-    || (s.kw[0].k === 'antimagia' && Object.keys(s.kw[0]).length === 1)));
+    || (s.kw[0].k === 'antimagia' && Object.keys(s.kw[0]).every(k => k === 'k' || (k === 'de' && typeof s.kw[0].de === 'string')))));   // de: Veil
 // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
 const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
 
@@ -49,7 +49,7 @@ const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (f.qu
   && !(f.subst || []).length && !(f.gat || []).length && (f.est || []).every((s: Estatica) => s.afeta === 'voce'));
 // substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp) ou "a próxima mágica anulada" (proximaMagica)
 const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1
-  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha') && M.substOk(s) && !(s.quem && s.quem.este);
+  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s) && !(s.quem && s.quem.este);   // anulada: Veil of Summer
 // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
 const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
   && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo'))));
