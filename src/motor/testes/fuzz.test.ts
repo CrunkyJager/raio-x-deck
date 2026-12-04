@@ -3,30 +3,16 @@
 // histórico e estado final; o motor2/ saiu depois disso). FUZZ=n muda o número de partidas (padrão 30, como antes).
 import { test, expect } from 'vitest';
 import { M } from '../index';
-import type { Estado, Motor, ZonaJog } from '../tipos';
+import type { Motor } from '../tipos';
 import { exemplos } from './cartas';
 import { bancoProprio } from '../../dados/cartas';
+import { invariantes } from './invariantes';
 
 // T23: cartas dos 4 decks de exemplo vêm do banco próprio (banco/cartas, no git) → o fuzz roda também no CI
 // (antes usava o cartas-rx.js do Forge, fora do git, e era pulado no GitHub).
 M.usarCartas(bancoProprio());
 const TEM = true;
 const N = +(process.env.FUZZ || 30);
-
-function invariantes(e: Estado) {
-  const visto = new Map<number, string>();
-  const marca = (id: number, onde: string) => { if (visto.has(id)) throw new Error(`objeto ${id} em duas zonas: ${visto.get(id)} e ${onde}`); visto.set(id, onde); };
-  e.campo.forEach(id => marca(id, 'campo')); e.pilha.forEach(id => marca(id, 'pilha')); (e.faseados || []).forEach((id: number) => marca(id, 'faseado'));
-  for (const Jg of e.jogs) for (const z of M.ZONAS_JOG as ZonaJog[]) Jg.zonas[z].forEach(id => marca(id, Jg.nome + ':' + z));
-  for (const id in e.objs) {
-    const o = e.objs[id], onde = visto.get(+id);
-    if (!onde) throw new Error(`objeto ${id} (${o.n}) sem zona`);
-    if (!onde.endsWith(o.zona)) throw new Error(`objeto ${id} diz ${o.zona}, está em ${onde}`);
-  }
-  if (visto.size !== Object.keys(e.objs).length) throw new Error('id em zona sem objeto');
-  for (const Jg of e.jogs) for (const c in Jg.reserva) if (Jg.reserva[c] < 0) throw new Error('mana negativa');
-  for (const id of e.campo) if (e.jogs[e.objs[id].ctrl].saiu) throw new Error('permanente de quem saiu');
-}
 
 function partida(Mx: Motor, i: number, checa: boolean) {
   const ds = Object.values<string>(exemplos()).map(Mx.lerLista);
