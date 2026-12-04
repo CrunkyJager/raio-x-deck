@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -43,7 +43,7 @@ export function planoDe(A: Analise) {
   const nAnexo = A.uniq.filter((c: Carta) => efeitos(c).anexo).length;
   const ativos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
   for (const pl of PLANOS) {
-    const v = pl.detecta({ A, o, nome, nAnexo, ativos });
+    const v = pl.detecta({ A, o, nome, mv, nAnexo, ativos });
     if (v) { ativos.add(pl.k); valor[pl.k] = v; }
   }
   for (const pl of PLANOS) {
@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -177,6 +177,12 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
   }
   if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
+  if (P.tempo) {   // T27 parte 2 (#7): tempo pesa devolução barata, ninjutsu e criatura barata evasiva
+    const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]);
+    if (BOUNCE_RX.test(o) && c.v <= 2) { v += 1.5; why.push(`devolve por ${c.v}: tira o bloqueador ou atrasa o oponente uma rodada`); }
+    if (/Ninjutsu/i.test(o)) { v += 1.5; why.push('ninjutsu: troca a criatura que passou por esta, sem dar tempo de resposta'); }
+    else if (cri && c.v <= 2 && EVASAO_RX.test(o)) { v += 1; why.push(`criatura de ${c.v} com evasão: passa cedo e abre caminho para o ninjutsu`); }
+  }
   if (P.veneno) {   // T27 parte 2 (#5): veneno pesa infect/toxic (mais com evasão) e proliferar
     const o = semLembrete(c);
     if (/\bproliferate\b/i.test(o)) { v += 1.5; why.push('prolifera: põe mais um veneno em cada oponente envenenado'); }

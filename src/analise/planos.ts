@@ -11,6 +11,8 @@ export interface ContextoPlano {
   /** texto Oracle dos comandantes (só a 1ª face) */
   o: string;
   nome: string;
+  /** maior custo entre os comandantes */
+  mv: number;
   /** cartas do deck que são aura/equipamento */
   nAnexo: number;
   /** planos já detectados antes deste (o voltron usa o ataque) */
@@ -97,6 +99,17 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence atacando várias vezes no mesmo turno`,
   },
   {
+    // T27 parte 2 (planos.md #7): devolver as coisas deles e bater com criatura barata/evasiva. Sinal: ninjutsu no
+    // comandante ou em >= 5 cartas; ou comandante evasivo de até 3 manas com >= 8 devoluções (bounce) no deck.
+    k: 'tempo', n: 'Tempo / devolver', sinonimos: ['tempo', 'devolver', 'bounce', 'ninjutsu', 'ninjas'], edh: null, tipo: 'plano',
+    detecta: ({ A, o, mv }) => {
+      if (/Ninjutsu/i.test(o) || A.uniq.filter(c => /Ninjutsu/i.test(c.o || '')).length >= 5) return true;
+      return mv <= 3 && EVASAO_RX.test(o) && A.uniq.filter(c => BOUNCE_RX.test(c.o || '')).length >= 8;
+    },
+    quer: () => ['devoluções baratas (1–2 manas) para tirar bloqueador ou atrasar o oponente', 'criaturas baratas com evasão', 'ninjutsu (trocar a criatura que passou por uma melhor)'],
+    frase: nome => `${nome} vence atrasando os oponentes e batendo com criaturas baratas e evasivas`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -114,8 +127,10 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
+export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
+export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
