@@ -12,8 +12,8 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "total": 100,
   "trocas": [
     "Damn → Erebos, Bleak-Hearted",
-    "Anointed Procession → Lorehold Command",
-    "New Blood → Bounty Board",
+    "New Blood → Lorehold Command",
+    "Ruinous Ultimatum → Bounty Board",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Gilded Goose → Lorehold Command",
-    "Dazzling Theater // Prop Room → Malevolent Rumble",
+    "Dazzling Theater // Prop Room → Lorehold Command",
     "Lightning Greaves → Chandra, Flamecaller",
+    "Drumbellower → Outcaster Trailblazer",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Chromatic Lantern → Sorin, Solemn Visitor",
     "Bag End Banquet → Exemplar of Light",
-    "Nuka-Cola Vending Machine → Gideon Blackblade",
+    "Agent of the Iron Throne → Gideon Blackblade",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Second Harvest → Minsc & Boo, Timeless Heroes",
+    "Pack Leader → Minsc & Boo, Timeless Heroes",
     "Lightning Greaves → Lorehold Command",
-    "Pack Leader → Malevolent Rumble",
+    "Heroic Intervention → Outcaster Trailblazer",
   ],
 }
 `;
@@ -445,7 +445,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "trocas": [
     "Reanimate → Erebos, Bleak-Hearted",
     "Reassembling Skeleton → Skyclave Shadowcat",
-    "Inkshield → Sacrifice",
+    "Toxic Deluge → The Sackville-Bagginses",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
     "Constricting Sliver → Eumidian Wastewaker",
-    "Chromatic Lantern → Chandra, Dressed to Kill",
+    "Crypt Sliver → Chandra, Dressed to Kill",
   ],
 }
 `;
@@ -605,9 +605,9 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Run Amok → Goblin Trashmaster",
-    "Temur Battle Rage → Gleeful Demolition",
-    "Titan's Strength → Arms Dealer",
+    "Ruby Medallion → Goblin Trashmaster",
+    "Run Amok → Gleeful Demolition",
+    "Temur Battle Rage → Arms Dealer",
   ],
 }
 `;
