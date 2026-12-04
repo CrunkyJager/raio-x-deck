@@ -38,18 +38,26 @@ describe('marcas T32', () => {
   });
   it('troca de controle: Insurrection é temporária, Captivating Vampire permanente', () => {
     expect(m('Insurrection').controle).toBe('temporario'); expect(m('Captivating Vampire').controle).toBe('permanente'); expect(m('Swords to Plowshares').controle).toBe('');
+    expect(m('Threaten').controle).toBe('temporario'); expect(m('Zedruu the Greathearted').controle).toBe('doa'); expect(m('Humble Defector').controle).toBe('doa');
+    expect(m('Gilded Drake').controle).toBe('troca'); expect(m('Oko, Thief of Crowns').controle).toBe('troca');
   });
   it('aleatório: dragão que rola dado sim; Calix (ordem aleatória no fundo) não', () => {
     expect(m('Ancient Copper Dragon').aleatorio).toBe(true); expect(m("Calix, Destiny's Hand").aleatorio).toBe(false);
+    expect(m('Scrambleverse').aleatorio).toBe(true); expect(m('Gamble').aleatorio).toBe(true);
   });
   it('simétrico: Howling Mine e Wheel dão a todos, Fleshbag tira de todos; Rhystic não', () => {
     expect(m('Howling Mine').simetrico).toContain('comprar'); expect(m('Wheel of Fortune').simetrico).toEqual(expect.arrayContaining(['comprar', 'descartar']));
     expect(m('Fleshbag Marauder').simetrico).toContain('sacrificar'); expect(m('Rhystic Study').simetrico).toEqual([]);
+    expect(m('Minds Aglow').simetrico).toContain('comprar'); expect(m('Veteran Explorer').simetrico).toContain('buscar'); expect(m('Kynaios and Tiro of Meletis').simetrico).toContain('mover');
   });
   it('trava nos oponentes: Ghostly Prison, Drannith, Grand Abolisher, Aura of Silence', () => {
     for (const n of ['Ghostly Prison', 'Drannith Magistrate', 'Grand Abolisher', 'Aura of Silence', 'Archangel of Tithes']) expect(m(n).trava.quem, n).toBe('oponentes');
   });
-  it('trava em todos (você também sofre): Silent Arbiter', () => expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos' }));
+  it('trava em todos (você também sofre): Silent Arbiter, Rule of Law, Sphere, Winter Orb, Null Rod, Torpor Orb', () => {
+    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos' });
+    for (const n of ['Rule of Law', 'Sphere of Resistance', 'Winter Orb', 'Static Orb', 'Null Rod', 'Collector Ouphe', 'Cursed Totem', 'Torpor Orb', 'Hushbringer']) expect(m(n).trava.quem, n).toBe('todos');
+  });
+  it('trava só nos oponentes: Stranglehold, Vow of Duty', () => { for (const n of ['Stranglehold', 'Vow of Duty']) expect(m(n).trava.quem, n).toBe('oponentes'); });
   it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
     for (const n of ['Reliquary Tower', 'Folio of Fancies', 'Aragorn, King of Gondor', 'Topiary Stomper', 'Kopala, Warden of Waves', 'Terror of the Peaks']) expect(m(n).trava.quem, n).toBe('');
   });
