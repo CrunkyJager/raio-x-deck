@@ -227,6 +227,18 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence rampando muito e soltando uma mágica X enorme`,
   },
   {
+    // T27 parte 2 (planos.md #20): pôr coisa grande no cemitério e trazer de volta. Sinal: o comandante reanima,
+    // ou o deck tem >= 6 reanimações e >= 4 enchedores (descarte/moer próprio).
+    k: 'reanimar', n: 'Reanimador', sinonimos: ['reanimador', 'reanimator', 'reanimar'], edh: 'reanimator', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nR = A.uniq.filter(c => !A.cmds.includes(c) && REANIMA_RX.test(c.o || '')).length;
+      const nE = A.uniq.filter(c => ENCHE_RX.test(c.o || '')).length;
+      return REANIMA_RX.test(o) ? nR >= 3 : nR >= 6 && nE >= 4;
+    },
+    quer: () => ['reanimação barata', 'enchedores de cemitério (descarte, moer)', 'alvos grandes'],
+    frase: nome => `${nome} vence trazendo criaturas grandes de volta do cemitério`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -244,7 +256,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -264,6 +276,8 @@ export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|
 export const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
 export const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
 export const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
+export const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another target) (\w+ )?creature cards? (with [^.]* )?from (a|your|any|target player's|an opponent's) graveyard (on)?to the battlefield|put (target|a) creature card from a graveyard onto the battlefield|Enchant creature card in a graveyard|creature cards? (from|in) (their|your) graveyards?[^.]*onto the battlefield|creature cards in your graveyard\. [^.]*return the chosen cards to the battlefield|(return|put) (that card|it) (on)?to the battlefield[^.]*(experience|graveyard)|cast (a )?creature spells? from your graveyard/i;
+export const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
