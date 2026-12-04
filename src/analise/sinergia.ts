@@ -25,6 +25,8 @@ export function temaSin(A: Analise) {
     if (top.length && top[0][1] >= 8) ks = top.filter(([, q], i) => i === 0 || q >= 0.7 * top[0][1]).slice(0, 2).map(([k]) => k);
     const nCri = A.uniq.filter((c: Carta) => /Creature/.test(c.t.split(' // ')[0])).length;
     if (A.tribe && (A.tribe[1] >= 18 || A.tribe[1] >= 0.5 * nCri)) ks.push('tribe'); // tribo de verdade, não 10 humanos por acaso
+    // o plano é o do comandante: os temas dele entram mesmo sem 8 cartas do tema no deck (Xyris faz fichas; o deck é de compra)
+    for (const t of A.cmdThemes || []) if (SIN_TEMA[t] && !ks.includes(t)) ks.push(t);
   }
   const T: Dic = {};
   for (const k of ks) { const w = k === 'tribe' && A.tribe ? { ['T:' + A.tribe![0]]: 1, f: 0.3 } : SIN_TEMA[k] || {}; for (const r in w) T[r] = Math.max(T[r] || 0, w[r]); }
