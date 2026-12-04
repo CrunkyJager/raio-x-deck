@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.200.1 — 04/12/2026 · Mesa simulada: campo cheio decide a partida
+FARSEER: 6 decks do banco de 30 nunca acabavam (Omnath, Urza, Vivi, Pantlaza, Rin and Seri, Go-Shintai: estouravam os 50 min). Achado no Omnath: uma partida com Scute Swarm, que se copia a cada terreno e dobra a cada landfall, chegou a 6 559 cópias no turno 39, e cada gatilho relia o campo inteiro. Agora a Mesa simulada (modo leve) para quando o campo passa de 1 000 objetos e dá a vitória a quem controla mais dele (fim 'campo'). A partida que travava acaba em 21 s (turno 10, Omnath vence). A Mesa ao vivo não muda.
+
 ## v0.199.1 — 04/12/2026 · tela de trocas sem erro no banco rápido
 FARSEER: desde a v0.196.1 o banco de 30 joga só base × todas, então cada troca fica sem resultado próprio, e a tela de trocas quebrava ("reading 'wr'") nos 24 decks. Isso não mexia na conta do banco, só na tela. Agora a troca mostra "testada só junto com as outras", e a tabela da Mesa põe "só junto" com "—". Conferido no banco local (Zada, n=20): 0 erros na página.
 

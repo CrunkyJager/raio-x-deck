@@ -20,6 +20,10 @@ const LAC_RESERVA = 'fora do banco próprio: o motor novo só joga o corpo (tipo
 
 // ---------- cartas: banco próprio + reserva montada do modelo da página ----------
 const TIPOS = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker', 'Instant', 'Sorcery', 'Battle', 'Kindred', 'Tribal'];
+/** Mesa simulada: campo grande demais = partida decidida. Ficha que se copia a cada terreno (Scute Swarm com Omnath)
+ *  dobra a cada landfall: com 6 mil objetos cada gatilho relê o campo todo e a partida não acabava (o banco de 30
+ *  estourava 50 min em Omnath, Urza, Vivi, Pantlaza…). Passou disto, acaba e vence quem controla mais do campo */
+export const CAMPO_MAX = 1000;
 const SUPER = ['Legendary', 'Basic', 'Snow', 'World'];
 function custoDe(txt: string) {
   const c: any = { g: 0, p: [] as string[] };
@@ -128,7 +132,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
         if (J.saiu && !est.mortoT) est.mortoT = s.rodada;
       }
     };
-    const quem: number[] = e.jogs.map(() => 0);
+    const quem: number[] = e.jogs.map(() => 0); let campoCheio = false;
     M.ouvir(e, {
       aoPerderVida: (j, q) => {
         if (q > 0) {
@@ -147,11 +151,13 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       M.avancar(e); nota();
       while (e.perg && !e.fim) {
         if (s.rodada > TMAX) break;
+        if (e.campo.length > CAMPO_MAX) { campoCheio = true; break; }
         M.responder(e, agentes[e.perg.j](e, e.perg)); nota();
       }
     } finally { M.ouvir(e, null); }
     if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
-    { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
+    if (campoCheio) { const q = e.jogs.map((J: any, j: number) => J.saiu ? -1 : e.campo.filter((id: number) => e.objs[id].ctrl === j).length); venc = q.indexOf(Math.max(...q)); fimTipo = 'campo'; }
+    else { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
     return { venc, fim: fimTipo, turno: s.rodada, ordem, motor: 'novo',
       P: e.jogs.map((J: any, j: number) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, mortoT: st[j].mortoT || undefined, quem: J.saiu && quem[j] && (J.vida <= 0 || J.zonas.grimorio.length) ? quem[j] : undefined,   // grimório vazio com vida: ninguém derrubou
