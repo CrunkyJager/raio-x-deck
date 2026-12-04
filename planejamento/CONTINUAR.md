@@ -151,3 +151,10 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Oponentes próprios (`oponentes.js`): popularidade do Scryfall só desempata nota igual; só cartas do banco próprio; bracket 2, até US$ 10.
 - `exemplos.js` (4 decks médios do EDHREC, régua dos testes) ficou: trocar muda toda a base → pendência à parte.
 - Banco de 30 não rodado: a Mesa padrão não usa os 30 extras, igual por construção.
+
+## Decidi sem você (revisar) — ia-combate, BONESINGER 04/12
+- Orçamento de olhadas à parte para o passo de bloqueadores (8 por turno), sem tirar das 12 da principal.
+- Bônus "até o fim do turno" (habilidade sem {T} ou instantânea tipo Giant Growth) não sai antes do combate nem na principal 2 sem combate: espera o bloqueio, e lá a IA decide olhando à frente. Lido do `fx` da carta, não do texto.
+- Reserva de mana (seu acréscimo): pelo valor Raio-X. Hoje Counterspell vale 0,56 e Divination 0,8, então a IA ainda gasta em Divination e só segura contra carta de pouco valor (criatura sem função). Para segurar mais, o botão é o peso de `anular`/remoção em `PESO_K`; não mexi.
+- Correção de quebra: o passo à frente da IA deixava o turno seguinte começar (e o oponente comprar) só na opção que gastava a última mana; agora para na troca de turno em qualquer caso. Isso muda um pouco a IA em toda decisão (régua ramo × main antes do push).
+- Medida "decks com counter": 193 dos 382 decks do decks.json têm contramágica (112 com 3+).

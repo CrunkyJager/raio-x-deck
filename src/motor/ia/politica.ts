@@ -53,10 +53,18 @@ export function ehDepoisDoBloqueio(e: Estado, j: number): boolean {
  *  Lido do dado da carta (atvDe), não do texto. Antes do combate ela espera: depois do bloqueio vale mais (o oponente
  *  bloqueia sem saber) e a IA decide lá olhando à frente */
 export function ehTruqueDeCombate(e: Estado, op: any, emCombate = false): boolean {
+  const o = op && e.objs[op.id]; if (!o) return false;
+  const soTemporario = (fx: any[]) => !!fx.length && fx.every((f: any) => ['modificar', 'efeitoTemporario'].includes(f.op) && f.dura === 'fimDoTurno');
+  if (op.a === 'conjurar') {   // instantânea de bônus com alvo (Giant Growth): vale se há criatura nossa no combate (ou que ainda vai)
+    const d = M.dadoDe(e, o);
+    if (!(d.tipos || []).includes('Instant') || !(d.alvos || []).length || !soTemporario(d.fx || [])) return false;
+    const atacando = (e.turno.combate?.atk || []).some((r: any) => e.objs[r.id]?.ctrl === o.ctrl);
+    const podeAtacar = (id: number) => { const x = e.objs[id]; return x.ctrl === o.ctrl && M.temTipo(e, x, 'Creature') && !x.virada && !x.doente; };
+    return atacando || (!emCombate && e.campo.some(podeAtacar));
+  }
   if (op.a !== 'ativar') return false;
-  const o = e.objs[op.id], a = o && M.atvDe(e, o)[op.k];
-  if (!a || a.custo?.virar || a.deMana || !(a.fx || []).length) return false;
-  if (!a.fx.every((f: any) => ['modificar', 'efeitoTemporario'].includes(f.op) && f.dura === 'fimDoTurno')) return false;
+  const a = M.atvDe(e, o)[op.k];
+  if (!a || a.custo?.virar || a.deMana || !soTemporario(a.fx || [])) return false;
   return M.temTipo(e, o, 'Creature') && (emCombate || (!o.virada && !o.doente));
 }
 
@@ -79,16 +87,24 @@ export function comTruques(basico: Agente): Agente {
     const kb = basico(e, p);
     if (p.tipo !== 'acao' || e.pilha.length || (p.ops[kb] as any)?.a !== 'passar' || !ehDepoisDoBloqueio(e, p.j)) return kb;
     const atvs = e.turno.atvs || {};
-    const k = p.ops.findIndex((op: any) => ehTruqueDeCombate(e, op, true) && (atvs[p.j + ':' + e.objs[op.id].n] || 0) < MAX_ATV && bonusAjuda(e, op.id));
+    const atacantes = (e.turno.combate?.atk || []).map((r: any) => r.id).filter((id: number) => e.objs[id]?.ctrl === p.j);
+    const k = p.ops.findIndex((op: any) => ehTruqueDeCombate(e, { ...op, j: p.j }, true) && (atvs[p.j + ':' + e.objs[op.id].n] || 0) < MAX_ATV
+      && (op.a === 'conjurar' ? atacantes.some(bonusAjuda.bind(null, e)) : bonusAjuda(e, op.id)));
     return k >= 0 ? k : kb;
   };
 }
 
-/** ação no próprio turno, na fase principal ou depois do bloqueio declarado (bombeio, truque de combate: ia-combate), com mais de uma opção de verdade. Passo à frente em cada opção; se as duas
+/** ação no próprio turno, na fase principal ou depois do bloqueio declarado (bombeio, truque de combate: ia-combate),
+ *  com mais de uma opção de verdade. Passo à frente em cada opção; se as duas
  *  melhores ficam a menos de PERTO e a decisão é grande (montecarlo.ts), o Monte Carlo desempata (até MAX_MC_TURNO) */
 export function decidirAcao(e: Estado, p: Pergunta, basico: Agente, memo?: MemoMC): number {
-  const kb = basico(e, p);
+  let kb = basico(e, p);
   const bloqueio = ehDepoisDoBloqueio(e, p.j);
+  // o básico conjura instantânea com alvo em qualquer passo do próprio turno (Giant Growth na principal, no início do
+  // combate, na principal 2 sem combate): o truque espera o bloqueio, e a pergunta segue como se ele passasse
+  const kp = p.ops.findIndex((op: any) => op.a === 'passar');
+  if (e.turno.ativo === p.j && !bloqueio && !e.pilha.length && kp >= 0 && (p.ops[kb] as any)?.a === 'conjurar'
+    && ehTruqueDeCombate(e, { ...p.ops[kb], j: p.j })) kb = kp;
   if (e.turno.ativo !== p.j || !(bloqueio || /^principal/.test(e.turno.passo)) || e.pilha.length) return kb;
   const atvs = e.turno.atvs || {}, antesDoCombate = e.turno.passo === 'principal1' && !e.turno.ataques;
   // "Passar" quando o básico quer agir não entra: até o fim do turno o básico faria a mesma jogada depois (empate), e

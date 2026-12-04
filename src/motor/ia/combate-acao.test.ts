@@ -28,7 +28,7 @@ function jogarTurno(campo: [number, string][], agente: 'ia' | 'basico', mao: [nu
   M.avancar(e);
   for (let n = 0; e.perg && !e.fim && e.turno.n === 2 && n < 2000; n++) {
     const p = e.perg, k = (p.j === 0 ? a0 : a1)(e, p);
-    if (p.j === 0 && p.tipo === 'acao' && (p.ops[k] as any).a === 'ativar') ativou.push(e.turno.passo);
+    if (p.j === 0 && p.tipo === 'acao' && ['ativar', 'conjurar'].includes((p.ops[k] as any).a)) ativou.push(e.turno.passo);
     M.responder(e, k);
   }
   return { vida: e.jogs[1].vida, ativou, campo: e.campo.map(id => e.objs[id].n), mao: e.jogs[0].zonas.mao.map(id => e.objs[id].n),
@@ -49,6 +49,16 @@ describe('ia-combate: agir depois do bloqueio', () => {
     if (!r.ativou.length) return;   // o básico do oponente não bloqueou: nada a provar aqui
     expect(r.ativou.every(x => x === 'bloqueadores')).toBe(true);
     expect(r.campo).not.toContain('Serra Angel');
+  });
+});
+
+describe('ia-combate: truque instantâneo', () => {
+  it('Giant Growth: o básico conjura na principal 1, a IA espera o bloqueio; o dano é o mesmo sem bloqueador', () => {
+    const campo: [number, string][] = [[0, 'Grizzly Bears'], [0, 'Forest']], mao: [number, string][] = [[0, 'Giant Growth']];
+    const b = jogarTurno(campo, 'basico', mao), ia = jogarTurno(campo, 'ia', mao);
+    expect(b.ativou).toEqual(['principal1']);
+    expect(ia.ativou).toEqual(['bloqueadores']);
+    expect(ia.vida).toBe(40 - 5);
   });
 });
 
