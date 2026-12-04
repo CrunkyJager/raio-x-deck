@@ -2071,6 +2071,10 @@
     "vm": {
      "type": "integer",
      "description": "exilarTopoAte: exila do topo até a soma de valor de mana chegar a vm (Dream Harvest)"
+    },
+    "vmTotal": {
+     "type": "integer",
+     "description": "mover sem alvo: as escolhidas somam VM até N (Lively Dirge)"
     }
    },
    "additionalProperties": false,

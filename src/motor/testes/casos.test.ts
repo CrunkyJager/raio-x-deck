@@ -10070,6 +10070,13 @@ caso('701.23', 'Eerie Ultimatum: devolve qualquer número de permanentes do cemi
   M.executar(e, M.carta('Eerie Ultimatum').fx[0], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'pronto' && o.a !== 'nenhum') || ops[0]);
   igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Hill Giant'], 'um Urso só; o Opt não é permanente');
 });
+caso('601.2c', 'Lively Dirge: devolve até duas criaturas do cemitério com VM TOTAL 4 ou menos (mover vmTotal)', () => {
+  const e = cena({ mao: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Wall of Omens']] });
+  for (const id of e.jogs[0].zonas.mao.slice()) M.mover(e, id, 'cemiterio');
+  const quer = ['Grizzly Bears', 'Wall of Omens', 'Hill Giant'];
+  M.executar(e, M.carta('Lively Dirge').fx[0].modos[1][0], ctxT(0), (j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined && quer.includes(e.objs[o.id].n) && quer.splice(quer.indexOf(e.objs[o.id].n), 1)) || ops.find(o => o.a !== 'escolherCarta') || ops[0]);
+  igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Wall of Omens'], '2 + 2 = 4; o Gigante (4) já não cabe');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

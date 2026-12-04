@@ -58,6 +58,17 @@ M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id &&
 M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });
 /** "ponha N cartas …" do op mover sem em: quem move escolhe; até N (qtd {ate}); nomesDiferentes: Eerie Ultimatum */
-M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any) => M.escolherN(ask, j, 'escolherCarta', cand, nq,
+M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any): number[] => f.vmTotal !== undefined ? porVmTotal(e, ask, j, cand, nq, f)
+  : M.escolherN(ask, j, 'escolherCarta', cand, nq,
   { podeMenos: !!f.qtd && typeof f.qtd === 'object' && 'ate' in f.qtd, ctx: { op: 'mover', para: f.para },
     ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+// vmTotal: "up to two creature cards with total mana value 4 or less" (Lively Dirge): uma por vez, só as que ainda cabem
+function porVmTotal(e: Estado, ask: any, j: number, cand: number[], nq: number, f: any) {
+  const r: number[] = []; let soma = 0; const vm = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0;
+  while (r.length < nq) {
+    const v = cand.filter(id => !r.includes(id) && soma + vm(id) <= f.vmTotal); if (!v.length) break;
+    const [id] = M.escolherN(ask, j, 'escolherCarta', v, 1, { podeMenos: true, ctx: { op: 'mover', para: f.para } }); if (id === undefined) break;
+    r.push(id); soma += vm(id);
+  }
+  return r;
+}
