@@ -10490,6 +10490,15 @@ caso('119.7', "Everybody Lives!: neste turno ninguém perde vida (dano e perda),
   igual(e.jogs[1].vida, v0, 'não perde');
   M.ganharVida(e, 1, 4); igual(e.jogs[1].vida, v0 + 4, 'ganha');
 });
+caso('608.2k', "Temporal Mastery / Ascend from Avernus: 'Exile [esta]' — a mágica resolve e vai ao exílio, não ao cemitério", () => {
+  for (const n of ['Temporal Mastery', 'Ascend from Avernus']) {
+    const e = cena({ mao: [[0, n]] }); e.pend = []; const o = naMao(e, 0, n); M.mover(e, o.id, 'pilha');
+    const d = M.carta(n); ok(M.fxSuportado(d.fx), n + ' aceito');
+    const cx = { voce: 0, este: o.id, item: o.id, alvos: [], ilegal: {}, lki: { alvos: [] }, x: 0 };
+    for (const f of d.fx) M.executar(e, f, cx, null);
+    igual(o.zona, 'exilio', n);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
