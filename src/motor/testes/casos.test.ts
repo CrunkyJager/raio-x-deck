@@ -10296,6 +10296,41 @@ caso('608.2c', 'Planar Genesis: sem terreno entre as 4, uma delas vai para a mã
   igual(pg(['Hill Giant', 'Lightning Bolt', 'Counterspell', 'Grizzly Bears']), [1, [], 3]);
   igual(pg(['Hill Giant', 'Forest', 'Counterspell', 'Grizzly Bears']), [0, ['Forest*'], 3]);
 });
+// ---- motor-faltas lote 27 ----
+caso('506.6', 'Silent Arbiter: no máximo uma criatura ataca no combate (de quem for) e uma só bloqueia no combate todo (509.1c)', () => {
+  const e = combate([[0, 'Hill Giant'], [0, 'Grizzly Bears'], [1, 'Silent Arbiter']]);
+  ate(e, 'atacar'); igual(opsDe(e, 'atacar').length > 0, true);
+  atacaCom(e, objN(e, 0, 'Hill Giant'));
+  igual(opsDe(e, 'atacar').length, 0, 'a segunda não ataca');
+  const C = { atk: [{ bloq: [] as any[] }, { bloq: [] as any[] }], limBloq: {} as any };
+  const a = M.limBloqueio(e, C, 1); C.atk[0].bloq.push({ id: 1, ts: 1 }); const b = M.limBloqueio(e, C, 2);
+  const sem = cena(); igual([a, b, M.limBloqueio(sem, C, 1), M.maxAtkTotal(sem) === Infinity], [1, 0, undefined, true]);
+});
+caso('108.4', 'Homeward Path: cada jogador ganha o controle das criaturas de que é dono', () => {
+  const e = cena({ campo: [[0, 'Homeward Path'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  M.executar(e, { op: 'ganharControle', em: { todos: { tipo: ['Creature'], zona: 'campo' } }, dura: 'sempre' } as any, ctxT(1, {}), null);
+  igual([objN(e, 1, 'Grizzly Bears') ? 1 : 0, objN(e, 1, 'Hill Giant') ? 1 : 0], [1, 1], 'o 1 roubou o urso');
+  for (const f of M.carta('Homeward Path').atv[1].fx) M.executar(e, f, ctxT(0, {}), null);
+  igual([!!objN(e, 0, 'Grizzly Bears'), !!objN(e, 1, 'Hill Giant')], [true, true], 'cada um com o seu');
+});
+caso('605.3', 'Millikin: moer uma é custo da mana — sem carta no grimório não ativa; com carta, mói e dá {C}', () => {
+  const e = cena({ campo: [[0, 'Millikin']], grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0;
+  const mk = objN(e, 0, 'Millikin'); mk.doente = false;
+  const vazia = M.fontesDeMana(e, 0, { soVirar: true }).length;
+  e.por(0, 'Forest', { zona: 'grimorio' });
+  const cheia = M.fontesDeMana(e, 0, { soVirar: true }).length;
+  M.ativarMana(e, 0, mk.id, 0);
+  igual([vazia, cheia, e.jogs[0].reserva.C, naZona(e, 0, 'cemiterio')], [0, 1, 1, ['Forest']]);
+});
+caso('120.10', 'Ram Through: com atropelar, o dano além do letal vai para o controlador da criatura; sem atropelar, tudo na criatura', () => {
+  const rt = (atk: string) => {
+    const e = cena({ campo: [[0, atk], [1, 'Grizzly Bears']] });
+    const a = objN(e, 0, atk), b = objN(e, 1, 'Grizzly Bears');
+    for (const f of M.carta('Ram Through').fx) M.executar(e, f, ctxT(0, { alvos: [[{ o: a.id, ts: a.ts }], [{ o: b.id, ts: b.ts }]], defAlvos: [{}, {}], lki: { alvos: [[M.lkiDe(e, a)], [M.lkiDe(e, b)]] } }), null);
+    return [e.jogs[1].vida, b.dano];
+  };
+  igual([rt('Colossal Dreadmaw'), rt('Hill Giant')], [[36, 2], [40, 3]]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

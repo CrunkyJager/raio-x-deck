@@ -5,8 +5,8 @@ import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutr
 
 Object.assign(H, {
   dano: {
-    campos: ['fonte'],
-    ok: f => f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
+    campos: ['fonte', 'excedente'],
+    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
     fx(e: Estado, f: Efeito, ctx: Ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que
@@ -19,7 +19,7 @@ Object.assign(H, {
       if (!fonte) return;
       let total = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
-      for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, parte(o), { fonte: fonte.o, o }); if (v > 0) { danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v }); } }   // 615, 614.1a
+      for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7

@@ -693,6 +693,10 @@ export interface RxCustoAtv {
    * com descartar: só cartas que batem neste filtro ("Discard a creature card": Tortured Existence)
    */
   descartarF?: RxFiltro;
+  /**
+   * "Mill N cards" como custo (Millikin): sem N no grimório não ativa
+   */
+  moer?: number;
 }
 
 export type RxDura =
@@ -1256,6 +1260,10 @@ export interface RxFx {
    * cavar: se não pegou nenhuma, põe uma das vistas na mão ("If you don't, put a card from among them into your hand": Planar Genesis)
    */
   senao?: 'mao';
+  /**
+   * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
+   */
+  excedente?: 'controlador';
   /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".
@@ -1877,7 +1885,8 @@ export interface RxEst {
     | 'naoDesvira'
     | 'pularCompra'
     | 'soComoFeitico'
-    | 'maxCompras';
+    | 'maxCompras'
+    | 'maxBloqueadores';
   afeta?: RxFiltro | RxJogador | ('este' | 'equipada');
   p?: RxQtd;
   r?: RxQtd;
