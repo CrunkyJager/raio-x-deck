@@ -193,7 +193,7 @@ async function testarTrocas() {
   // mínimo de 500 partidas para o resultado valer; o banco de 30 (banco_mesa.py) baixa com raiox:trocasMin (motor novo ~2,7 partidas/s no CI)
   const Ops = opsEscolhidos(), N = Math.max(+(localStorage.getItem('raiox:trocasMin') ?? 500), +S.P.n);
   progr(0, 'Testando trocas');
-  const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp() }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
+  const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp(), soTodas: localStorage.getItem('raiox:soTodas') === '1' }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
   S.rtrocas = { r, N };
   // a tela Trocas desenha os gráficos com este resultado (vale para este deck e estas trocas)
   definirTeste({ deck: S.A, N, nOp: nOp(), base: r.base, todas: r.todas, pares: r.pares.map((t: any) => ({ out: t.nomeS, inn: t.nomeE, d: t.d, se: t.se, ok: t.ok, wr: t.wr, cSai: t.cSai, cEntra: t.cEntra })), testadas: pares.map(p => p.nomeS + '→' + p.nomeE) });

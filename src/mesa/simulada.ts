@@ -99,20 +99,23 @@ export function resumoArena(Dv: any, Ops: any[], Q: any[]) {
 
 // ---------- trocas e listas inteiras (mesmas sementes) ----------
 /** troca pareada: mesmas sementes, 1 carta trocada; devolve também a taxa antes/depois e o resultado de cada carta */
-export function testaTrocas(Dv: any, Ops: any[], pares: { sai: number; entra: number }[], N: number, seed: number, prog?: Prog, nOp?: number, arena: Arena = ARENA_LEVE) {
-  const passos = pares.length + (pares.length > 1 ? 1 : 0) + 1; let feito = 0; const pg = () => { if (prog) prog('Testando trocas', ++feito / passos); };
+// soTodas (banco de 30, raiox:soTodas): só base × todas as trocas, sem o torneio de cada troca sozinha (mesmas sementes:
+// o 'todas' sai igual; ~7× mais rápido). As trocas saem sem d/se.
+export function testaTrocas(Dv: any, Ops: any[], pares: { sai: number; entra: number }[], N: number, seed: number, prog?: Prog, nOp?: number, arena: Arena = ARENA_LEVE, soTodas = false) {
+  const passos = (soTodas ? 0 : pares.length) + (pares.length > 1 || soTodas ? 1 : 0) + 1; let feito = 0; const pg = () => { if (prog) prog('Testando trocas', ++feito / passos); };
   const vit = (Q: any[]) => Q.map(r => r.venc === 0 ? 1 : 0), taxa = (a: number[]) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
   const quandoViu = (Q: any[], i: number) => { let j = 0, v = 0; for (const r of Q) if (r.P[0].st.viu.includes(i)) { j++; if (r.venc === 0) v++; } return { j, wr: j ? v / j : null }; };
   const Qb = torneio(Dv, Ops, N, seed, null, nOp, arena), base = vit(Qb); pg();
   const out: any[] = [];
   pares.forEach(pr => {
+    if (soTodas) { if (Dv.base.includes(pr.sai)) out.push({ ...pr, d: null, se: null, ok: null, wr: null }); return; }
     const b = Dv.base.slice(), j = b.indexOf(pr.sai); if (j < 0) { pg(); return; } b[j] = pr.entra;
     const Q2 = torneio({ ...Dv, base: b }, Ops, N, seed, null, nOp, arena), q = vit(Q2); const d = dif(base, q);
     out.push({ ...pr, d: d.d, se: d.se, ok: d.d > 1.5 * d.se, wr: taxa(q), cSai: quandoViu(Qb, pr.sai), cEntra: quandoViu(Q2, pr.entra) }); pg();
   });
   let todas: any = null;
-  if (out.length === 1) todas = { wr: out[0].wr, d: out[0].d, se: out[0].se };
-  else if (out.length > 1) {
+  if (out.length === 1 && !soTodas) todas = { wr: out[0].wr, d: out[0].d, se: out[0].se };
+  else if (out.length >= 1) {
     const b = Dv.base.slice(); for (const pr of out) { const j = b.indexOf(pr.sai); if (j >= 0) b[j] = pr.entra; }
     const q = vit(torneio({ ...Dv, base: b }, Ops, N, seed, null, nOp, arena)); const d = dif(base, q); todas = { wr: taxa(q), d: d.d, se: d.se }; pg();
   }
