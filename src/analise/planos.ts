@@ -245,7 +245,7 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => {
       const nJ = A.uniq.filter(c => !A.cmds.includes(c) && CEMIT_RX.test(c.o || '')).length;
       const nE = A.uniq.filter(c => ENCHE_RX.test(c.o || '')).length;
-      return (CEMIT_RX.test(o) || /cards? in your graveyard|leaves? your graveyard|mill/i.test(o)) ? nE >= 6 : nJ >= 8 && nE >= 4;
+      return (CEMIT_RX.test(o) || /cards? in your graveyard|leaves? your graveyard/i.test(o) || (/\bmills?\b/i.test(o) && !MILL_RX.test(o))) ? nE >= 6 : nJ >= 8 && nE >= 4;
     },
     quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
     frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
