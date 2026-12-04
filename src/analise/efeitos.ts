@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK } from './planos';
+import { PLANOS, FRASE, planoPorK, VENENO_RX } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -53,8 +53,8 @@ export function planoDe(A: Analise) {
   }
   const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno');
+  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -170,6 +170,11 @@ export function valorPlano(A: Analise, c: Carta) {
     if (rl.has('tokens')) { const rep = pb ? pb.rep.has('tokens') : /Whenever|At the beginning|\{T\}[^:\n]*:[^\n]*create/i.test(o); v += rep ? 1.5 : 0.5; if (rep) why.push('gera fichas de novo a cada turno ou gatilho: enche a mesa para o plano'); }
     if (OVERRUN.test(o)) { v += 2.5; why.push('finalizador em massa: a mesa larga vira dano letal de uma vez'); }
     else if (HINO.test(o) && !/Whenever/i.test(o)) { v += 1.5; why.push('hino: cada ficha e criatura bate mais forte'); }
+  }
+  if (P.veneno) {   // T27 parte 2 (#5): veneno pesa infect/toxic (mais com evasão) e proliferar
+    const o = semLembrete(c);
+    if (/\bproliferate\b/i.test(o)) { v += 1.5; why.push('prolifera: põe mais um veneno em cada oponente envenenado'); }
+    if (VENENO_RX.test(o)) { const ev = /Flying|Trample|Menace|can't be blocked|Shadow|Fear|Intimidate/i.test(o); v += ev ? 2 : 1.5; why.push(`dá veneno${ev ? ' e passa pelos bloqueadores' : ''}: conta para os 10 do plano`); }
   }
   if (P.grande) {   // T27 parte 2 (#4): stompy pesa atropelar, criatura enorme que atropela e proteção
     const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]), f = parseInt(String(c.p || ''), 10);

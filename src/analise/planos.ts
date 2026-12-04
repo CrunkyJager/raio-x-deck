@@ -82,6 +82,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence com poucas criaturas enormes que atropelam`,
   },
   {
+    // T27 parte 2 (planos.md #5): 10 marcadores de veneno. Sinal: o comandante tem infect/toxic/veneno, ou >= 8 cartas
+    // com infect/toxic/poison (proliferar sozinho não basta: Superamigos e +1/+1 também proliferam).
+    k: 'veneno', n: 'Veneno (infect/toxic)', sinonimos: ['veneno', 'infect', 'toxic', 'poison'], edh: null, tipo: 'plano',
+    detecta: ({ A, o }) => VENENO_RX.test(o) || A.uniq.filter(c => VENENO_RX.test(c.o || '')).length >= 8,
+    quer: () => ['criaturas com infect ou toxic, de preferência com evasão', 'proliferar (cada um põe mais veneno em todos de uma vez)', 'bônus de força barato para a criatura com infect'],
+    frase: nome => `${nome} vence dando 10 marcadores de veneno`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -99,7 +107,8 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'largo', 'grande', 'ataque'];
+export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 
