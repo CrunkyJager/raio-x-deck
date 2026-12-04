@@ -157,7 +157,7 @@ Object.assign(H, {
     qtd: q => qtdOk(q) || q === 'tudo' || (ateOk(q) && q.ate !== 'X'),
     // exceto: "sacrifica todas menos N" (Promise of Loyalty, Archfiend) ou "escolhe uma de cada tipo e sacrifica o resto"
     // (porTipo: Ajani; cada escolhida vale para um tipo só). Quem sacrifica escolhe as que ficam (o agente: as de menos valor vão).
-    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && Number.isInteger(f.exceto.qtd) && f.qtd === undefined
+    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra', 'poderMax'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && (Number.isInteger(f.exceto.qtd) !== Number.isInteger(f.exceto.poderMax)) && f.qtd === undefined
       && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every((t: unknown) => typeof t === 'string')))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const esc: any[] = [];
@@ -177,8 +177,8 @@ Object.assign(H, {
           esc.push(...cand.filter(id => !fica.has(id))); ficam.push(...fica);
           continue;
         }
-        if (f.exceto) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
-        if (f.qtd === 'tudo') { esc.push(...cand); continue; }
+        if (f.exceto && f.exceto.poderMax === undefined) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
+        if (f.qtd === 'tudo' || f.exceto) { const r = M.ficamPorPoder(e, j, cand, f.exceto, ask); esc.push(...r.sai); ficam.push(...r.fica); continue; }
         esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.min(qtdDe(e, f.qtd, ctx), cand.length), { podeMenos: ateOk(f.qtd) }));
       }
       // marcaFicam/votoContra (Promise of Loyalty): o marcador vai antes do sacrifício (é a mesma ação, mas a ordem não muda nada);

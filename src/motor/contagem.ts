@@ -40,7 +40,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior'))
       : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f']) && [undefined, 'oponentes', 'jogadores'].includes(c.quem) && (!c.f || M.filtroOk(c.f))
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
-      : ['magias', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
+      : ['magias', 'vmMagias', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
     case 'combate': return ['atacantes', 'atacantesEmVoce'].includes(o) && chaves(c, []);
     case 'atacado': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : o === 'vida' && chaves(c, []);   // o jogador defensor (Nightkin Ambusher: rad; Preacher: vida)
     case 'oponentes': return o === 'quantos' && chaves(c, []);
@@ -136,7 +136,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'cartasAoCemiterio') { const jj = c.quem === 'encantado' ? M.encantadoDe(e, ctx) : c.quem === 'cadaAtual' ? ctx.cadaAtual ?? ctx.voce : ctx.voce; const D = jj === undefined ? null : e.jogs[jj].cemTodasT; return D && D.t === e.turno.n ? D.n : 0; }   // estado.ts M.mover
       if (o === 'aoCemiterio') { const D = J.cemT; return D && D.t === e.turno.n ? D.n : 0; }   // da mão ou do grimório (estado.ts M.mover)
       if (o === 'vidaGanha') { const D = J.vgT; return D && D.t === e.turno.n ? D.n : 0; }     // "life you gained this turn" (Gwaihir, Gollum)
-      if (o === 'resolucoesDestaHab') return ctx.resHab || 0;
+      if (o === 'resolucoesDestaHab') return ctx.resHab || 0; if (o === 'vmMagias') return M.vmMagiasT(e, ctx);   // leituras.ts
       if (o === 'excesso') {   // "if a creature or planeswalker an opponent controlled was dealt excess damage this turn" (Rith)
         const de = (jj: number) => { const T = e.jogs[jj].excT; return T && T.t === e.turno.n ? T.n : 0; };
         return c.quem === 'oponentes' ? e.jogs.map((_, jj) => jj).filter(jj => jj !== ctx.voce).reduce((t, jj) => t + de(jj), 0) : de(ctx.voce);

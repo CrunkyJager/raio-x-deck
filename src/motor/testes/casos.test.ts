@@ -9879,6 +9879,25 @@ caso('704.5f', 'Walking Ballista: o agente básico não conjura a 0/0 de X quand
     igual(M.morreComX0(e, 0, b, M.dadoDe(e, b)), morre, `${n} terrenos`);
   }
 });
+// ---------- motor-faltas lote 4: nunca conjuradas na fumaça porque o motor não fazia a carta ----------
+caso('601.2', 'Call Forth the Tempest: dano em cada criatura dos oponentes = soma do VM das OUTRAS mágicas que você conjurou no turno (conta turno vmMagias)', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [1, 'Wall of Omens'], [0, 'Grizzly Bears']] });
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ id: 901, n: 'Divination' }, { id: 902, n: 'Call Forth the Tempest' }] } as any;
+  M.executar(e, M.carta('Call Forth the Tempest').fx[0], ctxT(0, { este: 902 }), null); M.abe(e);
+  igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Wall of Omens'], 'Divination 3 (a própria não conta): o Hill Giant morre, a Wall (0/4) aguenta, a minha não leva');
+});
+caso('613.1f', 'Gruesome Slaughter: até o fim do turno, suas criaturas INCOLORES ganham "{T}: dano igual ao poder em criatura alvo"', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Walking Ballista'], [1, 'Hill Giant']] }); const wb = objN(e, 0, 'Walking Ballista'), gb = objN(e, 0, 'Grizzly Bears');
+  const n0 = M.atvDe(e, wb).length;
+  M.executar(e, M.carta('Gruesome Slaughter').fx[0], ctxT(0), null);
+  igual([M.atvDe(e, wb).length - n0, M.atvDe(e, gb).length], [1, 0], 'só a incolor ganha');
+});
+caso('701.21', 'Slaughter the Strong: cada jogador fica com criaturas de PODER TOTAL até 4 e sacrifica o resto (sacrificar exceto poderMax)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Wall of Omens'], [1, 'Serra Angel']] });
+  M.executar(e, M.carta('Slaughter the Strong').fx[0], ctxT(0), askBas(e));
+  const de = (j: number) => e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n).sort();
+  igual([de(0), de(1)], [['Hill Giant'], ['Serra Angel', 'Wall of Omens']], 'o agente fica com as de maior VM que cabem: 3 (o Urso não cabe mais) / 4+0');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

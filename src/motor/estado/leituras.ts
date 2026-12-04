@@ -13,3 +13,17 @@ M.umAlvoSo = (o: Obj) => !!o.pil && (o.pil.alvos || []).flat().filter((a: AlvoEs
  *  básico não conjura (com Walk-In Closet ela voltava do cemitério sem parar: fumaça lote 293) */
 M.morreComX0 = (e: Estado, j: number, o: Obj, d: Dado) => !!(d.custo && d.custo.x) && !!d.pt && Number(d.pt[1]) === 0
   && maxX(e, j, M.custoComImposto(e, o, d.custo), null, o) < 1;
+/** "the total mana value of other spells you've cast this turn" (Call Forth the Tempest): conta {de: 'turno', o: 'vmMagias'} */
+M.vmMagiasT = (e: Estado, ctx: any) => { const H = e.jogs[ctx.voce].conjH;
+  return H && H.t === e.turno.n ? H.l.filter((m: Obj) => m.id !== ctx.este).reduce((t: number, m: Obj) => t + (M.dadoDe(e, m).vm || 0), 0) : 0; };
+/** sacrificar exceto {poderMax}: "chooses any number of creatures they control with total power 4 or less, then sacrifices
+ *  all other" (Slaughter the Strong): escolhe uma por vez enquanto a soma cabe; sem exceto (qtd 'tudo'), nenhuma fica */
+M.ficamPorPoder = (e: Estado, j: number, cand: number[], ex: any, ask: any) => {
+  const fica = new Set<number>(); let soma = 0;
+  while (ex) {
+    const v = cand.filter(id => !fica.has(id) && soma + M.poder(e, e.objs[id]) <= ex.poderMax); if (!v.length) break;
+    const r = ask(j, 'manter', [...v.map(id => ({ a: 'manter', id })), { a: 'pronto' }], { op: 'sacrificar' });
+    if (!r || r.a !== 'manter') break; fica.add(r.id); soma += M.poder(e, e.objs[r.id]);
+  }
+  return { fica: [...fica], sai: cand.filter(id => !fica.has(id)) };
+};
