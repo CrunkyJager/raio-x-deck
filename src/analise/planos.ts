@@ -271,11 +271,12 @@ export const PLANOS: Plano[] = [
   },
   {
     // T27 parte 2 (planos.md #24): limpar a mesa sempre e sobreviver melhor que todos. Sinal: >= 5 limpa-mesas
-    // e >= 3 proteções/indestrutível/recursão; ou o comandante sobrevive ou se beneficia do limpa-mesa (>= 4).
+    // e >= 3 proteções/indestrutível/recursão; ou o comandante sobrevive ou se beneficia do limpa-mesa (>= 4). Sempre com <= 18 criaturas.
     k: 'limpa', n: 'Limpa e reconstrói', sinonimos: ['limpa-mesa', 'wrath', 'boardwipe'], edh: 'wraths', tipo: 'plano',
     detecta: ({ A, o }) => {
       const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
-      const nW = r('wipe');
+      const nW = r('wipe'), nCri = A.uniq.filter(c => !A.cmds.includes(c) && /Creature/.test(c.t.split(' // ')[0])).length;
+      if (nCri > 18) return false;   // deck de criaturas com alguns limpa-mesas não é este plano
       return (/Whenever (a|another) creature (you control )?dies|Indestructible|Whenever one or more creatures die|destroy all/i.test(o) && nW >= 4) || (nW >= 5 && r('protect') + r('recursion') >= 3);
     },
     quer: () => ['limpa-mesas', 'proteção própria (indestrutível, fase)', 'recursão e motores que não são criatura'],
