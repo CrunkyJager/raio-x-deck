@@ -11,9 +11,9 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "New Blood → Braids, Arisen Nightmare",
-    "Damn → Priest of Forgotten Gods",
-    "Clavileño, First of the Blessed → The Sackville-Bagginses",
+    "New Blood → Priest of Forgotten Gods",
+    "Damn → The Sackville-Bagginses",
+    "Clavileño, First of the Blessed → Braids, Arisen Nightmare",
   ],
 }
 `;
@@ -67,7 +67,7 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "trocas": [
     "Storm Herald → Sword of Fire and Ice",
     "Goblin Anarchomancer → Mask of Memory",
-    "Cultivate → Bloodforged Battle-Axe",
+    "Cultivate → Rogue's Gloves",
   ],
 }
 `;
@@ -83,9 +83,9 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Extinguish All Hope → Athreos, God of Passage",
-    "Battle at the Helvault → Chains of Custody",
-    "Assassin's Trophy → Hardlight Containment",
+    "Extinguish All Hope → Fall of Gil-galad",
+    "Battle at the Helvault → Song of Freyalise",
+    "Assassin's Trophy → Chains of Custody",
   ],
 }
 `;
@@ -103,7 +103,7 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "trocas": [
     "Drumbellower → Minsc & Boo, Timeless Heroes",
     "Seedborn Muse → Chandra, Flamecaller",
-    "Lightning Greaves → Garruk's Uprising",
+    "Lightning Greaves → Kozilek's Command",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wandertale Mentor → Enchantress's Presence",
-    "Fanatic of Rhonas → Bitter Work",
-    "Arcane Signet → Verduran Enchantress",
+    "Gruul Signet → Enchantress's Presence",
+    "Thran Dynamo → Bitter Work",
+    "Cultivate → Verduran Enchantress",
   ],
 }
 `;
@@ -137,9 +137,9 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Trash for Treasure → Sword of Fire and Ice",
-    "Chromatic Lantern → Ultimo, Civilization's End",
-    "Thopter Spy Network → Dragonspark Reactor",
+    "Trash for Treasure → Gideon's Memorial",
+    "Chromatic Lantern → Sword of Fire and Ice",
+    "Thopter Spy Network → Ultimo, Civilization's End",
   ],
 }
 `;
@@ -155,9 +155,9 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "New Blood → Exemplar of Light",
-    "Victimize → Professor Onyx",
-    "Blade of the Bloodchief → Herald's Horn",
+    "New Blood → Priest of Forgotten Gods",
+    "Victimize → Exemplar of Light",
+    "Blade of the Bloodchief → Sejiri Shelter // Sejiri Glacier",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Sword of Fire and Ice",
     "Austere Command → Starfleet Communicator",
-    "Professor Hojo → Tanglespan Lookout",
+    "Darksteel Plate → Trace of Abundance",
   ],
 }
 `;
@@ -192,8 +192,8 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "total": 100,
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
-    "Flawless Maneuver → The Theorist, Jace Beleren",
-    "Taunt from the Rampart → Mentor of the Meek",
+    "Flawless Maneuver → Dismissive Pyromancer",
+    "Taunt from the Rampart → Gran-Gran",
   ],
 }
 `;
@@ -209,9 +209,9 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "terrenos": 35,
   "total": 99,
   "trocas": [
-    "Jaheira, Friend of the Forest → Exemplar of Light",
+    "Jaheira, Friend of the Forest → Waste Not",
+    "Chromatic Lantern → Exemplar of Light",
     "Bag End Banquet → Enduring Innocence",
-    "Chromatic Lantern → Waste Not",
   ],
 }
 `;
@@ -227,9 +227,9 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Land Tax → Bontu's Monument",
-    "Lightning Greaves → Enduring Innocence",
-    "Swiftfoot Boots → Kozilek's Command",
+    "Lightning Greaves → Kozilek's Command",
+    "Swiftfoot Boots → Gideon's Memorial",
+    "Land Tax → Staff of the Storyteller",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → Harbinger of the Tides",
     "Bident of Thassa → The Theorist, Jace Beleren",
-    "Bygone Marvels → Evolution Witness",
+    "Aetherize → Broken Bond",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Archmage Emeritus",
     "Panharmonicon → Nezahal, Primal Tide",
-    "Counterspell → Lyra, Tolarian Archangel",
+    "Counterspell → Nin, the Pain Artist",
   ],
 }
 `;
@@ -337,7 +337,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "trocas": [
     "Faeburrow Elder → The Theorist, Jace Beleren",
     "Propaganda → Exemplar of Light",
-    "Scrawling Crawler → Fathom Mage",
+    "Scrawling Crawler → Kabira Takedown // Kabira Plateau",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Seizan, Perverter of Truth → Chandra, Dressed to Kill",
-    "Font of Mythos → Kazuul's Fury // Kazuul's Cliffs",
-    "Fevered Visions → Hagra Mauling // Hagra Broodpit",
+    "Seizan, Perverter of Truth → Sunset Strikemaster",
+    "Fevered Visions → Beyeen Veil // Beyeen Coast",
+    "Propaganda → Kozilek's Command",
   ],
 }
 `;
@@ -371,9 +371,9 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "terrenos": 39,
   "total": 100,
   "trocas": [
-    "Arcane Signet → Dragonback Assault",
+    "Risen Reef → Dragonback Assault",
+    "Arcane Signet → Teferi's Response",
     "Nature's Lore → Song of Creation",
-    "Three Visits → Sundering Eruption // Volcanic Fissure",
   ],
 }
 `;
@@ -389,9 +389,9 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ephemerate → Akiri, Fearless Voyager",
-    "Chandra's Ignition → Raging Swordtooth",
-    "Monstrous Vortex → Dracosaur Auxiliary",
+    "Ephemerate → Sejiri Shelter // Sejiri Glacier",
+    "Chandra's Ignition → Akiri, Fearless Voyager",
+    "Monstrous Vortex → Raging Swordtooth",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Pack Leader → Kozilek's Command",
-    "Taurean Mauler → Garruk's Uprising",
+    "Lightning Greaves → Kozilek's Command",
+    "Pack Leader → Minsc & Boo, Timeless Heroes",
+    "Heroic Intervention → Staff of the Storyteller",
   ],
 }
 `;
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Wonder → Jace, the Living Guildpact",
     "Ob Nixilis, the Fallen → The Eldest Reborn",
-    "Kishla Skimmer → Liliana, the Last Hope",
+    "Tatyova, Benthic Druid → Liliana, the Last Hope",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Chandra, Dressed to Kill",
     "Hatchery Sliver → Frostcliff Siege",
-    "Patriarch's Bidding → Damocles Base, Sword of Kang",
+    "Patriarch's Bidding → Foot Chopper",
   ],
 }
 `;
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Nezahal, Primal Tide",
-    "Underworld Breach → Supplant Form",
-    "Simian Spirit Guide → Furnace Reins",
+    "Tandem Lookout → Illuminate",
+    "Underworld Breach → Nezahal, Primal Tide",
+    "Simian Spirit Guide → Sudden Breakthrough",
   ],
 }
 `;
@@ -570,8 +570,8 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "total": 100,
   "trocas": [
     "Toxic Deluge → Waste Not",
-    "Rooftop Storm → Braids, Arisen Nightmare",
-    "Empty the Laboratory → Priest of Forgotten Gods",
+    "Rooftop Storm → Priest of Forgotten Gods",
+    "Empty the Laboratory → Braids, Arisen Nightmare",
   ],
 }
 `;
@@ -587,9 +587,9 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Fevered Visions → Marjhan",
-    "Font of Mythos → Chandra, Dressed to Kill",
-    "Teferi's Puzzle Box → Parapet Thrasher",
+    "Fevered Visions → Stump Stomp // Burnwillow Clearing",
+    "Font of Mythos → Marjhan",
+    "Teferi's Puzzle Box → Chandra, Dressed to Kill",
   ],
 }
 `;

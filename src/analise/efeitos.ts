@@ -111,16 +111,20 @@ export const trocaTerreno = (c: Carta) => /discard a land card|return a land you
 // terrenos pelos decks médios do EDHREC (382 decks, ferramentas/calibra): só o custo médio das mágicas explica (erro médio 1,2;
 // o Karsten erra 2,0 e dá ~1 a mais). Gerado por gera_meta.py.
 export const TERR_EDH = { a: 31.53, b: 1.28 };
+/** a carta entra no "compra + ramp de custo ≤ 2" do Karsten? (cada uma tira 0,28 terreno da conta) */
+export function baratoTerreno(c: Carta): 'ramp' | 'compra' | null {
+  if (isLand(c)) return null;
+  if (['pedra', 'dork', 'terreno', 'tesouro'].includes(tipoRamp(c)) && custoRamp(c) <= 2 && !trocaTerreno(c)) return 'ramp';
+  return c.v <= 2 && rolesOf(c).has('draw') ? 'compra' : null;
+}
+export const KARSTEN_BARATO = 0.28;
 export function terrenosFormula(cards: Carta[], cmds: Carta[]) {
   const nonland = cards.filter((c: Carta) => !isLand(c));
   const soma = nonland.reduce((s, c: Carta) => s + c.v, 0), n = nonland.length, media = n ? soma / n : 3;
   const ramp2: any[] = [], compra2: string[] = [];
-  for (const c of nonland) {
-    if (['pedra', 'dork', 'terreno', 'tesouro'].includes(tipoRamp(c)) && custoRamp(c) <= 2 && !trocaTerreno(c)) ramp2.push(c.name);
-    else if (c.v <= 2 && rolesOf(c).has('draw')) compra2.push(c.name);
-  }
+  for (const c of nonland) { const b = baratoTerreno(c); if (b === 'ramp') ramp2.push(c.name); else if (b === 'compra') compra2.push(c.name); }
   const barato = ramp2.length + compra2.length;
-  const pura = 31.42 + 3.13 * media - 0.28 * barato;
+  const pura = 31.42 + 3.13 * media - KARSTEN_BARATO * barato;
   const cmdMV = Math.max(0, ...cmds.map((c: Carta) => c.v));
   const ajustes: any[] = [];
   if (cmdMV >= 6) ajustes.push({ v: 1, t: `comandante de ${cmdMV} manas: +1 (a fórmula só olha as 99 cartas)` });

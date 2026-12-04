@@ -3,7 +3,7 @@ import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
 import { DB, C, THEMES, themesOf, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
@@ -45,11 +45,16 @@ export function triangula(A: Analise, ctx: Dic) {
   const qtd = deckCounts(A);
   for (const c of A.uniq) conta(c, qtd[c.name] || 1);
   const valorK = (k: string, arr: number[]) => { const r = refs.find(x => x.k === k); const s = arr.filter(x => x > 0).sort((a, b) => b - a); return PESO_K[k] * s.reduce((t, x, i) => t + x * precisa(r!, i), 0); };
+  // Karsten: cada compra/ramp de custo ≤ 2 faz as vezes de 0,28 terreno; tirar uma custa 0,28 do próximo terreno, pôr uma rende
+  // isso (sem isso o Bello, 35 terrenos, trocava ramp barato por ameaça e caía 5,4 no banco de 30)
+  const bar = (c: Carta | null) => c && baratoTerreno(c) ? 1 : 0;
+  const terraB = () => listas.lands ? KARSTEN_BARATO * (valorK('lands', listas.lands.concat([1])) - valorK('lands', listas.lands)) : 0;
   const tira = <T,>(arr: T[], x: T) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
   const plano: (c?: any) => number = () => 0;
   // ganho de trocar sai → entra (só as funções que mudam)
   const ganho = (sai: Carta, entra: Carta | null) => {
     const es = efDe(sai), ee = entra ? efDe(entra) : {}; let g = (entra ? plano(entra) : 0) - plano(sai); const det: any[] = [];
+    const dB = bar(entra) - bar(sai); if (dB) { const d = dB * terraB(); g += d; det.push(['lands', d]); }
     for (const k of new Set([...Object.keys(es), ...Object.keys(ee)])) {
       if (!listas[k]) continue; const a = listas[k], b = a.slice(); if (es[k] != null) tira(b, es[k]); if (ee[k] != null) b.push(ee[k]);
       const d = valorK(k, b) - valorK(k, a); g += d; det.push([k, d]);
@@ -79,7 +84,7 @@ export function triangula(A: Analise, ctx: Dic) {
   for (let n = 0; n < ctx.max; n++) {
     const sais = saiC(); if (!sais.length) break;
     // pré-seleção: as 80 que mais somem com o deck como está
-    const ent = pool.filter(c => !ctx.usedIn.has(c.name)).map(c => { const e = efDe(c); let g = plano(c); for (const k in e) if (listas[k]) { const b = listas[k].concat([e[k]]); g += valorK(k, b) - valorK(k, listas[k]); } return { c, g }; }).sort((a, b) => b.g - a.g).slice(0, 80);
+    const ent = pool.filter(c => !ctx.usedIn.has(c.name)).map(c => { const e = efDe(c); let g = plano(c); for (const k in e) if (listas[k]) { const b = listas[k].concat([e[k]]); g += valorK(k, b) - valorK(k, listas[k]); } g += bar(c) * terraB(); return { c, g }; }).sort((a, b) => b.g - a.g).slice(0, 80);
     let best: any = null;
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
