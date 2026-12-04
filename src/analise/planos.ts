@@ -349,6 +349,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence bagunçando a mesa e aproveitando o caos melhor que todos`,
   },
   {
+    // T27 parte 2 (planos.md #33): vários planeswalkers e o ultimate. Sinal: o comandante fala de planeswalkers/lealdade
+    // (Commodore Guff, Dihada, Teferi Temporal Archmage), ou o deck tem >= 10 planeswalkers.
+    k: 'pw', n: 'Superamigos', sinonimos: ['superamigos', 'superfriends', 'planeswalkers'], edh: 'superfriends', tipo: 'plano',
+    detecta: ({ A, o }) => PW_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && /Planeswalker/.test(c.t)).length >= 10,
+    quer: () => ['planeswalkers', 'proliferar e cartas que dão lealdade', 'proteção para os planeswalkers'],
+    frase: nome => `${nome} vence com vários planeswalkers chegando ao ultimate`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -366,7 +374,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -398,6 +406,7 @@ export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an 
 export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
 export const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
 export const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
+export const PW_RX = /planeswalkers? you control|loyalty abilit|loyalty counters? on (each|target|a|another)|\bProliferate\b/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
