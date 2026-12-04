@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.200.0 — 04/12/2026 · tribo do comandante pelo nome inteiro
+FARSEER: o plano Tribo comparava só as 3 primeiras letras do nome da tribo com o texto do comandante. "Art" de Artificer batia com "artifact", e a Breya (13 Artificers por acaso) virava deck de tribo: as trocas punham Herald's Horn e tiravam os redutores de artefato (banco: −9). Agora é o nome inteiro, no singular ou no plural (triboRx: Elf/Elves, Ally/Allies). Nos 30 decks do banco: Breya deixa de ser tribal, e Voja passa a ser ("Elves" não batia com "Elf"); os outros 28 ficam iguais.
+
 ## v0.199.1 — 04/12/2026 · tela de trocas sem erro no banco rápido
 FARSEER: desde a v0.196.1 o banco de 30 joga só base × todas, então cada troca fica sem resultado próprio, e a tela de trocas quebrava ("reading 'wr'") nos 24 decks. Isso não mexia na conta do banco, só na tela. Agora a troca mostra "testada só junto com as outras", e a tabela da Mesa põe "só junto" com "—". Conferido no banco local (Zada, n=20): 0 erros na página.
 
