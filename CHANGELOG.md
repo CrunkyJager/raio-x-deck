@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.198.0 — 04/12/2026 · Mesa: Difícil mais forte
+BONESINGER: o nível Difícil dos oponentes olha 20 jogadas à frente por turno (Médio: 12) e, no ataque, olha até a vez voltar, não só até o fim do combate. O Monte Carlo extra saiu porque não ganhava nada: +0,6 ± 2,5 a 2,4× o tempo. Régua pareada (N=150, sementes 7·10–159): Difícil +5,2 ± 1,4 pontos sobre o Médio, a 1,86× o tempo, erros 0. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0.
+
 ## v0.197.0 — 04/12/2026 · motor-faltas lote 38 (modelos 11–20)
 SPIRITSEER: 20 cartas novas no banco, dos modelos de frase 11–20 da fila (ferramentas/modelos.mjs); 20/20 no teste isolado de carta (Misdirection pulada: precisa de mágica na pilha). Regra nova no motor: "não pode atacar um jogador que já atacou neste turno" (est naoAtacaJaAtacado, M.semReataque: Port Razer, Bloodthirster). Achado e corrigido: contagem sem "o":"quantos" dava 0 (só a ficha nova tinha). Lacunas: 3701 cartas, 434 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1160/1.
 
