@@ -41,3 +41,6 @@ M.foraDaId = (e: Estado, alvo: Obj, cores: string) => {
 /** conta {de: 'turno', o: 'magias'} com quem/f/junta: quem oponentes|jogadores, f filtro, junta 'maior' = de UM jogador (Mindbreak Trap) */
 M.magiasDeOk = (c: any) => [undefined, 'oponentes', 'jogadores'].includes(c.quem) && (!c.f || M.filtroOk(c.f))
   && (!c.junta || (c.junta === 'maior' && !!c.quem));
+/** conta {f} o 'nome' junta 'maior': o maior grupo com o mesmo nome ("eight or more artifacts with the same name", Mechanized Production) */
+M.maiorMesmoNome = (e: Estado, os: Obj[]) => { const n: Record<string, number> = {};
+  for (const x of os) { const k = M.dadoDe(e, x).n || x.n; n[k] = (n[k] || 0) + 1; } return Math.max(0, ...Object.values(n)); };

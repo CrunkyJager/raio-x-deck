@@ -9977,6 +9977,21 @@ caso('702.16', "Commander's Plate: proteção das cores FORA da identidade do se
   e.por(0, "Commander's Plate", { obj: { anexo: { id: b.id, ts: b.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
   igual([e.jogs[0].ci, M.protegeDe(e, b, M.carta('Lightning Bolt')), M.protegeDe(e, b, M.carta('Vampire Nighthawk')), M.protegeDe(e, b, M.carta('Sol Ring'))], ['BG', true, false, false]);
 });
+caso('601.2c', "Agadeem's Awakening: devolve criaturas com VM ≤ X, cada uma com VM DIFERENTE (alvo vmDiferentes)", () => {
+  const e = cena({ campo: [...terras(3, 'Swamp'), ...terras(4, 'Wastes')], mao: [[0, "Agadeem's Awakening"], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
+  for (const id of e.jogs[0].zonas.mao.filter(id => e.objs[id].n !== "Agadeem's Awakening")) M.mover(e, id, 'cemiterio');
+  M.avancar(e); conj(e, "Agadeem's Awakening");
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.a === 'alvo') : p.tipo === 'x' ? 0 : -1);
+  igual(e.campo.filter(id => M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Hill Giant'], 'um Urso só (VM 2 repetido)');
+});
+caso('104.2b', 'Mechanized Production: vence com 8+ artefatos de MESMO NOME (conta {f} o nome junta maior)', () => {
+  for (const [n, vence] of [[7, false], [8, true]] as [number, boolean][]) {
+    const e = cena({ campo: [...Array(n).fill([0, 'Sol Ring']), [0, 'Fire Diamond'], [0, 'Fire Diamond']] });
+    const g = M.carta('Mechanized Production').gat[0].fx[1];
+    M.executar(e, g, ctxT(0), null);
+    igual(!!e.fim, vence, `${n} Sol Rings`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

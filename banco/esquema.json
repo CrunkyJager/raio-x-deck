@@ -972,6 +972,10 @@
     "umAlvo": {
      "const": true,
      "description": "magicaOuHab: só mágica/habilidade com um alvo só (\"with a single target\": Redirect Lightning, Bolt Bend; 115.7)"
+    },
+    "vmDiferentes": {
+     "const": true,
+     "description": "\"that each have a different mana value\" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente"
     }
    }
   },
