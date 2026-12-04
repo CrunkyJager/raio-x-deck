@@ -2,6 +2,7 @@
 
 Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A = RAIOX-A (T43), B = RAIOX-B (T20).
 
+- 04/12 ~13h · FARSEER · v0.191.0: motor-faltas lote 32 (SPIRITSEER 4c404a8a: não anulável — Rise of the Eldrazi, Chandra, Abrupt Decay; Nasty End); 445 com falta; base igual.
 - 04/12 ~12h50 · FARSEER · v0.190.0: motor-faltas lote 31 (SPIRITSEER 3bb2cd57: earthbend — Badgermole Cub, Ba Sing Se, Earthbender Ascension); 447 com falta; base igual.
 - 04/12 ~10h30 · FARSEER · v0.188.0: motor-faltas lote 30 (SPIRITSEER 21be757d: Caged Sun, Forsaken Monument, Arcane Lighthouse); 450 com falta; base igual. SPIRITSEER passa ao pedido da Mesa (ramo mesa-clique).
 - 04/12 ~10h · FARSEER · v0.187.0: motor-faltas lote 29 (SPIRITSEER cf02668b: Electro, Spymaster's Vault, Not Dead After All); 453 com falta; base igual.
