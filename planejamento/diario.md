@@ -166,3 +166,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~09h35: v0.179.0 — T24 (BONESINGER): oponentes próprios (oponentes.js), oponentes-edhrec.js apagado; testes = base.
 - 04/12 ~09h50: v0.180.0 — motor-faltas lote 22 (SPIRITSEER): 3 cartas, 476 com falta; testes = base.
 - 04/12 ~10h25: v0.181.0 — motor-faltas lotes 23–24 (SPIRITSEER): 7 cartas, 469 com falta; testes = base.
+- 04/12 ~10h05: v0.182.0 — motor-faltas lotes 25–26 + fila-faltas.mjs (SPIRITSEER): 460 com falta; testes = base.
