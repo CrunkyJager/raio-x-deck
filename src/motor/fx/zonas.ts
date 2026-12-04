@@ -68,7 +68,7 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q),
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
@@ -84,7 +84,7 @@ Object.assign(H, {
         const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
-        else ids = M.escolherMover(e, ask, j, cand, nq, f) as number[];   // estado/leituras.ts
+        else ids = M.escolherMover(e, ask, j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
       }
       if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está

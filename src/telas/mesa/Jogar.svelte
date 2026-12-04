@@ -32,7 +32,7 @@
     alvo: (q) => `${q.x.n}: ${q.x.dano} de dano — escolha o alvo.`,
     sacrificar: (q) => `${q.x.n} pede um sacrifício: clique no que vai sacrificar.`,
     bloqueio: (q) => `${q.x.de} ataca com ${q.x.n} (${q.x.p}/${q.x.t}). Quem bloqueia?`,
-    descarte: (q) => `Descarte ${q.falta} carta${q.falta > 1 ? 's' : ''}.`,
+    descarte: (q) => q.exilar ? `Exile ${q.falta} carta${q.falta > 1 ? 's' : ''} da mão.` : `Descarte ${q.falta} carta${q.falta > 1 ? 's' : ''}.`,
     pagar: () => 'De onde sai a mana? Clique nas fontes para marcar ou desmarcar.',
   };
   const ZI: Record<string, string> = { exi: '⊘', gri: '▤', cem: '✝', mao: '' };

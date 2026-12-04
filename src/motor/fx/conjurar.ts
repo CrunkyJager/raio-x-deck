@@ -15,7 +15,7 @@ Object.assign(H, {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b).
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada'],   // Grenzo, Chandra −2 (com dura); Cerco
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2 (com dura); Cerco
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)),
@@ -25,7 +25,7 @@ Object.assign(H, {
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {
         const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? j : f.dura === 'proximoFinalSeu' ? { final: j } : null;   // Inti: "until your next end step"
-        for (const o of cand()) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
+        for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }
       if (f.talvez) ctx.pagou = false;                              // "if you don't cast it" (Descendants' Path): {se:{pagou:false}} no efeito seguinte
@@ -199,9 +199,9 @@ Object.assign(H, {
       }
     },
   },
-  trocarAlvos: { fx(e, f, ctx, ask) {                                // "you may choose new targets for target spell or ability" (115.7d): mesmo número, alvos legais
+  trocarAlvos: { campos: ['paraEste'], fx(e, f, ctx, ask) {   // "you may choose new targets for target spell or ability" (115.7d): mesmo número, alvos legais
     for (const o of objsDe(e, f, ctx)) {
-      if (o.zona !== 'pilha' || !o.pil || o.id === ctx.item) continue;
+      if (o.zona !== 'pilha' || !o.pil || o.id === ctx.item || (f.paraEste && M.trocarParaEste(e, o, ctx))) continue;   // fx/extra.ts
       const pl = M.alvosDaCopia(e, o, ctx.voce, true, ask);
       if (!pl.novos) continue;
       o.pil.alvos = pl.alvos; M.eventosAlvo(e, pl.alvos, o.id);

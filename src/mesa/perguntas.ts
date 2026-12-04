@@ -111,8 +111,8 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
     const mao = () => J.zonas.mao.map((id: number) => ({ v: indice(e.objs[id]), n: e.objs[id].n }));
     switch (p.tipo) {
       case 'mulligan': return pede('mulligan', { nm: J.mulls }) === 1 ? 1 : 0;
-      case 'fundo': case 'descartar': {
-        const r = pede(p.tipo === 'fundo' ? 'fundo' : 'descarte', { falta: p.ctx && p.ctx.faltam || 1, ops: mao(), mao: mao() });
+      case 'fundo': case 'descartar': case 'exilarMao': {
+        const r = pede(p.tipo === 'fundo' ? 'fundo' : 'descarte', { falta: p.ctx && p.ctx.faltam || 1, ops: mao(), mao: mao(), ...(p.tipo === 'exilarMao' ? { exilar: true } : {}) });
         const k = opIdx(o => indice(e.objs[o.id]) === r); return k >= 0 ? k : 0;
       }
       case 'acao': {

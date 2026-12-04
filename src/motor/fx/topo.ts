@@ -21,6 +21,17 @@ Object.assign(H, {
   },
   // "look at the top three cards of your library, then put them back in any order" (Halimar Depths, 401.4): quem olha escolhe,
   // uma por vez, a que fica mais embaixo das N; a última escolhida fica no topo
+  // manifestar (701.40a): a carta do topo do grimório entra virada para baixo como criatura 2/2 sem nada; quem controla pode olhar.
+  // Desvirar: pelo custo de mana se é carta de criatura (701.40b, pilha/conjurar.ts). "Its controller manifests" (Reality Shift): quem 'controlador'
+  manifestar: {
+    qtd: q => q === undefined || (Number.isInteger(q) && (q as number) > 0),
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < (f.qtd || 1); i++) {
+        const g = e.jogs[j].zonas.grimorio; if (!g.length) break;
+        const o = M.aplicarEntrada(e, { id: g[g.length - 1], ctrl: j, baixo: 'manifestar' }); if (o) o.olham = [j];
+      }
+    },
+  },
   reordenarTopo: {
     qtd: q => Number.isInteger(q) && (q as number) > 0,
     ok: f => f.em === undefined,
