@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 18h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 20h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 04/12 20h20 — main = v0.199.4
+- Depois das 18h20: v0.199.1 tela de trocas sem erro 'wr' · v0.199.2 simulada acaba a partida com campo > 1000 objetos (Scute Swarm) · v0.199.3 motivo do corte sem "Terrenos" · v0.199.4 Mesa ao vivo acaba com campo > 500.
+- **Rodando (banco n=100):** main 47439792453 · tribo-nome-2 47439797661 (Tribo pelo nome inteiro) · compra-op 47440447715 · roda-todos 47442857202 · tema-cmd 47443434242. Não piorou → juntar na ordem tribo → compra-op → roda-todos → tema-cmd.
+- **Decidi sem você (revisar):** limites de campo 1000 (simulada) / 500 (ao vivo) acabam a partida; tema do comandante entra na sinergia (ramo tema-cmd); juntar os ramos sem perguntar se o banco não piorar.
+- **Breya (−9):** as trocas cortam os redutores de custo de artefato (Etherium Sculptor, Foundry Inspector, Mechanaut: "ramp sobrando", efetividade 0,6) e põem remoção/proteção genérica. Medindo troca por troca na Mesa.
 
 ## 04/12 18h20 — main = v0.199.0
 - v0.198.1 T23 cortes exatos (BONESINGER; ganho 0–3%; contador de versão medido 1,03× → T23 fechada por ora) · v0.199.0 sinergia do banco próprio (sem Forge) + ramp ≤2 = 0,28 terreno.
