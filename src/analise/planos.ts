@@ -216,6 +216,17 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence encadeando turnos extras`,
   },
   {
+    // T27 parte 2 (planos.md #19): rampar muito e ganhar com uma mágica X enorme. Sinal: o comandante dobra mana/
+    // barateia X ou o deck tem >= 4 mágicas X de dano/dreno.
+    k: 'fireball', n: 'Fireball / mágica X', sinonimos: ['fireball', 'mágica x', 'x spells'], edh: 'x spells', tipo: 'plano',
+    detecta: ({ A, o }) => {
+      const nX = A.uniq.filter(c => !A.cmds.includes(c) && XDANO_RX.test(c.o || '') && /\{X\}/.test(c.m || '')).length;
+      return (DOBRA_RX.test(o) || /\{X\}[^.]*cost|X is (twice|doubled)/i.test(o)) ? nX >= 2 : nX >= 4;
+    },
+    quer: () => ['mágicas X que causam dano ou drenam', 'ramp grande', 'dobradores de mana'],
+    frase: nome => `${nome} vence rampando muito e soltando uma mágica X enorme`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -233,7 +244,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -251,6 +262,8 @@ export const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )
 export const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
 export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|X) mana|Add an amount of/i;
 export const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
+export const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
+export const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
