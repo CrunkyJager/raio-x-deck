@@ -15,10 +15,12 @@ def um(path):
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1400, 'height': 1000}); erros = []
         pg.on('pageerror', lambda e: erros.append(str(e)))
         try:
-            pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("window.RAIOX && window.RAIOX.C('Sol Ring')", timeout=60000)
+            pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("!!window.RAIOX", timeout=60000)
             pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0')" % N)
-            pg.reload(); pg.wait_for_function("window.RAIOX && window.RAIOX.C('Sol Ring')", timeout=60000)
-            pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()"); pg.wait_for_timeout(1500)
+            pg.reload(); pg.wait_for_function("!!window.RAIOX", timeout=60000)
+            pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()")
+            # T49 (v0.80.0): as cartas vêm em pedaços por cor; o run() baixa as cores do deck e só então analisa
+            pg.wait_for_function("RAIOX.last && RAIOX.last.cmds && RAIOX.last.cmds.length > 0", timeout=120000); pg.wait_for_timeout(1500)
             pg.evaluate("location.hash='#trocas'"); pg.wait_for_timeout(3000)
             sw = pg.evaluate("RAIOX.swaps().filter(s=>s.on).map(s=>s.out+' → '+s.inn)")
             if not sw: return path, {'sw': [], 'd': 0, 'se': 0, 'base': None, 'erros': erros}

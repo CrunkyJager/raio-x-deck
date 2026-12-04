@@ -1,5 +1,5 @@
 // ferramentas/lacunas.mjs — a régua do MOTOR NOVO (src/motor + banco/cartas): o que ele ainda não faz ou faz aproximado.
-// (lacunas.js mede o motor antigo, motor/engine.js; não serve mais de régua.)
+// (o lacunas.js do motor velho saiu na T49; T24 fechou a aposentadoria.)
 // Duas fontes, sem rodar o motor (lê só arquivos, ~1 s):
 //   falta          — as frases "falta" das cartas do banco (o que a carta escrita diz que o motor não sabe);
 //   simplificação  — os comentários "Simplificação/aproxima" de src/motor/*.ts, ligados às cartas que usam o que o

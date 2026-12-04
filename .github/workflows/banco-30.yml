@@ -22,7 +22,7 @@ jobs:
       - run: npm ci && pip install playwright && python -m playwright install --with-deps chromium
       - name: site local + banco
         run: |
-          npx vite --port 8765 --strictPort >/dev/null 2>&1 &   # T43: análise/montar/mesa são módulos de src/
+          npm run dev -- --port 8765 --strictPort >/dev/null 2>&1 &   # predev gera o db/ (fora do git); sem ele window.RAIOX não sobe
           for i in $(seq 60); do curl -fs http://localhost:8765/ >/dev/null && break; sleep 1; done
           python3 ferramentas/calibra/banco_mesa.py ci "${{ inputs.n || '200' }}" 4 | tee banco.log
           { echo '## Banco de 30'; echo '```'; tail -35 banco.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

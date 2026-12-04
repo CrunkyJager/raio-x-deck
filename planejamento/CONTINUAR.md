@@ -2,12 +2,13 @@
 
 Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
-## 04/12 ~07h55 (salvo antes de reiniciar o PC) — main = v0.173.0
-- **Ramo `juntar-174` (no GitHub, falta testar e publicar):** motor-faltas lotes 1–20 do SPIRITSEER (último fb1be1da; cartas com falta 529→485; bug do destruir que não gravava o resultado — Fumigate & cia.) + T21 pedaço 6 do BONESINGER (IA padrão dos oponentes; base IA 10,5/33,0/21,0/35,5 t9,5) + verifica.py da T23 (opção 1 do Felipe: base do CI no robô básico, amostra de 20 partidas com IA, velocidade = não piorar 20%).
-- **Próximo:** gravar `partida_ia` (Stangg 20 5 com IA) e `vel_ci` 2.69 no base.json → raiox-testes → v0.174.0 → marcar T21, T22 (já feita pela T49) e T23 → T24.
-- **Adeptos:** BONESINGER → T24 (migração; pede ok do Felipe). SPIRITSEER → 'falta' por popularidade (adiadas: Deflecting Palm, Forsaken Monument, Lion's Eye Diamond, Archway of Innovation, Return the Favor, Season of Gathering).
-- **Decidi sem você (revisar):** Mesa simulada segue no robô básico (com IA ~3× mais lenta).
-- **Pendências do Felipe:** ok da T24; arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
+## 04/12 ~09h — main = v0.177.1
+- Feito hoje: v0.174 (T21/T22/T23), v0.175 T25 guia (aprovada), v0.176 T26 docs/+LICENSE+aviso de fã, v0.177 T27 parte 1 (catálogo src/analise/planos.ts; 34 decks idênticos), v0.177.1 banco de 30 consertado (quebrado desde 29/11).
+- **T27 parte 2 em teste:** ramo `t27-largo` (plano Ir largo, 15 dos 34 decks; foto da análise já atualizada). Banco de 30 no GitHub: main 47328206886 × t27-largo 47328211813. Não piorou → juntar como v0.178.0; depois o próximo plano do planos.md (#4 criaturas grandes).
+- **T24:** BONESINGER, ramo `t24-migracao` (pedaços 1–2 no GitHub; pedaço 3 apaga oponentes-edhrec.js). Juntar quando ele avisar.
+- **SPIRITSEER:** ramo `motor-faltas` (faltas por popularidade + 2 bugs da fumaça).
+- **Decidi sem você (revisar):** Mesa simulada segue no robô básico (com IA ~3× mais lenta). Felipe 04/12: não perguntar mais — escolher a recomendada e anotar aqui.
+- **Pendências do Felipe:** arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
 
 ## Como começar (qualquer PC)
 1. `git clone https://github.com/CrunkyJager/raio-x-deck` (ou `git pull` se já tiver) → `npm ci`.
@@ -145,3 +146,8 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 
 ## Amanhã (trabalho, coordenador /raiox)
 `git fetch` → ler o "Estado" deste arquivo (pode ter mudado em casa) → revisar os ramos `casa-*` → integrar na main → seguir o "Próximo passo".
+
+## Decidi sem você (revisar) — T24, BONESINGER 04/12
+- Oponentes próprios (`oponentes.js`): popularidade do Scryfall só desempata nota igual; só cartas do banco próprio; bracket 2, até US$ 10.
+- `exemplos.js` (4 decks médios do EDHREC, régua dos testes) ficou: trocar muda toda a base → pendência à parte.
+- Banco de 30 não rodado: a Mesa padrão não usa os 30 extras, igual por construção.

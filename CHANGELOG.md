@@ -2,6 +2,33 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.181.0 — 04/12/2026 · motor-faltas lotes 23–24
+SPIRITSEER: o motor passa a jogar Narset, Approach of the Second Sun, Spinerock Knoll, Muddle the Mixture, Spellskite, Siren Stormtamer e Soul Shatter (lacunas: 476 → 469 com falta; 5 simplificações). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1107/1 · 1ª tela 0,93 MB.
+
+## v0.180.0 — 04/12/2026 · motor-faltas lote 22
+SPIRITSEER: o motor passa a jogar Fact or Fiction, Torment of Hailfire e Ledger Shredder (lacunas: 479 → 476 com falta). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1103/1 · 1ª tela 0,93 MB.
+
+## v0.179.0 — 04/12/2026 · T24: oponentes próprios no lugar do oponentes-edhrec.js
+BONESINGER: `ferramentas/oponentes.mjs` monta os decks de oponente da Mesa só com cartas do banco próprio (bracket 2, até US$ 10; popularidade do Scryfall só desempata) → `oponentes.js`; `porta.oponentes()`; a Mesa mostra a fonte "deck montado pelo Raio-X" (id `rx:`; escolha salva `ed:` migra sozinha); parceiros viram dois comandantes. `oponentes-edhrec.js` apagado. `exemplos.js` (4 decks da régua) fica — trocar muda toda a base. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1100/1 · lacunas 479 com falta · 1ª tela 0,93 MB.
+
+## v0.178.1 — 04/12/2026 · conserto: banco de 30 no GitHub sobe o db/
+O CI do banco subia `npx vite` direto e pulava o `predev` (`pedacos.mjs`), que gera o `db/` (fora do git); sem o `db/indice.json` a análise não subia e os 30 decks falhavam esperando `window.RAIOX`. Agora sobe com `npm run dev`. Conferido num checkout limpo: sem o `db/` não sobe, com ele sobe.
+
+## v0.178.0 — 04/12/2026 · motor-faltas lote 21
+SPIRITSEER: o motor passa a jogar Gemstone Caverns, Sylvan Library, Reality Shift, Dauthi Voidwalker, Saw in Half e Hydroelectric Specimen (lacunas: 485 → 479 com falta). Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1100/1 · lacunas 3649 · 1ª tela 0,93 MB.
+
+## v0.177.1 — 04/12/2026 · conserto: banco de 30 voltou a rodar
+O `banco_mesa.py` esperava `RAIOX.C('Sol Ring')` ao abrir a página; desde a v0.80.0 (T49) as cartas vêm em pedaços por cor e só chegam depois de analisar um deck, então os 30 decks falhavam em 60 s (o banco do GitHub não rodava desde 29/11). Agora espera o `RAIOX` e, depois do `run()`, a análise pronta (`RAIOX.last`).
+
+## v0.177.0 — 04/12/2026 · T27 parte 1: catálogo de planos
+FARSEER: `src/analise/planos.ts` com os 4 planos que o `planoDe` conhecia (goad, ataque, tribo, voltron): nome, sinônimos, tag do EDHREC, detecção, o que o plano quer, faixas que muda (voltron: proteção 7–14, remoção 5–10) e a frase do quadro. Plano novo vira uma entrada, não quatro if espalhados. **Resultado idêntico** nos 34 decks (4 exemplos + 30 do banco): plano, faixas e todas as trocas iguais às da v0.176.0. Testes da análise 85/85.
+
+## v0.176.0 — 04/12/2026 · T26: docs/, licença GPL-3 e aviso de não oficial
+FARSEER: pasta `docs/` com índice, `ARQUITETURA.md` (partes do sistema e fluxo dos dados) e `decisoes/` (9 decisões, uma página cada: grátis, GPL-3, EDHREC só link, banco próprio do Oracle, motor próprio, Vite+TS+Svelte, IA nos oponentes, velocidade "não piorar", numeração das tarefas). `LICENSE` GPL-3 na raiz (decisão de 23/11). Rodapé do site: "conteúdo de fã, gratuito e não oficial". Motor e análise não mudam.
+
+## v0.175.0 — 04/12/2026 · T25: guia CONTRIBUINDO.md
+FARSEER: `CONTRIBUINDO.md` na raiz (objetivo, começar, como ler uma carta pelo banco próprio, como mexer em plano, como validar com a base do CI, como entra na main, escrita em português). README com os arquivos de hoje (src/analise, src/motor + banco/cartas, src/mesa) e link para o guia. A skill /raiox aponta para o guia. Só documentação: código e testes não mudam.
+
 ## v0.174.0 — 04/12/2026 · T21 fechada: IA padrão nos oponentes + motor-faltas 2–20 + T23 decidida
 BONESINGER (t21-p6): a IA nova vira o padrão dos oponentes na Mesa ao vivo; teto CAMPO_TETO para mesa enorme (semente 5·158). A Mesa simulada continua no robô básico (IA ali = ~3× mais lenta). SPIRITSEER (motor-faltas lotes 2–20): mais cartas jogáveis pelo motor (lacunas: 524 → 485 com falta). T23, decisão do Felipe (opção 1): a meta de velocidade vira "não piorar" (CI avisa se cair mais de 20% da base vel_ci 2,69 partidas/s no GitHub); o CI roda a partida do robô básico (200, compara com a base) e uma amostra de 20 partidas com a IA (erro trava; % diferente só avisa). **Bases**: básico Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · IA Stangg 20 5 = 10,0/25,0/30,0/35,0, turno 10,8, erros 0. Testes: Vitest 1094/1 · lacunas 3649 (485 com falta) · 1ª tela 0,93 MB.
 

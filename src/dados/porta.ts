@@ -17,9 +17,10 @@ export function sinergia(): Record<string, any> {
 }
 /** Preços do MYP Cards: {p: {nome: R$}, data}. */
 export const precosMyp = (): { p?: Record<string, number>; data?: string } | null => w.PRECOS_MYP || (IND ? { p: MYP, data: IND.data } : null);
-/** Decks de exemplo e oponentes do EDHREC: {nome: lista}. */
+/** Decks de exemplo: {nome: lista}. */
 export const exemplos = (): Record<string, string> => w.EXEMPLOS || {};
-export const oponentesEdhrec = (): Record<string, any> => w.OPONENTES_EDHREC || {};
+/** Decks de oponente montados pelo próprio Raio-X (oponentes.js, gerado por ferramentas/oponentes.mjs; T24): {nome: lista}. */
+export const oponentes = (): Record<string, string> => w.OPONENTES || {};
 
 // ---------- T49 passo 3: pedaços por identidade de cor (db/, gerado por ferramentas/db/pedacos.mjs) ----------
 // Enquanto o index.html ainda carrega os scripts grandes, o global vale e nada é baixado. Sem o global, a porta
