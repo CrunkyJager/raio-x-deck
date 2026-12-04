@@ -124,7 +124,7 @@ M.enjooAtv = (e: Estado, o: Obj) => {
   for (const id of indice(e).est) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'ativaComoPressa' && s.afeta && typeof s.afeta === 'object' && (!s.se || M.condicao(e, s.se, { voce: F.ctrl, este: F.id })) && M.bate(e, o, { zona: 'campo', ...s.afeta }, { voce: F.ctrl, este: F.id })) return false; }
   return true;
 };
-M.vidaFixa = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'vidaNaoMuda');
+M.vidaFixa = (e: Estado, j: number, ganho = false) => estJog(e, j, s => s.modo === 'vidaNaoMuda' || (!ganho && s.modo === 'naoPerdeVida'));   // ganho: deixa
 // "you can't lose the game and your opponents can't win the game" (Darksteel/Platinum Angel, CR 104.3 / 104.2)
 M.naoPerde = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'naoPerdeJogo');
 M.naoVence = (e: Estado, j: number) => e.jogs.some(J => J.i !== j && !J.saiu && M.naoPerde(e, J.i));

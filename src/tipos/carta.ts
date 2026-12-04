@@ -1853,6 +1853,7 @@ export interface RxEst {
     | 'conjurarComLampejo'
     | 'desviraNoTurnoDeOutro'
     | 'vidaNaoMuda'
+    | 'naoPerdeVida'
     | 'naoPerdeJogo'
     | 'maxAtacantes'
     | 'protecaoJogador'

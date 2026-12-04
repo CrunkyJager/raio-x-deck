@@ -40,7 +40,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
   const ff = f.zona ? f : { ...f, zona: 'campo' };
   if (a.ouZona && o.zona === a.ouZona) return M.bate(e, o, { ...f, zona: a.ouZona }, ctx);   // "from the battlefield and/or … from graveyards" (Angel of Serenity)
-  return M.bate(e, o, ff, ctx);
+  return M.bate(e, o, ff, ctx) && M.miraOk(e, o, a, ctx);   // mira: "spell that targets you" (Dawn Charm)
 };
 // só lê: em lote (cada alvoLegal olha palavra-chave/P-R, e com mil fichas a contagem das estáticas pesava)
 M.alvosPossiveis = (e: Estado, a: Alvo, ctx: Ctx) => M.lote(() => alvosPoss(e, a, ctx));

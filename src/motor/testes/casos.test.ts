@@ -10466,6 +10466,30 @@ caso('601.2f', 'Hagra Mauling: custa {1} a menos se ALGUM oponente não controla
   igual(M.custoComImposto(e, naMao(e, 0, 'Hagra Mauling')).g, 1, 'um oponente sem básico: {1} a menos');
   ok(M.condicao(e, { existe: { f: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' }, porOponente: true } }, { voce: 0 }) === false, 'min (padrão ≥1) segue igual');
 });
+caso('118.9', 'As Foretold / One with the Multiverse: o custo {0} vale fora da mão (As Foretold: qualquer zona; One: mão ou grimório), não em outra zona', () => {
+  const e = cena({ campo: [[0, 'As Foretold'], [0, 'One with the Multiverse']], mao: [[0, 'Grizzly Bears']] }); e.pend = [];
+  const af = e.objs[e.campo.find(id => e.objs[id].n === 'As Foretold')!]; af.marc = { time: 2 };
+  const gb = naMao(e, 0, 'Grizzly Bears'); M.mover(e, gb.id, 'cemiterio');
+  const alt = M.altDe(e, 0, gb); ok(!!alt && M.vmDe(alt) === 0, 'do cemitério: As Foretold deixa grátis');
+  af.marc = { time: 1 }; igual(M.altDe(e, 0, gb), undefined, 'vm 2 > 1 marcador: One with the Multiverse não vale no cemitério');
+  M.mover(e, gb.id, 'grimorio'); const alt2 = M.altDe(e, 0, gb); ok(!!alt2 && M.vmDe(alt2) === 0, 'do grimório: One with the Multiverse');
+});
+caso('115.1', 'Dawn Charm: o 3º modo só mira mágica que mira VOCÊ (mira voce em alvo de filtro na pilha)', () => {
+  const a = M.carta('Dawn Charm').alvos[1];
+  const e = cena({ jogs: 3, mao: [[1, 'Lightning Bolt'], [1, 'Shock']] }); e.pend = [];
+  const lb = naMao(e, 1, 'Lightning Bolt'), sh = naMao(e, 1, 'Shock');
+  M.mover(e, lb.id, 'pilha'); lb.pil = { alvos: [[{ jog: 0 }]] }; M.mover(e, sh.id, 'pilha'); sh.pil = { alvos: [[{ jog: 2 }]] };
+  const pode = M.alvosPossiveis(e, a, { voce: 0, este: -1 }).map((x: AlvoEscolhido) => e.objs[x.o!].n);
+  igual(pode, ['Lightning Bolt'], 'só a que mira você');
+});
+caso('119.7', "Everybody Lives!: neste turno ninguém perde vida (dano e perda), mas ganhar vida pode", () => {
+  const d = M.carta('Everybody Lives!'); ok(M.fxSuportado(d.fx), 'aceito');
+  const e = cena({}); e.pend = [];
+  M.executar(e, d.fx[1], { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const v0 = e.jogs[1].vida; M.danoJogador(e, 1, 3); M.executar(e, { op: 'perderVida', quem: 'cadaJogador', qtd: 2 }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual(e.jogs[1].vida, v0, 'não perde');
+  M.ganharVida(e, 1, 4); igual(e.jogs[1].vida, v0 + 4, 'ganha');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
