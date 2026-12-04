@@ -134,7 +134,7 @@ function acaoDoTurno(e: Estado) {
       for (const id of e.campo.slice()) { const o = e.objs[id]; if (o.ctrl === a && M.capitulos(M.dadoDe(e, o))) M.porHistoria(e, o, 1); }
       break;
     case 'compra':                                                  // CR 504.1; 103.8a só em 2 jogadores
-      if (!(T.n === 1 && e.jogs.length === 2)) {
+      if (!(T.n === 1 && e.jogs.length === 2) && !M.estSeu(e, a, 'pularCompra')) {   // pularCompra: "Skip your draw step" (Necropotence)
         if (M.temDragar(e, a)) M.iniciarProc(e, { tp: 'compra', j: a, qtd: 1 });   // dragar (702.52a): pergunta antes de comprar
         else M.comprar(e, a, 1);
       }

@@ -9929,6 +9929,28 @@ caso('701.23', 'Emergent Ultimatum: busca até 3 MONOCOLORIDAS de nomes diferent
   M.executar(e, fx[1], ctx, askBas(e));
   igual([e.jogs[0].zonas.exilio.length, ctx.movidos.length, e.jogs[0].zonas.grimorio.length], [1, 1, g0 - 1], 'uma voltou ao grimório; sobra uma para conjurar');
 });
+caso('504.1', 'Necropotence: "Skip your draw step" (est pularCompra): não compra na etapa de compra', () => {
+  for (const [com, n] of [[true, 0], [false, 1]] as [boolean, number][]) {
+    const e = cena({ campo: com ? [[0, 'Necropotence']] : [], mao: [[0, 'Lightning Bolt']], passo: 'manutencao' }); e.pend = [];
+    const m = e.jogs[0].zonas.mao.length;
+    passarAte(e, 'principal1');
+    igual(e.jogs[0].zonas.mao.length - m, n, com ? 'com Necropotence' : 'sem');
+  }
+});
+caso('105.4', 'Heraldic Banner: suas criaturas da COR ESCOLHIDA ganham +1/+0 (filtro cor escolhida)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const hb = e.por(0, 'Heraldic Banner', { obj: { escolha: { cor: 'R' } } }); e.vCamada = (e.vCamada || 0) + 1;
+  igual([pr(e, objN(e, 0, 'Hill Giant')), pr(e, objN(e, 0, 'Grizzly Bears')), pr(e, objN(e, 1, 'Grizzly Bears'))], [[4, 3], [2, 2], [2, 2]], 'só a vermelha minha');
+  ok(hb, 'banner');
+});
+caso('603.10a', "Kaya's Ghostform: dispara se a encantada morre OU é exilada (gat sai paraZona exilio); voltar à mão não", () => {
+  for (const [para, n] of [['exilio', 1], ['mao', 0], ['cemiterio', 1]] as [string, number][]) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); const b = objN(e, 0, 'Grizzly Bears');
+    e.por(0, "Kaya's Ghostform", { obj: { anexo: { id: b.id, ts: b.ts } } }); e.pend = [];
+    M.mover(e, b.id, para as any);
+    igual(e.pend.filter((p: any) => p.n === "Kaya's Ghostform").length, n, para);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
