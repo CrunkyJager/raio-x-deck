@@ -20,7 +20,7 @@
 
   // ---------- teste das trocas ----------
   const TR = $derived(S.rtrocas ? (S.rtrocas.r.pares || S.rtrocas.r) : []);
-  const verd = (t: any) => t.ok ? ['ajuda', 'good'] : t.d < -1.5 * t.se ? ['piora', 'bad'] : ['empate', 'info'];
+  const verd = (t: any) => t.d == null ? ['só junto', 'info'] : t.ok ? ['ajuda', 'good'] : t.d < -1.5 * t.se ? ['piora', 'bad'] : ['empate', 'info'];
 </script>
 
 {#snippet linhaT(nome: string, n: number, x: any, d: any)}<tr><td>{nome}</td><td class="n">{n}</td><td class="n">{x ? pct(x.wr) : '—'}</td><td class="n">{#if d}<b>{pts(d.d)}</b> ±{fx(d.se)}{:else}—{/if}</td><td class="n">{x ? fx(x.t3) : '—'}</td><td class="n">{x ? fx(x.t5) : '—'}</td><td class="n">{x && x.cmdT ? fx(x.cmdT) : '—'}</td></tr>{/snippet}
@@ -71,7 +71,7 @@
 {#if !TR.length}<section class="panel"><h2>Teste das trocas</h2><p>Nenhuma das trocas marcadas pôde ser testada (as cartas não foram achadas no deck montado).</p></section>
 {:else}<section class="panel answer"><h2>Teste das trocas</h2>
   <p class="lead">Cada troca jogou {S.rtrocas.N.toLocaleString('pt-BR')} partidas com as mesmas cartas sorteadas que a lista atual, então a diferença vem da troca e não da sorte. "Ajuda" só quando o ganho passa de 1,5 vez o ruído.</p>
-  <div class="tw"><table><thead><tr><th>Sai</th><th>Entra</th><th>Vitórias</th><th>Ruído</th><th>Resultado</th></tr></thead><tbody>{#each TR as t}{@const [v, k] = verd(t)}<tr><td><button class="cn" data-card={t.nomeS}>{t.nomeS}</button></td><td><button class="cn" data-card={t.nomeE}>{t.nomeE}</button></td><td class="n"><b>{pts(t.d)}</b> ponto{Math.abs(t.d) >= 2 ? 's' : ''}</td><td class="n">±{fx(t.se)}</td><td><span class="sev s{k === 'good' ? 1 : k === 'bad' ? 3 : 2}" style="background:var(--{k})">{v}</span></td></tr>{/each}</tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Sai</th><th>Entra</th><th>Vitórias</th><th>Ruído</th><th>Resultado</th></tr></thead><tbody>{#each TR as t}{@const [v, k] = verd(t)}<tr><td><button class="cn" data-card={t.nomeS}>{t.nomeS}</button></td><td><button class="cn" data-card={t.nomeE}>{t.nomeE}</button></td>{#if t.d == null}<td class="n">—</td><td class="n">—</td>{:else}<td class="n"><b>{pts(t.d)}</b> ponto{Math.abs(t.d) >= 2 ? 's' : ''}</td><td class="n">±{fx(t.se)}</td>{/if}<td><span class="sev s{k === 'good' ? 1 : k === 'bad' ? 3 : 2}" style="background:var(--{k})">{v}</span></td></tr>{/each}</tbody></table></div>
   <p class="note">Uma troca que empata pode valer pelo conceito do deck ou pelo preço; uma que piora merece outra opção para entrar. Os gráficos de cada troca aparecem na <a href="#trocas">aba Trocas</a>.</p></section>
 {/if}
 {/if}

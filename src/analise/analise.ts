@@ -307,12 +307,13 @@ function swapNums(A: Analise, s: Troca) {
   const o = C(s.out), n = C(s.inn); if (!o || !n) return '';
   const t = testeDe(s), T = teste();
   let mesa;
-  if (t && T) {
+  // banco de 30 (raiox:soTodas, v0.196.1): só base × todas, a troca sozinha não foi jogada (sem cSai/cEntra/d)
+  if (t && T && t.cSai && t.cEntra && t.d != null) {
     const ref = T.base, linhas = [[s.out, t.cSai, 'sai'], [s.inn, t.cEntra, 'entra']];
     const max = Math.max(0.05, ref * 2, ...linhas.map(l => (l[1].wr || 0) * 1.15));
     mesa = linhas.map(([nm, c, k]) => `<div class="vs-l"><span class="vs-n ${k}">${esc(nm)}</span><span class="trilho">${c.wr != null ? `<i class="${c.wr >= ref ? 'bom' : 'ruim'}" style="width:${(100 * c.wr / max).toFixed(1)}%"></i>` : ''}<span class="ref" style="left:${(100 * ref / max).toFixed(1)}%" title="Média do deck: ${pctTxt(ref)}"></span></span><span class="vs-p">${pctTxt(c.wr)}</span><span class="vs-j" title="partidas em que a carta apareceu">${c.j}</span></div>`).join('')
       + `<p class="note vs-r">Vence quando a carta aparece; o tracinho dourado é a média do deck (${pctTxt(ref)}). A troca: <b class="${t.ok ? 'bom' : t.d < -1.5 * t.se ? 'ruim' : ''}">${ptsTxt(t.d)} pontos</b> (±${t.se.toFixed(1).replace('.', ',')}).</p>`;
-  } else mesa = `<p class="note">${T ? 'Esta troca não estava marcada (ou mudou de carta) no último teste.' : 'Ainda sem teste.'} <button class="btn small" data-swtest>Testar na mesa simulada</button></p>`;
+  } else mesa = `<p class="note">${t && T ? 'Esta troca foi testada só junto com as outras (o teste de cada uma ficou de fora).' : T ? 'Esta troca não estava marcada (ou mudou de carta) no último teste.' : 'Ainda sem teste.'} <button class="btn small" data-swtest>Testar na mesa simulada</button></p>`;
   // preço: barra que vai para a esquerda (economiza) ou para a direita (soma), na escala da maior troca
   const dv = ((n.usd || 0) - (o.usd || 0)) * est.usdBrl;
   const escala = Math.max(5, ...SWAPS.map(x => Math.abs(((C(x.inn) || {}).usd || 0) - ((C(x.out) || {}).usd || 0)) * est.usdBrl));

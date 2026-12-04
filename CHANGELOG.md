@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.199.1 — 04/12/2026 · tela de trocas sem erro no banco rápido
+FARSEER: desde a v0.196.1 o banco de 30 joga só base × todas, então cada troca fica sem resultado próprio, e a tela de trocas quebrava ("reading 'wr'") nos 24 decks. Isso não mexia na conta do banco, só na tela. Agora a troca mostra "testada só junto com as outras", e a tabela da Mesa põe "só junto" com "—". Conferido no banco local (Zada, n=20): 0 erros na página.
+
 ## v0.199.0 — 04/12/2026 · sinergia sem Forge + ramp barato conta como terreno
 FARSEER: (1) a tabela de sinergia (sinergia-db.js) agora é gerada do nosso banco de cartas (ferramentas/sinergia/do_banco.py), sem o Forge (Felipe 04/12: "não quero mais usar o forge pra nada"). (2) Trocas: compra e ramp de custo ≤ 2 contam 0,28 de terreno (Karsten), então o Bello deixa de cortar ramp barato. Banco de 30 (n=100, 24 decks em comum): main −0,88 · sinergia própria +0,04 · ramp barato −0,29 (Bello −9 → −4). 34 fotos da análise regeradas. 
 
