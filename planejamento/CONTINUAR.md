@@ -2,12 +2,12 @@
 
 Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
-## 04/12 ~07h55 (salvo antes de reiniciar o PC) — main = v0.173.0
-- **Ramo `juntar-174` (no GitHub, falta testar e publicar):** motor-faltas lotes 1–20 do SPIRITSEER (último fb1be1da; cartas com falta 529→485; bug do destruir que não gravava o resultado — Fumigate & cia.) + T21 pedaço 6 do BONESINGER (IA padrão dos oponentes; base IA 10,5/33,0/21,0/35,5 t9,5) + verifica.py da T23 (opção 1 do Felipe: base do CI no robô básico, amostra de 20 partidas com IA, velocidade = não piorar 20%).
-- **Próximo:** gravar `partida_ia` (Stangg 20 5 com IA) e `vel_ci` 2.69 no base.json → raiox-testes → v0.174.0 → marcar T21, T22 (já feita pela T49) e T23 → T24.
-- **Adeptos:** BONESINGER → T24 (migração; pede ok do Felipe). SPIRITSEER → 'falta' por popularidade (adiadas: Deflecting Palm, Forsaken Monument, Lion's Eye Diamond, Archway of Innovation, Return the Favor, Season of Gathering).
+## 04/12 ~08h05 — main = v0.174.0
+- **v0.174.0 publicada:** T21 (IA padrão nos oponentes), T22 (feita pela T49) e T23 (opção 1: não piorar velocidade; IA em amostra de 20 no CI) FECHADAS. Base básico 10,5/36,0/17,5/36,0 t9,7 · IA 10,0/25,0/30,0/35,0 t10,8 · vel_ci 2,69.
+- **T24 liberada pelo Felipe (04/12 08h):** BONESINGER no ramo `t24-migracao` (aviso "T24 pedaço N").
+- **SPIRITSEER:** ramo `motor-faltas` — faltas por popularidade + 2 bugs da fumaça (Firebender Ascension; lote que não termina). Adiadas: Deflecting Palm, Forsaken Monument, Lion's Eye Diamond, Archway of Innovation, Return the Favor, Season of Gathering.
 - **Decidi sem você (revisar):** Mesa simulada segue no robô básico (com IA ~3× mais lenta).
-- **Pendências do Felipe:** ok da T24; arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
+- **Pendências do Felipe:** arte dos tokens; lista Ultra Magnus com nomes reais; T46 Apps Script "Acesso negado".
 
 ## Como começar (qualquer PC)
 1. `git clone https://github.com/CrunkyJager/raio-x-deck` (ou `git pull` se já tiver) → `npm ci`.
