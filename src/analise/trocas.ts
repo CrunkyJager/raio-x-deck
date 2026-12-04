@@ -104,7 +104,8 @@ export function triangula(A: Analise, ctx: Dic) {
 // texto das trocas da triangulação
 export function textoTri(A: Analise, b: Dic) {
   const refOf = (k: string): Omit<Faixa, 'k'> | undefined => k === 'plano' ? { n: 'O plano (cartas do tema e ameaças)', lo: 30, hi: 48 } : k === 'corpos' ? REF_CORPOS : A.refs.find(r => r.k === k);
-  const pior = b.det.filter(([, d]: [string, number]) => d < 0).sort((x: [string, number], y: [string, number]) => x[1] - y[1])[0], melhor = b.det.filter(([, d]: [string, number]) => d > 0).sort((x: [string, number], y: [string, number]) => y[1] - x[1])[0];
+  // carta que não é terreno também mexe em 'lands' (Karsten: compra/ramp ≤ 2 vale 0,28 terreno), mas o motivo do corte é a função dela
+  const pior = b.det.filter(([k, d]: [string, number]) => d < 0 && !(k === 'lands' && !isLand(b.sai))).sort((x: [string, number], y: [string, number]) => x[1] - y[1])[0], melhor = b.det.filter(([, d]: [string, number]) => d > 0).sort((x: [string, number], y: [string, number]) => y[1] - x[1])[0];
   const efS = efetividade(A, b.sai), efE = efetividade(A, b.entra), vpS = valorPlano(A, b.sai), vpE = valorPlano(A, b.entra);
   const wP = (c: Carta) => { const x = sinergia(A, c); return x.t.papel ? `${x.t.papel === 'motor' ? 'alimenta e consome' : x.t.papel === 'paga' ? 'paga por' : 'alimenta'} ${listPt([...new Set<string>(x.t.rU.concat(x.t.rP))].map(sinNome))}` : rolesOf(c).has('threat') || rolesOf(c).has('wincon') ? 'é ameaça' : 'faz pouco pelo tema do deck'; };
   // @ts-ignore T43 (c): wP ignora o 2º argumento
@@ -113,7 +114,7 @@ export function textoTri(A: Analise, b: Dic) {
   let whyOut;
   if (isLand(b.sai)) whyOut = `${faixa('lands')}: um terreno a mais rende pouco; ${TAPPED_RX(b.sai) ? 'este entra virado' : 'é um básico de uma cor que tem fontes de sobra'}.`;
   else if (pior) whyOut = `${faixa(pior[0])}. Entre elas, esta é das que menos rendem: ${ew(pior[0], b.sai, efS, vpS)} (efetividade ${fmtD(ev(pior[0], b.sai, efS))}).`;
-  else whyOut = `Não cumpre nenhuma função básica do deck.`;
+  else whyOut = roleNames(b.sai).length ? `A que entra também faz ${listPt(roleNames(b.sai).map(x => x.toLowerCase()))}: a função continua coberta, e esta rende menos no resto.` : `Não cumpre nenhuma função básica do deck.`;
   let whyIn = melhor ? `${faixa(melhor[0])}. Esta: ${ew(melhor[0], b.entra, efE, vpE)} (efetividade ${fmtD(ev(melhor[0], b.entra, efE))}).` : '';
   const outras = Object.keys(efE.v).filter(k => !melhor || k !== melhor[0]).map(k => (refOf(k) || <Partial<Faixa>>{}).n).filter(Boolean) as string[];
   if (outras.length) whyIn += ` Também conta como ${listPt(outras.map(x => x.toLowerCase()))}.`;
