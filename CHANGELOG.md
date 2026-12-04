@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.177.1 — 04/12/2026 · conserto: banco de 30 voltou a rodar
+O `banco_mesa.py` esperava `RAIOX.C('Sol Ring')` ao abrir a página; desde a v0.80.0 (T49) as cartas vêm em pedaços por cor e só chegam depois de analisar um deck, então os 30 decks falhavam em 60 s (o banco do GitHub não rodava desde 29/11). Agora espera o `RAIOX` e, depois do `run()`, a análise pronta (`RAIOX.last`).
+
 ## v0.177.0 — 04/12/2026 · T27 parte 1: catálogo de planos
 FARSEER: `src/analise/planos.ts` com os 4 planos que o `planoDe` conhecia (goad, ataque, tribo, voltron): nome, sinônimos, tag do EDHREC, detecção, o que o plano quer, faixas que muda (voltron: proteção 7–14, remoção 5–10) e a frase do quadro. Plano novo vira uma entrada, não quatro if espalhados. **Resultado idêntico** nos 34 decks (4 exemplos + 30 do banco): plano, faixas e todas as trocas iguais às da v0.176.0. Testes da análise 85/85.
 
