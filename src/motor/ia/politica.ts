@@ -37,7 +37,7 @@ export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, 
 }
 
 /** quantas decisões já foram ao Monte Carlo no turno t e quantas olhadas já foram feitas (uma por agente: closure de agente.ts) */
-export type MemoMC = { t: number; n: number; olh?: { t: number; n: number }; olhC?: { t: number; n: number } };
+export type MemoMC = { t: number; n: number; olh?: { t: number; n: number }; olhC?: { t: number; n: number }; semMC?: boolean };
 /** olhadas à frente (uma por opção) por turno; acabou o orçamento, decide o básico. Limita o custo (R4 ≤ ×3) */
 export const OLHADAS_TURNO = 12;
 /** olhadas por turno na etapa de bloqueadores (orçamento à parte: não rouba o da principal) */
@@ -148,7 +148,7 @@ export function escolherOlhando(e: Estado, p: Pergunta, basico: Agente, kb: numb
   if (memo && !empate && ord.length >= 2 && isFinite(ord[1].v) && ord[0].v - ord[1].v < PERTO) {
     if (memo.t !== e.turno.n) { memo.t = e.turno.n; memo.n = 0; }
     const ks = [...new Set([ord[0].k, ord[1].k, kb])];
-    if (memo.n < MAX_MC_TURNO && ehGrande(e, p, ks)) {
+    if (!memo.semMC && memo.n < MAX_MC_TURNO && ehGrande(e, p, ks)) {
       memo.n++;
       const mc = {} as ResultadoMC, k = escolherMC(e, p, ks, kb, basico, MARGEM, mc);
       if (logLigado(e)) registrar(e, p.j, motivoAcao(e, p, k, kb, semMargem(ord, kb), mc));

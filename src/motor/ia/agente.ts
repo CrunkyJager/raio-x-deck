@@ -8,11 +8,14 @@ import { decidirCombate, decidirMulligan } from './combate';
 import { CAMPO_IA, CAMPO_TETO } from './montecarlo';
 import { reservarMana } from './reserva';
 
-export type NomeAgente = 'basico' | 'ia';
-export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia'];
+export type NomeAgente = 'basico' | 'ia' | 'facil' | 'medio' | 'dificil';
+export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia', 'facil', 'medio', 'dificil'];
+/** dificuldade da Mesa (Felipe 04/12): Fácil = básico errando ERRO_FACIL das jogadas; Médio = IA sem Monte Carlo;
+ *  Difícil = a IA inteira ('ia') */
+export const ERRO_FACIL = 0.25;
 
-M.agenteIA = () => {
-  const basico = comTruques(M.agenteBasico()), memo = { t: -1, n: 0 };
+M.agenteIA = (semMC = false) => {
+  const basico = comTruques(M.agenteBasico()), memo = { t: -1, n: 0, semMC };
   return (e: Estado, p: Pergunta) => {
     if (e.campo.length > CAMPO_TETO && p.tipo === 'acao') {   // mesa gigante: não dobra de novo (montecarlo.ts)
       const passa = p.ops.findIndex((op: any) => op.a === 'passar');
@@ -32,5 +35,28 @@ M.agenteIA = () => {
   };
 };
 
+/** Fácil: o básico que erra. Em ERRO_FACIL das perguntas de ação em que ele ia jogar algo, passa (perde a jogada); no
+ *  ataque/bloqueio, escolhe uma opção ao acaso. Sorteio próprio (não mexe no e.rng: o embaralhar da partida fica igual) */
+function agenteFacil() {
+  const basico = M.agenteBasico();
+  let r = 0;
+  const sortear = (e: Estado) => {   // mulberry32 com a semente da partida na 1ª chamada
+    if (!r) r = ((e.rng || 1) ^ 0x9e3779b9) >>> 0 || 1;
+    r = (r + 0x6d2b79f5) >>> 0; let t = r;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return (e: Estado, p: Pergunta) => {
+    const kb = basico(e, p);
+    if (p.tipo === 'acao') {
+      const a = (p.ops[kb] as any)?.a, kp = p.ops.findIndex((op: any) => op.a === 'passar');
+      return (a === 'conjurar' || a === 'ativar') && kp >= 0 && sortear(e) < ERRO_FACIL ? kp : kb;
+    }
+    if ((p.tipo === 'atacar' || p.tipo === 'bloquear') && p.ops.length > 1 && sortear(e) < ERRO_FACIL) return Math.floor(sortear(e) * p.ops.length);
+    return kb;
+  };
+}
+
 /** o agente pelo nome (cfg.agentes da arena); nome desconhecido ou vazio = básico */
-M.agenteDe = (nome?: string) => (nome === 'ia' ? M.agenteIA() : M.agenteBasico());
+M.agenteDe = (nome?: string) => (nome === 'ia' || nome === 'dificil' ? M.agenteIA() : nome === 'medio' ? M.agenteIA(true)
+  : nome === 'facil' ? agenteFacil() : M.agenteBasico());

@@ -159,3 +159,7 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Correção de quebra: o passo à frente da IA deixava o turno seguinte começar (e o oponente comprar) só na opção que gastava a última mana; agora para na troca de turno em qualquer caso. Isso muda um pouco a IA em toda decisão (régua ramo × main antes do push).
 - Medida "decks com counter": 193 dos 382 decks do decks.json têm contramágica (112 com 3+).
 - Pedaço 5 (Monte Carlo atravessando o turno do oponente) adiado: R4 já em ×2,9 do teto ×3; volta quando o custo da IA cair.
+
+## Decidi sem você (revisar) — dificuldade, BONESINGER 04/12
+- Fácil = básico errando 25% (perde a jogada ou ataca/bloqueia ao acaso); Médio = IA sem Monte Carlo (padrão); Difícil = IA inteira. Preferência antiga '0' (Robô básico) vira Fácil, '1' (IA nova) vira Médio.
+- Um nível só para todos os oponentes (um por oponente fica para depois: a tela teria um seletor por lugar).
