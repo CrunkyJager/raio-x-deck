@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.196.1 — 04/12/2026 · banco de 30 ~7× mais rápido
+FARSEER: 10 dos 30 decks estouravam os 50 min no CI (cada deck jogava a base, todas as trocas e cada troca sozinha, ~14 torneios). O banco agora liga raiox:soTodas: só base × todas (mesmas sementes; o resultado 'todas', que é o que o banco mede, sai idêntico — caso novo em simulada.test.ts). O botão da Mesa segue testando cada troca.
+
 ## v0.196.0 — 04/12/2026 · planos T27 parte 2 + teste isolado de carta
 FARSEER: (1) os planos de jogo novos da T27 parte 2 entram na análise (tempestade, turnos extras, bola de fogo, reanimar, cemitério, moer, controle, limpa-mesa, stax, destruir terrenos, roubo, mão, incitar, fortificar, ganhar vida em grupo, caos, planeswalkers, combo, vitória alternativa, caixa de ferramentas). Banco de 30 (n=100, 20 decks medidos pelos dois): main −1,1 × com T27 −0,8, não piorou. (2) Teste isolado de carta (src/motor/testes/carta.ts, plano Arena sem Forge): cada carta numa mesa mínima, cada jeito de usar e cada escolha, efeito medido do custo pago até resolver, 3 partidas curtas com a carta entrando de verdade e gatilhos contados. Banco inteiro: 3650 cartas em 12 min, reprovadas 431 = exatamente as 431 com falta. Achou e consertou: reordenarTopo (Halimar Depths) deixava as cartas sem zona durante a pergunta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1156/2.
 
