@@ -10207,6 +10207,19 @@ caso('702.53a', 'Muddle the Mixture (transmutar): da mão, só como feitiço, pa
   const f = M.carta('Muddle the Mixture').atv[0].fx[0].f, dois = e.por(0, 'Counterspell', { zona: 'grimorio' }), tres = e.por(0, 'Hill Giant', { zona: 'grimorio' });
   igual([M.bate(e, dois, { ...f, zona: 'grimorio' }, { voce: 0 }), M.bate(e, tres, { ...f, zona: 'grimorio' }, { voce: 0 })], [true, false]);
 });
+caso('115.7', 'Spellskite: um alvo da mágica passa a ser ele; Siren Stormtamer: só mágica que mira você ou criatura sua; Soul Shatter: a de MAIOR VM', () => {
+  const e = cena({ campo: [[0, 'Spellskite'], [0, 'Siren Stormtamer'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Llanowar Elves'], [1, 'Serra Angel']], mao: [[1, 'Lightning Bolt'], [1, 'Lightning Bolt']] });
+  const sk = objN(e, 0, 'Spellskite'), gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant');
+  const [b1, b2] = e.jogs[1].zonas.mao.slice(); for (const id of [b1, b2]) M.mover(e, id, 'pilha');
+  e.objs[b1].pil = { alvos: [[{ o: gb.id, ts: gb.ts }]], ctrl: 1, x: 0 }; e.objs[b2].pil = { alvos: [[{ o: hg.id, ts: hg.ts }]], ctrl: 1, x: 0 };
+  const A = M.carta('Siren Stormtamer').atv[0].alvos[0], v = (id: number) => M.alvoLegal(e, A, { o: id, ts: e.objs[id].ts }, { voce: 0, este: objN(e, 0, 'Siren Stormtamer').id });
+  igual([v(b1), v(b2)], [true, false], 'a que mira o Grizzly sim; a que mira o Hill Giant do oponente não');
+  for (const f of M.carta('Spellskite').atv[0].fx) M.executar(e, f, ctxT(0, { este: sk.id, alvos: [[{ o: b1, ts: e.objs[b1].ts }]] }), () => ({ a: 'sim' }));
+  igual(e.objs[b1].pil.alvos, [[{ o: sk.id, ts: sk.ts }]]);
+  const ask = (_j: number, _t: string, ops: any[]) => ops[0];
+  for (const f of M.carta('Soul Shatter').fx) M.executar(e, f, ctxT(0, {}), ask);
+  igual(naZona(e, 1, 'cemiterio').sort(), ['Serra Angel'], 'a de maior VM (5), mesmo o agente preferindo outra');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -818,6 +818,10 @@
     "compradaNoTurno": {
      "type": "boolean",
      "description": "carta na mão comprada neste turno (\"cards in your hand drawn this turn\": Sylvan Library)"
+    },
+    "maiorVm": {
+     "type": "boolean",
+     "description": "o de maior valor de mana entre os do mesmo controlador que batem no resto do filtro (Soul Shatter)"
     }
    }
   },
@@ -996,6 +1000,19 @@
     "vmDiferentes": {
      "const": true,
      "description": "\"that each have a different mana value\" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente"
+    },
+    "mira": {
+     "type": "object",
+     "properties": {
+      "voce": {
+       "type": "boolean"
+      },
+      "f": {
+       "$ref": "#/$defs/filtro"
+      }
+     },
+     "additionalProperties": false,
+     "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)"
     }
    }
   },

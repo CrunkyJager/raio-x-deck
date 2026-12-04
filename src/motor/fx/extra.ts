@@ -50,11 +50,13 @@ M.ptMetadeLki = (r: any, de: any, ctx: Ctx) => {
  *  criatura é alvo legal para aquela mágica; senão o alvo fica. Devolve true (o trocarAlvos segue para o próximo objeto). */
 M.trocarParaEste = (e: Estado, o: Obj, ctx: Ctx) => {
   const F = e.objs[ctx.este]; if (!F || F.zona !== 'campo') return true;
-  const d = o.hab ? { alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc), al = o.pil.alvos || [];
-  const i = al.findIndex((l: AlvoEscolhido[]) => (l || []).some(Boolean)); if (i < 0 || !(d.alvos || [])[i]) return true;
-  const k = al[i].findIndex(Boolean), novo = { o: F.id, ts: F.ts };
-  if (al[i][k].o === F.id || !M.alvoLegal(e, d.alvos[i], novo, { voce: o.pil.ctrl, este: o.id, x: o.pil.x })) return true;
-  al[i][k] = novo; M.eventosAlvo(e, al, o.id); M.log(e, o.n, 'passa a mirar', F.n);
+  const d = o.hab ? { alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc), al = o.pil.alvos || [], novo = { o: F.id, ts: F.ts };
+  // "change A target … to this creature" (Spellskite): o primeiro alvo que pode virar esta criatura (aproximação: quem troca não escolhe qual)
+  for (let i = 0; i < al.length; i++) for (let k = 0; k < (al[i] || []).length; k++) {
+    if (!al[i][k] || !(d.alvos || [])[i] || al[i].some((x: AlvoEscolhido) => x && x.o === F.id)) continue;
+    if (!M.alvoLegal(e, d.alvos[i], novo, { voce: o.pil.ctrl, este: o.id, x: o.pil.x })) continue;
+    al[i][k] = novo; M.eventosAlvo(e, al, o.id); M.log(e, o.n, 'passa a mirar', F.n); return true;
+  }
   return true;
 };
 /** jogar com um: "choose an exiled card … You may play it this turn" (Dauthi Voidwalker): uma só, escolhida agora */
@@ -108,6 +110,25 @@ M.evento = (e: Estado, ev: any, ...r: any[]) => {
 };
 const danoNoTurno = (e: Estado, j: number) => { const T = e.jogs[j].danoT; return T && T.t === e.turno.n ? T.q : 0; };
 M.PALAVRA.oponenteFerido7 = (e: Estado, ctx: Ctx) => M.vivos(e).some((j: number) => j !== ctx.voce && danoNoTurno(e, j) >= 7);
+
+// ---- filtros sem lugar no filtros.ts (teto): um gancho só ----
+/** true = o objeto NÃO bate. compradaNoTurno (Sylvan Library); maiorVm: "with the greatest mana value among creatures and
+ *  planeswalkers they control" (Soul Shatter) = o de maior VM entre os do mesmo controlador que batem no resto do filtro */
+M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
+  if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
+  if (f.maiorVm) {
+    const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
+    if (e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && vm(x) > vm(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); })) return true;
+  }
+  return false;
+};
+/** alvo magicaOuHab com mira {voce, f}: "spell or ability that targets you or a creature you control" (Siren Stormtamer) */
+M.miraOk = (e: Estado, o: Obj, a: any, ctx: any) => {
+  if (!a.mira) return true;
+  const bate = (x: AlvoEscolhido) => x.jog !== undefined ? !!a.mira.voce && x.jog === ctx.voce
+    : !!a.mira.f && !!e.objs[x.o!] && M.bate(e, e.objs[x.o!], { ...a.mira.f, zona: 'campo' }, ctx);
+  return !!o.pil && (o.pil.alvos || []).flat().some((x: AlvoEscolhido) => !!x && bate(x));
+};
 
 // ---- efeitos novos ----
 /** agente básico, pergunta 'pilha': ao separar, põe na mais leve; escolher a sacrificada (Liliana of the Veil): a mais leve;
