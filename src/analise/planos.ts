@@ -3,7 +3,7 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise } from './tipos';
-import { rolesOf, isLand, subtypes } from './cartas';
+import { rolesOf, isLand, subtypes, isTutor } from './cartas';
 
 /** o que a detecção lê do deck */
 export interface ContextoPlano {
@@ -357,6 +357,14 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence com vários planeswalkers chegando ao ultimate`,
   },
   {
+    // T27 parte 2 (planos.md #34): 2–3 cartas que juntas geram infinito e ganham. Sinal (dado por nome, COMBOS): o deck
+    // fecha >= 2 combos conhecidos, ou fecha 1 e tem >= 3 tutores para achar as peças.
+    k: 'combo', n: 'Combo infinito', sinonimos: ['combo', 'combo infinito'], edh: 'combo', tipo: 'plano',
+    detecta: ({ A }) => { const n = combosDoDeck([...A.uniq, ...A.cmds].map(c => c.name)).length; return n >= 2 || (n >= 1 && A.uniq.filter(c => isTutor(c)).length >= 3); },
+    quer: () => ['as peças do combo', 'tutores para achar a peça que falta', 'proteção do combo (anulação, resistência)'],
+    frase: nome => `${nome} vence montando um combo infinito`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -374,7 +382,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -407,6 +415,20 @@ export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|
 export const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
 export const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
 export const PW_RX = /planeswalkers? you control|loyalty abilit|loyalty counters? on (each|target|a|another)|\bProliferate\b/i;
+// combos conhecidos de 2 cartas (Commander Spellbook), por nome: dado, não frase do inglês
+export const COMBOS: [string, string][] = [
+  ["Thassa's Oracle", 'Demonic Consultation'], ["Thassa's Oracle", 'Tainted Pact'], ['Laboratory Maniac', 'Demonic Consultation'], ['Jace, Wielder of Mysteries', 'Demonic Consultation'],
+  ['Isochron Scepter', 'Dramatic Reversal'], ['Exquisite Blood', 'Sanguine Bond'], ['Exquisite Blood', 'Vito, Thorn of the Dusk Rose'], ['Exquisite Blood', 'Marauding Blight-Priest'],
+  ['Kiki-Jiki, Mirror Breaker', 'Zealous Conscripts'], ['Kiki-Jiki, Mirror Breaker', 'Pestermite'], ['Kiki-Jiki, Mirror Breaker', 'Deceiver Exarch'], ['Kiki-Jiki, Mirror Breaker', 'Felidar Guardian'],
+  ['Splinter Twin', 'Pestermite'], ['Splinter Twin', 'Deceiver Exarch'], ['Saheeli Rai', 'Felidar Guardian'], ['Dualcaster Mage', 'Twinflame'], ['Dualcaster Mage', 'Heat Shimmer'],
+  ['Heliod, Sun-Crowned', 'Walking Ballista'], ['Mikaeus, the Unhallowed', 'Triskelion'], ['Devoted Druid', 'Vizier of Remedies'], ['Basalt Monolith', 'Rings of Brighthearth'],
+  ['Grim Monolith', 'Power Artifact'], ['Basalt Monolith', 'Power Artifact'], ['Niv-Mizzet, Parun', 'Curiosity'], ['Niv-Mizzet, the Firemind', 'Curiosity'], ['Niv-Mizzet, Visionary', 'Curiosity'],
+  ['Deadeye Navigator', 'Peregrine Drake'], ['Deadeye Navigator', 'Palinchron'], ['Worldgorger Dragon', 'Animate Dead'], ['Bloodchief Ascension', 'Mindcrank'], ['Thopter Foundry', 'Sword of the Meek'],
+  ['Painter\'s Servant', 'Grindstone'], ['Godo, Bandit Warlord', 'Helm of the Host'], ['Food Chain', 'Eternal Scourge'], ['Food Chain', 'Misthollow Griffin'], ['Sage of Hours', 'Ezuri, Claw of Progress'],
+  ['Ashnod\'s Altar', 'Nim Deathmantle'], ['Gravecrawler', 'Phyrexian Altar'], ['Sanguine Bond', 'Vito, Thorn of the Dusk Rose'], ['Underworld Breach', 'Lion\'s Eye Diamond'], ['Kinnan, Bonder Prodigy', 'Basalt Monolith'],
+  ['Walking Ballista', 'Mikaeus, the Unhallowed'], ['Hullbreaker Horror', 'Sol Ring'], ['Witherbloom Apprentice', 'Chain of Smog'], ['Professor Onyx', 'Chain of Smog'],
+];
+export const combosDoDeck = (nomes: string[]) => { const t = new Set(nomes); return COMBOS.filter(([a, b]) => t.has(a) && t.has(b)); };
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
