@@ -158,3 +158,4 @@ Atualizado em 02/12/2026 23h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Reserva de mana (seu acréscimo): pelo valor Raio-X. Hoje Counterspell vale 0,56 e Divination 0,8, então a IA ainda gasta em Divination e só segura contra carta de pouco valor (criatura sem função). Para segurar mais, o botão é o peso de `anular`/remoção em `PESO_K`; não mexi.
 - Correção de quebra: o passo à frente da IA deixava o turno seguinte começar (e o oponente comprar) só na opção que gastava a última mana; agora para na troca de turno em qualquer caso. Isso muda um pouco a IA em toda decisão (régua ramo × main antes do push).
 - Medida "decks com counter": 193 dos 382 decks do decks.json têm contramágica (112 com 3+).
+- Pedaço 5 (Monte Carlo atravessando o turno do oponente) adiado: R4 já em ×2,9 do teto ×3; volta quando o custo da IA cair.
