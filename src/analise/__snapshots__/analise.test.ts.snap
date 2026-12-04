@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → The Theorist, Jace Beleren",
-    "Propaganda → Exemplar of Light",
-    "Scrawling Crawler → Kabira Takedown // Kabira Plateau",
+    "Propaganda → Kabira Takedown // Kabira Plateau",
+    "On the Trail → Gideon's Memorial",
   ],
 }
 `;
@@ -353,7 +353,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Seizan, Perverter of Truth → Sunset Strikemaster",
+    "Font of Mythos → Sunset Strikemaster",
     "Fevered Visions → Beyeen Veil // Beyeen Coast",
     "Propaganda → Kozilek's Command",
   ],
@@ -588,8 +588,8 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "total": 100,
   "trocas": [
     "Fevered Visions → Stump Stomp // Burnwillow Clearing",
-    "Font of Mythos → Marjhan",
-    "Teferi's Puzzle Box → Chandra, Dressed to Kill",
+    "Shared Animosity → Marjhan",
+    "Blossoming Defense → Parapet Thrasher",
   ],
 }
 `;

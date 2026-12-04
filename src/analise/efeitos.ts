@@ -548,11 +548,17 @@ function efCompra(L: Leitura): [number, string] {
     if (rec && /When [^\n]*dies/i.test(o)) { x *= 0.8; w.push('só quando ela morre'); }
     if (inst) { x += 0.1; w.push('instantânea'); }
   }
-  if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) { x *= 0.6; w.push('os oponentes compram também'); }
+  if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) {
+    // comandante que ganha quando o oponente compra (Xyris: ficha a cada compra extra; Ms. Bumbleflower) faz da compra para todos uma peça do plano
+    if (A.cmds.some(k => CMD_OP_COMPRA.test(k.o || ''))) { x *= 1.1; w.push('os oponentes compram também, e o comandante ganha com isso'); }
+    else { x *= 0.6; w.push('os oponentes compram também'); }
+  }
   if (/you lose \d+ life|pay \d+ life/i.test(o) && !/Whenever/.test(o)) w.push('custa vida');
   return [Math.max(0.1, x), w.join('; ')];
 
 }
+/** o comandante ganha quando um oponente compra (Xyris, Ms. Bumbleflower, Kydele não: só 'you draw') */
+const CMD_OP_COMPRA = /Whenever (an opponent|a player|each opponent) draws|target opponent draws|each opponent draws/i;
 /** remoção pontual: velocidade, custo, alcance (qualquer permanente × só artefato), restrições, repetição */
 function efRemocao(L: Leitura): [number, string] {
   const { A, c, o, t, cv, B, inst, cri, autoSac, rep } = L;
