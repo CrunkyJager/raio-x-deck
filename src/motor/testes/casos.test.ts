@@ -10499,6 +10499,14 @@ caso('608.2k', "Temporal Mastery / Ascend from Avernus: 'Exile [esta]' — a má
     igual(o.zona, 'exilio', n);
   }
 });
+caso('608.2c', "Transpose: a ficha de Wizard só se foi conjurada da MÃO (no rebote, do exílio, não) — cond conjuradaCom 'mao'", () => {
+  const d = M.carta('Transpose'); ok(M.fxSuportado(d.fx), 'aceito');
+  for (const [de, q] of [['mao', 1], ['exilio', 0]] as [string, number][]) {
+    const e = cena({ mao: [[0, 'Transpose']] }); e.pend = []; const o = naMao(e, 0, 'Transpose'); M.mover(e, o.id, 'pilha'); o.conjDe = de;
+    M.executar(e, d.fx[3], { voce: 0, este: o.id, item: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+    igual(e.campo.filter(id => e.objs[id].ficha).length, q, de);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

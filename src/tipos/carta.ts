@@ -1353,7 +1353,16 @@ export interface RxCond {
    */
   vidaOponenteMax?: number;
   conjuradaCom?:
-    'sobrecarga' | 'kicker' | 'flashback' | 'cemiterio' | 'exilio' | 'madness' | 'evoke' | 'alternativo' | 'impending';
+    | 'sobrecarga'
+    | 'kicker'
+    | 'flashback'
+    | 'cemiterio'
+    | 'exilio'
+    | 'mao'
+    | 'madness'
+    | 'evoke'
+    | 'alternativo'
+    | 'impending';
   /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
