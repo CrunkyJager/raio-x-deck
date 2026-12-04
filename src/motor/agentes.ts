@@ -53,7 +53,7 @@ const basico = (e: Estado, p: Pergunta) => {
       p.ops.forEach((op, k2) => { if (op.a !== 'descartar') return; const v = terra(op.id) ? 0.5 : (M.dadoDe(e, o(op.id)).vm || 0); if (v > bv) { bv = v; b = k2; } });
       return b;
     }
-    case 'pilha': { const S = (p.ctx && p.ctx.somas) || [0, 0]; return S[0] <= S[1] ? 0 : 1; }   // separar: na pilha mais leve; escolher a sacrificada: a mais leve (Liliana of the Veil)
+    case 'pilha': return M.pilhaAgente(p);   // fx/extra.ts (Liliana of the Veil, Fact or Fiction)
     case 'dragar': return escolheDragar(e, p);
     case 'talvez': {                  // "pode descartar": sim quando há o que filtrar ou gatilho de descarte
       // 104.4b: gatilho opcional que já disparou centenas de vezes no turno (laço que só eu mantenho): paro, senão vira empate

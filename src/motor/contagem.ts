@@ -48,7 +48,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       : o === 'vida' && j === 'maior' && chaves(c, ['junta']);   // a maior vida da mesa (Preacher of the Schism)
     case 'X': case 'resultado': return chaves(c, []) && o === undefined;
     case 'custo': return o === 'marcadores' && chaves(c, []);   // os marcadores tirados no custo ("that much damage", Arcee)
-    case 'lembradas': return (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))) && chaves(c, ['junta']);
+    case 'lembradas': return M.lembradasOk(o, j, c) && chaves(c, ['junta', 'f']);   // fx/extra.ts
     case 'evento': if (o === 'alvos') return chaves(c, ['f']) && !!c.f && M.filtroOk(c.f);   // "that many": quantos alvos da mágica do evento batem no filtro (Arcee)
       return o === 'poder' && j === 'soma' ? chaves(c, ['junta']) : o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc))
       : ['quantos', 'vida', 'dano', 'poder', 'resist', 'vm', 'cores', 'mao', 'jogadores', 'manaGasta'].includes(o) && chaves(c, []);   // poder+soma: o lote do "uma ou mais morrem" (Skullspore Nexus)
@@ -168,7 +168,7 @@ M.contar = (e, c, ctx: any = {}) => {
       // "lose life equal to that card's mana value" (Caustic Bronco): as do efeito anterior (descartadas, ou as que ele moveu)
       if (o === 'vm') return (ctx.lembrados || (ctx.movidos || []).map((m: Ref) => m.id))
         .reduce((t: number, id: number) => t + ((e.objs[id] && M.dadoDe(e, e.objs[id]).vm) || 0), 0);
-      if (c.junta !== 'maiorPorDono') return (ctx.lembrados || []).length;
+      if (c.junta !== 'maiorPorDono') return c.f ? M.lembradasQue(e, ctx, c.f) : (ctx.lembrados || []).length;   // f: Ledger Shredder (fx/extra.ts)
       // "the greatest number of cards a player discarded this way" (Windfall): das lembradas, por dono
       const n: Record<number, number> = {}; for (const id of ctx.lembrados || []) { const ob = e.objs[id]; if (ob) n[ob.dono] = (n[ob.dono] || 0) + 1; }
       return Math.max(0, ...Object.values<number>(n));

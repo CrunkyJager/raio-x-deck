@@ -10154,6 +10154,32 @@ caso('115.7a', 'Hydroelectric Specimen: instantânea/feitiço com UM alvo só; o
   for (const f of M.carta('Hydroelectric Specimen').gat[0].fx) M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
   igual(e.objs[b1].pil.alvos, [[{ o: hs.id, ts: hs.ts }]]);
 });
+caso('701.20a', 'Fact or Fiction: revela 5; o OPONENTE separa em duas pilhas; você fica com uma, a outra vai ao cemitério', () => {
+  const e = cena({});
+  const g = e.jogs[0].zonas.grimorio, cinco = g.slice(-5), quem: number[] = [];
+  const ask = (j: number, t: string, ops: any[], c: any) => { quem.push(j); if (c.pega) return ops[1]; return ops[cinco.indexOf(c.id) === 0 ? 1 : 0]; };
+  for (const f of M.carta('Fact or Fiction').fx) M.executar(e, f, ctxT(0, {}), ask);
+  igual(quem, [1, 1, 1, 1, 1, 0], 'o oponente separa as 5; você escolhe');
+  igual([e.objs[cinco[0]].zona, ...cinco.slice(1).map(id => e.objs[id].zona)], ['mao', 'cemiterio', 'cemiterio', 'cemiterio', 'cemiterio'], 'escolheu a pilha 2 (só a 5ª carta); as outras 4 ao cemitério');
+});
+caso('608.2c', 'Torment of Hailfire: repete X vezes; a cada vez cada oponente perde 3 a menos que descarte ou sacrifique uma permanente NÃO terreno', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Forest']], mao: [[1, 'Lightning Bolt']] });
+  const vistas: string[][] = [];
+  const ask = (_j: number, t: string, ops: any[]) => { vistas.push(ops.map(o => o.a === 'perder' ? 'perder' : e.objs[o.id].n)); return ops[ops.length - 1]; };
+  for (const f of M.carta('Torment of Hailfire').fx) M.executar(e, f, ctxT(0, { x: 3 }), ask);
+  igual(vistas, [['perder', 'Lightning Bolt', 'Grizzly Bears'], ['perder', 'Lightning Bolt']], 'Forest não se sacrifica; sem opção, perde sem perguntar');
+  igual([e.jogs[1].vida, e.jogs[1].zonas.mao.length, objN(e, 1, 'Grizzly Bears')], [37, 0, undefined], 'sacrificou, descartou, perdeu 3');
+});
+caso('701.50a', 'Ledger Shredder (conspirar): compra, descarta; se descartou carta NÃO terreno, ganha um marcador +1/+1', () => {
+  const roda = (descarta: string) => {
+    const e = cena({ campo: [[0, 'Ledger Shredder']], mao: [[0, 'Forest'], [0, 'Lightning Bolt']] });
+    const ls = objN(e, 0, 'Ledger Shredder'), ctx = ctxT(0, { este: ls.id });
+    const ask = (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined && e.objs[o.id].n === descarta) || ops[0];
+    for (const f of M.carta('Ledger Shredder').gat[0].fx) M.executar(e, f, ctx, ask);
+    return ls.marc['+1/+1'] || 0;
+  };
+  igual([roda('Lightning Bolt'), roda('Forest')], [1, 0]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -2,7 +2,7 @@
 // (testes/tamanho.test.ts). Cada função fica pendurada em M e o arquivo de origem só chama numa linha.
 import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta } from '../nucleo';
 import type { AlvoEscolhido } from '../nucleo';
-import { pagouParaImpedir } from '../efeitos';
+import { H, jogsDe, qtdDe, pagouParaImpedir } from '../efeitos';
 
 // ---- começo do jogo (103.6a): Leylines e Gemstone Caverns (turno.ts) ----
 const kwComeco = (e: Estado, id: number) => (M.dadoDe(e, e.objs[id]).kw || []).find((k: PalavraChave) => k.k === 'comecaNoCampo');
@@ -75,3 +75,59 @@ M.cadaPaga = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any
   const aMenosQue = { quem: f.quem || 'voce', custo: f.cadaPaga };
   return ids.filter(id => !pagouParaImpedir(e, { op: 'pagando', quem: f.quem, aMenosQue, carta: id } as any, ctx, ask));
 };
+
+/** contagem lembradas com f: "if you discarded a nonland card" (conspirar, Ledger Shredder): das lembradas, as que batem */
+M.lembradasQue = (e: Estado, ctx: Ctx, f: any) =>
+  (ctx.lembrados || []).filter((id: number) => e.objs[id] && M.bate(e, e.objs[id], { ...f, zona: e.objs[id].zona }, ctx)).length;
+M.lembradasOk = (o: string, j: string, c: any) =>
+  (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))) && (!c.f || M.filtroOk(c.f));
+
+// ---- efeitos novos ----
+/** agente básico, pergunta 'pilha': ao separar, põe na mais leve; escolher a sacrificada (Liliana of the Veil): a mais leve;
+ *  pega (Fact or Fiction): a mais pesada */
+M.pilhaAgente = (p: Pergunta) => { const S = (p.ctx && p.ctx.somas) || [0, 0]; return p.ctx && p.ctx.pega ? (S[0] >= S[1] ? 0 : 1) : S[0] <= S[1] ? 0 : 1; };
+Object.assign(H, {
+  // "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your
+  // hand and the other into your graveyard" (Fact or Fiction): o oponente escolhido separa carta a carta; você escolhe a pilha
+  pilhasTopo: {
+    campos: ['olha', 'para', 'resto'],
+    qtd: (q: unknown) => q === undefined,
+    ok: (f: Efeito) => Number.isInteger(f.olha) && f.para === 'mao' && f.resto === 'cemiterio' && f.quem === undefined && f.em === undefined,
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
+      const j = ctx.voce, cartas = e.jogs[j].zonas.grimorio.slice(-f.olha).reverse(); if (!cartas.length) return;
+      const sep = jogsDe(e, { op: 'pilhasTopo', quem: 'oponente' }, ctx)[0] ?? j;
+      const P: number[][] = [[], []], soma = [0, 0];
+      for (const id of cartas) {
+        const k = ask(sep, 'pilha', [0, 1].map(v => ({ a: 'pilha', v, id })), { id, somas: [...soma] }).v;
+        P[k].push(id); soma[k] += M.dadoDe(e, e.objs[id]).vm || 0.5;
+      }
+      const k = ask(j, 'pilha', [0, 1].map(v => ({ a: 'pilha', v })), { somas: [...soma], pega: true }).v;
+      M.log(e, e.jogs[j].nome, 'revela', cartas.map(id => e.objs[id].n).join(', '), '— fica com', P[k].map(id => e.objs[id].n).join(', ') || 'nada');
+      for (const id of P[k]) M.mover(e, id, 'mao');
+      for (const id of P[1 - k]) M.mover(e, id, 'cemiterio');
+    },
+  },
+  // "Repeat the following process X times. Each opponent loses 3 life unless that player sacrifices a nonland permanent of
+  // their choice or discards a card" (Torment of Hailfire): vezes = quantas repetições; a cada uma, cada um escolhe (evitarPerda)
+  perderAMenosQue: {
+    campos: ['vezes', 'descartar', 'sacrificar'],
+    ok: (f: Efeito) => typeof f.qtd === 'number' && (f.descartar === undefined || f.descartar === true)
+      && (f.sacrificar === undefined || M.filtroOk(f.sacrificar)),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {   // muda o estado entre as perguntas: o progresso fica no ctx e cada passo é uma etapa (pilha.ts rodarProc)
+      const R = ctx.perdeAMQ || (ctx.perdeAMQ = { i: 0, k: 0, vezes: f.vezes === undefined ? 1 : qtdDe(e, f.vezes, ctx), js: jogsDe(e, f, ctx) }), q = f.qtd;
+      for (; R.i < R.vezes; R.i++, R.k = 0) for (; R.k < R.js.length; R.k++) {
+        const j = R.js[R.k], J = e.jogs[j]; if (J.saiu) continue;
+        const ops: any[] = [{ a: 'perder', q }];
+        if (f.descartar) for (const id of J.zonas.mao) ops.push({ a: 'descartar', id });
+        const sac = f.sacrificar ? M.objetosQue(e, { ...f.sacrificar, ctrl: 'voce', zona: 'campo' }, { voce: j }) : [];
+        for (const o of sac) ops.push({ a: 'sacrificar', id: o.id });
+        const r = ops.length > 1 ? ask(j, 'evitarPerda', ops, { q, custo: 'escolha' }) : ops[0];
+        if (r.a === 'descartar') M.descartar(e, j, [r.id]);
+        else if (r.a === 'sacrificar') M.mover(e, r.id, 'cemiterio', { sac: true });
+        else if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);
+        if (ask.etapa) ask.etapa();
+      }
+      ctx.perdeAMQ = null;
+    },
+  },
+});
