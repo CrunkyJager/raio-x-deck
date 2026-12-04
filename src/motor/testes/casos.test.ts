@@ -6,7 +6,6 @@ import { test, type TestContext } from 'vitest';
 import { M } from '../index';
 import type { AlvoEscolhido, Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
 // o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
-interface EstadoTeste extends Estado { perg: Pergunta; por: (j: number, n: string, o?: any) => Obj }
 type Opcao = Pergunta['ops'][number];
 type Pred = (o: Opcao) => boolean;
 import { temCartasRx, cartasRx, exemplos } from './cartas';
@@ -23,29 +22,9 @@ const ok = (c: unknown, msg?: string) => { if (!c) throw new Error(msg || 'falho
 const igual = (a: unknown, b: unknown, msg?: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
 // nos casos o estado sai como EstadoTeste (perg sempre presente e e.por)
 const novoJogo = (decks: Deck[], cfg?: CfgJogo) => M.novoJogo(decks, cfg) as EstadoTeste;
-const enche = (n: number, c = 'Wastes') => Array(n).fill(c);
+import { cena, enche, type EstadoTeste } from './cena';
 
 // cena: pula o mulligan e começa na principal 1 do turno 2 do jogador 0
-function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo = 'principal1' }: any = {}): EstadoTeste {
-  const decks: Deck[] = [];
-  for (let i = 0; i < jogs; i++) decks.push({ comandante: cmd[i] ? [cmd[i]] : [], cartas: enche(grimorio) });
-  const e = novoJogo(decks, { semente: 3 });
-  Object.assign(e.turno, { n: 2, ativo: 0, primeiro: 0, passo, feito: true, passar: false });
-  const por = (j: number, n: string, o: any = {}): Obj => {
-    const id = e.prox;
-    const obj = { id, n, dono: j, ctrl: j, zona: 'grimorio' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false };
-    e.objs[id] = obj; e.prox++; e.jogs[j].zonas.grimorio.push(id);
-    const z = o.zona || 'campo';
-    M.mover(e, id, z, { virada: !!o.virada });
-    Object.assign(obj, { doente: !!o.doente }, o.obj || {});
-    return obj;
-  };
-  for (const [j, n, o] of campo) por(j, n, o);
-  for (const [j, n] of mao) por(j, n, { zona: 'mao' });
-  e.entrouCemiterioOuExilio = []; e.pend = []; e.lote = [];
-  e.por = por;
-  return e;
-}
 const opsDe = (e: EstadoTeste, a: string): Opcao[] => e.perg ? e.perg.ops.filter(o => o.a === a) : [];
 const resp = (e: EstadoTeste, pred: Pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe'); M.responder(e, k); };
 const passarAte = (e: EstadoTeste, passo: string) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = (x: Estado) => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };
@@ -10505,6 +10484,21 @@ caso('608.2c', "Transpose: a ficha de Wizard só se foi conjurada da MÃO (no re
     const e = cena({ mao: [[0, 'Transpose']] }); e.pend = []; const o = naMao(e, 0, 'Transpose'); M.mover(e, o.id, 'pilha'); o.conjDe = de;
     M.executar(e, d.fx[3], { voce: 0, este: o.id, item: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
     igual(e.campo.filter(id => e.objs[id].ficha).length, q, de);
+  }
+});
+caso('614.1c', "lote 37 (modelos): Turbulent Springs entra virada com 7 terrenos somados dos oponentes; com 8, desvirada (existe max 7)", () => {
+  for (const [q, vir] of [[7, true], [8, false]] as [number, boolean][]) {
+    const e = cena({ jogs: 3, campo: [...enche(4, 'Island').map(n => [1, n]), ...enche(q - 4, 'Island').map(n => [2, n])], mao: [[0, 'Turbulent Springs']] });
+    M.avancar(e); resp(e, o => o.a === 'terreno');
+    igual(e.objs[e.campo.find(id => e.objs[id].n === 'Turbulent Springs')!].virada, vir, 'com ' + q);
+  }
+});
+caso('707.2', "lote 37 (modelos): 'create a token that's a copy of this creature' — ficha copiaDe 'este' (Polyraptor, Giant Adephage)", () => {
+  for (const n of ['Polyraptor', 'Giant Adephage', 'Homunculus Horde']) {
+    const d = M.carta(n); ok(M.fxSuportado(d.gat[0].fx), n);
+    const e = cena({ campo: [[0, n]] }); const o = e.objs[e.campo[0]];
+    M.executar(e, d.gat[0].fx[0], { voce: 0, este: o.id, item: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+    igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === n).length, 1, n);
   }
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {

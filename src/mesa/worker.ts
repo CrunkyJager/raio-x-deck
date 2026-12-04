@@ -28,7 +28,7 @@ self.onmessage = (ev: MessageEvent) => {
     let r;
     if (d.tipo === 'torneio') r = resumoArena(d.Dv, d.Ops, torneio(d.Dv, d.Ops, d.N, d.seed, pg, d.nOp));
     else if (d.tipo === 'estudo') r = estudo(d.Dv, d.Ops, d.mesas, d.N, d.seed, pg, d.nOp, d.cfg);
-    else if (d.tipo === 'trocas') r = testaTrocas(d.Dv, d.Ops, d.pares, d.N, d.seed, pg, d.nOp);
+    else if (d.tipo === 'trocas') r = testaTrocas(d.Dv, d.Ops, d.pares, d.N, d.seed, pg, d.nOp, undefined, !!d.soTodas);
     else if (d.tipo === 'variantes') r = variantes(d.Dv, d.Ops, d.bases, d.N, d.seed, pg, d.nOp);
     else if (d.tipo === 'partida') r = rodarArena([d.Dv, ...d.Ops], d.seed, cfgDe(d));
     else if (d.tipo === 'jogar') r = jogar(d);

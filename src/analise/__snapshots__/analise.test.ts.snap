@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Braids, Arisen Nightmare",
     "Damn → Priest of Forgotten Gods",
-    "Sorin, Imperious Bloodlord → The Sackville-Bagginses",
+    "Clavileño, First of the Blessed → The Sackville-Bagginses",
   ],
 }
 `;
@@ -67,7 +67,7 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "trocas": [
     "Storm Herald → Sword of Fire and Ice",
     "Goblin Anarchomancer → Mask of Memory",
-    "Cultivate → Hexplate Wallbreaker",
+    "Cultivate → Bloodforged Battle-Axe",
   ],
 }
 `;
@@ -84,8 +84,8 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "total": 100,
   "trocas": [
     "Extinguish All Hope → Athreos, God of Passage",
-    "Composer of Spring → Chains of Custody",
-    "Battle at the Helvault → Hardlight Containment",
+    "Battle at the Helvault → Chains of Custody",
+    "Assassin's Trophy → Hardlight Containment",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Gilded Goose → Minsc & Boo, Timeless Heroes",
-    "Second Harvest → Chandra, Flamecaller",
-    "Drumbellower → Garruk's Uprising",
+    "Drumbellower → Minsc & Boo, Timeless Heroes",
+    "Seedborn Muse → Chandra, Flamecaller",
+    "Lightning Greaves → Garruk's Uprising",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Flawless Maneuver → Memnarch, the Warden",
-    "Archfiend of Depravity → Akiri, Fearless Voyager",
-    "Deflecting Swat → Caesar, Legion's Emperor",
+    "Archfiend of Depravity → Memnarch, the Warden",
+    "Deflecting Swat → Akiri, Fearless Voyager",
+    "Reanimate → Caesar, Legion's Emperor",
   ],
 }
 `;
@@ -355,7 +355,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "trocas": [
     "Seizan, Perverter of Truth → Chandra, Dressed to Kill",
     "Font of Mythos → Kazuul's Fury // Kazuul's Cliffs",
-    "Fate Unraveler → Hagra Mauling // Hagra Broodpit",
+    "Fevered Visions → Hagra Mauling // Hagra Broodpit",
   ],
 }
 `;
@@ -372,8 +372,8 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "total": 100,
   "trocas": [
     "Arcane Signet → Dragonback Assault",
-    "Farseek → Song of Creation",
-    "Nature's Lore → Sundering Eruption // Volcanic Fissure",
+    "Nature's Lore → Song of Creation",
+    "Three Visits → Sundering Eruption // Volcanic Fissure",
   ],
 }
 `;
@@ -408,8 +408,8 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Second Harvest → Boxing Ring",
-    "Pack Leader → Garruk's Uprising",
+    "Pack Leader → Kozilek's Command",
+    "Taurean Mauler → Garruk's Uprising",
   ],
 }
 `;
@@ -425,9 +425,9 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Conduit of Worlds → Jace, the Living Guildpact",
-    "Gravecrawler → The Eldest Reborn",
-    "Wonder → Liliana, the Last Hope",
+    "Wonder → Jace, the Living Guildpact",
+    "Ob Nixilis, the Fallen → The Eldest Reborn",
+    "Kishla Skimmer → Liliana, the Last Hope",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Chandra, Dressed to Kill",
     "Hatchery Sliver → Frostcliff Siege",
-    "Chromatic Lantern → Damocles Base, Sword of Kang",
+    "Patriarch's Bidding → Damocles Base, Sword of Kang",
   ],
 }
 `;
@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Chromatic Lantern → Niv-Mizzet, Guildpact",
-    "Arcane Signet → Frostcliff Siege",
-    "Dracogenesis → Parapet Thrasher",
+    "Dragonlord's Servant → Niv-Mizzet, Guildpact",
+    "Dracogenesis → Frostcliff Siege",
+    "Sarkhan, Soul Aflame → Parapet Thrasher",
   ],
 }
 `;
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Jace, the Living Guildpact",
-    "Mindcrank → Tyvar Kell",
-    "Fraying Sanity → Liliana, the Last Hope",
+    "Fraying Sanity → Tyvar Kell",
+    "Winding Constrictor → Liliana, the Last Hope",
   ],
 }
 `;
@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Nezahal, Primal Tide",
-    "Curiosity → Supplant Form",
-    "Flusterstorm → Furnace Reins",
+    "Underworld Breach → Supplant Form",
+    "Simian Spirit Guide → Furnace Reins",
   ],
 }
 `;
@@ -607,7 +607,7 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "trocas": [
     "Monstrous Rage → Goblin Trashmaster",
     "Run Amok → Gempalm Incinerator",
-    "Temur Battle Rage → Hobgoblin Bandit Lord",
+    "Ruby Medallion → Hobgoblin Bandit Lord",
   ],
 }
 `;

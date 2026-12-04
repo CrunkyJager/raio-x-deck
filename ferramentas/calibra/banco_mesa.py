@@ -16,7 +16,7 @@ def um(path):
         pg.on('pageerror', lambda e: erros.append(str(e)))
         try:
             pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("!!window.RAIOX", timeout=60000)
-            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0'); localStorage.setItem('raiox:trocasMin','0')" % N)
+            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0'); localStorage.setItem('raiox:trocasMin','0'); localStorage.setItem('raiox:soTodas','1')" % N)   # só base × todas: ~7× mais rápido
             pg.reload(); pg.wait_for_function("!!window.RAIOX", timeout=60000)
             pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()")
             # T49 (v0.80.0): as cartas vêm em pedaços por cor; o run() baixa as cores do deck e só então analisa
