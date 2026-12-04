@@ -9898,6 +9898,37 @@ caso('701.21', 'Slaughter the Strong: cada jogador fica com criaturas de PODER T
   const de = (j: number) => e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n).sort();
   igual([de(0), de(1)], [['Hill Giant'], ['Serra Angel', 'Wall of Omens']], 'o agente fica com as de maior VM que cabem: 3 (o Urso não cabe mais) / 4+0');
 });
+caso('105.2', 'Selective Obliteration: cada jogador escolhe uma cor; exila o que não é incolor nem SÓ da cor que o controlador escolheu', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Sol Ring'], [1, 'Wall of Omens'], [1, 'Grizzly Bears']] });
+  const quer: Record<number, string> = { 0: 'G', 1: 'W' };
+  const ask = (j: number, t: string, ops: Opcao[]) => ops.find(o => o.v === quer[j]) || ops[0];
+  const ctx = ctxT(0); for (const f of M.carta('Selective Obliteration').fx) M.executar(e, f, ctx, ask);
+  igual(e.campo.map(id => e.objs[id].ctrl + ':' + e.objs[id].n).sort(), ['0:Grizzly Bears', '0:Sol Ring', '1:Wall of Omens']);
+});
+caso('701.21', 'Mythos of Snapdax: cada jogador fica com um artefato, uma criatura, um encantamento e um planeswalker não-terrenos e sacrifica o resto', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Sol Ring'], [0, 'Forest'], [1, 'Wall of Omens'], [1, 'Serra Angel']] });
+  M.executar(e, M.carta('Mythos of Snapdax').fx[0], ctxT(0), askBas(e));
+  const de = (j: number) => e.campo.filter(id => e.objs[id].ctrl === j).map(id => e.objs[id].n).sort();
+  igual([de(0).length, de(0).includes('Sol Ring'), de(0).includes('Forest'), de(1).length], [3, true, true, 1], 'uma criatura de cada lado; terreno e artefato ficam');
+});
+caso('406.1', 'Dream Harvest: cada oponente exila do topo até VM total 5+; você pode conjurá-las de graça neste turno (exilarTopoAte + jogar anterior)', () => {
+  const e = cena({ mao: [[1, 'Opt'], [1, 'Hill Giant']] });
+  for (const id of e.jogs[1].zonas.mao.slice()) M.mover(e, id, 'grimorio');   // topo: Hill Giant, depois Opt
+  const ctx = ctxT(0); for (const f of M.carta('Dream Harvest').fx) M.executar(e, f, ctx, null);
+  const ex = e.jogs[1].zonas.exilio.map(id => e.objs[id].n);
+  igual(ex.sort(), ['Hill Giant', 'Opt'], '4 + 1 = 5: para');
+  const hg = e.objs[e.jogs[1].zonas.exilio.find(id => e.objs[id].n === 'Hill Giant')!];
+  ok(M.permJogar(e, 0, hg) && M.permJogar(e, 0, hg).gratis, 'você pode conjurar de graça');
+});
+caso('701.23', 'Emergent Ultimatum: busca até 3 MONOCOLORIDAS de nomes diferentes e exila; um oponente devolve uma embaralhada; as outras ficam para conjurar de graça', () => {
+  const e = cena({ mao: [[0, 'Hill Giant'], [0, 'Opt'], [0, 'Opt'], [0, 'Fire Diamond']] });
+  for (const id of e.jogs[0].zonas.mao.slice()) M.mover(e, id, 'grimorio');
+  const fx = M.carta('Emergent Ultimatum').fx, ctx = ctxT(0), g0 = e.jogs[0].zonas.grimorio.length;
+  M.executar(e, fx[0], ctx, askBas(e));
+  igual(e.jogs[0].zonas.exilio.map(id => e.objs[id].n).sort(), ['Hill Giant', 'Opt'], 'o Fire Diamond é incolor; Opt uma vez só');
+  M.executar(e, fx[1], ctx, askBas(e));
+  igual([e.jogs[0].zonas.exilio.length, ctx.movidos.length, e.jogs[0].zonas.grimorio.length], [1, 1, g0 - 1], 'uma voltou ao grimório; sobra uma para conjurar');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -27,3 +27,9 @@ M.ficamPorPoder = (e: Estado, j: number, cand: number[], ex: any, ask: any) => {
   }
   return { fica: [...fica], sai: cand.filter(id => !fica.has(id)) };
 };
+/** filtro foraDaCorEscolhida: nem incolor nem SÓ da cor que o controlador escolheu (escolher cor quem cadaAtual → escolha.corDe;
+ *  Selective Obliteration: "exile each permanent unless it's colorless or it's only the color its controller chose") */
+M.foraDaCor = (e: Estado, o: Obj, ctx: any) => { const c = (M.dadoDe(e, o).cores || '').replace(/[^WUBRG]/g, ''), x = ctx.escolha?.corDe?.[o.ctrl];
+  return !!c && !(new Set(c).size === 1 && c[0] === x); };
+/** filtro nCores: quantas cores o objeto tem (1 = monocolorido: Emergent Ultimatum; 105.2) */
+M.nCores = (d: any) => new Set((d.cores || '').replace(/[^WUBRG]/g, '')).size;
