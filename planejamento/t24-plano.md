@@ -30,4 +30,4 @@ Resto do escopo, conferido:
 ## Andamento
 - Pedaço 1 (04/12 08h05): este levantamento.
 - Pedaço 2 (04/12): `ferramentas/oponentes.mjs` + `oponentes.js`; `porta.oponentes()`; Mesa com fonte "deck montado pelo Raio-X", id `rx:` (escolha salva `ed:` migra sozinha); comentários e docs (motor.md, decisoes.md, licencas.md, NOTAS.md). Parceiros ("Frodo // Sam") viram dois comandantes.
-- Pedaço 3: `git rm oponentes-edhrec.js` + testes.
+- Pedaço 3 (04/12): `oponentes-edhrec.js` apagado. raiox-testes = base (10,5/36,0/17,5/36,0 t9,7, erros 0; lacunas 485; Vitest 1094/1; carga 0,93 MB). Voja/Teysa/Omnath novos × 3 exemplos, 5 partidas cada: erros 0. Banco de 30 não rodado: a Mesa padrão (sem escolha salva, como no banco_mesa.py) usa só os exemplos; os 30 são extras desmarcados, então é igual por construção.
