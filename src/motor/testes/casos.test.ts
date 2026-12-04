@@ -6,7 +6,6 @@ import { test, type TestContext } from 'vitest';
 import { M } from '../index';
 import type { AlvoEscolhido, Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
 // o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
-interface EstadoTeste extends Estado { perg: Pergunta; por: (j: number, n: string, o?: any) => Obj }
 type Opcao = Pergunta['ops'][number];
 type Pred = (o: Opcao) => boolean;
 import { temCartasRx, cartasRx, exemplos } from './cartas';
@@ -23,29 +22,9 @@ const ok = (c: unknown, msg?: string) => { if (!c) throw new Error(msg || 'falho
 const igual = (a: unknown, b: unknown, msg?: string) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} esperado ${JSON.stringify(b)}, veio ${JSON.stringify(a)}`); };
 // nos casos o estado sai como EstadoTeste (perg sempre presente e e.por)
 const novoJogo = (decks: Deck[], cfg?: CfgJogo) => M.novoJogo(decks, cfg) as EstadoTeste;
-const enche = (n: number, c = 'Wastes') => Array(n).fill(c);
+import { cena, enche, type EstadoTeste } from './cena';
 
 // cena: pula o mulligan e começa na principal 1 do turno 2 do jogador 0
-function cena({ jogs = 2, cmd = [], campo = [], mao = [], grimorio = 30, passo = 'principal1' }: any = {}): EstadoTeste {
-  const decks: Deck[] = [];
-  for (let i = 0; i < jogs; i++) decks.push({ comandante: cmd[i] ? [cmd[i]] : [], cartas: enche(grimorio) });
-  const e = novoJogo(decks, { semente: 3 });
-  Object.assign(e.turno, { n: 2, ativo: 0, primeiro: 0, passo, feito: true, passar: false });
-  const por = (j: number, n: string, o: any = {}): Obj => {
-    const id = e.prox;
-    const obj = { id, n, dono: j, ctrl: j, zona: 'grimorio' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false };
-    e.objs[id] = obj; e.prox++; e.jogs[j].zonas.grimorio.push(id);
-    const z = o.zona || 'campo';
-    M.mover(e, id, z, { virada: !!o.virada });
-    Object.assign(obj, { doente: !!o.doente }, o.obj || {});
-    return obj;
-  };
-  for (const [j, n, o] of campo) por(j, n, o);
-  for (const [j, n] of mao) por(j, n, { zona: 'mao' });
-  e.entrouCemiterioOuExilio = []; e.pend = []; e.lote = [];
-  e.por = por;
-  return e;
-}
 const opsDe = (e: EstadoTeste, a: string): Opcao[] => e.perg ? e.perg.ops.filter(o => o.a === a) : [];
 const resp = (e: EstadoTeste, pred: Pred) => { const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe'); M.responder(e, k); };
 const passarAte = (e: EstadoTeste, passo: string) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = (x: Estado) => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };
