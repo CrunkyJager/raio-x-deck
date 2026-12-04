@@ -18,7 +18,7 @@ function mesa(nome: string, noCampo?: string): EstadoTeste {
   const campo: any[] = [];
   for (const b of BASICOS) campo.push([0, b, { virada: true }]);   // viradas: desvirar terra aparece no efeito
   for (const j of [0, 1]) campo.push([j, 'Grizzly Bears'], [j, 'Ornithopter']);
-  campo.push([1, 'Forest'], [1, 'Mana Reflection']);   // encantamento do oponente como alvo (efeito dele é falta: fica parado)
+  campo.push([0, 'Ornithopter'], [1, 'Forest'], [1, 'Mana Reflection']);   // 2º artefato do dono (Hedron Detonator); encantamento do oponente como alvo   // encantamento do oponente como alvo (efeito dele é falta: fica parado)
   const e = cena({ campo, mao: [[0, nome], [1, 'Grizzly Bears']] });
   for (const j of [0, 1]) {
     for (const c of ['Grizzly Bears', 'Ornithopter', 'Lightning Bolt']) e.por(j, c, { zona: 'cemiterio' });
@@ -123,7 +123,7 @@ export function testaCarta(nome: string, db: Record<string, any>): Resultado {
   return { ok: motivos.length === 0, motivos, pulos, avisos, usos };
 }
 
-// (4)+(5) partidas curtas (2 jogadores, decks de exemplo) com a carta já no campo (permanente) ou na mão desde o
+// (4)+(5) partidas curtas (2 jogadores, decks de exemplo) com a carta entrando no campo (permanente, pelo procedimento de entrada) ou na mão desde o
 // começo: invariantes a cada pergunta, sem erro nem trava; anota quais gatilhos impressos dela foram à pilha.
 export function partidasCarta(nome: string, db: Record<string, any>, decks: string[], n = 3, turnos = 10): { motivos: string[]; disparou: Set<number> } {
   const motivos: string[] = [], disparou = new Set<number>();
@@ -134,7 +134,10 @@ export function partidasCarta(nome: string, db: Record<string, any>, decks: stri
       const ds = [decks[i % decks.length], decks[(i + 1) % decks.length]].map(M.lerLista);
       ds[0].cartas = [...ds[0].cartas.slice(1), nome];
       // o ouvinte vê "gatilho de <carta> (<ev>)" quando o gatilho vai à pilha (gatilhos.ts)
-      const aoLogar = (p: any[]) => { if (p[1] === 'gatilho de' && p[2] === nome) (carta.gat || []).forEach((g: any, k: number) => { if ('(' + g.ev + ')' === p[3]) disparou.add(k); }); };
+      const aoLogar = (p: any[]) => {
+        if (p[1] === 'gatilho de' && p[2] === nome) (carta.gat || []).forEach((g: any, k: number) => { if ('(' + g.ev + ')' === p[3]) disparou.add(k); });
+        if (p[0] === nome && /^gatilho (sem alvo|modal sem modo)/.test(String(p[1]))) (carta.gat || []).forEach((g: any, k: number) => { if (g.alvos?.length || g.fx?.some((f: any) => f.op === 'modal')) disparou.add(k); });   // disparou; a mesa não tinha alvo
+      };
       const e = M.novoJogo(ds, { semente: 500 + i, maxTurnos: turnos }, { aoLogar });
       const ag = i % 2 ? M.agenteAleatorio() : M.agenteBasico();
       let posta = false, perg = 0;
@@ -142,7 +145,7 @@ export function partidasCarta(nome: string, db: Record<string, any>, decks: stri
       while (e.perg && !e.fim) {
         if (!posta && e.turno.passo !== 'mulligan') {
           const id = Object.values(e.objs).find((o: any) => o.n === nome && o.dono === 0 && o.zona !== 'campo')?.id;
-          if (id !== undefined) M.mover(e, id, perm ? 'campo' : 'mao', {});
+          if (id !== undefined) { if (perm && e.objs[id].zona !== 'campo') M.aplicarEntrada(e, { id, ctrl: 0 }); else if (!perm) M.mover(e, id, 'mao', {}); }   // entra de verdade: 'quando esta entra' dispara
           posta = true;
         }
         invariantes(e);
