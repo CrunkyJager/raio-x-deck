@@ -258,6 +258,7 @@ export function fontesFora(e: Estado): [any, any][] {
   return F.l.filter(([id, s]) => { const o = e.objs[id]; return o && o.zona !== 'campo' && s.se.esteEm.includes(o.zona); });
 }
 M.fontesFora = fontesFora;
+export function herdarFora(de: Estado, para: Estado) { const F = FORA.get(de); if (F) FORA.set(para, { k: F.k, l: F.l.slice() }); }   // T23 clone
 // a estática s da fonte F afeta o? 'equipada' = o objeto a que F está anexada (Equipamento ou Aura, CR 301.5a/303.4a)
 // o efeito temporário t (e.temp, e.efTemp) vale para o? t.ids não muda depois de criado: o conjunto fica guardado.
 // Antes era t.ids.some a cada leitura: 74 efeitos de +1/+0 num turno, 319 Goblins cada, e cada P/R lido varria 23 mil

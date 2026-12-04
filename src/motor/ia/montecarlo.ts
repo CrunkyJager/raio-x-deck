@@ -5,6 +5,7 @@
 import type { ResultadoMC } from './motivo';
 import { M, type Estado, type Pergunta } from '../nucleo';
 import { avaliarIA } from './avaliar';
+import { herdarFora } from '../estado/dados';
 
 type Agente = (e: Estado, p: Pergunta) => number;
 /** mundos sorteados por decisão; "quase empatadas" = nota a menos de PERTO; decisões com Monte Carlo por turno */
@@ -26,7 +27,7 @@ export const VM_GRANDE = 5;
 /** cópia para olhar à frente: sem o registro de lances e sem ouvinte (o ouvinte fica no WeakMap do original) */
 export function clonarLeve(e: Estado): Estado {
   const log = e.log; e.log = [];
-  try { const c = M.clonar(e); c.cfg = { ...c.cfg, log: false }; return c; } finally { e.log = log; }
+  try { const c = M.clonar(e); c.cfg = { ...c.cfg, log: false }; herdarFora(e, c); return c; } finally { e.log = log; }
 }
 
 /** sorteia de novo o que eu não vejo: a mão e o grimório de cada oponente (mesmas contagens) e a ordem do meu grimório */
