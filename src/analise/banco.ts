@@ -44,7 +44,11 @@ export interface Marcas {
   /** efeitos que valem para TODOS os jogadores (ops: comprar, descartar, sacrificar…) */
   simetrico: string[];
   /** restrições aos outros (modos da estática) e quem sofre: só oponentes ou todos (você também) */
-  trava: { modos: string[]; quem: '' | 'oponentes' | 'todos' };
+  trava: { modos: string[]; quem: '' | 'oponentes' | 'todos'; tipos: string[] };
+  /** dá carta/ficha/vida/mana a um oponente (Ms. Bumbleflower, Phelddagrif): group hug */
+  daOponente: boolean;
+  /** ganha quando o oponente compra (Nekusar, Xyris, Smothering Tithe): compra simétrica vira arma */
+  puneCompra: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -65,8 +69,8 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return q;
 }
 function marcasDe(c: CartaB): Marcas {
-  const M: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '' } };
-  const simet = new Set<string>(), modos = new Set<string>();
+  const M: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false };
+  const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', da = false;
   const anda = (o: any, todos: boolean): void => {
     if (Array.isArray(o)) { for (const x of o) anda(x, todos); return; }
@@ -76,16 +80,21 @@ function marcasDe(c: CartaB): Marcas {
     if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) M.goad = true;   // Ghoulish Impetus incita a encantada
     if (o.op === 'ganharControle') { if (o.quem && o.quem !== 'voce') da = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
     if (o.dado !== undefined || (o.aleatorio && o.op && o.op !== 'cavar')) M.aleatorio = true;   // cavar ao acaso = só a ordem no fundo
+    if (o.ev === 'compra' && (o.jog === 'oponente' || o.jog === 'cadaOponente')) M.puneCompra = true;
+    if (o.op && SIMETRICO_BOM.has(o.op) && (o.quem === 'oponente' || o.quem === 'cadaOponente' || o.quem === 'alvoJogador' || (o.quem && typeof o.quem === 'object' && 'alvo' in o.quem))) M.daOponente = true;
     if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (t && o.quem === 'doEvento'))) simet.add(o.op);
     if (o.modo && TRAVAS.has(o.modo)) {
       const q = alvoTrava(o);
-      if (q === 'oponentes' || q === 'todos') { modos.add(o.modo); if (q === 'todos' || !M.trava.quem) M.trava.quem = q; }
+      if (q === 'oponentes' || q === 'todos') {
+        modos.add(o.modo); if (q === 'todos' || !M.trava.quem) M.trava.quem = q;
+        for (const x of [o.afeta, o.causa, o.f]) if (x && typeof x === 'object') for (const t of x.tipo || []) tipos.add(t);   // em que tipo pega (Null Rod: Artifact)
+      }
     }
     for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, t);
   };
   anda(c, false);
   M.controle = da ? (toma ? 'troca' : 'doa') : toma;
-  M.simetrico = [...simet]; M.trava.modos = [...modos];
+  M.simetrico = [...simet]; M.trava.modos = [...modos]; M.trava.tipos = [...tipos];
   return M;
 }
 

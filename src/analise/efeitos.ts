@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, marcasBanco } from './banco';
+import { perfilBanco, marcasBanco, SIMETRICO_BOM } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, planoPorK } from './planos';
 
@@ -172,8 +172,39 @@ export function valorPlano(A: Analise, c: Carta) {
   if (P.voltron && e.reduz) { v += 2.5; why.push(`barateia auras/equipamentos: ${P.nome} fica armado mais cedo`); }
   if (P.voltron && e.engine) { v += 2.5; why.push('compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas'); }
   if (P.voltron && rl.has('protect') && !e.anexo) { v += 1.5; why.push(`protege ${P.nome}, que carrega o deck`); }
+  if (!est.semBanco) { const d = marcasNoPlano(A, c, P, why); v += d; }
   if (P.ativo && !P.goad && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !OVERRUN.test(semLembrete(c))) { v -= 0.6 * (c.v - 4); why.push(`custa ${c.v}: chega tarde para um deck que quer atacar cedo`); }
   return (cache[c.name] = { v, why });
+}
+
+// ---------- T32: marcas da carta pesando no plano (planejamento/t32-plano.md, pedaço 5) ----------
+// Pesos pequenos (±0,5), na faixa do goad; quem decide é o banco de 30, não os 4 exemplos.
+const SIM_TIRA = new Set(['sacrificar', 'destruir', 'exilar']);
+/** quanto o PRÓPRIO deck sofre com uma trava que pega todos (0 = nada, 1 = mais que os outros) e o porquê */
+function sofreTrava(A: Analise, P: Dic, tr: { modos: string[]; tipos: string[] }): [number, string] {
+  const nl = A.cards.filter((x: Carta) => !isLand(x)), n = nl.length || 1;
+  const parte = (tp: string) => nl.filter((x: Carta) => x.t.split(' // ')[0].includes(tp)).length / n;
+  if (tr.modos.includes('maxAtacantes') || tr.modos.includes('naoPodeAtacar')) return P.atk ? [0.9, 'segura o seu ataque também'] : [0.2, 'segura o ataque, e este deck não vive de atacar'];
+  const tps = tr.tipos.filter(t => t !== 'Permanent');
+  if (tps.length) { const s = Math.min(1, 2 * Math.max(...tps.map(parte))); const nm = tps.map(t => ({ Artifact: 'artefatos', Creature: 'criaturas', Enchantment: 'encantamentos' } as Dic<string>)[t] || t).join('/');
+    return [s, `pega ${nm}: ${Math.round(100 * Math.max(...tps.map(parte)))}% do seu deck`]; }
+  return [0.5, 'pega todos por igual'];
+}
+function marcasNoPlano(A: Analise, c: Carta, P: Dic, why: string[]): number {
+  const mk = marcasBanco(c.name); if (!mk) return 0;
+  let d = 0;
+  if (mk.trava.quem === 'oponentes') { d += 0.5; why.push('trava só os oponentes'); }
+  else if (mk.trava.quem === 'todos') { const [s, w] = sofreTrava(A, P, mk.trava); const x = Math.round(10 * (0.5 - s)) / 10; d += x; if (x) why.push(`trava todos e ${x > 0 ? 'você sofre menos' : 'você sofre mais'} (${w})`); }
+  const bom = mk.simetrico.filter(k => SIMETRICO_BOM.has(k)), tira = mk.simetrico.filter(k => SIM_TIRA.has(k));
+  if (bom.length && !mk.simetrico.includes('descartar')) {   // roda (Wheel) troca a mão de todos: neutra
+    const cm = A.cmds.map((x: Carta) => marcasBanco(x.name)).filter(Boolean) as NonNullable<ReturnType<typeof marcasBanco>>[];
+    if (bom.includes('comprar') && cm.some(m => m.puneCompra)) { d += 0.5; why.push(`cada carta que os oponentes compram paga ${P.nome}`); }
+    else if (P.goad || cm.some(m => m.daOponente)) { d += 0.5; why.push(`dá a todos: ${P.goad ? 'agrada a mesa enquanto os outros brigam' : `combina com ${P.nome}, que já dá aos oponentes`}`); }
+    else { d -= 0.5; why.push('dá também a cada oponente'); }
+  }
+  if (tira.length) { const f = perfilDeck(A).fichas; const x = f >= 0.5 ? 0.5 : perfilDeck(A).cri > 0.4 ? -0.5 : 0; d += x; if (x) why.push(x > 0 ? 'todos perdem, e as suas fichas pagam a conta' : 'todos perdem, e você perde criatura de verdade'); }
+  if (mk.controle === 'temporario' && P.atk) { d += 0.5; why.push(`toma um bloqueador e ataca com ele ao lado de ${P.nome}`); }
+  return d;
 }
 
 // ---------- efetividade por função e trocas por triangulação (20/11/2026, pedido do usuário) ----------

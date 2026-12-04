@@ -54,8 +54,12 @@ describe('marcas T32', () => {
     for (const n of ['Ghostly Prison', 'Drannith Magistrate', 'Grand Abolisher', 'Aura of Silence', 'Archangel of Tithes']) expect(m(n).trava.quem, n).toBe('oponentes');
   });
   it('trava em todos (você também sofre): Silent Arbiter, Rule of Law, Sphere, Winter Orb, Null Rod, Torpor Orb', () => {
-    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos' });
+    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos', tipos: [] }); expect(m('Null Rod').trava.tipos).toEqual(['Artifact']);
     for (const n of ['Rule of Law', 'Sphere of Resistance', 'Winter Orb', 'Static Orb', 'Null Rod', 'Collector Ouphe', 'Cursed Totem', 'Torpor Orb', 'Hushbringer']) expect(m(n).trava.quem, n).toBe('todos');
+  });
+  it('mesa amiga: Bumbleflower e Phelddagrif dão ao oponente; Nekusar e Xyris punem a compra dele', () => {
+    expect(m('Ms. Bumbleflower').daOponente).toBe(true); expect(m('Phelddagrif').daOponente).toBe(true); expect(m('Sol Ring').daOponente).toBe(false);
+    expect(m('Nekusar, the Mindrazer').puneCompra).toBe(true); expect(m('Xyris, the Writhing Storm').puneCompra).toBe(true); expect(m('Howling Mine').puneCompra).toBe(false);
   });
   it('trava só nos oponentes: Stranglehold, Vow of Duty', () => { for (const n of ['Stranglehold', 'Vow of Duty']) expect(m(n).trava.quem, n).toBe('oponentes'); });
   it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
