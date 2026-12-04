@@ -45,7 +45,8 @@ const VOLTRON_RX = /Aura|Equipment|attached|equipped|enchanted creature/i;
 export const PLANOS: Plano[] = [
   {
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics'], edh: 'goad', tipo: 'plano',
-    detecta: ({ o }) => GOAD_RX.test(o),
+    // T27 parte 2 (planos.md #29): também liga com >= 6 cartas de goad no deck (antes só pelo comandante)
+    detecta: ({ A, o }) => GOAD_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && GOAD_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
     frase: nome => `${nome} vence fazendo os oponentes se atacarem enquanto você fica protegido`,
   },
