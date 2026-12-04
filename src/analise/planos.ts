@@ -258,6 +258,18 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence esvaziando o grimório dos oponentes`,
   },
   {
+    // T27 parte 2 (planos.md #23): responder a tudo e ganhar tarde. Sinal: >= 15 respostas (contramágica, remoção,
+    // limpa-mesa) com >= 6 contramágicas e poucas criaturas (<= 15).
+    k: 'controle', n: 'Controle (draw-go)', sinonimos: ['controle', 'control', 'draw-go'], edh: 'control', tipo: 'plano',
+    detecta: ({ A }) => {
+      const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
+      const nCri = A.uniq.filter(c => !A.cmds.includes(c) && /Creature/.test(c.t.split(' // ')[0])).length;
+      return r('counter') >= 6 && r('counter') + r('removal') + r('wipe') >= 15 && nCri <= 15;
+    },
+    quer: () => ['respostas baratas (contramágica, remoção instantânea)', 'compra de cartas', '1 a 3 finalizadores'],
+    frase: nome => `${nome} vence respondendo a tudo e ganhando no fim do jogo`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -275,7 +287,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
