@@ -3,6 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco } from './banco';
 import { est } from './estado';
+import { PLANOS, FRASE, planoPorK } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -34,23 +35,25 @@ export function efeitos(c: Carta) {
   e.reduz = /(Aura|Enchantment|Equipment)[^.]{0,30} spells?[^.]{0,30} cost \{\d\} less|Equip abilities[^.]* cost \{\d\} less|equip costs?[^.]* less/i.test(o);
   return (EFX[c.name] = e);
 }
+/** T27: o plano do comandante sai do catálogo src/analise/planos.ts (mesmo resultado de antes da parte 1) */
 export function planoDe(A: Analise) {
   const o = A.cmds.map((c: Carta) => c.o.split('\n//\n')[0]).join('\n');
   const nome = A.cmds.map((c: Carta) => c.name.split(',')[0]).join(' + ') || 'o comandante';
   const mv = A.cmds.length ? Math.max(...A.cmds.map((c: Carta) => c.v)) : 0;
-  const atk = /Whenever [^.\n]{0,60}\b(attacks|deals combat damage)|attacking creature/i.test(o);
   const nAnexo = A.uniq.filter((c: Carta) => efeitos(c).anexo).length;
-  const voltron = /Aura|Equipment|attached|equipped|enchanted creature/i.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (atk && nAnexo >= 12);
-  const tribo = A.tribe && new RegExp('\\b' + A.tribe![0].slice(0, 3), 'i').test(o) ? A.tribe![0] : null;
-  const goad = /\bgoad|attacks? each combat if able|can't block|Creatures your opponents control attack/i.test(o);
-  const P: Dic = { nome, mv, atk, voltron, goad, ativo: atk || voltron, nAnexo, tribo };
-  const quer: any[] = [];
-  if (goad) quer.push('cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)');
-  if (atk) quer.push('ímpeto (atacar no turno em que entra)');
-  if (mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
-  if (tribo) quer.push(`criaturas ${tribo} (o comandante conta com elas)`);
-  if (voltron) quer.push('auras e equipamentos baratos que dão evasão, força ou proteção', 'cartas que barateiam auras/equipamentos ou compram quando eles entram', 'proteção para o comandante');
-  P.quer = quer;
+  const ativos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
+  for (const pl of PLANOS) {
+    const v = pl.detecta({ A, o, nome, nAnexo, ativos });
+    if (v) { ativos.add(pl.k); valor[pl.k] = v; }
+  }
+  for (const pl of PLANOS) {
+    if (ativos.has(pl.k)) quer.push(...pl.quer(nome, valor[pl.k]));
+    // ramp para o comandante caro não é plano: entra depois do ataque, como antes
+    if (pl.k === 'ataque' && mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
+  }
+  const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
+  const frase = FRASE.find(k => ativos.has(k));
+  const P: Dic = { nome, mv, atk, voltron, goad: ativos.has('goad'), ativo: atk || voltron, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)

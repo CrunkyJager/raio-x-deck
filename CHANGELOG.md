@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.177.0 — 04/12/2026 · T27 parte 1: catálogo de planos
+FARSEER: `src/analise/planos.ts` com os 4 planos que o `planoDe` conhecia (goad, ataque, tribo, voltron): nome, sinônimos, tag do EDHREC, detecção, o que o plano quer, faixas que muda (voltron: proteção 7–14, remoção 5–10) e a frase do quadro. Plano novo vira uma entrada, não quatro if espalhados. **Resultado idêntico** nos 34 decks (4 exemplos + 30 do banco): plano, faixas e todas as trocas iguais às da v0.176.0. Testes da análise 85/85.
+
 ## v0.176.0 — 04/12/2026 · T26: docs/, licença GPL-3 e aviso de não oficial
 FARSEER: pasta `docs/` com índice, `ARQUITETURA.md` (partes do sistema e fluxo dos dados) e `decisoes/` (9 decisões, uma página cada: grátis, GPL-3, EDHREC só link, banco próprio do Oracle, motor próprio, Vite+TS+Svelte, IA nos oponentes, velocidade "não piorar", numeração das tarefas). `LICENSE` GPL-3 na raiz (decisão de 23/11). Rodapé do site: "conteúdo de fã, gratuito e não oficial". Motor e análise não mudam.
 

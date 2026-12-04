@@ -244,7 +244,7 @@ function edhBox(A: Analise) {
 function planoBox(A: Analise) {
   if (!USA_CMD) return '';
   const P = A.plano; if (!P || !P.ativo || !P.quer.length) return edhBox(A);
-  const o = P.goad ? `${P.nome} vence fazendo os oponentes se atacarem enquanto você fica protegido` : P.voltron ? `${P.nome} vence atacando e carregando auras e equipamentos` : `${P.nome} vence atacando`;
+  const o = P.frase || `${P.nome} vence atacando`;   // T27: frase vem do catálogo de planos
   return `<div class="plano-box"><b>O plano de ${esc(P.nome)}</b><p>${esc(o)}. Cada turno que ele demora a entrar ou a atacar armado custa a partida. As trocas abaixo protegem e procuram o que adianta isso:</p><ul>${P.quer.map((q: string) => `<li>${esc(q)}</li>`).join('')}</ul><p class="note">Cartas do tema não ficam só por serem do tema: uma aura cara que dá pouco pode sair, e uma barata com evasão ou proteção fica.</p>${edhBox(A)}</div>`;
 }
 // ---------- gráficos das trocas (linguagem do Grimório Arena: KPI, trilho com a média, colunas, réguas) ----------

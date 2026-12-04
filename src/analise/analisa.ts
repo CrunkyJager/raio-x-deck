@@ -5,6 +5,7 @@ import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, them
 import { planoDe, TERR_EDH, terrenosFormula } from './efeitos';
 import { perfilBanco } from './banco';
 import { est } from './estado';
+import { planoPorK } from './planos';
 
 export function analisar(texto: string, comandantesForcados?: string[] | null): Analise {
   const lista = parseList(texto);
@@ -109,9 +110,9 @@ function lerTemasEPlano(analise: Analise) {
   // @ts-ignore T43 (c): ordena por booleano (true - false), de propósito
   analise.themes = THEMES.map(t => ({ ...t, cards: porTema[t.k], cmd: temasCmd.has(t.k) })).filter(t => t.cards.length >= 6 || t.cmd).sort((a, b) => (b.cmd - a.cmd) || b.cards.length - a.cards.length);
   analise.plano = planoDe(analise);
-  if (analise.plano.voltron) {   // guias pedem 8–12 proteções
-    const prot = analise.refs.find(r => r.k === 'protect'); if (prot) Object.assign(prot, { lo: 7, hi: 14, why: `${analise.plano.nome} carrega o deck: uma remoção nele leva junto as auras e equipamentos. Deck de voltron costuma ter 8–12 proteções.` });
-    const remo = analise.refs.find(r => r.k === 'removal'); if (remo) Object.assign(remo, { lo: 5, hi: 10, why: 'Deck que vence atacando com o comandante usa um pouco menos de remoção e mais proteção; prefira as baratas e instantâneas.' });
+  for (const k of analise.plano.ativos) {   // T27: faixas que o plano troca (voltron: mais proteção, menos remoção)
+    const fx = planoPorK(k)?.faixas?.(analise.plano.nome) || {};
+    for (const [f, faixa] of Object.entries(fx)) { const ref = analise.refs.find(r => r.k === f); if (ref) Object.assign(ref, faixa); }
   }
 }
 

@@ -15,6 +15,10 @@ Ferramenta de análise de decks de Commander (Magic), feita pelo CrunkyJager com
 Site estático no GitHub Pages: https://crunkyjager.github.io/raio-x-deck/
 Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Arena, do Edgar (artefato na conta do serviço).
 
+## Catálogo de planos (T27, 04/12/2026)
+- `src/analise/planos.ts`: cada plano declara nome, sinônimos, tag do EDHREC, tipo (plano/tema), `detecta` (pelo texto do comandante), `quer` (linhas do quadro "O plano de…"), `faixas` (funções cuja faixa muda) e `frase`. `planoDe` (efeitos.ts) só percorre `PLANOS`; `analisa.ts` aplica as faixas de cada plano ativo; o quadro usa `P.frase`.
+- Parte 1: só os 4 de antes (goad, ataque, tribo, voltron), **resultado idêntico** nos 34 decks (4 exemplos + 30 do banco): plano, faixas e todas as trocas. Parte 2: acrescentar os planos do `planejamento/planos.md`, um por vez, validando no banco de 30. A detecção ainda lê o texto do comandante por regex (reserva); trocar por dado do banco quando o plano novo entrar.
+
 ## Documentação e licença (T26, 04/12/2026)
 - `docs/README.md` (índice), `docs/ARQUITETURA.md` (partes e fluxo dos dados), `docs/decisoes/NNN-*.md` (uma página por decisão; decisão nova → arquivo novo com o próximo número). `LICENSE` GPL-3 (decisão 002). Rodapé do site com o aviso de conteúdo de fã, não oficial (decisão 001). As seções deste NOTAS.md vão sendo repartidas para `docs/` aos poucos, quando a tarefa mexer no assunto.
 
