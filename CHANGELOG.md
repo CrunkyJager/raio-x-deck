@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.197.0 — 04/12/2026 · motor-faltas lote 38 (modelos 11–20)
+SPIRITSEER: 20 cartas novas no banco, dos modelos de frase 11–20 da fila (ferramentas/modelos.mjs); 20/20 no teste isolado de carta (Misdirection pulada: precisa de mágica na pilha). Regra nova no motor: "não pode atacar um jogador que já atacou neste turno" (est naoAtacaJaAtacado, M.semReataque: Port Razer, Bloodthirster). Achado e corrigido: contagem sem "o":"quantos" dava 0 (só a ficha nova tinha). Lacunas: 3701 cartas, 434 com falta. Testes = base: Stangg 200 5 = 10,5/36,0/17,5/36,0, turno 9,7, erros 0 · Vitest 1160/1.
+
 ## v0.196.1 — 04/12/2026 · banco de 30 ~7× mais rápido
 FARSEER: 10 dos 30 decks estouravam os 50 min no CI (cada deck jogava a base, todas as trocas e cada troca sozinha, ~14 torneios). O banco agora liga raiox:soTodas: só base × todas (mesmas sementes; o resultado 'todas', que é o que o banco mede, sai idêntico — caso novo em simulada.test.ts). O botão da Mesa segue testando cada troca.
 
