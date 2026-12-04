@@ -10043,6 +10043,11 @@ caso('614.1a', 'Chatterfang: criar fichas cria também ESSE TANTO de Esquilos 1/
   const n = (x: string) => e.campo.filter(id => e.objs[id].ficha && (M.dadoDe(e, e.objs[id]).sub || []).includes(x)).length;
   igual([n('Treasure'), n('Squirrel')], [3, 3]);
 });
+caso('707.9b', 'Glasspool Mimic: cópia de criatura sua, exceto que é Shapeshifter Rogue ALÉM dos outros tipos (sub no clone)', () => {
+  const e = cena({ campo: [[0, 'Hill Giant']] });
+  const g = entraCopia(e, 'Glasspool Mimic', 'Hill Giant');
+  igual([M.dadoDe(e, g).n, [...(M.dadoDe(e, g).sub || [])].sort()], ['Hill Giant', ['Giant', 'Rogue', 'Shapeshifter']]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
