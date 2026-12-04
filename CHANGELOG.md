@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.199.4 — 04/12/2026 · Mesa ao vivo: campo cheio também decide
+FARSEER: o mesmo travamento da v0.199.2 (Scute Swarm dobrando) acontecia na Mesa ao vivo, onde o jogador ficaria esperando sem fim. Lá o limite é 500 objetos, porque cada objeto vira lance narrado e 1 000 levavam ~4 min. A partida acaba com "Campo cheio (mais de 500 objetos): X controla a mesa e vence". Conferido com a partida que travava: termina no turno 10.
+
 ## v0.199.3 — 04/12/2026 · motivo do corte sem "Terrenos" para quem não é terreno
 FARSEER: desde a v0.199.0 compra e ramp de custo ≤ 2 contam 0,28 de terreno. Ao sair, uma carta assim baixava "terrenos", e o motivo do corte dizia "Terrenos está em 36… efeito fraco" (Night's Whisper no Frodo). Agora o motivo ignora terrenos quando a carta que sai não é terreno. Quando a que entra cobre a mesma função, o texto diz isso ("a que entra também faz compra de cartas…"), em vez de "não cumpre nenhuma função básica". As trocas não mudam, só o texto.
 

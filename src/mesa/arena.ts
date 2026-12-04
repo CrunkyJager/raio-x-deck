@@ -24,6 +24,10 @@ const TIPOS = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker', 'I
  *  dobra a cada landfall: com 6 mil objetos cada gatilho relê o campo todo e a partida não acabava (o banco de 30
  *  estourava 50 min em Omnath, Urza, Vivi, Pantlaza…). Passou disto, acaba e vence quem controla mais do campo */
 export const CAMPO_MAX = 1000;
+/** na Mesa ao vivo cada objeto vira lance narrado: 1000 levava ~4 min de espera; 500 ainda é campo decidido */
+export const CAMPO_MAX_VIVO = 500;
+/** quem controla mais objetos no campo, entre os vivos (fim por campo cheio) */
+function donoDoCampo(e: any) { const q = e.jogs.map((J: any, j: number) => J.saiu ? -1 : e.campo.filter((id: number) => e.objs[id].ctrl === j).length); return q.indexOf(Math.max(...q)); }
 const SUPER = ['Legendary', 'Basic', 'Snow', 'World'];
 function custoDe(txt: string) {
   const c: any = { g: 0, p: [] as string[] };
@@ -156,7 +160,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
     } finally { M.ouvir(e, null); }
     if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
-    if (campoCheio) { const q = e.jogs.map((J: any, j: number) => J.saiu ? -1 : e.campo.filter((id: number) => e.objs[id].ctrl === j).length); venc = q.indexOf(Math.max(...q)); fimTipo = 'campo'; }
+    if (campoCheio) { venc = donoDoCampo(e); fimTipo = 'campo'; }
     else { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
     return { venc, fim: fimTipo, turno: s.rodada, ordem, motor: 'novo',
@@ -165,12 +169,14 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
   }
   function rodar() {
     if (cfg.leve) return rodarLeve();
+    let cheioVivo = false;
     M.ouvir(e, narrador.ouvinte);
     try {
       if (!comecou) { comecou = true; narrador.foto(-1); M.avancar(e); narrador.despeja(); }
       while (e.perg && !e.fim) {
         narrador.despeja();
         if (s.rodada > TMAX) break;
+        if (e.campo.length > CAMPO_MAX_VIVO) { cheioVivo = true; break; }
         const p = e.perg;
         let k: number;
         if (humanos.includes(p.j)) {
@@ -184,8 +190,9 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       }
       narrador.despeja();
     } finally { M.ouvir(e, null); }
-    { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
-    narrador.diz(venc, 'fim', fimTipo === 'tempo' ? `Acabou o tempo (${TMAX} rodadas): ${nomeDoJogador(s, venc)} na frente` : `${nomeDoJogador(s, venc)} vence a mesa na rodada ${s.rodada}`);
+    if (cheioVivo) { venc = donoDoCampo(e); fimTipo = 'campo'; }
+    else { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
+    narrador.diz(venc, 'fim', fimTipo === 'campo' ? `Campo cheio (mais de ${CAMPO_MAX_VIVO} objetos): ${nomeDoJogador(s, venc)} controla a mesa e vence` : fimTipo === 'tempo' ? `Acabou o tempo (${TMAX} rodadas): ${nomeDoJogador(s, venc)} na frente` : `${nomeDoJogador(s, venc)} vence a mesa na rodada ${s.rodada}`);
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
     return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {} })), log: s.log, quadros: s.quadros, lacs, motor: 'novo', ...(hu ? { decisoes: perguntas.registro } : {}) };
   }
