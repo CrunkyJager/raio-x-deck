@@ -3,7 +3,7 @@
 // ia/politica.ts; pedaço 4: Monte Carlo nas decisões grandes (ia/montecarlo.ts); 5.2: mulligan e combate (ia/combate.ts).
 // Os pedaços seguintes trocam, tipo de pergunta por tipo, a resposta do básico pela da IA (o que ela não sabe fica no básico).
 import { M, type Estado, type Pergunta } from '../nucleo';
-import { comTruques, decidirAcao, decidirAlvo } from './politica';
+import { comTruques, decidirAcao, decidirAlvo, type MemoMC } from './politica';
 import { decidirCombate, decidirMulligan } from './combate';
 import { CAMPO_IA, CAMPO_TETO } from './montecarlo';
 import { reservarMana } from './reserva';
@@ -11,11 +11,14 @@ import { reservarMana } from './reserva';
 export type NomeAgente = 'basico' | 'ia' | 'facil' | 'medio' | 'dificil';
 export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia', 'facil', 'medio', 'dificil'];
 /** dificuldade da Mesa (Felipe 04/12): Fácil = básico errando ERRO_FACIL das jogadas; Médio = IA sem Monte Carlo;
- *  Difícil = a IA com até MC_DIFICIL decisões de Monte Carlo por turno (a 'ia' faz 1) */
-export const ERRO_FACIL = 0.4, MC_DIFICIL = 3;
+ *  Difícil = o Médio com 20 olhadas por turno (12) e o ataque olhando até a vez voltar. Régua (04/12, sementes 7·10–159):
+ *  Difícil × Médio +5,2 ± 1,4 pontos, ×1,86 o tempo. O Monte Carlo a mais (3 por turno, 4 mundos, perto 0,06) dava +0,6 ± 2,5
+ *  a ×2,4: saiu do Difícil */
+export const ERRO_FACIL = 0.4;
+export const DIFICIL: Partial<MemoMC> = { olhadas: 20, ataqueLongo: true };
 
-M.agenteIA = (semMC = false, maxMC?: number) => {
-  const basico = comTruques(M.agenteBasico()), memo = { t: -1, n: 0, semMC, maxMC };
+M.agenteIA = (semMC = false, maxMC?: number, extra: Partial<MemoMC> = {}) => {
+  const basico = comTruques(M.agenteBasico()), memo: MemoMC = { t: -1, n: 0, semMC, maxMC, ...extra };
   return (e: Estado, p: Pergunta) => {
     if (e.campo.length > CAMPO_TETO && p.tipo === 'acao') {   // mesa gigante: não dobra de novo (montecarlo.ts)
       const passa = p.ops.findIndex((op: any) => op.a === 'passar');
@@ -58,5 +61,5 @@ function agenteFacil() {
 }
 
 /** o agente pelo nome (cfg.agentes da arena); nome desconhecido ou vazio = básico */
-M.agenteDe = (nome?: string) => (nome === 'ia' ? M.agenteIA() : nome === 'dificil' ? M.agenteIA(false, MC_DIFICIL) : nome === 'medio' ? M.agenteIA(true)
+M.agenteDe = (nome?: string) => (nome === 'ia' ? M.agenteIA() : nome === 'dificil' ? M.agenteIA(true, undefined, DIFICIL) : nome === 'medio' ? M.agenteIA(true)
   : nome === 'facil' ? agenteFacil() : M.agenteBasico());
