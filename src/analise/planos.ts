@@ -326,6 +326,13 @@ export const PLANOS: Plano[] = [
     frase: nome => `${nome} vence castigando cada carta que os oponentes compram ou descartam`,
   },
   {
+    // T27 parte 2 (planos.md #30): não ser atacado e ganhar devagar. Sinal: >= 4 impostos de ataque/névoas.
+    k: 'fort', n: 'Pillow fort', sinonimos: ['pillow fort', 'forte'], edh: 'pillowfort', tipo: 'plano',
+    detecta: ({ A, o }) => FORT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && FORT_RX.test(c.o || '')).length >= 4,
+    quer: () => ['imposto de ataque', 'encantamentos defensivos', 'finalizador que não ataca'],
+    frase: nome => `${nome} vence sem ser atacado, devagar`,
+  },
+  {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && new RegExp('\\b' + A.tribe[0].slice(0, 3), 'i').test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
@@ -343,7 +350,7 @@ export const PLANOS: Plano[] = [
 ];
 
 /** ordem de preferência da frase do quadro */
-export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
@@ -372,6 +379,7 @@ export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w
 export const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
 export const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles (their|his or her) hand[^.]*into (their|his or her) library)[^.]*(,|\.)? (then )?(draws|each player draws)|Each player discards (their|his or her) hand,? then draws|each player draws (seven|that many|\w+) cards|Each player draws three cards/i;
 export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
+export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
