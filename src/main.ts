@@ -1,8 +1,8 @@
 // Ponto de entrada do Vite.
 // T43 (c): análise, mesa e montar viraram módulos (src/analise, src/mesa, src/montar) e são carregados daqui, na mesma
 // ordem das antigas tags <script> do index.html. Cada um em separado: se um falha, os outros sobem, como antes,
-// quando cada script era independente. Os dados grandes (cards-db.js, precos-myp.js…) e o motor/engine.js continuam
-// <script> clássicos carregados antes (window.CARD_DB etc.); saem do global num passo seguinte.
+// quando cada script era independente. Os dados grandes (cards-db.js, precos-myp.js…) continuam <script>
+// clássicos carregados antes (window.CARD_DB etc.); saem do global num passo seguinte. (O motor velho saiu na T49/T24.)
 import { mount, unmount } from 'svelte';
 import App from './App.svelte';
 import Saida from './telas/Saida.svelte';

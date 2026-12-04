@@ -22,7 +22,7 @@ Resumo: dá pra fazer um **site grátis com anúncio/doação/apoio**. **Cobrar 
 - Fonte: https://edhrec.com/terms (robots: https://edhrec.com/robots.txt)
 - Trechos: *"limited license to access the Site solely for your own personal, noncommercial use"* · *"you shall not access the Site in order to build a similar or competitive website"* · *"no part of the Site may be copied, reproduced, distributed, republished, downloaded…"* · proíbe *"automated agents or scripts… to generate automated searches, requests, or queries to the Site"*.
 - O robots.txt não bloqueia `/commanders`/`json.edhrec.com` (respondeu 200), mas os **termos** proíbem consulta automatizada e republicar.
-- O que significa: o ponto mais fraco. Usar EDHREC no produto (temas, decks médios, `oponentes-edhrec.js`) **viola os termos** do jeito que está. Uso de pesquisa/calibração pessoal (offline, banco de validação) é zona cinzenta, mas não pode ir pro site. Saídas: pedir permissão por e-mail ao EDHREC; ou montar os temas/planos com dado próprio + Scryfall (tags) + decks públicos com licença aberta; ou só **linkar** a página do EDHREC.
+- O que significa: o ponto mais fraco. Usar EDHREC no produto (temas, decks médios; o `oponentes-edhrec.js` saiu na T24) **viola os termos** do jeito que está. Uso de pesquisa/calibração pessoal (offline, banco de validação) é zona cinzenta, mas não pode ir pro site. Saídas: pedir permissão por e-mail ao EDHREC; ou montar os temas/planos com dado próprio + Scryfall (tags) + decks públicos com licença aberta; ou só **linkar** a página do EDHREC.
 
 ## 5. LigaMagic
 - Fontes: https://www.ligamagic.com.br/?view=avisolegal · https://www.ligamagic.com.br/robots.txt

@@ -2,7 +2,7 @@
 
 Decisão do Felipe (24/11): motor do zero, **formato de carta próprio** (conversor Forge/Scryfall → nosso formato) e **regras completas** (pilha, prioridade, fases, camadas, substituições). Motivo: na Mesa ao vivo gatilhos não funcionam (Anje's Ravager: "ataca se puder", "ao atacar descarte a mão e compre 3", madness).
 
-## 1. O que existe hoje (motor velho)
+## 1. O que existia (motor velho — histórico: saiu na T49 passo 4, v0.81.0; T24 fechou com os oponentes próprios)
 
 | Peça | O que faz | Problema |
 |---|---|---|
@@ -25,7 +25,7 @@ Tamanho da linguagem do Forge (cardsfolder, 35 mil roteiros): 139 modos de gatil
 3. **`planejamento/` fora do git** e 30 arquivos soltos (`*.bak-*`, `banco_forge*.json/log`, `ferramentas/gabarito/*`): versionar o planejamento, `.gitignore` para .bak e logs.
 4. **Stangg 36 bilhões** (copia 9 auras + Thran Power Suit): **não consertar no motor velho** (Felipe 24/11) — o motor novo, com camadas, resolve por regra; até lá, o banco de 30 fica com esse viés anotado.
 5. **Motor velho congelado**: só conserto de travamento. Tudo novo vai para o motor novo.
-6. `oponentes-edhrec.js` sai do site (decisão T03) — o motor novo precisa de decks de oponente próprios (entra na migração, T24).
+6. `oponentes-edhrec.js` sai do site (decisão T03) — **feito na T24 (04/12)**: `oponentes.js` montado pelo próprio Raio-X (`ferramentas/oponentes.mjs`).
 
 ## 3. Motor novo — desenho
 

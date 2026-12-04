@@ -163,3 +163,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 ~08h50: v0.177.1 — banco de 30 consertado (esperava Sol Ring antes dos pedaços por cor; quebrado desde 29/11).
 - 04/12 ~09h05: v0.178.0 — motor-faltas lote 21 (SPIRITSEER): 6 cartas, 479 com falta; testes = base.
 - 04/12 ~09h20: v0.178.1 — banco de 30 no GitHub: npm run dev (predev gera db/); a v0.177.1 não bastava.
+- 04/12 ~09h35: v0.179.0 — T24 (BONESINGER): oponentes próprios (oponentes.js), oponentes-edhrec.js apagado; testes = base.

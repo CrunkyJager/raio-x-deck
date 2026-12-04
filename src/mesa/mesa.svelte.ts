@@ -4,7 +4,7 @@
 // Textos, abas e comportamento iguais aos do mesa-ui.js (v0.81.0). Os dados grandes que vêm do Worker (resultados,
 // quadros da partida, decks) ficam em $state.raw: não viram proxy (o deck volta para o Worker pelo postMessage).
 import { tick } from 'svelte';
-import { bancoRaiox, carregarCores, exemplos, oponentesEdhrec } from '../dados/porta';
+import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { norm, parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { pagina, definirTeste } from '../pagina';
@@ -141,7 +141,8 @@ export function listaOps(): Op[] {
   const out: Op[] = [];
   for (const d of DECKS) out.push({ id: 'g:' + (d.id || d.nome), nome: d.nome, lista: d.lista, cmd: d.cmd || null, fonte: d.fonte || 'EDHREC / Archidekt' });
   for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC' });
-  for (const [n, l] of Object.entries(oponentesEdhrec())) if (!out.some(o => o.nome === n)) out.push({ id: 'ed:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC', extra: true });
+  // T24: os 30 extras são montados pelo próprio Raio-X (id 'rx:'; os 'ed:' guardados de antes somem da escolha sozinhos)
+  for (const [n, l] of Object.entries(oponentes())) if (!out.some(o => o.nome === n)) out.push({ id: 'rx:' + n, nome: n, lista: l, cmd: null, fonte: 'deck montado pelo Raio-X', extra: true });
   for (const a of S.P.amigos) out.push({ id: 'am:' + a.nome, nome: a.nome, lista: a.lista, cmd: null, fonte: 'deck de amigo', amigo: true });
   return out;
 }
@@ -151,8 +152,9 @@ function opDe(o: Op) {
 }
 export const meuCmd = () => (S.A && S.A.cmds[0] ? S.A.cmds[0].name : '');
 export function selecionados() {
-  const all = listaOps(); const sel = S.P.ops;
-  // por padrão, os decks de sempre menos o que tem o mesmo comandante que o seu (os 30 do EDHREC ficam desmarcados)
+  // T24: escolha salva com os decks do EDHREC ('ed:Nome') passa para o deck do Raio-X do mesmo comandante ('rx:Nome')
+  const all = listaOps(); const sel = S.P.ops && S.P.ops.map((id: string) => (id.startsWith('ed:') ? 'rx:' + id.slice(3) : id));
+  // por padrão, os decks de sempre menos o que tem o mesmo comandante que o seu (os 30 montados pelo Raio-X ficam desmarcados)
   return all.filter(o => (sel ? sel.includes(o.id) : !o.extra && o.nome !== meuCmd()));
 }
 /** os oponentes da Mesa ao vivo: os escolhidos (se servem para o formato) ou os primeiros marcados na simulada */
