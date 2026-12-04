@@ -28,6 +28,62 @@ export interface Perfil {
   protect: { todas: boolean; fica: boolean };
   /** paga por qualquer tribo: conta "tipo em comum" (Coat of Arms, Shared Animosity) ou age no tipo escolhido (Vanquisher's Banner) */
   triboQualquer: boolean;
+  /** T32: o que a carta faz com a MESA (não só com você), lido da estrutura do banco */
+  marcas: Marcas;
+}
+
+/** T32 (planejamento/t32-plano.md): marcas para group hug, stax e caos, derivadas de op/modo/quem, sem etiqueta à mão. */
+export interface Marcas {
+  /** força criaturas dos oponentes a atacar (incitar, deveAtacar/incitado nelas) */
+  goad: boolean;
+  /** toma criatura/permanente: '' não; temporario = até o fim do turno (Insurrection); permanente (Captivating Vampire) */
+  controle: '' | 'temporario' | 'permanente';
+  /** resultado ao acaso: dado, descarte ou modo ao acaso (ordem aleatória no fundo do grimório não conta) */
+  aleatorio: boolean;
+  /** efeitos que valem para TODOS os jogadores (ops: comprar, descartar, sacrificar…) */
+  simetrico: string[];
+  /** restrições aos outros (modos da estática) e quem sofre: só oponentes ou todos (você também) */
+  trava: { modos: string[]; quem: '' | 'oponentes' | 'todos' };
+}
+/** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
+export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
+const TRAVAS = new Set(['naoPodeConjurar', 'aumentaCusto', 'ataqueCusta', 'bloqueioCusta', 'naoPodeAtivar', 'naoPodeAtacar', 'maxAtacantes', 'naoGanhaVida', 'naoDispara', 'custoProibido', 'oponentesNaoProcuram', 'maoMax']);
+const SIMETRICOS = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar', 'descartar', 'sacrificar', 'perderVida', 'dano', 'destruir', 'exilar', 'moer', 'marcador', 'mover']);
+/** em quem a restrição pega: 'eu' (só você/esta carta), 'oponentes', 'todos' */
+function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
+  if (s.aoMirar) return 'eu';                                             // Kopala, Terror of the Peaks: protege as suas
+  if (s.modo === 'oponentesNaoProcuram' || s.modo === 'bloqueioCusta') return 'oponentes';   // bloqueio contra as suas atacantes (Archangel of Tithes)
+  if (s.modo === 'maoMax' && typeof s.qtd !== 'number') return 'eu';                          // tirar o limite (Folio of Fancies) não trava ninguém
+  const a = s.afeta;
+  let q: '' | 'eu' | 'oponentes' | 'todos' = '';
+  if (a === 'cadaOponente' || a === 'oponente') q = 'oponentes';
+  else if (a === 'cadaJogador') q = 'todos';
+  else if (a === 'voce' || a === 'este' || a === 'equipada') q = 'eu';
+  else if (a && typeof a === 'object') q = a.ctrl === 'oponente' ? 'oponentes' : a.ctrl === 'voce' || a.este || a.equipada ? 'eu' : 'todos';
+  if (q === 'todos' && s.contra && (s.contra.jog === 'voce' || s.contra === 'voce')) q = 'oponentes';  // Ghostly Prison: só quem ataca você
+  return q;
+}
+function marcasDe(c: CartaB): Marcas {
+  const M: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '' } };
+  const simet = new Set<string>(), modos = new Set<string>();
+  const anda = (o: any, todos: boolean): void => {
+    if (Array.isArray(o)) { for (const x of o) anda(x, todos); return; }
+    if (!o || typeof o !== 'object') return;
+    const t = todos || o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador';
+    if (o.op === 'incitar') M.goad = true;
+    if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) M.goad = true;   // Ghoulish Impetus incita a encantada
+    if (o.op === 'ganharControle') M.controle = o.dura === 'fimDoTurno' ? (M.controle || 'temporario') : 'permanente';
+    if (o.dado !== undefined || (o.aleatorio && (o.op === 'descartar' || o.op === 'modal'))) M.aleatorio = true;
+    if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (t && o.quem === 'doEvento'))) simet.add(o.op);
+    if (o.modo && TRAVAS.has(o.modo)) {
+      const q = alvoTrava(o);
+      if (q === 'oponentes' || q === 'todos') { modos.add(o.modo); if (q === 'todos' || !M.trava.quem) M.trava.quem = q; }
+    }
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, t);
+  };
+  anda(c, false);
+  M.simetrico = [...simet]; M.trava.modos = [...modos];
+  return M;
 }
 
 const NUM = (q: unknown, x = 3): number => typeof q === 'number' ? q : q === 'X' ? x : q == null ? 1 : 2;
@@ -54,6 +110,7 @@ function novo(c: CartaB): Perfil {
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
+    marcas: marcasDe(c),
     triboQualquer: /"tipoEmComum"|"o":"tipoCriatura"|"escolhido"/.test(JSON.stringify(c)),
   };
 }

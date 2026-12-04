@@ -28,3 +28,29 @@ describe('detalhes', () => {
   it('Heroic Intervention protege todas', () => expect(f('Heroic Intervention').protect.todas).toBe(true));
   it('Greaves fica na mesa', () => expect(f('Lightning Greaves').protect.fica).toBe(true));
 });
+
+// T32: marcas derivadas do banco (planejamento/t32-plano.md). Positivo e negativo de cada uma.
+describe('marcas T32', () => {
+  const m = (n: string) => f(n).marcas;
+  it('goad: Disrupt Decorum, Kardur, Bident of Thassa; Sol Ring não', () => {
+    for (const n of ['Disrupt Decorum', 'Kardur, Doomscourge', 'Bident of Thassa', 'Ghoulish Impetus']) expect(m(n).goad, n).toBe(true);
+    expect(m('Sol Ring').goad).toBe(false); expect(m('Howlsquad Heavy').goad, 'só as próprias atacam').toBe(false);
+  });
+  it('troca de controle: Insurrection é temporária, Captivating Vampire permanente', () => {
+    expect(m('Insurrection').controle).toBe('temporario'); expect(m('Captivating Vampire').controle).toBe('permanente'); expect(m('Swords to Plowshares').controle).toBe('');
+  });
+  it('aleatório: dragão que rola dado sim; Calix (ordem aleatória no fundo) não', () => {
+    expect(m('Ancient Copper Dragon').aleatorio).toBe(true); expect(m("Calix, Destiny's Hand").aleatorio).toBe(false);
+  });
+  it('simétrico: Howling Mine e Wheel dão a todos, Fleshbag tira de todos; Rhystic não', () => {
+    expect(m('Howling Mine').simetrico).toContain('comprar'); expect(m('Wheel of Fortune').simetrico).toEqual(expect.arrayContaining(['comprar', 'descartar']));
+    expect(m('Fleshbag Marauder').simetrico).toContain('sacrificar'); expect(m('Rhystic Study').simetrico).toEqual([]);
+  });
+  it('trava nos oponentes: Ghostly Prison, Drannith, Grand Abolisher, Aura of Silence', () => {
+    for (const n of ['Ghostly Prison', 'Drannith Magistrate', 'Grand Abolisher', 'Aura of Silence', 'Archangel of Tithes']) expect(m(n).trava.quem, n).toBe('oponentes');
+  });
+  it('trava em todos (você também sofre): Silent Arbiter', () => expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos' }));
+  it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
+    for (const n of ['Reliquary Tower', 'Folio of Fancies', 'Aragorn, King of Gondor', 'Topiary Stomper', 'Kopala, Warden of Waves', 'Terror of the Peaks']) expect(m(n).trava.quem, n).toBe('');
+  });
+});

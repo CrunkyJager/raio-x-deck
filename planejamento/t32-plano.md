@@ -52,3 +52,4 @@ quem decide é o banco de 30 (regra do projeto).
 
 ## Andamento
 - Pedaço 1 (04/12): este levantamento.
+- Pedaço 2 (04/12): `Perfil.marcas` em `banco.ts` (`marcasDe`) + 7 casos em `banco.test.ts`. Hoje no banco: goad 7, controle 21, aleatório 7, simétrico 63, trava 36 (28 só oponentes, 8 todos). Ajustes do despejo: `naoPodeBloquear` é evasão (não trava); `maoMax` sem número tira o limite (Folio); `bloqueioCusta` pega quem bloqueia as suas (Archangel of Tithes); `incitado` em Aura/equipamento é goad (Ghoulish Impetus). Nota ainda não muda: raiox-testes = base (10,5/36,0/17,5/36,0, erros 0), Vitest 1107/1.
