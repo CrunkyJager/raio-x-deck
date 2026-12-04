@@ -697,7 +697,7 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
-   * fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire)
+   * fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam)
    */
   op:
     | 'mana'
@@ -774,7 +774,8 @@ export interface RxFx {
     | 'reordenarTopo'
     | 'manifestar'
     | 'pilhasTopo'
-    | 'perderAMenosQue';
+    | 'perderAMenosQue'
+    | 'repetirTalvez';
   talvez?: boolean;
   quem?: RxJogador;
   em?: RxObjeto;
@@ -1350,6 +1351,10 @@ export interface RxCond {
     min?: number;
     max?: number;
     igual?: number;
+    /**
+     * conta cada oponente à parte e vale o maior ("if an opponent controls three or more creatures": Defense of the Heart)
+     */
+    porOponente?: boolean;
   };
   /**
    * o objeto referido bate (ou não) no filtro

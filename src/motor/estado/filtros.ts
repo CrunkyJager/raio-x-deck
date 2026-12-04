@@ -281,7 +281,7 @@ M.condicao = (e, se, ctx) => {
   for (const k in se) if (!COND_OK.has(k)) throw new Error('condição sem suporte no motor2: ' + k);
   if (se.existe) {
     const f = { ...se.existe.f }; if (!f.ctrl && (f.zona || 'campo') === 'campo') f.ctrl = 'qualquer';   // porta-ok: filtro, não estado
-    const n = M.objetosQue(e, f, ctx).length;
+    const n = se.existe.porOponente ? M.maiorPorOponente(e, f, ctx) : M.objetosQue(e, f, ctx).length;   // fx/extra.ts
     const c = se.existe;
     if (c.min === undefined && c.max === undefined && c.igual === undefined ? n < 1 : !compara(n, c)) return false;
   }

@@ -10220,6 +10220,30 @@ caso('115.7', 'Spellskite: um alvo da mágica passa a ser ele; Siren Stormtamer:
   for (const f of M.carta('Soul Shatter').fx) M.executar(e, f, ctxT(0, {}), ask);
   igual(naZona(e, 1, 'cemiterio').sort(), ['Serra Angel'], 'a de maior VM (5), mesmo o agente preferindo outra');
 });
+caso('603.4', 'Defense of the Heart: só se UM oponente tem 3+ criaturas (não somando os oponentes)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Defense of the Heart'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] });
+  const se = M.carta('Defense of the Heart').gat[0].se, dh = objN(e, 0, 'Defense of the Heart'), v = () => M.condicao(e, se, { voce: 0, este: dh.id });
+  const a = v(); e.por(2, 'Hill Giant'); const b = v(); e.por(1, 'Hill Giant'); const c = v();
+  igual([a, b, c], [false, false, true], '2+1 não; 2+2 não; 3 de um só sim');
+});
+caso('608.2c', 'Ad Nauseam: revela, põe na mão, perde vida = VM; repete quantas vezes quiser (o agente para com vida ≤ 12)', () => {
+  const e = cena({ grimorio: 0 }); const g = e.jogs[0].zonas.grimorio; g.length = 0;
+  for (let i = 0; i < 10; i++) e.por(0, 'Hill Giant', { zona: 'grimorio' });   // VM 4 cada
+  let n = 0; const ask = (j: number, t: string, ops: any[], c: any) => { if (t === 'talvez') { n++; return n < 3 ? ops[0] : ops[1]; } return ops[0]; };
+  for (const f of M.carta('Ad Nauseam').fx) M.executar(e, f, ctxT(0, {}), ask);
+  igual([e.jogs[0].zonas.mao.length, e.jogs[0].vida], [3, 28], 'sim, sim, não = 3 cartas, 12 de vida');
+  const h = cena({ grimorio: 0 }); h.jogs[0].zonas.grimorio.length = 0; for (let i = 0; i < 10; i++) h.por(0, 'Hill Giant', { zona: 'grimorio' });
+  for (const f of M.carta('Ad Nauseam').fx) M.executar(h, f, ctxT(0, {}), (j: number, t: string, ops: any[], c: any) => ops[M.agenteBasico()(h, { j, tipo: t, ops, ctx: c } as any)]);
+  igual([h.jogs[0].vida, h.jogs[0].zonas.mao.length], [12, 7], 'o agente repete até ficar com 12');
+});
+caso('701.13a', "Smuggler's Surprise (modo 1): MOE 4 (dispara moer) e põe até 2 criaturas/terrenos dentre as moídas na mão", () => {
+  const e = cena({ grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0;
+  for (const n of ['Lightning Bolt', 'Forest', 'Hill Giant', 'Counterspell', 'Grizzly Bears']) e.por(0, n, { zona: 'grimorio' });
+  const vistas: string[] = [];
+  const ask = (_j: number, t: string, ops: any[]) => { if (t === 'escolherCarta') vistas.push(...ops.filter(o => o.id !== undefined).map(o => e.objs[o.id].n)); return ops[0]; };
+  const cx = ctxT(0, {}); for (const f of M.carta("Smuggler's Surprise").fx[0].modos[0]) M.executar(e, f, cx, ask);
+  igual([e.jogs[0].zonas.cemiterio.length + e.jogs[0].zonas.mao.length, [...new Set(vistas)].sort()], [4, ['Forest', 'Grizzly Bears', 'Hill Giant']], 'as 4 de cima moídas (o Bolt, embaixo, fica); só criatura/terreno');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
