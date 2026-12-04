@@ -10037,6 +10037,12 @@ caso('505.1', 'Carpet of Flowers: dispara no começo de CADA fase principal sua 
   for (const passo of ['principal1', 'principal2']) M.evento(e, { ev: 'fase', passo, ativo: 0 });
   igual(e.pend.length, 1, 'uma vez por turno (aproximação de "if you haven\'t added mana with this ability this turn")');
 });
+caso('614.1a', 'Chatterfang: criar fichas cria também ESSE TANTO de Esquilos 1/1 (subst ficha maisFicha porFicha)', () => {
+  const e = cena({ campo: [[0, 'Chatterfang, Squirrel General']] });
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 3, token: { nome: 'Treasure' } }, ctxT(0), null);
+  const n = (x: string) => e.campo.filter(id => e.objs[id].ficha && (M.dadoDe(e, e.objs[id]).sub || []).includes(x)).length;
+  igual([n('Treasure'), n('Squirrel')], [3, 3]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

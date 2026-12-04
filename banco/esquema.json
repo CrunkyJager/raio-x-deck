@@ -3301,6 +3301,10 @@
     "depois": {
      "$ref": "#/$defs/fxs",
      "description": "dano com muda.prevenir: efeitos da própria substituição depois de prevenir; conta resultado = o dano prevenido (Bloatfly Swarm)"
+    },
+    "porFicha": {
+     "const": true,
+     "description": "ev ficha com muda.maisFicha: uma a mais POR ficha criada (\"plus that many 1/1 Squirrels\", Chatterfang)"
     }
    }
   },
