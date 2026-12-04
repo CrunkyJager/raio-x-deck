@@ -10416,6 +10416,23 @@ caso('701.?', 'earthbend (Badgermole Cub, Ba Sing Se, Earthbender Ascension): o 
   const m2 = terra('Mountain');
   igual([m2.zona, m2.virada], ['campo', true], 'exilado: volta virado');
 });
+// ---- motor-faltas lote 32 ----
+caso('101.2', "não pode ser anulada (Rise of the Eldrazi, Abrupt Decay, Chandra, Awakened Inferno): a substituição 'anulada' da própria mágica", () => {
+  for (const n of ['Rise of the Eldrazi', 'Abrupt Decay', 'Chandra, Awakened Inferno']) {
+    const e = cena({ mao: [[0, n]] }), o = e.por(0, n, { zona: 'pilha' });
+    ok(!!M.naoAnulavel(e, o), n + ' não pode ser anulada');
+  }
+  const e = cena({}), o = e.por(0, 'Lightning Bolt', { zona: 'pilha' }); ok(!M.naoAnulavel(e, o), 'o Bolt pode');
+});
+caso('608.2h', 'Nasty End: compra duas; três se a criatura sacrificada (custo) era lendária', () => {
+  ok(M.fxSuportado(M.carta('Nasty End').fx), 'aceito');
+  for (const [n, q] of [['Grizzly Bears', 2], ['Krenko, Mob Boss', 3]] as [string, number][]) {
+    const e = cena({ campo: [[0, n]], grimorio: 5 }); const c = objN(e, 0, n), m0 = e.jogs[0].zonas.mao.length;
+    const cx = ctxT(0, { sac: [M.lkiDe(e, c)] }); M.mover(e, c.id, 'cemiterio');
+    for (const f of M.carta('Nasty End').fx) M.executar(e, f, cx, null);
+    igual(e.jogs[0].zonas.mao.length - m0, q, n);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
