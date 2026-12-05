@@ -139,7 +139,7 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "trocas": [
     "Trash for Treasure → Gideon's Memorial",
     "Chromatic Lantern → Ultimo, Civilization's End",
-    "Thoughtcast → Sword of Fire and Ice",
+    "Jhoira, Weatherlight Captain → Pashalik Mons",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Sword of Fire and Ice",
     "Austere Command → Starfleet Communicator",
-    "Cloud's Limit Break → Type-03 Borg Vessel",
+    "Yuffie, Materia Hunter → Scrap Trawler",
   ],
 }
 `;
@@ -499,7 +499,7 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "trocas": [
     "Mesmeric Orb → Jace, the Living Guildpact",
     "Fraying Sanity → Tyvar Kell",
-    "Winding Constrictor → Liliana, the Last Hope",
+    "Nightkin Ambusher → Liliana, the Last Hope",
   ],
 }
 `;
