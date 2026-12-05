@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.202.0 — 04/12/2026 · temas do comandante entram no tema do deck
+FARSEER: a sinergia só via como tema do deck o que tinha 8 cartas na lista; os temas do próprio comandante (o que ele faz) ficavam de fora quando a pessoa não escreve a ideia do deck. Agora entram sempre. Banco de 30 (n=100, 27 decks): main −0,70 × este −0,41; Clavileño +4, Xyris +4, Omnath +3, Hakbal +3; Anikthea −6 e Voja −6 (dentro do erro de ±4 por deck). 20 fotos da análise mudam.
+
 ## v0.201.0 — 04/12/2026 · compra para todos vale quando o comandante ganha com ela
 FARSEER: a compra simétrica ("each player draws") perdia 40% do valor ("os oponentes compram também"). Para comandante que ganha quando um oponente compra (Xyris: ficha a cada compra extra; Ms. Bumbleflower: faz o oponente comprar), essa compra é peça do plano: agora vale ×1,1. Banco de 30 (n=100, 27 decks): main −0,70 × este −0,67; Ms. Bumbleflower −4 → +3, Nekusar +1 → −4 (dentro do erro de ±3 por deck).
 
