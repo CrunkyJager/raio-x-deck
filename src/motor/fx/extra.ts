@@ -288,9 +288,10 @@ M.parteExc = (e: Estado, f: Efeito, o: Obj, v: number, fonte: any): number => {
 M.naReserva = (J: any, cores: string): number => [...(cores || '')].reduce((s, k) => s + ((J.reserva || {})[k] || 0), 0);
 /** esvaziarReservas (mana.ts): r é o que fica; as cores de est manaFica (afeta 'voce') de uma permanente do jogador não saem */
 M.manaQueFica = (e: Estado, J: any, r: any) => {
-  const j = e.jogs.indexOf(J);
+  const j = e.jogs.indexOf(J); let inc = false;
   for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') for (const k of s.cores || '') r[k] = J.reserva[k]; }
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') { if (s.incolor) inc = true; for (const k of s.cores || '') r[k] = J.reserva[k]; } }
+  if (inc) for (const k of Object.keys(J.reserva)) { const sobra = J.reserva[k] - (r[k] || 0); if (sobra > 0) r.C = (r.C || 0) + sobra; }   // Horizon Stone/Kruphix: a que sairia vira incolor (106.4)
   return r;
 };
 /** morbid e "the number of creatures that died this turn" (Spymaster's Vault): masmorras.ts chama a cada criatura que morre */
