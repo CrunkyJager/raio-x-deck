@@ -10541,6 +10541,16 @@ caso('702.157a', "lote 39: esquadrão (Galadhrim Brigade) como chute múltiplo: 
   resolveCom(e, () => -1);
   igual(e.campo.filter(id => e.objs[id].n === 'Galadhrim Brigade').length, 3, 'a original e 2 cópias');
 });
+caso('603.2', "lote 40 (modelos): Dark Confidant põe o topo na mão (revelado, não é compra) e perde vida igual ao valor de mana dela", () => {
+  const e = cena({ campo: [[0, 'Dark Confidant']] }); e.pend = [];
+  const d = M.carta('Dark Confidant'); ok(M.fxSuportado(d.gat[0].fx), 'aceito');
+  const vida = e.jogs[0].vida, mao = e.jogs[0].zonas.mao.length;
+  const cx = { voce: 0, este: e.campo[0], item: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const fx of d.gat[0].fx) M.executar(e, fx, cx, null);
+  igual(e.jogs[0].zonas.mao.length, mao + 1, 'uma carta na mão');
+  const nova = e.objs[e.jogs[0].zonas.mao[e.jogs[0].zonas.mao.length - 1]];
+  igual(e.jogs[0].vida, vida - (M.dadoDe(e, nova).vm || 0), 'perde o vm da carta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
