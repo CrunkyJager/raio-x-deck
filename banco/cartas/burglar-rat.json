@@ -1,0 +1,1 @@
+{"v":2,"n":"Burglar Rat","id":"de1c8758-ce3d-49cf-8173-c0eb46f5e7bc","oracleHash":"4062bfd8","custo":{"g":1,"p":["B"]},"vm":2,"ci":"B","cores":"B","tipos":["Creature"],"sub":["Rat"],"pt":[1,1],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"descartar","quem":"cadaOponente","qtd":1}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-40.json"}}

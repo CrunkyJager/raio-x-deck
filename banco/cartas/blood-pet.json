@@ -1,0 +1,1 @@
+{"v":2,"n":"Blood Pet","id":"9ff08225-82a5-4636-be6a-d38d32f5663f","oracleHash":"c8cb502b","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Creature"],"sub":["Thrull"],"pt":[1,1],"atv":[{"custo":{"sacrificar":"este"},"deMana":true,"fx":[{"op":"mana","prod":["B"],"qtd":1}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-40.json"}}

@@ -1,0 +1,1 @@
+{"v":2,"n":"Virus Beetle","id":"e96c986c-684c-4546-a9c9-b6b903bda101","oracleHash":"4062bfd8","custo":{"g":1,"p":["B"]},"vm":2,"ci":"B","cores":"B","tipos":["Creature","Artifact"],"sub":["Insect"],"pt":[1,1],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"descartar","quem":"cadaOponente","qtd":1}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-40.json"}}
