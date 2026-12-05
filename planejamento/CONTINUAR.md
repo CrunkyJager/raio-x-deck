@@ -1,11 +1,16 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 22h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 23h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 04/12 23h20 — main = v0.204.0
+- v0.204.0: redutor de custo que barateia 40%+ do deck conta no plano. Banco de 30: v0.203.0 +0,63 → **+0,93**; Breya −5 → −2.
+- **Decidi sem você (revisar):** tribo-sinergia NÃO entrou (−0,52 × −0,41 da base, Breya igual): o Herald's Horn não era o que pesava.
+- **Depois:** Bello −7, Teysa −2 (caiu de +8), Ms. Bumbleflower; SPIRITSEER refaz os lotes 39–41 (motor-faltas-41b) e depois conserta a régua de cartas.
 
 ## 04/12 22h — main = v0.203.0
 - v0.200.0 plano Tribo pelo nome inteiro · v0.201.0 compra para todos ×1,1 quando o comandante ganha com ela · v0.202.0 temas do comandante entram na sinergia · **v0.203.0 dreno repetido em cada oponente conta no plano (Tezzeret na Breya)**.
