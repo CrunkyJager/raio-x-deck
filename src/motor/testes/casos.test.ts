@@ -10551,6 +10551,18 @@ caso('603.2', "lote 40 (modelos): Dark Confidant põe o topo na mão (revelado, 
   const nova = e.objs[e.jogs[0].zonas.mao[e.jogs[0].zonas.mao.length - 1]];
   igual(e.jogs[0].vida, vida - (M.dadoDe(e, nova).vm || 0), 'perde o vm da carta');
 });
+caso('106.4', "lote 41 (modelos): Horizon Stone — a mana que sairia da reserva vira incolor (G e R viram 2 C)", () => {
+  const e = cena({ campo: [[0, 'Horizon Stone'], [1, 'Forest']] }); e.pend = [];
+  e.jogs[0].reserva.G += 1; e.jogs[0].reserva.R += 1; e.jogs[1].reserva.G += 1;
+  M.esvaziarReservas(e);
+  igual([e.jogs[0].reserva.G, e.jogs[0].reserva.R, e.jogs[0].reserva.C, e.jogs[1].reserva.G], [0, 0, 2, 0], 'eu: 2 incolores; o outro esvazia');
+});
+caso('106.12', "lote 41 (modelos): Mana Flare — o terreno de QUALQUER jogador dá uma mana a mais, para quem o virou (gatilho de mana com quem: controlador)", () => {
+  const e = cena({ campo: [[0, 'Mana Flare'], [1, 'Forest'], [0, 'Mountain']] }); e.pend = [];
+  const fl = e.objs[e.campo.find(id => e.objs[id].n === 'Forest')!], mt = e.objs[e.campo.find(id => e.objs[id].n === 'Mountain')!];
+  M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0);
+  igual([e.jogs[1].reserva.G, e.jogs[0].reserva.R, e.jogs[0].reserva.G], [2, 2, 0], 'cada um recebe a sua dobrada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -1975,6 +1975,10 @@ export interface RxEst {
    */
   tiraKw?: RxKw[];
   /**
+   * manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)
+   */
+  incolor?: true;
+  /**
    * continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica
    */
   tiraTudo?: true;

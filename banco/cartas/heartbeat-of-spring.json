@@ -1,0 +1,1 @@
+{"v":2,"n":"Heartbeat of Spring","id":"8ccb1e59-b858-42cf-93f8-8a3badb3eaad","oracleHash":"bae2f7f0","custo":{"g":2,"p":["G"]},"vm":3,"ci":"G","cores":"G","tipos":["Enchantment"],"gat":[{"ev":"viraParaMana","quem":{"tipo":["Land"]},"fx":[{"op":"mana","prod":"doTerreno","qtd":1,"quem":"controlador"}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-41.json"}}
