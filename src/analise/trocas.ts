@@ -3,7 +3,7 @@ import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
 import { DB, C, THEMES, themesOf, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
@@ -40,7 +40,7 @@ export function triangula(A: Analise, ctx: Dic) {
   // (30–48 cartas com peso cheio) fica sem multiplicador: lá a sinergia engolia remoção e limpa-mesa.
   const sinM = (c: Carta) => 1 + PESO_SIN * sinergia(A, c).s;
   const teto = (c: Carta, v: Dic<number>) => { const m = sinM(c); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.min(x, TETO_EF) * m])); };
-  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= 0.6 && !fechaJogo(c) ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
+  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= 0.6 && !fechaJogo(c) && !motorReduz(A, c) ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
   const conta = (c: Carta, q: number) => { const e = efDe(c); for (const k in e) if (listas[k]) for (let i = 0; i < q; i++) listas[k].push(e[k]); };
   const qtd = deckCounts(A);
   for (const c of A.uniq) conta(c, qtd[c.name] || 1);

@@ -498,11 +498,18 @@ function lerCarta(A: Analise, c: Carta): Leitura {
   const custoAdj = (x: number, d: number) => x - d * Math.max(0, cv - 2);
   return { A, c, o, t, rl, cv, B, inst, cri, autoSac, rep, custoAdj };
 }
+/** redutor de custo: que parte das não-terreno do deck ele barateia (tipo escolhido = a tribo; sem tipo = metade) */
+function fracReduz(A: Analise, o: string) {
+  const tk = (o.match(/(Creature|Enchantment|Artifact|Instant|Sorcery|Aura|Equipment)( and \w+)? spells/i) || [])[1], nl = A.cards.filter(x => !isLand(x));
+  return /chosen type/i.test(o) ? perfilDeck(A).tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
+}
+/** redutor que barateia 40%+ do deck: é motor do tema (Etherium Sculptor num deck de artefatos), não ramp que sobra */
+export const motorReduz = (A: Analise, c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); if (!p || p.falta || p.ramp !== 'reduz') return false; const o = semLembrete(c); return /cost \{1\} less/i.test(o) && fracReduz(A, o) >= 0.4; };
 /** ramp: quanta mana pesada rende até o T6 (reduz custo, mana restrita, passa de dono, comandante um turno antes) */
 function efRamp(L: Leitura): [number, string] {
   const { A, c, o } = L;
   const v: Dic<number> = {}, tr = tipoRamp(c), cr = custoRamp(c), w: string[] = [];
-  if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const P = perfilDeck(A), tipo = /chosen type/i.test(o), tk = (o.match(/(Creature|Enchantment|Artifact|Instant|Sorcery|Aura|Equipment)( and \w+)? spells/i) || [])[1], nl = A.cards.filter(x => !isLand(x)), d = tipo ? P.tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
+  if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const tipo = /chosen type/i.test(o), d = fracReduz(A, o);
     v.ramp = 0.2 + 0.8 * d; w.push(`reduz em 1 o custo de ${tipo ? (A.tribe ? A.tribe![0] + ' (' + Math.round(100 * d) + '% do deck)' : 'um tipo escolhido, e o deck não é de tribo') : Math.round(100 * d) + '% do deck'}`); }
   else if (!tr) { v.ramp = 0.1; w.push('não dá mana de verdade (a etiqueta de ramp engana)'); }
   else {
@@ -684,7 +691,8 @@ export function efPlano(A: Analise, c: Carta) {
   // voltron: o deck ganha com o comandante armado; criatura que não arma, não protege nem conversa com ele é só mais um corpo
   if (A.plano && A.plano.voltron && /Creature/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim && !efeitos(c).anexo) x *= 0.6;
   if (/Planeswalker/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim) x *= 0.6;
-  if (efMax(A, c) >= 0.6 && !fimB) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
+  const motorR = motorReduz(A, c); if (motorR) x += 0.3;   // barateia boa parte do deck: peça do tema
+  if (efMax(A, c) >= 0.6 && !fimB && !motorR) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
   return Math.max(0, Math.min(1.6, x));
 }
 // ---------- sinergia com o tema (20/11/2026) ----------
