@@ -10515,6 +10515,32 @@ caso('702.24', "lote 38 (modelos): Scourge of Fleets devolve criaturas dos opone
   M.executar(e, d.gat[0].fx[0], cx, null);
   igual(e.jogs[1].zonas.mao.map(id => e.objs[id].n), ['Grizzly Bears']);
 });
+caso('702.27a', "lote 39: recompra (Haze of Rage): paga o {2} a mais e a carta volta para a mão ao resolver; sem pagar, vai ao cemitério", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: enche(4, 'Mountain').map(n => [0, n]), mao: [[0, 'Haze of Rage']] });
+    M.avancar(e); conj(e, 'Haze of Rage');
+    ok(e.perg && e.perg.tipo === 'opcao', 'pergunta a recompra');
+    respE(e, o => !!o.v.recompra === paga);
+    resolveCom(e, () => -1);
+    igual([e.jogs[0].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], paga ? [1, 0] : [0, 1], paga ? 'voltou para a mão' : 'foi ao cemitério');
+  }
+});
+caso('101.2', "lote 39: Rule of Law: cada jogador conjura no máximo UMA mágica por turno (criatura conta); vira o turno, zera", () => {
+  const e = cena({ campo: [[1, 'Rule of Law']], mao: [[0, 'Grizzly Bears'], [0, 'Cultivate']] }); e.pend = [];
+  const mao = (n: string) => e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === n)!];
+  igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'a primeira pode');
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ ...mao('Grizzly Bears'), zona: 'pilha' }] };
+  igual([M.naoConjura(e, 0, mao('Cultivate')), M.naoConjura(e, 1, mao('Cultivate'))], [true, false], 'a segunda não; o outro jogador ainda pode');
+  e.turno.n++; igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'turno novo: zera');
+});
+caso('702.157a', "lote 39: esquadrão (Galadhrim Brigade) como chute múltiplo: pago 2 vezes, entra com 2 fichas cópia", () => {
+  const e = cena({ campo: enche(7, 'Forest').map(n => [0, n]), mao: [[0, 'Galadhrim Brigade']] });
+  M.avancar(e); conj(e, 'Galadhrim Brigade');
+  ok(e.perg && e.perg.tipo === 'opcao', 'pergunta o esquadrão');
+  respE(e, o => o.v.chute === 2);
+  resolveCom(e, () => -1);
+  igual(e.campo.filter(id => e.objs[id].n === 'Galadhrim Brigade').length, 3, 'a original e 2 cópias');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
