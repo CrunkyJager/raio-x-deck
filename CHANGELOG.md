@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.204.0 — 04/12/2026 · redutor de custo que barateia boa parte do deck é peça do plano
+FARSEER: na Breya, Etherium Sculptor, Foundry Inspector e Enthusiastic Mechanaut saíam como "ramp sobrando" (19 contra a faixa 10–15). Agora o redutor (marca `reduz` do banco) que barateia 40% ou mais das não-terreno também conta no plano, como motor do tema. Banco de 30 (n=100, 27 decks): v0.203.0 +0,63 × este +0,93; Breya −5 → −2, Nekusar +5, Clavileño, Kaalia, Hakbal e Voja +4; Teysa −10 e Isshin −4 (dentro do erro de ±3–4 por deck).
+
 ## v0.203.0 — 04/12/2026 · carta que fecha o jogo com dreno repetido não sai como "compra"
 FARSEER: o Tezzeret, Master of the Bridge (+2: dano a cada oponente igual ao nº de artefatos) saía da Breya como "compra que rende pouco". Carta com função básica ≥ 0,6 perdia todo o valor de plano, e o dreno só era lido em texto com "Whenever". Agora o perfil do banco marca `fim` (dano ou perda de vida em cada oponente que se repete: ativada, gatilho, lealdade +), e essa carta conta no plano mesmo tendo outra função. Lealdade negativa deixa de contar como "faz mais de uma vez". Banco de 30 (n=100, 27 decks): main −0,70 × este +0,63; Giada +8, Xyris +8, Teysa +7, Isshin +6, Breya +3; Bumbleflower −2, Voja −4 (dentro do erro). 29 fotos da análise mudam.
 

@@ -11,8 +11,8 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "New Blood → Priest of Forgotten Gods",
-    "Damn → Ayara, First of Locthwain",
+    "New Blood → Marauding Raptor",
+    "Damn → Priest of Forgotten Gods",
     "Ruinous Ultimatum → Waste Not",
   ],
 }
@@ -29,9 +29,9 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Blood Moon → Memnarch, the Warden",
-    "Sting, the Glinting Dagger → Professional Face-Breaker",
-    "Thousand-Year Elixir → Chandra, Flamecaller",
+    "Blood Moon → Herald's Horn",
+    "Sting, the Glinting Dagger → Marauding Raptor",
+    "Thousand-Year Elixir → The Fire Crystal",
   ],
 }
 `;
@@ -67,7 +67,7 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "trocas": [
     "Storm Herald → Garruk's Uprising",
     "Goblin Anarchomancer → Pashalik Mons",
-    "Cultivate → Minsc & Boo, Timeless Heroes",
+    "Cultivate → The Fire Crystal",
   ],
 }
 `;
@@ -84,8 +84,8 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "total": 100,
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
-    "Assassin's Trophy → Grave Venerations",
-    "Wild Growth → Waste Not",
+    "Growing Ranks → Grave Venerations",
+    "Assassin's Trophy → Smuggler's Surprise",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Drumbellower → Minsc & Boo, Timeless Heroes",
-    "Seedborn Muse → Chandra, Flamecaller",
-    "Lightning Greaves → Kozilek's Command",
+    "Drumbellower → Marauding Raptor",
+    "Seedborn Muse → Minsc & Boo, Timeless Heroes",
+    "Lightning Greaves → Chandra, Flamecaller",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
     "Austere Command → Sword of Fire and Ice",
-    "Cloud's Limit Break → Pain for All",
+    "Cloud's Limit Break → Herald of War",
   ],
 }
 `;
@@ -191,9 +191,9 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Akroma's Will → Sunset Strikemaster",
-    "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gran-Gran",
+    "Akroma's Will → Marauding Raptor",
+    "Flawless Maneuver → Sunset Strikemaster",
+    "Taunt from the Rampart → Dismissive Pyromancer",
   ],
 }
 `;
@@ -227,9 +227,9 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Kozilek's Command",
-    "Swiftfoot Boots → Gideon's Memorial",
-    "Land Tax → Staff of the Storyteller",
+    "Land Tax → Kozilek's Command",
+    "Lightning Greaves → Gideon's Memorial",
+    "Swiftfoot Boots → Staff of the Storyteller",
   ],
 }
 `;
@@ -263,9 +263,9 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → Harbinger of the Tides",
-    "Aetherize → Broken Bond",
-    "Counterspell → Sea Scryer",
+    "Wave Goodbye → The Earth Crystal",
+    "Aetherize → Herald's Horn",
+    "Counterspell → Broken Bond",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Counterspell → Ayara, First of Locthwain",
+    "Displace → Marauding Raptor",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Archfiend of Depravity → Memnarch, the Warden",
-    "Deflecting Swat → Caustic Bronco",
-    "Reanimate → Akiri, Fearless Voyager",
+    "Archfiend of Depravity → Herald of War",
+    "Deflecting Swat → Memnarch, the Warden",
+    "Reanimate → Caustic Bronco",
   ],
 }
 `;
@@ -337,7 +337,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "trocas": [
     "Faeburrow Elder → Kiora, Behemoth Beckoner",
     "Propaganda → Kabira Takedown // Kabira Plateau",
-    "Gleaming Splendor → Gideon's Memorial",
+    "Gleaming Splendor → The Earth Crystal",
   ],
 }
 `;
@@ -389,9 +389,9 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ephemerate → Aurelia, the Law Above",
+    "Ephemerate → Herald's Horn",
+    "Monstrous Vortex → Aurelia, the Law Above",
     "Chandra's Ignition → Sejiri Shelter // Sejiri Glacier",
-    "Monstrous Vortex → Akiri, Fearless Voyager",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
+    "Pack Leader → Marauding Raptor",
     "Lightning Greaves → Kozilek's Command",
-    "Pack Leader → Minsc & Boo, Timeless Heroes",
-    "Taurean Mauler → Ugin, the Ineffable",
+    "Taurean Mauler → Minsc & Boo, Timeless Heroes",
   ],
 }
 `;
@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Dragonlord's Servant → Aurelia, the Law Above",
-    "Dracogenesis → Niv-Mizzet, Guildpact",
-    "Sarkhan, Soul Aflame → Parapet Thrasher",
+    "Dracogenesis → Aurelia, the Law Above",
+    "Rhythm of the Wild → Niv-Mizzet, Guildpact",
+    "Lightning Greaves → Parapet Thrasher",
   ],
 }
 `;
@@ -499,7 +499,7 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "trocas": [
     "Mesmeric Orb → Professor Onyx",
     "Fraying Sanity → Tyvar Kell",
-    "Winding Constrictor → Liliana, Untouched by Death",
+    "Winding Constrictor → The Earth Crystal",
   ],
 }
 `;
@@ -516,8 +516,8 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Tempered Steel → Gideon's Memorial",
-    "Etherium Sculptor → Ayara, First of Locthwain",
-    "Emergency Regeneration → Lunar Convocation",
+    "Emergency Regeneration → Ayara, First of Locthwain",
+    "Unbreakable Formation → Lunar Convocation",
   ],
 }
 `;
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Akroma's Will → Aurelia, the Law Above",
-    "Cemetery Prowler → Garruk's Uprising",
-    "Flawless Maneuver → Minsc & Boo, Timeless Heroes",
+    "Flawless Maneuver → Marauding Raptor",
+    "Heroic Intervention → Garruk's Uprising",
   ],
 }
 `;
@@ -605,9 +605,9 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Ruby Medallion → Goblin Trashmaster",
-    "Battle Hymn → Kozilek's Command",
-    "Monstrous Rage → Invasion of Karsus // Refraction Elemental",
+    "Battle Hymn → Goblin Trashmaster",
+    "Monstrous Rage → Kozilek's Command",
+    "Run Amok → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;
