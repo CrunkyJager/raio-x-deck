@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.203.0 — 04/12/2026 · carta que fecha o jogo com dreno repetido não sai como "compra"
+FARSEER: o Tezzeret, Master of the Bridge (+2: dano a cada oponente igual ao nº de artefatos) saía da Breya como "compra que rende pouco". Carta com função básica ≥ 0,6 perdia todo o valor de plano, e o dreno só era lido em texto com "Whenever". Agora o perfil do banco marca `fim` (dano ou perda de vida em cada oponente que se repete: ativada, gatilho, lealdade +), e essa carta conta no plano mesmo tendo outra função. Lealdade negativa deixa de contar como "faz mais de uma vez". Banco de 30 (n=100, 27 decks): main −0,70 × este +0,63; Giada +8, Xyris +8, Teysa +7, Isshin +6, Breya +3; Bumbleflower −2, Voja −4 (dentro do erro). 29 fotos da análise mudam.
+
 ## v0.202.0 — 04/12/2026 · temas do comandante entram no tema do deck
 FARSEER: a sinergia só via como tema do deck o que tinha 8 cartas na lista; os temas do próprio comandante (o que ele faz) ficavam de fora quando a pessoa não escreve a ideia do deck. Agora entram sempre. Banco de 30 (n=100, 27 decks): main −0,70 × este −0,41; Clavileño +4, Xyris +4, Omnath +3, Hakbal +3; Anikthea −6 e Voja −6 (dentro do erro de ±4 por deck). 20 fotos da análise mudam.
 
