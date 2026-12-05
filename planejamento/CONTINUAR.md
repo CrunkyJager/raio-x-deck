@@ -1,11 +1,18 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 04/12/2026 20h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 04/12/2026 22h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 04/12 22h — main = v0.203.0
+- v0.200.0 plano Tribo pelo nome inteiro · v0.201.0 compra para todos ×1,1 quando o comandante ganha com ela · v0.202.0 temas do comandante entram na sinergia · **v0.203.0 dreno repetido em cada oponente conta no plano (Tezzeret na Breya)**.
+- Banco n=100 (27 decks): main de antes −0,70 → dreno-fim **+0,63** (primeira média positiva). tema-cmd −0,41, compra-op −0,67, tribo −0,78.
+- **Decidi sem você (revisar):** roda-todos (Winds of Change como compra para todos) ficou fora: −0,93, Nekusar −7. Lote 39 do SPIRITSEER devolvido (motor passou do teto de linhas e a fumaça 23 achou Myr Token fora da base); ele refaz como motor-faltas-41b.
+- **Rodando:** tribo-sinergia (run 47457344338): tribo contada < 18 só vira tema da sinergia com plano Tribo (Breya perde Herald's Horn). Não piorou → v0.204.0.
+- **Depois:** Bumbleflower −6, Breya −5 (redutores de custo cortados como "ramp sobrando": conta 19 contra faixa 10–15).
 
 ## 04/12 20h20 — main = v0.199.4
 - Depois das 18h20: v0.199.1 tela de trocas sem erro 'wr' · v0.199.2 simulada acaba a partida com campo > 1000 objetos (Scute Swarm) · v0.199.3 motivo do corte sem "Terrenos" · v0.199.4 Mesa ao vivo acaba com campo > 500.
