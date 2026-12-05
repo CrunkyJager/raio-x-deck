@@ -1,0 +1,1 @@
+{"v":2,"n":"Stroke of Genius","id":"beeb5419-828e-4a84-b4f3-87bc6f4cc594","oracleHash":"645817f5","custo":{"x":1,"g":2,"p":["U"]},"vm":3,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":"jogador"}],"fx":[{"op":"comprar","quem":{"alvo":0},"qtd":"X"}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-39.json"}}
