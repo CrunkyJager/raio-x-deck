@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.201.0 — 04/12/2026 · compra para todos vale quando o comandante ganha com ela
+FARSEER: a compra simétrica ("each player draws") perdia 40% do valor ("os oponentes compram também"). Para comandante que ganha quando um oponente compra (Xyris: ficha a cada compra extra; Ms. Bumbleflower: faz o oponente comprar), essa compra é peça do plano: agora vale ×1,1. Banco de 30 (n=100, 27 decks): main −0,70 × este −0,67; Ms. Bumbleflower −4 → +3, Nekusar +1 → −4 (dentro do erro de ±3 por deck).
+
 ## v0.200.0 — 04/12/2026 · tribo do comandante pelo nome inteiro
 FARSEER: o plano Tribo comparava só as 3 primeiras letras do nome da tribo com o texto do comandante. "Art" de Artificer batia com "artifact", e a Breya (13 Artificers por acaso) ganhava o plano Tribo. Agora é o nome inteiro, no singular ou no plural (triboRx: Elf/Elves, Ally/Allies). Banco de 30 (n=100, 27 decks): main −0,70 × este −0,78, só Voja e Ms. Bumbleflower mudam 1 ponto (ruído). A Breya continua −8: o Herald's Horn ainda entra pela sinergia com a tribo contada, e o Tezzeret sai como "compra"; isso vai em ramos próprios.
 
