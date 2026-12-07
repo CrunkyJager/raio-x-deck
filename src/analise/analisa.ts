@@ -3,7 +3,7 @@
 import type { Carta, Analise, Dic, Ref, Problema } from './tipos';
 import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ } from './cartas';
 import { planoDe, TERR_EDH, terrenosFormula } from './efeitos';
-import { perfilBanco } from './banco';
+import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
 
@@ -128,7 +128,7 @@ function aplicarMetasDoMontar(analise: Analise) {
 /** o quanto o deck depende do comandante: o que apoia, o que joga sozinho, o que só é corpo, o que não tem função */
 function medirDependencia(analise: Analise) {
   const temasCmd = analise.cmdThemes, tribo = analise.tribe ? analise.tribe[0] : null;
-  const apoiaCmd = (c: Carta) => [...themesOf(c, temasCmd)].some(t => temasCmd.has(t)) || (tribo && analise.cmds.some(k => subtypes(k).includes(tribo)) && (subtypes(c).includes(tribo) || (!est.semBanco && !!perfilBanco(c.name)?.triboQualquer)));   // T60: Coat of Arms também puxa para a tribo
+  const apoiaCmd = (c: Carta) => [...themesOf(c, temasCmd)].some(t => temasCmd.has(t)) || (tribo && analise.cmds.some(k => subtypes(k).includes(tribo)) && (subtypes(c).includes(tribo) || (!est.semBanco && !!perfilBanco(c.name)?.triboQualquer))) || (!est.semBanco && analise.cmds.some(k => cmdAnima(k.name, c.name)));   // Bello anima artefato/encantamento 4+; T60: Coat of Arms também puxa para a tribo
   const alvoUnico = (c: Carta) => /Aura/.test(c.t) && /Enchant creature/.test(c.o) || /Equipment/.test(c.t);
   const naoTerrenos = analise.uniq.filter(c => !isLand(c));
   analise.cmdSupport = naoTerrenos.filter(apoiaCmd).map(c => c.name);
