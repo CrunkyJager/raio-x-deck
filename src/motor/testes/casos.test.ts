@@ -1061,6 +1061,18 @@ caso('701.3b', 'anexar ao que já está preso não muda nada; Equipamento não s
   M.executar(e, fx, ctx(b), () => ({ a: 'nao' }));
   igual(g.anexo, { id: b.id, ts: b.ts });
 });
+caso('301.5c', 'agente básico: Lightning Greaves que virou criatura não é equipada (equipar resolve sem nada; antes, laço de 400 mil equipar no turno, Pantlaza); solta e não-criatura, equipa; 30 equipar da mesma carta no turno, para', () => {
+  const e = cena({ campo: [[0, 'Lightning Greaves'], [0, 'Grizzly Bears'], [0, 'Wastes']] });
+  const g = objN(e, 0, 'Lightning Greaves'), ag = M.agenteBasico();
+  M.avancar(e);
+  const kEq = () => e.perg!.ops.findIndex(op => op.a === 'ativar' && op.id === g.id);
+  ok(kEq() >= 0, 'equipar oferecido'); igual(ag(e, e.perg!), kEq(), 'solta e não-criatura: equipa');
+  e.turno.atvs = { '0:Lightning Greaves': 30 }; ok(ag(e, e.perg!) !== kEq(), '30 no turno: para');
+  e.turno.atvs = null;
+  g.anim = [{ ts: g.ts, tipos: ['Artifact', 'Creature'], pt: [2, 2], fim: null, tE: ++e.ts }]; e.vCamada = (e.vCamada || 0) + 1; M.loteMesmo(e, false);   // mexeu por fora do laço: o lote guardado não vale
+  ok(M.temTipo(e, g, 'Creature'), 'virou criatura');
+  ok(ag(e, e.perg!) !== kEq(), 'criatura: não equipa (301.5c)');
+});
 caso('613.1f', 'Cryptolith Rite: suas criaturas ganham "{T}: um mana de qualquer cor" (doente não vira); saiu, acaba', () => {
   const e = cena({ campo: [[0, 'Cryptolith Rite'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves', { doente: true }], [1, 'Grizzly Bears']] });
   const b = objN(e, 0, 'Grizzly Bears');
@@ -9568,6 +9580,20 @@ caso('707.9b', 'ficha cópia: Helm of the Host (não lendária, pressa somada à
   igual([M.temKw(e, a, 'voar'), M.temKw(e, a, 'pressa')], [true, true], 'kw da ficha soma (não troca)');
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: { alvo: 0 }, ptMetade: true } }, c(sa), null);
   igual(pr(e, e.objs[e.campo[e.campo.length - 1]]), [2, 2], 'Saw in Half');
+});
+caso('604.3', 'ficha cópia de criatura com P/R "*" (Master of Etherium): a cópia fica com o "*" da carta e conta os artefatos (antes: erro "qtd sem suporte", Urza)', () => {
+  const e = cena({ campo: [[0, 'Master of Etherium'], [0, 'Sol Ring']] });
+  const me = objN(e, 0, 'Master of Etherium');
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: { alvo: 0 } } }, ctxT(0, { alvos: [[{ o: me.id, ts: me.ts }]], criadas: [] }), null);
+  const t = e.objs[e.campo[e.campo.length - 1]];
+  igual([t.n, pr(e, t)], ['Master of Etherium', pr(e, me)], 'mesmo P/R do original');
+});
+caso('101.2', 'anular com efeito temporário sem substituição no jogo (incitar: só est) não quebra; a mágica é anulada', () => {
+  const e = cena({ jogs: 3, campo: [[1, 'Grizzly Bears']] });
+  M.executar(e, M.carta('Taunt from the Rampart').fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+  ok((e.efTemp || []).some((t: any) => !t.subst), 'há efTemp sem subst');
+  const b = objN(e, 1, 'Grizzly Bears');
+  igual(e.efTemp!.some((t: any) => M.efTempInanulavel(e, t, b)), false, 'nenhum impede anular');
 });
 caso('707.9b', "Saheeli −2 (artefato vira cópia além de artefato), Thespian's Stage (com esta habilidade), Shifting Woodland (do cemitério)", () => {
   const e = cena({ campo: [[0, 'Sol Ring'], [0, 'Serra Angel'], [0, "Thespian's Stage"], [0, 'Shifting Woodland'], [1, 'Forest']] });
