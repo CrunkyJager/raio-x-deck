@@ -1,0 +1,1 @@
+{"v":2,"n":"Nezumi Informant","id":"e36fbff8-471e-4cf8-8946-e1e5cdf598af","oracleHash":"4062bfd8","custo":{"g":1,"p":["B"]},"vm":2,"ci":"B","cores":"B","tipos":["Creature"],"sub":["Rat","Rogue"],"pt":[1,1],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"descartar","quem":"cadaOponente","qtd":1}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-40.json"}}

@@ -1,0 +1,1 @@
+{"v":2,"n":"Risky Shortcut","id":"a7c55495-6aca-4d17-b61a-cab8fa38b9f4","oracleHash":"4beaf3a0","custo":{"g":2,"p":["B"]},"vm":3,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"comprar","quem":"voce","qtd":2},{"op":"perderVida","quem":"cadaJogador","qtd":2}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-42.json"}}

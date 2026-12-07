@@ -1,0 +1,1 @@
+{"v":2,"n":"Disallow","id":"5068fa4b-c77d-4476-861c-c9ee59ef744b","oracleHash":"4c4de26f","custo":{"g":1,"p":["U","U"]},"vm":3,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":"magicaOuHab"}],"fx":[{"op":"anular","em":{"alvo":0}}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-39.json"}}

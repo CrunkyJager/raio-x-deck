@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-modelos-42",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: modelos 3–14 da fila de ferramentas/modelos.mjs --popular 5000 (10 cartas; Pathrazer/aniquilador e Decorum/paradigma pedem palavra-chave nova)",
+ "casos": [
+  {
+   "carta": "Mischievous Mystic",
+   "situacao": "2ª compra do turno",
+   "espera": "Faerie 1/1 voadora (1ª e 3ª não)"
+  },
+  {
+   "carta": "Count on Luck",
+   "situacao": "sua manutenção",
+   "espera": "exila o topo; pode jogar neste turno"
+  },
+  {
+   "carta": "Risky Shortcut",
+   "situacao": "resolve",
+   "espera": "compra 2; cada jogador perde 2"
+  },
+  {
+   "carta": "Goldlust Triad",
+   "situacao": "dano de combate a jogador",
+   "espera": "Treasure; miríade ao atacar"
+  },
+  {
+   "carta": "Arcanis the Omnipotent",
+   "situacao": "{T}",
+   "espera": "compra 3; {2}{U}{U} volta à mão"
+  },
+  {
+   "carta": "Innocent Blood",
+   "situacao": "resolve",
+   "espera": "cada jogador sacrifica uma criatura"
+  },
+  {
+   "carta": "Paradise Druid",
+   "situacao": "desvirada",
+   "espera": "resguardo; virada, oponente mira"
+  },
+  {
+   "carta": "Manglehorn",
+   "situacao": "artefato do oponente entra",
+   "espera": "entra virado; ao entrar pode destruir artefato"
+  },
+  {
+   "carta": "Destroy Evil",
+   "situacao": "modo",
+   "espera": "destrói criatura com resist ≥4 ou encantamento"
+  },
+  {
+   "carta": "Dusk Legion Duelist",
+   "situacao": "marcador +1/+1 posto",
+   "espera": "compra 1, uma vez por turno"
+  }
+ ]
+}

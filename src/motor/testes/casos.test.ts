@@ -10515,6 +10515,75 @@ caso('702.24', "lote 38 (modelos): Scourge of Fleets devolve criaturas dos opone
   M.executar(e, d.gat[0].fx[0], cx, null);
   igual(e.jogs[1].zonas.mao.map(id => e.objs[id].n), ['Grizzly Bears']);
 });
+caso('702.27a', "lote 39: recompra (Haze of Rage): paga o {2} a mais e a carta volta para a mão ao resolver; sem pagar, vai ao cemitério", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: enche(4, 'Mountain').map(n => [0, n]), mao: [[0, 'Haze of Rage']] });
+    M.avancar(e); conj(e, 'Haze of Rage');
+    ok(e.perg && e.perg.tipo === 'opcao', 'pergunta a recompra');
+    respE(e, o => !!o.v.recompra === paga);
+    resolveCom(e, () => -1);
+    igual([e.jogs[0].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], paga ? [1, 0] : [0, 1], paga ? 'voltou para a mão' : 'foi ao cemitério');
+  }
+});
+caso('101.2', "lote 39: Rule of Law: cada jogador conjura no máximo UMA mágica por turno (criatura conta); vira o turno, zera", () => {
+  const e = cena({ campo: [[1, 'Rule of Law']], mao: [[0, 'Grizzly Bears'], [0, 'Cultivate']] }); e.pend = [];
+  const mao = (n: string) => e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === n)!];
+  igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'a primeira pode');
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ ...mao('Grizzly Bears'), zona: 'pilha' }] };
+  igual([M.naoConjura(e, 0, mao('Cultivate')), M.naoConjura(e, 1, mao('Cultivate'))], [true, false], 'a segunda não; o outro jogador ainda pode');
+  e.turno.n++; igual(M.naoConjura(e, 0, mao('Cultivate')), false, 'turno novo: zera');
+});
+caso('702.157a', "lote 39: esquadrão (Galadhrim Brigade) como chute múltiplo: pago 2 vezes, entra com 2 fichas cópia", () => {
+  const e = cena({ campo: enche(7, 'Forest').map(n => [0, n]), mao: [[0, 'Galadhrim Brigade']] });
+  M.avancar(e); conj(e, 'Galadhrim Brigade');
+  ok(e.perg && e.perg.tipo === 'opcao', 'pergunta o esquadrão');
+  respE(e, o => o.v.chute === 2);
+  resolveCom(e, () => -1);
+  igual(e.campo.filter(id => e.objs[id].n === 'Galadhrim Brigade').length, 3, 'a original e 2 cópias');
+});
+caso('603.2', "lote 40 (modelos): Dark Confidant põe o topo na mão (revelado, não é compra) e perde vida igual ao valor de mana dela", () => {
+  const e = cena({ campo: [[0, 'Dark Confidant']] }); e.pend = [];
+  const d = M.carta('Dark Confidant'); ok(M.fxSuportado(d.gat[0].fx), 'aceito');
+  const vida = e.jogs[0].vida, mao = e.jogs[0].zonas.mao.length;
+  const cx = { voce: 0, este: e.campo[0], item: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const fx of d.gat[0].fx) M.executar(e, fx, cx, null);
+  igual(e.jogs[0].zonas.mao.length, mao + 1, 'uma carta na mão');
+  const nova = e.objs[e.jogs[0].zonas.mao[e.jogs[0].zonas.mao.length - 1]];
+  igual(e.jogs[0].vida, vida - (M.dadoDe(e, nova).vm || 0), 'perde o vm da carta');
+});
+caso('106.4', "lote 41 (modelos): Horizon Stone — a mana que sairia da reserva vira incolor (G e R viram 2 C)", () => {
+  const e = cena({ campo: [[0, 'Horizon Stone'], [1, 'Forest']] }); e.pend = [];
+  e.jogs[0].reserva.G += 1; e.jogs[0].reserva.R += 1; e.jogs[1].reserva.G += 1;
+  M.esvaziarReservas(e);
+  igual([e.jogs[0].reserva.G, e.jogs[0].reserva.R, e.jogs[0].reserva.C, e.jogs[1].reserva.G], [0, 0, 2, 0], 'eu: 2 incolores; o outro esvazia');
+});
+caso('106.12', "lote 41 (modelos): Mana Flare — o terreno de QUALQUER jogador dá uma mana a mais, para quem o virou (gatilho de mana com quem: controlador)", () => {
+  const e = cena({ campo: [[0, 'Mana Flare'], [1, 'Forest'], [0, 'Mountain']] }); e.pend = [];
+  const fl = e.objs[e.campo.find(id => e.objs[id].n === 'Forest')!], mt = e.objs[e.campo.find(id => e.objs[id].n === 'Mountain')!];
+  M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0);
+  igual([e.jogs[1].reserva.G, e.jogs[0].reserva.R, e.jogs[0].reserva.G], [2, 2, 0], 'cada um recebe a sua dobrada');
+});
+caso('702.11', "lote 42 (modelos): Paradise Druid — resguardo só desvirada (o oponente não mira; virada, mira)", () => {
+  const e = cena({ campo: [[0, 'Paradise Druid']] }); e.pend = [];
+  const d = e.objs[e.campo.find(id => e.objs[id].n === 'Paradise Druid')!];
+  igual([M.alcancavel(e, d, 1), M.alcancavel(e, d, 0)], [false, true], 'desvirada: só o dono mira');
+  d.virada = true;
+  igual(M.alcancavel(e, d, 1), true, 'virada: o oponente mira');
+});
+caso('121.2', "lote 42 (modelos): Mischievous Mystic — a 2ª compra do turno faz uma Faerie 1/1 voadora (a 1ª e a 3ª não)", () => {
+  const e = cena({ campo: [[0, 'Mischievous Mystic']], passo: 'manutencao' }); e.pend = [];
+  for (let i = 0; i < 3; i++) { M.comprar(e, 0, 1); M.avancar(e); resolveCom(e); }
+  const fadas = e.campo.filter(id => e.objs[id].ficha && e.objs[id].n !== 'Mischievous Mystic');
+  igual(fadas.length, 1, 'uma Faerie');
+  ok(M.temKw(e, e.objs[fadas[0]], 'voar'), 'voa');
+});
+caso('614.1c', "lote 42 (modelos): Manglehorn — artefato do oponente entra virado; o meu, não", () => {
+  const e = cena({ campo: [[0, 'Manglehorn']], mao: [[1, 'Sol Ring'], [0, 'Mind Stone']] }); e.pend = [];
+  const sr = e.jogs[1].zonas.mao[0], ms = e.jogs[0].zonas.mao[0];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, sr, 1, {}, ask)); M.aplicarEntrada(e, M.decidirEntrada(e, ms, 0, {}, ask));
+  igual([e.objs[sr].virada, !!e.objs[ms].virada], [true, false], 'Sol Ring virado, Mind Stone não');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

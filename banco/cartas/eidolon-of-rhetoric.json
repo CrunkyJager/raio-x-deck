@@ -1,0 +1,1 @@
+{"v":2,"n":"Eidolon of Rhetoric","id":"c3bc8b9e-4d22-41ba-b593-d383fd301ef9","oracleHash":"9da05187","custo":{"g":2,"p":["W"]},"vm":3,"ci":"W","cores":"W","tipos":["Creature","Enchantment"],"sub":["Spirit"],"pt":[1,4],"est":[{"modo":"naoPodeConjurar","afeta":"cadaJogador","limite":1}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-39.json"}}

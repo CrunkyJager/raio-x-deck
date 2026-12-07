@@ -1,0 +1,1 @@
+{"v":2,"n":"Rule of Law","id":"a1f4e79b-b103-4380-afa0-61a2b1773c9e","oracleHash":"9da05187","custo":{"g":2,"p":["W"]},"vm":3,"ci":"W","cores":"W","tipos":["Enchantment"],"est":[{"modo":"naoPodeConjurar","afeta":"cadaJogador","limite":1}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-39.json"}}

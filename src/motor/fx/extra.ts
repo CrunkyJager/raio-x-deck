@@ -243,6 +243,7 @@ const conjFeitas = (e: Estado, j: number, f: any, voce: number) => {
 };
 /** "X can't be greater than …" (xMax da carta): o teto do X ao conjurar (pilha/escolher.ts tetoXAlvos) */
 M.tetoXCarta = (e: Estado, d: any, ctx: Ctx, mx: number): number => d.xMax === undefined ? mx : Math.min(mx, Math.max(0, qtdDe(e, d.xMax, ctx)));
+M.CARTA_OK.add('xMax');   // a régua (cobertura.ts) sabe que o campo é lido
 
 // ---- lote 27: Silent Arbiter (506.6/509.1c), Ram Through (dano excedente, 120.10), Millikin (moer como custo de mana) ----
 const totalArbitro = (e: Estado, modo: string) => {
@@ -288,9 +289,14 @@ M.parteExc = (e: Estado, f: Efeito, o: Obj, v: number, fonte: any): number => {
 M.naReserva = (J: any, cores: string): number => [...(cores || '')].reduce((s, k) => s + ((J.reserva || {})[k] || 0), 0);
 /** esvaziarReservas (mana.ts): r é o que fica; as cores de est manaFica (afeta 'voce') de uma permanente do jogador não saem */
 M.manaQueFica = (e: Estado, J: any, r: any) => {
-  const j = e.jogs.indexOf(J);
+  const j = e.jogs.indexOf(J); let inc = false;
   for (const id of e.campo) { const F = e.objs[id]; if (F.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') for (const k of s.cores || '') r[k] = J.reserva[k]; }
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'manaFica' && s.afeta === 'voce') {
+      if (s.incolor) inc = true;
+      for (const k of s.cores || '') r[k] = J.reserva[k];
+    } }
+  // Horizon Stone/Kruphix: a que sairia vira incolor (106.4)
+  if (inc) for (const k of Object.keys(J.reserva)) { const sobra = J.reserva[k] - (r[k] || 0); if (sobra > 0) r.C = (r.C || 0) + sobra; }
   return r;
 };
 /** morbid e "the number of creatures that died this turn" (Spymaster's Vault): masmorras.ts chama a cada criatura que morre */
@@ -303,4 +309,15 @@ M.sacContaOk = (c: any, chaves: (c: any, l: string[]) => boolean) => {
   const j = c.junta, o = c.o;
   if (c.f !== undefined) return o === 'quantos' && !j && M.filtroOk(c.f) && chaves(c, ['f']);
   return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
+};
+
+// ---- recompra (Buyback, CR 702.27a): custo adicional opcional; pago, a carta volta para a mão ao resolver (anulada vai ao cemitério) ----
+const recompraDe = (d: any) => (d.kw || []).find((k: any) => k.k === 'recompra' && k.custo);
+/** opções de conjurar: a com recompra primeiro (o agente pega a primeira que fecha) */
+M.opcRecompra = (d: any, l: any[]) => recompraDe(d) ? l.flatMap(o => [{ ...o, recompra: true }, o]) : l;
+M.custoRecompra = (d: any, c: any, opc: any) => opc.recompra && recompraDe(d) ? M.somaCusto(c, recompraDe(d).custo) : c;
+/** ao sair da pilha: paga a recompra e resolveu → mão (a cópia já sumiu antes) */
+M.voltaRecompra = (e: Estado, o: Obj, sim: boolean) => {
+  if (!sim || o.copia) return false;
+  M.mover(e, o.id, 'mao'); M.log(e, o.n, 'volta para a mão (recompra)'); return true;
 };

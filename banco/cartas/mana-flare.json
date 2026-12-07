@@ -1,0 +1,1 @@
+{"v":2,"n":"Mana Flare","id":"a4bb303d-b230-430a-a2c3-f91a776de34e","oracleHash":"bae2f7f0","custo":{"g":2,"p":["R"]},"vm":3,"ci":"R","cores":"R","tipos":["Enchantment"],"gat":[{"ev":"viraParaMana","quem":{"tipo":["Land"]},"fx":[{"op":"mana","prod":"doTerreno","qtd":1,"quem":"controlador"}]}],"rev":{"por":"adepto-b","em":"2026-12-04","teste":"lote-modelos-41.json"}}
