@@ -1,0 +1,1 @@
+{"v":2,"n":"Summer Bloom","id":"e5df4597-1647-4ac2-bdb3-a517598d1431","oracleHash":"c0fce67b","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Sorcery"],"fx":[{"op":"efeitoTemporario","quem":"voce","dura":"fimDoTurno","est":[{"modo":"terraExtra","afeta":"voce","qtd":3}]}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-51.json"}}
