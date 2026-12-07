@@ -1,11 +1,16 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 07/12/2026 12h20 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 07/12 15h — main = v0.209.0
+- v0.208.0 lote 43 (SPIRITSEER; bloqueio mínimo, Pathrazer) · **v0.209.0 carta que fecha o jogo não sai para pôr terreno** (Impact Tremors no Rin and Seri). Banco de 30: v0.207 +1,15 → **+1,33** (Teysa −2 → +3).
+- **Decidi sem você (revisar):** Teysa e Wise Mothman sem conserto próprio (ruído na Mesa); abri BONESINGER (T23 velocidade, ramo t23-veloc-2) e WARLOCK (analista: pior deck → ramo + banco) a pedido do Felipe; ele está fora até 08/12 20h.
+- **Rodando:** SPIRITSEER lote 44; BONESINGER T23 (meta 30/30 decks no tempo do CI); WARLOCK nos piores decks.
 
 ## 07/12 12h40 — main = v0.207.0
 - v0.205.0: lotes 39–42 do SPIRITSEER + régua de cartas pelo próprio motor (`src/motor/cobertura.ts` motivosCarta). Bateria = base.
