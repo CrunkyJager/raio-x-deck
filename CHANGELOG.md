@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.206.0 — 07/12/2026 · carta que o comandante transforma em criatura não sai como "ramp que chega tarde"
+- Bello: artefatos/encantamentos de valor 4+ (Thran Dynamo, Gilded Lotus, Hedron Archive) viram 4/4 com pressa; a análise lê isso da ficha do comandante (`cmdAnima` em banco.ts), conta a carta como apoio ao comandante e tira o −1,5 de "ramp caro".
+- Banco de 30 (n=100): +0,93 → +1,04; Bello −7 → −4; nenhum outro deck mudou.
+
 ## v0.205.0 — 07/12/2026 · motor joga mais 74 cartas e a régua de cartas usa o próprio motor
 - Lotes 39–42 do SPIRITSEER (modelos de frase mais comuns), palavra-chave recompra (Buyback, 702.27a) e mana que fica incolor (Horizon Stone, Kruphix).
 - Régua: `src/motor/cobertura.ts` (`motivosCarta`) é a única fonte do que o motor recusa; motor-cobertura, `testaCarta` e `lacunas --confere` chamam dela.
