@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.205.0 — 07/12/2026 · motor joga mais 74 cartas e a régua de cartas usa o próprio motor
+- Lotes 39–42 do SPIRITSEER (modelos de frase mais comuns), palavra-chave recompra (Buyback, 702.27a) e mana que fica incolor (Horizon Stone, Kruphix).
+- Régua: `src/motor/cobertura.ts` (`motivosCarta`) é a única fonte do que o motor recusa; motor-cobertura, `testaCarta` e `lacunas --confere` chamam dela.
+- Bateria igual à base (10,5/36/17,5/36, turno 9,7, 0 erros); Vitest 1171.
+
 ## v0.204.0 — 04/12/2026 · redutor de custo que barateia boa parte do deck é peça do plano
 FARSEER: na Breya, Etherium Sculptor, Foundry Inspector e Enthusiastic Mechanaut saíam como "ramp sobrando" (19 contra a faixa 10–15). Agora o redutor (marca `reduz` do banco) que barateia 40% ou mais das não-terreno também conta no plano, como motor do tema. Banco de 30 (n=100, 27 decks): v0.203.0 +0,63 × este +0,93; Breya −5 → −2, Nekusar +5, Clavileño, Kaalia, Hakbal e Voja +4; Teysa −10 e Isshin −4 (dentro do erro de ±3–4 por deck).
 
