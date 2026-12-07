@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.210.0 — 07/12/2026 · lote 44 do motor
+- 11 cartas do SPIRITSEER: Recruiter of the Guard, Grave Titan, Restoration Angel, Sword of Fire and Ice, Akroma's Memorial, Moonshaker Cavalry, Mahadi, Titania, Amulet of Vigor, Archfiend of Ifnir, Crime Novelist. Régua 3791/3791.
+
 ## v0.209.0 — 07/12/2026 · carta que fecha o jogo não sai para pôr terreno
 - O corte protegia combo e tutor, mas não a carta de dano/dreno repetido em cada oponente (Impact Tremors no Rin and Seri saía para entrar City of Brass).
 - Banco de 30 (n=100): +1,15 → **+1,33**; Teysa −2 → +3; nenhum deck piorou. Caso novo no analise.test.
