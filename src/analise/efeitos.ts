@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco } from './banco';
+import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX, STAX_RX, LD_RX, ROUBO_RX, WHEEL_RX, PUNE_RX, FORT_RX, HUG_RX, CAOS_RX, PW_RX, COMBOS, ALTWIN_RX, TOOLBOX_RX } from './planos';
 
@@ -148,13 +148,16 @@ export function valorPlano(A: Analise, c: Carta) {
     else { v += 3; why.push(`dá ímpeto: ${P.nome} ataca no turno em que entra, sem esperar uma rodada`); }
   }
   if (P.atk && e.extra) { v += 3; why.push(`combate extra: ${P.nome} ataca de novo (e o gatilho de ataque dispara de novo)`); }
+  // o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano dele
+  const anima = !est.semBanco && A.cmds.some(k => cmdAnima(k.name, c.name));
+  if (anima) { v += 2; why.push(`${P.nome} a transforma em criatura: além da função, ela ataca`); }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = semLembrete(c).match(/Spend this mana only to cast (an? )?(\w+)/i);
     if ((/Powerstone/.test(semLembrete(c)) && !/Artifact/.test(A.cmds.map(x => x.t).join(' '))) || (so && !/creature|commander/i.test(so[2]) && !A.cmds.some(x => x.t.includes(so[2])))) why.push(`a mana ${so ? 'tem restrição e' : 'de Powerstone'} não paga ${P.nome}`);
     else if (cv <= P.mv - 2 && (tr === 'condicional' || tr === 'ritual')) why.push(`a mana dele ${tr === 'ritual' ? 'some no fim do turno' : 'só vem se algo acontecer antes'}: não garante ${P.nome} um turno antes`);
     else if (cv <= P.mv - 2 && tr) { v += P.ativo ? 2 : 1; why.push(`ramp de ${cv} mana${cv > 1 ? 's' : ''}${cv !== c.v ? ' na prática' : ''}: põe ${P.nome} (custo ${P.mv}) na mesa um turno antes`); }
-    else if (c.v >= P.mv && !/Creature/.test(c.t)) { v -= 1.5; why.push(`ramp de ${c.v} manas chega junto com ${P.nome} e não o acelera`); }
+    else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima) { v -= 1.5; why.push(`ramp de ${c.v} manas chega junto com ${P.nome} e não o acelera`); }
   }
   if (P.voltron && e.anexo) {
     const custo = c.v + (e.equip ? e.eq * 0.7 : 0);

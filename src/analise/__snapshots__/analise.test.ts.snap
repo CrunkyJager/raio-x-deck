@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Gruul Signet → Enchantress's Presence",
-    "Thran Dynamo → Bitter Work",
-    "Cultivate → Verduran Enchantress",
+    "Cultivate → Bitter Work",
+    "Chimil, the Inner Sun → Verduran Enchantress",
   ],
 }
 `;

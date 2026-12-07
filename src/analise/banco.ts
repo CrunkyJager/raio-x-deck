@@ -336,3 +336,21 @@ export function perfilBanco(nome: string): Perfil | null {
   CACHE.set(nome, p);
   return p;
 }
+
+/** a carta (do banco) passa no filtro? só o que a análise precisa: tipo, nao, sub, vm */
+function bate(c: CartaB, f: RxFiltro): boolean {
+  const tudo = [...c.tipos, ...(c.sub || []), ...(c.super || [])], cmp = (f as any).vm, vm = c.vm ?? 0;
+  if (f.tipo && f.tipo.length && !f.tipo.some(t => t === 'Permanent' ? !c.tipos.some(x => /Instant|Sorcery/.test(x)) : (c.tipos as string[]).includes(t))) return false;
+  if (f.nao && f.nao.some(t => tudo.includes(t))) return false;
+  if (f.sub && f.sub.length && !f.sub.some(s => (c.sub || []).includes(s))) return false;
+  if (cmp && typeof cmp === 'object') { if (cmp.min != null && vm < cmp.min) return false; if (cmp.max != null && vm > cmp.max) return false; }
+  return true;
+}
+/** o comandante transforma em criatura o que não é criatura (Bello: artefato/encantamento seu de valor 4+ vira 4/4 com pressa):
+ *  a carta que ele anima é peça do plano dele, mesmo que a função dela seja outra (Thran Dynamo no Bello é ramp E ameaça). */
+export function cmdAnima(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || c.tipos.includes('Creature')) return false;
+  return ((k as any).est || []).some((e: any) => { const f = e.afeta;
+    return f && typeof f === 'object' && f.ctrl === 'voce' && !f.este && (e.tipo || []).includes('Creature') && !(f.tipo || []).includes('Creature') && bate(c, f); });
+}
