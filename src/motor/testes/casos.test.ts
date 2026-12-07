@@ -10584,6 +10584,31 @@ caso('614.1c', "lote 42 (modelos): Manglehorn — artefato do oponente entra vir
   M.aplicarEntrada(e, M.decidirEntrada(e, sr, 1, {}, ask)); M.aplicarEntrada(e, M.decidirEntrada(e, ms, 0, {}, ask));
   igual([e.objs[sr].virada, !!e.objs[ms].virada], [true, false], 'Sol Ring virado, Mind Stone não');
 });
+caso('601.2f', "lote 43 (modelos): Warden of Evos Isle — criatura voadora minha custa {1} a menos; sem voar ou do oponente, não", () => {
+  db['Cena Fada'] = { n: 'Cena Fada', custo: { g: 2, p: ['U'] }, cores: 'U', tipos: ['Creature'], sub: ['Faerie'], pt: [2, 2], vm: 3, ci: 'U', kw: [{ k: 'voar' }] };
+  const e = cena({ campo: [[0, 'Warden of Evos Isle']], mao: [[0, 'Cena Fada'], [0, 'Cena Urso'], [1, 'Cena Fada']] });
+  igual(M.custoComImposto(e, naMao(e, 0, 'Cena Fada')), { g: 1, p: ['U'] }, 'voa: {1} a menos');
+  igual(M.custoComImposto(e, naMao(e, 0, 'Cena Urso')), { g: 1, p: ['G'] }, 'não voa');
+  igual(M.custoComImposto(e, naMao(e, 1, 'Cena Fada')), { g: 2, p: ['U'] }, 'do oponente');
+});
+caso('603.2', "lote 43 (modelos): Jori En — compra 1 quando conjuro a 2ª mágica do turno (a 1ª e a 3ª não)", () => {
+  const e = cena({ campo: [...terras(3, 'Mountain'), [0, 'Jori En, Ruin Diver']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], [0, 'Lightning Bolt']] });
+  ok(M.gatOk(M.carta('Jori En, Ruin Diver').gat[0]), 'o gatilho é lido');
+  const mao0 = e.jogs[0].zonas.mao.length;
+  for (let i = 0; i < 3; i++) { M.avancar(e); conj(e, 'Lightning Bolt'); if (e.perg && e.perg.tipo === 'alvo') alvoJog(e, 1); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 1) : -1); }
+  igual(e.jogs[0].zonas.mao.length, mao0 - 3 + 1, '3 Bolts saem, 1 compra');
+});
+caso('509.1b', "lote 43: Pathrazer of Ulamog — só bloqueada por 3+ (est bloqueadaPorMinimo); com 2 bloqueando não fecha, com 3 fecha; aniquilador 3", () => {
+  db['Cena Pathrazer'] = { ...M.carta('Pathrazer of Ulamog'), n: 'Cena Pathrazer', gat: [] };          // sem o aniquilador, para os bloqueadores ficarem
+  const e = combate([[0, 'Cena Pathrazer'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Gray Ogre']]);
+  igual(M.minBloq(e, objN(e, 0, 'Cena Pathrazer')), 3, 'mínimo 3');
+  ate(e, 'atacar'); const at = objN(e, 0, 'Cena Pathrazer'); atacaCom(e, at); fecha(e, 'atacar');
+  ate(e, 'bloquear'); bloqueia(e, objN(e, 1, 'Grizzly Bears'), at); bloqueia(e, objN(e, 1, 'Hill Giant'), at);
+  ok(!opsDe(e, 'pronto').length, 'dois não fecham');
+  bloqueia(e, objN(e, 1, 'Gray Ogre'), at); ok(e.turno.combate.atk[0].bloqueado && e.perg?.tipo !== 'bloquear', 'três fecham (bloqueada)');
+  const sac = M.carta('Pathrazer of Ulamog').gat[0];
+  ok(M.gatOk(sac) && sac.fx[0].qtd === 3 && sac.fx[0].quem === 'atacado', 'aniquilador 3 lido');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

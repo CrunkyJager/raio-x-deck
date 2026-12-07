@@ -321,3 +321,8 @@ M.voltaRecompra = (e: Estado, o: Obj, sim: boolean) => {
   if (!sim || o.copia) return false;
   M.mover(e, o.id, 'mao'); M.log(e, o.n, 'volta para a mão (recompra)'); return true;
 };
+
+// ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----
+M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
+  ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))
+    .map((s: any) => s.qtd));

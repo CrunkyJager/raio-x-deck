@@ -58,6 +58,11 @@
    "carta": "Inspired Tinkering",
    "situacao": "uso normal",
    "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Pathrazer of Ulamog",
+   "situacao": "ataca com 2 bloqueadores possíveis do outro lado",
+   "espera": "aniquilador 3; não pode ser bloqueado por 1 nem 2, só por 3+"
   }
  ]
 }
