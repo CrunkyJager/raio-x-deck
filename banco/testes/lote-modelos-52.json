@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-52",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: fila --top 320 (7 cartas)",
+ "casos": [
+  {
+   "carta": "Hornet Nest",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Insidious Fungus",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Dragon Mage",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Valley Rotcaller",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Overlord of the Floodpits",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Unquestioned Authority",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Geode Rager",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
