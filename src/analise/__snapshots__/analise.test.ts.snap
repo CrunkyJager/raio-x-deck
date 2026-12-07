@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Assassin's Trophy → Smuggler's Surprise",
+    "Composer of Spring → Waste Not",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Archfiend of Depravity → Herald of War",
-    "Deflecting Swat → Memnarch, the Warden",
-    "Reanimate → Caustic Bronco",
+    "Flawless Maneuver → Herald of War",
+    "Archfiend of Depravity → Memnarch, the Warden",
+    "Deflecting Swat → Caustic Bronco",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Pack Leader → Marauding Raptor",
-    "Lightning Greaves → Kozilek's Command",
-    "Taurean Mauler → Minsc & Boo, Timeless Heroes",
+    "Second Harvest → Marauding Raptor",
+    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Pack Leader → Kozilek's Command",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Aurelia, the Law Above",
     "Hatchery Sliver → Chandra, Torch of Defiance",
-    "Patriarch's Bidding → Mishra, Claimed by Gix",
+    "Chromatic Lantern → Mishra, Claimed by Gix",
   ],
 }
 `;
@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Invasion of Karsus // Refraction Elemental",
-    "Underworld Breach → Illuminate",
-    "Ophidian Eye → Nezahal, Primal Tide",
+    "Flusterstorm → Illuminate",
+    "Underworld Breach → Nezahal, Primal Tide",
   ],
 }
 `;

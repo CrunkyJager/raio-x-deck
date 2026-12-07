@@ -44,6 +44,8 @@
     C.br = campo('cc-br').value; C.teto = campo('cc-teto').value; C.tetoCarta = campo('cc-tetoc').value; T.salva(A);
   }
   function digitou() { sync(); chips = ligados(); }
+  // T28: a ideia manda no plano. Texto diferente do que a análise leu → refaz a análise inteira (o plano muda as notas e as faixas)
+  function refazIdeia() { sync(); if ((T.CONC.text || '').trim() !== (A.ideia || '').trim()) R.run(cmdNames(), 'trocas'); else refaz(); }
   function chip(e: MouseEvent, k: string) {
     e.stopPropagation(); sync();
     const det = T.concDetected(A).has(k), now = !chips[k], C = T.CONC;
@@ -74,10 +76,11 @@
 <div class="screen" data-s="trocas" bind:this={raiz}>
 {#key ver}
 <section class="panel conc"><h2>A ideia do deck</h2>
-    <p class="lead">Conte em poucas palavras como o deck quer ganhar. As trocas passam a seguir isso: carta que encaixa na ideia pesa mais para ficar e para entrar. Fica salvo neste navegador para este comandante.</p>
+    <p class="lead">Conte em poucas palavras como o deck quer ganhar. A ideia manda no plano: se ela nomeia um (fichas, equipar, aristocratas, landfall…), o plano passa a ser esse, e carta que encaixa pesa mais para ficar e para entrar. Fica salvo neste navegador para este comandante.</p>
     <textarea id="cc-text" rows="2" style="min-height:60px;font-family:var(--body);font-size:1rem" placeholder="Ex.: equipar o comandante e bater com ele; fichas para segurar a mesa" defaultValue={T.CONC.text} oninput={digitou}></textarea>
     <div class="cc-row"><span class="note">Temas que li na ideia (clique para ligar ou desligar):</span><div class="links">{#each conceitos() as x}<button class="cn lock {chips[x.k] ? 'on' : ''}" data-cc={x.k} aria-pressed={!!chips[x.k]} onclick={e => chip(e, x.k)}>{x.k === 'tribe' ? 'Tribo: ' + A.tribe![0] : x.n}</button>{/each}</div></div>
     <label class="field">Como seguir <select id="cc-mode" onchange={sync}>{#each T.MODOS as [v, l]}<option value={v} selected={T.CONC.mode === v}>{l}</option>{/each}</select></label>
+    {@html T.planoQuadro(A)}
     <div class="grid2" style="margin-top:12px">
       <label class="cc-box"><b>Cartas que não saem</b><span class="note">Uma por linha ou separadas por vírgula. Vale nome em português.</span><textarea id="cc-lock" rows="3" style="min-height:70px" defaultValue={T.CONC.lock} onchange={sync}></textarea></label>
       <label class="cc-box"><b>Cartas que quero testar entrando</b><span class="note">Cada uma vira uma troca, no lugar da carta que menos faz falta.</span><textarea id="cc-test" rows="3" style="min-height:70px" defaultValue={T.CONC.test} onchange={sync}></textarea></label>
@@ -91,7 +94,7 @@
         <label class="cc-box"><b>Preço máximo por carta</b><span class="reais"><i>R$</i><input id="cc-tetoc" class="txt" type="number" min="0" step="5" inputmode="numeric" placeholder="sem limite" defaultValue={String(T.CONC.tetoCarta || '')} onchange={sync}></span><span class="note">{#if A.pricey && A.pricey[0]}A mais cara hoje: {A.pricey[0].name}, {@html R.brl(A.pricey[0].usd)}{:else}Nenhuma carta cara no deck{/if}</span></label>
       </div>
     </div>
-    <div class="row"><button class="btn primary" id="cc-go" onclick={() => { sync(); refaz(); }}>Refazer as trocas com esta ideia</button>{#if naoReconheci().length}<span class="note" style="color:var(--warn)">Não reconheci: {naoReconheci().join(', ')}</span>{/if}{#if seguindo()}<span class="note">Seguindo: {seguindo()}</span>{/if}</div>
+    <div class="row"><button class="btn primary" id="cc-go" onclick={refazIdeia}>Refazer as trocas com esta ideia</button>{#if naoReconheci().length}<span class="note" style="color:var(--warn)">Não reconheci: {naoReconheci().join(', ')}</span>{/if}{#if seguindo()}<span class="note">Seguindo: {seguindo()}</span>{/if}</div>
   </section>
 {#if !trocas.length}
 <section class="panel"><h2>Trocas sugeridas</h2><p>Nenhuma troca óbvia pela lista: as funções estão nas faixas, a base de mana cobre as cores e não sobraram cartas sem papel. Para afinar daqui, use a <a href="#mesa">mesa simulada</a>, que mede carta por carta.</p></section>

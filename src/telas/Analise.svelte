@@ -41,6 +41,7 @@
 <div class="sub" id="sub-plano" style="--h:268">
 <section class="panel">
   <h2>Plano de jogo</h2>
+  {@html R.planoQuadro(A)}
   <p class="lead">Os temas que mais aparecem nas cartas. Um deck forte tem 1 ou 2 temas claros e quase todas as cartas puxando para eles.{#if A.tribe}{' '}Tribo principal: <b>{A.tribe[0]}</b> ({A.tribe[1]} criaturas).{/if}</p>
   <div class="themes">{#each A.themes.slice(0, 6) as t}<div class="theme"><div class="theme-h"><b>{@html t.n}</b>{#if t.cmd}<span class="tag cmd">o comandante pede</span>{/if}<span class="num">{t.cards.length}</span></div><div class="links">{@html listLinks(t.cards, 24)}</div></div>{:else}<p class="note">Nenhum tema forte apareceu. O deck pode ser uma pilha de cartas boas sem um plano em comum, o que costuma ser mais fraco que um deck focado.</p>{/each}</div>
 </section>

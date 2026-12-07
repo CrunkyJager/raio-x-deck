@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, COMBOS } from './planos';
+import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -35,17 +35,26 @@ export function efeitos(c: Carta) {
   e.reduz = /(Aura|Enchantment|Equipment)[^.]{0,30} spells?[^.]{0,30} cost \{\d\} less|Equip abilities[^.]* cost \{\d\} less|equip costs?[^.]* less/i.test(o);
   return (EFX[c.name] = e);
 }
-/** T27: o plano do comandante sai do catálogo src/analise/planos.ts (mesmo resultado de antes da parte 1) */
+/** T27: o plano sai do catálogo src/analise/planos.ts. T28: a ideia manda. Ordem: (1) a ideia escrita (A.ideia) nomeia
+ *  um ou mais planos → só eles; (2) senão, o palpite pelo comandante (texto e banco dele); (3) senão, nenhum plano e o
+ *  quadro pede a ideia. O próprio deck nunca liga o plano: o que as cartas sugerem vai só para P.pistas. */
 export function planoDe(A: Analise) {
   const o = A.cmds.map((c: Carta) => c.o.split('\n//\n')[0]).join('\n');
   const nome = A.cmds.map((c: Carta) => c.name.split(',')[0]).join(' + ') || 'o comandante';
   const mv = A.cmds.length ? Math.max(...A.cmds.map((c: Carta) => c.v)) : 0;
   const nAnexo = A.uniq.filter((c: Carta) => efeitos(c).anexo).length;
+  const pb = est.semBanco ? [] : A.cmds.map((c: Carta) => perfilBanco(c.name)).filter((p): p is NonNullable<typeof p> => !!p);
   const ativos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
-  for (const pl of PLANOS) {
-    const v = pl.detecta({ A, o, nome, mv, nAnexo, ativos });
-    if (v) { ativos.add(pl.k); valor[pl.k] = v; }
+  const daIdeia = planosDaIdeia(A.ideia || '', A.tribe ? A.tribe[0] : null);
+  let fonte: 'ideia' | 'comandante' | 'nenhum' = 'nenhum';
+  if (daIdeia.length) { fonte = 'ideia'; for (const x of daIdeia) { ativos.add(x.k); valor[x.k] = x.valor; } }
+  else {
+    for (const pl of PLANOS) { const v = pl.peloComandante({ A, o, nome, mv, nAnexo, ativos, pb }); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
+    if (ativos.size) fonte = 'comandante';
   }
+  // pistas: o que as cartas sugerem e ainda não está ligado (só texto do quadro)
+  const pelasCartas = new Set<string>(), pistas: string[] = [];
+  for (const pl of PLANOS) if (pl.pelasCartas({ A, o, nome, mv, nAnexo, ativos: pelasCartas, pb })) { pelasCartas.add(pl.k); if (!ativos.has(pl.k)) pistas.push(pl.k); }
   for (const pl of PLANOS) {
     if (ativos.has(pl.k)) quer.push(...pl.quer(nome, valor[pl.k]));
     // ramp para o comandante caro não é plano: entra depois do ataque, como antes
@@ -53,7 +62,7 @@ export function planoDe(A: Analise) {
   }
   const frase = FRASE.find(k => ativos.has(k));
   // os planos olham 'ativos'; atk/voltron/goad/tribo/ativo ficam como atalho para quem lê o plano de fora (trocas, tela, montar)
-  const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)

@@ -7,7 +7,8 @@ import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
 
-export function analisar(texto: string, comandantesForcados?: string[] | null): Analise {
+/** ideia: o texto que a pessoa escreveu em "A ideia do deck" (T28: se nomeia um plano, o plano é esse) */
+export function analisar(texto: string, comandantesForcados?: string[] | null, ideia?: string): Analise {
   const lista = parseList(texto);
   if (!lista.cards.length) return { empty: true, unknown: lista.unknown } as unknown as Analise;   // a tela olha A.empty antes de tudo
   const nomesCmd = comandantesForcados && comandantesForcados.length ? comandantesForcados : guessCommanders(lista);
@@ -18,7 +19,7 @@ export function analisar(texto: string, comandantesForcados?: string[] | null): 
   const ident = new Set(comandantes.map(c => c.ci).join('').split('').filter(Boolean));
   const cartas = deck.map(C) as Carta[];
   const unicas = [...new Set(deck)].map(C) as Carta[];
-  const analise = { cmds: comandantes, ident, cards: cartas, uniq: unicas, unknown: lista.unknown, total: deck.length + nomesCmd.length, issues: [] as Problema[] } as Analise;   // o resto entra nas etapas abaixo
+  const analise = { cmds: comandantes, ident, cards: cartas, uniq: unicas, unknown: lista.unknown, total: deck.length + nomesCmd.length, issues: [] as Problema[], ideia: ideia || '' } as Analise;   // o resto entra nas etapas abaixo
   const copias: Dic<number> = {}; deck.forEach(n => (copias[n] = (copias[n] || 0) + 1));
 
   lerRegras(analise, lista.cards, copias);

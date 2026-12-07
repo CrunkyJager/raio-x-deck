@@ -8,6 +8,8 @@ export interface Analise {
   [k: string]: any; cmds: Carta[]; ident: Set<string>; cards: Carta[]; uniq: Carta[]; unknown: string[]; total: number; issues: Problema[];
   refs: Ref[]; themes: TemaDeck[]; byRole: Dic<[string, number][]>; curve: number[]; legendCandidates: string[]; cmdThemes: Set<string>;
   tribe: [string, number] | null; edh: Ideia | null; price: number; pricey: Carta[];
+  /** T28: a ideia escrita que a análise usou para o plano ('' = nenhuma) */
+  ideia: string;
 }
 /** Um problema do deck (aba Resumo): gravidade 1–3, área, texto; nas funções, qual e quanto falta. */
 export interface Problema { sev: number; area: string; t: string; role?: string; gap?: number }
