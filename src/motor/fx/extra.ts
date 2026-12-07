@@ -243,6 +243,7 @@ const conjFeitas = (e: Estado, j: number, f: any, voce: number) => {
 };
 /** "X can't be greater than …" (xMax da carta): o teto do X ao conjurar (pilha/escolher.ts tetoXAlvos) */
 M.tetoXCarta = (e: Estado, d: any, ctx: Ctx, mx: number): number => d.xMax === undefined ? mx : Math.min(mx, Math.max(0, qtdDe(e, d.xMax, ctx)));
+M.CARTA_OK.add('xMax');   // a régua (cobertura.ts) sabe que o campo é lido
 
 // ---- lote 27: Silent Arbiter (506.6/509.1c), Ram Through (dano excedente, 120.10), Millikin (moer como custo de mana) ----
 const totalArbitro = (e: Estado, modo: string) => {

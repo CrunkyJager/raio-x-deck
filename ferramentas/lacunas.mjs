@@ -1,7 +1,9 @@
 // ferramentas/lacunas.mjs — a régua do MOTOR NOVO (src/motor + banco/cartas): o que ele ainda não faz ou faz aproximado.
 // (o lacunas.js do motor velho saiu na T49; T24 fechou a aposentadoria.)
-// Duas fontes, sem rodar o motor (lê só arquivos, ~1 s):
+// Três fontes, sem rodar o motor (lê só arquivos, ~1 s):
 //   falta          — as frases "falta" das cartas do banco (o que a carta escrita diz que o motor não sabe);
+//   motor          — src/mesa/cobertura.json: o que o próprio motor diz não ler da ficha (motivosCarta, src/motor/
+//                    cobertura.ts); o caso "cobertura.json em dia" do Vitest (carta.test.ts) prova que está atual;
 //   simplificação  — os comentários "Simplificação/aproxima" de src/motor/*.ts, ligados às cartas que usam o que o
 //                    trecho cita (op, ev, palavra-chave, modo ou campo citado entre aspas ou no texto do comentário).
 //                    A ligação é por nome: indica, não prova (uma carta pode usar o campo sem cair no caso simplificado).
@@ -40,6 +42,11 @@ export function medir() {
     anda(d);
     cartas.push({ n: d.n, arq, voc, vals, faltas, N: 0 });
   }
+  // ---- o que o motor não lê da ficha (régua do motor, gravada por motor-cobertura.mjs --por-carta)
+  const cob = JSON.parse(readFileSync(path.join(raiz, 'src/mesa/cobertura.json'), 'utf8')), semCarta = [];
+  const porN = new Map(cartas.map(c => [c.n, c]));
+  for (const c of cartas) c.motor = cob[c.n] || [];
+  for (const n of Object.keys(cob)) if (!porN.has(n)) semCarta.push(n);
   const porNome = new Map();
   for (const c of cartas) { porNome.set(norm(c.n), c); for (const f of c.n.split(' // ')) if (!porNome.has(norm(f))) porNome.set(norm(f), c); }
 
@@ -86,10 +93,11 @@ export function medir() {
   // ---- fila
   const linhas = [];
   for (const c of cartas) for (const f of c.faltas) linhas.push({ tipo: 'falta', texto: f, onde: 'banco/cartas/' + c.arq, cartas: [c] });
+  for (const c of cartas) for (const m of c.motor) linhas.push({ tipo: 'motor', texto: 'o motor não lê: ' + m, onde: 'banco/cartas/' + c.arq, cartas: [c] });
   for (const s of simpl) linhas.push({ tipo: 'simplificação', texto: s.texto, onde: s.onde, liga: s.liga, cartas: s.cartas });
   for (const l of linhas) { l.N = l.cartas.reduce((t, c) => t + c.N, 0); l.cartas = [...l.cartas].sort((x, y) => y.N - x.N || x.n.localeCompare(y.n)); }
   linhas.sort((x, y) => y.N - x.N || y.cartas.length - x.cartas.length || x.onde.localeCompare(y.onde));
-  return { cartas, simpl, linhas, decks: Object.keys(decks).length };
+  return { cartas, simpl, linhas, semCarta, decks: Object.keys(decks).length };
 }
 
 const corta = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
@@ -97,15 +105,16 @@ const lista = (cs, n = 4) => cs.slice(0, n).map(c => c.N ? `${c.n} (${c.N})` : c
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const t0 = Date.now(), arg = process.argv.slice(2), R = medir();
-  const comFalta = R.cartas.filter(c => c.faltas.length), tocadas = new Set(R.simpl.flatMap(s => s.cartas));
+  const comFalta = R.cartas.filter(c => c.faltas.length || c.motor.length), tocadas = new Set(R.simpl.flatMap(s => s.cartas));
   if (arg[0] === '--confere') {
     const erros = [];
     if (R.cartas.length < 1000) erros.push(`só ${R.cartas.length} cartas no banco`);
     if (!R.cartas.some(c => c.N > 0)) erros.push('nenhuma carta do banco achada nos 30 decks');
     if (!R.simpl.length) erros.push('nenhum comentário de simplificação achado em src/motor');
-    for (const l of R.linhas) if (l.tipo === 'falta' && l.cartas.length !== 1) erros.push('falta sem carta: ' + l.texto);
+    for (const n of R.semCarta) erros.push('cobertura.json cita carta fora do banco: ' + n);
+    for (const l of R.linhas) if (l.tipo !== 'simplificação' && l.cartas.length !== 1) erros.push('falta sem carta: ' + l.texto);
     if (Date.now() - t0 > 10000) erros.push(`lento: ${Date.now() - t0} ms`);
-    console.log(erros.length ? 'lacunas ✘\n' + erros.join('\n') : `lacunas ✔ ${R.cartas.length} cartas, ${comFalta.length} com falta, ${R.simpl.length} simplificações, ${Date.now() - t0} ms`);
+    console.log(erros.length ? 'lacunas ✘\n' + erros.join('\n') : `lacunas ✔ ${R.cartas.length} cartas, ${comFalta.length} com falta (${R.cartas.filter(c => c.motor.length).length} pelo motor), ${R.simpl.length} simplificações, ${Date.now() - t0} ms`);
     process.exit(erros.length ? 1 : 0);
   }
   if (arg[0] && !arg[0].startsWith('--')) {
@@ -113,16 +122,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!c) { console.log('não achei no banco/cartas'); process.exit(1); }
     console.log(`${c.n} (banco/cartas/${c.arq}) — em ${c.N} dos ${R.decks} decks`);
     console.log(c.faltas.length ? 'falta:\n' + c.faltas.map(f => '  - ' + f).join('\n') : 'falta: nada');
+    console.log(c.motor.length ? 'o motor não lê: ' + c.motor.join('; ') : 'o motor lê a ficha inteira');
     const ss = R.simpl.filter(s => s.cartas.includes(c));
     console.log(ss.length ? 'simplificações que podem valer (pelo que ela usa):\n' + ss.map(s => `  - ${s.onde} [${s.liga.filter(t => c.voc.has(t)).join(', ')}] ${corta(s.texto, 160)}`).join('\n') : 'simplificações: nenhuma ligada');
     process.exit(0);
   }
   console.log(`# Motor novo — o que ainda não faz ou aproxima (${new Date().toLocaleDateString('pt-BR')}). N = soma, pelas cartas, de em quantos dos ${R.decks} decks ela aparece.`);
   console.log(`Cartas no banco: ${R.cartas.length} (${R.cartas.filter(c => c.N).length} aparecem nos decks).`);
-  console.log(`Com "falta": ${comFalta.length} cartas, ${comFalta.reduce((t, c) => t + c.faltas.length, 0)} frases; nos decks: ${comFalta.filter(c => c.N).length} cartas.`);
+  console.log(`Com "falta" (frase ou motor): ${comFalta.length} cartas, ${comFalta.reduce((t, c) => t + c.faltas.length + c.motor.length, 0)} itens; nos decks: ${comFalta.filter(c => c.N).length} cartas.`);
   console.log(`Simplificações no código: ${R.simpl.length} (${R.simpl.filter(s => s.cartas.length).length} ligadas a cartas); cartas que podem cair nelas: ${tocadas.size} (${[...tocadas].filter(c => c.N).length} nos decks).`);
   const top = arg.includes('--tudo') ? R.linhas : R.linhas.slice(0, 20);
   console.log(`\n${arg.includes('--tudo') ? 'Fila inteira' : 'Top 20'} (N | tipo | onde | o quê | cartas):`);
-  for (const l of top) console.log(`${String(l.N).padStart(4)} | ${l.tipo === 'falta' ? 'falta ' : 'simpl.'} | ${l.onde.replace('banco/cartas/', '')} | ${corta(l.texto, 110)} | ${lista(l.cartas)}`);
+  for (const l of top) console.log(`${String(l.N).padStart(4)} | ${l.tipo === 'simplificação' ? 'simpl.' : l.tipo.padEnd(6)} | ${l.onde.replace('banco/cartas/', '')} | ${corta(l.texto, 110)} | ${lista(l.cartas)}`);
   console.log(`\n(${Date.now() - t0} ms; "Nome" mostra uma carta; --tudo a fila inteira)`);
 }

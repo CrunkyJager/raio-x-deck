@@ -1,14 +1,36 @@
 // src/motor/testes/carta.test.ts — roda o teste isolado (carta.ts). CARTA="Nome" testa uma; BANCO=1 testa o banco
 // inteiro e grava a fila de reprovadas em SAIDA (padrão: fila-teste-carta.json). Sem nada, testa 5 cartas de amostra.
 import { test, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { M } from '../index';
 import { bancoProprio } from '../../dados/cartas';
-import { testaCarta, partidasCarta } from './carta';
+import { testaCarta, partidasCarta, citado } from './carta';
+import { motivosCarta } from '../cobertura';
 import { exemplos } from './cartas';
 
 const db = bancoProprio();
 M.usarCartas(db);
+// a régua: src/mesa/cobertura.json (selo ⓘ da Mesa; o lacunas.mjs lê) tem de bater com o motor de agora.
+// Não bateu → node ferramentas/motor-cobertura.mjs --por-carta src/mesa/cobertura.json
+test('cobertura.json em dia com o motor', () => {
+  const agora: Record<string, string[]> = {};
+  for (const n of Object.keys(db).sort()) { const ms = motivosCarta(db[n], citado()); if (ms.length) agora[n] = ms; }
+  const salvo = JSON.parse(readFileSync(new URL('../../mesa/cobertura.json', import.meta.url), 'utf8'));
+  expect(agora).toEqual(salvo);
+});
+
+// a ficha velha do Dark Confidant (mover com "revelar", campo que o motor não lê) vira falta na régua e no testaCarta;
+// antes o gatilho era pulado em silêncio (gatilhos.ts: gat não-ok não dispara) e a carta passava como jogada.
+test('régua: ficha velha do Dark Confidant vira falta', () => {
+  const velha = structuredClone(db['Dark Confidant']);
+  velha.gat![0].fx = [{ op: 'mover', em: { todos: { topo: true, dono: 'voce', zona: 'grimorio' } }, para: 'mao', revelar: true },
+    { op: 'perderVida', quem: 'voce', qtd: { conta: { de: 'lembradas', o: 'vm' } } }];
+  expect(motivosCarta(db['Dark Confidant'], citado())).toEqual([]);
+  const ms = motivosCarta(velha, citado());
+  expect(ms).toContain('op mover.revelar');
+  expect(testaCarta('Dark Confidant', { ...db, 'Dark Confidant': velha }).motivos).toContain('falta (motor): op mover.revelar');
+});
+
 const amostra = ['Lightning Bolt', 'Blood Artist', 'Sol Ring', 'Grizzly Bears', 'Forest'];
 
 if (process.env.BANCO) test('teste isolado: banco inteiro', () => {

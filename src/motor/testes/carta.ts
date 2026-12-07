@@ -6,6 +6,10 @@ import { M } from '../index';
 import type { Estado } from '../tipos';
 import { cena, type EstadoTeste } from './cena';
 import { invariantes } from './invariantes';
+import { motivosCarta, citadoDe } from '../cobertura';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const BASICOS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
 const LIMITE = 2000;      // perguntas por uso: passou disso = trava
@@ -45,6 +49,16 @@ function retrato(e: Estado, id: number): string {
   return JSON.stringify([objs, jogs, listas]);
 }
 
+// os nomes citados no código do motor (para kw/est soltos da régua), lidos uma vez
+let citadoMotor: Set<string> | undefined;
+export function citado(): Set<string> {
+  if (citadoMotor) return citadoMotor;
+  const dir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const tsDe = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory()
+    ? (x.name === 'testes' ? [] : tsDe(path.join(d, x.name))) : x.name.endsWith('.ts') ? [path.join(d, x.name)] : []);
+  return (citadoMotor = citadoDe(tsDe(dir).map(f => readFileSync(f, 'utf8')).join('\n')));
+}
+
 const temFx = (c: any) => !!(c && (c.fx?.length || c.faces?.some((f: any) => f.fx?.length)));
 
 // roda até a pilha esvaziar com a prioridade de volta ao dono (ou o passo mudar); script[i] = opção na i-ésima decisão do dono
@@ -79,6 +93,7 @@ export function testaCarta(nome: string, db: Record<string, any>): Resultado {
   const carta = db[nome];
   if (!carta) return { ok: false, motivos: ['fora do banco'], usos };
   if (carta.falta) motivos.push('falta: ' + String(typeof carta.falta === 'string' ? carta.falta : JSON.stringify(carta.falta)).slice(0, 120));
+  for (const m of motivosCarta(carta, citado())) motivos.push('falta (motor): ' + m);   // a régua: o que o motor não lê da ficha
   let e0: EstadoTeste;
   try { e0 = mesa(nome); M.avancar(e0); } catch (err: any) { return { ok: false, motivos: [...motivos, 'mesa: ' + err.message], usos }; }
   const id = e0.jogs[0].zonas.mao.find(x => e0.objs[x].n === nome)!;
