@@ -10746,6 +10746,24 @@ caso('603.2', "lote 50 (modelos): Sazh's Chocobo — terreno meu entra: +1/+1; o
   M.jogarTerreno(e, 0, e.jogs[0].zonas.mao[0]); M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
   igual(objN(e, 0, "Sazh's Chocobo").marc['+1/+1'] || 0, 1, 'um marcador');
 });
+caso('700.5', "lote 51 (modelos): Karametra's Acolyte — virar dá {G} igual à devoção a verde", () => {
+  const e = cena({ campo: [[0, "Karametra's Acolyte"], [0, 'Grizzly Bears']] }); e.pend = [];
+  M.ativarMana(e, 0, objN(e, 0, "Karametra's Acolyte").id, 0);
+  igual(e.jogs[0].reserva.G, 2, 'devoção 2 (Acolyte + Bears)');
+});
+caso('106.4', "lote 51 (modelos): Overgrown Battlement — {G} por criatura minha com defensor", () => {
+  const e = cena({ campo: [[0, 'Overgrown Battlement'], [0, 'Overgrown Battlement'], [0, 'Grizzly Bears']] }); e.pend = [];
+  M.ativarMana(e, 0, objN(e, 0, 'Overgrown Battlement').id, 0);
+  igual(e.jogs[0].reserva.G, 2, 'dois defensores');
+});
+caso('613.4', "lote 51 (modelos): Thunderfoot Baloth — tenente só com o comandante no campo", () => {
+  const e = cena({ cmd: ['Lathril, Blade of the Elves'], campo: [[0, 'Thunderfoot Baloth'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const tb = objN(e, 0, 'Thunderfoot Baloth'), b = objN(e, 0, 'Grizzly Bears');
+  igual([M.poder(e, tb), M.poder(e, b), M.temKw(e, b, 'atropelar')], [5, 2, false], 'sem comandante');
+  const c = Object.values(e.objs).find((o: any) => o.cmd && o.dono === 0) as any;
+  M.mover(e, c.id, 'campo');
+  igual([M.poder(e, tb), M.resistencia(e, b), M.temKw(e, b, 'atropelar')], [7, 4, true], 'com comandante');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
