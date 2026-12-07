@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.213.0 — 07/12/2026 · lote 46 do motor
+- 16 cartas do SPIRITSEER: Acidic Slime, Surrak, Dragonmaster Outcast, Monastery Mentor, Farhaven Elf, Hornet Queen, Glen Elendra, Tormod's Crypt, Doom Whisperer, Fauna Shaman, World Shaper, Sunscorch Regent, Lavaspur Boots, Soul of the Harvest, Mazirek, Curiosity Crafter. Régua 3815/3815.
+
 ## v0.212.0 — 07/12/2026 · Mesa não trava ao tentar anular mágica
 - Flashback, incitar e a regra de permanentes criam efeito temporário sem substituição; a pergunta "pode ser anulada?" quebrava o Worker e a Mesa nunca terminava (Vivi, Pantlaza e Urza estouravam o tempo no banco de 30). Caso 101.2 novo no motor. Achado do WARLOCK.
 
