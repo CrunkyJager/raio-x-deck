@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.211.0 — 07/12/2026 · lote 45 do motor
+- 8 cartas do SPIRITSEER: Giver of Runes, Contagion Clasp, Butcher of Malakir, Goldvein Hydra, Crystal Vein, Corpse Knight, Ouroboroid, Snapcaster Mage. Régua 3799/3799.
+- Conserto: a última informação da permanente sacrificada guarda ficha e cópia (Nasty End sacrificando ficha Myr travava o jogo). Caso 608.2h.
+
 ## v0.210.0 — 07/12/2026 · lote 44 do motor
 - 11 cartas do SPIRITSEER: Recruiter of the Guard, Grave Titan, Restoration Angel, Sword of Fire and Ice, Akroma's Memorial, Moonshaker Cavalry, Mahadi, Titania, Amulet of Vigor, Archfiend of Ifnir, Crime Novelist. Régua 3791/3791.
 
