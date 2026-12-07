@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.208.0 — 07/12/2026 · lote 43 do motor e "só pode ser bloqueada por N ou mais"
+- Lote 43 do SPIRITSEER (11 cartas) e a regra de bloqueio mínimo (`bloqueadaPorMinimo`): Pathrazer of Ulamog, Warden of the Inner Sky, Jori En. Ameaça passa a ser o caso de mínimo 2.
+- Bateria igual à base; régua 3780/3780 sem travadas.
+
 ## v0.207.0 — 07/12/2026 · dreno no oponente que compra (Scrawling Crawler) é carta que fecha o jogo
 - O banco marcava "fecha o jogo" só para "cada oponente"; agora também para o oponente que fez o evento (cada compra de oponente custa 1 vida).
 - Banco de 30 (n=100): Ms. Bumbleflower −6 → −3; nenhum outro deck mudou. Caso novo no analise.test (o Crawler não sai).
