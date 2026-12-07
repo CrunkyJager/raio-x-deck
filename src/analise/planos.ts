@@ -2,8 +2,12 @@
 // como é detectado pelo comandante, o que quer (vai para o quadro "O plano de…"), faixas que muda e a frase do quadro.
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
-import type { Analise } from './tipos';
-import { rolesOf, isLand, subtypes, isTutor } from './cartas';
+import type { Analise, Carta, Dic } from './tipos';
+import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
+import { perfilBanco } from './banco';
+import { est } from './estado';
+// efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
+import { OVERRUN, HINO } from './efeitos';
 /** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
  *  letras pegavam outras palavras: "Art" de Artificer batia com "artifact" (Breya virava deck de tribo de Artificer) */
 export function triboRx(t: string) {
@@ -27,6 +31,28 @@ export interface ContextoPlano {
 
 export interface Faixa { lo: number; hi: number; why: string }
 
+/** o que o peso de uma carta no plano lê (valorPlano em efeitos.ts monta isto) */
+export interface ContextoPeso {
+  A: Analise;
+  c: Carta;
+  /** o plano do deck (planoDe): nome, mv, tribo… */
+  P: Dic;
+  /** planos ligados no deck */
+  ativos: Set<string>;
+  /** efeitos(c): anexo, ímpeto, combate extra, redutor… */
+  e: Dic;
+  /** funções da carta (rolesOf) */
+  rl: Set<string>;
+  /** texto Oracle da 1ª face sem o lembrete */
+  o: string;
+  /** tipo da 1ª face */
+  t: string;
+  /** o par de combo que a carta fecha no deck (só calcula se pedir) */
+  par: () => string | null;
+  /** soma v ao peso da carta e, se houver, a razão que aparece na tela */
+  soma(v: number, why?: string): void;
+}
+
 export interface Plano {
   k: string;
   n: string;
@@ -41,6 +67,12 @@ export interface Plano {
   faixas?: (nome: string) => Record<string, Faixa>;
   /** frase do quadro; o primeiro plano ativo com frase (na ordem de FRASE) é o que aparece */
   frase?: (nome: string) => string;
+  /** o que o plano quer, com peso: quanto cada carta vale para ele (vai para valorPlano e daí para as trocas) */
+  pesa?: (ctx: ContextoPeso) => void;
+  /** o deck quer atacar cedo: carta de 5+ manas pesa contra (salvo se outro plano ligado aceitaCaro) */
+  ataca?: boolean;
+  /** o plano aceita carta cara (goad joga devagar; stompy e trapaça querem a criatura enorme) */
+  aceitaCaro?: boolean;
 }
 
 const ATAQUE_RX = /Whenever [^.\n]{0,60}\b(attacks|deals combat damage)|attacking creature/i;
@@ -55,12 +87,24 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => GOAD_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && GOAD_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
     frase: nome => `${nome} vence fazendo os oponentes se atacarem enquanto você fica protegido`,
+    aceitaCaro: true,
+    pesa: ({ c, P, soma }) => { if (/\bgoad|attacks? each combat if able|can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o)) soma(1.5, /\bgoad|each combat if able/i.test(c.o) ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); },
   },
   {
     k: 'ataque', n: 'Aggro', sinonimos: ['ataque', 'aggro', 'combate'], edh: 'aggro', tipo: 'plano',
     detecta: ({ o }) => ATAQUE_RX.test(o),
     quer: () => ['ímpeto (atacar no turno em que entra)'],
     frase: nome => `${nome} vence atacando`,
+    ataca: true,
+    // ímpeto só antecipa o comandante se a fonte já está na mesa antes dele: planeswalker (habilidade de lealdade,
+    // um turno por vez) ou carta mais cara que o comandante chegam depois e valem pouco por isso
+    pesa: ({ c, e, P, soma }) => {
+      if (e.haste) {
+        if (/Planeswalker/.test(c.t.split(' // ')[0]) || c.v > P.mv) soma(1, `dá ímpeto, mas ${/Planeswalker/.test(c.t) ? 'pela lealdade, com o planeswalker já na mesa' : `custa ${c.v}: chega depois de ${P.nome}`}`);
+        else soma(3, `dá ímpeto: ${P.nome} ataca no turno em que entra, sem esperar uma rodada`);
+      }
+      if (e.extra) soma(3, `combate extra: ${P.nome} ataca de novo (e o gatilho de ataque dispara de novo)`);
+    },
   },
   {
     // T27 parte 2 (planos.md #2): muitas criaturas/fichas + hino/finalizador. Sinal: >= 15 geradores de ficha (função
@@ -75,6 +119,13 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['geradores de fichas que repetem (todo turno ou a cada gatilho)', 'hinos que dão força a todas as suas criaturas', 'um finalizador em massa (Overrun, Craterhoof) para fechar o jogo de uma vez'],
     frase: nome => `${nome} vence enchendo a mesa de criaturas e fechando com um finalizador em massa`,
+    ataca: true,
+    pesa: ({ c, rl, o, soma }) => {   // gerador de ficha que repete, hino e finalizador em massa
+      const pb = est.semBanco ? null : perfilBanco(c.name);
+      if (rl.has('tokens')) { const rep = pb ? pb.rep.has('tokens') : /Whenever|At the beginning|\{T\}[^:\n]*:[^\n]*create/i.test(o); soma(rep ? 1.5 : 0.5, rep ? 'gera fichas de novo a cada turno ou gatilho: enche a mesa para o plano' : undefined); }
+      if (OVERRUN.test(o)) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
+      else if (HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
+    },
   },
   {
     // T27 parte 2 (planos.md #4): poucas criaturas enormes com atropelar. Sinal: >= 12 criaturas no deck (fora o
@@ -89,6 +140,14 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['ramp barato para chegar cedo às criaturas enormes', 'atropelar (para o dano passar pelos bloqueadores)', 'proteção para a criatura grande que está na mesa'],
     frase: nome => `${nome} vence com poucas criaturas enormes que atropelam`,
+    ataca: true,
+    aceitaCaro: true,
+    pesa: ({ c, e, rl, o, t, soma }) => {   // atropelar, criatura enorme que atropela e proteção
+      const cri = /Creature/.test(t), f = parseInt(String(c.p || ''), 10);
+      if (/(creatures|other creatures) you control (have|gain|get [^.]*and gain) trample|(target|each) creature[^.]* gains? trample/i.test(o)) soma(1.5, 'dá atropelar: o dano das criaturas grandes passa pelos bloqueadores');
+      else if (cri && f >= 5 && /Trample/.test(o)) soma(1, `força ${f} com atropelar: é a peça que o plano quer`);
+      if (rl.has('protect') && !e.anexo) soma(1, 'protege a criatura grande, que custou caro para entrar');
+    },
   },
   {
     // T27 parte 2 (planos.md #5): 10 marcadores de veneno. Sinal: o comandante tem infect/toxic/veneno, ou >= 8 cartas
@@ -97,6 +156,11 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => VENENO_RX.test(o) || A.uniq.filter(c => VENENO_RX.test(c.o || '')).length >= 8,
     quer: () => ['criaturas com infect ou toxic, de preferência com evasão', 'proliferar (cada um põe mais veneno em todos de uma vez)', 'bônus de força barato para a criatura com infect'],
     frase: nome => `${nome} vence dando 10 marcadores de veneno`,
+    ataca: true,
+    pesa: ({ o, soma }) => {   // infect/toxic (mais com evasão) e proliferar
+      if (/\bproliferate\b/i.test(o)) soma(1.5, 'prolifera: põe mais um veneno em cada oponente envenenado');
+      if (VENENO_RX.test(o)) { const ev = /Flying|Trample|Menace|can't be blocked|Shadow|Fear|Intimidate/i.test(o); soma(ev ? 2 : 1.5, `dá veneno${ev ? ' e passa pelos bloqueadores' : ''}: conta para os 10 do plano`); }
+    },
   },
   {
     // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
@@ -104,6 +168,12 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
     quer: () => ['cartas de combate extra', 'desvirar as criaturas (para atacar de novo)', 'ímpeto'],
     frase: nome => `${nome} vence atacando várias vezes no mesmo turno`,
+    ataca: true,
+    pesa: ({ e, o, ativos, soma }) => {   // com 'ataque' o combate extra já vale 3 (no plano ataque)
+      const desvira = /untap all (creatures|attacking creatures|other creatures) you control/i.test(o);
+      if (!ativos.has('ataque') && e.extra) soma(2.5, 'combate extra: o plano ataca de novo no mesmo turno');
+      else if (desvira && (!ativos.has('ataque') || !e.extra)) soma(1, 'desvira as criaturas: atacam de novo no combate extra');
+    },
   },
   {
     // T27 parte 2 (planos.md #7): devolver as coisas deles e bater com criatura barata/evasiva. Sinal: ninjutsu no
@@ -115,6 +185,13 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['devoluções baratas (1–2 manas) para tirar bloqueador ou atrasar o oponente', 'criaturas baratas com evasão', 'ninjutsu (trocar a criatura que passou por uma melhor)'],
     frase: nome => `${nome} vence atrasando os oponentes e batendo com criaturas baratas e evasivas`,
+    ataca: true,
+    pesa: ({ c, o, t, soma }) => {   // devolução barata, ninjutsu e criatura barata evasiva
+      const cri = /Creature/.test(t);
+      if (BOUNCE_RX.test(o) && c.v <= 2) soma(1.5, `devolve por ${c.v}: tira o bloqueador ou atrasa o oponente uma rodada`);
+      if (/Ninjutsu/i.test(o)) soma(1.5, 'ninjutsu: troca a criatura que passou por esta, sem dar tempo de resposta');
+      else if (cri && c.v <= 2 && EVASAO_RX.test(o)) soma(1, `criatura de ${c.v} com evasão: passa cedo e abre caminho para o ninjutsu`);
+    },
   },
   {
     // T27 parte 2 (planos.md #8): pôr coisa enorme em jogo sem pagar. Sinal: o comandante põe da mão no campo
@@ -123,6 +200,12 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => TRAPACA_RX.test(o.replace(/\bCascade\b|\bDiscover \d/gi, '')) || A.uniq.filter(c => !A.cmds.includes(c) && TRAPACA_RX.test(c.o || '')).length >= 4,
     quer: () => ['peças que põem a criatura da mão no campo sem pagar (Sneak Attack, Elvish Piper)', 'alvos enormes (7+ manas) que valem a trapaça', 'proteção para a peça de trapaça'],
     frase: nome => `${nome} vence pondo criaturas enormes em jogo sem pagar o custo`,
+    ataca: true,
+    aceitaCaro: true,
+    pesa: ({ c, o, t, soma }) => {   // a peça de trapaça e o alvo enorme (sem punir custo alto: aceitaCaro)
+      if (TRAPACA_RX.test(o)) soma(2, 'põe coisa grande em jogo sem pagar: é a peça do plano');
+      else if (/Creature/.test(t) && c.v >= 7) soma(1, `criatura de ${c.v}: o alvo que vale a trapaça`);
+    },
   },
   {
     // T27 parte 2 (planos.md #9): sacrificar e drenar 1 de cada vez. Sinal: o comandante tem gatilho de morte ou é
@@ -135,6 +218,12 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['saídas de sacrifício grátis (sacrificar sem pagar mana)', 'gatilhos de morte que drenam ou compram', 'fonte de corpos (fichas, criaturas que voltam)'],
     frase: nome => `${nome} vence sacrificando criaturas e drenando os oponentes aos poucos`,
+    ataca: true,
+    pesa: ({ c, rl, o, soma }) => {   // saída grátis, gatilho de morte e fonte de corpos
+      if (SAIDA_RX.test(o)) { const gratis = !/(^|\n)[^\n:]*\{[0-9WUBRGCX]\}[^\n:]*Sacrifice/i.test(o); soma(gratis ? 2 : 1, `saída de sacrifício${gratis ? ' grátis' : ''}: transforma corpo em valor na hora certa`); }
+      if (MORTE_RX.test(o)) soma(2, 'gatilho de morte: cada criatura sacrificada drena ou compra');
+      else if (rl.has('tokens') && c.v <= 3) soma(0.5, 'fonte barata de corpos para sacrificar');
+    },
   },
   {
     // T27 parte 2 (planos.md #10): tirar vida de todos sem combate. Sinal: o comandante drena/causa dano a cada
@@ -148,6 +237,10 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['gatilhos que drenam ou causam dano a cada oponente (todo turno ou a cada ação)', 'multiplicadores (dobrar dano ou gatilho)', 'defesa: o deck ganha devagar e vira alvo'],
     frase: nome => `${nome} vence tirando vida de todos os oponentes sem precisar atacar`,
+    pesa: ({ rl, o, soma }) => {   // o gatilho repetido; o que só drena uma vez vale pouco
+      if (DRENO_RX.test(o)) { const rep = /Whenever|At the beginning/i.test(o); soma(rep ? 2 : 0.5, rep ? 'drena todos os oponentes de novo a cada gatilho: é o motor do plano' : undefined); }
+      else if (rl.has('amplify')) soma(1, 'multiplica gatilho ou dano: cada dreno vale mais');
+    },
   },
   {
     // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
@@ -160,6 +253,10 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['pagamentos que transformam vida ganha em perda do oponente ou em força', 'fontes de ganho de vida que repetem (cada criatura que entra, cada ataque)', 'vínculo com a vida (lifelink) barato'],
     frase: nome => `${nome} vence transformando cada vida ganha em dano nos oponentes`,
+    pesa: ({ o, soma }) => {   // pagamento de vida ganha 2, fonte repetida 1
+      if (VIDA_PAGA_RX.test(o)) soma(2, 'transforma a vida ganha em perda dos oponentes ou em força: é o pagamento do plano');
+      else if (VIDA_FONTE_RX.test(o)) soma(1, 'ganha vida de novo a cada gatilho: alimenta os pagamentos');
+    },
   },
   {
     // T27 parte 2 (planos.md #12): cada terreno gera valor/dano/fichas. Sinal: landfall no comandante, ou >= 8 cartas.
@@ -167,6 +264,11 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => LANDFALL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && LANDFALL_RX.test(c.o || '')).length >= 8,
     quer: () => ['jogar terreno extra por turno', 'buscar terreno direto para o campo (fetch, ramp de terreno)', 'cartas com landfall que dão valor, dano ou fichas'],
     frase: nome => `${nome} vence ganhando valor a cada terreno que entra`,
+    pesa: ({ o, soma }) => {   // terreno extra, terreno direto no campo e a carta com landfall
+      if (/play an additional land|play (two|three|any number of) additional lands|You may play lands from your graveyard/i.test(o)) soma(1.5, 'terreno extra por turno: dispara o landfall de novo');
+      else if (/search your library for [^.]*lands?[^.]* (put (it|them) onto|onto) the battlefield|put (a|up to \w+) land cards? from your hand onto the battlefield/i.test(o)) soma(1, 'põe terreno no campo: ramp que também dispara o landfall');
+      if (LANDFALL_RX.test(o)) soma(1.5, 'landfall: cada terreno vira valor');
+    },
   },
   {
     // T27 parte 2 (planos.md #13): reusar terrenos do cemitério. Sinal: comandante joga/devolve terreno do cemitério,
@@ -175,6 +277,10 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => TERRCEMIT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TERRCEMIT_RX.test(c.o || '')).length >= 3,
     quer: () => ['jogar terreno do cemitério (Crucible, Ramunap)', 'sacrificar terreno com valor (fetch, terreno que se sacrifica)', 'terreno extra por turno'],
     frase: nome => `${nome} vence reusando os terrenos do cemitério`,
+    pesa: ({ c, o, soma }) => {   // peça de reuso 2; terreno que se sacrifica com valor 1
+      if (TERRCEMIT_RX.test(o)) soma(2, 'joga ou devolve terreno do cemitério: é o motor do plano');
+      else if (/Sacrifice (this land|~|it)[^:\n]*: [^\n]*(Search|draw|deals|create)/i.test(o) || (isLand(c) && /Sacrifice/.test(o))) soma(1, 'terreno que se sacrifica com valor: volta pelo cemitério');
+    },
   },
   {
     // T27 parte 2 (planos.md #14): repetir "quando entra". Sinal: o comandante faz blink (exila e devolve) ou dobra
@@ -183,6 +289,10 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => BLINK_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && BLINK_RX.test(c.o || '')).length >= 8,
     quer: () => ['blink barato (exilar e devolver na hora)', 'criaturas com gatilho forte ao entrar', 'dobrar gatilho de entrar (Panharmonicon)'],
     frase: nome => `${nome} vence repetindo os gatilhos de entrar no campo`,
+    pesa: ({ c, o, t, soma }) => {   // blink barato 2 (caro 1); criatura com gatilho de entrar que vale repetir 1
+      if (BLINK_RX.test(o)) soma(c.v <= 3 ? 2 : 1, `blink${c.v <= 3 ? ' barato' : ''}: repete o gatilho de entrar`);
+      else if (/Creature/.test(t) && /When (this creature|~|[A-Z][^.]{0,40}) enters[^.]*(draw|create|destroy|exile|return|search|gain control|deals)/i.test(o)) soma(1, 'gatilho forte ao entrar: vale repetir com blink');
+    },
   },
   {
     // T27 parte 2 (planos.md #15): comprar/gerar a cada encantamento ou artefato. Sinal: o comandante é motor por
@@ -191,6 +301,10 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
     quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
     frase: nome => `${nome} vence ganhando cartas e valor a cada encantamento ou artefato`,
+    pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; encantamento/artefato de até 2 manas 0,5
+      if (MOTOR_TIPO_RX.test(o)) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
+      else if (/Enchantment|Artifact/.test(t) && !isLand(c) && c.v <= 2) soma(0.5, `${/Enchantment/.test(t) ? 'encantamento' : 'artefato'} de ${c.v}: dispara o motor barato`);
+    },
   },
   {
     // T27 parte 2 (planos.md #16): gatilhos de instantânea/feitiço. Sinal: o comandante tem gatilho de mágica
@@ -202,6 +316,12 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['instantâneas e feitiços baratos', 'redutores de custo', 'cópia de mágica'],
     frase: nome => `${nome} vence com gatilhos a cada instantânea ou feitiço`,
+    pesa: ({ c, o, t, soma }) => {   // motor de mágica 2, redutor 1,5, cópia 1, mágica de até 2 manas 0,5
+      if (MAGICA_RX.test(o)) soma(2, 'gatilho a cada mágica: é o motor do plano');
+      else if (REDUTOR_MAGICA_RX.test(o)) soma(1.5, 'barateia as mágicas: mais gatilhos por turno');
+      else if (/copy (target|that) (instant|sorcery|spell)/i.test(o)) soma(1, 'copia mágica: dispara o gatilho de novo');
+      else if (/Instant|Sorcery/.test(t) && c.v <= 2) soma(0.5, `mágica de ${c.v}: dispara o motor barato`);
+    },
   },
   {
     // T27 parte 2 (planos.md #17): um turno com muitas mágicas. Sinal: o comandante conta mágicas do turno/tem Storm,
@@ -214,6 +334,12 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['rituais', 'redutores de custo', 'recursão de mágica', 'finalizador de Storm'],
     frase: nome => `${nome} vence num turno explosivo com muitas mágicas`,
+    pesa: ({ o, t, ativos, soma }) => {   // finalizador 2, ritual 1,5, redutor 1,5 (se o Spellslinger já não contou), recursão de mágica 1
+      if (STORM_RX.test(o)) soma(2, 'cresce com as mágicas do turno: fecha o turno explosivo');
+      else if (/Instant|Sorcery/.test(t) && RITUAL_RX.test(o)) soma(1.5, 'ritual: mana a mais para o turno explosivo');
+      else if (!ativos.has('spells') && REDUTOR_MAGICA_RX.test(o)) soma(1.5, 'barateia as mágicas: mais mágicas no mesmo turno');
+      else if (/return (target|up to \w+ target) (instant|sorcery|instant or sorcery|instant and\/or sorcery) cards?|(cast|play) (instant and sorcery|instant or sorcery) (spells|cards) from your graveyard/i.test(o)) soma(1, 'recompra mágica: o turno explosivo vai mais longe');
+    },
   },
   {
     // T27 parte 2 (planos.md #18): encadear turnos extras. Sinal: o comandante dá turno extra ou o deck tem >= 4.
@@ -221,6 +347,11 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => TURNO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TURNO_RX.test(c.o || '')).length >= 4,
     quer: () => ['turnos extras', 'recursão de mágica', 'cópia de mágica'],
     frase: nome => `${nome} vence encadeando turnos extras`,
+    pesa: ({ o, ativos, soma }) => {   // turno extra 2, recursão de mágica 1, cópia de mágica 1
+      if (TURNO_RX.test(o)) soma(2, 'turno extra: é o plano');
+      else if (/return (target|up to \w+ target) (instant|sorcery|instant or sorcery|instant and\/or sorcery) cards?|(cast|play) (instant and sorcery|instant or sorcery|sorcery) (spells|cards) from your graveyard/i.test(o)) soma(1, 'recompra o turno extra');
+      else if (!ativos.has('spells') && /copy (target|that) (instant|sorcery|spell)/i.test(o)) soma(1, 'copia o turno extra');
+    },
   },
   {
     // T27 parte 2 (planos.md #19): rampar muito e ganhar com uma mágica X enorme. Sinal: o comandante dobra mana/
@@ -232,6 +363,11 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['mágicas X que causam dano ou drenam', 'ramp grande', 'dobradores de mana'],
     frase: nome => `${nome} vence rampando muito e soltando uma mágica X enorme`,
+    pesa: ({ c, o, soma }) => {   // mágica X de dano/dreno 2, dobrador de mana 1,5, ramp grande (2+ manas de uma vez) 1
+      if (XDANO_RX.test(o) && /\{X\}/.test(c.m || '')) soma(2, 'mágica X que mata: é o finalizador');
+      else if (DOBRA_RX.test(o)) soma(1.5, 'dobra a mana: a mágica X fica enorme');
+      else if (/Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|X) mana|search[^.]*for (two|up to two) basic land/i.test(o) && !isLand(c)) soma(1, 'ramp grande: mais X');
+    },
   },
   {
     // T27 parte 2 (planos.md #20): pôr coisa grande no cemitério e trazer de volta. Sinal: o comandante reanima,
@@ -244,6 +380,11 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['reanimação barata', 'enchedores de cemitério (descarte, moer)', 'alvos grandes'],
     frase: nome => `${nome} vence trazendo criaturas grandes de volta do cemitério`,
+    pesa: ({ c, o, t, soma }) => {   // reanimação 2 (+0,5 se custa até 2), enchedor 1, alvo grande (criatura 7+) 1
+      if (REANIMA_RX.test(o)) soma(c.v <= 2 ? 2.5 : 2, c.v <= 2 ? 'reanimação barata: é o plano' : 'reanimação: é o plano');
+      else if (ENCHE_RX.test(o)) soma(1, 'põe cartas no cemitério para reanimar');
+      else if (/Creature/.test(t) && c.v >= 7) soma(1, 'alvo grande para reanimar');
+    },
   },
   {
     // T27 parte 2 (planos.md #21): jogar a partir do cemitério. Sinal: o comandante lê o cemitério/joga de lá,
@@ -256,6 +397,10 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
     frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
+    pesa: ({ c, o, ativos, soma }) => {   // moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5
+      if (!ativos.has('reanimar') && ENCHE_RX.test(o)) soma(1.5, 'enche o cemitério: combustível do plano');
+      else if (CEMIT_RX.test(c.o || '')) soma(1.5, 'joga do cemitério: valor de novo');
+    },
   },
   {
     // T27 parte 2 (planos.md #22): esvaziar o grimório dos oponentes. Sinal: o comandante moe oponente, ou o deck tem >= 8 moedores.
@@ -263,6 +408,10 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => MILL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MILL_RX.test(c.o || '')).length >= 8,
     quer: () => ['moedores em massa', 'multiplicadores de mill', 'defesa até o fim'],
     frase: nome => `${nome} vence esvaziando o grimório dos oponentes`,
+    pesa: ({ o, soma }) => {   // multiplicador 2, moedor 1,5 (em massa/repetido +0,5)
+      if (/If an opponent would mill|mills? (twice that many|an additional)|mill that many cards plus|mills cards equal to the number of cards put into (their|that player.s) graveyard/i.test(o)) soma(2, 'multiplica o mill: acelera o plano');
+      else if (MILL_RX.test(o)) soma(/each opponent|Whenever|At the beginning/i.test(o) ? 2 : 1.5, 'moe o grimório dos oponentes');
+    },
   },
   {
     // T27 parte 2 (planos.md #23): responder a tudo e ganhar tarde. Sinal: >= 15 respostas (contramágica, remoção,
@@ -275,6 +424,12 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['respostas baratas (contramágica, remoção instantânea)', 'compra de cartas', '1 a 3 finalizadores'],
     frase: nome => `${nome} vence respondendo a tudo e ganhando no fim do jogo`,
+    pesa: ({ c, rl, soma }) => {   // resposta instantânea de até 2 manas 1,5 (3+ manas 0,5); compra 1
+      const inst = /Instant/.test(c.t) || /\bFlash\b/.test(c.o || ''), resp = rl.has('counter') || (rl.has('removal') && inst);
+      if (resp && c.v <= 2) soma(1.5, 'resposta barata: segura a mesa e sobra mana');
+      else if (resp) soma(0.5, 'resposta no turno do oponente');
+      else if (rl.has('draw')) soma(1, 'compra: munição para responder');
+    },
   },
   {
     // T27 parte 2 (planos.md #24): limpar a mesa sempre e sobreviver melhor que todos. Sinal: >= 5 limpa-mesas
@@ -288,6 +443,11 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['limpa-mesas', 'proteção própria (indestrutível, fase)', 'recursão e motores que não são criatura'],
     frase: nome => `${nome} vence limpando a mesa e sobrevivendo melhor que todos`,
+    pesa: ({ c, rl, o, t, soma }) => {   // limpa-mesa 2, proteção própria/indestrutível em massa 1, motor que não é criatura 0,5
+      if (rl.has('wipe')) soma(2, 'limpa-mesa: é o plano');
+      else if (/(creatures|permanents) you control (gain|have) indestructible|phase out/i.test(o) || (rl.has('protect') && !/Creature/.test(t))) soma(1, 'protege o que é seu do limpa-mesa');
+      else if (!/Creature/.test(t) && !isLand(c) && (rl.has('draw') || rl.has('tokens') || rl.has('recursion'))) soma(0.5, 'motor que sobrevive ao limpa-mesa');
+    },
   },
   {
     // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 7 peças de trava/imposto (STAX_RX; a função
@@ -299,6 +459,9 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['travas assimétricas', 'peças de stax baratas', 'motor que não sofre a própria trava'],
     frase: nome => `${nome} vence travando a mesa para os oponentes não jogarem`,
+    pesa: ({ c, o, soma }) => {   // trava assimétrica 2 (simétrica 1), +0,5 se custa até 2
+      if (STAX_RX.test(o)) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); soma((asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0), asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
+    },
   },
   {
     // T27 parte 2 (planos.md #26): deixar os oponentes sem mana. Sinal: >= 4 cartas de destruição de terreno
@@ -310,6 +473,10 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['destruição de terreno', 'mana de artefato que sobrevive', 'recuperação de terrenos'],
     frase: nome => `${nome} vence deixando os oponentes sem mana`,
+    pesa: ({ rl, o, t, soma }) => {   // destruição de terreno 2 (em massa 2,5), mana de artefato 1
+      if (LD_RX.test(o)) { const massa = /all (lands|permanents)|each player sacrifices/i.test(o); soma(massa ? 2.5 : 2, massa ? 'destrói os terrenos de todos: é o plano' : 'destrói terreno'); }
+      else if (/Artifact/.test(t) && rl.has('ramp')) soma(1, 'mana de artefato: sobrevive à destruição de terrenos');
+    },
   },
   {
     // T27 parte 2 (planos.md #27): ganhar com as cartas dos oponentes. Sinal: o comandante rouba/joga o que é deles,
@@ -318,6 +485,11 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => ROUBO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ROUBO_RX.test(c.o || '')).length >= 6,
     quer: () => ['roubo e cópia do que é deles', 'sacrificar o que roubou', 'mana de qualquer cor'],
     frase: nome => `${nome} vence jogando com as cartas dos oponentes`,
+    pesa: ({ c, o, soma }) => {   // roubo 2, sacrificar o roubado 1, mana de qualquer cor 0,5
+      if (ROUBO_RX.test(o)) soma(2, 'rouba ou joga a carta do oponente: é o plano');
+      else if (/^Sacrifice (a|another) (creature|permanent|artifact)[^:]*:/im.test(o)) soma(1, 'sacrifica o que roubou antes de devolver');
+      else if (/mana of any (type|color)|Add one mana of any color/i.test(o) && !isLand(c)) soma(0.5, 'mana de qualquer cor: conjura o que roubou');
+    },
   },
   {
     // T27 parte 2 (planos.md #28): castigar quem compra/descarta. Sinal: o comandante pune compra/descarte e o deck
@@ -330,6 +502,11 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['wheels (todos descartam e compram)', 'punição por compra ou descarte', 'descarte forçado'],
     frase: nome => `${nome} vence castigando cada carta que os oponentes compram ou descartam`,
+    pesa: ({ o, soma }) => {   // punição 2, wheel 2, descarte forçado do oponente 0,5
+      if (PUNE_RX.test(o)) soma(2, 'pune cada carta comprada ou descartada: é o motor');
+      else if (WHEEL_RX.test(o)) soma(2, 'wheel: todos compram e o motor dispara');
+      else if (/(each opponent|target opponent|each player) discards/i.test(o)) soma(0.5, 'faz o oponente descartar');
+    },
   },
   {
     // T27 parte 2 (planos.md #30): não ser atacado e ganhar devagar. Sinal: >= 4 impostos de ataque/névoas.
@@ -337,6 +514,7 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => FORT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && FORT_RX.test(c.o || '')).length >= 4,
     quer: () => ['imposto de ataque', 'encantamentos defensivos', 'finalizador que não ataca'],
     frase: nome => `${nome} vence sem ser atacado, devagar`,
+    pesa: ({ o, soma }) => { if (FORT_RX.test(o)) soma(2, 'ninguém ataca você: é o plano'); },
   },
   {
     // T27 parte 2 (planos.md #31): ajudar todos e ganhar com o que sobra. Sinal: o comandante é simétrico ("each player draws/adds")
@@ -345,6 +523,7 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
     frase: nome => `${nome} vence ajudando a mesa toda e aproveitando melhor que todos`,
+    pesa: ({ o, soma }) => { if (HUG_RX.test(o)) soma(1.5, 'ajuda a mesa toda: é o plano'); },
   },
   {
     // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
@@ -353,6 +532,7 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => CAOS_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && CAOS_RX.test(c.o || '')).length >= 6,
     quer: () => ['caos que você aproveita', 'proteção', 'compra para se recuperar'],
     frase: nome => `${nome} vence bagunçando a mesa e aproveitando o caos melhor que todos`,
+    pesa: ({ o, soma }) => { if (CAOS_RX.test(o)) soma(1.5, 'bagunça a mesa: é o plano'); },
   },
   {
     // T27 parte 2 (planos.md #33): vários planeswalkers e o ultimate. Sinal: o comandante fala de planeswalkers/lealdade
@@ -361,6 +541,10 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => PW_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && /Planeswalker/.test(c.t)).length >= 10,
     quer: () => ['planeswalkers', 'proliferar e cartas que dão lealdade', 'proteção para os planeswalkers'],
     frase: nome => `${nome} vence com vários planeswalkers chegando ao ultimate`,
+    pesa: ({ c, o, soma }) => {   // planeswalker 1,5; proliferar/lealdade 1
+      if (/Planeswalker/.test(c.t)) soma(1.5, 'planeswalker: é o plano');
+      else if (PW_RX.test(o)) soma(1, 'acelera os planeswalkers');
+    },
   },
   {
     // T27 parte 2 (planos.md #34): 2–3 cartas que juntas geram infinito e ganham. Sinal (dado por nome, COMBOS): o deck
@@ -369,6 +553,11 @@ export const PLANOS: Plano[] = [
     detecta: ({ A }) => { const n = combosDoDeck([...A.uniq, ...A.cmds].map(c => c.name)).length; return n >= 2 || (n >= 1 && A.uniq.filter(c => isTutor(c)).length >= 3); },
     quer: () => ['as peças do combo', 'tutores para achar a peça que falta', 'proteção do combo (anulação, resistência)'],
     frase: nome => `${nome} vence montando um combo infinito`,
+    pesa: ({ c, par, soma }) => {   // peça de combo fechado 2; tutor 1
+      const outro = par();
+      if (outro) soma(2, `fecha o combo com ${outro}: é o plano`);
+      else if (isTutor(c)) soma(1, 'tutor: acha a peça do combo');
+    },
   },
   {
     // T27 parte 2 (planos.md #35): carta que diz "você ganha o jogo" (Thassa's Oracle, Approach, Coalition Victory).
@@ -377,6 +566,7 @@ export const PLANOS: Plano[] = [
     detecta: ({ A, o }) => ALTWIN_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ALTWIN_RX.test(c.o || '')).length >= 2,
     quer: () => ['as cartas de vitória', 'o que leva à condição (encher, contar, buscar)', 'proteção da carta de vitória'],
     frase: nome => `${nome} vence cumprindo a condição de vitória alternativa`,
+    pesa: ({ o, soma }) => { if (ALTWIN_RX.test(o)) soma(2.5, 'ganha o jogo sozinha: é o plano'); },
   },
   {
     // T27 parte 2 (planos.md #36): buscar a peça certa para cada situação. Sinal: o comandante é tutor (busca carta que
@@ -385,11 +575,19 @@ export const PLANOS: Plano[] = [
     detecta: ({ A }) => A.cmds.some(c => isTutor(c)) || A.uniq.filter(c => !A.cmds.includes(c) && TOOLBOX_RX.test(c.o || '')).length >= 3,
     quer: () => ['tutores repetíveis', 'peças de 1 cópia para cada resposta', 'proteção para o tutor'],
     frase: nome => `${nome} vence buscando a peça certa para cada situação`,
+    pesa: ({ c, o, soma }) => {   // tutor repetível 2; tutor 1
+      if (TOOLBOX_RX.test(o)) soma(2, 'busca a peça certa todo turno: é o plano');
+      else if (isTutor(c)) soma(1, 'tutor: acha a peça certa');
+    },
   },
   {
     k: 'tribo', n: 'Tribo', sinonimos: ['tribo', 'tribal'], edh: null, tipo: 'tema',
     detecta: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
+    pesa: ({ c, P, soma }) => {
+      if (subtypes(c).includes(P.tribo)) soma(1, `é ${P.tribo}: conta para ${P.nome}`);
+      else if (!est.semBanco && perfilBanco(c.name)?.triboQualquer) soma(1, `cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`);   // T60
+    },
   },
   {
     k: 'voltron', n: 'Voltron', sinonimos: ['voltron', 'auras e equipamentos'], edh: 'voltron', tipo: 'plano',
@@ -400,11 +598,24 @@ export const PLANOS: Plano[] = [
       removal: { lo: 5, hi: 10, why: 'Deck que vence atacando com o comandante usa um pouco menos de remoção e mais proteção; prefira as baratas e instantâneas.' },
     }),
     frase: nome => `${nome} vence atacando e carregando auras e equipamentos`,
+    ataca: true,
+    pesa: ({ c, e, rl, P, soma }) => {   // auras/equipamentos pelo retorno por mana; redutor, motor e proteção do comandante
+      if (e.anexo) {
+        const custo = c.v + (e.equip ? e.eq * 0.7 : 0);
+        const imp = e.boost * 0.6 + e.kv + (e.draw ? 1 : 0) + (e.volta ? 1 : 0);
+        const x = Math.max(-2, Math.min(3.5, imp - 0.8 * custo + 1));
+        soma(x, x >= 1 && e.diz.length ? `${listPt(e.diz)} por ${fmt(custo)} de mana${e.equip ? ' (contando o equipar)' : ''}: bom retorno para ${P.nome}` : x < 0 ? `custa ${fmt(custo)} de mana${e.equip ? ' com o equipar' : ''} e dá pouco a ${P.nome}` : undefined);
+      }
+      if (e.reduz) soma(2.5, `barateia auras/equipamentos: ${P.nome} fica armado mais cedo`);
+      if (e.engine) soma(2.5, 'compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas');
+      if (rl.has('protect') && !e.anexo) soma(1.5, `protege ${P.nome}, que carrega o deck`);
+    },
   },
 ];
 
 /** ordem de preferência da frase do quadro */
 export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'toolbox', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
+export const REDUTOR_MAGICA_RX = /(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i;
 export const COMBATE_RX = /additional combat phase|extra combat/i;
 export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
 export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
