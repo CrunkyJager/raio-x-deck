@@ -10563,6 +10563,27 @@ caso('106.12', "lote 41 (modelos): Mana Flare — o terreno de QUALQUER jogador 
   M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0);
   igual([e.jogs[1].reserva.G, e.jogs[0].reserva.R, e.jogs[0].reserva.G], [2, 2, 0], 'cada um recebe a sua dobrada');
 });
+caso('702.11', "lote 42 (modelos): Paradise Druid — resguardo só desvirada (o oponente não mira; virada, mira)", () => {
+  const e = cena({ campo: [[0, 'Paradise Druid']] }); e.pend = [];
+  const d = e.objs[e.campo.find(id => e.objs[id].n === 'Paradise Druid')!];
+  igual([M.alcancavel(e, d, 1), M.alcancavel(e, d, 0)], [false, true], 'desvirada: só o dono mira');
+  d.virada = true;
+  igual(M.alcancavel(e, d, 1), true, 'virada: o oponente mira');
+});
+caso('121.2', "lote 42 (modelos): Mischievous Mystic — a 2ª compra do turno faz uma Faerie 1/1 voadora (a 1ª e a 3ª não)", () => {
+  const e = cena({ campo: [[0, 'Mischievous Mystic']], passo: 'manutencao' }); e.pend = [];
+  for (let i = 0; i < 3; i++) { M.comprar(e, 0, 1); M.avancar(e); resolveCom(e); }
+  const fadas = e.campo.filter(id => e.objs[id].ficha && e.objs[id].n !== 'Mischievous Mystic');
+  igual(fadas.length, 1, 'uma Faerie');
+  ok(M.temKw(e, e.objs[fadas[0]], 'voar'), 'voa');
+});
+caso('614.1c', "lote 42 (modelos): Manglehorn — artefato do oponente entra virado; o meu, não", () => {
+  const e = cena({ campo: [[0, 'Manglehorn']], mao: [[1, 'Sol Ring'], [0, 'Mind Stone']] }); e.pend = [];
+  const sr = e.jogs[1].zonas.mao[0], ms = e.jogs[0].zonas.mao[0];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, sr, 1, {}, ask)); M.aplicarEntrada(e, M.decidirEntrada(e, ms, 0, {}, ask));
+  igual([e.objs[sr].virada, !!e.objs[ms].virada], [true, false], 'Sol Ring virado, Mind Stone não');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

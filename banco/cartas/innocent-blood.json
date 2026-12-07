@@ -1,0 +1,1 @@
+{"v":2,"n":"Innocent Blood","id":"6791ec3c-c397-4087-8c8c-84d3797df415","oracleHash":"e0d98eb7","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"sacrificar","quem":"cadaJogador","f":{"tipo":["Creature"]}}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-42.json"}}
