@@ -64,7 +64,8 @@ const manaN = (m: any) => m ? (m.g || 0) + (m.p || []).length : 0;
 const RAMP_ORDEM = ['pedra', 'dork', 'terreno', 'reduz', 'tesouro', 'ritual', 'condicional'];
 function poeRamp(P: Perfil, t: string) { if ((P as any).terreno) return; P.f.add('ramp'); if (P.ramp == null || RAMP_ORDEM.indexOf(t) < RAMP_ORDEM.indexOf(P.ramp)) P.ramp = t; }
 function poe(P: Perfil, k: string, x: Ctx) { P.f.add(k); if (x.rep) P.rep.add(k); }
-const fimSe = (P: Perfil, e: any, x: Ctx) => { if (e.quem === 'cadaOponente' && x.rep) P.fim = true; };
+// cada oponente, ou o oponente que fez o evento (Scrawling Crawler: cada compra de oponente custa 1 vida a ele) — repete com todos
+const fimSe = (P: Perfil, e: any, x: Ctx) => { if ((e.quem === 'cadaOponente' || (e.quem === 'doEvento' && (x as any).evOp)) && x.rep) P.fim = true; };
 
 function alcance(f: F | string | null): Perfil['removal']['alcance'] {
   if (f === 'qualquerAlvo') return 'criaturaMais';
@@ -288,6 +289,7 @@ function gat(P: Perfil, g: any, x: Ctx, c: CartaB) {
   const xx: Ctx = { ...x, onde: 'gat', rep: !unico, alvos: g.alvos || x.alvos, fase: g.ev === 'fase' && (g.deQuem == null || g.deQuem === 'voce' || g.deQuem === 'cadaJogador') };
   (xx as any).etb = proprio && g.ev === 'entra';
   (xx as any).todosJog = g.ev === 'fase' && g.deQuem === 'cadaJogador';
+  (xx as any).evOp = (g.jog === 'oponente' || g.quem === 'oponente' || g.deQuem === 'oponente') && !g.alvos;   // o evento é de um oponente qualquer
   fxs(P, g.fx, xx, c);
 }
 
