@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-modelos-45",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: modelos 27–36 da fila de ferramentas/modelos.mjs --popular 5000 (8 cartas)",
+ "casos": [
+  {
+   "carta": "Giver of Runes",
+   "situacao": "uso normal",
+   "espera": "proteção da cor escolhida; 'colorless' não é oferecido (simplificação)"
+  },
+  {
+   "carta": "Contagion Clasp",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Butcher of Malakir",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Goldvein Hydra",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Crystal Vein",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Corpse Knight",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ouroboroid",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Snapcaster Mage",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
