@@ -76,3 +76,10 @@ function porVmTotal(e: Estado, ask: any, j: number, cand: number[], nq: number, 
   }
   return r;
 }
+/** quantos objetos batem f, contando até o teto: no campo para nele (T23: mil Scute Swarm contando terrenos a cada gatilho) */
+M.contaAte = (e: Estado, f: any, ctx: any, teto: number) => {
+  if ((f.zona || 'campo') !== 'campo') return M.objetosQue(e, f, ctx).length;
+  let c = 0; const ff = { ...f, zona: 'campo' };
+  for (const id of e.campo) if (M.bate(e, e.objs[id], ff, ctx) && ++c >= teto) break;
+  return c;
+};

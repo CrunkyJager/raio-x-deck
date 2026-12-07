@@ -310,10 +310,11 @@ M.evento = (e, ev) => {
   if (ev.ev === 'conjura' && e.objs[ev.id]) fontes.push(e.objs[ev.id]);                 // "quando você conjura este"
   for (const o of noCemiterio(e)) fontes.push(o);                                       // gatilhos que valem no cemitério
   for (const F of fontes) {
-    const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined), dgat = M.dadoDe(e, F).gat || [], nb = dgat.length;
-    // o pendente guarda só o índice quando o gatilho é o impresso (M.gatilhoDe relê a carta); o dado mudado no campo
-    // (nível de Classe, animar, tipo dado) ou de clone (707.2: a carta impressa não tem o gatilho copiado) leva o texto
-    const mudado = !!F.clone || dgat !== ((F.ficha || M.dadoFace(M.carta(F.n), F.face ?? null)).gat || []);   // sem gat impresso (Cleric Class: só nos níveis)
+    const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined);
+    // pendente: índice se o gatilho é o impresso; dado mudado (Classe, animar, clone 707.2) leva o texto. Lido só ao disparar (T23)
+    let levaTexto: ((k: number) => boolean) | null = null;
+    const leva = (k: number) => (levaTexto = levaTexto || (() => { const dg = M.dadoDe(e, F).gat || [];   // sem gat impresso (Cleric Class: só nos níveis)
+      const mud = !!F.clone || dg !== ((F.ficha || M.dadoFace(M.carta(F.n), F.face ?? null)).gat || []); return (i: number) => i >= dg.length || mud; })())(k);
     for (let k = 0; k < gs.length; k++) {
       const g = gs[k];
       if (!M.gatOk(g)) continue;
@@ -349,7 +350,7 @@ M.evento = (e, ev) => {
           S[a] = 1;
         } }
       const vezes = 1 + extras(e, F, g, ev);
-      const dada = k >= nb || mudado ? { g } : {};                                                // habilidade dada (camadas): leva o texto
+      const dada = leva(k) ? { g } : {};   // habilidade dada (camadas): leva o texto
       const tag = g.ev === 'ataca' && ev.id === F.id && F.zona === 'campo' && M.temTipo(e, F, 'Creature') ? (e.tagG = (e.tagG || 0) + 1) : undefined;   // o atacar desta criatura dispara uma habilidade dela
       if (tag !== undefined) atacando.push({ F, tag });
       for (let v = 0; v < vezes; v++) e.pend.push({ ...(tag !== undefined ? { tag } : {}), fonte: F.id, ts: F.ts, ctrl: F.ctrl, k, acao: e.nAcao, ...dada, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined, ...(g.grupo && SAIDA.has(g.ev) && ev.snap ? { loteP: [M.poder(e, ev.snap)] } : {}), ...(g.grupo && !SAIDA.has(g.ev) && e.objs[ev.id] ? { lote: [{ id: ev.id, ts: e.objs[ev.id].ts }] } : {}), ...(ev.ev === 'moeGrupo' ? { n: ev.ids.filter((id: number) => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl) && (!g.quem || bate(e, e.objs[id], g.quem, { voce: F.ctrl, este: F.id }))).length } : {}) } });   // "that many": só as do lote que batem
