@@ -10696,6 +10696,24 @@ caso('603.2', "lote 46 (modelos): Mazirek — qualquer jogador sacrifica outra p
   igual([marc('Grizzly Bears'), marc('Mazirek, Kraul Death Priest'), marc('Hill Giant')], [1, 1, 0], 'só as minhas');
   function marc(n: string) { const o = e.campo.map(id => e.objs[id]).find(o => o.n === n)!; return o.marc['+1/+1'] || 0; }
 });
+caso('603.2', "lote 47 (modelos): Kokusho morre — cada oponente perde 5 e eu ganho o que eles perderam", () => {
+  const e = cena({ campo: [[0, 'Kokusho, the Evening Star']], passo: 'manutencao' }); e.pend = [];
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.mover(e, objN(e, 0, 'Kokusho, the Evening Star').id, 'cemiterio'); M.avancar(e); resolveCom(e);
+  igual([e.jogs[1].vida, e.jogs[0].vida], [v1 - 5, v0 + 5], 'dreno de 5');
+});
+caso('603.2', "lote 47 (modelos): Horn of Greed — quem joga terreno compra (o oponente também)", () => {
+  const e = cena({ campo: [[0, 'Horn of Greed']], mao: [[1, 'Forest']], passo: 'principal1' }); e.pend = [];
+  const m1 = e.jogs[1].zonas.mao.length, g1 = e.jogs[1].zonas.grimorio.length;
+  M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
+  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length], [m1, 1], 'o terreno saiu da mão e ele comprou 1');
+});
+caso('603.2', "lote 47 (modelos): Venser's Journal — na minha manutenção ganho 1 por carta na mão", () => {
+  const e = cena({ campo: [[0, "Venser's Journal"]], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const v0 = e.jogs[0].vida, n = e.jogs[0].zonas.mao.length;
+  M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].vida - v0, n, 'ganhou o tamanho da mão');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

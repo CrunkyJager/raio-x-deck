@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.215.0 — 07/12/2026 · lote 47 do motor + dreno que devolve vida
+- 21 cartas do SPIRITSEER (Kokusho, Thalia, Survival of the Fittest, Trinket/Tribute/Trophy Mage, Royal Assassin, Disdainful Stroke, Horn of Greed, Vile Entomber, Harvester of Souls, Disciple of the Vault…). Régua 3836/3836.
+- Conserto: "ganha vida igual à vida perdida" ganhava 0 (Gray Merchant, Exsanguinate, Crypt Ghast, Blind Obedience, Malakir Bloodwitch, Debt to the Deathless, Kokusho). Partidas: Krenko 36 → 35,5, Edgar 36 → 36,5 (ruído).
+
 ## v0.214.0 — 07/12/2026 · T23: banco de 30 sem estourar o tempo
 - Vivi, Pantlaza e Urza não eram lentos: eram bugs que derrubavam o Worker e a página esperava 50 min. Equipamento animado (Lightning Greaves) não se prende mais (301.5c) + freio de 30 equipar por carta no turno; ficha cópia mantém P/R "*" (604.3, Master of Etherium). Casos no Vitest. Achado do BONESINGER.
 - Nas 200 partidas: Pantlaza 108 s, Vivi 116 s, Urza 120 s. Omnath 200: tempo igual, resultado idêntico (ferramentas/trocas-hash.mjs).

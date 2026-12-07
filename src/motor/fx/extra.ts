@@ -326,3 +326,6 @@ M.voltaRecompra = (e: Estado, o: Obj, sim: boolean) => {
 M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
   ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))
     .map((s: any) => s.qtd));
+
+// ---- perder vida (119.7): devolve a vida perdida de fato, o "life lost this way" (Gray Merchant, Kokusho, Exsanguinate) ----
+M.perderVidaFx = (e: Estado, js: number[], q: number): number => js.reduce((s, j) => s + (M.vidaFixa(e, j) ? 0 : M.perderVida(e, j, q) || 0), 0);
