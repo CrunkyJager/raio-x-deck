@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.214.0 — 07/12/2026 · T23: banco de 30 sem estourar o tempo
+- Vivi, Pantlaza e Urza não eram lentos: eram bugs que derrubavam o Worker e a página esperava 50 min. Equipamento animado (Lightning Greaves) não se prende mais (301.5c) + freio de 30 equipar por carta no turno; ficha cópia mantém P/R "*" (604.3, Master of Etherium). Casos no Vitest. Achado do BONESINGER.
+- Nas 200 partidas: Pantlaza 108 s, Vivi 116 s, Urza 120 s. Omnath 200: tempo igual, resultado idêntico (ferramentas/trocas-hash.mjs).
+
 ## v0.213.0 — 07/12/2026 · lote 46 do motor
 - 16 cartas do SPIRITSEER: Acidic Slime, Surrak, Dragonmaster Outcast, Monastery Mentor, Farhaven Elf, Hornet Queen, Glen Elendra, Tormod's Crypt, Doom Whisperer, Fauna Shaman, World Shaper, Sunscorch Regent, Lavaspur Boots, Soul of the Harvest, Mazirek, Curiosity Crafter. Régua 3815/3815.
 

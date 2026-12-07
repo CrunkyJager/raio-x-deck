@@ -143,7 +143,7 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx), hosp = M.hospedeFicha(e, f, ctx); if (hosp === false) return;   // token.anexadaA: fx/anexada.ts
       let tok = f.token && f.token.copiaDe !== undefined ? copiaDe(e, f.token, ctx) : f.token;
       if (!tok) return;
-      if (Array.isArray(tok.pt) && tok.pt.some((x: Quantidade) => typeof x !== 'number')) tok = { ...tok, pt: tok.pt.map((x: Quantidade) => typeof x === 'number' ? x : Math.max(0, qtdDe(e, x, ctx))) };   // "X/X", "P/R igual a…": vale ao criar (Skullspore Nexus, Assemble the Entmoot)
+      const ptFixo = (x: Quantidade) => typeof x === 'number' || x === '*'; if (Array.isArray(tok.pt) && !tok.pt.every(ptFixo)) tok = { ...tok, pt: tok.pt.map((x: Quantidade) => ptFixo(x) ? x : Math.max(0, qtdDe(e, x, ctx))) };   // "X/X", "P/R igual a…": vale ao criar (Skullspore Nexus, Assemble the Entmoot); "*" fica na cópia (604.3, Master of Etherium)
       // "para cada jogador que você está atacando, crie … virada e atacando aquele jogador" (Soaring Lightbringer, 506.2)
       if (f.porJogadorAtacado) {
         const C: Combate | null = e.turno.combate; if (!C) return;

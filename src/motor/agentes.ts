@@ -93,9 +93,9 @@ const basico = (e: Estado, p: Pergunta) => {
       // suspender (702.62a): com a mana que sobrou das mágicas, a carta que não dá para conjurar agora (sem custo de mana ou cara demais)
       const kss = p.ops.findIndex(op => op.a === 'suspender' && !p.ops.some(x => x.a === 'conjurar' && x.id === op.id));
       if (kss >= 0) return kss;
-      if (meu) {                      // equipar (CR 702.6): o Equipamento que não está preso a ninguém
+      if (meu) {   // equipar (702.6): Equipamento solto; se virou criatura sem reconfigurar não se prende (301.5c, Greaves animada); freio 30/turno
         const ke = p.ops.findIndex(op => op.a === 'ativar' && M.atvDe(e, o(op.id))[op.k]._equipar && !M.anexadoA(e, o(op.id))
-          && !e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.fonte === op.id));   // já na pilha: espera resolver
+          && (!M.temTipo(e, o(op.id), 'Creature') || (M.atvDe(e, o(op.id))[op.k].fx || []).some((f: any) => f.reconf)) && ((e.turno.atvs || {})[p.j + ':' + o(op.id).n] || 0) < 30 && !e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.fonte === op.id));   // já na pilha: espera resolver
         if (ke >= 0) return ke;
         // selar (702.171a): antes do combate, se ainda não está selada
         const ks = e.turno.passo === 'principal1' ? p.ops.findIndex(op => op.a === 'ativar' && M.atvDe(e, o(op.id))[op.k]._selar && !M.selada(e, o(op.id))) : -1;

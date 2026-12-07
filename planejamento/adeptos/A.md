@@ -74,3 +74,7 @@ O que falta:
 1. **Ok do Felipe para o pedaço 6** (IA nova vira padrão = base nova), com estes números.
 2. **2 partidas que explodem só com a IA**: `ia-regua.mjs uma 3 7 193` (Edgar) e `uma 1 7 338` (Krenko) passam de 240 s / heap out of memory; perfil aponta ações de estado (M.abe → camadas/resistência) e combate numa mesa enorme. Achar o que cresce (fichas? laço de ativação que o freio não pega?) e pôr um teto antes do pedaço 6.
 3. R4 no limite (×2,87, oscila até ×3,5 com a máquina carregada).
+
+## T23 banco de 30 (07/12/2026, BONESINGER, ramo t23-veloc-2)
+**Decidi sem você:** a ordem era medir a velocidade, mas Vivi, Pantlaza e Urza não estavam lentos. Eram 3 bugs do motor que derrubavam o Worker, e a página esperava 50 min. Consertei os três (Greaves animada equipada sem fim, 301.5c; efTemp sem subst ao anular, 101.2, igual ao do WARLOCK; P/R "*" na ficha cópia, 604.3), com caso no Vitest para cada. As partidas que quebravam mudam; as outras ficam idênticas (Omnath 200: hashes iguais, 142,5 → 142,6 s). Detalhes no NOTAS.md, seção T23.
+

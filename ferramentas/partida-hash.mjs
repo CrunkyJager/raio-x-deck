@@ -1,6 +1,7 @@
 // ferramentas/partida-hash.mjs — régua de velocidade do motor novo: joga as mesmas partidas de partida.mjs (modo leve)
 // e imprime um hash por partida (cada pergunta: tipo, jogador, opções, resposta, vidas + o resultado final) e o tempo.
 // Uso: node ferramentas/partida-hash.mjs Stangg 40 5 [só=5002,5017]  > antes.txt   (depois diff com o depois)
+// BANCO=<chave do banco.json>: joga esse deck (com o nome dado em quem) contra os 3 primeiros exemplos.
 // Partida idêntica = mesma linha 'semente hash vencedor turno' (o tempo vem depois do TAB: cut -f1 antes de comparar).
 import { createServer } from 'vite';
 import fs from 'node:fs';
@@ -26,6 +27,8 @@ try {
   const { M } = await carrega('/src/motor/index.ts');
   const { monta, parseLista } = await carrega('/src/mesa/modelo.ts');
   const decks = Object.entries(ctx.EXEMPLOS).map(([nome, lista]) => { const D = monta(parseLista(lista), achar, null); D.nome = nome; return D; });
+  // BANCO=chave do banco de 30 (ex. omnath-locus-of-creation/landfall): esse deck no lugar do quem (T23, decks que estouram no CI)
+  if (process.env.BANCO) { const b = JSON.parse(fs.readFileSync('ferramentas/calibra/banco.json', 'utf8'))[process.env.BANCO]; const D = monta(parseLista(b.lista), achar, null); D.nome = quem; decks.unshift(D); decks.length = 4; }
   const eu = decks.findIndex(d => d.nome.startsWith(quem)), ordem = JSON.parse(JSON.stringify([decks[eu], ...decks.filter((_, j) => j !== eu)]));
   let H = null;
   const resp = M.responder;
