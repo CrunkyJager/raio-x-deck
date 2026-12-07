@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.217.0 — 07/12/2026 · lotes 49 e 50 do motor
+- 13 cartas do SPIRITSEER: Rhonas's Monument, Moon-Blessed Cleric, Blanchwood Armor, Chromatic Star, Earthquake, Gimli of the Glittering Caves, Hyena Umbra, Kykar, Lifeblood Hydra, Sazh's Chocobo, Time Stretch, Tower Defense, Ulvenwald Tracker. Régua 3856/3856. Koma ficou como pedido de esquema ("não pode ser anulada" na própria carta).
+
 ## v0.216.0 — 07/12/2026 · lote 48 + campo enorme mais leve
 - 7 cartas do SPIRITSEER: Smuggler's Copter, Steelbane Hydra, Ivy Lane Denizen, Prized Statue, Greedy Freebooter, Atraxa, Poison Dart Frog. Régua 3843/3843.
 - BONESINGER: com 789 objetos no campo (Scute Swarm + Aesi), "existe/controla" conta só até a resposta mudar e o evento lê a fonte só quando o gatilho dispara. Partida 97 do Omnath 13,8 → 10,7 s; resultado idêntico (hashes).
