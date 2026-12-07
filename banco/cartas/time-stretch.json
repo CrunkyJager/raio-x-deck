@@ -1,0 +1,1 @@
+{"v":2,"n":"Time Stretch","id":"72e56963-a9dd-44dc-a4d3-992b4d89dd28","oracleHash":"b12d8692","custo":{"g":8,"p":["U","U"]},"vm":10,"ci":"U","cores":"U","tipos":["Sorcery"],"alvos":[{"f":"jogador"}],"fx":[{"op":"turnoExtra","quem":"alvoJogador"},{"op":"turnoExtra","quem":"alvoJogador"}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-50.json"}}
