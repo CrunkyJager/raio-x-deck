@@ -54,8 +54,9 @@ M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'ma
   || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F))));
 /** efeito temporário que impede anular a mágica o: o da próxima mágica (proximaMagica, t.mag) ou "spells you control can't be
  *  countered this turn" (subst anulada com quem = filtro da mágica, sem proximaMagica: Veil of Summer; 101.2) */
-M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id && t.mag.ts === o.ts && t.subst.some((sb: any) => sb.ev === 'anulada')
-  : !t.proxMag && t.subst.some((sb: any) => sb.ev === 'anulada' && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl }));
+// efTemp sem substituição (dar flashback, incitar, regra de permanentes.ts) não tem subst: lê como lista vazia, como o substsDe (efeitos.ts)
+M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id && t.mag.ts === o.ts && (t.subst || []).some((sb: any) => sb.ev === 'anulada')
+  : !t.proxMag && (t.subst || []).some((sb: any) => sb.ev === 'anulada' && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl }));
 /** "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler): est soComoFeitico afeta cadaOponente */
 M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });

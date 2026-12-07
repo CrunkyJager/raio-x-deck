@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.212.0 — 07/12/2026 · Mesa não trava ao tentar anular mágica
+- Flashback, incitar e a regra de permanentes criam efeito temporário sem substituição; a pergunta "pode ser anulada?" quebrava o Worker e a Mesa nunca terminava (Vivi, Pantlaza e Urza estouravam o tempo no banco de 30). Caso 101.2 novo no motor. Achado do WARLOCK.
+
 ## v0.211.0 — 07/12/2026 · lote 45 do motor
 - 8 cartas do SPIRITSEER: Giver of Runes, Contagion Clasp, Butcher of Malakir, Goldvein Hydra, Crystal Vein, Corpse Knight, Ouroboroid, Snapcaster Mage. Régua 3799/3799.
 - Conserto: a última informação da permanente sacrificada guarda ficha e cópia (Nasty End sacrificando ficha Myr travava o jogo). Caso 608.2h.

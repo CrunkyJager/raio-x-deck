@@ -10656,6 +10656,11 @@ caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma fi
   const l = M.lkiDe(e, tok); M.mover(e, tok.id, 'cemiterio');
   igual(M.bate(e, l, { super: ['Legendary'] }, { voce: 0 }), false, 'não é lendária e não lança erro');
 });
+caso('101.2', "efeito temporário sem substituição (dar flashback, incitar) não quebra a pergunta 'pode ser anulada?' (Vivi, Pantlaza e Urza no banco de 30)", () => {
+  const e = cena({}), o = e.por(0, 'Lightning Bolt', { zona: 'pilha' });
+  e.efTemp = [{ ctrl: 0, est: [{ modo: 'darFlashback' }], este: null, ids: [], fim: 'turno', ts: ++e.ts }];
+  ok(!M.naoAnulavel(e, o), 'o Bolt pode ser anulada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
