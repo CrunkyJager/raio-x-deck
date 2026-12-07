@@ -133,6 +133,7 @@ export function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
   let s = 0;
   if (comboPar(A, c)) s -= 60; // metade de um laço que ganha o jogo: não sai
   if (isTutor(c)) s -= 25; // tutor vira a peça que falta
+  if (fechaJogo(c)) s -= 25; // dreno/dano repetido em cada oponente (Impact Tremors): fecha o jogo, não sai para pôr terreno
   if (A.noRole.includes(c.name)) s += 50;
   if (A.bodyOnly.includes(c.name)) s += 35;
   const fit = conceptFit(A, c);
