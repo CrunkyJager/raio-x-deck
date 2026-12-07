@@ -1,0 +1,1 @@
+{"v":2,"n":"Amulet of Vigor","id":"dba16032-66c1-4ccb-9d65-d41ac550d182","oracleHash":"1c558f5b","custo":{"g":1},"vm":1,"ci":"","cores":"","tipos":["Artifact"],"gat":[{"ev":"entra","quem":{"tipo":["Permanent"],"ctrl":"voce","virada":true},"fx":[{"op":"desvirar","em":"doEvento"}]}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-44.json"}}
