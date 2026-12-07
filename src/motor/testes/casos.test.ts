@@ -10609,6 +10609,11 @@ caso('509.1b', "lote 43: Pathrazer of Ulamog — só bloqueada por 3+ (est bloqu
   const sac = M.carta('Pathrazer of Ulamog').gat[0];
   ok(M.gatOk(sac) && sac.fx[0].qtd === 3 && sac.fx[0].quem === 'atacado', 'aniquilador 3 lido');
 });
+caso('101.2', "efeito temporário sem substituição (dar flashback, incitar) não quebra a pergunta 'pode ser anulada?' (Vivi, Pantlaza e Urza no banco de 30)", () => {
+  const e = cena({}), o = e.por(0, 'Lightning Bolt', { zona: 'pilha' });
+  e.efTemp = [{ ctrl: 0, est: [{ modo: 'darFlashback' }], este: null, ids: [], fim: 'turno', ts: ++e.ts }];
+  ok(!M.naoAnulavel(e, o), 'o Bolt pode ser anulada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
