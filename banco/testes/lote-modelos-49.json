@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-49",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: fila --top 220 (2 cartas)",
+ "casos": [
+  {
+   "carta": "Rhonas's Monument",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Moon-Blessed Cleric",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

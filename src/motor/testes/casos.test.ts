@@ -10728,6 +10728,24 @@ caso('603.6', "lote 48 (modelos): Greedy Freebooter morre — vidência 1 e um T
   M.mover(e, objN(e, 0, 'Greedy Freebooter').id, 'cemiterio'); M.avancar(e); resolveCom(e);
   igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === 'Treasure').length, 1, 'um Tesouro');
 });
+caso('603.10a', "lote 50 (modelos): Lifeblood Hydra morre com 3 marcadores — ganho 3 e compro 3 (poder pela última informação)", () => {
+  const e = cena({ campo: [[0, 'Lifeblood Hydra']], passo: 'principal1' }); e.pend = [];
+  const h = objN(e, 0, 'Lifeblood Hydra'); h.marc['+1/+1'] = 3;
+  const v0 = e.jogs[0].vida, m0 = e.jogs[0].zonas.mao.length;
+  M.mover(e, h.id, 'cemiterio'); M.avancar(e); resolveCom(e);
+  igual([e.jogs[0].vida - v0, e.jogs[0].zonas.mao.length - m0], [3, 3], 'vida e cartas = poder');
+});
+caso('603.6', "lote 50 (modelos): Chromatic Star vai do campo ao cemitério — compro 1", () => {
+  const e = cena({ campo: [[0, 'Chromatic Star']], passo: 'principal1' }); e.pend = [];
+  const m0 = e.jogs[0].zonas.mao.length;
+  M.mover(e, objN(e, 0, 'Chromatic Star').id, 'cemiterio'); M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length - m0, 1, 'comprou');
+});
+caso('603.2', "lote 50 (modelos): Sazh's Chocobo — terreno meu entra: +1/+1; o do oponente não", () => {
+  const e = cena({ campo: [[0, "Sazh's Chocobo"]], mao: [[0, 'Forest'], [1, 'Forest']], passo: 'principal1' }); e.pend = [];
+  M.jogarTerreno(e, 0, e.jogs[0].zonas.mao[0]); M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
+  igual(objN(e, 0, "Sazh's Chocobo").marc['+1/+1'] || 0, 1, 'um marcador');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
