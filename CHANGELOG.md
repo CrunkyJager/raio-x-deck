@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.209.0 — 07/12/2026 · carta que fecha o jogo não sai para pôr terreno
+- O corte protegia combo e tutor, mas não a carta de dano/dreno repetido em cada oponente (Impact Tremors no Rin and Seri saía para entrar City of Brass).
+- Banco de 30 (n=100): +1,15 → **+1,33**; Teysa −2 → +3; nenhum deck piorou. Caso novo no analise.test.
+
 ## v0.208.0 — 07/12/2026 · lote 43 do motor e "só pode ser bloqueada por N ou mais"
 - Lote 43 do SPIRITSEER (11 cartas) e a regra de bloqueio mínimo (`bloqueadaPorMinimo`): Pathrazer of Ulamog, Warden of the Inner Sky, Jori En. Ameaça passa a ser o caso de mínimo 2.
 - Bateria igual à base; régua 3780/3780 sem travadas.
