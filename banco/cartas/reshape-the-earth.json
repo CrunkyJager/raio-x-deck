@@ -1,0 +1,1 @@
+{"v":2,"n":"Reshape the Earth","id":"edc15ea8-d321-4884-bdcf-ae6198aab78b","oracleHash":"28449c30","custo":{"g":6,"p":["G","G","G"]},"vm":9,"ci":"G","cores":"G","tipos":["Sorcery"],"fx":[{"op":"buscar","qtd":{"ate":10},"f":{"tipo":["Land"]},"para":"campo","virada":true},{"op":"embaralhar","quem":"voce"}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-43.json"}}

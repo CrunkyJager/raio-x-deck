@@ -258,9 +258,9 @@ M.maxAtacantes = (e: Estado, j: number) => {
 // Sem cands/bl (chamada de fora) o atacante com ameaça não força. Simplificação: a ajudante pode ir para outro atacante
 // (aí o requisito cai), em vez de escolher a declaração com mais requisitos cumpridos.
 function ajudaAmeaca(e: Estado, b: Obj, i: number, C: Combate, cands: number[], bl: Record<string, number>) {
-  const at = e.objs[C.atk[i].id], d = C.atk[i].def, lim = M.limBloqueio(e, C, d);
-  if (lim !== undefined && Object.keys(bl).filter(k => +k !== b.id && bl[k] !== i).length + 2 > lim) return false;
-  return cands.some(c => c !== b.id && (bl[c] === undefined || bl[c] === i) && bloqueiaEste(e, e.objs[c], at));
+  const at = e.objs[C.atk[i].id], d = C.atk[i].def, lim = M.limBloqueio(e, C, d), min = M.minBloq(e, at);
+  if (lim !== undefined && Object.keys(bl).filter(k => +k !== b.id && bl[k] !== i).length + min > lim) return false;
+  return cands.filter(c => c !== b.id && (bl[c] === undefined || bl[c] === i) && bloqueiaEste(e, e.objs[c], at)).length >= min - 1;
 }
 function requisitoBloqueio(e: Estado, b: Obj, meus: number[], C: Combate, cands?: number[], bl?: Record<string, number>) {
   let geral = estEste(e, b, 'deveBloquear', false);
@@ -270,7 +270,7 @@ function requisitoBloqueio(e: Estado, b: Obj, meus: number[], C: Combate, cands?
     for (const s of t.est) if (s.modo === 'deveBloquear') { if (s.atk) atks.push(s.atk); else geral = true; }
   }
   if (!geral && !atks.length) return null;
-  const pode = (i: number) => { const at = e.objs[C.atk[i].id]; return bloqueiaEste(e, b, at) && (!kw(e, at, 'ameaca') || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl!))); };
+  const pode = (i: number) => { const at = e.objs[C.atk[i].id]; return bloqueiaEste(e, b, at) && (M.minBloq(e, at) < 2 || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl!))); };
   const esp = meus.filter(i => atks.some(a => a.id === C.atk[i].id && a.ts === C.atk[i].ts) && pode(i));
   if (esp.length) return esp;                                      // aquele atacante, se der; senão o "se puder" geral
   if (geral && meus.some(pode)) return 'qualquer';
@@ -291,7 +291,7 @@ M.PROC.bloquear = (e, P, ask) => {
   for (;;) {
     const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;
     // 702.110b: ameaça precisa de dois ou mais; fechar só quando nenhuma está com um só
-    const presa = meus.filter(i => conta[i] === 1 && kw(e, e.objs[C.atk[i].id], 'ameaca'));
+    const presa = meus.filter(i => conta[i] >= 1 && conta[i] < M.minBloq(e, e.objs[C.atk[i].id]));
     const devem: any[] = [], ops: any[] = [];
     M.lote(() => { for (const id of cands) {
       if (bl[id] !== undefined) continue;
@@ -316,8 +316,8 @@ M.PROC.bloquear = (e, P, ask) => {
     ask.etapa();
   }
   for (const k of cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[+k]) })), ask, 'bloquear')) delete bl[k];
-  { const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;   // 702.110b: ameaça que ficou com um só bloqueador → ele sai também
-    for (const k in bl) if (conta[bl[k]] === 1 && kw(e, e.objs[C.atk[bl[k]].id], 'ameaca')) delete bl[k]; }
+  { const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;   // 702.110b: ameaça/Pathrazer com menos → saem
+    for (const k in bl) if (conta[bl[k]] < M.minBloq(e, e.objs[C.atk[bl[k]].id])) delete bl[k]; }
   e.proc = null;
   const pares = cands.filter(id => bl[id] !== undefined).map(id => [id, bl[id]]);
   for (const [id, i] of pares) M.evento(e, { ev: 'bloqueia', id, atk: C.atk[i].id });   // 509.3

@@ -363,7 +363,7 @@ function bloquearBasico(e: Estado, p: Pergunta) {
   p.ops.forEach((op, i) => {
     if (op.a !== 'bloquear' || ja.has(op.atk)) return;
     const b = o(op.id), at = o(op.atk);
-    if (M.temKw(e, at, 'ameaca')) return;
+    if (M.minBloq(e, at) > 1) return;
     const pa = M.poder(e, at), mata = pa >= M.resistencia(e, b) || (M.temKw(e, at, 'toqueMortifero') && pa > 0);
     const troca = M.poder(e, b) >= M.resistencia(e, at) || (M.temKw(e, b, 'toqueMortifero') && M.poder(e, b) > 0);
     const v = !mata ? 3 + (troca ? 2 : 0) : troca && vm(at) >= vm(b) ? 1 + (vm(at) - vm(b)) / 10 : 0;
@@ -373,7 +373,7 @@ function bloquearBasico(e: Estado, p: Pergunta) {
   const passa = p.ctx.atacantes.filter((id: number) => !ja.has(id)).reduce((s: number, id: number) => s + Math.max(0, M.poder(e, o(id))), 0);
   if (passa >= e.jogs[d].vida) {                                                  // vai morrer: para o maior
     let k = -1, kv = -1;
-    p.ops.forEach((op, i) => { if (op.a === 'bloquear' && !ja.has(op.atk) && !M.temKw(e, o(op.atk), 'ameaca') && M.poder(e, o(op.atk)) > kv) { kv = M.poder(e, o(op.atk)); k = i; } });
+    p.ops.forEach((op, i) => { if (op.a === 'bloquear' && !ja.has(op.atk) && M.minBloq(e, o(op.atk)) < 2 && M.poder(e, o(op.atk)) > kv) { kv = M.poder(e, o(op.atk)); k = i; } });
     if (k >= 0) return k;
   }
   return pronto;

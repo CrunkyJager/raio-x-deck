@@ -1903,6 +1903,7 @@ export interface RxEst {
     | 'soComoFeitico'
     | 'maxCompras'
     | 'maxBloqueadores'
+    | 'bloqueadaPorMinimo'
     | 'manaFica';
   afeta?: RxFiltro | RxJogador | ('este' | 'equipada');
   p?: RxQtd;
