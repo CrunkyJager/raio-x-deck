@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.207.0 — 07/12/2026 · dreno no oponente que compra (Scrawling Crawler) é carta que fecha o jogo
+- O banco marcava "fecha o jogo" só para "cada oponente"; agora também para o oponente que fez o evento (cada compra de oponente custa 1 vida).
+- Banco de 30 (n=100): Ms. Bumbleflower −6 → −3; nenhum outro deck mudou. Caso novo no analise.test (o Crawler não sai).
+
 ## v0.206.0 — 07/12/2026 · carta que o comandante transforma em criatura não sai como "ramp que chega tarde"
 - Bello: artefatos/encantamentos de valor 4+ (Thran Dynamo, Gilded Lotus, Hedron Archive) viram 4/4 com pressa; a análise lê isso da ficha do comandante (`cmdAnima` em banco.ts), conta a carta como apoio ao comandante e tira o −1,5 de "ramp caro".
 - Banco de 30 (n=100): +0,93 → +1,04; Bello −7 → −4; nenhum outro deck mudou.

@@ -7,10 +7,10 @@ Atualizado em 07/12/2026 12h20 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
-## 07/12 12h20 — main = v0.206.0
+## 07/12 12h40 — main = v0.207.0
 - v0.205.0: lotes 39–42 do SPIRITSEER + régua de cartas pelo próprio motor (`src/motor/cobertura.ts` motivosCarta). Bateria = base.
 - v0.206.0: carta que o comandante transforma em criatura é peça do plano (Bello). Banco de 30: +0,93 → **+1,04**; Bello −7 → −4.
-- **Rodando:** ramo `dreno-evento` (Scrawling Crawler: dreno no oponente que compra = fim de jogo; Bumbleflower −6, Crawler→Terrasymbiosis custava −4 na Mesa). Banco 47837441467. Não piorou → v0.207.0.
+- v0.207.0: dreno no oponente que compra (Scrawling Crawler) fecha o jogo. Bumbleflower −6 → −3. Banco de 30 com os dois consertos: ~+1,15.
 - **Decidi sem você (revisar):** Teysa −2 ±2,8 é ruído (nenhuma troca pesa sozinha); fica sem conserto. Worktree apagado assim que o ramo entra na main (Felipe 07/12: 41 pastas repetidas); apagar as sobras antigas só com ok dele.
 - **Depois:** Rin and Seri −3 (estoura tempo no CI), Wise Mothman −2; SPIRITSEER no lote 43 + Pathrazer.
 
