@@ -10714,6 +10714,20 @@ caso('603.2', "lote 47 (modelos): Venser's Journal — na minha manutenção gan
   M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(e); resolveCom(e);
   igual(e.jogs[0].vida - v0, n, 'ganhou o tamanho da mão');
 });
+caso('603.6', "lote 48 (modelos): Prized Statue — Tesouro ao entrar e outro ao ir do campo para o cemitério", () => {
+  const tes = (e: EstadoTeste) => e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === 'Treasure').length;
+  const e = cena({ mao: [[0, 'Prized Statue']], passo: 'manutencao' }); e.pend = [];
+  M.aplicarEntrada(e, M.decidirEntrada(e, e.jogs[0].zonas.mao[0], 0, {}, (j: number, t: string, ops: Opcao[]) => ops[0])); M.avancar(e); resolveCom(e);
+  igual(tes(e), 1, 'um ao entrar');
+  const g = cena({ campo: [[0, 'Prized Statue']], passo: 'manutencao' }); g.pend = [];
+  M.mover(g, objN(g, 0, 'Prized Statue').id, 'cemiterio'); M.avancar(g); resolveCom(g);
+  igual(tes(g), 1, 'outro ao ir para o cemitério');
+});
+caso('603.6', "lote 48 (modelos): Greedy Freebooter morre — vidência 1 e um Tesouro", () => {
+  const e = cena({ campo: [[0, 'Greedy Freebooter']], passo: 'manutencao' }); e.pend = [];
+  M.mover(e, objN(e, 0, 'Greedy Freebooter').id, 'cemiterio'); M.avancar(e); resolveCom(e);
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].n === 'Treasure').length, 1, 'um Tesouro');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
