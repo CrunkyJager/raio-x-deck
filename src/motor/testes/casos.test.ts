@@ -10631,6 +10631,31 @@ caso('603.2', "lote 44 (modelos): Archfiend of Ifnir — descartar outra carta p
   const marc = (n: string) => (e.objs[e.campo.find(id => e.objs[id].n === n)!].marc || {})['-1/-1'] || 0;
   igual([marc('Hill Giant'), marc('Grizzly Bears')], [1, 0], 'só a do oponente');
 });
+caso('603.2', "lote 45 (modelos): Corpse Knight — outra criatura minha entra: cada oponente perde 1; a do oponente não conta", () => {
+  const e = cena({ campo: [[0, 'Corpse Knight']], mao: [[0, 'Grizzly Bears'], [1, 'Hill Giant']], passo: 'manutencao' }); e.pend = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0], v = e.jogs[1].vida, v0 = e.jogs[0].vida;
+  M.aplicarEntrada(e, M.decidirEntrada(e, e.jogs[0].zonas.mao[0], 0, {}, ask)); M.aplicarEntrada(e, M.decidirEntrada(e, e.jogs[1].zonas.mao[0], 1, {}, ask));
+  M.avancar(e); resolveCom(e);
+  igual([v - e.jogs[1].vida, v0 - e.jogs[0].vida], [1, 0], 'o oponente perde 1, eu não');
+});
+caso('603.2', "lote 45 (modelos): Butcher of Malakir — criatura minha morre: cada oponente sacrifica uma criatura", () => {
+  const e = cena({ campo: [[0, 'Butcher of Malakir'], [0, 'Grizzly Bears'], [1, 'Hill Giant']], passo: 'manutencao' }); e.pend = [];
+  M.mover(e, objN(e, 0, 'Grizzly Bears').id, 'cemiterio'); M.avancar(e); resolveCom(e);
+  igual(e.campo.filter(id => e.objs[id].ctrl === 1 && e.objs[id].n === 'Hill Giant').length, 0, 'o Hill Giant foi sacrificado');
+});
+caso('106.4', "lote 45 (modelos): Crystal Vein — virar dá {C}; virar e sacrificar dá {C}{C}", () => {
+  const e = cena({ campo: [[0, 'Crystal Vein'], [0, 'Crystal Vein']] }); e.pend = [];
+  const [a, b] = e.campo.filter(id => e.objs[id].n === 'Crystal Vein');
+  M.ativarMana(e, 0, a, 0); igual(e.jogs[0].reserva.C, 1, 'uma'); M.ativarMana(e, 0, b, 1);
+  igual([e.jogs[0].reserva.C, e.campo.includes(b)], [3, false], 'mais duas e a segunda foi sacrificada');
+});
+caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
+  const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
+  M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
+  const tok = e.objs[e.campo.find(id => e.objs[id].ficha)!];
+  const l = M.lkiDe(e, tok); M.mover(e, tok.id, 'cemiterio');
+  igual(M.bate(e, l, { super: ['Legendary'] }, { voce: 0 }), false, 'não é lendária e não lança erro');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
