@@ -39,7 +39,11 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Omnath (200 partidas, `ferramentas/trocas-hash.mjs` com o pedido capturado): antes 142,5 s (mediana 549 ms, máx 14,9 s na partida 97); depois 142,6 s (mediana 556 ms, máx 13,8 s). **Hashes e resultado idênticos**: os consertos não mudam a velocidade.
 - Ferramentas: `ferramentas/trocas-hash.mjs` (novo) joga o mesmo pedido `trocas` que a Mesa manda ao Worker, com o motor empacotado, e imprime hash + tempo por partida. `DIAG=N` mostra no stderr a carta, as ativações e os alvos a cada N perguntas; `PILHA=1` mostra a pilha. O `partida-hash.mjs` e o `motor-pacote.mjs` foram ajustados para ele.
 - Bateria (`raiox-testes`): Stangg 10,5 / Krenko 36,0 / Lathril 17,5 / Edgar 36,0, turno 9,7, 0 erros, lacunas 433 (0 pelo motor), Vitest do motor verde (1048), carga 0,93 MB.
-- **Pendente:** partida 97 do Omnath (13,8 s sozinha) é o próximo alvo de velocidade de verdade. Também confirmar no CI que os 30/30 decks fecham no tempo depois de juntar.
+- **Partida 97 do Omnath (ramo `t23-omnath97`, 07/12):** não é bug. São Scute Swarm dobrando a cada terreno (com o Aesi), e o campo chega a 789 objetos; o custo cresce com o quadrado do campo. Dois consertos que não mudam o jogo:
+  1. `condicao` (`existe`/`controla`) conta só até onde a resposta muda (`M.contaAte` em estado/leituras.ts; teto = maior entre min, max+1 e igual+1). Antes cada gatilho do Swarm contava todos os terrenos do campo duas vezes (≤5 e ≥6).
+  2. `M.evento`: o `dadoDe`/`mudado` da fonte só é lido quando o gatilho dispara (antes era lido para toda fonte em todo evento).
+  - Resultado: 97 sozinha 13,8 → 10,7 s. Omnath 200: hashes idênticos, total 142,5 → 142,0 s (é uma partida em 200). Vivi e Urza com hashes idênticos; Pantlaza com 10 diferenças que vêm dos lotes 45–46 da main (iguais na main pura).
+- **Pendente (velocidade):** o resto da 97 é a ABE (~24%) e as opções de prioridade (~29%: podeConjurar, atvDe), que varrem o campo inteiro a cada passo. Pede índice incremental (por tipo/controlador), obra maior. Confirmar no CI os 30/30 (run 47896642583, FARSEER).
 
 ## Motor velho aposentado e oponentes próprios (T24, 04/12/2026, BONESINGER, ramo `t24-migracao`)
 - O motor velho (engine.js, mesa.js, forge-motor.js, worker.js, lacunas.js) já tinha saído na T49 passo 4 (v0.81.0); banco de 30 (`banco_mesa.py`) e análise da T09 (`worker.ts` tipo `analisar`) já rodavam no motor novo. Levantamento em `planejamento/t24-plano.md`.

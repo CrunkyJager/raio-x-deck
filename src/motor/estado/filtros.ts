@@ -282,9 +282,11 @@ M.condicao = (e, se, ctx) => {
   if (se.existe) {
     const f = { ...se.existe.f }; if (!f.ctrl && (f.zona || 'campo') === 'campo') f.ctrl = 'qualquer';   // porta-ok: filtro, não estado
     const c = se.existe, vale = (n: number) => c.min === undefined && c.max === undefined && c.igual === undefined ? n >= 1 : compara(n, c);
-    if (!(se.existe.porOponente ? M.porOponente(e, f, ctx).some(vale) : vale(M.objetosQue(e, f, ctx).length))) return false;   // fx/extra.ts
+    const num = [c.min, c.max, c.igual].every(x => x === undefined || typeof x === 'number');   // conta só até onde muda a resposta (M.contaAte)
+    const teto = Math.max(c.min ?? 1, (c.max ?? -1) + 1, (c.igual ?? -1) + 1);
+    if (!(c.porOponente ? M.porOponente(e, f, ctx).some(vale) : vale(num ? M.contaAte(e, f, ctx, teto) : M.objetosQue(e, f, ctx).length))) return false;
   }
-  if (se.controla && M.objetosQue(e, { ...se.controla.f, ctrl: 'voce' }, ctx).length < (se.controla.min || 1)) return false;
+  if (se.controla && M.contaAte(e, { ...se.controla.f, ctrl: 'voce' }, ctx, se.controla.min || 1) < (se.controla.min || 1)) return false;
   if (se.turno === 'doEvento') { if (!ctx.ev || ctx.ev.j === undefined || e.turno.ativo !== ctx.ev.j) return false; }   // "during their turn" (Wedding Ring): o turno de quem compra/ganha
   else if (se.turno && (se.turno === 'seu') !== (e.turno.ativo === ctx.voce)) return false;
   if (se.portadorDoAnel !== undefined) {   // 701.54: true = você tem um Portador do Anel; 'este' = esta é o seu Portador (Frodo)
