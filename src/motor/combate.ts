@@ -170,13 +170,17 @@ M.PROC.atacar = (e, P, ask) => {
     const ja = Object.keys(decl), soloJa = ja.some(id => sozinha(+id));
     const livres = soloJa ? [] : aptos.filter(id => !decl[id]);
     // 508.1d: quem "ataca se puder" tem que atacar (qualquer alvo cumpre); só então dá para fechar
-    const devem = livres.filter(id => estEste(e, e.objs[id], 'deveAtacar', false) || (bisDe(id) !== undefined && alvosDe(id).some(t => t.jog === bisDe(id) && cabeAtk(t))));
+    const alvosLivre = new Map(livres.map(id => [id, alvosDe(id)]));                          // alvos de cada livre nesta etapa
+    // 508.1d: requisito só "se puder" — sem alvo que caiba (taxada fora, incitada sem saída) não segura o "pronto"
+    const devem = livres.filter(id => (estEste(e, e.objs[id], 'deveAtacar', false) && alvosLivre.get(id)!.some(cabeAtk)) || (bisDe(id) !== undefined && alvosLivre.get(id)!.some(t => t.jog === bisDe(id) && cabeAtk(t))));
     const ops = devem.length ? [] : [{ a: 'pronto' }];
     const juntas = livres.filter(id => !sozinha(id));
-    if (juntas.length > 1) for (const t of alvos) if (limAtk(t) === Infinity) ops.push({ a: 'todos', ...t });         // atalho: todas as livres no mesmo alvo
+    // atalho: todas as livres no mesmo alvo — só se alguma delas pode atacá-lo (senão o "todos" não muda nada e a
+    // declaração gira para sempre: Giada, banco de 30, partida 142)
+    if (juntas.length > 1) for (const t of alvos) if (limAtk(t) === Infinity && juntas.some(id => alvosLivre.get(id)!.some(x => x.jog === t.jog && x.o === t.o))) ops.push({ a: 'todos', ...t });
     for (const id of livres) {
       if (sozinha(id) && (ja.length || devem.some(x => x !== id))) continue;               // 508.1d: não troca requisito por restrição
-      for (const t of alvosDe(id)) if (cabeAtk(t)) ops.push({ a: 'atacar', id, ...t });
+      for (const t of alvosLivre.get(id)!) if (cabeAtk(t)) ops.push({ a: 'atacar', id, ...t });
     }
     if (!ops.length) break;
     const op = ask(a, 'atacar', ops, { declarados: Object.keys(decl).length });
