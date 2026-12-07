@@ -79,6 +79,8 @@ describe('não pode sair — cartas fortes (T60)', () => {
     ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), "Teferi's Protection"],
     ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), 'Cyclonic Rift'],
     ['the-first-sliver/slivers', () => calib('the-first-sliver/slivers'), 'Rhystic Study'],
+    // dreno no oponente que compra, num deck que faz todo mundo comprar: fecha o jogo (Mesa 07/12: sair custava 4 pontos)
+    ['ms-bumbleflower/plus-1-plus-1-counters', () => calib('ms-bumbleflower/plus-1-plus-1-counters'), 'Scrawling Crawler'],
   ];
   it.each(CASOS)('%s não tira %s', (_n, lista, carta) => {
     expect(resumo(lista()).saem).not.toContain(carta);
