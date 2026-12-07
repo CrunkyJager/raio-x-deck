@@ -1,0 +1,88 @@
+{
+ "bloco": "lote-modelos-46",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: modelos 33–90 da fila de ferramentas/modelos.mjs --popular 5000 (16 cartas)",
+ "casos": [
+  {
+   "carta": "Acidic Slime",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Surrak and Goreclaw",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Dragonmaster Outcast",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Monastery Mentor",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Farhaven Elf",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Hornet Queen",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Glen Elendra Archmage",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Tormod's Crypt",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Doom Whisperer",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Fauna Shaman",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "World Shaper",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Sunscorch Regent",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Lavaspur Boots",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Soul of the Harvest",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Mazirek, Kraul Death Priest",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Curiosity Crafter",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

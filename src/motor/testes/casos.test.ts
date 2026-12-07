@@ -10649,6 +10649,27 @@ caso('106.4', "lote 45 (modelos): Crystal Vein — virar dá {C}; virar e sacrif
   M.ativarMana(e, 0, a, 0); igual(e.jogs[0].reserva.C, 1, 'uma'); M.ativarMana(e, 0, b, 1);
   igual([e.jogs[0].reserva.C, e.campo.includes(b)], [3, false], 'mais duas e a segunda foi sacrificada');
 });
+caso('603.2', "lote 46 (modelos): Surrak and Goreclaw — outra criatura minha não-ficha entra: +1/+1 e ímpeto; as outras têm atropelar", () => {
+  const e = cena({ campo: [[0, 'Surrak and Goreclaw']], mao: [[0, 'Grizzly Bears']], passo: 'manutencao' }); e.pend = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, e.jogs[0].zonas.mao[0], 0, {}, ask)); M.avancar(e); resolveCom(e);
+  const b = objN(e, 0, 'Grizzly Bears');
+  igual([b.marc['+1/+1'] || 0, M.temKw(e, b, 'pressa'), M.temKw(e, b, 'atropelar')], [1, true, true], 'marcador, ímpeto e atropelar');
+});
+caso('603.2', "lote 46 (modelos): Hornet Queen — ao entrar cria 4 Insetos 1/1 com voar e toque mortífero", () => {
+  const e = cena({ mao: [[0, 'Hornet Queen']], passo: 'manutencao' }); e.pend = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, e.jogs[0].zonas.mao[0], 0, {}, ask)); M.avancar(e); resolveCom(e);
+  const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+  igual([fs.length, fs.every(o => M.temKw(e, o, 'voar') && M.temKw(e, o, 'toqueMortifero'))], [4, true], 'quatro fichas voadoras com toque mortífero');
+});
+caso('603.2', "lote 46 (modelos): Mazirek — qualquer jogador sacrifica outra permanente: +1/+1 em cada criatura minha", () => {
+  const e = cena({ campo: [[0, 'Mazirek, Kraul Death Priest'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Sol Ring']], passo: 'manutencao' }); e.pend = [];
+  M.executar(e, { op: 'sacrificar', quem: 'voce', qtd: 1, f: { nome: 'Sol Ring' } }, { voce: 1, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  M.avancar(e); resolveCom(e);
+  igual([marc('Grizzly Bears'), marc('Mazirek, Kraul Death Priest'), marc('Hill Giant')], [1, 1, 0], 'só as minhas');
+  function marc(n: string) { const o = e.campo.map(id => e.objs[id]).find(o => o.n === n)!; return o.marc['+1/+1'] || 0; }
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
