@@ -7,10 +7,10 @@ Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
-## 07/12 16h30 — main = v0.215.0
-- v0.210 lote 44 · v0.211 lote 45 · v0.212 **a Mesa não trava ao anular mágica** (WARLOCK) · v0.213 lote 46 · v0.214 **T23 feita: Vivi, Pantlaza e Urza não eram lentos, eram 3 bugs** (BONESINGER) · v0.215 lote 47 + **"ganha vida igual à perdida" ganhava 0** (Gray Merchant e cia.).
-- **Decidi sem você (revisar):** Anikthea −1 e Baylen −1 = ruído, sem conserto; cancelei o banco de 30 da v0.209 (ia travar 50 min pelos bugs acima); Krenko −0,5 / Edgar +0,5 nas partidas da v0.215 aceitos (efeito do conserto do dreno).
-- **Rodando:** banco de 30 da v0.214 (run 47896642583, conferir 30/30); SPIRITSEER lote 48; BONESINGER partida 97 do Omnath (13,8 s); WARLOCK nos piores decks.
+## 07/12 17h — main = v0.216.0
+- v0.210 lote 44 · v0.211 lote 45 · v0.212 **a Mesa não trava ao anular mágica** (WARLOCK) · v0.213 lote 46 · v0.214 **T23 feita: Vivi, Pantlaza e Urza não eram lentos, eram 3 bugs** (BONESINGER) · v0.215 lote 47 + **"ganha vida igual à perdida" ganhava 0** (Gray Merchant e cia.) · v0.216 lote 48 + campo enorme mais leve (Omnath).
+- **Decidi sem você (revisar):** índice incremental do campo NÃO (só 1 partida em 200 ganharia); Anikthea −1 e Baylen −1 = ruído, sem conserto; cancelei o banco de 30 da v0.209 (ia travar 50 min pelos bugs acima); Krenko −0,5 / Edgar +0,5 nas partidas da v0.215 aceitos (efeito do conserto do dreno).
+- **Rodando:** banco de 30 da v0.214 (run 47896642583, conferir 30/30); SPIRITSEER lote 48; BONESINGER fecha T27 e emenda T28; WARLOCK nos piores decks.
 
 ## 07/12 15h — main = v0.209.0
 - v0.208.0 lote 43 (SPIRITSEER; bloqueio mínimo, Pathrazer) · **v0.209.0 carta que fecha o jogo não sai para pôr terreno** (Impact Tremors no Rin and Seri). Banco de 30: v0.207 +1,15 → **+1,33** (Teysa −2 → +3).
