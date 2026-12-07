@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-48",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: fila --top 220 (7 cartas)",
+ "casos": [
+  {
+   "carta": "Smuggler's Copter",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Steelbane Hydra",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ivy Lane Denizen",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Prized Statue",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Greedy Freebooter",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Atraxa, Praetors' Voice",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Poison Dart Frog",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
