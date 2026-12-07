@@ -10609,6 +10609,28 @@ caso('509.1b', "lote 43: Pathrazer of Ulamog — só bloqueada por 3+ (est bloqu
   const sac = M.carta('Pathrazer of Ulamog').gat[0];
   ok(M.gatOk(sac) && sac.fx[0].qtd === 3 && sac.fx[0].quem === 'atacado', 'aniquilador 3 lido');
 });
+caso('603.2', "lote 44 (modelos): Amulet of Vigor — meu terreno que entra virado desvira; o do oponente, não", () => {
+  const e = cena({ campo: [[0, 'Amulet of Vigor']], mao: [[0, 'Nomad Outpost'], [1, 'Nomad Outpost']], passo: 'manutencao' }); e.pend = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => ops[0];
+  const meu = e.jogs[0].zonas.mao[0], dele = e.jogs[1].zonas.mao[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, meu, 0, {}, ask)); M.aplicarEntrada(e, M.decidirEntrada(e, dele, 1, {}, ask));
+  M.avancar(e); resolveCom(e);
+  igual([!!e.objs[meu].virada, !!e.objs[dele].virada], [false, true], 'o meu desvirou');
+});
+caso('603.2', "lote 44 (modelos): Mahadi — no meu passo final, um Tesouro por criatura que morreu no turno", () => {
+  const e = cena({ campo: [[0, 'Mahadi, Emporium Master']] }); e.pend = [];
+  (e as any).mortesT = { t: e.turno.n, n: 3 };
+  const d = M.carta('Mahadi, Emporium Master'); ok(M.gatOk(d.gat[0]), 'o gatilho é lido');
+  const cx = { voce: 0, este: e.campo[0], item: e.campo[0], alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const fx of d.gat[0].fx) M.executar(e, fx, cx, null);
+  igual(e.campo.filter(id => e.objs[id].n === 'Treasure').length, 3, '3 Tesouros');
+});
+caso('603.2', "lote 44 (modelos): Archfiend of Ifnir — descartar outra carta põe -1/-1 em cada criatura dos oponentes; nas minhas, não", () => {
+  const e = cena({ campo: [[0, 'Archfiend of Ifnir'], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, 'Lightning Bolt']], passo: 'manutencao' }); e.pend = [];
+  M.descartar(e, 0, [e.jogs[0].zonas.mao[0]]); M.avancar(e); resolveCom(e);
+  const marc = (n: string) => (e.objs[e.campo.find(id => e.objs[id].n === n)!].marc || {})['-1/-1'] || 0;
+  igual([marc('Hill Giant'), marc('Grizzly Bears')], [1, 0], 'só a do oponente');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
