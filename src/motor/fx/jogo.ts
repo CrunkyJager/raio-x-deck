@@ -105,7 +105,7 @@ Object.assign(H, {
     const q = qtdDe(e, f.qtd, ctx);
     for (const j of jogsDe(e, f, ctx)) { const d = q - e.jogs[j].vida; if (d > 0) M.ganharVida(e, j, d); else if (d < 0 && !M.vidaFixa(e, j)) M.perderVida(e, j, -d); M.log(e, e.jogs[j].nome, 'fica com', e.jogs[j].vida, 'de vida'); }
   } },
-  perderVida: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) if (!M.vidaFixa(e, j)) M.perderVida(e, j, q); } },   // 119.7
+  perderVida: { fx(e, f, ctx) { ctx.resultado = M.perderVidaFx(e, jogsDe(e, f, ctx), qtdDe(e, f.qtd, ctx)); } },   // 119.7
   // o Anel te tenta (CR 701.54a): o emblema ganha a próxima habilidade (até 4) e você escolhe uma criatura sua como
   // Portador (pode ser a mesma; sem criatura, só o emblema). O Portador é lendário etc. (estado.ts M.ehPortador/gatAnel)
   // selar (702.171a): esta Montaria fica selada até o fim do turno (lida no filtro 'selada')

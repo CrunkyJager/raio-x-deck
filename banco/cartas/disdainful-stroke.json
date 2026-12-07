@@ -1,0 +1,1 @@
+{"v":2,"n":"Disdainful Stroke","id":"11e02134-7b1a-46a4-a89e-7539dd1efada","oracleHash":"61572c1e","custo":{"g":1,"p":["U"]},"vm":2,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":{"zona":"pilha","vm":{"min":4}}}],"fx":[{"op":"anular","em":{"alvo":0}}],"rev":{"por":"adepto-b","em":"2026-12-07","teste":"lote-modelos-47.json"}}
