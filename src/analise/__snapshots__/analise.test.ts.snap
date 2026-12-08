@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
     "Austere Command → Sword of Fire and Ice",
-    "Cloud's Limit Break → Herald of War",
+    "Cloud's Limit Break → Pain for All",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → The Earth Crystal",
     "Aetherize → Herald's Horn",
-    "Counterspell → Broken Bond",
+    "Counterspell → Harbinger of the Tides",
   ],
 }
 `;
@@ -319,7 +319,7 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "trocas": [
     "Flawless Maneuver → Herald of War",
     "Archfiend of Depravity → Memnarch, the Warden",
-    "Deflecting Swat → Caustic Bronco",
+    "Deflecting Swat → Chandra, Torch of Defiance",
   ],
 }
 `;
@@ -371,8 +371,8 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "terrenos": 39,
   "total": 100,
   "trocas": [
-    "Risen Reef → Broken Bond",
     "Ashaya, Soul of the Wild → Exemplar of Light",
+    "Risen Reef → Broken Bond",
     "Kodama of the East Tree → Dragonback Assault",
   ],
 }
@@ -444,8 +444,8 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → The Sackville-Bagginses",
-    "Indebted Spirit → Bontu's Monument",
+    "Reanimate → Bontu's Monument",
+    "Reassembling Skeleton → The Sackville-Bagginses",
   ],
 }
 `;
@@ -481,7 +481,7 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "trocas": [
     "Dracogenesis → Aurelia, the Law Above",
     "Smothering Tithe → Niv-Mizzet, Guildpact",
-    "Rhythm of the Wild → Parapet Thrasher",
+    "Rhythm of the Wild → Frostcliff Siege",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Fevered Visions → Pashalik Mons",
     "Blossoming Defense → Ugin, the Ineffable",
-    "Molten Psyche → Kozilek's Unsealing",
+    "Molten Psyche → Rolling Hamsphere",
   ],
 }
 `;
