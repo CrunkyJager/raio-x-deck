@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.229.0 — 08/12/2026 · T32: marcas do deck (goad, controle, aleatório, simétrico, trava)
+- O perfil do banco próprio ganha marcas (sem regex): goad, controle (doa/troca), aleatório, simétrico, trava. 29 cartas de stax/group hug/caos no banco; travar e política pelas marcas; pesarMarcas ±0,5 no plano; etiqueta na janela da carta. Portado do ramo t32-marcas (04/12). BONESINGER.
+- Banco de 30 (ramo × main): 30/30, +0,87 → +0,85 (ruído). Ur-Dragon −2 → −4,5 vinha de 1 troca nova (Smothering Tithe → Aurelia): Mesa n=300 −0,33 ±1,0 = ruído. Rin and Seri e Pantlaza iguais.
+- Humble Defector: junta o alvo (T32) com "só no seu turno" (lote 56).
+
 ## v0.228.0 — 08/12/2026 · lote 57 do motor
 - 8 cartas: Treasonous Ogre, End the Festivities, Jumbo Cactuar, Preposterous Proportions, Spine of Ish Sah, Gateway Plaza, Throne of the God-Pharaoh, Argentum Armor; caso Vitest do Throne. SPIRITSEER.
 
