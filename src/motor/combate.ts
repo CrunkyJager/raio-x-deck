@@ -127,17 +127,17 @@ function custoCombate(e: Estado, modo: string, o: Obj, alvo?: Atacado) {
 M.custoCombate = custoCombate;
 const somaCusto = (cs: CustoMana[]) => ({ g: cs.reduce((s, c) => s + c.g, 0), p: cs.flatMap(c => c.p) });
 // fim da declaração: total das criaturas taxadas. Se não fecha, tira a de custo maior até fechar; depois pergunta
-// pagar ou não (sem pagar, as taxadas saem — a declaração com elas seria ilegal, 508.1d/509.1d). Devolve as que saem.
-// No ataque, quem não pagou refaz a declaração inteira sem elas (508.1h → 508.1: declaração ilegal volta ao início).
+// pagar ou não (sem pagar, as taxadas saem — a declaração com elas seria ilegal, 508.1d/509.1d). Devolve as que saem e o
+// pagamento, feito só na declaração final (508.1h): no ataque, com taxada de fora, refaz tudo sem elas (508.1) e a mana fica.
 function cobrarCombate(e: Estado, j: number, tx: { k: string; c: CustoMana }[], ask: Perguntar, tipo: string) {   // tx: chave + custo de cada taxada
   const fica = tx.filter(x => x.c.g || x.c.p.length).sort((a, b) => (a.c.g + a.c.p.length) - (b.c.g + b.c.p.length));
   const sai: any[] = [];
   while (fica.length && !M.planoMana(e, j, somaCusto(fica.map(x => x.c)))) sai.push(fica.pop()!.k);
-  if (!fica.length) return sai;
+  const nada = () => {}; if (!fica.length) return { sai, paga: nada };
   const total = somaCusto(fica.map(x => x.c));
   const op = ask!(j, 'custoCombate', [{ a: 'pagar' }, { a: 'naoPagar' }], { tipo, custo: total, n: fica.length, ids: fica.map(x => x.k) });
-  if (op.a === 'pagar') { M.pagarComPlano(e, j, total); M.log(e, e.jogs[j].nome, 'paga', '{' + total.g + '}' + total.p.map(c => '{' + c + '}').join(''), 'para', tipo === 'atacar' ? 'atacar' : 'bloquear'); return sai; }
-  return sai.concat(fica.map(x => x.k));
+  if (op.a === 'pagar') return { sai, paga: () => { M.pagarComPlano(e, j, total); M.log(e, e.jogs[j].nome, 'paga', '{' + total.g + '}' + total.p.map(c => '{' + c + '}').join(''), 'para', tipo === 'atacar' ? 'atacar' : 'bloquear'); } };
+  return { sai: sai.concat(fica.map(x => x.k)), paga: nada };
 }
 M.PROC.atacar = (e, P, ask) => {
   const a = P.j, alvos = alvosAtaque(e, a);
@@ -185,7 +185,7 @@ M.PROC.atacar = (e, P, ask) => {
     if (op.a === 'todos') { for (const id of juntas) if (alvosDe(id).some(x => x.jog === t.jog && x.o === t.o)) decl[id] = t; } else decl[op.id] = t;
     ask.etapa();
   }
-  const sai = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k]) })), ask, 'atacar');
+  const { sai, paga } = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k]) })), ask, 'atacar');
   // 508.1/508.1h: sem pagar, a declaração não vale; refaz do zero sem as taxadas que ficaram de fora (podem mudar os
   // alvos das outras, "ataca sozinha", limites por jogador). As de fora não são mais requisito (508.1d).
   if (sai.length) {
@@ -193,7 +193,7 @@ M.PROC.atacar = (e, P, ask) => {
     if (aptos.some(id => alvosDe(id).length)) { P.decl = {}; ask.etapa(); return M.PROC.atacar(e, P, ask); }
     for (const k of sai) delete decl[k];
   }
-  e.proc = null;
+  paga(); e.proc = null;                                                                   // 508.1h: paga a declaração final
   const C = e.turno.combate = { atk: [] as any[], etapa: 0, duas: false, deu1: {} as any };
   for (const k of aptos) {
     const alvo = decl[k]; if (!alvo) continue;
@@ -315,7 +315,8 @@ M.PROC.bloquear = (e, P, ask) => {
     else bl[op.id] = meus.find(i => C.atk[i].id === op.atk);
     ask.etapa();
   }
-  for (const k of cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[+k]) })), ask, 'bloquear')) delete bl[k];
+  const cb = cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[+k]) })), ask, 'bloquear');
+  for (const k of cb.sai) delete bl[k]; cb.paga();                                         // bloqueio não se refaz: paga já
   { const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;   // 702.110b: ameaça/Pathrazer com menos → saem
     for (const k in bl) if (conta[bl[k]] < M.minBloq(e, e.objs[C.atk[bl[k]].id])) delete bl[k]; }
   e.proc = null;
