@@ -7,6 +7,13 @@ Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 08/12 11h — main = v0.219.0
+- 07/12 noite: v0.217 lotes 49+50 · v0.218 lote 51. 08/12: **v0.219 ataque taxado não trava** (Go-Shintai/Giada estouravam 50 min no banco; BONESINGER, caso 508.1d).
+- Banco de 30 da v0.214 (run 47896642583): 28/30, +0,86 nos 25 em comum com a v0.207. Banco do conserto da trava: run 48070553971 (esperado 30/30).
+- **T27 fecha + T28 (a ideia manda no plano)** prontas no ramo `t27-fecha-t28`, NÃO juntadas: banco (run 47908158898) +0,71 → +0,61 (ruído), mas First Sliver (5 cores) perde Arcane Signet/Chromatic Lantern/Cultivate e cai +2,5 → 0; Vivi +1,5 → −2; Anikthea −1,5 → −5,5 (só muda Composer × Dryad). WARLOCK medindo na Mesa antes de juntar.
+- **Decidi sem você (revisar):** segurar a T28 até a medição; lote 49 (2 cartas) esperou o 50 para poupar uma bateria.
+- **Rodando:** BONESINGER 508.1h (mana do custo de ataque perdida na declaração refeita); SPIRITSEER lote 52; WARLOCK T28.
+
 ## 07/12 17h — main = v0.216.0
 - v0.210 lote 44 · v0.211 lote 45 · v0.212 **a Mesa não trava ao anular mágica** (WARLOCK) · v0.213 lote 46 · v0.214 **T23 feita: Vivi, Pantlaza e Urza não eram lentos, eram 3 bugs** (BONESINGER) · v0.215 lote 47 + **"ganha vida igual à perdida" ganhava 0** (Gray Merchant e cia.) · v0.216 lote 48 + campo enorme mais leve (Omnath).
 - **Decidi sem você (revisar):** índice incremental do campo NÃO (só 1 partida em 200 ganharia); Anikthea −1 e Baylen −1 = ruído, sem conserto; cancelei o banco de 30 da v0.209 (ia travar 50 min pelos bugs acima); Krenko −0,5 / Edgar +0,5 nas partidas da v0.215 aceitos (efeito do conserto do dreno).
