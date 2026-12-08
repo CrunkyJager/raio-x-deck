@@ -10849,6 +10849,12 @@ caso('615.1', "lote 54 (modelos): Fog Bank — previne o dano de combate que lev
   igual(M.substDano(e, 2, { fonte: fb, combate: true, o: urso }), 0, 'causa em combate: 0');
   igual(M.substDano(e, 2, { fonte: urso, o: fb }), 2, 'fora do combate: passa');
 });
+caso('701.8', "lote 55 (modelos): Nevinyrral's Disk — {1}, vira: destrói artefatos, criaturas e encantamentos (ele também); terreno fica", () => {
+  const e = cena({ campo: [[0, "Nevinyrral's Disk"], [0, 'Forest'], [0, 'Grizzly Bears'], [1, 'Sol Ring']] });
+  M.avancar(e); ativa(e, "Nevinyrral's Disk"); resolvePilha(e);
+  igual(['Grizzly Bears', 'Sol Ring', "Nevinyrral's Disk"].filter(n => e.campo.some((id: number) => e.objs[id].n === n)), [], 'foram embora');
+  ok(e.campo.some((id: number) => e.objs[id].n === 'Forest'), 'o terreno fica');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
