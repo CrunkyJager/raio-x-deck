@@ -10978,6 +10978,21 @@ caso('701.13', "lote 64 (gabarito): Captain N'ghathrod — filtro moidaNoTurno: 
   e.turno.n++;
   igual(e.jogs[1].zonas.cemiterio.filter((id: number) => M.bate(e, e.objs[id], f, { voce: 0 })).length, 0, 'outro turno: nenhuma');
 });
+caso('603.4', "lote 65 (gabarito): Alela — 1ª mágica no turno do OPONENTE cria Faerie; a 2ª no mesmo turno não; no meu turno não", () => {
+  const e = cena({ campo: [[0, 'Alela, Cunning Conqueror'], [0, 'Grizzly Bears']], passo: 'principal1' }); e.pend = [];
+  const urso = objN(e, 0, 'Grizzly Bears');
+  e.turno.ativo = 0; M.evento(e, { ev: 'conjura', id: urso.id, j: 0 }); igual(e.pend.length, 0, 'meu turno: não');
+  e.turno.ativo = 1; M.evento(e, { ev: 'conjura', id: urso.id, j: 0 }); igual(e.pend.length, 1, 'turno dele: dispara');
+  M.evento(e, { ev: 'conjura', id: urso.id, j: 0 }); igual(e.pend.length, 1, '2ª no mesmo turno: não');
+});
+caso('603.2', "lote 65 (gabarito): Clement — criatura sua entra: alvo só criatura sua de VM MENOR que a que entrou", () => {
+  const e = cena({ campo: [[0, 'Clement, the Worrywort'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves']], passo: 'principal1' }); e.pend = [];
+  const g = M.carta('Clement, the Worrywort').gat[0];
+  const urso = objN(e, 0, 'Grizzly Bears');
+  const ctx = { voce: 0, este: objN(e, 0, 'Clement, the Worrywort').id, ev: { ev: 'entra', id: urso.id } };
+  const pode = e.campo.filter((id: number) => M.bate(e, e.objs[id], g.alvos[0].f, ctx)).map((id: number) => [e.objs[id].ctrl, e.objs[id].n]);
+  igual(pode, [[0, 'Llanowar Elves']], 'só o meu Llanowar (VM 1 < 2)');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
