@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.237.0 — 08/12/2026 · lotes 64 e 65 do motor
+- 5 comandantes do gabarito de planos: Sisay, Captain N'ghathrod (64); Alela, Clement, Zimone (65). Motor: filtro moidaNoTurno ("put there from their library this turn": moer marca a carta). Casos Vitest de N'ghathrod, Sisay, Alela (1ª mágica no turno do oponente) e Clement. Em falta: Clement (mana dos Frogs), Zimone (redução de custo com X). SPIRITSEER.
+
 ## v0.236.0 — 08/12/2026 · lotes 62 e 63 do motor
 - 9 comandantes do gabarito de planos: Brago, Fynn, Queen Marchesa, Killian, Valgavoth (62); Narset, Kinnan, Terra, K'rrik (63). Casos Vitest: Fynn (veneno), Marchesa (monarca do oponente), Valgavoth, Kinnan, Narset. Em falta: Killian ("Aura sua"), Terra (alvo do reflexo junto com o gatilho), K'rrik (2 de vida no lugar de {B}). SPIRITSEER.
 
