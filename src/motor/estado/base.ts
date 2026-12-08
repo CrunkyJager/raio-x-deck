@@ -28,7 +28,7 @@ const VIRADA = { n: '', tipos: ['Creature'], pt: [2, 2], custo: {}, vm: 0, cores
 const VIRADA_RESG = { ...VIRADA, kw: [{ k: 'resguardo', custo: { g: 2 } }] };
 M.dadoVirada = o => o.viradaComo === 'disfarce' || o.viradaComo === 'ocultar' ? VIRADA_RESG : VIRADA;
 M.viradaBaixo = o => !!o && !!o.faceBaixo && (o.zona === 'campo' || o.zona === 'pilha');
-M.dadoBase = (e, o) => o.faceBaixo && (o.zona === 'campo' || o.zona === 'pilha') ? M.dadoVirada(o) : o.ficha ? o.ficha : o.clone ? o.clone : o.face == null ? M.carta(o.n) : o.fundidaCom && o.zona === 'campo' ? dadoFundida(e, o) : M.dadoFace(M.carta(o.n), o.face);
+M.dadoBase = (e, o) => o.faceBaixo && (o.zona === 'campo' || o.zona === 'pilha') ? M.dadoVirada(o) : o.ficha ? o.ficha : o.hab && o.hab.ficha ? o.hab.ficha : o.clone ? o.clone : o.face == null ? M.carta(o.n) : o.fundidaCom && o.zona === 'campo' ? dadoFundida(e, o) : M.dadoFace(M.carta(o.n), o.face);
 // fundida (meld, 712.8g): o valor de mana é a soma dos das frentes das duas cartas (a face de trás não tem custo)
 const FUNDIDA = new Map<string, any>();
 const dadoFundida = (e: Estado, o: Obj) => {
