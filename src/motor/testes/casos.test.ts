@@ -10910,6 +10910,14 @@ caso('602.2', "lote 60 (modelos): Ghoulcaller Gisa — {B}, vira, sacrifica outr
   igual(e.campo.filter((id: number) => e.objs[id].n === 'Zombie Token').length, 2, 'dois Zumbis');
   ok(!e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'o Urso foi sacrificado');
 });
+caso('603.2', "lote 61 (gabarito): Trostani, Selesnya's Voice — outra criatura minha entra: ganho vida igual à resistência dela", () => {
+  const e = cena({ campo: [[0, "Trostani, Selesnya's Voice"]], passo: 'principal1' }); e.pend = [];
+  const v0 = e.jogs[0].vida;
+  M.criarFicha(e, 0, { n: 'Muralha', tipos: ['Creature'], pt: [0, 4] });
+  M.criarFicha(e, 1, { n: 'Urso', tipos: ['Creature'], pt: [2, 2] });
+  M.avancar(e); resolvePilha(e);
+  igual(e.jogs[0].vida - v0, 4, 'só a minha conta: +4');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
