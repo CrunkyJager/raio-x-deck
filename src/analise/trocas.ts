@@ -28,6 +28,14 @@ export function suggestions(A: Analise, roleK: string, n = 8) {
 
 // ---------- trocas: quem sai e quem entra ----------
 export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|you may pay|If you don't/.test(c.o);
+/** carta do plano: conversa com o tema (sinergia), serve ao plano do comandante ou pesa no plano. Não sai por carta genérica
+ * (Rin and Seri e Pantlaza perdiam Cathars' Crusade, Garruk's Uprising, Skullspore Nexus para pôr terreno qualquer). */
+export const SIN_PLANO = 1, EF_PLANO = 0.75;
+export function ehDoPlano(A: Analise, c: Carta): boolean {
+  if (!c || isLand(c)) return false;
+  const cache: Dic<boolean> = A._doPlano || (A._doPlano = {});
+  return cache[c.name] ?? (cache[c.name] = sinergia(A, c).s >= SIN_PLANO || valorPlano(A, c).v >= 1 || efPlano(A, c) >= EF_PLANO);
+}
 export function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
 export function triangula(A: Analise, ctx: Dic) {
   const refs = (A.refs as Faixa[]).filter(r => r.k === 'lands' || EF_K.includes(r.k)).concat([{ k: 'plano', n: 'Plano (cartas do tema e ameaças)', lo: 30, hi: 48 }]);
@@ -88,11 +96,12 @@ export function triangula(A: Analise, ctx: Dic) {
     let best: any = null;
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
+      if (ehDoPlano(A, s.c) && !ehDoPlano(A, e.c)) continue;   // carta do plano só sai por outra do plano
       const r = ganho(s.c, e.c); const g = r.g - 0.04 * Math.log10(1 + (e.c.usd || 0));
       if (!best || g > best.g) best = { sai: s.c, entra: e.c, g, det: r.det, corpoV: { [s.c.name]: corpo(s.c) || 0, [e.c.name]: corpo(e.c) || 0 } };
     }
     if (!best || best.g < 0.12) break;
-    best.alts = ent.filter(x => x.c.name !== best.entra.name && ctx.cabe(x.c, best.sai)).map(x => ({ c: x.c, g: ganho(best.sai, x.c).g })).sort((a, b) => b.g - a.g).slice(0, 5).map(x => x.c.name);
+    best.alts = ent.filter(x => x.c.name !== best.entra.name && ctx.cabe(x.c, best.sai) && !(ehDoPlano(A, best.sai) && !ehDoPlano(A, x.c))).map(x => ({ c: x.c, g: ganho(best.sai, x.c).g })).sort((a, b) => b.g - a.g).slice(0, 5).map(x => x.c.name);
     best.altsOut = sais.filter(x => x.c.name !== best.sai.name && !isLand(x.c)).sort((a, b) => b.g - a.g).slice(0, 4).map(x => x.c.name);
     best.cnt = Object.fromEntries(refs.map(r => [r.k, listas[r.k].length]));
     aplica(best.sai, best.entra); ctx.usedOut.add(best.sai.name); ctx.usedIn.add(best.entra.name);
@@ -475,7 +484,8 @@ function trocasDeTerrenos(m: Montagem) {
   const quantas = Math.min(3, Math.ceil(faixa.lo - faixa.have));
   const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
   for (let i = 0; i < quantas; i++) {
-    const corte = m.proximoCorte(); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
-    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes().filter(n => n !== corte.c.name).slice(0, 4) });
+    const doPlano = (c: Carta) => ehDoPlano(analise, c);   // terreno é genérico: carta do plano não sai por ele
+    const corte = m.proximoCorte(doPlano); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
+    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(doPlano).filter(n => n !== corte.c.name).slice(0, 4) });
   }
 }
