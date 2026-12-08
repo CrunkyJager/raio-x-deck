@@ -10865,6 +10865,12 @@ caso('605.1a', "lote 56 (modelos): Ilysian Caryatid — 1 mana; com criatura de 
   M.ativarMana(e, 0, ca.id, 1, 0);
   igual(Object.values(e.jogs[0].reserva).reduce((a: number, b: any) => a + (b as number), 0), 2, 'duas manas');
 });
+caso('603.2', "lote 57 (modelos): Throne of the God-Pharaoh — no seu passo final cada oponente perde 1 por criatura sua virada", () => {
+  const e = cena({ campo: [[0, 'Throne of the God-Pharaoh'], [0, 'Grizzly Bears', { virada: true }], [0, 'Llanowar Elves', { virada: true }], [0, 'Grizzly Bears']], passo: 'principal1' }); e.pend = [];
+  const v1 = e.jogs[1].vida;
+  M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); M.avancar(e); resolveCom(e);
+  igual(v1 - e.jogs[1].vida, 2, 'duas viradas');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
