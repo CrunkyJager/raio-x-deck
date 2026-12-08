@@ -301,7 +301,7 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "trocas": [
     "Dolmen Gate → Chandra, Torch of Defiance",
     "Damn → Akiri, Fearless Voyager",
-    "Voice of Victory → Damocles Base, Sword of Kang",
+    "Voice of Victory → Herald of War",
   ],
 }
 `;
@@ -373,7 +373,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "trocas": [
     "Risen Reef → Exemplar of Light",
     "Arcane Signet → Dragonback Assault",
-    "Nature's Lore → Chandra, Torch of Defiance",
+    "Nature's Lore → Sundering Eruption // Volcanic Fissure",
   ],
 }
 `;
