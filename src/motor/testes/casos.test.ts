@@ -10787,6 +10787,29 @@ caso('613.4', "lote 51 (modelos): Thunderfoot Baloth — tenente só com o coman
   M.mover(e, c.id, 'campo');
   igual([M.poder(e, tb), M.resistencia(e, b), M.temKw(e, b, 'atropelar')], [7, 4, true], 'com comandante');
 });
+caso('603.2', "lote 52 (modelos): Hornet Nest recebe 3 de dano — cria 3 Insetos 1/1 com voar e toque mortífero", () => {
+  const e = cena({ campo: [[0, 'Hornet Nest']], passo: 'manutencao' }); e.pend = [];
+  const hn = objN(e, 0, 'Hornet Nest');
+  const fonte = M.criarFicha(e, 1, { n: 'Fonte', tipos: ['Creature'], pt: [1, 1] });
+  M.executar(e, { op: 'dano', qtd: 3, em: { alvo: 0 } }, { ...ctxDe(e), voce: 1, alvos: [[{ o: hn.id, ts: hn.ts }]], defAlvos: [{}], item: fonte.id }, (j: number, t: string, ops: Opcao[]) => ops[0]);
+  M.avancar(e); resolveCom(e);
+  const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.ctrl === 0);
+  igual([fs.length, fs.every(o => M.temKw(e, o, 'voar') && M.temKw(e, o, 'toqueMortifero'))], [3, true], 'três Insetos');
+});
+caso('510.2', "lote 52 (modelos): Dragon Mage causa dano de combate — cada jogador descarta a mão e compra 7", () => {
+  const e = cena({ campo: [[0, 'Dragon Mage']], mao: [[0, 'Forest'], [1, 'Forest'], [1, 'Forest']] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Dragon Mage')); fecha(e, 'atacar');
+  andaAte(e, 'principal2');
+  igual([e.jogs[1].vida, e.jogs[0].zonas.mao.length, e.jogs[1].zonas.mao.length], [35, 7, 7], 'dano 5 e mãos de 7');
+});
+caso('508.1', "lote 52 (modelos): Valley Rotcaller ataca com 2 Esquilos — oponente perde 2 e eu ganho 2", () => {
+  const e = cena({ campo: [[0, 'Valley Rotcaller']] });
+  for (let i = 0; i < 2; i++) M.criarFicha(e, 0, { n: 'Squirrel', tipos: ['Creature'], sub: ['Squirrel'], pt: [1, 1] });
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Valley Rotcaller')); fecha(e, 'atacar');
+  andaAte(e, 'principal2');
+  igual([v1 - e.jogs[1].vida, e.jogs[0].vida - v0], [3, 2], 'dreno 2 + 1 de combate');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
