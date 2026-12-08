@@ -126,9 +126,8 @@ function custoCombate(e: Estado, modo: string, o: Obj, alvo?: Atacado) {
 }
 M.custoCombate = custoCombate;
 const somaCusto = (cs: CustoMana[]) => ({ g: cs.reduce((s, c) => s + c.g, 0), p: cs.flatMap(c => c.p) });
-// fim da declaração: total das criaturas taxadas. Se não fecha, tira a de custo maior até fechar; depois pergunta
-// pagar ou não (sem pagar, as taxadas saem — a declaração com elas seria ilegal, 508.1d/509.1d). Devolve as que saem e o
-// pagamento, feito só na declaração final (508.1h): no ataque, com taxada de fora, refaz tudo sem elas (508.1) e a mana fica.
+// fim da declaração: soma as taxadas; se não fecha, tira a de custo maior até fechar e pergunta pagar ou não (sem pagar, saem:
+// 508.1d/509.1d). Devolve as que saem e o pagamento, só na declaração final (508.1h: o ataque refaz sem as de fora, a mana fica).
 function cobrarCombate(e: Estado, j: number, tx: { k: string; c: CustoMana }[], ask: Perguntar, tipo: string) {   // tx: chave + custo de cada taxada
   const fica = tx.filter(x => x.c.g || x.c.p.length).sort((a, b) => (a.c.g + a.c.p.length) - (b.c.g + b.c.p.length));
   const sai: any[] = [];
