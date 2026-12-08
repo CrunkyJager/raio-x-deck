@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.223.0 — 08/12/2026 · T29 (a): gabarito de planos medido pelo catálogo
+- mede.js mede o catálogo (src/analise/planos.ts): principal = 1º plano ligado na ordem da frase, tribo fora, lê P.ativos. Exato 48/109 (antes 10), principal no gabarito 52, gabarito entre os ligados 53; sem plano 32, falsos 47 (24 de ataque sozinho). A medida 29/56 do levantamento lia P[k] e estava errada. Nova base do CI 48/52/53; linha-base.md com tabela por plano. BONESINGER.
+- Os avisos da partida com IA (amostra de 20) já apareciam na v0.222: não vêm desta mudança.
+
 ## v0.222.0 — 08/12/2026 · T27 fecha e T28: a ideia manda no plano
 - T27: o que cada plano quer (funções com peso) sai do valorPlano e vai para o catálogo (src/analise/planos.ts); foto dos 34 decks idêntica.
 - T28: o plano vem da ideia escrita (sinônimos do catálogo) → senão do palpite pelo comandante → senão o quadro pede a ideia; a contagem de cartas do deck só aparece como pista. O quadro mostra a fonte do plano; "Refazer as trocas com esta ideia". BONESINGER.
