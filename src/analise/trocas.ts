@@ -28,13 +28,27 @@ export function suggestions(A: Analise, roleK: string, n = 8) {
 
 // ---------- trocas: quem sai e quem entra ----------
 export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|you may pay|If you don't/.test(c.o);
-/** carta do plano: conversa com o tema (sinergia), serve ao plano do comandante ou pesa no plano. Não sai por carta genérica
- * (Rin and Seri e Pantlaza perdiam Cathars' Crusade, Garruk's Uprising, Skullspore Nexus para pôr terreno qualquer). */
-export const SIN_PLANO = 1, EF_PLANO = 0.75;
-export function ehDoPlano(A: Analise, c: Carta): boolean {
-  if (!c || isLand(c)) return false;
-  const cache: Dic<boolean> = A._doPlano || (A._doPlano = {});
-  return cache[c.name] ?? (cache[c.name] = sinergia(A, c).s >= SIN_PLANO || valorPlano(A, c).v >= 1 || efPlano(A, c) >= EF_PLANO);
+/** o que a carta faz e não pode perder na troca: ramp ou compra com efetividade ≥ EF_PAPEL e peso no plano ≥ EF_PECA.
+ * Carta guardada só sai por outra que faça cada um desses papéis igual ou melhor (terreno genérico não faz nenhum).
+ * Medido na Mesa: Cultivate→The Fire Crystal e Elemental Bond→City of Brass (Pantlaza), Solemn Simulacrum→Pashalik Mons
+ * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
+export const EF_PAPEL = 0.4, EF_PECA = 0.4;
+const PAPEIS_GUARDADOS = ['ramp', 'draw'];
+export function papeisGuardados(A: Analise, c: Carta): Dic<number> {
+  if (!c || isLand(c)) return {};
+  const cache: Dic<Dic<number>> = A._guardados || (A._guardados = {});
+  if (cache[c.name]) return cache[c.name];
+  const efetiva = efetividade(A, c).v, guardados: Dic<number> = {};
+  for (const k of PAPEIS_GUARDADOS) if ((efetiva[k] || 0) >= EF_PAPEL) guardados[k] = efetiva[k];
+  const peca = efPlano(A, c); if (peca >= EF_PECA) guardados.plano = peca;
+  return (cache[c.name] = guardados);
+}
+/** sai pode dar lugar a entra? (entra null ou terreno: só se sai não guarda nada) */
+export function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
+  const guardados = Object.entries(papeisGuardados(A, sai)); if (!guardados.length) return true;
+  if (!entra || isLand(entra)) return false;
+  const efetiva = efetividade(A, entra).v, peca = efPlano(A, entra);
+  return guardados.every(([k, x]) => (k === 'plano' ? peca : efetiva[k] || 0) >= x);
 }
 export function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
 export function triangula(A: Analise, ctx: Dic) {
@@ -96,12 +110,12 @@ export function triangula(A: Analise, ctx: Dic) {
     let best: any = null;
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
-      if (ehDoPlano(A, s.c) && !ehDoPlano(A, e.c)) continue;   // carta do plano só sai por outra do plano
+      if (!podeSairPor(A, s.c, e.c)) continue;   // ramp, compra e peça do plano só saem por carta que faça o mesmo
       const r = ganho(s.c, e.c); const g = r.g - 0.04 * Math.log10(1 + (e.c.usd || 0));
       if (!best || g > best.g) best = { sai: s.c, entra: e.c, g, det: r.det, corpoV: { [s.c.name]: corpo(s.c) || 0, [e.c.name]: corpo(e.c) || 0 } };
     }
     if (!best || best.g < 0.12) break;
-    best.alts = ent.filter(x => x.c.name !== best.entra.name && ctx.cabe(x.c, best.sai) && !(ehDoPlano(A, best.sai) && !ehDoPlano(A, x.c))).map(x => ({ c: x.c, g: ganho(best.sai, x.c).g })).sort((a, b) => b.g - a.g).slice(0, 5).map(x => x.c.name);
+    best.alts = ent.filter(x => x.c.name !== best.entra.name && ctx.cabe(x.c, best.sai) && podeSairPor(A, best.sai, x.c)).map(x => ({ c: x.c, g: ganho(best.sai, x.c).g })).sort((a, b) => b.g - a.g).slice(0, 5).map(x => x.c.name);
     best.altsOut = sais.filter(x => x.c.name !== best.sai.name && !isLand(x.c)).sort((a, b) => b.g - a.g).slice(0, 4).map(x => x.c.name);
     best.cnt = Object.fromEntries(refs.map(r => [r.k, listas[r.k].length]));
     aplica(best.sai, best.entra); ctx.usedOut.add(best.sai.name); ctx.usedIn.add(best.entra.name);
@@ -484,8 +498,8 @@ function trocasDeTerrenos(m: Montagem) {
   const quantas = Math.min(3, Math.ceil(faixa.lo - faixa.have));
   const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
   for (let i = 0; i < quantas; i++) {
-    const doPlano = (c: Carta) => ehDoPlano(analise, c);   // terreno é genérico: carta do plano não sai por ele
-    const corte = m.proximoCorte(doPlano); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
-    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(doPlano).filter(n => n !== corte.c.name).slice(0, 4) });
+    const guardada = (c: Carta) => !podeSairPor(analise, c, null);   // terreno é genérico: carta guardada não sai por ele
+    const corte = m.proximoCorte(guardada); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
+    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
   }
 }
