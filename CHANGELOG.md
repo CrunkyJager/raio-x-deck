@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.220.0 — 08/12/2026 · lote 52 do motor
+- 7 cartas do SPIRITSEER: Hornet Nest, Insidious Fungus, Dragon Mage, Valley Rotcaller, Overlord of the Floodpits, Unquestioned Authority, Geode Rager. Régua 3875/3875.
+- Conserto: a sala da masmorra na pilha (Undercity — Forge) mirada por Return the Favor travava o jogo ("carta fora da base RX").
+
 ## v0.219.0 — 08/12/2026 · ataque taxado não trava a partida
 - Com Ghostly Prison/Sphere of Safety/Propaganda e mana para pagar só parte, a declaração refeita oferecia "todos" para um alvo que ninguém podia atacar e girava para sempre (Go-Shintai e Giada estouravam 50 min no banco de 30). Agora "todos" só onde alguma criatura livre vai, e "ataca se puder" só obriga com alvo possível (508.1d). Caso no Vitest. Achado do BONESINGER.
 
