@@ -7,6 +7,12 @@ Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 08/12 14h30 — main = v0.230.0
+- v0.225–v0.228 e v0.230: lotes 54–58 (SPIRITSEER) · **v0.229 T32 marcas** (banco 30/30 ruído; CI gabarito 48/52/53).
+- **Achado (WARLOCK, Mesa n=300):** em Rin and Seri (−2,3 ±1,0), Pantlaza (−3,7 ±1,4) e Breya (Solemn −1,7 ±0,7) as trocas cortam ramp/compra/peça do plano por carta genérica. Causa provável: faixa fixa de ramp 10–15 / compra 10–16 → 18 vira "sobra".
+- **Decidi sem você (revisar):** a regra "plano não sai por genérica" pela SINERGIA foi rejeitada (bloqueava trocas boas: Skullspore→City +2,5, Garruk's Uprising→Forge +2,0). BONESINGER monta pela FUNÇÃO: ramp/compra ≥ 0,4 só sai por igual/melhor; efPlano ≥ 0,4 idem; terreno não corta protegido. Junta só com banco 30/30, média ≥ main e os 3 decks iguais ou melhores. Pendência: faixa de ramp/compra por plano/curva (T29/T30).
+- Wise Mothman vence 3,5% na Mesa: WARLOCK conferindo se o motor faz a vitória por mill (704.5b).
+
 ## 08/12 11h40 — main = v0.224.0
 - v0.223 **T29 (a)**: mede.js pelo catálogo, base do CI 48/52/53 · v0.224 lote 53 (5 cartas).
 - **Decidi sem você (revisar):** Anikthea na Mesa −3 ±3,9 = ruído, a T28 fica. T32: o ramo velho `t32-marcas` (04/12, 218 commits atrás, nunca provado) será portado pelo BONESINGER no `t32-marcas-2`; o velho fica guardado. Rin and Seri −2 ±3,2 = ruído, mas as trocas negativas são peças de tribo/proteção → WARLOCK confirma 3 pares com n=300 antes de mexer no peso. Os avisos "partida IA" do CI (amostra 20) já vinham da v0.222: não é regressão.
