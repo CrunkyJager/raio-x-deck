@@ -10871,6 +10871,14 @@ caso('603.2', "lote 57 (modelos): Throne of the God-Pharaoh — no seu passo fin
   M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); M.avancar(e); resolveCom(e);
   igual(v1 - e.jogs[1].vida, 2, 'duas viradas');
 });
+caso('614.1c', "lote 58 (modelos): Dragonstorm Globe — seu Dragão entra com +1/+1; o que não é Dragão, não", () => {
+  const e = cena({ campo: [[0, 'Dragonstorm Globe']], mao: [[0, 'Thunderbreak Regent'], [0, 'Grizzly Bears']], passo: 'principal1' }); e.pend = [];
+  const dr = e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === 'Thunderbreak Regent')!, ur = e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === 'Grizzly Bears')!;
+  const pr = (j: number, t: string, ops: Opcao[]) => ops[0];
+  M.aplicarEntrada(e, M.decidirEntrada(e, dr, 0, {}, pr)); M.aplicarEntrada(e, M.decidirEntrada(e, ur, 0, {}, pr));
+  const m = (id: number) => { const o = e.campo.map((x: number) => e.objs[x]).find((o: any) => o.n === e.objs[id].n); return (o && o.marc && o.marc['+1/+1']) || 0; };
+  igual([m(dr), m(ur)], [1, 0], 'só o Dragão');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
