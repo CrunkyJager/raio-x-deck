@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.236.0 — 08/12/2026 · lotes 62 e 63 do motor
+- 9 comandantes do gabarito de planos: Brago, Fynn, Queen Marchesa, Killian, Valgavoth (62); Narset, Kinnan, Terra, K'rrik (63). Casos Vitest: Fynn (veneno), Marchesa (monarca do oponente), Valgavoth, Kinnan, Narset. Em falta: Killian ("Aura sua"), Terra (alvo do reflexo junto com o gatilho), K'rrik (2 de vida no lugar de {B}). SPIRITSEER.
+
 ## v0.235.0 — 08/12/2026 · lote 61 do motor
 - 5 comandantes do gabarito de planos: Trostani, Zo-Zu, Child of Alara, Oloro, Numot; caso Vitest do Trostani. SPIRITSEER.
 
