@@ -10825,6 +10825,22 @@ caso('508.1', "lote 52 (modelos): Valley Rotcaller ataca com 2 Esquilos — opon
   andaAte(e, 'principal2');
   igual([v1 - e.jogs[1].vida, e.jogs[0].vida - v0], [3, 2], 'dreno 2 + 1 de combate');
 });
+caso('603.2', "lote 53 (modelos): Flumph recebe dano — eu e o oponente-alvo compramos 1", () => {
+  const e = cena({ campo: [[0, 'Flumph']], passo: 'principal1' }); e.pend = [];
+  const fl = objN(e, 0, 'Flumph');
+  const fonte = M.criarFicha(e, 1, { n: 'Fonte', tipos: ['Creature'], pt: [1, 1] });
+  const m0 = e.jogs[0].zonas.mao.length, m1 = e.jogs[1].zonas.mao.length;
+  M.executar(e, { op: 'dano', qtd: 1, em: { alvo: 0 } }, { ...ctxDe(e), voce: 1, alvos: [[{ o: fl.id, ts: fl.ts }]], defAlvos: [{}], item: fonte.id }, (j: number, t: string, ops: Opcao[]) => ops[0]);
+  M.avancar(e); resolveCom(e);
+  igual([e.jogs[0].zonas.mao.length - m0, e.jogs[1].zonas.mao.length - m1], [1, 1], 'os dois compram');
+});
+caso('604.3', "lote 53 (modelos): Mogis — devoção baixa: não é criatura; na manutenção do oponente sem criatura ele leva 2", () => {
+  const e = cena({ campo: [[0, 'Mogis, God of Slaughter']], passo: 'manutencao' }); e.pend = [];
+  const mg = objN(e, 0, 'Mogis, God of Slaughter'), v1 = e.jogs[1].vida;
+  igual(M.temTipo(e, mg, 'Creature'), false, 'devoção 2 < 7');
+  M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 1 }); M.avancar(e); resolveCom(e);
+  igual(v1 - e.jogs[1].vida, 2, 'dois de dano');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

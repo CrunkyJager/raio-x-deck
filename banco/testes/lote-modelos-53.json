@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-53",
+ "por": "adepto-b",
+ "em": "2026-12-07",
+ "nota": "Plano Arena: fila --top 320 (5 cartas)",
+ "casos": [
+  {
+   "carta": "Flumph",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Summoner's Pact",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Beseech the Queen",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Mogis, God of Slaughter",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ink-Eyes, Servant of Oni",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
