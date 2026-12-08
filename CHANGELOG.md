@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.231.0 — 08/12/2026 · lote 59 + mágica não mira a si mesma (CR 115.5)
+- 8 cartas: Abundant Growth, Tifa Lockhart, Wavebreak Hippocamp, Vega, Ingenious Artillerist, Kaervek, Baldur's Gate, Entity Tracker; caso Vitest da Tifa.
+- Conserto do motor (pilha/alvos.ts): uma mágica na pilha não pode mirar a si mesma (CR 115.5). O Rewind anulava a si mesmo e a resolução seguia sem pilha ou não terminava; caso 115.5. SPIRITSEER.
+
 ## v0.230.0 — 08/12/2026 · lote 58 do motor
 - 4 cartas: Dragonstorm Globe, Ioreth of the Healing House, Brass Squire, Kuldotha Forgemaster; caso Vitest do Globe. SPIRITSEER.
 
