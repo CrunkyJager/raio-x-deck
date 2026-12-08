@@ -7486,6 +7486,29 @@ caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a
   ok(!e.perg || e.perg.tipo !== 'custoCombate', 'atacar o planeswalker não custa');
   ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.loyalty < lea, 'Liliana levou o dano');
 });
+caso('508.1d', 'Ghostly Prison com mana para uma só: refeita a declaração, quem "ataca se puder" e ficou de fora não segura o "pronto", e o "todos" não aparece sem quem possa (laço da Giada no banco de 30)', () => {
+  // ordem no campo: o Urso fica com o {2} (a cobrança tira as de custo maior do fim); o Hill Giant e o Cyclops saem
+  const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Bloodrock Cyclops'], ...terras(1)]);
+  e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
+  const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant'), cy = objN(e, 0, 'Bloodrock Cyclops');
+  ate(e, 'atacar');
+  ok(!e.perg.ops.some(x => x.a === 'pronto'), 'o Cyclops tem que atacar: sem "pronto" de início');
+  atacaCom(e, gb); atacaCom(e, hg);                     // o Cyclops entra sozinho (única opção e obrigatória)
+  igual(e.perg && e.perg.tipo, 'custoCombate', 'pergunta o {2} de uma'); igual(e.perg.ctx.custo, { g: 2, p: [] });
+  respC(e, x => x.a === 'naoPagar');                    // não paga: as três ficam de fora e nenhuma tem outro alvo
+  ok(!e.perg || e.perg.tipo !== 'atacar', 'ninguém pode atacar: não refaz');
+  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'ninguém atacou');
+  const f = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Bloodrock Cyclops'], ...terras(1)]);
+  f.campo.forEach(id => { if (f.objs[id].ctrl === 0 && f.objs[id].n === 'Mountain') f.objs[id].virada = false; });
+  const gb2 = objN(f, 0, 'Grizzly Bears'), hg2 = objN(f, 0, 'Hill Giant'), cy2 = objN(f, 0, 'Bloodrock Cyclops');
+  ate(f, 'atacar'); atacaCom(f, gb2); atacaCom(f, hg2);
+  respC(f, x => x.a === 'pagar');                       // paga o Urso; Hill Giant e Cyclops ficam de fora e a declaração é refeita
+  igual(f.perg && f.perg.tipo, 'atacar', 'refaz a declaração'); atacaCom(f, gb2, { jog: 1 });
+  // sobra só o "pronto" (as de fora não atacam, o Cyclops não é requisito) e a declaração fecha sozinha. Antes sobrava
+  // só um "todos" que não declarava ninguém, respondido sozinho, para sempre (Giada, partida 142 do banco de 30)
+  ok(!f.perg || f.perg.tipo !== 'atacar', 'a declaração fechou');
+  ateFimCombate(f); ok(!hg2.virada && !cy2.virada, 'Hill Giant e Cyclops não atacaram');
+});
 caso('509.1d', 'Archangel of Tithes atacando: bloquear custa {1} por criatura (509.1d/f); desvirada, atacá-la custa {1} (508.1d)', () => {
   const e = combate([[0, 'Archangel of Tithes'], [1, 'Giant Spider'], [1, 'Forest']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Archangel of Tithes')); fecha(e, 'atacar');
