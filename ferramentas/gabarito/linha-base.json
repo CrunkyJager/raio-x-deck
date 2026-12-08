@@ -1,26 +1,50 @@
 {
- "data": "2026-11-30",
+ "data": "2026-12-08",
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
- "exato": 10,
- "principal_no_gab": 18,
- "gab_nos_prev": 24,
- "sem_palpite": 28,
- "fora_alcance": 69,
+ "exato": 48,
+ "principal_no_gab": 52,
+ "gab_nos_prev": 53,
+ "sem_palpite": 32,
+ "falsos": 47,
  "mapa": {
-  "voltron": 1,
-  "tokens": 2,
-  "counters": 4,
-  "graveyard": 21,
-  "artifacts": 15,
-  "enchant": 15,
-  "spells": 16,
-  "sac": 9,
-  "life": 11,
-  "lands": 12,
-  "combat": 3,
-  "draw": 28
+  "1": "voltron",
+  "2": "largo",
+  "3": "ataque",
+  "4": "grande",
+  "5": "veneno",
+  "6": "combates",
+  "7": "tempo",
+  "8": "trapaca",
+  "9": "aristo",
+  "10": "dreno",
+  "11": "vida",
+  "12": "landfall",
+  "13": "terrcemit",
+  "14": "blink",
+  "15": "enchant",
+  "16": "spells",
+  "17": "storm",
+  "18": "turnos",
+  "19": "fireball",
+  "20": "reanimar",
+  "21": "cemit",
+  "22": "mill",
+  "23": "controle",
+  "24": "limpa",
+  "25": "stax",
+  "26": "mld",
+  "27": "roubo",
+  "28": "mao",
+  "29": "goad",
+  "30": "fort",
+  "31": "hug",
+  "32": "caos",
+  "33": "pw",
+  "34": "combo",
+  "35": "altwin",
+  "36": "toolbox"
  },
  "linhas": [
   {
@@ -32,15 +56,13 @@
    "prev_todos": [
     1
    ],
-   "temas": [
-    "voltron"
-   ],
-   "flags": [
+   "ativos": [
     "voltron"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Cloud, Ex-SOLDIER",
@@ -50,23 +72,18 @@
    "prev_principal": 1,
    "prev_todos": [
     1,
-    2,
-    15,
     3
    ],
-   "temas": [
-    "voltron",
-    "tokens",
-    "artifacts",
-    "combat"
-   ],
-   "flags": [
-    "voltron",
-    "atk"
+   "ativos": [
+    "ataque",
+    "voltron"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Eriette of the Charmed Apple",
@@ -77,17 +94,25 @@
    ],
    "prev_principal": 1,
    "prev_todos": [
-    1
+    1,
+    10,
+    30,
+    33
    ],
-   "temas": [
-    "voltron"
-   ],
-   "flags": [
+   "ativos": [
+    "dreno",
+    "fort",
+    "pw",
     "voltron"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": [
+    10,
+    30,
+    33
+   ]
   },
   {
    "nome": "Giada, Font of Hope",
@@ -96,17 +121,13 @@
    "gab_sec": [
     11
    ],
-   "prev_principal": 4,
-   "prev_todos": [
-    4
-   ],
-   "temas": [
-    "counters"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Trostani, Selesnya's Voice",
@@ -119,13 +140,13 @@
    "prev_todos": [
     2
    ],
-   "temas": [
-    "tokens"
+   "ativos": [
+    "largo"
    ],
-   "flags": [],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Bello, Bard of the Brambles",
@@ -137,20 +158,18 @@
    "prev_principal": 1,
    "prev_todos": [
     1,
-    15,
     3
    ],
-   "temas": [
-    "enchant",
-    "combat"
-   ],
-   "flags": [
-    "voltron",
-    "atk"
+   "ativos": [
+    "ataque",
+    "voltron"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": [
+    1
+   ]
   },
   {
    "nome": "Isshin, Two Heavens as One",
@@ -159,13 +178,17 @@
    "gab_sec": [
     6
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 3,
+   "prev_todos": [
+    3
+   ],
+   "ativos": [
+    "ataque"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Winota, Joiner of Forces",
@@ -178,15 +201,13 @@
    "prev_todos": [
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Ghalta, Primal Hunger",
@@ -195,13 +216,17 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 4,
+   "prev_todos": [
+    4
+   ],
+   "ativos": [
+    "grande"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Gishath, Sun's Avatar",
@@ -214,15 +239,15 @@
    "prev_todos": [
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Miirym, Sentinel Wyrm",
@@ -231,17 +256,13 @@
    "gab_sec": [
     14
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2
-   ],
-   "temas": [
-    "tokens"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "The Gitrog, Ravenous Ride",
@@ -250,21 +271,21 @@
    "gab_sec": [
     13
    ],
-   "prev_principal": 9,
+   "prev_principal": 4,
    "prev_todos": [
-    9,
+    4,
     3
    ],
-   "temas": [
-    "sac",
-    "combat"
+   "ativos": [
+    "ataque",
+    "grande"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Atraxa, Praetors' Voice",
@@ -273,17 +294,17 @@
    "gab_sec": [
     33
    ],
-   "prev_principal": 11,
+   "prev_principal": 33,
    "prev_todos": [
-    11
+    33
    ],
-   "temas": [
-    "life"
+   "ativos": [
+    "pw"
    ],
-   "flags": [],
    "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "principal_no_gab": true,
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Fynn, the Fangbearer",
@@ -292,32 +313,40 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 3,
+   "prev_principal": 5,
    "prev_todos": [
+    5,
     3
    ],
-   "temas": [
-    "combat"
+   "ativos": [
+    "ataque",
+    "veneno"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Ixhel, Scion of Atraxa",
    "ci": "WBG",
    "gab_principal": 5,
    "gab_sec": [],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 5,
+   "prev_todos": [
+    5,
+    27
+   ],
+   "ativos": [
+    "veneno",
+    "roubo"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    27
+   ]
   },
   {
    "nome": "Lightning, Army of One",
@@ -326,21 +355,19 @@
    "gab_sec": [
     1
    ],
-   "prev_principal": 11,
+   "prev_principal": 3,
    "prev_todos": [
-    11,
     3
    ],
-   "temas": [
-    "life",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Najeela, the Blade-Blossom",
@@ -349,23 +376,19 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 2,
+   "prev_principal": 6,
    "prev_todos": [
-    2,
-    11,
+    6,
     3
    ],
-   "temas": [
-    "tokens",
-    "life",
-    "combat"
+   "ativos": [
+    "ataque",
+    "combates"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Tifa, Martial Artist",
@@ -374,19 +397,19 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 3,
+   "prev_principal": 6,
    "prev_todos": [
+    6,
     3
    ],
-   "temas": [
-    "combat"
+   "ativos": [
+    "ataque",
+    "combates"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Clement, the Worrywort",
@@ -397,11 +420,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Goro-Goro and Satoru",
@@ -410,38 +433,34 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    3
-   ],
-   "temas": [
-    "tokens",
-    "combat"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Yuriko, the Tiger's Shadow",
    "ci": "UB",
    "gab_principal": 7,
    "gab_sec": [],
-   "prev_principal": 3,
+   "prev_principal": 7,
    "prev_todos": [
+    7,
     3
    ],
-   "temas": [
-    "combat"
+   "ativos": [
+    "ataque",
+    "tempo"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Henzie \"Toolbox\" Torre",
@@ -450,17 +469,13 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 3,
-   "prev_todos": [
-    3
-   ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
-   "principal_no_gab": true,
-   "gab_nos_prev": false
+   "principal_no_gab": false,
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Jodah, the Unifier",
@@ -471,11 +486,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Pantlaza, Sun-Favored",
@@ -486,11 +501,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Yidris, Maelstrom Wielder",
@@ -501,15 +516,15 @@
    "prev_todos": [
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Zhulodok, Void Gorger",
@@ -520,11 +535,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Chatterfang, Squirrel General",
@@ -533,17 +548,13 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2
-   ],
-   "temas": [
-    "tokens"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Meren of Clan Nel Toth",
@@ -554,17 +565,17 @@
    ],
    "prev_principal": 21,
    "prev_todos": [
-    21,
-    9
+    21
    ],
-   "temas": [
-    "graveyard",
-    "sac"
+   "ativos": [
+    "cemit"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": true
+   "gab_nos_prev": false,
+   "falsos": [
+    21
+   ]
   },
   {
    "nome": "Sephiroth, Fabled SOLDIER",
@@ -574,39 +585,39 @@
    "prev_principal": 9,
    "prev_todos": [
     9,
-    11,
     3
    ],
-   "temas": [
-    "sac",
-    "life",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque",
+    "aristo"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Teysa Karlov",
    "ci": "WB",
    "gab_principal": 9,
    "gab_sec": [],
-   "prev_principal": 2,
+   "prev_principal": 9,
    "prev_todos": [
-    2,
-    11
+    9,
+    2
    ],
-   "temas": [
-    "tokens",
-    "life"
+   "ativos": [
+    "largo",
+    "aristo"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    2
+   ]
   },
   {
    "nome": "Ghyrson Starn, Kelermorph",
@@ -617,11 +628,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Ojer Axonil, Deepest Might",
@@ -630,11 +641,11 @@
    "gab_sec": [],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Purphoros, God of the Forge",
@@ -643,30 +654,34 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 10,
+   "prev_todos": [
+    10,
+    2
+   ],
+   "ativos": [
+    "largo",
+    "dreno"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    2
+   ]
   },
   {
    "nome": "Valgavoth, Harrower of Souls",
    "ci": "BR",
    "gab_principal": 10,
    "gab_sec": [],
-   "prev_principal": 4,
-   "prev_todos": [
-    4
-   ],
-   "temas": [
-    "counters"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Frodo, Adventurous Hobbit // Sam, Loyal Attendant",
@@ -675,40 +690,40 @@
    "gab_sec": [
     2
    ],
-   "prev_principal": 2,
+   "prev_principal": 3,
    "prev_todos": [
-    2,
-    11,
     3
    ],
-   "temas": [
-    "combat",
-    "tokens",
-    "life"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
-   "principal_no_gab": true,
-   "gab_nos_prev": true
+   "principal_no_gab": false,
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Oloro, Ageless Ascetic",
    "ci": "WUB",
    "gab_principal": 11,
    "gab_sec": [],
-   "prev_principal": 11,
+   "prev_principal": 10,
    "prev_todos": [
+    10,
     11
    ],
-   "temas": [
-    "life"
+   "ativos": [
+    "dreno",
+    "vida"
    ],
-   "flags": [],
-   "exato": true,
-   "principal_no_gab": true,
-   "gab_nos_prev": true
+   "exato": false,
+   "principal_no_gab": false,
+   "gab_nos_prev": true,
+   "falsos": [
+    10
+   ]
   },
   {
    "nome": "Aesi, Tyrant of Gyre Strait",
@@ -721,13 +736,13 @@
    "prev_todos": [
     12
    ],
-   "temas": [
-    "lands"
+   "ativos": [
+    "landfall"
    ],
-   "flags": [],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Hearthhull, the Worldseed",
@@ -736,23 +751,19 @@
    "gab_sec": [
     13
    ],
-   "prev_principal": 15,
+   "prev_principal": 10,
    "prev_todos": [
-    15,
-    12,
-    3,
-    28
+    10
    ],
-   "temas": [
-    "artifacts",
-    "lands",
-    "combat",
-    "draw"
+   "ativos": [
+    "dreno"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": true
+   "gab_nos_prev": false,
+   "falsos": [
+    10
+   ]
   },
   {
    "nome": "Omnath, Locus of Creation",
@@ -761,19 +772,17 @@
    "gab_sec": [
     13
    ],
-   "prev_principal": 11,
+   "prev_principal": 12,
    "prev_todos": [
-    11,
     12
    ],
-   "temas": [
-    "life",
-    "lands"
+   "ativos": [
+    "landfall"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Lord Windgrace",
@@ -782,21 +791,17 @@
    "gab_sec": [
     26
    ],
-   "prev_principal": 2,
+   "prev_principal": 13,
    "prev_todos": [
-    2,
-    21,
-    28
+    13
    ],
-   "temas": [
-    "tokens",
-    "graveyard",
-    "draw"
+   "ativos": [
+    "terrcemit"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "The Gitrog Monster",
@@ -805,17 +810,13 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 12,
-   "prev_todos": [
-    12
-   ],
-   "temas": [
-    "lands"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "The Necrobloom",
@@ -824,21 +825,21 @@
    "gab_sec": [
     21
    ],
-   "prev_principal": 2,
+   "prev_principal": 12,
    "prev_todos": [
-    2,
-    21,
-    12
+    12,
+    21
    ],
-   "temas": [
-    "tokens",
-    "graveyard",
-    "lands"
+   "ativos": [
+    "landfall",
+    "cemit"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    12
+   ]
   },
   {
    "nome": "Toph, the First Metalbender",
@@ -847,21 +848,13 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 4,
-   "prev_todos": [
-    4,
-    15,
-    3
-   ],
-   "temas": [
-    "counters",
-    "artifacts",
-    "combat"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Aminatou, the Fateshifter",
@@ -870,13 +863,17 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 14,
+   "prev_todos": [
+    14
+   ],
+   "ativos": [
+    "blink"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Atraxa, Grand Unifier",
@@ -885,17 +882,13 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 11,
-   "prev_todos": [
-    11
-   ],
-   "temas": [
-    "life"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Brago, King Eternal",
@@ -906,15 +899,15 @@
    "prev_todos": [
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Orvar, the All-Form",
@@ -923,19 +916,19 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 2,
+   "prev_principal": 16,
    "prev_todos": [
-    2,
     16
    ],
-   "temas": [
-    "tokens",
+   "ativos": [
     "spells"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    16
+   ]
   },
   {
    "nome": "Breya, Etherium Shaper",
@@ -944,40 +937,26 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    15,
-    11
-   ],
-   "temas": [
-    "tokens",
-    "artifacts",
-    "life"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": true
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Go-Shintai of Life's Origin",
    "ci": "WUBRG",
    "gab_principal": 15,
    "gab_sec": [],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    21
-   ],
-   "temas": [
-    "tokens",
-    "graveyard"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Mr. House, President and CEO",
@@ -986,38 +965,30 @@
    "gab_sec": [
     32
    ],
-   "prev_principal": 2,
+   "prev_principal": 32,
    "prev_todos": [
-    2,
-    15
+    32
    ],
-   "temas": [
-    "tokens",
-    "artifacts"
+   "ativos": [
+    "caos"
    ],
-   "flags": [],
    "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "principal_no_gab": true,
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Urza, Chief Artificer",
    "ci": "WUB",
    "gab_principal": 15,
    "gab_sec": [],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    15
-   ],
-   "temas": [
-    "tokens",
-    "artifacts"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": true
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Zur the Enchanter",
@@ -1026,19 +997,22 @@
    "gab_sec": [
     25
    ],
-   "prev_principal": 3,
+   "prev_principal": 36,
    "prev_todos": [
+    36,
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque",
+    "toolbox"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    36,
+    3
+   ]
   },
   {
    "nome": "Fire Lord Azula",
@@ -1047,21 +1021,19 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 16,
+   "prev_principal": 3,
    "prev_todos": [
-    16,
     3
    ],
-   "temas": [
-    "spells",
-    "combat"
+   "ativos": [
+    "ataque"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": true,
-   "principal_no_gab": true,
-   "gab_nos_prev": true
+   "exato": false,
+   "principal_no_gab": false,
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Talrand, Sky Summoner",
@@ -1070,19 +1042,17 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": 2,
+   "prev_principal": 16,
    "prev_todos": [
-    2,
     16
    ],
-   "temas": [
-    "tokens",
+   "ativos": [
     "spells"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Vivi Ornitier",
@@ -1091,19 +1061,17 @@
    "gab_sec": [
     17
    ],
-   "prev_principal": 4,
+   "prev_principal": 16,
    "prev_todos": [
-    4,
     16
    ],
-   "temas": [
-    "counters",
+   "ativos": [
     "spells"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Prismari, the Inspiration",
@@ -1112,17 +1080,19 @@
    "gab_sec": [
     16
    ],
-   "prev_principal": 16,
+   "prev_principal": 17,
    "prev_todos": [
+    17,
     16
    ],
-   "temas": [
-    "spells"
+   "ativos": [
+    "spells",
+    "storm"
    ],
-   "flags": [],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Storm, Force of Nature",
@@ -1131,21 +1101,21 @@
    "gab_sec": [
     16
    ],
-   "prev_principal": 16,
+   "prev_principal": 17,
    "prev_todos": [
-    16,
+    17,
     3
    ],
-   "temas": [
-    "spells",
-    "combat"
+   "ativos": [
+    "ataque",
+    "storm"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Zada, Hedron Grinder",
@@ -1156,15 +1126,19 @@
    ],
    "prev_principal": 16,
    "prev_todos": [
-    16
+    16,
+    2
    ],
-   "temas": [
+   "ativos": [
+    "largo",
     "spells"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    16
+   ]
   },
   {
    "nome": "Narset, Enlightened Master",
@@ -1173,21 +1147,22 @@
    "gab_sec": [
     6
    ],
-   "prev_principal": 16,
+   "prev_principal": 27,
    "prev_todos": [
-    16,
+    27,
     3
    ],
-   "temas": [
-    "spells",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque",
+    "roubo"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    27,
+    3
+   ]
   },
   {
    "nome": "Obeka, Brute Chronologist",
@@ -1196,85 +1171,83 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "prev_principal": 23,
+   "prev_todos": [
+    23
+   ],
+   "ativos": [
+    "controle"
+   ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    23
+   ]
   },
   {
    "nome": "Magus Lucea Kane",
    "ci": "URG",
    "gab_principal": 19,
    "gab_sec": [],
-   "prev_principal": 4,
+   "prev_principal": 19,
    "prev_todos": [
-    4,
-    16
+    19
    ],
-   "temas": [
-    "counters",
-    "spells"
+   "ativos": [
+    "fireball"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Zaxara, the Exemplary",
    "ci": "UBG",
    "gab_principal": 19,
    "gab_sec": [],
-   "prev_principal": 2,
+   "prev_principal": 19,
    "prev_todos": [
-    2,
-    4
+    19
    ],
-   "temas": [
-    "tokens",
-    "counters"
+   "ativos": [
+    "fireball"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Zimone, Infinite Analyst",
    "ci": "UG",
    "gab_principal": 19,
    "gab_sec": [],
-   "prev_principal": 4,
+   "prev_principal": 19,
    "prev_todos": [
-    4
+    19
    ],
-   "temas": [
-    "counters"
+   "ativos": [
+    "fireball"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Hashaton, Scarab's Fist",
    "ci": "WUB",
    "gab_principal": 20,
    "gab_sec": [],
-   "prev_principal": 2,
-   "prev_todos": [
-    2
-   ],
-   "temas": [
-    "tokens"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Muldrotha, the Gravetide",
@@ -1287,13 +1260,15 @@
    "prev_todos": [
     21
    ],
-   "temas": [
-    "graveyard"
+   "ativos": [
+    "cemit"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    21
+   ]
   },
   {
    "nome": "Terra, Herald of Hope",
@@ -1302,21 +1277,23 @@
    "gab_sec": [
     21
    ],
-   "prev_principal": 21,
+   "prev_principal": 20,
    "prev_todos": [
+    20,
     21,
     3
    ],
-   "temas": [
-    "graveyard",
-    "combat"
+   "ativos": [
+    "ataque",
+    "reanimar",
+    "cemit"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Quintorius, History Chaser",
@@ -1325,23 +1302,17 @@
    "gab_sec": [
     20
    ],
-   "prev_principal": 2,
+   "prev_principal": 21,
    "prev_todos": [
-    2,
-    21,
-    3,
-    28
+    21
    ],
-   "temas": [
-    "tokens",
-    "graveyard",
-    "combat",
-    "draw"
+   "ativos": [
+    "cemit"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Sidisi, Brood Tyrant",
@@ -1350,23 +1321,21 @@
    "gab_sec": [
     20
    ],
-   "prev_principal": 2,
+   "prev_principal": 21,
    "prev_todos": [
-    2,
     21,
     3
    ],
-   "temas": [
-    "tokens",
-    "graveyard",
-    "combat"
+   "ativos": [
+    "ataque",
+    "cemit"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Teval, the Balanced Scale",
@@ -1375,44 +1344,42 @@
    "gab_sec": [
     13
    ],
-   "prev_principal": 2,
+   "prev_principal": 21,
    "prev_todos": [
-    2,
     21,
     3
    ],
-   "temas": [
-    "tokens",
-    "graveyard",
-    "combat"
+   "ativos": [
+    "ataque",
+    "cemit"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Captain N'ghathrod",
    "ci": "UB",
    "gab_principal": 22,
    "gab_sec": [],
-   "prev_principal": 21,
+   "prev_principal": 22,
    "prev_todos": [
-    21,
+    22,
     3
    ],
-   "temas": [
-    "graveyard",
-    "combat"
+   "ativos": [
+    "ataque",
+    "mill"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Hope Estheim",
@@ -1421,59 +1388,53 @@
    "gab_sec": [
     11
    ],
-   "prev_principal": 21,
+   "prev_principal": 22,
    "prev_todos": [
-    21,
-    11
+    22
    ],
-   "temas": [
-    "graveyard",
-    "life"
+   "ativos": [
+    "mill"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Phenax, God of Deception",
    "ci": "UB",
    "gab_principal": 22,
    "gab_sec": [],
-   "prev_principal": 21,
+   "prev_principal": 22,
    "prev_todos": [
-    21
+    22
    ],
-   "temas": [
-    "graveyard"
+   "ativos": [
+    "mill"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "The Wise Mothman",
    "ci": "UBG",
    "gab_principal": 22,
    "gab_sec": [],
-   "prev_principal": 4,
+   "prev_principal": 3,
    "prev_todos": [
-    4,
-    21,
     3
    ],
-   "temas": [
-    "counters",
-    "graveyard",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Alela, Cunning Conqueror",
@@ -1484,37 +1445,28 @@
    ],
    "prev_principal": 29,
    "prev_todos": [
-    29,
-    2
+    29
    ],
-   "temas": [
-    "tokens"
-   ],
-   "flags": [
+   "ativos": [
     "goad"
    ],
    "exato": false,
    "principal_no_gab": true,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Hylda of the Icy Crown",
    "ci": "WU",
    "gab_principal": 23,
    "gab_sec": [],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    4
-   ],
-   "temas": [
-    "tokens",
-    "counters"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Y'shtola, Night's Blessed",
@@ -1525,17 +1477,17 @@
    ],
    "prev_principal": 16,
    "prev_todos": [
-    16,
-    11
+    16
    ],
-   "temas": [
-    "spells",
-    "life"
+   "ativos": [
+    "spells"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    16
+   ]
   },
   {
    "nome": "Avacyn, Angel of Hope",
@@ -1546,11 +1498,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Child of Alara",
@@ -1559,13 +1511,21 @@
    "gab_sec": [
     13
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 24,
+   "prev_todos": [
+    24,
+    4
+   ],
+   "ativos": [
+    "grande",
+    "limpa"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    4
+   ]
   },
   {
    "nome": "Grand Arbiter Augustin IV",
@@ -1574,32 +1534,38 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 25,
+   "prev_todos": [
+    25
+   ],
+   "ativos": [
+    "stax"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Numot, the Devastator",
    "ci": "WUR",
    "gab_principal": 26,
    "gab_sec": [],
-   "prev_principal": 3,
+   "prev_principal": 26,
    "prev_todos": [
+    26,
     3
    ],
-   "temas": [
-    "combat"
+   "ativos": [
+    "ataque",
+    "mld"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Zo-Zu the Punisher",
@@ -1608,17 +1574,13 @@
    "gab_sec": [
     10
    ],
-   "prev_principal": 12,
-   "prev_todos": [
-    12
-   ],
-   "temas": [
-    "lands"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Deadpool, Trading Card",
@@ -1629,11 +1591,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Maralen, Fae Ascendant",
@@ -1642,13 +1604,17 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 27,
+   "prev_todos": [
+    27
+   ],
+   "ativos": [
+    "roubo"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Kefka, Court Mage",
@@ -1661,15 +1627,15 @@
    "prev_todos": [
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Nekusar, the Mindrazer",
@@ -1678,26 +1644,40 @@
    "gab_sec": [
     10
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "prev_principal": 10,
+   "prev_todos": [
+    10,
+    28
+   ],
+   "ativos": [
+    "dreno",
+    "mao"
+   ],
    "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Tinybones, Bauble Burglar",
    "ci": "B",
    "gab_principal": 28,
    "gab_sec": [],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "prev_principal": 27,
+   "prev_todos": [
+    27,
+    28
+   ],
+   "ativos": [
+    "roubo",
+    "mao"
+   ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": [
+    27
+   ]
   },
   {
    "nome": "Xyris, the Writhing Storm",
@@ -1706,21 +1686,21 @@
    "gab_sec": [
     31
    ],
-   "prev_principal": 2,
+   "prev_principal": 28,
    "prev_todos": [
-    2,
+    28,
     3
    ],
-   "temas": [
-    "tokens",
-    "combat"
+   "ativos": [
+    "ataque",
+    "mao"
    ],
-   "flags": [
-    "atk"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Killian, Decisive Mentor",
@@ -1729,23 +1709,21 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 1,
+   "prev_principal": 29,
    "prev_todos": [
-    1,
     29,
-    15
+    1
    ],
-   "temas": [
-    "voltron",
-    "enchant"
+   "ativos": [
+    "goad",
+    "voltron"
    ],
-   "flags": [
-    "voltron",
-    "goad"
-   ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": true
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [
+    1
+   ]
   },
   {
    "nome": "Nelly Borca, Impulsive Accuser",
@@ -1757,16 +1735,16 @@
     29,
     3
    ],
-   "temas": [
-    "combat"
-   ],
-   "flags": [
+   "ativos": [
     "goad",
-    "atk"
+    "ataque"
    ],
    "exato": true,
    "principal_no_gab": true,
-   "gab_nos_prev": true
+   "gab_nos_prev": true,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Queen Marchesa",
@@ -1775,19 +1753,13 @@
    "gab_sec": [
     30
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    3
-   ],
-   "temas": [
-    "tokens",
-    "combat"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Tivit, Seller of Secrets",
@@ -1796,23 +1768,19 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 2,
+   "prev_principal": 3,
    "prev_todos": [
-    2,
-    15,
     3
    ],
-   "temas": [
-    "tokens",
-    "artifacts",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Breena, the Demagogue",
@@ -1821,21 +1789,19 @@
    "gab_sec": [
     29
    ],
-   "prev_principal": 4,
+   "prev_principal": 3,
    "prev_todos": [
-    4,
     3
    ],
-   "temas": [
-    "counters",
-    "combat"
-   ],
-   "flags": [
-    "atk"
+   "ativos": [
+    "ataque"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    3
+   ]
   },
   {
    "nome": "Pramikon, Sky Rampart",
@@ -1846,32 +1812,24 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Gluntch, the Bestower",
    "ci": "WG",
    "gab_principal": 31,
    "gab_sec": [],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    4,
-    15
-   ],
-   "temas": [
-    "tokens",
-    "counters",
-    "artifacts"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Kwain, Itinerant Meddler",
@@ -1880,13 +1838,17 @@
    "gab_sec": [
     28
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 31,
+   "prev_todos": [
+    31
+   ],
+   "ativos": [
+    "hug"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Kynaios and Tiro of Meletis",
@@ -1895,62 +1857,68 @@
    "gab_sec": [
     30
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 31,
+   "prev_todos": [
+    31
+   ],
+   "ativos": [
+    "hug"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Ms. Bumbleflower",
    "ci": "WUG",
    "gab_principal": 31,
    "gab_sec": [],
-   "prev_principal": 4,
-   "prev_todos": [
-    4,
-    28
-   ],
-   "temas": [
-    "counters",
-    "draw"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Okaun, Eye of Chaos // Zndrsplt, Eye of Wisdom",
    "ci": "UR",
    "gab_principal": 32,
    "gab_sec": [],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 32,
+   "prev_todos": [
+    32
+   ],
+   "ativos": [
+    "caos"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Commodore Guff",
    "ci": "WUR",
    "gab_principal": 33,
    "gab_sec": [],
-   "prev_principal": 2,
+   "prev_principal": 10,
    "prev_todos": [
-    2
+    10,
+    33
    ],
-   "temas": [
-    "tokens"
+   "ativos": [
+    "dreno",
+    "pw"
    ],
-   "flags": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": true,
+   "falsos": [
+    10
+   ]
   },
   {
    "nome": "Esika, God of the Tree",
@@ -1961,11 +1929,11 @@
    ],
    "prev_principal": null,
    "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Nicol Bolas, the Ravager",
@@ -1974,19 +1942,13 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": 21,
-   "prev_todos": [
-    21,
-    28
-   ],
-   "temas": [
-    "graveyard",
-    "draw"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "K'rrik, Son of Yawgmoth",
@@ -1995,32 +1957,30 @@
    "gab_sec": [
     11
    ],
-   "prev_principal": 4,
-   "prev_todos": [
-    4,
-    11
-   ],
-   "temas": [
-    "counters",
-    "life"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Kinnan, Bonder Prodigy",
    "ci": "UG",
    "gab_principal": 34,
    "gab_sec": [],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 34,
+   "prev_todos": [
+    34
+   ],
+   "ativos": [
+    "combo"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Thrasios, Triton Hero // Tymna the Weaver",
@@ -2029,17 +1989,13 @@
    "gab_sec": [
     36
    ],
-   "prev_principal": 11,
-   "prev_todos": [
-    11
-   ],
-   "temas": [
-    "life"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Urza, Lord High Artificer",
@@ -2048,19 +2004,13 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 2,
-   "prev_todos": [
-    2,
-    15
-   ],
-   "temas": [
-    "tokens",
-    "artifacts"
-   ],
-   "flags": [],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": []
   },
   {
    "nome": "Knuckles the Echidna",
@@ -2069,21 +2019,17 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": 2,
+   "prev_principal": 35,
    "prev_todos": [
-    2,
-    15,
-    3
+    35
    ],
-   "temas": [
-    "tokens",
-    "artifacts",
-    "combat"
+   "ativos": [
+    "altwin"
    ],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Ramses, Assassin Lord",
@@ -2092,13 +2038,17 @@
    "gab_sec": [
     5
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 35,
+   "prev_todos": [
+    35
+   ],
+   "ativos": [
+    "altwin"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   },
   {
    "nome": "Zenos yae Galvus // Shinryu, Transcendent Rival",
@@ -2107,13 +2057,19 @@
    "gab_sec": [
     1
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
+   "prev_principal": 24,
+   "prev_todos": [
+    24
+   ],
+   "ativos": [
+    "limpa"
+   ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false
+   "gab_nos_prev": false,
+   "falsos": [
+    24
+   ]
   },
   {
    "nome": "Sisay, Weatherlight Captain",
@@ -2122,13 +2078,17 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "temas": [],
-   "flags": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false
+   "prev_principal": 36,
+   "prev_todos": [
+    36
+   ],
+   "ativos": [
+    "toolbox"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": []
   }
  ]
 }
