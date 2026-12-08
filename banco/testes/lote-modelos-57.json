@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-modelos-57",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "Plano Arena: fila --top 320 (8 cartas)",
+ "casos": [
+  {
+   "carta": "Treasonous Ogre",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "End the Festivities",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Jumbo Cactuar",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Preposterous Proportions",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Spine of Ish Sah",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Gateway Plaza",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Throne of the God-Pharaoh",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Argentum Armor",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
