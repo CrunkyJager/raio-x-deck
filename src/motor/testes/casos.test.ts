@@ -7507,7 +7507,22 @@ caso('508.1d', 'Ghostly Prison com mana para uma só: refeita a declaração, qu
   // sobra só o "pronto" (as de fora não atacam, o Cyclops não é requisito) e a declaração fecha sozinha. Antes sobrava
   // só um "todos" que não declarava ninguém, respondido sozinho, para sempre (Giada, partida 142 do banco de 30)
   ok(!f.perg || f.perg.tipo !== 'atacar', 'a declaração fechou');
-  ateFimCombate(f); ok(!hg2.virada && !cy2.virada, 'Hill Giant e Cyclops não atacaram');
+  // 508.1h: a mana só sai na declaração final — o "pagar" da declaração refeita não gastou nada; cobra de novo
+  igual(f.perg && f.perg.tipo, 'custoCombate', 'cobra a declaração final'); igual(f.perg.ctx.custo, { g: 2, p: [] });
+  respC(f, x => x.a === 'pagar');
+  igual(f.campo.filter(id => f.objs[id].n === 'Mountain' && f.objs[id].virada).length, 2, 'pagou uma vez só ({2})');
+  ateFimCombate(f); ok(!hg2.virada && !cy2.virada, 'Hill Giant e Cyclops não atacaram'); igual(f.jogs[1].vida, 38, 'o Urso bateu');
+});
+caso('508.1h', 'Ghostly Prison: quem desiste do pagamento na declaração refeita não perde a mana do "pagar" de antes', () => {
+  const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terras(1)]);
+  e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
+  const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  ate(e, 'atacar'); atacaCom(e, gb); atacaCom(e, hg); fecha(e, 'atacar');   // as duas: {4} não fecha com 2 terras; o Hill Giant sai
+  respC(e, x => x.a === 'pagar');                                  // aceita pagar o {2} do Urso, mas a declaração é refeita
+  igual(e.campo.filter(id => e.objs[id].n === 'Mountain' && e.objs[id].virada).length, 0, 'nada pago ainda');
+  atacaCom(e, gb); fecha(e, 'atacar'); respC(e, x => x.a === 'naoPagar');
+  igual(e.campo.filter(id => e.objs[id].n === 'Mountain' && e.objs[id].virada).length, 0, 'não pagou: terras desviradas');
+  ateFimCombate(e); igual(e.jogs[1].vida, 40, 'ninguém atacou');
 });
 caso('509.1d', 'Archangel of Tithes atacando: bloquear custa {1} por criatura (509.1d/f); desvirada, atacá-la custa {1} (508.1d)', () => {
   const e = combate([[0, 'Archangel of Tithes'], [1, 'Giant Spider'], [1, 'Forest']]);
