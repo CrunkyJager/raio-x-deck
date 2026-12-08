@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.221.0 — 08/12/2026 · custo de ataque pago só na declaração final
+- Com Ghostly Prison e afins, a mana era gasta na hora e cobrada de novo quando a declaração era refeita: a mana sumia e a criatura paga não atacava. Agora paga só a declaração final (508.1h). Casos 508.1d e 508.1h. BONESINGER.
+
 ## v0.220.0 — 08/12/2026 · lote 52 do motor
 - 7 cartas do SPIRITSEER: Hornet Nest, Insidious Fungus, Dragon Mage, Valley Rotcaller, Overlord of the Floodpits, Unquestioned Authority, Geode Rager. Régua 3875/3875.
 - Conserto: a sala da masmorra na pilha (Undercity — Forge) mirada por Return the Favor travava o jogo ("carta fora da base RX").
