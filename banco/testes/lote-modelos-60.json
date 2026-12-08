@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-modelos-60",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "Plano Arena: fila --top 320 (6 cartas)",
+ "casos": [
+  {
+   "carta": "Bone Shards",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Balmor, Battlemage Captain",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Song of Totentanz",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ghoulcaller Gisa",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Kilo, Apogee Mind",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Basilisk Gate",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
