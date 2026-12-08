@@ -10893,6 +10893,12 @@ caso('115.5', "a mágica na pilha não é alvo de si mesma (Rewind se anulava na
   igual(M.alvoLegal(e, { f: 'magica' }, esc, { voce: 0, este: bo.id }), false, 'para ele mesmo: não');
   igual(M.alvoLegal(e, { f: 'magica' }, esc, { voce: 1, este: -1 }), true, 'para outra mágica: sim');
 });
+caso('602.2', "lote 60 (modelos): Ghoulcaller Gisa — {B}, vira, sacrifica outra criatura: X Zumbis 2/2, X = poder da sacrificada", () => {
+  const e = cena({ campo: [[0, 'Ghoulcaller Gisa'], [0, 'Swamp'], [0, 'Grizzly Bears']] });
+  M.avancar(e); ativa(e, 'Ghoulcaller Gisa'); resolvePilha(e);
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Zombie Token').length, 2, 'dois Zumbis');
+  ok(!e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'o Urso foi sacrificado');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
