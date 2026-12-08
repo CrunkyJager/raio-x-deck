@@ -7,6 +7,11 @@ Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 08/12 12h30 — main = v0.222.0
+- v0.220 lote 52 · v0.221 custo de ataque pago só no fim (508.1h) · **v0.222 T27 fecha + T28 (a ideia manda no plano)**. Banco da trava (run 48070553971) = **30/30**, +0,80: T23 fechada de verdade.
+- **Decidi sem você (revisar):** juntei a T28 com Anikthea ainda em medição (só muda Composer × Dryad); First Sliver +3 e Vivi ruído na Mesa (WARLOCK).
+- **Achado da T29 (BONESINGER):** o catálogo pelo comandante acerta o principal em 29/109 do gabarito e deixa 56/109 sem plano; 34/36 planos ainda leem o inglês por regex; marcas da T32 não existem; fonte só `edh`. Ordem: (a) mede.js pelo catálogo + base no CI → (b) T32 marcas → (c) detecção pelo banco próprio → (d) mais casos no gabarito para você revisar.
+
 ## 08/12 11h — main = v0.219.0
 - 07/12 noite: v0.217 lotes 49+50 · v0.218 lote 51. 08/12: **v0.219 ataque taxado não trava** (Go-Shintai/Giada estouravam 50 min no banco; BONESINGER, caso 508.1d).
 - Banco de 30 da v0.214 (run 47896642583): 28/30, +0,86 nos 25 em comum com a v0.207. Banco do conserto da trava: run 48070553971 (esperado 30/30).
