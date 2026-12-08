@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.224.0 — 08/12/2026 · lote 53 do motor
+- 5 cartas no banco/motor: Flumph, Summoner's Pact, Beseech the Queen, Mogis, God of Slaughter, Ink-Eyes, Servant of Oni; 2 casos no Vitest. Régua 3880, 0 pelo motor. SPIRITSEER.
+
 ## v0.223.0 — 08/12/2026 · T29 (a): gabarito de planos medido pelo catálogo
 - mede.js mede o catálogo (src/analise/planos.ts): principal = 1º plano ligado na ordem da frase, tribo fora, lê P.ativos. Exato 48/109 (antes 10), principal no gabarito 52, gabarito entre os ligados 53; sem plano 32, falsos 47 (24 de ataque sozinho). A medida 29/56 do levantamento lia P[k] e estava errada. Nova base do CI 48/52/53; linha-base.md com tabela por plano. BONESINGER.
 - Os avisos da partida com IA (amostra de 20) já apareciam na v0.222: não vêm desta mudança.
