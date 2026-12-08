@@ -10841,6 +10841,14 @@ caso('604.3', "lote 53 (modelos): Mogis — devoção baixa: não é criatura; n
   M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 1 }); M.avancar(e); resolveCom(e);
   igual(v1 - e.jogs[1].vida, 2, 'dois de dano');
 });
+caso('615.1', "lote 54 (modelos): Fog Bank — previne o dano de combate que leva e o que causa; o de fora do combate passa", () => {
+  const e = cena({ campo: [[0, 'Fog Bank']], passo: 'principal1' }); e.pend = [];
+  const fb = objN(e, 0, 'Fog Bank');
+  const urso = M.criarFicha(e, 1, { n: 'Urso', tipos: ['Creature'], pt: [2, 2] });
+  igual(M.substDano(e, 2, { fonte: urso, combate: true, o: fb }), 0, 'recebe em combate: 0');
+  igual(M.substDano(e, 2, { fonte: fb, combate: true, o: urso }), 0, 'causa em combate: 0');
+  igual(M.substDano(e, 2, { fonte: urso, o: fb }), 2, 'fora do combate: passa');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
