@@ -1,6 +1,6 @@
 // T44: o perfil de função lido do banco próprio, conferido em cartas de função conhecida.
 import { describe, it, expect } from 'vitest';
-import { perfilBanco } from './banco';
+import { perfilBanco, nomesMarcas } from './banco';
 
 const f = (n: string) => { const p = perfilBanco(n); if (!p) throw new Error('fora do banco: ' + n); return p; };
 const tem = (n: string, ...k: string[]) => it(`${n}: ${k.join(', ')}`, () => { for (const x of k) expect([...f(n).f]).toContain(x); });
@@ -27,4 +27,51 @@ describe('detalhes', () => {
   it('Counterspell na hora, sem pagar', () => { expect(f('Counterspell').inst).toBe(true); expect(f('Counterspell').counter.pagavel).toBe(false); });
   it('Heroic Intervention protege todas', () => expect(f('Heroic Intervention').protect.todas).toBe(true));
   it('Greaves fica na mesa', () => expect(f('Lightning Greaves').protect.fica).toBe(true));
+});
+
+// T32: marcas derivadas do banco (planejamento/t32-plano.md). Positivo e negativo de cada uma.
+describe('marcas T32', () => {
+  const m = (n: string) => f(n).marcas;
+  it('goad: Disrupt Decorum, Kardur, Bident of Thassa; Sol Ring não', () => {
+    for (const n of ['Disrupt Decorum', 'Kardur, Doomscourge', 'Bident of Thassa', 'Ghoulish Impetus']) expect(m(n).goad, n).toBe(true);
+    expect(m('Sol Ring').goad).toBe(false); expect(m('Howlsquad Heavy').goad, 'só as próprias atacam').toBe(false);
+  });
+  it('troca de controle: Insurrection é temporária, Captivating Vampire permanente', () => {
+    expect(m('Insurrection').controle).toBe('temporario'); expect(m('Captivating Vampire').controle).toBe('permanente'); expect(m('Swords to Plowshares').controle).toBe('');
+    expect(m('Threaten').controle).toBe('temporario'); expect(m('Zedruu the Greathearted').controle).toBe('doa'); expect(m('Humble Defector').controle).toBe('doa');
+    expect(m('Gilded Drake').controle).toBe('troca'); expect(m('Oko, Thief of Crowns').controle).toBe('troca');
+  });
+  it('aleatório: dragão que rola dado sim; Calix (ordem aleatória no fundo) não', () => {
+    expect(m('Ancient Copper Dragon').aleatorio).toBe(true); expect(m("Calix, Destiny's Hand").aleatorio).toBe(false);
+    expect(m('Scrambleverse').aleatorio).toBe(true); expect(m('Gamble').aleatorio).toBe(true);
+  });
+  it('simétrico: Howling Mine e Wheel dão a todos, Fleshbag tira de todos; Rhystic não', () => {
+    expect(m('Howling Mine').simetrico).toContain('comprar'); expect(m('Wheel of Fortune').simetrico).toEqual(expect.arrayContaining(['comprar', 'descartar']));
+    expect(m('Fleshbag Marauder').simetrico).toContain('sacrificar'); expect(m('Rhystic Study').simetrico).toEqual([]);
+    expect(m('Minds Aglow').simetrico).toContain('comprar'); expect(m('Veteran Explorer').simetrico).toContain('buscar'); expect(m('Kynaios and Tiro of Meletis').simetrico).toContain('mover');
+  });
+  it('trava nos oponentes: Ghostly Prison, Drannith, Grand Abolisher, Aura of Silence', () => {
+    for (const n of ['Ghostly Prison', 'Drannith Magistrate', 'Grand Abolisher', 'Aura of Silence', 'Archangel of Tithes']) expect(m(n).trava.quem, n).toBe('oponentes');
+  });
+  it('trava em todos (você também sofre): Silent Arbiter, Rule of Law, Sphere, Winter Orb, Null Rod, Torpor Orb', () => {
+    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos', tipos: [] }); expect(m('Null Rod').trava.tipos).toEqual(['Artifact']);
+    for (const n of ['Rule of Law', 'Sphere of Resistance', 'Winter Orb', 'Static Orb', 'Null Rod', 'Collector Ouphe', 'Cursed Totem', 'Torpor Orb', 'Hushbringer']) expect(m(n).trava.quem, n).toBe('todos');
+  });
+  it('mesa amiga: Bumbleflower e Phelddagrif dão ao oponente; Nekusar e Xyris punem a compra dele', () => {
+    expect(m('Ms. Bumbleflower').daOponente).toBe(true); expect(m('Phelddagrif').daOponente).toBe(true); expect(m('Sol Ring').daOponente).toBe(false);
+    expect(m('Nekusar, the Mindrazer').puneCompra).toBe(true); expect(m('Xyris, the Writhing Storm').puneCompra).toBe(true); expect(m('Howling Mine').puneCompra).toBe(false);
+  });
+  it('trava só nos oponentes: Stranglehold, Vow of Duty', () => { for (const n of ['Stranglehold', 'Vow of Duty']) expect(m(n).trava.quem, n).toBe('oponentes'); });
+  it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
+    for (const n of ['Reliquary Tower', 'Folio of Fancies', 'Aragorn, King of Gondor', 'Topiary Stomper', 'Kopala, Warden of Waves', 'Terror of the Peaks']) expect(m(n).trava.quem, n).toBe('');
+  });
+});
+
+describe('marcas na tela (T32)', () => {
+  it('Wheel of Fortune, Threaten, Null Rod em palavras; Sol Ring sem marca', () => {
+    expect(nomesMarcas('Wheel of Fortune')).toEqual(['para todos: descarte, carta']);
+    expect(nomesMarcas('Threaten')).toEqual(['toma até o fim do turno']);
+    expect(nomesMarcas('Null Rod')).toEqual(['trava todos (você também)']);
+    expect(nomesMarcas('Sol Ring')).toEqual([]);
+  });
 });

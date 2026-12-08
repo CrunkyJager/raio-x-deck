@@ -1,1 +1,8 @@
-{}
+{"Bazaar Trader":["op ganharControle.quem"],
+"Gilded Drake":["op ganharControle.quem"],
+"Humble Defector":["op ganharControle.quem"],
+"Scrambleverse":["op ganharControle.aleatorio"],
+"Static Orb":["est maxDesvirar"],
+"Vedalken Plotter":["op ganharControle.quem","op ganharControle.dura"],
+"Winter Orb":["est maxDesvirar"],
+"Zedruu the Greathearted":["op ganharControle.quem"]}

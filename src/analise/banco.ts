@@ -30,6 +30,74 @@ export interface Perfil {
   triboQualquer: boolean;
   /** dano ou perda de vida em cada oponente que se repete (ativada sem se sacrificar, gatilho, lealdade +): fecha o jogo sozinha */
   fim: boolean;
+  /** T32: o que a carta faz com a MESA (não só com você), lido da estrutura do banco */
+  marcas: Marcas;
+}
+
+/** T32 (planejamento/t32-plano.md): marcas para group hug, stax e caos, derivadas de op/modo/quem, sem etiqueta à mão. */
+export interface Marcas {
+  /** força criaturas dos oponentes a atacar (incitar, deveAtacar/incitado nelas) */
+  goad: boolean;
+  /** controle: '' não; temporario = toma até o fim do turno (Insurrection); permanente = toma de vez (Captivating Vampire);
+   *  doa = dá permanente sua a outro (Zedruu, Humble Defector); troca = toma e dá (Gilded Drake, Oko) */
+  controle: '' | 'temporario' | 'permanente' | 'doa' | 'troca';
+  /** resultado ao acaso: dado, descarte ou modo ao acaso (ordem aleatória no fundo do grimório não conta) */
+  aleatorio: boolean;
+  /** efeitos que valem para TODOS os jogadores (ops: comprar, descartar, sacrificar…) */
+  simetrico: string[];
+  /** restrições aos outros (modos da estática) e quem sofre: só oponentes ou todos (você também) */
+  trava: { modos: string[]; quem: '' | 'oponentes' | 'todos'; tipos: string[] };
+  /** dá carta/ficha/vida/mana a um oponente (Ms. Bumbleflower, Phelddagrif): group hug */
+  daOponente: boolean;
+  /** ganha quando o oponente compra (Nekusar, Xyris, Smothering Tithe): compra simétrica vira arma */
+  puneCompra: boolean;
+}
+/** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
+export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
+const TRAVAS = new Set(['naoPodeConjurar', 'aumentaCusto', 'ataqueCusta', 'bloqueioCusta', 'naoPodeAtivar', 'naoPodeAtacar', 'maxAtacantes', 'naoGanhaVida', 'naoDispara', 'custoProibido', 'oponentesNaoProcuram', 'maoMax', 'maxDesvirar', 'maxCompras']);
+const SIMETRICOS = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar', 'descartar', 'sacrificar', 'perderVida', 'dano', 'destruir', 'exilar', 'moer', 'marcador', 'mover']);
+/** em quem a restrição pega: 'eu' (só você/esta carta), 'oponentes', 'todos' */
+function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
+  if (s.aoMirar) return 'eu';                                             // Kopala, Terror of the Peaks: protege as suas
+  if (s.modo === 'oponentesNaoProcuram' || s.modo === 'bloqueioCusta') return 'oponentes';   // bloqueio contra as suas atacantes (Archangel of Tithes)
+  if (s.modo === 'maoMax' && typeof s.qtd !== 'number') return 'eu';                          // tirar o limite (Folio of Fancies) não trava ninguém
+  const afeta = s.afeta;
+  if (afeta !== 'este' && s.contra && (s.contra.jog === 'voce' || s.contra === 'voce')) return 'oponentes';   // não atacam você: Ghostly Prison, Vow of Duty (Aura no bicho do outro)
+  if (afeta === 'cadaOponente' || afeta === 'oponente') return 'oponentes';
+  if (afeta === 'cadaJogador') return 'todos';
+  if (afeta === 'voce' || afeta === 'este' || afeta === 'equipada') return 'eu';
+  if (afeta && typeof afeta === 'object') return afeta.ctrl === 'oponente' ? 'oponentes' : afeta.ctrl === 'voce' || afeta.este || afeta.equipada ? 'eu' : 'todos';
+  return '';
+}
+function marcasDe(c: CartaB): Marcas {
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false };
+  const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
+  let toma: '' | 'temporario' | 'permanente' = '', doa = false;
+  const anda = (o: any, todos: boolean): void => {
+    if (Array.isArray(o)) { for (const x of o) anda(x, todos); return; }
+    if (!o || typeof o !== 'object') return;
+    const deTodos = todos || o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador';
+    if (o.op === 'incitar') res.goad = true;
+    if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) res.goad = true;   // Ghoulish Impetus incita a encantada
+    if (o.op === 'ganharControle') { if (o.quem && o.quem !== 'voce') doa = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
+    if (o.dado !== undefined || (o.aleatorio && o.op && o.op !== 'cavar')) res.aleatorio = true;   // cavar ao acaso = só a ordem no fundo
+    if (o.ev === 'compra' && (o.jog === 'oponente' || o.jog === 'cadaOponente')) res.puneCompra = true;
+    const quemOponente = o.quem === 'oponente' || o.quem === 'cadaOponente' || o.quem === 'alvoJogador' || (o.quem && typeof o.quem === 'object' && 'alvo' in o.quem);
+    if (o.op && SIMETRICO_BOM.has(o.op) && quemOponente) res.daOponente = true;
+    if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (deTodos && o.quem === 'doEvento'))) simet.add(o.op);
+    if (o.modo && TRAVAS.has(o.modo)) {
+      const quem = alvoTrava(o);
+      if (quem === 'oponentes' || quem === 'todos') {
+        modos.add(o.modo); if (quem === 'todos' || !res.trava.quem) res.trava.quem = quem;
+        for (const filtro of [o.afeta, o.causa, o.f]) if (filtro && typeof filtro === 'object') for (const tipo of filtro.tipo || []) tipos.add(tipo);   // em que tipo pega (Null Rod: Artifact)
+      }
+    }
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos);
+  };
+  anda(c, false);
+  res.controle = doa ? (toma ? 'troca' : 'doa') : toma;
+  res.simetrico = [...simet]; res.trava.modos = [...modos]; res.trava.tipos = [...tipos];
+  return res;
 }
 
 const NUM = (q: unknown, x = 3): number => typeof q === 'number' ? q : q === 'X' ? x : q == null ? 1 : 2;
@@ -56,6 +124,7 @@ function novo(c: CartaB): Perfil {
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
+    marcas: marcasDe(c),
     triboQualquer: /"tipoEmComum"|"o":"tipoCriatura"|"escolhido"/.test(JSON.stringify(c)),
     fim: false,
   };
@@ -326,10 +395,28 @@ function perfilDe(c: CartaB): Perfil {
   // sobrecarga: o mesmo efeito em todas (Cyclonic Rift); o banco escreve a versão de um alvo e marca a palavra-chave
   if (P.wipe.sobrecarga && P.f.has('removal')) { P.f.add('wipe'); const a = (c.alvos || [])[0]; if (a && typeof a.f === 'object' && a.f.ctrl === 'oponente') P.wipe.lado = true; }
   if (P.f.has('wipe')) P.f.delete('removal');   // como no rolesOf de antes: limpa-mesa não conta também como pontual
+  // T32: travar e política saem das marcas (antes eram só regex no inglês, SEMPRE_RESERVA)
+  if (P.marcas.trava.quem) P.f.add('stax');
+  if (P.marcas.goad || P.marcas.controle === 'doa') P.f.add('politics');
   return P;
 }
 
 const CACHE = new Map<string, Perfil | null>();
+/** marcas da carta quando o banco a conhece por inteiro (sem `falta`); null = use a reserva (regex) */
+export function marcasBanco(nome: string): Marcas | null { const perfil = perfilBanco(nome); return perfil && !perfil.falta ? perfil.marcas : null; }
+const NOME_SIMETRICO: Record<string, string> = { comprar: 'carta', mana: 'mana', ficha: 'ficha', ganharVida: 'vida', buscar: 'terreno', jogar: 'jogada', mover: 'terreno', descartar: 'descarte', sacrificar: 'sacrifício', destruir: 'destruição', exilar: 'exílio', perderVida: 'perda de vida', dano: 'dano', moer: 'moer', marcador: 'marcador' };
+const NOME_CONTROLE = { temporario: 'toma até o fim do turno', permanente: 'toma o controle', doa: 'dá o controle', troca: 'troca o controle' };
+/** T32: as marcas em palavras, para a tela (detalhe da carta) */
+export function nomesMarcas(nome: string): string[] {
+  const marcas = marcasBanco(nome); if (!marcas) return [];
+  const nomes: string[] = [];
+  if (marcas.goad) nomes.push('força a atacar (goad)');
+  if (marcas.controle) nomes.push(NOME_CONTROLE[marcas.controle]);
+  if (marcas.trava.quem) nomes.push(marcas.trava.quem === 'oponentes' ? 'trava os oponentes' : 'trava todos (você também)');
+  if (marcas.simetrico.length) nomes.push('para todos: ' + [...new Set(marcas.simetrico.map(k => NOME_SIMETRICO[k] || k))].join(', '));
+  if (marcas.aleatorio) nomes.push('ao acaso');
+  return nomes;
+}
 /** Perfil da carta pelo nome (o da análise: "Frente // Trás" ou só a frente); null se o banco não tem a carta. */
 export function perfilBanco(nome: string): Perfil | null {
   if (CACHE.has(nome)) return CACHE.get(nome)!;

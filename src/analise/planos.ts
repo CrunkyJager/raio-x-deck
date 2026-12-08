@@ -4,7 +4,7 @@
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
-import { perfilBanco, type Perfil } from './banco';
+import { perfilBanco, marcasBanco, type Perfil } from './banco';
 import { est } from './estado';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
@@ -82,6 +82,9 @@ export interface Plano {
 
 const ATAQUE_RX = /Whenever [^.\n]{0,60}\b(attacks|deals combat damage)|attacking creature/i;
 const GOAD_RX = /\bgoad|attacks? each combat if able|can't block|Creatures your opponents control attack/i;
+/** T32: marcas da carta pelo banco próprio; null = carta sem dado (ou com falta, ou banco desligado): vale a regex de reserva */
+const marcasDe = (c: Carta) => est.semBanco ? null : marcasBanco(c.name);
+const ehGoad = (c: Carta) => { const marcas = marcasDe(c); return marcas ? marcas.goad : GOAD_RX.test((c.o || '').split('\n//\n')[0]); };
 const VOLTRON_RX = /Aura|Equipment|attached|equipped|enchanted creature/i;
 
 /** na ordem em que são detectados e em que o "quer" aparece no quadro */
@@ -89,12 +92,18 @@ export const PLANOS: Plano[] = [
   {
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics', 'forçar ataque', 'fazer os outros se atacarem'], edh: 'goad', tipo: 'plano',
     // T27 parte 2 (planos.md #29): também liga com >= 6 cartas de goad no deck (antes só pelo comandante)
-    peloComandante: ({ o }) => GOAD_RX.test(o),
-    pelasCartas: ({ A, o }) => GOAD_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && GOAD_RX.test(c.o || '')).length >= 6,
+    // T32: carta do banco → marca goad; fora do banco (ou com falta) → regex de reserva no texto
+    peloComandante: ({ A, o }) => A.cmds.length ? A.cmds.some(c => ehGoad(c)) : GOAD_RX.test(o),
+    pelasCartas: ({ A }) => A.cmds.some(c => ehGoad(c)) || A.uniq.filter(c => !A.cmds.includes(c) && ehGoad(c)).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
     frase: nome => `${nome} vence fazendo os oponentes se atacarem enquanto você fica protegido`,
     aceitaCaro: true,
-    pesa: ({ c, P, soma }) => { if (/\bgoad|attacks? each combat if able|can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o)) soma(1.5, /\bgoad|each combat if able/i.test(c.o) ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); },
+    pesa: ({ c, P, soma }) => {
+      const marcas = marcasDe(c);
+      const incita = marcas ? marcas.goad : /\bgoad|attacks? each combat if able/i.test(c.o);
+      const segura = marcas ? marcas.trava.quem === 'oponentes' && marcas.trava.modos.some(m => m === 'ataqueCusta' || m === 'naoPodeAtacar') : /can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o);
+      if (incita || segura) soma(1.5, incita ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`);
+    },
   },
   {
     k: 'ataque', n: 'Aggro', sinonimos: ['ataque', 'aggro', 'combate', 'atacar', 'agressivo', 'bater'], edh: 'aggro', tipo: 'plano',

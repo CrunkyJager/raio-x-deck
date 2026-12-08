@@ -128,8 +128,8 @@ export const ROLES: { k: string; n: string; tags: string[]; rx?: RegExp }[] = [
 ];
 // T44: as funções vêm do banco próprio (src/analise/banco.ts: o que a carta faz, escrito do Oracle). Etiqueta do Scryfall e
 // regex ficam de reserva: carta fora do banco, carta com frase em `falta`, e as funções de tema que o banco ainda não
-// separa bem (SEMPRE_RESERVA: travar, multiplicar, combate, política, acelerar).
-export const SEMPRE_RESERVA = new Set(['stax', 'amplify', 'combat', 'politics', 'speed']);
+// separa bem (SEMPRE_RESERVA: multiplicar, combate, acelerar). Travar e política vêm das marcas da T32 (banco.ts).
+export const SEMPRE_RESERVA = new Set(['amplify', 'combat', 'speed']);
 export function rolesOf(c: Carta) {
   const s = new Set<string>(), pb = est.semBanco ? null : perfilBanco(c.name);
   for (const r of ROLES) if (!pb || pb.falta || SEMPRE_RESERVA.has(r.k)) { if (r.tags.some(t => c.tags.includes(t)) || (r.rx && r.rx.test(c.o))) s.add(r.k); }

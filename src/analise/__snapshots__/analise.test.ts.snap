@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Faeburrow Elder → Kiora, Behemoth Beckoner",
-    "Propaganda → Kabira Takedown // Kabira Plateau",
-    "Gleaming Splendor → The Earth Crystal",
+    "Gleaming Splendor → Kabira Takedown // Kabira Plateau",
+    "Cultivate → The Earth Crystal",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Fevered Visions → Chandra, Torch of Defiance",
-    "Propaganda → Sunset Strikemaster",
-    "Font of Mythos → Beyeen Veil // Beyeen Coast",
+    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
+    "Razorkin Needlehead → Sunset Strikemaster",
+    "Fevered Visions → Beyeen Veil // Beyeen Coast",
   ],
 }
 `;
@@ -480,8 +480,8 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "total": 100,
   "trocas": [
     "Dracogenesis → Aurelia, the Law Above",
-    "Rhythm of the Wild → Niv-Mizzet, Guildpact",
-    "Lightning Greaves → Parapet Thrasher",
+    "Smothering Tithe → Niv-Mizzet, Guildpact",
+    "Rhythm of the Wild → Parapet Thrasher",
   ],
 }
 `;
