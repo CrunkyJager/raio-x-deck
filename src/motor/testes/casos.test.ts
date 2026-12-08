@@ -532,6 +532,17 @@ caso('701.19', 'Rampant Growth: busca básico, entra virado, embaralha', () => {
   if (e.perg && e.perg.tipo === 'buscar') respE(e, o => o.a === 'buscar');
   igual(e.campo.length, 3); igual(e.jogs[0].zonas.grimorio.length, 4); ok(e.objs[e.campo[2]].virada);
 });
+caso('701.19', 'agente na busca: terreno da cor que falta na identidade; tutor pega o de maior valor Raio-X (não a 1ª do grimório)', () => {
+  const e = cena({ cmd: ['The Wise Mothman'], campo: [[0, 'Island'], [0, 'Swamp']] }), ag = M.agenteBasico();
+  const no = (n: string) => e.por(0, n, { zona: 'exilio' }).id;   // a zona não pesa na escolha: só as candidatas
+  const pergunta = (ids: number[]) => ({ j: 0, tipo: 'buscar', ops: [{ a: 'nenhum' }, ...ids.map(id => ({ a: 'buscar', id }))] }) as unknown as Pergunta;
+  const terras = [no('Swamp'), no('Island'), no('Forest')];
+  igual(e.objs[pergunta(terras).ops[ag(e, pergunta(terras))].id!].n, 'Forest', 'UBG sem fonte de G: Forest');
+  e.por(0, 'Forest');
+  const k = ag(e, pergunta(terras)); ok(k > 0, 'com todas as cores: ainda pega um (não "nenhum")');
+  const cartas = [no('Grizzly Bears'), no('Sol Ring')];
+  igual(e.objs[pergunta(cartas).ops[ag(e, pergunta(cartas))].id!].n, 'Sol Ring', 'tutor: Sol Ring (ramp) antes de Grizzly Bears');
+});
 caso('700.2', 'modal: Kolaghan\'s Command escolhe 2 modos; só os escolhidos pedem alvo (601.2c)', () => {
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, "Kolaghan's Command"]] });
   M.avancar(e); conj(e, "Kolaghan's Command");

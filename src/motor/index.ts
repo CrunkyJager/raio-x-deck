@@ -25,6 +25,7 @@ import './combate';
 import './gatilhos';
 import './atrasados';
 import './agentes';
+import './busca';   // 701.19: qual carta o agente pega na busca
 import './ia/agente';   // T21
 import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
