@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.227.0 — 08/12/2026 · lote 56 do motor
+- 5 cartas: Nimbus Maze, Terrain Generator, Humble Defector (simplificado: dá ao oponente, falta anotada), Ilysian Caryatid, Clock of Omens; caso Vitest da Caryatid. SPIRITSEER.
+
 ## v0.226.0 — 08/12/2026 · lote 55 do motor
 - 8 cartas: Sylvan Caryatid, Moonsilver Key, Murmuring Mystic, Nevinyrral's Disk, Razaketh, End-Raze Forerunners, Tomb of the Spirit Dragon, Mutavault; caso Vitest do Disk. SPIRITSEER.
 
