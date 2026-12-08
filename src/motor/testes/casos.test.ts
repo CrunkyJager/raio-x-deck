@@ -10855,6 +10855,16 @@ caso('701.8', "lote 55 (modelos): Nevinyrral's Disk — {1}, vira: destrói arte
   igual(['Grizzly Bears', 'Sol Ring', "Nevinyrral's Disk"].filter(n => e.campo.some((id: number) => e.objs[id].n === n)), [], 'foram embora');
   ok(e.campo.some((id: number) => e.objs[id].n === 'Forest'), 'o terreno fica');
 });
+caso('605.1a', "lote 56 (modelos): Ilysian Caryatid — 1 mana; com criatura de poder 4+, 2 de uma cor", () => {
+  const e = cena({ campo: [[0, 'Ilysian Caryatid']] });
+  const ca = objN(e, 0, 'Ilysian Caryatid');
+  const ks = () => M.fontesDeMana(e, 0).filter(x => x.id === ca.id).map(x => x.k);
+  igual(ks(), [0], 'sem poder 4: só a de 1');
+  M.criarFicha(e, 0, { n: 'Grande', tipos: ['Creature'], pt: [4, 4] });
+  igual(ks(), [1], 'com poder 4: só a de 2');
+  M.ativarMana(e, 0, ca.id, 1, 0);
+  igual(Object.values(e.jogs[0].reserva).reduce((a: number, b: any) => a + (b as number), 0), 2, 'duas manas');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

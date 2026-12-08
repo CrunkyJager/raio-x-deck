@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-56",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "Plano Arena: fila --top 320 (5 cartas)",
+ "casos": [
+  {
+   "carta": "Nimbus Maze",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Terrain Generator",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Humble Defector",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ilysian Caryatid",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Clock of Omens",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
