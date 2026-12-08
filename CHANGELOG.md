@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.226.0 — 08/12/2026 · lote 55 do motor
+- 8 cartas: Sylvan Caryatid, Moonsilver Key, Murmuring Mystic, Nevinyrral's Disk, Razaketh, End-Raze Forerunners, Tomb of the Spirit Dragon, Mutavault; caso Vitest do Disk. SPIRITSEER.
+
 ## v0.225.0 — 08/12/2026 · lote 54 do motor
 - 6 cartas: Fog Bank, Urza's Bauble, Alseid of Life's Bounty, Orcish Lumberjack, Thunderbreak Regent, Stonespeaker Crystal; caso Vitest do Fog Bank. Revenge of Ravens fica (falta "ataca você" por criatura). SPIRITSEER.
 
