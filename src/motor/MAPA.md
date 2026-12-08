@@ -59,6 +59,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
+| `busca.ts` | qual carta o agente pega na busca: terreno da cor que falta, senão valor Raio-X (`ia/valor.ts`) | 701.19 |
 | `ia/agente.ts` | T21: a IA que joga (`M.agenteIA`, `M.agenteDe(nome)`); a arena escolhe por lugar com `cfg.agentes` (padrão: básico). Régua: `ferramentas/ia-regua.mjs` | — |
 | `ia/avaliar.ts`, `ia/valor.ts` | nota da posição (T09: `forca`/`avaliar`; T21: `forcaIA`/`avaliarIA` somam o valor Raio-X das cartas, lido de `perfilBanco`, com os pesos de PESO_K) | — |
 | `ia/politica.ts` | T21: política barata, um passo à frente (`decidirAcao`/`escolherOlhando`: clona, responde cada opção, o básico joga até o fim do turno (5.1), `avaliarIA` dá a nota, troca só com ganho > MARGEM; `decidirAlvo`: mira o objeto de oponente que mais pesa) | — |
