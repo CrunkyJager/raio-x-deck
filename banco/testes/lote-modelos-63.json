@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-63",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "gabarito de planos (comandantes que faltam) (4 cartas)",
+ "casos": [
+  {
+   "carta": "Narset, Enlightened Master",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Kinnan, Bonder Prodigy",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Terra, Herald of Hope",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "K'rrik, Son of Yawgmoth",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
