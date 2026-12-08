@@ -7,6 +7,10 @@ Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 08/12 11h40 — main = v0.224.0
+- v0.223 **T29 (a)**: mede.js pelo catálogo, base do CI 48/52/53 · v0.224 lote 53 (5 cartas).
+- **Decidi sem você (revisar):** Anikthea na Mesa −3 ±3,9 = ruído, a T28 fica. T32: o ramo velho `t32-marcas` (04/12, 218 commits atrás, nunca provado) será portado pelo BONESINGER no `t32-marcas-2`; o velho fica guardado. Rin and Seri −2 ±3,2 = ruído, mas as trocas negativas são peças de tribo/proteção → WARLOCK confirma 3 pares com n=300 antes de mexer no peso. Os avisos "partida IA" do CI (amostra 20) já vinham da v0.222: não é regressão.
+
 ## 08/12 12h30 — main = v0.222.0
 - v0.220 lote 52 · v0.221 custo de ataque pago só no fim (508.1h) · **v0.222 T27 fecha + T28 (a ideia manda no plano)**. Banco da trava (run 48070553971) = **30/30**, +0,80: T23 fechada de verdade.
 - **Decidi sem você (revisar):** juntei a T28 com Anikthea ainda em medição (só muda Composer × Dryad); First Sliver +3 e Vivi ruído na Mesa (WARLOCK).
