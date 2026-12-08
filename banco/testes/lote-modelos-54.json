@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-modelos-54",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "Plano Arena: fila --top 320 (6 cartas)",
+ "casos": [
+  {
+   "carta": "Fog Bank",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Urza's Bauble",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Alseid of Life's Bounty",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Orcish Lumberjack",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Thunderbreak Regent",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Stonespeaker Crystal",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
