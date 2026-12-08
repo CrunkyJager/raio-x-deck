@@ -1,6 +1,6 @@
 // T44: o perfil de função lido do banco próprio, conferido em cartas de função conhecida.
 import { describe, it, expect } from 'vitest';
-import { perfilBanco } from './banco';
+import { perfilBanco, nomesMarcas } from './banco';
 
 const f = (n: string) => { const p = perfilBanco(n); if (!p) throw new Error('fora do banco: ' + n); return p; };
 const tem = (n: string, ...k: string[]) => it(`${n}: ${k.join(', ')}`, () => { for (const x of k) expect([...f(n).f]).toContain(x); });
@@ -54,11 +54,24 @@ describe('marcas T32', () => {
     for (const n of ['Ghostly Prison', 'Drannith Magistrate', 'Grand Abolisher', 'Aura of Silence', 'Archangel of Tithes']) expect(m(n).trava.quem, n).toBe('oponentes');
   });
   it('trava em todos (você também sofre): Silent Arbiter, Rule of Law, Sphere, Winter Orb, Null Rod, Torpor Orb', () => {
-    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos' });
+    expect(m('Silent Arbiter').trava).toEqual({ modos: ['maxAtacantes'], quem: 'todos', tipos: [] }); expect(m('Null Rod').trava.tipos).toEqual(['Artifact']);
     for (const n of ['Rule of Law', 'Sphere of Resistance', 'Winter Orb', 'Static Orb', 'Null Rod', 'Collector Ouphe', 'Cursed Totem', 'Torpor Orb', 'Hushbringer']) expect(m(n).trava.quem, n).toBe('todos');
+  });
+  it('mesa amiga: Bumbleflower e Phelddagrif dão ao oponente; Nekusar e Xyris punem a compra dele', () => {
+    expect(m('Ms. Bumbleflower').daOponente).toBe(true); expect(m('Phelddagrif').daOponente).toBe(true); expect(m('Sol Ring').daOponente).toBe(false);
+    expect(m('Nekusar, the Mindrazer').puneCompra).toBe(true); expect(m('Xyris, the Writhing Storm').puneCompra).toBe(true); expect(m('Howling Mine').puneCompra).toBe(false);
   });
   it('trava só nos oponentes: Stranglehold, Vow of Duty', () => { for (const n of ['Stranglehold', 'Vow of Duty']) expect(m(n).trava.quem, n).toBe('oponentes'); });
   it('não é trava: Reliquary Tower (você), Folio (tira o limite), Aragorn (evasão), Topiary Stomper (ela mesma), Kopala/Terror (protegem as suas)', () => {
     for (const n of ['Reliquary Tower', 'Folio of Fancies', 'Aragorn, King of Gondor', 'Topiary Stomper', 'Kopala, Warden of Waves', 'Terror of the Peaks']) expect(m(n).trava.quem, n).toBe('');
+  });
+});
+
+describe('marcas na tela (T32)', () => {
+  it('Wheel of Fortune, Threaten, Null Rod em palavras; Sol Ring sem marca', () => {
+    expect(nomesMarcas('Wheel of Fortune')).toEqual(['para todos: descarte, carta']);
+    expect(nomesMarcas('Threaten')).toEqual(['toma até o fim do turno']);
+    expect(nomesMarcas('Null Rod')).toEqual(['trava todos (você também)']);
+    expect(nomesMarcas('Sol Ring')).toEqual([]);
   });
 });

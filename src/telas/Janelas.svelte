@@ -86,7 +86,7 @@
 <div id="pop" class="pop" hidden={!popAberta} style:left={pop ? pop.left + 'px' : null} style:top={pop ? pop.top + 'px' : null}>
   {#if pop}{@const c = pop.c}{@const i = ia(c)}
     <div class="pimg" id="pimg">{#if popImg === undefined}<span class="note">carregando imagem…</span>{:else if popImg}{@render foto(popImg, c.name, popErro, () => (popErro = true))}{:else}<span class="note">Não deu para carregar a imagem.</span>{/if}</div><div class="ptxt"><h3>{c.name}</h3><div>{@html R.manaHTML(c.m)} <span class="note">{c.t}</span></div><div class="oracle">{c.o}</div>{#if i && i.r}<p class="note"><b>O que faz:</b> {i.r}</p>{/if}
-      <div class="chips">{#each pop.roles as r}<span class="tag">{r}</span>{/each}{#each pop.th as t}<span class="tag th">{t}</span>{/each}{#if c.gc}<span class="tag cmd">game changer</span>{/if}</div>
+      <div class="chips">{#each pop.roles as r}<span class="tag">{r}</span>{/each}{#each pop.th as t}<span class="tag th">{t}</span>{/each}{#each R.nomesMarcas(c.name) as marca}<span class="tag" title="o que a carta faz com a mesa (T32)">{marca}</span>{/each}{#if c.gc}<span class="tag cmd">game changer</span>{/if}</div>
       <p class="note">{c.r ? `Nº ${c.r.toLocaleString('pt-BR')} entre as mais jogadas no Commander` : 'Quase não aparece em decks de Commander'}{#if c.usd}{' '}· {@html R.brl(c.usd, 1)} {#if R.temMyp(c.name)}no {@html R.fonteMyp()}{:else}(Scryfall convertido){/if}{/if}</p></div>
   {/if}
 </div>

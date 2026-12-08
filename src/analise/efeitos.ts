@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima } from './banco';
+import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia } from './planos';
 
@@ -170,8 +170,46 @@ export function valorPlano(A: Analise, c: Carta) {
   const ativos = new Set<string>(P.ativos), t = c.t.split(' // ')[0];
   const ctx = { A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma };
   for (const pl of PLANOS) if (pl.pesa && ativos.has(pl.k)) pl.pesa(ctx);
+  if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
   if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   return (cache[c.name] = { v, why });
+}
+
+// ---------- T32: marcas da carta pesando no plano (planejamento/t32-plano.md, pedaço 5) ----------
+// Pesos pequenos (±0,5), na faixa do goad; quem decide é o banco de 30, não os 4 exemplos.
+const SIMETRICO_TIRA = new Set(['sacrificar', 'destruir', 'exilar']);
+const NOME_TIPO: Dic<string> = { Artifact: 'artefatos', Creature: 'criaturas', Enchantment: 'encantamentos' };
+/** quanto o PRÓPRIO deck sofre com uma trava que pega todos (0 = nada, 1 = mais que os outros) e o porquê */
+function sofrerTrava(A: Analise, P: Dic, trava: Marcas['trava']): [number, string] {
+  const semTerreno = A.cards.filter((x: Carta) => !isLand(x)), total = semTerreno.length || 1;
+  const parte = (tipo: string) => semTerreno.filter((x: Carta) => x.t.split(' // ')[0].includes(tipo)).length / total;
+  if (trava.modos.includes('maxAtacantes') || trava.modos.includes('naoPodeAtacar')) return P.atk ? [0.9, 'segura o seu ataque também'] : [0.2, 'segura o ataque, e este deck não vive de atacar'];
+  const tipos = trava.tipos.filter(tipo => tipo !== 'Permanent');
+  if (!tipos.length) return [0.5, 'pega todos por igual'];
+  const maior = Math.max(...tipos.map(parte));
+  return [Math.min(1, 2 * maior), `pega ${tipos.map(tipo => NOME_TIPO[tipo] || tipo).join('/')}: ${Math.round(100 * maior)}% do seu deck`];
+}
+function pesarMarcas(A: Analise, c: Carta, P: Dic, why: string[]): number {
+  const marcas = marcasBanco(c.name); if (!marcas) return 0;
+  let delta = 0;
+  if (marcas.trava.quem === 'oponentes') { delta += 0.5; why.push('trava só os oponentes'); }
+  else if (marcas.trava.quem === 'todos') {
+    const [sofre, motivo] = sofrerTrava(A, P, marcas.trava), ajuste = Math.round(10 * (0.5 - sofre)) / 10;
+    delta += ajuste; if (ajuste) why.push(`trava todos e ${ajuste > 0 ? 'você sofre menos' : 'você sofre mais'} (${motivo})`);
+  }
+  const bons = marcas.simetrico.filter(k => SIMETRICO_BOM.has(k)), tiram = marcas.simetrico.filter(k => SIMETRICO_TIRA.has(k));
+  if (bons.length && !marcas.simetrico.includes('descartar')) {   // roda (Wheel) troca a mão de todos: neutra
+    const doComandante = A.cmds.map((x: Carta) => marcasBanco(x.name)).filter(Boolean) as Marcas[];
+    if (bons.includes('comprar') && doComandante.some(m => m.puneCompra)) { delta += 0.5; why.push(`cada carta que os oponentes compram paga ${P.nome}`); }
+    else if (P.goad || doComandante.some(m => m.daOponente)) { delta += 0.5; why.push(`dá a todos: ${P.goad ? 'agrada a mesa enquanto os outros brigam' : `combina com ${P.nome}, que já dá aos oponentes`}`); }
+    else { delta -= 0.5; why.push('dá também a cada oponente'); }
+  }
+  if (tiram.length) {
+    const perfil = perfilDeck(A), ajuste = perfil.fichas >= 0.5 ? 0.5 : perfil.cri > 0.4 ? -0.5 : 0;
+    delta += ajuste; if (ajuste) why.push(ajuste > 0 ? 'todos perdem, e as suas fichas pagam a conta' : 'todos perdem, e você perde criatura de verdade');
+  }
+  if (marcas.controle === 'temporario' && P.atk) { delta += 0.5; why.push(`toma um bloqueador e ataca com ele ao lado de ${P.nome}`); }
+  return delta;
 }
 
 // ---------- efetividade por função e trocas por triangulação (20/11/2026, pedido do usuário) ----------
