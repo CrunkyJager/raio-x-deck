@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.219.0 — 08/12/2026 · ataque taxado não trava a partida
+- Com Ghostly Prison/Sphere of Safety/Propaganda e mana para pagar só parte, a declaração refeita oferecia "todos" para um alvo que ninguém podia atacar e girava para sempre (Go-Shintai e Giada estouravam 50 min no banco de 30). Agora "todos" só onde alguma criatura livre vai, e "ataca se puder" só obriga com alvo possível (508.1d). Caso no Vitest. Achado do BONESINGER.
+
 ## v0.218.0 — 07/12/2026 · lote 51 do motor
 - 12 cartas do SPIRITSEER: Summer Bloom, Karametra's Acolyte, Life's Legacy, Tolarian Winds, Mutilate, Valorous Stance, Guardian of Faith, Overgrown Battlement, Thunderfoot Baloth, Spirit Link, Beacon of Immortality, Witch of the Moors. Régua 3868/3868.
 
