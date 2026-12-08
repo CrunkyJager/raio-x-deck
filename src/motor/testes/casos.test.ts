@@ -10940,6 +10940,26 @@ caso('603.2', "lote 62 (gabarito): Valgavoth — oponente perde vida a 1ª vez n
   e.turno.ativo = 1; M.evento(e, { ev: 'perdeVida', j: 1, q: 1 }); igual(e.pend.length, 1, 'no turno dele: dispara');
   M.evento(e, { ev: 'perdeVida', j: 1, q: 1 }); igual(e.pend.length, 1, 'segunda vez no mesmo turno: não');
 });
+caso('605.1b', "lote 63 (gabarito): Kinnan — virar permanente que não é terreno para mana dá +1 do mesmo tipo (Sol Ring 3, Llanowar 2); Forest não", () => {
+  const e = cena({ campo: [[0, 'Kinnan, Bonder Prodigy'], [0, 'Sol Ring'], [0, 'Llanowar Elves'], [0, 'Forest']], passo: 'principal1' }); e.pend = [];
+  const tot = (p: Mana) => Object.values(p).reduce((a: number, b: any) => a + b, 0);
+  const pac = (n: string) => M.fontesDeMana(e, 0).find(f => e.objs[f.id].n === n).pacotes.map(tot);
+  igual(pac('Sol Ring'), [3], 'Sol Ring: 2 + 1');
+  igual(pac('Llanowar Elves'), [2], 'Llanowar: 1 + 1');
+  igual(pac('Forest'), [1], 'terreno: sem extra');
+});
+caso('603.2', "lote 63 (gabarito): Narset — ao atacar exila as 4 do topo; conjurar grátis até o fim do turno só as que não são criatura", () => {
+  const e = cena({ campo: [[0, 'Narset, Enlightened Master']], passo: 'principal1' });
+  const na = objN(e, 0, 'Narset, Enlightened Master'); na.doente = false;
+  const ids = ['Lightning Bolt', 'Grizzly Bears', 'Divination', 'Wastes'].map(n => e.por(0, n, { zona: 'grimorio' }).id);
+  e.jogs[0].zonas.grimorio = ids.slice(); e.pend = [];
+  M.evento(e, { ev: 'ataca', id: na.id, def: 1 });
+  igual(e.pend.length, 1, 'gatilho de ataque');
+  M.avancar(e); resolvePilha(e);
+  igual(ids.filter(id => e.objs[id].zona === 'exilio').length, 4, 'as 4 no exílio');
+  const perm = (e.permJogar || []).filter((p: any) => p.j === 0 && p.gratis && p.soConjurar).map((p: any) => e.objs[p.id].n).sort();
+  igual(perm, ['Divination', 'Lightning Bolt', 'Wastes'], 'Bolt e Divination (Wastes: só conjurar, terreno não)');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
