@@ -13,6 +13,7 @@ import { analisar } from './analisa';
 import { temMyp, fonteMyp, fontePrecos, aplicaMyp, brlTxt, brl } from './precos';
 import { suggestions, TAPPED_RX, whyCut, semPreco, montarTrocas } from './trocas';
 import { CONCEITOS, MODOS, concKey, concDetected, concOn, resolveNames } from './conceito';
+import { planoPorK } from './planos';
 import { efeitos, planoDe, TIPO_RAMP, RAMP_N, tipoRamp, custoRamp, TERR_EDH, terrenosFormula, valorPlano, perfilDeck, EF, efetividade, efPlano } from './efeitos';
 import { EDH_LIGADO, edhPagina, edhJa, edhCmdCam, EDH_TEMA_N, edhIdeia, edhCarta, edhNota, edhPorque } from './edh';
 import { TETO_EF, PORTA_EF, temaSin, sinTema, sinergia, sinTexto } from './sinergia';
@@ -58,7 +59,7 @@ let LAST: Analise | null = null;
 est.aoEdhChegar = A => { if (LAST === A) rerenderTrocas(A); };
 est.metasDoMontar = () => { let refsMeta = false; try { refsMeta = localStorage.getItem('raiox:refsMeta') === '1'; } catch (e) {} return refsMeta ? pagina.metas : null; };
 // T43 (d): o objeto ganha nome só para o tipo (RaioX) que o montar.ts importa; vai para pagina.raioX (e window.RAIOX, para as ferramentas)
-const API = { esc, fmt, suggestions: (A: Analise, k: string, n?: number) => suggestions(A, k, n), terrenosHTML: (A: Analise) => terrenosHTML(A), THEMES, themesOf, valorPlano: (A: Analise, c: Carta) => valorPlano(A, c), edhPagina: (c: string) => edhPagina(c), edhJa: (c: string) => edhJa(c), edhCmdCam: (n: string[]) => edhCmdCam(n), edhIdeia: (t: Iterable<string>, i: Set<string>, tb?: string | null) => edhIdeia(t, i, tb), edhCarta: (I: Ideia | null, c: Carta) => edhCarta(I, c), edhNota: (I: Ideia | null, c: Carta) => edhNota(I, c), edhPorque: (I: Ideia | null, c: Carta) => edhPorque(I, c), planoDe: (A: Analise) => planoDe(A), tipoRamp: (c: Carta) => tipoRamp(c), custoRamp: (c: Carta) => custoRamp(c), terrenosFormula: (cs: Carta[], cm: Carta[]) => terrenosFormula(cs, cm), isMdfcLand, get RAMP_N() { return RAMP_N; }, efeitos: (c: Carta) => efeitos(c), subtypes, CONCEITOS: null as typeof CONCEITOS | null, COLORNAME, parseList, guessCommanders, C, rolesOf, isLand, lookupName: (n: string) => lookupName(n), analisar, ROLES, canBeCommander, norm, brl, brlTxt, fonteMyp, fontePrecos, temMyp, manaHTML, cardLink, isTutor, semPreco: (c: Carta) => semPreco(c), ANY_NUMBER, DB, PTIDX, aplicaMyp: () => aplicaMyp(), run: (cmds?: string[] | null, goTo?: string) => run(cmds, goTo), get usd() { return est.usdBrl; }, swaps: () => SWAPS.map((s, i) => ({ out: s.out, inn: s.inn, on: !!SWAP_ON[i] })), swapsFull: () => SWAPS, efetividade: (A: Analise, c: Carta) => efetividade(A, c), sinergia: (A: Analise, c: Carta) => sinergia(A, c), temaSin: (A: Analise) => temaSin(A), sinTema: (c: Carta, T: Dic<number>) => sinTema(c, T), sinTexto: (A: Analise, c: Carta) => sinTexto(A, c), montarTrocas: (A: Analise) => montarTrocas(A), get TETO_EF() { return TETO_EF; }, get PORTA_EF() { return PORTA_EF; }, perfilDeck: (A: Analise) => perfilDeck(A), efPlano: (A: Analise, c: Carta) => efPlano(A, c), imgFor: (n: string, v?: string) => imgFor(n, v), SCRY: (n: string, v?: string) => SCRY(n, v), roleNames: (c: Carta) => roleNames(c), imgsDe: (l: string[]) => imgsDe(l), get imgCache() { return IMGC; }, get last() { return LAST; },
+const API = { esc, fmt, planoQuadro: (A: Analise) => planoQuadro(A, 'trocas'), suggestions: (A: Analise, k: string, n?: number) => suggestions(A, k, n), terrenosHTML: (A: Analise) => terrenosHTML(A), THEMES, themesOf, valorPlano: (A: Analise, c: Carta) => valorPlano(A, c), edhPagina: (c: string) => edhPagina(c), edhJa: (c: string) => edhJa(c), edhCmdCam: (n: string[]) => edhCmdCam(n), edhIdeia: (t: Iterable<string>, i: Set<string>, tb?: string | null) => edhIdeia(t, i, tb), edhCarta: (I: Ideia | null, c: Carta) => edhCarta(I, c), edhNota: (I: Ideia | null, c: Carta) => edhNota(I, c), edhPorque: (I: Ideia | null, c: Carta) => edhPorque(I, c), planoDe: (A: Analise) => planoDe(A), tipoRamp: (c: Carta) => tipoRamp(c), custoRamp: (c: Carta) => custoRamp(c), terrenosFormula: (cs: Carta[], cm: Carta[]) => terrenosFormula(cs, cm), isMdfcLand, get RAMP_N() { return RAMP_N; }, efeitos: (c: Carta) => efeitos(c), subtypes, CONCEITOS: null as typeof CONCEITOS | null, COLORNAME, parseList, guessCommanders, C, rolesOf, isLand, lookupName: (n: string) => lookupName(n), analisar, ROLES, canBeCommander, norm, brl, brlTxt, fonteMyp, fontePrecos, temMyp, manaHTML, cardLink, isTutor, semPreco: (c: Carta) => semPreco(c), ANY_NUMBER, DB, PTIDX, aplicaMyp: () => aplicaMyp(), run: (cmds?: string[] | null, goTo?: string) => run(cmds, goTo), get usd() { return est.usdBrl; }, swaps: () => SWAPS.map((s, i) => ({ out: s.out, inn: s.inn, on: !!SWAP_ON[i] })), swapsFull: () => SWAPS, efetividade: (A: Analise, c: Carta) => efetividade(A, c), sinergia: (A: Analise, c: Carta) => sinergia(A, c), temaSin: (A: Analise) => temaSin(A), sinTema: (c: Carta, T: Dic<number>) => sinTema(c, T), sinTexto: (A: Analise, c: Carta) => sinTexto(A, c), montarTrocas: (A: Analise) => montarTrocas(A), get TETO_EF() { return TETO_EF; }, get PORTA_EF() { return PORTA_EF; }, perfilDeck: (A: Analise) => perfilDeck(A), efPlano: (A: Analise, c: Carta) => efPlano(A, c), imgFor: (n: string, v?: string) => imgFor(n, v), SCRY: (n: string, v?: string) => SCRY(n, v), roleNames: (c: Carta) => roleNames(c), imgsDe: (l: string[]) => imgsDe(l), get imgCache() { return IMGC; }, get last() { return LAST; },
   /** o botão "Pedir a leitura do Claude" só aparece com o window.claude (sample) ligado */
   get temClaude() { return !!SAMPLE; }, perguntaClaude: (A: Analise, onText: (t: string) => void) => askClaude(A, onText) };
 // tela Trocas (src/telas/Trocas.svelte): o estado das trocas (SWAPS, SWAP_ON) e a ideia (est.conc) continuam aqui,
@@ -82,7 +83,7 @@ const TROCAS = {
   },
   listaNova: (A: Analise) => newList(A), imgs: (root: ParentNode) => swapImgs(root),
   soma: (A: Analise) => swapSum(A), graf: (A: Analise) => swapGraf(A), nums: (A: Analise, s: Troca) => swapNums(A, s),
-  planoBox: (A: Analise) => planoBox(A), box: (n: string, tag: string) => swapBox(n, tag), compara: (A: Analise, s: Troca) => compareText(A, s),
+  planoBox: (A: Analise) => planoBox(A), planoQuadro: (A: Analise) => planoQuadro(A, 'aqui'), box: (n: string, tag: string) => swapBox(n, tag), compara: (A: Analise, s: Troca) => compareText(A, s),
   planoTroca: (A: Analise, s: Troca) => planoTroca(A, s), edhTroca: (A: Analise, s: Troca) => edhTroca(A, s),
 };
 (API as any).trocas = TROCAS;
@@ -96,7 +97,7 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
   // T49: baixa antes os pedaços do banco contidos na identidade das cartas coladas (e dos comandantes escolhidos)
   const ident = [...parseList(text).cards, ...(forcedCmd || [])].map(n => identidadeDe(n) || '').join('');
   if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }, (e: Error) => { if (m) m.textContent = 'Não consegui baixar as cartas (' + e.message + '). Clique em Analisar de novo.'; }); return; }
-  const A = analisar(text, forcedCmd);
+  let A = analisar(text, forcedCmd);
   const out = $('#out');
   if (A.empty) { $('#go-msg').textContent = 'Não reconheci nenhuma carta.' + (A.unknown.length ? ' Exemplos do que não achei: ' + A.unknown.slice(0, 5).join(', ') : ''); return; }
   LAST = A;
@@ -104,6 +105,8 @@ function run(forcedCmd?: string[] | null, goTo?: string) {
   try { localStorage.setItem('raiox:deckAtual', JSON.stringify({ texto: text, cmds: A.cmds.map(c => c.name), t: Date.now() })); } catch (e) { /* sem espaço */ }
   $('#go-msg').textContent = '';
   loadConcept(A);
+  // T28: a ideia salva para este comandante manda no plano: com ela escrita, a análise é refeita lendo a ideia
+  if ((est.conc.text || '').trim()) { A = analisar(text, A.cmds.map(c => c.name), est.conc.text); LAST = A; }
   telas(out, A);
   document.dispatchEvent(new CustomEvent('raiox:deck', { detail: A }));
   // EDHREC ainda não veio para este comandante: busca e refaz a análise uma vez (fica guardado 7 dias)
@@ -241,6 +244,21 @@ function edhBox(A: Analise) {
   if (cm && cm.tags.length) bits.push(`Só para comparar, no EDHREC quem joga ${nome} costuma ir de: ${cm.tags.map(([t, n]: [string, number]) => `${t} (${n.toLocaleString('pt-BR')})`).join(', ')}. Isso não muda as trocas.`);
   return bits.length ? `<p class="note">${esc(bits.join(' '))}</p>` : '';
 }
+/** T28: o quadro do plano (aba Análise › Plano e cortes, e a ideia nas Trocas): qual é, de onde veio e o que ele quer.
+ *  O texto sai do catálogo (planos.ts: nome, frase, quer). */
+function planoQuadro(A: Analise, ondeIdeia: 'aqui' | 'trocas') {
+  const P = A.plano; if (!P) return '';
+  const tribo = P.tribo || (A.tribe ? A.tribe[0] : null);
+  const nomes = (ks: string[]) => ks.map(k => { const p = planoPorK(k)!; return k === 'tribo' && tribo ? `Tribo (${tribo})` : p.n; });
+  const ir = ondeIdeia === 'aqui' ? 'na caixa acima' : 'em <a href="#trocas">Trocas › A ideia do deck</a>';
+  const pistas = P.pistas.length ? `<p class="note">Pelas cartas, o deck parece: ${esc(nomes(P.pistas).join(', '))}. Isso não liga o plano sozinho (a lista pode estar mal montada); se for essa a ideia, escreva ${ir}.</p>` : '';
+  if (P.fonte === 'nenhum') return `<div class="plano-box plano-sem"><b>Não sei o plano deste deck</b><p>O texto de ${esc(P.nome)} não aponta um jeito de ganhar e o Raio-X não usa a própria lista como prova. Me diga a ideia ${ir} (por exemplo: "fichas e um finalizador", "equipar o comandante e bater", "aristocratas"). Sem ela, as trocas olham só as funções.</p>${pistas}</div>`;
+  const fonte = P.fonte === 'ideia'
+    ? `Fonte: <b>a sua ideia</b> (li ${esc(P.ideiaLida.map((x: string) => '"' + x + '"').join(', '))}).`
+    : `Fonte: <b>palpite pelo texto de ${esc(P.nome)}</b>. Se o deck quer outra coisa, escreva a ideia ${ir}: ela manda no plano.`;
+  const frase = P.frase || `${P.nome} joga ${nomes(P.ativos).join(' + ').toLowerCase()}`;
+  return `<div class="plano-box"><b>O plano: ${esc(nomes(P.ativos).join(' + '))}</b><p>${esc(frase)}.</p><p class="note">${fonte}</p>${P.quer.length ? `<p>O que o plano quer:</p><ul>${P.quer.map((q: string) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}${pistas}</div>`;
+}
 function planoBox(A: Analise) {
   if (!USA_CMD) return '';
   const P = A.plano; if (!P || !P.ativo || !P.quer.length) return edhBox(A);
@@ -284,7 +302,7 @@ function swapSum(A: Analise) {
 // funções e curva: hoje × com as trocas marcadas
 function swapGraf(A: Analise) {
   const n = SWAP_ON.filter(Boolean).length;
-  const B = n ? analisar(newList(A), A.cmds.map((c: Carta) => c.name)) : A;
+  const B = n ? analisar(newList(A), A.cmds.map((c: Carta) => c.name), A.ideia) : A;
   const reguas = A.refs.map(r => {
     const r2 = (B.refs || []).find(x => x.k === r.k) || r;
     const max = Math.max(r.hi * 1.35, r.have, r2.have) + 1, x = (v: number) => (100 * v / max).toFixed(1) + '%';

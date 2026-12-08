@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, VENENO_RX, BOUNCE_RX, EVASAO_RX, TRAPACA_RX, SAIDA_RX, MORTE_RX, DRENO_RX, VIDA_PAGA_RX, VIDA_FONTE_RX, LANDFALL_RX, TERRCEMIT_RX, BLINK_RX, MOTOR_TIPO_RX, MAGICA_RX, STORM_RX, RITUAL_RX, TURNO_RX, XDANO_RX, DOBRA_RX, REANIMA_RX, ENCHE_RX, CEMIT_RX, MILL_RX, STAX_RX, LD_RX, ROUBO_RX, WHEEL_RX, PUNE_RX, FORT_RX, HUG_RX, CAOS_RX, PW_RX, COMBOS, ALTWIN_RX, TOOLBOX_RX } from './planos';
+import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia } from './planos';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -35,26 +35,34 @@ export function efeitos(c: Carta) {
   e.reduz = /(Aura|Enchantment|Equipment)[^.]{0,30} spells?[^.]{0,30} cost \{\d\} less|Equip abilities[^.]* cost \{\d\} less|equip costs?[^.]* less/i.test(o);
   return (EFX[c.name] = e);
 }
-/** T27: o plano do comandante sai do catálogo src/analise/planos.ts (mesmo resultado de antes da parte 1) */
+/** T27: o plano sai do catálogo src/analise/planos.ts. T28: a ideia manda. Ordem: (1) a ideia escrita (A.ideia) nomeia
+ *  um ou mais planos → só eles; (2) senão, o palpite pelo comandante (texto e banco dele); (3) senão, nenhum plano e o
+ *  quadro pede a ideia. O próprio deck nunca liga o plano: o que as cartas sugerem vai só para P.pistas. */
 export function planoDe(A: Analise) {
   const o = A.cmds.map((c: Carta) => c.o.split('\n//\n')[0]).join('\n');
   const nome = A.cmds.map((c: Carta) => c.name.split(',')[0]).join(' + ') || 'o comandante';
   const mv = A.cmds.length ? Math.max(...A.cmds.map((c: Carta) => c.v)) : 0;
   const nAnexo = A.uniq.filter((c: Carta) => efeitos(c).anexo).length;
+  const pb = est.semBanco ? [] : A.cmds.map((c: Carta) => perfilBanco(c.name)).filter((p): p is NonNullable<typeof p> => !!p);
   const ativos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
-  for (const pl of PLANOS) {
-    const v = pl.detecta({ A, o, nome, mv, nAnexo, ativos });
-    if (v) { ativos.add(pl.k); valor[pl.k] = v; }
+  const daIdeia = planosDaIdeia(A.ideia || '', A.tribe ? A.tribe[0] : null);
+  let fonte: 'ideia' | 'comandante' | 'nenhum' = 'nenhum';
+  if (daIdeia.length) { fonte = 'ideia'; for (const x of daIdeia) { ativos.add(x.k); valor[x.k] = x.valor; } }
+  else {
+    for (const pl of PLANOS) { const v = pl.peloComandante({ A, o, nome, mv, nAnexo, ativos, pb }); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
+    if (ativos.size) fonte = 'comandante';
   }
+  // pistas: o que as cartas sugerem e ainda não está ligado (só texto do quadro)
+  const pelasCartas = new Set<string>(), pistas: string[] = [];
+  for (const pl of PLANOS) if (pl.pelasCartas({ A, o, nome, mv, nAnexo, ativos: pelasCartas, pb })) { pelasCartas.add(pl.k); if (!ativos.has(pl.k)) pistas.push(pl.k); }
   for (const pl of PLANOS) {
     if (ativos.has(pl.k)) quer.push(...pl.quer(nome, valor[pl.k]));
     // ramp para o comandante caro não é plano: entra depois do ataque, como antes
     if (pl.k === 'ataque' && mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
   }
-  const atk = ativos.has('ataque'), voltron = ativos.has('voltron');
   const frase = FRASE.find(k => ativos.has(k));
-  const largo = ativos.has('largo'), grande = ativos.has('grande'), veneno = ativos.has('veneno'), combates = ativos.has('combates'), tempo = ativos.has('tempo'), trapaca = ativos.has('trapaca'), aristo = ativos.has('aristo'), dreno = ativos.has('dreno'), vida = ativos.has('vida'), landfall = ativos.has('landfall'), terrcemit = ativos.has('terrcemit'), blink = ativos.has('blink'), enchant = ativos.has('enchant'), spells = ativos.has('spells'), storm = ativos.has('storm'), turnos = ativos.has('turnos'), fireball = ativos.has('fireball'), reanimar = ativos.has('reanimar'), cemit = ativos.has('cemit'), mill = ativos.has('mill'), controle = ativos.has('controle'), limpa = ativos.has('limpa'), stax = ativos.has('stax'), mld = ativos.has('mld'), roubo = ativos.has('roubo'), mao = ativos.has('mao'), fort = ativos.has('fort'), hug = ativos.has('hug'), caos = ativos.has('caos'), pw = ativos.has('pw'), combo = ativos.has('combo'), altwin = ativos.has('altwin'), toolbox = ativos.has('toolbox');
-  const P: Dic = { nome, mv, atk, voltron, largo, grande, veneno, combates, tempo, trapaca, aristo, dreno, vida, landfall, terrcemit, blink, enchant, spells, storm, turnos, fireball, reanimar, cemit, mill, controle, limpa, stax, mld, roubo, mao, fort, hug, caos, pw, combo, altwin, toolbox, goad: ativos.has('goad'), ativo: atk || voltron || largo || grande || veneno || combates || tempo || trapaca || aristo, nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer };
+  // os planos olham 'ativos'; atk/voltron/goad/tribo/ativo ficam como atalho para quem lê o plano de fora (trocas, tela, montar)
+  const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
   return P;
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
@@ -137,216 +145,32 @@ export function terrenosFormula(cards: Carta[], cmds: Carta[]) {
 // No EDHREC, sinergia = % dos decks de um grupo que jogam a carta MENOS % dos decks das mesmas cores em geral.
 // Usamos as páginas de TEMA por cor (json.edhrec.com/pages/tags/<tema>/<cores>.json, CORS liberado): o grupo é
 export const rampFirme = (c: Carta) => ['pedra', 'dork', 'terreno'].includes(tipoRamp(c));
+/** T27: quanto a carta vale para o plano do deck. O que é de um plano só está no catálogo (pesa em planos.ts); aqui fica o
+ *  que vale para qualquer plano: a carta que o comandante anima, o ramp que adianta o comandante, o tutor barato, o
+ *  limpa-mesa de um lado só e a carta cara num deck que quer atacar cedo. */
 export function valorPlano(A: Analise, c: Carta) {
   const P = A.plano; if (!P || !c || isLand(c)) return { v: 0, why: [] as any[] };
   const cache = (A._vp = A._vp || {}); if (cache[c.name]) return cache[c.name];
-  const e = efeitos(c), why: string[] = [], rl = rolesOf(c); let v = 0;
-  // ímpeto só antecipa o comandante se a fonte já está na mesa antes dele: planeswalker (habilidade de lealdade,
-  // um turno por vez) ou carta mais cara que o comandante chegam depois e valem pouco por isso
-  if (P.atk && e.haste) {
-    if (/Planeswalker/.test(c.t.split(' // ')[0]) || c.v > P.mv) { v += 1; why.push(`dá ímpeto, mas ${/Planeswalker/.test(c.t) ? 'pela lealdade, com o planeswalker já na mesa' : `custa ${c.v}: chega depois de ${P.nome}`}`); }
-    else { v += 3; why.push(`dá ímpeto: ${P.nome} ataca no turno em que entra, sem esperar uma rodada`); }
-  }
-  if (P.atk && e.extra) { v += 3; why.push(`combate extra: ${P.nome} ataca de novo (e o gatilho de ataque dispara de novo)`); }
+  const e = efeitos(c), why: string[] = [], rl = rolesOf(c), o = semLembrete(c); let v = 0;
+  const soma = (x: number, w?: string) => { v += x; if (w) why.push(w); };
   // o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano dele
   const anima = !est.semBanco && A.cmds.some(k => cmdAnima(k.name, c.name));
-  if (anima) { v += 2; why.push(`${P.nome} a transforma em criatura: além da função, ela ataca`); }
+  if (anima) soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`);
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
-    const so = semLembrete(c).match(/Spend this mana only to cast (an? )?(\w+)/i);
-    if ((/Powerstone/.test(semLembrete(c)) && !/Artifact/.test(A.cmds.map(x => x.t).join(' '))) || (so && !/creature|commander/i.test(so[2]) && !A.cmds.some(x => x.t.includes(so[2])))) why.push(`a mana ${so ? 'tem restrição e' : 'de Powerstone'} não paga ${P.nome}`);
+    const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);
+    if ((/Powerstone/.test(o) && !/Artifact/.test(A.cmds.map(x => x.t).join(' '))) || (so && !/creature|commander/i.test(so[2]) && !A.cmds.some(x => x.t.includes(so[2])))) why.push(`a mana ${so ? 'tem restrição e' : 'de Powerstone'} não paga ${P.nome}`);
     else if (cv <= P.mv - 2 && (tr === 'condicional' || tr === 'ritual')) why.push(`a mana dele ${tr === 'ritual' ? 'some no fim do turno' : 'só vem se algo acontecer antes'}: não garante ${P.nome} um turno antes`);
-    else if (cv <= P.mv - 2 && tr) { v += P.ativo ? 2 : 1; why.push(`ramp de ${cv} mana${cv > 1 ? 's' : ''}${cv !== c.v ? ' na prática' : ''}: põe ${P.nome} (custo ${P.mv}) na mesa um turno antes`); }
-    else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima) { v -= 1.5; why.push(`ramp de ${c.v} manas chega junto com ${P.nome} e não o acelera`); }
+    else if (cv <= P.mv - 2 && tr) soma(P.ativo ? 2 : 1, `ramp de ${cv} mana${cv > 1 ? 's' : ''}${cv !== c.v ? ' na prática' : ''}: põe ${P.nome} (custo ${P.mv}) na mesa um turno antes`);
+    else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima) soma(-1.5, `ramp de ${c.v} manas chega junto com ${P.nome} e não o acelera`);
   }
-  if (P.voltron && e.anexo) {
-    const custo = c.v + (e.equip ? e.eq * 0.7 : 0);
-    const imp = e.boost * 0.6 + e.kv + (e.draw ? 1 : 0) + (e.volta ? 1 : 0) + (e.haste && P.atk ? 0 : 0);
-    const x = Math.max(-2, Math.min(3.5, imp - 0.8 * custo + 1));
-    v += x;
-    if (x >= 1 && e.diz.length) why.push(`${listPt(e.diz)} por ${fmt(custo)} de mana${e.equip ? ' (contando o equipar)' : ''}: bom retorno para ${P.nome}`);
-    else if (x < 0) why.push(`custa ${fmt(custo)} de mana${e.equip ? ' com o equipar' : ''} e dá pouco a ${P.nome}`);
-  }
-  if (P.goad && /\bgoad|attacks? each combat if able|can't attack you|attacks you, |for each creature they control that's attacking you/i.test(c.o)) { v += 1.5; why.push(/\bgoad|each combat if able/i.test(c.o) ? `força os outros a atacar entre si, como ${P.nome}` : `segura o ataque contra você enquanto os outros brigam`); }
-  if (P.tribo && subtypes(c).includes(P.tribo)) { v += 1; why.push(`é ${P.tribo}: conta para ${P.nome}`); }
-  else if (P.tribo && !est.semBanco && perfilBanco(c.name)?.triboQualquer) { v += 1; why.push(`cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`); }   // T60
-  if (isTutor(c) && c.v <= 3) { v += 1.5; why.push(`tutor barato: busca a peça que ${P.nome} precisa na hora certa`); }
-  if (rl.has('wipe') && (/\bnon-?(Vampire|Elf|Goblin|Zombie|[A-Z][a-z]+) creatures?|creatures your opponents control|each creature you don't control/.test(c.o) || (P.tribo && new RegExp('non-?' + P.tribo, 'i').test(c.o)))) { v += 2; why.push('limpa-mesa de um lado só: tira as criaturas dos outros e poupa as suas'); }
-  if (P.largo) {   // T27 parte 2: ir largo pesa gerador de ficha que repete, hino e finalizador em massa
-    const pb = est.semBanco ? null : perfilBanco(c.name), o = semLembrete(c);
-    if (rl.has('tokens')) { const rep = pb ? pb.rep.has('tokens') : /Whenever|At the beginning|\{T\}[^:\n]*:[^\n]*create/i.test(o); v += rep ? 1.5 : 0.5; if (rep) why.push('gera fichas de novo a cada turno ou gatilho: enche a mesa para o plano'); }
-    if (OVERRUN.test(o)) { v += 2.5; why.push('finalizador em massa: a mesa larga vira dano letal de uma vez'); }
-    else if (HINO.test(o) && !/Whenever/i.test(o)) { v += 1.5; why.push('hino: cada ficha e criatura bate mais forte'); }
-  }
-  if (P.combates && !P.atk) {   // T27 parte 2 (#6): com 'ataque' o combate extra já vale 3 (acima)
-    const o = semLembrete(c);
-    if (e.extra) { v += 2.5; why.push('combate extra: o plano ataca de novo no mesmo turno'); }
-    else if (/untap all (creatures|attacking creatures|other creatures) you control/i.test(o)) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
-  }
-  if (P.combates && P.atk && !e.extra && /untap all (creatures|attacking creatures|other creatures) you control/i.test(semLembrete(c))) { v += 1; why.push('desvira as criaturas: atacam de novo no combate extra'); }
-  if (P.toolbox) {   // T27 parte 2 (#36): tutor repetível 2; tutor 1
-    if (TOOLBOX_RX.test(semLembrete(c))) { v += 2; why.push('busca a peça certa todo turno: é o plano'); }
-    else if (isTutor(c)) { v += 1; why.push('tutor: acha a peça certa'); }
-  }
-  if (P.altwin) {   // T27 parte 2 (#35): carta de vitória 2,5
-    if (ALTWIN_RX.test(semLembrete(c))) { v += 2.5; why.push('ganha o jogo sozinha: é o plano'); }
-  }
-  if (P.combo) {   // T27 parte 2 (#34): peça de combo fechado 2; tutor 1
-    const par = comboPar(A, c);
-    if (par) { v += 2; why.push(`fecha o combo com ${par}: é o plano`); }
-    else if (isTutor(c)) { v += 1; why.push('tutor: acha a peça do combo'); }
-  }
-  if (P.pw) {   // T27 parte 2 (#33): planeswalker 1,5; proliferar/lealdade 1
-    if (/Planeswalker/.test(c.t)) { v += 1.5; why.push('planeswalker: é o plano'); }
-    else if (PW_RX.test(semLembrete(c))) { v += 1; why.push('acelera os planeswalkers'); }
-  }
-  if (P.caos) {   // T27 parte 2 (#32): carta de caos 1,5
-    if (CAOS_RX.test(semLembrete(c))) { v += 1.5; why.push('bagunça a mesa: é o plano'); }
-  }
-  if (P.hug) {   // T27 parte 2 (#31): carta simétrica 1,5
-    if (HUG_RX.test(semLembrete(c))) { v += 1.5; why.push('ajuda a mesa toda: é o plano'); }
-  }
-  if (P.fort) {   // T27 parte 2 (#30): imposto de ataque/névoa 2
-    if (FORT_RX.test(semLembrete(c))) { v += 2; why.push('ninguém ataca você: é o plano'); }
-  }
-  if (P.mao) {   // T27 parte 2 (#28): punição 2, wheel 2, descarte forçado do oponente 0,5
-    const o = semLembrete(c);
-    if (PUNE_RX.test(o)) { v += 2; why.push('pune cada carta comprada ou descartada: é o motor'); }
-    else if (WHEEL_RX.test(o)) { v += 2; why.push('wheel: todos compram e o motor dispara'); }
-    else if (/(each opponent|target opponent|each player) discards/i.test(o)) { v += 0.5; why.push('faz o oponente descartar'); }
-  }
-  if (P.roubo) {   // T27 parte 2 (#27): roubo 2, sacrificar o roubado 1, mana de qualquer cor 0,5
-    const o = semLembrete(c);
-    if (ROUBO_RX.test(o)) { v += 2; why.push('rouba ou joga a carta do oponente: é o plano'); }
-    else if (/^Sacrifice (a|another) (creature|permanent|artifact)[^:]*:/im.test(o)) { v += 1; why.push('sacrifica o que roubou antes de devolver'); }
-    else if (/mana of any (type|color)|Add one mana of any color/i.test(o) && !isLand(c)) { v += 0.5; why.push('mana de qualquer cor: conjura o que roubou'); }
-  }
-  if (P.mld) {   // T27 parte 2 (#26): destruição de terreno 2 (em massa 2,5), mana de artefato 1
-    const o = semLembrete(c), t = c.t.split(' // ')[0];
-    if (LD_RX.test(o)) { const massa = /all (lands|permanents)|each player sacrifices/i.test(o); v += massa ? 2.5 : 2; why.push(massa ? 'destrói os terrenos de todos: é o plano' : 'destrói terreno'); }
-    else if (/Artifact/.test(t) && rolesOf(c).has('ramp')) { v += 1; why.push('mana de artefato: sobrevive à destruição de terrenos'); }
-  }
-  if (P.stax) {   // T27 parte 2 (#25): trava assimétrica 2 (simétrica 1), +0,5 se custa até 2
-    const o = semLembrete(c);
-    if (STAX_RX.test(o)) { const asi = /opponents?|your opponents|nonbasic|don't untap during their|that player|each other player/i.test(o); v += (asi ? 2 : 1) + (c.v <= 2 ? 0.5 : 0); why.push(asi ? 'trava só os oponentes' : 'trava a mesa toda'); }
-  }
-  if (P.limpa) {   // T27 parte 2 (#24): limpa-mesa 2, proteção própria/indestrutível em massa 1, motor que não é criatura 0,5
-    const rl = rolesOf(c), t = c.t.split(' // ')[0], o = semLembrete(c);
-    if (rl.has('wipe')) { v += 2; why.push('limpa-mesa: é o plano'); }
-    else if (/(creatures|permanents) you control (gain|have) indestructible|phase out/i.test(o) || (rl.has('protect') && !/Creature/.test(t))) { v += 1; why.push('protege o que é seu do limpa-mesa'); }
-    else if (!/Creature/.test(t) && !isLand(c) && (rl.has('draw') || rl.has('tokens') || rl.has('recursion'))) { v += 0.5; why.push('motor que sobrevive ao limpa-mesa'); }
-  }
-  if (P.controle) {   // T27 parte 2 (#23): resposta instantânea de até 2 manas 1,5 (3+ manas 0,5); compra 1
-    const rl = rolesOf(c), inst = /Instant/.test(c.t) || /\bFlash\b/.test(c.o || '');
-    if ((rl.has('counter') || (rl.has('removal') && inst)) && c.v <= 2) { v += 1.5; why.push('resposta barata: segura a mesa e sobra mana'); }
-    else if (rl.has('counter') || (rl.has('removal') && inst)) { v += 0.5; why.push('resposta no turno do oponente'); }
-    else if (rl.has('draw')) { v += 1; why.push('compra: munição para responder'); }
-  }
-  if (P.mill) {   // T27 parte 2 (#22): multiplicador 2, moedor 1,5 (em massa/repetido +0,5)
-    const o = semLembrete(c);
-    if (/If an opponent would mill|mills? (twice that many|an additional)|mill that many cards plus|mills cards equal to the number of cards put into (their|that player.s) graveyard/i.test(o)) { v += 2; why.push('multiplica o mill: acelera o plano'); }
-    else if (MILL_RX.test(o)) { v += /each opponent|Whenever|At the beginning/i.test(o) ? 2 : 1.5; why.push('moe o grimório dos oponentes'); }
-  }
-  if (P.cemit) {   // T27 parte 2 (#21): moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5, recursão 1
-    const o = semLembrete(c);
-    if (!P.reanimar && ENCHE_RX.test(o)) { v += 1.5; why.push('enche o cemitério: combustível do plano'); }
-    else if (CEMIT_RX.test(c.o || '')) { v += 1.5; why.push('joga do cemitério: valor de novo'); }
-  }
-  if (P.reanimar) {   // T27 parte 2 (#20): reanimação 2 (+0,5 se custa até 2), enchedor 1, alvo grande (criatura 7+) 1
-    const o = semLembrete(c), t = c.t.split(' // ')[0];
-    if (REANIMA_RX.test(o)) { v += c.v <= 2 ? 2.5 : 2; why.push(c.v <= 2 ? 'reanimação barata: é o plano' : 'reanimação: é o plano'); }
-    else if (ENCHE_RX.test(o)) { v += 1; why.push('põe cartas no cemitério para reanimar'); }
-    else if (/Creature/.test(t) && c.v >= 7) { v += 1; why.push('alvo grande para reanimar'); }
-  }
-  if (P.fireball) {   // T27 parte 2 (#19): mágica X de dano/dreno 2, dobrador de mana 1,5, ramp grande (2+ manas de uma vez) 1
-    const o = semLembrete(c);
-    if (XDANO_RX.test(o) && /\{X\}/.test(c.m || '')) { v += 2; why.push('mágica X que mata: é o finalizador'); }
-    else if (DOBRA_RX.test(o)) { v += 1.5; why.push('dobra a mana: a mágica X fica enorme'); }
-    else if (/Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|X) mana|search[^.]*for (two|up to two) basic land/i.test(o) && !isLand(c)) { v += 1; why.push('ramp grande: mais X'); }
-  }
-  if (P.turnos) {   // T27 parte 2 (#18): turno extra 2, recursão de mágica 1, cópia de mágica 1
-    const o = semLembrete(c);
-    if (TURNO_RX.test(o)) { v += 2; why.push('turno extra: é o plano'); }
-    else if (/return (target|up to \w+ target) (instant|sorcery|instant or sorcery|instant and\/or sorcery) cards?|(cast|play) (instant and sorcery|instant or sorcery|sorcery) (spells|cards) from your graveyard/i.test(o)) { v += 1; why.push('recompra o turno extra'); }
-    else if (!P.spells && /copy (target|that) (instant|sorcery|spell)/i.test(o)) { v += 1; why.push('copia o turno extra'); }
-  }
-  if (P.storm) {   // T27 parte 2 (#17): finalizador 2, ritual 1,5, redutor 1,5 (se o Spellslinger já não contou), recursão de mágica 1
-    const o = semLembrete(c), t = c.t.split(' // ')[0];
-    if (STORM_RX.test(o)) { v += 2; why.push('cresce com as mágicas do turno: fecha o turno explosivo'); }
-    else if (/Instant|Sorcery/.test(t) && RITUAL_RX.test(o)) { v += 1.5; why.push('ritual: mana a mais para o turno explosivo'); }
-    else if (!P.spells && /(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i.test(o)) { v += 1.5; why.push('barateia as mágicas: mais mágicas no mesmo turno'); }
-    else if (/return (target|up to \w+ target) (instant|sorcery|instant or sorcery|instant and\/or sorcery) cards?|(cast|play) (instant and sorcery|instant or sorcery) (spells|cards) from your graveyard/i.test(o)) { v += 1; why.push('recompra mágica: o turno explosivo vai mais longe'); }
-  }
-  if (P.spells) {   // T27 parte 2 (#16): motor de mágica 2, redutor 1,5, cópia 1, mágica de até 2 manas 0,5
-    const o = semLembrete(c), t = c.t.split(' // ')[0];
-    if (MAGICA_RX.test(o)) { v += 2; why.push('gatilho a cada mágica: é o motor do plano'); }
-    else if (/(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i.test(o)) { v += 1.5; why.push('barateia as mágicas: mais gatilhos por turno'); }
-    else if (/copy (target|that) (instant|sorcery|spell)/i.test(o)) { v += 1; why.push('copia mágica: dispara o gatilho de novo'); }
-    else if (/Instant|Sorcery/.test(t) && c.v <= 2) { v += 0.5; why.push(`mágica de ${c.v}: dispara o motor barato`); }
-  }
-  if (P.enchant) {   // T27 parte 2 (#15): motor por tipo 2; encantamento/artefato de até 2 manas 0,5
-    const o = semLembrete(c), t = c.t.split(' // ')[0];
-    if (MOTOR_TIPO_RX.test(o)) { v += 2; why.push('motor por tipo: compra ou gera a cada encantamento/artefato'); }
-    else if (/Enchantment|Artifact/.test(t) && !isLand(c) && c.v <= 2) { v += 0.5; why.push(`${/Enchantment/.test(t) ? 'encantamento' : 'artefato'} de ${c.v}: dispara o motor barato`); }
-  }
-  if (P.blink) {   // T27 parte 2 (#14): blink barato 2 (caro 1); criatura com gatilho de entrar que vale repetir 1
-    const o = semLembrete(c);
-    if (BLINK_RX.test(o)) { v += c.v <= 3 ? 2 : 1; why.push(`blink${c.v <= 3 ? ' barato' : ''}: repete o gatilho de entrar`); }
-    else if (/Creature/.test(c.t.split(' // ')[0]) && /When (this creature|~|[A-Z][^.]{0,40}) enters[^.]*(draw|create|destroy|exile|return|search|gain control|deals)/i.test(o)) { v += 1; why.push('gatilho forte ao entrar: vale repetir com blink'); }
-  }
-  if (P.terrcemit) {   // T27 parte 2 (#13): peça de reuso 2; terreno que se sacrifica com valor 1
-    const o = semLembrete(c);
-    if (TERRCEMIT_RX.test(o)) { v += 2; why.push('joga ou devolve terreno do cemitério: é o motor do plano'); }
-    else if (/Sacrifice (this land|~|it)[^:\n]*: [^\n]*(Search|draw|deals|create)/i.test(o) || (isLand(c) && /Sacrifice/.test(o))) { v += 1; why.push('terreno que se sacrifica com valor: volta pelo cemitério'); }
-  }
-  if (P.landfall) {   // T27 parte 2 (#12): landfall pesa terreno extra, terreno direto no campo e a carta com landfall
-    const o = semLembrete(c);
-    if (/play an additional land|play (two|three|any number of) additional lands|You may play lands from your graveyard/i.test(o)) { v += 1.5; why.push('terreno extra por turno: dispara o landfall de novo'); }
-    else if (/search your library for [^.]*lands?[^.]* (put (it|them) onto|onto) the battlefield|put (a|up to \w+) land cards? from your hand onto the battlefield/i.test(o)) { v += 1; why.push('põe terreno no campo: ramp que também dispara o landfall'); }
-    if (LANDFALL_RX.test(o)) { v += 1.5; why.push('landfall: cada terreno vira valor'); }
-  }
-  if (P.vida) {   // T27 parte 2 (#11): pagamento de vida ganha 2, fonte repetida 1
-    const o = semLembrete(c);
-    if (VIDA_PAGA_RX.test(o)) { v += 2; why.push('transforma a vida ganha em perda dos oponentes ou em força: é o pagamento do plano'); }
-    else if (VIDA_FONTE_RX.test(o)) { v += 1; why.push('ganha vida de novo a cada gatilho: alimenta os pagamentos'); }
-  }
-  if (P.dreno) {   // T27 parte 2 (#10): dreno pesa o gatilho repetido; o que só drena uma vez vale pouco
-    const o = semLembrete(c);
-    if (DRENO_RX.test(o)) { const rep = /Whenever|At the beginning/i.test(o); v += rep ? 2 : 0.5; if (rep) why.push('drena todos os oponentes de novo a cada gatilho: é o motor do plano'); }
-    else if (rl.has('amplify')) { v += 1; why.push('multiplica gatilho ou dano: cada dreno vale mais'); }
-  }
-  if (P.aristo) {   // T27 parte 2 (#9): aristocratas pesa saída grátis, gatilho de morte e fonte de corpos
-    const o = semLembrete(c);
-    if (SAIDA_RX.test(o)) { const gratis = !/(^|\n)[^\n:]*\{[0-9WUBRGCX]\}[^\n:]*Sacrifice/i.test(o); v += gratis ? 2 : 1; why.push(`saída de sacrifício${gratis ? ' grátis' : ''}: transforma corpo em valor na hora certa`); }
-    if (MORTE_RX.test(o)) { v += 2; why.push('gatilho de morte: cada criatura sacrificada drena ou compra'); }
-    else if (rl.has('tokens') && c.v <= 3) { v += 0.5; why.push('fonte barata de corpos para sacrificar'); }
-  }
-  if (P.trapaca) {   // T27 parte 2 (#8): trapaça pesa a peça de trapaça e o alvo enorme (sem punir custo alto)
-    const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]);
-    if (TRAPACA_RX.test(o)) { v += 2; why.push('põe coisa grande em jogo sem pagar: é a peça do plano'); }
-    else if (cri && c.v >= 7) { v += 1; why.push(`criatura de ${c.v}: o alvo que vale a trapaça`); }
-  }
-  if (P.tempo) {   // T27 parte 2 (#7): tempo pesa devolução barata, ninjutsu e criatura barata evasiva
-    const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]);
-    if (BOUNCE_RX.test(o) && c.v <= 2) { v += 1.5; why.push(`devolve por ${c.v}: tira o bloqueador ou atrasa o oponente uma rodada`); }
-    if (/Ninjutsu/i.test(o)) { v += 1.5; why.push('ninjutsu: troca a criatura que passou por esta, sem dar tempo de resposta'); }
-    else if (cri && c.v <= 2 && EVASAO_RX.test(o)) { v += 1; why.push(`criatura de ${c.v} com evasão: passa cedo e abre caminho para o ninjutsu`); }
-  }
-  if (P.veneno) {   // T27 parte 2 (#5): veneno pesa infect/toxic (mais com evasão) e proliferar
-    const o = semLembrete(c);
-    if (/\bproliferate\b/i.test(o)) { v += 1.5; why.push('prolifera: põe mais um veneno em cada oponente envenenado'); }
-    if (VENENO_RX.test(o)) { const ev = /Flying|Trample|Menace|can't be blocked|Shadow|Fear|Intimidate/i.test(o); v += ev ? 2 : 1.5; why.push(`dá veneno${ev ? ' e passa pelos bloqueadores' : ''}: conta para os 10 do plano`); }
-  }
-  if (P.grande) {   // T27 parte 2 (#4): stompy pesa atropelar, criatura enorme que atropela e proteção
-    const o = semLembrete(c), cri = /Creature/.test(c.t.split(' // ')[0]), f = parseInt(String(c.p || ''), 10);
-    if (/(creatures|other creatures) you control (have|gain|get [^.]*and gain) trample|(target|each) creature[^.]* gains? trample/i.test(o)) { v += 1.5; why.push('dá atropelar: o dano das criaturas grandes passa pelos bloqueadores'); }
-    else if (cri && f >= 5 && /Trample/.test(o)) { v += 1; why.push(`força ${f} com atropelar: é a peça que o plano quer`); }
-    if (rl.has('protect') && !e.anexo) { v += 1; why.push('protege a criatura grande, que custou caro para entrar'); }
-  }
-  if (P.voltron && e.reduz) { v += 2.5; why.push(`barateia auras/equipamentos: ${P.nome} fica armado mais cedo`); }
-  if (P.voltron && e.engine) { v += 2.5; why.push('compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas'); }
-  if (P.voltron && rl.has('protect') && !e.anexo) { v += 1.5; why.push(`protege ${P.nome}, que carrega o deck`); }
-  if (P.ativo && !P.goad && !P.grande && !P.trapaca && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(P.combates && /untap all/i.test(c.o)) && !OVERRUN.test(semLembrete(c))) { v -= 0.6 * (c.v - 4); why.push(`custa ${c.v}: chega tarde para um deck que quer atacar cedo`); }
+  if (isTutor(c) && c.v <= 3) soma(1.5, `tutor barato: busca a peça que ${P.nome} precisa na hora certa`);
+  if (rl.has('wipe') && (/\bnon-?(Vampire|Elf|Goblin|Zombie|[A-Z][a-z]+) creatures?|creatures your opponents control|each creature you don't control/.test(c.o) || (P.tribo && new RegExp('non-?' + P.tribo, 'i').test(c.o)))) soma(2, 'limpa-mesa de um lado só: tira as criaturas dos outros e poupa as suas');
+  // o que cada plano ligado quer (catálogo)
+  const ativos = new Set<string>(P.ativos), t = c.t.split(' // ')[0];
+  const ctx = { A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma };
+  for (const pl of PLANOS) if (pl.pesa && ativos.has(pl.k)) pl.pesa(ctx);
+  if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   return (cache[c.name] = { v, why });
 }
 
