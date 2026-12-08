@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.234.0 — 08/12/2026 · Mesa: a busca pega a cor que falta e o tutor de maior valor
+- src/motor/busca.ts (escolherBusca): busca de terreno pega a cor da identidade que falta (empate: a mais pedida pela mão e pelo comandante); tutor pega a carta de maior valor da IA. Antes o agente pegava a 1ª candidata (aleatória). Caso 701.19. WARLOCK.
+- Nova base: partida 10,0/36,0/18,5/35,5 t9,9; IA 10/35/30/25. Banco de 30: vitória do deck original +1,28 ±0,32; o ganho das trocas da v0.229 cai (−1,37 ±0,45) porque ramp/tutor valem mais. A regra pelo papel (v0.232) já segura Cultivate/Lantern no Frodo; remedir.
+
 ## v0.233.0 — 08/12/2026 · lote 60 do motor
 - 6 cartas: Bone Shards, Balmor, Song of Totentanz, Ghoulcaller Gisa, Kilo, Basilisk Gate; caso Vitest da Gisa; Baldur's Gate com contagem explícita. SPIRITSEER.
 
