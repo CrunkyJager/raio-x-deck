@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.222.0 — 08/12/2026 · T27 fecha e T28: a ideia manda no plano
+- T27: o que cada plano quer (funções com peso) sai do valorPlano e vai para o catálogo (src/analise/planos.ts); foto dos 34 decks idêntica.
+- T28: o plano vem da ideia escrita (sinônimos do catálogo) → senão do palpite pelo comandante → senão o quadro pede a ideia; a contagem de cartas do deck só aparece como pista. O quadro mostra a fonte do plano; "Refazer as trocas com esta ideia". BONESINGER.
+- Banco de 30 (n=100): +0,71 → +0,61 (ruído ±0,45). Medido na Mesa pelo WARLOCK: First Sliver +3 (tirar ramp do 5 cores não piora), Vivi e Anikthea = ruído.
+
 ## v0.221.0 — 08/12/2026 · custo de ataque pago só na declaração final
 - Com Ghostly Prison e afins, a mana era gasta na hora e cobrada de novo quando a declaração era refeita: a mana sumia e a criatura paga não atacava. Agora paga só a declaração final (508.1h). Casos 508.1d e 508.1h. BONESINGER.
 
