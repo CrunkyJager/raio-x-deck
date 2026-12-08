@@ -1,0 +1,48 @@
+{
+ "bloco": "lote-modelos-59",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "Plano Arena: fila --top 320 (8 cartas)",
+ "casos": [
+  {
+   "carta": "Abundant Growth",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Tifa Lockhart",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Wavebreak Hippocamp",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Vega, the Watcher",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Ingenious Artillerist",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Kaervek the Merciless",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Baldur's Gate",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Entity Tracker",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

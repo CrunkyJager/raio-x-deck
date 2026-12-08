@@ -27,7 +27,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
     return false;
   }
   const o = e.objs[esc.o!];
-  if (!o || o.ts !== esc.ts) return false;                         // mudou de zona: não é mais o mesmo objeto
+  if (!o || o.ts !== esc.ts || (o.zona === 'pilha' && o.id === ctx.este)) return false;   // mudou de zona; 115.5: não mira a si mesma
   if (f === 'magica') return ehMagica(o);
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
   if (f === 'magicaOuHab') return o.zona === 'pilha' && (!a.umAlvo || M.umAlvoSo(o)) && M.miraOk(e, o, a, ctx);   // umAlvo (Bolt Bend), mira (fx/extra.ts)

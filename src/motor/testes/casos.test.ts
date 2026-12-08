@@ -10879,6 +10879,20 @@ caso('614.1c', "lote 58 (modelos): Dragonstorm Globe — seu Dragão entra com +
   const m = (id: number) => { const o = e.campo.map((x: number) => e.objs[x]).find((o: any) => o.n === e.objs[id].n); return (o && o.marc && o.marc['+1/+1']) || 0; };
   igual([m(dr), m(ur)], [1, 0], 'só o Dragão');
 });
+caso('603.2', "lote 59 (modelos): Tifa Lockhart — terreno meu entra: poder dobra (1→2); o do oponente não", () => {
+  const e = cena({ campo: [[0, 'Tifa Lockhart']], mao: [[0, 'Forest'], [1, 'Forest']], passo: 'principal1' }); e.pend = [];
+  const ti = objN(e, 0, 'Tifa Lockhart'), n0 = e.turno.n;
+  M.jogarTerreno(e, 0, e.jogs[0].zonas.mao[0]); M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolvePilha(e);
+  igual([e.turno.n, M.poder(e, ti)], [n0, 2], 'meu terreno: 2 (o do oponente não conta)');
+});
+caso('115.5', "a mágica na pilha não é alvo de si mesma (Rewind se anulava na fumaça: ia ao exílio e a resolução seguia sem pilha)", () => {
+  const e = cena({ campo: [[0, 'Mountain'], [1, 'Island'], [1, 'Island']], mao: [[0, 'Lightning Bolt'], [1, 'Counterspell']] });
+  M.avancar(e); conj(e, 'Lightning Bolt'); alvoJog(e, 1);
+  igual(e.pilha.length, 1, 'o Bolt está na pilha'); const bo = e.objs[e.pilha[0]], esc = { o: bo.id, ts: bo.ts };
+  igual(bo.n, 'Lightning Bolt', 'o Bolt está na pilha');
+  igual(M.alvoLegal(e, { f: 'magica' }, esc, { voce: 0, este: bo.id }), false, 'para ele mesmo: não');
+  igual(M.alvoLegal(e, { f: 'magica' }, esc, { voce: 1, este: -1 }), true, 'para outra mágica: sim');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
