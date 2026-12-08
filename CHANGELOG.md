@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.233.0 — 08/12/2026 · lote 60 do motor
+- 6 cartas: Bone Shards, Balmor, Song of Totentanz, Ghoulcaller Gisa, Kilo, Basilisk Gate; caso Vitest da Gisa; Baldur's Gate com contagem explícita. SPIRITSEER.
+
 ## v0.232.0 — 08/12/2026 · trocas: carta de ramp/compra/plano só sai por igual ou melhor
 - podeSairPor (src/analise/trocas.ts): carta com ramp ou compra ≥ 0,4 só sai por outra que faça o mesmo papel com efetividade igual ou maior; peça do plano (efPlano ≥ 0,4) idem; a troca de terrenos não corta carta protegida. Achado do WARLOCK na Mesa: Rin and Seri, Pantlaza e Breya perdiam ramp/compra/peça do plano para carta genérica. BONESINGER.
 - Banco de 30 (n=200): 30/30, +0,85 → +0,57 (−0,45σ, ruído); Pantlaza −3,0 → −0,5, Rin and Seri e Breya +0,5. A versão pela sinergia foi descartada (+0,07, bloqueava trocas boas).
