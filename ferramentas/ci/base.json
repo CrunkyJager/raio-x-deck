@@ -9,9 +9,9 @@
   "turno": 9.7
  },
  "gabarito": {
-  "exato": 10,
-  "principal_no_gab": 18,
-  "gab_nos_prev": 24
+  "exato": 48,
+  "principal_no_gab": 52,
+  "gab_nos_prev": 53
  },
  "partida_ia": {
   "Stangg": 10.0,
