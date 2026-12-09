@@ -7,6 +7,12 @@ Atualizado em 09/12/2026 10h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 09/12 13h30 — main = v0.244.0
+- **v0.243 "Meus decks" em cartões** (Felipe: "faz assim"): arte do comandante, nome, cores, nº de cartas; clicar abre. Nome com a lista colada vira o nome do comandante.
+- **v0.244 T29 (c)** (BONESINGER): plano pelo banco próprio. Gabarito exato 48→66, falsos 47→35; banco de 30: 30/30, −0,08 → +0,22. Piora: Nekusar −4,0 (vai na T30).
+- v0.242 App Check preparado, **desligado** até você criar a chave reCAPTCHA v3 (domínio crunkyjager.github.io) e registrar em Firebase → App Check; aí é só colar a chave pública em `SITE_KEY` (src/conta/firebase.ts).
+- **Rodando:** BONESINGER T30 (planos combinados com peso); SPIRITSEER lote 70 (69 pronto no ramo, junta com o 70); WARLOCK pares de troca nos piores decks.
+
 ## 09/12 10h30 — main = v0.240.0
 - **v0.239.0 botão "Entrar com Google" no topo do site** (antes o login só aparecia no fim da aba Lista). A regra dos decks salvos ficou mais fechada no repositório, mas **falta aplicar no Firebase**: na pasta do projeto, `git pull` e `npx firebase-tools deploy --only firestore:rules --project raiox-do-deck` (o modo automático do Claude bloqueia mexer na produção).
 - Importar deck por link: Moxfield (403) e Archidekt (CORS) bloqueiam leitura de outro site; colar a lista uma vez e salvar em Meus decks.
