@@ -82,7 +82,8 @@ M.cadaPaga = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any
 M.lembradasQue = (e: Estado, ctx: Ctx, f: any) =>
   (ctx.lembrados || []).filter((id: number) => e.objs[id] && M.bate(e, e.objs[id], { ...f, zona: e.objs[id].zona }, ctx)).length;
 M.lembradasOk = (o: string, j: string, c: any) =>
-  (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))) && (!c.f || M.filtroOk(c.f));
+  (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))
+  || (o === 'tipos' && j === 'diferentes' && !c.f)) && (!c.f || M.filtroOk(c.f));   // tipos: de carta, entre as lembradas (Kefka)
 
 // ---- compra: est maxCompras {afeta 'cadaOponente', qtd} — "Each opponent can't draw more than one card each turn" (Narset, Parter of Veils) ----
 M.compraBarrada = (e: Estado, j: number) => {
