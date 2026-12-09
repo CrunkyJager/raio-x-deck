@@ -18,6 +18,7 @@ vm.runInNewContext(ler('cards-db.js'), contexto, { filename: 'cards-db.js' });
 const BASE = contexto.window.CARD_DB;
 const posRank = BASE.fields.indexOf('r');
 const minusculo = new Map(Object.keys(BASE.cards).map((n) => [n.toLowerCase(), n]));
+for (const n of Object.keys(BASE.cards)) if (n.includes(' // ')) { const frente = n.split(' // ')[0].toLowerCase(); if (!minusculo.has(frente)) minusculo.set(frente, n); }
 /** nome como veio na lista → nome oficial do Scryfall (ou o próprio, se a base não conhece) */
 function oficial(nome) {
   const apelido = BASE.alias[nome]; if (apelido) return apelido;
