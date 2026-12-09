@@ -10993,6 +10993,13 @@ caso('603.2', "lote 65 (gabarito): Clement — criatura sua entra: alvo só cria
   const pode = e.campo.filter((id: number) => M.bate(e, e.objs[id], g.alvos[0].f, ctx)).map((id: number) => [e.objs[id].ctrl, e.objs[id].n]);
   igual(pode, [[0, 'Llanowar Elves']], 'só o meu Llanowar (VM 1 < 2)');
 });
+caso('603.2', "lote 66 (gabarito): Eriette — na sua etapa final, cada oponente perde X e você ganha X, X = Auras SUAS", () => {
+  const e = cena({ campo: [[0, 'Eriette of the Charmed Apple'], [1, 'Grizzly Bears'], [0, 'Rancor'], [0, 'Rancor'], [1, 'Rancor']], passo: 'principal1' }); e.pend = [];
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e); resolvePilha(e);
+  igual([e.jogs[0].vida - v0, v1 - e.jogs[1].vida], [2, 2], 'duas Auras minhas (a do oponente não conta)');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
