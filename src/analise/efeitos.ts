@@ -96,7 +96,7 @@ export function misturar(A: Analise, P: Dic, ativos: Set<string>, fracos: Set<st
       if (v > 0) nDeck++;
     }
     const forca = fracos.has(k) ? FORCA_FRACO : 1;
-    return { k, forca, nDeck, bruto: forca * (0.5 + 0.5 * Math.min(1, nDeck / ALVO_DECK)) };
+    return { k, forca, nDeck, bruto: forca * (0.5 + 0.5 * Math.min(1, nDeck / (pl.alvo ?? ALVO_DECK))) };
   });
   const total = linhas.reduce((s, l) => s + l.bruto, 0), maior = Math.max(...linhas.map(l => l.bruto));
   return linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior })).sort((a, b) => b.fator - a.fator);
