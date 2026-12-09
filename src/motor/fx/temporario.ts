@@ -12,6 +12,7 @@ const protOk = (s: Estatica) => s.de === 'tudo' || ((s.kw || []).length === 1
 // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
 const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
 
+const KW_PILHA = ['cascata', 'tempestade'];   // dadas na pilha, lidas no M.kwNaPilha: Yidris (cascata), Storm (tempestade na próxima mágica)
 // estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
 export function tempEstOk(s: Estatica, f: Efeito) {
   const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
@@ -41,7 +42,7 @@ export function tempEstOk(s: Estatica, f: Efeito) {
     case 'continuo': return f.em === undefined && ehFiltro(s.afeta)
       && (((s.afeta.zona === undefined || s.afeta.zona === 'campo') && M.estContOk(s))
         || (s.afeta.zona === 'cemiterio' && so('kw') && (s.kw || []).length === 1 && s.kw[0].k === 'flashback')   // Past in Flames: flashDe
-        || (s.afeta.zona === 'pilha' && so('kw') && (s.kw || []).length > 0 && s.kw.every((x: { k: string }) => x.k === 'cascata')));   // Yidris: M.cascatas
+        || (s.afeta.zona === 'pilha' && so('kw') && (s.kw || []).length > 0 && s.kw.every((x: { k: string }) => KW_PILHA.includes(x.k))));
   }
   return false;
 }
@@ -54,7 +55,8 @@ const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' &
   : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s) && !(s.quem && s.quem.este);   // anulada: Veil of Summer
 // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
 const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
-  && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo'))));
+  && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo'
+    || (s.modo === 'continuo' && ehFiltro(s.afeta) && s.afeta.zona === 'pilha')))));   // "the next instant or sorcery … has storm" (Storm, Force of Nature)
 // em alvo + quem lembrada: "sempre que uma delas…" (Tamiyo +1)
 const gatOkT = (f: Efeito, g: Gatilho) => (f.em === undefined || (typeof f.em === 'object' && !!g.quem && g.quem.lembrada === true))
   && M.gatOk(g) && !(g.quem && g.quem.este);

@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-74",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "gabarito (comandantes sem plano que faltavam) e pendentes maiores (8 cartas)",
+ "casos": [
+  {
+   "carta": "Hylda of the Icy Crown",
+   "situacao": "você vira uma criatura do oponente com um efeito; paga {1} e escolhe cada modo (ou não paga)",
+   "espera": "ficha 4/4, +1/+1 nas suas, ou vidência 2 e compra; sem pagar, nada"
+  },
+  {
+   "carta": "Thrasios, Triton Hero",
+   "situacao": "ativa {4} com terreno no topo; de novo com mágica no topo",
+   "espera": "terreno entra virado sem comprar; mágica: compra uma"
+  },
+  {
+   "carta": "Tymna the Weaver",
+   "situacao": "dois oponentes levaram dano de combate; chega a 2ª fase principal",
+   "espera": "pode pagar 2 de vida e comprar 2"
+  },
+  {
+   "carta": "Nicol Bolas, the Ravager",
+   "situacao": "entra; depois ativa {4}{U}{B}{R}",
+   "espera": "cada oponente descarta; volta transformado em planeswalker com 7 de lealdade"
+  },
+  {
+   "carta": "Koma, Cosmos Serpent",
+   "situacao": "manutenção de um oponente; depois sacrifica uma Serpente",
+   "espera": "cria a ficha Koma's Coil 3/3; vira a permanente alvo ou fica indestrutível"
+  },
+  {
+   "carta": "Thirst for Knowledge",
+   "situacao": "conjura com um artefato na mão",
+   "espera": "compra 3; descarta só o artefato (ou duas sem ele)"
+  },
+  {
+   "carta": "Arcane Adaptation",
+   "situacao": "entra escolhendo Elf; você tem uma criatura sem Elf no campo e outra na mão",
+   "espera": "as duas passam a ser Elf também"
+  }
+ ]
+}

@@ -2843,6 +2843,10 @@
      "type": "boolean",
      "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
     },
+    "porVoce": {
+     "type": "boolean",
+     "description": "vira: só quando foi você que virou (\"whenever you tap an untapped creature an opponent controls\", Hylda of the Icy Crown); o motor sabe quem virou pelo op virar"
+    },
     "juntaJogadores": {
      "type": "boolean",
      "description": "danoUmaVez: um disparo só pela etapa, juntando os jogadores feridos (\"to one or more of your opponents\", Hordewing Skaab); sem ele, \"to a player\" dispara uma vez por jogador ferido (Feline Sovereign)"
@@ -3685,6 +3689,7 @@
       "vidaPerdida",
       "resolucoesDestaHab",
       "oponentesAtacados",
+      "oponentesDanoCombate",
       "sacrificadas",
       "manaGasta",
       "entraram",
