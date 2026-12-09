@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-73",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "gabarito de planos (comandantes que faltam) (5 cartas)",
+ "casos": [
+  {
+   "carta": "Storm, Force of Nature",
+   "situacao": "Storm dá dano de combate a jogador; depois conjura um feitiço (2ª mágica do turno)",
+   "espera": "o feitiço tem tempestade: 1 cópia; a mágica seguinte não"
+  },
+  {
+   "carta": "Hylda of the Icy Crown",
+   "situacao": "você vira uma criatura do oponente com um efeito e paga {1}",
+   "espera": "escolhe um modo (ficha 4/4, +1/+1 nas suas, vidência 2 e compra)"
+  },
+  {
+   "carta": "Captain America, First Avenger",
+   "situacao": "início do combate no seu turno, com um Equipamento seu solto",
+   "espera": "anexa o Equipamento ao Captain America"
+  }
+ ]
+}
