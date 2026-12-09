@@ -11,6 +11,8 @@ uso: python3 ferramentas/fila-auto/trabalha.py [--firestore] [--planilha] [--sec
   --planilha  antes, pega 1 pedido novo do web app (Apps Script em apps-script/)
   --seco   não chama o Claude nem faz commit: só mostra o que faria
   --teto   cartas por dia neste PC (padrão 300; casa/Pro: 50)
+  --publica  no fim, leva o ramo da fila para a main (só fast-forward, com npm run check + ferramentas/ci/verifica.py
+             verdes); o CI publica o site. Rejeitado (main andou) → tenta de novo na próxima volta do cron.
 Sem custo de API: usa o `claude` logado no PC.
 """
 import datetime, json, os, re, subprocess, sys, time
@@ -185,5 +187,36 @@ def main():
     return 0
 
 
+def publica(repo):
+    """T46 (09/12): carta provisória chega ao site sem mão humana. Só com os mesmos portões do CI, e nunca força."""
+    roda(['git', 'fetch', '-q', 'origin'], repo)
+    _, novos = roda(['git', 'rev-list', '--count', 'origin/main..HEAD'], repo)
+    if not novos.strip().isdigit() or int(novos) == 0:
+        return 0
+    if os.path.exists(TRAVA) and time.time() - os.path.getmtime(TRAVA) < 3600:
+        return 0   # outro trabalhador escrevendo cartas
+    open(TRAVA, 'w').write(str(os.getpid()))
+    try:
+        return _publica(repo, novos)
+    finally:
+        os.path.exists(TRAVA) and os.remove(TRAVA)
+
+
+def _publica(repo, novos):
+    if roda(['git', 'merge-base', '--is-ancestor', 'origin/main', 'HEAD'], repo)[0] and not atualiza(repo):
+        return 1
+    pesado = ['env', 'RAIOX_TIMEOUT=2400', 'raiox-pesado']
+    for cmd in (['npm', 'run', 'check'], ['python3', 'ferramentas/ci/verifica.py']):
+        r, saida = roda(pesado + cmd, repo, 2700)
+        if r:
+            print(f'publicar: {" ".join(cmd)} REPROVOU; fica só no ramo fila-auto\n' + saida[-800:]); return 1
+    r, saida = roda(['git', 'push', '-q', 'origin', 'HEAD:main'], repo)
+    print('publicado na main (' + novos.strip() + ' commits)' if r == 0 else 'publicar: main andou, tento na próxima volta\n' + saida[-400:])
+    return r
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    r = main()
+    if '--publica' in sys.argv and '--seco' not in sys.argv and r == 0:
+        r = publica(os.path.abspath(arg('--repo', os.path.join(AQUI, '..', '..'))))
+    sys.exit(r)
