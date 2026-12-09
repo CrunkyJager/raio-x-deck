@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório
+- FARSEER: apagados `ferramentas/forge/` (conversor, gabarito e testa.py), o conversor RX (`ferramentas/rx/converte_rx.py`, `testa_rx.py`, `valida_rx.py`, `cobertura.py` e os json deles) e `banco/ferramentas/compara.py`. O motor, os testes e as ferramentas leem só o banco próprio (`comReserva`/`cartasRx` saíram); o caso "mesma semente = mesma partida" joga os 4 decks de exemplo com o banco e deixa de ser pulado. O CI (`verifica.py`) e a base não têm mais o passo do testa.py. Fica `ferramentas/rx/esquema.json` (esquema nosso).
+- T44 (análise lê o banco próprio) já estava cumprida pelas T29 (c)/T32: nenhum `forge-db.js` na main.
+
 ## v0.255.0 — 09/12/2026 · efRamp lê redução de custo do banco + alvos medidos (T30 fechada)
 - WARLOCK: o efRamp lê o redutor de custo pelo banco próprio (quantidade, filtro de tipo/subtipo/cor/tribo, custo alternativo de graça). The Ur-Dragon deixa de perder Dragonspeaker e Dracogenesis para terreno. Banco de 30 (run 48360057707): +0,57 ±0,45 (main v0.254 +0,47, run 48358395656).
 - BONESINGER: o alvo de cobertura por plano vem da medida nos 30 decks (`ferramentas/calibra/cobertura-planos.mjs`, passo do banco-30 no GitHub); ataque 6 → 3, neutro no banco (+0,33 = +0,33). **T30 fechada.**
