@@ -3,10 +3,10 @@
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
- "exato": 66,
- "principal_no_gab": 73,
- "gab_nos_prev": 76,
- "sem_palpite": 23,
+ "exato": 67,
+ "principal_no_gab": 74,
+ "gab_nos_prev": 77,
+ "sem_palpite": 22,
  "falsos": 33,
  "mapa": {
   "1": "voltron",
@@ -452,12 +452,16 @@
    "gab_sec": [
     14
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "ativos": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false,
+   "prev_principal": 7,
+   "prev_todos": [
+    7
+   ],
+   "ativos": [
+    "tempo"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
    "falsos": [],
    "fracos": [],
    "fracos_certos": []
@@ -1352,15 +1356,19 @@
    "gab_sec": [],
    "prev_principal": 19,
    "prev_todos": [
-    19
+    19,
+    17
    ],
    "ativos": [
+    "storm",
     "fireball"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    17
+   ],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1417,20 +1425,16 @@
    "prev_principal": 20,
    "prev_todos": [
     20,
-    21,
-    3
+    21
    ],
    "ativos": [
-    "ataque",
     "reanimar",
     "cemit"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },

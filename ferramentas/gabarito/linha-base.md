@@ -7,10 +7,10 @@ Rodar de novo: `node ferramentas/gabarito/mede.js`. O CI (`ferramentas/ci/verifi
 ## Resultado
 | Medida | Acerto |
 |---|---|
-| Principal exato | **66/109 (60,6%)** |
-| Principal previsto está no gabarito (principal ou secundário) | 73/109 (67,0%) |
-| Principal do gabarito aparece entre os planos ligados | 76/109 (69,7%) |
-| Sem plano nenhum | 23/109 |
+| Principal exato | **67/109 (61,5%)** |
+| Principal previsto está no gabarito (principal ou secundário) | 74/109 (67,9%) |
+| Principal do gabarito aparece entre os planos ligados | 77/109 (70,6%) |
+| Sem plano nenhum | 22/109 |
 | Planos ligados que não estão no gabarito (falsos, soma) | 33 |
 
 ## Como se lê
@@ -33,17 +33,17 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 29 Goad / política | `goad` | 4 | 2 | 2 | 0 |
 | 31 Group hug | `hug` | 4 | 4 | 4 | 0 |
 | 34 Combo infinito | `combo` | 4 | 0 | 1 | 0 |
-| 3 Aggro | `ataque` | 3 | 2 | 3 | 9 |
+| 3 Aggro | `ataque` | 3 | 2 | 3 | 8 |
 | 16 Spellslinger | `spells` | 3 | 2 | 2 | 3 |
 | 12 Landfall | `landfall` | 3 | 3 | 3 | 2 |
+| 17 Storm / turno explosivo | `storm` | 3 | 3 | 3 | 2 |
 | 1 Voltron | `voltron` | 3 | 3 | 3 | 1 |
-| 17 Storm / turno explosivo | `storm` | 3 | 3 | 3 | 1 |
 | 21 Valor do cemitério (self-mill) | `cemit` | 3 | 2 | 3 | 1 |
 | 23 Controle (draw-go) | `controle` | 3 | 0 | 1 | 1 |
 | 33 Superamigos (planeswalkers) | `pw` | 3 | 0 | 1 | 1 |
 | 5 Veneno (infect/toxic) | `veneno` | 3 | 3 | 3 | 0 |
 | 6 Combate extra | `combates` | 3 | 2 | 2 | 0 |
-| 7 Tempo / devolver | `tempo` | 3 | 1 | 1 | 0 |
+| 7 Tempo / devolver | `tempo` | 3 | 2 | 2 | 0 |
 | 19 Fireball / mágica X | `fireball` | 3 | 3 | 3 | 0 |
 | 20 Reanimador | `reanimar` | 3 | 1 | 2 | 0 |
 | 35 Vitória alternativa | `altwin` | 3 | 2 | 2 | 0 |
@@ -62,7 +62,6 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | Par | Vezes |
 |---|---|
 | 8 Trapaça de custo (cheat) → (sem palpite) | 4 |
-| 7 Tempo / devolver → (sem palpite) | 2 |
 | 10 Dreno / group slug → (sem palpite) | 2 |
 | 13 Terrenos do cemitério (lands) → 12 Landfall | 2 |
 | 30 Pillow fort → (sem palpite) | 2 |
@@ -72,6 +71,7 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 4 Criaturas grandes (stompy) → 8 Trapaça de custo (cheat) | 1 |
 | 4 Criaturas grandes (stompy) → (sem palpite) | 1 |
 | 6 Combate extra → (sem palpite) | 1 |
+| 7 Tempo / devolver → (sem palpite) | 1 |
 | 13 Terrenos do cemitério (lands) → 15 Enchantress / artefatos (valor por tipo) | 1 |
 | 14 Blink / ETB → (sem palpite) | 1 |
 | 14 Blink / ETB → 16 Spellslinger | 1 |
