@@ -70,6 +70,19 @@ export const EVS_COMBATE = new Set(['ataca', 'atacantesDeclarados', 'atacaJogado
 export const ehCombate = (g: Obj) => !(g.aOponente || g.jog === 'oponente' || (g.ev === 'atacaJogador' && !g.quem)) && (EVS_COMBATE.has(g.ev) || ((g.ev === 'dano' || g.ev === 'danoUmaVez') && g.combate === true));
 /** o oponente perde vida / leva dano (cada oponente, todo oponente) */
 export const feriOponentes = (e: Obj) => (e.op === 'dano' || e.op === 'perderVida') && (e.quem === 'cadaOponente' || e.quem === 'oponente');
+/** T30 parte 2: a carta drena o oponente fora do combate? 'repete' = gatilho ou habilidade que volta (Blood Artist, Impact
+ *  Tremors, Underworld Dreams); 'uma' = só uma vez (mágica, ou ao entrar ela mesma); null = não drena. Alvo jogador conta
+ *  (Blood Artist mira o oponente); dano de combate é do plano de ataque */
+const QUEM_DRENA = new Set(['cadaOponente', 'oponente', 'alvoJogador', 'cadaOutroOponente', 'cadaJogador']);
+const fere = (e: Obj) => (e.op === 'dano' || e.op === 'perderVida') && QUEM_DRENA.has(e.quem);
+const castigaOponente = (g: Obj) => (g.jog === 'oponente' || g.jog === 'cadaOponente' || g.aOponente) && fxDe(g).some(e => (e.op === 'dano' || e.op === 'perderVida') && e.quem === 'doEvento');
+export function drenoDe(b: ComandanteBanco): 'repete' | 'uma' | null {
+  const gats = gatilhos(b).filter(g => !ehCombate(g));
+  if (gats.some(g => !(g.ev === 'entra' && soEste(g)) && (fxDe(g).some(fere) || castigaOponente(g)))) return 'repete';
+  if ((b.carta.atv || []).some((a: Obj) => fxDe(a).some(fere))) return 'repete';
+  if (gats.some(g => fxDe(g).some(fere)) || efeitos(b).some(fere)) return 'uma';
+  return null;
+}
 /** um filtro de criatura poderosa (poder 4+) */
 export const poderAlto = (f: Obj) => !!f.poder && typeof f.poder === 'object' && typeof f.poder.min === 'number' && f.poder.min >= 4;
 /** conta "quantos você controla" de criaturas/fichas/um tipo de criatura: escala com a mesa larga */

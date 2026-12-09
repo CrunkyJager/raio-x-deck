@@ -55,3 +55,11 @@ describe('T30: casos do gabarito', () => {
     expect(P.fonte).toBe('comandante'); expect(P.ativos).toContain('vida'); expect(P.fracos).toEqual([]);
   });
 });
+describe('T30 parte 2: pesa do dreno pelo banco', () => {
+  test('Blood Artist (mira um jogador) e Impact Tremors pesam no dreno', () => {
+    const A = deck('Kwain, Itinerant Meddler', ['Blood Artist', 'Impact Tremors', 'Exsanguinate'], 'dreno');
+    expect(A.plano.ativos).toContain('dreno');
+    const artista = valorPlano(A, C('Blood Artist')).v, tremor = valorPlano(A, C('Impact Tremors')).v;
+    expect(artista).toBeGreaterThan(0); expect(tremor).toBeGreaterThan(0);
+  });
+});

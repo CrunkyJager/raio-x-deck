@@ -5,7 +5,7 @@
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
-import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente } from './planos-banco';
+import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe } from './planos-banco';
 import { est } from './estado';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
@@ -284,8 +284,11 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['gatilhos que drenam ou causam dano a cada oponente (todo turno ou a cada ação)', 'multiplicadores (dobrar dano ou gatilho)', 'defesa: o deck ganha devagar e vira alvo'],
     frase: nome => `${nome} vence tirando vida de todos os oponentes sem precisar atacar`,
-    pesa: ({ rl, o, soma }) => {   // o gatilho repetido; o que só drena uma vez vale pouco
-      if (DRENO_RX.test(o)) { const rep = /Whenever|At the beginning/i.test(o); soma(rep ? 2 : 0.5, rep ? 'drena todos os oponentes de novo a cada gatilho: é o motor do plano' : undefined); }
+    pesa: ({ c, rl, o, soma }) => {   // o gatilho repetido; o que só drena uma vez vale pouco
+      // T30 parte 2: pelo banco próprio (Blood Artist mira um jogador e a regex não via); a regex é só a reserva da carta sem dado
+      const b = est.semBanco ? null : comandanteBanco(c.name);
+      const dreno = b ? drenoDe(b) : DRENO_RX.test(o) ? (/Whenever|At the beginning/i.test(o) ? 'repete' : 'uma') : null;
+      if (dreno) soma(dreno === 'repete' ? 2 : 0.5, dreno === 'repete' ? 'drena os oponentes de novo a cada gatilho: é o motor do plano' : undefined);
       else if (rl.has('amplify')) soma(1, 'multiplica gatilho ou dano: cada dreno vale mais');
     },
   },
