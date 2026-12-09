@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-67",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "gabarito de planos (comandantes que faltam) (3 cartas)",
+ "casos": [
+  {
+   "carta": "Jodah, the Unifier",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Toph, the First Metalbender",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Tivit, Seller of Secrets",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

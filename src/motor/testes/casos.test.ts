@@ -11000,6 +11000,24 @@ caso('603.2', "lote 66 (gabarito): Eriette — na sua etapa final, cada oponente
   M.avancar(e); resolvePilha(e);
   igual([e.jogs[0].vida - v0, v1 - e.jogs[1].vida], [2, 2], 'duas Auras minhas (a do oponente não conta)');
 });
+caso('613.4c', "lote 67 (gabarito): Jodah — lendárias suas ganham +X/+X, X = criaturas lendárias suas (a do oponente não conta nem ganha)", () => {
+  const e = cena({ campo: [[0, 'Jodah, the Unifier'], [0, 'Kinnan, Bonder Prodigy'], [0, 'Grizzly Bears'], [1, 'Queen Marchesa']], passo: 'principal1' }); e.pend = [];
+  const pt = (j: number, n: string) => { const o = objN(e, j, n); return [M.poder(e, o), M.resistencia(e, o)]; };
+  igual(pt(0, 'Kinnan, Bonder Prodigy'), [4, 4], 'Kinnan 2/2 +2');
+  igual(pt(0, 'Jodah, the Unifier'), [7, 7], 'Jodah 5/5 +2');
+  igual(pt(0, 'Grizzly Bears'), [2, 2], 'não lendária: nada');
+  igual(pt(1, 'Queen Marchesa'), [3, 3], 'do oponente: nada');
+});
+caso('613.1d', "lote 67 (gabarito): Toph — seus artefatos não-ficha viram terreno; na sua etapa final, earthbend 2 no terreno (aqui o Sol Ring vira criatura 2/2 com pressa)", () => {
+  const e = cena({ campo: [[0, 'Toph, the First Metalbender'], [0, 'Sol Ring'], [1, 'Mind Stone']], passo: 'principal1' }); e.pend = [];
+  const sr = objN(e, 0, 'Sol Ring');
+  ok(M.temTipo(e, sr, 'Land') && M.temTipo(e, sr, 'Artifact'), 'Sol Ring é terreno e artefato');
+  ok(!M.temTipo(e, objN(e, 1, 'Mind Stone'), 'Land'), 'do oponente não');
+  M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e); resolvePilha(e);
+  ok(M.temTipo(e, sr, 'Creature'), 'Sol Ring virou criatura');
+  igual([M.poder(e, sr), M.resistencia(e, sr)], [2, 2], '0/0 com dois +1/+1');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
