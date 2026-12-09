@@ -43,7 +43,7 @@ const amqOk = (a: Efeito['aMenosQue']) => !!a && typeof a === 'object' && Object
   // mana + vida juntos ("pay {1} and 3 life", Ripples of Undeath); fora isso, um custo só
   && (Object.keys(a.custo).length === 1 || (Object.keys(a.custo).length === 2 && !!a.custo.mana && Number.isInteger(a.custo.vida)))
   && (a.custo.mana ? Object.keys(a.custo.mana).every(k => k === 'g' || k === 'x' || /^[WUBRGC]$/.test(k) || k === 'p') && (!a.custo.mana.x || (a.qtd !== undefined && qtdOk(a.qtd)))
-    : a.custo.vida ? Number.isInteger(a.custo.vida)
+    : a.custo.vida ? Number.isInteger(a.custo.vida) || (typeof a.custo.vida === 'object' && qtdOk(a.custo.vida))
     : a.custo.descartar ? Number.isInteger(a.custo.descartar) && a.custo.descartar > 0   // "you may discard a card. When you do…" (Awaken the Honored Dead)
     : a.custo.virarOutros ? typeof a.custo.virarOutros === 'object' && M.filtroOk(a.custo.virarOutros.f || {}) && Object.keys(a.custo.virarOutros).every(k => k === 'f' || k === 'qtd') && Number.isInteger(a.custo.virarOutros.qtd) && a.custo.virarOutros.qtd > 0   // "you may tap five untapped artifacts… If you do" (Thousand Moons Smithy)
     : a.custo.sacrificar === 'este' ? true                                         // "unless you sacrifice this" (Withercrown dá à encantada)
@@ -361,7 +361,7 @@ export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar'
 // "a menos que [quem] pague" (118.12): cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel)
 export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) => M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
-  const a = f.aMenosQue, c = a.custo;
+  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) } : a.custo;   // X de vida (Tymna)
   for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
     const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }], chave = JSON.stringify([f, j, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]);
     if (ctx.pagosImp && ctx.pagosImp.includes(chave)) return true;   // já pagou nesta resolução (o processo rodou de novo depois de uma pergunta)

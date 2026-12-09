@@ -1737,6 +1737,14 @@ export interface RxGat {
    */
   aJogador?: boolean;
   /**
+   * vira: só quando foi você que virou ("whenever you tap an untapped creature an opponent controls", Hylda of the Icy Crown); o motor sabe quem virou pelo op virar
+   */
+  porVoce?: boolean;
+  /**
+   * danoUmaVez: um disparo só pela etapa, juntando os jogadores feridos ("to one or more of your opponents", Hordewing Skaab); sem ele, "to a player" dispara uma vez por jogador ferido (Feline Sovereign)
+   */
+  juntaJogadores?: boolean;
+  /**
    * o dano é a um jogador ou planeswalker (Neheb)
    */
   aJogadorOuPw?: boolean;
@@ -1840,6 +1848,10 @@ export interface RxGat {
    * ev sai: só quando vai para uma destas zonas (Kaya's Ghostform: "is put into exile"; o 'dies' fica no ev morre)
    */
   paraZona?: RxZona[];
+  /**
+   * ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)
+   */
+  comX?: true;
 }
 
 export interface RxEst {
@@ -1891,6 +1903,7 @@ export interface RxEst {
     | 'primeiroEquiparGratis'
     | 'darRondar'
     | 'manaComoQualquerCor'
+    | 'vidaPorCor'
     | 'atacaSozinha'
     | 'naoAtacaJaAtacado'
     | 'darReplicar'
@@ -2044,7 +2057,7 @@ export interface RxEst {
    */
   minimo?: number;
   /**
-   * manaComoQualquerCor: a cor da mana que vale por qualquer cor ("spend blue mana as though it were mana of any color")
+   * manaComoQualquerCor: a cor da mana que vale por qualquer cor ("spend blue mana as though it were mana of any color"); vidaPorCor: a cor cujo símbolo pode ser pago com 2 de vida (K'rrik: "for each {B} in a cost, you may pay 2 life")
    */
   corMana?: 'W' | 'U' | 'B' | 'R' | 'G';
   /**
@@ -2132,6 +2145,10 @@ export interface RxSubst {
      * quantas fichas a mais (padrão 1)
      */
     maisQtd?: number;
+    /**
+     * dano: se for menor, vira esta quantidade ("deals damage equal to Ojer Axonil's power instead")
+     */
+    piso?: RxQtd;
   };
   aMenosQue?: {
     quem?: RxJogador;
@@ -2293,6 +2310,7 @@ export interface RxContagem {
     | 'vidaPerdida'
     | 'resolucoesDestaHab'
     | 'oponentesAtacados'
+    | 'oponentesDanoCombate'
     | 'sacrificadas'
     | 'manaGasta'
     | 'entraram'

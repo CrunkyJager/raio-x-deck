@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Marauding Raptor",
     "Damn → Priest of Forgotten Gods",
-    "Ruinous Ultimatum → Sword of Fire and Ice",
+    "Blade of the Bloodchief → Ayara, First of Locthwain",
   ],
 }
 `;
@@ -30,8 +30,8 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Herald's Horn",
-    "Goblin Bombardment → Sword of Fire and Ice",
-    "Abrade → Marauding Raptor",
+    "Goblin Bombardment → Marauding Raptor",
+    "Sting, the Glinting Dagger → The Fire Crystal",
   ],
 }
 `;
@@ -48,8 +48,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "total": 100,
   "trocas": [
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Harvest Season → Deathrite Shaman",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Disciple of Freyalise // Garden of Freyalise",
+    "Harvest Season → Voldaren Estate",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
   ],
 }
 `;
@@ -65,8 +65,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Sword of Fire and Ice",
-    "Decimate → Garruk's Uprising",
+    "Goblin Anarchomancer → Garruk's Uprising",
+    "Decimate → Pashalik Mons",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Waste Not",
+    "Teleportation Circle → Forbidden Orchard",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Sword of Fire and Ice",
     "Chimil, the Inner Sun → Enchantress's Presence",
-    "Deflecting Swat → Bitter Work",
+    "Goblin Anarchomancer → Bitter Work",
+    "Deflecting Swat → Verduran Enchantress",
   ],
 }
 `;
@@ -157,7 +157,7 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
     "Victimize → Ayara, First of Locthwain",
-    "Austere Command → The Sackville-Bagginses",
+    "Austere Command → Forbidden Orchard",
   ],
 }
 `;
@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Forge Anew → Sword of Fire and Ice",
-    "Austere Command → Aurelia, the Law Above",
-    "Cloud's Limit Break → Pain for All",
+    "Forge Anew → Aurelia, the Law Above",
+    "Austere Command → Pain for All",
+    "Darksteel Plate → Sword of Fire and Ice",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Bag End Banquet → Lunar Convocation",
     "Many Partings → Ayara, First of Locthwain",
-    "Toxic Deluge → Sword of Fire and Ice",
+    "Night of the Sweets' Revenge → Professor Onyx",
   ],
 }
 `;
@@ -227,9 +227,9 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Land Tax → Kozilek's Command",
-    "Lightning Greaves → Gideon's Memorial",
-    "Swiftfoot Boots → Staff of the Storyteller",
+    "Land Tax → Command Tower",
+    "Austere Command → Exotic Orchard",
+    "Starnheim Aspirant → Reliquary Tower",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → The Earth Crystal",
-    "Swiftfoot Boots → Sword of Fire and Ice",
     "Aetherize → Herald's Horn",
+    "Counterspell → Broken Bond",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → Marauding Raptor",
+    "Displace → City of Brass",
   ],
 }
 `;
@@ -299,9 +299,9 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Dolmen Gate → Sword of Fire and Ice",
-    "Akroma's Will → Chandra, Torch of Defiance",
+    "Dolmen Gate → Chandra, Torch of Defiance",
     "Damn → Akiri, Fearless Voyager",
+    "Akroma's Will → Damocles Base, Sword of Kang",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Herald of War",
-    "Archfiend of Depravity → Chandra, Torch of Defiance",
-    "Swiftfoot Boots → Sword of Fire and Ice",
+    "Blasphemous Act → City of Brass",
+    "Deflecting Swat → Smoldering Marsh",
+    "Reanimate → Cavern of Souls",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Smothering Tithe → Sword of Fire and Ice",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Kabira Takedown // Kabira Plateau",
+    "Smothering Tithe → Opal Palace",
+    "Spore Frog → Gideon's Memorial",
   ],
 }
 `;
@@ -389,9 +389,9 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ephemerate → Herald's Horn",
-    "Monstrous Vortex → Aurelia, the Law Above",
-    "Chandra's Ignition → Sejiri Shelter // Sejiri Glacier",
+    "The Skullspore Nexus → City of Brass",
+    "Monstrous Vortex → Mana Confluence",
+    "Rhythm of the Wild → Battlefield Forge",
   ],
 }
 `;
@@ -444,7 +444,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Oketra's Monument",
+    "Reanimate → Bontu's Monument",
     "Reassembling Skeleton → The Sackville-Bagginses",
   ],
 }
@@ -461,9 +461,9 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "terrenos": 37,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Sword of Fire and Ice",
-    "Hatchery Sliver → Aurelia, the Law Above",
-    "Constricting Sliver → Chandra, Torch of Defiance",
+    "Heroic Intervention → Aurelia, the Law Above",
+    "Hatchery Sliver → Chandra, Torch of Defiance",
+    "Thrumming Hivepool → Mishra, Claimed by Gix",
   ],
 }
 `;
@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Smothering Tithe → Sword of Fire and Ice",
-    "Rhythm of the Wild → Aurelia, the Law Above",
-    "Heroic Intervention → Niv-Mizzet, Guildpact",
+    "Dracogenesis → Watery Grave",
+    "Dragonspeaker Shaman → Godless Shrine",
+    "Rhythm of the Wild → Hallowed Fountain",
   ],
 }
 `;
@@ -517,7 +517,7 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "trocas": [
     "Tempered Steel → Lunar Convocation",
     "Emergency Regeneration → Gideon's Memorial",
-    "Unbreakable Formation → Ayara, First of Locthwain",
+    "Unbreakable Formation → Glacial Fortress",
   ],
 }
 `;

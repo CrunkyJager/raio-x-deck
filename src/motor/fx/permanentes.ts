@@ -215,9 +215,9 @@ Object.assign(H, {
     campos: ['naoDesvira', 'soNaoDesvira'],
     qtd: q => q === undefined || (ateOk(q) && q.ate !== 'X'),
     ok: f => (!f.soNaoDesvira || f.naoDesvira === true) && (f.qtd === undefined || !f.naoDesvira),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      if (f.qtd !== undefined) { const os = escolherAte(e, f, ctx, ask, 'virar', o => !o.virada); for (const o of os) M.virarObj(e, o); ctx.resultado = os.length; return; }
-      for (const o of objsDe(e, f, ctx)) { if (!f.soNaoDesvira) M.virarObj(e, o); if (f.naoDesvira) o.naoDesv = o.ts; }
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {   // e.viraPor: quem virou ("whenever you tap": Hylda, gat vira porVoce)
+      if (f.qtd !== undefined) { const os = escolherAte(e, f, ctx, ask, 'virar', o => !o.virada); e.viraPor = ctx.voce; for (const o of os) M.virarObj(e, o); e.viraPor = null; ctx.resultado = os.length; return; }
+      e.viraPor = ctx.voce; for (const o of objsDe(e, f, ctx)) { if (!f.soNaoDesvira) M.virarObj(e, o); if (f.naoDesvira) o.naoDesv = o.ts; } e.viraPor = null;
     },
   },
   // CR 701.27: vira para a outra face. Não é objeto novo (701.27c): ts, marcadores, dano e virada ficam.

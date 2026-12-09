@@ -45,7 +45,7 @@ M.kwNaPilha = (e: Estado, o: Obj, k: string) => {
   const da = (s: Estatica, ctrl: number, este: number) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha'
     && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) ? (s.kw || []).filter((x: PalavraChave) => x.k === k).length : 0;
   for (const id of e.campo) { const p = e.objs[id]; for (const s of M.dadoDe(e, p).est || []) n += da(s, p.ctrl, p.id); }
-  for (const t of e.efTemp || []) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
+  for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
 };
 M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
 export const flashDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'flashback' && x.custo); return k ? k.custo : o.zona === 'cemiterio' && e.efTemp && e.efTemp.length ? flashDado(e, o) : null; };
