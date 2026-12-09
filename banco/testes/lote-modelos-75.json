@@ -1,0 +1,63 @@
+{
+ "bloco": "lote-modelos-75",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "pendentes maiores e Deadpool (gabarito, sem plano) (11 cartas)",
+ "casos": [
+  {
+   "carta": "Inspiring Refrain",
+   "situacao": "conjura da mão por {4}{U}{U}",
+   "espera": "compra 2 e vai para o exílio suspensa com 3 marcadores de tempo"
+  },
+  {
+   "carta": "Tinder Wall",
+   "situacao": "sacrifica por mana; ou bloqueia um 2/2 e ativa {R}",
+   "espera": "RR no pool; ou 2 de dano na criatura que ela bloqueia"
+  },
+  {
+   "carta": "Zellix, Sanity Flayer",
+   "situacao": "ativa {1},{T} num oponente e moe 2 criaturas",
+   "espera": "uma ficha Horror 1/1 só (one or more)"
+  },
+  {
+   "carta": "Canopy Gargantuan",
+   "situacao": "sua manutenção com um 2/3 e um 1/1",
+   "espera": "o 2/3 ganha 3 marcadores, o 1/1 ganha 1"
+  },
+  {
+   "carta": "Persistent Constrictor",
+   "situacao": "manutenção do oponente com um urso dele",
+   "espera": "ele perde 1 e o urso ganha um -1/-1"
+  },
+  {
+   "carta": "Revenge of Ravens",
+   "situacao": "oponente ataca você com 2 criaturas",
+   "espera": "ele perde 2 e você ganha 2"
+  },
+  {
+   "carta": "Thrakkus the Butcher",
+   "situacao": "ataca com outro Dragão 4/4",
+   "espera": "Thrakkus 6 de poder, o Dragão 8 até o fim do turno"
+  },
+  {
+   "carta": "Tree of Perdition",
+   "situacao": "vira mirando oponente com 40 de vida",
+   "espera": "oponente fica com 13; a árvore fica 0/40"
+  },
+  {
+   "carta": "Great Divide Guide",
+   "situacao": "no campo com um Forest",
+   "espera": "o Forest produz mana de qualquer cor"
+  },
+  {
+   "carta": "Inspiring Leader",
+   "situacao": "comandante no campo e uma ficha 1/1",
+   "espera": "a ficha fica 3/3; sem o comandante, 1/1"
+  },
+  {
+   "carta": "Deadpool, Trading Card",
+   "situacao": "sua manutenção; depois {3} e sacrifica",
+   "espera": "perde 3; cada oponente compra 1"
+  }
+ ]
+}

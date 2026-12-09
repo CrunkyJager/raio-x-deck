@@ -1,7 +1,7 @@
 // src/dados/cartas.ts — carregador do banco próprio de cartas (banco/cartas/*.json, formato banco/esquema.json v2).
 // T43: o banco v2 é o formato RX sem o campo `forge` e com metadados (v, id, oracleHash, rev) que o motor ignora,
 // então o carregador entrega a carta como está, indexada pelo nome (`n`). Serve aos testes (Vitest) e ao site (Vite):
-// o import.meta.glob põe os arquivos no bundle. No passo (e) o motor lê daqui, com o cartas-rx.js de reserva até a T45.
+// o import.meta.glob põe os arquivos no bundle. Desde a T45 é a única fonte de cartas (sem reserva do Forge).
 import type { Carta } from '../tipos/carta';
 
 const arquivos = import.meta.glob<Carta>('../../banco/cartas/*.json', { eager: true, import: 'default' });
@@ -17,11 +17,6 @@ export function bancoProprio(): Record<string, Carta> {
     db[c.n] = c;
   }
   return (cache = db);
-}
-
-/** Banco próprio por cima de uma base de reserva (cartas-rx.js até a T45): a carta nossa ganha. */
-export function comReserva(reserva: Record<string, unknown> | null | undefined): Record<string, unknown> {
-  return { ...(reserva || {}), ...bancoProprio() };
 }
 
 /**

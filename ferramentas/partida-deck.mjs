@@ -1,7 +1,7 @@
 // ferramentas/partida-deck.mjs — joga partidas do motor novo (src/motor) com UM deck de lista (planejamento/decks/*.txt)
 // contra 3 decks de exemplo, no node, e conta no registro as mecânicas pedidas. Serve para a regra "carta no banco ≠
 // carta funcionando": mostra a mecânica acontecendo numa partida de verdade, não só no caso de teste.
-// Cartas: banco próprio (banco/cartas) + cartas-rx.js como reserva para os oponentes (sem ele, só o banco).
+// Cartas: só o banco próprio (banco/cartas).
 // Uso: node ferramentas/partida-deck.mjs planejamento/decks/ivora.txt [--comandante "Ivora, Insatiable Heir"] ("A|B" = dois)
 //        [--basico Mountain] [--partidas 20] [--semente 1] [--procura "recapitular,cicla,Blood"] [--log]
 import { createServer } from 'vite';
@@ -16,12 +16,10 @@ const procura = opt('procura', '').split(',').map(s => s.trim()).filter(Boolean)
 const srv = await createServer({ root: process.cwd(), logLevel: 'error', server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true } });
 try {
   const { M } = await srv.ssrLoadModule('/src/motor/index.ts');
-  const { bancoProprio, comReserva } = await srv.ssrLoadModule('/src/dados/cartas.ts');
+  const { bancoProprio } = await srv.ssrLoadModule('/src/dados/cartas.ts');
   const ctx = { window: {} }; ctx.window = ctx; vm.createContext(ctx);
-  let reserva = null;
-  if (fs.existsSync('cartas-rx.js')) { vm.runInContext(fs.readFileSync('cartas-rx.js', 'utf8'), ctx); reserva = ctx.CARTAS_RX; }
   vm.runInContext(fs.readFileSync('exemplos.js', 'utf8'), ctx);
-  M.usarCartas(reserva ? comReserva(reserva) : bancoProprio());
+  M.usarCartas(bancoProprio());
   const d = M.lerLista(fs.readFileSync(arquivo, 'utf8'));
   const cmd = opt('comandante', d.comandante[0] || d.cartas[0]);
   d.comandante = cmd.split('|'); d.cartas = d.cartas.filter(n => !d.comandante.includes(n));   // "A|B": dois comandantes (parceiro, antecedente)

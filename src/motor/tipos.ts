@@ -111,7 +111,7 @@ export interface Motor {
   sacDoCtx(e: Estado, ctx: Ctx): any[];
   xSacrificio(e: Estado, j: number, ops: { v: number }[], id: number): number;
   // estado/base.ts
-  usarCartas(db: Record<string, any> | null): void;   // o banco ainda chega sem tipo (cartasRx)
+  usarCartas(db: Record<string, any> | null): void;   // o banco chega sem tipo (bancoProprio)
   nomeBase(n: string): string;
   carta(n: string): Dado;
   dadoBase(e: Estado, o: Obj): Dado;

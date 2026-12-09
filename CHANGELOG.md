@@ -2,6 +2,29 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.262.0 — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
+- FARSEER: `docs/ARQUITETURA.md` ganha o caminho de uma análise, a tabela "onde mexer" e o roteiro "quero adicionar um plano".
+- T39: o site não busca mais nada no json.edhrec.com (a busca saiu do `edh.ts`) e os exemplos da Lista e da Mesa são 4 decks montados pelo próprio Raio-X (`oponentes.js`: Cloud, Baylen, Teysa, Zada). `exemplos.js` (listas médias do EDHREC) sai do site e fica só para as ferramentas e os testes offline. Decidi sem você (revisar): substituir em vez de pedir permissão ao EDHREC (`planejamento/licencas.md` §4).
+
+ — 09/12/2026 · lote 75 do motor
+- SPIRITSEER: 11 cartas (Inspiring Refrain, Tinder Wall, Zellix, Canopy Gargantuan, Persistent Constrictor, Revenge of Ravens, Thrakkus, Tree of Perdition, Great Divide Guide; Inspiring Leader e Deadpool só com a falta marcada). Motor: `M.suspensa` (702.62b), "ataca" com defensor você-ou-planeswalker, `vidaVira` guarda a vida de antes (701.12c), filtro ctrl do evento lê `ev.ativo`.
+
+## v0.260.0 — 09/12/2026 · T34: atualização semanal automática
+- BONESINGER: `banco/ferramentas/semanal.py --baixa` baixa o bulk oracle-cards do Scryfall (agora jsonl.gz) e grava `planejamento/t34-semanal.md` (erratas, sumidas, novas legais no Commander, pelo rank do EDHREC). `.github/workflows/dados.yml` roda toda terça 8h UTC: se a fila mudou, roda os testes e, com tudo verde, abre/atualiza o PR `robo/semanal`. O PR precisa da opção do repositório "Allow GitHub Actions to create and approve pull requests" (Felipe). Parte 2 (carta nova entrar no cards-db.js) com o BONESINGER.
+
+ — 09/12/2026 · T36: triagem das correções
+- FARSEER: `node ferramentas/gabarito/triagem.mjs` lê os reportes, separa as correções do "Isso está errado?" e lista as novas agrupadas (plano / troca / função; mesmo item junto, mais pedidos primeiro). `--aprova ID --principal N [--secundario M]` grava o comandante no gabarito de planos (`fonte: correcao:<id>`, revisado pelo Felipe); troca e função aprovadas vão para a fila `planejamento/correcoes.md` do adepto; `--recusa ID`. Decisões em `ferramentas/gabarito/triagem.json`. Caso no Vitest (ida e volta do texto).
+
+ — 09/12/2026 · T35: botão "Isso está errado?" na análise
+- FARSEER: no plano (Análise › Plano e cortes), em cada troca e na carta ampliada aparece "✗ Isso está errado?". A pessoa escreve só o que esperava; vai junto o que o Raio-X disse (planos e peso, motivo da troca, funções/marcas da carta) e a lista inteira do deck no campo `registro`. Usa a coleção `reportes` que já existia (tipo erro, texto começa com `[isso está errado: plano|troca|funcao]`), então não precisa de regra nova no Firestore. Decidi sem você (revisar): Firestore no lugar da planilha do Apps Script do roadmap. Caso no Vitest: `src/reportar.test.ts`.
+
+ — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
+- BONESINGER: `ferramentas/sem-registro.mjs` conta as cartas do banco de 30, dos exemplos e do gabarito de planos sem arquivo em banco/cartas e grava a fila em `planejamento/t33-fila.md` (ordem pelo rank do EDHREC). Passo leve no CI põe o número no resumo e avisa se a fila está desatualizada. Hoje: 19 de 1.735 (banco de 30 0/1.538, exemplos 0/287, gabarito 19/109, só comandantes).
+
+## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório
+- FARSEER: apagados `ferramentas/forge/` (conversor, gabarito e testa.py), o conversor RX (`ferramentas/rx/converte_rx.py`, `testa_rx.py`, `valida_rx.py`, `cobertura.py` e os json deles) e `banco/ferramentas/compara.py`. O motor, os testes e as ferramentas leem só o banco próprio (`comReserva`/`cartasRx` saíram); o caso "mesma semente = mesma partida" joga os 4 decks de exemplo com o banco e deixa de ser pulado. O CI (`verifica.py`) e a base não têm mais o passo do testa.py. Fica `ferramentas/rx/esquema.json` (esquema nosso).
+- T44 (análise lê o banco próprio) já estava cumprida pelas T29 (c)/T32: nenhum `forge-db.js` na main.
+
 ## v0.255.0 — 09/12/2026 · efRamp lê redução de custo do banco + alvos medidos (T30 fechada)
 - WARLOCK: o efRamp lê o redutor de custo pelo banco próprio (quantidade, filtro de tipo/subtipo/cor/tribo, custo alternativo de graça). The Ur-Dragon deixa de perder Dragonspeaker e Dracogenesis para terreno. Banco de 30 (run 48360057707): +0,57 ±0,45 (main v0.254 +0,47, run 48358395656).
 - BONESINGER: o alvo de cobertura por plano vem da medida nos 30 decks (`ferramentas/calibra/cobertura-planos.mjs`, passo do banco-30 no GitHub); ataque 6 → 3, neutro no banco (+0,33 = +0,33). **T30 fechada.**

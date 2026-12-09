@@ -4,6 +4,14 @@
   // mesmo gancho do Resumo (Saida.svelte, ver main.ts). A conta dos terrenos (terrenosHTML) e as
   // sugestões vêm do analise.ts pelo API, como estavam.
   import type { Analise, Carta, RaioX } from '../analise/analise';
+  import Reportar from './Reportar.svelte';
+  import type { Correcao } from '../reportar';
+  // T35: o que o Raio-X disse do plano, em texto corrido (chaves do catálogo e peso), para o "Isso está errado?"
+  function corPlano(): Correcao {
+    const P: any = A.plano || {}, mix: any[] = P.mistura || [];
+    const planos = mix.length > 1 ? mix.map(m => `${m.k} ${Math.round(100 * m.pct)}%`).join(' + ') : (P.ativos || []).join(' + ') || 'nenhum';
+    return { alvo: 'plano', item: (A.cmds || []).map(c => c.name).join(' + ') || 'sem comandante', disse: `planos ${planos}; fonte ${P.fonte || '?'}${P.frase ? `; "${P.frase}"` : ''}` };
+  }
   let { A }: { A: Analise } = $props();
   const R: RaioX = pagina.raioX!;
   const listLinks = (arr: string[], max = 40) => arr.slice(0, max).map(R.cardLink).join('') + (arr.length > max ? `<span class="note"> e mais ${arr.length - max}</span>` : '');
@@ -42,6 +50,7 @@
 <section class="panel">
   <h2>Plano de jogo</h2>
   {@html R.planoQuadro(A)}
+  {#if A.plano}<div class="rep-linha"><Reportar correcao={corPlano} /></div>{/if}
   <p class="lead">Os temas que mais aparecem nas cartas. Um deck forte tem 1 ou 2 temas claros e quase todas as cartas puxando para eles.{#if A.tribe}{' '}Tribo principal: <b>{A.tribe[0]}</b> ({A.tribe[1]} criaturas).{/if}</p>
   <div class="themes">{#each A.themes.slice(0, 6) as t}<div class="theme"><div class="theme-h"><b>{@html t.n}</b>{#if t.cmd}<span class="tag cmd">o comandante pede</span>{/if}<span class="num">{t.cards.length}</span></div><div class="links">{@html listLinks(t.cards, 24)}</div></div>{:else}<p class="note">Nenhum tema forte apareceu. O deck pode ser uma pilha de cartas boas sem um plano em comum, o que costuma ser mais fraco que um deck focado.</p>{/each}</div>
 </section>

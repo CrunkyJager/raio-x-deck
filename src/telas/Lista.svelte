@@ -22,7 +22,7 @@
   <p class="lead">No Moxfield: Export → copiar como texto. Também funciona com Archidekt, LigaMagic, MTGO, MTGA e listas digitadas, uma carta por linha. Se a lista não marcar o comandante, ele é adivinhado e você pode trocar depois.</p>
   <!-- a página abre sem deck: só analisa quando você cola uma lista ou escolhe um exemplo -->
   <textarea id="deck-in" aria-label="Lista do deck" spellcheck="false" placeholder="Cole aqui a lista do deck (uma carta por linha, ex.: 1 Sol Ring)."></textarea>
-  <div class="row"><button class="btn primary" id="go" onclick={analisa}>Analisar</button><span class="note">Exemplos (decks médios do EDHREC):</span><span id="examples" class="row" style="margin:0">{#each Object.keys(ex) as nome}<button class="btn small" data-ex={nome} onclick={() => exemplo(nome)}>{nome}</button>{/each}</span></div>
+  <div class="row"><button class="btn primary" id="go" onclick={analisa}>Analisar</button><span class="note">Exemplos (montados pelo Raio-X):</span><span id="examples" class="row" style="margin:0">{#each Object.keys(ex) as nome}<button class="btn small" data-ex={nome} onclick={() => exemplo(nome)}>{nome}</button>{/each}</span></div>
   <p class="note" id="go-msg" role="status"></p>
   <MeusDecks {analisa} />
 </section>

@@ -7,7 +7,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const aqui = path.dirname(fileURLToPath(import.meta.url)), raiz = path.join(aqui, '..', '..');
 globalThis.window = globalThis;   // os arquivos de dados gravam em window.*
-for (const arq of ['cards-db.js', 'sinergia-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, arq))) vm.runInThisContext(fs.readFileSync(path.join(raiz, arq), 'utf8'), { filename: arq });
+for (const arq of ['cards-db.js', 'sinergia-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, arq))) vm.runInThisContext(fs.readFileSync(path.join(raiz, arq), 'utf8'), { filename: arq });
 const { createServer } = await import('vite');
 const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
 const { planoDe, ALVO_DECK } = await vite.ssrLoadModule('/src/analise/efeitos.ts');

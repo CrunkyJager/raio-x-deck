@@ -140,7 +140,7 @@ export function listaOps(): Op[] {
   void S.nDecks;
   const out: Op[] = [];
   for (const d of DECKS) out.push({ id: 'g:' + (d.id || d.nome), nome: d.nome, lista: d.lista, cmd: d.cmd || null, fonte: d.fonte || 'EDHREC / Archidekt' });
-  for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'deck médio do EDHREC' });
+  for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'exemplo montado pelo Raio-X' });
   // T24: os 30 extras são montados pelo próprio Raio-X (id 'rx:'; os 'ed:' guardados de antes somem da escolha sozinhos)
   for (const [n, l] of Object.entries(oponentes())) if (!out.some(o => o.nome === n)) out.push({ id: 'rx:' + n, nome: n, lista: l, cmd: null, fonte: 'deck montado pelo Raio-X', extra: true });
   for (const a of S.P.amigos) out.push({ id: 'am:' + a.nome, nome: a.nome, lista: a.lista, cmd: null, fonte: 'deck de amigo', amigo: true });
