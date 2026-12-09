@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.248.0 — 09/12/2026 · lote 72 do motor; dano "a um jogador" dispara por jogador
+- SPIRITSEER: Zhulodok, Goro-Goro and Satoru, Magus Lucea Kane, Ojer Axonil (falta: transformar o Temple of Power). danoUmaVez dispara 1× por jogador ferido (603.2c), em 16 das 18 cartas que dizem "to a player"; Hordewing Skaab junta os jogadores (juntaJogadores); Kaito passa a 1 disparo por criatura. Gabarito 66/74/77 → 66/75/77, sem plano 22 → 21.
+
 ## v0.247.0 — 09/12/2026 · lote 71: as 5 faltas do gabarito
 - SPIRITSEER: Clement, K'rrik (estática nova vidaPorCor em mana.ts), Zimone, Terra, Najeela ficam completos no motor (+5 casos). Saem da regex e passam a ser lidos pelo banco: gabarito de planos 65/73/76 → 66/74/77, sem plano 23 → 22.
 
