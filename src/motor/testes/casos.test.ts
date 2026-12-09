@@ -11018,6 +11018,24 @@ caso('613.1d', "lote 67 (gabarito): Toph — seus artefatos não-ficha viram ter
   ok(M.temTipo(e, sr, 'Creature'), 'Sol Ring virou criatura');
   igual([M.poder(e, sr), M.resistencia(e, sr)], [2, 2], '0/0 com dois +1/+1');
 });
+caso('702.40a', "lote 68 (gabarito): Prismari — suas instantâneas e feitiços têm tempestade (o 2º Shock do turno copia uma vez)", () => {
+  const e = cena({ campo: [[0, 'Prismari, the Inspiration'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Shock'], [0, 'Shock']] });
+  M.avancar(e);
+  conj(e, 'Shock'); alvoJog(e, 1); M.avancar(e); resolvePilha(e);
+  igual(e.jogs[1].vida, 40 - 2, '1º Shock: nada antes, sem cópia');
+  conj(e, 'Shock'); alvoJog(e, 1); M.avancar(e);
+  for (let i = 0; i < 20 && e.pilha.length && e.perg; i++) respE(e, o => o.a === 'nao' || o.a === 'passar');   // a cópia fica com o mesmo alvo
+  igual(e.jogs[1].vida, 40 - 2 - 4, '2º Shock + 1 cópia');
+});
+caso('702.85a', "lote 68 (gabarito): Yidris — depois do dano de combate a um jogador, suas mágicas do turno ganham cascata (antes, não)", () => {
+  const e = cena({ campo: [[0, 'Yidris, Maelstrom Wielder']], mao: [[0, 'Grizzly Bears']], passo: 'principal1' }); e.pend = [];
+  const b = naMao(e, 0, 'Grizzly Bears'); b.pil = { de: 'mao' }; b.ctrl = 0; b.zona = 'pilha';
+  igual(M.cascatas(e, b), 0, 'antes do dano: sem cascata');
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Yidris, Maelstrom Wielder').id, combate: true, q: 5, jog: 1 }); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e); resolvePilha(e);
+  igual(M.cascatas(e, b), 1, 'depois: cascata');
+  b.pil.de = 'cemiterio'; igual(M.cascatas(e, b), 0, 'só da mão');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

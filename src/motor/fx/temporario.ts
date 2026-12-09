@@ -40,7 +40,8 @@ export function tempEstOk(s: Estatica, f: Efeito) {
     // emblema do Sorin: lido nas camadas; com habil: emblema da Liliana of the Dark Realms (M.temHabil olha o e.efTemp)
     case 'continuo': return f.em === undefined && ehFiltro(s.afeta)
       && (((s.afeta.zona === undefined || s.afeta.zona === 'campo') && M.estContOk(s))
-        || (s.afeta.zona === 'cemiterio' && so('kw') && (s.kw || []).length === 1 && s.kw[0].k === 'flashback'));   // Past in Flames: flashDe
+        || (s.afeta.zona === 'cemiterio' && so('kw') && (s.kw || []).length === 1 && s.kw[0].k === 'flashback')   // Past in Flames: flashDe
+        || (s.afeta.zona === 'pilha' && so('kw') && (s.kw || []).length > 0 && s.kw.every((x: { k: string }) => x.k === 'cascata')));   // Yidris: M.cascatas
   }
   return false;
 }

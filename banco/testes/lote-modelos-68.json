@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-68",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "gabarito de planos (comandantes que faltam) (3 cartas)",
+ "casos": [
+  {
+   "carta": "Prismari, the Inspiration",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Yidris, Maelstrom Wielder",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Fire Lord Azula",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
