@@ -7,6 +7,13 @@ Atualizado em 09/12/2026 10h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 09/12 15h30 — main = v0.247.0
+- v0.245 **lista com nomes em português** (LigaMagic): o site pedia dados/nomes-pt.json, que nunca existiu; agora gera pelo Scryfall (25,5 mil nomes) e só baixa quando a lista tem carta não reconhecida.
+- v0.246 lotes 69+70 + trocas de terrenos (WARLOCK) · v0.246.1/v0.247 lote 71 (faltas de Clement, K'rrik, Zimone, Terra, Najeela). Gabarito de planos 66/74/77 (era 48/52/53 ontem). Banco de 30 da main v0.246 (run 48305830801): 30/30, +0,02.
+- **Decidi sem você (revisar):** base do gabarito 65/73/76 na v0.246.1 (Hope Estheim acha mill e vida na ordem trocada; vai para a T30). Ur-Dragon com 36 terrenos (faixa 41–44): as trocas de terreno passam na frente da triangulação quando faltam 5+ (WARLOCK). Garruk's Uprising→Forge encerrado (a compra não sobra em nenhum dos 3 decks).
+- Perda real na Mesa: Baylen Swiftfoot Boots→The Earth Crystal −1,00 ±0,41 (n=600), em investigação.
+- **Rodando:** BONESINGER T30 (casos Nekusar e Hope); SPIRITSEER lote 72 (Zhulodok, Goro-Goro, Lucea Kane, Ojer Axonil) + danoUmaVez por jogador; WARLOCK medidas 4/5 da Mesa → prioridade dos terrenos → Boots → Bello (−5,5).
+
 ## 09/12 13h30 — main = v0.244.0
 - **v0.243 "Meus decks" em cartões** (Felipe: "faz assim"): arte do comandante, nome, cores, nº de cartas; clicar abre. Nome com a lista colada vira o nome do comandante.
 - **v0.244 T29 (c)** (BONESINGER): plano pelo banco próprio. Gabarito exato 48→66, falsos 47→35; banco de 30: 30/30, −0,08 → +0,22. Piora: Nekusar −4,0 (vai na T30).
