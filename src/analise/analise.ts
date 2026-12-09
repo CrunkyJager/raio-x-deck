@@ -262,7 +262,11 @@ function planoQuadro(A: Analise, ondeIdeia: 'aqui' | 'trocas') {
     ? `Fonte: <b>a sua ideia</b> (li ${esc(P.ideiaLida.map((x: string) => '"' + x + '"').join(', '))}).`
     : `Fonte: <b>palpite pelo texto de ${esc(P.nome)}</b>. Se o deck quer outra coisa, escreva a ideia ${ir}: ela manda no plano.`;
   const frase = P.frase || `${P.nome} joga ${nomes(P.ativos).join(' + ').toLowerCase()}`;
-  return `<div class="plano-box"><b>O plano: ${esc(nomes(P.ativos).join(' + '))}</b><p>${esc(frase)}.</p><p class="note">${fonte}</p>${P.quer.length ? `<p>O que o plano quer:</p><ul>${P.quer.map((q: string) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}${pistas}</div>`;
+  // T30: a mistura com o peso de cada plano ("Punir mão 60% · Dreno 40%"); um plano só fica sem porcentagem
+  const mistura: { k: string; pct: number; forca: number; nDeck: number }[] = P.mistura || [];
+  const titulo = mistura.length > 1 ? mistura.map(m => `${nomes([m.k])[0]} ${Math.round(100 * m.pct)}%`).join(' · ') : nomes(P.ativos).join(' + ');
+  const comoPesa = mistura.length > 1 ? `<p class="note">Peso de cada plano: a força com que ${esc(P.nome)} o liga (inteira, ou meia quando o serve de lado${mistura.some(m => m.forca < 1) ? `: ${esc(nomes(mistura.filter(m => m.forca < 1).map(m => m.k)).join(', ').toLowerCase())}` : ''}) e quantas cartas do deck servem a ele (${esc(mistura.map(m => `${nomes([m.k])[0].toLowerCase()} ${m.nDeck}`).join(', '))}). A nota de cada carta soma o que ela vale em cada plano nessa proporção.</p>` : '';
+  return `<div class="plano-box"><b>O plano: ${esc(titulo)}</b><p>${esc(frase)}.</p><p class="note">${fonte}</p>${comoPesa}${P.quer.length ? `<p>O que o plano quer:</p><ul>${P.quer.map((q: string) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}${pistas}</div>`;
 }
 function planoBox(A: Analise) {
   if (!USA_CMD) return '';

@@ -1,0 +1,57 @@
+// T30: planos combinados com peso (misturar em efeitos.ts + peloBancoFraco em planos.ts).
+import { describe, test, expect, beforeAll } from 'vitest';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+let planoDe: (A: any) => any, valorPlano: (A: any, c: any) => { v: number }, C: (n: string) => any;
+beforeAll(async () => {
+  const g = globalThis as any, RAIZ = path.resolve(__dirname, '..', '..'); g.window = g;
+  for (const f of ['cards-db.js', 'sinergia-db.js', 'papeis-ia.js']) vm.runInThisContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { filename: f });
+  ({ planoDe, valorPlano } = await import('./efeitos')); ({ C } = await import('./cartas'));
+}, 120000);
+
+const deck = (cmd: string | string[], outras: string[], ideia = '') => {
+  const cmds = (Array.isArray(cmd) ? cmd : [cmd]).map(n => C(n)), uniq = [...cmds, ...outras.map(n => C(n))];
+  expect(uniq.every(Boolean), 'cartas na base').toBe(true);
+  const A: any = { cmds, uniq, cards: uniq, cmdThemes: new Set(), tribe: null, ideia };
+  A.plano = planoDe(A); return A;
+};
+describe('T30: mistura de planos', () => {
+  test('Nekusar: punir mão inteiro, dreno de lado', () => {
+    const P = deck('Nekusar, the Mindrazer', []).plano;
+    expect(P.ativos).toContain('mao'); expect(P.ativos).not.toContain('dreno');
+    expect(P.fracos).toContain('dreno');
+    const mao = P.mistura.find((m: any) => m.k === 'mao'), dreno = P.mistura.find((m: any) => m.k === 'dreno');
+    expect(mao.fator).toBe(1); expect(dreno.fator).toBeCloseTo(0.5);
+    expect(P.mistura.reduce((s: number, m: any) => s + m.pct, 0)).toBeCloseTo(1);
+  });
+  test('o deck que serve ao plano de lado aumenta o peso dele', () => {
+    // drenos que não punem compra (Underworld Dreams e Kederekt contam nos dois planos)
+    const drenos = ['Blood Artist', 'Zulaport Cutthroat', 'Cruel Celebrant', 'Falkenrath Noble', 'Bastion of Remembrance', 'Mirkwood Bats'];
+    const vazio = deck('Nekusar, the Mindrazer', []).plano, cheio = deck('Nekusar, the Mindrazer', drenos).plano;
+    const fd = (P: any) => P.mistura.find((m: any) => m.k === 'dreno').pct;
+    expect(fd(cheio)).toBeGreaterThan(fd(vazio));
+  });
+  test('a carta do plano de lado vale menos que a do plano principal, mas não zero', () => {
+    const A = deck('Nekusar, the Mindrazer', ['Zulaport Cutthroat', 'Windfall']);
+    const dreno = valorPlano(A, C('Zulaport Cutthroat')).v, wheel = valorPlano(A, C('Windfall')).v;
+    expect(dreno).toBeGreaterThan(0); expect(wheel).toBeGreaterThan(dreno);
+  });
+  test('plano só: sem mistura dividida (peso cheio)', () => {
+    const P = deck('Kwain, Itinerant Meddler', []).plano;
+    for (const m of P.mistura.filter((x: any) => !P.fracos.includes(x.k))) expect(m.forca).toBe(1);
+  });
+  test('a ideia escrita manda: nada de lado', () => {
+    const P = deck('Nekusar, the Mindrazer', [], 'wheel').plano;
+    expect(P.fonte).toBe('ideia'); expect(P.fracos).toEqual([]);
+  });
+});
+describe('T30: casos do gabarito', () => {
+  test('Hope Estheim: mill inteiro, vida de lado', () => {
+    const P = deck('Hope Estheim', []).plano;
+    expect(P.ativos).toContain('mill'); expect(P.fracos).toContain('vida');
+    expect(P.mistura[0].k).toBe('mill');
+  });
+  test('só de lado vira o plano (Frodo)', () => {
+    const P = deck(['Frodo, Adventurous Hobbit', 'Sam, Loyal Attendant'], []).plano;
+    expect(P.fonte).toBe('comandante'); expect(P.ativos).toContain('vida'); expect(P.fracos).toEqual([]);
+  });
+});

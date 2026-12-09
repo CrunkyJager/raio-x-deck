@@ -35,9 +35,10 @@ function acharUma(nome) { if (DBC[nome]) return C(nome); if (ALIAS[nome] && DBC[
 function achar(nome) { const c = acharUma(nome); if (c) return [c]; const ps = nome.split(' // ').map(acharUma); return ps.length > 1 && ps.every(Boolean) ? ps : null; }
 function prever(cmds) {
   const P = planoDe({ cmds, uniq: [], cmdThemes: new Set(), tribe: null, ideia: '' });
-  const ativos = new Set(P.ativos);
-  const todos = ORDEM.filter(k => ativos.has(k) && K_NUM[k]).map(k => K_NUM[k]);   // a tribo não é plano do gabarito
-  return { principal: todos[0] || null, todos, ativos: P.ativos };
+  // T30: os planos de lado (meia força) também entram; a ordem é a do peso na mistura e, no empate, a do quadro
+  const ativos = new Set([...P.ativos, ...(P.fracos || [])]), fator = (k) => ((P.mistura || []).find(m => m.k === k) || {}).fator || 0;
+  const todos = ORDEM.filter(k => ativos.has(k) && K_NUM[k]).sort((a, b) => fator(b) - fator(a)).map(k => K_NUM[k]);   // a tribo não é plano do gabarito
+  return { principal: todos[0] || null, todos, ativos: P.ativos, fracos: (P.fracos || []).filter(k => K_NUM[k]).map(k => K_NUM[k]) };
 }
 
 const nomeP = (i) => i == null ? '(sem palpite)' : `${i} ${gab.planos[i]}`;
@@ -47,7 +48,7 @@ for (const c of gab.comandantes) {
   const p = prever(cards), certos = [c.principal, ...c.secundario];
   linhas.push({ nome: c.nome, ci: c.ci, gab_principal: c.principal, gab_sec: c.secundario, prev_principal: p.principal, prev_todos: p.todos, ativos: p.ativos,
     exato: p.principal === c.principal, principal_no_gab: p.principal != null && certos.includes(p.principal), gab_nos_prev: p.todos.includes(c.principal),
-    falsos: p.todos.filter(x => !certos.includes(x)) });
+    falsos: p.todos.filter(x => !certos.includes(x)), fracos: p.fracos, fracos_certos: p.fracos.filter(x => certos.includes(x)) });
 }
 const n = linhas.length, contar = (k) => linhas.filter(l => l[k]).length, pct = (x) => (100 * x / n).toFixed(1).replace('.', ',') + '%';
 const semPalpite = linhas.filter(l => l.prev_principal == null).length;
@@ -98,4 +99,7 @@ ${tPares.join('\n')}
 `;
 fs.writeFileSync(path.join(aqui, 'linha-base.md'), md);
 console.log(`T29: ${n} comandantes · exato ${res.exato} (${pct(res.exato)}) · previsto no gabarito ${res.principal_no_gab} (${pct(res.principal_no_gab)}) · gabarito nos planos ligados ${res.gab_nos_prev} (${pct(res.gab_nos_prev)}) · sem plano ${semPalpite} · falsos ${nFalsos}${faltam.length ? ' · faltam ' + faltam.length : ''}`);
+const nFr = linhas.reduce((s, l) => s + l.fracos.length, 0), nFrOk = linhas.reduce((s, l) => s + l.fracos_certos.length, 0);
+console.log(`T30: planos de lado (meia força) ${nFr}, no gabarito ${nFrOk}, falsos ${nFr - nFrOk}`);
+for (const l of linhas.filter(l => l.fracos.length)) console.log(`  ${l.nome}: ${l.fracos.map(x => nomeP(x) + (l.fracos_certos.includes(x) ? ' ✓' : ' ✗')).join(', ')}`);
 })().catch(e => { console.error(e); process.exit(1); });

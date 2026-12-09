@@ -67,6 +67,9 @@ export interface Plano {
   /** T29 (c): o palpite pelo banco próprio do comandante (gatilhos, efeitos, filtros, marcas da T32). Vale para o comandante
    *  que o banco conhece por inteiro; o que está fora do banco (ou com falta) passa pelo peloComandante (regex de reserva) */
   peloBanco?(b: ComandanteBanco, ctx: ContextoPlano): boolean | string | null;
+  /** T30: o comandante serve ao plano de lado (o gatilho é de outro plano, mas o efeito é deste: Nekusar pune a compra
+   *  causando dano, e isso também é dreno). Liga o plano com meia força na mistura; só pelo banco, nunca pela regex */
+  peloBancoFraco?(b: ComandanteBanco, ctx: ContextoPlano): boolean;
   /** T28: o palpite pelo comandante (texto dele). Com peloBanco, é só a reserva para o comandante sem dado. Só o comandante: o próprio deck nunca prova o plano */
   peloComandante(ctx: ContextoPlano): boolean | string | null;
   /** o que as cartas do deck sugerem. NÃO liga o plano (T28): só aparece no quadro como pista para a pessoa escrever a ideia */
@@ -269,6 +272,9 @@ export const PLANOS: Plano[] = [
     // oponente fora do combate e o deck tem >= 4 gatilhos disso, ou >= 8 cartas que fazem isso em gatilho (Whenever/At the beginning).
     k: 'dreno', n: 'Dreno / group slug', sinonimos: ['dreno', 'drain', 'group slug', 'burn', 'drenar', 'tirar vida'], edh: 'group-slug', tipo: 'plano',
     peloBanco: (b, { ativos }) => !ativos.has('aristo') && (gatilhos(b).some(g => !EVS_NAO_DRENO.has(g.ev) && !ehCombate(g) && !(g.ev === 'entra' && soEste(g)) && !ehTipo(g.quem, 'Land') && fxDe(g).some(feriOponentes)) || (b.carta.atv || []).some((a: any) => fxDe(a).some(feriOponentes)) || gatilhos(b).some(g => g.ev === 'perdeVida' && (g.jog === 'oponente' || g.jog === 'cadaOponente'))),
+    // de lado: castigo pelo que o oponente faz (comprar, descartar, conjurar) que fere quem fez. O gatilho do próprio dono que
+    // drena (ganhar vida, landfall, conjurar) não conta: é o outro plano dele (Oloro, Omnath, Vivi ficaram de fora no gabarito)
+    peloBancoFraco: b => gatilhos(b).some(g => !ehCombate(g) && (g.jog === 'oponente' || g.jog === 'cadaOponente' || g.aOponente) && fxDe(g).some(e => (e.op === 'dano' || e.op === 'perderVida') && (e.quem === 'doEvento' || feriOponentes(e)))),
     peloComandante: ({ o, ativos }) => !ativos.has('aristo') && DRENO_RX.test(o) && !/combat damage/i.test(o) && !MAGICA_RX.test(o) && !LANDFALL_RX.test(o),
     pelasCartas: ({ A, o, ativos }) => {
       if (ativos.has('aristo')) return false;   // aristocratas já pesa o dreno pela morte
@@ -287,7 +293,10 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
     // life", ou >= 2 pagamentos (Sanguine Bond, Exquisite Blood) e >= 8 fontes de ganho de vida repetido.
     k: 'vida', n: 'Ganho de vida que vira dano', sinonimos: ['ganho de vida', 'lifegain', 'vida', 'ganhar vida', 'life gain'], edh: 'lifegain', tipo: 'plano',
-    peloBanco: b => gatilhos(b).some(g => g.ev === 'ganhaVida' && (g.jog === 'voce' || !g.jog)) || b.objs.some(o => o.o === 'vidaGanha'),
+    peloBanco: b => gatilhos(b).some(g => g.ev === 'ganhaVida' && (g.jog === 'voce' || !g.jog)),
+    // T30: o comandante que só CONTA a vida ganha usa a vida como combustível de outro plano (Hope Estheim mói pela vida
+    // ganha: o plano é mill, a vida vem de lado)
+    peloBancoFraco: b => b.objs.some(o => o.o === 'vidaGanha'),
     peloComandante: ({ o }) => VIDA_PAGA_RX.test(o),
     pelasCartas: ({ A, o }) => {
       if (VIDA_PAGA_RX.test(o)) return true;
