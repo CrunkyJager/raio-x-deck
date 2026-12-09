@@ -21,8 +21,10 @@ import { TETO_EF, PORTA_EF, temaSin, sinTema, sinergia, sinTexto } from './siner
 import { papelIA, papeisIA, carregarCores, temCores, identidadeDe } from '../dados/porta';
 import { est } from './estado';
 import { pagina, definirRaioX } from '../pagina';
-// nomes em português (dados/nomes-pt.json) chegam depois: entram no índice de nomes (addPtNames, cartas.ts)
-if (typeof fetch === 'function' && location.protocol !== 'file:') fetch('dados/nomes-pt.json').then(r => (r.ok ? r.json() : null)).then(m => { if (m) addPtNames(m); }).catch(() => {});
+// nomes em português (dados/nomes-pt.json, ferramentas/nomes-pt.mjs): 1 MB, então só baixa quando a lista colada tem
+// carta que o índice em inglês não reconheceu (run); depois entram no índice de nomes (addPtNames, cartas.ts)
+let PT: Promise<void> | null = null;
+const carregarPt = () => (PT ??= fetch('dados/nomes-pt.json').then(r => (r.ok ? r.json() : null)).then(m => { if (m) addPtNames(m); }).catch(() => {}));
 // o código sempre supôs que o elemento existe: o tipo segue a mesma suposição (HTMLElement, não null)
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -95,6 +97,8 @@ export type RaioX = typeof API & { trocas: typeof TROCAS };
 function run(forcedCmd?: string[] | null, goTo?: string) {
   if (!COTA_OK) { const m = $('#go-msg'); if (m) m.textContent = 'Buscando a cotação do dólar…'; COTA_ESPERA.then(() => run(forcedCmd, goTo)); return; }
   const text = $<HTMLInputElement>('#deck-in').value;
+  // 09/12: lista com nome em português (LigaMagic): baixa o mapa de nomes e refaz
+  if (!PT && location.protocol !== 'file:' && parseList(text).unknown.length) { const m = $('#go-msg'); if (m) m.textContent = 'Procurando nomes em português…'; carregarPt().then(() => run(forcedCmd, goTo)); return; }
   // T49: baixa antes os pedaços do banco contidos na identidade das cartas coladas (e dos comandantes escolhidos)
   const ident = [...parseList(text).cards, ...(forcedCmd || [])].map(n => identidadeDe(n) || '').join('');
   if (!temCores(ident)) { const m = $('#go-msg'); if (m) m.textContent = 'Baixando as cartas…'; carregarCores(ident).then(() => { aplicaMyp(); run(forcedCmd, goTo); }, (e: Error) => { if (m) m.textContent = 'Não consegui baixar as cartas (' + e.message + '). Clique em Analisar de novo.'; }); return; }
