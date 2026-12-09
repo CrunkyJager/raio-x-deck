@@ -45,7 +45,7 @@ export function planoDe(A: Analise) {
   const mv = A.cmds.length ? Math.max(...A.cmds.map((c: Carta) => c.v)) : 0;
   const nAnexo = A.uniq.filter((c: Carta) => efeitos(c).anexo).length;
   const pb = est.semBanco ? [] : A.cmds.map((c: Carta) => perfilBanco(c.name)).filter((p): p is NonNullable<typeof p> => !!p);
-  const ativos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
+  const ativos = new Set<string>(), fracos = new Set<string>(), valor: Dic<boolean | string> = {}, quer: string[] = [];
   const daIdeia = planosDaIdeia(A.ideia || '', A.tribe ? A.tribe[0] : null);
   let fonte: 'ideia' | 'comandante' | 'nenhum' = 'nenhum';
   if (daIdeia.length) { fonte = 'ideia'; for (const x of daIdeia) { ativos.add(x.k); valor[x.k] = x.valor; } }
@@ -54,19 +54,50 @@ export function planoDe(A: Analise) {
     const banco = A.cmds.map((c: Carta) => est.semBanco ? null : comandanteBanco(c.name));
     for (const pl of PLANOS) { const v = pelosComandantes(pl, { A, o, nome, mv, nAnexo, ativos, pb }, banco); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
     if (ativos.size) fonte = 'comandante';
+    // T30: o comandante que serve a um plano de lado (o gatilho é de outro plano, o efeito é deste) liga esse plano com meia força
+    for (const pl of PLANOS) if (!ativos.has(pl.k) && pl.peloBancoFraco && banco.some(b => b && pl.peloBancoFraco!(b, { A, o, nome, mv, nAnexo, ativos, pb }))) fracos.add(pl.k);
   }
   // pistas: o que as cartas sugerem e ainda não está ligado (só texto do quadro)
   const pelasCartas = new Set<string>(), pistas: string[] = [];
-  for (const pl of PLANOS) if (pl.pelasCartas({ A, o, nome, mv, nAnexo, ativos: pelasCartas, pb })) { pelasCartas.add(pl.k); if (!ativos.has(pl.k)) pistas.push(pl.k); }
+  for (const pl of PLANOS) if (pl.pelasCartas({ A, o, nome, mv, nAnexo, ativos: pelasCartas, pb })) { pelasCartas.add(pl.k); if (!ativos.has(pl.k) && !fracos.has(pl.k)) pistas.push(pl.k); }
+  // T30: o peso de cada plano na mistura (força pelo comandante × quanto do deck serve a ele)
+  const mistura = misturar(A, { nome, mv, tribo: (valor.tribo as string) || null, nAnexo }, ativos, fracos);
+  const fator = (k: string) => mistura.find(m => m.k === k)?.fator || 0;
   for (const pl of PLANOS) {
     if (ativos.has(pl.k)) quer.push(...pl.quer(nome, valor[pl.k]));
     // ramp para o comandante caro não é plano: entra depois do ataque, como antes
     if (pl.k === 'ataque' && mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
   }
-  const frase = FRASE.find(k => ativos.has(k));
+  for (const k of fracos) quer.push(`de lado (${planoPorK(k)!.n.toLowerCase()}): ${planoPorK(k)!.quer(nome, true).join('; ')}`);
+  // a frase é a do plano que mais pesa; empate fica na ordem de FRASE
+  const frase = FRASE.filter(k => ativos.has(k)).sort((a, b) => fator(b) - fator(a))[0];
   // os planos olham 'ativos'; atk/voltron/goad/tribo/ativo ficam como atalho para quem lê o plano de fora (trocas, tela, montar)
-  const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
+  const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], fracos: [...fracos], mistura, frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
   return P;
+}
+/** T30: força com que o comandante (ou a ideia) liga o plano: inteira, ou meia quando ele serve ao plano de lado */
+export const FORCA_FRACO = 0.5;
+/** com quantas cartas do deck servindo ao plano ele chega ao peso cheio */
+export const ALVO_DECK = 10;
+export interface Mistura { k: string; forca: number; nDeck: number; pct: number; fator: number }
+/** T30: a mistura de planos do deck. Peso de cada plano = força × (½ + ½ × cobertura no deck); pct soma 100 (o que a tela
+ *  mostra) e fator = peso ÷ o maior (quanto o peso das cartas neste plano conta em valorPlano: o plano mais forte conta inteiro).
+ *  Deck vazio (só o comandante): a cobertura é 0 e só a força decide. */
+export function misturar(A: Analise, P: Dic, ativos: Set<string>, fracos: Set<string>): Mistura[] {
+  const todos = new Set<string>([...ativos, ...fracos]); if (!todos.size) return [];
+  const cartas = (A.uniq || []).filter((c: Carta) => !isLand(c) && !(A.cmds || []).includes(c));
+  const linhas = [...todos].map(k => {
+    const pl = planoPorK(k)!; let nDeck = 0;
+    if (pl.pesa) for (const c of cartas) {
+      let v = 0; const soma = (x: number) => { v += x; };
+      pl.pesa({ A, c, P, ativos: todos, e: efeitos(c), rl: rolesOf(c), o: semLembrete(c), t: c.t.split(' // ')[0], par: () => comboPar(A, c), soma });
+      if (v > 0) nDeck++;
+    }
+    const forca = fracos.has(k) ? FORCA_FRACO : 1;
+    return { k, forca, nDeck, bruto: forca * (0.5 + 0.5 * Math.min(1, nDeck / ALVO_DECK)) };
+  });
+  const total = linhas.reduce((s, l) => s + l.bruto, 0), maior = Math.max(...linhas.map(l => l.bruto));
+  return linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior })).sort((a, b) => b.fator - a.fator);
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
 // pedra/dork/terreno: mana a mais todo turno, desde cedo; tesouro: mana guardada de uma vez; ritual: só no turno;
@@ -170,9 +201,13 @@ export function valorPlano(A: Analise, c: Carta) {
   if (isTutor(c) && c.v <= 3) soma(1.5, `tutor barato: busca a peça que ${P.nome} precisa na hora certa`);
   if (rl.has('wipe') && (/\bnon-?(Vampire|Elf|Goblin|Zombie|[A-Z][a-z]+) creatures?|creatures your opponents control|each creature you don't control/.test(c.o) || (P.tribo && new RegExp('non-?' + P.tribo, 'i').test(c.o)))) soma(2, 'limpa-mesa de um lado só: tira as criaturas dos outros e poupa as suas');
   // o que cada plano ligado quer (catálogo)
-  const ativos = new Set<string>(P.ativos), t = c.t.split(' // ')[0];
-  const ctx = { A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma };
-  for (const pl of PLANOS) if (pl.pesa && ativos.has(pl.k)) pl.pesa(ctx);
+  // T30: cada plano da mistura pesa na proporção dele (o mais forte inteiro); sem mistura (plano montado à mão), todos inteiros
+  const ativos = new Set<string>([...P.ativos, ...(P.fracos || [])]), t = c.t.split(' // ')[0];
+  const fatorDe = (k: string) => P.mistura ? (P.mistura.find((m: Mistura) => m.k === k)?.fator ?? 0) : 1;
+  for (const pl of PLANOS) if (pl.pesa && ativos.has(pl.k)) {
+    const f = fatorDe(pl.k); if (!f) continue;
+    pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => soma(x * f, w) });
+  }
   if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
   if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   return (cache[c.name] = { v, why });
