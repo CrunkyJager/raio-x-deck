@@ -227,9 +227,9 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Land Tax → Kozilek's Command",
-    "Lightning Greaves → Gideon's Memorial",
-    "Swiftfoot Boots → Staff of the Storyteller",
+    "Land Tax → Command Tower",
+    "Austere Command → Exotic Orchard",
+    "Starnheim Aspirant → Reliquary Tower",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Herald of War",
-    "Archfiend of Depravity → Chandra, Torch of Defiance",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Blasphemous Act → City of Brass",
+    "Deflecting Swat → Smoldering Marsh",
+    "Reanimate → Cavern of Souls",
   ],
 }
 `;
@@ -389,9 +389,9 @@ exports[`análise e trocas (T60) > pantlaza-sun-favored/dinosaurs 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ephemerate → Herald's Horn",
-    "Monstrous Vortex → Aurelia, the Law Above",
-    "Chandra's Ignition → Sejiri Shelter // Sejiri Glacier",
+    "The Skullspore Nexus → City of Brass",
+    "Monstrous Vortex → Mana Confluence",
+    "Rhythm of the Wild → Battlefield Forge",
   ],
 }
 `;
@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Dracogenesis → Aurelia, the Law Above",
-    "Smothering Tithe → Niv-Mizzet, Guildpact",
-    "Rhythm of the Wild → Frostcliff Siege",
+    "Dracogenesis → Watery Grave",
+    "Dragonspeaker Shaman → Godless Shrine",
+    "Rhythm of the Wild → Hallowed Fountain",
   ],
 }
 `;
