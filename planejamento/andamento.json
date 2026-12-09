@@ -1,1 +1,30 @@
-{"feito": ["T00", "T02", "T01", "T03", "T04", "T05", "T06", "T07", "T08", "T10", "T11", "T12", "T13", "T14", "T15", "T16", "T47", "T48", "T43", "T49", "T60"], "atual": "T61", "nota": "01/12: T60 feita (v0.85.0–v0.85.2: testes de 34 decks, cartas fortes fora do corte, porta dá erro sem dados); próximo T61 separar o analise.ts"}
+{
+ "feito": [
+  "T00",
+  "T02",
+  "T01",
+  "T03",
+  "T04",
+  "T05",
+  "T06",
+  "T07",
+  "T08",
+  "T10",
+  "T11",
+  "T12",
+  "T13",
+  "T14",
+  "T15",
+  "T16",
+  "T47",
+  "T48",
+  "T43",
+  "T49",
+  "T60",
+  "T30",
+  "T44",
+  "T45"
+ ],
+ "atual": "T33",
+ "nota": "FARSEER: v0.256 T45 (Forge fora do repositório); T30 fechada na v0.255; BONESINGER na T33"
+}

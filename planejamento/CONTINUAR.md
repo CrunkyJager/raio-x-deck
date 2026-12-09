@@ -7,6 +7,13 @@ Atualizado em 09/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 09/12 fim da tarde — main = v0.256.0
+- **v0.255** efRamp lê a redução de custo do banco (WARLOCK; banco +0,57 × main v0.254 +0,47; Ur-Dragon não perde mais Dragonspeaker/Dracogenesis) + alvos da T30 medidos nos 30 decks (ataque 6→3, neutro). **T30 fechada.**
+- **v0.256 T45**: o resto do Forge saiu do repositório (ferramentas/forge, conversor RX, compara.py, reserva cartas-rx nos testes). O caso "mesma semente" volta a rodar só com o banco próprio. **T44** marcada como feita: a análise já lia o banco próprio (T29 c/T32), não havia forge-db.js na main.
+- **Decidi sem você (revisar):** T44/T45 feitas por mim (leves, sem pesado do BONESINGER); a sinergia regerada (WARLOCK) entra se o banco ficar ≥ main −0,25 (run 48372940965). Baylen Boots→Earth Crystal na Mesa n=600: não é defeito do motor, a análise dá valor demais ao Crystal (ritmo); vira ajuste de peso.
+- **Só você:** (1) licença: o repositório é GPL-3 por causa do Forge (decisão 002); sem o Forge, pode continuar GPL-3 ou mudar. Não mexi. (2) "pode rodar" para o BONESINGER voltar a rodar pesado local. (3) chave reCAPTCHA/App Check e restringir a apiKey (de antes). (4) apagar o ramo warlock-protecao-piso (já juntado) e worktrees antigos.
+- **Rodando:** BONESINGER T33 (cartas sem registro no banco + contador no CI + fila pela frequência no EDHREC); SPIRITSEER lote 75; WARLOCK sinergia + Bello (−5,5).
+
 ## 09/12 noite — main = v0.254.0
 - v0.251 terreno antes da triangulação quando faltam 5+ (WARLOCK; banco +0,13) · v0.252 lote 73 (Storm, Hylda, Captain America) · **v0.253 T30 parte 2** (BONESINGER: dreno pelo banco, alvo de cobertura por plano, motor de compra do tema; banco +0,22) + lote 74 (Thrasios, Tymna, Nicol Bolas, Koma, Thirst for Knowledge, Arcane Adaptation) · **v0.254 corte de terreno + piso da faixa** (WARLOCK; banco +0,50 ±0,45, mediana +0,8: ninguém mais perde Skullclamp/Cultivate/Signet por terreno).
 - Gabarito 67/75/77 sem mudança; bateria igual à base em todas.
