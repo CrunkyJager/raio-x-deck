@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.254.0 — 09/12/2026 · corte de terreno sai das cartas que entraram + piso da faixa
+- WARLOCK: a troca de terreno corta primeiro uma carta que a própria análise pôs no deck e para quando não há alternativa de corte; função que já está no mínimo da faixa não perde carta (triangulação e terrenos; Baylen perdia proteção de 6 para 2). Ninguém mais perde Skullclamp, Kindred Discovery, Cultivate, Mystic Forge, Esper Sentinel ou Arcane Signet por terreno. Listagem de 34 decks: 11 mudam, trocas 372 → 358. Banco de 30 (run 48347612986): +0,50 ±0,45, mediana +0,8.
+
 ## v0.253.0 — 09/12/2026 · T30 parte 2 (dreno e alvo por plano) + lote 74
 - BONESINGER: o peso do dreno vem do banco (Blood Artist, Impact Tremors pesam); cada plano tem um alvo de cobertura (padrão 10; ataque 6, combates 5, turnos 5, vitória alternativa 3, ainda provisórios); motor de compra do tema ganha peso (Skullclamp na mesa larga, Kindred Discovery na tribo). Banco de 30 (run 48348078719): 30/30, +0,13 → +0,22 ±0,45. Gabarito 67/75/77, igual.
 - SPIRITSEER lote 74: Thrasios, Tymna, Nicol Bolas the Ravager, Koma, Thirst for Knowledge, Arcane Adaptation; Pramikon e Pariah só com a falta registrada; caso do reflexo modal da Hylda.
