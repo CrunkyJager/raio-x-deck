@@ -2,7 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
-## v0.261.0 — 09/12/2026 · lote 75 do motor
+## v0.262.0 — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
+- FARSEER: `docs/ARQUITETURA.md` ganha o caminho de uma análise, a tabela "onde mexer" e o roteiro "quero adicionar um plano".
+- T39: o site não busca mais nada no json.edhrec.com (a busca saiu do `edh.ts`) e os exemplos da Lista e da Mesa são 4 decks montados pelo próprio Raio-X (`oponentes.js`: Cloud, Baylen, Teysa, Zada). `exemplos.js` (listas médias do EDHREC) sai do site e fica só para as ferramentas e os testes offline. Decidi sem você (revisar): substituir em vez de pedir permissão ao EDHREC (`planejamento/licencas.md` §4).
+
+ — 09/12/2026 · lote 75 do motor
 - SPIRITSEER: 11 cartas (Inspiring Refrain, Tinder Wall, Zellix, Canopy Gargantuan, Persistent Constrictor, Revenge of Ravens, Thrakkus, Tree of Perdition, Great Divide Guide; Inspiring Leader e Deadpool só com a falta marcada). Motor: `M.suspensa` (702.62b), "ataca" com defensor você-ou-planeswalker, `vidaVira` guarda a vida de antes (701.12c), filtro ctrl do evento lê `ev.ativo`.
 
 ## v0.260.0 — 09/12/2026 · T34: atualização semanal automática
