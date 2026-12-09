@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.255.0 — 09/12/2026 · efRamp lê redução de custo do banco + alvos medidos (T30 fechada)
+- WARLOCK: o efRamp lê o redutor de custo pelo banco próprio (quantidade, filtro de tipo/subtipo/cor/tribo, custo alternativo de graça). The Ur-Dragon deixa de perder Dragonspeaker e Dracogenesis para terreno. Banco de 30 (run 48360057707): +0,57 ±0,45 (main v0.254 +0,47, run 48358395656).
+- BONESINGER: o alvo de cobertura por plano vem da medida nos 30 decks (`ferramentas/calibra/cobertura-planos.mjs`, passo do banco-30 no GitHub); ataque 6 → 3, neutro no banco (+0,33 = +0,33). **T30 fechada.**
+
 ## v0.254.0 — 09/12/2026 · corte de terreno sai das cartas que entraram + piso da faixa
 - WARLOCK: a troca de terreno corta primeiro uma carta que a própria análise pôs no deck e para quando não há alternativa de corte; função que já está no mínimo da faixa não perde carta (triangulação e terrenos; Baylen perdia proteção de 6 para 2). Ninguém mais perde Skullclamp, Kindred Discovery, Cultivate, Mystic Forge, Esper Sentinel ou Arcane Signet por terreno. Listagem de 34 decks: 11 mudam, trocas 372 → 358. Banco de 30 (run 48347612986): +0,50 ±0,45, mediana +0,8.
 

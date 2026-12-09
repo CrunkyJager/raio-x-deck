@@ -121,7 +121,7 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'ataque', n: 'Aggro', sinonimos: ['ataque', 'aggro', 'combate', 'atacar', 'agressivo', 'bater'], edh: 'aggro', tipo: 'plano',
-    alvo: 6,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
+    alvo: 3,   // T30: medido no banco de 30 (cobertura-planos.mjs): mediana 2,5 nos 4 decks em que liga
     peloBanco: b => gatilhos(b).some(g => ehCombate(g) && !soEste(g)) || estaticas(b).some(e => (e.modo === 'dobraGatilho' && (e.evs || []).some((ev: string) => EVS_COMBATE.has(ev))) || (e.modo === 'continuo' && e.afeta !== 'este' && ehSeu(e.afeta) && !e.afeta.este && (e.kw || []).some((k: any) => k.k === 'pressa' || k.k === 'golpeDuplo'))) || b.objs.some(o => o.o === 'atacantes' && o.de !== 'oponentes'),
     peloComandante: ({ o }) => ATAQUE_RX.test(o) || /creature attacking causes/i.test(o),
     pelasCartas: ({ o }) => ATAQUE_RX.test(o),
@@ -208,7 +208,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
     k: 'combates', n: 'Combate extra', sinonimos: ['combate extra', 'extra combat', 'combates extras', 'fases de combate'], edh: null, tipo: 'plano',
-    alvo: 5,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
+    alvo: 5,   // T30 parte 2: plano estreito (provisório: menos de 3 decks do banco de 30 ligam o plano)
     peloBanco: b => efeitos(b).some(e => e.op === 'faseExtra' && e.fase === 'combate'),
     peloComandante: ({ o }) => COMBATE_RX.test(o),
     pelasCartas: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
@@ -421,7 +421,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #18): encadear turnos extras. Sinal: o comandante dá turno extra ou o deck tem >= 4.
     k: 'turnos', n: 'Turnos extras', sinonimos: ['turnos extras', 'extra turns'], edh: 'extra turns', tipo: 'plano',
-    alvo: 5,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
+    alvo: 5,   // T30 parte 2: plano estreito (provisório: menos de 3 decks do banco de 30 ligam o plano)
     peloBanco: b => temOp(b, 'turnoExtra'),
     peloComandante: ({ o }) => TURNO_RX.test(o),
     pelasCartas: ({ A, o }) => TURNO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TURNO_RX.test(c.o || '')).length >= 4,
@@ -672,7 +672,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #35): carta que diz "você ganha o jogo" (Thassa's Oracle, Approach, Coalition Victory).
     // Sinal: o comandante tem vitória alternativa, ou o deck tem >= 2 cartas de vitória alternativa.
     k: 'altwin', n: 'Vitória alternativa', sinonimos: ['vitória alternativa', 'alt win', 'alternate win'], edh: null, tipo: 'plano',
-    alvo: 3,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
+    alvo: 3,   // T30 parte 2: plano estreito (provisório: menos de 3 decks do banco de 30 ligam o plano)
     peloBanco: b => temOp(b, 'ganharJogo', 'perderJogo'),
     peloComandante: ({ o }) => ALTWIN_RX.test(o),
     pelasCartas: ({ A, o }) => ALTWIN_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ALTWIN_RX.test(c.o || '')).length >= 2,
