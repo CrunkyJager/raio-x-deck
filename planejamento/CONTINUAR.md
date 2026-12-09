@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 09/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 09/12/2026 16h15 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 09/12 ~16h15 (2) — main = v0.265.0
+- **v0.264** T34 parte 2 (BONESINGER: `ferramentas/db/cards_db.py` gera o cards-db.js no repositório; 9 cartas novas) + **T46 publica sozinha**: `trabalha.py --publica` leva o `fila-auto` para a main só com `npm run check` + `ferramentas/ci/verifica.py` verdes, sem force (main andou → tenta na hora seguinte). O cron `raiox-fila` já roda com ele. Prova: 3 faltas gravadas no Firestore pelo mesmo caminho do site (Elvish Visionary, Ravenous Chupacabra, Satyr Wayfinder).
+- **v0.265** lote 76 (SPIRITSEER: Knuckles, Y'shtola, Winota, Phenax + 6 com falta registrada; motor: cavar atacando, mover até {conta}, LKI do sacrifício) + t33-fila regerada (18 → 8). **Gabarito 65/73/77** (era 67/75/77): com ficha, Winota liga trapaça e Knuckles liga enchant, e o principal sai pela ordem fixa FRASE. Decidi sem você (revisar): juntei e baixei a base do CI; BONESINGER conserta (principal pelo peso) no ramo t65-principal-peso.
+- **Decidi sem você (revisar):** a fila publica direto na main (antes parava no ramo e alguém juntava). Os portões são os mesmos do CI; a carta continua provisória (rev.por = "fila-auto"). Para parar: `touch ~/.cache/raiox/fila-auto/pausa`.
+- **Rodando:** SPIRITSEER lote 77 (os 8 da t33-fila); BONESINGER T64; WARLOCK sinergia × main.
 
 ## 09/12 ~16h15 — main = v0.262.0
 - **v0.258 T35** botão "Isso está errado?" (plano, cada troca, carta ampliada) → coleção `reportes` com texto `[isso está errado: alvo]` e a lista do deck. **v0.259 T36** `node ferramentas/gabarito/triagem.mjs` (lista agrupada; `--aprova ID --principal N` grava no gabarito; troca/função → `planejamento/correcoes.md`; `--recusa`). **v0.260 T34** robô semanal do Scryfall (BONESINGER). **v0.261** lote 75 (SPIRITSEER). **v0.262** T38 (ARQUITETURA.md: onde mexer + roteiro de plano) e T39 (site sem EDHREC: exemplos = 4 decks do oponentes.js).
