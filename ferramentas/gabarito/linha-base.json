@@ -3,11 +3,11 @@
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
- "exato": 66,
- "principal_no_gab": 72,
- "gab_nos_prev": 75,
- "sem_palpite": 23,
- "falsos": 35,
+ "exato": 67,
+ "principal_no_gab": 74,
+ "gab_nos_prev": 77,
+ "sem_palpite": 22,
+ "falsos": 33,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -62,7 +62,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Cloud, Ex-SOLDIER",
@@ -79,7 +81,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Eriette of the Charmed Apple",
@@ -108,7 +112,9 @@
     10,
     30,
     33
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Giada, Font of Hope",
@@ -127,7 +133,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Trostani, Selesnya's Voice",
@@ -146,7 +154,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Bello, Bard of the Brambles",
@@ -167,7 +177,9 @@
    "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Isshin, Two Heavens as One",
@@ -186,7 +198,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Winota, Joiner of Forces",
@@ -205,7 +219,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ghalta, Primal Hunger",
@@ -224,7 +240,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Gishath, Sun's Avatar",
@@ -245,7 +263,9 @@
    "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Miirym, Sentinel Wyrm",
@@ -260,7 +280,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "The Gitrog, Ravenous Ride",
@@ -283,7 +305,9 @@
    "gab_nos_prev": true,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Atraxa, Praetors' Voice",
@@ -304,7 +328,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Fynn, the Fangbearer",
@@ -325,7 +351,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ixhel, Scion of Atraxa",
@@ -346,7 +374,9 @@
    "gab_nos_prev": true,
    "falsos": [
     27
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Lightning, Army of One",
@@ -361,7 +391,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Najeela, the Blade-Blossom",
@@ -382,7 +414,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Tifa, Martial Artist",
@@ -407,7 +441,9 @@
    "gab_nos_prev": true,
    "falsos": [
     4
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Clement, the Worrywort",
@@ -416,13 +452,19 @@
    "gab_sec": [
     14
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "ativos": [],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false,
-   "falsos": []
+   "prev_principal": 7,
+   "prev_todos": [
+    7
+   ],
+   "ativos": [
+    "tempo"
+   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Goro-Goro and Satoru",
@@ -437,7 +479,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Yuriko, the Tiger's Shadow",
@@ -458,7 +502,9 @@
    "gab_nos_prev": true,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Henzie \"Toolbox\" Torre",
@@ -473,7 +519,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Jodah, the Unifier",
@@ -488,7 +536,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Pantlaza, Sun-Favored",
@@ -507,26 +557,24 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Yidris, Maelstrom Wielder",
    "ci": "UBRG",
    "gab_principal": 8,
    "gab_sec": [],
-   "prev_principal": 3,
-   "prev_todos": [
-    3
-   ],
-   "ativos": [
-    "ataque"
-   ],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": [
-    3
-   ]
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zhulodok, Void Gorger",
@@ -541,7 +589,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Chatterfang, Squirrel General",
@@ -564,7 +614,9 @@
    "gab_nos_prev": true,
    "falsos": [
     2
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Meren of Clan Nel Toth",
@@ -585,7 +637,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Sephiroth, Fabled SOLDIER",
@@ -594,19 +648,17 @@
    "gab_sec": [],
    "prev_principal": 9,
    "prev_todos": [
-    9,
-    3
+    9
    ],
    "ativos": [
-    "ataque",
     "aristo"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ]
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Teysa Karlov",
@@ -623,7 +675,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ghyrson Starn, Kelermorph",
@@ -638,7 +692,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ojer Axonil, Deepest Might",
@@ -651,7 +707,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Purphoros, God of the Forge",
@@ -674,7 +732,9 @@
    "gab_nos_prev": true,
    "falsos": [
     2
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Valgavoth, Harrower of Souls",
@@ -691,7 +751,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Frodo, Adventurous Hobbit // Sam, Loyal Attendant",
@@ -710,7 +772,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Oloro, Ageless Ascetic",
@@ -727,7 +791,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Aesi, Tyrant of Gyre Strait",
@@ -746,7 +812,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Hearthhull, the Worldseed",
@@ -765,7 +833,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Omnath, Locus of Creation",
@@ -784,7 +854,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Lord Windgrace",
@@ -803,7 +875,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "The Gitrog Monster",
@@ -826,7 +900,9 @@
    "gab_nos_prev": true,
    "falsos": [
     12
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "The Necrobloom",
@@ -838,18 +914,20 @@
    "prev_principal": 12,
    "prev_todos": [
     12,
-    21
+    13
    ],
    "ativos": [
     "landfall",
-    "cemit"
+    "terrcemit"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false,
+   "gab_nos_prev": true,
    "falsos": [
     12
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Toph, the First Metalbender",
@@ -858,13 +936,19 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "ativos": [],
+   "prev_principal": 15,
+   "prev_todos": [
+    15
+   ],
+   "ativos": [
+    "enchant"
+   ],
    "exato": false,
-   "principal_no_gab": false,
+   "principal_no_gab": true,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Aminatou, the Fateshifter",
@@ -883,7 +967,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Atraxa, Grand Unifier",
@@ -898,7 +984,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Brago, King Eternal",
@@ -915,7 +1003,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Orvar, the All-Form",
@@ -936,7 +1026,9 @@
    "gab_nos_prev": false,
    "falsos": [
     16
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Breya, Etherium Shaper",
@@ -955,7 +1047,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Go-Shintai of Life's Origin",
@@ -972,7 +1066,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Mr. House, President and CEO",
@@ -991,7 +1087,9 @@
    "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Urza, Chief Artificer",
@@ -1008,7 +1106,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zur the Enchanter",
@@ -1031,7 +1131,9 @@
    "gab_nos_prev": true,
    "falsos": [
     36
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Fire Lord Azula",
@@ -1040,19 +1142,21 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 3,
+   "prev_principal": 17,
    "prev_todos": [
-    3
+    17
    ],
    "ativos": [
-    "ataque"
+    "storm"
    ],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
    "falsos": [
-    3
-   ]
+    17
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Talrand, Sky Summoner",
@@ -1071,7 +1175,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Vivi Ornitier",
@@ -1090,7 +1196,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Prismari, the Inspiration",
@@ -1101,17 +1209,17 @@
    ],
    "prev_principal": 17,
    "prev_todos": [
-    17,
-    16
+    17
    ],
    "ativos": [
-    "spells",
     "storm"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Storm, Force of Nature",
@@ -1134,7 +1242,9 @@
    "gab_nos_prev": true,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zada, Hedron Grinder",
@@ -1157,7 +1267,9 @@
    "gab_nos_prev": true,
    "falsos": [
     16
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Narset, Enlightened Master",
@@ -1172,7 +1284,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Obeka, Brute Chronologist",
@@ -1193,7 +1307,9 @@
    "gab_nos_prev": false,
    "falsos": [
     23
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Magus Lucea Kane",
@@ -1210,7 +1326,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zaxara, the Exemplary",
@@ -1227,7 +1345,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zimone, Infinite Analyst",
@@ -1236,15 +1356,21 @@
    "gab_sec": [],
    "prev_principal": 19,
    "prev_todos": [
-    19
+    19,
+    17
    ],
    "ativos": [
+    "storm",
     "fireball"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [
+    17
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Hashaton, Scarab's Fist",
@@ -1257,7 +1383,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Muldrotha, the Gravetide",
@@ -1283,7 +1411,9 @@
    "falsos": [
     13,
     21
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Terra, Herald of Hope",
@@ -1295,20 +1425,18 @@
    "prev_principal": 20,
    "prev_todos": [
     20,
-    21,
-    3
+    21
    ],
    "ativos": [
-    "ataque",
     "reanimar",
     "cemit"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ]
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Quintorius, History Chaser",
@@ -1327,7 +1455,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Sidisi, Brood Tyrant",
@@ -1346,7 +1476,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Teval, the Balanced Scale",
@@ -1367,7 +1499,9 @@
    "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Captain N'ghathrod",
@@ -1391,7 +1525,9 @@
    "falsos": [
     27,
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Hope Estheim",
@@ -1402,7 +1538,8 @@
    ],
    "prev_principal": 22,
    "prev_todos": [
-    22
+    22,
+    11
    ],
    "ativos": [
     "mill"
@@ -1410,7 +1547,13 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [
+    11
+   ],
+   "fracos_certos": [
+    11
+   ]
   },
   {
    "nome": "Phenax, God of Deception",
@@ -1427,7 +1570,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "The Wise Mothman",
@@ -1444,7 +1589,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Alela, Cunning Conqueror",
@@ -1469,7 +1616,9 @@
    "gab_nos_prev": true,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Hylda of the Icy Crown",
@@ -1482,7 +1631,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Y'shtola, Night's Blessed",
@@ -1503,7 +1654,9 @@
    "gab_nos_prev": false,
    "falsos": [
     16
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Avacyn, Angel of Hope",
@@ -1522,7 +1675,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Child of Alara",
@@ -1545,7 +1700,9 @@
    "gab_nos_prev": true,
    "falsos": [
     4
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Grand Arbiter Augustin IV",
@@ -1564,7 +1721,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Numot, the Devastator",
@@ -1581,7 +1740,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zo-Zu the Punisher",
@@ -1596,7 +1757,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Deadpool, Trading Card",
@@ -1611,7 +1774,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Maralen, Fae Ascendant",
@@ -1630,7 +1795,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Kefka, Court Mage",
@@ -1651,7 +1818,9 @@
    "gab_nos_prev": false,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Nekusar, the Mindrazer",
@@ -1662,7 +1831,8 @@
    ],
    "prev_principal": 28,
    "prev_todos": [
-    28
+    28,
+    10
    ],
    "ativos": [
     "mao"
@@ -1670,7 +1840,13 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [
+    10
+   ],
+   "fracos_certos": [
+    10
+   ]
   },
   {
    "nome": "Tinybones, Bauble Burglar",
@@ -1691,7 +1867,9 @@
    "gab_nos_prev": true,
    "falsos": [
     27
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Xyris, the Writhing Storm",
@@ -1710,7 +1888,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Killian, Decisive Mentor",
@@ -1733,7 +1913,9 @@
    "gab_nos_prev": true,
    "falsos": [
     1
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Nelly Borca, Impulsive Accuser",
@@ -1754,7 +1936,9 @@
    "gab_nos_prev": true,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Queen Marchesa",
@@ -1769,7 +1953,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Tivit, Seller of Secrets",
@@ -1790,7 +1976,9 @@
    "gab_nos_prev": false,
    "falsos": [
     3
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Breena, the Demagogue",
@@ -1805,7 +1993,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Pramikon, Sky Rampart",
@@ -1820,7 +2010,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Gluntch, the Bestower",
@@ -1837,7 +2029,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Kwain, Itinerant Meddler",
@@ -1856,7 +2050,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Kynaios and Tiro of Meletis",
@@ -1875,7 +2071,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ms. Bumbleflower",
@@ -1892,7 +2090,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Okaun, Eye of Chaos // Zndrsplt, Eye of Wisdom",
@@ -1909,7 +2109,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Commodore Guff",
@@ -1930,7 +2132,9 @@
    "gab_nos_prev": true,
    "falsos": [
     10
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Esika, God of the Tree",
@@ -1945,7 +2149,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Nicol Bolas, the Ravager",
@@ -1960,7 +2166,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "K'rrik, Son of Yawgmoth",
@@ -1975,7 +2183,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Kinnan, Bonder Prodigy",
@@ -1996,7 +2206,9 @@
    "gab_nos_prev": true,
    "falsos": [
     8
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Thrasios, Triton Hero // Tymna the Weaver",
@@ -2011,7 +2223,9 @@
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Urza, Lord High Artificer",
@@ -2030,7 +2244,9 @@
    "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": false,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Knuckles the Echidna",
@@ -2049,7 +2265,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Ramses, Assassin Lord",
@@ -2068,7 +2286,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Zenos yae Galvus // Shinryu, Transcendent Rival",
@@ -2089,7 +2309,9 @@
    "gab_nos_prev": false,
    "falsos": [
     24
-   ]
+   ],
+   "fracos": [],
+   "fracos_certos": []
   },
   {
    "nome": "Sisay, Weatherlight Captain",
@@ -2108,7 +2330,9 @@
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": []
+   "falsos": [],
+   "fracos": [],
+   "fracos_certos": []
   }
  ]
 }
