@@ -319,6 +319,15 @@ export class Montagem {
     return true;
   }
 
+  /** troca a carta que entra numa troca já aceita (o preço e as game changers acompanham; a conta das funções fica com quem chama) */
+  trocarEntrada(i: number, nova: Carta, campos: Partial<Troca>) {
+    const troca = this.trocas[i], velha = C(troca.inn);
+    this.entram.delete(troca.inn); this.entram.add(nova.name);
+    this.preco += precoDe(nova.name) - precoDe(troca.inn);
+    this.gameChangers += (nova.gc ? 1 : 0) - (velha && velha.gc ? 1 : 0); this.analise._gcOk = this.gameChangers < this.analise._gcMax;
+    Object.assign(troca, campos, { inn: nova.name });
+  }
+
   /** ainda não sai e não está no "não sai" (nota ≤ -20) */
   private ehCortavel(x: { c: Carta; s: number }, evitar?: (c: Carta) => boolean) { return !this.saem.has(x.c.name) && x.s > -20 && !(evitar && evitar(x.c)); }
   proximoCorte(evitar?: (c: Carta) => boolean) { return this.cortes.find(x => this.ehCortavel(x, evitar)); }
@@ -517,9 +526,32 @@ function trocasDeTerrenos(m: Montagem) {
   // piso da faixa (como na triangulação): o terreno não tira a carta que deixaria uma função abaixo do mínimo
   // (Baylen: depois da triangulação a proteção estava em 3, e o Grand Crescendo saía por Opal Palace)
   const guardada = (c: Carta) => (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
+  // compra/ramp de sobra criada pelas próprias trocas: o terreno toma o lugar de uma carta que entrou, não de uma peça do deck
+  // (Clavileño: a triangulação levou a compra de 11 para 15+ e o terreno tirava o Skullclamp)
+  const liberadaPelaSobra = (c: Carta) => !podeSairPor(analise, c, null) && sobraTudo(c);
+  const saidaLivre = (c: Carta) => podeSairPor(analise, c, null) || sobraTudo(c);
+  const entradaQueSobra = (funcoes: string[]) => m.trocas
+    .map((t, i) => ({ t, i, c: C(t.inn) as Carta, sai: C(t.out) as Carta }))
+    .filter(x => x.c && x.sai && x.t.goal !== 'Terrenos' && !isLand(x.c) && !isLand(x.sai) && saidaLivre(x.sai)
+      && funcoes.some(f => m.funcoesReais(x.c).includes(f)) && m.funcoesReais(x.c).every(k => m.conta[k] - 1 >= m.faixaDe(k)!.lo))
+    .sort((a, b) => Math.min(...funcoes.map(f => efetividade(analise, a.c).v[f] ?? 9)) - Math.min(...funcoes.map(f => efetividade(analise, b.c).v[f] ?? 9)))[0];
+  const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
   for (let i = 0; i < quantas; i++) {
-    const corte = m.proximoCorte(guardada); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
-    const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
+    const corte = m.proximoCorte(guardada); if (!corte) break;
+    if (liberadaPelaSobra(corte.c)) {
+      const funcoes = Object.keys(papeisGuardados(analise, corte.c));
+      const alvo = entradaQueSobra(funcoes); const terra = alvo && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, alvo.sai));
+      if (alvo && terra) {
+        m.trocarEntrada(alvo.i, terra.c, { goal: 'Terrenos', whyIn: textoTerra(), alts: terras.filter(l => !m.entram.has(l.c.name)).slice(0, 5).map(l => l.c.name) });
+        m.descontarCarta(alvo.c); m.conta.lands++;
+        continue;
+      }
+    }
+    // a última candidata (sem alternativa de corte) não sai por terreno: melhor um terreno a menos que cortar peça do deck
+    // (Hakbal: depois do Deeproot Waters só sobrava o Kindred Discovery)
+    if (!m.outrosCortes(guardada).some(n => n !== corte.c.name)) break;
+    const entra = terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra) break;
+    const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: textoTerra(), alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
     if (!aceita) break;
     m.descontarSaida(corte.c); m.conta.lands++;   // a próxima volta vê a função e os terrenos já com esta troca
   }
