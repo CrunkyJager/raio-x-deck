@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Marauding Raptor",
     "Damn → Priest of Forgotten Gods",
-    "Ruinous Ultimatum → Waste Not",
+    "Ruinous Ultimatum → Sword of Fire and Ice",
   ],
 }
 `;
@@ -30,8 +30,8 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Herald's Horn",
-    "Goblin Bombardment → Marauding Raptor",
-    "Sting, the Glinting Dagger → The Fire Crystal",
+    "Goblin Bombardment → Sword of Fire and Ice",
+    "Abrade → Marauding Raptor",
   ],
 }
 `;
@@ -65,8 +65,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Garruk's Uprising",
-    "Decimate → Pashalik Mons",
+    "Goblin Anarchomancer → Sword of Fire and Ice",
+    "Decimate → Garruk's Uprising",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
+    "Goblin Anarchomancer → Sword of Fire and Ice",
     "Chimil, the Inner Sun → Enchantress's Presence",
-    "Goblin Anarchomancer → Bitter Work",
-    "Deflecting Swat → Verduran Enchantress",
+    "Deflecting Swat → Bitter Work",
   ],
 }
 `;
@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Forge Anew → Aurelia, the Law Above",
-    "Austere Command → Pain for All",
-    "Cloud's Limit Break → Herald of War",
+    "Forge Anew → Sword of Fire and Ice",
+    "Austere Command → Aurelia, the Law Above",
+    "Cloud's Limit Break → Pain for All",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Bag End Banquet → Lunar Convocation",
     "Many Partings → Ayara, First of Locthwain",
-    "Night of the Sweets' Revenge → Professor Onyx",
+    "Toxic Deluge → Sword of Fire and Ice",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → The Earth Crystal",
+    "Swiftfoot Boots → Sword of Fire and Ice",
     "Aetherize → Herald's Horn",
-    "Counterspell → Broken Bond",
   ],
 }
 `;
@@ -299,9 +299,9 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Dolmen Gate → Chandra, Torch of Defiance",
+    "Dolmen Gate → Sword of Fire and Ice",
+    "Akroma's Will → Chandra, Torch of Defiance",
     "Damn → Akiri, Fearless Voyager",
-    "Akroma's Will → Damocles Base, Sword of Kang",
   ],
 }
 `;
@@ -319,7 +319,7 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "trocas": [
     "Lightning Greaves → Herald of War",
     "Archfiend of Depravity → Chandra, Torch of Defiance",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Swiftfoot Boots → Sword of Fire and Ice",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
+    "Smothering Tithe → Sword of Fire and Ice",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Smothering Tithe → Kabira Takedown // Kabira Plateau",
-    "Spore Frog → Gideon's Memorial",
+    "Spore Frog → Kabira Takedown // Kabira Plateau",
   ],
 }
 `;
@@ -444,7 +444,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Bontu's Monument",
+    "Reanimate → Oketra's Monument",
     "Reassembling Skeleton → The Sackville-Bagginses",
   ],
 }
@@ -461,9 +461,9 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "terrenos": 37,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Aurelia, the Law Above",
-    "Hatchery Sliver → Chandra, Torch of Defiance",
-    "Thrumming Hivepool → Mishra, Claimed by Gix",
+    "Heroic Intervention → Sword of Fire and Ice",
+    "Hatchery Sliver → Aurelia, the Law Above",
+    "Constricting Sliver → Chandra, Torch of Defiance",
   ],
 }
 `;
@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Smothering Tithe → Aurelia, the Law Above",
-    "Rhythm of the Wild → Niv-Mizzet, Guildpact",
-    "Heroic Intervention → Frostcliff Siege",
+    "Smothering Tithe → Sword of Fire and Ice",
+    "Rhythm of the Wild → Aurelia, the Law Above",
+    "Heroic Intervention → Niv-Mizzet, Guildpact",
   ],
 }
 `;
