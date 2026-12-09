@@ -9,8 +9,6 @@ on:
   schedule:
     - cron: '0 8 * * 2'   # terça 5h de Brasília (depois dos preços de segunda)
   workflow_dispatch:
-  push:
-    branches: [t34-semanal]   # ENSAIO: sai antes de juntar
 permissions:
   contents: write
   pull-requests: write
