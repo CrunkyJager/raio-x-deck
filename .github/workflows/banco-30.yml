@@ -20,6 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm ci && pip install playwright && python -m playwright install --with-deps chromium
+      - name: cobertura dos planos (alvo por plano, T30)
+        continue-on-error: true   # se falhar, o banco roda assim mesmo
+        # leve: só o cálculo do plano em cada deck, sem Mesa; a tabela vai para o resumo e o json para o arquivo
+        run: |
+          node ferramentas/calibra/cobertura-planos.mjs | tee cobertura.log
+          { echo '## Cobertura dos planos (alvo sugerido)'; echo '```'; cat cobertura.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: site local + banco
         run: |
           npm run dev -- --port 8765 --strictPort >/dev/null 2>&1 &   # predev gera o db/ (fora do git); sem ele window.RAIOX não sobe
@@ -33,3 +39,5 @@ jobs:
           path: |
             banco.log
             ferramentas/calibra/banco_ci.json
+            cobertura.log
+            ferramentas/calibra/cobertura-planos.json
