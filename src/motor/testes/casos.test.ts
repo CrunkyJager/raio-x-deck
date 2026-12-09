@@ -11139,6 +11139,45 @@ caso('508.4', "lote 71 (T30): Najeela — Warrior do OPONENTE ataca: o controlad
   igual(fichas.map(o => o.ctrl), [1, 1], 'as duas fichas são do atacante');
   ok(fichas.every(o => o.virada && e.turno.combate.atk.some((a: Atacante) => a.id === o.id)), 'viradas e atacando');
 });
+caso('702.85a', "lote 72 (gabarito): Zhulodok — mágica incolor de VM 7+ conjurada da mão tem cascata duas vezes; VM 6, colorida ou do cemitério, não", () => {
+  const e = cena({ campo: [[0, 'Zhulodok, Void Gorger']], mao: [[0, 'Myr Battlesphere'], [0, 'Wurmcoil Engine'], [0, 'Prismari, the Inspiration']] }); e.pend = [];
+  const pilha = (n: string) => { const o = naMao(e, 0, n); o.pil = { de: 'mao' }; o.ctrl = 0; o.zona = 'pilha'; return o; };
+  const myr = pilha('Myr Battlesphere'), wurm = pilha('Wurmcoil Engine'), pri = pilha('Prismari, the Inspiration');
+  igual([M.cascatas(e, myr), M.cascatas(e, wurm), M.cascatas(e, pri)], [2, 0, 0], 'só a incolor de VM 7+');
+  myr.pil.de = 'cemiterio'; igual(M.cascatas(e, myr), 0, 'do cemitério: não');
+});
+caso('510.2', "lote 72 (gabarito): Goro-Goro — criatura sua que entrou neste turno dá dano de combate a jogador: Dragon Spirit 5/5 voador; a que já estava, não", () => {
+  const e = cena({ campo: [[0, 'Goro-Goro and Satoru'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); e.pend = [];
+  ok(M.gatOk(M.carta('Goro-Goro and Satoru').gat[0]), 'gatilho aceito');
+  const urso = objN(e, 0, 'Grizzly Bears'), elfo = objN(e, 0, 'Llanowar Elves');
+  urso.tEntrou = e.turno.n - 1; elfo.tEntrou = e.turno.n;
+  M.evento(e, { ev: 'dano', fonte: urso.id, combate: true, q: 2, jog: 1 }); igual(e.pend.length, 0, 'o Urso já estava');
+  M.evento(e, { ev: 'dano', fonte: elfo.id, combate: true, q: 1, jog: 1 }); igual(e.pend.length, 1, 'o Elfo entrou neste turno');
+  M.avancar(e, x => !x.pend.length && !x.pilha.length);
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha)!;
+  ok(!!tk && M.poder(e, tk) === 5 && M.temKw(e, tk, 'voar'), 'Dragon Spirit 5/5 voador');
+});
+caso('707.10', "lote 72 (gabarito): Magus Lucea Kane — depois de virar para {C}{C}, a próxima mágica ou habilidade com {X} do turno é copiada; sem {X}, não", () => {
+  const e = cena({ campo: [[0, 'Magus Lucea Kane']], mao: [[0, 'Fireball'], [0, 'Shock']] }); e.pend = [];
+  const lk = objN(e, 0, 'Magus Lucea Kane'), a = M.atvDe(e, lk).find(x => x.deMana)!;
+  ok(a.fx.every((f: Efeito) => M.fxSuportado([f])), 'mana + efeito temporário aceitos');
+  M.executar(e, a.fx[1], ctxFonte(0, lk.id), null); igual((e.efTemp || []).length, 1, 'efeito do turno');
+  const fb = naMao(e, 0, 'Fireball'), sh = naMao(e, 0, 'Shock');
+  M.mover(e, sh.id, 'pilha'); M.evento(e, { ev: 'conjura', id: sh.id, j: 0 }); igual(e.pend.length, 0, 'Shock (sem X): não');
+  M.evento(e, { ev: 'ativa', id: lk.id, j: 0 }); igual(e.pend.length, 0, 'habilidade sem X: não');
+  M.mover(e, fb.id, 'pilha'); M.evento(e, { ev: 'conjura', id: fb.id, j: 0 }); igual(e.pend.length, 1, 'Fireball: copia');
+  M.evento(e, { ev: 'ativa', id: lk.id, j: 0, comX: true }); igual(e.pend.length, 2, 'habilidade com X: copia');
+});
+caso('614.1a', "lote 72 (gabarito): Ojer Axonil — fonte vermelha sua que daria menos que o poder dele em dano não-combate a oponente dá o poder (4)", () => {
+  const e = cena({ campo: [[0, 'Ojer Axonil, Deepest Might']] });
+  ok(M.carta('Ojer Axonil, Deepest Might').subst.every((s: Subst) => M.substOk(s)), 'subst aceita');
+  const verm = M.criarFicha(e, 0, { n: 'Goblin', tipos: ['Creature'], pt: [1, 1], cores: 'R' }), verde = M.criarFicha(e, 0, { n: 'Elfo', tipos: ['Creature'], pt: [1, 1], cores: 'G' });
+  igual(M.substDano(e, 1, { fonte: verm, jog: 1 }), 4, 'vermelha: 1 → 4');
+  igual(M.substDano(e, 6, { fonte: verm, jog: 1 }), 6, '6 fica 6');
+  igual(M.substDano(e, 1, { fonte: verm, jog: 1, combate: true }), 1, 'combate: não');
+  igual(M.substDano(e, 1, { fonte: verde, jog: 1 }), 1, 'verde: não');
+  igual(M.substDano(e, 1, { fonte: verm, jog: 0 }), 1, 'em você: não');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

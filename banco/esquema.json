@@ -2970,6 +2970,10 @@
       "$ref": "#/$defs/zona"
      },
      "description": "ev sai: só quando vai para uma destas zonas (Kaya's Ghostform: \"is put into exile\"; o 'dies' fica no ev morre)"
+    },
+    "comX": {
+     "const": true,
+     "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
     }
    }
   },
@@ -3386,6 +3390,10 @@
       "maisQtd": {
        "type": "integer",
        "description": "quantas fichas a mais (padrão 1)"
+      },
+      "piso": {
+       "$ref": "#/$defs/qtd",
+       "description": "dano: se for menor, vira esta quantidade (\"deals damage equal to Ojer Axonil's power instead\")"
       }
      }
     },
