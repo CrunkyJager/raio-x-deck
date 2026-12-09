@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-72",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "gabarito de planos (comandantes que faltam) (4 cartas)",
+ "casos": [
+  {
+   "carta": "Zhulodok, Void Gorger",
+   "situacao": "mágica incolor de VM 7+ conjurada da mão",
+   "espera": "cascata duas vezes"
+  },
+  {
+   "carta": "Goro-Goro and Satoru",
+   "situacao": "criatura que entrou no turno causa dano de combate a jogador",
+   "espera": "cria um Dragon Spirit 5/5 voador"
+  },
+  {
+   "carta": "Magus Lucea Kane",
+   "situacao": "vira para {C}{C} e conjura mágica com {X}",
+   "espera": "copia essa mágica (só a primeira do turno)"
+  },
+  {
+   "carta": "Ojer Axonil, Deepest Might",
+   "situacao": "fonte vermelha sua causa 1 de dano não-combate a oponente",
+   "espera": "causa dano igual ao poder do Ojer (4)"
+  }
+ ]
+}

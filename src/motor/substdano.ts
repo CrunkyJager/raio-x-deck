@@ -46,6 +46,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   // "deals that much damage plus N instead" (Torbran, 614.1a). Com dobrar junto, quem recebe escolhe a ordem (616.1):
   // dobrar antes de somar dá menos dano, então é a ordem que ele pega. A soma vem antes da metade pelo mesmo motivo.
   for (const { F, s } of lista) if (s.muda.soma !== undefined) q += M.qtd(e, s.muda.soma, { voce: F.ctrl, este: F.id }) || 0;
+  // "deals damage equal to [power] instead" se menor (Ojer Axonil): depois da soma e antes da metade, a ordem que dá menos (616.1)
+  for (const { F, s } of lista) if (s.muda.piso !== undefined) q = Math.max(q, M.qtd(e, s.muda.piso, { voce: F.ctrl, este: F.id }) || 0);
   for (const r of lista) if (r.s.muda.metade) q = Math.ceil(q / 2);
   // "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Serra the Benevolent, Worship)
   if (jog !== undefined && lista.some(r => r.s.muda.vidaMin === 1)) q = Math.max(0, Math.min(q, e.jogs[jog].vida - 1));
