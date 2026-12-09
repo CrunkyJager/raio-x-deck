@@ -11036,6 +11036,17 @@ caso('702.85a', "lote 68 (gabarito): Yidris — depois do dano de combate a um j
   igual(M.cascatas(e, b), 1, 'depois: cascata');
   b.pil.de = 'cemiterio'; igual(M.cascatas(e, b), 0, 'só da mão');
 });
+caso('707.9b', "lote 69 (gabarito): Hashaton — descartou criatura, paga {2}{U} e cria ficha virada que é cópia dela, só que 4/4 Zombie preto", () => {
+  const e = cena({ campo: [[0, "Hashaton, Scarab's Fist"], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Llanowar Elves'], [0, 'Shock']], passo: 'principal1' }); e.pend = [];
+  M.descartar(e, 0, [naMao(e, 0, 'Shock').id]); igual(e.pend.length, 0, 'mágica não dispara');
+  M.descartar(e, 0, [naMao(e, 0, 'Llanowar Elves').id]); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e);
+  for (let i = 0; i < 20 && e.perg && !e.campo.some(id => e.objs[id].ficha); i++) respE(e, o => o.a === 'sim' || o.a === 'pagar' || o.a === 'passar' || o.a === 'mana');
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha);
+  ok(!!tk, 'ficha criada'); ok(tk!.virada, 'virada');
+  igual([M.poder(e, tk!), M.resistencia(e, tk!), M.dadoDe(e, tk!).n, M.dadoDe(e, tk!).sub], [4, 4, 'Llanowar Elves', ['Zombie']], 'cópia 4/4 Zombie');
+  ok(M.atvDe(e, tk!).some(a => a.deMana), 'guarda a habilidade de mana');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
