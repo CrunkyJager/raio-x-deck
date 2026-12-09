@@ -11193,6 +11193,35 @@ caso('614.1a', "lote 72 (gabarito): Ojer Axonil — fonte vermelha sua que daria
   igual(M.substDano(e, 1, { fonte: verde, jog: 1 }), 1, 'verde: não');
   igual(M.substDano(e, 1, { fonte: verm, jog: 0 }), 1, 'em você: não');
 });
+caso('702.40a', "lote 73 (gabarito): Storm, Force of Nature — dano de combate a jogador: a próxima instantânea ou feitiço do turno tem tempestade; a criatura no meio não gasta; a seguinte não tem", () => {
+  const e = cena({ campo: [[0, 'Storm, Force of Nature']], mao: [[0, 'Grizzly Bears'], [0, 'Shock'], [0, 'Lightning Bolt']] }); e.pend = [];
+  const st = objN(e, 0, 'Storm, Force of Nature'), g = M.carta('Storm, Force of Nature').gat[0];
+  ok(M.gatOk(g), 'gatilho aceito');
+  M.evento(e, { ev: 'dano', fonte: st.id, combate: true, q: 3, jog: 1 }); igual(e.pend.length, 1, 'dispara no dano de combate a jogador');
+  e.pend = []; M.executar(e, g.fx[0], ctxFonte(0, st.id), null); igual((e.efTemp || []).length, 1, 'efeito do turno');
+  const conj = (n: string) => { const o = naMao(e, 0, n); M.mover(e, o.id, 'pilha'); const p = e.objs[o.id]; p.ctrl = 0; M.evento(e, { ev: 'conjura', id: p.id, j: 0 }); return p; };
+  const urso = conj('Grizzly Bears'); igual(M.kwNaPilha(e, urso, 'tempestade'), 0, 'criatura: não');
+  const sh = conj('Shock'); igual(M.kwNaPilha(e, sh, 'tempestade'), 1, 'Shock: tem tempestade');
+  const lb = conj('Lightning Bolt'); igual([M.kwNaPilha(e, lb, 'tempestade'), M.kwNaPilha(e, sh, 'tempestade')], [0, 1], 'só a primeira instantânea/feitiço');
+});
+caso('701.26a', "lote 73 (gabarito): Hylda — você vira uma criatura do oponente (efeito): dispara; o oponente virando, a sua, ou atacar, não", () => {
+  const e = cena({ campo: [[0, 'Hylda of the Icy Crown'], [0, 'Llanowar Elves'], [1, 'Grizzly Bears'], [1, 'Elvish Mystic']] }); e.pend = [];
+  const g = M.carta('Hylda of the Icy Crown').gat[0];
+  ok(M.gatOk(g) && M.fxSuportado(g.fx), 'gatilho e reflexo modal aceitos');
+  const urso = objN(e, 1, 'Grizzly Bears'), leao = objN(e, 1, 'Elvish Mystic'), elfo = objN(e, 0, 'Llanowar Elves');
+  M.executar(e, { op: 'virar', em: 'este' }, ctxFonte(1, leao.id), null); igual(e.pend.length, 0, 'o oponente virou a dele');
+  M.executar(e, { op: 'virar', em: 'este' }, ctxFonte(0, elfo.id), null); igual(e.pend.length, 0, 'a minha: não');
+  M.executar(e, { op: 'virar', em: 'este' }, ctxFonte(0, urso.id), null); igual(e.pend.length, 1, 'eu virei a do oponente');
+  M.desvirarObj(e, urso); M.virarObj(e, urso); igual([e.pend.length, e.viraPor ?? null], [1, null], 'virar sem efeito meu (atacar): não');
+});
+caso('701.3a', "lote 73 (gabarito): Captain America — no início do seu combate anexa um Equipamento seu a ele", () => {
+  const e = cena({ campo: [[0, 'Captain America, First Avenger'], [0, 'Bonesplitter']] }); e.pend = [];
+  const g = M.carta('Captain America, First Avenger').gat[0], cap = objN(e, 0, 'Captain America, First Avenger'), bs = objN(e, 0, 'Bonesplitter');
+  ok(M.gatOk(g), 'gatilho aceito'); const p0 = M.poder(e, cap);
+  M.executar(e, g.fx[0], { voce: 0, este: cap.id, alvos: [[{ o: bs.id, ts: bs.ts }]], ilegal: {}, lki: {} }, null);
+  ok(M.anexadoA(e, bs) && M.anexadoA(e, bs).id === cap.id, 'Bonesplitter no Captain');
+  igual(M.poder(e, cap) - p0, 2, 'Bonesplitter: +2');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });
