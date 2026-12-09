@@ -6,7 +6,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const raiz = path.join(__dirname, '..', '..'), aqui = __dirname;
 globalThis.window = globalThis;   // os arquivos de dados gravam em window.*
 // os dados do site (cards-db, sinergia-db…) entram no global, como os <script> do index; a porta (src/dados/porta.ts) lê dali
-for (const arq of ['cards-db.js', 'sinergia-db.js', 'forge-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, arq))) vm.runInThisContext(fs.readFileSync(path.join(raiz, arq), 'utf8'), { filename: arq });
+for (const arq of ['cards-db.js', 'sinergia-db.js', 'papeis-ia.js']) if (fs.existsSync(path.join(raiz, arq))) vm.runInThisContext(fs.readFileSync(path.join(raiz, arq), 'utf8'), { filename: arq });
 // T61: o cálculo vem de módulos sem DOM (src/analise/*.ts) pelo Vite, que resolve o TypeScript e o import.meta.glob do banco próprio
 (async function () {
 const { createServer } = await import('vite');
