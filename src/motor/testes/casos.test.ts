@@ -11389,6 +11389,114 @@ caso('119.3', "lote 75: Deadpool — perde 3 na sua manutenção; {3} e sacrific
   M.executar(e, C.gat[0].fx[0], ctxFonte(0, dp.id), null); M.executar(e, C.atv[0].fx[0], ctxFonte(0, dp.id), null);
   igual([v - e.jogs[0].vida, ...[0, 1, 2].map(j => e.jogs[j].zonas.mao.length - m[j])], [3, 0, 1, 1], 'perdeu 3; os outros compram 1');
 });
+caso('104.2b', "lote 76: Knuckles — combate em jogador cria um Tesouro só; na manutenção com 30 artefatos você vence", () => {
+  const e = cena({ campo: [[0, 'Knuckles the Echidna'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const C = M.carta('Knuckles the Echidna');
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Knuckles the Echidna').id, combate: true, q: 2, jog: 1 });
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Grizzly Bears').id, combate: true, q: 2, jog: 1 });
+  igual(e.pend.length, 1, 'um disparo (one or more)');
+  M.avancar(e); resolveCom(e);
+  igual(e.campo.filter(id => e.objs[id].n === 'Treasure').length, 1, 'um Tesouro');
+  for (let i = 0; i < 28; i++) e.por(0, 'Sol Ring');
+  M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); igual(e.pend.length, 0, '29 artefatos: nada');
+  e.por(0, 'Sol Ring'); M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); igual(e.pend.length, 1, '30 artefatos: dispara');
+  M.avancar(e); resolveCom(e); igual(e.fim && e.fim.vencedor, 0, 'você vence');
+});
+caso('601.2i', "lote 76: Y'shtola — mágica não-criatura de VM 3 ou mais: 2 em cada oponente e ganha 2; fim de turno com um jogador que perdeu 4: compra", () => {
+  const e = cena({ jogs: 3, campo: [[0, "Y'shtola, Night's Blessed"]] }); e.pend = [];
+  const C = M.carta("Y'shtola, Night's Blessed"), v = [0, 1, 2].map(j => e.jogs[j].vida);
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
+  for (const n of ['Hill Giant', 'Lightning Bolt']) M.evento(e, { ev: 'conjura', id: e.por(0, n, { zona: 'exilio' }).id, j: 0, de: 'mao' });
+  igual(e.pend.length, 0, 'criatura VM 4 e Lightning Bolt (VM 1): nada');
+  M.evento(e, { ev: 'conjura', id: e.por(0, 'Cultivate', { zona: 'exilio' }).id, j: 0, de: 'mao' }); igual(e.pend.length, 1, 'Cultivate (VM 3): dispara');
+  M.avancar(e); resolveCom(e);
+  igual([0, 1, 2].map(j => e.jogs[j].vida - v[j]), [2, -2, -2], 'ganhou 2; cada oponente perdeu 2');
+  e.pend = []; M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); igual(e.pend.length, 0, 'ninguém perdeu 4: nada');
+  M.perderVida(e, 2, 2); M.evento(e, { ev: 'fase', passo: 'final', ativo: 0 }); igual(e.pend.length, 1, 'um oponente perdeu 4: dispara');
+});
+caso('122.1', "lote 76: Tinybones — o descarte do oponente vai para o exílio com um marcador stash; no seu turno você pode jogá-lo", () => {
+  const e = cena({ campo: [[0, 'Tinybones, Bauble Burglar']], mao: [[1, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Tinybones, Bauble Burglar'), tb = objN(e, 0, 'Tinybones, Bauble Burglar');
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx), 'gatilho e habilidade aceitos');
+  M.executar(e, C.atv[0].fx[0], ctxFonte(0, tb.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual([naZona(e, 1, 'cemiterio'), naZona(e, 0, 'mao')], [['Grizzly Bears'], ['Hill Giant']], 'o oponente descartou; você não');
+  igual(e.pend.length, 1, 'dispara pelo descarte do oponente');
+  M.avancar(e); resolveCom(e);
+  const urso = e.objs[e.jogs[1].zonas.exilio[0]];
+  igual([urso && urso.n, urso && urso.marc.stash], ['Grizzly Bears', 1], 'exilado com um marcador stash');
+  ok(M.podeJogarDe(e, 0, urso), 'no seu turno: pode jogar'); e.turno.ativo = 1;
+  ok(!M.podeJogarDe(e, 0, urso), 'no turno do oponente: não');
+});
+caso('702.49a', "lote 76: Yuriko — Ninja seu causa dano de combate: o topo vai para a mão e cada oponente perde o VM dela", () => {
+  const e = cena({ jogs: 3, campo: [[0, "Yuriko, the Tiger's Shadow"]] }); e.pend = [];
+  const G = e.jogs[0].zonas.grimorio, hg = e.por(0, 'Hill Giant', { zona: 'grimorio' }); G.splice(G.indexOf(hg.id), 1); G.push(hg.id);
+  const C = M.carta("Yuriko, the Tiger's Shadow"), yu = objN(e, 0, "Yuriko, the Tiger's Shadow"), v = [1, 2].map(j => e.jogs[j].vida);
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  M.evento(e, { ev: 'dano', fonte: yu.id, combate: true, q: 1, jog: 1 }); igual(e.pend.length, 1, 'Yuriko é Ninja: dispara');
+  M.avancar(e); resolveCom(e);
+  igual([hg.zona, ...[1, 2].map(j => v[j - 1] - e.jogs[j].vida)], ['mao', 4, 4], 'Hill Giant na mão; cada oponente perde 4');
+});
+caso('702.171a', "lote 76: The Gitrog — ao causar dano pode sacrificar uma criatura: compra X e põe até X terrenos da mão virados (X = poder dela)", () => {
+  const e = cena({ campo: [[0, 'The Gitrog, Ravenous Ride'], [0, 'Hill Giant']], mao: [[0, 'Forest'], [0, 'Swamp'], [0, 'Island'], [0, 'Mountain']] }); e.pend = [];
+  const C = M.carta('The Gitrog, Ravenous Ride'), gi = objN(e, 0, 'The Gitrog, Ravenous Ride'), terras0 = e.campo.length;
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const ctx = { ...ctxFonte(0, gi.id), ev: { ev: 'dano', fonte: gi.id, combate: true, q: 6, jog: 1 } }, mao0 = e.jogs[0].zonas.mao.length;
+  for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum' && o.a !== 'nao') || ops[0]));
+  ok(!e.campo.some(id => e.objs[id].n === 'Hill Giant'), 'sacrificou o 3/3');
+  const novas = e.campo.slice(terras0 - 1).map(id => e.objs[id]).filter(o => M.temTipo(e, o, 'Land'));
+  igual([e.jogs[0].zonas.mao.length - mao0 + novas.length, novas.length, novas.every(o => o.virada)], [3, 3, true], 'comprou 3; 3 terrenos da mão, virados');
+});
+caso('712.2', "lote 76: Zenos yae Galvus — ao entrar as outras criaturas ficam -2/-2 até o fim do turno", () => {
+  const e = cena({ campo: [[0, 'Zenos yae Galvus'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Zenos yae Galvus'), ze = objN(e, 0, 'Zenos yae Galvus');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, ze.id), null); M.abe(e);
+  igual([ze.zona, objN(e, 1, 'Hill Giant') && M.poder(e, objN(e, 1, 'Hill Giant')), e.campo.filter(id => e.objs[id].n === 'Grizzly Bears').length], ['campo', 1, 0], 'Zenos fica; gigante 1/1; ursos morrem');
+});
+caso('701.15a', "lote 76: Nelly Borca — ao atacar incita a criatura alvo; dano de combate de criatura de oponente em oponente: você e ele compram", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Nelly Borca, Impulsive Accuser'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Nelly Borca, Impulsive Accuser'), ne = objN(e, 0, 'Nelly Borca, Impulsive Accuser'), urso = objN(e, 1, 'Grizzly Bears');
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
+  M.executar(e, C.gat[0].fx[0], { ...ctxFonte(0, ne.id), alvos: [[{ o: urso.id, ts: urso.ts }]] }, null);
+  ok((e.efTemp || []).some((t: any) => t.est.some((x: any) => x.modo === 'incitado') && t.ids.some((r: Ref) => r.id === urso.id)), 'urso incitado');
+  const m = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length);
+  M.evento(e, { ev: 'dano', fonte: urso.id, combate: true, q: 2, jog: 2 }); igual(e.pend.length, 1, 'urso do 1 bate no 2: dispara');
+  M.avancar(e); resolveCom(e);
+  igual([0, 1, 2].map(j => e.jogs[j].zonas.mao.length - m[j]), [1, 1, 0], 'você e o dono do urso compram');
+  e.pend = []; M.evento(e, { ev: 'dano', fonte: urso.id, combate: true, q: 2, jog: 0 }); igual(e.pend.length, 0, 'dano em você: nada');
+});
+caso('508.4', "lote 76: Winota — não-Humano ataca: um Humano das 6 do topo entra virado e atacando, indestrutível até o fim do turno", () => {
+  const e = cena({ campo: [[0, 'Winota, Joiner of Forces'], [0, 'Grizzly Bears']], passo: 'atacantes' }); e.pend = [];
+  const G = e.jogs[0].zonas.grimorio;
+  for (const n of ['Forest', 'Thalia, Guardian of Thraben', 'Forest', 'Forest', 'Forest', 'Forest']) { const o = e.por(0, n, { zona: 'grimorio' }); G.splice(G.indexOf(o.id), 1); G.push(o.id); }
+  const C = M.carta('Winota, Joiner of Forces'), wi = objN(e, 0, 'Winota, Joiner of Forces'), urso = objN(e, 0, 'Grizzly Bears');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  e.turno.combate = { atk: [{ id: urso.id, ts: urso.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }] } as any;
+  M.evento(e, { ev: 'ataca', id: wi.id, def: 1, j: 0 }); igual(e.pend.length, 0, 'Winota é Humano: nada');
+  M.evento(e, { ev: 'ataca', id: urso.id, def: 1, j: 0 }); igual(e.pend.length, 1, 'urso ataca: dispara');
+  M.avancar(e); resolveCom(e, p => p.ops.findIndex((o: Opcao) => o.a !== 'nenhum' && o.a !== 'nao'));
+  const bm = objN(e, 0, 'Thalia, Guardian of Thraben');
+  ok(!!bm && bm.virada && e.turno.combate.atk.some((a: Atacante) => a.id === bm.id), 'Thalia entra virado e atacando');
+  ok(M.temKw(e, bm, 'indestrutivel'), 'indestrutível');
+  igual(G.length >= 5, true, 'as outras 5 voltam ao fundo');
+});
+caso('700.5', "lote 76: Phenax — com devoção menor que 7 não é criatura; suas criaturas têm {T}: o alvo moe X (X = resistência)", () => {
+  const e = cena({ campo: [[0, 'Phenax, God of Deception'], [0, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Phenax, God of Deception'), ph = objN(e, 0, 'Phenax, God of Deception'), hg = objN(e, 0, 'Hill Giant');
+  ok(C.est.every((s: Estatica) => M.estContOk(s)), 'estáticas aceitas');
+  ok(!M.temTipo(e, ph, 'Creature'), 'devoção 2: Phenax não é criatura');
+  const a = M.atvDe(e, hg).find((x: any) => x.fx.some((f: any) => f.op === 'moer'));
+  ok(!!a, 'o gigante tem a habilidade de moer');
+  const c1 = e.jogs[1].zonas.cemiterio.length;
+  M.executar(e, a.fx[0], { ...ctxFonte(0, hg.id), alvos: [[{ jog: 1 }]] }, null);
+  igual(e.jogs[1].zonas.cemiterio.length - c1, 3, 'moeu 3 (resistência do Hill Giant)');
+});
+caso('702.73a', "lote 76: Orvar — metamorfo: tem todos os tipos de criatura", () => {
+  const e = cena({ campo: [[0, 'Orvar, the All-Form']] }); e.pend = [];
+  const ov = objN(e, 0, 'Orvar, the All-Form');
+  ok(M.bate(e, ov, { sub: ['Ninja'] }, { voce: 0 }) && M.bate(e, ov, { sub: ['Human'] }, { voce: 0 }), 'é Ninja e Humano');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

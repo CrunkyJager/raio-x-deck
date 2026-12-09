@@ -69,8 +69,8 @@ Object.assign(H, {
   },
   mover: {
     campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga'],   // anexarA: Storm Herald (303.4f)
-    qtd: q => qtdOk(q) || ateOk(q),
-    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd)))),
+    qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
+    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ids;
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
@@ -187,7 +187,7 @@ Object.assign(H, {
       ctx.resultado = esc.length;                                   // "reveal … until X Zombies" (Empty the Laboratory)
       if (f.talvez && !esc.length) ctx.pagou = false;               // "pode sacrificar" sem nada para sacrificar: não fez (Braids: perde 2)
       if (esc.length && !ctx.sacFx) ctx.sacFx = { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª sacrificada do efeito (filtro tipoCartaEmComum, Braids)
-      for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });
+      if (esc.length) ctx.sac = esc.map(id => M.lkiDe(e, e.objs[id])); for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });   // LKI
     },
   },
   embaralhar: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
@@ -226,7 +226,7 @@ Object.assign(H, {
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
@@ -269,13 +269,13 @@ Object.assign(H, {
           tira(vai);
           for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada }); if (!vai.length) M.cavarSenao(e, f, j, vistos, plano, ask);
         }
-        const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id));
-        resto.push(...vistos.filter(id => !pegou.has(id)));
+        const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      pegos = plano.length;
       const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f._entraMarc ? { marc: f._entraMarc } : {}) } : null);   // _entraMarc: "onto the battlefield with N counters" (614.1c)
-      plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
-      ctx.movidos = movidos(e, plano.map(p => p.id));
+      const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
+      plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
+        const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
+      ctx.movidos = movidos(e, plano.map(p => p.id)); pegos = plano.length;
       if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
       if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
