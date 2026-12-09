@@ -23,6 +23,21 @@
    "carta": "Dockside Extortionist",
    "situacao": "entra com os oponentes controlando 3 artefatos e 2 encantamentos, sendo um deles artefato e encantamento ao mesmo tempo",
    "espera": "cria 4 Tesouros (cada permanente conta uma vez)"
+  },
+  {
+   "carta": "Elvish Visionary",
+   "situacao": "entra no campo com 5 cartas no grimório",
+   "espera": "você compra 1 carta"
+  },
+  {
+   "carta": "Ravenous Chupacabra",
+   "situacao": "entra com um oponente controlando uma criatura 3/3 e você controlando outra criatura",
+   "espera": "destrói a 3/3 do oponente; sua criatura não pode ser alvo"
+  },
+  {
+   "carta": "Satyr Wayfinder",
+   "situacao": "entra com o topo do grimório sendo Floresta, Ilha, Grizzly Bears e Shock",
+   "espera": "revela as 4; pode pôr 1 terreno na mão; as outras 3 vão para o cemitério"
   }
  ]
 }
