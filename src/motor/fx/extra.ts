@@ -1,8 +1,8 @@
 // src/motor/fx/extra.ts — regras das cartas do motor-faltas (lotes 21+) que não cabem nos arquivos no teto de tamanho
 // (testes/tamanho.test.ts). Cada função fica pendurada em M e o arquivo de origem só chama numa linha.
-import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Ref } from '../nucleo';
 import type { AlvoEscolhido } from '../nucleo';
-import { H, jogsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
+import { H, jogsDe, objsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
 
 // ---- começo do jogo (103.6a): Leylines e Gemstone Caverns (turno.ts) ----
 const kwComeco = (e: Estado, id: number) => (M.dadoDe(e, e.objs[id]).kw || []).find((k: PalavraChave) => k.k === 'comecaNoCampo');
@@ -117,10 +117,35 @@ M.PALAVRA.oponenteFerido7 = (e: Estado, ctx: Ctx) => M.vivos(e).some((j: number)
 /** true = o objeto NÃO bate. compradaNoTurno (Sylvan Library); maiorVm: "with the greatest mana value among creatures and
  *  planeswalkers they control" (Soul Shatter) = o de maior VM entre os do mesmo controlador que batem no resto do filtro */
 const moida = (e: Estado, o: Obj) => o.zona === 'cemiterio' && !!o.moiT && o.moiT.t === e.turno.n && o.moiT.ts === o.ts;   // N'ghathrod
+// ---- selar (702.171a): selada até o fim do turno; por = as viradas no custo, para "a creature that saddled it" (The Gitrog) ----
+M.selar = (e: Estado, o: Obj, ctx: Ctx) => {
+  const ant = M.selada(e, o) ? o.selada.por || [] : [], vir = (ctx.vir || []).map((l: Ref) => ({ id: l.id, ts: l.ts }));
+  o.selada = { ts: o.ts, t: e.turno.n, por: [...ant, ...vir] }; M.log(e, o.n, 'fica selada');
+};
+const selou = (e: Estado, F: Obj | undefined, o: Obj) => !!F && M.selada(e, F) && (F.selada.por || []).some((r: Ref) => r.id === o.id && r.ts === o.ts);
+// alvo da mágica/habilidade do evento (conjura/ativa), o mesmo objeto (400.7)
+const miradoPeloEvento = (e: Estado, o: Obj, ctx: any) => { const S = ctx.ev && e.objs[ctx.ev.id];
+  return !!S && !!S.pil && (S.pil.alvos || []).flat().some((a: any) => a && a.o === o.id && a.ts === o.ts); };
+// ---- suspeitar (701.60): suspeita até sair do campo; tem ameaça e "não pode bloquear" (701.60c; Nelly Borca) ----
+M.comSuspeita = (e: Estado, o: Obj, kw: PalavraChave[]) => o.zona === 'campo' && M.tempNoObj(e, o, 'suspeita') ? kw.concat([{ k: 'ameaca' }]) : kw;
+Object.assign(H, {
+  suspeitar: {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo' && M.temTipo(e, o, 'Creature')); if (!os.length) return;
+      const ids = os.map(o => ({ id: o.id, ts: o.ts }));
+      const est = [{ modo: 'naoPodeBloquear' }, { modo: 'suspeita' }];
+      (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est, este: null, ids, fim: 'nunca', ts: ++e.ts });
+      M.log(e, e.jogs[ctx.voce].nome, 'suspeita de', os.map(o => o.n).join(', '));
+    },
+  },
+});
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
   if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
+  if (f.suspeita !== undefined && M.tempNoObj(e, o, 'suspeita') !== !!f.suspeita) return true;   // 701.60 (Nelly Borca)
+  if (f.selouEste && !selou(e, e.objs[ctx.este], o)) return true;   // "a creature that saddled it this turn" (702.171c)
+  if (f.miradoPeloEvento && !miradoPeloEvento(e, o, ctx)) return true;   // "one of those permanents" (Orvar)
   if (f.maiorVm) {
     const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
     if (e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && vm(x) > vm(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); })) return true;

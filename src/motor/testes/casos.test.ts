@@ -11443,6 +11443,7 @@ caso('702.171a', "lote 76: The Gitrog — ao causar dano pode sacrificar uma cri
   const e = cena({ campo: [[0, 'The Gitrog, Ravenous Ride'], [0, 'Hill Giant']], mao: [[0, 'Forest'], [0, 'Swamp'], [0, 'Island'], [0, 'Mountain']] }); e.pend = [];
   const C = M.carta('The Gitrog, Ravenous Ride'), gi = objN(e, 0, 'The Gitrog, Ravenous Ride'), terras0 = e.campo.length;
   ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const hg = objN(e, 0, 'Hill Giant'); M.executar(e, { op: 'selar' }, { ...ctxFonte(0, gi.id), vir: [{ id: hg.id, ts: hg.ts, poder: 3 }] }, null);
   const ctx = { ...ctxFonte(0, gi.id), ev: { ev: 'dano', fonte: gi.id, combate: true, q: 6, jog: 1 } }, mao0 = e.jogs[0].zonas.mao.length;
   for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum' && o.a !== 'nao') || ops[0]));
   ok(!e.campo.some(id => e.objs[id].n === 'Hill Giant'), 'sacrificou o 3/3');
@@ -11460,8 +11461,8 @@ caso('701.15a', "lote 76: Nelly Borca — ao atacar incita a criatura alvo; dano
   const e = cena({ jogs: 3, campo: [[0, 'Nelly Borca, Impulsive Accuser'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); e.pend = [];
   const C = M.carta('Nelly Borca, Impulsive Accuser'), ne = objN(e, 0, 'Nelly Borca, Impulsive Accuser'), urso = objN(e, 1, 'Grizzly Bears');
   ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
-  M.executar(e, C.gat[0].fx[0], { ...ctxFonte(0, ne.id), alvos: [[{ o: urso.id, ts: urso.ts }]] }, null);
-  ok((e.efTemp || []).some((t: any) => t.est.some((x: any) => x.modo === 'incitado') && t.ids.some((r: Ref) => r.id === urso.id)), 'urso incitado');
+  for (const f of C.gat[0].fx) M.executar(e, f, { ...ctxFonte(0, ne.id), alvos: [[{ o: urso.id, ts: urso.ts }]] }, null);
+  ok(M.tempNoObj(e, urso, 'incitado'), 'urso incitado');
   const m = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length);
   M.evento(e, { ev: 'dano', fonte: urso.id, combate: true, q: 2, jog: 2 }); igual(e.pend.length, 1, 'urso do 1 bate no 2: dispara');
   M.avancar(e); resolveCom(e);
@@ -11571,6 +11572,92 @@ caso('606.3', "lote 77: Commodore Guff — −3: compra X e X de dano em cada op
   M.executar(e, C.atv[0].fx[0], ctxFonte(0, gu.id), null);
   const wz = e.campo.map(id => e.objs[id]).find(o => o.ficha && (M.dadoDe(e, o).sub || []).includes('Wizard'));
   ok(!!wz && M.atvDe(e, wz).some((a: any) => a.fx.some((f: any) => f.op === 'mana')), '+1: Mago 1/1 com {T}: {R}');
+});
+caso('614.9', "lote 78: Pariah — o dano que seria causado a você vai para a criatura encantada (com vínculo com a vida da fonte)", () => {
+  const e = cena({ campo: [[0, 'Pariah'], [0, 'Hill Giant'], [1, 'Vampire Nighthawk']] }); e.pend = [];
+  const pa = objN(e, 0, 'Pariah'), hg = objN(e, 0, 'Hill Giant'), vn = objN(e, 1, 'Vampire Nighthawk');
+  pa.anexo = { id: hg.id, ts: hg.ts };
+  ok((M.carta('Pariah').subst || []).every((s: any) => M.substOk(s)), 'substituição aceita');
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 2 }, ctxFonte(1, vn.id), null);
+  igual([e.jogs[0].vida - v0, hg.dano, e.jogs[1].vida - v1], [0, 2, 2], 'você não perde vida; o Hill Giant leva 2; o Nighthawk ganha 2');
+  pa.anexo = null as any;
+  M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 2 }, ctxFonte(1, vn.id), null);
+  igual(v0 - e.jogs[0].vida, 2, 'sem criatura encantada: o dano vem para você');
+});
+caso('602.5', "lote 78: Koma — virar a permanente alvo e as ativadas dela não podem ser ativadas neste turno", () => {
+  const e = cena({ campo: [[0, 'Koma, Cosmos Serpent'], [1, 'Llanowar Elves']] }); e.pend = [];
+  const C = M.carta('Koma, Cosmos Serpent'), ko = objN(e, 0, 'Koma, Cosmos Serpent'), el = objN(e, 1, 'Llanowar Elves');
+  ok(M.fxSuportado(C.atv[0].fx), 'ativada aceita');
+  ok(!M.ativBloqueada(e, el), 'antes: pode ativar');
+  const ctx = { ...ctxFonte(0, ko.id), alvos: [[{ o: el.id, ts: el.ts }]] };
+  for (const f of C.atv[0].fx[0].modos[0]) M.executar(e, f, ctx, null);   // modo 0 (escolhido na ativação)
+  igual([el.virada, M.ativBloqueada(e, el), M.ativBloqueada(e, ko)], [true, true, false], 'Elves virado e sem ativar; o Koma não');
+  e.efTemp = (e.efTemp || []).filter((t: any) => t.fim !== 'turno');
+  ok(!M.ativBloqueada(e, el), 'no fim do turno acaba');
+});
+caso('701.60', "lote 78: Nelly Borca — ataca: suspeita da criatura alvo (ameaça, não bloqueia) e incita todas as suspeitas", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Nelly Borca, Impulsive Accuser'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Nelly Borca, Impulsive Accuser'), ne = objN(e, 0, 'Nelly Borca, Impulsive Accuser');
+  const gb = objN(e, 1, 'Grizzly Bears'), hg = objN(e, 2, 'Hill Giant');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const vai = (o: Obj) => { for (const f of C.gat[0].fx) M.executar(e, f, { ...ctxFonte(0, ne.id), alvos: [[{ o: o.id, ts: o.ts }]] }, null); };
+  vai(gb);
+  const ve = (o: Obj) => [M.temKw(e, o, 'ameaca'), M.tempNoObj(e, o, 'naoPodeBloquear'), M.tempNoObj(e, o, 'incitado')];
+  igual([ve(gb), ve(hg)], [[true, true, true], [false, false, false]], 'só o urso suspeito e incitado');
+  vai(hg);
+  igual([ve(gb)[2], ve(hg)], [true, [true, true, true]], 'o gigante também; o urso continua');
+  M.mover(e, gb.id, 'mao'); M.mover(e, gb.id, 'campo');
+  igual(ve(e.objs[gb.id]), [false, false, false], 'saiu e voltou: objeto novo, não é mais suspeito');
+});
+caso('702.171c', "lote 78: The Gitrog, Ravenous Ride — só sacrifica uma criatura que a selou neste turno", () => {
+  const e = cena({ campo: [[0, 'The Gitrog, Ravenous Ride'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('The Gitrog, Ravenous Ride'), gi = objN(e, 0, 'The Gitrog, Ravenous Ride');
+  const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant'), F = C.gat[0].fx[0].f;
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  igual([M.bate(e, gb, F, ctxFonte(0, gi.id)), M.bate(e, hg, F, ctxFonte(0, gi.id))], [false, false], 'sem selar: nenhuma');
+  M.executar(e, { op: 'selar' }, { ...ctxFonte(0, gi.id), vir: [{ id: gb.id, ts: gb.ts, poder: 2 }] }, null);
+  igual([M.selada(e, gi), M.bate(e, gb, F, ctxFonte(0, gi.id)), M.bate(e, hg, F, ctxFonte(0, gi.id))], [true, true, false], 'selada pelo urso: só o urso');
+  e.turno.n++;
+  ok(!M.bate(e, gb, F, ctxFonte(0, gi.id)), 'outro turno: não vale mais');
+});
+caso('609.4b', "lote 78: Tinybones — a mágica com marcador de esconderijo exilada se conjura com mana de qualquer tipo, no seu turno", () => {
+  const e = cena({ campo: [[0, 'Tinybones, Bauble Burglar'], [0, 'Forest']] }); e.pend = [];
+  const lb = e.por(1, 'Lightning Bolt', { zona: 'exilio' }); lb.marc.stash = 1;
+  ok(M.podeJogarDe(e, 0, lb), 'pode jogar a do esconderijo');
+  ok(M.podeConjurar(e, 0, lb), 'o Forest paga o {R}');
+  const gg = e.por(1, 'Lightning Bolt', { zona: 'exilio' });
+  ok(!M.podeJogarDe(e, 0, gg), 'sem marcador: não');
+});
+caso('702.49d', "lote 78: Yuriko — ninjutsu de comandante: da zona de comando, entra atacando no lugar do não bloqueado", () => {
+  const e = cena({ cmd: ["Yuriko, the Tiger's Shadow"], campo: [[0, 'Island'], [0, 'Swamp'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const b = objN(e, 0, 'Grizzly Bears'), yu = e.jogs[0].zonas.comando[0];
+  igual(e.objs[yu].zona, 'comando', 'Yuriko no comando');
+  const k = M.atvDe(e, e.objs[yu]).findIndex(a => a._ninjutsu && a.zona === 'comando');
+  ok(k >= 0 && !M.podeAtivar(e, 0, e.objs[yu], k), 'fora do combate: não');
+  const BL = (x: Estado) => x.turno.passo === 'bloqueadores';
+  ate(e, 'atacar');
+  M.responder(e, e.perg.ops.findIndex(x => x.a === 'atacar' && x.id === b.id && x.jog === 1), BL);
+  if (e.perg && e.perg.tipo === 'atacar') M.responder(e, e.perg.ops.findIndex(x => x.a === 'pronto'), BL);
+  let g = 0; while (e.turno.passo !== 'bloqueadores' && g++ < 50) { M.avancar(e, BL); if (e.perg && e.turno.passo !== 'bloqueadores') M.responder(e, 0, BL); }
+  M.avancar(e);
+  ok(M.podeAtivar(e, 0, e.objs[yu], k), 'atacante não bloqueado: pode');
+  respE(e, o => o.a === 'ativar' && o.id === yu && o.k === k);
+  igual(b.zona, 'mao', 'o urso voltou (custo)');
+  resolveCom(e);
+  const y2 = e.objs[yu];
+  igual([y2.zona, y2.virada, M.atacando(e, y2)], ['campo', true, true], 'Yuriko atacando');
+});
+caso('707.2', "lote 78: Orvar — conjura instantânea mirando outra permanente sua: ficha cópia dela", () => {
+  const e = cena({ campo: [[0, 'Orvar, the All-Form'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Orvar, the All-Form'), gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const lanca = (alvo: Obj) => { const s = e.por(0, 'Giant Growth', { zona: 'mao' }); M.mover(e, s.id, 'pilha'); s.pil = { alvos: [[{ o: alvo.id, ts: alvo.ts }]], ctrl: 0, opc: {} } as any;
+    M.evento(e, { ev: 'conjura', id: s.id, j: 0, de: 'mao' }); };
+  lanca(hg); igual(e.pend.length, 0, 'mirando a do oponente: nada');
+  lanca(gb); igual(e.pend.length, 1, 'mirando o seu urso: dispara');
+  M.avancar(e); resolveCom(e);
+  igual(e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.n === 'Grizzly Bears').length, 1, 'ficha cópia do urso');
 });
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];

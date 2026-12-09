@@ -449,6 +449,18 @@ export interface RxFiltro {
    * valor de mana par (0 é par; Void Winnower)
    */
   vmPar?: boolean;
+  /**
+   * suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: "goad all suspected creatures")
+   */
+  suspeita?: boolean;
+  /**
+   * virada para pagar o selar desta Montaria neste turno e ainda o mesmo objeto (702.171c; The Gitrog, Ravenous Ride: "a creature that saddled it this turn")
+   */
+  selouEste?: true;
+  /**
+   * é alvo da mágica/habilidade do evento (conjura, ativa) e ainda o mesmo objeto (Orvar: "create a token that's a copy of one of those permanents")
+   */
+  miradoPeloEvento?: true;
 }
 
 export interface RxCompara {
@@ -769,6 +781,7 @@ export interface RxFx {
     | 'amassar'
     | 'popular'
     | 'incitar'
+    | 'suspeitar'
     | 'fundir'
     | 'tomarIniciativa'
     | 'aventurar'
@@ -1584,7 +1597,7 @@ export interface RxKw {
    */
   n?: number;
   /**
-   * proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
+   * ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
    */
   de?: string;
   tipo?: string;
@@ -1869,6 +1882,7 @@ export interface RxEst {
     | 'naoPodeConjurar'
     | 'deveAtacar'
     | 'incitado'
+    | 'suspeita'
     | 'naoPodeAtacar'
     | 'naoPodeBloquear'
     | 'naoPodeSerBloqueada'
@@ -2061,7 +2075,7 @@ export interface RxEst {
    */
   corMana?: 'W' | 'U' | 'B' | 'R' | 'G';
   /**
-   * ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b)
+   * ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b); podeJogar: a mana paga como se fosse de qualquer tipo para conjurar o que a permissão deixa (Tinybones: "mana of any type can be spent to cast those spells")
    */
   qualquerCor?: boolean;
   /**
@@ -2149,6 +2163,10 @@ export interface RxSubst {
      * dano: se for menor, vira esta quantidade ("deals damage equal to Ojer Axonil's power instead")
      */
     piso?: RxQtd;
+    /**
+     * dano (jog 'voce'): o dano que seria causado a você é causado à criatura encantada por esta Aura (614.9; Pariah: "All damage that would be dealt to you is dealt to enchanted creature instead")
+     */
+    redirecionar?: 'encantada';
   };
   aMenosQue?: {
     quem?: RxJogador;
