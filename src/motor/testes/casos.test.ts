@@ -11036,6 +11036,65 @@ caso('702.85a', "lote 68 (gabarito): Yidris — depois do dano de combate a um j
   igual(M.cascatas(e, b), 1, 'depois: cascata');
   b.pil.de = 'cemiterio'; igual(M.cascatas(e, b), 0, 'só da mão');
 });
+caso('707.9b', "lote 69 (gabarito): Hashaton — descartou criatura, paga {2}{U} e cria ficha virada que é cópia dela, só que 4/4 Zombie preto", () => {
+  const e = cena({ campo: [[0, "Hashaton, Scarab's Fist"], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Llanowar Elves'], [0, 'Shock']], passo: 'principal1' }); e.pend = [];
+  M.descartar(e, 0, [naMao(e, 0, 'Shock').id]); igual(e.pend.length, 0, 'mágica não dispara');
+  M.descartar(e, 0, [naMao(e, 0, 'Llanowar Elves').id]); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e);
+  for (let i = 0; i < 20 && e.perg && !e.campo.some(id => e.objs[id].ficha); i++) respE(e, o => o.a === 'sim' || o.a === 'pagar' || o.a === 'passar' || o.a === 'mana');
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha);
+  ok(!!tk, 'ficha criada'); ok(tk!.virada, 'virada');
+  igual([M.poder(e, tk!), M.resistencia(e, tk!), M.dadoDe(e, tk!).n, M.dadoDe(e, tk!).sub], [4, 4, 'Llanowar Elves', ['Zombie']], 'cópia 4/4 Zombie');
+  ok(M.atvDe(e, tk!).some(a => a.deMana), 'guarda a habilidade de mana');
+});
+caso('707.9b', "lote 69 (gabarito): Hashaton — descartou criatura, paga {2}{U} e cria ficha virada que é cópia dela, só que 4/4 Zombie preto", () => {
+  const e = cena({ campo: [[0, "Hashaton, Scarab's Fist"], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Llanowar Elves'], [0, 'Shock']], passo: 'principal1' }); e.pend = [];
+  M.descartar(e, 0, [naMao(e, 0, 'Shock').id]); igual(e.pend.length, 0, 'mágica não dispara');
+  M.descartar(e, 0, [naMao(e, 0, 'Llanowar Elves').id]); igual(e.pend.length, 1, 'gatilho');
+  M.avancar(e);
+  for (let i = 0; i < 20 && e.perg && !e.campo.some(id => e.objs[id].ficha); i++) respE(e, o => o.a === 'sim' || o.a === 'pagar' || o.a === 'passar' || o.a === 'mana');
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha);
+  ok(!!tk, 'ficha criada'); ok(tk!.virada, 'virada');
+  igual([M.poder(e, tk!), M.resistencia(e, tk!), M.dadoDe(e, tk!).n, M.dadoDe(e, tk!).sub], [4, 4, 'Llanowar Elves', ['Zombie']], 'cópia 4/4 Zombie');
+  ok(M.atvDe(e, tk!).some(a => a.deMana), 'guarda a habilidade de mana');
+});
+caso('702.52a', "lote 70 (gabarito): Hope Estheim — no fim do seu turno cada oponente moe a vida que você ganhou no turno", () => {
+  const e = cena({ campo: [[0, 'Hope Estheim']], passo: 'principal2' }); e.pend = [];
+  const cem0 = e.jogs[1].zonas.cemiterio.length;
+  M.ganharVida(e, 0, 3);
+  for (let g = 0; g < 30 && e.turno.n === 2; g++) { M.avancar(e, (x: Estado) => x.turno.n !== 2); if (e.perg) M.responder(e, Math.max(0, e.perg.ops.findIndex((o: Opcao) => o.a === 'passar'))); }
+  igual(e.jogs[1].zonas.cemiterio.length - cem0, 3, 'oponente moeu 3');
+});
+caso('702.52a', "lote 70 (gabarito): The Necrobloom — terreno entra: Planta 0/1, ou Zumbi 2/2 com 7 terrenos de nomes diferentes; terreno no cemitério tem dragar 2", () => {
+  const e = cena({ campo: [[0, 'The Necrobloom']] }); e.pend = [];
+  e.por(0, 'Forest'); M.avancar(e); resolveCom(e);
+  const fichas = () => e.campo.map(id => e.objs[id]).filter(o => o.ficha).map(o => M.dadoDe(e, o).sub[0]);
+  igual(fichas(), ['Plant'], 'Planta');
+  for (const n of ['Plains', 'Island', 'Swamp', 'Mountain', 'Wastes']) e.por(0, n);
+  e.pend = []; e.por(0, 'Command Tower'); M.avancar(e); resolveCom(e);
+  igual(fichas(), ['Plant', 'Zombie'], '7 nomes: Zumbi');
+  const t = e.por(0, 'Forest', { zona: 'cemiterio' }), s = e.por(0, 'Shock', { zona: 'cemiterio' });
+  igual([M.dragarDe(e, t), M.dragarDe(e, s)], [2, 0], 'dragar 2 só no terreno');
+});
+caso('603.10a', "lote 70 (gabarito): Quintorius — carta sai do seu cemitério: ficha Espírito 3/2 vermelha e branca", () => {
+  const e = cena({ campo: [[0, 'Quintorius, History Chaser']] });
+  const a = e.por(0, 'Shock', { zona: 'cemiterio' }), b = e.por(0, 'Forest', { zona: 'cemiterio' }); e.pend = [];
+  M.mover(e, a.id, 'exilio'); M.avancar(e); resolveCom(e);
+  const tk = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+  igual(tk.length, 1, 'uma ficha'); igual([M.poder(e, tk[0]), M.resistencia(e, tk[0]), M.dadoDe(e, tk[0]).sub], [3, 2, ['Spirit']], 'Espírito 3/2');
+  ok(b.zona === 'cemiterio', 'a outra fica');
+});
+caso('603.4', "lote 70 (gabarito): Sephiroth — 4ª drenagem no turno transforma e dá o emblema; depois o emblema drena a cada morte", () => {
+  const e = cena({ campo: [[0, 'Sephiroth, Fabled SOLDIER'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const sp = objN(e, 0, 'Sephiroth, Fabled SOLDIER'), ursos = e.campo.filter(id => e.objs[id].n === 'Grizzly Bears');
+  const PARA = (x: Estado) => !x.pend.length && !x.pilha.length;   // resolve o gatilho e para (sem andar o turno)
+  const morre = (id: number) => { M.mover(e, id, 'cemiterio'); M.avancar(e, PARA); resolveCom(e); };
+  for (let i = 0; i < 4; i++) morre(ursos[i]);
+  igual([e.jogs[0].vida, e.jogs[1].vida], [44, 36], 'drenou 4');
+  igual(sp.face, 0, 'transformou');
+  morre(ursos[4]);
+  igual([e.jogs[0].vida, e.jogs[1].vida], [45, 35], 'emblema drena (a face de trás não tem o gatilho)');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

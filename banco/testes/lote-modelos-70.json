@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-70",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "gabarito de planos (comandantes que faltam) (4 cartas)",
+ "casos": [
+  {
+   "carta": "Hope Estheim",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Quintorius, History Chaser",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "The Necrobloom",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Sephiroth, Fabled SOLDIER",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

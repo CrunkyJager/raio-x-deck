@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.246.1 — 09/12/2026 · base do gabarito de planos
+- ferramentas/ci/base.json 66/72/75 → 65/73/76: com os lotes 69+70, Sephiroth (perde o falso Aggro) e The Necrobloom (acha terrenos no cemitério) melhoram; Hope Estheim acha mill e vida, mas com vida em 1º (perde o exato). Hope vira caso da T30 (peso dos planos).
+
+## v0.246.0 — 09/12/2026 · lotes 69 e 70 do motor; trocas de terrenos
+- Lotes 69+70 (SPIRITSEER): Hashaton, Atraxa GU, Hope Estheim, Quintorius, The Necrobloom, Sephiroth (+ casos Vitest). Motor: M.dragarDe lê dragar dado por permanente a cartas do cemitério (Necrobloom).
+- Trocas de terrenos (WARLOCK, ramo warlock-terrenos): banco de 30 (run 48298020612): 30/30, média −0,08 → +0,05; só 7 decks mudam, todos dentro do erro (Hakbal −3,0 → 0,0; Bumbleflower −3,5 → −4,5). Mesa n=300 Pantlaza Cultivate→Battlefield Forge −0,67 ±1,33 (par de risco, dentro do erro).
+
+## v0.245.0 — 09/12/2026 · lista com nomes em português
+- O site pedia dados/nomes-pt.json, que nunca existiu (404 em toda visita): nome de carta em português (LigaMagic) não era reconhecido. ferramentas/nomes-pt.mjs gera o mapa pelo Scryfall (25,5 mil nomes); a análise só baixa o arquivo (1 MB) quando a lista tem carta que não reconheceu.
+
 ## v0.244.0 — 09/12/2026 · T29 (c): plano do comandante pelo banco próprio
 - src/analise/planos-banco.ts: o plano vem dos gatilhos, efeitos, estáticas, filtros e marcas (T32) do nosso banco; a regex só para comandante fora do banco ou com falta. Gabarito (109 comandantes): exato 48→66, previsto 52→72, achou 53→75, sem plano 32→23, falsos 47→35 (base.json 66/72/75). Banco de 30 (n=200, run 48292239282 × 48285609631): 30/30, média −0,08 → +0,22. Piora a ver: Nekusar +0,5 → −4,0 (só punir mão). BONESINGER.
 

@@ -497,9 +497,14 @@ function trocasDeTerrenos(m: Montagem) {
   if (!faixa || m.conta.lands >= faixa.lo) return;
   const quantas = Math.min(3, Math.ceil(faixa.lo - faixa.have));
   const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
+  // terreno é genérico: carta guardada não sai por ele, a não ser que cada função guardada dela (ramp, compra) esteja acima
+  // do máximo da faixa: aí o deck tem dessa função de sobra e falta terreno (peça do plano continua guardada)
+  const sobraTudo = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return !k.includes('plano') && k.every(f => { const r = m.faixaDe(f); return !!r && m.conta[f] > r.hi; }); };
+  const guardada = (c: Carta) => !podeSairPor(analise, c, null) && !sobraTudo(c);
   for (let i = 0; i < quantas; i++) {
-    const guardada = (c: Carta) => !podeSairPor(analise, c, null);   // terreno é genérico: carta guardada não sai por ele
     const corte = m.proximoCorte(guardada); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
-    m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
+    const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
+    if (!aceita) break;
+    m.descontarSaida(corte.c); m.conta.lands++;   // a próxima volta vê a função e os terrenos já com esta troca
   }
 }

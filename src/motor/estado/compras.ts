@@ -46,8 +46,16 @@ const compraEmVez = (e: Estado, j: number) => indice(e).sb.some(id => {
 // ([comprar, dragar X…]). M.planoDragar pergunta TODAS antes de mexer no estado (regra do processo, pilha.ts): simula o
 // grimório e o cemitério (a carta com dragar moída agora pode dragar na compra seguinte). Sem ask (mulligan, presente,
 // masmorra): compra normal. Na execução a escolha é conferida de novo (moeu menos/outra zona: compra).
-M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'dragar' && Number.isInteger(x.n) && x.n > 0);
-  return k ? k.n : 0; };
+const ehDragar = (x: PalavraChave) => x.k === 'dragar' && Number.isInteger(x.n) && x.n > 0;
+// dragar dado a cartas do cemitério por permanente (est continuo afeta {zona:'cemiterio'}; The Necrobloom: "Land cards in
+// your graveyard have dredge 2"): as camadas não olham o cemitério, então lê aqui
+const dragarDado = (e: Estado, o: Obj) => {
+  for (const id of e.campo) { const p = e.objs[id];
+    for (const s of M.dadoDe(e, p).est || []) if (s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'cemiterio') {
+      const k = (s.kw || []).find(ehDragar); if (k && M.bate(e, o, s.afeta, { voce: p.ctrl, este: p.id })) return k.n; } }
+  return 0; };
+M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(ehDragar);
+  return k ? k.n : o.zona === 'cemiterio' ? dragarDado(e, o) : 0; };
 M.temDragar = (e: Estado, j: number) => e.jogs[j].zonas.cemiterio.some(id => M.dragarDe(e, e.objs[id]) > 0);
 M.planoDragar = (e: Estado, j: number, brutas: number, ask: Perguntar) => {
   if (!ask || !brutas || e.turno.passo === 'mulligan' || !M.temDragar(e, j)) return null;
