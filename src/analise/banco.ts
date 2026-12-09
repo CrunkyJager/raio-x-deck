@@ -21,6 +21,8 @@ export interface Perfil {
   falta: boolean;
   /** ramp: pedra, dork, terreno, tesouro, ritual, condicional, reduz (redutor de custo), altar */
   ramp: string | null;
+  /** redutor de custo das suas mágicas, lido do `est` (reduzCusto com filtro, ou custoAlternativo de graça): quanto tira, de quais, e se é de graça */
+  reduz: { qtd: number; afeta: RxFiltro; gratis: boolean } | null;
   draw: { n: number; loot: boolean; todos: boolean; rec: boolean; fase: boolean; atv: boolean; atvMana: number; atvPede: boolean; topo: boolean };
   removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number };
   wipe: { lado: boolean; dano: number; sobrecarga: boolean; naoSub: string[] };
@@ -119,7 +121,7 @@ const LAND = (f: F | undefined) => !!f && ((f.tipo || []).includes('Land') || (f
 function novo(c: CartaB): Perfil {
   return {
     f: new Set(), rep: new Set(), falta: !!(c.falta && c.falta.length),
-    inst: c.tipos.includes('Instant') || (c.kw || []).some(k => k.k === 'lampejo'), ramp: null,
+    inst: c.tipos.includes('Instant') || (c.kw || []).some(k => k.k === 'lampejo'), ramp: null, reduz: null,
     draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false },
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
@@ -392,6 +394,13 @@ function perfilDe(c: CartaB): Perfil {
   };
   um(c);
   for (const fc of c.faces || []) um(fc as any);
+  // redutor das suas mágicas (Dragonspeaker Shaman: Dragões custam {2} a menos) e custo alternativo de graça por tipo
+  // (Dracogenesis: Dragões sem pagar o custo): o efRamp mede quanto rende pelo que o filtro pega no deck
+  for (const cc of [c, ...(c.faces || [])] as any[]) for (const s of cc.est || []) {
+    const af = s.afeta; if (!af || typeof af !== 'object' || s.deHabil || s.aoMirar || s.se || (af.ctrl && af.ctrl !== 'voce') || (af.dono && af.dono !== 'voce')) continue;
+    if (s.modo === 'reduzCusto' && (s.quem == null || s.quem === 'voce')) { const q = typeof s.qtd === 'number' ? s.qtd : 1; if (!P.reduz || (!P.reduz.gratis && q > P.reduz.qtd)) P.reduz = { qtd: q, afeta: af, gratis: false }; }
+    if (s.modo === 'custoAlternativo' && s.gratis && !s.pagar) { P.reduz = { qtd: 0, afeta: af, gratis: true }; poeRamp(P, 'reduz'); }
+  }
   // sobrecarga: o mesmo efeito em todas (Cyclonic Rift); o banco escreve a versão de um alvo e marca a palavra-chave
   if (P.wipe.sobrecarga && P.f.has('removal')) { P.f.add('wipe'); const a = (c.alvos || [])[0]; if (a && typeof a.f === 'object' && a.f.ctrl === 'oponente') P.wipe.lado = true; }
   if (P.f.has('wipe')) P.f.delete('removal');   // como no rolesOf de antes: limpa-mesa não conta também como pontual

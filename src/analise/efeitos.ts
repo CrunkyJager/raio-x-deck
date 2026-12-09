@@ -409,12 +409,37 @@ function fracReduz(A: Analise, o: string) {
   return /chosen type/i.test(o) ? perfilDeck(A).tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
 }
 /** redutor que barateia 40%+ do deck: é motor do tema (Etherium Sculptor num deck de artefatos), não ramp que sobra */
-export const motorReduz = (A: Analise, c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); if (!p || p.falta || p.ramp !== 'reduz') return false; const o = semLembrete(c); return /cost \{1\} less/i.test(o) && fracReduz(A, o) >= 0.4; };
+export const motorReduz = (A: Analise, c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); if (!p || p.falta || p.ramp !== 'reduz') return false; if (p.reduz) return fracBanco(A, p.reduz.afeta) >= 0.4; const o = semLembrete(c); return /cost \{1\} less/i.test(o) && fracReduz(A, o) >= 0.4; };
+/** as não-terreno do deck que o filtro do banco pega (tipo, subtipo, "nao"; "Card" = qualquer) */
+function pegaBanco(A: Analise, af: any) {
+  const lista = (v: any) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  const sub = lista(af.sub), tipo = lista(af.tipo).filter((t: string) => t !== 'Card'), nao = lista(af.nao), cor = lista(af.cor);
+  // cor da mágica = a do custo de mana (Nightscape Familiar: azuis e vermelhas; o resto do deck não barateia)
+  const temCor = (x: Carta) => { const m = (x.m || '').split(' // ')[0]; return cor.some((k: string) => new RegExp('\\{[^}]*' + k + '[^}]*\\}').test(m)); };
+  return A.cards.filter(x => !isLand(x)).filter(x => { const t = x.t.split(' // ')[0]; return (!tipo.length || tipo.some((k: string) => t.includes(k))) && (!sub.length || sub.some((k: string) => t.includes(k))) && !nao.some((k: string) => t.includes(k)) && (!cor.length || temCor(x)); });
+}
+/** que parte das não-terreno do deck o filtro pega (subtipo escolhido = a tribo) */
+function fracBanco(A: Analise, af: any) {
+  if ((Array.isArray(af.sub) ? af.sub : [af.sub]).includes('escolhido')) return perfilDeck(A).tri;
+  return pegaBanco(A, af).length / (A.cards.filter(x => !isLand(x)).length || 1);
+}
+/** mana média que o custo alternativo de graça poupa: o valor de mana médio das que o filtro pega (até 4) */
+function poupaGratis(A: Analise, af: any) { const pega = pegaBanco(A, af); return pega.length ? Math.min(4, pega.reduce((s, x) => s + (x.v || 0), 0) / pega.length) : 0; }
 /** ramp: quanta mana pesada rende até o T6 (reduz custo, mana restrita, passa de dono, comandante um turno antes) */
 function efRamp(L: Leitura): [number, string] {
   const { A, c, o } = L;
   const v: Dic<number> = {}, tr = tipoRamp(c), cr = custoRamp(c), w: string[] = [];
-  if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const tipo = /chosen type/i.test(o), d = fracReduz(A, o);
+  const pr = !tr && !est.semBanco ? perfilBanco(c.name) : null, rz = pr && !pr.falta ? pr.reduz : null;
+  if (rz) {
+    // pelo banco: quanto tira por mágica (custo alternativo de graça = a mana média das que ele pega) × que parte do deck ele pega;
+    // redutor caro chega tarde (Dracogenesis custa 8: rende pouco até o T6)
+    const d = fracBanco(A, rz.afeta), q = rz.gratis ? poupaGratis(A, rz.afeta) : rz.qtd, tarde = c.v >= 4 ? Math.max(0.25, (7 - c.v) / 4) : 1;
+    const sub = (Array.isArray(rz.afeta.sub) ? rz.afeta.sub : rz.afeta.sub ? [rz.afeta.sub] : []).map((x: string) => x === 'escolhido' ? (A.tribe ? A.tribe[0] : 'um tipo escolhido') : x), quais = sub.length ? sub.join('/') + ' (' + Math.round(100 * d) + '% do deck)' : Math.round(100 * d) + '% do deck';
+    v.ramp = (0.2 + 0.8 * d * Math.min(3, q)) * tarde;
+    w.push(rz.gratis ? `conjura de graça ${quais}, que custam ${fmtD(q)} em média` : `reduz em ${q} o custo de ${quais}`);
+    if (tarde < 1) w.push(`custa ${c.v}: chega tarde (×${fmtD(tarde)})`);
+  }
+  else if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const tipo = /chosen type/i.test(o), d = fracReduz(A, o);
     v.ramp = 0.2 + 0.8 * d; w.push(`reduz em 1 o custo de ${tipo ? (A.tribe ? A.tribe![0] + ' (' + Math.round(100 * d) + '% do deck)' : 'um tipo escolhido, e o deck não é de tribo') : Math.round(100 * d) + '% do deck'}`); }
   else if (!tr) { v.ramp = 0.1; w.push('não dá mana de verdade (a etiqueta de ramp engana)'); }
   else {

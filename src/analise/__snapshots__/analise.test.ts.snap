@@ -65,8 +65,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Garruk's Uprising",
-    "Decimate → Pashalik Mons",
+    "Decimate → Garruk's Uprising",
+    "Gruul Turf → Pashalik Mons",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Chimil, the Inner Sun → Enchantress's Presence",
-    "Goblin Anarchomancer → Bitter Work",
-    "Deflecting Swat → Verduran Enchantress",
+    "Deflecting Swat → Bitter Work",
+    "Collective Resistance → Verduran Enchantress",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
     "Austere Command → Pain for All",
-    "Cloud's Limit Break → Herald of War",
+    "Cloud's Limit Break → Sword of Fire and Ice",
   ],
 }
 `;
@@ -228,8 +228,8 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "total": 100,
   "trocas": [
     "Land Tax → Kozilek's Command",
-    "Lightning Greaves → Gideon's Memorial",
-    "Swiftfoot Boots → Staff of the Storyteller",
+    "Lightning Greaves → Staff of the Storyteller",
+    "Swiftfoot Boots → Gideon's Memorial",
   ],
 }
 `;
@@ -263,7 +263,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → The Earth Crystal",
+    "Wave Goodbye → Urza's Incubator",
     "Aetherize → Herald's Horn",
     "Counterspell → Broken Bond",
   ],
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Herald of War",
-    "Archfiend of Depravity → Chandra, Torch of Defiance",
-    "Deflecting Swat → Memnarch, the Warden",
+    "Lightning Greaves → Chandra, Torch of Defiance",
+    "Archfiend of Depravity → Memnarch, the Warden",
+    "Deflecting Swat → Caustic Bronco",
   ],
 }
 `;
@@ -444,8 +444,8 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Bontu's Monument",
-    "Reassembling Skeleton → The Sackville-Bagginses",
+    "Reanimate → The Sackville-Bagginses",
+    "Indebted Spirit → Grave Venerations",
   ],
 }
 `;
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Invasion of Karsus // Refraction Elemental",
-    "Flusterstorm → Illuminate",
-    "Underworld Breach → Nezahal, Primal Tide",
+    "Tandem Lookout → Archmage of Runes",
+    "Flusterstorm → Glamdring, Foe-hammer // Gleam of Death",
+    "Underworld Breach → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;
