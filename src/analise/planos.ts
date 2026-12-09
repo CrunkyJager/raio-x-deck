@@ -4,7 +4,8 @@
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
-import { perfilBanco, marcasBanco, type Perfil } from './banco';
+import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
+import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente } from './planos-banco';
 import { est } from './estado';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
@@ -63,7 +64,10 @@ export interface Plano {
   edh: string | null;
   /** 'plano' = como o deck ganha; 'tema' = de que peças é feito (planos.md); a tribo ainda está aqui até a parte 2 */
   tipo: 'plano' | 'tema';
-  /** T28: o palpite pelo comandante (texto e banco dele). Só o comandante: o próprio deck nunca prova o plano */
+  /** T29 (c): o palpite pelo banco próprio do comandante (gatilhos, efeitos, filtros, marcas da T32). Vale para o comandante
+   *  que o banco conhece por inteiro; o que está fora do banco (ou com falta) passa pelo peloComandante (regex de reserva) */
+  peloBanco?(b: ComandanteBanco, ctx: ContextoPlano): boolean | string | null;
+  /** T28: o palpite pelo comandante (texto dele). Com peloBanco, é só a reserva para o comandante sem dado. Só o comandante: o próprio deck nunca prova o plano */
   peloComandante(ctx: ContextoPlano): boolean | string | null;
   /** o que as cartas do deck sugerem. NÃO liga o plano (T28): só aparece no quadro como pista para a pessoa escrever a ideia */
   pelasCartas(ctx: ContextoPlano): boolean | string | null;
@@ -85,6 +89,8 @@ const GOAD_RX = /\bgoad|attacks? each combat if able|can't block|Creatures your 
 /** T32: marcas da carta pelo banco próprio; null = carta sem dado (ou com falta, ou banco desligado): vale a regex de reserva */
 const marcasDe = (c: Carta) => est.semBanco ? null : marcasBanco(c.name);
 const ehGoad = (c: Carta) => { const marcas = marcasDe(c); return marcas ? marcas.goad : GOAD_RX.test((c.o || '').split('\n//\n')[0]); };
+/** gatilho que já é de outro plano: ganhar vida (vida), conjurar (mágicas), descartar/comprar do oponente (punir mão) */
+const EVS_NAO_DRENO = new Set(['ganhaVida', 'conjura', 'compra', 'descarta']);
 const VOLTRON_RX = /Aura|Equipment|attached|equipped|enchanted creature/i;
 
 /** na ordem em que são detectados e em que o "quer" aparece no quadro */
@@ -93,6 +99,7 @@ export const PLANOS: Plano[] = [
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics', 'forçar ataque', 'fazer os outros se atacarem'], edh: 'goad', tipo: 'plano',
     // T27 parte 2 (planos.md #29): também liga com >= 6 cartas de goad no deck (antes só pelo comandante)
     // T32: carta do banco → marca goad; fora do banco (ou com falta) → regex de reserva no texto
+    peloBanco: b => b.perfil.marcas.goad,
     peloComandante: ({ A, o }) => A.cmds.length ? A.cmds.some(c => ehGoad(c)) : GOAD_RX.test(o),
     pelasCartas: ({ A }) => A.cmds.some(c => ehGoad(c)) || A.uniq.filter(c => !A.cmds.includes(c) && ehGoad(c)).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
@@ -107,6 +114,7 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'ataque', n: 'Aggro', sinonimos: ['ataque', 'aggro', 'combate', 'atacar', 'agressivo', 'bater'], edh: 'aggro', tipo: 'plano',
+    peloBanco: b => gatilhos(b).some(g => ehCombate(g) && !soEste(g)) || estaticas(b).some(e => (e.modo === 'dobraGatilho' && (e.evs || []).some((ev: string) => EVS_COMBATE.has(ev))) || (e.modo === 'continuo' && e.afeta !== 'este' && ehSeu(e.afeta) && !e.afeta.este && (e.kw || []).some((k: any) => k.k === 'pressa' || k.k === 'golpeDuplo'))) || b.objs.some(o => o.o === 'atacantes' && o.de !== 'oponentes'),
     peloComandante: ({ o }) => ATAQUE_RX.test(o) || /creature attacking causes/i.test(o),
     pelasCartas: ({ o }) => ATAQUE_RX.test(o),
     quer: () => ['ímpeto (atacar no turno em que entra)'],
@@ -127,6 +135,7 @@ export const PLANOS: Plano[] = [
     // 'tokens' lida do banco próprio; regex só para carta sem dado) ou tribo grande (>= 25 criaturas do tipo, custo médio <= 3,5).
     k: 'largo', n: 'Ir largo (go-wide)', sinonimos: ['ir largo', 'go-wide', 'go wide', 'fichas', 'tokens', 'mesa larga', 'muitas criaturas', 'ficha'], edh: 'tokens', tipo: 'plano',
     // o comandante escala com fichas ou com o número de criaturas (Krenko, Baylen, Teysa); só fazer uma ficha não basta (Stangg, Urza)
+    peloBanco: b => contaMesa(b) || temOp(b, 'popular') || efeitos(b).some(e => e.op === 'modificar' && e.em && e.em.todos && ehTipo(e.em.todos, 'Creature') && e.em.todos.ctrl === 'voce' && typeof e.p === 'number' && e.p > 0) || estaticas(b).some(e => e.modo === 'continuo' && e.afeta !== 'este' && ehSeu(e.afeta) && ehTipo(e.afeta, 'Creature') && typeof e.p === 'number' && e.p > 0) || b.objs.some(o => o.ev === 'ficha' && o.muda && (o.muda.maisFicha || o.muda.mult)),
     peloComandante: ({ o }) => LARGO_CMD_RX.test(o) || (HINO.test(o) && !/Whenever/i.test(o)),
     pelasCartas: ({ A }) => {
       if (A.uniq.filter(c => !isLand(c) && rolesOf(c).has('tokens')).length >= 15) return true;
@@ -149,6 +158,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #4): poucas criaturas enormes com atropelar. Sinal: >= 12 criaturas no deck (fora o
     // comandante) com custo médio >= 4 e força média >= 4 (força '*' não conta). Ir largo tem prioridade (fichas).
     k: 'grande', n: 'Criaturas grandes (stompy)', sinonimos: ['criaturas grandes', 'stompy', 'big creatures', 'criaturas enormes', 'bichos grandes'], edh: null, tipo: 'plano',
+    peloBanco: b => filtros(b).some(poderAlto) || b.objs.some(o => o.o === 'poder' && o.junta === 'soma') || (Number(b.carta.pt?.[0] ?? 0) >= 6 && (b.carta.kw || []).some(k => k.k === 'atropelar')),
     peloComandante: ({ A, o }) => /power (4|5|6) or greater|greatest power|total power/i.test(o) || A.cmds.some(c => parseInt(String(c.p || ''), 10) >= 6 && /Trample/.test(c.o || '')),
     pelasCartas: ({ A, ativos }) => {
       if (ativos.has('largo')) return false;
@@ -172,6 +182,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #5): 10 marcadores de veneno. Sinal: o comandante tem infect/toxic/veneno, ou >= 8 cartas
     // com infect/toxic/poison (proliferar sozinho não basta: Superamigos e +1/+1 também proliferam).
     k: 'veneno', n: 'Veneno (infect/toxic)', sinonimos: ['veneno', 'infect', 'toxic', 'poison'], edh: null, tipo: 'plano',
+    peloBanco: b => temKw(b, 'infectar', 'toxico') || temOp(b, 'proliferar') || efeitos(b).some(e => e.op === 'marcador' && e.tipoMarc === 'poison'),
     peloComandante: ({ o }) => VENENO_RX.test(o),
     pelasCartas: ({ A, o }) => VENENO_RX.test(o) || A.uniq.filter(c => VENENO_RX.test(c.o || '')).length >= 8,
     quer: () => ['criaturas com infect ou toxic, de preferência com evasão', 'proliferar (cada um põe mais veneno em todos de uma vez)', 'bônus de força barato para a criatura com infect'],
@@ -185,6 +196,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
     k: 'combates', n: 'Combate extra', sinonimos: ['combate extra', 'extra combat', 'combates extras', 'fases de combate'], edh: null, tipo: 'plano',
+    peloBanco: b => efeitos(b).some(e => e.op === 'faseExtra' && e.fase === 'combate'),
     peloComandante: ({ o }) => COMBATE_RX.test(o),
     pelasCartas: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
     quer: () => ['cartas de combate extra', 'desvirar as criaturas (para atacar de novo)', 'ímpeto'],
@@ -200,6 +212,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #7): devolver as coisas deles e bater com criatura barata/evasiva. Sinal: ninjutsu no
     // comandante ou em >= 5 cartas; ou comandante evasivo de até 3 manas com >= 8 devoluções (bounce) no deck.
     k: 'tempo', n: 'Tempo / devolver', sinonimos: ['tempo', 'devolver', 'bounce', 'ninjutsu', 'ninjas', 'ninja'], edh: null, tipo: 'plano',
+    peloBanco: b => temKw(b, 'ninjutsu') || filtros(b).some(f => (f.sub || []).includes('Ninja')) || efeitos(b).some(e => e.op === 'mover' && e.de === 'campo' && e.para === 'mao' && e.em !== 'este'),
     peloComandante: ({ o }) => /Ninjutsu|\bNinjas?\b/.test(o) || (BOUNCE_RX.test(o) && EVASAO_RX.test(o)),
     pelasCartas: ({ A, o, mv }) => {
       if (/Ninjutsu/i.test(o) || A.uniq.filter(c => /Ninjutsu/i.test(c.o || '')).length >= 5) return true;
@@ -219,6 +232,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #8): pôr coisa enorme em jogo sem pagar. Sinal: o comandante põe da mão no campo
     // (Kaalia, Ilharg; cascata no comandante não conta: The First Sliver é ir largo) ou >= 4 peças de trapaça (Sneak Attack, Elvish Piper, Quicksilver Amulet, cascata/descobrir).
     k: 'trapaca', n: 'Trapaça de custo (cheat)', sinonimos: ['trapaça', 'cheat', 'trapaca', 'por em jogo sem pagar'], edh: null, tipo: 'plano',
+    peloBanco: b => temOp(b, 'descobrir') || efeitos(b, true).some(e => ((e.op === 'mover' && e.de === 'mao') || e.op === 'cavar') && e.para === 'campo' && !ehTipo(e.f, 'Land')),
     peloComandante: ({ o }) => TRAPACA_RX.test(o.replace(/\bCascade\b|\bDiscover \d/gi, '')),
     pelasCartas: ({ A, o }) => TRAPACA_RX.test(o.replace(/\bCascade\b|\bDiscover \d/gi, '')) || A.uniq.filter(c => !A.cmds.includes(c) && TRAPACA_RX.test(c.o || '')).length >= 4,
     quer: () => ['peças que põem a criatura da mão no campo sem pagar (Sneak Attack, Elvish Piper)', 'alvos enormes (7+ manas) que valem a trapaça', 'proteção para a peça de trapaça'],
@@ -234,6 +248,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #9): sacrificar e drenar 1 de cada vez. Sinal: o comandante tem gatilho de morte ou é
     // saída de sacrifício; ou o deck tem >= 5 saídas de sacrifício e >= 5 gatilhos de morte que drenam/compram.
     k: 'aristo', n: 'Aristocratas', sinonimos: ['aristocratas', 'aristocrats', 'sacrifício', 'sacrificar', 'aristocrata'], edh: 'aristocrats', tipo: 'plano',
+    peloBanco: b => gatilhos(b).some(g => (g.ev === 'morre' || g.ev === 'sacrificado') && !soEste(g) && !ehTipo(g.quem, 'Land')) || custoSacrifica(b).some(f => ehTipo(f, 'Creature') || ((f.sub || []).length && !ehTipo(f, 'Land', 'Artifact'))) || estaticas(b).some(e => e.modo === 'dobraGatilho' && (e.evs || []).includes('morre')) || b.objs.some(o => o.o === 'sacrificadas' || o.o === 'morreram'),
     peloComandante: ({ o }) => MORTE_RX.test(o) || SAIDA_RX.test(o) || /creature dying causes/i.test(o),
     pelasCartas: ({ A, o }) => {
       if (MORTE_RX.test(o) || SAIDA_RX.test(o)) return true;
@@ -253,6 +268,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #10): tirar vida de todos sem combate. Sinal: o comandante drena/causa dano a cada
     // oponente fora do combate e o deck tem >= 4 gatilhos disso, ou >= 8 cartas que fazem isso em gatilho (Whenever/At the beginning).
     k: 'dreno', n: 'Dreno / group slug', sinonimos: ['dreno', 'drain', 'group slug', 'burn', 'drenar', 'tirar vida'], edh: 'group-slug', tipo: 'plano',
+    peloBanco: (b, { ativos }) => !ativos.has('aristo') && (gatilhos(b).some(g => !EVS_NAO_DRENO.has(g.ev) && !ehCombate(g) && !(g.ev === 'entra' && soEste(g)) && !ehTipo(g.quem, 'Land') && fxDe(g).some(feriOponentes)) || (b.carta.atv || []).some((a: any) => fxDe(a).some(feriOponentes)) || gatilhos(b).some(g => g.ev === 'perdeVida' && (g.jog === 'oponente' || g.jog === 'cadaOponente'))),
     peloComandante: ({ o, ativos }) => !ativos.has('aristo') && DRENO_RX.test(o) && !/combat damage/i.test(o) && !MAGICA_RX.test(o) && !LANDFALL_RX.test(o),
     pelasCartas: ({ A, o, ativos }) => {
       if (ativos.has('aristo')) return false;   // aristocratas já pesa o dreno pela morte
@@ -271,6 +287,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
     // life", ou >= 2 pagamentos (Sanguine Bond, Exquisite Blood) e >= 8 fontes de ganho de vida repetido.
     k: 'vida', n: 'Ganho de vida que vira dano', sinonimos: ['ganho de vida', 'lifegain', 'vida', 'ganhar vida', 'life gain'], edh: 'lifegain', tipo: 'plano',
+    peloBanco: b => gatilhos(b).some(g => g.ev === 'ganhaVida' && (g.jog === 'voce' || !g.jog)) || b.objs.some(o => o.o === 'vidaGanha'),
     peloComandante: ({ o }) => VIDA_PAGA_RX.test(o),
     pelasCartas: ({ A, o }) => {
       if (VIDA_PAGA_RX.test(o)) return true;
@@ -287,6 +304,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #12): cada terreno gera valor/dano/fichas. Sinal: landfall no comandante, ou >= 8 cartas.
     k: 'landfall', n: 'Landfall', sinonimos: ['landfall', 'terrenos'], edh: 'landfall', tipo: 'plano',
+    peloBanco: b => gatilhos(b).some(g => (g.ev === 'entra' && ehTipo(g.quem, 'Land') && g.quem.ctrl === 'voce') || (g.ev === 'jogaTerreno' && g.jog !== 'oponente') || (g.ev === 'sacrificado' && ehTipo(g.quem, 'Land') && ehSeu(g.quem))) || estaticas(b).some(e => e.modo === 'terraExtra'),
     peloComandante: ({ o }) => LANDFALL_RX.test(o),
     pelasCartas: ({ A, o }) => LANDFALL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && LANDFALL_RX.test(c.o || '')).length >= 8,
     quer: () => ['jogar terreno extra por turno', 'buscar terreno direto para o campo (fetch, ramp de terreno)', 'cartas com landfall que dão valor, dano ou fichas'],
@@ -301,6 +319,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #13): reusar terrenos do cemitério. Sinal: comandante joga/devolve terreno do cemitério,
     // ou >= 3 peças disso no deck (Crucible of Worlds, Ramunap Excavator, Conduit of Worlds…).
     k: 'terrcemit', n: 'Terrenos do cemitério', sinonimos: ['terrenos do cemitério', 'lands', 'lands matter'], edh: 'lands', tipo: 'plano',
+    peloBanco: b => filtros(b).some(f => ehTipo(f, 'Land') && f.zona === 'cemiterio') || gatilhos(b).some(g => g.ev === 'vaiCemiterio' && ehTipo(g.quem, 'Land') && ehSeu(g.quem)),
     peloComandante: ({ o }) => TERRCEMIT_RX.test(o),
     pelasCartas: ({ A, o }) => TERRCEMIT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TERRCEMIT_RX.test(c.o || '')).length >= 3,
     quer: () => ['jogar terreno do cemitério (Crucible, Ramunap)', 'sacrificar terreno com valor (fetch, terreno que se sacrifica)', 'terreno extra por turno'],
@@ -314,6 +333,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #14): repetir "quando entra". Sinal: o comandante faz blink (exila e devolve) ou dobra
     // gatilho de entrar, ou >= 8 cartas de blink no deck.
     k: 'blink', n: 'Blink / ETB', sinonimos: ['blink', 'flicker', 'etb', 'piscar', 'exilar e devolver'], edh: 'blink', tipo: 'plano',
+    peloBanco: b => b.perfil.f.has('blink') || estaticas(b).some(e => e.modo === 'dobraGatilho' && (e.evs || []).includes('entra')),
     peloComandante: ({ o }) => BLINK_RX.test(o),
     pelasCartas: ({ A, o }) => BLINK_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && BLINK_RX.test(c.o || '')).length >= 8,
     quer: () => ['blink barato (exilar e devolver na hora)', 'criaturas com gatilho forte ao entrar', 'dobrar gatilho de entrar (Panharmonicon)'],
@@ -327,6 +347,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #15): comprar/gerar a cada encantamento ou artefato. Sinal: o comandante é motor por
     // tipo (Constellation, "Whenever you cast an enchantment/artifact spell"), ou >= 6 motores no deck.
     k: 'enchant', n: 'Enchantress / artefatos', sinonimos: ['enchantress', 'encantamentos', 'artefatos', 'encantamento', 'artefato'], edh: 'enchantress', tipo: 'plano',
+    peloBanco: b => temKw(b, 'afinidade', 'improvisar') || filtrosForaDoCemit(b).some(f => ehTipo(f, 'Artifact', 'Enchantment') && ehSeu(f)) || custoSacrifica(b).some(f => ehTipo(f, 'Artifact', 'Enchantment')) || efeitos(b).some(e => e.op === 'buscar' && ehTipo(e.f, 'Artifact', 'Enchantment')),
     peloComandante: ({ o }) => MOTOR_TIPO_RX.test(o),
     pelasCartas: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
     quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
@@ -340,6 +361,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #16): gatilhos de instantânea/feitiço. Sinal: o comandante tem gatilho de mágica
     // (magecraft, prowess, "Whenever you cast an instant or sorcery") e o deck tem >= 20 instantâneas/feitiços; ou >= 28.
     k: 'spells', n: 'Spellslinger', sinonimos: ['spellslinger', 'mágicas', 'spells', 'instantaneas e feiticos', 'instantaneas', 'feiticos', 'magica'], edh: 'spellslinger', tipo: 'plano',
+    peloBanco: b => temKw(b, 'proeza') || gatilhos(b).some(g => g.ev === 'conjura' && g.jog !== 'oponente' && g.quem && (ehTipo(g.quem, 'Instant', 'Sorcery') || (g.quem.nao || []).includes('Creature'))) || estaticas(b).some(e => e.modo === 'reduzCusto' && e.afeta && ehTipo(e.afeta, 'Instant', 'Sorcery')),
     peloComandante: ({ o }) => MAGICA_RX.test(o),
     pelasCartas: ({ A, o }) => {
       const n = A.uniq.filter(c => /Instant|Sorcery/.test(c.t.split(' // ')[0])).length;
@@ -358,6 +380,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #17): um turno com muitas mágicas. Sinal: o comandante conta mágicas do turno/tem Storm,
     // ou o deck tem >= 2 cartas de Storm/"spells cast this turn" e >= 4 rituais.
     k: 'storm', n: 'Storm / turno explosivo', sinonimos: ['storm', 'turno explosivo'], edh: 'storm', tipo: 'plano',
+    peloBanco: b => temKw(b, 'tempestade') || temOp(b, 'copiarMagica') || b.objs.some(o => o.o === 'magias' && o.de === 'turno' && o.quem !== 'oponentes'),
     peloComandante: ({ o }) => STORM_RX.test(o),
     pelasCartas: ({ A, o }) => {
       const nS = A.uniq.filter(c => STORM_RX.test(c.o || '')).length;
@@ -376,6 +399,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #18): encadear turnos extras. Sinal: o comandante dá turno extra ou o deck tem >= 4.
     k: 'turnos', n: 'Turnos extras', sinonimos: ['turnos extras', 'extra turns'], edh: 'extra turns', tipo: 'plano',
+    peloBanco: b => temOp(b, 'turnoExtra'),
     peloComandante: ({ o }) => TURNO_RX.test(o),
     pelasCartas: ({ A, o }) => TURNO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TURNO_RX.test(c.o || '')).length >= 4,
     quer: () => ['turnos extras', 'recursão de mágica', 'cópia de mágica'],
@@ -390,6 +414,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #19): rampar muito e ganhar com uma mágica X enorme. Sinal: o comandante dobra mana/
     // barateia X ou o deck tem >= 4 mágicas X de dano/dreno.
     k: 'fireball', n: 'Fireball / mágica X', sinonimos: ['fireball', 'mágica x', 'x spells'], edh: 'x spells', tipo: 'plano',
+    peloBanco: b => b.objs.some(o => o.comX === true),
     peloComandante: ({ o }) => DOBRA_RX.test(o) || /\{X\}[^.]*cost|X is (twice|doubled)/i.test(o),
     pelasCartas: ({ A, o }) => {
       const nX = A.uniq.filter(c => !A.cmds.includes(c) && XDANO_RX.test(c.o || '') && /\{X\}/.test(c.m || '')).length;
@@ -407,6 +432,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #20): pôr coisa grande no cemitério e trazer de volta. Sinal: o comandante reanima,
     // ou o deck tem >= 6 reanimações e >= 4 enchedores (descarte/moer próprio).
     k: 'reanimar', n: 'Reanimador', sinonimos: ['reanimador', 'reanimator', 'reanimar', 'reanimacao'], edh: 'reanimator', tipo: 'plano',
+    peloBanco: b => b.objs.some(o => Array.isArray(o.fx) && fxDe(o).some(e => e.op === 'mover' && e.de === 'cemiterio' && e.para === 'campo' && ((ehTipo(e.f, 'Creature') && !ehDoOponente(e.f)) || (o.alvos || []).some((a: any) => ehTipo(a.f, 'Creature') && a.f.zona === 'cemiterio' && !ehDoOponente(a.f))))) || estaticas(b).some(e => e.modo === 'podeJogar' && ehTipo(e.afeta, 'Creature') && e.afeta.zona === 'cemiterio'),
     peloComandante: ({ o }) => REANIMA_RX.test(o),
     pelasCartas: ({ A, o }) => {
       const nR = A.uniq.filter(c => !A.cmds.includes(c) && REANIMA_RX.test(c.o || '')).length;
@@ -425,6 +451,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #21): jogar a partir do cemitério. Sinal: o comandante lê o cemitério/joga de lá,
     // ou o deck tem >= 8 cartas de flashback/escape/dredge/jogar do cemitério e >= 4 enchedores.
     k: 'cemit', n: 'Valor do cemitério', sinonimos: ['self-mill', 'cemitério', 'graveyard', 'jogar do cemiterio'], edh: 'self-mill', tipo: 'plano',
+    peloBanco: b => efeitos(b).some(e => e.op === 'moer' && (e.quem === 'voce' || e.quem == null)) || estaticas(b).some(e => e.modo === 'podeJogar' && e.de === 'cemiterio') || gatilhos(b).some(g => g.ev === 'saiCemiterio' || (g.ev === 'vaiCemiterio' && g.de === 'grimorio')) || b.objs.some(o => o.o === 'cemiterio' || o.o === 'cartasAoCemiterio'),
     peloComandante: ({ o }) => CEMIT_RX.test(o) || /cards? in your graveyard|leaves? your graveyard/i.test(o) || (/\bmills?\b/i.test(o) && !MILL_RX.test(o)),
     pelasCartas: ({ A, o }) => {
       const nJ = A.uniq.filter(c => !A.cmds.includes(c) && CEMIT_RX.test(c.o || '')).length;
@@ -441,6 +468,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #22): esvaziar o grimório dos oponentes. Sinal: o comandante moe oponente, ou o deck tem >= 8 moedores.
     k: 'mill', n: 'Mill (oponentes)', sinonimos: ['mill', 'moer', 'moer os oponentes'], edh: 'mill', tipo: 'plano',
+    peloBanco: b => efeitos(b).some(e => (e.op === 'moer' && e.quem != null && e.quem !== 'voce') || (e.op === 'marcador' && e.tipoMarc === 'rad' && e.quem !== 'voce')) || gatilhos(b).some(g => g.ev === 'moe' && g.jog !== 'voce'),
     peloComandante: ({ o }) => MILL_RX.test(o),
     pelasCartas: ({ A, o }) => MILL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MILL_RX.test(c.o || '')).length >= 8,
     quer: () => ['moedores em massa', 'multiplicadores de mill', 'defesa até o fim'],
@@ -454,6 +482,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #23): responder a tudo e ganhar tarde. Sinal: >= 15 respostas (contramágica, remoção,
     // limpa-mesa) com >= 6 contramágicas e poucas criaturas (<= 15).
     k: 'controle', n: 'Controle (draw-go)', sinonimos: ['controle', 'control', 'draw-go', 'contramagica', 'anular'], edh: 'control', tipo: 'plano',
+    peloBanco: b => b.perfil.f.has('counter') || gatilhos(b).some(g => g.ev === 'conjura' && g.se && g.se.turno === 'deOutro') || gatilhos(b).some(g => g.ev === 'anulada'),
     peloComandante: ({ A, o }) => A.cmds.some(c => rolesOf(c).has('counter')) || /Whenever (you|a player) counters?|spell (you control )?is countered/i.test(o),
     pelasCartas: ({ A }) => {
       const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
@@ -473,6 +502,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #24): limpar a mesa sempre e sobreviver melhor que todos. Sinal: >= 5 limpa-mesas
     // e >= 3 proteções/indestrutível/recursão; ou o comandante sobrevive ou se beneficia do limpa-mesa (>= 4). Sempre com <= 18 criaturas.
     k: 'limpa', n: 'Limpa e reconstrói', sinonimos: ['limpa-mesa', 'wrath', 'boardwipe', 'limpar a mesa'], edh: 'wraths', tipo: 'plano',
+    peloBanco: b => b.perfil.f.has('wipe') || estaticas(b).some(e => e.modo === 'continuo' && ehSeu(e.afeta) && !e.afeta.este && ehTipo(e.afeta, 'Permanent', 'Creature') && (e.kw || []).some((k: any) => k.k === 'indestrutivel')),
     peloComandante: ({ A }) => A.cmds.some(c => rolesOf(c).has('wipe')),
     pelasCartas: ({ A, o }) => {
       const r = (k: string) => A.uniq.filter(c => rolesOf(c).has(k)).length;
@@ -492,6 +522,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #25): impedir os oponentes de jogar. Sinal: >= 7 peças de trava/imposto (STAX_RX; a função
     // 'stax' do Scryfall pega hatebear demais: 6 decks do banco ligavam), ou o comandante trava e o deck tem >= 4.
     k: 'stax', n: 'Stax / trava', sinonimos: ['stax', 'trava', 'prison'], edh: 'stax', tipo: 'plano',
+    peloBanco: b => b.perfil.marcas.trava.modos.some(m => m !== 'ataqueCusta' && m !== 'naoPodeAtacar'),
     peloComandante: ({ o }) => STAX_RX.test(o) && !/\b(each|all) players? (draws?|adds?)/i.test(o),
     pelasCartas: ({ A, o }) => {
       const n = A.uniq.filter(c => !A.cmds.includes(c) && STAX_RX.test(c.o || '')).length;
@@ -507,6 +538,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #26): deixar os oponentes sem mana. Sinal: >= 4 cartas de destruição de terreno
     // (ou >= 2 se o comandante destrói terreno).
     k: 'mld', n: 'Destruição de terrenos (MLD)', sinonimos: ['mld', 'destruição de terrenos', 'land destruction', 'destruir terrenos'], edh: 'land destruction', tipo: 'plano',
+    peloBanco: b => b.objs.some(o => Array.isArray(o.fx) && fxDe(o).some(e => (e.op === 'destruir' || e.op === 'exilar' || e.op === 'sacrificar') && (ehTipo(e.f, 'Land') || (e.em && e.em.todos && ehTipo(e.em.todos, 'Land')) || (e.em && typeof e.em === 'object' && 'alvo' in e.em && (o.alvos || []).some((a: any) => ehTipo(a.f, 'Land') && a.f.zona !== 'cemiterio'))))),
     peloComandante: ({ o }) => LD_RX.test(o),
     pelasCartas: ({ A, o }) => {
       const n = A.uniq.filter(c => !A.cmds.includes(c) && LD_RX.test(c.o || '')).length;
@@ -523,6 +555,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #27): ganhar com as cartas dos oponentes. Sinal: o comandante rouba/joga o que é deles,
     // ou o deck tem >= 6 cartas de roubo.
     k: 'roubo', n: 'Roubo (theft)', sinonimos: ['roubo', 'theft', 'roubar', 'roubar as cartas'], edh: 'theft', tipo: 'plano',
+    peloBanco: b => ['temporario', 'permanente', 'troca'].includes(b.perfil.marcas.controle) || filtros(b).some(f => (f.dono === 'oponente' || f.ctrl === 'oponente') && ['cemiterio', 'grimorio', 'exilio'].includes(f.zona)) || estaticas(b).some(e => e.modo === 'manaComoQualquerCor'),
     peloComandante: ({ o }) => ROUBO_RX.test(o),
     pelasCartas: ({ A, o }) => ROUBO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ROUBO_RX.test(c.o || '')).length >= 6,
     quer: () => ['roubo e cópia do que é deles', 'sacrificar o que roubou', 'mana de qualquer cor'],
@@ -537,6 +570,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #28): castigar quem compra/descarta. Sinal: o comandante pune compra/descarte e o deck
     // tem >= 2 wheels; ou >= 3 wheels e >= 3 punições.
     k: 'mao', n: 'Punir mão (wheel/descarte)', sinonimos: ['wheel', 'punir mão', 'descarte'], edh: 'wheels', tipo: 'plano',
+    peloBanco: b => b.perfil.marcas.puneCompra || gatilhos(b).some(g => g.ev === 'descarta' && g.jog !== 'voce') || (b.perfil.marcas.simetrico.includes('descartar') && b.perfil.marcas.simetrico.includes('comprar')),
     peloComandante: ({ o }) => PUNE_RX.test(o),
     pelasCartas: ({ A, o }) => {
       const nW = A.uniq.filter(c => !A.cmds.includes(c) && WHEEL_RX.test(c.o || '')).length;
@@ -554,6 +588,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #30): não ser atacado e ganhar devagar. Sinal: >= 4 impostos de ataque/névoas.
     k: 'fort', n: 'Pillow fort', sinonimos: ['pillow fort', 'forte', 'ninguem me ataca', 'nao ser atacado'], edh: 'pillowfort', tipo: 'plano',
+    peloBanco: b => b.perfil.marcas.trava.modos.some(m => m === 'ataqueCusta' || m === 'naoPodeAtacar') || estaticas(b).some(e => e.modo === 'protecaoJogador'),
     peloComandante: ({ o }) => FORT_RX.test(o),
     pelasCartas: ({ A, o }) => FORT_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && FORT_RX.test(c.o || '')).length >= 4,
     quer: () => ['imposto de ataque', 'encantamentos defensivos', 'finalizador que não ataca'],
@@ -564,6 +599,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #31): ajudar todos e ganhar com o que sobra. Sinal: o comandante é simétrico ("each player draws/adds")
     // ou o deck tem >= 6 cartas simétricas de compra/mana.
     k: 'hug', n: 'Group hug', sinonimos: ['group hug', 'hug'], edh: 'group hug', tipo: 'plano',
+    peloBanco: b => !b.perfil.marcas.puneCompra && (b.perfil.marcas.daOponente || b.perfil.marcas.simetrico.some(s => SIMETRICO_BOM.has(s)) || efeitos(b).some(e => e.quem === 'umJogador' || (e.op === 'repetirCada' && /Jogador/.test(String(e.cada)) && fxDe(e).some(x => SIMETRICO_BOM.has(x.op))))),
     peloComandante: ({ o }) => HUG_RX.test(o),
     pelasCartas: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
@@ -574,6 +610,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
     // Sinal: o comandante tem caos ou o deck tem >= 6 cartas de caos.
     k: 'caos', n: 'Caos', sinonimos: ['caos', 'chaos'], edh: 'chaos', tipo: 'plano',
+    peloBanco: b => b.perfil.marcas.aleatorio,
     peloComandante: ({ o }) => CAOS_RX.test(o),
     pelasCartas: ({ A, o }) => CAOS_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && CAOS_RX.test(c.o || '')).length >= 6,
     quer: () => ['caos que você aproveita', 'proteção', 'compra para se recuperar'],
@@ -584,6 +621,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #33): vários planeswalkers e o ultimate. Sinal: o comandante fala de planeswalkers/lealdade
     // (Commodore Guff, Dihada, Teferi Temporal Archmage), ou o deck tem >= 10 planeswalkers.
     k: 'pw', n: 'Superamigos', sinonimos: ['superamigos', 'superfriends', 'planeswalkers', 'planeswalker'], edh: 'superfriends', tipo: 'plano',
+    peloBanco: b => temOp(b, 'proliferar') || filtrosForaDoCemit(b).some(f => ehTipo(f, 'Planeswalker') && ehSeu(f)) || b.objs.some(o => o.tipoMarc === 'loyalty' || o.marc === 'loyalty'),
     peloComandante: ({ o }) => PW_RX.test(o),
     pelasCartas: ({ A, o }) => PW_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && /Planeswalker/.test(c.t)).length >= 10,
     quer: () => ['planeswalkers', 'proliferar e cartas que dão lealdade', 'proteção para os planeswalkers'],
@@ -611,6 +649,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #35): carta que diz "você ganha o jogo" (Thassa's Oracle, Approach, Coalition Victory).
     // Sinal: o comandante tem vitória alternativa, ou o deck tem >= 2 cartas de vitória alternativa.
     k: 'altwin', n: 'Vitória alternativa', sinonimos: ['vitória alternativa', 'alt win', 'alternate win'], edh: null, tipo: 'plano',
+    peloBanco: b => temOp(b, 'ganharJogo', 'perderJogo'),
     peloComandante: ({ o }) => ALTWIN_RX.test(o),
     pelasCartas: ({ A, o }) => ALTWIN_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ALTWIN_RX.test(c.o || '')).length >= 2,
     quer: () => ['as cartas de vitória', 'o que leva à condição (encher, contar, buscar)', 'proteção da carta de vitória'],
@@ -642,6 +681,7 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'voltron', n: 'Voltron', sinonimos: ['voltron', 'auras e equipamentos', 'equipamento', 'equipar', 'aura'], edh: 'voltron', tipo: 'plano',
+    peloBanco: b => b.objs.some(o => (o.sub || []).some((s: string) => s === 'Equipment' || s === 'Aura') || o.equipada === true || o.encantada === true || o.comEquipamento === true || o.afeta === 'equipada' || o.afeta === 'encantada' || o.op === 'anexar'),
     peloComandante: ({ o }) => VOLTRON_RX.test(o),
     pelasCartas: ({ A, o, nAnexo, ativos }) => VOLTRON_RX.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (ativos.has('ataque') && nAnexo >= 12),
     quer: () => ['auras e equipamentos baratos que dão evasão, força ou proteção', 'cartas que barateiam auras/equipamentos ou compram quando eles entram', 'proteção para o comandante'],
@@ -721,6 +761,18 @@ export const TOOLBOX_RX = /(^|\n)[^\n:]*:[^\n]*search your library for (a|an) (c
 export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
+
+/** T29 (c): o plano pelo comandante. Plano com peloBanco: lê o banco de cada comandante que o banco conhece por inteiro e
+ *  só manda para a regex (peloComandante) os comandantes sem dado. Plano sem peloBanco (combo, toolbox, tribo): como antes. */
+export function pelosComandantes(pl: Plano, ctx: ContextoPlano, banco: (ComandanteBanco | null)[]): boolean | string | null {
+  if (!pl.peloBanco) return pl.peloComandante(ctx);
+  for (const b of banco) if (b) { const v = pl.peloBanco(b, ctx); if (v) return v; }
+  const semDado = ctx.A.cmds.filter((_c: Carta, i: number) => !banco[i]);
+  if (!semDado.length && ctx.A.cmds.length) return null;
+  if (semDado.length === ctx.A.cmds.length) return pl.peloComandante(ctx);
+  const o = semDado.map((c: Carta) => c.o.split('\n//\n')[0]).join('\n');
+  return pl.peloComandante({ ...ctx, A: { ...ctx.A, cmds: semDado }, o });
+}
 
 const escRx = (t: string) => t.replace(/[.*+?^$()|[\]\\/{}]/g, '\\$&');
 const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
