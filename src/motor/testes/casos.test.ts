@@ -8417,7 +8417,7 @@ caso('702.62a', 'suspender (Resurgent Belief, sem custo de mana): da mão paga {
   ok(ops.some(o => o.a === 'suspender' && o.id === rb), 'pode suspender');
   ok(!ops.some(o => o.a === 'conjurar' && o.id === rb), 'sem custo de mana: não conjura da mão');
   M.avancar(e); respE(e, o => o.a === 'suspender' && o.id === rb);
-  igual([e.objs[rb].zona, e.objs[rb].marc.time, e.campo.filter(id => e.objs[id].virada).length, M.suspensa(e.objs[rb])], ['exilio', 2, 2, true], 'exilada com 2, pagou {1}{W}, suspensa');
+  igual([e.objs[rb].zona, e.objs[rb].marc.time, e.campo.filter(id => e.objs[id].virada).length, M.suspensa(e, e.objs[rb])], ['exilio', 2, 2, true], 'exilada com 2, pagou {1}{W}, suspensa');
   ateTurno(e, 3);
   igual(e.objs[rb].marc.time, 2, 'manutenção do oponente não tira');
   ateTurno(e, 4);
@@ -8440,19 +8440,19 @@ caso('702.62a', "suspender: a criatura conjurada pelo último marcador tem ímpe
   } finally { c.kw = kw0; }
 });
 
-caso('702.62b', 'suspensa = no exílio com marcador de tempo e suspender; sem custo de suspender pagável não suspende; outra carta no exílio com marcador de tempo não dispara', () => {
+caso('702.62b', 'suspensa = no exílio com marcador de tempo e suspender (mesmo exilada por outro caminho: Inspiring Refrain); sem custo de suspender pagável não suspende; carta sem suspender não dispara', () => {
   const e = cena({ campo: terras(1, 'Plains'), mao: [[0, 'Resurgent Belief']] }); e.pend = [];
   const rb = e.jogs[0].zonas.mao[0];
   ok(!M.opcoesPrioridade(e, 0).some(o => o.a === 'suspender'), 'uma terra só: não paga {1}{W}');
   const e2 = cena({ mao: [[0, 'Resurgent Belief'], [0, 'Grizzly Bears']] }); e2.pend = [];
   const [r2, gb] = e2.jogs[0].zonas.mao;
-  M.mover(e2, r2, 'exilio'); e2.objs[r2].marc.time = 2;                // exilada com marcador, mas não pelo suspender
+  M.mover(e2, r2, 'exilio'); e2.objs[r2].marc.time = 2;                // exilada com marcador, não pelo suspender: suspensa igual (702.62b)
   M.mover(e2, gb, 'exilio'); e2.objs[gb].marc.time = 1; e2.objs[gb].suspensa = true;   // sem suspender na carta
-  ok(!M.suspensa(e2.objs[r2]), 'sem ter sido suspensa não está suspensa');
+  ok(M.suspensa(e2, e2.objs[r2]), 'no exílio com suspender e marcador: suspensa');
   M.suspensoEvento(e2, 0);
-  igual(e2.pend.length, 0, 'nenhum gatilho');
+  igual(e2.pend.map(p => p.fonte), [r2], 'só a que tem suspender dispara');
   e2.objs[r2].suspensa = true; e2.objs[r2].marc.time = 0;
-  ok(!M.suspensa(e2.objs[r2]), 'sem marcador de tempo não está suspensa');
+  ok(!M.suspensa(e2, e2.objs[r2]), 'sem marcador de tempo não está suspensa');
   void rb;
 });
 caso('702.62c', 'suspender de criatura: conjurada ao tirar o último marcador ganha ímpeto (pressa); pode recusar e ela fica no exílio', () => {
@@ -8469,7 +8469,7 @@ caso('702.62c', 'suspender de criatura: conjurada ao tirar o último marcador ga
       while (e.perg && e.perg.tipo !== 'jogar' && g++ < 50) M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex(o => o.a === 'passar') : 0);
       ok(e.perg && e.perg.tipo === 'jogar', 'perguntou se conjura');
       respE(e, o => o.a === (quer ? 'jogar' : 'naoJogar'));
-      if (!quer) { igual([e.objs[c].zona, M.suspensa(e.objs[c])], ['exilio', false], 'recusou: fica exilada, não mais suspensa'); continue; }
+      if (!quer) { igual([e.objs[c].zona, M.suspensa(e, e.objs[c])], ['exilio', false], 'recusou: fica exilada, não mais suspensa'); continue; }
       ateTurno(e, 4, 'principal1');
       igual(e.objs[c].zona, 'campo', 'entrou');
       ok(M.temKw(e, e.objs[c], 'pressa'), 'com ímpeto');
@@ -11298,6 +11298,96 @@ caso('205.3', "lote 74: Arcane Adaptation — o tipo escolhido vale para as suas
   igual([elfo(objN(e, 0, 'Grizzly Bears')), elfo(objN(e, 1, 'Grizzly Bears'))], [true, false], 'a minha é Elf; a do oponente não');
   igual(M.dadoDe(e, objN(e, 0, 'Grizzly Bears')).sub, ['Bear', 'Elf'], 'Urso e Elf');
   objN(e, 0, 'Arcane Adaptation').escolha = null; igual(elfo(objN(e, 0, 'Grizzly Bears')), false, 'sem tipo escolhido: nada');
+});
+caso('702.62b', "lote 75: Inspiring Refrain — compra 2 e se exila com 3 marcadores de tempo: fica suspensa (dispara na manutenção)", () => {
+  const e = cena({}); e.pend = [];
+  const ir = e.por(0, 'Inspiring Refrain', { zona: 'pilha' }), C = M.carta('Inspiring Refrain'), mao = e.jogs[0].zonas.mao.length, ctx = ctxFonte(0, ir.id);
+  ok(M.fxSuportado(C.fx), 'efeitos aceitos');
+  for (const f of C.fx) M.executar(e, f, ctx, null);
+  const x = e.objs[e.jogs[0].zonas.exilio.find(id => e.objs[id].n === 'Inspiring Refrain')!];
+  igual([e.jogs[0].zonas.mao.length - mao, !!x && x.marc.time, !!x && M.suspensa(e, x)], [2, 3, true], 'comprou 2; exilada com 3 de tempo, suspensa');
+  M.suspensoEvento(e, 0); igual(e.pend.length, 1, 'na manutenção: tira um marcador');
+});
+caso('509.1h', "lote 75: Tinder Wall — sacrifica: RR; {R} e sacrifica: 2 de dano na criatura que ela bloqueia", () => {
+  const e = cena({ campo: [[0, 'Tinder Wall'], [1, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Tinder Wall'), tw = objN(e, 0, 'Tinder Wall'), hg = objN(e, 1, 'Hill Giant');
+  ok(C.atv.every((a: any) => M.fxSuportado(a.fx)), 'habilidades aceitas');
+  M.executar(e, C.atv[0].fx[0], ctxFonte(0, tw.id), null); igual(e.jogs[0].reserva.R, 2, 'RR no pool');
+  const f = C.atv[1].alvos[0].f;
+  ok(!M.bate(e, hg, f, { voce: 0, este: tw.id }), 'fora do combate: não é alvo');
+  e.turno.combate = { atk: [{ id: hg.id, ts: hg.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: tw.id, ts: tw.ts }], bloqueado: true }] } as any;
+  ok(M.bate(e, hg, f, { voce: 0, este: tw.id }), 'bloqueando o gigante: é alvo');
+  M.executar(e, C.atv[1].fx[0], { ...ctxFonte(0, tw.id), alvos: [[{ o: hg.id, ts: hg.ts }]] }, null); igual(hg.dano, 2, '2 de dano no gigante');
+});
+caso('701.13', "lote 75: Zellix — moer criaturas (uma ou mais) cria uma ficha Horror 1/1 só; {1},{T}: o alvo moe 3", () => {
+  const e = cena({ campo: [[0, 'Zellix, Sanity Flayer']] }); e.pend = [];
+  for (const n of ['Grizzly Bears', 'Hill Giant', 'Forest']) e.por(1, n, { zona: 'grimorio' });
+  const C = M.carta('Zellix, Sanity Flayer'), zx = objN(e, 0, 'Zellix, Sanity Flayer');
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx), 'gatilho e habilidade aceitos');
+  M.executar(e, C.atv[0].fx[0], { ...ctxFonte(0, zx.id), alvos: [[{ jog: 1 }]] }, null);
+  igual(e.jogs[1].zonas.cemiterio.length, 3, 'moeu 3');
+  M.avancar(e); resolveCom(e);
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 1, 'uma ficha Horror só (duas criaturas moídas)');
+});
+caso('122.1', "lote 75: Canopy Gargantuan — na sua manutenção cada outra criatura sua ganha marcadores +1/+1 igual à resistência dela", () => {
+  const e = cena({ campo: [[0, 'Canopy Gargantuan'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Canopy Gargantuan'), cg = objN(e, 0, 'Canopy Gargantuan');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, cg.id), null);
+  igual([objN(e, 0, 'Grizzly Bears').marc['+1/+1'], objN(e, 0, 'Llanowar Elves').marc['+1/+1'], cg.marc['+1/+1'] || 0, objN(e, 1, 'Hill Giant').marc['+1/+1'] || 0], [2, 1, 0, 0], 'urso +2, elfo +1, ela e a do oponente nada');
+});
+caso('702.79', "lote 75: Persistent Constrictor — na manutenção do oponente ele perde 1 e uma criatura dele ganha -1/-1; na sua, nada", () => {
+  const e = cena({ campo: [[0, 'Persistent Constrictor'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const C = M.carta('Persistent Constrictor'), urso = objN(e, 1, 'Grizzly Bears'), vida = e.jogs[1].vida;
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 0 }); igual(e.pend.length, 0, 'na minha manutenção: nada');
+  M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 1 }); igual(e.pend.length, 1, 'na do oponente: dispara');
+  M.avancar(e); resolveCom(e, p => p.ops.findIndex((o: Opcao) => o.o === urso.id));
+  igual([vida - e.jogs[1].vida, urso.marc['-1/-1']], [1, 1], 'perdeu 1; urso com -1/-1');
+});
+caso('508.1', "lote 75: Revenge of Ravens — cada criatura que ataca você ou um planeswalker seu: o controlador dela perde 1 e você ganha 1", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Revenge of Ravens'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Grizzly Bears']] }); e.pend = [];
+  ok(M.gatOk(M.carta('Revenge of Ravens').gat[0]), 'gatilho aceito');
+  const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.evento(e, { ev: 'ataca', id: objN(e, 1, 'Grizzly Bears').id, def: 0, j: 1 }); M.evento(e, { ev: 'ataca', id: objN(e, 1, 'Hill Giant').id, def: 0, j: 1 });
+  M.evento(e, { ev: 'ataca', id: objN(e, 2, 'Grizzly Bears').id, def: 1, j: 2 });
+  igual(e.pend.length, 2, 'dois atacando você (o que ataca outro jogador não conta)');
+  M.avancar(e); resolveCom(e);
+  igual([e.jogs[0].vida - v0, v1 - e.jogs[1].vida], [2, 2], 'ganhou 2; o atacante perdeu 2');
+});
+caso('613.4c', "lote 75: Thrakkus — ao atacar dobra o poder de cada Dragão seu até o fim do turno", () => {
+  const e = cena({ campo: [[0, 'Thrakkus the Butcher'], [0, 'Shivan Dragon'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const C = M.carta('Thrakkus the Butcher'), th = objN(e, 0, 'Thrakkus the Butcher'), sd = objN(e, 0, 'Shivan Dragon'), urso = objN(e, 0, 'Grizzly Bears');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, th.id), null);
+  igual([M.poder(e, th), M.poder(e, sd), M.poder(e, urso)], [6, 10, 2], 'Thrakkus 6, Shivan 10, urso igual');
+});
+caso('701.12c', "lote 75: Tree of Perdition — troca a vida do oponente com a resistência dela", () => {
+  const e = cena({ campo: [[0, 'Tree of Perdition']] }); e.pend = [];
+  const A = M.carta('Tree of Perdition').atv[0], tr = objN(e, 0, 'Tree of Perdition'), ctx = { ...ctxFonte(0, tr.id), alvos: [[{ jog: 1 }]] };
+  ok(A.fx.every((f: any) => M.fxSuportado([f])), 'habilidade aceita');
+  e.jogs[1].vida = 40; for (const f of A.fx) M.executar(e, f, ctx, null);
+  igual([e.jogs[1].vida, M.poder(e, tr), M.resistencia(e, tr)], [13, 0, 40], 'oponente com 13; árvore 0/40');
+});
+caso('605.1a', "lote 75: Great Divide Guide — seus terrenos e Aliados têm \"{T}: uma mana de qualquer cor\"", () => {
+  const e = cena({ campo: [[0, 'Great Divide Guide'], [0, 'Forest'], [1, 'Forest']] }); e.pend = [];
+  ok(M.carta('Great Divide Guide').est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
+  const cores = (o: Obj) => M.atvDe(e, o).some((a: any) => a.fx.some((f: any) => f.prod === 'qualquer'));
+  igual([cores(objN(e, 0, 'Forest')), cores(objN(e, 1, 'Forest')), cores(objN(e, 0, 'Great Divide Guide'))], [true, false, true], 'meu Forest e ela (Ally); o do oponente não');
+});
+caso('903.3', "lote 75: Inspiring Leader — com o seu comandante no campo, suas fichas de criatura ganham +2/+2", () => {
+  const e = cena({ campo: [[0, 'Inspiring Leader'], [0, 'Grizzly Bears', { obj: { cmd: true } }]] }); e.pend = [];
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Soldier'], cores: 'W' } }, ctxFonte(0, -1), null);
+  const fi = e.objs[e.campo.find(id => e.objs[id].ficha)!];
+  igual(M.poder(e, fi), 3, 'ficha 3/3 com o comandante');
+  M.mover(e, objN(e, 0, 'Grizzly Bears').id, 'comando'); igual(M.poder(e, fi), 1, 'sem o comandante: 1/1');
+});
+caso('119.3', "lote 75: Deadpool — perde 3 na sua manutenção; {3} e sacrifica: cada outro jogador compra 1", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Deadpool, Trading Card']] }); e.pend = [];
+  const C = M.carta('Deadpool, Trading Card'), dp = objN(e, 0, 'Deadpool, Trading Card'), v = e.jogs[0].vida, m = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length);
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx), 'gatilho e habilidade aceitos');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, dp.id), null); M.executar(e, C.atv[0].fx[0], ctxFonte(0, dp.id), null);
+  igual([v - e.jogs[0].vida, ...[0, 1, 2].map(j => e.jogs[j].zonas.mao.length - m[j])], [3, 0, 1, 1], 'perdeu 3; os outros compram 1');
 });
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];

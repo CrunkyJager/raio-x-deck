@@ -270,7 +270,7 @@ Object.assign(H, {
   suspensoTira: {
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const o = e.objs[ctx.este], L = ctx.lki && ctx.lki.este;
-      if (!M.suspensa(o) || (L && L.ts !== o.ts)) return;
+      if (!M.suspensa(e, o) || (L && L.ts !== o.ts)) return;
       o.marc.time--;
       M.log(e, o.n, 'perde um marcador de tempo', `(${o.marc.time})`);
       if (o.marc.time === 0) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.dono, k: 'suspender:conjura', g: { ev: 'fase', fx: [{ op: 'suspensoConjura' }] }, n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'tiraMarcador', id: o.id, j: o.dono } });

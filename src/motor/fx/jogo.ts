@@ -102,8 +102,8 @@ Object.assign(H, {
   perderJogo: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) if (!e.jogs[j].saiu && !M.naoPerde(e, j)) M.sair(e, j, 'efeito: perde o jogo'); } },   // CR 104.3e/800.4a
   // CR 119.5: "X's life total becomes N" = ganha ou perde a diferença (vida fixa, 119.8: não muda)
   vidaVira: { fx(e, f, ctx) {
-    const q = qtdDe(e, f.qtd, ctx);
-    for (const j of jogsDe(e, f, ctx)) { const d = q - e.jogs[j].vida; if (d > 0) M.ganharVida(e, j, d); else if (d < 0 && !M.vidaFixa(e, j)) M.perderVida(e, j, -d); M.log(e, e.jogs[j].nome, 'fica com', e.jogs[j].vida, 'de vida'); }
+    const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx); ctx.resultado = js.length ? e.jogs[js[0]].vida : 0;   // vida de antes (701.12c)
+    for (const j of js) { const d = q - e.jogs[j].vida; if (d > 0) M.ganharVida(e, j, d); else if (d < 0 && !M.vidaFixa(e, j)) M.perderVida(e, j, -d); M.log(e, e.jogs[j].nome, 'fica com', e.jogs[j].vida, 'de vida'); }
   } },
   perderVida: { fx(e, f, ctx) { ctx.resultado = M.perderVidaFx(e, jogsDe(e, f, ctx), qtdDe(e, f.qtd, ctx)); } },   // 119.7
   // o Anel te tenta (CR 701.54a): o emblema ganha a próxima habilidade (até 4) e você escolhe uma criatura sua como
