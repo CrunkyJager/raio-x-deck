@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.243.0 — 09/12/2026 · "Meus decks" em cartões
+- Felipe 09/12 ("faz assim"): cada deck salvo vira um cartão com a arte do comandante, nome, cores, nº de cartas e data; clicar abre e analisa. Arte e cores vêm do Scryfall num pedido só (guardado no navegador). Nome vazio ou com a lista colada no lugar do nome = nome do comandante. src/conta/resumo.ts (+ teste).
+
 ## v0.242.0 — 09/12/2026 · App Check preparado (segurança, 3º passo)
 - src/conta/firebase.ts: app do Firebase único (conta + filas faltas/ e reportes/) e App Check com reCAPTCHA v3. DESLIGADO até o Felipe criar a chave do reCAPTCHA (SITE_KEY vazia); ligado, as filas mandam o token no cabeçalho `X-Firebase-AppCheck` e o console pode passar a recusar pedido que não venha do site. Sem chave nada muda para quem usa.
 
