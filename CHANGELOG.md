@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.247.0 — 09/12/2026 · lote 71: as 5 faltas do gabarito
+- SPIRITSEER: Clement, K'rrik (estática nova vidaPorCor em mana.ts), Zimone, Terra, Najeela ficam completos no motor (+5 casos). Saem da regex e passam a ser lidos pelo banco: gabarito de planos 65/73/76 → 66/74/77, sem plano 23 → 22.
+
 ## v0.246.1 — 09/12/2026 · base do gabarito de planos
 - ferramentas/ci/base.json 66/72/75 → 65/73/76: com os lotes 69+70, Sephiroth (perde o falso Aggro) e The Necrobloom (acha terrenos no cemitério) melhoram; Hope Estheim acha mill e vida, mas com vida em 1º (perde o exato). Hope vira caso da T30 (peso dos planos).
 
