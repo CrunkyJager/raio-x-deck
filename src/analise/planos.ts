@@ -293,7 +293,10 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #11): cada vida ganha vira perda do oponente. Sinal: comandante com "Whenever you gain
     // life", ou >= 2 pagamentos (Sanguine Bond, Exquisite Blood) e >= 8 fontes de ganho de vida repetido.
     k: 'vida', n: 'Ganho de vida que vira dano', sinonimos: ['ganho de vida', 'lifegain', 'vida', 'ganhar vida', 'life gain'], edh: 'lifegain', tipo: 'plano',
-    peloBanco: b => gatilhos(b).some(g => g.ev === 'ganhaVida' && (g.jog === 'voce' || !g.jog)) || b.objs.some(o => o.o === 'vidaGanha'),
+    peloBanco: b => gatilhos(b).some(g => g.ev === 'ganhaVida' && (g.jog === 'voce' || !g.jog)),
+    // T30: o comandante que só CONTA a vida ganha usa a vida como combustível de outro plano (Hope Estheim mói pela vida
+    // ganha: o plano é mill, a vida vem de lado)
+    peloBancoFraco: b => b.objs.some(o => o.o === 'vidaGanha'),
     peloComandante: ({ o }) => VIDA_PAGA_RX.test(o),
     pelasCartas: ({ A, o }) => {
       if (VIDA_PAGA_RX.test(o)) return true;
