@@ -159,6 +159,10 @@ class Carta:
         elif modo == 'reduzCusto':
             for k in rec(s.get('afeta') or s.get('f')):
                 if k != 'entra': self.U(k, REP)
+        elif modo == 'custoAlternativo' and isinstance(af, dict):
+            # lançar um tipo de outro jeito (Dracogenesis: Dragões de graça) paga por esse tipo como o redutor de custo
+            for k in rec(af):
+                if k != 'entra': self.U(k, REP)
 
     def kw(self, k):
         n = k.get('k') if isinstance(k, dict) else k

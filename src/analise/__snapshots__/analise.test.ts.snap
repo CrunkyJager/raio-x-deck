@@ -570,8 +570,8 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "total": 100,
   "trocas": [
     "Toxic Deluge → Waste Not",
-    "Rooftop Storm → Ayara, First of Locthwain",
-    "Empty the Laboratory → Priest of Forgotten Gods",
+    "Empty the Laboratory → Ayara, First of Locthwain",
+    "Reanimate → Priest of Forgotten Gods",
   ],
 }
 `;
