@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.244.0 — 09/12/2026 · T29 (c): plano do comandante pelo banco próprio
+- src/analise/planos-banco.ts: o plano vem dos gatilhos, efeitos, estáticas, filtros e marcas (T32) do nosso banco; a regex só para comandante fora do banco ou com falta. Gabarito (109 comandantes): exato 48→66, previsto 52→72, achou 53→75, sem plano 32→23, falsos 47→35 (base.json 66/72/75). Banco de 30 (n=200, run 48292239282 × 48285609631): 30/30, média −0,08 → +0,22. Piora a ver: Nekusar +0,5 → −4,0 (só punir mão). BONESINGER.
+
 ## v0.243.0 — 09/12/2026 · "Meus decks" em cartões
 - Felipe 09/12 ("faz assim"): cada deck salvo vira um cartão com a arte do comandante, nome, cores, nº de cartas e data; clicar abre e analisa. Arte e cores vêm do Scryfall num pedido só (guardado no navegador). Nome vazio ou com a lista colada no lugar do nome = nome do comandante. src/conta/resumo.ts (+ teste).
 
