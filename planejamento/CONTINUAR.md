@@ -7,6 +7,13 @@ Atualizado em 09/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 09/12 ~16h15 — main = v0.262.0
+- **v0.258 T35** botão "Isso está errado?" (plano, cada troca, carta ampliada) → coleção `reportes` com texto `[isso está errado: alvo]` e a lista do deck. **v0.259 T36** `node ferramentas/gabarito/triagem.mjs` (lista agrupada; `--aprova ID --principal N` grava no gabarito; troca/função → `planejamento/correcoes.md`; `--recusa`). **v0.260 T34** robô semanal do Scryfall (BONESINGER). **v0.261** lote 75 (SPIRITSEER). **v0.262** T38 (ARQUITETURA.md: onde mexer + roteiro de plano) e T39 (site sem EDHREC: exemplos = 4 decks do oponentes.js).
+- Bateria da junta: 10,0/36,0/18,5/35,5 t9,9 erros 0, Vitest 1323, gabarito 67/75/77.
+- **Decidi sem você (revisar):** T35 no Firestore (coleção reportes que já existia) em vez da planilha do Apps Script, sem regra nova para publicar; T39 substituir o EDHREC (não pedir permissão), exemplos do site trocados pelos decks montados pelo Raio-X.
+- **Só você:** GitHub → Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" (o PR semanal da T34 depende disso).
+- AGORA: T40 (PWA) no ramo `t40-pwa` (sw.js próprio, manifest, ícones); BONESINGER T34 parte 2 (gerador do cards-db.js); SPIRITSEER lote 76.
+
 ## 09/12 fim da tarde — main = v0.256.0
 - **v0.255** efRamp lê a redução de custo do banco (WARLOCK; banco +0,57 × main v0.254 +0,47; Ur-Dragon não perde mais Dragonspeaker/Dracogenesis) + alvos da T30 medidos nos 30 decks (ataque 6→3, neutro). **T30 fechada.**
 - **v0.256 T45**: o resto do Forge saiu do repositório (ferramentas/forge, conversor RX, compara.py, reserva cartas-rx nos testes). O caso "mesma semente" volta a rodar só com o banco próprio. **T44** marcada como feita: a análise já lia o banco próprio (T29 c/T32), não havia forge-db.js na main.

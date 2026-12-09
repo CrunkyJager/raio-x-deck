@@ -24,8 +24,14 @@
   "T30",
   "T44",
   "T45",
-  "T33"
+  "T33",
+  "T34",
+  "T35",
+  "T36",
+  "T37",
+  "T38",
+  "T39"
  ],
- "atual": "T34",
- "nota": "FARSEER: v0.257 T33 (cartas sem registro: 19/1735); BONESINGER na T34 (atualização semanal)"
+ "atual": "T40",
+ "nota": "FARSEER: v0.258 T35, v0.259 T36, v0.260 T34, v0.261 lote 75, v0.262 T38+T39; atual T40 (PWA)"
 }
