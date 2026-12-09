@@ -11095,6 +11095,50 @@ caso('603.4', "lote 70 (gabarito): Sephiroth — 4ª drenagem no turno transform
   morre(ursos[4]);
   igual([e.jogs[0].vida, e.jogs[1].vida], [45, 35], 'emblema drena (a face de trás não tem o gatilho)');
 });
+caso('106.6', "lote 71 (T30): Clement — Sapos seus ganham {T}: {G} ou {U} que só paga mágica de criatura; Sapo do oponente não", () => {
+  const e = cena({ campo: [[0, 'Clement, the Worrywort'], [0, 'Spore Frog'], [1, 'Spore Frog']] }); e.pend = [];
+  const [meu, dele] = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Spore Frog');
+  const mana = (o: Obj) => M.atvDe(e, o).find(a => a.deMana);
+  ok(!!mana(meu), 'o meu ganha'); ok(!mana(dele), 'o do oponente não');
+  igual(mana(meu)!.fx[0].so, { tipo: ['Creature'] }, 'só mágica de criatura');
+});
+caso('107.4f', "lote 71 (T30): K'rrik — cada {B} dos custos de quem o controla pode ser pago com 2 de vida; o oponente não", () => {
+  const e = cena({ campo: [[0, "K'rrik, Son of Yawgmoth"]], mao: [[0, 'Sign in Blood'], [1, 'Sign in Blood']] }); e.pend = [];
+  const meu = naMao(e, 0, 'Sign in Blood'), dele = naMao(e, 1, 'Sign in Blood');
+  igual(M.custoComImposto(e, meu).p, ['B/P', 'B/P'], 'meu: phyrexiano');
+  igual(M.custoComImposto(e, dele).p, ['B', 'B'], 'do oponente: igual');
+  const vazia = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 };
+  igual(M.pagarDaReserva(vazia, M.custoComImposto(e, meu), { vidaDisp: 40 })?.vida, 4, 'paga com 4 de vida');
+});
+caso('601.2f', "lote 71 (T30): Zimone — a 1ª mágica com {X} do turno custa {1} a menos por marcador +1/+1 nela; a 2ª não", () => {
+  const e = cena({ campo: [[0, 'Zimone, Infinite Analyst', { obj: { marc: { '+1/+1': 2 } } }]], mao: [[0, 'Stroke of Genius'], [0, 'Divination']] }); e.pend = [];
+  const sg = naMao(e, 0, 'Stroke of Genius'), dv = naMao(e, 0, 'Divination');
+  igual(M.custoComImposto(e, sg).g || 0, 0, '{X}{2}{U}: −2');
+  igual(M.custoComImposto(e, dv).g || 0, 2, 'sem X: não');
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ ...sg }] };
+  igual(M.custoComImposto(e, sg).g || 0, 2, 'a 2ª com X: não');
+});
+caso('603.12', "lote 71 (T30): Terra — dano de combate a jogador: paga {2}, e só então escolhe o alvo (gatilho reflexo)", () => {
+  const e = cena({ campo: [[0, 'Terra, Herald of Hope'], [0, 'Mountain'], [0, 'Mountain']] });
+  const ur = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.pend = [];
+  const t = objN(e, 0, 'Terra, Herald of Hope');
+  ok(!M.carta('Terra, Herald of Hope').gat[1].alvos, 'o gatilho de dano não mira');
+  M.evento(e, { ev: 'dano', fonte: t.id, combate: true, q: 3, jog: 1 }); igual(e.pend.length, 1, 'dispara');
+  M.avancar(e);
+  for (let i = 0; i < 20 && e.perg && ur.zona !== 'campo'; i++) respE(e, o => o.a === 'sim' || o.a === 'pagar' || o.a === 'alvo' || o.a === 'mana' || o.a === 'passar');
+  ok(ur.zona === 'campo' && ur.virada, 'Urso volta virado');
+});
+caso('508.4', "lote 71 (T30): Najeela — Warrior do OPONENTE ataca: o controlador dele cria a ficha virada e atacando", () => {
+  const e = cena({ campo: [[0, 'Najeela, the Blade-Blossom'], [1, 'Najeela, the Blade-Blossom']] }); e.pend = [];
+  const w = objN(e, 1, 'Najeela, the Blade-Blossom'); e.turno.ativo = 1;
+  e.turno.combate = { atk: [{ id: w.id, ts: w.ts, alvo: { jog: 0 }, def: 0 }] };
+  M.evento(e, { ev: 'ataca', id: w.id, def: 0 }); igual(e.pend.length, 2, 'as duas Najeelas disparam');
+  M.avancar(e);
+  for (let i = 0; i < 20 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'sim' || o.a === 'passar');
+  const fichas = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+  igual(fichas.map(o => o.ctrl), [1, 1], 'as duas fichas são do atacante');
+  ok(fichas.every(o => o.virada && e.turno.combate.atk.some((a: Atacante) => a.id === o.id)), 'viradas e atacando');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

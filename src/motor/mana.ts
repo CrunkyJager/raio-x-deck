@@ -302,11 +302,20 @@ M.somaCusto = (c: Custo, extra: Custo, vezes = 1) => {
 M.custoComImposto = (e, o, base?) => {
   const c = { ...(base || M.dadoDe(e, o).custo || {}) };
   if (o.cmd && o.zona === 'comando') c.g = (c.g || 0) + 2 * (e.jogs[o.dono].imposto[o.id] || 0);
-  return reduz(c, reducoes(e, o.dono, o, false));
+  return vidaPorCor(e, o.dono, reduz(c, reducoes(e, o.dono, o, false)));
+};
+// "For each {B} in a cost, you may pay 2 life rather than pay that mana" (K'rrik, est vidaPorCor {afeta:'voce', corMana}):
+// em todo custo de mana de quem controla, o símbolo puro da cor vira phyrexiano (107.4f); híbrido e {2/B} ficam como estão.
+const vidaPorCor = (e: Estado, j: number, c: Custo) => {
+  if (!c || !c.p || !c.p.length) return c;
+  const cores = new Set<string>();
+  for (const id of M.indiceCampo(e).est) { const F = e.objs[id]; if (F.ctrl !== j) continue;   // só quem tem estática
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'vidaPorCor' && s.afeta === 'voce' && /^[WUBRG]$/.test(s.corMana || '')) cores.add(s.corMana); }
+  return cores.size ? { ...c, p: c.p.map((p: string) => cores.has(p) ? p + '/P' : p) } : c;
 };
 // custo de mana de uma habilidade ativada (só a parte de mana) com as reduções deHabil (Sanctum of Tranquil Light, Otawara)
 // a.reduz: "This ability costs {1} less to activate for each …" (Voldaren Estate, Otawara) — redução da própria habilidade
-M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true, a))), a);
+M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : vidaPorCor(e, o.ctrl, comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true, a))), a));
 const reducaoAtv = (e: Estado, o: Obj, a: Ativada, r: Reducoes) => {
   if (a.reduz !== undefined) r.g += Math.max(0, M.qtdEst(e, a.reduz, { voce: o.ctrl, este: o.id })); return r; };
 // "you may spend blue mana as though it were mana of any color to pay the activation costs of this creature's abilities"
