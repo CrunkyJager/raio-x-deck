@@ -1,11 +1,23 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 07/12/2026 15h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 08/12/2026 18h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 08/12 18h — main = v0.236.0
+- v0.235 lote 61 · v0.236 lotes 62+63 (SPIRITSEER): 14 dos 64 comandantes do gabarito de planos que faltavam no banco já entraram (Trostani, Zo-Zu, Child of Alara, Oloro, Numot, Brago, Fynn, Queen Marchesa, Killian, Valgavoth, Narset, Kinnan, Terra, K'rrik). Em falta no motor: Killian ("Aura sua"), Terra, K'rrik; Zaxara pulada.
+- **Banco de 30 na v0.234 (run 48137824563):** 30/30, mas as trocas agora PIORAM um pouco o deck: −0,25 em média (m229 era +0,85), 16/30 negativos. Causa (WARLOCK): a busca nova da Mesa subiu o deck original +1,3; as trocas que tiram ramp/tutor deixaram de compensar. Piores: Teysa −4,5, First Sliver −4,0, Baylen −3,5, Teval −2,5, Urza −2,5.
+- Mesa n=300 na v0.234 (BONESINGER): Pantlaza −0,67 ±1,83 (ruído, nenhum par negativo); Frodo +2,00 ±1,49 (Cultivate/Lantern já não saem).
+- **Decidi sem você (revisar):** a faixa fixa de ramp 10–15 / compra 10–16 passa a depender do plano e da curva — ramo `faixa-ramp-curva` com o WARLOCK (o BONESINGER segue na T29 c). Junta só com banco 30/30, média ≥ −0,25 e Teysa/First Sliver/Baylen iguais ou melhores. Juntei 62+63 numa versão só para poupar uma bateria.
+
+## 08/12 16h — main = v0.234.0
+- v0.231 lote 59 (com CR 115.5) · **v0.232 trocas pelo papel** (`podeSairPor`: ramp/compra/peça do plano ≥ 0,4 só sai por igual ou melhor) · v0.233 lote 60 · **v0.234 busca da Mesa** (WARLOCK: tutor pega a cor que falta e a carta de maior valor; base.json novo: partida 10,0/36,0/18,5/35,5 turno 9,9; IA 10/35/30/25).
+- **Decidi sem você (revisar):** regra das trocas pelo PAPEL, não pela sinergia (sinergia bloqueava trocas boas; ganho dela só +0,07). A busca-ia muda a linha de base de propósito. Prioridade dos lotes = os 64 comandantes do gabarito de planos que faltam no banco (T29 c precisa deles). Wise Mothman perde por cor, não por defeito: o motor faz a vitória por mill (704.5b).
+- **Rodando:** banco de 30 na v0.234 (WARLOCK, run 48137824563); T29 (c) detecção pelo banco próprio + Mesa Frodo/Pantlaza (BONESINGER); lote 61 (SPIRITSEER, 5 comandantes do gabarito). Se o banco seguir abaixo → faixa fixa de ramp 10–15 vira prioridade.
+- Pendências: Garruk's Uprising→Battlefield Forge bloqueada (+2,0 na Mesa); 41 worktrees antigos só apagar com seu ok.
 
 ## 08/12 14h30 — main = v0.230.0
 - v0.225–v0.228 e v0.230: lotes 54–58 (SPIRITSEER) · **v0.229 T32 marcas** (banco 30/30 ruído; CI gabarito 48/52/53).

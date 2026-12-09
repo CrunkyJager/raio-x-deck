@@ -6,6 +6,7 @@ import { planoDe, TERR_EDH, terrenosFormula } from './efeitos';
 import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
+import { ajustarRampCompra } from './faixas';
 
 /** ideia: o texto que a pessoa escreveu em "A ideia do deck" (T28: se nomeia um plano, o plano é esse) */
 export function analisar(texto: string, comandantesForcados?: string[] | null, ideia?: string): Analise {
@@ -111,6 +112,7 @@ function lerTemasEPlano(analise: Analise) {
   // @ts-ignore T43 (c): ordena por booleano (true - false), de propósito
   analise.themes = THEMES.map(t => ({ ...t, cards: porTema[t.k], cmd: temasCmd.has(t.k) })).filter(t => t.cards.length >= 6 || t.cmd).sort((a, b) => (b.cmd - a.cmd) || b.cards.length - a.cards.length);
   analise.plano = planoDe(analise);
+  ajustarRampCompra(analise);   // ramp e compra pela curva, cores e pressa do plano (faixas.ts)
   for (const k of analise.plano.ativos) {   // T27: faixas que o plano troca (voltron: mais proteção, menos remoção)
     const fx = planoPorK(k)?.faixas?.(analise.plano.nome) || {};
     for (const [f, faixa] of Object.entries(fx)) { const ref = analise.refs.find(r => r.k === f); if (ref) Object.assign(ref, faixa); }

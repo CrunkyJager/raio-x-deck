@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-66",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "gabarito de planos (comandantes que faltam) (2 cartas)",
+ "casos": [
+  {
+   "carta": "Najeela, the Blade-Blossom",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Eriette of the Charmed Apple",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-65",
+ "por": "adepto-b",
+ "em": "2026-12-08",
+ "nota": "gabarito de planos (comandantes que faltam) (3 cartas)",
+ "casos": [
+  {
+   "carta": "Alela, Cunning Conqueror",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Clement, the Worrywort",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Zimone, Infinite Analyst",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}

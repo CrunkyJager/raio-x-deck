@@ -114,8 +114,10 @@ M.PALAVRA.oponenteFerido7 = (e: Estado, ctx: Ctx) => M.vivos(e).some((j: number)
 // ---- filtros sem lugar no filtros.ts (teto): um gancho só ----
 /** true = o objeto NÃO bate. compradaNoTurno (Sylvan Library); maiorVm: "with the greatest mana value among creatures and
  *  planeswalkers they control" (Soul Shatter) = o de maior VM entre os do mesmo controlador que batem no resto do filtro */
+const moida = (e: Estado, o: Obj) => o.zona === 'cemiterio' && !!o.moiT && o.moiT.t === e.turno.n && o.moiT.ts === o.ts;   // N'ghathrod
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
+  if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
   if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
   if (f.maiorVm) {
     const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
