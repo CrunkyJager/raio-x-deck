@@ -2,7 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
-## v0.262.0 — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
+## v0.263.0 — 09/12/2026 · T40: app instalável e sem internet
+- FARSEER: `manifest.webmanifest` + ícones (`icone.svg`, 192 e 512) + `sw.js` próprio, sem biblioteca. Cache novo a cada build (o velho é apagado): página pela rede primeiro e cache sem internet; arquivos do site cache primeiro; imagens do Scryfall em cache à parte (até 400). Firebase e preços sempre pela rede. Provado no Chrome headless: com o site já aberto uma vez, sem internet a página abre e analisa um exemplo. Só funciona sem internet o que já foi aberto online (as cores de deck já carregadas).
+
+ — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
 - FARSEER: `docs/ARQUITETURA.md` ganha o caminho de uma análise, a tabela "onde mexer" e o roteiro "quero adicionar um plano".
 - T39: o site não busca mais nada no json.edhrec.com (a busca saiu do `edh.ts`) e os exemplos da Lista e da Mesa são 4 decks montados pelo próprio Raio-X (`oponentes.js`: Cloud, Baylen, Teysa, Zada). `exemplos.js` (listas médias do EDHREC) sai do site e fica só para as ferramentas e os testes offline. Decidi sem você (revisar): substituir em vez de pedir permissão ao EDHREC (`planejamento/licencas.md` §4).
 
