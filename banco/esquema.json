@@ -2843,6 +2843,10 @@
      "type": "boolean",
      "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
     },
+    "juntaJogadores": {
+     "type": "boolean",
+     "description": "danoUmaVez: um disparo só pela etapa, juntando os jogadores feridos (\"to one or more of your opponents\", Hordewing Skaab); sem ele, \"to a player\" dispara uma vez por jogador ferido (Feline Sovereign)"
+    },
     "aJogadorOuPw": {
      "type": "boolean",
      "description": "o dano é a um jogador ou planeswalker (Neheb)"
@@ -2970,6 +2974,10 @@
       "$ref": "#/$defs/zona"
      },
      "description": "ev sai: só quando vai para uma destas zonas (Kaya's Ghostform: \"is put into exile\"; o 'dies' fica no ev morre)"
+    },
+    "comX": {
+     "const": true,
+     "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
     }
    }
   },
@@ -3386,6 +3394,10 @@
       "maisQtd": {
        "type": "integer",
        "description": "quantas fichas a mais (padrão 1)"
+      },
+      "piso": {
+       "$ref": "#/$defs/qtd",
+       "description": "dano: se for menor, vira esta quantidade (\"deals damage equal to Ojer Axonil's power instead\")"
       }
      }
     },
