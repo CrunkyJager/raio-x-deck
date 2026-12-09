@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.250.0 — 09/12/2026 · sinergia lê custo alternativo
+- WARLOCK: ferramentas/sinergia/do_banco.py passa a ler custoAlternativo (antes só reduzCusto): Dracogenesis conversa com dragões, Rooftop Storm com zumbis. Ur-Dragon deixa de cortar a Dracogenesis primeiro (Mesa: −2,33 ±0,87 nesse par). Banco de 30 (run 48325229325): 30/30, +0,02 → +0,13.
+
 ## v0.249.0 — 09/12/2026 · T30 parte 1: planos combinados com peso
 - BONESINGER: misturar() (efeitos.ts) dá a cada plano peso = força (1 inteiro, ½ de lado) × cobertura no deck; valorPlano pondera por plano. Planos "de lado" pelo banco: dreno (Nekusar) e vida (Hope). Tela: "O plano: Punir mão 68% · Dreno 32%". Gabarito 66/75/77 → 67/75/77 (Hope volta ao exato). Banco de 30 (run 48325868234): 30/30, +0,02 → +0,12; Nekusar −4,0 → −0,5.
 

@@ -479,9 +479,9 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Dracogenesis → Aurelia, the Law Above",
-    "Smothering Tithe → Niv-Mizzet, Guildpact",
-    "Rhythm of the Wild → Frostcliff Siege",
+    "Smothering Tithe → Aurelia, the Law Above",
+    "Rhythm of the Wild → Niv-Mizzet, Guildpact",
+    "Heroic Intervention → Frostcliff Siege",
   ],
 }
 `;
@@ -570,8 +570,8 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "total": 100,
   "trocas": [
     "Toxic Deluge → Waste Not",
-    "Rooftop Storm → Ayara, First of Locthwain",
-    "Empty the Laboratory → Priest of Forgotten Gods",
+    "Empty the Laboratory → Ayara, First of Locthwain",
+    "Reanimate → Priest of Forgotten Gods",
   ],
 }
 `;
