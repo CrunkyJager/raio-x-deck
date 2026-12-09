@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-71",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "faltas que travam a T30 (5 cartas)",
+ "casos": [
+  {
+   "carta": "Clement, the Worrywort",
+   "situacao": "Sapo seu vira para mana",
+   "espera": "{G} ou {U} que só paga mágica de criatura"
+  },
+  {
+   "carta": "K'rrik, Son of Yawgmoth",
+   "situacao": "custo com {B}",
+   "espera": "cada {B} pode ser pago com 2 de vida"
+  },
+  {
+   "carta": "Zimone, Infinite Analyst",
+   "situacao": "1ª mágica com {X} do turno",
+   "espera": "custa {1} a menos por marcador +1/+1 na Zimone; a 2ª não"
+  },
+  {
+   "carta": "Terra, Herald of Hope",
+   "situacao": "dano de combate a jogador",
+   "espera": "paga {2}; o alvo é escolhido no gatilho reflexo"
+  },
+  {
+   "carta": "Najeela, the Blade-Blossom",
+   "situacao": "Warrior de outro jogador ataca",
+   "espera": "o controlador dele cria a ficha atacando"
+  }
+ ]
+}
