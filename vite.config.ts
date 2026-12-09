@@ -4,12 +4,13 @@
 // (quando a tag sair do index.html).
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const PASTAS = ['dados', 'db'];   // db/ = pedaços por identidade (T49, gerado no prebuild); dados/*.json (fetch, opcional)
 // auditoria 01/12: de planejamento/ só o roadmap vai ao site (diário, decisões e planos internos ficam fora)
-const SOLTOS = ['planejamento/roadmap.html'];
+// T40: manifest e ícones do app instalável (o sw.js vai à parte, com a versão do build dentro)
+const SOLTOS = ['planejamento/roadmap.html', 'manifest.webmanifest', 'icone.svg', 'icone-192.png', 'icone-512.png'];
 
 function classicos(): Plugin {
   let saida = 'dist';
@@ -21,6 +22,9 @@ function classicos(): Plugin {
       const html = readFileSync('index.html', 'utf8');
       const arqs = [...html.matchAll(/<script\s+src="([^"?:]+)(?:\?[^"]*)?"\s*><\/script>/g)].map(m => m[1]);
       for (const a of [...arqs, ...PASTAS, ...SOLTOS]) if (existsSync(a)) { mkdirSync(dirname(resolve(saida, a)), { recursive: true }); cpSync(a, resolve(saida, a), { recursive: true }); }
+      // T40: cada build tem um cache novo no service worker (o velho é apagado quando o novo assume)
+      const versao = (html.match(/RAIOX_V = "(\d+)"/) || [])[1] || String(Date.now());
+      writeFileSync(resolve(saida, 'sw.js'), readFileSync('sw.js', 'utf8').replace("'__VERSAO__'", `'${versao}-${Date.now().toString(36)}'`));
     },
   };
 }
