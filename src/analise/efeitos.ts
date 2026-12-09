@@ -3,7 +3,8 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia } from './planos';
+import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
+import { comandanteBanco } from './planos-banco';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
 export const EFX: Dic = {};
@@ -49,7 +50,9 @@ export function planoDe(A: Analise) {
   let fonte: 'ideia' | 'comandante' | 'nenhum' = 'nenhum';
   if (daIdeia.length) { fonte = 'ideia'; for (const x of daIdeia) { ativos.add(x.k); valor[x.k] = x.valor; } }
   else {
-    for (const pl of PLANOS) { const v = pl.peloComandante({ A, o, nome, mv, nAnexo, ativos, pb }); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
+    // T29 (c): o banco próprio de cada comandante; null = fora do banco ou com falta (esse vai para a regex de reserva)
+    const banco = A.cmds.map((c: Carta) => est.semBanco ? null : comandanteBanco(c.name));
+    for (const pl of PLANOS) { const v = pelosComandantes(pl, { A, o, nome, mv, nAnexo, ativos, pb }, banco); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
     if (ativos.size) fonte = 'comandante';
   }
   // pistas: o que as cartas sugerem e ainda não está ligado (só texto do quadro)

@@ -1,5 +1,5 @@
 {
- "_nota": "04/12/2026 v0.174.0: T21 fechada (IA padrão nos oponentes); partida = robô básico (RAIOX_AGENTE=basico), partida_ia = amostra 20 com IA; vel_ci = partidas/s no GitHub (T23 opção 1: não piorar 20%). | 08/12 v0.234.0: busca pela cor que falta/tutor de maior valor (WARLOCK) muda a base.",
+ "_nota": "04/12/2026 v0.174.0: T21 fechada (IA padrão nos oponentes); partida = robô básico (RAIOX_AGENTE=basico), partida_ia = amostra 20 com IA; vel_ci = partidas/s no GitHub (T23 opção 1: não piorar 20%). | 08/12 v0.234.0: busca pela cor que falta/tutor de maior valor (WARLOCK) muda a base. | 09/12 T29 (c): plano pelo banco próprio do comandante (BONESINGER) sobe o gabarito para 66/72/75.",
  "testa": "161/161",
  "partida": {
   "Stangg": 10.0,
@@ -9,9 +9,9 @@
   "turno": 9.9
  },
  "gabarito": {
-  "exato": 48,
-  "principal_no_gab": 52,
-  "gab_nos_prev": 53
+  "exato": 66,
+  "principal_no_gab": 72,
+  "gab_nos_prev": 75
  },
  "partida_ia": {
   "Stangg": 10.0,
