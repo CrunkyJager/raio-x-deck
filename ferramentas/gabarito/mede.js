@@ -13,7 +13,7 @@ const { createServer } = await import('vite');
 const vite = await createServer({ root: raiz, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
 const { planoDe } = await vite.ssrLoadModule('/src/analise/efeitos.ts');
 const { C } = await vite.ssrLoadModule('/src/analise/cartas.ts');
-const { PLANOS, FRASE } = await vite.ssrLoadModule('/src/analise/planos.ts');
+const { PLANOS, compararPlanos } = await vite.ssrLoadModule('/src/analise/planos.ts');
 await vite.close();
 
 const gab = JSON.parse(fs.readFileSync(path.join(aqui, 'planos.json'), 'utf8'));
@@ -26,8 +26,6 @@ for (const [num, nomePlano] of Object.entries(gab.planos)) {
   if (!pl) throw new Error(`plano ${num} "${nomePlano}" do gabarito não está no catálogo (src/analise/planos.ts)`);
   NUM_K[num] = pl.k; K_NUM[pl.k] = +num;
 }
-// a ordem do principal é a do quadro (FRASE: o primeiro plano ligado com frase é o que aparece); os sem frase vão depois, na ordem do catálogo
-const ORDEM = [...FRASE, ...PLANOS.map(p => p.k).filter(k => !FRASE.includes(k))];
 
 // nome do gabarito → cartas: nome exato, alias, frente de dupla face ("Esika, God of the Tree" → "Esika… // The Prismatic Bridge") ou parceiros ("A // B")
 const DBC = globalThis.CARD_DB.cards, ALIAS = globalThis.CARD_DB.alias || {};
@@ -35,9 +33,10 @@ function acharUma(nome) { if (DBC[nome]) return C(nome); if (ALIAS[nome] && DBC[
 function achar(nome) { const c = acharUma(nome); if (c) return [c]; const ps = nome.split(' // ').map(acharUma); return ps.length > 1 && ps.every(Boolean) ? ps : null; }
 function prever(cmds) {
   const P = planoDe({ cmds, uniq: [], cmdThemes: new Set(), tribe: null, ideia: '' });
-  // T30: os planos de lado (meia força) também entram; a ordem é a do peso na mistura e, no empate, a do quadro
+  // T30: os planos de lado (meia força) também entram. T65: a ordem é a do principal no site (compararPlanos: peso na
+  // mistura; no empate, o plano que menos comandantes ligam; depois a ordem do quadro)
   const ativos = new Set([...P.ativos, ...(P.fracos || [])]), fator = (k) => ((P.mistura || []).find(m => m.k === k) || {}).fator || 0;
-  const todos = ORDEM.filter(k => ativos.has(k) && K_NUM[k]).sort((a, b) => fator(b) - fator(a)).map(k => K_NUM[k]);   // a tribo não é plano do gabarito
+  const todos = PLANOS.map(p => p.k).filter(k => ativos.has(k) && K_NUM[k]).sort(compararPlanos(fator)).map(k => K_NUM[k]);   // a tribo não é plano do gabarito
   return { principal: todos[0] || null, todos, ativos: P.ativos, fracos: (P.fracos || []).filter(k => K_NUM[k]).map(k => K_NUM[k]) };
 }
 
@@ -83,7 +82,7 @@ Rodar de novo: \`node ferramentas/gabarito/mede.js\`. O CI (\`ferramentas/ci/ver
 | Planos ligados que não estão no gabarito (falsos, soma) | ${nFalsos} |
 
 ## Como se lê
-Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome. O principal previsto é o primeiro plano ligado na ordem do quadro (\`FRASE\`); a tribo não conta (não é plano do gabarito).
+Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome. O principal previsto é o primeiro plano ligado pela ordem do site (\`compararPlanos\`: peso na mistura; no empate, o plano que menos comandantes ligam, tabela de \`ferramentas/planos-raridade.mjs\`); a tribo não conta (não é plano do gabarito).
 
 ## Por plano
 "Achou" = o plano principal do gabarito está entre os ligados; "falsos" = vezes que o plano liga num comandante cujo gabarito não o tem.

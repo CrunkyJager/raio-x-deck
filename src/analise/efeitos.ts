@@ -3,7 +3,7 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
+import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco } from './planos-banco';
 
 export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
@@ -71,8 +71,8 @@ export function planoDe(A: Analise) {
     if (pl.k === 'ataque' && mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
   }
   for (const k of fracos) quer.push(`de lado (${planoPorK(k)!.n.toLowerCase()}): ${planoPorK(k)!.quer(nome, true).join('; ')}`);
-  // a frase é a do plano que mais pesa; empate fica na ordem de FRASE
-  const frase = FRASE.filter(k => ativos.has(k)).sort((a, b) => fator(b) - fator(a))[0];
+  // a frase é a do plano principal: o que mais pesa; no empate, o mais raro entre os comandantes (T65)
+  const frase = FRASE.filter(k => ativos.has(k)).sort(compararPlanos(fator))[0];
   // os planos olham 'ativos'; atk/voltron/goad/tribo/ativo ficam como atalho para quem lê o plano de fora (trocas, tela, montar)
   const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], fracos: [...fracos], mistura, frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
   return P;
@@ -99,7 +99,9 @@ export function misturar(A: Analise, P: Dic, ativos: Set<string>, fracos: Set<st
     return { k, forca, nDeck, bruto: forca * (0.5 + 0.5 * Math.min(1, nDeck / (pl.alvo ?? ALVO_DECK))) };
   });
   const total = linhas.reduce((s, l) => s + l.bruto, 0), maior = Math.max(...linhas.map(l => l.bruto));
-  return linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior })).sort((a, b) => b.fator - a.fator);
+  const mistura = linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior }));
+  const fatorDe = (k: string) => mistura.find(m => m.k === k)!.fator;
+  return mistura.sort((a, b) => compararPlanos(fatorDe)(a.k, b.k));   // T65: a mesma ordem do principal
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
 // pedra/dork/terreno: mana a mais todo turno, desde cedo; tesouro: mana guardada de uma vez; ritual: só no turno;
