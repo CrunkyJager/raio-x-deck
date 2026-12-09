@@ -5,7 +5,7 @@
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
-import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe } from './planos-banco';
+import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
@@ -81,6 +81,10 @@ export interface Plano {
   frase?: (nome: string) => string;
   /** o que o plano quer, com peso: quanto cada carta vale para ele (vai para valorPlano e daí para as trocas) */
   pesa?: (ctx: ContextoPeso) => void;
+  /** T30 parte 2: com quantas cartas do deck servindo ao plano ele chega ao peso cheio na mistura (padrão ALVO_DECK = 10 em
+   *  efeitos.ts). Plano estreito (poucas peças existem para ele, como combate extra) chega antes; os valores são provisórios
+   *  até a medida no banco de 30 */
+  alvo?: number;
   /** o deck quer atacar cedo: carta de 5+ manas pesa contra (salvo se outro plano ligado aceitaCaro) */
   ataca?: boolean;
   /** o plano aceita carta cara (goad joga devagar; stompy e trapaça querem a criatura enorme) */
@@ -117,6 +121,7 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'ataque', n: 'Aggro', sinonimos: ['ataque', 'aggro', 'combate', 'atacar', 'agressivo', 'bater'], edh: 'aggro', tipo: 'plano',
+    alvo: 6,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
     peloBanco: b => gatilhos(b).some(g => ehCombate(g) && !soEste(g)) || estaticas(b).some(e => (e.modo === 'dobraGatilho' && (e.evs || []).some((ev: string) => EVS_COMBATE.has(ev))) || (e.modo === 'continuo' && e.afeta !== 'este' && ehSeu(e.afeta) && !e.afeta.este && (e.kw || []).some((k: any) => k.k === 'pressa' || k.k === 'golpeDuplo'))) || b.objs.some(o => o.o === 'atacantes' && o.de !== 'oponentes'),
     peloComandante: ({ o }) => ATAQUE_RX.test(o) || /creature attacking causes/i.test(o),
     pelasCartas: ({ o }) => ATAQUE_RX.test(o),
@@ -153,6 +158,10 @@ export const PLANOS: Plano[] = [
     pesa: ({ c, rl, o, soma }) => {   // gerador de ficha que repete, hino e finalizador em massa
       const pb = est.semBanco ? null : perfilBanco(c.name);
       if (rl.has('tokens')) { const rep = pb ? pb.rep.has('tokens') : /Whenever|At the beginning|\{T\}[^:\n]*:[^\n]*create/i.test(o); soma(rep ? 1.5 : 0.5, rep ? 'gera fichas de novo a cada turno ou gatilho: enche a mesa para o plano' : undefined); }
+      // T30 parte 2 (caso do WARLOCK, Clavileño): compra quando criatura sua (ou a equipada) morre/entra: a ficha vira carta
+      const bc = est.semBanco ? null : comandanteBanco(c.name);
+      if (bc && compraQuando(bc, g => (g.ev === 'morre' || g.ev === 'entra') && !!g.quem && typeof g.quem === 'object' && !g.quem.este && !(g.quem.sub || []).includes('escolhido') && (g.quem.equipada === true || (ehTipo(g.quem, 'Creature') && ehSeu(g.quem)))))
+        soma(1.5, 'compra com as fichas que morrem ou entram: a mesa larga vira carta');
       if (OVERRUN.test(o)) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
       else if (HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
     },
@@ -199,6 +208,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #6): vários combates por turno. Sinal: >= 3 cartas de combate extra (ou o comandante dá).
     k: 'combates', n: 'Combate extra', sinonimos: ['combate extra', 'extra combat', 'combates extras', 'fases de combate'], edh: null, tipo: 'plano',
+    alvo: 5,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
     peloBanco: b => efeitos(b).some(e => e.op === 'faseExtra' && e.fase === 'combate'),
     peloComandante: ({ o }) => COMBATE_RX.test(o),
     pelasCartas: ({ A, o }) => COMBATE_RX.test(o) || A.uniq.filter(c => COMBATE_RX.test(c.o || '')).length >= 3,
@@ -411,6 +421,7 @@ export const PLANOS: Plano[] = [
   {
     // T27 parte 2 (planos.md #18): encadear turnos extras. Sinal: o comandante dá turno extra ou o deck tem >= 4.
     k: 'turnos', n: 'Turnos extras', sinonimos: ['turnos extras', 'extra turns'], edh: 'extra turns', tipo: 'plano',
+    alvo: 5,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
     peloBanco: b => temOp(b, 'turnoExtra'),
     peloComandante: ({ o }) => TURNO_RX.test(o),
     pelasCartas: ({ A, o }) => TURNO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && TURNO_RX.test(c.o || '')).length >= 4,
@@ -661,6 +672,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #35): carta que diz "você ganha o jogo" (Thassa's Oracle, Approach, Coalition Victory).
     // Sinal: o comandante tem vitória alternativa, ou o deck tem >= 2 cartas de vitória alternativa.
     k: 'altwin', n: 'Vitória alternativa', sinonimos: ['vitória alternativa', 'alt win', 'alternate win'], edh: null, tipo: 'plano',
+    alvo: 3,   // T30 parte 2: plano estreito (provisório até a medida no banco de 30)
     peloBanco: b => temOp(b, 'ganharJogo', 'perderJogo'),
     peloComandante: ({ o }) => ALTWIN_RX.test(o),
     pelasCartas: ({ A, o }) => ALTWIN_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ALTWIN_RX.test(c.o || '')).length >= 2,
@@ -689,6 +701,10 @@ export const PLANOS: Plano[] = [
     pesa: ({ c, P, soma }) => {
       if (subtypes(c).includes(P.tribo)) soma(1, `é ${P.tribo}: conta para ${P.nome}`);
       else if (!est.semBanco && perfilBanco(c.name)?.triboQualquer) soma(1, `cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`);   // T60
+      // T30 parte 2 (caso do WARLOCK, Hakbal): compra quando o tipo (escolhido ou o da tribo) entra ou ataca
+      const bc = est.semBanco ? null : comandanteBanco(c.name);
+      if (bc && compraQuando(bc, g => !!g.quem && typeof g.quem === 'object' && ((g.quem.sub || []).includes('escolhido') || (g.quem.sub || []).includes(P.tribo))))
+        soma(1.5, `compra quando um ${P.tribo} entra ou ataca: motor de cartas da tribo`);
     },
   },
   {

@@ -63,3 +63,22 @@ describe('T30 parte 2: pesa do dreno pelo banco', () => {
     expect(artista).toBeGreaterThan(0); expect(tremor).toBeGreaterThan(0);
   });
 });
+describe('T30 parte 2: motor de compra do tema (casos do WARLOCK)', () => {
+  test('Skullclamp pesa na mesa larga (Clavileño)', () => {
+    const A = deck('Clavileño, First of the Blessed', ['Skullclamp', 'Arcane Signet'], 'fichas');
+    expect(A.plano.ativos).toContain('largo');
+    expect(valorPlano(A, C('Skullclamp')).v).toBeGreaterThan(valorPlano(A, C('Arcane Signet')).v);
+  });
+  test('Kindred Discovery pesa na tribo (Hakbal, Merfolk)', () => {
+    const A = deck('Hakbal of the Surging Soul', ['Kindred Discovery', 'Arcane Signet']);
+    A.tribe = ['Merfolk', 1]; A.plano = planoDe(A);
+    expect(valorPlano(A, C('Kindred Discovery')).v).toBeGreaterThan(valorPlano(A, C('Arcane Signet')).v);
+  });
+});
+describe('T30 parte 2: alvo de cobertura por plano', () => {
+  test('plano estreito (combate extra) chega ao peso cheio com menos cartas que o padrão', async () => {
+    const { PLANOS } = await import('./planos'), { ALVO_DECK } = await import('./efeitos');
+    const alvo = (k: string) => PLANOS.find((p: any) => p.k === k)!.alvo ?? ALVO_DECK;
+    expect(alvo('combates')).toBeLessThan(ALVO_DECK); expect(alvo('ataque')).toBeLessThan(ALVO_DECK); expect(alvo('largo')).toBe(ALVO_DECK);
+  });
+});

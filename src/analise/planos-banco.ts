@@ -83,6 +83,9 @@ export function drenoDe(b: ComandanteBanco): 'repete' | 'uma' | null {
   if (gats.some(g => fxDe(g).some(fere)) || efeitos(b).some(fere)) return 'uma';
   return null;
 }
+/** T30 parte 2: motor de compra do tema: gatilho que compra quando algo do tema acontece (Skullclamp: a criatura equipada
+ *  morre, com ficha é compra todo turno; Kindred Discovery: o tipo escolhido entra ou ataca). `quem` diz o que dispara */
+export const compraQuando = (b: ComandanteBanco, quem: (g: Obj) => boolean) => gatilhos(b).some(g => quem(g) && fxDe(g).some(e => e.op === 'comprar' && (e.quem === 'voce' || e.quem == null)));
 /** um filtro de criatura poderosa (poder 4+) */
 export const poderAlto = (f: Obj) => !!f.poder && typeof f.poder === 'object' && typeof f.poder.min === 'number' && f.poder.min >= 4;
 /** conta "quantos você controla" de criaturas/fichas/um tipo de criatura: escala com a mesa larga */
