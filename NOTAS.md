@@ -15,6 +15,12 @@ Ferramenta de análise de decks de Commander (Magic), feita pelo CrunkyJager com
 Site estático no GitHub Pages: https://crunkyjager.github.io/raio-x-deck/
 Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Arena, do Edgar (artefato na conta do serviço).
 
+## Cartas coladas sem registro no banco (T33, 09/12/2026, BONESINGER, ramo `t33-sem-registro`)
+- `node ferramentas/sem-registro.mjs` junta as listas de prova (banco de 30 em `ferramentas/calibra/banco.json`, `exemplos.js`, comandantes do `ferramentas/gabarito/planos.json`), conta as cartas sem arquivo em `banco/cartas` (frente, faces e nome cheio "A // B"; básicos fora; apelido do Universes Within vira o nome oficial pelo `cards-db.js`) e grava a fila em `planejamento/t33-fila.md`, no formato da `t65-fila.md` ("fila N–M" para os lotes).
+- Ordem da fila: rank do EDHREC (`r` do `cards-db.js`, o `edhrec_rank` do Scryfall; menor = mais decks), sem rede. "A // B" que a base não conhece como carta de duas faces é par de parceiros e conta como duas cartas.
+- CI: passo leve no `testes-e-site.yml` (`--confere`, continue-on-error) põe o número no resumo e fica amarelo quando a fila gravada está desatualizada (rodar a ferramenta e fazer commit).
+- Medida de 09/12/2026: **19 de 1.735 cartas coladas** sem registro — banco de 30 0/1.538, exemplos 0/287, gabarito 19/109 (só comandantes do gabarito). Kefka, Court Mage não está no `cards-db.js` (fica no fim da fila, sem rank).
+
 ## Redutor de custo pelo banco (09/12/2026, WARLOCK, ramo `warlock-efRamp-banco`)
 - `perfilBanco(c).reduz = {qtd, afeta, gratis}` sai do `est` da carta: `reduzCusto` sem `se`/`deHabil`/`aoMirar` (só as suas mágicas), ou `custoAlternativo` com `gratis` e sem `pagar` (Dracogenesis), que agora também conta como ramp 'reduz'.
 - `efRamp` usa isso antes da regex: ramp = (0,2 + 0,8 × parte do deck que o filtro pega × min(3, qtd)) × tarde (custo ≥ 4: ×(7−custo)/4, piso 0,25). Custo alternativo de graça poupa a mana média das que ele pega (até 4). O filtro lê tipo, subtipo (`escolhido` = a tribo), `nao` e **cor** (pela cor do custo de mana: Nightscape Familiar pega 52% do Nekusar, não 100%). `motorReduz` usa a mesma fração.
