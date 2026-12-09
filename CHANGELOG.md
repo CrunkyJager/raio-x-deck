@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.238.0 — 09/12/2026 · faixa de ramp e compra pelo plano e pela curva; lote 66
+- src/analise/faixas.ts: a faixa fixa de ramp (10–15) e compra (10–16) passa a depender da curva média, do número de cores e da pressa do plano (curva baixa e plano rápido pedem menos; 5 cores e curva alta, mais). Banco de 30 (run 48158321955 × main 48137824563): 30/30, média −0,25 → −0,08; First Sliver −4,0 → +5,5 (deixa de cortar 6 ramps), Teysa −4,5 → −2,5, Baylen −3,5 → −4,0 (ruído, ±2,2; trocas só mudaram de par). WARLOCK.
+- Lote 66 do motor: Najeela, Eriette (gabarito de planos) + caso Vitest da Eriette. SPIRITSEER.
+
 ## v0.237.0 — 08/12/2026 · lotes 64 e 65 do motor
 - 5 comandantes do gabarito de planos: Sisay, Captain N'ghathrod (64); Alela, Clement, Zimone (65). Motor: filtro moidaNoTurno ("put there from their library this turn": moer marca a carta). Casos Vitest de N'ghathrod, Sisay, Alela (1ª mágica no turno do oponente) e Clement. Em falta: Clement (mana dos Frogs), Zimone (redução de custo com X). SPIRITSEER.
 
