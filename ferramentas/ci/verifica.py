@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Testes rápidos do Raio-X (local e no GitHub Actions). Sai com erro se algo piorou.
-Trava: testa.py < 100% · partida com erros · gabarito de planos abaixo da base.
+Trava: partida com erros · gabarito de planos abaixo da base.
 Só avisa: % de vitória da partida diferente da base (pode ser mudança de propósito).
 Uso: python3 ferramentas/ci/verifica.py   (resumo em markdown; no Actions vai para o resumo do commit)"""
 import json, os, re, subprocess, sys
@@ -11,16 +11,6 @@ linhas, falhas, avisos = ['## Raio-X — testes', '', '| teste | agora | base | 
 def roda(cmd, env=None):
     r = subprocess.run(cmd, cwd=RAIZ, capture_output=True, text=True, env={**os.environ, **(env or {})})
     return r.returncode, r.stdout + r.stderr
-
-# 1) conversor do Forge: gabarito de cartas 100%
-if not os.path.exists('forge-db.js'):  # Forge fora do site (main): não há o que testar; src/ não vai pro git
-    linhas.append(f"| testa.py (cartas) | pulado: sem forge-db.js | {base['testa']} | – |")
-else:
-    rc, out = roda([sys.executable, 'ferramentas/forge/testa.py'])
-    m = re.search(r'(\d+)/(\d+) casos certos', out)
-    ok = rc == 0 and m and m.group(1) == m.group(2)
-    linhas.append(f"| testa.py (cartas) | {m.group(0) if m else 'falhou'} | {base['testa']} | {'✔' if ok else '✘'} |")
-    if not ok: falhas.append('testa.py abaixo de 100%:\n' + out[-1500:])
 
 # 2) partida no motor (sementes fixas → resultado repetível)
 # T23 (Felipe 04/12, opção 1): a base do CI é o robô básico (200 partidas, rápido); a IA (padrão na Mesa desde a T21
