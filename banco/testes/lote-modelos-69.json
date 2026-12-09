@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-69",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "gabarito de planos (comandantes que faltam) (2 cartas)",
+ "casos": [
+  {
+   "carta": "Hashaton, Scarab's Fist",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  },
+  {
+   "carta": "Atraxa, Grand Unifier",
+   "situacao": "uso normal",
+   "espera": "faz o que o Oracle diz"
+  }
+ ]
+}
