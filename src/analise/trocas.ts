@@ -243,9 +243,13 @@ export function montarTrocas(analise: Analise) {
   trocasDeBracketMenor(montagem);
   trocasDeBracketMaior(montagem);
   trocasDePreco(montagem);
+  // faltando 5 ou mais terrenos abaixo do mínimo da faixa, terreno vem antes da triangulação: senão ela gasta os cortes
+  // e não sobra carta para dar lugar a terreno (The Ur-Dragon: 36 terrenos para 41–44, nenhuma troca de terreno)
+  const terrenoPrimeiro = faltaMuitoTerreno(montagem);
+  if (terrenoPrimeiro) trocasDeTerrenos(montagem);
   trocasDaTriangulacao(montagem);
   trocasDeCores(montagem);
-  trocasDeTerrenos(montagem);
+  if (!terrenoPrimeiro) trocasDeTerrenos(montagem);
   return montagem.trocas;
 }
 
@@ -490,6 +494,10 @@ function trocasDeCores(m: Montagem) {
     }
   }
 }
+
+/** terrenos que faltam a partir dos quais as trocas de terreno passam à frente da triangulação */
+export const FALTA_TERRENO_PRIMEIRO = 5;
+function faltaMuitoTerreno(m: Montagem) { const faixa = m.faixaTerra; return !!faixa && faixa.lo - m.conta.lands >= FALTA_TERRENO_PRIMEIRO; }
 
 /** 3b) terrenos de menos */
 function trocasDeTerrenos(m: Montagem) {
