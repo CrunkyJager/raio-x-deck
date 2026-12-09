@@ -1,5 +1,5 @@
 {
- "_nota": "04/12/2026 v0.174.0: T21 fechada (IA padrão nos oponentes); partida = robô básico (RAIOX_AGENTE=basico), partida_ia = amostra 20 com IA; vel_ci = partidas/s no GitHub (T23 opção 1: não piorar 20%). | 08/12 v0.234.0: busca pela cor que falta/tutor de maior valor (WARLOCK) muda a base. | 09/12 T29 (c): plano pelo banco próprio do comandante (BONESINGER) sobe o gabarito para 66/72/75.",
+ "_nota": "04/12/2026 v0.174.0: T21 fechada (IA padrão nos oponentes); partida = robô básico (RAIOX_AGENTE=basico), partida_ia = amostra 20 com IA; vel_ci = partidas/s no GitHub (T23 opção 1: não piorar 20%). | 08/12 v0.234.0: busca pela cor que falta/tutor de maior valor (WARLOCK) muda a base. | 09/12 T29 (c): plano pelo banco próprio do comandante (BONESINGER) sobe o gabarito para 66/72/75. | 09/12 v0.246.1: lotes 69+70 põem Sephiroth, Necrobloom e Hope Estheim no banco → 65/73/76 (Hope acha mill e vida na ordem trocada; caso da T30).",
  "testa": "161/161",
  "partida": {
   "Stangg": 10.0,
@@ -9,9 +9,9 @@
   "turno": 9.9
  },
  "gabarito": {
-  "exato": 66,
-  "principal_no_gab": 72,
-  "gab_nos_prev": 75
+  "exato": 65,
+  "principal_no_gab": 73,
+  "gab_nos_prev": 76
  },
  "partida_ia": {
   "Stangg": 10.0,

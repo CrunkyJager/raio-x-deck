@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.246.1 — 09/12/2026 · base do gabarito de planos
+- ferramentas/ci/base.json 66/72/75 → 65/73/76: com os lotes 69+70, Sephiroth (perde o falso Aggro) e The Necrobloom (acha terrenos no cemitério) melhoram; Hope Estheim acha mill e vida, mas com vida em 1º (perde o exato). Hope vira caso da T30 (peso dos planos).
+
 ## v0.246.0 — 09/12/2026 · lotes 69 e 70 do motor; trocas de terrenos
 - Lotes 69+70 (SPIRITSEER): Hashaton, Atraxa GU, Hope Estheim, Quintorius, The Necrobloom, Sephiroth (+ casos Vitest). Motor: M.dragarDe lê dragar dado por permanente a cartas do cemitério (Necrobloom).
 - Trocas de terrenos (WARLOCK, ramo warlock-terrenos): banco de 30 (run 48298020612): 30/30, média −0,08 → +0,05; só 7 decks mudam, todos dentro do erro (Hakbal −3,0 → 0,0; Bumbleflower −3,5 → −4,5). Mesa n=300 Pantlaza Cultivate→Battlefield Forge −0,67 ±1,33 (par de risco, dentro do erro).
