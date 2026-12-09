@@ -35,6 +35,7 @@
         <div class="rep-tipos" role="radiogroup" aria-label="Tipo">{#each TIPOS as [v, r]}<button class="vchip {tipo === v ? 'on' : ''}" role="radio" aria-checked={tipo === v} onclick={() => (tipo = v)}>{r}</button>{/each}</div>
         <label class="rep-campo"><span>O que aconteceu?</span><textarea bind:value={texto} maxlength={LIMITE.texto} rows="6" placeholder="Ex.: conjurei Cultivate e nenhum terreno apareceu para escolher."></textarea><small>{texto.length}/{LIMITE.texto}</small></label>
         <label class="rep-campo"><span>Seu nome ou contato (opcional)</span><input bind:value={contato} maxlength={LIMITE.contato} placeholder="para o Felipe poder responder"></label>
+        <p class="note rep-priv">O contato só serve para te responder e é apagado em até 90 dias. Junto vão a versão do site, o navegador e o deck/partida da tela, sem nada que te identifique.</p>
         <details class="rep-junto"><summary>Vai junto, sozinho</summary><ul>
           <li>Versão {(window as any).RAIOX_V || '?'} · {navigator.userAgent.slice(0, 80)}…</li>
           {#if ctx?.deck}<li>Deck: {ctx.deck}</li>{/if}

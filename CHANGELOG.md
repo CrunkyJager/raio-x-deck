@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.241.0 — 09/12/2026 · aviso de privacidade (segurança de dados, 2º passo)
+- Rodapé: o que o Raio-X guarda (sem conta nada sai do navegador; com conta só nome, e-mail e decks salvos, lidos só pelo dono). "Reportar problema": o contato é apagado em até 90 dias. `node ferramentas/reportes.mjs --limpa-contato` apaga o contato dos reportes com mais de 90 dias.
+
 ## v0.240.0 — 09/12/2026 · lotes 67 e 68 do motor
 - 6 comandantes do gabarito de planos: Jodah, Toph, Tivit (67); Prismari, Yidris, Fire Lord Azula (68). Motor: M.kwNaPilha (pilha/permissoes.ts) generaliza o M.cascatas: tempestade/cascata dadas por estática a mágicas na pilha; efeitoTemporario aceita cascata. Casos Vitest: Jodah, Toph, Prismari, Yidris. Em falta: Jodah (descobrir), Tivit (só os 2 votos seus). 27 dos 64 comandantes do gabarito já no banco. SPIRITSEER.
 
