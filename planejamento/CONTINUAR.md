@@ -1,11 +1,18 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 09/12/2026 10h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 09/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 09/12 18h30 — main = v0.250.0
+- v0.248 lote 72 (dano a um jogador dispara uma vez por jogador; Zhulodok, Goro-Goro, Lucea Kane, Ojer Axonil) · **v0.249 T30 parte 1** (BONESINGER: planos combinados com peso; gabarito 67/75/77; banco de 30 +0,12, run 48325868234) · **v0.250 sinergia lê custo alternativo** (WARLOCK: Dracogenesis, Rooftop Storm deixam de ser cortadas; banco +0,13, run 48325229325).
+- **Decidi sem você (revisar):** fila do WARLOCK aprovada por mim: prioridade dos terrenos (vira v0.251 depois de refazer o merge com a main), piso da faixa nas trocas (+0,00 no banco, run 48326182412; só junta se não piorar a main), regerar sinergia-db.js, efRamp lendo redução de custo do banco, corte de terreno saindo primeiro das cartas que entraram.
+- **Memória:** o PC tem 7 GB no WSL e o sistema matou vite + partida Stangg 200 + cobertura juntos. O `raiox-pesado` agora espera ter 2,5 GB livres antes de rodar. O BONESINGER aguarda o seu "pode rodar" para voltar aos testes pesados da T30 parte 2.
+- **Rodando:** BONESINGER T30 parte 2 (dreno pelo banco, alvo de cobertura por plano; casos Skullclamp/Kindred Discovery) · SPIRITSEER lote 73 (Storm, Hylda, Mr. House, Captain America, Henzie) · WARLOCK terrenos-prioridade.
+- **Só você:** chave reCAPTCHA v3 → `SITE_KEY` em src/conta/firebase.ts (liga o App Check); restringir a apiKey do Firebase ao domínio do site.
 
 ## 09/12 15h30 — main = v0.247.0
 - v0.245 **lista com nomes em português** (LigaMagic): o site pedia dados/nomes-pt.json, que nunca existiu; agora gera pelo Scryfall (25,5 mil nomes) e só baixa quando a lista tem carta não reconhecida.
