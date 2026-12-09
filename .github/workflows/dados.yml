@@ -1,6 +1,6 @@
 # T34: atualização semanal automática. Baixa o Scryfall, marca no banco próprio as erratas (oracleHash mudou), as cartas
-# que sumiram e as novas (coleção nova, fora do cards-db.js) em planejamento/t34-semanal.md, roda os testes e, se a fila
-# mudou e os testes passaram, abre (ou atualiza) um PR do ramo robo/semanal para a main. Nada publica sem PR + testes verdes
+# que sumiram e as novas (coleção nova, fora do cards-db.js) em planejamento/t34-semanal.md, põe as novas no cards-db.js
+# (ferramentas/db/cards_db.py, T34 parte 2), roda os testes e, se algo mudou e os testes passaram, abre (ou atualiza) um PR do ramo robo/semanal para a main. Nada publica sem PR + testes verdes
 # do "Testes e site" na main. Falha aqui = e-mail do GitHub para o dono do repositório.
 # Fora da main (workflow_dispatch em outro ramo) roda em ensaio: mede e testa, mas não abre PR.
 # Para o PR sair, o repositório precisa de Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
@@ -9,6 +9,8 @@ on:
   schedule:
     - cron: '0 8 * * 2'   # terça 5h de Brasília (depois dos preços de segunda)
   workflow_dispatch:
+  push:
+    branches: [t34-cardsdb]   # ENSAIO: sai antes de juntar
 permissions:
   contents: write
   pull-requests: write
@@ -30,8 +32,10 @@ jobs:
         run: |
           set -o pipefail
           python3 -I banco/ferramentas/semanal.py --baixa | tee semanal.log
+          # depois da fila (que compara com a base de antes): carta nova entra no cards-db.js, com as tags do Scryfall
+          python3 -I ferramentas/db/cards_db.py --bulk "$(ls ~/.cache/raiox/scryfall/oracle-cards-semanal.*)" | tee -a semanal.log
           { echo '## Atualização semanal (T34)'; echo '```'; cat semanal.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          if git diff --quiet -- planejamento/t34-semanal.md; then
+          if git diff --quiet -- planejamento/t34-semanal.md cards-db.js; then
             echo "muda=0" >> "$GITHUB_OUTPUT"; echo 'Fila igual à da main: nada a propor.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo "muda=1" >> "$GITHUB_OUTPUT"
@@ -49,7 +53,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c robo/semanal
-          git add planejamento/t34-semanal.md
+          git add planejamento/t34-semanal.md cards-db.js
           git commit -m "Fila semanal do Scryfall ($(date +%d/%m/%Y)): $(head -1 semanal.log)"
           git push -f origin robo/semanal
           if [ -n "$(gh pr list --head robo/semanal --state open --json number -q '.[].number')" ]; then
