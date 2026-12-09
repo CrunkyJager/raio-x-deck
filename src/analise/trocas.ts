@@ -108,9 +108,15 @@ export function triangula(A: Analise, ctx: Dic) {
     // pré-seleção: as 80 que mais somem com o deck como está
     const ent = pool.filter(c => !ctx.usedIn.has(c.name)).map(c => { const e = efDe(c); let g = plano(c); for (const k in e) if (listas[k]) { const b = listas[k].concat([e[k]]); g += valorK(k, b) - valorK(k, listas[k]); } g += bar(c) * terraB(); return { c, g }; }).sort((a, b) => b.g - a.g).slice(0, 80);
     let best: any = null;
+    // piso da faixa: função que já está no mínimo (ou abaixo) não perde carta, a não ser que a que entra também a faça
+    // (Baylen: a triangulação levava a proteção de 6 para 2, com a faixa 3–8)
+    const tem = (k: string) => listas[k].filter((x: number) => x > 0).length;
+    const noPiso = (c: Carta) => Object.entries(efDe(c)).filter(([k, x]) => EF_K.includes(k) && (x || 0) > 0 && listas[k] && tem(k) - 1 < refs.find(r => r.k === k)!.lo).map(([k]) => k);
+    const piso = new Map(sais.map(s => [s.c, noPiso(s.c)]));
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
       if (!podeSairPor(A, s.c, e.c)) continue;   // ramp, compra e peça do plano só saem por carta que faça o mesmo
+      const pisoS = piso.get(s.c)!; if (pisoS.length) { const ee = efDe(e.c) as Dic<number>; if (pisoS.some(k => !(ee[k] > 0))) continue; }
       const r = ganho(s.c, e.c); const g = r.g - 0.04 * Math.log10(1 + (e.c.usd || 0));
       if (!best || g > best.g) best = { sai: s.c, entra: e.c, g, det: r.det, corpoV: { [s.c.name]: corpo(s.c) || 0, [e.c.name]: corpo(e.c) || 0 } };
     }
@@ -500,7 +506,9 @@ function trocasDeTerrenos(m: Montagem) {
   // terreno é genérico: carta guardada não sai por ele, a não ser que cada função guardada dela (ramp, compra) esteja acima
   // do máximo da faixa: aí o deck tem dessa função de sobra e falta terreno (peça do plano continua guardada)
   const sobraTudo = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return !k.includes('plano') && k.every(f => { const r = m.faixaDe(f); return !!r && m.conta[f] > r.hi; }); };
-  const guardada = (c: Carta) => !podeSairPor(analise, c, null) && !sobraTudo(c);
+  // piso da faixa (como na triangulação): o terreno não tira a carta que deixaria uma função abaixo do mínimo
+  // (Baylen: depois da triangulação a proteção estava em 3, e o Grand Crescendo saía por Opal Palace)
+  const guardada = (c: Carta) => (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
   for (let i = 0; i < quantas; i++) {
     const corte = m.proximoCorte(guardada); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
     const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
