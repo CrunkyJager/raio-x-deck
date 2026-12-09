@@ -2,7 +2,9 @@
 """T34: atualização semanal. Baixa o bulk oracle-cards do Scryfall e marca o que pede trabalho no banco próprio:
 - errata: carta de banco/cartas cujo texto Oracle mudou (oracleHash ≠ hash do texto atual) → revisar;
 - sumiu: carta de banco/cartas que o Scryfall não acha mais (pelo id nem pelo nome) → conferir;
-- nova: carta legal no Commander que nem o cards-db.js nem banco/cartas conhecem (coleção nova) → escrever.
+- nova: carta legal no Commander que o cards-db.js não conhecia (coleção nova) → escrever. Rode antes do gerador do
+  cards-db.js (ferramentas/db/cards_db.py), que acrescenta a carta na base; a nova fica na fila (lida do t34-semanal.md
+  anterior) até ganhar arquivo em banco/cartas.
 Grava planejamento/t34-semanal.md (sem data dentro: o arquivo só muda quando a fila muda, e aí o robô abre PR).
 uso: python3 banco/ferramentas/semanal.py [--baixa] [--bulk ARQ]
      --baixa: baixa o bulk do dia para o cache (~/.cache/raiox/scryfall/) e usa ele; sem isso usa o mais novo do cache.
@@ -38,6 +40,13 @@ def nomes_da_base():
     db = json.loads(re.sub(r'^window\.CARD_DB\s*=\s*', '', txt).rstrip().rstrip(';'))
     return set(db['cards']) | set(db.get('alias', {}))
 
+def novas_da_fila():
+    """nomes da seção Novas do t34-semanal.md gravado (as da semana anterior seguem na fila até ganhar arquivo)"""
+    if not os.path.exists(ARQ_FILA): return set()
+    txt = open(ARQ_FILA, encoding='utf-8').read()
+    if '## Novas' not in txt: return set()
+    return {m.group(1) for m in re.finditer(r'^\| \d+ \| (.+?) \| [A-Z0-9]* \|', txt.split('## Novas', 1)[1], re.M)}
+
 def cartas_unicas():
     """uma carta do Scryfall por oracle_id"""
     vistos = {}
@@ -61,12 +70,12 @@ def montar():
         h = oraculo.hash8(c)
         if h != d.get('oracleHash'):
             erratas.append((c.get('edhrec_rank') or 10**9, d['n'], arq, d.get('oracleHash', '—'), h))
-    base = nomes_da_base()
+    base = nomes_da_base() - novas_da_fila()
     novas = []
     for c in por_id.values():
         if c.get('legalities', {}).get('commander') != 'legal': continue
         nm = c['name']
-        if nm in base or nm.split(' // ')[0] in base or nm in registradas: continue
+        if nm in base or nm.split(' // ')[0] in base or nm in registradas or nm.split(' // ')[0] in registradas: continue
         novas.append((c.get('edhrec_rank') or 10**9, nm, c.get('set', '').upper(), c.get('released_at', ''), c.get('type_line', '')))
     erratas.sort(); novas.sort(key=lambda x: (x[0], x[3], x[1]))
     return erratas, sumiram, novas
