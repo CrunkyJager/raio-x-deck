@@ -56,6 +56,8 @@ export function planoDe(A: Analise) {
     if (ativos.size) fonte = 'comandante';
     // T30: o comandante que serve a um plano de lado (o gatilho é de outro plano, o efeito é deste) liga esse plano com meia força
     for (const pl of PLANOS) if (!ativos.has(pl.k) && pl.peloBancoFraco && banco.some(b => b && pl.peloBancoFraco!(b, { A, o, nome, mv, nAnexo, ativos, pb }))) fracos.add(pl.k);
+    // sem plano inteiro, o de lado é o plano (Frodo: só conta a vida ganha, e a vida é o plano dele)
+    if (!ativos.size && fracos.size) { for (const k of fracos) ativos.add(k); fracos.clear(); fonte = 'comandante'; }
   }
   // pistas: o que as cartas sugerem e ainda não está ligado (só texto do quadro)
   const pelasCartas = new Set<string>(), pistas: string[] = [];

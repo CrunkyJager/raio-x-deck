@@ -5,9 +5,9 @@
  "faltam": [],
  "exato": 66,
  "principal_no_gab": 73,
- "gab_nos_prev": 75,
+ "gab_nos_prev": 76,
  "sem_palpite": 23,
- "falsos": 34,
+ "falsos": 33,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -644,19 +644,15 @@
    "gab_sec": [],
    "prev_principal": 9,
    "prev_todos": [
-    9,
-    3
+    9
    ],
    "ativos": [
-    "ataque",
     "aristo"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -914,15 +910,15 @@
    "prev_principal": 12,
    "prev_todos": [
     12,
-    21
+    13
    ],
    "ativos": [
     "landfall",
-    "cemit"
+    "terrcemit"
    ],
    "exato": false,
    "principal_no_gab": false,
-   "gab_nos_prev": false,
+   "gab_nos_prev": true,
    "falsos": [
     12
    ],
@@ -1538,7 +1534,8 @@
    ],
    "prev_principal": 22,
    "prev_todos": [
-    22
+    22,
+    11
    ],
    "ativos": [
     "mill"
@@ -1547,8 +1544,12 @@
    "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [],
-   "fracos": [],
-   "fracos_certos": []
+   "fracos": [
+    11
+   ],
+   "fracos_certos": [
+    11
+   ]
   },
   {
    "nome": "Phenax, God of Deception",

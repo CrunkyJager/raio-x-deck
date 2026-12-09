@@ -9,9 +9,9 @@ Rodar de novo: `node ferramentas/gabarito/mede.js`. O CI (`ferramentas/ci/verifi
 |---|---|
 | Principal exato | **66/109 (60,6%)** |
 | Principal previsto está no gabarito (principal ou secundário) | 73/109 (67,0%) |
-| Principal do gabarito aparece entre os planos ligados | 75/109 (68,8%) |
+| Principal do gabarito aparece entre os planos ligados | 76/109 (69,7%) |
 | Sem plano nenhum | 23/109 |
-| Planos ligados que não estão no gabarito (falsos, soma) | 34 |
+| Planos ligados que não estão no gabarito (falsos, soma) | 33 |
 
 ## Como se lê
 Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome. O principal previsto é o primeiro plano ligado na ordem do quadro (`FRASE`); a tribo não conta (não é plano do gabarito).
@@ -25,7 +25,7 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 15 Enchantress / artefatos (valor por tipo) | `enchant` | 5 | 4 | 4 | 0 |
 | 4 Criaturas grandes (stompy) | `grande` | 4 | 2 | 3 | 2 |
 | 10 Dreno / group slug | `dreno` | 4 | 2 | 2 | 2 |
-| 13 Terrenos do cemitério (lands) | `terrcemit` | 4 | 1 | 2 | 1 |
+| 13 Terrenos do cemitério (lands) | `terrcemit` | 4 | 1 | 3 | 1 |
 | 9 Aristocratas | `aristo` | 4 | 4 | 4 | 0 |
 | 14 Blink / ETB | `blink` | 4 | 2 | 2 | 0 |
 | 22 Mill (oponentes) | `mill` | 4 | 4 | 4 | 0 |
@@ -33,7 +33,7 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 29 Goad / política | `goad` | 4 | 2 | 2 | 0 |
 | 31 Group hug | `hug` | 4 | 4 | 4 | 0 |
 | 34 Combo infinito | `combo` | 4 | 0 | 1 | 0 |
-| 3 Aggro | `ataque` | 3 | 2 | 3 | 10 |
+| 3 Aggro | `ataque` | 3 | 2 | 3 | 9 |
 | 16 Spellslinger | `spells` | 3 | 2 | 2 | 3 |
 | 12 Landfall | `landfall` | 3 | 3 | 3 | 2 |
 | 1 Voltron | `voltron` | 3 | 3 | 3 | 1 |

@@ -8,8 +8,8 @@ beforeAll(async () => {
   ({ planoDe, valorPlano } = await import('./efeitos')); ({ C } = await import('./cartas'));
 }, 120000);
 
-const deck = (cmd: string, outras: string[], ideia = '') => {
-  const cmds = [C(cmd)], uniq = [...cmds, ...outras.map(n => C(n))];
+const deck = (cmd: string | string[], outras: string[], ideia = '') => {
+  const cmds = (Array.isArray(cmd) ? cmd : [cmd]).map(n => C(n)), uniq = [...cmds, ...outras.map(n => C(n))];
   expect(uniq.every(Boolean), 'cartas na base').toBe(true);
   const A: any = { cmds, uniq, cards: uniq, cmdThemes: new Set(), tribe: null, ideia };
   A.plano = planoDe(A); return A;
@@ -42,5 +42,16 @@ describe('T30: mistura de planos', () => {
   test('a ideia escrita manda: nada de lado', () => {
     const P = deck('Nekusar, the Mindrazer', [], 'wheel').plano;
     expect(P.fonte).toBe('ideia'); expect(P.fracos).toEqual([]);
+  });
+});
+describe('T30: casos do gabarito', () => {
+  test('Hope Estheim: mill inteiro, vida de lado', () => {
+    const P = deck('Hope Estheim', []).plano;
+    expect(P.ativos).toContain('mill'); expect(P.fracos).toContain('vida');
+    expect(P.mistura[0].k).toBe('mill');
+  });
+  test('só de lado vira o plano (Frodo)', () => {
+    const P = deck(['Frodo, Adventurous Hobbit', 'Sam, Loyal Attendant'], []).plano;
+    expect(P.fonte).toBe('comandante'); expect(P.ativos).toContain('vida'); expect(P.fracos).toEqual([]);
   });
 });
