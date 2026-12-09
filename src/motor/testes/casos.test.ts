@@ -1794,6 +1794,21 @@ caso('510.2', 'danoUmaVez: Prosperous Thief — dois Rogues/Ninjas dão dano de 
   M.evento(e, { ev: 'dano', fonte: id('Prosperous Thief'), combate: false, q: 3, jog: 1 });
   igual(e.pend.length, 1, 'dano fora de combate não conta');
 });
+caso('603.2c', "danoUmaVez por jogador: Feline Sovereign com 2 oponentes feridos = 2 disparos (o dano a um soma: Quartzwood); Hordewing junta = 1 com 2 jogadores; Kaito ('a creature') = 1 por criatura", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Feline Sovereign'], [0, 'Quartzwood Crasher'], [0, 'Hordewing Skaab'], [0, 'Kaito, Cunning Infiltrator']] }); e.pend = [];
+  const id = (n: string) => e.campo.find(x => e.objs[x].n === n)!, gat = (n: string) => e.pend.filter(p => p.fonte === id(n));
+  for (const [j, q] of [[1, 2], [1, 3], [2, 4]]) M.evento(e, { ev: 'dano', fonte: id('Feline Sovereign'), combate: true, q, jog: j });   // o próprio Feline é Gato
+  for (const [j, q] of [[1, 2], [2, 5]]) M.evento(e, { ev: 'dano', fonte: id('Hordewing Skaab'), combate: true, q, jog: j });
+  igual(gat('Feline Sovereign').map(p => p.ev.jog).sort(), [1, 2], 'Feline: um disparo por jogador ferido');
+  igual(gat('Hordewing Skaab').length, 1, 'Hordewing: um só');
+  igual([...gat('Hordewing Skaab')[0].ev.jogs].sort(), [1, 2], 'com os 2 oponentes feridos');
+  igual(gat('Kaito, Cunning Infiltrator').length, 5, "Kaito: 'a creature' dispara por criatura (5 danos de combate)");
+  e.pend = [];
+  M.evento(e, { ev: 'dano', fonte: id('Quartzwood Crasher'), combate: true, q: 2, jog: 1 });
+  M.evento(e, { ev: 'dano', fonte: id('Quartzwood Crasher'), combate: true, q: 3, jog: 1 });   // outra criatura com atropelar, mesmo jogador
+  M.evento(e, { ev: 'dano', fonte: id('Quartzwood Crasher'), combate: true, q: 4, jog: 2 });
+  igual(gat('Quartzwood Crasher').map(p => [p.ev.jog, p.ev.q]).sort(), [[1, 5], [2, 4]], 'Quartzwood: um por jogador, X = dano àquele jogador');
+});
 caso('614.1a', 'subst morre/vaiCemiterio: Ravenloft exila a do oponente com marcador hit (a minha morre); Liesa exila; Blightsteel volta ao grimório', () => {
   const e = cena({ campo: [[0, 'Ravenloft Adventurer'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
   const de = (j: number, n: string) => e.campo.find(id => e.objs[id].ctrl === j && e.objs[id].n === n);

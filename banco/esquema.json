@@ -2843,6 +2843,10 @@
      "type": "boolean",
      "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
     },
+    "juntaJogadores": {
+     "type": "boolean",
+     "description": "danoUmaVez: um disparo só pela etapa, juntando os jogadores feridos (\"to one or more of your opponents\", Hordewing Skaab); sem ele, \"to a player\" dispara uma vez por jogador ferido (Feline Sovereign)"
+    },
     "aJogadorOuPw": {
      "type": "boolean",
      "description": "o dano é a um jogador ou planeswalker (Neheb)"
