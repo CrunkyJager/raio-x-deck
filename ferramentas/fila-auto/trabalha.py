@@ -210,8 +210,14 @@ def _publica(repo, novos):
         r, saida = roda(pesado + cmd, repo, 2700)
         if r:
             print(f'publicar: {" ".join(cmd)} REPROVOU; fica só no ramo fila-auto\n' + saida[-800:]); return 1
-    r, saida = roda(['git', 'push', '-q', 'origin', 'HEAD:main'], repo)
-    print('publicado na main (' + novos.strip() + ' commits)' if r == 0 else 'publicar: main andou, tento na próxima volta\n' + saida[-400:])
+    for tent in range(3):
+        r, saida = roda(['git', 'push', '-q', 'origin', 'HEAD:main'], repo)
+        if r == 0:
+            print('publicado na main (' + novos.strip() + ' commits)'); return 0
+        # a main andou durante os testes (ela mesma já passou pelo CI): junta e confere só o banco antes de tentar de novo
+        if not atualiza(repo) or roda(['python3', 'banco/valida.py'], repo)[0]:
+            break
+    print('publicar: main andou, tento na próxima volta\n' + saida[-400:])
     return r
 
 
