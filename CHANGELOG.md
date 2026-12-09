@@ -2,7 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
-## v0.257.0 — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
+## v0.258.0 — 09/12/2026 · T35: botão "Isso está errado?" na análise
+- FARSEER: no plano (Análise › Plano e cortes), em cada troca e na carta ampliada aparece "✗ Isso está errado?". A pessoa escreve só o que esperava; vai junto o que o Raio-X disse (planos e peso, motivo da troca, funções/marcas da carta) e a lista inteira do deck no campo `registro`. Usa a coleção `reportes` que já existia (tipo erro, texto começa com `[isso está errado: plano|troca|funcao]`), então não precisa de regra nova no Firestore. Decidi sem você (revisar): Firestore no lugar da planilha do Apps Script do roadmap. Caso no Vitest: `src/reportar.test.ts`.
+
+ — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
 - BONESINGER: `ferramentas/sem-registro.mjs` conta as cartas do banco de 30, dos exemplos e do gabarito de planos sem arquivo em banco/cartas e grava a fila em `planejamento/t33-fila.md` (ordem pelo rank do EDHREC). Passo leve no CI põe o número no resumo e avisa se a fila está desatualizada. Hoje: 19 de 1.735 (banco de 30 0/1.538, exemplos 0/287, gabarito 19/109, só comandantes).
 
 ## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório
