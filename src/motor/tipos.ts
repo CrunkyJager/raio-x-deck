@@ -1,7 +1,6 @@
 // src/motor/tipos.ts — tipos do estado do motor. T43 (b): tipagem gradual; os campos dinâmicos ficam abertos
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
 import type { Ouvinte } from './ouvinte';
-export type Cor = 'W' | 'U' | 'B' | 'R' | 'G';
 export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
 export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora' | 'faseado';   // 'fora': ficha ou cópia que deixou de existir; 'faseado': 702.26
 

@@ -8,7 +8,7 @@ export const somaM = (m: ManaPura) => TIPOS.reduce((t, c) => t + (m[c] || 0), 0)
 export const fmtM = (m: ManaPura) => TIPOS.map(c => `{${c}}`.repeat(Math.max(0, m[c] || 0))).join('');
 
 /** a mana que as chaves marcadas ('id:k:escolha') dão, mais a reserva */
-export function manaMarcada(q: any, sel: Set<any>): ManaPura {
+function manaMarcada(q: any, sel: Set<any>): ManaPura {
   const r: ManaPura = { ...(q.reserva || {}) };
   for (const f of q.fontes) for (const p of f.pacs) if (sel.has(p.v)) for (const c of TIPOS) r[c] = (r[c] || 0) + (p.mana[c] || 0);
   return r;

@@ -23,9 +23,9 @@ const TIPOS = ['Artifact', 'Creature', 'Enchantment', 'Land', 'Planeswalker', 'I
 /** Mesa simulada: campo grande demais = partida decidida. Ficha que se copia a cada terreno (Scute Swarm com Omnath)
  *  dobra a cada landfall: com 6 mil objetos cada gatilho relê o campo todo e a partida não acabava (o banco de 30
  *  estourava 50 min em Omnath, Urza, Vivi, Pantlaza…). Passou disto, acaba e vence quem controla mais do campo */
-export const CAMPO_MAX = 1000;
+const CAMPO_MAX = 1000;
 /** na Mesa ao vivo cada objeto vira lance narrado: 1000 levava ~4 min de espera; 500 ainda é campo decidido */
-export const CAMPO_MAX_VIVO = 500;
+const CAMPO_MAX_VIVO = 500;
 /** quem controla mais objetos no campo, entre os vivos (fim por campo cheio) */
 function donoDoCampo(e: any) { const q = e.jogs.map((J: any, j: number) => J.saiu ? -1 : e.campo.filter((id: number) => e.objs[id].ctrl === j).length); return q.indexOf(Math.max(...q)); }
 const SUPER = ['Legendary', 'Basic', 'Snow', 'World'];

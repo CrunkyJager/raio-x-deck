@@ -9,7 +9,7 @@ export function norm(s: string): string {
   return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
 }
 
-export interface ItemLista { q: number; nome: string; set: string; num: string; cmd: boolean; rec?: any[] }
+interface ItemLista { q: number; nome: string; set: string; num: string; cmd: boolean; rec?: any[] }
 export function parseLista(txt: string): ItemLista[] {
   const out: ItemLista[] = []; let sec = 'main';
   for (const raw of String(txt).split(/\r?\n/)) {
@@ -49,7 +49,7 @@ export function modelo(r: any[]): any {
 }
 
 /** candidatas de troca de sempre (as que entram se couberem na identidade de cor) */
-export const STAPLES = ['Sol Ring', 'Arcane Signet', 'Fellwar Stone', 'Mind Stone', 'Thought Vessel',
+const STAPLES = ['Sol Ring', 'Arcane Signet', 'Fellwar Stone', 'Mind Stone', 'Thought Vessel',
   'Talisman of Conviction', 'Talisman of Impulse', 'Talisman of Unity', 'Talisman of Progress', 'Talisman of Dominance', 'Talisman of Indulgence', 'Talisman of Creativity', 'Talisman of Curiosity', 'Talisman of Hierarchy', 'Talisman of Resilience',
   'Boros Signet', 'Gruul Signet', 'Selesnya Signet', 'Orzhov Signet', 'Azorius Signet', 'Dimir Signet', 'Golgari Signet', 'Izzet Signet', 'Rakdos Signet', 'Simic Signet',
   'Cultivate', "Kodama's Reach", 'Farseek', "Nature's Lore", 'Three Visits', 'Rampant Growth', 'Birds of Paradise', 'Llanowar Elves', 'Chromatic Lantern', 'Smothering Tithe',

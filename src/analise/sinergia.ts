@@ -7,13 +7,13 @@ import { sinergia as sinergiaDb } from '../dados/porta';
 import { perfilBanco } from './banco';
 import { est } from './estado';
 
-export const SIN = sinergiaDb();
+const SIN = sinergiaDb();
 const G = globalThis as unknown as Window;   // no site é o window; no node, o global
 export const TETO_EF = G.RAIOX_TETO ?? 1.0, PORTA_EF = G.RAIOX_PORTA ?? 0.5, PESO_SIN = G.RAIOX_PSIN ?? 0.4; // S vai de 0 a 2,5: a carta mais ligada ao tema vale até 2× na função
-export const SIN_TEMA: Dic<Dic<number>> = { tokens: { f: 1, e: 0.6 }, sac: { m: 1, f: 0.5 }, counters: { c: 1 }, life: { v: 1 }, artifacts: { a: 1 }, enchant: { n: 1 }, spells: { s: 1 }, graveyard: { g: 1 }, lands: { t: 1 }, combat: { k: 1 }, voltron: { x: 1, k: 0.4 }, draw: { d: 1 }, flying: { k: 1 } };
-export const SIN_NOME: Dic<string> = { f: 'fichas', e: 'criaturas entrando', m: 'criaturas morrendo', c: 'marcadores +1/+1', v: 'ganho de vida', a: 'artefatos', n: 'encantamentos', s: 'mágicas', g: 'cemitério', t: 'terrenos entrando', k: 'ataques', x: 'auras e equipamentos', d: 'compra de cartas' };
+const SIN_TEMA: Dic<Dic<number>> = { tokens: { f: 1, e: 0.6 }, sac: { m: 1, f: 0.5 }, counters: { c: 1 }, life: { v: 1 }, artifacts: { a: 1 }, enchant: { n: 1 }, spells: { s: 1 }, graveyard: { g: 1 }, lands: { t: 1 }, combat: { k: 1 }, voltron: { x: 1, k: 0.4 }, draw: { d: 1 }, flying: { k: 1 } };
+const SIN_NOME: Dic<string> = { f: 'fichas', e: 'criaturas entrando', m: 'criaturas morrendo', c: 'marcadores +1/+1', v: 'ganho de vida', a: 'artefatos', n: 'encantamentos', s: 'mágicas', g: 'cemitério', t: 'terrenos entrando', k: 'ataques', x: 'auras e equipamentos', d: 'compra de cartas' };
 export const sinNome = (r: string) => r.startsWith('T:') ? r.slice(2) : SIN_NOME[r] || r;
-export const sinDe = (n: string) => SIN[n] || SIN[(n || '').split(' // ')[0]] || [{}, {}];
+const sinDe = (n: string) => SIN[n] || SIN[(n || '').split(' // ')[0]] || [{}, {}];
 // o tema: os conceitos marcados na ideia; sem ideia, os temas que mais aparecem nas cartas do deck (sem o comandante)
 export function temaSin(A: Analise) {
   if (A._temaSin) return A._temaSin;
@@ -43,7 +43,7 @@ export function sinTema(c: Carta, T: Dic<number>) {
   return { s: Math.min(1.5, s), papel: su && sp ? 'motor' : su ? 'paga' : sp ? 'alimenta' : '', rU, rP };
 }
 // ligações com as outras cartas do deck: o que esta alimenta e outra consome, e o contrário (recurso do tema pesa cheio, os outros 0,3)
-export function sinDeck(c: Carta, nomes: string[], T: Dic<number>) {
+function sinDeck(c: Carta, nomes: string[], T: Dic<number>) {
   const [pc, uc] = sinDe(c.name); let L = 0; const quem: any[] = [];
   for (const d of nomes) {
     if (d === c.name) continue; const [pd, ud] = sinDe(d); let l = 0;

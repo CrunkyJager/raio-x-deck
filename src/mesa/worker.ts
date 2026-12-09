@@ -5,10 +5,12 @@
 // refaz do zero com a mesma semente. T49 passo 4: também a Mesa simulada (torneio, estudo, trocas, variantes; src/mesa/simulada.ts),
 // com mensagens de progresso {id, prog: {fase, p}} como no motor/mesa.js.
 // T09 pedaço 4: 'analisar' = a análise da partida (src/mesa/analise-partida.ts), mesma mensagem do 'jogar' + {N, H, maxOps};
+// T64: a primeira mensagem é {tipo: 'banco', db} (o banco de cartas não vai no bundle do Worker; ver vite.config.ts).
 // progresso ('refazer', 0) e ('analise', 0..1), com {decisao} quando uma fica pronta. Pesada (segundos por decisão): parar = terminar o Worker.
 import { rodarArena, novaSessao } from './arena';
 import { torneio, resumoArena, estudo, testaTrocas, variantes } from './simulada';
 import { analisarParaTela } from './analise-partida';
+import { definirBanco } from '../dados/cartas';
 
 let SESS: { chave: string; s: ReturnType<typeof novaSessao> } | null = null;
 const cfgDe = (d: any) => ({ log: true, T: d.T || 20, vida: d.vida, nomes: d.nomes, ...(d.agentes ? { agentes: d.agentes } : {}) });
@@ -23,6 +25,7 @@ function jogar(d: any) {
 
 self.onmessage = (ev: MessageEvent) => {
   const d = ev.data, id = d.id;
+  if (d.tipo === 'banco') { definirBanco(d.db); return; }   // T64: a página manda o banco logo depois de criar o Worker
   const pg = (fase: string, p: number, decisao?: any) => (self as any).postMessage({ id, prog: decisao ? { fase, p, decisao } : { fase, p } });
   try {
     let r;

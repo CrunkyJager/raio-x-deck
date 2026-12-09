@@ -12,6 +12,18 @@ Site estático: só HTML e JavaScript, tudo roda no navegador. Publicado pelo Gi
 - `src/mesa/`, `src/telas/` — Mesa simulada e Mesa ao vivo (motor num Worker)
 - `cards-db.js` — base de cartas (Scryfall + EDHREC); `papeis-ia.js` — o que cada carta faz, em português; `exemplos.js` — decks de exemplo
 
+## Como rodar
+
+Precisa de Node 22 ou mais novo.
+
+```
+npm ci                 # instala as dependências
+npm run dev            # site em http://localhost:5173
+npm run build          # gera o site em dist/ (é o que vai ao GitHub Pages)
+npm run check          # tipos (svelte-check + tsc)
+npm test               # testes do motor e da análise (Vitest)
+```
+
 Para trabalhar no projeto: [CONTRIBUINDO.md](CONTRIBUINDO.md). Arquitetura e decisões: [docs/](docs/). Licença: GPL-3 ([LICENSE](LICENSE)).
 
 ## Imagens

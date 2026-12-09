@@ -2,7 +2,7 @@
 // Sem import nenhum: o motor usa, e o script ferramentas/contagens-converte.mjs (node) também, para converter o banco.
 const A = (n: number) => ({ alvo: n });
 // nome velho → conta nova (alvo N vem do q.alvo; marc/cores vêm do q.de velho)
-export const CONVERSAO: Record<string, (q: any) => any> = {
+const CONVERSAO: Record<string, (q: any) => any> = {
   poderDoAlvo: q => ({ de: A(q.alvo || 0), o: 'poder' }),
   resistDoAlvo: q => ({ de: A(q.alvo || 0), o: 'resist' }),
   vmDoAlvo: q => ({ de: A(q.alvo || 0), o: 'vm' }),
@@ -64,7 +64,7 @@ export const CONVERSAO: Record<string, (q: any) => any> = {
   tipoMaisComum: () => ({ de: 'tipoMaisComum' }),
 };
 // prop velho (com conta = filtro) → o + junta
-export const PROP: Record<string, any> = {
+const PROP: Record<string, any> = {
   somaPoder: { o: 'poder', junta: 'soma' }, maiorPoder: { o: 'poder', junta: 'maior' }, somaResist: { o: 'resist', junta: 'soma' },
   somaVm: { o: 'vm', junta: 'soma' }, maiorVm: { o: 'vm', junta: 'maior' }, cores: { o: 'cores', junta: 'diferentes' },
   nomesDiferentes: { o: 'nome', junta: 'diferentes' }, tiposDiferentes: { o: 'tipos', junta: 'diferentes' },

@@ -9,7 +9,7 @@ import { est } from './estado';
 // Por dentro tudo continua em "dólar" (campo usd): a carta do MYP vira reais ÷ cotação (aplicaMyp), e brlTxt multiplica de volta.
 // Condição da API do MYP: mostrar a fonte com link onde o preço aparece (fonteMyp / fontePrecos).
 export const MYP = (precosMyp() || {}).p || {};
-export const MYP_DATA = precosMyp()?.data ? precosMyp()!.data!.split('-').reverse().join('/') : '';
+const MYP_DATA = precosMyp()?.data ? precosMyp()!.data!.split('-').reverse().join('/') : '';
 export const temMyp = (n: string) => MYP[n] != null;
 export const fonteMyp = (txt = 'MYP Cards') => `<a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">${txt}</a>`;
 // frase de fonte para um conjunto de cartas (nomes): quantas têm preço do MYP e o que vale para as outras

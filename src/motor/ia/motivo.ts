@@ -25,7 +25,7 @@ const pts = (v: number) => (v * 100).toFixed(1).replace('.', ',');
 const sinal = (v: number) => (v >= 0 ? '+' : '−') + pts(Math.abs(v));
 
 /** a nota que cada opção tirou no passo à frente (sem o bônus MARGEM da opção do básico) */
-export type NotaOp = { k: number; v: number };
+type NotaOp = { k: number; v: number };
 /** o que o Monte Carlo achou: a média de cada opção nos mundos sorteados */
 export type ResultadoMC = { ks: number[]; medias: number[]; mundos: number };
 

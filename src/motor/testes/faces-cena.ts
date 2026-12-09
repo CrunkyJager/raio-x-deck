@@ -3,7 +3,7 @@
 // - Lovestruck Beast (Oracle: "Create a 1/1 white Human creature token." na Aventura): a Aventura do Bonecrusher
 //   (Stomp: efeitoTemporario) ainda não roda no motor. O Wear // Tear já vem do banco com a kw 'fusao' (v0.9.0).
 // comCenaFaces só completa: quando o banco tiver, vale o do banco.
-export const CENA_FACES: Record<string, any> = {
+const CENA_FACES: Record<string, any> = {
   'Lovestruck Beast': {
     n: 'Lovestruck Beast', custo: { g: 2, p: ['G'] }, cores: 'G', tipos: ['Creature'], sub: ['Beast', 'Noble'], pt: [5, 5], vm: 3, ci: 'G', forma: 'aventura',
     faces: [{ n: "Heart's Desire", custo: { p: ['G'] }, cores: 'G', tipos: ['Sorcery'], sub: ['Adventure'],

@@ -9,7 +9,7 @@ import { valorCarta } from './valor';
 const temOp = (fx: any, ops: string[]): boolean => JSON.stringify(fx || []).match(/"op":"(\w+)"/g)?.some(s => ops.includes(s.slice(6, -1))) || false;
 
 /** a carta da mão é resposta para o turno dos outros: contramágica (anular) ou instantânea que destrói/exila com alvo */
-export function ehResposta(e: Estado, id: number): boolean {
+function ehResposta(e: Estado, id: number): boolean {
   const o = e.objs[id], d = o && M.dadoDe(e, o);
   if (!d || !(d.tipos || []).includes('Instant')) return false;
   return temOp(d.fx, ['anular']) || (!!(d.alvos || []).length && temOp(d.fx, ['destruir', 'exilar']));

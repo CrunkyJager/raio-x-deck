@@ -20,7 +20,7 @@ export const precosMyp = (): { p?: Record<string, number>; data?: string } | nul
 /** T39: decks de exemplo do site = 4 decks montados pelo próprio Raio-X (oponentes.js), de planos diferentes. As listas
  *  médias do EDHREC (exemplos.js) não vão mais ao site (termos de uso, planejamento/licencas.md §4): ficam só para as
  *  ferramentas e os testes offline. {nome do comandante: lista}. */
-export const EXEMPLOS_SITE = ['Cloud, Ex-SOLDIER (voltron)', 'Baylen, the Haymaker (tokens)', 'Teysa Karlov (sac)', 'Zada, Hedron Grinder (tribe:goblins)'];
+const EXEMPLOS_SITE = ['Cloud, Ex-SOLDIER (voltron)', 'Baylen, the Haymaker (tokens)', 'Teysa Karlov (sac)', 'Zada, Hedron Grinder (tribe:goblins)'];
 export function exemplos(): Record<string, string> {
   const op = oponentes(), out: Record<string, string> = {};
   for (const k of EXEMPLOS_SITE) if (op[k]) out[k.replace(/ \([^)]*\)$/, '')] = op[k];
