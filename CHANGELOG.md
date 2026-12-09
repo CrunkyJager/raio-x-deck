@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.257.0 — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
+- BONESINGER: `ferramentas/sem-registro.mjs` conta as cartas do banco de 30, dos exemplos e do gabarito de planos sem arquivo em banco/cartas e grava a fila em `planejamento/t33-fila.md` (ordem pelo rank do EDHREC). Passo leve no CI põe o número no resumo e avisa se a fila está desatualizada. Hoje: 19 de 1.735 (banco de 30 0/1.538, exemplos 0/287, gabarito 19/109, só comandantes).
+
 ## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório
 - FARSEER: apagados `ferramentas/forge/` (conversor, gabarito e testa.py), o conversor RX (`ferramentas/rx/converte_rx.py`, `testa_rx.py`, `valida_rx.py`, `cobertura.py` e os json deles) e `banco/ferramentas/compara.py`. O motor, os testes e as ferramentas leem só o banco próprio (`comReserva`/`cartasRx` saíram); o caso "mesma semente = mesma partida" joga os 4 decks de exemplo com o banco e deixa de ser pulado. O CI (`verifica.py`) e a base não têm mais o passo do testa.py. Fica `ferramentas/rx/esquema.json` (esquema nosso).
 - T44 (análise lê o banco próprio) já estava cumprida pelas T29 (c)/T32: nenhum `forge-db.js` na main.
