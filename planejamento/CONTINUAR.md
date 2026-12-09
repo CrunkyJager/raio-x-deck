@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 09/12/2026 08h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 09/12/2026 10h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 09/12 10h30 — main = v0.240.0
+- **v0.239.0 botão "Entrar com Google" no topo do site** (antes o login só aparecia no fim da aba Lista). A regra dos decks salvos ficou mais fechada no repositório, mas **falta aplicar no Firebase**: na pasta do projeto, `git pull` e `npx firebase-tools deploy --only firestore:rules --project raiox-do-deck` (o modo automático do Claude bloqueia mexer na produção).
+- Importar deck por link: Moxfield (403) e Archidekt (CORS) bloqueiam leitura de outro site; colar a lista uma vez e salvar em Meus decks.
+- v0.240.0 lotes 67+68 (27 dos 64 comandantes do gabarito no banco). Banco de 30 da main v0.238: −0,08, 30/30.
+- **Segurança de dados (pedido 09/12), próximos passos:** App Check nas coleções que qualquer visitante grava (faltas/, reportes/), aviso de privacidade e prazo para apagar o contato dos reportes (LGPD), restringir a chave do Firebase ao domínio do site, alerta de uso.
 
 ## 09/12 08h — main = v0.238.0
 - **v0.238.0 faixa de ramp/compra pelo plano e pela curva** (WARLOCK) + lote 66 (Najeela, Eriette). Banco de 30 (run 48158321955 × main 48137824563): 30/30, média −0,25 → **−0,08**; First Sliver −4,0 → +5,5 (não corta mais 6 ramps), Teysa −4,5 → −2,5; Baylen −3,5 → −4,0.
