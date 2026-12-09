@@ -30,6 +30,7 @@ jobs:
       - name: Scryfall → erratas, sumidas e novas
         id: fila
         run: |
+          set -o pipefail
           python3 -I banco/ferramentas/semanal.py --baixa | tee semanal.log
           { echo '## Atualização semanal (T34)'; echo '```'; cat semanal.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if git diff --quiet -- planejamento/t34-semanal.md; then

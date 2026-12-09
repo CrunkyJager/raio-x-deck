@@ -19,9 +19,13 @@ def baixar():
     with urllib.request.urlopen(urllib.request.Request('https://api.scryfall.com/bulk-data/oracle-cards', headers=CABECALHO), timeout=60) as r:
         meta = json.load(r)
     os.makedirs(oraculo.CACHE, exist_ok=True)
-    destino = os.path.join(oraculo.CACHE, 'oracle-cards-semanal.json.gz')
-    with urllib.request.urlopen(urllib.request.Request(meta['download_uri'], headers={**CABECALHO, 'Accept': '*/*'}), timeout=600) as r, \
-         gzip.open(destino, 'wb') as f:
+    # o Scryfall dá o jsonl.gz (jsonl_download_uri); o download_uri antigo é um .json cru, que gravamos comprimido
+    if meta.get('jsonl_download_uri'):
+        url, destino, comprime = meta['jsonl_download_uri'], os.path.join(oraculo.CACHE, 'oracle-cards-semanal.jsonl.gz'), False
+    else:
+        url, destino, comprime = meta['download_uri'], os.path.join(oraculo.CACHE, 'oracle-cards-semanal.json.gz'), True
+    with urllib.request.urlopen(urllib.request.Request(url, headers={**CABECALHO, 'Accept': '*/*'}), timeout=600) as r, \
+         (gzip.open(destino, 'wb') if comprime else open(destino, 'wb')) as f:
         while True:
             bloco = r.read(1 << 20)
             if not bloco: break
