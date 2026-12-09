@@ -6,7 +6,7 @@
 import { M, type Alvo, type Ctx, type Dado, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
 // o alvo da Aura que encanta objeto (null: encanta jogador, ou não tem encantar)
-export const alvoAura = (d: Dado): Alvo | null => {
+const alvoAura = (d: Dado): Alvo | null => {
   const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar');
   return k && k.f ? { f: { zona: 'campo', ...k.f } } : null;
 };

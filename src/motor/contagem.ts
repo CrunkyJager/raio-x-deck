@@ -10,7 +10,7 @@
 // Nomes velhos: traduzQtd() (contagens-converte.mjs; cartas-rx.js saiu na T45); banco próprio só no novo (esquema).
 import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Estado, type Evento, type Obj, type Quantidade, type Ref } from './nucleo';
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
-export { traduzQtd, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
+export { traduzQtd } from './contagem-antiga';
 
 // o motor recebe a mesma qtd milhares de vezes: traduz uma vez só por objeto
 const CACHE = new WeakMap();

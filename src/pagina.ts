@@ -5,13 +5,13 @@ import type { RaioX } from './analise/analise';
 import type { Analise, Dic } from './analise/tipos';
 
 /** resultado do teste das trocas na Mesa, que a tela Trocas desenha (vale para este deck e estas trocas) */
-export interface ResultadoTeste {
+interface ResultadoTeste {
   deck: Analise; N: number; nOp: number; base: any; todas: any;
   pares: { out: string; inn: string; d: any; se: any; ok: any; wr: any; cSai: any; cEntra: any }[];
   testadas: string[];
 }
 /** metas do Montar (por tema, bracket e orçamento), que a análise usa com raiox:refsMeta ligado */
-export type Metas = (on: Set<string>, I: Set<string>, d: any, tb: string) => Dic<any>;
+type Metas = (on: Set<string>, I: Set<string>, d: any, tb: string) => Dic<any>;
 
 export const pagina = {
   /** a API da análise (analise.ts); null até a análise subir */

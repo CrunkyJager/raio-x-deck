@@ -15,7 +15,7 @@ const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha 
   jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', encantar: 'O que a Aura vai encantar?', cavar: 'Escolha a carta' };
 
 /** uma resposta do humano: n = posição na lista de respostas (esc), t = rodada, q = o quadro da pergunta (para a tela ir até ela), r = a resposta (valor da tela) */
-export interface Decisao { n: number; t: number; q: number; j: number; tipo: string; ops: { v: any; n: string }[]; alvos?: { v: any; n: string }[]; r: any }
+interface Decisao { n: number; t: number; q: number; j: number; tipo: string; ops: { v: any; n: string }[]; alvos?: { v: any; n: string }[]; r: any }
 
 /** humano: {esc: respostas já dadas, desde: 1º quadro dos passos a mostrar}; foto: a do narrador */
 export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {

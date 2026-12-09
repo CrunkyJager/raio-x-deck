@@ -8,14 +8,12 @@ import { decidirCombate, decidirMulligan } from './combate';
 import { CAMPO_IA, CAMPO_TETO } from './montecarlo';
 import { reservarMana } from './reserva';
 
-export type NomeAgente = 'basico' | 'ia' | 'facil' | 'medio' | 'dificil';
-export const NOMES_AGENTE: NomeAgente[] = ['basico', 'ia', 'facil', 'medio', 'dificil'];
 /** dificuldade da Mesa (Felipe 04/12): Fácil = básico errando ERRO_FACIL das jogadas; Médio = IA sem Monte Carlo;
  *  Difícil = o Médio com 20 olhadas por turno (12) e o ataque olhando até a vez voltar. Régua (04/12, sementes 7·10–159):
  *  Difícil × Médio +5,2 ± 1,4 pontos, ×1,86 o tempo. O Monte Carlo a mais (3 por turno, 4 mundos, perto 0,06) dava +0,6 ± 2,5
  *  a ×2,4: saiu do Difícil */
-export const ERRO_FACIL = 0.4;
-export const DIFICIL: Partial<MemoMC> = { olhadas: 20, ataqueLongo: true };
+const ERRO_FACIL = 0.4;
+const DIFICIL: Partial<MemoMC> = { olhadas: 20, ataqueLongo: true };
 
 M.agenteIA = (semMC = false, maxMC?: number, extra: Partial<MemoMC> = {}) => {
   const basico = comTruques(M.agenteBasico()), memo: MemoMC = { t: -1, n: 0, semMC, maxMC, ...extra };

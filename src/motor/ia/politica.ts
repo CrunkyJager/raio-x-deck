@@ -6,22 +6,21 @@ import { avaliarIA } from './avaliar';
 import { valorCarta } from './valor';
 import { CAMPO_SIM, clonarLeve, determinizar, ehGrande, escolherMC, MAX_MC_TURNO, MAX_PASSOS_MC, PERTO } from './montecarlo';
 import { logLigado, motivoAcao, motivoAlvo, registrar, type ResultadoMC } from './motivo';
-export { clonarLeve };
 
 type Agente = (e: Estado, p: Pergunta) => number;
 /** quanto (na nota de 0 a 1) a opção precisa ganhar da do básico para trocar: abaixo disso é ruído da nota */
-export const MARGEM = 0.004;
+const MARGEM = 0.004;
 /** opções avaliadas por pergunta (a do básico sempre entra) e respostas do básico no clone, no máximo */
-export const MAX_OPS = 8, MAX_PASSOS = 400;
+const MAX_OPS = 8, MAX_PASSOS = 400;
 /** ativações da mesma carta no turno que a IA ainda escolhe por conta própria (sem isso, uma habilidade que sempre
  *  "melhora" a nota vira laço sem fim; o básico tem o freio dele, 30, em agentes.ts) */
-export const MAX_ATV = 10;
+const MAX_ATV = 10;
 
 /** os passos do combate (506.1): no combate o passo à frente para quando ele acaba (soCombate) */
 const PASSOS_COMBATE = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']);
 /** responde k num clone e joga com o básico até o fim do turno (o mesmo horizonte para toda opção: parar quando a vez
  *  volta deixava a última mágica do turno pagar a compra do oponente, que vem junto quando o turno passa sozinho) */
-export function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, soCombate = false, mundo?: Estado, turnos = 0): number {
+function olharAFrente(e: Estado, p: Pergunta, k: number, basico: Agente, soCombate = false, mundo?: Estado, turnos = 0): number {
   const c = mundo ? M.clonar(mundo) : clonarLeve(e), t = c.turno.n;
   // a parada vai também para dentro do responder: sem pergunta no caminho (ninguém com mana), o motor andava sozinho
   // até a principal do turno seguinte e a compra do oponente entrava só na opção que gastou a última mana (ia-combate)
@@ -43,12 +42,12 @@ export type MemoMC = { t: number; n: number; olh?: { t: number; n: number }; olh
    *  (o contra-ataque dos oponentes), num mundo sorteado */
   olhadas?: number; ataqueLongo?: boolean };
 /** olhadas à frente (uma por opção) por turno; acabou o orçamento, decide o básico. Limita o custo (R4 ≤ ×3) */
-export const OLHADAS_TURNO = 12;
+const OLHADAS_TURNO = 12;
 /** olhadas por turno na etapa de bloqueadores (orçamento à parte: não rouba o da principal) */
-export const OLHADAS_COMBATE = 8;
+const OLHADAS_COMBATE = 8;
 
 /** ia-combate pedaço 2: na vez dela, etapa de bloqueadores, com todo defensor já declarado (509.1 acabou) */
-export function ehDepoisDoBloqueio(e: Estado, j: number): boolean {
+function ehDepoisDoBloqueio(e: Estado, j: number): boolean {
   return e.turno.ativo === j && e.turno.passo === 'bloqueadores' && !!e.turno.combate && M.proximoDefensor(e) < 0;
 }
 
@@ -56,7 +55,7 @@ export function ehDepoisDoBloqueio(e: Estado, j: number): boolean {
  *  o fim do turno" (fx 'modificar'/'efeitoTemporario' com dura fimDoTurno), numa criatura nossa que ainda pode atacar.
  *  Lido do dado da carta (atvDe), não do texto. Antes do combate ela espera: depois do bloqueio vale mais (o oponente
  *  bloqueia sem saber) e a IA decide lá olhando à frente */
-export function ehTruqueDeCombate(e: Estado, op: any, emCombate = false): boolean {
+function ehTruqueDeCombate(e: Estado, op: any, emCombate = false): boolean {
   const o = op && e.objs[op.id]; if (!o) return false;
   const soTemporario = (fx: any[]) => !!fx.length && fx.every((f: any) => ['modificar', 'efeitoTemporario'].includes(f.op) && f.dura === 'fimDoTurno');
   if (op.a === 'conjurar') {   // instantânea de bônus com alvo (Giant Growth): vale se há criatura nossa no combate (ou que ainda vai)
@@ -170,7 +169,7 @@ export function escolherOlhando(e: Estado, p: Pergunta, basico: Agente, kb: numb
 const semMargem = (ord: { k: number; v: number }[], kb: number) => ord.map(o => ({ k: o.k, v: o.k === kb ? o.v - MARGEM : o.v }));
 
 /** quanto um objeto pesa na força do dono (a mesma conta de forcaIA, só dele) */
-export function pesoObjeto(e: Estado, id: number): number {
+function pesoObjeto(e: Estado, id: number): number {
   const o = e.objs[id];
   if (!o || M.temTipo(e, o, 'Land')) return 1;
   let v = M.temTipo(e, o, 'Creature') ? (Math.max(0, M.poder(e, o)) + Math.max(0, M.resistencia(e, o)) / 2) * 1.5 : Math.max(1, M.dadoDe(e, o).vm || 0) * 1.5;

@@ -24,12 +24,12 @@ export const MODOS = [['seguir', 'Seguir a ideia'], ['preferir', 'Preferir a ide
 export const concKey = (A: Analise) => 'raiox:conceito:' + A.cmds.map((c: Carta) => c.name).join('+');
 export function concDetected(A: Analise) { const t = est.conc.text || ''; const on = new Set(CONCEITOS.filter(x => x.rx.test(t)).map(x => x.k)); if (A.tribe && new RegExp('\\b' + A.tribe![0].toLowerCase().slice(0, 5), 'i').test(t)) on.add('tribe'); return on; }
 export function concOn(A: Analise) { const on = concDetected(A); for (const [k, v] of Object.entries(est.conc.man || {})) v ? on.add(k) : on.delete(k); if (!A.tribe) on.delete('tribe'); return on; }
-export function fitsK(A: Analise, c: Carta, k: string) {
+function fitsK(A: Analise, c: Carta, k: string) {
   if (k === 'tribe') return !!(A.tribe && subtypes(c).includes(A.tribe![0]));
   if (k === 'flying') return /Flying/.test(c.o);
   return themesOf(c, new Set([k])).has(k);
 }
 // null = sem ideia (não pesa); true/false = encaixa ou não
 export function conceptFit(A: Analise, c: Carta) { if (est.conc.mode === 'livre' || isLand(c)) return null; const on = A._concOn || concOn(A); if (!on.size) return null; return [...on].some(k => fitsK(A, c, k)); }
-export const namesFrom = (txt: string) => String(txt || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+const namesFrom = (txt: string) => String(txt || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
 export function resolveNames(txt: string) { const ok: any[] = [], bad: string[] = []; for (const n of namesFrom(txt)) { const k = lookupName(n.replace(/^\d+\s*x?\s+/i, '')); k ? ok.push(k) : bad.push(n); } return { ok, bad }; }

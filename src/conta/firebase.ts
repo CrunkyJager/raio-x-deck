@@ -12,7 +12,7 @@ export const CFG = {
   messagingSenderId: '308620900555',
   appId: '1:308620900555:web:1566e66c3b7fe52a18c34e',
 };
-export const SITE_KEY = '';   // chave PÚBLICA do reCAPTCHA v3 (vazia = App Check desligado)
+const SITE_KEY = '';   // chave PÚBLICA do reCAPTCHA v3 (vazia = App Check desligado)
 
 let app: Promise<any> | null = null;
 let ac: Promise<any> | null = null;

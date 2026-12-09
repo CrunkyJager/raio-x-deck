@@ -7,6 +7,7 @@ import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { norm, parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
+import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
 
@@ -21,7 +22,7 @@ const store = {
 
 // ---------- preferências (localStorage 'raiox:*', as mesmas chaves de antes) ----------
 const PREF_PAD = { formato: '4', n: 500, ops: null as string[] | null, amigos: [] as { nome: string; lista: string }[], vivoFmt: '4', vivoVida: 40, vivoOps: null as string[] | null, vivoTrocas: '0' as any, vivoReg: [] as string[], vivoPausa: false, jVel2: 'clique', vivoIA: '0', vivoOpIA: 'medio' };
-export type Pref = typeof PREF_PAD;
+type Pref = typeof PREF_PAD;
 const carregaPref = (): Pref => Object.fromEntries(Object.entries(PREF_PAD).map(([k, d]) => [k, store.get(k, d)])) as Pref;
 
 // ---------- dados: cartas no formato do motor ----------
@@ -50,10 +51,16 @@ function achar(nome: string): any[] | null {
 const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, cmd2: D.cmd2 || null, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
 
 // ---------- motor no Worker ----------
+/** T64: Worker do motor já com o banco de cartas (vai por mensagem; o bundle do Worker não leva o banco) */
+function novoMotor(): Worker {
+  const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  w.postMessage({ tipo: 'banco', db: bancoProprio() });
+  return w;
+}
 let WK: Worker | null = null, WID = 0; const WP = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; prog?: (f: string, p: number, extra?: any) => void }>();
 function roda(tipo: string, msg: any, prog?: (f: string, p: number, extra?: any) => void): Promise<any> {
   if (!WK) {
-    WK = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    WK = novoMotor();
     WK.onmessage = (e) => { const p = WP.get(e.data.id); if (!p) return; if (e.data.prog) { if (p.prog) p.prog(e.data.prog.fase, e.data.prog.p, e.data.prog); return; } WP.delete(e.data.id); e.data.erro ? p.rej(new Error(e.data.erro)) : p.res(e.data.r); };
     WK.onerror = (e) => { for (const [id, p] of WP) { p.rej(new Error(e.message || 'o motor parou')); WP.delete(id); } WK = null; };
   }
@@ -69,8 +76,8 @@ export type TelaEu = {
   resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string;
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
-export type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
-export type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
+type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
+type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
 class Mesa {
   A = $state.raw<any>(null);
   ver = $state(0);                       // sobe quando algo de fora muda (trocas marcadas na aba Trocas)
@@ -109,7 +116,7 @@ pagina.contextoMesa = () => {
   if (S.jogo && S.jogo.log && S.jogo.log.length) return encerrada(mesa, S.jogo.turno ?? null, S.jogo.log);
   return ULTIMA || { mesa, turno: null, registro: [] };
 };
-export function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
+function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
 
 // ---------- seu deck e os oponentes ----------
 let EU: any = null; const OPC = new Map<string, any>();
@@ -135,7 +142,7 @@ function meuDeck() {
   for (const [n, q] of Object.entries(k)) itens.push({ q, nome: n, cmd: false });
   const D = monta(itens, achar, A.cmds[0] ? A.cmds[0].name : null); D.nome = 'Você'; EU = D; return D;
 }
-export type Op = { id: string; nome: string; lista: string; cmd: string | null; fonte: string; extra?: boolean; amigo?: boolean };
+type Op = { id: string; nome: string; lista: string; cmd: string | null; fonte: string; extra?: boolean; amigo?: boolean };
 export function listaOps(): Op[] {
   void S.nDecks;
   const out: Op[] = [];
@@ -150,7 +157,7 @@ function opDe(o: Op) {
   if (OPC.has(o.id)) return OPC.get(o.id);
   const D = monta(parseLista(o.lista), achar, o.cmd); D.nome = o.nome; const L = limpo(D); OPC.set(o.id, L); return L;
 }
-export const meuCmd = () => (S.A && S.A.cmds[0] ? S.A.cmds[0].name : '');
+const meuCmd = () => (S.A && S.A.cmds[0] ? S.A.cmds[0].name : '');
 export function selecionados() {
   // T24: escolha salva com os decks do EDHREC ('ed:Nome') passa para o deck do Raio-X do mesmo comandante ('rx:Nome')
   const all = listaOps(); const sel = S.P.ops && S.P.ops.map((id: string) => (id.startsWith('ed:') ? 'rx:' + id.slice(3) : id));
@@ -368,7 +375,7 @@ function analisar() {
   pararAnalise(true);
   const P = S.jogo.partida, jogo = S.jogo, t0 = Date.now();
   S.an = { on: true, p: 0, fase: 'refazer', t0, decs: [] };
-  const w = AW = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const w = AW = novoMotor();
   const vale = () => AW === w && S.jogo === jogo;
   w.onmessage = (e) => {
     if (!vale()) return; const d = e.data, a = S.an!;
@@ -538,7 +545,7 @@ async function x1Comeca(msg: any, eu: number) {
 }
 
 // ---------- ações que as telas mandam ----------
-export type Acao = { tipo: string; k?: any };
+type Acao = { tipo: string; k?: any };
 /** tudo que a tela pede passa por aqui; devolve um texto quando a ação tem resposta para mostrar (ex.: deck de amigo) */
 export function acao(a: Acao): string | void {
   const k = a.k;
@@ -597,8 +604,6 @@ export function acao(a: Acao): string | void {
     default: console.error('Mesa: ação desconhecida', a);
   }
 }
-export const temJG = () => !!JG;
-export const jgQ = () => (JG ? JG.q : null);
 
 // ---------- liga com o resto do Raio-X ----------
 // Trocas → "Jogar ao vivo com as trocas": marca pagina.vivoJa e abre #aovivo; a partida começa sozinha
