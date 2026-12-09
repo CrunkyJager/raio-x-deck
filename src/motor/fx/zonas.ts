@@ -123,13 +123,13 @@ Object.assign(H, {
   // CR 701.9: quem descarta escolhe; {ate:N|'qualquer'} = "descarte quantas quiser". As descartadas ficam lembradas
   // (conta 'lembrados': "draw that many", Neheb, Path of the Pyromancer) e "se descartar" (se.pagou) = ao menos uma.
   descartar: {
-    campos: ['aleatorio'],
-    ok: f => f.aleatorio === undefined || (f.aleatorio === true && !ateOk(f.qtd)),
+    campos: ['aleatorio', 'f'],   // f: só cartas que batem ("unless you discard an artifact card": Thirst for Knowledge)
+    ok: f => (f.aleatorio === undefined || (f.aleatorio === true && !ateOk(f.qtd))) && (f.f === undefined || M.filtroOk(f.f)),
     qtd: q => q === undefined || typeof q === 'number' || q === 'maoInteira' || (ateOk(q) && q.ate !== 'X') || (!ateOk(q) && qtdOk(q) && !dadoOk(q)),   // contagem (Honden: uma por Santuário seu)
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const por: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
-        const mao = e.jogs[j].zonas.mao;
+        const M0 = e.jogs[j].zonas.mao, mao = f.f ? M0.filter(id => M.bate(e, e.objs[id], f.f, ctx)) : M0;
         if (f.qtd === 'maoInteira') { por.push([j, mao.slice()]); continue; }
         if (f.aleatorio) {                                          // CR 701.9b: ao acaso, com o RNG da partida
           const l = mao.slice(); M.embaralhar(e, l); por.push([j, l.slice(0, Math.min(qtdDe(e, f.qtd, ctx), l.length))]); continue;

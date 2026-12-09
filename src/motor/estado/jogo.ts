@@ -176,7 +176,7 @@ const estAnimFiltroOk = (s: Estatica) => s.modo === 'continuo' && estTipoFiltro(
 const defineTerra = (s: Estatica) => s.tiraTudo === true && !s.tipo && Array.isArray(s.sub) && s.sub.length > 0 && s.sub.every(x => TERRA_BASICA.has(x));
 M.estTipoFiltroOk = (s: Estatica) => !!s && s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && !!(s.tipo || s.sub)
   && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'se'].includes(k) || (k === 'tiraTudo' && defineTerra(s))) && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t))
-  && !(s.sub || []).includes('escolhido') && (!s.se || M.seOk(s.se));
+  && (!s.se || M.seOk(s.se));   // sub 'escolhido': o tipo que a fonte escolheu (dados.ts; Arcane Adaptation)
 const SEM_TIPO = new WeakMap<object, any>();
 const semTipo = (s: Estatica) => { let r = SEM_TIPO.get(s);
   if (!r) { const { tipo, sub, trocaSub, pBase, rBase, ...x } = s; SEM_TIPO.set(s, (r = x)); } return r; };

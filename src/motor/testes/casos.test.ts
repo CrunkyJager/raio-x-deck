@@ -11222,6 +11222,85 @@ caso('701.3a', "lote 73 (gabarito): Captain America — no início do seu combat
   ok(M.anexadoA(e, bs) && M.anexadoA(e, bs).id === cap.id, 'Bonesplitter no Captain');
   igual(M.poder(e, cap) - p0, 2, 'Bonesplitter: +2');
 });
+caso('603.12', "lote 74: Hylda — reflexo modal resolve: paga {1} e escolhe um modo (ficha 4/4, +1/+1 nas suas, vidência 2 e compra); sem pagar, nada", () => {
+  for (const modo of [0, 1, 2, -1]) {
+    const e = cena({ campo: [[0, 'Hylda of the Icy Crown'], [0, 'Llanowar Elves'], [0, 'Plains'], [1, 'Grizzly Bears']] }); e.pend = [];
+    const hy = objN(e, 0, 'Hylda of the Icy Crown'), urso = objN(e, 1, 'Grizzly Bears'), elfo = objN(e, 0, 'Llanowar Elves');
+    const mao = e.jogs[0].zonas.mao.length, campo = e.campo.length, p0 = M.poder(e, hy); const vistas: string[] = [];
+    M.executar(e, { op: 'virar', em: 'este' }, ctxFonte(0, urso.id), null); igual(e.pend.length, 1, 'virou a do oponente: dispara');
+    M.avancar(e); resolveCom(e, p => {
+      vistas.push(p.tipo + ':' + JSON.stringify(p.ops.map((o: Opcao) => o.a ?? o.v ?? o.m)));
+      if (p.tipo === 'modo') return modo < 0 ? -1 : p.ops.findIndex((o: Opcao) => o.a === 'modo' && o.m === modo);
+      if (p.tipo === 'aMenosQuePagar') return p.ops.findIndex((o: Opcao) => o.a === (modo < 0 ? 'naoPagar' : 'pagar'));
+      return -1;
+    });
+    igual(e.campo.filter(id => e.objs[id].ctrl === 0 && e.objs[id].virada).length, modo >= 0 ? 1 : 0, modo >= 0 ? 'pagou {1}: virou uma fonte' : 'sem pagar: nada virado');
+    const fichas = e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).map(id => e.objs[id]);
+    if (modo === 0) ok(fichas.length === 1 && M.poder(e, fichas[0]) === 4, 'ficha 4/4: ' + vistas.join(' | '));
+    if (modo === 1) igual([M.poder(e, hy) - p0, M.poder(e, elfo)], [1, 2], '+1/+1 nas minhas: ' + vistas.join(' | '));
+    if (modo === 2) igual(e.jogs[0].zonas.mao.length - mao, 1, 'comprou uma: ' + vistas.join(' | '));
+    if (modo < 0) igual([e.campo.length, M.poder(e, hy), e.jogs[0].zonas.mao.length], [campo, p0, mao], 'sem pagar: nada: ' + vistas.join(' | '));
+  }
+});
+caso('701.20', "lote 74: Thrasios — {4}: vidência 1 e revela o topo; terreno entra virado (sem comprar), mágica: compra", () => {
+  const ask = (_j: number, _t: string, ops: Opcao[]) => ops.find(o => o.a === 'topo' || o.a === 'manter') || ops[0];
+  for (const topo of ['Forest', 'Lightning Bolt']) {
+    const e = cena({ campo: [[0, 'Thrasios, Triton Hero']] }); e.por(0, topo, { zona: 'grimorio' });
+    const th = objN(e, 0, 'Thrasios, Triton Hero'), A = M.carta('Thrasios, Triton Hero').atv[0], mao = e.jogs[0].zonas.mao.length, ctx = ctxFonte(0, th.id);
+    ok(M.fxSuportado(A.fx), 'habilidade aceita');
+    for (const f of A.fx) M.executar(e, f, ctx, ask);
+    const fo = objN(e, 0, 'Forest');
+    if (topo === 'Forest') igual([!!fo && fo.virada, e.jogs[0].zonas.mao.length - mao], [true, 0], 'terreno: entra virado, não compra');
+    else igual([!!fo, naZona(e, 0, 'mao').includes('Lightning Bolt')], [false, true], 'mágica: compra ela');
+  }
+});
+caso('120.3', "lote 74: Tymna — na 2ª principal paga X de vida (X = oponentes com dano de COMBATE no turno) e compra X", () => {
+  const e = cena({ jogs: 4, campo: [[0, 'Tymna the Weaver']] }); e.pend = [];
+  const ty = objN(e, 0, 'Tymna the Weaver'), g = M.carta('Tymna the Weaver').gat[0];
+  ok(M.gatOk(g) && M.fxSuportado(g.fx), 'gatilho aceito');
+  M.evento(e, { ev: 'dano', fonte: ty.id, combate: true, q: 2, jog: 1 }); M.evento(e, { ev: 'dano', fonte: ty.id, combate: true, q: 2, jog: 2 });
+  M.evento(e, { ev: 'dano', fonte: ty.id, combate: false, q: 3, jog: 3 });
+  igual(M.qtd(e, g.fx[0].qtd, ctxFonte(0, ty.id)), 2, 'dois oponentes levaram dano de combate (o 3º só não-combate)');
+  const vida = e.jogs[0].vida, mao = e.jogs[0].zonas.mao.length;
+  M.executar(e, g.fx[0], ctxFonte(0, ty.id), (_j, _t, ops) => ops.find(o => o.a === 'pagar' || o.a === 'sim') || ops[0]);
+  igual([vida - e.jogs[0].vida, e.jogs[0].zonas.mao.length - mao], [2, 2], 'pagou 2 de vida e comprou 2');
+});
+caso('712.2', "lote 74: Nicol Bolas, the Ravager — entra: cada oponente descarta; {4}{U}{B}{R}: volta transformado com 7 de lealdade", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Nicol Bolas, the Ravager']], mao: [[1, 'Shock'], [2, 'Shock']] }); e.pend = [];
+  const C = M.carta('Nicol Bolas, the Ravager'), nb = objN(e, 0, 'Nicol Bolas, the Ravager');
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx) && C.faces[0].atv.every((a: any) => M.fxSuportado(a.fx)), 'tudo aceito');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, nb.id), (_j, _t, ops) => ops[0]);
+  igual([e.jogs[1].zonas.mao.length, e.jogs[2].zonas.mao.length], [0, 0], 'os dois oponentes descartaram');
+  const ctx = ctxFonte(0, nb.id); for (const f of C.atv[0].fx) M.executar(e, f, ctx, (_j, _t, ops) => ops[0]);
+  const pw = e.objs[e.campo.find(id => e.objs[id].n === 'Nicol Bolas, the Ravager')!];
+  ok(pw && pw.face === 0, 'voltou transformado'); igual([M.dadoDe(e, pw).n, pw.marc.loyalty], ['Nicol Bolas, the Arisen', 7], 'The Arisen, 7 de lealdade');
+});
+caso('702.12b', "lote 74: Koma — não pode ser anulada; na manutenção de cada jogador cria Koma's Coil 3/3; sacrifica Serpente: vira alvo ou fica indestrutível", () => {
+  const e = cena({ campo: [[0, 'Koma, Cosmos Serpent']] }); e.pend = [];
+  const C = M.carta('Koma, Cosmos Serpent'), ko = objN(e, 0, 'Koma, Cosmos Serpent');
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx), 'gatilho e habilidade aceitos');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, ko.id), null);
+  const coil = e.objs[e.campo.find(id => e.objs[id].ficha)!];
+  ok(coil && coil.ctrl === 0 && M.poder(e, coil) === 3 && M.dadoDe(e, coil).sub.includes('Serpent'), "Koma's Coil 3/3 Serpente");
+  const p = e.por(0, 'Koma, Cosmos Serpent', { zona: 'pilha' }); ok(M.naoAnulavel(e, p), 'na pilha: não pode ser anulada');
+});
+caso('701.9', "lote 74: Thirst for Knowledge — compra 3; com artefato na mão descarta só ele, sem artefato descarta 2", () => {
+  for (const com of [true, false]) {
+    const e = cena({ mao: [[0, com ? 'Sol Ring' : 'Shock']] }), C = M.carta('Thirst for Knowledge'), ctx = ctxFonte(0, -1);
+    ok(C.fx.every((f: any) => M.fxSuportado([f])), 'efeitos aceitos');
+    for (const f of C.fx) M.executar(e, f, ctx, (_j, _t, ops) => ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Sol Ring') || ops.find(o => o.id !== undefined) || ops[0]);
+    igual([e.jogs[0].zonas.mao.length, naZona(e, 0, 'cemiterio')], com ? [3, ['Sol Ring']] : [2, naZona(e, 0, 'cemiterio')], com ? 'descartou só o Sol Ring' : 'descartou duas');
+    if (!com) igual(e.jogs[0].zonas.cemiterio.length, 2, 'duas no cemitério');
+  }
+});
+caso('205.3', "lote 74: Arcane Adaptation — o tipo escolhido vale para as suas criaturas no campo (fora do campo fica na falta); sem escolha, nada", () => {
+  const e = cena({ campo: [[0, 'Arcane Adaptation', { obj: { escolha: { tipo: 'Elf' } } }], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']], mao: [[0, 'Grizzly Bears']] });
+  ok(M.carta('Arcane Adaptation').est.every((s: Estatica) => M.estContOk(s)), 'estáticas aceitas');
+  const elfo = (o: Obj) => M.bate(e, o, { sub: ['Elf'] }, { voce: 0 });
+  igual([elfo(objN(e, 0, 'Grizzly Bears')), elfo(objN(e, 1, 'Grizzly Bears'))], [true, false], 'a minha é Elf; a do oponente não');
+  igual(M.dadoDe(e, objN(e, 0, 'Grizzly Bears')).sub, ['Bear', 'Elf'], 'Urso e Elf');
+  objN(e, 0, 'Arcane Adaptation').escolha = null; igual(elfo(objN(e, 0, 'Grizzly Bears')), false, 'sem tipo escolhido: nada');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

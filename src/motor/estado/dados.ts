@@ -46,7 +46,8 @@ function dadoCampo(e: Estado, o: Obj) {
       // de todo tipo básico). Repete até nada mais entrar; entre os independentes, a ordem de timestamp (613.7).
       // Não tira o que já valeu (efeito que deixaria de bater depois de outro: não há no banco).
       const tfs: [any, any, any][] = [];
-      for (const id of I.tf) { const F = e.objs[id]; if (F) for (const s of tipoFiltro(M.dadoDe(e, F))) tfs.push([F, s, { voce: F.ctrl, este: F.id }]); }
+      for (const id of I.tf) { const F = e.objs[id], t = F?.escolha?.tipo; if (F) for (const s of tipoFiltro(M.dadoDe(e, F))) {   // Arcane Adaptation
+        const x = !(s.sub || []).includes('escolhido') ? s : t && comEscolhido(s, t); if (x) tfs.push([F, x, { voce: F.ctrl, este: F.id }]); } }
       tfs.sort((x, y) => x[0].ts - y[0].ts);
       if (tfs.length) {
         const usado = new Array(tfs.length).fill(false), ant = PARCIAL;
