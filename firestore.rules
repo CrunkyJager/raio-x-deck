@@ -4,7 +4,10 @@ service cloud.firestore {
   match /databases/{db}/documents {
     match /usuarios/{uid}/decks/{deck} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
+      // 09/12 (segurança): só os 3 campos que o site grava; antes aceitava qualquer campo extra.
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'lista', 'atualizado'])
+        && request.resource.data.atualizado is int
         && request.resource.data.lista is string && request.resource.data.lista.size() < 20000
         && request.resource.data.nome is string && request.resource.data.nome.size() < 200;
     }

@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.239.0 — 09/12/2026 · "Entrar" no topo do site; regra dos decks mais fechada
+- src/conta/ContaTopo.svelte: canto do cabeçalho mostra "Entrar com Google" (e e-mail) ou "Olá, nome · Meus decks". Antes o login ficava só no fim da aba Lista, fora da 1ª tela (Felipe 09/12: "não vi nem parte para logar"). Importar por link não dá: Moxfield (Cloudflare 403) e Archidekt (CORS) bloqueiam leitura de outro site; a lista colada uma vez fica em Meus decks.
+- firestore.rules: deck salvo só aceita os campos nome, lista e atualizado (antes aceitava qualquer campo extra). 1º passo da segurança de dados (T48b).
+
 ## v0.238.0 — 09/12/2026 · faixa de ramp e compra pelo plano e pela curva; lote 66
 - src/analise/faixas.ts: a faixa fixa de ramp (10–15) e compra (10–16) passa a depender da curva média, do número de cores e da pressa do plano (curva baixa e plano rápido pedem menos; 5 cores e curva alta, mais). Banco de 30 (run 48158321955 × main 48137824563): 30/30, média −0,25 → −0,08; First Sliver −4,0 → +5,5 (deixa de cortar 6 ramps), Teysa −4,5 → −2,5, Baylen −3,5 → −4,0 (ruído, ±2,2; trocas só mudaram de par). WARLOCK.
 - Lote 66 do motor: Najeela, Eriette (gabarito de planos); caso Vitest da Eriette (dreno = Auras suas). Em falta: Najeela (Warrior de outro jogador), Eriette (só Aura sua; planeswalkers). Winota pulada (o motor não põe a carta do cavar atacando). 21 dos 64 comandantes do gabarito já no banco. SPIRITSEER.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ContaTopo from './conta/ContaTopo.svelte';
   import Lista from './telas/Lista.svelte';
   import Reportar from './telas/Reportar.svelte';
   // Casca Svelte 5 (T43 d): a parte fixa da página (cabeçalho, abas, aba Lista, as caixas onde análise, montar e mesa
@@ -16,7 +17,8 @@
 </script>
 
 <div class="wrap">
-  <header class="intro hero">
+  <header class="intro hero" style="position:relative">
+    <ContaTopo />
     <div class="hub" aria-hidden="true"><span class="ic">radiology</span><b>Raio-X</b><small>lê · aponta<br>você decide</small></div>
     <div class="hero-tx">
       <span class="eyebrow">Commander · Magic: The Gathering</span>
