@@ -23,8 +23,9 @@
   "T60",
   "T30",
   "T44",
-  "T45"
+  "T45",
+  "T33"
  ],
- "atual": "T33",
- "nota": "FARSEER: v0.256 T45 (Forge fora do repositório); T30 fechada na v0.255; BONESINGER na T33"
+ "atual": "T34",
+ "nota": "FARSEER: v0.257 T33 (cartas sem registro: 19/1735); BONESINGER na T34 (atualização semanal)"
 }
