@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Marauding Raptor",
     "Damn → Priest of Forgotten Gods",
-    "Ruinous Ultimatum → Waste Not",
+    "Blade of the Bloodchief → Ayara, First of Locthwain",
   ],
 }
 `;
@@ -48,8 +48,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "total": 100,
   "trocas": [
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Harvest Season → Deathrite Shaman",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Disciple of Freyalise // Garden of Freyalise",
+    "Harvest Season → Voldaren Estate",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
   ],
 }
 `;
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Waste Not",
+    "Teleportation Circle → Forbidden Orchard",
   ],
 }
 `;
@@ -157,7 +157,7 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
     "Victimize → Ayara, First of Locthwain",
-    "Austere Command → The Sackville-Bagginses",
+    "Austere Command → Forbidden Orchard",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
     "Austere Command → Pain for All",
-    "Cloud's Limit Break → Herald of War",
+    "Darksteel Plate → Sword of Fire and Ice",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → Marauding Raptor",
+    "Displace → City of Brass",
   ],
 }
 `;
@@ -336,7 +336,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Smothering Tithe → Kabira Takedown // Kabira Plateau",
+    "Smothering Tithe → Opal Palace",
     "Spore Frog → Gideon's Memorial",
   ],
 }
@@ -517,7 +517,7 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "trocas": [
     "Tempered Steel → Lunar Convocation",
     "Emergency Regeneration → Gideon's Memorial",
-    "Unbreakable Formation → Ayara, First of Locthwain",
+    "Unbreakable Formation → Glacial Fortress",
   ],
 }
 `;
