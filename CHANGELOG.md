@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.252.0 — 09/12/2026 · lote 73 (comandantes sem plano)
+- SPIRITSEER: Storm (tempestade na próxima mágica), Hylda (vira porVoce), Captain America (só Catch, Throw na falta); Henzie e Mr. House com a falta registrada. Bateria igual à base.
+
 ## v0.251.0 — 09/12/2026 · terreno antes da triangulação quando falta muito
 - WARLOCK: com 5 ou mais terrenos abaixo do mínimo da faixa, as trocas de terreno passam na frente da triangulação (antes ela gastava os cortes e The Ur-Dragon, com 36 terrenos para 41–44, não recebia terreno). Mudam as 3 primeiras trocas de Giada, Kaalia, Pantlaza e Ur-Dragon. Banco de 30 (run 48314135795): 30/30, +0,13 ±0,45.
 - Falta: no Ur-Dragon a troca de terreno ainda corta Dracogenesis e Dragonspeaker (redutores que o efRamp não lê do banco; ramo do efRamp).
