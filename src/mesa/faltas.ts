@@ -16,6 +16,7 @@ export function faltasDoDeck(A: any): Faltas {
   return { tot: nomes.length, completas: nomes.filter(n => ficha(n) && !temFalta(ficha(n))).length, fora, parcial };
 }
 
+import { cabecalhos } from '../conta/firebase';   // App Check (desligado sem SITE_KEY)
 const PROJ = 'raiox-do-deck', KEY = 'AIzaSyACRqJt9UWt3bWJG7AXCV3n1X27_aVgenE';
 const URL_DOC = (id: string) => `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/faltas/${encodeURIComponent(id)}?key=${KEY}`;
 export const idFalta = (n: string) => n.replace(/[\/.#\[\]]/g, '_').slice(0, 140);
@@ -27,7 +28,7 @@ export async function mandarFaltas(fora: string[]): Promise<number> {
   let ok = fora.length - novas.length;   // já mandadas nesta visita contam
   await Promise.all(novas.map(async n => {
     try {
-      const r = await fetch(URL_DOC(idFalta(n)), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      const r = await fetch(URL_DOC(idFalta(n)), { method: 'PATCH', headers: await cabecalhos(),
         body: JSON.stringify({ fields: { nome: { stringValue: n }, em: { timestampValue: new Date().toISOString() } } }) });
       if (r.ok) { ok++; enviadas.add(n); }
     } catch (_) { /* sem internet */ }

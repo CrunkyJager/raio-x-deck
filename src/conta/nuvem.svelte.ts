@@ -3,14 +3,7 @@
 // cada um só lê e grava os próprios). O SDK só carrega quando a pessoa clica em Entrar, ou ao abrir a página se ela já
 // tinha entrado antes (marca raiox:logado no localStorage), para a página não ficar mais pesada para quem não usa conta.
 // A apiKey do Firebase web é pública por desenho (quem protege os dados são as regras).
-const CFG = {
-  apiKey: 'AIzaSyACRqJt9UWt3bWJG7AXCV3n1X27_aVgenE',
-  authDomain: 'raiox-do-deck.firebaseapp.com',
-  projectId: 'raiox-do-deck',
-  storageBucket: 'raiox-do-deck.firebasestorage.app',
-  messagingSenderId: '308620900555',
-  appId: '1:308620900555:web:1566e66c3b7fe52a18c34e',
-};
+import { appFirebase } from './firebase';   // app único + App Check (CFG mora lá)
 
 export type DeckSalvo = { id: string; nome: string; lista: string; atualizado: number };
 export const conta = $state({ carregando: false, pronto: false, uid: '', nome: '', email: '', decks: [] as DeckSalvo[], erro: '' });
@@ -23,8 +16,8 @@ let ja: any = null;   // o SDK já carregado (para abrir o popup do Google sem n
 function sdk() {
   return base ??= (async () => {
     conta.carregando = true;
-    const [{ initializeApp }, A, F] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
-    const app = initializeApp(CFG), auth = A.getAuth(app), db = F.getFirestore(app);
+    const [app, A, F] = await Promise.all([appFirebase(), import('firebase/auth'), import('firebase/firestore')]);
+    const auth = A.getAuth(app), db = F.getFirestore(app);
     auth.languageCode = 'pt';
     await new Promise<void>(ok => {
       A.onAuthStateChanged(auth, async (u: any) => {

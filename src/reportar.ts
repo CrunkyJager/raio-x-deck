@@ -3,6 +3,7 @@
 // regra (firestore.rules): qualquer um cria, com campos e tamanhos fixos; ninguém lê pelo site. O Felipe lê com
 // ferramentas/reportes.mjs (conta do projeto).
 
+import { cabecalhos } from './conta/firebase';   // App Check (desligado sem SITE_KEY)
 const PROJ = 'raiox-do-deck', KEY = 'AIzaSyACRqJt9UWt3bWJG7AXCV3n1X27_aVgenE';
 const URL_COL = `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/reportes?key=${KEY}`;
 
@@ -29,7 +30,7 @@ export function camposDoReporte(tipo: TipoReporte, texto: string, contato: strin
 /** true = gravou; false = sem internet ou recusado (a tela avisa) */
 export async function mandarReporte(tipo: TipoReporte, texto: string, contato: string, ctx: Contexto): Promise<boolean> {
   try {
-    const r = await fetch(URL_COL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: camposDoReporte(tipo, texto, contato, ctx) }) });
+    const r = await fetch(URL_COL, { method: 'POST', headers: await cabecalhos(), body: JSON.stringify({ fields: camposDoReporte(tipo, texto, contato, ctx) }) });
     return r.ok;
   } catch (_) { return false; }
 }
