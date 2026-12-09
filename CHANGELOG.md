@@ -2,7 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
-## v0.259.0 — 09/12/2026 · T36: triagem das correções
+## v0.261.0 — 09/12/2026 · lote 75 do motor
+- SPIRITSEER: 11 cartas (Inspiring Refrain, Tinder Wall, Zellix, Canopy Gargantuan, Persistent Constrictor, Revenge of Ravens, Thrakkus, Tree of Perdition, Great Divide Guide; Inspiring Leader e Deadpool só com a falta marcada). Motor: `M.suspensa` (702.62b), "ataca" com defensor você-ou-planeswalker, `vidaVira` guarda a vida de antes (701.12c), filtro ctrl do evento lê `ev.ativo`.
+
+## v0.260.0 — 09/12/2026 · T34: atualização semanal automática
+- BONESINGER: `banco/ferramentas/semanal.py --baixa` baixa o bulk oracle-cards do Scryfall (agora jsonl.gz) e grava `planejamento/t34-semanal.md` (erratas, sumidas, novas legais no Commander, pelo rank do EDHREC). `.github/workflows/dados.yml` roda toda terça 8h UTC: se a fila mudou, roda os testes e, com tudo verde, abre/atualiza o PR `robo/semanal`. O PR precisa da opção do repositório "Allow GitHub Actions to create and approve pull requests" (Felipe). Parte 2 (carta nova entrar no cards-db.js) com o BONESINGER.
+
+ — 09/12/2026 · T36: triagem das correções
 - FARSEER: `node ferramentas/gabarito/triagem.mjs` lê os reportes, separa as correções do "Isso está errado?" e lista as novas agrupadas (plano / troca / função; mesmo item junto, mais pedidos primeiro). `--aprova ID --principal N [--secundario M]` grava o comandante no gabarito de planos (`fonte: correcao:<id>`, revisado pelo Felipe); troca e função aprovadas vão para a fila `planejamento/correcoes.md` do adepto; `--recusa ID`. Decisões em `ferramentas/gabarito/triagem.json`. Caso no Vitest (ida e volta do texto).
 
  — 09/12/2026 · T35: botão "Isso está errado?" na análise
