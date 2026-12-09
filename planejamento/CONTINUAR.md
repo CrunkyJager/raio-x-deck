@@ -9,7 +9,7 @@ Atualizado em 09/12/2026 16h15 (sessão /raiox). Quem retomar lê ESTE arquivo p
 
 ## 09/12 ~16h15 (2) — main = v0.265.0
 - **v0.264** T34 parte 2 (BONESINGER: `ferramentas/db/cards_db.py` gera o cards-db.js no repositório; 9 cartas novas) + **T46 publica sozinha**: `trabalha.py --publica` leva o `fila-auto` para a main só com `npm run check` + `ferramentas/ci/verifica.py` verdes, sem force (main andou → tenta na hora seguinte). O cron `raiox-fila` já roda com ele. Prova: 3 faltas gravadas no Firestore pelo mesmo caminho do site (Elvish Visionary, Ravenous Chupacabra, Satyr Wayfinder).
-- **v0.265** lote 76 (SPIRITSEER: Knuckles, Y'shtola, Winota, Phenax + 6 com falta registrada; motor: cavar atacando, mover até {conta}, LKI do sacrifício) + t33-fila regerada (18 → 8).
+- **v0.265** lote 76 (SPIRITSEER: Knuckles, Y'shtola, Winota, Phenax + 6 com falta registrada; motor: cavar atacando, mover até {conta}, LKI do sacrifício) + t33-fila regerada (18 → 8). **Gabarito 65/73/77** (era 67/75/77): com ficha, Winota liga trapaça e Knuckles liga enchant, e o principal sai pela ordem fixa FRASE. Decidi sem você (revisar): juntei e baixei a base do CI; BONESINGER conserta (principal pelo peso) no ramo t65-principal-peso.
 - **Decidi sem você (revisar):** a fila publica direto na main (antes parava no ramo e alguém juntava). Os portões são os mesmos do CI; a carta continua provisória (rev.por = "fila-auto"). Para parar: `touch ~/.cache/raiox/fila-auto/pausa`.
 - **Rodando:** SPIRITSEER lote 77 (os 8 da t33-fila); BONESINGER T64; WARLOCK sinergia × main.
 

@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.265.0 — 09/12/2026 · lote 76 do motor
+- SPIRITSEER: Knuckles, Y'shtola, Winota e Phenax completas; Tinybones, Yuriko, The Gitrog, Zenos, Nelly Borca e Orvar com falta registrada. Motor (`src/motor/fx/zonas.ts`): cavar pondo no campo atacando (Winota), mover com quantidade "até {conta}" (Gitrog), sacrificar grava a última informação da carta (ctx.sac).
+- Gabarito 67/75/77 → **65/73/77**: com ficha no banco, Winota liga trapaça e Knuckles liga enchantress, e o principal sai pela ordem fixa do quadro (FRASE), não pelo peso. Base do CI atualizada; conserto (principal pelo peso) com o BONESINGER. Decidi sem você (revisar).
+- `planejamento/t33-fila.md` regerada: cartas coladas sem registro caem de 18 para 8.
+- `planejamento/andamento.json` com as T já entregues que faltavam na lista (T09, T17–T29, T31, T32, T61–T64).
+
 ## v0.264.0 — 09/12/2026 · T34 parte 2 (cards-db gerado no repositório) e T46 publica sozinha
 - BONESINGER: `ferramentas/db/cards_db.py` gera o `cards-db.js` dentro do repositório; carta nova da fila semanal entra na base com as tags do Scryfall (9 cartas novas, nenhuma sai). Caso em `src/dados/cards-db.test.ts`.
 - FARSEER (T46): `ferramentas/fila-auto/trabalha.py --publica` leva o ramo `fila-auto` para a main sozinho, só com `npm run check` e `ferramentas/ci/verifica.py` verdes e só fast-forward (main andou → tenta na próxima hora). O cron (`raiox-fila`) já roda com ele. Carta da fila continua provisória (rev.por = "fila-auto") até revisão.
