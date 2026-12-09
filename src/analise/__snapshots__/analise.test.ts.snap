@@ -66,8 +66,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "total": 100,
   "trocas": [
     "Goblin Anarchomancer → Garruk's Uprising",
-    "Storm Herald → The Fire Crystal",
     "Decimate → Pashalik Mons",
+    "Storm Herald → Shiny Impetus",
   ],
 }
 `;
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Composer of Spring → Waste Not",
+    "Teleportation Circle → Waste Not",
   ],
 }
 `;
@@ -102,8 +102,8 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "total": 100,
   "trocas": [
     "Drumbellower → Marauding Raptor",
-    "Seedborn Muse → Minsc & Boo, Timeless Heroes",
-    "Lightning Greaves → Chandra, Flamecaller",
+    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Gilded Goose → Exemplar of Light",
   ],
 }
 `;
@@ -174,8 +174,8 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "total": 100,
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
-    "Austere Command → Sword of Fire and Ice",
-    "Cloud's Limit Break → Pain for All",
+    "Austere Command → Pain for All",
+    "Cloud's Limit Break → Herald of War",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Bag End Banquet → Lunar Convocation",
     "Many Partings → Ayara, First of Locthwain",
-    "Toxic Deluge → Professor Onyx",
+    "Night of the Sweets' Revenge → Professor Onyx",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → The Earth Crystal",
     "Aetherize → Herald's Horn",
-    "Counterspell → Harbinger of the Tides",
+    "Counterspell → Broken Bond",
   ],
 }
 `;
@@ -317,9 +317,9 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Flawless Maneuver → Herald of War",
-    "Archfiend of Depravity → Memnarch, the Warden",
-    "Deflecting Swat → Chandra, Torch of Defiance",
+    "Lightning Greaves → Herald of War",
+    "Archfiend of Depravity → Chandra, Torch of Defiance",
+    "Deflecting Swat → Memnarch, the Warden",
   ],
 }
 `;
@@ -337,7 +337,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "trocas": [
     "Communal Brewing → Kiora, Behemoth Beckoner",
     "Smothering Tithe → Kabira Takedown // Kabira Plateau",
-    "Kwain, Itinerant Meddler → Gideon's Memorial",
+    "Spore Frog → Gideon's Memorial",
   ],
 }
 `;
@@ -355,7 +355,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "trocas": [
     "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
     "Fevered Visions → Sunset Strikemaster",
-    "Razorkin Needlehead → Vivi Ornitier",
+    "Fate Unraveler → Vivi Ornitier",
   ],
 }
 `;
@@ -497,8 +497,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Winding Constrictor → Professor Onyx",
-    "Mesmeric Orb → The Scarab God",
+    "Mesmeric Orb → Professor Onyx",
+    "Winding Constrictor → Tyvar Kell",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
+    "Tempered Steel → Lunar Convocation",
     "Emergency Regeneration → Gideon's Memorial",
     "Unbreakable Formation → Ayara, First of Locthwain",
-    "March of Progress → Lunar Convocation",
   ],
 }
 `;
@@ -551,9 +551,9 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Akroma's Will → Aurelia, the Law Above",
-    "Flawless Maneuver → Marauding Raptor",
-    "Heroic Intervention → Garruk's Uprising",
+    "Lightning Greaves → Aurelia, the Law Above",
+    "Swiftfoot Boots → Marauding Raptor",
+    "Akroma's Will → Garruk's Uprising",
   ],
 }
 `;
@@ -588,8 +588,8 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "total": 100,
   "trocas": [
     "Fevered Visions → Pashalik Mons",
-    "Blossoming Defense → Ugin, the Ineffable",
-    "Molten Psyche → Rolling Hamsphere",
+    "Lightning Greaves → Ugin, the Ineffable",
+    "Molten Psyche → Kozilek's Unsealing",
   ],
 }
 `;
