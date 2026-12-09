@@ -3027,6 +3027,7 @@
       "naoPerdeJogo",
       "darRondar",
       "manaComoQualquerCor",
+      "vidaPorCor",
       "atacaSozinha",
       "naoAtacaJaAtacado",
       "darReplicar",
@@ -3278,7 +3279,7 @@
       "R",
       "G"
      ],
-     "description": "manaComoQualquerCor: a cor da mana que vale por qualquer cor (\"spend blue mana as though it were mana of any color\")"
+     "description": "manaComoQualquerCor: a cor da mana que vale por qualquer cor (\"spend blue mana as though it were mana of any color\"); vidaPorCor: a cor cujo símbolo pode ser pago com 2 de vida (K'rrik: \"for each {B} in a cost, you may pay 2 life\")"
     },
     "qualquerCor": {
      "type": "boolean",
