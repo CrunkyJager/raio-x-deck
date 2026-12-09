@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.240.0 — 09/12/2026 · lotes 67 e 68 do motor
+- 6 comandantes do gabarito de planos: Jodah, Toph, Tivit (67); Prismari, Yidris, Fire Lord Azula (68). Motor: M.kwNaPilha (pilha/permissoes.ts) generaliza o M.cascatas: tempestade/cascata dadas por estática a mágicas na pilha; efeitoTemporario aceita cascata. Casos Vitest: Jodah, Toph, Prismari, Yidris. Em falta: Jodah (descobrir), Tivit (só os 2 votos seus). 27 dos 64 comandantes do gabarito já no banco. SPIRITSEER.
+
 ## v0.239.0 — 09/12/2026 · "Entrar" no topo do site; regra dos decks mais fechada
 - src/conta/ContaTopo.svelte: canto do cabeçalho mostra "Entrar com Google" (e e-mail) ou "Olá, nome · Meus decks". Antes o login ficava só no fim da aba Lista, fora da 1ª tela (Felipe 09/12: "não vi nem parte para logar"). Importar por link não dá: Moxfield (Cloudflare 403) e Archidekt (CORS) bloqueiam leitura de outro site; a lista colada uma vez fica em Meus decks.
 - firestore.rules: deck salvo só aceita os campos nome, lista e atualizado (antes aceitava qualquer campo extra). 1º passo da segurança de dados (T48b).
