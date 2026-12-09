@@ -8,6 +8,9 @@
   // (raiox:teste: só os números e o resumo).
   import { onMount, untrack } from 'svelte';
   import type { Analise, Carta, RaioX, Troca } from '../analise/analise';
+  import Reportar from './Reportar.svelte';
+  import type { Correcao } from '../reportar';
+  const corTroca = (s: Troca): Correcao => ({ alvo: 'troca', item: `${s.out} → ${s.inn}`, disse: `${s.goal}. Sai porque ${s.whyOut}. Entra porque ${String(s.whyIn).replace(/<[^>]*>/g, '')}` });
   let { A }: { A: Analise } = $props();
   const R: RaioX = pagina.raioX!;
   const T = R.trocas;
@@ -111,6 +114,7 @@
     <div class="pair">{@html T.box(s.out, 'SAI')}{@html T.box(s.inn, 'ENTRA')}</div>
     {@html nums(s, testeV)}
     <dl class="sw-why"><dt>Por que sai</dt><dd>{s.whyOut}.</dd><dt>Por que entra</dt><dd>{s.whyIn}</dd><dt>Na prática</dt><dd class="cmp">{T.compara(A, s)}</dd>{@html T.planoTroca(A, s)}{@html T.edhTroca(A, s)}</dl>
+    <div class="rep-linha"><Reportar correcao={() => corTroca(s)} /></div>
     {#if s.alts.length}<div class="alt"><span class="note">Prefere outra para entrar?</span><div class="links">{#each s.alts as n}<button class="cn" data-altin={i} data-n={n} onclick={e => alt(e, i, 'in', n)}>{n}</button>{/each}</div></div>{/if}
     {#if s.altsOut.length}<div class="alt"><span class="note">Ou tirar outra no lugar:</span><div class="links">{#each s.altsOut as n}<button class="cn" data-altout={i} data-n={n} onclick={e => alt(e, i, 'out', n)}>{n}</button>{/each}</div></div>{/if}
   </div>{/key}{/each}</div>

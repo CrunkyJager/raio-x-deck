@@ -4,9 +4,9 @@
  "n": 109,
  "faltam": [],
  "exato": 67,
- "principal_no_gab": 74,
+ "principal_no_gab": 75,
  "gab_nos_prev": 77,
- "sem_palpite": 22,
+ "sem_palpite": 21,
  "falsos": 33,
  "mapa": {
   "1": "voltron",
@@ -473,11 +473,15 @@
    "gab_sec": [
     3
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "ativos": [],
+   "prev_principal": 3,
+   "prev_todos": [
+    3
+   ],
+   "ativos": [
+    "ataque"
+   ],
    "exato": false,
-   "principal_no_gab": false,
+   "principal_no_gab": true,
    "gab_nos_prev": false,
    "falsos": [],
    "fracos": [],
@@ -1230,19 +1234,15 @@
    ],
    "prev_principal": 17,
    "prev_todos": [
-    17,
-    3
+    17
    ],
    "ativos": [
-    "ataque",
     "storm"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1318,15 +1318,19 @@
    "gab_sec": [],
    "prev_principal": 19,
    "prev_todos": [
-    19
+    19,
+    17
    ],
    "ativos": [
+    "storm",
     "fireball"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    17
+   ],
    "fracos": [],
    "fracos_certos": []
   },

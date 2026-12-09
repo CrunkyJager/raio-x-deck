@@ -15,6 +15,14 @@ Ferramenta de análise de decks de Commander (Magic), feita pelo CrunkyJager com
 Site estático no GitHub Pages: https://crunkyjager.github.io/raio-x-deck/
 Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Arena, do Edgar (artefato na conta do serviço).
 
+## Atualização semanal do Scryfall (T34, 09/12/2026, BONESINGER, ramo `t34-semanal`)
+- `python3 banco/ferramentas/semanal.py --baixa` baixa o bulk oracle-cards (o Scryfall agora dá `jsonl_download_uri`, .jsonl.gz) e grava `planejamento/t34-semanal.md` com: **erratas** (oracleHash de `banco/cartas` ≠ hash do texto atual → revisar), **sumiram** (id/nome que o Scryfall não acha) e **novas** (legais no Commander, fora do `cards-db.js` e do banco → escrever), na ordem do `edhrec_rank`. Sem data dentro do arquivo: ele só muda quando a fila muda. Sem `--baixa` usa o bulk mais novo do cache (`--bulk ARQ` para um arquivo).
+- `.github/workflows/dados.yml`: toda terça 8h UTC (e por botão). Se a fila mudou, roda os mesmos testes do "Testes e site" e, só com tudo verde, faz push em `robo/semanal` e abre/atualiza o PR para a main. Fora da main roda em ensaio (mede e testa, sem PR). Falha = e-mail do Actions.
+- **Falta liberar (Felipe):** o repositório está com `can_approve_pull_request_reviews: false`; sem marcar Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests", o passo do PR falha com aviso.
+- Ensaio no GitHub (run 48376054455): 0 erratas, 0 sumiram, **9 novas** (Secret Lair de Duna, 30/11/2026: Muad'Dib, Shai-Hulud, Irulan, Chani, Jessica, Mohiam, Shaddam IV, Paul Atreides, Baron Harkonnen); vitest 1308 ok, partida 0 erros. O `t34-semanal.md` do ramo ficou de propósito com o bulk de 25/11 (0 novas), para o 1º run na main abrir o PR com essas 9 e provar o caminho.
+- Pendente (T34 parte 2): a carta nova ainda não entra no `cards-db.js` (o site não reconhece o nome até alguém regenerar a base); o gerador do `cards-db.js` não está no repositório.
+- T33 de carona: `sem-registro.mjs` acha carta de duas faces pela frente (Kefka, Court Mage agora tem rank 2821).
+
 ## Cartas coladas sem registro no banco (T33, 09/12/2026, BONESINGER, ramo `t33-sem-registro`)
 - `node ferramentas/sem-registro.mjs` junta as listas de prova (banco de 30 em `ferramentas/calibra/banco.json`, `exemplos.js`, comandantes do `ferramentas/gabarito/planos.json`), conta as cartas sem arquivo em `banco/cartas` (frente, faces e nome cheio "A // B"; básicos fora; apelido do Universes Within vira o nome oficial pelo `cards-db.js`) e grava a fila em `planejamento/t33-fila.md`, no formato da `t65-fila.md` ("fila N–M" para os lotes).
 - Ordem da fila: rank do EDHREC (`r` do `cards-db.js`, o `edhrec_rank` do Scryfall; menor = mais decks), sem rede. "A // B" que a base não conhece como carta de duas faces é par de parceiros e conta como duas cartas.

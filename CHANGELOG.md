@@ -2,7 +2,23 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
-## v0.257.0 — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
+## v0.262.0 — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
+- FARSEER: `docs/ARQUITETURA.md` ganha o caminho de uma análise, a tabela "onde mexer" e o roteiro "quero adicionar um plano".
+- T39: o site não busca mais nada no json.edhrec.com (a busca saiu do `edh.ts`) e os exemplos da Lista e da Mesa são 4 decks montados pelo próprio Raio-X (`oponentes.js`: Cloud, Baylen, Teysa, Zada). `exemplos.js` (listas médias do EDHREC) sai do site e fica só para as ferramentas e os testes offline. Decidi sem você (revisar): substituir em vez de pedir permissão ao EDHREC (`planejamento/licencas.md` §4).
+
+ — 09/12/2026 · lote 75 do motor
+- SPIRITSEER: 11 cartas (Inspiring Refrain, Tinder Wall, Zellix, Canopy Gargantuan, Persistent Constrictor, Revenge of Ravens, Thrakkus, Tree of Perdition, Great Divide Guide; Inspiring Leader e Deadpool só com a falta marcada). Motor: `M.suspensa` (702.62b), "ataca" com defensor você-ou-planeswalker, `vidaVira` guarda a vida de antes (701.12c), filtro ctrl do evento lê `ev.ativo`.
+
+## v0.260.0 — 09/12/2026 · T34: atualização semanal automática
+- BONESINGER: `banco/ferramentas/semanal.py --baixa` baixa o bulk oracle-cards do Scryfall (agora jsonl.gz) e grava `planejamento/t34-semanal.md` (erratas, sumidas, novas legais no Commander, pelo rank do EDHREC). `.github/workflows/dados.yml` roda toda terça 8h UTC: se a fila mudou, roda os testes e, com tudo verde, abre/atualiza o PR `robo/semanal`. O PR precisa da opção do repositório "Allow GitHub Actions to create and approve pull requests" (Felipe). Parte 2 (carta nova entrar no cards-db.js) com o BONESINGER.
+
+ — 09/12/2026 · T36: triagem das correções
+- FARSEER: `node ferramentas/gabarito/triagem.mjs` lê os reportes, separa as correções do "Isso está errado?" e lista as novas agrupadas (plano / troca / função; mesmo item junto, mais pedidos primeiro). `--aprova ID --principal N [--secundario M]` grava o comandante no gabarito de planos (`fonte: correcao:<id>`, revisado pelo Felipe); troca e função aprovadas vão para a fila `planejamento/correcoes.md` do adepto; `--recusa ID`. Decisões em `ferramentas/gabarito/triagem.json`. Caso no Vitest (ida e volta do texto).
+
+ — 09/12/2026 · T35: botão "Isso está errado?" na análise
+- FARSEER: no plano (Análise › Plano e cortes), em cada troca e na carta ampliada aparece "✗ Isso está errado?". A pessoa escreve só o que esperava; vai junto o que o Raio-X disse (planos e peso, motivo da troca, funções/marcas da carta) e a lista inteira do deck no campo `registro`. Usa a coleção `reportes` que já existia (tipo erro, texto começa com `[isso está errado: plano|troca|funcao]`), então não precisa de regra nova no Firestore. Decidi sem você (revisar): Firestore no lugar da planilha do Apps Script do roadmap. Caso no Vitest: `src/reportar.test.ts`.
+
+ — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
 - BONESINGER: `ferramentas/sem-registro.mjs` conta as cartas do banco de 30, dos exemplos e do gabarito de planos sem arquivo em banco/cartas e grava a fila em `planejamento/t33-fila.md` (ordem pelo rank do EDHREC). Passo leve no CI põe o número no resumo e avisa se a fila está desatualizada. Hoje: 19 de 1.735 (banco de 30 0/1.538, exemplos 0/287, gabarito 19/109, só comandantes).
 
 ## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório

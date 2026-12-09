@@ -8,6 +8,13 @@
   // evento raiox:tela, que fecha o detalhe. main.ts monta isto no fim do <body>, depois que o pagina.raioX sobe.
   import { onMount, flushSync } from 'svelte';
   import type { Carta, RaioX } from '../analise/analise';
+  import Reportar from './Reportar.svelte';
+  import type { Correcao } from '../reportar';
+  // T35: "Isso está errado?" na carta ampliada: o que o Raio-X leu dela (funções, temas e marcas)
+  function corCarta(c: Carta): Correcao {
+    const f = R.roleNames(c), m = R.nomesMarcas(c.name), i = ia(c);
+    return { alvo: 'funcao', item: c.name, disse: `funções: ${f.join(', ') || 'nenhuma'}${m.length ? `; marcas: ${m.join(', ')}` : ''}${i && i.r ? `; o que faz: ${i.r}` : ''}` };
+  }
   const R: RaioX = pagina.raioX!;
   const ia = (c: Carta | null) => papelIA(c && c.name);
   // imagem: undefined = carregando, null = não veio
@@ -95,6 +102,6 @@
   {#if zoom}{@const c = zoom.c}{@const i = ia(c)}
     <div class="zoom-box"><button class="btn small zoom-x" aria-label="Fechar" bind:this={fechaZoom}>Fechar ✕</button>
       <div class="zoom-img">{#if zoom.src}{@render foto(zoom.src, zoom.nome, zoomErro, () => (zoomErro = true))}{:else}<span class="note">sem imagem</span>{/if}</div>
-      {#if c}<div class="zoom-txt"><h3>{c.name}</h3><div>{@html R.manaHTML(c.m)} <span class="note">{c.t}</span></div><div class="oracle zoom-oracle">{c.o}</div>{#if c.p}<p class="note">Força/resistência: {c.p}</p>{/if}{#if i && i.r}<p><b>O que faz:</b> {i.r}</p>{/if}</div>{/if}</div>
+      {#if c}<div class="zoom-txt"><h3>{c.name}</h3><div>{@html R.manaHTML(c.m)} <span class="note">{c.t}</span></div><div class="oracle zoom-oracle">{c.o}</div>{#if c.p}<p class="note">Força/resistência: {c.p}</p>{/if}{#if i && i.r}<p><b>O que faz:</b> {i.r}</p>{/if}{#if pagina.raioX?.last && !pagina.raioX.last.empty}<div class="rep-linha"><Reportar correcao={() => corCarta(c)} /></div>{/if}</div>{/if}</div>
   {/if}
 </div>
