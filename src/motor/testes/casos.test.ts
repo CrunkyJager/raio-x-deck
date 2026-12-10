@@ -12222,6 +12222,41 @@ caso('205.3m', "lote 88: Eclipsed Realms — o tipo de criatura é só um de Ele
     igual(e.objs[er.id].escolha.tipo, esperado[esperado.length - 1]);
   }
 });
+caso('205.3d', "lote 89: Reaper's Scythe e Blue Mage's Cane — a equipada também é Assassina / Mago", () => {
+  for (const [eq, sub] of [["Reaper's Scythe", 'Assassin'], ["Blue Mage's Cane", 'Wizard']] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); const o = objN(e, 0, 'Grizzly Bears');
+    comAura(e, eq, o);
+    igual(M.dadoDe(e, o).sub, ['Bear', sub], eq);
+  }
+});
+caso('700.2', "lote 89: Vivien, Monsters' Advocate +1 — a Fera 3/3 ganha o marcador escolhido (alcance, vigilância ou atropelar)", () => {
+  const d = M.carta("Vivien, Monsters' Advocate"), h = d.atv[0]; ok(M.fxSuportado(h.fx), 'aceito');
+  for (const [m, k] of [[0, 'reach'], [1, 'vigilance'], [2, 'trample']] as const) {
+    const e = cena({ campo: [] }); e.pend = [];
+    const ctx = ctxDe(e); for (const f of M.fxEfetivo(d, h.fx, [m])) M.executar(e, f, ctx, null);
+    const fera = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+    igual([fera.length, fera[0].marc[k] || 0, Object.keys(fera[0].marc).filter(x => fera[0].marc[x]).length], [1, 1, 1], k);
+  }
+});
+caso('700.2', "lote 89: Sewer-veillance Cam — ao entrar ou sair, vira ou desvira a criatura alvo", () => {
+  const d = M.carta('Sewer-veillance Cam');
+  for (const g of d.gat) {
+    ok(M.fxSuportado(g.fx), 'aceito');
+    for (const [m, antes, depois] of [[0, false, true], [1, true, false]] as const) {
+      const e = cena({ campo: [[1, 'Grizzly Bears']] }); e.pend = []; const o = objN(e, 1, 'Grizzly Bears'); o.virada = antes;
+      for (const f of M.fxEfetivo(d, g.fx, [m])) M.executar(e, f, { ...ctxDe(e), alvos: [[{ o: o.id, ts: o.ts }]] }, null);
+      igual(!!o.virada, depois, g.ev + ' modo ' + m);
+    }
+  }
+});
+caso('613.4c', "lote 89: Blackbloom Rogue — +3/+0 só com um OPONENTE com oito ou mais cartas no cemitério", () => {
+  for (const [meu, dele, mais] of [[8, 0, 0], [0, 7, 0], [0, 8, 3]] as const) {
+    const e = cena({ campo: [[0, 'Blackbloom Rogue']] }); const o = objN(e, 0, 'Blackbloom Rogue'), base = M.poder(e, o);
+    for (let i = 0; i < meu; i++) e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+    for (let i = 0; i < dele; i++) e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+    igual(M.poder(e, o) - base, mais, `meu ${meu}, do oponente ${dele}`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
