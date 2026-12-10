@@ -17,3 +17,5 @@ Contagem: `node ferramentas/testada.mjs`.
 | Storm Herald | ao entrar devolve Auras do cemitério ao campo, anexadas a criaturas suas | o Rancor fica no cemitério | stangg.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Fruit of the First Tree | criatura ENCANTADA morre: ganha X e compra X (X = resistência) | gatilho com quem: "equipada" não dispara para Aura: vida 40, mão 0 | stangg.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Rancor | ao ir do campo ao cemitério volta à mão | a criatura morre e o Rancor não volta à mão | stangg.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Withercrown | encantada tem poder base 0 | Hill Giant encantado segue com poder 3 (ptDefinido pBase em "equipada" não vale para Aura) | mesa-resto.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Null Elemental Blast | modo: destrói permanente multicolorido alvo | sem mágica na pilha nada acontece: a Voja (RGW) fica; não pergunta modo nem alvo | mesa-resto.test.ts (reprovada) | com o WRAITHSEER (10/12) |
