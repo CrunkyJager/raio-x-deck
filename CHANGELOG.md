@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.276.0 — 10/12/2026 · T66: plano Punir mão (Nekusar, Xyris)
+- BONESINGER (T66): o plano Punir mão pesa pelo banco (quem compra/descarta para todos) e a peça do plano só sai por outra com o mesmo peso de plano. Nekusar −8,5 → −4,0, Xyris −4,5 → −4,0, Voja +7 → +8; Giada +0,5 → −2,5 (no limite: a Avacyn fica e sai Authority of the Consuls, pendente).
+- Banco de 30 (run 48585028279 × main 48575755255): média +0,45 × +0,40, mediana +1,0. Gabarito 67/75/77.
+
 ## v0.275.0 — 10/12/2026 · lotes 81+82; Marauding Raptor não é remoção
 - SPIRITSEER (lotes 81+82): Insatiable Avarice, Call the Coppercoats, Court of Cunning, Ringsight, Xenagos, Restless Spire, Manamorphose, Finale of Glory/Revelation, Kozilek's Command, Mudflat Village, Dance of the Manse, Sage's Reverie, Castle Garenbrig, Great Train Heist, Inscription of Abundance. Motor: "controlador do alvo" só os jogadores mirados (muda a base da partida para 10,5/36,5/18,0/35,0).
 - Análise: dano/destruir no objeto do evento que é seu não conta como remoção (Marauding Raptor entrava como remoção em 6 decks); quem paga por cada criatura sua que entra (Cathars' Crusade, 23 cartas) sai da multa de "custa 5+".
