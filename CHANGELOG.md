@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.267.0 — 10/12/2026 · T65 (principal pelo peso) e lote 78
+- BONESINGER (T65): o plano principal sai pelo peso na mistura (`compararPlanos` em `planos.ts`); no empate, o plano mais raro entre os comandantes (`src/analise/raridade-planos.json`, gerado por `ferramentas/planos-raridade.mjs`) e só no fim a ordem FRASE. Gabarito **65/73/77 → 67/75/77** (volta à meta). Foto dos 34 decks: trocas iguais; só a ordem da mistura do Bello muda.
+- SPIRITSEER (lote 78): Pariah, Koma, Nelly Borca, The Gitrog, Tinybones, Yuriko e Orvar. Casos do lote 76 (Gitrog, Nelly) ajustados ao comportamento novo.
+
 ## v0.266.0 — 09/12/2026 · T64 parte 2 (limpezas) e lote 77
 - BONESINGER (T64): o Worker recebe o banco pela página uma vez só (plugin `bancoPorMensagem` no vite.config.ts troca `src/dados/cartas.ts` por `cartas-worker.ts`): Worker 2,64 MB → 465 KB. README com "Como rodar". knip: 209 → 24 exports/tipos sem uso (código morto apagado).
 - SPIRITSEER (lote 77): Kefka, Maralen, Zaxara, Ixhel, Ramses, Commodore Guff; Okaun e Obeka com falta registrada. Motor: lembradas guarda os tipos, evento com valorX, "cada" com marcadores por jogador. Com ele a fila da T33 zera (0 de 1735 cartas coladas sem registro).
