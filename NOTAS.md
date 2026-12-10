@@ -58,6 +58,13 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Tribo dupla e hino pelo banco (T67, 10/12/2026, BONESINGER, ramo `t67-tribo-dupla`)
+- **Problema:** o Rin and Seri (Cat + Dog) só enxergava uma tribo, e o ir largo lia hino/overrun e dano por criatura que entra por regex: Pack Leader, Mauler, Mirror Entity, Beastmaster, Cathars' Crusade e Impact Tremors saíam.
+- **Conserto:** `tribosDe`/`ehDaTribo` (cartas.ts) contam subtipo ou metamorfo pelo banco (`ehMetamorfo` em banco.ts). `tribosPedidas` (analisa.ts) = tribo principal + subtipos dos filtros do comandante (banco) com ≥ 5 criaturas no deck; vale no noRole/apoiaCmd, no peso da tribo e no conceito.ts. Ir largo (planos.ts): hino/overrun pelo banco (estática de poder nas suas criaturas: ≥ 3 = finalizador; marcador +1/+1 em todas) e dano por criatura sua que entra. Regex só para carta sem dado.
+- **Rin:** essas 6 param de sair; saem Mirri, Prowling Serpopard, White Sun's Zenith, Jinnie Fay.
+- **Prova:** banco de 30 run 48609400946 × base (T66 + Giada) 48609407950: média +0,69 × +0,50, pioram 2 × 3; Rin −5,5 → −3,0, Kaalia +5,5 → +8,5, o resto igual. raiox-testes: partida 0 erros, lacunas ok, motor 1382 ok, gabarito 67/75/77. Snapshot do Rin atualizado.
+- **Pendência:** o limite de 5 criaturas para a 2ª tribo não foi testado em outro comandante de tribo dupla.
+
 ## Peça do plano guardada (T66 Punir mão, 10/12/2026, BONESINGER, ramo `t66-punir-mao`)
 - **Problema:** no Nekusar e no Xyris o `temaSin` vem vazio e Fevered Visions/Underworld Dreams caíam em "sem função" (+50 no corte, −0,3 no efPlano); a guarda de motor só segurava vp ≥ 2, então peças com vp 1 (Fevered Visions, Peer into the Abyss, Master of the Feast) saíam por carta genérica.
 - **Conserto (pelo banco/catálogo, sem regex nova):** `valorPlano` devolve também `peca` (só o `pesa` dos planos ligados × fator, sem ramp/tutor/marcas, e **sem o plano tribo**). `medirDependencia` (analisa.ts): `peca ≥ 1` não é `noRole`/`bodyOnly`. `papeisGuardados` (trocas.ts): guarda `peca` (`VP_PECA = 1`), e a carta só sai por outra com `peca` igual ou maior.
