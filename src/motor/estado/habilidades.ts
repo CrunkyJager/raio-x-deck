@@ -28,7 +28,7 @@ M.kwDe = (e, o) => {
   // marcador de palavra-chave (122.1b): perdeu tudo, o marcador fica e a palavra-chave não; a perda de uma palavra-chave
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
-  return b;
+  return M.comSuspeita(e, o, b);   // fx/extra.ts
 };
 // a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
 // resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá
@@ -133,9 +133,9 @@ M.naoBloqueada = (e: Estado, o: Obj) => {
 };
 // ninjutsu (702.49a): "[custo], devolva à mão um atacante seu não bloqueado: ponha esta carta da mão no campo virada e atacando"
 const NINJA = new WeakMap<object, any>();
-const ninjutsuDe = (kw: PalavraChave) => {
+const ninjutsuDe = (kw: PalavraChave) => {   // de 'comando': de comandante, também da zona de comando (702.49d; Yuriko)
   let a = NINJA.get(kw);
-  if (!a) NINJA.set(kw, (a = { zona: 'mao', custo: { mana: kw.custo || {}, devolver: { f: { tipo: ['Creature'], naoBloqueada: true } } }, _ninjutsu: true, fx: [{ op: 'ninjutsu' }] }));
+  if (!a) NINJA.set(kw, (a = (kw.de === 'comando' ? ['mao', 'comando'] : ['mao']).map(zona => ({ zona, custo: { mana: kw.custo || {}, devolver: { f: { tipo: ['Creature'], naoBloqueada: true } } }, _ninjutsu: true, fx: [{ op: 'ninjutsu' }] }))));
   return a;
 };
 // bis (CR 702.141a): "[custo], exile esta carta do seu cemitério: para cada oponente, uma ficha cópia que ataca esse
@@ -158,7 +158,7 @@ const atvCarta = (d: Dado) => {
   let l = ATV_CARTA.get(d);
   if (!l) {
     const rc = (d.kw || []).filter((x: PalavraChave) => x.k === 'reconfigurar' && x.custo).flatMap(reconfDe);
-    const nj = (d.kw || []).filter((x: PalavraChave) => x.k === 'ninjutsu' && x.custo).map(ninjutsuDe);
+    const nj = (d.kw || []).filter((x: PalavraChave) => x.k === 'ninjutsu' && x.custo).flatMap(ninjutsuDe);
     const eq = (d.kw || []).filter((x: PalavraChave) => x.k === 'equipar'), ci = (d.kw || []).filter(ehCiclo);
     const tp = [...(d.kw || []).filter((x: PalavraChave) => x.k === 'tripular' && Number.isInteger(x.n)).map(tripularDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'eternizar' && x.custo).map(eternizarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'bis' && x.custo).map(bisDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'selar' && Number.isInteger(x.n)).map(selarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'estacao').map(() => ESTACAO)];
     const nv = M.ehClasse(d) && Array.isArray(d.niveis) ? d.niveis.filter((x: Aberto) => Number.isInteger(x.n) && x.n >= 2) : [];

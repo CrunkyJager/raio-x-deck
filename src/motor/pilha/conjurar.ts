@@ -70,7 +70,7 @@ export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.grati
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
-  if (!p || !p.qualquerCor) return c0;
+  if (!(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // ou a est podeJogar com qualquerCor ("mana of any type", Tinybones)
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
 const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);

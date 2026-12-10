@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-78",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "faltas que restavam dos lotes 74 e 76 (7 cartas)",
+ "casos": [
+  {
+   "carta": "Pariah",
+   "situacao": "presa a uma criatura; o oponente causa 3 de dano a você",
+   "espera": "a criatura encantada leva os 3; sua vida não muda"
+  },
+  {
+   "carta": "Koma, Cosmos Serpent",
+   "situacao": "sacrifica uma Serpente: vira a permanente alvo",
+   "espera": "as habilidades ativadas dela não podem ser ativadas neste turno"
+  },
+  {
+   "carta": "Nelly Borca, Impulsive Accuser",
+   "situacao": "ataca mirando uma criatura de oponente",
+   "espera": "a criatura fica suspeita (ameaça, não bloqueia) e todas as suspeitas ficam incitadas"
+  },
+  {
+   "carta": "The Gitrog, Ravenous Ride",
+   "situacao": "selada por uma criatura, causa dano de combate a um jogador",
+   "espera": "só pode sacrificar a criatura que a selou neste turno"
+  },
+  {
+   "carta": "Tinybones, Bauble Burglar",
+   "situacao": "mágica de oponente exilada com marcador de esconderijo, no seu turno",
+   "espera": "pode ser conjurada com mana de qualquer tipo"
+  },
+  {
+   "carta": "Yuriko, the Tiger's Shadow",
+   "situacao": "na zona de comando, com atacante não bloqueado",
+   "espera": "ninjutsu de comandante: entra atacando"
+  },
+  {
+   "carta": "Orvar, the All-Form",
+   "situacao": "você conjura uma instantânea mirando outra permanente sua",
+   "espera": "cria uma ficha cópia dessa permanente"
+  }
+ ]
+}
