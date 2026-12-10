@@ -137,7 +137,7 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Trash for Treasure → Mishra, Claimed by Gix",
+    "Sculpting Steel → Mishra, Claimed by Gix",
     "Thoughtcast → Ayara, First of Locthwain",
     "Jhoira, Weatherlight Captain → Solitary Cell",
   ],
@@ -246,7 +246,7 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "total": 100,
   "trocas": [
     "Aang's Journey → Lunar Convocation",
-    "Resurgent Belief → Grave Venerations",
+    "Shrine Steward → Grave Venerations",
     "Leyline of the Guildpact → Firemind's Research",
   ],
 }
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
-    "Afterlife from the Loam → Professor Onyx",
+    "Cultivate → Trailtracker Scout",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Tempered Steel → Lunar Convocation",
-    "Emergency Regeneration → Gideon's Memorial",
     "Unbreakable Formation → Glacial Fortress",
+    "Thoughtcast → Lunar Convocation",
+    "Phyrexian Metamorph → Ultimo, Civilization's End",
   ],
 }
 `;
