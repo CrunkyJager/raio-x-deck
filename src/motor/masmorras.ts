@@ -308,7 +308,7 @@ H._sacUmDeCada = {
     const j = ctx.voce, tipos: string[] = f.tipos;
     const cand = M.objetosQue(e, { tipo: tipos, ctrl: 'voce', zona: 'campo' }, { voce: j }).map(o => o.id);
     const vagas = (id: number) => tipos.filter(t => M.temTipo(e, e.objs[id], t));
-    const esc = M.escolherN(ask, j, 'sacrificar', cand, tipos.length, { vagas });
+    const esc = M.escolherN(ask, j, 'sacrificar', cand, tipos.length, { vagas, ctx: { op: '_sacUmDeCada', tipos } });   // ctx: a Mesa diz "1 de cada tipo, todos juntos" (reporte jNYQyAt4)
     ctx.resultado = esc.length;
     for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });
   },
