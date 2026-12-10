@@ -83,9 +83,9 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Extinguish All Hope → Lunar Convocation",
-    "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Fall of Gil-galad",
+    "Growing Ranks → Lunar Convocation",
+    "Teleportation Circle → Grave Venerations",
+    "Extinguish All Hope → Killian, Decisive Mentor",
   ],
 }
 `;
