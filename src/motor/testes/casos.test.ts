@@ -12271,6 +12271,47 @@ caso('613.4c', "lote 89: Blackbloom Rogue — +3/+0 só com um OPONENTE com oito
     igual(M.poder(e, o) - base, mais, `meu ${meu}, do oponente ${dele}`);
   }
 });
+caso('614.1c', "lote 90: terras de esgotamento (Peat Bog e cia.) — entram viradas JÁ com 2 marcadores; tirar o marcador é custo da mana", () => {
+  for (const [nome, cor] of [['Peat Bog', 'B'], ['Hickory Woodlot', 'G'], ['Saprazzan Skerry', 'U'], ['Sandstone Needle', 'R'], ['Remote Farm', 'W']] as const) {
+    const d = M.carta(nome); ok(M.substOk(d.subst[0]) && !d.gat, nome + ': subst aceita, sem gatilho');
+    const e = cena({ mao: [[0, nome]] }); const v = e.jogs[0].zonas.mao[0];
+    M.entrarPermanente(e, v, 0, {}, null);
+    igual([e.objs[v].virada, e.objs[v].marc.depletion, e.pilha.length], [true, 2, 0], nome + ' entra');
+  }
+  const e = cena({ campo: [[0, 'Peat Bog', { obj: { marc: { depletion: 2 } } }]], mao: [[0, 'Dark Ritual']] }); const b = objN(e, 0, 'Peat Bog');
+  M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === b.id);
+  igual([e.jogs[0].reserva.B, b.marc.depletion, b.zona], [2, 1, 'campo'], '1ª vez');
+  const u = cena({ campo: [[0, 'Peat Bog', { obj: { marc: { depletion: 1 } } }]], mao: [[0, 'Dark Ritual']] }); const ub = objN(u, 0, 'Peat Bog');
+  M.avancar(u); respE(u, o => o.a === 'manaEsc' && o.id === ub.id);
+  igual([u.jogs[0].reserva.B, ub.marc.depletion || 0, ub.zona], [2, 0, 'cemiterio'], 'com 1 marcador: tira o último e é sacrificada');
+  const z = cena({ campo: [[0, 'Peat Bog']], mao: [[0, 'Dark Ritual']] }); const s = objN(z, 0, 'Peat Bog');
+  M.avancar(z); ok(!(z.perg?.ops || []).some((o: Opcao) => o.a === 'manaEsc' && o.id === s.id), 'sem marcador não ativa');
+  for (const [nome, k, cor] of [['Ebon Stronghold', 1, 'B'], ['Dwarven Ruins', 1, 'R'], ['Havenwood Battleground', 1, 'G'], ['The Enigma Jewel', 0, 'C']] as const) {
+    const c = cena({ campo: [[0, nome]] }); const o = objN(c, 0, nome);
+    igual(M.pacotesDe(c, o, M.atvDe(c, o)[k]).map((p: Mana) => p[cor]), [2], nome + ': {X}{X} são DUAS manas');
+  }
+});
+caso('614.1c', "lote 91: Kjeldoran Outpost, Balduvian Trading Post, Soldevi Excavations, Heart of Yavimaya — entram só sacrificando o terreno pedido; senão vão ao cemitério", () => {
+  for (const [nome, basico, desvirada] of [['Kjeldoran Outpost', 'Plains', false], ['Balduvian Trading Post', 'Mountain', true], ['Soldevi Excavations', 'Island', true], ['Heart of Yavimaya', 'Forest', false]] as const) {
+    ok(M.carta(nome).subst.every((sb: Subst) => M.desvioEntraOk(sb)) && !M.carta(nome).gat, nome + ': subst aceita, sem gatilho');
+    for (const [sac, virada, fica] of [[true, false, true], [false, false, false], [true, true, !desvirada]] as const) {
+      const e = cena({ campo: [[0, basico]], mao: [[0, nome]] }); objN(e, 0, basico).virada = virada;
+      const l = e.objs[e.jogs[0].zonas.mao[0]];
+      const ask = (_j: number, t: string, ops: any[]) => t === 'aMenosQue' ? ops.find(o => o.a === (sac ? 'sacrificar' : 'naoPagar')) || ops[0] : ops[0];
+      M.aplicarEntrada(e, M.decidirEntrada(e, l.id, 0, {}, ask));
+      igual([l.zona, naZona(e, 0, 'cemiterio').includes(basico)], fica ? ['campo', true] : ['cemiterio', false], `${nome} sacrifica=${sac} virada=${virada}`);
+    }
+  }
+});
+caso('106.4', "lote 92: Add {R}{R}{R} e afins (Rapturous Moment, Chandra Flameshaper/Heart of Fire, Jaya Ballard, Colossal Plow) são VÁRIAS manas, não uma à escolha", () => {
+  const roda = (fxs: Efeito[]) => { const e = cena({}); for (const f of fxs.filter(f => f.op === 'mana')) M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => { throw new Error('não devia perguntar a cor'); }); return e.jogs[0]; };
+  const r = roda(M.carta('Rapturous Moment').fx); igual([r.reserva.U, r.reserva.R], [2, 3], 'Rapturous Moment: UURRR');
+  igual(roda(M.carta('Chandra, Flameshaper').atv[0].fx).reserva.R, 3, 'Flameshaper +2: RRR');
+  igual(roda(M.carta('Chandra, Heart of Fire').atv[2].fx).reserva.R, 6, 'Heart of Fire −9: seis R');
+  const j = roda(M.carta('Jaya Ballard').atv[0].fx); igual([j.reserva.R, j.restrita.map((x: ManaRestrita) => x.m.R)], [0, [3]], 'Jaya +1: RRR só para instantânea/feitiço');
+  const p = roda(M.carta('Colossal Plow').gat[0].fx); igual([p.reserva.W, p.fica.m.W], [3, 3], 'Colossal Plow: WWW que fica no turno');
+  ok(!M.carta('Colossal Plow').falta, 'Colossal Plow sem falta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

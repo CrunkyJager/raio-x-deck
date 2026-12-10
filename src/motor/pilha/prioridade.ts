@@ -6,7 +6,7 @@ import { candSac, custoFisicoOk, plano } from './custos';
 import { minAlvo } from './escolher';
 import { reducaoAlvo, temReducaoMira } from './pagar';
 import { flashDe, permTopo, permissoes, porFuga } from './permissoes';
-export { pacotesEsc, restritaEsc } from './manaesc';   // a mana com escolha saiu para manaesc.ts; pilha.ts importa daqui
+export { ehExtraEsc, pacotesEsc, restritaEsc } from './manaesc';   // a mana com escolha saiu para manaesc.ts; pilha.ts importa daqui
 
 M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
   // entrou atacando não atacou (508.4)
