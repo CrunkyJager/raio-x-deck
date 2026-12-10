@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.272.0 — 10/12/2026 · "jogador-alvo compra" conta como seu; lote 80
+- Análise: "jogador-alvo compra/cria/ganha vida" conta como do jogador (19 cartas: Sign in Blood, Stroke of Genius, Deep Analysis, Prismari Command…). Sacrificar/descartar com alvo jogador continua do oponente.
+- SPIRITSEER (lote 80): Return the Favor, Virtue of Knowledge, Kozilek's Command, Mudflat Village, Manamorphose, Lair of the Hydra, Dance of the Manse. O Kozilek's Command sai das trocas de Zada/Rin (a nota dele vinha da regex de reserva).
+- Banco de 30 (run 48555674295 × main 48555680392): média +0,21 × +0,09; Zada 0→+3,5; pior queda −2,0 (Nekusar, Rin). Bateria igual à base, gabarito 67/75/77.
+
 ## v0.271.0 — 10/12/2026 · motor: três arquivos saem do teto de tamanho
 - `gatilhos.ts` 546 → 508 linhas (resguardo, proeza e suspender em `gatilhos-kw.ts`), `pilha.ts` 411 → 365 (cifrar e cópia de mágica em `pilha/copia.ts`), `estado/filtros.ts` 343 → 285 (tipos em comum/escolhido em `estado/tipos-comum.ts`). Arquivos novos sem linha acima de 160 caracteres. Destrava cartas que o SPIRITSEER deixou de fora por teto (Great Train Heist, Castle Garenbrig, Inscription of Abundance, Sage's Reverie).
 - Sem mudança de regra: bateria igual à base (10,0/36,0/18,5/35,5, turno 9,9, erros 0; Vitest 1356).
