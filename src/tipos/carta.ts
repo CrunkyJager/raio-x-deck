@@ -1077,6 +1077,10 @@ export interface RxFx {
   ateAchar?: {
     f: RxFiltro;
     qtd?: RxQtd;
+    /**
+     * conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)
+     */
+    somaVm?: true;
   };
   /**
    * moverMarcador: o objeto que recebe os marcadores (o `em` é de onde saem; Forgotten Ancient)

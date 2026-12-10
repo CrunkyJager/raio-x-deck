@@ -12360,6 +12360,46 @@ caso('502.3', "lote 93: Winter Orb / Static Orb — desvirados, cada jogador des
   e = ini('Static Orb', true); ate(e, () => 0);
   igual(desviradas(e).length, 5, 'Static Orb virado: desvira tudo (ele junto)');
 });
+caso('701.20a', "lote 95: Improvisation Capstone — exila do topo até a SOMA dos valores de mana chegar a 4 (somaVm) e conjura de graça, agora, quantas quiser", () => {
+  const e = cena({});
+  const g = e.jogs[0].zonas.grimorio;
+  for (const n of ['Sol Ring', 'Llanowar Elves', 'Llanowar Elves', 'Grizzly Bears', 'Forest']) e.por(0, n, { zona: 'grimorio' });   // topo = último
+  const fxs = M.dadoDe(e, e.por(0, 'Improvisation Capstone', { zona: 'mao' })).fx;
+  const cx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  const ask: any = (j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'jogar') || ops.find(o => o.a === 'sim') || ops[0]; ask.etapa = () => {};
+  M.executar(e, fxs[0], cx, ask);
+  igual(naZona(e, 0, 'exilio').sort(), ['Forest', 'Grizzly Bears', 'Llanowar Elves', 'Llanowar Elves'], 'Forest (0) + Bears (2) + Elves (1) + Elves (1) = 4: para aí');
+  igual(e.objs[g[g.length - 1]].n, 'Sol Ring', 'o Sol Ring fica no topo do grimório');
+  M.executar(e, fxs[1], cx, ask);
+  igual(e.pilha.map(id => e.objs[id].n).sort(), ['Grizzly Bears', 'Llanowar Elves', 'Llanowar Elves'], 'conjurou de graça as três mágicas agora; o terreno fica');
+  const e2 = cena({});
+  e2.por(0, 'Craterhoof Behemoth', { zona: 'grimorio' });
+  M.executar(e2, fxs[0], cx, ask);
+  igual(naZona(e2, 0, 'exilio'), ['Craterhoof Behemoth'], 'uma só de valor 8 já passa de 4');
+});
+caso('701.20a', "lote 95: Nicol Bolas, God-Pharaoh +2 — o oponente alvo exila do topo até uma não-terreno; até o fim do turno você conjura ela de graça", () => {
+  const e = cena({});
+  for (const n of ['Grizzly Bears', 'Counterspell', 'Swamp', 'Island']) e.por(1, n, { zona: 'grimorio' });
+  const fxs = M.dadoDe(e, e.por(0, 'Nicol Bolas, God-Pharaoh', { zona: 'mao' })).atv[0].fx;
+  const cx: any = { voce: 0, este: -1, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, null);
+  igual(naZona(e, 1, 'exilio').sort(), ['Counterspell', 'Island', 'Swamp'], 'exila os terrenos e para no Counterspell; o Bears fica');
+  const cs = e.jogs[1].zonas.exilio.find(id => e.objs[id].n === 'Counterspell');
+  igual((e.permJogar || []).map((p: any) => [p.j, p.id, p.gratis, p.fim]), [[0, cs, true, 'turno']], 'você pode conjurar o Counterspell de graça até o fim do turno (os terrenos não)');
+});
+caso('701.13a', "lote 95: Wrenn and Realmbreaker −2 — moe 3 e pode pôr na mão uma permanente DAS MOÍDAS (não de antes, nem mágica)", () => {
+  const e = cena({});
+  e.por(0, 'Llanowar Elves', { zona: 'cemiterio' });
+  for (const n of ['Grizzly Bears', 'Lightning Bolt', 'Forest']) e.por(0, n, { zona: 'grimorio' });
+  const fxs = M.dadoDe(e, e.por(0, 'Wrenn and Realmbreaker', { zona: 'mao' })).atv[1].fx;
+  const vistas: string[][] = [];
+  const ask: any = (j: number, t: string, ops: Opcao[]) => { vistas.push(ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n).sort()); return ops.find((o: any) => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears') || ops[0]; };
+  ask.etapa = () => {};
+  const cx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, ask);
+  igual(vistas.filter(v => v.length)[0], ['Forest', 'Grizzly Bears'], 'só as permanentes moídas agora: nem o Bolt nem o Elves antigo');
+  igual([naZona(e, 0, 'mao').filter(n => n !== 'Wrenn and Realmbreaker'), naZona(e, 0, 'cemiterio').sort()], [['Grizzly Bears'], ['Forest', 'Lightning Bolt', 'Llanowar Elves']], 'Bears na mão; o resto no cemitério');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
