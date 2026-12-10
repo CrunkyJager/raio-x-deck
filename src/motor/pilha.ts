@@ -11,6 +11,7 @@ import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj 
 import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
 import { fugaDe, porFlash, porFuga, terrasNaMao } from './pilha/permissoes';
 import { pacotesEsc, restritaEsc } from './pilha/prioridade';
+import './pilha/espera';
 
 const PRINCIPAL = new Set(['principal1', 'principal2']), PAUSA = { pausa: true };
 

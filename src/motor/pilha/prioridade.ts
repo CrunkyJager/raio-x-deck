@@ -137,7 +137,7 @@ M.passoPrioridade = (e: Estado) => {
     return 'fim';                                                     // pilha vazia: acaba a etapa
   }
   const ops = M.opcoesPrioridade(e, P.j, true);
-  if (ops.some(o => o.a !== 'passar' && o.a !== 'mana')) { e.perg = { j: P.j, tipo: 'acao', ops }; return 'perg'; }
+  if (M.temJogada(ops) || M.esperaHumano(e, P.j)) { e.perg = { j: P.j, tipo: 'acao', ops: M.opsEspera(e, P.j, ops) }; return 'perg'; }
   M.passar(e);
   return 'passou';
 };

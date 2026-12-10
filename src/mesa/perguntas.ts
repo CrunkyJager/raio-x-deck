@@ -3,6 +3,7 @@
 // ordem, e a primeira que falta para tudo com throw raioxPergunta (o Worker mostra e chama continua com a lista maior).
 import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
+import { SALA_TEXTO } from './salas';
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
@@ -68,8 +69,12 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'proliferar': return op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob);
       case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
       case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
-      case 'masmorra': return `Entrar em ${op.nome} (o marcador vai para a 1ª sala e ela acontece)`;
-      case 'sala': return `Ir para a sala ${op.n} (o efeito dela acontece)`;
+      case 'masmorra': { const s0 = M.MASMORRAS[op.nome]?.salas[0]?.n; return `Entrar em ${op.nome} (1ª sala, ${s0}: ${SALA_TEXTO[s0] || 'o efeito dela acontece'})`; }
+      case 'sala': {   // o efeito e para onde a seta leva (reporte de 10/12: só aparecia o nome)
+        const salas = M.MASMORRAS[p.ctx?.nome]?.salas, s = salas && salas[op.i];
+        const seg = !s ? '' : s.vai.length ? ' · depois: ' + s.vai.map((k: number) => salas[k].n).join(' ou ') : ' · última sala: completa a masmorra';
+        return `Ir para a sala ${op.n}: ${SALA_TEXTO[op.n] || 'o efeito dela acontece'}${seg}`;
+      }
       case 'perder': return `Perder ${op.q} de vida`;
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
       case 'desvirar': return `Desvirar ${nomeOp(ob)} (custo)`;
@@ -83,7 +88,14 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'mao': return `Pôr ${nomeOp(ob)} na mão`;
       case 'primeiro': return `${nomeOp(ob)} recebe o dano primeiro`;
       case 'dividir': return String(op.v);
-      case 'opcao': { const v = op.v || {}; const l = [v.sobrecarga ? 'com sobrecarga (paga o custo de sobrecarga; vale para cada um, sem alvo)' : '', v.chute ? (typeof v.chute === 'number' ? 'com chute ' + v.chute + 'x (paga o custo extra ' + v.chute + ' vezes)' : 'com chute (paga o custo extra)') : '', v.presente ? 'com presente para um oponente' : '', v.concessao ? 'com concessão (Aura: encanta uma criatura)' : ''].filter(Boolean); return l.length ? 'Conjurar ' + l.join(' e ') : 'Conjurar normal'; }
+      case 'opcao': {   // Felipe 10/12 (Ultra Magnus): "Conjurar normal" aparecia duas vezes, a convertida sem nome
+        const v = op.v || {}, ob0 = p.ctx && p.ctx.id !== undefined ? e.objs[p.ctx.id] : null, d0 = ob0 ? M.carta(ob0.n) : null;
+        const kwC = (k: string) => d0 && (d0.kw || []).find((x: any) => x.k === k), custoC = (c: any) => c ? ' por ' + ((c.g ? `{${c.g}}` : '') + (c.p || []).map((x: string) => `{${x}}`).join('') || '{0}') : '';
+        const verso = d0 && d0.faces && d0.faces[0] ? d0.faces[0].n : 'o outro lado';
+        const l0 = [v.converter ? `convertida${custoC(kwC('converter')?.custo)} (entra já virada: ${verso})` : '', v.investida ? 'com investida' : '', v.dobra ? 'dobrada' : '', v.iminente ? 'iminente' : '',
+          v.prototipo ? 'como protótipo (menor e mais barata)' : '', v.alt !== undefined ? 'pelo custo alternativo' : '', v.prole ? 'com prole' : '', v.recompra ? 'com recompra' : '', v.replicar ? `replicando ${v.replicar}x` : ''].filter(Boolean);
+        if (l0.length && !v.sobrecarga && !v.chute && !v.presente && !v.concessao) return 'Conjurar ' + l0.join(' e ');
+        const l = [v.sobrecarga ? 'com sobrecarga (paga o custo de sobrecarga; vale para cada um, sem alvo)' : '', v.chute ? (typeof v.chute === 'number' ? 'com chute ' + v.chute + 'x (paga o custo extra ' + v.chute + ' vezes)' : 'com chute (paga o custo extra)') : '', v.presente ? 'com presente para um oponente' : '', v.concessao ? 'com concessão (Aura: encanta uma criatura)' : ''].filter(Boolean); return l.length || l0.length ? 'Conjurar ' + [...l0, ...l].join(' e ') : 'Conjurar normal'; }
       case 'custoOu': { const c = op.v || {}, l: string[] = [];
         if (c.sacrificar) l.push(c.sacrificar === 'este' ? 'sacrificar esta' : `sacrificar ${c.sacrificar.qtd || 1} ${((c.sacrificar.f || {}).tipo || ['permanente']).map((t: string) => TIPO_PT[t] || t).join(' ou ')}`);
         if (c.descartar) l.push(`descartar ${c.descartar} carta${c.descartar > 1 ? 's' : ''}`);
@@ -123,11 +135,14 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         // Felipe 26/11: a Mesa indica, não limita. Fora da fase principal ela para sempre que você tem algo para usar
         // (instantânea, habilidade, lampejo: CR 117.1a) ou para responder; só passa sozinha quando o único lance é mana.
         const temLance = p.ops.some((o: any) => o.a !== 'passar' && o.a !== 'mana' && o.a !== 'manaEsc');
-        if (!minha && !responde && !temLance && !M.somaMana(J.reserva)) return passar;
+        // Felipe 10/12: nunca passar sozinho no passo final do oponente (a pausa entregaria se você tem resposta na mão)
+        const fimDele = !!J.espera && e.turno.ativo !== s.daVez && e.turno.passo === 'final';
+        if (!minha && !responde && !fimDele && !temLance && !M.somaMana(J.reserva)) return passar;
         // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
         // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
         // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).
-        if (e.pilha.length && !responde) return passar;
+        // Felipe 10/12 (reporte Vuoj8uJy): com J.espera nem a sua própria mágica resolve sozinha; o botão vira "Deixar resolver"
+        if (e.pilha.length && !responde && !J.espera) return passar;
         const ops: any[] = [];
         // gerar mana a qualquer momento em que você tem prioridade (CR 605.3a), mesmo sem nada para pagar: vira o
         // terreno/artefato e a mana fica na reserva até o fim da etapa (106.4)
@@ -157,7 +172,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         });
         const mana = M.somaMana(J.reserva) + M.fontesDeMana(e, s.daVez).length;
         // ativo = turno de quem decide (a tela não corre o relógio de 5 s na fase principal dele)
-        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
+        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, pilha: e.pilha.length, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
         if (r === -1) return passar;
         const x = ops.find(o => o.v === r);
         return x ? x.k : passar;
@@ -207,7 +222,10 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })) });
+        // Felipe 10/12: masmorra grande na tela (Masmorra.svelte): as salas/masmorras para clicar
+        const masm = p.tipo === 'sala' && p.ctx ? { k: 'sala', nome: p.ctx.nome, desde: p.ctx.desde, ops: p.ops.map((o: any, k: number) => ({ v: k, i: o.i, n: o.n })) }
+          : p.tipo === 'masmorra' ? { k: 'nova', undercity: !!(p.ctx && p.ctx.undercity), ops: p.ops.map((o: any, k: number) => ({ v: k, nome: o.nome })) } : undefined;
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })), ...(masm ? { masm } : {}) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

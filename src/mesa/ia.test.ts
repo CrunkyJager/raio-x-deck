@@ -81,3 +81,28 @@ describe('IA que joga (T21)', () => {
     expect(a.fim.log.some((l: any) => l.tp === 'pensa')).toBe(false);   // o motivo cita as cartas da mão do oponente
   }, 120000);
 });
+
+// Felipe 10/12: a Mesa nunca passa sozinha — sem jogada, você ainda é perguntado no passo final do oponente e nas suas
+// fases principais (senão a pausa entrega ao oponente se você tem resposta na mão). Só com J.espera (partida ao vivo).
+describe('nunca passar sozinho (espera)', () => {
+  function perguntas(espera: boolean) {
+    const Ds = [deck('A'), deck('B')];
+    const S = novaSessao(Ds, 7, { log: true, T: 4, vida: 20, nomes: ['Você', 'Oponente'], agentes: ['basico', 'basico'], humano: { k: 0, esc: [], espera } }), esc: any[] = [];
+    const passos: string[] = [];
+    for (let i = 0; i < 3000; i++) {
+      try { S.rodar(); return passos; } catch (x: any) {
+        if (!x.raioxPergunta) throw x;
+        const q = x.raioxPergunta;
+        if (q.tipo === 'lanca') passos.push((q.ativo ? 'meu:' : 'dele:') + q.passo);
+        esc.push(q.tipo === 'ataque' ? { alvo: q.alvos[0].v, at: [] } : q.tipo === 'lanca' ? -1 : q.ops && q.ops[0] ? q.ops[0].v : 0);
+        S.continua(esc.slice(), q.nq);
+      }
+    }
+    throw new Error('perguntas demais');
+  }
+  it('pergunta no passo final do oponente mesmo sem jogada', () => {
+    const com = perguntas(true), sem = perguntas(false);
+    expect(com.filter(p => p === 'dele:final').length).toBeGreaterThanOrEqual(3);
+    expect(sem.filter(p => p === 'dele:final').length).toBe(0);
+  });
+});

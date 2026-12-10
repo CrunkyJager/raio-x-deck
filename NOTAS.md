@@ -1,5 +1,10 @@
 # Notas do projeto — Raio-X do Deck
 
+## Mesa: nunca passar sozinho e lado virado (10/12/2026, FARSEER, ramo `mesa-salas-texto`)
+- `J.espera` (humanos da Mesa ao vivo e X1; vem na mensagem `espera: true` até o worker/arena/análise): `M.esperaHumano` em `motor/pilha/prioridade.ts` pergunta mesmo sem jogada com pilha, nas principais dele e no final do oponente; `perguntas.ts` não devolve `passar` sozinho no final do oponente. Relógio de 5 s do `Jogar.svelte` saiu.
+- Quadro: `x.vira` + `x.n` = nome da face (narrador), `x.veic` = veículo fora de ser criatura (fica na fileira das criaturas). `imgLote` guarda a imagem de cada face pelo nome; `telaEu` busca a do lado virado na hora.
+- Masmorra: `src/mesa/masmorra-mapa.ts` (imagem Scryfall + retângulo de cada sala e porta medidos em 672×936), `src/telas/mesa/Masmorra.svelte` (quadro no `.ja-centro`, janela de escolha, anúncio). Quadro: `ms {n, s}` + `mc` (ordem de entrada → cor). Lances `masm` ('aventura em' / 'entra na sala'); a pergunta de sala/masmorra leva `masm`.
+
 ## sinergia-db.js regerado do banco inteiro (09/12/2026, WARLOCK, ramo `warlock-sinergia-regera`)
 - `python3 ferramentas/sinergia/do_banco.py` sobre a v0.250: 174 cartas mudam e 8 entram (31.537 → 31.545); o `--compara` passa de 3187/3358 (95%) para 3358/3358. Eram as cartas do banco escritas depois da v0.196, que estavam com o sinergia antigo (só tipo e tribo): Argothian Enchantress passa a alimentar compra e consumir encantamento, Butcher of Malakir consome criatura morrendo, Chromatic Star compra etc. 13 snapshots T60 mudaram. **Regra:** cada lote novo do banco/cartas regera o sinergia-db.js junto (senão fica defasado de novo). Regerado de novo depois do merge da v0.254 (lote 74): `--compara` sem diferença, 11 snapshots.
 

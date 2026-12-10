@@ -412,6 +412,7 @@ async function imgLote() {
       for (const c of j.data || []) {
         const iu = c.image_uris || (c.card_faces && c.card_faces[0] && c.card_faces[0].image_uris); if (!iu) continue;
         const v = [iu.small, iu.normal, iu.art_crop]; IMGC.set(c.name, v); IMGC.set(imgKey(c.name), v);
+        for (const f of c.card_faces || []) if (f.name && f.image_uris && !IMGC.has(f.name)) IMGC.set(f.name, [f.image_uris.small, f.image_uris.normal, f.image_uris.art_crop]);   // o outro lado (virada/convertida na Mesa)
       }
       for (const x of j.not_found || []) if (x.name) IMG_NAO.add(x.name);
       imgGuarda();

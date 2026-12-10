@@ -44,6 +44,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
+| `pilha/espera.ts` | Mesa: humano não passa sozinho (M.esperaHumano) | 117 |
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
 | `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
 | `pilha/pagar.ts` | escolher e pagar custos, impostos por alvo | 601.2g–h |
