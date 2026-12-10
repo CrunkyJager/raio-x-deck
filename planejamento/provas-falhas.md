@@ -21,3 +21,5 @@ Contagem: `node ferramentas/testada.mjs`.
 | Null Elemental Blast | modo: destrói permanente multicolorido alvo | sem mágica na pilha nada acontece: a Voja (RGW) fica; não pergunta modo nem alvo | mesa-resto.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Skirk Prospector | sacrifica um Goblin: {R} | igual às fontes com custo: não entra no pagamento (Bolt não aparece com ela + um Goblin) | krenko.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Battle Hymn, Brightstone Ritual | adiciona {R} por criatura sua / por Goblin no campo | mágica de mana com qtd conta "quantos" dá 0 (reserva vazia com 3 Goblins); Dark Ritual (qtd fixa) funciona | krenko.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Elves of Deep Shadow | {T}: {B} e 1 de dano em você | mesma família das fontes com efeito extra: não paga (Cremate não aparece) | lathril.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Tyvar Kell | Elfos seus têm "{T}: {B}" | a habilidade de mana dada não aparece em fontesDeMana (família do Rishkar) | lathril.test.ts (reprovada) | com o WRAITHSEER (10/12) |
