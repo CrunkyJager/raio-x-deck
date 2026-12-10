@@ -401,8 +401,14 @@ export const PLANOS: Plano[] = [
     pelasCartas: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
     quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
     frase: nome => `${nome} vence ganhando cartas e valor a cada encantamento ou artefato`,
-    pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; encantamento/artefato de até 2 manas 0,5
-      if (MOTOR_TIPO_RX.test(o)) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
+    pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; paga por artefato/encantamento seu 1,5; encantamento/artefato de até 2 manas 0,5
+      const b = est.semBanco ? null : comandanteBanco(c.name);
+      // pelo banco (Urza: Tempered Steel, Cranial Plating, March of Progress, Losheel e Bronze Guardian pesavam 0 pela regex do motor)
+      const motor = b ? gatilhos(b).some(g => (g.ev === 'conjura' || g.ev === 'entra') && g.jog !== 'oponente' && !soEste(g) && soDoTipo(g.quem) && !ehDoOponente(g.quem)) : MOTOR_TIPO_RX.test(o);
+      if (motor) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
+      else if (b && (filtrosForaDoCemit(b).some(f => soDoTipo(f) && ehSeu(f) && naMesa(f)) || custoSacrifica(b).some(f => soDoTipo(f)))) soma(1.5, 'paga por artefato ou encantamento seu: peça do plano');
+      else if (b && efeitos(b).some(e => (e.op === 'destruir' || e.op === 'exilar') && e.em && typeof e.em === 'object' && ((e.em.todos || {}).nao || []).some((x: string) => x === 'Artifact' || x === 'Enchantment')))
+        soma(1, 'limpa a mesa e poupa artefato/encantamento: as peças do plano ficam');   // Anikthea: Extinguish All Hope
       else if (/Enchantment|Artifact/.test(t) && !isLand(c) && c.v <= 2) soma(0.5, `${/Enchantment/.test(t) ? 'encantamento' : 'artefato'} de ${c.v}: dispara o motor barato`);
     },
   },
@@ -510,7 +516,14 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
     frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
-    pesa: ({ c, o, ativos, soma }) => {   // moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5
+    pesa: ({ c, o, ativos, soma }) => {   // paga quando sai do cemitério 2; moer a si mesmo 1,5 (se o Reanimador já não contou), tirar/jogar do cemitério 1,5
+      const marcas = marcasDe(c);
+      if (marcas) {   // dado do banco primeiro (Teval: Reanimate, Victimize, Meren e Kishla Skimmer pesavam 0 pela regex); a regex só para carta sem dado
+        if (marcas.pagaCemit) soma(2, 'ganha quando carta sai do cemitério: motor do plano');
+        else if (marcas.tiraCemit) soma(1.5, 'tira carta do cemitério: valor de novo');
+        else if (marcas.encheCemit && !ativos.has('reanimar')) soma(1.5, 'enche o cemitério: combustível do plano');
+        return;
+      }
       if (!ativos.has('reanimar') && ENCHE_RX.test(o)) soma(1.5, 'enche o cemitério: combustível do plano');
       else if (CEMIT_RX.test(c.o || '')) soma(1.5, 'joga do cemitério: valor de novo');
     },
@@ -794,6 +807,11 @@ const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifel
 const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
 const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
 const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
+/** filtro só de artefato/encantamento (Tempered Steel: artefato-criatura; Sphere of Safety: encantamento), não 'permanente qualquer' */
+const soDoTipo = (f: any) => !!f && typeof f === 'object' && (((f.tipoTodos || []) as string[]).some(x => x === 'Artifact' || x === 'Enchantment')
+  || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment')));
+/** filtro de carta na mesa (sem zona ou zona 'campo'): Resurgent Belief olha encantamentos do cemitério, não paga pelos da mesa */
+const naMesa = (f: any) => !f || typeof f !== 'object' || !f.zona || f.zona === 'campo';
 const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
 const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
 const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
