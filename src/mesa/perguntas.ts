@@ -3,6 +3,7 @@
 // ordem, e a primeira que falta para tudo com throw raioxPergunta (o Worker mostra e chama continua com a lista maior).
 import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
+import { SALA_TEXTO } from './salas';
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
@@ -68,8 +69,12 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'proliferar': return op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob);
       case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
       case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
-      case 'masmorra': return `Entrar em ${op.nome} (o marcador vai para a 1ª sala e ela acontece)`;
-      case 'sala': return `Ir para a sala ${op.n} (o efeito dela acontece)`;
+      case 'masmorra': { const s0 = M.MASMORRAS[op.nome]?.salas[0]?.n; return `Entrar em ${op.nome} (1ª sala, ${s0}: ${SALA_TEXTO[s0] || 'o efeito dela acontece'})`; }
+      case 'sala': {   // o efeito e para onde a seta leva (reporte de 10/12: só aparecia o nome)
+        const salas = M.MASMORRAS[p.ctx?.nome]?.salas, s = salas && salas[op.i];
+        const seg = !s ? '' : s.vai.length ? ' · depois: ' + s.vai.map((k: number) => salas[k].n).join(' ou ') : ' · última sala: completa a masmorra';
+        return `Ir para a sala ${op.n}: ${SALA_TEXTO[op.n] || 'o efeito dela acontece'}${seg}`;
+      }
       case 'perder': return `Perder ${op.q} de vida`;
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
       case 'desvirar': return `Desvirar ${nomeOp(ob)} (custo)`;
