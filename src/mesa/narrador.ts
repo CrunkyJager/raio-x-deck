@@ -34,6 +34,9 @@ export function criarNarrador(s: Sessao) {
   // Felipe 10/12: cor da ficha na masmorra pela ordem de entrada (1º azul, 2º vermelho…)
   const ordemM: number[] = [], corM = (j: number) => { if (!ordemM.includes(j)) ordemM.push(j); return ordemM.indexOf(j); };
   function foto(k: number) {
+    // setas da Mesa (Felipe 10/12 17h45): quem ataca quem e quem bloqueia quem, pelo id do objeto
+    const C = e.turno && e.turno.combate, alvoAtk = new Map<number, any>(), bloqueia = new Map<number, number>();
+    if (C && C.atk) for (const a of C.atk) { alvoAtk.set(a.id, a.alvo && a.alvo.jog !== undefined ? { j: a.alvo.jog } : a.alvo ? { o: a.alvo.o } : null); for (const b of a.bloq || []) bloqueia.set(b.id, a.id); }
     const ps = e.jogs.map((J: any, j: number) => {
       const meus = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === j);
       const terras = meus.filter((o: any) => M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Creature'));
@@ -43,7 +46,9 @@ export function criarNarrador(s: Sessao) {
         if (terras.includes(o) || anexoVis(o)) continue;
         const d = M.dadoDe(e, o), cri = M.temTipo(e, o, 'Creature');
         const x: any = { pi: perm.length, n: o.n, p: cri ? M.poder(e, o) : null, t: cri ? M.resistencia(e, o) : null, c: o.cmd ? 1 : 0, tok: o.ficha ? 1 : 0,
-          tap: o.virada ? 1 : 0, atk: M.atacando(e, o) ? 1 : 0, i: o.dono === j ? indice(o) : -1 };
+          tap: o.virada ? 1 : 0, atk: M.atacando(e, o) ? 1 : 0, i: o.dono === j ? indice(o) : -1, id: o.id };
+        if (x.atk && alvoAtk.get(o.id)) x.ao = alvoAtk.get(o.id);
+        if (bloqueia.has(o.id)) x.bq = bloqueia.get(o.id);
         if (cri && d.pt) {
           const b = M.camadas(e, o); x.bp = b.p; x.bt = b.r;
           if (o.marc['+1/+1']) x.ct = o.marc['+1/+1'];   // marcador fica à parte do bônus (Edigar 26/11: lorde +1/+1 ≠ marcador +1/+1)
