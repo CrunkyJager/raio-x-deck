@@ -3,7 +3,7 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
-import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
+import { rolesOf, isLand, subtypes, isTutor, listPt, fmt, tribosDe, ehDaTribo } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
@@ -12,6 +12,8 @@ import RARIDADE from './raridade-planos.json';
 import { OVERRUN, HINO } from './efeitos';
 /** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
  *  letras pegavam outras palavras: "Art" de Artificer batia com "artifact" (Breya virava deck de tribo de Artificer) */
+/** T67: marcador +1/+1 em todas as suas criaturas (Cathars' Crusade a cada uma que entra, o −2 do Ajani, the Greathearted) */
+const marcadorEmTodas = (b: ComandanteBanco) => efeitos(b).some(e => e.op === 'marcador' && e.tipoMarc === '+1/+1' && !!e.em && typeof e.em === 'object' && !!e.em.todos && ehSeu(e.em.todos) && ehTipo(e.em.todos, 'Creature'));
 function triboRx(t: string) {
   const pl = /f$/.test(t) ? t.slice(0, -1) + 'ves' : /y$/.test(t) ? t.slice(0, -1) + 'ies' : t + 'e?s';
   return new RegExp(`\\b(${t}|${pl})\\b`, 'i');
@@ -163,8 +165,13 @@ export const PLANOS: Plano[] = [
       const bc = est.semBanco ? null : comandanteBanco(c.name);
       if (bc && compraQuando(bc, g => (g.ev === 'morre' || g.ev === 'entra') && !!g.quem && typeof g.quem === 'object' && !g.quem.este && !(g.quem.sub || []).includes('escolhido') && (g.quem.equipada === true || (ehTipo(g.quem, 'Creature') && ehSeu(g.quem)))))
         soma(1.5, 'compra com as fichas que morrem ou entram: a mesa larga vira carta');
-      if (OVERRUN.test(o)) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
-      else if (HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
+      // T67: hino e dano por criatura que entra lidos do banco (Beastmaster Ascension: +5/+5 com "Whenever" no texto, que a regex
+      // pulava; Impact Tremors); regex só para carta fora do banco
+      const hino = bc ? Math.max(0, ...estaticas(bc).filter(e => e.modo === 'continuo' && e.afeta && typeof e.afeta === 'object' && ehSeu(e.afeta) && ehTipo(e.afeta, 'Creature') && typeof e.p === 'number').map(e => e.p as number)) : 0;
+      if (OVERRUN.test(o) || hino >= 3) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
+      else if (bc ? hino > 0 || marcadorEmTodas(bc) : HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
+      if (bc && gatilhos(bc).some(g => g.ev === 'entra' && !!g.quem && typeof g.quem === 'object' && !g.quem.este && ehSeu(g.quem) && ehTipo(g.quem, 'Creature') && fxDe(g).some(feriOponentes)))
+        soma(1.5, 'cada criatura que entra fere os oponentes: a mesa larga vira dano');
     },
   },
   {
@@ -706,8 +713,8 @@ export const PLANOS: Plano[] = [
     peloComandante: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     pelasCartas: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
-    pesa: ({ c, P, soma }) => {
-      if (subtypes(c).includes(P.tribo)) soma(1, `é ${P.tribo}: conta para ${P.nome}`);
+    pesa: ({ A, c, P, soma }) => {
+      if (ehDaTribo(c, tribosDe(A))) soma(1, `é ${subtypes(c).find(s => tribosDe(A).includes(s)) || P.tribo}: conta para ${P.nome}`);   // T67: tribo dupla e metamorfo
       else if (!est.semBanco && perfilBanco(c.name)?.triboQualquer) soma(1, `cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`);   // T60
       // T30 parte 2 (caso do WARLOCK, Hakbal): compra quando o tipo (escolhido ou o da tribo) entra ou ataca
       const bc = est.semBanco ? null : comandanteBanco(c.name);

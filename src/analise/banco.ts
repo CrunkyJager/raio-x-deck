@@ -437,6 +437,11 @@ export function pagaEntrada(nome: string): boolean {
   return (c.gat || []).some((g: any) => g.ev === 'entra' && g.quem && typeof g.quem === 'object' && !g.quem.este && g.quem.ctrl === 'voce'
     && (!g.quem.tipo || g.quem.tipo.includes('Creature')));
 }
+/** T67: metamorfo (changeling) pelo banco: tem todos os tipos de criatura (Taurean Mauler, Mirror Entity) */
+export function ehMetamorfo(nome: string): boolean {
+  const B = bancoProprio(), c = (B[nome] || B[nome.split(' // ')[0]]) as (CartaB & { kw?: RxKw[] }) | undefined;
+  return !!c && (c.kw || []).some(k => k.k === 'metamorfo');
+}
 export function marcasBanco(nome: string): Marcas | null { const perfil = perfilBanco(nome); return perfil && !perfil.falta ? perfil.marcas : null; }
 const NOME_SIMETRICO: Record<string, string> = { comprar: 'carta', mana: 'mana', ficha: 'ficha', ganharVida: 'vida', buscar: 'terreno', jogar: 'jogada', mover: 'terreno', descartar: 'descarte', sacrificar: 'sacrifício', destruir: 'destruição', exilar: 'exílio', perderVida: 'perda de vida', dano: 'dano', moer: 'moer', marcador: 'marcador' };
 const NOME_CONTROLE = { temporario: 'toma até o fim do turno', permanente: 'toma o controle', doa: 'dá o controle', troca: 'troca o controle' };

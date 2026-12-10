@@ -408,8 +408,8 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Pack Leader → Gideon's Memorial",
-    "Taurean Mauler → Staff of the Storyteller",
+    "Heroic Intervention → Gideon's Memorial",
+    "Prowling Serpopard → Staff of the Storyteller",
   ],
 }
 `;
