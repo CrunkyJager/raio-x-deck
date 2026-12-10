@@ -1,15 +1,15 @@
 // src/motor/testes/casos.test.ts — casos de regra do núcleo (cena montada → ação → estado esperado), cada um com o número da CR.
 // T43 (b): migrado de motor2/testes/casos.js sem mudar caso nenhum. Rodar: npx vitest run src/motor
 // T43: as cartas vêm do banco próprio (banco/cartas/, escritas do Oracle). Caso que pede carta que ainda não está lá
-// pula com aviso dizendo quais faltam; só o caso dos 4 decks de exemplo usa o cartas-rx.js, e pula sem ele.
+// pula com aviso dizendo quais faltam; os 4 decks de exemplo jogam com o banco próprio (T45).
 import { test, type TestContext } from 'vitest';
 import { M } from '../index';
 import type { AlvoEscolhido, Ativada, Atacado, Atacante, Alvo, CfgJogo, Deck, Efeito, Estado, Estatica, Evento, Filtro, Gatilho, Mana, ManaRestrita, Obj, PalavraChave, Pergunta, Perguntar, Ref, Responder, Subst, ZonaJog } from '../tipos';
 // o estado nos casos: a cena sempre para numa pergunta (quem lê e.perg sem conferir sabe que ela existe)
 type Opcao = Pergunta['ops'][number];
 type Pred = (o: Opcao) => boolean;
-import { temCartasRx, cartasRx, exemplos } from './cartas';
-import { bancoProprio, comReserva, anotandoFaltas } from '../../dados/cartas';
+import { exemplos } from './cartas';
+import { bancoProprio, anotandoFaltas } from '../../dados/cartas';
 import { comCenaFaces } from './faces-cena';
 const banco = anotandoFaltas(comCenaFaces(bancoProprio()));   // T43 faces: o que falta no banco para os casos de faces
 M.usarCartas(banco.db);
@@ -328,10 +328,8 @@ caso('800.4k', 'quem saiu não tem turno', () => {
 });
 
 // ---------- estado clonável e determinístico ----------
-caso('—', 'mesma semente = mesma partida; clonar no meio e continuar dá o mesmo fim', ({ skip }) => {
-  if (!temCartasRx()) return skip('sem cartas-rx.js (gerado, fora do git): os 4 decks de exemplo precisam dele até a T20');
-  M.usarCartas(comReserva(cartasRx()));
-  try { mesmaSemente(); } finally { M.usarCartas(banco.db); }
+caso('—', 'mesma semente = mesma partida; clonar no meio e continuar dá o mesmo fim', () => {
+  mesmaSemente();   // T45: os 4 decks de exemplo jogam só com o banco próprio
 });
 function mesmaSemente() {
   const ds = Object.values<any>(exemplos()).map(M.lerLista);

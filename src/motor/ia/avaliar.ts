@@ -3,7 +3,7 @@
 import { M } from '../nucleo';
 import { valorCarta } from './valor';
 
-export const PESOS = {
+const PESOS = {
   vida: 1, criatura: 1.5, evasao: 2, permanente: 1.5, mao: 2, terreno: 3, terrenosMax: 10, comandante: 6, danoCmd: 1.5, veneno: 3,
 } as const;
 const EVASAO = ['voar', 'atropelar', 'ameaca'];
@@ -36,17 +36,17 @@ export function avaliar(e: any, eu: number): number {
 }
 
 /** T21: quanto pesa o valor Raio-X (valor.ts) de cada carta na mão e de cada permanente que não é terreno */
-export const PESOS_IA = { maoRX: 1, campoRX: 1.5, fonte: 2.5, fonteSac: 0.7 } as const;
+const PESOS_IA = { maoRX: 1, campoRX: 1.5, fonte: 2.5, fonteSac: 0.7 } as const;
 /** T21 (ramp): quanto a permanente que não é terreno soma de mana todo turno (elfo, pedra) ou uma vez (Treasure);
  *  0 se não tem habilidade de mana. Lido do motor (atvDe), não do texto. */
-export function fonteDeMana(e: any, o: any): number {
+function fonteDeMana(e: any, o: any): number {
   let r = 0;
   for (const a of M.atvDe(e, o)) if (a.deMana) r = Math.max(r, a.custo?.sacrificar === 'este' ? PESOS_IA.fonteSac : PESOS_IA.fonte);
   return r;
 }
 /** a força da IA: a da T09 + o valor Raio-X do que está na mão e no campo + o potencial de mana (as fontes que não são
  *  terreno contam quase como terreno, até o mesmo teto de terrenosMax: sem isso o elfo de mana vale menos que na mão) */
-export function forcaIA(e: any, j: number): number {
+function forcaIA(e: any, j: number): number {
   const J = e.jogs[j];
   let f = forca(e, j), terrenos = 0, fontes = 0;
   for (const id of J.zonas.mao) f += valorCarta(e.objs[id].n) * PESOS_IA.maoRX;

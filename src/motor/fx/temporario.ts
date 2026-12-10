@@ -14,7 +14,7 @@ const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Objec
 
 const KW_PILHA = ['cascata', 'tempestade'];   // dadas na pilha, lidas no M.kwNaPilha: Yidris (cascata), Storm (tempestade na próxima mágica)
 // estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
-export function tempEstOk(s: Estatica, f: Efeito) {
+function tempEstOk(s: Estatica, f: Efeito) {
   const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
   const objOk = s.afeta === 'este' || (s.afeta === undefined && f.em !== undefined) || ehFiltro(s.afeta);
   switch (s.modo) {

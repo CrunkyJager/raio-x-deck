@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Marauding Raptor",
     "Damn → Priest of Forgotten Gods",
-    "Ruinous Ultimatum → Waste Not",
+    "Blade of the Bloodchief → Ayara, First of Locthwain",
   ],
 }
 `;
@@ -48,8 +48,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "total": 100,
   "trocas": [
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Harvest Season → Deathrite Shaman",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Disciple of Freyalise // Garden of Freyalise",
+    "Harvest Season → Lazotep Quarry",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
   ],
 }
 `;
@@ -65,8 +65,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Goblin Anarchomancer → Garruk's Uprising",
-    "Decimate → Pashalik Mons",
+    "Decimate → Garruk's Uprising",
+    "Gruul Turf → Pashalik Mons",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Waste Not",
+    "Teleportation Circle → Forbidden Orchard",
   ],
 }
 `;
@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Chimil, the Inner Sun → Enchantress's Presence",
-    "Goblin Anarchomancer → Bitter Work",
-    "Deflecting Swat → Verduran Enchantress",
+    "Deflecting Swat → Bitter Work",
+    "Collective Resistance → Verduran Enchantress",
   ],
 }
 `;
@@ -157,7 +157,7 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
     "Victimize → Ayara, First of Locthwain",
-    "Austere Command → The Sackville-Bagginses",
+    "Austere Command → Forbidden Orchard",
   ],
 }
 `;
@@ -175,7 +175,7 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "trocas": [
     "Forge Anew → Aurelia, the Law Above",
     "Austere Command → Pain for All",
-    "Cloud's Limit Break → Herald of War",
+    "Darksteel Plate → Sword of Fire and Ice",
   ],
 }
 `;
@@ -229,7 +229,7 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "trocas": [
     "Land Tax → Command Tower",
     "Austere Command → Exotic Orchard",
-    "Starnheim Aspirant → Reliquary Tower",
+    "Avacyn, Angel of Hope → Reliquary Tower",
   ],
 }
 `;
@@ -263,7 +263,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → The Earth Crystal",
+    "Wave Goodbye → Urza's Incubator",
     "Aetherize → Herald's Horn",
     "Counterspell → Broken Bond",
   ],
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → Marauding Raptor",
+    "Displace → City of Brass",
   ],
 }
 `;
@@ -336,7 +336,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Smothering Tithe → Kabira Takedown // Kabira Plateau",
+    "Smothering Tithe → Opal Palace",
     "Spore Frog → Gideon's Memorial",
   ],
 }
@@ -444,8 +444,8 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Bontu's Monument",
-    "Reassembling Skeleton → The Sackville-Bagginses",
+    "Reanimate → The Sackville-Bagginses",
+    "Indebted Spirit → Grave Venerations",
   ],
 }
 `;
@@ -480,8 +480,8 @@ exports[`análise e trocas (T60) > the-ur-dragon/dragons 1`] = `
   "total": 100,
   "trocas": [
     "Dracogenesis → Watery Grave",
-    "Dragonspeaker Shaman → Godless Shrine",
-    "Rhythm of the Wild → Hallowed Fountain",
+    "Rhythm of the Wild → Godless Shrine",
+    "Dragonlord's Servant → Hallowed Fountain",
   ],
 }
 `;
@@ -498,7 +498,7 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Professor Onyx",
-    "Winding Constrictor → Tyvar Kell",
+    "Winding Constrictor → City of Brass",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
@@ -517,7 +517,7 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "trocas": [
     "Tempered Steel → Lunar Convocation",
     "Emergency Regeneration → Gideon's Memorial",
-    "Unbreakable Formation → Ayara, First of Locthwain",
+    "Unbreakable Formation → Glacial Fortress",
   ],
 }
 `;
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Invasion of Karsus // Refraction Elemental",
-    "Flusterstorm → Illuminate",
-    "Underworld Breach → Nezahal, Primal Tide",
+    "Tandem Lookout → Archmage of Runes",
+    "Flusterstorm → Glamdring, Foe-hammer // Gleam of Death",
+    "Underworld Breach → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;

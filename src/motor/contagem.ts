@@ -7,10 +7,10 @@
 //           | 'grimorio' | 'devocao' (cores) | 'magias' | 'descartes' | 'ataques' | 'atacantes' | 'atacantesEmVoce' | 'dano'
 //           | 'tipos' (junta 'diferentes': delirium) | 'resolucoesDestaHab' (de 'turno': Omnath) | 'poderAcimaDeste' (de {alvo:N}) …
 //   junta = como junta vários: 'soma' | 'maior' (resist: Abzan Monument) | 'diferentes' | 'maiorPorDono' (sem junta = quantos / o valor do único)
-// Nomes velhos entram por traduzQtd() (o cartas-rx.js de reserva, até a T45); o banco próprio é escrito no novo (o esquema recusa o velho).
+// Nomes velhos: traduzQtd() (contagens-converte.mjs; cartas-rx.js saiu na T45); banco próprio só no novo (esquema).
 import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Estado, type Evento, type Obj, type Quantidade, type Ref } from './nucleo';
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
-export { traduzQtd, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
+export { traduzQtd } from './contagem-antiga';
 
 // o motor recebe a mesma qtd milhares de vezes: traduz uma vez só por objeto
 const CACHE = new WeakMap();

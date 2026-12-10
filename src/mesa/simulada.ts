@@ -6,14 +6,14 @@
 import { rodarArena } from './arena';
 
 export type Arena = (Ds: any[], seed: number, cfg: any) => any;
-export type Prog = ((fase: string, p: number) => void) | null | undefined;
+type Prog = ((fase: string, p: number) => void) | null | undefined;
 const ARENA_LEVE: Arena = (Ds, seed, cfg) => rodarArena(Ds, seed, { ...cfg, leve: true });
 
 // ---------- ajudantes (motor/engine.js) ----------
 export function rngDe(a: number) {
   return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-export function emb<T>(v: T[], R: () => number) { for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = v[i]; v[i] = v[j]; v[j] = t; } }
+function emb<T>(v: T[], R: () => number) { for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = v[i]; v[i] = v[j]; v[j] = t; } }
 /** diferença pareada (mesmas sementes): média e erro padrão, em pontos de % */
 export function dif(a: ArrayLike<number>, b: ArrayLike<number>) {
   const n = a.length; let s = 0, s2 = 0;
@@ -25,7 +25,7 @@ export const troca = (base: number[], de: number, para: number) => { const b = b
 
 /* conceito do deck: temas (t) definem a ideia; funções (f) só valem quando não há tema */
 type Conc = [string, 't' | 'f', RegExp, (m: any) => boolean];
-export const CONC: Conc[] = [
+const CONC: Conc[] = [
   ['Artefatos', 't', /artefato|artifact/i, m => /Artifact/.test(m.tl || '')],
   ['Criaturas artefato', 't', /criaturas? artefato|artifact creature/i, m => /Artifact/.test(m.tl || '') && /Creature/.test(m.tl || '')],
   ['Criaturas', 't', /\bcriaturas?\b(?! artefato)|aggro|tribal/i, m => !!m.cri],
@@ -44,8 +44,7 @@ export const CONC: Conc[] = [
   ['Contra-mágica', 'f', /contra-?m[aá]gica|counterspell/i, m => !!(m.pr && m.pr.ctr)],
   ['Proteção', 'f', /prote[cç]|hexproof|indestrut/i, m => /hexproof|indestructible|protection|shroud/i.test(m.txt || '')],
 ];
-export const lerConceito = (t: string) => CONC.filter(c => c[2].test(t || '')).map(c => c[0]);
-export function encaixa(m: any, tags: string[]) {
+function encaixa(m: any, tags: string[]) {
   if (!tags || !tags.length || m.land) return 1;
   const T = CONC.filter(c => tags.includes(c[0])), tm = T.filter(c => c[1] === 't');
   return (tm.length ? tm : T).some(c => c[3](m)) ? 1 : 0;
@@ -132,7 +131,7 @@ export function variantes(Dv: any, Ops: any[], bases: number[][], N: number, see
 }
 
 // ---------- estudo de trocas (valor de cada carta, grade fracas × candidatas, confirmação por mesa) ----------
-export function jogos(D: any, Ops: any[], N: number, seed: number, nOp?: number, arena: Arena = ARENA_LEVE) {
+function jogos(D: any, Ops: any[], N: number, seed: number, nOp?: number, arena: Arena = ARENA_LEVE) {
   const Q = torneio(D, Ops, N, seed, null, nOp, arena);
   return { v: Q.map(r => r.venc === 0 ? 1 : 0), m: Q.map(r => r.P[0].vivo ? 0 : 1), Q };
 }

@@ -27,10 +27,18 @@ jobs:
         with: { node-version: '22' }
       - name: pacotes do npm (o mede.js do gabarito usa o typescript)
         run: npm ci
-      - name: testa.py + partida + gabarito de planos
+      - name: cartas coladas sem registro no banco (T33)
+        continue-on-error: true   # só medida: fila desatualizada avisa (passo amarelo), não segura o site
+        # leve: lê banco/cartas, banco de 30, exemplos e gabarito; o número vai para o resumo
+        run: |
+          s=0; node ferramentas/sem-registro.mjs --confere > sem-registro.log || s=$?
+          cat sem-registro.log
+          { echo '## Cartas sem registro no banco (T33)'; echo '```'; cat sem-registro.log; echo '```'; echo 'Fila: planejamento/t33-fila.md'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $s
+      - name: partida + gabarito de planos
         run: python3 ferramentas/ci/verifica.py
       - name: tipos (svelte-check), Vitest e build do Vite (T43)
-        # casos de regra com as cartas de banco/cartas (o que falta pula com aviso); fuzz pula sem cartas-rx.js
+        # casos de regra com as cartas de banco/cartas (o que falta pula com aviso)
         run: npm run check && npm test && npm run build
   site:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

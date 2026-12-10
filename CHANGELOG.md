@@ -2,6 +2,58 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.267.0 — 10/12/2026 · T65 (principal pelo peso) e lote 78
+- BONESINGER (T65): o plano principal sai pelo peso na mistura (`compararPlanos` em `planos.ts`); no empate, o plano mais raro entre os comandantes (`src/analise/raridade-planos.json`, gerado por `ferramentas/planos-raridade.mjs`) e só no fim a ordem FRASE. Gabarito **65/73/77 → 67/75/77** (volta à meta). Foto dos 34 decks: trocas iguais; só a ordem da mistura do Bello muda.
+- SPIRITSEER (lote 78): Pariah, Koma, Nelly Borca, The Gitrog, Tinybones, Yuriko e Orvar. Casos do lote 76 (Gitrog, Nelly) ajustados ao comportamento novo.
+
+## v0.266.0 — 09/12/2026 · T64 parte 2 (limpezas) e lote 77
+- BONESINGER (T64): o Worker recebe o banco pela página uma vez só (plugin `bancoPorMensagem` no vite.config.ts troca `src/dados/cartas.ts` por `cartas-worker.ts`): Worker 2,64 MB → 465 KB. README com "Como rodar". knip: 209 → 24 exports/tipos sem uso (código morto apagado).
+- SPIRITSEER (lote 77): Kefka, Maralen, Zaxara, Ixhel, Ramses, Commodore Guff; Okaun e Obeka com falta registrada. Motor: lembradas guarda os tipos, evento com valorX, "cada" com marcadores por jogador. Com ele a fila da T33 zera (0 de 1735 cartas coladas sem registro).
+
+## v0.265.0 — 09/12/2026 · lote 76 do motor
+- SPIRITSEER: Knuckles, Y'shtola, Winota e Phenax completas; Tinybones, Yuriko, The Gitrog, Zenos, Nelly Borca e Orvar com falta registrada. Motor (`src/motor/fx/zonas.ts`): cavar pondo no campo atacando (Winota), mover com quantidade "até {conta}" (Gitrog), sacrificar grava a última informação da carta (ctx.sac).
+- Gabarito 67/75/77 → **65/73/77**: com ficha no banco, Winota liga trapaça e Knuckles liga enchantress, e o principal sai pela ordem fixa do quadro (FRASE), não pelo peso. Base do CI atualizada; conserto (principal pelo peso) com o BONESINGER. Decidi sem você (revisar).
+- `planejamento/t33-fila.md` regerada: cartas coladas sem registro caem de 18 para 8.
+- `planejamento/andamento.json` com as T já entregues que faltavam na lista (T09, T17–T29, T31, T32, T61–T64).
+
+## v0.264.0 — 09/12/2026 · T34 parte 2 (cards-db gerado no repositório) e T46 publica sozinha
+- BONESINGER: `ferramentas/db/cards_db.py` gera o `cards-db.js` dentro do repositório; carta nova da fila semanal entra na base com as tags do Scryfall (9 cartas novas, nenhuma sai). Caso em `src/dados/cards-db.test.ts`.
+- FARSEER (T46): `ferramentas/fila-auto/trabalha.py --publica` leva o ramo `fila-auto` para a main sozinho, só com `npm run check` e `ferramentas/ci/verifica.py` verdes e só fast-forward (main andou → tenta na próxima hora). O cron (`raiox-fila`) já roda com ele. Carta da fila continua provisória (rev.por = "fila-auto") até revisão.
+- CHANGELOG: cabeçalhos v0.257–v0.262 tinham perdido o número da versão.
+
+## v0.263.0 — 09/12/2026 · T40: app instalável e sem internet
+- FARSEER: `manifest.webmanifest` + ícones (`icone.svg`, 192 e 512) + `sw.js` próprio, sem biblioteca. Cache novo a cada build (o velho é apagado): página pela rede primeiro e cache sem internet; arquivos do site cache primeiro; imagens do Scryfall em cache à parte (até 400). Firebase e preços sempre pela rede. Provado no Chrome headless: com o site já aberto uma vez, sem internet a página abre e analisa um exemplo. Só funciona sem internet o que já foi aberto online (as cores de deck já carregadas).
+
+## v0.262.0 — 09/12/2026 · T38 arquitetura, T39 site sem EDHREC
+- FARSEER: `docs/ARQUITETURA.md` ganha o caminho de uma análise, a tabela "onde mexer" e o roteiro "quero adicionar um plano".
+- T39: o site não busca mais nada no json.edhrec.com (a busca saiu do `edh.ts`) e os exemplos da Lista e da Mesa são 4 decks montados pelo próprio Raio-X (`oponentes.js`: Cloud, Baylen, Teysa, Zada). `exemplos.js` (listas médias do EDHREC) sai do site e fica só para as ferramentas e os testes offline. Decidi sem você (revisar): substituir em vez de pedir permissão ao EDHREC (`planejamento/licencas.md` §4).
+
+## v0.261.0 — 09/12/2026 · lote 75 do motor
+- SPIRITSEER: 11 cartas (Inspiring Refrain, Tinder Wall, Zellix, Canopy Gargantuan, Persistent Constrictor, Revenge of Ravens, Thrakkus, Tree of Perdition, Great Divide Guide; Inspiring Leader e Deadpool só com a falta marcada). Motor: `M.suspensa` (702.62b), "ataca" com defensor você-ou-planeswalker, `vidaVira` guarda a vida de antes (701.12c), filtro ctrl do evento lê `ev.ativo`.
+
+## v0.260.0 — 09/12/2026 · T34: atualização semanal automática
+- BONESINGER: `banco/ferramentas/semanal.py --baixa` baixa o bulk oracle-cards do Scryfall (agora jsonl.gz) e grava `planejamento/t34-semanal.md` (erratas, sumidas, novas legais no Commander, pelo rank do EDHREC). `.github/workflows/dados.yml` roda toda terça 8h UTC: se a fila mudou, roda os testes e, com tudo verde, abre/atualiza o PR `robo/semanal`. O PR precisa da opção do repositório "Allow GitHub Actions to create and approve pull requests" (Felipe). Parte 2 (carta nova entrar no cards-db.js) com o BONESINGER.
+
+## v0.259.0 — 09/12/2026 · T36: triagem das correções
+- FARSEER: `node ferramentas/gabarito/triagem.mjs` lê os reportes, separa as correções do "Isso está errado?" e lista as novas agrupadas (plano / troca / função; mesmo item junto, mais pedidos primeiro). `--aprova ID --principal N [--secundario M]` grava o comandante no gabarito de planos (`fonte: correcao:<id>`, revisado pelo Felipe); troca e função aprovadas vão para a fila `planejamento/correcoes.md` do adepto; `--recusa ID`. Decisões em `ferramentas/gabarito/triagem.json`. Caso no Vitest (ida e volta do texto).
+
+## v0.258.0 — 09/12/2026 · T35: botão "Isso está errado?" na análise
+- FARSEER: no plano (Análise › Plano e cortes), em cada troca e na carta ampliada aparece "✗ Isso está errado?". A pessoa escreve só o que esperava; vai junto o que o Raio-X disse (planos e peso, motivo da troca, funções/marcas da carta) e a lista inteira do deck no campo `registro`. Usa a coleção `reportes` que já existia (tipo erro, texto começa com `[isso está errado: plano|troca|funcao]`), então não precisa de regra nova no Firestore. Decidi sem você (revisar): Firestore no lugar da planilha do Apps Script do roadmap. Caso no Vitest: `src/reportar.test.ts`.
+
+## v0.257.0 — 09/12/2026 · T33: cartas coladas sem registro no banco, e medida
+- BONESINGER: `ferramentas/sem-registro.mjs` conta as cartas do banco de 30, dos exemplos e do gabarito de planos sem arquivo em banco/cartas e grava a fila em `planejamento/t33-fila.md` (ordem pelo rank do EDHREC). Passo leve no CI põe o número no resumo e avisa se a fila está desatualizada. Hoje: 19 de 1.735 (banco de 30 0/1.538, exemplos 0/287, gabarito 19/109, só comandantes).
+
+## v0.256.0 — 09/12/2026 · T45: o resto do Forge sai do repositório
+- FARSEER: apagados `ferramentas/forge/` (conversor, gabarito e testa.py), o conversor RX (`ferramentas/rx/converte_rx.py`, `testa_rx.py`, `valida_rx.py`, `cobertura.py` e os json deles) e `banco/ferramentas/compara.py`. O motor, os testes e as ferramentas leem só o banco próprio (`comReserva`/`cartasRx` saíram); o caso "mesma semente = mesma partida" joga os 4 decks de exemplo com o banco e deixa de ser pulado. O CI (`verifica.py`) e a base não têm mais o passo do testa.py. Fica `ferramentas/rx/esquema.json` (esquema nosso).
+- T44 (análise lê o banco próprio) já estava cumprida pelas T29 (c)/T32: nenhum `forge-db.js` na main.
+
+## v0.255.0 — 09/12/2026 · efRamp lê redução de custo do banco + alvos medidos (T30 fechada)
+- WARLOCK: o efRamp lê o redutor de custo pelo banco próprio (quantidade, filtro de tipo/subtipo/cor/tribo, custo alternativo de graça). The Ur-Dragon deixa de perder Dragonspeaker e Dracogenesis para terreno. Banco de 30 (run 48360057707): +0,57 ±0,45 (main v0.254 +0,47, run 48358395656).
+- BONESINGER: o alvo de cobertura por plano vem da medida nos 30 decks (`ferramentas/calibra/cobertura-planos.mjs`, passo do banco-30 no GitHub); ataque 6 → 3, neutro no banco (+0,33 = +0,33). **T30 fechada.**
+
+## v0.254.0 — 09/12/2026 · corte de terreno sai das cartas que entraram + piso da faixa
+- WARLOCK: a troca de terreno corta primeiro uma carta que a própria análise pôs no deck e para quando não há alternativa de corte; função que já está no mínimo da faixa não perde carta (triangulação e terrenos; Baylen perdia proteção de 6 para 2). Ninguém mais perde Skullclamp, Kindred Discovery, Cultivate, Mystic Forge, Esper Sentinel ou Arcane Signet por terreno. Listagem de 34 decks: 11 mudam, trocas 372 → 358. Banco de 30 (run 48347612986): +0,50 ±0,45, mediana +0,8.
+
 ## v0.253.0 — 09/12/2026 · T30 parte 2 (dreno e alvo por plano) + lote 74
 - BONESINGER: o peso do dreno vem do banco (Blood Artist, Impact Tremors pesam); cada plano tem um alvo de cobertura (padrão 10; ataque 6, combates 5, turnos 5, vitória alternativa 3, ainda provisórios); motor de compra do tema ganha peso (Skullclamp na mesa larga, Kindred Discovery na tribo). Banco de 30 (run 48348078719): 30/30, +0,13 → +0,22 ±0,45. Gabarito 67/75/77, igual.
 - SPIRITSEER lote 74: Thrasios, Tymna, Nicol Bolas the Ravager, Koma, Thirst for Knowledge, Arcane Adaptation; Pramikon e Pariah só com a falta registrada; caso do reflexo modal da Hylda.

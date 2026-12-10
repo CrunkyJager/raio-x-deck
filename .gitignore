@@ -1,5 +1,3 @@
-ferramentas/forge/src/
-ferramentas/forge/faltam.txt
 __pycache__/
 ferramentas/sinergia/efeitos.json
 ferramentas/precos/myp-bruto.json
@@ -8,8 +6,10 @@ ferramentas/precos/myp-bruto.json
 *.bak-*
 ferramentas/calibra/*.log
 
-# T13: gerado por ferramentas/rx/converte_rx.py (11 MB); entra no git quando o motor novo usar
+# T45: restos locais do Forge (não voltam ao repositório)
 cartas-rx.js
+forge-db.js
+forge-motor.js
 
 # T43: Vite
 node_modules/

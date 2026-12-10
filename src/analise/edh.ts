@@ -5,38 +5,25 @@ import type { Carta, PaginaEdh, Ideia, Dic } from './tipos';
 // De cada carta sai: syn (o quanto ela é DO TEMA) e base = inc − syn (o quanto ela é jogada nessas cores em geral: qualidade sem tema).
 // A página do comandante (pages/commanders/<slug>) só serve de informação ("como costumam jogar"), sem peso.
 // Tudo guardado 7 dias em localStorage ('raiox:edh:<caminho>').
-export const EDH: Dic = {};
+const EDH: Dic = {};
 // DESLIGADO em 19/11/2026 a pedido do usuário: nada de depender de dados de fora (tema pouco jogado não teria base).
 // O código fica para consulta até a lógica própria (efetividade + triangulação) entrar; com false nada é buscado nem pesa.
 export const EDH_LIGADO = false;
 export const EDH_TEMA: Dic<string> = { voltron: 'voltron', tokens: 'tokens', counters: 'plus-1-plus-1-counters', graveyard: 'graveyard', artifacts: 'artifacts', enchant: 'enchantress', spells: 'spellslinger', sac: 'aristocrats', life: 'lifegain', lands: 'landfall', combat: 'aggro', draw: 'card-draw', flying: 'flying' };
-export const EDH_PLURAL: Dic<string> = { Elf: 'elves', Dwarf: 'dwarves', Wolf: 'wolves', Werewolf: 'werewolves', Fungus: 'fungi', Sphinx: 'sphinxes', Fox: 'foxes', Mouse: 'mice', Ox: 'oxen', Octopus: 'octopuses', Djinn: 'djinn', Phoenix: 'phoenixes' };
-export const EDH_COR: Dic<string> = { '': 'colorless', W: 'mono-white', U: 'mono-blue', B: 'mono-black', R: 'mono-red', G: 'mono-green', WU: 'azorius', UB: 'dimir', BR: 'rakdos', RG: 'gruul', GW: 'selesnya', WB: 'orzhov', UR: 'izzet', BG: 'golgari', RW: 'boros', GU: 'simic', WUB: 'esper', UBR: 'grixis', BRG: 'jund', RGW: 'naya', GWU: 'bant', WBG: 'abzan', URW: 'jeskai', BGU: 'sultai', RWB: 'mardu', GUR: 'temur', WUBR: 'yore-tiller', UBRG: 'glint-eye', BRGW: 'dune-brood', RGWU: 'ink-treader', GWUB: 'witch-maw', WUBRG: 'five-color' };
-export function edhCor(ident: Iterable<string>) { const ks = Object.keys(EDH_COR); const set = [...ident].sort().join(''); return EDH_COR[ks.find(k => [...k].sort().join('') === set)!] || ''; }
-export const edhSlug = (names: string[]) => [...names].map(n => n.split(' // ')[0]).sort().map(n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 -]/g, '').trim().replace(/[\s-]+/g, '-')).join('-');
-export function edhLe(d: any): PaginaEdh | null {
-  const j = d && d.container && d.container.json_dict; if (!j) return null;
-  const cards: Dic = {};
-  for (const l of j.cardlists || []) for (const v of l.cardviews || []) {
-    if (!v.potential_decks) continue;
-    const inc = v.num_decks / v.potential_decks, syn = v.synergy || 0;
-    if (!cards[v.name] || cards[v.name].inc < inc) cards[v.name] = { inc: +inc.toFixed(3), syn: +syn.toFixed(3) };
-  }
-  return { t: Date.now(), n: (j.card && j.card.num_decks) || 0, cards, tags: ((d.panels || {}).taglinks || []).slice(0, 5).map((x: any) => [x.value, x.count]) };
-}
+const EDH_PLURAL: Dic<string> = { Elf: 'elves', Dwarf: 'dwarves', Wolf: 'wolves', Werewolf: 'werewolves', Fungus: 'fungi', Sphinx: 'sphinxes', Fox: 'foxes', Mouse: 'mice', Ox: 'oxen', Octopus: 'octopuses', Djinn: 'djinn', Phoenix: 'phoenixes' };
+const EDH_COR: Dic<string> = { '': 'colorless', W: 'mono-white', U: 'mono-blue', B: 'mono-black', R: 'mono-red', G: 'mono-green', WU: 'azorius', UB: 'dimir', BR: 'rakdos', RG: 'gruul', GW: 'selesnya', WB: 'orzhov', UR: 'izzet', BG: 'golgari', RW: 'boros', GU: 'simic', WUB: 'esper', UBR: 'grixis', BRG: 'jund', RGW: 'naya', GWU: 'bant', WBG: 'abzan', URW: 'jeskai', BGU: 'sultai', RWB: 'mardu', GUR: 'temur', WUBR: 'yore-tiller', UBRG: 'glint-eye', BRGW: 'dune-brood', RGWU: 'ink-treader', GWUB: 'witch-maw', WUBRG: 'five-color' };
+function edhCor(ident: Iterable<string>) { const ks = Object.keys(EDH_COR); const set = [...ident].sort().join(''); return EDH_COR[ks.find(k => [...k].sort().join('') === set)!] || ''; }
+const edhSlug = (names: string[]) => [...names].map(n => n.split(' // ')[0]).sort().map(n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 -]/g, '').trim().replace(/[\s-]+/g, '-')).join('-');
 export function edhPagina(cam: string) {
   if (!cam) return Promise.resolve(null);
   if (EDH[cam]) return EDH[cam] instanceof Promise ? EDH[cam] : Promise.resolve(EDH[cam]);
   try { const c = JSON.parse(localStorage.getItem('raiox:edh:' + cam) || 'null'); if (c && Date.now() - c.t < 7 * 864e5) return Promise.resolve(EDH[cam] = c); } catch (e) {}
-  return (EDH[cam] = fetch('https://json.edhrec.com/pages/' + cam + '.json').then(r => r.ok ? r.json() : null).then(d => {
-    const o = edhLe(d); if (!o) return (EDH[cam] = { erro: 1 });
-    try { localStorage.setItem('raiox:edh:' + cam, JSON.stringify(o)); } catch (e) {}
-    return (EDH[cam] = o);
-  }).catch(() => (EDH[cam] = { erro: 1 })));
+  // T39: a busca ao vivo no json.edhrec.com saiu (termos de uso, planejamento/licencas.md §4); só lê o que já estiver guardado
+  return Promise.resolve(EDH[cam] = { erro: 1 });
 }
 export function edhJa(cam: string) { const v = EDH[cam]; if (v && !(v instanceof Promise)) return v.erro ? null : v; try { const c = JSON.parse(localStorage.getItem('raiox:edh:' + cam) || 'null'); if (c) return (EDH[cam] = c); } catch (e) {} return null; }
 export const edhCmdCam = (names: string[]) => names && names.length ? 'commanders/' + edhSlug(names) : '';
-export function edhTemaCam(k: string, ident: Set<string>, tribo?: string | null) {
+function edhTemaCam(k: string, ident: Set<string>, tribo?: string | null) {
   const t = k === 'tribe' ? (tribo ? (EDH_PLURAL[tribo] || tribo.toLowerCase() + 's') : '') : EDH_TEMA[k];
   if (!t) return ''; const cor = edhCor(ident); return 'tags/' + t + (cor ? '/' + cor : '');
 }

@@ -3,12 +3,12 @@ import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
 import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
-import { PLANOS, FRASE, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
+import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco } from './planos-banco';
 
-export const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
-export const EFX: Dic = {};
-export const custoN = (m: string) => (m.match(/\{[^}]+\}/g) || []).reduce((s, x) => s + (/^\{\d+\}$/.test(x) ? +x.slice(1, -1) : /X/.test(x) ? 0 : 1), 0);
+const KWV = [['double strike', 2.5, 'golpe duplo'], ["can't be blocked except", 1.5, 'quase imbloqueável'], ["can't be blocked by more than one", 0.8, 'só um bloqueia'], ["can't be blocked", 2, 'imbloqueável'], ['flying', 1.5, 'voar'], ['trample', 1.2, 'atropelar'], ['menace', 1.2, 'ameaçar'], ['first strike', 0.6, 'iniciativa'], ['hexproof', 2, 'resistência a magia'], ["can't be the target of spells or abilities your opponents", 2, 'resistência a magia'], ['shroud', 1.6, 'manto'], ['indestructible', 1.6, 'indestrutível'], ['ward', 1, 'proteção (ward)'], ['protection from', 1.4, 'proteção contra cor'], ['lifelink', 0.5, 'vínculo com a vida'], ['vigilance', 0.3, 'vigilância']];
+const EFX: Dic = {};
+const custoN = (m: string) => (m.match(/\{[^}]+\}/g) || []).reduce((s, x) => s + (/^\{\d+\}$/.test(x) ? +x.slice(1, -1) : /X/.test(x) ? 0 : 1), 0);
 export function efeitos(c: Carta) {
   if (EFX[c.name]) return EFX[c.name];
   const o = c.o.split('\n//\n')[0], t = c.t.split(' // ')[0];
@@ -71,17 +71,17 @@ export function planoDe(A: Analise) {
     if (pl.k === 'ataque' && mv >= 3) quer.push(`ramp de até ${Math.max(1, mv - 2)} mana${mv - 2 > 1 ? 's' : ''}, que põe ${nome} na mesa um turno antes`);
   }
   for (const k of fracos) quer.push(`de lado (${planoPorK(k)!.n.toLowerCase()}): ${planoPorK(k)!.quer(nome, true).join('; ')}`);
-  // a frase é a do plano que mais pesa; empate fica na ordem de FRASE
-  const frase = FRASE.filter(k => ativos.has(k)).sort((a, b) => fator(b) - fator(a))[0];
+  // a frase é a do plano principal: o que mais pesa; no empate, o mais raro entre os comandantes (T65)
+  const frase = FRASE.filter(k => ativos.has(k)).sort(compararPlanos(fator))[0];
   // os planos olham 'ativos'; atk/voltron/goad/tribo/ativo ficam como atalho para quem lê o plano de fora (trocas, tela, montar)
   const P: Dic = { nome, mv, atk: ativos.has('ataque'), voltron: ativos.has('voltron'), goad: ativos.has('goad'), ativo: PLANOS.some(p => p.ataca && ativos.has(p.k)), aceitaCaro: PLANOS.some(p => p.aceitaCaro && ativos.has(p.k)), nAnexo, tribo: (valor.tribo as string) || null, ativos: [...ativos], fracos: [...fracos], mistura, frase: frase ? planoPorK(frase)!.frase!(nome) : null, quer, fonte, ideiaLida: daIdeia.map(x => x.leu.trim()), pistas };
   return P;
 }
 /** T30: força com que o comandante (ou a ideia) liga o plano: inteira, ou meia quando ele serve ao plano de lado */
-export const FORCA_FRACO = 0.5;
+const FORCA_FRACO = 0.5;
 /** com quantas cartas do deck servindo ao plano ele chega ao peso cheio */
 export const ALVO_DECK = 10;
-export interface Mistura { k: string; forca: number; nDeck: number; pct: number; fator: number }
+interface Mistura { k: string; forca: number; nDeck: number; pct: number; fator: number }
 /** T30: a mistura de planos do deck. Peso de cada plano = força × (½ + ½ × cobertura no deck); pct soma 100 (o que a tela
  *  mostra) e fator = peso ÷ o maior (quanto o peso das cartas neste plano conta em valorPlano: o plano mais forte conta inteiro).
  *  Deck vazio (só o comandante): a cobertura é 0 e só a força decide. */
@@ -99,7 +99,9 @@ export function misturar(A: Analise, P: Dic, ativos: Set<string>, fracos: Set<st
     return { k, forca, nDeck, bruto: forca * (0.5 + 0.5 * Math.min(1, nDeck / (pl.alvo ?? ALVO_DECK))) };
   });
   const total = linhas.reduce((s, l) => s + l.bruto, 0), maior = Math.max(...linhas.map(l => l.bruto));
-  return linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior })).sort((a, b) => b.fator - a.fator);
+  const mistura = linhas.map(l => ({ k: l.k, forca: l.forca, nDeck: l.nDeck, pct: l.bruto / total, fator: l.bruto / maior }));
+  const fatorDe = (k: string) => mistura.find(m => m.k === k)!.fator;
+  return mistura.sort((a, b) => compararPlanos(fatorDe)(a.k, b.k));   // T65: a mesma ordem do principal
 }
 // que tipo de ramp a carta é, pelo texto (a etiqueta "ramp" do Scryfall junta Path to Exile, rituais, Ragavan…)
 // pedra/dork/terreno: mana a mais todo turno, desde cedo; tesouro: mana guardada de uma vez; ritual: só no turno;
@@ -147,7 +149,7 @@ export function custoRamp(c: Carta) {
   const ca = lm ? custoN(lm.split(':')[0].replace(/\{[TQ]\}/g, '')) : 0;
   return c.v + ca + (/(artifact|this|~) enters tapped/i.test(o) && /Artifact/.test(c.t.split(' // ')[0]) ? 1 : 0);
 }
-export const trocaTerreno = (c: Carta) => /discard a land card|return a land you control to its owner's hand/i.test(c.o.split('\n//\n')[0]);
+const trocaTerreno = (c: Carta) => /discard a land card|return a land you control to its owner's hand/i.test(c.o.split('\n//\n')[0]);
 // fórmula de terrenos do Frank Karsten (ChannelFireball, 2022), a que o amigo do usuário mandou:
 // terrenos = 31,42 + 3,13 × custo médio das não-terrenos − 0,28 × (compra + ramp de custo ≤ 2)
 // Ajustada (pedido do usuário, 19/11/2026): +1 com comandante de 6 ou mais (a fórmula só olha as 99) e
@@ -180,7 +182,6 @@ export function terrenosFormula(cards: Carta[], cmds: Carta[]) {
 // ---------- EDHREC: a LÓGICA da sinergia, aplicada à ideia de quem monta (19/11/2026) ----------
 // No EDHREC, sinergia = % dos decks de um grupo que jogam a carta MENOS % dos decks das mesmas cores em geral.
 // Usamos as páginas de TEMA por cor (json.edhrec.com/pages/tags/<tema>/<cores>.json, CORS liberado): o grupo é
-export const rampFirme = (c: Carta) => ['pedra', 'dork', 'terreno'].includes(tipoRamp(c));
 /** T27: quanto a carta vale para o plano do deck. O que é de um plano só está no catálogo (pesa em planos.ts); aqui fica o
  *  que vale para qualquer plano: a carta que o comandante anima, o ramp que adianta o comandante, o tutor barato, o
  *  limpa-mesa de um lado só e a carta cara num deck que quer atacar cedo. */
@@ -258,7 +259,7 @@ function pesarMarcas(A: Analise, c: Carta, P: Dic, why: string[]): number {
 // (Ragavan num deck que bate cedo com ímpeto vale muito; num deck lento, pouco). Popularidade não entra.
 export const EF_K = ['ramp', 'draw', 'removal', 'wipe', 'protect', 'counter'];
 export const HINO = /(creatures|tokens|other [A-Z][a-z]+s?|[A-Z][a-z]+s) you control (get|have) \+|each (other )?creature (you control )?gets \+|shares a creature type|counter on each (other )?(attacking )?(creature|[A-Z][a-z]+) you control/i;
-export const OVERRUN_RX = /[^.\n]*creatures you control (gain [^.]*and )?get \+(X|\d)\/\+(X|\d)[^.\n]*/i;
+const OVERRUN_RX = /[^.\n]*creatures you control (gain [^.]*and )?get \+(X|\d)\/\+(X|\d)[^.\n]*/i;
 // finalizador de mesa larga (Craterhoof, Overrun): +N/+N até o fim do turno COM atropelar, ou +X/+X pelo número de criaturas/da tribo.
 // +2/+2 ou +3/+3 sem atropelar (Invasion Tactics, Rydia's Return) e X por Food/artefato não fecham o jogo.
 export const OVERRUN = { test(o: string) {
@@ -289,7 +290,7 @@ export function perfilDeck(A: Analise) {
 }
 // a condição de um gatilho, medida contra o deck: [multiplicador, porquê]
 /** @returns {[number, string]} */
-export function condDeck(A: Analise, c: Carta, o: string): [number, string] {
+function condDeck(A: Analise, c: Carta, o: string): [number, string] {
   const P = perfilDeck(A), pc = (x: number) => Math.round(100 * x) + '%';
   const proprio = /\b(Haste|Dash|Flying|Menace|Trample)\b|can't be blocked/i.test(o);
   // gatilho de um tipo de criatura (Invasion Tactics: "one or more Allies"): mede quanto do deck é desse tipo
@@ -316,10 +317,10 @@ export function condDeck(A: Analise, c: Carta, o: string): [number, string] {
 // MEX = mana a mais × peso do turno (mana no T2 vale mais que no T6); permanente rende do turno seguinte até o T6;
 // mana de uma vez só = melhor turno; × confiabilidade (criatura 0,85, ritual 0,9, condicional medida contra o deck).
 // Nota = 1,15 × MEX / 2,6 (Arcane Signet = 1,15); acima de 1,3 cresce em raiz. +0,3 se põe o comandante um turno antes.
-export const RW = [0, 1.0, 1.0, 0.9, 0.75, 0.55, 0.4];
-export const rSoma = (de: number) => { let s = 0; for (let t = Math.max(1, de); t <= 6; t++) s += RW[t]; return s; };
-export const pT = (t: number) => RW[Math.max(1, Math.min(6, t))];
-export function manaDada(A: Analise, c: Carta, o: string) {
+const RW = [0, 1.0, 1.0, 0.9, 0.75, 0.55, 0.4];
+const rSoma = (de: number) => { let s = 0; for (let t = Math.max(1, de); t <= 6; t++) s += RW[t]; return s; };
+const pT = (t: number) => RW[Math.max(1, Math.min(6, t))];
+function manaDada(A: Analise, c: Carta, o: string) {
   const linha = o.split('\n').find(l => /:\s*Add/.test(l)) || '';
   const add = linha.match(/Add ((\{[^}]+\})+)/) || o.match(/Add ((\{[^}]+\})+)/);
   let g = add ? (add[1].match(/\{/g) || []).length : 0, w: string | null = null;
@@ -332,7 +333,7 @@ export function manaDada(A: Analise, c: Carta, o: string) {
   const ca = linha ? custoN(linha.split(':')[0].replace(/\{[TQ]\}/g, '')) : 0;
   return { g, net: Math.max(0, g - ca), ca, w };
 }
-export function mexRamp(A: Analise, c: Carta, tr: string | null, o: string) {
+function mexRamp(A: Analise, c: Carta, tr: string | null, o: string) {
   const cv = c.v, cr = custoRamp(c), w = [`${RAMP_N[tr!]} de ${cr}${cr !== cv ? ' na prática' : ''}`];
   const cmd = (A.cmds || [])[0], C = cmd ? cmd.v : 0;
   const D = manaDada(A, c, o); if (D.w) w.push(D.w);
@@ -409,12 +410,37 @@ function fracReduz(A: Analise, o: string) {
   return /chosen type/i.test(o) ? perfilDeck(A).tri : tk ? nl.filter(x => new RegExp(tk, 'i').test(x.t.split(' // ')[0])).length / (nl.length || 1) : 0.5;
 }
 /** redutor que barateia 40%+ do deck: é motor do tema (Etherium Sculptor num deck de artefatos), não ramp que sobra */
-export const motorReduz = (A: Analise, c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); if (!p || p.falta || p.ramp !== 'reduz') return false; const o = semLembrete(c); return /cost \{1\} less/i.test(o) && fracReduz(A, o) >= 0.4; };
+export const motorReduz = (A: Analise, c: Carta) => { const p = est.semBanco ? null : perfilBanco(c.name); if (!p || p.falta || p.ramp !== 'reduz') return false; if (p.reduz) return fracBanco(A, p.reduz.afeta) >= 0.4; const o = semLembrete(c); return /cost \{1\} less/i.test(o) && fracReduz(A, o) >= 0.4; };
+/** as não-terreno do deck que o filtro do banco pega (tipo, subtipo, "nao"; "Card" = qualquer) */
+function pegaBanco(A: Analise, af: any) {
+  const lista = (v: any) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  const sub = lista(af.sub), tipo = lista(af.tipo).filter((t: string) => t !== 'Card'), nao = lista(af.nao), cor = lista(af.cor);
+  // cor da mágica = a do custo de mana (Nightscape Familiar: azuis e vermelhas; o resto do deck não barateia)
+  const temCor = (x: Carta) => { const m = (x.m || '').split(' // ')[0]; return cor.some((k: string) => new RegExp('\\{[^}]*' + k + '[^}]*\\}').test(m)); };
+  return A.cards.filter(x => !isLand(x)).filter(x => { const t = x.t.split(' // ')[0]; return (!tipo.length || tipo.some((k: string) => t.includes(k))) && (!sub.length || sub.some((k: string) => t.includes(k))) && !nao.some((k: string) => t.includes(k)) && (!cor.length || temCor(x)); });
+}
+/** que parte das não-terreno do deck o filtro pega (subtipo escolhido = a tribo) */
+function fracBanco(A: Analise, af: any) {
+  if ((Array.isArray(af.sub) ? af.sub : [af.sub]).includes('escolhido')) return perfilDeck(A).tri;
+  return pegaBanco(A, af).length / (A.cards.filter(x => !isLand(x)).length || 1);
+}
+/** mana média que o custo alternativo de graça poupa: o valor de mana médio das que o filtro pega (até 4) */
+function poupaGratis(A: Analise, af: any) { const pega = pegaBanco(A, af); return pega.length ? Math.min(4, pega.reduce((s, x) => s + (x.v || 0), 0) / pega.length) : 0; }
 /** ramp: quanta mana pesada rende até o T6 (reduz custo, mana restrita, passa de dono, comandante um turno antes) */
 function efRamp(L: Leitura): [number, string] {
   const { A, c, o } = L;
   const v: Dic<number> = {}, tr = tipoRamp(c), cr = custoRamp(c), w: string[] = [];
-  if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const tipo = /chosen type/i.test(o), d = fracReduz(A, o);
+  const pr = !tr && !est.semBanco ? perfilBanco(c.name) : null, rz = pr && !pr.falta ? pr.reduz : null;
+  if (rz) {
+    // pelo banco: quanto tira por mágica (custo alternativo de graça = a mana média das que ele pega) × que parte do deck ele pega;
+    // redutor caro chega tarde (Dracogenesis custa 8: rende pouco até o T6)
+    const d = fracBanco(A, rz.afeta), q = rz.gratis ? poupaGratis(A, rz.afeta) : rz.qtd, tarde = c.v >= 4 ? Math.max(0.25, (7 - c.v) / 4) : 1;
+    const sub = (Array.isArray(rz.afeta.sub) ? rz.afeta.sub : rz.afeta.sub ? [rz.afeta.sub] : []).map((x: string) => x === 'escolhido' ? (A.tribe ? A.tribe[0] : 'um tipo escolhido') : x), quais = sub.length ? sub.join('/') + ' (' + Math.round(100 * d) + '% do deck)' : Math.round(100 * d) + '% do deck';
+    v.ramp = (0.2 + 0.8 * d * Math.min(3, q)) * tarde;
+    w.push(rz.gratis ? `conjura de graça ${quais}, que custam ${fmtD(q)} em média` : `reduz em ${q} o custo de ${quais}`);
+    if (tarde < 1) w.push(`custa ${c.v}: chega tarde (×${fmtD(tarde)})`);
+  }
+  else if (!tr && /spells? you cast [^.]*cost \{1\} less/i.test(o)) { const tipo = /chosen type/i.test(o), d = fracReduz(A, o);
     v.ramp = 0.2 + 0.8 * d; w.push(`reduz em 1 o custo de ${tipo ? (A.tribe ? A.tribe![0] + ' (' + Math.round(100 * d) + '% do deck)' : 'um tipo escolhido, e o deck não é de tribo') : Math.round(100 * d) + '% do deck'}`); }
   else if (!tr) { v.ramp = 0.1; w.push('não dá mana de verdade (a etiqueta de ramp engana)'); }
   else {
@@ -562,7 +588,7 @@ export const PESO_K: Dic<number> = { ramp: 1, draw: 1, removal: 1, wipe: 0.8, pr
 export const USA_CORPOS = false;
 export const REF_CORPOS = { k: 'corpos', n: 'Criaturas (o deck ganha atacando)', lo: 20, hi: 28 };
 // pares que fecham laço, lidos do texto: ganhar vida → oponente perde, e oponente perde → você ganha (Sanguine Bond + Exquisite Blood)
-export const COMBO_RX = [[/Whenever you gain life[^.]*(opponent|each opponent)[^.]*loses?/i, /Whenever an opponent loses life[^.]*you gain|Whenever an opponent loses life, you gain/i]];
+const COMBO_RX = [[/Whenever you gain life[^.]*(opponent|each opponent)[^.]*loses?/i, /Whenever an opponent loses life[^.]*you gain|Whenever an opponent loses life, you gain/i]];
 export function comboPar(A: Analise, c: Carta) {
   for (const [a, b] of COMBOS) { const outro = c.name === a ? b : c.name === b ? a : null; if (outro && A.uniq.concat(A.cmds).some(x => x.name === outro)) return outro; }   // T27 #34: par conhecido, por nome
   const o = semLembrete(c);

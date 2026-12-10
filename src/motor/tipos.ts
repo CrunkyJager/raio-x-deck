@@ -1,7 +1,6 @@
 // src/motor/tipos.ts — tipos do estado do motor. T43 (b): tipagem gradual; os campos dinâmicos ficam abertos
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
 import type { Ouvinte } from './ouvinte';
-export type Cor = 'W' | 'U' | 'B' | 'R' | 'G';
 export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
 export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora' | 'faseado';   // 'fora': ficha ou cópia que deixou de existir; 'faseado': 702.26
 
@@ -111,7 +110,7 @@ export interface Motor {
   sacDoCtx(e: Estado, ctx: Ctx): any[];
   xSacrificio(e: Estado, j: number, ops: { v: number }[], id: number): number;
   // estado/base.ts
-  usarCartas(db: Record<string, any> | null): void;   // o banco ainda chega sem tipo (cartasRx)
+  usarCartas(db: Record<string, any> | null): void;   // o banco chega sem tipo (bancoProprio)
   nomeBase(n: string): string;
   carta(n: string): Dado;
   dadoBase(e: Estado, o: Obj): Dado;

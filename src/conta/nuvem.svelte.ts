@@ -5,7 +5,7 @@
 // A apiKey do Firebase web é pública por desenho (quem protege os dados são as regras).
 import { appFirebase } from './firebase';   // app único + App Check (CFG mora lá)
 
-export type DeckSalvo = { id: string; nome: string; lista: string; atualizado: number };
+type DeckSalvo = { id: string; nome: string; lista: string; atualizado: number };
 export const conta = $state({ carregando: false, pronto: false, uid: '', nome: '', email: '', decks: [] as DeckSalvo[], erro: '' });
 
 const MARCA = 'raiox:logado';

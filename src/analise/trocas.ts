@@ -32,9 +32,9 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * Carta guardada só sai por outra que faça cada um desses papéis igual ou melhor (terreno genérico não faz nenhum).
  * Medido na Mesa: Cultivate→The Fire Crystal e Elemental Bond→City of Brass (Pantlaza), Solemn Simulacrum→Pashalik Mons
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
-export const EF_PAPEL = 0.4, EF_PECA = 0.4;
+const EF_PAPEL = 0.4, EF_PECA = 0.4;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
-export function papeisGuardados(A: Analise, c: Carta): Dic<number> {
+function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (!c || isLand(c)) return {};
   const cache: Dic<Dic<number>> = A._guardados || (A._guardados = {});
   if (cache[c.name]) return cache[c.name];
@@ -44,14 +44,14 @@ export function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   return (cache[c.name] = guardados);
 }
 /** sai pode dar lugar a entra? (entra null ou terreno: só se sai não guarda nada) */
-export function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
+function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
   const guardados = Object.entries(papeisGuardados(A, sai)); if (!guardados.length) return true;
   if (!entra || isLand(entra)) return false;
   const efetiva = efetividade(A, entra).v, peca = efPlano(A, entra);
   return guardados.every(([k, x]) => (k === 'plano' ? peca : efetiva[k] || 0) >= x);
 }
-export function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
-export function triangula(A: Analise, ctx: Dic) {
+function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
+function triangula(A: Analise, ctx: Dic) {
   const refs = (A.refs as Faixa[]).filter(r => r.k === 'lands' || EF_K.includes(r.k)).concat([{ k: 'plano', n: 'Plano (cartas do tema e ameaças)', lo: 30, hi: 48 }]);
   const P = perfilDeck(A), ataca = (A.plano && A.plano.atk) || P.bate >= 0.35;
   if (ataca && USA_CORPOS) refs.push(REF_CORPOS);
@@ -108,9 +108,15 @@ export function triangula(A: Analise, ctx: Dic) {
     // pré-seleção: as 80 que mais somem com o deck como está
     const ent = pool.filter(c => !ctx.usedIn.has(c.name)).map(c => { const e = efDe(c); let g = plano(c); for (const k in e) if (listas[k]) { const b = listas[k].concat([e[k]]); g += valorK(k, b) - valorK(k, listas[k]); } g += bar(c) * terraB(); return { c, g }; }).sort((a, b) => b.g - a.g).slice(0, 80);
     let best: any = null;
+    // piso da faixa: função que já está no mínimo (ou abaixo) não perde carta, a não ser que a que entra também a faça
+    // (Baylen: a triangulação levava a proteção de 6 para 2, com a faixa 3–8)
+    const tem = (k: string) => listas[k].filter((x: number) => x > 0).length;
+    const noPiso = (c: Carta) => Object.entries(efDe(c)).filter(([k, x]) => EF_K.includes(k) && (x || 0) > 0 && listas[k] && tem(k) - 1 < refs.find(r => r.k === k)!.lo).map(([k]) => k);
+    const piso = new Map(sais.map(s => [s.c, noPiso(s.c)]));
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
       if (!podeSairPor(A, s.c, e.c)) continue;   // ramp, compra e peça do plano só saem por carta que faça o mesmo
+      const pisoS = piso.get(s.c)!; if (pisoS.length) { const ee = efDe(e.c) as Dic<number>; if (pisoS.some(k => !(ee[k] > 0))) continue; }
       const r = ganho(s.c, e.c); const g = r.g - 0.04 * Math.log10(1 + (e.c.usd || 0));
       if (!best || g > best.g) best = { sai: s.c, entra: e.c, g, det: r.det, corpoV: { [s.c.name]: corpo(s.c) || 0, [e.c.name]: corpo(e.c) || 0 } };
     }
@@ -125,7 +131,7 @@ export function triangula(A: Analise, ctx: Dic) {
   return out;
 }
 // texto das trocas da triangulação
-export function textoTri(A: Analise, b: Dic) {
+function textoTri(A: Analise, b: Dic) {
   const refOf = (k: string): Omit<Faixa, 'k'> | undefined => k === 'plano' ? { n: 'O plano (cartas do tema e ameaças)', lo: 30, hi: 48 } : k === 'corpos' ? REF_CORPOS : A.refs.find(r => r.k === k);
   // carta que não é terreno também mexe em 'lands' (Karsten: compra/ramp ≤ 2 vale 0,28 terreno), mas o motivo do corte é a função dela
   const pior = b.det.filter(([k, d]: [string, number]) => d < 0 && !(k === 'lands' && !isLand(b.sai))).sort((x: [string, number], y: [string, number]) => x[1] - y[1])[0], melhor = b.det.filter(([, d]: [string, number]) => d > 0).sort((x: [string, number], y: [string, number]) => y[1] - x[1])[0];
@@ -150,7 +156,7 @@ export function textoTri(A: Analise, b: Dic) {
   return { goal: goal2, whyOut: whyOut.replace(/\.$/, '') + (tS ? '. ' + tS : ''), whyIn: (whyIn.trim() + (tE ? ' ' + tE + '.' : '')).trim() };
 }
 
-export function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
+function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
   if (isLand(c)) return -1e9;
   const roles = rolesOf(c); const real = [...roles].filter(k => k !== 'body');
   let s = 0;
@@ -189,7 +195,7 @@ export function whyCut(A: Analise, c: Carta) {
 // sem preço conhecido no Scryfall (nem na impressão mais barata): não pode passar por filtro de orçamento como se fosse de graça
 export const semPreco = (c: Carta) => !c.usd && !/Basic/.test(c.t || '');
 // carta pode entrar? (bracket alvo e teto por carta)
-export function addOk(A: Analise, c: Carta) {
+function addOk(A: Analise, c: Carta) {
   if (!A._tgt) return true;
   if ((c.usd || 0) > A._capCard) return false;
   if (semPreco(c) && (A._capCard < Infinity || A._capDeck < Infinity)) return false; // com orçamento, carta sem preço não entra (não é de graça)
@@ -199,11 +205,11 @@ export function addOk(A: Analise, c: Carta) {
   if (A._tgt < 3 && isTutor(c)) return false;
   return true;
 }
-export function rankAdds(A: Analise, list: Carta[]) {
+function rankAdds(A: Analise, list: Carta[]) {
   const cmdTh = A.cmdThemes;
   return list.filter((c: Carta) => addOk(A, c)).map((c: Carta) => { const th = [...themesOf(c, cmdTh)].some(t => cmdTh.has(t)); let s = (1 + (c.r || 1e5) / 1e5) * Math.exp(-2.5 * efMax(A, c)); if (th) s *= 0.45; if (c.v > Math.max(3, A.avgMV + 1)) s *= 1.6; const fit = conceptFit(A, c); if (fit) s *= ({ seguir: 0.4, preferir: 0.7, so: 0.4 })[est.conc.mode] || 1; if (A._capDeck < Infinity && c.usd > 1) s *= 1 + Math.min(3, c.usd / 10); const vp = valorPlano(A, c).v; s *= Math.exp(-0.45 * vp); if (A.edh) s *= Math.exp(-2.5 * edhNota(A.edh, c)); return { c, s, th, fit, vp }; }).filter(x => !(A.plano && A.plano.ativo && x.vp <= -1.5)).filter(x => !(est.conc.mode === 'so' && x.fit === false)).sort((a, b) => a.s - b.s);
 }
-export function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
+function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
   const inDeck = new Set(A.uniq.map((c: Carta) => c.name).concat(A.cmds.map((c: Carta) => c.name)));
   const out: any[] = [];
   for (const name of Object.keys(DB.cards)) {
@@ -215,7 +221,7 @@ export function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
   return out.sort((a, b) => a.r - b.r).slice(0, n);
 }
 // temas da ideia nas trocas: os chips/texto da ideia; sem ideia, os temas que o comandante pede (lidos do texto)
-export function temasTroca(A: Analise) { const on = new Set(concOn(A)); if (!on.size) for (const t of A.cmdThemes) if (EDH_TEMA[t]) on.add(t); if (A.tribe && (on.has('tribe') || A.plano && A.plano.tribo)) on.add('tribe'); return on; }
+function temasTroca(A: Analise) { const on = new Set(concOn(A)); if (!on.size) for (const t of A.cmdThemes) if (EDH_TEMA[t]) on.add(t); if (A.tribe && (on.has('tribe') || A.plano && A.plano.tribo)) on.add('tribe'); return on; }
 
 // ---------- montarTrocas: a lista de trocas sugeridas ----------
 // T61 parte 2: a função de 182 linhas (buildSwaps) virou a Montagem (o estado que as etapas dividem: quem já sai, quem já entra,
@@ -311,6 +317,15 @@ export class Montagem {
     const entra = C(troca.inn), sai = C(troca.out);
     this.gameChangers += (entra && entra.gc ? 1 : 0) - (sai && sai.gc ? 1 : 0); analise._gcOk = this.gameChangers < analise._gcMax;
     return true;
+  }
+
+  /** troca a carta que entra numa troca já aceita (o preço e as game changers acompanham; a conta das funções fica com quem chama) */
+  trocarEntrada(i: number, nova: Carta, campos: Partial<Troca>) {
+    const troca = this.trocas[i], velha = C(troca.inn);
+    this.entram.delete(troca.inn); this.entram.add(nova.name);
+    this.preco += precoDe(nova.name) - precoDe(troca.inn);
+    this.gameChangers += (nova.gc ? 1 : 0) - (velha && velha.gc ? 1 : 0); this.analise._gcOk = this.gameChangers < this.analise._gcMax;
+    Object.assign(troca, campos, { inn: nova.name });
   }
 
   /** ainda não sai e não está no "não sai" (nota ≤ -20) */
@@ -496,7 +511,7 @@ function trocasDeCores(m: Montagem) {
 }
 
 /** terrenos que faltam a partir dos quais as trocas de terreno passam à frente da triangulação */
-export const FALTA_TERRENO_PRIMEIRO = 5;
+const FALTA_TERRENO_PRIMEIRO = 5;
 function faltaMuitoTerreno(m: Montagem) { const faixa = m.faixaTerra; return !!faixa && faixa.lo - m.conta.lands >= FALTA_TERRENO_PRIMEIRO; }
 
 /** 3b) terrenos de menos */
@@ -508,10 +523,35 @@ function trocasDeTerrenos(m: Montagem) {
   // terreno é genérico: carta guardada não sai por ele, a não ser que cada função guardada dela (ramp, compra) esteja acima
   // do máximo da faixa: aí o deck tem dessa função de sobra e falta terreno (peça do plano continua guardada)
   const sobraTudo = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return !k.includes('plano') && k.every(f => { const r = m.faixaDe(f); return !!r && m.conta[f] > r.hi; }); };
-  const guardada = (c: Carta) => !podeSairPor(analise, c, null) && !sobraTudo(c);
+  // piso da faixa (como na triangulação): o terreno não tira a carta que deixaria uma função abaixo do mínimo
+  // (Baylen: depois da triangulação a proteção estava em 3, e o Grand Crescendo saía por Opal Palace)
+  const guardada = (c: Carta) => (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
+  // compra/ramp de sobra criada pelas próprias trocas: o terreno toma o lugar de uma carta que entrou, não de uma peça do deck
+  // (Clavileño: a triangulação levou a compra de 11 para 15+ e o terreno tirava o Skullclamp)
+  const liberadaPelaSobra = (c: Carta) => !podeSairPor(analise, c, null) && sobraTudo(c);
+  const saidaLivre = (c: Carta) => podeSairPor(analise, c, null) || sobraTudo(c);
+  const entradaQueSobra = (funcoes: string[]) => m.trocas
+    .map((t, i) => ({ t, i, c: C(t.inn) as Carta, sai: C(t.out) as Carta }))
+    .filter(x => x.c && x.sai && x.t.goal !== 'Terrenos' && !isLand(x.c) && !isLand(x.sai) && saidaLivre(x.sai)
+      && funcoes.some(f => m.funcoesReais(x.c).includes(f)) && m.funcoesReais(x.c).every(k => m.conta[k] - 1 >= m.faixaDe(k)!.lo))
+    .sort((a, b) => Math.min(...funcoes.map(f => efetividade(analise, a.c).v[f] ?? 9)) - Math.min(...funcoes.map(f => efetividade(analise, b.c).v[f] ?? 9)))[0];
+  const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
   for (let i = 0; i < quantas; i++) {
-    const corte = m.proximoCorte(guardada); const entra = corte && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra || !corte) break;
-    const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
+    const corte = m.proximoCorte(guardada); if (!corte) break;
+    if (liberadaPelaSobra(corte.c)) {
+      const funcoes = Object.keys(papeisGuardados(analise, corte.c));
+      const alvo = entradaQueSobra(funcoes); const terra = alvo && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, alvo.sai));
+      if (alvo && terra) {
+        m.trocarEntrada(alvo.i, terra.c, { goal: 'Terrenos', whyIn: textoTerra(), alts: terras.filter(l => !m.entram.has(l.c.name)).slice(0, 5).map(l => l.c.name) });
+        m.descontarCarta(alvo.c); m.conta.lands++;
+        continue;
+      }
+    }
+    // a última candidata (sem alternativa de corte) não sai por terreno: melhor um terreno a menos que cortar peça do deck
+    // (Hakbal: depois do Deeproot Waters só sobrava o Kindred Discovery)
+    if (!m.outrosCortes(guardada).some(n => n !== corte.c.name)) break;
+    const entra = terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra) break;
+    const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: textoTerra(), alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
     if (!aceita) break;
     m.descontarSaida(corte.c); m.conta.lands++;   // a próxima volta vê a função e os terrenos já com esta troca
   }

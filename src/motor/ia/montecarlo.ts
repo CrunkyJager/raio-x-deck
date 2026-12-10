@@ -8,7 +8,8 @@ import { avaliarIA } from './avaliar';
 
 type Agente = (e: Estado, p: Pergunta) => number;
 /** mundos sorteados por decisão; "quase empatadas" = nota a menos de PERTO; decisões com Monte Carlo por turno */
-export const AMOSTRAS = 2, PERTO = 0.02, MAX_MC_TURNO = 1, MAX_PASSOS_MC = 1500;
+const AMOSTRAS = 2;
+export const PERTO = 0.02, MAX_MC_TURNO = 1, MAX_PASSOS_MC = 1500;
 /** tetos de segurança (tempo e memória): mesa maior que CAMPO_IA na partida = a IA não olha à frente, decide o básico;
  *  mesa maior que CAMPO_SIM num clone = a simulação para ali e avalia o que tem. Fichas que dobram (Krenko: 8 → 669 →
  *  2430 goblins) faziam cada olhada custar segundos e, nos clones, estourar a memória (sementes 7·193 e 7·338 do R1).
@@ -21,7 +22,7 @@ export const CAMPO_IA = 200, CAMPO_SIM = 400;
 export const CAMPO_TETO = 2000;
 /** custo mínimo (valor de mana) da carta conjurada para a decisão contar como grande. Era 3; com o passo à frente
  *  indo até o fim do turno (T21 ramp), R1 N=20 deu o mesmo Δ sem o Monte Carlo e ×2,9 em vez de ×3,5: ficou 5 */
-export const VM_GRANDE = 5;
+const VM_GRANDE = 5;
 
 /** cópia para olhar à frente: sem o registro de lances e sem ouvinte (o ouvinte fica no WeakMap do original) */
 export function clonarLeve(e: Estado): Estado {
@@ -49,7 +50,7 @@ export function ehGrande(e: Estado, p: Pergunta, ks: number[]): boolean {
 }
 
 /** com a opção já respondida em c, o básico joga até acabar o turno do próximo jogador; devolve a nota de eu */
-export function rolar(c: Estado, eu: number, basico: Agente): number {
+function rolar(c: Estado, eu: number, basico: Agente): number {
   const t = c.turno.n;
   for (let n = 0; c.perg && !c.fim && n < MAX_PASSOS_MC; n++) {
     if (c.turno.n > t + 1 || c.campo.length > CAMPO_SIM) break;
