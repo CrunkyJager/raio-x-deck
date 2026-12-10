@@ -213,7 +213,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         if (c.tipos.includes('Land')) break;
         if (x.onde === 'mag') { poeRamp(P, 'ritual'); break; }
         if (x.onde === 'atv' && x.atvPede) { P.f.add('sac'); break; }   // altar: peça de combo, não acelera
-        if (x.onde === 'gat' && !x.fase) { poeRamp(P, 'condicional'); break; }
+        if (x.onde === 'gat' && !x.fase && !(x as any).aoVirar) { poeRamp(P, 'condicional'); break; }
         poeRamp(P, c.tipos.includes('Creature') ? 'dork' : 'pedra'); break;
       }
       case 'ficha': {
@@ -377,6 +377,8 @@ function gat(P: Perfil, g: any, x: Ctx, c: CartaB) {
   const unico = (proprio && ['entra', 'morre', 'sai', 'conjura', 'vaiCemiterio'].includes(g.ev)) || g.ev === 'capitulo';
   const xx: Ctx = { ...x, onde: 'gat', rep: !unico, alvos: g.alvos || x.alvos, fase: g.ev === 'fase' && (g.deQuem == null || g.deQuem === 'voce' || g.deQuem === 'cadaJogador') };
   (xx as any).etb = proprio && g.ev === 'entra';
+  // mana a mais quando você vira o terreno (Fertile Ground, Wild Growth, Utopia Sprawl): sai toda vez que se vira, é mana garantida
+  (xx as any).aoVirar = g.ev === 'viraParaMana' && !!g.quem && typeof g.quem === 'object' && (g.quem.ctrl === 'voce' || g.quem.equipada === true || g.quem.este === true);   // a simétrica (Mana Flare) dá aos outros também: segue condicional
   (xx as any).todosJog = g.ev === 'fase' && g.deQuem === 'cadaJogador';
   (xx as any).evOp = (g.jog === 'oponente' || g.quem === 'oponente' || g.deQuem === 'oponente') && !g.alvos;   // o evento é de um oponente qualquer
   fxs(P, g.fx, xx, c);
