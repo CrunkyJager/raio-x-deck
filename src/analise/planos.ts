@@ -603,7 +603,14 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['wheels (todos descartam e compram)', 'punição por compra ou descarte', 'descarte forçado'],
     frase: nome => `${nome} vence castigando cada carta que os oponentes compram ou descartam`,
-    pesa: ({ o, soma }) => {   // punição 2, wheel 2, descarte forçado do oponente 0,5
+    pesa: ({ c, o, soma }) => {   // punição 2, wheel 2, oponente compra 1 (banco); descarte forçado do oponente 0,5
+      const marcas = est.semBanco ? null : marcasBanco(c.name);
+      if (marcas) {   // dado do banco primeiro; a regex abaixo só para carta sem dado
+        if (marcas.puneCompra) soma(2, 'pune cada carta comprada ou descartada: é o motor');
+        else if (marcas.roda) soma(2, 'wheel: os oponentes compram uma mão nova e o motor dispara');
+        else if (marcas.opCompra) soma(1, 'faz os oponentes comprarem: cada carta dispara o motor');
+        return;
+      }
       if (PUNE_RX.test(o)) soma(2, 'pune cada carta comprada ou descartada: é o motor');
       else if (WHEEL_RX.test(o)) soma(2, 'wheel: todos compram e o motor dispara');
       else if (/(each opponent|target opponent|each player) discards/i.test(o)) soma(0.5, 'faz o oponente descartar');

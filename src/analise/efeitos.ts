@@ -241,7 +241,7 @@ function pesarMarcas(A: Analise, c: Carta, P: Dic, why: string[]): number {
   const bons = marcas.simetrico.filter(k => SIMETRICO_BOM.has(k)), tiram = marcas.simetrico.filter(k => SIMETRICO_TIRA.has(k));
   if (bons.length && !marcas.simetrico.includes('descartar')) {   // roda (Wheel) troca a mão de todos: neutra
     const doComandante = A.cmds.map((x: Carta) => marcasBanco(x.name)).filter(Boolean) as Marcas[];
-    if (bons.includes('comprar') && doComandante.some(m => m.puneCompra)) { delta += 0.5; why.push(`cada carta que os oponentes compram paga ${P.nome}`); }
+    if (bons.includes('comprar') && doComandante.some(m => m.puneCompra)) { if (!(P.ativos || []).includes('mao')) { delta += 0.5; why.push(`cada carta que os oponentes compram paga ${P.nome}`); } }   // com o plano Punir mão, ele pesa (planos.ts)
     else if (P.goad || doComandante.some(m => m.daOponente)) { delta += 0.5; why.push(`dá a todos: ${P.goad ? 'agrada a mesa enquanto os outros brigam' : `combina com ${P.nome}, que já dá aos oponentes`}`); }
     else { delta -= 0.5; why.push('dá também a cada oponente'); }
   }

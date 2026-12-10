@@ -355,7 +355,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "trocas": [
     "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
     "Fevered Visions → Sunset Strikemaster",
-    "Fate Unraveler → Vivi Ornitier",
+    "Propaganda → Vivi Ornitier",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Fevered Visions → Pashalik Mons",
     "Lightning Greaves → Ugin, the Ineffable",
-    "Molten Psyche → Kozilek's Unsealing",
+    "Prosperity → Minsc & Boo, Timeless Heroes",
   ],
 }
 `;

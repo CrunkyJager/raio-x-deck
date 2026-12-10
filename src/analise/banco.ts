@@ -51,8 +51,12 @@ export interface Marcas {
   trava: { modos: string[]; quem: '' | 'oponentes' | 'todos'; tipos: string[] };
   /** dá carta/ficha/vida/mana a um oponente (Ms. Bumbleflower, Phelddagrif): group hug */
   daOponente: boolean;
-  /** ganha quando o oponente compra (Nekusar, Xyris, Smothering Tithe): compra simétrica vira arma */
+  /** ganha quando o oponente compra ou descarta (Nekusar, Xyris, Smothering Tithe, Megrim): compra simétrica vira arma */
   puneCompra: boolean;
+  /** faz oponente comprar (Fevered Visions, Howling Mine, Wheel and Deal): com quem pune compra, é munição */
+  opCompra: boolean;
+  /** roda (wheel): troca a mão de oponentes por cartas novas (Windfall, Winds of Change, Wheel and Deal) */
+  roda: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -72,21 +76,30 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return '';
 }
 function marcasDe(c: CartaB): Marcas {
-  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false };
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false };
+  let tiraMao = false;
   const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
-  const anda = (o: any, todos: boolean): void => {
-    if (Array.isArray(o)) { for (const x of o) anda(x, todos); return; }
+  // atual = quem é 'cadaAtual'/'doEvento' aqui dentro: repetirCada cadaJogador/cadaOponente (Molten Psyche) ou gatilho na vez do oponente (Fevered Visions)
+  const anda = (o: any, todos: boolean, atual = ''): void => {
+    if (Array.isArray(o)) { for (const x of o) anda(x, todos, atual); return; }
     if (!o || typeof o !== 'object') return;
-    const deTodos = todos || o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador';
+    if (o.op === 'repetirCada' && (o.cada === 'cadaJogador' || o.cada === 'cadaOponente')) atual = o.cada;
+    else if (o.ev && (o.deQuem === 'oponente' || o.deQuem === 'cadaOponente' || o.jog === 'oponente' || o.jog === 'cadaOponente')) atual = 'cadaOponente';
+    else if (o.ev && (o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador')) atual = 'cadaJogador';
+    const deTodos = todos || o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador' || atual === 'cadaJogador';
+    const quemAtual = o.quem === 'cadaAtual' || o.quem === 'doEvento' ? atual : '';
     if (o.op === 'incitar') res.goad = true;
     if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) res.goad = true;   // Ghoulish Impetus incita a encantada
     if (o.op === 'ganharControle') { if (o.quem && o.quem !== 'voce') doa = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
     if (o.dado !== undefined || (o.aleatorio && o.op && o.op !== 'cavar')) res.aleatorio = true;   // cavar ao acaso = só a ordem no fundo
-    if (o.ev === 'compra' && (o.jog === 'oponente' || o.jog === 'cadaOponente')) res.puneCompra = true;
+    // pune a mão: compra/descarte do oponente (Smothering Tithe, Megrim) ou de qualquer jogador com dano/perda de vida (Phyrexian Tyranny)
+    if ((o.ev === 'compra' || o.ev === 'descarta') && (o.jog === 'oponente' || o.jog === 'cadaOponente' || (o.jog === 'cadaJogador' && JSON.stringify(o.fx || []).match(/"op":"(dano|perderVida)","quem":"doEvento"/)))) res.puneCompra = true;
     const quemOponente = o.quem === 'oponente' || o.quem === 'cadaOponente' || o.quem === 'alvoJogador' || (o.quem && typeof o.quem === 'object' && 'alvo' in o.quem);
-    if (o.op && SIMETRICO_BOM.has(o.op) && quemOponente) res.daOponente = true;
-    if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (deTodos && o.quem === 'doEvento'))) simet.add(o.op);
+    if (o.op && SIMETRICO_BOM.has(o.op) && (quemOponente || quemAtual === 'cadaOponente')) res.daOponente = true;
+    if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (deTodos && (o.quem === 'doEvento' || o.quem === 'cadaAtual')))) simet.add(o.op);
+    if (o.op === 'comprar' && (o.quem === 'cadaJogador' || quemOponente || quemAtual)) res.opCompra = true;
+    if ((o.op === 'descartar' && o.qtd === 'maoInteira') || (o.op === 'mover' && o.em && o.em.todos && o.em.todos.zona === 'mao' && o.para !== 'campo')) tiraMao = true;
     if (o.modo && TRAVAS.has(o.modo)) {
       const quem = alvoTrava(o);
       if (quem === 'oponentes' || quem === 'todos') {
@@ -94,9 +107,10 @@ function marcasDe(c: CartaB): Marcas {
         for (const filtro of [o.afeta, o.causa, o.f]) if (filtro && typeof filtro === 'object') for (const tipo of filtro.tipo || []) tipos.add(tipo);   // em que tipo pega (Null Rod: Artifact)
       }
     }
-    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos);
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos, atual);
   };
   anda(c, false);
+  res.roda = res.opCompra && tiraMao;
   res.controle = doa ? (toma ? 'troca' : 'doa') : toma;
   res.simetrico = [...simet]; res.trava.modos = [...modos]; res.trava.tipos = [...tipos];
   return res;
