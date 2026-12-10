@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.281.0 — 10/12/2026 · tribo dupla, cemitério × encantamento, lote 90
+- BONESINGER (T67): tribo dupla e metamorfo pelo banco (Rin and Seri: Cat + Dog); hino e dano por criatura que entra lidos do banco no plano "ir largo".
+- WARLOCK: planos cemitério e encantamento pesam pelo banco; carta que olha o cemitério não conta como "paga por encantamento seu".
+- SPIRITSEER (lote 90): terras de esgotamento (Peat Bog, Hickory Woodlot, Saprazzan Skerry, Sandstone Needle, Remote Farm); {X}{X} que valia 1 mana corrigido em 12 cartas; mana com escolha aceita sacrificar depois.
+- Banco de 30 (run 48632213003 × main 48632218871): média +1,50 × +0,88, melhoram 10, pioram 1 (Go-Shintai −1); Anikthea −0,5 → +4,0, Kaalia +5 → +8,5, Urza −3,5 → −1,0, Rin −5,5 → −3,0. Bateria = base; gabarito 67/76/78.
+
 ## v0.280.0 — 10/12/2026 · lotes 87–89 do banco de cartas
 - SPIRITSEER (lotes 87–89): 8 equipamentos de Job select (Dragoon's Lance, White Mage's Staff, Ninja's Blades, Paladin's Arms, Thief's Knife, Warrior's Sword, Red Mage's Rapier, Summoner's Grimoire), Stonespeaker Crystal, Door to Nothingness, Gideon Blackblade, Doors of Durin, Season of Gathering, Eclipsed Realms, Reaper's Scythe, Blue Mage's Cane, Vivien Monsters' Advocate, Sewer-veillance Cam, Blackbloom Rogue. Motor: escolher tipo na resolução, tipo de criatura ao entrar com lista, contagem de oponentes no cemitério.
 - Banco de 30 (run 48617237180 × v0.277 48604467004): média +0,31 × +0,21, ninguém cai mais de 3 (Hakbal +2,5 → +7,0). Bateria = base; gabarito 67/76/78.
