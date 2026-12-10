@@ -141,7 +141,8 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
         // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
         // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).
-        if (e.pilha.length && !responde) return passar;
+        // Felipe 10/12 (reporte Vuoj8uJy): com J.espera nem a sua própria mágica resolve sozinha; o botão vira "Deixar resolver"
+        if (e.pilha.length && !responde && !J.espera) return passar;
         const ops: any[] = [];
         // gerar mana a qualquer momento em que você tem prioridade (CR 605.3a), mesmo sem nada para pagar: vira o
         // terreno/artefato e a mana fica na reserva até o fim da etapa (106.4)
@@ -171,7 +172,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         });
         const mana = M.somaMana(J.reserva) + M.fontesDeMana(e, s.daVez).length;
         // ativo = turno de quem decide (a tela não corre o relógio de 5 s na fase principal dele)
-        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
+        const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, pilha: e.pilha.length, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
         if (r === -1) return passar;
         const x = ops.find(o => o.v === r);
         return x ? x.k : passar;
