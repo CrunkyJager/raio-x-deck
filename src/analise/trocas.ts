@@ -255,8 +255,11 @@ export function montarTrocas(analise: Analise) {
   // faltando 5 ou mais terrenos abaixo do mínimo da faixa, terreno vem antes da triangulação: senão ela gasta os cortes
   // e não sobra carta para dar lugar a terreno (The Ur-Dragon: 36 terrenos para 41–44, nenhuma troca de terreno)
   const terrenoPrimeiro = faltaMuitoTerreno(montagem);
+  const antes = montagem.trocas.length;
   if (terrenoPrimeiro) trocasDeTerrenos(montagem);
-  trocasDaTriangulacao(montagem);
+  // o terreno que veio antes usa vagas da triangulação: o total de trocas fica o mesmo e ela não desce mais fundo na lista
+  // (Voja: com 10 vagas cheias depois dos 2 terrenos, saía Swords to Plowshares)
+  trocasDaTriangulacao(montagem, montagem.trocas.length - antes);
   trocasDeCores(montagem);
   if (!terrenoPrimeiro) trocasDeTerrenos(montagem);
   return montagem.trocas;
@@ -474,7 +477,7 @@ function mesmaFuncaoMaisBarata(m: Montagem, c: Carta): Substituta | null {
 }
 
 /** 1b) triangulação (20/11/2026): falta × sobra, pela efetividade de cada carta em cada função; o par de maior ganho vira troca */
-function trocasDaTriangulacao(m: Montagem) {
+function trocasDaTriangulacao(m: Montagem, jaUsadas = 0) {
   const analise = m.analise, conta = m.conta;
   const terraQueSai = () => {
     if (!m.faixaTerra || conta.lands <= m.faixaTerra.lo) return null;
@@ -486,7 +489,7 @@ function trocasDaTriangulacao(m: Montagem) {
   // T60: a triangulação respeita a mesma regra de "não sai" das outras trocas (tutor, combo, game changer dentro do limite, função no mínimo)
   const fica = new Set(m.cortes.filter(x => x.s <= -20).map(x => x.c.name));
   const aceita = (b: Dic) => { const t = textoTri(analise, b); return m.aceitar({ goal: t.goal, out: b.sai.name, inn: b.entra.name, whyOut: t.whyOut, whyIn: t.whyIn, alts: b.alts, altsOut: b.altsOut, ganho: b.g }); };
-  const pares = triangula(analise, { max: 10, usedOut: m.saem, usedIn: m.entram, LOCK: m.travadas, fica, cabe: (entra: Carta, sai: Carta | null) => m.cabe(entra, sai), terraQueSai, aceita });
+  const pares = triangula(analise, { max: Math.max(0, 10 - jaUsadas), usedOut: m.saem, usedIn: m.entram, LOCK: m.travadas, fica, cabe: (entra: Carta, sai: Carta | null) => m.cabe(entra, sai), terraQueSai, aceita });
   for (const b of pares) { m.descontarSaida(b.sai); m.contarEntrada(b.entra); }
   analise._tri = pares.length;
 }
