@@ -99,6 +99,13 @@
   // Felipe 04/12: clique esquerdo na carta da mão joga/conjura direto (sem menu); o direito amplia (direito())
   // escolha com cartas: janela grande em carrossel (marca e confirma, ou clique duplo)
   let escV = $state<any>(null), escSome = $state(false), trilho = $state<HTMLElement | null>(null);
+  // escolhendo alvo: seta da fonte até o alvo marcado na janela (aparece ao clicar em "Ver a mesa")
+  const setaAlvo: Seta[] = $derived.by(() => {
+    if (!q || q.tipo !== 'escolha' || !q.x || escV == null) return [];
+    const de = q.x.fo !== undefined ? `[data-oid="${q.x.fo}"]` : q.x.fpl !== undefined ? `[data-pl="${q.x.fpl}"]` : q.x.fm !== undefined && q.x.fm >= 0 ? `.ja-mao [data-mi="${q.x.fm}"]` : null;
+    const op = de && q.ops.find((o: any) => o.v === escV && o.ao);
+    return op ? [{ de: de!, para: destino(op.ao), cor: corJ(q.x.k), tipo: 'pilha' }] : [];
+  });
   const rola = (lado: number) => (ev: MouseEvent) => { ev.stopPropagation(); trilho?.scrollBy({ left: lado * trilho.clientWidth * .8, behavior: 'smooth' }); };
   const logV = (q ? q.log : []).filter((l: any) => regMostra(l.tp)).slice(-14);
 
@@ -259,7 +266,7 @@
   {#if ban}<div class="ja-letreiro {ban.eu ? 'eu' : ''}" aria-hidden="true"><b>{ban.t}</b><small>Turno {ban.n}</small></div>{/if}
   <div class="ja-topo"><div class="ja-fases">{#each FASES as [t, r]}<span class={fase === t ? (faseMuda ? 'on muda' : 'on') : ''}>{r}</span>{/each}</div>
     <span class="ja-tb"><Reportar compacto />{#if S.salva}<button class="btn small" data-descarta onclick={(e) => { e.stopPropagation(); acao({ tipo: 'descartaSalva' }); }} title="Esta partida voltou de onde parou depois de recarregar a página. Descartar apaga a partida salva">Descartar partida salva</button>{/if}{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}<button class="btn small" aria-pressed={mudo} onclick={(e) => { e.stopPropagation(); mudo = trocarMudo(); }} title={mudo ? 'Ligar os sons da Mesa' : 'Desligar os sons da Mesa (fica salvo neste navegador)'}>{mudo ? '🔇 Sem som' : '🔊 Som'}</button>{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
-  <div class="ja-mesa" bind:this={mesaEl}><Setas mesa={mesaEl} {setas} />{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
+  <div class="ja-mesa" bind:this={mesaEl}><Setas mesa={mesaEl} setas={setaAlvo.length ? [...setas, ...setaAlvo] : setas} />{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
     <Masmorra {P} nomes={S.nomes} {eu} {q} {ev} trava={T.trava} escolhe={(v: any) => acao({ tipo: 'resp', k: v })} />
     {#if q}
       <div class="ja-meio perg"><span class="c-k">{q.da != null && q.da !== eu ? `Turno ${q.t} de ${S.nomes[q.da] || '?'} · sua prioridade` : `Sua vez · turno ${q.t}`}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
@@ -292,7 +299,7 @@
         <div class="ja-palco">{#if imEv}<img class="ja-evim lanca" src={imEv[1] || imEv[0]} alt={nomeEv} data-zoom={imEv[1]}>{/if}</div><p>{@html txtLance(ev, quemDe(ev.k), eu)}</p>{@render ctl()}</div>{/if}
     {:else}<div class="ja-meio"><p>A partida vai começar.</p></div>{/if}
   </div></div>
-  <div class="ja-mao">{#each maoIs as i, j}{@const ok = okMao.has(i) || (!!q && q.tipo === 'fundo')}{@const d = j - (maoIs.length - 1) / 2}<span class="ja-mc {maoAntes && !maoAntes.has(i) ? 'compra' : ''}" style="--r:{d * 3.2}deg;--y:{d * d * 1.6}px">{@render jc(nomeDe(eu, i), { ok, h: ok ? 'm' + i : null, cls: 'mao', lac: lacs.has(i) })}</span>{/each}</div>
+  <div class="ja-mao">{#each maoIs as i, j}{@const ok = okMao.has(i) || (!!q && q.tipo === 'fundo')}{@const d = j - (maoIs.length - 1) / 2}<span class="ja-mc {maoAntes && !maoAntes.has(i) ? 'compra' : ''}" data-mi={i} style="--r:{d * 3.2}deg;--y:{d * d * 1.6}px">{@render jc(nomeDe(eu, i), { ok, h: ok ? 'm' + i : null, cls: 'mao', lac: lacs.has(i) })}</span>{/each}</div>
   {#if comCarta && !escSome}{@const nEsc = grade.filter((G) => G.x.v === escV).length}
     <div class="ja-esc-fundo"><div class="ja-esc" role="dialog" aria-label="Escolha">
       <header><b>{PERG[q.tipo](q)}</b><button class="ja-x" onclick={(e) => { e.stopPropagation(); escSome = true; }} title="Esconde a janela para olhar a mesa (o botão 'Voltar à escolha' traz de volta)">▾ Ver a mesa</button></header>

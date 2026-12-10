@@ -5,6 +5,7 @@ Tipos: **TELA** (conserto meu) · **REGRA** (carta joga errado → EXARCH faz o 
 
 | Quando | Reporte | Tipo | O que é / o que foi feito |
 |---|---|---|---|
+| 10/12 19:45 WARLOCK | seta ao escolher alvo; registro dizia "morre" para carta sacrificada | FEITO | mesa-01: seta da fonte (campo, pilha ou mão) até cada alvo possível; o registro diz "é sacrificado" (ex.: Treasure). |
 | 10/12 15:40 Felipe | "tenho a prioridade mas não sei o que está acontecendo" | TELA | A pilha já aparece inteira no centro (b358c976). Faltava dizer o que cada item faz: agora cada mágica/habilidade da pilha diz em português o que faz e em quem ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ...") — src/mesa/resumo-efeito.ts (mesa-01). |
 | 10/12 13:00 Ivora | "descartei a mão inteira e o efeito da comandante não funcionou" | EXPLICAÇÃO | Valakut Awakening põe as cartas no fundo do grimório: não é descarte, a Ivora não ganha marcador. O resumo da pilha agora mostra o que a carta faz. |
 | 10/12 12:48 Ivora | "conjurei, as habilidades apareceram, não funcionaram e ela morreu" | EXPLICAÇÃO | Não morreu: a Phelia exilou a Ivora ao atacar e devolveu no fim do turno (e o gatilho de entrar deu o Blood de novo). Na pilha agora aparece "Exila Ivora; no fim do turno, ...". |
