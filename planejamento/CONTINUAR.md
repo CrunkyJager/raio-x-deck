@@ -1,11 +1,16 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 14h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 10/12/2026 17h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 10/12 ~17h30 — main = v0.280.0
+- **v0.277** lotes 83–86. **v0.278** Mesa (seu pedido das 16h): com prioridade, o centro mostra a pilha inteira (carta, de quem, alvos; "resolve primeiro" no topo) ou "Acabou de acontecer"; cemitério e exílio de qualquer jogador abrem com as cartas; no turno do oponente não aparece mais "Seu turno". Testado no navegador.
+- **v0.279** Giada (tribo fora da peça), Teysa dobra o pós-vida, aura de mana é ramp garantido: banco +0,81 × +0,21. **v0.280** lotes 87–89.
+- Em andamento: junta-281 = T67 Rin and Seri (tribo dupla) + cemit-enchant do WARLOCK + lote 90 (Add {X}{X} dava 1 mana em 12 cartas).
 
 ## 10/12 ~14h30 — main = v0.276.0
 - **v0.271** motor: gatilhos.ts, pilha.ts e filtros.ts saem do teto de tamanho. **v0.272** "jogador-alvo compra/cria/ganha vida" conta como do jogador (+ lote 80). **v0.273** descarte do oponente pelo deck; Academy Manufactor amplifica.
