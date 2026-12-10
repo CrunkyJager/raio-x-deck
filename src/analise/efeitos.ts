@@ -209,11 +209,12 @@ export function valorPlano(A: Analise, c: Carta) {
   const fatorDe = (k: string) => P.mistura ? (P.mistura.find((m: Mistura) => m.k === k)?.fator ?? 0) : 1;
   for (const pl of PLANOS) if (pl.pesa && ativos.has(pl.k)) {
     const f = fatorDe(pl.k); if (!f) continue;
-    pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => { peca += x * f; soma(x * f, w); } });
+    pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => { if (pl.k !== 'tribo') peca += x * f; soma(x * f, w); } });
   }
   if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
   if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
-  // peca: só o que o pesa dos planos ligados deu (a peça do plano em si, sem ramp/tutor/marcas): é o que a troca guarda
+  // peca: só o que o pesa dos planos ligados deu (a peça do plano em si, sem ramp/tutor/marcas): é o que a troca guarda.
+  // A tribo fica de fora: ser do tipo não faz da carta uma peça (na Giada todo Angel ficava guardado e a Avacyn de 8 não saía)
   return (cache[c.name] = { v, why, peca });
 }
 
