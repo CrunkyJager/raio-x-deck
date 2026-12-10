@@ -5,6 +5,9 @@ Pedidos chegam como listas de deck em ~/.cache/raiox/fila-auto/pedidos/*.txt (qu
 do Apps Script, ou à mão). Este script pega o pedido mais antigo, acha as cartas fora do banco, chama `claude -p`
 (conta do PC: Max no trabalho, Pro em casa) para escrevê-las em lotes, roda valida.py e os testes e faz commit
 num ramo `fila-auto`. Carta escrita aqui sai com rev.por = "fila-auto" (provisória até revisão).
+T70 (Felipe 10/12, "vamos ter que fazer todas as cartas"): sem pedido colado, a fila não fica parada — gera o pedido
+fundo.txt com as próximas cartas fora do banco por popularidade (edhrec_rank do Scryfall, só legais em Commander).
+Pedido colado (planilha, Firestore, à mão) sempre passa na frente do fundo.
 
 uso: python3 ferramentas/fila-auto/trabalha.py [--firestore] [--planilha] [--seco] [--teto N] [--lote N] [--repo CAMINHO] [--sem-push]
   --firestore antes, traz a main e transforma as faltas que a Mesa grava no Firestore (ferramentas/faltas.mjs) num pedido
@@ -23,6 +26,7 @@ PED, FEITOS, CONTA = (os.path.join(BASE, d) for d in ('pedidos', 'feitos', 'cont
 TRAVA = os.path.join(BASE, 'trava')
 BASICOS = {'Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Wastes'}
 SECOES = {'commander', 'deck', 'sideboard', 'maybeboard', 'companion'}
+FUNDO = 'fundo.txt'   # T70: pedido gerado pela própria fila quando não há pedido colado
 
 
 def arg(nome, padrao):
@@ -40,8 +44,7 @@ def nome_da_linha(l):
 
 
 def faltam(texto, repo):
-    sys.path.insert(0, os.path.join(repo, 'banco', 'ferramentas'))
-    import oraculo
+    oraculo = oraculo_de(repo)
     feitas = oraculo.nossas()
     vistos, fora, sem_oracle = set(), [], []
     for l in texto.splitlines():
@@ -56,6 +59,52 @@ def faltam(texto, repo):
         if c['name'] not in feitas and n not in feitas:
             fora.append(c['name'])
     return fora, len(vistos), sem_oracle
+
+
+def oraculo_de(repo):
+    sys.path.insert(0, os.path.join(repo, 'banco', 'ferramentas'))
+    import oraculo
+    return oraculo
+
+
+def populares(repo, n):
+    """T70: as n cartas mais jogadas (menor edhrec_rank) legais em Commander e ainda fora do banco"""
+    oraculo = oraculo_de(repo)
+    feitas, vistas, out = oraculo.nossas(), set(), []
+    for c in sorted((c for c in oraculo.carrega().values() if c.get('edhrec_rank')), key=lambda c: c['edhrec_rank']):
+        nome = c['name']
+        if nome in vistas:
+            continue
+        vistas.add(nome)
+        if (c.get('legalities') or {}).get('commander') != 'legal' or 'Basic' in c.get('type_line', '').split(' — ')[0]:
+            continue
+        if nome in feitas or nome.split(' // ')[0] in feitas:
+            continue
+        out.append(nome)
+        if len(out) >= n:
+            break
+    return out
+
+
+def proximo(repo, n, seco=False):
+    """pedido da vez → (arquivo, texto): o colado mais antigo; sem colado, o fundo (grava pedidos/fundo.txt, menos no
+    --seco). (None, '') se não há nada a fazer."""
+    coladas = sorted((os.path.getmtime(os.path.join(PED, f)), f) for f in os.listdir(PED) if f.endswith('.txt') and f != FUNDO)
+    if coladas:
+        arq = coladas[0][1]
+        return arq, open(os.path.join(PED, arq)).read()
+    p = os.path.join(PED, FUNDO)
+    if os.path.exists(p):   # fundo de uma volta que não terminou: segue com ele (faltam() tira o que já entrou)
+        texto = open(p).read()
+        if faltam(texto, repo)[0]:
+            return FUNDO, texto
+    nomes = populares(repo, n)
+    if not nomes:
+        return None, ''
+    texto = '\n'.join(nomes) + '\n'
+    if not seco:
+        open(p, 'w').write(texto)
+    return FUNDO, texto
 
 
 def gasto_hoje():
@@ -146,16 +195,17 @@ def main():
         busca_firestore(repo)
     if '--planilha' in sys.argv and not seco:
         busca_planilha()
-    pedidos = sorted((os.path.getmtime(os.path.join(PED, f)), f) for f in os.listdir(PED) if f.endswith('.txt'))
-    if not pedidos:
-        print('fila vazia'); return 0
     if os.path.exists(TRAVA) and time.time() - os.path.getmtime(TRAVA) < 3600:
         print('outro trabalhador rodando (trava)'); return 0
     usado, conta = gasto_hoje()
     if usado >= teto:
         print(f'teto do dia: {usado}/{teto}'); return 0
-    _, arq = pedidos[0]
-    fora, total, sem = faltam(open(os.path.join(PED, arq)).read(), repo)
+    arq, texto = proximo(repo, lote, seco)
+    if not arq:
+        print('fila vazia (e nenhuma carta legal fora do banco)'); return 0
+    if arq == FUNDO:
+        print('sem pedido colado: fundo por popularidade (edhrec_rank)')
+    fora, total, sem = faltam(texto, repo)
     print(f'{arq}: {total} cartas, {len(fora)} fora do banco' + (f', sem Oracle: {", ".join(sem)}' if sem else ''))
     fazer = fora[:teto - usado]
     if seco:
@@ -180,7 +230,8 @@ def main():
         if '--sem-push' not in sys.argv:
             roda(['git', 'push', '-q', 'origin', 'HEAD:fila-auto'], repo)
         if len(fazer) == len(fora):
-            os.replace(os.path.join(PED, arq), os.path.join(FEITOS, arq))
+            feito = f'fundo-{datetime.datetime.now():%Y%m%d-%H%M}.txt' if arq == FUNDO else arq
+            os.replace(os.path.join(PED, arq), os.path.join(FEITOS, feito))
             avisa_planilha(arq, 'feito', len(fora))
     finally:
         os.path.exists(TRAVA) and os.remove(TRAVA)

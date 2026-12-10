@@ -65,6 +65,11 @@ rc, out = roda(['node', 'ferramentas/lacunas.mjs', '--confere'])
 linhas.append(f"| lacunas (régua) | {out.strip().splitlines()[-1][:80] if out.strip() else 'falhou'} | ✔ | {'✔' if rc == 0 else '✘'} |")
 if rc: falhas.append('lacunas.mjs --confere falhou:\n' + out[-1500:])
 
+# 2d) fila automática (T70): sem pedido colado pega por popularidade; colada passa na frente (oráculo falso, ~0,1 s)
+rc, out = roda(['python3', 'ferramentas/fila-auto/testa_trabalha.py'])
+linhas.append(f"| fila automática (T70) | {'ok' if rc == 0 else 'falhou'} | fundo + colada na frente | {'✔' if rc == 0 else '✘'} |")
+if rc: falhas.append('testa_trabalha.py:\n' + out[-1500:])
+
 # 3) gabarito de planos (T05/T06): não pode cair
 gab = os.path.join(RAIZ, 'ferramentas/gabarito')
 guarda = {f: open(os.path.join(gab, f), encoding='utf-8').read() for f in ('linha-base.json', 'linha-base.md')}
