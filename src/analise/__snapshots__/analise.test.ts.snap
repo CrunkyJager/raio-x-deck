@@ -229,7 +229,7 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "trocas": [
     "Land Tax → Command Tower",
     "Austere Command → Exotic Orchard",
-    "Authority of the Consuls → Reliquary Tower",
+    "Avacyn, Angel of Hope → Reliquary Tower",
   ],
 }
 `;
@@ -462,7 +462,8 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
-    "Thrumming Hivepool → Aurelia, the Law Above",
+    "Hatchery Sliver → Aurelia, the Law Above",
+    "Constricting Sliver → Chandra, Torch of Defiance",
   ],
 }
 `;
