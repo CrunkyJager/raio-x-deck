@@ -272,7 +272,26 @@ export const PLANOS: Plano[] = [
     quer: () => ['saídas de sacrifício grátis (sacrificar sem pagar mana)', 'gatilhos de morte que drenam ou compram', 'fonte de corpos (fichas, criaturas que voltam)'],
     frase: nome => `${nome} vence sacrificando criaturas e drenando os oponentes aos poucos`,
     ataca: true,
-    pesa: ({ c, rl, o, soma }) => {   // saída grátis, gatilho de morte e fonte de corpos
+    pesa: ({ A, c, rl, o, soma }) => {   // saída grátis, gatilho de morte e fonte de corpos
+      // pelo banco próprio (a regex não via pós-vida nem a criatura que volta do cemitério); a regex é só a reserva
+      const bc = est.semBanco ? null : comandanteBanco(c.name);
+      if (bc) {
+        const atv = (bc.carta.atv || []) as any[];
+        const saidas = atv.filter(a => a.custo?.sacrificar && (a.custo.sacrificar.qtd ?? 1) === 1 && !(a.zona && a.zona !== 'campo') && (ehTipo(a.custo.sacrificar.f, 'Creature', 'Permanent') || (a.custo.sacrificar.f?.sub || []).length));
+        if (saidas.length) { const gratis = saidas.some(a => !a.custo.mana); soma(gratis ? 2 : 1, `saída de sacrifício${gratis ? ' grátis' : ''}: transforma corpo em valor na hora certa`); }
+        const deOutras = gatilhos(bc).some(g => (g.ev === 'morre' || g.ev === 'sacrificado') && !soEste(g) && !ehTipo(g.quem, 'Land') && g.quem?.ctrl !== 'oponente' && fxDe(g).length);
+        if (deOutras) { soma(2, 'gatilho de morte: cada criatura sacrificada drena ou compra'); return; }
+        // corpo que paga ao morrer (pós-vida, "when this dies"): o comandante que dobra gatilho de morte (Teysa) paga duas vezes
+        const kws = ((bc.carta.kw || []) as any[]).map(k => k.k);
+        const morreDa = /Creature/.test(c.t) && (kws.includes('posVida') || gatilhos(bc).some(g => g.ev === 'morre' && soEste(g) && fxDe(g).length));
+        const volta = /Creature/.test(c.t) && (kws.includes('persistir') || kws.includes('imortal') || atv.some(a => a.zona === 'cemiterio' && fxDe(a).some(e => e.op === 'mover' && e.em === 'este' && e.para === 'campo')));
+        if (morreDa || volta) {
+          const dobra = A.cmds.some(k => { const b = est.semBanco ? null : comandanteBanco(k.name); return !!b && estaticas(b).some(e => e.modo === 'dobraGatilho' && (e.evs || []).includes('morre')); });
+          if (morreDa) soma(dobra ? 1.5 : 1, dobra ? 'deixa valor ao morrer e o comandante dobra esse gatilho: corpo que paga duas vezes' : 'deixa valor ao morrer: corpo que se sacrifica sem perder a carta');
+          if (volta) soma(1, 'volta do cemitério: corpo para sacrificar de novo e de novo');
+        } else if (rl.has('tokens') && c.v <= 3) soma(0.5, 'fonte barata de corpos para sacrificar');
+        return;
+      }
       if (SAIDA_RX.test(o)) { const gratis = !/(^|\n)[^\n:]*\{[0-9WUBRGCX]\}[^\n:]*Sacrifice/i.test(o); soma(gratis ? 2 : 1, `saída de sacrifício${gratis ? ' grátis' : ''}: transforma corpo em valor na hora certa`); }
       if (MORTE_RX.test(o)) soma(2, 'gatilho de morte: cada criatura sacrificada drena ou compra');
       else if (rl.has('tokens') && c.v <= 3) soma(0.5, 'fonte barata de corpos para sacrificar');

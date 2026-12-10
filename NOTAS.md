@@ -60,9 +60,10 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 
 ## Peça do plano guardada (T66 Punir mão, 10/12/2026, BONESINGER, ramo `t66-punir-mao`)
 - **Problema:** no Nekusar e no Xyris o `temaSin` vem vazio e Fevered Visions/Underworld Dreams caíam em "sem função" (+50 no corte, −0,3 no efPlano); a guarda de motor só segurava vp ≥ 2, então peças com vp 1 (Fevered Visions, Peer into the Abyss, Master of the Feast) saíam por carta genérica.
-- **Conserto (pelo banco/catálogo, sem regex nova):** `valorPlano` devolve também `peca` (só o `pesa` dos planos ligados × fator, sem ramp/tutor/marcas). `medirDependencia` (analisa.ts): `peca ≥ 1` não é `noRole`/`bodyOnly`. `papeisGuardados` (trocas.ts): guarda `peca` (`VP_PECA = 1`), e a carta só sai por outra com `peca` igual ou maior.
-- **Prova:** banco de 30 run 48585028279 × main d1d0a1e0 (48575755255): média +0,45 × +0,40; Nekusar −8,5 → −4,0, Xyris −4,5 → −4,0, Voja +1; Giada +0,5 → −2,5 (−3,0, no limite), First Sliver 6,0 → 4,0. Teysa igual (a queda do 1º run era da v0.273/Waste Not, não da T66). raiox-testes: partida 0 erros, lacunas ok, gabarito 67/75/77. 4 snapshots atualizados (Nekusar, Xyris, Giada, First Sliver).
-- **Pendência:** Giada: a Avacyn agora fica (peça da tribo guardada) e sai Authority of the Consuls; ver se a queda vem daí. O Fevered Visions ainda sai no Nekusar, mas só pelo Vivi (outra peça).
+- **Conserto (pelo banco/catálogo, sem regex nova):** `valorPlano` devolve também `peca` (só o `pesa` dos planos ligados × fator, sem ramp/tutor/marcas, e **sem o plano tribo**). `medirDependencia` (analisa.ts): `peca ≥ 1` não é `noRole`/`bodyOnly`. `papeisGuardados` (trocas.ts): guarda `peca` (`VP_PECA = 1`), e a carta só sai por outra com `peca` igual ou maior.
+- **Por que a tribo fica de fora:** com ela, todo Angel da Giada valia peça 1 e ficava guardado; a Avacyn de 8 deixava de sair e a Bruna saía no lugar (Giada +0,5 → −2,5 no run 48585028279). Ser do tipo não faz da carta uma peça.
+- **Prova:** banco de 30 run 48597048924 × main d1d0a1e0 (48575755255): média **+0,66** × +0,40, nenhum deck cai; Nekusar −8,5 → −4,0, Xyris −4,5 → −4,0, Voja +1, Bumbleflower +1, Mothman +0,5. raiox-testes: partida 0 erros, lacunas ok, Vitest todo verde (o fuzz 1029 estourou 60 s com a máquina cheia e passou sozinho), carga 0,92 MB. Snapshots: Nekusar e Xyris mudam; Giada e First Sliver iguais à main.
+- **Pendência:** o Fevered Visions ainda sai no Nekusar, mas só pelo Vivi (outra peça).
 
 ## Plano principal pelo peso (T65, 09/12/2026, BONESINGER, ramo `t65-principal-peso`)
 - **Problema:** na v0.265 o principal saía da ordem fixa `FRASE` (trapaça antes de ataque, enchant antes de altwin) e as fichas novas de Winota e Knuckles derrubaram o gabarito para 65/73/77.
