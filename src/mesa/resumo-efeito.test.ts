@@ -25,3 +25,9 @@ test('permanente sem efeito: entra no campo', () => {
 test('efeito desconhecido não inventa nada', () => {
   expect(resumirEfeito([{ op: 'algoNovo' }], L())).toBeNull();
 });
+test('texto sem número quando a quantidade depende do jogo, e "no alvo"', () => {
+  expect(resumirEfeito([{ op: 'ficha', qtd: { conta: { de: 'x' } }, token: { pt: [1, 1], sub: ['Goblin'] } }], L())).toBe('cria X fichas 1/1 de Goblin');
+  expect(resumirEfeito([{ op: 'ficha', qtd: { conta: { de: 'resultado' } }, token: { pt: [1, 1], sub: ['Pest'] } }], L())).toBe('cria fichas 1/1 de Pest');
+  expect(resumirEfeito([{ op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }], L())).toBe('põe 1 marcador +1/+1 no alvo');
+  expect(resumirEfeito([{ op: 'sacrificar', quem: 'voce', f: { tipo: ['Creature'] }, qtd: 1 }], L())).toBe('Wilhelt sacrifica uma criatura');
+});

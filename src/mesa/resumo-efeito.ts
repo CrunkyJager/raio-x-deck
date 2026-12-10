@@ -35,12 +35,17 @@ function quantidade(q: any, L: LeituraEfeito): string {
   if (typeof q === 'number') return String(q);
   if (q.ate != null) return 'até ' + quantidade(q.ate, L);
   if (q === 'x' || q.x || (q.conta && q.conta.de === 'x')) return L.x != null ? String(L.x) : 'X';
-  return 'alguns';
+  return '';   // quantidade que depende do jogo (conta): a frase fica sem número ("cria fichas", "põe marcadores")
 }
 const plural = (q: string, um: string, varios: string) => q === '1' ? um : varios;
+/** "2 cartas", "1 carta", ou só "cartas" quando o número depende do jogo */
+const qtdN = (q: string, um: string, varios: string) => q ? `${q} ${plural(q, um, varios)}` : varios;
+/** "em" + artigo vira "no/na/nos/nas" ("em o alvo" → "no alvo") */
+const em = (alvo: string) => alvo.replace(/^o /, 'no ').replace(/^a /, 'na ').replace(/^os /, 'nos ').replace(/^as /, 'nas ').replace(/^todos os /, 'em todos os ').replace(/^(?!no |na |nos |nas |em )/, 'em ');
+const artigo = (nome: string) => /(a|ão|ade|agem)$/.test(nome.split(' ')[0]) ? 'uma' : 'um';
 
 function filtro(f: any, qtd = 'varios'): string {
-  if (!f) return qtd === '1' ? 'uma carta' : 'cartas';
+  if (!f) return qtd === '1' ? 'carta' : 'cartas';
   const tipos: string[] = Array.isArray(f.tipo) ? f.tipo : f.tipo ? [f.tipo] : [];
   const nomes = tipos.map(t => TIPO[t] ? TIPO[t][qtd === '1' ? 0 : 1] : null).filter(Boolean) as string[];
   const base = nomes.length ? nomes.join(' ou ') : (f.naoTerreno ? (qtd === '1' ? 'permanente que não é terreno' : 'permanentes que não são terreno') : (qtd === '1' ? 'permanente' : 'permanentes'));
@@ -72,13 +77,13 @@ function frase(x: any, L: LeituraEfeito): string | null {
     case 'anular': return 'anula ' + emQue(x.em, L);
     case 'destruir': return 'destrói ' + emQue(x.em, L);
     case 'exilar': return 'exila ' + emQue(x.em, L);
-    case 'dano': return `causa ${q} de dano a ${emQue(x.em, L)}`;
-    case 'comprar': return `${quem(x.quem, L)} compra ${q} ${plural(q, 'carta', 'cartas')}`;
-    case 'descartar': return `${quem(x.quem, L)} descarta ${q} ${plural(q, 'carta', 'cartas')}`;
-    case 'ganharVida': return `${quem(x.quem, L)} ganha ${q} de vida`;
-    case 'perderVida': return `${quem(x.quem, L)} perde ${q} de vida`;
-    case 'ficha': { const t = x.token || {}; const nome = t.nome || (t.pt ? `${t.pt[0]}/${t.pt[1]}${t.sub && t.sub.length ? ' de ' + t.sub.join(' ') : ''}` : 'ficha'); return `cria ${q} ${plural(q, 'ficha', 'fichas')} ${nome}`; }
-    case 'marcador': return `põe ${q} ${plural(q, 'marcador', 'marcadores')} ${x.tipoMarc || ''} em ${emQue(x.em, L)}`.replace(/\s+/g, ' ');
+    case 'dano': return `causa ${q || 'X'} de dano a ${emQue(x.em, L)}`.replace(/ a o /, ' ao ').replace(/ a os /, ' aos ');
+    case 'comprar': return `${quem(x.quem, L)} compra ${qtdN(q, 'carta', 'cartas')}`;
+    case 'descartar': return `${quem(x.quem, L)} descarta ${qtdN(q, 'carta', 'cartas')}`;
+    case 'ganharVida': return `${quem(x.quem, L)} ganha ${q ? q + ' de vida' : 'vida'}`;
+    case 'perderVida': return `${quem(x.quem, L)} perde ${q ? q + ' de vida' : 'vida'}`;
+    case 'ficha': { const t = x.token || {}; const nome = t.nome || (t.pt ? `${t.pt[0]}/${t.pt[1]}${t.sub && t.sub.length ? ' de ' + t.sub.join(' ') : ''}` : ''); return `cria ${qtdN(q, 'ficha', 'fichas')}${nome ? ' ' + nome : ''}`; }
+    case 'marcador': return `põe ${qtdN(q, 'marcador', 'marcadores')} ${x.tipoMarc || ''} ${em(emQue(x.em, L))}`.replace(/\s+/g, ' ');
     case 'modificar': {
       const pr = x.p != null || x.r != null ? `${x.p >= 0 ? '+' : ''}${x.p || 0}/${x.r >= 0 ? '+' : ''}${x.r || 0}` : '';
       const kws = (x.kw || []).map((k: any) => KW[k.k] || k.k);
@@ -90,10 +95,10 @@ function frase(x: any, L: LeituraEfeito): string | null {
       const para = PARA[x.para]; if (!para) return null;
       return `${x.para === 'mao' ? 'devolve' : 'manda'} ${emQue(x.em, L)} ${para}`;
     }
-    case 'buscar': return `busca ${q} ${filtro(x.f, q)} no grimório${x.para === 'campo' ? ' e põe no campo' : x.para === 'mao' ? ' e põe na mão' : ''}`;
-    case 'sacrificar': return `${quem(x.quem, L)} sacrifica ${q === '1' ? 'um(a) ' : q + ' '}${filtro(x.f, q)}`;
-    case 'moer': return `${quem(x.quem, L)} põe ${q} ${plural(q, 'carta', 'cartas')} do topo no cemitério`;
-    case 'videncia': return `vidência ${q}`;
+    case 'buscar': return `busca ${q ? q + ' ' : ''}${filtro(x.f, q || 'varios')} no grimório${x.para === 'campo' ? ' e põe no campo' : x.para === 'mao' ? ' e põe na mão' : ''}`;
+    case 'sacrificar': { const f = filtro(x.f, q || 'varios'); return `${quem(x.quem, L)} sacrifica ${q === '1' ? artigo(f) + ' ' : q ? q + ' ' : ''}${f}`; }
+    case 'moer': return `${quem(x.quem, L)} põe ${qtdN(q, 'carta', 'cartas')} do topo no cemitério`;
+    case 'videncia': return `vidência ${q || 'X'}`;
     case 'cavar': return `olha ${x.olha || q} do topo do grimório`;
     case 'desvirar': return 'desvira ' + emQue(x.em, L);
     case 'virar': return 'vira ' + emQue(x.em, L);

@@ -1,6 +1,8 @@
 <script lang="ts" module>
   // a tela é recriada a cada lance: o que já foi anunciado (letreiro do turno, fase acesa) fica aqui fora
   let banFeito = '', faseAntes = '';
+  // sons: um por tela nova (T.n), e o aviso de "sua vez" uma vez por turno
+  let somFeito = -1, vezTurno = -1;
 </script>
 
 <script lang="ts">
@@ -12,15 +14,39 @@
   import Reportar from '../Reportar.svelte';
   import Pausa from './Pausa.svelte';
   import Masmorra from './Masmorra.svelte';
+  import Setas, { type Seta } from './Setas.svelte';
+  import { CORES } from '../../mesa/masmorra-mapa';
   import { TC, entra, sai } from './cheia.svelte';
   import { contaPagamento, fmtM, somaM } from '../../mesa/pagamento';
   import { manaHTML } from '../../analise/html';
+  import { tocar, somDoLance, estaMudo, trocarMudo } from './sons';
   // a tela é recriada a cada T novo ({#key T.n} no AoVivo): ler T só no início é de propósito
   const props: { T: TelaEu } = $props();
   // svelte-ignore state_referenced_locally
   const T = props.T;
   const { Q, q, ev, eu } = T;
   const n = T.Ms.length;
+  // Felipe 10/12 17h40: som curto por evento (Web Audio, sons.ts); "sua vez" quando o turno é seu ou o oponente pôs algo na pilha
+  if (T.n !== somFeito) {
+    somFeito = T.n;
+    const som = somDoLance(ev, eu, ev ? ev.k : undefined);
+    const suaVez = !!q && ((q.tipo === 'lanca' && !q.resp && q.da === eu && vezTurno !== q.t) || q.tipo === 'bloqueio' || (q.tipo === 'lanca' && (q.pl || []).some((x: any) => x.k !== eu)));
+    if (q && q.tipo === 'lanca' && !q.resp && q.da === eu) vezTurno = q.t;
+    if (suaVez) tocar('vez'); else if (som) tocar(som);
+  }
+  let mudo = $state(estaMudo());
+  // setas (Felipe 10/12 17h45): pilha (fonte → alvo), ataque (atacante → atacado), bloqueio (bloqueador → atacante); cor de quem controla
+  let mesaEl = $state<HTMLElement | null>(null);
+  const corJ = (k: number) => CORES[((k - eu) % n + n) % n % CORES.length];
+  const destino = (a: any) => a.j !== undefined ? `[data-j="${a.j}"]` : [`[data-oid="${a.o}"]`, ...(a.k !== undefined ? [`[data-j="${a.k}"]`] : [])];
+  const setas: Seta[] = (() => {
+    const l: Seta[] = [];
+    if (q && q.pl) q.pl.forEach((x: any, j: number) => { for (const a of x.ao || []) l.push({ de: x.fo !== undefined ? `[data-oid="${x.fo}"]` : `[data-pl="${j}"]`, para: destino(a), cor: corJ(x.k), tipo: 'pilha' }); });
+    if (Q && Q.j) Q.j.forEach((p: any, k: number) => { for (const x of (p && p.perm) || []) {
+      if (x.ao) l.push({ de: `[data-oid="${x.id}"]`, para: x.ao.j !== undefined ? `[data-j="${x.ao.j}"]` : `[data-oid="${x.ao.o}"]`, cor: corJ(k), tipo: 'ataque' });
+      if (x.bq !== undefined) l.push({ de: `[data-oid="${x.id}"]`, para: `[data-oid="${x.bq}"]`, cor: corJ(k), tipo: 'bloqueio' });
+    } });
+    return l; })();
   const PERG: Record<string, (q: any) => string> = {
     mulligan: (q) => `Fica com esta mão?${q.nm ? ` (${q.nm}º mulligan)` : ''}`,
     fundo: (q) => `Clique na carta que vai para o fundo do grimório (falta${q.falta > 1 ? 'm' : ''} ${q.falta}).`,
@@ -65,7 +91,9 @@
   // letreiro atravessando a mesa uma vez por turno (no lance "turno" ou na sua 1ª decisão do turno)
   const ban = (() => { const k = ev && ev.tp === 'turno' ? ev.k : q && Q && Q.k === eu ? (q.da ?? eu) : -1;   // Felipe 10/12: no turno do oponente não é "Seu turno" if (k < 0 || !Q || !Q.t || (q && (q.tipo === 'mulligan' || q.tipo === 'fundo'))) return null;
     const chave = Q.t + ':' + k; if (chave === banFeito) return null; banFeito = chave;
-    return { t: k === eu ? 'Seu turno' : `Vez de ${S.nomes[k] || '?'}`, n: Q.t, eu: k === eu }; })();
+    const nome = S.nomes[k] || (T.cmdNome && T.cmdNome[k]) || '';   // "Vez de ?" no bloqueio (10/12): sem nome, sem letreiro
+    if (k !== eu && !nome) return null;
+    return { t: k === eu ? 'Seu turno' : `Vez de ${nome}`, n: Q.t, eu: k === eu }; })();
   // cartas que chegaram na mão desde o quadro anterior (animação de compra)
   const maoAntes = T.prev && T.prev.j[eu] ? new Set<number>(T.prev.j[eu].mao) : null;
   // Felipe 04/12: clique esquerdo na carta da mão joga/conjura direto (sem menu); o direito amplia (direito())
@@ -95,8 +123,8 @@
     const entrou = (x: any) => { if (!ant) return false; vis[x.n] = (vis[x.n] || 0) + 1; return vis[x.n] > (ant[x.n] || 0); };
     const cls = (x: any, base: string) => [base, novo.has(x.pi) ? 'novo' : '', entrou(x) ? 'entra' : ''].join(' ');
     const cri = p.perm.filter((x: any) => x.p != null || x.veic).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
-      return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq') } }; });
-    const out = p.perm.filter((x: any) => x.p == null && !x.veic).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini') } }));
+      return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq'), id: x.id } }; });
+    const out = p.perm.filter((x: any) => x.p == null && !x.veic).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini'), id: x.id } }));
     const antesT = pp ? new Map(gruposTerra(pp, M).map(x => [x.n, x.q])) : null;
     const terras = gruposTerra(p, M).map(x => ({ ...x, im: imgDe(x.n), nv: !!antesT && x.q > (antesT.get(x.n) || 0) }));
     const cima = !ehEu;   // Felipe 03/12 (Arena): você embaixo, largo; todos os oponentes em cima
@@ -194,11 +222,11 @@
 </script>
 
 <!-- carta da mesa jogável: botão próprio (data-h = o que o clique faz); botão direito ou a lupa ampliam -->
-{#snippet jc(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<button class={['jc', o.tap ? 'tap' : '', o.atk ? 'atk' : '', o.cmd ? 'cmd' : '', o.ok ? 'ok' : '', o.sel ? 'sel' : '', o.cls || ''].join(' ')} data-h={o.h != null ? String(o.h) : undefined} title="{nome}{o.ok ? ' — clique para escolher' : ''}" disabled={T.trava}>{#if im}<img src={im[0]} alt={nome} data-zoom={im[1]}>{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}{#if o.p != null}<span class="mpt">{o.p}/{o.t}</span>{/if}{#if o.q > 1}<em class="jq">×{o.q}</em>{/if}{#if o.lac}<em class="jlac" title="O motor ainda ignora parte do texto desta carta: ela pode gastar a mana sem fazer tudo">⚠</em>{/if}</button>{/snippet}
+{#snippet jc(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<button class={['jc', o.tap ? 'tap' : '', o.atk ? 'atk' : '', o.cmd ? 'cmd' : '', o.ok ? 'ok' : '', o.sel ? 'sel' : '', o.cls || ''].join(' ')} data-h={o.h != null ? String(o.h) : undefined} data-oid={o.id} title="{nome}{o.ok ? ' — clique para escolher' : ''}" disabled={T.trava}>{#if im}<img src={im[0]} alt={nome} data-zoom={im[1]}>{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}{#if o.p != null}<span class="mpt">{o.p}/{o.t}</span>{/if}{#if o.q > 1}<em class="jq">×{o.q}</em>{/if}{#if o.lac}<em class="jlac" title="O motor ainda ignora parte do texto desta carta: ela pode gastar a mana sem fazer tudo">⚠</em>{/if}</button>{/snippet}
 {#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet, dz?: string)}<span class="ja-z {cl} {dz ? 'abre' : ''}" style={st} title="{rot}: {n}{dz ? ' — clique para ver as cartas' : ''}" data-zona={dz} role={dz ? 'button' : undefined}><i class={cl === 'mao' ? 'ic-mao' : ''}>{ZI[cl] || ''}</i><b>{n}</b>{@render extra?.()}</span>{/snippet}
 
 {#snippet jaLugar(p: any, k: number)}{@const L = lugar(p, k)}
-<div class="ja-lug {lugarDe(k)} {L.cima ? 'cima' : 'baixo'} {L.fundo ? 'comfundo' : ''} {L.ehEu ? 'eu' : ''} {L.vez ? 'vez' : ''} {L.alvo ? 'alvo' : ''} {L.escolhe ? 'escolhe' : ''} {p.vivo ? '' : 'morto'}" data-alvo={L.ehEu ? undefined : k} style={L.fundo ? `--fundo:url('${L.fundo}')` : undefined}>
+<div class="ja-lug {lugarDe(k)} {L.cima ? 'cima' : 'baixo'} {L.fundo ? 'comfundo' : ''} {L.ehEu ? 'eu' : ''} {L.vez ? 'vez' : ''} {L.alvo ? 'alvo' : ''} {L.escolhe ? 'escolhe' : ''} {p.vivo ? '' : 'morto'}" data-j={k} data-alvo={L.ehEu ? undefined : k} style={L.fundo ? `--fundo:url('${L.fundo}')` : undefined}>
   <!-- Felipe 03/12 (mistura com a Arena): uma barra por jogador (selo de vida, nome, contadores redondos) e o campo largo -->
   <div class="ja-bar">
     <span class="ja-selo {L.ehEu ? 'eu' : ''} {L.d < 0 ? 'dor' : L.d > 0 ? 'cura' : ''}" title="Vida de {L.ehEu ? 'você' : S.nomes[k]}"><i>{(L.ehEu ? 'Você' : S.nomes[k] || '?').slice(0, 1).toUpperCase()}</i><b class="ja-vida">{p.vida}</b>{#if L.d}<i class="ja-flut {L.d < 0 ? 'neg' : 'pos'}">{L.d > 0 ? '+' : ''}{L.d}</i>{/if}</span>
@@ -225,13 +253,13 @@
 <section class="ja n{n} {TC.on ? 'cheia' : ''} {TC.on && TC.reg ? 'comreg' : ''}" onclick={clique} oncontextmenu={direito}>
   {#if ban}<div class="ja-letreiro {ban.eu ? 'eu' : ''}" aria-hidden="true"><b>{ban.t}</b><small>Turno {ban.n}</small></div>{/if}
   <div class="ja-topo"><div class="ja-fases">{#each FASES as [t, r]}<span class={fase === t ? (faseMuda ? 'on muda' : 'on') : ''}>{r}</span>{/each}</div>
-    <span class="ja-tb"><Reportar compacto />{#if S.salva}<button class="btn small" data-descarta onclick={(e) => { e.stopPropagation(); acao({ tipo: 'descartaSalva' }); }} title="Esta partida voltou de onde parou depois de recarregar a página. Descartar apaga a partida salva">Descartar partida salva</button>{/if}{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
-  <div class="ja-mesa">{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
+    <span class="ja-tb"><Reportar compacto />{#if S.salva}<button class="btn small" data-descarta onclick={(e) => { e.stopPropagation(); acao({ tipo: 'descartaSalva' }); }} title="Esta partida voltou de onde parou depois de recarregar a página. Descartar apaga a partida salva">Descartar partida salva</button>{/if}{#if q}<button class="btn small {TC.reg ? 'primary' : ''}" onclick={(e) => { e.stopPropagation(); TC.reg = !TC.reg; }} title="Mostrar o que aconteceu desde a sua última decisão">☰ Registro</button>{/if}<button class="btn small" aria-pressed={mudo} onclick={(e) => { e.stopPropagation(); mudo = trocarMudo(); }} title={mudo ? 'Ligar os sons da Mesa' : 'Desligar os sons da Mesa (fica salvo neste navegador)'}>{mudo ? '🔇 Sem som' : '🔊 Som'}</button>{#if TC.on}<button class="btn small" onclick={(e) => { e.stopPropagation(); sai(); }} title="Volta a mesa para dentro da página">✕ Sair da tela cheia</button>{:else}<button class="btn small" onclick={(e) => { e.stopPropagation(); entra(); }} title="A mesa ocupa a tela toda e fica parada">⛶ Tela cheia</button>{/if}</span></div>
+  <div class="ja-mesa" bind:this={mesaEl}><Setas mesa={mesaEl} {setas} />{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
     <Masmorra {P} nomes={S.nomes} {eu} {q} {ev} trava={T.trava} escolhe={(v: any) => acao({ tipo: 'resp', k: v })} />
     {#if q}
       <div class="ja-meio perg"><span class="c-k">{q.da != null && q.da !== eu ? `Turno ${q.t} de ${S.nomes[q.da] || '?'} · sua prioridade` : `Sua vez · turno ${q.t}`}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
         {#if atkIm}<img class="ja-evim" src={atkIm[1] || atkIm[0]} alt={q.x.n} data-zoom={atkIm[1]}>{/if}<p><b>{PERG[q.tipo] ? PERG[q.tipo](q) : q.tipo}</b></p>
-        {#if q.pl && q.pl.length}<div class="ja-pilha"><span class="c-k">Na pilha ({q.pl.length}) · resolve de cima para baixo</span><ol>{#each q.pl as x, j}{@const im = x.oc ? null : imgDe(x.n)}<li class={j ? '' : 'topo'}>{#if im}<img src={im[0]} alt={x.n} data-zoom={im[1]} title="Ampliar {x.n}">{/if}<span><b>{x.n}</b><small>{TIPO_PL[x.tp] || x.tp} de {quemDe(x.k)}{x.al ? ' → ' + x.al.join(', ') : ''}{j ? '' : ' · resolve primeiro'}</small>{#if x.fz}<em class="ja-fz">{x.fz[0].toUpperCase() + x.fz.slice(1)}.</em>{/if}</span></li>{/each}</ol></div>
+        {#if q.pl && q.pl.length}<div class="ja-pilha"><span class="c-k">Na pilha ({q.pl.length}) · resolve de cima para baixo</span><ol>{#each q.pl as x, j}{@const im = x.oc ? null : imgDe(x.n)}<li class={j ? '' : 'topo'} data-pl={j}>{#if im}<img src={im[0]} alt={x.n} data-zoom={im[1]} title="Ampliar {x.n}">{/if}<span><b>{x.n}</b><small>{TIPO_PL[x.tp] || x.tp} de {quemDe(x.k)}{x.al ? ' → ' + x.al.join(', ') : ''}{j ? '' : ' · resolve primeiro'}</small>{#if x.fz}<em class="ja-fz">{x.fz[0].toUpperCase() + x.fz.slice(1)}.</em>{/if}</span></li>{/each}</ol></div>
         {:else if q.tipo === 'lanca' && recentes.length}<div class="ja-pilha"><span class="c-k">Acabou de acontecer</span><ul>{#each recentes as x}<li><span class="vt {x.tp}">{TP[x.tp] || '•'}</span><span>{x.txt}</span></li>{/each}</ul></div>{/if}
         <div class="j-ops">
           {#if q.tipo === 'mulligan'}<button class="btn primary" data-b="0" disabled={T.trava}>Ficar com a mão</button><button class="btn" data-b="1" disabled={T.trava}>Mulligan</button>{/if}

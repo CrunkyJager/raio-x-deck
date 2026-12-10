@@ -46,7 +46,10 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       const oculta = o.faceBaixo && !o.hab && !s.humanos.includes(o.ctrl);   // conjurada virada para baixo (708.4): só quem controla sabe o nome
       const alvos = ((o.pil && o.pil.alvos) || []).flat().map((a: any) => a.jog !== undefined ? nomeJ(a.jog) : a.o !== undefined && e.objs[a.o] ? `${e.objs[a.o].faceBaixo ? 'virada para baixo' : e.objs[a.o].n} (${nomeJ(e.objs[a.o].ctrl)})` : null).filter(Boolean);
       const fz = oculta ? null : resumoDaPilha(o);   // o que ela faz, em português (Felipe 10/12 15:40)
-      return { n: oculta ? 'Mágica virada para baixo' : o.n, k: o.ctrl, tp: o.hab ? (o.hab.gat ? 'gatilho' : 'habilidade') : 'magica', ...(oculta ? { oc: 1 } : {}), ...(alvos.length ? { al: alvos } : {}), ...(fz ? { fz } : {}) };
+      // setas: de onde sai (a fonte no campo, se ainda estiver lá) e para onde vai (objeto ou jogador)
+      const fo = o.hab && e.objs[o.hab.fonte] && e.objs[o.hab.fonte].zona === 'campo' ? o.hab.fonte : undefined;
+      const ao = ((o.pil && o.pil.alvos) || []).flat().map((a: any) => a.jog !== undefined ? { j: a.jog } : a.o !== undefined ? { o: a.o, k: e.objs[a.o] ? e.objs[a.o].ctrl : undefined } : null).filter(Boolean);
+      return { n: oculta ? 'Mágica virada para baixo' : o.n, k: o.ctrl, tp: o.hab ? (o.hab.gat ? 'gatilho' : 'habilidade') : 'magica', ...(oculta ? { oc: 1 } : {}), ...(alvos.length ? { al: alvos } : {}), ...(fz ? { fz } : {}), ...(fo !== undefined ? { fo } : {}), ...(ao.length ? { ao } : {}) };
     }).filter(Boolean);
   }
   function resumoDaPilha(o: any): string | null {

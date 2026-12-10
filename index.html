@@ -721,7 +721,7 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .j-chk { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, .06); cursor: pointer; }
 /* T27 mesa jogável: cada jogador no seu canto (você embaixo à esquerda, vez no sentido horário), centro com a carta jogada grande, sua mão embaixo. Tamanhos fixos: nada pula quando entra carta. */
 .ja { display: grid; gap: 10px; padding: 14px; border-radius: 22px; border: 1px solid #2c4a3f; background: radial-gradient(ellipse at 50% 50%, #1f3b31, #0f1f1a 75%); color: #eef3ef; scroll-margin-top: 90px; }
-.ja-mesa { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) 270px minmax(0, 1fr); grid-template-rows: 300px 300px; grid-template-areas: "s1 c s2" "s0 c s3"; }
+.ja-mesa { position: relative; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) 270px minmax(0, 1fr); grid-template-rows: 300px 300px; grid-template-areas: "s1 c s2" "s0 c s3"; }
 .ja.n2 .ja-mesa { grid-template-columns: minmax(0, 1fr) 270px; grid-template-areas: "s1 c" "s0 c"; }
 .ja-lug.s0 { grid-area: s0; } .ja-lug.s1 { grid-area: s1; } .ja-lug.s2 { grid-area: s2; } .ja-lug.s3 { grid-area: s3; }
 .ja-centro { grid-area: c; min-height: 0; }
