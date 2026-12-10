@@ -161,3 +161,60 @@ prova('Static Orb', 'desvirada: cada jogador desvira no máximo 2 permanentes no
   andaAte(e, 'manutencao');
   igual(e.campo.filter(id => e.objs[id].n !== 'Static Orb' && !e.objs[id].virada).length, 2);
 });
+
+// ---------- lote 94: paradigma (702.192a) ----------
+const jogarSim = (p: any) => p.tipo === 'jogar' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'jogar')) : p.tipo === 'talvez' ? 0 : -1;
+// passa o turno do oponente e para na 1ª principal do próximo turno meu, aceitando a cópia do paradigma
+const proximaPrincipal = (e: any, f = jogarSim) => {
+  andaAte(e, 'final', f); andaAte(e, 'principal1', f); igual(e.turno.ativo, 1, 'turno do oponente');
+  andaAte(e, 'final', f); andaAte(e, 'principal1', f); igual(e.turno.ativo, 0, 'meu turno');
+  andaAte(e, 'inicioCombate', f);   // o gatilho do começo da principal já resolveu
+};
+const exilio = (e: any, n: string) => e.jogs[0].zonas.exilio.filter((id: number) => e.objs[id].n === n).length;
+prova('Germination Practicum', 'dois +1/+1 em cada criatura sua; paradigma: vai ao exílio e repete grátis em cada 1ª principal sua', () => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Forest'), [0, 'Grizzly Bears']], mao: [[0, 'Germination Practicum']] });
+  const b = objN(e, 0, 'Grizzly Bears'); const m = () => b.marc['+1/+1'] || 0;
+  M.avancar(e); conj(e, 'Germination Practicum'); resolveTudo(e);
+  igual([m(), exilio(e, 'Germination Practicum'), e.jogs[0].zonas.cemiterio.length], [2, 1, 0], 'resolveu e foi ao exílio');
+  let noOponente = 0;
+  andaAte(e, 'final'); andaAte(e, 'principal1', (p: any) => { if (p.tipo === 'jogar') noOponente++; return jogarSim(p); }); resolveTudo(e);
+  igual([noOponente, m()], [0, 2], 'no turno do oponente nada');
+  andaAte(e, 'final'); andaAte(e, 'principal1', jogarSim); andaAte(e, 'inicioCombate', jogarSim); igual(e.turno.ativo, 0);
+  igual(m(), 4, 'cópia grátis no meu turno'); igual(exilio(e, 'Germination Practicum'), 1, 'a carta fica, a cópia não');
+  proximaPrincipal(e); igual(m(), 6, 'e de novo no turno seguinte');
+});
+prova('Germination Practicum', 'duas com o mesmo nome no exílio: uma cópia só por turno', () => {
+  const e = cena({ campo: [...terrenos(10, 0, 'Forest'), [0, 'Grizzly Bears']], mao: [[0, 'Germination Practicum'], [0, 'Germination Practicum']] });
+  const b = objN(e, 0, 'Grizzly Bears'); const m = () => b.marc['+1/+1'] || 0;
+  M.avancar(e); conj(e, 'Germination Practicum'); resolveTudo(e); conj(e, 'Germination Practicum'); resolveTudo(e);
+  igual([m(), exilio(e, 'Germination Practicum')], [4, 2]);
+  proximaPrincipal(e); igual(m(), 6, 'só uma cópia');
+});
+prova('Germination Practicum', 'anulada: vai ao cemitério e não repete', () => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Forest'), [0, 'Grizzly Bears'], [1, 'Island'], [1, 'Island']], mao: [[0, 'Germination Practicum'], [1, 'Negate']] });
+  const b = objN(e, 0, 'Grizzly Bears');
+  M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Germination Practicum');
+  M.responder(e, k, (x: any) => x.pilha.length > 0 && x.perg && x.perg.j === 1);
+  for (let g = 0; e.perg && e.perg.j !== 1 && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  ok(e.perg && e.perg.j === 1, 'oponente com prioridade'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Negate'); resolveTudo(e);
+  igual([b.marc['+1/+1'] || 0, exilio(e, 'Germination Practicum')], [0, 0]); ok(naZona(e, 0, 'cemiterio').includes('Germination Practicum'), 'no cemitério');
+  proximaPrincipal(e); igual(b.marc['+1/+1'] || 0, 0, 'não repete');
+});
+prova('Decorum Dissertation', 'jogador alvo compra 2 e perde 2; paradigma: exílio e repete', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Swamp'), mao: [[0, 'Decorum Dissertation']] });
+  const alvo0 = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 0) : jogarSim(p);
+  M.avancar(e); conj(e, 'Decorum Dissertation'); resolveTudo(e, alvo0);
+  igual([e.jogs[0].zonas.mao.length, e.jogs[0].vida, exilio(e, 'Decorum Dissertation')], [2, 38, 1]);
+  const m0 = e.jogs[0].zonas.mao.length, v0 = e.jogs[0].vida; proximaPrincipal(e, alvo0);
+  ok(e.jogs[0].vida <= v0 - 2, 'perdeu 2 de novo'); ok(e.jogs[0].zonas.mao.length >= m0 + 2, 'comprou 2 de novo');
+});
+prova('Restoration Seminar', 'devolve permanente não-terreno do seu cemitério ao campo; paradigma: exílio', () => {
+  const e = cena({ campo: terrenos(7, 0, 'Plains'), mao: [[0, 'Restoration Seminar']] }); e.por(0, 'Sol Ring', { zona: 'cemiterio' });
+  M.avancar(e); conj(e, 'Restoration Seminar'); resolveTudo(e, alvoN(e, 'Sol Ring'));
+  ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring voltou'); igual(exilio(e, 'Restoration Seminar'), 1);
+});
+prova('Echocasting Symposium', 'jogador alvo cria ficha cópia de criatura sua; paradigma: exílio', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Island'), [0, 'Colossal Dreadmaw']], mao: [[0, 'Echocasting Symposium']] });
+  M.avancar(e); conj(e, 'Echocasting Symposium'); resolveTudo(e, ou(alvoJ(0), alvoN(e, 'Colossal Dreadmaw', 0)));
+  igual(noCampo(e, 0).filter(n => n === 'Colossal Dreadmaw').length, 2); igual(exilio(e, 'Echocasting Symposium'), 1);
+});

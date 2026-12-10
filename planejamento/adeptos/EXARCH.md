@@ -9,9 +9,14 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Lote 1/2: 78 cartas da Ivora (todas as do banco) — verdes.
 - Lotes 91/92/93 do SPIRITSEER em lotes-spiritseer.test.ts: precisa de motor-faltas-93 + conserto-provas (Chandra) na main.
 - Lote 3: masmorras.test.ts (deck da Safana) — verde na main.
+- Lote 4: voja / wilhelt / stangg.test.ts — verdes na main, 13 reprovadas (provas-falhas.md) com o WRAITHSEER.
+- Ajudantes: alvo de Aura é a pergunta 'encantar'; 'aMenosQue' (pagar/naoPagar) nos terrenos de choque; X vem em ordem decrescente;
+  mana com custo não aparece como opção: testar por podeConjurar() ou M.fontesDeMana().
 - T70 (fila por popularidade) aprovada.
 - Reprovadas: ver planejamento/provas-falhas.md.
+- Lote 94 (paradigma) aprovado; lote 5 = mesa-resto (Mesa 311/354); lotes 6–8 = krenko, lathril, edgar (exemplos). Reprovadas abertas: ver provas-falhas.md.
+- Lote 9: banco30.test.ts (mais frequentes do banco de 30: choques, fetches, check lands, Counterspell, Rift…).
+- A investigar: Rhystic Study — oponente conjura Bolt sem mana sobrando e eu não comprei (pode ser o caso, não confirmado).
 ## Próximo
-1. Esperar o WRAITHSEER: Gilded Drake (alvo ilegal) e Zedruu (X da manutenção) → provar de novo.
-2. Resto das masmorras (Ashiok, Knowledge Exploitation, Replicating Ring, Skull Raid, Withercrown, Alora, Candlekeep Sage, Dungeon Delver…).
-3. Mesa: masmorras.txt (Safana + Dungeon Delver), Voja, Wilhelt, Stangg, Ultra Magnus; depois exemplos e banco30 por frequência.
+1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
+2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
