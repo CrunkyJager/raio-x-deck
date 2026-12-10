@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdTentaAnel, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco } from './planos-banco';
@@ -193,6 +193,9 @@ export function valorPlano(A: Analise, c: Carta) {
   // o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano dele
   const anima = !est.semBanco && A.cmds.some(k => cmdAnima(k.name, c.name));
   if (anima) soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`);
+  // o comandante pede tentações do Anel (Frodo compra quando foi tentado 2+ vezes): quem tenta todo turno é motor do plano
+  const tenta = est.semBanco ? null : A.cmds.map(k => cmdTentaAnel(k.name, c.name)).find(Boolean);
+  if (tenta) soma(tenta === 'repete' ? 2 : 1, tenta === 'repete' ? `o Anel te tenta de novo a cada turno: é o que ${P.nome} pede para render` : `o Anel te tenta uma vez: ajuda ${P.nome} a chegar nas tentações que pede`);
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);

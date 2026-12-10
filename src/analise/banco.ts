@@ -460,6 +460,23 @@ function bate(c: CartaB, f: RxFiltro): boolean {
 }
 /** o comandante transforma em criatura o que não é criatura (Bello: artefato/encantamento seu de valor 4+ vira 4/4 com pressa):
  *  a carta que ele anima é peça do plano dele, mesmo que a função dela seja outra (Thran Dynamo no Bello é ramp E ameaça). */
+/** O comandante pede que o Anel te tente (conta tentacoes ou exige ser o Portador: Frodo compra com 2+ tentações) e a carta tenta:
+ *  'repete' = a cada turno ou a cada ativação (Call of the Ring), 'uma' = ao entrar, ao resolver ou num capítulo de saga. */
+export function cmdTentaAnel(cmd: string, carta: string): 'repete' | 'uma' | null {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || k === c) return null;
+  const textoK = JSON.stringify(k);
+  if (!/"o":"tentacoes"|"portadorDoAnel"/.test(textoK)) return null;
+  let tipo: 'repete' | 'uma' | null = null;
+  const tenta = (fx: unknown) => /"op":"tentarAnel"/.test(JSON.stringify(fx || []));
+  if (tenta((c as any).fx)) tipo = 'uma';
+  for (const g of (c as any).gat || []) if (tenta(g.fx)) {
+    const soUmaVez = (g.ev === 'entra' && g.quem && g.quem.este) || g.ev === 'capitulo';
+    if (!soUmaVez) return 'repete'; tipo = 'uma';
+  }
+  for (const a of (c as any).atv || []) if (tenta(a.fx)) { if (!(a.custo && a.custo.sacrificar === 'este')) return 'repete'; tipo = 'uma'; }
+  return tipo;
+}
 export function cmdAnima(cmd: string, carta: string): boolean {
   const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
   if (!k || !c || c.tipos.includes('Creature')) return false;

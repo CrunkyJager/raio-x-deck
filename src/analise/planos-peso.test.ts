@@ -54,6 +54,14 @@ describe('T30: casos do gabarito', () => {
     const P = deck(['Frodo, Adventurous Hobbit', 'Sam, Loyal Attendant'], []).plano;
     expect(P.fonte).toBe('comandante'); expect(P.ativos).toContain('vida'); expect(P.fracos).toEqual([]);
   });
+  test('Frodo pede tentações do Anel: Call of the Ring (todo turno) pesa mais que Fiery Inscription (uma vez)', () => {
+    const A = deck(['Frodo, Adventurous Hobbit', 'Sam, Loyal Attendant'], ['Call of the Ring', 'Fiery Inscription', 'Toxic Deluge']);
+    const anel = valorPlano(A, C('Call of the Ring')).v, uma = valorPlano(A, C('Fiery Inscription')).v;
+    expect(anel).toBe(2); expect(uma).toBe(1); expect(valorPlano(A, C('Toxic Deluge')).v).toBe(0);
+    // sem comandante que pede tentação, tentar o Anel não pesa no plano
+    const outro = deck('Kwain, Itinerant Meddler', ['Call of the Ring'], 'vida');
+    expect(valorPlano(outro, C('Call of the Ring')).v).toBe(0);
+  });
 });
 describe('T30 parte 2: pesa do dreno pelo banco', () => {
   test('Blood Artist (mira um jogador) e Impact Tremors pesam no dreno', () => {
