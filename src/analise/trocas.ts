@@ -531,7 +531,7 @@ const OBJETIVOS_QUE_FICAM = new Set(['Proteção', 'Contramágica', 'Cartas do t
 function terrenoNaTrocaFraca(m: Montagem) {
   const analise = m.analise, faixa = m.faixaTerra;
   // a falta conta os terrenos que a montagem já põe: a conta.lands não sobe quando um terreno entra pela triangulação ou
-  // pelo teste (Hakbal: o terreno tomou a vaga do Urza's Incubator com terrenos que já entravam)
+  // pelo teste, nem pelo de duas faces (Hakbal: o terreno tomou a vaga do Urza's Incubator com terrenos que já entravam)
   const falta = faixa ? faixa.lo - terrenosDaMontagem(m) : 0;
   if (!faixa || falta < FALTA_TERRENO_TROCA_FRACA) return;
   const quantas = Math.min(3, Math.ceil(falta));
@@ -554,9 +554,11 @@ function terrenoNaTrocaFraca(m: Montagem) {
     m.descontarCarta(fraca.entra); m.conta.lands++;
   }
 }
-/** terrenos do deck depois das trocas já aceitas (terreno que entra soma, terreno que sai tira) */
+/** terrenos do deck depois das trocas já aceitas: terreno que entra soma 1, o de duas faces (mágica // terreno) soma ½,
+ *  como na faixa (Hakbal: Deeproot Pilgrimage → Beyeen Veil // Beyeen Coast já entrava pela triangulação) */
+const pesoTerreno = (c: Carta | null | undefined) => (!c ? 0 : isLand(c) ? 1 : isMdfcLand(c) ? 0.5 : 0);
 function terrenosDaMontagem(m: Montagem) {
-  return m.faixaTerra!.have + m.trocas.reduce((n, t) => { const entra = C(t.inn), sai = C(t.out); return n + (entra && isLand(entra) ? 1 : 0) - (sai && isLand(sai) ? 1 : 0); }, 0);
+  return m.faixaTerra!.have + m.trocas.reduce((n, t) => n + pesoTerreno(C(t.inn)) - pesoTerreno(C(t.out)), 0);
 }
 /** o banco diz que a carta barateia criaturas do tipo escolhido ou de uma das tribos do deck (Urza's Incubator, Herald's Horn) */
 function ehRedutorDaTribo(c: Carta, tribos: string[]) {
