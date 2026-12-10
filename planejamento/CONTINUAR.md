@@ -7,6 +7,21 @@ Atualizado em 10/12/2026 17h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 10/12 ~18h45 — main = v0.281.0
+- **v0.281** T67 tribo dupla (Rin and Seri), cemitério × encantamento pelo banco (WARLOCK), lote 90.
+- Mesa: demonstração local da masmorra aprovada ("show"). A animação ao escolher a masmorra (cresce no meio) está bugada → fica para a fase de embelezar (animações ainda não conversadas).
+- **Decidi sem você (revisar):** warlock-terra-piso segurado (média +1,38 × +0,40, mas Wilhelt −3,5 perdia Counterspell/Negate por terreno); WARLOCK refaz sem tirar troca de proteção/plano.
+- Em andamento: junta-282 = lote 91 (+92 quando chegar).
+- **T69 "testada em jogo" (Felipe 17h20: "como me fala que funciona se não testou?"):** "motor joga 4024/4032" só quer dizer que o motor entende o texto. Novo adepto EXARCH (%17, ~/oficina/rx-exarch, ramo prova-cartas) prova cada carta com caso que joga e confere pelo texto oficial (não pelo nosso JSON). Medida nova: "testada em jogo X/Y" (hoje ~1.100/4.032). Falha vai ao SPIRITSEER consertar.
+- **Equipe reorganizada (Felipe 17h30: "distribuição estranha"):** BONESINGER e WARLOCK faziam a mesma coisa (piores decks) e a Mesa não tinha dono. Agora: BONESINGER = análise (único); WARLOCK = dono da Mesa (tela + reportes dos testers + embelezar); SPIRITSEER = cartas e regras do motor; EXARCH = prova cada carta; FARSEER = só junta/testa/publica.
+- **Embelezar liberado (Felipe 17h40):** WARLOCK, depois do terra-piso: animações suaves na Mesa (começa pelo bug da masmorra), sons por código (Web Audio, sem arquivo de terceiros, botão de mudo), setas fonte → alvo / atacante → atacado / bloqueador → atacante. Decidi sem você (revisar): som gerado por código (sem licença), volume baixo.
+- **Fluxo direto:** ~/oficina/fluxo-raiox.md (cada adepto passa ao próximo, cópia ao FARSEER).
+- **T70 todas as cartas (Felipe 17h55):** a fila automática ficava parada ('fila vazia' toda hora); agora, vazia → pega as próximas 10 mais populares fora do banco (edhrec_rank). Deck colado passa na frente. SPIRITSEER, ramo t70-fila-fundo. Lote 93: motor joga 4032/4032.
+- **WRAITHSEER (Felipe 18h):** adepto que conserta na hora o que o EXARCH reprova (%19, ~/oficina/rx-wraith, ramo conserto-provas); falha não volta mais para o SPIRITSEER. Equipe: 6 com o líder.
+- Reportes Safana (sacrifício da Oubliette: regra certa, a pergunta agora diz '1 artefato, 1 criatura, 1 terreno') e Plague Myr (já consertado em 03/12).
+- **v0.282** (rascunho): lotes 91–93 (Gilded Drake, Scrambleverse, Static Orb…: motor joga 4032/4032), conserto-provas (Oubliette).
+- **T70 (SPIRITSEER e84164bb):** fila de fundo 10 cartas/hora por popularidade. Decidi sem você (revisar): fundo só fora do horário do SAC (seg–sex 19h–7h, fim de semana todo) por causa da conta Max compartilhada; colada a qualquer hora. Pausar: touch ~/.cache/raiox/fila-auto/pausa.
+
 ## 10/12 ~17h30 — main = v0.280.0
 - **v0.277** lotes 83–86. **v0.278** Mesa (seu pedido das 16h): com prioridade, o centro mostra a pilha inteira (carta, de quem, alvos; "resolve primeiro" no topo) ou "Acabou de acontecer"; cemitério e exílio de qualquer jogador abrem com as cartas; no turno do oponente não aparece mais "Seu turno". Testado no navegador.
 - **v0.279** Giada (tribo fora da peça), Teysa dobra o pós-vida, aura de mana é ramp garantido: banco +0,81 × +0,21. **v0.280** lotes 87–89.
