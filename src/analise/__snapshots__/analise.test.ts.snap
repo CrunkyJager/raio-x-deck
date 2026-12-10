@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Smothering Tithe → Sword of Fire and Ice",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Opal Palace",
+    "Spore Frog → Sword of Fire and Ice",
+    "Riot Control → Opal Palace",
   ],
 }
 `;

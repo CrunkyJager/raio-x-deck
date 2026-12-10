@@ -197,6 +197,8 @@ export function valorPlano(A: Analise, c: Carta) {
   const anima = animaCmd(A, c);
   if (anima) { soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`); peca += 2; }   // T68: é peça do plano do comandante (Bello: Chimil saía por Enchantress's Presence)
   else if (!est.semBanco && A.cmds.some(k => cmdCopiaDoCemiterio(k.name, c.name))) { soma(1, `${P.nome} a traz do cemitério como criatura`); peca += 1; }   // T68: Anikthea
+  // T69: o comandante faz o oponente comprar a cada mágica (Ms. Bumbleflower) e a carta paga você quando o oponente compra (Smothering Tithe): é peça
+  else if (!est.semBanco && marcasBanco(c.name)?.puneCompra && A.cmds.some((k: Carta) => marcasBanco(k.name)?.opCompra)) { soma(2, `${P.nome} faz o oponente comprar, e cada carta comprada paga você`); peca += 2; }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);

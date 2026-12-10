@@ -172,6 +172,9 @@ export const PLANOS: Plano[] = [
       else if (bc ? hino > 0 || marcadorEmTodas(bc) : HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
       if (bc && gatilhos(bc).some(g => g.ev === 'entra' && !!g.quem && typeof g.quem === 'object' && !g.quem.este && ehSeu(g.quem) && ehTipo(g.quem, 'Creature') && fxDe(g).some(feriOponentes)))
         soma(1.5, 'cada criatura que entra fere os oponentes: a mesa larga vira dano');
+      // T69: os oponentes só bloqueiam com uma criatura (Mirri no Rin and Seri): a mesa larga passa quase toda
+      if (bc && gatilhos(bc).some(g => fxDe(g).some((x: any) => x.op === 'limitarBloqueio' && (x.quem === 'cadaOponente' || x.quem === 'oponentes'))))
+        soma(1.5, 'os oponentes bloqueiam com uma criatura só: a mesa larga passa');
     },
   },
   {
