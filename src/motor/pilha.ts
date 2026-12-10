@@ -10,7 +10,7 @@ import { GAT_DOBRA, GAT_REBOTE, custoModos, dividir, escolherAlvos, escolherModo
 import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj } from './pilha/opcoes';
 import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
 import { fugaDe, porFlash, porFuga, terrasNaMao } from './pilha/permissoes';
-import { pacotesEsc, restritaEsc } from './pilha/prioridade';
+import { ehExtraEsc, pacotesEsc, restritaEsc } from './pilha/prioridade';
 import './pilha/espera';
 
 const PRINCIPAL = new Set(['principal1', 'principal2']), PAUSA = { pausa: true };
@@ -224,6 +224,7 @@ const PROC = {
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);
+    for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica
     M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
     M.agiu(e, j);
   },
