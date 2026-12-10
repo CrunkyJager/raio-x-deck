@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.283.0 — 10/12/2026 · Mesa com setas e sons, provas lote 2–3, fila de fundo
+- WARLOCK (Mesa ao vivo): a pilha diz em português o que cada item faz; setas da pilha até o alvo, do atacante ao defensor e do bloqueador; sons com botão de mudo; masmorra não trava ao escolher e acende a do tabuleiro.
+- EXARCH (T69, provas 2 e 3): 15 cartas da Ivora (apóstrofo/duas faces), deck de masmorras da Safana e lotes 91–93. Testada em jogo 139/4032 (mesa 123/354).
+- WRAITHSEER: Gilded Drake resolve com alvo ilegal e é sacrificado (regra "still resolves"); Zedruu ganha e compra X = permanentes seus com oponentes. As duas provas passam.
+- T70: a fila de fundo pega as próximas cartas por popularidade e só roda fora do horário do SAC (seg–sex 19h–7h; fim de semana o dia todo).
+- Fora: warlock-terra-piso (feito sobre a main antiga: no banco de 30 ficava +0,76 × +1,50 da 282). O WARLOCK refaz como terra-piso2 sobre a 282, sem tirar carta do tema do comandante.
+- BANCO30_LINHA
+
 ## v0.282.0 — 10/12/2026 · lotes 91–93 (motor joga 4032/4032), primeiras provas
 - SPIRITSEER (lotes 91–93): Kjeldoran Outpost e afins; Add {R}{R}{R} que valia 1 mana corrigido (Rapturous Moment, Chandra Flameshaper, Jaya Ballard…); Gilded Drake, Vedalken Plotter, Bazaar Trader, Humble Defector, Zedruu, Scrambleverse, Winter Orb, Static Orb. Motor: trocar controle, desvirar no máximo N. O motor agora entende o texto de todas as 4032 cartas do banco.
 - WRAITHSEER: a Oubliette diz o que sacrificar (1 artefato, 1 criatura, 1 terreno; reporte da Safana); Chandra, Heart of Fire −9 dá a mana certa.

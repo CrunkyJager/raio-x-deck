@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 17h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 10/12 ~19h — main = v0.283.0
+- **v0.282** lotes 91–93 (motor joga 4032/4032), Oubliette/Chandra, primeiras provas.
+- **v0.283** Mesa com setas (pilha → alvo, atacante → defensor, bloqueador) e sons com mudo; pilha em português; masmorra sem travar. Provas lote 2–3 (EXARCH) e conserto Gilded Drake/Zedruu (WRAITHSEER): testada em jogo 139/4032. T70 fila de fundo.
+- Conferido no navegador: partida 1x1 até o fim com setas de pilha/ataque/bloqueio, sem erro de página.
+- **Decidi sem você (revisar):** warlock-terra-piso ficou FORA de novo (média +1,50 → +0,76; Baylen, Frodo, Nekusar, Rin and Seri e Teysa caíram mais de 3). Causa (WARLOCK): o ramo estava sobre a main antiga, sem as melhorias até a 282. Refeito como warlock-terra-piso2 sobre a 282, e o terreno não toma vaga de carta do tema (Go-Shintai perdia Trace of Abundance).
 
 ## 10/12 ~18h45 — main = v0.281.0
 - **v0.281** T67 tribo dupla (Rin and Seri), cemitério × encantamento pelo banco (WARLOCK), lote 90.
