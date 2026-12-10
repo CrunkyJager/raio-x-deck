@@ -4762,6 +4762,13 @@ caso('702.135a', "pós-vida: Indebted Spirit morre e cria 1 Espírito 1/1 voador
   igual(f.pend.filter(p => p.k === 'posVida').length, 1, 'o Urso dispara pós-vida');
 });
 
+caso('603.2d', "pós-vida é gatilho de morte: com Teysa Karlov o Ministrant of Obligation dispara 2 vezes (4 Espíritos); sem ela, 1", () => {
+  const conta = (campo: any[]) => { const e = cena({ campo }); e.pend = []; M.mover(e, objN(e, 0, 'Ministrant of Obligation').id, 'cemiterio'); return e.pend.filter(p => p.k === 'posVida').length; };
+  igual(conta([[0, 'Ministrant of Obligation']]), 1, 'sem Teysa');
+  igual(conta([[0, 'Ministrant of Obligation'], [0, 'Teysa Karlov']]), 2, 'com Teysa');
+  igual(conta([[0, 'Ministrant of Obligation'], [1, 'Teysa Karlov']]), 1, 'Teysa do oponente não dobra');
+});
+
 caso('702.30a', "eco: Mogg War Marshal dispara na 1ª manutenção de quem controla (sacrifique a menos que pague {1}{R}); na seguinte, não; sem pagar, vai para o cemitério", () => {
   const e = cena({ campo: [[0, 'Mogg War Marshal']] }); e.pend = [];
   M.evento(e, { ev: 'fase', passo: 'manutencao', ativo: 1 }); igual(e.pend.filter(p => p.k === 'eco').length, 0, 'manutenção do oponente: não');

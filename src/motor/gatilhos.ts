@@ -174,6 +174,7 @@ const GAT_PERSISTIR = { ev: 'morre', fx: [{ op: 'persistir' }] };
 const GAT_IMORTAL = { ev: 'morre', fx: [{ op: 'persistir', marc: '+1/+1' }] };   // imortal (undying, 702.93a): o mesmo retorno, com +1/+1
 const GAT_DESAPARECER = { ev: 'fase', passo: 'manutencao', fx: [{ op: 'desaparecer' }] };   // 702.63a
 const GAT_MIRIADE = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'miriade' }] };
+const GAT_MORRE = { ev: 'morre' } as Gatilho;   // só para o extras() ler o evento do pós-vida
 const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] };
 // esconderijo N (CR 702.75a): idem, um gatilho por instância (702.75b não junta)
 const KW_ENTRA = new WeakMap<object, any[]>();
@@ -351,7 +352,8 @@ M.evento = (e, ev) => {
     // imortal (702.93a): "quando morre, se não tinha marcador +1/+1, volta ao campo do dono com um +1/+1"
     if (M.temTipo(e, S, 'Creature') && !(S.marc && S.marc['+1/+1'] > 0) && e.objs[S.id]) for (const x of M.kwDe(e, S)) if (x.k === 'imortal')
       e.pend.push({ fonte: S.id, ts: S.ts, ctrl: S.ctrl, k: 'imortal', g: GAT_IMORTAL, n: S.n, face: S.face ?? null, ficha: S.ficha || null, lki: M.lkiDe(e, S), ev: { ...ev, snap: undefined, tsCem: e.objs[S.id].ts } });
-    for (const x of M.kwDe(e, S)) if (x.k === 'posVida' && Number.isInteger(x.n) && x.n > 0)
+    // é gatilho de morte (603.6c): dobraGatilho com evs ['morre'] (Teysa Karlov) dispara uma vez a mais
+    for (const x of M.kwDe(e, S)) if (x.k === 'posVida' && Number.isInteger(x.n) && x.n > 0) for (let v = 1 + extras(e, S, GAT_MORRE, ev); v > 0; v--)
       e.pend.push({ fonte: S.id, ts: S.ts, ctrl: S.ctrl, k: 'posVida', g: { ev: 'vaiCemiterio', fx: [{ op: 'ficha', quem: 'voce', qtd: x.n, token: ESPIRITO }] }, n: S.n, face: S.face ?? null, ficha: S.ficha || null, lki: M.lkiDe(e, S), ev: { ...ev, snap: undefined } });
   }
   if (ev.ev === 'zona' && ev.para === 'campo' && e.objs[ev.id]) {                      // fabricar, esconderijo
