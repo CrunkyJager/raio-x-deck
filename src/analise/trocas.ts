@@ -514,7 +514,7 @@ function trocasDeCores(m: Montagem) {
 }
 
 /** terrenos que faltam a partir dos quais as trocas de terreno passam à frente da triangulação */
-const FALTA_TERRENO_PRIMEIRO = 5;
+const FALTA_TERRENO_PRIMEIRO = 2;
 function faltaMuitoTerreno(m: Montagem) { const faixa = m.faixaTerra; return !!faixa && faixa.lo - m.conta.lands >= FALTA_TERRENO_PRIMEIRO; }
 
 /** 3b) terrenos de menos */
