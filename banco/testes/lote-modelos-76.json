@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-modelos-76",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "T33: comandantes do gabarito sem registro, fila 1-11 sem o Deadpool (10 cartas)",
+ "casos": [
+  {
+   "carta": "Knuckles the Echidna",
+   "situacao": "ataca e causa dano; manutenção com 30 artefatos",
+   "espera": "um Tesouro por combate; vence o jogo"
+  },
+  {
+   "carta": "Y'shtola, Night's Blessed",
+   "situacao": "conjura um feitiço de VM 3; fim de turno com um jogador que perdeu 4",
+   "espera": "2 de dano em cada oponente e ganha 2; compra 1"
+  },
+  {
+   "carta": "Tinybones, Bauble Burglar",
+   "situacao": "oponente descarta uma carta",
+   "espera": "exilada com um marcador stash; você pode jogá-la no seu turno"
+  },
+  {
+   "carta": "Yuriko, the Tiger's Shadow",
+   "situacao": "um Ninja causa dano de combate; topo com VM 4",
+   "espera": "a carta vai para a mão e cada oponente perde 4"
+  },
+  {
+   "carta": "The Gitrog, Ravenous Ride",
+   "situacao": "causa dano; sacrifica um 3/3",
+   "espera": "compra 3 e pode pôr até 3 terrenos da mão virados"
+  },
+  {
+   "carta": "Zenos yae Galvus",
+   "situacao": "entra com um 2/2 de cada lado",
+   "espera": "os dois 2/2 morrem (-2/-2 até o fim do turno); o Zenos fica"
+  },
+  {
+   "carta": "Nelly Borca, Impulsive Accuser",
+   "situacao": "ataca mirando uma criatura de oponente",
+   "espera": "a criatura fica incitada"
+  },
+  {
+   "carta": "Winota, Joiner of Forces",
+   "situacao": "um não-Humano ataca; Humano entre as 6 do topo",
+   "espera": "o Humano entra virado e atacando, indestrutível até o fim do turno"
+  },
+  {
+   "carta": "Phenax, God of Deception",
+   "situacao": "devoção 2; uma criatura sua 2/3",
+   "espera": "Phenax não é criatura; a criatura vira e o alvo moe 3"
+  },
+  {
+   "carta": "Orvar, the All-Form",
+   "situacao": "no campo",
+   "espera": "metamorfo: tem todos os tipos de criatura"
+  }
+ ]
+}

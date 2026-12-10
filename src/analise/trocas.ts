@@ -32,9 +32,9 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * Carta guardada só sai por outra que faça cada um desses papéis igual ou melhor (terreno genérico não faz nenhum).
  * Medido na Mesa: Cultivate→The Fire Crystal e Elemental Bond→City of Brass (Pantlaza), Solemn Simulacrum→Pashalik Mons
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
-export const EF_PAPEL = 0.4, EF_PECA = 0.4;
+const EF_PAPEL = 0.4, EF_PECA = 0.4;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
-export function papeisGuardados(A: Analise, c: Carta): Dic<number> {
+function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (!c || isLand(c)) return {};
   const cache: Dic<Dic<number>> = A._guardados || (A._guardados = {});
   if (cache[c.name]) return cache[c.name];
@@ -44,14 +44,14 @@ export function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   return (cache[c.name] = guardados);
 }
 /** sai pode dar lugar a entra? (entra null ou terreno: só se sai não guarda nada) */
-export function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
+function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
   const guardados = Object.entries(papeisGuardados(A, sai)); if (!guardados.length) return true;
   if (!entra || isLand(entra)) return false;
   const efetiva = efetividade(A, entra).v, peca = efPlano(A, entra);
   return guardados.every(([k, x]) => (k === 'plano' ? peca : efetiva[k] || 0) >= x);
 }
-export function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
-export function triangula(A: Analise, ctx: Dic) {
+function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
+function triangula(A: Analise, ctx: Dic) {
   const refs = (A.refs as Faixa[]).filter(r => r.k === 'lands' || EF_K.includes(r.k)).concat([{ k: 'plano', n: 'Plano (cartas do tema e ameaças)', lo: 30, hi: 48 }]);
   const P = perfilDeck(A), ataca = (A.plano && A.plano.atk) || P.bate >= 0.35;
   if (ataca && USA_CORPOS) refs.push(REF_CORPOS);
@@ -131,7 +131,7 @@ export function triangula(A: Analise, ctx: Dic) {
   return out;
 }
 // texto das trocas da triangulação
-export function textoTri(A: Analise, b: Dic) {
+function textoTri(A: Analise, b: Dic) {
   const refOf = (k: string): Omit<Faixa, 'k'> | undefined => k === 'plano' ? { n: 'O plano (cartas do tema e ameaças)', lo: 30, hi: 48 } : k === 'corpos' ? REF_CORPOS : A.refs.find(r => r.k === k);
   // carta que não é terreno também mexe em 'lands' (Karsten: compra/ramp ≤ 2 vale 0,28 terreno), mas o motivo do corte é a função dela
   const pior = b.det.filter(([k, d]: [string, number]) => d < 0 && !(k === 'lands' && !isLand(b.sai))).sort((x: [string, number], y: [string, number]) => x[1] - y[1])[0], melhor = b.det.filter(([, d]: [string, number]) => d > 0).sort((x: [string, number], y: [string, number]) => y[1] - x[1])[0];
@@ -156,7 +156,7 @@ export function textoTri(A: Analise, b: Dic) {
   return { goal: goal2, whyOut: whyOut.replace(/\.$/, '') + (tS ? '. ' + tS : ''), whyIn: (whyIn.trim() + (tE ? ' ' + tE + '.' : '')).trim() };
 }
 
-export function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
+function cutScore(A: Analise, c: Carta, needRoles: Set<string>) {
   if (isLand(c)) return -1e9;
   const roles = rolesOf(c); const real = [...roles].filter(k => k !== 'body');
   let s = 0;
@@ -195,7 +195,7 @@ export function whyCut(A: Analise, c: Carta) {
 // sem preço conhecido no Scryfall (nem na impressão mais barata): não pode passar por filtro de orçamento como se fosse de graça
 export const semPreco = (c: Carta) => !c.usd && !/Basic/.test(c.t || '');
 // carta pode entrar? (bracket alvo e teto por carta)
-export function addOk(A: Analise, c: Carta) {
+function addOk(A: Analise, c: Carta) {
   if (!A._tgt) return true;
   if ((c.usd || 0) > A._capCard) return false;
   if (semPreco(c) && (A._capCard < Infinity || A._capDeck < Infinity)) return false; // com orçamento, carta sem preço não entra (não é de graça)
@@ -205,11 +205,11 @@ export function addOk(A: Analise, c: Carta) {
   if (A._tgt < 3 && isTutor(c)) return false;
   return true;
 }
-export function rankAdds(A: Analise, list: Carta[]) {
+function rankAdds(A: Analise, list: Carta[]) {
   const cmdTh = A.cmdThemes;
   return list.filter((c: Carta) => addOk(A, c)).map((c: Carta) => { const th = [...themesOf(c, cmdTh)].some(t => cmdTh.has(t)); let s = (1 + (c.r || 1e5) / 1e5) * Math.exp(-2.5 * efMax(A, c)); if (th) s *= 0.45; if (c.v > Math.max(3, A.avgMV + 1)) s *= 1.6; const fit = conceptFit(A, c); if (fit) s *= ({ seguir: 0.4, preferir: 0.7, so: 0.4 })[est.conc.mode] || 1; if (A._capDeck < Infinity && c.usd > 1) s *= 1 + Math.min(3, c.usd / 10); const vp = valorPlano(A, c).v; s *= Math.exp(-0.45 * vp); if (A.edh) s *= Math.exp(-2.5 * edhNota(A.edh, c)); return { c, s, th, fit, vp }; }).filter(x => !(A.plano && A.plano.ativo && x.vp <= -1.5)).filter(x => !(est.conc.mode === 'so' && x.fit === false)).sort((a, b) => a.s - b.s);
 }
-export function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
+function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
   const inDeck = new Set(A.uniq.map((c: Carta) => c.name).concat(A.cmds.map((c: Carta) => c.name)));
   const out: any[] = [];
   for (const name of Object.keys(DB.cards)) {
@@ -221,7 +221,7 @@ export function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
   return out.sort((a, b) => a.r - b.r).slice(0, n);
 }
 // temas da ideia nas trocas: os chips/texto da ideia; sem ideia, os temas que o comandante pede (lidos do texto)
-export function temasTroca(A: Analise) { const on = new Set(concOn(A)); if (!on.size) for (const t of A.cmdThemes) if (EDH_TEMA[t]) on.add(t); if (A.tribe && (on.has('tribe') || A.plano && A.plano.tribo)) on.add('tribe'); return on; }
+function temasTroca(A: Analise) { const on = new Set(concOn(A)); if (!on.size) for (const t of A.cmdThemes) if (EDH_TEMA[t]) on.add(t); if (A.tribe && (on.has('tribe') || A.plano && A.plano.tribo)) on.add('tribe'); return on; }
 
 // ---------- montarTrocas: a lista de trocas sugeridas ----------
 // T61 parte 2: a função de 182 linhas (buildSwaps) virou a Montagem (o estado que as etapas dividem: quem já sai, quem já entra,
@@ -511,7 +511,7 @@ function trocasDeCores(m: Montagem) {
 }
 
 /** terrenos que faltam a partir dos quais as trocas de terreno passam à frente da triangulação */
-export const FALTA_TERRENO_PRIMEIRO = 5;
+const FALTA_TERRENO_PRIMEIRO = 5;
 function faltaMuitoTerreno(m: Montagem) { const faixa = m.faixaTerra; return !!faixa && faixa.lo - m.conta.lands >= FALTA_TERRENO_PRIMEIRO; }
 
 /** 3b) terrenos de menos */

@@ -449,6 +449,18 @@ export interface RxFiltro {
    * valor de mana par (0 é par; Void Winnower)
    */
   vmPar?: boolean;
+  /**
+   * suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: "goad all suspected creatures")
+   */
+  suspeita?: boolean;
+  /**
+   * virada para pagar o selar desta Montaria neste turno e ainda o mesmo objeto (702.171c; The Gitrog, Ravenous Ride: "a creature that saddled it this turn")
+   */
+  selouEste?: true;
+  /**
+   * é alvo da mágica/habilidade do evento (conjura, ativa) e ainda o mesmo objeto (Orvar: "create a token that's a copy of one of those permanents")
+   */
+  miradoPeloEvento?: true;
 }
 
 export interface RxCompara {
@@ -769,6 +781,7 @@ export interface RxFx {
     | 'amassar'
     | 'popular'
     | 'incitar'
+    | 'suspeitar'
     | 'fundir'
     | 'tomarIniciativa'
     | 'aventurar'
@@ -1584,7 +1597,7 @@ export interface RxKw {
    */
   n?: number;
   /**
-   * proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
+   * ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
    */
   de?: string;
   tipo?: string;
@@ -1869,6 +1882,7 @@ export interface RxEst {
     | 'naoPodeConjurar'
     | 'deveAtacar'
     | 'incitado'
+    | 'suspeita'
     | 'naoPodeAtacar'
     | 'naoPodeBloquear'
     | 'naoPodeSerBloqueada'
@@ -2061,7 +2075,7 @@ export interface RxEst {
    */
   corMana?: 'W' | 'U' | 'B' | 'R' | 'G';
   /**
-   * ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b)
+   * ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b); podeJogar: a mana paga como se fosse de qualquer tipo para conjurar o que a permissão deixa (Tinybones: "mana of any type can be spent to cast those spells")
    */
   qualquerCor?: boolean;
   /**
@@ -2149,6 +2163,10 @@ export interface RxSubst {
      * dano: se for menor, vira esta quantidade ("deals damage equal to Ojer Axonil's power instead")
      */
     piso?: RxQtd;
+    /**
+     * dano (jog 'voce'): o dano que seria causado a você é causado à criatura encantada por esta Aura (614.9; Pariah: "All damage that would be dealt to you is dealt to enchanted creature instead")
+     */
+    redirecionar?: 'encantada';
   };
   aMenosQue?: {
     quem?: RxJogador;
@@ -2249,7 +2267,7 @@ export interface RxFace {
 /**
  * UMA forma de contar (27/11, src/motor/contagem.ts): de = de quem/onde, o = o que se lê, junta = como junta vários. Ex.: poder deste = {de:'este', o:'poder'}; soma do poder das suas criaturas = {de:{f:{tipo:['Creature'],ctrl:'voce',zona:'campo'}}, o:'poder', junta:'soma'}; maior nº descartado por um jogador = {de:'lembradas', o:'quantos', junta:'maiorPorDono'}. Nunca criar nome novo: combinar de/o/junta.
  */
-export interface RxContagem {
+interface RxContagem {
   /**
    * este | {alvo:N} | {f:filtro} | voce | oponentes | jogadores | turno (o que aconteceu neste turno) | combate | evento (o do gatilho) | lembradas (as do efeito anterior) | sacrificadas (custo) | cada (o da vez no repetirCada) | X | resultado | escolhido | se | viradas (as viradas para pagar o custo: estação)
    */
@@ -2282,7 +2300,7 @@ export interface RxContagem {
         f: RxFiltro;
       };
   /**
-   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity)
+   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity); valorX (de evento conjura): o X escolhido para a mágica conjurada (Zaxara); tipos (de lembradas, junta diferentes): quantos tipos de carta há entre as lembradas (Kefka, Court Mage)
    */
   o?:
     | 'quantos'
@@ -2331,7 +2349,8 @@ export interface RxContagem {
     | 'cartasAoCemiterio'
     | 'vmMagias'
     | 'reserva'
-    | 'morreram';
+    | 'morreram'
+    | 'valorX';
   /**
    * só os que batem — turno/entraram (Éowyn, Shieldmaiden: outro Humano seu); turno/sacrificadas ("if you sacrificed a Food this turn": {sub:['Food']}); lembradas: só as lembradas que batem ("if you discarded a nonland card": Ledger Shredder)
    */

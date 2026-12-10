@@ -1,5 +1,5 @@
 // src/motor/substdano.ts — substituição e prevenção de dano (CR 614.1a, 615, 616.1). Saiu de efeitos.ts na T19 (02/12/2026).
-import { M, type EfTemp, type Estado, type Estatica, type Quantidade } from './nucleo';
+import { M, type EfTemp, type Estado, type Estatica, type Obj, type Quantidade } from './nucleo';
 import { qtdOk, substQuem, substSe, substsDe } from './efeitos';
 
 // dano "mais N" (Torbran) ou "mais o número de marcadores…" (Fated Firepower): número ou quantidade contada (CR 614.1a)
@@ -8,6 +8,15 @@ M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'o
 // dano (CR 615, 614.1a): dobrar (mult), metade arredondada para cima, prevenir, "todo menos N" (teto). jog = o jogador
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
 M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
+// "all damage that would be dealt to you is dealt to enchanted creature instead" (Pariah, 614.9): a fonte causa o dano à
+// criatura (com as substituições dela, o evento e o vínculo com a vida); ao jogador, nada
+function redirecionar(e: Estado, q: number, fonte: Obj | undefined, combate: boolean, o: Obj) {
+  const v = M.substDano(e, q, { fonte, combate, o }); if (!(v > 0)) return 0;
+  M.danoEm(e, o, v, fonte ? { ...M.dadoDe(e, fonte), kw: M.kwDe(e, fonte), o: fonte } : { kw: [] });
+  M.evento(e, { ev: 'dano', fonte: fonte ? fonte.id : -1, combate, q: v, o: o.id });
+  if (fonte && M.temKw(e, fonte, 'vinculoVida')) M.ganharVida(e, fonte.ctrl, v);   // 702.15b
+  return 0;
+}
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
@@ -26,6 +35,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     if (s.por && !(fonte && M.bate(e, fonte, s.por, { voce: F.ctrl, este: F.id }))) return false;
     return substSe(e, F, s);
   });
+  const rd = jog !== undefined && lista.find(r => r.s.muda.redirecionar === 'encantada' && M.anexadoA(e, r.F)?.zona === 'campo');
+  if (rd) return redirecionar(e, q, fonte, combate, M.anexadoA(e, rd.F));
   if (lista.some(r => r.s.muda.prevenir) && !M.danoNaoPrevenivel(e)) {   // Bonecrusher Giant: prevenir não vale (615.12)
     // "whenever damage that would be dealt to you is prevented" (Selfless Squire)
     if (jog !== undefined && M.evento) M.evento(e, { ev: 'danoPrevenido', jog, q, combate });

@@ -19,14 +19,7 @@ export function bancoProprio(): Record<string, Carta> {
   return (cache = db);
 }
 
-/**
- * Embrulha uma base para anotar os nomes pedidos que não estão nela. O motor engole erro de carta em alguns
- * caminhos (filtros, condições), então o teste não pode confiar só na exceção "carta fora da base".
- */
-export function anotandoFaltas<T extends object>(db: T): { db: T; faltas: Set<string> } {
-  const faltas = new Set<string>();
-  const p = new Proxy(db, {
-    get(t, k) { if (typeof k === 'string' && !(k in t)) faltas.add(k); return (t as any)[k]; },
-  });
-  return { db: p, faltas };
-}
+/** No Worker o banco chega por mensagem (cartas-worker.ts); aqui ele já está no bundle, então não faz nada. */
+export function definirBanco(_db: Record<string, Carta>): void {}
+
+export { anotandoFaltas } from './faltas-banco';

@@ -40,7 +40,7 @@ const tok = (pt: number[], cores: string, sub: string[], kw?: PalavraChave[]) =>
 const TESOURO = { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } };
 const ALVO_CRIATURA = [{ f: { tipo: ['Creature'], zona: 'campo' } }];
 const vid = (n: number) => ({ op: 'videncia', quem: 'voce', qtd: n });
-export const MASMORRAS: Record<string, { undercity?: boolean; salas: { n: string; fx: any[]; alvos?: any[]; vai: number[] }[] }> = {
+const MASMORRAS: Record<string, { undercity?: boolean; salas: { n: string; fx: any[]; alvos?: any[]; vai: number[] }[] }> = {
   'Lost Mine of Phandelver': { salas: [
     { n: 'Cave Entrance', fx: [vid(1)], vai: [1, 2] },
     { n: 'Goblin Lair', fx: [{ op: 'ficha', quem: 'voce', qtd: 1, token: tok([1, 1], 'R', ['Goblin']) }], vai: [3, 4] },

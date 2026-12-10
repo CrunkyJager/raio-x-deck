@@ -34,3 +34,6 @@ if (pagina.raioX) mount(Janelas, { target: document.body });
 // T49 passo 5: a Mesa (simulada e ao vivo) é Svelte; o estado e o Worker ficam em src/mesa/mesa.svelte.ts
 await sobe('mesa', async () => (await import('./telas/mesa/monta')).montaMesa());
 if (pagina.raioX) await sobe('montar', () => import('./montar/montar'));   // antes: if (!R) return; no começo do montar.js
+
+// T40: app instalável e sem internet (sw.js, cache por versão). Só no site publicado; no vite dev atrapalharia o recarregar
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Raio-X: service worker não subiu', err));

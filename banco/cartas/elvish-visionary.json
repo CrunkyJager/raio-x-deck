@@ -1,0 +1,1 @@
+{"v":2,"n":"Elvish Visionary","id":"c6a3a882-a127-4590-93d7-679ef4313efe","oracleHash":"a0958f48","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Creature"],"sub":["Elf","Shaman"],"pt":[1,1],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"comprar","quem":"voce","qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-09","teste":"fila-auto.json"}}

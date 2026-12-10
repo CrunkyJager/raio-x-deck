@@ -1,13 +1,13 @@
 {
- "data": "2026-12-09",
+ "data": "2026-12-10",
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
  "exato": 67,
  "principal_no_gab": 75,
  "gab_nos_prev": 77,
- "sem_palpite": 21,
- "falsos": 33,
+ "sem_palpite": 22,
+ "falsos": 32,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -92,12 +92,12 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 1,
+   "prev_principal": 30,
    "prev_todos": [
-    1,
-    10,
     30,
-    33
+    33,
+    10,
+    1
    ],
    "ativos": [
     "dreno",
@@ -105,13 +105,13 @@
     "pw",
     "voltron"
    ],
-   "exato": true,
-   "principal_no_gab": true,
+   "exato": false,
+   "principal_no_gab": false,
    "gab_nos_prev": true,
    "falsos": [
-    10,
     30,
-    33
+    33,
+    10
    ],
    "fracos": [],
    "fracos_certos": []
@@ -209,17 +209,21 @@
    "gab_sec": [
     25
    ],
-   "prev_principal": 3,
+   "prev_principal": 8,
    "prev_todos": [
+    8,
     3
    ],
    "ativos": [
-    "ataque"
+    "ataque",
+    "trapaca"
    ],
-   "exato": true,
-   "principal_no_gab": true,
+   "exato": false,
+   "principal_no_gab": false,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    8
+   ],
    "fracos": [],
    "fracos_certos": []
   },
@@ -293,19 +297,15 @@
    ],
    "prev_principal": 4,
    "prev_todos": [
-    4,
-    3
+    4
    ],
    "ativos": [
-    "ataque",
     "grande"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -629,16 +629,16 @@
    "gab_sec": [
     20
    ],
-   "prev_principal": 9,
+   "prev_principal": 20,
    "prev_todos": [
-    9,
-    20
+    20,
+    9
    ],
    "ativos": [
     "aristo",
     "reanimar"
    ],
-   "exato": true,
+   "exato": false,
    "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [],
@@ -890,17 +890,17 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 12,
+   "prev_principal": 13,
    "prev_todos": [
-    12,
-    13
+    13,
+    12
    ],
    "ativos": [
     "landfall",
     "terrcemit"
    ],
-   "exato": false,
-   "principal_no_gab": false,
+   "exato": true,
+   "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
     12
@@ -915,17 +915,17 @@
    "gab_sec": [
     21
    ],
-   "prev_principal": 12,
+   "prev_principal": 13,
    "prev_todos": [
-    12,
-    13
+    13,
+    12
    ],
    "ativos": [
     "landfall",
     "terrcemit"
    ],
-   "exato": false,
-   "principal_no_gab": false,
+   "exato": true,
+   "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
     12
@@ -1121,17 +1121,17 @@
    "gab_sec": [
     25
    ],
-   "prev_principal": 15,
+   "prev_principal": 36,
    "prev_todos": [
-    15,
-    36
+    36,
+    15
    ],
    "ativos": [
     "enchant",
     "toolbox"
    ],
-   "exato": true,
-   "principal_no_gab": true,
+   "exato": false,
+   "principal_no_gab": false,
    "gab_nos_prev": true,
    "falsos": [
     36
@@ -1316,17 +1316,17 @@
    "ci": "URG",
    "gab_principal": 19,
    "gab_sec": [],
-   "prev_principal": 19,
+   "prev_principal": 17,
    "prev_todos": [
-    19,
-    17
+    17,
+    19
    ],
    "ativos": [
     "storm",
     "fireball"
    ],
-   "exato": true,
-   "principal_no_gab": true,
+   "exato": false,
+   "principal_no_gab": false,
    "gab_nos_prev": true,
    "falsos": [
     17
@@ -1358,17 +1358,17 @@
    "ci": "UG",
    "gab_principal": 19,
    "gab_sec": [],
-   "prev_principal": 19,
+   "prev_principal": 17,
    "prev_todos": [
-    19,
-    17
+    17,
+    19
    ],
    "ativos": [
     "storm",
     "fireball"
    ],
-   "exato": true,
-   "principal_no_gab": true,
+   "exato": false,
+   "principal_no_gab": false,
    "gab_nos_prev": true,
    "falsos": [
     17
@@ -1604,10 +1604,10 @@
    "gab_sec": [
     29
    ],
-   "prev_principal": 29,
+   "prev_principal": 23,
    "prev_todos": [
-    29,
     23,
+    29,
     3
    ],
    "ativos": [
@@ -1615,7 +1615,7 @@
     "ataque",
     "controle"
    ],
-   "exato": false,
+   "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
@@ -1810,19 +1810,13 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": 3,
-   "prev_todos": [
-    3
-   ],
-   "ativos": [
-    "ataque"
-   ],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1857,17 +1851,17 @@
    "ci": "B",
    "gab_principal": 28,
    "gab_sec": [],
-   "prev_principal": 27,
+   "prev_principal": 28,
    "prev_todos": [
-    27,
-    28
+    28,
+    27
    ],
    "ativos": [
     "roubo",
     "mao"
    ],
-   "exato": false,
-   "principal_no_gab": false,
+   "exato": true,
+   "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
     27
@@ -1928,19 +1922,15 @@
    "gab_sec": [],
    "prev_principal": 29,
    "prev_todos": [
-    29,
-    3
+    29
    ],
    "ativos": [
-    "goad",
-    "ataque"
+    "goad"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -2122,17 +2112,17 @@
    "ci": "WUR",
    "gab_principal": 33,
    "gab_sec": [],
-   "prev_principal": 10,
+   "prev_principal": 33,
    "prev_todos": [
-    10,
-    33
+    33,
+    10
    ],
    "ativos": [
     "dreno",
     "pw"
    ],
-   "exato": false,
-   "principal_no_gab": false,
+   "exato": true,
+   "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
     10
@@ -2196,17 +2186,17 @@
    "ci": "UG",
    "gab_principal": 34,
    "gab_sec": [],
-   "prev_principal": 8,
+   "prev_principal": 34,
    "prev_todos": [
-    8,
-    34
+    34,
+    8
    ],
    "ativos": [
     "trapaca",
     "combo"
    ],
-   "exato": false,
-   "principal_no_gab": false,
+   "exato": true,
+   "principal_no_gab": true,
    "gab_nos_prev": true,
    "falsos": [
     8
@@ -2261,15 +2251,21 @@
    ],
    "prev_principal": 35,
    "prev_todos": [
-    35
+    35,
+    15,
+    3
    ],
    "ativos": [
+    "ataque",
+    "enchant",
     "altwin"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    15
+   ],
    "fracos": [],
    "fracos_certos": []
   },

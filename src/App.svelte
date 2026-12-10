@@ -2,6 +2,7 @@
   import ContaTopo from './conta/ContaTopo.svelte';
   import Lista from './telas/Lista.svelte';
   import Reportar from './telas/Reportar.svelte';
+  import Creditos from './telas/Creditos.svelte';
   // Casca Svelte 5 (T43 d): a parte fixa da página (cabeçalho, abas, aba Lista, as caixas onde análise, montar e mesa
   // desenham e o rodapé) sai do index.html e vem daqui, igual ao HTML de antes. main.ts monta esta casca
   // direto no <body> (antes dos <script>) e só depois sobe os módulos, que continuam desenhando dentro de #out, #montar…
@@ -43,7 +44,8 @@
   <div id="mesa" class="tout" data-s="mesa" hidden></div>
   <div id="aovivo" class="tout" data-s="aovivo" hidden></div>
   <div class="rep-rodape"><span class="note">Testando o Raio-X? Achou um erro ou tem uma ideia?</span><Reportar /></div>
-  <p class="note" style="margin-top:8px">Preços em reais: menor anúncio no <a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">MYP Cards</a> (API pública); carta sem anúncio lá usa o preço do Scryfall convertido pela cotação do dia. Dados e imagens de cartas: Scryfall. Funções e popularidade: Scryfall e EDHREC, atualizados em 15/11/2026. As faixas de referência seguem o que decks de Commander costumam usar; são ponto de partida, não lei.</p>
-  <p class="note" style="margin-top:4px">Raio-X é conteúdo de fã, gratuito e não oficial; não é aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast. Código aberto (GPL-3).</p>
+  <p class="note" style="margin-top:8px">Preços em reais: menor anúncio no <a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">MYP Cards</a> (API pública); carta sem anúncio lá usa o preço do Scryfall convertido pela cotação do dia. Dados e imagens de cartas: Scryfall. Funções e pesos das cartas: banco próprio do Raio-X, escrito a partir do texto Oracle. As faixas de referência seguem o que decks de Commander costumam usar; são ponto de partida, não lei.</p>
+  <p class="note" style="margin-top:4px">Raio-X é conteúdo de fã, gratuito e não oficial; não é aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast. Código aberto (GPL-3). <a class="fonte" href="#creditos">Créditos e licenças</a>.</p>
   <p class="note" style="margin-top:4px" id="privacidade"><b>Privacidade:</b> sem conta, nada seu sai do navegador. Com conta (Google ou e-mail), o Raio-X guarda só seu nome, e-mail e os decks que você salva, e só você os lê; "Sair" encerra e, para apagar a conta, use "Reportar problema". Nenhum dado é vendido ou repassado.</p>
+  <Creditos />
 </div>

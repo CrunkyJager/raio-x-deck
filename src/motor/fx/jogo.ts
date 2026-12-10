@@ -116,7 +116,7 @@ Object.assign(H, {
   },
   selar: {
     ok: f => f.em === undefined && f.quem === undefined,
-    fx(e, f, ctx) { const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo') return; o.selada = { ts: o.ts, t: e.turno.n }; M.log(e, o.n, 'fica selada'); },
+    fx(e, f, ctx) { const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo') return; M.selar(e, o, ctx); },   // fx/extra.ts
   },
   // CR 719.3: "To solve — [condição]" = no começo do seu passo final, se a condição vale, este Caso fica resolvido
   resolverCaso: {
@@ -164,7 +164,7 @@ Object.assign(H, {
   ninjutsu: {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const o = e.objs[ctx.este], it = e.objs[ctx.item], alvo = it && it.pil && it.pil.ninja;
-      if (!o || o.zona !== 'mao' || !alvo) return;
+      if (!o || !['mao', 'comando'].includes(o.zona) || !alvo) return;   // comando: ninjutsu de comandante (702.49d)
       const p = M.decidirEntrada(e, o.id, ctx.voce, { virada: true }, ask);
       const n = M.aplicarEntrada(e, p);
       if (n && n.zona === 'campo') M.porAtacando(e, n, alvo);

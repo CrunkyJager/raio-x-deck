@@ -7,11 +7,12 @@ import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
+import RARIDADE from './raridade-planos.json';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
 /** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
  *  letras pegavam outras palavras: "Art" de Artificer batia com "artifact" (Breya virava deck de tribo de Artificer) */
-export function triboRx(t: string) {
+function triboRx(t: string) {
   const pl = /f$/.test(t) ? t.slice(0, -1) + 'ves' : /y$/.test(t) ? t.slice(0, -1) + 'ies' : t + 'e?s';
   return new RegExp(`\\b(${t}|${pl})\\b`, 'i');
 }
@@ -77,7 +78,7 @@ export interface Plano {
   quer(nome: string, valor: boolean | string): string[];
   /** faixas de função que o plano troca (k da função → faixa) */
   faixas?: (nome: string) => Record<string, Faixa>;
-  /** frase do quadro; o primeiro plano ativo com frase (na ordem de FRASE) é o que aparece */
+  /** frase do quadro; aparece a do principal (compararPlanos) entre os planos com frase */
   frase?: (nome: string) => string;
   /** o que o plano quer, com peso: quanto cada carta vale para ele (vai para valorPlano e daí para as trocas) */
   pesa?: (ctx: ContextoPeso) => void;
@@ -733,42 +734,53 @@ export const PLANOS: Plano[] = [
   },
 ];
 
-/** ordem de preferência da frase do quadro */
+/** T65: quantas criaturas lendárias da base ligam o plano (ferramentas/planos-raridade.mjs gera a tabela). Plano sem medida
+ *  (a tribo depende do deck) conta como o mais comum. */
+const raridade = (k: string): number => (RARIDADE.conta as Dic<number>)[k] || RARIDADE.n;
+/** T65: ordem dos planos de um deck, o principal primeiro. Manda o peso na mistura (força pelo comandante × cobertura no deck);
+ *  no empate, o plano que menos comandantes ligam (o que diz mais sobre este comandante: vitória alternativa antes de
+ *  artefatos, combo antes de trapaça, aggro por último); só no empate da raridade vale a ordem de FRASE. */
+export function compararPlanos(fator: (k: string) => number) {
+  const ordem = (k: string) => { const i = FRASE.indexOf(k); return i < 0 ? FRASE.length : i; };
+  return (a: string, b: string) => fator(b) - fator(a) || raridade(a) - raridade(b) || ordem(a) - ordem(b);
+}
+
+/** planos com frase do quadro (o principal é o primeiro desta lista pela ordem de compararPlanos) e desempate final */
 export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'toolbox', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
-export const LARGO_CMD_RX = /create (X|that many|a number of)\b|tokens? you control|for each (other )?creature you control|number of creatures you control|creatures you control get \+\d/i;
-export const REDUTOR_MAGICA_RX = /(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i;
-export const COMBATE_RX = /additional combat phase|extra combat/i;
-export const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
-export const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
-export const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
-export const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
-export const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
-export const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that much)|deals? (\d+|X|that much) damage to each opponent|loses \d+ life for each|Whenever an opponent [^.]*deals? \d+ damage to (that player|them)/i;
-export const VIDA_PAGA_RX = /Whenever you gain life|Whenever you gain \d+ or more life|for each 1 life you gained|equal to the (amount of )?life you('ve)? gained/i;
-export const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifelink\b|creatures you control have lifelink|Soul Warden|you gain life equal/i;
-export const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
-export const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
-export const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
-export const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
-export const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
-export const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
-export const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|X) mana|Add an amount of/i;
-export const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
-export const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
-export const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
-export const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another target) (\w+ )?creature cards? (with [^.]* )?from (a|your|any|target player's|an opponent's) graveyard (on)?to the battlefield|put (target|a) creature card from a graveyard onto the battlefield|Enchant creature card in a graveyard|creature cards? (from|in) (their|your) graveyards?[^.]*onto the battlefield|creature cards in your graveyard\. [^.]*return the chosen cards to the battlefield|(return|put) (that card|it) (on)?to the battlefield[^.]*(experience|graveyard)|cast (a )?creature spells? from your graveyard/i;
-export const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
-export const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
-export const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
-export const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
-export const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
-export const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
-export const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles (their|his or her) hand[^.]*into (their|his or her) library)[^.]*(,|\.)? (then )?(draws|each player draws)|Each player discards (their|his or her) hand,? then draws|each player draws (seven|that many|\w+) cards|Each player draws three cards/i;
-export const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
-export const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
-export const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
-export const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
-export const PW_RX = /planeswalkers? you control|loyalty abilit|loyalty counters? on (each|target|a|another)|\bProliferate\b/i;
+const LARGO_CMD_RX = /create (X|that many|a number of)\b|tokens? you control|for each (other )?creature you control|number of creatures you control|creatures you control get \+\d/i;
+const REDUTOR_MAGICA_RX = /(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i;
+const COMBATE_RX = /additional combat phase|extra combat/i;
+const BOUNCE_RX = /return (target|up to \w+ target|each|all) [^.]*(creature|permanent|nonland)[^.]* to (its|their) owner'?s'? hands?/i;
+const EVASAO_RX = /Flying|can't be blocked|Menace|Shadow|Fear|Intimidate|Horsemanship/i;
+const TRAPACA_RX = /put (a|an|target|up to \w+) [^.]*(creature|permanent|artifact|Angel|Demon|Dragon)[^.]* cards? from your hand onto the battlefield|\bCascade\b|\bDiscover \d/i;
+const SAIDA_RX = /(^|\n)[^\n:]*Sacrifice (a|another|an?other|one or more|X) (creature|artifact or creature|creature or artifact|nonland permanent|permanent)s?[^\n:]*:/i;
+const MORTE_RX = /Whenever (a|an|another|one or more) (nontoken )?(creature|creatures|permanent)s? (you control )?(dies|die|is put into a graveyard)[^.]*\b(loses?|draw|create|deals?|gain|Treasure|\+1\/\+1)/i;
+const DRENO_RX = /each opponent loses \d+|each opponent loses (X|that much)|deals? (\d+|X|that much) damage to each opponent|loses \d+ life for each|Whenever an opponent [^.]*deals? \d+ damage to (that player|them)/i;
+const VIDA_PAGA_RX = /Whenever you gain life|Whenever you gain \d+ or more life|for each 1 life you gained|equal to the (amount of )?life you('ve)? gained/i;
+const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifelink\b|creatures you control have lifelink|Soul Warden|you gain life equal/i;
+const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
+const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
+const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
+const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
+const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
+const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
+const RITUAL_RX = /Add \{[WUBRGC]\}\{[WUBRGC]\}|Add (two|three|four|five|X) mana|Add an amount of/i;
+const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
+const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
+const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
+const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another target) (\w+ )?creature cards? (with [^.]* )?from (a|your|any|target player's|an opponent's) graveyard (on)?to the battlefield|put (target|a) creature card from a graveyard onto the battlefield|Enchant creature card in a graveyard|creature cards? (from|in) (their|your) graveyards?[^.]*onto the battlefield|creature cards in your graveyard\. [^.]*return the chosen cards to the battlefield|(return|put) (that card|it) (on)?to the battlefield[^.]*(experience|graveyard)|cast (a )?creature spells? from your graveyard/i;
+const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
+const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
+const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
+const STAX_RX = /cost \{\d\} more|can't cast more than one spell|(players|opponents) can't (cast|activate|search|draw)|don't untap during (their|its controller's|each player's|your opponents')|Nonbasic lands are|(opponents control|Creatures|Artifacts|Nonbasic lands|lands) (your opponents control )?enter( the battlefield)? tapped|untap no more than|can't untap more than|No more than (one|two) creatures? can|each player sacrifices? a (land|permanent|creature) at the beginning/i;
+const LD_RX = /(destroy|sacrifice|exile|return) (all|each|target|up to \w+ target|\w+ target) (nonbasic )?lands?\b(?! card| you control)|(destroy|sacrifices?) all (lands|permanents)|and lands\.|each player sacrifices (all|\w+) lands/i;
+const ROUBO_RX = /gain control of (target|all|each|up to|it|that)|You control enchanted (creature|permanent|artifact)|(opponent's|that player's) library[^.]*(onto the battlefield under your control|exile[^.]*You may cast)|You may cast (that card|it|them|those cards) for as long as (it|they) remains? exiled|mana of any type can be spent to cast|exchange control of|(cast|play) [^.]*(cards?|spells?) (an opponent owns|your opponents own|you don't own|exiled with)|cast [^.]*from among [^.]*(opponent|their) |spend mana as though it were mana of any (type|color) to cast (those|that|them|it)/i;
+const WHEEL_RX = /each player (discards (their|his or her) hand|shuffles (their|his or her) hand[^.]*into (their|his or her) library)[^.]*(,|\.)? (then )?(draws|each player draws)|Each player discards (their|his or her) hand,? then draws|each player draws (seven|that many|\w+) cards|Each player draws three cards/i;
+const PUNE_RX = /Whenever an opponent draws a card|Whenever (a player|an opponent|a card) (draws|discards)[^.]*(deals?|loses?) |Whenever an opponent discards|Whenever a player draws a card, [^.]*damage|opponents? (can't|loses?)[^.]*for each card in (their|his or her) hand/i;
+const FORT_RX = /can't attack you (or|unless)|creatures can't attack you|attack you[^.]*pays? \{|Prevent all combat damage that would be dealt (to you|this turn)|can't attack you or planeswalkers you control/i;
+const HUG_RX = /each player (draws (a|an additional|two)|adds|may (draw|put a land))|each player's upkeep, that player (draws|adds)|Whenever a player taps a land for mana, that player adds|target (player|opponent) draws (a card|two cards)[^.]*\. (You|You also)/i;
+const CAOS_RX = /at random|\broll (a|two|\w+) (d\d+|six-sided|dice|die)|\broll the planar die|flip (a|two|\w+) coins?|exchange control of|chaos ensues|Whenever you roll/i;
+const PW_RX = /planeswalkers? you control|loyalty abilit|loyalty counters? on (each|target|a|another)|\bProliferate\b/i;
 // combos conhecidos de 2 cartas (Commander Spellbook), por nome: dado, não frase do inglês
 export const COMBOS: [string, string][] = [
   ["Thassa's Oracle", 'Demonic Consultation'], ["Thassa's Oracle", 'Tainted Pact'], ['Laboratory Maniac', 'Demonic Consultation'], ['Jace, Wielder of Mysteries', 'Demonic Consultation'],
@@ -782,11 +794,11 @@ export const COMBOS: [string, string][] = [
   ['Ashnod\'s Altar', 'Nim Deathmantle'], ['Gravecrawler', 'Phyrexian Altar'], ['Sanguine Bond', 'Vito, Thorn of the Dusk Rose'], ['Underworld Breach', 'Lion\'s Eye Diamond'], ['Kinnan, Bonder Prodigy', 'Basalt Monolith'],
   ['Walking Ballista', 'Mikaeus, the Unhallowed'], ['Hullbreaker Horror', 'Sol Ring'], ['Witherbloom Apprentice', 'Chain of Smog'], ['Professor Onyx', 'Chain of Smog'],
 ];
-export const combosDoDeck = (nomes: string[]) => { const t = new Set(nomes); return COMBOS.filter(([a, b]) => t.has(a) && t.has(b)); };
-export const ALTWIN_RX = /\byou win the game|each opponent loses the game|target (player|opponent) loses the game|that player loses the game/i;
+const combosDoDeck = (nomes: string[]) => { const t = new Set(nomes); return COMBOS.filter(([a, b]) => t.has(a) && t.has(b)); };
+const ALTWIN_RX = /\byou win the game|each opponent loses the game|target (player|opponent) loses the game|that player loses the game/i;
 // tutor repetível: habilidade ativada (antes do ':') que busca carta que não é terreno no grimório
-export const TOOLBOX_RX = /(^|\n)[^\n:]*:[^\n]*search your library for (a|an) (creature|artifact|enchantment|card|[A-Z][a-z]+ (creature )?card)(?! [^\n.]*\bland)/i;
-export const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
+const TOOLBOX_RX = /(^|\n)[^\n:]*:[^\n]*search your library for (a|an) (creature|artifact|enchantment|card|[A-Z][a-z]+ (creature )?card)(?! [^\n.]*\bland)/i;
+const VENENO_RX = /\bInfect\b|\bToxic \d|poison counter/i;
 
 export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 
@@ -827,8 +839,3 @@ export function planosDaIdeia(txt: string, tribo?: string | null): { k: string; 
   return PLANOS.filter(p => achou.has(p.k)).map(p => achou.get(p.k)!);
 }
 
-/** acha o plano pelo nome que a pessoa escreveu (sinônimo, sem maiúscula) */
-export function planoPorNome(txt: string) {
-  const t = txt.trim().toLowerCase();
-  return PLANOS.find(p => p.k === t || p.n.toLowerCase() === t || p.sinonimos.includes(t)) || null;
-}
