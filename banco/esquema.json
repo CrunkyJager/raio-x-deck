@@ -842,6 +842,10 @@
     "miradoPeloEvento": {
      "const": true,
      "description": "é alvo da mágica/habilidade do evento (conjura, ativa) e ainda o mesmo objeto (Orvar: \"create a token that's a copy of one of those permanents\")"
+    },
+    "escolhidoPorEste": {
+     "type": "boolean",
+     "description": "é (true) ou não é (false) o objeto que esta permanente escolheu (op escolherObjeto) e ainda o mesmo objeto (Zenos yae Galvus: \"creatures other than Zenos and the chosen creature\"; \"when the chosen creature leaves\")"
     }
    }
   },
@@ -1414,6 +1418,7 @@
       "popular",
       "incitar",
       "suspeitar",
+      "escolherObjeto",
       "fundir",
       "tomarIniciativa",
       "aventurar",
@@ -2984,6 +2989,10 @@
     "porAtivada": {
      "type": "boolean",
      "description": "ev alvoDe: só quando o que mira é uma habilidade ATIVADA (\"becomes the target of an activated ability\", Professor Hojo)"
+    },
+    "porOponente": {
+     "type": "boolean",
+     "description": "ev descarta: só quando uma mágica ou habilidade que um OPONENTE controla faz você descartar (\"when a spell or ability an opponent controls causes you to discard this card\", Orvar)"
     },
     "paraZona": {
      "type": "array",

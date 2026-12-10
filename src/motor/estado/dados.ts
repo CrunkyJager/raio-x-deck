@@ -6,7 +6,7 @@ import { PERDE_OK, comPtTs, corDe, semCor, semPt, somaTemp } from './estaticas';
 export let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
   if (PARCIAL && PARCIAL.o === o) return PARCIAL.d;
-  if (o.zona !== 'campo') { const d = M.dadoBase(e, o); return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d; }
+  if (o.zona !== 'campo') { const d = M.foraDoCampo(e, o, M.dadoBase(e, o)); return o.zona === 'pilha' && o.pil && o.pil.conc ? comoAura(d) : d; }
   // T49 p4: dentro do M.lote (estado parado) a leitura de topo (sem camada em montagem) é guardada por objeto
   if (LOTE_D && !TRAVA.lendoTipo && !perdendo && !TRAVA.KW_PARC) {
     // dentro das camadas (lendoCamada) a leitura é outra (as camadas aninhadas dão NADA): cache à parte, também só no lote
