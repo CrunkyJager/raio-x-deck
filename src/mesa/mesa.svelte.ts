@@ -259,8 +259,8 @@ function addAmigo(nome: string, lista: string): string {
 }
 
 // ---------- Mesa ao vivo: registro, pausa, imagens ----------
-export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★', pensa: '❝' };
-export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo', pensa: 'A IA pensa' };
+export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★', pensa: '❝', masm: '▣' };
+export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo', pensa: 'A IA pensa', masm: 'Masmorra' };
 // T22 parte 2 (Felipe 25/11): filtro do registro por tipo (vários juntos; nenhum = todos) e pausa opcional em gatilho/efeito
 export const REG: [string, string][] = [['gatilho', '⚡ gatilho'], ['efeito', '✧ efeito'], ['camada', '▲ camada'], ['habil', '⚙ habilidade'], ['pensa', '❝ IA pensa']];
 const PARA_EM = new Set(['gatilho', 'efeito']);

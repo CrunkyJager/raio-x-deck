@@ -221,7 +221,10 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })) });
+        // Felipe 10/12: masmorra grande na tela (Masmorra.svelte): as salas/masmorras para clicar
+        const masm = p.tipo === 'sala' && p.ctx ? { k: 'sala', nome: p.ctx.nome, desde: p.ctx.desde, ops: p.ops.map((o: any, k: number) => ({ v: k, i: o.i, n: o.n })) }
+          : p.tipo === 'masmorra' ? { k: 'nova', undercity: !!(p.ctx && p.ctx.undercity), ops: p.ops.map((o: any, k: number) => ({ v: k, nome: o.nome })) } : undefined;
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })), ...(masm ? { masm } : {}) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

@@ -1,5 +1,6 @@
 // src/mesa/narrador.ts — T63 pedaço 3: o registro da Mesa ao vivo (saiu da novaSessao da arena.ts). Tira a foto do
 // estado (o quadro que a tela desenha), compara antes × depois e vira lances (log); o ouvinte liga isso ao motor.
+import { SALA_TEXTO } from './salas';
 import { M, type Ouvinte } from '../motor/index';
 import { contarRodada } from './rodada';
 
@@ -30,6 +31,8 @@ export function criarNarrador(s: Sessao) {
   const trancadas = (o: any) => { const c = M.carta(o.n); return [o.portas.e ? '' : c.n, o.portas.d ? '' : c.faces[0].n].filter(Boolean).join(' e ') + ' trancada'; };
 
   // ---------- foto do estado (o quadro que a tela desenha) ----------
+  // Felipe 10/12: cor da ficha na masmorra pela ordem de entrada (1º azul, 2º vermelho…)
+  const ordemM: number[] = [], corM = (j: number) => { if (!ordemM.includes(j)) ordemM.push(j); return ordemM.indexOf(j); };
   function foto(k: number) {
     const ps = e.jogs.map((J: any, j: number) => {
       const meus = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === j);
@@ -62,6 +65,7 @@ export function criarNarrador(s: Sessao) {
       }
       const cmdD = e.jogs.map((_: any, i: number) => Object.entries(J.danoCmd).filter(([id]) => e.objs[id] && e.objs[id].dono === i).reduce((s, [, v]: any) => s + v, 0));
       return {
+        ...(J.masm ? { ms: { n: J.masm.nome, s: J.masm.sala }, mc: corM(j) } : {}),
         vida: J.vida, vivo: !J.saiu, terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => indice(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
         cz: J.cmd.filter((id: number) => e.objs[id]).map((id: number) => ({ i: indice(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),   // id pode sumir (como no zona: acima)
@@ -194,6 +198,11 @@ export function criarNarrador(s: Sessao) {
       case 'pensa:':   // T21: o motivo da IA (ia/motivo.ts). T21 p6: com humano na mesa o motivo do oponente fica escondido (cita cartas da mão dele)
         if (humanos.length && !humanos.includes(j)) return;
         despeja(); diz(j, 'pensa', `${nomeJ(j)} (IA): ${a2}`); return;
+      case 'aventura em': despeja(); diz(j, 'masm', `${nomeJ(j)} entra ${a2 === 'Undercity' ? 'na Undercity' : 'em ' + a2}`); log[log.length - 1].m = String(a2); return;
+      case 'entra na sala': {
+        despeja(); const nm = String(p[3] || '').replace(/[()]/g, '');
+        diz(j, 'masm', `${nomeJ(j)} vai para a sala ${a2}${SALA_TEXTO[String(a2)] ? ': ' + SALA_TEXTO[String(a2)] : ''}`); Object.assign(log[log.length - 1], { m: nm, sala: 1 }); return;
+      }
       case 'transforma em': {   // 701.27 / 701.28 (converter): antes não aparecia nada e a carta parecia não virar
         despeja(); const ob = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === a0), k = ob ? ob.ctrl : e.turno.ativo;
         diz(k, 'efeito', `${a0} vira: agora é ${a2}`, nomeObj(String(a0), k)); return;
