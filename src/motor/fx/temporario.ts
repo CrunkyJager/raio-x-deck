@@ -106,7 +106,9 @@ Object.assign(H, {
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca' : ctx.voce;   // 'sempre': resto da partida / emblema (114)
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};
-      (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat: f.gat || [], n, este, ids, ...prox, fim, ts: ++e.ts });
+      const gat = (f.gat || []).map((g: Gatilho) => g.jogAlvo === undefined ? g
+        : { ...g, _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 });
+      (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat, n, este, ids, ...prox, fim, ts: ++e.ts });
     },
   },
 });

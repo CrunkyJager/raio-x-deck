@@ -353,7 +353,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
+    "Ghyrson Starn, Kelermorph → City of Brass",
     "Fevered Visions → Sunset Strikemaster",
     "Propaganda → Vivi Ornitier",
   ],
@@ -409,7 +409,7 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "trocas": [
     "Pack Leader → Marauding Raptor",
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Taurean Mauler → Kozilek's Command",
+    "Taurean Mauler → Staff of the Storyteller",
   ],
 }
 `;
@@ -607,7 +607,7 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "trocas": [
     "Monstrous Rage → Goblin Trashmaster",
     "Run Amok → Invasion of Karsus // Refraction Elemental",
-    "Mana Geyser → Kozilek's Command",
+    "Mana Geyser → Gempalm Incinerator",
   ],
 }
 `;

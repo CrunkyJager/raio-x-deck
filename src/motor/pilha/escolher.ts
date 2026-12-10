@@ -1,6 +1,6 @@
 // src/motor/pilha/escolher.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
-import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo } from './opcoes';
+import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes';
 
 // ---------- conjurar (CR 601.2) ----------
 // Ordem da CR: anunciar (move para a pilha), modos, X, alvos, custos. Aqui as escolhas vêm primeiro e a carta só
@@ -108,7 +108,7 @@ M.custoModos = custoModos;
 // cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
 export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cabe?: (c: any) => boolean) {
   const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
-  let max = es.max ?? 1;
+  let max = es.maxComChute ?? es.max ?? 1;   // maxComChute: escolher além de max obriga o chute (Inscription of Abundance)
   if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
   const modos: any[] = [];
   // "escolha um que não foi escolhido neste turno" (Monument to Endurance): memória por objeto (id+ts, 400.7) e turno
@@ -132,8 +132,8 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
   while (modos.length < Math.min(max, n)) {
     const ops: any[] = [];
     if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
-    const temCusto = !!(es.custoModos || es.escalar);
-    for (let m = 0; m < n; m++) if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m]) && (!temCusto || !cabe || cabe(custoModos(f, [...modos, m])))) ops.push({ a: 'modo', m });   // CR 700.2d
+    const temCusto = !!(es.custoModos || es.escalar || es.maxComChute), ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
+    for (let m = 0; m < n; m++) if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m]) && (!temCusto || !cabe || cabe(M.somaCusto(custoModos(f, [...modos, m]), ch(modos.length + 1))))) ops.push({ a: 'modo', m });   // CR 700.2d
     if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
     const r = ask(j, 'modo', ops, { de, modos: f.modos }); if (r.a === 'pronto') break;
     modos.push(r.m);

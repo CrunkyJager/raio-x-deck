@@ -39,7 +39,7 @@ M.podeAtivar = (e, j, o, k) => {
     let mana = M.custoAtv(e, o, a);
     const red = mana && mana.g && temReducaoMira(e, j) ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx)), a).g : 0;   // Hojo: pode mirar uma que dá o desconto
     if (red) mana = { ...mana, g: Math.max(0, mana.g - red) };
-    if (!plano(e, j, mana, 0, ex)) return false;
+    if (!plano(e, j, mana, 0, ex, { ...o, hab: { fonte: o.id } } as any)) return false;   // a habilidade paga com mana restrita 'ouHabilidade'
   }
   return true;
 };

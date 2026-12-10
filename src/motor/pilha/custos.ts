@@ -135,9 +135,9 @@ const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids,
   return null;
 };
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) => {
-  if (para && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
-  if (para && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
-  if (!para || !custo.g || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
+  if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
+  if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
+  if (!para || para.hab || !custo.g || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
   const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));

@@ -45,7 +45,7 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
 M.filtroSo = (o: Obj, so: Filtro) => {
   const k = Object.keys(so);
-  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar" (o 'para' é sempre a mágica)
+  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
   const f: any = {};
   if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; }
   if (so.sub) {
@@ -92,9 +92,9 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   for (const f of atv.fx || []) {
     if (f.op !== 'mana') return null;              // habilidade de mana com efeito extra: T17/T19
     if (f.so) {                                    // mana restrita (CR 106.6): só no plano de quem paga 'para', e se bater
-      const fs = M.filtroSo(o, f.so);
+      const fs = M.filtroSo(o, f.so);              // comSo: a ativação com escolha guarda a restrita à parte
       if (!fs) return null;
-      if (!ctx.comSo && (!ctx.para || !M.bate(e, ctx.para, fs, { voce: o.ctrl }))) continue;   // comSo: a ativação com escolha guarda a restrita à parte
+      if (!ctx.comSo && (!ctx.para || (ctx.para.hab && !f.so.ouHabilidade) || !M.bate(e, ctx.para, fs, { voce: o.ctrl }))) continue;
     }
     if (f.se && !M.condicao(e, f.se, { voce: o.ctrl, este: o.id })) continue;
     if (f.prod === 'cadaCorSuas') {                // "para cada cor entre as permanentes que você controla, adicione uma daquela cor" (Faeburrow Elder): um pacote só
@@ -153,7 +153,7 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
 // a habilidade de mana tem parte restrita (f.so)? só ela muda com o 'para' (pacotesDe); o resto é igual para toda mágica
 const temSo = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.so);
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
-  const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id : '');
+  const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id + (para.hab ? 'h' : '') : '');
   if (mk && M.memo[mk]) return M.memo[mk];
   if (mk) {                                                          // T50: no memo, a varredura do campo é uma só para todas as mágicas
     // T23: e uma só também para 'só virar' e sem 'para' (antes eram três varreduras por lista de opções)
@@ -242,7 +242,7 @@ M.gastaMarcada = (e: Estado, j: number, para: Obj | null, antes: Mana, depois: M
     else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [] }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
   }
 };
-M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter((r: ManaRestrita) => M.bate(e, para, r.f, { voce: j })) : [];
+M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter((r: ManaRestrita) => (!para.hab || r.h) && M.bate(e, para, r.f, { voce: j })) : [];
 M.reservaCom = (e: Estado, j: number, para: Obj | null) => {
   const R = { ...e.jogs[j].reserva };
   for (const r of M.restritaPara(e, j, para)) for (const c of TIPOS) R[c] += r.m[c];
