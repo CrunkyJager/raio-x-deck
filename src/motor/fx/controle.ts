@@ -1,0 +1,47 @@
+// src/motor/fx/controle.ts — op ganharControle (CR 613.1b, camada 2; M.recalcCtrl). Saiu de permanentes.ts no lote 93.
+// Sem dura = sempre (611.2a); enquantoNoCampo: sem a fonte, nada (611.2b).
+// quem: '' / 'voce' (você), 'dono', 'oponente' ("an opponent gains control of this", Wishclaw Talisman),
+//   'alvoJogador' (o jogador alvo: Bazaar Trader, Zedruu, Humble Defector).
+// trocaCom: "exchange control of A and B" (701.12b; ctx.resultado 1 se trocou, 0 se não: Gilded Drake sacrifica).
+// aleatorio: um jogador ao acaso para cada permanente (Scrambleverse).
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
+import { H, objsDe, jogsDe } from '../efeitos';
+
+const DURAS = [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'];
+const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || (!!f.em.todos && M.filtroOk(f.em.todos)));
+const umSo = (x: any) => x === 'este' || typeof (x || {}).alvo === 'number';
+const trocaOk = (f: Efeito) => f.trocaCom === undefined
+  || (!f.quem && !f.aleatorio && f.dura !== 'enquantoNoCampo' && umSo(f.trocaCom) && umSo(f.em));
+const quemOk = (f: Efeito) => (f.quem === 'oponente' ? !f.dura : /^(voce|dono|alvoJogador)?$/.test(f.quem || ''));
+
+Object.assign(H, {
+  ganharControle: {
+    campos: ['dura', 'trocaCom', 'aleatorio'],
+    qtd: q => q === undefined,
+    ok: f => quemOk(f) && DURAS.includes(f.dura) && emOk(f) && trocaOk(f) && (f.aleatorio === undefined || (f.aleatorio === true && !f.quem)),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
+      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
+      const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
+      const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca';
+      const dar = (o: Obj, j: number) => { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j, fim }); };
+      if (f.trocaCom !== undefined) {   // 701.12b: só troca se os dois estão no campo com controladores diferentes; senão nada
+        const A = os[0], B = objsDe(e, { em: f.trocaCom }, ctx).filter(o => o.zona === 'campo')[0];
+        ctx.resultado = 0;
+        if (!A || !B || A.ctrl === B.ctrl) return;
+        const ja = A.ctrl, jb = B.ctrl;
+        dar(A, jb); dar(B, ja); M.recalcCtrl(e); ctx.resultado = 1; return;
+      }
+      if (f.aleatorio) {   // Scrambleverse: um sorteio por permanente
+        const vivos = M.vivos(e); if (!vivos.length) return;
+        for (const o of os) dar(o, vivos[Math.floor(M.aleat(e) * vivos.length)]);
+        M.recalcCtrl(e); return;
+      }
+      const semFonte = f.dura === 'enquantoNoCampo' && !fonte;
+      const j = !os.length || semFonte ? undefined
+        : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask) : f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce;
+      if (j === undefined) return;
+      for (const o of os) dar(o, f.quem === 'dono' ? o.dono : j);
+      M.recalcCtrl(e);
+    },
+  },
+} satisfies Record<string, Manipulador>);

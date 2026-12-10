@@ -1960,7 +1960,7 @@
     },
     "aleatorio": {
      "type": "boolean",
-     "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle)"
+     "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
     },
     "combinar": {
      "type": "boolean",
@@ -2211,6 +2211,26 @@
     "excedente": {
      "const": "controlador",
      "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
+    },
+    "trocaCom": {
+     "oneOf": [
+      {
+       "const": "este"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "alvo"
+       ],
+       "properties": {
+        "alvo": {
+         "type": "integer"
+        }
+       }
+      }
+     ],
+     "description": "ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)"
     }
    },
    "additionalProperties": false,

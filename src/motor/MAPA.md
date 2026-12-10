@@ -38,7 +38,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
-| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `gatilhos-kw.ts` | gatilhos de palavra-chave: resguardo, proeza, suspender | 702.21, 702.108, 702.62 |
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
@@ -60,6 +60,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
+| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
 | `busca.ts` | qual carta o agente pega na busca: terreno da cor que falta, senão valor Raio-X (`ia/valor.ts`) | 701.19 |
