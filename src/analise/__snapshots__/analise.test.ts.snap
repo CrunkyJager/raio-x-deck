@@ -47,8 +47,8 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Crown of Skemfar → Ayara, First of Locthwain",
     "Harvest Season → Deathrite Shaman",
+    "Crown of Skemfar → Ayara, First of Locthwain",
     "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
   ],
 }
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Haven of the Spirit Dragon",
+    "Teleportation Circle → Fall of Gil-galad",
   ],
 }
 `;
@@ -155,9 +155,9 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "New Blood → Priest of Forgotten Gods",
-    "Victimize → Ayara, First of Locthwain",
-    "Austere Command → Forbidden Orchard",
+    "New Blood → Forbidden Orchard",
+    "Austere Command → Ayara, First of Locthwain",
+    "Victimize → Grave Venerations",
   ],
 }
 `;
@@ -246,8 +246,8 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "total": 100,
   "trocas": [
     "Ghostly Prison → Lunar Convocation",
-    "Chromatic Lantern → Waste Not",
     "Leyline of the Guildpact → Firemind's Research",
+    "Propaganda → Grave Venerations",
   ],
 }
 `;
@@ -353,7 +353,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
+    "Ghyrson Starn, Kelermorph → City of Brass",
     "Fevered Visions → Sunset Strikemaster",
     "Propaganda → Vivi Ornitier",
   ],
@@ -409,7 +409,7 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "trocas": [
     "Pack Leader → Marauding Raptor",
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Taurean Mauler → Kozilek's Command",
+    "Taurean Mauler → Staff of the Storyteller",
   ],
 }
 `;
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
-    "Cultivate → Waste Not",
+    "Cultivate → Trailtracker Scout",
   ],
 }
 `;
@@ -569,9 +569,9 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Waste Not",
-    "Empty the Laboratory → Ayara, First of Locthwain",
-    "Reanimate → Priest of Forgotten Gods",
+    "Toxic Deluge → Ayara, First of Locthwain",
+    "Empty the Laboratory → Priest of Forgotten Gods",
+    "Dreadhorde Invasion → Herald's Horn",
   ],
 }
 `;
@@ -607,7 +607,7 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "trocas": [
     "Monstrous Rage → Goblin Trashmaster",
     "Run Amok → Invasion of Karsus // Refraction Elemental",
-    "Mana Geyser → Kozilek's Command",
+    "Mana Geyser → Gempalm Incinerator",
   ],
 }
 `;

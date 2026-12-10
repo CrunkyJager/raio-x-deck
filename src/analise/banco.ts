@@ -63,6 +63,8 @@ export interface Marcas {
   pagaCemit: boolean;
   /** enche o próprio cemitério: moe a si mesmo, cava jogando o resto no cemitério, busca para o cemitério (Entomb) */
   encheCemit: boolean;
+  /** faz oponente (ou todos) descartar (Mind Rot, Wheel of Fortune, Liliana of the Veil): munição para "sempre que um oponente descarta" (Waste Not, Megrim) */
+  opDescarta: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -82,7 +84,7 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return '';
 }
 function marcasDe(c: CartaB): Marcas {
-  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, tiraCemit: false, pagaCemit: false, encheCemit: false };
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, tiraCemit: false, pagaCemit: false, encheCemit: false, opDescarta: false };
   let tiraMao = false;
   const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
@@ -115,6 +117,7 @@ function marcasDe(c: CartaB): Marcas {
     if (o.op && SIMETRICO_BOM.has(o.op) && (quemOponente || quemAtual === 'cadaOponente')) res.daOponente = true;
     if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (deTodos && (o.quem === 'doEvento' || o.quem === 'cadaAtual')))) simet.add(o.op);
     if (o.op === 'comprar' && (o.quem === 'cadaJogador' || quemOponente || quemAtual)) res.opCompra = true;
+    if (o.op === 'descartar' && (o.quem === 'cadaJogador' || quemOponente || quemAtual)) res.opDescarta = true;
     if ((o.op === 'descartar' && o.qtd === 'maoInteira') || (o.op === 'mover' && o.em && o.em.todos && o.em.todos.zona === 'mao' && o.para !== 'campo')) tiraMao = true;
     if (o.modo && TRAVAS.has(o.modo)) {
       const quem = alvoTrava(o);
@@ -220,6 +223,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
   for (const e of lista) {
     const fl = filtroDe(e.em, x.alvos);
     const quemEu = e.quem == null || e.quem === 'voce' || e.quem === 'controlador' && x.onde !== 'mag';
+    const bom = quemEu || filtroDe(e.quem, x.alvos) === 'jogador';   // "jogador-alvo compra/cria": quem joga escolhe a si mesmo
     switch (e.op) {
       case 'mana': {
         if (c.tipos.includes('Land')) break;
@@ -231,13 +235,13 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'ficha': {
         const nome = e.token && (e.token as any).nome;
         if (e.quem === 'controlador' && x.onde === 'mag') { P.removal.compensa = true; break; }
-        if (nome === 'Treasure' && quemEu) poeRamp(P, x.onde === 'gat' && !x.fase ? 'condicional' : 'tesouro');
-        else if (nome === 'Powerstone' && quemEu) poeRamp(P, 'condicional');
+        if (nome === 'Treasure' && bom) poeRamp(P, x.onde === 'gat' && !x.fase ? 'condicional' : 'tesouro');
+        else if (nome === 'Powerstone' && bom) poeRamp(P, 'condicional');
         // fichas nomeadas: a habilidade está no nome (Clue {2}: compra; Food {2}: 3 de vida; Blood {1}: descarta e compra)
-        if (quemEu && nome === 'Clue') { poe(P, 'draw', x); P.draw.n = Math.max(P.draw.n, 1); P.draw.atv = true; P.draw.atvMana = Math.max(P.draw.atvMana || 0, 2); }
-        if (quemEu && nome === 'Food') poe(P, 'lifegain', x);
-        if (quemEu && nome === 'Blood') poe(P, 'cardflow', x);
-        if (quemEu) poe(P, 'tokens', x);
+        if (bom && nome === 'Clue') { poe(P, 'draw', x); P.draw.n = Math.max(P.draw.n, 1); P.draw.atv = true; P.draw.atvMana = Math.max(P.draw.atvMana || 0, 2); }
+        if (bom && nome === 'Food') poe(P, 'lifegain', x);
+        if (bom && nome === 'Blood') poe(P, 'cardflow', x);
+        if (bom) poe(P, 'tokens', x);
         if (e.token && (e.token as any).copiaDe) poe(P, 'copy', x);
         break;
       }
@@ -250,7 +254,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       }
       case 'comprar': {
         if (e.quem === 'cadaJogador' || (e.quem === 'doEvento' && (x as any).todosJog)) P.draw.todos = true;   // Howling Mine: o jogador da vez
-        else if (!quemEu) break;
+        else if (!bom) break;
         const n = NUM(e.qtd); P.draw.n = Math.max(P.draw.n, n);
         if (x.fase) P.draw.fase = true; if (x.onde === 'atv') { P.draw.atv = true; P.draw.atvMana = x.atvMana; P.draw.atvPede = P.draw.atvPede || x.atvPede; }
         poe(P, 'draw', x);
@@ -258,7 +262,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         break;
       }
       case 'cavar': case 'revelarTopo': {
-        if (!quemEu && e.quem !== 'voce') { if (e.quem === 'dono' && e.para === 'campo') P.removal.compensa = true; break; }
+        if (!bom && e.quem !== 'voce') { if (e.quem === 'dono' && e.para === 'campo') P.removal.compensa = true; break; }
         const vai = e.para || (e.destinos || []).map(d => d.para).find(Boolean);
         if (vai === 'mao' || (vai === 'exilio' && ops.includes('jogar')) || ops.includes('jogar')) {
           P.draw.n = Math.max(P.draw.n, NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv') P.draw.atv = true; poe(P, 'draw', x);
@@ -303,7 +307,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'perderVida': {
         if (e.quem !== 'voce' && e.quem !== 'controlador') { poe(P, 'drain', x); fimSe(P, e, x); } break;
       }
-      case 'ganharVida': { if (quemEu) poe(P, 'lifegain', x); break; }
+      case 'ganharVida': { if (bom) poe(P, 'lifegain', x); break; }
       case 'sacrificar': {
         const q = e.quem;
         if (q === 'voce' || q == null) break;
@@ -409,7 +413,7 @@ function perfilDe(c: CartaB): Perfil {
     for (const s of cc.est || []) est(P, s, base, c);
     for (const s of cc.subst || []) {
       const m: any = s.muda || {};
-      if ((s.ev === 'ficha' || s.ev === 'marcador' || s.ev === 'dano') && (m.mult >= 2 || m.maisQtd)) P.f.add('amplify');
+      if ((s.ev === 'ficha' || s.ev === 'marcador' || s.ev === 'dano') && (m.mult >= 2 || m.maisQtd || (Array.isArray(m.trocaPor) && m.trocaPor.length >= 2))) P.f.add('amplify');   // Academy Manufactor: uma ficha vira três
       if (s.ev === 'ficha') P.f.add('tokens');
       if (s.ev === 'marcador' && m.marcadores && '+1/+1' in m.marcadores) P.f.add('counters');
       if (s.ev === 'entra' && m.marcadores && '+1/+1' in m.marcadores && !(s.quem && (s.quem as any).este)) P.f.add('counters');

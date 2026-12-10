@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-80",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas mais jogadas (EDHREC) do lote 80",
+ "casos": [
+  {
+   "carta": "Return the Favor",
+   "situacao": "na pilha: uma instantânea, uma mágica de criatura e uma habilidade ativada",
+   "espera": "o 1º modo mira a instantânea ou a habilidade; a mágica de criatura não"
+  },
+  {
+   "carta": "Virtue of Knowledge",
+   "situacao": "Vantress Visions com uma habilidade sua e uma de oponente na pilha",
+   "espera": "só a sua é alvo"
+  },
+  {
+   "carta": "Kozilek's Command",
+   "situacao": "modos 1 e 2 com X=2, mirando o oponente no 1º",
+   "espera": "o oponente cria 2 Spawns; você vidência 2 e compra 1"
+  },
+  {
+   "carta": "Mudflat Village",
+   "situacao": "cemitério com Rat, Squirrel, Bat e um Bear",
+   "espera": "o alvo pode ser Rat/Squirrel/Bat; o Bear não"
+  },
+  {
+   "carta": "Manamorphose",
+   "situacao": "resolve",
+   "espera": "duas manas, cada uma de cor escolhida à parte"
+  },
+  {
+   "carta": "Dance of the Manse",
+   "situacao": "cemitério com artefato, encantamento e Aura de vm ≤ X",
+   "espera": "o artefato e o encantamento são alvo; a Aura não"
+  },
+  {
+   "carta": "Lair of the Hydra",
+   "situacao": "ativar a 2ª habilidade",
+   "espera": "X anunciado vai de 1 em diante (0 não é oferecido); sem mana para X=1, não ativa"
+  }
+ ]
+}

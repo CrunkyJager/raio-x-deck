@@ -1,11 +1,18 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 09/12/2026 16h15 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 10/12/2026 10h40 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 10/12 ~10h40 — main = v0.270.0
+- **v0.266** T64 parte 2 (Worker 2,64 MB → 465 KB) + lote 77. **v0.267** T65 (principal pelo peso, empate = plano mais raro). **v0.268** T41 parte 1 (rodapé "Créditos e licenças") + lote 78. **v0.269** sinergia regerada (WARLOCK) + lote 79.
+- **v0.270** plano Punir mão pelo banco e motor do plano guardado nas trocas: banco de 30 +0,19 × main −0,21; Nekusar −10,5→−6,5, Xyris −8→−4, ninguém piora.
+- Ramo `analise-alvo-jogador` (+ lote 80): "jogador-alvo compra/cria/ganha vida" conta como do jogador (19 cartas: Sign in Blood, Stroke of Genius…). Bateria = base, gabarito 67/75/77; banco de 30 rodando (48555674295 × main 48555680392). Depois: `warlock-piores-plano` (cemit/enchant pelo banco).
+- **Decidi sem você (revisar):** textos dos créditos (v0.268); juntar o lote 80 com o Kozilek's Command fora das trocas de Zada/Rin (a nota alta dele vinha da regex de reserva).
+- **Só você (continua):** "Allow GitHub Actions to create and approve pull requests"; chave reCAPTCHA/App Check; restringir a apiKey. T41/T42 dependem de você.
 
 ## 09/12 ~16h15 (2) — main = v0.265.0
 - **v0.264** T34 parte 2 (BONESINGER: `ferramentas/db/cards_db.py` gera o cards-db.js no repositório; 9 cartas novas) + **T46 publica sozinha**: `trabalha.py --publica` leva o `fila-auto` para a main só com `npm run check` + `ferramentas/ci/verifica.py` verdes, sem force (main andou → tenta na hora seguinte). O cron `raiox-fila` já roda com ele. Prova: 3 faltas gravadas no Firestore pelo mesmo caminho do site (Elvish Visionary, Ravenous Chupacabra, Satyr Wayfinder).

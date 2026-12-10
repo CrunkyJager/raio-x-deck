@@ -2,6 +2,20 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.273.0 — 10/12/2026 · "sempre que um oponente descarta" pelo deck; Academy Manufactor
+- Análise: gatilho de descarte do oponente (Waste Not, Megrim) rende pelo que o próprio deck faz descartar (marca nova `opDescarta` no banco, 48 cartas). Antes contava "rende quase sempre" e o Waste Not entrava em Teval, Go-Shintai, Wilhelt e Anikthea.
+- Substituição que troca uma ficha por várias (Academy Manufactor) conta como amplificar; no Frodo ele deixa de sair.
+- Banco de 30 (run 48560677655 × v0.272 48555674295): média +0,40 × +0,21; Teysa −2,0→+2,5; ninguém cai. Bateria igual à base, gabarito 67/75/77.
+
+## v0.272.0 — 10/12/2026 · "jogador-alvo compra" conta como seu; lote 80
+- Análise: "jogador-alvo compra/cria/ganha vida" conta como do jogador (19 cartas: Sign in Blood, Stroke of Genius, Deep Analysis, Prismari Command…). Sacrificar/descartar com alvo jogador continua do oponente.
+- SPIRITSEER (lote 80): Return the Favor, Virtue of Knowledge, Kozilek's Command, Mudflat Village, Manamorphose, Lair of the Hydra, Dance of the Manse. O Kozilek's Command sai das trocas de Zada/Rin (a nota dele vinha da regex de reserva).
+- Banco de 30 (run 48555674295 × main 48555680392): média +0,21 × +0,09; Zada 0→+3,5; pior queda −2,0 (Nekusar, Rin). Bateria igual à base, gabarito 67/75/77.
+
+## v0.271.0 — 10/12/2026 · motor: três arquivos saem do teto de tamanho
+- `gatilhos.ts` 546 → 508 linhas (resguardo, proeza e suspender em `gatilhos-kw.ts`), `pilha.ts` 411 → 365 (cifrar e cópia de mágica em `pilha/copia.ts`), `estado/filtros.ts` 343 → 285 (tipos em comum/escolhido em `estado/tipos-comum.ts`). Arquivos novos sem linha acima de 160 caracteres. Destrava cartas que o SPIRITSEER deixou de fora por teto (Great Train Heist, Castle Garenbrig, Inscription of Abundance, Sage's Reverie).
+- Sem mudança de regra: bateria igual à base (10,0/36,0/18,5/35,5, turno 9,9, erros 0; Vitest 1356).
+
 ## v0.270.0 — 10/12/2026 · plano Punir mão pelo banco e motor do plano guardado
 - Trocas: a peça que é o motor do plano só sai por carta com o mesmo valor de plano (VP_MOTOR=2). Marcas do banco opCompra/roda; descarte/compra de todos pesam no plano Punir mão. Efeitos sem o +0,5 contado duas vezes.
 - Banco de 30 (run 48534112710 × main 48534145102): média +0,19 × −0,21; Nekusar −10,5→−6,5, Xyris −8,0→−4,0, Baylen −2,0→+1,5; nenhum deck piora.

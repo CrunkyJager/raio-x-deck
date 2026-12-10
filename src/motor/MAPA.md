@@ -30,6 +30,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
 | `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
+| `estado/tipos-comum.ts` | tipos de criatura, "tipo em comum", tipo escolhido | 205.3m, 702.73a |
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
@@ -39,6 +40,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
+| `gatilhos-kw.ts` | gatilhos de palavra-chave: resguardo, proeza, suspender | 702.21, 702.108, 702.62 |
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
@@ -52,6 +54,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
 | `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |
+| `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |
 | `pilha/conjurar.ts` | se pode conjurar e por quais faces e caminhos | 601, 715, 709 |
 | `pilha/prioridade.ts` | opções de prioridade e o laço de passar | 117 |
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
