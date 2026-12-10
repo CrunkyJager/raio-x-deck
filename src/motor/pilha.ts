@@ -170,11 +170,10 @@ const PROC = {
     let mana = M.custoAtv(e, o, a);   // CR 602.2b → 601.2f (reduzCusto deHabil). Desistiu (não pagou): não é oferecida de novo nesta etapa
     if (a._equipar && e.turno.ativo === j) e.jogs[j].equipT = e.turno.n;                // o 1º equipar do seu turno já foi (Forge Anew)
     let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
-    if (mana && mana.x) {
-      const mx = tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex));
-      x = ask(j, 'x', Array.from({ length: mx + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id }).v;
-    } else if (c.sacrificar && c.sacrificar.qtd === 'X') {                             // "Sacrifice X artifacts" (Ruthless Technomancer): anuncia o X (601.2b via 602.2b)
-      const mn = c.sacrificar.xMin || 0, mx = xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
+    const porMana = !!(mana && mana.x);   // {X} na mana (xMin: "X can't be 0", Lair of the Hydra) ou "Sacrifice X artifacts" (Ruthless Technomancer)
+    if (porMana || (c.sacrificar && c.sacrificar.qtd === 'X')) {                    // anuncia o X (601.2b via 602.2b)
+      const mn = (porMana ? a.xMin : c.sacrificar.xMin) || 0;
+      const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
       if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
       x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
     }
