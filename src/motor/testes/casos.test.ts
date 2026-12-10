@@ -11776,6 +11776,62 @@ caso('101.2', "efeito temporário sem substituição (dar flashback, incitar) n�
   e.efTemp = [{ ctrl: 0, est: [{ modo: 'darFlashback' }], este: null, ids: [], fim: 'turno', ts: ++e.ts }];
   ok(!M.naoAnulavel(e, o), 'o Bolt pode ser anulada');
 });
+caso('106.1b', "lote 82: Manamorphose — duas manas, cada uma da cor que escolher", () => {
+  const e = cena({}); e.pend = [];
+  const f = M.carta('Manamorphose').fx[0]; let n = 0;
+  ok(M.fxSuportado([f]), 'efeito aceito');
+  M.executar(e, f, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => n++ ? ops[ops.length - 1] : ops[0]));
+  const r = e.jogs[0].reserva, cs = ['W', 'U', 'B', 'R', 'G'].filter(c => r[c] > 0);
+  igual([n, cs.length, cs.reduce((t, c) => t + r[c], 0)], [2, 2, 2], 'duas escolhas, duas cores, duas manas');
+});
+caso('107.3', "lote 82: Finale of Glory — com X ≥ 10 também cria X Anjos 4/4", () => {
+  const conta = (x: number) => {
+    const e = cena({}); e.pend = [];
+    for (const f of M.carta('Finale of Glory').fx) M.executar(e, f, { ...ctxDe(e), x }, null);
+    const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+    return [fs.filter(o => M.poder(e, o) === 2).length, fs.filter(o => M.poder(e, o) === 4 && M.temKw(e, o, 'voar')).length];
+  };
+  igual(conta(3), [3, 0], 'X = 3: só Soldados'); igual(conta(10), [10, 10], 'X = 10: Soldados e Anjos');
+});
+caso('402.2', "lote 82: Finale of Revelation — com X ≥ 10 embaralha o cemitério, compra X, desvira 5 terrenos e fica sem limite de mão", () => {
+  const roda = (x: number) => {
+    const e = cena({ campo: enche(6, 'Island').map(n => [0, n]) }); e.pend = [];
+    for (const id of e.campo) e.objs[id].virada = true;
+    for (let i = 0; i < 3; i++) e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+    const m0 = e.jogs[0].zonas.mao.length;
+    for (const f of M.carta('Finale of Revelation').fx) { ok(M.fxSuportado([f]), 'efeito aceito: ' + f.op); M.executar(e, f, { ...ctxDe(e), x }, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined) || ops[0])); }
+    return [e.jogs[0].zonas.mao.length - m0, e.jogs[0].zonas.cemiterio.length, e.campo.filter(id => !e.objs[id].virada).length, M.maoMax(e, 0)];
+  };
+  igual(roda(3), [3, 3, 0, 7], 'X = 3: só compra');
+  igual(roda(10), [10, 0, 5, Infinity], 'X = 10: tudo');
+});
+caso('115.1', "lote 82: Kozilek's Command — os dois primeiros modos miram um jogador", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta("Kozilek's Command"), ms = C.fx[0].modos;
+  ok(C.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'alvos aceitos');
+  const g1 = e.jogs[1].zonas.grimorio.length, m1 = e.jogs[1].zonas.mao.length;
+  const ctx = { ...ctxDe(e), x: 2, alvos: [[{ jog: 1 }], [{ jog: 1 }], [], []] };
+  for (const f of [...ms[0], ...ms[1]]) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 1).length, 2, 'o oponente cria 2 Spawns');
+  igual([e.jogs[1].zonas.mao.length - m1, e.jogs[1].zonas.grimorio.length], [1, g1 - 1], 'o oponente compra 1');
+});
+caso('205.3', "lote 82: Mudflat Village — o alvo é carta Bat, Lizard, Rat ou Squirrel", () => {
+  const e = cena({}); e.pend = [];
+  const f = M.carta('Mudflat Village').atv[2].alvos[0].f;
+  const rato = e.por(0, 'Burglar Rat', { zona: 'cemiterio' }), elfo = e.por(0, 'Llanowar Elves', { zona: 'cemiterio' });
+  igual([M.bate(e, rato, f, { voce: 0 }), M.bate(e, elfo, f, { voce: 0 })], [true, false], 'o Rat sim, o Elf não');
+});
+caso('205.1b', "lote 82: Dance of the Manse — Aura não pode ser alvo; com X ≥ 6 voltam como criaturas 4/4", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta('Dance of the Manse'), f = C.alvos[0].f;
+  const sr = e.por(0, 'Sol Ring', { zona: 'cemiterio' }), ra = e.por(0, 'Rancor', { zona: 'cemiterio' });
+  const ctx = { ...ctxDe(e), x: 6 };
+  igual([M.bate(e, sr, f, ctx), M.bate(e, ra, f, ctx)], [true, false], 'Sol Ring sim, Rancor (Aura) não');
+  for (const g of C.fx) M.executar(e, g, { ...ctx, alvos: [[{ o: sr.id, ts: sr.ts }]] }, null);
+  const o = e.campo.map(id => e.objs[id]).find(x => x.n === 'Sol Ring')!;
+  ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Artifact'), 'virou criatura e segue artefato');
+  igual([M.poder(e, o), M.resistencia(e, o)], [4, 4], '4/4');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
