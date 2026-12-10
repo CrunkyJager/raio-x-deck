@@ -13,6 +13,7 @@ import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
 import './fx/permanentes';
+import './fx/controle';   // op ganharControle (troca, ao acaso, jogador alvo)
 import './fx/temporario';
 import './fx/animar';
 import './fx/copia';
@@ -21,6 +22,7 @@ import './fx/marcadores';
 import './fx/jogo';
 import './fx/topo';
 import './turno';
+import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)
 import './gatilhos';

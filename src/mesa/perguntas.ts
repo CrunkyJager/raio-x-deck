@@ -86,7 +86,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       }
       case 'perder': return `Perder ${op.q} de vida`;
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
-      case 'desvirar': return `Desvirar ${nomeOp(ob)} (custo)`;
+      case 'desvirar': return p.ctx && p.ctx.op === 'desvirarMax' ? `Desvirar ${nomeOp(ob)} (o Orb limita quantas)` : `Desvirar ${nomeOp(ob)} (custo)`;
       case 'descartar': case 'sacrificar': if (p.tipo === 'evitarPerda') return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)} (e não perde vida)`; return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)}`;
       case 'devolver': return `Devolver ${nomeOp(ob)} para a mão (custo)`;
       case 'custo': return p.ctx && p.ctx.o === 'exilar' ? `Exilar ${nomeOp(ob)} do cemitério` : nomeOp(ob);
