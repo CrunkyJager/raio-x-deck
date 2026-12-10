@@ -51,6 +51,8 @@ export function criarNarrador(s: Sessao) {
         if (an.length) x.an = an.map((a: any) => ({ n: a.n, i: indice(a), de: a.ctrl !== j ? a.ctrl : undefined }));
         if ((d.sub || []).includes('Equipment') && !M.anexadoA(e, o)) x.solto = 1;
         if (o.portas && !(o.portas.e && o.portas.d)) x.port = trancadas(o);
+        if (o.face != null && d.n && d.n !== o.n) { x.n = d.n; x.vira = 1; }   // Felipe 10/12 (Ultra Magnus): virada/convertida mostra o nome (e a imagem) do outro lado
+        if (!cri && (d.sub || []).includes('Vehicle')) x.veic = 1;            // veículo (e metal vivo fora do seu turno) fica na fileira das criaturas: antes "sumia
         if (o.faceBaixo) {                                   // virada para baixo (708.5): só quem controla olha; os outros veem uma 2/2 sem nome
           x.baixo = 1;
           if (humanos.length && !humanos.includes(o.ctrl)) { x.n = 'Virada para baixo'; x.i = -1; delete x.lac; }
@@ -192,6 +194,10 @@ export function criarNarrador(s: Sessao) {
       case 'pensa:':   // T21: o motivo da IA (ia/motivo.ts). T21 p6: com humano na mesa o motivo do oponente fica escondido (cita cartas da mão dele)
         if (humanos.length && !humanos.includes(j)) return;
         despeja(); diz(j, 'pensa', `${nomeJ(j)} (IA): ${a2}`); return;
+      case 'transforma em': {   // 701.27 / 701.28 (converter): antes não aparecia nada e a carta parecia não virar
+        despeja(); const ob = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === a0), k = ob ? ob.ctrl : e.turno.ativo;
+        diz(k, 'efeito', `${a0} vira: agora é ${a2}`, nomeObj(String(a0), k)); return;
+      }
       case 'sai do jogo:': despeja(); diz(j, 'morte', `${nomeJ(j)} sai do jogo (${a2})`); return;
       case 'põe no campo': if (!s.resolvendo) despeja(); return;           // terreno jogado ou permanente que resolveu
       default:

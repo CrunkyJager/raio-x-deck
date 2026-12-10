@@ -88,7 +88,14 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'mao': return `Pôr ${nomeOp(ob)} na mão`;
       case 'primeiro': return `${nomeOp(ob)} recebe o dano primeiro`;
       case 'dividir': return String(op.v);
-      case 'opcao': { const v = op.v || {}; const l = [v.sobrecarga ? 'com sobrecarga (paga o custo de sobrecarga; vale para cada um, sem alvo)' : '', v.chute ? (typeof v.chute === 'number' ? 'com chute ' + v.chute + 'x (paga o custo extra ' + v.chute + ' vezes)' : 'com chute (paga o custo extra)') : '', v.presente ? 'com presente para um oponente' : '', v.concessao ? 'com concessão (Aura: encanta uma criatura)' : ''].filter(Boolean); return l.length ? 'Conjurar ' + l.join(' e ') : 'Conjurar normal'; }
+      case 'opcao': {   // Felipe 10/12 (Ultra Magnus): "Conjurar normal" aparecia duas vezes, a convertida sem nome
+        const v = op.v || {}, ob0 = p.ctx && p.ctx.id !== undefined ? e.objs[p.ctx.id] : null, d0 = ob0 ? M.carta(ob0.n) : null;
+        const kwC = (k: string) => d0 && (d0.kw || []).find((x: any) => x.k === k), custoC = (c: any) => c ? ' por ' + ((c.g ? `{${c.g}}` : '') + (c.p || []).map((x: string) => `{${x}}`).join('') || '{0}') : '';
+        const verso = d0 && d0.faces && d0.faces[0] ? d0.faces[0].n : 'o outro lado';
+        const l0 = [v.converter ? `convertida${custoC(kwC('converter')?.custo)} (entra já virada: ${verso})` : '', v.investida ? 'com investida' : '', v.dobra ? 'dobrada' : '', v.iminente ? 'iminente' : '',
+          v.prototipo ? 'como protótipo (menor e mais barata)' : '', v.alt !== undefined ? 'pelo custo alternativo' : '', v.prole ? 'com prole' : '', v.recompra ? 'com recompra' : '', v.replicar ? `replicando ${v.replicar}x` : ''].filter(Boolean);
+        if (l0.length && !v.sobrecarga && !v.chute && !v.presente && !v.concessao) return 'Conjurar ' + l0.join(' e ');
+        const l = [v.sobrecarga ? 'com sobrecarga (paga o custo de sobrecarga; vale para cada um, sem alvo)' : '', v.chute ? (typeof v.chute === 'number' ? 'com chute ' + v.chute + 'x (paga o custo extra ' + v.chute + ' vezes)' : 'com chute (paga o custo extra)') : '', v.presente ? 'com presente para um oponente' : '', v.concessao ? 'com concessão (Aura: encanta uma criatura)' : ''].filter(Boolean); return l.length || l0.length ? 'Conjurar ' + [...l0, ...l].join(' e ') : 'Conjurar normal'; }
       case 'custoOu': { const c = op.v || {}, l: string[] = [];
         if (c.sacrificar) l.push(c.sacrificar === 'este' ? 'sacrificar esta' : `sacrificar ${c.sacrificar.qtd || 1} ${((c.sacrificar.f || {}).tipo || ['permanente']).map((t: string) => TIPO_PT[t] || t).join(' ou ')}`);
         if (c.descartar) l.push(`descartar ${c.descartar} carta${c.descartar > 1 ? 's' : ''}`);

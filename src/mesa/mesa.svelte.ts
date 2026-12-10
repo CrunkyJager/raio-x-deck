@@ -424,6 +424,9 @@ let retomou = false;
 let X1: any = null;
 function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }): void {
   const G = JG, prev = G.ultQ && G.ultQ !== Q ? G.ultQ : null; G.ultQ = Q;
+  // o outro lado de quem virou (Ultra Magnus convertido): a imagem vem do Scryfall na hora e a tela redesenha
+  const viradas = Q ? Q.j.flatMap((p: any) => p.perm.filter((x: any) => x.vira && !imgDe(x.n)).map((x: any) => x.n)) : [];
+  if (viradas.length) buscaImagens(viradas).then(() => { if (JG === G && S.vm.k === 'eu' && S.vm.T.Q === Q) S.vm = { k: 'eu', T: { ...S.vm.T, n: (G.n = (G.n || 0) + 1) } }; });
   S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera } };
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }

@@ -93,9 +93,9 @@
     const ant = pp ? contaPerm({ j: [pp] })![0] : null, vis: Record<string, number> = {};
     const entrou = (x: any) => { if (!ant) return false; vis[x.n] = (vis[x.n] || 0) + 1; return vis[x.n] > (ant[x.n] || 0); };
     const cls = (x: any, base: string) => [base, novo.has(x.pi) ? 'novo' : '', entrou(x) ? 'entra' : ''].join(' ');
-    const cri = p.perm.filter((x: any) => x.p != null).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
+    const cri = p.perm.filter((x: any) => x.p != null || x.veic).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
       return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq') } }; });
-    const out = p.perm.filter((x: any) => x.p == null).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini') } }));
+    const out = p.perm.filter((x: any) => x.p == null && !x.veic).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini') } }));
     const antesT = pp ? new Map(gruposTerra(pp, M).map(x => [x.n, x.q])) : null;
     const terras = gruposTerra(p, M).map(x => ({ ...x, im: imgDe(x.n), nv: !!antesT && x.q > (antesT.get(x.n) || 0) }));
     const cima = !ehEu;   // Felipe 03/12 (Arena): você embaixo, largo; todos os oponentes em cima
