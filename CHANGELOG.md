@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.282.0 — 10/12/2026 · lotes 91–93 (motor joga 4032/4032), primeiras provas
+- SPIRITSEER (lotes 91–93): Kjeldoran Outpost e afins; Add {R}{R}{R} que valia 1 mana corrigido (Rapturous Moment, Chandra Flameshaper, Jaya Ballard…); Gilded Drake, Vedalken Plotter, Bazaar Trader, Humble Defector, Zedruu, Scrambleverse, Winter Orb, Static Orb. Motor: trocar controle, desvirar no máximo N. O motor agora entende o texto de todas as 4032 cartas do banco.
+- WRAITHSEER: a Oubliette diz o que sacrificar (1 artefato, 1 criatura, 1 terreno; reporte da Safana); Chandra, Heart of Fire −9 dá a mana certa.
+- EXARCH (T69): primeiras provas "testada em jogo" (cartas da Ivora jogadas de verdade, conferidas pelo texto oficial).
+- Banco de 30 (run 48642765605 × v0.281 48632213003): igual (+1,50). Bateria = base; Vitest 1522.
+
 ## v0.281.0 — 10/12/2026 · tribo dupla, cemitério × encantamento, lote 90
 - BONESINGER (T67): tribo dupla e metamorfo pelo banco (Rin and Seri: Cat + Dog); hino e dano por criatura que entra lidos do banco no plano "ir largo".
 - WARLOCK: planos cemitério e encantamento pesam pelo banco; carta que olha o cemitério não conta como "paga por encantamento seu".
