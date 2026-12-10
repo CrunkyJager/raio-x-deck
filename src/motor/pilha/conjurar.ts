@@ -16,8 +16,7 @@ const altDados = (e: Estado, j: number, o: Obj, semVida = false) => {
     const F = e.objs[id]; if (F.ctrl !== j || F.id === o.id) continue;
     for (const s of M.dadoDe(e, F).est || []) {
       if (s.modo !== 'custoAlternativo' || s.afeta === 'este' || !M.estAltOk(s)) continue;
-      const cx = { voce: j, este: F.id };
-      try { if (!M.bate(e, o, s.afeta, cx) || (s.se && !M.condicao(e, s.se, cx))) continue; } catch (_) { continue; }
+      const cx = { voce: j, este: F.id }; try { if (!M.bate(e, o, s.afeta, cx) || (s.se && !M.condicao(e, s.se, cx))) continue; } catch (_) { continue; }
       if (s.limite && F.altUso && F.altUso.t === e.turno.n && F.altUso.ts === F.ts) continue;
       const vida = s.pagar && s.pagar.vida !== undefined ? (Number.isInteger(s.pagar.vida) ? s.pagar.vida : M.dadoDe(e, o).vm || 0) : 0;
       if (vida && (semVida || e.jogs[j].vida < vida)) continue;   // 119.4: só paga quem tem essa vida
@@ -25,8 +24,7 @@ const altDados = (e: Estado, j: number, o: Obj, semVida = false) => {
     }
   }
   // emblema / efeito temporário seu (114.4): "You may cast spells from your hand without paying their mana costs" (Tamiyo −7)
-  for (const t of e.efTemp || []) {
-    if (t.ctrl !== j) continue;
+  for (const t of (e.efTemp || []).filter(x => x.ctrl === j)) {
     for (const s of t.est || []) {
       if (s.modo !== 'custoAlternativo' || !s.gratis || s.limite || !M.estAltOk(s) || typeof s.afeta !== 'object') continue;
       try { if (!M.bate(e, o, s.afeta, { voce: j, este: -1 }) || (s.se && !M.condicao(e, s.se, { voce: j, este: -1 }))) continue; } catch (_) { continue; }
@@ -256,8 +254,10 @@ M.loucuraDe = (e: Estado, o: Obj) => {
   return null;
 };
 const custoLoucura = (e: Estado, o: Obj) => M.loucuraDe(e, o);
-// restrição de quando conjurar (CR 601.3): passo do turno e/ou de quem é o turno
-const conjurarSoOk = (e: Estado, j: number, c: Dado) => (!c.passo || e.turno.passo === c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j));
+// restrição de quando conjurar (CR 601.3): passo do turno e/ou de quem é o turno; 'combate' = qualquer passo dele (506.1)
+const COMBATE_SO = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']), passoOk = (e: Estado, p?: string) =>
+  !p || e.turno.passo === p || (p === 'combate' && COMBATE_SO.has(e.turno.passo));
+const conjurarSoOk = (e: Estado, j: number, c: Dado) => passoOk(e, c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j));
 function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined, opts: any = {}) {
   const louc = !!opts.loucura && o.zona === 'exilio' && o.loucura && !!custoLoucura(e, o);
   const milag = !!opts.milagre && o.zona === 'mao' && !!M.milagreDe(e, o);   // milagre (702.94a): na resolução do gatilho, sem olhar a velocidade

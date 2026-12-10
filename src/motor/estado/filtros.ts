@@ -6,7 +6,7 @@ import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 const alvosDa = (o: Obj): AlvoEscolhido[] => o.zona === 'pilha' && o.pil ? (o.pil.alvos || []).flat().filter(Boolean) : [];   // os alvos da mágica na pilha
@@ -25,6 +25,8 @@ M.bate = (e, o, f, ctx: any = {}) => {
     if (!A || !l.every(a => a.o === A.id && a.ts === A.ts) || !M.bate(e, A, { zona: 'campo', ...f.soMiraUma }, ctx)) return false; }
   if (f.outro === 'doEvento' ? !!ctx.ev && o.id === ctx.ev.id : f.outro && o.id === ctx.este) return false;   // 'doEvento': "each OTHER attacking creature" (Shared Animosity)
   if (f.naoAlvo !== undefined && ((ctx.alvos || [])[f.naoAlvo] || []).some((x: AlvoEscolhido) => x && x.o === o.id)) return false;   // "each other creature" = menos o alvo N (Chandra's Ignition)
+  if (f.nomeDoAlvo !== undefined) { const a = ((ctx.alvos || [])[f.nomeDoAlvo] || [])[0], A = a && a.o !== undefined && e.objs[a.o];   // Maelstrom Pulse
+    if (!A || M.viradaBaixo(A) || M.viradaBaixo(o) || M.dadoDe(e, o).n !== M.dadoDe(e, A).n) return false; }   // virada para baixo não tem nome (708.2a)
   if (f.ou && !f.ou.some((g: Filtro) => M.bate(e, o, g, ctx))) return false;   // "a Human or artifact card" (Boromir): bate em ao menos um
   if ((f.lembrada || f.doLote) && !((f.doLote ? ctx.ev && ctx.ev.lote : ctx.movidos) || []).some((m: Ref) => m.id === o.id && m.ts === o.ts)) return false;
   if (f.pareadaComEste) { const F = e.objs[ctx.este], q = F && M.parDe(e, F); if (!q || (o.id !== F.id && o.id !== q.id)) return false; }   // "each of those creatures" (soulbond, 702.95): esta e a do par, se pareadas
@@ -79,7 +81,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
   if (f.presaA) { const h = M.anexadoA(e, o); if (!h || !M.bate(e, h, f.presaA, ctx)) return false; }   // "Aura you control that's attached to a creature" (Sage's Reverie)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
-  if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura')) !== !!f.encantada) return false;
+  if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && (f.encantada !== 'voce' || x.ctrl === ctx.voce)) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
   // CR 700.9: modificada = com marcador, equipada, ou encantada por Aura que o controlador dela controla
   // "power greater than its base power" (Kutzil): base = o P do dado (impresso ou fixado na 7b), sem 7c–d

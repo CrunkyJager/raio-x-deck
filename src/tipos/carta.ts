@@ -119,7 +119,7 @@ export interface Carta {
     subst?: RxSubst[];
   }[];
   /**
-   * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)
+   * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente) · passo 'combate' = qualquer passo da fase de combate (Savage Beating: "cast only during combat on your turn")
    */
   conjurarSo?: {
     passo?:
@@ -133,7 +133,8 @@ export interface Carta {
       | 'dano'
       | 'fimCombate'
       | 'principal2'
-      | 'final';
+      | 'final'
+      | 'combate';
     turno?: 'seu' | 'oponente';
   };
   /**
@@ -287,9 +288,9 @@ export interface RxFiltro {
    */
   doLote?: boolean;
   /**
-   * com pelo menos uma Aura anexada (ex.: Calix)
+   * com pelo menos uma Aura anexada (ex.: Calix); 'voce' = Aura que você controla ("enchanted by an Aura you control": Eriette, Killian)
    */
-  encantada?: boolean;
+  encantada?: boolean | 'voce';
   /**
    * com pelo menos um Equipamento anexado (Cloud, Ex-SOLDIER: 'as long as it's equipped')
    */
@@ -477,6 +478,10 @@ export interface RxFiltro {
    * só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro ("…to cast creature spells or activate abilities of creatures": Castle Garenbrig)
    */
   ouHabilidade?: true;
+  /**
+   * tem o mesmo nome do objeto escolhido como alvo N ("and all other permanents with the same name as that permanent": Maelstrom Pulse); virada para baixo não tem nome
+   */
+  nomeDoAlvo?: number;
 }
 
 export interface RxCompara {
@@ -581,6 +586,10 @@ export interface RxAlvo {
    * magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro ("target instant spell, sorcery spell, activated ability, or triggered ability": Return the Favor)
    */
   seMagica?: RxFiltro;
+  /**
+   * "two target creatures … that share a creature type" (Secret Tunnel): os alvos do grupo dividem ao menos um tipo de criatura
+   */
+  dividemTipo?: true;
 }
 
 /**
@@ -741,7 +750,7 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
-   * fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam)
+   * preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam)
    */
   op:
     | 'mana'
@@ -821,7 +830,8 @@ export interface RxFx {
     | 'manifestar'
     | 'pilhasTopo'
     | 'perderAMenosQue'
-    | 'repetirTalvez';
+    | 'repetirTalvez'
+    | 'preparar';
   talvez?: boolean;
   quem?: RxJogador;
   em?: RxObjeto;
@@ -1163,7 +1173,7 @@ export interface RxFx {
    */
   trocaCor?: boolean;
   /**
-   * descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão)
+   * descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão). Também vale para "exile until … with lesser mana value … put the rest on the bottom" que não é cascata (Jodah, the Unifier, com f = o filtro extra da carta achada)
    */
   cascata?: boolean;
   /**
@@ -1171,7 +1181,7 @@ export interface RxFx {
    */
   soSub?: boolean;
   /**
-   * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker)
+   * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo ("for each card type, a card of that type": Atraxa, Grand Unifier)
    */
   umDeCada?: boolean;
   /**
@@ -1436,7 +1446,7 @@ export interface RxCond {
     nao?: boolean;
   };
   /**
-   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll)
+   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive)
    */
   palavra?: string;
   /**
@@ -1593,6 +1603,7 @@ export interface RxKw {
     | 'intimidar'
     | 'decaida'
     | 'infectar'
+    | 'toxico'
     | 'fuga'
     | 'prototipo'
     | 'comecaNoCampo'

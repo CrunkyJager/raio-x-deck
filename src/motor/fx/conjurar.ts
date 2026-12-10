@@ -59,8 +59,8 @@ Object.assign(H, {
   // (701.57b: se não conjurar); as outras exiladas vão para o fundo em ordem aleatória. qtd: número ou conta.
   // cascata: exila até uma não-terreno de valor MENOR (qtd = vm − 1); a não conjurada vai ao fundo com as outras (702.85a)
   descobrir: {
-    campos: ['cascata'],
-    ok: f => f.cascata === undefined || f.cascata === true,
+    campos: ['cascata', 'f'],   // f: só para numa carta que também bate ("legendary nonland card", Jodah, the Unifier)
+    ok: f => (f.cascata === undefined || f.cascata === true) && (f.f === undefined || M.filtroOk(f.f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = ctx.voce, J = e.jogs[j];
       // o exílio mexe no estado antes da pergunta: guarda o achado em ctx para a pergunta repetida não exilar de novo
@@ -71,13 +71,13 @@ Object.assign(H, {
         while (J.zonas.grimorio.length) {
           const id = J.zonas.grimorio[J.zonas.grimorio.length - 1], o = e.objs[id];
           M.mover(e, id, 'exilio');
-          if (!M.temTipo(e, o, 'Land') && (M.dadoDe(e, o).vm || 0) <= n) { ach = o; break; }
+          if (!M.temTipo(e, o, 'Land') && (M.dadoDe(e, o).vm || 0) <= n && (!f.f || M.bate(e, o, { ...f.f, zona: 'exilio' }, ctx))) { ach = o; break; }
           ex.push(id);
         }
         if (!f.cascata) { M.embaralhar(e, ex); for (const id of ex) if (e.objs[id].zona === 'exilio') M.mover(e, id, 'grimorio', { topo: false }); }
         else (ctx.cascEx || (ctx.cascEx = new Map())).set(f, ex);
         M.log(e, J.nome, f.cascata ? 'cascata' : 'descobre', n, ach ? '→ ' + ach.n : '(nada)', ex.length ? `(${ex.length} para o fundo)` : '');
-        feitos.set(f, ach ? { id: ach.id, ts: ach.ts } : null);
+        feitos.set(f, ach ? { id: ach.id, ts: ach.ts } : null); ctx.resultado = ach ? M.dadoDe(e, ach).vm || 0 : n;   // vm achado (Hit the Mother Lode)
       }
       const F0 = feitos.get(f), achou = F0 && e.objs[F0.id];
       const fundo = (ids: number[]) => { const r = ids.filter(id => e.objs[id] && e.objs[id].zona === 'exilio'); M.embaralhar(e, r); for (const id of r) M.mover(e, id, 'grimorio', { topo: false }); };

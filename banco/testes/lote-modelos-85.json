@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-85",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas da fila geral que cabem num filtro/flag pequeno: nomeDoAlvo, dividemTipo (alvos que dividem tipo de criatura), conjurarSo passo 'combate'",
+ "casos": [
+  {
+   "carta": "Secret Tunnel",
+   "situacao": "Grizzly Bears, Llanowar Elves e Elvish Mystic seus; ativa {4},{T}",
+   "espera": "só pode mirar os dois Elfos (a Ursa não tem par); sem dois que dividem tipo, não ativa"
+  },
+  {
+   "carta": "Savage Beating",
+   "situacao": "na principal, nos atacantes e no fim do combate do seu turno, e no combate do oponente",
+   "espera": "só conjura no combate do seu turno; escolher os dois modos custa {1}{R} a mais (entrelaçar)"
+  },
+  {
+   "carta": "Maelstrom Pulse",
+   "situacao": "mira uma Grizzly Bears do oponente; há outra dele e uma sua, e um Hill Giant",
+   "espera": "as três Ursas são destruídas; o Gigante fica"
+  },
+  {
+   "carta": "Sultai Charm",
+   "situacao": "modo 1 com Grizzly Bears, Hill Giant e Akiri, Fearless Voyager no campo",
+   "espera": "só as monocoloridas (Ursa e Gigante) são alvo"
+  },
+  {
+   "carta": "Desecrate Reality",
+   "situacao": "Grizzly Bears (2), Hill Giant (4), Akiri (3) e Sol Ring (1) de um oponente",
+   "espera": "só valor de mana par: Ursa e Gigante"
+  }
+ ]
+}

@@ -50,7 +50,7 @@ M.protKwBate = (de: string, fd: Dado) => /^[WUBRG]+$/.test(de) ? [...de].some(c 
 const proibidaDeAtacar = (e: Estado, o: Obj) => M.indiceCampo(e).est.some((id: number) => {
   const F = e.objs[id];
   return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeAtacar' && s.afeta && typeof s.afeta === 'object'
-    && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog)) && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
+    && !s.contra && (!s.seJog || M.jogFez(e, o.ctrl, s.seJog)) && bateF(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
 });
 const bateF = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, { ...f, zona: 'campo' }, ctx); } catch (_) { return false; } };
 M.podeAtacarObj = (e: Estado, o: Obj, a: number) => podeAtacar(e, o, a);
@@ -149,7 +149,7 @@ M.PROC.atacar = (e, P, ask) => {
   const alvosDe = (id: number) => {   // incitada (701.38b): ataca quem não a incitou, se puder (sobra o incitador sem outro alvo)
     const inc = M.tempDe(e, 'incitado').filter(({ s, t }) => M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl)
       .concat(M.estDaEquipada(e, e.objs[id], 'incitado').map(([F]: [Obj, unknown]) => F.ctrl));   // Aura que incita (Shiny Impetus)
-    const nao = M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && t.ids && M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl);   // "they can't attack you or planeswalkers you control" (Illusionist's Gambit)
+    const nao = M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && t.ids && M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl).concat(M.naoAtacaEst(e, id));   // "they can't attack you or planeswalkers you control" (Illusionist's Gambit; Eriette: fx/ataque.ts)
     let ls = alvos;
     if (nao.length) ls = alvos.filter(t => !nao.includes(defDe(e, t)));
     else { const v = votoDe(e.objs[id]); if (v.length) ls = alvos.filter(t => !v.includes(defDe(e, t)));   // voto (Promise of Loyalty): não ataca aquele jogador nem os planeswalkers dele
@@ -418,7 +418,7 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
     if (g.alvo.jog !== undefined) {
       if (M.protegeJog(e, g.alvo.jog, g.fonte)) continue;                                           // 702.16j: prevenido
       const J = e.jogs[g.alvo.jog];
-      M.danoJogador(e, g.alvo.jog, g.q, M.kwDe(e, g.fonte));                               // 120.3a (infectar: veneno, 702.90b); 119.7
+      M.danoJogador(e, g.alvo.jog, g.q, M.kwDe(e, g.fonte), true);                         // 120.3a (infectar: veneno, 702.90b; tóxico 702.164c)
       if (g.fonte.cmd) J.danoCmd[g.fonte.id] = (J.danoCmd[g.fonte.id] || 0) + g.q;          // 903.10a
       { const C = e.jogs[g.fonte.ctrl], s = M.dadoDe(e, g.fonte).sub || []; const D0 = C.danoCombT && C.danoCombT.t === e.turno.n ? C.danoCombT : null; C.danoCombT = { t: e.turno.n, sub: [...new Set([...(D0 ? D0.sub : []), ...s])], cmd: !!(D0 && D0.cmd) || !!g.fonte.cmd }; }   // rondar (702.76) e freerunning (702.173): tipos de quem causou dano de combate a um jogador, e se foi o comandante
     } else {
