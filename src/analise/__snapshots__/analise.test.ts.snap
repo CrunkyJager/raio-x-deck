@@ -47,9 +47,9 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Harvest Season → Deathrite Shaman",
+    "Harvest Season → Abundant Countryside",
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Lazotep Quarry",
   ],
 }
 `;
@@ -155,8 +155,8 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "New Blood → Forbidden Orchard",
-    "Austere Command → Ayara, First of Locthwain",
+    "New Blood → Priest of Forgotten Gods",
+    "Austere Command → Lazotep Quarry",
     "Victimize → Grave Venerations",
   ],
 }
@@ -193,7 +193,7 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
     "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gran-Gran",
+    "Taunt from the Rampart → Sacred Foundry",
   ],
 }
 `;
@@ -263,9 +263,9 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → Urza's Incubator",
+    "Wave Goodbye → Exotic Orchard",
     "Swiftfoot Boots → Sword of Fire and Ice",
-    "Aetherize → Exotic Orchard",
+    "Aetherize → Herald's Horn",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → Jori En, Ruin Diver",
+    "Displace → City of Brass",
   ],
 }
 `;
@@ -372,7 +372,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "total": 100,
   "trocas": [
     "Ashaya, Soul of the Wild → Exemplar of Light",
-    "Risen Reef → Broken Bond",
+    "Risen Reef → Clifftop Retreat",
     "Kodama of the East Tree → Dragonback Assault",
   ],
 }
@@ -444,7 +444,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Forbidden Orchard",
+    "Reanimate → The Sackville-Bagginses",
     "Reassembling Skeleton → Grave Venerations",
   ],
 }
@@ -497,8 +497,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Mesmeric Orb → Professor Onyx",
-    "Winding Constrictor → Haven of the Spirit Dragon",
+    "Mesmeric Orb → Haven of the Spirit Dragon",
+    "Winding Constrictor → Tyvar Kell",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
@@ -569,7 +569,7 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Ayara, First of Locthwain",
+    "Toxic Deluge → Voldaren Estate",
     "Empty the Laboratory → Priest of Forgotten Gods",
     "Reanimate → Braids, Arisen Nightmare",
   ],
