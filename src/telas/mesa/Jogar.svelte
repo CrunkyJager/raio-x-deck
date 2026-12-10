@@ -121,7 +121,10 @@
     const novo = new Set(a ? p.perm.filter((x: any) => { vist[x.n] = (vist[x.n] || 0) + 1; return vist[x.n] > (a[x.n] || 0); }).map((x: any) => x.pi) : []);
     const ant = pp ? contaPerm({ j: [pp] })![0] : null, vis: Record<string, number> = {};
     const entrou = (x: any) => { if (!ant) return false; vis[x.n] = (vis[x.n] || 0) + 1; return vis[x.n] > (ant[x.n] || 0); };
-    const cls = (x: any, base: string) => [base, novo.has(x.pi) ? 'novo' : '', entrou(x) ? 'entra' : ''].join(' ');
+    // virou/desvirou desde o quadro anterior (pelo id do motor): anima o giro, que antes aparecia pronto
+    const tapAntes = new Map<number, number>(pp && pp.perm ? pp.perm.filter((y: any) => y.id !== undefined).map((y: any) => [y.id, y.tap]) : []);
+    const giro = (x: any) => x.id === undefined || !tapAntes.has(x.id) || tapAntes.get(x.id) === x.tap ? '' : x.tap ? 'vira' : 'desvira';
+    const cls = (x: any, base: string) => [base, novo.has(x.pi) ? 'novo' : '', entrou(x) ? 'entra' : '', giro(x)].join(' ');
     const cri = p.perm.filter((x: any) => x.p != null || x.veic).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
       return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq'), id: x.id } }; });
     const out = p.perm.filter((x: any) => x.p == null && !x.veic).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini'), id: x.id } }));
@@ -132,7 +135,9 @@
     const topo = p.topo != null && p.topo >= 0 && M[p.topo] ? (M[p.topo].frente || M[p.topo].nome) : null;
     // zona de comando: um ícone por comandante (parceiro/antecedente = 2); apagado quando ele não está lá
     const czs = p.cz ? p.cz.map((c: any) => { const nm = c.i >= 0 && M[c.i] ? (M[c.i].frente || M[c.i].nome) : cmd; return { n: nm, im: nm ? imgDe(nm) : null, z: c.z }; }) : cmd ? [{ n: cmd, im: ci, z: p.zona ? 1 : 0 }] : [];
-    return { ehEu, cmd, ci, czs, d, vez, alvo, escolhe, cri, out, terras, cima, fundo: fundoDe(k), gyIm, topo, cmdD: Math.max(0, ...p.cmdD), pl: placarDe(p) };
+    // carta chegando ao cemitério/exílio: a zona pisca (a carta some do campo e o olho acha para onde foi)
+    const sobeCem = !!pp && p.gy > pp.gy, sobeExi = !!pp && (p.ex ?? 0) > (pp.ex ?? 0);
+    return { ehEu, cmd, ci, czs, d, vez, alvo, escolhe, cri, out, terras, cima, fundo: fundoDe(k), gyIm, topo, cmdD: Math.max(0, ...p.cmdD), pl: placarDe(p), sobeCem, sobeExi };
   }
   // resumo: os lances desde a sua última decisão, por jogador
   const R0 = (T.resumo || []).filter((e: any) => e.tp !== 'turno'), RV = R0.filter((e: any) => regMostra(e.tp));
@@ -234,8 +239,8 @@
     <span class="ja-cz {L.czs.length > 1 ? 'dois' : ''}" title="Zona de comando{p.tax ? ` (imposto +${p.tax})` : ''}">{#each L.czs as c, j}{@const v = j ? 'cmd' + j : 'cmd'}{@const ok = L.ehEu && cmdOk.has(v)}{#if L.ehEu}<button class="ja-av {ok ? 'ok' : ''} {c.z ? '' : 'fora'}" data-h={ok ? v : undefined} data-zoom={c.im ? c.im[1] : undefined} style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{ok ? ' — clique para lançar da zona de comando' : c.z ? '' : ' — fora da zona de comando'}" disabled={T.trava}></button>{:else}<span class="ja-av {c.z ? '' : 'fora'}" data-zoom={c.im ? c.im[1] : undefined} style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{c.z ? '' : ' — fora da zona de comando'}"></span>{/if}{/each}{#if p.tax}<small>+{p.tax}</small>{/if}</span>
     <span class="ja-pl"><span title="Terrenos: {L.pl.liv} livres de {p.terr}">◆ <b>{L.pl.liv}</b><i>/{p.terr}</i></span><span title="{L.pl.cri} criatura{L.pl.cri === 1 ? '' : 's'}, poder somado {L.pl.pod}">⚔ <b>{L.pl.cri}</b><i>·{L.pl.pod}</i></span></span>
     <span class="ja-zonas">
-      {@render zona('cem', 'Cemitério', p.gy, L.gyIm ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${L.gyIm[2] || L.gyIm[0]}')` : '', undefined, 'cem:' + k)}
-      {@render zona('exi', 'Exílio', p.ex ?? 0, '', undefined, 'exi:' + k)}
+      {@render zona('cem', 'Cemitério', p.gy, (L.gyIm ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${L.gyIm[2] || L.gyIm[0]}');` : '') + (L.sobeCem ? 'animation:jaZona .5s ease-out' : ''), undefined, 'cem:' + k)}
+      {@render zona('exi', 'Exílio', p.ex ?? 0, L.sobeExi ? 'animation:jaZona .5s ease-out' : '', undefined, 'exi:' + k)}
       {#snippet topo()}{#if L.topo}<small class="ja-topo-c" title="Você pode olhar a carta do topo do seu grimório a qualquer momento">topo: {L.topo}</small>{/if}{/snippet}
       {@render zona('gri', 'Grimório', p.lib, '', topo)}
       {@render zona('mao', 'Mão', p.mao.length, '')}
