@@ -22,13 +22,13 @@ type Agente = (e: any, p: any) => number;
 type Politica = (e: any, p: any) => number | undefined;
 
 /** o momento de uma decisão do humano: o estado antes da resposta, a resposta e o relógio */
-export interface Captura { e: any; k: number; n: number; rel: Relogio; tipo: string; t?: number; seq?: number[]; passos?: any[] }
+interface Captura { e: any; k: number; n: number; rel: Relogio; tipo: string; t?: number; seq?: number[]; passos?: any[] }
 /** uma opção testada: k = resposta forçada na pergunta (null = só a política); pol = cria a política de uma amostra */
-export interface Opcao { rotulo: string; de: 'humano' | 'ia' | 'outra'; k: number | null; pol?: () => Politica; humano?: boolean; ia?: boolean }
-export interface ResultadoOpcao { rotulo: string; humano: boolean; ia: boolean; n: number; nota: number; vitorias: number; pct: number; vidaMedia: number; rodadaMedia: number; vencDe: number[] }
+interface Opcao { rotulo: string; de: 'humano' | 'ia' | 'outra'; k: number | null; pol?: () => Politica; humano?: boolean; ia?: boolean }
+interface ResultadoOpcao { rotulo: string; humano: boolean; ia: boolean; n: number; nota: number; vitorias: number; pct: number; vidaMedia: number; rodadaMedia: number; vencDe: number[] }
 /** ruido = 2 erros-padrão (pontos de 0 a 100) da diferença pareada entre a maior e a menor nota; H = o horizonte usado */
-export interface DecisaoAnalisada { n: number; t: number; tipo: string; ops: ResultadoOpcao[]; ruido?: number; H?: number; mana?: boolean }
-export interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void;
+interface DecisaoAnalisada { n: number; t: number; tipo: string; ops: ResultadoOpcao[]; ruido?: number; H?: number; mana?: boolean }
+interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; semente?: number; prog?: (feitas: number, total: number) => void;
   /** dentro de uma decisão: amostras feitas de N (a barra anda entre uma decisão e outra) */
   passo?: (feitas: number, N: number) => void;
   /** (b) amostras mínimas antes de poder parar (padrão NMIN); N é o máximo */
@@ -37,9 +37,9 @@ export interface OpcoesAnalise { N?: number; H?: number; maxOps?: number; sement
   Hfim?: { desde: number; H: number } }
 export const NMIN = 6;
 /** (a) empate exato (mesma nota em cada amostra, em todas as opções) já para com estas amostras */
-export const NIGUAL = 3;
+const NIGUAL = 3;
 /** (b) a partir daqui basta a classe ficar entre duas vizinhas (ex.: imprecisão ou erro) */
-export const NVIZINHA = 12;
+const NVIZINHA = 12;
 export const HFIM = { desde: 8, H: 1 } as const;
 
 // ---------- 1. refazer a partida e guardar cada decisão do humano ----------
@@ -95,7 +95,6 @@ function ataqueDaIA(e0: any, eu: number): string {
   }
   return rotuloAtaque(passos);
 }
-export { rotuloOp };
 const MANA = new Set(['mana', 'manaEsc']);
 /** a ação que conta (mana não é decisão; cópias da mesma carta valem uma) */
 const chaveOp = (e: any, op: any) => op.a + '|' + (op.id !== undefined ? e.objs[op.id].n : '') + '|' + JSON.stringify({ ...op, id: undefined });
@@ -137,7 +136,7 @@ export function opcoesDe(c: Captura, eu: number, maxOps: number): Opcao[] {
 /** pesos da nota (pontos de "força"; a vida conta 1 por ponto). Próprios da Mesa: os pesos da análise do deck
  *  (src/analise/efeitos.ts) pedem a Analise inteira, e aqui só há o estado da partida. */
 // T21: PESOS, forca e avaliar moraram aqui; agora em src/motor/ia/avaliar.ts (a IA usa as mesmas)
-export { PESOS, forca, avaliar } from '../motor/ia/avaliar';
+export { forca, avaliar } from '../motor/ia/avaliar';
 
 // ---------- 5. Monte Carlo ----------
 /** média e erro-padrão de uma lista */
@@ -208,7 +207,7 @@ export function analisarPartida(Ds: any[], seed: number, esc: any[], cfg: any, o
 // ---------- 5b. o pedido do Worker (pedaço 4) ----------
 /** uma decisão pronta para a tela: os números de cada opção e o veredito (melhor = índice em ops) */
 export interface DecisaoNaTela extends DecisaoAnalisada { classe: Classe; perda: number; motivo: string; melhor: number }
-export interface AnaliseNaTela { decisoes: DecisaoNaTela[]; N: number; H: number; ms: number }
+interface AnaliseNaTela { decisoes: DecisaoNaTela[]; N: number; H: number; ms: number }
 /** o que o Worker roda para 'analisar': a partida do humano (lugar 0) pela mesma mensagem do 'jogar'
  *  {Dv, Ops, seed, T, vida, nomes, esc} + {N, H, maxOps, Nmin}. Progresso: ('refazer', 0) e depois ('analise', 0..1),
  *  que anda a cada amostra (uma decisão leva segundos); no fim de cada decisão vem junto a DecisaoNaTela pronta. */
@@ -235,7 +234,7 @@ export function analisarParaTela(d: any, pg: (fase: string, p: number, decisao?:
 export const LIMIARES = { boa: 3, imprecisao: 8, erro: 15 } as const;
 export type Classe = 'melhor' | 'boa' | 'imprecisao' | 'erro' | 'grave' | 'inconclusivo';
 export const NOME_CLASSE: Record<Classe, string> = { melhor: 'Melhor jogada', boa: 'Boa', imprecisao: 'Imprecisão', erro: 'Erro', grave: 'Erro grave', inconclusivo: 'Inconclusivo' };
-export interface Veredito { classe: Classe; perda: number; melhor: ResultadoOpcao; sua: ResultadoOpcao; motivo: string }
+interface Veredito { classe: Classe; perda: number; melhor: ResultadoOpcao; sua: ResultadoOpcao; motivo: string }
 
 const notaTxt = (o: ResultadoOpcao) => String(Math.round(o.nota * 100));
 /** a classe de uma perda em pp (perda ≤ 0: a sua foi a melhor) */
@@ -248,7 +247,7 @@ export function classeDaPerda(perda: number): Classe {
 }
 
 /** abaixo disto (pontos) duas notas contam como iguais mesmo sem ruído medido */
-export const EMPATE_MIN = 0.5;
+const EMPATE_MIN = 0.5;
 const ptsTxt = (x: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 /** o veredito de uma decisão: compara a nota média da sua opção com a da melhor (empate: a vida média desempata).
  *  Inconclusivo só com uma opção real ou com todas as notas empatadas dentro do ruído (e abaixo de LIMIARES.boa). */

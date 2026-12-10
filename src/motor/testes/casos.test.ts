@@ -11497,6 +11497,79 @@ caso('702.73a', "lote 76: Orvar — metamorfo: tem todos os tipos de criatura", 
   const ov = objN(e, 0, 'Orvar, the All-Form');
   ok(M.bate(e, ov, { sub: ['Ninja'] }, { voce: 0 }) && M.bate(e, ov, { sub: ['Human'] }, { voce: 0 }), 'é Ninja e Humano');
 });
+caso('701.9b', "lote 77: Kefka — ao entrar cada jogador descarta e você compra um por tipo de carta descartado; {8}: cada oponente sacrifica e ele transforma", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Kefka, Court Mage'], [1, 'Grizzly Bears'], [2, 'Hill Giant']], mao: [[0, 'Forest'], [1, 'Llanowar Elves'], [2, 'Lightning Bolt']] }); e.pend = [];
+  const C = M.carta('Kefka, Court Mage'), ke = objN(e, 0, 'Kefka, Court Mage');
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)) && M.fxSuportado(C.atv[0].fx), 'gatilhos e ativada aceitos');
+  const ctx = ctxFonte(0, ke.id), qq = comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]);
+  for (const f of C.gat[0].fx) M.executar(e, f, ctx, qq);
+  igual([naZona(e, 0, 'cemiterio'), naZona(e, 1, 'cemiterio'), naZona(e, 2, 'cemiterio')], [['Forest'], ['Llanowar Elves'], ['Lightning Bolt']], 'cada um descartou');
+  igual(e.jogs[0].zonas.mao.length, 3, 'terreno, criatura e mágica instantânea: compra 3');
+  for (const f of C.atv[0].fx) M.executar(e, f, ctx, qq);
+  igual([objN(e, 1, 'Grizzly Bears'), objN(e, 2, 'Hill Giant')].map(o => o ? o.zona : 'fora'), ['fora', 'fora'], 'cada oponente sacrificou');
+  igual([ke.face, M.temKw(e, ke, 'voar')], [0, true], 'transformou: Kefka, Ruler of Ruin voa');
+  const D = M.dadoDe(e, ke); ok(D.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilho da face de trás aceito');
+  e.turno.ativo = 1; M.evento(e, { ev: 'perdeVida', j: 1, q: 3 }); igual(e.pend.length, 0, 'no turno do oponente: nada');
+  e.turno.ativo = 0; M.evento(e, { ev: 'perdeVida', j: 1, q: 3 }); igual(e.pend.length, 1, 'no seu turno: dispara');
+  const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length - m0, 3, 'compra 3');
+});
+caso('607.2a', "lote 77: Maralen — Elfo ou Fada seu entra: exila as 2 do topo do oponente alvo; pode conjurar uma de graça com VM até o número de Elfos e Fadas", () => {
+  for (const elfos of [0, 1]) {
+    const e = cena({ campo: [[0, 'Maralen, Fae Ascendant'], ...(elfos ? [[0, 'Llanowar Elves'] as [number, string]] : [])] }); e.pend = [];
+    const G = e.jogs[1].zonas.grimorio;
+    for (const n of ['Hill Giant', 'Grizzly Bears']) { const o = e.por(1, n, { zona: 'grimorio' }); G.splice(G.indexOf(o.id), 1); G.push(o.id); }
+    const C = M.carta('Maralen, Fae Ascendant'), ma = objN(e, 0, 'Maralen, Fae Ascendant');
+    ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+    const ctx = { ...ctxFonte(0, ma.id), alvos: [[{ jog: 1 }]] };
+    for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'jogar') || ops[0]));
+    const urso = e.objs[e.jogs[1].zonas.exilio.concat(e.pilha).find(id => e.objs[id].n === 'Grizzly Bears')!];
+    igual([naZona(e, 1, 'exilio').includes('Hill Giant'), urso && urso.zona], [true, elfos ? 'pilha' : 'exilio'],
+      elfos ? 'dois Elfos/Fadas: conjura o urso (VM 2) de graça' : 'só a Maralen: VM 1 não alcança o urso');
+  }
+});
+caso('107.3m', "lote 77: Zaxara — conjura mágica com {X}: ficha Hidra 0/0 com X marcadores +1/+1", () => {
+  const e = cena({ campo: [[0, 'Zaxara, the Exemplary']] }); e.pend = [];
+  const C = M.carta('Zaxara, the Exemplary');
+  ok(M.gatOk(C.gat[0]) && M.fxSuportado(C.atv[0].fx), 'gatilho e mana aceitos');
+  M.evento(e, { ev: 'conjura', id: e.por(0, 'Hill Giant', { zona: 'exilio' }).id, j: 0, de: 'mao' }); igual(e.pend.length, 0, 'sem X: nada');
+  const fb = e.por(0, 'Fireball', { zona: 'mao' }); M.mover(e, fb.id, 'pilha'); fb.pil = { x: 3, alvos: [[{ jog: 1 }]], ctrl: 0, opc: {} };
+  M.evento(e, { ev: 'conjura', id: fb.id, j: 0, de: 'mao' }); igual(e.pend.length, 1, 'Fireball (X = 3): dispara');
+  M.avancar(e); resolveCom(e);
+  const hi = e.campo.map(id => e.objs[id]).find(o => o.ficha && (M.dadoDe(e, o).sub || []).includes('Hydra'));
+  igual(hi ? [M.poder(e, hi), M.resistencia(e, hi)] : null, [3, 3], 'Hidra 3/3');
+});
+caso('122.1', "lote 77: Ixhel — no seu final, cada oponente com 3 ou mais venenos exila o topo virado; você pode jogá-la com mana de qualquer cor", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Ixhel, Scion of Atraxa']] }); e.pend = [];
+  e.jogs[1].veneno = 3; e.jogs[2].veneno = 2;
+  const C = M.carta('Ixhel, Scion of Atraxa'), ix = objN(e, 0, 'Ixhel, Scion of Atraxa');
+  ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const g1 = e.jogs[1].zonas.grimorio.length, g2 = e.jogs[2].zonas.grimorio.length;
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, ix.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual([e.jogs[1].zonas.exilio.length, g1 - e.jogs[1].zonas.grimorio.length, e.jogs[2].zonas.exilio.length, g2 - e.jogs[2].zonas.grimorio.length], [1, 1, 0, 0], 'só o de 3 venenos exila');
+  const ex = e.objs[e.jogs[1].zonas.exilio[0]];
+  ok(M.podeJogarDe(e, 0, ex), 'você pode jogar a exilada');
+});
+caso('613.4c', "lote 77: Ramses — os outros Assassinos seus ganham +1/+1", () => {
+  const e = cena({ campo: [[0, 'Ramses, Assassin Lord'], [0, 'Royal Assassin'], [1, 'Royal Assassin']] }); e.pend = [];
+  const C = M.carta('Ramses, Assassin Lord'), ra = objN(e, 0, 'Ramses, Assassin Lord');
+  ok(C.est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
+  igual([M.poder(e, ra), M.poder(e, objN(e, 0, 'Royal Assassin')), M.poder(e, objN(e, 1, 'Royal Assassin'))], [4, 2, 1], 'só o seu outro Assassino');
+});
+caso('606.3', "lote 77: Commodore Guff — −3: compra X e X de dano em cada oponente (X = seus planeswalkers); no final põe lealdade em outro planeswalker", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Commodore Guff'], [0, 'Ajani Goldmane']] }); e.pend = [];
+  const C = M.carta('Commodore Guff'), gu = objN(e, 0, 'Commodore Guff'), aj = objN(e, 0, 'Ajani Goldmane');
+  ok(M.gatOk(C.gat[0]) && C.atv.every((a: any) => M.fxSuportado(a.fx)), 'gatilho e ativadas aceitos');
+  const m0 = e.jogs[0].zonas.mao.length, v = [1, 2].map(j => e.jogs[j].vida);
+  for (const f of C.atv[1].fx) M.executar(e, f, ctxFonte(0, gu.id), null);
+  igual([e.jogs[0].zonas.mao.length - m0, ...[1, 2].map(j => v[j - 1] - e.jogs[j].vida)], [2, 2, 2], 'compra 2; 2 em cada oponente');
+  const l0 = aj.marc.loyalty || 0;
+  M.executar(e, C.gat[0].fx[0], { ...ctxFonte(0, gu.id), alvos: [[{ o: aj.id, ts: aj.ts }]] }, null);
+  igual((aj.marc.loyalty || 0) - l0, 1, 'Ajani +1 de lealdade');
+  M.executar(e, C.atv[0].fx[0], ctxFonte(0, gu.id), null);
+  const wz = e.campo.map(id => e.objs[id]).find(o => o.ficha && (M.dadoDe(e, o).sub || []).includes('Wizard'));
+  ok(!!wz && M.atvDe(e, wz).some((a: any) => a.fx.some((f: any) => f.op === 'mana')), '+1: Mago 1/1 com {T}: {R}');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

@@ -16,7 +16,7 @@ export function contarRodada(r: Relogio, e: any, n: number, antesDaVolta?: () =>
 }
 
 /** acabou o tempo: vence quem está vivo com mais vida (empate: o primeiro na ordem dos jogadores); -1 = ninguém */
-export function vencedorPorVida(e: any): number {
+function vencedorPorVida(e: any): number {
   const v = e.jogs.filter((J: any) => !J.saiu).sort((a: any, b: any) => b.vida - a.vida);
   return v.length ? v[0].i : -1;
 }

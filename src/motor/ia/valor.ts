@@ -9,7 +9,7 @@ const RAMP: Record<string, number> = { pedra: 1, dork: 1, terreno: 1, tesouro: 0
 const ALCANCE: Record<string, number> = { permanente: 1.1, criaturaMais: 1, criatura: 0.9, artenc: 0.7, outro: 0.5, '': 0.5 };
 
 /** o valor de cada função que a carta faz (0 = não faz); repetir (gatilho, ativada, estática) vale mais */
-export function funcoesDe(P: Perfil): Record<keyof typeof PESO_FUNCAO, number> {
+function funcoesDe(P: Perfil): Record<keyof typeof PESO_FUNCAO, number> {
   const rep = (k: string, x: number) => (P.rep.has(k) ? x * 2.5 : x);
   const v = { ramp: 0, draw: 0, removal: 0, wipe: 0, protect: 0, counter: 0 };
   if (P.ramp) v.ramp = RAMP[P.ramp] ?? 0.5;

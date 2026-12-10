@@ -6,8 +6,8 @@
  "exato": 65,
  "principal_no_gab": 73,
  "gab_nos_prev": 77,
- "sem_palpite": 21,
- "falsos": 35,
+ "sem_palpite": 22,
+ "falsos": 34,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -1814,19 +1814,13 @@
    "gab_sec": [
     23
    ],
-   "prev_principal": 3,
-   "prev_todos": [
-    3
-   ],
-   "ativos": [
-    "ataque"
-   ],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },

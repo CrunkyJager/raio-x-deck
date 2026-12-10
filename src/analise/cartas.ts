@@ -8,7 +8,7 @@ import { est } from './estado';
 await carregarIndice();   // T49: sem o cards-db.js no index, os nomes vêm do db/indice.json; as cartas, por identidade (run)
 export const DB = bancoRaiox();
 export const F: Dic<number> = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i]));
-export const TAGS: string[] = DB.tags;
+const TAGS: string[] = DB.tags;
 export const IDX: Dic<string> = {};
 for (const n of nomesDoBanco()) {
   IDX[norm(n)] = n;
@@ -32,9 +32,9 @@ export function lookupName(name: string): string | null {
   return null;
 }
 // seções que aparecem nas exportações (Moxfield, Archidekt, LigaMagic, MTGO, MTGA), em inglês e português
-export const SEC_CMD = /^(commanders?|comandantes?|cmdr)$/;
-export const SEC_MAIN = /^(deck|main|mainboard|lista|companion|companheiro|creatures?|criaturas?|lands?|terrenos?|artifacts?|artefatos?|enchantments?|encantamentos?|instants?|instant[aâ]neas?|m[aá]gicas instant[aâ]neas|sorcer(y|ies)|feiti[cç]os?|planeswalkers?|batalhas?|battles?|other|outros?)$/;
-export const SEC_OUT = /^(sideboard|maybeboard|maybe|considering|side|reserva|tokens?|fichas?)\b/;
+const SEC_CMD = /^(commanders?|comandantes?|cmdr)$/;
+const SEC_MAIN = /^(deck|main|mainboard|lista|companion|companheiro|creatures?|criaturas?|lands?|terrenos?|artifacts?|artefatos?|enchantments?|encantamentos?|instants?|instant[aâ]neas?|m[aá]gicas instant[aâ]neas|sorcer(y|ies)|feiti[cç]os?|planeswalkers?|batalhas?|battles?|other|outros?)$/;
+const SEC_OUT = /^(sideboard|maybeboard|maybe|considering|side|reserva|tokens?|fichas?)\b/;
 export function parseList(text: string) {
   const out = { cards: [] as string[], cmdHint: [] as string[], unknown: [] as string[] };
   let section = 'main';
@@ -129,7 +129,7 @@ export const ROLES: { k: string; n: string; tags: string[]; rx?: RegExp }[] = [
 // T44: as funções vêm do banco próprio (src/analise/banco.ts: o que a carta faz, escrito do Oracle). Etiqueta do Scryfall e
 // regex ficam de reserva: carta fora do banco, carta com frase em `falta`, e as funções de tema que o banco ainda não
 // separa bem (SEMPRE_RESERVA: multiplicar, combate, acelerar). Travar e política vêm das marcas da T32 (banco.ts).
-export const SEMPRE_RESERVA = new Set(['amplify', 'combat', 'speed']);
+const SEMPRE_RESERVA = new Set(['amplify', 'combat', 'speed']);
 export function rolesOf(c: Carta) {
   const s = new Set<string>(), pb = est.semBanco ? null : perfilBanco(c.name);
   for (const r of ROLES) if (!pb || pb.falta || SEMPRE_RESERVA.has(r.k)) { if (r.tags.some(t => c.tags.includes(t)) || (r.rx && r.rx.test(c.o))) s.add(r.k); }

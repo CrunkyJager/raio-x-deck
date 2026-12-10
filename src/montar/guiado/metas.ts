@@ -15,7 +15,7 @@ export const META: Meta = { base: [10,13.6,7.3,2.5,5.2,1.8], contraAzul: 3.7, ve
   // terrenos = a + b × custo médio das mágicas (regressão nos decks médios) + a mais/a menos por tema, bracket e orçamento
   terrenos: { a: 31.53, b: 1.28, tema: { voltron: 0.1, tokens: -0.4, counters: 0.3, graveyard: 0.4, artifacts: -1, enchant: -0.2, spells: -0.7, sac: -0.6, life: -0.3, lands: 1.9, combat: -0.5, draw: 0.1, flying: -0.5, tribe: -0.2 }, bracket: { 1: 1, 2: 0.5, 3: 0.2, 4: -0.5 }, barato: 1 } };
 pagina.metas = (on: Set<string>, I: Set<string>, d: Deck, tb: string) => metas(on, I, d, tb); // para a análise usar as mesmas metas (teste: raiox:refsMeta)
-export const META_N: Dic<string> = { voltron: 'Auras e equipamentos', tokens: 'Fichas', counters: 'Marcadores', graveyard: 'Cemitério', artifacts: 'Artefatos', enchant: 'Encantamentos', spells: 'Mágicas', sac: 'Sacrifício', life: 'Ganho de vida', lands: 'Landfall', combat: 'Ataque', draw: 'Comprar muitas', flying: 'Voar', tribe: 'Tribo' };
+const META_N: Dic<string> = { voltron: 'Auras e equipamentos', tokens: 'Fichas', counters: 'Marcadores', graveyard: 'Cemitério', artifacts: 'Artefatos', enchant: 'Encantamentos', spells: 'Mágicas', sac: 'Sacrifício', life: 'Ganho de vida', lands: 'Landfall', combat: 'Ataque', draw: 'Comprar muitas', flying: 'Voar', tribe: 'Tribo' };
 // vários temas: média das diferenças dos temas marcados. Cada meta vem com a conta, para a tela mostrar.
 export function metas(on: Set<string>, I: Set<string>, d: Deck, tb: string) {
   const ts = [...on].filter(t => META.tema[t]);

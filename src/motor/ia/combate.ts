@@ -8,7 +8,7 @@ import { logLigado, registrar } from './motivo';
 
 type Agente = (e: Estado, p: Pergunta) => number;
 /** opções de combate olhadas por decisão (a do básico, pronto e todos vêm primeiro) */
-export const MAX_OPS_COMBATE = 5;
+const MAX_OPS_COMBATE = 5;
 
 /** as opções de combate que valem um olhar: a do básico, "pronto", "todos" e cada ataque/bloqueio (o de mais poder
  *  primeiro); a mesma criatura no mesmo alvo uma vez só */

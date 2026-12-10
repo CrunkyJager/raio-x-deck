@@ -7,7 +7,7 @@ import { CONC, temasIdeia, triboDeck } from './passo2';
 import { META, metas, num } from './metas';
 
 // ---------- passo 3: montar junto ----------
-export let POOL: Carta[] | null = null, POOLK = '';
+let POOL: Carta[] | null = null, POOLK = '';
 export function pool() {
   const I = base.ident(), k = [...I].sort().join('');
   if (POOL && POOLK === k) return POOL;
@@ -21,9 +21,9 @@ export function pool() {
   POOL.sort((a, b) => a.r - b.r);
   return POOL;
 }
-export const canBeCommanderOnly = (c: Carta) => /Background/.test(c.t) && !/Creature/.test(c.t); // antecedentes só como segundo comandante
-export const isLandC = (c: Carta) => base.isLand(c);
-export function encaixa(c: Carta, on: Set<string>, tb: string) {
+const canBeCommanderOnly = (c: Carta) => /Background/.test(c.t) && !/Creature/.test(c.t); // antecedentes só como segundo comandante
+const isLandC = (c: Carta) => base.isLand(c);
+function encaixa(c: Carta, on: Set<string>, tb: string) {
   if (isLandC(c)) return [];
   const out: string[] = [];
   for (const k of on) {
@@ -84,21 +84,21 @@ export function estado() {
   if (edh && !edh.pags.length) edh = null;
   return { d, I, on, tb, AP, edh, slots, lands, spells, total, usd, gc, tut, landsT, landsPura, TF, vagasSpells, media };
 }
-export type Estado = ReturnType<typeof estado>;
+type Estado = ReturnType<typeof estado>;
 /** uma etapa do trilho do passo 3: meta (alvo) e quanto o deck já tem */
-export interface Slot { k: string; n: string; why: string; alvo: number; tem: number }
-export interface Sug { c: Carta; nota: number; fit: string[]; ps: Set<string> }
+interface Slot { k: string; n: string; why: string; alvo: number; tem: number }
+interface Sug { c: Carta; nota: number; fit: string[]; ps: Set<string> }
 export let P3 = { slot: '', pag: 6 };
-export const RAMP_OK = new Set(['pedra', 'dork', 'terreno', 'tesouro']);
-export const RAMP_BASE: Dic<number> = { pedra: 1, terreno: 0.95, dork: 0.85, tesouro: 0.45 };
+const RAMP_OK = new Set(['pedra', 'dork', 'terreno', 'tesouro']);
+const RAMP_BASE: Dic<number> = { pedra: 1, terreno: 0.95, dork: 0.85, tesouro: 0.45 };
 // preço pesa sempre (a mesma função existe barata); com orçamento definido pesa o dobro
-export function pesoPreco(c: Carta, E: Estado) {
+function pesoPreco(c: Carta, E: Estado) {
   const brlC = (c.usd || 0) * (raioX.usd || 5.56); if (brlC < 3) return 0;
   const capC = num(E.d.alvo.tetoCarta), teto = num(E.d.alvo.teto);
   const ref = capC || (teto ? Math.max(5, teto / 60) : 25);
   return (capC || teto ? 0.4 : 0.22) * Math.log2(1 + brlC / ref);
 }
-export function proximo(E: Estado) {
+function proximo(E: Estado) {
   if (E.total >= 100) return null;
   const falta = E.slots.filter(x => x.tem < x.alvo);
   // feitiços primeiro (a curva decide os terrenos); terreno quando as mágicas já ocupam a vaga delas
@@ -108,7 +108,7 @@ export function proximo(E: Estado) {
   if (E.lands < E.landsT) return 'lands';
   return E.on.size ? 'tema' : 'mais';
 }
-export function cabeNivel(c: Carta, E: Estado) {
+function cabeNivel(c: Carta, E: Estado) {
   const br = +E.d.alvo.br || 0;
   if (br) {
     if (br < 4 && c.tags.includes('mass-land-denial')) return false;
@@ -190,14 +190,14 @@ export function porque(s: Sug, k: string, E: Estado) {
   r.push(`Popularidade: nº ${c.r.toLocaleString('pt-BR')} no Commander`);
   return r;
 }
-export function pipsDeck(d: Deck) {
+function pipsDeck(d: Deck) {
   const p: Dic<number> = {}; for (const x of base.ident()) p[x] = 0;
   for (const [n, q] of Object.entries(d.cartas)) { const c = carta(n); if (!c || isLandC(c)) continue; ((c.m || '').split(' // ')[0].match(/\{[^}]+\}/g) || []).forEach(s => s.slice(1, -1).split('/').forEach(x => { if (x in p) p[x] += q; })); }
   for (const n of d.cmds) ((carta(n).m || '').match(/\{[^}]+\}/g) || []).forEach(s => s.slice(1, -1).split('/').forEach(x => { if (x in p) p[x] += 2; }));
   return p;
 }
 export const BASICO: Dic<string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
-export function planoBasicos(E: Estado): [string, number][] {
+function planoBasicos(E: Estado): [string, number][] {
   const falta = Math.min(E.landsT - E.lands, 100 - E.total); if (falta <= 0) return [];
   const cores = [...E.I]; if (!cores.length) return [['Wastes', falta]];
   const p = pipsDeck(E.d); const tot = cores.reduce((s, x) => s + p[x], 0) || cores.length;

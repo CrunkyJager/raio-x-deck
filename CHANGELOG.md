@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.266.0 — 09/12/2026 · T64 parte 2 (limpezas) e lote 77
+- BONESINGER (T64): o Worker recebe o banco pela página uma vez só (plugin `bancoPorMensagem` no vite.config.ts troca `src/dados/cartas.ts` por `cartas-worker.ts`): Worker 2,64 MB → 465 KB. README com "Como rodar". knip: 209 → 24 exports/tipos sem uso (código morto apagado).
+- SPIRITSEER (lote 77): Kefka, Maralen, Zaxara, Ixhel, Ramses, Commodore Guff; Okaun e Obeka com falta registrada. Motor: lembradas guarda os tipos, evento com valorX, "cada" com marcadores por jogador. Com ele a fila da T33 zera (0 de 1735 cartas coladas sem registro).
+
 ## v0.265.0 — 09/12/2026 · lote 76 do motor
 - SPIRITSEER: Knuckles, Y'shtola, Winota e Phenax completas; Tinybones, Yuriko, The Gitrog, Zenos, Nelly Borca e Orvar com falta registrada. Motor (`src/motor/fx/zonas.ts`): cavar pondo no campo atacando (Winota), mover com quantidade "até {conta}" (Gitrog), sacrificar grava a última informação da carta (ctx.sac).
 - Gabarito 67/75/77 → **65/73/77**: com ficha no banco, Winota liga trapaça e Knuckles liga enchantress, e o principal sai pela ordem fixa do quadro (FRASE), não pelo peso. Base do CI atualizada; conserto (principal pelo peso) com o BONESINGER. Decidi sem você (revisar).

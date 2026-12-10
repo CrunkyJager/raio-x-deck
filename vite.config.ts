@@ -29,8 +29,25 @@ function classicos(): Plugin {
   };
 }
 
+// T64 (auditoria 01/12): no bundle do Worker do motor, src/dados/cartas.ts (que põe banco/cartas/*.json no bundle)
+// vira src/dados/cartas-worker.ts (o banco chega por mensagem). Sem isso o banco ia duas vezes ao navegador.
+function bancoPorMensagem(): Plugin {
+  const de = resolve('src/dados/cartas.ts'), para = resolve('src/dados/cartas-worker.ts');
+  return {
+    name: 'raiox-banco-por-mensagem',
+    enforce: 'pre',
+    apply: 'build',
+    async resolveId(fonte, quem) {
+      if (!quem || !/\/dados\/cartas(\.ts)?$/.test(fonte)) return null;
+      const r = await this.resolve(fonte, quem, { skipSelf: true });
+      return r && r.id === de ? para : null;
+    },
+  };
+}
+
 export default defineConfig({
   base: './',          // GitHub Pages em /raio-x-deck/ e python3 -m http.server na raiz, os dois
   plugins: [svelte(), classicos()],
   build: { outDir: 'dist', emptyOutDir: true },
+  worker: { format: 'es', plugins: () => [bancoPorMensagem()] },
 });

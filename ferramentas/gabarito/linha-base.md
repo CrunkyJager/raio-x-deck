@@ -10,8 +10,8 @@ Rodar de novo: `node ferramentas/gabarito/mede.js`. O CI (`ferramentas/ci/verifi
 | Principal exato | **65/109 (59,6%)** |
 | Principal previsto está no gabarito (principal ou secundário) | 73/109 (67,0%) |
 | Principal do gabarito aparece entre os planos ligados | 77/109 (70,6%) |
-| Sem plano nenhum | 21/109 |
-| Planos ligados que não estão no gabarito (falsos, soma) | 35 |
+| Sem plano nenhum | 22/109 |
+| Planos ligados que não estão no gabarito (falsos, soma) | 34 |
 
 ## Como se lê
 Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome. O principal previsto é o primeiro plano ligado na ordem do quadro (`FRASE`); a tribo não conta (não é plano do gabarito).
@@ -33,7 +33,7 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 29 Goad / política | `goad` | 4 | 2 | 2 | 0 |
 | 31 Group hug | `hug` | 4 | 4 | 4 | 0 |
 | 34 Combo infinito | `combo` | 4 | 0 | 1 | 0 |
-| 3 Aggro | `ataque` | 3 | 1 | 3 | 7 |
+| 3 Aggro | `ataque` | 3 | 1 | 3 | 6 |
 | 16 Spellslinger | `spells` | 3 | 2 | 2 | 3 |
 | 17 Storm / turno explosivo | `storm` | 3 | 3 | 3 | 3 |
 | 12 Landfall | `landfall` | 3 | 3 | 3 | 2 |

@@ -13,7 +13,7 @@ import { H, emOk, objsDe } from '../efeitos';
 //   mantemNome          "except its name is [o próprio]" (Chameleon, Master of Disguise)
 //   mantemHabil         true = "has [this]'s other abilities" (Sakashima); 'esta' = "has this ability" (Thespian's Stage)
 //   ptMetade            "power and toughness are half that creature's, rounded up" (Saw in Half)
-export const EXCETO = ['maisTipos', 'maisSub', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade'];
+const EXCETO = ['maisTipos', 'maisSub', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade'];
 const un = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
 const soma = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...(a || []), ...b] : a;
 const ehCopia = (a: any) => (a.fx || []).some((f: Efeito) => f.op === 'copiarPermanente');

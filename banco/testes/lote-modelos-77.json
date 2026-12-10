@@ -1,0 +1,53 @@
+{
+ "bloco": "lote-modelos-77",
+ "por": "adepto-b",
+ "em": "2026-12-09",
+ "nota": "T33: comandantes do gabarito sem registro, os 8 que restavam na fila (8 cartas)",
+ "casos": [
+  {
+   "carta": "Kefka, Court Mage",
+   "situacao": "entra; cada jogador descarta (um terreno, uma criatura e um feitiço)",
+   "espera": "você compra 3; {8}: cada oponente sacrifica e o Kefka transforma"
+  },
+  {
+   "carta": "Kefka, Court Mage",
+   "situacao": "transformado; oponente perde 3 no seu turno",
+   "espera": "compra 3; no turno do oponente, nada"
+  },
+  {
+   "carta": "Maralen, Fae Ascendant",
+   "situacao": "entra mirando um oponente",
+   "espera": "exila as duas do topo dele; pode conjurar de graça uma de VM até o número de Elfos e Fadas"
+  },
+  {
+   "carta": "Zaxara, the Exemplary",
+   "situacao": "conjura uma mágica com X = 3",
+   "espera": "ficha Hidra 0/0 com 3 marcadores +1/+1"
+  },
+  {
+   "carta": "Ixhel, Scion of Atraxa",
+   "situacao": "final do seu turno; um oponente com 3 venenos e outro com 2",
+   "espera": "só o de 3 exila o topo virado; você pode jogá-la"
+  },
+  {
+   "carta": "Ramses, Assassin Lord",
+   "situacao": "com outro Assassin",
+   "espera": "o outro Assassin fica +1/+1; o Ramses não"
+  },
+  {
+   "carta": "Commodore Guff",
+   "situacao": "−3 com dois planeswalkers",
+   "espera": "compra 2 e 2 de dano em cada oponente"
+  },
+  {
+   "carta": "Okaun, Eye of Chaos",
+   "situacao": "no campo",
+   "espera": "só o corpo 3/3 (moeda é falta)"
+  },
+  {
+   "carta": "Obeka, Brute Chronologist",
+   "situacao": "no campo",
+   "espera": "só o corpo 3/4 (terminar o turno é falta)"
+  }
+ ]
+}
