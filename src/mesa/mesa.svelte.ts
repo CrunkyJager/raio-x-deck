@@ -433,7 +433,7 @@ async function jogaEu() {
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
   apagaPartida();
-  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true, agentes: agentesVivo(Ops.length, 'basico') }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
+  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true, espera: true, agentes: agentesVivo(Ops.length, 'basico') }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   S.euOff = true; S.euTxt = 'Buscando as cartas…';
   await espera6s(buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome))));
@@ -530,7 +530,7 @@ function x1Recebe(d: any) {
   if (typeof d === 'string') d = x1Obj(d);
   if (!X1 || !d) return;
   if (d.tp === 'deck' && X1.eu === 0) {
-    const msg = { Dv: deckVivo(), Ops: [d.Dv], seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes: [meuCmd(), d.nome || 'Amigo'], ks: [0, 1], pagaAMao: true };
+    const msg = { Dv: deckVivo(), Ops: [d.Dv], seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes: [meuCmd(), d.nome || 'Amigo'], ks: [0, 1], pagaAMao: true, espera: true };
     x1Envia({ tp: 'inicio', msg }); x1Comeca(msg, 0);
   } else if (d.tp === 'inicio' && X1.eu === 1) x1Comeca(d.msg, 1);
   else if (d.tp === 'esc' && JG && JG.rede && d.n === JG.esc.length) { JG.esc.push(d.v); avancaEu(); }

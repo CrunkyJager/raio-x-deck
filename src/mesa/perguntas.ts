@@ -128,7 +128,9 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         // Felipe 26/11: a Mesa indica, não limita. Fora da fase principal ela para sempre que você tem algo para usar
         // (instantânea, habilidade, lampejo: CR 117.1a) ou para responder; só passa sozinha quando o único lance é mana.
         const temLance = p.ops.some((o: any) => o.a !== 'passar' && o.a !== 'mana' && o.a !== 'manaEsc');
-        if (!minha && !responde && !temLance && !M.somaMana(J.reserva)) return passar;
+        // Felipe 10/12: nunca passar sozinho no passo final do oponente (a pausa entregaria se você tem resposta na mão)
+        const fimDele = !!J.espera && e.turno.ativo !== s.daVez && e.turno.passo === 'final';
+        if (!minha && !responde && !fimDele && !temLance && !M.somaMana(J.reserva)) return passar;
         // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
         // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
         // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).

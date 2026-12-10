@@ -15,6 +15,7 @@ export interface Jogador {
   nome: string; vida: number; saiu?: string | boolean;   // o motivo (M.sair) ou true
   zonas: Record<ZonaJog, number[]>;
   reserva: Mana;
+  espera?: boolean;     // humano na Mesa (Felipe 10/12): a prioridade não passa sozinha nos momentos de resposta (M.esperaHumano)
   pagaAMao?: boolean;   // humano na Mesa: escolhe as fontes de mana ao conjurar/ativar (pilha/pagar.ts pagarAMao); a IA usa o plano
   [campo: string]: any;
 }
@@ -166,6 +167,7 @@ export interface Motor {
   lkiDe(e: Estado, o: Obj): any;
   podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
+  esperaHumano(e: Estado, j: number): boolean;
   alvosPossiveis(e: Estado, a: Alvo, ctx: Ctx): AlvoEscolhido[];
   podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
   // efeitos.ts

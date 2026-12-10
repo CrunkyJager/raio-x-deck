@@ -138,8 +138,16 @@ M.passoPrioridade = (e: Estado) => {
   }
   const ops = M.opcoesPrioridade(e, P.j, true);
   if (ops.some(o => o.a !== 'passar' && o.a !== 'mana')) { e.perg = { j: P.j, tipo: 'acao', ops }; return 'perg'; }
+  if (M.esperaHumano(e, P.j)) { e.perg = { j: P.j, tipo: 'acao', ops: M.opcoesPrioridade(e, P.j) }; return 'perg'; }
   M.passar(e);
   return 'passou';
+};
+// Felipe 10/12: o humano (J.espera) sem jogada também é perguntado quando o oponente poderia ler a pausa: com algo na
+// pilha, nas suas fases principais (passar o turno é clique dele) e no passo final do oponente. A IA segue passando.
+M.esperaHumano = (e: Estado, j: number) => {
+  if (!e.jogs[j].espera) return false;
+  const T = e.turno;
+  return e.pilha.length > 0 || (T.ativo === j ? T.passo === 'principal1' || T.passo === 'principal2' : T.passo === 'final');
 };
 M.passar = (e: Estado) => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P.j); };
 // desistiu de ativar (o custo não fechou depois de escolher os alvos: o desconto do Professor Hojo depende do alvo): a mesma
