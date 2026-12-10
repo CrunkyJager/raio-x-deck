@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -196,6 +196,7 @@ export function valorPlano(A: Analise, c: Carta) {
   // o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano dele
   const anima = animaCmd(A, c);
   if (anima) { soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`); peca += 2; }   // T68: é peça do plano do comandante (Bello: Chimil saía por Enchantress's Presence)
+  else if (!est.semBanco && A.cmds.some(k => cmdCopiaDoCemiterio(k.name, c.name))) { soma(1, `${P.nome} a traz do cemitério como criatura`); peca += 1; }   // T68: Anikthea
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);

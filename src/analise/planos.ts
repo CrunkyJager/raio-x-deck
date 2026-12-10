@@ -504,7 +504,7 @@ export const PLANOS: Plano[] = [
     quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
     frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
     pesa: ({ c, o, ativos, soma }) => {   // moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5
-      if (!ativos.has('reanimar') && ENCHE_RX.test(o)) soma(1.5, 'enche o cemitério: combustível do plano');
+      if (!ativos.has('reanimar') && encheCemiterio(c.name, o)) soma(1.5, 'enche o cemitério: combustível do plano');
       else if (CEMIT_RX.test(c.o || '')) soma(1.5, 'joga do cemitério: valor de novo');
     },
   },
@@ -795,6 +795,13 @@ const TURNO_RX = /takes? an extra turn|extra turn after this one/i;
 const XDANO_RX = /deals? X damage|loses? X life|X damage to (each|any)|deals damage equal to X/i;
 const DOBRA_RX = /(tap|tapped) for mana, (its controller|you) adds? (an additional|one additional)|add (twice|double) that much|that much mana in any combination|If you would add mana[^.]*add twice|adds? an additional \{|produces? (twice|three times) as much|adds? (an additional )?one mana of any type that land produced/i;
 const REANIMA_RX = /(return|put) (target|up to \w+ target|a|another target) (\w+ )?creature cards? (with [^.]* )?from (a|your|any|target player's|an opponent's) graveyard (on)?to the battlefield|put (target|a) creature card from a graveyard onto the battlefield|Enchant creature card in a graveyard|creature cards? (from|in) (their|your) graveyards?[^.]*onto the battlefield|creature cards in your graveyard\. [^.]*return the chosen cards to the battlefield|(return|put) (that card|it) (on)?to the battlefield[^.]*(experience|graveyard)|cast (a )?creature spells? from your graveyard/i;
+/** T68: põe cartas suas no cemitério, pelo banco (moer a si (ou um jogador alvo, como Hedron Crab), olhar o topo e mandar o resto para o cemitério como Grisly Salvage e
+ *  Satyr Wayfinder, buscar para o cemitério como Entomb, descartar, dragar); a regex só para carta sem dado */
+function encheCemiterio(nome: string, o: string): boolean {
+  const b = est.semBanco ? null : comandanteBanco(nome); if (!b) return ENCHE_RX.test(o);
+  return temKw(b, 'dragar') || efeitos(b).some(e => (e.op === 'moer' && (e.quem === 'voce' || e.quem === 'alvoJogador' || e.quem === 'cadaJogador' || e.quem == null)) || (e.op === 'cavar' && e.resto === 'cemiterio' && (e.olha || 0) >= 3)
+    || (e.op === 'buscar' && e.para === 'cemiterio') || (e.op === 'descartar' && (e.quem === 'voce' || e.quem == null)));
+}
 const ENCHE_RX = /mills? (two|three|four|five|X|\w+) cards|discard (a|two|three|X) cards?|put the top \w+ cards of your library into your graveyard|\bDredge \d|\bEntomb\b|search your library for (a|up to \w+) (creature )?cards?[^.]*put (it|that card|them) into your graveyard/i;
 const CEMIT_RX = /\bFlashback\b|\bEscape\b|\bDredge \d|\bUnearth\b|\bEmbalm\b|\bEternalize\b|\bDisturb\b|\bJump-start\b|\bRetrace\b|\bAftermath\b|(cast|play) [^.]*from your graveyard|return (target|up to \w+ target) [^.]*card from your graveyard to your hand/i;
 const MILL_RX = /(target|each) (player|opponent)s? mills?|(target|each) (player|opponent)s? puts? the top [^.]* cards? of (their|his or her) library into (their|his or her) graveyard|If an opponent would mill|mills? (that many|twice that many|an additional)|exiles? the top [^.]* cards? of (their|each opponent's) library/i;
