@@ -5,7 +5,7 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 ## v0.284.0 — 10/12/2026 · Bello e Anikthea (T68)
 - BONESINGER (T68): carta que o comandante anima conta como peça e ameaça do plano (Bello: Chimil, Thran Dynamo), sem penalidade de custo. O encantamento que a Anikthea traz do cemitério é peça, e enche-cemitério vem pelo banco (Grisly Salvage, Satyr Wayfinder, Hedron Crab). Wildsear (cascata a encantamento) é motor do Enchantress. Banco de 30 ganhou SO (só alguns decks) e PARES (o efeito de cada troca).
 - Oubliette: a linha cabe no teto do tamanho.test.
-- BANCO30_LINHA
+- Banco de 30 (run 48667017713 × v0.283 48655025069): +1,59 × +1,45; Bello −5,0 → −1,0, Rin and Seri −4,0 → −3,0, ninguém piora. Baylen e Mothman estouraram o tempo no CI e, rodados à parte (48676721357), deram igual à 283. Bateria = base.
 
 ## v0.283.0 — 10/12/2026 · Mesa com setas e sons, provas lote 2–3, fila de fundo
 - WARLOCK (Mesa ao vivo): a pilha diz em português o que cada item faz; setas da pilha até o alvo, do atacante ao defensor, do bloqueador e ao escolher alvo (da mão/campo/pilha); giro animado ao virar/desvirar; cemitério e exílio piscam ao receber carta; o registro diz "é sacrificado"; sons com botão de mudo; masmorra não trava ao escolher e acende a do tabuleiro.
