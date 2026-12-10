@@ -1590,6 +1590,7 @@ export interface RxKw {
     | 'imortal'
     | 'desaparecer'
     | 'rebote'
+    | 'paradigma'
     | 'dobra'
     | 'eternizar'
     | 'agregar'

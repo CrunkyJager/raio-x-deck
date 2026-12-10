@@ -12323,6 +12323,30 @@ caso('701.12b', "lote 93: trocar o controle (Gilded Drake, Vedalken Plotter), da
   const os = nomes.map(n => e.objs[e.campo.find(id => e.objs[id].n === n)!]);
   igual([new Set(os.map(o => o.ctrl)).size, os.every(o => !o.virada), objN(e, 1, 'Forest').ctrl], [2, true, 1], 'Scrambleverse: sorteia entre os dois, desvira, terreno fica');
 });
+caso('702.192a', "lote 94: paradigma (Germination Practicum) — exila ao resolver; em cada primeira principal sua, pelo resto do jogo, conjura de graça uma cópia; uma repetição por nome", () => {
+  const F = Array(10).fill(0).map(() => [0, 'Forest']);
+  const e = cena({ campo: [...F, [0, 'Grizzly Bears']], mao: [[0, 'Germination Practicum'], [0, 'Germination Practicum']] });
+  const [g1, g2] = e.jogs[0].zonas.mao.map(id => e.objs[id]);
+  const b = objN(e, 0, 'Grizzly Bears'), marc = () => b.marc['+1/+1'] || 0;
+  M.avancar(e); conj(e, 'Germination Practicum'); resolveCom(e);
+  igual([g1.zona, marc(), (e.atras || []).length], ['exilio', 2, 1], 'exilada (não ao cemitério) e com a repetição');
+  const principal = (ativo: number) => {
+    (e as Estado).perg = null; e.turno.n++; e.turno.ativo = ativo; M.evento(e, { ev: 'fase', passo: 'principal1', ativo }); M.avancar(e);
+    for (let i = 0; i < 30 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); i++) {
+      const p = e.perg;
+      if (p.tipo === 'jogar') { respE(e, o => o.a === 'jogar'); continue; }
+      if (p.tipo === 'acao') { respE(e, o => o.a === 'passar'); continue; }
+      M.responder(e, M.agenteBasico()(e, p));
+    }
+  };
+  e.turno.n++; M.evento(e, { ev: 'fase', passo: 'principal1', ativo: 1 });
+  igual([e.pend.filter(p => p.k === 'atrasado').length, (e.atras || []).length], [0, 1], 'na principal do oponente: não dispara')
+  principal(0); igual([marc(), g1.zona, (e.atras || []).length], [4, 'exilio', 1], 'a cópia resolve: +2; a carta fica no exílio e a repetição segue');
+  principal(0); igual(marc(), 6, 'e de novo no outro turno seu');
+  ok(!e.jogs[0].zonas.exilio.some(id => e.objs[id].copia), 'a cópia não fica no exílio');
+  (e as Estado).perg = null; e.turno.ativo = 0; e.turno.passo = 'principal1'; M.avancar(e); conj(e, 'Germination Practicum'); resolveCom(e);
+  igual([g2.zona, (e.atras || []).length], ['exilio', 1], 'a segunda com o mesmo nome também vai ao exílio, sem outra repetição');
+});
 caso('502.3', "lote 93: Winter Orb / Static Orb — desvirados, cada jogador desvira no máximo 1 terreno / 2 permanentes; virados, não limitam", () => {
   const ini = (orb: string, virado: boolean) => { const e = cena({ campo: [[0, orb, { virada: virado }], [0, 'Forest', { virada: true }], [0, 'Forest', { virada: true }], [0, 'Island', { virada: true }], [0, 'Grizzly Bears', { virada: true }]], passo: 'limpeza' }); e.turno.ativo = 1; e.turno.feito = true; return e; };
   const ate = (e: EstadoTeste, esc: (ops: any[]) => number) => { let g = 0; const pr = (x: Estado) => x.turno.passo === 'principal1'; while (e.turno.passo !== 'principal1') { M.avancar(e, pr); if (e.perg && e.perg.tipo === 'desvirar') M.responder(e, esc(e.perg.ops), pr); else if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou'); } };
