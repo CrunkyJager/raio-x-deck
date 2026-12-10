@@ -15,6 +15,12 @@ Ferramenta de análise de decks de Commander (Magic), feita pelo CrunkyJager com
 Site estático no GitHub Pages: https://crunkyjager.github.io/raio-x-deck/
 Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Arena, do Edgar (artefato na conta do serviço).
 
+## Créditos e licenças no site (T41 parte 1, 10/12/2026, FARSEER)
+- `src/telas/Creditos.svelte`: seção fechada no rodapé ("Créditos e licenças"), com o aviso da Fan Content Policy da Wizards (português + texto em inglês exigido), Scryfall, Comprehensive Rules, MYP Cards/LigaMagic, EDHREC (o site não consulta; só médias agregadas), GPL-3 + GitHub, Forge (só conferência, nada distribuído) e bibliotecas/fontes. Leitura das licenças: `planejamento/licencas.md`.
+- O link do rodapé abre e rola sem trocar o `#` (trocar escondia a tela aberta); `#creditos` direto no endereço também abre.
+- Rodapé: "Funções e popularidade: Scryfall e EDHREC" virou "Funções e pesos das cartas: banco próprio" (vale desde a T45).
+- Pendente (Felipe): domínio próprio (registro.br) → Claude configura o Pages (CNAME) e o Firebase (domínio autorizado do login).
+
 ## Limpezas da auditoria (T64 parte 2, 09/12/2026, BONESINGER, ramo `t64-limpeza`)
 - **Banco de cartas uma vez só.** Antes ia no chunk `banco-*` (2,2 MB) e de novo dentro do `worker-*` (2,64 MB). Agora o bundle do Worker não leva o banco: o plugin `bancoPorMensagem` do `vite.config.ts` (só no build, em `worker.plugins`, `enforce: 'pre'`) troca `src/dados/cartas.ts` por `src/dados/cartas-worker.ts`, e a página manda o banco ao criar o Worker (`novoMotor()` em `src/mesa/mesa.svelte.ts`: primeira mensagem `{tipo: 'banco', db}`; `definirBanco` no worker). Worker 2,64 MB → 465 KB; `oracleHash` só aparece no `banco-*`. No `npm run dev` o Worker ainda usa o `cartas.ts` normal (o `definirBanco` de lá não faz nada). `anotandoFaltas` foi para `src/dados/faltas-banco.ts` (as duas versões reexportam).
 - **README** com "Como rodar" (Node 22, `npm ci`, `dev`, `build`, `check`, `test`).

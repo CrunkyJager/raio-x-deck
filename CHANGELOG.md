@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.268.0 — 10/12/2026 · T41 parte 1: créditos e licenças
+- Rodapé ganha "Créditos e licenças" (Wizards/Fan Content Policy com o texto exigido, Scryfall, regras, preços, EDHREC, GPL-3, Forge, bibliotecas). Link abre a seção sem trocar de tela.
+- Frase do rodapé sobre a origem das funções corrigida: banco próprio, não EDHREC (desde a T45). Decidi sem você (revisar): textos dos créditos.
+- Domínio próprio fica para quando o Felipe registrar.
+
 ## v0.267.0 — 10/12/2026 · T65 (principal pelo peso) e lote 78
 - BONESINGER (T65): o plano principal sai pelo peso na mistura (`compararPlanos` em `planos.ts`); no empate, o plano mais raro entre os comandantes (`src/analise/raridade-planos.json`, gerado por `ferramentas/planos-raridade.mjs`) e só no fim a ordem FRASE. Gabarito **65/73/77 → 67/75/77** (volta à meta). Foto dos 34 decks: trocas iguais; só a ordem da mistura do Bello muda.
 - SPIRITSEER (lote 78): Pariah, Koma, Nelly Borca, The Gitrog, Tinybones, Yuriko e Orvar. Casos do lote 76 (Gitrog, Nelly) ajustados ao comportamento novo.
