@@ -266,7 +266,8 @@
       "dano",
       "fimCombate",
       "principal2",
-      "final"
+      "final",
+      "combate"
      ]
     },
     "turno": {
@@ -276,7 +277,7 @@
      ]
     }
    },
-   "description": "\"cast this spell only during …\" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)"
+   "description": "\"cast this spell only during …\" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente) · passo 'combate' = qualquer passo da fase de combate (Savage Beating: \"cast only during combat on your turn\")"
   },
   "xMax": {
    "$ref": "#/$defs/qtd",
@@ -867,6 +868,10 @@
     "ouHabilidade": {
      "const": true,
      "description": "só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro (\"…to cast creature spells or activate abilities of creatures\": Castle Garenbrig)"
+    },
+    "nomeDoAlvo": {
+     "type": "integer",
+     "description": "tem o mesmo nome do objeto escolhido como alvo N (\"and all other permanents with the same name as that permanent\": Maelstrom Pulse); virada para baixo não tem nome"
     }
    }
   },
@@ -1062,6 +1067,10 @@
     "seMagica": {
      "$ref": "#/$defs/filtro",
      "description": "magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro (\"target instant spell, sorcery spell, activated ability, or triggered ability\": Return the Favor)"
+    },
+    "dividemTipo": {
+     "const": true,
+     "description": "\"two target creatures … that share a creature type\" (Secret Tunnel): os alvos do grupo dividem ao menos um tipo de criatura"
     }
    }
   },

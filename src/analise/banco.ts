@@ -185,7 +185,7 @@ function remove(P: Perfil, f: F | string | null, x: Ctx, como: 'sai' | 'mao' | '
 }
 function limpa(P: Perfil, f: F, x: Ctx, qtd?: unknown) {
   if (noCemiterio(f) || f.zona === 'grimorio' || f.zona === 'mao') { if (noCemiterio(f)) poe(P, 'gyhate', x); return; }
-  if (deMim(f)) return;
+  if (deMim(f) || f.nomeDoAlvo !== undefined) return;   // nomeDoAlvo: "e as outras com o mesmo nome" (Maelstrom Pulse) é remoção do alvo, não limpa-mesa
   const t = f.tipo || [];
   if (t.length && !t.some(y => y === 'Creature' || y === 'Permanent' || y === 'Artifact' || y === 'Enchantment' || y === 'Planeswalker')) return;
   if (f.ctrl === 'oponente') P.wipe.lado = true;

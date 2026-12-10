@@ -12083,6 +12083,41 @@ caso('118.12', "lote 84: Dance of the Dead — na manutenção você PODE pagar 
   };
   igual([roda(true, 2), roda(false, 2), roda(true, 0)], [false, true, true], 'paga: desvira; não paga ou sem mana: fica virada');
 });
+caso('115.3', "lote 85: Secret Tunnel — {4},{T}: duas criaturas suas que dividem um tipo de criatura não podem ser bloqueadas", () => {
+  const e = cena({ campo: [[0, 'Secret Tunnel'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Elvish Mystic']] }); e.pend = [];
+  const S = objN(e, 0, 'Secret Tunnel'), h = M.carta('Secret Tunnel').atv[1], a = h.alvos[0], cx = ctxFonte(0, S.id);
+  ok(M.fxSuportado(h.fx) && M.alvoSuportado(a), 'aceito');
+  ok(M.temAlvos(e, a, cx, 2), 'dois Elfos: tem par');
+  const vistos: string[][] = [];
+  const esc = M.escolherAlvos(e, 0, h, h.fx, cx, (j: number, t: string, ops: Opcao[]) => { vistos.push(ops.filter(o => o.a === 'alvo').map(o => e.objs[o.o!].n)); return ops.find(o => o.a === 'alvo')!; });
+  ok(!vistos[0].includes('Grizzly Bears'), 'a Ursa não tem par');
+  igual(esc[0].map((x: any) => e.objs[x.o].n).sort(), ['Elvish Mystic', 'Llanowar Elves']);
+  M.mover(e, objN(e, 0, 'Elvish Mystic').id, 'cemiterio');
+  ok(!M.temAlvos(e, a, cx, 2), 'Ursa e um Elfo: sem par');
+});
+caso('601.3', "lote 85: Savage Beating — só no combate do seu turno; entrelaçar {1}{R} escolhe os dois modos", () => {
+  const e = cena({ campo: terras(5, 'Mountain'), mao: [[0, 'Savage Beating']] });
+  const sb = e.objs[e.jogs[0].zonas.mao[0]];
+  e.turno.ativo = 0; e.turno.passo = 'principal1'; ok(!M.podeConjurar(e, 0, sb), 'principal: não');
+  e.turno.passo = 'atacantes'; ok(M.podeConjurar(e, 0, sb), 'atacantes do seu turno: sim');
+  e.turno.passo = 'fimCombate'; ok(M.podeConjurar(e, 0, sb), 'fim do combate: sim');
+  e.turno.ativo = 1; e.turno.passo = 'atacantes'; ok(!M.podeConjurar(e, 0, sb), 'combate do oponente: não');
+  const f = M.carta('Savage Beating').fx[0];
+  igual([f.escolhe.max, M.custoModos(f, [0, 1]), M.custoModos(f, [1])], [2, { g: 1, p: ['R'] }, {}], 'os dois modos custam {1}{R} a mais');
+});
+caso('608.2b', "lote 85: Maelstrom Pulse — destrói o alvo e as outras permanentes com o mesmo nome", () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const alvo = objN(e, 1, 'Grizzly Bears'), fx = M.carta('Maelstrom Pulse').fx; ok(M.fxSuportado(fx), 'aceito');
+  const cx = { ...ctxDe(e), alvos: [[{ o: alvo.id, ts: alvo.ts }]] };
+  for (const f of fx) M.executar(e, f, cx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual(e.campo.map(id => e.objs[id].n), ['Hill Giant'], 'as três Ursas (de qualquer jogador) e o Gigante fica');
+});
+caso('105.2', "lote 85: Sultai Charm só destrói criatura monocolorida; Desecrate Reality só permanente de valor de mana par", () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Akiri, Fearless Voyager'], [1, 'Hill Giant'], [1, 'Sol Ring']] });
+  const cx = ctxDe(e), nomes = (a: any) => M.alvosPossiveis(e, a, cx).map((x: AlvoEscolhido) => e.objs[x.o!].n).sort();
+  igual(nomes(M.carta('Sultai Charm').alvos[0]), ['Grizzly Bears', 'Hill Giant'], 'Akiri (vermelha e branca) não');
+  igual(nomes(M.carta('Desecrate Reality').alvos[0]), ['Grizzly Bears', 'Hill Giant'], 'valor 2 e 4 (Akiri 3 e Sol Ring 1 não)');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

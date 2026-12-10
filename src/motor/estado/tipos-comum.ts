@@ -1,5 +1,5 @@
 // src/motor/estado/tipos-comum.ts — tipos de criatura, "tipo em comum" e "tipo escolhido", tirados do filtros.ts (teto de tamanho, 10/12).
-import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type PalavraChave, type TiposCriat } from '../nucleo';
+import { M, type AlvoEscolhido, type Ctx, type Dado, type Estado, type Filtro, type Obj, type PalavraChave, type TiposCriat } from '../nucleo';
 import { TRAVA } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 // tipos de criatura (CR 205.3m: subtipos de criatura e de Kindred); metamorfo (702.73a) = todos → 'todos'
@@ -10,6 +10,12 @@ const tiposDado = (d: Dado): TiposCriat => {
 };
 M.tiposCriatura = tiposCriatura;
 const comumCom = (a: TiposCriat, b: TiposCriat) => a === 'todos' ? (b === 'todos' || b.length > 0) : b === 'todos' ? a.length > 0 : a.some(t => b.includes(t));
+// alvos "that share a creature type" (Secret Tunnel): x divide tipo com cada um da lista; com a lista vazia, com algum de ops
+M.dividemTipo = (e: Estado, x: AlvoEscolhido, lista: AlvoEscolhido[], ops: AlvoEscolhido[]) => {
+  const tc = (y: AlvoEscolhido) => tiposCriatura(e, e.objs[y.o!]);
+  const par = (y: AlvoEscolhido) => y.o !== undefined && y.o !== x.o && comumCom(tc(x), tc(y));
+  return x.o !== undefined && (lista.length ? lista.every(par) : ops.some(par));
+};
 // conta {de:'cada', o:'tipoEmComum'}: as OUTRAS criaturas no campo (de qualquer jogador) que dividem ao menos um tipo de
 // criatura com o objeto da vez (Coat of Arms; metamorfo divide todos, 702.73a). No lote a contagem é por assinatura de
 // tipos (mil fichas de Goblin = uma contagem só), descontando a própria depois.

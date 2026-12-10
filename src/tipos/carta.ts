@@ -119,7 +119,7 @@ export interface Carta {
     subst?: RxSubst[];
   }[];
   /**
-   * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente)
+   * "cast this spell only during …" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente) · passo 'combate' = qualquer passo da fase de combate (Savage Beating: "cast only during combat on your turn")
    */
   conjurarSo?: {
     passo?:
@@ -133,7 +133,8 @@ export interface Carta {
       | 'dano'
       | 'fimCombate'
       | 'principal2'
-      | 'final';
+      | 'final'
+      | 'combate';
     turno?: 'seu' | 'oponente';
   };
   /**
@@ -477,6 +478,10 @@ export interface RxFiltro {
    * só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro ("…to cast creature spells or activate abilities of creatures": Castle Garenbrig)
    */
   ouHabilidade?: true;
+  /**
+   * tem o mesmo nome do objeto escolhido como alvo N ("and all other permanents with the same name as that permanent": Maelstrom Pulse); virada para baixo não tem nome
+   */
+  nomeDoAlvo?: number;
 }
 
 export interface RxCompara {
@@ -581,6 +586,10 @@ export interface RxAlvo {
    * magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro ("target instant spell, sorcery spell, activated ability, or triggered ability": Return the Favor)
    */
   seMagica?: RxFiltro;
+  /**
+   * "two target creatures … that share a creature type" (Secret Tunnel): os alvos do grupo dividem ao menos um tipo de criatura
+   */
+  dividemTipo?: true;
 }
 
 /**

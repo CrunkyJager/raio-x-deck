@@ -62,9 +62,9 @@ function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
 // viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
 M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n: number) => M.lote(() => {
   if (n <= 0) return true;
-  const f = a.f;
+  if (a.dividemTipo) { const l = alvosPoss(e, a, ctx); return l.some((x: any) => M.dividemTipo(e, x, [], l)); }   // Secret Tunnel: há um par
+  const f = a.f; let c = 0;
   if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;
-  let c = 0;
   if (f === 'qualquerAlvo' || f === 'jogador' || f === 'oponente' || a.jog) for (const J of e.jogs) if (M.alvoLegal(e, a, { jog: J.i }, ctx) && ++c >= n) return true;
   let ids, ff: any = null;
   if (f === 'magica' || f === 'magicaOuHab' || f === 'habilidade') ids = e.pilha;
