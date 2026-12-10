@@ -246,7 +246,7 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "total": 100,
   "trocas": [
     "Aang's Journey → Lunar Convocation",
-    "Shrine Steward → Grave Venerations",
+    "Resurgent Belief → Grave Venerations",
     "Leyline of the Guildpact → Firemind's Research",
   ],
 }
@@ -516,7 +516,7 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Unbreakable Formation → Glacial Fortress",
-    "Thoughtcast → Lunar Convocation",
+    "Thoughtcast → Isolated Chapel",
     "Phyrexian Metamorph → Ultimo, Civilization's End",
   ],
 }

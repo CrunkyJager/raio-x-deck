@@ -380,7 +380,7 @@ export const PLANOS: Plano[] = [
       // pelo banco (Urza: Tempered Steel, Cranial Plating, March of Progress, Losheel e Bronze Guardian pesavam 0 pela regex do motor)
       const motor = b ? gatilhos(b).some(g => (g.ev === 'conjura' || g.ev === 'entra') && g.jog !== 'oponente' && !soEste(g) && soDoTipo(g.quem) && !ehDoOponente(g.quem)) : MOTOR_TIPO_RX.test(o);
       if (motor) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
-      else if (b && (filtrosForaDoCemit(b).some(f => soDoTipo(f) && ehSeu(f)) || custoSacrifica(b).some(f => soDoTipo(f)))) soma(1.5, 'paga por artefato ou encantamento seu: peça do plano');
+      else if (b && (filtrosForaDoCemit(b).some(f => soDoTipo(f) && ehSeu(f) && naMesa(f)) || custoSacrifica(b).some(f => soDoTipo(f)))) soma(1.5, 'paga por artefato ou encantamento seu: peça do plano');
       else if (b && efeitos(b).some(e => (e.op === 'destruir' || e.op === 'exilar') && e.em && typeof e.em === 'object' && ((e.em.todos || {}).nao || []).some((x: string) => x === 'Artifact' || x === 'Enchantment')))
         soma(1, 'limpa a mesa e poupa artefato/encantamento: as peças do plano ficam');   // Anikthea: Extinguish All Hope
       else if (/Enchantment|Artifact/.test(t) && !isLand(c) && c.v <= 2) soma(0.5, `${/Enchantment/.test(t) ? 'encantamento' : 'artefato'} de ${c.v}: dispara o motor barato`);
@@ -784,6 +784,8 @@ const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each
 /** filtro só de artefato/encantamento (Tempered Steel: artefato-criatura; Sphere of Safety: encantamento), não 'permanente qualquer' */
 const soDoTipo = (f: any) => !!f && typeof f === 'object' && (((f.tipoTodos || []) as string[]).some(x => x === 'Artifact' || x === 'Enchantment')
   || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment')));
+/** filtro de carta na mesa (sem zona ou zona 'campo'): Resurgent Belief olha encantamentos do cemitério, não paga pelos da mesa */
+const naMesa = (f: any) => !f || typeof f !== 'object' || !f.zona || f.zona === 'campo';
 const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
 const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
 const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;
