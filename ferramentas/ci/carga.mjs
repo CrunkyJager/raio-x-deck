@@ -5,7 +5,7 @@
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 const raiz = new URL('../../', import.meta.url).pathname;
-if (!process.argv.includes('--sem-build') || !existsSync(raiz + 'dist/index.html')) execSync('npx vite build --logLevel error', { cwd: raiz, stdio: 'ignore' });
+if (!process.argv.includes('--sem-build') || !existsSync(raiz + 'dist/index.html')) execSync('npm run build --silent', { cwd: raiz, stdio: 'ignore' });   // com o prebuild (pedacos.mjs): o índice de nomes entra na conta, como na página de verdade
 const tam = f => (existsSync(f) ? statSync(f).size : 0);
 const src = readFileSync(raiz + 'index.html', 'utf8');
 const classicos = [...src.matchAll(/<script(?![^>]*type="module")[^>]*\ssrc="([^"?]+)/g)].map(m => m[1].replace(/^\//, ''));
