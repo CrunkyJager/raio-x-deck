@@ -15,6 +15,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - T70 (fila por popularidade) aprovada.
 - Reprovadas: ver planejamento/provas-falhas.md.
 - Lote 94 (paradigma) aprovado; lote 5 = mesa-resto (Mesa 311/354); lotes 6–8 = krenko, lathril, edgar (exemplos). Reprovadas abertas: ver provas-falhas.md.
+- Lote 9: banco30.test.ts (mais frequentes do banco de 30: choques, fetches, check lands, Counterspell, Rift…).
+- A investigar: Rhystic Study — oponente conjura Bolt sem mana sobrando e eu não comprei (pode ser o caso, não confirmado).
 ## Próximo
 1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
 2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.

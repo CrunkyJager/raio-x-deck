@@ -25,3 +25,5 @@ Contagem: `node ferramentas/testada.mjs`.
 | Tyvar Kell | Elfos seus têm "{T}: {B}" | a habilidade de mana dada não aparece em fontesDeMana (família do Rishkar) | lathril.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Bojuka Bog | ao entrar exila o cemitério do jogador alvo | mirando o oponente, o cemitério dele fica (exilar todos com dono "alvo") | edgar.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Orzhov Signet, Rakdos Signet, Talisman of Hierarchy, Caves of Koilos | fontes com custo/dano pagam | mesma família do Gruul Signet/Talisman: não pagam | edgar.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Chromatic Lantern | seus terrenos têm "{T}: uma mana de qualquer cor" | o Wastes continua só com {C} (habilidade de mana dada; família Rishkar/Tyvar) | banco30.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Battlefield Forge | {T}: {R}/{W} com 1 de dano | família Talisman/Karplusan: não paga | banco30.test.ts (reprovada) | com o WRAITHSEER (10/12) |
