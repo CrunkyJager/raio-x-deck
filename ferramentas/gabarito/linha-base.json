@@ -7,7 +7,7 @@
  "principal_no_gab": 75,
  "gab_nos_prev": 77,
  "sem_palpite": 22,
- "falsos": 32,
+ "falsos": 33,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -1018,17 +1018,20 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 16,
+   "prev_principal": 28,
    "prev_todos": [
+    28,
     16
    ],
    "ativos": [
-    "spells"
+    "spells",
+    "mao"
    ],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
    "falsos": [
+    28,
     16
    ],
    "fracos": [],

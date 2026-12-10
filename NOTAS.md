@@ -1,5 +1,8 @@
 # Notas do projeto — Raio-X do Deck
 
+## sinergia-db.js regerado do banco inteiro (09/12/2026, WARLOCK, ramo `warlock-sinergia-regera`)
+- `python3 ferramentas/sinergia/do_banco.py` sobre a v0.250: 174 cartas mudam e 8 entram (31.537 → 31.545); o `--compara` passa de 3187/3358 (95%) para 3358/3358. Eram as cartas do banco escritas depois da v0.196, que estavam com o sinergia antigo (só tipo e tribo): Argothian Enchantress passa a alimentar compra e consumir encantamento, Butcher of Malakir consome criatura morrendo, Chromatic Star compra etc. 13 snapshots T60 mudaram. **Regra:** cada lote novo do banco/cartas regera o sinergia-db.js junto (senão fica defasado de novo). Regerado de novo depois do merge da v0.254 (lote 74): `--compara` sem diferença, 11 snapshots.
+
 ## OBJETIVO DO PROJETO (ler antes de tudo — Felipe, 19/11/2026)
 O Raio-X existe para **simplificar cada carta no que ela faz e quanto pesa** (ramp, compra, remoção, proteção, plano do comandante…) e com isso **decidir o deck**: o que entra, o que sai, por quê. Isso é `efetividade`/`triangula` em `src/analise/efeitos.ts` e `trocas.ts`.
 - A Mesa simulada e o banco de 30 decks (`ferramentas/calibra/banco*.py`) são **só a prova** de que os pesos acertam. Não são o assunto.

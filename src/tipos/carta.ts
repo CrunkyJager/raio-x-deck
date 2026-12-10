@@ -461,6 +461,10 @@ export interface RxFiltro {
    * é alvo da mágica/habilidade do evento (conjura, ativa) e ainda o mesmo objeto (Orvar: "create a token that's a copy of one of those permanents")
    */
   miradoPeloEvento?: true;
+  /**
+   * é (true) ou não é (false) o objeto que esta permanente escolheu (op escolherObjeto) e ainda o mesmo objeto (Zenos yae Galvus: "creatures other than Zenos and the chosen creature"; "when the chosen creature leaves")
+   */
+  escolhidoPorEste?: boolean;
 }
 
 export interface RxCompara {
@@ -782,6 +786,7 @@ export interface RxFx {
     | 'popular'
     | 'incitar'
     | 'suspeitar'
+    | 'escolherObjeto'
     | 'fundir'
     | 'tomarIniciativa'
     | 'aventurar'
@@ -1858,6 +1863,10 @@ export interface RxGat {
    */
   porAtivada?: boolean;
   /**
+   * ev descarta: só quando uma mágica ou habilidade que um OPONENTE controla faz você descartar ("when a spell or ability an opponent controls causes you to discard this card", Orvar)
+   */
+  porOponente?: boolean;
+  /**
    * ev sai: só quando vai para uma destas zonas (Kaya's Ghostform: "is put into exile"; o 'dies' fica no ev morre)
    */
   paraZona?: RxZona[];
@@ -2267,7 +2276,7 @@ export interface RxFace {
 /**
  * UMA forma de contar (27/11, src/motor/contagem.ts): de = de quem/onde, o = o que se lê, junta = como junta vários. Ex.: poder deste = {de:'este', o:'poder'}; soma do poder das suas criaturas = {de:{f:{tipo:['Creature'],ctrl:'voce',zona:'campo'}}, o:'poder', junta:'soma'}; maior nº descartado por um jogador = {de:'lembradas', o:'quantos', junta:'maiorPorDono'}. Nunca criar nome novo: combinar de/o/junta.
  */
-interface RxContagem {
+export interface RxContagem {
   /**
    * este | {alvo:N} | {f:filtro} | voce | oponentes | jogadores | turno (o que aconteceu neste turno) | combate | evento (o do gatilho) | lembradas (as do efeito anterior) | sacrificadas (custo) | cada (o da vez no repetirCada) | X | resultado | escolhido | se | viradas (as viradas para pagar o custo: estação)
    */

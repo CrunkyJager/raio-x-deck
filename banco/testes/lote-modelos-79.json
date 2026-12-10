@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-79",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas que restavam dos lotes 74, 76 e 78",
+ "casos": [
+  {
+   "carta": "Zenos yae Galvus",
+   "situacao": "entra com criaturas suas e de oponente no campo",
+   "espera": "escolhe uma criatura de oponente: ela e o Zenos não levam o -2/-2; as outras levam"
+  },
+  {
+   "carta": "Zenos yae Galvus",
+   "situacao": "a criatura escolhida sai do campo",
+   "espera": "o Zenos transforma em Shinryu"
+  },
+  {
+   "carta": "Arcane Adaptation",
+   "situacao": "tipo escolhido Elf; criaturas suas na mão, no cemitério e na pilha",
+   "espera": "são Elf também fora do campo; as cartas do oponente não"
+  },
+  {
+   "carta": "Orvar, the All-Form",
+   "situacao": "um efeito de oponente faz você descartá-lo",
+   "espera": "cria uma ficha cópia da permanente alvo (descarte por efeito seu: nada)"
+  }
+ ]
+}
