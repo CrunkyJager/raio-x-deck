@@ -33,6 +33,8 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * Medido na Mesa: Cultivate→The Fire Crystal e Elemental Bond→City of Brass (Pantlaza), Solemn Simulacrum→Pashalik Mons
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
 const EF_PAPEL = 0.4, EF_PECA = 0.4, VP_MOTOR = 2;
+/** com tantos motores do plano (valorPlano ≥ VP_MOTOR), o mais fraco pode dar a vaga a um terreno que falta */
+const MOTORES_SOBRA = 12;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
 function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (!c || isLand(c)) return {};
@@ -334,6 +336,11 @@ export class Montagem {
   /** ainda não sai e não está no "não sai" (nota ≤ -20) */
   private ehCortavel(x: { c: Carta; s: number }, evitar?: (c: Carta) => boolean) { return !this.saem.has(x.c.name) && x.s > -20 && !(evitar && evitar(x.c)); }
   proximoCorte(evitar?: (c: Carta) => boolean) { return this.cortes.find(x => this.ehCortavel(x, evitar)); }
+  /** reserva do terreno: a carta que ainda não sai, aceita por `ok`, com o menor `peso` (empate: a melhor nota de corte), mesmo no "não sai" */
+  corteMaisFraco(ok: (c: Carta) => boolean, peso: (c: Carta) => number) {
+    const lista = this.cortes.filter(x => !this.saem.has(x.c.name) && !this.travadas.has(x.c.name) && ok(x.c));
+    return lista.sort((a, b) => peso(a.c) - peso(b.c) || b.s - a.s)[0];
+  }
   /** outras 4 que poderiam sair no lugar */
   outrosCortes(evitar?: (c: Carta) => boolean) { return this.cortes.filter(x => this.ehCortavel(x, evitar)).slice(0, 4).map(x => x.c.name); }
 
@@ -528,6 +535,10 @@ function trocasDeTerrenos(m: Montagem) {
   const sobraTudo = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return !k.includes('plano') && k.every(f => { const r = m.faixaDe(f); return !!r && m.conta[f] > r.hi; }); };
   // piso da faixa (como na triangulação): o terreno não tira a carta que deixaria uma função abaixo do mínimo
   // (Baylen: depois da triangulação a proteção estava em 3, e o Grand Crescendo saía por Opal Palace)
+  // reserva, só quando não sobra corte livre: com uma dúzia de motores no deck (Go-Shintai e as ~20 Shrines), o motor mais
+  // fraco dá a vaga ao terreno que falta; sem isso as Shrines ficavam todas no "não sai" e o deck de 5 cores seguia com 36 terrenos
+  const motores = analise.uniq.filter((c: Carta) => !isLand(c) && valorPlano(analise, c).v >= VP_MOTOR).length;
+  const sobraPlano = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return motores >= MOTORES_SOBRA && k.length > 0 && k.every(f => f === 'plano' || f === 'motor'); };
   const guardada = (c: Carta) => (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
   // compra/ramp de sobra criada pelas próprias trocas: o terreno toma o lugar de uma carta que entrou, não de uma peça do deck
   // (Clavileño: a triangulação levou a compra de 11 para 15+ e o terreno tirava o Skullclamp)
@@ -540,7 +551,7 @@ function trocasDeTerrenos(m: Montagem) {
     .sort((a, b) => Math.min(...funcoes.map(f => efetividade(analise, a.c).v[f] ?? 9)) - Math.min(...funcoes.map(f => efetividade(analise, b.c).v[f] ?? 9)))[0];
   const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
   for (let i = 0; i < quantas; i++) {
-    const corte = m.proximoCorte(guardada); if (!corte) break;
+    const livre = m.proximoCorte(guardada), corte = livre || m.corteMaisFraco(c => sobraPlano(c) && m.podeSair(c), c => valorPlano(analise, c).v); if (!corte) break;
     if (liberadaPelaSobra(corte.c)) {
       const funcoes = Object.keys(papeisGuardados(analise, corte.c));
       const alvo = entradaQueSobra(funcoes); const terra = alvo && terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, alvo.sai));
@@ -552,7 +563,7 @@ function trocasDeTerrenos(m: Montagem) {
     }
     // a última candidata (sem alternativa de corte) não sai por terreno: melhor um terreno a menos que cortar peça do deck
     // (Hakbal: depois do Deeproot Waters só sobrava o Kindred Discovery)
-    if (!m.outrosCortes(guardada).some(n => n !== corte.c.name)) break;
+    if (livre && !m.outrosCortes(guardada).some(n => n !== corte.c.name)) break;
     const entra = terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, corte.c)); if (!entra) break;
     const aceita = m.aceitar({ goal: 'Terrenos', out: corte.c.name, inn: entra.c.name, whyOut: whyCut(analise, corte.c), whyIn: textoTerra(), alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== entra.c.name).slice(0, 5).map(l => l.c.name), altsOut: m.outrosCortes(guardada).filter(n => n !== corte.c.name).slice(0, 4) });
     if (!aceita) break;
