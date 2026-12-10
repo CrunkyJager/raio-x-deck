@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
-const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'aMenosQue', 'pagando', 'xAte']);
+const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
 const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
@@ -423,7 +423,7 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   // o estado já pago (a opção 'pagar' sumia na repetição e a resposta gravada apontava para nada — Leaf-Crowned
   // Visionary). Com 'pagando', o próprio pagar é o "pode": não pergunta duas vezes.
   const h0 = H[f.op];
-  if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
+  if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(M.quemDecide(e, f, ctx), 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
   if (f.pagando && f.xAte !== undefined) {                           // "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams): escolhe o X
     const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = 0;

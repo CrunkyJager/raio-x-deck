@@ -26,7 +26,7 @@ const BASE: Record<string, [number, number]> = {
   'estado/jogo.ts': [196, 13],
   'estado/zonas.ts': [268, 27],
   'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
-  'mana.ts': [446, 19],
+  'mana.ts': [388, 19],   // 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
   'masmorras.ts': [326, 23],
   'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],

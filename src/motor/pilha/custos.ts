@@ -20,7 +20,7 @@ M.custoSuportado = (c: Custo) => {
   if (c && c.desvirarOutros !== undefined && !(c.desvirarOutros && typeof c.desvirarOutros === 'object' && M.filtroOk(c.desvirarOutros.f || {})
     && (c.desvirarOutros.qtd === undefined || Number.isInteger(c.desvirarOutros.qtd)) && Object.keys(c.desvirarOutros).every(k => k === 'f' || k === 'qtd'))) return false;
   if (c && c.virarOutros !== undefined && !(c.virarOutros && typeof c.virarOutros === 'object' && M.filtroOk(c.virarOutros.f || {})
-    && (c.virarOutros.qtd === undefined || Number.isInteger(c.virarOutros.qtd)) && (c.virarOutros.poder === undefined || (Number.isInteger(c.virarOutros.poder) && c.virarOutros.qtd === undefined)) && Object.keys(c.virarOutros).every(k => k === 'f' || k === 'qtd' || k === 'poder'))) return false;
+    && (c.virarOutros.qtd === undefined || Number.isInteger(c.virarOutros.qtd)) && (c.virarOutros.poder === undefined || (Number.isInteger(c.virarOutros.poder) && c.virarOutros.qtd === undefined)) && (c.virarOutros.comEste === undefined || (c.virarOutros.comEste === true && !c.virar)) && Object.keys(c.virarOutros).every(k => k === 'f' || k === 'qtd' || k === 'poder' || k === 'comEste'))) return false;
   // "revele uma carta de Dinossauro da sua mão" (Thunderherd Migration): {f, qtd}; revelar não muda zona (701.20)
   if (c && c.revelar !== undefined && !(c.revelar && typeof c.revelar === 'object' && M.filtroOk({ ...(c.revelar.f || {}), zona: undefined })
     && (c.revelar.qtd === undefined || Number.isInteger(c.revelar.qtd)) && Object.keys(c.revelar).every(k => k === 'f' || k === 'qtd'))) return false;
@@ -39,7 +39,7 @@ export const candSac = (e: Estado, j: number, c: Custo, fonte: Id, f?: Filtro) =
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
 export const sacE = (e: Estado, j: number, c: Custo, fonte: Id, usados: number[] = [], k = 0): boolean => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some((o: Obj) => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
 export const candDev = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
-export const candVir = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && o.id !== fonte);
+export const candVir = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.virarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !o.virada && (o.id !== fonte || c.virarOutros.comEste === true));   // comEste: Cryptbreaker
 M.candVir = candVir;
 export const candDesv = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
 export const candRev = (e: Estado, j: number, c: Custo, fora: Id) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
@@ -79,7 +79,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
 // mana possível de um jogador (limite de cima, rápido): reserva + o máximo de cada fonte de virar
 export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
   let t = M.somaMana(e.jogs[j].reserva);
-  const fs = M.fontesDeMana(e, j, { soVirar: true, para });
+  const fs = M.fontesDeMana(e, j, { soVirar: true, para }); t += M.liqFiltros(e, j, para, excluir, fs);   // filtros (Signet): mana-plano.ts
   for (const f of fs) if (!excluir || !excluir.includes(f.id)) t += Math.max(...f.pacotes.map(M.somaMana));
   if (para && M.temKw(e, para, 'improvisar')) {                     // os artefatos que não dão mana pagam {1} cada (702.126)
     const ids = new Set(fs.map(f => f.id));
