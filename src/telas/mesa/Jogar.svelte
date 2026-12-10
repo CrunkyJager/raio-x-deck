@@ -63,7 +63,7 @@
   })();
   const faseMuda = !!fase && fase !== faseAntes; faseAntes = fase;
   // letreiro atravessando a mesa uma vez por turno (no lance "turno" ou na sua 1ª decisão do turno)
-  const ban = (() => { const k = ev && ev.tp === 'turno' ? ev.k : q && Q && Q.k === eu ? eu : -1; if (k < 0 || !Q || !Q.t || (q && (q.tipo === 'mulligan' || q.tipo === 'fundo'))) return null;
+  const ban = (() => { const k = ev && ev.tp === 'turno' ? ev.k : q && Q && Q.k === eu ? (q.da ?? eu) : -1;   // Felipe 10/12: no turno do oponente não é "Seu turno" if (k < 0 || !Q || !Q.t || (q && (q.tipo === 'mulligan' || q.tipo === 'fundo'))) return null;
     const chave = Q.t + ':' + k; if (chave === banFeito) return null; banFeito = chave;
     return { t: k === eu ? 'Seu turno' : `Vez de ${S.nomes[k] || '?'}`, n: Q.t, eu: k === eu }; })();
   // cartas que chegaram na mão desde o quadro anterior (animação de compra)
@@ -146,12 +146,25 @@
   const pagaCom = (k: string) => (ev: MouseEvent) => { ev.stopPropagation(); acao({ tipo: 'pagar', k }); };
   const limpaPag = (ev: MouseEvent) => { ev.stopPropagation(); acao({ tipo: 'selPag', k: { tira: [...T.sel] } }); };
 
+  // Felipe 10/12: cemitério e exílio abrem numa janela com as cartas (o mais recente primeiro); a pilha aparece inteira no centro
+  let ver = $state<{ t: string; cs: { n: string; im: string[] | null }[] } | null>(null);
+  function abreZona(v: string) {
+    const [cl, ks] = v.split(':'), k = +ks; if (!P || !P[k]) return;
+    const p = P[k], M = T.Ms[k], ids: number[] = (cl === 'cem' ? p.gyL : p.exL) || [];
+    const cs = ids.slice().reverse().map((i: number) => { const n = i === -2 ? 'Virada para baixo' : i >= 0 && M[i] ? (M[i].frente || M[i].nome) : 'Ficha'; return { n, im: i >= 0 ? imgDe(n) : null }; });
+    const zn = cl === 'cem' ? 'cemitério' : 'exílio';
+    ver = { t: `${k === eu ? 'Seu ' + zn : zn[0].toUpperCase() + zn.slice(1) + ' de ' + (S.nomes[k] || '?')} (${cl === 'cem' ? p.gy : p.ex ?? 0})`, cs };
+  }
+  const TIPO_PL: Record<string, string> = { magica: 'mágica', habilidade: 'habilidade', gatilho: 'gatilho' };
+  const recentes = RV.filter((x: any) => x.k !== eu).slice(-4);   // o que os oponentes fizeram desde a sua última decisão
+
   // Felipe 10/12: a Mesa nunca passa sozinha (o relógio de 5 s de 03/12 saiu: a pausa entregava se você tinha resposta)
 
   // cliques: os mesmos de antes (data-b = botão, data-h = carta que responde, data-alvo = lugar do oponente, data-zoom = ampliar)
   function clique(e: MouseEvent) {
     const t = e.target as HTMLElement;
     const fb = t.closest<HTMLElement>('[data-fundo]'); if (fb) { e.stopPropagation(); acao({ tipo: 'fundo', k: +fb.dataset.fundo! }); return; }
+    const zn = t.closest<HTMLElement>('[data-zona]'); if (zn) { e.stopPropagation(); abreZona(zn.dataset.zona!); return; }
     const b = t.closest<HTMLElement>('[data-b]'), h = t.closest<HTMLElement>('[data-h]'), al = t.closest<HTMLElement>('[data-alvo]');
     if (b) {
       const v = b.dataset.b!;
@@ -182,7 +195,7 @@
 
 <!-- carta da mesa jogável: botão próprio (data-h = o que o clique faz); botão direito ou a lupa ampliam -->
 {#snippet jc(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<button class={['jc', o.tap ? 'tap' : '', o.atk ? 'atk' : '', o.cmd ? 'cmd' : '', o.ok ? 'ok' : '', o.sel ? 'sel' : '', o.cls || ''].join(' ')} data-h={o.h != null ? String(o.h) : undefined} title="{nome}{o.ok ? ' — clique para escolher' : ''}" disabled={T.trava}>{#if im}<img src={im[0]} alt={nome} data-zoom={im[1]}>{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}{#if o.p != null}<span class="mpt">{o.p}/{o.t}</span>{/if}{#if o.q > 1}<em class="jq">×{o.q}</em>{/if}{#if o.lac}<em class="jlac" title="O motor ainda ignora parte do texto desta carta: ela pode gastar a mana sem fazer tudo">⚠</em>{/if}</button>{/snippet}
-{#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet)}<span class="ja-z {cl}" style={st} title="{rot}: {n}"><i class={cl === 'mao' ? 'ic-mao' : ''}>{ZI[cl] || ''}</i><b>{n}</b>{@render extra?.()}</span>{/snippet}
+{#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet, dz?: string)}<span class="ja-z {cl} {dz ? 'abre' : ''}" style={st} title="{rot}: {n}{dz ? ' — clique para ver as cartas' : ''}" data-zona={dz} role={dz ? 'button' : undefined}><i class={cl === 'mao' ? 'ic-mao' : ''}>{ZI[cl] || ''}</i><b>{n}</b>{@render extra?.()}</span>{/snippet}
 
 {#snippet jaLugar(p: any, k: number)}{@const L = lugar(p, k)}
 <div class="ja-lug {lugarDe(k)} {L.cima ? 'cima' : 'baixo'} {L.fundo ? 'comfundo' : ''} {L.ehEu ? 'eu' : ''} {L.vez ? 'vez' : ''} {L.alvo ? 'alvo' : ''} {L.escolhe ? 'escolhe' : ''} {p.vivo ? '' : 'morto'}" data-alvo={L.ehEu ? undefined : k} style={L.fundo ? `--fundo:url('${L.fundo}')` : undefined}>
@@ -193,8 +206,8 @@
     <span class="ja-cz {L.czs.length > 1 ? 'dois' : ''}" title="Zona de comando{p.tax ? ` (imposto +${p.tax})` : ''}">{#each L.czs as c, j}{@const v = j ? 'cmd' + j : 'cmd'}{@const ok = L.ehEu && cmdOk.has(v)}{#if L.ehEu}<button class="ja-av {ok ? 'ok' : ''} {c.z ? '' : 'fora'}" data-h={ok ? v : undefined} data-zoom={c.im ? c.im[1] : undefined} style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{ok ? ' — clique para lançar da zona de comando' : c.z ? '' : ' — fora da zona de comando'}" disabled={T.trava}></button>{:else}<span class="ja-av {c.z ? '' : 'fora'}" data-zoom={c.im ? c.im[1] : undefined} style={c.im ? `background-image:url('${c.im[2]}')` : ''} title="{c.n}{c.z ? '' : ' — fora da zona de comando'}"></span>{/if}{/each}{#if p.tax}<small>+{p.tax}</small>{/if}</span>
     <span class="ja-pl"><span title="Terrenos: {L.pl.liv} livres de {p.terr}">◆ <b>{L.pl.liv}</b><i>/{p.terr}</i></span><span title="{L.pl.cri} criatura{L.pl.cri === 1 ? '' : 's'}, poder somado {L.pl.pod}">⚔ <b>{L.pl.cri}</b><i>·{L.pl.pod}</i></span></span>
     <span class="ja-zonas">
-      {@render zona('cem', 'Cemitério', p.gy, L.gyIm ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${L.gyIm[2] || L.gyIm[0]}')` : '')}
-      {@render zona('exi', 'Exílio', p.ex ?? 0, '')}
+      {@render zona('cem', 'Cemitério', p.gy, L.gyIm ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url('${L.gyIm[2] || L.gyIm[0]}')` : '', undefined, 'cem:' + k)}
+      {@render zona('exi', 'Exílio', p.ex ?? 0, '', undefined, 'exi:' + k)}
       {#snippet topo()}{#if L.topo}<small class="ja-topo-c" title="Você pode olhar a carta do topo do seu grimório a qualquer momento">topo: {L.topo}</small>{/if}{/snippet}
       {@render zona('gri', 'Grimório', p.lib, '', topo)}
       {@render zona('mao', 'Mão', p.mao.length, '')}
@@ -216,8 +229,10 @@
   <div class="ja-mesa">{#if P}{#each P as p, k}{@render jaLugar(p, k)}{/each}{/if}<div class="ja-centro">
     <Masmorra {P} nomes={S.nomes} {eu} {q} {ev} trava={T.trava} escolhe={(v: any) => acao({ tipo: 'resp', k: v })} />
     {#if q}
-      <div class="ja-meio perg"><span class="c-k">Sua vez · turno {q.t}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
+      <div class="ja-meio perg"><span class="c-k">{q.da != null && q.da !== eu ? `Turno ${q.t} de ${S.nomes[q.da] || '?'} · sua prioridade` : `Sua vez · turno ${q.t}`}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
         {#if atkIm}<img class="ja-evim" src={atkIm[1] || atkIm[0]} alt={q.x.n} data-zoom={atkIm[1]}>{/if}<p><b>{PERG[q.tipo] ? PERG[q.tipo](q) : q.tipo}</b></p>
+        {#if q.pl && q.pl.length}<div class="ja-pilha"><span class="c-k">Na pilha ({q.pl.length}) · resolve de cima para baixo</span><ol>{#each q.pl as x, j}{@const im = x.oc ? null : imgDe(x.n)}<li class={j ? '' : 'topo'}>{#if im}<img src={im[0]} alt={x.n} data-zoom={im[1]} title="Ampliar {x.n}">{/if}<span><b>{x.n}</b><small>{TIPO_PL[x.tp] || x.tp} de {quemDe(x.k)}{x.al ? ' → ' + x.al.join(', ') : ''}{j ? '' : ' · resolve primeiro'}</small></span></li>{/each}</ol></div>
+        {:else if q.tipo === 'lanca' && recentes.length}<div class="ja-pilha"><span class="c-k">Acabou de acontecer</span><ul>{#each recentes as x}<li><span class="vt {x.tp}">{TP[x.tp] || '•'}</span><span>{x.txt}</span></li>{/each}</ul></div>{/if}
         <div class="j-ops">
           {#if q.tipo === 'mulligan'}<button class="btn primary" data-b="0" disabled={T.trava}>Ficar com a mão</button><button class="btn" data-b="1" disabled={T.trava}>Mulligan</button>{/if}
           {#if q.tipo === 'terreno'}<button class="btn" data-b="-1" disabled={T.trava}>Não baixar terreno</button>{/if}
@@ -254,6 +269,11 @@
         {#if grade.length > 3}<button class="ja-seta" onclick={rola(1)} aria-label="Próximas">›</button>{/if}</div>
       <p class="ja-esc-dica">Clique na carta e confirme (ou clique duas vezes). Botão direito: ampliar a carta.</p>
       <footer>{#each q.ops.filter((x: any) => !x.c) as x}<button class="btn" data-b={x.v} disabled={T.trava}>{x.n}</button>{/each}<button class="btn primary" onclick={(e) => { e.stopPropagation(); acao({ tipo: 'resp', k: escV }); }} disabled={T.trava || escV == null}>Confirmar</button></footer>
+    </div></div>{/if}
+  {#if ver}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="ja-esc-fundo" onclick={(e) => { e.stopPropagation(); ver = null; }} oncontextmenu={(e) => e.stopPropagation()}><div class="ja-esc ja-zv" role="dialog" aria-label={ver.t} tabindex="-1" onclick={(e) => { e.stopPropagation(); const im = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]'); if (im) zoomCarta(im.dataset.zoom!, im.dataset.n); }}>
+      <header><b>{ver.t}</b><button class="ja-x" onclick={(e) => { e.stopPropagation(); ver = null; }}>Fechar ✕</button></header>
+      {#if !ver.cs.length}<p class="note">Vazio.</p>{:else}<div class="ja-zv-g">{#each ver.cs as c}<span class="ja-zv-c" data-zoom={c.im ? c.im[1] : undefined} data-n={c.n} title="{c.n}{c.im ? ' — clique para ampliar' : ''}">{#if c.im}<img src={c.im[0]} alt={c.n}>{:else}<span class="mtok"><b>{c.n}</b></span>{/if}<small>{c.n}</small></span>{/each}</div>{/if}
     </div></div>{/if}
   {#if q}<RegCtl /><div class="ja-lado">{#if R0.length}<div class="ja-res"><span class="c-k">Desde a sua última decisão</span>{#if !RV.length}<ul><li class="note">Nenhum lance destes tipos ainda.</li></ul>{:else}{#each porJ as [k, es]}<div><b>{k === eu ? 'Você' : S.nomes[k] || ''}</b><ul>{#each es as e}<li><span class="vt {e.tp}">{TP[e.tp] || '•'}</span>{e.txt}</li>{/each}</ul></div>{/each}{/if}</div>{/if}<details class="ja-hist"><summary>Histórico</summary><ol class="ja-log">{#each logV as l}<li><span class="vt {l.tp}">{TP[l.tp] || '•'}</span><span>{l.txt}</span></li>{/each}</ol></details></div>{/if}
 </section>

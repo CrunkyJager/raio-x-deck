@@ -32,11 +32,20 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       registro.push({ n: usadas, t: s.rodada, q: quadros.length - 1, j: s.daVez, tipo, ops: (info.ops || []).map((o: any) => ({ v: o.v, n: o.n })), ...(info.alvos ? { alvos: info.alvos.map((a: any) => ({ v: a.v, n: a.n })) } : {}), r: esc[usadas] });
       return esc[usadas++];
     }
-    const q: any = { tipo, j: s.daVez, n: usadas, t: s.rodada, ...info, quadro: quadros[quadros.length - 1], nq: quadros.length, lacs };
+    const q: any = { tipo, j: s.daVez, n: usadas, t: s.rodada, ...info, quadro: quadros[quadros.length - 1], nq: quadros.length, lacs, pl: pilhaVista(), da: e.turno.ativo };   // da = de quem é o turno (a pergunta pode vir no turno de outro)
     q.passos = quadros.slice(primeiroPasso, -1).map(Q => ({ Q, ev: log[Q.log - 1] || null }));
     q.log = log.slice(-40);
     fotoPendente = true;
     const er: any = new Error('pergunta'); er.raioxPergunta = q; throw er;
+  }
+  // Felipe 10/12: "fico com a prioridade sem saber o que está acontecendo": a pilha inteira vai na pergunta (o topo primeiro)
+  function pilhaVista() {
+    return e.pilha.slice().reverse().map((id: number) => {
+      const o = e.objs[id]; if (!o) return null;
+      const oculta = o.faceBaixo && !o.hab && !s.humanos.includes(o.ctrl);   // conjurada virada para baixo (708.4): só quem controla sabe o nome
+      const alvos = ((o.pil && o.pil.alvos) || []).flat().map((a: any) => a.jog !== undefined ? nomeJ(a.jog) : a.o !== undefined && e.objs[a.o] ? `${e.objs[a.o].faceBaixo ? 'virada para baixo' : e.objs[a.o].n} (${nomeJ(e.objs[a.o].ctrl)})` : null).filter(Boolean);
+      return { n: oculta ? 'Mágica virada para baixo' : o.n, k: o.ctrl, tp: o.hab ? (o.hab.gat ? 'gatilho' : 'habilidade') : 'magica', ...(oculta ? { oc: 1 } : {}), ...(alvos.length ? { al: alvos } : {}) };
+    }).filter(Boolean);
   }
   const nomeOp = (o: any) => (o ? o.n : '?');
   function rotulo(p: any, op: any) {
