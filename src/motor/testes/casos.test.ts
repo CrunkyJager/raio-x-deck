@@ -3264,6 +3264,13 @@ caso('701.21a', 'Oubliette: artefato, criatura e terreno escolhidos juntos; a cr
   igual(roda(['Solemn Simulacrum', 'Sol Ring', 'Forest', 'Grizzly Bears'], ['Solemn Simulacrum', 'Sol Ring', 'Grizzly Bears']), ['Grizzly Bears'], 'Bears fica, a Forest vai');
   igual(roda(['Solemn Simulacrum', 'Forest'], []), [], 'só a criatura artefato: ela paga um, o terreno outro');
   igual(roda(['Solemn Simulacrum', 'Sol Ring', 'Grizzly Bears', 'Forest'], ['Sol Ring', 'Grizzly Bears']).length, 1, 'três sacrificadas, nunca quatro');
+  // reporte jNYQyAt4nDZ8CRufDYLX (Safana, 10/12): escolheu a Island e a Safana foi junto — regra certa, ela era a única criatura
+  const e = cena({ campo: [[0, 'Safana, Calimport Cutthroat'], [0, 'Island'], [0, 'Swamp']] });
+  const ctxs: any[] = [];
+  M.executar(e, sala.fx.find((f: Efeito) => f.op === '_sacUmDeCada'), { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } },
+    (j: number, t: string, ops: Opcao[], c: any) => { ctxs.push(c); return ops.find(o => e.objs[o.id].n === 'Island') || ops[0]; });
+  igual([noCampo(e), naZona(e, 0, 'cemiterio').sort()], [['Swamp'], ['Island', 'Safana, Calimport Cutthroat']], 'a criatura vai junto com o terreno; o 2º terreno fica');
+  igual(ctxs[0], { op: '_sacUmDeCada', tipos: ['Artifact', 'Creature', 'Land'] }, 'a pergunta leva os tipos para a Mesa explicar');
 });
 caso('614.1c', "Throne of the Dead Three: a criatura vai ao campo já com três marcadores +1/+1 (\"onto the battlefield with\"), com antimagia; o resto volta e embaralha", () => {
   const e = cena();
