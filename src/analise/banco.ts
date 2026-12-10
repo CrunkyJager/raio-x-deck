@@ -57,6 +57,12 @@ export interface Marcas {
   opCompra: boolean;
   /** roda (wheel): troca a mão de oponentes por cartas novas (Windfall, Winds of Change, Wheel and Deal) */
   roda: boolean;
+  /** cemitério (Teval, Muldrotha): tira carta sua do cemitério (reanima, recursão, flashback, delve, fuga, joga do cemitério) */
+  tiraCemit: boolean;
+  /** paga quando carta sai do seu cemitério ou entra/é conjurada de lá (Kishla Skimmer, River Kelpie) */
+  pagaCemit: boolean;
+  /** enche o próprio cemitério: moe a si mesmo, cava jogando o resto no cemitério, busca para o cemitério (Entomb) */
+  encheCemit: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -76,14 +82,24 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return '';
 }
 function marcasDe(c: CartaB): Marcas {
-  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false };
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, tiraCemit: false, pagaCemit: false, encheCemit: false };
   let tiraMao = false;
   const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
   // atual = quem é 'cadaAtual'/'doEvento' aqui dentro: repetirCada cadaJogador/cadaOponente (Molten Psyche) ou gatilho na vez do oponente (Fevered Visions)
-  const anda = (o: any, todos: boolean, atual = ''): void => {
-    if (Array.isArray(o)) { for (const x of o) anda(x, todos, atual); return; }
+  // cemitério: alvos do objeto que estão no seu cemitério (Reanimate, Victimize); vale para os fx do mesmo objeto
+  const doCemit = (f: any) => f && typeof f === 'object' && f.zona === 'cemiterio' && f.dono !== 'oponente' && f.ctrl !== 'oponente';
+  const miraJogador = JSON.stringify(c).includes('"f":"jogador"');   // Hedron Crab: o alvo pode ser você
+  const KW_CEMIT = new Set(['flashback', 'delve', 'fuga', 'eternizar', 'dragar']);
+  if ((c.kw || []).some(k => KW_CEMIT.has(k.k))) res.tiraCemit = true;
+  const anda = (o: any, todos: boolean, atual = '', alvosCemit: Set<number> = new Set()): void => {
+    if (Array.isArray(o)) { for (const x of o) anda(x, todos, atual, alvosCemit); return; }
     if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o.alvos)) alvosCemit = new Set(o.alvos.map((a: any, i: number) => doCemit(a && a.f) ? i : -1).filter((i: number) => i >= 0));
+    if (o.op === 'mover' && o.para !== 'cemiterio' && (o.de === 'cemiterio' && !(o.f && (o.f.dono === 'oponente' || o.f.ctrl === 'oponente')) || doCemit(o.f) || (o.em && (alvosCemit.has(o.em.alvo) || doCemit(o.em.todos))))) res.tiraCemit = true;
+    if (o.modo === 'podeJogar' && o.de === 'cemiterio') res.tiraCemit = true;
+    if ((o.ev === 'saiCemiterio' && !(o.quem && o.quem.dono === 'oponente')) || ((o.ev === 'entra' || o.ev === 'conjura') && o.de === 'cemiterio')) res.pagaCemit = true;
+    if ((o.op === 'moer' && (o.quem == null || o.quem === 'voce' || (o.quem === 'alvoJogador' && miraJogador))) || (o.op === 'cavar' && o.resto === 'cemiterio') || (o.op === 'buscar' && o.para === 'cemiterio') || (o.op === 'descartar' && (o.quem == null || o.quem === 'voce'))) res.encheCemit = true;
     if (o.op === 'repetirCada' && (o.cada === 'cadaJogador' || o.cada === 'cadaOponente')) atual = o.cada;
     else if (o.ev && (o.deQuem === 'oponente' || o.deQuem === 'cadaOponente' || o.jog === 'oponente' || o.jog === 'cadaOponente')) atual = 'cadaOponente';
     else if (o.ev && (o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador')) atual = 'cadaJogador';
@@ -107,7 +123,7 @@ function marcasDe(c: CartaB): Marcas {
         for (const filtro of [o.afeta, o.causa, o.f]) if (filtro && typeof filtro === 'object') for (const tipo of filtro.tipo || []) tipos.add(tipo);   // em que tipo pega (Null Rod: Artifact)
       }
     }
-    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos, atual);
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos, atual, alvosCemit);
   };
   anda(c, false);
   res.roda = res.opCompra && tiraMao;

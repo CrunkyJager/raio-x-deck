@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Forbidden Orchard",
+    "Teleportation Circle → Haven of the Spirit Dragon",
   ],
 }
 `;
@@ -137,7 +137,7 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Trash for Treasure → Mishra, Claimed by Gix",
+    "Sculpting Steel → Mishra, Claimed by Gix",
     "Thoughtcast → Ayara, First of Locthwain",
     "Jhoira, Weatherlight Captain → Solitary Cell",
   ],
@@ -247,7 +247,7 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "trocas": [
     "Aang's Journey → Lunar Convocation",
     "Chromatic Lantern → Waste Not",
-    "Resurgent Belief → Grave Venerations",
+    "Shrine Steward → Grave Venerations",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Tempered Steel → Lunar Convocation",
-    "Emergency Regeneration → Gideon's Memorial",
     "Unbreakable Formation → Glacial Fortress",
+    "Thoughtcast → Lunar Convocation",
+    "Phyrexian Metamorph → Ultimo, Civilization's End",
   ],
 }
 `;
