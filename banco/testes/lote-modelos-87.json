@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-87",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas da fila geral que o esquema já cobre: sub na estática da equipada (Job select), vários jogadores alvo, perder o jogo, modal na lealdade, modificar o objeto anterior se controla Dwarf/Elf",
+ "casos": [
+  {
+   "carta": "Dragoon's Lance",
+   "situacao": "equipando uma Grizzly Bears (igual para White Mage's Staff, Ninja's Blades, Paladin's Arms, Thief's Knife, Warrior's Sword, Red Mage's Rapier, Summoner's Grimoire)",
+   "espera": "a Bear passa a ser também Knight (Cleric, Ninja, Knight, Rogue, Warrior, Wizard, Shaman nos outros)"
+  },
+  {
+   "carta": "Stonespeaker Crystal",
+   "situacao": "cemitério dos dois jogadores com cartas; ativa mirando os dois",
+   "espera": "os dois cemitérios são exilados"
+  },
+  {
+   "carta": "Door to Nothingness",
+   "situacao": "ativa mirando o oponente",
+   "espera": "o oponente perde o jogo; você não"
+  },
+  {
+   "carta": "Gideon Blackblade",
+   "situacao": "+1 numa Grizzly Bears, cada um dos três modos",
+   "espera": "ganha só a habilidade escolhida (vigilância, vínculo com a vida ou indestrutível)"
+  },
+  {
+   "carta": "Doors of Durin",
+   "situacao": "ataque com Hill Giant no topo; sem Dwarf/Elf, com Axgard Braggart, com Llanowar Elves e com os dois",
+   "espera": "o Gigante entra; ganha atropelar só com Dwarf seu e resistência a magia só com Elf seu"
+  }
+ ]
+}
