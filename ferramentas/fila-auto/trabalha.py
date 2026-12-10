@@ -86,13 +86,21 @@ def populares(repo, n):
     return out
 
 
-def proximo(repo, n, seco=False):
-    """pedido da vez → (arquivo, texto): o colado mais antigo; sem colado, o fundo (grava pedidos/fundo.txt, menos no
-    --seco). (None, '') se não há nada a fazer."""
+def horario_sac(agora=None):
+    """True no horário do SAC (seg–sex, 7h às 19h): aí a fila só faz carta colada, o fundo espera (FARSEER 10/12)."""
+    agora = agora or datetime.datetime.now()
+    return agora.weekday() < 5 and 7 <= agora.hour < 19
+
+
+def proximo(repo, n, seco=False, agora=None):
+    """pedido da vez → (arquivo, texto): o colado mais antigo (a qualquer hora); sem colado e fora do horário do SAC,
+    o fundo (grava pedidos/fundo.txt, menos no --seco). (None, '') se não há nada a fazer."""
     coladas = sorted((os.path.getmtime(os.path.join(PED, f)), f) for f in os.listdir(PED) if f.endswith('.txt') and f != FUNDO)
     if coladas:
         arq = coladas[0][1]
         return arq, open(os.path.join(PED, arq)).read()
+    if horario_sac(agora):
+        return None, ''
     p = os.path.join(PED, FUNDO)
     if os.path.exists(p):   # fundo de uma volta que não terminou: segue com ele (faltam() tira o que já entrou)
         texto = open(p).read()
@@ -202,7 +210,8 @@ def main():
         print(f'teto do dia: {usado}/{teto}'); return 0
     arq, texto = proximo(repo, lote, seco)
     if not arq:
-        print('fila vazia (e nenhuma carta legal fora do banco)'); return 0
+        print('fila vazia (fundo só fora do horário do SAC)' if horario_sac() else 'fila vazia (e nenhuma carta legal fora do banco)')
+        return 0
     if arq == FUNDO:
         print('sem pedido colado: fundo por popularidade (edhrec_rank)')
     fora, total, sem = faltam(texto, repo)
