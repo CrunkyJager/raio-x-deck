@@ -23,3 +23,5 @@ Contagem: `node ferramentas/testada.mjs`.
 | Battle Hymn, Brightstone Ritual | adiciona {R} por criatura sua / por Goblin no campo | mágica de mana com qtd conta "quantos" dá 0 (reserva vazia com 3 Goblins); Dark Ritual (qtd fixa) funciona | krenko.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Elves of Deep Shadow | {T}: {B} e 1 de dano em você | mesma família das fontes com efeito extra: não paga (Cremate não aparece) | lathril.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Tyvar Kell | Elfos seus têm "{T}: {B}" | a habilidade de mana dada não aparece em fontesDeMana (família do Rishkar) | lathril.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Bojuka Bog | ao entrar exila o cemitério do jogador alvo | mirando o oponente, o cemitério dele fica (exilar todos com dono "alvo") | edgar.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Orzhov Signet, Rakdos Signet, Talisman of Hierarchy, Caves of Koilos | fontes com custo/dano pagam | mesma família do Gruul Signet/Talisman: não pagam | edgar.test.ts (reprovada) | com o WRAITHSEER (10/12) |

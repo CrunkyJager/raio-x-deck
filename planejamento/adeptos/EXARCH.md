@@ -14,7 +14,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   mana com custo não aparece como opção: testar por podeConjurar() ou M.fontesDeMana().
 - T70 (fila por popularidade) aprovada.
 - Reprovadas: ver planejamento/provas-falhas.md.
-- Lote 94 (paradigma) aprovado; lote 5 = mesa-resto.test.ts (Mesa 311/354). 15 reprovadas abertas com o WRAITHSEER.
+- Lote 94 (paradigma) aprovado; lote 5 = mesa-resto (Mesa 311/354); lotes 6–8 = krenko, lathril, edgar (exemplos). Reprovadas abertas: ver provas-falhas.md.
 ## Próximo
 1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
-2. Exemplos (Krenko, Lathril, Edgar): `node ferramentas/testada.mjs --faltam exemplos`; depois banco30 por frequência.
+2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
