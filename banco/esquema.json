@@ -595,8 +595,17 @@
      "description": "um dos objetos do lote do gatilho de grupo (\"for each of them\": Kambal, Profiteering Mayor)"
     },
     "encantada": {
-     "type": "boolean",
-     "description": "com pelo menos uma Aura anexada (ex.: Calix)"
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "enum": [
+        "voce"
+       ]
+      }
+     ],
+     "description": "com pelo menos uma Aura anexada (ex.: Calix); 'voce' = Aura que você controla (\"enchanted by an Aura you control\": Eriette, Killian)"
     },
     "comEquipamento": {
      "type": "boolean",
@@ -2030,7 +2039,7 @@
     },
     "cascata": {
      "type": "boolean",
-     "description": "descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão)"
+     "description": "descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão). Também vale para \"exile until … with lesser mana value … put the rest on the bottom\" que não é cascata (Jodah, the Unifier, com f = o filtro extra da carta achada)"
     },
     "soSub": {
      "type": "boolean",
@@ -2038,7 +2047,7 @@
     },
     "umDeCada": {
      "type": "boolean",
-     "description": "cavar: no máximo uma carta de cada subtipo do f.sub (\"an Angel card, a Demon card, and/or a Dragon card\": Kaalia, Zenith Seeker)"
+     "description": "cavar: no máximo uma carta de cada subtipo do f.sub (\"an Angel card, a Demon card, and/or a Dragon card\": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo (\"for each card type, a card of that type\": Atraxa, Grand Unifier)"
     },
     "nomesDiferentes": {
      "type": "boolean",
@@ -2442,7 +2451,7 @@
     },
     "palavra": {
      "type": "string",
-     "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll)"
+     "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power)"
     },
     "monarca": {
      "type": "boolean",
@@ -2633,6 +2642,7 @@
       "intimidar",
       "decaida",
       "infectar",
+      "toxico",
       "fuga",
       "prototipo",
       "comecaNoCampo",

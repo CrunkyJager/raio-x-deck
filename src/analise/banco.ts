@@ -82,7 +82,12 @@ function marcasDe(c: CartaB): Marcas {
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
   // atual = quem é 'cadaAtual'/'doEvento' aqui dentro: repetirCada cadaJogador/cadaOponente (Molten Psyche) ou gatilho na vez do oponente (Fevered Visions)
   const anda = (o: any, todos: boolean, atual = ''): void => {
-    if (Array.isArray(o)) { for (const x of o) anda(x, todos, atual); return; }
+    if (Array.isArray(o)) {
+      // você faz X e depois cada oponente faz X = todos fazem X (Kynaios and Tiro: cada um pode pôr um terreno)
+      const meus = new Set(o.filter(x => x && x.op && SIMETRICOS.has(x.op) && x.quem === 'voce').map(x => x.op));
+      for (const x of o) if (x && x.op === 'repetirCada' && x.cada === 'cadaOponente') for (const y of x.fx || []) if (y && y.quem === 'cadaAtual' && !y.se && meus.has(y.op)) simet.add(y.op);
+      for (const x of o) anda(x, todos, atual); return;
+    }
     if (!o || typeof o !== 'object') return;
     if (o.op === 'repetirCada' && (o.cada === 'cadaJogador' || o.cada === 'cadaOponente')) atual = o.cada;
     else if (o.ev && (o.deQuem === 'oponente' || o.deQuem === 'cadaOponente' || o.jog === 'oponente' || o.jog === 'cadaOponente')) atual = 'cadaOponente';

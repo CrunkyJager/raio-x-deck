@@ -287,9 +287,9 @@ export interface RxFiltro {
    */
   doLote?: boolean;
   /**
-   * com pelo menos uma Aura anexada (ex.: Calix)
+   * com pelo menos uma Aura anexada (ex.: Calix); 'voce' = Aura que você controla ("enchanted by an Aura you control": Eriette, Killian)
    */
-  encantada?: boolean;
+  encantada?: boolean | 'voce';
   /**
    * com pelo menos um Equipamento anexado (Cloud, Ex-SOLDIER: 'as long as it's equipped')
    */
@@ -1163,7 +1163,7 @@ export interface RxFx {
    */
   trocaCor?: boolean;
   /**
-   * descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão)
+   * descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão). Também vale para "exile until … with lesser mana value … put the rest on the bottom" que não é cascata (Jodah, the Unifier, com f = o filtro extra da carta achada)
    */
   cascata?: boolean;
   /**
@@ -1171,7 +1171,7 @@ export interface RxFx {
    */
   soSub?: boolean;
   /**
-   * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker)
+   * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo ("for each card type, a card of that type": Atraxa, Grand Unifier)
    */
   umDeCada?: boolean;
   /**
@@ -1436,7 +1436,7 @@ export interface RxCond {
     nao?: boolean;
   };
   /**
-   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll)
+   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power)
    */
   palavra?: string;
   /**
@@ -1593,6 +1593,7 @@ export interface RxKw {
     | 'intimidar'
     | 'decaida'
     | 'infectar'
+    | 'toxico'
     | 'fuga'
     | 'prototipo'
     | 'comecaNoCampo'

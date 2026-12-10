@@ -79,7 +79,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
   if (f.presaA) { const h = M.anexadoA(e, o); if (!h || !M.bate(e, h, f.presaA, ctx)) return false; }   // "Aura you control that's attached to a creature" (Sage's Reverie)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
-  if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura')) !== !!f.encantada) return false;
+  if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && (f.encantada !== 'voce' || x.ctrl === ctx.voce)) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
   // CR 700.9: modificada = com marcador, equipada, ou encantada por Aura que o controlador dela controla
   // "power greater than its base power" (Kutzil): base = o P do dado (impresso ou fixado na 7b), sem 7c–d

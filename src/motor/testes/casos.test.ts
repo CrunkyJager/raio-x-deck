@@ -11923,6 +11923,104 @@ caso('702.33d', "lote 82: Inscription of Abundance — com chute escolhe quantos
   ok(e.log.some((l: string) => l.includes('conjura Inscription of Abundance') && l.includes('(com chute)')), 'foi com chute: ' + e.log.filter((l: string) => l.includes('Inscription')).join(' | '));
   ok(opcoes.every((v: any) => v.chute), 'só ofereceu com chute: ' + JSON.stringify(opcoes));
 });
+caso('508.1c', "lote 83 (gabarito): Eriette — criatura com Aura SUA não ataca você nem seus planeswalkers; ataca os outros; a sua ataca", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Eriette of the Charmed Apple'], [0, 'Jace Beleren'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Rancor'], [1, 'Rancor'], [0, 'Llanowar Elves'], [0, 'Rancor']] });
+  const rs = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Rancor');
+  const [ursa, gig, elfo] = [objN(e, 1, 'Grizzly Bears'), objN(e, 1, 'Hill Giant'), objN(e, 0, 'Llanowar Elves')];
+  for (const [r, c] of [[rs[0], ursa], [rs[1], gig], [rs[2], elfo]] as [Obj, Obj][]) r.anexo = { id: c.id, ts: c.ts };
+  e.vCamada = (e.vCamada || 0) + 1;
+  for (const o of [ursa, gig, elfo]) o.doente = false;
+  const ops = (j: number) => { e.turno.ativo = j; e.turno.passo = 'declararAtacantes'; let v: any[] = [];
+    M.PROC.atacar(e, { j }, comEtapa((_j: number, _t: string, os: Opcao[]) => { v = os; return os.find(o => o.a === 'pronto'); })); return v.filter(o => o.a === 'atacar'); };
+  const o1 = ops(1), jace = objN(e, 0, 'Jace Beleren');
+  const de = (o: Obj) => o1.filter(x => x.id === o.id).map(x => x.jog ?? (x.o === jace.id ? 'jace' : x.o));
+  igual(de(ursa), [2], 'a Ursa (Aura minha) só ataca o jogador 2');
+  igual(de(gig).sort(), [0, 2, 'jace'].sort(), 'o Gigante (Aura dele) ataca qualquer um');
+  ok(ops(0).some(x => x.id === elfo.id), 'a minha com Aura minha ataca');
+});
+caso('603.2', "lote 83 (gabarito): Killian — compra quando ataca criatura com Aura SUA, mesmo do oponente; Aura do oponente não conta", () => {
+  const roda = (ctrlAura: number) => {
+    const e = cena({ jogs: 3, campo: [[0, 'Killian, Decisive Mentor'], [1, 'Grizzly Bears'], [ctrlAura, 'Rancor']] }); e.pend = [];
+    const u = objN(e, 1, 'Grizzly Bears'), r = objN(e, ctrlAura, 'Rancor'); r.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+    e.turno.ativo = 1; e.turno.combate = { atk: [{ id: u.id, ts: u.ts, alvo: { jog: 2 }, bloq: [] }] } as any;
+    M.evento(e, { ev: 'atacantesDeclarados', j: 1, n: 1 }); return e.pend.length;
+  };
+  igual([roda(0), roda(1)], [1, 0], 'Aura minha dispara; Aura do oponente não');
+});
+caso('106.1a', "lote 83 (gabarito): Zaxara — {T}: duas manas de UMA cor (habilidade de mana)", () => {
+  const e = cena({ campo: [[0, 'Zaxara, the Exemplary']] }); const z = objN(e, 0, 'Zaxara, the Exemplary'); z.doente = false;
+  const a = M.carta('Zaxara, the Exemplary').atv[0]; ok(a.deMana, 'de mana');
+  const ps = M.pacotesDe(e, z, a) as any[];
+  igual(ps.length, 5, 'um pacote por cor');
+  ok(ps.every(p => Object.values(p).filter((v: any) => v > 0).length === 1 && Object.values(p).reduce((t: number, v: any) => t + v, 0) === 2), 'cada pacote: 2 de uma cor só ' + JSON.stringify(ps));
+});
+caso('702.164c', "lote 83 (gabarito): Ixhel — tóxico 2: dano de combate no jogador também dá 2 venenos", () => {
+  const e = combate([[0, 'Ixhel, Scion of Atraxa']]);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Ixhel, Scion of Atraxa')); fecha(e, 'atacar'); ateFimCombate(e);
+  igual([e.jogs[1].vida, e.jogs[1].veneno], [38, 2]);
+});
+caso('603.2', "lote 83 (gabarito): Kynaios and Tiro — cada oponente que não pôs terreno compra 1", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Kynaios and Tiro of Meletis']], mao: [[1, 'Forest'], [2, 'Grizzly Bears']] }); e.pend = [];
+  const m = (j: number) => e.jogs[j].zonas.mao.length, m0 = [0, 1, 2].map(m);
+  for (const f of M.carta('Kynaios and Tiro of Meletis').gat[0].fx) { ok(M.fxSuportado([f]), 'aceito: ' + f.op);
+    M.executar(e, f, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'sim') || ops.find(o => o.id !== undefined) || ops[0])); }
+  igual([m(0) - m0[0], m(1) - m0[1], m(2) - m0[2]], [0, -1, 1], 'você compra 1 e põe o terreno comprado; o 1 pôs a Forest (não compra); o 2 não tinha terreno e compra');
+  ok(e.campo.some(id => e.objs[id].n === 'Forest' && e.objs[id].ctrl === 1), 'Forest no campo do 1');
+});
+caso('701.16a', "lote 83 (gabarito): Atraxa — dos 10 revelados, um card de CADA tipo para a mão; o resto no fundo", () => {
+  const e = cena({}); e.pend = [];
+  const g = e.jogs[0].zonas.grimorio, base = g.length;
+  const topo = ['Grizzly Bears', 'Hill Giant', 'Forest', 'Island', 'Lightning Bolt', 'Ornithopter', 'Sol Ring', 'Rancor', 'Divination', 'Jace Beleren'];
+  for (const n of [...topo].reverse()) e.por(0, n, { zona: 'grimorio' });
+  const f = M.carta('Atraxa, Grand Unifier').gat[0].fx[0]; ok(M.fxSuportado([f]), 'aceito');
+  const m0 = e.jogs[0].zonas.mao.length;
+  M.executar(e, f, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined) || ops[0]));
+  const mao = e.jogs[0].zonas.mao.slice(m0).map(id => e.objs[id].n);
+  igual(mao.length, 7, 'sete tipos entre os revelados: ' + mao.join(', '));
+  for (const t of ['Creature', 'Land', 'Instant', 'Artifact', 'Enchantment', 'Sorcery', 'Planeswalker'])
+    ok(mao.some(n => (M.carta(n).tipos || []).includes(t)), 'tem ' + t);
+  igual(g.length, base + 3, 'os 3 que sobraram voltam ao grimório');
+  ok(!topo.includes(e.objs[g[g.length - 1]].n), 'pelo fundo (o topo é o de antes)');
+});
+caso('701.20', "lote 83 (gabarito): Nicol Bolas, the Arisen −12 — exila o grimório do jogador alvo menos a carta do fundo", () => {
+  const e = cena({}); e.pend = [];
+  const a = M.carta('Nicol Bolas, the Ravager').faces[0].atv.find((x: Ativada) => x.lealdade === -12);
+  ok(a && a.fx.every((f: Efeito) => M.fxSuportado([f])) && a.alvos.every((x: Alvo) => M.alvoSuportado(x)), 'aceito');
+  const g = e.jogs[1].zonas.grimorio, fundo = g[0], n = g.length, x0 = e.jogs[1].zonas.exilio.length;
+  for (const f of a.fx) M.executar(e, f, { ...ctxDe(e), alvos: [[{ jog: 1 }]] }, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual([g.length, g[0], e.jogs[1].zonas.exilio.length - x0], [1, fundo, n - 1], 'sobra só a do fundo');
+});
+caso('602.5b', "lote 83 (gabarito): Ojer Axonil // Temple of Power — transforma só com 4+ de dano fora de combate de fontes vermelhas SUAS no turno", () => {
+  const e = cena({ campo: [[0, 'Ojer Axonil, Deepest Might'], [0, 'Llanowar Elves'], [1, 'Goblin Guide']] }); e.pend = [];
+  const t = objN(e, 0, 'Ojer Axonil, Deepest Might'); t.face = 0; e.vCamada = (e.vCamada || 0) + 1;
+  const a = M.atvDe(e, t).find((x: Ativada) => x.se); ok(a && a.fx.every((f: Efeito) => M.fxSuportado([f])), 'Temple of Power: ativação aceita');
+  const raio = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), elfo = objN(e, 0, 'Llanowar Elves'), gob = objN(e, 1, 'Goblin Guide');
+  const dano = (F: Obj, q: number, combate = false) => M.evento(e, { ev: 'dano', fonte: F.id, combate, q, jog: 1 });
+  dano(raio, 3); dano(elfo, 5); dano(gob, 5); dano(raio, 9, true);
+  ok(!M.atvSeOk(e, a, t), '3 do Raio (verde, do oponente e de combate não contam)');
+  dano(raio, 1); ok(M.atvSeOk(e, a, t), '4: liga');
+  e.turno.n++; ok(!M.atvSeOk(e, a, t), 'turno novo: zera');
+});
+caso('603.2', "lote 83 (gabarito): Hylda — virar criatura do oponente por efeito seu dispara; o oponente virar a dele não", () => {
+  const roda = (quem: number) => {
+    const e = cena({ campo: [[0, 'Hylda of the Icy Crown'], [1, 'Grizzly Bears']] }); e.pend = [];
+    const u = objN(e, 1, 'Grizzly Bears');
+    M.executar(e, { op: 'virar', em: { alvo: 0 } }, { ...ctxDe(e), voce: quem, alvos: [[{ o: u.id, ts: u.ts }]] }, null);
+    ok(u.virada, 'virou'); return e.pend.length;
+  };
+  igual([roda(0), roda(1)], [1, 0]);
+});
+caso('701.57a', "lote 83 (gabarito): Jodah — exila até uma LENDÁRIA não-terreno de valor menor; sem conjurar ela vai ao fundo com as outras (não à mão)", () => {
+  const e = cena({}); e.pend = [];
+  const g = e.jogs[0].zonas.grimorio, base = g.length;
+  for (const n of ['Queen Marchesa', 'Forest', 'Grizzly Bears']) e.por(0, n, { zona: 'grimorio' });   // topo: Ursa, Forest, Marchesa
+  const f = M.carta('Jodah, the Unifier').gat[0].fx[0]; ok(M.fxSuportado([f]), 'aceito');
+  const m0 = e.jogs[0].zonas.mao.length;
+  M.executar(e, { ...f, qtd: 4 }, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'fundo') || ops[0]));
+  igual([e.jogs[0].zonas.mao.length - m0, e.jogs[0].zonas.exilio.length, g.length], [0, 0, base + 3], 'nada na mão, nada no exílio, as 3 no grimório');
+  ok(g.slice(0, 3).map(id => e.objs[id].n).includes('Queen Marchesa'), 'a Marchesa foi ao fundo');
+  ok(!['Queen Marchesa', 'Forest', 'Grizzly Bears'].includes(e.objs[g[g.length - 1]].n), 'o topo é o de antes');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

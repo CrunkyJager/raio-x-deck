@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-modelos-83",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "comandantes do gabarito com falta, pela popularidade no EDHREC (nenhuma falta aparece nos 30 decks)",
+ "casos": [
+  {
+   "carta": "Eriette of the Charmed Apple",
+   "situacao": "criatura do oponente com Aura sua, criatura dele com Aura dele, criatura sua com Aura sua; 3 jogadores",
+   "espera": "a com Aura sua não ataca você nem seu planeswalker (ataca o outro); as outras atacam qualquer um"
+  },
+  {
+   "carta": "Killian, Decisive Mentor",
+   "situacao": "criatura do oponente com Aura sua ataca outro jogador",
+   "espera": "você compra 1; se a Aura for do oponente, não"
+  },
+  {
+   "carta": "Zaxara, the Exemplary",
+   "situacao": "{T} para mana",
+   "espera": "duas manas de uma cor só, como habilidade de mana"
+  },
+  {
+   "carta": "Ixhel, Scion of Atraxa",
+   "situacao": "ataca e causa 2 de dano de combate a um jogador",
+   "espera": "ele perde 2 de vida e recebe 2 marcadores de veneno (tóxico 2)"
+  },
+  {
+   "carta": "Kynaios and Tiro of Meletis",
+   "situacao": "sua etapa final; um oponente tem terreno na mão e outro não",
+   "espera": "você compra; quem pôs terreno não compra; quem não pôs compra 1"
+  },
+  {
+   "carta": "Atraxa, Grand Unifier",
+   "situacao": "entra; os 10 do topo têm 7 tipos de card",
+   "espera": "um card de cada tipo vai para a mão (7); o resto vai para o fundo"
+  },
+  {
+   "carta": "Nicol Bolas, the Ravager",
+   "situacao": "−12 mirando um oponente",
+   "espera": "o grimório dele vai todo para o exílio, menos a carta do fundo"
+  },
+  {
+   "carta": "Ojer Axonil, Deepest Might",
+   "situacao": "Temple of Power; fontes vermelhas suas causaram 3, depois 4 de dano fora de combate",
+   "espera": "com 3 não pode transformar; com 4 pode; dano verde, do oponente ou de combate não conta"
+  },
+  {
+   "carta": "Hylda of the Icy Crown",
+   "situacao": "efeito seu vira criatura do oponente",
+   "espera": "dispara; o oponente virar a própria criatura não dispara"
+  },
+  {
+   "carta": "Jodah, the Unifier",
+   "situacao": "conjura lendária de VM 5; topo: criatura comum, terreno, lendária VM 4",
+   "espera": "exila até a lendária; sem conjurar, ela vai ao fundo com as outras (não à mão)"
+  }
+ ]
+}

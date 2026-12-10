@@ -59,8 +59,8 @@ Object.assign(H, {
   // (701.57b: se não conjurar); as outras exiladas vão para o fundo em ordem aleatória. qtd: número ou conta.
   // cascata: exila até uma não-terreno de valor MENOR (qtd = vm − 1); a não conjurada vai ao fundo com as outras (702.85a)
   descobrir: {
-    campos: ['cascata'],
-    ok: f => f.cascata === undefined || f.cascata === true,
+    campos: ['cascata', 'f'],   // f: só para numa carta que também bate ("legendary nonland card", Jodah, the Unifier)
+    ok: f => (f.cascata === undefined || f.cascata === true) && (f.f === undefined || M.filtroOk(f.f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = ctx.voce, J = e.jogs[j];
       // o exílio mexe no estado antes da pergunta: guarda o achado em ctx para a pergunta repetida não exilar de novo
@@ -71,7 +71,7 @@ Object.assign(H, {
         while (J.zonas.grimorio.length) {
           const id = J.zonas.grimorio[J.zonas.grimorio.length - 1], o = e.objs[id];
           M.mover(e, id, 'exilio');
-          if (!M.temTipo(e, o, 'Land') && (M.dadoDe(e, o).vm || 0) <= n) { ach = o; break; }
+          if (!M.temTipo(e, o, 'Land') && (M.dadoDe(e, o).vm || 0) <= n && (!f.f || M.bate(e, o, { ...f.f, zona: 'exilio' }, ctx))) { ach = o; break; }
           ex.push(id);
         }
         if (!f.cascata) { M.embaralhar(e, ex); for (const id of ex) if (e.objs[id].zona === 'exilio') M.mover(e, id, 'grimorio', { topo: false }); }
