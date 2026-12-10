@@ -32,7 +32,7 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * Carta guardada só sai por outra que faça cada um desses papéis igual ou melhor (terreno genérico não faz nenhum).
  * Medido na Mesa: Cultivate→The Fire Crystal e Elemental Bond→City of Brass (Pantlaza), Solemn Simulacrum→Pashalik Mons
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
-const EF_PAPEL = 0.4, EF_PECA = 0.4, VP_MOTOR = 2;
+const EF_PAPEL = 0.4, EF_PECA = 0.4, VP_MOTOR = 2, VP_PECA = 1;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
 function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (!c || isLand(c)) return {};
@@ -44,6 +44,9 @@ function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   // motor do plano do comandante (Underworld Dreams no Nekusar): o efPlano soma ameaça genérica e empata com qualquer
   // criatura grande; quem serve ao plano só sai por carta que sirva tanto quanto (valorPlano)
   const motor = valorPlano(A, c).v; if (motor >= VP_MOTOR) guardados.motor = motor;
+  // T66: peça do plano pelo catálogo/banco (Fevered Visions, Master of the Feast no Nekusar: fazem o oponente comprar) só sai
+  // por carta que seja peça do plano tanto quanto; ramp ou ameaça genérica com o mesmo vp não conta
+  const pecaPlano = valorPlano(A, c).peca; if (pecaPlano >= VP_PECA) guardados.peca = pecaPlano;
   return (cache[c.name] = guardados);
 }
 /** sai pode dar lugar a entra? (entra null ou terreno: só se sai não guarda nada) */
@@ -51,7 +54,7 @@ function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
   const guardados = Object.entries(papeisGuardados(A, sai)); if (!guardados.length) return true;
   if (!entra || isLand(entra)) return false;
   const efetiva = efetividade(A, entra).v, peca = efPlano(A, entra);
-  return guardados.every(([k, x]) => (k === 'plano' ? peca : k === 'motor' ? valorPlano(A, entra).v : efetiva[k] || 0) >= x);
+  return guardados.every(([k, x]) => (k === 'plano' ? peca : k === 'motor' ? valorPlano(A, entra).v : k === 'peca' ? valorPlano(A, entra).peca : efetiva[k] || 0) >= x);
 }
 function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
 function triangula(A: Analise, ctx: Dic) {

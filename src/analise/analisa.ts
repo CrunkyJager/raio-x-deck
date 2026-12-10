@@ -2,7 +2,7 @@
 // T61 parte 2: a função de 133 linhas virou uma etapa por função, na mesma ordem (os campos da análise entram na mesma ordem de antes).
 import type { Carta, Analise, Dic, Ref, Problema } from './tipos';
 import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ } from './cartas';
-import { planoDe, TERR_EDH, terrenosFormula } from './efeitos';
+import { planoDe, TERR_EDH, terrenosFormula, valorPlano } from './efeitos';
 import { perfilBanco, cmdAnima } from './banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
@@ -137,8 +137,11 @@ function medirDependencia(analise: Analise) {
   analise.cmdSupport = naoTerrenos.filter(apoiaCmd).map(c => c.name);
   analise.voltronCards = analise.uniq.filter(alvoUnico).map(c => c.name);
   analise.standalone = naoTerrenos.filter(c => !apoiaCmd(c) && (rolesOf(c).size || themesOf(c, temasCmd).size)).map(c => c.name);
-  analise.bodyOnly = naoTerrenos.filter(c => [...rolesOf(c)].every(k => k === 'body') && rolesOf(c).size && !themesOf(c, temasCmd).size).map(c => c.name);
-  analise.noRole = naoTerrenos.filter(c => !rolesOf(c).size && !themesOf(c, temasCmd).size && !(tribo && subtypes(c).includes(tribo))).map(c => c.name);
+  // T66: peça do plano pelo catálogo/banco (valorPlano.peca ≥ 1: Underworld Dreams, Fevered Visions no Nekusar) tem função
+  const pecaDoPlano = (c: Carta) => valorPlano(analise, c).peca >= 1;
+  analise.bodyOnly = naoTerrenos.filter(c => [...rolesOf(c)].every(k => k === 'body') && rolesOf(c).size && !themesOf(c, temasCmd).size && !pecaDoPlano(c)).map(c => c.name);
+  analise.noRole = naoTerrenos.filter(c => !rolesOf(c).size && !themesOf(c, temasCmd).size && !(tribo && subtypes(c).includes(tribo)) && !pecaDoPlano(c)).map(c => c.name);
+  delete analise._vp;   // o valorPlano lido aqui não pode ficar no cache antes do resto da análise
 }
 
 /** nível de poder: game changers, tutores, turnos extras, destruição de terrenos em massa → bracket e o porquê */

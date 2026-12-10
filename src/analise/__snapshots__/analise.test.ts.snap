@@ -229,7 +229,7 @@ exports[`análise e trocas (T60) > giada-font-of-hope/flying 1`] = `
   "trocas": [
     "Land Tax → Command Tower",
     "Austere Command → Exotic Orchard",
-    "Avacyn, Angel of Hope → Reliquary Tower",
+    "Authority of the Consuls → Reliquary Tower",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ghyrson Starn, Kelermorph → City of Brass",
-    "Fevered Visions → Sunset Strikemaster",
-    "Propaganda → Vivi Ornitier",
+    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
+    "Fevered Visions → Vivi Ornitier",
+    "Counterspell → Sunset Strikemaster",
   ],
 }
 `;
@@ -462,8 +462,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
-    "Hatchery Sliver → Aurelia, the Law Above",
-    "Constricting Sliver → Chandra, Torch of Defiance",
+    "Thrumming Hivepool → Aurelia, the Law Above",
   ],
 }
 `;
@@ -587,9 +586,9 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Fevered Visions → Pashalik Mons",
-    "Lightning Greaves → Ugin, the Ineffable",
-    "Prosperity → Minsc & Boo, Timeless Heroes",
+    "Lightning Greaves → Pashalik Mons",
+    "Swiftfoot Boots → Ugin, the Ineffable",
+    "Counterspell → Kozilek's Unsealing",
   ],
 }
 `;
