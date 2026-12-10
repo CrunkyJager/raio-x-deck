@@ -84,3 +84,80 @@ prova('Colossal Plow', 'ao atacar: {W}{W}{W} que não some ao trocar de passo, e
   andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
   igual(e.jogs[0].vida, 43); igual(e.jogs[1].vida, 34); igual(e.jogs[0].reserva.W, 3, 'WWW ainda no 2º principal');
 });
+
+// ---------- lote 93: troca e doação de controle; Orbs no desvirar ----------
+const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+
+prova('Gilded Drake', 'ao entrar troca o controle dele com a criatura alvo de oponente', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Gilded Drake']] }); e.por(1, 'Colossal Dreadmaw');
+  M.avancar(e); conj(e, 'Gilded Drake'); resolveTudo(e, alvoN(e, 'Colossal Dreadmaw'));
+  ok(noCampo(e, 0).includes('Colossal Dreadmaw'), 'peguei o Dreadmaw'); ok(noCampo(e, 1).includes('Gilded Drake'), 'o oponente ficou com o Drake');
+});
+prova('Gilded Drake', 'sem alvo (ou sem troca): sacrifica o Drake', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Gilded Drake']] });
+  M.avancar(e); conj(e, 'Gilded Drake'); resolveTudo(e);
+  igual(naZona(e, 0, 'cemiterio'), ['Gilded Drake']);
+});
+prova('Gilded Drake', 'alvo que fica ilegal: a habilidade ainda resolve e o Drake é sacrificado', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Island'), ...terrenos(1)], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
+  M.avancar(e); conj(e, 'Gilded Drake');
+  for (let g = 0; e.perg && e.perg.tipo !== 'acao' && g < 10; g++) M.responder(e, Math.max(0, alvoN(e, 'Grizzly Bears')(e.perg)));
+  ok(e.pilha.length > 0, 'gatilho na pilha');
+  conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears'));
+  igual(naZona(e, 0, 'cemiterio').sort(), ['Gilded Drake', 'Lightning Bolt']);
+});
+prova('Vedalken Plotter', 'ao entrar troca um terreno seu por um do oponente', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), [1, 'Forest']], mao: [[0, 'Vedalken Plotter']] });
+  M.avancar(e); conj(e, 'Vedalken Plotter'); resolveTudo(e, ou(alvoN(e, 'Island', 0), alvoN(e, 'Forest', 1)));
+  ok(noCampo(e, 0).includes('Forest'), 'peguei a Forest'); igual(noCampo(e, 1), ['Island']);
+});
+prova('Bazaar Trader', '{T}: jogador alvo ganha o controle de artefato/criatura/terreno alvo seu', () => {
+  const e = cena({ campo: [[0, 'Bazaar Trader'], [0, 'Sol Ring']], mao: [[0, 'Forest']] });
+  M.avancar(e); ativa(e, 'Bazaar Trader'); resolveTudo(e, ou(alvoJ(1), alvoN(e, 'Sol Ring', 0)));
+  igual(noCampo(e, 1), ['Sol Ring']); ok(objN(e, 0, 'Bazaar Trader').virada, 'virou');
+});
+prova('Humble Defector', '{T}: compra 2 e o oponente alvo ganha o controle dele; só no seu turno', () => {
+  const e = cena({ campo: [[0, 'Humble Defector']], mao: [[0, 'Forest']] });
+  M.avancar(e); ativa(e, 'Humble Defector'); resolveTudo(e, alvoJ(1));
+  igual(e.jogs[0].zonas.mao.length, 3); igual(noCampo(e, 1), ['Humble Defector']);
+  const f = cena({ campo: [[0, 'Humble Defector']], mao: [[0, 'Forest']] }); f.turno.ativo = 1;
+  ok(!M.opcoesPrioridade(f, 0).some((o: any) => o.a === 'ativar'), 'no turno do oponente não');
+});
+prova('Zedruu the Greathearted', '{U}{R}{W}: oponente alvo ganha o controle de permanente alvo seu', () => {
+  const e = cena({ campo: [[0, 'Zedruu the Greathearted'], [0, 'Island'], [0, 'Mountain'], [0, 'Plains'], [0, 'Sol Ring']], mao: [[0, 'Forest']] });
+  M.avancar(e); ativa(e, 'Zedruu the Greathearted'); resolveTudo(e, ou(alvoJ(1), alvoN(e, 'Sol Ring', 0)));
+  igual(noCampo(e, 1), ['Sol Ring']);
+});
+prova('Zedruu the Greathearted', 'na sua manutenção: ganha X e compra X (X = permanentes seus que oponentes controlam)', () => {
+  const e = cena({ campo: [[0, 'Zedruu the Greathearted'], [0, 'Island'], [0, 'Mountain'], [0, 'Plains'], [0, 'Sol Ring']], mao: [[0, 'Forest']] });
+  M.avancar(e); ativa(e, 'Zedruu the Greathearted'); resolveTudo(e, ou(alvoJ(1), alvoN(e, 'Sol Ring', 0)));
+  igual(noCampo(e, 1), ['Sol Ring']);
+  // vai até a manutenção do próximo turno meu (o 4)
+  andaAte(e, 'compra'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1);
+  const v0 = e.jogs[0].vida, m0 = e.jogs[0].zonas.mao.length;
+  andaAte(e, 'manutencao'); andaAte(e, 'compra');
+  igual(e.turno.ativo, 0); igual(e.jogs[0].vida - v0, 1, "X = 1 (o Sol Ring com o oponente)"); ok(e.jogs[0].zonas.mao.length - m0 >= 1, "comprou");
+});
+prova('Scrambleverse', 'cada permanente não-terreno vai a um jogador sorteado e desvira', () => {
+  const e = cena({ campo: [...terrenos(8), [0, 'Sol Ring', { virada: true }], [1, 'Mind Stone'], [1, 'Grizzly Bears']], mao: [[0, 'Scrambleverse']] });
+  M.avancar(e); conj(e, 'Scrambleverse'); resolveTudo(e);
+  igual(noCampo(e, 0).filter(n => n === 'Mountain').length, 8, 'terrenos não mudam');
+  const nt = e.campo.map(id => e.objs[id]).filter(o => o.n !== 'Mountain');
+  igual(nt.length, 3); ok(nt.every(o => !o.virada), 'desvirados');
+});
+prova('Winter Orb', 'desvirada: cada jogador desvira no máximo 1 terreno no desvirar', () => {
+  const e = cena({ campo: [[0, 'Winter Orb'], ...[0, 1, 2].map(() => [0, 'Mountain', { virada: true }]), [0, 'Grizzly Bears', { virada: true }]], passo: 'desvirar' }); e.turno.feito = false;
+  andaAte(e, 'manutencao');
+  igual(e.campo.filter(id => e.objs[id].n === 'Mountain' && !e.objs[id].virada).length, 1, 'só 1 terreno');
+  ok(!objN(e, 0, 'Grizzly Bears').virada, 'criatura desvira normal');
+  const f = cena({ campo: [[0, 'Winter Orb', { virada: true }], ...[0, 1, 2].map(() => [0, 'Mountain', { virada: true }])], passo: 'desvirar' }); f.turno.feito = false;
+  andaAte(f, 'manutencao');
+  igual(f.campo.filter(id => f.objs[id].n === 'Mountain' && !f.objs[id].virada).length, 3, 'Orb virado não limita');
+});
+prova('Static Orb', 'desvirada: cada jogador desvira no máximo 2 permanentes no desvirar', () => {
+  const e = cena({ campo: [[0, 'Static Orb'], ...[0, 1, 2].map(() => [0, 'Mountain', { virada: true }]), [0, 'Grizzly Bears', { virada: true }], [0, 'Sol Ring', { virada: true }]], passo: 'desvirar' }); e.turno.feito = false;
+  andaAte(e, 'manutencao');
+  igual(e.campo.filter(id => e.objs[id].n !== 'Static Orb' && !e.objs[id].virada).length, 2);
+});

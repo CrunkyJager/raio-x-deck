@@ -1921,6 +1921,10 @@ export interface RxGat {
    * ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)
    */
   comX?: true;
+  /**
+   * "This ability still resolves if its target becomes illegal" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)
+   */
+  resolveSemAlvo?: boolean;
 }
 
 export interface RxEst {
