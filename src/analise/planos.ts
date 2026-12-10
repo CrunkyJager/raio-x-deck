@@ -7,6 +7,7 @@ import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
+import RARIDADE from './raridade-planos.json';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
 import { OVERRUN, HINO } from './efeitos';
 /** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
@@ -77,7 +78,7 @@ export interface Plano {
   quer(nome: string, valor: boolean | string): string[];
   /** faixas de função que o plano troca (k da função → faixa) */
   faixas?: (nome: string) => Record<string, Faixa>;
-  /** frase do quadro; o primeiro plano ativo com frase (na ordem de FRASE) é o que aparece */
+  /** frase do quadro; aparece a do principal (compararPlanos) entre os planos com frase */
   frase?: (nome: string) => string;
   /** o que o plano quer, com peso: quanto cada carta vale para ele (vai para valorPlano e daí para as trocas) */
   pesa?: (ctx: ContextoPeso) => void;
@@ -733,7 +734,18 @@ export const PLANOS: Plano[] = [
   },
 ];
 
-/** ordem de preferência da frase do quadro */
+/** T65: quantas criaturas lendárias da base ligam o plano (ferramentas/planos-raridade.mjs gera a tabela). Plano sem medida
+ *  (a tribo depende do deck) conta como o mais comum. */
+const raridade = (k: string): number => (RARIDADE.conta as Dic<number>)[k] || RARIDADE.n;
+/** T65: ordem dos planos de um deck, o principal primeiro. Manda o peso na mistura (força pelo comandante × cobertura no deck);
+ *  no empate, o plano que menos comandantes ligam (o que diz mais sobre este comandante: vitória alternativa antes de
+ *  artefatos, combo antes de trapaça, aggro por último); só no empate da raridade vale a ordem de FRASE. */
+export function compararPlanos(fator: (k: string) => number) {
+  const ordem = (k: string) => { const i = FRASE.indexOf(k); return i < 0 ? FRASE.length : i; };
+  return (a: string, b: string) => fator(b) - fator(a) || raridade(a) - raridade(b) || ordem(a) - ordem(b);
+}
+
+/** planos com frase do quadro (o principal é o primeiro desta lista pela ordem de compararPlanos) e desempate final */
 export const FRASE = ['goad', 'voltron', 'veneno', 'combates', 'tempo', 'trapaca', 'aristo', 'dreno', 'vida', 'landfall', 'terrcemit', 'blink', 'enchant', 'reanimar', 'cemit', 'mill', 'controle', 'limpa', 'stax', 'mld', 'roubo', 'mao', 'fort', 'hug', 'caos', 'pw', 'combo', 'altwin', 'toolbox', 'fireball', 'turnos', 'storm', 'spells', 'largo', 'grande', 'ataque'];
 const LARGO_CMD_RX = /create (X|that many|a number of)\b|tokens? you control|for each (other )?creature you control|number of creatures you control|creatures you control get \+\d/i;
 const REDUTOR_MAGICA_RX = /(Instant and sorcery|instant and sorcery) spells you cast cost|Noncreature spells you cast cost/i;
