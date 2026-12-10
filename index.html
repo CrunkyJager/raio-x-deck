@@ -911,6 +911,14 @@ html:has(.ja.cheia) { overflow: hidden; }
 .jc.atk { animation: x1Atk 1.2s ease-in-out infinite; }
 .jc.entra, .ja-tc.entra { animation: x1Entra .6s cubic-bezier(.2, 1.4, .4, 1); }
 /* escolha com cartas: janela grande em carrossel */
+.ja-z.abre { cursor: pointer; } .ja-z.abre:hover { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(200, 155, 60, .35); }
+.ja-pilha { width: 100%; box-sizing: border-box; text-align: left; margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(10, 16, 32, .75); border: 1px solid #2a3b60; max-height: 38vh; overflow: auto; }
+.ja-pilha ol, .ja-pilha ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.ja-pilha li { display: flex; gap: 8px; align-items: center; font-size: .88rem; line-height: 1.25; } .ja-pilha li > span:last-child { display: grid; gap: 1px; }
+.ja-pilha li img { width: 46px; border-radius: 4px; cursor: zoom-in; flex: none; } .ja-pilha li small { opacity: .8; }
+.ja-pilha li.topo { padding: 3px; border-radius: 6px; outline: 1px solid var(--ouro); background: rgba(200, 155, 60, .08); }
+.ja-zv { width: min(980px, 100%); } .ja-zv-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; overflow: auto; max-height: calc(100dvh - 150px); }
+.ja-zv-c { display: grid; gap: 4px; text-align: center; font-size: .78rem; cursor: zoom-in; } .ja-zv-c img { width: 100%; border-radius: 6px; } .ja-zv-c .mtok { min-height: 120px; display: grid; place-items: center; border: 1px dashed #2a3b60; border-radius: 6px; }
 .ja-esc-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(3, 6, 14, .72); animation: x1FimIn .2s ease-out; }
 .ja-esc { width: min(1240px, 100%); max-height: calc(100dvh - 40px); box-sizing: border-box; display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #0d1424; border: 1px solid #2a3b60; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); text-align: left; }
 .ja-esc header { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #2a3b60; } .ja-esc header b { flex: 1; font-size: 1.15rem; color: var(--ouro); }
