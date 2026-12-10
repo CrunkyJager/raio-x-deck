@@ -505,3 +505,11 @@ export function cmdAnima(cmd: string, carta: string): boolean {
   return ((k as any).est || []).some((e: any) => { const f = e.afeta;
     return f && typeof f === 'object' && f.ctrl === 'voce' && !f.este && (e.tipo || []).includes('Creature') && !(f.tipo || []).includes('Creature') && bate(c, f); });
 }
+/** T68: o comandante tira a carta do seu cemitério e cria uma cópia dela que é criatura (Anikthea: encantamento sem Aura vira
+ *  ficha 3/3): a carta é peça do plano dele, mais fraca que no Bello porque antes precisa ir para o cemitério. */
+export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || c.tipos.includes('Creature')) return false;
+  return ((k as any).gat || []).some((g: any) => (g.fx || []).some((fx: any) => fx.op === 'ficha' && fx.token?.copiaDe && (fx.token.tipos || []).includes('Creature'))
+    && (g.alvos || []).some((al: any) => al.f && al.f.zona === 'cemiterio' && al.f.dono === 'voce' && bate(c, al.f)));
+}

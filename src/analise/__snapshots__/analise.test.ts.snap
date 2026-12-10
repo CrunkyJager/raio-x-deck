@@ -83,9 +83,9 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Growing Ranks → Lunar Convocation",
-    "Teleportation Circle → Grave Venerations",
-    "Extinguish All Hope → Killian, Decisive Mentor",
+    "Extinguish All Hope → Lunar Convocation",
+    "Growing Ranks → Grave Venerations",
+    "Heroic Intervention → Sword of Fire and Ice",
   ],
 }
 `;
@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Deflecting Swat → Sword of Fire and Ice",
-    "Chimil, the Inner Sun → Enchantress's Presence",
-    "Collective Resistance → Bitter Work",
+    "Collective Resistance → Cavern of Souls",
+    "Heroic Intervention → Outpost Siege",
   ],
 }
 `;

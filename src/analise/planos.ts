@@ -404,7 +404,9 @@ export const PLANOS: Plano[] = [
     pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; paga por artefato/encantamento seu 1,5; encantamento/artefato de até 2 manas 0,5
       const b = est.semBanco ? null : comandanteBanco(c.name);
       // pelo banco (Urza: Tempered Steel, Cranial Plating, March of Progress, Losheel e Bronze Guardian pesavam 0 pela regex do motor)
-      const motor = b ? gatilhos(b).some(g => (g.ev === 'conjura' || g.ev === 'entra') && g.jog !== 'oponente' && !soEste(g) && soDoTipo(g.quem) && !ehDoOponente(g.quem)) : MOTOR_TIPO_RX.test(o);
+      const motor = b ? gatilhos(b).some(g => (g.ev === 'conjura' || g.ev === 'entra') && g.jog !== 'oponente' && !soEste(g) && soDoTipo(g.quem) && !ehDoOponente(g.quem))
+        || estaticas(b).some(e => e.afeta && soDoTipo(e.afeta) && ehSeu(e.afeta) && (e.kw || []).some((k: { k: string }) => k.k === 'cascata'))   // T68: dá cascata a cada encantamento/artefato (Wildsear no Bello)
+        : MOTOR_TIPO_RX.test(o);
       if (motor) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
       else if (b && (filtrosForaDoCemit(b).some(f => soDoTipo(f) && ehSeu(f) && naMesa(f)) || custoSacrifica(b).some(f => soDoTipo(f)))) soma(1.5, 'paga por artefato ou encantamento seu: peça do plano');
       else if (b && efeitos(b).some(e => (e.op === 'destruir' || e.op === 'exilar') && e.em && typeof e.em === 'object' && ((e.em.todos || {}).nao || []).some((x: string) => x === 'Artifact' || x === 'Enchantment')))

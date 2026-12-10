@@ -16,7 +16,7 @@ def um(path):
         pg.on('pageerror', lambda e: erros.append(str(e)))
         try:
             pg.goto('http://localhost:%s/?x=%d' % (os.environ.get('PORTA', '8765'), time.time())); pg.wait_for_function("!!window.RAIOX", timeout=60000)
-            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0'); localStorage.setItem('raiox:trocasMin','0'); localStorage.setItem('raiox:soTodas','1')" % N)   # só base × todas: ~7× mais rápido
+            pg.evaluate("localStorage.setItem('raiox:n','%s'); localStorage.setItem('raiox:refsMeta','0'); localStorage.setItem('raiox:trocasMin','0'); localStorage.setItem('raiox:soTodas','%s')" % (N, '0' if os.environ.get('PARES') else '1'))   # só base × todas: ~7× mais rápido
             pg.reload(); pg.wait_for_function("!!window.RAIOX", timeout=60000)
             pg.fill('#deck-in', lista); pg.evaluate("RAIOX.run()")
             # T49 (v0.80.0): as cartas vêm em pedaços por cor; o run() baixa as cores do deck e só então analisa
@@ -34,10 +34,13 @@ def um(path):
         finally: b.close()
 faltam = [k for k in banco if k not in res or 'falha' in res[k]]
 if os.environ.get('LOTE'): faltam = faltam[:int(os.environ['LOTE'])]
+if os.environ.get('SO'): faltam = [k for k in faltam if any(x in k for x in os.environ['SO'].split(','))]   # T68: só estes decks (pedaço do nome)
 with ThreadPoolExecutor(PAR) as ex:
     for path, r in ex.map(um, faltam):
         res[path] = r; json.dump(res, open(OUT, 'w'), ensure_ascii=False, indent=1)
         print(f"{path:55s} " + (f"falha {r['falha'][:80]}" if 'falha' in r else f"{len(r['sw']):2d} trocas  {r['d']:+5.1f} ±{r['se']:.1f}  base {r['base']}"), flush=True)
+        if os.environ.get('PARES') and 'pares' in r:   # T68: com PARES=1, o delta de cada troca sozinha
+            for sai, entra, d, se in r['pares']: print(f"    {sai} → {entra}: {d if d is None else f'{d:+.1f} ±{se:.1f}'}", flush=True)
 ok = [r for r in res.values() if 'falha' not in r and r['sw']]
 ds = [r['d'] for r in ok]
 print(f"\n{tag}: {len(ok)} decks com trocas | média {st.mean(ds):+.2f} (erro da média ±{(sum(r["se"]**2 for r in ok)**.5/len(ok)):.2f}) | melhoram {sum(r['d']>1.5*r['se'] for r in ok)} | pioram {sum(r['d']<-1.5*r['se'] for r in ok)} | mediana {st.median(ds):+.1f}")
