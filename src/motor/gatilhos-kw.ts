@@ -1,0 +1,45 @@
+// src/motor/gatilhos-kw.ts — gatilhos de palavra-chave tirados do gatilhos.ts (teto de tamanho, 10/12): resguardo (702.21),
+// proeza (702.108), suspender (702.62) e o fim dos atrasados "neste turno" (603.7). O gatilhos.ts chama M.resguardoGat/M.proezaGat.
+import { M, type Estado, type Evento, type Obj, type PalavraChave } from './nucleo';
+// resguardo (CR 702.21): quando vira alvo de mágica/habilidade de um oponente, anula a menos que ele pague. Cada
+// instância dispara à parte (702.21b); a dada pelas camadas também (kwDe). custo = mana; pagar = vida ou sacrificar.
+const custoResg = (k: PalavraChave, p = k.pagar) => k.custo ? { mana: k.custo } : p && Object.keys(p).length === 1 && (p.vida || p.sacrificar) ? p : null;
+M.resguardoGat = function resguardo(e: Estado, ev: Evento) {
+  const o = e.objs[ev.id], P = e.objs[ev.por];
+  if (!o || o.zona !== 'campo' || !P || P.zona !== 'pilha') return;
+  const quem = P.pil ? P.pil.ctrl : P.ctrl;
+  if (quem === o.ctrl) return;
+  for (const k of M.kwDe(e, o)) {
+    if (k.k !== 'resguardo') continue;
+    const custo = custoResg(k); if (!custo) continue;
+    e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'resguardo', g: { ev: 'alvoDe', fx: [{ op: 'resguardo', custo }] },
+      n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, j: quem } });
+  }
+}
+M.custoResg = custoResg;
+// proeza (CR 702.108a): "sempre que você conjura uma mágica que não é de criatura, esta recebe +1/+1 até o fim do
+// turno". Cada instância dispara à parte (702.108b). Lida no dado da carta e nas palavras-chave dadas (kwDe), só de
+// quem tem proeza no dado base ou no índice de quem recebe habilidade: varrer kwDe do campo a cada mágica custaria O(campo).
+const PROEZA = { ev: 'conjura', fx: [{ op: 'modificar', em: 'este', p: 1, r: 1, dura: 'fimDoTurno' }] };
+M.proezaGat = function proeza(e: Estado, ev: Evento) {
+  const sp = e.objs[ev.id]; if (!sp || M.temTipo(e, sp, 'Creature')) return;
+  for (const id of e.campo) {
+    const o = e.objs[id]; if (o.ctrl !== ev.j) continue;
+    const base = M.dadoBase(e, o).kw; if (!(base && base.some((k: PalavraChave) => k.k === 'proeza')) && !M.temHabil(e)) continue;
+    const n = M.kwDe(e, o).filter(k => k.k === 'proeza').length;
+    for (let i = 0; i < n; i++) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'proeza', g: PROEZA,
+      n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, snap: undefined } });
+  }
+}
+// suspender (702.62a): "no começo da sua manutenção, se esta carta está suspensa, tire um marcador de tempo dela" — gatilho
+// de carta no exílio do dono; a condição é vista ao disparar e ao resolver (603.4). O segundo ("ao tirar o último") sai do op.
+const G_SUSP_TIRA = { ev: 'fase', fx: [{ op: 'suspensoTira' }] };
+M.suspensa = (e: Estado, o: Obj) => !!o && o.zona === 'exilio' && (o.marc.time || 0) > 0 && !!M.suspenderDe(e, o);   // 702.62b (sem flag)
+M.suspensoEvento = (e: Estado, j: number) => {
+  for (const id of e.jogs[j].zonas.exilio) {
+    const o = e.objs[id]; if (!M.suspensa(e, o)) continue;
+    e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'suspender', g: G_SUSP_TIRA,
+      n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'fase', passo: 'manutencao', j } });
+  }
+};
+M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };

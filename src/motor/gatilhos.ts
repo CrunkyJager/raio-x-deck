@@ -3,6 +3,7 @@
 // Gatilho com campo/efeito/filtro que o núcleo não lê NÃO dispara (nada joga errado em silêncio).
 import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Perguntar, type Gatilho, type Evento, type Cond, type PalavraChave, type Estatica,
   type Efeito, type Pendente, type Atacante, type Ref, type ZonaJog, type FonteGat } from './nucleo';
+import './gatilhos-kw';
 
 const EV_OK = new Set(['viraParaMana', 'tripulada', 'danoPrevenido', 'gasta', 'destranca', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'ganhaVida', 'perdeVida', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura']);
@@ -141,45 +142,6 @@ function temporarios(e: Estado, ev: Evento) {
     }
   }
 }
-// resguardo (CR 702.21): quando vira alvo de mágica/habilidade de um oponente, anula a menos que ele pague. Cada
-// instância dispara à parte (702.21b); a dada pelas camadas também (kwDe). custo = mana; pagar = vida ou sacrificar.
-const custoResg = (k: PalavraChave, p = k.pagar) => k.custo ? { mana: k.custo } : p && Object.keys(p).length === 1 && (p.vida || p.sacrificar) ? p : null;
-function resguardo(e: Estado, ev: Evento) {
-  const o = e.objs[ev.id], P = e.objs[ev.por];
-  if (!o || o.zona !== 'campo' || !P || P.zona !== 'pilha') return;
-  const quem = P.pil ? P.pil.ctrl : P.ctrl;
-  if (quem === o.ctrl) return;
-  for (const k of M.kwDe(e, o)) {
-    if (k.k !== 'resguardo') continue;
-    const custo = custoResg(k); if (!custo) continue;
-    e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'resguardo', g: { ev: 'alvoDe', fx: [{ op: 'resguardo', custo }] }, n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, j: quem } });
-  }
-}
-M.custoResg = custoResg;
-// proeza (CR 702.108a): "sempre que você conjura uma mágica que não é de criatura, esta recebe +1/+1 até o fim do
-// turno". Cada instância dispara à parte (702.108b). Lida no dado da carta e nas palavras-chave dadas (kwDe), só de
-// quem tem proeza no dado base ou no índice de quem recebe habilidade: varrer kwDe do campo a cada mágica custaria O(campo).
-const PROEZA = { ev: 'conjura', fx: [{ op: 'modificar', em: 'este', p: 1, r: 1, dura: 'fimDoTurno' }] };
-function proeza(e: Estado, ev: Evento) {
-  const sp = e.objs[ev.id]; if (!sp || M.temTipo(e, sp, 'Creature')) return;
-  for (const id of e.campo) {
-    const o = e.objs[id]; if (o.ctrl !== ev.j) continue;
-    const base = M.dadoBase(e, o).kw; if (!(base && base.some((k: PalavraChave) => k.k === 'proeza')) && !M.temHabil(e)) continue;
-    const n = M.kwDe(e, o).filter(k => k.k === 'proeza').length;
-    for (let i = 0; i < n; i++) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'proeza', g: PROEZA, n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, snap: undefined } });
-  }
-}
-// suspender (702.62a): "no começo da sua manutenção, se esta carta está suspensa, tire um marcador de tempo dela" — gatilho
-// de carta no exílio do dono; a condição é vista ao disparar e ao resolver (603.4). O segundo ("ao tirar o último") sai do op.
-const G_SUSP_TIRA = { ev: 'fase', fx: [{ op: 'suspensoTira' }] };
-M.suspensa = (e: Estado, o: Obj) => !!o && o.zona === 'exilio' && (o.marc.time || 0) > 0 && !!M.suspenderDe(e, o);   // 702.62b (sem flag)
-M.suspensoEvento = (e: Estado, j: number) => {
-  for (const id of e.jogs[j].zonas.exilio) {
-    const o = e.objs[id]; if (!M.suspensa(e, o)) continue;
-    e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'suspender', g: G_SUSP_TIRA, n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'fase', passo: 'manutencao', j } });
-  }
-};
-M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };
 
 // ---------- dobraGatilho (CR 603.2d): "dispara uma vez a mais" ----------
 // est {modo:'dobraGatilho', afeta: filtro da FONTE do gatilho, evs?: só esses eventos, causa?: filtro do objeto que
@@ -361,8 +323,8 @@ M.evento = (e, ev) => {
   temporarios(e, ev);
   if (ev.ev === 'fase' && ev.passo === 'manutencao') M.suspensoEvento(e, ev.ativo);       // suspender (702.62a): as cartas suspensas do ativo
   M.masmorrasEvento(e, ev);                                                             // iniciativa, morbid, "até o seu próximo turno" (masmorras.ts)
-  if (ev.ev === 'alvoDe') resguardo(e, ev);
-  if (ev.ev === 'conjura') proeza(e, ev);
+  if (ev.ev === 'alvoDe') M.resguardoGat(e, ev);
+  if (ev.ev === 'conjura') M.proezaGat(e, ev);
   if (ev.ev === 'fase' && ev.passo === 'manutencao') {
     for (const id of e.campo) {   // desaparecer (702.63a): "if there's a time counter on it" (603.4)
       const F = e.objs[id]; if (!F || F.ctrl !== ev.ativo || !(F.marc.time > 0)) continue;

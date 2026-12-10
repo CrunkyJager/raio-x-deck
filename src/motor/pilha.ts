@@ -3,6 +3,7 @@
 import { M, type Alvo, type Ctx, type Efeito, type Estado, type Estatica, type AlvoEscolhido as Esc, type Obj,
   type Custo, type PalavraChave, type Responder, type Proc, type Ref, type Subst } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
+import { cifrar, escolheCifra } from './pilha/copia';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { candSac, maxX, plano } from './pilha/custos';
 import { GAT_DOBRA, GAT_REBOTE, custoModos, dividir, escolherAlvos, escolherModos, fxEfetivo, tetoXAlvos, xPorSac } from './pilha/escolher';
@@ -320,54 +321,6 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   M.mover(e, o.id, 'cemiterio');
 }
 M.tirarDaPilha = tirarDaPilha;
-// CR 702.99 cifrar: ao resolver, quem controla pode exilar a carta "codificada" numa criatura sua; essa criatura passa a
-// ter "sempre que causar dano de combate a um jogador, quem a controla pode conjurar uma cópia da carta codificada sem
-// pagar o custo de mana" (702.99a). A ligação vale enquanto a carta ficar no exílio e a criatura no campo (702.99c):
-// o gatilho fica em o.ganhos.gatS (o mover zera) e o jogar confere o ts da carta. A cópia não é codificada (é cópia, 707.10a).
-function escolheCifra(e: Estado, o: Obj, ctrl: number, ask: Responder) {
-  if (ctrl === undefined || ctrl === null || !ask) return null;
-  const cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === ctrl && M.temTipo(e, x, 'Creature'));
-  if (!cs.length) return null;
-  const r = ask(ctrl, 'cifrar', [...cs.map(x => ({ a: 'cifrar', id: x.id })), { a: 'nenhum' }], { id: o.id, n: o.n });
-  return r && r.a === 'cifrar' ? e.objs[r.id] : null;
-}
-function cifrar(e: Estado, o: Obj, C: Obj) {
-  M.mover(e, o.id, 'exilio');
-  const x = e.objs[o.id];
-  const g = { ev: 'dano', combate: true, aJogador: true, quem: { este: true }, fx: [{ op: 'jogar', em: 'cifrada', cifra: { id: x.id, ts: x.ts }, copia: true, gratis: true, talvez: true, qtd: 1 }] };
-  C.ganhos = { ...(C.ganhos || {}), gatS: [...((C.ganhos && C.ganhos.gatS) || []), g] };
-  e.vCamada = (e.vCamada || 0) + 1;
-  M.log(e, o.n, 'codificada em', C.n);
-  return true;
-}
-
-// CR 707.10: copiar uma mágica na pilha. A cópia leva as escolhas da original (modo, X, alvos, chute, custos pagos:
-// 707.10), é controlada por quem copiou e NÃO é conjurada (707.10c: sem evento 'conjura', não dispara Zada/Archmage
-// de novo). novoAlvo: "you may choose new targets for the copy" — mesmo número de alvos (707.10c). Fora da pilha a
-// cópia deixa de existir (704.5e, no M.mover); cópia de mágica de permanente vira ficha ao resolver (608.3f).
-// Duas partes por causa do processo com perguntas: M.alvosDaCopia pergunta (antes de mexer), M.criarCopia mexe.
-M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responder) => {
-  const alvos: Esc[][] = (o.pil.alvos || []).map((l: Esc[]) => (l || []).map((a: Esc) => ({ ...a })));
-  if (!novoAlvo || !alvos.some(l => l.length)) return { alvos, novos: false };
-  if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
-  const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc), fx = M.unirFx(fxEfetivo(d, d.fx || [], o.pil.modos), !o.hab && o.pil.opc);   // habilidade: os alvos dela
-  const dFixo = { ...d, alvos: (d.alvos || []).map((a: Alvo, i: number) => a && { ...a, min: alvos[i] ? alvos[i].length : 0, max: alvos[i] ? alvos[i].length : 0, dividir: false }) };
-  const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, ask, undefined, o.pil.opc);
-  return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
-};
-M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]; novos: boolean }) => {
-  const id = e.prox++;
-  e.objs[id] = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false, face: o.face ?? null, copia: true,
-    ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.copiaPrep ? { copiaPrep: o.copiaPrep } : {}),
-    ...(o.hab ? { hab: { ...o.hab } } : {}),   // CR 707.10: cópia de habilidade ativada/desencadeada (a fonte é a mesma, 707.10a)
-    pil: { ...o.pil, ctrl: j, alvos, opc: o.pil.opc ? { ...o.pil.opc } : o.pil.opc, lki: o.hab ? o.pil.lki : undefined } };
-  e.pilha.push(id);
-  if (novos) M.eventosAlvo(e, alvos, id);                           // "becomes the target" vale para a cópia (ward)
-  M.log(e, e.jogs[j].nome, 'copia', o.n, descAlvos(e, alvos));
-  if (M.evento && !o.hab) M.evento(e, { ev: 'copia', id, j });     // CR 707.10: copiar não é conjurar; só "cast or copy" (magecraft) dispara
-  return e.objs[id];
-};
-
 M.resolverTopo = (e: Estado) => {
   const id = e.pilha[e.pilha.length - 1];
   M.iniciarProc(e, { tp: 'resolver', id });
@@ -409,3 +362,4 @@ function descAlvos(e: Estado, alvos: Esc[][]) {
   const t = (alvos || []).flat().filter(Boolean).map((a: Esc) => a.jog !== undefined ? e.jogs[a.jog].nome : (e.objs[a.o!] || {}).n);
   return t.length ? '→ ' + t.join(', ') : '';
 }
+M.descAlvos = descAlvos;

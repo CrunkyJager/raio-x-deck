@@ -1,0 +1,74 @@
+// src/motor/estado/tipos-comum.ts — tipos de criatura, "tipo em comum" e "tipo escolhido", tirados do filtros.ts (teto de tamanho, 10/12).
+import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type PalavraChave, type TiposCriat } from '../nucleo';
+import { TRAVA } from './base';
+import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
+// tipos de criatura (CR 205.3m: subtipos de criatura e de Kindred); metamorfo (702.73a) = todos → 'todos'
+export const tiposCriatura = (e: Estado, o: Obj) => tiposDado(M.dadoDe(e, o));
+const tiposDado = (d: Dado): TiposCriat => {
+  if ((d.kw || []).some((x: PalavraChave) => x.k === 'metamorfo')) return 'todos';
+  return (d.tipos || []).some((t: string) => t === 'Creature' || t === 'Kindred' || t === 'Tribal') ? d.sub || [] : [];
+};
+M.tiposCriatura = tiposCriatura;
+const comumCom = (a: TiposCriat, b: TiposCriat) => a === 'todos' ? (b === 'todos' || b.length > 0) : b === 'todos' ? a.length > 0 : a.some(t => b.includes(t));
+// conta {de:'cada', o:'tipoEmComum'}: as OUTRAS criaturas no campo (de qualquer jogador) que dividem ao menos um tipo de
+// criatura com o objeto da vez (Coat of Arms; metamorfo divide todos, 702.73a). No lote a contagem é por assinatura de
+// tipos (mil fichas de Goblin = uma contagem só), descontando a própria depois.
+const TEC = {}, TEC_L = {};
+const ehCriatura = (e: Estado, x: Obj) => (M.dadoDe(e, x).tipos || []).includes('Creature');
+M.comTipoEmComum = (e: Estado, ob: Obj) => {
+  const t = tiposCriatura(e, ob); if (t !== 'todos' && !t.length) return 0;
+  let conta = () => e.campo.reduce((n, id) => { const x = e.objs[id]; return n + (ehCriatura(e, x) && comumCom(t, tiposCriatura(e, x)) ? 1 : 0); }, 0);
+  let n;
+  if (LOTE) {
+    // no lote, na leitura de sempre (das camadas, sem tipo/kw em montagem), o tipo de cada objeto do campo é guardado:
+    // cada assinatura nova (Goblin, Goblin Warrior, Human…) conta sem reler o dadoDe de mil fichas
+    if (lendoCamada && !TRAVA.lendoTipo && !PARCIAL && !TRAVA.KW_PARC && !perdendo) {
+      let tl: any = LOTE.get(TEC_L);
+      if (!tl) {   // um dadoDe por objeto (= ehCriatura + tiposCriatura)
+        tl = [];
+        for (const id of e.campo) { const d = M.dadoDe(e, e.objs[id]); if ((d.tipos || []).includes('Creature')) tl.push(tiposDado(d)); }
+        LOTE.set(TEC_L, tl);
+      }
+      conta = () => tl.reduce((n: number, tx: TiposCriat) => n + (comumCom(t, tx) ? 1 : 0), 0);
+    }
+    let m = LOTE.get(TEC); if (!m) LOTE.set(TEC, m = new Map()); const k = t === 'todos' ? '*' : [...t].sort().join(',');
+    n = m.get(k); if (n === undefined) m.set(k, n = conta()); }
+  else n = conta();
+  return n - (ob.zona === 'campo' && ehCriatura(e, ob) ? 1 : 0);
+};
+// tipoEmComum: 'este' (a fonte), 'doEvento' (o objeto do evento: ctx.ev), 'comandante' (os seus) ou um filtro (alguma que bate)
+export function tipoEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: Ctx) {
+  const t = tiposCriatura(e, o); if (t !== 'todos' && !t.length) return false;
+  let outros: any[];
+  if (ref === 'este') outros = [e.objs[ctx.este]];
+  else if (ref === 'doEvento') outros = [ctx.ev && e.objs[ctx.ev.ev === 'dano' ? ctx.ev.fonte : ctx.ev.id]];
+  else if (ref === 'comandante') outros = Object.values<any>(e.objs).filter(x => x.cmd && !x.hab && x.dono === ctx.voce);
+  else if (ref && typeof ref === 'object' && M.filtroOk(ref)) outros = M.objetosQue(e, ref, ctx).filter(x => x.id !== o.id);
+  else throw new Error('tipoEmComum sem suporte: ' + JSON.stringify(ref));
+  return outros.some(x => x && comumCom(t, tiposCriatura(e, x)));
+}
+// tipo de card em comum (CR 205.2a: Artifact, Creature…; supertipo e subtipo não): 'este' ou um filtro (alguma que bate).
+// Semblance Anvil: "Spells you cast that share a card type with the exiled card"
+const TIPOS_DE_CARD = new Set(['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Tribal', 'Land', 'Planeswalker', 'Sorcery']);
+const tiposCard = (e: Estado, x: Obj): string[] => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_DE_CARD.has(t));
+export function tipoCartaEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: Ctx) {
+  const t = tiposCard(e, o); if (!t.length) return false;
+  const outros = ref === 'este' ? [e.objs[ctx.este]]
+    : ref && typeof ref === 'object' && M.filtroOk(ref) ? M.objetosQue(e, ref, ctx).filter(x => x.id !== o.id) : null;
+  if (!outros) throw new Error('tipoCartaEmComum sem suporte: ' + JSON.stringify(ref));
+  return outros.some(x => x && tiposCard(e, x).some(k => t.includes(k)));
+}
+// o tipo de card escolhido ao entrar ("choose a card type", Cloud Key: o.escolha.tipoCarta) ou na resolução (ctx.escolha)
+export const tipoCartaEscolhido = (e: Estado, ctx: Ctx) =>
+  (ctx.escolha && ctx.escolha.tipoCarta) || ((e.objs[ctx.este] || {}).escolha || {}).tipoCarta || '\u0000';
+// op escolher na resolução (ctx.escolha) antes da escolha ao entrar
+const escolhidoDe = (e: Estado, ctx: Ctx) => {
+  if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo;
+  const F = e.objs[ctx.este]; return F && F.escolha && F.escolha.tipo || '\u0000';
+};
+export const ehEscolhido = (e: Estado, o: Obj, ctx: Ctx) => {
+  const t = tiposCriatura(e, o);
+  // "a type chosen this way" (Patriarch's Bidding: cada jogador escolhe um)
+  if (ctx.escolha && ctx.escolha.tipos) return t === 'todos' || ctx.escolha.tipos.some((v: string) => t.includes(v));
+  const v = escolhidoDe(e, ctx); return v !== '\u0000' && (t === 'todos' || t.includes(v));
+};   // changeling é de todos os tipos (702.73a)
