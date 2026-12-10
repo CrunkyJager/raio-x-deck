@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-93",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "as 8 cartas que o motor ainda não jogava: trocar o controle de duas permanentes (701.12b), dar o controle ao jogador alvo, dar cada permanente a um jogador sorteado, e o teto de desvirar (Static Orb, Winter Orb)",
+ "casos": [
+  {
+   "carta": "Gilded Drake",
+   "situacao": "entra com uma criatura do oponente de alvo; e entra sem alvo",
+   "espera": "troca: o oponente fica com o Drake e você com a criatura dele; sem alvo o Drake é sacrificado"
+  },
+  {
+   "carta": "Vedalken Plotter",
+   "situacao": "entra mirando um terreno seu e um do oponente",
+   "espera": "os dois trocam de controlador"
+  },
+  {
+   "carta": "Bazaar Trader",
+   "situacao": "vira mirando o oponente e uma criatura sua (igual Zedruu e Humble Defector com ele mesmo)",
+   "espera": "o oponente passa a controlar a criatura"
+  },
+  {
+   "carta": "Scrambleverse",
+   "situacao": "resolve com várias permanentes não-terreno no campo",
+   "espera": "cada uma vai para um jogador sorteado e fica desvirada; os terrenos não mudam"
+  },
+  {
+   "carta": "Winter Orb",
+   "situacao": "desvirado; você começa o turno com 3 terrenos e uma criatura virados (Static Orb: só 2 permanentes quaisquer)",
+   "espera": "desvira 1 terreno e a criatura; com o Orb virado desvira tudo"
+  }
+ ]
+}

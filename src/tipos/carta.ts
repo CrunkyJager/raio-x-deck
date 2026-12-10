@@ -1091,7 +1091,7 @@ export interface RxFx {
    */
   tiraTipo?: string[];
   /**
-   * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle)
+   * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
    */
   aleatorio?: boolean;
   /**
@@ -1316,6 +1316,14 @@ export interface RxFx {
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */
   excedente?: 'controlador';
+  /**
+   * ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)
+   */
+  trocaCom?:
+    | 'este'
+    | {
+        alvo: number;
+      };
   /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".

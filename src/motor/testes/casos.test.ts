@@ -12325,6 +12325,44 @@ caso('106.4', "lote 92: Add {R}{R}{R} e afins (Rapturous Moment, Chandra Flamesh
   const p = roda(M.carta('Colossal Plow').gat[0].fx); igual([p.reserva.W, p.fica.m.W], [3, 3], 'Colossal Plow: WWW que fica no turno');
   ok(!M.carta('Colossal Plow').falta, 'Colossal Plow sem falta');
 });
+caso('701.12b', "lote 93: trocar o controle (Gilded Drake, Vedalken Plotter), dar ao jogador alvo (Bazaar Trader, Humble Defector, Zedruu) e sortear (Scrambleverse)", () => {
+  const cx = (este: number, alvos: any[]) => ({ voce: 0, este, alvos, ilegal: {}, lki: { alvos: [] } });
+  const roda = (e: Estado, fxs: Efeito[], ctx: any) => { for (const f of fxs) if (!f.se || M.condicao(e, f.se, ctx)) M.executar(e, f, ctx, () => ({ a: 'nao' })); };
+  const r = (o: Obj) => ({ o: o.id, ts: o.ts });
+  let e = cena({ campo: [[0, 'Gilded Drake'], [1, 'Grizzly Bears']] }); let d = objN(e, 0, 'Gilded Drake'), b = objN(e, 1, 'Grizzly Bears');
+  roda(e, M.carta('Gilded Drake').gat[0].fx, cx(d.id, [[r(b)]]));
+  igual([d.ctrl, b.ctrl, d.zona], [1, 0, 'campo'], 'Drake: troca');
+  e = cena({ campo: [[0, 'Gilded Drake']] }); d = objN(e, 0, 'Gilded Drake');
+  roda(e, M.carta('Gilded Drake').gat[0].fx, cx(d.id, [[]]));
+  igual(d.zona, 'cemiterio', 'Drake sem alvo: sacrificado');
+  e = cena({ campo: [[0, 'Vedalken Plotter'], [0, 'Forest'], [1, 'Island']] }); const fo = objN(e, 0, 'Forest'), il = objN(e, 1, 'Island');
+  roda(e, M.carta('Vedalken Plotter').gat[0].fx, cx(objN(e, 0, 'Vedalken Plotter').id, [[r(fo)], [r(il)]]));
+  igual([fo.ctrl, il.ctrl], [1, 0], 'Plotter: os terrenos trocam');
+  e = cena({ campo: [[0, 'Bazaar Trader'], [0, 'Grizzly Bears']] }); b = objN(e, 0, 'Grizzly Bears');
+  roda(e, M.carta('Bazaar Trader').atv[0].fx, cx(objN(e, 0, 'Bazaar Trader').id, [[{ jog: 1 }], [r(b)]]));
+  igual(b.ctrl, 1, 'Bazaar Trader: o jogador alvo fica com ela');
+  e = cena({ campo: [[0, 'Humble Defector']] }); const h = objN(e, 0, 'Humble Defector');
+  roda(e, M.carta('Humble Defector').atv[0].fx, cx(h.id, [[{ jog: 1 }]]));
+  igual(h.ctrl, 1, 'Humble Defector vai para o oponente alvo');
+  const nomes = ['Grizzly Bears', 'Llanowar Elves', 'Sol Ring', 'Wall of Omens', 'Elvish Mystic', 'Mind Stone', 'Arcane Signet', 'Fyndhorn Elves'];
+  e = cena({ campo: [...nomes.map(n => [0, n, { virada: true }] as any), [1, 'Forest']] }); e.rng = 12345;
+  roda(e, M.carta('Scrambleverse').fx, cx(-1, []));
+  const os = nomes.map(n => e.objs[e.campo.find(id => e.objs[id].n === n)!]);
+  igual([new Set(os.map(o => o.ctrl)).size, os.every(o => !o.virada), objN(e, 1, 'Forest').ctrl], [2, true, 1], 'Scrambleverse: sorteia entre os dois, desvira, terreno fica');
+});
+caso('502.3', "lote 93: Winter Orb / Static Orb — desvirados, cada jogador desvira no máximo 1 terreno / 2 permanentes; virados, não limitam", () => {
+  const ini = (orb: string, virado: boolean) => { const e = cena({ campo: [[0, orb, { virada: virado }], [0, 'Forest', { virada: true }], [0, 'Forest', { virada: true }], [0, 'Island', { virada: true }], [0, 'Grizzly Bears', { virada: true }]], passo: 'limpeza' }); e.turno.ativo = 1; e.turno.feito = true; return e; };
+  const ate = (e: EstadoTeste, esc: (ops: any[]) => number) => { let g = 0; const pr = (x: Estado) => x.turno.passo === 'principal1'; while (e.turno.passo !== 'principal1') { M.avancar(e, pr); if (e.perg && e.perg.tipo === 'desvirar') M.responder(e, esc(e.perg.ops), pr); else if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou'); } };
+  const desviradas = (e: Estado) => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === 0 && !o.virada).map(o => o.n).sort();
+  let e = ini('Winter Orb', false); const il = objN(e, 0, 'Island');
+  ate(e, ops => ops.findIndex(o => o.id === il.id) >= 0 ? ops.findIndex(o => o.id === il.id) : 0);
+  igual(desviradas(e), ['Grizzly Bears', 'Island', 'Winter Orb'], 'Winter Orb: só a Island (escolhida) e a criatura');
+  e = ini('Static Orb', false); ate(e, () => 0);
+  igual(desviradas(e).length, 3, 'Static Orb: o Orb e mais 2');
+  igual(desviradas(e).filter(n => n !== 'Static Orb').every(n => ['Forest', 'Island'].includes(n)), true, 'sem perguntar, os terrenos primeiro');
+  e = ini('Static Orb', true); ate(e, () => 0);
+  igual(desviradas(e).length, 5, 'Static Orb virado: desvira tudo (ele junto)');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
