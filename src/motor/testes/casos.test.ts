@@ -11452,8 +11452,8 @@ caso('712.2', "lote 76: Zenos yae Galvus — ao entrar as outras criaturas ficam
   const e = cena({ campo: [[0, 'Zenos yae Galvus'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
   const C = M.carta('Zenos yae Galvus'), ze = objN(e, 0, 'Zenos yae Galvus');
   ok(M.gatOk(C.gat[0]), 'gatilho aceito');
-  M.executar(e, C.gat[0].fx[0], ctxFonte(0, ze.id), null); M.abe(e);
-  igual([ze.zona, objN(e, 1, 'Hill Giant') && M.poder(e, objN(e, 1, 'Hill Giant')), e.campo.filter(id => e.objs[id].n === 'Grizzly Bears').length], ['campo', 1, 0], 'Zenos fica; gigante 1/1; ursos morrem');
+  for (const f of C.gat[0].fx) M.executar(e, f, ctxFonte(0, ze.id), null); M.abe(e);   // sem pergunta: escolhe a 1ª do oponente (o urso dele)
+  igual([ze.zona, objN(e, 1, 'Hill Giant') && M.poder(e, objN(e, 1, 'Hill Giant')), e.campo.filter(id => e.objs[id].n === 'Grizzly Bears').map(id => e.objs[id].ctrl)], ['campo', 1, [1]], 'Zenos fica; gigante 1/1; só o urso escolhido sobrevive');
 });
 caso('701.15a', "lote 76: Nelly Borca — ao atacar incita a criatura alvo; dano de combate de criatura de oponente em oponente: você e ele compram", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Nelly Borca, Impulsive Accuser'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); e.pend = [];
@@ -11656,6 +11656,56 @@ caso('707.2', "lote 78: Orvar — conjura instantânea mirando outra permanente 
   lanca(gb); igual(e.pend.length, 1, 'mirando o seu urso: dispara');
   M.avancar(e); resolveCom(e);
   igual(e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.n === 'Grizzly Bears').length, 1, 'ficha cópia do urso');
+});
+caso('607.2', "lote 79: Zenos yae Galvus — escolhe criatura de oponente (sem mirar): ela não leva o -2/-2; quando sai, o Zenos transforma", () => {
+  const e = cena({ campo: [[0, 'Zenos yae Galvus'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const C = M.carta('Zenos yae Galvus'), ze = objN(e, 0, 'Zenos yae Galvus'), hg = objN(e, 1, 'Hill Giant');
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
+  const ctx = ctxFonte(0, ze.id);
+  for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.id === hg.id) || ops[0]));
+  M.abe(e);
+  igual([ze.zona, hg.zona, M.poder(e, hg), e.campo.filter(id => e.objs[id].n === 'Grizzly Bears').length], ['campo', 'campo', 3, 0], 'Zenos e o gigante escolhido ficam inteiros; os ursos morrem');
+  e.pend = []; M.mover(e, hg.id, 'cemiterio');
+  igual(e.pend.length, 1, 'a escolhida saiu: dispara');
+  M.avancar(e); resolveCom(e);
+  igual([ze.face, M.dadoDe(e, ze).n], [0, 'Shinryu, Transcendent Rival'], 'transformou em Shinryu');
+});
+caso('607.2a', "lote 79: Zenos — a escolha é do objeto: o Zenos que volta ao campo não lembra a escolhida", () => {
+  const e = cena({ campo: [[0, 'Zenos yae Galvus'], [1, 'Hill Giant']] }); e.pend = [];
+  const C = M.carta('Zenos yae Galvus'), ze = objN(e, 0, 'Zenos yae Galvus'), hg = objN(e, 1, 'Hill Giant');
+  M.executar(e, C.gat[0].fx[0], ctxFonte(0, ze.id), null);
+  ok(M.bate(e, hg, { escolhidoPorEste: true }, ctxFonte(0, ze.id)), 'o gigante é o escolhido');
+  M.mover(e, ze.id, 'mao'); M.mover(e, ze.id, 'campo'); e.pend = [];
+  ok(!M.bate(e, hg, { escolhidoPorEste: true }, ctxFonte(0, ze.id)), 'Zenos novo: ninguém escolhido');
+  M.mover(e, hg.id, 'cemiterio'); igual(e.pend.length, 0, 'o gigante sai: nada');
+});
+caso('701.9', "lote 79: Orvar — efeito de oponente faz você descartá-lo: ficha cópia da permanente alvo; descarte por efeito seu não", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, 'Orvar, the All-Form']] }); e.pend = [];
+  const C = M.carta('Orvar, the All-Form'), hg = objN(e, 1, 'Hill Giant');
+  ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'gatilhos aceitos');
+  M.executar(e, { op: 'descartar', quem: 'voce', qtd: 1 }, ctxFonte(0, hg.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual([e.jogs[0].zonas.cemiterio.length, e.pend.length], [1, 0], 'descarte por efeito seu: nada');
+  const orv = e.objs[e.jogs[0].zonas.cemiterio[0]]; M.mover(e, orv.id, 'mao');
+  M.executar(e, { op: 'descartar', quem: 'cadaOponente', qtd: 1 }, ctxFonte(1, hg.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual(e.pend.length, 1, 'descarte por efeito do oponente: dispara');
+  M.avancar(e); resolveCom(e);
+  igual(e.campo.map(id => e.objs[id]).filter(o => o.ficha).length, 1, 'ficha cópia de uma permanente');
+});
+caso('611.3a', "lote 79: Arcane Adaptation — o tipo escolhido vale nas suas criaturas fora do campo (mão, cemitério, pilha); as do oponente não", () => {
+  const e = cena({ campo: [[0, 'Arcane Adaptation']], mao: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const aa = objN(e, 0, 'Arcane Adaptation'), gb = e.por(0, 'Grizzly Bears', { zona: 'mao' }), hg = e.por(1, 'Hill Giant', { zona: 'mao' });
+  const elfo = (o: Obj) => (M.dadoDe(e, o).sub || []).includes('Elf');
+  igual([elfo(gb), elfo(hg)], [false, false], 'sem tipo escolhido: nada');
+  aa.escolha = { tipo: 'Elf' };
+  igual([elfo(gb), elfo(hg), M.bate(e, gb, { sub: ['Elf'] }, { voce: 0 })], [true, false, true], 'o urso na sua mão é Elf; o gigante do oponente não');
+  M.mover(e, gb.id, 'cemiterio'); ok(elfo(e.objs[gb.id]), 'no cemitério também');
+  M.mover(e, gb.id, 'pilha'); ok(elfo(e.objs[gb.id]), 'na pilha também');
+  M.mover(e, aa.id, 'cemiterio'); ok(!elfo(e.objs[gb.id]), 'a Adaptation saiu: não é mais');
+});
+caso('702.73a', "Maskwood Nexus — as cartas de criatura suas fora do campo têm metamorfo (são de todo tipo)", () => {
+  const e = cena({ campo: [[0, 'Maskwood Nexus']], mao: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const gb = e.por(0, 'Grizzly Bears', { zona: 'mao' }), hg = e.por(1, 'Hill Giant', { zona: 'mao' });
+  igual([M.tiposCriatura(e, gb), M.tiposCriatura(e, hg)], ['todos', ['Giant']], 'o urso na mão é de todo tipo; o gigante do oponente não');
 });
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];

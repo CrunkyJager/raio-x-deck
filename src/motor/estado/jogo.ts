@@ -20,7 +20,7 @@ M.descartar = (e: Estado, j: number, ids: number[], opc: any = {}) => {   // opc
       if (e.pend && e.turno.passo !== 'mulligan') e.pend.push({ fonte: id, ts: o.ts, ctrl: o.dono, k: 'loucura', g: GAT_LOUCURA, n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'descarta', id, j, ts: o.ts } });
     } else M.mover(e, id, 'cemiterio', { ask: opc.ask, efeito: opc.efeito });
     feitas.push(id);
-    M.evento(e, { ev: 'descarta', id, j, ts: o.ts });
+    M.evento(e, { ev: 'descarta', id, j, ts: o.ts, porJog: opc.porJog });   // porJog: quem controla o efeito que fez descartar (Orvar)
   }
   if (feitas.length) { const J = e.jogs[j]; J.descT = { t: e.turno.n, n: (J.descT && J.descT.t === e.turno.n ? J.descT.n : 0) + feitas.length }; }   // conta descartadasNoTurno
   if (feitas.length) M.evento(e, { ev: 'descartaGrupo', j, n: feitas.length, ids: feitas });

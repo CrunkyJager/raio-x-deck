@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.270.0 — 10/12/2026 · plano Punir mão pelo banco e motor do plano guardado
+- Trocas: a peça que é o motor do plano só sai por carta com o mesmo valor de plano (VP_MOTOR=2). Marcas do banco opCompra/roda; descarte/compra de todos pesam no plano Punir mão. Efeitos sem o +0,5 contado duas vezes.
+- Banco de 30 (run 48534112710 × main 48534145102): média +0,19 × −0,21; Nekusar −10,5→−6,5, Xyris −8,0→−4,0, Baylen −2,0→+1,5; nenhum deck piora.
+
+## v0.269.0 — 10/12/2026 · sinergia regerada e lote 79
+- WARLOCK: `sinergia-db.js` regerado do banco inteiro (3400 cartas, sobre a v0.268). Banco de 30 medido (run 48381406746 × main 48381293980): média −0,14 × −0,19, pior deck −3,0 (Ms. Bumbleflower), dentro da regra (≥ main −0,25 e ninguém cai > 3).
+- SPIRITSEER (lote 79): Zenos (escolher objeto, filtro escolhido por este), 2º gatilho do Orvar (descarte por oponente), Arcane Adaptation (fora do campo; conserta também a Maskwood). Inspiring Leader, Deadpool e Shinryu continuam com falta.
+
 ## v0.268.0 — 10/12/2026 · T41 parte 1: créditos e licenças; lote 78
 - SPIRITSEER (lote 78, ficou fora da v0.267 por um merge que falhou): Pariah, Koma, Nelly Borca, The Gitrog, Tinybones, Yuriko e Orvar. Casos do lote 76 (Gitrog, Nelly) ajustados ao comportamento novo.
 - Rodapé ganha "Créditos e licenças" (Wizards/Fan Content Policy com o texto exigido, Scryfall, regras, preços, EDHREC, GPL-3, Forge, bibliotecas). Link abre a seção sem trocar de tela.
