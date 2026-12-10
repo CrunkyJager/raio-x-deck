@@ -1,5 +1,14 @@
 # Notas do projeto — Raio-X do Deck
 
+## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
+- **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
+- **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.
+- **Sons** (`src/telas/mesa/sons.ts`): Web Audio, nenhum arquivo; `somDoLance(ev)` por tipo do lance + "sua vez"; mudo em `localStorage['raiox-mesa-mudo']`; só toca depois do 1º clique.
+- **Masmorra**: a escolhida acende (não cresce) e responde em 0,28 s; ao entrar, a masmorra do tabuleiro brilha com uma faixa (a imagem grande só se ela não está no quadro). `prefers-reduced-motion` desliga.
+- **Oubliette**: a pergunta de sacrifício diz "1 artefato, 1 criatura e 1 terreno: vão todos juntos" quando o motor manda `ctx.op === '_sacUmDeCada'` (vem no ramo `conserto-provas` a8de9651 do WRAITHSEER).
+- Triagem dos reportes: `planejamento/mesa-reportes.md`.
+- **Pendente (Mesa):** seta ao escolher alvo (hoje só a pilha já com alvo); animações nas cartas entrando/saindo, virar, dano/vida; 'morre' no registro quando foi sacrificada (o narrador não sabe a causa).
+
 ## Mesa: nunca passar sozinho e lado virado (10/12/2026, FARSEER, ramo `mesa-salas-texto`)
 - `J.espera` (humanos da Mesa ao vivo e X1; vem na mensagem `espera: true` até o worker/arena/análise): `M.esperaHumano` em `motor/pilha/prioridade.ts` pergunta mesmo sem jogada com pilha, nas principais dele e no final do oponente; `perguntas.ts` não devolve `passar` sozinho no final do oponente. Relógio de 5 s do `Jogar.svelte` saiu.
 - Quadro: `x.vira` + `x.n` = nome da face (narrador), `x.veic` = veículo fora de ser criatura (fica na fileira das criaturas). `imgLote` guarda a imagem de cada face pelo nome; `telaEu` busca a do lado virado na hora.
