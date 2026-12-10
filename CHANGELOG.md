@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.278.0 — 10/12/2026 · Mesa: pilha à vista, cemitério e exílio abrem
+- Felipe 10/12: "piscou o que ele fez e eu fico com a prioridade sem saber o que está acontecendo". Com prioridade, o centro mostra a pilha inteira (de cima para baixo: carta, de quem, mágica/habilidade/gatilho, alvos; o topo marcado "resolve primeiro"); com a pilha vazia, mostra o que os oponentes acabaram de fazer.
+- Cemitério e exílio de qualquer jogador abrem numa janela com as cartas (o mais recente primeiro; clique amplia). Exilada virada para baixo só aparece para quem pode olhar.
+- No turno do oponente a Mesa não diz mais "Seu turno": o cabeçalho mostra "Turno N de Fulano · sua prioridade".
+
 ## v0.277.0 — 10/12/2026 · lotes 83–86 do banco de cartas
 - SPIRITSEER (lotes 83–86): Eriette, Killian, Zaxara, Ixhel, Kynaios and Tiro, Atraxa, Nicol Bolas, Ojer Axonil, Hylda, Jodah, White Sun's Twilight, Skrelv's Hive, Grave Researcher, Emeritus of Woe, Hit the Mother Lode, Dance of the Dead, Secret Tunnel, Savage Beating, Maelstrom Pulse, Sultai Charm, Desecrate Reality, Samurai's Katana, Oakhollow Village, Elspeth Resplendent, Jace Memory Adept, Karoo. Motor: encantada "você", não pode atacar, tóxico, descobrir, preparar, corrupted, filtro por nome do alvo, conjurar só no combate.
 - Banco de 30 (run 48604467004 × main 48604476568): média +0,21 × +0,31 (dentro do limite), ninguém cai mais de 3. Bateria = base; gabarito 67/76/78.
