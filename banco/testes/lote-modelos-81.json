@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-81",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas mais jogadas (EDHREC) do lote 81; ctrl \"alvo\" passa a valer só para os jogadores mirados",
+ "casos": [
+  {
+   "carta": "Insatiable Avarice",
+   "situacao": "modo 1: busca uma carta",
+   "espera": "a buscada fica no topo depois de embaralhar"
+  },
+  {
+   "carta": "Call the Coppercoats",
+   "situacao": "dois oponentes, um com 2 criaturas e outro com 1; você com 3",
+   "espera": "mirando os dois: 3 fichas e custo {1}{W} a mais; mirando um: só as criaturas dele"
+  },
+  {
+   "carta": "Court of Cunning",
+   "situacao": "na sua manutenção, sem ser monarca",
+   "espera": "você escolhe quais jogadores moem 2 (pode ser nenhum ou você mesmo)"
+  },
+  {
+   "carta": "Ringsight",
+   "situacao": "você controla uma criatura lendária vermelha; grimório com carta vermelha e carta azul",
+   "espera": "só a vermelha pode ser buscada"
+  },
+  {
+   "carta": "Xenagos, the Reveler",
+   "situacao": "+1 com 2 criaturas",
+   "espera": "uma {R} e uma {G} (cada mana escolhe a cor)"
+  },
+  {
+   "carta": "Restless Spire",
+   "situacao": "animada no seu turno e no turno do oponente",
+   "espera": "primeiro ataque só no seu turno"
+  },
+  {
+   "carta": "Chandra Nalaar",
+   "situacao": "−8 (filtro ctrl alvo): 10 de dano no jogador alvo e em cada criatura que ele controla",
+   "espera": "as criaturas dos outros jogadores não levam dano"
+  }
+ ]
+}

@@ -722,6 +722,10 @@
      "type": "boolean",
      "description": "com {X} no custo de mana (Frontline Medic)"
     },
+    "corEmComum": {
+     "$ref": "#/$defs/filtro",
+     "description": "compartilha ao menos uma cor com alguma permanente que bate neste filtro (Ringsight: 'a card that shares a color with a legendary creature you control')"
+    },
     "tipoCartaEmComum": {
      "oneOf": [
       {
