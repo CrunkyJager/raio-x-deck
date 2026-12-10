@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.279.0 — 10/12/2026 · Giada, Teysa e aura de mana
+- BONESINGER (T66 parte 2): a tribo fica fora da "peça" guardada nas trocas. Na Giada todo Angel ficava e a Avacyn de 8 não saía (Giada −3,0 → 0,0).
+- WARLOCK: Teysa dobra o pós-vida (dobra gatilho de morte, 603.6c); aristocratas pelo banco; Tithe e redutor que encolhe as suas. Aura de mana no terreno (Fertile Ground, Wild Growth, Utopia Sprawl) é ramp garantido, não condicional.
+- Banco de 30 (run 48617312884 × v0.277 48604467004): média +0,81 × +0,21, ninguém cai; Teysa +3,0 → +7,5, Baylen +3,5, Frodo +3, First Sliver +2,5. Bateria = base; gabarito 67/76/78.
+
 ## v0.278.0 — 10/12/2026 · Mesa: pilha à vista, cemitério e exílio abrem
 - Felipe 10/12: "piscou o que ele fez e eu fico com a prioridade sem saber o que está acontecendo". Com prioridade, o centro mostra a pilha inteira (de cima para baixo: carta, de quem, mágica/habilidade/gatilho, alvos; o topo marcado "resolve primeiro"); com a pilha vazia, mostra o que os oponentes acabaram de fazer.
 - Cemitério e exílio de qualquer jogador abrem numa janela com as cartas (o mais recente primeiro; clique amplia). Exilada virada para baixo só aparece para quem pode olhar.
