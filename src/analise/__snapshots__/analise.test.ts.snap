@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Forbidden Orchard",
+    "Teleportation Circle → Fall of Gil-galad",
   ],
 }
 `;
@@ -246,8 +246,8 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "total": 100,
   "trocas": [
     "Aang's Journey → Lunar Convocation",
-    "Chromatic Lantern → Waste Not",
     "Resurgent Belief → Grave Venerations",
+    "Leyline of the Guildpact → Firemind's Research",
   ],
 }
 `;
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
-    "Cultivate → Waste Not",
+    "Afterlife from the Loam → Professor Onyx",
   ],
 }
 `;
@@ -569,9 +569,9 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Waste Not",
-    "Empty the Laboratory → Ayara, First of Locthwain",
-    "Reanimate → Priest of Forgotten Gods",
+    "Toxic Deluge → Ayara, First of Locthwain",
+    "Empty the Laboratory → Priest of Forgotten Gods",
+    "Dreadhorde Invasion → Herald's Horn",
   ],
 }
 `;

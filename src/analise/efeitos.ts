@@ -305,6 +305,11 @@ function condDeck(A: Analise, c: Carta, o: string): [number, string] {
     const m = Math.min(1.1, 0.3 + 0.75 * P.bate + (proprio ? 0.15 : 0));
     return [m, `só rende atacando; o deck ${P.bate >= 0.6 ? 'bate cedo' : P.bate >= 0.35 ? 'bate às vezes' : 'demora a atacar'} (${P.txt})${proprio ? ' e ela mesma tem como chegar' : ''}`];
   }
+  // descarte do oponente não acontece sozinho: rende com o que o próprio deck faz descartar (Waste Not, Megrim, Tinybones)
+  if (/Whenever an opponent discards|opponents? discards?/i.test(o)) {
+    const k = A.cards.filter((x: Carta) => x.name !== c.name && marcasBanco(x.name)?.opDescarta).length;
+    return [Math.min(1, 0.15 + 0.12 * k), k ? `só rende quando um oponente descarta; o deck faz descartar com ${k} carta${k > 1 ? 's' : ''}` : 'só rende quando um oponente descarta, e o deck não faz ninguém descartar'];
+  }
   if (/Whenever an opponent|each opponent|opponents? (casts?|draws?)/i.test(o)) return [0.85, 'depende dos oponentes, que jogam todo turno: rende quase sempre'];
   if (/Whenever you cast (an? )?(instant|sorcery|noncreature)/i.test(o)) { const s = /noncreature/i.test(o) ? P.naoCri : P.feit; return [Math.min(1.1, 0.25 + 1.6 * s), `rende com ${/noncreature/i.test(o) ? 'mágicas que não são criatura' : 'instantâneas e feitiços'}: ${pc(s)} do deck`]; }
   if (/Whenever you cast (a|an) creature spell|Whenever (a|another) (nontoken )?creature (you control )?enters/i.test(o)) return [Math.min(1.1, 0.25 + 1.2 * P.cri), `rende com criaturas: ${pc(P.cri)} do deck`];

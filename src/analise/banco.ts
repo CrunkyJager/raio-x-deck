@@ -57,6 +57,8 @@ export interface Marcas {
   opCompra: boolean;
   /** roda (wheel): troca a mão de oponentes por cartas novas (Windfall, Winds of Change, Wheel and Deal) */
   roda: boolean;
+  /** faz oponente (ou todos) descartar (Mind Rot, Wheel of Fortune, Liliana of the Veil): munição para "sempre que um oponente descarta" (Waste Not, Megrim) */
+  opDescarta: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -76,7 +78,7 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return '';
 }
 function marcasDe(c: CartaB): Marcas {
-  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false };
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, opDescarta: false };
   let tiraMao = false;
   const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
@@ -99,6 +101,7 @@ function marcasDe(c: CartaB): Marcas {
     if (o.op && SIMETRICO_BOM.has(o.op) && (quemOponente || quemAtual === 'cadaOponente')) res.daOponente = true;
     if (o.op && SIMETRICOS.has(o.op) && (o.quem === 'cadaJogador' || (deTodos && (o.quem === 'doEvento' || o.quem === 'cadaAtual')))) simet.add(o.op);
     if (o.op === 'comprar' && (o.quem === 'cadaJogador' || quemOponente || quemAtual)) res.opCompra = true;
+    if (o.op === 'descartar' && (o.quem === 'cadaJogador' || quemOponente || quemAtual)) res.opDescarta = true;
     if ((o.op === 'descartar' && o.qtd === 'maoInteira') || (o.op === 'mover' && o.em && o.em.todos && o.em.todos.zona === 'mao' && o.para !== 'campo')) tiraMao = true;
     if (o.modo && TRAVAS.has(o.modo)) {
       const quem = alvoTrava(o);
