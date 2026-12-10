@@ -1,6 +1,6 @@
 // src/motor/testes/prova/voja.test.ts — T69: deck da Voja (oponente da Mesa, tribe:elves), jogadas de verdade.
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, podeConjurar, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, respE, mais1 } from './ajuda';
+import { prova, reprovada, podeConjurar, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, respE, mais1, tipos } from './ajuda';
 
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -90,11 +90,11 @@ prova('Rishkar, Peema Renegade', 'ao entrar: +1/+1 em até duas criaturas', () =
   M.avancar(e); conj(e, 'Rishkar, Peema Renegade'); resolveTudo(e, alvoN(e, 'Grizzly Bears'));
   igual(mais1(objN(e, 0, 'Grizzly Bears')), 1);
 });
-reprovada('Rishkar, Peema Renegade', 'criatura sua com marcador tem "{T}: {G}"', 'o urso com +1/+1 não vira fonte de mana (a habilidade dada pelo est com comMarcador não aparece em fontesDeMana)', () => {
+prova('Rishkar, Peema Renegade', 'criatura sua com marcador tem "{T}: {G}"', () => {
   const e = cena({ campo: [...fl(3), [0, 'Grizzly Bears']], mao: [[0, 'Rishkar, Peema Renegade']] });
   M.avancar(e); conj(e, 'Rishkar, Peema Renegade'); resolveTudo(e, alvoN(e, 'Grizzly Bears'));
   const b = objN(e, 0, 'Grizzly Bears'); igual(mais1(b), 1);
-  b.virada = false; igual(M.fontesDeMana(e, 0).find((x: any) => x.id === b.id)?.pacotes[0].G, 1, 'urso com marcador dá {G}');
+  b.virada = false;  igual(M.fontesDeMana(e, 0).find((x: any) => x.id === b.id)?.pacotes[0].G, 1, 'urso com marcador dá {G}');
 });
 prova('Evolution Sage', 'terreno seu entra: prolifera', () => {
   const e = cena({ campo: [[0, 'Evolution Sage'], [0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]], mao: [[0, 'Forest']] });
@@ -128,7 +128,7 @@ prova('Jaheira, Friend of the Forest', 'fichas suas têm "{T}: {G}"', () => {
   const t = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ficha); ok(t, 'Tesouro');
   ok(M.fontesDeMana(e, 0).some((x: any) => x.id === t!.id && !x.sac && x.pacotes.length === 1 && x.pacotes[0].G === 1), 'Tesouro tem {T}: {G} sem sacrificar');
 });
-reprovada('Selvala, Heart of the Wilds', '{G}, {T}: X em qualquer combinação, X = maior poder entre suas criaturas (paga um Dreadmaw de 6)', 'fonte de mana com custo ou efeito extra ({1},{T}: / dano em você / {G},{T}:) não entra no pagamento: com só ela no campo a mágica nem aparece para conjurar', () => {
+prova('Selvala, Heart of the Wilds', '{G}, {T}: X em qualquer combinação, X = maior poder entre suas criaturas (paga um Dreadmaw de 6)', () => {
   const e = cena({ campo: [[0, 'Selvala, Heart of the Wilds'], [0, 'Forest'], [0, 'Colossal Dreadmaw']], mao: [[0, 'Colossal Dreadmaw']] });
   ok(podeConjurar(e, 'Colossal Dreadmaw'), 'Forest → {G} da Selvala → 6 de qualquer cor');
   conj(e, 'Colossal Dreadmaw'); resolveTudo(e); igual(noCampo(e, 0).filter(n => n === 'Colossal Dreadmaw').length, 2);
@@ -169,7 +169,7 @@ prova('Path to Exile', 'exila criatura alvo; o controlador pode buscar básico v
   M.avancar(e); conj(e, 'Path to Exile'); resolveTudo(e, ou(alvoN(e, 'Grizzly Bears'), sim));
   igual(naZona(e, 1, 'exilio'), ['Grizzly Bears']); igual(noCampo(e, 1).length, 1, 'buscou um básico (Wastes)'); ok(e.objs[e.campo.find((id: number) => e.objs[id].ctrl === 1)!].virada, 'virado');
 });
-reprovada('Path to Exile', 'quem decide se busca é o controlador da criatura exilada', 'o "pode buscar" é perguntado a quem conjurou (jogador 0), não ao dono da criatura (vale também para Erode)', () => {
+prova('Path to Exile', 'quem decide se busca é o controlador da criatura exilada', () => {
   const e = cena({ campo: pl(1), mao: [[0, 'Path to Exile']] }); e.por(1, 'Grizzly Bears'); let quem = -1;
   M.avancar(e); conj(e, 'Path to Exile'); resolveTudo(e, ou(alvoN(e, 'Grizzly Bears'), (p: any) => { if (p.tipo === 'talvez') { quem = p.j; return 0; } return -1; }));
   igual(quem, 1);
@@ -200,12 +200,14 @@ prova('Aurelia, the Warleader', 'voar, vigilância, pressa; 1º ataque no turno:
   ataca(e, ['Aurelia, the Warleader', 'Grizzly Bears'], (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
   ok(!objN(e, 0, 'Grizzly Bears').virada, 'desvirou o urso');
 });
-reprovada('Aurelia, the Warleader', '1º ataque no turno: depois desta fase há um combate extra', 'o combate extra não acontece: do fim do combate vai direto ao 2º principal (5 de dano só)', () => {
+prova('Aurelia, the Warleader', '1º ataque no turno: depois desta fase há um combate extra', () => {
   const e = cena({ campo: [[0, 'Aurelia, the Warleader', { doente: true }], [0, 'Grizzly Bears']] });
-  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Aurelia, the Warleader')); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
-  let combates = 1;
-  andaAte(e, 'principal2', semBloqueio((p: any) => { if (p.tipo === 'atacar') { combates++; return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; }));
-  igual(combates, 2, 'houve combate extra'); ok(!objN(e, 0, 'Grizzly Bears').virada, 'desvirou');
+  // declarados os dois, a declaração fecha sozinha (só sobra "pronto") e a pergunta seguinte já é a do combate extra
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Aurelia, the Warleader')); atacaCom(e, objN(e, 0, 'Grizzly Bears'));
+  igual(e.jogs[1].vida, 35, '1º combate: 3 + 2'); ok(e.perg && e.perg.tipo === 'atacar', 'pergunta de ataque do combate extra: ' + tipos(e));
+  igual(e.turno.combates, 2, 'houve combate extra'); ok(!objN(e, 0, 'Grizzly Bears').virada, 'desvirou');
+  atacaCom(e, objN(e, 0, 'Aurelia, the Warleader')); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  andaAte(e, 'principal2', semBloqueio()); igual(e.jogs[1].vida, 30, '2º combate: mais 5 (o gatilho é só no 1º ataque)');
 });
 prova('Path of Ancestry', 'entra virado; {T}: mana da identidade do comandante', () => {
   const e = cena({ mao: [[0, 'Path of Ancestry']] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno'); ok(e.objs[e.campo[0]].virada, 'virado');

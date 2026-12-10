@@ -55,7 +55,7 @@ prova('Evolving Wilds', '{T}, sacrifica: busca básico e põe virado', () => {
   const e = cena({ campo: [[0, 'Evolving Wilds']], mao: [[0, 'Forest']] }); M.avancar(e); ativa(e, 'Evolving Wilds'); resolveTudo(e);
   igual(noCampo(e, 0).length, 1); ok(e.objs[e.campo[0]].virada && e.objs[e.campo[0]].n !== 'Evolving Wilds', 'básico virado');
 });
-reprovada('Battlefield Forge', '{T}: {R}/{W} com 1 de dano (paga um Lightning Bolt)', 'fonte de mana com efeito extra (dano) não entra no pagamento (família Talisman/Karplusan)', () => {
+prova('Battlefield Forge', '{T}: {R}/{W} com 1 de dano (paga um Lightning Bolt)', () => {
   const e = cena({ campo: [[0, 'Battlefield Forge']], mao: [[0, 'Lightning Bolt']] }); ok(podeConjurar(e, 'Lightning Bolt'), 'R');
 });
 prova('Birds of Paradise', 'voar; {T}: uma mana de qualquer cor', () => {

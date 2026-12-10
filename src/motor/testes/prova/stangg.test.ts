@@ -28,7 +28,7 @@ prova('Stangg, Echo Warrior', 'ao atacar cria Stangg Twin 3/4 virado e atacando,
   const t = fichas(e).find((o: any) => /Stangg Twin/.test(o.n)); ok(t, 'Stangg Twin: ' + noCampo(e, 0));
   igual(e.jogs[1].vida, 40 - 5 - 5, 'Stangg 5/4 + Twin 5/4 com a cópia da Audacity');
 });
-reprovada('Gruul Signet', '{1}, {T}: {R}{G} (paga um Goblin Anarchomancer)', 'fonte de mana com custo ou efeito extra ({1},{T}: / dano em você / {G},{T}:) não entra no pagamento: com só ela no campo a mágica nem aparece para conjurar', () => {
+prova('Gruul Signet', '{1}, {T}: {R}{G} (paga um Goblin Anarchomancer)', () => {
   const e = cena({ campo: [[0, 'Gruul Signet'], [0, 'Wastes']], mao: [[0, 'Goblin Anarchomancer']] });
   ok(podeConjurar(e, 'Goblin Anarchomancer'), '{R}{G}');
 });
@@ -64,7 +64,7 @@ prova('Gruul Turf', 'entra virado e devolve um terreno seu à mão; {T}: {R}{G}'
   const e = cena({ campo: fo(1), mao: [[0, 'Gruul Turf']] }); const t = jogaTerreno(e, 'Gruul Turf');
   ok(t.virada, 'virado'); igual(naZona(e, 0, 'mao'), ['Forest']);
 });
-reprovada('Karplusan Forest', '{T}: {C}; ou {R}/{G} com 1 de dano em você (paga um Lightning Bolt)', 'fonte de mana com custo ou efeito extra ({1},{T}: / dano em você / {G},{T}:) não entra no pagamento: com só ela no campo a mágica nem aparece para conjurar', () => {
+prova('Karplusan Forest', '{T}: {C}; ou {R}/{G} com 1 de dano em você (paga um Lightning Bolt)', () => {
   const e = cena({ campo: [[0, 'Karplusan Forest']], mao: [[0, 'Lightning Bolt']] });
   ok(podeConjurar(e, 'Lightning Bolt'), 'paga {R}'); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
   igual([e.jogs[0].vida, e.jogs[1].vida], [39, 37]);
@@ -75,7 +75,7 @@ prova('Kessig Wolf Run', '{X}{R}{G}, {T}: criatura alvo +X/+0 e atropelar', () =
   resolveTudo(e, ou(alvoN(e, 'Grizzly Bears'), (p: any) => p.tipo === 'x' ? 0 : -1));
   const b = objN(e, 0, 'Grizzly Bears'); igual(M.poder(e, b), 4, 'X = 2'); ok(M.temKw(e, b, 'atropelar'), 'atropelar');
 });
-reprovada('Mossfire Valley', '{1}, {T}: {R}{G} (paga um Goblin Anarchomancer)', 'fonte de mana com custo ou efeito extra ({1},{T}: / dano em você / {G},{T}:) não entra no pagamento: com só ela no campo a mágica nem aparece para conjurar', () => {
+prova('Mossfire Valley', '{1}, {T}: {R}{G} (paga um Goblin Anarchomancer)', () => {
   const e = cena({ campo: [[0, 'Mossfire Valley'], [0, 'Wastes']], mao: [[0, 'Goblin Anarchomancer']] });
   ok(podeConjurar(e, 'Goblin Anarchomancer'), '{R}{G}');
 });
@@ -145,9 +145,9 @@ prova('Tanglespan Lookout', 'Aura sua entra: compra 1', () => {
 prova('Storm Herald', 'pressa', () => {
   const e = cena({ campo: [[0, 'Storm Herald', { doente: true }]] }); ok(M.temKw(e, objN(e, 0, 'Storm Herald'), 'pressa'), 'pressa');
 });
-reprovada('Storm Herald', 'ao entrar devolve Auras do cemitério ao campo anexadas a criaturas suas', 'o Rancor fica no cemitério', () => {
+prova('Storm Herald', 'ao entrar devolve Auras do cemitério ao campo anexadas a criaturas suas', () => {
   const e = cena({ campo: [...mo(3), [0, 'Grizzly Bears']], mao: [[0, 'Storm Herald']] }); e.por(0, 'Rancor', { zona: 'cemiterio' });
-  M.avancar(e); conj(e, 'Storm Herald'); resolveTudo(e, ou(sim, alvoN(e, 'Grizzly Bears'), (p: any) => p.tipo === 'escolher' || p.tipo === 'varios' ? 0 : -1));
+  M.avancar(e); conj(e, 'Storm Herald'); resolveTudo(e, ou(sim, alvoN(e, 'Grizzly Bears'), (p: any) => p.tipo === 'escolherCarta' ? Math.max(0, p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Rancor')) : -1, (p: any) => p.tipo === 'escolher' || p.tipo === 'varios' ? 0 : -1));
   ok(noCampo(e, 0).includes('Rancor'), 'Rancor voltou ao campo'); ok(M.temKw(e, objN(e, 0, 'Storm Herald'), 'pressa'), 'pressa');
 });
 prova('Audacity', 'encantada +2/+0 e atropelar; ao ir ao cemitério do campo: compra 1', () => {
@@ -193,7 +193,7 @@ prova('Fruit of the First Tree', 'encanta uma criatura', () => {
   const e = cena({ campo: [...fo(4), [0, 'Grizzly Bears']], mao: [[0, 'Fruit of the First Tree']] }); encanta(e, 'Fruit of the First Tree', 'Grizzly Bears');
   const f = objN(e, 0, 'Fruit of the First Tree'); igual(f.anexo && e.objs[f.anexo.id].n, 'Grizzly Bears');
 });
-reprovada('Fruit of the First Tree', 'encantada morre: ganha X e compra X (X = resistência)', 'o gatilho (quem: equipada) não dispara quando a criatura ENCANTADA morre: vida 40, mão 0', () => {
+prova('Fruit of the First Tree', 'encantada morre: ganha X e compra X (X = resistência)', () => {
   const e = cena({ campo: [...fo(4), ...mo(1), [0, 'Grizzly Bears']], mao: [[0, 'Fruit of the First Tree'], [0, 'Lightning Bolt']] });
   encanta(e, 'Fruit of the First Tree', 'Grizzly Bears'); conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears'));
   igual([e.jogs[0].vida, mao(e)], [42, 2]);
@@ -219,7 +219,7 @@ prova('Rancor', '+2/+0 e atropelar', () => {
   const e = cena({ campo: [...fo(1), [0, 'Grizzly Bears']], mao: [[0, 'Rancor']] }); encanta(e, 'Rancor', 'Grizzly Bears');
   const b = objN(e, 0, 'Grizzly Bears'); igual(pt(e, b), [4, 2]); ok(M.temKw(e, b, 'atropelar'), 'atropelar');
 });
-reprovada('Rancor', 'ao ir do campo ao cemitério volta à mão', 'a criatura morre e o Rancor não volta à mão', () => {
+prova('Rancor', 'ao ir do campo ao cemitério volta à mão', () => {
   const e = cena({ campo: [...fo(1), ...mo(1), [0, 'Grizzly Bears']], mao: [[0, 'Rancor'], [0, 'Lightning Bolt']] });
   encanta(e, 'Rancor', 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [4, 2]);
   conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears')); igual(naZona(e, 0, 'mao'), ['Rancor']);

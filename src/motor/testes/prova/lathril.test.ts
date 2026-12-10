@@ -76,8 +76,9 @@ prova('Craterhoof Behemoth', 'pressa; ao entrar suas criaturas +X/+X e atropelar
   const e = cena({ campo: [...fo(8), elfo()], mao: [[0, 'Craterhoof Behemoth']] }); joga(e, 'Craterhoof Behemoth');
   const l = objN(e, 0, 'Llanowar Elves'); igual(pt(e, l), [3, 3]); ok(M.temKw(e, l, 'atropelar'), 'atropelar');
 });
-reprovada('Elves of Deep Shadow', '{T}: {B} com 1 de dano em você', 'fonte de mana com efeito extra (dano) não entra no pagamento: com só ela o Cremate não aparece', () => {
-  const e = cena({ campo: [[0, 'Elves of Deep Shadow']], mao: [[0, 'Cremate']] }); ok(podeConjurar(e, 'Cremate'), '{B}');
+prova('Elves of Deep Shadow', '{T}: {B} com 1 de dano em você', () => {
+  const e = cena({ campo: [[0, 'Elves of Deep Shadow']], mao: [[0, 'Cremate']] }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });   // Cremate precisa de alvo
+  ok(podeConjurar(e, 'Cremate'), '{B}');
 });
 prova('Elvish Champion', 'outros Elfos +1/+1', () => { const e = cena({ campo: [[0, 'Elvish Champion'], elfo()] }); igual(pt(e, objN(e, 0, 'Llanowar Elves')), [2, 2]); });
 prova('Elvish Harbinger', '{T}: uma mana de qualquer cor; ao entrar pode pôr um Elfo no topo', () => {

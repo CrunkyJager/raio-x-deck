@@ -44,7 +44,7 @@ prova('Apprentice Necromancer', '{B}, {T}, sacrifica: criatura alvo do seu cemit
   M.avancar(e); ativa(e, 'Apprentice Necromancer'); resolveTudo(e, alvoN(e, 'Colossal Dreadmaw'));
   ok(noCampo(e, 0).includes('Colossal Dreadmaw'), 'voltou'); igual(naZona(e, 0, 'cemiterio'), ['Apprentice Necromancer']);
 });
-reprovada('Apprentice Necromancer', 'a criatura que volta tem pressa e é sacrificada no próximo final', 'volta sem pressa (o modificar/gatilho atrasado miram o alvo do cemitério, que virou objeto novo no campo)', () => {
+prova('Apprentice Necromancer', 'a criatura que volta tem pressa e é sacrificada no próximo final', () => {
   const e = cena({ campo: [...sw(1), [0, 'Apprentice Necromancer']], mao: [[0, 'Forest']] }); e.por(0, 'Colossal Dreadmaw', { zona: 'cemiterio' });
   M.avancar(e); ativa(e, 'Apprentice Necromancer'); resolveTudo(e, alvoN(e, 'Colossal Dreadmaw'));
   const d = objN(e, 0, 'Colossal Dreadmaw'); ok(d && M.temKw(e, d, 'pressa'), 'voltou com pressa');
@@ -98,7 +98,7 @@ prova('Cryptbreaker', '{1}{B}, {T}, descarta: Zumbi 2/2', () => {
   const e = cena({ campo: [...sw(2), [0, 'Cryptbreaker']], mao: [[0, 'Forest']] });
   M.avancar(e); ativa(e, 'Cryptbreaker', 0); resolveTudo(e); igual(fichas(e).length, 1); igual(naZona(e, 0, 'cemiterio'), ['Forest']);
 });
-reprovada('Cryptbreaker', 'virar três Zumbis seus (pode ser ele mesmo): compra 1 e perde 1', 'o banco escreve virarOutros (exclui o Cryptbreaker): com ele + 2 Zumbis a habilidade nem é oferecida', () => {
+prova('Cryptbreaker', 'virar três Zumbis seus (pode ser ele mesmo): compra 1 e perde 1', () => {
   const f = cena({ campo: [[0, 'Cryptbreaker'], [0, 'Gravecrawler'], [0, 'Champion of the Perished']], mao: [[0, 'Forest']] });
   M.avancar(f); ativa(f, 'Cryptbreaker', f.perg.ops.filter((o: any) => o.a === 'ativar' && f.objs[o.id].n === 'Cryptbreaker').length - 1); resolveTudo(f);
   igual([mao(f), f.jogs[0].vida], [2, 39]);
@@ -219,7 +219,7 @@ prova('Stitcher\'s Supplier', 'ao entrar e ao morrer moe 3', () => {
   const e = cena({ campo: sw(1), mao: [[0, "Stitcher's Supplier"]] });
   M.avancar(e); conj(e, "Stitcher's Supplier"); resolveTudo(e); igual(cemit(e), 3);
 });
-reprovada('Talisman of Dominance', '{T}: {C}; ou {U}/{B} com 1 de dano em você (paga um Brainstorm)', 'fonte de mana com custo ou efeito extra ({1},{T}: / dano em você / {G},{T}:) não entra no pagamento: com só ela no campo a mágica nem aparece para conjurar', () => {
+prova('Talisman of Dominance', '{T}: {C}; ou {U}/{B} com 1 de dano em você (paga um Brainstorm)', () => {
   const e = cena({ campo: [[0, 'Talisman of Dominance']], mao: [[0, 'Brainstorm']] });
   ok(podeConjurar(e, 'Brainstorm'), 'paga {U}'); conj(e, 'Brainstorm'); resolveTudo(e); igual(e.jogs[0].vida, 39);
 });

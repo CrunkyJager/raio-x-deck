@@ -21,7 +21,6 @@ const fonte = (e: any, o: any) => { o.virada = false; return M.fontesDeMana(e, 0
 const jogaTerreno = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, f); return objN(e, 0, n); };
 const bolt = (e: any, alvo: string, f = (_p: any) => -1) => { e.perg = null; e.por(0, 'Mountain'); e.por(0, 'Lightning Bolt', { zona: 'mao' }); joga(e, 'Lightning Bolt', ou(alvoN(e, alvo), f)); };
 const pagar = (p: any) => p.tipo === 'aMenosQue' ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1;
-const FAM = 'fonte de mana com custo ou efeito extra não entra no pagamento (mesma família do Gruul Signet / Talisman)';
 
 prova('Edgar Markov', 'iniciativa e pressa; ao atacar +1/+1 em cada Vampiro seu', () => {
   const e = cena({ campo: [[0, 'Edgar Markov', { doente: true }], vamp()] }); const g = objN(e, 0, 'Edgar Markov');
@@ -41,10 +40,10 @@ prova("Herald's Horn", 'criatura do tipo escolhido custa {1} a menos', () => {
   joga(e, "Herald's Horn", (p: any) => p.tipo !== 'acao' && p.ops.some((o: any) => JSON.stringify(o).includes('Vampire')) ? p.ops.findIndex((o: any) => JSON.stringify(o).includes('"Vampire"')) : -1);
   e.por(0, 'Plains'); ok(podeConjurar(e, 'Legion Lieutenant'), '{W}{B} → {W}? (custo genérico 0: só as cores) ');
 });
-reprovada('Orzhov Signet', '{1}, {T}: {W}{B} (paga Legion Lieutenant)', FAM, () => { const e = cena({ campo: [[0, 'Orzhov Signet'], [0, 'Wastes']], mao: [[0, 'Legion Lieutenant']] }); ok(podeConjurar(e, 'Legion Lieutenant'), 'W B'); });
-reprovada('Rakdos Signet', '{1}, {T}: {B}{R} (paga Vampire Socialite)', FAM, () => { const e = cena({ campo: [[0, 'Rakdos Signet'], [0, 'Wastes']], mao: [[0, 'Vampire Socialite']] }); ok(podeConjurar(e, 'Vampire Socialite'), 'B R'); });
-reprovada('Talisman of Hierarchy', '{T}: {W}/{B} com 1 de dano (paga Vampire of the Dire Moon)', FAM, () => { const e = cena({ campo: [[0, 'Talisman of Hierarchy']], mao: [[0, 'Vampire of the Dire Moon']] }); ok(podeConjurar(e, 'Vampire of the Dire Moon'), 'B'); });
-reprovada('Caves of Koilos', '{T}: {W}/{B} com 1 de dano (paga Vampire of the Dire Moon)', FAM, () => { const e = cena({ campo: [[0, 'Caves of Koilos']], mao: [[0, 'Vampire of the Dire Moon']] }); ok(podeConjurar(e, 'Vampire of the Dire Moon'), 'B'); });
+prova('Orzhov Signet', '{1}, {T}: {W}{B} (paga Legion Lieutenant)', () => { const e = cena({ campo: [[0, 'Orzhov Signet'], [0, 'Wastes']], mao: [[0, 'Legion Lieutenant']] }); ok(podeConjurar(e, 'Legion Lieutenant'), 'W B'); });
+prova('Rakdos Signet', '{1}, {T}: {B}{R} (paga Vampire Socialite)', () => { const e = cena({ campo: [[0, 'Rakdos Signet'], [0, 'Wastes']], mao: [[0, 'Vampire Socialite']] }); ok(podeConjurar(e, 'Vampire Socialite'), 'B R'); });
+prova('Talisman of Hierarchy', '{T}: {W}/{B} com 1 de dano (paga Vampire of the Dire Moon)', () => { const e = cena({ campo: [[0, 'Talisman of Hierarchy']], mao: [[0, 'Vampire of the Dire Moon']] }); ok(podeConjurar(e, 'Vampire of the Dire Moon'), 'B'); });
+prova('Caves of Koilos', '{T}: {W}/{B} com 1 de dano (paga Vampire of the Dire Moon)', () => { const e = cena({ campo: [[0, 'Caves of Koilos']], mao: [[0, 'Vampire of the Dire Moon']] }); ok(podeConjurar(e, 'Vampire of the Dire Moon'), 'B'); });
 prova("Vanquisher's Banner", 'tipo escolhido +1/+1; conjurar criatura do tipo: compra 1', () => {
   const e = cena({ campo: [...terrenos(5, 0, 'Wastes'), ...sw(1), vamp()], mao: [[0, "Vanquisher's Banner"], [0, 'Vampire of the Dire Moon']] });
   joga(e, "Vanquisher's Banner", (p: any) => p.tipo !== 'acao' && p.ops.some((o: any) => JSON.stringify(o).includes('Vampire')) ? p.ops.findIndex((o: any) => JSON.stringify(o).includes('"Vampire"')) : -1);
