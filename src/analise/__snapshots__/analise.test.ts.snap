@@ -11,9 +11,9 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "New Blood → Marauding Raptor",
-    "Damn → Priest of Forgotten Gods",
-    "Blade of the Bloodchief → Ayara, First of Locthwain",
+    "New Blood → Priest of Forgotten Gods",
+    "Damn → Sword of Fire and Ice",
+    "Ruinous Ultimatum → Mishra, Claimed by Gix",
   ],
 }
 `;
@@ -31,7 +31,7 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "trocas": [
     "Blood Moon → Herald's Horn",
     "Goblin Bombardment → Sword of Fire and Ice",
-    "Abrade → Marauding Raptor",
+    "Sting, the Glinting Dagger → The Fire Crystal",
   ],
 }
 `;
@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Drumbellower → Marauding Raptor",
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
     "Gilded Goose → Exemplar of Light",
+    "Swiftfoot Boots → Chandra, Flamecaller",
   ],
 }
 `;
@@ -191,9 +191,9 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Akroma's Will → Marauding Raptor",
-    "Flawless Maneuver → Sunset Strikemaster",
-    "Taunt from the Rampart → Dismissive Pyromancer",
+    "Akroma's Will → Sunset Strikemaster",
+    "Flawless Maneuver → Dismissive Pyromancer",
+    "Taunt from the Rampart → Gran-Gran",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → City of Brass",
+    "Displace → Jori En, Ruin Diver",
   ],
 }
 `;
@@ -407,8 +407,8 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Pack Leader → Marauding Raptor",
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+    "Pack Leader → Gideon's Memorial",
     "Taurean Mauler → Staff of the Storyteller",
   ],
 }
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
-    "Swiftfoot Boots → Marauding Raptor",
-    "Akroma's Will → Garruk's Uprising",
+    "Swiftfoot Boots → Garruk's Uprising",
+    "Akroma's Will → Sword of Fire and Ice",
   ],
 }
 `;
@@ -571,7 +571,7 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "trocas": [
     "Toxic Deluge → Ayara, First of Locthwain",
     "Empty the Laboratory → Priest of Forgotten Gods",
-    "Dreadhorde Invasion → Herald's Horn",
+    "Reanimate → Braids, Arisen Nightmare",
   ],
 }
 `;
