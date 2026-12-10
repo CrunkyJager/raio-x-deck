@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-86",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas da fila geral que o esquema já cobre: sub na estática da equipada, entrouNoTurno, modal na lealdade, vários jogadores alvo, sacrificar se não existe",
+ "casos": [
+  {
+   "carta": "Samurai's Katana",
+   "situacao": "equipando uma Grizzly Bears",
+   "espera": "fica 4/4 com atropelar e é Bear Samurai"
+  },
+  {
+   "carta": "Oakhollow Village",
+   "situacao": "dois Spore Frog seus (um entrou neste turno), uma Grizzly Bears que entrou neste turno e um Spore Frog do oponente; ativa {G},{T}",
+   "espera": "só o Sapo seu que entrou neste turno ganha +1/+1"
+  },
+  {
+   "carta": "Elspeth Resplendent",
+   "situacao": "+1 numa Grizzly Bears, cada um dos quatro modos",
+   "espera": "+1/+1 e o marcador escolhido (voar, primeiro ataque, vínculo com a vida ou vigilância)"
+  },
+  {
+   "carta": "Jace, Memory Adept",
+   "situacao": "−7 mirando os oponentes",
+   "espera": "cada jogador alvo compra vinte; você não"
+  },
+  {
+   "carta": "Karoo",
+   "situacao": "entra com uma Plains desvirada; e com a Plains virada",
+   "espera": "desvirada: volta a Planície e o Karoo fica; virada: o Karoo é sacrificado"
+  }
+ ]
+}

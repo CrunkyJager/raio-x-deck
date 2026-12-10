@@ -12118,6 +12118,46 @@ caso('105.2', "lote 85: Sultai Charm só destrói criatura monocolorida; Desecra
   igual(nomes(M.carta('Sultai Charm').alvos[0]), ['Grizzly Bears', 'Hill Giant'], 'Akiri (vermelha e branca) não');
   igual(nomes(M.carta('Desecrate Reality').alvos[0]), ['Grizzly Bears', 'Hill Giant'], 'valor 2 e 4 (Akiri 3 e Sol Ring 1 não)');
 });
+caso('205.3d', "lote 86: Samurai's Katana — a equipada também é Samurai (além dos outros tipos)", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const o = objN(e, 0, 'Grizzly Bears');
+  comAura(e, "Samurai's Katana", o);
+  igual([M.dadoDe(e, o).sub, pr(e, o), M.temKw(e, o, 'atropelar')], [['Bear', 'Samurai'], [4, 4], true]);
+});
+caso('122.1', "lote 86: Oakhollow Village — {G},{T}: +1/+1 em cada Sapo/Coelho/Guaxinim/Esquilo seu que entrou neste turno", () => {
+  const e = cena({ campo: [[0, 'Oakhollow Village'], [0, 'Spore Frog'], [0, 'Spore Frog'], [0, 'Grizzly Bears'], [1, 'Spore Frog']] }); e.pend = [];
+  const h = M.carta('Oakhollow Village').atv[2]; ok(M.fxSuportado(h.fx) && !h.deMana, 'aceito e não é de mana');
+  const [s1, s2] = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Spore Frog' && o.ctrl === 0), urso = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Spore Frog');
+  for (const o of [s1, urso, dele]) o.tEntrou = e.turno.n; s2.tEntrou = e.turno.n - 1;
+  for (const f of h.fx) M.executar(e, f, ctxDe(e), null);
+  igual([s1, s2, urso, dele].map(o => o.marc['+1/+1'] || 0), [1, 0, 0, 0], 'só o Sapo seu que entrou neste turno');
+});
+caso('700.2', "lote 86: Elspeth Resplendent +1 — +1/+1 e um marcador à escolha entre voar, primeiro ataque, vínculo com a vida e vigilância", () => {
+  const d = M.carta('Elspeth Resplendent'), h = d.atv[0]; ok(M.fxSuportado(h.fx), 'aceito');
+  igual([h.fx[0].escolhe, h.fx[0].modos.length], [{ min: 1, max: 1 }, 4]);
+  for (const [m, kw] of [[0, 'voar'], [1, 'primeiroAtaque'], [2, 'vinculoVida'], [3, 'vigilancia']] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.pend = []; const o = objN(e, 0, 'Grizzly Bears');
+    const cx = { ...ctxDe(e), alvos: [[{ o: o.id, ts: o.ts }]] };
+    for (const f of M.fxEfetivo(d, h.fx, [m])) M.executar(e, f, cx, null);
+    igual([o.marc['+1/+1'], M.temKw(e, o, kw), pr(e, o)], [1, true, [3, 3]], kw);
+  }
+});
+caso('115.10', "lote 86: Jace, Memory Adept −7 — qualquer número de jogadores alvo compram vinte", () => {
+  const e = cena({ campo: [[0, 'Jace, Memory Adept']] }); e.pend = [];
+  const h = M.carta('Jace, Memory Adept').atv[2]; ok(M.fxSuportado(h.fx) && M.alvoSuportado(h.alvos[0]), 'aceito');
+  igual([h.alvos[0].min, h.alvos[0].max], [0, 'qualquer']);
+  const m0 = e.jogs[0].zonas.mao.length, m1 = e.jogs[1].zonas.mao.length, m2 = e.jogs[2] ? e.jogs[2].zonas.mao.length : 0;
+  M.executar(e, h.fx[0], { ...ctxDe(e), alvos: [[{ jog: 1 }, ...(e.jogs[2] ? [{ jog: 2 }] : [])]] }, null);
+  igual([e.jogs[0].zonas.mao.length - m0, e.jogs[1].zonas.mao.length - m1, e.jogs[2] ? e.jogs[2].zonas.mao.length - m2 : 20], [0, 20, 20], 'os dois oponentes compram, você não');
+});
+caso('603.6a', "lote 86: Karoo — sem Planície desvirada para devolver, é sacrificado", () => {
+  for (const [desvirada, fica] of [[true, true], [false, false]] as const) {
+    const e = cena({ campo: [[0, 'Karoo'], [0, 'Plains']] }); e.pend = [];
+    const k = objN(e, 0, 'Karoo'), pl = objN(e, 0, 'Plains'); pl.virada = !desvirada;
+    const g = M.carta('Karoo').gat[0]; ok(M.gatOk(g), 'aceito');
+    for (const f of g.fx) M.executar(e, f, ctxFonte(0, k.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+    igual([e.campo.includes(k.id), e.campo.includes(pl.id)], [fica, !desvirada], desvirada ? 'devolve a Planície e fica' : 'Planície virada: sacrifica o Karoo');
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
