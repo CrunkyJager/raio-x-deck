@@ -367,6 +367,10 @@ export interface RxFiltro {
    */
   comX?: boolean;
   /**
+   * compartilha ao menos uma cor com alguma permanente que bate neste filtro (Ringsight: 'a card that shares a color with a legendary creature you control')
+   */
+  corEmComum?: RxFiltro;
+  /**
    * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare)
    */
   tipoCartaEmComum?: 'este' | 'sacrificada' | RxFiltro;
