@@ -292,20 +292,20 @@ Object.assign(H, {
     },
   },
   escolher: {                                                       // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
-    campos: ['o'],
+    campos: ['o', 'tipos'],
     qtd: q => q === undefined,
-    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || (f.o === 'numero' && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
+    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      let ops;
-      if (f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
-      else {                                                         // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
+      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : null;   // Season of Gathering
+      if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
+      else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
         for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const s of M.dadoDe(e, x).sub || []) t.add(s);
         ops = [...(t.size ? t : new Set(['Human']))].sort().map(v => ({ a: 'tipo', v }));
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
       const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
-      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : { tipo: r.v }) };
+      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : f.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
   },

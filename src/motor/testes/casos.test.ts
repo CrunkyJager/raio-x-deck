@@ -12201,6 +12201,27 @@ caso('611.2c', "lote 87: Doors of Durin — a criatura posta ganha atropelar com
     igual([o.zona, M.temKw(e, o, 'atropelar'), M.temKw(e, o, 'antimagia')], ['campo', atr, anti], extra.join('+') || 'sem Dwarf nem Elf');
   }
 });
+caso('700.2', "lote 88: Season of Gathering — escolhe artefato ou encantamento e destrói todas as permanentes desse tipo", () => {
+  const d = M.carta('Season of Gathering'); ok(M.fxSuportado(d.fx), 'aceito');
+  for (const [tipo, fica] of [['Artifact', 'Rhystic Study'], ['Enchantment', 'Sol Ring']] as const) {
+    const e = cena({ campo: [[0, 'Sol Ring'], [1, 'Sol Ring'], [0, 'Rhystic Study'], [1, 'Rhystic Study'], [1, 'Grizzly Bears']] }); e.pend = [];
+    let opcoes: unknown[] = [];
+    const ask = (_j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') { opcoes = ops.map((x: Opcao) => x.v); return ops.find((x: Opcao) => x.v === tipo); } return ops[0]; };
+    const ctx = ctxDe(e); for (const f of M.fxEfetivo(d, d.fx, [1])) M.executar(e, f, ctx, ask);
+    igual(opcoes, ['Artifact', 'Enchantment'], 'só as duas opções');
+    igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', fica, fica], tipo);
+  }
+});
+caso('205.3m', "lote 88: Eclipsed Realms — o tipo de criatura é só um de Elemental, Elf, Faerie, Giant, Goblin, Kithkin, Merfolk ou Treefolk", () => {
+  ok(M.carta('Eclipsed Realms').subst.every((sb: Subst) => M.substOk(sb)), 'subst aceita');
+  for (const [extra, esperado] of [[[] as string[], ['Elemental', 'Elf', 'Faerie', 'Giant', 'Goblin', 'Kithkin', 'Merfolk', 'Treefolk']], [['Goblin Guide', 'Llanowar Elves'], ['Elf', 'Goblin']]] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']], mao: extra.map(n => [0, n] as [number, string]) });
+    const er = e.por(0, 'Eclipsed Realms', { zona: 'mao' }); let opcoes: unknown[] = [];
+    M.entrarPermanente(e, er.id, 0, {}, (_j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') opcoes = ops.map((x: Opcao) => x.v); return ops[ops.length - 1]; });
+    igual([...opcoes].sort(), [...esperado], extra.join('+') || 'sem nenhum desses no deck: as oito');
+    igual(e.objs[er.id].escolha.tipo, esperado[esperado.length - 1]);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

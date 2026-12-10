@@ -54,7 +54,9 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
           const t = new Set<any>();
           const doDeck = Object.values<any>(e.objs).filter(x => x.dono === o.dono && !x.hab && M.temTipo(e, x, 'Creature'));
           for (const x of doDeck) (M.dadoDe(e, x).sub || []).forEach((s2: string) => t.add(s2));
-          ops = [...t].sort().map(v => ({ a: 'tipo', v }));
+          const doDeckOk = fz.tipos && fz.tipos.filter((v: string) => t.has(v));   // 'tipos': só um destes (Eclipsed Realms)
+          const lista = fz.tipos ? (doDeckOk.length ? doDeckOk : fz.tipos) : [...t].sort();
+          ops = lista.map((v: string) => ({ a: 'tipo', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'tipoCarta') {        // "choose a card type" (Cloud Key: artifact, creature, enchantment, instant ou sorcery)
           ops = (fz.tipos || ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery']).map((v: string) => ({ a: 'tipoCarta', v }));
