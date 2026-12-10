@@ -1,11 +1,17 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 10h40 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 10/12/2026 14h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 10/12 ~14h30 — main = v0.276.0
+- **v0.271** motor: gatilhos.ts, pilha.ts e filtros.ts saem do teto de tamanho. **v0.272** "jogador-alvo compra/cria/ganha vida" conta como do jogador (+ lote 80). **v0.273** descarte do oponente pelo deck; Academy Manufactor amplifica.
+- **v0.274** Mesa nunca passa prioridade/turno sozinha (pedido seu 12:40); masmorra grande com fichas e setas; Ultra Magnus mostra o lado virado. **v0.275** lotes 81+82 (Marauding Raptor não é remoção). **v0.276** T66 plano Punir mão: peça do plano pelo banco não é "sem função".
+- Em andamento: lotes 83–86 juntos no ramo `junta-83-86` (banco de 30 rodando × main); 4 testes do WARLOCK (cemit-enchant, shrines, teysa, ramp-aura) rodando no CI.
+- **Decidi sem você (revisar):** Ivora (reportes 12:48/13:00) está certo pela regra — Phelia exila e devolve no passo final; Valakut Awakening põe no fundo, não é descarte. Nada mudado.
 
 ## 10/12 ~10h40 — main = v0.270.0
 - **v0.266** T64 parte 2 (Worker 2,64 MB → 465 KB) + lote 77. **v0.267** T65 (principal pelo peso, empate = plano mais raro). **v0.268** T41 parte 1 (rodapé "Créditos e licenças") + lote 78. **v0.269** sinergia regerada (WARLOCK) + lote 79.
