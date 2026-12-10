@@ -5,3 +5,4 @@ Contagem: `node ferramentas/testada.mjs`.
 
 | carta | o que o Oracle diz | o que o motor fez | caso | estado |
 |---|---|---|---|---|
+| Chandra, Heart of Fire | −9: busca no cemitério e no grimório as instantâneas/feitiços vermelhos, exila, pode conjurá-los neste turno; adiciona seis {R} | só adiciona os seis {R}; nada é buscado nem exilado (o banco marca "falta") | lotes-spiritseer.test.ts "−9: exila as instantâneas/feitiços vermelhos…" (reprovada) | com o WRAITHSEER (10/12) |

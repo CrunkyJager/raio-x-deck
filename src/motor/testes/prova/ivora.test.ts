@@ -449,3 +449,94 @@ prova('Cool but Rude', 'nível 1: ao atacar pode descartar 1 e comprar 1', () =>
   ataca(e, ['Grizzly Bears'], sim);
   igual(naZona(e, 0, 'cemiterio'), ['Forest']); igual(mao(e), 1);
 });
+
+// ---------- lote 1, parte 3: as que tinham nome com apóstrofo / duas faces ----------
+const descarteTudo = (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'descartar' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'descartar')) : -1;
+prova("Anje's Ravager", 'ao atacar: descarta a mão e compra 3', () => {
+  const e = cena({ campo: [[0, "Anje's Ravager"]], mao: [[0, 'Forest'], [0, 'Forest']] });
+  andaAte(e, 'principal2', p => p.tipo === 'bloquear' || p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  igual(cemit(e), 2); igual(mao(e), 3); igual(e.jogs[1].vida, 37);
+});
+prova("Anje's Ravager", 'ataca todo combate se puder', () => {
+  const e = cena({ campo: [[0, "Anje's Ravager"]] });
+  andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  igual(e.jogs[1].vida, 37, 'atacou mesmo pedindo para não atacar');
+});
+prova("Anje's Ravager", 'loucura {1}{R}: descartada, pode ser conjurada do exílio', () => {
+  const e = cena({ campo: terrenos(4), mao: [[0, 'Thrill of Possibility'], [0, "Anje's Ravager"]] });
+  M.avancar(e); conj(e, 'Thrill of Possibility'); resolveTudo(e, sim);
+  ok(noCampo(e, 0).includes("Anje's Ravager"), 'conjurou por loucura: ' + naZona(e, 0, 'cemiterio'));
+});
+prova("Witch's Mark", 'pode descartar 1 e comprar 2; Papel Perverso (+1/+1) na criatura alvo; Papel ao cemitério: oponentes perdem 1', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(3), [0, 'Grizzly Bears']], mao: [[0, "Witch's Mark"], [0, 'Forest'], [0, 'Lightning Bolt']] });
+  const b = objN(e, 0, 'Grizzly Bears');
+  M.avancar(e); conj(e, "Witch's Mark"); resolveTudo(e, p => p.tipo === 'talvez' ? 0 : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === b.id)
+    : p.tipo === 'descartar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Forest') : -1);
+  igual(mao(e), 3, 'Bolt + 2 compradas'); igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', "Witch's Mark"]);
+  igual(M.poder(e, b), 3, '+1/+1 do Papel');
+  conj(e, 'Lightning Bolt'); resolveTudo(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === b.id) : -1);
+  ok(!noCampo(e, 0).includes('Grizzly Bears'), 'urso 3/3 morreu do Bolt');
+  igual([e.jogs[1].vida, e.jogs[2].vida], [39, 39], 'Papel foi ao cemitério');
+});
+prova("Hazoret's Monument", 'criatura vermelha custa {1} a menos; conjurar criatura: pode descartar 1 e comprar 1', () => {
+  const e = cena({ campo: [[0, "Hazoret's Monument"], ...terrenos(2)], mao: [[0, 'Magus of the Wheel'], [0, 'Forest']] });
+  M.avancar(e); ok(opsDe2(e).includes('Magus of the Wheel'), 'Magus {2}{R} com 2 terrenos');
+  conj(e, 'Magus of the Wheel'); resolveTudo(e, sim);
+  igual(naZona(e, 0, 'cemiterio'), ['Forest']); igual(mao(e), 1); ok(noCampo(e, 0).includes('Magus of the Wheel'), 'Magus no campo');
+});
+prova("Collector's Vault", '{2}, {T}: compra 1, descarta 1, cria Tesouro', () => {
+  const e = cena({ campo: [[0, "Collector's Vault"], ...terrenos(2)], mao: [[0, 'Forest']] });
+  M.avancar(e); ativa(e, "Collector's Vault"); resolveTudo(e);
+  igual(mao(e), 1); igual(cemit(e), 1); igual(fichas(e, 'Treasure'), 1);
+});
+prova("Feldon's Cane", '{T}, exila: embaralha o cemitério no grimório', () => {
+  const e = cena({ campo: [[0, "Feldon's Cane"]], mao: [[0, 'Forest']] });
+  e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(0, 'Forest', { zona: 'cemiterio' }); const g0 = e.jogs[0].zonas.grimorio.length;
+  M.avancar(e); ativa(e, "Feldon's Cane"); resolveTudo(e);
+  igual(cemit(e), 0); igual(e.jogs[0].zonas.grimorio.length, g0 + 2); igual(naZona(e, 0, 'exilio'), ["Feldon's Cane"]);
+});
+prova("Tarrian's Soulcleaver", 'equipada tem vigilância; outro artefato/criatura vai do campo ao cemitério: +1/+1 na equipada', () => {
+  const e = cena({ campo: [[0, "Tarrian's Soulcleaver"], ...terrenos(3), [0, 'Grizzly Bears'], [1, 'Llanowar Elves']], mao: [[0, 'Lightning Bolt']] });
+  M.avancar(e); ativa(e, "Tarrian's Soulcleaver"); alvoObj(e, 'Grizzly Bears'); resolveTudo(e);
+  const b = objN(e, 0, 'Grizzly Bears'); ok(M.temKw(e, b, 'vigilancia'), 'vigilância');
+  conj(e, 'Lightning Bolt'); resolveTudo(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Llanowar Elves') : -1);
+  igual(mais1(b), 1, 'criatura do oponente morreu');
+});
+prova("Witch's Clinic", '{T}: {C}; {2}, {T}: comandante alvo ganha vínculo', () => {
+  const e = cena({ campo: [[0, "Witch's Clinic"], ...terrenos(2)], mao: [[0, 'Forest']] });
+  const iv = e.por(0, 'Ivora, Insatiable Heir'); iv.cmd = true;
+  M.avancar(e); ativa(e, "Witch's Clinic", opsAtv(e, "Witch's Clinic") - 1); resolveTudo(e);
+  ok(M.temKw(e, iv, 'vinculoVida'), 'vínculo no comandante');
+});
+prova("Brass's Tunnel-Grinder", 'ao entrar: descarta quantas quiser e compra tantas + 1', () => {
+  const e = cena({ campo: terrenos(3), mao: [[0, "Brass's Tunnel-Grinder"], [0, 'Forest'], [0, 'Forest']] });
+  M.avancar(e); conj(e, "Brass's Tunnel-Grinder"); resolveTudo(e, descarteTudo);
+  igual(cemit(e), 2); igual(mao(e), 3);
+});
+prova("Kazuul's Fury", 'custo adicional: sacrificar criatura; dano = poder dela em qualquer alvo', () => {
+  const e = cena({ campo: [...terrenos(3), [0, 'Colossal Dreadmaw']], mao: [[0, "Kazuul's Fury"]] });
+  M.avancar(e); conj(e, "Kazuul's Fury"); resolveTudo(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual(e.jogs[1].vida, 34); igual(naZona(e, 0, 'cemiterio').sort(), ['Colossal Dreadmaw', "Kazuul's Fury"]);
+});
+prova("Kazuul's Fury", 'face de trás: terreno que entra virado e dá {R}', () => {
+  const e = cena({ mao: [[0, "Kazuul's Fury"]] });
+  M.avancar(e); respE(e, o => o.a === 'terreno');
+  const t = e.objs[e.campo[0]]; ok(t && t.virada, 'entrou virado');
+});
+prova("Clive, Ifrit's Dominant", 'ao entrar: pode descartar a mão e comprar = devoção a vermelho', () => {
+  const e = cena({ campo: [...terrenos(6), [0, 'Glint-Horn Buccaneer']], mao: [[0, "Clive, Ifrit's Dominant"], [0, 'Forest']] });
+  M.avancar(e); conj(e, "Clive, Ifrit's Dominant"); resolveTudo(e, sim);
+  // devoção: Clive {4}{R}{R} = 2 + Buccaneer {1}{R}{R} = 2 → 4; e o Buccaneer dá 1 de dano pela Forest descartada
+  igual(mao(e), 4); igual(naZona(e, 0, 'cemiterio'), ['Forest']); igual(e.jogs[1].vida, 39);
+});
+prova('Pompous Battlemage', 'destreza: mágica não-criatura dá +1/+1 até o fim do turno', () => {
+  const e = cena({ campo: [...terrenos(2), [0, 'Pompous Battlemage']], mao: [[0, 'Thrill of Possibility'], [0, 'Forest']] });
+  const p = objN(e, 0, 'Pompous Battlemage'), p0 = M.poder(e, p);
+  M.avancar(e); conj(e, 'Thrill of Possibility'); resolveTudo(e);
+  igual(M.poder(e, p) - p0, 1);
+});
+prova('Valakut Awakening', 'põe quantas quiser da mão no fundo e compra tantas + 1', () => {
+  const e = cena({ campo: terrenos(3), mao: [[0, 'Valakut Awakening'], [0, 'Forest'], [0, 'Forest']] });
+  M.avancar(e); conj(e, 'Valakut Awakening'); resolveTudo(e, p => p.tipo === 'talvez' ? 0 : -1);
+  igual(mao(e), 3, 'pôs n no fundo e comprou n + 1'); igual(naZona(e, 0, 'cemiterio'), ['Valakut Awakening']); igual(e.jogs[0].zonas.grimorio.length, 29);
+});
