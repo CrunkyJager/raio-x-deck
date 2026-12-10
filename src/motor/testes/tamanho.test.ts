@@ -21,14 +21,14 @@ const BASE: Record<string, [number, number]> = {
   'fx/zonas.ts': [329, 47],
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
-  'estado/filtros.ts': [344, 72],
+  'estado/filtros.ts': [300, 72],   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
   'estado/habilidades.ts': [272, 13],
   'estado/jogo.ts': [196, 13],
   'estado/zonas.ts': [268, 27],
-  'gatilhos.ts': [547, 73],
+  'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
   'mana.ts': [446, 19],
   'masmorras.ts': [326, 23],
-  'pilha.ts': [412, 64],
+  'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
   'pilha/conjurar.ts': [312, 19],
   'pilha/custos.ts': [165, 24],
