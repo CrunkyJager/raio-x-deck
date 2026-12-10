@@ -6,7 +6,7 @@ import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 const alvosDa = (o: Obj): AlvoEscolhido[] => o.zona === 'pilha' && o.pil ? (o.pil.alvos || []).flat().filter(Boolean) : [];   // os alvos da mágica na pilha
@@ -77,6 +77,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   }
   if (f.comAnexo === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !h.anexo || h.anexo.id !== o.id || h.anexo.ts !== o.ts || h.zona !== 'campo') return false; }   // a que a encantada está presa (Rune of Might: "it has 'Equipped creature gets +1/+1'" = a criatura que o Equipamento encantado equipa)
   if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
+  if (f.presaA) { const h = M.anexadoA(e, o); if (!h || !M.bate(e, h, f.presaA, ctx)) return false; }   // "Aura you control that's attached to a creature" (Sage's Reverie)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
   if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura')) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
@@ -93,7 +94,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   }
   if (f.modificada !== undefined && (Object.values(o.marc || {}).some((n: any) => n > 0) || M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')
     || (M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && x.ctrl === o.ctrl))) !== !!f.modificada) return false;
-  if (f.comEquipamento !== undefined && M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')) !== !!f.comEquipamento) return false;
+  if (f.comEquipamento !== undefined && M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')) !== !!f.comEquipamento) return false;   if (f.corEmComum && !M.objetosQue(e, f.corEmComum, ctx).some((x: Obj) => x.id !== o.id && [...(M.dadoDe(e, x).cores || '')].some(c => (d.cores || '').includes(c)))) return false;   // "shares a color with" (Ringsight)
   if (f.tipoEmComum !== undefined && !tipoEmComum(e, o, f.tipoEmComum, ctx)) return false;
   if (f.tipoCartaEmComum === 'sacrificada') {   // "a permanent that shares a card type with it" (Braids): a 1ª sacrificada pelo efeito (o card no cemitério)
     const S = ctx.sacFx && e.objs[ctx.sacFx.id], ts = S ? (M.dadoBase(e, S).tipos || []).filter((t: string) => t !== 'Kindred' && t !== 'Tribal') : [];
@@ -115,8 +116,8 @@ M.atacando = (e: Estado, o: Obj) => {
 const ATK_CEDO = new WeakMap<object, boolean>();
 const atkCedo = (f: Filtro) => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
   && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
-const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def
-  : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo) : true;   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada
+const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
+  : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada
 const compara = (v: number, c: number | { min?: number; max?: number; igual?: number }) => typeof c === 'number' ? v === c
   : (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max) && (c.igual === undefined || v === c.igual);
 M.compara = compara;

@@ -31,7 +31,7 @@ export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
-  return { m, f: M.filtroSo(o, fs[0].so) };
+  return { m, f: M.filtroSo(o, fs[0].so), ...(fs[0].so.ouHabilidade ? { h: true } : {}) };
 };
 M.fmtFiltroSo = (f: Filtro) => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
 M.manaEscOps = (e: Estado, j: number) => {

@@ -11702,6 +11702,63 @@ caso('611.3a', "lote 79: Arcane Adaptation — o tipo escolhido vale nas suas cr
   M.mover(e, gb.id, 'pilha'); ok(elfo(e.objs[gb.id]), 'na pilha também');
   M.mover(e, aa.id, 'cemiterio'); ok(!elfo(e.objs[gb.id]), 'a Adaptation saiu: não é mais');
 });
+caso('701.19', "lote 81: Insatiable Avarice — embaralha e a carta buscada fica no topo", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta('Insatiable Avarice'), alvo = e.por(0, 'Grizzly Bears', { zona: 'grimorio' });
+  ok(M.fxSuportado(C.fx[0].modos[0]), 'modo aceito');
+  for (const f of C.fx[0].modos[0]) M.executar(e, f, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.id === alvo.id) || ops[0]));
+  igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, 'Grizzly Bears', 'no topo');
+});
+caso('702.108a', "lote 81: Call the Coppercoats — strive: {1}{W} por oponente além do primeiro; fichas = criaturas só dos oponentes mirados", () => {
+  const e = cena({ jogs: 3, campo: [...enche(5, 'Plains').map(n => [0, n]), [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Grizzly Bears']], mao: [[0, 'Call the Coppercoats']] }); e.pend = [];
+  const C = M.carta('Call the Coppercoats'); ok(C.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'alvos aceitos');
+  const fichas = () => e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length;
+  M.executar(e, C.fx[0], { ...ctxDe(e), alvos: [[{ jog: 1 }]] }, null);
+  igual(fichas(), 2, 'só as 2 criaturas do oponente mirado (as suas e as do outro não contam)');
+  M.avancar(e); conj(e, 'Call the Coppercoats'); alvoJog(e, 1); alvoJog(e, 2);
+  if (e.perg && e.perg.tipo === 'alvo') respE(e, o => o.a === 'pronto');
+  igual(e.campo.filter(id => e.objs[id].n === 'Plains' && e.objs[id].virada).length, 5, '{2}{W} + {1}{W} do 2º alvo');
+  for (let g = 0; e.pilha.length && g < 50; g++) { M.avancar(e); if (e.perg) M.responder(e, M.agenteBasico()(e, e.perg)); }
+  igual(fichas(), 2 + 3, 'mirando os dois oponentes: 3 fichas a mais');
+});
+caso('115.10', "lote 81: Court of Cunning — você escolhe quais jogadores moem (nenhum, você, os oponentes)", () => {
+  const e = cena({ campo: [[0, 'Court of Cunning']] }); e.pend = [];
+  const C = M.carta('Court of Cunning'), g = C.gat.find((x: Gatilho) => x.ev === 'fase')!;
+  ok(M.gatOk(g) && g.alvos!.every((a: Alvo) => M.alvoSuportado(a)), 'gatilho e alvos aceitos');
+  const g0 = e.jogs[0].zonas.grimorio.length, g1 = e.jogs[1].zonas.grimorio.length;
+  M.executar(e, g.fx[0], { ...ctxDe(e), alvos: [[{ jog: 0 }]] }, null);
+  igual([e.jogs[0].zonas.grimorio.length, e.jogs[1].zonas.grimorio.length], [g0 - 2, g1], 'só você moeu');
+  M.executar(e, g.fx[0], { ...ctxDe(e), alvos: [[]] }, null);
+  igual([e.jogs[0].zonas.grimorio.length, e.jogs[1].zonas.grimorio.length], [g0 - 2, g1], 'nenhum alvo: ninguém mói');
+});
+caso('105.4', "lote 81: Ringsight — só busca carta que divide cor com uma criatura lendária sua", () => {
+  const e = cena({ campo: [[1, 'Krenko, Mob Boss']] }); e.pend = [];
+  const f = { ...M.carta('Ringsight').fx[1].f, zona: 'grimorio' }, bo = e.por(0, 'Lightning Bolt', { zona: 'grimorio' }), cs = e.por(0, 'Counterspell', { zona: 'grimorio' });
+  igual([M.bate(e, bo, f, { voce: 0 }), M.bate(e, cs, f, { voce: 0 })], [false, false], 'o Krenko é do oponente: nada');
+  e.por(0, 'Krenko, Mob Boss');
+  igual([M.bate(e, bo, f, { voce: 0 }), M.bate(e, cs, f, { voce: 0 })], [true, false], 'Krenko seu (vermelho): o Bolt sim, o Counterspell não');
+});
+caso('106.1b', "lote 81: Xenagos, the Reveler — +1: X manas em qualquer combinação de {R} e {G}", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); e.pend = [];
+  const f = M.carta('Xenagos, the Reveler').atv[0].fx[0], cores = ['R', 'G']; let i = 0;
+  M.executar(e, f, ctxDe(e), (_j: number, _t: string, ops: Opcao[]) => { const c = cores[i++ % 2]; return ops.find(o => o.v === c) || ops[0]; });
+  igual([e.jogs[0].reserva.R, e.jogs[0].reserva.G], [1, 1], 'uma vermelha e uma verde');
+});
+caso('702.7', "lote 81: Restless Spire — animada tem primeiro ataque só no seu turno", () => {
+  const e = cena({ campo: [[0, 'Restless Spire']] }); e.pend = [];
+  const rs = objN(e, 0, 'Restless Spire'), C = M.carta('Restless Spire');
+  ok(C.est.every((s: Estatica) => M.estContOk(s)), 'estática aceita');
+  M.executar(e, C.atv[1].fx[0], ctxFonte(0, rs.id), null);
+  e.turno.ativo = 0; ok(M.temKw(e, rs, 'primeiroAtaque'), 'no seu turno: primeiro ataque');
+  e.turno.ativo = 1; ok(!M.temKw(e, rs, 'primeiroAtaque'), 'no turno do oponente: não');
+});
+caso('115.10a', "lote 81: ctrl 'alvo' — Chandra Nalaar −8: 10 de dano em cada criatura do jogador mirado; as dos outros não", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Chandra Nalaar'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
+  const ch = objN(e, 0, 'Chandra Nalaar'), a = M.carta('Chandra Nalaar').atv[1], ctx = { ...ctxFonte(0, ch.id), alvos: [[{ jog: 1 }]] };
+  for (const f of a.fx) M.executar(e, f, ctx, null);
+  M.abe(e);
+  igual([0, 1, 2].map(j => e.campo.filter(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === j).length), [1, 0, 1], 'só o urso do mirado morre');
+});
 caso('702.73a', "Maskwood Nexus — as cartas de criatura suas fora do campo têm metamorfo (são de todo tipo)", () => {
   const e = cena({ campo: [[0, 'Maskwood Nexus']], mao: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
   const gb = e.por(0, 'Grizzly Bears', { zona: 'mao' }), hg = e.por(1, 'Hill Giant', { zona: 'mao' });
@@ -11769,6 +11826,102 @@ caso('101.2', "efeito temporário sem substituição (dar flashback, incitar) n�
   const e = cena({}), o = e.por(0, 'Lightning Bolt', { zona: 'pilha' });
   e.efTemp = [{ ctrl: 0, est: [{ modo: 'darFlashback' }], este: null, ids: [], fim: 'turno', ts: ++e.ts }];
   ok(!M.naoAnulavel(e, o), 'o Bolt pode ser anulada');
+});
+caso('106.1b', "lote 82: Manamorphose — duas manas, cada uma da cor que escolher", () => {
+  const e = cena({}); e.pend = [];
+  const f = M.carta('Manamorphose').fx[0]; let n = 0;
+  ok(M.fxSuportado([f]), 'efeito aceito');
+  M.executar(e, f, ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => n++ ? ops[ops.length - 1] : ops[0]));
+  const r = e.jogs[0].reserva, cs = ['W', 'U', 'B', 'R', 'G'].filter(c => r[c] > 0);
+  igual([n, cs.length, cs.reduce((t, c) => t + r[c], 0)], [2, 2, 2], 'duas escolhas, duas cores, duas manas');
+});
+caso('107.3', "lote 82: Finale of Glory — com X ≥ 10 também cria X Anjos 4/4", () => {
+  const conta = (x: number) => {
+    const e = cena({}); e.pend = [];
+    for (const f of M.carta('Finale of Glory').fx) M.executar(e, f, { ...ctxDe(e), x }, null);
+    const fs = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+    return [fs.filter(o => M.poder(e, o) === 2).length, fs.filter(o => M.poder(e, o) === 4 && M.temKw(e, o, 'voar')).length];
+  };
+  igual(conta(3), [3, 0], 'X = 3: só Soldados'); igual(conta(10), [10, 10], 'X = 10: Soldados e Anjos');
+});
+caso('402.2', "lote 82: Finale of Revelation — com X ≥ 10 embaralha o cemitério, compra X, desvira 5 terrenos e fica sem limite de mão", () => {
+  const roda = (x: number) => {
+    const e = cena({ campo: enche(6, 'Island').map(n => [0, n]) }); e.pend = [];
+    for (const id of e.campo) e.objs[id].virada = true;
+    for (let i = 0; i < 3; i++) e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+    const m0 = e.jogs[0].zonas.mao.length;
+    for (const f of M.carta('Finale of Revelation').fx) { ok(M.fxSuportado([f]), 'efeito aceito: ' + f.op); M.executar(e, f, { ...ctxDe(e), x }, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.id !== undefined) || ops[0])); }
+    return [e.jogs[0].zonas.mao.length - m0, e.jogs[0].zonas.cemiterio.length, e.campo.filter(id => !e.objs[id].virada).length, M.maoMax(e, 0)];
+  };
+  igual(roda(3), [3, 3, 0, 7], 'X = 3: só compra');
+  igual(roda(10), [10, 0, 5, Infinity], 'X = 10: tudo');
+});
+caso('115.1', "lote 82: Kozilek's Command — os dois primeiros modos miram um jogador", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta("Kozilek's Command"), ms = C.fx[0].modos;
+  ok(C.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'alvos aceitos');
+  const g1 = e.jogs[1].zonas.grimorio.length, m1 = e.jogs[1].zonas.mao.length;
+  const ctx = { ...ctxDe(e), x: 2, alvos: [[{ jog: 1 }], [{ jog: 1 }], [], []] };
+  for (const f of [...ms[0], ...ms[1]]) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 1).length, 2, 'o oponente cria 2 Spawns');
+  igual([e.jogs[1].zonas.mao.length - m1, e.jogs[1].zonas.grimorio.length], [1, g1 - 1], 'o oponente compra 1');
+});
+caso('205.3', "lote 82: Mudflat Village — o alvo é carta Bat, Lizard, Rat ou Squirrel", () => {
+  const e = cena({}); e.pend = [];
+  const f = M.carta('Mudflat Village').atv[2].alvos[0].f;
+  const rato = e.por(0, 'Burglar Rat', { zona: 'cemiterio' }), elfo = e.por(0, 'Llanowar Elves', { zona: 'cemiterio' });
+  igual([M.bate(e, rato, f, { voce: 0 }), M.bate(e, elfo, f, { voce: 0 })], [true, false], 'o Rat sim, o Elf não');
+});
+caso('205.1b', "lote 82: Dance of the Manse — Aura não pode ser alvo; com X ≥ 6 voltam como criaturas 4/4", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta('Dance of the Manse'), f = C.alvos[0].f;
+  const sr = e.por(0, 'Sol Ring', { zona: 'cemiterio' }), ra = e.por(0, 'Rancor', { zona: 'cemiterio' });
+  const ctx = { ...ctxDe(e), x: 6 };
+  igual([M.bate(e, sr, f, ctx), M.bate(e, ra, f, ctx)], [true, false], 'Sol Ring sim, Rancor (Aura) não');
+  for (const g of C.fx) M.executar(e, g, { ...ctx, alvos: [[{ o: sr.id, ts: sr.ts }]] }, null);
+  const o = e.campo.map(id => e.objs[id]).find(x => x.n === 'Sol Ring')!;
+  ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Artifact'), 'virou criatura e segue artefato');
+  igual([M.poder(e, o), M.resistencia(e, o)], [4, 4], '4/4');
+});
+caso('303.4', "lote 82: Sage's Reverie — conta só as suas Auras presas a criatura", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Forest']] }); e.pend = [];
+  const gb = objN(e, 0, 'Grizzly Bears'), fo = objN(e, 0, 'Forest');
+  const ra = comAura(e, 'Rancor', gb), wg = comAura(e, 'Wild Growth', fo);
+  const f = M.carta("Sage's Reverie").gat[0].fx[0].qtd.conta.de.f;
+  ok(M.filtroOk(f), 'filtro aceito');
+  igual([M.bate(e, ra, f, { voce: 0 }), M.bate(e, wg, f, { voce: 0 })], [true, false], 'Rancor no urso sim; Wild Growth no terreno não');
+});
+caso('106.6', "lote 82: Castle Garenbrig — a mana paga mágica de criatura e habilidade de criatura; não paga habilidade de artefato", () => {
+  const e = cena({ campo: [[0, 'Castle Garenbrig'], [0, 'Grizzly Bears'], [0, 'Sol Ring']] }); e.pend = [];
+  const cg = objN(e, 0, 'Castle Garenbrig'), gb = objN(e, 0, 'Grizzly Bears'), sr = objN(e, 0, 'Sol Ring');
+  M.executar(e, M.carta('Castle Garenbrig').atv[1].fx[0], ctxFonte(0, cg.id), null);
+  const G = (para: any) => M.reservaCom(e, 0, para).G;
+  igual([G({ ...gb, hab: { fonte: gb.id } }), G({ ...sr, hab: { fonte: sr.id } }), G(null)], [6, 0, 0], 'habilidade do urso: 6; do Sol Ring: 0; sem destino: 0');
+  const cr = e.por(0, 'Hill Giant', { zona: 'mao' }), ins = e.por(0, 'Lightning Bolt', { zona: 'mao' });
+  igual([G(cr), G(ins)], [6, 0], 'mágica de criatura sim; instantânea não');
+});
+caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
+  const f = M.carta('Great Train Heist').fx[0].modos[2][0];
+  ok(M.fxSuportado([f]), 'efeito aceito');
+  M.executar(e, f, { ...ctxDe(e), alvos: [[{ jog: 2 }]] }, null);
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Grizzly Bears').id, combate: true, q: 2, jog: 1 });
+  igual(e.pend.length, 0, 'dano no oponente não mirado: nada');
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Hill Giant').id, combate: true, q: 3, jog: 2 });
+  igual(e.pend.length, 1, 'dano no mirado: um Tesouro');
+});
+caso('702.33d', "lote 82: Inscription of Abundance — com chute escolhe quantos modos quiser; mais de um obriga o chute", () => {
+  const e = cena({ campo: [...enche(5, 'Forest').map(n => [0, n]), [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, 'Inscription of Abundance']] }); e.pend = []; e.cfg.log = true;
+  M.avancar(e); conj(e, 'Inscription of Abundance');
+  let nModos = 0, opcoes: any[] = [];
+  for (let g = 0; e.perg && g < 40 && e.jogs[0].zonas.mao.length; g++) {
+    const p = e.perg;
+    if (p.tipo === 'modo') { const m = p.ops.find((o: Opcao) => o.a === 'modo'); if (m) nModos++; M.responder(e, p.ops.indexOf(m || p.ops[0])); }
+    else { if (p.tipo === 'opcao') opcoes = p.ops.map((o: Opcao) => o.v); M.responder(e, M.agenteBasico()(e, p)); }
+  }
+  igual(nModos, 3, 'os 3 modos oferecidos');
+  ok(e.log.some((l: string) => l.includes('conjura Inscription of Abundance') && l.includes('(com chute)')), 'foi com chute: ' + e.log.filter((l: string) => l.includes('Inscription')).join(' | '));
+  ok(opcoes.every((v: any) => v.chute), 'só ofereceu com chute: ' + JSON.stringify(opcoes));
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

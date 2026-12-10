@@ -1,0 +1,58 @@
+{
+ "bloco": "lote-modelos-82",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas mais jogadas do lote 82 (só banco); parte 2: as 4 que estavam no teto (Sage's Reverie, Castle Garenbrig, Great Train Heist, Inscription of Abundance)",
+ "casos": [
+  {
+   "carta": "Manamorphose",
+   "situacao": "conjurada",
+   "espera": "duas manas, cada uma da cor que escolher, e compra 1"
+  },
+  {
+   "carta": "Finale of Glory",
+   "situacao": "X = 10",
+   "espera": "10 Soldados 2/2 e 10 Anjos 4/4 com voar e vigilância; com X = 3 só os Soldados"
+  },
+  {
+   "carta": "Finale of Revelation",
+   "situacao": "X = 10, cemitério com 3 cartas, 5 terrenos virados",
+   "espera": "cemitério volta ao grimório, compra 10, desvira até 5 terrenos e fica sem limite de mão; com X = 3 só compra 3"
+  },
+  {
+   "carta": "Kozilek's Command",
+   "situacao": "modos 1 e 2 mirando um oponente",
+   "espera": "o oponente cria os Spawns e faz a vidência e compra"
+  },
+  {
+   "carta": "Mudflat Village",
+   "situacao": "cemitério com carta Rat e criatura Elf",
+   "espera": "só a carta Rat pode ser alvo"
+  },
+  {
+   "carta": "Dance of the Manse",
+   "situacao": "X = 6, cemitério com artefato e Aura de valor até 6",
+   "espera": "a Aura não pode ser alvo; o artefato volta como criatura 4/4"
+  },
+  {
+   "carta": "Sage's Reverie",
+   "situacao": "você tem uma Aura numa criatura e outra num terreno",
+   "espera": "conta só a Aura presa à criatura"
+  },
+  {
+   "carta": "Castle Garenbrig",
+   "situacao": "seis {G} da habilidade grande e uma criatura com habilidade de {3}",
+   "espera": "a mana paga a habilidade da criatura; não paga a de um artefato"
+  },
+  {
+   "carta": "Great Train Heist",
+   "situacao": "modo 3 mirando o oponente A; criaturas causam dano de combate a A e a B",
+   "espera": "só o dano em A dá Tesouro"
+  },
+  {
+   "carta": "Inscription of Abundance",
+   "situacao": "com chute",
+   "espera": "pode escolher os 3 modos; escolhendo 2 ou mais o chute é obrigatório"
+  }
+ ]
+}

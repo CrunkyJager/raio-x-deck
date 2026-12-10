@@ -267,6 +267,10 @@ export interface RxFiltro {
    */
   anexadoA?: 'este' | 'equipada';
   /**
+   * presa (Aura/Equipamento) a um objeto que bate no filtro ("each Aura you control that's attached to a creature": Sage's Reverie)
+   */
+  presaA?: RxFiltro;
+  /**
    * carta do topo do grimório
    */
   topo?: boolean;
@@ -367,6 +371,10 @@ export interface RxFiltro {
    */
   comX?: boolean;
   /**
+   * compartilha ao menos uma cor com alguma permanente que bate neste filtro (Ringsight: 'a card that shares a color with a legendary creature you control')
+   */
+  corEmComum?: RxFiltro;
+  /**
    * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare)
    */
   tipoCartaEmComum?: 'este' | 'sacrificada' | RxFiltro;
@@ -465,6 +473,10 @@ export interface RxFiltro {
    * é (true) ou não é (false) o objeto que esta permanente escolheu (op escolherObjeto) e ainda o mesmo objeto (Zenos yae Galvus: "creatures other than Zenos and the chosen creature"; "when the chosen creature leaves")
    */
   escolhidoPorEste?: boolean;
+  /**
+   * só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro ("…to cast creature spells or activate abilities of creatures": Castle Garenbrig)
+   */
+  ouHabilidade?: true;
 }
 
 export interface RxCompara {
@@ -917,6 +929,10 @@ export interface RxFx {
       se?: RxCond;
       max?: number;
     };
+    /**
+     * com chute, escolha até isto ("If this spell was kicked, choose any number instead": Inscription of Abundance); escolher mais que max obriga o chute
+     */
+    maxComChute?: number;
     /**
      * os modos somam EXATAMENTE maxPontos ("modes that total exactly 4", Pick Your Poison)
      */
@@ -1774,6 +1790,10 @@ export interface RxGat {
    * o dano é a um jogador ou planeswalker (Neheb)
    */
   aJogadorOuPw?: boolean;
+  /**
+   * dano (gatilho de efeitoTemporario): só o dano no jogador do alvo N de quem criou o efeito ("deals combat damage to that player this turn": Great Train Heist)
+   */
+  jogAlvo?: number;
   /**
    * dano: o dano é a um jogador ou batalha (Beamtown Beatstick, CR 310)
    */
