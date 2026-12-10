@@ -132,7 +132,8 @@ export function resumirEfeito(fx: any[] | null | undefined, L: LeituraEfeito, mo
       for (const m of escolhidos) { const r = resumirEfeito(m, L); if (r) partes.push(r); }
       continue;
     }
-    const f = x && frase(x, L); if (f) partes.push(f);
+    // Dispatch (10/12): "exila" só com metalcraft; o resumo avisa quando depende de condição ou é opcional
+    const f = x && frase(x, L); if (f) partes.push(f + (x.se ? ' (se a condição da carta valer)' : x.talvez ? ' (se quiser)' : ''));
   }
   return partes.length ? partes.join('; ') : null;
 }

@@ -31,3 +31,6 @@ test('texto sem número quando a quantidade depende do jogo, e "no alvo"', () =>
   expect(resumirEfeito([{ op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }], L())).toBe('põe 1 marcador +1/+1 no alvo');
   expect(resumirEfeito([{ op: 'sacrificar', quem: 'voce', f: { tipo: ['Creature'] }, qtd: 1 }], L())).toBe('Wilhelt sacrifica uma criatura');
 });
+test('efeito com condição avisa (Dispatch: exila só com metalcraft)', () => {
+  expect(resumirEfeito(B['Dispatch'].fx, L([['Avacyn\'s Pilgrim']]))).toBe("vira Avacyn's Pilgrim; exila Avacyn's Pilgrim (se a condição da carta valer)");
+});
