@@ -18,6 +18,9 @@ describe('funções', () => {
   tem('Blood Artist', 'drain'); tem("Cathars' Crusade", 'counters');
 });
 describe('detalhes', () => {
+  it('aura de mana no terreno (Fertile Ground, Utopia Sprawl) é pedra; a simétrica (Mana Flare) segue condicional', () => {
+    expect(f('Fertile Ground').ramp).toBe('pedra'); expect(f('Utopia Sprawl').ramp).toBe('pedra'); expect(f('Mana Flare').ramp).toBe('condicional');
+  });
   it('Sol Ring é pedra, Llanowar é dork, Cultivate é terreno', () => { expect(f('Sol Ring').ramp).toBe('pedra'); expect(f('Llanowar Elves').ramp).toBe('dork'); expect(f('Cultivate').ramp).toBe('terreno'); });
   it('Rhystic e Arena repetem a compra', () => { expect(f('Rhystic Study').rep.has('draw')).toBe(true); expect(f('Phyrexian Arena').draw.fase).toBe(true); });
   it('Faithless Looting só filtra', () => expect(f('Faithless Looting').draw.loot).toBe(true));
