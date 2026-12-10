@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, marcasBanco, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco } from './planos-banco';
@@ -212,7 +212,7 @@ export function valorPlano(A: Analise, c: Carta) {
     pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => soma(x * f, w) });
   }
   if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
-  if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
+  if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   return (cache[c.name] = { v, why });
 }
 

@@ -205,7 +205,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
     if (deMim(fl) || fl === 'este' || (fl && typeof fl === 'object' && fl.ctrl !== 'oponente')) poe(P, 'blink', x);
   }
   for (const e of lista) {
-    const fl = filtroDe(e.em, x.alvos);
+    const fl = e.em === 'doEvento' && (x as any).evQuem ? (x as any).evQuem : filtroDe(e.em, x.alvos);
     const quemEu = e.quem == null || e.quem === 'voce' || e.quem === 'controlador' && x.onde !== 'mag';
     const bom = quemEu || filtroDe(e.quem, x.alvos) === 'jogador';   // "jogador-alvo compra/cria": quem joga escolhe a si mesmo
     switch (e.op) {
@@ -378,6 +378,7 @@ function gat(P: Perfil, g: any, x: Ctx, c: CartaB) {
   const xx: Ctx = { ...x, onde: 'gat', rep: !unico, alvos: g.alvos || x.alvos, fase: g.ev === 'fase' && (g.deQuem == null || g.deQuem === 'voce' || g.deQuem === 'cadaJogador') };
   (xx as any).etb = proprio && g.ev === 'entra';
   (xx as any).todosJog = g.ev === 'fase' && g.deQuem === 'cadaJogador';
+  (xx as any).evQuem = g.quem && typeof g.quem === 'object' && !g.quem.este ? g.quem : null;   // 'doEvento' = o objeto do evento (Marauding Raptor: a SUA criatura que entra)
   (xx as any).evOp = (g.jog === 'oponente' || g.quem === 'oponente' || g.deQuem === 'oponente') && !g.alvos;   // o evento é de um oponente qualquer
   fxs(P, g.fx, xx, c);
 }
@@ -430,6 +431,12 @@ function perfilDe(c: CartaB): Perfil {
 
 const CACHE = new Map<string, Perfil | null>();
 /** marcas da carta quando o banco a conhece por inteiro (sem `falta`); null = use a reserva (regex) */
+/** paga por cada criatura SUA que entra (Cathars' Crusade, Impact Tremors): motor de deck que enche a mesa, mesmo caro */
+export function pagaEntrada(nome: string): boolean {
+  const B = bancoProprio(), c = B[nome] || B[nome.split(' // ')[0]]; if (!c) return false;
+  return (c.gat || []).some((g: any) => g.ev === 'entra' && g.quem && typeof g.quem === 'object' && !g.quem.este && g.quem.ctrl === 'voce'
+    && (!g.quem.tipo || g.quem.tipo.includes('Creature')));
+}
 export function marcasBanco(nome: string): Marcas | null { const perfil = perfilBanco(nome); return perfil && !perfil.falta ? perfil.marcas : null; }
 const NOME_SIMETRICO: Record<string, string> = { comprar: 'carta', mana: 'mana', ficha: 'ficha', ganharVida: 'vida', buscar: 'terreno', jogar: 'jogada', mover: 'terreno', descartar: 'descarte', sacrificar: 'sacrifício', destruir: 'destruição', exilar: 'exílio', perderVida: 'perda de vida', dano: 'dano', moer: 'moer', marcador: 'marcador' };
 const NOME_CONTROLE = { temporario: 'toma até o fim do turno', permanente: 'toma o controle', doa: 'dá o controle', troca: 'troca o controle' };
