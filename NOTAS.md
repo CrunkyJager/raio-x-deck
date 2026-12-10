@@ -7,7 +7,8 @@
 - **Masmorra**: a escolhida acende (não cresce) e responde em 0,28 s; ao entrar, a masmorra do tabuleiro brilha com uma faixa (a imagem grande só se ela não está no quadro). `prefers-reduced-motion` desliga.
 - **Oubliette**: a pergunta de sacrifício diz "1 artefato, 1 criatura e 1 terreno: vão todos juntos" quando o motor manda `ctx.op === '_sacUmDeCada'` (vem no ramo `conserto-provas` a8de9651 do WRAITHSEER).
 - Triagem dos reportes: `planejamento/mesa-reportes.md`.
-- **Pendente (Mesa):** seta ao escolher alvo (hoje só a pilha já com alvo); animações nas cartas entrando/saindo, virar, dano/vida; 'morre' no registro quando foi sacrificada (o narrador não sabe a causa).
+- **Feito (10/12 noite):** seta ao escolher alvo (a pergunta marca de onde vem a mágica: campo `x.fo`, pilha `x.fpl` ou mão `x.fm`, e cada opção leva `op.ao`; a `Setas.svelte` procura também na mão via `data-mi`); o registro diz "é sacrificado" em vez de "morre" quando a carta foi sacrificada; giro ao virar/desvirar (ef946e7a).
+- **Pendente (Mesa):** animações nas cartas entrando/saindo e de dano/vida.
 
 ## Mesa: nunca passar sozinho e lado virado (10/12/2026, FARSEER, ramo `mesa-salas-texto`)
 - `J.espera` (humanos da Mesa ao vivo e X1; vem na mensagem `espera: true` até o worker/arena/análise): `M.esperaHumano` em `motor/pilha/prioridade.ts` pergunta mesmo sem jogada com pilha, nas principais dele e no final do oponente; `perguntas.ts` não devolve `passar` sozinho no final do oponente. Relógio de 5 s do `Jogar.svelte` saiu.

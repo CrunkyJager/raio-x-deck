@@ -108,6 +108,8 @@ export function criarNarrador(s: Sessao) {
   // exilada virada para baixo (406.3): o humano só vê se pode olhar (quem olhou ao exilar: Lobelia, esconderijo, prever); sem humano, a Mesa mostra tudo
   const veVirada = (x: any) => !humanos.length || humanos.some(h => (x.olham || []).includes(h));
   // fatos: {k: jogador a quem o fato pertence, tp, txt, c: índice da carta (imagem no centro), a: jogador alvo}
+  // quem foi sacrificado (701.21) desde a última foto: o registro diz "é sacrificado", não "morre" (reporte de 10/12)
+  const sacrificados = new Set<number>();
   function fatos(A: any, B: any) {
     const r: any[] = [];
     e.jogs.forEach((J: any, j: number) => {
@@ -132,7 +134,7 @@ export function criarNarrador(s: Sessao) {
       }
       if (de === 'campo') {
         const cri = A.campo.get(id) && A.campo.get(id).p != null;
-        const verbo = para === 'cemiterio' ? (cri ? 'morre' : 'vai ao cemitério') : para === 'exilio' ? 'é exilado' : para === 'mao' ? 'volta à mão' : para === 'grimorio' ? 'volta ao grimório' : para === 'comando' ? 'volta ao comando' : 'sai';
+        const verbo = para === 'cemiterio' ? (sacrificados.has(id) ? 'é sacrificado' : cri ? 'morre' : 'vai ao cemitério') : para === 'exilio' ? 'é exilado' : para === 'mao' ? 'volta à mão' : para === 'grimorio' ? 'volta ao grimório' : para === 'comando' ? 'volta ao comando' : 'sai';
         r.push({ k: x.ctrl, tp: para === 'cemiterio' && cri ? 'morte' : 'remo', txt: `${x.n} ${verbo}`, c: indice(x), a: x.ctrl });
         continue;
       }
@@ -168,6 +170,7 @@ export function criarNarrador(s: Sessao) {
         r.push({ k: b.ctrl, tp: 'camada', txt: `${b.n}: ${ps.join('; ')}`, c: indice(x) });
       }
     }
+    sacrificados.clear();
     return r;
   }
   let ult: any = null;
@@ -225,7 +228,10 @@ export function criarNarrador(s: Sessao) {
     aoLogar: p => lance(p),
     // turno novo: o cabeçalho "Turno X de Fulano" sai já na 1ª etapa, antes da compra. Sem isso, um turno sem
     // nenhuma pergunta (nada a fazer) sumia do registro e a compra dele aparecia no turno do jogador seguinte.
-    aoEvento: ev => { if (ev && ev.ev === 'fase' && e.turno.n !== s.ultTurno && !s.resolvendo) despeja(); },
+    aoEvento: ev => {
+      if (ev && ev.ev === 'zona' && ev.sac) sacrificados.add(ev.id);
+      if (ev && ev.ev === 'fase' && e.turno.n !== s.ultTurno && !s.resolvendo) despeja();
+    },
     aoExecutar: (f, ctx, ask, seguir) => {
       despeja();
       s.resolvendo++;

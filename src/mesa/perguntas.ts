@@ -253,7 +253,13 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         // Felipe 10/12: masmorra grande na tela (Masmorra.svelte): as salas/masmorras para clicar
         const masm = p.tipo === 'sala' && p.ctx ? { k: 'sala', nome: p.ctx.nome, desde: p.ctx.desde, ops: p.ops.map((o: any, k: number) => ({ v: k, i: o.i, n: o.n })) }
           : p.tipo === 'masmorra' ? { k: 'nova', undercity: !!(p.ctx && p.ctx.undercity), ops: p.ops.map((o: any, k: number) => ({ v: k, nome: o.nome })) } : undefined;
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })), ...(masm ? { masm } : {}) });
+        // seta ao escolher alvo: de onde sai (fonte no campo ou item da pilha) e, em cada opção de alvo, para onde vai
+        const fonte = idDe !== undefined ? e.objs[idDe] : null;
+        const fo = fonte && fonte.zona === 'campo' ? idDe : fonte && fonte.hab && e.objs[fonte.hab.fonte] && e.objs[fonte.hab.fonte].zona === 'campo' ? fonte.hab.fonte : undefined;
+        const fpl = fo === undefined && idDe !== undefined && e.pilha.includes(idDe) ? e.pilha.length - 1 - e.pilha.indexOf(idDe) : undefined;   // pilhaVista: o topo primeiro
+        const fm = fo === undefined && fpl === undefined && fonte && fonte.zona === 'mao' && fonte.dono === s.daVez ? indice(fonte) : undefined;   // conjurando: a carta ainda está na mão
+        const aoDe = (o: any) => o.a !== 'alvo' ? undefined : o.jog !== undefined ? { j: o.jog } : e.objs[o.o] ? { o: o.o, k: e.objs[o.o].ctrl } : undefined;
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de, fo, fpl, fm, k: fonte ? fonte.ctrl : s.daVez }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o), ao: aoDe(o) })), ...(masm ? { masm } : {}) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

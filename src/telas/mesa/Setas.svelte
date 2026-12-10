@@ -13,7 +13,7 @@
 
   // centro do elemento, relativo à mesa; lugar de jogador mira no selo de vida
   function ponto(sel: string, base: DOMRect) {
-    const el = mesa?.querySelector<HTMLElement>(sel); if (!el) return null;
+    const el = mesa?.querySelector<HTMLElement>(sel) || mesa?.parentElement?.querySelector<HTMLElement>(sel); if (!el) return null;   // a mão fica fora da mesa (seta ao escolher alvo)
     // jogador: mira no selo de vida; item da pilha: sai da imagem da carta (não do meio do texto)
     const alvo = el.matches('[data-j]') ? el.querySelector<HTMLElement>('.ja-selo') || el : el.matches('[data-pl]') ? el.querySelector<HTMLElement>('img') || el : el;
     const r = alvo.getBoundingClientRect(); if (!r.width && !r.height) return null;
@@ -34,6 +34,8 @@
     }
     linhas = novas;
   }
+  // a lista muda sem refazer a tela (alvo marcado na janela de escolha): redesenha
+  $effect(() => { void setas; requestAnimationFrame(desenhar); });
   onMount(() => {
     let quadro = requestAnimationFrame(() => { quadro = requestAnimationFrame(desenhar); });   // depois do layout (as imagens já têm tamanho reservado)
     const obs = typeof ResizeObserver !== 'undefined' && mesa ? new ResizeObserver(() => desenhar()) : null;
