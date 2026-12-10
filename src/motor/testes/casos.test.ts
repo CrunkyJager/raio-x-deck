@@ -12296,6 +12296,15 @@ caso('614.1c', "lote 91: Kjeldoran Outpost, Balduvian Trading Post, Soldevi Exca
     }
   }
 });
+caso('106.4', "lote 92: Add {R}{R}{R} e afins (Rapturous Moment, Chandra Flameshaper/Heart of Fire, Jaya Ballard, Colossal Plow) são VÁRIAS manas, não uma à escolha", () => {
+  const roda = (fxs: Efeito[]) => { const e = cena({}); for (const f of fxs.filter(f => f.op === 'mana')) M.executar(e, f, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => { throw new Error('não devia perguntar a cor'); }); return e.jogs[0]; };
+  const r = roda(M.carta('Rapturous Moment').fx); igual([r.reserva.U, r.reserva.R], [2, 3], 'Rapturous Moment: UURRR');
+  igual(roda(M.carta('Chandra, Flameshaper').atv[0].fx).reserva.R, 3, 'Flameshaper +2: RRR');
+  igual(roda(M.carta('Chandra, Heart of Fire').atv[2].fx).reserva.R, 6, 'Heart of Fire −9: seis R');
+  const j = roda(M.carta('Jaya Ballard').atv[0].fx); igual([j.reserva.R, j.restrita.map((x: ManaRestrita) => x.m.R)], [0, [3]], 'Jaya +1: RRR só para instantânea/feitiço');
+  const p = roda(M.carta('Colossal Plow').gat[0].fx); igual([p.reserva.W, p.fica.m.W], [3, 3], 'Colossal Plow: WWW que fica no turno');
+  ok(!M.carta('Colossal Plow').falta, 'Colossal Plow sem falta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

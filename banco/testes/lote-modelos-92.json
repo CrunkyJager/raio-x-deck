@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-92",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "\"Add {R}{R}{R}\" e afins (3 ou mais manas) estavam escritos como UMA mana (lista de opções); o lote 90 só tinha pego as de duas. Colossal Plow: a mana fica até o fim do turno",
+ "casos": [
+  {
+   "carta": "Rapturous Moment",
+   "situacao": "resolve",
+   "espera": "{U}{U}{R}{R}{R}: duas azuis e três vermelhas, sem perguntar cor"
+  },
+  {
+   "carta": "Chandra, Flameshaper",
+   "situacao": "+2 (igual Jaya Ballard +1, só para instantânea/feitiço; Chandra Heart of Fire −9 dá seis)",
+   "espera": "{R}{R}{R}: três vermelhas"
+  },
+  {
+   "carta": "Colossal Plow",
+   "situacao": "ataca",
+   "espera": "{W}{W}{W} que não esvazia ao trocar de passo neste turno, e 3 de vida"
+  }
+ ]
+}
