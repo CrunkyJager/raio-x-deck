@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.280.0 — 10/12/2026 · lotes 87–89 do banco de cartas
+- SPIRITSEER (lotes 87–89): 8 equipamentos de Job select (Dragoon's Lance, White Mage's Staff, Ninja's Blades, Paladin's Arms, Thief's Knife, Warrior's Sword, Red Mage's Rapier, Summoner's Grimoire), Stonespeaker Crystal, Door to Nothingness, Gideon Blackblade, Doors of Durin, Season of Gathering, Eclipsed Realms, Reaper's Scythe, Blue Mage's Cane, Vivien Monsters' Advocate, Sewer-veillance Cam, Blackbloom Rogue. Motor: escolher tipo na resolução, tipo de criatura ao entrar com lista, contagem de oponentes no cemitério.
+- Banco de 30 (run 48617237180 × v0.277 48604467004): média +0,31 × +0,21, ninguém cai mais de 3 (Hakbal +2,5 → +7,0). Bateria = base; gabarito 67/76/78.
+
 ## v0.279.0 — 10/12/2026 · Giada, Teysa e aura de mana
 - BONESINGER (T66 parte 2): a tribo fica fora da "peça" guardada nas trocas. Na Giada todo Angel ficava e a Avacyn de 8 não saía (Giada −3,0 → 0,0).
 - WARLOCK: Teysa dobra o pós-vida (dobra gatilho de morte, 603.6c); aristocratas pelo banco; Tithe e redutor que encolhe as suas. Aura de mana no terreno (Fertile Ground, Wild Growth, Utopia Sprawl) é ramp garantido, não condicional.
