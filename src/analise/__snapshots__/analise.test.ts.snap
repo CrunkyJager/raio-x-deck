@@ -245,9 +245,9 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Aang's Journey → Lunar Convocation",
-    "Shrine Steward → Grave Venerations",
+    "Ghostly Prison → Lunar Convocation",
     "Leyline of the Guildpact → Firemind's Research",
+    "Propaganda → Grave Venerations",
   ],
 }
 `;
