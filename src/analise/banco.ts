@@ -397,7 +397,7 @@ function perfilDe(c: CartaB): Perfil {
     for (const s of cc.est || []) est(P, s, base, c);
     for (const s of cc.subst || []) {
       const m: any = s.muda || {};
-      if ((s.ev === 'ficha' || s.ev === 'marcador' || s.ev === 'dano') && (m.mult >= 2 || m.maisQtd)) P.f.add('amplify');
+      if ((s.ev === 'ficha' || s.ev === 'marcador' || s.ev === 'dano') && (m.mult >= 2 || m.maisQtd || (Array.isArray(m.trocaPor) && m.trocaPor.length >= 2))) P.f.add('amplify');   // Academy Manufactor: uma ficha vira três
       if (s.ev === 'ficha') P.f.add('tokens');
       if (s.ev === 'marcador' && m.marcadores && '+1/+1' in m.marcadores) P.f.add('counters');
       if (s.ev === 'entra' && m.marcadores && '+1/+1' in m.marcadores && !(s.quem && (s.quem as any).este)) P.f.add('counters');
