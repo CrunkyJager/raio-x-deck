@@ -1,6 +1,6 @@
 // src/motor/fx/extra.ts — regras das cartas do motor-faltas (lotes 21+) que não cabem nos arquivos no teto de tamanho
 // (testes/tamanho.test.ts). Cada função fica pendurada em M e o arquivo de origem só chama numa linha.
-import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Ref } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Perguntar, type Ref } from '../nucleo';
 import type { AlvoEscolhido } from '../nucleo';
 import { H, jogsDe, objsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
 
@@ -138,7 +138,19 @@ Object.assign(H, {
       M.log(e, e.jogs[ctx.voce].nome, 'suspeita de', os.map(o => o.n).join(', '));
     },
   },
+  // "choose a creature an opponent controls" (Zenos): escolher não mira (115.10a); fica na fonte (o.escolha.obj, some ao mudar de zona: 607.2)
+  escolherObjeto: {
+    campos: ['f'], ok: (f: Efeito) => M.filtroOk(f.f),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar) {
+      const l = M.objetosQue(e, f.f, ctx), F = e.objs[ctx.este]; if (!l.length) return;
+      const ops = l.map((x: Obj) => ({ a: 'objeto', id: x.id }));
+      const o = l.length < 2 || !ask ? l[0] : e.objs[ask(ctx.voce, 'escolha', ops, { o: 'objeto', fonte: F && F.n }).id];
+      if (F && F.zona === 'campo') F.escolha = { ...(F.escolha || {}), obj: { id: o.id, ts: o.ts } };
+      ctx.movidos = [{ id: o.id, ts: o.ts }]; M.log(e, e.jogs[ctx.voce].nome, 'escolhe', o.n);
+    },
+  },
 });
+const escolhidoPor = (F: Obj | undefined, o: Obj) => !!F && !!F.escolha && !!F.escolha.obj && F.escolha.obj.id === o.id && F.escolha.obj.ts === o.ts;
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
@@ -146,6 +158,7 @@ M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.suspeita !== undefined && M.tempNoObj(e, o, 'suspeita') !== !!f.suspeita) return true;   // 701.60 (Nelly Borca)
   if (f.selouEste && !selou(e, e.objs[ctx.este], o)) return true;   // "a creature that saddled it this turn" (702.171c)
   if (f.miradoPeloEvento && !miradoPeloEvento(e, o, ctx)) return true;   // "one of those permanents" (Orvar)
+  if (f.escolhidoPorEste !== undefined && escolhidoPor(e.objs[ctx.este], o) !== !!f.escolhidoPorEste) return true;   // Zenos
   if (f.maiorVm) {
     const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
     if (e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && vm(x) > vm(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); })) return true;
@@ -358,3 +371,28 @@ M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 
 
 // ---- perder vida (119.7): devolve a vida perdida de fato, o "life lost this way" (Gray Merchant, Kokusho, Exsanguinate) ----
 M.perderVidaFx = (e: Estado, js: number[], q: number): number => js.reduce((s, j) => s + (M.vidaFixa(e, j) ? 0 : M.perderVida(e, j, q) || 0), 0);
+
+// ---- tipo fora do campo (Arcane Adaptation, Maskwood Nexus): a estática contínua com afeta zona 'qualquer' muda também a
+// mágica na pilha e a carta fora do campo (sub e metamorfo; 611.3a). Gancho em estado/dados.ts (M.dadoDe); lista por e.ts ----
+let FORA: { e: Estado | null; ts: number; l: [Obj, any][] } = { e: null, ts: -1, l: [] }, dentroFora = false;
+const MUDOU = new WeakMap<Obj, { k: string; d0: any; d: any }>();
+const ehFora = (s: any) => s.modo === 'continuo' && !s.se && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'qualquer' && (s.sub || s.kw);
+M.foraDoCampo = (e: Estado, o: Obj, d: any) => {
+  if (dentroFora || o.hab) return d;
+  if (FORA.e !== e || FORA.ts !== e.ts) {
+    const l: [Obj, any][] = [];
+    for (const id of M.indiceCampo(e).est) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if (ehFora(s)) l.push([F, s]); }
+    FORA = { e, ts: e.ts, l };
+  }
+  if (!FORA.l.length) return d;
+  const k = e.ts + FORA.l.map(([F]) => '|' + (F.escolha && F.escolha.tipo)).join(''), c = MUDOU.get(o); if (c && c.k === k && c.d0 === d) return c.d;
+  let r = d; dentroFora = true;
+  try {
+    for (const [F, s] of FORA.l) {
+      if (!M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id })) continue;
+      const sub = (s.sub || []).map((x: string) => x === 'escolhido' ? F.escolha && F.escolha.tipo : x).filter(Boolean);
+      r = { ...r, ...(sub.length ? { sub: [...new Set([...(r.sub || []), ...sub])] } : {}), ...(s.kw ? { kw: [...(r.kw || []), ...s.kw] } : {}) };
+    }
+  } finally { dentroFora = false; }
+  MUDOU.set(o, { k, d0: d, d: r }); return r;
+};
