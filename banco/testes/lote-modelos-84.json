@@ -1,0 +1,38 @@
+{
+ "bloco": "lote-modelos-84",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "faltas mais jogadas (EDHREC) destravadas pelo tóxico do lote 83 ou por um op pequeno (preparar); a fila do gabarito só tinha estrutura grande",
+ "casos": [
+  {
+   "carta": "White Sun's Twilight",
+   "situacao": "X=2: duas Mites; uma ataca e acerta o oponente",
+   "espera": "as Mites têm tóxico 1: o oponente perde 1 de vida e recebe 1 veneno"
+  },
+  {
+   "carta": "Skrelv's Hive",
+   "situacao": "sua manutenção; depois um oponente com 2 e com 3 venenos",
+   "espera": "perde 1 e cria Mite com tóxico 1; com um oponente em 3+ venenos, suas criaturas com tóxico têm vínculo com a vida (as sem tóxico não)"
+  },
+  {
+   "carta": "Grave Researcher",
+   "situacao": "sua manutenção com 2 e com 3 criaturas no seu cemitério",
+   "espera": "vigia 1; com 3+ fica preparada (cópia de Reanimate no exílio); com 2, não"
+  },
+  {
+   "carta": "Emeritus of Woe",
+   "situacao": "seu passo final depois de 1 e de 2 criaturas morrerem",
+   "espera": "com 2+ mortes no turno fica preparada (cópia de Demonic Tutor); com 1, não"
+  },
+  {
+   "carta": "Hit the Mother Lode",
+   "situacao": "topo: Forest, Grizzly Bears; põe a Ursa na mão",
+   "espera": "descobre a Ursa (valor 2) e cria 8 Tesouros virados"
+  },
+  {
+   "carta": "Dance of the Dead",
+   "situacao": "sua manutenção, criatura encantada virada, com e sem {1}{B} disponível",
+   "espera": "se você pagar {1}{B}, ela desvira; se não pagar ou não puder, fica virada"
+  }
+ ]
+}

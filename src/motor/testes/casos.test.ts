@@ -12021,6 +12021,68 @@ caso('701.57a', "lote 83 (gabarito): Jodah — exila até uma LENDÁRIA não-ter
   ok(g.slice(0, 3).map(id => e.objs[id].n).includes('Queen Marchesa'), 'a Marchesa foi ao fundo');
   ok(!['Queen Marchesa', 'Forest', 'Grizzly Bears'].includes(e.objs[g[g.length - 1]].n), 'o topo é o de antes');
 });
+caso('702.164c', "lote 84: White Sun's Twilight — as Mites têm tóxico 1: dano de combate no jogador dá 1 veneno", () => {
+  const e = combate([]); e.pend = [];
+  const f = M.carta("White Sun's Twilight").fx[2]; ok(M.fxSuportado([f]), 'aceito');
+  M.executar(e, f, { ...ctxDe(e), x: 2 }, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  const mites = e.campo.map(id => e.objs[id]).filter(o => o.n.includes('Mite'));
+  igual(mites.length, 2, 'duas Mites'); ok(mites.every(o => M.temKw(e, o, 'toxico')), 'com tóxico');
+  mites[0].doente = false;
+  ate(e, 'atacar'); atacaCom(e, mites[0]); fecha(e, 'atacar'); ateFimCombate(e);
+  igual([e.jogs[1].vida, e.jogs[1].veneno], [39, 1]);
+});
+caso('702.164c', "lote 84: Skrelv's Hive — Mite com tóxico; Corrupted: com um oponente em 3 venenos, suas criaturas com tóxico ganham vínculo com a vida", () => {
+  const e = cena({ jogs: 3, campo: [[0, "Skrelv's Hive"], [0, 'Grizzly Bears']] }); e.pend = [];
+  const H0 = objN(e, 0, "Skrelv's Hive"), fx = M.carta("Skrelv's Hive").gat[0].fx; ok(M.fxSuportado(fx), 'aceito');
+  for (const f of fx) M.executar(e, f, ctxFonte(0, H0.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  const mite = e.campo.map(id => e.objs[id]).find(o => o.n.includes('Mite'))!, ursa = objN(e, 0, 'Grizzly Bears');
+  ok(mite && M.temKw(e, mite, 'toxico'), 'Mite com tóxico'); igual(e.jogs[0].vida, 39, 'perdeu 1');
+  ok(!M.temKw(e, mite, 'vinculoVida'), 'sem veneno: sem vínculo');
+  e.jogs[2].veneno = 2; e.vCamada = (e.vCamada || 0) + 1; ok(!M.temKw(e, mite, 'vinculoVida'), '2 venenos: ainda não');
+  e.jogs[2].veneno = 3; e.vCamada = (e.vCamada || 0) + 1;
+  ok(M.temKw(e, mite, 'vinculoVida'), '3 venenos num oponente: a Mite tem vínculo'); ok(!M.temKw(e, ursa, 'vinculoVida'), 'a Ursa (sem tóxico) não');
+});
+caso('preparar', "lote 84: Grave Researcher — na manutenção vigia 1; com 3 criaturas no seu cemitério fica preparada (cópia de Reanimate no exílio)", () => {
+  const roda = (n: number) => {
+    const e = cena({ campo: [[0, 'Grave Researcher']] }); e.pend = [];
+    for (let i = 0; i < n; i++) e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+    const G = objN(e, 0, 'Grave Researcher'), fx = M.carta('Grave Researcher').gat[0].fx; ok(M.fxSuportado(fx), 'aceito');
+    for (const f of fx) M.executar(e, f, ctxFonte(0, G.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'topo') || ops[0]));
+    return [!!G.preparada, e.jogs[0].zonas.exilio.some(id => e.objs[id].copiaPrep)];
+  };
+  igual([roda(2), roda(3)], [[false, false], [true, true]], 'só com 3 criaturas no cemitério');
+  ok(M.fxSuportado(M.carta('Grave Researcher').faces[0].fx), 'Reanimate aceito');
+});
+caso('preparar', "lote 84: Emeritus of Woe — no seu passo final, se 2 ou mais criaturas morreram neste turno, fica preparada", () => {
+  const e = cena({ campo: [[0, 'Emeritus of Woe'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const E0 = objN(e, 0, 'Emeritus of Woe'), g = M.carta('Emeritus of Woe').gat[0], cx = ctxFonte(0, E0.id);
+  E0.preparada = false; ok(M.fxSuportado(g.fx), 'aceito');
+  const morre = (n: string) => M.mover(e, objN(e, 1, n).id, 'cemiterio');
+  morre('Grizzly Bears'); ok(!M.condicao(e, g.se, cx), '1 morte: não');
+  morre('Hill Giant'); ok(M.condicao(e, g.se, cx), '2 mortes: sim');
+  for (const f of g.fx) M.executar(e, f, cx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  ok(E0.preparada && e.jogs[0].zonas.exilio.some(id => e.objs[id].copiaPrep), 'preparada com a cópia de Demonic Tutor');
+});
+caso('701.57a', "lote 84: Hit the Mother Lode — descobre uma de valor 2: cria 8 Tesouros virados", () => {
+  const e = cena({}); e.pend = [];
+  for (const n of ['Grizzly Bears', 'Forest']) e.por(0, n, { zona: 'grimorio' });   // topo: Forest, Ursa
+  const fx = M.carta('Hit the Mother Lode').fx; ok(M.fxSuportado(fx), 'aceito');
+  const cx = ctxDe(e);
+  for (const f of fx) M.executar(e, f, cx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'mao') || ops[0]));
+  const tes = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Treasure');
+  igual([tes.length, tes.every(o => o.virada), naZona(e, 0, 'mao').includes('Grizzly Bears')], [8, true, true]);
+});
+caso('118.12', "lote 84: Dance of the Dead — na manutenção você PODE pagar {1}{B} para desvirar a criatura (antes estava ao contrário)", () => {
+  const roda = (paga: boolean, terras: number) => {
+    const campo: any[] = [[0, 'Dance of the Dead'], [0, 'Grizzly Bears']]; for (let i = 0; i < terras; i++) campo.push([0, 'Swamp']);
+    const e = cena({ campo }); e.pend = [];
+    const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, 0, 'Grizzly Bears'); D.anexo = { id: u.id, ts: u.ts }; u.virada = true; e.vCamada = (e.vCamada || 0) + 1;
+    const fx = M.carta('Dance of the Dead').gat[2].fx; ok(M.fxSuportado(fx), 'aceito');
+    for (const f of fx) M.executar(e, f, ctxFonte(0, D.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === (paga ? 'pagar' : 'naoPagar')) || ops[0]));
+    return u.virada;
+  };
+  igual([roda(true, 2), roda(false, 2), roda(true, 0)], [false, true, true], 'paga: desvira; não paga ou sem mana: fica virada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

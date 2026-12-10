@@ -77,7 +77,7 @@ Object.assign(H, {
         if (!f.cascata) { M.embaralhar(e, ex); for (const id of ex) if (e.objs[id].zona === 'exilio') M.mover(e, id, 'grimorio', { topo: false }); }
         else (ctx.cascEx || (ctx.cascEx = new Map())).set(f, ex);
         M.log(e, J.nome, f.cascata ? 'cascata' : 'descobre', n, ach ? '→ ' + ach.n : '(nada)', ex.length ? `(${ex.length} para o fundo)` : '');
-        feitos.set(f, ach ? { id: ach.id, ts: ach.ts } : null);
+        feitos.set(f, ach ? { id: ach.id, ts: ach.ts } : null); ctx.resultado = ach ? M.dadoDe(e, ach).vm || 0 : n;   // vm achado (Hit the Mother Lode)
       }
       const F0 = feitos.get(f), achou = F0 && e.objs[F0.id];
       const fundo = (ids: number[]) => { const r = ids.filter(id => e.objs[id] && e.objs[id].zona === 'exilio'); M.embaralhar(e, r); for (const id of r) M.mover(e, id, 'grimorio', { topo: false }); };

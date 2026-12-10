@@ -32,6 +32,7 @@ import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
 import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
+import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';
 
