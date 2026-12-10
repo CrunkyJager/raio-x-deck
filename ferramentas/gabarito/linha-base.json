@@ -7,7 +7,7 @@
  "principal_no_gab": 75,
  "gab_nos_prev": 77,
  "sem_palpite": 22,
- "falsos": 34,
+ "falsos": 32,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -297,19 +297,15 @@
    ],
    "prev_principal": 4,
    "prev_todos": [
-    4,
-    3
+    4
    ],
    "ativos": [
-    "ataque",
     "grande"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1926,19 +1922,15 @@
    "gab_sec": [],
    "prev_principal": 29,
    "prev_todos": [
-    29,
-    3
+    29
    ],
    "ativos": [
-    "goad",
-    "ataque"
+    "goad"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [
-    3
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
