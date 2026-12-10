@@ -1,6 +1,6 @@
 // src/analise/conceito.ts — T61: a ideia do deck que a pessoa escreve nas Trocas (o texto fica em est.conc; ler/gravar no navegador é da tela). Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise } from './tipos';
-import { lookupName, themesOf, subtypes, isLand } from './cartas';
+import { lookupName, themesOf, subtypes, isLand, tribosDe, ehDaTribo } from './cartas';
 import { est } from './estado';
 
 // ---------- conceito do deck: a ideia que as trocas seguem ----------
@@ -25,7 +25,7 @@ export const concKey = (A: Analise) => 'raiox:conceito:' + A.cmds.map((c: Carta)
 export function concDetected(A: Analise) { const t = est.conc.text || ''; const on = new Set(CONCEITOS.filter(x => x.rx.test(t)).map(x => x.k)); if (A.tribe && new RegExp('\\b' + A.tribe![0].toLowerCase().slice(0, 5), 'i').test(t)) on.add('tribe'); return on; }
 export function concOn(A: Analise) { const on = concDetected(A); for (const [k, v] of Object.entries(est.conc.man || {})) v ? on.add(k) : on.delete(k); if (!A.tribe) on.delete('tribe'); return on; }
 function fitsK(A: Analise, c: Carta, k: string) {
-  if (k === 'tribe') return !!(A.tribe && subtypes(c).includes(A.tribe![0]));
+  if (k === 'tribe') return ehDaTribo(c, tribosDe(A));
   if (k === 'flying') return /Flying/.test(c.o);
   return themesOf(c, new Set([k])).has(k);
 }
