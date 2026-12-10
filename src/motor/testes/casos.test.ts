@@ -9717,6 +9717,19 @@ caso('613.7', 'camada 4: animar (tE) e a estática do próprio objeto em ordem d
   anima(e, g, { tipos: ['Artifact'], sub: ['Golem'], soSub: true });
   igual([M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).sub, pr(e, g)], [true, ['Golem'], [3, 3]]);
 });
+caso('701.19', 'Chandra, Heart of Fire −9: busca no cemitério E no grimório as instantâneas/feitiços VERMELHOS, exila, embaralha, pode conjurá-los neste turno (pagando) e dá {R}x6', () => {
+  const e = cena({ campo: [[0, 'Chandra, Heart of Fire']] });
+  e.por(0, 'Fireball', { zona: 'cemiterio' }); e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); e.por(0, 'Counterspell', { zona: 'grimorio' }); e.por(0, 'Grizzly Bears', { zona: 'grimorio' });
+  const ch = objN(e, 0, 'Chandra, Heart of Fire'), a = M.atvDe(e, ch).find((x: any) => x.lealdade === -9);
+  const vistos: string[] = [];
+  const ask = (j: number, t: string, ops: Opcao[]) => { if (t === 'buscar') { const o = ops.find(x => x.id !== undefined); if (o) vistos.push(e.objs[o.id!].n); return o || ops[0]; } return ops[0]; };
+  const ctx = { voce: 0, este: ch.id, alvos: [], ilegal: {}, lki: { alvos: [] } };   // um ctx só: o "them" do jogar é o que a busca moveu
+  for (const f of a.fx) M.executar(e, f, ctx, ask);
+  igual([naZona(e, 0, 'exilio').sort(), naZona(e, 0, 'grimorio').filter(n => n !== 'Wastes').sort(), e.jogs[0].reserva.R], [['Fireball', 'Lightning Bolt'], ['Counterspell', 'Grizzly Bears'], 6], 'só as vermelhas, das duas zonas');
+  ok(!vistos.includes('Counterspell') && !vistos.includes('Grizzly Bears'), 'azul e criatura nem aparecem: ' + vistos);
+  const pj = (e.permJogar || []).filter((p: any) => p.fim === 'turno');
+  igual([pj.length, pj.every((p: any) => p.soConjurar && !p.gratis)], [2, true], '"you may cast them this turn": conjurar, pagando');
+});
 caso('601.2g', 'plano de mana não vira fonte que não paga nada (reporte C5apEoo2Iic0mEQ4ZXLV: Dark Ritual com Pântano e Plague Myr desvirados → BBB e o Myr fica)', () => {
   const e = cena({ campo: [[0, 'Wastes', { virada: true }], [0, 'Island', { virada: true }], [0, 'Plague Myr'], [0, 'Swamp']], mao: [[0, 'Dark Ritual']] });
   const myr = objN(e, 0, 'Plague Myr');
