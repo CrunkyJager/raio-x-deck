@@ -100,7 +100,7 @@ prova('Gilded Drake', 'sem alvo (ou sem troca): sacrifica o Drake', () => {
   M.avancar(e); conj(e, 'Gilded Drake'); resolveTudo(e);
   igual(naZona(e, 0, 'cemiterio'), ['Gilded Drake']);
 });
-reprovada('Gilded Drake', 'alvo que fica ilegal: a habilidade ainda resolve e o Drake é sacrificado', 'o motor anula a habilidade inteira e o Drake fica (falta mantida no lote 93)', () => {
+prova('Gilded Drake', 'alvo que fica ilegal: a habilidade ainda resolve e o Drake é sacrificado', () => {
   const e = cena({ campo: [...terrenos(2, 0, 'Island'), ...terrenos(1)], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   M.avancar(e); conj(e, 'Gilded Drake');
   for (let g = 0; e.perg && e.perg.tipo !== 'acao' && g < 10; g++) M.responder(e, Math.max(0, alvoN(e, 'Grizzly Bears')(e.perg)));
@@ -130,7 +130,7 @@ prova('Zedruu the Greathearted', '{U}{R}{W}: oponente alvo ganha o controle de p
   M.avancar(e); ativa(e, 'Zedruu the Greathearted'); resolveTudo(e, ou(alvoJ(1), alvoN(e, 'Sol Ring', 0)));
   igual(noCampo(e, 1), ['Sol Ring']);
 });
-reprovada('Zedruu the Greathearted', 'na sua manutenção: ganha X e compra X (X = permanentes seus que oponentes controlam)', 'o gatilho usa qtd "X" sem dizer o que é X: ganha 0 e compra 0', () => {
+prova('Zedruu the Greathearted', 'na sua manutenção: ganha X e compra X (X = permanentes seus que oponentes controlam)', () => {
   const e = cena({ campo: [[0, 'Zedruu the Greathearted'], [0, 'Island'], [0, 'Mountain'], [0, 'Plains'], [0, 'Sol Ring']], mao: [[0, 'Forest']] });
   M.avancar(e); ativa(e, 'Zedruu the Greathearted'); resolveTudo(e, ou(alvoJ(1), alvoN(e, 'Sol Ring', 0)));
   igual(noCampo(e, 1), ['Sol Ring']);
