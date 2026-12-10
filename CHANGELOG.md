@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.284.0 — 10/12/2026 · Bello e Anikthea (T68)
+- BONESINGER (T68): carta que o comandante anima conta como peça e ameaça do plano (Bello: Chimil, Thran Dynamo), sem penalidade de custo. O encantamento que a Anikthea traz do cemitério é peça, e enche-cemitério vem pelo banco (Grisly Salvage, Satyr Wayfinder, Hedron Crab). Wildsear (cascata a encantamento) é motor do Enchantress. Banco de 30 ganhou SO (só alguns decks) e PARES (o efeito de cada troca).
+- Oubliette: a linha cabe no teto do tamanho.test.
+- BANCO30_LINHA
+
 ## v0.283.0 — 10/12/2026 · Mesa com setas e sons, provas lote 2–3, fila de fundo
 - WARLOCK (Mesa ao vivo): a pilha diz em português o que cada item faz; setas da pilha até o alvo, do atacante ao defensor, do bloqueador e ao escolher alvo (da mão/campo/pilha); giro animado ao virar/desvirar; cemitério e exílio piscam ao receber carta; o registro diz "é sacrificado"; sons com botão de mudo; masmorra não trava ao escolher e acende a do tabuleiro.
 - EXARCH (T69, provas 2 e 3): 15 cartas da Ivora (apóstrofo/duas faces), deck de masmorras da Safana e lotes 91–93. Testada em jogo 139/4032 (mesa 123/354).
