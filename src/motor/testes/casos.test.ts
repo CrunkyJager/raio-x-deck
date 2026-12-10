@@ -12277,6 +12277,18 @@ caso('614.1c', "lote 90: terras de esgotamento (Peat Bog e cia.) — entram vira
     igual(M.pacotesDe(c, o, M.atvDe(c, o)[k]).map((p: Mana) => p[cor]), [2], nome + ': {X}{X} são DUAS manas');
   }
 });
+caso('614.1c', "lote 91: Kjeldoran Outpost, Balduvian Trading Post, Soldevi Excavations, Heart of Yavimaya — entram só sacrificando o terreno pedido; senão vão ao cemitério", () => {
+  for (const [nome, basico, desvirada] of [['Kjeldoran Outpost', 'Plains', false], ['Balduvian Trading Post', 'Mountain', true], ['Soldevi Excavations', 'Island', true], ['Heart of Yavimaya', 'Forest', false]] as const) {
+    ok(M.carta(nome).subst.every((sb: Subst) => M.desvioEntraOk(sb)) && !M.carta(nome).gat, nome + ': subst aceita, sem gatilho');
+    for (const [sac, virada, fica] of [[true, false, true], [false, false, false], [true, true, !desvirada]] as const) {
+      const e = cena({ campo: [[0, basico]], mao: [[0, nome]] }); objN(e, 0, basico).virada = virada;
+      const l = e.objs[e.jogs[0].zonas.mao[0]];
+      const ask = (_j: number, t: string, ops: any[]) => t === 'aMenosQue' ? ops.find(o => o.a === (sac ? 'sacrificar' : 'naoPagar')) || ops[0] : ops[0];
+      M.aplicarEntrada(e, M.decidirEntrada(e, l.id, 0, {}, ask));
+      igual([l.zona, naZona(e, 0, 'cemiterio').includes(basico)], fica ? ['campo', true] : ['cemiterio', false], `${nome} sacrifica=${sac} virada=${virada}`);
+    }
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
