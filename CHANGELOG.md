@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.273.0 — 10/12/2026 · "sempre que um oponente descarta" pelo deck; Academy Manufactor
+- Análise: gatilho de descarte do oponente (Waste Not, Megrim) rende pelo que o próprio deck faz descartar (marca nova `opDescarta` no banco, 48 cartas). Antes contava "rende quase sempre" e o Waste Not entrava em Teval, Go-Shintai, Wilhelt e Anikthea.
+- Substituição que troca uma ficha por várias (Academy Manufactor) conta como amplificar; no Frodo ele deixa de sair.
+- Banco de 30 (run 48560677655 × v0.272 48555674295): média +0,40 × +0,21; Teysa −2,0→+2,5; ninguém cai. Bateria igual à base, gabarito 67/75/77.
+
 ## v0.272.0 — 10/12/2026 · "jogador-alvo compra" conta como seu; lote 80
 - Análise: "jogador-alvo compra/cria/ganha vida" conta como do jogador (19 cartas: Sign in Blood, Stroke of Genius, Deep Analysis, Prismari Command…). Sacrificar/descartar com alvo jogador continua do oponente.
 - SPIRITSEER (lote 80): Return the Favor, Virtue of Knowledge, Kozilek's Command, Mudflat Village, Manamorphose, Lair of the Hydra, Dance of the Manse. O Kozilek's Command sai das trocas de Zada/Rin (a nota dele vinha da regex de reserva).
