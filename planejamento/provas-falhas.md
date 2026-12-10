@@ -19,3 +19,5 @@ Contagem: `node ferramentas/testada.mjs`.
 | Rancor | ao ir do campo ao cemitério volta à mão | a criatura morre e o Rancor não volta à mão | stangg.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Withercrown | encantada tem poder base 0 | Hill Giant encantado segue com poder 3 (ptDefinido pBase em "equipada" não vale para Aura) | mesa-resto.test.ts (reprovada) | com o WRAITHSEER (10/12) |
 | Null Elemental Blast | modo: destrói permanente multicolorido alvo | sem mágica na pilha nada acontece: a Voja (RGW) fica; não pergunta modo nem alvo | mesa-resto.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Skirk Prospector | sacrifica um Goblin: {R} | igual às fontes com custo: não entra no pagamento (Bolt não aparece com ela + um Goblin) | krenko.test.ts (reprovada) | com o WRAITHSEER (10/12) |
+| Battle Hymn, Brightstone Ritual | adiciona {R} por criatura sua / por Goblin no campo | mágica de mana com qtd conta "quantos" dá 0 (reserva vazia com 3 Goblins); Dark Ritual (qtd fixa) funciona | krenko.test.ts (reprovada) | com o WRAITHSEER (10/12) |

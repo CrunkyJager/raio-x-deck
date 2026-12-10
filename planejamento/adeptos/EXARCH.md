@@ -14,7 +14,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   mana com custo não aparece como opção: testar por podeConjurar() ou M.fontesDeMana().
 - T70 (fila por popularidade) aprovada.
 - Reprovadas: ver planejamento/provas-falhas.md.
+- Lote 94 (paradigma) aprovado; lote 5 = mesa-resto.test.ts (Mesa 311/354). 15 reprovadas abertas com o WRAITHSEER.
 ## Próximo
-1. Lote 94 do SPIRITSEER (motor-faltas-94 @ ed8a3391: paradigma) e as 13 reprovadas quando o WRAITHSEER devolver.
-2. Resto das masmorras (Ashiok, Knowledge Exploitation, Replicating Ring, Skull Raid, Withercrown, Alora, Candlekeep Sage, Dungeon Delver…).
-3. Mesa: masmorras.txt (Safana + Dungeon Delver), Voja, Wilhelt, Stangg, Ultra Magnus; depois exemplos e banco30 por frequência.
+1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
+2. Exemplos (Krenko, Lathril, Edgar): `node ferramentas/testada.mjs --faltam exemplos`; depois banco30 por frequência.
