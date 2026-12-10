@@ -47,9 +47,9 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Harvest Season → Abundant Countryside",
+    "Harvest Season → Deathrite Shaman",
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Lazotep Quarry",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
   ],
 }
 `;
@@ -193,7 +193,7 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
     "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Sacred Foundry",
+    "Taunt from the Rampart → Gran-Gran",
   ],
 }
 `;
@@ -263,9 +263,9 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → Exotic Orchard",
+    "Wave Goodbye → Urza's Incubator",
     "Swiftfoot Boots → Sword of Fire and Ice",
-    "Aetherize → Herald's Horn",
+    "Aetherize → Exotic Orchard",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Panharmonicon → Vivi Ornitier",
-    "Displace → City of Brass",
+    "Displace → Jori En, Ruin Diver",
   ],
 }
 `;
@@ -372,7 +372,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "total": 100,
   "trocas": [
     "Ashaya, Soul of the Wild → Exemplar of Light",
-    "Risen Reef → Clifftop Retreat",
+    "Risen Reef → Broken Bond",
     "Kodama of the East Tree → Dragonback Assault",
   ],
 }
@@ -444,7 +444,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → The Sackville-Bagginses",
+    "Reanimate → Forbidden Orchard",
     "Reassembling Skeleton → Grave Venerations",
   ],
 }
@@ -569,7 +569,7 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Voldaren Estate",
+    "Toxic Deluge → Forbidden Orchard",
     "Empty the Laboratory → Priest of Forgotten Gods",
     "Reanimate → Braids, Arisen Nightmare",
   ],
