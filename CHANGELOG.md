@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.277.0 — 10/12/2026 · lotes 83–86 do banco de cartas
+- SPIRITSEER (lotes 83–86): Eriette, Killian, Zaxara, Ixhel, Kynaios and Tiro, Atraxa, Nicol Bolas, Ojer Axonil, Hylda, Jodah, White Sun's Twilight, Skrelv's Hive, Grave Researcher, Emeritus of Woe, Hit the Mother Lode, Dance of the Dead, Secret Tunnel, Savage Beating, Maelstrom Pulse, Sultai Charm, Desecrate Reality, Samurai's Katana, Oakhollow Village, Elspeth Resplendent, Jace Memory Adept, Karoo. Motor: encantada "você", não pode atacar, tóxico, descobrir, preparar, corrupted, filtro por nome do alvo, conjurar só no combate.
+- Banco de 30 (run 48604467004 × main 48604476568): média +0,21 × +0,31 (dentro do limite), ninguém cai mais de 3. Bateria = base; gabarito 67/76/78.
+
 ## v0.276.0 — 10/12/2026 · T66: plano Punir mão (Nekusar, Xyris)
 - BONESINGER (T66): o plano Punir mão pesa pelo banco (quem compra/descarta para todos) e a peça do plano só sai por outra com o mesmo peso de plano. Nekusar −8,5 → −4,0, Xyris −4,5 → −4,0, Voja +7 → +8; Giada +0,5 → −2,5 (no limite: a Avacyn fica e sai Authority of the Consuls, pendente).
 - Banco de 30 (run 48585028279 × main 48575755255): média +0,45 × +0,40, mediana +1,0. Gabarito 67/75/77.
