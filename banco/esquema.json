@@ -1049,6 +1049,10 @@
      },
      "additionalProperties": false,
      "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)"
+    },
+    "seMagica": {
+     "$ref": "#/$defs/filtro",
+     "description": "magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro (\"target instant spell, sorcery spell, activated ability, or triggered ability\": Return the Favor)"
     }
    }
   },
@@ -2769,6 +2773,11 @@
     "se": {
      "$ref": "#/$defs/cond",
      "description": "\"Activate only if …\""
+    },
+    "xMin": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "custo com {X}: o menor X anunciado (\"X can't be 0\" = 1: Lair of the Hydra)"
     },
     "reduz": {
      "$ref": "#/$defs/qtd",

@@ -577,6 +577,10 @@ export interface RxAlvo {
     voce?: boolean;
     f?: RxFiltro;
   };
+  /**
+   * magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro ("target instant spell, sorcery spell, activated ability, or triggered ability": Return the Favor)
+   */
+  seMagica?: RxFiltro;
 }
 
 /**
@@ -1677,6 +1681,10 @@ export interface RxAtv {
    * "Activate only if …"
    */
   se?: RxCond;
+  /**
+   * custo com {X}: o menor X anunciado ("X can't be 0" = 1: Lair of the Hydra)
+   */
+  xMin?: number;
   /**
    * "This ability costs {1} less to activate for each …": tira N do genérico desta habilidade (CR 601.2f/602.2b; Voldaren Estate, Otawara)
    */

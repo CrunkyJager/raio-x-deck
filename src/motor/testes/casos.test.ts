@@ -11764,6 +11764,57 @@ caso('702.73a', "Maskwood Nexus — as cartas de criatura suas fora do campo tê
   const gb = e.por(0, 'Grizzly Bears', { zona: 'mao' }), hg = e.por(1, 'Hill Giant', { zona: 'mao' });
   igual([M.tiposCriatura(e, gb), M.tiposCriatura(e, hg)], ['todos', ['Giant']], 'o urso na mão é de todo tipo; o gigante do oponente não');
 });
+caso('115.1', "lote 80: Return the Favor — o 1º modo mira instantânea/feitiço ou habilidade; mágica de criatura não", () => {
+  const e = cena({ campo: [[1, 'Llanowar Elves']], mao: [[1, 'Lightning Bolt'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const bo = e.por(1, 'Lightning Bolt', { zona: 'mao' }), gb = e.por(1, 'Grizzly Bears', { zona: 'mao' });
+  for (const o of [bo, gb]) { M.mover(e, o.id, 'pilha'); e.objs[o.id].ctrl = 1; }
+  const h = { id: e.prox++, n: 'teste', dono: 1, ctrl: 1, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[0], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj;
+  e.objs[h.id] = h; e.pilha.push(h.id);
+  const C = M.carta('Return the Favor'); ok(C.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'alvos aceitos');
+  igual(M.alvosPossiveis(e, C.alvos[0], { voce: 0 }).map(x => e.objs[x.o!].n).sort(), ['Lightning Bolt', 'teste'], 'o Bolt e a habilidade; o urso não');
+});
+caso('707.10', "lote 80: Virtue of Knowledge (Vantress Visions) — copia só habilidade sua", () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']] }); e.pend = [];
+  const hab = (j: number) => { const h = { id: e.prox++, n: 'hab' + j, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, hab: { fonte: e.campo[j], fonteTs: 0, k: 0, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], alvos: [] }, marc: {} } as Partial<Obj> as Obj; e.objs[h.id] = h; e.pilha.push(h.id); };
+  hab(0); hab(1);
+  const a = M.carta('Virtue of Knowledge').faces[0].alvos[0]; ok(M.alvoSuportado(a), 'alvo aceito');
+  igual(M.alvosPossiveis(e, a, { voce: 0 }).map(x => e.objs[x.o!].n), ['hab0'], 'só a sua');
+});
+caso('700.2', "lote 80: Kozilek's Command — os dois primeiros modos miram um jogador (fichas para o oponente; vidência e compra para quem foi mirado)", () => {
+  const e = cena({ campo: [[0, 'Wastes']] }); e.pend = [];
+  const C = M.carta("Kozilek's Command"), m = C.fx[0].modos; ok(C.alvos.every((a: Alvo) => M.alvoSuportado(a)), 'alvos aceitos');
+  const ctx: any = { voce: 0, este: undefined, x: 2, alvos: [[{ jog: 1 }], [{ jog: 1 }], [], []], ilegal: {}, lki: { alvos: [] } };
+  const m1 = e.jogs[1].zonas.mao.length, m0 = e.jogs[0].zonas.mao.length;
+  for (const f of [...m[0], ...m[1]]) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+  igual([e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 1).length, e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length], [2, 0], 'o oponente cria 2 Spawns');
+  igual([e.jogs[1].zonas.mao.length, e.jogs[0].zonas.mao.length], [m1 + 1, m0], 'o oponente mirado compra');
+});
+caso('205.3m', "lote 80: Mudflat Village — devolve carta Bat, Lizard, Rat ou Squirrel do seu cemitério; urso não", () => {
+  const e = cena({ campo: [[0, 'Mudflat Village']], mao: [[0, 'Burglar Rat'], [0, 'Mirkwood Bats'], [0, 'Grizzly Bears'], [1, 'Burglar Rat']] }); e.pend = [];
+  for (const j of [0, 1]) for (const id of [...e.jogs[j].zonas.mao]) M.mover(e, id, 'cemiterio');
+  const mv = objN(e, 0, 'Mudflat Village'), a = M.atvDe(e, mv)[2].alvos[0]; ok(M.alvoSuportado(a), 'alvo aceito');
+  igual(M.alvosPossiveis(e, a, { voce: 0, este: mv.id }).map(x => e.objs[x.o!].n).sort(), ['Burglar Rat', 'Mirkwood Bats'], 'o rato e os morcegos seus');
+});
+caso('106.1a', "lote 80: Manamorphose — as duas manas podem ser de cores diferentes", () => {
+  const e = cena({}); e.pend = [];
+  const C = M.carta('Manamorphose'), cores = ['U', 'B'];
+  M.executar(e, C.fx[0], ctxDe(e), comEtapa((j: number, t: string, ops: Opcao[]) => { const c = cores.shift(); return ops.find(o => o.v === c)!; }));
+  igual([e.jogs[0].reserva.U, e.jogs[0].reserva.B], [1, 1], 'uma azul e uma preta');
+});
+caso('303.4', "lote 80: Dance of the Manse — volta artefato e encantamento, mas não Aura", () => {
+  const e = cena({ mao: [[0, 'Sol Ring'], [0, 'Propaganda'], [0, 'Rancor']] }); e.pend = [];
+  for (const id of [...e.jogs[0].zonas.mao]) M.mover(e, id, 'cemiterio');
+  const a = M.carta('Dance of the Manse').alvos[0]; ok(M.alvoSuportado(a), 'alvo aceito');
+  igual(M.alvosPossiveis(e, a, { voce: 0, x: 3 }).map(x => e.objs[x.o!].n).sort(), ['Propaganda', 'Sol Ring'], 'o Sol Ring e a Propaganda; o Rancor não');
+});
+caso('107.3', "lote 80: Lair of the Hydra — X não pode ser 0: com 1 mana não ativa; com mais, o X começa em 1", () => {
+  const e = cena({ campo: [[0, 'Lair of the Hydra'], [0, 'Forest'], [0, 'Forest']] }); e.pend = [];
+  const lh = objN(e, 0, 'Lair of the Hydra');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === lh.id && o.k === 1);
+  igual(e.perg.tipo, 'x'); igual(e.perg.ops.map((o: Opcao) => o.v).sort(), [1, 2], 'X de 1 a 2');
+  const f = cena({ campo: [[0, 'Lair of the Hydra']] }); f.pend = [];
+  M.avancar(f); ok(!f.perg.ops.some((o: Opcao) => o.a === 'ativar' && o.k === 1) || (respE(f, o => o.a === 'ativar' && o.k === 1), !(f.perg && f.perg.tipo === 'x')), 'sem mana para X=1: não anuncia X');
+});
 caso('608.2h', "LKI da sacrificada guarda a ficha: Nasty End sacrificando uma ficha Myr lê o dado da ficha (não procura 'Myr Token' na base)", () => {
   const e = cena({ campo: [[0, 'Myr Battlesphere']] }); e.pend = [];
   M.criarFicha(e, 0, { pt: [1, 1], cores: '', tipos: ['Artifact', 'Creature'], sub: ['Myr'] });

@@ -28,7 +28,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   }
   const o = e.objs[esc.o!];
   if (!o || o.ts !== esc.ts || (o.zona === 'pilha' && o.id === ctx.este)) return false;   // mudou de zona; 115.5: não mira a si mesma
-  if (f === 'magica') return ehMagica(o);
+  if (f === 'magica') return ehMagica(o); if (a.seMagica && !o.hab && !M.bate(e, o, { ...a.seMagica, zona: 'pilha' }, ctx)) return false;   // Return the Favor
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
   if (f === 'magicaOuHab') return o.zona === 'pilha' && (!a.umAlvo || M.umAlvoSo(o)) && M.miraOk(e, o, a, ctx);   // umAlvo (Bolt Bend), mira (fx/extra.ts)
   if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
