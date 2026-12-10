@@ -634,6 +634,10 @@ export interface RxCustoAtv {
   virarOutros?: {
     f?: RxFiltro;
     qtd?: number;
+    /**
+     * "Tap N untapped X you control" sem "other": a própria permanente pode ser uma das viradas
+     */
+    comEste?: true;
   };
   sacrificar?:
     | 'este'
@@ -832,7 +836,11 @@ export interface RxFx {
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'preparar';
+  /**
+   * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
+   */
   talvez?: boolean;
+  decide?: 'voce';
   quem?: RxJogador;
   em?: RxObjeto;
   qtd?: RxQtd;

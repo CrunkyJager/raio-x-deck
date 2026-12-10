@@ -2,11 +2,13 @@
 import './estado';
 import './contagem';
 import './mana';
+import './mana-plano';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';
 import './pilha/unir';   // emendar (702.47)
 import './efeitos';
+import './talvez';
 import './substdano';
 import './substeventos';
 import './entrada';

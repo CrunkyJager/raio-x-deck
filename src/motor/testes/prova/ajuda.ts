@@ -37,12 +37,14 @@ export const igual = (a: unknown, b: unknown, msg?: string) => { if (JSON.string
 export const opsDe = (e: EstadoTeste, a: string): Opcao[] => e.perg ? e.perg.ops.filter(o => o.a === a) : [];
 /** responde e para quando a etapa muda */
 export const respE = (e: EstadoTeste, pred: Pred) => {
+  if (!e.perg && !e.fim) M.avancar(e);
   ok(e.perg, 'sem pergunta');
   const k = e.perg.ops.findIndex(pred); ok(k >= 0, 'opção não existe: ' + e.perg.tipo + ' ' + JSON.stringify(e.perg.ops).slice(0, 300));
   const { passo, n } = e.turno; M.responder(e, k, (x: Estado) => x.turno.passo !== passo || x.turno.n !== n);
 };
 export const conj = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === nome);
 export const ativa = (e: EstadoTeste, nome: string, k = 0) => {
+  if (!e.perg && !e.fim) M.avancar(e);
   const ops = e.perg.ops.map((o, i) => [o, i] as const).filter(([o]) => o.a === 'ativar' && e.objs[o.id].n === nome);
   ok(ops.length > k, `ativar ${nome} não oferecido: ` + JSON.stringify(e.perg.ops).slice(0, 300));
   const { passo, n } = e.turno; M.responder(e, ops[k][1], (x: Estado) => x.turno.passo !== passo || x.turno.n !== n);
@@ -89,5 +91,7 @@ export const resolveTudo = (e: EstadoTeste, f = (_p: Pergunta) => -1) => {
 export const tipos = (e: EstadoTeste) => e.perg ? e.perg.tipo + ':' + JSON.stringify(e.perg.ops).slice(0, 200) : 'sem pergunta';
 export const mana = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'mana' && e.objs[o.id].n === nome);
 export const terrenos = (n: number, j = 0, t = 'Mountain') => Array(n).fill(0).map(() => [j, t]);
+/** a mágica `n` aparece para conjurar (o motor acha como pagar com o que está no campo) */
+export const podeConjurar = (e: EstadoTeste, n: string) => { if (!e.perg && !e.fim) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); };
 /** passa a prioridade até chegar no passo (para nele) */
 export const passarAte = (e: EstadoTeste, passo: string) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = (x: Estado) => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };

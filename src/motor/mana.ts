@@ -4,7 +4,8 @@ import { M, type Ativada, type Ctx, type Custo, type Estado, type Estatica, type
   type FonteMana, type ManaRestrita, type ManaMarcada, type Reducoes, type PassoMana, type PlanoMana } from './nucleo';
 import { pagarSimbolos } from './pagar-simbolos';
 
-const CORES: string[] = M.CORES, TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
+const CORES: string[] = M.CORES;
+export const TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
 
 // ---- o que uma habilidade de mana produz: lista de "pacotes" (cada pacote = uma escolha completa) ----
 // prod: lista = escolher 1 (Temple: B ou G) · 'qualquer' · 'comandante' (identidade, CR 903.4f: sem cor → nada)
@@ -90,7 +91,7 @@ M.gatsMana = gatsMana;
 M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   let pac = [M.zeroMana()];
   for (const f of atv.fx || []) {
-    if (f.op !== 'mana') return null;              // habilidade de mana com efeito extra: T17/T19
+    if (f.op !== 'mana') { if (M.ehExtraMana(f)) continue; return null; }   // efeito extra: só a dor (dano em você) é lida aqui
     if (f.so) {                                    // mana restrita (CR 106.6): só no plano de quem paga 'para', e se bater
       const fs = M.filtroSo(o, f.so);              // comSo: a ativação com escolha guarda a restrita à parte
       if (!fs) return null;
@@ -151,7 +152,7 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
 
 // habilidades de mana disponíveis de um jogador: [{id, k, pacotes}]
 // a habilidade de mana tem parte restrita (f.so)? só ela muda com o 'para' (pacotesDe); o resto é igual para toda mágica
-const temSo = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.so);
+export const temSo = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.so);
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id + (para.hab ? 'h' : '') : '');
   if (mk && M.memo[mk]) return M.memo[mk];
@@ -197,6 +198,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   pagarCustoAtv(e, o, a.custo);
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
+  M.extraMana(e, a, j, id);   // a dor (605.3b)
   if (a.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) if (quem !== j && !e.jogs[quem].saiu) {   // gatilho de mana de outro jogador (Fertile Ground do oponente no seu terreno)
     if (f.prod === 'doTerreno') continue;   // só para quem virou (Mirari's Wake é "you tap")
     const c = (M.coresDeProd(e, F, f.prod) || [])[0]; if (c) { e.jogs[quem].reserva[c] += f.qtd ?? 1; M.log(e, e.jogs[quem].nome, 'mana de', F.n, (f.qtd ?? 1) + c); }
@@ -262,12 +264,12 @@ M.acertarRestrita = (e: Estado, j: number, para: Obj | null, resto: Mana) => {
   J.reserva = R;
 };
 
-const soma = (p: Mana) => TIPOS.reduce((s, c) => s + p[c], 0);
+export const soma = (p: Mana) => TIPOS.reduce((s, c) => s + p[c], 0);
 const fmt = (p: Mana) => TIPOS.filter(c => p[c]).map(c => c.repeat(p[c])).join('') || '—'; M.somaMana = soma; M.fmtMana = fmt;
 
 // ---- custo de mana → símbolos (CR 107.4) ----
 // retorna {cor:[...], hib:[[a,b]...], fir:[cor...], dois:[cor...], g:n}
-const simbolos = (custo: Custo, x = 0) => {
+export const simbolos = (custo: Custo, x = 0) => {
   const s = { cor: [] as any[], hib: [] as any[], fir: [] as any[], dois: [] as any[], g: (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)), neve: 0 };   // redX: redução que sobrou para o X (601.2f)
   for (const p of custo.p || []) {
     if (/^[WUBRGC]$/.test(p)) s.cor.push(p);
@@ -383,63 +385,3 @@ function reduz(c: Custo, r: Reducoes) {
   if (r.p.length && c.p && c.p.length) { const p = c.p.slice(); for (const x of r.p) { const i = p.indexOf(x); if (i >= 0) p.splice(i, 1); } c.p = p; }
   return c;
 }
-
-// ---- plano: quais fontes ativar para pagar um custo (a IA e a conjuração da T15 usam) ----
-// Busca em profundidade: fontes menos flexíveis primeiro (Floresta antes de Command Tower), poda por quantidade.
-// Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
-M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
-  const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
-  const direto = M.pagarDaReserva(R, custo, { x, vidaDisp });
-  if (direto) return { passos: [] as PassoMana[], ...direto };
-  const s = simbolos(custo, x);
-  // unidades de mana que faltam no mínimo (phyrexiano pode sair em vida; 2/cor conta 1 se vier na cor)
-  const precisa = Math.max(0, s.g + s.cor.length + s.hib.length + s.dois.length + s.fir.length - Math.floor(vidaDisp / 2));
-  const fontes = M.fontesDeMana(e, j, { soVirar: true, para }).filter(f => !excluir || !excluir.includes(f.id))
-    .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length }))
-    .sort((a, b) => a.sac - b.sac || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
-  const sufixo: any[] = []; let acc = 0;
-  for (let i = fontes.length - 1; i >= 0; i--) { acc += fontes[i].max; sufixo[i] = acc; }
-  let nos = 0;
-  const passos: PassoMana[] = [], r = { ...R }, usados = new Set<any>();
-  // a busca prova "virar a fonte" antes de "pular": achado o plano, tira a fonte que não faz falta (reporte
-  // C5apEoo2Iic0mEQ4ZXLV: {B} com Plague Myr e Pântano virava os dois, e o {C} do Myr sobrava na reserva)
-  const enxugar = (p: any): PlanoMana => {
-    const ps = passos.slice(), rr = { ...r };
-    for (let i = ps.length - 1; i >= 0; i--) {
-      const f = fontes.find(x => x.id === ps[i].id && x.k === ps[i].k)!, pac = f.pacotes[ps[i].escolha];
-      for (const c of TIPOS) rr[c] -= pac[c];
-      const sem = M.pagarDaReserva(rr, custo, { x, vidaDisp });
-      if (sem) { ps.splice(i, 1); p = sem; } else for (const c of TIPOS) rr[c] += pac[c];
-    }
-    return { passos: ps, ...p };
-  };
-  const dfs = (i: number, tem: number): PlanoMana | null => {
-    if (++nos > limite) return null;
-    if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return enxugar(p); }
-    if (i >= fontes.length || tem + sufixo[i] < precisa) return null;
-    const f = fontes[i];
-    if (usados.has(f.id)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
-    usados.add(f.id);
-    for (let k = 0; k < f.pacotes.length; k++) {
-      const p = f.pacotes[k];
-      for (const c of TIPOS) r[c] += p[c];
-      passos.push({ id: f.id, k: f.k, escolha: k, para });
-      const v = dfs(i + 1, tem + soma(p)); if (v) return v;
-      passos.pop();
-      for (const c of TIPOS) r[c] -= p[c];
-    }
-    usados.delete(f.id);
-    return dfs(i + 1, tem);
-  };
-  return dfs(0, soma(R));
-};
-
-// executa o plano e paga (a conjuração em si é T15; aqui deixa o custo pago e a reserva com o resto)
-M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
-  const pl = M.planoMana(e, j, custo, opc);
-  if (!pl) return false;
-  for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
-  const C0 = { ...e.jogs[j].reserva }, pg = M.pagarDaReserva(e.jogs[j].reserva, custo, opc);
-  e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
-  return true;
-};
