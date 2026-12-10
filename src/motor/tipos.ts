@@ -168,6 +168,8 @@ export interface Motor {
   podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
   esperaHumano(e: Estado, j: number): boolean;
+  temJogada(ops: any[]): boolean;
+  opsEspera(e: Estado, j: number, ops: any[]): any[];
   alvosPossiveis(e: Estado, a: Alvo, ctx: Ctx): AlvoEscolhido[];
   podeConjurar(e: Estado, j: number, o: Obj, face?: any, opts?: any): any;
   // efeitos.ts
