@@ -533,10 +533,13 @@ function terrenoNaTrocaFraca(m: Montagem) {
   const quantas = Math.min(3, Math.ceil(faixa.lo - m.conta.lands));
   const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
   const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
+  // a carta que entra e é do tema do comandante fica, mesmo numa troca de Ramp (Go-Shintai: Trace of Abundance e Fable
+  // são encantamentos num deck de encantamentos; o terreno no lugar deles derrubou o deck de +4,0 para +2,0)
+  const cmdTh = analise.cmdThemes, doTema = (c: Carta) => [...themesOf(c, cmdTh)].some(t => cmdTh.has(t));
   for (let n = 0; n < quantas; n++) {
     const fraca = m.trocas
       .map((t, i) => ({ t, i, entra: C(t.inn) as Carta, sai: C(t.out) as Carta }))
-      .filter(x => x.t.ganho != null && x.entra && x.sai && !isLand(x.entra) && !isLand(x.sai) && !OBJETIVOS_QUE_FICAM.has(x.t.goal)
+      .filter(x => x.t.ganho != null && x.entra && x.sai && !isLand(x.entra) && !isLand(x.sai) && !OBJETIVOS_QUE_FICAM.has(x.t.goal) && !doTema(x.entra)
         && m.funcoesReais(x.entra).every(k => m.conta[k] - 1 >= m.faixaDe(k)!.lo))
       .sort((a, b) => (a.t.ganho as number) - (b.t.ganho as number))[0];
     if (!fraca) break;
