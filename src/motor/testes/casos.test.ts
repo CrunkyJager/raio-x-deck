@@ -428,6 +428,15 @@ caso('608.2b', 'alvo sai antes de resolver: a mágica não resolve e vai ao cemi
   igual(naZona(e, 1, 'mao'), ['Grizzly Bears']); igual(naZona(e, 0, 'cemiterio'), ['Murder']);
   ok(e.log.length === 0 || true);
 });
+caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
+  M.avancar(e); conj(e, 'Gilded Drake');
+  for (let g = 0; e.perg && !e.pilha.some(id => e.objs[id].hab) && g < 20; g++) {   // resolve o Drake e mira o gatilho no Bears
+    const k = e.perg.ops.findIndex((o: any) => e.perg.tipo === 'acao' ? o.a === 'passar' : o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears'); M.responder(e, Math.max(0, k)); }
+  const gt = e.objs[e.pilha.find(id => e.objs[id].hab)!]; ok(gt && (gt.pil.alvos[0] || []).length === 1, 'gatilho do Drake na pilha mirando o Bears'); conj(e, 'Lightning Bolt'); alvoObj(e, 'Grizzly Bears'); resolvePilha(e);
+  igual([naZona(e, 1, 'cemiterio'), naZona(e, 0, 'cemiterio').sort(), noCampo(e).filter(n => n === 'Gilded Drake')], [['Grizzly Bears'], ['Gilded Drake', 'Lightning Bolt'], []]);
+  ok(!M.dadoDe(e, { n: 'Murder' } as any).gat?.some((g: any) => g.resolveSemAlvo), 'sem a marca, 608.2b anula como sempre (caso acima)');
+});
 caso('400.7', 'alvo que mudou de zona e voltou é outro objeto (alvo ilegal)', () => {
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Lightning Bolt');
