@@ -12158,6 +12158,105 @@ caso('603.6a', "lote 86: Karoo — sem Planície desvirada para devolver, é sac
     igual([e.campo.includes(k.id), e.campo.includes(pl.id)], [fica, !desvirada], desvirada ? 'devolve a Planície e fica' : 'Planície virada: sacrifica o Karoo');
   }
 });
+caso('205.3d', "lote 87: Equipamentos de Job select — a equipada também é Cavaleiro/Clériga/Ninja/Ladina/Guerreira/Mago/Xamã", () => {
+  for (const [eq, sub] of [["Dragoon's Lance", 'Knight'], ["White Mage's Staff", 'Cleric'], ["Ninja's Blades", 'Ninja'], ["Paladin's Arms", 'Knight'],
+    ["Thief's Knife", 'Rogue'], ["Warrior's Sword", 'Warrior'], ["Red Mage's Rapier", 'Wizard'], ["Summoner's Grimoire", 'Shaman']] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); const o = objN(e, 0, 'Grizzly Bears');
+    igual(M.dadoDe(e, o).sub, ['Bear'], eq + ': sem equipar');
+    comAura(e, eq, o);
+    igual(M.dadoDe(e, o).sub, ['Bear', sub], eq);
+  }
+});
+caso('115.10', "lote 87: Stonespeaker Crystal — exila o cemitério de qualquer número de jogadores alvo", () => {
+  const e = cena({ campo: [[0, 'Stonespeaker Crystal']] }); e.pend = [];
+  for (const j of [0, 1]) e.por(j, 'Grizzly Bears', { zona: 'cemiterio' });
+  const h = M.carta('Stonespeaker Crystal').atv[1]; ok(M.fxSuportado(h.fx) && M.alvoSuportado(h.alvos[0]), 'aceito');
+  igual([h.alvos[0].min, h.alvos[0].max], [0, 'qualquer']);
+  const c0 = e.jogs[0].zonas.cemiterio.length, c1 = e.jogs[1].zonas.cemiterio.length; ok(c0 > 0 && c1 > 0, 'cemitérios com cartas');
+  M.executar(e, h.fx[0], { ...ctxDe(e), alvos: [[{ jog: 0 }, { jog: 1 }]] }, null);
+  igual([e.jogs[0].zonas.cemiterio.length, e.jogs[1].zonas.cemiterio.length], [0, 0], 'os dois cemitérios exilados');
+});
+caso('104.3a', "lote 87: Door to Nothingness — o jogador alvo perde o jogo", () => {
+  const e = cena({ campo: [[0, 'Door to Nothingness']] }); e.pend = [];
+  const h = M.carta('Door to Nothingness').atv[0]; ok(M.fxSuportado(h.fx), 'aceito');
+  M.executar(e, h.fx[0], { ...ctxDe(e), alvos: [[{ jog: 1 }]] }, null); M.abe(e);
+  igual([!!e.jogs[0].saiu, !!e.jogs[1].saiu], [false, true]);
+});
+caso('700.2', "lote 87: Gideon Blackblade +1 — vigilância, vínculo com a vida ou indestrutível à escolha", () => {
+  const d = M.carta('Gideon Blackblade'), h = d.atv[0]; ok(M.fxSuportado(h.fx), 'aceito');
+  for (const [m, kw] of [[0, 'vigilancia'], [1, 'vinculoVida'], [2, 'indestrutivel']] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.pend = []; const o = objN(e, 0, 'Grizzly Bears');
+    for (const f of M.fxEfetivo(d, h.fx, [m])) M.executar(e, f, { ...ctxDe(e), alvos: [[{ o: o.id, ts: o.ts }]] }, null);
+    igual(['vigilancia', 'vinculoVida', 'indestrutivel'].map(k => M.temKw(e, o, k)), [m === 0, m === 1, m === 2], kw);
+  }
+});
+caso('611.2c', "lote 87: Doors of Durin — a criatura posta ganha atropelar com um Dwarf seu e resistência a magia com um Elf seu", () => {
+  for (const [extra, atr, anti] of [[[] as string[], false, false], [['Axgard Braggart'], true, false], [['Llanowar Elves'], false, true], [['Axgard Braggart', 'Llanowar Elves'], true, true]] as const) {
+    const e = cena({ campo: [[0, 'Doors of Durin'], ...extra.map(n => [0, n] as [number, string])] }); e.pend = [];
+    const gi = e.por(0, 'Hill Giant', { zona: 'grimorio' }); const g = e.jogs[0].zonas.grimorio; g.splice(g.indexOf(gi.id), 1); g.push(gi.id);
+    const D = objN(e, 0, 'Doors of Durin'), fx = M.carta('Doors of Durin').gat[0].fx; ok(M.fxSuportado(fx), 'aceito');
+    const cx = ctxFonte(0, D.id);
+    for (const f of fx.slice(1)) M.executar(e, f, cx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nao' && o.v !== false) || ops[0]));
+    const o = e.objs[gi.id];
+    igual([o.zona, M.temKw(e, o, 'atropelar'), M.temKw(e, o, 'antimagia')], ['campo', atr, anti], extra.join('+') || 'sem Dwarf nem Elf');
+  }
+});
+caso('700.2', "lote 88: Season of Gathering — escolhe artefato ou encantamento e destrói todas as permanentes desse tipo", () => {
+  const d = M.carta('Season of Gathering'); ok(M.fxSuportado(d.fx), 'aceito');
+  for (const [tipo, fica] of [['Artifact', 'Rhystic Study'], ['Enchantment', 'Sol Ring']] as const) {
+    const e = cena({ campo: [[0, 'Sol Ring'], [1, 'Sol Ring'], [0, 'Rhystic Study'], [1, 'Rhystic Study'], [1, 'Grizzly Bears']] }); e.pend = [];
+    let opcoes: unknown[] = [];
+    const ask = (_j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') { opcoes = ops.map((x: Opcao) => x.v); return ops.find((x: Opcao) => x.v === tipo); } return ops[0]; };
+    const ctx = ctxDe(e); for (const f of M.fxEfetivo(d, d.fx, [1])) M.executar(e, f, ctx, ask);
+    igual(opcoes, ['Artifact', 'Enchantment'], 'só as duas opções');
+    igual(e.campo.map(id => e.objs[id].n).sort(), ['Grizzly Bears', fica, fica], tipo);
+  }
+});
+caso('205.3m', "lote 88: Eclipsed Realms — o tipo de criatura é só um de Elemental, Elf, Faerie, Giant, Goblin, Kithkin, Merfolk ou Treefolk", () => {
+  ok(M.carta('Eclipsed Realms').subst.every((sb: Subst) => M.substOk(sb)), 'subst aceita');
+  for (const [extra, esperado] of [[[] as string[], ['Elemental', 'Elf', 'Faerie', 'Giant', 'Goblin', 'Kithkin', 'Merfolk', 'Treefolk']], [['Goblin Guide', 'Llanowar Elves'], ['Elf', 'Goblin']]] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']], mao: extra.map(n => [0, n] as [number, string]) });
+    const er = e.por(0, 'Eclipsed Realms', { zona: 'mao' }); let opcoes: unknown[] = [];
+    M.entrarPermanente(e, er.id, 0, {}, (_j: number, t: string, ops: Opcao[]) => { if (t === 'escolha') opcoes = ops.map((x: Opcao) => x.v); return ops[ops.length - 1]; });
+    igual([...opcoes].sort(), [...esperado], extra.join('+') || 'sem nenhum desses no deck: as oito');
+    igual(e.objs[er.id].escolha.tipo, esperado[esperado.length - 1]);
+  }
+});
+caso('205.3d', "lote 89: Reaper's Scythe e Blue Mage's Cane — a equipada também é Assassina / Mago", () => {
+  for (const [eq, sub] of [["Reaper's Scythe", 'Assassin'], ["Blue Mage's Cane", 'Wizard']] as const) {
+    const e = cena({ campo: [[0, 'Grizzly Bears']] }); const o = objN(e, 0, 'Grizzly Bears');
+    comAura(e, eq, o);
+    igual(M.dadoDe(e, o).sub, ['Bear', sub], eq);
+  }
+});
+caso('700.2', "lote 89: Vivien, Monsters' Advocate +1 — a Fera 3/3 ganha o marcador escolhido (alcance, vigilância ou atropelar)", () => {
+  const d = M.carta("Vivien, Monsters' Advocate"), h = d.atv[0]; ok(M.fxSuportado(h.fx), 'aceito');
+  for (const [m, k] of [[0, 'reach'], [1, 'vigilance'], [2, 'trample']] as const) {
+    const e = cena({ campo: [] }); e.pend = [];
+    const ctx = ctxDe(e); for (const f of M.fxEfetivo(d, h.fx, [m])) M.executar(e, f, ctx, null);
+    const fera = e.campo.map(id => e.objs[id]).filter(o => o.ficha);
+    igual([fera.length, fera[0].marc[k] || 0, Object.keys(fera[0].marc).filter(x => fera[0].marc[x]).length], [1, 1, 1], k);
+  }
+});
+caso('700.2', "lote 89: Sewer-veillance Cam — ao entrar ou sair, vira ou desvira a criatura alvo", () => {
+  const d = M.carta('Sewer-veillance Cam');
+  for (const g of d.gat) {
+    ok(M.fxSuportado(g.fx), 'aceito');
+    for (const [m, antes, depois] of [[0, false, true], [1, true, false]] as const) {
+      const e = cena({ campo: [[1, 'Grizzly Bears']] }); e.pend = []; const o = objN(e, 1, 'Grizzly Bears'); o.virada = antes;
+      for (const f of M.fxEfetivo(d, g.fx, [m])) M.executar(e, f, { ...ctxDe(e), alvos: [[{ o: o.id, ts: o.ts }]] }, null);
+      igual(!!o.virada, depois, g.ev + ' modo ' + m);
+    }
+  }
+});
+caso('613.4c', "lote 89: Blackbloom Rogue — +3/+0 só com um OPONENTE com oito ou mais cartas no cemitério", () => {
+  for (const [meu, dele, mais] of [[8, 0, 0], [0, 7, 0], [0, 8, 3]] as const) {
+    const e = cena({ campo: [[0, 'Blackbloom Rogue']] }); const o = objN(e, 0, 'Blackbloom Rogue'), base = M.poder(e, o);
+    for (let i = 0; i < meu; i++) e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+    for (let i = 0; i < dele; i++) e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+    igual(M.poder(e, o) - base, mais, `meu ${meu}, do oponente ${dele}`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

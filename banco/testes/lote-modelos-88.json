@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-88",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "escolher tipo de card na resolução com opções fixas (op escolher o 'tipo' + tipos); escolher tipo de criatura só entre alguns ao entrar (tipos)",
+ "casos": [
+  {
+   "carta": "Season of Gathering",
+   "situacao": "modo 2 com Sol Ring e Rhystic Study nos dois lados e uma Grizzly Bears; escolhe artefato, depois encantamento",
+   "espera": "as opções são só artefato e encantamento; destrói todas as do tipo escolhido, o resto fica"
+  },
+  {
+   "carta": "Eclipsed Realms",
+   "situacao": "entra com um deck só de Bears; e com Goblin Guide e Llanowar Elves no deck",
+   "espera": "sem nenhum dos oito no deck: oferece os oito; com Goblin e Elf: só Elf e Goblin"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-89",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "sub na estática da equipada (Job select), modal no topo com a ficha em cada modo, modal em gatilho de entrar/sair, cemitério de oponente com N+ (conta de oponentes)",
+ "casos": [
+  {
+   "carta": "Reaper's Scythe",
+   "situacao": "equipando uma Grizzly Bears (igual para Blue Mage's Cane)",
+   "espera": "a Bear passa a ser também Assassin (Wizard no Cane)"
+  },
+  {
+   "carta": "Vivien, Monsters' Advocate",
+   "situacao": "+1, cada um dos três modos",
+   "espera": "uma Fera 3/3 com só o marcador escolhido (alcance, vigilância ou atropelar)"
+  },
+  {
+   "carta": "Sewer-veillance Cam",
+   "situacao": "ao entrar e ao sair, mirando uma Grizzly Bears do oponente desvirada (virar) e virada (desvirar)",
+   "espera": "a criatura fica virada / desvirada conforme o modo"
+  },
+  {
+   "carta": "Blackbloom Rogue",
+   "situacao": "8 cartas no SEU cemitério; 7 no do oponente; 8 no do oponente",
+   "espera": "só com 8 no cemitério do oponente ganha +3/+0"
+  }
+ ]
+}

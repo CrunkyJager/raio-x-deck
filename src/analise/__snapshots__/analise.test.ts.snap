@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
     "Swiftfoot Boots → Sword of Fire and Ice",
-    "Aetherize → Herald's Horn",
+    "Aetherize → Exotic Orchard",
   ],
 }
 `;
@@ -497,7 +497,7 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Professor Onyx",
-    "Winding Constrictor → City of Brass",
+    "Winding Constrictor → Haven of the Spirit Dragon",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
