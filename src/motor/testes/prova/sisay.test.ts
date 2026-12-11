@@ -271,3 +271,109 @@ prova('Deflecting Swat', 'com comandante, grátis: muda o alvo (Unsummon do opon
   responde(e, 'Deflecting Swat', ou(pega(e, 'Unsummon'), pega(e, 'Hill Giant', 1), sim));
   ok(noCampo(e, 0).includes('Grizzly Bears'), 'urso ficou'); ok(naZona(e, 1, 'mao').includes('Hill Giant'), 'Hill Giant voltou à mão');
 });
+
+// ---------- fila-auto do pedido felipe-1112-sisay (b652f83f e 4bf7eef6) ----------
+prova('Tarnished Citadel', '{T}: {C}; {T}: qualquer cor e 3 de dano em você (paga Llanowar Elves)', () => {
+  const e = cena({ campo: [[0, 'Tarnished Citadel']], mao: [[0, 'Llanowar Elves']] }); ok(tem(pacotes(e, objN(e, 0, 'Tarnished Citadel')), 'C', 'W', 'U', 'B', 'R', 'G'), 'C e 5 cores');
+  joga(e, 'Llanowar Elves'); ok(noCampo(e, 0).includes('Llanowar Elves'), 'conjurou'); igual(e.jogs[0].vida, 37);
+});
+reprovada('Fire Covenant', 'paga X de vida: X de dano dividido entre criaturas (X=3 no Hill Giant)', 'o motor pergunta o X (vida) depois dos alvos e divide antes de saber o X (601.2b vem antes de 601.2c/d); dividir() também só lê qtd número ou "X", e o banco escreve {conta:{de:"X"}} — paga a vida e não dá dano (pedido ao WRAITHSEER)', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain'], [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Fire Covenant']] });
+  M.avancar(e); conj(e, 'Fire Covenant'); resolveTudo(e, (p: any) => { if (p.tipo === 'x' || p.tipo === 'numero') return p.ops.findIndex((o: any) => o.n === 3 || o.x === 3 || o.v === 3); return pega(e, 'Hill Giant')(p); });
+  ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'Hill Giant morreu'); ok(noCampo(e, 1).includes('Grizzly Bears'), 'urso ficou'); igual(e.jogs[0].vida, 37, 'pagou 3 de vida');
+});
+prova('Derevi, Empyrial Tactician', 'voar; entra: vira ou desvira permanente alvo', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Plains'], [0, 'Island'], [1, 'Hill Giant']], mao: [[0, 'Derevi, Empyrial Tactician']] });
+  M.avancar(e); conj(e, 'Derevi, Empyrial Tactician'); resolveTudo(e, ou(sim, pega(e, 'Hill Giant'), (p: any) => p.ops.findIndex((o: any) => o.a === 'modo' && o.m === 0)));
+  ok(M.temKw(e, objN(e, 0, 'Derevi, Empyrial Tactician'), 'voar'), 'voa'); ok(objN(e, 1, 'Hill Giant').virada, 'Hill Giant virado');
+});
+prova('Saheeli Rai', '+1: vidência 1 e 1 de dano em cada oponente', () => {
+  const e = cena({ campo: [[0, 'Saheeli Rai']] }); M.avancar(e); ativa(e, 'Saheeli Rai', 0); resolveTudo(e); igual(e.jogs[1].vida, 39);
+});
+prova('Saheeli Rai', '−2: ficha cópia de criatura sua, também artefato, com ímpeto', () => {
+  const e = cena({ campo: [[0, 'Saheeli Rai'], [0, 'Grizzly Bears']] }); M.avancar(e); ativa(e, 'Saheeli Rai', 1); resolveTudo(e, pega(e, 'Grizzly Bears'));
+  const f = fichas(e); igual(f.length, 1); igual(f[0].n, 'Grizzly Bears'); ok(M.dadoDe(e, f[0]).tipos.includes('Artifact'), 'artefato'); ok(M.temKw(e, f[0], 'pressa'), 'ímpeto');
+});
+const opPode = (e: any, n: string) => { e.turno.ativo = 1; M.avancar(e); for (let g = 0; e.perg && e.perg.j !== 1 && g < 10; g++) respE(e, (o: any) => o.a === 'passar'); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); };
+reprovada('Lavinia, Azorius Renegade', 'oponente não conjura não-criatura com VM maior que seus terrenos (Mind Stone com 1 terreno + Sol Ring)', 'o banco não tem a restrição (anotado em falta)', () => {
+  const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade'], [1, 'Island'], [1, 'Sol Ring']], mao: [[1, 'Mind Stone']] }); ok(!opPode(e, 'Mind Stone'), 'barrado');
+});
+reprovada('Lavinia, Azorius Renegade', 'oponente conjura mágica sem gastar mana: anulada (Ornithopter)', 'o gatilho dispara (log: "gatilho de Lavinia") mas o Ornithopter entra assim mesmo; Boromir, Warden of the Tower tem o mesmo gatilho (pedido ao WRAITHSEER)', () => {
+  const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade']] }); oponenteConjura(e, 'Ornithopter', 0); resolveTudo(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Ornithopter'), 'anulada'); ok(!noCampo(e, 1).includes('Ornithopter'), 'não entrou');
+});
+prova('Niambi, Esteemed Speaker', 'lampejo; entra: devolve outra criatura sua à mão e ganha vida igual ao VM dela', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Island'], [0, 'Grizzly Bears']], mao: [[0, 'Niambi, Esteemed Speaker']] }); ok((M.dadoDe(e, e.objs[e.jogs[0].zonas.mao[0]]).kw || []).some((k: any) => k.k === 'lampejo'), 'lampejo');
+  joga(e, 'Niambi, Esteemed Speaker', ou(sim, pega(e, 'Grizzly Bears'))); ok(naZona(e, 0, 'mao').includes('Grizzly Bears'), 'urso na mão'); igual(e.jogs[0].vida, 42);
+});
+prova('Cultist of the Absolute', 'seu comandante ganha +3/+3, voar, toque mortífero e resguardo; outra criatura não', () => {
+  const e = cena({ campo: [[0, 'Cultist of the Absolute'], [0, 'Grizzly Bears']] }); const g = comCmd(e); const p0 = M.poder(e, g);
+  for (const k of ['voar', 'toqueMortifero', 'resguardo']) ok(M.temKw(e, g, k), k); ok(!M.temKw(e, objN(e, 0, 'Grizzly Bears'), 'voar'), 'urso não voa'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [2, 2]);
+  const s = cena({ campo: [[0, 'Grizzly Bears']] }); const h = comCmd(s); igual(p0 - M.poder(s, h), 3 + 1, '+3 e +1 do Sisay pela cor preta do Cultist');
+});
+prova('Dynaheir, Invoker Adept', 'ímpeto; suas outras criaturas ativam como se tivessem ímpeto (Elves recém-chegado dá mana)', () => {
+  const e = cena({ campo: [[0, 'Dynaheir, Invoker Adept'], [0, 'Llanowar Elves', { doente: true }]] }); ok(M.temKw(e, objN(e, 0, 'Dynaheir, Invoker Adept'), 'pressa'), 'ímpeto');
+  ok(tem(pacotes(e, objN(e, 0, 'Llanowar Elves')), 'G'), 'Elves dá G');
+});
+prova('Ratadrabik of Urborg', 'vigilância, resguardo; lendária sua morre: ficha cópia não-lendária 2/2 Zumbi', () => {
+  const e = cena({ campo: [[0, 'Ratadrabik of Urborg'], [0, 'Tataru Taru'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); const r = objN(e, 0, 'Ratadrabik of Urborg');
+  ok(M.temKw(e, r, 'vigilancia') && M.temKw(e, r, 'resguardo'), 'vigilância e resguardo');
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, ou(pega(e, 'Tataru Taru'), sim)); ok(naZona(e, 0, 'cemiterio').includes('Tataru Taru'), 'morreu');
+  const f = fichas(e).filter((o: any) => o.n === 'Tataru Taru'); igual(f.length, 1); igual(pt(e, f[0]), [2, 2]); ok(sub(e, f[0], 'Zombie'), 'Zumbi'); ok(!(M.dadoDe(e, f[0]).super || []).includes('Legendary'), 'não lendária');
+});
+prova('Skrelv, Defector Mite', 'tóxico 1: dano em jogador dá veneno', () => {
+  const e = cena({ campo: [[0, 'Skrelv, Defector Mite']] }); ataca(e, 'Skrelv, Defector Mite'); igual([e.jogs[1].vida, e.jogs[1].veneno], [39, 1]);
+});
+prova('Skrelv, Defector Mite', '{W/P}, {T}: outra criatura sua ganha tóxico 1 e resistência à cor escolhida', () => {
+  const e = cena({ campo: [[0, 'Skrelv, Defector Mite'], [0, 'Grizzly Bears'], [0, 'Plains']] }); M.avancar(e); ativa(e, 'Skrelv, Defector Mite'); resolveTudo(e, ou(pega(e, 'Grizzly Bears'), (p: any) => p.tipo === 'alvo' ? -1 : 0));
+  const b = objN(e, 0, 'Grizzly Bears'); ok(M.temKw(e, b, 'toxico'), 'tóxico'); ok(M.temKw(e, b, 'antimagia'), 'resistência à cor');
+});
+prova('Gold-Forged Thopteryx', 'voar, vínculo com a vida; suas permanentes lendárias têm resguardo {2}', () => {
+  const e = cena({ campo: [[0, 'Gold-Forged Thopteryx'], [0, 'Tataru Taru'], [0, 'Grizzly Bears']] }); const t = objN(e, 0, 'Gold-Forged Thopteryx');
+  ok(M.temKw(e, t, 'voar') && M.temKw(e, t, 'vinculoVida'), 'voar e vínculo'); ok(M.temKw(e, objN(e, 0, 'Tataru Taru'), 'resguardo'), 'lendária com resguardo'); ok(!M.temKw(e, objN(e, 0, 'Grizzly Bears'), 'resguardo'), 'urso não');
+});
+prova("Agatha's Soul Cauldron", '{T}: exila carta de um cemitério', () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
+  ok(naZona(e, 1, 'exilio').includes('Llanowar Elves'), 'exilada');
+});
+reprovada("Agatha's Soul Cauldron", 'criatura sua com marcador +1/+1 tem as ativadas das exiladas (Elves exilada: urso dá {G})', 'o motor só faz ganhaAtivadas com afeta "este" (estado/habilidades.ts:199); aqui afeta um filtro (pedido ao WRAITHSEER)', () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears', { marc: { '+1/+1': 1 } }]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
+  ok(tem(pacotes(e, objN(e, 0, 'Grizzly Bears')), 'G'), 'urso dá G');
+});
+reprovada("Agatha's Soul Cauldron", 'exilou criatura: marcador +1/+1 em criatura alvo sua', 'o banco não põe o marcador (anotado em falta)', () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears']] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, ou(pega(e, 'Llanowar Elves'), pega(e, 'Grizzly Bears')));
+  igual((objN(e, 0, 'Grizzly Bears').marc as any)?.['+1/+1'], 1);
+});
+prova("Interceptor, Shadow's Hound", 'ameaça; ataca com lendária: paga {2}{B} e volta do cemitério virado e atacando', () => {
+  const e = cena({ campo: [[0, 'Kinnan, Bonder Prodigy'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']] }); e.por(0, "Interceptor, Shadow's Hound", { zona: 'cemiterio' });
+  ataca(e, 'Kinnan, Bonder Prodigy', sim); ok(noCampo(e, 0).includes("Interceptor, Shadow's Hound"), 'voltou'); igual(e.jogs[1].vida, 34, '2 do Kinnan + 4 do Interceptor');
+  ok(M.temKw(e, objN(e, 0, "Interceptor, Shadow's Hound"), 'ameaca'), 'ameaça');
+});
+prova("Clive's Hideaway", 'esconderijo 4: entra e exila uma das 4 do topo; {T}: {C}', () => {
+  const e = cena({}); for (const n of ['Forest', 'Hill Giant', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' }); e.por(0, "Clive's Hideaway", { zona: 'mao' });
+  const o = jogaTerreno(e, "Clive's Hideaway", ou(sim, pega(e, 'Hill Giant'))); ok(naZona(e, 0, 'exilio').includes('Hill Giant'), 'Hill Giant exilado'); ok(tem(pacotes(e, o), 'C'), 'C');
+});
+prova("Clive's Hideaway", '{2}, {T}: com 4 lendárias, joga a carta escondida de graça', () => {
+  const e = cena({ campo: [[0, 'Tataru Taru'], [0, 'Kinnan, Bonder Prodigy'], [0, 'Ratadrabik of Urborg'], [0, 'Dynaheir, Invoker Adept'], [0, 'Wastes'], [0, 'Wastes']] });
+  for (const n of ['Forest', 'Hill Giant', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' }); e.por(0, "Clive's Hideaway", { zona: 'mao' });
+  jogaTerreno(e, "Clive's Hideaway", ou(sim, pega(e, 'Hill Giant'))); ativa(e, "Clive's Hideaway", 0); resolveTudo(e, ou(sim, pega(e, 'Hill Giant'))); if (!e.perg && !e.fim) { M.avancar(e); resolveTudo(e, ou(sim, pega(e, 'Hill Giant'))); }
+  ok(noCampo(e, 0).includes('Hill Giant'), 'Hill Giant no campo');
+});
+prova("Louisoix's Sacrifice", 'pagando {2} a mais: anula mágica não-criatura', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island']], mao: [[0, "Louisoix's Sacrifice"]] }); oponenteConjura(e, 'Brainstorm');
+  responde(e, "Louisoix's Sacrifice", ou(pega(e, 'Brainstorm'), (p: any) => p.ops.findIndex((o: any) => /mana/.test(JSON.stringify(o)))));
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada');
+});
+prova("Louisoix's Sacrifice", 'sacrificando lendária: anula mágica não-criatura', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Tataru Taru']], mao: [[0, "Louisoix's Sacrifice"]] }); oponenteConjura(e, 'Brainstorm');
+  responde(e, "Louisoix's Sacrifice", ou(pega(e, 'Brainstorm'), pega(e, 'Tataru Taru'), (p: any) => p.ops.findIndex((o: any) => /sacrif/.test(JSON.stringify(o)))));
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); ok(naZona(e, 0, 'cemiterio').includes('Tataru Taru'), 'Tataru sacrificada');
+});
+prova('Emiel the Blessed', 'outra criatura sua entra: paga {G/W} e ela ganha marcador +1/+1', () => {
+  const e = cena({ campo: [[0, 'Emiel the Blessed'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); joga(e, 'Grizzly Bears', sim);
+  igual(pt(e, objN(e, 0, 'Grizzly Bears')), [3, 3]);
+});
+prova('Emiel the Blessed', '{3}: exila outra criatura sua e devolve (marcador some, entra de novo)', () => {
+  const e = cena({ campo: [[0, 'Emiel the Blessed'], [0, 'Grizzly Bears', { marc: { '-1/-1': 1 } }], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']] }); M.avancar(e); ativa(e, 'Emiel the Blessed'); resolveTudo(e, pega(e, 'Grizzly Bears'));
+  igual(pt(e, objN(e, 0, 'Grizzly Bears')), [2, 2], 'voltou sem o −1/−1');
+});
