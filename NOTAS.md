@@ -73,6 +73,7 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - **Conserto (8806b078):** mudar o alvo (`trocarAlvos`) conta como proteção; proteção que sai de graça com o comandante na mesa vale custo 0 (Deflecting Swat). Snapshots Kaalia/Bello atualizados.
 - **Prova:** banco de 30 run 48699897556 × junta-288 (48694358145): nos 25 decks em comum média igual (+2,08), pioram 0; Bello −2,0 → **+1,0**, Kaalia −1,5 e Vivi −1,5 (dentro do erro). Baylen e Wise Mothman voltaram a rodar (na base deram tempo esgotado). Vitest src/analise 140/140.
 - **Tentado e desfeito (57583e1a, revert):** proteção só contra algumas cores ×0,6 (Sword of Fire and Ice, Akroma's Memorial) e triangulação tirando no máximo 2 proteções. Run 48702522629: Bello igual (+1,0), média 1,94 → 1,85, Xyris −2,0, Baylen −2,0. Não pagou; a ideia fica para quando houver deck que dependa disso.
+- **Pendente:** no run 48699897556 o Bello ainda corta Collective Resistance → Sword of Fire and Ice, Deflecting Swat → Cavern of Souls, Heroic Intervention → Outpost Siege e **Gruul Signet → Song of Freyalise** (pedra de mana saindo; olhar nos pares). Tamiyo's Safekeeping → Akroma's Memorial.
 
 ## Peça que pune compra e limitar bloqueio (T69, 10/12/2026, BONESINGER, ramo `t69-rin-bumble`)
 - **Problema:** na Ms. Bumbleflower (faz o oponente comprar) saía o Smothering Tithe; no Rin and Seri (ir largo) saía o Mirri, Cat Warrior. Nos pares (48667104008 Bumble, 48667098876 Rin): Tithe −3,0, Propaganda −2,5, Mirri −2,5, Lightning Greaves −2,0.
