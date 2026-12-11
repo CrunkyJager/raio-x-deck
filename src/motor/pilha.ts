@@ -71,9 +71,10 @@ M.alvoSuportado = (a: Alvo) => {
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
   if (a.diferenteDe !== undefined && !Number.isInteger(a.diferenteDe)) return false;
-  if (a.exceto !== undefined && a.exceto !== 'equipada') return false;   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
+  if (a.exceto !== undefined && a.exceto !== 'equipada' && !(a.exceto === 'encantado' && (a.f === 'jogador' || a.f === 'oponente'))) return false;   // encantado: "target players other than that player" (Curse of Surveillance)   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   if (a.vmTotal !== undefined && typeof a.vmTotal !== 'number' && a.vmTotal !== 'X') return false;   // vmTotal: número ou X
-  if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;   // Blade Beam; Unlicensed Hearse
+  // Blade Beam; Unlicensed Hearse
+  if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;
   if (a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) return false;
   if (typeof f === 'string') return ['qualquerAlvo', 'jogador', 'oponente', 'magica', 'magicaOuHab', 'habilidade'].includes(f);
   return M.filtroOk(f);
@@ -211,7 +212,7 @@ const PROC = {
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;
-    M.evento(e, { ev: 'ativa', id: o.id, j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X' });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
+    M.evento(e, { ev: 'ativa', id: o.id, j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X', leal: a.lealdade !== undefined });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
     M.agiu(e, j);
   },
 

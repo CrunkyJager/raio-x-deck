@@ -2,6 +2,41 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.303.0 — 11/12/2026 · Decks do Felipe (T75–T76), Galvanic Discharge e Pithing Needle
+- BONESINGER (T75–T76): carta com falta no banco ainda vale para remoção/compra/proteção (Galvanic Discharge 0,15 → 1,45), mas não para ramp (Teysa e Wilhelt não perdem mais cartas boas); comandante que busca a carta a faz peça (Sisay); voltron só com comandante criatura; Unluckiest vira plano de encantamentos e as maldições são peça.
+- SPIRITSEER (lote 113): Galvanic Discharge (escolher quanta energia pagar) e Pithing Needle (nomear carta).
+- EXARCH: Realm-Scorcher Hellkite e Beseech the Mirror viram prova.
+- Banco de 30 (run 48886431335 × v0.302): 29 comuns +0,12, total +2,00, erros 0; Teysa 5 e Wilhelt 6 (iguais à v0.302).
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2942 · lacunas 385.
+
+## v0.302.0 — 11/12/2026 · Magda, barganha e provas 33
+- SPIRITSEER (lotes 110–112): Tinder Wall (fonte do dano no bloqueio), Magda (evento crime, 700.13), Reckoner Bankbuster (tripular), Unlicensed Hearse (um cemitério só), barganha (702.166: Realm-Scorcher Hellkite, Beseech the Mirror).
+- EXARCH (T69 lote 33): rodas de compra, anjos e ganho de vida, Land Tax, Luminarch, Cleansing Nova, Steam-Kin, Myriad Landscape; Magda, Hearse, Bankbuster, Realm-Scorcher e Beseech viram prova.
+- Banco de 30 (run 48883064858 × v0.301): 29 comuns −0,03, total +1,88, erros 0.
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2938 · lacunas 387.
+
+## v0.301.0 — 11/12/2026 · Maldições do Unluckiest, lotes 108–109, provas 30–32
+- WRAITHSEER: maldições do The Unluckiest Planeswalker (Curse of Vengeance perde o jogo, Return to Dust com 2º alvo diferente, Crypt Incursion pelo resultado do exílio).
+- SPIRITSEER (lotes 108–109): Nicol Bolas, Dragon-God +1 exila da mão; Pariah, Thirst for Knowledge, Arcane Adaptation, Koma e Tree of Perdition conferidas em jogo.
+- EXARCH (T69 lotes 30–32): Signets, terrenos de dor e de três cores, punir compra/descarte, Wheel of Fortune, Wrath, Mother of Runes, Entomb, Utter End viram prova.
+- Banco de 30 (run 48862829101 × v0.300): 29 comuns +0,03, total +1,91, erros 0.
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2894.
+
+## v0.300.0 — 11/12/2026 · Espada como remoção (T74), Comida e afinidade
+- BONESINGER (T74): remoção que vem do gatilho da criatura equipada soma o custo de equipar, e a condição "só rende atacando" não deixa a remoção melhor que uma sem condição (Sword of Fire and Ice 1,18 → 0,54); Ur-Dragon pares −2,0 → −1,0.
+- WRAITHSEER: afinidade por subtipo (Banquet Guests conta as Comidas; 702.41).
+- EXARCH (T69 lote 29): Comida e Hobbits (Bag End Banquet, The Shire, Samwise, Treebeard…), Brain Freeze, Well of Lost Dreams viram prova.
+- Banco de 30 (run 48851414009 × v0.299 48843278486): +1,88 × +2,00; nos 29 decks em comum −0,12, piores Bello e Xyris −2,0 (pares da T74 dentro do erro, BONESINGER), melhor Pantlaza +3,5; erros 0. **Decidi sem você (revisar).**
+- Bateria = v0.299 (12,5/40,0/15,0/32,5 · turno 9,7 · erros 0); Vitest 2780; lacunas 405.
+
+## v0.299.0 — 11/12/2026 · Omnath (T73), resto da Sisay, maldições, provas 24–28
+- BONESINGER (T73): no plano landfall, o peso vem do banco: o que põe terreno no campo (Scapeshift, Splendid Reclamation, Risen Reef, Ashaya, terreno que devolve terreno). Omnath: pares −3,5 → +1,0.
+- SPIRITSEER (lote 107): resto da Sisay — Skrelv, Lavinia, Agatha's Soul Cauldron (reflexo +1/+1), Nicol Bolas +1/−8, Oko −5, Aminatou −6.
+- WRAITHSEER: Fire Covenant (X antes dos alvos), Agatha (ganha as ativadas; mana só para criaturas), Oath/Eerie; maldições com "jogador encantado" (gatilhos, dano, Trespasser's Curse, Curse of Misfortunes); Sanctum of Calm Waters descarta; Valakut Exploration no passo final.
+- EXARCH (T69 lotes 24–28): Sisay, Santuários e encantadoras, aristocratas, landfall e terrenos, Izzet e Comida viram prova; Banquet Guests reprovada (afinidade por Comida).
+- Banco de 30 (run 48843278486 × v0.298 48833345717): +2,00 × +1,78; nos 29 decks em comum +0,22, nenhum piora, melhor Omnath +4,5; erros 0.
+- Bateria = v0.298 (12,5/40,0/15,0/32,5 · turno 9,7 · erros 0); Vitest 2758; lacunas 405 (4189 cartas).
+
 ## v0.298.0 — 11/12/2026 · Sword of the Meek e Whir of Invention
 - WRAITHSEER (provas do EXARCH): Sword of the Meek e Edgar, Charmed Groom — a habilidade que devolve a própria carta ao campo segue achando a carta (608.2c); Whir of Invention — improvisar paga o {X} (702.126a).
 - Banco de 30 (run 48833345717 × v0.297 48817933901): +1,78 × +1,84; nos 29 decks em comum −0,07, piores Baylen e Clavileño −1,0; erros 0.

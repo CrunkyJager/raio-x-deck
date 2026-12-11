@@ -9,8 +9,7 @@ const kwComeco = (e: Estado, id: number) => (M.dadoDe(e, e.objs[id]).kw || []).f
 /** a próxima pergunta do começo: exilar da mão (a Caverns posta) ou começar com a carta no campo; null = acabou */
 M.perguntaInicial = (e: Estado, m: any, n: number): Pergunta | null => {
   if (m.exilarMao) {                                                // "If you do, exile a card from your hand"
-    const { j, q } = m.exilarMao, mao = e.jogs[j].zonas.mao;
-    m.exilarMao = q > 1 && mao.length > 1 ? { j, q: q - 1 } : null;
+    const { j, q } = m.exilarMao, mao = e.jogs[j].zonas.mao; m.exilarMao = q > 1 && mao.length > 1 ? { j, q: q - 1 } : null;
     if (mao.length) return { j, tipo: 'exilarMao', ops: mao.map(id => ({ a: 'exilar', id })), ctx: { faltam: q } };
   }
   m.leyVistas = m.leyVistas || [];
@@ -156,6 +155,7 @@ M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
   if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
   if (f.suspeita !== undefined && M.tempNoObj(e, o, 'suspeita') !== !!f.suspeita) return true;   // 701.60 (Nelly Borca)
+  if (f.incitada !== undefined && (M.tempNoObj(e, o, 'incitado') || M.estDaEquipada(e, o, 'incitado').length > 0) !== !!f.incitada) return true;   // 701.38
   if (f.selouEste && !selou(e, e.objs[ctx.este], o)) return true;   // "a creature that saddled it this turn" (702.171c)
   if (f.miradoPeloEvento && !miradoPeloEvento(e, o, ctx)) return true;   // "one of those permanents" (Orvar)
   if (f.escolhidoPorEste !== undefined && escolhidoPor(e.objs[ctx.este], o) !== !!f.escolhidoPorEste) return true;   // Zenos

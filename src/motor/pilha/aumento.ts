@@ -14,7 +14,9 @@ export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
     for (const s of M.dadoDe(e, F).est || []) {
       if (!M.estAumentaMagOk(s)) continue;
       const { zona, ctrl, ...f } = s.afeta;
-      if (ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl)) continue;
+      const fora = ctrl === 'encantado' ? j !== M.encantadoDe(e, { voce: F.ctrl, este: F.id })   // Curse of Silence
+        : ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl);
+      if (fora) continue;
       if (zona !== 'pilha' || !M.bate(e, o, f, { voce: F.ctrl, este: F.id })) continue;
       g += s.qtd;
     }

@@ -49,7 +49,7 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "trocas": [
     "Harvest Season → Deathrite Shaman",
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Cemetery Prowler",
   ],
 }
 `;
@@ -65,8 +65,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Decimate → Sword of Fire and Ice",
-    "Gruul Turf → Pashalik Mons",
+    "Decimate → Cemetery Prowler",
+    "Gruul Turf → Sword of Fire and Ice",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -84,8 +84,8 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "total": 100,
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
+    "Heroic Intervention → Forbidden Orchard",
     "Growing Ranks → Grave Venerations",
-    "Kodama's Reach → Forbidden Orchard",
   ],
 }
 `;
@@ -103,7 +103,7 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
     "Gilded Goose → Exemplar of Light",
-    "Swiftfoot Boots → Chandra, Flamecaller",
+    "Drumbellower → Cemetery Prowler",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Collective Resistance → Cavern of Souls",
-    "Deflecting Swat → Sword of Fire and Ice",
-    "Heroic Intervention → Outpost Siege",
+    "Collective Resistance → Cemetery Prowler",
+    "Deflecting Swat → Cavern of Souls",
+    "Heroic Intervention → Sword of Fire and Ice",
   ],
 }
 `;
@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Forge Anew → Aurelia, the Law Above",
-    "Austere Command → Sword of Fire and Ice",
-    "Darksteel Plate → Pain for All",
+    "Forge Anew → Cemetery Prowler",
+    "Austere Command → Aurelia, the Law Above",
+    "Darksteel Plate → Sword of Fire and Ice",
   ],
 }
 `;
@@ -245,9 +245,9 @@ exports[`análise e trocas (T60) > go-shintai-of-lifes-origin/enchantress 1`] = 
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Aang's Journey → Lunar Convocation",
-    "Resurgent Belief → Grave Venerations",
-    "Leyline of the Guildpact → Firemind's Research",
+    "Aang's Journey → Cemetery Prowler",
+    "Resurgent Belief → Lunar Convocation",
+    "Shrine Steward → Grave Venerations",
   ],
 }
 `;
@@ -263,9 +263,9 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Wave Goodbye → Urza's Incubator",
-    "Aetherize → Herald's Horn",
-    "Counterspell → Moonsnare Prototype",
+    "Wave Goodbye → Cemetery Prowler",
+    "Aetherize → Urza's Incubator",
+    "Counterspell → Herald's Horn",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
+    "Spore Frog → Cemetery Prowler",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Opal Palace",
-    "Riot Control → Gideon's Memorial",
+    "Riot Control → Opal Palace",
   ],
 }
 `;
@@ -425,7 +425,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
+    "Ob Nixilis, the Fallen → Cemetery Prowler",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
     "Cultivate → Trailtracker Scout",
   ],
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
     "Hatchery Sliver → Aurelia, the Law Above",
-    "Constricting Sliver → Chandra, Torch of Defiance",
+    "Thrumming Hivepool → Cemetery Prowler",
   ],
 }
 `;
@@ -497,9 +497,9 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
+    "Winding Constrictor → Cemetery Prowler",
     "Mesmeric Orb → Haven of the Spirit Dragon",
-    "Winding Constrictor → Tyvar Kell",
-    "Fraying Sanity → Liliana, Untouched by Death",
+    "Fraying Sanity → The Scarab God",
   ],
 }
 `;
@@ -587,9 +587,9 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Pashalik Mons",
-    "Swiftfoot Boots → Ugin, the Ineffable",
-    "Counterspell → Kozilek's Unsealing",
+    "Lightning Greaves → Cemetery Prowler",
+    "Swiftfoot Boots → Pashalik Mons",
+    "Counterspell → Ugin, the Ineffable",
   ],
 }
 `;

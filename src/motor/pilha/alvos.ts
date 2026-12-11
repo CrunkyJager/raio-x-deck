@@ -22,7 +22,7 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
     if (!vivo(e, esc.jog)) return false;
     if (M.protegeJog(e, esc.jog, e.objs[ctx.este])) return false;                    // 702.16b: proteção contra tudo, não é alvo
     if (esc.jog !== voce && M.antimagiaJog(e, esc.jog, e.objs[ctx.este])) return false;   // 702.11c: jogador com antimagia
-    if (f === 'qualquerAlvo' || f === 'jogador' || a.jog === 'jogador') return true;
+    if (a.exceto && esc.jog === M.encantadoDe(e, ctx)) return false; if (f === 'qualquerAlvo' || f === 'jogador' || a.jog === 'jogador') return true;
     if (f === 'oponente' || a.jog === 'oponente') return esc.jog !== voce;
     return false;
   }

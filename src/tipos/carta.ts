@@ -185,7 +185,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
+ * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
  */
 export type RxJogador =
   | (
@@ -193,6 +193,7 @@ export type RxJogador =
       | 'oponente'
       | 'cadaOponente'
       | 'cadaOutroOponente'
+      | 'naoEncantado'
       | 'cadaJogador'
       | 'alvoJogador'
       | 'dono'
@@ -254,9 +255,9 @@ export interface RxFiltro {
   zona?: RxZona | [RxZona, RxZona, ...RxZona[]];
   virada?: boolean;
   /**
-   * 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
+   * 'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
    */
-  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando');
+  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando' | 'encantado');
   /**
    * a criatura que este equipamento/aura está anexado
    */
@@ -267,9 +268,9 @@ export interface RxFiltro {
   poder?: RxCompara;
   resist?: RxCompara;
   /**
-   * encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: "the number of Curses attached to them"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
+   * voce = Aura presa a você, jogador (The Unluckiest Planeswalker); encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: "the number of Curses attached to them"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
    */
-  anexadoA?: 'este' | 'equipada' | 'encantado';
+  anexadoA?: 'este' | 'equipada' | 'encantado' | 'voce';
   /**
    * presa (Aura/Equipamento) a um objeto que bate no filtro ("each Aura you control that's attached to a creature": Sage's Reverie)
    */
@@ -363,7 +364,7 @@ export interface RxFiltro {
    */
   atacouNoTurno?: boolean;
   /**
-   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar)
+   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle, lido em afeta de naoPodeAtivar; o 'nome': Curse of Silence)
    */
   nome?: string;
   /**
@@ -465,6 +466,10 @@ export interface RxFiltro {
    * suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: "goad all suspected creatures")
    */
   suspeita?: boolean;
+  /**
+   * incitada (701.38): por incitar de qualquer jogador ou por Aura que incita (Puppet Master: "one or more goaded creatures")
+   */
+  incitada?: boolean;
   /**
    * este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: "target creature that dealt damage to you this turn")
    */
@@ -571,9 +576,9 @@ export interface RxAlvo {
     fonte?: RxFiltro;
   };
   /**
-   * "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)
+   * "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
    */
-  exceto?: 'equipada';
+  exceto?: 'equipada' | 'encantado';
   /**
    * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador ("targets only a single permanent or player": Chef's Kiss)
    */
@@ -860,6 +865,9 @@ export interface RxFx {
    */
   talvez?: boolean;
   decide?: 'voce';
+  /**
+   * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
+   */
   quem?: RxJogador;
   em?: RxObjeto;
   qtd?: RxQtd;
@@ -934,7 +942,7 @@ export interface RxFx {
   /**
    * escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']
    */
-  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta';
+  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome';
   escolhe?: {
     min?: number;
     max?: number;
@@ -1237,9 +1245,9 @@ export interface RxFx {
    */
   nomesDiferentes?: boolean;
   /**
-   * buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   * anexar com em e oponente: cada Aura de jogador dita passa a encantar um oponente à sua escolha (The Unluckiest Planeswalker) | anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
    */
-  anexarJog?: 'encantado';
+  anexarJog?: 'encantado' | 'oponenteAleatorio' | 'oponente';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
@@ -1410,7 +1418,7 @@ export interface RxToken {
   kw?: RxKw[];
   atv?: RxAtv[];
   copiaDe?: RxObjeto;
-  anexadaA?: 'criadas' | 'este';
+  anexadaA?: 'criadas' | 'este' | 'cadaAtual';
   /**
    * com copiaDe: tipos de carta além dos da cópia (707.9b: "a 1/1 Soldier creature in addition to its other types")
    */
@@ -1872,9 +1880,9 @@ export interface RxGat {
    */
   excesso?: boolean;
   /**
-   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador
+   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)
    */
-  aJogador?: boolean;
+  aJogador?: boolean | 'encantado';
   /**
    * vira: só quando foi você que virou ("whenever you tap an untapped creature an opponent controls", Hylda of the Icy Crown); o motor sabe quem virou pelo op virar
    */
@@ -2004,6 +2012,10 @@ export interface RxGat {
    */
   comX?: true;
   /**
+   * ativa: só habilidade de lealdade (606; Rowan's Talent: "whenever you activate a loyalty ability of enchanted planeswalker")
+   */
+  deLealdade?: true;
+  /**
    * "This ability still resolves if its target becomes illegal" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)
    */
   resolveSemAlvo?: boolean;
@@ -2028,6 +2040,7 @@ export interface RxEst {
     | 'naoPodeAtacar'
     | 'naoPodeBloquear'
     | 'naoPodeSerBloqueada'
+    | 'naoPodeSerSacrificada'
     | 'conjurarComLampejo'
     | 'desviraNoTurnoDeOutro'
     | 'vidaNaoMuda'
@@ -2157,6 +2170,10 @@ export interface RxEst {
    * continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica
    */
   tiraTudo?: true;
+  /**
+   * naoPodeAtivar: as habilidades de mana e de lealdade continuam liberadas ("can't activate abilities that aren't mana abilities or loyalty abilities", Overwhelming Splendor)
+   */
+  excetoManaLealdade?: true;
   /**
    * continuo afeta equipada: os tipos de criatura viram só os de sub ("is a black Zombie", Nim Deathmantle; CR 205.1b)
    */

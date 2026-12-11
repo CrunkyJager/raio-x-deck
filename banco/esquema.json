@@ -396,6 +396,7 @@
       "oponente",
       "cadaOponente",
       "cadaOutroOponente",
+      "naoEncantado",
       "cadaJogador",
       "alvoJogador",
       "dono",
@@ -424,7 +425,7 @@
      "description": "o jogador que é o alvo N (vários alvos)"
     }
    ],
-   "description": "quem (sem alvo): voce = controlador da carta; doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)"
+   "description": "quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta (\"each other player\", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)"
   },
   "filtro": {
    "type": "object",
@@ -551,11 +552,12 @@
        "enum": [
         "oponente",
         "maisVida",
-        "ouBloqueando"
+        "ouBloqueando",
+        "encantado"
        ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
+     "description": "'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
     },
     "equipada": {
      "type": "boolean",
@@ -580,9 +582,10 @@
      "enum": [
       "este",
       "equipada",
-      "encantado"
+      "encantado",
+      "voce"
      ],
-     "description": "encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: \"the number of Curses attached to them\"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta (\"for each Aura and Equipment attached to it\": Thran Power Suit, Strong Back; esta conta)"
+     "description": "voce = Aura presa a você, jogador (The Unluckiest Planeswalker); encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: \"the number of Curses attached to them\"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta (\"for each Aura and Equipment attached to it\": Thran Power Suit, Strong Back; esta conta)"
     },
     "presaA": {
      "$ref": "#/$defs/filtro",
@@ -724,7 +727,7 @@
     },
     "nome": {
      "type": "string",
-     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar)"
+     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle, lido em afeta de naoPodeAtivar; o 'nome': Curse of Silence)"
     },
     "tipoEmComum": {
      "oneOf": [
@@ -861,6 +864,10 @@
     "suspeita": {
      "type": "boolean",
      "description": "suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: \"goad all suspected creatures\")"
+    },
+    "incitada": {
+     "type": "boolean",
+     "description": "incitada (701.38): por incitar de qualquer jogador ou por Aura que incita (Puppet Master: \"one or more goaded creatures\")"
     },
     "feriuVoceNoTurno": {
      "const": true,
@@ -1053,8 +1060,8 @@
      "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony)"
     },
     "exceto": {
-     "const": "equipada",
-     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
+     "enum": ["equipada", "encantado"],
+     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
     },
     "umAlvo": {
      "enum": [true, "permOuJog"],
@@ -1514,7 +1521,8 @@
      "const": "voce"
     },
     "quem": {
-     "$ref": "#/$defs/jogador"
+     "$ref": "#/$defs/jogador",
+     "description": "quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão (\"that creature's controller may play that card\": Curse of Hospitality)"
     },
     "em": {
      "$ref": "#/$defs/objeto"
@@ -1696,7 +1704,8 @@
       "carta",
       "modo",
       "tipo",
-      "tipoCarta"
+      "tipoCarta",
+      "nome"
      ],
      "description": "escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
     },
@@ -2129,8 +2138,8 @@
      "description": "buscar: as cartas pegas têm nomes diferentes entre si (\"that each have different names\": Tiamat)"
     },
     "anexarJog": {
-     "enum": ["encantado"],
-     "description": "buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)"
+     "enum": ["encantado", "oponenteAleatorio", "oponente"],
+     "description": "anexar com em e oponente: cada Aura de jogador dita passa a encantar um oponente à sua escolha (The Unluckiest Planeswalker) | anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)"
     },
     "super": {
      "type": "array",
@@ -2379,7 +2388,8 @@
     "anexadaA": {
      "enum": [
       "criadas",
-      "este"
+      "este",
+      "cadaAtual"
      ]
     },
     "maisTipos": {
@@ -3020,8 +3030,8 @@
      "description": "dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)"
     },
     "aJogador": {
-     "type": "boolean",
-     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
+     "oneOf": [{"type": "boolean"}, {"enum": ["encantado"]}],
+     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)"
     },
     "porVoce": {
      "type": "boolean",
@@ -3177,6 +3187,10 @@
      "const": true,
      "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
     },
+    "deLealdade": {
+     "const": true,
+     "description": "ativa: só habilidade de lealdade (606; Rowan's Talent: \"whenever you activate a loyalty ability of enchanted planeswalker\")"
+    },
     "resolveSemAlvo": {
      "type": "boolean",
      "description": "\"This ability still resolves if its target becomes illegal\" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)"
@@ -3206,6 +3220,7 @@
       "naoPodeAtacar",
       "naoPodeBloquear",
       "naoPodeSerBloqueada",
+      "naoPodeSerSacrificada",
       "conjurarComLampejo",
       "desviraNoTurnoDeOutro",
       "vidaNaoMuda",
@@ -3407,6 +3422,10 @@
     "tiraTudo": {
      "const": true,
      "description": "continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica"
+    },
+    "excetoManaLealdade": {
+     "const": true,
+     "description": "naoPodeAtivar: as habilidades de mana e de lealdade continuam liberadas (\"can't activate abilities that aren't mana abilities or loyalty abilities\", Overwhelming Splendor)"
     },
     "trocaSub": {
      "type": "boolean",

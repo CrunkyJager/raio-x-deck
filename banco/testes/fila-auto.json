@@ -823,6 +823,56 @@
    "carta": "Urban Utopia",
    "situacao": "encanta sua Planície",
    "espera": "você compra 1 carta ao entrar; a Planície passa a poder virar para 1 mana de qualquer cor"
+  },
+  {
+   "carta": "Bristly Bill, Spine Sower",
+   "situacao": "você joga um terreno",
+   "espera": "um marcador +1/+1 na criatura alvo (dobrar marcadores é falta)"
+  },
+  {
+   "carta": "Sword of Hearth and Home",
+   "situacao": "criatura equipada causa dano de combate a um jogador",
+   "espera": "você exila até uma criatura sua e busca um terreno básico; os dois entram no campo sob seu controle e você embaralha"
+  },
+  {
+   "carta": "Alhammarret's Archive",
+   "situacao": "no campo; você ganha 3 de vida e compra 1 carta fora do passo de compra",
+   "espera": "ganha 6 de vida e compra 2"
+  },
+  {
+   "carta": "Bloodfell Caves",
+   "situacao": "entra no campo",
+   "espera": "entra virado; você ganha 1 de vida; depois vira para B ou R"
+  },
+  {
+   "carta": "Inspiring Statuary",
+   "situacao": "no campo; você conjura uma mágica não-artefato",
+   "espera": "pode virar artefatos para pagar {1} cada (improvisar é falta)"
+  },
+  {
+   "carta": "Manifold Key",
+   "situacao": "paga {3} e vira, alvo sua criatura",
+   "espera": "a criatura não pode ser bloqueada neste turno"
+  },
+  {
+   "carta": "Loxodon Warhammer",
+   "situacao": "equipada numa criatura 2/2",
+   "espera": "fica 5/2 com atropelar e vínculo com a vida"
+  },
+  {
+   "carta": "Nyxbloom Ancient",
+   "situacao": "no campo; você vira uma Floresta",
+   "espera": "5/5 com atropelar (triplicar mana é falta)"
+  },
+  {
+   "carta": "Apex Devastator",
+   "situacao": "você conjura",
+   "espera": "quatro gatilhos de cascata"
+  },
+  {
+   "carta": "Portal to Phyrexia",
+   "situacao": "entra no campo, mesa de 4; depois sua manutenção",
+   "espera": "cada oponente sacrifica 3 criaturas; na manutenção você põe uma criatura de qualquer cemitério no campo sob seu controle"
   }
  ]
 }

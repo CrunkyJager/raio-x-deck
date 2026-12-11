@@ -7,6 +7,26 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~21h — main = v0.303.0
+- **v0.303** T75–T76 decks do Felipe (com o conserto da Teysa/Wilhelt), lote 113, provas.
+- Próximo: junta-311 (lote 114, provas 34–35; bateria = base) + lote 115 + maldicoes-prova-3 (WRAITHSEER resolvendo conflito).
+
+## 11/12 ~20h — main = v0.302.0
+- **v0.302** lotes 110–112 (Magda, barganha), provas lote 33. T75 segurado: piorava Teysa (5→2) e Wilhelt (6→3,5) por contar ramp de carta com falta no banco; BONESINGER consertou no t76 → junta-310.
+- Decidi sem você (revisar): T75 só entra junto com o conserto do t76; 22 pastas de trabalho antigas listadas em ~/oficina/pastas-para-apagar-1112.txt esperam seu ok para apagar.
+
+## 11/12 ~18h — main = v0.301.0
+- **v0.301** maldições Unluckiest (WRAITHSEER), lotes 108–109, provas 30–32.
+- Próximo: junta-307 (provas lote 33, lotes 110–111 Tinder Wall/Magda/Bankbuster/Hearse, T75 decks do Felipe); banco 48873155953.
+
+## 11/12 ~19h — main = v0.300.0
+- **v0.300** T74 espada (BONESINGER), Banquet Guests (afinidade por Comida), provas lote 29.
+- Próximo: junta-305 (maldições Unluckiest, lote 108, provas 30–31).
+
+## 11/12 ~17h — main = v0.299.0
+- **v0.299** = juntas 300–303: Omnath T73, lote 107 (Sisay), maldições/Covenant/Sanctum/Valakut (WRAITHSEER), provas 24–28 (EXARCH). **Decidi sem você (revisar):** juntei 4 juntas numa versão só para não esperar 4 bancos de 1 h cada.
+- Próximo: lote 108 (SPIRITSEER: 5 maldições + Bolas/Dynaheir), T74 espada (BONESINGER), maldições Unluckiest prova (WRAITHSEER), Banquet Guests.
+
 ## 11/12 ~15h — main = v0.298.0
 - **v0.298** Sword of the Meek / Edgar Charmed Groom (608.2c), Whir of Invention paga o X (WRAITHSEER). **Decidi sem você (revisar):** a base mudou meio ponto (Krenko 40,0, Edgar 32,5).
 - Próximo: junta-300 = Omnath T73 + prova-cartas/covenant + maldições + lote 107 (Agatha juntada: mana só para criaturas + reflexo +1/+1).
