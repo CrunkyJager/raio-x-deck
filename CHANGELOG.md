@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.288.0 — 11/12/2026 · Hordechief, Huatli, lotes 98–99, carta que sai se desfaz
+- WRAITHSEER (lacunas): Brutal Hordechief escolhe os bloqueios de todas as criaturas dos oponentes, até as que entram depois (509.1); Huatli, the Sun's Heart dá dano de combate pela resistência (510.1a). A cópia na pilha (707.10) não é simplificação. Lacunas: 3 simplificações, nenhuma ligada a carta.
+- SPIRITSEER (lotes 98–99): Molten Duplication, Starfall Invocation, Tarrian's Journal (descartar a mão como custo).
+- EXARCH: as cinco provadas em jogo pelo texto oficial; lote 12 do banco de 30 (Aggravated Assault, Fighter Class, Cloud's Limit Break, Halo Fountain…). Testada em jogo 621/4032.
+- WARLOCK (Mesa): carta que morre ou é exilada se desfaz no lugar (vermelho = cemitério, clarão branco = exílio) em vez de sumir.
+- Banco de 30 (run 48702384077 × v0.287 48694358145): +2,06 × +2,08, ninguém piora (Baylen voltou a rodar: +1,5). Bateria = v0.287 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2107; lacunas 385 (0 pelo motor), 3 simplificações.
+
 ## v0.287.0 — 11/12/2026 · IA usa mana de sacrifício, Bumbleflower, Mesa mais limpa
 - WARLOCK (IA): na principal do próprio turno, se 1 a 3 ativações de mana com sacrifício (Skirk Prospector) abrem uma mágica de valor ≥ 2, a IA ativa em vez de passar. Krenko 36,5 → 38,5 na partida da v0.284.
 - WARLOCK (Mesa): saem os pedidos de dados/cards.json e dados/decks.json (base antiga do Grimório; davam 2 erros 404 a cada visita). A masmorra escolhida acende sozinha (antes as três apagavam juntas).
