@@ -19,7 +19,8 @@ describe('IA usa mana com sacrifício (manaEsc)', () => {
     expect(op.a).toBe('manaEsc');
   });
   it('com 4 Mountain a mágica já cabe: não sacrifica', () => {
-    const op = escolha([[0, 'Skirk Prospector'], [0, 'Goblin Guide'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], [[0, 'Beetleback Chief']]);
+    const campo: [number, string][] = [[0, 'Skirk Prospector'], [0, 'Goblin Guide'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']];
+    const op = escolha(campo, [[0, 'Beetleback Chief']]);
     expect(op.a).not.toBe('manaEsc');
   });
   it('nada na mão para conjurar: não sacrifica', () => {

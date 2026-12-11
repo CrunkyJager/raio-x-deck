@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.287.0 — 11/12/2026 · IA usa mana de sacrifício, Bumbleflower, Mesa mais limpa
+- WARLOCK (IA): na principal do próprio turno, se 1 a 3 ativações de mana com sacrifício (Skirk Prospector) abrem uma mágica de valor ≥ 2, a IA ativa em vez de passar. Krenko 36,5 → 38,5 na partida da v0.284.
+- WARLOCK (Mesa): saem os pedidos de dados/cards.json e dados/decks.json (base antiga do Grimório; davam 2 erros 404 a cada visita). A masmorra escolhida acende sozinha (antes as três apagavam juntas).
+- BONESINGER (T69 parte 2): Propaganda pesa no group hug (a mesa que você ajuda não vem bater: Bumbleflower −6,5 → −1,5 no ramo); pressa conta para o comandante que vira criatura (Lightning Greaves no Rin).
+- Banco de 30 (run 48694358145 × v0.286 48691655810): +2,08 × +1,78, ninguém piora; Baylen e Mothman estouraram o tempo no CI. Bateria = v0.286 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0; a bateria usa a IA básica, o manaEsc é da IA da Mesa); teste de tamanho: linha longa do manaesc.test quebrada.
+
 ## v0.286.0 — 10/12/2026 · terreno na troca fraca, consertos das provas, lotes 96–97
 - WARLOCK (terra-piso3): faltando 2 a 4 terrenos, o terreno toma a vaga da troca mais fraca da triangulação, sem tirar peça do plano nem carta do tema do comandante (Go-Shintai: Trace of Abundance; Hakbal; Wilhelt troca Toxic Deluge e fica com o terreno do plano).
 - WRAITHSEER (consertos das provas): Puresteel Paladin (equipar por 0 vira habilidade ativada), Akiri (atacantes declarados), Spire of Industry (fonte que cobra 1 de vida entra no plano de mana), Trailblazer's Boots (não pode ser bloqueada olha o jogador defensor).
