@@ -370,7 +370,7 @@ M.abe = e => {
 // jogador sai do jogo (CR 800.4a): tudo que é dele sai; o que ele controla e não é dele vai ao exílio
 M.sair = (e: Estado, j: number, motivo: string) => {
   const J = e.jogs[j];
-  if (J.saiu) return;
+  if (J.saiu) return; M.evento(e, { ev: 'perdeJogo', j });   // antes de sair: o encantado ainda está vivo (Curse of Vengeance)
   J.saiu = motivo || true; J.reserva = M.zeroMana();
   for (const id in e.objs) {
     const o = e.objs[id];
