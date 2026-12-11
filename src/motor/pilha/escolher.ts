@@ -84,10 +84,10 @@ M.parteDividida = (ctx: Ctx, f: Efeito, alvoObj: Obj, jog?: number) => {
   return x ? x.n || 0 : 0;
 };
 // "torna-se alvo" (CR 115.1, 603.2): um evento por objeto escolhido, quando a mágica/habilidade fica na pilha
-M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number) => {
+M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number, crime = false) => {   // crime: só ao conjurar/ativar/pôr gatilho (700.13)
   const vistos = new Set<any>();
   for (const l of alvos || []) for (const a of l || []) if (a.o !== undefined && !vistos.has(a.o)) { vistos.add(a.o); M.evento(e, { ev: 'alvoDe', id: a.o, por }); }
-}; M.alvosUsados = (fx: Efeito[]) => alvosUsados(fx);
+  if (crime) M.crimeGat(e, alvos, por); }; M.alvosUsados = (fx: Efeito[]) => alvosUsados(fx);
 const mesmo = (x: AlvoEscolhido, y: AlvoEscolhido) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
