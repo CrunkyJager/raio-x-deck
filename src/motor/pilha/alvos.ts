@@ -104,7 +104,7 @@ const alvosUsados0 = (fx: Efeito[]) => {
 // índice; usa o alvo de jogador declarado (f 'jogador'/'oponente'). Sem isso o alvo nunca era escolhido e o efeito sumia.
 export const alvosUsadosDe = (d: Dado, fx: Efeito[]) => {
   const s = new Set<number>(alvosUsados(fx));
-  if (/"alvoJogador"|"ctrl":"alvo"/.test(JSON.stringify(fx || [])))   // "creatures target opponent controls" (Call the Coppercoats)
+  if (/"alvoJogador"|"(ctrl|dono)":"alvo"/.test(JSON.stringify(fx || [])))   // "creatures target opponent controls" (Call the Coppercoats); dono: Bojuka Bog
     (d.alvos || []).forEach((a: Alvo, i: number) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
   return [...s].sort((a, b) => a - b);
 };

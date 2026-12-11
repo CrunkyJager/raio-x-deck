@@ -17,7 +17,8 @@ const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const fichas = (e: any, j = 0) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === j);
 const elfo = (n = 'Llanowar Elves') => [0, n];
 const joga = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); conj(e, n); resolveTudo(e, f); };
-const fonte = (e: any, o: any) => { o.virada = false; return M.fontesDeMana(e, 0).find((x: any) => x.id === o.id); };
+// todas as habilidades de mana do objeto juntas (a própria vem antes da dada: Wastes {C}, depois a da Lantern)
+const fonte = (e: any, o: any) => { o.virada = false; const fs = M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id); return { id: o.id, pacotes: fs.flatMap((x: any) => x.pacotes) as any[] }; };
 const jogaTerreno = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, f); return objN(e, 0, n); };
 
 prova('Lathril, Blade of the Elves', 'ameaça; dano de combate em jogador: tantos Elfos 1/1', () => {
@@ -154,7 +155,7 @@ prova('Vitalize', 'desvira suas criaturas', () => {
 prova('Tyvar Kell', '0: Elfo Guerreiro 1/1', () => {
   const e = cena({ campo: [[0, 'Tyvar Kell']], mao: [[0, 'Swamp']] }); M.avancar(e); ativa(e, 'Tyvar Kell', 1); resolveTudo(e); igual(fichas(e).length, 1);
 });
-reprovada('Tyvar Kell', 'Elfos seus têm "{T}: {B}"', 'a habilidade de mana dada aos Elfos não aparece em fontesDeMana (mesma família do Rishkar)', () => {
+prova('Tyvar Kell', 'Elfos seus têm "{T}: {B}"', () => {
   const e = cena({ campo: [[0, 'Tyvar Kell'], elfo()], mao: [[0, 'Swamp']] });
   ok(fonte(e, objN(e, 0, 'Llanowar Elves')).pacotes.some((p: any) => p.B === 1), 'Elfo dá {B}');
   M.avancar(e); ativa(e, 'Tyvar Kell', 1); resolveTudo(e); igual(fichas(e).length, 1);

@@ -215,8 +215,8 @@ M.perderVida = (e, j, q, opc: any = {}) => {
   M.subirVelocidade(e, j);
   return q;
 };
-// est ptDefinido com filtro e números (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory)
-const ptFiltroOk = (s: Estatica) => s.modo === 'ptDefinido' && !!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
+// est ptDefinido com filtro (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory); 'equipada': Withercrown (só pBase)
+const ptFiltroOk = (s: Estatica) => s.modo === 'ptDefinido' && (s.afeta === 'equipada' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta))) && [s.pBase, s.rBase].every(n => n === undefined || Number.isInteger(n)) && (s.pBase !== undefined || s.rBase !== undefined) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
 // velocidade (CR 702.179d): o jogador com velocidade tem "sempre que um ou mais oponentes perdem vida durante o seu turno,
 // se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". É gatilho de verdade, sem fonte (fonte -1,
 // como o de emblema): vai à pilha e dá para responder; a condição "menor que 4" é vista ao disparar e de novo ao resolver

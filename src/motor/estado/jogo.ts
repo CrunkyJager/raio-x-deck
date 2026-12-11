@@ -97,7 +97,7 @@ const ptCda = (e: Estado, o: Obj, i: number) => {
 // A CDA vale mesmo com P/R numérico no dado: a ficha do banco escreve pt [0,0] + est ptDefinido (Gnome Soldier, token.est).
 // 7b: P/R base fixado até o fim do turno (efeitoTemporario ptDefinido, Sephiroth) vence a 7a (camadas().base).
 // 7b do dado (animar, Aura, filtro: d._ptTs) × 7b das camadas (ptDefinido, Sephiroth: C.baseTs): o mais novo vence (613.7)
-const baseDe = (e: Estado, o: Obj, d: Dado, C: any, i: number) => C.base && !((d._ptTs || 0) > (C.baseTs || 0)) ? C.base[i]
+const baseDe = (e: Estado, o: Obj, d: Dado, C: any, i: number) => C.base && C.base[i] !== undefined && !((d._ptTs || 0) > (C.baseTs || 0)) ? C.base[i]
   : (d._ptTs ? null : ptCda(e, o, i)) ?? (typeof d.pt[i] === 'number' ? d.pt[i] : 0);
 M.resistencia = (e, o) => {
   const d = M.dadoDe(e, o); if (!d.pt) return 0; const C: any = camadas(e, o), b = baseDe(e, o, d, C, 1);
