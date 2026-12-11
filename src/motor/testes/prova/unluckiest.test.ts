@@ -283,6 +283,12 @@ prova('Curse of Silence', 'o encantado conjura a mágica do nome: o dono pode sa
   const m1 = mao(e, 1);
   joga(e, 'Opt', sim); ok(naZona(e, 1, 'cemiterio').includes('Curse of Silence'), 'sacrificou'); igual(mao(e, 1), m1 + 1, 'comprou');
 });
+prova('Curse of Echoes', 'encantado conjura instantânea: cada outro jogador pode copiar e mirar de novo', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); maldicao(e, 1, 'Curse of Echoes', 0);
+  const mira = (p: any) => p.tipo === 'alvo' || p.tipo === 'novoAlvo' ? p.ops.findIndex((o: any) => o.jog === (p.j === 0 ? 1 : 0)) : -1;
+  joga(e, 'Lightning Bolt', ou(sim, mira));
+  igual([e.jogs[0].vida, e.jogs[1].vida, e.jogs[2].vida], [34, 37, 40], 'o 1 e o 2 copiam no 0; o Bolt dele no 1');
+});
 prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mortífero, incitada; ao ir ao cemitério volta à mão do dono', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Eye of Nidhogg'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   encanta(e, 'Eye of Nidhogg', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');

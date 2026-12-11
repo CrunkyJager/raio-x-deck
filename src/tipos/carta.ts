@@ -193,6 +193,7 @@ export type RxJogador =
       | 'oponente'
       | 'cadaOponente'
       | 'cadaOutroOponente'
+      | 'naoEncantado'
       | 'cadaJogador'
       | 'alvoJogador'
       | 'dono'
@@ -363,7 +364,7 @@ export interface RxFiltro {
    */
   atacouNoTurno?: boolean;
   /**
-   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring)
+   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (Curse of Silence)
    */
   nome?: string;
   /**
@@ -801,7 +802,6 @@ export interface RxFx {
     | 'ganharControle'
     | 'anexar'
     | 'desanexar'
-    | 'rolarDado'
     | 'fasear'
     | 'transformar'
     | 'efeitoTemporario'
@@ -1228,10 +1228,6 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
-  /**
-   * rolarDado: quantos lados tem o dado (d6 = 6, 706.1); o número sai em ctx.resultado (conta {de: 'resultado'})
-   */
-  lados?: number;
   /**
    * anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
    */

@@ -284,6 +284,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
     case 'cadaJogador': return vivos;
+    case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
     case 'oponente': case 'umJogador': {   // "an opponent draws" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver
