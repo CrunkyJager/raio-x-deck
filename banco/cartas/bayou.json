@@ -1,0 +1,1 @@
+{"v":2,"n":"Bayou","id":"b76d1ae6-ad1d-4bac-b4c3-2e03e0e84d9b","oracleHash":"2efdf990","vm":0,"ci":"BG","cores":"","tipos":["Land"],"sub":["Swamp","Forest"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B","G"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

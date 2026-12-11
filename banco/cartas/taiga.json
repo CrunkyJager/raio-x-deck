@@ -1,0 +1,1 @@
+{"v":2,"n":"Taiga","id":"22e3cf1d-3559-4ce1-954c-8dc815342979","oracleHash":"193e155c","vm":0,"ci":"RG","cores":"","tipos":["Land"],"sub":["Mountain","Forest"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R","G"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

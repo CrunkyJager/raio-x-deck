@@ -88,6 +88,56 @@
    "carta": "Tundra",
    "situacao": "está no campo desvirada",
    "espera": "vira para gerar W ou U; conta como Planície e Ilha"
+  },
+  {
+   "carta": "Tropical Island",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou U; conta como Floresta e Ilha"
+  },
+  {
+   "carta": "Badlands",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou R; conta como Pântano e Montanha"
+  },
+  {
+   "carta": "Scrubland",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar W ou B; conta como Planície e Pântano"
+  },
+  {
+   "carta": "Bayou",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou G; conta como Pântano e Floresta"
+  },
+  {
+   "carta": "Plateau",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou W; conta como Montanha e Planície"
+  },
+  {
+   "carta": "Taiga",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou G; conta como Montanha e Floresta"
+  },
+  {
+   "carta": "Savannah",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou W; conta como Floresta e Planície"
+  },
+  {
+   "carta": "Twilight Mire",
+   "situacao": "está no campo desvirada e você tem B sobrando",
+   "espera": "vira para gerar C; ou paga {B/G} e vira para gerar BB, BG ou GG"
+  },
+  {
+   "carta": "Undercity Sewers",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vigiar 1; depois vira para gerar U ou B"
+  },
+  {
+   "carta": "Shadowblood Ridge",
+   "situacao": "está no campo desvirada e você paga {1}",
+   "espera": "vira e gera B e R juntos"
   }
  ]
 }

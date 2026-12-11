@@ -1,0 +1,1 @@
+{"v":2,"n":"Tropical Island","id":"74b7fe23-5d3a-4092-8d78-7c0eba8f6f73","oracleHash":"0d0b9f5e","vm":0,"ci":"UG","cores":"","tipos":["Land"],"sub":["Forest","Island"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G","U"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

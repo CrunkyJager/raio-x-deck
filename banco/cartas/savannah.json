@@ -1,0 +1,1 @@
+{"v":2,"n":"Savannah","id":"703243f0-8cb3-420f-958f-5fd4bde30293","oracleHash":"bdd7e301","vm":0,"ci":"WG","cores":"","tipos":["Land"],"sub":["Forest","Plains"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G","W"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}
