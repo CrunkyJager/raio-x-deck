@@ -70,6 +70,8 @@ export function motivosCarta(carta: any, citado?: Set<string>): string[] {
       const det = q ? Object.keys(q).filter(k => !['conta', 'mult', 'soma'].includes(k))
         .concat(q.conta && typeof q.conta === 'object' ? Object.keys(q.conta).filter(k => !M.filtroOk({ [k]: 1 })) : []) : [];
       anota(`est reduzCusto${det.length ? ' qtd ' + det.join('+') : ''}`);
+    } else if (s.modo === 'aumentaCusto' && M.estAumentaMagOk) {                     // pilha/aumento.ts (mágica); aoMirar: pagar.ts
+      if (!M.estAumentaMagOk(s) && !M.estAumentaOk(s)) anota(`est aumentaCusto${s.aoMirar ? ' aoMirar' : ''}`);
     } else if (s.modo === 'custoAlternativo' && M.estAltOk) {                      // pilha.ts: o motor diz o que lê
       if (!M.estAltOk(s)) anota(`est custoAlternativo ${typeof s.afeta === 'object' ? 'afeta filtro' : Object.keys(s.pagar || {}).join('+') || '?'}`);
     } else if (citado && !citado.has(s.modo)) anota(`est ${s.modo}`);
