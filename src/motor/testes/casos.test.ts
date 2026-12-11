@@ -622,6 +622,18 @@ caso('510.1a', 'atacante não bloqueado causa dano ao jogador', () => {
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); ateFimCombate(e);
   igual(e.jogs[1].vida, 38);
 });
+caso('510.1a', "Huatli, the Sun's Heart: suas criaturas causam dano de combate igual à resistência (a Huatli do oponente não muda as suas)", () => {
+  ok(!M.carta("Huatli, the Sun's Heart").falta, 'saiu do falta');
+  const vida = (dono: number) => {
+    const e = combate([[dono, "Huatli, the Sun's Heart"], [0, 'Giant Spider'], [1, 'Wall of Omens']]);
+    const ar = objN(e, 0, 'Giant Spider'), mu = objN(e, 1, 'Wall of Omens');
+    ate(e, 'atacar'); atacaCom(e, ar); fecha(e, 'atacar');
+    if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+    bloqueia(e, mu, ar); ateFimCombate(e); return [ar.zona, mu.zona];
+  };
+  igual(vida(0), ['campo', 'cemiterio'], 'Huatli sua: a Aranha 2/4 causa 4 e mata a Muralha 0/4; a Muralha (do oponente) causa 0');
+  igual(vida(1), ['cemiterio', 'campo'], 'Huatli do oponente: a Muralha causa 4 e mata a Aranha; a Aranha só causa 2');
+});
 caso('702.9b', 'voar: só bloqueada por voar ou alcance (702.17b)', () => {
   const e = combate([[0, 'Storm Crow'], [1, 'Grizzly Bears'], [1, 'Giant Spider']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Storm Crow')); fecha(e, 'atacar');
@@ -7996,6 +8008,16 @@ caso('509.1', "Brutal Hordechief: 'and you choose how those creatures block' —
   for (let i = 0; i < 6 && e.perg && e.perg.tipo === 'bloquear'; i++) M.responder(e, M.agenteBasico()(e, e.perg));
   const de = (id: number) => e.turno.combate.atk.find((r: Atacante) => r.bloq.some(b => b.id === id));
   igual([e.objs[de(hg.id).id].n, !!de(em.id)], ['Brutal Hordechief', true], 'o Gigante troca com o Hordechief em vez de matar o Urso; o Mystic bloqueia e morre');
+});
+caso('509.1', "Brutal Hordechief (rulings): quem ativou escolhe os bloqueios até da criatura do oponente que entrou depois da habilidade", () => {
+  const e = combate([...enche(4, 'Mountain').map(n => [0, n]), [0, 'Brutal Hordechief'], [0, 'Grizzly Bears'], [1, 'Hill Giant', { zona: 'mao' }]]);
+  M.avancar(e);
+  respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Brutal Hordechief'); resolve(e);
+  const hg = e.jogs[1].zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Hill Giant')!;
+  M.entrarPermanente(e, hg.id, 1); M.avancar(e); igual(hg.zona, 'campo', 'o Gigante entrou depois');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+  igual([e.perg.j, e.perg.ctx.def], [0, 1], 'quem escolhe é quem ativou, não o defensor');
 });
 
 caso('702.127', "aftermath (Dusk // Dawn): da mão só Dusk; do cemitério só Dawn, que devolve as criaturas de poder ≤ 2 e vai para o exílio", () => {
