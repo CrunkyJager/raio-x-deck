@@ -499,6 +499,7 @@ function bate(c: CartaB, f: RxFiltro): boolean {
   const tudo = [...c.tipos, ...(c.sub || []), ...(c.super || [])], cmp = (f as any).vm, vm = c.vm ?? 0;
   if (f.tipo && f.tipo.length && !f.tipo.some(t => t === 'Permanent' ? !c.tipos.some(x => /Instant|Sorcery/.test(x)) : (c.tipos as string[]).includes(t))) return false;
   if (f.nao && f.nao.some(t => tudo.includes(t))) return false;
+  if ((f as any).super && (f as any).super.length && !(f as any).super.some((x: string) => (c.super as string[] || []).includes(x))) return false;
   if (f.sub && f.sub.length && !f.sub.some(s => (c.sub || []).includes(s))) return false;
   if (cmp && typeof cmp === 'object') { if (cmp.min != null && vm < cmp.min) return false; if (cmp.max != null && vm > cmp.max) return false; }
   return true;
@@ -531,6 +532,33 @@ export function cmdDobrado(cmd: string, carta: string): boolean {
     if (e.modo !== 'dobraGatilho' || !f || typeof f !== 'object' || f.este || (f.ctrl && f.ctrl !== 'voce')) return false;
     const filtro = (f.sub || []).includes('escolhido') ? { ...f, sub: undefined } : f;
     return bate(k, filtro) && gat.some(g => !(e.evs || []).length || e.evs.includes(g.ev)); });
+}
+/** T75: o comandante busca a carta no grimório com habilidade que se repete (Sisay: permanente lendária): ela é peça do plano.
+ *  Só filtro que escolhe (lendária, subtipo ou tipo que não seja só terreno); busca de terreno fica com o ramp. */
+export function cmdBusca(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || k === c || c.tipos.includes('Land')) return false;
+  return ((k as any).atv || []).some((a: any) => a.lealdade == null && !(a.custo?.sacrificar === 'este') && (a.fx || []).some((fx: any) => fx.op === 'buscar' && fx.f && typeof fx.f === 'object'
+    && !LAND(fx.f) && ((fx.f.super || []).length || (fx.f.sub || []).length || (fx.f.tipo || []).some((t: string) => t !== 'Card')) && bate(c, fx.f)));
+}
+/** T76: o comandante conta as suas permanentes de um tipo escolhido (The Unluckiest Planeswalker: "draw two cards for each Aura you
+ *  control"): cada uma que bate é peça do plano. Só filtro que escolhe (subtipo ou super); tipo largo, criatura e terreno não. */
+export function cmdConta(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || k === c || c.tipos.includes('Land')) return false;
+  const filtros: any[] = [];
+  const anda = (x: any): void => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(anda); return; }
+    if (x.conta && x.conta.de && typeof x.conta.de === 'object' && x.conta.de.f) filtros.push(x.conta.de.f);
+    for (const v of Object.values(x)) anda(v); };
+  anda([(k as any).atv, (k as any).gat, (k as any).est]);
+  return filtros.some(f => f && typeof f === 'object' && f.ctrl === 'voce' && (!f.zona || f.zona === 'campo')
+    && ((f.sub || []).length || (f.super || []).length)   // "cada artefato" (Urza) já é o plano de artefatos: não vira peça de novo
+    && !(f.tipo || []).some((t: string) => t === 'Creature' || t === 'Land') && bate(c, f));
+}
+/** T75: a habilidade ativada que se repete mais cara do comandante, em manas (Sisay: WUBRG = 5). Mana que chega depois dele ainda paga isso. */
+export function cmdGastaMana(cmd: string): number {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]]; if (!k) return 0;
+  return Math.max(0, ...((k as any).atv || []).filter((a: any) => a.lealdade == null && !(a.custo?.sacrificar === 'este')).map((a: any) => { const m = a.custo?.mana; return m ? (typeof m.g === 'number' ? m.g : 0) + (m.p || []).length : 0; }));
 }
 /** T68: o comandante tira a carta do seu cemitério e cria uma cópia dela que é criatura (Anikthea: encantamento sem Aura vira
  *  ficha 3/3): a carta é peça do plano dele, mais fraca que no Bello porque antes precisa ir para o cemitério. */
