@@ -76,9 +76,9 @@ M.bate = (e, o, f, ctx: any = {}) => {
     if (F && F.zona !== 'campo' && L && L.id === F.id && L.anexos) { if (o.zona !== 'campo' || !L.anexos.some((x: Ref) => x.id === o.id && x.ts === o.ts)) return false; }   // "an Equipment that WAS attached to" (Zack Fair): o LKI da fonte que saiu
     else if (!F || !o.anexo || o.anexo.id !== F.id || o.anexo.ts !== F.ts) return false; }
   if (f.combateCom) {   // bloqueando ou bloqueada por uma criatura que bate em f (Sting: "as long as it's blocking or blocked by a Goblin or Orc"; 509.1h/506.4: quem saiu do campo saiu do combate)
-    const C = e.turno.combate; if (!C) return false;
+    const C = e.turno.combate; if (!C) return false; const L = f.combateCom.este && ctx.lki && ctx.lki.este;   // L: foto da fonte (Tinder Wall, 608.2h)
     const par: any[] = []; for (const r of C.atk) { if (r.id === o.id && r.ts === o.ts) par.push(...r.bloq); else if (r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts)) par.push(r); }
-    if (!par.some(x => { const y = e.objs[x.id]; return !!y && y.ts === x.ts && y.zona === 'campo' && M.bate(e, y, { ...f.combateCom, zona: 'campo' }, ctx); })) return false;
+    if (!par.some(x => { const y = e.objs[x.id]; return (!!L && L.id === x.id && L.ts === x.ts) || (!!y && y.ts === x.ts && y.zona === 'campo' && M.bate(e, y, { ...f.combateCom, zona: 'campo' }, ctx)); })) return false;
   }
   if (f.comAnexo === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !h.anexo || h.anexo.id !== o.id || h.anexo.ts !== o.ts || h.zona !== 'campo') return false; }   // a que a encantada está presa (Rune of Might: "it has 'Equipped creature gets +1/+1'" = a criatura que o Equipamento encantado equipa)
   if (f.anexadoA === 'encantado' && (o.zona !== 'campo' || o.encJog === undefined || o.encJog !== M.encantadoDe(e, ctx))) return false;   // "Curses attached to that player"
