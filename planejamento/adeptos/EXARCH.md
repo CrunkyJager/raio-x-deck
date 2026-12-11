@@ -75,5 +75,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Emeritus, Storm-Kiln Artist, Stormcatch Mentor, Coruscation Mage, Harmonic Prodigy (gatilho do Mago dobra), Riverpyre Verge,
   Training Center, Thundering Falls, Frostboil/Shineshadow Snarl, Fetid Heath, Mox Amber, Orzhov Enforcer, Ministrant of Obligation,
   Ophidian Eye, Sigil of Sleep). Subtipo: M.dadoDe(e, o).sub (M.temTipo só vê tipo). cards-db "p" é só o poder. Testada 834/4083.
+- 11/12 ~09h30: Moonsnare (mana) PROVADA em conserto-lacunas-2 @ da6404c6 (caso virou prova + caso novo: 2 Moonsnare + Ornithopter =
+  um {C}: Sol Ring sim, Mind Stone não). Lá sozinho falham 18 do lotes-spiritseer (consertos do main fora do ramo); da6404c6 + origin/main
+  juntos (merge de teste, só conflito no snapshot da análise): pasta prova 965/965. Nenhuma reprovada aberta.
 ## Próximo
 1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

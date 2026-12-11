@@ -1921,6 +1921,15 @@ caso('605.3', 'mana com custo de virar outras (Baylen): vira 2 fichas sem mana p
   igual(e.campo.filter(id => e.objs[id].n === 'Food').map(id => e.objs[id].virada), [true, true], 'as duas Food viram');
   igual([e.objs[baylen].virada, e.campo.some(id => e.objs[id].n === 'Treasure' && e.objs[id].virada), M.somaMana(e.jogs[0].reserva)], [false, false, 1], 'Baylen e a Treasure ficam; 1 de mana');
 });
+caso('605.3', 'mana com custo de virar outra (Moonsnare Prototype) entra no pagamento automático: duas Moonsnare e um Ornithopter = uma fonte; paga o Sol Ring virando o Ornithopter', () => {
+  const e = cena({ campo: [[0, 'Moonsnare Prototype'], [0, 'Moonsnare Prototype'], [0, 'Ornithopter']], mao: [[0, 'Sol Ring']] });
+  const ms = e.campo.filter(id => e.objs[id].n === 'Moonsnare Prototype'), orn = e.campo.find(id => e.objs[id].n === 'Ornithopter')!;
+  igual(M.fontesDeMana(e, 0, { soVirar: true }).filter(f => ms.includes(f.id)).length, 1, 'um Ornithopter só paga uma Moonsnare');
+  const pl = M.planoMana(e, 0, { g: 1 }); ok(!!pl && pl.passos.length === 1, 'o plano acha a mana');
+  M.ativarMana(e, 0, pl!.passos[0].id, pl!.passos[0].k, 0);
+  igual([e.objs[orn].virada, M.somaMana(e.jogs[0].reserva)], [true, 1], 'Ornithopter virado, 1 de mana');
+  igual(M.fontesDeMana(e, 0, { soVirar: true }).filter(f => ms.includes(f.id)).length, 0, 'sem outro artefato desvirado, a outra Moonsnare não é fonte');
+});
 caso('605.3a', 'mana com escolha no custo: Ashnod\'s Altar pergunta qual criatura sacrificar; não entra no solver (nem como fonte)', () => {
   const e = cena({ campo: [[0, "Ashnod's Altar"], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
   const altar = e.campo[0];
@@ -12739,6 +12748,22 @@ caso('701.9', "lote 105: descartar guarda quantas descartou (resultado) — Syph
   const cx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const f of M.carta('Syphon Mind').fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
   igual(e.jogs[0].zonas.mao.length - m0, 2, 'dois oponentes descartaram: compra 2');
+});
+caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
+  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
+  e.turno.ativo = 0; e.turno.passo = 'principal1';
+  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
+  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
+  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
+  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
+});
+caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
+  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
+  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
+  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
+  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
+  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

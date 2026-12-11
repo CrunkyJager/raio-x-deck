@@ -83,3 +83,9 @@ M.contaAte = (e: Estado, f: any, ctx: any, teto: number) => {
   for (const id of e.campo) if (M.bate(e, e.objs[id], ff, ctx) && ++c >= teto) break;
   return c;
 };
+/** 205.4e: instantânea/feitiço lendário só com criatura ou planeswalker lendário seu no campo (comandante no comando não conta) */
+const ehLenda = (e: Estado, o: Obj) => (M.dadoDe(e, o).super || []).includes('Legendary');
+M.lendaSemBase = (e: Estado, j: number, o?: Obj) => !!o && ehLenda(e, o)
+  && (M.temTipo(e, o, 'Sorcery') || M.temTipo(e, o, 'Instant'))
+  && !e.campo.some(id => { const F = e.objs[id];
+    return F.ctrl === j && ehLenda(e, F) && (M.temTipo(e, F, 'Creature') || M.temTipo(e, F, 'Planeswalker')); });
