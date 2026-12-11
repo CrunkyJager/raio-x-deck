@@ -226,7 +226,7 @@ const basico = (e: Estado, p: Pergunta) => {
       if (p.ctx.op === 'efeitoTemporario' && c.mana && e.turno.ativo === p.j)   // "pague {X} ou não ataca você" (Champions of Minas Tirith): paga se tem quem atacar
         return (c.mana.g || 0) + (p.ctx.x || 0) <= 4 && e.campo.some(id => { const x = o(id); return x.ctrl === p.j && !x.virada && M.temTipo(e, x, 'Creature'); }) ? k : 0;
       if (c.mana) return e.turno.ativo !== p.j || (c.mana.g || 0) + (p.ctx.x || 0) <= 1 ? k : 0;
-      if (c.vida) return J.vida - c.vida > 10 ? k : 0;
+      if (c.vida || c.dano) return J.vida - (c.vida || c.dano) > 10 ? k : 0;   // dano: Dwarven Scorcher
       if (c.sacrificar === 'este' && p.ctx.op === 'perderVida') return J.vida <= 3 ? k : 0;   // Withercrown: 1 de vida vale menos que a criatura
       return meu ? k : 0;
     }
@@ -262,7 +262,7 @@ const basico = (e: Estado, p: Pergunta) => {
         const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'reduzCusto');
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
-      if (p.ops[0].a === 'nome') return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.n !== op.v ? 0 : x.cmd ? 9 : 1), 0));
+      if (p.ctx?.o === 'nome') return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.n !== op.v ? 0 : x.cmd ? 9 : 1), 0));
       if (p.ops[0].a === 'numero')
         return Math.min(10, Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1)));
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));

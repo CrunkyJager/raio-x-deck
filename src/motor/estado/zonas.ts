@@ -148,8 +148,8 @@ const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => 
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o) || M.lendaSemBase(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
-// efeitoTemporario: "this turn" (Koma)
-M.ativBloqueada = (e: Estado, o: Obj, a?: Ativada) => { if (o.zona === 'campo' && M.tempNoObj(e, o, 'naoPodeAtivar')) return true;
+// a: a habilidade, ou true = uma de mana (menosMana não trava: Pithing Needle; excetoManaLealdade: Overwhelming Splendor)
+M.ativBloqueada = (e: Estado, o: Obj, a?: Ativada | boolean) => { if (o.zona === 'campo' && M.tempNoObj(e, o, 'naoPodeAtivar')) return true;   // Koma
   if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
     const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'naoPodeAtivar')));
     if (!L.length) return false;
@@ -157,16 +157,16 @@ M.ativBloqueada = (e: Estado, o: Obj, a?: Ativada) => { if (o.zona === 'campo' &
   }
   return ativBloq0(e, o, indice(e).est, a);
 };
-// excetoManaLealdade (Overwhelming Splendor): sem a habilidade (mana.ts) é de mana, então liberada
-const ativBloq0 = (e: Estado, o: Obj, ids: number[], a?: Ativada) => {
+const ativBloq0 = (e: Estado, o: Obj, ids: number[], a?: Ativada | boolean) => { const mana = a === true || (!!a && typeof a === 'object' && !!a.deMana);
   for (const id of ids) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) {
-      if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object') continue;
-      if (s.excetoManaLealdade && (!a || a.deMana || a.lealdade !== undefined)) continue;
+      if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object' || (mana && s.menosMana)) continue;
+      if (s.excetoManaLealdade && (!a || mana || (typeof a === 'object' && a.lealdade !== undefined))) continue;
+      const af = s.afeta.nome === 'escolhido' ? { ...s.afeta, nome: (F.escolha || {}).nome } : s.afeta; if (!af.nome && s.afeta.nome) continue;
       const c = { voce: F.ctrl, este: F.id };
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, c); } catch (_) { ok = false; } if (!ok) continue; }
-      if (M.bate(e, o, { zona: 'campo', ...s.afeta }, c)) return true;
+      if (M.bate(e, o, { zona: 'campo', ...af }, c)) return true;
     }
   }
   return false;
@@ -207,7 +207,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (portas) faceNova = M.facePortas(portas);
   const tsPilha = zDe === 'pilha' && zona === 'campo' ? o.ts : null;   // a mágica que ganhou palavra-chave até o fim do turno ("it gains haste until end of turn": Tyvar Kell, Arena of Glory) a mantém na permanente que vira
   Object.assign(o, { clone: zona === 'campo' ? clone : null, clone0: null, cloneFim: null, zona, ts: ++e.ts, virada: zona === 'campo' && virada, dano: 0, marc: {} as any, doente: true, ctrl: o.dono, ctrl0: undefined, escolha: null, mortal: false, conjurada: zona === 'campo' && (!!conjDe || !!conjurada), conjDe: zona === 'campo' ? conjDe : null, xConj: 0, voto: null, lealTurno: 0, usos: null, face: faceNova, aventura: null, encJog: undefined, anexo: zona === 'campo' && (conc || anexo) ? { id: (conc || anexo).o, ts: (conc || anexo).ts, ...(anexo && anexo.zona ? { zona: anexo.zona } : {}) } : null, concedida: zona === 'campo' && !!conc, virouAura: false, exPor: null, feridaPor: null, fundidaCom: null, preparada: false, previsto: null, tramado: null, suspensa: false, faceBaixo: zona === 'campo' && !!baixo, viradaComo: zona === 'campo' && baixo ? baixo : null, olham: null, portas, loucura: false, ganhos: zDe === 'pilha' && zona === 'campo' && o.gatPilha ? { gatS: o.gatPilha } : null, gatPilha: null, nivel: null, tEntrou: zona === 'campo' ? e.turno.n : null, protetor: undefined,
-    conjCom: zona === 'campo' && conj && (conj.chute || conj.presente || conj.prole || conj.iminente) ? { kicker: typeof conj.chute === 'number' ? conj.chute : !!conj.chute, presente: !!conj.presente, prole: !!conj.prole, iminente: !!conj.iminente } : null,
+    conjCom: zona === 'campo' && conj && (conj.chute || conj.presente || conj.prole || conj.iminente || conj.barganha) ? { kicker: typeof conj.chute === 'number' ? conj.chute : !!conj.chute, presente: !!conj.presente, prole: !!conj.prole, iminente: !!conj.iminente, barganha: !!conj.barganha } : null,
     proto: zona === 'campo' && !!conj && !!conj.prototipo });   // 702.160: conjurada como protótipo, entra com o custo/cor/P-R dele   // como foi conjurada (702.33d)
   if (tsPilha !== null && o.exCusto) for (const c of o.exCusto) { const x = e.objs[c.id]; if (x && x.ts === c.ts && x.exPor && x.exPor.id === o.id && x.exPor.ts === tsPilha) x.exPor = { id: o.id, ts: o.ts }; }   // exilada no custo da mágica (607.2a)
   if (zDe === 'pilha' && o.exCusto) o.exCusto = null;

@@ -33,12 +33,13 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
   const r: any[] = [];
   for (const id of e.campo) {
     const o = e.objs[id];
-    if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o)) continue;
+    if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !custoFiltro(a.custo) || temSo(a) || !M.atvSeOk(e, a, o) || !M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
-      if (p && p.length && p.some((x: Mana) => soma(x) >= n && soma(x) > 0)) r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
+      if (p && p.length && p.some((x: Mana) => soma(x) >= n && soma(x) > 0))
+        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
     });
   }
   return r;

@@ -51,7 +51,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
     while (lista.length < max) {
       let ops: AlvoEscolhido[] = M.alvosPossiveis(e, a, ctx).filter((x: AlvoEscolhido) => !lista.some(y => mesmo(x, y)) && !(Number.isInteger(a.diferenteDe) && (esc[a.diferenteDe] || []).some(y => mesmo(x, y)))
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o!].ctrl))).map((x: AlvoEscolhido) => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
-      if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); });   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada)
+      if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); }); if (a.mesmoJogador && lista.length) ops = ops.filter(x => jogDoAlvo(e, x) === jogDoAlvo(e, lista[0]));   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada); mesmoJogador: "from a single graveyard" (Hearse)
       if (a.vmDiferentes) ops = ops.filter(x => x.o === undefined || !lista.some(y => y.o !== undefined && M.dadoDe(e, e.objs[y.o]).vm === M.dadoDe(e, e.objs[x.o!]).vm)); if (a.vmTotal !== undefined) { const lim = M.qtd(e, a.vmTotal, ctx) ?? 0, ja = lista.reduce((t, y) => t + (y.o !== undefined ? M.dadoDe(e, e.objs[y.o]).vm || 0 : 0), 0); ops = ops.filter(x => x.o === undefined || ja + (M.dadoDe(e, e.objs[x.o]).vm || 0) <= lim); } if (a.dividemTipo) ops = ops.filter(x => M.dividemTipo(e, x, lista, ops));   // "total mana value N or less" (601.2c); dividemTipo: Secret Tunnel
       if (lista.length >= min && cabe) ops = ops.filter(x => cabe(total + 1, [...esc.flat().filter(Boolean), ...lista, x]));   // não dá para pagar
       if (lista.length >= min) ops.unshift({ a: 'pronto' });
@@ -84,10 +84,10 @@ M.parteDividida = (ctx: Ctx, f: Efeito, alvoObj: Obj, jog?: number) => {
   return x ? x.n || 0 : 0;
 };
 // "torna-se alvo" (CR 115.1, 603.2): um evento por objeto escolhido, quando a mágica/habilidade fica na pilha
-M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number) => {
+M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number, crime = false) => {   // crime: só ao conjurar/ativar/pôr gatilho (700.13)
   const vistos = new Set<any>();
   for (const l of alvos || []) for (const a of l || []) if (a.o !== undefined && !vistos.has(a.o)) { vistos.add(a.o); M.evento(e, { ev: 'alvoDe', id: a.o, por }); }
-}; M.alvosUsados = (fx: Efeito[]) => alvosUsados(fx);
+  if (crime) M.crimeGat(e, alvos, por); }; M.alvosUsados = (fx: Efeito[]) => alvosUsados(fx);
 const mesmo = (x: AlvoEscolhido, y: AlvoEscolhido) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)

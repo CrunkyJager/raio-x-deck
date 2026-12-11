@@ -206,5 +206,42 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   DICA bloqueio do meu lado: e.turno.ativo = 1, ate atacar, atacaCom(e, g, {jog: 0}), andaAte 'bloqueadores' e daí
   M.responder com parada `x.turno.passo !== 'bloqueadores'` (sem a parada o motor corre até o turno seguinte e o dano some na limpeza).
   Prova 1401 ok / 2 pulados.
+- 11/12 ~23h: pedido do SPIRITSEER: juntado origin/motor-faltas-111 (f070866c; conflito em gatilhos.ts: entrou o case 'crime')
+  e provadas em banco30-lote32: Magda, the Hoardmaster (Bolt no próprio gigante: nada; no oponente: 1 Tesouro virado; 2º
+  crime no turno: nada), Unlicensed Hearse (2º alvo só do mesmo cemitério; P/R 2/2) e Reckoner Bankbuster (última carga:
+  compra, Tesouro e Piloto; o Piloto sozinho tripula 3). Os três falham no commit anterior ao conserto.
+  O merge deixou pilha.ts com 65 linhas > 160 (teto 64): quebrei o comentário da linha do mesmoJogador.
+  npm test 2911 ok / 4 pulados; check 0 erros.
+- 11/12 ~18h20: 200 partidas Stangg com 0 erros (precisou RAIOX_TIMEOUT=2700: leva ~26 min; o teto de 15 min do raiox-pesado
+  corta sem resultado). Magda/Hearse/Bankbuster + merge motor-faltas-111 publicados.
+- 11/12 ~18h40: lote 33 (banco30-lote33, 25 verdes, nenhuma reprovada): rodas de compra (Prosperity, Peer into the Abyss,
+  Echo of Eons, Winds of Change, Whispering Madness, Dark Deal, Wheel and Deal, Teferi's Puzzle Box), Anjos e ganho de vida
+  (Archangel of Thune, Exemplar of Light, Resplendent Angel, Segovian Angel, Angel of Finality, Thraben Watcher, Seraph
+  Sanctuary, Starnheim Aspirant), Land Tax, Luminarch Ascension, Cleansing Nova, Devoted Druid, Runaway Steam-Kin, Young
+  Pyromancer, Rhythm of the Wild, Pearl Medallion, Myriad Landscape. Testada 1251/4189 (banco30 827/1538).
+- Dicas do lote 33: ganho de vida direto = M.ganharVida(e,0,q) + segue + resolveTudo. Gatilho da MINHA manutenção: andar até
+  'manutencao' do meu turno sem f e depois andaAte(e,'principal1', f) — o f precisa estar no andaAte que passa pela pergunta.
+  Mana tirando marcador (Steam-Kin) vem como 'manaEsc': responder com parada ()=>true e ler a reserva.
+- 11/12 ~19h10: lote 112 do SPIRITSEER (motor-faltas-112 @ fb34261c, juntado em prova-cartas) provado em banco30-lote33:
+  Realm-Scorcher Hellkite (barganha com ficha de Comida; 4 manas ao entrar, uma pergunta de cor por mana; sem barganha nada;
+  {1}{R} pinga) e Beseech the Mirror (barganha com Land Tax: VM 4 conjurada de graça; VM 5 vai para a mão; sem barganha
+  para a mão). Os dois falham antes do merge. npm test 2940 ok / 4 pulados; check 0 erros.
+- 11/12 ~20h: 200 partidas Stangg com o 112 juntado: erros 0; Hellkite/Beseech publicados (f8215b2a).
+- 11/12 ~21h: lote 34 (banco30-lote34, 21 verdes, 1 reprovada): Anjos (Inspiring Overseer, Linvala, Lyra, Avacyn, Youthful
+  Valkyrie, Angel of the Ruins, Metropolis Reformer, Herald of War, Emeria Shepherd), Farewell, Kindred Judgment, Accelerate,
+  Searslicer Goblin, Goblin Chirurgeon, Dwarven Mine, Kher Keep, Taurean Mauler, Druid of the Anima, Masked Vandal, Wren's Run
+  Packmaster, Mirror Entity. REPROVADA: Cemetery Prowler (mover de "a graveyard" sem dono = só o meu; banco precisa dono
+  "qualquer"). Lote 113 do SPIRITSEER (motor-faltas-113 @ 035bddb0) juntado e provado no mesmo arquivo: Galvanic Discharge
+  (com 2 de energia oferece 0..5) e Pithing Needle (nomeia Grim Monolith: desvirar travado, mana livre); os dois falham antes.
+- Dicas do lote 34: com Linvala/Needle o oponente pode nem parar na prioridade: ler M.ativBloqueada(e, o[, mana]). "Sem ataque"
+  precisa ate(e,'atacar') + fecha(e,'atacar'), senão o agente ataca sozinho. Dano: ler logo depois do resolveTudo (joga anda até
+  a limpeza).
+- 11/12 ~23h: lote 35 (banco30-lote35, 22 verdes, 2 reprovadas): The Master, Vault 12, Teval, Six (moer e retraçar), The Gitrog
+  Monster, Jan Jansen, Urza Chief Artificer, Hall of Heliod's Generosity, Spara's HQ, The World Tree, Leyline of the Guildpact,
+  Santuários (Northern/Southern Air Temple, Crescent Island Temple, The Spirit Oasis, Kyoshi Island Plaza, Aang's Journey), Zur the
+  Enchanter, Zur Eternal Schemer, Vivi Ornitier, Bilbo, Struggle for Project Purity. REPROVADAS: Colossal Grave-Reaver
+  (vaiCemiterio com grupo + doEvento) e White Lotus Hideout (filtro {1},{T}: 1 cor fora do pagamento).
+- Dicas do lote 35: tipo básico é subtipo (M.dadoDe(e,o).sub), não M.temTipo. ativa(e,n,k): k conta só as 'ativar' oferecidas
+  (a de mana não). Depois do joga o turno pode já ser do oponente: olhar e.turno.ativo antes de andar.
 ## Próximo
-1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 36 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

@@ -179,7 +179,7 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
 function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean, usados = new Set<number>()) {
   for (const id of e.campo) {
     const o = e.objs[id];
-    if (o.ctrl !== j || M.ativBloqueada(e, o)) continue;   // Linvala: nem as de mana (605.1a)
+    if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts

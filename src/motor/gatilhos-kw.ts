@@ -17,6 +17,18 @@ M.resguardoGat = function resguardo(e: Estado, ev: Evento) {
   }
 }
 M.custoResg = custoResg;
+// crime (CR 700.13): conjurar, ativar ou pôr na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta
+// no cemitério de um oponente. Um evento por mágica/habilidade, por mais alvos que tenha (Magda, the Hoardmaster).
+M.crimeGat = function crime(e: Estado, alvos: { o?: number; jog?: number }[][], por: number) {
+  const P = e.objs[por]; if (!P) return;
+  const j = P.pil ? P.pil.ctrl : P.ctrl, op = (k: number) => k !== j && !e.jogs[k].saiu;
+  const eh = (a: { o?: number; jog?: number }) => {
+    if (a.jog !== undefined) return op(a.jog);
+    const O = a.o !== undefined ? e.objs[a.o] : null;
+    return !!O && op(O.zona === 'campo' || O.zona === 'pilha' ? O.ctrl : O.zona === 'cemiterio' ? O.dono : j);
+  };
+  if ((alvos || []).some(l => (l || []).some(eh))) M.evento(e, { ev: 'crime', j, por });
+};
 // proeza (CR 702.108a): "sempre que você conjura uma mágica que não é de criatura, esta recebe +1/+1 até o fim do
 // turno". Cada instância dispara à parte (702.108b). Lida no dado da carta e nas palavras-chave dadas (kwDe), só de
 // quem tem proeza no dado base ou no índice de quem recebe habilidade: varrer kwDe do campo a cada mágica custaria O(campo).

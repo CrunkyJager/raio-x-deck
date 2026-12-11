@@ -13042,6 +13042,117 @@ caso('608.2h', "lote 110: Tinder Wall sacrificada no custo — o gigante que ela
   ok(M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: foto } } as any), 'com a foto da parede: é a criatura que ela bloqueava');
   ok(!M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: { id: tw.id, ts: -1 } } } as any), 'foto de outro objeto: não vale');
 });
+caso('700.13', "lote 111: Magda, the Hoardmaster — crime (mirar oponente ou coisa dele) cria Tesouro virado, uma vez por turno; mirar o que é seu não", () => {
+  const e = cena({ campo: [[0, 'Magda, the Hoardmaster'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], [0, 'Lightning Bolt']] }); e.pend = [];
+  const tes = () => e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.ctrl === 0 && o.n === 'Treasure');
+  ok(M.gatOk(M.carta('Magda, the Hoardmaster').gat[0]), 'gatilho aceito');
+  M.avancar(e); conj(e, 'Lightning Bolt'); alvoObj(e, 'Hill Giant'); resolvePilha(e); igual(tes().length, 0, 'mirar o próprio gigante não é crime');
+  conj(e, 'Lightning Bolt'); alvoJog(e, 1); resolvePilha(e); igual(tes().length, 1, 'mirar o oponente: Tesouro'); ok(tes()[0].virada, 'entra virado');
+  conj(e, 'Lightning Bolt'); alvoObj(e, 'Grizzly Bears'); resolvePilha(e); igual(tes().length, 1, 'segundo crime no turno: nada');
+  igual([e.jogs[1].vida, naZona(e, 1, 'cemiterio')], [37, ['Grizzly Bears']], 'os Bolts resolveram');
+});
+caso('115.3', "lote 111: Unlicensed Hearse — até duas cartas de UM cemitério só: depois da primeira, só sobram as do mesmo cemitério", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Unlicensed Hearse'], [1, 'Grizzly Bears', { zona: 'cemiterio' }], [1, 'Hill Giant', { zona: 'cemiterio' }], [2, 'Forest', { zona: 'cemiterio' }]] }); e.pend = [];
+  const uh = objN(e, 0, 'Unlicensed Hearse'); M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === uh.id);
+  ok(e.perg.tipo === 'alvo', 'pede alvo'); respE(e, o => o.a === 'alvo' && o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears');
+  const ops = e.perg.ops.filter((o: Opcao) => o.a === 'alvo').map((o: Opcao) => e.objs[o.o!].n);
+  igual(ops, ['Hill Giant'], 'a Forest de outro cemitério não aparece');
+});
+caso('702.166', "lote 112: Realm-Scorcher Hellkite — barganha: sacrificar um artefato ao conjurar; ao entrar, se foi barganhada, 4 manas de qualquer cor", () => {
+  const e = cena({ campo: [...terras(6, 'Mountain'), [0, 'Sol Ring']], mao: [[0, 'Realm-Scorcher Hellkite']] }); e.pend = [];
+  const tot = (m: any) => Object.values<number>(m || {}).reduce((a, x) => a + x, 0);
+  M.avancar(e); conj(e, 'Realm-Scorcher Hellkite'); ok(e.perg && e.perg.tipo === 'opcao', 'pergunta: com ou sem barganha');
+  respE(e, o => o.v.barganha); for (let g = 0; e.perg && e.perg.tipo === 'custo' && g < 3; g++) respE(e, o => o.a !== 'nenhum');
+  igual(naZona(e, 0, 'cemiterio'), ['Sol Ring'], 'o Sol Ring foi sacrificado');
+  const cores = ['W', 'U', 'B', 'R']; let i = 0;
+  for (let g = 0; e.perg && g < 20; g++) {
+    if (e.perg.ops.some((o: Opcao) => o.a === 'cor')) { const c = cores[i++]; respE(e, o => o.a === 'cor' && o.v === c); } else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  igual([e.jogs[0].reserva.W, e.jogs[0].reserva.U, e.jogs[0].reserva.B, e.jogs[0].reserva.R], [1, 1, 1, 1], 'cada mana na cor escolhida');
+  igual(tot(e.jogs[0].reserva), 4, 'barganhada: 4 manas');
+  const f = cena({ campo: [...terras(6, 'Mountain'), [0, 'Sol Ring']], mao: [[0, 'Realm-Scorcher Hellkite']] }); f.pend = [];
+  M.avancar(f); conj(f, 'Realm-Scorcher Hellkite'); if (f.perg && f.perg.tipo === 'opcao') respE(f, o => !o.v.barganha);
+  resolvePilha(f); igual([naZona(f, 0, 'cemiterio'), tot(f.jogs[0].reserva)], [[], 0], 'sem barganha: nada sacrificado, sem mana');
+  const g = cena({ campo: terras(6, 'Mountain'), mao: [[0, 'Realm-Scorcher Hellkite']] }); g.pend = [];
+  M.avancar(g); conj(g, 'Realm-Scorcher Hellkite'); ok(!g.perg || g.perg.tipo !== 'opcao', 'sem o que sacrificar: nem pergunta');
+});
+caso('702.166', "lote 112: Beseech the Mirror barganhada — exila a buscada e conjura de graça se vm ≤ 4; a terra (não conjurável) vai para a mão", () => {
+  const e = cena({ campo: [...terras(4, 'Swamp'), [0, 'Sol Ring'], [0, 'Grizzly Bears', { zona: 'grimorio' }]], mao: [[0, 'Beseech the Mirror']] }); e.pend = [];
+  ok(M.fxSuportado(M.carta('Beseech the Mirror').fx), 'aceito');
+  M.avancar(e); conj(e, 'Beseech the Mirror'); respE(e, o => o.v.barganha);
+  for (let g = 0; e.perg && e.perg.tipo === 'custo' && g < 3; g++) respE(e, o => o.a !== 'nenhum');
+  ok(naZona(e, 0, 'cemiterio').includes('Sol Ring'), 'Sol Ring sacrificado');
+  const gb = e.jogs[0].zonas.grimorio.find((id: number) => e.objs[id].n === 'Grizzly Bears');
+  for (let g = 0; e.perg && g < 20; g++) {
+    const P = e.perg; if (P.tipo === 'busca' || P.tipo === 'buscar') respE(e, o => o.id === gb || o.ids?.includes?.(gb));
+    else if (P.tipo === 'jogar') respE(e, o => o.a === 'jogar'); else if (P.tipo === 'acao' && !e.pilha.length) break; else respE(e, o => o.a === 'passar' || true);
+  }
+  ok(e.campo.some(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === 0), 'Grizzly Bears conjurada de graça e no campo');
+});
+caso('107.14', "lote 113: Galvanic Discharge — ganha {E}{E}{E} e paga quanta energia quiser (0 até a que tem); o dano é o que pagou", () => {
+  for (const [paga, morre] of [[3, true], [1, false]] as const) {
+    const e = cena({ campo: [[0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Galvanic Discharge']] }); e.pend = []; e.jogs[0].marc = { energy: 2 };
+    ok(M.fxSuportado(M.carta('Galvanic Discharge').fx), 'aceito');
+    M.avancar(e); conj(e, 'Galvanic Discharge'); alvoObj(e, 'Hill Giant'); let vs: number[] = [];
+    for (let g = 0; e.perg && g < 10; g++) {
+      if (e.perg.ops.some((o: Opcao) => o.a === 'escolha')) { vs = e.perg.ops.map((o: Opcao) => o.v); respE(e, o => o.v === paga); }
+      else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+    }
+    igual(vs, [5, 4, 3, 2, 1, 0], 'opções de 0 até a energia que tem (2 + 3), do maior ao 0');
+    igual(e.jogs[0].marc.energy, 5 - paga, 'sobra a energia não paga');
+    igual(naZona(e, 1, 'cemiterio').includes('Hill Giant'), morre, paga + ' de dano no Hill Giant (3/3)');
+  }
+});
+caso('201.3', "lote 113: Pithing Needle — ao entrar escolhe um nome (o agente: a carta do oponente com habilidade ativada); trava as ativadas daquele nome, menos as de mana", () => {
+  const e = cena({ campo: [[0, 'Mountain'], [1, 'Grim Monolith'], [1, 'Llanowar Elves']], mao: [[0, 'Pithing Needle']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Pithing Needle'); let ops: string[] = [];
+  for (let g = 0; e.perg && g < 10; g++) {
+    if (e.perg.ops.some((o: Opcao) => o.a === 'nome')) { ops = e.perg.ops.map((o: Opcao) => o.v); respE(e, o => o.v === 'Grim Monolith'); }
+    else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  igual(ops, ['Grim Monolith', 'Island'], 'nomes: a do oponente com ativada (o Llanowar só tem a de mana), depois um nome inofensivo');
+  const P = objN(e, 0, 'Pithing Needle'), G = objN(e, 1, 'Grim Monolith'), L = objN(e, 1, 'Llanowar Elves');
+  igual(P.escolha && P.escolha.nome, 'Grim Monolith', 'escolheu o nome da carta do oponente com ativada que não é de mana');
+  ok(M.ativBloqueada(e, G), 'o desvirar do Grim Monolith ({4}) não ativa');
+  ok(!M.ativBloqueada(e, G, true), 'a habilidade de mana do Grim Monolith continua');
+  ok(!M.ativBloqueada(e, L), 'outro nome: livre');
+  M.mover(e, P.id, 'cemiterio'); ok(!M.ativBloqueada(e, G), 'sem a Needle no campo: livre');
+});
+caso('118.12', "lote 114: Dwarven Scorcher — 1 de dano na criatura, a menos que quem a controla escolha levar 2 de dano do Scorcher", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: [[0, 'Dwarven Scorcher'], [1, 'Hill Giant']] }); e.pend = [];
+    ok(M.fxSuportado(M.carta('Dwarven Scorcher').atv[0].fx), 'aceito');
+    const ds = objN(e, 0, 'Dwarven Scorcher'), hg = objN(e, 1, 'Hill Giant'), v0 = e.jogs[1].vida;
+    M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ds.id); alvoObj(e, 'Hill Giant'); let quem = -1, ops: string[] = [];
+    for (let g = 0; e.perg && g < 10; g++) {
+      if (e.perg.tipo === 'aMenosQuePagar') { quem = e.perg.j; ops = e.perg.ops.map((o: Opcao) => o.a); respE(e, o => o.a === (paga ? 'pagar' : 'naoPagar')); }
+      else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+    }
+    igual([quem, ops], [1, ['naoPagar', 'pagar']], 'quem decide é o controlador do Hill Giant');
+    igual([e.jogs[1].vida, hg.dano], paga ? [v0 - 2, 0] : [v0, 1], paga ? 'levou 2, a criatura nada' : 'a criatura leva 1');
+    ok(naZona(e, 0, 'cemiterio').includes('Dwarven Scorcher'), 'o Scorcher foi sacrificado');
+  }
+  ok(!M.fxSuportado([{ op: 'dano', em: { alvo: 0 }, qtd: 1, aMenosQue: { quem: 'controlador', custo: { dano: 0 } } }]), 'dano 0: recusa');
+});
+caso('702.teamwork', "lote 114: HULK SMASH! — teamwork 4: vira criaturas com poder total 4 ao conjurar e faz os dois modos; sem pagar, um modo só; sem poder, nem pergunta", () => {
+  const monta = (meus: string[]) => { const e = cena({ campo: [...terras(2, 'Mountain'), ...meus.map(n => [0, n] as any), [1, 'Sol Ring'], [1, 'Llanowar Elves']], mao: [[0, 'HULK SMASH!']] }); e.pend = []; return e; };
+  const e = monta(['Grizzly Bears', 'Hill Giant']); let modo = false;
+  M.avancar(e); conj(e, 'HULK SMASH!'); ok(e.perg && e.perg.tipo === 'talvez' && e.perg.ctx.op === 'equipe', 'pergunta o teamwork primeiro');
+  respE(e, o => o.a === 'sim');
+  const alvo: Record<number, string> = { 0: 'Sol Ring', 1: 'Hill Giant', 2: 'Llanowar Elves' };
+  for (let g = 0; e.perg && g < 20; g++) {
+    const P = e.perg; if (P.tipo === 'modo') modo = true;
+    if (P.tipo === 'alvo') respE(e, o => o.o !== undefined && e.objs[o.o].n === alvo[P.ctx.i ?? P.ctx.alvo ?? 0]);
+    else if (P.tipo === 'custo') respE(e, o => o.a === 'virar');
+    else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  ok(!modo, 'com teamwork não escolhe modo: os dois');
+  igual([objN(e, 0, 'Grizzly Bears').virada, objN(e, 0, 'Hill Giant').virada], [true, true], 'virou 2 + 3 de poder');
+  igual(naZona(e, 1, 'cemiterio').sort(), ['Llanowar Elves', 'Sol Ring'], 'destruiu o Sol Ring e o Hill Giant matou o Llanowar');
+  const f = monta(['Grizzly Bears', 'Hill Giant']); M.avancar(f); conj(f, 'HULK SMASH!'); respE(f, o => o.a === 'nao');
+  ok(f.perg && f.perg.tipo === 'modo', 'sem teamwork: escolhe um modo');
+  const g = monta(['Grizzly Bears']); M.avancar(g); conj(g, 'HULK SMASH!'); ok(!(g.perg && g.perg.tipo === 'talvez'), 'poder 2: nem pergunta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
