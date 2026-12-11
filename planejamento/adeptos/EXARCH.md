@@ -206,5 +206,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   DICA bloqueio do meu lado: e.turno.ativo = 1, ate atacar, atacaCom(e, g, {jog: 0}), andaAte 'bloqueadores' e daí
   M.responder com parada `x.turno.passo !== 'bloqueadores'` (sem a parada o motor corre até o turno seguinte e o dano some na limpeza).
   Prova 1401 ok / 2 pulados.
+- 11/12 ~23h: pedido do SPIRITSEER: juntado origin/motor-faltas-111 (f070866c; conflito em gatilhos.ts: entrou o case 'crime')
+  e provadas em banco30-lote32: Magda, the Hoardmaster (Bolt no próprio gigante: nada; no oponente: 1 Tesouro virado; 2º
+  crime no turno: nada), Unlicensed Hearse (2º alvo só do mesmo cemitério; P/R 2/2) e Reckoner Bankbuster (última carga:
+  compra, Tesouro e Piloto; o Piloto sozinho tripula 3). Os três falham no commit anterior ao conserto.
+  O merge deixou pilha.ts com 65 linhas > 160 (teto 64): quebrei o comentário da linha do mesmoJogador.
+  npm test 2911 ok / 4 pulados; check 0 erros.
 ## Próximo
 1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
