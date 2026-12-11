@@ -1242,6 +1242,10 @@
      "type": "boolean",
      "description": "descartar esta carta como custo (canalizar, Trumpeting Carnosaur): a habilidade é ativada da mão"
     },
+    "descartarMao": {
+     "const": true,
+     "description": "descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)"
+    },
     "vida": {
      "anyOf": [
       {

@@ -12436,6 +12436,54 @@ caso('701.13a', "lote 95: Wrenn and Realmbreaker −2 — moe 3 e pode pôr na m
   igual(vistas.filter(v => v.length)[0], ['Forest', 'Grizzly Bears'], 'só as permanentes moídas agora: nem o Bolt nem o Elves antigo');
   igual([naZona(e, 0, 'mao').filter(n => n !== 'Wrenn and Realmbreaker'), naZona(e, 0, 'cemiterio').sort()], [['Grizzly Bears'], ['Forest', 'Lightning Bolt', 'Llanowar Elves']], 'Bears na mão; o resto no cemitério');
 });
+caso('603.7', "lote 96: Glimpse the Impossible — exila 3, joga neste turno; no próximo passo final as que sobraram no exílio vão ao cemitério e viram fichas Eldrazi Spawn 0/1", () => {
+  const e = cena({});
+  for (const n of ['Grizzly Bears', 'Lightning Bolt', 'Forest']) e.por(0, n, { zona: 'grimorio' });
+  e.por(0, 'Shock', { zona: 'exilio' });   // já estava no exílio: não é dela
+  const gl = e.por(0, 'Glimpse the Impossible', { zona: 'mao' }), fxs = M.dadoDe(e, gl).fx;
+  const cx: any = { voce: 0, este: gl.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, () => ({ a: 'nao' }));
+  igual(naZona(e, 0, 'exilio').sort(), ['Forest', 'Grizzly Bears', 'Lightning Bolt', 'Shock'], 'exilou as 3 do topo');
+  igual(e.atras!.length, 1, 'um gatilho atrasado para o passo final');
+  igual(e.atras![0].g.deQuem, 'cadaJogador', '"the next end step": o próximo passo final, de quem for');
+  M.mover(e, e.jogs[0].zonas.exilio.find(id => e.objs[id].n === 'Lightning Bolt')!, 'cemiterio');   // jogou o Bolt
+  const A = e.atras![0], c2: any = { voce: 0, este: gl.id, alvos: [], ilegal: {}, lki: { alvos: [] }, ...A.mem };
+  for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
+  igual(naZona(e, 0, 'exilio'), ['Shock'], 'as duas que sobraram saem do exílio; o Shock (de antes) fica');
+  igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', 'Lightning Bolt'], 'vão ao cemitério');
+  const fichas = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === 0 && o.ficha && (M.dadoDe(e, o).sub || []).includes('Spawn'));
+  igual(fichas.length, 2, 'uma ficha Eldrazi Spawn para cada uma posta no cemitério (o Bolt jogado não conta)');
+  igual(M.dadoDe(e, fichas[0]).pt, [0, 1], 'ficha 0/1');
+});
+caso('603.7', "lote 96: Mnemonic Betrayal — exila os cemitérios dos oponentes; no próximo passo final as que ainda estão no exílio voltam ao cemitério do dono", () => {
+  const e = cena({});
+  for (const n of ['Counterspell', 'Grizzly Bears', 'Forest']) e.por(1, n, { zona: 'cemiterio' });
+  e.por(1, 'Shock', { zona: 'exilio' });   // já estava no exílio: fica
+  e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });   // o seu cemitério não é tocado
+  const mb = e.por(0, 'Mnemonic Betrayal', { zona: 'mao' }), fxs = M.dadoDe(e, mb).fx;
+  const cx: any = { voce: 0, este: mb.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, () => ({ a: 'nao' }));
+  igual([naZona(e, 1, 'exilio').sort(), naZona(e, 1, 'cemiterio'), naZona(e, 0, 'cemiterio')], [['Counterspell', 'Forest', 'Grizzly Bears', 'Shock'], [], ['Lightning Bolt']], 'exilou só o cemitério do oponente');
+  igual(e.atras!.length, 1, 'um gatilho atrasado para o passo final');
+  M.mover(e, e.jogs[1].zonas.exilio.find(id => e.objs[id].n === 'Grizzly Bears')!, 'campo');   // conjurou o Bears
+  const A = e.atras![0], c2: any = { voce: 0, este: mb.id, alvos: [], ilegal: {}, lki: { alvos: [] }, ...A.mem };
+  for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
+  igual([naZona(e, 1, 'exilio'), naZona(e, 1, 'cemiterio').sort()], [['Shock'], ['Counterspell', 'Forest']], 'as que sobraram voltam ao cemitério do dono; o Bears conjurado e o Shock de antes não');
+});
+caso('605.3', "lote 97: Lion's Eye Diamond — descartar a MÃO e sacrificar são custo; 3 manas de UMA cor; só com prioridade (não paga mágica sendo conjurada)", () => {
+  const a = M.carta("Lion's Eye Diamond").atv[0]; ok(M.custoSuportado(a.custo) && M.custoManaOk(a.custo), 'custo aceito');
+  ok(!M.custoSuportado({ descartarMao: 2 } as any), 'descartarMao só true');
+  const e = cena({ campo: [[0, "Lion's Eye Diamond"]] });
+  for (const n of ['Grizzly Bears', 'Forest']) e.por(0, n, { zona: 'mao' });
+  const led = objN(e, 0, "Lion's Eye Diamond");
+  ok(!M.fontesDeMana(e, 0, { soVirar: true }).some(f => f.id === led.id), 'fora das fontes para pagar mágica (activate only as an instant)');
+  const fo = M.fontesDeMana(e, 0).find(f => f.id === led.id)!; ok(!!fo, 'com prioridade, pode');
+  const k = fo.pacotes.findIndex((p: any) => p.R === 3); ok(k >= 0 && fo.pacotes.every((p: any) => Object.values(p).filter(v => v).length === 1), 'cada escolha = 3 de uma cor só');
+  M.ativarMana(e, 0, led.id, fo.k, k);
+  igual([e.jogs[0].reserva.R, naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio').sort()], [3, [], ['Forest', 'Grizzly Bears', "Lion's Eye Diamond"]], 'RRR; mão descartada e o LED no cemitério');
+  const e2 = cena({ campo: [[0, "Lion's Eye Diamond"]] });
+  ok(M.fontesDeMana(e2, 0).some(f => f.id === objN(e2, 0, "Lion's Eye Diamond").id), 'com a mão vazia também pode');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
