@@ -1,5 +1,13 @@
 # Notas do projeto — Raio-X do Deck
 
+## Unluckiest (maldições), parte 3 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3` sobre origin/prova-cartas)
+- Placar: no banco 78/78 · motor joga 67/78 · testada 67/78 (todas as maldições do deck; 59 casos em `src/motor/testes/prova/unluckiest.test.ts`).
+- Overwhelming Splendor: `naoPodeAtivar` com `excetoManaLealdade` e afeta `{ctrl: 'encantado', zona: 'qualquer'}`; `M.ativBloqueada(e, o, a?)` recebe a habilidade (sem ela = de mana, liberada) e o `podeAtivar` confere fora do campo também (reciclar). Serve para a Pithing Needle quando houver o nome escolhido no filtro de fonte.
+- Maddening Hex: `dano` com `qtd {dado: 6}` (já existia, CR 706) e `anexar` com `anexarJog: 'oponenteAleatorio'` (a Aura de jogador passa a outro oponente do dono, sorteado com `M.aleat`; sem outro, fica).
+- Curse of Silence: `escolher` com `o: 'nome'` ao entrar (opções = nomes das não-terreno dos oponentes; o agente básico nomeia o comandante deles), filtro `nome: 'escolhido'` (`nomeDoFiltro` em estado/tipos-comum.ts), `aumentaCusto` com `ctrl: 'encantado'` (pilha/aumento.ts).
+- Curse of Echoes: jogador `naoEncantado` ("each other player"; `repetirCada`) e `copiarMagica` com `quem: 'cadaAtual'` (quem copia e controla a cópia).
+- Faltam no deck (fora as maldições): Unluckiest Planeswalker, Alexios, Alicia, Bigger on the Inside, Brazen Bluff, Forge of Heroes, Jaya's Phoenix, Liliana's/Rowan's Talent, Puppet Master, Smoke Spirits' Aid.
+
 ## Unluckiest (maldições), parte 2 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-2` sobre a junta-304 + maldicoes-prova + motor-faltas-108)
 - Placar: no banco 78/78 · motor joga 63/78 · testada 64/78 (53 casos em `src/motor/testes/prova/unluckiest.test.ts`).
 - Curse of Hospitality: filtro `atacando: 'encantado'` (atropelar para quem ataca o encantado), gatilho `dano` com `aJogador: 'encantado'`, `jogar` com `quem: 'controlador'` (a permissão vai para quem controla o objeto do evento, não para o dono da maldição).
