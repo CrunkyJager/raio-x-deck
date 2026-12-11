@@ -1,5 +1,8 @@
 # Notas do projeto — Raio-X do Deck
 
+## Sanctum of Calm Waters: "pode X; se fizer, Y" com o pode no gatilho (11/12/2026, WRAITHSEER, ramo `conserto-sanctum`)
+- O `talvez` do gatilho inteiro (603.5, `pilha.ts`) não gravava nada no ctx, e o `se: {pagou: true}` do efeito seguinte dava falso: a Sanctum comprava e não descartava. Agora o sim grava `ctx.talvezGat`, e o `se.pagou` usa esse sim quando nenhum efeito anterior gravou `ctx.pagou` (`estado/filtros.ts`). Efeito com talvez próprio ou sacrifício continua mandando. Caso 603.5 Sanctum.
+
 ## v0.286 (10/12/2026, FARSEER)
 - Terreno na troca fraca (terra-piso3) sem tirar peça do plano; consertos provados (Puresteel, Akiri, Spire, Trailblazer); lotes 96–97. T49 fechada: carga 0,92 MB.
 
@@ -13,7 +16,9 @@
 - Deck `planejamento/decks/unluckiest-maldicoes.txt`. Curse of Opulence já estava provada (caso 508.1).
 - Gatilho com `jog: 'encantado'` ou `deQuem: 'encantado'` ("at the beginning of enchanted player's upkeep", "whenever enchanted player casts"): antes o `relJog` de `gatilhos.ts` tratava como "qualquer jogador" e a maldição dispararia para todos. Agora só o jogador que a Aura encanta (`M.encantadoDe`). `deQuem` ganhou `encantado` no esquema.
 - Substituição de dano com `jog: 'encantado'` (Curse of Bloodletting, dobro): aceita no `SUBST.dano` e lida em `substdano.ts`.
-- Casos 303.4a e 614.1a. Pendente: as ~40 maldições do deck ainda não estão no banco (fila-auto); depois conferir cada uma pelo Oracle. Faltam no motor: Curse of Misfortunes (buscar uma Curse e anexar ao mesmo jogador) e Trespasser's Curse.
+- Casos 303.4a e 614.1a. Pendente: as ~40 maldições do deck ainda não estão no banco (fila-auto); depois conferir cada uma pelo Oracle. Reflexo +1/+1 da Agatha ainda pendente.
+- Trespasser's Curse: filtro `ctrl: 'encantado'` (`quemBate` em `estado/filtros.ts`), "creature enters under enchanted player's control" (caso 303.4a).
+- Curse of Misfortunes: `buscar` com `anexarJog: 'encantado'` (`fx/maldicao.ts`): tira da busca os nomes das Curses já presas ao jogador e prende a nova a ele sem mirar (303.4f). `naoNome` aceita lista (uso interno).
 
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.

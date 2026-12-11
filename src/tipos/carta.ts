@@ -240,7 +240,7 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta (Trespasser's Curse: "a creature enchanted player controls")
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
    */
   ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
   dono?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
@@ -1224,6 +1224,10 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
+  /**
+   * buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   */
+  anexarJog?: 'encantado';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */

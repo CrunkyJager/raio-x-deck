@@ -134,5 +134,33 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   of Safety. REPROVADA → WRAITHSEER: Sanctum of Calm Waters (compra e não descarta: talvez no gat não grava ctx.pagou).
   Dica: Go-Shintai no passo final: cena com passo 'principal2', senão o agente ataca no meio. Com 3 jogadores, ativo = 2 antes
   da minha manutenção. Pasta prova 1163 ok / 0 falha. Testada 1001/4149, banco30 632/1538.
+- 11/12 ~14h40: lote 26 (banco30-lote26.test.ts, 35 verdes, aristocratas): Zulaport, Bastion, Elas il-Kor, Meathook, Teysa Karlov e
+  Drivnod (dobram gatilho de morte), Grave Pact, Dictate of Erebos, Hunted Witness, Indebted Spirit, Sifter, Teysa Orzhov Scion,
+  Broodmoth, Athreos, Liliana Dreadhorde, Phyrexian Altar/Tower, High Market, Bartolomé, Warren Soultrader, Priest of Forgotten
+  Gods, Deadly Dispute, Corrupted Conviction, Diabolic Intent, Braids, Bolas's Citadel, Toxic Deluge, Despark, Mystical Tutor,
+  Gamble, Shattered Sanctum. Nenhuma reprovada. Dica: sacrificar CRIATURA por mana (Altar, Tower) não entra no plano automático
+  (mana-sac.ts): o teste ativa o 'manaEsc' antes de conjurar. Juntado origin/main @ 354bdd4c. Pasta prova 1200 ok / 0 falha.
+  Testada 1032/4149, banco30 663/1538.
+- 11/12 ~15h10: lote 27 (banco30-lote27.test.ts, 31 verdes, landfall e terrenos): Lotus Cobra, Courser of Kruphix, Tireless
+  Tracker, Rampaging Baloths, Emeria Angel, Omnath (Rage e Roil), Risen Reef, Roil Elemental, Retreat to Coralhelm, Mossborn
+  Hydra, Ancient Greenwarden, Aesi, Springheart Nantuko, Azusa, Exploration, Explore, Ramunap Excavator, Growth Spiral,
+  Scapeshift, Splendid Reclamation, Fabled Passage, Boros Garrison, Simic Growth Chamber, Essence Warden, Howling Mine,
+  Night's Whisper, Sheoldred the Apocalypse, Go for the Throat, Mortify. REPROVADA → WRAITHSEER: Valakut Exploration (passo
+  final: a ligação 607 entre os dois gatilhos não é guardada; exilar e jogar dali passa). Juntado origin/conserto-sanctum
+  (WRAITHSEER @ 93064ff8): Sanctum of Calm Waters virou prova.
+  DICA: sem nada a fazer, o motor passa a vez sozinho (a reserva some e o turno muda): pôr um Ornithopter na mão da cena quando
+  o teste olha a reserva ou "não pode jogar mais um terreno". Pasta prova 1232 ok / 0 falha. Testada 1068/4189, banco30 695/1538.
+- 11/12 ~16h: lote 28 (banco30-lote28.test.ts, 24 verdes): Graypelt Refuge, Scoured Barrens, Sandsteppe Citadel, Scattered
+  Groves, Murmuring Bosk, Stormcarved Coast, Mistrise Village (só a entrada; o "não pode ser anulado" fica de fora), Cascade
+  Bluffs (filtro conferido pagando Cackling Counterpart), Access Tunnel, Flame of Anor (um modo; dois com Mago), Expressive
+  Iteration, Jeska's Will, Niv-Mizzet Parun, Hullbreaker Horror, Extinguish All Hope, Rite of Oblivion (com flashback), Lethal
+  Scheme (convocar + tramar), Magic Damper, Feasting Hobbit, Prize Pig, Prosperous Innkeeper, Rapacious Guest, Motivated Pony.
+  REPROVADA → WRAITHSEER: Banquet Guests (afinidade por Comida não conta: o motor procura Food como tipo, é subtipo).
+  Juntado origin/conserto-valakut (WRAITHSEER @ ea0f09e5): Valakut Exploration virou prova.
+  DICAS: modos vêm um por pergunta ('modo', a 2ª com 'pronto'); M.bloqueiaEste(e, bloqueador, atacante) confere "não pode ser
+  bloqueada"; ativa(e, nome, k) usa k = índice entre as ativações oferecidas, não o número da habilidade. testada.mjs lia o
+  laço for (const n of [...]) do lote 27 como lista de cartas (contava Forest/Island/Plains): virou forEach.
+  Pasta prova 1257 ok / 6 pulados / 0 falha. Testada 1089/4189, banco30 719/1538.
 ## Próximo
-1. Lote 26 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Juntar a v0.299 do main quando sair e conferir a prova da Sisay/Agatha (pedido do FARSEER).
+2. Lote 29 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
