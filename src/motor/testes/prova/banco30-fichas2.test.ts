@@ -68,10 +68,11 @@ prova('Gilded Goose', 'voar; ao entrar uma Comida; {1}{G},{T}: Comida; {T}, sacr
   const f = cena({ campo: [[0, 'Gilded Goose'], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Llanowar Elves'], [0, 'Plains']] });   // Plains na mão: segura a principal (jogada) sem dar {G}
   M.avancar(f); ativa(f, 'Gilded Goose', 0); resolveTudo(f); igual(nomes(f), ['Food'], 'criou Comida');
   objN(f, 0, 'Gilded Goose').virada = false; igual(f.turno.passo, 'principal1');   // a pergunta aberta é de antes de desvirar: lista de novo
-  // a habilidade vem como 'manaEsc' (escolhe a cor com prioridade); o plano de pagamento não a usa sozinho: gera a mana antes
-  const ops = M.opcoesPrioridade(f, 0); const k = ops.findIndex((o: any) => o.a === 'manaEsc' && f.objs[o.id].n === 'Gilded Goose' && JSON.stringify(o).includes('"G"'));
-  ok(ops.filter((o: any) => o.a === 'manaEsc' && f.objs[o.id].n === 'Gilded Goose').length === 5, 'cinco cores');
-  f.perg = { tipo: 'acao', j: 0, ops } as any; M.responder(f, k >= 0 ? k : ops.findIndex((o: any) => o.a === 'manaEsc'));
+  // a habilidade vem como 'manaEsc' (antes) ou 'mana' com escolha de cor (conserto-lacunas-1 @ bfcbf542: entra no plano automático); gera a mana antes
+  const ehGoose = (o: any) => (o.a === 'manaEsc' || o.a === 'mana') && f.objs[o.id]?.n === 'Gilded Goose';
+  const ops = M.opcoesPrioridade(f, 0); const k = ops.findIndex((o: any) => ehGoose(o) && JSON.stringify(o).includes('"G"'));
+  ok(ops.filter(ehGoose).length === 5, 'cinco cores');
+  f.perg = { tipo: 'acao', j: 0, ops } as any; M.responder(f, k >= 0 ? k : ops.findIndex(ehGoose));
   igual(nomes(f), [], 'sacrificou a Comida'); ok(Object.entries(f.jogs[0].reserva).some(([c, v]) => c !== 'C' && v === 1), 'uma mana colorida');
   if (f.jogs[0].reserva.G === 1) ok(podeConjurar(f, 'Llanowar Elves'), 'com o {G} na reserva conjura o Elves');
   const h = cena({ campo: [[0, 'Gilded Goose']] }); ok(!pacotes(h, objN(h, 0, 'Gilded Goose')).length, 'sem Comida não dá mana');
