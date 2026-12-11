@@ -2242,7 +2242,7 @@ export interface RxEst {
  */
 export interface RxSubst {
   /**
-   *  ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
+   *  copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
    */
   ev:
     | 'entra'
@@ -2253,6 +2253,7 @@ export interface RxSubst {
     | 'dano'
     | 'compra'
     | 'anulada'
+    | 'copiada'
     | 'vidaMuda'
     | 'ganhaVida'
     | 'perdeVida'
@@ -2505,9 +2506,9 @@ export interface RxContagem {
    */
   f?: RxFiltro;
   /**
-   * vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
+   * repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
    */
-  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes';
+  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas';
   /**
    * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
    */
@@ -2530,4 +2531,8 @@ export interface RxContagem {
    * de: jogadores, o: cemiterio — quantos jogadores têm pelo menos min cartas no cemitério (Master of Lake-town)
    */
   min?: number;
+  /**
+   * junta repetidas: até N objetos, escolhidos para dar mais repetidas ("reveal up to five", Vault 21)
+   */
+  ate?: number;
 }
