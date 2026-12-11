@@ -608,7 +608,9 @@ function efContramagica(L: Leitura): [number, string] {
 function conferirTexto(L: Leitura, v: Dic<number>, why: Dic<string>) {
   const { o, B, pb } = L;
   const FAZ: Dic<RegExp> = { ramp: /Add \{|Add an amount of|adds an additional|Add (one|two|three|X|that much) mana|mana of any|Treasure|Powerstone|search your library for [^.]*(land|Forest|Plains|Island|Swamp|Mountain)|lands? cards? [^.]*onto the battlefield|costs? \{\d\} less|play an additional land/i, draw: /draws? (a|an|two|three|four|five|seven|X|\d+) cards?|draw cards|exile the top [^.]*(you may (play|cast))|put (it|that card|them) into your hand|cast [^.]*from the top of your library|[Rr]eturn [^.]*from your graveyard to your hand/i, removal: /destroy target|exile target|shuffles it into|on the (top|bottom) of (its owner's|their) library|damage to (any )?target|damage to (each|up to)|target [^.]*gets -\d|fights?|return target [^.]*owner's hand|sacrifices? (a|an) (non-?[\w-]+ )?(creature|permanent)|counters? on target|\bblights? \d/i, protect: /hexproof|indestructible|shroud|protection from|phases? out|[Pp]revent all (combat )?damage|[Cc]ounter target|[Rr]egenerate|\bward\b|can't be the target/i, counter: /[Cc]ounter target/ };
-  for (const k in FAZ) if (!B && v[k] != null && !(pb && pb.f.has(k)) && !FAZ[k].test(o))   // o banco com `falta` ainda sabe a função (Galvanic Discharge: dano igual à energia)
+  // o banco com `falta` ainda sabe a função (Galvanic Discharge: dano igual à energia). Ramp não (T76): mana em carta com falta é
+  // verso de terreno ou condicional (Tarrian's Journal entrava como ramp e derrubava Teysa 5,0 → 2,0 e Wilhelt 6,0 → 3,5)
+  for (const k in FAZ) if (!B && v[k] != null && !(pb && k !== 'ramp' && pb.f.has(k)) && !FAZ[k].test(o))
     { v[k] = 0.15; why[k] = 'a etiqueta diz que faz, mas o texto não mostra o efeito'; }
 }
 /** a função principal vale cheia; as outras valem 60% (ou nada, se a carta é modal: faz uma OU outra) */
