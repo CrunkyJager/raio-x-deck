@@ -219,7 +219,7 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, { voce: at.ctrl, este: at.id })))) return false;
   }
   for (const [F, s] of M.estDaEquipada(e, at, 'naoPodeSerBloqueada')) {                   // Equipamento/Aura (Brotherhood Regalia)
-    const c = { voce: F.ctrl, este: F.id };
+    const c = { voce: F.ctrl, este: F.id, ev: { def: b.ctrl } };   // ev.def: "defending player controls…" (Trailblazer's Boots)
     let vale = !s.se; if (s.se) try { vale = M.condicao(e, s.se, c); } catch (_) { vale = false; }
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, c)))) return false;
   }
