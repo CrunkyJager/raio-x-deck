@@ -98,7 +98,7 @@ prova('Utter End', 'exila permanente não-terreno alvo', () => {
 });
 prova('Return to Dust', 'exila artefato/encantamento alvo; na principal, até mais um', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes'), [1, 'Sol Ring'], [1, 'Underworld Dreams']], mao: [[0, 'Return to Dust']] });
-  let k = 0; joga(e, 'Return to Dust', (p: any) => p.tipo === 'alvo' ? alvoN(e, k++ ? 'Underworld Dreams' : 'Sol Ring')(p) : -1);
+  let k = 0; joga(e, 'Return to Dust', (p: any) => { if (p.tipo !== 'alvo') return -1; if (k++) ok(alvoN(e, 'Sol Ring')(p) < 0, 'o 2º alvo é "outro": não oferece o Sol Ring de novo'); return ou(alvoN(e, 'Sol Ring'), alvoN(e, 'Underworld Dreams'))(p); });
   ok(naZona(e, 1, 'exilio').includes('Sol Ring') && naZona(e, 1, 'exilio').includes('Underworld Dreams'), 'os dois exilados na principal: ' + naZona(e, 1, 'exilio'));
 });
 // ---------- truques de combate ----------
@@ -119,4 +119,43 @@ prova('Temur Battle Rage', 'golpe duplo; com poder 4+, atropelar', () => {
   const { e, b } = urso('Temur Battle Rage', [[0, 'Mountain'], [0, 'Wastes']]); ok(M.temKw(e, b, 'golpeDuplo'), 'golpe duplo'); ok(!M.temKw(e, b, 'atropelar'), 'sem poder 4');
   const f = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Mountain'], [0, 'Wastes']], mao: [[0, 'Temur Battle Rage']] }); f.objs[objN(f, 0, 'Hill Giant').id].marc = { '+1/+1': 1 };
   joga(f, 'Temur Battle Rage', alvoN(f, 'Grizzly Bears')); const g = objN(f, 0, 'Grizzly Bears'); ok(M.temKw(f, g, 'golpeDuplo') && M.temKw(f, g, 'atropelar'), 'Giant 4/4: atropelar');
+});
+// ---------- pedido do SPIRITSEER (motor-faltas-110: a fonte sacrificada vale pela foto, 608.2h) ----------
+prova('Tinder Wall', '{R}, sacrifica: 2 de dano na criatura que ela bloqueia', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [0, 'Tinder Wall'], [0, 'Mountain']] }); e.turno.ativo = 1; const g = objN(e, 1, 'Hill Giant'), w = objN(e, 0, 'Tinder Wall');
+  ate(e, 'atacar'); atacaCom(e, g, { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'bloqueadores');
+  const fica = (x: any) => x.turno.passo !== 'bloqueadores';
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'bloquear' && o.id === w.id), fica); if (!e.perg) M.avancar(e, fica);
+  if (e.perg?.tipo === 'bloquear') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pronto'), fica); if (!e.perg) M.avancar(e, fica);
+  const ops = e.perg.ops.map((o: any, i: number) => [o, i]).filter(([o]: any) => o.a === 'ativar' && o.id === w.id);
+  ok(ops.length, 'ativar oferecido: ' + JSON.stringify(e.perg.ops).slice(0, 300));
+  M.responder(e, ops[ops.length - 1][1], fica); if (!e.perg) M.avancar(e, fica);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g.id) : -1);
+  ok(naZona(e, 0, 'cemiterio').includes('Tinder Wall'), 'sacrificada'); igual(g.dano, 2, 'gigante levou 2');
+  andaAte(e, 'principal2'); igual(e.jogs[0].vida, 40, 'bloqueado: sem dano no jogador'); ok(g.dano === 2, 'ainda com 2 até a limpeza');
+});
+// ---------- pedidos do SPIRITSEER (motor-faltas-111) ----------
+prova('Magda, the Hoardmaster', 'você comete crime: Tesouro virado, uma vez por turno; mirar o que é seu não é crime', () => {
+  const e = cena({ campo: [[0, 'Magda, the Hoardmaster'], ...terrenos(3), [0, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], [0, 'Lightning Bolt']] });
+  const tes = () => fichas(e).filter((o: any) => o.n === 'Treasure');
+  joga(e, 'Lightning Bolt', alvoN(e, 'Hill Giant', 0)); igual(tes().length, 0, 'Bolt no próprio gigante: nada');
+  joga(e, 'Lightning Bolt', alvoJ(1)); igual(vida(e, 1), 37); igual(tes().length, 1, 'Bolt no oponente: 1 Tesouro'); ok(tes()[0].virada, 'virado');
+  joga(e, 'Lightning Bolt', alvoN(e, 'Grizzly Bears', 1)); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'urso morreu'); igual(tes().length, 1, 'segundo crime no turno: nada');
+});
+prova('Unlicensed Hearse', '{T}: exila até duas cartas de UM cemitério; P/R = cartas exiladas com ele', () => {
+  const e = cena({ campo: [[0, 'Unlicensed Hearse']] }); noCemit(e, 'Grizzly Bears', 1); noCemit(e, 'Hill Giant', 1); noCemit(e, 'Forest', 0);
+  const vistos: string[][] = [];
+  M.avancar(e); ativa(e, 'Unlicensed Hearse');
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; vistos.push(p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (vistos.length === 1 ? 'Grizzly Bears' : 'Hill Giant')); });
+  ok(vistos[0].includes('Forest'), '1ª escolha: os dois cemitérios'); ok(vistos.length > 1 && !vistos[1].includes('Forest'), '2ª: só o mesmo cemitério: ' + JSON.stringify(vistos));
+  ok(naZona(e, 1, 'exilio').includes('Grizzly Bears') && naZona(e, 1, 'exilio').includes('Hill Giant'), 'os dois exilados'); ok(naZona(e, 0, 'cemiterio').includes('Forest'), 'Forest fica');
+  igual(pt(e, objN(e, 0, 'Unlicensed Hearse')), [2, 2], '2 exiladas');
+});
+prova('Reckoner Bankbuster', '{2},{T}, tira carga: compra; sem carga: Tesouro e Piloto 1/1 (tripula com +2); tripular 3', () => {
+  const e = cena({ campo: [[0, 'Reckoner Bankbuster', { obj: { marc: { charge: 1 } } }], ...terrenos(2, 0, 'Wastes')] }); const v = objN(e, 0, 'Reckoner Bankbuster');
+  const m0 = mao(e); M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && o.id === v.id && o.k === 0); ok(k >= 0, 'ativar oferecido');
+  M.responder(e, k, (x: any) => x.turno.passo !== 'principal1'); resolveTudo(e); igual(mao(e) - m0, 1, 'comprou');
+  ok(fichas(e).some((o: any) => o.n === 'Treasure'), 'Tesouro'); const p = fichas(e).find((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot')); ok(p, 'Piloto'); igual(pt(e, p), [1, 1]);
+  M.avancar(e); const c = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && o.id === v.id); ok(c >= 0, 'Piloto (1 + 2) tripula 3 sozinho: ' + JSON.stringify(e.perg.ops).slice(0, 300));
+  M.responder(e, c, (x: any) => x.turno.passo !== 'principal1'); resolveTudo(e, (q: any) => q.ops.findIndex((o: any) => (o.o ?? o.id) === p.id)); ok(p.virada, 'o Piloto virou'); ok(M.temTipo(e, v, 'Creature'), 'tripulado');
 });

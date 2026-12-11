@@ -551,11 +551,12 @@
        "enum": [
         "oponente",
         "maisVida",
-        "ouBloqueando"
+        "ouBloqueando",
+        "encantado"
        ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
+     "description": "'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
     },
     "equipada": {
      "type": "boolean",
@@ -1053,8 +1054,8 @@
      "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony)"
     },
     "exceto": {
-     "const": "equipada",
-     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
+     "enum": ["equipada", "encantado"],
+     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
     },
     "umAlvo": {
      "const": true,
@@ -1063,6 +1064,10 @@
     "vmDiferentes": {
      "const": true,
      "description": "\"that each have a different mana value\" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente"
+    },
+    "mesmoJogador": {
+     "const": true,
+     "description": "\"from a single graveyard\" / \"controlled by the same player\": todos os alvos do grupo são do mesmo jogador (permanente = de quem controla, carta fora do campo = do dono; Unlicensed Hearse)"
     },
     "mira": {
      "type": "object",
@@ -1505,7 +1510,8 @@
      "const": "voce"
     },
     "quem": {
-     "$ref": "#/$defs/jogador"
+     "$ref": "#/$defs/jogador",
+     "description": "quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão (\"that creature's controller may play that card\": Curse of Hospitality)"
     },
     "em": {
      "$ref": "#/$defs/objeto"
@@ -2927,6 +2933,7 @@
       "ganhaVida",
       "perdeVida",
       "perdeJogo",
+      "crime",
       "sacrificado",
       "marcadorPosto",
       "alvoDe",
@@ -2955,7 +2962,7 @@
       "tripulada",
       "disparaAtacando"
      ],
-     "description": "destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: \"when this is turned face up\" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: \"whenever this Vehicle becomes crewed\" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: \"whenever a creature you control attacking causes a triggered ability of that creature to trigger\" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: \"when this is turned face up\" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)"
+     "description": "crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: \"when this is turned face up\" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: \"whenever this Vehicle becomes crewed\" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: \"whenever a creature you control attacking causes a triggered ability of that creature to trigger\" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: \"when this is turned face up\" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: \"when you unlock this door\" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)"
     },
     "naoMorre": {
      "type": "boolean",
@@ -3002,8 +3009,8 @@
      "description": "dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)"
     },
     "aJogador": {
-     "type": "boolean",
-     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
+     "oneOf": [{"type": "boolean"}, {"enum": ["encantado"]}],
+     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)"
     },
     "porVoce": {
      "type": "boolean",
