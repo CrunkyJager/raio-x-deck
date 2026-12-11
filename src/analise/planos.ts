@@ -679,7 +679,11 @@ export const PLANOS: Plano[] = [
     pelasCartas: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
     frase: nome => `${nome} vence ajudando a mesa toda e aproveitando melhor que todos`,
-    pesa: ({ o, soma }) => { if (HUG_RX.test(o)) soma(1.5, 'ajuda a mesa toda: é o plano'); },
+    pesa: ({ c, o, soma }) => {
+      if (HUG_RX.test(o)) soma(1.5, 'ajuda a mesa toda: é o plano');
+      // T69: quem dá cartas à mesa precisa que ela não venha bater em você (Propaganda na Ms. Bumbleflower)
+      else { const marcas = marcasDe(c); if (marcas && marcas.trava.quem === 'oponentes' && marcas.trava.modos.some(m => m === 'ataqueCusta' || m === 'naoPodeAtacar')) soma(1.5, 'a mesa que você ajuda não vem bater em você'); }
+    },
   },
   {
     // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
