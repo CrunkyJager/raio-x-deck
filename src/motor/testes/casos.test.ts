@@ -428,6 +428,15 @@ caso('608.2b', 'alvo sai antes de resolver: a mágica não resolve e vai ao cemi
   igual(naZona(e, 1, 'mao'), ['Grizzly Bears']); igual(naZona(e, 0, 'cemiterio'), ['Murder']);
   ok(e.log.length === 0 || true);
 });
+caso('603.2', 'Bloodchief Ascension: carta vai ao cemitério do oponente (3+ marcadores) → "that player" (o dono dela) perde 2 e você ganha 2; recusar o "may" não faz nada', () => {
+  const vidas = (aceita: boolean) => {
+    const e = cena({ campo: [[0, 'Bloodchief Ascension', { obj: { marc: { quest: 3 } } }], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [1, 'Hill Giant']], mao: [[0, 'Murder']] });
+    M.avancar(e); conj(e, 'Murder'); alvoObj(e, 'Hill Giant');
+    resolveCom(e, p => p.tipo === 'talvez' ? (aceita ? 0 : 1) : -1);
+    ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'o Gigante no cemitério dele'); return [e.jogs[1].vida, e.jogs[0].vida];
+  };
+  igual(vidas(true), [38, 42], 'só o Gigante dispara (o Murder vai ao meu cemitério)'); igual(vidas(false), [40, 40]);
+});
 caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Gilded Drake');
@@ -4102,6 +4111,36 @@ caso('702.122a', "tripular: Rolling Hamsphere (tripular 3) vira as criaturas com
   igual(e.campo.filter(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].virada).length, 2, 'virou as duas (2+2 ≥ 3)');
   const f = cena({ campo: [[0, 'Rolling Hamsphere'], [0, 'Grizzly Bears']] }); f.pend = [];
   M.avancar(f); ok(!f.perg.ops.some(op => op.a === 'ativar' && op.id === f.campo[0]), 'poder 2 < 3: não');
+});
+
+caso('702.122a', "Prodigy's Prototype: o Piloto (1/1) tripula como se tivesse 2 de poder a mais; só no tripular (selar e o poder dele não mudam)", () => {
+  ok(!M.carta("Prodigy's Prototype").falta, 'saiu do falta');
+  const piloto = M.carta("Prodigy's Prototype").gat[0].fx[0].token;
+  const e = cena({ campo: [[0, 'Rolling Hamsphere']] }); e.pend = [];
+  const [p] = M.criarFichas(e, 0, piloto, 1); p.doente = false; const h = e.objs[e.campo[0]];
+  igual(M.poder(e, p), 1, 'o poder dele continua 1');
+  M.avancar(e);
+  const k = e.perg.ops.findIndex(op => op.a === 'ativar' && op.id === h.id);
+  ok(k >= 0, 'tripular 3 oferecido só com o Piloto (1 + 2)'); M.responder(e, k); resolveCom(e);
+  ok(M.temTipo(e, h, 'Creature') && p.virada, 'o Piloto virou e o Hamsphere virou criatura');
+  const f = cena({ campo: [[0, 'Caustic Bronco']] }); f.pend = [];
+  const [q] = M.criarFichas(f, 0, piloto, 1); q.doente = false; const b = f.objs[f.campo[0]];
+  const ks = M.atvDe(f, b).findIndex(a => a._selar);
+  ok(ks >= 0 && !M.podeAtivar(f, 0, b, ks), 'selar 3 não conta o bônus: o Piloto sozinho não sela');
+});
+
+caso('702.171a', "Country Roads: o Piloto (1/1) sela e tripula como se tivesse 2 de poder a mais", () => {
+  ok(!M.carta('Country Roads').falta, 'saiu do falta');
+  const piloto = M.carta('Country Roads').atv[1].fx[0].token;
+  const f = cena({ campo: [[0, 'Caustic Bronco']] }); f.pend = [];
+  const [q] = M.criarFichas(f, 0, piloto, 1); q.doente = false; const b = f.objs[f.campo[0]];
+  const ks = M.atvDe(f, b).findIndex(a => a._selar);
+  ok(ks >= 0 && M.podeAtivar(f, 0, b, ks), 'selar 3 só com o Piloto (1 + 2)');
+  const e = cena({ campo: [[0, 'Rolling Hamsphere']] }); e.pend = [];
+  const [p] = M.criarFichas(e, 0, piloto, 1); p.doente = false; const h = e.objs[e.campo[0]];
+  const kt = M.atvDe(e, h).findIndex(a => a._tripular);
+  ok(kt >= 0 && M.podeAtivar(e, 0, h, kt), 'tripular 3 só com o Piloto');
+  igual(M.poder(e, p), 1, 'o poder dele continua 1');
 });
 
 caso('701.19', "buscar até uma contagem (Scapeshift: tantos terrenos quanto sacrificou; The World Tree: quantos God quiser); ganhar vida igual à resistência de quem entrou (Verdant Sun's Avatar)", () => {

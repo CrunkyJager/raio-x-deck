@@ -6,10 +6,10 @@ const custoTripular = (e: Estado, x: Obj) => (x.doente && !M.temKw(e, x, 'pressa
 const valeTripular = (e: Estado, j: number, V: Obj, a: Ativada, para: string) => {
   if (M.temTipo(e, V, 'Creature') || e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.fonte === V.id)) return false;
   if (para === 'atacar' && V.doente && !M.temKw(e, V, 'pressa')) return false;
-  const n = a.custo.virarOutros.poder, cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === j && x.id !== V.id && !x.virada && M.temTipo(e, x, 'Creature') && M.poder(e, x) > 0)
+  const n = a.custo.virarOutros.poder, cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === j && x.id !== V.id && !x.virada && M.temTipo(e, x, 'Creature') && M.poderTripular(e, x) > 0)
     .sort((x, y) => custoTripular(e, x) - custoTripular(e, y));
   let soma = 0, perde = 0;
-  for (const x of cs) { if (soma >= n) break; soma += M.poder(e, x); if (para === 'bloquear' || !x.doente || M.temKw(e, x, 'pressa')) perde += para === 'bloquear' ? M.resistencia(e, x) : M.poder(e, x); }
+  for (const x of cs) { if (soma >= n) break; soma += M.poderTripular(e, x); if (para === 'bloquear' || !x.doente || M.temKw(e, x, 'pressa')) perde += para === 'bloquear' ? M.resistencia(e, x) : M.poder(e, x); }
   return soma >= n && (para === 'atacar' ? M.poder(e, V) > perde : M.resistencia(e, V) > perde);
 };
 // aleatório (fuzz): sorteia com a semente do próprio estado

@@ -37,9 +37,9 @@ export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, d
   if (c.virarOutros && c.virarOutros.poder !== undefined) {        // "vire criaturas com poder total N ou mais" (tripular, 702.122a)
     let soma = 0;
     while (soma < c.virarOutros.poder) {
-      const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id) && M.poder(e, o) > 0).map(o => ({ a: 'virar', id: o.id }));
+      const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id) && M.poderNoCusto(e, o, c.virarOutros) > 0).map(o => ({ a: 'virar', id: o.id }));
       if (!ops.length) break;
-      const id = ask(j, 'custo', ops, { o: 'virar', tripular: true }).id; r.vir.push(id); soma += M.poder(e, e.objs[id]);
+      const id = ask(j, 'custo', ops, { o: 'virar', tripular: true }).id; r.vir.push(id); soma += M.poderNoCusto(e, e.objs[id], c.virarOutros);
     }
   } else if (c.virarOutros) {
     for (let i = 0; i < (c.virarOutros.qtd || 1); i++) {

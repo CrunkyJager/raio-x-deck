@@ -1982,6 +1982,8 @@ export interface RxEst {
     | 'ganhaAtivadas'
     | 'deveBloquear'
     | 'danoPelaResist'
+    | 'tripulaComMais'
+    | 'selaComMais'
     | 'darFuga'
     | 'darRetrace'
     | 'darBis'

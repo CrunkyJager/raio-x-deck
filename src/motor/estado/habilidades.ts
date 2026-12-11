@@ -88,15 +88,15 @@ const cicloTipoDe = (kw: PalavraChave) => {
 const TRIP = new WeakMap<object, any>();
 const tripularDe = (kw: PalavraChave) => {
   let a = TRIP.get(kw);
-  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
+  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n, tripular: true } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
   return a;
 };
 // selar N (CR 702.171a): "vire outras criaturas desviradas suas com poder total N ou mais: esta Montaria fica selada até o
 // fim do turno. Só como feitiço." (o.selada {ts, t}: mudou de zona ou passou o turno, não está mais)
 const SELA = new WeakMap<object, any>();
-const selarDe = (kw: PalavraChave) => {
-  let a = SELA.get(kw);
-  if (!a) SELA.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, vel: 'feitico', _selar: true, fx: [{ op: 'selar' }] }));
+const selarDe = (kw: PalavraChave) => { let a = SELA.get(kw);
+  if (!a) SELA.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n, selar: true } }, vel: 'feitico',
+    _selar: true, fx: [{ op: 'selar' }] }));
   return a;
 };
 // estação (CR 702.184a): "vire outra criatura desvirada sua: ponha neste marcadores de carga iguais ao poder da virada.
