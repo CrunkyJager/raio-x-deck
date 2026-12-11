@@ -119,8 +119,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Deflecting Swat → Sword of Fire and Ice",
-    "Collective Resistance → Cavern of Souls",
+    "Collective Resistance → Sword of Fire and Ice",
+    "Deflecting Swat → Cavern of Souls",
     "Heroic Intervention → Outpost Siege",
   ],
 }
@@ -318,8 +318,8 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "total": 100,
   "trocas": [
     "Blasphemous Act → City of Brass",
-    "Deflecting Swat → Smoldering Marsh",
-    "Reanimate → Cavern of Souls",
+    "Reanimate → Smoldering Marsh",
+    "Ruinous Ultimatum → Cavern of Souls",
   ],
 }
 `;
