@@ -1921,6 +1921,15 @@ caso('605.3', 'mana com custo de virar outras (Baylen): vira 2 fichas sem mana p
   igual(e.campo.filter(id => e.objs[id].n === 'Food').map(id => e.objs[id].virada), [true, true], 'as duas Food viram');
   igual([e.objs[baylen].virada, e.campo.some(id => e.objs[id].n === 'Treasure' && e.objs[id].virada), M.somaMana(e.jogs[0].reserva)], [false, false, 1], 'Baylen e a Treasure ficam; 1 de mana');
 });
+caso('605.3', 'mana com custo de virar outra (Moonsnare Prototype) entra no pagamento automático: duas Moonsnare e um Ornithopter = uma fonte; paga o Sol Ring virando o Ornithopter', () => {
+  const e = cena({ campo: [[0, 'Moonsnare Prototype'], [0, 'Moonsnare Prototype'], [0, 'Ornithopter']], mao: [[0, 'Sol Ring']] });
+  const ms = e.campo.filter(id => e.objs[id].n === 'Moonsnare Prototype'), orn = e.campo.find(id => e.objs[id].n === 'Ornithopter')!;
+  igual(M.fontesDeMana(e, 0, { soVirar: true }).filter(f => ms.includes(f.id)).length, 1, 'um Ornithopter só paga uma Moonsnare');
+  const pl = M.planoMana(e, 0, { g: 1 }); ok(!!pl && pl.passos.length === 1, 'o plano acha a mana');
+  M.ativarMana(e, 0, pl!.passos[0].id, pl!.passos[0].k, 0);
+  igual([e.objs[orn].virada, M.somaMana(e.jogs[0].reserva)], [true, 1], 'Ornithopter virado, 1 de mana');
+  igual(M.fontesDeMana(e, 0, { soVirar: true }).filter(f => ms.includes(f.id)).length, 0, 'sem outro artefato desvirado, a outra Moonsnare não é fonte');
+});
 caso('605.3a', 'mana com escolha no custo: Ashnod\'s Altar pergunta qual criatura sacrificar; não entra no solver (nem como fonte)', () => {
   const e = cena({ campo: [[0, "Ashnod's Altar"], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] });
   const altar = e.campo[0];

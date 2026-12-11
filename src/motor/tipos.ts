@@ -143,6 +143,8 @@ export interface Motor {
   custoSoVirar(c: Custo): boolean;
   candSacMana(e: Estado, o: Obj, c: Custo): Obj[];
   reservaSac(e: Estado, o: Obj, c: Custo, usados: Set<number>): boolean;
+  virMana(e: Estado, o: Obj, c: Custo): Obj[];
+  pesoCustoMana(c: Custo): number;
   resistencia(e: Estado, o: Obj): number;
   vivos(e: Estado): number[];
   comprar(e: Estado, j: number, qtd?: number, opc?: any): any;
