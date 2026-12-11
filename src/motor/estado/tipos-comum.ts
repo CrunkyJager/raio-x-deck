@@ -1,5 +1,5 @@
 // src/motor/estado/tipos-comum.ts — tipos de criatura, "tipo em comum" e "tipo escolhido", tirados do filtros.ts (teto de tamanho, 10/12).
-import { M, type AlvoEscolhido, type Ctx, type Dado, type Estado, type Filtro, type Obj, type PalavraChave, type TiposCriat } from '../nucleo';
+import { M, type AlvoEscolhido, type Ctx, type Dado, type Estado, type Estatica, type Filtro, type Obj, type PalavraChave, type TiposCriat } from '../nucleo';
 import { TRAVA } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 // tipos de criatura (CR 205.3m: subtipos de criatura e de Kindred); metamorfo (702.73a) = todos → 'todos'
@@ -78,3 +78,14 @@ export const ehEscolhido = (e: Estado, o: Obj, ctx: Ctx) => {
   if (ctx.escolha && ctx.escolha.tipos) return t === 'todos' || ctx.escolha.tipos.some((v: string) => t.includes(v));
   const v = escolhidoDe(e, ctx); return v !== '\u0000' && (t === 'todos' || t.includes(v));
 };   // changeling é de todos os tipos (702.73a)
+// Maskwood Nexus ("creatures you control are every creature type", 205.3m): no banco, metamorfo dado por estática contínua
+// com filtro. Vale já na camada 4 (tipoFiltro, estado/base.ts), senão o filtro de tipo de outra estática (Goblin King:
+// "other Goblins") não o vê — as camadas aninhadas leem NADA. Devolve a parte de tipo (só o metamorfo) ou null.
+const MORFO = new WeakMap<object, Estatica>();
+M.morfoFiltro = (s: Estatica): Estatica | null => {
+  if (!s || s.modo !== 'continuo' || !s.afeta || typeof s.afeta !== 'object' || s.afeta.kw) return null;
+  if (!(s.kw || []).some((k: PalavraChave) => k.k === 'metamorfo')) return null;
+  if (!M.filtroOk(s.afeta) || (s.se && !M.seOk(s.se))) return null;
+  let r = MORFO.get(s); if (!r) MORFO.set(s, (r = { modo: 'continuo', afeta: s.afeta, kw: [{ k: 'metamorfo' }], ...(s.se ? { se: s.se } : {}) }));
+  return r;
+};
