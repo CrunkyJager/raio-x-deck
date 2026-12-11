@@ -7997,6 +7997,16 @@ caso('509.1', "Brutal Hordechief: 'and you choose how those creatures block' —
   const de = (id: number) => e.turno.combate.atk.find((r: Atacante) => r.bloq.some(b => b.id === id));
   igual([e.objs[de(hg.id).id].n, !!de(em.id)], ['Brutal Hordechief', true], 'o Gigante troca com o Hordechief em vez de matar o Urso; o Mystic bloqueia e morre');
 });
+caso('509.1', "Brutal Hordechief (rulings): quem ativou escolhe os bloqueios até da criatura do oponente que entrou depois da habilidade", () => {
+  const e = combate([...enche(4, 'Mountain').map(n => [0, n]), [0, 'Brutal Hordechief'], [0, 'Grizzly Bears'], [1, 'Hill Giant', { zona: 'mao' }]]);
+  M.avancar(e);
+  respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Brutal Hordechief'); resolve(e);
+  const hg = e.jogs[1].zonas.mao.map(id => e.objs[id]).find(o => o.n === 'Hill Giant')!;
+  M.entrarPermanente(e, hg.id, 1); M.avancar(e); igual(hg.zona, 'campo', 'o Gigante entrou depois');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+  igual([e.perg.j, e.perg.ctx.def], [0, 1], 'quem escolhe é quem ativou, não o defensor');
+});
 
 caso('702.127', "aftermath (Dusk // Dawn): da mão só Dusk; do cemitério só Dawn, que devolve as criaturas de poder ≤ 2 e vai para o exílio", () => {
   ok(!M.carta('Dusk').faces[0].falta, 'saiu do falta');
