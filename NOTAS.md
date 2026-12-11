@@ -9,6 +9,12 @@
 - Oath/Eerie: `moveAlvoDe` em `atrasados.ts` (610.3).
 - Casos novos em `casos.test.ts`: 601.2b, 613.1f, 609.4b, 610.3.
 
+## Maldições: "jogador encantado" nos gatilhos e no dano (11/12/2026, WRAITHSEER, ramo `maldicoes`)
+- Deck `planejamento/decks/unluckiest-maldicoes.txt`. Curse of Opulence já estava provada (caso 508.1).
+- Gatilho com `jog: 'encantado'` ou `deQuem: 'encantado'` ("at the beginning of enchanted player's upkeep", "whenever enchanted player casts"): antes o `relJog` de `gatilhos.ts` tratava como "qualquer jogador" e a maldição dispararia para todos. Agora só o jogador que a Aura encanta (`M.encantadoDe`). `deQuem` ganhou `encantado` no esquema.
+- Substituição de dano com `jog: 'encantado'` (Curse of Bloodletting, dobro): aceita no `SUBST.dano` e lida em `substdano.ts`.
+- Casos 303.4a e 614.1a. Pendente: as ~40 maldições do deck ainda não estão no banco (fila-auto); depois conferir cada uma pelo Oracle. Faltam no motor: Curse of Misfortunes (buscar uma Curse e anexar ao mesmo jogador) e Trespasser's Curse.
+
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
 - **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.

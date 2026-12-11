@@ -9631,6 +9631,27 @@ caso('508.1', "atacado: Cunning Rhetoric dispara com você ou um planeswalker se
   const gold = (j: number) => f.campo.map(id => f.objs[id]).filter(o => o.ficha && o.n === 'Gold' && o.ctrl === j).length;
   igual([gold(0), gold(1)], [1, 1], 'um Gold seu e um do atacante');
 });
+caso('303.4a', "maldição: \"at the beginning of enchanted player's upkeep\" (deQuem 'encantado') e \"whenever enchanted player casts\" (jog 'encantado') só disparam com o jogador encantado", () => {
+  const UPK = { ev: 'fase', passo: 'manutencao', deQuem: 'encantado', fx: [{ op: 'perderVida', quem: 'encantado', qtd: 1 }] };
+  const CONJ = { ev: 'conjura', jog: 'encantado', fx: [{ op: 'perderVida', quem: 'encantado', qtd: 1 }] };
+  for (const g of [UPK, CONJ]) ok(M.gatOk(g as any), g.ev + ' aceito');
+  const f = cena({ jogs: 3, mao: [[1, 'Grizzly Bears'], [2, 'Grizzly Bears']] });
+  const c = f.por(0, 'Curse of Opulence', { obj: { encJog: 2 } });
+  c.ficha = { ...M.carta('Curse of Opulence'), gat: [UPK, CONJ] };
+  for (const j of [0, 1]) M.evento(f, { ev: 'fase', passo: 'manutencao', ativo: j });
+  igual(f.pend.length, 0, 'manutenção de outro: nada (antes disparava para qualquer um)');
+  M.evento(f, { ev: 'fase', passo: 'manutencao', ativo: 2 }); igual(f.pend.length, 1, 'manutenção do encantado: dispara'); f.pend = [];
+  const urso = (j: number) => f.jogs[j].zonas.mao.find((id: number) => f.objs[id].n === 'Grizzly Bears')!;
+  M.evento(f, { ev: 'conjura', j: 1, id: urso(1) }); igual(f.pend.length, 0, 'outro conjura: nada');
+  M.evento(f, { ev: 'conjura', j: 2, id: urso(2) }); igual(f.pend.length, 1, 'o encantado conjura: dispara');
+});
+caso('614.1a', "Curse of Bloodletting: dano ao jogador encantado em dobro (subst jog 'encantado'); a outro oponente, normal", () => {
+  const f = cena({ jogs: 3 });
+  const c = f.por(0, 'Curse of Opulence', { obj: { encJog: 2, ficha: { ...M.carta('Curse of Opulence'), gat: [], subst: [{ ev: 'dano', jog: 'encantado', muda: { mult: 2 } }] } } });
+  f.vCamada = (f.vCamada || 0) + 1;   // a ficha trocada depois de entrar: refaz o índice do campo
+  ok(M.dadoDe(f, c).subst.every((s: any) => M.substOk(s)), 'subst aceita');
+  igual([M.substDano(f, 3, { jog: 2 }), M.substDano(f, 3, { jog: 1 }), M.substDano(f, 3, { jog: 0 })], [6, 3, 3], 'só o encantado leva o dobro');
+});
 caso('701.19', "procura: Archivist of Oghma e Wan Shi Tong disparam quando um oponente procura no próprio grimório; você procurar não", () => {
   for (const c of ['Archivist of Oghma', 'Wan Shi Tong, Librarian']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Archivist of Oghma'], [0, 'Wan Shi Tong, Librarian']] });

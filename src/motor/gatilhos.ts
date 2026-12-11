@@ -38,13 +38,14 @@ M.gatOk = g => {
   memoOk.set(g, ok);
   return ok;
 };
-const relJog = (r: string, j: number, ctrl: number) => r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
+// 'encantado': o jogador que esta Aura encanta ("enchanted player's upkeep", "whenever enchanted player casts": maldições, 303.4a)
+const relJog = (r: string, j: number, ctrl: number, e?: Estado, ctx?: Ctx) => r === 'encantado' ? !!e && !!ctx && j === M.encantadoDe(e, ctx) : r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
 const bate = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
 const cond = (e: Estado, se: Cond, ctx: Ctx) => { if (!se) return true; try { return M.condicao(e, se, ctx); } catch (_) { return false; } };
 
 // o gatilho g da fonte F bate no evento ev?
 function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
-  const ctx = { voce: F.ctrl, este: F.id, movidos: F.movidos }, q = (o?: Obj) => !g.quem || (!!o && bate(e, o, g.quem, ctx));   // movidos: os afetados do efeito temporário (filtro lembrada: Tamiyo +1)
+  const ctx = { voce: F.ctrl, este: F.id, movidos: F.movidos }, rj = (r: string, j: number) => relJog(r, j, F.ctrl, e, ctx), q = (o?: Obj) => !g.quem || (!!o && bate(e, o, g.quem, ctx));   // movidos: os afetados do efeito temporário (filtro lembrada: Tamiyo +1)
   switch (g.ev) {
     case 'entra': return ev.ev === 'zona' && ev.para === 'campo' && (!g.de || ev.de === g.de || (g.ouConjurada && ev.de === 'pilha' && !!e.objs[ev.id] && e.objs[ev.id].conjDe === g.de)) && (!g.naoDe || ev.de !== g.naoDe) && (!g.naoPorEste || ev.porFx !== F.id) && q(e.objs[ev.id]);   // naoPorEste: "if it wasn't put onto the battlefield with this ability" (Kodama of the East Tree); ouConjurada: "entered from a graveyard or was cast from a graveyard" (Kotis)   // de: "enters from a graveyard" (River Kelpie, Kotis)
     case 'viradaParaCima': return ev.ev === 'viradaParaCima' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && (g.quem ? q(e.objs[ev.id]) : ev.id === F.id);   // 708.8: "when this is turned face up" (quem: de outra)
@@ -56,7 +57,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'ficaMonstruosa': return ev.ev === 'ficaMonstruosa' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 701.37b
     case 'vira': return ev.ev === 'vira' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]) && (!g.porVoce || e.viraPor === F.ctrl);
     case 'viraParaMana': return ev.ev === 'vira' && e.viraMana === ev.id && !M.gatManaOk(g) && e.objs[ev.id]?.ts === ev.ts && q(e.objs[ev.id]);   // 605.5a
-    case 'fichaCriada': return ev.ev === 'fichaCriada' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 111.2: quem cria = ev.j
+    case 'fichaCriada': return ev.ev === 'fichaCriada' && rj(g.jog || 'qualquer', ev.j) && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 111.2: quem cria = ev.j
     case 'morre': return ev.ev === 'zona' && ev.de === 'campo' && ev.para === 'cemiterio' && M.temTipo(e, ev.snap, 'Creature') && q(ev.snap);   // 700.4
     case 'sai': return ev.ev === 'zona' && ev.de === 'campo' && q(ev.snap) && (!g.paraZona || g.paraZona.includes(ev.para)) && !(g.naoMorre && ev.para === 'cemiterio' && M.temTipo(e, ev.snap, 'Creature'));   // "sai sem morrer" (700.4)
     case 'saiCemiterio': return ev.ev === 'zona' && ev.de === 'cemiterio' && q(ev.snapCem || e.objs[ev.id]);   // "one or more cards leave your graveyard" (Syr Konrad, Teval)
@@ -65,39 +66,39 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'ataca': return ev.ev === 'ataca' && q(e.objs[ev.id]) && (!g.defensor || ev.def === F.ctrl);   // voceOuPw (Revenge of Ravens)
     case 'disparaAtacando': return ev.ev === 'disparaAtacando' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // "a creature you control attacking causes a triggered ability of that creature to trigger" (Firebender Ascension)
     case 'explora': return ev.ev === 'explora' && (g.revelaTerreno === undefined || ev.terreno === g.revelaTerreno) && q(e.objs[ev.id]);   // CR 701.44c: "whenever a creature you control explores" (revelaTerreno: "explores a land / nonland card", Nicanzil)
-    case 'atacantesDeclarados': return ev.ev === 'atacantesDeclarados' && (!g.jog || relJog(g.jog, ev.j, F.ctrl)) && (!g.quem || causasDe(e, ev).some(q));   // "with one or more equipped creatures" (Akiri)
-    case 'atacaJogador': return ev.ev === 'atacaJogador' && !g.quem && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.aOponente || ev.jog !== F.ctrl) && (!ev.soPw || g.defensor === 'voceOuPw') && (!g.defensor || ev.jog === (g.defensor === 'encantado' ? M.encantadoDe(e, { este: F.id, voce: F.ctrl }) : F.ctrl));   // ev.j atacou ev.jog
+    case 'atacantesDeclarados': return ev.ev === 'atacantesDeclarados' && (!g.jog || rj(g.jog, ev.j)) && (!g.quem || causasDe(e, ev).some(q));   // "with one or more equipped creatures" (Akiri)
+    case 'atacaJogador': return ev.ev === 'atacaJogador' && !g.quem && rj(g.jog || 'qualquer', ev.j) && (!g.aOponente || ev.jog !== F.ctrl) && (!ev.soPw || g.defensor === 'voceOuPw') && (!g.defensor || ev.jog === (g.defensor === 'encantado' ? M.encantadoDe(e, { este: F.id, voce: F.ctrl }) : F.ctrl));   // ev.j atacou ev.jog
     case 'bloqueia': return ev.ev === 'bloqueia' && q(e.objs[ev.id]);
     case 'naoBloqueada': return ev.ev === 'naoBloqueada' && (!g.aJogador || ev.jog !== undefined) && q(e.objs[ev.id]);   // 509.3g; aJogador: "attacks a player and isn't blocked"
     case 'dano': return ev.ev === 'dano' && (g.combate === undefined || !!ev.combate === g.combate) && (!g.excesso || !!ev.exc) && (!g.recebe || (ev.o !== undefined && !!e.objs[ev.o] && bate(e, e.objs[ev.o], g.recebe, ctx))) && (!g.aJogador || ev.jog !== undefined) && (!g.aJogadorOuPw || ev.jog !== undefined || (ev.o !== undefined && !!e.objs[ev.o] && M.temTipo(e, e.objs[ev.o], 'Planeswalker'))) && (!g.aJogadorOuBatalha || ev.jog !== undefined || (ev.o !== undefined && !!e.objs[ev.o] && M.temTipo(e, e.objs[ev.o], 'Battle'))) && (!g.aOponente || (ev.jog !== undefined && ev.jog !== F.ctrl)) && (g._jog === undefined || ev.jog === g._jog) && q(ev.snap || e.objs[ev.fonte]);   // _jog: o jogAlvo fixado no efeito temporário (Great Train Heist)
     // "uma ou mais … causam dano de combate a um jogador" (Prosperous Thief): o mesmo teste do dano, uma vez só por lote (abaixo)
     // recebe: quem levou o dano é um objeto que bate (enrage: {este: true}; Wrathful Raptors: Dinossauro seu)
     case 'danoUmaVez': return bateEv(e, { ...g, ev: 'dano' }, ev, F);
-    case 'conjura': return (ev.ev === 'conjura' || (g.ouCopia && ev.ev === 'copia')) && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && (!g.comManaDe || (ev.fontes || []).includes(F.id)) && q(e.objs[ev.id]);   // comManaDe 'este': a mana desta pagou (Tecutlan; só a do plano de pagamento, não a que já estava na reserva)   // de/naoDe: de onde foi conjurada
-    case 'cicla': return ev.ev === 'cicla' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);          // 702.29
+    case 'conjura': return (ev.ev === 'conjura' || (g.ouCopia && ev.ev === 'copia')) && rj(g.jog || 'qualquer', ev.j) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && (!g.comManaDe || (ev.fontes || []).includes(F.id)) && q(e.objs[ev.id]);   // comManaDe 'este': a mana desta pagou (Tecutlan; só a do plano de pagamento, não a que já estava na reserva)   // de/naoDe: de onde foi conjurada
+    case 'cicla': return ev.ev === 'cicla' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]);          // 702.29
     case 'tripulada': return ev.ev === 'tripulada' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 702.122c: "whenever this Vehicle becomes crewed" (Mobilizer Mech)
     case 'desvira': return ev.ev === 'desvira' && q(e.objs[ev.id]);                                                 // 701.26b
-    case 'jogaTerreno': return ev.ev === 'jogaTerreno' && relJog(g.jog || 'voce', ev.j, F.ctrl) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && q(e.objs[ev.id]);
-    case 'marcadorPosto': return ev.ev === 'marcadorPosto' && (!g.marc || g.marc === ev.t) && (!g.jog || relJog(g.jog, ev.j, F.ctrl))   // jog: quem pôs ("whenever you put", All Will Be One)
+    case 'jogaTerreno': return ev.ev === 'jogaTerreno' && rj(g.jog || 'voce', ev.j) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && q(e.objs[ev.id]);
+    case 'marcadorPosto': return ev.ev === 'marcadorPosto' && (!g.marc || g.marc === ev.t) && (!g.jog || rj(g.jog, ev.j))   // jog: quem pôs ("whenever you put", All Will Be One)
       && (ev.jog !== undefined ? !g.quem : !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]));   // 122.6: o evento já é o lote (grupo); em jogador (122.1) só sem 'quem' ("on a permanent or player")
-    case 'prolifera': return ev.ev === 'prolifera' && relJog(g.jog || 'voce', ev.j, F.ctrl);                       // 701.34
-    case 'danoPrevenido': return ev.ev === 'danoPrevenido' && relJog(g.jog || 'qualquer', ev.jog, F.ctrl);   // 615: o dano a um jogador foi prevenido (ev.q = quanto)
-    case 'gasta': return ev.ev === 'gasta' && ev.n === g.n && relJog(g.jog || 'qualquer', ev.j, F.ctrl);   // expend N (gastar): a N-ésima mana gasta em mágicas no turno
+    case 'prolifera': return ev.ev === 'prolifera' && rj(g.jog || 'voce', ev.j);                       // 701.34
+    case 'danoPrevenido': return ev.ev === 'danoPrevenido' && rj(g.jog || 'qualquer', ev.jog);   // 615: o dano a um jogador foi prevenido (ev.q = quanto)
+    case 'gasta': return ev.ev === 'gasta' && ev.n === g.n && rj(g.jog || 'qualquer', ev.j);   // expend N (gastar): a N-ésima mana gasta em mágicas no turno
     case 'capitulo': return ev.ev === 'capitulo' && ev.id === F.id && ev.ts === F.ts && ev.de < g.n && ev.para >= g.n;   // CR 714.2b
     // masmorras.ts: entrar numa sala (309.4c), completar (309.7), tomar a iniciativa (727.2); jog: de quem (padrão: você)
-    case 'sala': case 'completaMasmorra': case 'tomaIniciativa': case 'procura': return ev.ev === g.ev && relJog(g.jog || 'voce', ev.j, F.ctrl);
-    case 'ativa': return ev.ev === 'ativa' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]) && (!g.comX || !!ev.comX);   // 602.2 (não de mana); {X}
-    case 'portador': return ev.ev === 'portador' && relJog(g.jog || 'voce', ev.j, F.ctrl) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
+    case 'sala': case 'completaMasmorra': case 'tomaIniciativa': case 'procura': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
+    case 'ativa': return ev.ev === 'ativa' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]) && (!g.comX || !!ev.comX);   // 602.2 (não de mana); {X}
+    case 'portador': return ev.ev === 'portador' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
     case 'nivel': return ev.ev === 'nivel' && ev.id === F.id && ev.ts === F.ts && ev.n === g.n;   // CR 716.2b: "quando esta Classe vira nível N"
-    case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || ((g.passo === 'proximaPrincipal' || g.passo === 'cadaPrincipal') && /^principal/.test(ev.passo))) && relJog(g.deQuem || 'voce', ev.ativo, F.ctrl);
-    case 'compra': return ev.ev === 'compra' && (!g.quem || relJog(g.quem.ctrl || 'qualquer', ev.j, F.ctrl)) && (!g.jog || relJog(g.jog, ev.j, F.ctrl));
+    case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || ((g.passo === 'proximaPrincipal' || g.passo === 'cadaPrincipal') && /^principal/.test(ev.passo))) && rj(g.deQuem || 'voce', ev.ativo);
+    case 'compra': return ev.ev === 'compra' && (!g.quem || rj(g.quem.ctrl || 'qualquer', ev.j)) && (!g.jog || rj(g.jog, ev.j));
     case 'descarta': return g.grupo                    // CR 701.9: uma vez por carta, ou uma vez pelo lote ("one or more")
-      ? ev.ev === 'descartaGrupo' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.quem || ev.ids.some((id: number) => bate(e, e.objs[id], g.quem, ctx)))
-      : ev.ev === 'descarta' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && q(e.objs[ev.id]) && (!g.porOponente || ev.porJog >= 0 && ev.porJog !== F.ctrl);
+      ? ev.ev === 'descartaGrupo' && rj(g.jog || 'qualquer', ev.j) && (!g.quem || ev.ids.some((id: number) => bate(e, e.objs[id], g.quem, ctx)))
+      : ev.ev === 'descarta' && rj(g.jog || 'qualquer', ev.j) && q(e.objs[ev.id]) && (!g.porOponente || ev.porJog >= 0 && ev.porJog !== F.ctrl);
     case 'moe': return g.grupo                         // CR 701.13: "whenever a player mills a nonland card" (uma por carta) ou "one or more" (o lote)
-      ? ev.ev === 'moeGrupo' && ev.ids.some((id: number) => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl) && q(e.objs[id]))
-      : ev.ev === 'moe' && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && q(e.objs[ev.id]);
-    case 'ganhaVida': case 'perdeVida': return ev.ev === g.ev && relJog(g.jog || 'voce', ev.j, F.ctrl);   // 119.9/119.10: um disparo por evento
+      ? ev.ev === 'moeGrupo' && ev.ids.some((id: number) => rj(g.jog || 'qualquer', e.objs[id].dono) && q(e.objs[id]))
+      : ev.ev === 'moe' && rj(g.jog || 'qualquer', ev.j) && q(e.objs[ev.id]);
+    case 'ganhaVida': case 'perdeVida': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);   // 119.9/119.10: um disparo por evento
     case 'alvoDe': {                                   // CR 115.1, 603.2: "becomes the target of" (ao conjurar/ativar/pôr na pilha)
       if (ev.ev !== 'alvoDe' || !q(e.objs[ev.id])) return false;
       if (g.porAtivada) { const H = e.objs[ev.por]; if (!H || !H.hab || H.hab.k === undefined || H.hab.gat !== undefined) return false; }   // habilidade ativada (602), não gatilho nem mágica
@@ -317,7 +318,7 @@ M.evento = (e, ev) => {
       const dada = leva(k) ? { g } : {};   // habilidade dada (camadas): leva o texto
       const tag = g.ev === 'ataca' && ev.id === F.id && F.zona === 'campo' && M.temTipo(e, F, 'Creature') ? (e.tagG = (e.tagG || 0) + 1) : undefined;   // o atacar desta criatura dispara uma habilidade dela
       if (tag !== undefined) atacando.push({ F, tag });
-      for (let v = 0; v < vezes; v++) e.pend.push({ ...(tag !== undefined ? { tag } : {}), fonte: F.id, ts: F.ts, ctrl: F.ctrl, k, acao: e.nAcao, ...dada, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined, ...(SAIDA.has(g.ev) && ev.snap && M.temTipo(e, ev.snap, 'Creature') ? { ptLki: [M.poder(e, ev.snap), M.resistencia(e, ev.snap)] } : {}), ...(g.grupo && SAIDA.has(g.ev) && ev.snap ? { loteP: [M.poder(e, ev.snap)] } : {}), ...(g.grupo && !SAIDA.has(g.ev) && e.objs[ev.id] ? { lote: [{ id: ev.id, ts: e.objs[ev.id].ts }] } : {}), ...(ev.ev === 'moeGrupo' ? { n: ev.ids.filter((id: number) => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl) && (!g.quem || bate(e, e.objs[id], g.quem, { voce: F.ctrl, este: F.id }))).length } : {}) } });   // "that many": só as do lote que batem
+      for (let v = 0; v < vezes; v++) e.pend.push({ ...(tag !== undefined ? { tag } : {}), fonte: F.id, ts: F.ts, ctrl: F.ctrl, k, acao: e.nAcao, ...dada, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined, ...(SAIDA.has(g.ev) && ev.snap && M.temTipo(e, ev.snap, 'Creature') ? { ptLki: [M.poder(e, ev.snap), M.resistencia(e, ev.snap)] } : {}), ...(g.grupo && SAIDA.has(g.ev) && ev.snap ? { loteP: [M.poder(e, ev.snap)] } : {}), ...(g.grupo && !SAIDA.has(g.ev) && e.objs[ev.id] ? { lote: [{ id: ev.id, ts: e.objs[ev.id].ts }] } : {}), ...(ev.ev === 'moeGrupo' ? { n: ev.ids.filter((id: number) => relJog(g.jog || 'qualquer', e.objs[id].dono, F.ctrl, e, { voce: F.ctrl, este: F.id }) && (!g.quem || bate(e, e.objs[id], g.quem, { voce: F.ctrl, este: F.id }))).length } : {}) } });   // "that many": só as do lote que batem
     }
   } return false; })) return;
   for (const { F, tag } of atacando) M.evento(e, { ev: 'disparaAtacando', id: F.id, ts: F.ts, j: F.ctrl, tag });   // Firebender Ascension: "that ability" = o pendente com esta tag
