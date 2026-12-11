@@ -535,3 +535,30 @@ export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
   return ((k as any).gat || []).some((g: any) => (g.fx || []).some((fx: any) => fx.op === 'ficha' && fx.token?.copiaDe && (fx.token.tipos || []).includes('Creature'))
     && (g.alvos || []).some((al: any) => al.f && al.f.zona === 'cemiterio' && al.f.dono === 'voce' && bate(c, al.f)));
 }
+/** T73: quanto a carta faz terreno SEU entrar no campo (plano landfall, lido do banco; null = carta sem banco, use a reserva).
+ *  Terreno extra por turno e jogar terreno do cemitério 1,5; terreno em massa para o campo (Scapeshift, Splendid Reclamation) 1,5;
+ *  um terreno para o campo (fetch, Risen Reef, Kodama of the East Tree) 1; suas criaturas viram terreno (Ashaya) 1,5;
+ *  terreno que devolve terreno para a mão (Boros Garrison: joga de novo, dispara duas vezes) 1. */
+export function terrenoNoCampo(nome: string): { n: number; por: string } | null {
+  const B = bancoProprio(), c = B[nome] || B[nome.split(' // ')[0]]; if (!c || (c as any).falta) return null;
+  let n = 0, por = '';
+  const poe = (x: number, w: string) => { if (x > n) { n = x; por = w; } };
+  const terreno = (f: any) => !!f && typeof f === 'object' && (LAND(f) || ((f.tipo || []).includes('Permanent') && f.zona === 'mao')) && f.ctrl !== 'oponente' && f.dono !== 'oponente';
+  const massa = (q: any) => q === 'qualquer' || (!!q && typeof q === 'object' && (q.ate === 'qualquer' || (q.ate && typeof q.ate === 'object') || q.conta)) || (typeof q === 'number' && q >= 2);
+  const proCampo = (o: any) => o.para === 'campo' || (o.destinos || []).some((d: any) => d.para === 'campo');
+  const anda = (o: any): void => {
+    if (Array.isArray(o)) { o.forEach(anda); return; }
+    if (!o || typeof o !== 'object') return;
+    if (o.modo === 'terraExtra' && (o.afeta == null || o.afeta === 'voce')) poe(1.5, 'terreno extra por turno: dispara o landfall de novo');
+    if (o.modo === 'podeJogar' && o.de === 'cemiterio' && LAND(o.afeta)) poe(1.5, 'joga terreno do cemitério: cada um dispara o landfall');
+    if (o.modo === 'continuo' && (o.tipo || []).includes('Land') && o.afeta && typeof o.afeta === 'object' && o.afeta.ctrl === 'voce') poe(1.5, 'suas criaturas viram terreno: cada uma que entra dispara o landfall');
+    if ((o.op === 'mover' || o.op === 'buscar' || o.op === 'cavar') && proCampo(o)) {
+      const f = o.f || (o.em && o.em.todos);
+      if (terreno(f)) { if ((o.em && o.em.todos) || massa(o.qtd)) poe(1.5, 'põe vários terrenos no campo de uma vez: um landfall para cada'); else poe(1, 'põe terreno no campo: ramp que também dispara o landfall'); }
+    }
+    if (o.op === 'mover' && o.para === 'mao' && LAND(o.f) && o.f.ctrl === 'voce' && o.f.zona === 'campo' && c.tipos.includes('Land')) poe(1, 'devolve um terreno para a mão: você joga de novo e dispara o landfall duas vezes');
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'oracle') anda(v);
+  };
+  anda(c);
+  return { n, por };
+}
