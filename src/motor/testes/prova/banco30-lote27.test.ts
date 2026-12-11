@@ -2,7 +2,7 @@
 // marcadores, roubo; terreno extra por turno e do topo/cemitério; terrenos que devolvem outro à mão; compra e remoção avulsas:
 // Howling Mine, Night's Whisper, Sheoldred, Go for the Throat, Mortify).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas. O grimório da cena é só Wastes (terreno básico).
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1 } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1 } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -77,8 +77,7 @@ prova('Valakut Exploration', 'terreno seu entra: exila o topo e pode jogá-lo', 
   jogaTerreno(e, 'Mountain'); ok(naZona(e, 0, 'exilio').includes('Hill Giant'), 'Hill Giant exilado');
   joga(e, 'Hill Giant'); ok(noCampo(e, 0).includes('Hill Giant'), 'conjurado do exílio');
 });
-reprovada('Valakut Exploration', 'no seu passo final, as exiladas por ela vão ao cemitério e causam esse tanto de dano a cada oponente',
-  'com Hill Giant exilado pelo landfall, no meu passo final o gatilho não dispara: o se {existe lembrada no exílio} do gat de fase não acha as exiladas (a ligação 607 entre os dois gatilhos não é guardada)', () => {
+prova('Valakut Exploration', 'no seu passo final, as exiladas por ela vão ao cemitério e causam esse tanto de dano a cada oponente', () => {
   const e = cena({ campo: [[0, 'Valakut Exploration']], mao: [[0, 'Mountain'], [0, 'Ornithopter']] }); noGrim(e, 'Hill Giant');
   jogaTerreno(e, 'Mountain'); ok(naZona(e, 0, 'exilio').includes('Hill Giant'), 'Hill Giant exilado');
   andaAte(e, 'final'); igual(e.turno.ativo, 0, 'meu passo final'); if (!e.perg) M.avancar(e); resolveTudo(e);
@@ -107,7 +106,7 @@ prova('Springheart Nantuko', 'sem estar anexada: terreno seu entra cria Inseto 1
 // ---------- terreno extra / de outro lugar ----------
 prova('Azusa, Lost but Seeking', 'dois terrenos adicionais por turno (três no total)', () => {
   const e = cena({ campo: [[0, 'Azusa, Lost but Seeking']], mao: [[0, 'Forest'], [0, 'Island'], [0, 'Plains'], [0, 'Swamp'], [0, 'Ornithopter']] });
-  for (const n of ['Forest', 'Island', 'Plains']) jogaTerreno(e, n); igual(terrenosDe(e).length, 3); ok(!podeTerreno(e), 'quarto não');
+  ['Forest', 'Island', 'Plains'].forEach(n => jogaTerreno(e, n)); igual(terrenosDe(e).length, 3); ok(!podeTerreno(e), 'quarto não');
 });
 prova('Exploration', 'um terreno adicional por turno', () => {
   const e = cena({ campo: [[0, 'Exploration']], mao: [[0, 'Forest'], [0, 'Island'], [0, 'Plains'], [0, 'Ornithopter']] });

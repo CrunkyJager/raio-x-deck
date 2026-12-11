@@ -150,6 +150,17 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   (WRAITHSEER @ 93064ff8): Sanctum of Calm Waters virou prova.
   DICA: sem nada a fazer, o motor passa a vez sozinho (a reserva some e o turno muda): pôr um Ornithopter na mão da cena quando
   o teste olha a reserva ou "não pode jogar mais um terreno". Pasta prova 1232 ok / 0 falha. Testada 1068/4189, banco30 695/1538.
+- 11/12 ~16h: lote 28 (banco30-lote28.test.ts, 24 verdes): Graypelt Refuge, Scoured Barrens, Sandsteppe Citadel, Scattered
+  Groves, Murmuring Bosk, Stormcarved Coast, Mistrise Village (só a entrada; o "não pode ser anulado" fica de fora), Cascade
+  Bluffs (filtro conferido pagando Cackling Counterpart), Access Tunnel, Flame of Anor (um modo; dois com Mago), Expressive
+  Iteration, Jeska's Will, Niv-Mizzet Parun, Hullbreaker Horror, Extinguish All Hope, Rite of Oblivion (com flashback), Lethal
+  Scheme (convocar + tramar), Magic Damper, Feasting Hobbit, Prize Pig, Prosperous Innkeeper, Rapacious Guest, Motivated Pony.
+  REPROVADA → WRAITHSEER: Banquet Guests (afinidade por Comida não conta: o motor procura Food como tipo, é subtipo).
+  Juntado origin/conserto-valakut (WRAITHSEER @ ea0f09e5): Valakut Exploration virou prova.
+  DICAS: modos vêm um por pergunta ('modo', a 2ª com 'pronto'); M.bloqueiaEste(e, bloqueador, atacante) confere "não pode ser
+  bloqueada"; ativa(e, nome, k) usa k = índice entre as ativações oferecidas, não o número da habilidade. testada.mjs lia o
+  laço for (const n of [...]) do lote 27 como lista de cartas (contava Forest/Island/Plains): virou forEach.
+  Pasta prova 1257 ok / 6 pulados / 0 falha. Testada 1089/4189, banco30 719/1538.
 ## Próximo
 1. Juntar a v0.299 do main quando sair e conferir a prova da Sisay/Agatha (pedido do FARSEER).
-2. Lote 28 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+2. Lote 29 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
