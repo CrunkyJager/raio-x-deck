@@ -303,7 +303,7 @@ M.somaCusto = (c: Custo, extra: Custo, vezes = 1) => {
 // base: um custo alternativo no lugar do custo de mana (loucura, CR 702.35b); imposto e reduções valem igual (601.2f)
 M.custoComImposto = (e, o, base?) => {
   const c = { ...(base || M.dadoDe(e, o).custo || {}) };
-  if (o.cmd && o.zona === 'comando') c.g = (c.g || 0) + 2 * (e.jogs[o.dono].imposto[o.id] || 0);
+  M.custoMais(e, o, c);   // imposto do comandante (903.8) e "custa {N} a mais" (601.2f): pilha/aumento.ts
   return vidaPorCor(e, o.dono, reduz(c, reducoes(e, o.dono, o, false)));
 };
 // "For each {B} in a cost, you may pay 2 life rather than pay that mana" (K'rrik, est vidaPorCor {afeta:'voce', corMana}):

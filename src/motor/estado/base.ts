@@ -54,7 +54,7 @@ export const SUB_NAO_CRIAT_TODOS = new Set([...SUB_NAO_CRIATURA, 'Plains', 'Isla
 // a parte de tipo das estáticas que dão tipo/sub a quem bate um filtro (Ashaya: "nontoken creatures you control are
 // Forest lands"; Dryad: "lands you control are every basic land type", CR 613.1d, 305.7 "in addition")
 const TIPO_FILTRO = new WeakMap<object, any[]>();
-export const tipoFiltro = (d: Dado): any[] => { let l: any[] | undefined = TIPO_FILTRO.get(d); if (!l) TIPO_FILTRO.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoFiltroOk(s)))); return l as any[]; };
+export const tipoFiltro = (d: Dado): any[] => { let l: any[] | undefined = TIPO_FILTRO.get(d); if (!l) TIPO_FILTRO.set(d, (l = (d.est || []).flatMap((s: Estatica) => M.estTipoFiltroOk(s) ? [s] : M.morfoFiltro(s) || []))); return l as any[]; };
 // tipo básico de terreno ganho (CR 305.6): "{T}: Add [cor]" intrínseca; objetos fixos para o cache de atv
 const MANA_BASICA = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G' };
 const ATV_BASICA = Object.fromEntries(Object.entries(MANA_BASICA).map(([t, c]) => [t, { custo: { virar: true }, deMana: true, fx: [{ op: 'mana', prod: [c], qtd: 1 }] }]));

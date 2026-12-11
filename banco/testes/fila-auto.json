@@ -623,6 +623,206 @@
    "carta": "Zoyowa's Justice",
    "situacao": "mira uma criatura de valor de mana 3 do oponente",
    "espera": "ela é embaralhada no grimório dele; ele descobre 3 (conjura de graça ou põe na mão a 1ª não-terreno de valor 3 ou menos)"
+  },
+  {
+   "carta": "Alexios, Deimos of Kosmos",
+   "situacao": "Alexios 4/4 virado no seu campo; começa a manutenção do oponente seguinte",
+   "espera": "o oponente passa a controlar Alexios, ele desvira, ganha 1 marcador +1/+1 (5/5) e tem ímpeto até o fim do turno; é obrigado a atacar e não pode atacar você (o dono)"
+  },
+  {
+   "carta": "Alicia Masters, Skilled Sculptor",
+   "situacao": "no seu turno você conjurou um artefato e controla uma criatura que é de um oponente; chega o início do combate e depois a sua etapa final",
+   "espera": "cria 1 Tesouro no início do combate; na etapa final a criatura volta para o controle do dono"
+  },
+  {
+   "carta": "Bigger on the Inside",
+   "situacao": "encanta um terreno seu; você vira o terreno mirando você e depois conjura uma mágica de valor 4",
+   "espera": "você adiciona 2 manas de uma mesma cor; a mágica tem cascata (exila do topo até achar não-terreno de valor menor que 4 e conjura de graça)"
+  },
+  {
+   "carta": "Bloodthirsty Blade",
+   "situacao": "na sua fase principal você paga {1} mirando uma criatura 2/2 do oponente",
+   "espera": "o equipamento passa para a criatura dele, que fica 4/2 e incitada (ataca todo combate e ataca outro jogador que não você, se puder)"
+  },
+  {
+   "carta": "Brazen Bluff",
+   "situacao": "o oponente conjura um encantamento; você responde com Brazen Bluff mirando ele, e o oponente escolhe não exilar",
+   "espera": "o encantamento continua na pilha; você pode conjurar uma mágica não-criatura da mão sem pagar o custo"
+  },
+  {
+   "carta": "Crystal Chimes",
+   "situacao": "você tem 2 encantamentos e 1 criatura no cemitério; paga {3}, vira e sacrifica Crystal Chimes",
+   "espera": "os 2 encantamentos voltam para a mão; a criatura fica no cemitério"
+  },
+  {
+   "carta": "Curse of Bloodletting",
+   "situacao": "encanta um oponente; uma criatura 3/3 causa dano de combate a ele",
+   "espera": "ele leva 6 de dano em vez de 3"
+  },
+  {
+   "carta": "Curse of Bounty",
+   "situacao": "encanta o oponente A; o oponente B ataca A (você tem 3 artefatos virados)",
+   "espera": "você desvira todas as suas permanentes que não são terreno; B também desvira as dele que não são terreno"
+  },
+  {
+   "carta": "Curse of Chaos",
+   "situacao": "encanta o oponente A; o oponente B ataca A com duas criaturas",
+   "espera": "B pode descartar 1 carta; se descartar, compra 1 (uma vez só por ataque)"
+  },
+  {
+   "carta": "Curse of Disturbance",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você cria 1 ficha 2/2 preta de Zumbi e B também cria 1"
+  },
+  {
+   "carta": "Curse of Echoes",
+   "situacao": "encanta um oponente; ele conjura Lightning Bolt mirando você",
+   "espera": "cada outro jogador (você incluso) pode copiar o Bolt e escolher novo alvo para a sua cópia"
+  },
+  {
+   "carta": "Curse of Exhaustion",
+   "situacao": "encanta um oponente; ele conjura 1 mágica no turno e tenta conjurar a 2ª",
+   "espera": "a 2ª mágica não pode ser conjurada naquele turno"
+  },
+  {
+   "carta": "Curse of Fool's Wisdom",
+   "situacao": "encanta um oponente com 20 de vida; ele compra 1 carta no passo de compra",
+   "espera": "ele perde 2 (fica com 18) e você ganha 2"
+  },
+  {
+   "carta": "Curse of Hospitality",
+   "situacao": "encanta um oponente; sua criatura 3/3 atacando ele é bloqueada por uma 1/1",
+   "espera": "a 3/3 tem atropelar e passa 2; ele exila o topo e você pode jogar essa carta até o fim do turno, com mana de qualquer cor"
+  },
+  {
+   "carta": "Curse of Misfortunes",
+   "situacao": "encanta um oponente; na sua manutenção há Curse of Exhaustion no seu grimório",
+   "espera": "você pode buscar Curse of Exhaustion e pô-la no campo encantando o mesmo oponente; embaralha"
+  },
+  {
+   "carta": "Curse of Obsession",
+   "situacao": "encanta um oponente; chega o passo de compra dele",
+   "espera": "ele compra 3 cartas (1 normal + 2); na etapa final dele, descarta a mão toda"
+  },
+  {
+   "carta": "Curse of Predation",
+   "situacao": "encanta um oponente; você ataca ele com 2 criaturas",
+   "espera": "cada uma das 2 atacantes recebe 1 marcador +1/+1"
+  },
+  {
+   "carta": "Curse of Shaken Faith",
+   "situacao": "encanta um oponente; ele conjura 2 mágicas no mesmo turno",
+   "espera": "a 1ª não faz nada; a 2ª faz a Aura causar 2 de dano a ele"
+  },
+  {
+   "carta": "Curse of Silence",
+   "situacao": "entra encantando um oponente, nomeando Sol Ring; ele conjura Sol Ring",
+   "espera": "Sol Ring custa {2} a mais para ele; você pode sacrificar a Aura e comprar 1 carta"
+  },
+  {
+   "carta": "Curse of Surveillance",
+   "situacao": "encanta um oponente que tem 2 Maldições; começa a manutenção dele e você escolhe a si mesmo",
+   "espera": "você compra 2 cartas"
+  },
+  {
+   "carta": "Curse of the Restless Dead",
+   "situacao": "encanta um oponente; ele joga uma Floresta",
+   "espera": "você cria 1 ficha 2/2 preta de Zumbi com decaída (não bloqueia; se atacar, é sacrificada no fim do combate)"
+  },
+  {
+   "carta": "Curse of Thirst",
+   "situacao": "encanta um oponente que tem 3 Maldições (esta inclusa); começa a manutenção dele",
+   "espera": "a Aura causa 3 de dano a ele"
+  },
+  {
+   "carta": "Curse of Unbinding",
+   "situacao": "encanta um oponente; na manutenção dele o topo é Floresta, Raio, Llanowar Elves",
+   "espera": "ele revela as 3; Llanowar Elves entra no campo sob seu controle; Floresta e Raio vão ao cemitério dele"
+  },
+  {
+   "carta": "Curse of Vengeance",
+   "situacao": "encanta um oponente; ele conjura 3 mágicas e depois perde o jogo",
+   "espera": "a Aura fica com 3 marcadores de rancor; quando ele perde, você ganha 3 de vida e compra 3 cartas"
+  },
+  {
+   "carta": "Curse of Verbosity",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você compra 1 carta e B também compra 1"
+  },
+  {
+   "carta": "Curse of Vitality",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você ganha 2 de vida e B também ganha 2"
+  },
+  {
+   "carta": "Eye of Nidhogg",
+   "situacao": "encanta a criatura 1/1 de um oponente; depois a criatura morre",
+   "espera": "enquanto encantada ela é um Dragão preto 4/2 com voar e toque mortífero, provocada (ataca todo combate um jogador que não seja você); quando a Aura vai ao cemitério, volta para a mão do dono"
+  },
+  {
+   "carta": "Forge of Heroes",
+   "situacao": "você conjura seu comandante criatura neste turno e vira Forge of Heroes mirando ele",
+   "espera": "o comandante recebe 1 marcador +1/+1 (se fosse planeswalker, 1 marcador de lealdade)"
+  },
+  {
+   "carta": "Jaya's Phoenix",
+   "situacao": "está no seu cemitério; você conjura um planeswalker",
+   "espera": "você pode devolver Jaya's Phoenix do cemitério ao campo"
+  },
+  {
+   "carta": "Liliana's Talent",
+   "situacao": "encanta seu planeswalker; uma criatura 2/2 do oponente causa dano a ele",
+   "espera": "a criatura é destruída; o planeswalker ganha a habilidade −8 que põe no campo, sob seu controle, todas as criaturas de todos os cemitérios"
+  },
+  {
+   "carta": "Longshot, Rebel Bowman",
+   "situacao": "você controla Longshot, tem 3 oponentes e conjura Divination ({2}{U})",
+   "espera": "Divination custa {1}{U}; cada oponente leva 2 de dano"
+  },
+  {
+   "carta": "Maddening Hex",
+   "situacao": "encanta o oponente A; A conjura um feitiço e o dado dá 4",
+   "espera": "A leva 4 de dano e a Aura passa para outro oponente seu, sorteado"
+  },
+  {
+   "carta": "Mister Gutsy",
+   "situacao": "você conjura 2 Auras com ele no campo; depois ele morre",
+   "espera": "ele fica 3/3 com 2 marcadores +1/+1; ao morrer você cria 2 fichas de Junk"
+  },
+  {
+   "carta": "Overwhelming Splendor",
+   "situacao": "encanta um oponente que tem uma criatura 5/5 com voar e um Sol Ring",
+   "espera": "a criatura vira 1/1 sem habilidades; ele ainda vira o Sol Ring para mana, mas não ativa habilidades que não sejam de mana ou de lealdade"
+  },
+  {
+   "carta": "Puppet Master, String Puller",
+   "situacao": "você ataca e mira a criatura 3/3 de um oponente",
+   "espera": "ela fica provocada e não bloqueia neste turno; quando criaturas provocadas causam dano de combate a um oponente seu, você cria 1 Tesouro"
+  },
+  {
+   "carta": "Rowan's Talent",
+   "situacao": "encanta seu planeswalker e você ativa o +1 dele",
+   "espera": "a habilidade é copiada (pode mudar os alvos); o planeswalker também ganha o +1 que dá +2/+0, iniciativa e atropelar a uma criatura"
+  },
+  {
+   "carta": "Smoke Spirits' Aid",
+   "situacao": "X=2, mirando 2 criaturas de um oponente; depois uma delas morre",
+   "espera": "cada uma recebe uma Aura ficha Smoke Blessing; quando a encantada morre, o controlador dela leva 1 de dano e você cria 1 Tesouro"
+  },
+  {
+   "carta": "Trespasser's Curse",
+   "situacao": "encanta um oponente; ele põe 2 criaturas no campo",
+   "espera": "ele perde 2 de vida e você ganha 2"
+  },
+  {
+   "carta": "Unexplored Territory",
+   "situacao": "no campo; você paga {1}, vira e sacrifica",
+   "espera": "você busca um terreno básico, que entra virado, e embaralha (ou só vira para {C})"
+  },
+  {
+   "carta": "Urban Utopia",
+   "situacao": "encanta sua Planície",
+   "espera": "você compra 1 carta ao entrar; a Planície passa a poder virar para 1 mana de qualquer cor"
   }
  ]
 }

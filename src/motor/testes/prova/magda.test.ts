@@ -67,7 +67,7 @@ prova('Firdoch Core', 'metamorfo; {T}: mana de qualquer cor; {4}: vira 4/4 artef
 prova("God-Pharaoh's Statue", 'sua etapa final: cada oponente perde 1', () => {
   const e = cena({ jogs: 3, campo: [[0, "God-Pharaoh's Statue"]] }); andaAte(e, 'limpeza'); igual([e.jogs[1].vida, e.jogs[2].vida, e.jogs[0].vida], [39, 39, 40]);
 });
-reprovada("God-Pharaoh's Statue", 'mágicas dos oponentes custam {2} a mais (Shock com 2 Mountains não dá; com 3 dá)', 'com a Estátua o oponente ainda conjura Shock com 2 Mountains', () => {
+prova("God-Pharaoh's Statue", 'mágicas dos oponentes custam {2} a mais (Shock com 2 Mountains não dá; com 3 dá)', () => {
   const pode = (est: boolean, n: number) => {
     const s = cena({ campo: [...(est ? [[0, "God-Pharaoh's Statue"]] : []), ...terrenos(n, 1, 'Mountain')], mao: [[1, 'Shock']] }); s.turno.ativo = 1; M.avancar(s);
     for (let g = 0; s.perg && g < 30; g++) { if (s.perg.j === 1 && s.perg.ops.some((o: any) => o.a === 'conjurar' && s.objs[o.id].n === 'Shock')) return true; M.responder(s, Math.max(0, s.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto')), (x: any) => x.turno.ativo !== 1); }
@@ -75,7 +75,7 @@ reprovada("God-Pharaoh's Statue", 'mágicas dos oponentes custam {2} a mais (Sho
   };
   ok(pode(false, 1), 'controle: sem Estátua, Shock com 1 Mountain'); ok(!pode(true, 2), 'com Estátua, 2 Mountains não bastam'); ok(pode(true, 3), 'com 3 sim');
 });
-reprovada('Maskwood Nexus', 'suas criaturas têm todo tipo; {3}, {T}: ficha Metamorfo 2/2 azul com metamorfo', 'Grizzly Bears com Nexus + Goblin King segue 2/2 (não vira Goblin)', () => {
+prova('Maskwood Nexus', 'suas criaturas têm todo tipo; {3}, {T}: ficha Metamorfo 2/2 azul com metamorfo', () => {
   const e = cena({ campo: [[0, 'Maskwood Nexus'], [0, 'Grizzly Bears'], [0, 'Goblin King'], ...terrenos(3, 0, 'Wastes')] });
   igual(pt(e, objN(e, 0, 'Grizzly Bears')), [3, 3], 'urso é Goblin: +1/+1 do Goblin King');
   M.avancar(e); ativa(e, 'Maskwood Nexus'); resolveTudo(e); const f = fichas(e); igual(f.length, 1); igual(pt(e, f[0]), [3, 3], '2/2 Goblin +1/+1');
