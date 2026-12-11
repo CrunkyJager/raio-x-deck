@@ -773,6 +773,56 @@
    "carta": "Liliana's Talent",
    "situacao": "encanta seu planeswalker; uma criatura 2/2 do oponente causa dano a ele",
    "espera": "a criatura é destruída; o planeswalker ganha a habilidade −8 que põe no campo, sob seu controle, todas as criaturas de todos os cemitérios"
+  },
+  {
+   "carta": "Longshot, Rebel Bowman",
+   "situacao": "você controla Longshot, tem 3 oponentes e conjura Divination ({2}{U})",
+   "espera": "Divination custa {1}{U}; cada oponente leva 2 de dano"
+  },
+  {
+   "carta": "Maddening Hex",
+   "situacao": "encanta o oponente A; A conjura um feitiço e o dado dá 4",
+   "espera": "A leva 4 de dano e a Aura passa para outro oponente seu, sorteado"
+  },
+  {
+   "carta": "Mister Gutsy",
+   "situacao": "você conjura 2 Auras com ele no campo; depois ele morre",
+   "espera": "ele fica 3/3 com 2 marcadores +1/+1; ao morrer você cria 2 fichas de Junk"
+  },
+  {
+   "carta": "Overwhelming Splendor",
+   "situacao": "encanta um oponente que tem uma criatura 5/5 com voar e um Sol Ring",
+   "espera": "a criatura vira 1/1 sem habilidades; ele ainda vira o Sol Ring para mana, mas não ativa habilidades que não sejam de mana ou de lealdade"
+  },
+  {
+   "carta": "Puppet Master, String Puller",
+   "situacao": "você ataca e mira a criatura 3/3 de um oponente",
+   "espera": "ela fica provocada e não bloqueia neste turno; quando criaturas provocadas causam dano de combate a um oponente seu, você cria 1 Tesouro"
+  },
+  {
+   "carta": "Rowan's Talent",
+   "situacao": "encanta seu planeswalker e você ativa o +1 dele",
+   "espera": "a habilidade é copiada (pode mudar os alvos); o planeswalker também ganha o +1 que dá +2/+0, iniciativa e atropelar a uma criatura"
+  },
+  {
+   "carta": "Smoke Spirits' Aid",
+   "situacao": "X=2, mirando 2 criaturas de um oponente; depois uma delas morre",
+   "espera": "cada uma recebe uma Aura ficha Smoke Blessing; quando a encantada morre, o controlador dela leva 1 de dano e você cria 1 Tesouro"
+  },
+  {
+   "carta": "Trespasser's Curse",
+   "situacao": "encanta um oponente; ele põe 2 criaturas no campo",
+   "espera": "ele perde 2 de vida e você ganha 2"
+  },
+  {
+   "carta": "Unexplored Territory",
+   "situacao": "no campo; você paga {1}, vira e sacrifica",
+   "espera": "você busca um terreno básico, que entra virado, e embaralha (ou só vira para {C})"
+  },
+  {
+   "carta": "Urban Utopia",
+   "situacao": "encanta sua Planície",
+   "espera": "você compra 1 carta ao entrar; a Planície passa a poder virar para 1 mana de qualquer cor"
   }
  ]
 }
