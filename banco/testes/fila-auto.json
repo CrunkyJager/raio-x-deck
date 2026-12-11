@@ -373,6 +373,56 @@
    "carta": "Emiel the Blessed",
    "situacao": "entra um Unicórnio seu e depois uma criatura comum; você paga G/W nas duas vezes",
    "espera": "o Unicórnio recebe 2 marcadores +1/+1 e a outra criatura recebe 1"
+  },
+  {
+   "carta": "Magda, Brazen Outlaw",
+   "situacao": "Magda e outro Anão 2/2 seus atacam; depois você sacrifica 5 Tesouros",
+   "espera": "o outro Anão ataca como 3/2 (Magda continua 2/1); cria 2 Tesouros ao virarem; busca um artefato ou Dragão e põe no campo, embaralha"
+  },
+  {
+   "carta": "Axgard Cavalry",
+   "situacao": "você conjura uma criatura neste turno e vira a Axgard Cavalry mirando ela",
+   "espera": "a criatura nova ganha pressa até o fim do turno e pode atacar"
+  },
+  {
+   "carta": "Barkform Harvester",
+   "situacao": "você paga 2 mirando um Sol Ring no seu cemitério",
+   "espera": "o Sol Ring vai para o fundo do seu grimório; a Harvester conta como Anão, Elfo etc. e tem alcance"
+  },
+  {
+   "carta": "Battered Golem",
+   "situacao": "o Golem está virado na sua etapa de desvirar; depois um oponente põe um artefato no campo",
+   "espera": "não desvira na etapa; quando o artefato entra, você pode desvirá-lo"
+  },
+  {
+   "carta": "Bloodfire Dwarf",
+   "situacao": "você paga R e sacrifica com um oponente controlando uma 1/1 voadora e uma 1/1 sem voar",
+   "espera": "a 1/1 sem voar morre; a voadora não leva dano"
+  },
+  {
+   "carta": "Calamity of Cinders",
+   "situacao": "você conjura com 2 criaturas suas viradas pela convocação; oponente tem uma 5/5 desvirada e uma 4/4 virada",
+   "espera": "a 5/5 desvirada leva 6 e morre; a 4/4 virada e suas duas criaturas viradas não levam dano"
+  },
+  {
+   "carta": "Careening Mine Cart",
+   "situacao": "você tripula com uma criatura de poder 1 e ataca com o carrinho",
+   "espera": "vira criatura artefato 3/3 até o fim do turno e cria 1 Tesouro ao atacar"
+  },
+  {
+   "carta": "Cathartic Pyre",
+   "situacao": "escolhe o segundo modo e descarta 2 terrenos da mão",
+   "espera": "compra 2 cartas; no primeiro modo, daria 3 de dano numa criatura ou planeswalker"
+  },
+  {
+   "carta": "Chef's Kiss",
+   "situacao": "oponente conjura Swords to Plowshares mirando seu comandante",
+   "espera": "você ganha o controle da mágica e a copia; novos alvos sorteados, nunca você nem permanente seu"
+  },
+  {
+   "carta": "Daily Bugle Newspaper",
+   "situacao": "você paga 2 e vira o artefato",
+   "espera": "compra 1, descarta 1 e cria 1 Tesouro"
   }
  ]
 }
