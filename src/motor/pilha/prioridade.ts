@@ -16,7 +16,7 @@ M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
 };
 M.podeAtivar = (e, j, o, k) => {
   const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
-  if (o.zona === 'campo' && M.ativBloqueada(e, o)) return false;   // Linvala, Myrel (602.5)
+  if (M.ativBloqueada(e, o)) return false;   // Linvala, Myrel (602.5); fora do campo só se o filtro disser a zona (Pithing Needle)
   if (!M.atvSeOk(e, a, o) || (modalTopo(a as any) && M.modosViaveis(e, j, a as any) < ((a.fx[0].escolhe || {}).min ?? 1))) return false;   // 602.5b; Breya
   if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
   if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: modalTopo(a as any) })) return false;   // modal: 602.2b → 601.2b

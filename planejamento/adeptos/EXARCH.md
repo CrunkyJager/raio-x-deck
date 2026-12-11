@@ -222,5 +222,9 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Dicas do lote 33: ganho de vida direto = M.ganharVida(e,0,q) + segue + resolveTudo. Gatilho da MINHA manutenção: andar até
   'manutencao' do meu turno sem f e depois andaAte(e,'principal1', f) — o f precisa estar no andaAte que passa pela pergunta.
   Mana tirando marcador (Steam-Kin) vem como 'manaEsc': responder com parada ()=>true e ler a reserva.
+- 11/12 ~19h10: lote 112 do SPIRITSEER (motor-faltas-112 @ fb34261c, juntado em prova-cartas) provado em banco30-lote33:
+  Realm-Scorcher Hellkite (barganha com ficha de Comida; 4 manas ao entrar, uma pergunta de cor por mana; sem barganha nada;
+  {1}{R} pinga) e Beseech the Mirror (barganha com Land Tax: VM 4 conjurada de graça; VM 5 vai para a mão; sem barganha
+  para a mão). Os dois falham antes do merge. npm test 2940 ok / 4 pulados; check 0 erros.
 ## Próximo
 1. Lote 34 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

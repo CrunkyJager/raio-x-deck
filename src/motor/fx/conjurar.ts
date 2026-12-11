@@ -15,7 +15,7 @@ Object.assign(H, {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do objeto do evento (Hospitality).
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2 (com dura); Cerco
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2; Cerco
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || (f.quem === 'controlador' && !!f.dura)),
@@ -291,13 +291,13 @@ Object.assign(H, {
       M.log(e, o.n, 'fica no exílio (não conjurada pelo suspender)');
     },
   },
-  escolher: {                                                       // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
-    campos: ['o', 'tipos'],
+  escolher: {   // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
+    campos: ['o', 'tipos', 'xAte'],   // xAte: número de 0 a N, do maior ao 0 ("pay any amount of {E}": Galvanic Discharge)
     qtd: q => q === undefined,
     ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : null;   // Season of Gathering
-      if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
+      if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
       else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
         for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const s of M.dadoDe(e, x).sub || []) t.add(s);

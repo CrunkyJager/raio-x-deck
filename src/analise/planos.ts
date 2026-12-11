@@ -5,7 +5,7 @@
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt, tribosDe, ehDaTribo } from './cartas';
 import { perfilBanco, marcasBanco, terrenoNoCampo, SIMETRICO_BOM, type Perfil } from './banco';
-import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
+import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando, tiposDoSub } from './planos-banco';
 import { est } from './estado';
 import RARIDADE from './raridade-planos.json';
 // efeitos.ts também lê este arquivo: OVERRUN e HINO só são usados quando o peso é calculado, depois de os dois carregarem
@@ -768,9 +768,10 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'voltron', n: 'Voltron', sinonimos: ['voltron', 'auras e equipamentos', 'equipamento', 'equipar', 'aura'], edh: 'voltron', tipo: 'plano',
-    peloBanco: b => b.objs.some(o => (o.sub || []).some((s: string) => s === 'Equipment' || s === 'Aura') || o.equipada === true || o.encantada === true || o.comEquipamento === true || o.afeta === 'equipada' || o.afeta === 'encantada' || o.op === 'anexar'),
-    peloComandante: ({ o }) => VOLTRON_RX.test(o),
-    pelasCartas: ({ A, o, nAnexo, ativos }) => VOLTRON_RX.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (ativos.has('ataque') && nAnexo >= 12),
+    // T75: voltron é o comandante atacando carregado; comandante que não é criatura (The Unluckiest Planeswalker: conta Auras) não é voltron
+    peloBanco: b => b.carta.tipos.includes('Creature') && b.objs.some(o => (o.sub || []).some((s: string) => s === 'Equipment' || s === 'Aura') || o.equipada === true || o.encantada === true || o.comEquipamento === true || o.afeta === 'equipada' || o.afeta === 'encantada' || o.op === 'anexar'),
+    peloComandante: ({ A, o }) => A.cmds.some(c => /Creature/.test(c.t)) && VOLTRON_RX.test(o),
+    pelasCartas: ({ A, o, nAnexo, ativos }) => A.cmds.some(c => /Creature/.test(c.t)) && VOLTRON_RX.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (ativos.has('ataque') && nAnexo >= 12),
     quer: () => ['auras e equipamentos baratos que dão evasão, força ou proteção', 'cartas que barateiam auras/equipamentos ou compram quando eles entram', 'proteção para o comandante'],
     faixas: nome => ({   // guias pedem 8–12 proteções
       protect: { lo: 7, hi: 14, why: `${nome} carrega o deck: uma remoção nele leva junto as auras e equipamentos. Deck de voltron costuma ter 8–12 proteções.` },
@@ -821,7 +822,8 @@ const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ ta
 const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
 /** filtro só de artefato/encantamento (Tempered Steel: artefato-criatura; Sphere of Safety: encantamento), não 'permanente qualquer' */
 const soDoTipo = (f: any) => !!f && typeof f === 'object' && (((f.tipoTodos || []) as string[]).some(x => x === 'Artifact' || x === 'Enchantment')
-  || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment')));
+  || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment'))
+  || (!f.tipo && Array.isArray(f.sub) && f.sub.length > 0 && (f.sub as string[]).every(x => tiposDoSub([x]).length > 0)));   // T76: só Auras (Unluckiest)
 /** filtro de carta na mesa (sem zona ou zona 'campo'): Resurgent Belief olha encantamentos do cemitério, não paga pelos da mesa */
 const naMesa = (f: any) => !f || typeof f !== 'object' || !f.zona || f.zona === 'campo';
 const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
@@ -867,7 +869,14 @@ export const planoPorK = (k: string) => PLANOS.find(p => p.k === k);
 
 /** T29 (c): o plano pelo comandante. Plano com peloBanco: lê o banco de cada comandante que o banco conhece por inteiro e
  *  só manda para a regex (peloComandante) os comandantes sem dado. Plano sem peloBanco (combo, toolbox, tribo): como antes. */
-export function pelosComandantes(pl: Plano, ctx: ContextoPlano, banco: (ComandanteBanco | null)[]): boolean | string | null {
+export function pelosComandantes(pl: Plano, ctx: ContextoPlano, banco: (ComandanteBanco | null)[], comFalta: (ComandanteBanco | null)[] = []): boolean | string | null {
+  const v = pelosComandantesSo(pl, ctx, banco);
+  if (v || !pl.peloBanco) return v;
+  // T76: o comandante com falta no banco foi pela regex; o que já está escrito dele soma (Unluckiest: "for each Aura you control")
+  for (let i = 0; i < comFalta.length; i++) if (!banco[i] && comFalta[i]) { const x = pl.peloBanco(comFalta[i]!, ctx); if (x) return x; }
+  return v;
+}
+function pelosComandantesSo(pl: Plano, ctx: ContextoPlano, banco: (ComandanteBanco | null)[]): boolean | string | null {
   if (!pl.peloBanco) return pl.peloComandante(ctx);
   for (const b of banco) if (b) { const v = pl.peloBanco(b, ctx); if (v) return v; }
   const semDado = ctx.A.cmds.filter((_c: Carta, i: number) => !banco[i]);
