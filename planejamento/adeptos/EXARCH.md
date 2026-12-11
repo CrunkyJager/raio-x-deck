@@ -64,5 +64,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   18-20 = 74/74 lá). Nenhuma reprovada aberta.
 - 11/12 ~02h38: Moonsnare Prototype @ 4ed10c92: canalizar PROVADO (topo e fundo, o dono escolhe); a mana ({T} + virar outro
   artefato/criatura) REPROVADA (não paga Sol Ring) → WRAITHSEER. Lotes 18-20 76/77 lá.
+- 11/12 ~08h40: Moonsnare reconferida @ 4ed10c92 (canalizar 2/2; mana segue reprovada → WRAITHSEER). origin/main (v0.290.0)
+  juntado no ramo (merge, sem reescrever). Lote 21 (banco30-lote21, 27 verdes no main: Izzet Signet, Lotus Petal, Simian Spirit
+  Guide, Orzhov Basilica, Tainted Field, Temple of Silence, Shivan Reef, Fiery Islet, Fertile Ground, Guttersnipe, Consider, Opt,
+  Gitaxian Probe, Windfall, Frantic Search, Grapeshot, Doomed Traveler, Reassembling Skeleton, Ophiomancer, Pitiless Plunderer,
+  Mirkwood Bats, Grim Haruspex, Pawn of Ulamog, Hallowed Spiritkeeper, Curiosity). Simian: exilar da mão vem como 'manaEsc' (fora
+  do plano automático, como sacrificar). No main falham Breya (3) e Moonsnare fundo: o conserto está só no conserto-lacunas-1
+  (929c48cd/4ed10c92 fora do main). Testada 813/4083.
 ## Próximo
 1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
