@@ -448,6 +448,31 @@
    "carta": "Dwarven Mauler",
    "situacao": "você ativa Equipar {3} de um Equipamento mirando o Mauler",
    "espera": "o equipar custa só {1}; mirando outra criatura custaria {3}"
+  },
+  {
+   "carta": "Dwarven Scorcher",
+   "situacao": "você sacrifica o Scorcher mirando uma 1/1 do oponente, e ele não aceita levar 2",
+   "espera": "a 1/1 leva 1 de dano e morre"
+  },
+  {
+   "carta": "Dwarven Trader",
+   "situacao": "Dwarven Trader no campo",
+   "espera": "é uma criatura 1/1 sem habilidades"
+  },
+  {
+   "carta": "Enslaved Dwarf",
+   "situacao": "você paga {R} e sacrifica o Dwarf mirando sua criatura preta 2/2",
+   "espera": "ela fica 3/2 com iniciativa até o fim do turno; não pode mirar criatura que não seja preta"
+  },
+  {
+   "carta": "Flywheel Racer",
+   "situacao": "tripulado com uma criatura de poder 1, você vira o Racer para mana; depois, sem tripular, tenta de novo",
+   "espera": "tripulado gera 1 mana de qualquer cor; sem tripular não pode ativar"
+  },
+  {
+   "carta": "Galvanic Discharge",
+   "situacao": "você tem 0 de energia e conjura mirando uma 3/3 do oponente",
+   "espera": "ganha 3 de energia, paga as 3 e a 3/3 leva 3 de dano e morre"
   }
  ]
 }
