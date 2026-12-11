@@ -99,12 +99,12 @@ prova('The Water Crystal', 'suas mágicas azuis custam {1} a menos', () => {
 });
 
 // ---------- mana ----------
-for (const [t, c1, c2] of [['Talisman of Curiosity', 'G', 'U'], ['Talisman of Resilience', 'B', 'G']] as const) {
-  prova(t, `{T}: {C}; {T}: {${c1}} ou {${c2}} com 1 de dano em você`, () => {
-    const e = cena({ campo: [[0, t]] }); const ps = pacotes(e, objN(e, 0, t));
-    ok([`C`, c1, c2].every(c => ps.some((p: any) => p[c] === 1)), 'C, ' + c1 + ', ' + c2 + ': ' + JSON.stringify(ps));
-  });
-}
+const talisma = (t: string, c1: string, c2: string) => () => {
+  const e = cena({ campo: [[0, t]] }); const ps = pacotes(e, objN(e, 0, t));
+  ok(['C', c1, c2].every(c => ps.some((p: any) => p[c] === 1)), 'C, ' + c1 + ', ' + c2 + ': ' + JSON.stringify(ps));
+};
+prova('Talisman of Curiosity', '{T}: {C}; {T}: {G} ou {U} com 1 de dano em você', talisma('Talisman of Curiosity', 'G', 'U'));
+prova('Talisman of Resilience', '{T}: {C}; {T}: {B} ou {G} com 1 de dano em você', talisma('Talisman of Resilience', 'B', 'G'));
 prova('Island', '{T}: {U}', () => { const e = cena({ campo: [[0, 'Island']] }); ok(pacotes(e, objN(e, 0, 'Island')).some((p: any) => p.U === 1), '{U}'); });
 prova('Darkwater Catacombs', '{1}, {T}: {U}{B}', () => {
   const e = cena({ campo: [[0, 'Darkwater Catacombs'], ...terrenos(2, 0, 'Wastes')], mao: [[0, 'Mnemonic Betrayal']] }); ok(podeConjurar(e, 'Mnemonic Betrayal'), '{1}{U}{B} com Catacombs + 2 Wastes');

@@ -259,7 +259,7 @@ prova('Nicol Bolas, God-Pharaoh', '+2: o oponente exila do topo até achar não-
   ok(!e.perg.ops.some((o: any) => (o.a === 'terreno' || o.a === 'jogar') && ['Island', 'Swamp'].includes(e.objs[o.id]?.n)), 'os terrenos não');
 });
 const wrenn = 'Wrenn and Realmbreaker';
-prova(wrenn, '−2: mói 3 e pode pôr na mão uma permanente das moídas (não mágica, não carta antiga)', () => {
+prova('Wrenn and Realmbreaker', '−2: mói 3 e pode pôr na mão uma permanente das moídas (não mágica, não carta antiga)', () => {
   const e = cena({ campo: [[0, wrenn]] }); e.por(0, 'Sol Ring', { zona: 'cemiterio' }); topo(e, 0, ['Forest', 'Lightning Bolt', 'Grizzly Bears']);
   let viu: string[] = [];
   M.avancar(e); const ks = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === wrenn); ativa(e, wrenn, Math.min(1, ks.length - 1));
@@ -267,7 +267,7 @@ prova(wrenn, '−2: mói 3 e pode pôr na mão uma permanente das moídas (não 
   igual(viu.sort(), ['Forest', 'Grizzly Bears'], 'opções: só as permanentes moídas'); igual(naZona(e, 0, 'mao'), ['Grizzly Bears']);
   igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Lightning Bolt', 'Sol Ring']);
 });
-prova(wrenn, 'seus terrenos têm "{T}: uma mana de qualquer cor"', () => {
+prova('Wrenn and Realmbreaker', 'seus terrenos têm "{T}: uma mana de qualquer cor"', () => {
   const e = cena({ campo: [[0, wrenn], [0, 'Wastes']] }); const w = objN(e, 0, 'Wastes');
   ok(M.fontesDeMana(e, 0).some((x: any) => x.id === w.id && x.pacotes.length >= 5), 'Wastes dá qualquer cor');
 });
@@ -323,18 +323,18 @@ const led = "Lion's Eye Diamond";
 // ativa direto pela fonte: com a mão descartada não sobra jogada e o laço de prioridade passa sozinho (a reserva esvaziaria)
 const fonteLed = (e: any, o = { soVirar: false }) => M.fontesDeMana(e, 0, o).find((f: any) => f.id === objN(e, 0, led).id);
 const usaLed = (e: any, cor = 'R') => { const fo = fonteLed(e)!; ok(fo, 'LED ativável com prioridade'); M.ativarMana(e, 0, fo.id, fo.k, fo.pacotes.findIndex((p: any) => p[cor] === 3)); };
-prova(led, 'descarta a mão e sacrifica: três manas de UMA cor', () => {
+prova("Lion's Eye Diamond", 'descarta a mão e sacrifica: três manas de UMA cor', () => {
   const e = cena({ campo: [[0, led]], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] });
   const pk = fonteLed(e)!.pacotes; ok([...'WUBRG'].every(c => pk.some((p: any) => p[c] === 3)), 'qualquer uma das 5 cores');
   ok(pk.every((p: any) => Object.values(p).filter(v => v).length === 1), 'nunca mistura cores');
   usaLed(e, 'R'); igual(e.jogs[0].reserva.R, 3, 'RRR');
   igual(naZona(e, 0, 'mao'), [], 'mão vazia'); igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', led], 'mão e LED no cemitério');
 });
-prova(led, 'não paga mágica sendo conjurada: a mana tem que estar na reserva antes', () => {
+prova("Lion's Eye Diamond", 'não paga mágica sendo conjurada: a mana tem que estar na reserva antes', () => {
   const e = cena({ campo: [[0, led]], mao: [[0, 'Grizzly Bears']] });
   ok(!fonteLed(e, { soVirar: true }), 'fora das fontes para pagar'); ok(!podeConjurar(e, 'Grizzly Bears'), 'Bears não aparece só com o LED');
 });
-prova(led, 'com a mão vazia também ativa (descartar mão vazia é pagável)', () => {
+prova("Lion's Eye Diamond", 'com a mão vazia também ativa (descartar mão vazia é pagável)', () => {
   const e = cena({ campo: [[0, led]] });
   usaLed(e, 'G'); igual(e.jogs[0].reserva.G, 3); ok(naZona(e, 0, 'cemiterio').includes(led), 'sacrificado');
 });
@@ -376,15 +376,15 @@ prova('Starfall Invocation', 'sem o presente: destrói todas e nada volta', () =
 const jornal = "Tarrian's Journal";
 const viraJornal = (e: any) => { M.avancar(e); const k = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === jornal).length; ok(k > 0, 'pode ativar'); ativa(e, jornal, k - 1); resolveTudo(e); };
 const tumba = (e: any) => { const o = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.n === jornal); return o && M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Artifact'); };
-prova(jornal, '{2}, {T}, descarte a mão: transforma em The Tomb of Aclazotz (terreno)', () => {
+prova("Tarrian's Journal", '{2}, {T}, descarte a mão: transforma em The Tomb of Aclazotz (terreno)', () => {
   const e = cena({ campo: [[0, jornal], ...terrenos(2, 0, 'Swamp')], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] });
   viraJornal(e); igual(naZona(e, 0, 'mao'), [], 'mão descartada'); igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears']);
   ok(tumba(e), 'virou terreno (Tomb of Aclazotz)');
 });
-prova(jornal, 'com a mão vazia também transforma', () => {
+prova("Tarrian's Journal", 'com a mão vazia também transforma', () => {
   const e = cena({ campo: [[0, jornal], ...terrenos(2, 0, 'Swamp')] }); viraJornal(e); ok(tumba(e), 'virou terreno');
 });
-prova(jornal, '{T}, sacrifique outro artefato ou criatura: compra 1 (velocidade de feitiço)', () => {
+prova("Tarrian's Journal", '{T}, sacrifique outro artefato ou criatura: compra 1 (velocidade de feitiço)', () => {
   const e = cena({ campo: [[0, jornal], [0, 'Grizzly Bears']] }); const m0 = e.jogs[0].zonas.mao.length;
   M.avancar(e); ativa(e, jornal, 0); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Grizzly Bears'));
   ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'sacrificou o urso'); igual(e.jogs[0].zonas.mao.length - m0, 1, 'comprou');
