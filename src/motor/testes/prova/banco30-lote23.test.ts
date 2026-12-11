@@ -117,7 +117,7 @@ prova('Sculpting Steel', 'entra como cópia de Sol Ring: dá {C}{C}', () => {
 prova('Phyrexian Metamorph', 'paga {U/P} com 2 de vida; entra como cópia de Hill Giant e também é artefato', () => {
   const e = cena({ campo: [[1, 'Hill Giant'], ...terrenos(3, 0, 'Wastes')], mao: [[0, 'Phyrexian Metamorph']] }); joga(e, 'Phyrexian Metamorph', ou(sim, pega(e, 'Hill Giant', 1)));
   igual(e.jogs[0].vida, 38, '2 de vida'); const c = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature'));
-  ok(c, 'criatura no campo'); igual(pt(e, c), [3, 3]); ok(M.temTipo(e, c, 'Artifact'), 'artefato');
+  ok(c, 'criatura no campo'); igual(pt(e, c), [3, 3]); ok(M.temTipo(e, c!, 'Artifact'), 'artefato');
 });
 prova('Unwinding Clock', 'desvira seus artefatos na etapa de desvirar dos outros', () => {
   for (const [rel, espera] of [[true, false], [false, true]] as const) {

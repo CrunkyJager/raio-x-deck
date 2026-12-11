@@ -78,5 +78,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - 11/12 ~09h30: Moonsnare (mana) PROVADA em conserto-lacunas-2 @ da6404c6 (caso virou prova + caso novo: 2 Moonsnare + Ornithopter =
   um {C}: Sol Ring sim, Mind Stone não). Lá sozinho falham 18 do lotes-spiritseer (consertos do main fora do ramo); da6404c6 + origin/main
   juntos (merge de teste, só conflito no snapshot da análise): pasta prova 965/965. Nenhuma reprovada aberta.
+- 11/12 ~10h: origin/main v0.292.0 juntado (merge). Lote 23 (banco30-lote23, 24 verdes: Arasta of the Endless Web, Esper Sentinel,
+  Icetill Explorer, Meren of Clan Nel Toth (2), River Kelpie (2), Wonder, The Scarab God, Welcome the Dead, Sai, Forensic Gadgeteer,
+  Enthusiastic Mechanaut, Reckless Fireweaver, Marionette Master (2), Scrap Trawler, Myr Battlesphere, Sculpting Steel, Phyrexian
+  Metamorph, Unwinding Clock, Padeem, Time Sieve, Nim Deathmantle). REPROVADA: Sword of the Meek (volta do cemitério mas não se anexa)
+  → WRAITHSEER. Gatilho de "oponente conjura": depois do cast, M.avancar antes do resolveTudo. Na pasta prova só falha a mana da
+  Moonsnare (conserto na junta-294). Testada 856/4083, banco30 558/1538.
 ## Próximo
-1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
