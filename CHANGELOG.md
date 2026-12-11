@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.301.0 — 11/12/2026 · Maldições do Unluckiest, lotes 108–109, provas 30–32
+- WRAITHSEER: maldições do The Unluckiest Planeswalker (Curse of Vengeance perde o jogo, Return to Dust com 2º alvo diferente, Crypt Incursion pelo resultado do exílio).
+- SPIRITSEER (lotes 108–109): Nicol Bolas, Dragon-God +1 exila da mão; Pariah, Thirst for Knowledge, Arcane Adaptation, Koma e Tree of Perdition conferidas em jogo.
+- EXARCH (T69 lotes 30–32): Signets, terrenos de dor e de três cores, punir compra/descarte, Wheel of Fortune, Wrath, Mother of Runes, Entomb, Utter End viram prova.
+- Banco de 30 (run 48862829101 × v0.300): 29 comuns +0,03, total +1,91, erros 0.
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2894.
+
 ## v0.300.0 — 11/12/2026 · Espada como remoção (T74), Comida e afinidade
 - BONESINGER (T74): remoção que vem do gatilho da criatura equipada soma o custo de equipar, e a condição "só rende atacando" não deixa a remoção melhor que uma sem condição (Sword of Fire and Ice 1,18 → 0,54); Ur-Dragon pares −2,0 → −1,0.
 - WRAITHSEER: afinidade por subtipo (Banquet Guests conta as Comidas; 702.41).

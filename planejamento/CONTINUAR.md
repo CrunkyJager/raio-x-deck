@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~18h — main = v0.301.0
+- **v0.301** maldições Unluckiest (WRAITHSEER), lotes 108–109, provas 30–32.
+- Próximo: junta-307 (provas lote 33, lotes 110–111 Tinder Wall/Magda/Bankbuster/Hearse, T75 decks do Felipe); banco 48873155953.
+
 ## 11/12 ~19h — main = v0.300.0
 - **v0.300** T74 espada (BONESINGER), Banquet Guests (afinidade por Comida), provas lote 29.
 - Próximo: junta-305 (maldições Unluckiest, lote 108, provas 30–31).
