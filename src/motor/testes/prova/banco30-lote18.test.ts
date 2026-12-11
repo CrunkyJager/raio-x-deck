@@ -1,6 +1,6 @@
 // src/motor/testes/prova/banco30-lote18.test.ts — T69 lote 18: banco de 30 por frequência (terrenos, moer, cemitério,
 // artefatos de mana e sacrifício). O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1, podeConjurar } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1, podeConjurar, ate, atacaCom, fecha } from './ajuda';
 
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -183,4 +183,34 @@ prova('Gilded Goose', '{T}, sacrifique uma Comida: mana de qualquer cor — paga
   ativa(e, 'Gilded Goose', 0); resolveTudo(e); igual(fichas(e).map((o: any) => o.n), ['Food']); objN(e, 0, 'Gilded Goose').virada = false;
   e.perg = null as any; ok(podeConjurar(e, 'Lightning Bolt'), 'Goose + Comida pagam {R}');
   conj(e, 'Lightning Bolt'); resolveTudo(e, alvoJ(1)); igual(e.jogs[1].vida, 37); igual(fichas(e).length, 0, 'a Comida foi sacrificada');
+});
+
+// ---------- dano excedente / fora de combate (conserto-lacunas-1 @ 7d3aa4ef) ----------
+const tesouros = (e: any) => fichas(e).filter((o: any) => M.temTipo(e, o, 'Artifact')).length;
+prova('Magmatic Galleon', 'entra: 5 de dano em criatura alvo de oponente; o excesso dá um Tesouro', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Mountain'), ...terrenos(3, 0, 'Wastes'), [1, 'Hill Giant']], mao: [[0, 'Magmatic Galleon']] });
+  joga(e, 'Magmatic Galleon', alvoN(e, 'Hill Giant', 1)); ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'Hill Giant morreu'); igual(tesouros(e), 1);
+});
+prova('Magmatic Galleon', 'dano fora de combate sem excesso não dá Tesouro; com excesso dá', () => {
+  const e = cena({ campo: [[0, 'Magmatic Galleon'], ...terrenos(2, 0, 'Mountain'), [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt']] });
+  joga(e, 'Lightning Bolt', alvoN(e, 'Hill Giant', 1)); ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), '3 em 3/3 mata'); igual(tesouros(e), 0, 'sem excesso');
+  joga(e, 'Lightning Bolt', alvoN(e, 'Grizzly Bears', 1)); igual(tesouros(e), 1, '3 em 2/2: 1 de excesso');
+});
+prova('Niv-Mizzet, Visionary', 'fonte sua causa dano fora de combate a oponente: compra essa quantidade', () => {
+  const e = cena({ campo: [[0, 'Niv-Mizzet, Visionary'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); joga(e, 'Lightning Bolt', alvoJ(1));
+  igual(e.jogs[1].vida, 37); igual(mao(e), 3);
+});
+prova('Niv-Mizzet, Visionary', 'dano de combate não compra', () => {
+  const e = cena({ campo: [[0, 'Niv-Mizzet, Visionary']] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Niv-Mizzet, Visionary')); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  igual(e.jogs[1].vida, 35); igual(mao(e), 0);
+});
+prova('Magmatic Galleon', 'várias criaturas de oponente com excesso na mesma ação: um Tesouro só; a sua não conta', () => {
+  const e = cena({ campo: [[0, 'Magmatic Galleon'], [0, 'Mountain'], ...terrenos(8, 0, 'Wastes'), [0, 'Llanowar Elves'], [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Blasphemous Act']] });
+  joga(e, 'Blasphemous Act'); ok(!noCampo(e, 1).includes('Hill Giant') && !noCampo(e, 1).includes('Grizzly Bears'), 'as duas morreram'); igual(tesouros(e), 1);
+});
+prova('Magmatic Galleon', 'excesso na sua própria criatura não dá Tesouro', () => {
+  const e = cena({ campo: [[0, 'Magmatic Galleon'], [0, 'Mountain'], [0, 'Llanowar Elves']], mao: [[0, 'Lightning Bolt']] });
+  joga(e, 'Lightning Bolt', alvoN(e, 'Llanowar Elves', 0)); ok(naZona(e, 0, 'cemiterio').includes('Llanowar Elves'), 'Elves morreu'); igual(tesouros(e), 0);
 });
