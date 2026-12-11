@@ -185,7 +185,7 @@ Object.assign(H, {
       // "can't attack you … for as long as it has a vow counter": preso ao objeto (o mover zera o.voto), lido em combate.ts
       if (f.exceto && f.exceto.marcaFicam) for (const id of ficam) { const o = e.objs[id]; M.porMarcadores(e, o, f.exceto.marcaFicam, 1); if (f.exceto.votoContra) o.voto = { marc: f.exceto.marcaFicam, js: [...((o.voto && o.voto.js) || []), ctx.voce] }; }
       ctx.resultado = esc.length;                                   // "reveal … until X Zombies" (Empty the Laboratory)
-      if (f.talvez && !esc.length) ctx.pagou = false;               // "pode sacrificar" sem nada para sacrificar: não fez (Braids: perde 2)
+      if (f.talvez ? !esc.length : ctx.pagou === undefined) ctx.pagou = esc.length > 0;   // "if you do" (Victimize); talvez sem nada: não (Braids)
       if (esc.length && !ctx.sacFx) ctx.sacFx = { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª sacrificada do efeito (filtro tipoCartaEmComum, Braids)
       if (esc.length) ctx.sac = esc.map(id => M.lkiDe(e, e.objs[id])); for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });   // LKI
     },
