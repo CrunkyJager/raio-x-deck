@@ -573,6 +573,56 @@
    "carta": "Stalactite Dagger",
    "situacao": "entra e depois você equipa sua 2/2 pagando {2}",
    "espera": "cria 1 ficha 1/1 de Metamorfo; a 2/2 fica 3/3 e tem todos os tipos de criatura"
+  },
+  {
+   "carta": "Stoke the Flames",
+   "situacao": "você vira 4 criaturas vermelhas suas para pagar o custo todo e mira uma criatura 4/4 do oponente",
+   "espera": "a mágica sai sem gastar mana e causa 4 de dano; a 4/4 morre"
+  },
+  {
+   "carta": "Sudden Shock",
+   "situacao": "você mira uma criatura 2/2 do oponente; ele tem uma contramágica e mana aberta",
+   "espera": "ele não pode responder; a 2/2 leva 2 de dano e morre"
+  },
+  {
+   "carta": "Survivors' Encampment",
+   "situacao": "está desvirada e você controla 1 criatura desvirada",
+   "espera": "vira sozinha para gerar C, ou vira junto com a criatura para gerar 1 mana de qualquer cor"
+  },
+  {
+   "carta": "Three Tree Mascot",
+   "situacao": "você paga {1} duas vezes no mesmo turno",
+   "espera": "a 1ª vez gera 1 mana de qualquer cor; a 2ª não pode ser ativada; conta como Elfo, Goblin etc."
+  },
+  {
+   "carta": "Universal Automaton",
+   "situacao": "está no campo com Lathril, que conta Elfos",
+   "espera": "conta como Elfo (e todo tipo de criatura)"
+  },
+  {
+   "carta": "Unlicensed Hearse",
+   "situacao": "no turno anterior você virou o carro e exilou 2 cartas do cemitério de um oponente; neste turno tripula com uma 2/2",
+   "espera": "o carro é uma criatura 2/2 e pode atacar; com mais 2 exiladas ficaria 4/4"
+  },
+  {
+   "carta": "Vault 21: House Gambit",
+   "situacao": "entra com 3 cartas na mão",
+   "espera": "capítulo I: descarta 1 e compra 1; capítulo II igual no próximo turno"
+  },
+  {
+   "carta": "Vault Robber",
+   "situacao": "você paga {1}, vira e exila uma carta de criatura do seu cemitério",
+   "espera": "cria 1 Tesouro"
+  },
+  {
+   "carta": "Volatile Fault",
+   "situacao": "você paga {1}, vira e sacrifica mirando um terreno não básico do oponente",
+   "espera": "o terreno é destruído; o oponente pode buscar 1 terreno básico para o campo; você cria 1 Tesouro"
+  },
+  {
+   "carta": "Zoyowa's Justice",
+   "situacao": "mira uma criatura de valor de mana 3 do oponente",
+   "espera": "ela é embaralhada no grimório dele; ele descobre 3 (conjura de graça ou põe na mão a 1ª não-terreno de valor 3 ou menos)"
   }
  ]
 }
