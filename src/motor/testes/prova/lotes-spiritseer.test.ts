@@ -352,7 +352,7 @@ prova('Molten Duplication', 'cópia da ficha (Spark Double) é artefato, mas nã
   const e = cena({ campo: [...terrenos(2, 0, 'Mountain'), ...terrenos(4, 0, 'Island'), [0, 'Grizzly Bears']], mao: [[0, 'Molten Duplication'], [0, 'Spark Double']] });
   M.avancar(e); conj(e, 'Molten Duplication'); resolveTudo(e); const f = fichaDe(e, 'Grizzly Bears');
   M.avancar(e); conj(e, 'Spark Double'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.ops.findIndex((o: any) => (o.o ?? o.id) === f.id));
-  const s = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Grizzly Bears' && !o.ficha && o.id !== objN(e, 0, 'Grizzly Bears').id) || e.campo.map((id: number) => e.objs[id]).find((o: any) => !o.ficha && mais1(o) === 1);
+  const s: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Grizzly Bears' && !o.ficha && o.id !== objN(e, 0, 'Grizzly Bears').id) || e.campo.map((id: number) => e.objs[id]).find((o: any) => !o.ficha && mais1(o) === 1);
   ok(s, 'Spark Double entrou como cópia da ficha'); ok(M.temTipo(e, s, 'Artifact'), 'artefato (é copiável)'); ok(!M.temKw(e, s, 'pressa'), 'sem pressa');
   aoFinal(e); ok(!fichaDe(e, 'Grizzly Bears'), 'a ficha foi sacrificada'); ok(e.campo.includes(s.id), 'o Spark Double fica');
 });
