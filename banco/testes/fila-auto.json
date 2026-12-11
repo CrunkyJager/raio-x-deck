@@ -343,6 +343,36 @@
    "carta": "Skrelv, Defector Mite",
    "situacao": "você paga 2 de vida, vira Skrelv mirando outra criatura sua e escolhe vermelho",
    "espera": "até o fim do turno ela tem tóxico 1 e resistência a vermelho (não pode ser alvo de mágicas/habilidades vermelhas de oponentes)"
+  },
+  {
+   "carta": "Gold-Forged Thopteryx",
+   "situacao": "você controla o Thopteryx e seu comandante lendário; um oponente conjura Swords to Plowshares mirando o comandante",
+   "espera": "o comandante tem resguardo {2}: a mágica é anulada se o oponente não pagar 2"
+  },
+  {
+   "carta": "Agatha's Soul Cauldron",
+   "situacao": "vira o Caldeirão mirando Llanowar Elves no cemitério de um oponente; você controla uma 2/2 sem marcadores",
+   "espera": "exila os Elfos e põe 1 marcador +1/+1 na sua 2/2, que passa a ter {T}: adicione G"
+  },
+  {
+   "carta": "Interceptor, Shadow's Hound",
+   "situacao": "Interceptor no seu cemitério; você ataca com seu comandante lendário e tem 2B livres",
+   "espera": "pode pagar 2B e o Interceptor volta ao campo virado e atacando"
+  },
+  {
+   "carta": "Clive's Hideaway",
+   "situacao": "entra com Sol Ring entre as 4 do topo; depois você paga 2 e vira com 4 criaturas lendárias no campo",
+   "espera": "exila o Sol Ring virado para baixo; ao ativar, pode jogá-lo sem pagar o custo (com só 3 lendárias, não)"
+  },
+  {
+   "carta": "Louisoix's Sacrifice",
+   "situacao": "um oponente ativa a habilidade de um artefato; você paga U mais 2, sem sacrificar lendária",
+   "espera": "a habilidade ativada é anulada; não poderia mirar uma mágica de criatura"
+  },
+  {
+   "carta": "Emiel the Blessed",
+   "situacao": "entra um Unicórnio seu e depois uma criatura comum; você paga G/W nas duas vezes",
+   "espera": "o Unicórnio recebe 2 marcadores +1/+1 e a outra criatura recebe 1"
   }
  ]
 }
