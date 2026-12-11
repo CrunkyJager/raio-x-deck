@@ -1,6 +1,6 @@
 // src/motor/estado/zonas.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type CfgJogo, type Ctx, type Dado, type Deck, type EfTemp, type Estado } from '../nucleo';
-import type { Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
+import type { Ativada, Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
 import { CORES, ZONAS_JOG } from './base'; import { indice } from './dados';
 import { substCemiterio, cmdVaiAoComando } from './substzona';
 
