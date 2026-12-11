@@ -28,6 +28,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Armadilhas do ajudante: podeConjurar lê a pergunta já aberta (mexer no grimório antes dela); passarAte(e,'final') para ANTES
   da prioridade (M.avancar põe o gatilho do passo final na pilha); sem jogada além de mana o laço passa sozinho e a reserva
   some (testar LED/mana com custo por M.fontesDeMana + M.ativarMana); resolveTudo pode passar o turno.
+- 11/12 ~00h30: lote 12 (banco30-fichas, 21) e lote 13 (banco30-fichas2, 23) verdes; lotes 98/99 do SPIRITSEER provados;
+  conserto-lacunas-1 @ 7b9a4a2b provado (Hordechief, Huatli, Prodigy's Prototype, Country Roads). Testada 643/4032.
+- ATENÇÃO: prova() PULA (não falha) quando falta carta de apoio no banco; conferir "skipped" com --reporter=verbose (↓)
+  antes de dizer verde. npm run check: contar "error TS" (a última linha é só do svelte-check).
+- Gilded Goose: a mana com sacrifício de Comida vem como 'manaEsc' e não entra no pagamento automático (passado ao WRAITHSEER).
 ## Próximo
-1. Fechar o lote 12 (verde no conserto-provas mais novo; reprovadas → WRAITHSEER).
+1. Lote 14 do banco de 30.
 2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
