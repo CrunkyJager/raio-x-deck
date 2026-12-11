@@ -12708,6 +12708,7 @@ caso('603.2', "lote 103: \"draw your second card each turn\" (gat nCompra) — T
   const mao0 = e.jogs[0].zonas.mao.length;
   M.comprar(e, 1, 3); igual(e.pend.length, 1, 'oponente compra 3: o Mastermind dispara uma vez');
   (e as Estado).perg = null; M.avancar(e); resolvePilha(e); igual(e.jogs[0].zonas.mao.length - mao0, 1, 'você compra 1');
+});
 caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
   const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
   e.turno.ativo = 0; e.turno.passo = 'principal1';
