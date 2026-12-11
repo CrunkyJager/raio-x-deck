@@ -622,6 +622,18 @@ caso('510.1a', 'atacante não bloqueado causa dano ao jogador', () => {
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); ateFimCombate(e);
   igual(e.jogs[1].vida, 38);
 });
+caso('510.1a', "Huatli, the Sun's Heart: suas criaturas causam dano de combate igual à resistência (a Huatli do oponente não muda as suas)", () => {
+  ok(!M.carta("Huatli, the Sun's Heart").falta, 'saiu do falta');
+  const vida = (dono: number) => {
+    const e = combate([[dono, "Huatli, the Sun's Heart"], [0, 'Giant Spider'], [1, 'Wall of Omens']]);
+    const ar = objN(e, 0, 'Giant Spider'), mu = objN(e, 1, 'Wall of Omens');
+    ate(e, 'atacar'); atacaCom(e, ar); fecha(e, 'atacar');
+    if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+    bloqueia(e, mu, ar); ateFimCombate(e); return [ar.zona, mu.zona];
+  };
+  igual(vida(0), ['campo', 'cemiterio'], 'Huatli sua: a Aranha 2/4 causa 4 e mata a Muralha 0/4; a Muralha (do oponente) causa 0');
+  igual(vida(1), ['cemiterio', 'campo'], 'Huatli do oponente: a Muralha causa 4 e mata a Aranha; a Aranha só causa 2');
+});
 caso('702.9b', 'voar: só bloqueada por voar ou alcance (702.17b)', () => {
   const e = combate([[0, 'Storm Crow'], [1, 'Grizzly Bears'], [1, 'Giant Spider']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Storm Crow')); fecha(e, 'atacar');

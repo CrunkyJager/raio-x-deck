@@ -369,7 +369,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
     if (!emCombate(e, r, a)) continue;
     const at = e.objs[r.id];
     if (!causaAgora(e, at, C) || (C.semDano && C.semDano[r.id] === r.ts)) continue;   // "assigns no combat damage this combat" (Master of Cruelties)
-    let q = M.poder(e, at); if (q <= 0) continue;
+    let q = M.poderDeDano(e, at); if (q <= 0) continue;
     const alvoDef = r.alvo.jog !== undefined ? (e.jogs[r.alvo.jog].saiu ? null : { jog: r.alvo.jog })
       : (e.objs[r.alvo.o] && e.objs[r.alvo.o].zona === 'campo' ? { o: r.alvo.o } : null);
     if (!r.bloqueado) { if (alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 510.1a
@@ -398,7 +398,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
       if (!emCombate(e, b)) continue;
       const bo = e.objs[b.id];
       if (!causaAgora(e, bo, C)) continue;
-      const q = M.poder(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
+      const q = M.poderDeDano(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
     }
   }
   });
