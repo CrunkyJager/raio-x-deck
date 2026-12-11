@@ -30,13 +30,13 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (!o || o.ts !== esc.ts || (o.zona === 'pilha' && o.id === ctx.este)) return false;   // mudou de zona; 115.5: não mira a si mesma
   if (f === 'magica') return ehMagica(o); if (a.seMagica && !o.hab && !M.bate(e, o, { ...a.seMagica, zona: 'pilha' }, ctx)) return false;   // Return the Favor
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)
-  if (f === 'magicaOuHab') return o.zona === 'pilha' && (!a.umAlvo || M.umAlvoSo(o)) && M.miraOk(e, o, a, ctx);   // umAlvo (Bolt Bend), mira (fx/extra.ts)
+  if (f === 'magicaOuHab') return o.zona === 'pilha' && (!a.umAlvo || M.umAlvoSo(o, e, a.umAlvo)) && M.miraOk(e, o, a, ctx);   // umAlvo (Bolt Bend)
   if (a.exceto === 'equipada') { const F = e.objs[ctx.este], h = F && M.anexadoA(e, F); if (h && h.id === o.id) return false; }   // "any other target" (Pain for All): a encantada não
   if (o.zona === 'campo' && !alcancavel(e, o, voce, e.objs[ctx.este])) return false;
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]))) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
   if (typeof f === 'string') return false;
-  if (o.hab || (a.umAlvo && !M.umAlvoSo(o))) return false;          // umAlvo: "spell with a single target" (Hydroelectric Specimen, 115.7)
+  if (o.hab || (a.umAlvo && !M.umAlvoSo(o, e, a.umAlvo))) return false;          // umAlvo: "spell with a single target" (Hydroelectric Specimen, 115.7)
   if (a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
   const ff = f.zona ? f : { ...f, zona: 'campo' };
   if (a.ouZona && o.zona === a.ouZona) return M.bate(e, o, { ...f, zona: a.ouZona }, ctx);   // "from the battlefield and/or … from graveyards" (Angel of Serenity)

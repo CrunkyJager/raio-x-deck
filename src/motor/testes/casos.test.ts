@@ -13118,6 +13118,91 @@ caso('201.3', "lote 113: Pithing Needle — ao entrar escolhe um nome (o agente:
   ok(!M.ativBloqueada(e, L), 'outro nome: livre');
   M.mover(e, P.id, 'cemiterio'); ok(!M.ativBloqueada(e, G), 'sem a Needle no campo: livre');
 });
+caso('118.12', "lote 114: Dwarven Scorcher — 1 de dano na criatura, a menos que quem a controla escolha levar 2 de dano do Scorcher", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: [[0, 'Dwarven Scorcher'], [1, 'Hill Giant']] }); e.pend = [];
+    ok(M.fxSuportado(M.carta('Dwarven Scorcher').atv[0].fx), 'aceito');
+    const ds = objN(e, 0, 'Dwarven Scorcher'), hg = objN(e, 1, 'Hill Giant'), v0 = e.jogs[1].vida;
+    M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ds.id); alvoObj(e, 'Hill Giant'); let quem = -1, ops: string[] = [];
+    for (let g = 0; e.perg && g < 10; g++) {
+      if (e.perg.tipo === 'aMenosQuePagar') { quem = e.perg.j; ops = e.perg.ops.map((o: Opcao) => o.a); respE(e, o => o.a === (paga ? 'pagar' : 'naoPagar')); }
+      else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+    }
+    igual([quem, ops], [1, ['naoPagar', 'pagar']], 'quem decide é o controlador do Hill Giant');
+    igual([e.jogs[1].vida, hg.dano], paga ? [v0 - 2, 0] : [v0, 1], paga ? 'levou 2, a criatura nada' : 'a criatura leva 1');
+    ok(naZona(e, 0, 'cemiterio').includes('Dwarven Scorcher'), 'o Scorcher foi sacrificado');
+  }
+  ok(!M.fxSuportado([{ op: 'dano', em: { alvo: 0 }, qtd: 1, aMenosQue: { quem: 'controlador', custo: { dano: 0 } } }]), 'dano 0: recusa');
+});
+caso('702.teamwork', "lote 114: HULK SMASH! — teamwork 4: vira criaturas com poder total 4 ao conjurar e faz os dois modos; sem pagar, um modo só; sem poder, nem pergunta", () => {
+  const monta = (meus: string[]) => { const e = cena({ campo: [...terras(2, 'Mountain'), ...meus.map(n => [0, n] as any), [1, 'Sol Ring'], [1, 'Llanowar Elves']], mao: [[0, 'HULK SMASH!']] }); e.pend = []; return e; };
+  const e = monta(['Grizzly Bears', 'Hill Giant']); let modo = false;
+  M.avancar(e); conj(e, 'HULK SMASH!'); ok(e.perg && e.perg.tipo === 'talvez' && e.perg.ctx.op === 'equipe', 'pergunta o teamwork primeiro');
+  respE(e, o => o.a === 'sim');
+  const alvo: Record<number, string> = { 0: 'Sol Ring', 1: 'Hill Giant', 2: 'Llanowar Elves' };
+  for (let g = 0; e.perg && g < 20; g++) {
+    const P = e.perg; if (P.tipo === 'modo') modo = true;
+    if (P.tipo === 'alvo') respE(e, o => o.o !== undefined && e.objs[o.o].n === alvo[P.ctx.i ?? P.ctx.alvo ?? 0]);
+    else if (P.tipo === 'custo') respE(e, o => o.a === 'virar');
+    else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  ok(!modo, 'com teamwork não escolhe modo: os dois');
+  igual([objN(e, 0, 'Grizzly Bears').virada, objN(e, 0, 'Hill Giant').virada], [true, true], 'virou 2 + 3 de poder');
+  igual(naZona(e, 1, 'cemiterio').sort(), ['Llanowar Elves', 'Sol Ring'], 'destruiu o Sol Ring e o Hill Giant matou o Llanowar');
+  const f = monta(['Grizzly Bears', 'Hill Giant']); M.avancar(f); conj(f, 'HULK SMASH!'); respE(f, o => o.a === 'nao');
+  ok(f.perg && f.perg.tipo === 'modo', 'sem teamwork: escolhe um modo');
+  const g = monta(['Grizzly Bears']); M.avancar(g); conj(g, 'HULK SMASH!'); ok(!(g.perg && g.perg.tipo === 'talvez'), 'poder 2: nem pergunta');
+});
+caso('707.10', "lote 115 — Display of Power: 'This spell can't be copied' (subst copiada): a cópia é recusada; a de outra mágica sai normal", () => {
+  ok(!M.carta('Display of Power').falta && M.substOk(M.carta('Display of Power').subst[0]), 'saiu do falta');
+  const e = cena({ campo: [[1, 'Grizzly Bears']] });
+  const dp = e.por(0, 'Display of Power', { zona: 'mao' }), lb = e.por(0, 'Lightning Bolt', { zona: 'mao' });
+  for (const o of [lb, dp]) { M.mover(e, o.id, 'pilha'); if (!e.pilha.includes(o.id)) e.pilha.push(o.id); }
+  lb.pil = { x: 0, alvos: [[{ jog: 1 }]], ctrl: 0, opc: {} }; dp.pil = { x: 0, alvos: [[]], ctrl: 0, opc: {} };
+  const n = e.pilha.length;
+  igual(M.criarCopia(e, dp, 1, { alvos: [[]], novos: false }), null, 'Display of Power: não copia');
+  igual(e.pilha.length, n, 'nada entrou na pilha');
+  ok(!!M.criarCopia(e, lb, 1, { alvos: [[{ jog: 1 }]], novos: false }), 'o Bolt copia');
+  igual(e.pilha.length, n + 1, 'a cópia do Bolt entrou');
+});
+
+caso('714.2', "lote 115 — Vault 21: House Gambit III: revela até 5 cartas não-terreno da mão; um Tesouro por carta com o mesmo vm de outra revelada (junta repetidas, ate 5)", () => {
+  const C = M.carta('Vault 21: House Gambit'); ok(!C.falta && C.gat.every((g: Gatilho) => M.gatOk(g)), 'saiu do falta');
+  igual([M.vmRepetidas([2, 2, 2, 1, 1, 3], 5), M.vmRepetidas([2, 2, 2, 2, 1, 1], 5), M.vmRepetidas([1, 2, 3], 5), M.vmRepetidas([2, 2], 1)], [5, 5, 0, 0], 'até 5: 3+2; 4+? → 3+2; nenhuma igual; uma só não conta');
+  const e = cena({ campo: [[0, 'Vault 21: House Gambit']], mao: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest'], [0, 'Forest'], [1, 'Grizzly Bears']] });
+  const fx = C.gat.find((g: Gatilho) => g.n === 3).fx[0];
+  M.executar(e, fx, { voce: 0, este: objN(e, 0, 'Vault 21: House Gambit').id, alvos: [], ilegal: {}, lki: {} }, () => 0);
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 2, 'os dois Ursos: 2 Tesouros (terreno e carta do oponente não contam)');
+});
+
+caso('707.10', "lote 116 — Chef's Kiss: só mágica que mira UM permanente ou jogador; ganha o controle dela, copia e sorteia os alvos das duas (nem você nem permanente seu)", () => {
+  const e = cena({ mao: [[1, 'Lightning Bolt'], [1, 'Opt'], [0, "Chef's Kiss"]], campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const [raio, opt] = e.jogs[1].zonas.mao.slice(), b = objN(e, 0, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant'), C = M.carta("Chef's Kiss");
+  for (const id of [raio, opt]) { M.mover(e, id, 'pilha'); e.pilha.push(id); }
+  e.objs[raio].pil = { alvos: [[{ o: b.id, ts: b.ts }]], ctrl: 1 }; e.objs[opt].pil = { alvos: [], ctrl: 1 };
+  const pode = () => [...new Set(M.alvosPossiveis(e, C.alvos[0], { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n))];
+  igual(pode(), ['Lightning Bolt'], 'o Opt não tem alvo');
+  e.objs[opt].pil.alvos = [[{ o: raio, ts: e.objs[raio].ts }]];
+  igual(pode(), ['Lightning Bolt'], 'o Opt mirando uma mágica não serve (não é permanente nem jogador)');
+  const kiss = e.jogs[0].zonas.mao[0]; M.mover(e, kiss, 'pilha'); e.pilha.push(kiss);
+  const ctx = { voce: 0, este: kiss, alvos: [[{ o: raio, ts: e.objs[raio].ts }]], ilegal: {}, lki: {} };
+  for (const fx of C.fx) M.executar(e, fx, ctx, () => 0);
+  const copia = e.pilha.map(id => e.objs[id]).find(o => o.copia && o.n === 'Lightning Bolt');
+  ok(!!copia, 'a cópia foi para a pilha');
+  igual([e.objs[raio].ctrl, e.objs[raio].pil.ctrl, copia!.pil.ctrl], [0, 0, 0], 'a mágica e a cópia são minhas');
+  for (const o of [e.objs[raio], copia!]) {
+    const a = o.pil.alvos[0][0];
+    ok(a.jog === 1 || a.o === h.id, `${o.copia ? 'cópia' : 'original'}: alvo sorteado é o oponente ou o Gigante dele: ${JSON.stringify(a)}`);
+  }
+});
+
+caso('305.2', "lote 117 — Rites of Flourishing: 'each player may play an additional land' (terraExtra afeta cadaJogador) vale para todos, não só quem controla", () => {
+  const e = cena({ campo: [[0, 'Rites of Flourishing']] });
+  igual([M.terrenosPorTurno(e, 0), M.terrenosPorTurno(e, 1)], [2, 2], 'os dois jogadores: 2 terrenos');
+  const f = cena({ campo: [[0, 'Azusa, Lost but Seeking']] });
+  igual([M.terrenosPorTurno(f, 0), M.terrenosPorTurno(f, 1)], [3, 1], "afeta 'voce' segue só de quem controla");
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

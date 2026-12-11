@@ -1,12 +1,14 @@
 // src/motor/index.ts — motor do Raio-X (T14+, ex-motor2/). Ordem importa: cada módulo usa o que os anteriores penduraram em M.
 import './estado';
 import './contagem';
+import './contagem-vm';   // junta 'repetidas' (Vault 21)
 import './mana';
 import './mana-plano';
 import './mana-sac';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/barganha';   // 702.166: barganha
+import './pilha/equipe';   // teamwork N (HULK SMASH!)
 import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir';   // emendar (702.47)

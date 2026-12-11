@@ -201,12 +201,12 @@ function proximoPasso(e: Estado) {
 
 // ---------- ações de quem tem prioridade: M.opcoesPrioridade (pilha.js) ----------
 M.acoesPrincipais = (e: Estado, j: number) => M.opcoesPrioridade(e, j);
-// terrenos por turno: 1 + estáticas terraExtra de quem controla (lidas aqui até as camadas da T18)
+// terrenos por turno: 1 + estáticas terraExtra de quem controla, ou de todos com afeta 'cadaJogador' (Rites of Flourishing)
 function terrenosPorTurno(e: Estado, j: number) {
   let n = 1;
   for (const id of e.campo) {
-    const o = e.objs[id]; if (o.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'terraExtra' && s.afeta === 'voce' && typeof s.qtd === 'number') n += s.qtd;
+    const o = e.objs[id], vale = (s: any) => s.afeta === 'cadaJogador' || (s.afeta === 'voce' && o.ctrl === j);
+    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'terraExtra' && vale(s) && typeof s.qtd === 'number') n += s.qtd;
   }
   for (const t of e.efTemp || []) if (t.ctrl === j) for (const s of t.est) if (s.modo === 'terraExtra') n += s.qtd;   // Explore: "neste turno"
   return n;

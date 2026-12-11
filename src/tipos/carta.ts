@@ -580,9 +580,9 @@ export interface RxAlvo {
    */
   exceto?: 'equipada' | 'encantado';
   /**
-   * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só)
+   * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador ("targets only a single permanent or player": Chef's Kiss)
    */
-  umAlvo?: true;
+  umAlvo?: true | 'permOuJog';
   /**
    * "that each have a different mana value" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente
    */
@@ -701,6 +701,10 @@ export interface RxCustoAtv {
    * vida paga; contagem vale no momento de pagar (Bolas's Citadel: vmDoEvento)
    */
   vida?: number | 'X' | RxQtd;
+  /**
+   * só no aMenosQue: quem impede escolhe levar N de dano desta fonte ("unless that creature's controller has this creature deal 2 damage to them", Dwarven Scorcher)
+   */
+  dano?: number;
   /**
    * exilar como custo: só a zona (1 carta qualquer) ou {zona, f, qtd} (Drivnod: 3 criaturas do cemitério)
    */
@@ -1025,6 +1029,10 @@ export interface RxFx {
    * copiarMagica: pode escolher novos alvos
    */
   novoAlvo?: boolean;
+  /**
+   * copiarMagica: "then reselect the targets at random for the spell and the copy. The new targets can't be you or a permanent you control" (Chef's Kiss): cada alvo da mágica e da cópia é sorteado entre os legais, fora você e seus permanentes; sem nenhum, fica o que era
+   */
+  sortear?: true;
   /**
    * copiarHabilidade sem em: "copy that ability" — a habilidade desencadeada cujo disparo é o evento disparaAtacando (Firebender Ascension)
    */
@@ -1590,7 +1598,7 @@ export interface RxCond {
 
 export interface RxKw {
   /**
-   * recompra {custo}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror)
+   * recompra {custo}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror) · equipe N (teamwork): custo adicional opcional — vire criaturas suas com poder total N ou mais ao conjurar; mágica modal paga assim escolhe todos os modos ("choose both instead", HULK SMASH!)
    */
   k:
     | 'voar'
@@ -1696,7 +1704,8 @@ export interface RxKw {
     | 'unir'
     | 'medo'
     | 'sombra'
-    | 'barganha';
+    | 'barganha'
+    | 'equipe';
   custo?: RxMana;
   /**
    * prototipo (CR 702.160): P/R do protótipo; custo = o custo dele; cores = as do custo (ou 'cores')
@@ -2254,7 +2263,7 @@ export interface RxEst {
  */
 export interface RxSubst {
   /**
-   *  ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
+   *  copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
    */
   ev:
     | 'entra'
@@ -2265,6 +2274,7 @@ export interface RxSubst {
     | 'dano'
     | 'compra'
     | 'anulada'
+    | 'copiada'
     | 'vidaMuda'
     | 'ganhaVida'
     | 'perdeVida'
@@ -2517,9 +2527,9 @@ export interface RxContagem {
    */
   f?: RxFiltro;
   /**
-   * vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
+   * repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
    */
-  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes';
+  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas';
   /**
    * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
    */
@@ -2542,4 +2552,8 @@ export interface RxContagem {
    * de: jogadores, o: cemiterio — quantos jogadores têm pelo menos min cartas no cemitério (Master of Lake-town)
    */
   min?: number;
+  /**
+   * junta repetidas: até N objetos, escolhidos para dar mais repetidas ("reveal up to five", Vault 21)
+   */
+  ate?: number;
 }

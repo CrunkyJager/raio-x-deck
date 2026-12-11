@@ -1,0 +1,69 @@
+// src/motor/fx/amenosque.ts — "a menos que [quem] pague" (CR 118.12) e "você pode pagar; se pagar" (pagando).
+// Saiu de efeitos.ts (teto de tamanho). efeitos.ts reexporta pagouParaImpedir e desviradas.
+import { M, type Ctx, type Efeito, type Estado, type Filtro, type Perguntar, type ZonaJog } from '../nucleo';
+import { H, jogsDe, qtdDe, escolherN } from '../efeitos';
+
+/** as desviradas de quem paga que batem no filtro (virarOutros: Thousand Moons Smithy) */
+export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) =>
+  M.objetosQue(e, { ...(v.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !o.virada);
+
+/** cada um de quem, na ordem do turno, pode pagar; o 1º que paga impede. X: conta qtd (Esper Sentinel).
+ *  custo dano N: "unless that creature's controller has this deal N damage to them" (Dwarven Scorcher): sempre pode;
+ *  o dano é desta fonte (proteção, prevenção e vínculo valem: é o op dano de verdade). */
+export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
+  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) } : a.custo;   // X de vida (Tymna)
+  for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
+    const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }], chave = JSON.stringify([f, j, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]);
+    if (ctx.pagosImp && ctx.pagosImp.includes(chave)) return true;   // já pagou nesta resolução (o processo rodou de novo depois de uma pergunta)
+    let mana: any = null, x = 0;
+    const vidaOk = (v: number) => J.vida >= v && !M.vidaFixa(e, j);   // CR 119.4, 119.8
+    if (c.mana) {
+      mana = { ...c.mana }; if (mana.x) x = qtdDe(e, a.qtd, ctx);
+      if (M.planoMana(e, j, mana, { x }) && (!c.vida || vidaOk(c.vida))) ops.push({ a: 'pagar' });
+    }
+    else if (c.vida) { if (vidaOk(c.vida)) ops.push({ a: 'pagar' }); }
+    else if (c.dano) ops.push({ a: 'pagar' });
+    else if (c.sacrificar === 'este') { const o = e.objs[ctx.este]; if (o && o.zona === 'campo' && o.ctrl === j) ops.push({ a: 'pagar' }); }
+    else if (c.virarOutros) { if (desviradas(e, c.virarOutros, j, ctx).length >= c.virarOutros.qtd) ops.push({ a: 'pagar' }); }
+    else if (c.descartar) { if (J.zonas.mao.length >= c.descartar) ops.push({ a: 'pagar' }); }
+    else if (c.sacrificar) {
+      const fs = { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' };
+      if (M.temPeloMenos(e, fs, { voce: j, este: ctx.este }, c.sacrificar.qtd || 1)) ops.push({ a: 'pagar' });
+    }
+    const candEx = () => !c.exilarDe ? [] : M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j })
+      .filter(o => J.zonas[c.exilarDe.zona as ZonaJog].includes(o.id) && o.id !== ctx.este);
+    if (c.exilarDe && candEx().length >= (c.exilarDe.qtd || 1)) ops.push({ a: 'pagar' });
+    const fo = e.objs[ctx.item] || e.objs[ctx.este];
+    const r = ask!(j, 'aMenosQuePagar', ops, { op: f.op, fonte: fo ? fo.n : '?', de: ctx.voce, custo: c, x });
+    if (!r || r.a !== 'pagar') continue;
+    if (mana) { M.pagarComPlano(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
+    else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
+    else if (c.dano) H.dano.fx(e, { op: 'dano', quem: 'cadaAtual', qtd: c.dano }, { ...ctx, cadaAtual: j }, ask);   // CR 120.3a
+    else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
+    else if (c.virarOutros) {                                                                        // CR 701.26a: vira as escolhidas (dispara 'vira')
+      const ids = escolherN(ask, j, 'virar', desviradas(e, c.virarOutros, j, ctx).map(o => o.id), c.virarOutros.qtd, { ctx: { op: 'virar' } });
+      for (const id of ids) M.virarObj(e, e.objs[id]);
+    }
+    else if (c.descartar) {                                                                           // CR 701.9: quem descarta escolhe
+      const ids = escolherN(ask, j, 'descartar', J.zonas.mao.slice(), c.descartar, { ctx: { op: 'descartar' } });
+      M.descartar(e, j, ids, { ask, efeito: true });
+    }
+    else if (c.exilarDe) {
+      const ex: any[] = [];
+      for (let i = 0; i < (c.exilarDe.qtd || 1); i++) {
+        ex.push(ask!(j, 'custo', candEx().filter(o => !ex.includes(o.id)).map(o => ({ a: 'exilar', id: o.id })), { o: 'exilar' }).id);
+      }
+      for (const id of ex) M.mover(e, id, 'exilio');
+    } else {
+      const sac: any[] = [];
+      for (let i = 0; i < (c.sacrificar.qtd || 1); i++) {
+        const cand = M.objetosQue(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: ctx.este }).filter(o => !sac.includes(o.id));
+        sac.push(ask!(j, 'custo', cand.map(o => ({ a: 'sacrificar', id: o.id })), { o: 'sacrificar' }).id);
+      }
+      for (const id of sac) M.mover(e, id, 'cemiterio', { sac: true });
+    }
+    M.log(e, J.nome, 'paga para impedir', fo ? fo.n : ''); (ctx.pagosImp ||= []).push(chave); (ask as any)?.etapa?.();   // pagou: etapa nova
+    return true;
+  }
+  return false;
+}
