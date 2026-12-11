@@ -528,7 +528,8 @@ function efRemocao(L: Leitura): [number, string] {
   const { A, c, o, t, cv, B, inst, cri, autoSac, rep } = L;
   const w: any[] = []; let x = 1;
   if (inst) { x += 0.2; w.push('instantânea'); } else if (!cri && !/Enchantment|Artifact/.test(t)) { x -= 0.1; w.push('só no seu turno'); }
-  x += cv <= 1 ? 0.25 : cv === 2 ? 0.15 : cv >= 5 ? -0.3 : cv === 4 ? -0.15 : 0; w.push(`custa ${cv}`);
+  const cvR = cv + (B && B.removal.equipar || 0);   // equipamento: só remove depois de equipar
+  x += cvR <= 1 ? 0.25 : cvR === 2 ? 0.15 : cvR >= 5 ? -0.3 : cvR === 4 ? -0.15 : 0; w.push(cvR !== cv ? `custa ${cv} + ${cvR - cv} para equipar` : `custa ${cv}`);
   // o alcance vem só das frases que removem de fato (não de "untap target permanent" num modo ao lado)
   const rem = (o.match(/[^.;\n•—]*(destroy|exile|damage to|gets -\d|-\d+\/-\d+|owner's hand|sacrifices?|fights?|shuffles it into)[^.;\n•—]*/gi) || []).join(' | ');
   const R = B && B.removal, COR: Dic<string> = { W: 'branco', U: 'azul', B: 'preto', R: 'vermelho', G: 'verde', white: 'branco', blue: 'azul', black: 'preto', red: 'vermelho', green: 'verde' };
@@ -549,7 +550,7 @@ function efRemocao(L: Leitura): [number, string] {
   const bl = /\bblights? \d/i.test(o); if (bl) w.push('põe −1/−1 numa criatura que o oponente escolhe');
   if (rep(/destroy|exile|damage|-\d+\/-\d+|sacrifices/i, 'removal') && (B || !/^When [^\n]*enters/m.test(o))) { x += 0.3; w.push('remove mais de uma vez'); }
   else if (cri && /When [^\n]*enters/.test(o)) { x += 0.1; w.push('deixa um corpo na mesa'); }
-  const linR = o.split('\n').find(l => /destroy|exile target|damage to (any )?target/i.test(l)) || ''; if (/^Whenever/.test(linR.trim())) { const [m, ww] = condDeck(A, c, linR); x *= m; w.push(ww); }
+  const linR = o.split('\n').find(l => /destroy|exile target|damage to (any )?target/i.test(l)) || ''; if (/^Whenever/.test(linR.trim())) { const [m, ww] = condDeck(A, c, linR); x *= Math.min(1, m); w.push(ww); }   // condição nunca deixa a remoção melhor que a sem condição
   if (bl) x = Math.min(x, 0.7);
   return [Math.max(0.2, Math.min(1.6, x)), w.join('; ')];
 
