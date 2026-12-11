@@ -101,5 +101,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Oath of Teferi (atrasado guarda o ts de antes do exílio: a carta não volta; Eerie Interlude igual), Nicol Bolas +1 (descarta em
   vez de exilar mão/permanente), Dihada −3 (sem Tesouros). Dica: o `joga` com o 2º avancar pode passar do turno (Ertai/Legolas):
   conjurar direto. Testada 926/4083, mesa 426/448. Na pasta prova só falha a mana da Moonsnare (junta-294).
+- 11/12 ~12h: fila-auto do pedido felipe-1112-sisay: sisay.test.ts +26 provas das 16 cartas novas (Gold-Forged Thopteryx,
+  Interceptor, Shadow's Hound, Clive's Hideaway, Derevi (gatilho: M.avancar + conj + resolveTudo)…); arquivo 79 ok / 8 skip.
+  REPROVADAS → WRAITHSEER: Fire Covenant (X depois dos alvos, divide 0), Lavinia/Boromir (gatilho dispara mas não anula; restrição
+  de VM anotada em falta), Agatha's Soul Cauldron (ganhaAtivadas só com afeta 'este'; exilar não grava exPor; marcador anotado em
+  falta). Pendente: quando o conserto do Oath of Teferi/Eerie Interlude chegar ao main, trocar o teste (M.avancar; conj; resolveTudo)
+  e tirar o reprovada. Nicol Bolas +1 e Dihada −3 são do banco, não do motor. origin/main v0.293.0 juntado (Moonsnare dentro).
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
