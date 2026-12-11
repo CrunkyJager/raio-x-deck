@@ -71,6 +71,13 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Landfall lê do banco o que põe terreno no campo (T73, 11/12/2026, BONESINGER, ramo `t73-omnath`)
+- **Problema:** no Omnath (landfall) saíam Ashaya, Scapeshift, Splendid Reclamation, Risen Reef e os karoos; pares da junta-294 (48786162669) Omnath −3,5.
+- **Conserto:** `terrenoNoCampo` (banco.ts) lê do banco a carta que põe terreno no campo (busca, volta do cemitério, Ashaya, terreno que devolve terreno); o `pesa` do landfall em planos.ts usa isso (regex só para carta sem dado). trocas.ts: `terraQueSai` não tira primeiro o terreno que serve ao landfall (karoo). Snapshot do Omnath atualizado.
+- **Prova:** pares do Omnath (48804216033) −3,5 → +1,0 (Splendid Reclamation → Dragonback +3,0, Risen Reef → Broken Bond +2,5). Banco de 30 (48804206593) × junta-294: média +1,87 → +1,90, 29 decks com trocas (eram 26), nenhum piora; o Voja −1,5 e o Bumbleflower −3,0 já vinham da T72 / da base.
+- **Bumbleflower** (pares 48801521487, −3,0): nenhuma troca culpada, a pior é Wizard Class/Peerless Recycling/Offer −1,0 ±1,7; perda espalhada, dentro do erro.
+- **Pendente:** Omnath Ketria Triome → Exemplar of Light −4,5 (a tri-terra ainda sai); ainda saem 4 básicos.
+
 ## Gatilho do comandante que dispara de novo (T72, 11/12/2026, BONESINGER, ramo `t72-entrega`)
 - **Problema:** no Nekusar saía o Harmonic Prodigy (faz o gatilho dele disparar duas vezes); nos pares da main (48782920547) Harmonic Prodigy → Marjhan −4,0.
 - **Conserto:** `cmdDobrado` (banco.ts): `dobraGatilho` cujo filtro pega o comandante e o evento do gatilho dele, ou dano fora de combate ×2 quando o gatilho do comandante causa dano (Solphim). `valorPlano` (efeitos.ts): peça +2. Snapshot do Inalla atualizado (Panharmonicon deixa de sair).
