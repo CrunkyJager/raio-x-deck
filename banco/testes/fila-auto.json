@@ -473,6 +473,31 @@
    "carta": "Galvanic Discharge",
    "situacao": "você tem 0 de energia e conjura mirando uma 3/3 do oponente",
    "espera": "ganha 3 de energia, paga as 3 e a 3/3 leva 3 de dano e morre"
+  },
+  {
+   "carta": "Ghostfire Slice",
+   "situacao": "um oponente controla uma criatura branca e verde; você conjura mirando uma criatura 4/4 dele",
+   "espera": "custa só {R} e a 4/4 leva 4 de dano e morre; sem permanente multicolorida do oponente custaria {2}{R}"
+  },
+  {
+   "carta": "Gilded Ghoda",
+   "situacao": "você sela o Ghoda com uma criatura de poder 1 e ataca; no turno seguinte ataca sem selar",
+   "espera": "selado cria 1 Tesouro ao atacar; sem selar não cria nada"
+  },
+  {
+   "carta": "Hangar Scrounger",
+   "situacao": "o Scrounger entra mirando sua 2/2; depois a 2/2 ataca e você descarta 1 carta",
+   "espera": "a 2/2 fica 3/3 com o marcador e, ao virar para atacar, você descarta 1 e compra 1"
+  },
+  {
+   "carta": "High-Speed Hoverbike",
+   "situacao": "no turno do oponente, antes do ataque, você conjura com lampejo mirando a 5/5 dele",
+   "espera": "a 5/5 fica virada e não ataca; a Hoverbike fica como veículo voador 2/2 com tripular 1"
+  },
+  {
+   "carta": "Holdout Settlement",
+   "situacao": "você vira o Settlement e uma criatura desvirada sua",
+   "espera": "gera 1 mana de qualquer cor; virando só o terreno gera {C}"
   }
  ]
 }
