@@ -12472,6 +12472,15 @@ caso('603.7', "lote 98: Starfall Invocation — com o presente devolve uma criat
   igual(e.campo.map(id => e.objs[id].n).filter(n => n !== 'Starfall Invocation'), ['Grizzly Bears'], 'volta o Bears (destruído agora e seu); nem o Angel nem o Elves do oponente');
   ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'o Angel fica no cemitério');
 });
+caso('602.2', "lote 99: Tarrian's Journal — {2}, {T}, descartar a MÃO é custo; a habilidade só transforma", () => {
+  const e = cena({ campo: [[0, "Tarrian's Journal"], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] });
+  const tj = objN(e, 0, "Tarrian's Journal"), a = M.dadoDe(e, tj).atv[1]; ok(M.custoSuportado(a.custo), 'custo aceito');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === tj.id && o.k === 1);
+  igual([naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio').sort()], [[], ['Forest', 'Grizzly Bears']], 'mão descartada já no custo, antes de resolver');
+  for (let i = 0; i < 4 && e.pilha.length && e.perg; i++) respE(e, o => o.a === 'passar');
+  igual(e.pilha.length, 0, 'resolveu');
+  igual(M.dadoDe(e, e.objs[tj.id]).n, 'The Tomb of Aclazotz', 'transformou');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
