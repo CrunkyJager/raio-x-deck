@@ -84,5 +84,13 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Metamorph, Unwinding Clock, Padeem, Time Sieve, Nim Deathmantle). REPROVADA: Sword of the Meek (volta do cemitério mas não se anexa)
   → WRAITHSEER. Gatilho de "oponente conjura": depois do cast, M.avancar antes do resolveTudo. Na pasta prova só falha a mana da
   Moonsnare (conserto na junta-294). Testada 856/4083, banco30 558/1538.
+- 11/12 ~11h: prioridade do Felipe (via FARSEER): decks sisay-lendas e magda. magda.test.ts (14 verdes + 3 esperando Magda/Axgard
+  Cavalry no banco; REPROVADAS: God-Pharaoh's Statue (custo +{2} dos oponentes não vale) e Maskwood Nexus (metamorfo dado não conta
+  como tipo) → WRAITHSEER). sisay.test.ts (39 verdes: 10 duais, Ancient Tomb, Mana Confluence, Cradle, Caverns, Starting Town,
+  Hierarchs, Bloom Tender, Faeburrow, Mana Vault, Orrery, Relic, Halfling, Mox Diamond, Chrome Mox, Kinnan, Dismember, Abrupt Decay,
+  Eladamri's Call, Swan Song, Mental Misstep, Rhystic, Remora, Bowmasters, Tataru, Ioreth, Silence, Sisay x2). Testada 906/4083.
+  Faltam no Sisay: Mindbreak Trap, Force of Will, Flusterstorm, Oath of Teferi, Aminatou, Nicol Bolas, Oko, Wishclaw, Deflecting Swat,
+  Fierce Guardianship, Boseiju, Otawara, Touch the Spirit Realm, Dihada, Ertai, Tyvar, The One Ring, Legolas's Quick Reflexes, Strix
+  Serenade, Marvin. Na Magda: Blazing Firesinger, Flare of Duplication, Return the Favor.
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
