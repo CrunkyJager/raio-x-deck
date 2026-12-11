@@ -169,3 +169,12 @@ prova("Huatli, the Sun's Heart", '−3: ganha vida igual à maior resistência e
   const e = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Giant Spider'], [0, 'Grizzly Bears']] });
   M.avancar(e); ativa(e, "Huatli, the Sun's Heart", 0); resolveTudo(e); igual(e.jogs[0].vida, 44);
 });
+prova("Prodigy's Prototype", 'Veículos seus atacam: Piloto 1/1 incolor que tripula como se tivesse 2 de poder a mais', () => {
+  const e = cena({ campo: [[0, "Prodigy's Prototype"], [0, 'Grizzly Bears']] }); const v = objN(e, 0, "Prodigy's Prototype");
+  M.avancar(e); ativa(e, "Prodigy's Prototype"); resolveTudo(e, pega(e, 'Grizzly Bears')); ok(M.temTipo(e, v, 'Creature'), 'tripulado pelo urso (2)');
+  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  const p = fichas(e).find((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot')); ok(p, 'Piloto criado'); igual(pt(e, p), [1, 1], 'poder continua 1'); ok(!M.dadoDe(e, p).cores, 'incolor');
+  ok(objN(e, 0, 'Grizzly Bears').virada, 'o urso está virado: só o Piloto pode tripular');
+  M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === v.id), 'Piloto (1 + 2) tripula 2 sozinho');
+  ativa(e, "Prodigy's Prototype"); resolveTudo(e, (q: any) => q.ops.findIndex((o: any) => (o.o ?? o.id) === p.id)); ok(p.virada, 'o Piloto virou para tripular');
+});
