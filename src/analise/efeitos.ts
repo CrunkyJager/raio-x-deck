@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, cmdBusca, cmdGastaMana, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -202,6 +202,7 @@ export function valorPlano(A: Analise, c: Carta) {
   // T69: dá pressa ao comandante que vira para usar a habilidade (Lightning Greaves no Rin and Seri): ele age no turno em que entra
   else if (!est.semBanco && A.cmds.some(k => cmdUsaPressa(k.name, c.name))) { soma(1, `dá pressa a ${P.nome}: ele vira para usar a habilidade no turno em que entra`); peca += 1; }
   // T72: faz o gatilho do comandante disparar mais uma vez (Harmonic Prodigy no Nekusar: Prodigy → Marjhan −4,0 nos pares)
+  if (!est.semBanco && A.cmds.some(k => cmdBusca(k.name, c.name))) { soma(1, `${P.nome} a busca direto para o campo: é uma das peças dele`); peca += 1; }   // T75: Sisay e as lendárias
   if (!anima && !est.semBanco && A.cmds.some(k => cmdDobrado(k.name, c.name))) { soma(2, `${P.nome} dispara duas vezes com ela`); peca += 2; }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
@@ -211,6 +212,7 @@ export function valorPlano(A: Analise, c: Carta) {
     else if (cv <= P.mv - 2 && tr) soma(P.ativo ? 2 : 1, `ramp de ${cv} mana${cv > 1 ? 's' : ''}${cv !== c.v ? ' na prática' : ''}: põe ${P.nome} (custo ${P.mv}) na mesa um turno antes`);
     // tesouro que se repete com a mesa (Smothering Tithe, Monologue Tax): não acelera o comandante, mas rende todo turno (Mesa, Teysa: Tithe → Sejiri −3 ±1,4)
     else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima && !est.semBanco && (perfilBanco(c.name)?.rep.has('tokens') && tr === 'condicional')) why.push(`chega junto com ${P.nome}, mas faz tesouro de novo a cada turno`);
+    else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima && !est.semBanco && A.cmds.some(k => cmdGastaMana(k.name) >= 3)) why.push(`chega junto com ${P.nome}, mas paga a habilidade dele (${Math.max(...A.cmds.map(k => cmdGastaMana(k.name)))} manas) todo turno`);
     else if (c.v >= P.mv && !/Creature/.test(c.t) && !anima) soma(-1.5, `ramp de ${c.v} manas chega junto com ${P.nome} e não o acelera`);
   }
   if (isTutor(c) && c.v <= 3) soma(1.5, `tutor barato: busca a peça que ${P.nome} precisa na hora certa`);
@@ -401,6 +403,8 @@ interface Leitura {
   A: Analise; c: Carta; o: string; t: string; rl: Set<string>; cv: number;
   /** o banco próprio responde pelos detalhes (null = carta sem dado: lê o texto) */
   B: NonNullable<ReturnType<typeof perfilBanco>> | null; inst: boolean; cri: boolean;
+  /** perfil do banco mesmo com `falta`: diz ao menos que funções a carta faz */
+  pb: NonNullable<ReturnType<typeof perfilBanco>> | null;
   autoSac: (l: string) => boolean; rep: (rx: RegExp, k: string) => boolean; custoAdj: (x: number, d: number) => number;
 }
 export function efetividade(A: Analise, c: Carta | null): { v: Dic<number>; why: Dic<string> } {
@@ -421,7 +425,7 @@ function lerCarta(A: Analise, c: Carta): Leitura {
   const repTxt = (rx: RegExp) => o.split('\n').some(l => rx.test(l) && !autoSac(l) && /^(Whenever|At the beginning|[^:]*\{T\}[^:]*:|[^:]*\{\d*[WUBRGC]*\}[^:]*:)/.test(l.trim()));
   const rep = (rx: RegExp, k: string) => B ? B.rep.has(k) : repTxt(rx);
   const custoAdj = (x: number, d: number) => x - d * Math.max(0, cv - 2);
-  return { A, c, o, t, rl, cv, B, inst, cri, autoSac, rep, custoAdj };
+  return { A, c, o, t, rl, cv, B, pb, inst, cri, autoSac, rep, custoAdj };
 }
 /** redutor de custo: que parte das não-terreno do deck ele barateia (tipo escolhido = a tribo; sem tipo = metade) */
 function fracReduz(A: Analise, o: string) {
@@ -600,9 +604,10 @@ function efContramagica(L: Leitura): [number, string] {
 }
 /** o texto tem que fazer a função de verdade (as etiquetas juntam muito engano); só para carta sem banco */
 function conferirTexto(L: Leitura, v: Dic<number>, why: Dic<string>) {
-  const { o, B } = L;
+  const { o, B, pb } = L;
   const FAZ: Dic<RegExp> = { ramp: /Add \{|Add an amount of|adds an additional|Add (one|two|three|X|that much) mana|mana of any|Treasure|Powerstone|search your library for [^.]*(land|Forest|Plains|Island|Swamp|Mountain)|lands? cards? [^.]*onto the battlefield|costs? \{\d\} less|play an additional land/i, draw: /draws? (a|an|two|three|four|five|seven|X|\d+) cards?|draw cards|exile the top [^.]*(you may (play|cast))|put (it|that card|them) into your hand|cast [^.]*from the top of your library|[Rr]eturn [^.]*from your graveyard to your hand/i, removal: /destroy target|exile target|shuffles it into|on the (top|bottom) of (its owner's|their) library|damage to (any )?target|damage to (each|up to)|target [^.]*gets -\d|fights?|return target [^.]*owner's hand|sacrifices? (a|an) (non-?[\w-]+ )?(creature|permanent)|counters? on target|\bblights? \d/i, protect: /hexproof|indestructible|shroud|protection from|phases? out|[Pp]revent all (combat )?damage|[Cc]ounter target|[Rr]egenerate|\bward\b|can't be the target/i, counter: /[Cc]ounter target/ };
-  for (const k in FAZ) if (!B && v[k] != null && !FAZ[k].test(o)) { v[k] = 0.15; why[k] = 'a etiqueta diz que faz, mas o texto não mostra o efeito'; }
+  for (const k in FAZ) if (!B && v[k] != null && !(pb && pb.f.has(k)) && !FAZ[k].test(o))   // o banco com `falta` ainda sabe a função (Galvanic Discharge: dano igual à energia)
+    { v[k] = 0.15; why[k] = 'a etiqueta diz que faz, mas o texto não mostra o efeito'; }
 }
 /** a função principal vale cheia; as outras valem 60% (ou nada, se a carta é modal: faz uma OU outra) */
 function descontarSecundarias(L: Leitura, v: Dic<number>) {

@@ -768,9 +768,10 @@ export const PLANOS: Plano[] = [
   },
   {
     k: 'voltron', n: 'Voltron', sinonimos: ['voltron', 'auras e equipamentos', 'equipamento', 'equipar', 'aura'], edh: 'voltron', tipo: 'plano',
-    peloBanco: b => b.objs.some(o => (o.sub || []).some((s: string) => s === 'Equipment' || s === 'Aura') || o.equipada === true || o.encantada === true || o.comEquipamento === true || o.afeta === 'equipada' || o.afeta === 'encantada' || o.op === 'anexar'),
-    peloComandante: ({ o }) => VOLTRON_RX.test(o),
-    pelasCartas: ({ A, o, nAnexo, ativos }) => VOLTRON_RX.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (ativos.has('ataque') && nAnexo >= 12),
+    // T75: voltron é o comandante atacando carregado; comandante que não é criatura (The Unluckiest Planeswalker: conta Auras) não é voltron
+    peloBanco: b => b.carta.tipos.includes('Creature') && b.objs.some(o => (o.sub || []).some((s: string) => s === 'Equipment' || s === 'Aura') || o.equipada === true || o.encantada === true || o.comEquipamento === true || o.afeta === 'equipada' || o.afeta === 'encantada' || o.op === 'anexar'),
+    peloComandante: ({ A, o }) => A.cmds.some(c => /Creature/.test(c.t)) && VOLTRON_RX.test(o),
+    pelasCartas: ({ A, o, nAnexo, ativos }) => A.cmds.some(c => /Creature/.test(c.t)) && VOLTRON_RX.test(o) || (A.cmdThemes.has('voltron') && nAnexo >= 10) || (ativos.has('ataque') && nAnexo >= 12),
     quer: () => ['auras e equipamentos baratos que dão evasão, força ou proteção', 'cartas que barateiam auras/equipamentos ou compram quando eles entram', 'proteção para o comandante'],
     faixas: nome => ({   // guias pedem 8–12 proteções
       protect: { lo: 7, hi: 14, why: `${nome} carrega o deck: uma remoção nele leva junto as auras e equipamentos. Deck de voltron costuma ter 8–12 proteções.` },
