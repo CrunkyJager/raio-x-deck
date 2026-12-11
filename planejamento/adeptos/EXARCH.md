@@ -107,5 +107,13 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   de VM anotada em falta), Agatha's Soul Cauldron (ganhaAtivadas só com afeta 'este'; exilar não grava exPor; marcador anotado em
   falta). Pendente: quando o conserto do Oath of Teferi/Eerie Interlude chegar ao main, trocar o teste (M.avancar; conj; resolveTudo)
   e tirar o reprovada. Nicol Bolas +1 e Dihada −3 são do banco, não do motor. origin/main v0.293.0 juntado (Moonsnare dentro).
+- 11/12 ~13h30: lote 24 (banco30-lote24.test.ts, 32 verdes): Indatha/Ketria/Raugrin Triome, Enlightened Tutor, Fabricate, Whir of
+  Invention (X com ilhas), Thoughtcast, Organic Extinction (improvisar com 8 Ornithopter paga), Emry (afinidade, moe 4, conjura
+  artefato do cemitério), Trash for Treasure, Daretti −2, Efficient Construction, Stridehangar Automaton, Thopter Spy Network,
+  Weapons Manufacturing, Marionette Apprentice, Urza LHA (Construto), Mystic Forge, Master Transmuter, Ripples of Undeath, Shigeki,
+  Afterlife from the Loam, Awaken the Honored Dead (cap. I), Mutational Advantage, Season of the Burrow (5 Coelhos).
+  REPROVADAS → WRAITHSEER: Whir of Invention (improvisar não entra no X: com 3 ilhas + 2 artefatos o X sai 0), Daretti +2 (descarta
+  e não compra). Dica: gatilho na minha manutenção/1ª principal: cena({passo:'final'}) + e.turno.ativo = 1 + andaAte('compra').
+  Pasta prova 1116 ok / 0 falha. Testada 959/4099, banco30 595/1538.
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
