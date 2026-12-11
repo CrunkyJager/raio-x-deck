@@ -445,9 +445,12 @@
       },
       {
        "const": "sacrificada"
+      },
+      {
+       "const": "equipada"
       }
      ],
-     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito (\"another permanent card\", Rise of the Witch-king)"
+     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito (\"another permanent card\", Rise of the Witch-king); 'equipada' = exceto a criatura a que esta carta está presa (\"other commanders you control\" dado pela equipada, Dancer's Chakrams)"
     },
     "tipo": {
      "type": "array",
@@ -3087,6 +3090,11 @@
     "naoPrimeira": {
      "type": "boolean",
      "description": "ev compra: exceto a primeira carta que o jogador compra no passo de compra dele (Orcish Bowmasters, Bard)"
+    },
+    "nCompra": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar (\"whenever you draw your second card each turn\": Thopter Fabricator; de oponente: Faerie Mastermind). Não use a condição conta compras: ela lê as suas compras e é refeita na resolução"
     },
     "porAtivada": {
      "type": "boolean",

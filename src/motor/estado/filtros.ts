@@ -8,6 +8,7 @@ import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCr
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
   'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
+const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
 const alvosDa = (o: Obj): AlvoEscolhido[] => o.zona === 'pilha' && o.pil ? (o.pil.alvos || []).flat().filter(Boolean) : [];   // os alvos da mágica na pilha
 M.bate = (e, o, f, ctx: any = {}) => {
@@ -23,7 +24,8 @@ M.bate = (e, o, f, ctx: any = {}) => {
     if (!F || !l.length || !l.every(a => a.o === F.id && a.ts === F.ts)) return false; }
   if (f.soMiraUma) { const l = alvosDa(o), A = l.length && e.objs[l[0].o!];   // "a spell that targets only a single creature you control" (Frontline Heroism)
     if (!A || !l.every(a => a.o === A.id && a.ts === A.ts) || !M.bate(e, A, { zona: 'campo', ...f.soMiraUma }, ctx)) return false; }
-  if (f.outro === 'doEvento' ? !!ctx.ev && o.id === ctx.ev.id : f.outro === 'sacrificada' ? (ctx.sac || []).some((l: any) => l.id === o.id) : f.outro && o.id === ctx.este) return false;   // doEvento: Shared Animosity; sacrificada: Rise of the Witch-king
+  if (f.outro === 'doEvento' ? !!ctx.ev && o.id === ctx.ev.id : f.outro === 'sacrificada' ? (ctx.sac || []).some((l: any) => l.id === o.id)
+    : f.outro === 'equipada' ? ehEquipada(e, o, ctx) : f.outro && o.id === ctx.este) return false;   // doEvento: Shared Animosity; sacrificada: Rise of the Witch-king
   if (f.naoAlvo !== undefined && ((ctx.alvos || [])[f.naoAlvo] || []).some((x: AlvoEscolhido) => x && x.o === o.id)) return false;   // "each other creature" = menos o alvo N (Chandra's Ignition)
   if (f.nomeDoAlvo !== undefined) { const a = ((ctx.alvos || [])[f.nomeDoAlvo] || [])[0], A = a && a.o !== undefined && e.objs[a.o];   // Maelstrom Pulse
     if (!A || M.viradaBaixo(A) || M.viradaBaixo(o) || M.dadoDe(e, o).n !== M.dadoDe(e, A).n) return false; }   // virada para baixo não tem nome (708.2a)

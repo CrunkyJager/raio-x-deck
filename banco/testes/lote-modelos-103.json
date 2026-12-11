@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-103",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "Dancer's Chakrams: \"Other commanders you control get +2/+2\" é habilidade dada à equipada; 'outro' agora aceita 'equipada' (exceto a criatura a que o Equipamento está preso), então a equipada não ganha o bônus duas vezes se for comandante. Shadow in the Warp: \"The first creature spell you cast each turn costs {2} less\" = reduzCusto com se 'nenhuma mágica de criatura conjurada neste turno' (molde do Zimone); sem mudar o motor. \"Whenever you/an opponent draw(s) your/their second card each turn\": gat nCompra (a N-ésima compra do jogador do evento, vista ao disparar). As 9 cartas que usavam se 'conta compras igual 2' contavam as compras do controlador (errado nas de oponente: Faerie Mastermind, Gleaming Splendor, Trouble in Pairs) e refaziam a conta na resolução (com 3 compras de uma vez o gatilho morria); Thopter Fabricator sai da falta.",
+ "casos": [
+  {
+   "carta": "Dancer's Chakrams",
+   "situacao": "presa ao Krenko (comandante); Grizzly Bears também é comandante seu; depois troca para o Bears",
+   "espera": "a equipada ganha só +2/+2 (Krenko 5); o outro comandante ganha +2/+2 (Bears 4); trocando, o mesmo ao contrário"
+  },
+  {
+   "carta": "Shadow in the Warp",
+   "situacao": "Serra Angel na mão; antes conjurou Divination; depois Grizzly Bears",
+   "espera": "a Angel custa {2} a menos mesmo depois da Divination; depois do Bears, custa o cheio"
+  },
+  {
+   "carta": "Thopter Fabricator",
+   "situacao": "Fabricator e Faerie Mastermind seus; você compra 1 e depois 2; o oponente compra 3 de uma vez",
+   "espera": "o Fabricator dispara 1 vez e cria o Thopter mesmo com 3 compras; o Mastermind não dispara com as suas e dispara 1 vez com as do oponente"
+  }
+ ]
+}
