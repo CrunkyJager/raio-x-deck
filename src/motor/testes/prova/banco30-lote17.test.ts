@@ -1,6 +1,6 @@
 // src/motor/testes/prova/banco30-lote17.test.ts — T69 lote 17: banco de 30 por frequência (cemitério de volta, rampa
 // de terreno, reanimar, terrenos com ciclagem, landfall). O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj } from './ajuda';
 
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -53,7 +53,7 @@ prova('Grapple with the Past', 'mói 3; pode devolver criatura ou terreno do cem
 });
 
 // ---------- reanimar ----------
-reprovada('Victimize', 'dois cards de criatura alvo do cemitério; sacrifique uma criatura: voltam ao campo virados', 'com Grizzly Bears e Hill Giant como alvos e Llanowar Elves sacrificado, as duas ficam no cemitério (o mover com se:pagou não dispara depois do sacrificar)', () => {
+prova('Victimize', 'dois cards de criatura alvo do cemitério; sacrifique uma criatura: voltam ao campo virados', () => {
   const e = cena({ campo: [[0, 'Swamp'], ...terrenos(2, 0, 'Wastes'), [0, 'Llanowar Elves']], mao: [[0, 'Victimize']] }); noCemit(e, 'Grizzly Bears'); noCemit(e, 'Hill Giant');
   joga(e, 'Victimize', ou(alvoN(e, 'Grizzly Bears'), alvoN(e, 'Hill Giant'), pega(e, 'Llanowar Elves')));
   ok(noCampo(e, 0).includes('Grizzly Bears') && noCampo(e, 0).includes('Hill Giant'), 'os dois voltaram'); ok(objN(e, 0, 'Grizzly Bears').virada && objN(e, 0, 'Hill Giant').virada, 'virados');
@@ -63,7 +63,7 @@ prova('Dread Return', 'criatura alvo do seu cemitério volta ao campo', () => {
   const e = cena({ campo: [...terrenos(2, 0, 'Swamp'), ...terrenos(2, 0, 'Wastes')], mao: [[0, 'Dread Return']] }); noCemit(e, 'Hill Giant');
   joga(e, 'Dread Return', alvoN(e, 'Hill Giant')); ok(noCampo(e, 0).includes('Hill Giant'), 'Hill Giant voltou');
 });
-reprovada('Dread Return', 'flashback: sacrifique três criaturas, conjura do cemitério e vai ao exílio', 'com 3 criaturas no campo e Dread Return no cemitério, o flashback não é oferecido (custo de flashback só de sacrifício, sem mana)', () => {
+prova('Dread Return', 'flashback: sacrifique três criaturas, conjura do cemitério e vai ao exílio', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Ornithopter']] }); noCemit(e, 'Dread Return'); noCemit(e, 'Hill Giant');
   joga(e, 'Dread Return', alvoN(e, 'Hill Giant'));
   ok(noCampo(e, 0).includes('Hill Giant'), 'Hill Giant voltou'); igual(noCampo(e, 0), ['Hill Giant'], 'as três sacrificadas'); igual(naZona(e, 0, 'exilio'), ['Dread Return']);
