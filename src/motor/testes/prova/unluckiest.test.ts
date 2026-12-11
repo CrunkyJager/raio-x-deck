@@ -258,6 +258,37 @@ prova('Curse of Shaken Faith', 'encantado conjura uma mágica que não é a 1ª 
   const e = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Opt'], [0, 'Opt']] }); maldicao(e, 1, 'Curse of Shaken Faith', 0);
   joga(e, 'Opt'); igual(e.jogs[0].vida, 40, 'a 1ª não'); joga(e, 'Opt'); igual(e.jogs[0].vida, 38, 'a 2ª: 2 de dano');
 });
+prova('Maddening Hex', 'encantado conjura não-criatura: d6 de dano nele e a maldição passa a outro oponente do dono, ao acaso', () => {
+  const e = cena({ jogs: 4, campo: [...terrenos(2, 0, 'Island'), ...terrenos(2, 0, 'Forest')], mao: [[0, 'Grizzly Bears'], [0, 'Opt']] });
+  const h = maldicao(e, 1, 'Maddening Hex', 0);
+  joga(e, 'Grizzly Bears'); igual([e.jogs[0].vida, h.encJog], [40, 0], 'criatura: nada');
+  joga(e, 'Opt'); const v = e.jogs[0].vida; ok(v >= 34 && v <= 39, `d6 de dano (vida ${v})`); ok(h.encJog === 2 || h.encJog === 3, 'foi para o 2 ou o 3 (nem o 0 nem o dono)');
+});
+prova('Maddening Hex', 'sem outro oponente a maldição fica onde está', () => {
+  const e = cena({ campo: terrenos(1, 0, 'Island'), mao: [[0, 'Opt']] }); const h = maldicao(e, 1, 'Maddening Hex', 0);
+  joga(e, 'Opt'); ok(e.jogs[0].vida < 40, 'levou dano'); igual(h.encJog, 0);
+});
+prova('Curse of Silence', 'ao entrar escolhe um nome; as mágicas com esse nome do encantado custam {2} a mais', () => {
+  const e = cena({ campo: [[0, 'Plains']], mao: [[0, 'Curse of Silence'], [1, 'Lightning Bolt'], [1, 'Opt'], [0, 'Lightning Bolt']] });
+  const nome = (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === 'Lightning Bolt') : -1;
+  const jog1 = (p: any) => p.tipo === 'encantar' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+  joga(e, 'Curse of Silence', ou(jog1, nome)); const h = objN(e, 0, 'Curse of Silence');
+  igual([h.encJog, h.escolha?.nome], [1, 'Lightning Bolt']);
+  const bolt = (j: number) => e.jogs[j].zonas.mao.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Lightning Bolt');
+  const opt = e.jogs[1].zonas.mao.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Opt');
+  igual([M.aumentoMag(e, 1, bolt(1)), M.aumentoMag(e, 1, opt), M.aumentoMag(e, 0, bolt(0))], [2, 0, 0], 'só o Bolt do encantado');
+});
+prova('Curse of Silence', 'o encantado conjura a mágica do nome: o dono pode sacrificar a maldição e comprar', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, 'Opt']] }); const h = maldicao(e, 1, 'Curse of Silence', 0); h.escolha = { nome: 'Opt' };
+  const m1 = mao(e, 1);
+  joga(e, 'Opt', sim); ok(naZona(e, 1, 'cemiterio').includes('Curse of Silence'), 'sacrificou'); igual(mao(e, 1), m1 + 1, 'comprou');
+});
+prova('Curse of Echoes', 'encantado conjura instantânea: cada outro jogador pode copiar e mirar de novo', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); maldicao(e, 1, 'Curse of Echoes', 0);
+  const mira = (p: any) => p.tipo === 'alvo' || p.tipo === 'novoAlvo' ? p.ops.findIndex((o: any) => o.jog === (p.j === 0 ? 1 : 0)) : -1;
+  joga(e, 'Lightning Bolt', ou(sim, mira));
+  igual([e.jogs[0].vida, e.jogs[1].vida, e.jogs[2].vida], [34, 37, 40], 'o 1 e o 2 copiam no 0; o Bolt dele no 1');
+});
 prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mortífero, incitada; ao ir ao cemitério volta à mão do dono', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Eye of Nidhogg'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   encanta(e, 'Eye of Nidhogg', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');
@@ -268,6 +299,14 @@ prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mort�
 prova('Overwhelming Splendor', 'as criaturas do encantado perdem as habilidades e têm P/R base 1/1', () => {
   const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant']] }); maldicao(e, 0, 'Overwhelming Splendor', 1);
   const a = objN(e, 1, 'Serra Angel'); igual(pt(e, a), [1, 1]); ok(!M.temKw(e, a, 'voar'), 'sem voar'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3], 'as minhas não');
+});
+prova('Overwhelming Splendor', 'o encantado não ativa habilidades, fora as de mana e as de lealdade', () => {
+  const e = cena({ campo: [[0, 'Mind Stone'], [0, 'Sol Ring'], [0, 'Jace Beleren'], [1, 'Mind Stone'], [0, 'Plains'], [0, 'Plains'], [1, 'Plains'], [1, 'Plains']] });
+  maldicao(e, 1, 'Overwhelming Splendor', 0); const sb = e.por(0, 'Lonely Sandbar', { zona: 'mao' });
+  const pode = (j: number, o: any) => M.atvDe(e, o).some((a: any, k: number) => !a.deMana && M.podeAtivar(e, j, o, k));
+  ok(!pode(0, objN(e, 0, 'Mind Stone')), 'Mind Stone: não compra'); ok(!pode(0, sb), 'reciclar da mão também não');
+  ok(pode(0, objN(e, 0, 'Jace Beleren')), 'lealdade pode'); ok(pacotes(e, objN(e, 0, 'Sol Ring')).length > 0, 'mana pode');
+  ok(pode(1, objN(e, 1, 'Mind Stone')), 'o outro jogador ativa');
 });
 
 // ---------- Curse of Hospitality: atropelar contra o encantado; dano de combate nele exila o topo e o atacante pode jogar ----------
@@ -327,4 +366,147 @@ prova('Curse of Surveillance', 'manutenção do encantado: os jogadores-alvo (n�
     const k = p.ops.findIndex((o: any) => o.jog === 0 || o.jog === 2); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); });
   igual(e.turno.ativo, 1); ok(vistos.length > 0 && !vistos.includes(1), 'perguntou os alvos, sem o encantado');
   igual([mao(e, 0) - m0, mao(e, 2) - m2], [2, 2], '2 maldições nele: cada alvo compra 2');
+});
+
+// ---------- Unluckiest: as que não são maldição ----------
+prova('Forge of Heroes', '{T}: comandante criatura que entrou neste turno ganha +1/+1; planeswalker, lealdade', () => {
+  const e = cena({ cmd: ['Grizzly Bears'], campo: [[0, 'Forge of Heroes']] }); const g = e.por(0, 'Grizzly Bears', { obj: { cmd: true } });
+  ativa(e, 'Forge of Heroes'); resolveTudo(e, alvoN(e, 'Grizzly Bears')); igual(mais1(g), 1, 'marcador +1/+1');
+  const s = cena({ cmd: ['The Unluckiest Planeswalker'], campo: [[0, 'Forge of Heroes']] }); const p = s.por(0, 'The Unluckiest Planeswalker', { obj: { cmd: true } });
+  const l0 = p.marc.loyalty || 0; ativa(s, 'Forge of Heroes'); resolveTudo(s, alvoN(s, 'The Unluckiest Planeswalker')); igual((p.marc.loyalty || 0) - l0, 1, 'lealdade +1'); igual(mais1(p), 0);
+});
+prova('Forge of Heroes', 'comandante que entrou em turno anterior ou criatura que não é comandante: não é alvo', () => {
+  const e = cena({ campo: [[0, 'Forge of Heroes'], [0, 'Hill Giant']] }); const g = e.por(0, 'Grizzly Bears', { obj: { cmd: true, tEntrou: 1 } });
+  M.avancar(e); igual(e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Forge of Heroes').length, 0, 'sem alvo: só a de mana'); igual(mais1(g), 0);
+});
+const presa = (e: any, j: number, aura: string, em: any) => e.por(j, aura, { obj: { anexo: { id: em.id, ts: em.ts } } });
+const ativaUltima = (e: any, n: string) => { M.avancar(e); const ks = e.perg.ops.map((o: any, i: number) => [o, i]).filter(([o]: any) => o.a === 'ativar' && e.objs[o.id].n === n);
+  ok(ks.length, 'ativar ' + n + ' não oferecido'); M.responder(e, ks[ks.length - 1][1], () => false); };
+prova("Rowan's Talent", 'o planeswalker encantado ganha [+1]: até uma criatura +2/+0, iniciativa e atropelar; ativar lealdade dele copia a habilidade', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker'], [0, 'Grizzly Bears']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'), g = objN(e, 0, 'Grizzly Bears');
+  presa(e, 0, "Rowan's Talent", p); const l0 = p.marc.loyalty;
+  ativaUltima(e, 'The Unluckiest Planeswalker'); resolveTudo(e, ou(alvoN(e, 'Grizzly Bears'), sim));
+  igual(p.marc.loyalty - l0, 1, '+1 uma vez só (a cópia não paga)'); igual(pt(e, g), [6, 2], 'a original e a cópia: +4/+0');
+  ok(M.temKw(e, g, 'primeiroAtaque') && M.temKw(e, g, 'atropelar'), 'iniciativa e atropelar');
+});
+prova("Liliana's Talent", 'criatura causa dano ao planeswalker encantado: é destruída', () => {
+  const e = cena({ campo: [[1, 'The Unluckiest Planeswalker'], [0, 'Hill Giant']] }); const p = objN(e, 1, 'The Unluckiest Planeswalker'), h = objN(e, 0, 'Hill Giant');
+  presa(e, 1, "Liliana's Talent", p); ate(e, 'atacar'); atacaCom(e, h, { o: p.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  igual(h.zona, 'cemiterio', 'o Gigante foi destruído');
+});
+prova("Liliana's Talent", 'o planeswalker encantado ganha [−8]: todas as criaturas de todos os cemitérios entram sob seu controle', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'); p.marc.loyalty = 8;
+  presa(e, 0, "Liliana's Talent", p); const b = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), h = e.por(1, 'Hill Giant', { zona: 'cemiterio' }), f = e.por(1, 'Forest', { zona: 'cemiterio' });
+  ativaUltima(e, 'The Unluckiest Planeswalker'); resolveTudo(e);
+  igual([b.zona, h.zona, f.zona], ['campo', 'campo', 'cemiterio']); igual(h.ctrl, 0, 'o Gigante do oponente vem para mim');
+});
+prova('Puppet Master, String Puller', 'você ataca: incita a criatura-alvo do oponente e ela não bloqueia neste turno; incitada bate num oponente seu: Tesouro', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Puppet Master, String Puller'], [0, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const b = objN(e, 1, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant'); let bloqueios = 0;
+  ate(e, 'atacar'); atacaCom(e, h); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { bloqueios += p.ops.filter((o: any) => o.a === 'bloquear' && o.id === b.id).length; return p.ops.findIndex((o: any) => o.a === 'pronto'); } return alvoN(e, 'Grizzly Bears')(p); });
+  igual(bloqueios, 0, 'o Urso incitado não pode bloquear'); igual(e.jogs[1].vida, 37, 'o Gigante passou');
+  ok(M.tempNoObj(e, b, 'incitado'), 'Urso incitado'); igual(fichas(e, 0).length, 0);
+  andaAte(e, 'final'); andaAte(e, 'principal2', semBloqueio()); igual(e.turno.ativo, 1);
+  igual(e.jogs[2].vida, 38, 'o Urso incitado atacou o 2'); igual(fichas(e, 0).filter((o: any) => o.n === 'Treasure').length, 1, 'Tesouro');
+});
+prova('Alicia Masters, Skilled Sculptor', 'começo do seu combate: se você conjurou mágica não-criatura neste turno, Tesouro; criatura, não; a do oponente, não', () => {
+  const e = cena({ campo: [[0, 'Alicia Masters, Skilled Sculptor'], [0, 'Mountain']], mao: [[0, 'Shock']] });
+  joga(e, 'Shock'); ate(e, 'atacar'); igual(fichas(e, 0).filter((o: any) => o.n === 'Treasure').length, 1, 'Choque: Tesouro');
+  const s = cena({ campo: [[0, 'Alicia Masters, Skilled Sculptor'], [0, 'Forest']], mao: [[0, 'Llanowar Elves']] });
+  joga(s, 'Llanowar Elves'); ate(s, 'atacar'); igual(fichas(s, 0).length, 0, 'criatura não conta');
+  const o = cena({ campo: [[0, 'Alicia Masters, Skilled Sculptor']] }); o.jogs[1].conjH = { t: o.turno.n, l: [o.por(1, 'Shock', { zona: 'cemiterio' })] };
+  ate(o, 'atacar'); igual(fichas(o, 0).length, 0, 'mágica do oponente não conta');
+});
+prova('Alicia Masters, Skilled Sculptor', 'Sense the Good: no seu final, cada jogador ganha o controle das criaturas de que é dono', () => {
+  const e = cena({ campo: [[0, 'Alicia Masters, Skilled Sculptor'], [1, 'Hill Giant'], [0, 'Grizzly Bears']] });
+  const h = objN(e, 1, 'Hill Giant'), g = objN(e, 0, 'Grizzly Bears'); h.ctrl = 0; g.ctrl = 1;
+  andaAte(e, 'limpeza'); igual([h.ctrl, g.ctrl], [1, 0]);
+});
+prova('Alexios, Deimos of Kosmos', 'ataca todo combate se puder, mas não o dono; na manutenção de cada jogador, esse jogador o controla, desvira e põe +1/+1', () => {
+  const e = cena({ jogs: 3, campo: [[1, 'Alexios, Deimos of Kosmos']] }); const a = objN(e, 1, 'Alexios, Deimos of Kosmos'); a.ctrl = 0;
+  andaAte(e, 'principal2'); igual(e.jogs.map((x: any) => x.vida), [40, 40, 36], 'atacou o 3 sozinho, não o dono (2)');
+  andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual([a.ctrl, mais1(a), a.virada], [1, 1, false], 'o 2 pegou na manutenção dele');
+});
+prova('Alexios, Deimos of Kosmos', 'não pode ser sacrificado: nem por efeito (Innocent Blood) nem para pagar custo (Village Rites)', () => {
+  const e = cena({ campo: [[0, 'Alexios, Deimos of Kosmos'], [0, 'Grizzly Bears'], [0, 'Swamp']], mao: [[0, 'Innocent Blood']] });
+  const a = objN(e, 0, 'Alexios, Deimos of Kosmos'), g = objN(e, 0, 'Grizzly Bears');
+  joga(e, 'Innocent Blood', (p: any) => p.tipo === 'sacrificar' ? p.ops.findIndex((o: any) => o.id === a.id) : -1);
+  igual([a.zona, g.zona], ['campo', 'cemiterio'], 'o Urso foi no lugar');
+  const s = cena({ campo: [[0, 'Alexios, Deimos of Kosmos'], [0, 'Swamp']], mao: [[0, 'Village Rites']] });
+  ok(!podeConjurar(s, 'Village Rites'), 'sem outra criatura: não paga o custo');
+});
+const oponenteConjura = (e: any, nome: string) => {
+  e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < 4; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'oponente conjurou ' + nome); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+};
+for (const exila of [true, false]) prova('Brazen Bluff', exila ? 'o dono da mágica-alvo a exila: você não conjura nada' : 'o dono não exila: você pode conjurar uma não-criatura da mão sem pagar', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Brazen Bluff'], [0, 'Divination'], [0, 'Grizzly Bears']] }); oponenteConjura(e, 'Brainstorm');
+  const quem: number[] = [];
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Brazen Bluff');
+  resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') { quem.push(p.j); return p.j === 1 ? (exila ? 0 : 1) : 0; }
+    return p.tipo === 'jogar' || p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Divination') : -1; });
+  igual(quem[0], 1, 'quem decide exilar é o dono da mágica');
+  const bs = objN(e, 1, 'Brainstorm') || Object.values<any>(e.objs).find((o: any) => o.n === 'Brainstorm');
+  if (exila) { igual(bs.zona, 'exilio'); ok(Object.values<any>(e.objs).some((o: any) => o.n === 'Divination' && o.zona === 'mao'), 'Divination ficou na mão'); }
+  else { ok(Object.values<any>(e.objs).some((o: any) => o.n === 'Divination' && o.zona === 'cemiterio'), 'conjurou Divination de graça');
+    ok(Object.values<any>(e.objs).some((o: any) => o.n === 'Grizzly Bears' && o.zona === 'mao'), 'criatura não'); }
+});
+prova("Smoke Spirits' Aid", 'até X criaturas-alvo ganham cada uma uma ficha Aura Smoke Blessing; a encantada morre: 1 de dano ao controlador dela e você cria um Tesouro', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, "Smoke Spirits' Aid"]] });
+  const g = objN(e, 0, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant'); const escolhidos: string[] = [];
+  joga(e, "Smoke Spirits' Aid", (p: any) => { if (p.tipo === 'x') return 0;
+    if (p.tipo === 'alvo') { const k = p.ops.findIndex((o: any) => o.o !== undefined && !escolhidos.includes(e.objs[o.o].n) && ['Grizzly Bears', 'Hill Giant'].includes(e.objs[o.o].n));
+      if (k >= 0) { escolhidos.push(e.objs[p.ops[k].o].n); return k; } return p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); } return -1; });
+  const bencaos = fichas(e, 0).filter((o: any) => o.n === 'Smoke Blessing');
+  igual(bencaos.length, 2, 'duas Smoke Blessing'); ok(bencaos.some((o: any) => o.anexo?.id === g.id) && bencaos.some((o: any) => o.anexo?.id === h.id), 'presas ao Urso e ao Gigante');
+  ok(M.temTipo(e, bencaos[0], 'Enchantment') && (M.dadoDe(e, bencaos[0]).sub || []).includes('Aura'), 'Aura');
+  M.mover(e, h.id, 'cemiterio'); M.avancar(e); resolveTudo(e);
+  igual(e.jogs[1].vida, 39, '1 de dano ao controlador do Gigante'); igual(fichas(e, 0).filter((o: any) => o.n === 'Treasure').length, 1, 'Tesouro para mim');
+});
+const reserva = (e: any, j: number) => Object.values<number>(e.jogs[j].reserva).reduce((a, b) => a + b, 0);
+prova('Bigger on the Inside', 'a permanente encantada ganha {T}: o jogador-alvo adiciona duas manas de uma cor (vai para ele, não para você)', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Mountain'], [1, 'Mountain']] }); const f = objN(e, 0, 'Forest'); presa(e, 0, 'Bigger on the Inside', f);   // terreno na mão: a prioridade para (sem opção o passo anda e a mana some)
+  ativaUltima(e, 'Forest'); resolveTudo(e, alvoJ(1));
+  igual(reserva(e, 1), 2, 'duas manas no oponente'); igual(reserva(e, 0), 0, 'nada para mim');
+  ok(Object.values<number>(e.jogs[1].reserva).some(v => v === 2), 'de uma cor só');
+});
+prova('Bigger on the Inside', 'a próxima mágica que o jogador-alvo conjurar neste turno tem cascata', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); const f = objN(e, 0, 'Forest'); presa(e, 0, 'Bigger on the Inside', f);
+  e.por(0, 'Hill Giant', { zona: 'grimorio' }); e.por(0, 'Llanowar Elves', { zona: 'grimorio' });
+  ativaUltima(e, 'Forest'); resolveTudo(e, ou(alvoJ(0), (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === 'G') : -1));
+  joga(e, 'Grizzly Bears', sim);
+  igual(Object.values<any>(e.objs).filter((o: any) => o.n === 'Llanowar Elves' && o.zona === 'campo').length, 1, 'cascata achou o Elfo do topo');
+});
+const opsLeal = (e: any, n: string) => { M.avancar(e); return e.perg.ops.map((o: any, i: number) => [o, i]).filter(([o]: any) => (o.a === 'ativar' || o.a === 'mana') && e.objs[o.id].n === n); };
+const ativaLeal = (e: any, n: string, leal: number) => { const ks = opsLeal(e, n).filter(([o]: any) => M.atvDe(e, e.objs[o.id])[o.k]?.lealdade === leal);
+  ok(ks.length, `lealdade ${leal} não oferecida`); M.responder(e, ks[0][1], () => false); };
+prova('The Unluckiest Planeswalker', '+1: uma mana de qualquer cor; gasta numa Aura neste turno, cria um Gremlin 1/1 vermelho', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker']], mao: [[0, 'Curse of Opulence']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'); const l0 = p.marc.loyalty;
+  ativaLeal(e, 'The Unluckiest Planeswalker', 1); resolveTudo(e, (q: any) => q.tipo === 'escolha' ? q.ops.findIndex((o: any) => o.v === 'R') : -1);
+  igual(p.marc.loyalty - l0, 1); igual(reserva(e, 0), 1, 'uma mana');
+  M.avancar(e); conj(e, 'Curse of Opulence'); resolveTudo(e, alvoJ(1));
+  const g = fichas(e, 0).filter((o: any) => o.n === 'Gremlin'); igual(g.length, 1, 'Gremlin'); igual(pt(e, g[0]), [1, 1]); ok((M.dadoDe(e, g[0]).cores || '').includes('R'), 'vermelho');
+});
+prova('The Unluckiest Planeswalker', '+1: a mana gasta em mágica que não é Aura não cria Gremlin', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker']], mao: [[0, 'Shock']] });
+  ativaLeal(e, 'The Unluckiest Planeswalker', 1); resolveTudo(e, (q: any) => q.tipo === 'escolha' ? q.ops.findIndex((o: any) => o.v === 'R') : -1);
+  joga(e, 'Shock'); igual(fichas(e, 0).length, 0);
+});
+prova('The Unluckiest Planeswalker', '−3: descarta a mão, compra o dobro das Auras que você controla; cada Aura presa a você passa a um oponente à sua escolha', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Unluckiest Planeswalker'], [0, 'Forest']], mao: [[0, 'Shock'], [0, 'Grizzly Bears']] });
+  const f = objN(e, 0, 'Forest'); presa(e, 0, 'Bigger on the Inside', f); const c = maldicao(e, 1, 'Curse of Vitality', 0);
+  ativaLeal(e, 'The Unluckiest Planeswalker', -3); resolveTudo(e, (q: any) => q.tipo === 'jogador' ? q.ops.findIndex((o: any) => o.jog === 2) : -1);
+  igual(naZona(e, 0, 'cemiterio').sort(), ['Grizzly Bears', 'Shock'], 'descartou a mão'); igual(mao(e, 0), 2, '1 Aura minha: compra 2');
+  igual(c.encJog, 2, 'a maldição que estava em mim foi para o oponente escolhido');
+});
+for (const bate of [true, false]) prova("Jaya's Phoenix", bate ? 'dano de combate a jogador: a próxima habilidade de lealdade que você ativar neste turno é copiada' : 'sem dano de combate: nada é copiado', () => {
+  const e = cena({ campo: [[0, "Jaya's Phoenix"], [0, 'The Unluckiest Planeswalker']], mao: [[0, 'Mountain']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'), l0 = p.marc.loyalty;
+  if (bate) { ataca(e, "Jaya's Phoenix"); igual(e.jogs[1].vida, 37, 'a Fênix bateu'); } else andaAte(e, 'principal2', (q: any) => q.tipo === 'atacar' ? q.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  ativaLeal(e, 'The Unluckiest Planeswalker', 1); resolveTudo(e, (q: any) => q.tipo === 'escolha' ? q.ops.findIndex((o: any) => o.v === 'R') : -1);
+  igual(reserva(e, 0), bate ? 2 : 1, 'a cópia do +1 também dá mana'); igual(p.marc.loyalty - l0, 1, 'só a original paga');
 });

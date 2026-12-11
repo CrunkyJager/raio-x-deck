@@ -1,6 +1,6 @@
 // src/motor/estado/zonas.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type CfgJogo, type Ctx, type Dado, type Deck, type EfTemp, type Estado } from '../nucleo';
-import type { Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
+import type { Ativada, Estatica, Obj, PalavraChave, Ref, Zona } from '../nucleo';
 import { CORES, ZONAS_JOG } from './base'; import { indice } from './dados';
 import { substCemiterio, cmdVaiAoComando } from './substzona';
 
@@ -14,8 +14,7 @@ M.clonar = typeof structuredClone === 'function' ? (e: Estado) => structuredClon
 
 M.log = (e, ...p) => { if (e.cfg.log) e.log.push(`T${e.turno.n} ${e.turno.passo}: ` + p.join(' ')); };
 
-// ---- novo jogo (CR 103; Commander CR 903) ----
-// decks: [{nome, comandante:[nomes], cartas:[nomes]}]
+// ---- novo jogo (CR 103; Commander CR 903) ---- decks: [{nome, comandante:[nomes], cartas:[nomes]}]
 M.novoJogo = (decks: Deck[], cfg: CfgJogo = {}) => {
   const e: any = {
     v: 1, ts: 0, prox: 1, rng: (cfg.semente ?? 1) >>> 0,
@@ -53,7 +52,6 @@ function novoObj(e: Estado, n: string, dono: number, zona: Zona) {
   return o;
 }
 
-// ---- zonas ----
 M.listaDe = (e: Estado, o: Obj) => o.zona === 'campo' ? e.campo : o.zona === 'pilha' ? e.pilha : o.zona === 'faseado' ? (e.faseados || (e.faseados = [])) : o.zona === 'fora' ? [] : e.jogs[o.dono].zonas[o.zona];   // 'fora': deixou de existir (cópia preparada)
 
 // ---------- sagas (CR 714) ----------
@@ -150,19 +148,23 @@ const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => 
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o) || M.lendaSemBase(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
-M.ativBloqueada = (e: Estado, o: Obj, mana = false) => { if (M.tempNoObj(e, o, 'naoPodeAtivar')) return true;   // efeitoTemporario: "this turn" (Koma)
+// efeitoTemporario: "this turn" (Koma). a: a habilidade (ou true = de mana: mana.ts, mana-plano.ts)
+M.ativBloqueada = (e: Estado, o: Obj, a?: Ativada | boolean) => { if (o.zona === 'campo' && M.tempNoObj(e, o, 'naoPodeAtivar')) return true;
   if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
     const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'naoPodeAtivar')));
     if (!L.length) return false;
-    return ativBloq0(e, o, L, mana);
+    return ativBloq0(e, o, L, a);
   }
-  return ativBloq0(e, o, indice(e).est, mana);
+  return ativBloq0(e, o, indice(e).est, a);
 };
-const ativBloq0 = (e: Estado, o: Obj, ids: number[], mana: boolean) => {   // mana: habilidade de mana (menosMana não trava: Pithing Needle)
+// menosMana (Pithing Needle): a de mana não trava. excetoManaLealdade (Overwhelming Splendor): sem a habilidade é de mana, liberada
+const ativBloq0 = (e: Estado, o: Obj, ids: number[], a?: Ativada | boolean) => {
+  const mana = a === true || (typeof a === 'object' && !!a.deMana);
   for (const id of ids) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) {
       if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object' || (mana && s.menosMana)) continue;
+      if (s.excetoManaLealdade && (!a || mana || (typeof a === 'object' && a.lealdade !== undefined))) continue;
       const af = s.afeta.nome === 'escolhido' ? { ...s.afeta, nome: (F.escolha || {}).nome } : s.afeta; if (!af.nome && s.afeta.nome) continue;
       const c = { voce: F.ctrl, este: F.id };
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, c); } catch (_) { ok = false; } if (!ok) continue; }

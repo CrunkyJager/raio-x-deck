@@ -1,5 +1,21 @@
 # Notas do projeto — Raio-X do Deck
 
+## Unluckiest: as 11 que não são maldição (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
+- Banco + casos em `unluckiest.test.ts`: Forge of Heroes, Rowan's Talent, Liliana's Talent, Puppet Master, Alicia Masters (a falta anotada era engano: a contagem de mágicas com filtro já é só as suas), Alexios, Brazen Bluff, Smoke Spirits' Aid, Bigger on the Inside, The Unluckiest Planeswalker, Jaya's Phoenix.
+- Motor: gatilho `ativa` com `deLealdade` (evento leva `leal`); filtro `incitada` (fx/extra.ts); est `naoPodeSerSacrificada` (`M.naoSacrificavel` em fx/ataque.ts, lido no sacrificar e no custo) e `naoPodeAtacar` afeta 'este' com `contra {jog:'dono'}`; ficha `anexadaA: 'cadaAtual'` (repetirCada por alvo); `mana` com `quem: 'alvoJogador'` (a mana vai para o jogador-alvo); filtro `anexadoA: 'voce'` e `anexar` com `anexarJog: 'oponente'` (fx/maldicao.ts).
+- Consertos que os casos acharam: custo de sacrificar respeita "não pode ser sacrificada" (pilha/custos.ts); `quemOk` aceita est com filtro ctrl 'voce' para `alvoJogador` (fx/temporario.ts, cascata do Bigger on the Inside); `ganharControle` aceita quem 'doEvento' (manutenção do Alexios). `src/mesa/cobertura.json` volta a `{}` (o motor joga as 4189 cartas inteiras).
+- Cemetery Prowler (aviso do EXARCH, lote 34): o `mover` dos gatilhos entra/ataca ganha `dono: "qualquer"` ("a graveyard"); o Giant do oponente agora é exilado.
+- Fica em falta só o Rulebreaker da Unluckiest Planeswalker (regra de montagem do deck: é da análise, não do motor).
+- Trava de tamanho: a parte 3 tinha passado o teto em 6 arquivos; enxugado.
+
+## Unluckiest (maldições), parte 3 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3` sobre origin/prova-cartas)
+- Placar: no banco 78/78 · motor joga 67/78 · testada 67/78 (todas as maldições do deck; 59 casos em `src/motor/testes/prova/unluckiest.test.ts`).
+- Overwhelming Splendor: `naoPodeAtivar` com `excetoManaLealdade` e afeta `{ctrl: 'encantado', zona: 'qualquer'}`; `M.ativBloqueada(e, o, a?)` recebe a habilidade (sem ela = de mana, liberada) e o `podeAtivar` confere fora do campo também (reciclar). Serve para a Pithing Needle quando houver o nome escolhido no filtro de fonte.
+- Maddening Hex: `dano` com `qtd {dado: 6}` (já existia, CR 706) e `anexar` com `anexarJog: 'oponenteAleatorio'` (a Aura de jogador passa a outro oponente do dono, sorteado com `M.aleat`; sem outro, fica).
+- Curse of Silence: `escolher` com `o: 'nome'` ao entrar (opções = nomes das não-terreno dos oponentes; o agente básico nomeia o comandante deles), filtro `nome: 'escolhido'` (`nomeDoFiltro` em estado/tipos-comum.ts), `aumentaCusto` com `ctrl: 'encantado'` (pilha/aumento.ts).
+- Curse of Echoes: jogador `naoEncantado` ("each other player"; `repetirCada`) e `copiarMagica` com `quem: 'cadaAtual'` (quem copia e controla a cópia).
+- Faltavam no deck (fora as maldições) as 11 feitas na seção acima.
+
 ## Unluckiest (maldições), parte 2 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-2` sobre a junta-304 + maldicoes-prova + motor-faltas-108)
 - Placar: no banco 78/78 · motor joga 63/78 · testada 64/78 (53 casos em `src/motor/testes/prova/unluckiest.test.ts`).
 - Curse of Hospitality: filtro `atacando: 'encantado'` (atropelar para quem ataca o encantado), gatilho `dano` com `aJogador: 'encantado'`, `jogar` com `quem: 'controlador'` (a permissão vai para quem controla o objeto do evento, não para o dono da maldição).

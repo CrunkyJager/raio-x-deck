@@ -65,10 +65,14 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
           ops = M.modosDe(d).map((v: string) => ({ a: 'modo', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'carta') ops = opcoesDeNome(e, ctrl);   // "choose a card name" (Pithing Needle)
-        else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
+        else if (fz.o === 'nome') {             // "choose a card name": os nomes das não-terreno dos oponentes (Curse of Silence)
+          const nomes = Object.values<any>(e.objs).filter(x => x.dono !== ctrl && !x.hab && x.zona !== 'fora' && !M.temTipo(e, x, 'Land')).map(x => x.n);
+          ops = [...new Set(nomes)].sort().map(v => ({ a: 'nome', v }));
+          if (!ops.length) continue;
+        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
-        const chave = ({ carta: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta' } as Record<string, string>)[fz.o] || 'tipo';
+        const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta' } as Record<string, string>)[fz.o] || 'tipo';
         escolha = { [chave]: r.v };
         break;
       }
