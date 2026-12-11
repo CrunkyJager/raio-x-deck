@@ -442,9 +442,12 @@
       },
       {
        "const": "doEvento"
+      },
+      {
+       "const": "sacrificada"
       }
      ],
-     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity)"
+     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito (\"another permanent card\", Rise of the Witch-king)"
     },
     "tipo": {
      "type": "array",
