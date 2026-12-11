@@ -498,6 +498,31 @@
    "carta": "Holdout Settlement",
    "situacao": "você vira o Settlement e uma criatura desvirada sua",
    "espera": "gera 1 mana de qualquer cor; virando só o terreno gera {C}"
+  },
+  {
+   "carta": "HULK SMASH!",
+   "situacao": "você conjura sem teamwork, escolhendo o modo de dano: sua 5/5 mira uma 4/4 do oponente",
+   "espera": "a 4/4 leva 5 de dano e morre; sua 5/5 não leva dano"
+  },
+  {
+   "carta": "HYDRA Assault Robot",
+   "situacao": "com o Robot no campo, entra um Tesouro seu",
+   "espera": "o Robot causa 1 de dano ao oponente escolhido"
+  },
+  {
+   "carta": "Karn, Argent Defender",
+   "situacao": "com Karn no campo, você conjura Elvish Visionary",
+   "espera": "o Visionary entra mas não compra carta (a habilidade de entrar não dispara)"
+  },
+  {
+   "carta": "Liberated Dwarf",
+   "situacao": "você paga {R} e sacrifica o Dwarf mirando sua 2/2 verde",
+   "espera": "a 2/2 fica 3/2 com iniciativa até o fim do turno; não pode mirar criatura não verde"
+  },
+  {
+   "carta": "Lifecraft Engine",
+   "situacao": "entra escolhendo Elf; você controla 2 Elfos 1/1 e tripula o Engine com criaturas de poder 3",
+   "espera": "os Elfos ficam 2/2; o Engine vira criatura Elf 4/4, sem o +1/+1"
   }
  ]
 }
