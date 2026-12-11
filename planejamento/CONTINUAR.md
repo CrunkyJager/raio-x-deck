@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~12h20 — main = v0.295.0
+- **v0.295** T72 (Nekusar: gatilho do comandante dobrado = peça +2). Banco 48801743383: comuns −0,03. **Decidi sem você (revisar):** publiquei com o Voja −2,5 (limite 3; BONESINGER mediu os pares da T72 dentro do erro).
+- Próximo: junta-297 (lote 106: Oath of Teferi, Ratadrabik, Dihada −3) bateria = base, banco 48811571303 rodando.
+
 ## 11/12 ~11h50 — main = v0.294.0
 - **v0.294** T71 contramágica pelo custo (BONESINGER), lutar = dano de verdade (WRAITHSEER), lote 105 (SPIRITSEER), provas Sisay/Magda (EXARCH). Banco 48795729947: comuns +0,10, pior Vivi −1,0, erros 0.
 - Deck novo do Felipe: The Unluckiest Planeswalker (maldições) em planejamento/decks/unluckiest-maldicoes.txt; 40 cartas na fila-auto (pedido felipe-1112-unluckiest).
