@@ -1,6 +1,6 @@
 // src/motor/testes/prova/banco30-lote16.test.ts — T69 lote 16: banco de 30 por frequência (proliferar, marcadores,
 // moer, Konrad, Casualties, terrenos). O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, respE, podeConjurar, conj, mais1, passarAte } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, respE, podeConjurar, conj, mais1, passarAte } from './ajuda';
 
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -110,7 +110,7 @@ prova('Bloodchief Ascension', 'passo final: oponente perdeu 2+ no turno → marc
   const e = cena({ campo: [[0, 'Bloodchief Ascension'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); bolt(e); aoFinal(e);
   igual((objN(e, 0, 'Bloodchief Ascension').marc || {}).quest || (objN(e, 0, 'Bloodchief Ascension').marc || {}).missao, 1);
 });
-reprovada('Bloodchief Ascension', 'com 3+ marcadores: carta vai ao cemitério do oponente → ele perde 2 e você ganha 2', 'com 3 marcadores de missão, Murder no Hill Giant do oponente: o "may" é perguntado e aceito, mas ninguém perde nem ganha vida (40/40)', () => {
+prova('Bloodchief Ascension', 'com 3+ marcadores: carta vai ao cemitério do oponente → ele perde 2 e você ganha 2', () => {
   const e = cena({ campo: [[0, 'Bloodchief Ascension', { obj: { marc: { quest: 3 } } }], ...terrenos(3, 0, 'Swamp'), [1, 'Hill Giant']], mao: [[0, 'Murder']] });
   joga(e, 'Murder', ou(alvoN(e, 'Hill Giant'), sim)); ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'Hill Giant no cemitério dele'); igual([e.jogs[1].vida, e.jogs[0].vida], [38, 42]);
 });
