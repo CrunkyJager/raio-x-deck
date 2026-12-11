@@ -363,7 +363,7 @@ export interface RxFiltro {
    */
   atacouNoTurno?: boolean;
   /**
-   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring)
+   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar)
    */
   nome?: string;
   /**
@@ -1237,7 +1237,7 @@ export interface RxFx {
    */
   super?: string[];
   /**
-   * com pagando {mana:{x:1}}: "you may pay {X}, where X is less than or equal to N" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams)
+   * com pagando {mana:{x:1}}: "you may pay {X}, where X is less than or equal to N" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N ("pay any amount of {E}": Galvanic Discharge; lido em {conta:{de:'escolhido'}})
    */
   xAte?: RxQtd;
   /**
@@ -2226,6 +2226,10 @@ export interface RxEst {
    * reduzCusto deHabil aoMirar: só as habilidades de equipar ("equip abilities you activate that target enchanted creature cost {3} less", Strong Back)
    */
   soEquipar?: true;
+  /**
+   * naoPodeAtivar: "unless they're mana abilities" — as habilidades de mana continuam ativando (Pithing Needle)
+   */
+  menosMana?: boolean;
 }
 
 /**

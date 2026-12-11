@@ -82,7 +82,7 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))
-    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
+    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || f.o === 'carta' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
     || M.entraCopiaOk(s)   // entrar como cópia, com as exceções (fx/copia.ts)
     || sacEntraOk(s),
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),

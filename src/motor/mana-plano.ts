@@ -33,7 +33,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
   const r: any[] = [];
   for (const id of e.campo) {
     const o = e.objs[id];
-    if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o)) continue;
+    if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !custoFiltro(a.custo) || temSo(a) || !M.atvSeOk(e, a, o) || !M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });

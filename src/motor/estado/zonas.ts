@@ -150,22 +150,23 @@ const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => 
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o) || M.lendaSemBase(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
-M.ativBloqueada = (e: Estado, o: Obj) => { if (M.tempNoObj(e, o, 'naoPodeAtivar')) return true;   // efeitoTemporario: "this turn" (Koma)
+M.ativBloqueada = (e: Estado, o: Obj, mana = false) => { if (M.tempNoObj(e, o, 'naoPodeAtivar')) return true;   // efeitoTemporario: "this turn" (Koma)
   if (M.memo) {                                                       // T50: as fontes de "não pode ativar" uma vez por lista de opções
     const L = M.memo.nPA || (M.memo.nPA = indice(e).est.filter(id => (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'naoPodeAtivar')));
     if (!L.length) return false;
-    return ativBloq0(e, o, L);
+    return ativBloq0(e, o, L, mana);
   }
-  return ativBloq0(e, o, indice(e).est);
+  return ativBloq0(e, o, indice(e).est, mana);
 };
-const ativBloq0 = (e: Estado, o: Obj, ids: number[]) => {
+const ativBloq0 = (e: Estado, o: Obj, ids: number[], mana: boolean) => {   // mana: habilidade de mana (menosMana não trava: Pithing Needle)
   for (const id of ids) {
     const F = e.objs[id];
     for (const s of M.dadoDe(e, F).est || []) {
-      if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object') continue;
+      if (s.modo !== 'naoPodeAtivar' || !s.afeta || typeof s.afeta !== 'object' || (mana && s.menosMana)) continue;
+      const af = s.afeta.nome === 'escolhido' ? { ...s.afeta, nome: (F.escolha || {}).nome } : s.afeta; if (!af.nome && s.afeta.nome) continue;
       const c = { voce: F.ctrl, este: F.id };
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, c); } catch (_) { ok = false; } if (!ok) continue; }
-      if (M.bate(e, o, { zona: 'campo', ...s.afeta }, c)) return true;
+      if (M.bate(e, o, { zona: 'campo', ...af }, c)) return true;
     }
   }
   return false;

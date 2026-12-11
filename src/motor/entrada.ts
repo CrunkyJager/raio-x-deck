@@ -3,6 +3,7 @@
 import { M, type Dado, type Estado, type Obj, type Perguntar } from './nucleo';
 import type { PalavraChave, Subst } from './nucleo';
 import { TIPOS_DE_CARTA, entraComMarcadores, escolherN, sacEntraOk, viradaPorOutras } from './efeitos';
+import { opcoesDeNome } from './nomear';
 
 M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face = undefined }: any = {}, ask: Perguntar) => {
   const o = e.objs[id], d = face === undefined ? M.dadoDe(e, o) : M.dadoFace(M.carta(o.n), face), ctx = { voce: ctrl, este: id };
@@ -63,10 +64,12 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         } else if (fz.o === 'modo') {             // "As this enters, choose X or Y" (Mirrodin Besieged, Sieges): os modos são os nomes que as habilidades leem
           ops = M.modosDe(d).map((v: string) => ({ a: 'modo', v }));
           if (!ops.length) continue;
-        } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
+        } else if (fz.o === 'carta') ops = opcoesDeNome(e, ctrl);   // "choose a card name" (Pithing Needle)
+        else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
-        escolha = fz.o === 'cor' ? { cor: r.v } : fz.o === 'modo' ? { modo: r.v } : fz.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v };
+        const chave = ({ carta: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta' } as Record<string, string>)[fz.o] || 'tipo';
+        escolha = { [chave]: r.v };
         break;
       }
     }
