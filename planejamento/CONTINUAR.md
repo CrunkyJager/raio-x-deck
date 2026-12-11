@@ -7,6 +7,11 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 10/12 ~22h45 — main = v0.285.0
+- **v0.284** T68 (Bello: carta que o comandante anima é peça; Anikthea). **v0.285** fontes de mana com custo/dor pagam de verdade (Signets, Talismãs, painlands; achado das provas do EXARCH, conserto do WRAITHSEER) + lotes 94–95 + T69 Rin/Bumbleflower. Testada em jogo 572/4032. Nova base da partida: 12,5/38,0/15,0/34,5, turno 9,8.
+- **Decidi sem você (revisar):** publiquei a v0.285 com o Bello caindo 3,5 (limite 3, erro ±3,3). A queda vem da regra de mana certa (o deck original ficou mais forte), não de peso errado. Bello e Bumbleflower voltaram ao BONESINGER.
+- Na fila para a 286: terra-piso3 (WARLOCK, passou), manaEsc da IA (Skirk no Krenko), conserto-provas d45b4099/42e20d74 (Puresteel, Akiri, Spire, Trailblazer's Boots), lotes 96–97 (Lion's Eye Diamond).
+
 ## 10/12 ~19h — main = v0.283.0
 - **v0.282** lotes 91–93 (motor joga 4032/4032), Oubliette/Chandra, primeiras provas.
 - **v0.283** Mesa com setas (pilha → alvo, atacante → defensor, bloqueador) e sons com mudo; pilha em português; masmorra sem travar. Provas lote 2–3 (EXARCH) e conserto Gilded Drake/Zedruu (WRAITHSEER): testada em jogo 139/4032. T70 fila de fundo.

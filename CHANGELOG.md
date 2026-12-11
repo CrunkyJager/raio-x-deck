@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.285.0 — 10/12/2026 · fontes de mana pagam de verdade, 572 cartas testadas em jogo
+- WRAITHSEER (consertos das provas): fontes de mana com custo ou com dor (Signets, Talismãs, painlands, Selvala, Elves of Deep Shadow) agora pagam, e as de dor tiram vida. Antes, com só elas no campo, a mágica nem aparecia para conjurar. Também: Path/Erode perguntam ao controlador; Aurelia, Rishkar, Rancor, Storm Herald, Cryptbreaker, Apprentice Necromancer e Fruit of the First Tree; P/R base de "equipada" (Withercrown); "dono: alvo" escolhe o jogador (Bojuka Bog, Tormod's Crypt, Karn Liberated e mais 9).
+- EXARCH (T69, lotes 4–10): decks da Voja, Wilhelt, Stangg, Krenko, Lathril, Edgar e Cloud, as cartas da Mesa e as mais frequentes do banco de 30 jogadas e conferidas pelo texto oficial. Testada em jogo 572/4032 (Mesa 334/354, exemplos 256/291, banco de 30 289/1538). Faltam 3 reprovadas (Puresteel Paladin, Akiri, Spire of Industry).
+- SPIRITSEER (lotes 94–95): Paradigm (702.192a: Germination Practicum, Decorum Dissertation, Restoration Seminar, Echocasting Symposium), Improvisation Capstone, Nicol Bolas God-Pharaoh, Wrenn and Realmbreaker.
+- BONESINGER (T69 análise): Smothering Tithe é peça quando o comandante faz o oponente comprar (Bumbleflower); limitar bloqueio pesa na mesa larga (Mirri no Rin).
+- Partida muda com a mana certa: Stangg 10,5 → 12,5, Krenko 36,5 → 38,0, Lathril 18,0 → 15,0, Edgar 35,0 → 34,5, turno 9,9 → 9,8; erros 0 (nova base).
+- Banco de 30 (run 48684007302 × v0.284 48667017713): +1,66 × +1,59; Nekusar −4,0 → −1,5, Xyris −3,5 → −0,5, Ur-Dragon −4 → −2, Rin −3,0 → −1,5. Bello −1,0 → −4,5 (±3,3) e Bumbleflower −4,0 → −6,5: com a mana certa o deck original deles fica mais forte (Bello 0,225 → 0,25 de vitória), e as trocas ainda cortam peças de mana. Decidi publicar (regra certa vale mais que o número antigo); os dois voltam ao BONESINGER.
+
 ## v0.284.0 — 10/12/2026 · Bello e Anikthea (T68)
 - BONESINGER (T68): carta que o comandante anima conta como peça e ameaça do plano (Bello: Chimil, Thran Dynamo), sem penalidade de custo. O encantamento que a Anikthea traz do cemitério é peça, e enche-cemitério vem pelo banco (Grisly Salvage, Satyr Wayfinder, Hedron Crab). Wildsear (cascata a encantamento) é motor do Enchantress. Banco de 30 ganhou SO (só alguns decks) e PARES (o efeito de cada troca).
 - Oubliette: a linha cabe no teto do tamanho.test.
