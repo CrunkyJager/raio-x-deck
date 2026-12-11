@@ -13025,6 +13025,14 @@ caso('303.4a', "lote 108: maldições do Unluckiest — Predation (+1/+1 em quem
   igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length - z0, 1, 'Restless Dead: Zumbi 2/2 seu');
   const t2 = e.por(2, 'Forest') as any; igual(roda(null), 0, 'terreno de outro: nada');
 });
+caso('406.1', "lote 109: Nicol Bolas, Dragon-God +1 — oponente só com carta na mão (nenhum permanente): exila a da mão (zona dentro do ou)", () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God']], mao: [[1, 'Forest']] }); e.pend = [];
+  const nb = objN(e, 0, 'Nicol Bolas, Dragon-God'), fxs = M.dadoDe(e, nb).atv[0].fx;
+  const cx: any = { voce: 0, este: nb.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual(e.jogs[1].zonas.exilio.map((id: number) => e.objs[id].n), ['Forest'], 'a Forest da mão vai ao exílio');
+  igual(e.jogs[1].zonas.mao.length, 0, 'mão vazia');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
