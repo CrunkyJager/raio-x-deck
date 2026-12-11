@@ -58,4 +58,17 @@ M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]
   if (M.evento && !o.hab) M.evento(e, { ev: 'copia', id, j });     // CR 707.10: copiar não é conjurar; só "cast or copy" (magecraft) dispara
   return e.objs[id];
 };
-
+// "reselect the targets at random for the spell and the copy. The new targets can't be you or a permanent you control"
+// (Chef's Kiss): cada alvo escolhido vira um sorteado entre os legais para a mágica (pode ser o mesmo), fora o jogador j e os
+// permanentes dele. Sem candidato, aquele alvo fica como estava.
+M.sortearAlvos = (e: Estado, o: Obj, j: number) => {
+  const d = M.unirD(M.dadoDe(e, o), o.pil.opc), al: Esc[][] = o.pil.alvos || [], cx = { voce: o.pil.ctrl, este: o.id, x: o.pil.x };
+  const cand: Esc[] = [...e.jogs.map((_, k) => ({ jog: k })).filter(c => c.jog !== j && !e.jogs[c.jog].saiu),
+    ...e.campo.map(id => e.objs[id]).filter(x => x.ctrl !== j).map(x => ({ o: x.id, ts: x.ts }))];
+  al.forEach((l, i) => (l || []).forEach((_, k) => {
+    const outro = (c: Esc) => !l.some((y, n) => n !== k && y && y.o === c.o && y.jog === c.jog);   // o mesmo alvo duas vezes no grupo, não
+    const ok = (d.alvos || [])[i] ? cand.filter(c => outro(c) && M.alvoLegal(e, d.alvos[i], c, cx)) : [];
+    if (ok.length) l[k] = ok[Math.floor(M.aleat(e) * ok.length)];
+  }));
+  M.eventosAlvo(e, al, o.id); M.log(e, o.n, 'alvos sorteados:', M.descAlvos(e, al));
+};

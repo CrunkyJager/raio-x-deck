@@ -4,6 +4,7 @@
 //   'alvoJogador' (o jogador alvo: Bazaar Trader, Zedruu, Humble Defector).
 // trocaCom: "exchange control of A and B" (701.12b; ctx.resultado 1 se trocou, 0 se não: Gilded Drake sacrifica).
 // aleatorio: um jogador ao acaso para cada permanente (Scrambleverse).
+// Mágica na pilha ("gain control of target spell", Chef's Kiss): muda o controlador dela já (o.ctrl e o.pil.ctrl).
 // rodar: esquerda ou direita; cada jogador fica com os do próximo jogador nessa direção (Aminatou −6).
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, objsDe, jogsDe } from '../efeitos';
@@ -22,6 +23,8 @@ Object.assign(H, {
     ok: f => quemOk(f) && DURAS.includes(f.dura) && emOk(f) && trocaOk(f) && (f.aleatorio === undefined || (f.aleatorio === true && !f.quem))
       && (f.rodar === undefined || (f.rodar === true && !f.quem && !f.dura && !f.aleatorio && !f.trocaCom && !!f.em.todos)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
+      const mag = f.dura || f.quem ? [] : objsDe(e, f, ctx).filter(o => o.zona === 'pilha' && !o.hab && o.pil);
+      for (const o of mag) { o.ctrl = o.pil.ctrl = ctx.voce; M.log(e, e.jogs[ctx.voce].nome, 'passa a controlar', o.n); }   // mágica: Chef's Kiss
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca';

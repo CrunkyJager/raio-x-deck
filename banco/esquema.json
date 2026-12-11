@@ -1057,8 +1057,8 @@
      "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
     },
     "umAlvo": {
-     "const": true,
-     "description": "magicaOuHab: só mágica/habilidade com um alvo só (\"with a single target\": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só)"
+     "enum": [true, "permOuJog"],
+     "description": "magicaOuHab: só mágica/habilidade com um alvo só (\"with a single target\": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador (\"targets only a single permanent or player\": Chef's Kiss)"
     },
     "vmDiferentes": {
      "const": true,
@@ -1862,6 +1862,10 @@
     "novoAlvo": {
      "type": "boolean",
      "description": "copiarMagica: pode escolher novos alvos"
+    },
+    "sortear": {
+     "const": true,
+     "description": "copiarMagica: \"then reselect the targets at random for the spell and the copy. The new targets can't be you or a permanent you control\" (Chef's Kiss): cada alvo da mágica e da cópia é sorteado entre os legais, fora você e seus permanentes; sem nenhum, fica o que era"
     },
     "doEvento": {
      "const": true,

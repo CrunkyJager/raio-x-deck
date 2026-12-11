@@ -13175,6 +13175,27 @@ caso('714.2', "lote 115 — Vault 21: House Gambit III: revela até 5 cartas nã
   igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 2, 'os dois Ursos: 2 Tesouros (terreno e carta do oponente não contam)');
 });
 
+caso('707.10', "lote 116 — Chef's Kiss: só mágica que mira UM permanente ou jogador; ganha o controle dela, copia e sorteia os alvos das duas (nem você nem permanente seu)", () => {
+  const e = cena({ mao: [[1, 'Lightning Bolt'], [1, 'Opt'], [0, "Chef's Kiss"]], campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const [raio, opt] = e.jogs[1].zonas.mao.slice(), b = objN(e, 0, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant'), C = M.carta("Chef's Kiss");
+  for (const id of [raio, opt]) { M.mover(e, id, 'pilha'); e.pilha.push(id); }
+  e.objs[raio].pil = { alvos: [[{ o: b.id, ts: b.ts }]], ctrl: 1 }; e.objs[opt].pil = { alvos: [], ctrl: 1 };
+  const pode = () => [...new Set(M.alvosPossiveis(e, C.alvos[0], { voce: 0 }).map((x: AlvoEscolhido) => e.objs[x.o!].n))];
+  igual(pode(), ['Lightning Bolt'], 'o Opt não tem alvo');
+  e.objs[opt].pil.alvos = [[{ o: raio, ts: e.objs[raio].ts }]];
+  igual(pode(), ['Lightning Bolt'], 'o Opt mirando uma mágica não serve (não é permanente nem jogador)');
+  const kiss = e.jogs[0].zonas.mao[0]; M.mover(e, kiss, 'pilha'); e.pilha.push(kiss);
+  const ctx = { voce: 0, este: kiss, alvos: [[{ o: raio, ts: e.objs[raio].ts }]], ilegal: {}, lki: {} };
+  for (const fx of C.fx) M.executar(e, fx, ctx, () => 0);
+  const copia = e.pilha.map(id => e.objs[id]).find(o => o.copia && o.n === 'Lightning Bolt');
+  ok(!!copia, 'a cópia foi para a pilha');
+  igual([e.objs[raio].ctrl, e.objs[raio].pil.ctrl, copia!.pil.ctrl], [0, 0, 0], 'a mágica e a cópia são minhas');
+  for (const o of [e.objs[raio], copia!]) {
+    const a = o.pil.alvos[0][0];
+    ok(a.jog === 1 || a.o === h.id, `${o.copia ? 'cópia' : 'original'}: alvo sorteado é o oponente ou o Gigante dele: ${JSON.stringify(a)}`);
+  }
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
