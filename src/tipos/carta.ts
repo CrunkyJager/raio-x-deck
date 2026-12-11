@@ -219,9 +219,9 @@ export interface RxFiltro {
    */
   este?: boolean;
   /**
-   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity)
+   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king)
    */
-  outro?: boolean | 'doEvento';
+  outro?: boolean | 'doEvento' | 'sacrificada' | 'equipada';
   /**
    * algum destes tipos (Creature, Land, Permanent, Card, Spell, Token…)
    */
@@ -678,6 +678,10 @@ export interface RxCustoAtv {
    */
   descartarEste?: boolean;
   /**
+   * descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)
+   */
+  descartarMao?: true;
+  /**
    * vida paga; contagem vale no momento de pagar (Bolas's Citadel: vmDoEvento)
    */
   vida?: number | 'X' | RxQtd;
@@ -1085,6 +1089,10 @@ export interface RxFx {
   ateAchar?: {
     f: RxFiltro;
     qtd?: RxQtd;
+    /**
+     * conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)
+     */
+    somaVm?: true;
   };
   /**
    * moverMarcador: o objeto que recebe os marcadores (o `em` é de onde saem; Forgotten Ancient)
@@ -1192,6 +1200,15 @@ export interface RxFx {
    * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo ("for each card type, a card of that type": Atraxa, Grand Unifier)
    */
   umDeCada?: boolean;
+  /**
+   * cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver ("If it has mana value 3 or less, it enters with three additional +1/+1 counters": Turntimber Symbiosis)
+   */
+  entraMarc?: {
+    marcadores: {
+      [k: string]: number;
+    };
+    f?: RxFiltro;
+  };
   /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
@@ -1598,6 +1615,7 @@ export interface RxKw {
     | 'imortal'
     | 'desaparecer'
     | 'rebote'
+    | 'paradigma'
     | 'dobra'
     | 'eternizar'
     | 'agregar'
@@ -1920,6 +1938,10 @@ export interface RxGat {
    * ev compra: exceto a primeira carta que o jogador compra no passo de compra dele (Orcish Bowmasters, Bard)
    */
   naoPrimeira?: boolean;
+  /**
+   * ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar ("whenever you draw your second card each turn": Thopter Fabricator; de oponente: Faerie Mastermind)
+   */
+  nCompra?: number;
   /**
    * ev alvoDe: só quando o que mira é uma habilidade ATIVADA ("becomes the target of an activated ability", Professor Hojo)
    */

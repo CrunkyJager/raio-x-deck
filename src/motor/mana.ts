@@ -128,7 +128,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // ---- custo de ativação simples (o que a T14 sabe pagar): virar, mana, sacrificar este, vida, virar outros ----
 // virarOutros na mana (Baylen: "vire duas fichas desviradas"): sem pergunta (605.3, mana não usa a pilha); só conta quem
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
-const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer']);
+const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao']);   // descartarMao: fora do soVirar (LED)
 M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar)) && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
 const virMana = M.virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
@@ -147,6 +147,7 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.virar) { e.viraMana = o.id; M.virarObj(e, o); e.viraMana = null; }   // o evento vira vê que é para mana (Forbidden Orchard)
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
   if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
+  if (c.descartarMao) M.descartar(e, o.ctrl, [...e.jogs[o.ctrl].zonas.mao]);
   if (c.sacrificar) M.mover(e, c.sacrificar === 'este' ? o.id : M.candSacMana(e, o, c)[0].id, 'cemiterio', { sac: true });   // Food da Goose: mana-sac.ts
   if (c.moer) M.executar(e, { op: 'moer', quem: 'voce', qtd: c.moer }, { voce: o.ctrl, este: o.id });
 };

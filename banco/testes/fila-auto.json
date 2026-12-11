@@ -38,6 +38,261 @@
    "carta": "Satyr Wayfinder",
    "situacao": "entra com o topo do grimório sendo Floresta, Ilha, Grizzly Bears e Shock",
    "espera": "revela as 4; pode pôr 1 terreno na mão; as outras 3 vão para o cemitério"
+  },
+  {
+   "carta": "Sea of Clouds",
+   "situacao": "entra numa partida com 1 oponente só",
+   "espera": "entra virada; com 2 ou mais oponentes entraria desvirada; vira para gerar W ou U"
+  },
+  {
+   "carta": "Deserted Beach",
+   "situacao": "entra quando você controla só 1 outro terreno",
+   "espera": "entra virada; com 2 outros terrenos entraria desvirada"
+  },
+  {
+   "carta": "Haunted Ridge",
+   "situacao": "entra quando você controla 2 outros terrenos",
+   "espera": "entra desvirada e já pode gerar B ou R"
+  },
+  {
+   "carta": "Underground Sea",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar U ou B; conta como Ilha e Pântano"
+  },
+  {
+   "carta": "Temple of Epiphany",
+   "situacao": "entra com o topo do grimório sendo um terreno que você não quer",
+   "espera": "entra virada; vidência 1 pode pôr o terreno no fundo"
+  },
+  {
+   "carta": "Foreboding Ruins",
+   "situacao": "entra e você revela uma Montanha da mão",
+   "espera": "entra desvirada; sem revelar Pântano ou Montanha, entraria virada"
+  },
+  {
+   "carta": "Temple of Enlightenment",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vidência 1; depois vira para gerar W ou U"
+  },
+  {
+   "carta": "Temple of Triumph",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vidência 1; depois vira para gerar R ou W"
+  },
+  {
+   "carta": "Volcanic Island",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar U ou R; conta como Ilha e Montanha"
+  },
+  {
+   "carta": "Tundra",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar W ou U; conta como Planície e Ilha"
+  },
+  {
+   "carta": "Tropical Island",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou U; conta como Floresta e Ilha"
+  },
+  {
+   "carta": "Badlands",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou R; conta como Pântano e Montanha"
+  },
+  {
+   "carta": "Scrubland",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar W ou B; conta como Planície e Pântano"
+  },
+  {
+   "carta": "Bayou",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou G; conta como Pântano e Floresta"
+  },
+  {
+   "carta": "Plateau",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou W; conta como Montanha e Planície"
+  },
+  {
+   "carta": "Taiga",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou G; conta como Montanha e Floresta"
+  },
+  {
+   "carta": "Savannah",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou W; conta como Floresta e Planície"
+  },
+  {
+   "carta": "Twilight Mire",
+   "situacao": "está no campo desvirada e você tem B sobrando",
+   "espera": "vira para gerar C; ou paga {B/G} e vira para gerar BB, BG ou GG"
+  },
+  {
+   "carta": "Undercity Sewers",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vigiar 1; depois vira para gerar U ou B"
+  },
+  {
+   "carta": "Shadowblood Ridge",
+   "situacao": "está no campo desvirada e você paga {1}",
+   "espera": "vira e gera B e R juntos"
+  },
+  {
+   "carta": "Sam, Loyal Attendant",
+   "situacao": "no seu turno chega o início do combate; depois você ativa a ficha de Comida criada",
+   "espera": "cria 1 ficha de Comida; ativá-la custa {1} (em vez de {2}), virar e sacrificar, e você ganha 3 de vida"
+  },
+  {
+   "carta": "Temple of Malice",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vidência 1; vira para gerar B ou R"
+  },
+  {
+   "carta": "Azorius Chancery",
+   "situacao": "entra com você controlando uma Planície",
+   "espera": "entra virada; a Planície (ou ela mesma) volta para a mão; depois vira para gerar W e U juntos (2 manas)"
+  },
+  {
+   "carta": "Underground Mortuary",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Pântano e Floresta e vira para gerar B ou G"
+  },
+  {
+   "carta": "Blazemire Verge",
+   "situacao": "está no campo sem você controlar Pântano nem Montanha",
+   "espera": "só gera B; com um Pântano ou Montanha também pode gerar R"
+  },
+  {
+   "carta": "Tainted Peak",
+   "situacao": "está no campo sem você controlar Pântano",
+   "espera": "só gera C; com um Pântano pode gerar B ou R"
+  },
+  {
+   "carta": "Rakdos Carnarium",
+   "situacao": "entra com você controlando uma Montanha",
+   "espera": "entra virada; a Montanha (ou ela mesma) volta para a mão; depois vira para gerar B e R juntos (2 manas)"
+  },
+  {
+   "carta": "Graven Cairns",
+   "situacao": "você paga {B/R} e vira",
+   "espera": "gera 2 manas, cada uma B ou R (BB, BR ou RR); sem pagar, só vira para gerar C"
+  },
+  {
+   "carta": "Hedge Maze",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Floresta e Ilha e vira para gerar G ou U"
+  },
+  {
+   "carta": "Raucous Theater",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Pântano e Montanha e vira para gerar B ou R"
+  },
+  {
+   "carta": "Shadowy Backstreet",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Planície e Pântano e vira para gerar W ou B"
+  },
+  {
+   "carta": "Gloomlake Verge",
+   "situacao": "está no campo sem você controlar Ilha nem Pântano",
+   "espera": "só gera U; com uma Ilha ou Pântano também pode gerar B"
+  },
+  {
+   "carta": "Vernal Fen",
+   "situacao": "entra quando você controla só 1 terreno básico",
+   "espera": "entra virada; com 2 ou mais terrenos básicos entraria desvirada; é Pântano e Floresta e vira para gerar B ou G"
+  },
+  {
+   "carta": "Commercial District",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Montanha e Floresta e vira para gerar R ou G"
+  },
+  {
+   "carta": "Meticulous Archive",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Planície e Ilha e vira para gerar W ou U"
+  },
+  {
+   "carta": "Hushwood Verge",
+   "situacao": "está no campo sem você controlar Floresta nem Planície",
+   "espera": "só gera G; com uma Floresta ou Planície também pode gerar W"
+  },
+  {
+   "carta": "Canyon Slough",
+   "situacao": "está na mão e você paga {2} para ciclar",
+   "espera": "descarta e compra 1 carta; se jogada, entra virada e gera B ou R"
+  },
+  {
+   "carta": "Bleachbone Verge",
+   "situacao": "está no campo sem você controlar Planície nem Pântano",
+   "espera": "só gera B; com uma Planície ou Pântano também pode gerar W"
+  },
+  {
+   "carta": "Mystic Gate",
+   "situacao": "você paga {W/U} e vira",
+   "espera": "gera 2 manas, cada uma W ou U (WW, WU ou UU); sem pagar, só vira para gerar C"
+  },
+  {
+   "carta": "Sunbillow Verge",
+   "situacao": "está no campo sem você controlar Montanha nem Planície",
+   "espera": "só gera W; com uma Montanha ou Planície também pode gerar R"
+  },
+  {
+   "carta": "Elegant Parlor",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Montanha e Planície e vira para gerar R ou W"
+  },
+  {
+   "carta": "Ferrous Lake",
+   "situacao": "você paga {1} e vira",
+   "espera": "gera U e R juntos (2 manas); sem pagar {1} não gera nada"
+  },
+  {
+   "carta": "Irrigated Farmland",
+   "situacao": "está na mão e você paga {2} para ciclar",
+   "espera": "descarta e compra 1 carta; se jogada, entra virada; é Planície e Ilha e gera W ou U"
+  },
+  {
+   "carta": "Clearwater Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar U; jogada como Murkwater Pathway, vira para gerar B"
+  },
+  {
+   "carta": "Sunken Ruins",
+   "situacao": "você paga {U/B} e vira",
+   "espera": "gera 2 manas, cada uma U ou B (UU, UB ou BB); sem pagar, só vira para gerar C"
+  },
+  {
+   "carta": "Radiant Summit",
+   "situacao": "entra quando você controla só 1 terreno básico",
+   "espera": "entra virada; com 2 ou mais terrenos básicos entraria desvirada; é Montanha e Planície e vira para gerar R ou W"
+  },
+  {
+   "carta": "Blightstep Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar B; jogada como Searstep Pathway, vira para gerar R"
+  },
+  {
+   "carta": "Riverglide Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar U; jogada como Lavaglide Pathway, vira para gerar R"
+  },
+  {
+   "carta": "Needleverge Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar R; jogada como Pillarverge Pathway, vira para gerar W"
+  },
+  {
+   "carta": "Wastewood Verge",
+   "situacao": "está no campo sem você controlar Pântano nem Floresta",
+   "espera": "só gera G; com um Pântano ou Floresta também pode gerar B"
+  },
+  {
+   "carta": "Desolate Mire",
+   "situacao": "você paga {1} e vira",
+   "espera": "gera W e B juntos (2 manas); sem pagar {1} não gera nada"
   }
  ]
 }

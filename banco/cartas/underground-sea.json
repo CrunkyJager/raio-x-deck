@@ -1,0 +1,1 @@
+{"v":2,"n":"Underground Sea","id":"4b22be3a-8ce1-47d1-b82e-6c3ccfb0548b","oracleHash":"a1dab4aa","vm":0,"ci":"UB","cores":"","tipos":["Land"],"sub":["Island","Swamp"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["U","B"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

@@ -442,9 +442,15 @@
       },
       {
        "const": "doEvento"
+      },
+      {
+       "const": "sacrificada"
+      },
+      {
+       "const": "equipada"
       }
      ],
-     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity)"
+     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito (\"another permanent card\", Rise of the Witch-king); 'equipada' = exceto a criatura a que esta carta está presa (\"other commanders you control\" dado pela equipada, Dancer's Chakrams)"
     },
     "tipo": {
      "type": "array",
@@ -1242,6 +1248,10 @@
      "type": "boolean",
      "description": "descartar esta carta como custo (canalizar, Trumpeting Carnosaur): a habilidade é ativada da mão"
     },
+    "descartarMao": {
+     "const": true,
+     "description": "descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)"
+    },
     "vida": {
      "anyOf": [
       {
@@ -1946,6 +1956,10 @@
       },
       "qtd": {
        "$ref": "#/$defs/qtd"
+      },
+      "somaVm": {
+       "const": true,
+       "description": "conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)"
       }
      },
      "description": "cavar: revela do topo ATÉ achar qtd cartas que batem em f (Empty the Laboratory, Etali); o resto vai conforme `resto`"
@@ -2066,6 +2080,25 @@
     "umDeCada": {
      "type": "boolean",
      "description": "cavar: no máximo uma carta de cada subtipo do f.sub (\"an Angel card, a Demon card, and/or a Dragon card\": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo (\"for each card type, a card of that type\": Atraxa, Grand Unifier)"
+    },
+    "entraMarc": {
+     "type": "object",
+     "required": [
+      "marcadores"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "marcadores": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      },
+      "f": {
+       "$ref": "#/$defs/filtro"
+      }
+     },
+     "description": "cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver (\"If it has mana value 3 or less, it enters with three additional +1/+1 counters\": Turntimber Symbiosis)"
     },
     "nomesDiferentes": {
      "type": "boolean",
@@ -2659,6 +2692,7 @@
       "segundoDividido",
       "desaparecer",
       "rebote",
+      "paradigma",
       "dobra",
       "eternizar",
       "agregar",
@@ -3069,6 +3103,11 @@
     "naoPrimeira": {
      "type": "boolean",
      "description": "ev compra: exceto a primeira carta que o jogador compra no passo de compra dele (Orcish Bowmasters, Bard)"
+    },
+    "nCompra": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar (\"whenever you draw your second card each turn\": Thopter Fabricator; de oponente: Faerie Mastermind). Não use a condição conta compras: ela lê as suas compras e é refeita na resolução"
     },
     "porAtivada": {
      "type": "boolean",

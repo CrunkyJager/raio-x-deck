@@ -5,7 +5,7 @@
 // quadros da partida, decks) ficam em $state.raw: não viram proxy (o deck volta para o Worker pelo postMessage).
 import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
-import { norm, parseLista, modelo, monta } from './modelo';
+import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
@@ -26,26 +26,17 @@ type Pref = typeof PREF_PAD;
 const carregaPref = (): Pref => Object.fromEntries(Object.entries(PREF_PAD).map(([k, d]) => [k, store.get(k, d)])) as Pref;
 
 // ---------- dados: cartas no formato do motor ----------
-// Se existir dados/cards.json (base do Grimório, com força e resistência), usa ela; senão monta a linha a partir da base do Raio-X.
+// A linha de cada carta vem da base do Raio-X (o jogo usa o banco próprio; a linha só monta a reserva de quem está fora dele).
 // o banco vem em pedaços por cor (T49 passo 3): a Mesa usa decks de todas as cores, então baixa todos antes de montar
 let DB: any = null, F: Record<string, number> = {};
-let ROWS: Map<string, any[]> | null = null, DECKS: any[] = [];
-const dados = Promise.all([
-  fetch('dados/cards.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
-  fetch('dados/decks.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
-]).then(([c, d]) => {
-  if (Array.isArray(c)) { ROWS = new Map(); for (const r of c) { const k = norm(r[0]); if (!ROWS.has(k)) ROWS.set(k, r); const f = norm(r[0].split(' // ')[0]); if (!ROWS.has(f)) ROWS.set(f, r); } }
-  if (Array.isArray(d)) DECKS = d;
-});
 let CORES: Promise<void> | null = null;
-/** antes de montar decks: os dados acima e as cartas de todas as cores (só na primeira vez que a Mesa joga) */
-const pronto = () => Promise.all([dados, CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); }).catch(e => { CORES = null; throw e; })]); // falhou: a próxima partida baixa de novo
+/** antes de montar decks: as cartas de todas as cores (só na primeira vez que a Mesa joga) */
+const pronto = () => Promise.all([CORES ??= carregarCores('WUBRG').then(() => { DB = bancoRaiox(); F = Object.fromEntries(DB.fields.map((f: string, i: number) => [f, i])); }).catch(e => { CORES = null; throw e; })]); // falhou: a próxima partida baixa de novo
 function achar(nome: string): any[] | null {
-  if (ROWS) { const r = ROWS.get(norm(nome)); if (r) return r; }
   const k = pagina.raioX!.lookupName(nome); if (!k) return null;
-  if (ROWS) { const r = ROWS.get(norm(k)); if (r) return r; }
   const e = DB && DB.cards[k]; if (!e) return null; const p = String(e[F.p] || '').split(' // ')[0];
-  // a base do Raio-X não guarda a resistência: usa a força como aproximação
+  // a base do Raio-X não guarda a resistência: a força faz as vezes dela. Só pesa na reserva (criatura fora do banco
+  // próprio; o motor joga a carta do banco/cartas, com o P/R certo). Nos decks da Mesa (10/12) era só o Sam, Loyal Attendant.
   return [k, e[F.m], e[F.v], e[F.t], p, p, e[F.o], e[F.ci], e[F.usd], false];
 }
 const limpo = (D: any) => ({ M: D.M, base: D.base, cmd: D.cmd, cmd2: D.cmd2 || null, nome: D.nome || '', cand: D.cand, vazio: D.vazio, extras: D.extras || [] });
@@ -81,7 +72,6 @@ type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } 
 class Mesa {
   A = $state.raw<any>(null);
   ver = $state(0);                       // sobe quando algo de fora muda (trocas marcadas na aba Trocas)
-  rows = $state(false); nDecks = $state(0);
   P = $state<Pref>(carregaPref());
   // Mesa simulada
   busy = $state(false); prog = $state.raw({ f: 0, label: '' }); erro = $state('');
@@ -144,10 +134,8 @@ function meuDeck() {
 }
 type Op = { id: string; nome: string; lista: string; cmd: string | null; fonte: string; extra?: boolean; amigo?: boolean };
 export function listaOps(): Op[] {
-  void S.nDecks;
   const out: Op[] = [];
-  for (const d of DECKS) out.push({ id: 'g:' + (d.id || d.nome), nome: d.nome, lista: d.lista, cmd: d.cmd || null, fonte: d.fonte || 'EDHREC / Archidekt' });
-  for (const [n, l] of Object.entries(exemplos())) if (!DECKS.some(d => d.nome === n)) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'exemplo montado pelo Raio-X' });
+  for (const [n, l] of Object.entries(exemplos())) out.push({ id: 'ex:' + n, nome: n, lista: l, cmd: null, fonte: 'exemplo montado pelo Raio-X' });
   // T24: os 30 extras são montados pelo próprio Raio-X (id 'rx:'; os 'ed:' guardados de antes somem da escolha sozinhos)
   for (const [n, l] of Object.entries(oponentes())) if (!out.some(o => o.nome === n)) out.push({ id: 'rx:' + n, nome: n, lista: l, cmd: null, fonte: 'deck montado pelo Raio-X', extra: true });
   for (const a of S.P.amigos) out.push({ id: 'am:' + a.nome, nome: a.nome, lista: a.lista, cmd: null, fonte: 'deck de amigo', amigo: true });
@@ -628,7 +616,7 @@ document.addEventListener('raiox:deck', (e: any) => novoDeck(e.detail));
 if (pagina.raioX?.last) { S.A = pagina.raioX.last; contaFaltas(S.A); retomou = true; retomaPartida(); }
 // a aba Trocas mexe nas trocas marcadas e no 'raiox:vivoTrocas' direto: ao voltar para a Mesa ao vivo, relê
 window.addEventListener('hashchange', () => { if (location.hash !== '#aovivo') parar(); else if (S.A) { S.P.vivoTrocas = store.get('vivoTrocas', '0'); S.ver++; vivoJa(); } });
-dados.then(() => { S.rows = !!ROWS; S.nDecks = DECKS.length; if (location.hash === '#aovivo') vivoJa(); });
+Promise.resolve().then(() => { if (location.hash === '#aovivo') vivoJa(); });   // depois de montado o módulo (o S já existe)
 // clique na imagem da mesa: abre grande (mesmo visual de ampliar do resto do site)
 document.addEventListener('click', (e: any) => {
   const im = e.target.closest('.arena img[data-big], .c-card img'); if (!im) return;

@@ -1,0 +1,1 @@
+{"v":2,"n":"Badlands","id":"13ff3222-91cb-4796-a34e-899ed817694c","oracleHash":"451acc44","vm":0,"ci":"BR","cores":"","tipos":["Land"],"sub":["Swamp","Mountain"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B","R"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

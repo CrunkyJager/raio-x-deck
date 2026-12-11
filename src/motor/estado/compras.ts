@@ -107,7 +107,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
     // a 1ª compra na própria etapa de compra (Xyris: "except the first one they draw in each of their draw steps", 504.1)
     const etapa = e.turno.passo === 'compra' && e.turno.ativo === j;
     if (etapa) J.compEt = { t: e.turno.n, n: (J.compEt && J.compEt.t === e.turno.n ? J.compEt.n : 0) + 1 };
-    if (M.evento) M.evento(e, { ev: 'compra', j, ...(etapa && J.compEt.n === 1 ? { primeiraEtapa: true } : {}) });
+    if (M.evento) M.evento(e, { ev: 'compra', j, nT: J.compT.n, ...(etapa && J.compEt.n === 1 ? { primeiraEtapa: true } : {}) });
   }
   if (opc.revelar && feitas.length) M.log(e, J.nome, 'revela', feitas.map(id => e.objs[id].n).join(', '));   // comprar com revelar (Pact Weapon)
   return feitas;

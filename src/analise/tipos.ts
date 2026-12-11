@@ -7,7 +7,7 @@ export interface Carta { name: string; m: string; v: number; t: string; o: strin
 export interface Analise {
   [k: string]: any; cmds: Carta[]; ident: Set<string>; cards: Carta[]; uniq: Carta[]; unknown: string[]; total: number; issues: Problema[];
   refs: Ref[]; themes: TemaDeck[]; byRole: Dic<[string, number][]>; curve: number[]; legendCandidates: string[]; cmdThemes: Set<string>;
-  tribe: [string, number] | null; edh: Ideia | null; price: number; pricey: Carta[];
+  tribe: [string, number] | null; tribos?: string[]; edh: Ideia | null; price: number; pricey: Carta[];
   /** T28: a ideia escrita que a análise usou para o plano ('' = nenhuma) */
   ideia: string;
 }

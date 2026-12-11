@@ -1,0 +1,1 @@
+{"v":2,"n":"Volcanic Island","id":"c718911c-c955-4eb9-9e16-be4bd49a4e4e","oracleHash":"8fbe2354","vm":0,"ci":"UR","cores":"","tipos":["Land"],"sub":["Island","Mountain"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["U","R"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

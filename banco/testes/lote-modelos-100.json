@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-100",
+ "por": "adepto-populares",
+ "em": "2026-12-11",
+ "nota": "Rise of the Witch-king. Motor: filtro outro:'sacrificada' (exceto as cartas sacrificadas por este efeito, ctx.sac) e a contagem de:'sacrificadas' passa a valer em condição (se).",
+ "casos": [
+  {
+   "carta": "Rise of the Witch-king",
+   "situacao": "seu Grizzly Bears e o Llanowar Elves do oponente no campo; Sol Ring no seu cemitério",
+   "espera": "cada um sacrifica sua criatura; você pode devolver o Sol Ring ao campo; o Bears (o sacrificado) não aparece para escolher"
+  },
+  {
+   "carta": "Rise of the Witch-king",
+   "situacao": "você não tem criatura; o oponente tem Llanowar Elves; Sol Ring no seu cemitério",
+   "espera": "o oponente sacrifica o Elves; nada volta (você não sacrificou criatura)"
+  }
+ ]
+}

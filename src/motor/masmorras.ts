@@ -35,7 +35,7 @@ M.marcadorJogador = (e: Estado, j: number, tipo: string, q: number, tirar?: bool
 //   _perdeAMenosQue: "cada jogador perde N a menos que descarte / sacrifique" (Veils of Fear, Sandfall Cell);
 //   _comprarLembra: compra e lembra as compradas para o efeito seguinte (Mad Wizard's Lair).
 //   _sacUmDeCada: "sacrifica um artefato, uma criatura e um terreno" (Oubliette), escolhidos juntos e sacrificados juntos.
-// A Throne põe a criatura no campo já com os marcadores (614.1c: cavar com _entraMarc).
+// A Throne põe a criatura no campo já com os marcadores (614.1c: cavar com entraMarc).
 const tok = (pt: number[], cores: string, sub: string[], kw?: PalavraChave[]) => ({ pt, cores, tipos: ['Creature'], sub, ...(kw ? { kw } : {}) });
 const TESOURO = { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } };
 const ALVO_CRIATURA = [{ f: { tipo: ['Creature'], zona: 'campo' } }];
@@ -78,7 +78,7 @@ const MASMORRAS: Record<string, { undercity?: boolean; salas: { n: string; fx: a
     { n: 'Stash', fx: [TESOURO], vai: [7] },
     { n: 'Archives', fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }], vai: [8] },
     { n: 'Catacombs', fx: [{ op: 'ficha', quem: 'voce', qtd: 1, token: tok([4, 1], 'B', ['Skeleton'], [{ k: 'ameaca' }]) }], vai: [8] },
-    { n: 'Throne of the Dead Three', fx: [{ op: 'cavar', quem: 'voce', olha: 10, pega: 1, f: { tipo: ['Creature'] }, para: 'campo', revelar: true, resto: 'grimorio', _entraMarc: { '+1/+1': 3 } },
+    { n: 'Throne of the Dead Three', fx: [{ op: 'cavar', quem: 'voce', olha: 10, pega: 1, f: { tipo: ['Creature'] }, para: 'campo', revelar: true, resto: 'grimorio', entraMarc: { marcadores: { '+1/+1': 3 } } },
       { op: '_ateSeuTurno', em: 'anterior', kw: [{ k: 'antimagia' }] }, { op: 'embaralhar', quem: 'voce' }], vai: [] },
   ] },
 };

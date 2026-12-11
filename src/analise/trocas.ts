@@ -1,13 +1,14 @@
 // src/analise/trocas.ts — trocas: quem sai e quem entra (triangula, cutScore, montarTrocas) e sugestões por função. T61: saiu do analise.ts; T61 parte 2: montarTrocas em etapas.
 import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
-import { DB, C, THEMES, themesOf, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
+import { DB, C, THEMES, themesOf, tribosDe, ehDaTribo, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz, animaCmd } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
 import { contarFuncao } from './analisa';
+import { perfilBanco } from './banco';
 
 // sugestões: opções para estudar (nunca adiciona sozinho)
 export function suggestions(A: Analise, roleK: string, n = 8) {
@@ -68,7 +69,7 @@ function triangula(A: Analise, ctx: Dic) {
   // (30–48 cartas com peso cheio) fica sem multiplicador: lá a sinergia engolia remoção e limpa-mesa.
   const sinM = (c: Carta) => 1 + PESO_SIN * sinergia(A, c).s;
   const teto = (c: Carta, v: Dic<number>) => { const m = sinM(c); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.min(x, TETO_EF) * m])); };
-  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= 0.6 && !fechaJogo(c) && !motorReduz(A, c) ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
+  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= 0.6 && !fechaJogo(c) && !motorReduz(A, c) && !animaCmd(A, c) ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
   const conta = (c: Carta, q: number) => { const e = efDe(c); for (const k in e) if (listas[k]) for (let i = 0; i < q; i++) listas[k].push(e[k]); };
   const qtd = deckCounts(A);
   for (const c of A.uniq) conta(c, qtd[c.name] || 1);
@@ -260,6 +261,9 @@ export function montarTrocas(analise: Analise) {
   const terrenoPrimeiro = faltaMuitoTerreno(montagem);
   if (terrenoPrimeiro) trocasDeTerrenos(montagem);
   trocasDaTriangulacao(montagem);
+  // faltando 2 a 4 terrenos: o terreno toma a vaga das trocas mais fracas da triangulação, nunca de proteção nem do plano
+  // (Wilhelt: com o terreno antes da triangulação, saíam Counterspell → Overcharged Amalgam e Negate → Teferi's Response)
+  if (!terrenoPrimeiro) terrenoNaTrocaFraca(montagem);
   trocasDeCores(montagem);
   if (!terrenoPrimeiro) trocasDeTerrenos(montagem);
   return montagem.trocas;
@@ -518,6 +522,54 @@ function trocasDeCores(m: Montagem) {
 
 /** terrenos que faltam a partir dos quais as trocas de terreno passam à frente da triangulação */
 const FALTA_TERRENO_PRIMEIRO = 5;
+/** a partir de quantos terrenos faltando o terreno toma a vaga de troca fraca da triangulação */
+const FALTA_TERRENO_TROCA_FRACA = 2;
+/** trocas da triangulação que o terreno não toma: proteção e plano do deck */
+const OBJETIVOS_QUE_FICAM = new Set(['Proteção', 'Contramágica', 'Cartas do tema', 'Sinergia com o tema', 'Plano do comandante']);
+
+/** 1c) faltando terreno, a carta que entrou pela troca mais fraca da triangulação dá lugar a um terreno (a que sai continua saindo) */
+function terrenoNaTrocaFraca(m: Montagem) {
+  const analise = m.analise, faixa = m.faixaTerra;
+  // a falta conta os terrenos que a montagem já põe: a conta.lands não sobe quando um terreno entra pela triangulação ou
+  // pelo teste, nem pelo de duas faces (Hakbal: o terreno tomou a vaga do Urza's Incubator com terrenos que já entravam)
+  const falta = faixa ? faixa.lo - terrenosDaMontagem(m) : 0;
+  if (!faixa || falta < FALTA_TERRENO_TROCA_FRACA) return;
+  const quantas = Math.min(3, Math.ceil(falta));
+  const terras = rankAdds(analise, addPool(analise, (c: Carta) => isLand(c) && !/Basic/.test(c.t) && !TAPPED_RX(c) && (analise.ident.size < 2 ? true : coresDe(c).length >= 2), 40));
+  const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
+  // a carta que entra e é do tema do comandante fica, mesmo numa troca de Ramp (Go-Shintai: Trace of Abundance e Fable
+  // são encantamentos num deck de encantamentos; o terreno no lugar deles derrubou o deck de +4,0 para +2,0)
+  // tribo: a criatura do tipo do comandante e o redutor de custo do tipo também são tema (Hakbal: Sea Scryer e Urza's Incubator);
+  // e qualquer peso que o plano do deck dá à carta (valorPlano.peca > 0: Go-Shintai e Anikthea perdiam Trace of Abundance,
+  // Starfield Mystic e Hardlight Containment, porque o tema de encantamentos vem do plano pelo banco, não do texto do comandante)
+  const cmdTh = analise.cmdThemes, tribos = tribosDe(analise);
+  const doTema = (c: Carta) => [...themesOf(c, cmdTh)].some(t => cmdTh.has(t)) || ehDaTribo(c, tribos) || ehRedutorDaTribo(c, tribos) || valorPlano(analise, c).peca > 0;
+  for (let n = 0; n < quantas; n++) {
+    const fraca = m.trocas
+      .map((t, i) => ({ t, i, entra: C(t.inn) as Carta, sai: C(t.out) as Carta }))
+      .filter(x => x.t.ganho != null && x.entra && x.sai && !isLand(x.entra) && !isLand(x.sai) && !OBJETIVOS_QUE_FICAM.has(x.t.goal) && !doTema(x.entra)
+        && m.funcoesReais(x.entra).every(k => m.conta[k] - 1 >= m.faixaDe(k)!.lo))
+      .sort((a, b) => (a.t.ganho as number) - (b.t.ganho as number))[0];
+    if (!fraca) break;
+    const terra = terras.find(l => !m.entram.has(l.c.name) && m.cabe(l.c, fraca.sai)); if (!terra) break;
+    m.trocarEntrada(fraca.i, terra.c, { goal: 'Terrenos', whyIn: textoTerra(), ganho: undefined, alts: terras.filter(l => !m.entram.has(l.c.name) && l.c.name !== terra.c.name).slice(0, 5).map(l => l.c.name) });
+    m.descontarCarta(fraca.entra); m.conta.lands++;
+  }
+}
+/** terrenos do deck depois das trocas já aceitas: terreno que entra soma 1, o de duas faces (mágica // terreno) soma ½,
+ *  como na faixa (Hakbal: Deeproot Pilgrimage → Beyeen Veil // Beyeen Coast já entrava pela triangulação) */
+const pesoTerreno = (c: Carta | null | undefined) => (!c ? 0 : isLand(c) ? 1 : isMdfcLand(c) ? 0.5 : 0);
+function terrenosDaMontagem(m: Montagem) {
+  return m.faixaTerra!.have + m.trocas.reduce((n, t) => n + pesoTerreno(C(t.inn)) - pesoTerreno(C(t.out)), 0);
+}
+/** o banco diz que a carta barateia criaturas do tipo escolhido ou de uma das tribos do deck (Urza's Incubator, Herald's Horn) */
+function ehRedutorDaTribo(c: Carta, tribos: string[]) {
+  if (!tribos.length || est.semBanco) return false;
+  const perfil = perfilBanco(c.name), afeta = perfil && !perfil.falta && perfil.reduz ? perfil.reduz.afeta as any : null;
+  if (!afeta) return false;
+  const sub: string[] = Array.isArray(afeta.sub) ? afeta.sub : afeta.sub ? [afeta.sub] : [];
+  return sub.some(x => x === 'escolhido' || tribos.includes(x));
+}
 function faltaMuitoTerreno(m: Montagem) { const faixa = m.faixaTerra; return !!faixa && faixa.lo - m.conta.lands >= FALTA_TERRENO_PRIMEIRO; }
 
 /** 3b) terrenos de menos */

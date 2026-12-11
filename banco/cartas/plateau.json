@@ -1,0 +1,1 @@
+{"v":2,"n":"Plateau","id":"c7a15ca4-085f-4d92-8387-c3711c04c8fa","oracleHash":"cddd0d1f","vm":0,"ci":"WR","cores":"","tipos":["Land"],"sub":["Mountain","Plains"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R","W"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

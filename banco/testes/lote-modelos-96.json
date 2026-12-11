@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-96",
+ "por": "adepto-populares",
+ "em": "2026-12-10",
+ "nota": "Gatilho atrasado no próximo passo final que leva as lembradas do exílio ao cemitério (padrão Phelia), sem mudar o motor",
+ "casos": [
+  {
+   "carta": "Glimpse the Impossible",
+   "situacao": "topo do grimório: Forest, Lightning Bolt, Grizzly Bears; joga o Bolt no turno",
+   "espera": "exila as 3; pode jogar neste turno; no próximo passo final o Forest e o Bears (ainda exilados) vão ao cemitério e você cria 2 fichas Eldrazi Spawn 0/1 incolores com 'sacrifique: {C}'; o Bolt jogado não conta; carta que já estava no exílio antes fica"
+  },
+  {
+   "carta": "Mnemonic Betrayal",
+   "situacao": "cemitério do oponente: Counterspell, Grizzly Bears, Forest; você conjura o Bears (pagando com mana de qualquer tipo)",
+   "espera": "exila o cemitério do oponente (o seu não); no próximo passo final o Counterspell e o Forest voltam ao cemitério do DONO; o Bears conjurado fica onde está; Mnemonic Betrayal vai ao exílio"
+  }
+ ]
+}

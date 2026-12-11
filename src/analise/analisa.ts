@@ -1,9 +1,10 @@
 // src/analise/analisa.ts — analisar(): a lista colada vira a análise (funções, temas, curva, bracket, problemas).
 // T61 parte 2: a função de 133 linhas virou uma etapa por função, na mesma ordem (os campos da análise entram na mesma ordem de antes).
 import type { Carta, Analise, Dic, Ref, Problema } from './tipos';
-import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ } from './cartas';
+import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ, tribosDe, ehDaTribo } from './cartas';
 import { planoDe, TERR_EDH, terrenosFormula, valorPlano } from './efeitos';
 import { perfilBanco, cmdAnima } from './banco';
+import { comandanteBanco, filtros } from './planos-banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
 import { ajustarRampCompra } from './faixas';
@@ -100,6 +101,18 @@ function contarCores(analise: Analise) {
   analise.colorNeed = Object.fromEntries([...analise.ident].map(x => { const parte = pips[x] / totalPips; return [x, parte >= 0.3 ? 16 : parte >= 0.12 ? 12 : 8]; }));
 }
 
+/** T67: a maior tribo e as outras que o comandante pede pelo banco (filtro com subtipo em gatilho, estática ou contagem; Rin and
+ *  Seri: Dog e Cat), se o deck tiver ao menos 5 criaturas daquele tipo. Sem tribo principal, nenhuma. */
+function tribosPedidas(analise: Analise, contagem: Dic): string[] {
+  if (!analise.tribe) return [];
+  const lista = [analise.tribe[0]];
+  if (!est.semBanco) for (const k of analise.cmds) {
+    const b = comandanteBanco(k.name); if (!b) continue;
+    for (const f of filtros(b, true)) for (const s of (Array.isArray(f.sub) ? f.sub : [])) if (s !== 'escolhido' && (contagem[s] || 0) >= 5 && !lista.includes(s)) lista.push(s);
+  }
+  return lista;
+}
+
 /** temas do comandante e do deck, tribo e plano; deck de voltron troca parte da remoção por proteção */
 function lerTemasEPlano(analise: Analise) {
   const temasCmd = new Set<string>(); analise.cmds.forEach(c => themesOf(c).forEach(t => temasCmd.add(t)));
@@ -109,6 +122,7 @@ function lerTemasEPlano(analise: Analise) {
   const tribos: Dic = {}; analise.cards.filter(c => /Creature/.test(c.t)).forEach(c => subtypes(c).forEach(s => (tribos[s] = (tribos[s] || 0) + 1)));
   const maiorTribo = Object.entries(tribos).sort((a, b) => b[1] - a[1])[0];
   analise.tribe = maiorTribo && maiorTribo[1] >= 10 ? maiorTribo : null;
+  analise.tribos = tribosPedidas(analise, tribos);
   // @ts-ignore T43 (c): ordena por booleano (true - false), de propósito
   analise.themes = THEMES.map(t => ({ ...t, cards: porTema[t.k], cmd: temasCmd.has(t.k) })).filter(t => t.cards.length >= 6 || t.cmd).sort((a, b) => (b.cmd - a.cmd) || b.cards.length - a.cards.length);
   analise.plano = planoDe(analise);
@@ -130,8 +144,8 @@ function aplicarMetasDoMontar(analise: Analise) {
 
 /** o quanto o deck depende do comandante: o que apoia, o que joga sozinho, o que só é corpo, o que não tem função */
 function medirDependencia(analise: Analise) {
-  const temasCmd = analise.cmdThemes, tribo = analise.tribe ? analise.tribe[0] : null;
-  const apoiaCmd = (c: Carta) => [...themesOf(c, temasCmd)].some(t => temasCmd.has(t)) || (tribo && analise.cmds.some(k => subtypes(k).includes(tribo)) && (subtypes(c).includes(tribo) || (!est.semBanco && !!perfilBanco(c.name)?.triboQualquer))) || (!est.semBanco && analise.cmds.some(k => cmdAnima(k.name, c.name)));   // Bello anima artefato/encantamento 4+; T60: Coat of Arms também puxa para a tribo
+  const temasCmd = analise.cmdThemes, tribo = analise.tribe ? analise.tribe[0] : null, tribos = tribosDe(analise);
+  const apoiaCmd = (c: Carta) => [...themesOf(c, temasCmd)].some(t => temasCmd.has(t)) || (tribo && analise.cmds.some(k => subtypes(k).includes(tribo)) && (ehDaTribo(c, tribos) || (!est.semBanco && !!perfilBanco(c.name)?.triboQualquer))) || (!est.semBanco && analise.cmds.some(k => cmdAnima(k.name, c.name)));   // Bello anima artefato/encantamento 4+; T60: Coat of Arms também puxa para a tribo
   const alvoUnico = (c: Carta) => /Aura/.test(c.t) && /Enchant creature/.test(c.o) || /Equipment/.test(c.t);
   const naoTerrenos = analise.uniq.filter(c => !isLand(c));
   analise.cmdSupport = naoTerrenos.filter(apoiaCmd).map(c => c.name);
@@ -140,7 +154,7 @@ function medirDependencia(analise: Analise) {
   // T66: peça do plano pelo catálogo/banco (valorPlano.peca ≥ 1: Underworld Dreams, Fevered Visions no Nekusar) tem função
   const pecaDoPlano = (c: Carta) => valorPlano(analise, c).peca >= 1;
   analise.bodyOnly = naoTerrenos.filter(c => [...rolesOf(c)].every(k => k === 'body') && rolesOf(c).size && !themesOf(c, temasCmd).size && !pecaDoPlano(c)).map(c => c.name);
-  analise.noRole = naoTerrenos.filter(c => !rolesOf(c).size && !themesOf(c, temasCmd).size && !(tribo && subtypes(c).includes(tribo)) && !pecaDoPlano(c)).map(c => c.name);
+  analise.noRole = naoTerrenos.filter(c => !rolesOf(c).size && !themesOf(c, temasCmd).size && !ehDaTribo(c, tribos) && !pecaDoPlano(c)).map(c => c.name);
   delete analise._vp;   // o valorPlano lido aqui não pode ficar no cache antes do resto da análise
 }
 

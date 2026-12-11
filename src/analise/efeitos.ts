@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -183,6 +183,8 @@ export function terrenosFormula(cards: Carta[], cmds: Carta[]) {
 // ---------- EDHREC: a LÓGICA da sinergia, aplicada à ideia de quem monta (19/11/2026) ----------
 // No EDHREC, sinergia = % dos decks de um grupo que jogam a carta MENOS % dos decks das mesmas cores em geral.
 // Usamos as páginas de TEMA por cor (json.edhrec.com/pages/tags/<tema>/<cores>.json, CORS liberado): o grupo é
+/** T68: o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa), lido do banco */
+export const animaCmd = (A: Analise, c: Carta) => !est.semBanco && A.cmds.some(k => cmdAnima(k.name, c.name));
 /** T27: quanto a carta vale para o plano do deck. O que é de um plano só está no catálogo (pesa em planos.ts); aqui fica o
  *  que vale para qualquer plano: a carta que o comandante anima, o ramp que adianta o comandante, o tutor barato, o
  *  limpa-mesa de um lado só e a carta cara num deck que quer atacar cedo. */
@@ -192,8 +194,13 @@ export function valorPlano(A: Analise, c: Carta) {
   const e = efeitos(c), why: string[] = [], rl = rolesOf(c), o = semLembrete(c); let v = 0, peca = 0;
   const soma = (x: number, w?: string) => { v += x; if (w) why.push(w); };
   // o comandante transforma a carta em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano dele
-  const anima = !est.semBanco && A.cmds.some(k => cmdAnima(k.name, c.name));
-  if (anima) soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`);
+  const anima = animaCmd(A, c);
+  if (anima) { soma(2, `${P.nome} a transforma em criatura: além da função, ela ataca`); peca += 2; }   // T68: é peça do plano do comandante (Bello: Chimil saía por Enchantress's Presence)
+  else if (!est.semBanco && A.cmds.some(k => cmdCopiaDoCemiterio(k.name, c.name))) { soma(1, `${P.nome} a traz do cemitério como criatura`); peca += 1; }   // T68: Anikthea
+  // T69: o comandante faz o oponente comprar a cada mágica (Ms. Bumbleflower) e a carta paga você quando o oponente compra (Smothering Tithe): é peça
+  else if (!est.semBanco && marcasBanco(c.name)?.puneCompra && A.cmds.some((k: Carta) => marcasBanco(k.name)?.opCompra)) { soma(2, `${P.nome} faz o oponente comprar, e cada carta comprada paga você`); peca += 2; }
+  // T69: dá pressa ao comandante que vira para usar a habilidade (Lightning Greaves no Rin and Seri): ele age no turno em que entra
+  else if (!est.semBanco && A.cmds.some(k => cmdUsaPressa(k.name, c.name))) { soma(1, `dá pressa a ${P.nome}: ele vira para usar a habilidade no turno em que entra`); peca += 1; }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);
@@ -215,7 +222,7 @@ export function valorPlano(A: Analise, c: Carta) {
     pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => { if (pl.k !== 'tribo') peca += x * f; soma(x * f, w); } });
   }
   if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
-  if (P.ativo && !P.aceitaCaro && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
+  if (P.ativo && !P.aceitaCaro && !anima && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   // peca: só o que o pesa dos planos ligados deu (a peça do plano em si, sem ramp/tutor/marcas): é o que a troca guarda.
   // A tribo fica de fora: ser do tipo não faz da carta uma peça (na Giada todo Angel ficava guardado e a Avacyn de 8 não saía)
   return (cache[c.name] = { v, why, peca });
@@ -564,10 +571,13 @@ function efLimpaMesa(L: Leitura): [number, string] {
 }
 /** proteção: instantânea, barata, protege todas, fica na mesa */
 function efProtecao(L: Leitura): [number, string] {
-  const { o, t, cv, B, inst } = L;
+  const { o, t, cv, B, inst, c } = L;
   const w: any[] = []; let x = 0.9;
   if (inst) { x += 0.15; w.push('responde na hora'); }
-  x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
+  // T70: de graça quando o seu comandante está na mesa (Deflecting Swat, Fierce Guardianship): conta como custo 0
+  const gratisComCmd = !!B && ((bancoProprio()[c.name] as any)?.est || []).some((e: any) => e.modo === 'custoAlternativo' && e.gratis && !e.pagar && JSON.stringify(e.se || {}).includes('"comandante":true'));
+  if (gratisComCmd) { x += 0.2; w.push('de graça com o seu comandante na mesa'); }
+  else x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
   if (B ? B.protect.todas : /(creatures|permanents) you control (gain|have|get)|each creature you control/i.test(o)) { x += 0.25; w.push('protege todas as suas'); }
   if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
   return [Math.max(0.2, x), w.join('; ') || 'proteção de uma vez'];
