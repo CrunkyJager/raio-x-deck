@@ -225,7 +225,7 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
   }
   for (const s of M.dadoDe(e, b).est || [])                                               // "can't block non-Spirit creatures" (ficha do Hei Bai)
     if (s.modo === 'naoPodeBloquear' && s.afeta === 'este' && s.por && !s.se && M.filtroOk(s.por) && M.bate(e, at, s.por, { voce: b.ctrl, este: b.id })) return false;
-  if (M.tempNoObj(e, at, 'naoPodeSerBloqueada')) return false;                            // efeitoTemporario (Rogue's Passage)
+  if (M.tempNoObj(e, at, 'naoPodeSerBloqueada', b)) return false;                         // efeitoTemporario (Rogue's Passage; por: Skrelv)
   if (kw(e, at, 'voar') && !kw(e, b, 'voar') && !kw(e, b, 'alcance')) return false;      // 702.9b, 702.17b
   if ((M.ehPortador(e, at) && M.poder(e, b) > M.poder(e, at)) || M.sombraImpede(e, at, b)) return false;   // 701.54c Portador; 702.28b sombra
   if ((kw(e, at, 'intimidar') || kw(e, at, 'medo')) && !M.temTipo(e, b, 'Artifact')) {   // 702.13b: artefato ou divide cor; medo (702.36b): artefato ou preta

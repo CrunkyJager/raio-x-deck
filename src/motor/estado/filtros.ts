@@ -1,6 +1,6 @@
 // src/motor/estado/filtros.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type AlvoEscolhido, type Ref, type Atacante, type Combate, type PalavraChave,
-  type Quantidade, type Cond, type ZonaJog, type TiposCriat } from '../nucleo';
+  type Quantidade, type Cond, type ZonaJog, type TiposCriat, type Estatica, type EfTemp } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
@@ -288,3 +288,7 @@ M.condicao = (e, se, ctx) => {
   }
   return true;
 };
+// efeito temporário no objeto (estava em estado/zonas.ts). Com por ("can't be blocked by …", Skrelv): vale só contra quem bate no filtro
+M.porTempOk = (e: Estado, s: Estatica, t: EfTemp, quem?: Obj) => !s.por || (!!quem && M.bate(e, quem, s.por, { voce: t.ctrl }));
+M.tempNoObj = (e: Estado, o: Obj, modo: string, quem?: Obj) => !!e.efTemp?.length
+  && M.tempDe(e, modo).some(({ s, t }) => M.porTempOk(e, s, t, quem) && M.tempAfeta(e, o, s, t));

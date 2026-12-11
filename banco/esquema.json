@@ -2266,6 +2266,10 @@
      "const": "controlador",
      "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
     },
+    "rodar": {
+     "const": true,
+     "description": "ganharControle com em {todos}: escolha esquerda ou direita; cada jogador ganha o controle dos de 'em' controlados pelo próximo jogador nessa direção (Aminatou, the Fateshifter −6)"
+    },
     "trocaCom": {
      "oneOf": [
       {

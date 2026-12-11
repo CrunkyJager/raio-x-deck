@@ -12805,6 +12805,63 @@ caso('701.20', 'lote 106: Dihada −3 — a lenda vai para a mão, o resto ao ce
   for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
   igual([J.zonas.mao.length - m0, naZona(e, 0, 'cemiterio').length, e.campo.filter(id => e.objs[id].n === 'Treasure').length], [1, 3, 3]);
 });
+caso('509.1b', "lote 107: Skrelv — a criatura alvo não pode ser bloqueada por criaturas da cor escolhida neste turno (as outras bloqueiam)", () => {
+  const e = cena({ campo: [[0, 'Skrelv, Defector Mite'], [0, 'Grizzly Bears'], [1, 'Llanowar Elves'], [1, 'Hill Giant']] });
+  const [sk, gb, le, hg] = [objN(e, 0, 'Skrelv, Defector Mite'), objN(e, 0, 'Grizzly Bears'), objN(e, 1, 'Llanowar Elves'), objN(e, 1, 'Hill Giant')];
+  const fxs = M.dadoDe(e, sk).atv[0].fx; ok(M.fxSuportado(fxs, { topo: false }));
+  const cx: any = { voce: 0, este: sk.id, alvos: [[{ o: gb.id, ts: gb.ts }]], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.v === 'G') || ops[0]);
+  igual([M.bloqueiaEste(e, le, gb), M.bloqueiaEste(e, hg, gb), M.bloqueiaEste(e, le, sk)], [false, true, true], 'verde não bloqueia a alvo; vermelha sim; o Skrelv não muda');
+  ok(!M.tempNoObj(e, gb, 'naoPodeSerBloqueada'), 'não vira "não pode ser bloqueada" por ninguém');
+});
+caso('101.2', "lote 107: Lavinia — oponente não conjura não-criatura com valor de mana maior que as terras DELE; criatura e você, sim", () => {
+  const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade'], [1, 'Forest'], [1, 'Forest']], mao: [[1, 'Lightning Bolt'], [1, 'Divination'], [1, 'Hill Giant'], [0, 'Divination']] });
+  const mao = (j: number, n: string) => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao' && o.dono === j)! as any;
+  igual(['Lightning Bolt', 'Divination', 'Hill Giant'].map(n => M.naoConjura(e, 1, mao(1, n))), [false, true, false], '2 terras: Bolt (1) sim, Divination (3) não, Hill Giant (criatura) sim');
+  ok(!M.naoConjura(e, 0, mao(0, 'Divination')), 'você (dona da Lavinia) conjura');
+  e.por(1, 'Forest'); ok(!M.naoConjura(e, 1, mao(1, 'Divination')), 'com 3 terras: Divination sim');
+});
+caso('603.12', "lote 107: Agatha's Soul Cauldron — exilar carta de criatura do cemitério põe +1/+1 numa criatura sua; exilar não-criatura, não", () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears']] }); e.pend = [];
+  const ac = objN(e, 0, "Agatha's Soul Cauldron"), gb = objN(e, 0, 'Grizzly Bears');
+  const cem = (n: string) => e.por(1, n, { zona: 'cemiterio' }) as any;
+  const usa = (o: any) => { const cx: any = { voce: 0, este: ac.id, alvos: [[{ o: o.id, ts: o.ts }]], ilegal: {}, lki: { alvos: [] } }; for (const f of M.dadoDe(e, ac).atv[0].fx) M.executar(e, f, cx, null); M.avancar(e); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.o === gb.id) : -1); };
+  ok(M.fxSuportado(M.dadoDe(e, ac).atv[0].fx, { topo: false }));
+  usa(cem('Lightning Bolt')); igual(gb.marc['+1/+1'] || 0, 0, 'Bolt exilado: nada'); igual(e.pend.length + e.pilha.length, 0, 'Bolt: sem reflexo');
+  usa(cem('Hill Giant')); igual(gb.marc['+1/+1'] || 0, 1, 'Hill Giant exilado: +1/+1 no urso');
+});
+caso('406.1', "lote 107: Nicol Bolas, Dragon-God +1 — você compra 1 e cada oponente EXILA uma carta da mão ou um permanente dele (não descarta)", () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God'], [1, 'Grizzly Bears']], mao: [[1, 'Lightning Bolt']] }); e.pend = [];
+  const nb = objN(e, 0, 'Nicol Bolas, Dragon-God'), m0 = e.jogs[0].zonas.mao.length;
+  const fxs = M.dadoDe(e, nb).atv[0].fx; ok(M.fxSuportado(fxs, { topo: false }));
+  const cx: any = { voce: 0, este: nb.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => e.objs[o.id] && e.objs[o.id].n === 'Grizzly Bears') || ops[0]);
+  igual(e.jogs[0].zonas.mao.length - m0, 1, 'compra 1');
+  igual(e.jogs[1].zonas.exilio.map((id: number) => e.objs[id].n), ['Grizzly Bears'], 'o oponente escolheu exilar o urso');
+  igual(e.jogs[1].zonas.cemiterio.length, 0, 'nada no cemitério');
+});
+caso('701.12b', "lote 107: Oko, Thief of Crowns −5 — troca o controle: a sua vai para o DONO da criatura alvo (não para um oponente qualquer)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Oko, Thief of Crowns'], [0, 'Sol Ring'], [2, 'Grizzly Bears'], [1, 'Hill Giant']] }); e.pend = [];
+  const ok0 = objN(e, 0, 'Oko, Thief of Crowns'), sr = objN(e, 0, 'Sol Ring'), gb = objN(e, 2, 'Grizzly Bears');
+  const fxs = M.dadoDe(e, ok0).atv[2].fx; ok(M.fxSuportado(fxs, { topo: false }));
+  const cx: any = { voce: 0, este: ok0.id, alvos: [[{ o: sr.id, ts: sr.ts }], [{ o: gb.id, ts: gb.ts }]], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([sr.ctrl, gb.ctrl], [2, 0], 'Sol Ring com o jogador 2, urso com você');
+});
+caso('613.1b', "lote 107: Aminatou −6 — cada jogador fica com os não-terrenos do próximo jogador na direção escolhida; a Aminatou e os terrenos ficam", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Aminatou, the Fateshifter'], [0, 'Sol Ring'], [0, 'Forest'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); e.pend = [];
+  const am = objN(e, 0, 'Aminatou, the Fateshifter'), [sr, fo, gb, hg] = [objN(e, 0, 'Sol Ring'), objN(e, 0, 'Forest'), objN(e, 1, 'Grizzly Bears'), objN(e, 2, 'Hill Giant')];
+  const fxs = M.dadoDe(e, am).atv[2].fx; ok(M.fxSuportado(fxs, { topo: false }));
+  const cx: any = { voce: 0, este: am.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([am.ctrl, fo.ctrl, sr.ctrl, gb.ctrl, hg.ctrl], [0, 0, 2, 0, 1], 'próximo = +1: você pega o do 1, o 1 pega o do 2, o 2 pega o seu');
+});
+caso('104.3e', "lote 107: Nicol Bolas, Dragon-God −8 — perde só o oponente sem criatura nem planeswalker lendário", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Nicol Bolas, Dragon-God'], [1, 'Grizzly Bears'], [2, 'Krenko, Mob Boss']] }); e.pend = [];
+  const nb = objN(e, 0, 'Nicol Bolas, Dragon-God'), fxs = M.dadoDe(e, nb).atv[2].fx; ok(M.fxSuportado(fxs, { topo: false }));
+  for (const f of fxs) M.executar(e, f, { voce: 0, este: nb.id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([!!e.jogs[1].saiu, !!e.jogs[2].saiu, !!e.jogs[0].saiu], [true, false, false], 'o do urso perde; o do Krenko fica; você fica');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
