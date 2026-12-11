@@ -437,6 +437,20 @@ caso('603.2', 'Bloodchief Ascension: carta vai ao cemitério do oponente (3+ mar
   };
   igual(vidas(true), [38, 42], 'só o Gigante dispara (o Murder vai ao meu cemitério)'); igual(vidas(false), [40, 40]);
 });
+caso('701.21a', 'Victimize: "sacrifique uma criatura; se fizer" — o sacrifício obrigatório marca o "se fizer" e os dois alvos voltam virados', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears', { zona: 'cemiterio' }], [0, 'Hill Giant', { zona: 'cemiterio' }]], mao: [[0, 'Victimize']] });
+  M.avancar(e); conj(e, 'Victimize');
+  resolveCom(e, p => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && ['Grizzly Bears', 'Hill Giant', 'Llanowar Elves'].includes(e.objs[i]?.n) && !(p.tipo === 'alvo' && e.objs[i].zona !== 'cemiterio'))));
+  const bg = noCampo(e).includes('Grizzly Bears') && noCampo(e).includes('Hill Giant');
+  ok(bg && e.campo.filter(id => ['Grizzly Bears', 'Hill Giant'].includes(e.objs[id].n)).every(id => e.objs[id].virada), 'os dois voltaram virados');
+  ok(naZona(e, 0, 'cemiterio').includes('Llanowar Elves'), 'Elves sacrificado');
+});
+caso('702.34a', 'Dread Return: flashback "sacrifique três criaturas" (sem mana) é oferecido com 3 criaturas, não com 2; vai ao exílio', () => {
+  const tem = (n: number) => { const e = cena({ campo: ([[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Ornithopter']] as any[]).slice(0, n).concat([[0, 'Dread Return', { zona: 'cemiterio' }], [0, 'Hill Giant', { zona: 'cemiterio' }]]) }); M.avancar(e); return e; };
+  ok(!M.opcoesPrioridade(tem(2), 0).some((o: any) => o.a === 'conjurar'), '2 criaturas: não');
+  const e = tem(3); conj(e, 'Dread Return'); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  igual([noCampo(e), naZona(e, 0, 'exilio')], [['Hill Giant'], ['Dread Return']], 'as três sacrificadas, o Gigante voltou, Dread Return exilada');
+});
 caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Gilded Drake');

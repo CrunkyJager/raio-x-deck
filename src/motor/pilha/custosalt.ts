@@ -31,7 +31,9 @@ M.somaReveladas = (e: Estado, ctx: any, o: string) => (ctx.rev || []).reduce((t:
 // spell from your graveyard by sacrificing a land in addition to paying its other costs", Exploration Broodship, 601.2b)
 M.custoAdDe = (e: Estado, j: number, o: Obj, d: any) => {
   const p = o.zona !== 'mao' && !M.permJogar(e, j, o) && !porFlash(e, j, o) ? permDe(e, j, o) : null;
-  const extra = p && p.s.custoAd;
+  const fb = porFlash(e, j, o) ? (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'flashback') : null;
+  const { vida: _v, ...fp } = (fb && fb.pagar) || {};   // "Flashback—Sacrifice three creatures" (Dread Return): o resto do pagar é custo a mais
+  const extra = (p && p.s.custoAd) || (Object.keys(fp).length ? fp : null);
   if (!extra) return d.custoAd;
   return d.custoAd && !d.custoAd.ou ? { ...extra, ...d.custoAd } : d.custoAd || extra;
 };
