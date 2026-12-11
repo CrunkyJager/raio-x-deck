@@ -138,8 +138,8 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Trash for Treasure → Mishra, Claimed by Gix",
-    "Thoughtcast → Ayara, First of Locthwain",
-    "Jhoira, Weatherlight Captain → Solitary Cell",
+    "Chromatic Lantern → Moonsnare Prototype",
+    "Thoughtcast → Sulfur Falls",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
-    "Swiftfoot Boots → Sword of Fire and Ice",
-    "Aetherize → Exotic Orchard",
+    "Swiftfoot Boots → Exotic Orchard",
+    "Aetherize → Moonsnare Prototype",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
-    "Fevered Visions → Vivi Ornitier",
-    "Counterspell → Sunset Strikemaster",
+    "Ghyrson Starn, Kelermorph → Moonsnare Prototype",
+    "Fevered Visions → Chandra, Torch of Defiance",
+    "Propaganda → Vivi Ornitier",
   ],
 }
 `;
