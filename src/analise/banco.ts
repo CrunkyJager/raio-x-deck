@@ -542,7 +542,7 @@ export function cmdBusca(cmd: string, carta: string): boolean {
     && !LAND(fx.f) && ((fx.f.super || []).length || (fx.f.sub || []).length || (fx.f.tipo || []).some((t: string) => t !== 'Card')) && bate(c, fx.f)));
 }
 /** T76: o comandante conta as suas permanentes de um tipo escolhido (The Unluckiest Planeswalker: "draw two cards for each Aura you
- *  control"): cada uma que bate é peça do plano. Só filtro que escolhe (subtipo, super ou artefato/encantamento); criatura e terreno não. */
+ *  control"): cada uma que bate é peça do plano. Só filtro que escolhe (subtipo ou super); tipo largo, criatura e terreno não. */
 export function cmdConta(cmd: string, carta: string): boolean {
   const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
   if (!k || !c || k === c || c.tipos.includes('Land')) return false;
@@ -552,7 +552,7 @@ export function cmdConta(cmd: string, carta: string): boolean {
     for (const v of Object.values(x)) anda(v); };
   anda([(k as any).atv, (k as any).gat, (k as any).est]);
   return filtros.some(f => f && typeof f === 'object' && f.ctrl === 'voce' && (!f.zona || f.zona === 'campo')
-    && ((f.sub || []).length || (f.super || []).length || (f.tipo || []).some((t: string) => t === 'Artifact' || t === 'Enchantment'))
+    && ((f.sub || []).length || (f.super || []).length)   // "cada artefato" (Urza) já é o plano de artefatos: não vira peça de novo
     && !(f.tipo || []).some((t: string) => t === 'Creature' || t === 'Land') && bate(c, f));
 }
 /** T75: a habilidade ativada que se repete mais cara do comandante, em manas (Sisay: WUBRG = 5). Mana que chega depois dele ainda paga isso. */

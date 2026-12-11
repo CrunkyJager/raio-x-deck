@@ -64,7 +64,8 @@ export const custoSacrifica = (b: ComandanteBanco) => custos(b.carta).filter(c =
 export const soEste = (g: Obj) => !!g.quem && typeof g.quem === 'object' && g.quem.este === true;
 /** T76: subtipo que só existe num tipo já diz o tipo (Aura/Curse → encantamento; Equipment/Treasure → artefato): The Unluckiest Planeswalker conta "Auras que você controla" */
 const SUB_ENCANT = new Set(['Aura', 'Curse', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Rune', 'Room', 'Case', 'Background', 'Shard']);
-const SUB_ARTEF = new Set(['Equipment', 'Vehicle', 'Treasure', 'Food', 'Clue', 'Blood', 'Fortification', 'Gold', 'Map', 'Powerstone', 'Incubator', 'Junk', 'Attraction', 'Contraption']);
+// subtipo de ficha (Food, Treasure, Clue…) fica de fora: o Sam faz Comida e não é plano de artefatos (Frodo)
+const SUB_ARTEF = new Set(['Equipment', 'Vehicle', 'Fortification', 'Attraction', 'Contraption']);
 export const tiposDoSub = (subs: unknown): string[] => Array.isArray(subs) && subs.length > 0 ? [...new Set(subs.map(x => SUB_ENCANT.has(x) ? 'Enchantment' : SUB_ARTEF.has(x) ? 'Artifact' : '').filter(Boolean))] : [];
 const tipos = (f: Obj | undefined): string[] => f && typeof f === 'object' ? [...(f.tipo || []), ...(f.tipoTodos || []), ...tiposDoSub(f.sub)] : [];
 export const ehTipo = (f: Obj | undefined, ...t: string[]) => tipos(f).some(x => t.includes(x));
