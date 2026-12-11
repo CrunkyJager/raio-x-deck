@@ -137,14 +137,16 @@ const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids,
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) => {
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
-  if (!para || para.hab || !custo.g || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
+  const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
+  if (!para || para.hab || !G || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
   const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
   const ordem = [...arts.filter(o => !fontes.has(o.id)), ...arts.filter(o => fontes.has(o.id))].map(o => o.id);
   const semFonte = arts.filter(o => !fontes.has(o.id)).length;
-  for (let n = Math.min(custo.g, semFonte); n <= Math.min(custo.g, ordem.length); n++) {
-    const ids = ordem.slice(0, n), c = { ...custo, g: custo.g - n };
+  for (let n = Math.min(G, semFonte); n <= Math.min(G, ordem.length); n++) {
+    const ids = ordem.slice(0, n), g0 = custo.g || 0, c: Custo = { ...custo, g: Math.max(0, g0 - n) };
+    if (n > g0) c.redX = (custo.redX || 0) + n - g0;                // o que passa do {N} abate do X (redX, mana.ts)
     const pl = plano0(e, j, c, x, [...(excluir || []), ...ids], para);
     if (pl) return n ? { ...pl, improv: ids, custo: c } : pl;
   }

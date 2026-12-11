@@ -2276,6 +2276,7 @@ caso('205.3m', 'Maskwood Nexus: o metamorfo dado vale como tipo para o filtro de
   const s = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Goblin King']] }); s.pend = [];
   const urso = (x: any) => x.campo.map((id: number) => x.objs[id]).find((o: Obj) => o.n === 'Grizzly Bears');
   igual([[M.poder(e, urso(e)), M.resistencia(e, urso(e))], [M.poder(s, urso(s)), M.resistencia(s, urso(s))]], [[3, 3], [2, 2]]);
+});
 caso('608.2c', 'Sword of the Meek: a habilidade que devolve a própria carta ao campo segue achando-a ("then attach it"); um 2º gatilho da mesma Sword, já fora do cemitério, não a passa para a outra criatura', () => {
   const e = cena({ campo: [[0, 'Llanowar Elves'], [0, 'Llanowar Elves']] }); e.pend = [];
   const sw = e.por(0, 'Sword of the Meek', { zona: 'cemiterio' }), ts0 = sw.ts, [a, b] = e.campo.map(id => e.objs[id]);
@@ -3060,6 +3061,13 @@ caso('702.41', 'afinidade por artefatos (Mycosynth Golem): {1} a menos por artef
   igual(e.pend.filter(p => p.fonte === r.id).length, 1, 'uma vez pelo lote');
 });
 
+caso('702.126', 'improvisar paga o {X} (Whir of Invention, {X}{U}{U}{U}): 3 Island + 2 Ornithopter dão X=2, virando os dois', () => {
+  const e = cena({ campo: [...terras(3, 'Island'), [0, 'Ornithopter'], [0, 'Ornithopter']], mao: [[0, 'Whir of Invention']] });
+  const w = e.objs[e.jogs[0].zonas.mao[0]];
+  ok(M.podeConjurar(e, 0, w), 'cabe'); M.avancar(e); resp(e, op => op.a === 'conjurar' && op.id === w.id);
+  igual(e.perg && e.perg.ops.map((o: any) => o.v), [2, 1, 0], 'X até 2'); resp(e, op => op.v === 2);
+  igual(e.campo.map(id => e.objs[id]).filter(o => o.n === 'Ornithopter').map(o => o.virada), [true, true], 'os 2 Ornithopter pagaram o X');
+});
 caso('702.126', 'improvisar (Organic Extinction): artefatos virados pagam {1} genérico cada; primeiro os que não dão mana', () => {
   const arts = ['Darksteel Forge', 'Panharmonicon', 'Dolmen Gate', 'Swiftfoot Boots', 'Basilisk Collar', 'Ruby Medallion'].map((n): [number, string] => [0, n]);
   const e = cena({ campo: [...terras(2, 'Plains'), [0, 'Sol Ring'], [0, 'Mind Stone'], ...arts, [1, 'Grizzly Bears']], mao: [[0, 'Organic Extinction']] });
