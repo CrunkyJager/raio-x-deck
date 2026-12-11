@@ -12506,6 +12506,13 @@ caso('614.1c', "lote 101: Turntimber Symbiosis — a criatura de valor de mana a
   const b = roda('Grizzly Bears'), a = roda('Serra Angel');
   igual([b.zona, b.marc['+1/+1'], a.zona, a.marc['+1/+1'] || 0], ['campo', 3, 'campo', 0], 'Bears com 3, Angel (vm 5) sem');
 });
+caso('602.2', "lote 102: Manabarbs — 1 de dano a quem VIROU o terreno para mana (só o controlador ativa, 602.2: é o mesmo jogador)", () => {
+  const e = cena({ campo: [[0, 'Manabarbs'], [1, 'Forest'], [0, 'Mountain']] }); e.pend = [];
+  const fl = objN(e, 1, 'Forest'), mt = objN(e, 0, 'Mountain'), v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0); igual(e.pend.length, 2, 'dois gatilhos (não são de mana: vão à pilha)');
+  M.avancar(e); for (let i = 0; i < 8 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho');
+  igual([v0 - e.jogs[0].vida, v1 - e.jogs[1].vida], [1, 1], 'cada um toma 1 pelo próprio terreno');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

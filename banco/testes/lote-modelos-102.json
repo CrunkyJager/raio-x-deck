@@ -1,0 +1,13 @@
+{
+ "bloco": "lote-modelos-102",
+ "por": "adepto-populares",
+ "em": "2026-12-11",
+ "nota": "Manabarbs: \"Whenever a player taps a land for mana, Manabarbs deals 1 damage to that player\" — a falta anotada (dano ao controlador do terreno, não a quem virou) não existe: habilidade de mana só é ativada pelo controlador (602.2), então quem vira é o controlador. Tira a falta; sem mudar o motor.",
+ "casos": [
+  {
+   "carta": "Manabarbs",
+   "situacao": "Manabarbs seu; o oponente vira Forest para mana e você vira Mountain",
+   "espera": "dois gatilhos na pilha (não são habilidade de mana); cada jogador toma 1 de dano pelo próprio terreno"
+  }
+ ]
+}
