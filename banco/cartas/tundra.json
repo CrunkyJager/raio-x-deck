@@ -1,0 +1,1 @@
+{"v":2,"n":"Tundra","id":"02418479-9455-417f-a6a1-004356faff37","oracleHash":"ebee7e0e","vm":0,"ci":"WU","cores":"","tipos":["Land"],"sub":["Plains","Island"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W","U"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

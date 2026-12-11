@@ -1,0 +1,1 @@
+{"v":2,"n":"Shadowblood Ridge","id":"15687ee3-3cdb-4a8f-a726-46b73bceb792","oracleHash":"7abecf96","vm":0,"ci":"BR","cores":"","tipos":["Land"],"atv":[{"custo":{"mana":{"g":1},"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B"],"qtd":1},{"op":"mana","prod":["R"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

@@ -38,6 +38,106 @@
    "carta": "Satyr Wayfinder",
    "situacao": "entra com o topo do grimório sendo Floresta, Ilha, Grizzly Bears e Shock",
    "espera": "revela as 4; pode pôr 1 terreno na mão; as outras 3 vão para o cemitério"
+  },
+  {
+   "carta": "Sea of Clouds",
+   "situacao": "entra numa partida com 1 oponente só",
+   "espera": "entra virada; com 2 ou mais oponentes entraria desvirada; vira para gerar W ou U"
+  },
+  {
+   "carta": "Deserted Beach",
+   "situacao": "entra quando você controla só 1 outro terreno",
+   "espera": "entra virada; com 2 outros terrenos entraria desvirada"
+  },
+  {
+   "carta": "Haunted Ridge",
+   "situacao": "entra quando você controla 2 outros terrenos",
+   "espera": "entra desvirada e já pode gerar B ou R"
+  },
+  {
+   "carta": "Underground Sea",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar U ou B; conta como Ilha e Pântano"
+  },
+  {
+   "carta": "Temple of Epiphany",
+   "situacao": "entra com o topo do grimório sendo um terreno que você não quer",
+   "espera": "entra virada; vidência 1 pode pôr o terreno no fundo"
+  },
+  {
+   "carta": "Foreboding Ruins",
+   "situacao": "entra e você revela uma Montanha da mão",
+   "espera": "entra desvirada; sem revelar Pântano ou Montanha, entraria virada"
+  },
+  {
+   "carta": "Temple of Enlightenment",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vidência 1; depois vira para gerar W ou U"
+  },
+  {
+   "carta": "Temple of Triumph",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vidência 1; depois vira para gerar R ou W"
+  },
+  {
+   "carta": "Volcanic Island",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar U ou R; conta como Ilha e Montanha"
+  },
+  {
+   "carta": "Tundra",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar W ou U; conta como Planície e Ilha"
+  },
+  {
+   "carta": "Tropical Island",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou U; conta como Floresta e Ilha"
+  },
+  {
+   "carta": "Badlands",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou R; conta como Pântano e Montanha"
+  },
+  {
+   "carta": "Scrubland",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar W ou B; conta como Planície e Pântano"
+  },
+  {
+   "carta": "Bayou",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar B ou G; conta como Pântano e Floresta"
+  },
+  {
+   "carta": "Plateau",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou W; conta como Montanha e Planície"
+  },
+  {
+   "carta": "Taiga",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar R ou G; conta como Montanha e Floresta"
+  },
+  {
+   "carta": "Savannah",
+   "situacao": "está no campo desvirada",
+   "espera": "vira para gerar G ou W; conta como Floresta e Planície"
+  },
+  {
+   "carta": "Twilight Mire",
+   "situacao": "está no campo desvirada e você tem B sobrando",
+   "espera": "vira para gerar C; ou paga {B/G} e vira para gerar BB, BG ou GG"
+  },
+  {
+   "carta": "Undercity Sewers",
+   "situacao": "entra com 5 cartas no grimório",
+   "espera": "entra virada; vigiar 1; depois vira para gerar U ou B"
+  },
+  {
+   "carta": "Shadowblood Ridge",
+   "situacao": "está no campo desvirada e você paga {1}",
+   "espera": "vira e gera B e R juntos"
   }
  ]
 }
