@@ -6742,6 +6742,27 @@ caso('120.10', "Magmatic Galleon: criaturas de oponentes levam dano excedente fo
   M.evento(n, { ev: 'dano', fonte: urso, combate: false, q: 2, jog: 1 }); igual(n.pend.length, 1, 'Niv: fora de combate compra');
 });
 
+caso('602.2b', "Breya, Etherium Shaper: habilidade ativada modal — escolhe o modo ao ativar (601.2b); só o alvo do modo escolhido é pedido; paga {2} e sacrifica dois artefatos", () => {
+  const breya = (modo: number, alvo: (o: any, e: any) => boolean) => {
+    const e = cena({ campo: [[0, 'Breya, Etherium Shaper'], [0, 'Ornithopter'], [0, 'Ornithopter'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [1, 'Hill Giant']] });
+    M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Breya, Etherium Shaper');
+    const tipos: string[] = [];
+    for (let g = 0; g < 40 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); g++) {
+      const p = e.perg; tipos.push(p.tipo);
+      const k = p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === modo)
+        : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => alvo(o, e)) : p.tipo === 'sacrificar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Ornithopter') : -1;
+      const { passo, n } = e.turno; M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), (x: Estado) => x.turno.passo !== passo || x.turno.n !== n);
+    }
+    igual(e.jogs[0].zonas.cemiterio.filter((id: number) => e.objs[id].n === 'Ornithopter').length, 2, 'os dois Tópteros sacrificados');
+    ok(e.campo.some((id: number) => e.objs[id].n === 'Breya, Etherium Shaper'), 'Breya fica');
+    return { e, tipos };
+  };
+  const a = breya(0, (o: any) => o.jog === 1); igual(a.e.jogs[1].vida, 37, 'modo 1: 3 de dano no oponente');
+  const b = breya(1, (o: any, e: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant');
+  ok(b.e.jogs[1].zonas.cemiterio.some((id: number) => b.e.objs[id].n === 'Hill Giant'), 'modo 2: −4/−4 mata o Gigante 3/3');
+  const c = breya(2, () => false); igual(c.e.jogs[0].vida, 45, 'modo 3: ganha 5'); ok(!c.tipos.includes('alvo'), 'sem modo com alvo, não pede alvo');
+});
+
 caso('602.2', "Runic Armasaur: um oponente ativa habilidade (não de mana) de criatura ou terreno → pode comprar; a minha não", () => {
   ok(M.carta('Runic Armasaur').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Runic Armasaur'], [1, 'Grizzly Bears'], [0, 'Grizzly Bears']] });
@@ -12644,6 +12665,13 @@ caso('614.1c', "lote 101: Turntimber Symbiosis — a criatura de valor de mana a
   };
   const b = roda('Grizzly Bears'), a = roda('Serra Angel');
   igual([b.zona, b.marc['+1/+1'], a.zona, a.marc['+1/+1'] || 0], ['campo', 3, 'campo', 0], 'Bears com 3, Angel (vm 5) sem');
+});
+caso('602.2', "lote 102: Manabarbs — 1 de dano a quem VIROU o terreno para mana (só o controlador ativa, 602.2: é o mesmo jogador)", () => {
+  const e = cena({ campo: [[0, 'Manabarbs'], [1, 'Forest'], [0, 'Mountain']] }); e.pend = [];
+  const fl = objN(e, 1, 'Forest'), mt = objN(e, 0, 'Mountain'), v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0); igual(e.pend.length, 2, 'dois gatilhos (não são de mana: vão à pilha)');
+  M.avancar(e); for (let i = 0; i < 8 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho');
+  igual([v0 - e.jogs[0].vida, v1 - e.jogs[1].vida], [1, 1], 'cada um toma 1 pelo próprio terreno');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
