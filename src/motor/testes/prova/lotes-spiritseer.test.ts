@@ -389,3 +389,27 @@ prova("Tarrian's Journal", '{T}, sacrifique outro artefato ou criatura: compra 1
   M.avancar(e); ativa(e, jornal, 0); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Grizzly Bears'));
   ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'sacrificou o urso'); igual(e.jogs[0].zonas.mao.length - m0, 1, 'comprou');
 });
+
+// ---------- lote 100: Rise of the Witch-king (cada jogador sacrifica; se você sacrificou, pode devolver OUTRO permanente) ----------
+const witch = (campo: any[], cemit: string[], escolhe = (_e: any, _p: any) => -1) => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Forest'], ...terrenos(2, 0, 'Wastes'), ...campo], mao: [[0, 'Rise of the Witch-king']] });
+  for (const n of cemit) e.por(0, n, { zona: 'cemiterio' });
+  const vistos: string[] = [];
+  M.avancar(e); conj(e, 'Rise of the Witch-king');
+  resolveTudo(e, (p: any) => { for (const o of p.ops) { const n = e.objs[o.o ?? o.id]?.n; if (n && e.objs[o.o ?? o.id].zona === 'cemiterio') vistos.push(n); } const k = escolhe(e, p); return k >= 0 ? k : sim(p); });
+  return { e, vistos };
+};
+const pegaN = (n: string) => (e: any, p: any) => p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === n && e.objs[o.o ?? o.id].zona === 'cemiterio');
+prova('Rise of the Witch-king', 'cada jogador sacrifica uma criatura; você sacrificou: pode devolver outro permanente do cemitério', () => {
+  const { e, vistos } = witch([[0, 'Grizzly Bears'], [1, 'Llanowar Elves']], ['Sol Ring'], pegaN('Sol Ring'));
+  ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears') && naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'os dois sacrificaram');
+  ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring voltou'); ok(!vistos.includes('Grizzly Bears'), 'o sacrificado não aparece para escolher');
+});
+prova('Rise of the Witch-king', 'criatura que já estava no cemitério pode voltar (só a sacrificada fica de fora)', () => {
+  const { e } = witch([[0, 'Grizzly Bears'], [1, 'Llanowar Elves']], ['Hill Giant'], pegaN('Hill Giant'));
+  ok(noCampo(e, 0).includes('Hill Giant') && !noCampo(e, 0).includes('Grizzly Bears'), 'Hill Giant voltou; Bears no cemitério');
+});
+prova('Rise of the Witch-king', 'você não sacrificou criatura: nada volta', () => {
+  const { e } = witch([[1, 'Llanowar Elves']], ['Sol Ring'], pegaN('Sol Ring'));
+  ok(naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'o oponente sacrificou'); ok(naZona(e, 0, 'cemiterio').includes('Sol Ring') && !noCampo(e, 0).includes('Sol Ring'), 'Sol Ring fica');
+});

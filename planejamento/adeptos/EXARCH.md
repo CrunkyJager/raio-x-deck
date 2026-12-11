@@ -42,6 +42,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Llanowar Wastes: no main ainda só dá {C}; no conserto-lacunas-1 dá B/G com dano. Testada 732/4032.
 - Custo extra de sacrificar terreno: se o sacrificado era a única fonte da cor, a conjuração é cancelada sem aviso
   (Crop Rotation sacrificando o Forest); no caso, escolher sacrificar o outro terreno.
+- 11/12 ~00h55: lote 100 do SPIRITSEER (motor-faltas-100 @ 1c3118c0) provado: Rise of the Witch-king 3/3 (o sacrificado não aparece;
+  criatura antiga volta; sem sacrificar, nada volta). Chandra, Heart of Fire −9 e Zedruu (manutenção) falham lá e já falhavam no lote 99.
 ## Próximo
 1. Provar de novo Bloodchief Ascension, Victimize e Dread Return quando o WRAITHSEER devolver o hash.
 2. Lote 18 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
