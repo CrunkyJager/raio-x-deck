@@ -505,6 +505,13 @@ export function cmdAnima(cmd: string, carta: string): boolean {
   return ((k as any).est || []).some((e: any) => { const f = e.afeta;
     return f && typeof f === 'object' && f.ctrl === 'voce' && !f.este && (e.tipo || []).includes('Creature') && !(f.tipo || []).includes('Creature') && bate(c, f); });
 }
+/** T69: o comandante é criatura com habilidade de virar (Rin and Seri: {R}{G}{W}, vire: dano por Dog) e a carta dá pressa a quem
+ *  ela equipa ou encanta (Lightning Greaves): ele usa a habilidade no turno em que entra, e de novo cada vez que volta. */
+export function cmdUsaPressa(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || !k.tipos.includes('Creature') || !((k as any).atv || []).some((a: any) => a.custo?.virar)) return false;
+  return ((c as any).est || []).some((e: any) => (e.afeta === 'equipada' || e.afeta === 'encantada') && (e.kw || []).some((w: any) => w.k === 'pressa'));
+}
 /** T68: o comandante tira a carta do seu cemitério e cria uma cópia dela que é criatura (Anikthea: encantamento sem Aura vira
  *  ficha 3/3): a carta é peça do plano dele, mais fraca que no Bello porque antes precisa ir para o cemitério. */
 export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
