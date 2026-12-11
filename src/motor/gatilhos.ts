@@ -88,7 +88,8 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'capitulo': return ev.ev === 'capitulo' && ev.id === F.id && ev.ts === F.ts && ev.de < g.n && ev.para >= g.n;   // CR 714.2b
     // masmorras.ts: entrar numa sala (309.4c), completar (309.7), tomar a iniciativa (727.2); jog: de quem (padrão: você)
     case 'sala': case 'completaMasmorra': case 'tomaIniciativa': case 'procura': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
-    case 'ativa': return ev.ev === 'ativa' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]) && (!g.comX || !!ev.comX) && (!g.deLealdade || !!ev.leal);   // 602.2 (não de mana); {X}
+    case 'ativa':   // 602.2 (não de mana); {X}; deLealdade: só de lealdade (Rowan's Talent)
+      return ev.ev === 'ativa' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]) && (!g.comX || !!ev.comX) && (!g.deLealdade || !!ev.leal);
     case 'portador': return ev.ev === 'portador' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
     case 'nivel': return ev.ev === 'nivel' && ev.id === F.id && ev.ts === F.ts && ev.n === g.n;   // CR 716.2b: "quando esta Classe vira nível N"
     case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || ((g.passo === 'proximaPrincipal' || g.passo === 'cadaPrincipal') && /^principal/.test(ev.passo))) && rj(g.deQuem || 'voce', ev.ativo);
