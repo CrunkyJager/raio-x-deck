@@ -371,3 +371,21 @@ prova('Starfall Invocation', 'sem o presente: destrói todas e nada volta', () =
   const { e, m1 } = starfall(false);
   igual(e.jogs[1].zonas.mao.length - m1, 0, 'não comprou'); ok(!noCampo(e).some((n: string) => ['Grizzly Bears', 'Llanowar Elves'].includes(n)), 'nenhuma criatura');
 });
+
+// ---------- lote 99: Tarrian's Journal — "{2}, {T}, descarte a mão: transforme" (custo descartarMao) ----------
+const jornal = "Tarrian's Journal";
+const viraJornal = (e: any) => { M.avancar(e); const k = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === jornal).length; ok(k > 0, 'pode ativar'); ativa(e, jornal, k - 1); resolveTudo(e); };
+const tumba = (e: any) => { const o = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.n === jornal); return o && M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Artifact'); };
+prova(jornal, '{2}, {T}, descarte a mão: transforma em The Tomb of Aclazotz (terreno)', () => {
+  const e = cena({ campo: [[0, jornal], ...terrenos(2, 0, 'Swamp')], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] });
+  viraJornal(e); igual(naZona(e, 0, 'mao'), [], 'mão descartada'); igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears']);
+  ok(tumba(e), 'virou terreno (Tomb of Aclazotz)');
+});
+prova(jornal, 'com a mão vazia também transforma', () => {
+  const e = cena({ campo: [[0, jornal], ...terrenos(2, 0, 'Swamp')] }); viraJornal(e); ok(tumba(e), 'virou terreno');
+});
+prova(jornal, '{T}, sacrifique outro artefato ou criatura: compra 1 (velocidade de feitiço)', () => {
+  const e = cena({ campo: [[0, jornal], [0, 'Grizzly Bears']] }); const m0 = e.jogs[0].zonas.mao.length;
+  M.avancar(e); ativa(e, jornal, 0); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Grizzly Bears'));
+  ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'sacrificou o urso'); igual(e.jogs[0].zonas.mao.length - m0, 1, 'comprou');
+});
