@@ -71,6 +71,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Remoção de equipamento soma o equipar (T74, 11/12/2026, BONESINGER, ramo `t74-espada`)
+- **Problema:** no Ur-Dragon saía Smothering Tithe para Sword of Fire and Ice entrar como remoção pontual (pares 48833239629: −2,0 ±1,2). A espada valia 1,18 de remoção, mais que uma remoção sem condição: o "só rende atacando" (`condDeck`) podia multiplicar por até 1,1 e o custo de equipar não contava.
+- **Conserto:** banco.ts: gatilho da criatura equipada guarda o custo de equipar em `removal.equipar`; efeitos.ts `efRemocao` soma esse custo ao da carta (`custa 3 + 2 para equipar`) e limita o `condDeck` a 1 (condição nunca melhora a remoção). Espada: remoção 1,18 → 0,54, proteção passa a ser a função principal (1,15). Snapshots de 10 decks atualizados.
+- **Prova:** pares do Ur-Dragon (48835862504) −2,0 → −1,0 (Tithe agora → Aurelia −0,5). Banco de 30 (48835856200) × t73: média +1,90 → +2,00, 29 decks, nenhum piora; Pantlaza +2,5 → +7,0, pior queda Xyris +3,0 → +1,5 (dentro do erro).
+- **Pendente:** Smothering Tithe ainda sai no Ur-Dragon (ramp 0,36: "mana só se algo acontecer"); Dragonlord's Servant → choque-terra −1,0.
+
 ## Landfall lê do banco o que põe terreno no campo (T73, 11/12/2026, BONESINGER, ramo `t73-omnath`)
 - **Problema:** no Omnath (landfall) saíam Ashaya, Scapeshift, Splendid Reclamation, Risen Reef e os karoos; pares da junta-294 (48786162669) Omnath −3,5.
 - **Conserto:** `terrenoNoCampo` (banco.ts) lê do banco a carta que põe terreno no campo (busca, volta do cemitério, Ashaya, terreno que devolve terreno); o `pesa` do landfall em planos.ts usa isso (regex só para carta sem dado). trocas.ts: `terraQueSai` não tira primeiro o terreno que serve ao landfall (karoo). Snapshot do Omnath atualizado.
