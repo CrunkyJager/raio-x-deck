@@ -162,6 +162,13 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   laço for (const n of [...]) do lote 27 como lista de cartas (contava Forest/Island/Plains): virou forEach.
   Pasta prova 1257 ok / 6 pulados / 0 falha. Testada 1089/4189, banco30 719/1538.
   Juntado origin/conserto-afinidade (WRAITHSEER @ 70ff529c): Banquet Guests virou prova. Pasta prova 1258 ok / 5 pulados / 0 falha.
+- 11/12 ~16h30: juntado origin/main f3ad4b03 (junta-299, rótulo v0.298.0) sem rebase; conflitos só em NOTAS.md e provas-falhas.md
+  (mantidas as duas versões). Sword of the Meek virou prova; sisay.test.ts segue com a Agatha (reflexo +1/+1) reprovada.
+  Lote 29 (banco30-lote29.test.ts, 21 verdes, nenhuma reprovada): Bag End Banquet, Field-Tested Frying Pan, Nuka-Cola Vending
+  Machine, Well of Lost Dreams, Hobbit Hole (sacrificar e ciclagem de Halfling), The Shire, Bilbo Birthday Celebrant (+1 de vida;
+  ativação só com 111), Elanor Gardner, Lobelia (2 modos), Meriadoc, Samwise, Savvy Hunter, The Gaffer, Sackville-Bagginses,
+  Treebeard, Brain Freeze (tempestade). DICAS: depois de mexer à mão no objeto (doente = false) a pergunta já feita fica velha:
+  andar até a principal2 (ate atacar, fecha, andaAte) para o motor perguntar de novo; e.perg = null + M.avancar pula para o combate.
+  Tesouro sai como opção 'mana', não 'ativar'. Pasta prova 1280 ok / 4 pulados / 0 falha. Testada 1107/4189, banco30 737/1538.
 ## Próximo
-1. Juntar a v0.299 do main quando sair e conferir a prova da Sisay/Agatha (pedido do FARSEER).
-2. Lote 29 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 30 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
