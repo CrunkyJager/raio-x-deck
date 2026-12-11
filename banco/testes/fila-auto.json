@@ -143,6 +143,56 @@
    "carta": "Sam, Loyal Attendant",
    "situacao": "no seu turno chega o início do combate; depois você ativa a ficha de Comida criada",
    "espera": "cria 1 ficha de Comida; ativá-la custa {1} (em vez de {2}), virar e sacrificar, e você ganha 3 de vida"
+  },
+  {
+   "carta": "Temple of Malice",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vidência 1; vira para gerar B ou R"
+  },
+  {
+   "carta": "Azorius Chancery",
+   "situacao": "entra com você controlando uma Planície",
+   "espera": "entra virada; a Planície (ou ela mesma) volta para a mão; depois vira para gerar W e U juntos (2 manas)"
+  },
+  {
+   "carta": "Underground Mortuary",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Pântano e Floresta e vira para gerar B ou G"
+  },
+  {
+   "carta": "Blazemire Verge",
+   "situacao": "está no campo sem você controlar Pântano nem Montanha",
+   "espera": "só gera B; com um Pântano ou Montanha também pode gerar R"
+  },
+  {
+   "carta": "Tainted Peak",
+   "situacao": "está no campo sem você controlar Pântano",
+   "espera": "só gera C; com um Pântano pode gerar B ou R"
+  },
+  {
+   "carta": "Rakdos Carnarium",
+   "situacao": "entra com você controlando uma Montanha",
+   "espera": "entra virada; a Montanha (ou ela mesma) volta para a mão; depois vira para gerar B e R juntos (2 manas)"
+  },
+  {
+   "carta": "Graven Cairns",
+   "situacao": "você paga {B/R} e vira",
+   "espera": "gera 2 manas, cada uma B ou R (BB, BR ou RR); sem pagar, só vira para gerar C"
+  },
+  {
+   "carta": "Hedge Maze",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Floresta e Ilha e vira para gerar G ou U"
+  },
+  {
+   "carta": "Raucous Theater",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Pântano e Montanha e vira para gerar B ou R"
+  },
+  {
+   "carta": "Shadowy Backstreet",
+   "situacao": "entra no campo",
+   "espera": "entra virada; vigiar 1; é Planície e Pântano e vira para gerar W ou B"
   }
  ]
 }
