@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.300.0 — 11/12/2026 · Espada como remoção (T74), Comida e afinidade
+- BONESINGER (T74): remoção que vem do gatilho da criatura equipada soma o custo de equipar, e a condição "só rende atacando" não deixa a remoção melhor que uma sem condição (Sword of Fire and Ice 1,18 → 0,54); Ur-Dragon pares −2,0 → −1,0.
+- WRAITHSEER: afinidade por subtipo (Banquet Guests conta as Comidas; 702.41).
+- EXARCH (T69 lote 29): Comida e Hobbits (Bag End Banquet, The Shire, Samwise, Treebeard…), Brain Freeze, Well of Lost Dreams viram prova.
+- Banco de 30 (run 48851414009 × v0.299 48843278486): +1,88 × +2,00; nos 29 decks em comum −0,12, piores Bello e Xyris −2,0 (pares da T74 dentro do erro, BONESINGER), melhor Pantlaza +3,5; erros 0. **Decidi sem você (revisar).**
+- Bateria = v0.299 (12,5/40,0/15,0/32,5 · turno 9,7 · erros 0); Vitest 2780; lacunas 405.
+
 ## v0.299.0 — 11/12/2026 · Omnath (T73), resto da Sisay, maldições, provas 24–28
 - BONESINGER (T73): no plano landfall, o peso vem do banco: o que põe terreno no campo (Scapeshift, Splendid Reclamation, Risen Reef, Ashaya, terreno que devolve terreno). Omnath: pares −3,5 → +1,0.
 - SPIRITSEER (lote 107): resto da Sisay — Skrelv, Lavinia, Agatha's Soul Cauldron (reflexo +1/+1), Nicol Bolas +1/−8, Oko −5, Aminatou −6.
