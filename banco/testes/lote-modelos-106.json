@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-106",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "cartas do deck Sisay do Felipe: lealdade duas vezes por turno (est lealdadeDuas), cor a mais na ficha cópia (maisCores) e o cavar que conta quantas do resto foram ao cemitério (contaResto)",
+ "casos": [
+  {
+   "carta": "Oath of Teferi",
+   "situacao": "com um planeswalker seu no campo",
+   "espera": "ativa a lealdade dele duas vezes no turno, não três; sem o Oath, uma"
+  },
+  {
+   "carta": "Ratadrabik of Urborg",
+   "situacao": "uma lenda verde sua morre",
+   "espera": "a ficha cópia é verde E preta, 2/2, Zombie, não lendária"
+  },
+  {
+   "carta": "Dihada, Binder of Wills",
+   "situacao": "−3 com 1 lenda e 3 não-lendas no topo",
+   "espera": "a lenda vai para a mão, 3 ao cemitério e 3 Tesouros"
+  }
+ ]
+}
