@@ -8,6 +8,7 @@ import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';
 import './pilha/unir';   // emendar (702.47)
+import './estado/caldeirao';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
 import './efeitos';
 import './talvez';
 import './substdano';
