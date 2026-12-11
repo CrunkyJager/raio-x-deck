@@ -531,15 +531,15 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
 // est oponentesNaoProcuram (Ashiok, Dream Render): mágica/habilidade de um oponente de quem controla não faz o próprio controlador procurar
 M.procuraBloqueada = (e: Estado, j: number) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'oponentesNaoProcuram'); });
 M.danoEm = (e: Estado, o: Obj, q: number, fd: FonteDano) => danoEm(e, o, q, fd);
-export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano) {
+export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano): boolean {
   // dano excedente (120.10): mais do que o letal (criatura: resistência − dano marcado, ou 1 com toque mortífero; planeswalker: a lealdade)
-  { const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');
-    const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
-    if ((cr || pw) && q > let0) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT && J.excT.t === e.turno.n ? J.excT.n : 0) + 1 }; } }
+  const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');   // devolve se houve excesso (Magmatic Galleon)
+  const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
+  const exc = (cr || pw) && q > let0; if (exc) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT?.t === e.turno.n ? J.excT.n : 0) + 1 }; }
   if (M.temTipo(e, alvoObj, 'Planeswalker')) alvoObj.marc.loyalty = (alvoObj.marc.loyalty || 0) - q;   // CR 120.3c · porta-ok: dano tira lealdade (120.3c)
   if (M.temTipo(e, alvoObj, 'Creature')) { if (M.temInfectar(fonte.kw)) M.porMarcadores(e, alvoObj, '-1/-1', q); else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
   if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defense = (alvoObj.marc.defense || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
-  if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n });   // "dealt damage by this creature this turn" (Markov Enforcer)
+  if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n }); return exc;   // feridaPor: "dealt damage by this creature this turn" (Markov)
 }
 
 // ---------- os efeitos ----------

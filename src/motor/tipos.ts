@@ -39,7 +39,7 @@ export interface Combate {
   atk: Atacante[]; etapa: number; duas: boolean; deu1: Record<number, boolean>;
   limBloq?: Record<number, number>; semDano?: Record<number, number>; [campo: string]: any;
 }
-export type Golpe = { fonte: Obj; alvo: Atacado; q: number };
+export type Golpe = { fonte: Obj; alvo: Atacado; q: number; exc?: boolean };   // exc: levou dano excedente (120.10)
 export type CustoMana = { g: number; p: string[] };   // genérico + símbolos ({W}, {2/U}…), como M.planoMana lê
 export type Agente = (e: Estado, p: Pergunta) => number;
 // M.novoJogo: os decks (comandante na zona de comando, CR 903.6) e a configuração da partida

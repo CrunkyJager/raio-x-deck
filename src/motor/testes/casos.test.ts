@@ -6725,6 +6725,23 @@ caso('120.10', "Rith: no seu passo final, só se uma criatura de um oponente lev
   v.jogs[0].vida = 47; igual(M.poder(v, va), 4, '47 (40 + 7): +2/+2');
 });
 
+caso('120.10', "Magmatic Galleon: criaturas de oponentes levam dano excedente fora de combate → um Tesouro (uma vez por ação); dano exato ou de combate, não. Niv-Mizzet, Visionary: só dano fora de combate", () => {
+  ok(M.carta('Magmatic Galleon').gat.every((g: Gatilho) => M.gatOk(g)), 'Galleon aceito');
+  const e = cena({ campo: [[0, 'Magmatic Galleon'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Llanowar Elves']] });
+  const gal = M.carta('Magmatic Galleon').gat.length - 1, daGal = () => e.pend.filter((p: any) => p.fonte === objN(e, 0, 'Magmatic Galleon').id && p.k === gal).length;
+  const dano = (id: number, q: number) => M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: q }, { voce: 0, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  dano(objN(e, 1, 'Hill Giant').id, 3); igual(daGal(), 0, '3 no Gigante 3/3: letal exato, sem Tesouro');
+  dano(objN(e, 0, 'Llanowar Elves').id, 5); igual(daGal(), 0, 'excesso na minha criatura: não');
+  dano(objN(e, 1, 'Grizzly Bears').id, 5); igual(daGal(), 1, '5 no Urso 2/2: excedente, um Tesouro');
+  e.pend = []; M.executar(e, { op: 'dano', em: { todos: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' } }, qtd: 9 }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual(daGal(), 1, 'duas criaturas com excesso na mesma mágica: um Tesouro só ("one or more")');
+  e.pend = []; M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Llanowar Elves').id, combate: true, q: 9, o: objN(e, 1, 'Grizzly Bears').id, exc: true });
+  igual(daGal(), 0, 'excesso de combate: não');
+  const n = cena({ campo: [[0, 'Niv-Mizzet, Visionary'], [0, 'Grizzly Bears']] }), urso = objN(n, 0, 'Grizzly Bears').id;
+  M.evento(n, { ev: 'dano', fonte: urso, combate: true, q: 2, jog: 1 }); igual(n.pend.length, 0, 'Niv: dano de combate no oponente não compra');
+  M.evento(n, { ev: 'dano', fonte: urso, combate: false, q: 2, jog: 1 }); igual(n.pend.length, 1, 'Niv: fora de combate compra');
+});
+
 caso('602.2', "Runic Armasaur: um oponente ativa habilidade (não de mana) de criatura ou terreno → pode comprar; a minha não", () => {
   ok(M.carta('Runic Armasaur').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
   const e = cena({ campo: [[0, 'Runic Armasaur'], [1, 'Grizzly Bears'], [0, 'Grizzly Bears']] });

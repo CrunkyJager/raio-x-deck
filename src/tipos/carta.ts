@@ -1800,7 +1800,14 @@ export interface RxGat {
    * ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
   deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido';
+  /**
+   * dano: true = só dano de combate; false = só dano fora de combate ("noncombat damage": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano
+   */
   combate?: boolean;
+  /**
+   * dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)
+   */
+  excesso?: boolean;
   /**
    * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador
    */
@@ -1850,7 +1857,7 @@ export interface RxGat {
    */
   por?: RxFiltro;
   /**
-   * dispara uma vez para o grupo que muda de zona junto
+   * dispara uma vez para o grupo que muda de zona junto; no dano: uma vez por ação, mesmo que várias levem dano ("one or more creatures ... are dealt", Magmatic Galleon)
    */
   grupo?: boolean;
   /**
