@@ -7,6 +7,7 @@ import { comTruques, decidirAcao, decidirAlvo, type MemoMC } from './politica';
 import { decidirCombate, decidirMulligan } from './combate';
 import { CAMPO_IA, CAMPO_TETO } from './montecarlo';
 import { reservarMana } from './reserva';
+import { manaEscParaJogada } from './manaesc';
 
 /** dificuldade da Mesa (Felipe 04/12): Fácil = básico errando ERRO_FACIL das jogadas; Médio = IA sem Monte Carlo;
  *  Difícil = o Médio com 20 olhadas por turno (12) e o ataque olhando até a vez voltar. Régua (04/12, sementes 7·10–159):
@@ -26,7 +27,11 @@ M.agenteIA = (semMC = false, maxMC?: number, extra: Partial<MemoMC> = {}) => {
     switch (p.tipo) {
       case 'acao': {
         const kr = reservarMana(e, p, basico(e, p));   // ia-combate pedaço 4: guarda a mana da resposta (reserva.ts)
-        return kr >= 0 ? kr : decidirAcao(e, p, basico, memo);
+        if (kr >= 0) return kr;
+        const k = decidirAcao(e, p, basico, memo);
+        if ((p.ops[k] as any)?.a !== 'passar') return k;
+        const ke = manaEscParaJogada(e, p, basico);   // falta mana para a jogada boa: sacrifica a ficha por mana (ia/manaesc.ts)
+        return ke >= 0 ? ke : k;
       }
       case 'alvo': return decidirAlvo(e, p, basico(e, p));
       case 'atacar': case 'bloquear': return decidirCombate(e, p, basico, memo);
