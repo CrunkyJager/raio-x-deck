@@ -155,8 +155,8 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "New Blood → Forbidden Orchard",
-    "Austere Command → Ayara, First of Locthwain",
+    "New Blood → Priest of Forgotten Gods",
+    "Austere Command → Lazotep Quarry",
     "Victimize → Grave Venerations",
   ],
 }
@@ -497,8 +497,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Mesmeric Orb → Professor Onyx",
-    "Winding Constrictor → Haven of the Spirit Dragon",
+    "Mesmeric Orb → Haven of the Spirit Dragon",
+    "Winding Constrictor → Tyvar Kell",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
