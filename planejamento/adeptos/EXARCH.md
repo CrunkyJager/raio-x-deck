@@ -37,7 +37,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - O contador (ferramentas/testada.mjs) só lê o nome escrito direto em prova('Nome' ou num laço for (...of [...]):
   nada de prova(variavel, ...). Palavras-chave: hexproof = 'antimagia', deathtouch = 'toqueMortifero'; radiação = jogs[j].marc.rad.
 - 11/12 ~00h40: lote 16 (banco30-lote16, 25 verdes); reprovada Bloodchief Ascension (dreno com 3 missões) → WRAITHSEER. Testada 713/4032.
+- 11/12 ~00h50: lote 17 (banco30-lote17, 24 verdes no conserto-lacunas-1 @ 7b9a4a2b: Witness, Harrow, Living Death,
+  Tear Asunder, terrenos com ciclagem, landfall); reprovadas Victimize e Dread Return (flashback só de sacrifício) → WRAITHSEER.
+  Llanowar Wastes: no main ainda só dá {C}; no conserto-lacunas-1 dá B/G com dano. Testada 732/4032.
+- Custo extra de sacrificar terreno: se o sacrificado era a única fonte da cor, a conjuração é cancelada sem aviso
+  (Crop Rotation sacrificando o Forest); no caso, escolher sacrificar o outro terreno.
 ## Próximo
-1. Provar de novo a Bloodchief Ascension quando o WRAITHSEER devolver o hash.
-2. Lote 17 do banco de 30.
-2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
+1. Provar de novo Bloodchief Ascension, Victimize e Dread Return quando o WRAITHSEER devolver o hash.
+2. Lote 18 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
