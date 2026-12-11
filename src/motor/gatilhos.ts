@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Pergun
 import './gatilhos-kw';
 
 const EV_OK = new Set(['viraParaMana', 'tripulada', 'danoPrevenido', 'gasta', 'destranca', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
-  'conjura', 'fase', 'compra', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura']);
+  'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura']);
 const CAMPOS_OK = new Set(['defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porOponente', 'resolveSemAlvo', 'excesso']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado']);   // sacrificado sai do campo: olha para trás (603.10a)
 // CR 104.4b/732: laço obrigatório = empate. Muitos disparos não bastam (Krenko com 700 goblins + Purphoros é finito):
@@ -99,7 +99,8 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'moe': return g.grupo                         // CR 701.13: "whenever a player mills a nonland card" (uma por carta) ou "one or more" (o lote)
       ? ev.ev === 'moeGrupo' && ev.ids.some((id: number) => rj(g.jog || 'qualquer', e.objs[id].dono) && q(e.objs[id]))
       : ev.ev === 'moe' && rj(g.jog || 'qualquer', ev.j) && q(e.objs[ev.id]);
-    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);   // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance)
+    // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance); crime: 700.13 (Magda, the Hoardmaster)
+    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': case 'crime': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
     case 'alvoDe': {                                   // CR 115.1, 603.2: "becomes the target of" (ao conjurar/ativar/pôr na pilha)
       if (ev.ev !== 'alvoDe' || !q(e.objs[ev.id])) return false;
       if (g.porAtivada) { const H = e.objs[ev.por]; if (!H || !H.hab || H.hab.k === undefined || H.hab.gat !== undefined) return false; }   // habilidade ativada (602), não gatilho nem mágica
@@ -487,7 +488,7 @@ M.PROC.gatilhos = (e, P, ask) => {
         hab: { ...(p.tag !== undefined ? { tag: p.tag } : {}), fonte: p.fonte, fonteTs: p.ts, gat: p.k, fx: g.fx, alvos: g.alvos || [], ficha: p.ficha, se: g.se || null, talvez: !!g.talvez, ...(g.resolveSemAlvo ? { resolveSemAlvo: true } : {}) },
         pil: { x: xg, alvos, modos, ctrl: j, lki: { este: p.lki, ...(p.mem && p.mem.lkiAlvos ? { alvos: p.mem.lkiAlvos } : {}) }, ev: p.ev, mem: p.mem || null } };
       e.pilha.push(id);
-      M.eventosAlvo(e, alvos, id);
+      M.eventosAlvo(e, alvos, id, true);
       M.log(e, e.jogs[j].nome, 'gatilho de', p.n, '(' + g.ev + ')');
       ask.etapa();
     }
