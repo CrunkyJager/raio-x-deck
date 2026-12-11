@@ -723,6 +723,56 @@
    "carta": "Curse of Surveillance",
    "situacao": "encanta um oponente que tem 2 Maldições; começa a manutenção dele e você escolhe a si mesmo",
    "espera": "você compra 2 cartas"
+  },
+  {
+   "carta": "Curse of the Restless Dead",
+   "situacao": "encanta um oponente; ele joga uma Floresta",
+   "espera": "você cria 1 ficha 2/2 preta de Zumbi com decaída (não bloqueia; se atacar, é sacrificada no fim do combate)"
+  },
+  {
+   "carta": "Curse of Thirst",
+   "situacao": "encanta um oponente que tem 3 Maldições (esta inclusa); começa a manutenção dele",
+   "espera": "a Aura causa 3 de dano a ele"
+  },
+  {
+   "carta": "Curse of Unbinding",
+   "situacao": "encanta um oponente; na manutenção dele o topo é Floresta, Raio, Llanowar Elves",
+   "espera": "ele revela as 3; Llanowar Elves entra no campo sob seu controle; Floresta e Raio vão ao cemitério dele"
+  },
+  {
+   "carta": "Curse of Vengeance",
+   "situacao": "encanta um oponente; ele conjura 3 mágicas e depois perde o jogo",
+   "espera": "a Aura fica com 3 marcadores de rancor; quando ele perde, você ganha 3 de vida e compra 3 cartas"
+  },
+  {
+   "carta": "Curse of Verbosity",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você compra 1 carta e B também compra 1"
+  },
+  {
+   "carta": "Curse of Vitality",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você ganha 2 de vida e B também ganha 2"
+  },
+  {
+   "carta": "Eye of Nidhogg",
+   "situacao": "encanta a criatura 1/1 de um oponente; depois a criatura morre",
+   "espera": "enquanto encantada ela é um Dragão preto 4/2 com voar e toque mortífero, provocada (ataca todo combate um jogador que não seja você); quando a Aura vai ao cemitério, volta para a mão do dono"
+  },
+  {
+   "carta": "Forge of Heroes",
+   "situacao": "você conjura seu comandante criatura neste turno e vira Forge of Heroes mirando ele",
+   "espera": "o comandante recebe 1 marcador +1/+1 (se fosse planeswalker, 1 marcador de lealdade)"
+  },
+  {
+   "carta": "Jaya's Phoenix",
+   "situacao": "está no seu cemitério; você conjura um planeswalker",
+   "espera": "você pode devolver Jaya's Phoenix do cemitério ao campo"
+  },
+  {
+   "carta": "Liliana's Talent",
+   "situacao": "encanta seu planeswalker; uma criatura 2/2 do oponente causa dano a ele",
+   "espera": "a criatura é destruída; o planeswalker ganha a habilidade −8 que põe no campo, sob seu controle, todas as criaturas de todos os cemitérios"
   }
  ]
 }
