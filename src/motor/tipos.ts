@@ -139,6 +139,10 @@ export interface Motor {
   poderDeDano(e: Estado, o: Obj): number;
   poderTripular(e: Estado, o: Obj): number;
   poderNoCusto(e: Estado, o: Obj, vo: { tripular?: boolean, selar?: boolean }): number;
+  sacManaOk(s: Custo['sacrificar']): boolean;
+  custoSoVirar(c: Custo): boolean;
+  candSacMana(e: Estado, o: Obj, c: Custo): Obj[];
+  reservaSac(e: Estado, o: Obj, c: Custo, usados: Set<number>): boolean;
   resistencia(e: Estado, o: Obj): number;
   vivos(e: Estado): number[];
   comprar(e: Estado, j: number, qtd?: number, opc?: any): any;

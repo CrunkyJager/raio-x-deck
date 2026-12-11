@@ -451,6 +451,17 @@ caso('702.34a', 'Dread Return: flashback "sacrifique três criaturas" (sem mana)
   const e = tem(3); conj(e, 'Dread Return'); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
   igual([noCampo(e), naZona(e, 0, 'exilio')], [['Hill Giant'], ['Dread Return']], 'as três sacrificadas, o Gigante voltou, Dread Return exilada');
 });
+caso('605.3a', 'Gilded Goose: "{T}, sacrifique uma Comida: qualquer cor" entra no plano de mana só quando falta — sem terreno paga o Llanowar com a Comida; com Floresta, a Comida fica', () => {
+  const joga = (terra: boolean) => {
+    const e = cena({ campo: [[0, 'Gilded Goose'], ...(terra ? [[0, 'Forest']] : [])], mao: [[0, 'Llanowar Elves']] }); e.pend = [];
+    M.criarFichas(e, 0, { nome: 'Food' }, 1); M.avancar(e);
+    ok(M.opcoesPrioridade(e, 0).some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Llanowar Elves'), 'Llanowar oferecido');
+    conj(e, 'Llanowar Elves'); resolveCom(e);
+    return [noCampo(e).includes('Llanowar Elves'), e.campo.some(id => (M.dadoDe(e, e.objs[id]).sub || []).includes('Food')), e.campo.some(id => e.objs[id].n === 'Gilded Goose' && e.objs[id].virada)];
+  };
+  igual(joga(false), [true, false, true], 'sem terreno: Goose virada e a Comida sacrificada');
+  igual(joga(true), [true, true, false], 'com Floresta: paga com ela, Goose e Comida ficam');
+});
 caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Gilded Drake');
@@ -1934,20 +1945,20 @@ caso('106.6', 'mana restrita na reserva: Master of Dark Rites dá {B}{B}{B} só 
   respE(e, o => o.a === 'conjurar');
   igual([e.pilha.concat(e.campo).some(id => e.objs[id].n === 'Vampire Nighthawk'), J.restrita.length, M.somaMana(J.reserva)], [true, 0, 0], 'pagou o Nighthawk com a restrita');
 });
-caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose vira e sacrifica Food; Phyrexian Tower tem as duas', () => {
+caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose (sacrifica Food: fonte comum do plano, mana-sac.ts); Phyrexian Tower tem as duas', () => {
   const cx = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   const e = cena({ campo: [[0, 'Krark-Clan Ironworks'], [0, 'Gilded Goose'], [0, 'Phyrexian Tower'], [0, 'Grizzly Bears']] });
   const [kci, goose, torre] = e.campo, de = (id: number) => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
   igual(de(kci).length, 1, 'Krark-Clan pode sacrificar a si mesma (é artefato)');
-  igual(de(goose).length, 0, 'Goose sem Food: não');
+  const fg = () => M.fontesDeMana(e, 0).filter(f => f.id === goose);
+  igual([de(goose).length, fg().length], [0, 0], 'Goose sem Food: não');
   igual(M.fontesDeMana(e, 0).filter(f => f.id === torre).length, 1, 'Tower: {T} → {C} segue no solver');
   igual(de(torre).length, 1, 'Tower: sacrificar criatura → {B}{B} é ação');
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Food' } }, cx, null);
-  igual(de(goose).length, 5, 'Goose com Food: uma por cor');
-  M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === goose && o.escolha === 2);
-  if (e.perg && e.perg.tipo === 'custo') respE(e, () => true);
+  igual([de(goose).length, fg().length, (fg()[0] || { pacotes: [] }).pacotes.length], [0, 1, 5], 'Goose com Food: fonte do plano, uma por cor');
+  M.ativarMana(e, 0, goose, fg()[0].k, 2);
   igual([e.objs[goose].virada, e.campo.some(id => e.objs[id].n === 'Food'), M.somaMana(e.jogs[0].reserva)], [true, false, 1], 'virou, a Food foi, 1 de mana');
-  igual(de(goose).length, 0, 'virada: não ativa de novo');
+  igual(fg().length, 0, 'virada: não ativa de novo');
 });
 caso('605.3a', 'mana com escolha: Runaway Steam-Kin tira 3 marcadores; Simian Spirit Guide se exila da mão', () => {
   const e = cena({ campo: [[0, 'Runaway Steam-Kin']], mao: [[0, 'Simian Spirit Guide'], [0, 'Simian Spirit Guide']] });
