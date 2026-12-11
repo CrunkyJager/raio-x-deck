@@ -201,5 +201,10 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - 11/12 ~21h: juntado origin/maldicoes-prova-2 (conflito em gatilhos.ts, cláusula aJogador: ficou a do WRAITHSEER, que
   aceita 'encantado'). Crypt Incursion virou prova (vida 46); Return to Dust confere que o 2º alvo não oferece o mesmo.
   Prova 1400 ok / 2 pulados; npm test 2904 ok / 4 pulados; check 0 erros. Reprovadas abertas: Lavinia x2.
+- 11/12 ~22h: pedido do SPIRITSEER: juntado origin/motor-faltas-110 (95b56b0d) e Tinder Wall provada em banco30-lote32:
+  oponente ataca com Hill Giant, a Wall bloqueia, {R} + sacrifica → gigante com 2 de dano. Conferido que sem o conserto dá 0.
+  DICA bloqueio do meu lado: e.turno.ativo = 1, ate atacar, atacaCom(e, g, {jog: 0}), andaAte 'bloqueadores' e daí
+  M.responder com parada `x.turno.passo !== 'bloqueadores'` (sem a parada o motor corre até o turno seguinte e o dano some na limpeza).
+  Prova 1401 ok / 2 pulados.
 ## Próximo
 1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
