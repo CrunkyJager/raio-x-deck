@@ -801,6 +801,7 @@ export interface RxFx {
     | 'ganharControle'
     | 'anexar'
     | 'desanexar'
+    | 'rolarDado'
     | 'fasear'
     | 'transformar'
     | 'efeitoTemporario'
@@ -1228,9 +1229,13 @@ export interface RxFx {
    */
   nomesDiferentes?: boolean;
   /**
-   * buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   * rolarDado: quantos lados tem o dado (d6 = 6, 706.1); o número sai em ctx.resultado (conta {de: 'resultado'})
    */
-  anexarJog?: 'encantado';
+  lados?: number;
+  /**
+   * anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   */
+  anexarJog?: 'encantado' | 'oponenteAleatorio';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */

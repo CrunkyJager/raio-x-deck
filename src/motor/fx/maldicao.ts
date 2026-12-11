@@ -25,3 +25,24 @@ B.fx = (e: Estado, f: Efeito, ctx: Ctx, ask: any) => {
 
 // "a spell other than the first spell they cast each turn" (Curse of Shaken Faith): a mágica do evento é a 1ª do turno de quem conjurou
 M.primeiraConj = (e: Estado, ev: any) => { const H = e.jogs[ev.j] && e.jogs[ev.j].conjH; return !!H && H.t === e.turno.n && !!H.l[0] && H.l[0].id === ev.id; };
+
+// CR 706.1: rolar um dado de N lados; o número fica em ctx.resultado ("damage equal to the result", Maddening Hex)
+Object.assign(H, {
+  rolarDado: {
+    campos: ['lados'],
+    ok: (f: Efeito) => Number.isInteger(f.lados) && f.lados! > 1,
+    fx(e: Estado, f: Efeito, ctx: Ctx) { const r = 1 + Math.floor(M.aleat(e) * f.lados!); ctx.resultado = r; M.log(e, e.jogs[ctx.voce].nome, `rola d${f.lados}:`, r); },
+  },
+});
+
+// anexar com anexarJog 'oponenteAleatorio': esta Aura de jogador passa a encantar outro oponente seu, sorteado, que
+// não seja o que ela encanta agora ("attach this Aura to another one of your opponents chosen at random", Maddening Hex)
+const A = H.anexar, anexar0 = A.fx, okA = A.ok;
+A.campos = [...(A.campos || []), 'anexarJog'];
+A.ok = (f: Efeito) => f.anexarJog === undefined ? !okA || okA(f) : f.anexarJog === 'oponenteAleatorio' && f.em === 'este' && f.a === undefined;
+A.fx = (e: Estado, f: Efeito, ctx: Ctx, ask: any) => {
+  if (f.anexarJog !== 'oponenteAleatorio') return anexar0(e, f, ctx, ask);
+  const o = e.objs[ctx.este]; if (!o || o.zona !== 'campo' || (ctx.lki?.este && o.ts !== ctx.lki.este.ts)) return;
+  const ops = M.vivos(e).filter(j => j !== ctx.voce && j !== o.encJog); if (!ops.length) return;
+  o.encJog = ops[Math.floor(M.aleat(e) * ops.length)]; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'encanta', e.jogs[o.encJog].nome);
+};

@@ -258,6 +258,16 @@ prova('Curse of Shaken Faith', 'encantado conjura uma mágica que não é a 1ª 
   const e = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Opt'], [0, 'Opt']] }); maldicao(e, 1, 'Curse of Shaken Faith', 0);
   joga(e, 'Opt'); igual(e.jogs[0].vida, 40, 'a 1ª não'); joga(e, 'Opt'); igual(e.jogs[0].vida, 38, 'a 2ª: 2 de dano');
 });
+prova('Maddening Hex', 'encantado conjura não-criatura: d6 de dano nele e a maldição passa a outro oponente do dono, ao acaso', () => {
+  const e = cena({ jogs: 4, campo: [...terrenos(2, 0, 'Island'), ...terrenos(2, 0, 'Forest')], mao: [[0, 'Grizzly Bears'], [0, 'Opt']] });
+  const h = maldicao(e, 1, 'Maddening Hex', 0);
+  joga(e, 'Grizzly Bears'); igual([e.jogs[0].vida, h.encJog], [40, 0], 'criatura: nada');
+  joga(e, 'Opt'); const v = e.jogs[0].vida; ok(v >= 34 && v <= 39, `d6 de dano (vida ${v})`); ok(h.encJog === 2 || h.encJog === 3, 'foi para o 2 ou o 3 (nem o 0 nem o dono)');
+});
+prova('Maddening Hex', 'sem outro oponente a maldição fica onde está', () => {
+  const e = cena({ campo: terrenos(1, 0, 'Island'), mao: [[0, 'Opt']] }); const h = maldicao(e, 1, 'Maddening Hex', 0);
+  joga(e, 'Opt'); ok(e.jogs[0].vida < 40, 'levou dano'); igual(h.encJog, 0);
+});
 prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mortífero, incitada; ao ir ao cemitério volta à mão do dono', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Eye of Nidhogg'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   encanta(e, 'Eye of Nidhogg', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');

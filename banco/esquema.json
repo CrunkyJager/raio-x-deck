@@ -1449,6 +1449,7 @@
       "ganharControle",
       "anexar",
       "desanexar",
+      "rolarDado",
       "fasear",
       "transformar",
       "efeitoTemporario",
@@ -2117,9 +2118,14 @@
      "type": "boolean",
      "description": "buscar: as cartas pegas têm nomes diferentes entre si (\"that each have different names\": Tiamat)"
     },
+    "lados": {
+     "type": "integer",
+     "minimum": 2,
+     "description": "rolarDado: quantos lados tem o dado (d6 = 6, 706.1); o número sai em ctx.resultado (conta {de: 'resultado'})"
+    },
     "anexarJog": {
-     "enum": ["encantado"],
-     "description": "buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)"
+     "enum": ["encantado", "oponenteAleatorio"],
+     "description": "anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)"
     },
     "super": {
      "type": "array",
