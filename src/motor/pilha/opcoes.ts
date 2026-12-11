@@ -17,8 +17,7 @@ const presenteDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === '
 M.darPresente = (e: Estado, j: number, d: Dado) => (presenteDe(d) || {}).tipo === 'peixeVirado'
   ? M.criarFichas(e, j, { n: 'Fish', tipos: ['Creature'], sub: ['Fish'], pt: [1, 1], cores: 'U', vm: 0 }, 1, { virada: true }) : M.comprar(e, j, 1);
 export const alvoAtivo = (a: Alvo, opc: OpcConj) => opc && opc.sobrecarga ? false : !a || !a.opcao || !opc ? true : a.opcao === 'chute' ? !!opc.chute : a.opcao === 'semChute' ? !opc.chute
-  : a.opcao === 'presente' ? !!opc.presente : !opc.presente;
-M.alvoAtivo = alvoAtivo;
+  : a.opcao === 'presente' ? !!opc.presente : !opc.presente; M.alvoAtivo = alvoAtivo;
 // combinações de opção que a carta tem, com a opção primeiro (o agente básico pega a primeira que fecha)
 // sobrecarga (CR 702.96): custo alternativo em que "alvo" vira "cada" (702.96b). Lido: um alvo só, com filtro de objeto;
 // o efeito vira repetirCada sobre o que caberia nesse alvo, com em {alvo:0} trocado pelo objeto da vez ('cadaAtual').
@@ -38,6 +37,7 @@ export function opcoesConj(e: Estado, j: number, d: Dado, o?: Obj) {
   if (presenteDe(d) && M.vivos(e).some(x => x !== j)) l = l.flatMap(o => [{ ...o, presente: true }, o]);
   if (o) { const alts = altFis(e, j, o, d); if (alts.length) l = [...l, ...alts.flatMap((i: number) => l.filter(x => !x.sobrecarga).map(x => ({ ...x, alt: i })))]; }   // 118.9: depois da normal
   if (proleDe(d)) l = l.flatMap(o => [{ ...o, prole: true }, o]); l = M.opcRecompra(d, l);   // recompra: fx/extra.ts
+  l = M.opcBarganha(e, j, d, o, l);   // 702.166a: pilha/barganha.ts
   if (converterDe(d)) l = l.flatMap(o => o.sobrecarga || o.alt !== undefined ? [o] : [o, { ...o, converter: true }]);   // 702.162a: o custo cheio primeiro
   if (iminenteDe(d)) l = l.flatMap(o => o.sobrecarga || o.alt !== undefined ? [o] : [o, { ...o, iminente: true }]);
   if (investidaDe(d)) l = l.flatMap(o => o.sobrecarga || o.alt !== undefined || o.iminente ? [o] : [o, { ...o, investida: true }]);   // a normal primeiro   // o custo cheio primeiro (o agente pega a primeira que fecha)

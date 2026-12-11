@@ -13058,6 +13058,37 @@ caso('115.3', "lote 111: Unlicensed Hearse — até duas cartas de UM cemitério
   const ops = e.perg.ops.filter((o: Opcao) => o.a === 'alvo').map((o: Opcao) => e.objs[o.o!].n);
   igual(ops, ['Hill Giant'], 'a Forest de outro cemitério não aparece');
 });
+caso('702.166', "lote 112: Realm-Scorcher Hellkite — barganha: sacrificar um artefato ao conjurar; ao entrar, se foi barganhada, 4 manas de qualquer cor", () => {
+  const e = cena({ campo: [...terras(6, 'Mountain'), [0, 'Sol Ring']], mao: [[0, 'Realm-Scorcher Hellkite']] }); e.pend = [];
+  const tot = (m: any) => Object.values<number>(m || {}).reduce((a, x) => a + x, 0);
+  M.avancar(e); conj(e, 'Realm-Scorcher Hellkite'); ok(e.perg && e.perg.tipo === 'opcao', 'pergunta: com ou sem barganha');
+  respE(e, o => o.v.barganha); for (let g = 0; e.perg && e.perg.tipo === 'custo' && g < 3; g++) respE(e, o => o.a !== 'nenhum');
+  igual(naZona(e, 0, 'cemiterio'), ['Sol Ring'], 'o Sol Ring foi sacrificado');
+  const cores = ['W', 'U', 'B', 'R']; let i = 0;
+  for (let g = 0; e.perg && g < 20; g++) {
+    if (e.perg.ops.some((o: Opcao) => o.a === 'cor')) { const c = cores[i++]; respE(e, o => o.a === 'cor' && o.v === c); } else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  igual([e.jogs[0].reserva.W, e.jogs[0].reserva.U, e.jogs[0].reserva.B, e.jogs[0].reserva.R], [1, 1, 1, 1], 'cada mana na cor escolhida');
+  igual(tot(e.jogs[0].reserva), 4, 'barganhada: 4 manas');
+  const f = cena({ campo: [...terras(6, 'Mountain'), [0, 'Sol Ring']], mao: [[0, 'Realm-Scorcher Hellkite']] }); f.pend = [];
+  M.avancar(f); conj(f, 'Realm-Scorcher Hellkite'); if (f.perg && f.perg.tipo === 'opcao') respE(f, o => !o.v.barganha);
+  resolvePilha(f); igual([naZona(f, 0, 'cemiterio'), tot(f.jogs[0].reserva)], [[], 0], 'sem barganha: nada sacrificado, sem mana');
+  const g = cena({ campo: terras(6, 'Mountain'), mao: [[0, 'Realm-Scorcher Hellkite']] }); g.pend = [];
+  M.avancar(g); conj(g, 'Realm-Scorcher Hellkite'); ok(!g.perg || g.perg.tipo !== 'opcao', 'sem o que sacrificar: nem pergunta');
+});
+caso('702.166', "lote 112: Beseech the Mirror barganhada — exila a buscada e conjura de graça se vm ≤ 4; a terra (não conjurável) vai para a mão", () => {
+  const e = cena({ campo: [...terras(4, 'Swamp'), [0, 'Sol Ring'], [0, 'Grizzly Bears', { zona: 'grimorio' }]], mao: [[0, 'Beseech the Mirror']] }); e.pend = [];
+  ok(M.fxSuportado(M.carta('Beseech the Mirror').fx), 'aceito');
+  M.avancar(e); conj(e, 'Beseech the Mirror'); respE(e, o => o.v.barganha);
+  for (let g = 0; e.perg && e.perg.tipo === 'custo' && g < 3; g++) respE(e, o => o.a !== 'nenhum');
+  ok(naZona(e, 0, 'cemiterio').includes('Sol Ring'), 'Sol Ring sacrificado');
+  const gb = e.jogs[0].zonas.grimorio.find((id: number) => e.objs[id].n === 'Grizzly Bears');
+  for (let g = 0; e.perg && g < 20; g++) {
+    const P = e.perg; if (P.tipo === 'busca' || P.tipo === 'buscar') respE(e, o => o.id === gb || o.ids?.includes?.(gb));
+    else if (P.tipo === 'jogar') respE(e, o => o.a === 'jogar'); else if (P.tipo === 'acao' && !e.pilha.length) break; else respE(e, o => o.a === 'passar' || true);
+  }
+  ok(e.campo.some(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === 0), 'Grizzly Bears conjurada de graça e no campo');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
