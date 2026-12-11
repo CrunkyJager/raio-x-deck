@@ -22,3 +22,6 @@ B.fx = (e: Estado, f: Efeito, ctx: Ctx, ask: any) => {
     if (o && o.zona === 'campo' && o.ts === m.ts && encantaJogador(e, o.id)) { o.encJog = j; M.log(e, o.n, 'encanta', e.jogs[j].nome); }
   }
 };
+
+// "a spell other than the first spell they cast each turn" (Curse of Shaken Faith): a mágica do evento é a 1ª do turno de quem conjurou
+M.primeiraConj = (e: Estado, ev: any) => { const H = e.jogs[ev.j] && e.jogs[ev.j].conjH; return !!H && H.t === e.turno.n && !!H.l[0] && H.l[0].id === ev.id; };

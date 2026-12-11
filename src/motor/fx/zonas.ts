@@ -64,7 +64,7 @@ Object.assign(H, {
       if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
       const os = objsDe(e, f, ctx); for (const o of os) M.mover(e, o.id, 'exilio'); ctx.movidos = movidos(e, os.map(o => o.id));
       if (f.dura && F && os.length) (e.volta || (e.volta = [])).push({ id: F.id, ts: F.ts, ids: ctx.movidos.map((m: Ref) => ({ id: m.id, ts: m.ts })) });
-      if (F) for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') e.objs[m.id].exPor = { id: F.id, ts: F.ts };   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
+      ctx.resultado = 0; for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') { ctx.resultado++; if (F) e.objs[m.id].exPor = { id: F.id, ts: F.ts }; }   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
     },
   },
   mover: {

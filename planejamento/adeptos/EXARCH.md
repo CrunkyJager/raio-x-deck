@@ -170,5 +170,41 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Treebeard, Brain Freeze (tempestade). DICAS: depois de mexer à mão no objeto (doente = false) a pergunta já feita fica velha:
   andar até a principal2 (ate atacar, fecha, andaAte) para o motor perguntar de novo; e.perg = null + M.avancar pula para o combate.
   Tesouro sai como opção 'mana', não 'ativar'. Pasta prova 1280 ok / 4 pulados / 0 falha. Testada 1107/4189, banco30 737/1538.
+- 11/12 ~17h: lote 30 (banco30-lote30.test.ts, 20 verdes): Izzet Boilerworks, Selesnya Sanctuary, Smoldering Marsh, Sundown Pass,
+  Sulfurous Springs, Boros Signet, Talisman of Conviction/Indulgence, Spelunking, Zendikar's Roil, Roiling Regrowth, Entish
+  Restoration (2 ou 3 com poder 4+), Many Partings, Revive the Shire, Dolmen Gate, Hero of Bladehold, Skyknight Vanguard, Hanweir
+  Garrison, Sun Titan (entra e ataca). REPROVADA → WRAITHSEER: Crypt Incursion (o exílio funciona; o exilar não grava ctx.resultado,
+  então "ganha 3 por carta" dá 0; mesma forma em Kaya Geist Hunter, Hex Magic, Chandra Flamecaller).
+  Juntado origin/junta-303 (pedido do FARSEER): o reflexo +1/+1 da Agatha's Soul Cauldron (lote 107 do SPIRITSEER) virou prova em
+  sisay.test.ts. Pasta prova 1301 ok / 4 pulados / 0 falha. Testada 1127/4189, banco30 756/1538.
+- 11/12 ~18h: lote 31 (banco30-lote31.test.ts, 21 verdes, nenhuma reprovada): Dimir Signet, Crumbling Necropolis, Xander's Lounge,
+  Terminate, Underworld Dreams, Fate Unraveler, Razorkin Needlehead, Kederekt Parasite, Psychosis Crawler, Megrim, Liliana's
+  Caress, Waste Not (3 gatilhos), Kami of the Crescent Moon, Dictate of Kruphix, Spiteful Visions, Wheel of Fortune, Dazzling
+  Angel, Angel of Vitality, Bishop of Wings, Righteous Valkyrie (é 2/4, conferido no Scryfall), Wrath of God.
+  DICAS: compra/descarte do oponente direto: M.comprar(e, 1, n) / M.descartar(e, 1, [id], {efeito:true}) e depois `segue`
+  (M.avancar com parada na troca de passo); sem a parada o motor anda até o turno do oponente e a compra dele conta.
+  Mana de gatilho esvazia ao trocar de etapa: conferir por e.cfg.log = true e a linha "recebe BB".
+  Pasta prova 1322 ok / 4 pulados / 0 falha. Testada 1148/4189, banco30 777/1538 (passou da metade).
+- 11/12 ~19h: lote 32 (banco30-lote32.test.ts, 23 verdes, nenhuma reprovada): Simic Signet, Iron Myr, Seething Song,
+  Dimir Aqueduct, Underground River, Yavimaya Coast, Forgotten Cave, Choked Estuary, Lord of Atlantis (andar na ilha no
+  ataque), Undead Warchief (ele mesmo +2/+1; Cemetery Reaper sai por BB), Lord of the Undead, Mother of Runes
+  (M.protegeDe), Entomb, Utter End, Return to Dust, Brute Force, Titan's Strength, Monstrous Rage, Fists of Flame,
+  Expedite, Haste Magic, Temur Battle Rage.
+  OBS: Return to Dust oferece o MESMO alvo de novo no "up to one other target" (motor não barra "outro"); o teste escolhe
+  Sol Ring e depois Underworld Dreams. Avisado ao WRAITHSEER.
+  Pasta prova 1345 ok / 4 pulados / 0 falha. Testada 1170/4189, banco30 799/1538.
+- 11/12 ~20h: juntado origin/motor-faltas-109 (SPIRITSEER consertou o exilar "um" com zona dentro do ou): Nicol Bolas,
+  Dragon-God +1 virou prova em sisay.test.ts. Crypt Incursion (exilar grava ctx.resultado) e Return to Dust (banco ganhou
+  diferenteDe no 2º alvo) foram consertadas pelo WRAITHSEER no ramo maldicoes-prova-2, que ainda não subiu: os testes já
+  estão escritos e esperam esse ramo (Crypt vira prova, vida 46; Return to Dust confere que o 2º alvo não oferece o Sol Ring de novo).
+  Pasta prova (sem esses dois): 1390 ok.
+- 11/12 ~21h: juntado origin/maldicoes-prova-2 (conflito em gatilhos.ts, cláusula aJogador: ficou a do WRAITHSEER, que
+  aceita 'encantado'). Crypt Incursion virou prova (vida 46); Return to Dust confere que o 2º alvo não oferece o mesmo.
+  Prova 1400 ok / 2 pulados; npm test 2904 ok / 4 pulados; check 0 erros. Reprovadas abertas: Lavinia x2.
+- 11/12 ~22h: pedido do SPIRITSEER: juntado origin/motor-faltas-110 (95b56b0d) e Tinder Wall provada em banco30-lote32:
+  oponente ataca com Hill Giant, a Wall bloqueia, {R} + sacrifica → gigante com 2 de dano. Conferido que sem o conserto dá 0.
+  DICA bloqueio do meu lado: e.turno.ativo = 1, ate atacar, atacaCom(e, g, {jog: 0}), andaAte 'bloqueadores' e daí
+  M.responder com parada `x.turno.passo !== 'bloqueadores'` (sem a parada o motor corre até o turno seguinte e o dano some na limpeza).
+  Prova 1401 ok / 2 pulados.
 ## Próximo
-1. Lote 30 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

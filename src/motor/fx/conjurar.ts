@@ -13,14 +13,14 @@ Object.assign(H, {
   // vale com a velocidade normal até o fim do turno / até o seu próximo turno / enquanto estiver lá; o mover acaba com
   // ela (ts novo). Sem dura: conjura agora, no meio da resolução, sem olhar a velocidade (608.2g; como a loucura),
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
-  // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b).
+  // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do objeto do evento (Hospitality).
   jogar: {
     campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2 (com dura); Cerco
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
-      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)),
+      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || (f.quem === 'controlador' && !!f.dura)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
-      const j = ctx.voce;
+      const j = f.quem ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {
@@ -188,8 +188,8 @@ Object.assign(H, {
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx));
-      const tag = ctx.ev && ctx.ev.tag;
-      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o && o.hab && o.hab.tag === tag)) : objsDe(e, f, ctx);
+      const tag = ctx.ev && ctx.ev.tag, hab = ctx.ev && ctx.ev.ev === 'ativa' && f.em === 'doEvento' ? e.objs[ctx.ev.hab] : null;   // hab: Lucea Kane, Dynaheir
+      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o?.hab?.tag === tag)) : hab ? [hab] : objsDe(e, f, ctx);
       if (f.doEvento && !os.length) M.log(e, 'a habilidade já saiu da pilha: nada a copiar');
       for (const o of os) {
         if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item) continue;
