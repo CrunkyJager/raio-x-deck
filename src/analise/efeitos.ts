@@ -166,20 +166,29 @@ export function baratoTerreno(c: Carta): 'ramp' | 'compra' | null {
   return c.v <= 2 && rolesOf(c).has('draw') ? 'compra' : null;
 }
 export const KARSTEN_BARATO = 0.28;
+/** T77: custa 0, a mana vem sem pagar nada e a carta fica no campo (Mox Opal, Chrome Mox; Lotus Petal se sacrifica e não conta) */
+/** T77: Mox ou Mox Diamond (troca um terreno da mão por ele): a conta de terrenos já o conta como terreno, não sai por terreno */
+export const ocupaTerreno = (c: Carta) => ehMox(c) || (c.v === 0 && trocaTerreno(c) && tipoRamp(c) === 'pedra');
+export const ehMox = (c: Carta) => c.v === 0 && !/\{X\}/.test(c.m) && tipoRamp(c) === 'pedra' && custoRamp(c) === 0 && !/Sacrifice/i.test(c.o.split('\n//\n')[0].replace(/\([^)]*\)/g, ''));
 export function terrenosFormula(cards: Carta[], cmds: Carta[]) {
   const nonland = cards.filter((c: Carta) => !isLand(c));
   const soma = nonland.reduce((s, c: Carta) => s + c.v, 0), n = nonland.length, media = n ? soma / n : 3;
   const ramp2: any[] = [], compra2: string[] = [];
-  for (const c of nonland) { const b = baratoTerreno(c); if (b === 'ramp') ramp2.push(c.name); else if (b === 'compra') compra2.push(c.name); }
+  for (const c of nonland) { const b = baratoTerreno(c); if (b === 'ramp') ramp2.push(c); else if (b === 'compra') compra2.push(c.name); }
+  // T77: mana de graça que fica no campo (Mox Opal, Chrome Mox, Mox Amber) faz as vezes de um terreno inteiro, não de 0,28:
+  // sem isso o Sisay (27 terrenos + 3 Moxes + Sol Ring, Mana Vault e elfos) trocava Delighted Halfling por terreno
+  // Mox Diamond troca um terreno da mão por ele: não é ramp, mas ocupa a vaga de um terreno do mesmo jeito
+  const mox = nonland.filter(ocupaTerreno);
   const barato = ramp2.length + compra2.length;
-  const pura = 31.42 + 3.13 * media - KARSTEN_BARATO * barato;
+  const moxDesc = (1 - KARSTEN_BARATO) * ramp2.filter((c: Carta) => ehMox(c)).length + mox.filter((c: Carta) => !ramp2.includes(c)).length;
+  const pura = 31.42 + 3.13 * media - KARSTEN_BARATO * barato - moxDesc;
   const cmdMV = Math.max(0, ...cmds.map((c: Carta) => c.v));
   const ajustes: any[] = [];
   if (cmdMV >= 6) ajustes.push({ v: 1, t: `comandante de ${cmdMV} manas: +1 (a fórmula só olha as 99 cartas)` });
   const ajust = pura + ajustes.reduce((s, a) => s + a.v, 0);
   const lands = cards.filter(isLand).length, mdfc = cards.filter(isMdfcLand).length;
   const edh = TERR_EDH.a + TERR_EDH.b * media;
-  return { soma, n, media, ramp2, compra2, barato, pura, ajust, edh, ajustes, cmdMV, lands, mdfc, temPura: lands + mdfc, temAjust: lands + mdfc * 0.5 };
+  return { soma, n, media, ramp2: ramp2.map((c: Carta) => c.name), mox: mox.map((c: Carta) => c.name), moxDesc, compra2, barato, pura, ajust, edh, ajustes, cmdMV, lands, mdfc, temPura: lands + mdfc, temAjust: lands + mdfc * 0.5 };
 }
 // ---------- EDHREC: a LÓGICA da sinergia, aplicada à ideia de quem monta (19/11/2026) ----------
 // No EDHREC, sinergia = % dos decks de um grupo que jogam a carta MENOS % dos decks das mesmas cores em geral.
