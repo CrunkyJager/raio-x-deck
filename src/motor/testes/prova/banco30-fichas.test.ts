@@ -162,7 +162,7 @@ prova('Brutal Hordechief', '{3}{R/W}{R/W}: criaturas dos oponentes bloqueiam se 
 });
 prova("Huatli, the Sun's Heart", 'suas criaturas causam dano de combate igual à resistência', () => {
   const e = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Giant Spider']] }); ataca(e, ['Giant Spider']); igual(e.jogs[1].vida, 36, 'Giant Spider 2/4: 4');
-  const f = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Jackal Pup']] }); ataca(f, ['Jackal Pup']); igual(f.jogs[1].vida, 39, 'Jackal Pup 2/1: 1');
+  const f = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Bloodghast']] }); ataca(f, ['Bloodghast']); igual(f.jogs[1].vida, 39, 'Bloodghast 2/1: 1');
   const g = cena({ campo: [[1, "Huatli, the Sun's Heart"], [0, 'Giant Spider']] }); ataca(g, ['Giant Spider']); igual(g.jogs[1].vida, 38, 'a Huatli do oponente não muda a minha');
 });
 prova("Huatli, the Sun's Heart", '−3: ganha vida igual à maior resistência entre suas criaturas', () => {
@@ -177,4 +177,23 @@ prova("Prodigy's Prototype", 'Veículos seus atacam: Piloto 1/1 incolor que trip
   ok(objN(e, 0, 'Grizzly Bears').virada, 'o urso está virado: só o Piloto pode tripular');
   M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === v.id), 'Piloto (1 + 2) tripula 2 sozinho');
   ativa(e, "Prodigy's Prototype"); resolveTudo(e, (q: any) => q.ops.findIndex((o: any) => (o.o ?? o.id) === p.id)); ok(p.virada, 'o Piloto virou para tripular');
+});
+const piloto = (e: any) => fichas(e).find((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot'));
+const fazPiloto = (e: any) => { M.avancar(e); ativa(e, 'Country Roads', 0); resolveTudo(e); const p = piloto(e); ok(p, 'Piloto criado'); return p; };
+const soEle = (e: any, p: any) => (q: any) => { const k = q.ops.findIndex((o: any) => (o.o ?? o.id) === p.id); return k >= 0 ? k : q.ops.findIndex((o: any) => o.a === 'pronto'); };
+prova('Country Roads', 'entra virado salvo se você controla Montaria ou Veículo; {T}: {W}', () => {
+  const e = cena({ mao: [[0, 'Country Roads']] }); jogaTerreno(e, 'Country Roads'); ok(objN(e, 0, 'Country Roads').virada, 'sem Veículo: virado');
+  const f = cena({ campo: [[0, 'Rolling Hamsphere']], mao: [[0, 'Country Roads']] }); jogaTerreno(f, 'Country Roads'); const o = objN(f, 0, 'Country Roads');
+  ok(!o.virada, 'com Veículo: desvirado'); ok(pacotes(f, o).some((p: any) => p.W === 1), '{W}');
+});
+prova('Country Roads', '{1}{W},{T}, sacrifique: Piloto 1/1 que tripula 3 sozinho (Rolling Hamsphere)', () => {
+  const e = cena({ campo: [[0, 'Country Roads'], [0, 'Plains'], [0, 'Wastes'], [0, 'Rolling Hamsphere']] }); const p = fazPiloto(e);
+  ok(naZona(e, 0, 'cemiterio').includes('Country Roads'), 'sacrificou'); igual(pt(e, p), [1, 1], 'poder 1'); ok(!M.dadoDe(e, p).cores, 'incolor');
+  M.avancar(e); ativa(e, 'Rolling Hamsphere'); resolveTudo(e, soEle(e, p)); ok(M.temTipo(e, objN(e, 0, 'Rolling Hamsphere'), 'Creature'), 'tripulado (3) só pelo Piloto'); ok(p.virada, 'Piloto virou');
+});
+prova('Country Roads', 'o Piloto sela 3 sozinho (Caustic Bronco selado: o oponente perde)', () => {
+  const e = cena({ campo: [[0, 'Country Roads'], [0, 'Plains'], [0, 'Wastes'], [0, 'Caustic Bronco']] }); e.por(0, 'Hill Giant', { zona: 'grimorio' }); const p = fazPiloto(e);
+  M.avancar(e); ativa(e, 'Caustic Bronco'); resolveTudo(e, soEle(e, p)); ok(p.virada, 'Piloto virou para selar');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Caustic Bronco')); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  igual(e.jogs[0].vida, 40, 'selado: eu não perco'); igual(e.jogs[1].vida, 40 - 4 - 2, 'oponente perde 4 (Hill Giant) + 2 do Bronco');
 });
