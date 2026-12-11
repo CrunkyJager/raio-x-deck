@@ -3,7 +3,7 @@
 // atacando: Hero of Bladehold, Skyknight Vanguard, Hanweir Garrison; Sun Titan).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas. O grimório da cena é só Wastes (terreno básico).
 import { appendFileSync } from 'node:fs';
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao' || o.v === false || /n[ãa]o/i.test(JSON.stringify(o))) : -1;
@@ -97,7 +97,7 @@ prova('Crypt Incursion', 'exila as criaturas do cemitério do jogador alvo (o So
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, 'Crypt Incursion']] }); noCemit(e, 'Hill Giant', 1); noCemit(e, 'Grizzly Bears', 1); noCemit(e, 'Sol Ring', 1);
   joga(e, 'Crypt Incursion', alvoJ(1)); igual(naZona(e, 1, 'cemiterio'), ['Sol Ring'], 'só o Sol Ring fica');
 });
-reprovada('Crypt Incursion', 'ganha 3 de vida por carta exilada', 'o exilar não grava ctx.resultado: ganharVida {conta resultado} x3 dá 0 (exilou 2, vida segue 40)', () => {
+prova('Crypt Incursion', 'ganha 3 de vida por carta exilada (2 criaturas: +6)', () => {
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, 'Crypt Incursion']] }); noCemit(e, 'Hill Giant', 1); noCemit(e, 'Grizzly Bears', 1); noCemit(e, 'Sol Ring', 1);
   joga(e, 'Crypt Incursion', alvoJ(1)); igual(naZona(e, 1, 'cemiterio'), ['Sol Ring'], 'só o Sol Ring fica'); igual(e.jogs[0].vida, 46);
 });

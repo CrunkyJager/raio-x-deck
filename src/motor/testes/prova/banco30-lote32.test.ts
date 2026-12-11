@@ -98,7 +98,7 @@ prova('Utter End', 'exila permanente não-terreno alvo', () => {
 });
 prova('Return to Dust', 'exila artefato/encantamento alvo; na principal, até mais um', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes'), [1, 'Sol Ring'], [1, 'Underworld Dreams']], mao: [[0, 'Return to Dust']] });
-  let k = 0; joga(e, 'Return to Dust', (p: any) => p.tipo === 'alvo' ? alvoN(e, k++ ? 'Underworld Dreams' : 'Sol Ring')(p) : -1);
+  let k = 0; joga(e, 'Return to Dust', (p: any) => { if (p.tipo !== 'alvo') return -1; if (k++) ok(alvoN(e, 'Sol Ring')(p) < 0, 'o 2º alvo é "outro": não oferece o Sol Ring de novo'); return ou(alvoN(e, 'Sol Ring'), alvoN(e, 'Underworld Dreams'))(p); });
   ok(naZona(e, 1, 'exilio').includes('Sol Ring') && naZona(e, 1, 'exilio').includes('Underworld Dreams'), 'os dois exilados na principal: ' + naZona(e, 1, 'exilio'));
 });
 // ---------- truques de combate ----------
@@ -119,4 +119,18 @@ prova('Temur Battle Rage', 'golpe duplo; com poder 4+, atropelar', () => {
   const { e, b } = urso('Temur Battle Rage', [[0, 'Mountain'], [0, 'Wastes']]); ok(M.temKw(e, b, 'golpeDuplo'), 'golpe duplo'); ok(!M.temKw(e, b, 'atropelar'), 'sem poder 4');
   const f = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Mountain'], [0, 'Wastes']], mao: [[0, 'Temur Battle Rage']] }); f.objs[objN(f, 0, 'Hill Giant').id].marc = { '+1/+1': 1 };
   joga(f, 'Temur Battle Rage', alvoN(f, 'Grizzly Bears')); const g = objN(f, 0, 'Grizzly Bears'); ok(M.temKw(f, g, 'golpeDuplo') && M.temKw(f, g, 'atropelar'), 'Giant 4/4: atropelar');
+});
+// ---------- pedido do SPIRITSEER (motor-faltas-110: a fonte sacrificada vale pela foto, 608.2h) ----------
+prova('Tinder Wall', '{R}, sacrifica: 2 de dano na criatura que ela bloqueia', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [0, 'Tinder Wall'], [0, 'Mountain']] }); e.turno.ativo = 1; const g = objN(e, 1, 'Hill Giant'), w = objN(e, 0, 'Tinder Wall');
+  ate(e, 'atacar'); atacaCom(e, g, { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'bloqueadores');
+  const fica = (x: any) => x.turno.passo !== 'bloqueadores';
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'bloquear' && o.id === w.id), fica); if (!e.perg) M.avancar(e, fica);
+  if (e.perg?.tipo === 'bloquear') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pronto'), fica); if (!e.perg) M.avancar(e, fica);
+  const ops = e.perg.ops.map((o: any, i: number) => [o, i]).filter(([o]: any) => o.a === 'ativar' && o.id === w.id);
+  ok(ops.length, 'ativar oferecido: ' + JSON.stringify(e.perg.ops).slice(0, 300));
+  M.responder(e, ops[ops.length - 1][1], fica); if (!e.perg) M.avancar(e, fica);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g.id) : -1);
+  ok(naZona(e, 0, 'cemiterio').includes('Tinder Wall'), 'sacrificada'); igual(g.dano, 2, 'gigante levou 2');
+  andaAte(e, 'principal2'); igual(e.jogs[0].vida, 40, 'bloqueado: sem dano no jogador'); ok(g.dano === 2, 'ainda com 2 até a limpeza');
 });

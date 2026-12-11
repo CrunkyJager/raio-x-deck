@@ -1,5 +1,14 @@
 # Notas do projeto — Raio-X do Deck
 
+## Unluckiest (maldições), parte 2 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-2` sobre a junta-304 + maldicoes-prova + motor-faltas-108)
+- Placar: no banco 78/78 · motor joga 63/78 · testada 64/78 (53 casos em `src/motor/testes/prova/unluckiest.test.ts`).
+- Curse of Hospitality: filtro `atacando: 'encantado'` (atropelar para quem ataca o encantado), gatilho `dano` com `aJogador: 'encantado'`, `jogar` com `quem: 'controlador'` (a permissão vai para quem controla o objeto do evento, não para o dono da maldição).
+- Curse of Surveillance: alvo jogador com `exceto: 'encantado'` ("target players other than that player").
+- Provadas as 5 do SPIRITSEER (lote 108): Predation, Thirst, Obsession, Trespasser's, Restless Dead.
+- Motor: o `exilar` grava `ctx.resultado` (quantas foram ao exílio): Crypt Incursion, Kaya Geist Hunter, Hex Magic, Chandra Flamecaller (falha anotada pelo EXARCH).
+- Return to Dust: o 2º alvo ganhou `diferenteDe: 0` ("other target"; erro do banco, não do motor).
+- Faltam: Echoes, Silence, Maddening Hex, o bloqueio de habilidades da Overwhelming Splendor; fora as maldições: Unluckiest Planeswalker, Alexios, Alicia, Bigger on the Inside, Brazen Bluff, Forge of Heroes, Jaya's Phoenix, Liliana's/Rowan's Talent, Puppet Master, Smoke Spirits' Aid.
+
 ## Unluckiest (maldições): prova e motor (11/12/2026, WRAITHSEER, ramo `maldicoes-prova` sobre a junta-302)
 - Placar: no banco 78/78 · motor joga 56/78 · testada 57/78. Casos em `src/motor/testes/prova/unluckiest.test.ts` (maldição presa: `e.por(j, nome, { obj: { encJog } })`).
 - Motor: `naoPodeConjurar` com afeta 'encantado' (Curse of Exhaustion); evento de gatilho `perdeJogo` (solto em `M.sair` antes de o jogador sair; Curse of Vengeance); `naoPrimeira` também em `conjura` (`M.primeiraConj`, Curse of Shaken Faith).
