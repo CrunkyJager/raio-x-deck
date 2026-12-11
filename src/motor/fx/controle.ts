@@ -4,6 +4,7 @@
 //   'alvoJogador' (o jogador alvo: Bazaar Trader, Zedruu, Humble Defector).
 // trocaCom: "exchange control of A and B" (701.12b; ctx.resultado 1 se trocou, 0 se não: Gilded Drake sacrifica).
 // aleatorio: um jogador ao acaso para cada permanente (Scrambleverse).
+// rodar: esquerda ou direita; cada jogador fica com os do próximo jogador nessa direção (Aminatou −6).
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, objsDe, jogsDe } from '../efeitos';
 
@@ -16,9 +17,10 @@ const quemOk = (f: Efeito) => (f.quem === 'oponente' ? !f.dura : /^(voce|dono|al
 
 Object.assign(H, {
   ganharControle: {
-    campos: ['dura', 'trocaCom', 'aleatorio'],
+    campos: ['dura', 'trocaCom', 'aleatorio', 'rodar'],
     qtd: q => q === undefined,
-    ok: f => quemOk(f) && DURAS.includes(f.dura) && emOk(f) && trocaOk(f) && (f.aleatorio === undefined || (f.aleatorio === true && !f.quem)),
+    ok: f => quemOk(f) && DURAS.includes(f.dura) && emOk(f) && trocaOk(f) && (f.aleatorio === undefined || (f.aleatorio === true && !f.quem))
+      && (f.rodar === undefined || (f.rodar === true && !f.quem && !f.dura && !f.aleatorio && !f.trocaCom && !!f.em.todos)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
@@ -34,6 +36,13 @@ Object.assign(H, {
       if (f.aleatorio) {   // Scrambleverse: um sorteio por permanente
         const vivos = M.vivos(e); if (!vivos.length) return;
         for (const o of os) dar(o, vivos[Math.floor(M.aleat(e) * vivos.length)]);
+        M.recalcCtrl(e); return;
+      }
+      if (f.rodar) {   // Aminatou −6: o jogador Q perde os dele para quem tem Q como "próximo" na direção
+        const vivos = M.vivos(e), n = vivos.length; if (n < 2) return;
+        const ops = [{ a: 'direcao', v: 1 }, { a: 'direcao', v: -1 }], dir = ask ? ask(ctx.voce, 'escolha', ops, { o: 'direcao' }).v : 1;
+        const de = os.map(o => [o, vivos.indexOf(o.ctrl)] as const);
+        for (const [o, i] of de) if (i >= 0) dar(o, vivos[(i - dir + n) % n]);
         M.recalcCtrl(e); return;
       }
       const semFonte = f.dura === 'enquantoNoCampo' && !fonte;

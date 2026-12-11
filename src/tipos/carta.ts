@@ -1354,6 +1354,10 @@ export interface RxFx {
    */
   excedente?: 'controlador';
   /**
+   * ganharControle com em {todos}: escolha esquerda ou direita; cada jogador ganha o controle dos de 'em' controlados pelo próximo jogador nessa direção (Aminatou, the Fateshifter −6)
+   */
+  rodar?: true;
+  /**
    * ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)
    */
   trocaCom?:
