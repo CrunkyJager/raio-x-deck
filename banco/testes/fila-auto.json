@@ -293,6 +293,56 @@
    "carta": "Desolate Mire",
    "situacao": "você paga {1} e vira",
    "espera": "gera W e B juntos (2 manas); sem pagar {1} não gera nada"
+  },
+  {
+   "carta": "Fire Covenant",
+   "situacao": "você conjura pagando 5 de vida, mirando uma criatura 3/3 e uma 2/2 dos oponentes",
+   "espera": "perde 5 de vida; divide 5 de dano (3 na 3/3 e 2 na 2/2) e as duas morrem"
+  },
+  {
+   "carta": "Tarnished Citadel",
+   "situacao": "você vira para gerar mana verde",
+   "espera": "gera G e leva 3 de dano; virando para {C} não leva dano"
+  },
+  {
+   "carta": "Derevi, Empyrial Tactician",
+   "situacao": "Derevi na zona de comando; você paga {1}{G}{W}{U}; depois uma criatura sua causa dano de combate a um oponente",
+   "espera": "Derevi entra no campo sem ser conjurada (vira/desvira uma permanente ao entrar); no dano, pode virar ou desvirar uma permanente alvo"
+  },
+  {
+   "carta": "Saheeli Rai",
+   "situacao": "com 2 oponentes, você usa o +1; no turno seguinte usa o −2 numa criatura sua",
+   "espera": "+1: vidência 1 e cada oponente leva 1 de dano (lealdade 4); −2: ficha cópia que também é artefato, com ímpeto, exilada na etapa final"
+  },
+  {
+   "carta": "Lavinia, Azorius Renegade",
+   "situacao": "um oponente conjura uma mágica sem gastar mana (de graça)",
+   "espera": "a mágica é anulada; se ele tivesse gastado mana, não seria"
+  },
+  {
+   "carta": "Niambi, Esteemed Speaker",
+   "situacao": "Niambi entra e você devolve à mão uma criatura sua de valor de mana 4",
+   "espera": "a criatura volta à mão e você ganha 4 de vida; se não devolver, não ganha vida"
+  },
+  {
+   "carta": "Cultist of the Absolute",
+   "situacao": "seu comandante 3/3 está no campo; começa a sua manutenção",
+   "espera": "o comandante é 6/6 com voar, toque mortífero e resguardo (pagar 3 de vida); na manutenção você sacrifica uma criatura"
+  },
+  {
+   "carta": "Dynaheir, Invoker Adept",
+   "situacao": "uma criatura com habilidade de {T} acabou de entrar sob seu controle",
+   "espera": "você já pode ativar a habilidade de {T} dela neste turno"
+  },
+  {
+   "carta": "Ratadrabik of Urborg",
+   "situacao": "outra criatura lendária sua 5/5 morre",
+   "espera": "cria uma ficha cópia dela, não lendária, 2/2 e Zumbi além dos tipos dela"
+  },
+  {
+   "carta": "Skrelv, Defector Mite",
+   "situacao": "você paga 2 de vida, vira Skrelv mirando outra criatura sua e escolhe vermelho",
+   "espera": "até o fim do turno ela tem tóxico 1 e resistência a vermelho (não pode ser alvo de mágicas/habilidades vermelhas de oponentes)"
   }
  ]
 }
