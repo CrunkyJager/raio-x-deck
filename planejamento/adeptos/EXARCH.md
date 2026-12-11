@@ -134,5 +134,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   of Safety. REPROVADA → WRAITHSEER: Sanctum of Calm Waters (compra e não descarta: talvez no gat não grava ctx.pagou).
   Dica: Go-Shintai no passo final: cena com passo 'principal2', senão o agente ataca no meio. Com 3 jogadores, ativo = 2 antes
   da minha manutenção. Pasta prova 1163 ok / 0 falha. Testada 1001/4149, banco30 632/1538.
+- 11/12 ~14h40: lote 26 (banco30-lote26.test.ts, 35 verdes, aristocratas): Zulaport, Bastion, Elas il-Kor, Meathook, Teysa Karlov e
+  Drivnod (dobram gatilho de morte), Grave Pact, Dictate of Erebos, Hunted Witness, Indebted Spirit, Sifter, Teysa Orzhov Scion,
+  Broodmoth, Athreos, Liliana Dreadhorde, Phyrexian Altar/Tower, High Market, Bartolomé, Warren Soultrader, Priest of Forgotten
+  Gods, Deadly Dispute, Corrupted Conviction, Diabolic Intent, Braids, Bolas's Citadel, Toxic Deluge, Despark, Mystical Tutor,
+  Gamble, Shattered Sanctum. Nenhuma reprovada. Dica: sacrificar CRIATURA por mana (Altar, Tower) não entra no plano automático
+  (mana-sac.ts): o teste ativa o 'manaEsc' antes de conjurar. Juntado origin/main @ 354bdd4c. Pasta prova 1200 ok / 0 falha.
+  Testada 1032/4149, banco30 663/1538.
 ## Próximo
-1. Lote 26 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 27 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
