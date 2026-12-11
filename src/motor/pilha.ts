@@ -122,6 +122,7 @@ const PROC = {
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
+    cad = M.cadBarganha(cad, opc);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts)
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
       if (!vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
       cad = { ...cad, vida: x };
