@@ -5,7 +5,7 @@
 // terrenos: Frontier Bivouac, Lush Portico). O esperado vem do texto Oracle, não do banco/cartas.
 // O grimório da cena é só Wastes (terreno básico).
 import { appendFileSync } from 'node:fs';
-import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, reprovada, mana } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, reprovada } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao' || o.v === false || /n[ãa]o/i.test(JSON.stringify(o))) : -1;
@@ -105,9 +105,9 @@ prova('Hallowed Haunting', 'conjurar encantamento: ficha Espírito Clérigo com 
   ok(!M.temKw(e, fichas(e)[0], 'voar'), 'com 2 encantamentos não voa');
   M.avancar(e); conj(e, 'Snakeskin Veil'); resolveTudo(e, alvoN(e, 'Spirit Cleric')); igual(fichas(e).length, 1, 'instantânea não cria');
 });
-prova('Rites of Flourishing', 'cada jogador compra 1 a mais na compra e pode jogar 1 terreno a mais', () => {
+reprovada('Rites of Flourishing', 'cada jogador compra 1 a mais na compra e pode jogar 1 terreno a mais', 'M.terrenosPorTurno dá 1 para os dois jogadores: o banco tem terraExtra com afeta "cadaJogador" e o motor (turno.ts terrenosPorTurno, fx/temporario.ts) só lê afeta "voce"', () => {
   const e = cena({ campo: [[0, 'Rites of Flourishing']], mao: [[0, 'Forest'], [0, 'Island']] });
-  jogaTerreno(e, 'Forest'); jogaTerreno(e, 'Island'); ok(noCampo(e, 0).includes('Forest') && noCampo(e, 0).includes('Island'), 'dois terrenos no turno');
+  igual([M.terrenosPorTurno(e, 0), M.terrenosPorTurno(e, 1)], [2, 2], 'cada jogador: 2 terrenos por turno'); const s = cena({ mao: [[0, 'Forest']] }); igual(M.terrenosPorTurno(s, 0), 1, 'sem a Rites: 1');
   const m1 = mao(e, 1); andaAte(e, 'compra'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(mao(e, 1) - m1, 2, 'oponente comprou 2');
 });
 prova('Cryptolith Rite', 'suas criaturas têm "{T}: uma mana de qualquer cor"', () => {
@@ -118,7 +118,9 @@ prova('Cryptolith Rite', 'suas criaturas têm "{T}: uma mana de qualquer cor"', 
 prova("Mirari's Wake", 'suas criaturas +1/+1; virar terreno para mana: mais uma do mesmo tipo', () => {
   const e = cena({ campo: [[0, "Mirari's Wake"], [0, 'Grizzly Bears'], [0, 'Forest'], [1, 'Hill Giant']] });
   igual(pt(e, objN(e, 0, 'Grizzly Bears')), [3, 3]); igual(pt(e, objN(e, 1, 'Hill Giant')), [3, 3], 'do oponente não');
-  M.avancar(e); mana(e, 'Forest'); resolveTudo(e); igual((reserva(e) as any).G, 2, 'Forest deu GG');
+  const f = cena({ campo: [[0, "Mirari's Wake"], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); ok(podeConjurar(f, 'Grizzly Bears'), 'Bears {1}{G} só com um Forest (GG)');
+  M.avancar(f); conj(f, 'Grizzly Bears'); resolveTudo(f); ok(noCampo(f, 0).includes('Grizzly Bears'), 'Bears no campo');
+  const s = cena({ campo: [[0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); ok(!podeConjurar(s, 'Grizzly Bears'), 'sem a Wake não');
 });
 prova('Privileged Position', 'suas outras permanentes têm resguardo', () => {
   const e = cena({ campo: [[0, 'Privileged Position'], [0, 'Grizzly Bears'], [0, 'Forest'], [1, 'Hill Giant']] });

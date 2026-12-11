@@ -243,5 +243,18 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   (vaiCemiterio com grupo + doEvento) e White Lotus Hideout (filtro {1},{T}: 1 cor fora do pagamento).
 - Dicas do lote 35: tipo básico é subtipo (M.dadoDe(e,o).sub), não M.temTipo. ativa(e,n,k): k conta só as 'ativar' oferecidas
   (a de mana não). Depois do joga o turno pode já ser do oponente: olhar e.turno.ativo antes de andar.
+- 11/12 ~19h50: 200 partidas Stangg com o 113 juntado: erros 0 (Stangg 16.5% | Krenko 36% | Lathril 19% | Edgar 28.5%; turno médio 9.5).
+- 11/12 ~20h: origin/maldicoes-prova-3 @ 362d93a6 (WRAITHSEER) juntado: conflito com o 113 no "escolher nome" — ficaram os dois
+  (o 'carta' = Pithing Needle via nomear.ts; o 'nome' = Curse of Silence, não-terreno dos oponentes); M.ativBloqueada(e, o, a)
+  aceita a habilidade ou true (de mana): menosMana e excetoManaLealdade juntos. Cemetery Prowler virou prova (4 Forest na cena).
+- 11/12 ~20h20: lote 36 (banco30-lote36, 24 verdes, 1 reprovada): Giant Growth, Snakeskin Veil, Blossoming Defense, Simic Charm
+  (3 modos), Verduran Enchantress, Font of Fertility, Starfield Mystic, Archon of Sun's Grace, Hallowed Haunting, Cryptolith Rite,
+  Mirari's Wake, Privileged Position, Growing Ranks, Mindwrack Harpy, Vision Skeins, Spore Frog, Riot Control, Wear Down (presente),
+  Junk Winder, Twenty-Toed Toad, Witty Roastmaster, Molten Gatekeeper (desenterrar), Frontier Bivouac, Lush Portico.
+  REPROVADA: Rites of Flourishing (terraExtra afeta "cadaJogador" não é lido).
+  Com o Prowler consertado, 13 fotos da análise (analise.test.ts) mudaram (ex.: Stangg "Decimate → Cemetery Prowler"): atualizadas
+  com -u; zonas.ts voltou ao teto (268). npm test: 3024+ ok antes das fotos; check 0 erros.
+- Dicas do lote 36: com nada para fazer na principal o M.avancar pula até 'atacar' (provar mana pelo podeConjurar, não por
+  mana()). Terreno extra: M.terrenosPorTurno(e, j). respE de terreno anda até o fim do passo (o agente passa).
 ## Próximo
-1. Lote 36 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 37 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).

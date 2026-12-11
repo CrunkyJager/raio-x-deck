@@ -137,8 +137,8 @@ prova('Taurean Mauler', 'metamorfo; oponente conjura: pode ganhar +1/+1', () => 
 });
 // ---------- verde ----------
 prova('Druid of the Anima', '{T}: {R}, {G} ou {W}', () => { const e = cena({ campo: [[0, 'Druid of the Anima']] }); ok(tem(pacotes(e, objN(e, 0, 'Druid of the Anima')), 'R', 'G', 'W'), 'R, G e W'); });
-reprovada('Cemetery Prowler', 'vigilância; entra/ataca: exila carta de um cemitério; mágicas custam {1} a menos por tipo em comum', 'com Hill Giant no cemitério do oponente e o meu vazio, entra e nada é exilado: o mover do banco não tem dono e o motor (fx/zonas.ts) lê sem dono como "voce"; "a graveyard" pede dono "qualquer"', () => {
-  const e = cena({ campo: [...terrenos(3, 0, 'Forest'), [0, 'Wastes']], mao: [[0, 'Cemetery Prowler'], [0, 'Grizzly Bears'], [0, 'Lightning Bolt']] }); noCemit(e, 'Hill Giant', 1);
+prova('Cemetery Prowler', 'vigilância; entra/ataca: exila carta de um cemitério; mágicas custam {1} a menos por tipo em comum', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Forest'), mao: [[0, 'Cemetery Prowler'], [0, 'Grizzly Bears'], [0, 'Lightning Bolt']] }); noCemit(e, 'Hill Giant', 1);
   joga(e, 'Cemetery Prowler', pega(e, 'Hill Giant')); ok(naZona(e, 1, 'exilio').includes('Hill Giant'), 'Giant exilado'); ok(M.temKw(e, objN(e, 0, 'Cemetery Prowler'), 'vigilancia'), 'vigilância');
   ok(podeConjurar(e, 'Grizzly Bears'), 'Bears {1}{G} com só um Forest (criatura em comum)');
 });
