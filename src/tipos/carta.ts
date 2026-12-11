@@ -239,7 +239,10 @@ export interface RxFiltro {
    */
   sub?: string[];
   super?: string[];
-  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
+  /**
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
+   */
+  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
   dono?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
   /**
    * cor; lista = alguma destas (Goblin Anarchomancer: vermelha OU verde)
@@ -386,7 +389,7 @@ export interface RxFiltro {
   /**
    * não tem este nome ("not named Tiamat")
    */
-  naoNome?: string | string[];   // lista: só uso interno do motor (fx/maldicao.ts)
+  naoNome?: string;
   /**
    * Montaria selada neste turno (702.171b)
    */
@@ -1221,7 +1224,10 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
-  anexarJog?: 'encantado';   // buscar: Aura de jogador entra presa ao encantado (Curse of Misfortunes)
+  /**
+   * buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   */
+  anexarJog?: 'encantado';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
@@ -1783,6 +1789,7 @@ export interface RxGat {
     | 'compra'
     | 'ganhaVida'
     | 'perdeVida'
+    | 'perdeJogo'
     | 'sacrificado'
     | 'marcadorPosto'
     | 'alvoDe'
@@ -1836,9 +1843,9 @@ export interface RxGat {
     | 'proximaPrincipal'
     | 'cadaPrincipal';
   /**
-   * ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
+   * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
-  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido';
+  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'encantado';
   /**
    * dano: true = só dano de combate; false = só dano fora de combate ("noncombat damage": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano
    */

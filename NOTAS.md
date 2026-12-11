@@ -1,5 +1,13 @@
 # Notas do projeto — Raio-X do Deck
 
+## Unluckiest (maldições): prova e motor (11/12/2026, WRAITHSEER, ramo `maldicoes-prova` sobre a junta-302)
+- Placar: no banco 78/78 · motor joga 56/78 · testada 57/78. Casos em `src/motor/testes/prova/unluckiest.test.ts` (maldição presa: `e.por(j, nome, { obj: { encJog } })`).
+- Motor: `naoPodeConjurar` com afeta 'encantado' (Curse of Exhaustion); evento de gatilho `perdeJogo` (solto em `M.sair` antes de o jogador sair; Curse of Vengeance); `naoPrimeira` também em `conjura` (`M.primeiraConj`, Curse of Shaken Faith).
+- Banco: Misfortunes, Unbinding, Vengeance, Shaken Faith, Eye of Nidhogg (incitada), Overwhelming Splendor (`ptDefinido` com filtro; o `pBase` no `continuo` com filtro não vale).
+- Com o SPIRITSEER (lote 108, ramo dele): Predation, Thirst, Obsession, Trespasser's, Restless Dead (ele escreve, eu provo depois).
+- Faltam: Surveillance (espera o `anexadoA 'encantado'` do SPIRITSEER), Echoes, Silence, Hospitality, Maddening Hex, o bloqueio de habilidades da Splendor; fora as maldições: Unluckiest Planeswalker, Alexios, Alicia, Bigger on the Inside, Brazen Bluff, Forge of Heroes, Jaya's Phoenix, Liliana's/Rowan's Talent, Puppet Master, Smoke Spirits' Aid.
+- Também hoje: Valakut Exploration (conserto-valakut ea0f09e5, comEste/exiladaPorEste) e afinidade por subtipo (conserto-afinidade 70ff529c, Banquet Guests), os dois provados pelo EXARCH.
+
 ## Sanctum of Calm Waters: "pode X; se fizer, Y" com o pode no gatilho (11/12/2026, WRAITHSEER, ramo `conserto-sanctum`)
 - O `talvez` do gatilho inteiro (603.5, `pilha.ts`) não gravava nada no ctx, e o `se: {pagou: true}` do efeito seguinte dava falso: a Sanctum comprava e não descartava. Agora o sim grava `ctx.talvezGat`, e o `se.pagou` usa esse sim quando nenhum efeito anterior gravou `ctx.pagou` (`estado/filtros.ts`). Efeito com talvez próprio ou sacrifício continua mandando. Caso 603.5 Sanctum.
 
