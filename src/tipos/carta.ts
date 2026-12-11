@@ -1973,6 +1973,7 @@ export interface RxEst {
     | 'ganhaAtivadas'
     | 'deveBloquear'
     | 'danoPelaResist'
+    | 'tripulaComMais'
     | 'darFuga'
     | 'darRetrace'
     | 'darBis'

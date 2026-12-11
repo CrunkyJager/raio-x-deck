@@ -5,6 +5,7 @@ import './estado/dados';
 import './estado/zonas';
 import './estado/jogo';
 import './estado/dano-combate';
+import './estado/poder-tripular';
 import './estado/compras';
 import './estado/habilidades';
 import './estado/filtros';

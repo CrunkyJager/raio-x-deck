@@ -4104,6 +4104,22 @@ caso('702.122a', "tripular: Rolling Hamsphere (tripular 3) vira as criaturas com
   M.avancar(f); ok(!f.perg.ops.some(op => op.a === 'ativar' && op.id === f.campo[0]), 'poder 2 < 3: não');
 });
 
+caso('702.122a', "Prodigy's Prototype: o Piloto (1/1) tripula como se tivesse 2 de poder a mais; só no tripular (selar e o poder dele não mudam)", () => {
+  ok(!M.carta("Prodigy's Prototype").falta, 'saiu do falta');
+  const piloto = M.carta("Prodigy's Prototype").gat[0].fx[0].token;
+  const e = cena({ campo: [[0, 'Rolling Hamsphere']] }); e.pend = [];
+  const [p] = M.criarFichas(e, 0, piloto, 1); p.doente = false; const h = e.objs[e.campo[0]];
+  igual(M.poder(e, p), 1, 'o poder dele continua 1');
+  M.avancar(e);
+  const k = e.perg.ops.findIndex(op => op.a === 'ativar' && op.id === h.id);
+  ok(k >= 0, 'tripular 3 oferecido só com o Piloto (1 + 2)'); M.responder(e, k); resolveCom(e);
+  ok(M.temTipo(e, h, 'Creature') && p.virada, 'o Piloto virou e o Hamsphere virou criatura');
+  const f = cena({ campo: [[0, 'Caustic Bronco']] }); f.pend = [];
+  const [q] = M.criarFichas(f, 0, piloto, 1); q.doente = false; const b = f.objs[f.campo[0]];
+  const ks = M.atvDe(f, b).findIndex(a => a._selar);
+  ok(ks >= 0 && !M.podeAtivar(f, 0, b, ks), 'selar 3 não conta o bônus: o Piloto sozinho não sela');
+});
+
 caso('701.19', "buscar até uma contagem (Scapeshift: tantos terrenos quanto sacrificou; The World Tree: quantos God quiser); ganhar vida igual à resistência de quem entrou (Verdant Sun's Avatar)", () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest']] });
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };

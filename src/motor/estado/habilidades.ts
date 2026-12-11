@@ -88,7 +88,7 @@ const cicloTipoDe = (kw: PalavraChave) => {
 const TRIP = new WeakMap<object, any>();
 const tripularDe = (kw: PalavraChave) => {
   let a = TRIP.get(kw);
-  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
+  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n, tripular: true } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
   return a;
 };
 // selar N (CR 702.171a): "vire outras criaturas desviradas suas com poder total N ou mais: esta Montaria fica selada até o

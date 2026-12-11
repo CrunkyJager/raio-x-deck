@@ -137,6 +137,8 @@ export interface Motor {
   temTipo(e: Estado, o: Obj, t: string): boolean;
   poder(e: Estado, o: Obj): number;
   poderDeDano(e: Estado, o: Obj): number;
+  poderTripular(e: Estado, o: Obj): number;
+  poderNoCusto(e: Estado, o: Obj, vo: { tripular?: boolean }): number;
   resistencia(e: Estado, o: Obj): number;
   vivos(e: Estado): number[];
   comprar(e: Estado, j: number, qtd?: number, opc?: any): any;
