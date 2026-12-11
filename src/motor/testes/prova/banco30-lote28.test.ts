@@ -3,7 +3,7 @@
 // remoção avulsa; os Hobbits da Comida: Banquet Guests, Feasting Hobbit, Rapacious Guest, Prize Pig, Innkeeper, Pony).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas. O grimório da cena é só Wastes (terreno básico).
 import { appendFileSync } from 'node:fs';
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao' || o.v === false || /n[ãa]o/i.test(JSON.stringify(o))) : -1;
@@ -134,8 +134,7 @@ prova('Banquet Guests', 'atropelar; entra com 2X +1/+1; {2}, sacrifica Comida: i
   igual(mais1(g), 4, 'X = 2: quatro +1/+1'); ok(M.temKw(e, g, 'atropelar'), 'atropelar');
   ativa(e, 'Banquet Guests'); resolveTudo(e); ok(M.temKw(e, g, 'indestrutivel'), 'indestrutível'); igual(comidas(e).length, 0, 'sacrificou a Comida');
 });
-reprovada('Banquet Guests', 'afinidade por Comida: {1} a menos por Comida sua',
-  'com 4 terrenos e 2 Comidas, o maior X oferecido é 2 (devia ser 4): reducoes() em mana.ts conta a afinidade por tipo ({tipo:[k.tipo]}), e Food é subtipo de artefato, então nenhuma Comida conta', () => {
+prova('Banquet Guests', 'afinidade por Comida: {1} a menos por Comida sua', () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes')], mao: [[0, 'Banquet Guests']] }); comida(e); comida(e);
   joga(e, 'Banquet Guests', (p: any) => p.tipo === 'x' ? 0 : -1); igual(mais1(objN(e, 0, 'Banquet Guests')), 8, 'X = 4');
 });

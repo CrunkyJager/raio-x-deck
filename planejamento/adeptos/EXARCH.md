@@ -161,6 +161,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   bloqueada"; ativa(e, nome, k) usa k = índice entre as ativações oferecidas, não o número da habilidade. testada.mjs lia o
   laço for (const n of [...]) do lote 27 como lista de cartas (contava Forest/Island/Plains): virou forEach.
   Pasta prova 1257 ok / 6 pulados / 0 falha. Testada 1089/4189, banco30 719/1538.
+  Juntado origin/conserto-afinidade (WRAITHSEER @ 70ff529c): Banquet Guests virou prova. Pasta prova 1258 ok / 5 pulados / 0 falha.
 ## Próximo
 1. Juntar a v0.299 do main quando sair e conferir a prova da Sisay/Agatha (pedido do FARSEER).
 2. Lote 29 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
