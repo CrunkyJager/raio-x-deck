@@ -92,5 +92,14 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Faltam no Sisay: Mindbreak Trap, Force of Will, Flusterstorm, Oath of Teferi, Aminatou, Nicol Bolas, Oko, Wishclaw, Deflecting Swat,
   Fierce Guardianship, Boseiju, Otawara, Touch the Spirit Realm, Dihada, Ertai, Tyvar, The One Ring, Legolas's Quick Reflexes, Strix
   Serenade, Marvin. Na Magda: Blazing Firesinger, Flare of Duplication, Return the Favor.
+- 11/12 ~11h40: lote 2 dos decks do Felipe (as que faltavam já estavam no banco). sisay.test.ts +21 verdes: Force of Will (vida +
+  carta azul exilada), Flusterstorm, Mindbreak Trap, Fierce Guardianship e Deflecting Swat (grátis com comandante; Swat desvia
+  Unsummon), Strix Serenade, Ertai (modo m:1), Aminatou +1/−1, Nicol Bolas −3, Oko +2/+1, Wishclaw (entra com 3, busca, troca de
+  dono), Boseiju e Otawara (canalizar), Touch the Spirit Realm, Dihada +2, Tyvar (ímpeto p/ ativar, +1), The One Ring, Legolas's
+  Quick Reflexes, Marvin. magda.test.ts +3: Flare of Duplication (sacrifica criatura vermelha), Return the Favor (spree copia),
+  Blazing Firesinger (cópia de Seething Song custa {2}{R}; ler a reserva antes de trocar de etapa). REPROVADAS → WRAITHSEER:
+  Oath of Teferi (atrasado guarda o ts de antes do exílio: a carta não volta; Eerie Interlude igual), Nicol Bolas +1 (descarta em
+  vez de exilar mão/permanente), Dihada −3 (sem Tesouros). Dica: o `joga` com o 2º avancar pode passar do turno (Ertai/Legolas):
+  conjurar direto. Testada 926/4083, mesa 426/448. Na pasta prova só falha a mana da Moonsnare (junta-294).
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

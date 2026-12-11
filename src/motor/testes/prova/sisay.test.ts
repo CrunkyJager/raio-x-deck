@@ -1,6 +1,6 @@
 // src/motor/testes/prova/sisay.test.ts — T69: cartas do deck planejamento/decks/sisay-lendas.txt (prioridade do Felipe, 11/12).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar, ate, atacaCom, fecha, andaAte } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sub = (e: any, o: any, t: string) => (M.dadoDe(e, o).sub || []).includes(t);
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -156,4 +156,118 @@ prova('Sisay, Weatherlight Captain', '{W}{U}{B}{R}{G}: busca permanente lendári
   M.avancar(e); ativa(e, 'Sisay, Weatherlight Captain'); const viu: string[] = [];
   resolveTudo(e, ou((p: any) => { if (p.tipo === 'escolherCarta') { viu.push(...p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n)); return Math.max(0, pega(e, 'Tataru Taru')(p)); } return -1; }, alvoJ(1), sim));
   ok(noCampo(e, 0).includes('Tataru Taru'), 'Tataru (VM 2 < 4) no campo'); ok(!viu.includes('Oath of Teferi'), 'Oath (VM 5) não oferecido');
+});
+
+// ---------- cartas que entraram no banco depois (lote 2 do Sisay) ----------
+const ilhas = (n: number) => Array(n).fill(0).map(() => [0, 'Island'] as [number, string]);
+const comCmd = (e: any) => { const g = e.por(0, 'Sisay, Weatherlight Captain'); g.cmd = true; g.doente = false; return g; };
+prova('Force of Will', 'paga 1 de vida e exila carta azul da mão no lugar do custo: anula mágica', () => {
+  const e = cena({ mao: [[0, 'Force of Will'], [0, 'Opt']] }); oponenteConjura(e, 'Brainstorm'); responde(e, 'Force of Will', ou(pega(e, 'Opt'), sim));
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); igual(e.jogs[0].vida, 39); ok(naZona(e, 0, 'exilio').includes('Opt'), 'Opt exilado');
+});
+prova('Flusterstorm', 'anula instantânea/feitiço a menos que pague {1} (oponente sem mana sobrando)', () => {
+  const e = cena({ campo: ilhas(1), mao: [[0, 'Flusterstorm']] }); oponenteConjura(e, 'Brainstorm', 1); responde(e, 'Flusterstorm', ou(naoPagar, sim));
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada');
+});
+prova('Mindbreak Trap', 'exila mágica alvo (pagando {2}{U}{U})', () => {
+  const e = cena({ campo: ilhas(4), mao: [[0, 'Mindbreak Trap']] }); oponenteConjura(e, 'Brainstorm'); responde(e, 'Mindbreak Trap', pega(e, 'Brainstorm'));
+  ok(naZona(e, 1, 'exilio').includes('Brainstorm'), 'exilada');
+});
+prova('Fierce Guardianship', 'com comandante, grátis: anula mágica não-criatura', () => {
+  const e = cena({ cmd: ['Sisay, Weatherlight Captain'], mao: [[0, 'Fierce Guardianship']] }); comCmd(e); oponenteConjura(e, 'Brainstorm'); responde(e, 'Fierce Guardianship');
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada');
+});
+prova('Strix Serenade', 'anula mágica de artefato/criatura/planeswalker; o dono ganha Pássaro 2/2 voador', () => {
+  const e = cena({ campo: ilhas(1), mao: [[0, 'Strix Serenade']] }); oponenteConjura(e, 'Sol Ring'); responde(e, 'Strix Serenade');
+  ok(naZona(e, 1, 'cemiterio').includes('Sol Ring'), 'anulada'); const f = fichas(e, 1); igual(f.length, 1); igual(pt(e, f[0]), [2, 2]); ok(M.temKw(e, f[0], 'voar'), 'voa');
+});
+prova('Ertai Resurrected', 'lampejo; entra: destrói outra criatura alvo e o controlador dela compra 1', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [1, 'Hill Giant']], mao: [[0, 'Ertai Resurrected']] }); const o0 = mao(e, 1);
+  M.avancar(e); conj(e, 'Ertai Resurrected'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 1) : -1, pega(e, 'Hill Giant'), sim));
+  ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'destruído'); igual(mao(e, 1), o0 + 1, 'oponente comprou');
+});
+reprovada('Oath of Teferi', 'entra: exila outra permanente sua e ela volta no próximo passo final', 'o gatilho atrasado guarda o alvo pelo ts de antes do exílio e não acha a carta exilada (Eerie Interlude igual): ela não volta', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Sol Ring']], mao: [[0, 'Oath of Teferi']] });
+  joga(e, 'Oath of Teferi', pega(e, 'Sol Ring')); ok(!noCampo(e, 0).includes('Sol Ring'), 'exilado'); andaAte(e, 'limpeza', sim); ok(noCampo(e, 0).includes('Sol Ring'), 'voltou no passo final');
+});
+prova('Aminatou, the Fateshifter', '+1: compra 1 e põe uma carta da mão no topo', () => {
+  const e = cena({ campo: [[0, 'Aminatou, the Fateshifter']], mao: [[0, 'Forest']] }); const m0 = mao(e); const g0 = e.jogs[0].zonas.grimorio.length;
+  M.avancar(e); ativa(e, 'Aminatou, the Fateshifter', 0); resolveTudo(e, pega(e, 'Forest')); igual([mao(e), e.jogs[0].zonas.grimorio.length], [m0, g0]); igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, 'Forest', 'Forest no topo');
+});
+prova('Aminatou, the Fateshifter', '−1: exila outra permanente sua e devolve ao campo (Tataru entra de novo: compra)', () => {
+  const e = cena({ campo: [[0, 'Aminatou, the Fateshifter'], [0, 'Tataru Taru']] }); const m0 = mao(e);
+  M.avancar(e); ativa(e, 'Aminatou, the Fateshifter', 1); resolveTudo(e, ou(pega(e, 'Tataru Taru'), alvoJ(1), sim)); ok(noCampo(e, 0).includes('Tataru Taru'), 'voltou'); igual(mao(e), m0 + 1, 'ETB de novo');
+});
+reprovada('Nicol Bolas, Dragon-God', '+1: você compra 1; o oponente exila carta da mão ou permanente', 'o banco escreve descartar (vai ao cemitério), não exilar carta da mão ou permanente', () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God']], mao: [[1, 'Forest']] }); const m0 = mao(e);
+  M.avancar(e); ativa(e, 'Nicol Bolas, Dragon-God', 0); resolveTudo(e); igual(mao(e), m0 + 1); igual(mao(e, 1), 0, 'oponente exilou a Forest'); ok(naZona(e, 1, 'exilio').includes('Forest'), 'no exílio');
+});
+prova('Nicol Bolas, Dragon-God', '−3: destrói criatura ou planeswalker alvo', () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God'], [1, 'Hill Giant']] }); M.avancar(e); ativa(e, 'Nicol Bolas, Dragon-God', 1); resolveTudo(e, pega(e, 'Hill Giant'));
+  ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'destruído');
+});
+prova('Oko, Thief of Crowns', '+2: ficha de Comida', () => {
+  const e = cena({ campo: [[0, 'Oko, Thief of Crowns']] }); M.avancar(e); ativa(e, 'Oko, Thief of Crowns', 0); resolveTudo(e); const f = fichas(e); igual(f.length, 1); ok(sub(e, f[0], 'Food'), 'Comida');
+});
+prova('Oko, Thief of Crowns', '+1: artefato/criatura alvo vira Alce verde 3/3 sem habilidades', () => {
+  const e = cena({ campo: [[0, 'Oko, Thief of Crowns'], [1, 'Serra Angel']] }); M.avancar(e); ativa(e, 'Oko, Thief of Crowns', 1); resolveTudo(e, pega(e, 'Serra Angel'));
+  const a = objN(e, 1, 'Serra Angel'); igual(pt(e, a), [3, 3]); ok(!M.temKw(e, a, 'voar'), 'perdeu voar'); ok(sub(e, a, 'Elk'), 'Alce');
+});
+prova('Wishclaw Talisman', '{1}, {T}, tira marcador: busca qualquer carta para a mão; o oponente ganha o controle', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Wishclaw Talisman']] }); e.por(0, 'Hill Giant', { zona: 'grimorio' });
+  joga(e, 'Wishclaw Talisman'); igual((objN(e, 0, 'Wishclaw Talisman').marc as any)?.wish, 3, 'entra com 3 marcadores'); M.avancar(e); ativa(e, 'Wishclaw Talisman'); resolveTudo(e, (p: any) => p.tipo === 'escolherCarta' ? Math.max(0, pega(e, 'Hill Giant')(p)) : -1);
+  ok(naZona(e, 0, 'mao').includes('Hill Giant'), 'na mão'); ok(noCampo(e, 1).includes('Wishclaw Talisman'), 'oponente controla');
+});
+prova('Boseiju, Who Endures', 'canalizar {1}{G}: destrói artefato do oponente; ele pode buscar terreno básico', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [1, 'Sol Ring']], mao: [[0, 'Boseiju, Who Endures']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Boseiju, Who Endures'); resolveTudo(e, pega(e, 'Sol Ring'));
+  ok(naZona(e, 1, 'cemiterio').includes('Sol Ring'), 'destruído'); ok(naZona(e, 0, 'cemiterio').includes('Boseiju, Who Endures'), 'descartado');
+});
+prova('Otawara, Soaring City', 'canalizar {3}{U}: devolve criatura alvo à mão do dono', () => {
+  const e = cena({ campo: [...ilhas(4), [1, 'Hill Giant']], mao: [[0, 'Otawara, Soaring City']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Otawara, Soaring City'); resolveTudo(e, pega(e, 'Hill Giant'));
+  ok(naZona(e, 1, 'mao').includes('Hill Giant'), 'na mão'); ok(naZona(e, 0, 'cemiterio').includes('Otawara, Soaring City'), 'descartado');
+});
+prova('Touch the Spirit Realm', 'entra: exila criatura alvo até sair do campo', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [1, 'Hill Giant']], mao: [[0, 'Touch the Spirit Realm']] });
+  joga(e, 'Touch the Spirit Realm', pega(e, 'Hill Giant')); ok(naZona(e, 1, 'exilio').includes('Hill Giant'), 'exilado');
+});
+prova('Dihada, Binder of Wills', '+2: criatura lendária alvo ganha vigilância, vínculo com a vida e indestrutível', () => {
+  const e = cena({ campo: [[0, 'Dihada, Binder of Wills'], [0, 'Tataru Taru']] }); M.avancar(e); ativa(e, 'Dihada, Binder of Wills', 0); resolveTudo(e, pega(e, 'Tataru Taru'));
+  const t = objN(e, 0, 'Tataru Taru'); ok(M.temKw(e, t, 'vigilancia') && M.temKw(e, t, 'vinculoVida') && M.temKw(e, t, 'indestrutivel'), 'três');
+});
+reprovada('Dihada, Binder of Wills', '−3: revela 4, lendárias na mão, resto no cemitério e um Tesouro por carta', 'o banco não cria os Tesouros (anotado em falta)', () => {
+  const e = cena({ campo: [[0, 'Dihada, Binder of Wills']] }); for (const n of ['Forest', 'Tataru Taru', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' });
+  M.avancar(e); ativa(e, 'Dihada, Binder of Wills', 1); resolveTudo(e, sim); ok(naZona(e, 0, 'mao').includes('Tataru Taru'), 'lendária na mão'); igual(fichas(e).length, 3, '3 Tesouros');
+});
+prova('Tyvar, Jubilant Brawler', 'criaturas suas ativam como se tivessem ímpeto (Elves recém-chegado dá mana); +1: desvira criatura', () => {
+  const e = cena({ campo: [[0, 'Tyvar, Jubilant Brawler'], [0, 'Llanowar Elves', { doente: true }]] }); ok(tem(pacotes(e, objN(e, 0, 'Llanowar Elves')), 'G'), 'Elves dá G');
+  const s = cena({ campo: [[0, 'Tyvar, Jubilant Brawler'], [0, 'Grizzly Bears', { virada: true }]] }); M.avancar(s); ativa(s, 'Tyvar, Jubilant Brawler', 0); resolveTudo(s, pega(s, 'Grizzly Bears'));
+  ok(!objN(s, 0, 'Grizzly Bears').virada, 'desvirou');
+});
+prova('The One Ring', 'indestrutível; {T}: marcador de fardo e compra 1 por marcador', () => {
+  const e = cena({ campo: [[0, 'The One Ring']] }); const r = objN(e, 0, 'The One Ring'); ok(M.temKw(e, r, 'indestrutivel'), 'indestrutível'); const m0 = mao(e);
+  M.avancar(e); ativa(e, 'The One Ring'); resolveTudo(e); igual(mao(e), m0 + 1);
+});
+prova("Legolas's Quick Reflexes", 'desvira criatura alvo; ela ganha alcance e resistência a magia', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Grizzly Bears', { virada: true }]], mao: [[0, "Legolas's Quick Reflexes"]] }); M.avancar(e); conj(e, "Legolas's Quick Reflexes"); resolveTudo(e, pega(e, 'Grizzly Bears'));
+  const b = objN(e, 0, 'Grizzly Bears'); ok(!b.virada, 'desvirou'); ok(M.temKw(e, b, 'alcance') && M.temKw(e, b, 'antimagia'), 'alcance e hexproof');
+});
+prova('Marvin, Murderous Mimic', 'tem as habilidades ativadas das suas criaturas (Llanowar Elves: {T}: {G})', () => {
+  const e = cena({ campo: [[0, 'Marvin, Murderous Mimic'], [0, 'Llanowar Elves']] }); ok(tem(pacotes(e, objN(e, 0, 'Marvin, Murderous Mimic')), 'G'), 'Marvin dá G');
+});
+prova('Deflecting Swat', 'com comandante, grátis: muda o alvo (Unsummon do oponente no meu urso vai para o Hill Giant dele)', () => {
+  const e = cena({ cmd: ['Sisay, Weatherlight Captain'], campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Island']], mao: [[0, 'Deflecting Swat'], [1, 'Unsummon']] }); comCmd(e);
+  e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const p = e.perg; let k = -1;
+    if (p.j === 1 && p.tipo === 'alvo') k = pega(e, 'Grizzly Bears', 0)(p);
+    else if (p.j === 1) k = p.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Unsummon');
+    if (k < 0) k = p.ops.findIndex((o: any) => o.a === 'passar');
+    M.responder(e, k, (x: any) => x.pilha.length > 0);
+  }
+  if (e.perg && e.perg.tipo === 'alvo') M.responder(e, pega(e, 'Grizzly Bears', 0)(e.perg), (x: any) => x.pilha.length > 0);
+  ok(e.pilha.length, 'Unsummon na pilha'); if (!e.perg) M.avancar(e);
+  responde(e, 'Deflecting Swat', ou(pega(e, 'Unsummon'), pega(e, 'Hill Giant', 1), sim));
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'urso ficou'); ok(naZona(e, 1, 'mao').includes('Hill Giant'), 'Hill Giant voltou à mão');
 });

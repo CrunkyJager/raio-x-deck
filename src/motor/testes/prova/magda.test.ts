@@ -1,6 +1,6 @@
 // src/motor/testes/prova/magda.test.ts — T69: cartas do deck planejamento/decks/magda.txt (prioridade do Felipe, 11/12).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar, ate, atacaCom, fecha, andaAte, alvoJog } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sub = (e: any, o: any, t: string) => (M.dadoDe(e, o).sub || []).includes(t);
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -114,4 +114,24 @@ prova('Siege Smash', 'modo 1: destrói artefato alvo; modo 2: criatura alvo +3/+
   const s = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears']], mao: [[0, 'Siege Smash']] });
   joga(s, 'Siege Smash', ou((p: any) => p.tipo === 'modo' || p.tipo === 'escolher' ? 1 : -1, pega(s, 'Grizzly Bears'))); const b = objN(s, 0, 'Grizzly Bears');
   igual(pt(s, b), [5, 4]); ok(M.temKw(s, b, 'atropelar'), 'atropelar');
+});
+
+// ---------- cartas que entraram no banco depois (lote 2 da Magda) ----------
+const shockComResposta = (e: any, resposta: string, f = (_p: any) => -1) => {
+  M.avancar(e); conj(e, 'Shock'); alvoJog(e, 1); ok(e.pilha.length === 1 && e.perg && e.perg.j === 0, 'Shock na pilha e prioridade comigo');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === resposta); resolveTudo(e, ou(f, pega(e, 'Shock'), sim));
+};
+prova('Flare of Duplication', 'sacrifica criatura vermelha (não ficha) no lugar do custo: copia instantânea (Shock 2 + 2)', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Hill Giant']], mao: [[0, 'Shock'], [0, 'Flare of Duplication']] });
+  shockComResposta(e, 'Flare of Duplication', pega(e, 'Hill Giant')); igual(e.jogs[1].vida, 36); ok(naZona(e, 0, 'cemiterio').includes('Hill Giant'), 'sacrificou');
+});
+prova('Return the Favor', 'spree +{1}: copia mágica instantânea (Shock 2 + 2)', () => {
+  const e = cena({ campo: terrenos(4), mao: [[0, 'Shock'], [0, 'Return the Favor']] });
+  shockComResposta(e, 'Return the Favor', (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 0) : -1); igual(e.jogs[1].vida, 36);
+});
+prova('Blazing Firesinger', 'Anão; entra preparada: conjurar a cópia de Seething Song ({2}{R}) dá {R}{R}{R}{R}{R}', () => {
+  const e = cena({ campo: terrenos(6), mao: [[0, 'Blazing Firesinger']] }); joga(e, 'Blazing Firesinger'); const b = objN(e, 0, 'Blazing Firesinger');
+  ok(sub(e, b, 'Dwarf'), 'Anão'); ok(b.preparada, 'preparada'); const cop = e.jogs[0].zonas.exilio.find((id: number) => e.objs[id].copiaPrep); ok(cop !== undefined, 'cópia no exílio');
+  if (!e.perg) M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && o.id === cop); ok(k >= 0, 'cópia oferecida');
+  M.responder(e, k, (x: any) => (x.jogs[0].reserva.R || 0) > 0 || x.turno.passo !== 'principal1'); igual(e.jogs[0].reserva.R || 0, 5, 'reserva antes de esvaziar'); ok(!b.preparada, 'despreparou');
 });
