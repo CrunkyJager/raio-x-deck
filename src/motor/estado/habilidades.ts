@@ -192,12 +192,12 @@ const atvDe0 = (e: Estado, o: Obj) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
-  if (o.ganhos && o.ganhos.atv && !sem) b = b.concat(o.ganhos.atv);
-  if (o.ganhos && o.ganhos.atvT && !sem) b = b.concat(o.ganhos.atvT);   // até o fim do turno (Quicksilver Elemental)
+  if (o.ganhos && !sem) b = b.concat(o.ganhos.atv || [], o.ganhos.atvT || []);   // atvT: até o fim do turno (Quicksilver Elemental)
   const h = M.temHabil(e) && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o)); else if (o.zona === 'campo') b = b.concat(M.ativadasDadas(e, o, atvCarta));   // caldeirao.ts
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
-    for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
+    for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) {   // soLealdade: Nicol Bolas, Dragon-God
+      const l = atvCarta(M.dadoDe(e, x)).filter(a => !s.soLealdade || a.lealdade !== undefined); b = b.concat(s.qualquerCor ? l.map(qualquerCorDe) : l); }
   return comEquipDado(e, o, h.length ? b.concat(h) : b);   // + equipar dado por camada (Puresteel Paladin)
 };
 /** alguém no campo (ou emblema/efeito temporário: Liliana −6) dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */

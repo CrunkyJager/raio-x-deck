@@ -239,7 +239,10 @@ export interface RxFiltro {
    */
   sub?: string[];
   super?: string[];
-  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
+  /**
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
+   */
+  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
   dono?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
   /**
    * cor; lista = alguma destas (Goblin Anarchomancer: vermelha OU verde)
@@ -264,9 +267,9 @@ export interface RxFiltro {
   poder?: RxCompara;
   resist?: RxCompara;
   /**
-   * este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
+   * encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: "the number of Curses attached to them"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
    */
-  anexadoA?: 'este' | 'equipada';
+  anexadoA?: 'este' | 'equipada' | 'encantado';
   /**
    * presa (Aura/Equipamento) a um objeto que bate no filtro ("each Aura you control that's attached to a creature": Sage's Reverie)
    */
@@ -386,7 +389,7 @@ export interface RxFiltro {
   /**
    * não tem este nome ("not named Tiamat")
    */
-  naoNome?: string | string[];   // lista: só uso interno do motor (fx/maldicao.ts)
+  naoNome?: string;
   /**
    * Montaria selada neste turno (702.171b)
    */
@@ -1221,7 +1224,10 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
-  anexarJog?: 'encantado';   // buscar: Aura de jogador entra presa ao encantado (Curse of Misfortunes)
+  /**
+   * buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   */
+  anexarJog?: 'encantado';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
@@ -1783,6 +1789,7 @@ export interface RxGat {
     | 'compra'
     | 'ganhaVida'
     | 'perdeVida'
+    | 'perdeJogo'
     | 'sacrificado'
     | 'marcadorPosto'
     | 'alvoDe'
@@ -1836,9 +1843,9 @@ export interface RxGat {
     | 'proximaPrincipal'
     | 'cadaPrincipal';
   /**
-   * ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
+   * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
-  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido';
+  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'encantado';
   /**
    * dano: true = só dano de combate; false = só dano fora de combate ("noncombat damage": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano
    */
@@ -2200,6 +2207,10 @@ export interface RxEst {
    * ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b); podeJogar: a mana paga como se fosse de qualquer tipo para conjurar o que a permissão deixa (Tinybones: "mana of any type can be spent to cast those spells")
    */
   qualquerCor?: boolean;
+  /**
+   * ganhaAtivadas: só as habilidades de lealdade dos objetos de f (Nicol Bolas, Dragon-God: "has all loyalty abilities of all other planeswalkers on the battlefield")
+   */
+  soLealdade?: true;
   /**
    * reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)
    */

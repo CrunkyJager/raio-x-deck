@@ -144,7 +144,7 @@ M.jogFez = (e: Estado, j: number, k: string) =>
 const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'naoPodeConjurar'
   && M.naoConjQuem(s, t.ctrl, j) && M.naoConjVale(e, j, s, o, { ctrl: t.ctrl } as Obj))) || indice(e).est.some(id => {
   const F = e.objs[id];
-  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && M.naoConjQuem(s, F.ctrl, j)
+  return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && M.naoConjQuem(s, F.ctrl, j, F.encJog)
     && M.naoConjVale(e, j, s, o, F) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
 M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o) || M.lendaSemBase(e, j, o);
