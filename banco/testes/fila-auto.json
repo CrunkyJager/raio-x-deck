@@ -523,6 +523,56 @@
    "carta": "Lifecraft Engine",
    "situacao": "entra escolhendo Elf; você controla 2 Elfos 1/1 e tripula o Engine com criaturas de poder 3",
    "espera": "os Elfos ficam 2/2; o Engine vira criatura Elf 4/4, sem o +1/+1"
+  },
+  {
+   "carta": "Magda, the Hoardmaster",
+   "situacao": "na sua fase principal, com 3 Tesouros, você sacrifica os 3",
+   "espera": "cria 1 ficha 4/4 vermelha de Escorpião Dragão com voar e pressa; no combate não daria para ativar"
+  },
+  {
+   "carta": "Manhole Missile",
+   "situacao": "você mira uma 3/3 do oponente e põe 1 terreno da mão no fundo do grimório",
+   "espera": "a 3/3 leva 3 de dano e morre; você compra 1 carta"
+  },
+  {
+   "carta": "Mobile Homestead",
+   "situacao": "tripulado, ataca com uma Floresta no topo do grimório",
+   "espera": "pode pôr a Floresta no campo virada; se o topo fosse mágica, fica onde está"
+  },
+  {
+   "carta": "Óin the Brave",
+   "situacao": "você controla Óin e mais 2 artefatos; paga {1}, vira Óin e descarta 1 carta",
+   "espera": "Óin fica 2/3 com pressa; você compra 1 carta"
+  },
+  {
+   "carta": "Peter Parker's Camera",
+   "situacao": "dispara a habilidade de entrar do seu Elvish Visionary; você paga {2}, vira a Câmera e tira 1 marcador de filme",
+   "espera": "a habilidade é copiada e você compra 2 cartas; a Câmera fica com 2 marcadores"
+  },
+  {
+   "carta": "Pithing Needle",
+   "situacao": "entra escolhendo o nome Lightning Greaves, que o oponente controla",
+   "espera": "o oponente não consegue ativar equipar das Lightning Greaves"
+  },
+  {
+   "carta": "Plundering Barbarian",
+   "situacao": "entra com o oponente controlando um Sol Ring",
+   "espera": "pode destruir o Sol Ring ou, no outro modo, criar 1 Tesouro"
+  },
+  {
+   "carta": "Realm-Scorcher Hellkite",
+   "situacao": "no campo, você paga {1}{R} mirando o oponente",
+   "espera": "o oponente leva 1 de dano; o Hellkite tem voar e pressa"
+  },
+  {
+   "carta": "Reckoner Bankbuster",
+   "situacao": "com 1 marcador de carga, você paga {2}, vira e tira o último marcador",
+   "espera": "compra 1 carta e cria 1 Tesouro e 1 ficha 1/1 incolor de Piloto"
+  },
+  {
+   "carta": "Stalactite Dagger",
+   "situacao": "entra e depois você equipa sua 2/2 pagando {2}",
+   "espera": "cria 1 ficha 1/1 de Metamorfo; a 2/2 fica 3/3 e tem todos os tipos de criatura"
   }
  ]
 }
