@@ -124,5 +124,15 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Fire Covenant (responder 'pronto' depois do 1º alvo; com −1 o agente divide entre os dois), Agatha's Soul Cauldron (ativadas das
   exiladas; a cena ignora {marc} no 3º campo: pôr objN(...).marc à mão). Seguem reprovadas: Agatha (reflexo do +1/+1), Lavinia x2,
   Nicol Bolas +1 (banco), Sword of the Meek, God-Pharaoh's Statue, Maskwood Nexus. Pasta prova 1125 ok / 0 falha.
+- 11/12 ~14h20: juntado origin/main (v0.296.0; conflito só na ordem dos casos do lote 104 em casos.test.ts, ficou a do main).
+  testada.mjs: o laço `for (...) {` com chave não era lido (Triomes do lote 24 contavam como faltando) — consertado.
+  Lote 25 (banco30-lote25.test.ts, 38 verdes): Honden x5 (manutenção, por Santuário), Sanctum of All (busca no grimório/cemitério;
+  6+ Santuários dobram o gatilho), Stone Fangs, Fruitful Harvest, Shattered Heights, Tranquil Light, Go-Shintai x6 (passo final
+  pagando {1}; Life's Origin: ficha Santuário e devolve encantamento), Shrine Steward, Enchantress's Presence, Satyr Enchanter,
+  Mesa Enchantress, Sythis, Sigil of the Empty Throne, Jukai Naturalist, Destiny Spinner (não anula + terreno X/X), Dryad of the
+  Ilysian Grove, Weaver of Harmony (+1/+1), Idyllic Tutor, Sterling Grove, Greater Auramancy, Ghostly Prison, Propaganda, Sphere
+  of Safety. REPROVADA → WRAITHSEER: Sanctum of Calm Waters (compra e não descarta: talvez no gat não grava ctx.pagou).
+  Dica: Go-Shintai no passo final: cena com passo 'principal2', senão o agente ataca no meio. Com 3 jogadores, ativo = 2 antes
+  da minha manutenção. Pasta prova 1163 ok / 0 falha. Testada 1001/4149, banco30 632/1538.
 ## Próximo
-1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 26 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
