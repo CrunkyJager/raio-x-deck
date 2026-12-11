@@ -3,7 +3,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type AlvoEs
   type Quantidade, type Cond, type ZonaJog, type TiposCriat, type Estatica, type EfTemp } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
-import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
+import { ehEscolhido, nomeDoFiltro, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
   'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
@@ -16,7 +16,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.atacando === true && atkCedo(f) && !M.atacando(e, o)) return false;   // T50
   const d = M.dadoDe(e, o), voce = ctx.voce;
   if (f.este && o.id !== ctx.este) return false; if (f.foraDaCorEscolhida && !M.foraDaCor(e, o, ctx)) return false;   // leituras.ts
-  if (f.nome !== undefined && (M.viradaBaixo(o) || o.n !== f.nome) && d.n !== f.nome) return false;   // virada para baixo não tem nome (708.2a)   // nome exato (Ancestral Anger, Wedding Ring)
+  if (f.nome !== undefined && (M.viradaBaixo(o) || o.n !== nomeDoFiltro(e, f.nome, ctx)) && d.n !== nomeDoFiltro(e, f.nome, ctx)) return false;   // virada para baixo não tem nome (708.2a)   // nome exato (Ancestral Anger, Wedding Ring)
   const nn = f.naoNome === undefined ? null : ([] as string[]).concat(f.naoNome);   // lista: uso interno (fx/maldicao.ts)
   if (nn && (nn.includes(o.n) || nn.includes(d.n))) return false;   // "not named Tiamat"
   if (f.miraUm) {   // "a spell that targets one or more creatures or Vehicles you control" (Arcee): ao menos um alvo bate no filtro

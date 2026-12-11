@@ -262,6 +262,7 @@ const basico = (e: Estado, p: Pergunta) => {
         const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'reduzCusto');
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
+      if (p.ops[0].a === 'nome') return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.n !== op.v ? 0 : x.cmd ? 9 : 1), 0));
       if (p.ops[0].a === 'numero')
         return Math.min(10, Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1)));
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));

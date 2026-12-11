@@ -268,6 +268,21 @@ prova('Maddening Hex', 'sem outro oponente a maldição fica onde está', () => 
   const e = cena({ campo: terrenos(1, 0, 'Island'), mao: [[0, 'Opt']] }); const h = maldicao(e, 1, 'Maddening Hex', 0);
   joga(e, 'Opt'); ok(e.jogs[0].vida < 40, 'levou dano'); igual(h.encJog, 0);
 });
+prova('Curse of Silence', 'ao entrar escolhe um nome; as mágicas com esse nome do encantado custam {2} a mais', () => {
+  const e = cena({ campo: [[0, 'Plains']], mao: [[0, 'Curse of Silence'], [1, 'Lightning Bolt'], [1, 'Opt'], [0, 'Lightning Bolt']] });
+  const nome = (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === 'Lightning Bolt') : -1;
+  const jog1 = (p: any) => p.tipo === 'encantar' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+  joga(e, 'Curse of Silence', ou(jog1, nome)); const h = objN(e, 0, 'Curse of Silence');
+  igual([h.encJog, h.escolha?.nome], [1, 'Lightning Bolt']);
+  const bolt = (j: number) => e.jogs[j].zonas.mao.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Lightning Bolt');
+  const opt = e.jogs[1].zonas.mao.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Opt');
+  igual([M.aumentoMag(e, 1, bolt(1)), M.aumentoMag(e, 1, opt), M.aumentoMag(e, 0, bolt(0))], [2, 0, 0], 'só o Bolt do encantado');
+});
+prova('Curse of Silence', 'o encantado conjura a mágica do nome: o dono pode sacrificar a maldição e comprar', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, 'Opt']] }); const h = maldicao(e, 1, 'Curse of Silence', 0); h.escolha = { nome: 'Opt' };
+  const m1 = mao(e, 1);
+  joga(e, 'Opt', sim); ok(naZona(e, 1, 'cemiterio').includes('Curse of Silence'), 'sacrificou'); igual(mao(e, 1), m1 + 1, 'comprou');
+});
 prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mortífero, incitada; ao ir ao cemitério volta à mão do dono', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Eye of Nidhogg'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   encanta(e, 'Eye of Nidhogg', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');

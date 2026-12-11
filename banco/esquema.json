@@ -725,7 +725,7 @@
     },
     "nome": {
      "type": "string",
-     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring)"
+     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (Curse of Silence)"
     },
     "tipoEmComum": {
      "oneOf": [
@@ -1690,7 +1690,8 @@
       "carta",
       "modo",
       "tipo",
-      "tipoCarta"
+      "tipoCarta",
+      "nome"
      ],
      "description": "escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
     },
