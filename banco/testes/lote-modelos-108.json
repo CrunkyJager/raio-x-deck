@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-108",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "resto do deck Sisay: Nicol Bolas, Dragon-God com as habilidades de lealdade dos outros planeswalkers (ganhaAtivadas soLealdade) e Dynaheir copiando a próxima habilidade paga com 4+ de mana (evento ativa leva a habilidade e a mana gasta; copiarHabilidade em doEvento copia a ativada, o que também vale para Magus Lucea Kane); maldições do Unluckiest: filtro ctrl 'encantado' e anexadoA 'encantado' (as maldições presas ao jogador), gatilho ataca com defensor 'encantado'",
+ "casos": [
+  {
+   "carta": "Nicol Bolas, Dragon-God",
+   "situacao": "Garruk Wildspeaker do oponente no campo; Bolas ativa o −1 do Garruk",
+   "espera": "Bolas fica com 3 de lealdade e você ganha a ficha 3/3; o Garruk não muda; Bolas não ativa outra de lealdade no turno"
+  },
+  {
+   "carta": "Dynaheir, Invoker Adept",
+   "situacao": "vira Dynaheir; ativa habilidade com 3 de mana e depois Rogue's Passage ({4})",
+   "espera": "a de 3 não é copiada; a de Rogue's Passage é copiada uma vez"
+  },
+  {
+   "carta": "Curse of Predation / Thirst / Obsession / Trespasser's Curse / Curse of the Restless Dead",
+   "situacao": "5 maldições no jogador 1: criatura ataca o 1 e ataca o 2; manutenção, compra e final do 1; criatura e terreno entram para o 1 (e terreno para o 2)",
+   "espera": "+1/+1 só em quem ataca o 1; 5 de dano na manutenção dele; +2 na compra e descarta a mão no final; ele perde 1 e você ganha 1; você ganha um Zumbi 2/2 só com o terreno dele"
+  }
+ ]
+}

@@ -81,6 +81,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
     if (!par.some(x => { const y = e.objs[x.id]; return !!y && y.ts === x.ts && y.zona === 'campo' && M.bate(e, y, { ...f.combateCom, zona: 'campo' }, ctx); })) return false;
   }
   if (f.comAnexo === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !h.anexo || h.anexo.id !== o.id || h.anexo.ts !== o.ts || h.zona !== 'campo') return false; }   // a que a encantada está presa (Rune of Might: "it has 'Equipped creature gets +1/+1'" = a criatura que o Equipamento encantado equipa)
+  if (f.anexadoA === 'encantado' && (o.zona !== 'campo' || o.encJog === undefined || o.encJog !== M.encantadoDe(e, ctx))) return false;   // "Curses attached to that player"
   if (f.anexadoA === 'equipada') { const h = M.anexadoA(e, e.objs[ctx.este]); if (!h || !o.anexo || o.anexo.id !== h.id || o.anexo.ts !== h.ts || o.zona !== 'campo') return false; }   // preso ao mesmo que a fonte ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; a fonte conta)
   if (f.presaA) { const h = M.anexadoA(e, o); if (!h || !M.bate(e, h, f.presaA, ctx)) return false; }   // "Aura you control that's attached to a creature" (Sage's Reverie)
   if (f.selada !== undefined && M.selada(e, o) !== !!f.selada) return false;   // 702.171b
