@@ -22,6 +22,58 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   aprovado (Capstone, Bolas God-Pharaoh, Wrenn and Realmbreaker; em lotes-spiritseer.test.ts). Testada 564/4032.
 - Ajudantes novos: equipar = última habilidade ativada oferecida (Shadowspear tem {1} antes); o grimório da cena é de Wastes
   (busca de básico pega Wastes); topo do grimório = fim do array (e.por empurra); modo escolhe por o.m.
+- 10/12 ~23h: lote 11 = banco30-ff.test.ts (FF do deck da Cloud, 35 verdes); conserto-provas @ d45b4099 (Puresteel, Akiri,
+  Spire) e @ 42e20d74 (Trailblazer's Boots) provados; lotes 96/97 do SPIRITSEER provados (Glimpse the Impossible, Mnemonic
+  Betrayal, Lion's Eye Diamond). Nenhuma reprovada aberta. Testada 598/4032. Lote 12 = banco30-fichas.test.ts (20 cartas).
+- Armadilhas do ajudante: podeConjurar lê a pergunta já aberta (mexer no grimório antes dela); passarAte(e,'final') para ANTES
+  da prioridade (M.avancar põe o gatilho do passo final na pilha); sem jogada além de mana o laço passa sozinho e a reserva
+  some (testar LED/mana com custo por M.fontesDeMana + M.ativarMana); resolveTudo pode passar o turno.
+- 11/12 ~00h30: lote 12 (banco30-fichas, 21) e lote 13 (banco30-fichas2, 23) verdes; lotes 98/99 do SPIRITSEER provados;
+  conserto-lacunas-1 @ 7b9a4a2b provado (Hordechief, Huatli, Prodigy's Prototype, Country Roads). Testada 643/4032.
+- ATENÇÃO: prova() PULA (não falha) quando falta carta de apoio no banco; conferir "skipped" com --reporter=verbose (↓)
+  antes de dizer verde. npm run check: contar "error TS" (a última linha é só do svelte-check).
+- Gilded Goose: a mana com sacrifício de Comida vem como 'manaEsc' e não entra no pagamento automático (passado ao WRAITHSEER).
+- 11/12 ~00h35: lote 14 (banco30-lote14, 23) e lote 15 (banco30-lote15, Fallout, 30) verdes. Testada 692/4032.
+- O contador (ferramentas/testada.mjs) só lê o nome escrito direto em prova('Nome' ou num laço for (...of [...]):
+  nada de prova(variavel, ...). Palavras-chave: hexproof = 'antimagia', deathtouch = 'toqueMortifero'; radiação = jogs[j].marc.rad.
+- 11/12 ~00h40: lote 16 (banco30-lote16, 25 verdes); reprovada Bloodchief Ascension (dreno com 3 missões) → WRAITHSEER. Testada 713/4032.
+- 11/12 ~00h50: lote 17 (banco30-lote17, 24 verdes no conserto-lacunas-1 @ 7b9a4a2b: Witness, Harrow, Living Death,
+  Tear Asunder, terrenos com ciclagem, landfall); reprovadas Victimize e Dread Return (flashback só de sacrifício) → WRAITHSEER.
+  Llanowar Wastes: no main ainda só dá {C}; no conserto-lacunas-1 dá B/G com dano. Testada 732/4032.
+- Custo extra de sacrificar terreno: se o sacrificado era a única fonte da cor, a conjuração é cancelada sem aviso
+  (Crop Rotation sacrificando o Forest); no caso, escolher sacrificar o outro terreno.
+- 11/12 ~00h55: lote 100 do SPIRITSEER (motor-faltas-100 @ 1c3118c0) provado: Rise of the Witch-king 3/3 (o sacrificado não aparece;
+  criatura antiga volta; sem sacrificar, nada volta). Chandra, Heart of Fire −9 e Zedruu (manutenção) falham lá e já falhavam no lote 99.
+- 11/12 ~01h: conserto-lacunas-1 @ d067511a: Bloodchief Ascension PROVADA (lotes 16 e 17 verdes lá). Abertas: Victimize, Dread Return.
+- 11/12 ~01h10: conserto-lacunas-1 @ ef012074: Victimize e Dread Return (flashback) PROVADAS; lotes 16+17 = 52/52 lá. Nenhuma reprovada aberta.
+- 11/12 ~01h20: lote 101 do SPIRITSEER (motor-faltas-101 @ 1b8c5033) provado: Turntimber Symbiosis 3/3 (VM ≤ 3 entra 5/5; Serra sem
+  marcador; com Hardened Scales entra com 4 = entra COM os marcadores); Throne of the Dead Three (casos.test.ts) segue verde.
+- 11/12 ~01h55: lote 18 (banco30-lote18, 35 verdes no conserto-lacunas-1 @ bfcbf542: Field of the Dead, Dreamroot Cascade, moer
+  (Sidisi, Nyx Weaver, Skull Prophet), saída do cemitério (Insidious Roots, Kishla, Kheru, Teval's Judgment), Jarad, Wight, Ashnod's
+  Altar, KCI, Mox Opal). Reprovada Breya (sacrificar dois artefatos não é oferecido) → WRAITHSEER. Gilded Goose no plano automático
+  PROVADA @ bfcbf542 (o caso antigo do fichas2 aceita 'mana' ou 'manaEsc'). No main ainda falham Azorius Signet e Goose (precisam do
+  conserto-lacunas-1). Habilidade de mana com sacrifício: opção 'manaEsc'; responder com parada ()=>true e ler a reserva na hora. Testada 758/4032.
+- 11/12 ~02h30: junta-291 @ 7bcdf485 (pasta prova inteira, 887 verdes): LED 3/3, Tarrian's Journal 3/3, Gilded Goose, Magmatic Galleon 4/4,
+  Niv-Mizzet, Visionary 2/2 e Azorius Signet verdes (resultado ao FARSEER); Breya segue reprovada (espera hash do WRAITHSEER).
+  Lote 102 do SPIRITSEER (motor-faltas-102 @ 43621543): Manabarbs 3/3 (quem paga com terreno toma; artefato não dispara).
+  Lote 19 (banco30-lote19, 19 verdes na junta-291: talismãs, terrenos-artefato e pontes, Flooded Strand, Academy Ruins,
+  Inventors' Fair, Thopter Foundry). Shatter não está no banco/cartas: usar Naturalize. ativa(e, n, k): k conta só as
+  'ativar' da carta (habilidade de mana não entra). Testada 772/4032.
+- 11/12 ~02h30: lote 20 (banco30-lote20, 16 verdes: pontes, Seat/Vault, Scalding Tarn, Strix, Sculptor, Foundry Inspector, Thought
+  Monitor, Jhoira, Myr Retriever, Solemn, Ornithopter of Paradise). Breya PROVADA em conserto-lacunas-1 @ 929c48cd (3 modos; lotes
+  18-20 = 74/74 lá). Nenhuma reprovada aberta.
+- 11/12 ~02h38: Moonsnare Prototype @ 4ed10c92: canalizar PROVADO (topo e fundo, o dono escolhe); a mana ({T} + virar outro
+  artefato/criatura) REPROVADA (não paga Sol Ring) → WRAITHSEER. Lotes 18-20 76/77 lá.
+- 11/12 ~08h40: Moonsnare reconferida @ 4ed10c92 (canalizar 2/2; mana segue reprovada → WRAITHSEER). origin/main (v0.290.0)
+  juntado no ramo (merge, sem reescrever). Lote 21 (banco30-lote21, 27 verdes no main: Izzet Signet, Lotus Petal, Simian Spirit
+  Guide, Orzhov Basilica, Tainted Field, Temple of Silence, Shivan Reef, Fiery Islet, Fertile Ground, Guttersnipe, Consider, Opt,
+  Gitaxian Probe, Windfall, Frantic Search, Grapeshot, Doomed Traveler, Reassembling Skeleton, Ophiomancer, Pitiless Plunderer,
+  Mirkwood Bats, Grim Haruspex, Pawn of Ulamog, Hallowed Spiritkeeper, Curiosity). Simian: exilar da mão vem como 'manaEsc' (fora
+  do plano automático, como sacrificar). No main falham Breya (3) e Moonsnare fundo: o conserto está só no conserto-lacunas-1
+  (929c48cd/4ed10c92 fora do main). Testada 813/4083.
+- 11/12 ~09h: lote 22 (banco30-lote22, 22 verdes no main: Preordain, Ponder, Snap, Pongify, Strike It Rich (flashback), Archmage
+  Emeritus, Storm-Kiln Artist, Stormcatch Mentor, Coruscation Mage, Harmonic Prodigy (gatilho do Mago dobra), Riverpyre Verge,
+  Training Center, Thundering Falls, Frostboil/Shineshadow Snarl, Fetid Heath, Mox Amber, Orzhov Enforcer, Ministrant of Obligation,
+  Ophidian Eye, Sigil of Sleep). Subtipo: M.dadoDe(e, o).sub (M.temTipo só vê tipo). cards-db "p" é só o poder. Testada 834/4083.
 ## Próximo
-1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
-2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
