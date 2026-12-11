@@ -264,7 +264,7 @@ const PROC = {
     const ctx = P.ctx = P.ctx || { resHab: P.resHab, voce: j, este: o.hab ? o.hab.fonte : o.id, x: pil.x, tirados: pil.tirados || 0, alvos: pil.alvos || [], defAlvos: d.alvos || [], ilegal: P.ilegal, lki: pil.lki, item: o.id, ev: pil.ev || null, opc: pil.opc || null, sac: pil.sac || null, vir: pil.vir || null, rev: pil.rev || null, ...(pil.mem || {}) };
     if (o.hab && o.hab.talvez && !P.talvez) {                      // CR 603.5: "you may" do gatilho inteiro, escolhido ao resolver
       if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'gatilho', id: o.hab.fonte, n: o.n }).a === 'nao') { e.proc = null; M.log(e, o.n, 'gatilho: escolheu não fazer'); tirarDaPilha(e, o); return; }
-      P.talvez = true; ask.etapa();
+      P.talvez = true; ctx.talvezGat = true; ask.etapa();   // "you may X. If you do, Y" (Sanctum of Calm Waters): o se.pagou lê o sim do gatilho
     }
     while (P.i < fx.length) {
       M.executar(e, fx[P.i], ctx, ask);
