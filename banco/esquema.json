@@ -724,7 +724,7 @@
     },
     "nome": {
      "type": "string",
-     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring)"
+     "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar)"
     },
     "tipoEmComum": {
      "oneOf": [
@@ -2132,7 +2132,7 @@
     },
     "xAte": {
      "$ref": "#/$defs/qtd",
-     "description": "com pagando {mana:{x:1}}: \"you may pay {X}, where X is less than or equal to N\" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams)"
+     "description": "com pagando {mana:{x:1}}: \"you may pay {X}, where X is less than or equal to N\" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N (\"pay any amount of {E}\": Galvanic Discharge; lido em {conta:{de:'escolhido'}})"
     },
     "mantemNome": {
      "type": "boolean",
@@ -3500,6 +3500,10 @@
     "soEquipar": {
      "const": true,
      "description": "reduzCusto deHabil aoMirar: só as habilidades de equipar (\"equip abilities you activate that target enchanted creature cost {3} less\", Strong Back)"
+    },
+    "menosMana": {
+     "type": "boolean",
+     "description": "naoPodeAtivar: \"unless they're mana abilities\" — as habilidades de mana continuam ativando (Pithing Needle)"
     }
    }
   },

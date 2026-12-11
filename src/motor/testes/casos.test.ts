@@ -13089,6 +13089,35 @@ caso('702.166', "lote 112: Beseech the Mirror barganhada — exila a buscada e c
   }
   ok(e.campo.some(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === 0), 'Grizzly Bears conjurada de graça e no campo');
 });
+caso('107.14', "lote 113: Galvanic Discharge — ganha {E}{E}{E} e paga quanta energia quiser (0 até a que tem); o dano é o que pagou", () => {
+  for (const [paga, morre] of [[3, true], [1, false]] as const) {
+    const e = cena({ campo: [[0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Galvanic Discharge']] }); e.pend = []; e.jogs[0].marc = { energy: 2 };
+    ok(M.fxSuportado(M.carta('Galvanic Discharge').fx), 'aceito');
+    M.avancar(e); conj(e, 'Galvanic Discharge'); alvoObj(e, 'Hill Giant'); let vs: number[] = [];
+    for (let g = 0; e.perg && g < 10; g++) {
+      if (e.perg.ops.some((o: Opcao) => o.a === 'escolha')) { vs = e.perg.ops.map((o: Opcao) => o.v); respE(e, o => o.v === paga); }
+      else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+    }
+    igual(vs, [5, 4, 3, 2, 1, 0], 'opções de 0 até a energia que tem (2 + 3), do maior ao 0');
+    igual(e.jogs[0].marc.energy, 5 - paga, 'sobra a energia não paga');
+    igual(naZona(e, 1, 'cemiterio').includes('Hill Giant'), morre, paga + ' de dano no Hill Giant (3/3)');
+  }
+});
+caso('201.3', "lote 113: Pithing Needle — ao entrar escolhe um nome (o agente: a carta do oponente com habilidade ativada); trava as ativadas daquele nome, menos as de mana", () => {
+  const e = cena({ campo: [[0, 'Mountain'], [1, 'Grim Monolith'], [1, 'Llanowar Elves']], mao: [[0, 'Pithing Needle']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Pithing Needle'); let ops: string[] = [];
+  for (let g = 0; e.perg && g < 10; g++) {
+    if (e.perg.ops.some((o: Opcao) => o.a === 'nome')) { ops = e.perg.ops.map((o: Opcao) => o.v); respE(e, o => o.v === 'Grim Monolith'); }
+    else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  igual(ops, ['Grim Monolith', 'Island'], 'nomes: a do oponente com ativada (o Llanowar só tem a de mana), depois um nome inofensivo');
+  const P = objN(e, 0, 'Pithing Needle'), G = objN(e, 1, 'Grim Monolith'), L = objN(e, 1, 'Llanowar Elves');
+  igual(P.escolha && P.escolha.nome, 'Grim Monolith', 'escolheu o nome da carta do oponente com ativada que não é de mana');
+  ok(M.ativBloqueada(e, G), 'o desvirar do Grim Monolith ({4}) não ativa');
+  ok(!M.ativBloqueada(e, G, true), 'a habilidade de mana do Grim Monolith continua');
+  ok(!M.ativBloqueada(e, L), 'outro nome: livre');
+  M.mover(e, P.id, 'cemiterio'); ok(!M.ativBloqueada(e, G), 'sem a Needle no campo: livre');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
