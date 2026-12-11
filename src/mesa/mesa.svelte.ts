@@ -94,9 +94,10 @@ type CtxMesa = { mesa: string; turno: number | null; registro: string[] };
 let ULTIMA: CtxMesa | null = null;
 const encerrada = (mesa: string, turno: number | null, log: any[]): CtxMesa =>
   ({ mesa: `${mesa} · partida encerrada${turno != null ? ' no turno ' + turno : ''}`, turno, registro: ['— partida encerrada —', ...log.slice(-30).map(linhaReg)] });
-function guardaUltima(turno: number | null, log: any[]) { if (log && log.length) ULTIMA = encerrada(S.nomes.join(' · '), turno, log); }
+function guardaUltima(turno: number | null, log: any[]) { if (log && log.length) ULTIMA = encerrada(S.nomes.join(' · ') + (JG && JG.msg && JG.msg.seed != null ? ` · semente ${JG.msg.seed}` : ''), turno, log); }
 pagina.contextoMesa = () => {
-  const vm = S.vm, mesa = S.nomes.join(' · ');
+  // Edigar 11/12 ("vinham as mesmas cartas"): a semente vai no reporte para conferir se a partida era nova ou refeita
+  const vm = S.vm, mesa = S.nomes.join(' · ') + (JG && JG.msg && JG.msg.seed != null ? ` · semente ${JG.msg.seed}` : '');
   if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q, reg = ((T.q || (JG && JG.q) || {}).log || T.resumo || []).slice(-30).map(linhaReg);   // vendo os lances antes da pergunta: o registro da pergunta que vem
     if (reg.length || !ULTIMA) return { mesa, turno: Q ? Q.t ?? null : null, registro: reg }; }
   if (S.jogo && S.mostrado && S.jogo.log) {
