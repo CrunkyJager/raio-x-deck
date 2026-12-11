@@ -71,5 +71,9 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Mirkwood Bats, Grim Haruspex, Pawn of Ulamog, Hallowed Spiritkeeper, Curiosity). Simian: exilar da mão vem como 'manaEsc' (fora
   do plano automático, como sacrificar). No main falham Breya (3) e Moonsnare fundo: o conserto está só no conserto-lacunas-1
   (929c48cd/4ed10c92 fora do main). Testada 813/4083.
+- 11/12 ~09h: lote 22 (banco30-lote22, 22 verdes no main: Preordain, Ponder, Snap, Pongify, Strike It Rich (flashback), Archmage
+  Emeritus, Storm-Kiln Artist, Stormcatch Mentor, Coruscation Mage, Harmonic Prodigy (gatilho do Mago dobra), Riverpyre Verge,
+  Training Center, Thundering Falls, Frostboil/Shineshadow Snarl, Fetid Heath, Mox Amber, Orzhov Enforcer, Ministrant of Obligation,
+  Ophidian Eye, Sigil of Sleep). Subtipo: M.dadoDe(e, o).sub (M.temTipo só vê tipo). cards-db "p" é só o poder. Testada 834/4083.
 ## Próximo
 1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
