@@ -53,5 +53,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Altar, KCI, Mox Opal). Reprovada Breya (sacrificar dois artefatos não é oferecido) → WRAITHSEER. Gilded Goose no plano automático
   PROVADA @ bfcbf542 (o caso antigo do fichas2 aceita 'mana' ou 'manaEsc'). No main ainda falham Azorius Signet e Goose (precisam do
   conserto-lacunas-1). Habilidade de mana com sacrifício: opção 'manaEsc'; responder com parada ()=>true e ler a reserva na hora. Testada 758/4032.
+- 11/12 ~02h30: junta-291 @ 7bcdf485 (pasta prova inteira, 887 verdes): LED 3/3, Tarrian's Journal 3/3, Gilded Goose, Magmatic Galleon 4/4,
+  Niv-Mizzet, Visionary 2/2 e Azorius Signet verdes (resultado ao FARSEER); Breya segue reprovada (espera hash do WRAITHSEER).
+  Lote 102 do SPIRITSEER (motor-faltas-102 @ 43621543): Manabarbs 3/3 (quem paga com terreno toma; artefato não dispara).
+  Lote 19 (banco30-lote19, 19 verdes na junta-291: talismãs, terrenos-artefato e pontes, Flooded Strand, Academy Ruins,
+  Inventors' Fair, Thopter Foundry). Shatter não está no banco/cartas: usar Naturalize. ativa(e, n, k): k conta só as
+  'ativar' da carta (habilidade de mana não entra). Testada 772/4032.
 ## Próximo
-2. Lote 18 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Hash da Breya do WRAITHSEER: provar (trocar reprovada→prova em lote18).
+2. Lote 20 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

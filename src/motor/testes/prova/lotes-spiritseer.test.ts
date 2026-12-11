@@ -433,3 +433,17 @@ prova('Turntimber Symbiosis', 'criatura de VM maior que 3 entra sem marcadores',
 prova('Turntimber Symbiosis', 'entra COM os marcadores (Hardened Scales soma um: 4)', () => {
   const e = simbiose(['Grizzly Bears'], [[0, 'Hardened Scales']], pegaCria('Grizzly Bears')); igual(mais1(objN(e, 0, 'Grizzly Bears')), 4);
 });
+
+// ---------- lote 102: Manabarbs (quem vira o terreno para mana toma 1; é sempre o controlador do terreno) ----------
+prova('Manabarbs', 'Manabarbs seu: pagar Llanowar Elves com Forest, você toma 1', () => {
+  const e = cena({ campo: [[0, 'Manabarbs'], [0, 'Forest']], mao: [[0, 'Llanowar Elves']] });
+  M.avancar(e); conj(e, 'Llanowar Elves'); resolveTudo(e); ok(noCampo(e, 0).includes('Llanowar Elves'), 'Elves entrou'); igual(e.jogs[0].vida, 39); igual(e.jogs[1].vida, 40);
+});
+prova('Manabarbs', 'Manabarbs do oponente: pagar Grizzly Bears com dois terrenos dá 2 em quem pagou (não no dono)', () => {
+  const e = cena({ campo: [[1, 'Manabarbs'], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears']] });
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolveTudo(e); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Bears entrou'); igual(e.jogs[0].vida, 38); igual(e.jogs[1].vida, 40);
+});
+prova('Manabarbs', 'pagar com artefato (Sol Ring paga Mind Stone) não dispara', () => {
+  const e = cena({ campo: [[1, 'Manabarbs'], [0, 'Sol Ring']], mao: [[0, 'Mind Stone']] });
+  M.avancar(e); conj(e, 'Mind Stone'); resolveTudo(e); ok(noCampo(e, 0).includes('Mind Stone'), 'Mind Stone entrou'); igual(e.jogs[0].vida, 40);
+});
