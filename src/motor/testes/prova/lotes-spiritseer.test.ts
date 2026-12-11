@@ -1,6 +1,6 @@
 // src/motor/testes/prova/lotes-spiritseer.test.ts — T69: prova das cartas que o SPIRITSEER escreveu/consertou (lote a lote).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar, passarAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar, passarAte, mais1 } from './ajuda';
 
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const joga = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, sim); };
@@ -274,7 +274,11 @@ prova(wrenn, 'seus terrenos têm "{T}: uma mana de qualquer cor"', () => {
 
 // ---------- lote 96: gatilho atrasado no próximo passo final leva ao cemitério o que ainda está no exílio ----------
 const spawns = (e: any) => e.campo.filter((id: number) => e.objs[id].ctrl === 0 && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spawn')).map((id: number) => e.objs[id]);
-const aoFinal = (e: any) => { passarAte(e, 'final'); M.avancar(e); resolveTudo(e); };   // passarAte para antes da prioridade: o avancar põe o gatilho do passo final na pilha
+const aoFinal = (e: any) => {   // até o passo final respondendo pronto/passar (ficha com pressa abre a pergunta de atacar); o avancar põe o gatilho na pilha
+  const fim = (x: any) => x.turno.passo === 'final';
+  for (let g = 0; !fim(e) && g < 100; g++) { M.avancar(e, fim); if (!fim(e) && e.perg) M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'passar')), fim); }
+  M.avancar(e); resolveTudo(e);
+};   // passarAte para antes da prioridade: o avancar põe o gatilho do passo final na pilha
 const glimpse = (terreno: boolean) => {
   const e = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, 'Glimpse the Impossible']] });
   e.por(0, 'Opt', { zona: 'exilio' });   // já estava no exílio antes: fica
@@ -333,4 +337,37 @@ prova(led, 'não paga mágica sendo conjurada: a mana tem que estar na reserva a
 prova(led, 'com a mão vazia também ativa (descartar mão vazia é pagável)', () => {
   const e = cena({ campo: [[0, led]] });
   usaLed(e, 'G'); igual(e.jogs[0].reserva.G, 3); ok(naZona(e, 0, 'cemiterio').includes(led), 'sacrificado');
+});
+
+// ---------- lote 98: Molten Duplication (pressa e sacrifício são efeito, não da ficha) e Starfall Invocation (presente) ----------
+const fichaDe = (e: any, n: string) => e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === n && o.ficha);
+prova('Molten Duplication', 'ficha cópia de criatura sua, também artefato, com pressa; sacrificada no próximo passo final', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Mountain'), [0, 'Grizzly Bears']], mao: [[0, 'Molten Duplication']] });
+  M.avancar(e); conj(e, 'Molten Duplication'); resolveTudo(e);
+  const f = fichaDe(e, 'Grizzly Bears'); ok(f, 'ficha cópia'); ok(M.temTipo(e, f, 'Artifact') && M.temTipo(e, f, 'Creature'), 'artefato e criatura');
+  ok(M.temKw(e, f, 'pressa'), 'pressa'); aoFinal(e);
+  ok(!fichaDe(e, 'Grizzly Bears'), 'sacrificada no passo final'); igual(noCampo(e, 0).filter((n: string) => n === 'Grizzly Bears').length, 1, 'o original fica');
+});
+prova('Molten Duplication', 'cópia da ficha (Spark Double) é artefato, mas não herda pressa nem o sacrifício', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Mountain'), ...terrenos(4, 0, 'Island'), [0, 'Grizzly Bears']], mao: [[0, 'Molten Duplication'], [0, 'Spark Double']] });
+  M.avancar(e); conj(e, 'Molten Duplication'); resolveTudo(e); const f = fichaDe(e, 'Grizzly Bears');
+  M.avancar(e); conj(e, 'Spark Double'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.ops.findIndex((o: any) => (o.o ?? o.id) === f.id));
+  const s = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Grizzly Bears' && !o.ficha && o.id !== objN(e, 0, 'Grizzly Bears').id) || e.campo.map((id: number) => e.objs[id]).find((o: any) => !o.ficha && mais1(o) === 1);
+  ok(s, 'Spark Double entrou como cópia da ficha'); ok(M.temTipo(e, s, 'Artifact'), 'artefato (é copiável)'); ok(!M.temKw(e, s, 'pressa'), 'sem pressa');
+  aoFinal(e); ok(!fichaDe(e, 'Grizzly Bears'), 'a ficha foi sacrificada'); ok(e.campo.includes(s.id), 'o Spark Double fica');
+});
+const starfall = (presente: boolean) => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Plains'), [0, 'Grizzly Bears'], [1, 'Llanowar Elves']], mao: [[0, 'Starfall Invocation']] });
+  e.por(0, 'Serra Angel', { zona: 'cemiterio' }); const m1 = e.jogs[1].zonas.mao.length;
+  M.avancar(e); conj(e, 'Starfall Invocation'); resolveTudo(e, (p: any) => { return p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!(o.v && o.v.presente) === presente) : p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Grizzly Bears'); });
+  return { e, m1 };
+};
+prova('Starfall Invocation', 'com o presente: oponente compra 1, destrói todas; volta uma criatura sua destruída assim', () => {
+  const { e, m1 } = starfall(true);
+  igual(e.jogs[1].zonas.mao.length - m1, 1, 'o oponente comprou'); igual(noCampo(e, 1), [], 'Elves destruído'); ok(naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'Elves no cemitério dele');
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'o Bears voltou'); ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'a Serra (que já estava lá) não volta');
+});
+prova('Starfall Invocation', 'sem o presente: destrói todas e nada volta', () => {
+  const { e, m1 } = starfall(false);
+  igual(e.jogs[1].zonas.mao.length - m1, 0, 'não comprou'); ok(!noCampo(e).some((n: string) => ['Grizzly Bears', 'Llanowar Elves'].includes(n)), 'nenhuma criatura');
 });

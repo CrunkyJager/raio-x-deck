@@ -145,3 +145,27 @@ prova('Enduring Vitality', 'suas criaturas têm "{T}: uma mana de qualquer cor";
   joga(e, 'Murder', alvoN(e, 'Enduring Vitality')); const v = objN(e, 0, 'Enduring Vitality'); ok(v, 'voltou ao campo');
   ok(!M.temTipo(e, v, 'Creature') && M.temTipo(e, v, 'Enchantment'), 'só encantamento'); ok(cincoCores(pacotes(e, objN(e, 0, 'Grizzly Bears'))), 'o efeito continua');
 });
+
+// ---------- lacunas consertadas pelo WRAITHSEER (conserto-lacunas-1) ----------
+prova('Brutal Hordechief', 'criatura sua ataca: o defensor perde 1 e você ganha 1', () => {
+  const e = cena({ campo: [[0, 'Brutal Hordechief'], [0, 'Grizzly Bears']] });
+  ataca(e, ['Grizzly Bears']); igual([e.jogs[1].vida, e.jogs[0].vida], [37, 41], '1 do gatilho + 2 do urso');
+});
+prova('Brutal Hordechief', '{3}{R/W}{R/W}: criaturas dos oponentes bloqueiam se puderem e VOCÊ escolhe como (até as que entram depois)', () => {
+  const e = cena({ campo: [[0, 'Brutal Hordechief'], [0, 'Grizzly Bears'], ...terrenos(3, 0, 'Wastes'), ...terrenos(2, 0, 'Plains')] });
+  M.avancar(e); ativa(e, 'Brutal Hordechief', 0); resolveTudo(e);
+  const g = e.por(1, 'Hill Giant'); const b = objN(e, 0, 'Grizzly Bears'); const quem: number[] = []; let feito = false;
+  ate(e, 'atacar'); atacaCom(e, b); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return -1; quem.push(p.j); const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && o.id === g.id && o.atk === b.id); if (!feito && k >= 0) { feito = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
+  ok(quem.length > 0 && quem.every(j => j === 0), 'quem escolhe o bloqueio é o atacante: ' + JSON.stringify(quem));
+  ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'o Hill Giant bloqueou o urso'); igual(e.jogs[1].vida, 39, 'só o gatilho');
+});
+prova("Huatli, the Sun's Heart", 'suas criaturas causam dano de combate igual à resistência', () => {
+  const e = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Giant Spider']] }); ataca(e, ['Giant Spider']); igual(e.jogs[1].vida, 36, 'Giant Spider 2/4: 4');
+  const f = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Jackal Pup']] }); ataca(f, ['Jackal Pup']); igual(f.jogs[1].vida, 39, 'Jackal Pup 2/1: 1');
+  const g = cena({ campo: [[1, "Huatli, the Sun's Heart"], [0, 'Giant Spider']] }); ataca(g, ['Giant Spider']); igual(g.jogs[1].vida, 38, 'a Huatli do oponente não muda a minha');
+});
+prova("Huatli, the Sun's Heart", '−3: ganha vida igual à maior resistência entre suas criaturas', () => {
+  const e = cena({ campo: [[0, "Huatli, the Sun's Heart"], [0, 'Giant Spider'], [0, 'Grizzly Bears']] });
+  M.avancar(e); ativa(e, "Huatli, the Sun's Heart", 0); resolveTudo(e); igual(e.jogs[0].vida, 44);
+});
