@@ -539,9 +539,11 @@ function terrenoNaTrocaFraca(m: Montagem) {
   const textoTerra = () => `O deck tem ${fmt(faixa.have)} terrenos e a curva pede ${faixa.lo}–${faixa.hi}. Com menos que isso a mão inicial trava com frequência.`;
   // a carta que entra e é do tema do comandante fica, mesmo numa troca de Ramp (Go-Shintai: Trace of Abundance e Fable
   // são encantamentos num deck de encantamentos; o terreno no lugar deles derrubou o deck de +4,0 para +2,0)
-  // tribo: a criatura do tipo do comandante e o redutor de custo do tipo também são tema (Hakbal: Sea Scryer e Urza's Incubator)
+  // tribo: a criatura do tipo do comandante e o redutor de custo do tipo também são tema (Hakbal: Sea Scryer e Urza's Incubator);
+  // e qualquer peso que o plano do deck dá à carta (valorPlano.peca > 0: Go-Shintai e Anikthea perdiam Trace of Abundance,
+  // Starfield Mystic e Hardlight Containment, porque o tema de encantamentos vem do plano pelo banco, não do texto do comandante)
   const cmdTh = analise.cmdThemes, tribos = tribosDe(analise);
-  const doTema = (c: Carta) => [...themesOf(c, cmdTh)].some(t => cmdTh.has(t)) || ehDaTribo(c, tribos) || ehRedutorDaTribo(c, tribos);
+  const doTema = (c: Carta) => [...themesOf(c, cmdTh)].some(t => cmdTh.has(t)) || ehDaTribo(c, tribos) || ehRedutorDaTribo(c, tribos) || valorPlano(analise, c).peca > 0;
   for (let n = 0; n < quantas; n++) {
     const fraca = m.trocas
       .map((t, i) => ({ t, i, entra: C(t.inn) as Carta, sai: C(t.out) as Carta }))
