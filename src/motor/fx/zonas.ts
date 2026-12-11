@@ -226,7 +226,7 @@ Object.assign(H, {
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
@@ -271,7 +271,7 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f._entraMarc ? { marc: f._entraMarc } : {}) } : null);   // _entraMarc: "onto the battlefield with N counters" (614.1c)
+      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });

@@ -12496,6 +12496,16 @@ caso('701.21', "lote 100: Rise of the Witch-king — só devolve se VOCÊ sacrif
   const r2 = roda([[1, 'Llanowar Elves']]);
   ok(!r2.e.campo.some(id => r2.e.objs[id].n === 'Sol Ring'), 'sem criatura sua para sacrificar, nada volta');
 });
+caso('614.1c', "lote 101: Turntimber Symbiosis — a criatura de valor de mana até 3 já ENTRA com três +1/+1; a maior entra sem", () => {
+  const roda = (n: string) => {
+    const e = cena(); for (const x of ['Forest', n, 'Forest']) e.por(0, x, { zona: 'grimorio' });
+    const ts = e.por(0, 'Turntimber Symbiosis', { zona: 'mao' }), cx: any = { voce: 0, este: ts.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+    for (const f of M.dadoDe(e, ts).fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
+    return objN(e, 0, n);
+  };
+  const b = roda('Grizzly Bears'), a = roda('Serra Angel');
+  igual([b.zona, b.marc['+1/+1'], a.zona, a.marc['+1/+1'] || 0], ['campo', 3, 'campo', 0], 'Bears com 3, Angel (vm 5) sem');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
