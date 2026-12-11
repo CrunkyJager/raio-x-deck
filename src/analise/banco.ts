@@ -513,6 +513,20 @@ export function cmdUsaPressa(cmd: string, carta: string): boolean {
   if (!k || !c || !k.tipos.includes('Creature') || !((k as any).atv || []).some((a: any) => a.custo?.virar)) return false;
   return ((c as any).est || []).some((e: any) => (e.afeta === 'equipada' || e.afeta === 'encantada') && (e.kw || []).some((w: any) => w.k === 'pressa'));
 }
+/** T72: a carta faz o gatilho do comandante disparar mais uma vez (Harmonic Prodigy: Shaman/Wizard; Nekusar é Wizard;
+ *  Roaming Throne: o tipo escolhido; Solphim dobra o dano do Nekusar): o filtro do dobraGatilho pega o comandante e ele tem gatilho do evento que ela dobra. */
+export function cmdDobrado(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || k === c) return false;
+  const gat = ((k as any).gat || []) as any[]; if (!gat.length) return false;
+  // dobra o dano que você causa fora de combate (Solphim) e o gatilho do comandante causa dano (Nekusar: 1 a cada compra)
+  const danoCmd = gat.some(g => (g.fx || []).some((fx: any) => fx.op === 'dano'));
+  if (danoCmd && ((c as any).subst || []).some((x: any) => x.ev === 'dano' && x.combate === false && x.por?.ctrl === 'voce' && (x.muda?.mult || 0) >= 2)) return true;
+  return ((c as any).est || []).some((e: any) => { const f = e.afeta;
+    if (e.modo !== 'dobraGatilho' || !f || typeof f !== 'object' || f.este || (f.ctrl && f.ctrl !== 'voce')) return false;
+    const filtro = (f.sub || []).includes('escolhido') ? { ...f, sub: undefined } : f;
+    return bate(k, filtro) && gat.some(g => !(e.evs || []).length || e.evs.includes(g.ev)); });
+}
 /** T68: o comandante tira a carta do seu cemitério e cria uma cópia dela que é criatura (Anikthea: encantamento sem Aura vira
  *  ficha 3/3): a carta é peça do plano dele, mais fraca que no Bello porque antes precisa ir para o cemitério. */
 export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
