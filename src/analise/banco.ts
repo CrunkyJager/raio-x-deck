@@ -337,6 +337,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         for (const g of e.gat || []) gat(P, g as any, { ...x, rep: true }, c);
         break;
       }
+      case 'trocarAlvos': poe(P, 'protect', x); break;   // T70: muda o alvo da remoção que vinha no seu comandante (Deflecting Swat, Bolt Bend)
       case 'fasear': case 'regenerar': { if (deMim(fl) || fl === 'este' || fl === 'equipada' || x.alvos.length && fl && typeof fl === 'object' && !fl.ctrl) { poe(P, 'protect', x); if (e.em && typeof e.em === 'object' && 'todos' in e.em) P.protect.todas = true; } break; }
       case 'anular': {
         const f0 = fl; poe(P, 'counter', x);

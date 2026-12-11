@@ -571,10 +571,13 @@ function efLimpaMesa(L: Leitura): [number, string] {
 }
 /** proteção: instantânea, barata, protege todas, fica na mesa */
 function efProtecao(L: Leitura): [number, string] {
-  const { o, t, cv, B, inst } = L;
+  const { o, t, cv, B, inst, c } = L;
   const w: any[] = []; let x = 0.9;
   if (inst) { x += 0.15; w.push('responde na hora'); }
-  x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
+  // T70: de graça quando o seu comandante está na mesa (Deflecting Swat, Fierce Guardianship): conta como custo 0
+  const gratisComCmd = !!B && ((bancoProprio()[c.name] as any)?.est || []).some((e: any) => e.modo === 'custoAlternativo' && e.gratis && !e.pagar && JSON.stringify(e.se || {}).includes('"comandante":true'));
+  if (gratisComCmd) { x += 0.2; w.push('de graça com o seu comandante na mesa'); }
+  else x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
   if (B ? B.protect.todas : /(creatures|permanents) you control (gain|have|get)|each creature you control/i.test(o)) { x += 0.25; w.push('protege todas as suas'); }
   if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
   return [Math.max(0.2, x), w.join('; ') || 'proteção de uma vez'];

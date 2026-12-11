@@ -71,6 +71,13 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Mudar o alvo conta como proteção (T70, 11/12/2026, BONESINGER, ramo `t70-bello`)
+- **Problema:** no Bello (−4,5 na junta-286, −2,0 na 288) saíam Deflecting Swat e Comeuppance/Heroic Intervention por terreno e equipamento; nos pares da 286 (48686602179): CR→Cavern −2,5, Swat→Sword −2,0.
+- **Conserto (8806b078):** mudar o alvo (`trocarAlvos`) conta como proteção; proteção que sai de graça com o comandante na mesa vale custo 0 (Deflecting Swat). Snapshots Kaalia/Bello atualizados.
+- **Prova:** banco de 30 run 48699897556 × junta-288 (48694358145): nos 25 decks em comum média igual (+2,08), pioram 0; Bello −2,0 → **+1,0**, Kaalia −1,5 e Vivi −1,5 (dentro do erro). Baylen e Wise Mothman voltaram a rodar (na base deram tempo esgotado). Vitest src/analise 140/140.
+- **Tentado e desfeito (57583e1a, revert):** proteção só contra algumas cores ×0,6 (Sword of Fire and Ice, Akroma's Memorial) e triangulação tirando no máximo 2 proteções. Run 48702522629: Bello igual (+1,0), média 1,94 → 1,85, Xyris −2,0, Baylen −2,0. Não pagou; a ideia fica para quando houver deck que dependa disso.
+- **Pendente:** no run 48699897556 o Bello ainda corta Collective Resistance → Sword of Fire and Ice, Deflecting Swat → Cavern of Souls, Heroic Intervention → Outpost Siege e **Gruul Signet → Song of Freyalise** (pedra de mana saindo; olhar nos pares). Tamiyo's Safekeeping → Akroma's Memorial.
+
 ## Peça que pune compra e limitar bloqueio (T69, 10/12/2026, BONESINGER, ramo `t69-rin-bumble`)
 - **Problema:** na Ms. Bumbleflower (faz o oponente comprar) saía o Smothering Tithe; no Rin and Seri (ir largo) saía o Mirri, Cat Warrior. Nos pares (48667104008 Bumble, 48667098876 Rin): Tithe −3,0, Propaganda −2,5, Mirri −2,5, Lightning Greaves −2,0.
 - **Conserto:** `valorPlano` (efeitos.ts): carta que pune compra (`puneCompra`) é peça +2 quando o comandante faz o oponente comprar (`opCompra`). Ir largo (planos.ts): gatilho que limita bloqueio de cada oponente +1,5.
