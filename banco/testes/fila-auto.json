@@ -423,6 +423,31 @@
    "carta": "Daily Bugle Newspaper",
    "situacao": "você paga 2 e vira o artefato",
    "espera": "compra 1, descarta 1 e cria 1 Tesouro"
+  },
+  {
+   "carta": "Dead // Gone",
+   "situacao": "você conjura Dead numa 2/2 do oponente; depois conjura Gone numa 4/4 do oponente",
+   "espera": "a 2/2 leva 2 de dano e morre; a 4/4 volta para a mão do dono"
+  },
+  {
+   "carta": "Display of Power",
+   "situacao": "na pilha há um Lightning Bolt do oponente e um Divination seu; você conjura mirando os dois",
+   "espera": "copia as duas mágicas; você pode mudar o alvo da cópia do Bolt"
+  },
+  {
+   "carta": "Dori, Bearer of Friends",
+   "situacao": "Dori entra no campo e depois ataca uma 1/1 que a bloqueia",
+   "espera": "cria 1 Tesouro ao entrar; com atropelar, 2 de dano passam para o jogador"
+  },
+  {
+   "carta": "Dwarven Grunt",
+   "situacao": "ataca um oponente que controla uma Montanha, e depois um que não controla",
+   "espera": "contra quem tem Montanha não pode ser bloqueado; contra o outro pode"
+  },
+  {
+   "carta": "Dwarven Mauler",
+   "situacao": "você ativa Equipar {3} de um Equipamento mirando o Mauler",
+   "espera": "o equipar custa só {1}; mirando outra criatura custaria {3}"
   }
  ]
 }
