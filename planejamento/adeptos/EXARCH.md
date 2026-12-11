@@ -22,6 +22,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   aprovado (Capstone, Bolas God-Pharaoh, Wrenn and Realmbreaker; em lotes-spiritseer.test.ts). Testada 564/4032.
 - Ajudantes novos: equipar = última habilidade ativada oferecida (Shadowspear tem {1} antes); o grimório da cena é de Wastes
   (busca de básico pega Wastes); topo do grimório = fim do array (e.por empurra); modo escolhe por o.m.
+- 10/12 ~23h: lote 11 = banco30-ff.test.ts (FF do deck da Cloud, 35 verdes); conserto-provas @ d45b4099 (Puresteel, Akiri,
+  Spire) e @ 42e20d74 (Trailblazer's Boots) provados; lotes 96/97 do SPIRITSEER provados (Glimpse the Impossible, Mnemonic
+  Betrayal, Lion's Eye Diamond). Nenhuma reprovada aberta. Testada 598/4032. Lote 12 = banco30-fichas.test.ts (20 cartas).
+- Armadilhas do ajudante: podeConjurar lê a pergunta já aberta (mexer no grimório antes dela); passarAte(e,'final') para ANTES
+  da prioridade (M.avancar põe o gatilho do passo final na pilha); sem jogada além de mana o laço passa sozinho e a reserva
+  some (testar LED/mana com custo por M.fontesDeMana + M.ativarMana); resolveTudo pode passar o turno.
 ## Próximo
-1. Provar de novo as 15 reprovadas quando o WRAITHSEER devolver o hash.
+1. Fechar o lote 12 (verde no conserto-provas mais novo; reprovadas → WRAITHSEER).
 2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
