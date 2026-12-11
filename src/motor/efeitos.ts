@@ -523,8 +523,8 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
   const { faces, forma, ...base } = M.dadoBase(e, src);
   // as exceções (707.9b: "é Zombie além dos outros tipos", "não é lendária", "ganha pressa") somam ao copiado (fx/copia.ts);
   // o resto (pt, cores, tipos, sub, nome) troca; semCusto: "não tem custo de mana" (eternizar)
-  const { maisSub, maisTipos, semCusto, naoLendaria, ptMetade, soTipos, kw, gat, atv, ...over } = resto;
-  const r: any = M.comExceto({ ...base, ...over, n: base.n || src.n }, { maisSub, maisTipos, naoLendaria, ptMetade, soTipos, kw, gat, atv });
+  const { maisSub, maisTipos, maisCores, semCusto, naoLendaria, ptMetade, soTipos, kw, gat, atv, ...over } = resto;
+  const r: any = M.comExceto({ ...base, ...over, n: base.n || src.n }, { maisSub, maisTipos, maisCores, naoLendaria, ptMetade, soTipos, kw, gat, atv });
   if (semCusto) { delete r.custo; r.vm = 0; }
   return ptMetade ? M.ptMetadeLki(r, de, ctx) : r;   // "half that creature's power" = como estava (fx/extra.ts)
 }

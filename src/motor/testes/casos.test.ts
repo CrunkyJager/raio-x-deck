@@ -12782,6 +12782,29 @@ caso('701.9', "lote 105: descartar guarda quantas descartou (resultado) — Syph
   for (const f of M.carta('Syphon Mind').fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
   igual(e.jogs[0].zonas.mao.length - m0, 2, 'dois oponentes descartaram: compra 2');
 });
+caso('606.3', 'lote 106: Oath of Teferi — a lealdade do mesmo planeswalker ativa duas vezes no turno, não três', () => {
+  const e = cena({ campo: [[0, 'Oath of Teferi'], [0, 'Liliana of the Veil']] }); for (const J of e.jogs) J.zonas.mao.length = 0;
+  const L = objN(e, 0, 'Liliana of the Veil'); e.pend = [];
+  const mais1 = () => M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar' && o.id === L.id && o.k === 0).length;
+  const usa = () => { respE(e, o => o.a === 'ativar' && o.id === L.id && o.k === 0); resolvePilha(e); };
+  M.avancar(e); usa(); igual(L.marc.loyalty, 4, '1ª');
+  igual(mais1(), 1, 'com o Oath: pode de novo'); usa(); igual(L.marc.loyalty, 5, '2ª');
+  igual(mais1(), 0, 'terceira não');
+});
+caso('707.9b', 'lote 106: Ratadrabik of Urborg — a ficha cópia da lenda que morreu é 2/2 Zombie, não lendária e preta ALÉM das cores dela', () => {
+  const e = cena({ campo: [[0, 'Ratadrabik of Urborg'], [0, 'Arwen, Weaver of Hope']] }); e.pend = [];
+  M.mover(e, objN(e, 0, 'Arwen, Weaver of Hope').id, 'cemiterio'); M.avancar(e); resolvePilha(e);
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha)!; ok(!!tk, 'criou a ficha'); const d = M.dadoDe(e, tk);
+  igual([d.cores, d.pt, (d.sub || []).includes('Zombie'), (d.super || []).includes('Legendary')], ['BG', [2, 2], true, false]);
+});
+caso('701.20', 'lote 106: Dihada −3 — a lenda vai para a mão, o resto ao cemitério e um Tesouro por carta posta no cemitério assim', () => {
+  const e = cena({ campo: [[0, 'Dihada, Binder of Wills']] }); const J = e.jogs[0];
+  for (const n of ['Forest', 'Arwen, Weaver of Hope', 'Forest', 'Forest']) { const o = e.por(0, n, { zona: 'mao' }); J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; }
+  const dh = objN(e, 0, 'Dihada, Binder of Wills'), m0 = J.zonas.mao.length;
+  const cx: any = { voce: 0, este: dh.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([J.zonas.mao.length - m0, naZona(e, 0, 'cemiterio').length, e.campo.filter(id => e.objs[id].n === 'Treasure').length], [1, 3, 3]);
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
