@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.294.0 — 11/12/2026 · Contramágica pelo custo (T71), lutar = dano de verdade, lote 105, provas Sisay/Magda
+- BONESINGER (T71): contramágica pesa pela faixa de custo — 1 > 2 > 3 > 4+ (a de 1 deixa mana para o resto do turno). T71b reprovada; T72 (Nekusar) segue em dúvida.
+- WRAITHSEER: lutar é dano de verdade fora do combate (701.14) — passa pela prevenção/substituição e pela proteção (702.16e), e dispara Enrage (Ripjaw Raptor, Magmatic Galleon); vínculo e toque mortífero só com o dano que entrou. Dano comum de mágica/habilidade também respeita a proteção (White Knight).
+- SPIRITSEER (lote 105): Astrologian's Planisphere, Liliana, Waker of the Dead, Spear of Heliod, Entropic Battlecruiser; descartar devolve quantas (Syphon Mind).
+- EXARCH: provas dos decks Sisay e Magda (77 verdes); reprovadas God-Pharaoh's Statue, Maskwood Nexus, Oath of Teferi, Nicol Bolas +1, Dihada −3. Testada em jogo 926/4099.
+- Decks do Felipe: Sisay no banco 100/100 · motor joga 100/100 · testada 81/100; Magda 27/77 no banco (50 na fila-auto); The Unluckiest Planeswalker (maldições) 38/78 no banco, 40 na fila.
+- Banco de 30 (run 48795729947 × v0.293 48786162669): +1,93 × +1,83; nos 29 decks em comum +0,10, pior Vivi −1,0 (T71 troca Flusterstorm × Underworld Breach); erros 0. Bateria = v0.293 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2539; lacunas 374.
+
 ## v0.293.0 — 11/12/2026 · Moonsnare (mana), lote 104, decks do Felipe, banco sem erro de CI
 - WRAITHSEER: Moonsnare Prototype — mana com custo de virar outra permanente entra no plano automático (de graça → vira outra → sacrifica). Aprovada inteira pelo EXARCH.
 - SPIRITSEER (lote 104): Urza's Ruinous Blast e Primevals' Glorious Rebirth (205.4e: instantânea/feitiço lendário só com criatura ou planeswalker lendário seu), Domri, Anarch of Bolas.
