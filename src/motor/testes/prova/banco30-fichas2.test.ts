@@ -39,7 +39,7 @@ prova('Ojer Taq, Deepest Foundation', 'vigilância; fichas de CRIATURA criadas p
 });
 prova('Ojer Taq, Deepest Foundation', 'morre: volta virado e transformado (Temple of Civilization, terreno)', () => {
   const e = cena({ campo: [[0, 'Ojer Taq, Deepest Foundation'], ...terrenos(3, 0, 'Swamp')], mao: [[0, 'Murder']] });
-  joga(e, 'Murder', alvoN(e, 'Ojer Taq, Deepest Foundation')); const o = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.n.startsWith('Ojer Taq'));
+  joga(e, 'Murder', alvoN(e, 'Ojer Taq, Deepest Foundation')); const o: any = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.n.startsWith('Ojer Taq'));
   ok(o, 'voltou ao campo'); ok(o.virada, 'virado'); ok(M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Creature'), 'terreno, não criatura');
 });
 prova('Peregrin Took', 'fichas criadas para você: mais uma Comida; sacrificar três Comidas: compra 1', () => {
