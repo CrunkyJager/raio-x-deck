@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Heroic Intervention → Gideon's Memorial",
-    "Prowling Serpopard → Staff of the Storyteller",
+    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
+    "Prowling Serpopard → Gideon's Memorial",
+    "Cultivate → Bugenhagen, Wise Elder",
   ],
 }
 `;
