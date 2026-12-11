@@ -68,6 +68,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Peça que pune compra e limitar bloqueio (T69, 10/12/2026, BONESINGER, ramo `t69-rin-bumble`)
+- **Problema:** na Ms. Bumbleflower (faz o oponente comprar) saía o Smothering Tithe; no Rin and Seri (ir largo) saía o Mirri, Cat Warrior. Nos pares (48667104008 Bumble, 48667098876 Rin): Tithe −3,0, Propaganda −2,5, Mirri −2,5, Lightning Greaves −2,0.
+- **Conserto:** `valorPlano` (efeitos.ts): carta que pune compra (`puneCompra`) é peça +2 quando o comandante faz o oponente comprar (`opCompra`). Ir largo (planos.ts): gatilho que limita bloqueio de cada oponente +1,5.
+- **Prova:** banco de 30 run 48672074997 × 283 (48655025069): média **+1,64** × +1,45, pioram 0 × 3; Rin −4,0 → −2,0, Bumbleflower −4,0 → −3,0, Bello −5,0 → −1,0 (é a T68, que a 283 não tinha), Baylen +4,5 → +3,0 (dentro do erro ±2,5), o resto igual. Vitest src/analise 140/140 (snapshot da Bumbleflower atualizado).
+- **Pendência:** Propaganda ainda sai na Bumbleflower (+1 de imposto de ataque não bastou, desfeito) e Lightning Greaves no Rin.
+
 ## Carta que o comandante anima, Anikthea e cascata de encantamento (T68, 10/12/2026, BONESINGER, ramo `t68-bello`)
 - **Problema:** no Bello (anima artefato/encantamento de 4+ manas) saíam Chimil, Thran Dynamo e o Wildsear (dá cascata a todo encantamento); na Anikthea o encantamento que ela traz do cemitério não pesava; Grisly Salvage, Satyr Wayfinder e Hedron Crab não contavam como enche-cemitério.
 - **Conserto:** carta que o comandante anima (`cmdAnima`/`animaCmd`) = peça +2 e ameaça no `efPlanoTema`, conta no plano mesmo sendo ramp, sem penalidade de custo. Anikthea: `cmdCopiaDoCemiterio` (banco.ts) +1 peça. Enche-cemitério ficou com o `marcasDe(c).encheCemit` da main (v0.281). Enchantress (planos.ts): estática que dá cascata a encantamento/artefato seu = motor por tipo. `banco-30.yml` ganhou `so=` (só alguns decks) e `pares=1` (delta de cada troca).
