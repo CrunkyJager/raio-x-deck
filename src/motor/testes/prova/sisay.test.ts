@@ -340,7 +340,7 @@ prova("Agatha's Soul Cauldron", 'criatura sua com marcador +1/+1 tem as ativadas
   const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears']] }); objN(e, 0, 'Grizzly Bears').marc = { '+1/+1': 1 } as any; e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
   ok(tem(pacotes(e, objN(e, 0, 'Grizzly Bears')), 'G'), 'urso dá G');
 });
-reprovada("Agatha's Soul Cauldron", 'exilou criatura: marcador +1/+1 em criatura alvo sua', 'o banco não põe o marcador (anotado em falta)', () => {
+prova("Agatha's Soul Cauldron", 'exilou criatura: marcador +1/+1 em criatura alvo sua', () => {
   const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears']] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, ou(pega(e, 'Llanowar Elves'), pega(e, 'Grizzly Bears')));
   igual((objN(e, 0, 'Grizzly Bears').marc as any)?.['+1/+1'], 1);
 });

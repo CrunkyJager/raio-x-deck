@@ -170,5 +170,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Treebeard, Brain Freeze (tempestade). DICAS: depois de mexer à mão no objeto (doente = false) a pergunta já feita fica velha:
   andar até a principal2 (ate atacar, fecha, andaAte) para o motor perguntar de novo; e.perg = null + M.avancar pula para o combate.
   Tesouro sai como opção 'mana', não 'ativar'. Pasta prova 1280 ok / 4 pulados / 0 falha. Testada 1107/4189, banco30 737/1538.
+- 11/12 ~17h: lote 30 (banco30-lote30.test.ts, 20 verdes): Izzet Boilerworks, Selesnya Sanctuary, Smoldering Marsh, Sundown Pass,
+  Sulfurous Springs, Boros Signet, Talisman of Conviction/Indulgence, Spelunking, Zendikar's Roil, Roiling Regrowth, Entish
+  Restoration (2 ou 3 com poder 4+), Many Partings, Revive the Shire, Dolmen Gate, Hero of Bladehold, Skyknight Vanguard, Hanweir
+  Garrison, Sun Titan (entra e ataca). REPROVADA → WRAITHSEER: Crypt Incursion (o exílio funciona; o exilar não grava ctx.resultado,
+  então "ganha 3 por carta" dá 0; mesma forma em Kaya Geist Hunter, Hex Magic, Chandra Flamecaller).
+  Juntado origin/junta-303 (pedido do FARSEER): o reflexo +1/+1 da Agatha's Soul Cauldron (lote 107 do SPIRITSEER) virou prova em
+  sisay.test.ts. Pasta prova 1301 ok / 4 pulados / 0 falha. Testada 1127/4189, banco30 756/1538.
 ## Próximo
-1. Lote 30 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 31 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
