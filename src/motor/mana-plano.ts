@@ -18,7 +18,7 @@ M.extraMana = (e: Estado, a: Ativada, j: number, id: number) => {
 };
 
 // fontes-filtro (CR 605.3a, 106.4): habilidade de mana que custa mana ({1},{T}: {R}{G} do Signet; {G},{T}: X da Selvala;
-// {2},{T} do Cabal Coffers). Só entram no plano: a mana do custo vem de fontes viradas antes (o plano as põe no fim e
+// {2},{T} do Cabal Coffers; 1 por 1 troca a cor: White Lotus Hideout). Só entram no plano: a mana do custo vem de fontes viradas antes (o plano as põe no fim e
 // paga o custo com pagarDaReserva, a mesma conta do ativarMana). custo = a mana do custo; liq = o que soma de fato.
 // manaMax (pilha/custos.ts): o líquido dos filtros, uma vez por permanente que não é fonte de virar (limite de cima)
 M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null, fs: { id: number }[]) => {
@@ -38,7 +38,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
       if (!a.deMana || !custoFiltro(a.custo) || temSo(a) || !M.atvSeOk(e, a, o) || !M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
-      if (p && p.length && p.some((x: Mana) => soma(x) > n)) r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
+      if (p && p.length && p.some((x: Mana) => soma(x) >= n && soma(x) > 0)) r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
     });
   }
   return r;
