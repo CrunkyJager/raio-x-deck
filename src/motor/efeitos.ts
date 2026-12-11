@@ -240,7 +240,7 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
   if (v === 'este') {
     const o = e.objs[ctx.este];
     if (o && o.zona === 'pilha' && !o.hab && ctx.item === o.id && (f.op === 'exilar' || f.op === 'mover')) return [o];   // "Exile Mizzix's Mastery" / Teferi's Protection: a mágica que resolve (608.2n)
-    return o && o.zona === 'campo' && (!ctx.lki.este || o.ts === ctx.lki.este.ts) ? [o] : [];
+    return o && o.zona === 'campo' && (!ctx.lki.este || o.ts === ctx.lki.este.ts || o.ts === ctx.esteVoltou) ? [o] : [];   // esteVoltou: fx/zonas.ts
   }
   if (typeof v.alvo === 'number') {
     return (ctx.alvos[v.alvo] || []).map((a: AlvoEscolhido, k: number) => ctx.ilegal[v.alvo + ':' + k] || a.o === undefined ? null : e.objs[a.o])

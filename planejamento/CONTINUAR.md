@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~15h — main = v0.298.0
+- **v0.298** Sword of the Meek / Edgar Charmed Groom (608.2c), Whir of Invention paga o X (WRAITHSEER). **Decidi sem você (revisar):** a base mudou meio ponto (Krenko 40,0, Edgar 32,5).
+- Próximo: junta-300 = Omnath T73 + prova-cartas/covenant + maldições + lote 107 (Agatha juntada: mana só para criaturas + reflexo +1/+1).
+
 ## 11/12 ~14h15 — main = v0.297.0
 - **v0.297** Statue/Thalia aumento de custo, Maskwood camada 4 (WRAITHSEER). Banco 48817933901: comuns −0,05, pior Voja −1,0.
 - Próximo: junta-299 (conserto-sword + conserto-whir) raiox-testes + banco; junta-300 = t73-omnath + conserto-covenant + maldicoes + prova-cartas + lote 107.
