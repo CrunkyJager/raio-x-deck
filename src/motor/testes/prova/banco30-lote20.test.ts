@@ -84,7 +84,11 @@ const moonsnare = (resp: 'sim' | 'nao') => {
 };
 prova('Moonsnare Prototype', 'canalizar {4}{U}: o dono escolhe topo', () => { const { g } = moonsnare('sim'); igual(g[g.length - 1], 'Hill Giant'); });
 prova('Moonsnare Prototype', 'canalizar {4}{U}: o dono escolhe fundo', () => { const { g } = moonsnare('nao'); igual(g[0], 'Hill Giant'); });
-reprovada('Moonsnare Prototype', '{T}, vire um artefato ou criatura sua desvirada: {C} (paga Sol Ring)', 'Moonsnare + Ornithopter não pagam Sol Ring: a habilidade de mana com custo de virar outro permanente não entra no pagamento (conserto-lacunas-1 @ 4ed10c92)', () => {
+prova('Moonsnare Prototype', '{T}, vire um artefato ou criatura sua desvirada: {C} (paga Sol Ring)', () => {
   const e = cena({ campo: [[0, 'Moonsnare Prototype'], [0, 'Ornithopter']], mao: [[0, 'Sol Ring']] }); ok(podeConjurar(e, 'Sol Ring'), 'com Ornithopter paga');
   const s = cena({ campo: [[0, 'Moonsnare Prototype']], mao: [[0, 'Sol Ring']] }); ok(!podeConjurar(s, 'Sol Ring'), 'sozinha não');
+});
+prova('Moonsnare Prototype', 'cada {C} vira a Moonsnare E outra permanente: 2 Moonsnare + Ornithopter dão só {C} (Sol Ring sim, Mind Stone não)', () => {
+  const e = cena({ campo: [[0, 'Moonsnare Prototype'], [0, 'Moonsnare Prototype'], [0, 'Ornithopter']], mao: [[0, 'Sol Ring'], [0, 'Mind Stone']] });
+  ok(podeConjurar(e, 'Sol Ring'), 'Sol Ring'); ok(!podeConjurar(e, 'Mind Stone'), 'Mind Stone ({2}) não');
 });

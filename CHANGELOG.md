@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.293.0 — 11/12/2026 · Moonsnare (mana), lote 104, decks do Felipe, banco sem erro de CI
+- WRAITHSEER: Moonsnare Prototype — mana com custo de virar outra permanente entra no plano automático (de graça → vira outra → sacrifica). Aprovada inteira pelo EXARCH.
+- SPIRITSEER (lote 104): Urza's Ruinous Blast e Primevals' Glorious Rebirth (205.4e: instantânea/feitiço lendário só com criatura ou planeswalker lendário seu), Domri, Anarch of Bolas.
+- EXARCH: provas dos decks do Felipe (Sisay e Magda) e lote 23. Testada em jogo 926/4083.
+- Decks do Felipe em planejamento/decks/ (sisay-lendas, magda); fila-auto escreveu as 16 cartas que faltavam na Sisay.
+- Mesa: o reporte leva a semente da partida (Edigar: "vinham as mesmas cartas"; embaralhar medido em 2000 mãos, ok).
+- CI: Firebase pré-empacotado no Vite (o banco de 30 perdia partidas com "Failed to fetch dynamically imported module").
+- Banco de 30 (run 48786162669 × v0.292 48779430856): +1,83 × +1,64; nos 27 decks em comum +0,37, pior Voja −2,0; erros 0. Bateria = v0.292 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2432; lacunas 372.
+
 ## v0.292.0 — 11/12/2026 · Moonsnare (canalizar), lote 103, provas 18–22
 - WRAITHSEER: Moonsnare Prototype — canalizar põe a permanente no topo ou no fundo, à escolha do dono (701.24); entra como troca em Breya, Hakbal e Nekusar.
 - SPIRITSEER (lote 103): Dancer's Chakrams ("other commanders"), Shadow in the Warp (só a 1ª criatura do turno), Thopter Fabricator; gatilho `nCompra` (N-ésima compra do turno) — conserta 9 cartas de "segunda carta comprada" (Faerie Mastermind, Gleaming Splendor e Trouble in Pairs liam o jogador errado; com 3 compras de uma vez o gatilho morria).

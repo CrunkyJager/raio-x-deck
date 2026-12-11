@@ -7,6 +7,11 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~10h55 — main = v0.293.0
+- **v0.293** Moonsnare mana, lote 104, decks Sisay/Magda, semente no reporte, CI sem erro do Firebase. Banco 48786162669: comuns +0,37; erros 0.
+- Decks do Felipe: Sisay (comandante deduzido — **Decidi sem você (revisar)**) e Magda (lista com 99). Fila-auto: Sisay pronta; Magda (50 cartas) rodando.
+- Fila: T71 contramágica pelo custo (BONESINGER, passa); reprovadas com o WRAITHSEER: God-Pharaoh's Statue, Maskwood Nexus, Oath of Teferi, Nicol Bolas +1, Dihada −3.
+
 ## 11/12 ~10h — main = v0.292.0
 - **v0.292** Moonsnare (canalizar), lote 103 (nCompra), provas 18–22. Banco 48779430856: comuns −0,19 (pior Hakbal −2,0). **Decidi sem você (revisar):** publiquei com 2 erros de ambiente no CI (Firebase não carregou no Vite em Cloud e Teval), não são do motor.
 - AGORA: junta-294 (lote 104 + mana da Moonsnare + provas), banco 48786162669.

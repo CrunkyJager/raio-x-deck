@@ -148,7 +148,7 @@ const naoConjOp = (e: Estado, j: number, o?: Obj) => (e.efTemp || []).some(t => 
   return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoPodeConjurar' && M.naoConjQuem(s, F.ctrl, j)
     && M.naoConjVale(e, j, s, o, F) && (() => { try { return M.condicao(e, s.se, { voce: F.ctrl, este: F.id }); } catch (_) { return false; } })());
 });   // o: a mágica que se quer conjurar (sem ela, o "não pode" com filtro não vale)
-M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o);
+M.naoConjura = (e: Estado, j: number, o?: Obj) => estJog(e, j, s => s.modo === 'naoPodeConjurar' && !s.f) || naoConjOp(e, j, o) || M.lendaSemBase(e, j, o);
 // "[objetos] não podem ter as habilidades ativadas ativadas" (Linvala, Keeper of Silence; Myrel no seu turno): CR 602.5,
 // 101.2 (o "não pode" vence). Vale para as de mana também (605.1a são ativadas). afeta é filtro lido do lado da fonte.
 M.ativBloqueada = (e: Estado, o: Obj) => { if (M.tempNoObj(e, o, 'naoPodeAtivar')) return true;   // efeitoTemporario: "this turn" (Koma)
