@@ -256,5 +256,6 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   com -u; zonas.ts voltou ao teto (268). npm test: 3024+ ok antes das fotos; check 0 erros.
 - Dicas do lote 36: com nada para fazer na principal o M.avancar pula até 'atacar' (provar mana pelo podeConjurar, não por
   mana()). Terreno extra: M.terrenosPorTurno(e, j). respE de terreno anda até o fim do passo (o agente passa).
+- 11/12 ~20h50: 200 partidas Stangg com Prowler + lote 36 juntados: erros 0 (Stangg 16.5% | Krenko 36% | Lathril 19% | Edgar 28.5%; turno médio 9.5).
 ## Próximo
 1. Lote 37 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).
