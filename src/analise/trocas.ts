@@ -81,8 +81,17 @@ function triangula(A: Analise, ctx: Dic) {
   const tira = <T,>(arr: T[], x: T) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
   const plano: (c?: any) => number = () => 0;
   // ganho de trocar sai → entra (só as funções que mudam)
+  // T70 (Vivi): a vaga do tema vem de quem sai também. Carta forte na função (Offer, contramágica de 1) fica fora da fila do
+  // plano, mas alimenta o tema igual; trocá-la por uma fraca que alimenta o mesmo (Playful Shove) não põe carta nova no tema.
+  const efPar = (sai: Carta, entra: Carta | null): [Dic<number>, Dic<number>] => {
+    const es: Dic<number> = efDe(sai), ee: Dic<number> = entra ? efDe(entra) : {};
+    if (!entra || isLand(sai) || isLand(entra)) return [es, ee];
+    if (es.plano == null && ee.plano != null) return [es, { ...ee, plano: Math.max(0, ee.plano - efPlanoTema(A, sai)) }];
+    if (ee.plano == null && es.plano != null) return [{ ...es, plano: Math.max(0, es.plano - efPlanoTema(A, entra)) }, ee];
+    return [es, ee];
+  };
   const ganho = (sai: Carta, entra: Carta | null) => {
-    const es = efDe(sai), ee = entra ? efDe(entra) : {}; let g = (entra ? plano(entra) : 0) - plano(sai); const det: any[] = [];
+    const [es, ee] = efPar(sai, entra); let g = (entra ? plano(entra) : 0) - plano(sai); const det: any[] = [];
     const dB = bar(entra) - bar(sai); if (dB) { const d = dB * terraB(); g += d; det.push(['lands', d]); }
     for (const k of new Set([...Object.keys(es), ...Object.keys(ee)])) {
       if (!listas[k]) continue; const a = listas[k], b = a.slice(); if (es[k] != null) tira(b, es[k]); if (ee[k] != null) b.push(ee[k]);
@@ -90,7 +99,7 @@ function triangula(A: Analise, ctx: Dic) {
     }
     return { g, det };
   };
-  const aplica = (sai: Carta, entra: Carta | null) => { const es = efDe(sai), ee = efDe(entra!); for (const k in es) if (listas[k]) tira(listas[k], es[k]); for (const k in ee) if (listas[k]) listas[k].push(ee[k]); };
+  const aplica = (sai: Carta, entra: Carta | null) => { const [es, ee] = efPar(sai, entra); for (const k in es) if (listas[k]) tira(listas[k], es[k]); for (const k in ee) if (listas[k]) listas[k].push(ee[k]); };
   // quem pode sair: não-terrenos (menos travadas e já usadas) e, se sobra terreno, o terreno que menos falta faz
   const saiC = () => {
     const nl = A.uniq.filter((c: Carta) => !isLand(c) && !ctx.usedOut.has(c.name) && !(ctx.LOCK && ctx.LOCK.has(c.name)) && !(ctx.fica && ctx.fica.has(c.name))).map((c: Carta) => ({ c, ...ganho(c, null) })).sort((a, b) => b.g - a.g).slice(0, 18);
