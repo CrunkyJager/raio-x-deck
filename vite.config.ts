@@ -49,5 +49,8 @@ export default defineConfig({
   base: './',          // GitHub Pages em /raio-x-deck/ e python3 -m http.server na raiz, os dois
   plugins: [svelte(), classicos()],
   build: { outDir: 'dist', emptyOutDir: true },
+  // banco de 30 no CI (npm run dev): sem isto o Vite só acha o Firebase (import dinâmico) no meio da rodada,
+  // refaz o pré-empacotamento e a página aberta perde o arquivo velho ("Failed to fetch dynamically imported module")
+  optimizeDeps: { include: ['firebase/app', 'firebase/app-check', 'firebase/auth', 'firebase/firestore'] },
   worker: { format: 'es', plugins: () => [bancoPorMensagem()] },
 });
