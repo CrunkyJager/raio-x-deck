@@ -13196,6 +13196,13 @@ caso('707.10', "lote 116 — Chef's Kiss: só mágica que mira UM permanente ou 
   }
 });
 
+caso('305.2', "lote 117 — Rites of Flourishing: 'each player may play an additional land' (terraExtra afeta cadaJogador) vale para todos, não só quem controla", () => {
+  const e = cena({ campo: [[0, 'Rites of Flourishing']] });
+  igual([M.terrenosPorTurno(e, 0), M.terrenosPorTurno(e, 1)], [2, 2], 'os dois jogadores: 2 terrenos');
+  const f = cena({ campo: [[0, 'Azusa, Lost but Seeking']] });
+  igual([M.terrenosPorTurno(f, 0), M.terrenosPorTurno(f, 1)], [3, 1], "afeta 'voce' segue só de quem controla");
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
