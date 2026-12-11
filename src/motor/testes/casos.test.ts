@@ -13033,6 +13033,15 @@ caso('406.1', "lote 109: Nicol Bolas, Dragon-God +1 — oponente só com carta n
   igual(e.jogs[1].zonas.exilio.map((id: number) => e.objs[id].n), ['Forest'], 'a Forest da mão vai ao exílio');
   igual(e.jogs[1].zonas.mao.length, 0, 'mão vazia');
 });
+caso('608.2h', "lote 110: Tinder Wall sacrificada no custo — o gigante que ela bloqueava segue alvo legal ao resolver (foto da parede)", () => {
+  const e = cena({ campo: [[0, 'Tinder Wall'], [1, 'Hill Giant']] }); e.pend = [];
+  const tw = objN(e, 0, 'Tinder Wall'), hg = objN(e, 1, 'Hill Giant'), f = M.carta('Tinder Wall').atv[1].alvos[0].f, foto = { id: tw.id, ts: tw.ts };
+  e.turno.combate = { atk: [{ id: hg.id, ts: hg.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: tw.id, ts: tw.ts }], bloqueado: true }] } as any;
+  M.mover(e, tw.id, 'cemiterio', {});
+  ok(!M.bate(e, hg, f, { voce: 0, este: tw.id }), 'sem a foto: a parede saiu, não bloqueia mais');
+  ok(M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: foto } } as any), 'com a foto da parede: é a criatura que ela bloqueava');
+  ok(!M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: { id: tw.id, ts: -1 } } } as any), 'foto de outro objeto: não vale');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

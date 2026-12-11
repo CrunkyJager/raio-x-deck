@@ -242,7 +242,7 @@ const PROC = {
       P.checou = true;
       if (!M.gatilhoAindaVale(e, o)) { e.proc = null; M.log(e, o.n, 'não resolve: condição do gatilho falhou (603.4)'); tirarDaPilha(e, o); return; }
       // CR 608.2b: alvos que ficaram ilegais; se TODOS ficaram, não resolve
-      const ctx0 = { voce: j, este: o.hab ? o.hab.fonte : o.id, x: pil.x, ev: pil.ev || null };   // ev: alvo que lê o evento ("creature they control": Persistent Constrictor)
+      const ctx0 = { voce: j, este: o.hab ? o.hab.fonte : o.id, x: pil.x, ev: pil.ev || null, lki: pil.lki };   // ev: "creature they control" (Persistent Constrictor); lki: Tinder Wall
       P.ilegal = {};
       let tem = 0, legais = 0;
       (pil.alvos || []).forEach((lista: Esc[], i: number) => (lista || []).forEach((esc: Esc, k: number) => {
