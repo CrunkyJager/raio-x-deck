@@ -226,5 +226,22 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Realm-Scorcher Hellkite (barganha com ficha de Comida; 4 manas ao entrar, uma pergunta de cor por mana; sem barganha nada;
   {1}{R} pinga) e Beseech the Mirror (barganha com Land Tax: VM 4 conjurada de graça; VM 5 vai para a mão; sem barganha
   para a mão). Os dois falham antes do merge. npm test 2940 ok / 4 pulados; check 0 erros.
+- 11/12 ~20h: 200 partidas Stangg com o 112 juntado: erros 0; Hellkite/Beseech publicados (f8215b2a).
+- 11/12 ~21h: lote 34 (banco30-lote34, 21 verdes, 1 reprovada): Anjos (Inspiring Overseer, Linvala, Lyra, Avacyn, Youthful
+  Valkyrie, Angel of the Ruins, Metropolis Reformer, Herald of War, Emeria Shepherd), Farewell, Kindred Judgment, Accelerate,
+  Searslicer Goblin, Goblin Chirurgeon, Dwarven Mine, Kher Keep, Taurean Mauler, Druid of the Anima, Masked Vandal, Wren's Run
+  Packmaster, Mirror Entity. REPROVADA: Cemetery Prowler (mover de "a graveyard" sem dono = só o meu; banco precisa dono
+  "qualquer"). Lote 113 do SPIRITSEER (motor-faltas-113 @ 035bddb0) juntado e provado no mesmo arquivo: Galvanic Discharge
+  (com 2 de energia oferece 0..5) e Pithing Needle (nomeia Grim Monolith: desvirar travado, mana livre); os dois falham antes.
+- Dicas do lote 34: com Linvala/Needle o oponente pode nem parar na prioridade: ler M.ativBloqueada(e, o[, mana]). "Sem ataque"
+  precisa ate(e,'atacar') + fecha(e,'atacar'), senão o agente ataca sozinho. Dano: ler logo depois do resolveTudo (joga anda até
+  a limpeza).
+- 11/12 ~23h: lote 35 (banco30-lote35, 22 verdes, 2 reprovadas): The Master, Vault 12, Teval, Six (moer e retraçar), The Gitrog
+  Monster, Jan Jansen, Urza Chief Artificer, Hall of Heliod's Generosity, Spara's HQ, The World Tree, Leyline of the Guildpact,
+  Santuários (Northern/Southern Air Temple, Crescent Island Temple, The Spirit Oasis, Kyoshi Island Plaza, Aang's Journey), Zur the
+  Enchanter, Zur Eternal Schemer, Vivi Ornitier, Bilbo, Struggle for Project Purity. REPROVADAS: Colossal Grave-Reaver
+  (vaiCemiterio com grupo + doEvento) e White Lotus Hideout (filtro {1},{T}: 1 cor fora do pagamento).
+- Dicas do lote 35: tipo básico é subtipo (M.dadoDe(e,o).sub), não M.temTipo. ativa(e,n,k): k conta só as 'ativar' oferecidas
+  (a de mana não). Depois do joga o turno pode já ser do oponente: olhar e.turno.ativo antes de andar.
 ## Próximo
-1. Lote 34 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 36 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
