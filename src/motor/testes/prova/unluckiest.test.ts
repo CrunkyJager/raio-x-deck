@@ -269,3 +269,24 @@ prova('Overwhelming Splendor', 'as criaturas do encantado perdem as habilidades 
   const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant']] }); maldicao(e, 0, 'Overwhelming Splendor', 1);
   const a = objN(e, 1, 'Serra Angel'); igual(pt(e, a), [1, 1]); ok(!M.temKw(e, a, 'voar'), 'sem voar'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3], 'as minhas não');
 });
+
+// ---------- Curse of Hospitality: atropelar contra o encantado; dano de combate nele exila o topo e o atacante pode jogar ----------
+/** o 0 ataca `alvo` com o Hill Giant (3/3) e o Grizzly Bears (2/2) do `alvo` bloqueia: com atropelar passa 1 */
+const giganteBloqueado = (alvo: number, em: number) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Hill Giant'], [0, 'Mountain'], [alvo, 'Grizzly Bears']] }); maldicao(e, 2, 'Curse of Hospitality', em);
+  const ll = e.por(alvo, 'Llanowar Elves', { zona: 'grimorio' }); const g = objN(e, 0, 'Hill Giant'), u = objN(e, alvo, 'Grizzly Bears');
+  ate(e, 'atacar'); atacaCom(e, g, { jog: alvo }); fecha(e, 'atacar');
+  let bloqueou = false;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && o.id === u.id); if (!bloqueou && k >= 0) { bloqueou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
+  ok(bloqueou, 'o urso bloqueou'); return { e, ll };
+};
+prova('Curse of Hospitality', 'atacando o encantado: atropelar passa 1; o dano de combate exila o topo dele e o atacante (não o dono da maldição) pode jogá-lo com mana de qualquer cor', () => {
+  const { e, ll } = giganteBloqueado(1, 1);
+  igual(e.jogs[1].vida, 39, 'atropelar: 3 no urso 2/2, passa 1'); igual(ll.zona, 'exilio', 'topo do encantado exilado');
+  const p = (e.permJogar || []).find((x: any) => x.id === ll.id); ok(!!p && p.j === 0 && p.qualquerCor, 'permissão do atacante');
+  ok(M.podeConjurar(e, 0, ll), 'Mountain paga o {G}'); ok(!M.podeConjurar(e, 2, ll), 'o dono da maldição não');
+});
+prova('Curse of Hospitality', 'atacando outro jogador: sem atropelar e nada exilado', () => {
+  const { e, ll } = giganteBloqueado(2, 1);
+  igual(e.jogs[2].vida, 40, 'sem atropelar'); igual(ll.zona, 'grimorio');
+});

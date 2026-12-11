@@ -551,11 +551,12 @@
        "enum": [
         "oponente",
         "maisVida",
-        "ouBloqueando"
+        "ouBloqueando",
+        "encantado"
        ]
       }
      ],
-     "description": "'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
+     "description": "'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
     },
     "equipada": {
      "type": "boolean",
@@ -1504,7 +1505,8 @@
      "const": "voce"
     },
     "quem": {
-     "$ref": "#/$defs/jogador"
+     "$ref": "#/$defs/jogador",
+     "description": "quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão (\"that creature's controller may play that card\": Curse of Hospitality)"
     },
     "em": {
      "$ref": "#/$defs/objeto"
@@ -3001,8 +3003,8 @@
      "description": "dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)"
     },
     "aJogador": {
-     "type": "boolean",
-     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador"
+     "oneOf": [{"type": "boolean"}, {"enum": ["encantado"]}],
+     "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)"
     },
     "porVoce": {
      "type": "boolean",
