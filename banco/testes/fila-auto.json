@@ -623,6 +623,56 @@
    "carta": "Zoyowa's Justice",
    "situacao": "mira uma criatura de valor de mana 3 do oponente",
    "espera": "ela é embaralhada no grimório dele; ele descobre 3 (conjura de graça ou põe na mão a 1ª não-terreno de valor 3 ou menos)"
+  },
+  {
+   "carta": "Alexios, Deimos of Kosmos",
+   "situacao": "Alexios 4/4 virado no seu campo; começa a manutenção do oponente seguinte",
+   "espera": "o oponente passa a controlar Alexios, ele desvira, ganha 1 marcador +1/+1 (5/5) e tem ímpeto até o fim do turno; é obrigado a atacar e não pode atacar você (o dono)"
+  },
+  {
+   "carta": "Alicia Masters, Skilled Sculptor",
+   "situacao": "no seu turno você conjurou um artefato e controla uma criatura que é de um oponente; chega o início do combate e depois a sua etapa final",
+   "espera": "cria 1 Tesouro no início do combate; na etapa final a criatura volta para o controle do dono"
+  },
+  {
+   "carta": "Bigger on the Inside",
+   "situacao": "encanta um terreno seu; você vira o terreno mirando você e depois conjura uma mágica de valor 4",
+   "espera": "você adiciona 2 manas de uma mesma cor; a mágica tem cascata (exila do topo até achar não-terreno de valor menor que 4 e conjura de graça)"
+  },
+  {
+   "carta": "Bloodthirsty Blade",
+   "situacao": "na sua fase principal você paga {1} mirando uma criatura 2/2 do oponente",
+   "espera": "o equipamento passa para a criatura dele, que fica 4/2 e incitada (ataca todo combate e ataca outro jogador que não você, se puder)"
+  },
+  {
+   "carta": "Brazen Bluff",
+   "situacao": "o oponente conjura um encantamento; você responde com Brazen Bluff mirando ele, e o oponente escolhe não exilar",
+   "espera": "o encantamento continua na pilha; você pode conjurar uma mágica não-criatura da mão sem pagar o custo"
+  },
+  {
+   "carta": "Crystal Chimes",
+   "situacao": "você tem 2 encantamentos e 1 criatura no cemitério; paga {3}, vira e sacrifica Crystal Chimes",
+   "espera": "os 2 encantamentos voltam para a mão; a criatura fica no cemitério"
+  },
+  {
+   "carta": "Curse of Bloodletting",
+   "situacao": "encanta um oponente; uma criatura 3/3 causa dano de combate a ele",
+   "espera": "ele leva 6 de dano em vez de 3"
+  },
+  {
+   "carta": "Curse of Bounty",
+   "situacao": "encanta o oponente A; o oponente B ataca A (você tem 3 artefatos virados)",
+   "espera": "você desvira todas as suas permanentes que não são terreno; B também desvira as dele que não são terreno"
+  },
+  {
+   "carta": "Curse of Chaos",
+   "situacao": "encanta o oponente A; o oponente B ataca A com duas criaturas",
+   "espera": "B pode descartar 1 carta; se descartar, compra 1 (uma vez só por ataque)"
+  },
+  {
+   "carta": "Curse of Disturbance",
+   "situacao": "encanta o oponente A; o oponente B ataca A",
+   "espera": "você cria 1 ficha 2/2 preta de Zumbi e B também cria 1"
   }
  ]
 }
