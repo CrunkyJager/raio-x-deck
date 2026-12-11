@@ -57,8 +57,7 @@ prova('Sanctum of Stone Fangs', '1ª principal: cada oponente perde X, você gan
   const e = principal([[0, 'Sanctum of Stone Fangs'], [0, 'Honden of Life\'s Web']], () => -1, { jogs: 3 });
   igual([e.jogs[0].vida, e.jogs[1].vida, e.jogs[2].vida], [42, 38, 38]);
 });
-reprovada('Sanctum of Calm Waters', '1ª principal: pode comprar X; se comprar, descarta 1',
-  'compra as 2 e não descarta: o descartar tem se {pagou:true}, mas o "pode" é do gatilho (talvez no gat) e não grava ctx.pagou', () => {
+prova('Sanctum of Calm Waters', '1ª principal: pode comprar X; se comprar, descarta 1', () => {   // conserto-sanctum @ 93064ff8
   const e = cena({ campo: [[0, 'Sanctum of Calm Waters'], [0, 'Honden of Life\'s Web']], passo: 'final' }); e.turno.ativo = 1;
   andaAte(e, 'compra'); const m0 = mao(e), c0 = naZona(e, 0, 'cemiterio').length; M.avancar(e); resolveTudo(e, sim);
   igual(mao(e) - m0, 2, '1 da etapa de compra + 2 do Sanctum − 1 descartada'); igual(naZona(e, 0, 'cemiterio').length - c0, 1, 'uma no cemitério');

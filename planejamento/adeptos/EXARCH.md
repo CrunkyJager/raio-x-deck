@@ -141,5 +141,15 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Gamble, Shattered Sanctum. Nenhuma reprovada. Dica: sacrificar CRIATURA por mana (Altar, Tower) não entra no plano automático
   (mana-sac.ts): o teste ativa o 'manaEsc' antes de conjurar. Juntado origin/main @ 354bdd4c. Pasta prova 1200 ok / 0 falha.
   Testada 1032/4149, banco30 663/1538.
+- 11/12 ~15h10: lote 27 (banco30-lote27.test.ts, 31 verdes, landfall e terrenos): Lotus Cobra, Courser of Kruphix, Tireless
+  Tracker, Rampaging Baloths, Emeria Angel, Omnath (Rage e Roil), Risen Reef, Roil Elemental, Retreat to Coralhelm, Mossborn
+  Hydra, Ancient Greenwarden, Aesi, Springheart Nantuko, Azusa, Exploration, Explore, Ramunap Excavator, Growth Spiral,
+  Scapeshift, Splendid Reclamation, Fabled Passage, Boros Garrison, Simic Growth Chamber, Essence Warden, Howling Mine,
+  Night's Whisper, Sheoldred the Apocalypse, Go for the Throat, Mortify. REPROVADA → WRAITHSEER: Valakut Exploration (passo
+  final: a ligação 607 entre os dois gatilhos não é guardada; exilar e jogar dali passa). Juntado origin/conserto-sanctum
+  (WRAITHSEER @ 93064ff8): Sanctum of Calm Waters virou prova.
+  DICA: sem nada a fazer, o motor passa a vez sozinho (a reserva some e o turno muda): pôr um Ornithopter na mão da cena quando
+  o teste olha a reserva ou "não pode jogar mais um terreno". Pasta prova 1232 ok / 0 falha. Testada 1068/4189, banco30 695/1538.
 ## Próximo
-1. Lote 27 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Juntar a v0.299 do main quando sair e conferir a prova da Sisay/Agatha (pedido do FARSEER).
+2. Lote 28 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
