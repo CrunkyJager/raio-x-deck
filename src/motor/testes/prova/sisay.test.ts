@@ -198,7 +198,7 @@ prova('Aminatou, the Fateshifter', '−1: exila outra permanente sua e devolve a
   const e = cena({ campo: [[0, 'Aminatou, the Fateshifter'], [0, 'Tataru Taru']] }); const m0 = mao(e);
   M.avancar(e); ativa(e, 'Aminatou, the Fateshifter', 1); resolveTudo(e, ou(pega(e, 'Tataru Taru'), alvoJ(1), sim)); ok(noCampo(e, 0).includes('Tataru Taru'), 'voltou'); igual(mao(e), m0 + 1, 'ETB de novo');
 });
-reprovada('Nicol Bolas, Dragon-God', '+1: você compra 1; o oponente exila carta da mão ou permanente', 'o banco escreve descartar (vai ao cemitério), não exilar carta da mão ou permanente', () => {
+prova('Nicol Bolas, Dragon-God', '+1: você compra 1; o oponente exila carta da mão ou permanente', () => {
   const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God']], mao: [[1, 'Forest']] }); const m0 = mao(e);
   M.avancar(e); ativa(e, 'Nicol Bolas, Dragon-God', 0); resolveTudo(e); igual(mao(e), m0 + 1); igual(mao(e, 1), 0, 'oponente exilou a Forest'); ok(naZona(e, 1, 'exilio').includes('Forest'), 'no exílio');
 });

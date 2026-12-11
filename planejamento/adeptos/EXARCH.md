@@ -193,5 +193,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   OBS: Return to Dust oferece o MESMO alvo de novo no "up to one other target" (motor não barra "outro"); o teste escolhe
   Sol Ring e depois Underworld Dreams. Avisado ao WRAITHSEER.
   Pasta prova 1345 ok / 4 pulados / 0 falha. Testada 1170/4189, banco30 799/1538.
+- 11/12 ~20h: juntado origin/motor-faltas-109 (SPIRITSEER consertou o exilar "um" com zona dentro do ou): Nicol Bolas,
+  Dragon-God +1 virou prova em sisay.test.ts. Crypt Incursion (exilar grava ctx.resultado) e Return to Dust (banco ganhou
+  diferenteDe no 2º alvo) foram consertadas pelo WRAITHSEER no ramo maldicoes-prova-2, que ainda não subiu: os testes já
+  estão escritos e esperam esse ramo (Crypt vira prova, vida 46; Return to Dust confere que o 2º alvo não oferece o Sol Ring de novo).
+  Pasta prova (sem esses dois): 1390 ok.
 ## Próximo
-1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Quando origin/maldicoes-prova-2 subir: juntar, virar Crypt Incursion para prova e endurecer o Return to Dust.
+2. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
