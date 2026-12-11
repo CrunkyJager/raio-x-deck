@@ -63,7 +63,8 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'saiCemiterio': return ev.ev === 'zona' && ev.de === 'cemiterio' && q(ev.snapCem || e.objs[ev.id]);   // "one or more cards leave your graveyard" (Syr Konrad, Teval)
     case 'sacrificado': return ev.ev === 'zona' && ev.de === 'campo' && !!ev.sac && q(ev.snap);   // 701.21: quem sacrifica é o controlador (snap.ctrl)
     case 'vaiCemiterio': return ev.ev === 'zona' && ev.para === 'cemiterio' && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && q(ev.snap || e.objs[ev.id]);
-    case 'ataca': return ev.ev === 'ataca' && q(e.objs[ev.id]) && (!g.defensor || ev.def === (g.defensor === 'encantado' ? M.encantadoDe(e, ctx) : F.ctrl));   // voceOuPw (Revenge of Ravens); encantado: Curse of Predation
+    case 'ataca':   // voceOuPw (Revenge of Ravens); encantado: Curse of Predation
+      return ev.ev === 'ataca' && q(e.objs[ev.id]) && (!g.defensor || ev.def === (g.defensor === 'encantado' ? M.encantadoDe(e, ctx) : F.ctrl));
     case 'disparaAtacando': return ev.ev === 'disparaAtacando' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // "a creature you control attacking causes a triggered ability of that creature to trigger" (Firebender Ascension)
     case 'explora': return ev.ev === 'explora' && (g.revelaTerreno === undefined || ev.terreno === g.revelaTerreno) && q(e.objs[ev.id]);   // CR 701.44c: "whenever a creature you control explores" (revelaTerreno: "explores a land / nonland card", Nicanzil)
     case 'atacantesDeclarados': return ev.ev === 'atacantesDeclarados' && (!g.jog || rj(g.jog, ev.j)) && (!g.quem || causasDe(e, ev).some(q));   // "with one or more equipped creatures" (Akiri)
