@@ -59,6 +59,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Lote 19 (banco30-lote19, 19 verdes na junta-291: talismãs, terrenos-artefato e pontes, Flooded Strand, Academy Ruins,
   Inventors' Fair, Thopter Foundry). Shatter não está no banco/cartas: usar Naturalize. ativa(e, n, k): k conta só as
   'ativar' da carta (habilidade de mana não entra). Testada 772/4032.
+- 11/12 ~02h30: lote 20 (banco30-lote20, 16 verdes: pontes, Seat/Vault, Scalding Tarn, Strix, Sculptor, Foundry Inspector, Thought
+  Monitor, Jhoira, Myr Retriever, Solemn, Ornithopter of Paradise). Breya PROVADA em conserto-lacunas-1 @ 929c48cd (3 modos; lotes
+  18-20 = 74/74 lá). Nenhuma reprovada aberta.
 ## Próximo
-1. Hash da Breya do WRAITHSEER: provar (trocar reprovada→prova em lote18).
-2. Lote 20 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

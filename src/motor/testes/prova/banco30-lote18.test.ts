@@ -1,6 +1,6 @@
 // src/motor/testes/prova/banco30-lote18.test.ts — T69 lote 18: banco de 30 por frequência (terrenos, moer, cemitério,
 // artefatos de mana e sacrifício). O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1, podeConjurar, ate, atacaCom, fecha } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, andaAte, mais1, podeConjurar, ate, atacaCom, fecha } from './ajuda';
 
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -163,10 +163,15 @@ prova('Breya, Etherium Shaper', 'entra: duas fichas Tóptero 1/1 artefato voador
   const e = cena({ campo: ['Plains', 'Island', 'Swamp', 'Mountain'].map(n => [0, n]), mao: [[0, 'Breya, Etherium Shaper']] }); joga(e, 'Breya, Etherium Shaper');
   const t = fichas(e); igual(t.length, 2); ok(t.every((o: any) => M.temTipo(e, o, 'Artifact') && M.temKw(e, o, 'voar') && M.poder(e, o) === 1 && M.resistencia(e, o) === 1), 'Tópteros 1/1 voadores');
 });
-reprovada('Breya, Etherium Shaper', '{2}, sacrifique dois artefatos: você ganha 5 de vida', 'com Breya + Ornithopter + Mox Opal + 2 Wastes a habilidade não é oferecida na principal (custo mana g:2 + sacrificar qtd 2 artefatos, modal com alvos por modo)', () => {
-  const e = cena({ campo: [[0, 'Breya, Etherium Shaper'], [0, 'Ornithopter'], [0, 'Mox Opal'], ...terrenos(2, 0, 'Wastes')] });
-  M.avancar(e); ativa(e, 'Breya, Etherium Shaper'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 2) : -1, pega(e, 'Ornithopter'), pega(e, 'Mox Opal')));
-  igual(e.jogs[0].vida, 45); ok(naZona(e, 0, 'cemiterio').includes('Ornithopter') && naZona(e, 0, 'cemiterio').includes('Mox Opal'), 'os dois sacrificados');
+const breya = (m: number, alvo = (_e: any) => (_p: any) => -1) => {
+  const e = cena({ campo: [[0, 'Breya, Etherium Shaper'], [0, 'Ornithopter'], [0, 'Mox Opal'], ...terrenos(2, 0, 'Wastes'), [1, 'Hill Giant']] });
+  M.avancar(e); ativa(e, 'Breya, Etherium Shaper'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === m) : -1, alvo(e), pega(e, 'Ornithopter'), pega(e, 'Mox Opal')));
+  ok(naZona(e, 0, 'cemiterio').includes('Ornithopter') && naZona(e, 0, 'cemiterio').includes('Mox Opal'), 'os dois sacrificados'); return e;
+};
+prova('Breya, Etherium Shaper', '{2}, sacrifique dois artefatos: você ganha 5 de vida', () => { igual(breya(2).jogs[0].vida, 45); });
+prova('Breya, Etherium Shaper', '{2}, sacrifique dois artefatos: 3 de dano no jogador alvo', () => { const e = breya(0, () => alvoJ(1)); igual(e.jogs[1].vida, 37); igual(e.jogs[0].vida, 40); });
+prova('Breya, Etherium Shaper', '{2}, sacrifique dois artefatos: criatura alvo −4/−4 (Hill Giant 3/3 morre)', () => {
+  const e = breya(1, (x: any) => alvoN(x, 'Hill Giant', 1)); ok(!noCampo(e, 1).includes('Hill Giant'), 'Hill Giant morreu');
 });
 
 // ---------- mágicas ----------
