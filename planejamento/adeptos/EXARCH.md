@@ -33,6 +33,9 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - ATENÇÃO: prova() PULA (não falha) quando falta carta de apoio no banco; conferir "skipped" com --reporter=verbose (↓)
   antes de dizer verde. npm run check: contar "error TS" (a última linha é só do svelte-check).
 - Gilded Goose: a mana com sacrifício de Comida vem como 'manaEsc' e não entra no pagamento automático (passado ao WRAITHSEER).
+- 11/12 ~00h35: lote 14 (banco30-lote14, 23) e lote 15 (banco30-lote15, Fallout, 30) verdes. Testada 692/4032.
+- O contador (ferramentas/testada.mjs) só lê o nome escrito direto em prova('Nome' ou num laço for (...of [...]):
+  nada de prova(variavel, ...). Palavras-chave: hexproof = 'antimagia', deathtouch = 'toqueMortifero'; radiação = jogs[j].marc.rad.
 ## Próximo
-1. Lote 14 do banco de 30.
+1. Lote 16 do banco de 30.
 2. Banco de 30 por frequência: `node ferramentas/testada.mjs --faltam banco30`.
