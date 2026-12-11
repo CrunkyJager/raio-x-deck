@@ -46,5 +46,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   criatura antiga volta; sem sacrificar, nada volta). Chandra, Heart of Fire −9 e Zedruu (manutenção) falham lá e já falhavam no lote 99.
 - 11/12 ~01h: conserto-lacunas-1 @ d067511a: Bloodchief Ascension PROVADA (lotes 16 e 17 verdes lá). Abertas: Victimize, Dread Return.
 - 11/12 ~01h10: conserto-lacunas-1 @ ef012074: Victimize e Dread Return (flashback) PROVADAS; lotes 16+17 = 52/52 lá. Nenhuma reprovada aberta.
+- 11/12 ~01h20: lote 101 do SPIRITSEER (motor-faltas-101 @ 1b8c5033) provado: Turntimber Symbiosis 3/3 (VM ≤ 3 entra 5/5; Serra sem
+  marcador; com Hardened Scales entra com 4 = entra COM os marcadores); Throne of the Dead Three (casos.test.ts) segue verde.
 ## Próximo
 2. Lote 18 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

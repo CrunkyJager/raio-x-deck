@@ -413,3 +413,23 @@ prova('Rise of the Witch-king', 'você não sacrificou criatura: nada volta', ()
   const { e } = witch([[1, 'Llanowar Elves']], ['Sol Ring'], pegaN('Sol Ring'));
   ok(naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'o oponente sacrificou'); ok(naZona(e, 0, 'cemiterio').includes('Sol Ring') && !noCampo(e, 0).includes('Sol Ring'), 'Sol Ring fica');
 });
+
+// ---------- lote 101: Turntimber Symbiosis (olha 7; criatura no campo; VM ≤ 3 já ENTRA com três +1/+1) ----------
+const simbiose = (topo: string[], campo: any[] = [], f = (_e: any, _p: any) => -1) => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Forest'), ...terrenos(4, 0, 'Wastes'), ...campo], mao: [[0, 'Turntimber Symbiosis']] });
+  for (const n of [...topo].reverse()) e.por(0, n, { zona: 'grimorio' });   // topo = fim do array: o 1º da lista fica no topo
+  M.avancar(e); conj(e, 'Turntimber Symbiosis'); resolveTudo(e, (p: any) => { const k = f(e, p); return k >= 0 ? k : sim(p); });
+  return e;
+};
+const pegaCria = (n: string) => (e: any, p: any) => p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === n);
+prova('Turntimber Symbiosis', 'olha 7: criatura de VM ≤ 3 entra com três +1/+1; o resto vai ao fundo', () => {
+  const e = simbiose(['Forest', 'Grizzly Bears', 'Forest'], [], pegaCria('Grizzly Bears'));
+  const b = objN(e, 0, 'Grizzly Bears'); ok(b, 'Bears no campo'); igual(mais1(b), 3); igual([M.poder(e, b), M.resistencia(e, b)], [5, 5]);
+  const g = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n); igual(g.slice(0, 6).filter((n: string) => n === 'Forest').length, 2, 'as 6 olhadas que sobraram vão ao fundo (fundo = começo do array)'); igual(g.length, 33 - 1, 'só o Bears saiu do grimório');
+});
+prova('Turntimber Symbiosis', 'criatura de VM maior que 3 entra sem marcadores', () => {
+  const e = simbiose(['Forest', 'Serra Angel', 'Forest'], [], pegaCria('Serra Angel')); const a = objN(e, 0, 'Serra Angel'); ok(a, 'Serra no campo'); igual(mais1(a), 0);
+});
+prova('Turntimber Symbiosis', 'entra COM os marcadores (Hardened Scales soma um: 4)', () => {
+  const e = simbiose(['Grizzly Bears'], [[0, 'Hardened Scales']], pegaCria('Grizzly Bears')); igual(mais1(objN(e, 0, 'Grizzly Bears')), 4);
+});
