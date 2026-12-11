@@ -1946,6 +1946,10 @@
       },
       "qtd": {
        "$ref": "#/$defs/qtd"
+      },
+      "somaVm": {
+       "const": true,
+       "description": "conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)"
       }
      },
      "description": "cavar: revela do topo ATÉ achar qtd cartas que batem em f (Empty the Laboratory, Etali); o resto vai conforme `resto`"

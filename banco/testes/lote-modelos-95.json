@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-95",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "Exilar do topo ATÉ: soma de valores de mana (somaVm, novo no cavar) e até achar não-terreno no grimório do oponente; moer 3 e pegar uma permanente das moídas (Wrenn and Realmbreaker)",
+ "casos": [
+  {
+   "carta": "Improvisation Capstone",
+   "situacao": "topo do grimório: Forest, Lightning Bolt (1), Shock (1), Opt (1), Llanowar Elves (1), Sol Ring (1)",
+   "espera": "exila Forest, Bolt, Shock, Opt e Elves (soma 4) e para; Sol Ring fica no grimório; conjura de graça, AGORA, quantas quiser das exiladas (não até o fim do turno); a Capstone vai ao exílio e repete por Paradigm"
+  },
+  {
+   "carta": "Improvisation Capstone",
+   "situacao": "topo do grimório: um feitiço de valor 5",
+   "espera": "exila só essa (5 já passa de 4) e pode conjurá-la de graça"
+  },
+  {
+   "carta": "Nicol Bolas, God-Pharaoh",
+   "situacao": "+2 mirando oponente cujo topo é Island, Swamp, Counterspell",
+   "espera": "o oponente exila Island, Swamp e Counterspell (todas exiladas); até o fim do turno você pode conjurar o Counterspell de graça; os terrenos não"
+  },
+  {
+   "carta": "Wrenn and Realmbreaker",
+   "situacao": "−2 com Forest, Lightning Bolt e Grizzly Bears no topo",
+   "espera": "as três vão ao cemitério primeiro (moídas: contam para quem olha moer); depois pode pôr na mão o Forest ou os Bears (permanente), não o Bolt; uma carta antiga do cemitério não vale"
+  }
+ ]
+}
