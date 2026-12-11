@@ -34,7 +34,9 @@
   }
   // escolher a masmorra nova: a escolhida acende e as outras somem; responde logo (Felipe 10/12: a escolhida "crescia no meio"
   // e a tela parecia travada por quase 1 s, e depois o anúncio grande cobria a masmorra do tabuleiro com uma 2ª imagem)
-  let escolhida = $state<any>(null);
+  // $state.raw: com $state a escolhida virava cópia vigiada (proxy), escolhida === op dava sempre falso e as três apagavam
+  // juntas, sem a escolhida acender (era o "bug da animação" da nota das 18h45)
+  let escolhida = $state.raw<any>(null);
   function entra(op: any) { if (trava || escolhida) return; escolhida = op; setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 280); }
   const semMovimento = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // anúncio quando alguém entra numa masmorra (lance 'masm'): a própria masmorra do tabuleiro acende, com uma faixa por cima
