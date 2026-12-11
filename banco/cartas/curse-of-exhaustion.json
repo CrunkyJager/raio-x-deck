@@ -1,0 +1,1 @@
+{"v":2,"n":"Curse of Exhaustion","id":"6659fae5-09d9-4095-8de3-643afd6ad3be","oracleHash":"60efc7d6","custo":{"g":2,"p":["W","W"]},"vm":4,"ci":"W","cores":"W","tipos":["Enchantment"],"sub":["Aura","Curse"],"kw":[{"k":"encantar","jog":"jogador"}],"est":[{"modo":"naoPodeConjurar","afeta":"encantado","limite":1}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}

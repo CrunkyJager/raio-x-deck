@@ -673,6 +673,56 @@
    "carta": "Curse of Disturbance",
    "situacao": "encanta o oponente A; o oponente B ataca A",
    "espera": "você cria 1 ficha 2/2 preta de Zumbi e B também cria 1"
+  },
+  {
+   "carta": "Curse of Echoes",
+   "situacao": "encanta um oponente; ele conjura Lightning Bolt mirando você",
+   "espera": "cada outro jogador (você incluso) pode copiar o Bolt e escolher novo alvo para a sua cópia"
+  },
+  {
+   "carta": "Curse of Exhaustion",
+   "situacao": "encanta um oponente; ele conjura 1 mágica no turno e tenta conjurar a 2ª",
+   "espera": "a 2ª mágica não pode ser conjurada naquele turno"
+  },
+  {
+   "carta": "Curse of Fool's Wisdom",
+   "situacao": "encanta um oponente com 20 de vida; ele compra 1 carta no passo de compra",
+   "espera": "ele perde 2 (fica com 18) e você ganha 2"
+  },
+  {
+   "carta": "Curse of Hospitality",
+   "situacao": "encanta um oponente; sua criatura 3/3 atacando ele é bloqueada por uma 1/1",
+   "espera": "a 3/3 tem atropelar e passa 2; ele exila o topo e você pode jogar essa carta até o fim do turno, com mana de qualquer cor"
+  },
+  {
+   "carta": "Curse of Misfortunes",
+   "situacao": "encanta um oponente; na sua manutenção há Curse of Exhaustion no seu grimório",
+   "espera": "você pode buscar Curse of Exhaustion e pô-la no campo encantando o mesmo oponente; embaralha"
+  },
+  {
+   "carta": "Curse of Obsession",
+   "situacao": "encanta um oponente; chega o passo de compra dele",
+   "espera": "ele compra 3 cartas (1 normal + 2); na etapa final dele, descarta a mão toda"
+  },
+  {
+   "carta": "Curse of Predation",
+   "situacao": "encanta um oponente; você ataca ele com 2 criaturas",
+   "espera": "cada uma das 2 atacantes recebe 1 marcador +1/+1"
+  },
+  {
+   "carta": "Curse of Shaken Faith",
+   "situacao": "encanta um oponente; ele conjura 2 mágicas no mesmo turno",
+   "espera": "a 1ª não faz nada; a 2ª faz a Aura causar 2 de dano a ele"
+  },
+  {
+   "carta": "Curse of Silence",
+   "situacao": "entra encantando um oponente, nomeando Sol Ring; ele conjura Sol Ring",
+   "espera": "Sol Ring custa {2} a mais para ele; você pode sacrificar a Aura e comprar 1 carta"
+  },
+  {
+   "carta": "Curse of Surveillance",
+   "situacao": "encanta um oponente que tem 2 Maldições; começa a manutenção dele e você escolhe a si mesmo",
+   "espera": "você compra 2 cartas"
   }
  ]
 }
