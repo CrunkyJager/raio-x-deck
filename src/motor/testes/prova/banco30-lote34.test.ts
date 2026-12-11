@@ -156,3 +156,22 @@ prova('Mirror Entity', '{X}: suas criaturas viram X/X base e todos os tipos', ()
   const e = cena({ campo: [[0, 'Mirror Entity'], [0, 'Grizzly Bears'], ...terrenos(3, 0, 'Wastes')] }); M.avancar(e); ativa(e, 'Mirror Entity'); resolveTudo(e, xIgual(3));
   igual(pt(e, objN(e, 0, 'Grizzly Bears')), [3, 3]); igual(pt(e, objN(e, 0, 'Mirror Entity')), [3, 3]);
 });
+
+// ---------- lote 113 do SPIRITSEER (motor-faltas-113) ----------
+const paga = (n: number) => (p: any) => p.ops.findIndex((o: any) => o.a === 'escolha' && o.v === n);
+prova('Galvanic Discharge', 'ganha {E}{E}{E}, paga quanta energia quiser; o dano no alvo é o que pagou', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Galvanic Discharge']] });
+  joga(e, 'Galvanic Discharge', ou(alvoN(e, 'Hill Giant', 1), paga(3))); ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'pagou 3: o Giant (3/3) morre'); igual((e.jogs[0].marc || {}).energy || 0, 0, 'gastou as 3');
+  const f = cena({ campo: [[0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Galvanic Discharge']] });
+  M.avancar(f); conj(f, 'Galvanic Discharge'); resolveTudo(f, ou(alvoN(f, 'Hill Giant', 1), paga(2)));   // sem andar mais: o dano some na limpeza const g = objN(f, 1, 'Hill Giant'); ok(g, 'pagou 2: o Giant fica'); igual(g.dano, 2, '2 de dano'); igual(f.jogs[0].marc.energy, 1, 'sobra 1 de energia');
+  // já com 2 de energia: pode pagar as 5 (2 + 3)
+  const h = cena({ campo: [[0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Galvanic Discharge']] }); h.jogs[0].marc = { energy: 2 }; let vs: any[] = [];
+  M.avancar(h); conj(h, 'Galvanic Discharge'); resolveTudo(h, ou(alvoN(h, 'Hill Giant', 1), (p: any) => { if (p.ops.some((o: any) => o.a === 'escolha')) vs = p.ops.map((o: any) => o.v); return paga(5)(p); }));
+  igual(vs, [5, 4, 3, 2, 1, 0], 'oferece de 0 até 5'); ok(naZona(h, 1, 'cemiterio').includes('Hill Giant'), 'Giant morre'); igual(h.jogs[0].marc.energy, 0, 'sem energia');
+});
+prova('Pithing Needle', 'ao entrar nomeia uma carta; ativadas daquele nome não ativam, menos as de mana', () => {
+  const e = cena({ campo: [[0, 'Wastes'], [1, 'Grim Monolith'], [1, 'Mother of Runes']], mao: [[0, 'Pithing Needle']] });
+  joga(e, 'Pithing Needle', (p: any) => p.ops.findIndex((o: any) => o.a === 'nome' && o.v === 'Grim Monolith'));
+  igual(objN(e, 0, 'Pithing Needle').escolha?.nome, 'Grim Monolith', 'nomeou o Monolith');
+  const G = objN(e, 1, 'Grim Monolith'); ok(M.ativBloqueada(e, G), 'o desvirar ({4}) travado'); ok(!M.ativBloqueada(e, G, true), 'a de mana livre'); ok(!M.ativBloqueada(e, objN(e, 1, 'Mother of Runes')), 'outro nome livre');
+});

@@ -226,5 +226,15 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Realm-Scorcher Hellkite (barganha com ficha de Comida; 4 manas ao entrar, uma pergunta de cor por mana; sem barganha nada;
   {1}{R} pinga) e Beseech the Mirror (barganha com Land Tax: VM 4 conjurada de graça; VM 5 vai para a mão; sem barganha
   para a mão). Os dois falham antes do merge. npm test 2940 ok / 4 pulados; check 0 erros.
+- 11/12 ~20h: 200 partidas Stangg com o 112 juntado: erros 0; Hellkite/Beseech publicados (f8215b2a).
+- 11/12 ~21h: lote 34 (banco30-lote34, 21 verdes, 1 reprovada): Anjos (Inspiring Overseer, Linvala, Lyra, Avacyn, Youthful
+  Valkyrie, Angel of the Ruins, Metropolis Reformer, Herald of War, Emeria Shepherd), Farewell, Kindred Judgment, Accelerate,
+  Searslicer Goblin, Goblin Chirurgeon, Dwarven Mine, Kher Keep, Taurean Mauler, Druid of the Anima, Masked Vandal, Wren's Run
+  Packmaster, Mirror Entity. REPROVADA: Cemetery Prowler (mover de "a graveyard" sem dono = só o meu; banco precisa dono
+  "qualquer"). Lote 113 do SPIRITSEER (motor-faltas-113 @ 035bddb0) juntado e provado no mesmo arquivo: Galvanic Discharge
+  (com 2 de energia oferece 0..5) e Pithing Needle (nomeia Grim Monolith: desvirar travado, mana livre); os dois falham antes.
+- Dicas do lote 34: com Linvala/Needle o oponente pode nem parar na prioridade: ler M.ativBloqueada(e, o[, mana]). "Sem ataque"
+  precisa ate(e,'atacar') + fecha(e,'atacar'), senão o agente ataca sozinho. Dano: ler logo depois do resolveTudo (joga anda até
+  a limpeza).
 ## Próximo
-1. Lote 34 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 35 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
