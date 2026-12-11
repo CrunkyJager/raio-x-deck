@@ -275,7 +275,8 @@ M.cavarSenao = (e: Estado, f: Efeito, j: number, vistos: number[], plano: any[],
 };
 /** "seus oponentes não podem conjurar" de permanente: seJog (Angelic Arbiter) e o filtro f da mágica o (Void Winnower, Drannith) — estado/zonas.ts */
 M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): boolean =>
-  (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl }))) && (!s.limite || conjFeitas(e, j, s.f, F.ctrl) >= s.limite);
+  (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl, cadaAtual: j })))   // cadaAtual: quem conjura (Lavinia)
+  && (!s.limite || conjFeitas(e, j, s.f, F.ctrl) >= s.limite);
 /** de quem é o "não pode conjurar": cadaOponente/oponente = dos outros; cadaJogador = de todos (Single Combat, Deafening Silence) */
 M.naoConjQuem = (s: any, dono: number, j: number): boolean =>
   s.afeta === 'cadaOponente' || s.afeta === 'oponente' ? dono !== j : s.afeta === 'cadaJogador';

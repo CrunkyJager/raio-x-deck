@@ -371,9 +371,9 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "terrenos": 39,
   "total": 100,
   "trocas": [
-    "Ashaya, Soul of the Wild → Exemplar of Light",
     "Risen Reef → Broken Bond",
-    "Kodama of the East Tree → Dragonback Assault",
+    "Ketria Triome → Exemplar of Light",
+    "Splendid Reclamation → Dragonback Assault",
   ],
 }
 `;

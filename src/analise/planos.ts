@@ -4,7 +4,7 @@
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt, tribosDe, ehDaTribo } from './cartas';
-import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
+import { perfilBanco, marcasBanco, terrenoNoCampo, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
 import RARIDADE from './raridade-planos.json';
@@ -361,8 +361,11 @@ export const PLANOS: Plano[] = [
     pelasCartas: ({ A, o }) => LANDFALL_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && LANDFALL_RX.test(c.o || '')).length >= 8,
     quer: () => ['jogar terreno extra por turno', 'buscar terreno direto para o campo (fetch, ramp de terreno)', 'cartas com landfall que dão valor, dano ou fichas'],
     frase: nome => `${nome} vence ganhando valor a cada terreno que entra`,
-    pesa: ({ o, soma }) => {   // terreno extra, terreno direto no campo e a carta com landfall
-      if (/play an additional land|play (two|three|any number of) additional lands|You may play lands from your graveyard/i.test(o)) soma(1.5, 'terreno extra por turno: dispara o landfall de novo');
+    pesa: ({ c, o, soma }) => {   // terreno extra, terreno direto no campo e a carta com landfall
+      // T73: pelo banco (Scapeshift, Splendid Reclamation, Risen Reef, Ashaya, Boros Garrison); regex só para carta sem banco
+      const tb = est.semBanco ? null : terrenoNoCampo(c.name);
+      if (tb) { if (tb.n) soma(tb.n, tb.por); }
+      else if (/play an additional land|play (two|three|any number of) additional lands|You may play lands from your graveyard/i.test(o)) soma(1.5, 'terreno extra por turno: dispara o landfall de novo');
       else if (/search your library for [^.]*lands?[^.]* (put (it|them) onto|onto) the battlefield|put (a|up to \w+) land cards? from your hand onto the battlefield/i.test(o)) soma(1, 'põe terreno no campo: ramp que também dispara o landfall');
       if (LANDFALL_RX.test(o)) soma(1.5, 'landfall: cada terreno vira valor');
     },

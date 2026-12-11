@@ -99,7 +99,6 @@ M.tempAfeta = (e: Estado, o: Obj, s: Estatica, t: EfTemp) => {
   if (s.afeta && typeof s.afeta === 'object') { try { return M.bate(e, o, s.afeta, { voce: t.ctrl, este: t.este ? t.este.id : undefined }); } catch (_) { return false; } }
   return false;
 };
-M.tempNoObj = (e: Estado, o: Obj, modo: string) => !!(e.efTemp && e.efTemp.length) && M.tempDe(e, modo).some(({ s, t }) => M.tempAfeta(e, o, s, t));
 const protTudo = (s: Estatica) => s.de === 'tudo' || s.de === 'everything'
   || (s.kw || []).some((k: PalavraChave) => k.k === 'protecao' && (k.de === 'tudo' || k.de === 'everything'));
 function estJog(e: Estado, j: number, ok: (s: Estatica) => boolean) {

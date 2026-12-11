@@ -1,6 +1,6 @@
 // src/motor/estado/filtros.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type AlvoEscolhido, type Ref, type Atacante, type Combate, type PalavraChave,
-  type Quantidade, type Cond, type ZonaJog, type TiposCriat } from '../nucleo';
+  type Quantidade, type Cond, type ZonaJog, type TiposCriat, type Estatica, type EfTemp } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
@@ -17,7 +17,8 @@ M.bate = (e, o, f, ctx: any = {}) => {
   const d = M.dadoDe(e, o), voce = ctx.voce;
   if (f.este && o.id !== ctx.este) return false; if (f.foraDaCorEscolhida && !M.foraDaCor(e, o, ctx)) return false;   // leituras.ts
   if (f.nome !== undefined && (M.viradaBaixo(o) || o.n !== f.nome) && d.n !== f.nome) return false;   // virada para baixo não tem nome (708.2a)   // nome exato (Ancestral Anger, Wedding Ring)
-  if (f.naoNome !== undefined && (o.n === f.naoNome || d.n === f.naoNome)) return false;   // "not named Tiamat"
+  const nn = f.naoNome === undefined ? null : ([] as string[]).concat(f.naoNome);   // lista: uso interno (fx/maldicao.ts)
+  if (nn && (nn.includes(o.n) || nn.includes(d.n))) return false;   // "not named Tiamat"
   if (f.miraUm) {   // "a spell that targets one or more creatures or Vehicles you control" (Arcee): ao menos um alvo bate no filtro
     if (!alvosDa(o).some(a => { const x = a.o !== undefined && e.objs[a.o]; return !!x && x.ts === a.ts && M.bate(e, x, f.miraUm, ctx); })) return false; }
   if (f.soMiraEste) { const F = e.objs[ctx.este], l = alvosDa(o);   // "a spell that targets only Zada"
@@ -120,7 +121,8 @@ M.atacando = (e: Estado, o: Obj) => {
 const ATK_CEDO = new WeakMap<object, boolean>();
 const atkCedo = (f: Filtro) => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
   && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
-const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
+// encantado: o jogador que a Aura ctx.este encanta ("under enchanted player's control", Trespasser's Curse, 303.4a)
+const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'encantado' ? j === M.encantadoDe(e, ctx) : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
   : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada
 const compara = (v: number, c: number | { min?: number; max?: number; igual?: number }) => typeof c === 'number' ? v === c
   : (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max) && (c.igual === undefined || v === c.igual);
@@ -288,3 +290,7 @@ M.condicao = (e, se, ctx) => {
   }
   return true;
 };
+// efeito temporário no objeto (estava em estado/zonas.ts). Com por ("can't be blocked by …", Skrelv): vale só contra quem bate no filtro
+M.porTempOk = (e: Estado, s: Estatica, t: EfTemp, quem?: Obj) => !s.por || (!!quem && M.bate(e, quem, s.por, { voce: t.ctrl }));
+M.tempNoObj = (e: Estado, o: Obj, modo: string, quem?: Obj) => !!e.efTemp?.length
+  && M.tempDe(e, modo).some(({ s, t }) => M.porTempOk(e, s, t, quem) && M.tempAfeta(e, o, s, t));

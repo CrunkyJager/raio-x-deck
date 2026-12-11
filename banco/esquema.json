@@ -494,8 +494,10 @@
       "alvo",
       "cadaAtual",
       "doEvento",
-      "atacado"
-     ]
+      "atacado",
+      "encantado"
+     ],
+     "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse)"
     },
     "dono": {
      "enum": [
@@ -2112,6 +2114,10 @@
      "type": "boolean",
      "description": "buscar: as cartas pegas têm nomes diferentes entre si (\"that each have different names\": Tiamat)"
     },
+    "anexarJog": {
+     "enum": ["encantado"],
+     "description": "buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)"
+    },
     "super": {
      "type": "array",
      "items": {
@@ -2265,6 +2271,10 @@
     "excedente": {
      "const": "controlador",
      "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
+    },
+    "rodar": {
+     "const": true,
+     "description": "ganharControle com em {todos}: escolha esquerda ou direita; cada jogador ganha o controle dos de 'em' controlados pelo próximo jogador nessa direção (Aminatou, the Fateshifter −6)"
     },
     "trocaCom": {
      "oneOf": [
@@ -2976,9 +2986,10 @@
       "voce",
       "cadaJogador",
       "oponente",
-      "oponenteEscolhido"
+      "oponenteEscolhido",
+      "encantado"
      ],
-     "description": "ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
+     "description": "ev fase: no turno de quem; encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
     },
     "combate": {
      "type": "boolean",

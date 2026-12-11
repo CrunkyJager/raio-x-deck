@@ -386,7 +386,7 @@ export interface RxFiltro {
   /**
    * não tem este nome ("not named Tiamat")
    */
-  naoNome?: string;
+  naoNome?: string | string[];   // lista: só uso interno do motor (fx/maldicao.ts)
   /**
    * Montaria selada neste turno (702.171b)
    */
@@ -1221,6 +1221,7 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
+  anexarJog?: 'encantado';   // buscar: Aura de jogador entra presa ao encantado (Curse of Misfortunes)
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
@@ -1353,6 +1354,10 @@ export interface RxFx {
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */
   excedente?: 'controlador';
+  /**
+   * ganharControle com em {todos}: escolha esquerda ou direita; cada jogador ganha o controle dos de 'em' controlados pelo próximo jogador nessa direção (Aminatou, the Fateshifter −6)
+   */
+  rodar?: true;
   /**
    * ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)
    */

@@ -1,0 +1,43 @@
+{
+ "bloco": "lote-modelos-107",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "cartas do deck Sisay do Felipe: \"não pode ser bloqueada por criaturas da cor escolhida\" (por no efeito temporário), \"não conjura não-criatura com valor de mana maior que as terras dele\" (cadaAtual = quem conjura), reflexo do Cauldron, Nicol Bolas +1 exila e −8 por oponente, Oko −5 troca, Aminatou −6 roda o controle (ganharControle rodar)",
+ "casos": [
+  {
+   "carta": "Skrelv, Defector Mite",
+   "situacao": "ativa mirando um urso e escolhe verde",
+   "espera": "criaturas verdes não bloqueiam o urso neste turno; as de outra cor bloqueiam"
+  },
+  {
+   "carta": "Lavinia, Azorius Renegade",
+   "situacao": "oponente com 2 terras",
+   "espera": "não conjura Divination (3); conjura Lightning Bolt e criaturas; você conjura tudo"
+  },
+  {
+   "carta": "Agatha's Soul Cauldron",
+   "situacao": "exila do cemitério um Hill Giant e depois um Lightning Bolt",
+   "espera": "+1/+1 numa criatura sua só pelo Hill Giant"
+  },
+  {
+   "carta": "Nicol Bolas, Dragon-God",
+   "situacao": "+1 com oponente que tem um urso",
+   "espera": "você compra 1; o oponente exila uma carta da mão ou um permanente (não descarta)"
+  },
+  {
+   "carta": "Nicol Bolas, Dragon-God",
+   "situacao": "−8 com um oponente com Krenko e outro só com urso",
+   "espera": "só o do urso perde"
+  },
+  {
+   "carta": "Oko, Thief of Crowns",
+   "situacao": "−5 com 3 jogadores, Sol Ring seu e urso do jogador 2",
+   "espera": "o Sol Ring vai para o jogador 2 (dono do urso), o urso para você"
+  },
+  {
+   "carta": "Aminatou, the Fateshifter",
+   "situacao": "−6 com 3 jogadores",
+   "espera": "cada um fica com os não-terrenos do próximo na direção escolhida; Aminatou e terrenos ficam"
+  }
+ ]
+}

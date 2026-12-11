@@ -8,7 +8,7 @@ import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
 import { contarFuncao } from './analisa';
-import { perfilBanco } from './banco';
+import { perfilBanco, terrenoNoCampo } from './banco';
 
 // sugestões: opções para estudar (nunca adiciona sozinho)
 export function suggestions(A: Analise, roleK: string, n = 8) {
@@ -485,7 +485,10 @@ function trocasDaTriangulacao(m: Montagem) {
   const analise = m.analise, conta = m.conta;
   const terraQueSai = () => {
     if (!m.faixaTerra || conta.lands <= m.faixaTerra.lo) return null;
-    const viradas = analise.uniq.filter((c: Carta) => ehTerraVirada(c) && !m.saem.has(c.name) && !m.travadas.has(c.name));
+    // T73: no plano landfall, terreno que dispara o landfall de novo (Boros Garrison devolve um terreno para jogar outra vez) não sai primeiro
+    const landfall = !est.semBanco && (analise.plano?.mistura || []).some((p: any) => p.k === 'landfall');
+    const servePlano = (c: Carta) => landfall && (terrenoNoCampo(c.name)?.n || 0) > 0;
+    const viradas = analise.uniq.filter((c: Carta) => ehTerraVirada(c) && !servePlano(c) && !m.saem.has(c.name) && !m.travadas.has(c.name));
     const sobraDa = (x: string) => (x in analise.sources ? analise.sources[x] - analise.colorNeed[x] : -99);
     const basicos = analise.uniq.filter((c: Carta) => ehBasico(c) && !m.saem.has(c.name)).sort((a, b) => sobraDa(coresDe(b)[0]) - sobraDa(coresDe(a)[0]));
     return viradas[0] || basicos[0] || null;
