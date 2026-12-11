@@ -64,12 +64,14 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
           ops = M.modosDe(d).map((v: string) => ({ a: 'modo', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'nome') {             // "choose a card name": os nomes das não-terreno dos oponentes (lista finita e útil)
-          ops = [...new Set(Object.values<any>(e.objs).filter(x => x.dono !== ctrl && !x.hab && x.zona !== 'fora' && !M.temTipo(e, x, 'Land')).map(x => x.n))].sort().map(v => ({ a: 'nome', v }));
+          const nomes = Object.values<any>(e.objs).filter(x => x.dono !== ctrl && !x.hab && x.zona !== 'fora' && !M.temTipo(e, x, 'Land')).map(x => x.n);
+          ops = [...new Set(nomes)].sort().map(v => ({ a: 'nome', v }));
           if (!ops.length) continue;
         } else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
-        escolha = fz.o === 'cor' ? { cor: r.v } : fz.o === 'modo' ? { modo: r.v } : fz.o === 'tipo' ? { tipoCarta: r.v } : fz.o === 'nome' ? { nome: r.v } : { tipo: r.v };
+        escolha = fz.o === 'cor' ? { cor: r.v } : fz.o === 'modo' ? { modo: r.v } : fz.o === 'tipo' ? { tipoCarta: r.v }
+          : fz.o === 'nome' ? { nome: r.v } : { tipo: r.v };
         break;
       }
     }

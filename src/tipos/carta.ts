@@ -185,7 +185,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
+ * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
  */
 export type RxJogador =
   | (
@@ -1990,6 +1990,10 @@ export interface RxGat {
    * ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)
    */
   comX?: true;
+  /**
+   * ativa: só habilidade de lealdade (606; Rowan's Talent: "whenever you activate a loyalty ability of enchanted planeswalker")
+   */
+  deLealdade?: true;
   /**
    * "This ability still resolves if its target becomes illegal" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)
    */

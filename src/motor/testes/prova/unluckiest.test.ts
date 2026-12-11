@@ -367,3 +367,36 @@ prova('Curse of Surveillance', 'manutenção do encantado: os jogadores-alvo (n�
   igual(e.turno.ativo, 1); ok(vistos.length > 0 && !vistos.includes(1), 'perguntou os alvos, sem o encantado');
   igual([mao(e, 0) - m0, mao(e, 2) - m2], [2, 2], '2 maldições nele: cada alvo compra 2');
 });
+
+// ---------- Unluckiest: as que não são maldição ----------
+prova('Forge of Heroes', '{T}: comandante criatura que entrou neste turno ganha +1/+1; planeswalker, lealdade', () => {
+  const e = cena({ cmd: ['Grizzly Bears'], campo: [[0, 'Forge of Heroes']] }); const g = e.por(0, 'Grizzly Bears', { obj: { cmd: true } });
+  ativa(e, 'Forge of Heroes'); resolveTudo(e, alvoN(e, 'Grizzly Bears')); igual(mais1(g), 1, 'marcador +1/+1');
+  const s = cena({ cmd: ['The Unluckiest Planeswalker'], campo: [[0, 'Forge of Heroes']] }); const p = s.por(0, 'The Unluckiest Planeswalker', { obj: { cmd: true } });
+  const l0 = p.marc.loyalty || 0; ativa(s, 'Forge of Heroes'); resolveTudo(s, alvoN(s, 'The Unluckiest Planeswalker')); igual((p.marc.loyalty || 0) - l0, 1, 'lealdade +1'); igual(mais1(p), 0);
+});
+prova('Forge of Heroes', 'comandante que entrou em turno anterior ou criatura que não é comandante: não é alvo', () => {
+  const e = cena({ campo: [[0, 'Forge of Heroes'], [0, 'Hill Giant']] }); const g = e.por(0, 'Grizzly Bears', { obj: { cmd: true, tEntrou: 1 } });
+  M.avancar(e); igual(e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Forge of Heroes').length, 0, 'sem alvo: só a de mana'); igual(mais1(g), 0);
+});
+const presa = (e: any, j: number, aura: string, em: any) => e.por(j, aura, { obj: { anexo: { id: em.id, ts: em.ts } } });
+const ativaUltima = (e: any, n: string) => { M.avancar(e); const ks = e.perg.ops.map((o: any, i: number) => [o, i]).filter(([o]: any) => o.a === 'ativar' && e.objs[o.id].n === n);
+  ok(ks.length, 'ativar ' + n + ' não oferecido'); M.responder(e, ks[ks.length - 1][1], () => false); };
+prova("Rowan's Talent", 'o planeswalker encantado ganha [+1]: até uma criatura +2/+0, iniciativa e atropelar; ativar lealdade dele copia a habilidade', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker'], [0, 'Grizzly Bears']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'), g = objN(e, 0, 'Grizzly Bears');
+  presa(e, 0, "Rowan's Talent", p); const l0 = p.marc.loyalty;
+  ativaUltima(e, 'The Unluckiest Planeswalker'); resolveTudo(e, ou(alvoN(e, 'Grizzly Bears'), sim));
+  igual(p.marc.loyalty - l0, 1, '+1 uma vez só (a cópia não paga)'); igual(pt(e, g), [6, 2], 'a original e a cópia: +4/+0');
+  ok(M.temKw(e, g, 'primeiroAtaque') && M.temKw(e, g, 'atropelar'), 'iniciativa e atropelar');
+});
+prova("Liliana's Talent", 'criatura causa dano ao planeswalker encantado: é destruída', () => {
+  const e = cena({ campo: [[1, 'The Unluckiest Planeswalker'], [0, 'Hill Giant']] }); const p = objN(e, 1, 'The Unluckiest Planeswalker'), h = objN(e, 0, 'Hill Giant');
+  presa(e, 1, "Liliana's Talent", p); ate(e, 'atacar'); atacaCom(e, h, { o: p.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  igual(h.zona, 'cemiterio', 'o Gigante foi destruído');
+});
+prova("Liliana's Talent", 'o planeswalker encantado ganha [−8]: todas as criaturas de todos os cemitérios entram sob seu controle', () => {
+  const e = cena({ campo: [[0, 'The Unluckiest Planeswalker']] }); const p = objN(e, 0, 'The Unluckiest Planeswalker'); p.marc.loyalty = 8;
+  presa(e, 0, "Liliana's Talent", p); const b = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), h = e.por(1, 'Hill Giant', { zona: 'cemiterio' }), f = e.por(1, 'Forest', { zona: 'cemiterio' });
+  ativaUltima(e, 'The Unluckiest Planeswalker'); resolveTudo(e);
+  igual([b.zona, h.zona, f.zona], ['campo', 'campo', 'cemiterio']); igual(h.ctrl, 0, 'o Gigante do oponente vem para mim');
+});

@@ -543,8 +543,7 @@ export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano): bo
   if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n }); return exc;   // feridaPor: "dealt damage by this creature this turn" (Markov)
 }
 
-// ---------- os efeitos ----------
-// emparelhamento máximo cor → objeto distinto (Kuhn): l[i] = ids que têm a cor i; devolve o id sugerido por cor
+// ---------- os efeitos ---------- emparelhamento máximo cor → objeto distinto (Kuhn): l[i] = ids que têm a cor i; devolve o id sugerido por cor
 export const CORES_WUBRG = ['W', 'U', 'B', 'R', 'G'];
 export function emparelhaCores(l: number[][]) {
   const dono = new Map<number, number>();

@@ -171,8 +171,7 @@ Object.assign(H, {
         M.criarCopia(e, o, ctx.voce, { alvos: (o.pil.alvos || []).map((l: Escolhidos) => (l || []).map(y => y && y.o !== undefined ? { o: t.id, ts: t.ts } : { ...y })), novos: true });
         return;
       }
-      const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx));
-      const planos: any[] = [];
+      const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;   // cadaAtual: cada jogador copia a sua (Curse of Echoes)
       for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask));   // pergunta tudo antes de mexer
       for (const pl of planos) M.criarCopia(e, o, j, pl);

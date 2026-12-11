@@ -3163,6 +3163,10 @@
      "const": true,
      "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
     },
+    "deLealdade": {
+     "const": true,
+     "description": "ativa: só habilidade de lealdade (606; Rowan's Talent: \"whenever you activate a loyalty ability of enchanted planeswalker\")"
+    },
     "resolveSemAlvo": {
      "type": "boolean",
      "description": "\"This ability still resolves if its target becomes illegal\" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)"

@@ -334,8 +334,7 @@ function atacarBasico(e: Estado, p: Pergunta) {
   if (pronto >= 0) return pronto;
   return Math.max(0, p.ops.findIndex(op => op.a === 'atacar'));                  // tem que atacar (508.1d)
 }
-// bloqueio: bloqueia quando o bloqueador sobrevive ou troca por algo que vale mais; bloqueia "de sacrifício" quando
-// o dano que passa mata
+// bloqueio: bloqueia quando o bloqueador sobrevive ou troca por algo que vale mais; bloqueia "de sacrifício" quando o dano que passa mata
 function bloquearBasico(e: Estado, p: Pergunta) {
   const d = p.ctx.def ?? p.j, o = (id: number) => e.objs[id], vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
   const ja = new Set(p.ctx.bl.map((x: number[]) => x[1]));
