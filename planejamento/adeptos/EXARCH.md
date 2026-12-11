@@ -177,5 +177,13 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   então "ganha 3 por carta" dá 0; mesma forma em Kaya Geist Hunter, Hex Magic, Chandra Flamecaller).
   Juntado origin/junta-303 (pedido do FARSEER): o reflexo +1/+1 da Agatha's Soul Cauldron (lote 107 do SPIRITSEER) virou prova em
   sisay.test.ts. Pasta prova 1301 ok / 4 pulados / 0 falha. Testada 1127/4189, banco30 756/1538.
+- 11/12 ~18h: lote 31 (banco30-lote31.test.ts, 21 verdes, nenhuma reprovada): Dimir Signet, Crumbling Necropolis, Xander's Lounge,
+  Terminate, Underworld Dreams, Fate Unraveler, Razorkin Needlehead, Kederekt Parasite, Psychosis Crawler, Megrim, Liliana's
+  Caress, Waste Not (3 gatilhos), Kami of the Crescent Moon, Dictate of Kruphix, Spiteful Visions, Wheel of Fortune, Dazzling
+  Angel, Angel of Vitality, Bishop of Wings, Righteous Valkyrie (é 2/4, conferido no Scryfall), Wrath of God.
+  DICAS: compra/descarte do oponente direto: M.comprar(e, 1, n) / M.descartar(e, 1, [id], {efeito:true}) e depois `segue`
+  (M.avancar com parada na troca de passo); sem a parada o motor anda até o turno do oponente e a compra dele conta.
+  Mana de gatilho esvazia ao trocar de etapa: conferir por e.cfg.log = true e a linha "recebe BB".
+  Pasta prova 1322 ok / 4 pulados / 0 falha. Testada 1148/4189, banco30 777/1538 (passou da metade).
 ## Próximo
-1. Lote 31 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 32 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
