@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -201,6 +201,8 @@ export function valorPlano(A: Analise, c: Carta) {
   else if (!est.semBanco && marcasBanco(c.name)?.puneCompra && A.cmds.some((k: Carta) => marcasBanco(k.name)?.opCompra)) { soma(2, `${P.nome} faz o oponente comprar, e cada carta comprada paga você`); peca += 2; }
   // T69: dá pressa ao comandante que vira para usar a habilidade (Lightning Greaves no Rin and Seri): ele age no turno em que entra
   else if (!est.semBanco && A.cmds.some(k => cmdUsaPressa(k.name, c.name))) { soma(1, `dá pressa a ${P.nome}: ele vira para usar a habilidade no turno em que entra`); peca += 1; }
+  // T72: faz o gatilho do comandante disparar mais uma vez (Harmonic Prodigy no Nekusar: Prodigy → Marjhan −4,0 nos pares)
+  if (!anima && !est.semBanco && A.cmds.some(k => cmdDobrado(k.name, c.name))) { soma(2, `${P.nome} dispara duas vezes com ela`); peca += 2; }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);
     const so = o.match(/Spend this mana only to cast (an? )?(\w+)/i);
@@ -587,7 +589,8 @@ function efProtecao(L: Leitura): [number, string] {
 function efContramagica(L: Leitura): [number, string] {
   const { o, cv, B } = L;
   const w: any[] = []; let x = 1;
-  x += cv <= 2 ? 0.2 : cv >= 4 ? -0.25 : 0; w.push(`custa ${cv}`);
+  // T71: faixa de custo (a de 1 deixa mana para o resto do turno; a de 3 já trava o turno de quem segura)
+  x += cv <= 1 ? 0.35 : cv === 2 ? 0.2 : cv === 3 ? 0 : -0.25; w.push(`custa ${cv}`);
   if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
   if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
   if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }

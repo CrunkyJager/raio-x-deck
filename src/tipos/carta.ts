@@ -219,7 +219,7 @@ export interface RxFiltro {
    */
   este?: boolean;
   /**
-   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king)
+   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king); 'equipada' = exceto a criatura a que esta carta está presa ("other commanders you control" dado pela equipada, Dancer's Chakrams)
    */
   outro?: boolean | 'doEvento' | 'sacrificada' | 'equipada';
   /**
@@ -462,6 +462,10 @@ export interface RxFiltro {
    * suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: "goad all suspected creatures")
    */
   suspeita?: boolean;
+  /**
+   * este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: "target creature that dealt damage to you this turn")
+   */
+  feriuVoceNoTurno?: true;
   /**
    * virada para pagar o selar desta Montaria neste turno e ainda o mesmo objeto (702.171c; The Gitrog, Ravenous Ride: "a creature that saddled it this turn")
    */
@@ -1939,7 +1943,7 @@ export interface RxGat {
    */
   naoPrimeira?: boolean;
   /**
-   * ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar ("whenever you draw your second card each turn": Thopter Fabricator; de oponente: Faerie Mastermind)
+   * ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar ("whenever you draw your second card each turn": Thopter Fabricator; de oponente: Faerie Mastermind). Não use a condição conta compras: ela lê as suas compras e é refeita na resolução
    */
   nCompra?: number;
   /**

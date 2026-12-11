@@ -1,0 +1,33 @@
+// src/motor/fx/lutar.ts — lutar (CR 701.14). Saiu de fx/jogo.ts (teto de tamanho, 11/12) quando passou a ser dano de verdade.
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
+import { H, emOk, objsDe, danoEm } from '../efeitos';
+
+Object.assign(H, {
+  // CR 701.14: lutar. Cada uma causa dano igual ao seu poder na outra, ao mesmo tempo; se uma não está no campo
+  // ou não é criatura, ninguém causa dano (701.14b). É dano de verdade fora do combate (120.3): passa pela prevenção e
+  // substituição (615, 614.1a), pela proteção (702.16e) e dá o evento de dano (Enrage, Magmatic Galleon, Ram Through).
+  // Toque mortífero e vínculo vêm de cada uma (702.2b, 702.15b).
+  lutar: {
+    campos: ['com'],
+    ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com),
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const A = objsDe(e, f, ctx)[0], B = objsDe(e, { em: f.com }, ctx)[0];
+      const ok = (o: Obj) => !!o && o.zona === 'campo' && M.temTipo(e, o, 'Creature');
+      if (!ok(A) || !ok(B)) return;
+      const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
+      const fa = { kw: M.kwDe(e, A), ctrl: A.ctrl, o: A }, fb = { kw: M.kwDe(e, B), ctrl: B.ctrl, o: B };
+      // os dois valores saem antes de qualquer dano (ao mesmo tempo, 701.14a)
+      const quanto = (de: Obj, em: Obj, q: number) =>
+        !q || (M.protegeDe(e, em, M.dadoDe(e, de)) && !M.danoNaoPrevenivel(e)) ? 0 : M.substDano(e, q, { fonte: de, o: em });
+      const va = quanto(A, B, pa), vb = quanto(B, A, pb);
+      const xa = va > 0 && danoEm(e, B, va, fa), xb = vb > 0 && danoEm(e, A, vb, fb);
+      M.log(e, A.n, 'luta com', B.n, `(${va} e ${vb})`);
+      if (va > 0 && fa.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, A.ctrl, va);
+      if (vb > 0 && fb.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, B.ctrl, vb);
+      if (M.evento) {
+        if (va > 0) M.evento(e, { ev: 'dano', fonte: A.id, combate: false, q: va, o: B.id, exc: xa });
+        if (vb > 0) M.evento(e, { ev: 'dano', fonte: B.id, combate: false, q: vb, o: A.id, exc: xb });
+      }
+    },
+  },
+} satisfies Record<string, Manipulador>);

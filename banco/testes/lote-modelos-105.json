@@ -1,0 +1,33 @@
+{
+ "bloco": "lote-modelos-105",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "n-ésima compra na habilidade dada pelo Equipamento; 'each opponent who can't' pelo resultado do descarte; e o filtro novo feriuVoceNoTurno (fonte que causou dano a você neste turno); e o descartar passa a guardar quantas descartou (\"draw that many\": Syphon Mind, Jaya Ballard, Daretti, Chandra Flamecaller, Dark Deal, Fable of the Mirror-Breaker compravam 0)",
+ "casos": [
+  {
+   "carta": "Astrologian's Planisphere",
+   "situacao": "equipada; você compra 3 cartas no turno",
+   "espera": "um marcador +1/+1 só na 3ª compra (e um por mágica não-criatura)"
+  },
+  {
+   "carta": "Liliana, Waker of the Dead",
+   "situacao": "+1 com um oponente de mão vazia e outro com cartas",
+   "espera": "todos descartam; só o de mão vazia perde 3"
+  },
+  {
+   "carta": "Entropic Battlecruiser",
+   "situacao": "ataca; um oponente tem carta na mão e outro não",
+   "espera": "só o de mão vazia perde 3 (antes perdia quem descartava)"
+  },
+  {
+   "carta": "Spear of Heliod",
+   "situacao": "uma criatura do oponente te atacou e causou dano; outra não",
+   "espera": "só a que causou dano a você pode ser alvo; no turno seguinte nenhuma"
+  },
+  {
+   "carta": "Syphon Mind",
+   "situacao": "dois oponentes com uma carta na mão cada",
+   "espera": "cada um descarta 1 e você compra 2 (antes comprava 0)"
+  }
+ ]
+}

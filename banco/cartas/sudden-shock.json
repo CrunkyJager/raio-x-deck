@@ -1,0 +1,1 @@
+{"v":2,"n":"Sudden Shock","id":"7b139231-dcd2-4b03-bcf2-fcb040617b69","oracleHash":"3bb0dea9","custo":{"g":1,"p":["R"]},"vm":2,"ci":"R","cores":"R","tipos":["Instant"],"kw":[{"k":"segundoDividido"}],"alvos":[{"f":"qualquerAlvo"}],"fx":[{"op":"dano","em":{"alvo":0},"qtd":2}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}

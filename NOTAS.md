@@ -71,6 +71,17 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Gatilho do comandante que dispara de novo (T72, 11/12/2026, BONESINGER, ramo `t72-entrega`)
+- **Problema:** no Nekusar saía o Harmonic Prodigy (faz o gatilho dele disparar duas vezes); nos pares da main (48782920547) Harmonic Prodigy → Marjhan −4,0.
+- **Conserto:** `cmdDobrado` (banco.ts): `dobraGatilho` cujo filtro pega o comandante e o evento do gatilho dele, ou dano fora de combate ×2 quando o gatilho do comandante causa dano (Solphim). `valorPlano` (efeitos.ts): peça +2. Snapshot do Inalla atualizado (Panharmonicon deixa de sair).
+- **Prova:** pares do Nekusar (48785380046) −3,0 → −2,5 × main v0.292, Prodigy → Marjhan sumiu. Banco de 30 (48785366167): nos decks em comum com a v0.292 +1,59 → +1,61; Voja +3,0 → −1,5 (Annie Joins Up dobra o gatilho dele e fica; sai Swords to Plowshares). Pares do Voja (48794886193): as trocas que a T72 mexe ficam dentro do erro (Anara→Ugin +1,5, Path→Minsc −0,5, Swords→Exemplar −1,0): é sorteio, a T72 fica.
+- **Pendente:** Nekusar Propaganda → Invasion of Karsus −3,5 e Negate → Beyeen Veil −2,0; Voja All Will Be One → Disciple of Freyalise −2,5 (já vinha da main).
+
+## Contramágica pelo custo (T71, 11/12/2026, BONESINGER, ramo `t71-entrega`)
+- **Mudança:** `efContramagica` (efeitos.ts) pesa pela faixa de custo: 1 mana +0,35, 2 +0,2, 3 0, 4+ −0,25 (antes ≤2 +0,2, 3 0, 4+ −0,25). Snapshot do Vivi atualizado (só a ordem de duas trocas: Flusterstorm e Underworld Breach trocam de par).
+- **Prova:** banco de 30 run 48782782927 (sobre a v0.291) × junta-291 (48717387609): nos 26 decks em comum +1,87 → +1,81, pioram 0, maior queda Baylen −1,5 (dentro do erro). × main v0.292 (48779430856): Nekusar −3 → −2, Bumbleflower −2 → 0, Hakbal +2,5 → +4,5. Neutra no total; entra por ser a leitura certa do custo.
+- **Tentado e desfeito (T71b, ramo `t71b-contramagica`):** a mesma + peso da função contramágica 0,7 → 0,9. Run 48782796282: média +1,60, Xyris +0,5 → −4,0 (Counterspell e Long River's Pull ficam, sai mais um terreno e some o Sword of Fire and Ice), Bumbleflower −3,0. Não pagou.
+
 ## Mudar o alvo conta como proteção (T70, 11/12/2026, BONESINGER, ramo `t70-bello`)
 - **Problema:** no Bello (−4,5 na junta-286, −2,0 na 288) saíam Deflecting Swat e Comeuppance/Heroic Intervention por terreno e equipamento; nos pares da 286 (48686602179): CR→Cavern −2,5, Swat→Sword −2,0.
 - **Conserto (8806b078):** mudar o alvo (`trocarAlvos`) conta como proteção; proteção que sai de graça com o comandante na mesa vale custo 0 (Deflecting Swat). Snapshots Kaalia/Bello atualizados.

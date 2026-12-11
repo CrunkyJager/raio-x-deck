@@ -139,7 +139,7 @@ Object.assign(H, {
       }
       const feitas: any[] = [];
       for (const [j, ids] of por) feitas.push(...M.descartar(e, j, ids, { ask, efeito: true, porJog: ctx.voce }));
-      ctx.lembrados = feitas; ctx.pagou = feitas.length > 0; ctx.movidos = movidos(e, feitas);   // em 'anterior': as descartadas ("if you discarded a nonland card", conivir 701.50a)
+      ctx.lembrados = feitas; ctx.pagou = feitas.length > 0; ctx.resultado = feitas.length; ctx.movidos = movidos(e, feitas);   // em 'anterior': as descartadas ("if you discarded a nonland card", conivir 701.50a)
     },
   },
   revelarTopo: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio; const ids = g.slice(-q).reverse(); if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', ')); } } },   // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true)
