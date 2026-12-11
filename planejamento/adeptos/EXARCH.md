@@ -62,5 +62,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - 11/12 ~02h30: lote 20 (banco30-lote20, 16 verdes: pontes, Seat/Vault, Scalding Tarn, Strix, Sculptor, Foundry Inspector, Thought
   Monitor, Jhoira, Myr Retriever, Solemn, Ornithopter of Paradise). Breya PROVADA em conserto-lacunas-1 @ 929c48cd (3 modos; lotes
   18-20 = 74/74 lá). Nenhuma reprovada aberta.
+- 11/12 ~02h38: Moonsnare Prototype @ 4ed10c92: canalizar PROVADO (topo e fundo, o dono escolhe); a mana ({T} + virar outro
+  artefato/criatura) REPROVADA (não paga Sol Ring) → WRAITHSEER. Lotes 18-20 76/77 lá.
 ## Próximo
 1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

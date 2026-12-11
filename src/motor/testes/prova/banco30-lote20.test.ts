@@ -1,7 +1,7 @@
 // src/motor/testes/prova/banco30-lote20.test.ts — T69 lote 20: banco de 30 por frequência (pontes, terrenos-artefato,
 // Scalding Tarn, criaturas-artefato do Breya/Urza: Strix, Sculptor, Inspector, Thought Monitor, Jhoira, Myr Retriever,
 // Solemn, Ornithopter of Paradise). O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, podeConjurar } from './ajuda';
 
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -71,4 +71,20 @@ prova('Solemn Simulacrum', 'morre: pode comprar 1', () => {
 prova('Ornithopter of Paradise', 'voar; {T}: mana de qualquer cor', () => {
   const e = cena({ campo: [[0, 'Ornithopter of Paradise']] }); const o = objN(e, 0, 'Ornithopter of Paradise'); ok(M.temKw(e, o, 'voar'), 'voa');
   ok(tem(pacotes(e, o), 'W', 'U', 'B', 'R', 'G'), 'cinco cores');
+});
+
+// ---------- Moonsnare Prototype (conserto-lacunas-1 @ 4ed10c92) ----------
+/** canaliza da mão em Hill Giant do oponente; o DONO responde a pergunta 'noTopo' (sim = topo, não = fundo) */
+const moonsnare = (resp: 'sim' | 'nao') => {
+  const e = cena({ campo: [[0, 'Island'], ...terrenos(4, 0, 'Wastes'), [1, 'Hill Giant']], mao: [[0, 'Moonsnare Prototype']] }); const quem: number[] = [];
+  M.avancar(e); ativa(e, 'Moonsnare Prototype');
+  resolveTudo(e, ou(pega(e, 'Hill Giant'), (p: any) => p.tipo === 'talvez' ? (quem.push(p.j ?? p.jog ?? -1), p.ops.findIndex((o: any) => o.a === resp)) : -1));
+  ok(!noCampo(e, 1).includes('Hill Giant'), 'saiu do campo'); ok(naZona(e, 0, 'cemiterio').includes('Moonsnare Prototype'), 'descartada');
+  return { e, g: e.jogs[1].zonas.grimorio.map((id: number) => e.objs[id].n), quem };
+};
+prova('Moonsnare Prototype', 'canalizar {4}{U}: o dono escolhe topo', () => { const { g } = moonsnare('sim'); igual(g[g.length - 1], 'Hill Giant'); });
+prova('Moonsnare Prototype', 'canalizar {4}{U}: o dono escolhe fundo', () => { const { g } = moonsnare('nao'); igual(g[0], 'Hill Giant'); });
+reprovada('Moonsnare Prototype', '{T}, vire um artefato ou criatura sua desvirada: {C} (paga Sol Ring)', 'Moonsnare + Ornithopter não pagam Sol Ring: a habilidade de mana com custo de virar outro permanente não entra no pagamento (conserto-lacunas-1 @ 4ed10c92)', () => {
+  const e = cena({ campo: [[0, 'Moonsnare Prototype'], [0, 'Ornithopter']], mao: [[0, 'Sol Ring']] }); ok(podeConjurar(e, 'Sol Ring'), 'com Ornithopter paga');
+  const s = cena({ campo: [[0, 'Moonsnare Prototype']], mao: [[0, 'Sol Ring']] }); ok(!podeConjurar(s, 'Sol Ring'), 'sozinha não');
 });
