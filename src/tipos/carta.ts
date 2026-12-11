@@ -697,6 +697,10 @@ export interface RxCustoAtv {
    */
   vida?: number | 'X' | RxQtd;
   /**
+   * só no aMenosQue: quem impede escolhe levar N de dano desta fonte ("unless that creature's controller has this creature deal 2 damage to them", Dwarven Scorcher)
+   */
+  dano?: number;
+  /**
    * exilar como custo: só a zona (1 carta qualquer) ou {zona, f, qtd} (Drivnod: 3 criaturas do cemitério)
    */
   exilarDe?:
@@ -1582,7 +1586,7 @@ export interface RxCond {
 
 export interface RxKw {
   /**
-   * recompra {custo}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror)
+   * recompra {custo}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror) · equipe N (teamwork): custo adicional opcional — vire criaturas suas com poder total N ou mais ao conjurar; mágica modal paga assim escolhe todos os modos ("choose both instead", HULK SMASH!)
    */
   k:
     | 'voar'
@@ -1688,7 +1692,8 @@ export interface RxKw {
     | 'unir'
     | 'medo'
     | 'sombra'
-    | 'barganha';
+    | 'barganha'
+    | 'equipe';
   custo?: RxMana;
   /**
    * prototipo (CR 702.160): P/R do protótipo; custo = o custo dele; cores = as do custo (ou 'cores')
