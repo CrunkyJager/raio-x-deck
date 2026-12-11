@@ -78,5 +78,28 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - 11/12 ~09h30: Moonsnare (mana) PROVADA em conserto-lacunas-2 @ da6404c6 (caso virou prova + caso novo: 2 Moonsnare + Ornithopter =
   um {C}: Sol Ring sim, Mind Stone não). Lá sozinho falham 18 do lotes-spiritseer (consertos do main fora do ramo); da6404c6 + origin/main
   juntos (merge de teste, só conflito no snapshot da análise): pasta prova 965/965. Nenhuma reprovada aberta.
+- 11/12 ~10h: origin/main v0.292.0 juntado (merge). Lote 23 (banco30-lote23, 24 verdes: Arasta of the Endless Web, Esper Sentinel,
+  Icetill Explorer, Meren of Clan Nel Toth (2), River Kelpie (2), Wonder, The Scarab God, Welcome the Dead, Sai, Forensic Gadgeteer,
+  Enthusiastic Mechanaut, Reckless Fireweaver, Marionette Master (2), Scrap Trawler, Myr Battlesphere, Sculpting Steel, Phyrexian
+  Metamorph, Unwinding Clock, Padeem, Time Sieve, Nim Deathmantle). REPROVADA: Sword of the Meek (volta do cemitério mas não se anexa)
+  → WRAITHSEER. Gatilho de "oponente conjura": depois do cast, M.avancar antes do resolveTudo. Na pasta prova só falha a mana da
+  Moonsnare (conserto na junta-294). Testada 856/4083, banco30 558/1538.
+- 11/12 ~11h: prioridade do Felipe (via FARSEER): decks sisay-lendas e magda. magda.test.ts (14 verdes + 3 esperando Magda/Axgard
+  Cavalry no banco; REPROVADAS: God-Pharaoh's Statue (custo +{2} dos oponentes não vale) e Maskwood Nexus (metamorfo dado não conta
+  como tipo) → WRAITHSEER). sisay.test.ts (39 verdes: 10 duais, Ancient Tomb, Mana Confluence, Cradle, Caverns, Starting Town,
+  Hierarchs, Bloom Tender, Faeburrow, Mana Vault, Orrery, Relic, Halfling, Mox Diamond, Chrome Mox, Kinnan, Dismember, Abrupt Decay,
+  Eladamri's Call, Swan Song, Mental Misstep, Rhystic, Remora, Bowmasters, Tataru, Ioreth, Silence, Sisay x2). Testada 906/4083.
+  Faltam no Sisay: Mindbreak Trap, Force of Will, Flusterstorm, Oath of Teferi, Aminatou, Nicol Bolas, Oko, Wishclaw, Deflecting Swat,
+  Fierce Guardianship, Boseiju, Otawara, Touch the Spirit Realm, Dihada, Ertai, Tyvar, The One Ring, Legolas's Quick Reflexes, Strix
+  Serenade, Marvin. Na Magda: Blazing Firesinger, Flare of Duplication, Return the Favor.
+- 11/12 ~11h40: lote 2 dos decks do Felipe (as que faltavam já estavam no banco). sisay.test.ts +21 verdes: Force of Will (vida +
+  carta azul exilada), Flusterstorm, Mindbreak Trap, Fierce Guardianship e Deflecting Swat (grátis com comandante; Swat desvia
+  Unsummon), Strix Serenade, Ertai (modo m:1), Aminatou +1/−1, Nicol Bolas −3, Oko +2/+1, Wishclaw (entra com 3, busca, troca de
+  dono), Boseiju e Otawara (canalizar), Touch the Spirit Realm, Dihada +2, Tyvar (ímpeto p/ ativar, +1), The One Ring, Legolas's
+  Quick Reflexes, Marvin. magda.test.ts +3: Flare of Duplication (sacrifica criatura vermelha), Return the Favor (spree copia),
+  Blazing Firesinger (cópia de Seething Song custa {2}{R}; ler a reserva antes de trocar de etapa). REPROVADAS → WRAITHSEER:
+  Oath of Teferi (atrasado guarda o ts de antes do exílio: a carta não volta; Eerie Interlude igual), Nicol Bolas +1 (descarta em
+  vez de exilar mão/permanente), Dihada −3 (sem Tesouros). Dica: o `joga` com o 2º avancar pode passar do turno (Ertai/Legolas):
+  conjurar direto. Testada 926/4083, mesa 426/448. Na pasta prova só falha a mana da Moonsnare (junta-294).
 ## Próximo
-1. Lote 21 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
