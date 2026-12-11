@@ -7,13 +7,14 @@ import { H, emOk, objsDe } from '../efeitos';
 
 // as exceções que o motor sabe aplicar (os campos que o banco escreve no copiarPermanente / na ficha cópia):
 //   maisTipos, maisSub  "in addition to its other types" (Molten Duplication, Saheeli −2)
+//   maisCores           "in addition to its other colors" (Ratadrabik of Urborg: a ficha também é preta)
 //   soTipos             "it's a [tipo] and loses all other card types" (Imposter Mech, Machine God's Effigy)
 //   kw, atv, gat        palavras-chave / habilidades a mais (Cursed Mirror "has haste", Effigy "{T}: Add {U}")
 //   naoLendaria         "it isn't legendary" (Spark Double, Helm of the Host)
 //   mantemNome          "except its name is [o próprio]" (Chameleon, Master of Disguise)
 //   mantemHabil         true = "has [this]'s other abilities" (Sakashima); 'esta' = "has this ability" (Thespian's Stage)
 //   ptMetade            "power and toughness are half that creature's, rounded up" (Saw in Half)
-const EXCETO = ['maisTipos', 'maisSub', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade'];
+const EXCETO = ['maisTipos', 'maisSub', 'maisCores', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade'];
 const un = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
 const soma = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...(a || []), ...b] : a;
 const ehCopia = (a: any) => (a.fx || []).some((f: Efeito) => f.op === 'copiarPermanente');
@@ -23,6 +24,7 @@ M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   const r: any = { ...base };
   if (x.soTipos) { r.tipos = x.soTipos; if (!x.soTipos.includes('Creature')) r.pt = undefined; }
   r.tipos = un(r.tipos, x.maisTipos); r.sub = un(r.sub, x.maisSub);
+  if (x.maisCores) r.cores = 'WUBRG'.split('').filter(c => (r.cores || '').includes(c) || x.maisCores.includes(c)).join('');
   r.kw = soma(r.kw, x.kw); r.atv = soma(r.atv, x.atv); r.gat = soma(r.gat, x.gat);
   if (x.naoLendaria) r.super = (r.super || []).filter((s: string) => s !== 'Legendary');
   if (x.ptMetade && Array.isArray(r.pt)) r.pt = r.pt.map((n: number) => Math.ceil(n / 2));
@@ -33,6 +35,7 @@ M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   return r;
 };
 const excetoOk = (f: any) => (f.mantemHabil === undefined || f.mantemHabil === true || f.mantemHabil === 'esta')
+  && (f.maisCores === undefined || /^W?U?B?R?G?$/.test(f.maisCores))
   && ['maisTipos', 'maisSub', 'soTipos'].every(k => f[k] === undefined || (Array.isArray(f[k]) && f[k].every((t: unknown) => typeof t === 'string')))
   && M.kwListaOk(f.kw) && (f.gat || []).every((g: any) => M.gatOk(g));
 M.excetoOk = excetoOk;
