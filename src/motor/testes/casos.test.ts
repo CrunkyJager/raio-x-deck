@@ -13118,6 +13118,41 @@ caso('201.3', "lote 113: Pithing Needle — ao entrar escolhe um nome (o agente:
   ok(!M.ativBloqueada(e, L), 'outro nome: livre');
   M.mover(e, P.id, 'cemiterio'); ok(!M.ativBloqueada(e, G), 'sem a Needle no campo: livre');
 });
+caso('118.12', "lote 114: Dwarven Scorcher — 1 de dano na criatura, a menos que quem a controla escolha levar 2 de dano do Scorcher", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: [[0, 'Dwarven Scorcher'], [1, 'Hill Giant']] }); e.pend = [];
+    ok(M.fxSuportado(M.carta('Dwarven Scorcher').atv[0].fx), 'aceito');
+    const ds = objN(e, 0, 'Dwarven Scorcher'), hg = objN(e, 1, 'Hill Giant'), v0 = e.jogs[1].vida;
+    M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ds.id); alvoObj(e, 'Hill Giant'); let quem = -1, ops: string[] = [];
+    for (let g = 0; e.perg && g < 10; g++) {
+      if (e.perg.tipo === 'aMenosQuePagar') { quem = e.perg.j; ops = e.perg.ops.map((o: Opcao) => o.a); respE(e, o => o.a === (paga ? 'pagar' : 'naoPagar')); }
+      else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+    }
+    igual([quem, ops], [1, ['naoPagar', 'pagar']], 'quem decide é o controlador do Hill Giant');
+    igual([e.jogs[1].vida, hg.dano], paga ? [v0 - 2, 0] : [v0, 1], paga ? 'levou 2, a criatura nada' : 'a criatura leva 1');
+    ok(naZona(e, 0, 'cemiterio').includes('Dwarven Scorcher'), 'o Scorcher foi sacrificado');
+  }
+  ok(!M.fxSuportado([{ op: 'dano', em: { alvo: 0 }, qtd: 1, aMenosQue: { quem: 'controlador', custo: { dano: 0 } } }]), 'dano 0: recusa');
+});
+caso('702.teamwork', "lote 114: HULK SMASH! — teamwork 4: vira criaturas com poder total 4 ao conjurar e faz os dois modos; sem pagar, um modo só; sem poder, nem pergunta", () => {
+  const monta = (meus: string[]) => { const e = cena({ campo: [...terras(2, 'Mountain'), ...meus.map(n => [0, n] as any), [1, 'Sol Ring'], [1, 'Llanowar Elves']], mao: [[0, 'HULK SMASH!']] }); e.pend = []; return e; };
+  const e = monta(['Grizzly Bears', 'Hill Giant']); let modo = false;
+  M.avancar(e); conj(e, 'HULK SMASH!'); ok(e.perg && e.perg.tipo === 'talvez' && e.perg.ctx.op === 'equipe', 'pergunta o teamwork primeiro');
+  respE(e, o => o.a === 'sim');
+  const alvo: Record<number, string> = { 0: 'Sol Ring', 1: 'Hill Giant', 2: 'Llanowar Elves' };
+  for (let g = 0; e.perg && g < 20; g++) {
+    const P = e.perg; if (P.tipo === 'modo') modo = true;
+    if (P.tipo === 'alvo') respE(e, o => o.o !== undefined && e.objs[o.o].n === alvo[P.ctx.i ?? P.ctx.alvo ?? 0]);
+    else if (P.tipo === 'custo') respE(e, o => o.a === 'virar');
+    else if (e.pilha.length) respE(e, o => o.a === 'passar'); else break;
+  }
+  ok(!modo, 'com teamwork não escolhe modo: os dois');
+  igual([objN(e, 0, 'Grizzly Bears').virada, objN(e, 0, 'Hill Giant').virada], [true, true], 'virou 2 + 3 de poder');
+  igual(naZona(e, 1, 'cemiterio').sort(), ['Llanowar Elves', 'Sol Ring'], 'destruiu o Sol Ring e o Hill Giant matou o Llanowar');
+  const f = monta(['Grizzly Bears', 'Hill Giant']); M.avancar(f); conj(f, 'HULK SMASH!'); respE(f, o => o.a === 'nao');
+  ok(f.perg && f.perg.tipo === 'modo', 'sem teamwork: escolhe um modo');
+  const g = monta(['Grizzly Bears']); M.avancar(g); conj(g, 'HULK SMASH!'); ok(!(g.perg && g.perg.tipo === 'talvez'), 'poder 2: nem pergunta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
