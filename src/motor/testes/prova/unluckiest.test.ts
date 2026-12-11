@@ -231,3 +231,26 @@ prova('Disrupt Decorum', 'incita todas as criaturas que você não controla', ()
   joga(e, 'Disrupt Decorum'); const inc = (o: any) => M.tempDe(e, 'incitado').some(({ s, t }: any) => M.tempAfeta(e, o, s, t));
   ok(inc(objN(e, 1, 'Grizzly Bears')) && inc(objN(e, 2, 'Hill Giant')), 'as dos oponentes'); ok(!inc(objN(e, 0, 'Ornithopter')), 'a minha não');
 });
+
+// ---------- maldições que buscam / contam maldições ----------
+prova('Curse of Misfortunes', 'sua manutenção: pode buscar uma Curse de nome diferente das presas ao encantado e prendê-la a ele', () => {
+  const e = cena({ jogs: 3, passo: 'desvirar' }); maldicao(e, 0, 'Curse of Misfortunes', 2);
+  for (const n of ['Curse of Misfortunes', 'Curse of Vitality']) e.por(0, n, { zona: 'grimorio' });
+  andaAte(e, 'compra', sim);
+  const presas = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.encJog === 2).map((o: any) => o.n).sort();
+  igual(presas, ['Curse of Misfortunes', 'Curse of Vitality'], 'Vitality presa ao mesmo jogador (a de mesmo nome não)');
+});
+prova('Curse of Unbinding', 'manutenção do encantado: ele revela do topo até uma criatura; ela entra sob seu controle e o resto vai ao cemitério dele', () => {
+  const e = cena({ passo: 'final' }); maldicao(e, 0, 'Curse of Unbinding', 1);
+  for (const n of ['Hill Giant', 'Opt', 'Shock']) e.por(1, n, { zona: 'grimorio' });   // topo: Shock, Opt, Hill Giant
+  andaAte(e, 'compra'); igual(e.turno.ativo, 1, 'turno do encantado');
+  ok(noCampo(e, 0).includes('Hill Giant'), 'Hill Giant sob meu controle'); igual(naZona(e, 1, 'cemiterio').sort(), ['Opt', 'Shock']);
+});
+prova('Curse of Vengeance', 'encantado conjura: marcador de rancor; quando ele perde o jogo, você ganha X e compra X', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Island']], mao: [[0, 'Opt']] }); const c = maldicao(e, 1, 'Curse of Vengeance', 0);
+  joga(e, 'Opt'); igual(c.marc.spite, 1, 'um marcador');
+  const s = cena({ jogs: 3, campo: [[0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); const v = maldicao(s, 1, 'Curse of Vengeance', 2);
+  v.marc = { spite: 3 }; s.jogs[2].vida = 3; const m1 = mao(s, 1);
+  M.avancar(s); conj(s, 'Lightning Bolt'); resolveTudo(s, alvoJ(2)); ok(s.jogs[2].saiu, 'o encantado perdeu'); igual(s.turno.ativo, 0, 'ainda no meu turno');
+  igual(s.jogs[1].vida, 43, 'ganhou 3: ' + JSON.stringify(s.log.slice(-5))); igual(mao(s, 1) - m1, 3, 'comprou 3');
+});

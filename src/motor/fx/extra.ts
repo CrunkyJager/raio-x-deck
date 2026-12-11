@@ -277,8 +277,7 @@ M.cavarSenao = (e: Estado, f: Efeito, j: number, vistos: number[], plano: any[],
 M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): boolean =>
   (!s.seJog || M.jogFez(e, j, s.seJog)) && (!s.f || (!!o && M.bate(e, o, s.f, { voce: F.ctrl, cadaAtual: j })))   // cadaAtual: quem conjura (Lavinia)
   && (!s.limite || conjFeitas(e, j, s.f, F.ctrl) >= s.limite);
-/** de quem é o "não pode conjurar": cadaOponente/oponente = dos outros; cadaJogador = de todos (Single Combat, Deafening Silence);
- *  encantado = o jogador que a Aura encanta (encJog: Curse of Exhaustion, 303.4a) */
+/** de quem é o "não pode conjurar": cadaOponente/oponente = dos outros; cadaJogador = todos (Deafening Silence); encantado (Curse of Exhaustion) */
 M.naoConjQuem = (s: any, dono: number, j: number, encJog?: number): boolean =>
   s.afeta === 'cadaOponente' || s.afeta === 'oponente' ? dono !== j : s.afeta === 'encantado' ? encJog === j : s.afeta === 'cadaJogador';
 /** "can't cast more than N [f] each turn" (Deafening Silence): as mágicas [f] que j já conjurou neste turno (conjH, cópia na pilha) */
