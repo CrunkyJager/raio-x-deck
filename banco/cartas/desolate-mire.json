@@ -1,0 +1,1 @@
+{"v":2,"n":"Desolate Mire","id":"3edf9201-265f-4cd9-b27b-8073bf1a4cf2","oracleHash":"df5084b1","vm":0,"ci":"WB","cores":"","tipos":["Land"],"atv":[{"custo":{"mana":{"g":1},"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W"],"qtd":1},{"op":"mana","prod":["B"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}

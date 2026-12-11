@@ -1,0 +1,1 @@
+{"v":2,"n":"Ferrous Lake","id":"62c15af0-40e1-407d-b056-7a3d909e3fdb","oracleHash":"8e39cdc5","vm":0,"ci":"UR","cores":"","tipos":["Land"],"atv":[{"custo":{"mana":{"g":1},"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["U"],"qtd":1},{"op":"mana","prod":["R"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}
