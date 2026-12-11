@@ -21,6 +21,7 @@ import './fx/temporario';
 import './fx/animar';
 import './fx/copia';
 import './fx/anexada';
+import './fx/maldicao';
 import './fx/marcadores';
 import './fx/jogo';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
