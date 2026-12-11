@@ -12448,6 +12448,30 @@ caso('605.3', "lote 97: Lion's Eye Diamond — descartar a MÃO e sacrificar sã
   const e2 = cena({ campo: [[0, "Lion's Eye Diamond"]] });
   ok(M.fontesDeMana(e2, 0).some(f => f.id === objN(e2, 0, "Lion's Eye Diamond").id), 'com a mão vazia também pode');
 });
+caso('603.7', "lote 98: Molten Duplication — a cópia ganha pressa (efeito, não habilidade copiável) e é sacrificada no próximo passo final", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] });
+  const md = e.por(0, 'Molten Duplication', { zona: 'mao' }), fxs = M.dadoDe(e, md).fx, urso = objN(e, 0, 'Grizzly Bears');
+  ok(!fxs.some((f: any) => f.token && (f.token.kw || f.token.gat)), 'pressa e sacrifício fora da ficha');
+  const cx: any = { voce: 0, este: md.id, alvos: [[{ o: urso.id, ts: urso.ts }]], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fxs) M.executar(e, f, cx, () => ({ a: 'nao' }));
+  const fi = e.campo.map(id => e.objs[id]).find(o => o.ficha && o.n === 'Grizzly Bears')!; ok(!!fi, 'criou a cópia');
+  ok((M.dadoDe(e, fi).tipos || []).includes('Artifact'), 'é artefato além de criatura');
+  ok(M.temKw(e, fi, 'pressa'), 'tem pressa');
+  igual(e.atras!.length, 1, 'um gatilho atrasado para o passo final');
+  const A = e.atras![0], c2: any = { voce: 0, este: md.id, alvos: [], ilegal: {}, lki: {}, criadas: A.mem.criadas };
+  for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
+  ok(!e.campo.includes(fi.id) && e.campo.includes(urso.id), 'a cópia é sacrificada; o original fica');
+});
+caso('603.7', "lote 98: Starfall Invocation — com o presente devolve uma criatura destruída AGORA, não uma que já estava no cemitério", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Llanowar Elves']] });
+  e.por(0, 'Serra Angel', { zona: 'cemiterio' });   // já estava: não pode voltar
+  const sf = e.por(0, 'Starfall Invocation', { zona: 'mao' }), fxs = M.dadoDe(e, sf).fx.map((f: any) => { const { se, ...r } = f; return r; });
+  const cx: any = { voce: 0, este: sf.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, vistos: string[] = [];
+  for (const f of fxs) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => { const ids = ops.filter(o => o.id !== undefined); vistos.push(...ids.map(o => e.objs[o.id].n)); return ids[0] || ops.find(o => o.a === 'sim') || ops[0]; });
+  ok(!vistos.includes('Serra Angel') && !vistos.includes('Llanowar Elves'), 'só o Bears aparece para escolher: ' + vistos);
+  igual(e.campo.map(id => e.objs[id].n).filter(n => n !== 'Starfall Invocation'), ['Grizzly Bears'], 'volta o Bears (destruído agora e seu); nem o Angel nem o Elves do oponente');
+  ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'o Angel fica no cemitério');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
