@@ -12742,22 +12742,6 @@ caso('603.2', "lote 103: \"draw your second card each turn\" (gat nCompra) — T
   M.comprar(e, 1, 3); igual(e.pend.length, 1, 'oponente compra 3: o Mastermind dispara uma vez');
   (e as Estado).perg = null; M.avancar(e); resolvePilha(e); igual(e.jogs[0].zonas.mao.length - mao0, 1, 'você compra 1');
 });
-caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
-  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
-  e.turno.ativo = 0; e.turno.passo = 'principal1';
-  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
-  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
-  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
-  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
-});
-caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
-  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
-  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
-  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
-  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
-  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
-});
 caso('603.2', "lote 105: Astrologian's Planisphere — a equipada ganha +1/+1 na 3ª carta comprada no turno (só nela)", () => {
   const e = cena({ campo: [[0, "Astrologian's Planisphere"], [0, 'Grizzly Bears']] }); e.pend = [];
   const ap = objN(e, 0, "Astrologian's Planisphere"), gb = objN(e, 0, 'Grizzly Bears');
@@ -12788,6 +12772,45 @@ caso('701.9', "lote 105: descartar guarda quantas descartou (resultado) — Syph
   const cx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const f of M.carta('Syphon Mind').fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
   igual(e.jogs[0].zonas.mao.length - m0, 2, 'dois oponentes descartaram: compra 2');
+});
+caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
+  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
+  e.turno.ativo = 0; e.turno.passo = 'principal1';
+  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
+  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
+  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
+  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
+});
+caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
+  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
+  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
+  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
+  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
+  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
+});
+caso('606.3', 'lote 106: Oath of Teferi — a lealdade do mesmo planeswalker ativa duas vezes no turno, não três', () => {
+  const e = cena({ campo: [[0, 'Oath of Teferi'], [0, 'Liliana of the Veil']] }); for (const J of e.jogs) J.zonas.mao.length = 0;
+  const L = objN(e, 0, 'Liliana of the Veil'); e.pend = [];
+  const mais1 = () => M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar' && o.id === L.id && o.k === 0).length;
+  const usa = () => { respE(e, o => o.a === 'ativar' && o.id === L.id && o.k === 0); resolvePilha(e); };
+  M.avancar(e); usa(); igual(L.marc.loyalty, 4, '1ª');
+  igual(mais1(), 1, 'com o Oath: pode de novo'); usa(); igual(L.marc.loyalty, 5, '2ª');
+  igual(mais1(), 0, 'terceira não');
+});
+caso('707.9b', 'lote 106: Ratadrabik of Urborg — a ficha cópia da lenda que morreu é 2/2 Zombie, não lendária e preta ALÉM das cores dela', () => {
+  const e = cena({ campo: [[0, 'Ratadrabik of Urborg'], [0, 'Arwen, Weaver of Hope']] }); e.pend = [];
+  M.mover(e, objN(e, 0, 'Arwen, Weaver of Hope').id, 'cemiterio'); M.avancar(e); resolvePilha(e);
+  const tk = e.campo.map(id => e.objs[id]).find(o => o.ficha)!; ok(!!tk, 'criou a ficha'); const d = M.dadoDe(e, tk);
+  igual([d.cores, d.pt, (d.sub || []).includes('Zombie'), (d.super || []).includes('Legendary')], ['BG', [2, 2], true, false]);
+});
+caso('701.20', 'lote 106: Dihada −3 — a lenda vai para a mão, o resto ao cemitério e um Tesouro por carta posta no cemitério assim', () => {
+  const e = cena({ campo: [[0, 'Dihada, Binder of Wills']] }); const J = e.jogs[0];
+  for (const n of ['Forest', 'Arwen, Weaver of Hope', 'Forest', 'Forest']) { const o = e.por(0, n, { zona: 'mao' }); J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; }
+  const dh = objN(e, 0, 'Dihada, Binder of Wills'), m0 = J.zonas.mao.length;
+  const cx: any = { voce: 0, este: dh.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([J.zonas.mao.length - m0, naZona(e, 0, 'cemiterio').length, e.campo.filter(id => e.objs[id].n === 'Treasure').length], [1, 3, 3]);
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

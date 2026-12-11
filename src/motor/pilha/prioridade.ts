@@ -21,7 +21,7 @@ M.podeAtivar = (e, j, o, k) => {
   if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
   if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: modalTopo(a as any) })) return false;   // modal: 602.2b → 601.2b
   if (a.lealdade !== undefined) {                                     // CR 606.3: feitiço, uma por turno por permanente
-    if (!M.velFeitico(e, j) || o.lealTurno === e.turno.n) return false;
+    if (!M.velFeitico(e, j) || (o.lealTurno === e.turno.n && (o.lealN || 1) >= (M.estSeu(e, j, 'lealdadeDuas') ? 2 : 1))) return false;   // Oath of Teferi
     const cl = M.custoLeal(a, 0); if (cl < 0 && (o.marc.loyalty || 0) < -cl) return false;
   } else if (a.vel === 'feitico' && !M.velFeitico(e, j) && !(a._equipar && e.turno.ativo === j && M.estSeu(e, j, 'equiparComoInstantanea'))) return false;   // Forge Anew: no seu turno, equipar na velocidade de instantânea
   if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;
