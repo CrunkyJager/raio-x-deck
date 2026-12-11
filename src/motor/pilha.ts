@@ -73,7 +73,8 @@ M.alvoSuportado = (a: Alvo) => {
   if (a.diferenteDe !== undefined && !Number.isInteger(a.diferenteDe)) return false;
   if (a.exceto !== undefined && a.exceto !== 'equipada' && !(a.exceto === 'encantado' && (a.f === 'jogador' || a.f === 'oponente'))) return false;   // encantado: "target players other than that player" (Curse of Surveillance)   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   if (a.vmTotal !== undefined && typeof a.vmTotal !== 'number' && a.vmTotal !== 'X') return false;   // vmTotal: número ou X
-  if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;   // Blade Beam; Unlicensed Hearse
+  // Blade Beam; Unlicensed Hearse
+  if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;
   if (a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) return false;
   if (typeof f === 'string') return ['qualquerAlvo', 'jogador', 'oponente', 'magica', 'magicaOuHab', 'habilidade'].includes(f);
   return M.filtroOk(f);
