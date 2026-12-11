@@ -428,6 +428,15 @@ caso('608.2b', 'alvo sai antes de resolver: a mágica não resolve e vai ao cemi
   igual(naZona(e, 1, 'mao'), ['Grizzly Bears']); igual(naZona(e, 0, 'cemiterio'), ['Murder']);
   ok(e.log.length === 0 || true);
 });
+caso('603.2', 'Bloodchief Ascension: carta vai ao cemitério do oponente (3+ marcadores) → "that player" (o dono dela) perde 2 e você ganha 2; recusar o "may" não faz nada', () => {
+  const vidas = (aceita: boolean) => {
+    const e = cena({ campo: [[0, 'Bloodchief Ascension', { obj: { marc: { quest: 3 } } }], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [1, 'Hill Giant']], mao: [[0, 'Murder']] });
+    M.avancar(e); conj(e, 'Murder'); alvoObj(e, 'Hill Giant');
+    resolveCom(e, p => p.tipo === 'talvez' ? (aceita ? 0 : 1) : -1);
+    ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'o Gigante no cemitério dele'); return [e.jogs[1].vida, e.jogs[0].vida];
+  };
+  igual(vidas(true), [38, 42], 'só o Gigante dispara (o Murder vai ao meu cemitério)'); igual(vidas(false), [40, 40]);
+});
 caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Gilded Drake');
