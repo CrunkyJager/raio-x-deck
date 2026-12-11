@@ -859,6 +859,10 @@
      "type": "boolean",
      "description": "suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: \"goad all suspected creatures\")"
     },
+    "feriuVoceNoTurno": {
+     "const": true,
+     "description": "este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: \"target creature that dealt damage to you this turn\")"
+    },
     "selouEste": {
      "const": true,
      "description": "virada para pagar o selar desta Montaria neste turno e ainda o mesmo objeto (702.171c; The Gitrog, Ravenous Ride: \"a creature that saddled it this turn\")"
