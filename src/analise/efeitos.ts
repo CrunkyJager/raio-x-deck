@@ -611,7 +611,7 @@ function descontarSecundarias(L: Leitura, v: Dic<number>) {
 export const efMax = (A: Analise, c: Carta) => Math.max(0, ...Object.values<number>(efetividade(A, c).v));
 // quanto vale a i-ésima carta de uma função (0 = a melhor): cheia até o mínimo da faixa, cai até 0,25 no máximo, quase nada acima
 export function precisa(r: { lo: number; hi: number }, i: number) { if (i < r.lo) return 1; if (i < r.hi) return 1 - 0.75 * (i - r.lo + 1) / (r.hi - r.lo + 1); return 0.08; }
-export const PESO_K: Dic<number> = { ramp: 1, draw: 1, removal: 1, wipe: 0.8, protect: 0.8, counter: 0.7, lands: 1.2, plano: 1, corpos: 0.8 };
+export const PESO_K: Dic<number> = { ramp: 1, draw: 1, removal: 1, wipe: 0.8, protect: 0.8, counter: 0.9, lands: 1.2, plano: 1, corpos: 0.8 };
 // deck que ganha atacando precisa de criaturas na mesa: abaixo de 20 cada corpo pesa cheio
 export const USA_CORPOS = false;
 export const REF_CORPOS = { k: 'corpos', n: 'Criaturas (o deck ganha atacando)', lo: 20, hi: 28 };
