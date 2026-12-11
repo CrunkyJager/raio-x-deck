@@ -1,6 +1,6 @@
 // src/motor/testes/prova/lotes-spiritseer.test.ts — T69: prova das cartas que o SPIRITSEER escreveu/consertou (lote a lote).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const joga = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, sim); };
@@ -217,4 +217,57 @@ prova('Echocasting Symposium', 'jogador alvo cria ficha cópia de criatura sua; 
   const e = cena({ campo: [...terrenos(6, 0, 'Island'), [0, 'Colossal Dreadmaw']], mao: [[0, 'Echocasting Symposium']] });
   M.avancar(e); conj(e, 'Echocasting Symposium'); resolveTudo(e, ou(alvoJ(0), alvoN(e, 'Colossal Dreadmaw', 0)));
   igual(noCampo(e, 0).filter(n => n === 'Colossal Dreadmaw').length, 2); igual(exilio(e, 'Echocasting Symposium'), 1);
+});
+
+// ---------- lote 95: exilar do topo até somar valor de mana / até achar não-terreno; moer e pegar permanente ----------
+// topo do grimório = fim do array (cena empurra): põe a lista de baixo para cima
+const topo = (e: any, j: number, ns: string[]) => { for (const n of [...ns].reverse()) e.por(j, n, { zona: 'grimorio' }); };
+const exiladas = (e: any, j: number) => e.jogs[j].zonas.exilio.map((id: number) => e.objs[id].n);
+const jogaTodas = (e: any) => (p: any) => p.tipo === 'jogar' ? 0 : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? 0 : -1;
+const nenhuma = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1;
+prova('Improvisation Capstone', 'exila do topo até somar VM 4+ e conjura de graça quantas quiser', () => {
+  const e = cena({ campo: terrenos(7, 0, 'Mountain'), mao: [[0, 'Improvisation Capstone']] });
+  topo(e, 0, ['Forest', 'Lightning Bolt', 'Shock', 'Opt', 'Llanowar Elves', 'Sol Ring']);
+  M.avancar(e); conj(e, 'Improvisation Capstone'); resolveTudo(e, jogaTodas(e));
+  igual(e.jogs[1].vida, 35, 'Bolt 3 + Shock 2 de graça'); ok(noCampo(e, 0).includes('Llanowar Elves'), 'Elves no campo');
+  ok(!noCampo(e, 0).includes('Sol Ring') && !exiladas(e, 0).includes('Sol Ring'), 'Sol Ring não foi exilado (a soma parou no Elves)');
+  ok(exiladas(e, 0).includes('Forest') && exiladas(e, 0).includes('Improvisation Capstone'), 'Forest fica no exílio; a Capstone vai ao exílio (paradigma)');
+  ok(e.campo.filter((id: number) => e.objs[id].n === 'Mountain' && e.objs[id].virada).length === 7, 'só os 7 da Capstone foram pagos');
+});
+prova('Improvisation Capstone', 'é agora: o que não conjurou fica no exílio e não pode ser conjurado depois', () => {
+  const e = cena({ campo: terrenos(8, 0, 'Mountain'), mao: [[0, 'Improvisation Capstone']] }); topo(e, 0, ['Lightning Bolt', 'Shock', 'Opt', 'Llanowar Elves']);
+  M.avancar(e); conj(e, 'Improvisation Capstone'); resolveTudo(e, nenhuma);
+  ok(exiladas(e, 0).includes('Lightning Bolt'), 'Bolt no exílio'); ok(!podeConjurar(e, 'Lightning Bolt'), 'não conjura depois');
+});
+prova('Improvisation Capstone', 'uma mágica de VM 5 no topo: exila só ela e conjura de graça', () => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Mountain'), [1, 'Grizzly Bears']], mao: [[0, 'Improvisation Capstone']] }); topo(e, 0, ['Damning Verdict', 'Sol Ring']);
+  M.avancar(e); conj(e, 'Improvisation Capstone'); resolveTudo(e, jogaTodas(e));
+  igual(noCampo(e, 1), [], 'Damning Verdict destruiu o urso'); ok(!exiladas(e, 0).includes('Sol Ring'), 'só a primeira');
+});
+prova('Improvisation Capstone', 'paradigma: na 1ª principal seguinte conjura uma cópia de graça', () => {
+  const e = cena({ campo: terrenos(7, 0, 'Mountain'), mao: [[0, 'Improvisation Capstone']] }); topo(e, 0, ['Damning Verdict']);
+  M.avancar(e); conj(e, 'Improvisation Capstone'); resolveTudo(e, nenhuma);
+  const ex0 = e.jogs[0].zonas.exilio.length; proximaPrincipal(e, (p: any) => p.tipo === 'jogar' ? (p.ops.some((o: any) => e.objs[o.id]?.n === 'Improvisation Capstone') ? p.ops.findIndex((o: any) => e.objs[o.id]?.n === 'Improvisation Capstone') : p.ops.findIndex((o: any) => o.a === 'nenhum')) : p.tipo === 'talvez' ? 0 : -1);
+  ok(e.jogs[0].zonas.exilio.length > ex0, 'a cópia exilou mais cartas do topo'); igual(exilio(e, 'Improvisation Capstone'), 1, 'a carta fica, a cópia não');
+});
+const bolas = (e: any, k: number) => { M.avancar(e); ativa(e, 'Nicol Bolas, God-Pharaoh', k); };
+prova('Nicol Bolas, God-Pharaoh', '+2: o oponente exila do topo até achar não-terreno; você conjura de graça até o fim do turno', () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, God-Pharaoh']] }); topo(e, 1, ['Island', 'Swamp', 'Opt']);
+  bolas(e, 0); resolveTudo(e, alvoJ(1));
+  igual(exiladas(e, 1).sort(), ['Island', 'Opt', 'Swamp']); igual(objN(e, 0, 'Nicol Bolas, God-Pharaoh').marc.loyalty, 9, 'lealdade 7 + 2');
+  ok(podeConjurar(e, 'Opt'), 'Opt de graça (sem terreno nenhum)');
+  ok(!e.perg.ops.some((o: any) => (o.a === 'terreno' || o.a === 'jogar') && ['Island', 'Swamp'].includes(e.objs[o.id]?.n)), 'os terrenos não');
+});
+const wrenn = 'Wrenn and Realmbreaker';
+prova(wrenn, '−2: mói 3 e pode pôr na mão uma permanente das moídas (não mágica, não carta antiga)', () => {
+  const e = cena({ campo: [[0, wrenn]] }); e.por(0, 'Sol Ring', { zona: 'cemiterio' }); topo(e, 0, ['Forest', 'Lightning Bolt', 'Grizzly Bears']);
+  let viu: string[] = [];
+  M.avancar(e); const ks = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === wrenn); ativa(e, wrenn, Math.min(1, ks.length - 1));
+  resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') return 0; if (p.tipo === 'acao') return -1; const ns = p.ops.filter((o: any) => o.id !== undefined || o.o !== undefined).map((o: any) => e.objs[o.id ?? o.o].n); if (!ns.length) return -1; viu = ns; return p.ops.findIndex((o: any) => e.objs[o.id ?? o.o]?.n === 'Grizzly Bears'); });
+  igual(viu.sort(), ['Forest', 'Grizzly Bears'], 'opções: só as permanentes moídas'); igual(naZona(e, 0, 'mao'), ['Grizzly Bears']);
+  igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Lightning Bolt', 'Sol Ring']);
+});
+prova(wrenn, 'seus terrenos têm "{T}: uma mana de qualquer cor"', () => {
+  const e = cena({ campo: [[0, wrenn], [0, 'Wastes']] }); const w = objN(e, 0, 'Wastes');
+  ok(M.fontesDeMana(e, 0).some((x: any) => x.id === w.id && x.pacotes.length >= 5), 'Wastes dá qualquer cor');
 });
