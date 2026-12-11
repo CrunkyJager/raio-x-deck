@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~14h15 — main = v0.297.0
+- **v0.297** Statue/Thalia aumento de custo, Maskwood camada 4 (WRAITHSEER). Banco 48817933901: comuns −0,05, pior Voja −1,0.
+- Próximo: junta-299 (conserto-sword + conserto-whir) raiox-testes + banco; junta-300 = t73-omnath + conserto-covenant + maldicoes + prova-cartas + lote 107.
+
 ## 11/12 ~13h25 — main = v0.296.0
 - **v0.296** lote 106 (Oath, Ratadrabik, Dihada −3); Magda completa pela fila. Banco 48811571303: comuns +0,00.
 - Próximo: junta-298 (Statue/Nexus, WRAITHSEER) bateria = base, banco 48817933901 rodando; junta-299 = conserto-sword e4792093 + conserto-whir 3ffdb6aa + lote 107 (SPIRITSEER).
