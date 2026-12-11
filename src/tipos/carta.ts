@@ -386,7 +386,7 @@ export interface RxFiltro {
   /**
    * não tem este nome ("not named Tiamat")
    */
-  naoNome?: string;
+  naoNome?: string | string[];   // lista: só uso interno do motor (fx/maldicao.ts)
   /**
    * Montaria selada neste turno (702.171b)
    */
@@ -1221,6 +1221,7 @@ export interface RxFx {
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
+  anexarJog?: 'encantado';   // buscar: Aura de jogador entra presa ao encantado (Curse of Misfortunes)
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */

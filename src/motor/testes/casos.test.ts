@@ -9652,6 +9652,31 @@ caso('614.1a', "Curse of Bloodletting: dano ao jogador encantado em dobro (subst
   ok(M.dadoDe(f, c).subst.every((s: any) => M.substOk(s)), 'subst aceita');
   igual([M.substDano(f, 3, { jog: 2 }), M.substDano(f, 3, { jog: 1 }), M.substDano(f, 3, { jog: 0 })], [6, 3, 3], 'só o encantado leva o dobro');
 });
+caso('303.4a', "Trespasser's Curse: criatura que entra sob o controle do jogador encantado (quem ctrl 'encantado') → ele perde 1 e você ganha 1", () => {
+  const G = { ev: 'entra', quem: { tipo: ['Creature'], ctrl: 'encantado' }, fx: [{ op: 'perderVida', quem: 'encantado', qtd: 1 }, { op: 'ganharVida', quem: 'voce', qtd: 1 }] };
+  ok(M.gatOk(G as any), 'aceito');
+  const f = cena({ jogs: 3 });
+  f.por(0, 'Curse of Opulence', { obj: { encJog: 2, ficha: { ...M.carta('Curse of Opulence'), gat: [G] } } });
+  f.vCamada = (f.vCamada || 0) + 1;
+  f.por(1, 'Grizzly Bears'); igual(f.pend.length, 0, 'criatura de outro: nada (antes ctrl desconhecido batia com todos)');
+  f.por(2, 'Grizzly Bears'); igual(f.pend.length, 1, 'criatura do encantado: dispara'); M.avancar(f); resolveCom(f);
+  igual([f.jogs[0].vida, f.jogs[1].vida, f.jogs[2].vida], [41, 40, 39], 'ele perde 1, você ganha 1');
+});
+caso('303.4f', "Curse of Misfortunes: busca uma Curse de nome diferente das presas ao jogador encantado e a põe presa a ele (buscar anexarJog)", () => {
+  const BUSCA = { op: 'buscar', qtd: 1, f: { sub: ['Curse'] }, para: 'campo', anexarJog: 'encantado' };
+  ok(M.fxSuportado([BUSCA]), 'aceito');
+  const f = cena({ jogs: 3 });
+  const M1 = f.por(0, 'Curse of Opulence', { obj: { encJog: 2 } });
+  for (const n of ['Curse of Opulence', 'Fraying Sanity']) f.por(0, n, { zona: 'grimorio' });
+  const vistas: string[] = [];
+  M.executar(f, BUSCA, { voce: 0, este: M1.id, alvos: [], ilegal: {}, lki: {} }, (_j: number, _t: string, ops: Opcao[]) => {
+    for (const o of ops) if (o.id !== undefined) vistas.push(f.objs[o.id].n);
+    return ops.find(o => o.id !== undefined) || ops[0];
+  });
+  ok(!vistas.includes('Curse of Opulence'), 'a de mesmo nome já presa não aparece');
+  const FS = f.campo.map(id => f.objs[id]).find(o => o.n === 'Fraying Sanity');
+  ok(!!FS, 'Fraying Sanity no campo'); igual(FS!.encJog, 2, 'presa ao jogador encantado');
+});
 caso('701.19', "procura: Archivist of Oghma e Wan Shi Tong disparam quando um oponente procura no próprio grimório; você procurar não", () => {
   for (const c of ['Archivist of Oghma', 'Wan Shi Tong, Librarian']) ok(M.carta(c).gat.every((g: Gatilho) => M.gatOk(g)), c + ' aceito');
   const e = cena({ campo: [[0, 'Archivist of Oghma'], [0, 'Wan Shi Tong, Librarian']] });
