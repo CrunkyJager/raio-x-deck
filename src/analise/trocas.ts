@@ -58,8 +58,6 @@ function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
   return guardados.every(([k, x]) => (k === 'plano' ? peca : k === 'motor' ? valorPlano(A, entra).v : k === 'peca' ? valorPlano(A, entra).peca : efetiva[k] || 0) >= x);
 }
 function deckCounts(A: Analise) { const k: Dic = {}; A.cards.forEach((c: Carta) => (k[c.name] = (k[c.name] || 0) + 1)); return k; }
-/** T70: quantas proteções a triangulação tira no máximo, com a proteção dentro da faixa */
-const MAX_CORTE_PROTECAO = 2;
 function triangula(A: Analise, ctx: Dic) {
   const refs = (A.refs as Faixa[]).filter(r => r.k === 'lands' || EF_K.includes(r.k)).concat([{ k: 'plano', n: 'Plano (cartas do tema e ameaças)', lo: 30, hi: 48 }]);
   const P = perfilDeck(A), ataca = (A.plano && A.plano.atk) || P.bate >= 0.35;
@@ -122,16 +120,8 @@ function triangula(A: Analise, ctx: Dic) {
     const tem = (k: string) => listas[k].filter((x: number) => x > 0).length;
     const noPiso = (c: Carta) => Object.entries(efDe(c)).filter(([k, x]) => EF_K.includes(k) && (x || 0) > 0 && listas[k] && tem(k) - 1 < refs.find(r => r.k === k)!.lo).map(([k]) => k);
     const piso = new Map(sais.map(s => [s.c, noPiso(s.c)]));
-    // T70: proteção sai no máximo 2 por vez com a função dentro da faixa: cada uma sozinha pesa pouco, mas juntas tiram o seguro
-    // do comandante (Bello: Collective Resistance, Deflecting Swat, Heroic Intervention e Tamiyo's Safekeeping saíam juntas).
-    // A que entra só repõe se protege pelo menos igual (Sword of Fire and Ice, só contra 2 cores, não repõe a Collective Resistance)
-    const protecao = (c: Carta) => (efDe(c) as Dic<number>).protect || 0;
-    const perdeProtecao = (sai: Carta, entra: Carta) => protecao(sai) > 0 && protecao(entra) < protecao(sai);
-    const refProt = A.refs.find((r: Faixa) => r.k === 'protect');   // a conta pela função: a lista da triangulação soma toda carta com um pouco de proteção
-    const protNoLimite = !!refProt && out.filter(b => perdeProtecao(b.sai, b.entra)).length >= MAX_CORTE_PROTECAO && refProt.have <= refProt.hi;
     for (const s of sais) for (const e of ent) {
       if (!ctx.cabe(e.c, s.c)) continue;
-      if (protNoLimite && perdeProtecao(s.c, e.c)) continue;
       if (!podeSairPor(A, s.c, e.c)) continue;   // ramp, compra e peça do plano só saem por carta que faça o mesmo
       const pisoS = piso.get(s.c)!; if (pisoS.length) { const ee = efDe(e.c) as Dic<number>; if (pisoS.some(k => !(ee[k] > 0))) continue; }
       const r = ganho(s.c, e.c); const g = r.g - 0.04 * Math.log10(1 + (e.c.usd || 0));

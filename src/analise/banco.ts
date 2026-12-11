@@ -27,7 +27,7 @@ export interface Perfil {
   removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number };
   wipe: { lado: boolean; dano: number; sobrecarga: boolean; naoSub: string[] };
   counter: { pagavel: boolean; restrito: boolean };
-  protect: { todas: boolean; fica: boolean; soCor: boolean; plena: boolean };
+  protect: { todas: boolean; fica: boolean };
   /** paga por qualquer tribo: conta "tipo em comum" (Coat of Arms, Shared Animosity) ou age no tipo escolhido (Vanquisher's Banner) */
   triboQualquer: boolean;
   /** dano ou perda de vida em cada oponente que se repete (ativada sem se sacrificar, gatilho, lealdade +): fecha o jogo sozinha */
@@ -154,10 +154,6 @@ const noCemiterio = (f: F | string | null) => !!f && typeof f === 'object' && f.
 const PROT = new Set(['antimagia', 'indestrutivel', 'manto', 'protecao', 'resguardo']);
 const COMBATE = new Set(['atropelar', 'voar', 'ameaca', 'golpeDuplo', 'pressa', 'intimidar', 'caminhadaTerreno']);
 const temKw = (kw: RxKw[] | undefined, s: Set<string>) => (kw || []).some(k => s.has(k.k));
-/** T70: anota se a proteção é só contra uma ou duas cores (Sword of Fire and Ice, Akroma's Memorial) ou plena (antimagia, indestrutível…) */
-function marcarProtecao(P: Perfil, kw: RxKw[] | undefined) {
-  for (const k of kw || []) { if (!PROT.has(k.k)) continue; if (k.k === 'protecao' && /^[WUBRG]$/.test(String((k as any).de))) P.protect.soCor = true; else P.protect.plena = true; }
-}
 const LAND = (f: F | undefined) => !!f && ((f.tipo || []).includes('Land') || (f.sub || []).some(s => /^(Forest|Plains|Island|Swamp|Mountain)$/.test(s)));
 
 function novo(c: CartaB): Perfil {
@@ -167,7 +163,7 @@ function novo(c: CartaB): Perfil {
     draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false },
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
-    counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false, soCor: false, plena: false },
+    counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
     marcas: marcasDe(c),
     triboQualquer: /"tipoEmComum"|"o":"tipoCriatura"|"escolhido"/.test(JSON.stringify(c)),
     fim: false,
@@ -330,7 +326,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         if (neg(e.r)) { if (e.em && typeof e.em === 'object' && 'todos' in e.em) limpa(P, fl as F, x); else remove(P, fl, x, 'sai'); break; }
         if (deMim(fl) || fl === 'este' || (fl && typeof fl === 'object' && !fl.ctrl && x.alvos.length)) {
           const todas = e.em && typeof e.em === 'object' && 'todos' in e.em;
-          if (temKw(e.kw, PROT)) { poe(P, 'protect', x); marcarProtecao(P, e.kw); if (todas) P.protect.todas = true; if (e.dura && e.dura !== 'fimDoTurno') P.protect.fica = true; }
+          if (temKw(e.kw, PROT)) { poe(P, 'protect', x); if (todas) P.protect.todas = true; if (e.dura && e.dura !== 'fimDoTurno') P.protect.fica = true; }
           if (todas && ((typeof e.p === 'number' && e.p > 0) || temKw(e.kw, COMBATE))) poe(P, 'combat', x);
           else if (temKw(e.kw, COMBATE) && !temKw(e.kw, PROT)) poe(P, 'combat', x);
         }
@@ -377,7 +373,7 @@ function est(P: Perfil, s: any, x: Ctx, c: CartaB, temporario = false) {
   switch (s.modo) {
     case 'continuo': {
       const meu = af === 'equipada' || af === 'este' || deMim(af);
-      if (meu && temKw(s.kw, PROT)) { poe(P, 'protect', xx); marcarProtecao(P, s.kw); if (af !== 'este' && af !== 'equipada') P.protect.todas = true; if (!temporario) P.protect.fica = true; }
+      if (meu && temKw(s.kw, PROT)) { poe(P, 'protect', xx); if (af !== 'este' && af !== 'equipada') P.protect.todas = true; if (!temporario) P.protect.fica = true; }
       if (meu && af !== 'este' && ((typeof s.p === 'number' && s.p > 0 && af !== 'equipada' || (s.p && typeof s.p === 'object')) || temKw(s.kw, COMBATE))) poe(P, 'combat', xx);
       if (af && typeof af === 'object' && af.ctrl === 'oponente' && typeof s.r === 'number' && s.r < 0) limpa(P, af, xx);
       // dá habilidade de mana às suas (Cryptolith Rite, Insidious Roots): ramp

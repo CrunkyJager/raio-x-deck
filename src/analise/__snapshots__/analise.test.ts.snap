@@ -12,7 +12,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "total": 100,
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
-    "Damn → Forbidden Orchard",
+    "Damn → Sword of Fire and Ice",
     "Ruinous Ultimatum → Mishra, Claimed by Gix",
   ],
 }
@@ -30,8 +30,8 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Herald's Horn",
-    "Sting, the Glinting Dagger → The Fire Crystal",
     "Goblin Bombardment → Sword of Fire and Ice",
+    "Sting, the Glinting Dagger → The Fire Crystal",
   ],
 }
 `;
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Kodama's Reach → Forbidden Orchard",
+    "Heroic Intervention → Sword of Fire and Ice",
   ],
 }
 `;
@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Collective Resistance → Sword of Fire and Ice",
-    "Deflecting Swat → City of Brass",
-    "Decimate → Outpost Siege",
+    "Deflecting Swat → Cavern of Souls",
+    "Heroic Intervention → Outpost Siege",
   ],
 }
 `;
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Bag End Banquet → Lunar Convocation",
     "Many Partings → Ayara, First of Locthwain",
-    "Night of the Sweets' Revenge → Professor Onyx",
+    "Toxic Deluge → Sword of Fire and Ice",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
-    "Aetherize → Herald's Horn",
     "Swiftfoot Boots → Sword of Fire and Ice",
+    "Aetherize → Exotic Orchard",
   ],
 }
 `;
@@ -335,8 +335,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Spore Frog → Sword of Fire and Ice",
     "Communal Brewing → Kiora, Behemoth Beckoner",
+    "Spore Frog → Sword of Fire and Ice",
     "Riot Control → Opal Palace",
   ],
 }
@@ -553,7 +553,7 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
     "Swiftfoot Boots → Garruk's Uprising",
-    "Akroma's Will → Herald's Horn",
+    "Akroma's Will → Sword of Fire and Ice",
   ],
 }
 `;
