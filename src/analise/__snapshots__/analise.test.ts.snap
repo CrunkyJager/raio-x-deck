@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Teleportation Circle → Fall of Gil-galad",
+    "Heroic Intervention → Sword of Fire and Ice",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Deflecting Swat → Sword of Fire and Ice",
-    "Chimil, the Inner Sun → Enchantress's Presence",
-    "Collective Resistance → Bitter Work",
+    "Collective Resistance → Sword of Fire and Ice",
+    "Deflecting Swat → Cavern of Souls",
+    "Heroic Intervention → Outpost Siege",
   ],
 }
 `;
@@ -137,7 +137,7 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Trash for Treasure → Mishra, Claimed by Gix",
+    "Sculpting Steel → Mishra, Claimed by Gix",
     "Thoughtcast → Ayara, First of Locthwain",
     "Jhoira, Weatherlight Captain → Solitary Cell",
   ],
@@ -155,8 +155,8 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "New Blood → Forbidden Orchard",
-    "Austere Command → Ayara, First of Locthwain",
+    "New Blood → Priest of Forgotten Gods",
+    "Austere Command → Lazotep Quarry",
     "Victimize → Grave Venerations",
   ],
 }
@@ -318,8 +318,8 @@ exports[`análise e trocas (T60) > kaalia-of-the-vast/angels 1`] = `
   "total": 100,
   "trocas": [
     "Blasphemous Act → City of Brass",
-    "Deflecting Swat → Smoldering Marsh",
-    "Reanimate → Cavern of Souls",
+    "Reanimate → Smoldering Marsh",
+    "Ruinous Ultimatum → Cavern of Souls",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Smothering Tithe → Sword of Fire and Ice",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Opal Palace",
+    "Spore Frog → Sword of Fire and Ice",
+    "Riot Control → Opal Palace",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Pack Leader → Gideon's Memorial",
-    "Taurean Mauler → Staff of the Storyteller",
+    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
+    "Prowling Serpopard → Gideon's Memorial",
+    "Cultivate → Bugenhagen, Wise Elder",
   ],
 }
 `;
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
-    "Afterlife from the Loam → Professor Onyx",
+    "Cultivate → Trailtracker Scout",
   ],
 }
 `;
@@ -497,8 +497,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Mesmeric Orb → Professor Onyx",
-    "Winding Constrictor → Haven of the Spirit Dragon",
+    "Mesmeric Orb → Haven of the Spirit Dragon",
+    "Winding Constrictor → Tyvar Kell",
     "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Tempered Steel → Lunar Convocation",
-    "Emergency Regeneration → Gideon's Memorial",
     "Unbreakable Formation → Glacial Fortress",
+    "Thoughtcast → Isolated Chapel",
+    "Phyrexian Metamorph → Ultimo, Civilization's End",
   ],
 }
 `;

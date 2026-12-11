@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-91",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "terras de Ice Age/Alliances/Mirage que só entram sacrificando outro terreno (substituição, como Lake of the Dead); sem sacrificar vão ao cemitério",
+ "casos": [
+  {
+   "carta": "Kjeldoran Outpost",
+   "situacao": "jogada com uma Plains no campo (igual Heart of Yavimaya com Forest)",
+   "espera": "sacrificando a Plains entra; sem sacrificar vai direto ao cemitério"
+  },
+  {
+   "carta": "Balduvian Trading Post",
+   "situacao": "jogada com uma Mountain virada (igual Soldevi Excavations com Island)",
+   "espera": "não pode sacrificar a Mountain virada: vai ao cemitério"
+  }
+ ]
+}

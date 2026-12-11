@@ -29,21 +29,27 @@
     if (trava || anda) return;
     const pts = caminho(mq.nome, mq.desde, op.i);
     anda = { nome: mq.nome, k: eu, cor: (ativas.find(([n]) => n === mq.nome)?.[1].find(f => f.k === eu) || { cor: CORES[0] }).cor, pts, i: 0 };
-    const passo = () => { if (!anda) return; if (anda.i < anda.pts.length - 1) { anda = { ...anda, i: anda.i + 1 }; setTimeout(passo, 420); } else setTimeout(() => escolhe(op.v), 250); };
+    const passo = () => { if (!anda) return; if (anda.i < anda.pts.length - 1) { anda = { ...anda, i: anda.i + 1 }; setTimeout(passo, semMovimento() ? 0 : 320); } else setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 180); };
     setTimeout(passo, 30);
   }
-  // escolher a masmorra nova: a escolhida cresce no meio antes de responder
-  let escolhida = $state<any>(null);
-  function entra(op: any) { if (trava || escolhida) return; escolhida = op; setTimeout(() => escolhe(op.v), 900); }
-  // anúncio grande quando alguém entra numa masmorra (lance 'masm')
+  // escolher a masmorra nova: a escolhida acende e as outras somem; responde logo (Felipe 10/12: a escolhida "crescia no meio"
+  // e a tela parecia travada por quase 1 s, e depois o anúncio grande cobria a masmorra do tabuleiro com uma 2ª imagem)
+  // $state.raw: com $state a escolhida virava cópia vigiada (proxy), escolhida === op dava sempre falso e as três apagavam
+  // juntas, sem a escolhida acender (era o "bug da animação" da nota das 18h45)
+  let escolhida = $state.raw<any>(null);
+  function entra(op: any) { if (trava || escolhida) return; escolhida = op; setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 280); }
+  const semMovimento = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // anúncio quando alguém entra numa masmorra (lance 'masm'): a própria masmorra do tabuleiro acende, com uma faixa por cima
   // svelte-ignore state_referenced_locally
   const anuncio = ev && ev.tp === 'masm' && !ev.sala && ev.m && MAPAS[ev.m] ? ev : null;
+  // a masmorra anunciada já está no quadro: não abre uma 2ª imagem por cima
+  const noQuadro = $derived(!!anuncio && ativas.some(([n]) => n === anuncio.m));
 </script>
 
 {#if ativas.length}
   <div class="msm {ativas.length > 1 ? 'varias' : ''}">
     {#each ativas as [nome, l]}
-      <div class="msm-carta" title={nome}>
+      <div class="msm-carta {anuncio && anuncio.m === nome ? 'chega' : ''}" title={nome}>
         <img src={MAPAS[nome].img} alt={nome} data-zoom={MAPAS[nome].img}>
         {#if mq && mq.k === 'sala' && mq.nome === nome}
           {#each mq.ops as op}{@const r = retSala(nome, op.i)}{@const pr = MAPAS[nome].portas[mq.desde + '-' + op.i]}
@@ -55,6 +61,7 @@
           {#if f.pos && !(anda && anda.nome === nome && anda.k === f.k)}<i class="msm-ficha" style="left:{f.pos.x}%;top:{f.pos.y}%;--c:{f.cor}" title={quem(f.k)}></i>{/if}
         {/each}
         {#if anda && anda.nome === nome}{@const pt = anda.pts[anda.i]}<i class="msm-ficha anda" style="left:{pt.x}%;top:{pt.y}%;--c:{anda.cor}"></i>{/if}
+        {#if anuncio && anuncio.m === nome}<b class="msm-faixa" aria-live="polite">{quem(anuncio.k)} {anuncio.k === eu ? 'entra' : 'entra'} {nome === 'Undercity' ? 'na Undercity' : 'em ' + nome}</b>{/if}
       </div>
     {/each}
     <div class="msm-leg">{#each ativas.flatMap(([, l]) => l) as f}<span><i style="--c:{f.cor}"></i>{quem(f.k)}</span>{/each}</div>
@@ -73,7 +80,7 @@
   </div>
 {/if}
 
-{#if anuncio}
+{#if anuncio && !noQuadro}
   <div class="msm-anuncio" aria-hidden="true"><img src={MAPAS[anuncio.m].img} alt=""><b>{quem(anuncio.k)} {anuncio.k === eu ? 'entra' : 'entra'} {anuncio.m === 'Undercity' ? 'na Undercity' : 'em ' + anuncio.m}</b></div>
 {/if}
 
@@ -100,14 +107,27 @@
   .msm-fundo { position: fixed; inset: 0; background: #000b; z-index: 60; display: flex; align-items: center; justify-content: center; }
   .msm-jan { background: #0d1530; border: 1px solid #c9a227; border-radius: 10px; padding: 16px; max-width: 96vw; text-align: center; }
   .msm-ops { display: flex; gap: 16px; justify-content: center; margin: 12px 0; }
-  .msm-op { border: 2px solid transparent; background: none; padding: 0; cursor: pointer; border-radius: 12px; transition: transform .5s, opacity .4s; }
-  .msm-op img { width: min(28vw, 300px); border-radius: 12px; display: block; }
-  .msm-op:hover { border-color: #6cf; transform: translateY(-4px); }
-  .msm-op.on { transform: scale(1.25); border-color: #6cf; z-index: 2; }
-  .msm-op.some { opacity: 0; transform: scale(.8); }
+  .msm-op { border: 2px solid transparent; background: none; padding: 0; cursor: pointer; border-radius: 12px; transition: transform .2s ease-out, opacity .25s ease-out, box-shadow .2s ease-out, border-color .2s; }
+  .msm-op { flex: 0 1 auto; min-width: 0; width: min(280px, 30%, calc(58vh * 672 / 936)); }
+  .msm-op img { width: 100%; height: auto; aspect-ratio: 672 / 936; border-radius: 10px; display: block; }
+  .msm-op:hover:not(:disabled) { border-color: #6cf; transform: translateY(-4px); }
+  .msm-op.on, .msm-op.on:hover { transform: none; border-color: #6cf; box-shadow: 0 0 0 3px #6cf8, 0 0 26px #6cf; }
+  .msm-op.some { opacity: .15; transform: scale(.96); pointer-events: none; }
+  .msm-fundo { animation: msmAbre .2s ease-out both; }
+  @keyframes msmAbre { from { opacity: 0; } }
+  .msm-carta.chega img { animation: msmChega 1.4s ease-out both; }
+  @keyframes msmChega { 0% { box-shadow: 0 0 0 3px #c9a227, 0 0 40px #c9a227; transform: scale(1.03); } 100% { box-shadow: 0 6px 24px #000a; transform: none; } }
+  .msm-faixa { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; background: #000d; padding: 5px 12px; border-radius: 8px;
+    border: 1px solid #c9a227; z-index: 4; pointer-events: none; animation: msmFaixa 2s ease-out both; }
+  @keyframes msmFaixa { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
   .msm-dica { font-size: 13px; opacity: .8; }
   .msm-anuncio { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; animation: msmAnuncio 2.2s ease-out both; }
   .msm-anuncio img { height: min(70vh, 640px); border-radius: 18px; box-shadow: 0 0 40px #000, 0 0 30px #c9a22788; }
   .msm-anuncio b { font-size: 22px; background: #000c; padding: 6px 16px; border-radius: 8px; border: 1px solid #c9a227; }
-  @keyframes msmAnuncio { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(40%, -40%) scale(.3); } }
+  @keyframes msmAnuncio { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.92); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); } }
+  .msm-ficha { transition-duration: .3s; }
+  @media (prefers-reduced-motion: reduce) {
+    .msm-vai, .msm-seta, .msm-anuncio, .msm-faixa, .msm-fundo, .msm-carta.chega img { animation: none; }
+    .msm-op, .msm-ficha { transition: none; }
+  }
 </style>

@@ -37,9 +37,9 @@ export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, d
   if (c.virarOutros && c.virarOutros.poder !== undefined) {        // "vire criaturas com poder total N ou mais" (tripular, 702.122a)
     let soma = 0;
     while (soma < c.virarOutros.poder) {
-      const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id) && M.poder(e, o) > 0).map(o => ({ a: 'virar', id: o.id }));
+      const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id) && M.poderNoCusto(e, o, c.virarOutros) > 0).map(o => ({ a: 'virar', id: o.id }));
       if (!ops.length) break;
-      const id = ask(j, 'custo', ops, { o: 'virar', tripular: true }).id; r.vir.push(id); soma += M.poder(e, e.objs[id]);
+      const id = ask(j, 'custo', ops, { o: 'virar', tripular: true }).id; r.vir.push(id); soma += M.poderNoCusto(e, e.objs[id], c.virarOutros);
     }
   } else if (c.virarOutros) {
     for (let i = 0; i < (c.virarOutros.qtd || 1); i++) {
@@ -97,7 +97,7 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
   if (c.energia) M.marcadorJogador(e, j, 'energy', c.energia, true);   // 107.14 (122.1: tirar não é 'pôr')
   if (c.porMarcador) M.porMarcadores(e, o, c.porMarcador.tipo, c.porMarcador.qtd || 1);   // 122.6: com as substituições de marcador
   for (const id of esc.sac) M.mover(e, id, 'cemiterio', { sac: true });            // CR 701.21
-  if (esc.desc.length) M.descartar(e, j, esc.desc);
+  if (c.descartarMao) esc.desc = [...J.zonas.mao]; if (esc.desc.length) M.descartar(e, j, esc.desc);   // descartarMao: "discard your hand"
   if (esc.desc.length) o.descCusto = esc.desc.map(id => ({ id, ts: e.objs[id].ts })); else delete o.descCusto;   // em 'descartadaCusto' (Grab the Prize)
   if (c.sacrificar === 'este' || (c.sacrificar && c.sacrificar.comEste && o.zona === 'campo')) M.mover(e, o.id, 'cemiterio', { sac: true });   // comEste: "sacrifice this and N …" (Glass-Cast Heart)
   if (c.exilarEste) M.mover(e, o.id, 'exilio');

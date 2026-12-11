@@ -219,9 +219,9 @@ export interface RxFiltro {
    */
   este?: boolean;
   /**
-   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity)
+   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king)
    */
-  outro?: boolean | 'doEvento';
+  outro?: boolean | 'doEvento' | 'sacrificada';
   /**
    * algum destes tipos (Creature, Land, Permanent, Card, Spell, Token…)
    */
@@ -634,6 +634,10 @@ export interface RxCustoAtv {
   virarOutros?: {
     f?: RxFiltro;
     qtd?: number;
+    /**
+     * "Tap N untapped X you control" sem "other": a própria permanente pode ser uma das viradas
+     */
+    comEste?: true;
   };
   sacrificar?:
     | 'este'
@@ -673,6 +677,10 @@ export interface RxCustoAtv {
    * descartar esta carta como custo (canalizar, Trumpeting Carnosaur): a habilidade é ativada da mão
    */
   descartarEste?: boolean;
+  /**
+   * descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)
+   */
+  descartarMao?: true;
   /**
    * vida paga; contagem vale no momento de pagar (Bolas's Citadel: vmDoEvento)
    */
@@ -832,7 +840,11 @@ export interface RxFx {
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'preparar';
+  /**
+   * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
+   */
   talvez?: boolean;
+  decide?: 'voce';
   quem?: RxJogador;
   em?: RxObjeto;
   qtd?: RxQtd;
@@ -1077,6 +1089,10 @@ export interface RxFx {
   ateAchar?: {
     f: RxFiltro;
     qtd?: RxQtd;
+    /**
+     * conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)
+     */
+    somaVm?: true;
   };
   /**
    * moverMarcador: o objeto que recebe os marcadores (o `em` é de onde saem; Forgotten Ancient)
@@ -1091,7 +1107,7 @@ export interface RxFx {
    */
   tiraTipo?: string[];
   /**
-   * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle)
+   * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
    */
   aleatorio?: boolean;
   /**
@@ -1184,6 +1200,15 @@ export interface RxFx {
    * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo ("for each card type, a card of that type": Atraxa, Grand Unifier)
    */
   umDeCada?: boolean;
+  /**
+   * cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver ("If it has mana value 3 or less, it enters with three additional +1/+1 counters": Turntimber Symbiosis)
+   */
+  entraMarc?: {
+    marcadores: {
+      [k: string]: number;
+    };
+    f?: RxFiltro;
+  };
   /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
@@ -1316,6 +1341,14 @@ export interface RxFx {
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */
   excedente?: 'controlador';
+  /**
+   * ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)
+   */
+  trocaCom?:
+    | 'este'
+    | {
+        alvo: number;
+      };
   /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".
@@ -1582,6 +1615,7 @@ export interface RxKw {
     | 'imortal'
     | 'desaparecer'
     | 'rebote'
+    | 'paradigma'
     | 'dobra'
     | 'eternizar'
     | 'agregar'
@@ -1784,7 +1818,14 @@ export interface RxGat {
    * ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
   deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido';
+  /**
+   * dano: true = só dano de combate; false = só dano fora de combate ("noncombat damage": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano
+   */
   combate?: boolean;
+  /**
+   * dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)
+   */
+  excesso?: boolean;
   /**
    * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador
    */
@@ -1834,7 +1875,7 @@ export interface RxGat {
    */
   por?: RxFiltro;
   /**
-   * dispara uma vez para o grupo que muda de zona junto
+   * dispara uma vez para o grupo que muda de zona junto; no dano: uma vez por ação, mesmo que várias levem dano ("one or more creatures ... are dealt", Magmatic Galleon)
    */
   grupo?: boolean;
   /**
@@ -1913,6 +1954,10 @@ export interface RxGat {
    * ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)
    */
   comX?: true;
+  /**
+   * "This ability still resolves if its target becomes illegal" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)
+   */
+  resolveSemAlvo?: boolean;
 }
 
 export interface RxEst {
@@ -1952,6 +1997,9 @@ export interface RxEst {
     | 'naoPodeAtivar'
     | 'ganhaAtivadas'
     | 'deveBloquear'
+    | 'danoPelaResist'
+    | 'tripulaComMais'
+    | 'selaComMais'
     | 'darFuga'
     | 'darRetrace'
     | 'darBis'

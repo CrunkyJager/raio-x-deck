@@ -30,7 +30,7 @@
 </section>
 <section class="panel">
   <h2>Contra quem</h2>
-  <p class="lead">Marque quem pode cair na sua mesa. A cada partida, {fmt === '1' ? '1 oponente é sorteado' : '3 oponentes são sorteados'} entre os marcados. {S.nDecks ? '' : 'Por enquanto são os decks médios do EDHREC.'}</p>
+  <p class="lead">Marque quem pode cair na sua mesa. A cada partida, {fmt === '1' ? '1 oponente é sorteado' : '3 oponentes são sorteados'} entre os marcados. Por enquanto são os decks médios do EDHREC.</p>
   <div class="ops">{#each ops as o (o.id)}<label class="op {sel.has(o.id) ? 'on' : ''}"><input type="checkbox" data-op={o.id} checked={sel.has(o.id)} onchange={(e) => acao({ tipo: 'op', k: { id: o.id, on: e.currentTarget.checked } })}><span><b>{o.nome}</b><span class="note">{o.fonte}</span></span>{#if o.amigo}<button class="btn small" data-del={o.nome} title="Remover" onclick={(e) => { e.preventDefault(); acao({ tipo: 'delAmigo', k: o.nome }); }}>✕</button>{/if}</label>{/each}</div>
   <details style="margin-top:12px"><summary>Colocar o deck de um amigo</summary>
     <p class="note">Exporte do Moxfield, Archidekt ou LigaMagic e cole aqui. Fica salvo neste navegador.</p>

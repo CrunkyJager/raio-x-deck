@@ -2,6 +2,71 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.290.0 — 11/12/2026 · Gilded Goose, Magmatic Galleon, lote 101
+- WRAITHSEER (lacunas): Gilded Goose — fonte de mana que sacrifica outra ficha não criatura (Comida, Pista, Tesouro) entra no plano automático de mana, por último. Magmatic Galleon — dano excedente fora de combate em criatura de oponente dá Tesouro; `combate:false` no gatilho de dano agora quer dizer "fora de combate" (Niv-Mizzet, Visionary comprava até com dano de combate).
+- SPIRITSEER (lote 101): Turntimber Symbiosis (cavar entra com os marcadores).
+- EXARCH: LED, Tarrian's Journal, Goose, Galleon, Niv-Mizzet e Azorius Signet provadas em jogo. Testada em jogo 788/4032.
+- Banco de 30 (run 48717387609 × v0.289 48710328072): +1,87 × +1,76; nos 25 decks em comum −0,02, pior Teysa −1,5; erros 0. Bateria = v0.289 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2117; lacunas 380.
+
+## v0.289.0 — 11/12/2026 · Bello, Victimize, Dread Return, Bloodchief, lote 100
+- BONESINGER (T70 Bello): trocar alvos conta como proteção; proteção grátis com o comandante na mesa custa 0 (Deflecting Swat). Bello −2,0 → +1,0.
+- WRAITHSEER (lacunas): Prodigy's Prototype e Country Roads (Piloto tripula/sela com +2), Bloodchief Ascension, Victimize, Dread Return com flashback. Todas provadas pelo EXARCH.
+- SPIRITSEER (lote 100): Rise of the Witch-king.
+- Banco de 30 (run 48710328072 × v0.288 48702384077): +1,76 × +2,06; nos 26 decks em comum 2,06 → 1,87 (−0,19, dentro do portão de 0,25). Vivi −3,0 (no limite), Ur-Dragon e Baylen −1,5 a −2,0, Kaalia −1,5. Bateria = v0.288 (erros 0; Vitest 2112). Testada em jogo 758/4032.
+
+## v0.288.0 — 11/12/2026 · Hordechief, Huatli, lotes 98–99, carta que sai se desfaz
+- WRAITHSEER (lacunas): Brutal Hordechief escolhe os bloqueios de todas as criaturas dos oponentes, até as que entram depois (509.1); Huatli, the Sun's Heart dá dano de combate pela resistência (510.1a). A cópia na pilha (707.10) não é simplificação. Lacunas: 3 simplificações, nenhuma ligada a carta.
+- SPIRITSEER (lotes 98–99): Molten Duplication, Starfall Invocation, Tarrian's Journal (descartar a mão como custo).
+- EXARCH: as cinco provadas em jogo pelo texto oficial; lote 12 do banco de 30 (Aggravated Assault, Fighter Class, Cloud's Limit Break, Halo Fountain…). Testada em jogo 621/4032.
+- WARLOCK (Mesa): carta que morre ou é exilada se desfaz no lugar (vermelho = cemitério, clarão branco = exílio) em vez de sumir.
+- Banco de 30 (run 48702384077 × v0.287 48694358145): +2,06 × +2,08, ninguém piora (Baylen voltou a rodar: +1,5). Bateria = v0.287 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2107; lacunas 385 (0 pelo motor), 3 simplificações.
+
+## v0.287.0 — 11/12/2026 · IA usa mana de sacrifício, Bumbleflower, Mesa mais limpa
+- WARLOCK (IA): na principal do próprio turno, se 1 a 3 ativações de mana com sacrifício (Skirk Prospector) abrem uma mágica de valor ≥ 2, a IA ativa em vez de passar. Krenko 36,5 → 38,5 na partida da v0.284.
+- WARLOCK (Mesa): saem os pedidos de dados/cards.json e dados/decks.json (base antiga do Grimório; davam 2 erros 404 a cada visita). A masmorra escolhida acende sozinha (antes as três apagavam juntas).
+- BONESINGER (T69 parte 2): Propaganda pesa no group hug (a mesa que você ajuda não vem bater: Bumbleflower −6,5 → −1,5 no ramo); pressa conta para o comandante que vira criatura (Lightning Greaves no Rin).
+- Banco de 30 (run 48694358145 × v0.286 48691655810): +2,08 × +1,78, ninguém piora; Baylen e Mothman estouraram o tempo no CI. Bateria = v0.286 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0; a bateria usa a IA básica, o manaEsc é da IA da Mesa); teste de tamanho: linha longa do manaesc.test quebrada.
+
+## v0.286.0 — 10/12/2026 · terreno na troca fraca, consertos das provas, lotes 96–97
+- WARLOCK (terra-piso3): faltando 2 a 4 terrenos, o terreno toma a vaga da troca mais fraca da triangulação, sem tirar peça do plano nem carta do tema do comandante (Go-Shintai: Trace of Abundance; Hakbal; Wilhelt troca Toxic Deluge e fica com o terreno do plano).
+- WRAITHSEER (consertos das provas): Puresteel Paladin (equipar por 0 vira habilidade ativada), Akiri (atacantes declarados), Spire of Industry (fonte que cobra 1 de vida entra no plano de mana), Trailblazer's Boots (não pode ser bloqueada olha o jogador defensor).
+- EXARCH (T69, lote 11): cartas FF do deck da Cloud no banco de 30. Testada em jogo 592/4032.
+- SPIRITSEER (lotes 96–97): Glimpse the Impossible, Mnemonic Betrayal, Lion's Eye Diamond (custo "descartar a mão"; habilidade de mana só com prioridade).
+- Banco de 30 (run 48691655810 × v0.285 48684007302): +1,78 × +1,66; Bello −4,5 → −2,0, Bumbleflower −6,5 → −5,0, Baylen +1,0 → +2,5; Hakbal +7,5 → +4,5 (−3,0, no limite) e Rin −1,5 → −3,0; Breya estourou o tempo no CI. Bateria: Stangg 12,5 / Krenko 39,5 / Lathril 15,0 / Edgar 33,0 · turno 9,7 · erros 0 (dentro do erro da base); Vitest 2100; lacunas 388 (0 pelo motor); carga 0,92 MB.
+
+## v0.285.0 — 10/12/2026 · fontes de mana pagam de verdade, 572 cartas testadas em jogo
+- WRAITHSEER (consertos das provas): fontes de mana com custo ou com dor (Signets, Talismãs, painlands, Selvala, Elves of Deep Shadow) agora pagam, e as de dor tiram vida. Antes, com só elas no campo, a mágica nem aparecia para conjurar. Também: Path/Erode perguntam ao controlador; Aurelia, Rishkar, Rancor, Storm Herald, Cryptbreaker, Apprentice Necromancer e Fruit of the First Tree; P/R base de "equipada" (Withercrown); "dono: alvo" escolhe o jogador (Bojuka Bog, Tormod's Crypt, Karn Liberated e mais 9).
+- EXARCH (T69, lotes 4–10): decks da Voja, Wilhelt, Stangg, Krenko, Lathril, Edgar e Cloud, as cartas da Mesa e as mais frequentes do banco de 30 jogadas e conferidas pelo texto oficial. Testada em jogo 572/4032 (Mesa 334/354, exemplos 256/291, banco de 30 289/1538). Faltam 3 reprovadas (Puresteel Paladin, Akiri, Spire of Industry).
+- SPIRITSEER (lotes 94–95): Paradigm (702.192a: Germination Practicum, Decorum Dissertation, Restoration Seminar, Echocasting Symposium), Improvisation Capstone, Nicol Bolas God-Pharaoh, Wrenn and Realmbreaker.
+- BONESINGER (T69 análise): Smothering Tithe é peça quando o comandante faz o oponente comprar (Bumbleflower); limitar bloqueio pesa na mesa larga (Mirri no Rin).
+- Partida muda com a mana certa: Stangg 10,5 → 12,5, Krenko 36,5 → 38,0, Lathril 18,0 → 15,0, Edgar 35,0 → 34,5, turno 9,9 → 9,8; erros 0 (nova base).
+- Banco de 30 (run 48684007302 × v0.284 48667017713): +1,66 × +1,59; Nekusar −4,0 → −1,5, Xyris −3,5 → −0,5, Ur-Dragon −4 → −2, Rin −3,0 → −1,5. Bello −1,0 → −4,5 (±3,3) e Bumbleflower −4,0 → −6,5: com a mana certa o deck original deles fica mais forte (Bello 0,225 → 0,25 de vitória), e as trocas ainda cortam peças de mana. Decidi publicar (regra certa vale mais que o número antigo); os dois voltam ao BONESINGER.
+
+## v0.284.0 — 10/12/2026 · Bello e Anikthea (T68)
+- BONESINGER (T68): carta que o comandante anima conta como peça e ameaça do plano (Bello: Chimil, Thran Dynamo), sem penalidade de custo. O encantamento que a Anikthea traz do cemitério é peça, e enche-cemitério vem pelo banco (Grisly Salvage, Satyr Wayfinder, Hedron Crab). Wildsear (cascata a encantamento) é motor do Enchantress. Banco de 30 ganhou SO (só alguns decks) e PARES (o efeito de cada troca).
+- Oubliette: a linha cabe no teto do tamanho.test.
+- Banco de 30 (run 48667017713 × v0.283 48655025069): +1,59 × +1,45; Bello −5,0 → −1,0, Rin and Seri −4,0 → −3,0, ninguém piora. Baylen e Mothman estouraram o tempo no CI e, rodados à parte (48676721357), deram igual à 283. Bateria = base.
+
+## v0.283.0 — 10/12/2026 · Mesa com setas e sons, provas lote 2–3, fila de fundo
+- WARLOCK (Mesa ao vivo): a pilha diz em português o que cada item faz; setas da pilha até o alvo, do atacante ao defensor, do bloqueador e ao escolher alvo (da mão/campo/pilha); giro animado ao virar/desvirar; cemitério e exílio piscam ao receber carta; o registro diz "é sacrificado"; sons com botão de mudo; masmorra não trava ao escolher e acende a do tabuleiro.
+- EXARCH (T69, provas 2 e 3): 15 cartas da Ivora (apóstrofo/duas faces), deck de masmorras da Safana e lotes 91–93. Testada em jogo 139/4032 (mesa 123/354).
+- WRAITHSEER: Gilded Drake resolve com alvo ilegal e é sacrificado (regra "still resolves"); Zedruu ganha e compra X = permanentes seus com oponentes. As duas provas passam.
+- T70: a fila de fundo pega as próximas cartas por popularidade e só roda fora do horário do SAC (seg–sex 19h–7h; fim de semana o dia todo).
+- Fora: warlock-terra-piso (feito sobre a main antiga: no banco de 30 ficava +0,76 × +1,50 da 282). O WARLOCK refaz como terra-piso2 sobre a 282, sem tirar carta do tema do comandante.
+- Banco de 30 (run 48655025069 × v0.282 48642765605): +1,45 × +1,50, ninguém cai mais de 3 (Rin and Seri −1, Bumbleflower −0,5). Bateria = base (10,5/36,5/18,0/35,0 · turno 9,9 · erros 0); 3 testes que estouraram o tempo com o PC cheio passam sozinhos. Mesa conferida no navegador (partida 1x1 até o fim).
+
+## v0.282.0 — 10/12/2026 · lotes 91–93 (motor joga 4032/4032), primeiras provas
+- SPIRITSEER (lotes 91–93): Kjeldoran Outpost e afins; Add {R}{R}{R} que valia 1 mana corrigido (Rapturous Moment, Chandra Flameshaper, Jaya Ballard…); Gilded Drake, Vedalken Plotter, Bazaar Trader, Humble Defector, Zedruu, Scrambleverse, Winter Orb, Static Orb. Motor: trocar controle, desvirar no máximo N. O motor agora entende o texto de todas as 4032 cartas do banco.
+- WRAITHSEER: a Oubliette diz o que sacrificar (1 artefato, 1 criatura, 1 terreno; reporte da Safana); Chandra, Heart of Fire −9 dá a mana certa.
+- EXARCH (T69): primeiras provas "testada em jogo" (cartas da Ivora jogadas de verdade, conferidas pelo texto oficial).
+- Banco de 30 (run 48642765605 × v0.281 48632213003): igual (+1,50). Bateria = base; Vitest 1522.
+
+## v0.281.0 — 10/12/2026 · tribo dupla, cemitério × encantamento, lote 90
+- BONESINGER (T67): tribo dupla e metamorfo pelo banco (Rin and Seri: Cat + Dog); hino e dano por criatura que entra lidos do banco no plano "ir largo".
+- WARLOCK: planos cemitério e encantamento pesam pelo banco; carta que olha o cemitério não conta como "paga por encantamento seu".
+- SPIRITSEER (lote 90): terras de esgotamento (Peat Bog, Hickory Woodlot, Saprazzan Skerry, Sandstone Needle, Remote Farm); {X}{X} que valia 1 mana corrigido em 12 cartas; mana com escolha aceita sacrificar depois.
+- Banco de 30 (run 48632213003 × main 48632218871): média +1,50 × +0,88, melhoram 10, pioram 1 (Go-Shintai −1); Anikthea −0,5 → +4,0, Kaalia +5 → +8,5, Urza −3,5 → −1,0, Rin −5,5 → −3,0. Bateria = base; gabarito 67/76/78.
+
 ## v0.280.0 — 10/12/2026 · lotes 87–89 do banco de cartas
 - SPIRITSEER (lotes 87–89): 8 equipamentos de Job select (Dragoon's Lance, White Mage's Staff, Ninja's Blades, Paladin's Arms, Thief's Knife, Warrior's Sword, Red Mage's Rapier, Summoner's Grimoire), Stonespeaker Crystal, Door to Nothingness, Gideon Blackblade, Doors of Durin, Season of Gathering, Eclipsed Realms, Reaper's Scythe, Blue Mage's Cane, Vivien Monsters' Advocate, Sewer-veillance Cam, Blackbloom Rogue. Motor: escolher tipo na resolução, tipo de criatura ao entrar com lista, contagem de oponentes no cemitério.
 - Banco de 30 (run 48617237180 × v0.277 48604467004): média +0,31 × +0,21, ninguém cai mais de 3 (Hakbal +2,5 → +7,0). Bateria = base; gabarito 67/76/78.

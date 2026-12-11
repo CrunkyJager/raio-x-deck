@@ -44,7 +44,8 @@ Object.assign(H, {
       // a mágica conjurada (doEvento na pilha) que ganha só palavra-chave até o fim do turno: a permanente que ela vira a
       // mantém (M.mover passa o ts; Tyvar Kell, emblema: "it gains haste until end of turn"; Arena of Glory)
       const naPilha = f.em === 'doEvento' && f.dura === 'fimDoTurno' && (f.kw || []).length > 0 && f.p === undefined && f.r === undefined && !f.est && !f.gat && !f.sub && !f.cores && !f.habil;
-      const os = (naPilha && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia') ? objsDe(e, { ...f, de: 'pilha' }, ctx) : objsDe(e, f, ctx)).filter(o => o.zona === 'campo' || (naPilha && o.zona === 'pilha' && !o.hab)); if (!os.length) return;
+      const os = (naPilha && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia') ? objsDe(e, { ...f, de: 'pilha' }, ctx) : objsDe(e, f, ctx)).filter(o => o.zona === 'campo' || (naPilha && o.zona === 'pilha' && !o.hab));
+      if (!os.length && !(f.est || []).some((s: Estatica) => s.voceEscolhe)) return;   // Hordechief: escolhe até sem criatura afetada (rulings)
       if (f.sub !== undefined || f.cores !== undefined || gatSempre(f)) {
         for (const o of os) {
           if (f.sub || f.cores) (o.anim || (o.anim = [])).push({ ts: o.ts, sub: f.sub, ...(f.trocaCor ? { cores: f.cores } : { maisCores: f.cores }), fim: f.dura === 'fimDoTurno' ? 'turno' : null });
@@ -70,21 +71,7 @@ Object.assign(H, {
       (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p, r, kw: (f.kw || []).map((k: PalavraChave) => k.de === 'escolhido' && ctx.escolha && ctx.escolha.cor ? { ...k, de: ctx.escolha.cor } : k.de === 'coresDoAnterior' ? { ...k, de: coresDoAnterior(e, ctx) } : k).filter((k: PalavraChave) => k.de !== ''), ...(est.length ? { est } : {}), ...(f.dura !== 'fimDoTurno' ? { sempre: true } : {}), ...(f.dura === 'proximoTurnoSeu' ? { ate: ctx.voce } : {}), ts: ++e.ts });   // sempre/enquantoNoCampo: preso ao objeto (ts); até o seu próximo turno: sai no desvirar (masmorras.ts)
     },
   },
-  // CR 613.1b: ganhar o controle (camada 2, M.recalcCtrl). Sem dura = sempre (611.2a); enquantoNoCampo: sem a fonte, nada (611.2b).
-  ganharControle: {
-    campos: ['dura'],
-    qtd: q => q === undefined,
-    ok: f => (f.quem === 'oponente' ? !f.dura : /^(voce|dono)?$/.test(f.quem || '')) && [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo'].includes(f.dura)
-      && !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || (!!f.em.todos && M.filtroOk(f.em.todos))),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {   // quem 'oponente': "an opponent gains control of this" (Wishclaw Talisman)
-      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
-      const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
-      const j = !os.length || (f.dura === 'enquantoNoCampo' && !fonte) ? undefined : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask) : ctx.voce;
-      if (j === undefined) return;
-      for (const o of os) { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j: f.quem === 'dono' ? o.dono : j, fim: f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : 'nunca' }); }
-      M.recalcCtrl(e);
-    },
-  },
+  // ganharControle: fx/controle.ts
   // "change the text of that creature by replacing all instances of one creature type with Vampire" (New Blood; CR 612.1, 612.2):
   // camada 3 (613.1c), preso ao objeto (o.texto, mesmo ts) e sem duração. Quem resolve escolhe o tipo trocado (as opções são
   // os tipos de criatura que aparecem no texto/linha de tipo dele); o M.dadoDe troca a palavra em tudo (sub, filtros, fichas)

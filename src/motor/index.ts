@@ -2,17 +2,21 @@
 import './estado';
 import './contagem';
 import './mana';
+import './mana-plano';
+import './mana-sac';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';
 import './pilha/unir';   // emendar (702.47)
 import './efeitos';
+import './talvez';
 import './substdano';
 import './substeventos';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
 import './fx/permanentes';
+import './fx/controle';   // op ganharControle (troca, ao acaso, jogador alvo)
 import './fx/temporario';
 import './fx/animar';
 import './fx/copia';
@@ -21,6 +25,7 @@ import './fx/marcadores';
 import './fx/jogo';
 import './fx/topo';
 import './turno';
+import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)
 import './gatilhos';
@@ -31,6 +36,7 @@ import './ia/agente';   // T21
 import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
 import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
+import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
 import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida

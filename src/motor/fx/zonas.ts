@@ -185,7 +185,7 @@ Object.assign(H, {
       // "can't attack you … for as long as it has a vow counter": preso ao objeto (o mover zera o.voto), lido em combate.ts
       if (f.exceto && f.exceto.marcaFicam) for (const id of ficam) { const o = e.objs[id]; M.porMarcadores(e, o, f.exceto.marcaFicam, 1); if (f.exceto.votoContra) o.voto = { marc: f.exceto.marcaFicam, js: [...((o.voto && o.voto.js) || []), ctx.voce] }; }
       ctx.resultado = esc.length;                                   // "reveal … until X Zombies" (Empty the Laboratory)
-      if (f.talvez && !esc.length) ctx.pagou = false;               // "pode sacrificar" sem nada para sacrificar: não fez (Braids: perde 2)
+      if (f.talvez ? !esc.length : ctx.pagou === undefined) ctx.pagou = esc.length > 0;   // "if you do" (Victimize); talvez sem nada: não (Braids)
       if (esc.length && !ctx.sacFx) ctx.sacFx = { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª sacrificada do efeito (filtro tipoCartaEmComum, Braids)
       if (esc.length) ctx.sac = esc.map(id => M.lkiDe(e, e.objs[id])); for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });   // LKI
     },
@@ -226,13 +226,13 @@ Object.assign(H, {
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', '_entraMarc'],   // _entraMarc: só das masmorras (Throne of the Dead Three), fora do esquema
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
       if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false;
       if (f.umDeCada !== undefined && !(f.umDeCada === true && f.f && (f.f.sub || f.f.tipo || []).length > 1 && f.pega && ateOk(f.pega))) return false;
-      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => k !== 'f' && k !== 'qtd') : !qtdOk(f.olha) || f.olha === undefined) return false;
+      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : !qtdOk(f.olha) || f.olha === undefined) return false;
       if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && Number.isInteger(f.pega.ate)))) return false;
       if (f.destinos ? !f.destinos.every((d: { para: string }) => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
       if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
@@ -246,9 +246,9 @@ Object.assign(H, {
         const bateEm = (filt: Filtro) => new Set(M.objetosQue(e, { ...filt, zona: 'grimorio', dono: 'voce' }, c2).map(o => o.id));
         let vistos;                                                 // do topo para baixo
         if (f.ateAchar) {                                           // revela até achar qtd que batem (o grimório pode acabar antes)
-          const q = qtdDe(e, f.ateAchar.qtd, ctx), b = bateEm(f.ateAchar.f);
+          const q = qtdDe(e, f.ateAchar.qtd, ctx), b = bateEm(f.ateAchar.f), vm = f.ateAchar.somaVm;   // somaVm: até a SOMA dos vm chegar a qtd
           vistos = []; let ach = 0;
-          for (let i = g.length - 1; i >= 0 && ach < q; i--) { vistos.push(g[i]); if (b.has(g[i])) ach++; }
+          for (let i = g.length - 1; i >= 0 && ach < q; i--) { vistos.push(g[i]); if (b.has(g[i])) ach += vm ? M.dadoDe(e, e.objs[g[i]]).vm || 0 : 1; }
         } else vistos = g.slice(-qtdDe(e, f.olha, ctx)).reverse();
         if (!vistos.length) continue;
         if (f.revelar) M.log(e, e.jogs[j].nome, 'revela', vistos.map(id => e.objs[id].n).join(', '));
@@ -271,7 +271,7 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f._entraMarc ? { marc: f._entraMarc } : {}) } : null);   // _entraMarc: "onto the battlefield with N counters" (614.1c)
+      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });

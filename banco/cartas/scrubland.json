@@ -1,0 +1,1 @@
+{"v":2,"n":"Scrubland","id":"c8d95ca8-7d12-4072-aeaf-e20f248c7e39","oracleHash":"f5e09383","vm":0,"ci":"WB","cores":"","tipos":["Land"],"sub":["Plains","Swamp"],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W","B"],"qtd":1}]}],"rev":{"por":"fila-auto","em":"2026-12-10","teste":"fila-auto.json"}}

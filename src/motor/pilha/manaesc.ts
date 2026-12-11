@@ -14,8 +14,11 @@ M.manaEscSuportada = (a: Ativada) => {
   return r;
 };
 // restrita (so): vai para J.restrita (106.6)
+// depois da mana, só "sacrifique-a" (Peat Bog: "If there are no depletion counters on this land, sacrifice it"; 605.3b: na mesma habilidade)
+export const ehExtraEsc = (f: Efeito) => f.op === 'sacrificar' && f.em === 'este';
 const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && !M.custoManaOk(a.custo) && M.custoSuportado(a.custo) && !a.custo.descartar
-  && !a.custo.devolver && (a.fx || []).every((f: Efeito) => f.op === 'mana' && (!f.so || M.filtroSo({}, f.so))));
+  && !a.custo.devolver && !a.custo.descartarMao && (a.fx || []).some((f: Efeito) => f.op === 'mana')
+  && (a.fx || []).every((f: Efeito) => f.op === 'mana' ? !f.so || M.filtroSo({}, f.so) : ehExtraEsc(f) && M.fxSuportado([f])));
 M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   const a = M.atvDe(e, o)[k];
   if (!M.manaEscSuportada(a) || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
@@ -24,8 +27,9 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   if (a.custo.mana && !M.pagarDaReserva(e.jogs[j].reserva, a.custo.mana)) return false;   // a mana do custo sai da reserva
   return custoFisicoOk(e, j, o, a.custo);
 };
+const soMana = (a: Ativada) => a.fx && a.fx.some(ehExtraEsc) ? { ...a, fx: a.fx.filter((f: Efeito) => f.op === 'mana') } : a;
 export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0): Mana[] =>   // tirados: Mana Battery
-  (M.pacotesDe(e, o, a, { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
+  (M.pacotesDe(e, o, soMana(a), { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
 export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;

@@ -3,7 +3,7 @@ import { M, type Atacante, type Ativada, type Ctx, type Dado, type Estado, type 
 type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda sem tipo próprio
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
-import { equiparDe } from './jogo';
+import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado';
 
 /** palavras-chave do objeto: as da carta (ou face/ficha) e as dadas pelas camadas (CR 613.1f) */
 // CR 122.1b: marcador de palavra-chave dá a palavra-chave (Luminous Broodmoth põe "flying"; sem isso a que voltou voltava de novo)
@@ -88,15 +88,15 @@ const cicloTipoDe = (kw: PalavraChave) => {
 const TRIP = new WeakMap<object, any>();
 const tripularDe = (kw: PalavraChave) => {
   let a = TRIP.get(kw);
-  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
+  if (!a) TRIP.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n, tripular: true } }, _tripular: true, fx: [{ op: 'animar', em: 'este', tipos: ['Artifact', 'Creature'], dura: 'fimDoTurno' }, { op: 'tripulada' }] }));   // 702.122c: fica tripulado ao resolver
   return a;
 };
 // selar N (CR 702.171a): "vire outras criaturas desviradas suas com poder total N ou mais: esta Montaria fica selada até o
 // fim do turno. Só como feitiço." (o.selada {ts, t}: mudou de zona ou passou o turno, não está mais)
 const SELA = new WeakMap<object, any>();
-const selarDe = (kw: PalavraChave) => {
-  let a = SELA.get(kw);
-  if (!a) SELA.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n } }, vel: 'feitico', _selar: true, fx: [{ op: 'selar' }] }));
+const selarDe = (kw: PalavraChave) => { let a = SELA.get(kw);
+  if (!a) SELA.set(kw, (a = { custo: { virarOutros: { f: { tipo: ['Creature'] }, poder: kw.n, selar: true } }, vel: 'feitico',
+    _selar: true, fx: [{ op: 'selar' }] }));
   return a;
 };
 // estação (CR 702.184a): "vire outra criatura desvirada sua: ponha neste marcadores de carga iguais ao poder da virada.
@@ -198,7 +198,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
-  return h.length ? b.concat(h) : b;
+  return comEquipDado(e, o, h.length ? b.concat(h) : b);   // + equipar dado por camada (Puresteel Paladin)
 };
 /** alguém no campo (ou emblema/efeito temporário: Liliana −6) dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */
 M.temHabil = (e: Estado) => fontesCont(e).hab || !!e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && !!s.habil));

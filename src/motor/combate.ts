@@ -219,7 +219,7 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, { voce: at.ctrl, este: at.id })))) return false;
   }
   for (const [F, s] of M.estDaEquipada(e, at, 'naoPodeSerBloqueada')) {                   // Equipamento/Aura (Brotherhood Regalia)
-    const c = { voce: F.ctrl, este: F.id };
+    const c = { voce: F.ctrl, este: F.id, ev: { def: b.ctrl } };   // ev.def: "defending player controls…" (Trailblazer's Boots)
     let vale = !s.se; if (s.se) try { vale = M.condicao(e, s.se, c); } catch (_) { vale = false; }
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, c)))) return false;
   }
@@ -281,10 +281,10 @@ M.PROC.bloquear = (e, P, ask) => {
   const meus = C.atk.map((r, i) => i).filter(i => C.atk[i].def === d && emCombate(e, C.atk[i]));
   const cands = M.lote(() => e.campo.filter(id => podeBloquear(e, e.objs[id], d)));
   const bl = P.bl = P.bl || {};                                                           // bloqueador → índice do atacante
-  // "and you choose how those creatures block" (Brutal Hordechief): quem controla o efeito declara os bloqueios no lugar do
-  // defensor. Simplificação: vale para a declaração inteira desse defensor se alguma candidata está afetada
+  // "and you choose how those creatures block" (Brutal Hordechief): quem controla o efeito declara os bloqueios de toda criatura
+  // dos oponentes, mesmo as que entraram depois (rulings); com dois, vale o último a resolver (e.temp na ordem)
   let quem = d;
-  for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu && cands.some(id => M.tempTem(t, e.objs[id]))) quem = s.escolhe;
+  for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu) quem = s.escolhe;
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
   for (;;) {
@@ -369,7 +369,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
     if (!emCombate(e, r, a)) continue;
     const at = e.objs[r.id];
     if (!causaAgora(e, at, C) || (C.semDano && C.semDano[r.id] === r.ts)) continue;   // "assigns no combat damage this combat" (Master of Cruelties)
-    let q = M.poder(e, at); if (q <= 0) continue;
+    let q = M.poderDeDano(e, at); if (q <= 0) continue;
     const alvoDef = r.alvo.jog !== undefined ? (e.jogs[r.alvo.jog].saiu ? null : { jog: r.alvo.jog })
       : (e.objs[r.alvo.o] && e.objs[r.alvo.o].zona === 'campo' ? { o: r.alvo.o } : null);
     if (!r.bloqueado) { if (alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 510.1a
@@ -398,7 +398,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
       if (!emCombate(e, b)) continue;
       const bo = e.objs[b.id];
       if (!causaAgora(e, bo, C)) continue;
-      const q = M.poder(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
+      const q = M.poderDeDano(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
     }
   }
   });
@@ -424,10 +424,10 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
     } else {
       const o = e.objs[g.alvo.o];
       if (protegeDe(e, o, fd)) continue;                                                   // 702.16e
-      M.danoEm(e, o, g.q, { ...fd, kw: M.kwDe(e, g.fonte), o: g.fonte });   // toque mortífero dado por camada conta
+      g.exc = M.danoEm(e, o, g.q, { ...fd, kw: M.kwDe(e, g.fonte), o: g.fonte });   // toque mortífero dado por camada conta; o evento logo abaixo (510.3a)
     }
     if (g.alvo.jog !== undefined && g.q > 0) { const J = e.jogs[g.alvo.jog]; (J.feridoPorNome || (J.feridoPorNome = {}))[g.fonte.n] = true; }   // "dealt combat damage this game by a creature named X" (Gollum)
-    M.evento(e, { ev: 'dano', fonte: g.fonte.id, combate: true, q: g.q, ...(g.alvo.jog !== undefined ? { jog: g.alvo.jog } : { o: g.alvo.o }) });   // 510.3a
+    M.evento(e, { ev: 'dano', fonte: g.fonte.id, combate: true, q: g.q, ...(g.alvo.jog !== undefined ? { jog: g.alvo.jog } : { o: g.alvo.o, exc: !!g.exc }) });
     if (kw(e, g.fonte, 'vinculoVida')) vida[g.fonte.ctrl] = (vida[g.fonte.ctrl] || 0) + g.q;   // 702.15b
   }
   for (const j in vida) M.ganharVida(e, +j, vida[j]);

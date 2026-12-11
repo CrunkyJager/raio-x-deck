@@ -10,7 +10,7 @@ import { GAT_DOBRA, GAT_REBOTE, custoModos, dividir, escolherAlvos, escolherModo
 import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj } from './pilha/opcoes';
 import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
 import { fugaDe, porFlash, porFuga, terrasNaMao } from './pilha/permissoes';
-import { pacotesEsc, restritaEsc } from './pilha/prioridade';
+import { ehExtraEsc, pacotesEsc, restritaEsc } from './pilha/prioridade';
 import './pilha/espera';
 
 const PRINCIPAL = new Set(['principal1', 'principal2']), PAUSA = { pausa: true };
@@ -224,6 +224,7 @@ const PROC = {
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);
+    for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica
     M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
     M.agiu(e, j);
   },
@@ -247,7 +248,7 @@ const PROC = {
       // CR 608.2h: o que se sabe dos alvos agora (o efeito pode tirá-los do campo no meio)
       pil.lki = pil.lki || {}; pil.lki.alvos = pil.mem?.lkiAlvos;   // o atrasado herda o LKI de quem o criou (Mana Drain)
       pil.lki.alvos ||= (pil.alvos || []).map((l: Esc[]) => (l || []).map((esc: Esc) => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));
-      if (tem && !legais) { e.proc = null; M.log(e, o.n, 'não resolve: alvos ilegais'); tirarDaPilha(e, o); return; }
+      if (tem && !legais && !o.hab?.resolveSemAlvo) { e.proc = null; M.log(e, o.n, 'não resolve: alvos ilegais'); tirarDaPilha(e, o); return; }
       P.i = 0;
       if (pil.opc && pil.opc.presente && !e.jogs[pil.opc.jog].saiu) { M.darPresente(e, pil.opc.jog, d); M.log(e, e.jogs[pil.opc.jog].nome, 'recebe o presente'); }   // 702.174b: antes dos efeitos
     }
@@ -313,6 +314,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     (e.atras || (e.atras = [])).push({ g: GAT_REBOTE, ctrl, fonte: o.id, n: o.n, t: e.turno.n, lki: null, mem: { movidos: [{ id: o.id, ts: e.objs[o.id].ts }] } });
     return;
   }
+  if (M.exilaParadigma(e, o, ctrl, !!resolveu)) return;   // 702.192a (fx/paradigma.ts)
   if (cifra) { cifrar(e, o, cifra); return; } if (M.voltaRecompra(e, o, resolveu && recompra)) return;   // 702.99a; recompra 702.27a (fx/extra.ts)
   if (resolveu && o.face === 0 && M.formaDe(e, o) === 'aventura') {               // 716.3d: a Aventura vai para o exílio
     M.mover(e, o.id, 'exilio'); o.aventura = ctrl;                                // e quem conjurou pode conjurar a criatura de lá

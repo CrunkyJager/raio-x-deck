@@ -23,7 +23,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
     if (!F || !l.length || !l.every(a => a.o === F.id && a.ts === F.ts)) return false; }
   if (f.soMiraUma) { const l = alvosDa(o), A = l.length && e.objs[l[0].o!];   // "a spell that targets only a single creature you control" (Frontline Heroism)
     if (!A || !l.every(a => a.o === A.id && a.ts === A.ts) || !M.bate(e, A, { zona: 'campo', ...f.soMiraUma }, ctx)) return false; }
-  if (f.outro === 'doEvento' ? !!ctx.ev && o.id === ctx.ev.id : f.outro && o.id === ctx.este) return false;   // 'doEvento': "each OTHER attacking creature" (Shared Animosity)
+  if (f.outro === 'doEvento' ? !!ctx.ev && o.id === ctx.ev.id : f.outro === 'sacrificada' ? (ctx.sac || []).some((l: any) => l.id === o.id) : f.outro && o.id === ctx.este) return false;   // doEvento: Shared Animosity; sacrificada: Rise of the Witch-king
   if (f.naoAlvo !== undefined && ((ctx.alvos || [])[f.naoAlvo] || []).some((x: AlvoEscolhido) => x && x.o === o.id)) return false;   // "each other creature" = menos o alvo N (Chandra's Ignition)
   if (f.nomeDoAlvo !== undefined) { const a = ((ctx.alvos || [])[f.nomeDoAlvo] || [])[0], A = a && a.o !== undefined && e.objs[a.o];   // Maelstrom Pulse
     if (!A || M.viradaBaixo(A) || M.viradaBaixo(o) || M.dadoDe(e, o).n !== M.dadoDe(e, A).n) return false; }   // virada para baixo não tem nome (708.2a)

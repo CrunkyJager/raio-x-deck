@@ -59,6 +59,12 @@ export interface Marcas {
   roda: boolean;
   /** faz oponente (ou todos) descartar (Mind Rot, Wheel of Fortune, Liliana of the Veil): munição para "sempre que um oponente descarta" (Waste Not, Megrim) */
   opDescarta: boolean;
+  /** cemitério (Teval, Muldrotha): tira carta sua do cemitério (reanima, recursão, flashback, delve, fuga, joga do cemitério) */
+  tiraCemit: boolean;
+  /** paga quando carta sai do seu cemitério ou entra/é conjurada de lá (Kishla Skimmer, River Kelpie) */
+  pagaCemit: boolean;
+  /** enche o próprio cemitério: moe a si mesmo, cava jogando o resto no cemitério, busca para o cemitério (Entomb) */
+  encheCemit: boolean;
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
@@ -78,19 +84,29 @@ function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {
   return '';
 }
 function marcasDe(c: CartaB): Marcas {
-  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, opDescarta: false };
+  const res: Marcas = { goad: false, controle: '', aleatorio: false, simetrico: [], trava: { modos: [], quem: '', tipos: [] }, daOponente: false, puneCompra: false, opCompra: false, roda: false, opDescarta: false, tiraCemit: false, pagaCemit: false, encheCemit: false };
   let tiraMao = false;
   const simet = new Set<string>(), modos = new Set<string>(), tipos = new Set<string>();
   let toma: '' | 'temporario' | 'permanente' = '', doa = false;
   // atual = quem é 'cadaAtual'/'doEvento' aqui dentro: repetirCada cadaJogador/cadaOponente (Molten Psyche) ou gatilho na vez do oponente (Fevered Visions)
-  const anda = (o: any, todos: boolean, atual = ''): void => {
+  // cemitério: alvos do objeto que estão no seu cemitério (Reanimate, Victimize); vale para os fx do mesmo objeto
+  const doCemit = (f: any) => f && typeof f === 'object' && f.zona === 'cemiterio' && f.dono !== 'oponente' && f.ctrl !== 'oponente';
+  const miraJogador = JSON.stringify(c).includes('"f":"jogador"');   // Hedron Crab: o alvo pode ser você
+  const KW_CEMIT = new Set(['flashback', 'delve', 'fuga', 'eternizar', 'dragar']);
+  if ((c.kw || []).some(k => KW_CEMIT.has(k.k))) res.tiraCemit = true;
+  const anda = (o: any, todos: boolean, atual = '', alvosCemit: Set<number> = new Set()): void => {
     if (Array.isArray(o)) {
       // você faz X e depois cada oponente faz X = todos fazem X (Kynaios and Tiro: cada um pode pôr um terreno)
       const meus = new Set(o.filter(x => x && x.op && SIMETRICOS.has(x.op) && x.quem === 'voce').map(x => x.op));
       for (const x of o) if (x && x.op === 'repetirCada' && x.cada === 'cadaOponente') for (const y of x.fx || []) if (y && y.quem === 'cadaAtual' && !y.se && meus.has(y.op)) simet.add(y.op);
-      for (const x of o) anda(x, todos, atual); return;
+      for (const x of o) anda(x, todos, atual, alvosCemit); return;
     }
     if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o.alvos)) alvosCemit = new Set(o.alvos.map((a: any, i: number) => doCemit(a && a.f) ? i : -1).filter((i: number) => i >= 0));
+    if (o.op === 'mover' && o.para !== 'cemiterio' && (o.de === 'cemiterio' && !(o.f && (o.f.dono === 'oponente' || o.f.ctrl === 'oponente')) || doCemit(o.f) || (o.em && (alvosCemit.has(o.em.alvo) || doCemit(o.em.todos))))) res.tiraCemit = true;
+    if (o.modo === 'podeJogar' && o.de === 'cemiterio') res.tiraCemit = true;
+    if ((o.ev === 'saiCemiterio' && !(o.quem && o.quem.dono === 'oponente')) || ((o.ev === 'entra' || o.ev === 'conjura') && o.de === 'cemiterio')) res.pagaCemit = true;
+    if ((o.op === 'moer' && (o.quem == null || o.quem === 'voce' || (o.quem === 'alvoJogador' && miraJogador))) || (o.op === 'cavar' && o.resto === 'cemiterio') || (o.op === 'buscar' && o.para === 'cemiterio') || (o.op === 'descartar' && (o.quem == null || o.quem === 'voce'))) res.encheCemit = true;
     if (o.op === 'repetirCada' && (o.cada === 'cadaJogador' || o.cada === 'cadaOponente')) atual = o.cada;
     else if (o.ev && (o.deQuem === 'oponente' || o.deQuem === 'cadaOponente' || o.jog === 'oponente' || o.jog === 'cadaOponente')) atual = 'cadaOponente';
     else if (o.ev && (o.deQuem === 'cadaJogador' || o.jog === 'cadaJogador')) atual = 'cadaJogador';
@@ -98,7 +114,7 @@ function marcasDe(c: CartaB): Marcas {
     const quemAtual = o.quem === 'cadaAtual' || o.quem === 'doEvento' ? atual : '';
     if (o.op === 'incitar') res.goad = true;
     if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) res.goad = true;   // Ghoulish Impetus incita a encantada
-    if (o.op === 'ganharControle') { if (o.quem && o.quem !== 'voce') doa = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
+    if (o.op === 'ganharControle') { if (o.trocaCom) { doa = true; toma = 'permanente'; } else if (o.quem && o.quem !== 'voce') doa = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
     if (o.dado !== undefined || (o.aleatorio && o.op && o.op !== 'cavar')) res.aleatorio = true;   // cavar ao acaso = só a ordem no fundo
     // pune a mão: compra/descarte do oponente (Smothering Tithe, Megrim) ou de qualquer jogador com dano/perda de vida (Phyrexian Tyranny)
     if ((o.ev === 'compra' || o.ev === 'descarta') && (o.jog === 'oponente' || o.jog === 'cadaOponente' || (o.jog === 'cadaJogador' && JSON.stringify(o.fx || []).match(/"op":"(dano|perderVida)","quem":"doEvento"/)))) res.puneCompra = true;
@@ -115,7 +131,7 @@ function marcasDe(c: CartaB): Marcas {
         for (const filtro of [o.afeta, o.causa, o.f]) if (filtro && typeof filtro === 'object') for (const tipo of filtro.tipo || []) tipos.add(tipo);   // em que tipo pega (Null Rod: Artifact)
       }
     }
-    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos, atual);
+    for (const [k, v] of Object.entries(o)) if (k !== 'rev' && k !== 'falta') anda(v, deTodos, atual, alvosCemit);
   };
   anda(c, false);
   res.roda = res.opCompra && tiraMao;
@@ -321,6 +337,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         for (const g of e.gat || []) gat(P, g as any, { ...x, rep: true }, c);
         break;
       }
+      case 'trocarAlvos': poe(P, 'protect', x); break;   // T70: muda o alvo da remoção que vinha no seu comandante (Deflecting Swat, Bolt Bend)
       case 'fasear': case 'regenerar': { if (deMim(fl) || fl === 'este' || fl === 'equipada' || x.alvos.length && fl && typeof fl === 'object' && !fl.ctrl) { poe(P, 'protect', x); if (e.em && typeof e.em === 'object' && 'todos' in e.em) P.protect.todas = true; } break; }
       case 'anular': {
         const f0 = fl; poe(P, 'counter', x);
@@ -444,6 +461,11 @@ export function pagaEntrada(nome: string): boolean {
   return (c.gat || []).some((g: any) => g.ev === 'entra' && g.quem && typeof g.quem === 'object' && !g.quem.este && g.quem.ctrl === 'voce'
     && (!g.quem.tipo || g.quem.tipo.includes('Creature')));
 }
+/** T67: metamorfo (changeling) pelo banco: tem todos os tipos de criatura (Taurean Mauler, Mirror Entity) */
+export function ehMetamorfo(nome: string): boolean {
+  const B = bancoProprio(), c = (B[nome] || B[nome.split(' // ')[0]]) as (CartaB & { kw?: RxKw[] }) | undefined;
+  return !!c && (c.kw || []).some(k => k.k === 'metamorfo');
+}
 export function marcasBanco(nome: string): Marcas | null { const perfil = perfilBanco(nome); return perfil && !perfil.falta ? perfil.marcas : null; }
 const NOME_SIMETRICO: Record<string, string> = { comprar: 'carta', mana: 'mana', ficha: 'ficha', ganharVida: 'vida', buscar: 'terreno', jogar: 'jogada', mover: 'terreno', descartar: 'descarte', sacrificar: 'sacrifício', destruir: 'destruição', exilar: 'exílio', perderVida: 'perda de vida', dano: 'dano', moer: 'moer', marcador: 'marcador' };
 const NOME_CONTROLE = { temporario: 'toma até o fim do turno', permanente: 'toma o controle', doa: 'dá o controle', troca: 'troca o controle' };
@@ -483,4 +505,19 @@ export function cmdAnima(cmd: string, carta: string): boolean {
   if (!k || !c || c.tipos.includes('Creature')) return false;
   return ((k as any).est || []).some((e: any) => { const f = e.afeta;
     return f && typeof f === 'object' && f.ctrl === 'voce' && !f.este && (e.tipo || []).includes('Creature') && !(f.tipo || []).includes('Creature') && bate(c, f); });
+}
+/** T69: o comandante é criatura com habilidade de virar (Rin and Seri: {R}{G}{W}, vire: dano por Dog) e a carta dá pressa a quem
+ *  ela equipa ou encanta (Lightning Greaves): ele usa a habilidade no turno em que entra, e de novo cada vez que volta. */
+export function cmdUsaPressa(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || !k.tipos.includes('Creature') || !((k as any).atv || []).some((a: any) => a.custo?.virar)) return false;
+  return ((c as any).est || []).some((e: any) => (e.afeta === 'equipada' || e.afeta === 'encantada') && (e.kw || []).some((w: any) => w.k === 'pressa'));
+}
+/** T68: o comandante tira a carta do seu cemitério e cria uma cópia dela que é criatura (Anikthea: encantamento sem Aura vira
+ *  ficha 3/3): a carta é peça do plano dele, mais fraca que no Bello porque antes precisa ir para o cemitério. */
+export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || c.tipos.includes('Creature')) return false;
+  return ((k as any).gat || []).some((g: any) => (g.fx || []).some((fx: any) => fx.op === 'ficha' && fx.token?.copiaDe && (fx.token.tipos || []).includes('Creature'))
+    && (g.alvos || []).some((al: any) => al.f && al.f.zona === 'cemiterio' && al.f.dono === 'voce' && bate(c, al.f)));
 }

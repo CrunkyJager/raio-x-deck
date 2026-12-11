@@ -34,6 +34,9 @@ export function criarNarrador(s: Sessao) {
   // Felipe 10/12: cor da ficha na masmorra pela ordem de entrada (1º azul, 2º vermelho…)
   const ordemM: number[] = [], corM = (j: number) => { if (!ordemM.includes(j)) ordemM.push(j); return ordemM.indexOf(j); };
   function foto(k: number) {
+    // setas da Mesa (Felipe 10/12 17h45): quem ataca quem e quem bloqueia quem, pelo id do objeto
+    const C = e.turno && e.turno.combate, alvoAtk = new Map<number, any>(), bloqueia = new Map<number, number>();
+    if (C && C.atk) for (const a of C.atk) { alvoAtk.set(a.id, a.alvo && a.alvo.jog !== undefined ? { j: a.alvo.jog } : a.alvo ? { o: a.alvo.o } : null); for (const b of a.bloq || []) bloqueia.set(b.id, a.id); }
     const ps = e.jogs.map((J: any, j: number) => {
       const meus = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === j);
       const terras = meus.filter((o: any) => M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Creature'));
@@ -43,7 +46,9 @@ export function criarNarrador(s: Sessao) {
         if (terras.includes(o) || anexoVis(o)) continue;
         const d = M.dadoDe(e, o), cri = M.temTipo(e, o, 'Creature');
         const x: any = { pi: perm.length, n: o.n, p: cri ? M.poder(e, o) : null, t: cri ? M.resistencia(e, o) : null, c: o.cmd ? 1 : 0, tok: o.ficha ? 1 : 0,
-          tap: o.virada ? 1 : 0, atk: M.atacando(e, o) ? 1 : 0, i: o.dono === j ? indice(o) : -1 };
+          tap: o.virada ? 1 : 0, atk: M.atacando(e, o) ? 1 : 0, i: o.dono === j ? indice(o) : -1, id: o.id };
+        if (x.atk && alvoAtk.get(o.id)) x.ao = alvoAtk.get(o.id);
+        if (bloqueia.has(o.id)) x.bq = bloqueia.get(o.id);
         if (cri && d.pt) {
           const b = M.camadas(e, o); x.bp = b.p; x.bt = b.r;
           if (o.marc['+1/+1']) x.ct = o.marc['+1/+1'];   // marcador fica à parte do bônus (Edigar 26/11: lorde +1/+1 ≠ marcador +1/+1)
@@ -51,7 +56,7 @@ export function criarNarrador(s: Sessao) {
           if (b.kw.length) x.kw = [...new Set(b.kw.map((y: any) => kwNome(y.k)))];
         }
         const an = M.anexosDe(e, o);
-        if (an.length) x.an = an.map((a: any) => ({ n: a.n, i: indice(a), de: a.ctrl !== j ? a.ctrl : undefined }));
+        if (an.length) x.an = an.map((a: any) => ({ n: a.n, i: indice(a), de: a.ctrl !== j ? a.ctrl : undefined, id: a.id }));
         if ((d.sub || []).includes('Equipment') && !M.anexadoA(e, o)) x.solto = 1;
         if (o.portas && !(o.portas.e && o.portas.d)) x.port = trancadas(o);
         if (o.face != null && d.n && d.n !== o.n) { x.n = d.n; x.vira = 1; }   // Felipe 10/12 (Ultra Magnus): virada/convertida mostra o nome (e a imagem) do outro lado
@@ -69,7 +74,7 @@ export function criarNarrador(s: Sessao) {
         vida: J.vida, vivo: !J.saiu, terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => indice(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
         cz: J.cmd.filter((id: number) => e.objs[id]).map((id: number) => ({ i: indice(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),   // id pode sumir (como no zona: acima)
-        perm, tl: terras.map((o: any) => ({ i: indice(o), tap: o.virada ? 1 : 0 })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.map((id: number) => indice(e.objs[id])),
+        perm, tl: terras.map((o: any) => ({ i: indice(o), tap: o.virada ? 1 : 0, id: o.id })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.map((id: number) => indice(e.objs[id])),
         // Felipe 10/12: o exílio abre numa lista; exilada virada para baixo (406.3) só aparece para quem pode olhar
         exL: J.zonas.exilio.map((id: number) => { const X = e.objs[id]; return X && X.faceBaixo && humanos.length && !humanos.some((h: number) => (X.olham || []).includes(h)) ? -2 : indice(X); }),
         ...(J.zonas.grimorio.length && (((s.daVez < 0 || humanos.includes(j)) && M.olhaTopo(e, j)) || M.topoRevelado(e, j)) ? { topo: indice(e.objs[J.zonas.grimorio[J.zonas.grimorio.length - 1]]) } : {}),   // podeOlhar (Courser): o dono vê o topo
@@ -103,6 +108,8 @@ export function criarNarrador(s: Sessao) {
   // exilada virada para baixo (406.3): o humano só vê se pode olhar (quem olhou ao exilar: Lobelia, esconderijo, prever); sem humano, a Mesa mostra tudo
   const veVirada = (x: any) => !humanos.length || humanos.some(h => (x.olham || []).includes(h));
   // fatos: {k: jogador a quem o fato pertence, tp, txt, c: índice da carta (imagem no centro), a: jogador alvo}
+  // quem foi sacrificado (701.21) desde a última foto: o registro diz "é sacrificado", não "morre" (reporte de 10/12)
+  const sacrificados = new Set<number>();
   function fatos(A: any, B: any) {
     const r: any[] = [];
     e.jogs.forEach((J: any, j: number) => {
@@ -127,7 +134,7 @@ export function criarNarrador(s: Sessao) {
       }
       if (de === 'campo') {
         const cri = A.campo.get(id) && A.campo.get(id).p != null;
-        const verbo = para === 'cemiterio' ? (cri ? 'morre' : 'vai ao cemitério') : para === 'exilio' ? 'é exilado' : para === 'mao' ? 'volta à mão' : para === 'grimorio' ? 'volta ao grimório' : para === 'comando' ? 'volta ao comando' : 'sai';
+        const verbo = para === 'cemiterio' ? (sacrificados.has(id) ? 'é sacrificado' : cri ? 'morre' : 'vai ao cemitério') : para === 'exilio' ? 'é exilado' : para === 'mao' ? 'volta à mão' : para === 'grimorio' ? 'volta ao grimório' : para === 'comando' ? 'volta ao comando' : 'sai';
         r.push({ k: x.ctrl, tp: para === 'cemiterio' && cri ? 'morte' : 'remo', txt: `${x.n} ${verbo}`, c: indice(x), a: x.ctrl });
         continue;
       }
@@ -163,6 +170,7 @@ export function criarNarrador(s: Sessao) {
         r.push({ k: b.ctrl, tp: 'camada', txt: `${b.n}: ${ps.join('; ')}`, c: indice(x) });
       }
     }
+    sacrificados.clear();
     return r;
   }
   let ult: any = null;
@@ -220,7 +228,10 @@ export function criarNarrador(s: Sessao) {
     aoLogar: p => lance(p),
     // turno novo: o cabeçalho "Turno X de Fulano" sai já na 1ª etapa, antes da compra. Sem isso, um turno sem
     // nenhuma pergunta (nada a fazer) sumia do registro e a compra dele aparecia no turno do jogador seguinte.
-    aoEvento: ev => { if (ev && ev.ev === 'fase' && e.turno.n !== s.ultTurno && !s.resolvendo) despeja(); },
+    aoEvento: ev => {
+      if (ev && ev.ev === 'zona' && ev.sac) sacrificados.add(ev.id);
+      if (ev && ev.ev === 'fase' && e.turno.n !== s.ultTurno && !s.resolvendo) despeja();
+    },
     aoExecutar: (f, ctx, ask, seguir) => {
       despeja();
       s.resolvendo++;

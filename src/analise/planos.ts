@@ -3,7 +3,7 @@
 // Parte 1: só os 4 planos que o planoDe já conhecia (goad, ataque, tribo, voltron), com o MESMO resultado de antes.
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
-import { rolesOf, isLand, subtypes, isTutor, listPt, fmt } from './cartas';
+import { rolesOf, isLand, subtypes, isTutor, listPt, fmt, tribosDe, ehDaTribo } from './cartas';
 import { perfilBanco, marcasBanco, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando } from './planos-banco';
 import { est } from './estado';
@@ -12,6 +12,8 @@ import RARIDADE from './raridade-planos.json';
 import { OVERRUN, HINO } from './efeitos';
 /** o nome da tribo no texto do comandante: inteiro, no singular ou no plural (Elf/Elves, Ally/Allies). Só as 3 primeiras
  *  letras pegavam outras palavras: "Art" de Artificer batia com "artifact" (Breya virava deck de tribo de Artificer) */
+/** T67: marcador +1/+1 em todas as suas criaturas (Cathars' Crusade a cada uma que entra, o −2 do Ajani, the Greathearted) */
+const marcadorEmTodas = (b: ComandanteBanco) => efeitos(b).some(e => e.op === 'marcador' && e.tipoMarc === '+1/+1' && !!e.em && typeof e.em === 'object' && !!e.em.todos && ehSeu(e.em.todos) && ehTipo(e.em.todos, 'Creature'));
 function triboRx(t: string) {
   const pl = /f$/.test(t) ? t.slice(0, -1) + 'ves' : /y$/.test(t) ? t.slice(0, -1) + 'ies' : t + 'e?s';
   return new RegExp(`\\b(${t}|${pl})\\b`, 'i');
@@ -163,8 +165,16 @@ export const PLANOS: Plano[] = [
       const bc = est.semBanco ? null : comandanteBanco(c.name);
       if (bc && compraQuando(bc, g => (g.ev === 'morre' || g.ev === 'entra') && !!g.quem && typeof g.quem === 'object' && !g.quem.este && !(g.quem.sub || []).includes('escolhido') && (g.quem.equipada === true || (ehTipo(g.quem, 'Creature') && ehSeu(g.quem)))))
         soma(1.5, 'compra com as fichas que morrem ou entram: a mesa larga vira carta');
-      if (OVERRUN.test(o)) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
-      else if (HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
+      // T67: hino e dano por criatura que entra lidos do banco (Beastmaster Ascension: +5/+5 com "Whenever" no texto, que a regex
+      // pulava; Impact Tremors); regex só para carta fora do banco
+      const hino = bc ? Math.max(0, ...estaticas(bc).filter(e => e.modo === 'continuo' && e.afeta && typeof e.afeta === 'object' && ehSeu(e.afeta) && ehTipo(e.afeta, 'Creature') && typeof e.p === 'number').map(e => e.p as number)) : 0;
+      if (OVERRUN.test(o) || hino >= 3) soma(2.5, 'finalizador em massa: a mesa larga vira dano letal de uma vez');
+      else if (bc ? hino > 0 || marcadorEmTodas(bc) : HINO.test(o) && !/Whenever/i.test(o)) soma(1.5, 'hino: cada ficha e criatura bate mais forte');
+      if (bc && gatilhos(bc).some(g => g.ev === 'entra' && !!g.quem && typeof g.quem === 'object' && !g.quem.este && ehSeu(g.quem) && ehTipo(g.quem, 'Creature') && fxDe(g).some(feriOponentes)))
+        soma(1.5, 'cada criatura que entra fere os oponentes: a mesa larga vira dano');
+      // T69: os oponentes só bloqueiam com uma criatura (Mirri no Rin and Seri): a mesa larga passa quase toda
+      if (bc && gatilhos(bc).some(g => fxDe(g).some((x: any) => x.op === 'limitarBloqueio' && (x.quem === 'cadaOponente' || x.quem === 'oponentes'))))
+        soma(1.5, 'os oponentes bloqueiam com uma criatura só: a mesa larga passa');
     },
   },
   {
@@ -394,8 +404,16 @@ export const PLANOS: Plano[] = [
     pelasCartas: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
     quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
     frase: nome => `${nome} vence ganhando cartas e valor a cada encantamento ou artefato`,
-    pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; encantamento/artefato de até 2 manas 0,5
-      if (MOTOR_TIPO_RX.test(o)) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
+    pesa: ({ c, o, t, soma }) => {   // motor por tipo 2; paga por artefato/encantamento seu 1,5; encantamento/artefato de até 2 manas 0,5
+      const b = est.semBanco ? null : comandanteBanco(c.name);
+      // pelo banco (Urza: Tempered Steel, Cranial Plating, March of Progress, Losheel e Bronze Guardian pesavam 0 pela regex do motor)
+      const motor = b ? gatilhos(b).some(g => (g.ev === 'conjura' || g.ev === 'entra') && g.jog !== 'oponente' && !soEste(g) && soDoTipo(g.quem) && !ehDoOponente(g.quem))
+        || estaticas(b).some(e => e.afeta && soDoTipo(e.afeta) && ehSeu(e.afeta) && (e.kw || []).some((k: { k: string }) => k.k === 'cascata'))   // T68: dá cascata a cada encantamento/artefato (Wildsear no Bello)
+        : MOTOR_TIPO_RX.test(o);
+      if (motor) soma(2, 'motor por tipo: compra ou gera a cada encantamento/artefato');
+      else if (b && (filtrosForaDoCemit(b).some(f => soDoTipo(f) && ehSeu(f) && naMesa(f)) || custoSacrifica(b).some(f => soDoTipo(f)))) soma(1.5, 'paga por artefato ou encantamento seu: peça do plano');
+      else if (b && efeitos(b).some(e => (e.op === 'destruir' || e.op === 'exilar') && e.em && typeof e.em === 'object' && ((e.em.todos || {}).nao || []).some((x: string) => x === 'Artifact' || x === 'Enchantment')))
+        soma(1, 'limpa a mesa e poupa artefato/encantamento: as peças do plano ficam');   // Anikthea: Extinguish All Hope
       else if (/Enchantment|Artifact/.test(t) && !isLand(c) && c.v <= 2) soma(0.5, `${/Enchantment/.test(t) ? 'encantamento' : 'artefato'} de ${c.v}: dispara o motor barato`);
     },
   },
@@ -503,7 +521,14 @@ export const PLANOS: Plano[] = [
     },
     quer: () => ['moer a si mesmo', 'cartas que jogam do cemitério', 'recursão'],
     frase: nome => `${nome} vence jogando a partir do próprio cemitério`,
-    pesa: ({ c, o, ativos, soma }) => {   // moer a si mesmo 1,5 (se o Reanimador já não contou), jogar do cemitério 1,5
+    pesa: ({ c, o, ativos, soma }) => {   // paga quando sai do cemitério 2; moer a si mesmo 1,5 (se o Reanimador já não contou), tirar/jogar do cemitério 1,5
+      const marcas = marcasDe(c);
+      if (marcas) {   // dado do banco primeiro (Teval: Reanimate, Victimize, Meren e Kishla Skimmer pesavam 0 pela regex); a regex só para carta sem dado
+        if (marcas.pagaCemit) soma(2, 'ganha quando carta sai do cemitério: motor do plano');
+        else if (marcas.tiraCemit) soma(1.5, 'tira carta do cemitério: valor de novo');
+        else if (marcas.encheCemit && !ativos.has('reanimar')) soma(1.5, 'enche o cemitério: combustível do plano');
+        return;
+      }
       if (!ativos.has('reanimar') && ENCHE_RX.test(o)) soma(1.5, 'enche o cemitério: combustível do plano');
       else if (CEMIT_RX.test(c.o || '')) soma(1.5, 'joga do cemitério: valor de novo');
     },
@@ -654,7 +679,11 @@ export const PLANOS: Plano[] = [
     pelasCartas: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
     frase: nome => `${nome} vence ajudando a mesa toda e aproveitando melhor que todos`,
-    pesa: ({ o, soma }) => { if (HUG_RX.test(o)) soma(1.5, 'ajuda a mesa toda: é o plano'); },
+    pesa: ({ c, o, soma }) => {
+      if (HUG_RX.test(o)) soma(1.5, 'ajuda a mesa toda: é o plano');
+      // T69: quem dá cartas à mesa precisa que ela não venha bater em você (Propaganda na Ms. Bumbleflower)
+      else { const marcas = marcasDe(c); if (marcas && marcas.trava.quem === 'oponentes' && marcas.trava.modos.some(m => m === 'ataqueCusta' || m === 'naoPodeAtacar')) soma(1.5, 'a mesa que você ajuda não vem bater em você'); }
+    },
   },
   {
     // T27 parte 2 (planos.md #32): mesa imprevisível (aleatório, trocar controle, dado/moeda) em que só você está preparado.
@@ -725,8 +754,8 @@ export const PLANOS: Plano[] = [
     peloComandante: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     pelasCartas: ({ A, o }) => (A.tribe && triboRx(A.tribe[0]).test(o) ? A.tribe[0] : null),
     quer: (_nome, tribo) => [`criaturas ${tribo} (o comandante conta com elas)`],
-    pesa: ({ c, P, soma }) => {
-      if (subtypes(c).includes(P.tribo)) soma(1, `é ${P.tribo}: conta para ${P.nome}`);
+    pesa: ({ A, c, P, soma }) => {
+      if (ehDaTribo(c, tribosDe(A))) soma(1, `é ${subtypes(c).find(s => tribosDe(A).includes(s)) || P.tribo}: conta para ${P.nome}`);   // T67: tribo dupla e metamorfo
       else if (!est.semBanco && perfilBanco(c.name)?.triboQualquer) soma(1, `cresce com qualquer tribo: paga pelos ${P.tribo} de ${P.nome}`);   // T60
       // T30 parte 2 (caso do WARLOCK, Hakbal): compra quando o tipo (escolhido ou o da tribo) entra ou ataca
       const bc = est.semBanco ? null : comandanteBanco(c.name);
@@ -787,6 +816,11 @@ const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifel
 const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
 const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
 const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
+/** filtro só de artefato/encantamento (Tempered Steel: artefato-criatura; Sphere of Safety: encantamento), não 'permanente qualquer' */
+const soDoTipo = (f: any) => !!f && typeof f === 'object' && (((f.tipoTodos || []) as string[]).some(x => x === 'Artifact' || x === 'Enchantment')
+  || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment')));
+/** filtro de carta na mesa (sem zona ou zona 'campo'): Resurgent Belief olha encantamentos do cemitério, não paga pelos da mesa */
+const naMesa = (f: any) => !f || typeof f !== 'object' || !f.zona || f.zona === 'campo';
 const MOTOR_TIPO_RX = /\bConstellation\b|Whenever you cast an? (enchantment|artifact)( spell)?[^.]*(draw|create|put|add)|Whenever an? (enchantment|artifact) (you control )?enters[^.]*under your control[^.]*(draw|create|put|add)/i;
 const MAGICA_RX = /\bMagecraft\b|\bProwess\b|Whenever you cast (or copy )?an instant or sorcery|Whenever you cast a noncreature spell/i;
 const STORM_RX = /(^|\n)Storm( \(|$)|for each (other )?(instant and sorcery )?spells? (you've )?cast (before it )?this turn|(instant and sorcery|noncreature)? ?spells? you've cast this turn/im;

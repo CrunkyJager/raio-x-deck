@@ -1,0 +1,49 @@
+// src/motor/desvirar.ts — etapa de desvirar (CR 502.3): o que o jogador ativo desvira, com os tetos de maxDesvirar
+// (Winter Orb: 1 terreno; Static Orb: 2 permanentes). Chamado por turno.ts (acaoDoTurno, passo 'desvirar').
+import { M, type Estado, type Estatica, type Filtro } from './nucleo';
+type Teto = { f: Filtro; qtd: number };
+
+// naoDesv: "não desvira no próximo desvirar" (o mesmo objeto, 400.7); est naoDesvira: nunca (502.3, Grim Monolith).
+// Com teto: as viradas vão para o processo desvirarMax (o jogador escolhe quais, 502.3).
+M.desvirarPermanentes = (e: Estado, a: number) => {
+  const tetos = M.limitesDesvirar(e, a), fila: number[] = [];
+  const nunca = (o: any) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'naoDesvira' && s.afeta === 'este');
+  for (const id of e.campo) {
+    const o = e.objs[id]; if (o.ctrl !== a) continue;
+    if (o.naoDesv === o.ts) delete o.naoDesv;
+    else if (!nunca(o)) { if (tetos.length && o.virada) fila.push(o.id); else M.desvirarObj(e, o); }
+    o.doente = false;
+  }
+  if (fila.length) M.iniciarProc(e, { tp: 'desvirarMax', j: a, ids: fila, lims: tetos });
+};
+
+// est maxDesvirar {afeta 'cadaJogador', qtd, f?, se?}: os tetos que valem para j
+M.limitesDesvirar = (e: Estado, j: number): Teto[] => {
+  const tetos: Teto[] = [];
+  for (const id of M.indiceCampo(e).est) {
+    const F = e.objs[id]; if (!F) continue;
+    for (const s of M.dadoDe(e, F).est || []) {
+      if (s.modo !== 'maxDesvirar' || s.afeta !== 'cadaJogador' || !Number.isInteger(s.qtd)) continue;
+      if (!s.se || M.condicao(e, s.se, { voce: F.ctrl, este: F.id })) tetos.push({ f: s.f || {}, qtd: s.qtd });
+    }
+  }
+  return tetos;
+};
+
+// "players can't untap more than N …": desvira uma a uma as que ainda cabem em todos os tetos
+// (as opções vêm com terrenos e as de maior valor primeiro)
+M.PROC.desvirarMax = (e, P, ask) => {
+  const bate = (id: number, T: Teto) => M.bate(e, e.objs[id], T.f, { voce: P.j });
+  const cabe = (sel: number[], id: number) => P.lims.every((T: Teto) => !bate(id, T) || sel.filter(x => bate(x, T)).length < T.qtd);
+  const terra = (id: number) => (M.temTipo(e, e.objs[id], 'Land') ? 1 : 0), valor = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0;
+  const ordem = P.ids.filter((id: number) => e.objs[id] && e.objs[id].zona === 'campo' && e.objs[id].virada)
+    .sort((x: number, y: number) => terra(y) - terra(x) || valor(y) - valor(x));
+  const sel: number[] = [];
+  for (;;) {
+    const ops = ordem.filter((id: number) => !sel.includes(id) && cabe(sel, id)).map((id: number) => ({ a: 'desvirar', id }));
+    if (!ops.length) break;
+    sel.push(ask(P.j, 'desvirar', ops, { op: 'desvirarMax' }).id);
+  }
+  e.proc = null;
+  for (const id of sel) M.desvirarObj(e, e.objs[id]);
+};

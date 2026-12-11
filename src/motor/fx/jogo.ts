@@ -19,7 +19,7 @@ Object.assign(H, {
       if (!fonte) return;
       let total = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
-      for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v }); } }   // 615, 614.1a
+      for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7

@@ -26,6 +26,9 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
+| `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist) | 510.1a |
+| `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais) | 702.122a, 702.171a |
 | `estado/substzona.ts` | substituições de cemitério/morrer (a escolha do afetado, 616.1), comandante indo à mão/grimório (pergunta `cmdMao`), anular com exílio | 614.1a, 616.1, 903.9b |
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
@@ -34,12 +37,16 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
+| `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman) | 605.3, 106.4 |
+| `mana-sac.ts` | fonte de mana que sacrifica outra ficha não criatura (Gilded Goose: Comida) entra no plano, por último; criatura fica para a IA (manaEsc) | 605.1a, 605.3a |
+| `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
 | `efeitos.ts` | o executor (`M.executar`), substituições (o que cada uma aceita), fichas, quantidade | 608, 614, 111 |
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
-| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
+| `fx/paradigma.ts` | paradigma: exila ao resolver e cria o atrasado que se repete (`sempre`) em cada primeira principal sua | 702.192a |
 | `gatilhos-kw.ts` | gatilhos de palavra-chave: resguardo, proeza, suspender | 702.21, 702.108, 702.62 |
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
@@ -61,6 +68,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
+| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
 | `busca.ts` | qual carta o agente pega na busca: terreno da cor que falta, senão valor Raio-X (`ia/valor.ts`) | 701.19 |

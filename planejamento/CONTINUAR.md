@@ -1,11 +1,65 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 14h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 11/12 ~08h30 — main = v0.290.0
+- **v0.290** Gilded Goose, Magmatic Galleon, lote 101. Banco 48717387609: nos 25 decks em comum −0,02 (pior Teysa −1,5); erros 0.
+- AGORA: junta-292 = conserto-lacunas-1 929c48cd (Breya + 13 ativadas modais; mexe no jogo → banco) + lote 102 43621543 (provado).
+
+## 11/12 ~03h — PC desligou com a junta 291 esperando o banco
+- Ramo `junta-291` (7bcdf485) = main + lote 101 + conserto-lacunas-1 (Gilded Goose, Galleon, LED + Goose em mana.ts). Bateria = base (12,5/39,5/15,0/33,0 t9,7 erros 0; Vitest 2117); provada pelo EXARCH. Testada em jogo 788/4032.
+- Banco de 30 = run 48717387609 (comparar com 48710328072 só nos decks em comum). Verde (média ≥ −0,25, ninguém < −3) → v0.290: CHANGELOG + RAIOX_V + merge na main + tag.
+- Depois: junta-292 = conserto-lacunas-1 929c48cd (Breya + 13 ativadas modais; mexe no jogo → banco) + lote 102 43621543 (provado).
+
+## 11/12 ~02h30 — main = v0.289.0
+- **v0.289** Bello (Deflecting Swat como proteção grátis), Victimize, Dread Return, Bloodchief, Prodigy's Prototype, lote 100. **Decidi sem você (revisar):** publiquei com a média dos decks em comum −0,19 (portão 0,25) e o Vivi −3,0 no limite; o BONESINGER olha o Vivi.
+- Fila 290: lote 101 (provado), Gilded Goose no pagamento (bfcbf542, provada; mexe no jogo → banco). Breya reprovada, com o WRAITHSEER.
+
+## 11/12 ~01h10 — main = v0.288.0
+- **v0.288** Brutal Hordechief e Huatli (WRAITHSEER), lotes 98–99 (Molten Duplication, Starfall Invocation, Tarrian's Journal), carta que sai do campo se desfaz na Mesa (WARLOCK). Banco +2,06, ninguém piora. Testada em jogo 734/4032.
+- Fila 289: t70-bello fd12451e (BONESINGER: Deflecting Swat é proteção grátis com comandante; Bello −2,0 → +1,0), conserto-lacunas-1 d067511a (Prodigy's Prototype, Country Roads, Bloodchief Ascension; provados), lote 100 1c3118c0 (Rise of the Witch-king; provado). Abertas com o WRAITHSEER: Victimize, Dread Return (flashback), Gilded Goose no pagamento.
+
+## 10/12 ~23h30 — main = v0.286.0
+- **v0.286** terreno na troca fraca sem tirar peça do plano (WARLOCK terra-piso3), consertos provados das provas (Puresteel, Akiri, Spire, Trailblazer's Boots), provas do deck da Cloud, lotes 96–97 (Lion's Eye Diamond). Testada em jogo 598/4032. Banco de 30 +1,78 × +1,66 (Hakbal −3,0 no limite; Breya estourou o tempo). **Decidi sem você (revisar):** publiquei com o Hakbal no limite de 3.
+- **T49 fechada (Decidi sem você, revisar):** 1ª carga 0,92 MB (meta < 1,5), site no ar sem erro de página em todas as abas (Chrome sem tela: Resumo, Plano, Funções, Mana, Trocas, Lista, Mesa, Ao vivo, Montar, Créditos), Mesa simulada jogando. O CARD_DB no global só ficou como reserva para ferramentas e testes. Sobra no roadmap só o que depende de você: T41 (domínio) e T42 (beta).
+- **v0.287 publicada (11/12 ~00h, banco +2,08 × +1,78, ninguém piora):** manaEsc da IA (Krenko ativa Skirk Prospector para abrir mágica: 24,0 → 26,5 na mesma ordem de cadeiras), Mesa sem os 2 pedidos 404 do Grimório, t69b (Bumbleflower −6,5 → −1,5).
+- Fila: BONESINGER no Bello (Collective Resistance → Cavern −2,5); WRAITHSEER no combate.ts:285 (bloqueio declarado pelo defensor) e fila EDHREC da posição 200 para baixo; SPIRITSEER fila EDHREC 1–199 (lote 98); EXARCH banco de 30 por frequência.
+
+## 10/12 ~22h45 — main = v0.285.0
+- **v0.284** T68 (Bello: carta que o comandante anima é peça; Anikthea). **v0.285** fontes de mana com custo/dor pagam de verdade (Signets, Talismãs, painlands; achado das provas do EXARCH, conserto do WRAITHSEER) + lotes 94–95 + T69 Rin/Bumbleflower. Testada em jogo 572/4032. Nova base da partida: 12,5/38,0/15,0/34,5, turno 9,8.
+- **Decidi sem você (revisar):** publiquei a v0.285 com o Bello caindo 3,5 (limite 3, erro ±3,3). A queda vem da regra de mana certa (o deck original ficou mais forte), não de peso errado. Bello e Bumbleflower voltaram ao BONESINGER.
+- Na fila para a 286: terra-piso3 (WARLOCK, passou), manaEsc da IA (Skirk no Krenko), conserto-provas d45b4099/42e20d74 (Puresteel, Akiri, Spire, Trailblazer's Boots), lotes 96–97 (Lion's Eye Diamond).
+
+## 10/12 ~19h — main = v0.283.0
+- **v0.282** lotes 91–93 (motor joga 4032/4032), Oubliette/Chandra, primeiras provas.
+- **v0.283** Mesa com setas (pilha → alvo, atacante → defensor, bloqueador) e sons com mudo; pilha em português; masmorra sem travar. Provas lote 2–3 (EXARCH) e conserto Gilded Drake/Zedruu (WRAITHSEER): testada em jogo 139/4032. T70 fila de fundo.
+- Conferido no navegador: partida 1x1 até o fim com setas de pilha/ataque/bloqueio, sem erro de página.
+- **Decidi sem você (revisar):** warlock-terra-piso ficou FORA de novo (média +1,50 → +0,76; Baylen, Frodo, Nekusar, Rin and Seri e Teysa caíram mais de 3). Causa (WARLOCK): o ramo estava sobre a main antiga, sem as melhorias até a 282. Refeito como warlock-terra-piso2 sobre a 282, e o terreno não toma vaga de carta do tema (Go-Shintai perdia Trace of Abundance).
+
+## 10/12 ~18h45 — main = v0.281.0
+- **v0.281** T67 tribo dupla (Rin and Seri), cemitério × encantamento pelo banco (WARLOCK), lote 90.
+- Mesa: demonstração local da masmorra aprovada ("show"). A animação ao escolher a masmorra (cresce no meio) está bugada → fica para a fase de embelezar (animações ainda não conversadas).
+- **Decidi sem você (revisar):** warlock-terra-piso segurado (média +1,38 × +0,40, mas Wilhelt −3,5 perdia Counterspell/Negate por terreno); WARLOCK refaz sem tirar troca de proteção/plano.
+- Em andamento: junta-282 = lote 91 (+92 quando chegar).
+- **T69 "testada em jogo" (Felipe 17h20: "como me fala que funciona se não testou?"):** "motor joga 4024/4032" só quer dizer que o motor entende o texto. Novo adepto EXARCH (%17, ~/oficina/rx-exarch, ramo prova-cartas) prova cada carta com caso que joga e confere pelo texto oficial (não pelo nosso JSON). Medida nova: "testada em jogo X/Y" (hoje ~1.100/4.032). Falha vai ao SPIRITSEER consertar.
+- **Equipe reorganizada (Felipe 17h30: "distribuição estranha"):** BONESINGER e WARLOCK faziam a mesma coisa (piores decks) e a Mesa não tinha dono. Agora: BONESINGER = análise (único); WARLOCK = dono da Mesa (tela + reportes dos testers + embelezar); SPIRITSEER = cartas e regras do motor; EXARCH = prova cada carta; FARSEER = só junta/testa/publica.
+- **Embelezar liberado (Felipe 17h40):** WARLOCK, depois do terra-piso: animações suaves na Mesa (começa pelo bug da masmorra), sons por código (Web Audio, sem arquivo de terceiros, botão de mudo), setas fonte → alvo / atacante → atacado / bloqueador → atacante. Decidi sem você (revisar): som gerado por código (sem licença), volume baixo.
+- **Fluxo direto:** ~/oficina/fluxo-raiox.md (cada adepto passa ao próximo, cópia ao FARSEER).
+- **T70 todas as cartas (Felipe 17h55):** a fila automática ficava parada ('fila vazia' toda hora); agora, vazia → pega as próximas 10 mais populares fora do banco (edhrec_rank). Deck colado passa na frente. SPIRITSEER, ramo t70-fila-fundo. Lote 93: motor joga 4032/4032.
+- **WRAITHSEER (Felipe 18h):** adepto que conserta na hora o que o EXARCH reprova (%19, ~/oficina/rx-wraith, ramo conserto-provas); falha não volta mais para o SPIRITSEER. Equipe: 6 com o líder.
+- Reportes Safana (sacrifício da Oubliette: regra certa, a pergunta agora diz '1 artefato, 1 criatura, 1 terreno') e Plague Myr (já consertado em 03/12).
+- **v0.282** (rascunho): lotes 91–93 (Gilded Drake, Scrambleverse, Static Orb…: motor joga 4032/4032), conserto-provas (Oubliette).
+- **T70 (SPIRITSEER e84164bb):** fila de fundo 10 cartas/hora por popularidade. Decidi sem você (revisar): fundo só fora do horário do SAC (seg–sex 19h–7h, fim de semana todo) por causa da conta Max compartilhada; colada a qualquer hora. Pausar: touch ~/.cache/raiox/fila-auto/pausa.
+
+## 10/12 ~17h30 — main = v0.280.0
+- **v0.277** lotes 83–86. **v0.278** Mesa (seu pedido das 16h): com prioridade, o centro mostra a pilha inteira (carta, de quem, alvos; "resolve primeiro" no topo) ou "Acabou de acontecer"; cemitério e exílio de qualquer jogador abrem com as cartas; no turno do oponente não aparece mais "Seu turno". Testado no navegador.
+- **v0.279** Giada (tribo fora da peça), Teysa dobra o pós-vida, aura de mana é ramp garantido: banco +0,81 × +0,21. **v0.280** lotes 87–89.
+- Em andamento: junta-281 = T67 Rin and Seri (tribo dupla) + cemit-enchant do WARLOCK + lote 90 (Add {X}{X} dava 1 mana em 12 cartas).
 
 ## 10/12 ~14h30 — main = v0.276.0
 - **v0.271** motor: gatilhos.ts, pilha.ts e filtros.ts saem do teto de tamanho. **v0.272** "jogador-alvo compra/cria/ganha vida" conta como do jogador (+ lote 80). **v0.273** descarte do oponente pelo deck; Academy Manufactor amplifica.

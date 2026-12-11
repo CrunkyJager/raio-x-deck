@@ -4,6 +4,7 @@
 import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { SALA_TEXTO } from './salas';
+import { resumirEfeito, resumirPermanente } from './resumo-efeito';
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
@@ -44,8 +45,23 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       const o = e.objs[id]; if (!o) return null;
       const oculta = o.faceBaixo && !o.hab && !s.humanos.includes(o.ctrl);   // conjurada virada para baixo (708.4): só quem controla sabe o nome
       const alvos = ((o.pil && o.pil.alvos) || []).flat().map((a: any) => a.jog !== undefined ? nomeJ(a.jog) : a.o !== undefined && e.objs[a.o] ? `${e.objs[a.o].faceBaixo ? 'virada para baixo' : e.objs[a.o].n} (${nomeJ(e.objs[a.o].ctrl)})` : null).filter(Boolean);
-      return { n: oculta ? 'Mágica virada para baixo' : o.n, k: o.ctrl, tp: o.hab ? (o.hab.gat ? 'gatilho' : 'habilidade') : 'magica', ...(oculta ? { oc: 1 } : {}), ...(alvos.length ? { al: alvos } : {}) };
+      const fz = oculta ? null : resumoDaPilha(o);   // o que ela faz, em português (Felipe 10/12 15:40)
+      // setas: de onde sai (a fonte no campo, se ainda estiver lá) e para onde vai (objeto ou jogador)
+      const fo = o.hab && e.objs[o.hab.fonte] && e.objs[o.hab.fonte].zona === 'campo' ? o.hab.fonte : undefined;
+      const ao = ((o.pil && o.pil.alvos) || []).flat().map((a: any) => a.jog !== undefined ? { j: a.jog } : a.o !== undefined ? { o: a.o, k: e.objs[a.o] ? e.objs[a.o].ctrl : undefined } : null).filter(Boolean);
+      return { n: oculta ? 'Mágica virada para baixo' : o.n, k: o.ctrl, tp: o.hab ? (o.hab.gat ? 'gatilho' : 'habilidade') : 'magica', ...(oculta ? { oc: 1 } : {}), ...(alvos.length ? { al: alvos } : {}), ...(fz ? { fz } : {}), ...(fo !== undefined ? { fo } : {}), ...(ao.length ? { ao } : {}) };
     }).filter(Boolean);
+  }
+  function resumoDaPilha(o: any): string | null {
+    try {
+      const pil = o.pil || {}, ref = (a: any) => a && a.jog !== undefined ? nomeJ(a.jog) : a && a.o !== undefined && e.objs[a.o] ? e.objs[a.o].n : null;
+      const alvoK = (k: number) => [].concat((pil.alvos || [])[k] || []).map(ref).filter(Boolean) as string[];
+      const fonte = o.hab ? e.objs[o.hab.fonte] : o;
+      const L = { dono: nomeJ(o.ctrl), este: fonte ? fonte.n : o.n, alvo: alvoK, x: pil.x };
+      if (o.hab) return resumirEfeito(o.hab.fx, L);
+      const d = M.dadoDe(e, o);
+      return resumirEfeito(d.fx, L, pil.modos) || resumirPermanente(d);
+    } catch { return null; }   // resumo é ajuda: nunca derruba a pergunta
   }
   const nomeOp = (o: any) => (o ? o.n : '?');
   function rotulo(p: any, op: any) {
@@ -86,7 +102,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       }
       case 'perder': return `Perder ${op.q} de vida`;
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
-      case 'desvirar': return `Desvirar ${nomeOp(ob)} (custo)`;
+      case 'desvirar': return p.ctx && p.ctx.op === 'desvirarMax' ? `Desvirar ${nomeOp(ob)} (o Orb limita quantas)` : `Desvirar ${nomeOp(ob)} (custo)`;
       case 'descartar': case 'sacrificar': if (p.tipo === 'evitarPerda') return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)} (e não perde vida)`; return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)}`;
       case 'devolver': return `Devolver ${nomeOp(ob)} para a mão (custo)`;
       case 'custo': return p.ctx && p.ctx.o === 'exilar' ? `Exilar ${nomeOp(ob)} do cemitério` : nomeOp(ob);
@@ -230,11 +246,20 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : ['cmdZona', 'cmdMao', 'ordemSubst'].includes(p.tipo) ? p.ctx.id : undefined) : undefined;
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
-          ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?` : '';   // substituição opcional (Library of Leng)
+          ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?`
+          // Oubliette (reporte jNYQyAt4, Safana): a regra manda 1 de cada tipo, todos juntos; o jogador escolheu o terreno e não entendeu a criatura indo junto
+          : p.tipo === 'sacrificar' && p.ctx && p.ctx.op === '_sacUmDeCada' && Array.isArray(p.ctx.tipos)
+          ? `Sacrifique 1 ${p.ctx.tipos.map((t: string) => TIPO_PT[t] || t).join(', 1 ').replace(/, 1 ([^,]*)$/, ' e 1 $1')}: vão todos juntos (se só tiver uma carta de um tipo, ela vai)` : '';
         // Felipe 10/12: masmorra grande na tela (Masmorra.svelte): as salas/masmorras para clicar
         const masm = p.tipo === 'sala' && p.ctx ? { k: 'sala', nome: p.ctx.nome, desde: p.ctx.desde, ops: p.ops.map((o: any, k: number) => ({ v: k, i: o.i, n: o.n })) }
           : p.tipo === 'masmorra' ? { k: 'nova', undercity: !!(p.ctx && p.ctx.undercity), ops: p.ops.map((o: any, k: number) => ({ v: k, nome: o.nome })) } : undefined;
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o) })), ...(masm ? { masm } : {}) });
+        // seta ao escolher alvo: de onde sai (fonte no campo ou item da pilha) e, em cada opção de alvo, para onde vai
+        const fonte = idDe !== undefined ? e.objs[idDe] : null;
+        const fo = fonte && fonte.zona === 'campo' ? idDe : fonte && fonte.hab && e.objs[fonte.hab.fonte] && e.objs[fonte.hab.fonte].zona === 'campo' ? fonte.hab.fonte : undefined;
+        const fpl = fo === undefined && idDe !== undefined && e.pilha.includes(idDe) ? e.pilha.length - 1 - e.pilha.indexOf(idDe) : undefined;   // pilhaVista: o topo primeiro
+        const fm = fo === undefined && fpl === undefined && fonte && fonte.zona === 'mao' && fonte.dono === s.daVez ? indice(fonte) : undefined;   // conjurando: a carta ainda está na mão
+        const aoDe = (o: any) => o.a !== 'alvo' ? undefined : o.jog !== undefined ? { j: o.jog } : e.objs[o.o] ? { o: o.o, k: e.objs[o.o].ctrl } : undefined;
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de, fo, fpl, fm, k: fonte ? fonte.ctrl : s.daVez }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o), ao: aoDe(o) })), ...(masm ? { masm } : {}) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

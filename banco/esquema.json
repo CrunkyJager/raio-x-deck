@@ -442,9 +442,12 @@
       },
       {
        "const": "doEvento"
+      },
+      {
+       "const": "sacrificada"
       }
      ],
-     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity)"
+     "description": "exceto a própria carta; 'doEvento' = exceto o objeto do evento (\"each other attacking creature\" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito (\"another permanent card\", Rise of the Witch-king)"
     },
     "tipo": {
      "type": "array",
@@ -1160,6 +1163,10 @@
       },
       "qtd": {
        "type": "integer"
+      },
+      "comEste": {
+       "const": true,
+       "description": "\"Tap N untapped X you control\" sem \"other\": a própria permanente pode ser uma das viradas"
       }
      }
     },
@@ -1237,6 +1244,10 @@
     "descartarEste": {
      "type": "boolean",
      "description": "descartar esta carta como custo (canalizar, Trumpeting Carnosaur): a habilidade é ativada da mão"
+    },
+    "descartarMao": {
+     "const": true,
+     "description": "descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)"
     },
     "vida": {
      "anyOf": [
@@ -1477,7 +1488,11 @@
      "description": "preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser (\"You may repeat this process any number of times\": Ad Nauseam)"
     },
     "talvez": {
-     "type": "boolean"
+     "type": "boolean",
+     "description": "\"may\": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': \"its controller may search\", Path to Exile); decide 'voce' = você decide por ele (\"you may have target opponent lose 1 life\", Disciple of the Vault)"
+    },
+    "decide": {
+     "const": "voce"
     },
     "quem": {
      "$ref": "#/$defs/jogador"
@@ -1938,6 +1953,10 @@
       },
       "qtd": {
        "$ref": "#/$defs/qtd"
+      },
+      "somaVm": {
+       "const": true,
+       "description": "conta a SOMA dos valores de mana das que batem em vez de quantas: para quando chegar a qtd (Improvisation Capstone: total 4 ou mais)"
       }
      },
      "description": "cavar: revela do topo ATÉ achar qtd cartas que batem em f (Empty the Laboratory, Etali); o resto vai conforme `resto`"
@@ -1960,7 +1979,7 @@
     },
     "aleatorio": {
      "type": "boolean",
-     "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle)"
+     "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
     },
     "combinar": {
      "type": "boolean",
@@ -2058,6 +2077,25 @@
     "umDeCada": {
      "type": "boolean",
      "description": "cavar: no máximo uma carta de cada subtipo do f.sub (\"an Angel card, a Demon card, and/or a Dragon card\": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo (\"for each card type, a card of that type\": Atraxa, Grand Unifier)"
+    },
+    "entraMarc": {
+     "type": "object",
+     "required": [
+      "marcadores"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "marcadores": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      },
+      "f": {
+       "$ref": "#/$defs/filtro"
+      }
+     },
+     "description": "cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver (\"If it has mana value 3 or less, it enters with three additional +1/+1 counters\": Turntimber Symbiosis)"
     },
     "nomesDiferentes": {
      "type": "boolean",
@@ -2211,6 +2249,26 @@
     "excedente": {
      "const": "controlador",
      "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
+    },
+    "trocaCom": {
+     "oneOf": [
+      {
+       "const": "este"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "alvo"
+       ],
+       "properties": {
+        "alvo": {
+         "type": "integer"
+        }
+       }
+      }
+     ],
+     "description": "ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)"
     }
    },
    "additionalProperties": false,
@@ -2631,6 +2689,7 @@
       "segundoDividido",
       "desaparecer",
       "rebote",
+      "paradigma",
       "dobra",
       "eternizar",
       "agregar",
@@ -2901,7 +2960,12 @@
      "description": "ev fase: no turno de quem; oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
     },
     "combate": {
-     "type": "boolean"
+     "type": "boolean",
+     "description": "dano: true = só dano de combate; false = só dano fora de combate (\"noncombat damage\": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano"
+    },
+    "excesso": {
+     "type": "boolean",
+     "description": "dano: só quando quem recebe leva dano excedente — mais que o letal (120.10; Magmatic Galleon)"
     },
     "aJogador": {
      "type": "boolean",
@@ -2975,7 +3039,7 @@
     },
     "grupo": {
      "type": "boolean",
-     "description": "dispara uma vez para o grupo que muda de zona junto"
+     "description": "dispara uma vez para o grupo que muda de zona junto; no dano: uma vez por ação, mesmo que várias levem dano (\"one or more creatures ... are dealt\", Magmatic Galleon)"
     },
     "proximoTurno": {
      "type": "boolean",
@@ -3055,6 +3119,10 @@
     "comX": {
      "const": true,
      "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
+    },
+    "resolveSemAlvo": {
+     "type": "boolean",
+     "description": "\"This ability still resolves if its target becomes illegal\" (Gilded Drake): com todos os alvos ilegais a habilidade resolve assim mesmo (o efeito no alvo não faz nada; 608.2b não anula)"
     }
    }
   },
@@ -3099,6 +3167,9 @@
       "naoPodeAtivar",
       "ganhaAtivadas",
       "deveBloquear",
+      "danoPelaResist",
+      "tripulaComMais",
+      "selaComMais",
       "darFuga",
       "darRetrace",
       "darBis",

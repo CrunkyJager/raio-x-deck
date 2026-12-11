@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-101",
+ "por": "adepto-populares",
+ "em": "2026-12-11",
+ "nota": "Turntimber Symbiosis: \"If it has mana value 3 or less, it enters with three additional +1/+1 counters on it\" — a criatura já entra com os marcadores (614.1c), não ganha depois. Motor: cavar ganha o campo entraMarc {marcadores, f} no esquema (era o _entraMarc interno da Throne of the Dead Three).",
+ "casos": [
+  {
+   "carta": "Turntimber Symbiosis",
+   "situacao": "topo com Forest, Grizzly Bears, Forest; conjura a face do feitiço",
+   "espera": "pega Grizzly Bears, que entra no campo já com três marcadores +1/+1 (5/5); o resto vai ao fundo"
+  },
+  {
+   "carta": "Turntimber Symbiosis",
+   "situacao": "topo com Forest, Serra Angel, Forest",
+   "espera": "Serra Angel (valor de mana 5) entra sem marcadores"
+  }
+ ]
+}

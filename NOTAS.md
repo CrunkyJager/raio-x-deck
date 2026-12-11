@@ -1,5 +1,18 @@
 # Notas do projeto — Raio-X do Deck
 
+## v0.286 (10/12/2026, FARSEER)
+- Terreno na troca fraca (terra-piso3) sem tirar peça do plano; consertos provados (Puresteel, Akiri, Spire, Trailblazer); lotes 96–97. T49 fechada: carga 0,92 MB.
+
+## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
+- **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
+- **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.
+- **Sons** (`src/telas/mesa/sons.ts`): Web Audio, nenhum arquivo; `somDoLance(ev)` por tipo do lance + "sua vez"; mudo em `localStorage['raiox-mesa-mudo']`; só toca depois do 1º clique.
+- **Masmorra**: a escolhida acende (não cresce) e responde em 0,28 s; ao entrar, a masmorra do tabuleiro brilha com uma faixa (a imagem grande só se ela não está no quadro). `prefers-reduced-motion` desliga.
+- **Oubliette**: a pergunta de sacrifício diz "1 artefato, 1 criatura e 1 terreno: vão todos juntos" quando o motor manda `ctx.op === '_sacUmDeCada'` (vem no ramo `conserto-provas` a8de9651 do WRAITHSEER).
+- Triagem dos reportes: `planejamento/mesa-reportes.md`.
+- **Feito (10/12 noite):** seta ao escolher alvo (a pergunta marca de onde vem a mágica: campo `x.fo`, pilha `x.fpl` ou mão `x.fm`, e cada opção leva `op.ao`; a `Setas.svelte` procura também na mão via `data-mi`); o registro diz "é sacrificado" em vez de "morre" quando a carta foi sacrificada; giro ao virar/desvirar (ef946e7a).
+- **Pendente (Mesa):** animações nas cartas entrando/saindo e de dano/vida.
+
 ## Mesa: nunca passar sozinho e lado virado (10/12/2026, FARSEER, ramo `mesa-salas-texto`)
 - `J.espera` (humanos da Mesa ao vivo e X1; vem na mensagem `espera: true` até o worker/arena/análise): `M.esperaHumano` em `motor/pilha/prioridade.ts` pergunta mesmo sem jogada com pilha, nas principais dele e no final do oponente; `perguntas.ts` não devolve `passar` sozinho no final do oponente. Relógio de 5 s do `Jogar.svelte` saiu.
 - Quadro: `x.vira` + `x.n` = nome da face (narrador), `x.veic` = veículo fora de ser criatura (fica na fileira das criaturas). `imgLote` guarda a imagem de cada face pelo nome; `telaEu` busca a do lado virado na hora.
@@ -57,6 +70,32 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `efRamp` usa isso antes da regex: ramp = (0,2 + 0,8 × parte do deck que o filtro pega × min(3, qtd)) × tarde (custo ≥ 4: ×(7−custo)/4, piso 0,25). Custo alternativo de graça poupa a mana média das que ele pega (até 4). O filtro lê tipo, subtipo (`escolhido` = a tribo), `nao` e **cor** (pela cor do custo de mana: Nightscape Familiar pega 52% do Nekusar, não 100%). `motorReduz` usa a mesma fração.
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
+
+## Mudar o alvo conta como proteção (T70, 11/12/2026, BONESINGER, ramo `t70-bello`)
+- **Problema:** no Bello (−4,5 na junta-286, −2,0 na 288) saíam Deflecting Swat e Comeuppance/Heroic Intervention por terreno e equipamento; nos pares da 286 (48686602179): CR→Cavern −2,5, Swat→Sword −2,0.
+- **Conserto (8806b078):** mudar o alvo (`trocarAlvos`) conta como proteção; proteção que sai de graça com o comandante na mesa vale custo 0 (Deflecting Swat). Snapshots Kaalia/Bello atualizados.
+- **Prova:** banco de 30 run 48699897556 × junta-288 (48694358145): nos 25 decks em comum média igual (+2,08), pioram 0; Bello −2,0 → **+1,0**, Kaalia −1,5 e Vivi −1,5 (dentro do erro). Baylen e Wise Mothman voltaram a rodar (na base deram tempo esgotado). Vitest src/analise 140/140.
+- **Tentado e desfeito (57583e1a, revert):** proteção só contra algumas cores ×0,6 (Sword of Fire and Ice, Akroma's Memorial) e triangulação tirando no máximo 2 proteções. Run 48702522629: Bello igual (+1,0), média 1,94 → 1,85, Xyris −2,0, Baylen −2,0. Não pagou; a ideia fica para quando houver deck que dependa disso.
+- **Pendente:** no run 48699897556 o Bello ainda corta Collective Resistance → Sword of Fire and Ice, Deflecting Swat → Cavern of Souls, Heroic Intervention → Outpost Siege e **Gruul Signet → Song of Freyalise** (pedra de mana saindo; olhar nos pares). Tamiyo's Safekeeping → Akroma's Memorial.
+
+## Peça que pune compra e limitar bloqueio (T69, 10/12/2026, BONESINGER, ramo `t69-rin-bumble`)
+- **Problema:** na Ms. Bumbleflower (faz o oponente comprar) saía o Smothering Tithe; no Rin and Seri (ir largo) saía o Mirri, Cat Warrior. Nos pares (48667104008 Bumble, 48667098876 Rin): Tithe −3,0, Propaganda −2,5, Mirri −2,5, Lightning Greaves −2,0.
+- **Conserto:** `valorPlano` (efeitos.ts): carta que pune compra (`puneCompra`) é peça +2 quando o comandante faz o oponente comprar (`opCompra`). Ir largo (planos.ts): gatilho que limita bloqueio de cada oponente +1,5.
+- **Prova:** banco de 30 run 48672074997 × 283 (48655025069): média **+1,64** × +1,45, pioram 0 × 3; Rin −4,0 → −2,0, Bumbleflower −4,0 → −3,0, Bello −5,0 → −1,0 (é a T68, que a 283 não tinha), Baylen +4,5 → +3,0 (dentro do erro ±2,5), o resto igual. Vitest src/analise 140/140 (snapshot da Bumbleflower atualizado).
+- **Parte 2 (ramo `t69b-propaganda`, sobre a junta-286):** group hug (planos.ts): imposto de ataque contra você pesa +1,5 (a mesa que você ajuda não vem bater; Propaganda na Bumbleflower). `cmdUsaPressa` (banco.ts): o comandante é criatura com habilidade de virar e a carta dá pressa a quem equipa/encanta = peça +1 (Lightning Greaves no Rin). Banco 30 run 48685426869 × 286 (48684007302): média **+1,84** × +1,66, pioram 0 × 1; Bumbleflower −6,5 → −1,5, Rin −1,5 → −0,5, o resto dentro do erro. Snapshot do Rin atualizado.
+
+## Carta que o comandante anima, Anikthea e cascata de encantamento (T68, 10/12/2026, BONESINGER, ramo `t68-bello`)
+- **Problema:** no Bello (anima artefato/encantamento de 4+ manas) saíam Chimil, Thran Dynamo e o Wildsear (dá cascata a todo encantamento); na Anikthea o encantamento que ela traz do cemitério não pesava; Grisly Salvage, Satyr Wayfinder e Hedron Crab não contavam como enche-cemitério.
+- **Conserto:** carta que o comandante anima (`cmdAnima`/`animaCmd`) = peça +2 e ameaça no `efPlanoTema`, conta no plano mesmo sendo ramp, sem penalidade de custo. Anikthea: `cmdCopiaDoCemiterio` (banco.ts) +1 peça. Enche-cemitério ficou com o `marcasDe(c).encheCemit` da main (v0.281). Enchantress (planos.ts): estática que dá cascata a encantamento/artefato seu = motor por tipo. `banco-30.yml` ganhou `so=` (só alguns decks) e `pares=1` (delta de cada troca).
+- **Prova:** banco de 30 run 48643149818 × main 48632218871: média +0,88 × +0,88, pioram 2 × 3; Bello −5,0 → −4,0, Anikthea −0,5 → −1,5, Ms. Bumbleflower −4,0 → −3,5, Teval −2,5 → −3,0 (dentro do erro). Pares do Bello (48645973689): Wildsear → Enchantress's Presence −3,0 (consertado: o Wildsear não sai mais); as outras trocas entre −1 e +1.
+- **Pendência:** Bello ainda tira proteção/remoção instantânea (Heroic Intervention, Collective Resistance, Decimate…) por permanentes; nos pares isso deu perto de zero. Rodar banco de 30 de novo com o conserto do Wildsear.
+
+## Tribo dupla e hino pelo banco (T67, 10/12/2026, BONESINGER, ramo `t67-tribo-dupla`)
+- **Problema:** o Rin and Seri (Cat + Dog) só enxergava uma tribo, e o ir largo lia hino/overrun e dano por criatura que entra por regex: Pack Leader, Mauler, Mirror Entity, Beastmaster, Cathars' Crusade e Impact Tremors saíam.
+- **Conserto:** `tribosDe`/`ehDaTribo` (cartas.ts) contam subtipo ou metamorfo pelo banco (`ehMetamorfo` em banco.ts). `tribosPedidas` (analisa.ts) = tribo principal + subtipos dos filtros do comandante (banco) com ≥ 5 criaturas no deck; vale no noRole/apoiaCmd, no peso da tribo e no conceito.ts. Ir largo (planos.ts): hino/overrun pelo banco (estática de poder nas suas criaturas: ≥ 3 = finalizador; marcador +1/+1 em todas) e dano por criatura sua que entra. Regex só para carta sem dado.
+- **Rin:** essas 6 param de sair; saem Mirri, Prowling Serpopard, White Sun's Zenith, Jinnie Fay.
+- **Prova:** banco de 30 run 48609400946 × base (T66 + Giada) 48609407950: média +0,69 × +0,50, pioram 2 × 3; Rin −5,5 → −3,0, Kaalia +5,5 → +8,5, o resto igual. raiox-testes: partida 0 erros, lacunas ok, motor 1382 ok, gabarito 67/75/77. Snapshot do Rin atualizado.
+- **Pendência:** o limite de 5 criaturas para a 2ª tribo não foi testado em outro comandante de tribo dupla.
 
 ## Peça do plano guardada (T66 Punir mão, 10/12/2026, BONESINGER, ramo `t66-punir-mao`)
 - **Problema:** no Nekusar e no Xyris o `temaSin` vem vazio e Fevered Visions/Underworld Dreams caíam em "sem função" (+50 no corte, −0,3 no efPlano); a guarda de motor só segurava vp ≥ 2, então peças com vp 1 (Fevered Visions, Peer into the Abyss, Master of the Feast) saíam por carta genérica.

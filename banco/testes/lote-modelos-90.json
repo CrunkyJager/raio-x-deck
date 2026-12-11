@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-90",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "terras de esgotamento (Masques): entram viradas já com 2 marcadores (substituição, não gatilho) e tirar o marcador é custo da habilidade de mana; e \"Add {B}{B}\" que estava escrito como UMA mana (lista de opções) passa a ser duas, em 12 cartas",
+ "casos": [
+  {
+   "carta": "Peat Bog",
+   "situacao": "entra no campo (igual para Hickory Woodlot, Saprazzan Skerry, Sandstone Needle e Remote Farm)",
+   "espera": "entra virada com 2 marcadores de esgotamento, sem gatilho na pilha"
+  },
+  {
+   "carta": "Peat Bog",
+   "situacao": "desvirada com 2 marcadores: vira para mana; depois com 1 marcador: vira de novo",
+   "espera": "1ª vez {B}{B} e fica com 1 marcador; 2ª vez {B}{B}, fica com 0 e é sacrificada"
+  },
+  {
+   "carta": "Peat Bog",
+   "situacao": "desvirada sem marcadores (posta assim por outro efeito)",
+   "espera": "não pode ativar a habilidade de mana (falta o custo)"
+  },
+  {
+   "carta": "Ebon Stronghold",
+   "situacao": "vira e sacrifica para mana (igual Dwarven Ruins, Havenwood Battleground, Lavabrink Floodgates, The Enigma Jewel, Chandra Bold Pyromancer +1, Omnath Locus of the Void)",
+   "espera": "{B}{B}: duas manas, não uma"
+  }
+ ]
+}

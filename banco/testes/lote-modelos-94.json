@@ -1,0 +1,28 @@
+{
+ "bloco": "lote-modelos-94",
+ "por": "adepto-b",
+ "em": "2026-12-10",
+ "nota": "Paradigm (702.192a): a mágica vai ao exílio ao resolver e, a partir da primeira vez, em cada primeira fase principal sua dá para conjurar de graça uma cópia dela",
+ "casos": [
+  {
+   "carta": "Germination Practicum",
+   "situacao": "conjurada da mão e resolvida; vem o próximo turno seu",
+   "espera": "vai ao exílio (não ao cemitério); na sua primeira fase principal pode conjurar uma cópia de graça, que põe +2 de novo; a carta segue no exílio e repete todo turno seu"
+  },
+  {
+   "carta": "Decorum Dissertation",
+   "situacao": "anulada na pilha",
+   "espera": "vai ao cemitério e não cria a repetição"
+  },
+  {
+   "carta": "Restoration Seminar",
+   "situacao": "resolvida duas vezes da mão (a segunda de outra cópia física)",
+   "espera": "uma só repetição por nome: não dá duas cópias por turno"
+  },
+  {
+   "carta": "Echocasting Symposium",
+   "situacao": "no turno do oponente",
+   "espera": "nada dispara: só na primeira fase principal sua"
+  }
+ ]
+}

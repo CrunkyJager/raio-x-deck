@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
-const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'aMenosQue', 'pagando', 'xAte']);
+const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
 const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
@@ -267,11 +267,11 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
 // jogadores-alvo legais de um efeito com em:{alvo}
 export function jogsAlvo(e: Estado, i: number, ctx: Ctx) { return (ctx.alvos[i] || []).filter((a: AlvoEscolhido, k: number) => a.jog !== undefined && !ctx.ilegal[i + ':' + k] && !e.jogs[a.jog].saiu).map((a: AlvoEscolhido) => a.jog); }
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
-function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] {
-  const v = f.em;
+function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em;
   if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l: Obj, k: number) => l && !ctx.ilegal[v.alvo + ':' + k]);
   if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
-  return objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o));
+  const os = objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o)), ev = ctx.ev, o = ev && v === 'doEvento' && ev.ev !== 'dano' ? e.objs[ev.id] : null;
+  return os.length || !o ? os : [ev.snap || o];   // fora do campo: "that player" = o dono da carta que foi ao cemitério (Bloodchief Ascension)
 }
 export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   const vivos = M.vivos(e);
@@ -423,7 +423,7 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   // o estado já pago (a opção 'pagar' sumia na repetição e a resposta gravada apontava para nada — Leaf-Crowned
   // Visionary). Com 'pagando', o próprio pagar é o "pode": não pergunta duas vezes.
   const h0 = H[f.op];
-  if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
+  if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(M.quemDecide(e, f, ctx), 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
   if (f.pagando && f.xAte !== undefined) {                           // "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams): escolhe o X
     const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = 0;
@@ -531,15 +531,15 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
 // est oponentesNaoProcuram (Ashiok, Dream Render): mágica/habilidade de um oponente de quem controla não faz o próprio controlador procurar
 M.procuraBloqueada = (e: Estado, j: number) => e.campo.some(id => { const F = e.objs[id]; return F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'oponentesNaoProcuram'); });
 M.danoEm = (e: Estado, o: Obj, q: number, fd: FonteDano) => danoEm(e, o, q, fd);
-export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano) {
+export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano): boolean {
   // dano excedente (120.10): mais do que o letal (criatura: resistência − dano marcado, ou 1 com toque mortífero; planeswalker: a lealdade)
-  { const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');
-    const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
-    if ((cr || pw) && q > let0) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT && J.excT.t === e.turno.n ? J.excT.n : 0) + 1 }; } }
+  const cr = M.temTipo(e, alvoObj, 'Creature'), pw = M.temTipo(e, alvoObj, 'Planeswalker');   // devolve se houve excesso (Magmatic Galleon)
+  const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
+  const exc = (cr || pw) && q > let0; if (exc) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT?.t === e.turno.n ? J.excT.n : 0) + 1 }; }
   if (M.temTipo(e, alvoObj, 'Planeswalker')) alvoObj.marc.loyalty = (alvoObj.marc.loyalty || 0) - q;   // CR 120.3c · porta-ok: dano tira lealdade (120.3c)
   if (M.temTipo(e, alvoObj, 'Creature')) { if (M.temInfectar(fonte.kw)) M.porMarcadores(e, alvoObj, '-1/-1', q); else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
   if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defense = (alvoObj.marc.defense || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
-  if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n });   // "dealt damage by this creature this turn" (Markov Enforcer)
+  if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n }); return exc;   // feridaPor: "dealt damage by this creature this turn" (Markov)
 }
 
 // ---------- os efeitos ----------

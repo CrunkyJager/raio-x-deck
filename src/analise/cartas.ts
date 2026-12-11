@@ -1,7 +1,7 @@
 // src/analise/cartas.ts — T61: base de cartas: nome → carta, leitura da lista, temas e funções. Saiu do analise.ts sem mudar o código.
 import type { Carta, Dic } from './tipos';
 import { bancoRaiox, papelIA, carregarIndice, nomesDoBanco } from '../dados/porta';
-import { perfilBanco } from './banco';
+import { perfilBanco, ehMetamorfo } from './banco';
 import { est } from './estado';
 
 // ---------- base de cartas ----------
@@ -93,6 +93,14 @@ export function themesOf(c: Carta, cmdThemes?: Set<string> | null) {
   return out;
 }
 export function subtypes(c: Carta): string[] { const right = (c.t.split(' // ')[0].split(' — ')[1] || ''); return /Creature|Kindred|Tribal/.test(c.t) ? right.split(' ').filter(Boolean) : []; }
+
+/** T67: as tribos do deck: a maior (A.tribe) e as outras que o comandante pede pelo banco (Rin and Seri: Cat e Dog) */
+export function tribosDe(A: { tribe: [string, number] | null; tribos?: string[] }): string[] { return A.tribos || (A.tribe ? [A.tribe[0]] : []); }
+/** T67: a carta é da tribo: tem um dos tipos ou é metamorfo (todos os tipos; pelo banco) */
+export function ehDaTribo(c: Carta, tribos: string[]): boolean {
+  if (!tribos.length || !/Creature|Kindred|Tribal/.test(c.t)) return false;
+  return subtypes(c).some(s => tribos.includes(s)) || (!est.semBanco && ehMetamorfo(c.name));
+}
 
 // ---------- funções ----------
 export const ROLES: { k: string; n: string; tags: string[]; rx?: RegExp }[] = [
