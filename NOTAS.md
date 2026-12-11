@@ -3,6 +3,12 @@
 ## v0.286 (10/12/2026, FARSEER)
 - Terreno na troca fraca (terra-piso3) sem tirar peça do plano; consertos provados (Puresteel, Akiri, Spire, Trailblazer); lotes 96–97. T49 fechada: carga 0,92 MB.
 
+## Provas do motor consertadas (11/12/2026, WRAITHSEER, ramos `conserto-estatua-nexus`, `conserto-sword`, `conserto-whir`)
+- God-Pharaoh's Statue, Thalia e Sphere: "mágicas custam {N} a mais" (601.2f) em `src/motor/pilha/aumento.ts`, somado antes das reduções. Maskwood Nexus: o metamorfo dado por estática conta como tipo já na camada 4 (Goblin King vê a criatura).
+- Sword of the Meek e Edgar, Charmed Groom: a habilidade que devolve a própria carta ao campo segue achando-a (608.2c, `ctx.esteVoltou`).
+- Whir of Invention: improvisar também paga o {X} (`pilha/custos.ts`, o excesso abate do X por `redX`).
+- Pendente: nenhuma lacuna de motor na fila (`motor-cobertura.mjs`: 0 travadas); Fire Covenant, Lavinia/Boromir e Agatha's Soul Cauldron (pedido antigo do EXARCH) esperam o FARSEER dizer de quem são.
+
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
 - **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.
