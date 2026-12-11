@@ -7,6 +7,12 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~11h50 — main = v0.294.0
+- **v0.294** T71 contramágica pelo custo (BONESINGER), lutar = dano de verdade (WRAITHSEER), lote 105 (SPIRITSEER), provas Sisay/Magda (EXARCH). Banco 48795729947: comuns +0,10, pior Vivi −1,0, erros 0.
+- Deck novo do Felipe: The Unluckiest Planeswalker (maldições) em planejamento/decks/unluckiest-maldicoes.txt; 40 cartas na fila-auto (pedido felipe-1112-unluckiest).
+- Próximo: junta-296 = 295 + T72 (Nekusar peça +2): bateria = base; banco 48801743383 rodando. 5 reprovadas (Statue, Maskwood, Oath, Nicol Bolas +1, Dihada −3) com o WRAITHSEER.
+- Fila Magda: um lote quebra a prova da Moonsnare ('com Ornithopter paga'); rodando em lotes de 5 para achar a carta.
+
 ## 11/12 ~10h55 — main = v0.293.0
 - **v0.293** Moonsnare mana, lote 104, decks Sisay/Magda, semente no reporte, CI sem erro do Firebase. Banco 48786162669: comuns +0,37; erros 0.
 - Decks do Felipe: Sisay (comandante deduzido — **Decidi sem você (revisar)**) e Magda (lista com 99). Fila-auto: Sisay pronta; Magda (50 cartas) rodando.

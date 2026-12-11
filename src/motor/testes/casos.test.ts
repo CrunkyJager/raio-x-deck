@@ -2247,6 +2247,23 @@ caso('120', 'ferida por esta no turno (Markov Enforcer): a criatura que levou da
     igual([b.zona, e.campo.filter(id => e.objs[id].n === 'Blood').length], ['cemiterio', lutou ? 1 : 0], lutou ? 'lutou' : 'morreu por outra coisa');
   }
 });
+caso('701.14', 'lutar é dano fora do combate (120.3): Ripjaw Raptor luta e dispara Enrage (compra 1); contra White Knight (proteção do preto) o dano do Vampire of the Dire Moon é prevenido: sem toque mortífero nem vínculo', () => {
+  const luta = (e: Estado, a: Obj, b: Obj) => M.executar(e, { op: 'lutar', em: 'este', com: { alvo: 0 } }, { voce: a.ctrl, este: a.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  const e = cena({ campo: [[0, 'Ripjaw Raptor'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const r = objN(e, 0, 'Ripjaw Raptor'), b = objN(e, 1, 'Grizzly Bears'), mao = e.jogs[0].zonas.mao.length;
+  luta(e, r, b); M.avancar(e); resolveCom(e);
+  igual([b.zona, r.dano, e.jogs[0].zonas.mao.length - mao], ['cemiterio', 2, 1], 'urso morre, Raptor leva 2 e compra 1');
+  const f = cena({ campo: [[0, 'Vampire of the Dire Moon'], [1, 'White Knight']] }); f.pend = [];
+  const v = objN(f, 0, 'Vampire of the Dire Moon'), w = objN(f, 1, 'White Knight');
+  luta(f, v, w); M.avancar(f); resolveCom(f);
+  igual([w.zona, w.dano, v.zona, f.jogs[0].vida], ['campo', 0, 'cemiterio', 40], 'Knight fica sem dano; Vampire morre; ninguém ganha vida');
+});
+caso('702.16e', 'proteção previne dano fora do combate: habilidade de fonte preta que causa 2 em White Knight (proteção do preto) não causa nada; no Grizzly Bears causa', () => {
+  const e = cena({ campo: [[0, 'Vampire of the Dire Moon'], [1, 'White Knight'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const v = objN(e, 0, 'Vampire of the Dire Moon'), w = objN(e, 1, 'White Knight'), b = objN(e, 1, 'Grizzly Bears');
+  for (const x of [w, b]) M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { voce: 0, este: v.id, alvos: [[{ o: x.id, ts: x.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([w.dano, b.dano], [0, 2]);
+});
 caso('preparar', 'Pompous Battlemage entra preparada: cópia de Improvised Act no exílio; conjurar a cópia dispara proeza, desprepara e a cópia some ao resolver; criatura saiu → a cópia some', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Pompous Battlemage'], [0, 'Forest']] }); e.pend = []; e.jogs[0].terrenos = 1;
   const pb = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Pompous Battlemage');
@@ -12733,6 +12750,37 @@ caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA
   const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
   for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
   igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
+});
+caso('603.2', "lote 105: Astrologian's Planisphere — a equipada ganha +1/+1 na 3ª carta comprada no turno (só nela)", () => {
+  const e = cena({ campo: [[0, "Astrologian's Planisphere"], [0, 'Grizzly Bears']] }); e.pend = [];
+  const ap = objN(e, 0, "Astrologian's Planisphere"), gb = objN(e, 0, 'Grizzly Bears');
+  ap.anexo = { id: gb.id, ts: gb.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  M.comprar(e, 0, 2); igual(e.pend.length, 0, '1ª e 2ª: nada');
+  M.comprar(e, 0, 2); igual(e.pend.length, 1, '3ª e 4ª: um gatilho só');
+  M.avancar(e); resolvePilha(e); igual(gb.marc['+1/+1'] || 0, 1, 'um marcador na equipada');
+});
+caso('701.9', "lote 105: Liliana, Waker of the Dead +1 — todos descartam; só o oponente que não pôde descartar perde 3", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Liliana, Waker of the Dead']], mao: [[0, 'Forest'], [1, 'Forest']] });
+  e.jogs[2].zonas.mao.length = 0;
+  const li = objN(e, 0, 'Liliana, Waker of the Dead'), v = e.jogs.map(J => J.vida);
+  const cx: any = { voce: 0, este: li.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.dadoDe(e, li).atv[0].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
+  igual([0, 1, 2].map(j => e.jogs[j].zonas.mao.length), [0, 0, 0], 'mãos vazias');
+  igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 3], 'só o jogador 2 (mão vazia) perde 3');
+});
+caso('120.3', "lote 105: Spear of Heliod — só mira criatura que causou dano a VOCÊ neste turno (filtro feriuVoceNoTurno)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Spear of Heliod'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Llanowar Elves']] });
+  const sp = objN(e, 0, 'Spear of Heliod'), gb = objN(e, 1, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant'), le = objN(e, 2, 'Llanowar Elves');
+  M.evento(e, { ev: 'dano', fonte: gb.id, combate: true, jog: 0, q: 2 }); M.evento(e, { ev: 'dano', fonte: le.id, combate: true, jog: 1, q: 1 });
+  const A = M.dadoDe(e, sp).atv[0].alvos[0], cx = { voce: 0, este: sp.id }, pode = (o: any) => M.alvoLegal(e, A, { o: o.id, ts: o.ts }, cx);
+  igual([pode(gb), pode(hg), pode(le)], [true, false, false], 'Bears te feriu; Giant não; Elves feriu outro jogador');
+  e.turno.n++; ok(!pode(gb), 'no turno seguinte não vale mais');
+});
+caso('701.9', "lote 105: descartar guarda quantas descartou (resultado) — Syphon Mind compra uma por carta que os oponentes descartaram", () => {
+  const e = cena({ jogs: 3, mao: [[1, 'Forest'], [2, 'Forest'], [0, 'Forest']] }); const m0 = e.jogs[0].zonas.mao.length;
+  const cx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.carta('Syphon Mind').fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
+  igual(e.jogs[0].zonas.mao.length - m0, 2, 'dois oponentes descartaram: compra 2');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

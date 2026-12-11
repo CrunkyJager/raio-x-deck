@@ -1,11 +1,15 @@
-// src/motor/fx/dano-turno.ts — dano fora de combate das fontes vermelhas de cada jogador no turno (J.danoVermNC):
+// src/motor/fx/dano-turno.ts — dano no turno por fonte: J.danoVermNC (fontes vermelhas) e o.feriuJog (jogadores feridos pela fonte):
 // "Activate only if red sources you controlled dealt 4 or more noncombat damage this turn" (Ojer Axonil // Temple of Power).
 // Conta todo dano fora de combate (em jogador, criatura, planeswalker ou batalha); cor e controlador são os da fonte ao causar.
 // Fica fora do fx/extra.ts (teto de tamanho, 10/12); envolve M.evento como o J.danoT de lá.
 import { M, type Ctx, type Estado } from '../nucleo';
+// o.feriuJog = {t, ts, js}: jogadores feridos por esta fonte no turno, enquanto for o mesmo objeto (ts)
+const feriu = (e: Estado, o: any) => !!o.feriuJog && o.feriuJog.t === e.turno.n && o.feriuJog.ts === o.ts;
 const evento0 = M.evento;
 M.evento = (e: Estado, ev: any, ...r: any[]) => {
   const F = ev && ev.ev === 'dano' && !ev.combate && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
+  const G = ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
+  if (G) { const H = feriu(e, G) ? (G as any).feriuJog.js : []; (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H, ev.jog] }; }
   if (F && (M.dadoDe(e, F).cores || '').includes('R') && e.jogs[F.ctrl]) {
     const J = e.jogs[F.ctrl], T = J.danoVermNC;
     J.danoVermNC = { t: e.turno.n, q: (T && T.t === e.turno.n ? T.q : 0) + ev.q };
@@ -13,3 +17,7 @@ M.evento = (e: Estado, ev: any, ...r: any[]) => {
   return evento0(e, ev, ...r);
 };
 M.PALAVRA.vermelhoNaoCombate4 = (e: Estado, ctx: Ctx) => { const T = e.jogs[ctx.voce].danoVermNC; return !!T && T.t === e.turno.n && T.q >= 4; };
+// "target creature that dealt damage to you this turn" (Spear of Heliod): filtro feriuVoceNoTurno, o.feriuJog guardado acima (mesmo objeto: ts)
+const filtroExtra0 = M.filtroExtra;
+M.filtroExtra = (e: Estado, o: any, f: any, ctx: any) =>
+  (!!f.feriuVoceNoTurno && !(feriu(e, o) && o.feriuJog.js.includes(ctx.voce))) || filtroExtra0(e, o, f, ctx);

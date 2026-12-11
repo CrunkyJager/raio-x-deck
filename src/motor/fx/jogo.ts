@@ -19,29 +19,14 @@ Object.assign(H, {
       if (!fonte) return;
       let total = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
-      for (const o of objsDe(e, f, ctx)) { const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
+      // 702.16e: dano de fonte com a qualidade da proteção é prevenido
+      const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o)) && !M.danoNaoPrevenivel(e);
+      for (const o of objsDe(e, f, ctx)) { if (prot(o)) continue; const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7
       if (total && (fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, total);   // CR 702.15b: quem controla a fonte
       if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida)
-    },
-  },
-  // CR 701.14: lutar. Cada uma causa dano igual ao seu poder na outra, ao mesmo tempo; se uma não está no campo
-  // ou não é criatura, ninguém causa dano (701.14b). Toque mortífero e vínculo vêm de cada uma (702.2b, 702.15b).
-  lutar: {
-    campos: ['com'],
-    ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const A = objsDe(e, f, ctx)[0], B = objsDe(e, { em: f.com }, ctx)[0];
-      if (!A || !B || A.zona !== 'campo' || B.zona !== 'campo' || !M.temTipo(e, A, 'Creature') || !M.temTipo(e, B, 'Creature')) return;
-      const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
-      const fa = { kw: M.kwDe(e, A), ctrl: A.ctrl, o: A }, fb = { kw: M.kwDe(e, B), ctrl: B.ctrl, o: B };
-      if (pa) danoEm(e, B, pa, fa);
-      if (pb) danoEm(e, A, pb, fb);
-      M.log(e, A.n, 'luta com', B.n, `(${pa} e ${pb})`);
-      if (pa && fa.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, A.ctrl, pa);
-      if (pb && fb.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, B.ctrl, pb);
     },
   },
   // incitar (CR 701.38a): até o próximo turno de quem incitou, a criatura ataca em cada combate se puder e ataca um
