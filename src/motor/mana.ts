@@ -129,7 +129,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // virarOutros na mana (Baylen: "vire duas fichas desviradas"): sem pergunta (605.3, mana não usa a pilha); só conta quem
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao']);   // descartarMao: fora do soVirar (LED)
-M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || c.sacrificar === 'este') && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
+M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar)) && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
 const virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => (M.temTipo(e, a, 'Creature') && !a.doente ? 1 : 0) - (M.temTipo(e, b, 'Creature') && !b.doente ? 1 : 0));
 M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
@@ -139,6 +139,7 @@ M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.mana && !M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana)) return false;
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
   if (c.moer && e.jogs[o.ctrl].zonas.grimorio.length < c.moer) return false;   // "Mill a card" como custo (Millikin): sem carta, não paga
+  if (c.sacrificar && c.sacrificar !== 'este' && !M.candSacMana(e, o, c).length) return false;   // Goose sem Comida (mana-sac.ts)
   return true;
 };
 const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
@@ -146,7 +147,8 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.virar) { e.viraMana = o.id; M.virarObj(e, o); e.viraMana = null; }   // o evento vira vê que é para mana (Forbidden Orchard)
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
   if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
-  if (c.descartarMao) M.descartar(e, o.ctrl, [...e.jogs[o.ctrl].zonas.mao]); if (c.sacrificar === 'este') M.mover(e, o.id, 'cemiterio', { sac: true });
+  if (c.descartarMao) M.descartar(e, o.ctrl, [...e.jogs[o.ctrl].zonas.mao]);
+  if (c.sacrificar) M.mover(e, c.sacrificar === 'este' ? o.id : M.candSacMana(e, o, c)[0].id, 'cemiterio', { sac: true });   // Food da Goose: mana-sac.ts
   if (c.moer) M.executar(e, { op: 'moer', quem: 'voce', qtd: c.moer }, { voce: o.ctrl, este: o.id });
 };
 
@@ -160,7 +162,7 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
     // T23: e uma só também para 'só virar' e sem 'para' (antes eram três varreduras por lista de opções)
     let B = M.memo['F' + j];
     if (!B) { B = M.memo['F' + j] = []; varreFontes(e, j, false, null, B, true); }
-    if (soVirar) B = M.memo['F' + j + 'v'] ??= B.filter((x: any) => custoSoVirar((x.a || M.atvDe(e, e.objs[x.id])[x.k]).custo));
+    if (soVirar) B = M.memo['F' + j + 'v'] ??= B.filter((x: any) => M.custoSoVirar((x.a || M.atvDe(e, e.objs[x.id])[x.k]).custo));
     const r: any[] = [];
     for (const x of B) {
       if (!x.dep) { r.push(x); continue; }
@@ -173,19 +175,17 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   varreFontes(e, j, soVirar, para, r, false);
   return r;
 };
-// soVirar: sem pagar mana nem vida ({T} e/ou sacrificar este: terreno, Lotus Petal, Treasure, Gold)
-const custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && c.sacrificar === 'este'));
 // molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
-function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean) {
+function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean, usados = new Set<number>()) {
   for (const id of e.campo) {
     const o = e.objs[id];
     if (o.ctrl !== j || M.ativBloqueada(e, o)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
-      if (soVirar && !custoSoVirar(a.custo)) return;
-      if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: a.custo.sacrificar === 'este' ? 1 : 0 }); return; }
+      if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
+      if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: a.custo.sacrificar ? 1 : 0 }); return; }
       const p = M.pacotesDe(e, o, a, { para });
-      if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: a.custo.sacrificar === 'este' ? 1 : 0 });
+      if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: a.custo.sacrificar ? 1 : 0 });
     });
   }
 }

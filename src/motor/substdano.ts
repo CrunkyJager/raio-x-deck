@@ -12,8 +12,8 @@ M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some(
 // criatura (com as substituições dela, o evento e o vínculo com a vida); ao jogador, nada
 function redirecionar(e: Estado, q: number, fonte: Obj | undefined, combate: boolean, o: Obj) {
   const v = M.substDano(e, q, { fonte, combate, o }); if (!(v > 0)) return 0;
-  M.danoEm(e, o, v, fonte ? { ...M.dadoDe(e, fonte), kw: M.kwDe(e, fonte), o: fonte } : { kw: [] });
-  M.evento(e, { ev: 'dano', fonte: fonte ? fonte.id : -1, combate, q: v, o: o.id });
+  const exc = M.danoEm(e, o, v, fonte ? { ...M.dadoDe(e, fonte), kw: M.kwDe(e, fonte), o: fonte } : { kw: [] });
+  M.evento(e, { ev: 'dano', fonte: fonte ? fonte.id : -1, combate, q: v, o: o.id, exc });
   if (fonte && M.temKw(e, fonte, 'vinculoVida')) M.ganharVida(e, fonte.ctrl, v);   // 702.15b
   return 0;
 }

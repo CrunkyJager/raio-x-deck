@@ -1,0 +1,21 @@
+// src/motor/mana-sac.ts — fonte de mana que sacrifica OUTRA permanente (Gilded Goose: "{T}, Sacrifice a Food: Add one mana of
+// any color", CR 605.1a) entra no plano automático de mana, por último (mana-plano.ts ordena por sac). Só ficha de artefato
+// que não é criatura (Comida, Pista, Tesouro…): sacrificar criatura (Skirk Prospector, Ashnod's Altar) é escolha da IA (manaEsc).
+// Uma permanente só paga uma fonte por varredura (usados): duas Geese e uma Comida = uma fonte.
+import { M, type Custo, type Estado, type Obj } from './nucleo';
+
+const SUB_OK = ['Food', 'Clue', 'Treasure', 'Blood', 'Gold', 'Map', 'Powerstone', 'Incubator'];
+// estático (sem estado): o sacrifício que a fonte de mana sabe pagar — 'este' (Lotus Petal) ou {f: {sub: [Food…]}, qtd 1}
+M.sacManaOk = (s: Custo['sacrificar']) => s === 'este' || !!s && typeof s === 'object' && !s.e && Object.keys(s).every(k => k === 'f' || k === 'qtd')
+  && (s.qtd === undefined || s.qtd === 1) && !!s.f && Object.keys(s.f).every(k => k === 'sub') && Array.isArray(s.f.sub) && s.f.sub.length > 0
+  && s.f.sub.every((x: string) => SUB_OK.includes(x));
+// soVirar: sem pagar mana nem vida ({T} e/ou sacrificar: terreno, Lotus Petal, Treasure, Gold, Goose)
+M.custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && M.sacManaOk(c.sacrificar)));
+// candidatas: suas, no campo, não criatura, sem habilidade de mana própria (a mesma ficha não paga duas vezes); as de menor VM primeiro
+M.candSacMana = (e: Estado, o: Obj, c: Custo) => M.objetosQue(e, { ...(c.sacrificar as any).f, ctrl: 'voce', zona: 'campo' }, { voce: o.ctrl, este: o.id })
+  .filter((x: Obj) => x.id !== o.id && !M.temTipo(e, x, 'Creature') && !M.atvDe(e, x).some(a => a.deMana));
+// na varredura das fontes: reserva uma candidata para esta fonte (true = pode); sem sacrificar de outra, sempre pode
+M.reservaSac = (e: Estado, o: Obj, c: Custo, usados: Set<number>) => {
+  if (!c.sacrificar || c.sacrificar === 'este') return true;
+  const x = M.candSacMana(e, o, c).find((y: Obj) => !usados.has(y.id)); if (x) usados.add(x.id); return !!x;
+};

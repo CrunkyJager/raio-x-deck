@@ -3,6 +3,7 @@ import './estado';
 import './contagem';
 import './mana';
 import './mana-plano';
+import './mana-sac';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';

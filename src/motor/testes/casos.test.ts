@@ -451,6 +451,17 @@ caso('702.34a', 'Dread Return: flashback "sacrifique três criaturas" (sem mana)
   const e = tem(3); conj(e, 'Dread Return'); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
   igual([noCampo(e), naZona(e, 0, 'exilio')], [['Hill Giant'], ['Dread Return']], 'as três sacrificadas, o Gigante voltou, Dread Return exilada');
 });
+caso('605.3a', 'Gilded Goose: "{T}, sacrifique uma Comida: qualquer cor" entra no plano de mana só quando falta — sem terreno paga o Llanowar com a Comida; com Floresta, a Comida fica', () => {
+  const joga = (terra: boolean) => {
+    const e = cena({ campo: [[0, 'Gilded Goose'], ...(terra ? [[0, 'Forest']] : [])], mao: [[0, 'Llanowar Elves']] }); e.pend = [];
+    M.criarFichas(e, 0, { nome: 'Food' }, 1); M.avancar(e);
+    ok(M.opcoesPrioridade(e, 0).some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Llanowar Elves'), 'Llanowar oferecido');
+    conj(e, 'Llanowar Elves'); resolveCom(e);
+    return [noCampo(e).includes('Llanowar Elves'), e.campo.some(id => (M.dadoDe(e, e.objs[id]).sub || []).includes('Food')), e.campo.some(id => e.objs[id].n === 'Gilded Goose' && e.objs[id].virada)];
+  };
+  igual(joga(false), [true, false, true], 'sem terreno: Goose virada e a Comida sacrificada');
+  igual(joga(true), [true, true, false], 'com Floresta: paga com ela, Goose e Comida ficam');
+});
 caso('608.2b', 'Gilded Drake: "still resolves if its target becomes illegal" — alvo morto com o gatilho na pilha, a troca não acontece e o Drake é sacrificado', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Grizzly Bears']], mao: [[0, 'Gilded Drake'], [0, 'Lightning Bolt']] });
   M.avancar(e); conj(e, 'Gilded Drake');
@@ -1934,20 +1945,20 @@ caso('106.6', 'mana restrita na reserva: Master of Dark Rites dá {B}{B}{B} só 
   respE(e, o => o.a === 'conjurar');
   igual([e.pilha.concat(e.campo).some(id => e.objs[id].n === 'Vampire Nighthawk'), J.restrita.length, M.somaMana(J.reserva)], [true, 0, 0], 'pagou o Nighthawk com a restrita');
 });
-caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose vira e sacrifica Food; Phyrexian Tower tem as duas', () => {
+caso('605.3a', 'mana com escolha: Krark-Clan só com artefato; Gilded Goose (sacrifica Food: fonte comum do plano, mana-sac.ts); Phyrexian Tower tem as duas', () => {
   const cx = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
   const e = cena({ campo: [[0, 'Krark-Clan Ironworks'], [0, 'Gilded Goose'], [0, 'Phyrexian Tower'], [0, 'Grizzly Bears']] });
   const [kci, goose, torre] = e.campo, de = (id: number) => M.opcoesPrioridade(e, 0).filter(o => o.a === 'manaEsc' && o.id === id);
   igual(de(kci).length, 1, 'Krark-Clan pode sacrificar a si mesma (é artefato)');
-  igual(de(goose).length, 0, 'Goose sem Food: não');
+  const fg = () => M.fontesDeMana(e, 0).filter(f => f.id === goose);
+  igual([de(goose).length, fg().length], [0, 0], 'Goose sem Food: não');
   igual(M.fontesDeMana(e, 0).filter(f => f.id === torre).length, 1, 'Tower: {T} → {C} segue no solver');
   igual(de(torre).length, 1, 'Tower: sacrificar criatura → {B}{B} é ação');
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Food' } }, cx, null);
-  igual(de(goose).length, 5, 'Goose com Food: uma por cor');
-  M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === goose && o.escolha === 2);
-  if (e.perg && e.perg.tipo === 'custo') respE(e, () => true);
+  igual([de(goose).length, fg().length, (fg()[0] || { pacotes: [] }).pacotes.length], [0, 1, 5], 'Goose com Food: fonte do plano, uma por cor');
+  M.ativarMana(e, 0, goose, fg()[0].k, 2);
   igual([e.objs[goose].virada, e.campo.some(id => e.objs[id].n === 'Food'), M.somaMana(e.jogs[0].reserva)], [true, false, 1], 'virou, a Food foi, 1 de mana');
-  igual(de(goose).length, 0, 'virada: não ativa de novo');
+  igual(fg().length, 0, 'virada: não ativa de novo');
 });
 caso('605.3a', 'mana com escolha: Runaway Steam-Kin tira 3 marcadores; Simian Spirit Guide se exila da mão', () => {
   const e = cena({ campo: [[0, 'Runaway Steam-Kin']], mao: [[0, 'Simian Spirit Guide'], [0, 'Simian Spirit Guide']] });
@@ -6712,6 +6723,23 @@ caso('120.10', "Rith: no seu passo final, só se uma criatura de um oponente lev
   const v = cena({ campo: [[0, 'Righteous Valkyrie']] }), va = objN(v, 0, 'Righteous Valkyrie');
   v.jogs[0].vida = 46; igual(M.poder(v, va), 2, '46: não');
   v.jogs[0].vida = 47; igual(M.poder(v, va), 4, '47 (40 + 7): +2/+2');
+});
+
+caso('120.10', "Magmatic Galleon: criaturas de oponentes levam dano excedente fora de combate → um Tesouro (uma vez por ação); dano exato ou de combate, não. Niv-Mizzet, Visionary: só dano fora de combate", () => {
+  ok(M.carta('Magmatic Galleon').gat.every((g: Gatilho) => M.gatOk(g)), 'Galleon aceito');
+  const e = cena({ campo: [[0, 'Magmatic Galleon'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Llanowar Elves']] });
+  const gal = M.carta('Magmatic Galleon').gat.length - 1, daGal = () => e.pend.filter((p: any) => p.fonte === objN(e, 0, 'Magmatic Galleon').id && p.k === gal).length;
+  const dano = (id: number, q: number) => M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: q }, { voce: 0, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  dano(objN(e, 1, 'Hill Giant').id, 3); igual(daGal(), 0, '3 no Gigante 3/3: letal exato, sem Tesouro');
+  dano(objN(e, 0, 'Llanowar Elves').id, 5); igual(daGal(), 0, 'excesso na minha criatura: não');
+  dano(objN(e, 1, 'Grizzly Bears').id, 5); igual(daGal(), 1, '5 no Urso 2/2: excedente, um Tesouro');
+  e.pend = []; M.executar(e, { op: 'dano', em: { todos: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' } }, qtd: 9 }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual(daGal(), 1, 'duas criaturas com excesso na mesma mágica: um Tesouro só ("one or more")');
+  e.pend = []; M.evento(e, { ev: 'dano', fonte: objN(e, 0, 'Llanowar Elves').id, combate: true, q: 9, o: objN(e, 1, 'Grizzly Bears').id, exc: true });
+  igual(daGal(), 0, 'excesso de combate: não');
+  const n = cena({ campo: [[0, 'Niv-Mizzet, Visionary'], [0, 'Grizzly Bears']] }), urso = objN(n, 0, 'Grizzly Bears').id;
+  M.evento(n, { ev: 'dano', fonte: urso, combate: true, q: 2, jog: 1 }); igual(n.pend.length, 0, 'Niv: dano de combate no oponente não compra');
+  M.evento(n, { ev: 'dano', fonte: urso, combate: false, q: 2, jog: 1 }); igual(n.pend.length, 1, 'Niv: fora de combate compra');
 });
 
 caso('602.2', "Runic Armasaur: um oponente ativa habilidade (não de mana) de criatura ou terreno → pode comprar; a minha não", () => {
