@@ -236,5 +236,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Dicas do lote 34: com Linvala/Needle o oponente pode nem parar na prioridade: ler M.ativBloqueada(e, o[, mana]). "Sem ataque"
   precisa ate(e,'atacar') + fecha(e,'atacar'), senão o agente ataca sozinho. Dano: ler logo depois do resolveTudo (joga anda até
   a limpeza).
+- 11/12 ~23h: lote 35 (banco30-lote35, 22 verdes, 2 reprovadas): The Master, Vault 12, Teval, Six (moer e retraçar), The Gitrog
+  Monster, Jan Jansen, Urza Chief Artificer, Hall of Heliod's Generosity, Spara's HQ, The World Tree, Leyline of the Guildpact,
+  Santuários (Northern/Southern Air Temple, Crescent Island Temple, The Spirit Oasis, Kyoshi Island Plaza, Aang's Journey), Zur the
+  Enchanter, Zur Eternal Schemer, Vivi Ornitier, Bilbo, Struggle for Project Purity. REPROVADAS: Colossal Grave-Reaver
+  (vaiCemiterio com grupo + doEvento) e White Lotus Hideout (filtro {1},{T}: 1 cor fora do pagamento).
+- Dicas do lote 35: tipo básico é subtipo (M.dadoDe(e,o).sub), não M.temTipo. ativa(e,n,k): k conta só as 'ativar' oferecidas
+  (a de mana não). Depois do joga o turno pode já ser do oponente: olhar e.turno.ativo antes de andar.
 ## Próximo
-1. Lote 35 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 36 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
