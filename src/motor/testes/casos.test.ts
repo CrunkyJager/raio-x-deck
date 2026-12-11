@@ -12645,6 +12645,22 @@ caso('614.1c', "lote 101: Turntimber Symbiosis — a criatura de valor de mana a
   const b = roda('Grizzly Bears'), a = roda('Serra Angel');
   igual([b.zona, b.marc['+1/+1'], a.zona, a.marc['+1/+1'] || 0], ['campo', 3, 'campo', 0], 'Bears com 3, Angel (vm 5) sem');
 });
+caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
+  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
+  e.turno.ativo = 0; e.turno.passo = 'principal1';
+  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
+  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
+  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
+  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
+});
+caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
+  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
+  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
+  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
+  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
+  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

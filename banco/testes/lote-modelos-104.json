@@ -1,0 +1,18 @@
+{
+ "bloco": "lote-modelos-104",
+ "por": "adepto-b",
+ "em": "2026-12-11",
+ "nota": "feitiço/instantânea lendária só conjura com criatura ou planeswalker lendário seu no campo (205.4e, regra do motor); Domri +1 deixa as mágicas de criatura do turno inanuláveis",
+ "casos": [
+  {
+   "carta": "Urza's Ruinous Blast",
+   "situacao": "na mão com mana, sem criatura lendária; depois com uma criatura lendária no campo (comandante só no comando não conta)",
+   "espera": "sem lenda não aparece para conjurar; com lenda, conjura"
+  },
+  {
+   "carta": "Domri, Anarch of Bolas",
+   "situacao": "usa o +1 e conjura uma criatura; o oponente tenta anular",
+   "espera": "a criatura não é anulada; uma mágica que não é criatura continua anulável"
+  }
+ ]
+}
