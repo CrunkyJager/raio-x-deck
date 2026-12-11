@@ -541,6 +541,20 @@ export function cmdBusca(cmd: string, carta: string): boolean {
   return ((k as any).atv || []).some((a: any) => a.lealdade == null && !(a.custo?.sacrificar === 'este') && (a.fx || []).some((fx: any) => fx.op === 'buscar' && fx.f && typeof fx.f === 'object'
     && !LAND(fx.f) && ((fx.f.super || []).length || (fx.f.sub || []).length || (fx.f.tipo || []).some((t: string) => t !== 'Card')) && bate(c, fx.f)));
 }
+/** T76: o comandante conta as suas permanentes de um tipo escolhido (The Unluckiest Planeswalker: "draw two cards for each Aura you
+ *  control"): cada uma que bate é peça do plano. Só filtro que escolhe (subtipo, super ou artefato/encantamento); criatura e terreno não. */
+export function cmdConta(cmd: string, carta: string): boolean {
+  const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
+  if (!k || !c || k === c || c.tipos.includes('Land')) return false;
+  const filtros: any[] = [];
+  const anda = (x: any): void => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(anda); return; }
+    if (x.conta && x.conta.de && typeof x.conta.de === 'object' && x.conta.de.f) filtros.push(x.conta.de.f);
+    for (const v of Object.values(x)) anda(v); };
+  anda([(k as any).atv, (k as any).gat, (k as any).est]);
+  return filtros.some(f => f && typeof f === 'object' && f.ctrl === 'voce' && (!f.zona || f.zona === 'campo')
+    && ((f.sub || []).length || (f.super || []).length || (f.tipo || []).some((t: string) => t === 'Artifact' || t === 'Enchantment'))
+    && !(f.tipo || []).some((t: string) => t === 'Creature' || t === 'Land') && bate(c, f));
+}
 /** T75: a habilidade ativada que se repete mais cara do comandante, em manas (Sisay: WUBRG = 5). Mana que chega depois dele ainda paga isso. */
 export function cmdGastaMana(cmd: string): number {
   const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]]; if (!k) return 0;

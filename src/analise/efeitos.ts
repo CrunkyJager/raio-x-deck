@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, cmdBusca, cmdGastaMana, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, cmdBusca, cmdConta, cmdGastaMana, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -53,7 +53,8 @@ export function planoDe(A: Analise) {
   else {
     // T29 (c): o banco próprio de cada comandante; null = fora do banco ou com falta (esse vai para a regex de reserva)
     const banco = A.cmds.map((c: Carta) => est.semBanco ? null : comandanteBanco(c.name));
-    for (const pl of PLANOS) { const v = pelosComandantes(pl, { A, o, nome, mv, nAnexo, ativos, pb }, banco); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
+    const comFalta = A.cmds.map((c: Carta) => est.semBanco ? null : comandanteBanco(c.name, true));
+    for (const pl of PLANOS) { const v = pelosComandantes(pl, { A, o, nome, mv, nAnexo, ativos, pb }, banco, comFalta); if (v) { ativos.add(pl.k); valor[pl.k] = v; } }
     if (ativos.size) fonte = 'comandante';
     // T30: o comandante que serve a um plano de lado (o gatilho é de outro plano, o efeito é deste) liga esse plano com meia força
     for (const pl of PLANOS) if (!ativos.has(pl.k) && pl.peloBancoFraco && banco.some(b => b && pl.peloBancoFraco!(b, { A, o, nome, mv, nAnexo, ativos, pb }))) fracos.add(pl.k);
@@ -203,6 +204,7 @@ export function valorPlano(A: Analise, c: Carta) {
   else if (!est.semBanco && A.cmds.some(k => cmdUsaPressa(k.name, c.name))) { soma(1, `dá pressa a ${P.nome}: ele vira para usar a habilidade no turno em que entra`); peca += 1; }
   // T72: faz o gatilho do comandante disparar mais uma vez (Harmonic Prodigy no Nekusar: Prodigy → Marjhan −4,0 nos pares)
   if (!est.semBanco && A.cmds.some(k => cmdBusca(k.name, c.name))) { soma(1, `${P.nome} a busca direto para o campo: é uma das peças dele`); peca += 1; }   // T75: Sisay e as lendárias
+  else if (!est.semBanco && A.cmds.some(k => cmdConta(k.name, c.name))) { soma(1, `${P.nome} conta cada uma delas: é uma das peças dele`); peca += 1; }   // T76: Unluckiest e as Auras
   if (!anima && !est.semBanco && A.cmds.some(k => cmdDobrado(k.name, c.name))) { soma(2, `${P.nome} dispara duas vezes com ela`); peca += 2; }
   if (rl.has('ramp') && P.mv >= 3 && !e.anexo) {
     const tr = tipoRamp(c), cv = custoRamp(c);

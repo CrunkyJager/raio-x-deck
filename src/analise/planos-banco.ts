@@ -30,17 +30,20 @@ const custos = (c: Obj): Obj[] => (c.atv || []).map((a: Obj) => a.custo).filter(
 
 const CACHE = new Map<string, ComandanteBanco | null>();
 /** o comandante como o banco o conhece por inteiro; null = fora do banco ou com falta (vale a regex de reserva) */
-export function comandanteBanco(nome: string): ComandanteBanco | null {
-  if (CACHE.has(nome)) return CACHE.get(nome)!;
+/** comFalta (T76): devolve também o comandante com frase em `falta`: o que está escrito vale (The Unluckiest Planeswalker
+ *  conta Auras), mas só como acréscimo à regex de reserva, nunca no lugar dela */
+export function comandanteBanco(nome: string, comFalta = false): ComandanteBanco | null {
+  const chave = comFalta ? '\u0000' + nome : nome;
+  if (CACHE.has(chave)) return CACHE.get(chave)!;
   const B = bancoProprio(), carta = (B[nome] || B[nome.split(' // ')[0]]) as (CartaB & Obj) | undefined;
   const perfil = carta ? perfilBanco(carta.n) : null;
   let res: ComandanteBanco | null = null;
-  if (carta && perfil && !perfil.falta) {
+  if (carta && perfil && (comFalta || !perfil.falta)) {
     const objs: Obj[] = [], objsSemFicha: Obj[] = [];
     junta(carta, objs, false); junta(carta, objsSemFicha, true);
     res = { carta, perfil, objs, objsSemFicha };
   }
-  CACHE.set(nome, res);
+  CACHE.set(chave, res);
   return res;
 }
 
@@ -59,7 +62,11 @@ export const temKw = (b: ComandanteBanco, ...kws: string[]) => b.objs.some(o => 
 export const custoSacrifica = (b: ComandanteBanco) => custos(b.carta).filter(c => c.sacrificar).map(c => c.sacrificar.f || {});
 /** o gatilho é só da própria carta ("Whenever ~ attacks"), não do time */
 export const soEste = (g: Obj) => !!g.quem && typeof g.quem === 'object' && g.quem.este === true;
-const tipos = (f: Obj | undefined): string[] => f && typeof f === 'object' ? [...(f.tipo || []), ...(f.tipoTodos || [])] : [];
+/** T76: subtipo que só existe num tipo já diz o tipo (Aura/Curse → encantamento; Equipment/Treasure → artefato): The Unluckiest Planeswalker conta "Auras que você controla" */
+const SUB_ENCANT = new Set(['Aura', 'Curse', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Rune', 'Room', 'Case', 'Background', 'Shard']);
+const SUB_ARTEF = new Set(['Equipment', 'Vehicle', 'Treasure', 'Food', 'Clue', 'Blood', 'Fortification', 'Gold', 'Map', 'Powerstone', 'Incubator', 'Junk', 'Attraction', 'Contraption']);
+export const tiposDoSub = (subs: unknown): string[] => Array.isArray(subs) && subs.length > 0 ? [...new Set(subs.map(x => SUB_ENCANT.has(x) ? 'Enchantment' : SUB_ARTEF.has(x) ? 'Artifact' : '').filter(Boolean))] : [];
+const tipos = (f: Obj | undefined): string[] => f && typeof f === 'object' ? [...(f.tipo || []), ...(f.tipoTodos || []), ...tiposDoSub(f.sub)] : [];
 export const ehTipo = (f: Obj | undefined, ...t: string[]) => tipos(f).some(x => t.includes(x));
 /** filtro do que é seu (você controla ou é dono) */
 export const ehSeu = (f: Obj | undefined) => !!f && typeof f === 'object' && (f.ctrl === 'voce' || f.dono === 'voce');
@@ -90,7 +97,7 @@ export const compraQuando = (b: ComandanteBanco, quem: (g: Obj) => boolean) => g
 export const poderAlto = (f: Obj) => !!f.poder && typeof f.poder === 'object' && typeof f.poder.min === 'number' && f.poder.min >= 4;
 /** conta "quantos você controla" de criaturas/fichas/um tipo de criatura: escala com a mesa larga */
 export const contaMesa = (b: ComandanteBanco) => b.objsSemFicha.some(o => o.o === 'quantos' && o.de && typeof o.de === 'object' && o.de.f
-  && o.de.f.ctrl === 'voce' && (o.de.f.zona === 'campo' || !o.de.f.zona) && !o.de.f.atacando && !o.de.f.comEquipamento && (ehTipo(o.de.f, 'Creature') || (o.de.f.sub || []).length || o.de.f.ficha));
+  && o.de.f.ctrl === 'voce' && (o.de.f.zona === 'campo' || !o.de.f.zona) && !o.de.f.atacando && !o.de.f.comEquipamento && (ehTipo(o.de.f, 'Creature') || ((o.de.f.sub || []).length && !tiposDoSub(o.de.f.sub).length) || o.de.f.ficha));   // T76: contar Auras não é ir largo
 /** filtros sem os de "pode jogar do cemitério" (Muldrotha joga todo tipo de permanente do cemitério: é plano de cemitério, não de tipo) */
 export const filtrosForaDoCemit = (b: ComandanteBanco) => { const jogaCemit = new Set(estaticas(b).filter(e => e.modo === 'podeJogar' && e.de === 'cemiterio').map(e => e.afeta)); return filtros(b).filter(f => !jogaCemit.has(f)); };
 /** a carta/permanente é de um oponente (cemitério, grimório ou mesa dele) */
