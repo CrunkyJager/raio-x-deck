@@ -13042,6 +13042,22 @@ caso('608.2h', "lote 110: Tinder Wall sacrificada no custo — o gigante que ela
   ok(M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: foto } } as any), 'com a foto da parede: é a criatura que ela bloqueava');
   ok(!M.bate(e, hg, f, { voce: 0, este: tw.id, lki: { este: { id: tw.id, ts: -1 } } } as any), 'foto de outro objeto: não vale');
 });
+caso('700.13', "lote 111: Magda, the Hoardmaster — crime (mirar oponente ou coisa dele) cria Tesouro virado, uma vez por turno; mirar o que é seu não", () => {
+  const e = cena({ campo: [[0, 'Magda, the Hoardmaster'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], [0, 'Lightning Bolt']] }); e.pend = [];
+  const tes = () => e.campo.map(id => e.objs[id]).filter(o => o.ficha && o.ctrl === 0 && o.n === 'Treasure');
+  ok(M.gatOk(M.carta('Magda, the Hoardmaster').gat[0]), 'gatilho aceito');
+  M.avancar(e); conj(e, 'Lightning Bolt'); alvoObj(e, 'Hill Giant'); resolvePilha(e); igual(tes().length, 0, 'mirar o próprio gigante não é crime');
+  conj(e, 'Lightning Bolt'); alvoJog(e, 1); resolvePilha(e); igual(tes().length, 1, 'mirar o oponente: Tesouro'); ok(tes()[0].virada, 'entra virado');
+  conj(e, 'Lightning Bolt'); alvoObj(e, 'Grizzly Bears'); resolvePilha(e); igual(tes().length, 1, 'segundo crime no turno: nada');
+  igual([e.jogs[1].vida, naZona(e, 1, 'cemiterio')], [37, ['Grizzly Bears']], 'os Bolts resolveram');
+});
+caso('115.3', "lote 111: Unlicensed Hearse — até duas cartas de UM cemitério só: depois da primeira, só sobram as do mesmo cemitério", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Unlicensed Hearse'], [1, 'Grizzly Bears', { zona: 'cemiterio' }], [1, 'Hill Giant', { zona: 'cemiterio' }], [2, 'Forest', { zona: 'cemiterio' }]] }); e.pend = [];
+  const uh = objN(e, 0, 'Unlicensed Hearse'); M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === uh.id);
+  ok(e.perg.tipo === 'alvo', 'pede alvo'); respE(e, o => o.a === 'alvo' && o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears');
+  const ops = e.perg.ops.filter((o: Opcao) => o.a === 'alvo').map((o: Opcao) => e.objs[o.o!].n);
+  igual(ops, ['Hill Giant'], 'a Forest de outro cemitério não aparece');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -1064,6 +1064,10 @@
      "const": true,
      "description": "\"that each have a different mana value\" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente"
     },
+    "mesmoJogador": {
+     "const": true,
+     "description": "\"from a single graveyard\" / \"controlled by the same player\": todos os alvos do grupo são do mesmo jogador (permanente = de quem controla, carta fora do campo = do dono; Unlicensed Hearse)"
+    },
     "mira": {
      "type": "object",
      "properties": {
