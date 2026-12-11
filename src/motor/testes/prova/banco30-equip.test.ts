@@ -111,7 +111,7 @@ prova('Mossfire Valley', "{1}, {T}: {R}{G} (paga Goblin Anarchomancer com um Was
 prova('Brushland', '{T}: {G} ou {W} com 1 de dano (paga Sram com um Wastes)', () => {
   const e = cena({ campo: [[0, 'Brushland'], [0, 'Wastes']], mao: [[0, 'Sram, Senior Edificer']] }); ok(podeConjurar(e, 'Sram, Senior Edificer'), 'W');
 });
-reprovada('Spire of Industry', '{T}, 1 de vida: qualquer cor se você controla artefato (paga Sram com um Wastes)', 'com Shadowspear no campo, fontesDeMana mostra a habilidade k=1 com as 5 cores, mas o Sram ({1}{W}) não aparece para conjurar com Spire + Wastes (custo de vida na mana não entra no pagamento?)', () => {
+prova('Spire of Industry', '{T}, 1 de vida: qualquer cor se você controla artefato (paga Sram com um Wastes)', () => {
   const e = cena({ campo: [[0, 'Spire of Industry'], [0, 'Wastes'], [0, 'Shadowspear']], mao: [[0, 'Sram, Senior Edificer']] }); ok(podeConjurar(e, 'Sram, Senior Edificer'), 'W com artefato');
   const f = cena({ campo: [[0, 'Spire of Industry'], [0, 'Wastes']], mao: [[0, 'Sram, Senior Edificer']] }); ok(!podeConjurar(f, 'Sram, Senior Edificer'), 'sem artefato só {C}');
 });
@@ -125,7 +125,7 @@ prova("Slayers' Stronghold", '{R}{W}, {T}: criatura alvo +2/+0, vigilância e pr
 prova('Puresteel Paladin', 'Equipamento seu entra: pode comprar 1', () => {
   const e = cena({ campo: [[0, 'Puresteel Paladin'], ...W(1)], mao: [[0, 'Shadowspear']] }); joga(e, 'Shadowspear', sim); igual(mao(e), 1);
 });
-reprovada('Puresteel Paladin', 'metalurgia: com 3+ artefatos, equipar custa {0}', 'com Paladin + Shadowspear + Mind Stone + Sol Ring (4 artefatos) e nenhum terreno, o equipar {0} não é oferecido (vai direto ao ataque)', () => {
+prova('Puresteel Paladin', 'metalurgia: com 3+ artefatos, equipar custa {0}', () => {
   const e = cena({ campo: [[0, 'Puresteel Paladin'], [0, 'Shadowspear'], [0, 'Mind Stone', { virada: true }], [0, 'Sol Ring', { virada: true }]] });
   equipa(e, 'Shadowspear', 'Puresteel Paladin'); igual(pt(e, objN(e, 0, 'Puresteel Paladin')), [3, 3]);
 });
@@ -149,7 +149,7 @@ prova('Bastion Protector', 'criaturas comandante suas +2/+2 e indestrutível', (
   const e = cena({ cmd: ['Sram, Senior Edificer'], campo: [[0, 'Bastion Protector'], [0, 'Grizzly Bears']] }); const i = e.por(0, 'Sram, Senior Edificer'); i.cmd = true;
   igual(pt(e, i), [4, 4]); ok(M.temKw(e, i, 'indestrutivel'), 'indestrutível'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [2, 2]);
 });
-reprovada('Akiri, Fearless Voyager', 'atacar um jogador com criatura equipada: compra 1', 'ataquei o oponente com o urso equipado (Shadowspear, 3/3, 3 de dano) e não comprei: mão 0', () => {
+prova('Akiri, Fearless Voyager', 'atacar um jogador com criatura equipada: compra 1', () => {
   const e = cena({ campo: [[0, 'Akiri, Fearless Voyager'], [0, 'Shadowspear'], ...W(2), [0, 'Grizzly Bears']] }); equipa(e, 'Shadowspear', 'Grizzly Bears');
   const m0 = mao(e); ataca(e, ['Grizzly Bears']); igual(mao(e), m0 + 1);
 });

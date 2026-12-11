@@ -1,6 +1,6 @@
 // src/motor/testes/prova/lotes-spiritseer.test.ts — T69: prova das cartas que o SPIRITSEER escreveu/consertou (lote a lote).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, conj, ativa, resolveTudo, naZona, noCampo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar, passarAte } from './ajuda';
 
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const joga = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, sim); };
@@ -270,4 +270,67 @@ prova(wrenn, '−2: mói 3 e pode pôr na mão uma permanente das moídas (não 
 prova(wrenn, 'seus terrenos têm "{T}: uma mana de qualquer cor"', () => {
   const e = cena({ campo: [[0, wrenn], [0, 'Wastes']] }); const w = objN(e, 0, 'Wastes');
   ok(M.fontesDeMana(e, 0).some((x: any) => x.id === w.id && x.pacotes.length >= 5), 'Wastes dá qualquer cor');
+});
+
+// ---------- lote 96: gatilho atrasado no próximo passo final leva ao cemitério o que ainda está no exílio ----------
+const spawns = (e: any) => e.campo.filter((id: number) => e.objs[id].ctrl === 0 && (M.dadoDe(e, e.objs[id]).sub || []).includes('Spawn')).map((id: number) => e.objs[id]);
+const aoFinal = (e: any) => { passarAte(e, 'final'); M.avancar(e); resolveTudo(e); };   // passarAte para antes da prioridade: o avancar põe o gatilho do passo final na pilha
+const glimpse = (terreno: boolean) => {
+  const e = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, 'Glimpse the Impossible']] });
+  e.por(0, 'Opt', { zona: 'exilio' });   // já estava no exílio antes: fica
+  topo(e, 0, ['Forest', 'Lightning Bolt', 'Grizzly Bears']);
+  M.avancar(e); conj(e, 'Glimpse the Impossible'); resolveTudo(e);
+  igual(exiladas(e, 0).sort(), ['Forest', 'Grizzly Bears', 'Lightning Bolt', 'Opt'], 'exilou as 3 do topo');
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, alvoJ(1)); igual(e.jogs[1].vida, 37, 'jogou o Bolt do exílio');
+  if (terreno) { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Forest'); resolveTudo(e); ok(noCampo(e, 0).includes('Forest'), 'Forest jogada do exílio'); }
+  aoFinal(e); return e;
+};
+prova('Glimpse the Impossible', 'exila o topo 3 e joga neste turno; no passo final as que ficaram vão ao cemitério e viram Eldrazi Spawn', () => {
+  const e = glimpse(false);
+  igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Glimpse the Impossible', 'Grizzly Bears', 'Lightning Bolt'], 'Forest e Bears foram ao cemitério');
+  igual(exiladas(e, 0), ['Opt'], 'a que já estava no exílio fica');
+  const f = spawns(e); igual(f.length, 2, 'duas fichas'); igual([M.poder(e, f[0]), M.resistencia(e, f[0])], [0, 1], '0/1');
+  ok(!(M.dadoDe(e, f[0]).cores || ''), 'incolor');
+  // "Sacrifice this token: Add {C}": fonte de mana com {C} (o resolveTudo já passou o turno: a prioridade é do oponente)
+  const fs = M.fontesDeMana(e, 0).filter((x: any) => x.id === f[0].id); ok(fs.flatMap((x: any) => x.pacotes).some((p: any) => p.C === 1), 'sacrifique: {C}');
+});
+prova('Glimpse the Impossible', 'jogou o Forest como terreno: sobra 1 no exílio e sai 1 ficha', () => {
+  const e = glimpse(true);
+  ok(noCampo(e, 0).includes('Forest'), 'Forest fica no campo'); igual(spawns(e).length, 1, 'uma ficha (só o Bears)');
+  ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'Bears no cemitério');
+});
+prova('Mnemonic Betrayal', 'exila os cemitérios dos oponentes; conjura de lá com mana de qualquer tipo; no passo final o resto volta ao dono', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Swamp'], ...terrenos(3, 0, 'Wastes')], mao: [[0, 'Mnemonic Betrayal']] });
+  for (const n of ['Counterspell', 'Grizzly Bears', 'Forest']) e.por(1, n, { zona: 'cemiterio' });
+  e.por(0, 'Opt', { zona: 'cemiterio' });
+  M.avancar(e); conj(e, 'Mnemonic Betrayal'); resolveTudo(e);
+  igual(naZona(e, 1, 'cemiterio'), [], 'cemitério do oponente exilado'); igual(exiladas(e, 1).sort(), ['Counterspell', 'Forest', 'Grizzly Bears']);
+  igual(naZona(e, 0, 'cemiterio'), ['Opt'], 'o seu fica'); igual(exiladas(e, 0), ['Mnemonic Betrayal'], 'a Betrayal vai ao exílio');
+  ok(podeConjurar(e, 'Grizzly Bears'), 'Bears ({1}{G}) pago com Wastes');
+  ok(!e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id]?.n === 'Forest'), 'Forest não se joga (só mágicas)');
+  conj(e, 'Grizzly Bears'); resolveTudo(e); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Bears seu no campo');
+  aoFinal(e);
+  igual(naZona(e, 1, 'cemiterio').sort(), ['Counterspell', 'Forest'], 'voltam ao cemitério do dono'); igual(exiladas(e, 1), []);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'o Bears conjurado fica');
+});
+
+// ---------- lote 97: Lion's Eye Diamond — descartar a mão é custo; só com prioridade ("activate only as an instant") ----------
+const led = "Lion's Eye Diamond";
+// ativa direto pela fonte: com a mão descartada não sobra jogada e o laço de prioridade passa sozinho (a reserva esvaziaria)
+const fonteLed = (e: any, o = { soVirar: false }) => M.fontesDeMana(e, 0, o).find((f: any) => f.id === objN(e, 0, led).id);
+const usaLed = (e: any, cor = 'R') => { const fo = fonteLed(e)!; ok(fo, 'LED ativável com prioridade'); M.ativarMana(e, 0, fo.id, fo.k, fo.pacotes.findIndex((p: any) => p[cor] === 3)); };
+prova(led, 'descarta a mão e sacrifica: três manas de UMA cor', () => {
+  const e = cena({ campo: [[0, led]], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] });
+  const pk = fonteLed(e)!.pacotes; ok([...'WUBRG'].every(c => pk.some((p: any) => p[c] === 3)), 'qualquer uma das 5 cores');
+  ok(pk.every((p: any) => Object.values(p).filter(v => v).length === 1), 'nunca mistura cores');
+  usaLed(e, 'R'); igual(e.jogs[0].reserva.R, 3, 'RRR');
+  igual(naZona(e, 0, 'mao'), [], 'mão vazia'); igual(naZona(e, 0, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', led], 'mão e LED no cemitério');
+});
+prova(led, 'não paga mágica sendo conjurada: a mana tem que estar na reserva antes', () => {
+  const e = cena({ campo: [[0, led]], mao: [[0, 'Grizzly Bears']] });
+  ok(!fonteLed(e, { soVirar: true }), 'fora das fontes para pagar'); ok(!podeConjurar(e, 'Grizzly Bears'), 'Bears não aparece só com o LED');
+});
+prova(led, 'com a mão vazia também ativa (descartar mão vazia é pagável)', () => {
+  const e = cena({ campo: [[0, led]] });
+  usaLed(e, 'G'); igual(e.jogs[0].reserva.G, 3); ok(naZona(e, 0, 'cemiterio').includes(led), 'sacrificado');
 });

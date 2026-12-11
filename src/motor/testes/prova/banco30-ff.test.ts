@@ -53,7 +53,7 @@ prova('Summoning Materia', 'presa a uma criatura: conjura criatura do topo do gr
   ok(!podeConjurar(e, 'Llanowar Elves'), 'solta: não conjura do topo'); equipa(e, 'Summoning Materia', 'Grizzly Bears');
   ok(podeConjurar(e, 'Llanowar Elves'), 'Llanowar Elves do topo ({G} do urso)');
 });
-reprovada("Trailblazer's Boots", 'equipada tem travessia de terreno não básico', 'defensor com Command Tower: o Hill Giant ainda aparece para bloquear o urso equipado (est naoPodeSerBloqueada com ctrl "atacado")', () => {
+prova("Trailblazer's Boots", 'equipada tem travessia de terreno não básico', () => {
   const e = cena({ campo: [[0, "Trailblazer's Boots"], ...W(2), [0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Command Tower']] });
   equipa(e, "Trailblazer's Boots", 'Grizzly Bears'); const b = objN(e, 0, 'Grizzly Bears');
   ate(e, 'atacar'); atacaCom(e, b); fecha(e, 'atacar'); igual(bloqueaveis(e, [b.id]), [], 'defensor com terreno não básico: não bloqueia'); igual(e.jogs[1].vida, 38);
