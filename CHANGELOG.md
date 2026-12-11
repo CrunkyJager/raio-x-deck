@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.302.0 — 11/12/2026 · Magda, barganha e provas 33
+- SPIRITSEER (lotes 110–112): Tinder Wall (fonte do dano no bloqueio), Magda (evento crime, 700.13), Reckoner Bankbuster (tripular), Unlicensed Hearse (um cemitério só), barganha (702.166: Realm-Scorcher Hellkite, Beseech the Mirror).
+- EXARCH (T69 lote 33): rodas de compra, anjos e ganho de vida, Land Tax, Luminarch, Cleansing Nova, Steam-Kin, Myriad Landscape; Magda, Hearse, Bankbuster, Realm-Scorcher e Beseech viram prova.
+- Banco de 30 (run 48883064858 × v0.301): 29 comuns −0,03, total +1,88, erros 0.
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2938 · lacunas 387.
+
 ## v0.301.0 — 11/12/2026 · Maldições do Unluckiest, lotes 108–109, provas 30–32
 - WRAITHSEER: maldições do The Unluckiest Planeswalker (Curse of Vengeance perde o jogo, Return to Dust com 2º alvo diferente, Crypt Incursion pelo resultado do exílio).
 - SPIRITSEER (lotes 108–109): Nicol Bolas, Dragon-God +1 exila da mão; Pariah, Thirst for Knowledge, Arcane Adaptation, Koma e Tree of Perdition conferidas em jogo.
