@@ -4120,6 +4120,20 @@ caso('702.122a', "Prodigy's Prototype: o Piloto (1/1) tripula como se tivesse 2 
   ok(ks >= 0 && !M.podeAtivar(f, 0, b, ks), 'selar 3 não conta o bônus: o Piloto sozinho não sela');
 });
 
+caso('702.171a', "Country Roads: o Piloto (1/1) sela e tripula como se tivesse 2 de poder a mais", () => {
+  ok(!M.carta('Country Roads').falta, 'saiu do falta');
+  const piloto = M.carta('Country Roads').atv[1].fx[0].token;
+  const f = cena({ campo: [[0, 'Caustic Bronco']] }); f.pend = [];
+  const [q] = M.criarFichas(f, 0, piloto, 1); q.doente = false; const b = f.objs[f.campo[0]];
+  const ks = M.atvDe(f, b).findIndex(a => a._selar);
+  ok(ks >= 0 && M.podeAtivar(f, 0, b, ks), 'selar 3 só com o Piloto (1 + 2)');
+  const e = cena({ campo: [[0, 'Rolling Hamsphere']] }); e.pend = [];
+  const [p] = M.criarFichas(e, 0, piloto, 1); p.doente = false; const h = e.objs[e.campo[0]];
+  const kt = M.atvDe(e, h).findIndex(a => a._tripular);
+  ok(kt >= 0 && M.podeAtivar(e, 0, h, kt), 'tripular 3 só com o Piloto');
+  igual(M.poder(e, p), 1, 'o poder dele continua 1');
+});
+
 caso('701.19', "buscar até uma contagem (Scapeshift: tantos terrenos quanto sacrificou; The World Tree: quantos God quiser); ganhar vida igual à resistência de quem entrou (Verdant Sun's Avatar)", () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest']] });
   const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };

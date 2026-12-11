@@ -1974,6 +1974,7 @@ export interface RxEst {
     | 'deveBloquear'
     | 'danoPelaResist'
     | 'tripulaComMais'
+    | 'selaComMais'
     | 'darFuga'
     | 'darRetrace'
     | 'darBis'
