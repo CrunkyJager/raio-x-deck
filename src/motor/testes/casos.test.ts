@@ -12950,6 +12950,43 @@ caso('104.3e', "lote 107: Nicol Bolas, Dragon-God −8 — perde só o oponente 
   for (const f of fxs) M.executar(e, f, { voce: 0, este: nb.id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, (_j: number, _t: string, ops: any[]) => ops[0]);
   igual([!!e.jogs[1].saiu, !!e.jogs[2].saiu, !!e.jogs[0].saiu], [true, false, false], 'o do urso perde; o do Krenko fica; você fica');
 });
+caso('613.1f', "lote 108: Nicol Bolas, Dragon-God tem as habilidades de lealdade dos outros planeswalkers (até do oponente); usa a lealdade dele", () => {
+  const e = cena({ campo: [[0, 'Nicol Bolas, Dragon-God'], [1, 'Garruk Wildspeaker']] }); e.pend = [];
+  const nb = objN(e, 0, 'Nicol Bolas, Dragon-God'), gw = objN(e, 1, 'Garruk Wildspeaker'), l0 = gw.marc.loyalty;
+  const atv = M.atvDe(e, nb); igual(atv.length, 6, 'as 3 dele + as 3 do Garruk');
+  const k = atv.findIndex(a => a.lealdade === -1 && (a.fx || []).some((f: Efeito) => f.op === 'ficha')); ok(k >= 3, 'o −1 do Garruk');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === nb.id && o.k === k); resolvePilha(e);
+  igual(nb.marc.loyalty, 3, 'Bolas 4 → 3'); igual(gw.marc.loyalty, l0, 'o Garruk não muda');
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 1, 'ficha 3/3 do Bolas');
+  igual(M.opcoesPrioridade(e, 0).filter(o => o.a === 'ativar' && o.id === nb.id).length, 0, 'uma de lealdade por turno (606.3)');
+});
+caso('707.10', "lote 108: Dynaheir — depois do {T}, a próxima habilidade (não de mana) paga com 4+ de mana é copiada; com menos, não", () => {
+  const e = cena({ campo: [[0, 'Dynaheir, Invoker Adept'], [0, "Rogue's Passage"], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const dy = objN(e, 0, 'Dynaheir, Invoker Adept'), rp = objN(e, 0, "Rogue's Passage"), gb = objN(e, 0, 'Grizzly Bears');
+  const a = M.dadoDe(e, dy).atv[0]; ok(M.fxSuportado(a.fx, { topo: false }));
+  M.executar(e, a.fx[0], ctxFonte(0, dy.id), null); igual((e.efTemp || []).length, 1, 'efeito do turno');
+  M.evento(e, { ev: 'ativa', id: rp.id, j: 0, manaGasta: 3 }); igual(e.pend.length, 0, '3 de mana: não');
+  const cc = M.criarCopia; let copias = 0; M.criarCopia = (...x: any[]) => { copias++; return cc(...x); };
+  try { M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === rp.id && !M.atvDe(e, rp)[o.k].deMana); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.o === gb.id) : -1); }
+  finally { M.criarCopia = cc; }
+  igual(copias, 1, "Rogue's Passage ({4}): copiada"); ok(M.tempNoObj(e, gb, 'naoPodeSerBloqueada'), 'o urso não pode ser bloqueado');
+});
+caso('303.4a', "lote 108: maldições do Unluckiest — Predation (+1/+1 em quem ataca o encantado), Thirst (dano = maldições nele), Obsession (+2 na compra, descarta a mão no final), Trespasser's e Restless Dead (entra do encantado)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Curse of Predation', { obj: { encJog: 1 } }], [0, 'Curse of Thirst', { obj: { encJog: 1 } }], [0, 'Curse of Obsession', { obj: { encJog: 1 } }], [0, "Trespasser's Curse", { obj: { encJog: 1 } }], [0, 'Curse of the Restless Dead', { obj: { encJog: 1 } }]] }); e.pend = [];
+  for (const n of ['Curse of Predation', 'Curse of Thirst', 'Curse of Obsession', "Trespasser's Curse", 'Curse of the Restless Dead']) ok((M.carta(n).gat || []).every((g: Gatilho) => M.gatOk(g)), n + ': gatilho aceito');
+  const gb = objN(e, 0, 'Grizzly Bears'), roda = (ev: any) => { if (ev) M.evento(e, ev); const l = e.pend; e.pend = []; for (const p of l) fxDe(e, (p.g || M.dadoDe(e, e.objs[p.fonte]).gat[p.k]).fx, { voce: p.ctrl, este: p.fonte, ev: p.ev, alvos: [], ilegal: {}, lki: { alvos: [] } }); return l.length; };
+  igual(roda({ ev: 'ataca', id: gb.id, j: 0, def: 2 }), 0, 'ataca outro jogador: nada'); igual(gb.marc['+1/+1'] || 0, 0);
+  igual(roda({ ev: 'ataca', id: gb.id, j: 0, def: 1 }), 1, 'ataca o encantado: dispara'); igual(gb.marc['+1/+1'] || 0, 1, '+1/+1');
+  const v1 = e.jogs[1].vida; roda({ ev: 'fase', passo: 'manutencao', ativo: 1 }); igual(v1 - e.jogs[1].vida, 5, 'Thirst: 5 maldições nele');
+  const m1 = e.jogs[1].zonas.mao.length; roda({ ev: 'fase', passo: 'compra', ativo: 1 }); igual(e.jogs[1].zonas.mao.length - m1, 2, 'Obsession: +2');
+  roda({ ev: 'fase', passo: 'final', ativo: 1 }); igual(e.jogs[1].zonas.mao.length, 0, 'Obsession: descarta a mão');
+  igual(roda({ ev: 'fase', passo: 'manutencao', ativo: 2 }), 0, 'manutenção de outro: nada');
+  const c = e.por(1, 'Hill Giant') as any, v0 = e.jogs[0].vida, w1 = e.jogs[1].vida; roda(null);
+  igual([e.jogs[0].vida - v0, w1 - e.jogs[1].vida], [1, 1], "Trespasser's: ele perde 1, você ganha 1");
+  const t = e.por(1, 'Forest') as any, z0 = e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length; roda(null);
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length - z0, 1, 'Restless Dead: Zumbi 2/2 seu');
+  const t2 = e.por(2, 'Forest') as any; igual(roda(null), 0, 'terreno de outro: nada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

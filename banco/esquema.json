@@ -494,8 +494,10 @@
       "alvo",
       "cadaAtual",
       "doEvento",
-      "atacado"
-     ]
+      "atacado",
+      "encantado"
+     ],
+     "description": "encantado: o jogador que esta Aura encanta (Trespasser's Curse: \"a creature enchanted player controls\")"
     },
     "dono": {
      "enum": [
@@ -577,9 +579,10 @@
     "anexadoA": {
      "enum": [
       "este",
-      "equipada"
+      "equipada",
+      "encantado"
      ],
-     "description": "este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta (\"for each Aura and Equipment attached to it\": Thran Power Suit, Strong Back; esta conta)"
+     "description": "encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: \"the number of Curses attached to them\"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta (\"for each Aura and Equipment attached to it\": Thran Power Suit, Strong Back; esta conta)"
     },
     "presaA": {
      "$ref": "#/$defs/filtro",
@@ -3473,6 +3476,10 @@
     "qualquerCor": {
      "type": "boolean",
      "description": "ganhaAtivadas: a mana paga como se fosse de qualquer cor nos custos das habilidades ganhas (Drana and Linvala: 'You may spend mana as though it were mana of any color to activate those abilities', CR 609.4b); podeJogar: a mana paga como se fosse de qualquer tipo para conjurar o que a permissão deixa (Tinybones: \"mana of any type can be spent to cast those spells\")"
+    },
+    "soLealdade": {
+     "const": true,
+     "description": "ganhaAtivadas: só as habilidades de lealdade dos objetos de f (Nicol Bolas, Dragon-God: \"has all loyalty abilities of all other planeswalkers on the battlefield\")"
     },
     "primeiraNoSeuTurno": {
      "type": "boolean",
