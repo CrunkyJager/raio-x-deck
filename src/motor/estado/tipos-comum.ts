@@ -67,6 +67,8 @@ export function tipoCartaEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: C
 // o tipo de card escolhido ao entrar ("choose a card type", Cloud Key: o.escolha.tipoCarta) ou na resolução (ctx.escolha)
 export const tipoCartaEscolhido = (e: Estado, ctx: Ctx) =>
   (ctx.escolha && ctx.escolha.tipoCarta) || ((e.objs[ctx.este] || {}).escolha || {}).tipoCarta || '\u0000';
+// nome 'escolhido': o nome de carta escolhido ao entrar ("choose a card name", Curse of Silence: o.escolha.nome)
+export const nomeDoFiltro = (e: Estado, nome: string, ctx: Ctx) => nome !== 'escolhido' ? nome : ((e.objs[ctx.este] || {}).escolha || {}).nome || '\u0000';
 // op escolher na resolução (ctx.escolha) antes da escolha ao entrar
 const escolhidoDe = (e: Estado, ctx: Ctx) => {
   if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo;

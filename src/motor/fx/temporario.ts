@@ -49,7 +49,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
 
 // quem 'alvoJogador': o efeito é do jogador alvo (o 'voce' das estáticas dele = esse jogador; Orim's Chant)
 const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (f.quem === 'alvoJogador' && f.em === undefined
-  && !(f.subst || []).length && !(f.gat || []).length && (f.est || []).every((s: Estatica) => s.afeta === 'voce'));
+  && !(f.subst || []).length && !(f.gat || []).length
+  && (f.est || []).every((s: Estatica) => s.afeta === 'voce' || (ehFiltro(s.afeta) && s.afeta.ctrl === 'voce')));   // filtro 'voce': Bigger on the Inside
 // substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp) ou "a próxima mágica anulada" (proximaMagica)
 const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1
   : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s) && !(s.quem && s.quem.este);   // anulada: Veil of Summer
