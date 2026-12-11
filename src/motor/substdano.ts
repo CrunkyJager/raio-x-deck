@@ -28,7 +28,9 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
       if (jog !== undefined ? jog !== s._j : !(o && o.ctrl === s._j)) return false;
     } else if (s.jog === 'doEvento') return false;                     // sem o jogador do evento fixado: não vale
     else if (s.jog !== undefined || s.quem !== undefined) {
-      const okJ = s.jog !== undefined && jog !== undefined && (s.jog === 'voce' ? jog === F.ctrl : jog !== F.ctrl);
+      // encantado: o jogador que esta Aura encanta (Curse of Bloodletting, 303.4a)
+      const alvoJ = s.jog === 'voce' ? jog === F.ctrl : s.jog === 'encantado' ? jog === M.encantadoDe(e, { voce: F.ctrl, este: F.id }) : jog !== F.ctrl;
+      const okJ = s.jog !== undefined && jog !== undefined && alvoJ;
       const okO = s.quem !== undefined && o !== undefined && substQuem(e, F, s, o);
       if (!okJ && !okO) return false;
     }
