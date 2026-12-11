@@ -115,5 +115,7 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   REPROVADAS → WRAITHSEER: Whir of Invention (improvisar não entra no X: com 3 ilhas + 2 artefatos o X sai 0), Daretti +2 (descarta
   e não compra). Dica: gatilho na minha manutenção/1ª principal: cena({passo:'final'}) + e.turno.ativo = 1 + andaAte('compra').
   Pasta prova 1116 ok / 0 falha. Testada 959/4099, banco30 595/1538.
+- 11/12 ~14h30: juntados origin/main e conserto-whir (WRAITHSEER @ 3ffdb6aa: improvisar paga o X). Whir of Invention e Daretti +2
+  viraram prova (o +2 já passava no main). Pasta prova 1121 ok / 0 falha.
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

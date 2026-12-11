@@ -46,7 +46,7 @@ prova('Whir of Invention', 'X=2 com 5 ilhas: artefato de VM ≤ 2 vai ao campo',
   const e = cena({ campo: terrenos(5, 0, 'Island'), mao: [[0, 'Whir of Invention']] }); noGrim(e, 'Mind Stone');
   joga(e, 'Whir of Invention', ou(xMax, pega(e, 'Mind Stone'))); ok(noCampo(e, 0).includes('Mind Stone'), 'Mind Stone no campo');
 });
-reprovada('Whir of Invention', 'improvisar: X=2 pago virando 2 artefatos; artefato de VM ≤ 2 vai ao campo', 'com 3 ilhas + 2 Ornithopter o X não é perguntado (sai 0): improvisar não entra no cálculo do X (pedido ao WRAITHSEER)', () => {
+prova('Whir of Invention', 'improvisar: X=2 pago virando 2 artefatos; artefato de VM ≤ 2 vai ao campo', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Island'), [0, 'Ornithopter'], [0, 'Ornithopter']], mao: [[0, 'Whir of Invention']] }); noGrim(e, 'Mind Stone');
   ok(podeConjurar(e, 'Whir of Invention'), 'cabe com 3 ilhas + 2 artefatos');
   joga(e, 'Whir of Invention', ou(xMax, pega(e, 'Mind Stone'))); ok(noCampo(e, 0).includes('Mind Stone'), 'Mind Stone no campo');
@@ -86,7 +86,7 @@ prova('Daretti, Scrap Savant', '−2: sacrifica um artefato e devolve artefato d
   M.avancar(e); ativa(e, 'Daretti, Scrap Savant', 1); resolveTudo(e, ou(pega(e, 'Ornithopter'), pega(e, 'Sol Ring')));
   ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring voltou'); ok(naZona(e, 0, 'cemiterio').includes('Ornithopter'), 'sacrificou');
 });
-reprovada('Daretti, Scrap Savant', '+2: descarta até duas e compra o mesmo tanto', 'descarta as duas mas não compra nenhuma (mão fica vazia) (pedido ao WRAITHSEER)', () => {
+prova('Daretti, Scrap Savant', '+2: descarta até duas e compra o mesmo tanto', () => {
   const e = cena({ campo: [[0, 'Daretti, Scrap Savant']], mao: [[0, 'Forest'], [0, 'Island']] }); const g0 = grim(e);
   M.avancar(e); ativa(e, 'Daretti, Scrap Savant', 0); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.zona === 'mao' || o.a === 'pronto'));
   const n = g0 - grim(e); igual(mao(e), 2, 'mão do mesmo tamanho'); igual(naZona(e, 0, 'cemiterio').length, n, 'comprou o que descartou');
