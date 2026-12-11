@@ -23,6 +23,7 @@ import './fx/copia';
 import './fx/anexada';
 import './fx/marcadores';
 import './fx/jogo';
+import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/topo';
 import './turno';
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)

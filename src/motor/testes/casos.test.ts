@@ -2247,6 +2247,23 @@ caso('120', 'ferida por esta no turno (Markov Enforcer): a criatura que levou da
     igual([b.zona, e.campo.filter(id => e.objs[id].n === 'Blood').length], ['cemiterio', lutou ? 1 : 0], lutou ? 'lutou' : 'morreu por outra coisa');
   }
 });
+caso('701.14', 'lutar é dano fora do combate (120.3): Ripjaw Raptor luta e dispara Enrage (compra 1); contra White Knight (proteção do preto) o dano do Vampire of the Dire Moon é prevenido: sem toque mortífero nem vínculo', () => {
+  const luta = (e: Estado, a: Obj, b: Obj) => M.executar(e, { op: 'lutar', em: 'este', com: { alvo: 0 } }, { voce: a.ctrl, este: a.id, alvos: [[{ o: b.id, ts: b.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  const e = cena({ campo: [[0, 'Ripjaw Raptor'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const r = objN(e, 0, 'Ripjaw Raptor'), b = objN(e, 1, 'Grizzly Bears'), mao = e.jogs[0].zonas.mao.length;
+  luta(e, r, b); M.avancar(e); resolveCom(e);
+  igual([b.zona, r.dano, e.jogs[0].zonas.mao.length - mao], ['cemiterio', 2, 1], 'urso morre, Raptor leva 2 e compra 1');
+  const f = cena({ campo: [[0, 'Vampire of the Dire Moon'], [1, 'White Knight']] }); f.pend = [];
+  const v = objN(f, 0, 'Vampire of the Dire Moon'), w = objN(f, 1, 'White Knight');
+  luta(f, v, w); M.avancar(f); resolveCom(f);
+  igual([w.zona, w.dano, v.zona, f.jogs[0].vida], ['campo', 0, 'cemiterio', 40], 'Knight fica sem dano; Vampire morre; ninguém ganha vida');
+});
+caso('702.16e', 'proteção previne dano fora do combate: habilidade de fonte preta que causa 2 em White Knight (proteção do preto) não causa nada; no Grizzly Bears causa', () => {
+  const e = cena({ campo: [[0, 'Vampire of the Dire Moon'], [1, 'White Knight'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const v = objN(e, 0, 'Vampire of the Dire Moon'), w = objN(e, 1, 'White Knight'), b = objN(e, 1, 'Grizzly Bears');
+  for (const x of [w, b]) M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { voce: 0, este: v.id, alvos: [[{ o: x.id, ts: x.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([w.dano, b.dano], [0, 2]);
+});
 caso('preparar', 'Pompous Battlemage entra preparada: cópia de Improvised Act no exílio; conjurar a cópia dispara proeza, desprepara e a cópia some ao resolver; criatura saiu → a cópia some', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Pompous Battlemage'], [0, 'Forest']] }); e.pend = []; e.jogs[0].terrenos = 1;
   const pb = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Pompous Battlemage');
