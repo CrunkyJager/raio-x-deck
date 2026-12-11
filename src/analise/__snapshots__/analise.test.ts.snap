@@ -534,8 +534,8 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "total": 100,
   "trocas": [
     "Tandem Lookout → Archmage of Runes",
-    "Flusterstorm → Glamdring, Foe-hammer // Gleam of Death",
-    "Underworld Breach → Invasion of Karsus // Refraction Elemental",
+    "Underworld Breach → Glamdring, Foe-hammer // Gleam of Death",
+    "Flusterstorm → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;
