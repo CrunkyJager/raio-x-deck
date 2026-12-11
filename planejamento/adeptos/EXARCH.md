@@ -117,5 +117,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Pasta prova 1116 ok / 0 falha. Testada 959/4099, banco30 595/1538.
 - 11/12 ~14h30: juntados origin/main e conserto-whir (WRAITHSEER @ 3ffdb6aa: improvisar paga o X). Whir of Invention e Daretti +2
   viraram prova (o +2 já passava no main). Pasta prova 1121 ok / 0 falha.
+- 11/12 ~15h: juntado origin/motor-faltas-106 (SPIRITSEER @ 77c832f4; conflito só na ordem dos casos do lote 104/106 em casos.test.ts).
+  Dihada −3 virou prova (Tesouros). Oath of Teferi continua REPROVADA: o 77c832f4 conserta a lealdade dupla (606.3), não a volta da
+  permanente exilada no passo final (teste já usa M.avancar; conj; resolveTudo). Pasta prova 1122 ok / 0 falha.
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

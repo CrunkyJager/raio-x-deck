@@ -188,7 +188,7 @@ prova('Ertai Resurrected', 'lampejo; entra: destrói outra criatura alvo e o con
 });
 reprovada('Oath of Teferi', 'entra: exila outra permanente sua e ela volta no próximo passo final', 'o gatilho atrasado guarda o alvo pelo ts de antes do exílio e não acha a carta exilada (Eerie Interlude igual): ela não volta', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Sol Ring']], mao: [[0, 'Oath of Teferi']] });
-  joga(e, 'Oath of Teferi', pega(e, 'Sol Ring')); ok(!noCampo(e, 0).includes('Sol Ring'), 'exilado'); andaAte(e, 'limpeza', sim); ok(noCampo(e, 0).includes('Sol Ring'), 'voltou no passo final');
+  M.avancar(e); conj(e, 'Oath of Teferi'); resolveTudo(e, pega(e, 'Sol Ring')); ok(!noCampo(e, 0).includes('Sol Ring'), 'exilado'); andaAte(e, 'limpeza', sim); ok(noCampo(e, 0).includes('Sol Ring'), 'voltou no passo final');
 });
 prova('Aminatou, the Fateshifter', '+1: compra 1 e põe uma carta da mão no topo', () => {
   const e = cena({ campo: [[0, 'Aminatou, the Fateshifter']], mao: [[0, 'Forest']] }); const m0 = mao(e); const g0 = e.jogs[0].zonas.grimorio.length;
@@ -236,7 +236,7 @@ prova('Dihada, Binder of Wills', '+2: criatura lendária alvo ganha vigilância,
   const e = cena({ campo: [[0, 'Dihada, Binder of Wills'], [0, 'Tataru Taru']] }); M.avancar(e); ativa(e, 'Dihada, Binder of Wills', 0); resolveTudo(e, pega(e, 'Tataru Taru'));
   const t = objN(e, 0, 'Tataru Taru'); ok(M.temKw(e, t, 'vigilancia') && M.temKw(e, t, 'vinculoVida') && M.temKw(e, t, 'indestrutivel'), 'três');
 });
-reprovada('Dihada, Binder of Wills', '−3: revela 4, lendárias na mão, resto no cemitério e um Tesouro por carta', 'o banco não cria os Tesouros (anotado em falta)', () => {
+prova('Dihada, Binder of Wills', '−3: revela 4, lendárias na mão, resto no cemitério e um Tesouro por carta', () => {
   const e = cena({ campo: [[0, 'Dihada, Binder of Wills']] }); for (const n of ['Forest', 'Tataru Taru', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' });
   M.avancar(e); ativa(e, 'Dihada, Binder of Wills', 1); resolveTudo(e, sim); ok(naZona(e, 0, 'mao').includes('Tataru Taru'), 'lendária na mão'); igual(fichas(e).length, 3, '3 Tesouros');
 });
