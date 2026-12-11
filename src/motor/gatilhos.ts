@@ -65,7 +65,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'ataca': return ev.ev === 'ataca' && q(e.objs[ev.id]) && (!g.defensor || ev.def === F.ctrl);   // voceOuPw (Revenge of Ravens)
     case 'disparaAtacando': return ev.ev === 'disparaAtacando' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // "a creature you control attacking causes a triggered ability of that creature to trigger" (Firebender Ascension)
     case 'explora': return ev.ev === 'explora' && (g.revelaTerreno === undefined || ev.terreno === g.revelaTerreno) && q(e.objs[ev.id]);   // CR 701.44c: "whenever a creature you control explores" (revelaTerreno: "explores a land / nonland card", Nicanzil)
-    case 'atacantesDeclarados': return ev.ev === 'atacantesDeclarados' && !g.quem && (!g.jog || relJog(g.jog, ev.j, F.ctrl));
+    case 'atacantesDeclarados': return ev.ev === 'atacantesDeclarados' && (!g.jog || relJog(g.jog, ev.j, F.ctrl)) && (!g.quem || causasDe(e, ev).some(q));   // "with one or more equipped creatures" (Akiri)
     case 'atacaJogador': return ev.ev === 'atacaJogador' && !g.quem && relJog(g.jog || 'qualquer', ev.j, F.ctrl) && (!g.aOponente || ev.jog !== F.ctrl) && (!ev.soPw || g.defensor === 'voceOuPw') && (!g.defensor || ev.jog === (g.defensor === 'encantado' ? M.encantadoDe(e, { este: F.id, voce: F.ctrl }) : F.ctrl));   // ev.j atacou ev.jog
     case 'bloqueia': return ev.ev === 'bloqueia' && q(e.objs[ev.id]);
     case 'naoBloqueada': return ev.ev === 'naoBloqueada' && (!g.aJogador || ev.jog !== undefined) && q(e.objs[ev.id]);   // 509.3g; aJogador: "attacks a player and isn't blocked"

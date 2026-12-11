@@ -3,7 +3,7 @@ import { M, type Atacante, type Ativada, type Ctx, type Dado, type Estado, type 
 type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda sem tipo próprio
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
-import { equiparDe } from './jogo';
+import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado';
 
 /** palavras-chave do objeto: as da carta (ou face/ficha) e as dadas pelas camadas (CR 613.1f) */
 // CR 122.1b: marcador de palavra-chave dá a palavra-chave (Luminous Broodmoth põe "flying"; sem isso a que voltou voltava de novo)
@@ -198,7 +198,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
-  return h.length ? b.concat(h) : b;
+  return comEquipDado(e, o, h.length ? b.concat(h) : b);   // + equipar dado por camada (Puresteel Paladin)
 };
 /** alguém no campo (ou emblema/efeito temporário: Liliana −6) dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */
 M.temHabil = (e: Estado) => fontesCont(e).hab || !!e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && !!s.habil));
