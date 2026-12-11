@@ -12773,6 +12773,22 @@ caso('603.2', "lote 103: \"draw your second card each turn\" (gat nCompra) — T
   M.comprar(e, 1, 3); igual(e.pend.length, 1, 'oponente compra 3: o Mastermind dispara uma vez');
   (e as Estado).perg = null; M.avancar(e); resolvePilha(e); igual(e.jogs[0].zonas.mao.length - mao0, 1, 'você compra 1');
 });
+caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
+  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
+  e.turno.ativo = 0; e.turno.passo = 'principal1';
+  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
+  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
+  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
+  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
+});
+caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
+  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
+  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
+  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
+  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
+  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
+});
 caso('603.2', "lote 105: Astrologian's Planisphere — a equipada ganha +1/+1 na 3ª carta comprada no turno (só nela)", () => {
   const e = cena({ campo: [[0, "Astrologian's Planisphere"], [0, 'Grizzly Bears']] }); e.pend = [];
   const ap = objN(e, 0, "Astrologian's Planisphere"), gb = objN(e, 0, 'Grizzly Bears');
@@ -12803,22 +12819,6 @@ caso('701.9', "lote 105: descartar guarda quantas descartou (resultado) — Syph
   const cx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
   for (const f of M.carta('Syphon Mind').fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]);
   igual(e.jogs[0].zonas.mao.length - m0, 2, 'dois oponentes descartaram: compra 2');
-});
-caso('205.4e', "lote 104: feitiço lendário (Urza's Ruinous Blast) — só conjura com criatura ou planeswalker lendário SEU no campo; o comandante no comando não conta", () => {
-  const e = cena({ campo: terras(5, 'Plains'), mao: [[0, "Urza's Ruinous Blast"]] });
-  e.turno.ativo = 0; e.turno.passo = 'principal1';
-  const ub = naMao(e, 0, "Urza's Ruinous Blast"), kr = e.por(0, 'Krenko, Mob Boss', { zona: 'comando', obj: { cmd: true } });
-  ok(!M.podeConjurar(e, 0, ub), 'sem lenda no campo (Krenko no comando): não');
-  e.por(1, 'Krenko, Mob Boss'); ok(!M.podeConjurar(e, 0, ub), 'lenda do oponente: não');
-  M.mover(e, kr.id, 'campo'); ok(M.podeConjurar(e, 0, ub), 'Krenko seu no campo: sim');
-});
-caso('101.2', "lote 104: Domri, Anarch of Bolas +1 — suas mágicas de CRIATURA não podem ser anuladas neste turno; as outras sim", () => {
-  const e = cena({ campo: [[0, 'Domri, Anarch of Bolas']], mao: [[0, 'Grizzly Bears'], [0, 'Lightning Bolt'], [1, 'Hill Giant']] });
-  const dm = objN(e, 0, 'Domri, Anarch of Bolas');
-  M.executar(e, M.dadoDe(e, dm).atv[0].fx[1], { voce: 0, este: dm.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  const [gb, lb, hg] = ['Grizzly Bears', 'Lightning Bolt', 'Hill Giant'].map(n => Object.values(e.objs).find((o: any) => o.n === n && o.zona === 'mao')!.id);
-  for (const id of [gb, lb, hg]) M.mover(e, id, 'pilha');
-  igual([M.anular(e, gb), M.anular(e, lb), M.anular(e, hg)], [false, true, true], 'só a criatura sua fica');
 });
 caso('606.3', 'lote 106: Oath of Teferi — a lealdade do mesmo planeswalker ativa duas vezes no turno, não três', () => {
   const e = cena({ campo: [[0, 'Oath of Teferi'], [0, 'Liliana of the Veil']] }); for (const J of e.jogs) J.zonas.mao.length = 0;
