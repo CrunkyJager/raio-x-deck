@@ -5456,6 +5456,37 @@ caso('104.3a', "Platinum Angel: com 0 de vida você não perde; ela sai, você p
   ok(e.jogs[0].saiu, 'sem o Anjo: perde');
 });
 
+caso('610.3', "Eerie Interlude / Oath of Teferi: o atrasado acha as exiladas pelo que o efeito moveu (400.7: objeto novo no exílio) e as devolve no passo final", () => {
+  const c = M.carta('Eerie Interlude'); ok(M.atrasadoOk(c.fx[1].quando), 'atrasado aceito');
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const ur = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  const ctx: any = { voce: 0, este: -1, alvos: [[{ o: ur.id, ts: ur.ts }, { o: hg.id, ts: hg.ts }]], ilegal: {}, lki: { alvos: [[M.lkiDe(e, ur), M.lkiDe(e, hg)]] } };
+  for (const f of c.fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
+  igual([ur.zona, hg.zona], ['exilio', 'exilio'], 'exiladas');
+  const A = e.atras![0], c2: any = { voce: 0, este: -1, alvos: A.mem.alvos, ilegal: {}, lki: { alvos: A.mem.lkiAlvos }, ...A.mem };
+  for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
+  igual([ur.zona, hg.zona], ['campo', 'campo'], 'voltaram');
+});
+caso('601.2b', 'Fire Covenant: o X de vida é anunciado antes dos alvos e o dano X ({conta X}) é dividido entre eles', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain'], [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Fire Covenant']] }); e.pend = [];
+  const fc = e.objs[e.jogs[0].zonas.mao[0]], hg = objN(e, 1, 'Hill Giant'); const tipos: string[] = [];
+  M.avancar(e); resp(e, op => op.a === 'conjurar' && op.id === fc.id);
+  for (let g = 0; e.perg && e.perg.tipo !== 'acao' && g < 10; g++) { const p = e.perg; tipos.push(p.tipo); resp(e, (op: any) => p.tipo === 'x' ? op.v === 3 : p.tipo === 'alvo' ? (op.o === hg.id || op.a === 'pronto') : true); }
+  igual([tipos[0], tipos[1], e.jogs[0].vida], ['x', 'alvo', 37], 'X antes do alvo; pagou 3');
+  resolveCom(e); igual(objN(e, 1, 'Hill Giant'), undefined, 'Hill Giant (3/3) levou os 3');
+});
+caso('613.1f', "Agatha's Soul Cauldron: criatura sua com marcador +1/+1 tem as ativadas da criatura exilada com o Caldeirão; sem marcador, não", () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
+  const ur = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant'); ur.marc = { '+1/+1': 1 };
+  const el = e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }), ag = objN(e, 0, "Agatha's Soul Cauldron");
+  M.executar(e, M.dadoDe(e, ag).atv![0].fx[0], { voce: 0, este: ag.id, alvos: [[{ o: el.id, ts: el.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([el.zona, M.atvDe(e, ur).length, M.atvDe(e, hg).length], ['exilio', 1, 0]);
+});
+caso('609.4b', "Agatha's Soul Cauldron: mana de qualquer cor só nas ativadas das SUAS criaturas ({B} da Apprentice Necromancer vira {1}); a do oponente segue {B}", () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Apprentice Necromancer'], [1, 'Apprentice Necromancer']] }); e.pend = [];
+  const [a0, a1] = e.campo.map(id => e.objs[id]).filter(o => o.n === 'Apprentice Necromancer');
+  const c = (o: Obj) => M.custoAtv(e, o, M.atvDe(e, o)[0]);
+  igual([c(a0).p, c(a0).g, c(a1).p], [[], 1, ['B']]);
+});
 caso('603.7', "Phelia: a exilada volta no final; se voltou sob seu controle (era sua), Phelia ganha +1/+1; a do oponente volta para ele e nada", () => {
   const g = M.carta('Phelia, Exuberant Shepherd').gat[0]; ok(M.gatOk(g) && M.atrasadoOk(g.fx[1].quando), 'gatilho e atrasado aceitos');
   for (const [dono, marca] of [[0, 1], [1, undefined]] as any) {

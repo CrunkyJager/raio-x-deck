@@ -17,13 +17,18 @@ M.atrasadoOk = (g: Gatilho) => {
   return ok;
 };
 
+const moveAlvoDe = (fx: any): boolean => Array.isArray(fx)
+  && fx.some((f: any) => f && (f.op === 'mover' && f.de && f.em && Number.isInteger(f.em.alvo) || moveAlvoDe(f.fx)));
+
 // mem do atrasado: as fichas criadas; o oponente escolhido; os alvos (com lki); o que o efeito anterior moveu (anterior,
 // e anexarA {lembrada}: Gift of Immortality); lembradas = o que o quem {lembrada} acompanha ("when that token leaves")
 M.memAtrasado = (e: Estado, q: Gatilho, ctx: Ctx, jog?: number) => {
   const fx = JSON.stringify(q.fx), mem: Record<string, any> = { criadas: ctx.criadas || [] };
   if (jog !== undefined) mem.jog = jog;
   if (M.alvosUsados(q.fx).length) Object.assign(mem, { alvos: ctx.alvos, ilegal: ctx.ilegal, lkiAlvos: ctx.lki && ctx.lki.alvos });
-  if (fx.includes('"anterior"') || fx.includes('"lembrada"')) mem.movidos = (ctx.movidos || []).slice();
+  // mover {alvo:N} com de (Oath of Teferi, Eerie Interlude: "return it at the beginning of the next end step"): o alvo já é
+  // objeto novo no exílio (400.7) e é achado pelo que o efeito de antes moveu (610.3), como no Ephemerate (fx/zonas.ts)
+  if (fx.includes('"anterior"') || fx.includes('"lembrada"') || moveAlvoDe(q.fx)) mem.movidos = (ctx.movidos || []).slice();
   if (q.quem && q.quem.lembrada) {
     const alvos: Ref[] = (ctx.alvos || []).flat().map((a: any) => e.objs[a.o]).filter(Boolean).map((o: any) => ({ id: o.id, ts: o.ts }));
     mem.lembradas = (ctx.criadas || []).length ? ctx.criadas.slice() : alvos;
