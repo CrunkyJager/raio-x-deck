@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.290.0 — 11/12/2026 · Gilded Goose, Magmatic Galleon, lote 101
+- WRAITHSEER (lacunas): Gilded Goose — fonte de mana que sacrifica outra ficha não criatura (Comida, Pista, Tesouro) entra no plano automático de mana, por último. Magmatic Galleon — dano excedente fora de combate em criatura de oponente dá Tesouro; `combate:false` no gatilho de dano agora quer dizer "fora de combate" (Niv-Mizzet, Visionary comprava até com dano de combate).
+- SPIRITSEER (lote 101): Turntimber Symbiosis (cavar entra com os marcadores).
+- EXARCH: LED, Tarrian's Journal, Goose, Galleon, Niv-Mizzet e Azorius Signet provadas em jogo. Testada em jogo 788/4032.
+- Banco de 30 (run 48717387609 × v0.289 48710328072): +1,87 × +1,76; nos 25 decks em comum −0,02, pior Teysa −1,5; erros 0. Bateria = v0.289 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2117; lacunas 380.
+
 ## v0.289.0 — 11/12/2026 · Bello, Victimize, Dread Return, Bloodchief, lote 100
 - BONESINGER (T70 Bello): trocar alvos conta como proteção; proteção grátis com o comandante na mesa custa 0 (Deflecting Swat). Bello −2,0 → +1,0.
 - WRAITHSEER (lacunas): Prodigy's Prototype e Country Roads (Piloto tripula/sela com +2), Bloodchief Ascension, Victimize, Dread Return com flashback. Todas provadas pelo EXARCH.

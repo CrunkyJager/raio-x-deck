@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~08h30 — main = v0.290.0
+- **v0.290** Gilded Goose, Magmatic Galleon, lote 101. Banco 48717387609: nos 25 decks em comum −0,02 (pior Teysa −1,5); erros 0.
+- AGORA: junta-292 = conserto-lacunas-1 929c48cd (Breya + 13 ativadas modais; mexe no jogo → banco) + lote 102 43621543 (provado).
+
 ## 11/12 ~03h — PC desligou com a junta 291 esperando o banco
 - Ramo `junta-291` (7bcdf485) = main + lote 101 + conserto-lacunas-1 (Gilded Goose, Galleon, LED + Goose em mana.ts). Bateria = base (12,5/39,5/15,0/33,0 t9,7 erros 0; Vitest 2117); provada pelo EXARCH. Testada em jogo 788/4032.
 - Banco de 30 = run 48717387609 (comparar com 48710328072 só nos decks em comum). Verde (média ≥ −0,25, ninguém < −3) → v0.290: CHANGELOG + RAIOX_V + merge na main + tag.
