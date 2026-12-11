@@ -135,7 +135,7 @@ prova('Time Sieve', '{T}, sacrifica cinco artefatos: turno extra depois deste', 
   const e = cena({ campo: [[0, 'Time Sieve'], ...Array(4).fill(0).map(() => [0, 'Ornithopter'])] }); M.avancar(e); ativa(e, 'Time Sieve'); resolveTudo(e);
   igual(noCampo(e, 0).length, 0, 'sacrificou os cinco'); andaAte(e, 'final'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0, 'turno extra é meu');
 });
-reprovada('Sword of the Meek', 'criatura 1/1 sua entra: volta do cemitério equipando-a (+1/+2)', 'volta ao campo mas não fica anexada (Elves segue 1/1)', () => {
+prova('Sword of the Meek', 'criatura 1/1 sua entra: volta do cemitério equipando-a (+1/+2)', () => {
   const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Llanowar Elves']] }); noCemit(e, 'Sword of the Meek');
   joga(e, 'Llanowar Elves', sim); ok(noCampo(e, 0).includes('Sword of the Meek'), 'voltou'); igual(pt(e, objN(e, 0, 'Llanowar Elves')), [2, 3]);
 });

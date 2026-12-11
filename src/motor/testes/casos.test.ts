@@ -2264,6 +2264,19 @@ caso('702.16e', 'proteção previne dano fora do combate: habilidade de fonte pr
   for (const x of [w, b]) M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { voce: 0, este: v.id, alvos: [[{ o: x.id, ts: x.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
   igual([w.dano, b.dano], [0, 2]);
 });
+caso('608.2c', 'Sword of the Meek: a habilidade que devolve a própria carta ao campo segue achando-a ("then attach it"); um 2º gatilho da mesma Sword, já fora do cemitério, não a passa para a outra criatura', () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves'], [0, 'Llanowar Elves']] }); e.pend = [];
+  const sw = e.por(0, 'Sword of the Meek', { zona: 'cemiterio' }), ts0 = sw.ts, [a, b] = e.campo.map(id => e.objs[id]);
+  const fx = M.dadoDe(e, sw).gat![0].fx;
+  const resolve = (x: Obj) => { const ctx: any = { voce: 0, este: sw.id, alvos: [], ilegal: {}, lki: { este: { id: sw.id, ts: ts0 }, alvos: [] }, ev: { ev: 'entra', id: x.id, ts: x.ts } }; for (const f of fx) M.executar(e, f, ctx, null); };
+  resolve(a); resolve(b);
+  igual([sw.zona, sw.anexo && sw.anexo.id === a.id, [M.poder(e, a), M.resistencia(e, a)], [M.poder(e, b), M.resistencia(e, b)]], ['campo', true, [2, 3], [1, 1]]);
+});
+caso('608.2c', 'Edgar, Charmed Groom morre: a habilidade o devolve ao campo e transforma "este" (o mesmo que voltou): fica Edgar Markov\'s Coffin', () => {
+  const e = cena({ campo: [[0, 'Edgar, Charmed Groom']] }); e.pend = []; const g = objN(e, 0, 'Edgar, Charmed Groom');
+  M.destruirGuardando(e, [g], false, { voce: 0, este: g.id, alvos: [], ilegal: {}, lki: { alvos: [] } }); M.avancar(e); resolveCom(e); M.avancar(e); resolveCom(e);
+  igual([g.zona, g.face ?? null, M.dadoDe(e, g).n], ['campo', 0, "Edgar Markov's Coffin"]);
+});
 caso('preparar', 'Pompous Battlemage entra preparada: cópia de Improvised Act no exílio; conjurar a cópia dispara proeza, desprepara e a cópia some ao resolver; criatura saiu → a cópia some', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Pompous Battlemage'], [0, 'Forest']] }); e.pend = []; e.jogs[0].terrenos = 1;
   const pb = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Pompous Battlemage');
