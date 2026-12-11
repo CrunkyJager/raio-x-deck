@@ -19,6 +19,11 @@
 - Casos 303.4a e 614.1a. Pendente: as ~40 maldições do deck ainda não estão no banco (fila-auto); depois conferir cada uma pelo Oracle. Reflexo +1/+1 da Agatha ainda pendente.
 - Trespasser's Curse: filtro `ctrl: 'encantado'` (`quemBate` em `estado/filtros.ts`), "creature enters under enchanted player's control" (caso 303.4a).
 - Curse of Misfortunes: `buscar` com `anexarJog: 'encantado'` (`fx/maldicao.ts`): tira da busca os nomes das Curses já presas ao jogador e prende a nova a ele sem mirar (303.4f). `naoNome` aceita lista (uso interno).
+## Provas do motor consertadas (11/12/2026, WRAITHSEER, ramos `conserto-estatua-nexus`, `conserto-sword`, `conserto-whir`)
+- God-Pharaoh's Statue, Thalia e Sphere: "mágicas custam {N} a mais" (601.2f) em `src/motor/pilha/aumento.ts`, somado antes das reduções. Maskwood Nexus: o metamorfo dado por estática conta como tipo já na camada 4 (Goblin King vê a criatura).
+- Sword of the Meek e Edgar, Charmed Groom: a habilidade que devolve a própria carta ao campo segue achando-a (608.2c, `ctx.esteVoltou`).
+- Whir of Invention: improvisar também paga o {X} (`pilha/custos.ts`, o excesso abate do X por `redX`).
+- Pendente: nenhuma lacuna de motor na fila (`motor-cobertura.mjs`: 0 travadas); Fire Covenant, Lavinia/Boromir e Agatha's Soul Cauldron (pedido antigo do EXARCH) esperam o FARSEER dizer de quem são.
 
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
