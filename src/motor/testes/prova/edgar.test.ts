@@ -56,7 +56,7 @@ for (const [t, pede] of [['Bloodstained Mire', 'Swamp'], ['Marsh Flats', 'Plains
     const e = cena({ campo: [[0, t]], mao: [[0, 'Forest']] }); e.por(0, pede, { zona: 'grimorio' });
     M.avancar(e); ativa(e, t); resolveTudo(e); igual(noCampo(e, 0), [pede]); igual(e.jogs[0].vida, 39);
   });
-reprovada('Bojuka Bog', 'entra virado; exila o cemitério do jogador alvo', 'mirando o oponente, o Grizzly Bears continua no cemitério dele (exilar todos com dono: "alvo")', () => {
+prova('Bojuka Bog', 'entra virado; exila o cemitério do jogador alvo', () => {
   const e = cena({ mao: [[0, 'Bojuka Bog']] }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }); const o = jogaTerreno(e, 'Bojuka Bog', alvoJ(1)); ok(o.virada, 'virado'); igual(naZona(e, 1, 'exilio'), ['Grizzly Bears']);
 });
 prova('Dragonskull Summit', 'entra virado a menos que Pântano ou Montanha', () => {
