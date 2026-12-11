@@ -70,7 +70,7 @@ M.escolherAlvos = escolherAlvos;
 // no alvo escolhido (esc.n). Alvo que ficar ilegal perde a parte (608.2b). N = o qtd do efeito que usa o alvo.
 export function dividir(e: Estado, j: number, fx: Efeito[], i: number, lista: AlvoEscolhido[], ctx: Ctx, ask: Responder) {
   const f = (fx || []).find((x: Efeito) => x.em && x.em.alvo === i), q = f && f.qtd;
-  let resto = typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : 0;
+  let resto = typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : q ? Math.max(0, M.qtdDe(e, q, ctx)) : 0;   // {conta:{de:'X'}}: o X já anunciado (601.2b)
   for (let k = 0; k < lista.length; k++) {
     const faltam = lista.length - k - 1, mx = resto - faltam;
     const n = k === lista.length - 1 ? resto : ask(j, 'dividir', Array.from({ length: Math.max(1, mx) }, (_, v) => ({ a: 'dividir', v: Math.max(1, mx) - v })), { i, k }).v;

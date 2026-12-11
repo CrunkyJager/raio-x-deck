@@ -109,6 +109,8 @@ const PROC = {
     const foraCampo = (ls: any[]) => ls.filter(a => a.o !== undefined && e.objs[a.o] && e.objs[a.o].zona !== 'campo').map(a => a.o);   // o delve não exila os alvos
     const cabe = d.impostoPorAlvo || (custo.g && M.temKw(e, o, 'delve'))
       ? (n: number, ls: any[] = []) => !!plano(e, j, comAlvos(n), x, foraCampo(ls), o) : undefined;
+    const adV = M.custoAdDe(e, j, o, d), vidaX = !!adV && !adV.ou && adV.vida === 'X';   // 601.2b: o X da vida é anunciado antes dos alvos (Fire Covenant divide X)
+    if (vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
     const alvos = escolherAlvos(e, j, M.unirD(d, opc), M.unirFx(fx, opc), { ...ctx, x }, ask, cabe, opc);          // CR 601.2c
     custo = comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0));
     const encJ = M.ehPermanente(e, o) && M.encantarJog(d) ? ask(j, 'jogador', jogsEncantaveis(e, j, d).map(jj => ({ a: 'jogador', jog: jj })), { id: o.id, encantar: true }).jog : undefined;   // 303.4a/601.2c: a Aura mira o jogador que vai encantar
@@ -120,7 +122,7 @@ const PROC = {
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
-      x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
+      if (!vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
       cad = { ...cad, vida: x };
     }
     const fis = cad ? escolherCustoFisico(e, j, cad, null, o.id, ask) : { sac: [] as any[], desc: [] as any[], dev: [] as any[], rev: [] as any[] };
@@ -151,7 +153,7 @@ const PROC = {
     M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) });   // 601.2i: "quando conjura"
     M.eventosAlvo(e, conc || encO ? [...alvos, [(conc || encO)!]] : alvos, o.id);
     gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
-    if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + (custo && custo.x ? Math.max(0, custo.x * x - (custo.redX || 0)) : 0);   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h)
+    if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + ((c => c && c.x ? Math.max(0, c.x * x - (c.redX || 0)) : 0)(pl.custo || custo));   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h); pl.custo: o improvisar abate do X (redX)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"

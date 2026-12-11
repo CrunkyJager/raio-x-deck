@@ -25,7 +25,7 @@ for (const a of readdirSync(pasta)) if (a.endsWith('.test.ts')) {
     mapa.set(n, (mapa.get(n) || 0) + 1);
   }
   // caso em laço: for (const t of ['A', 'B']) prova(t, ...) / for (const [t, x] of [['A', 1], ...]) prova(t, ...)
-  for (const m of t.matchAll(/for \(const (\[?\s*\w+)[^)]*? of (\[[^\n]*?\]|\[[\s\S]*?\]\])\s*(?:as const)?\s*\)\s*\n?\s*(prova|reprovada)\(\s*(\w+)/g)) {
+  for (const m of t.matchAll(/for \(const (\[?\s*\w+)[^)]*? of (\[[^\n]*?\]|\[[\s\S]*?\]\])\s*(?:as const)?\s*\)\s*\{?\s*\n?\s*(prova|reprovada)\(\s*(\w+)/g)) {
     const tupla = m[1].trim().startsWith('['), lista = m[2], mapa = m[3] === 'prova' ? testada : reprovada;
     const nomes = tupla ? [...lista.matchAll(/\[\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(x => x[2]) : [...lista.matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x => x[2]);
     for (const n of nomes) mapa.set(n.replace(/\\'/g, "'"), (mapa.get(n) || 0) + 1);

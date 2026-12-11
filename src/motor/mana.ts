@@ -323,7 +323,7 @@ const reducaoAtv = (e: Estado, o: Obj, a: Ativada, r: Reducoes) => {
 // "you may spend blue mana as though it were mana of any color to pay the activation costs of this creature's abilities"
 // (Quicksilver Elemental, CR 609.4b): cada símbolo de outra cor vira híbrido com a cor (R → R/U); incolor {C} e phyrexiano ficam
 const comoQualquerCor = (e: Estado, o: Obj, c: Custo, a?: Ativada) => {
-  if (a && a._qualquerCor && c.p && c.p.length) {   // qualquer mana paga a cor (Drana and Linvala): símbolo colorido/híbrido vira genérico; {C} e phyrexiano ficam
+  if (a && c.p && c.p.length && (a._qualquerCor || M.qualquerCorPorFonte(e, o))) {   // qualquer mana paga a cor (Drana and Linvala): símbolo colorido/híbrido vira genérico; {C} e phyrexiano ficam
     const fica = c.p.filter((p: string) => !/^[WUBRG](\/[WUBRG])?$/.test(p));
     return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica };
   }

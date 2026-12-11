@@ -195,7 +195,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
   if (o.ganhos && o.ganhos.atv && !sem) b = b.concat(o.ganhos.atv);
   if (o.ganhos && o.ganhos.atvT && !sem) b = b.concat(o.ganhos.atvT);   // até o fim do turno (Quicksilver Elemental)
   const h = M.temHabil(e) && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
-  if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o));
+  if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o)); else if (o.zona === 'campo') b = b.concat(M.ativadasDadas(e, o, atvCarta));   // caldeirao.ts
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) b = b.concat(s.qualquerCor ? atvCarta(M.dadoDe(e, x)).map(qualquerCorDe) : atvCarta(M.dadoDe(e, x)));
   return comEquipDado(e, o, h.length ? b.concat(h) : b);   // + equipar dado por camada (Puresteel Paladin)

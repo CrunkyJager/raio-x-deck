@@ -101,5 +101,38 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   Oath of Teferi (atrasado guarda o ts de antes do exílio: a carta não volta; Eerie Interlude igual), Nicol Bolas +1 (descarta em
   vez de exilar mão/permanente), Dihada −3 (sem Tesouros). Dica: o `joga` com o 2º avancar pode passar do turno (Ertai/Legolas):
   conjurar direto. Testada 926/4083, mesa 426/448. Na pasta prova só falha a mana da Moonsnare (junta-294).
+- 11/12 ~12h: fila-auto do pedido felipe-1112-sisay: sisay.test.ts +26 provas das 16 cartas novas (Gold-Forged Thopteryx,
+  Interceptor, Shadow's Hound, Clive's Hideaway, Derevi (gatilho: M.avancar + conj + resolveTudo)…); arquivo 79 ok / 8 skip.
+  REPROVADAS → WRAITHSEER: Fire Covenant (X depois dos alvos, divide 0), Lavinia/Boromir (gatilho dispara mas não anula; restrição
+  de VM anotada em falta), Agatha's Soul Cauldron (ganhaAtivadas só com afeta 'este'; exilar não grava exPor; marcador anotado em
+  falta). Pendente: quando o conserto do Oath of Teferi/Eerie Interlude chegar ao main, trocar o teste (M.avancar; conj; resolveTudo)
+  e tirar o reprovada. Nicol Bolas +1 e Dihada −3 são do banco, não do motor. origin/main v0.293.0 juntado (Moonsnare dentro).
+- 11/12 ~13h30: lote 24 (banco30-lote24.test.ts, 32 verdes): Indatha/Ketria/Raugrin Triome, Enlightened Tutor, Fabricate, Whir of
+  Invention (X com ilhas), Thoughtcast, Organic Extinction (improvisar com 8 Ornithopter paga), Emry (afinidade, moe 4, conjura
+  artefato do cemitério), Trash for Treasure, Daretti −2, Efficient Construction, Stridehangar Automaton, Thopter Spy Network,
+  Weapons Manufacturing, Marionette Apprentice, Urza LHA (Construto), Mystic Forge, Master Transmuter, Ripples of Undeath, Shigeki,
+  Afterlife from the Loam, Awaken the Honored Dead (cap. I), Mutational Advantage, Season of the Burrow (5 Coelhos).
+  REPROVADAS → WRAITHSEER: Whir of Invention (improvisar não entra no X: com 3 ilhas + 2 artefatos o X sai 0), Daretti +2 (descarta
+  e não compra). Dica: gatilho na minha manutenção/1ª principal: cena({passo:'final'}) + e.turno.ativo = 1 + andaAte('compra').
+  Pasta prova 1116 ok / 0 falha. Testada 959/4099, banco30 595/1538.
+- 11/12 ~14h30: juntados origin/main e conserto-whir (WRAITHSEER @ 3ffdb6aa: improvisar paga o X). Whir of Invention e Daretti +2
+  viraram prova (o +2 já passava no main). Pasta prova 1121 ok / 0 falha.
+- 11/12 ~15h: juntado origin/motor-faltas-106 (SPIRITSEER @ 77c832f4; conflito só na ordem dos casos do lote 104/106 em casos.test.ts).
+  Dihada −3 virou prova (Tesouros). Oath of Teferi continua REPROVADA: o 77c832f4 conserta a lealdade dupla (606.3), não a volta da
+  permanente exilada no passo final (teste já usa M.avancar; conj; resolveTudo). Pasta prova 1122 ok / 0 falha.
+- 11/12 ~15h40: juntado origin/conserto-covenant (WRAITHSEER @ a6e50feb). Viraram prova: Oath of Teferi (moveAlvoDe em atrasados.ts),
+  Fire Covenant (responder 'pronto' depois do 1º alvo; com −1 o agente divide entre os dois), Agatha's Soul Cauldron (ativadas das
+  exiladas; a cena ignora {marc} no 3º campo: pôr objN(...).marc à mão). Seguem reprovadas: Agatha (reflexo do +1/+1), Lavinia x2,
+  Nicol Bolas +1 (banco), Sword of the Meek, God-Pharaoh's Statue, Maskwood Nexus. Pasta prova 1125 ok / 0 falha.
+- 11/12 ~14h20: juntado origin/main (v0.296.0; conflito só na ordem dos casos do lote 104 em casos.test.ts, ficou a do main).
+  testada.mjs: o laço `for (...) {` com chave não era lido (Triomes do lote 24 contavam como faltando) — consertado.
+  Lote 25 (banco30-lote25.test.ts, 38 verdes): Honden x5 (manutenção, por Santuário), Sanctum of All (busca no grimório/cemitério;
+  6+ Santuários dobram o gatilho), Stone Fangs, Fruitful Harvest, Shattered Heights, Tranquil Light, Go-Shintai x6 (passo final
+  pagando {1}; Life's Origin: ficha Santuário e devolve encantamento), Shrine Steward, Enchantress's Presence, Satyr Enchanter,
+  Mesa Enchantress, Sythis, Sigil of the Empty Throne, Jukai Naturalist, Destiny Spinner (não anula + terreno X/X), Dryad of the
+  Ilysian Grove, Weaver of Harmony (+1/+1), Idyllic Tutor, Sterling Grove, Greater Auramancy, Ghostly Prison, Propaganda, Sphere
+  of Safety. REPROVADA → WRAITHSEER: Sanctum of Calm Waters (compra e não descarta: talvez no gat não grava ctx.pagou).
+  Dica: Go-Shintai no passo final: cena com passo 'principal2', senão o agente ataca no meio. Com 3 jogadores, ativo = 2 antes
+  da minha manutenção. Pasta prova 1163 ok / 0 falha. Testada 1001/4149, banco30 632/1538.
 ## Próximo
-1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 26 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

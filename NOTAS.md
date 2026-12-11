@@ -3,6 +3,12 @@
 ## v0.286 (10/12/2026, FARSEER)
 - Terreno na troca fraca (terra-piso3) sem tirar peça do plano; consertos provados (Puresteel, Akiri, Spire, Trailblazer); lotes 96–97. T49 fechada: carga 0,92 MB.
 
+## Provas do motor consertadas (11/12/2026, WRAITHSEER, ramo `conserto-covenant`)
+- Fire Covenant: o X de vida é anunciado antes dos alvos (601.2b, `pilha.ts`) e o "dividir" lê `{conta X}` (`pilha/escolher.ts`).
+- Agatha's Soul Cauldron: novo `src/motor/estado/caldeirao.ts` — estática `ganhaAtivadas` com filtro (criaturas suas com marcador +1/+1 ganham as ativadas das criaturas exiladas com ela, 613.1f) e `manaComoQualquerCor` só nas ativadas de criaturas suas (609.4b). `exilar` aceita `comEste` (607.2a, `fx/zonas.ts`). Pendente: o gatilho de pôr +1/+1 (reflexo) segue em falta.
+- Oath/Eerie: `moveAlvoDe` em `atrasados.ts` (610.3).
+- Casos novos em `casos.test.ts`: 601.2b, 613.1f, 609.4b, 610.3.
+
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
 - **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.
