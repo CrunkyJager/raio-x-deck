@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.292.0 — 11/12/2026 · Moonsnare (canalizar), lote 103, provas 18–22
+- WRAITHSEER: Moonsnare Prototype — canalizar põe a permanente no topo ou no fundo, à escolha do dono (701.24); entra como troca em Breya, Hakbal e Nekusar.
+- SPIRITSEER (lote 103): Dancer's Chakrams ("other commanders"), Shadow in the Warp (só a 1ª criatura do turno), Thopter Fabricator; gatilho `nCompra` (N-ésima compra do turno) — conserta 9 cartas de "segunda carta comprada" (Faerie Mastermind, Gleaming Splendor e Trouble in Pairs liam o jogador errado; com 3 compras de uma vez o gatilho morria).
+- EXARCH: provas dos lotes 18–22 entram nos testes. Testada em jogo 834/4083.
+- Banco de 30 (run 48779430856 × v0.291 48772958021): +1,64 × +1,68; nos 27 decks em comum −0,19, pior Hakbal −2,0 (Moonsnare na troca). 2 erros de ambiente no CI (import do Firebase no Vite; Cloud e Teval), não do motor. Bateria = v0.291 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2427; lacunas 375.
+
 ## v0.291.0 — 11/12/2026 · Breya e as ativadas modais, Manabarbs
 - WRAITHSEER (prova do EXARCH): habilidade ativada modal (Breya, Etherium Shaper; Koma, Nyx Lotus, Gideon Blackblade… 13 cartas) não era oferecida; agora o modo é escolhido ao ativar (602.2b → 601.2b), só os alvos do modo escolhido são pedidos e o modo vai na pilha.
 - SPIRITSEER (lote 102): Manabarbs (quem vira o terreno é o controlador).
