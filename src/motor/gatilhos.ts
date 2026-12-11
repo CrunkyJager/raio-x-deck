@@ -98,7 +98,8 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'moe': return g.grupo                         // CR 701.13: "whenever a player mills a nonland card" (uma por carta) ou "one or more" (o lote)
       ? ev.ev === 'moeGrupo' && ev.ids.some((id: number) => rj(g.jog || 'qualquer', e.objs[id].dono) && q(e.objs[id]))
       : ev.ev === 'moe' && rj(g.jog || 'qualquer', ev.j) && q(e.objs[ev.id]);
-    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);   // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance)
+    // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance)
+    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
     case 'alvoDe': {                                   // CR 115.1, 603.2: "becomes the target of" (ao conjurar/ativar/pôr na pilha)
       if (ev.ev !== 'alvoDe' || !q(e.objs[ev.id])) return false;
       if (g.porAtivada) { const H = e.objs[ev.por]; if (!H || !H.hab || H.hab.k === undefined || H.hab.gat !== undefined) return false; }   // habilidade ativada (602), não gatilho nem mágica
