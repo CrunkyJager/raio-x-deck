@@ -24,7 +24,9 @@ export interface Perfil {
   /** redutor de custo das suas mágicas, lido do `est` (reduzCusto com filtro, ou custoAlternativo de graça): quanto tira, de quais, e se é de graça */
   reduz: { qtd: number; afeta: RxFiltro; gratis: boolean } | null;
   draw: { n: number; loot: boolean; todos: boolean; rec: boolean; fase: boolean; atv: boolean; atvMana: number; atvPede: boolean; topo: boolean };
-  removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number };
+  removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number;
+    /** a remoção vem do gatilho da criatura equipada (Sword of Fire and Ice): custo de equipar que se paga antes de remover */
+    equipar: number };
   wipe: { lado: boolean; dano: number; sobrecarga: boolean; naoSub: string[] };
   counter: { pagavel: boolean; restrito: boolean };
   protect: { todas: boolean; fica: boolean };
@@ -161,7 +163,7 @@ function novo(c: CartaB): Perfil {
     f: new Set(), rep: new Set(), falta: !!(c.falta && c.falta.length),
     inst: c.tipos.includes('Instant') || (c.kw || []).some(k => k.k === 'lampejo'), ramp: null, reduz: null,
     draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false },
-    removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0 },
+    removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0, equipar: 0 },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
     marcas: marcasDe(c),
@@ -200,6 +202,7 @@ function remove(P: Perfil, f: F | string | null, x: Ctx, como: 'sai' | 'mao' | '
   if (como === 'mao') R.soMao = R.soMao || !P.f.has('removal'); else R.soMao = false;
   if (como === 'dano' && typeof qtd === 'number') R.dano = Math.max(R.dano, qtd);
   else if (como === 'dano') R.dano = 99;
+  if ((x as any).equipar) R.equipar = Math.max(R.equipar, (x as any).equipar);
   poe(P, 'removal', x);
 }
 function limpa(P: Perfil, f: F, x: Ctx, qtd?: unknown) {
@@ -402,6 +405,8 @@ function gat(P: Perfil, g: any, x: Ctx, c: CartaB) {
   // mana a mais quando você vira o terreno (Fertile Ground, Wild Growth, Utopia Sprawl): sai toda vez que se vira, é mana garantida
   (xx as any).aoVirar = g.ev === 'viraParaMana' && !!g.quem && typeof g.quem === 'object' && (g.quem.ctrl === 'voce' || g.quem.equipada === true || g.quem.este === true);   // a simétrica (Mana Flare) dá aos outros também: segue condicional
   (xx as any).todosJog = g.ev === 'fase' && g.deQuem === 'cadaJogador';
+  // gatilho da criatura equipada: só rende depois de pagar o equipar (Sword of Fire and Ice: 3 + 2)
+  if (g.quem && typeof g.quem === 'object' && g.quem.equipada === true) { const eq = ((c as any).kw || []).find((k: any) => k.k === 'equipar'); if (eq && eq.custo) (xx as any).equipar = (eq.custo.g || 0) + (eq.custo.p || []).length; }
   (xx as any).evQuem = g.quem && typeof g.quem === 'object' && !g.quem.este ? g.quem : null;   // 'doEvento' = o objeto do evento (Marauding Raptor: a SUA criatura que entra)
   (xx as any).evOp = (g.jog === 'oponente' || g.quem === 'oponente' || g.deQuem === 'oponente') && !g.alvos;   // o evento é de um oponente qualquer
   fxs(P, g.fx, xx, c);

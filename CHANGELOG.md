@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.298.0 — 11/12/2026 · Sword of the Meek e Whir of Invention
+- WRAITHSEER (provas do EXARCH): Sword of the Meek e Edgar, Charmed Groom — a habilidade que devolve a própria carta ao campo segue achando a carta (608.2c); Whir of Invention — improvisar paga o {X} (702.126a).
+- Banco de 30 (run 48833345717 × v0.297 48817933901): +1,78 × +1,84; nos 29 decks em comum −0,07, piores Baylen e Clavileño −1,0; erros 0.
+- Bateria: 12,5/40,0/15,0/32,5 · turno 9,7 · erros 0 (Krenko +0,5, Edgar −0,5: o Whir/Sword mudam uma partida); Vitest 2553; lacunas 384 (4149 cartas).
+
 ## v0.297.0 — 11/12/2026 · Aumento de custo (Statue/Thalia) e Maskwood na camada 4
 - WRAITHSEER (provas do EXARCH, Magda): God-Pharaoh's Statue e Thalia fazem a mágica custar a mais (601.2f, pilha/aumento.ts); Maskwood Nexus dá todo tipo de criatura já na camada 4 (205.3m: o Goblin King vê o urso).
 - Banco de 30 (run 48817933901 × v0.296 48811571303): +1,84 × +1,90; nos 29 decks em comum −0,05, pior Voja −1,0; erros 0. Bateria = v0.296 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2546; lacunas 372.

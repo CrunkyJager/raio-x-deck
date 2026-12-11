@@ -12,7 +12,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "total": 100,
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
-    "Damn → Sword of Fire and Ice",
+    "Damn → Forbidden Orchard",
     "Ruinous Ultimatum → Mishra, Claimed by Gix",
   ],
 }
@@ -30,8 +30,8 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "total": 100,
   "trocas": [
     "Blood Moon → Herald's Horn",
-    "Goblin Bombardment → Sword of Fire and Ice",
     "Sting, the Glinting Dagger → The Fire Crystal",
+    "Goblin Bombardment → Sword of Fire and Ice",
   ],
 }
 `;
@@ -66,7 +66,7 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "total": 100,
   "trocas": [
     "Decimate → Sword of Fire and Ice",
-    "Gruul Turf → Garruk's Uprising",
+    "Gruul Turf → Pashalik Mons",
     "Storm Herald → Shiny Impetus",
   ],
 }
@@ -85,7 +85,7 @@ exports[`análise e trocas (T60) > anikthea-hand-of-erebos/enchantress 1`] = `
   "trocas": [
     "Extinguish All Hope → Lunar Convocation",
     "Growing Ranks → Grave Venerations",
-    "Heroic Intervention → Sword of Fire and Ice",
+    "Kodama's Reach → Forbidden Orchard",
   ],
 }
 `;
@@ -119,8 +119,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Collective Resistance → Sword of Fire and Ice",
-    "Deflecting Swat → Cavern of Souls",
+    "Collective Resistance → Cavern of Souls",
+    "Deflecting Swat → Sword of Fire and Ice",
     "Heroic Intervention → Outpost Siege",
   ],
 }
@@ -173,8 +173,8 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Forge Anew → Sword of Fire and Ice",
-    "Austere Command → Aurelia, the Law Above",
+    "Forge Anew → Aurelia, the Law Above",
+    "Austere Command → Sword of Fire and Ice",
     "Darksteel Plate → Pain for All",
   ],
 }
@@ -211,7 +211,7 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "trocas": [
     "Bag End Banquet → Lunar Convocation",
     "Many Partings → Ayara, First of Locthwain",
-    "Toxic Deluge → Sword of Fire and Ice",
+    "Night of the Sweets' Revenge → Professor Onyx",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
-    "Swiftfoot Boots → Exotic Orchard",
-    "Aetherize → Moonsnare Prototype",
+    "Aetherize → Herald's Horn",
+    "Counterspell → Moonsnare Prototype",
   ],
 }
 `;
@@ -336,8 +336,8 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "total": 100,
   "trocas": [
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Sword of Fire and Ice",
-    "Riot Control → Opal Palace",
+    "Spore Frog → Opal Palace",
+    "Riot Control → Gideon's Memorial",
   ],
 }
 `;
@@ -553,7 +553,7 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
     "Swiftfoot Boots → Garruk's Uprising",
-    "Akroma's Will → Sword of Fire and Ice",
+    "Akroma's Will → Herald's Horn",
   ],
 }
 `;

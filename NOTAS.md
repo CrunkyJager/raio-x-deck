@@ -1,5 +1,13 @@
 # Notas do projeto — Raio-X do Deck
 
+## Unluckiest (maldições): prova e motor (11/12/2026, WRAITHSEER, ramo `maldicoes-prova` sobre a junta-302)
+- Placar: no banco 78/78 · motor joga 56/78 · testada 57/78. Casos em `src/motor/testes/prova/unluckiest.test.ts` (maldição presa: `e.por(j, nome, { obj: { encJog } })`).
+- Motor: `naoPodeConjurar` com afeta 'encantado' (Curse of Exhaustion); evento de gatilho `perdeJogo` (solto em `M.sair` antes de o jogador sair; Curse of Vengeance); `naoPrimeira` também em `conjura` (`M.primeiraConj`, Curse of Shaken Faith).
+- Banco: Misfortunes, Unbinding, Vengeance, Shaken Faith, Eye of Nidhogg (incitada), Overwhelming Splendor (`ptDefinido` com filtro; o `pBase` no `continuo` com filtro não vale).
+- Com o SPIRITSEER (lote 108, ramo dele): Predation, Thirst, Obsession, Trespasser's, Restless Dead (ele escreve, eu provo depois).
+- Faltam: Surveillance (espera o `anexadoA 'encantado'` do SPIRITSEER), Echoes, Silence, Hospitality, Maddening Hex, o bloqueio de habilidades da Splendor; fora as maldições: Unluckiest Planeswalker, Alexios, Alicia, Bigger on the Inside, Brazen Bluff, Forge of Heroes, Jaya's Phoenix, Liliana's/Rowan's Talent, Puppet Master, Smoke Spirits' Aid.
+- Também hoje: Valakut Exploration (conserto-valakut ea0f09e5, comEste/exiladaPorEste) e afinidade por subtipo (conserto-afinidade 70ff529c, Banquet Guests), os dois provados pelo EXARCH.
+
 ## Sanctum of Calm Waters: "pode X; se fizer, Y" com o pode no gatilho (11/12/2026, WRAITHSEER, ramo `conserto-sanctum`)
 - O `talvez` do gatilho inteiro (603.5, `pilha.ts`) não gravava nada no ctx, e o `se: {pagou: true}` do efeito seguinte dava falso: a Sanctum comprava e não descartava. Agora o sim grava `ctx.talvezGat`, e o `se.pagou` usa esse sim quando nenhum efeito anterior gravou `ctx.pagou` (`estado/filtros.ts`). Efeito com talvez próprio ou sacrifício continua mandando. Caso 603.5 Sanctum.
 
@@ -19,6 +27,11 @@
 - Casos 303.4a e 614.1a. Pendente: as ~40 maldições do deck ainda não estão no banco (fila-auto); depois conferir cada uma pelo Oracle. Reflexo +1/+1 da Agatha ainda pendente.
 - Trespasser's Curse: filtro `ctrl: 'encantado'` (`quemBate` em `estado/filtros.ts`), "creature enters under enchanted player's control" (caso 303.4a).
 - Curse of Misfortunes: `buscar` com `anexarJog: 'encantado'` (`fx/maldicao.ts`): tira da busca os nomes das Curses já presas ao jogador e prende a nova a ele sem mirar (303.4f). `naoNome` aceita lista (uso interno).
+## Provas do motor consertadas (11/12/2026, WRAITHSEER, ramos `conserto-estatua-nexus`, `conserto-sword`, `conserto-whir`)
+- God-Pharaoh's Statue, Thalia e Sphere: "mágicas custam {N} a mais" (601.2f) em `src/motor/pilha/aumento.ts`, somado antes das reduções. Maskwood Nexus: o metamorfo dado por estática conta como tipo já na camada 4 (Goblin King vê a criatura).
+- Sword of the Meek e Edgar, Charmed Groom: a habilidade que devolve a própria carta ao campo segue achando-a (608.2c, `ctx.esteVoltou`).
+- Whir of Invention: improvisar também paga o {X} (`pilha/custos.ts`, o excesso abate do X por `redX`).
+- Pendente: nenhuma lacuna de motor na fila (`motor-cobertura.mjs`: 0 travadas); Fire Covenant, Lavinia/Boromir e Agatha's Soul Cauldron (pedido antigo do EXARCH) esperam o FARSEER dizer de quem são.
 
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
@@ -87,6 +100,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `efRamp` usa isso antes da regex: ramp = (0,2 + 0,8 × parte do deck que o filtro pega × min(3, qtd)) × tarde (custo ≥ 4: ×(7−custo)/4, piso 0,25). Custo alternativo de graça poupa a mana média das que ele pega (até 4). O filtro lê tipo, subtipo (`escolhido` = a tribo), `nao` e **cor** (pela cor do custo de mana: Nightscape Familiar pega 52% do Nekusar, não 100%). `motorReduz` usa a mesma fração.
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
+
+## Remoção de equipamento soma o equipar (T74, 11/12/2026, BONESINGER, ramo `t74-espada`)
+- **Problema:** no Ur-Dragon saía Smothering Tithe para Sword of Fire and Ice entrar como remoção pontual (pares 48833239629: −2,0 ±1,2). A espada valia 1,18 de remoção, mais que uma remoção sem condição: o "só rende atacando" (`condDeck`) podia multiplicar por até 1,1 e o custo de equipar não contava.
+- **Conserto:** banco.ts: gatilho da criatura equipada guarda o custo de equipar em `removal.equipar`; efeitos.ts `efRemocao` soma esse custo ao da carta (`custa 3 + 2 para equipar`) e limita o `condDeck` a 1 (condição nunca melhora a remoção). Espada: remoção 1,18 → 0,54, proteção passa a ser a função principal (1,15). Snapshots de 10 decks atualizados.
+- **Prova:** pares do Ur-Dragon (48835862504) −2,0 → −1,0 (Tithe agora → Aurelia −0,5). Banco de 30 (48835856200) × t73: média +1,90 → +2,00, 29 decks, nenhum piora; Pantlaza +2,5 → +7,0, pior queda Xyris +3,0 → +1,5 (dentro do erro).
+- **Pendente:** Smothering Tithe ainda sai no Ur-Dragon (ramp 0,36: "mana só se algo acontecer"); Dragonlord's Servant → choque-terra −1,0.
 
 ## Landfall lê do banco o que põe terreno no campo (T73, 11/12/2026, BONESINGER, ramo `t73-omnath`)
 - **Problema:** no Omnath (landfall) saíam Ashaya, Scapeshift, Splendid Reclamation, Risen Reef e os karoos; pares da junta-294 (48786162669) Omnath −3,5.

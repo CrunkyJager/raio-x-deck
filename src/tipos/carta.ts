@@ -1789,6 +1789,7 @@ export interface RxGat {
     | 'compra'
     | 'ganhaVida'
     | 'perdeVida'
+    | 'perdeJogo'
     | 'sacrificado'
     | 'marcadorPosto'
     | 'alvoDe'
