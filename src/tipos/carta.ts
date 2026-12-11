@@ -268,9 +268,9 @@ export interface RxFiltro {
   poder?: RxCompara;
   resist?: RxCompara;
   /**
-   * encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: "the number of Curses attached to them"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
+   * voce = Aura presa a você, jogador (The Unluckiest Planeswalker); encantado = Aura presa ao jogador que esta Aura encanta (Curse of Thirst: "the number of Curses attached to them"); este = aura/equipamento anexado a esta carta; equipada = preso ao mesmo objeto que esta ("for each Aura and Equipment attached to it": Thran Power Suit, Strong Back; esta conta)
    */
-  anexadoA?: 'este' | 'equipada' | 'encantado';
+  anexadoA?: 'este' | 'equipada' | 'encantado' | 'voce';
   /**
    * presa (Aura/Equipamento) a um objeto que bate no filtro ("each Aura you control that's attached to a creature": Sage's Reverie)
    */
@@ -466,6 +466,10 @@ export interface RxFiltro {
    * suspeita (701.60): a criatura foi suspeitada (op suspeitar) e continua no campo (Nelly Borca: "goad all suspected creatures")
    */
   suspeita?: boolean;
+  /**
+   * incitada (701.38): por incitar de qualquer jogador ou por Aura que incita (Puppet Master: "one or more goaded creatures")
+   */
+  incitada?: boolean;
   /**
    * este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: "target creature that dealt damage to you this turn")
    */
@@ -1229,9 +1233,9 @@ export interface RxFx {
    */
   nomesDiferentes?: boolean;
   /**
-   * anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
+   * anexar com em e oponente: cada Aura de jogador dita passa a encantar um oponente à sua escolha (The Unluckiest Planeswalker) | anexar com em 'este' e oponenteAleatorio: esta Aura de jogador passa a encantar outro oponente seu, sorteado (Maddening Hex) | buscar com para 'campo': a Aura de jogador achada entra presa ao jogador que esta Aura encanta, e as Curses já presas a ele não podem ser pegas pelo nome (Curse of Misfortunes, 303.4f)
    */
-  anexarJog?: 'encantado' | 'oponenteAleatorio';
+  anexarJog?: 'encantado' | 'oponenteAleatorio' | 'oponente';
   /**
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
@@ -1402,7 +1406,7 @@ export interface RxToken {
   kw?: RxKw[];
   atv?: RxAtv[];
   copiaDe?: RxObjeto;
-  anexadaA?: 'criadas' | 'este';
+  anexadaA?: 'criadas' | 'este' | 'cadaAtual';
   /**
    * com copiaDe: tipos de carta além dos da cópia (707.9b: "a 1/1 Soldier creature in addition to its other types")
    */
@@ -2019,6 +2023,7 @@ export interface RxEst {
     | 'naoPodeAtacar'
     | 'naoPodeBloquear'
     | 'naoPodeSerBloqueada'
+    | 'naoPodeSerSacrificada'
     | 'conjurarComLampejo'
     | 'desviraNoTurnoDeOutro'
     | 'vidaNaoMuda'

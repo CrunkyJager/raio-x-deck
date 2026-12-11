@@ -11,7 +11,7 @@ const kw = (e: Estado, o: Obj, k: string) => M.temKw(e, o, k);
 // liberação não vale (pode ser bloqueada). Nunca dá vantagem sem ler a regra.
 function estEste(e: Estado, o: Obj, modo: string, seNaoLe: boolean) {
   for (const s of M.dadoDe(e, o).est || []) {
-    if (s.modo !== modo || s.afeta !== 'este' || s.por) continue;   // com 'por': só contra alguns atacantes (bloqueiaEste)
+    if (s.modo !== modo || s.afeta !== 'este' || s.por || s.contra) continue;   // 'por': só contra alguns atacantes; contra: alvosDe
     if (!s.se) return true;
     try { if (M.condicao(e, s.se, { voce: o.ctrl, este: o.id })) return true; } catch (_) { if (seNaoLe) return true; }
   }

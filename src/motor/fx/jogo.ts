@@ -13,8 +13,7 @@ Object.assign(H, {
       // ficou ilegal não devolve a parte aos outros (CR 608.2b)
       const ia = f.em && typeof f.em.alvo === 'number' ? f.em.alvo : -1, def = ia >= 0 && (ctx.defAlvos || [])[ia];
       if (def && def.dividir === 'igual') q = Math.floor(q / Math.max(1, (ctx.alvos[ia] || []).length));
-      if (q <= 0) return;
-      const it = e.objs[ctx.item];
+      if (q <= 0) return; const it = e.objs[ctx.item];
       const fonte = f.fonte === undefined ? { kw: fonteDado(e, ctx).kw, ctrl: ctx.voce, o: it && !it.hab ? it : e.objs[ctx.este] } : fonteOutra(e, f.fonte, ctx);
       if (!fonte) return;
       let total = 0; const evs: any[] = [];
@@ -58,6 +57,7 @@ Object.assign(H, {
     campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
     ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      if (f.quem === 'alvoJogador') { for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }   // 106.4
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs: string[] = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
