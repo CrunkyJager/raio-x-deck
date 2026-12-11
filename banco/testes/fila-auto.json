@@ -138,6 +138,11 @@
    "carta": "Shadowblood Ridge",
    "situacao": "está no campo desvirada e você paga {1}",
    "espera": "vira e gera B e R juntos"
+  },
+  {
+   "carta": "Sam, Loyal Attendant",
+   "situacao": "no seu turno chega o início do combate; depois você ativa a ficha de Comida criada",
+   "espera": "cria 1 ficha de Comida; ativá-la custa {1} (em vez de {2}), virar e sacrificar, e você ganha 3 de vida"
   }
  ]
 }
