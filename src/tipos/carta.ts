@@ -674,6 +674,10 @@ export interface RxCustoAtv {
    */
   descartarEste?: boolean;
   /**
+   * descartar a mão inteira como custo (Lion's Eye Diamond); em habilidade de mana, só com prioridade (não paga mágica sendo conjurada)
+   */
+  descartarMao?: true;
+  /**
    * vida paga; contagem vale no momento de pagar (Bolas's Citadel: vmDoEvento)
    */
   vida?: number | 'X' | RxQtd;

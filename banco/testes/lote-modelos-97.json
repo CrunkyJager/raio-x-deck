@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-97",
+ "por": "adepto-populares",
+ "em": "2026-12-10",
+ "nota": "Custo novo descartarMao (\"Discard your hand\"); em habilidade de mana fica fora das fontes para pagar mágica: só com prioridade (\"Activate only as an instant\")",
+ "casos": [
+  {
+   "carta": "Lion's Eye Diamond",
+   "situacao": "LED no campo, mão com Grizzly Bears e Forest; você tem prioridade",
+   "espera": "ativa: descarta a mão (custo) e sacrifica o LED; ganha 3 manas de UMA cor à escolha (RRR, não R+G+B); mão vazia, Bears, Forest e LED no cemitério"
+  },
+  {
+   "carta": "Lion's Eye Diamond",
+   "situacao": "conjurando uma mágica de 3 sem outras fontes",
+   "espera": "o LED não aparece para pagar durante a conjuração (só como instantânea, com prioridade): a mana tem de estar na reserva antes"
+  },
+  {
+   "carta": "Lion's Eye Diamond",
+   "situacao": "mão vazia",
+   "espera": "pode ativar (descartar a mão vazia é pagável)"
+  }
+ ]
+}

@@ -12434,6 +12434,20 @@ caso('603.7', "lote 96: Mnemonic Betrayal — exila os cemitérios dos oponentes
   for (const f of A.g.fx) M.executar(e, f, c2, () => ({ a: 'nao' }));
   igual([naZona(e, 1, 'exilio'), naZona(e, 1, 'cemiterio').sort()], [['Shock'], ['Counterspell', 'Forest']], 'as que sobraram voltam ao cemitério do dono; o Bears conjurado e o Shock de antes não');
 });
+caso('605.3', "lote 97: Lion's Eye Diamond — descartar a MÃO e sacrificar são custo; 3 manas de UMA cor; só com prioridade (não paga mágica sendo conjurada)", () => {
+  const a = M.carta("Lion's Eye Diamond").atv[0]; ok(M.custoSuportado(a.custo) && M.custoManaOk(a.custo), 'custo aceito');
+  ok(!M.custoSuportado({ descartarMao: 2 } as any), 'descartarMao só true');
+  const e = cena({ campo: [[0, "Lion's Eye Diamond"]] });
+  for (const n of ['Grizzly Bears', 'Forest']) e.por(0, n, { zona: 'mao' });
+  const led = objN(e, 0, "Lion's Eye Diamond");
+  ok(!M.fontesDeMana(e, 0, { soVirar: true }).some(f => f.id === led.id), 'fora das fontes para pagar mágica (activate only as an instant)');
+  const fo = M.fontesDeMana(e, 0).find(f => f.id === led.id)!; ok(!!fo, 'com prioridade, pode');
+  const k = fo.pacotes.findIndex((p: any) => p.R === 3); ok(k >= 0 && fo.pacotes.every((p: any) => Object.values(p).filter(v => v).length === 1), 'cada escolha = 3 de uma cor só');
+  M.ativarMana(e, 0, led.id, fo.k, k);
+  igual([e.jogs[0].reserva.R, naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio').sort()], [3, [], ['Forest', 'Grizzly Bears', "Lion's Eye Diamond"]], 'RRR; mão descartada e o LED no cemitério');
+  const e2 = cena({ campo: [[0, "Lion's Eye Diamond"]] });
+  ok(M.fontesDeMana(e2, 0).some(f => f.id === objN(e2, 0, "Lion's Eye Diamond").id), 'com a mão vazia também pode');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
