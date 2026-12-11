@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~21h — main = v0.303.0
+- **v0.303** T75–T76 decks do Felipe (com o conserto da Teysa/Wilhelt), lote 113, provas.
+- Próximo: junta-311 (lote 114, provas 34–35; bateria = base) + lote 115 + maldicoes-prova-3 (WRAITHSEER resolvendo conflito).
+
 ## 11/12 ~20h — main = v0.302.0
 - **v0.302** lotes 110–112 (Magda, barganha), provas lote 33. T75 segurado: piorava Teysa (5→2) e Wilhelt (6→3,5) por contar ramp de carta com falta no banco; BONESINGER consertou no t76 → junta-310.
 - Decidi sem você (revisar): T75 só entra junto com o conserto do t76; 22 pastas de trabalho antigas listadas em ~/oficina/pastas-para-apagar-1112.txt esperam seu ok para apagar.
