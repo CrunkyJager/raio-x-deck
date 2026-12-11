@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.291.0 — 11/12/2026 · Breya e as ativadas modais, Manabarbs
+- WRAITHSEER (prova do EXARCH): habilidade ativada modal (Breya, Etherium Shaper; Koma, Nyx Lotus, Gideon Blackblade… 13 cartas) não era oferecida; agora o modo é escolhido ao ativar (602.2b → 601.2b), só os alvos do modo escolhido são pedidos e o modo vai na pilha.
+- SPIRITSEER (lote 102): Manabarbs (quem vira o terreno é o controlador).
+- Banco de 30 (run 48772958021 × v0.290 48717387609): +1,68 × +1,87; nos 26 decks em comum −0,06, pior Baylen −1,5; erros 0. Bateria = v0.290 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2119; lacunas 379.
+
 ## v0.290.0 — 11/12/2026 · Gilded Goose, Magmatic Galleon, lote 101
 - WRAITHSEER (lacunas): Gilded Goose — fonte de mana que sacrifica outra ficha não criatura (Comida, Pista, Tesouro) entra no plano automático de mana, por último. Magmatic Galleon — dano excedente fora de combate em criatura de oponente dá Tesouro; `combate:false` no gatilho de dano agora quer dizer "fora de combate" (Niv-Mizzet, Visionary comprava até com dano de combate).
 - SPIRITSEER (lote 101): Turntimber Symbiosis (cavar entra com os marcadores).

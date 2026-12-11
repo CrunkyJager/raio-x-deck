@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~09h40 — main = v0.291.0
+- **v0.291** Breya e as 13 ativadas modais, Manabarbs (lote 102). Banco 48772958021: comuns −0,06 (pior Baylen −1,5); erros 0.
+- AGORA: junta-293 (Moonsnare canalizar + provas lotes 18–22 + lote 103), banco 48779430856. Fila 294: lote 104.
+
 ## 11/12 ~08h30 — main = v0.290.0
 - **v0.290** Gilded Goose, Magmatic Galleon, lote 101. Banco 48717387609: nos 25 decks em comum −0,02 (pior Teysa −1,5); erros 0.
 - AGORA: junta-292 = conserto-lacunas-1 929c48cd (Breya + 13 ativadas modais; mexe no jogo → banco) + lote 102 43621543 (provado).
