@@ -1,7 +1,7 @@
 // src/motor/pilha/prioridade.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ativada, type Ctx, type Estado, type Filtro, type Mana, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { alvosUsados } from './alvos';
-import { daAventura, permDe, permVida, porAftermath, porPreparo, porPrevisao, porTrama } from './conjurar';
+import { daAventura, modalTopo, permDe, permVida, porAftermath, porPreparo, porPrevisao, porTrama } from './conjurar';
 import { candSac, custoFisicoOk, plano } from './custos';
 import { minAlvo } from './escolher';
 import { reducaoAlvo, temReducaoMira } from './pagar';
@@ -17,9 +17,9 @@ M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
 M.podeAtivar = (e, j, o, k) => {
   const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
   if (o.zona === 'campo' && M.ativBloqueada(e, o)) return false;   // Linvala, Myrel (602.5)
-  if (!M.atvSeOk(e, a, o)) return false;                             // "Activate only if …" (602.5b)
+  if (!M.atvSeOk(e, a, o) || (modalTopo(a as any) && M.modosViaveis(e, j, a as any) < ((a.fx[0].escolhe || {}).min ?? 1))) return false;   // 602.5b; Breya
   if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
-  if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: false })) return false;
+  if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: modalTopo(a as any) })) return false;   // modal: 602.2b → 601.2b
   if (a.lealdade !== undefined) {                                     // CR 606.3: feitiço, uma por turno por permanente
     if (!M.velFeitico(e, j) || o.lealTurno === e.turno.n) return false;
     const cl = M.custoLeal(a, 0); if (cl < 0 && (o.marc.loyalty || 0) < -cl) return false;
@@ -30,7 +30,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (a._soltar && !o.anexo) return false;                            // reconfigurar: soltar só se anexada (702.151a)
   if (!custoFisicoOk(e, j, o, a.custo, { daMao: a.custo.descartarEste ? o.id : undefined })) return false;
   const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : {}) };   // "Sacrifice X": o maior X possível
-  for (const i of alvosUsados(a.fx)) {
+  for (const i of alvosUsados(modalTopo(a as any) ? [] : a.fx)) {
     const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
     if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;
   }
