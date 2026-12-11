@@ -170,3 +170,26 @@ prova('Myriad Landscape', 'entra virado; {T}: {C}; {2},{T}, sacrifica: dois bás
   ok(naZona(e, 0, 'cemiterio').includes('Myriad Landscape'), 'sacrificado'); const fs = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === 'Forest');
   igual(fs.length, 2, 'dois Forest: ' + noCampo(e, 0)); ok(fs.every((o: any) => o.virada), 'virados'); ok(naZona(e, 0, 'grimorio').includes('Island'), 'Island fica');
 });
+// ---------- pedidos do SPIRITSEER (motor-faltas-112: barganha, 702.166) ----------
+const barganha = (com: boolean, sac?: string) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.barganha === com)
+  : p.tipo === 'custo' && sac ? p.ops.findIndex((o: any) => (o.id ?? o.o) !== undefined && fichasOuObj(p, o, sac)) : -1;
+let EST: any = null; const fichasOuObj = (_p: any, o: any, n: string) => EST.objs[o.id ?? o.o]?.n === n;
+prova('Realm-Scorcher Hellkite', 'voar e ímpeto; barganha (ficha serve): ao entrar, 4 manas; sem barganha nada; {1}{R}: 1 de dano', () => {
+  const e = EST = cena({ campo: terrenos(6) , mao: [[0, 'Realm-Scorcher Hellkite']] }); comida(e); e.cfg.log = true;
+  M.avancar(e); conj(e, 'Realm-Scorcher Hellkite'); resolveTudo(e, ou(barganha(true, 'Food'), (p: any) => p.ops.findIndex((o: any) => o.a === 'cor')));
+  igual(comidas(e).length, 0, 'a Comida (ficha) foi sacrificada'); const h = objN(e, 0, 'Realm-Scorcher Hellkite'); ok(h, 'no campo');
+  ok(M.temKw(e, h, 'voar') && M.temKw(e, h, 'pressa'), 'voar e ímpeto'); const rec = e.log.filter((l: string) => /Hellkite|recebe|mana/.test(l)); const g = rec.findIndex((l: string) => /gatilho de Realm-Scorcher/.test(l)); igual(rec.slice(g + 1).filter((l: string) => /recebe [WUBRG]$/.test(l)).length, 4, 'barganhada: 4 manas: ' + rec.slice(-6).join(' | '));
+  const f = EST = cena({ campo: terrenos(8), mao: [[0, 'Realm-Scorcher Hellkite']] }); comida(f); M.avancar(f); conj(f, 'Realm-Scorcher Hellkite'); resolveTudo(f, barganha(false));
+  igual(comidas(f).length, 1, 'sem barganha: a Comida fica'); igual(Object.values<number>(reserva(f)).reduce((a, x) => a + x, 0), 0, 'sem mana');
+  ativa(f, 'Realm-Scorcher Hellkite'); resolveTudo(f, alvoJ(1)); igual(vida(f, 1), 39, '{1}{R}: 1 de dano');
+});
+prova('Beseech the Mirror', 'busca e exila; barganhada: conjura de graça se VM ≤ 4, senão vai para a mão; sem barganha: para a mão', () => {
+  const roda = (com: boolean, alvo: string) => {
+    const e = EST = cena({ campo: [...terrenos(4, 0, 'Swamp'), [0, 'Land Tax']], mao: [[0, 'Beseech the Mirror']] }); noGrim(e, alvo);
+    joga(e, 'Beseech the Mirror', ou(barganha(com, 'Land Tax'), pega(e, alvo), sim, (p: any) => p.ops.findIndex((o: any) => o.a === 'jogar' || o.a === 'conjurar')));
+    return e;
+  };
+  const a = roda(true, 'Hill Giant'); ok(naZona(a, 0, 'cemiterio').includes('Land Tax'), 'barganhou o encantamento'); ok(noCampo(a, 0).includes('Hill Giant'), 'VM 4: conjurada de graça: ' + noCampo(a, 0));
+  const b = roda(true, 'Archangel of Thune'); ok(naZona(b, 0, 'mao').includes('Archangel of Thune'), 'VM 5: vai para a mão'); ok(!noCampo(b, 0).includes('Archangel of Thune'), 'não conjurou');
+  const c = roda(false, 'Hill Giant'); ok(noCampo(c, 0).includes('Land Tax'), 'sem barganha: Land Tax fica'); ok(naZona(c, 0, 'mao').includes('Hill Giant'), 'Giant na mão'); ok(!noCampo(c, 0).includes('Hill Giant'));
+});
