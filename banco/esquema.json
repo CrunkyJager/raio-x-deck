@@ -1054,8 +1054,8 @@
      "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony)"
     },
     "exceto": {
-     "const": "equipada",
-     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)"
+     "enum": ["equipada", "encantado"],
+     "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
     },
     "umAlvo": {
      "const": true,

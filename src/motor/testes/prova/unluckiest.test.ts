@@ -290,3 +290,41 @@ prova('Curse of Hospitality', 'atacando outro jogador: sem atropelar e nada exil
   const { e, ll } = giganteBloqueado(2, 1);
   igual(e.jogs[2].vida, 40, 'sem atropelar'); igual(ll.zona, 'grimorio');
 });
+
+// ---------- lote 108 (SPIRITSEER escreveu; prova aqui) ----------
+prova('Curse of Predation', 'uma criatura ataca o encantado: ganha um marcador +1/+1; atacando outro, não', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Hill Giant'], [0, 'Grizzly Bears']] }); maldicao(e, 2, 'Curse of Predation', 1);
+  const g = objN(e, 0, 'Hill Giant'), u = objN(e, 0, 'Grizzly Bears');
+  ate(e, 'atacar'); atacaCom(e, g); atacaCom(e, u, { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  igual(pt(e, g), [4, 4], 'atacou o encantado'); igual(pt(e, u), [2, 2], 'atacou o 2'); igual(e.jogs[1].vida, 36);
+});
+prova('Curse of Thirst', 'manutenção do encantado: dano igual ao nº de Curses presas a ele (as presas a outro não contam)', () => {
+  const e = cena({ jogs: 3, passo: 'final' }); maldicao(e, 0, 'Curse of Thirst', 1); maldicao(e, 2, 'Curse of Vitality', 1); maldicao(e, 0, 'Curse of Opulence', 2);
+  andaAte(e, 'compra'); igual(e.turno.ativo, 1, 'turno do encantado'); igual(e.jogs[1].vida, 38, '2 maldições nele');
+});
+prova('Curse of Obsession', 'compra do encantado: +2 cartas; final dele: descarta a mão inteira', () => {
+  const e = cena({ passo: 'final' }); maldicao(e, 0, 'Curse of Obsession', 1); const m1 = mao(e, 1);
+  andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(mao(e, 1) - m1, 3, 'compra normal + 2');
+  andaAte(e, 'limpeza'); igual(mao(e, 1), 0, 'descartou a mão'); ok(naZona(e, 1, 'cemiterio').length >= m1 + 3 - 1, 'no cemitério');
+});
+prova("Trespasser's Curse", 'criatura entra sob o encantado: ele perde 1 e o dono da maldição ganha 1; sob outro jogador, não', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Llanowar Elves']] }); maldicao(e, 1, "Trespasser's Curse", 0);
+  joga(e, 'Llanowar Elves'); igual([e.jogs[0].vida, e.jogs[1].vida], [39, 41], 'Elfo do encantado entrou');
+  const s = cena({ campo: [[0, 'Forest']], mao: [[0, 'Llanowar Elves']] }); maldicao(s, 0, "Trespasser's Curse", 1);
+  joga(s, 'Llanowar Elves'); igual([s.jogs[0].vida, s.jogs[1].vida], [40, 40], 'o meu Elfo com a maldição no outro');
+});
+prova('Curse of the Restless Dead', 'terreno entra sob o encantado: o dono da maldição cria um Zumbi 2/2 com decair; terreno de outro, não', () => {
+  const e = cena({ mao: [[0, 'Forest']] }); maldicao(e, 1, 'Curse of the Restless Dead', 0);
+  M.avancar(e); respE(e, (o: any) => o.a === 'terreno'); resolveTudo(e); const z = fichas(e, 1);
+  igual(z.length, 1, 'Zumbi do dono da maldição'); igual(pt(e, z[0]), [2, 2]); ok(M.temKw(e, z[0], 'decaida'), 'decair'); igual(fichas(e, 0).length, 0);
+  const s = cena({ mao: [[0, 'Forest']] }); maldicao(s, 0, 'Curse of the Restless Dead', 1);
+  M.avancar(s); respE(s, (o: any) => o.a === 'terreno'); resolveTudo(s); igual(fichas(s, 0).length, 0, 'terreno meu não');
+});
+prova('Curse of Surveillance', 'manutenção do encantado: os jogadores-alvo (não ele) compram 1 por Curse presa a ele', () => {
+  const e = cena({ jogs: 3, passo: 'final' }); maldicao(e, 0, 'Curse of Surveillance', 1); maldicao(e, 2, 'Curse of Vitality', 1);
+  const m0 = mao(e, 0), m2 = mao(e, 2); const vistos: number[] = [];
+  andaAte(e, 'compra', (p: any) => { if (p.tipo !== 'alvo') return -1; for (const o of p.ops) if (o.jog !== undefined) vistos.push(o.jog);
+    const k = p.ops.findIndex((o: any) => o.jog === 0 || o.jog === 2); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); });
+  igual(e.turno.ativo, 1); ok(vistos.length > 0 && !vistos.includes(1), 'perguntou os alvos, sem o encantado');
+  igual([mao(e, 0) - m0, mao(e, 2) - m2], [2, 2], '2 maldições nele: cada alvo compra 2');
+});
