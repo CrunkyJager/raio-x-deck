@@ -26,6 +26,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
 | `estado/substzona.ts` | substituições de cemitério/morrer (a escolha do afetado, 616.1), comandante indo à mão/grimório (pergunta `cmdMao`), anular com exílio | 614.1a, 616.1, 903.9b |
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
@@ -34,7 +35,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
-| `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou), a dor das fontes (Karplusan, Talisman) | 605.3, 106.4 |
+| `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman) | 605.3, 106.4 |
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
 | `efeitos.ts` | o executor (`M.executar`), substituições (o que cada uma aceita), fichas, quantidade | 608, 614, 111 |
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |

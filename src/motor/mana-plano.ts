@@ -26,7 +26,9 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
   for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq); vira.add(f.id); }
   return t;
 };
-const custoFiltro = (c: Custo) => !!c && !!c.mana && !c.mana.x && Object.keys(c).every(k => k === 'mana' || k === 'virar');
+// vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
+const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -35,7 +37,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !custoFiltro(a.custo) || temSo(a) || !M.atvSeOk(e, a, o) || !M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
-      const sm = simbolos(a.custo.mana, 0), n = sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length;
+      const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
       if (p && p.length && p.some((x: Mana) => soma(x) > n)) r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
     });
   }
