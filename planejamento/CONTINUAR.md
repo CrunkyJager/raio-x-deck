@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~02h30 — main = v0.289.0
+- **v0.289** Bello (Deflecting Swat como proteção grátis), Victimize, Dread Return, Bloodchief, Prodigy's Prototype, lote 100. **Decidi sem você (revisar):** publiquei com a média dos decks em comum −0,19 (portão 0,25) e o Vivi −3,0 no limite; o BONESINGER olha o Vivi.
+- Fila 290: lote 101 (provado), Gilded Goose no pagamento (bfcbf542, provada; mexe no jogo → banco). Breya reprovada, com o WRAITHSEER.
+
 ## 11/12 ~01h10 — main = v0.288.0
 - **v0.288** Brutal Hordechief e Huatli (WRAITHSEER), lotes 98–99 (Molten Duplication, Starfall Invocation, Tarrian's Journal), carta que sai do campo se desfaz na Mesa (WARLOCK). Banco +2,06, ninguém piora. Testada em jogo 734/4032.
 - Fila 289: t70-bello fd12451e (BONESINGER: Deflecting Swat é proteção grátis com comandante; Bello −2,0 → +1,0), conserto-lacunas-1 d067511a (Prodigy's Prototype, Country Roads, Bloodchief Ascension; provados), lote 100 1c3118c0 (Rise of the Witch-king; provado). Abertas com o WRAITHSEER: Victimize, Dread Return (flashback), Gilded Goose no pagamento.

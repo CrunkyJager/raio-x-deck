@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.289.0 — 11/12/2026 · Bello, Victimize, Dread Return, Bloodchief, lote 100
+- BONESINGER (T70 Bello): trocar alvos conta como proteção; proteção grátis com o comandante na mesa custa 0 (Deflecting Swat). Bello −2,0 → +1,0.
+- WRAITHSEER (lacunas): Prodigy's Prototype e Country Roads (Piloto tripula/sela com +2), Bloodchief Ascension, Victimize, Dread Return com flashback. Todas provadas pelo EXARCH.
+- SPIRITSEER (lote 100): Rise of the Witch-king.
+- Banco de 30 (run 48710328072 × v0.288 48702384077): +1,76 × +2,06; nos 26 decks em comum 2,06 → 1,87 (−0,19, dentro do portão de 0,25). Vivi −3,0 (no limite), Ur-Dragon e Baylen −1,5 a −2,0, Kaalia −1,5. Bateria = v0.288 (erros 0; Vitest 2112). Testada em jogo 758/4032.
+
 ## v0.288.0 — 11/12/2026 · Hordechief, Huatli, lotes 98–99, carta que sai se desfaz
 - WRAITHSEER (lacunas): Brutal Hordechief escolhe os bloqueios de todas as criaturas dos oponentes, até as que entram depois (509.1); Huatli, the Sun's Heart dá dano de combate pela resistência (510.1a). A cópia na pilha (707.10) não é simplificação. Lacunas: 3 simplificações, nenhuma ligada a carta.
 - SPIRITSEER (lotes 98–99): Molten Duplication, Starfall Invocation, Tarrian's Journal (descartar a mão como custo).
