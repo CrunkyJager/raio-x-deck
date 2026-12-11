@@ -373,6 +373,256 @@
    "carta": "Emiel the Blessed",
    "situacao": "entra um Unicórnio seu e depois uma criatura comum; você paga G/W nas duas vezes",
    "espera": "o Unicórnio recebe 2 marcadores +1/+1 e a outra criatura recebe 1"
+  },
+  {
+   "carta": "Magda, Brazen Outlaw",
+   "situacao": "Magda e outro Anão 2/2 seus atacam; depois você sacrifica 5 Tesouros",
+   "espera": "o outro Anão ataca como 3/2 (Magda continua 2/1); cria 2 Tesouros ao virarem; busca um artefato ou Dragão e põe no campo, embaralha"
+  },
+  {
+   "carta": "Axgard Cavalry",
+   "situacao": "você conjura uma criatura neste turno e vira a Axgard Cavalry mirando ela",
+   "espera": "a criatura nova ganha pressa até o fim do turno e pode atacar"
+  },
+  {
+   "carta": "Barkform Harvester",
+   "situacao": "você paga 2 mirando um Sol Ring no seu cemitério",
+   "espera": "o Sol Ring vai para o fundo do seu grimório; a Harvester conta como Anão, Elfo etc. e tem alcance"
+  },
+  {
+   "carta": "Battered Golem",
+   "situacao": "o Golem está virado na sua etapa de desvirar; depois um oponente põe um artefato no campo",
+   "espera": "não desvira na etapa; quando o artefato entra, você pode desvirá-lo"
+  },
+  {
+   "carta": "Bloodfire Dwarf",
+   "situacao": "você paga R e sacrifica com um oponente controlando uma 1/1 voadora e uma 1/1 sem voar",
+   "espera": "a 1/1 sem voar morre; a voadora não leva dano"
+  },
+  {
+   "carta": "Calamity of Cinders",
+   "situacao": "você conjura com 2 criaturas suas viradas pela convocação; oponente tem uma 5/5 desvirada e uma 4/4 virada",
+   "espera": "a 5/5 desvirada leva 6 e morre; a 4/4 virada e suas duas criaturas viradas não levam dano"
+  },
+  {
+   "carta": "Careening Mine Cart",
+   "situacao": "você tripula com uma criatura de poder 1 e ataca com o carrinho",
+   "espera": "vira criatura artefato 3/3 até o fim do turno e cria 1 Tesouro ao atacar"
+  },
+  {
+   "carta": "Cathartic Pyre",
+   "situacao": "escolhe o segundo modo e descarta 2 terrenos da mão",
+   "espera": "compra 2 cartas; no primeiro modo, daria 3 de dano numa criatura ou planeswalker"
+  },
+  {
+   "carta": "Chef's Kiss",
+   "situacao": "oponente conjura Swords to Plowshares mirando seu comandante",
+   "espera": "você ganha o controle da mágica e a copia; novos alvos sorteados, nunca você nem permanente seu"
+  },
+  {
+   "carta": "Daily Bugle Newspaper",
+   "situacao": "você paga 2 e vira o artefato",
+   "espera": "compra 1, descarta 1 e cria 1 Tesouro"
+  },
+  {
+   "carta": "Dead // Gone",
+   "situacao": "você conjura Dead numa 2/2 do oponente; depois conjura Gone numa 4/4 do oponente",
+   "espera": "a 2/2 leva 2 de dano e morre; a 4/4 volta para a mão do dono"
+  },
+  {
+   "carta": "Display of Power",
+   "situacao": "na pilha há um Lightning Bolt do oponente e um Divination seu; você conjura mirando os dois",
+   "espera": "copia as duas mágicas; você pode mudar o alvo da cópia do Bolt"
+  },
+  {
+   "carta": "Dori, Bearer of Friends",
+   "situacao": "Dori entra no campo e depois ataca uma 1/1 que a bloqueia",
+   "espera": "cria 1 Tesouro ao entrar; com atropelar, 2 de dano passam para o jogador"
+  },
+  {
+   "carta": "Dwarven Grunt",
+   "situacao": "ataca um oponente que controla uma Montanha, e depois um que não controla",
+   "espera": "contra quem tem Montanha não pode ser bloqueado; contra o outro pode"
+  },
+  {
+   "carta": "Dwarven Mauler",
+   "situacao": "você ativa Equipar {3} de um Equipamento mirando o Mauler",
+   "espera": "o equipar custa só {1}; mirando outra criatura custaria {3}"
+  },
+  {
+   "carta": "Dwarven Scorcher",
+   "situacao": "você sacrifica o Scorcher mirando uma 1/1 do oponente, e ele não aceita levar 2",
+   "espera": "a 1/1 leva 1 de dano e morre"
+  },
+  {
+   "carta": "Dwarven Trader",
+   "situacao": "Dwarven Trader no campo",
+   "espera": "é uma criatura 1/1 sem habilidades"
+  },
+  {
+   "carta": "Enslaved Dwarf",
+   "situacao": "você paga {R} e sacrifica o Dwarf mirando sua criatura preta 2/2",
+   "espera": "ela fica 3/2 com iniciativa até o fim do turno; não pode mirar criatura que não seja preta"
+  },
+  {
+   "carta": "Flywheel Racer",
+   "situacao": "tripulado com uma criatura de poder 1, você vira o Racer para mana; depois, sem tripular, tenta de novo",
+   "espera": "tripulado gera 1 mana de qualquer cor; sem tripular não pode ativar"
+  },
+  {
+   "carta": "Galvanic Discharge",
+   "situacao": "você tem 0 de energia e conjura mirando uma 3/3 do oponente",
+   "espera": "ganha 3 de energia, paga as 3 e a 3/3 leva 3 de dano e morre"
+  },
+  {
+   "carta": "Ghostfire Slice",
+   "situacao": "um oponente controla uma criatura branca e verde; você conjura mirando uma criatura 4/4 dele",
+   "espera": "custa só {R} e a 4/4 leva 4 de dano e morre; sem permanente multicolorida do oponente custaria {2}{R}"
+  },
+  {
+   "carta": "Gilded Ghoda",
+   "situacao": "você sela o Ghoda com uma criatura de poder 1 e ataca; no turno seguinte ataca sem selar",
+   "espera": "selado cria 1 Tesouro ao atacar; sem selar não cria nada"
+  },
+  {
+   "carta": "Hangar Scrounger",
+   "situacao": "o Scrounger entra mirando sua 2/2; depois a 2/2 ataca e você descarta 1 carta",
+   "espera": "a 2/2 fica 3/3 com o marcador e, ao virar para atacar, você descarta 1 e compra 1"
+  },
+  {
+   "carta": "High-Speed Hoverbike",
+   "situacao": "no turno do oponente, antes do ataque, você conjura com lampejo mirando a 5/5 dele",
+   "espera": "a 5/5 fica virada e não ataca; a Hoverbike fica como veículo voador 2/2 com tripular 1"
+  },
+  {
+   "carta": "Holdout Settlement",
+   "situacao": "você vira o Settlement e uma criatura desvirada sua",
+   "espera": "gera 1 mana de qualquer cor; virando só o terreno gera {C}"
+  },
+  {
+   "carta": "HULK SMASH!",
+   "situacao": "você conjura sem teamwork, escolhendo o modo de dano: sua 5/5 mira uma 4/4 do oponente",
+   "espera": "a 4/4 leva 5 de dano e morre; sua 5/5 não leva dano"
+  },
+  {
+   "carta": "HYDRA Assault Robot",
+   "situacao": "com o Robot no campo, entra um Tesouro seu",
+   "espera": "o Robot causa 1 de dano ao oponente escolhido"
+  },
+  {
+   "carta": "Karn, Argent Defender",
+   "situacao": "com Karn no campo, você conjura Elvish Visionary",
+   "espera": "o Visionary entra mas não compra carta (a habilidade de entrar não dispara)"
+  },
+  {
+   "carta": "Liberated Dwarf",
+   "situacao": "você paga {R} e sacrifica o Dwarf mirando sua 2/2 verde",
+   "espera": "a 2/2 fica 3/2 com iniciativa até o fim do turno; não pode mirar criatura não verde"
+  },
+  {
+   "carta": "Lifecraft Engine",
+   "situacao": "entra escolhendo Elf; você controla 2 Elfos 1/1 e tripula o Engine com criaturas de poder 3",
+   "espera": "os Elfos ficam 2/2; o Engine vira criatura Elf 4/4, sem o +1/+1"
+  },
+  {
+   "carta": "Magda, the Hoardmaster",
+   "situacao": "na sua fase principal, com 3 Tesouros, você sacrifica os 3",
+   "espera": "cria 1 ficha 4/4 vermelha de Escorpião Dragão com voar e pressa; no combate não daria para ativar"
+  },
+  {
+   "carta": "Manhole Missile",
+   "situacao": "você mira uma 3/3 do oponente e põe 1 terreno da mão no fundo do grimório",
+   "espera": "a 3/3 leva 3 de dano e morre; você compra 1 carta"
+  },
+  {
+   "carta": "Mobile Homestead",
+   "situacao": "tripulado, ataca com uma Floresta no topo do grimório",
+   "espera": "pode pôr a Floresta no campo virada; se o topo fosse mágica, fica onde está"
+  },
+  {
+   "carta": "Óin the Brave",
+   "situacao": "você controla Óin e mais 2 artefatos; paga {1}, vira Óin e descarta 1 carta",
+   "espera": "Óin fica 2/3 com pressa; você compra 1 carta"
+  },
+  {
+   "carta": "Peter Parker's Camera",
+   "situacao": "dispara a habilidade de entrar do seu Elvish Visionary; você paga {2}, vira a Câmera e tira 1 marcador de filme",
+   "espera": "a habilidade é copiada e você compra 2 cartas; a Câmera fica com 2 marcadores"
+  },
+  {
+   "carta": "Pithing Needle",
+   "situacao": "entra escolhendo o nome Lightning Greaves, que o oponente controla",
+   "espera": "o oponente não consegue ativar equipar das Lightning Greaves"
+  },
+  {
+   "carta": "Plundering Barbarian",
+   "situacao": "entra com o oponente controlando um Sol Ring",
+   "espera": "pode destruir o Sol Ring ou, no outro modo, criar 1 Tesouro"
+  },
+  {
+   "carta": "Realm-Scorcher Hellkite",
+   "situacao": "no campo, você paga {1}{R} mirando o oponente",
+   "espera": "o oponente leva 1 de dano; o Hellkite tem voar e pressa"
+  },
+  {
+   "carta": "Reckoner Bankbuster",
+   "situacao": "com 1 marcador de carga, você paga {2}, vira e tira o último marcador",
+   "espera": "compra 1 carta e cria 1 Tesouro e 1 ficha 1/1 incolor de Piloto"
+  },
+  {
+   "carta": "Stalactite Dagger",
+   "situacao": "entra e depois você equipa sua 2/2 pagando {2}",
+   "espera": "cria 1 ficha 1/1 de Metamorfo; a 2/2 fica 3/3 e tem todos os tipos de criatura"
+  },
+  {
+   "carta": "Stoke the Flames",
+   "situacao": "você vira 4 criaturas vermelhas suas para pagar o custo todo e mira uma criatura 4/4 do oponente",
+   "espera": "a mágica sai sem gastar mana e causa 4 de dano; a 4/4 morre"
+  },
+  {
+   "carta": "Sudden Shock",
+   "situacao": "você mira uma criatura 2/2 do oponente; ele tem uma contramágica e mana aberta",
+   "espera": "ele não pode responder; a 2/2 leva 2 de dano e morre"
+  },
+  {
+   "carta": "Survivors' Encampment",
+   "situacao": "está desvirada e você controla 1 criatura desvirada",
+   "espera": "vira sozinha para gerar C, ou vira junto com a criatura para gerar 1 mana de qualquer cor"
+  },
+  {
+   "carta": "Three Tree Mascot",
+   "situacao": "você paga {1} duas vezes no mesmo turno",
+   "espera": "a 1ª vez gera 1 mana de qualquer cor; a 2ª não pode ser ativada; conta como Elfo, Goblin etc."
+  },
+  {
+   "carta": "Universal Automaton",
+   "situacao": "está no campo com Lathril, que conta Elfos",
+   "espera": "conta como Elfo (e todo tipo de criatura)"
+  },
+  {
+   "carta": "Unlicensed Hearse",
+   "situacao": "no turno anterior você virou o carro e exilou 2 cartas do cemitério de um oponente; neste turno tripula com uma 2/2",
+   "espera": "o carro é uma criatura 2/2 e pode atacar; com mais 2 exiladas ficaria 4/4"
+  },
+  {
+   "carta": "Vault 21: House Gambit",
+   "situacao": "entra com 3 cartas na mão",
+   "espera": "capítulo I: descarta 1 e compra 1; capítulo II igual no próximo turno"
+  },
+  {
+   "carta": "Vault Robber",
+   "situacao": "você paga {1}, vira e exila uma carta de criatura do seu cemitério",
+   "espera": "cria 1 Tesouro"
+  },
+  {
+   "carta": "Volatile Fault",
+   "situacao": "você paga {1}, vira e sacrifica mirando um terreno não básico do oponente",
+   "espera": "o terreno é destruído; o oponente pode buscar 1 terreno básico para o campo; você cria 1 Tesouro"
+  },
+  {
+   "carta": "Zoyowa's Justice",
+   "situacao": "mira uma criatura de valor de mana 3 do oponente",
+   "espera": "ela é embaralhada no grimório dele; ele descobre 3 (conjura de graça ou põe na mão a 1ª não-terreno de valor 3 ou menos)"
   }
  ]
 }
