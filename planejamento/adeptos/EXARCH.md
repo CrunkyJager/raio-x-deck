@@ -212,5 +212,15 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   compra, Tesouro e Piloto; o Piloto sozinho tripula 3). Os três falham no commit anterior ao conserto.
   O merge deixou pilha.ts com 65 linhas > 160 (teto 64): quebrei o comentário da linha do mesmoJogador.
   npm test 2911 ok / 4 pulados; check 0 erros.
+- 11/12 ~18h20: 200 partidas Stangg com 0 erros (precisou RAIOX_TIMEOUT=2700: leva ~26 min; o teto de 15 min do raiox-pesado
+  corta sem resultado). Magda/Hearse/Bankbuster + merge motor-faltas-111 publicados.
+- 11/12 ~18h40: lote 33 (banco30-lote33, 25 verdes, nenhuma reprovada): rodas de compra (Prosperity, Peer into the Abyss,
+  Echo of Eons, Winds of Change, Whispering Madness, Dark Deal, Wheel and Deal, Teferi's Puzzle Box), Anjos e ganho de vida
+  (Archangel of Thune, Exemplar of Light, Resplendent Angel, Segovian Angel, Angel of Finality, Thraben Watcher, Seraph
+  Sanctuary, Starnheim Aspirant), Land Tax, Luminarch Ascension, Cleansing Nova, Devoted Druid, Runaway Steam-Kin, Young
+  Pyromancer, Rhythm of the Wild, Pearl Medallion, Myriad Landscape. Testada 1251/4189 (banco30 827/1538).
+- Dicas do lote 33: ganho de vida direto = M.ganharVida(e,0,q) + segue + resolveTudo. Gatilho da MINHA manutenção: andar até
+  'manutencao' do meu turno sem f e depois andaAte(e,'principal1', f) — o f precisa estar no andaAte que passa pela pergunta.
+  Mana tirando marcador (Steam-Kin) vem como 'manaEsc': responder com parada ()=>true e ler a reserva.
 ## Próximo
-1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 34 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
