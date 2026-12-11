@@ -9,13 +9,27 @@ const SUB_OK = ['Food', 'Clue', 'Treasure', 'Blood', 'Gold', 'Map', 'Powerstone'
 M.sacManaOk = (s: Custo['sacrificar']) => s === 'este' || !!s && typeof s === 'object' && !s.e && Object.keys(s).every(k => k === 'f' || k === 'qtd')
   && (s.qtd === undefined || s.qtd === 1) && !!s.f && Object.keys(s.f).every(k => k === 'sub') && Array.isArray(s.f.sub) && s.f.sub.length > 0
   && s.f.sub.every((x: string) => SUB_OK.includes(x));
-// soVirar: sem pagar mana nem vida ({T} e/ou sacrificar: terreno, Lotus Petal, Treasure, Gold, Goose)
-M.custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && M.sacManaOk(c.sacrificar)));
+// soVirar: sem pagar mana nem vida ({T} e/ou sacrificar: terreno, Lotus Petal, Treasure, Gold, Goose; e/ou virar outra
+// permanente sua: Moonsnare Prototype, Baylen — só as de qtd fixa, sem tripular)
+M.custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && M.sacManaOk(c.sacrificar))
+  && !(x === 'virarOutros' && c.virarOutros.poder === undefined));
+// ordem no plano automático: de graça primeiro, depois a que vira outra permanente (perde um atacante/bloqueador), por último a que sacrifica
+M.pesoCustoMana = (c: Custo) => c.sacrificar ? 1 : c.virarOutros ? 0.5 : 0;
 // candidatas: suas, no campo, não criatura, sem habilidade de mana própria (a mesma ficha não paga duas vezes); as de menor VM primeiro
 M.candSacMana = (e: Estado, o: Obj, c: Custo) => M.objetosQue(e, { ...(c.sacrificar as any).f, ctrl: 'voce', zona: 'campo' }, { voce: o.ctrl, este: o.id })
   .filter((x: Obj) => x.id !== o.id && !M.temTipo(e, x, 'Creature') && !M.atvDe(e, x).some(a => a.deMana));
-// na varredura das fontes: reserva uma candidata para esta fonte (true = pode); sem sacrificar de outra, sempre pode
+// na varredura das fontes: reserva as candidatas desta fonte (true = pode); sem sacrificar nem virar outra, sempre pode.
+// A mesma permanente não paga duas fontes (duas Moonsnare e um Ornithopter = uma fonte; Goose e Moonsnare não dividem a Comida).
 M.reservaSac = (e: Estado, o: Obj, c: Custo, usados: Set<number>) => {
-  if (!c.sacrificar || c.sacrificar === 'este') return true;
-  const x = M.candSacMana(e, o, c).find((y: Obj) => !usados.has(y.id)); if (x) usados.add(x.id); return !!x;
+  const pega: number[] = [];
+  if (c.virarOutros) {
+    const xs = M.virMana(e, o, c).filter((y: Obj) => !usados.has(y.id)).slice(0, c.virarOutros.qtd || 1);
+    if (xs.length < (c.virarOutros.qtd || 1)) return false;
+    pega.push(...xs.map((y: Obj) => y.id));
+  }
+  if (c.sacrificar && c.sacrificar !== 'este') {
+    const x = M.candSacMana(e, o, c).find((y: Obj) => !usados.has(y.id) && !pega.includes(y.id)); if (!x) return false; pega.push(x.id);
+  }
+  for (const id of pega) usados.add(id);
+  return true;
 };
