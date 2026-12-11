@@ -189,8 +189,8 @@ Object.assign(H, {
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx));
-      const tag = ctx.ev && ctx.ev.tag;
-      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o && o.hab && o.hab.tag === tag)) : objsDe(e, f, ctx);
+      const tag = ctx.ev && ctx.ev.tag, hab = ctx.ev && ctx.ev.ev === 'ativa' && f.em === 'doEvento' ? e.objs[ctx.ev.hab] : null;   // hab: Lucea Kane, Dynaheir
+      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o?.hab?.tag === tag)) : hab ? [hab] : objsDe(e, f, ctx);
       if (f.doEvento && !os.length) M.log(e, 'a habilidade já saiu da pilha: nada a copiar');
       for (const o of os) {
         if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item) continue;
