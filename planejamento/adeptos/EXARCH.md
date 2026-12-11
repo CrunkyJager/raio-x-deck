@@ -198,6 +198,8 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   diferenteDe no 2º alvo) foram consertadas pelo WRAITHSEER no ramo maldicoes-prova-2, que ainda não subiu: os testes já
   estão escritos e esperam esse ramo (Crypt vira prova, vida 46; Return to Dust confere que o 2º alvo não oferece o Sol Ring de novo).
   Pasta prova (sem esses dois): 1390 ok.
+- 11/12 ~21h: juntado origin/maldicoes-prova-2 (conflito em gatilhos.ts, cláusula aJogador: ficou a do WRAITHSEER, que
+  aceita 'encantado'). Crypt Incursion virou prova (vida 46); Return to Dust confere que o 2º alvo não oferece o mesmo.
+  Prova 1400 ok / 2 pulados; npm test 2904 ok / 4 pulados; check 0 erros. Reprovadas abertas: Lavinia x2.
 ## Próximo
-1. Quando origin/maldicoes-prova-2 subir: juntar, virar Crypt Incursion para prova e endurecer o Return to Dust.
-2. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.

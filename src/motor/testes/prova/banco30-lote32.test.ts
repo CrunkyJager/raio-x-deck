@@ -98,7 +98,7 @@ prova('Utter End', 'exila permanente não-terreno alvo', () => {
 });
 prova('Return to Dust', 'exila artefato/encantamento alvo; na principal, até mais um', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes'), [1, 'Sol Ring'], [1, 'Underworld Dreams']], mao: [[0, 'Return to Dust']] });
-  let k = 0; joga(e, 'Return to Dust', (p: any) => p.tipo === 'alvo' ? alvoN(e, k++ ? 'Underworld Dreams' : 'Sol Ring')(p) : -1);
+  let k = 0; joga(e, 'Return to Dust', (p: any) => { if (p.tipo !== 'alvo') return -1; if (k++) ok(alvoN(e, 'Sol Ring')(p) < 0, 'o 2º alvo é "outro": não oferece o Sol Ring de novo'); return ou(alvoN(e, 'Sol Ring'), alvoN(e, 'Underworld Dreams'))(p); });
   ok(naZona(e, 1, 'exilio').includes('Sol Ring') && naZona(e, 1, 'exilio').includes('Underworld Dreams'), 'os dois exilados na principal: ' + naZona(e, 1, 'exilio'));
 });
 // ---------- truques de combate ----------
