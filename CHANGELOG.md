@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.296.0 — 11/12/2026 · Lote 106 (Sisay: Oath of Teferi, Ratadrabik, Dihada −3), Magda completa
+- SPIRITSEER (lote 106): Oath of Teferi (planeswalkers ativam duas vezes por turno), Ratadrabik of Urborg (cópia do lendário que morre, preta e Zumbi), Dihada −3 (cria os Tesouros) — duas das reprovadas do EXARCH.
+- fila-auto: deck da Magda completo no banco (77/77 · motor joga 77/77 · testada 26/77); refaz cobertura.json a cada lote.
+- Banco de 30 (run 48811571303 × v0.295 48801743383): +1,90 × +1,90; nos 29 decks em comum +0,00; erros 0. Bateria = v0.295 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2542; lacunas 372.
+
 ## v0.295.0 — 11/12/2026 · Gatilho do comandante dobrado (T72)
 - BONESINGER (T72): carta que faz o gatilho do comandante disparar de novo é peça +2 do plano (Nekusar: Harmonic Prodigy, Solphim); Inalla deixa de cortar o Panharmonicon.
 - Banco de 30 (run 48801743383 × v0.294 48795729947): +1,90 × +1,93; nos 29 decks em comum −0,03, pior Voja −2,5 (pares da T72 dentro do erro, BONESINGER), melhor Inalla +1,5; erros 0. Bateria = v0.294 (12,5/39,5/15,0/33,0 · turno 9,7 · erros 0); Vitest 2539; lacunas 374.

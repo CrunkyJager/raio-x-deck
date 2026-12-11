@@ -1,0 +1,1 @@
+{"v":2,"n":"Stoke the Flames","id":"2249001c-08d5-4c0a-86f8-d97519a39f37","oracleHash":"ed4dc0d0","custo":{"g":2,"p":["R","R"]},"vm":4,"ci":"R","cores":"R","tipos":["Instant"],"kw":[{"k":"convocar"}],"alvos":[{"f":"qualquerAlvo"}],"fx":[{"op":"dano","em":{"alvo":0},"qtd":4}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}

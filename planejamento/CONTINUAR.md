@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~13h25 — main = v0.296.0
+- **v0.296** lote 106 (Oath, Ratadrabik, Dihada −3); Magda completa pela fila. Banco 48811571303: comuns +0,00.
+- Próximo: junta-298 (Statue/Nexus, WRAITHSEER) bateria = base, banco 48817933901 rodando; junta-299 = conserto-sword e4792093 + conserto-whir 3ffdb6aa + lote 107 (SPIRITSEER).
+
 ## 11/12 ~12h20 — main = v0.295.0
 - **v0.295** T72 (Nekusar: gatilho do comandante dobrado = peça +2). Banco 48801743383: comuns −0,03. **Decidi sem você (revisar):** publiquei com o Voja −2,5 (limite 3; BONESINGER mediu os pares da T72 dentro do erro).
 - Próximo: junta-297 (lote 106: Oath of Teferi, Ratadrabik, Dihada −3) bateria = base, banco 48811571303 rodando.

@@ -227,12 +227,14 @@ def main():
             parte = fazer[i:i + lote]
             ok, saida = escreve(parte, repo)
             v, sv = roda(['python3', 'banco/valida.py'], repo)
+            # carta nova que o motor ainda não joga muda a cobertura (carta.test confere src/mesa/cobertura.json)
+            roda(['node', 'ferramentas/motor-cobertura.mjs', '--por-carta', 'src/mesa/cobertura.json'], repo)
             t, st = roda(['npx', 'vitest', 'run'], repo)
             if v or t:
-                roda(['git', 'checkout', '--', 'banco'], repo); roda(['git', 'clean', '-fdq', 'banco/cartas', 'banco/testes'], repo)
+                roda(['git', 'checkout', '--', 'banco', 'src/mesa/cobertura.json'], repo); roda(['git', 'clean', '-fdq', 'banco/cartas', 'banco/testes'], repo)
                 print(f'  lote {i // lote + 1} REPROVADO (valida {v}, testes {t}); desfeito\n' + sv[-600:] + st[-600:])
                 avisa_planilha(arq, 'erro', usado); return 1
-            roda(['git', 'add', 'banco'], repo)
+            roda(['git', 'add', 'banco', 'src/mesa/cobertura.json'], repo)
             roda(['git', 'commit', '-qm', f'fila-auto: {len(parte)} cartas provisórias do pedido {arq} ({", ".join(parte[:4])}…)'], repo)
             usado += len(parte); open(conta, 'w').write(str(usado))
             print(f'  lote {i // lote + 1}: {len(parte)} cartas ok (hoje {usado}/{teto})')

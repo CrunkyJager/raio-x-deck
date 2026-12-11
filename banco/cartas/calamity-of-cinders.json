@@ -1,0 +1,1 @@
+{"v":2,"n":"Calamity of Cinders","id":"fbcf0c1c-29a7-4e83-8b06-869f83be49cd","oracleHash":"b317684b","custo":{"g":5,"p":["R","R"]},"vm":7,"ci":"R","cores":"R","tipos":["Sorcery"],"kw":[{"k":"convocar"}],"fx":[{"op":"dano","em":{"todos":{"tipo":["Creature"],"virada":false,"zona":"campo"}},"qtd":6}],"rev":{"por":"fila-auto","em":"2026-12-11","teste":"fila-auto.json"}}
