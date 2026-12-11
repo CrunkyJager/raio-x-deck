@@ -12481,6 +12481,21 @@ caso('602.2', "lote 99: Tarrian's Journal — {2}, {T}, descartar a MÃO é cust
   igual(e.pilha.length, 0, 'resolveu');
   igual(M.dadoDe(e, e.objs[tj.id]).n, 'The Tomb of Aclazotz', 'transformou');
 });
+caso('701.21', "lote 100: Rise of the Witch-king — só devolve se VOCÊ sacrificou uma criatura, e tem de ser OUTRA carta (não a sacrificada)", () => {
+  const roda = (campo: any[]) => {
+    const e = cena({ campo }); e.por(0, 'Sol Ring', { zona: 'cemiterio' });
+    const rw = e.por(0, 'Rise of the Witch-king', { zona: 'mao' }), vistos: string[] = [];
+    const cx: any = { voce: 0, este: rw.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
+    for (const f of M.dadoDe(e, rw).fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => { const ids = ops.filter(o => o.id !== undefined); if (_t !== 'sacrificar') vistos.push(...ids.map(o => e.objs[o.id].n)); return ids[0] || ops.find(o => o.a === 'sim') || ops[0]; });
+    return { e, vistos };
+  };
+  const { e, vistos } = roda([[0, 'Grizzly Bears'], [1, 'Llanowar Elves']]);
+  ok(!vistos.includes('Grizzly Bears'), 'a sacrificada não pode voltar: ' + vistos);
+  ok(e.campo.some(id => e.objs[id].n === 'Sol Ring' && e.objs[id].ctrl === 0), 'voltou o Sol Ring');
+  igual(naZona(e, 1, 'cemiterio'), ['Llanowar Elves'], 'o oponente também sacrificou');
+  const r2 = roda([[1, 'Llanowar Elves']]);
+  ok(!r2.e.campo.some(id => r2.e.objs[id].n === 'Sol Ring'), 'sem criatura sua para sacrificar, nada volta');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

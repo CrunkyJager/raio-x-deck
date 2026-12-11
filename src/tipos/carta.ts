@@ -221,7 +221,7 @@ export interface RxFiltro {
   /**
    * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity)
    */
-  outro?: boolean | 'doEvento';
+  outro?: boolean | 'doEvento' | 'sacrificada';
   /**
    * algum destes tipos (Creature, Land, Permanent, Card, Spell, Token…)
    */
