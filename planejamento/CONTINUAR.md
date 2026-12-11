@@ -7,6 +7,12 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 10/12 ~23h30 — main = v0.286.0
+- **v0.286** terreno na troca fraca sem tirar peça do plano (WARLOCK terra-piso3), consertos provados das provas (Puresteel, Akiri, Spire, Trailblazer's Boots), provas do deck da Cloud, lotes 96–97 (Lion's Eye Diamond). Testada em jogo 598/4032. Banco de 30 +1,78 × +1,66 (Hakbal −3,0 no limite; Breya estourou o tempo). **Decidi sem você (revisar):** publiquei com o Hakbal no limite de 3.
+- **T49 fechada (Decidi sem você, revisar):** 1ª carga 0,92 MB (meta < 1,5), site no ar sem erro de página em todas as abas (Chrome sem tela: Resumo, Plano, Funções, Mana, Trocas, Lista, Mesa, Ao vivo, Montar, Créditos), Mesa simulada jogando. O CARD_DB no global só ficou como reserva para ferramentas e testes. Sobra no roadmap só o que depende de você: T41 (domínio) e T42 (beta).
+- **Junta 288 (banco 48694358145):** manaEsc da IA (Krenko ativa Skirk Prospector para abrir mágica: 24,0 → 26,5 na mesma ordem de cadeiras), Mesa sem os 2 pedidos 404 do Grimório, t69b (Bumbleflower −6,5 → −1,5).
+- Fila: BONESINGER no Bello (Collective Resistance → Cavern −2,5); WRAITHSEER no combate.ts:285 (bloqueio declarado pelo defensor) e fila EDHREC da posição 200 para baixo; SPIRITSEER fila EDHREC 1–199 (lote 98); EXARCH banco de 30 por frequência.
+
 ## 10/12 ~22h45 — main = v0.285.0
 - **v0.284** T68 (Bello: carta que o comandante anima é peça; Anikthea). **v0.285** fontes de mana com custo/dor pagam de verdade (Signets, Talismãs, painlands; achado das provas do EXARCH, conserto do WRAITHSEER) + lotes 94–95 + T69 Rin/Bumbleflower. Testada em jogo 572/4032. Nova base da partida: 12,5/38,0/15,0/34,5, turno 9,8.
 - **Decidi sem você (revisar):** publiquei a v0.285 com o Bello caindo 3,5 (limite 3, erro ±3,3). A queda vem da regra de mana certa (o deck original ficou mais forte), não de peso errado. Bello e Bumbleflower voltaram ao BONESINGER.

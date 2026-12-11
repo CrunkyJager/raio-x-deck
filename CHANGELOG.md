@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.286.0 — 10/12/2026 · terreno na troca fraca, consertos das provas, lotes 96–97
+- WARLOCK (terra-piso3): faltando 2 a 4 terrenos, o terreno toma a vaga da troca mais fraca da triangulação, sem tirar peça do plano nem carta do tema do comandante (Go-Shintai: Trace of Abundance; Hakbal; Wilhelt troca Toxic Deluge e fica com o terreno do plano).
+- WRAITHSEER (consertos das provas): Puresteel Paladin (equipar por 0 vira habilidade ativada), Akiri (atacantes declarados), Spire of Industry (fonte que cobra 1 de vida entra no plano de mana), Trailblazer's Boots (não pode ser bloqueada olha o jogador defensor).
+- EXARCH (T69, lote 11): cartas FF do deck da Cloud no banco de 30. Testada em jogo 592/4032.
+- SPIRITSEER (lotes 96–97): Glimpse the Impossible, Mnemonic Betrayal, Lion's Eye Diamond (custo "descartar a mão"; habilidade de mana só com prioridade).
+- Banco de 30 (run 48691655810 × v0.285 48684007302): +1,78 × +1,66; Bello −4,5 → −2,0, Bumbleflower −6,5 → −5,0, Baylen +1,0 → +2,5; Hakbal +7,5 → +4,5 (−3,0, no limite) e Rin −1,5 → −3,0; Breya estourou o tempo no CI. Bateria: Stangg 12,5 / Krenko 39,5 / Lathril 15,0 / Edgar 33,0 · turno 9,7 · erros 0 (dentro do erro da base); Vitest 2100; lacunas 388 (0 pelo motor); carga 0,92 MB.
+
 ## v0.285.0 — 10/12/2026 · fontes de mana pagam de verdade, 572 cartas testadas em jogo
 - WRAITHSEER (consertos das provas): fontes de mana com custo ou com dor (Signets, Talismãs, painlands, Selvala, Elves of Deep Shadow) agora pagam, e as de dor tiram vida. Antes, com só elas no campo, a mágica nem aparecia para conjurar. Também: Path/Erode perguntam ao controlador; Aurelia, Rishkar, Rancor, Storm Herald, Cryptbreaker, Apprentice Necromancer e Fruit of the First Tree; P/R base de "equipada" (Withercrown); "dono: alvo" escolhe o jogador (Bojuka Bog, Tormod's Crypt, Karn Liberated e mais 9).
 - EXARCH (T69, lotes 4–10): decks da Voja, Wilhelt, Stangg, Krenko, Lathril, Edgar e Cloud, as cartas da Mesa e as mais frequentes do banco de 30 jogadas e conferidas pelo texto oficial. Testada em jogo 572/4032 (Mesa 334/354, exemplos 256/291, banco de 30 289/1538). Faltam 3 reprovadas (Puresteel Paladin, Akiri, Spire of Industry).

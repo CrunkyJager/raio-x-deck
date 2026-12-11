@@ -1,5 +1,8 @@
 # Notas do projeto — Raio-X do Deck
 
+## v0.286 (10/12/2026, FARSEER)
+- Terreno na troca fraca (terra-piso3) sem tirar peça do plano; consertos provados (Puresteel, Akiri, Spire, Trailblazer); lotes 96–97. T49 fechada: carga 0,92 MB.
+
 ## Mesa: pilha em português, setas, sons e masmorra sem travar (10/12/2026, WARLOCK = dono da Mesa, ramo `mesa-01`)
 - **Pilha explicada** (Felipe 15:40): `src/mesa/resumo-efeito.ts` lê o `fx` do banco próprio e escreve uma frase curta por item da pilha ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ..."); `pilhaVista()` (perguntas.ts) manda `fz`. Efeito fora da lista não inventa nada.
 - **Setas** (`src/telas/mesa/Setas.svelte`): SVG por cima da `.ja-mesa` (agora `position: relative`). Liga seletores: `[data-oid]` (permanente, id do motor no retrato `perm.id`), `[data-j]` (lugar do jogador), `[data-pl]` (item da pilha). Retrato: `perm.ao` (quem ele ataca), `perm.bq` (quem ele bloqueia); pilha: `fo` (fonte no campo) e `ao` (alvos). Cor = `CORES` da masmorra, girada para "você" ser azul.
