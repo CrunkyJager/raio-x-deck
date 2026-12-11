@@ -1,0 +1,23 @@
+{
+ "bloco": "lote-modelos-98",
+ "por": "adepto-populares",
+ "em": "2026-12-10",
+ "nota": "Molten Duplication: pressa e sacrifício viram efeito (não habilidade copiável da ficha). Starfall Invocation: com o presente, só volta criatura destruída por ela (f.lembrada). Sem mudar o motor.",
+ "casos": [
+  {
+   "carta": "Molten Duplication",
+   "situacao": "você copia seu Grizzly Bears",
+   "espera": "ficha cópia do Bears, também artefato, com pressa; no próximo passo final é sacrificada; o Bears original fica"
+  },
+  {
+   "carta": "Molten Duplication",
+   "situacao": "alguém copia a ficha (Spark Double, Kiki-Jiki)",
+   "espera": "a cópia da cópia é artefato (maisTipos é copiável) mas NÃO herda pressa nem o sacrifício (vieram de efeito)"
+  },
+  {
+   "carta": "Starfall Invocation",
+   "situacao": "com o presente; seu Bears e o Elves do oponente no campo; Serra Angel já no seu cemitério",
+   "espera": "destrói as duas; só o Bears pode voltar (o Angel já estava lá; o Elves é do oponente)"
+  }
+ ]
+}
