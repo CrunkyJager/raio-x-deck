@@ -186,7 +186,7 @@ prova('Ertai Resurrected', 'lampejo; entra: destrói outra criatura alvo e o con
   M.avancar(e); conj(e, 'Ertai Resurrected'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 1) : -1, pega(e, 'Hill Giant'), sim));
   ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'destruído'); igual(mao(e, 1), o0 + 1, 'oponente comprou');
 });
-reprovada('Oath of Teferi', 'entra: exila outra permanente sua e ela volta no próximo passo final', 'o gatilho atrasado guarda o alvo pelo ts de antes do exílio e não acha a carta exilada (Eerie Interlude igual): ela não volta', () => {
+prova('Oath of Teferi', 'entra: exila outra permanente sua e ela volta no próximo passo final', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Sol Ring']], mao: [[0, 'Oath of Teferi']] });
   M.avancar(e); conj(e, 'Oath of Teferi'); resolveTudo(e, pega(e, 'Sol Ring')); ok(!noCampo(e, 0).includes('Sol Ring'), 'exilado'); andaAte(e, 'limpeza', sim); ok(noCampo(e, 0).includes('Sol Ring'), 'voltou no passo final');
 });
@@ -277,9 +277,9 @@ prova('Tarnished Citadel', '{T}: {C}; {T}: qualquer cor e 3 de dano em você (pa
   const e = cena({ campo: [[0, 'Tarnished Citadel']], mao: [[0, 'Llanowar Elves']] }); ok(tem(pacotes(e, objN(e, 0, 'Tarnished Citadel')), 'C', 'W', 'U', 'B', 'R', 'G'), 'C e 5 cores');
   joga(e, 'Llanowar Elves'); ok(noCampo(e, 0).includes('Llanowar Elves'), 'conjurou'); igual(e.jogs[0].vida, 37);
 });
-reprovada('Fire Covenant', 'paga X de vida: X de dano dividido entre criaturas (X=3 no Hill Giant)', 'o motor pergunta o X (vida) depois dos alvos e divide antes de saber o X (601.2b vem antes de 601.2c/d); dividir() também só lê qtd número ou "X", e o banco escreve {conta:{de:"X"}} — paga a vida e não dá dano (pedido ao WRAITHSEER)', () => {
+prova('Fire Covenant', 'paga X de vida: X de dano dividido entre criaturas (X=3 no Hill Giant)', () => {
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain'], [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Fire Covenant']] });
-  M.avancar(e); conj(e, 'Fire Covenant'); resolveTudo(e, (p: any) => { if (p.tipo === 'x' || p.tipo === 'numero') return p.ops.findIndex((o: any) => o.n === 3 || o.x === 3 || o.v === 3); return pega(e, 'Hill Giant')(p); });
+  M.avancar(e); conj(e, 'Fire Covenant'); let foi = false; resolveTudo(e, (p: any) => { if (p.tipo === 'x' || p.tipo === 'numero') return p.ops.findIndex((o: any) => o.n === 3 || o.x === 3 || o.v === 3); if (foi) return p.ops.findIndex((o: any) => o.a === 'pronto'); const k = pega(e, 'Hill Giant')(p); if (k >= 0) foi = true; return k; });
   ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'Hill Giant morreu'); ok(noCampo(e, 1).includes('Grizzly Bears'), 'urso ficou'); igual(e.jogs[0].vida, 37, 'pagou 3 de vida');
 });
 prova('Derevi, Empyrial Tactician', 'voar; entra: vira ou desvira permanente alvo', () => {
@@ -336,8 +336,8 @@ prova("Agatha's Soul Cauldron", '{T}: exila carta de um cemitério', () => {
   const e = cena({ campo: [[0, "Agatha's Soul Cauldron"]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
   ok(naZona(e, 1, 'exilio').includes('Llanowar Elves'), 'exilada');
 });
-reprovada("Agatha's Soul Cauldron", 'criatura sua com marcador +1/+1 tem as ativadas das exiladas (Elves exilada: urso dá {G})', 'o motor só faz ganhaAtivadas com afeta "este" (estado/habilidades.ts:199); aqui afeta um filtro (pedido ao WRAITHSEER)', () => {
-  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears', { marc: { '+1/+1': 1 } }]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
+prova("Agatha's Soul Cauldron", 'criatura sua com marcador +1/+1 tem as ativadas das exiladas (Elves exilada: urso dá {G})', () => {
+  const e = cena({ campo: [[0, "Agatha's Soul Cauldron"], [0, 'Grizzly Bears']] }); objN(e, 0, 'Grizzly Bears').marc = { '+1/+1': 1 } as any; e.por(1, 'Llanowar Elves', { zona: 'cemiterio' }); M.avancar(e); ativa(e, "Agatha's Soul Cauldron"); resolveTudo(e, pega(e, 'Llanowar Elves'));
   ok(tem(pacotes(e, objN(e, 0, 'Grizzly Bears')), 'G'), 'urso dá G');
 });
 reprovada("Agatha's Soul Cauldron", 'exilou criatura: marcador +1/+1 em criatura alvo sua', 'o banco não põe o marcador (anotado em falta)', () => {

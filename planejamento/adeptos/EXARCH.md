@@ -120,5 +120,9 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - 11/12 ~15h: juntado origin/motor-faltas-106 (SPIRITSEER @ 77c832f4; conflito só na ordem dos casos do lote 104/106 em casos.test.ts).
   Dihada −3 virou prova (Tesouros). Oath of Teferi continua REPROVADA: o 77c832f4 conserta a lealdade dupla (606.3), não a volta da
   permanente exilada no passo final (teste já usa M.avancar; conj; resolveTudo). Pasta prova 1122 ok / 0 falha.
+- 11/12 ~15h40: juntado origin/conserto-covenant (WRAITHSEER @ a6e50feb). Viraram prova: Oath of Teferi (moveAlvoDe em atrasados.ts),
+  Fire Covenant (responder 'pronto' depois do 1º alvo; com −1 o agente divide entre os dois), Agatha's Soul Cauldron (ativadas das
+  exiladas; a cena ignora {marc} no 3º campo: pôr objN(...).marc à mão). Seguem reprovadas: Agatha (reflexo do +1/+1), Lavinia x2,
+  Nicol Bolas +1 (banco), Sword of the Meek, God-Pharaoh's Statue, Maskwood Nexus. Pasta prova 1125 ok / 0 falha.
 ## Próximo
 1. Lote 24 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
