@@ -219,7 +219,7 @@ export interface RxFiltro {
    */
   este?: boolean;
   /**
-   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity)
+   * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king)
    */
   outro?: boolean | 'doEvento' | 'sacrificada';
   /**
@@ -1200,6 +1200,15 @@ export interface RxFx {
    * cavar: no máximo uma carta de cada subtipo do f.sub ("an Angel card, a Demon card, and/or a Dragon card": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo ("for each card type, a card of that type": Atraxa, Grand Unifier)
    */
   umDeCada?: boolean;
+  /**
+   * cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver ("If it has mana value 3 or less, it enters with three additional +1/+1 counters": Turntimber Symbiosis)
+   */
+  entraMarc?: {
+    marcadores: {
+      [k: string]: number;
+    };
+    f?: RxFiltro;
+  };
   /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
