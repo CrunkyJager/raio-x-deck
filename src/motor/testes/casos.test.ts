@@ -2264,6 +2264,19 @@ caso('702.16e', 'proteção previne dano fora do combate: habilidade de fonte pr
   for (const x of [w, b]) M.executar(e, { op: 'dano', qtd: 2, em: { alvo: 0 } }, { voce: 0, este: v.id, alvos: [[{ o: x.id, ts: x.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
   igual([w.dano, b.dano], [0, 2]);
 });
+caso('601.2f', 'custa {N} a mais: Thalia taxa a mágica não-criatura de qualquer um (não a criatura); God-Pharaoh\'s Statue só a do oponente', () => {
+  const e = cena({ campo: [[0, 'Thalia, Guardian of Thraben']], mao: [[0, 'Shock'], [1, 'Shock'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const [s0, s1, gb] = [e.jogs[0].zonas.mao[0], e.jogs[1].zonas.mao[0], e.jogs[1].zonas.mao[1]].map(id => e.objs[id]);
+  igual([s0, s1, gb].map(o => M.custoComImposto(e, o).g || 0), [1, 1, 1]);   // Grizzly Bears: o {1} dele, sem taxa
+  const t = cena({ campo: [[0, "God-Pharaoh's Statue"]], mao: [[0, 'Shock'], [1, 'Shock']] }); t.pend = [];
+  igual([t.jogs[0].zonas.mao[0], t.jogs[1].zonas.mao[0]].map(id => M.custoComImposto(t, t.objs[id]).g || 0), [0, 2]);
+});
+caso('205.3m', 'Maskwood Nexus: o metamorfo dado vale como tipo para o filtro de outra estática (Goblin King: Grizzly Bears vira Goblin, 3/3)', () => {
+  const e = cena({ campo: [[0, 'Maskwood Nexus'], [0, 'Grizzly Bears'], [0, 'Goblin King']] }); e.pend = [];
+  const s = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Goblin King']] }); s.pend = [];
+  const urso = (x: any) => x.campo.map((id: number) => x.objs[id]).find((o: Obj) => o.n === 'Grizzly Bears');
+  igual([[M.poder(e, urso(e)), M.resistencia(e, urso(e))], [M.poder(s, urso(s)), M.resistencia(s, urso(s))]], [[3, 3], [2, 2]]);
+});
 caso('preparar', 'Pompous Battlemage entra preparada: cópia de Improvised Act no exílio; conjurar a cópia dispara proeza, desprepara e a cópia some ao resolver; criatura saiu → a cópia some', () => {
   const e = cena({ campo: terras(2), mao: [[0, 'Pompous Battlemage'], [0, 'Forest']] }); e.pend = []; e.jogs[0].terrenos = 1;
   const pb = e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Pompous Battlemage');

@@ -7,6 +7,7 @@ import './mana-sac';
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/custosalt';
+import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir';   // emendar (702.47)
 import './efeitos';
 import './talvez';
