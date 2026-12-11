@@ -364,7 +364,7 @@ export interface RxFiltro {
    */
   atacouNoTurno?: boolean;
   /**
-   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle, lido em afeta de naoPodeAtivar; o 'nome': Curse of Silence)
+   * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar; com o 'nome' no lugar do 'carta': Curse of Silence)
    */
   nome?: string;
   /**

@@ -1,5 +1,11 @@
 # Notas do projeto — Raio-X do Deck
 
+## Lote 35 + junta-311 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
+- Colossal Grave-Reaver: o gatilho `vaiCemiterio` com `grupo` agora guarda o lote (gatilhos.ts); a ficha usa `mover` com `f {doLote, tipo Creature, zona cemiterio}` qtd 1 (antes `em doEvento` sem `de`, que procurava no campo). Com duas moídas, só uma entra.
+- White Lotus Hideout: fonte-filtro 1 por 1 (troca a cor) entra no plano de mana (mana-plano.ts: `>=` em vez de `>`).
+- Junta-311: "escolher nome" ficou com os dois: `o: 'carta'` (Pithing Needle, opções de habilidade ativada, nomear.ts) e `o: 'nome'` (Curse of Silence, nomes das mágicas dos oponentes; o agente prefere o comandante). `M.ativBloqueada(e, o, a)`: `a` = a habilidade ou `true` (de mana).
+- Análise: com o Prowler lendo "a graveyard" (dono qualquer), ele vira `gyhate` e aparece nas trocas de 13 decks; snapshots atualizados, peso a conferir pelo BONESINGER.
+
 ## Unluckiest: as 11 que não são maldição (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
 - Banco + casos em `unluckiest.test.ts`: Forge of Heroes, Rowan's Talent, Liliana's Talent, Puppet Master, Alicia Masters (a falta anotada era engano: a contagem de mágicas com filtro já é só as suas), Alexios, Brazen Bluff, Smoke Spirits' Aid, Bigger on the Inside, The Unluckiest Planeswalker, Jaya's Phoenix.
 - Motor: gatilho `ativa` com `deLealdade` (evento leva `leal`); filtro `incitada` (fx/extra.ts); est `naoPodeSerSacrificada` (`M.naoSacrificavel` em fx/ataque.ts, lido no sacrificar e no custo) e `naoPodeAtacar` afeta 'este' com `contra {jog:'dono'}`; ficha `anexadaA: 'cadaAtual'` (repetirCada por alvo); `mana` com `quem: 'alvoJogador'` (a mana vai para o jogador-alvo); filtro `anexadoA: 'voce'` e `anexar` com `anexarJog: 'oponente'` (fx/maldicao.ts).
@@ -125,6 +131,12 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - `efRamp` usa isso antes da regex: ramp = (0,2 + 0,8 × parte do deck que o filtro pega × min(3, qtd)) × tarde (custo ≥ 4: ×(7−custo)/4, piso 0,25). Custo alternativo de graça poupa a mana média das que ele pega (até 4). O filtro lê tipo, subtipo (`escolhido` = a tribo), `nao` e **cor** (pela cor do custo de mana: Nightscape Familiar pega 52% do Nekusar, não 100%). `motorReduz` usa a mesma fração.
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
+
+## Decks do Felipe: banco com falta, carta que o comandante busca, voltron (T75, 11/12/2026, BONESINGER, ramo `t75`)
+- **Problema:** nos 3 decks do Felipe (`planejamento/decks/`: sisay-lendas, magda, unluckiest-maldicoes) a análise errava peso: carta com falta no banco caía para a reserva e perdia a função (Galvanic Discharge remoção 0,15); no Sisay as lendas saíam como "fracas" e o ramp tardio levava −1,5 mesmo pagando a habilidade do comandante; The Unluckiest Planeswalker (maldições) virava voltron.
+- **Conserto:** efeitos.ts `conferirTexto` respeita o perfil do banco mesmo com falta (Galvanic Discharge 0,15 → 1,45); banco.ts `cmdBusca` + `cmdGastaMana` e `bate()` lê o super-tipo; `valorPlano`: carta que o comandante busca = peça +1 (Sisay → lendas), ramp tardio sem −1,5 se o comandante gasta ≥3 manas por ativação; planos.ts: voltron só com comandante criatura. Snapshot atualizado.
+- **Prova:** banco de 30 (48853036155) × junta-304 (48851414009): média +1,88 → +1,79 (erro ±0,50), 29 decks, nenhum piora; Xyris +1,5 → +4,0; maiores quedas Teysa +5,0 → +2,0 (±3,0) e Wilhelt +6,0 → +3,5 (±2,3), dentro do erro.
+- **Pendente:** Unluckiest fica sem plano (precisa de plano "Auras/maldições"; o comandante tem falta no banco). Magda e Unluckiest vieram incompletos (77/78 linhas). Sisay com 27 terrenos gera trocas por terreno.
 
 ## Remoção de equipamento soma o equipar (T74, 11/12/2026, BONESINGER, ramo `t74-espada`)
 - **Problema:** no Ur-Dragon saía Smothering Tithe para Sword of Fire and Ice entrar como remoção pontual (pares 48833239629: −2,0 ±1,2). A espada valia 1,18 de remoção, mais que uma remoção sem condição: o "só rende atacando" (`condDeck`) podia multiplicar por até 1,1 e o custo de equipar não contava.
