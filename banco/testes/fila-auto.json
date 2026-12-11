@@ -243,6 +243,56 @@
    "carta": "Elegant Parlor",
    "situacao": "entra no campo",
    "espera": "entra virada; vigiar 1; é Montanha e Planície e vira para gerar R ou W"
+  },
+  {
+   "carta": "Ferrous Lake",
+   "situacao": "você paga {1} e vira",
+   "espera": "gera U e R juntos (2 manas); sem pagar {1} não gera nada"
+  },
+  {
+   "carta": "Irrigated Farmland",
+   "situacao": "está na mão e você paga {2} para ciclar",
+   "espera": "descarta e compra 1 carta; se jogada, entra virada; é Planície e Ilha e gera W ou U"
+  },
+  {
+   "carta": "Clearwater Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar U; jogada como Murkwater Pathway, vira para gerar B"
+  },
+  {
+   "carta": "Sunken Ruins",
+   "situacao": "você paga {U/B} e vira",
+   "espera": "gera 2 manas, cada uma U ou B (UU, UB ou BB); sem pagar, só vira para gerar C"
+  },
+  {
+   "carta": "Radiant Summit",
+   "situacao": "entra quando você controla só 1 terreno básico",
+   "espera": "entra virada; com 2 ou mais terrenos básicos entraria desvirada; é Montanha e Planície e vira para gerar R ou W"
+  },
+  {
+   "carta": "Blightstep Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar B; jogada como Searstep Pathway, vira para gerar R"
+  },
+  {
+   "carta": "Riverglide Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar U; jogada como Lavaglide Pathway, vira para gerar R"
+  },
+  {
+   "carta": "Needleverge Pathway",
+   "situacao": "é jogada pela face da frente",
+   "espera": "vira para gerar R; jogada como Pillarverge Pathway, vira para gerar W"
+  },
+  {
+   "carta": "Wastewood Verge",
+   "situacao": "está no campo sem você controlar Pântano nem Floresta",
+   "espera": "só gera G; com um Pântano ou Floresta também pode gerar B"
+  },
+  {
+   "carta": "Desolate Mire",
+   "situacao": "você paga {1} e vira",
+   "espera": "gera W e B juntos (2 manas); sem pagar {1} não gera nada"
   }
  ]
 }
