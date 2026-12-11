@@ -587,7 +587,8 @@ function efProtecao(L: Leitura): [number, string] {
 function efContramagica(L: Leitura): [number, string] {
   const { o, cv, B } = L;
   const w: any[] = []; let x = 1;
-  x += cv <= 2 ? 0.2 : cv >= 4 ? -0.25 : 0; w.push(`custa ${cv}`);
+  // T71: faixa de custo (a de 1 deixa mana para o resto do turno; a de 3 já trava o turno de quem segura)
+  x += cv <= 1 ? 0.35 : cv === 2 ? 0.2 : cv === 3 ? 0 : -0.25; w.push(`custa ${cv}`);
   if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
   if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
   if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }
