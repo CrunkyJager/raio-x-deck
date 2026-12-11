@@ -254,3 +254,18 @@ prova('Curse of Vengeance', 'encantado conjura: marcador de rancor; quando ele p
   M.avancar(s); conj(s, 'Lightning Bolt'); resolveTudo(s, alvoJ(2)); ok(s.jogs[2].saiu, 'o encantado perdeu'); igual(s.turno.ativo, 0, 'ainda no meu turno');
   igual(s.jogs[1].vida, 43, 'ganhou 3: ' + JSON.stringify(s.log.slice(-5))); igual(mao(s, 1) - m1, 3, 'comprou 3');
 });
+prova('Curse of Shaken Faith', 'encantado conjura uma mágica que não é a 1ª do turno: 2 de dano nele', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Opt'], [0, 'Opt']] }); maldicao(e, 1, 'Curse of Shaken Faith', 0);
+  joga(e, 'Opt'); igual(e.jogs[0].vida, 40, 'a 1ª não'); joga(e, 'Opt'); igual(e.jogs[0].vida, 38, 'a 2ª: 2 de dano');
+});
+prova('Eye of Nidhogg', 'a encantada é Dragão preto 4/2 com voar e toque mortífero, incitada; ao ir ao cemitério volta à mão do dono', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Eye of Nidhogg'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
+  encanta(e, 'Eye of Nidhogg', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');
+  igual(pt(e, a), [4, 2]); ok(M.temKw(e, a, 'voar') && M.temKw(e, a, 'toqueMortifero'), 'voar e toque'); igual(M.dadoDe(e, a).cores, 'B'); igual(M.dadoDe(e, a).sub, ['Dragon']);
+  ok(M.estDaEquipada(e, a, 'incitado').length > 0, 'incitada');
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears', 1)); ok(naZona(e, 0, 'mao').includes('Eye of Nidhogg'), 'voltou à mão');
+});
+prova('Overwhelming Splendor', 'as criaturas do encantado perdem as habilidades e têm P/R base 1/1', () => {
+  const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant']] }); maldicao(e, 0, 'Overwhelming Splendor', 1);
+  const a = objN(e, 1, 'Serra Angel'); igual(pt(e, a), [1, 1]); ok(!M.temKw(e, a, 'voar'), 'sem voar'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3], 'as minhas não');
+});
