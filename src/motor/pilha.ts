@@ -151,7 +151,7 @@ const PROC = {
     M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) });   // 601.2i: "quando conjura"
     M.eventosAlvo(e, conc || encO ? [...alvos, [(conc || encO)!]] : alvos, o.id);
     gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
-    if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + (custo && custo.x ? Math.max(0, custo.x * x - (custo.redX || 0)) : 0);   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h)
+    if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + ((c => c && c.x ? Math.max(0, c.x * x - (c.redX || 0)) : 0)(pl.custo || custo));   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h); pl.custo: o improvisar abate do X (redX)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
