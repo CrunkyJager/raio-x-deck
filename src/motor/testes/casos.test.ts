@@ -6742,6 +6742,15 @@ caso('120.10', "Magmatic Galleon: criaturas de oponentes levam dano excedente fo
   M.evento(n, { ev: 'dano', fonte: urso, combate: false, q: 2, jog: 1 }); igual(n.pend.length, 1, 'Niv: fora de combate compra');
 });
 
+caso('701.24', "Moonsnare Prototype (canalizar): o DONO da permanente escolhe pôr no topo ou no fundo do grimório; sem quem responda, topo", () => {
+  const fx = M.carta('Moonsnare Prototype').atv[1].fx[0]; igual(fx.fundo, 'dono');
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Llanowar Elves']] }), quem: number[] = [];
+  const mover = (nome: string, resp: string | null) => { const id = objN(e, 1, nome).id; M.executar(e, fx, { voce: 0, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, resp === null ? null : ((j: number, _t: string, ops: any[], c: any) => { quem.push(j); igual(c.op, 'noTopo'); return ops.find(o => o.a === resp); }) as any); return id; };
+  const urso = mover('Grizzly Bears', 'nao'), g = e.jogs[1].zonas.grimorio; igual(g[0], urso, 'escolheu fundo'); igual(quem, [1], 'quem escolhe é o dono, não quem ativou');
+  const gig = mover('Hill Giant', 'sim'); igual(g[g.length - 1], gig, 'escolheu topo');
+  const elfo = mover('Llanowar Elves', null); igual(g[g.length - 1], elfo, 'sem pergunta: topo');
+});
+
 caso('602.2b', "Breya, Etherium Shaper: habilidade ativada modal — escolhe o modo ao ativar (601.2b); só o alvo do modo escolhido é pedido; paga {2} e sacrifica dois artefatos", () => {
   const breya = (modo: number, alvo: (o: any, e: any) => boolean) => {
     const e = cena({ campo: [[0, 'Breya, Etherium Shaper'], [0, 'Ornithopter'], [0, 'Ornithopter'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [1, 'Hill Giant']] });
@@ -12672,6 +12681,33 @@ caso('602.2', "lote 102: Manabarbs — 1 de dano a quem VIROU o terreno para man
   M.ativarMana(e, 1, fl.id, 0); M.ativarMana(e, 0, mt.id, 0); igual(e.pend.length, 2, 'dois gatilhos (não são de mana: vão à pilha)');
   M.avancar(e); for (let i = 0; i < 8 && e.perg && e.pilha.length + e.pend.length; i++) respE(e, o => o.a === 'passar' || o.a === 'gatilho');
   igual([v0 - e.jogs[0].vida, v1 - e.jogs[1].vida], [1, 1], 'cada um toma 1 pelo próprio terreno');
+});
+caso('301.5', "lote 103: Dancer's Chakrams — \"other commanders\": a equipada não ganha o +2/+2 de novo; o outro comandante ganha", () => {
+  const e = cena({ campo: [[0, "Dancer's Chakrams"], [0, 'Krenko, Mob Boss', { obj: { cmd: true } }], [0, 'Grizzly Bears', { obj: { cmd: true } }]] });
+  const ch = objN(e, 0, "Dancer's Chakrams"), kr = objN(e, 0, 'Krenko, Mob Boss'), gb = objN(e, 0, 'Grizzly Bears');
+  ch.anexo = { id: kr.id, ts: kr.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  igual([M.poder(e, kr), M.poder(e, gb)], [5, 4], 'Krenko 3+2 (só da equipada); Bears 2+2 (outro comandante)');
+  ch.anexo = { id: gb.id, ts: gb.ts }; e.vCamada++;
+  igual([M.poder(e, kr), M.poder(e, gb)], [5, 4], 'trocou: Bears 2+2 da equipada, Krenko 3+2 de outro comandante');
+});
+caso('601.2f', "lote 103: Shadow in the Warp — só a 1ª mágica de criatura do turno custa {2} a menos; mágica não-criatura antes não gasta o desconto", () => {
+  const e = cena({ campo: [[0, 'Shadow in the Warp']], mao: [[0, 'Serra Angel'], [0, 'Grizzly Bears'], [0, 'Divination']] }); e.pend = [];
+  const sa = naMao(e, 0, 'Serra Angel'), gb = naMao(e, 0, 'Grizzly Bears'), dv = naMao(e, 0, 'Divination');
+  igual([M.custoComImposto(e, sa).g || 0, M.custoComImposto(e, dv).g || 0], [1, 2], 'Angel {3}{W}{W} −2; Divination não');
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ ...dv }] };
+  igual(M.custoComImposto(e, sa).g || 0, 1, 'depois de uma não-criatura: ainda −2');
+  e.jogs[0].conjH = { t: e.turno.n, l: [{ ...dv }, { ...gb }] };
+  igual(M.custoComImposto(e, sa).g || 0, 3, 'depois de uma criatura: sem desconto');
+});
+caso('603.2', "lote 103: \"draw your second card each turn\" (gat nCompra) — Thopter Fabricator dispara 1 vez com 3 compras; Faerie Mastermind conta as do OPONENTE", () => {
+  const e = cena({ campo: [[0, 'Thopter Fabricator'], [0, 'Faerie Mastermind']] }); e.pend = [];
+  const fichas = () => Object.values(e.objs).filter((o: any) => o.zona === 'campo' && o.ctrl === 0 && o.ficha).length;
+  M.comprar(e, 0, 1); igual(e.pend.length, 0, '1ª compra sua: nada');
+  M.comprar(e, 0, 2); igual(e.pend.length, 1, '2ª e 3ª: só o Fabricator, uma vez (o Mastermind não olha as suas)');
+  M.avancar(e); resolvePilha(e); igual(fichas(), 1, 'Thopter criado mesmo com 3 compras na resolução (não é "if")');
+  const mao0 = e.jogs[0].zonas.mao.length;
+  M.comprar(e, 1, 3); igual(e.pend.length, 1, 'oponente compra 3: o Mastermind dispara uma vez');
+  (e as Estado).perg = null; M.avancar(e); resolvePilha(e); igual(e.jogs[0].zonas.mao.length - mao0, 1, 'você compra 1');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

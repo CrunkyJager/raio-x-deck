@@ -221,7 +221,7 @@ export interface RxFiltro {
   /**
    * exceto a própria carta; 'doEvento' = exceto o objeto do evento ("each other attacking creature" que compartilha tipo com ela, Shared Animosity); 'sacrificada' = exceto as cartas sacrificadas por este efeito ("another permanent card", Rise of the Witch-king)
    */
-  outro?: boolean | 'doEvento' | 'sacrificada';
+  outro?: boolean | 'doEvento' | 'sacrificada' | 'equipada';
   /**
    * algum destes tipos (Creature, Land, Permanent, Card, Spell, Token…)
    */
@@ -884,9 +884,9 @@ export interface RxFx {
   novoTipo?: string;
   sobControle?: RxJogador;
   /**
-   * mover para o grimório: embaixo
+   * mover para o grimório: embaixo; "dono" = o dono escolhe topo ou fundo ("its owner puts it on the top or bottom", Moonsnare Prototype)
    */
-  fundo?: boolean;
+  fundo?: boolean | 'dono';
   olha?: RxQtd;
   pega?: RxQtd;
   resto?: RxZona;
@@ -1938,6 +1938,10 @@ export interface RxGat {
    * ev compra: exceto a primeira carta que o jogador compra no passo de compra dele (Orcish Bowmasters, Bard)
    */
   naoPrimeira?: boolean;
+  /**
+   * ev compra: só a N-ésima carta que o jogador do evento compra neste turno, vista ao disparar ("whenever you draw your second card each turn": Thopter Fabricator; de oponente: Faerie Mastermind)
+   */
+  nCompra?: number;
   /**
    * ev alvoDe: só quando o que mira é uma habilidade ATIVADA ("becomes the target of an activated ability", Professor Hojo)
    */

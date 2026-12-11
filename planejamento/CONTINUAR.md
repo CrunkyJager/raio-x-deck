@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~10h — main = v0.292.0
+- **v0.292** Moonsnare (canalizar), lote 103 (nCompra), provas 18–22. Banco 48779430856: comuns −0,19 (pior Hakbal −2,0). **Decidi sem você (revisar):** publiquei com 2 erros de ambiente no CI (Firebase não carregou no Vite em Cloud e Teval), não são do motor.
+- AGORA: junta-294 (lote 104 + mana da Moonsnare + provas), banco 48786162669.
+
 ## 11/12 ~09h40 — main = v0.291.0
 - **v0.291** Breya e as 13 ativadas modais, Manabarbs (lote 102). Banco 48772958021: comuns −0,06 (pior Baylen −1,5); erros 0.
 - AGORA: junta-293 (Moonsnare canalizar + provas lotes 18–22 + lote 103), banco 48779430856. Fila 294: lote 104.
