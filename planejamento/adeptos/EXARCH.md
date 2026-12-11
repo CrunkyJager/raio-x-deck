@@ -185,5 +185,13 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   (M.avancar com parada na troca de passo); sem a parada o motor anda até o turno do oponente e a compra dele conta.
   Mana de gatilho esvazia ao trocar de etapa: conferir por e.cfg.log = true e a linha "recebe BB".
   Pasta prova 1322 ok / 4 pulados / 0 falha. Testada 1148/4189, banco30 777/1538 (passou da metade).
+- 11/12 ~19h: lote 32 (banco30-lote32.test.ts, 23 verdes, nenhuma reprovada): Simic Signet, Iron Myr, Seething Song,
+  Dimir Aqueduct, Underground River, Yavimaya Coast, Forgotten Cave, Choked Estuary, Lord of Atlantis (andar na ilha no
+  ataque), Undead Warchief (ele mesmo +2/+1; Cemetery Reaper sai por BB), Lord of the Undead, Mother of Runes
+  (M.protegeDe), Entomb, Utter End, Return to Dust, Brute Force, Titan's Strength, Monstrous Rage, Fists of Flame,
+  Expedite, Haste Magic, Temur Battle Rage.
+  OBS: Return to Dust oferece o MESMO alvo de novo no "up to one other target" (motor não barra "outro"); o teste escolhe
+  Sol Ring e depois Underworld Dreams. Avisado ao WRAITHSEER.
+  Pasta prova 1345 ok / 4 pulados / 0 falha. Testada 1170/4189, banco30 799/1538.
 ## Próximo
-1. Lote 32 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
+1. Lote 33 do banco de 30: `node ferramentas/testada.mjs --faltam banco30`.
