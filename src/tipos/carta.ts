@@ -580,9 +580,9 @@ export interface RxAlvo {
    */
   exceto?: 'equipada' | 'encantado';
   /**
-   * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só)
+   * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador ("targets only a single permanent or player": Chef's Kiss)
    */
-  umAlvo?: true;
+  umAlvo?: true | 'permOuJog';
   /**
    * "that each have a different mana value" (Agadeem's Awakening, 601.2c): cada alvo do grupo com VM diferente
    */
@@ -1029,6 +1029,10 @@ export interface RxFx {
    * copiarMagica: pode escolher novos alvos
    */
   novoAlvo?: boolean;
+  /**
+   * copiarMagica: "then reselect the targets at random for the spell and the copy. The new targets can't be you or a permanent you control" (Chef's Kiss): cada alvo da mágica e da cópia é sorteado entre os legais, fora você e seus permanentes; sem nenhum, fica o que era
+   */
+  sortear?: true;
   /**
    * copiarHabilidade sem em: "copy that ability" — a habilidade desencadeada cujo disparo é o evento disparaAtacando (Firebender Ascension)
    */

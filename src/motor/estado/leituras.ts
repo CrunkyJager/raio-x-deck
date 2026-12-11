@@ -10,7 +10,10 @@ M.atacaOuBloqueia = (e: Estado, o: Obj) => M.atacando(e, o) || M.bloqueando(e, o
 /** "spell or ability with a single target" (Redirect Lightning, Bolt Bend; 115.7): um alvo só (objeto ou jogador) */
 /** "cards in your hand drawn this turn" (Sylvan Library): comprada neste turno e ainda o mesmo objeto (o.compT, gravado em M.comprar) */
 M.compradaNoTurno = (e: Estado, o: Obj) => o.zona === 'mao' && !!o.compT && o.compT.t === e.turno.n && o.compT.ts === o.ts;
-M.umAlvoSo = (o: Obj) => !!o.pil && (o.pil.alvos || []).flat().filter((a: AlvoEscolhido) => !!a).length === 1;
+M.umAlvoSo = (o: Obj, e?: Estado, so?: true | 'permOuJog') => {   // permOuJog: "targets only a single permanent or player" (Chef's Kiss)
+  const l = o.pil ? (o.pil.alvos || []).flat().filter((a: AlvoEscolhido) => !!a) : [];
+  return l.length === 1 && (so !== 'permOuJog' || l[0].jog !== undefined || (!!e && !!e.objs[l[0].o!] && e.objs[l[0].o!].zona === 'campo'));
+};
 /** criatura 0/0 que cresce pelo X (Walking Ballista) e só dá para conjurar com X = 0: entra e morre (704.5f). O agente
  *  básico não conjura (com Walk-In Closet ela voltava do cemitério sem parar: fumaça lote 293) */
 M.morreComX0 = (e: Estado, j: number, o: Obj, d: Dado) => !!(d.custo && d.custo.x) && !!d.pt && Number(d.pt[1]) === 0
