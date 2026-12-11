@@ -144,8 +144,10 @@ const limites = (e: Estado, c: Quantidade, ctx: Ctx) => typeof c === 'number' ||
 // os ids de uma zona (string) na ordem do objetosQue
 M.idsDaZona = (e: Estado, z: string): number[] => z === 'campo' ? e.campo : z === 'pilha' ? e.pilha.filter(id => !e.objs[id].hab)   // filtro de objeto na pilha = mágica: habilidade não tem tipo (113.1) nem carta
   : e.jogs.flatMap(j => z === 'qualquer' ? ZONAS_JOG.flatMap(k => j.zonas[k as ZonaJog]) : j.zonas[z as ZonaJog]);
+// zona dentro do ou ("a card from their hand or a permanent they control": Nicol Bolas, Dragon-God +1): procura em todas
+const zonasDoOu = (f: Filtro) => { const zs = [...new Set((f.ou || []).map((b: Filtro) => b.zona).filter(Boolean))]; return zs.length ? zs : undefined; };
 M.objetosQue = (e, f, ctx) => {
-  const z = f.zona || 'campo';
+  const z = f.zona || zonasDoOu(f) || 'campo';
   if (Array.isArray(z)) return [...new Set(z.flatMap(k => M.objetosQue(e, { ...f, zona: k }, ctx)))];   // zona em lista: em alguma destas (Visions of Glory)
   const ids: number[] = M.idsDaZona(e, z);
   const ff = z === 'campo' && !f.zona ? { ...f, zona: 'campo' } : f;
