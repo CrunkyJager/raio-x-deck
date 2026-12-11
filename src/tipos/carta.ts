@@ -884,9 +884,9 @@ export interface RxFx {
   novoTipo?: string;
   sobControle?: RxJogador;
   /**
-   * mover para o grimório: embaixo
+   * mover para o grimório: embaixo; "dono" = o dono escolhe topo ou fundo ("its owner puts it on the top or bottom", Moonsnare Prototype)
    */
-  fundo?: boolean;
+  fundo?: boolean | 'dono';
   olha?: RxQtd;
   pega?: RxQtd;
   resto?: RxZona;

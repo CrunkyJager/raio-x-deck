@@ -1599,8 +1599,8 @@
      "$ref": "#/$defs/jogador"
     },
     "fundo": {
-     "type": "boolean",
-     "description": "mover para o grimório: embaixo"
+     "oneOf": [{ "type": "boolean" }, { "const": "dono" }],
+     "description": "mover para o grimório: embaixo; \"dono\" = o dono escolhe topo ou fundo (\"its owner puts it on the top or bottom\", Moonsnare Prototype)"
     },
     "olha": {
      "$ref": "#/$defs/qtd"

@@ -6742,6 +6742,15 @@ caso('120.10', "Magmatic Galleon: criaturas de oponentes levam dano excedente fo
   M.evento(n, { ev: 'dano', fonte: urso, combate: false, q: 2, jog: 1 }); igual(n.pend.length, 1, 'Niv: fora de combate compra');
 });
 
+caso('701.24', "Moonsnare Prototype (canalizar): o DONO da permanente escolhe pôr no topo ou no fundo do grimório; sem quem responda, topo", () => {
+  const fx = M.carta('Moonsnare Prototype').atv[1].fx[0]; igual(fx.fundo, 'dono');
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Llanowar Elves']] }), quem: number[] = [];
+  const mover = (nome: string, resp: string | null) => { const id = objN(e, 1, nome).id; M.executar(e, fx, { voce: 0, este: -1, alvos: [[{ o: id, ts: e.objs[id].ts }]], ilegal: {}, lki: { alvos: [] } }, resp === null ? null : ((j: number, _t: string, ops: any[], c: any) => { quem.push(j); igual(c.op, 'noTopo'); return ops.find(o => o.a === resp); }) as any); return id; };
+  const urso = mover('Grizzly Bears', 'nao'), g = e.jogs[1].zonas.grimorio; igual(g[0], urso, 'escolheu fundo'); igual(quem, [1], 'quem escolhe é o dono, não quem ativou');
+  const gig = mover('Hill Giant', 'sim'); igual(g[g.length - 1], gig, 'escolheu topo');
+  const elfo = mover('Llanowar Elves', null); igual(g[g.length - 1], elfo, 'sem pergunta: topo');
+});
+
 caso('602.2b', "Breya, Etherium Shaper: habilidade ativada modal — escolhe o modo ao ativar (601.2b); só o alvo do modo escolhido é pedido; paga {2} e sacrifica dois artefatos", () => {
   const breya = (modo: number, alvo: (o: any, e: any) => boolean) => {
     const e = cena({ campo: [[0, 'Breya, Etherium Shaper'], [0, 'Ornithopter'], [0, 'Ornithopter'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [1, 'Hill Giant']] });
