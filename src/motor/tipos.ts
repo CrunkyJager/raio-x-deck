@@ -136,6 +136,7 @@ export interface Motor {
   // estado/jogo.ts
   temTipo(e: Estado, o: Obj, t: string): boolean;
   poder(e: Estado, o: Obj): number;
+  poderDeDano(e: Estado, o: Obj): number;
   resistencia(e: Estado, o: Obj): number;
   vivos(e: Estado): number[];
   comprar(e: Estado, j: number, qtd?: number, opc?: any): any;

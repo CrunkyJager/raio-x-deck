@@ -118,6 +118,25 @@
       const x = g.get(k) || { n, q: 0, tap: 0 }; x.q++; if (l.tap) x.tap++; g.set(k, x); });
     return [...g.values()].sort((a, b) => a.n.localeCompare(b.n) || a.tap - b.tap);
   }
+  // carta que saiu do campo desde o quadro anterior (morreu, foi exilada, voltou à mão): fica um instante no lugar
+  // onde estava e se desfaz (a tela é refeita a cada lance; sem isto ela sumia de repente). Sem data-oid: setas não a acham.
+  function comSaidas(atual: any[], pp: any, p: any, daFila: (x: any) => boolean, base: string) {
+    if (!pp || !pp.perm) return atual;
+    // continua no campo: na fileira, preso a uma criatura (equipamento/aura aparecem junto dela) ou virou terreno
+    const ficou = new Set<number>();
+    for (const x of p.perm) { if (x.id !== undefined) ficou.add(x.id); for (const y of x.an || []) if (y.id !== undefined) ficou.add(y.id); }
+    for (const l of p.tl || []) if (l.id !== undefined) ficou.add(l.id);
+    const ant = pp.perm.filter(daFila), lista = [...atual];
+    const exilio = (p.ex ?? 0) > (pp.ex ?? 0) && !(p.gy > pp.gy);
+    ant.forEach((x: any, i: number) => {
+      if (x.id === undefined || ficou.has(x.id)) return;
+      // entra logo depois da vizinha anterior que ficou (ou no começo)
+      let pos = 0;
+      for (let j = i - 1; j >= 0; j--) { const v = lista.findIndex(c => c.o.id !== undefined && c.o.id === ant[j].id); if (v >= 0) { pos = v + 1; break; } }
+      lista.splice(pos, 0, { n: x.n, sai: true, o: { tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, cls: [base, 'sai', exilio ? 'exi' : ''].join(' ') } });
+    });
+    return lista;
+  }
   function lugar(p: any, k: number) {
     const M = T.Ms[k], ehEu = k === eu, cmd = T.cmdNome[k], ci = cmd ? imgDe(cmd) : null;
     const pp = T.prev ? T.prev.j[k] : null, d = pp ? p.vida - pp.vida : 0;
@@ -132,9 +151,10 @@
     const tapAntes = new Map<number, number>(pp && pp.perm ? pp.perm.filter((y: any) => y.id !== undefined).map((y: any) => [y.id, y.tap]) : []);
     const giro = (x: any) => x.id === undefined || !tapAntes.has(x.id) || tapAntes.get(x.id) === x.tap ? '' : x.tap ? 'vira' : 'desvira';
     const cls = (x: any, base: string) => [base, novo.has(x.pi) ? 'novo' : '', entrou(x) ? 'entra' : '', giro(x)].join(' ');
-    const cri = p.perm.filter((x: any) => x.p != null || x.veic).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
-      return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq'), id: x.id } }; });
-    const out = p.perm.filter((x: any) => x.p == null && !x.veic).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini'), id: x.id } }));
+    const ehCri = (x: any) => x.p != null || x.veic;
+    const cri = comSaidas(p.perm.filter(ehCri).map((x: any) => { const ok = ehEu && okPi.has(x.pi), sel = ehEu && atkSel.has(x.pi);
+      return { n: x.n, o: { tap: x.tap, atk: x.atk || sel, cmd: x.c, tok: x.tok && !(x.i >= 0), p: x.p, t: x.t, ok, sel, h: ok ? 'p' + x.pi : null, cls: cls(x, 'pq'), id: x.id } }; }), pp, p, ehCri, 'pq');
+    const out = comSaidas(p.perm.filter((x: any) => !ehCri(x)).map((x: any) => ({ n: x.n, o: { tap: x.tap, tok: x.tok, cls: cls(x, 'mini'), id: x.id } })), pp, p, (x: any) => !ehCri(x), 'mini');
     const antesT = pp ? new Map(gruposTerra(pp, M).map(x => [x.n, x.q])) : null;
     const terras = gruposTerra(p, M).map(x => ({ ...x, im: imgDe(x.n), nv: !!antesT && x.q > (antesT.get(x.n) || 0) }));
     const cima = !ehEu;   // Felipe 03/12 (Arena): você embaixo, largo; todos os oponentes em cima
@@ -235,6 +255,8 @@
 
 <!-- carta da mesa jogável: botão próprio (data-h = o que o clique faz); botão direito ou a lupa ampliam -->
 {#snippet jc(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<button class={['jc', o.tap ? 'tap' : '', o.atk ? 'atk' : '', o.cmd ? 'cmd' : '', o.ok ? 'ok' : '', o.sel ? 'sel' : '', o.cls || ''].join(' ')} data-h={o.h != null ? String(o.h) : undefined} data-oid={o.id} title="{nome}{o.ok ? ' — clique para escolher' : ''}" disabled={T.trava}>{#if im}<img src={im[0]} alt={nome} data-zoom={im[1]}>{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}{#if o.p != null}<span class="mpt">{o.p}/{o.t}</span>{/if}{#if o.q > 1}<em class="jq">×{o.q}</em>{/if}{#if o.lac}<em class="jlac" title="O motor ainda ignora parte do texto desta carta: ela pode gastar a mana sem fazer tudo">⚠</em>{/if}</button>{/snippet}
+<!-- carta saindo do campo: só a imagem se desfazendo, sem clique -->
+{#snippet jcSai(nome: string, o: any)}{@const im = o.tok ? null : imgDe(nome)}<span class="jc {o.cls}" aria-hidden="true">{#if im}<img src={im[0]} alt="">{:else}<span class="mtok"><b>{nome}</b>{#if o.tok}<i>ficha</i>{/if}</span>{/if}</span>{/snippet}
 {#snippet zona(cl: string, rot: string, n: any, st: string, extra?: import('svelte').Snippet, dz?: string)}<span class="ja-z {cl} {dz ? 'abre' : ''}" style={st} title="{rot}: {n}{dz ? ' — clique para ver as cartas' : ''}" data-zona={dz} role={dz ? 'button' : undefined}><i class={cl === 'mao' ? 'ic-mao' : ''}>{ZI[cl] || ''}</i><b>{n}</b>{@render extra?.()}</span>{/snippet}
 
 {#snippet jaLugar(p: any, k: number)}{@const L = lugar(p, k)}
@@ -254,9 +276,9 @@
     </span>
     <button class="ja-fb" data-fundo={k} title="Escolher a imagem de fundo deste lugar{L.fundo ? ' (clique direito: tirar)' : ''}" disabled={T.trava}>◩</button>
   </div>
-  <div class="ja-campo"><div class="ja-row cri">{#each L.cri as c}{@render jc(c.n, c.o)}{/each}</div>{#if !L.cri.length}<span class="ja-vz">{L.out.length || L.terras.length ? 'Sem criaturas.' : 'Campo vazio.'}</span>{/if}</div>
+  <div class="ja-campo"><div class="ja-row cri">{#each L.cri as c}{#if c.sai}{@render jcSai(c.n, c.o)}{:else}{@render jc(c.n, c.o)}{/if}{/each}</div>{#if !L.cri.some((c: any) => !c.sai)}<span class="ja-vz">{L.out.length || L.terras.length ? 'Sem criaturas.' : 'Campo vazio.'}</span>{/if}</div>
   <!-- desenho do Felipe (01/12): criaturas no espaço grande, sagas/artefatos/encantamentos ao lado, terrenos numa faixa larga -->
-  <div class="ja-outros" title="Sagas, artefatos, encantamentos e outras permanentes">{#each L.out as c}{@render jc(c.n, c.o)}{/each}</div>
+  <div class="ja-outros" title="Sagas, artefatos, encantamentos e outras permanentes">{#each L.out as c}{#if c.sai}{@render jcSai(c.n, c.o)}{:else}{@render jc(c.n, c.o)}{/if}{/each}</div>
   <div class="ja-terras">{#each L.terras as x}<span class="ja-tc {x.tap === x.q ? 'tap' : ''} {x.nv ? 'entra' : ''}" data-zoom={x.im ? x.im[1] : undefined} data-n={x.n} title="{x.n}: {x.q} {x.tap ? 'virado' : 'livre'}{x.q === 1 ? '' : 's'}">{#if x.im}<img src={x.im[0]} alt={x.n}>{:else}<b class="tn">{x.n}</b>{/if}{#if x.q > 1}<em class="tq">×{x.q}</em>{/if}</span>{/each}</div>
   {#if !p.vivo}<div class="s-x">fora</div>{/if}
 </div>{/snippet}

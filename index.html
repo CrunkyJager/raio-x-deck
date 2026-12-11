@@ -804,6 +804,10 @@ button.pg-pac { cursor: pointer; } button.pg-pac.on { border-color: #e8c15a; box
 .jc img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .jc.mao { width: 84px; } .jc.pq { width: 80px; } .jc.mini { width: 62px; } /* Felipe 02/12: cartas do campo maiores (eram 58 e 44) */
 .jc.tap { transform: rotate(90deg) scale(.72); filter: brightness(.65) saturate(.6); transition: transform .25s; }
+.jc.sai { pointer-events: none; cursor: default; overflow: hidden; animation: jaSai .9s ease-in forwards; } .jc.sai.exi { animation-name: jaSaiExi; }   /* carta saindo do campo: se desfaz e o espaço fecha */
+@keyframes jaSai { 0% { filter: none; } 35% { filter: brightness(.7) sepia(1) hue-rotate(-30deg) saturate(3); transform: translateY(2px); opacity: 1; } 70% { opacity: 0; transform: translateY(14px) scale(.6); } 100% { opacity: 0; width: 0; margin-right: -6px; transform: scale(.6); } }
+@keyframes jaSaiExi { 0% { filter: none; } 35% { filter: brightness(1.8) saturate(0); opacity: 1; } 70% { opacity: 0; transform: scale(1.15); filter: brightness(2.4) saturate(0) blur(2px); } 100% { opacity: 0; width: 0; margin-right: -6px; } }
+@media (prefers-reduced-motion: reduce) { .jc.sai { animation: none; display: none; } }
 .jc.tap.vira { animation: jaVira .3s ease-out; } .jc.desvira { animation: jaDesvira .3s ease-out; }   /* a tela é refeita a cada lance: o giro vem da classe */
 @keyframes jaVira { from { transform: none; filter: none; } }
 @keyframes jaZona { 0% { box-shadow: 0 0 0 3px var(--ouro), 0 0 16px var(--ouro); transform: scale(1.18); } }
@@ -1123,7 +1127,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 </head>
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
-<script>window.RAIOX_V = "202612102358";</script>
+<script>window.RAIOX_V = "202612110102";</script>
 
 <script src="oponentes.js?v=202612040905"></script>
 <script type="module" src="/src/main.ts"></script>
