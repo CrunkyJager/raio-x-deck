@@ -12982,3 +12982,16 @@ for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   if (banco.faltas.size) return ctx.skip(`faltam no banco/cartas: ${[...banco.faltas].sort().join(', ')}`);
   if (erro) throw erro;
 });
+caso('603.5', 'Sanctum of Calm Waters: "you may draw X. If you do, discard a card" — o sim do gatilho vale como "se fizer" (descarta); não = nada', () => {
+  for (const quer of [true, false]) {
+    const e = cena({ campo: [[0, 'Sanctum of Calm Waters']], mao: [[0, 'Forest'], [0, 'Island']], passo: 'compra' });
+    andaAte(e, 'principal1');
+    const mao0 = e.jogs[0].zonas.mao.length, grim0 = e.jogs[0].zonas.grimorio.length;
+    let perguntou = 0;
+    resolveCom(e, p => p.tipo === 'talvez' && p.ctx && p.ctx.op === 'gatilho' ? (perguntou++, quer ? 0 : 1) : -1);
+    igual(perguntou, 1, 'perguntou uma vez: ' + JSON.stringify(e.log.slice(-6)));
+    igual(e.jogs[0].zonas.grimorio.length, grim0 - (quer ? 1 : 0), 'comprou 1 (1 Shrine)');
+    igual(e.jogs[0].zonas.cemiterio.length, quer ? 1 : 0, 'descartou 1: ' + JSON.stringify(e.log.slice(-6)));
+    igual(e.jogs[0].zonas.mao.length, mao0);
+  }
+});
