@@ -130,7 +130,7 @@ prova('Irenicus\'s Vile Duplication', 'ficha cópia de criatura sua, com voar e 
   M.avancar(e); conj(e, "Irenicus's Vile Duplication"); resolveTudo(e, alvoN(e, 'Grizzly Bears'));
   const f = fichas(e); igual(f.length, 1); ok(M.temKw(e, f[0], 'voar'), 'voa');
 });
-reprovada('Withercrown', 'encantada tem poder base 0', 'o Hill Giant encantado continua com poder 3 (est ptDefinido pBase 0 em "equipada" não vale para Aura)', () => {
+prova('Withercrown', 'encantada tem poder base 0', () => {
   const e = cena({ campo: T(2, 'Swamp'), mao: [[0, 'Withercrown']] }); e.por(1, 'Hill Giant');
   M.avancar(e); conj(e, 'Withercrown'); resolveTudo(e, alvoN(e, 'Hill Giant')); igual(M.poder(e, objN(e, 1, 'Hill Giant')), 0);
 });
@@ -160,10 +160,13 @@ prova('Idol of Oblivion', '{T}: compra 1 se você criou ficha neste turno', () =
   const e = cena({ campo: [[0, 'Idol of Oblivion']], mao: [[0, 'Forest']] }); M.avancar(e);
   ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Idol of Oblivion' && o.k === 0), 'sem ficha não');
 });
-reprovada('Null Elemental Blast', 'destrói permanente multicolorido alvo', 'sem mágica na pilha, o modo destruir não acontece: a Voja (RGW) fica no campo, e nem chega a perguntar modo ou alvo', () => {
-  const e = cena({ campo: [[0, 'Wastes']], mao: [[0, 'Null Elemental Blast']] }); e.por(1, 'Voja, Jaws of the Conclave');
-  M.avancar(e); conj(e, 'Null Elemental Blast'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? 1 : -1, alvoN(e, 'Voja, Jaws of the Conclave')));
+prova('Null Elemental Blast', 'destrói permanente multicolorido alvo (a Voja tem resguardo {3}: paga)', () => {
+  const e = cena({ campo: T(4, 'Wastes'), mao: [[0, 'Null Elemental Blast']] }); e.por(1, 'Voja, Jaws of the Conclave');
+  const paga = (p: any) => p.ops.findIndex((o: any) => o.a === 'pagar');
+  M.avancar(e); conj(e, 'Null Elemental Blast'); resolveTudo(e, ou((p: any) => p.tipo === 'modo' ? 1 : -1, alvoN(e, 'Voja, Jaws of the Conclave'), paga));
   ok(!noCampo(e, 1).includes('Voja, Jaws of the Conclave'), 'destruiu');
+  const f = cena({ campo: T(1, 'Wastes'), mao: [[0, 'Null Elemental Blast']] }); f.por(1, 'Voja, Jaws of the Conclave');
+  M.avancar(f); conj(f, 'Null Elemental Blast'); resolveTudo(f); ok(noCampo(f, 1).includes('Voja, Jaws of the Conclave'), 'sem {3} para o resguardo: anulada');
 });
 prova('Oracle of Mul Daya', 'pode jogar um terreno a mais; terreno do topo', () => {
   const e = cena({ campo: [[0, 'Oracle of Mul Daya']], mao: [[0, 'Forest'], [0, 'Forest']] });

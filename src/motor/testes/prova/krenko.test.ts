@@ -133,8 +133,11 @@ prova('Purphoros, God of the Forge', 'indestrutível; outra criatura sua entra: 
   joga(e, 'Goblin Instigator'); igual([e.jogs[1].vida, e.jogs[2].vida], [36, 36]);
   ok(!M.temTipo(e, objN(e, 0, 'Purphoros, God of the Forge'), 'Creature'), 'devoção < 5: não é criatura');
 });
-reprovada('Skirk Prospector', 'sacrifica Goblin: {R}', 'fonte de mana com custo ou efeito extra (aqui: sacrificar um Goblin) não entra no pagamento: com ela e um Goblin o Bolt não aparece para conjurar', () => {
-  const e = cena({ campo: [[0, 'Skirk Prospector'], gob()], mao: [[0, 'Lightning Bolt']] }); ok(podeConjurar(e, 'Lightning Bolt'), 'Bolt com o {R} do sacrifício');
+prova('Skirk Prospector', 'sacrifica Goblin: {R} (ação de mana que pergunta o Goblin; fica fora do plano automático)', () => {
+  const e = cena({ campo: [[0, 'Skirk Prospector'], gob()], mao: [[0, 'Lightning Bolt']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === 'Skirk Prospector');
+  if (e.perg && e.perg.tipo !== 'acao') M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Goblin Instigator')));
+  igual(e.jogs[0].reserva.R, 1, '{R} do sacrifício'); ok(podeConjurar(e, 'Lightning Bolt'), 'Bolt com o {R} na reserva');
 });
 prova('Warren Instigator', 'golpe duplo', () => { const e = cena({ campo: [[0, 'Warren Instigator']] }); ataca(e, ['Warren Instigator']); igual(e.jogs[1].vida, 38); });
 prova('Goblin Bombardment', 'sacrifica criatura: 1 de dano em qualquer alvo', () => {
@@ -164,11 +167,13 @@ prova('Abrade', 'modo: 3 de dano em criatura alvo, ou destrói artefato alvo', (
   const e = cena({ campo: mt(2), mao: [[0, 'Abrade']] }); e.por(1, 'Hill Giant');
   joga(e, 'Abrade', ou((p: any) => p.tipo === 'modo' ? 0 : -1, alvoN(e, 'Hill Giant'))); ok(!noCampo(e, 1).includes('Hill Giant'), 'morreu');
 });
-reprovada('Battle Hymn', 'adiciona {R} por criatura sua', 'mágica de mana com qtd conta (quantos) dá 0: com 3 Goblins a reserva fica vazia', () => {
-  const e = cena({ campo: [...mt(2), gob(), gob(), gob()], mao: [[0, 'Battle Hymn']] }); joga(e, 'Battle Hymn'); igual(e.jogs[0].reserva.R, 3);
+prova('Battle Hymn', 'adiciona {R} por criatura sua', () => {
+  const e = cena({ campo: [...mt(2), gob(), gob(), gob()], mao: [[0, 'Battle Hymn'], [0, 'Lightning Bolt']] }); joga(e, 'Battle Hymn');   // o Bolt na mão segura a prioridade (106.4: a reserva esvazia ao trocar de etapa)
+  igual(e.jogs[0].reserva.R, 3);
 });
-reprovada('Brightstone Ritual', 'adiciona {R} por Goblin no campo', 'mágica de mana com qtd conta (quantos) dá 0: com 3 Goblins no campo a reserva fica vazia', () => {
-  const e = cena({ campo: [...mt(1), gob(), gob(), [1, 'Goblin King']], mao: [[0, 'Brightstone Ritual']] }); joga(e, 'Brightstone Ritual'); igual(e.jogs[0].reserva.R, 3);
+prova('Brightstone Ritual', 'adiciona {R} por Goblin no campo', () => {
+  const e = cena({ campo: [...mt(1), gob(), gob(), [1, 'Goblin King']], mao: [[0, 'Brightstone Ritual'], [0, 'Lightning Bolt']] }); joga(e, 'Brightstone Ritual');   // Bolt: segura a prioridade
+  igual(e.jogs[0].reserva.R, 3);
 });
 prova('Lightning Bolt', '3 de dano em qualquer alvo', () => { const e = cena({ campo: mt(1), mao: [[0, 'Lightning Bolt']] }); joga(e, 'Lightning Bolt', alvoJ(1)); igual(e.jogs[1].vida, 37); });
 prova('Massive Raid', 'dano = criaturas suas em qualquer alvo', () => {
