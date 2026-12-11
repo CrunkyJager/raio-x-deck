@@ -269,6 +269,14 @@ prova('Overwhelming Splendor', 'as criaturas do encantado perdem as habilidades 
   const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant']] }); maldicao(e, 0, 'Overwhelming Splendor', 1);
   const a = objN(e, 1, 'Serra Angel'); igual(pt(e, a), [1, 1]); ok(!M.temKw(e, a, 'voar'), 'sem voar'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3], 'as minhas não');
 });
+prova('Overwhelming Splendor', 'o encantado não ativa habilidades, fora as de mana e as de lealdade', () => {
+  const e = cena({ campo: [[0, 'Mind Stone'], [0, 'Sol Ring'], [0, 'Jace Beleren'], [1, 'Mind Stone'], [0, 'Plains'], [0, 'Plains'], [1, 'Plains'], [1, 'Plains']] });
+  maldicao(e, 1, 'Overwhelming Splendor', 0); const sb = e.por(0, 'Lonely Sandbar', { zona: 'mao' });
+  const pode = (j: number, o: any) => M.atvDe(e, o).some((a: any, k: number) => !a.deMana && M.podeAtivar(e, j, o, k));
+  ok(!pode(0, objN(e, 0, 'Mind Stone')), 'Mind Stone: não compra'); ok(!pode(0, sb), 'reciclar da mão também não');
+  ok(pode(0, objN(e, 0, 'Jace Beleren')), 'lealdade pode'); ok(pacotes(e, objN(e, 0, 'Sol Ring')).length > 0, 'mana pode');
+  ok(pode(1, objN(e, 1, 'Mind Stone')), 'o outro jogador ativa');
+});
 
 // ---------- Curse of Hospitality: atropelar contra o encantado; dano de combate nele exila o topo e o atacante pode jogar ----------
 /** o 0 ataca `alvo` com o Hill Giant (3/3) e o Grizzly Bears (2/2) do `alvo` bloqueia: com atropelar passa 1 */

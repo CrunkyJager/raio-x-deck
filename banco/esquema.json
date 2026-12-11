@@ -3392,6 +3392,10 @@
      "const": true,
      "description": "continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica"
     },
+    "excetoManaLealdade": {
+     "const": true,
+     "description": "naoPodeAtivar: as habilidades de mana e de lealdade continuam liberadas (\"can't activate abilities that aren't mana abilities or loyalty abilities\", Overwhelming Splendor)"
+    },
     "trocaSub": {
      "type": "boolean",
      "description": "continuo afeta equipada: os tipos de criatura viram só os de sub (\"is a black Zombie\", Nim Deathmantle; CR 205.1b)"
