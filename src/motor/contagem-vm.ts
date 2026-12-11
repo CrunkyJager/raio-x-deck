@@ -1,0 +1,15 @@
+// src/motor/contagem-vm.ts — conta 'vm' com junta 'repetidas' (usada por M.contar em contagem.ts).
+import { M } from './nucleo';
+
+// junta 'repetidas' (vm): "for each of those cards that has the same mana value as another card revealed this way" (Vault 21).
+// Com ate N ("reveal up to five"): revelar não custa nada, então o motor escolhe as N que dão mais repetidas (de cada vm, 0 ou 2+).
+M.vmRepetidas = (vms: number[], ate: number) => {
+  const grupos = Object.values(vms.reduce((g: Record<number, number>, v) => ({ ...g, [v]: (g[v] || 0) + 1 }), {})).filter(n => n > 1);
+  let melhor = [0];                                // melhor[k] = mais repetidas usando k cartas
+  for (const n of grupos) {
+    const prox = [...melhor];
+    melhor.forEach((v, k) => { for (let q = 2; q <= n && k + q <= ate; q++) if ((prox[k + q] ?? -1) < v + q) prox[k + q] = v + q; });
+    melhor = prox;
+  }
+  return Math.max(0, ...melhor.filter(v => v !== undefined));
+};

@@ -26,10 +26,10 @@ M.traduzQtd = traduzQtd; M.NOMES_VELHOS = NOMES_VELHOS; M.PROPS_VELHOS = PROPS_V
 const temF = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de && Object.keys(c.de).length === 1;
 const temAlvo = (c: Contagem) => !!c.de && typeof c.de === 'object' && Number.isInteger(c.de.alvo) && Object.keys(c.de).length === 1;
 const chaves = (c: Contagem, ks: string[]) => Object.keys(c).every(k => ['de', 'o', ...ks].includes(k));
-const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], poder: ['soma', 'maior'], resist: ['soma', 'maior'], vm: ['soma', 'maior'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'] };
+const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], poder: ['soma', 'maior'], resist: ['soma', 'maior'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'] };
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
-  if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && chaves(c, ['junta']);
+  if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : chaves(c, ['junta']));
   if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'cemiterio', 'vida','manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
@@ -91,7 +91,7 @@ M.contar = (e, c, ctx: any = {}) => {
     if (o === 'nome') return c.junta === 'maior' ? M.maiorMesmoNome(e, os) : new Set(os.map(x => M.dadoDe(e, x).n || x.n)).size;
     if (o === 'resist') return os.reduce((m, x) => c.junta === 'maior' ? Math.max(m, M.resistencia(e, x)) : m + Math.max(0, M.resistencia(e, x)), 0);
     if (o === 'cores') return new Set(os.flatMap(x => (M.dadoDe(e, x).cores || '').replace(/[^WUBRG]/g, '').split('')).filter(Boolean)).size;
-    if (o === 'vm') return c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
+    if (o === 'vm') return c.junta === 'repetidas' ? M.vmRepetidas(os.map(x => M.dadoDe(e, x).vm || 0), c.ate ?? Infinity) : c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
   if (temAlvo(c)) {

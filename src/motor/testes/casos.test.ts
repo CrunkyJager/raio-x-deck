@@ -13153,6 +13153,28 @@ caso('702.teamwork', "lote 114: HULK SMASH! — teamwork 4: vira criaturas com p
   ok(f.perg && f.perg.tipo === 'modo', 'sem teamwork: escolhe um modo');
   const g = monta(['Grizzly Bears']); M.avancar(g); conj(g, 'HULK SMASH!'); ok(!(g.perg && g.perg.tipo === 'talvez'), 'poder 2: nem pergunta');
 });
+caso('707.10', "lote 115 — Display of Power: 'This spell can't be copied' (subst copiada): a cópia é recusada; a de outra mágica sai normal", () => {
+  ok(!M.carta('Display of Power').falta && M.substOk(M.carta('Display of Power').subst[0]), 'saiu do falta');
+  const e = cena({ campo: [[1, 'Grizzly Bears']] });
+  const dp = e.por(0, 'Display of Power', { zona: 'mao' }), lb = e.por(0, 'Lightning Bolt', { zona: 'mao' });
+  for (const o of [lb, dp]) { M.mover(e, o.id, 'pilha'); if (!e.pilha.includes(o.id)) e.pilha.push(o.id); }
+  lb.pil = { x: 0, alvos: [[{ jog: 1 }]], ctrl: 0, opc: {} }; dp.pil = { x: 0, alvos: [[]], ctrl: 0, opc: {} };
+  const n = e.pilha.length;
+  igual(M.criarCopia(e, dp, 1, { alvos: [[]], novos: false }), null, 'Display of Power: não copia');
+  igual(e.pilha.length, n, 'nada entrou na pilha');
+  ok(!!M.criarCopia(e, lb, 1, { alvos: [[{ jog: 1 }]], novos: false }), 'o Bolt copia');
+  igual(e.pilha.length, n + 1, 'a cópia do Bolt entrou');
+});
+
+caso('714.2', "lote 115 — Vault 21: House Gambit III: revela até 5 cartas não-terreno da mão; um Tesouro por carta com o mesmo vm de outra revelada (junta repetidas, ate 5)", () => {
+  const C = M.carta('Vault 21: House Gambit'); ok(!C.falta && C.gat.every((g: Gatilho) => M.gatOk(g)), 'saiu do falta');
+  igual([M.vmRepetidas([2, 2, 2, 1, 1, 3], 5), M.vmRepetidas([2, 2, 2, 2, 1, 1], 5), M.vmRepetidas([1, 2, 3], 5), M.vmRepetidas([2, 2], 1)], [5, 5, 0, 0], 'até 5: 3+2; 4+? → 3+2; nenhuma igual; uma só não conta');
+  const e = cena({ campo: [[0, 'Vault 21: House Gambit']], mao: [[0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest'], [0, 'Forest'], [1, 'Grizzly Bears']] });
+  const fx = C.gat.find((g: Gatilho) => g.n === 3).fx[0];
+  M.executar(e, fx, { voce: 0, este: objN(e, 0, 'Vault 21: House Gambit').id, alvos: [], ilegal: {}, lki: {} }, () => 0);
+  igual(e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 2, 'os dois Ursos: 2 Tesouros (terreno e carta do oponente não contam)');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

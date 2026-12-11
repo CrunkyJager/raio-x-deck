@@ -3531,6 +3531,7 @@
       "dano",
       "compra",
       "anulada",
+      "copiada",
       "vidaMuda",
       "ganhaVida",
       "perdeVida",
@@ -3539,7 +3540,7 @@
       "proliferar",
       "turnoExtra"
      ],
-     "description": " ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: \"would mill\" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)"
+     "description": " copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: \"would mill\" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)"
     },
     "quem": {
      "$ref": "#/$defs/filtro"
@@ -3934,9 +3935,10 @@
       "soma",
       "maior",
       "maiorPorDono",
-      "diferentes"
+      "diferentes",
+       "repetidas"
      ],
-     "description": "vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
+     "description": "repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
     },
     "marc": {
      "type": "string",
@@ -3968,6 +3970,11 @@
     "min": {
      "type": "integer",
      "description": "de: jogadores, o: cemiterio — quantos jogadores têm pelo menos min cartas no cemitério (Master of Lake-town)"
+    },
+    "ate": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "junta repetidas: até N objetos, escolhidos para dar mais repetidas (\"reveal up to five\", Vault 21)"
     }
    }
   }
