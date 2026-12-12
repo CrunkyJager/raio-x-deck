@@ -443,10 +443,12 @@ function perfilDe(c: CartaB): Perfil {
     }
   };
   um(c);
-  for (const fc of c.faces || []) um(fc as any);
+  // carta fundida (Mishra, Claimed by Gix → Mishra, Lost to Phyrexia) só existe com a outra metade atacando junto: a face não entra no perfil
+  const faces = (c as any).forma === 'fundir' ? [] : c.faces || [];
+  for (const fc of faces) um(fc as any);
   // redutor das suas mágicas (Dragonspeaker Shaman: Dragões custam {2} a menos) e custo alternativo de graça por tipo
   // (Dracogenesis: Dragões sem pagar o custo): o efRamp mede quanto rende pelo que o filtro pega no deck
-  for (const cc of [c, ...(c.faces || [])] as any[]) for (const s of cc.est || []) {
+  for (const cc of [c, ...faces] as any[]) for (const s of cc.est || []) {
     const af = s.afeta; if (!af || typeof af !== 'object' || s.deHabil || s.aoMirar || s.se || (af.ctrl && af.ctrl !== 'voce') || (af.dono && af.dono !== 'voce')) continue;
     if (s.modo === 'reduzCusto' && (s.quem == null || s.quem === 'voce')) { const q = typeof s.qtd === 'number' ? s.qtd : 1; if (!P.reduz || (!P.reduz.gratis && q > P.reduz.qtd)) P.reduz = { qtd: q, afeta: af, gratis: false }; }
     if (s.modo === 'custoAlternativo' && s.gratis && !s.pagar) { P.reduz = { qtd: 0, afeta: af, gratis: true }; poeRamp(P, 'reduz'); }
