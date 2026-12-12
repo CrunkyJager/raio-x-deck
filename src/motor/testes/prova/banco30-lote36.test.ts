@@ -105,7 +105,7 @@ prova('Hallowed Haunting', 'conjurar encantamento: ficha Espírito Clérigo com 
   ok(!M.temKw(e, fichas(e)[0], 'voar'), 'com 2 encantamentos não voa');
   M.avancar(e); conj(e, 'Snakeskin Veil'); resolveTudo(e, alvoN(e, 'Spirit Cleric')); igual(fichas(e).length, 1, 'instantânea não cria');
 });
-reprovada('Rites of Flourishing', 'cada jogador compra 1 a mais na compra e pode jogar 1 terreno a mais', 'M.terrenosPorTurno dá 1 para os dois jogadores: o banco tem terraExtra com afeta "cadaJogador" e o motor (turno.ts terrenosPorTurno, fx/temporario.ts) só lê afeta "voce"', () => {
+prova('Rites of Flourishing', 'cada jogador compra 1 a mais na compra e pode jogar 1 terreno a mais', () => {
   const e = cena({ campo: [[0, 'Rites of Flourishing']], mao: [[0, 'Forest'], [0, 'Island']] });
   igual([M.terrenosPorTurno(e, 0), M.terrenosPorTurno(e, 1)], [2, 2], 'cada jogador: 2 terrenos por turno'); const s = cena({ mao: [[0, 'Forest']] }); igual(M.terrenosPorTurno(s, 0), 1, 'sem a Rites: 1');
   const m1 = mao(e, 1); andaAte(e, 'compra'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(mao(e, 1) - m1, 2, 'oponente comprou 2');
