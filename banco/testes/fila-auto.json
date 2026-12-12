@@ -873,6 +873,56 @@
    "carta": "Portal to Phyrexia",
    "situacao": "entra no campo, mesa de 4; depois sua manutenção",
    "espera": "cada oponente sacrifica 3 criaturas; na manutenção você põe uma criatura de qualquer cemitério no campo sob seu controle"
+  },
+  {
+   "carta": "Blossoming Sands",
+   "situacao": "você joga o terreno com 20 de vida",
+   "espera": "entra virado; você fica com 21; depois vira para G ou W"
+  },
+  {
+   "carta": "Blackcleave Cliffs",
+   "situacao": "você joga com 3 outros terrenos no campo",
+   "espera": "entra virado (com 2 ou menos entraria desvirado); vira para B ou R"
+  },
+  {
+   "carta": "Swiftwater Cliffs",
+   "situacao": "você joga o terreno com 20 de vida",
+   "espera": "entra virado; você fica com 21; depois vira para U ou R"
+  },
+  {
+   "carta": "Mishra's Bauble",
+   "situacao": "você vira e sacrifica no turno do oponente, mirando o oponente",
+   "espera": "vai ao cemitério; na manutenção do próximo turno você compra 1 carta"
+  },
+  {
+   "carta": "Lumra, Bellow of the Woods",
+   "situacao": "entra com 5 terrenos seus no campo; as 4 do topo do grimório são 2 terrenos e 2 mágicas; já havia 1 terreno no seu cemitério",
+   "espera": "mói 4; os 3 terrenos do cemitério voltam virados; Lumra fica 8/8 com alcance e vigilância"
+  },
+  {
+   "carta": "Thornwood Falls",
+   "situacao": "você joga o terreno com 20 de vida",
+   "espera": "entra virado; você fica com 21; depois vira para G ou U"
+  },
+  {
+   "carta": "Cragcrown Pathway",
+   "situacao": "você joga a face Timbercrown Pathway",
+   "espera": "entra desvirado e só produz G"
+  },
+  {
+   "carta": "Barkchannel Pathway",
+   "situacao": "você joga a face da frente",
+   "espera": "entra desvirado e só produz G (a face Tidechannel produziria U)"
+  },
+  {
+   "carta": "Sodden Verdure",
+   "situacao": "você joga controlando 1 terreno básico; depois outra com 2 básicos",
+   "espera": "a primeira entra virada; a segunda entra desvirada; ambas viram para G ou U"
+  },
+  {
+   "carta": "Augur of Autumn",
+   "situacao": "no campo com suas criaturas de poder 2, 3 e 5; o topo do grimório é uma criatura",
+   "espera": "você pode olhar o topo e conjurar a criatura de lá (com só 2 poderes diferentes, só jogaria terreno do topo)"
   }
  ]
 }

@@ -258,10 +258,10 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
     const ev = ctx.ev, o = ev && ev.ev === 'dano' && ev.o !== undefined ? e.objs[ev.o] : null;
     return o && o.zona === 'campo' ? [o] : [];
   }
-  if (v === 'doEvento') {                                            // o objeto do evento do gatilho (no dano, a fonte)
-    const ev = ctx.ev, o = ev ? e.objs[ev.ev === 'dano' ? ev.fonte : ev.id] : null;
+  if (v === 'doEvento') {   // o objeto do evento (no dano, a fonte); anular: "that spell", na pilha (Lavinia; no alvoDe a que mirou)
+    const an = f.op === 'anular', ev = ctx.ev, o = ev ? e.objs[ev.ev === 'dano' ? ev.fonte : an && ev.ev === 'alvoDe' ? ev.por : ev.id] : null;
     if (!o || (ev.ts !== undefined && o.ts !== ev.ts)) return [];   // mudou de zona depois do evento: outro objeto (400.7)
-    return o.zona === (f.de || 'campo') ? [o] : [];
+    return o.zona === (f.de || (an ? 'pilha' : 'campo')) ? [o] : [];
   }
   throw new Error('em sem suporte: ' + JSON.stringify(v));
 }

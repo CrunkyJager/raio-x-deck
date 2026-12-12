@@ -295,11 +295,19 @@ prova('Saheeli Rai', '−2: ficha cópia de criatura sua, também artefato, com 
   const f = fichas(e); igual(f.length, 1); igual(f[0].n, 'Grizzly Bears'); ok(M.dadoDe(e, f[0]).tipos.includes('Artifact'), 'artefato'); ok(M.temKw(e, f[0], 'pressa'), 'ímpeto');
 });
 const opPode = (e: any, n: string) => { e.turno.ativo = 1; M.avancar(e); for (let g = 0; e.perg && e.perg.j !== 1 && g < 10; g++) respE(e, (o: any) => o.a === 'passar'); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); };
-reprovada('Lavinia, Azorius Renegade', 'oponente não conjura não-criatura com VM maior que seus terrenos (Mind Stone com 1 terreno + Sol Ring)', 'o banco não tem a restrição (anotado em falta)', () => {
+prova('Lavinia, Azorius Renegade', 'oponente não conjura não-criatura com VM maior que seus terrenos (Mind Stone com 1 terreno + Sol Ring)', () => {
   const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade'], [1, 'Island'], [1, 'Sol Ring']], mao: [[1, 'Mind Stone']] }); ok(!opPode(e, 'Mind Stone'), 'barrado');
 });
-reprovada('Lavinia, Azorius Renegade', 'oponente conjura mágica sem gastar mana: anulada (Ornithopter)', 'o gatilho dispara (log: "gatilho de Lavinia") mas o Ornithopter entra assim mesmo; Boromir, Warden of the Tower tem o mesmo gatilho (pedido ao WRAITHSEER)', () => {
+prova('Lavinia, Azorius Renegade', 'oponente conjura mágica sem gastar mana: anulada (Ornithopter)', () => {
   const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade']] }); oponenteConjura(e, 'Ornithopter', 0); resolveTudo(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Ornithopter'), 'anulada'); ok(!noCampo(e, 1).includes('Ornithopter'), 'não entrou');
+});
+prova('Lavinia, Azorius Renegade', 'controle: mágica do oponente paga com mana não é anulada (Mind Stone com 2 Islands)', () => {
+  const e = cena({ campo: [[0, 'Lavinia, Azorius Renegade']] }); oponenteConjura(e, 'Mind Stone', 2); resolveTudo(e);
+  ok(noCampo(e, 1).includes('Mind Stone'), 'Mind Stone entrou');
+});
+prova('Boromir, Warden of the Tower', 'oponente conjura mágica sem gastar mana: anulada (Ornithopter)', () => {
+  const e = cena({ campo: [[0, 'Boromir, Warden of the Tower']] }); oponenteConjura(e, 'Ornithopter', 0); resolveTudo(e);
   ok(naZona(e, 1, 'cemiterio').includes('Ornithopter'), 'anulada'); ok(!noCampo(e, 1).includes('Ornithopter'), 'não entrou');
 });
 prova('Niambi, Esteemed Speaker', 'lampejo; entra: devolve outra criatura sua à mão e ganha vida igual ao VM dela', () => {
