@@ -1042,6 +1042,10 @@ export interface RxFx {
    */
   tirar?: boolean;
   /**
+   * marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters')
+   */
+  aoEntrar?: true;
+  /**
    * marcador com f: para cada cor (W, U, B, R, G), um objeto de f daquela cor recebe o marcador; resultado = quantos objetos distintos receberam (Call the Spirit Dragons)
    */
   cadaCor?: true;
@@ -2472,7 +2476,7 @@ export interface RxContagem {
         f: RxFiltro;
       };
   /**
-   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity); valorX (de evento conjura): o X escolhido para a mágica conjurada (Zaxara); tipos (de lembradas, junta diferentes): quantos tipos de carta há entre as lembradas (Kefka, Court Mage)
+   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity); valorX (de evento conjura): o X escolhido para a mágica conjurada (Zaxara); vezesDoComando (de evento): quantas vezes o objeto do evento já foi conjurado da zona de comando, contando esta (903.8, Opal Palace); tipos (de lembradas, junta diferentes): quantos tipos de carta há entre as lembradas (Kefka, Court Mage)
    */
   o?:
     | 'quantos'
@@ -2522,7 +2526,8 @@ export interface RxContagem {
     | 'vmMagias'
     | 'reserva'
     | 'morreram'
-    | 'valorX';
+    | 'valorX'
+    | 'vezesDoComando';
   /**
    * só os que batem — turno/entraram (Éowyn, Shieldmaiden: outro Humano seu); turno/sacrificadas ("if you sacrificed a Food this turn": {sub:['Food']}); lembradas: só as lembradas que batem ("if you discarded a nonland card": Ledger Shredder)
    */
