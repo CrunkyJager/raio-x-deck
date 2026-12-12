@@ -13229,6 +13229,21 @@ caso('603.2', "lote 119 — Ainok Strike Leader: 'whenever you attack with this 
   ok(M.bate(g, ur, { tipo: ['Land'], ouEste: true }, { este: ur.id }) && !M.bate(g, ur, { tipo: ['Land'], ouEste: true }, { este: -1 }), 'ouEste: a própria carta passa mesmo sem bater o resto');
 });
 
+caso('903.8', "lote 120 — Opal Palace: a mana gasta no comandante faz ele entrar com +1/+1 a mais, um por vez que já foi conjurado da zona de comando (contando esta); noutra mágica, nada", () => {
+  const P = M.carta('Opal Palace');
+  const e = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Opal Palace'], ...enche(7, 'Mountain').map(n => [0, n])], mao: [[0, 'Gray Ogre']] });
+  const op = objN(e, 0, 'Opal Palace'), J = e.jogs[0];
+  const opala = () => M.executar(e, P.atv[1].fx[0], { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] }, este: op.id }, () => ({ a: 'cor', v: 'R' }));
+  const volta = () => { for (const id of e.campo) e.objs[id].virada = false; e.turno.passo = 'principal1'; e.turno.prio = null; (e as Estado).perg = null; M.avancar(e); };   // a mágica resolve e o jogo segue: volta à principal
+  M.avancar(e); opala(); conj(e, 'Krenko, Mob Boss');
+  const kr = objN(e, 0, 'Krenko, Mob Boss');
+  igual([kr.zona, kr.marc['+1/+1'] || 0, J.imposto[kr.id]], ['campo', 1, 1], '1ª vez da zona de comando: 1 marcador');
+  M.mover(e, kr.id, 'comando'); volta(); opala(); conj(e, 'Krenko, Mob Boss');
+  igual([objN(e, 0, 'Krenko, Mob Boss').marc['+1/+1'] || 0, J.imposto[kr.id]], [2, 2], '2ª vez: 2 marcadores');
+  volta(); opala(); conj(e, 'Gray Ogre');
+  igual(objN(e, 0, 'Gray Ogre').marc['+1/+1'] || 0, 0, 'mana gasta noutra criatura: nada');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
