@@ -923,6 +923,56 @@
    "carta": "Augur of Autumn",
    "situacao": "no campo com suas criaturas de poder 2, 3 e 5; o topo do grimório é uma criatura",
    "espera": "você pode olhar o topo e conjurar a criatura de lá (com só 2 poderes diferentes, só jogaria terreno do topo)"
+  },
+  {
+   "carta": "Hengegate Pathway",
+   "situacao": "você joga a carta escolhendo a face Mistgate Pathway",
+   "espera": "entra desvirada como Mistgate Pathway e vira para gerar U (não gera W)"
+  },
+  {
+   "carta": "Concealed Courtyard",
+   "situacao": "entra quando você controla 3 outros terrenos",
+   "espera": "entra virada; com 2 outros terrenos entraria desvirada; vira para gerar W ou B"
+  },
+  {
+   "carta": "Waterlogged Grove",
+   "situacao": "no campo desvirada; você paga {1}, vira e sacrifica",
+   "espera": "você compra 1 carta; virar para mana custaria 1 de vida e daria G ou U"
+  },
+  {
+   "carta": "Branchloft Pathway",
+   "situacao": "você joga a carta pela face Branchloft Pathway",
+   "espera": "entra desvirada e vira para gerar G (não gera W)"
+  },
+  {
+   "carta": "Darkbore Pathway",
+   "situacao": "você joga a carta pela face Slitherbore Pathway",
+   "espera": "entra desvirada como Slitherbore Pathway e vira para gerar G"
+  },
+  {
+   "carta": "Mount Doom",
+   "situacao": "partida com 3 oponentes; você paga {1}{B}{R} e vira",
+   "espera": "cada oponente leva 1 de dano; virar para mana custaria 1 de vida e daria B ou R"
+  },
+  {
+   "carta": "Zopandrel, Hunger Dominus",
+   "situacao": "no início do combate do turno de um oponente, você controla Zopandrel 4/6 e uma criatura 2/2",
+   "espera": "até o fim do turno Zopandrel fica 8/12 e a outra 4/4"
+  },
+  {
+   "carta": "Notion Thief",
+   "situacao": "no campo; um oponente conjura uma mágica que o faz comprar 2 cartas",
+   "espera": "o oponente não compra nenhuma; você compra 2 (a compra do passo de compra dele não é afetada)"
+  },
+  {
+   "carta": "Junji, the Midnight Sky",
+   "situacao": "Junji morre; você escolhe o 2º modo mirando um Grizzly Bears no cemitério de um oponente",
+   "espera": "Grizzly Bears entra no campo sob seu controle e você perde 2 de vida (um Dragão não poderia ser alvo)"
+  },
+  {
+   "carta": "Bane of Progress",
+   "situacao": "entra com 2 artefatos e 1 encantamento no campo (de qualquer jogador)",
+   "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (fica 5/5)"
   }
  ]
 }
