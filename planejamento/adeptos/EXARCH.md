@@ -257,5 +257,20 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Dicas do lote 36: com nada para fazer na principal o M.avancar pula até 'atacar' (provar mana pelo podeConjurar, não por
   mana()). Terreno extra: M.terrenosPorTurno(e, j). respE de terreno anda até o fim do passo (o agente passa).
 - 11/12 ~20h50: 200 partidas Stangg com Prowler + lote 36 juntados: erros 0 (Stangg 16.5% | Krenko 36% | Lathril 19% | Edgar 28.5%; turno médio 9.5).
+- 11/12 ~21h40: juntados motor-faltas-117 (lotes 114 a 117 do SPIRITSEER), maldicoes-prova-3 @ 5333fc6d (WRAITHSEER: Grave-Reaver e
+  Hideout aprovadas) e motor-faltas-118. Conflitos: fx/conjurar.ts (sortear do 116 + quem 'cadaAtual' das maldições: ficaram os dois);
+  esquema/entrada/zonas/carta.ts só redação (lado do WRAITHSEER). Rites of Flourishing virou prova (banco30-lote36).
+- 11/12 ~22h: lote 37 (banco30-lote37, 30 verdes, 1 reprovada): Gwaihir, Lotho, Merry, Pippin, Assemble the Entmoot, Call of the Ring,
+  Of Herbs and Stewed Rabbit, Agent of the Iron Throne, Night of the Sweets' Revenge, Omnath Locus of Creation, Ashaya, Kodama of the
+  East Tree, Loot, Mina and Denn, Moraug, Tannuk, Adeline, Audacious Thief, Captain Lannery Storm, Goldspan Dragon, Voice of Victory,
+  Iroas, Myrel, Skyhunter Strike Force + lotes do SPIRITSEER: Dwarven Scorcher, HULK SMASH!, Display of Power, Vault 21, Chef's Kiss,
+  Óin the Brave. REPROVADA: Ainok Strike Leader (filtro ouEste não é lido; SPIRITSEER pegou como lote 119).
+  npm test: 3076 ok / 5 pulados (fotos da análise sem mudança); check 0 erros.
+- Dicas do lote 37: saga/ação de turno da principal: andaAte(e,'principal1') para ANTES da ação; segue(e) + resolveTudo(e) faz o
+  marcador e o capítulo. "Pague X de vida" de gatilho (Call of the Ring) vem como 'aMenosQuePagar' (pagar/naoPagar), não 'talvez'.
+  Custo de devolver terreno: o motor paga a mana antes, então a cena precisa de um terreno a mais (Mina and Denn). Oponente não
+  conjura: M.naoConjura(e, 1, obj). As 3 primeiras de --faltam (Birgi, Sink into Stupor, Brightclimb Pathway) são de duas faces: o
+  or.cjs não acha pelo nome.
+- 11/12 ~22h45: 200 partidas Stangg com 114–118, maldicoes-prova-3 e lote 37: erros 0 (16.5/36/19/28.5%; turno 9.5); lacunas 0 nos decks.
 ## Próximo
-1. Lote 37 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).
+1. Lote 38 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).
