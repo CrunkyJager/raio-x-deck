@@ -1,6 +1,7 @@
 // src/motor/pilha/copia.ts — cifrar (CR 702.99) e cópia de mágica (CR 707.10), tirados do pilha.ts (teto de tamanho, 10/12).
 import { M, type Alvo, type Estado, type AlvoEscolhido as Esc, type Obj, type Responder } from '../nucleo';
 import { escolherAlvos, fxEfetivo } from './escolher';
+import { SUBST } from '../efeitos';
 // CR 702.99 cifrar: ao resolver, quem controla pode exilar a carta "codificada" numa criatura sua; essa criatura passa a
 // ter "sempre que causar dano de combate a um jogador, quem a controla pode conjurar uma cópia da carta codificada sem
 // pagar o custo de mana" (702.99a). A ligação vale enquanto a carta ficar no exílio e a criatura no campo (702.99c):
@@ -39,7 +40,12 @@ M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responde
   const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, ask, undefined, o.pil.opc);
   return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
 };
+// "this spell can't be copied" (Display of Power): subst {ev:'copiada', quem:{este, zona:'pilha'}, muda:{impedir}}, como a 'anulada'.
+SUBST.copiada = s => SUBST.anulada(s) && !!s.quem!.este;
 M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]; novos: boolean }) => {
+  if (!o.hab && (M.dadoDe(e, o).subst || []).some((sb: any) => sb.ev === 'copiada' && sb.quem && sb.quem.este && M.substOk(sb))) {
+    M.log(e, o.n, 'não pode ser copiada'); return null;                // "this spell can't be copied" (Display of Power)
+  }
   const id = e.prox++;
   e.objs[id] = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, virada: false, dano: 0, marc: {} as any,
     doente: false, cmd: false, face: o.face ?? null, copia: true,

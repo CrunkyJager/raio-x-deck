@@ -92,10 +92,10 @@ const PROC = {
     o.face = P.face ?? null;                                                          // 709.3, 712.8b, 716.3: a face vem antes
     const d = M.dadoDe(e, o);
     const custoB = M.custoComImposto(e, o, custoBase(e, j, o, P));
-    const modos = modalTopo(d) ? escolherModos(e, j, d, d.fx[0], ask, o.id, c => !!plano(e, j, M.somaCusto(custoB, c), 0, null, o)) : null;          // CR 601.2b
+    const modos = !modalTopo(d) ? null : (P.equipe = M.equipeAntes(e, j, d, o, ask)) ? M.todosModos(d) : escolherModos(e, j, d, d.fx[0], ask, o.id, c => !!plano(e, j, M.somaCusto(custoB, c), 0, null, o));   // CR 601.2b; teamwork: pilha/equipe.ts
     const fx = fxEfetivo(d, d.fx || [], modos);
     const custo0 = modos ? M.somaCusto(custoB, custoModos(d.fx[0], modos)) : custoB, usados = alvosUsados(fx), alt = altUsado(e, j, o, P);   // 601.2f: custo dos modos
-    const viaveis = parado(() => opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && (op.chute || !modos || modos.length <= (d.fx[0].escolhe.max ?? 1)) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin)));
+    const viaveis = parado(() => opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && (op.chute || !modos || P.equipe || modos.length <= (d.fx[0].escolhe.max ?? 1)) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin)));
     let opc: any = viaveis.length > 1 ? ask(j, 'opcao', viaveis.map((v: any) => ({ a: 'opcao', v })), { id: o.id }).v : viaveis[0] || {};   // 601.2b
     if (opc.presente) opc = { ...opc, jog: ask(j, 'presente', M.vivos(e).filter(x => x !== j).map(x => ({ a: 'jogador', jog: x })), { id: o.id }).jog };   // 702.174a: um oponente
     if (alt && opc.alt === undefined && !opc.altSac && !opc.sobrecarga) opc = { ...opc, altPago: true };            // pagou o custo alternativo ("if the {1}{B} cost was paid", Baleful Mastery)
@@ -122,7 +122,7 @@ const PROC = {
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
-    cad = M.cadBarganha(cad, opc);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts)
+    cad = M.cadEquipe(M.cadBarganha(cad, opc), P, d);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts); teamwork: pilha/equipe.ts
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
       if (!vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
       cad = { ...cad, vida: x };
