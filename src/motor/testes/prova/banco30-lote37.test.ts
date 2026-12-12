@@ -234,3 +234,9 @@ prova("Chef's Kiss", 'ganha controle de mágica com um alvo, copia e sorteia os 
   ok(noCampo(e, 0).includes('Grizzly Bears'), 'Bears vivo: o alvo foi sorteado fora dos meus'); igual(vida(e, 0), v0, 'eu não levei dano');
   ok(vida(e, 1) < v1 || naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'o oponente ou o Gigante dele levou');
 });
+prova('Óin the Brave', 'história (storied): com 3+ artefatos/lendárias/Sagas suas, ganha a história duradoura: +1/+0 e pressa, para o resto do jogo', () => {
+  const e = cena({ campo: [[0, 'Óin the Brave'], [0, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Arcane Signet']], mao: [[0, 'Mind Stone']] }); const o = objN(e, 0, 'Óin the Brave');
+  igual(pt(e, o), [1, 3], 'Óin + Sol Ring = 2: ainda não (as do oponente não contam)'); ok(!M.temKw(e, o, 'pressa'));
+  M.avancar(e); conj(e, 'Mind Stone'); resolveTudo(e); igual(pt(e, o), [2, 3], 'com a Mind Stone: +1/+0'); ok(M.temKw(e, o, 'pressa'), 'pressa');
+  M.mover(e, objN(e, 0, 'Mind Stone').id, 'cemiterio'); M.abe(e); igual(pt(e, o), [2, 3], 'a história fica');
+});
