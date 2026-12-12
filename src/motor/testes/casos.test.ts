@@ -13203,6 +13203,20 @@ caso('305.2', "lote 117 — Rites of Flourishing: 'each player may play an addit
   igual([M.terrenosPorTurno(f, 0), M.terrenosPorTurno(f, 1)], [3, 1], "afeta 'voce' segue só de quem controla");
 });
 
+caso('702.131', "lote 118 — Óin the Brave: storied (kw historiada) — 3+ artefatos/lendárias/Sagas dão a história duradoura para o resto do jogo; com ela, +1/+0 e pressa", () => {
+  const e = cena({ campo: [[0, 'Óin the Brave'], [0, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Arcane Signet']] });
+  const oin = objN(e, 0, 'Óin the Brave');
+  M.abe(e);
+  ok(!e.jogs[0].historia && M.poder(e, oin) === 1, 'Óin (lendária) + Sol Ring = 2: ainda não; os artefatos do oponente não contam');
+  const g = cena({ campo: [[1, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Arcane Signet']] }); M.abe(g);
+  ok(!g.jogs[1].historia, 'sem permanente com storied: nada');
+  const ms = e.por(0, 'Mind Stone', { zona: 'campo' }); M.abe(e);
+  ok(e.jogs[0].historia && M.poder(e, oin) === 2 && M.temKw(e, oin, 'pressa'), '3: ganha a história; Óin 2/3 com pressa');
+  M.mover(e, ms.id, 'cemiterio'); M.abe(e);
+  ok(M.condicao(e, { palavra: 'enduringStory' }, { voce: 0 }) && M.poder(e, oin) === 2, 'a história fica mesmo perdendo o artefato');
+  ok(!M.condicao(e, { palavra: 'enduringStory' }, { voce: 1 }), 'o oponente não tem');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
