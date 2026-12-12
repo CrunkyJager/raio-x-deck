@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.304.0 — 11/12/2026 · Dwarven Scorcher, HULK SMASH, Display of Power e provas 34–35
+- SPIRITSEER (lotes 114–115): "a menos que pague dano" (Dwarven Scorcher), equipe/teamwork (HULK SMASH), mágica que não pode ser copiada (Display of Power), Vault 21: House Gambit III.
+- EXARCH (T69 lotes 34–35): 43 cartas do banco de 30 viram prova.
+- Banco de 30 (run 48895298890 × v0.303): 29 comuns +0,00, total +2,00, erros 0.
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 2991 · lacunas 385.
+
 ## v0.303.0 — 11/12/2026 · Decks do Felipe (T75–T76), Galvanic Discharge e Pithing Needle
 - BONESINGER (T75–T76): carta com falta no banco ainda vale para remoção/compra/proteção (Galvanic Discharge 0,15 → 1,45), mas não para ramp (Teysa e Wilhelt não perdem mais cartas boas); comandante que busca a carta a faz peça (Sisay); voltron só com comandante criatura; Unluckiest vira plano de encantamentos e as maldições são peça.
 - SPIRITSEER (lote 113): Galvanic Discharge (escolher quanta energia pagar) e Pithing Needle (nomear carta).

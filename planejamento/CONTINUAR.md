@@ -7,6 +7,10 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 11/12 ~21h30 — main = v0.304.0
+- **v0.304** lotes 114–115, provas 34–35.
+- Próximo: junta-312 (lotes 116–117 Chef's Kiss/Rites of Flourishing, provas 36, Unluckiest fechada pelo WRAITHSEER).
+
 ## 11/12 ~21h — main = v0.303.0
 - **v0.303** T75–T76 decks do Felipe (com o conserto da Teysa/Wilhelt), lote 113, provas.
 - Próximo: junta-311 (lote 114, provas 34–35; bateria = base) + lote 115 + maldicoes-prova-3 (WRAITHSEER resolvendo conflito).
