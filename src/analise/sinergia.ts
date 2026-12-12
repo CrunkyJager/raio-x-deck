@@ -4,7 +4,7 @@ import { THEMES, themesOf, rolesOf, fmtD, isLand, isTutor, listPt } from './cart
 import { CONCEITOS, concOn } from './conceito';
 import { OVERRUN, semLembrete, comboPar, animaCmd } from './efeitos';
 import { sinergia as sinergiaDb } from '../dados/porta';
-import { perfilBanco } from './banco';
+import { perfilBanco, cmdBusca } from './banco';
 import { est } from './estado';
 
 const SIN = sinergiaDb();
@@ -76,6 +76,9 @@ export function efPlanoTema(A: Analise, c: Carta) {
   if (rl.has('wincon')) x += 0.4; else if (rl.has('threat')) x += /Planeswalker/.test(c.t.split(' // ')[0]) ? 0.15 : 0.4;
   // T68: o comandante a transforma em criatura (Bello: artefato/encantamento 4+ vira 4/4 com pressa): é ameaça do plano
   else if (animaCmd(A, c)) x += 0.4;
+  // T77: o comandante a busca no grimório (Sisay: permanente lendária): é peça do plano, como a ameaça; sem isso entravam
+  // cartas do tema genérico (Garruk's Uprising, Temur Ascendancy) que o Sisay não acha
+  if (!est.semBanco && A.cmds.some(k => cmdBusca(k.name, c.name))) x += 0.5;
   if (['amplify', 'extra', 'copy'].some(k => rl.has(k))) x += 0.2;
   if (OVERRUN.test(o)) x += 0.4;
   // T60: num deck de tribo, a que cresce com a tribo inteira (Coat of Arms, Shared Animosity) fecha o jogo como um Overrun

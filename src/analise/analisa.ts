@@ -3,7 +3,7 @@
 import type { Carta, Analise, Dic, Ref, Problema } from './tipos';
 import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ, tribosDe, ehDaTribo } from './cartas';
 import { planoDe, TERR_EDH, terrenosFormula, valorPlano } from './efeitos';
-import { perfilBanco, cmdAnima } from './banco';
+import { perfilBanco, cmdAnima, montagemPermite, montagemSemMaximo } from './banco';
 import { comandanteBanco, filtros } from './planos-banco';
 import { est } from './estado';
 import { planoPorK } from './planos';
@@ -46,7 +46,10 @@ const limitarTerrenos = (n: number) => Math.max(30, Math.min(42, Math.round(n)))
 /** regras do Commander: repetidas, fora da cor, banidas; e quem da lista pode ser comandante */
 function lerRegras(analise: Analise, nomesColados: string[], copias: Dic<number>) {
   analise.dupes = Object.entries(copias).filter(([n, q]) => q > 1 && !/Basic Land/.test(C(n)!.t) && !ANY_NUMBER.test(C(n)!.o)).map(([n, q]) => [n, q]);
-  analise.offColor = analise.uniq.filter(c => c.ci.split('').some(x => x && !analise.ident.has(x)));
+  // T78: Rulebreaker (banco `montagem`) deixa entrar carta fora da identidade (The Unluckiest Planeswalker: Auras e básicos)
+  const nomesCmd = analise.cmds.map(c => c.name), extra = new Set<string>();
+  const permite = (c: Carta) => !est.semBanco && montagemPermite(nomesCmd, c.name, /Basic Land/.test(c.t), isLand(c), c.ci, analise.ident, extra);
+  analise.offColor = analise.uniq.filter(c => c.ci.split('').some(x => x && !analise.ident.has(x)) && !permite(c));
   analise.banned = analise.uniq.concat(analise.cmds).filter(c => c.ban);
   analise.legendCandidates = ([...new Set(nomesColados)].map(C) as Carta[]).filter(canBeCommander).map(c => c.name);
 }
@@ -184,7 +187,8 @@ function medirPreco(analise: Analise) {
 /** problemas e prioridades (analise.issues), do mais grave ao mais leve */
 function listarProblemas(analise: Analise) {
   const lista = analise.issues;
-  if (analise.total !== 100) lista.push({ sev: 3, area: 'Regras', t: `O deck tem ${analise.total} cartas contando o comandante; Commander pede exatamente 100.` });
+  const semMaximo = !est.semBanco && montagemSemMaximo(analise.cmds.map((c: Carta) => c.name));
+  if (semMaximo ? analise.total < 100 : analise.total !== 100) lista.push({ sev: 3, area: 'Regras', t: `O deck tem ${analise.total} cartas contando o comandante; ${semMaximo ? 'Commander pede pelo menos 100 (este comandante tira o máximo).' : 'Commander pede exatamente 100.'}` });
   if (analise.dupes.length) lista.push({ sev: 3, area: 'Regras', t: `Cartas repetidas (só pode 1 de cada, fora terrenos básicos): ${analise.dupes.map(([n, q]: [string, number]) => `${n} ×${q}`).join(', ')}.` });
   if (analise.offColor.length) lista.push({ sev: 3, area: 'Regras', t: `Fora da identidade de cor do comandante: ${analise.offColor.map((c: Carta) => c.name).join(', ')}.` });
   if (analise.banned.length) lista.push({ sev: 3, area: 'Regras', t: `Banida no Commander: ${analise.banned.map((c: Carta) => c.name).join(', ')}.` });
