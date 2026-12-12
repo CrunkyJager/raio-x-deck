@@ -13217,6 +13217,18 @@ caso('702.131', "lote 118 — Óin the Brave: storied (kw historiada) — 3+ art
   ok(!M.condicao(e, { palavra: 'enduringStory' }, { voce: 1 }), 'o oponente não tem');
 });
 
+caso('603.2', "lote 119 — Ainok Strike Leader: 'whenever you attack with this creature and/or your commander' (quem com ouEste) — atacar só com o Ainok dispara; só com o comandante também; com outra criatura não", () => {
+  const roda = (quem: string, cmd: boolean) => {
+    const e = cena({ campo: [[0, 'Ainok Strike Leader'], [0, 'Grizzly Bears']] }); e.pend = [];
+    const u = objN(e, 0, quem); if (cmd) u.cmd = true;
+    e.turno.ativo = 0; e.turno.combate = { atk: [{ id: u.id, ts: u.ts, alvo: { jog: 1 }, bloq: [] }] } as any;
+    M.evento(e, { ev: 'atacantesDeclarados', j: 0, n: 1 }); return e.pend.length;
+  };
+  igual([roda('Ainok Strike Leader', false), roda('Grizzly Bears', true), roda('Grizzly Bears', false)], [1, 1, 0], 'Ainok sozinho; comandante; outra criatura');
+  const g = cena({ campo: [[0, 'Grizzly Bears']] }), ur = objN(g, 0, 'Grizzly Bears');
+  ok(M.bate(g, ur, { tipo: ['Land'], ouEste: true }, { este: ur.id }) && !M.bate(g, ur, { tipo: ['Land'], ouEste: true }, { este: -1 }), 'ouEste: a própria carta passa mesmo sem bater o resto');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
