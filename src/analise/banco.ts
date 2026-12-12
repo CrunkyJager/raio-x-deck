@@ -595,3 +595,23 @@ export function terrenoNoCampo(nome: string): { n: number; por: string } | null 
   anda(c);
   return { n, por };
 }
+/** T78: Rulebreaker — o comandante muda a regra de montagem (banco `montagem`) e deixa a carta entrar fora da identidade de cor:
+ *  The Unluckiest Planeswalker (Auras de qualquer cor e qualquer básico), Grizzlegom (qualquer terreno), Tolabow (instantânea e
+ *  feitiço com uma cor a mais, a mesma no deck todo). `extra` = as cores a mais já usadas por cartas do corExtra (Tolabow). */
+export function montagemPermite(cmds: string[], carta: string, ehBasico: boolean, ehTerreno: boolean, ciCarta: string, ident: Set<string>, extra?: Set<string>): boolean {
+  const B = bancoProprio(), c = B[carta] || B[carta.split(' // ')[0]];
+  for (const n of cmds) {
+    const k = B[n] || B[n.split(' // ')[0]], m = (k as any)?.montagem; if (!m) continue;
+    if (m.terrenosLivres && ehTerreno) return true;
+    if (m.basicosLivres && ehBasico) return true;
+    if (m.identidadeLivre && c && bate(c, m.identidadeLivre)) return true;
+    if (m.corExtra && c && bate(c, m.corExtra.f)) {
+      const fora = ciCarta.split('').filter(x => x && !ident.has(x));
+      const usadas = new Set([...(extra || []), ...fora]);
+      if (usadas.size <= m.corExtra.qtd) { fora.forEach(x => extra?.add(x)); return true; }
+    }
+  }
+  return false;
+}
+/** T78: Rulebreaker sem número máximo de cartas (Whtz, the Bibliophile) */
+export const montagemSemMaximo = (cmds: string[]) => { const B = bancoProprio(); return cmds.some(n => !!((B[n] || B[n.split(' // ')[0]]) as any)?.montagem?.semMaximo); };

@@ -149,6 +149,17 @@
    ],
    "description": "fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio"
   },
+  "montagem": {
+   "type": "object", "additionalProperties": false,
+   "description": "Rulebreaker: regra de montagem do deck que este comandante muda (a análise lê; o motor não usa)",
+   "properties": {
+    "identidadeLivre": { "$ref": "#/$defs/filtro", "description": "cartas que batem no filtro podem ter qualquer identidade de cor (Unluckiest: Aura; Seluma: Angel)" },
+    "corExtra": { "type": "object", "additionalProperties": false, "required": ["f", "qtd"], "properties": { "f": { "$ref": "#/$defs/filtro" }, "qtd": { "type": "integer", "minimum": 1 } }, "description": "cartas que batem em f podem ter até qtd cores fora da identidade, as mesmas no deck todo (Tolabow: instantânea e feitiço, 1 cor à escolha)" },
+    "basicosLivres": { "type": "boolean", "description": "terreno básico de qualquer tipo" },
+    "terrenosLivres": { "type": "boolean", "description": "qualquer terreno, de qualquer identidade (Grizzlegom)" },
+    "semMaximo": { "type": "boolean", "description": "o deck não tem número máximo de cartas (Whtz)" }
+   }
+  },
   "falta": {
    "type": "array",
    "items": {

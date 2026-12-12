@@ -63,6 +63,34 @@ export interface Carta {
    */
   forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar';
   /**
+   * Rulebreaker: regra de montagem do deck que este comandante muda (a análise lê; o motor não usa)
+   */
+  montagem?: {
+    /**
+     * cartas que batem no filtro podem ter qualquer identidade de cor (Unluckiest: Aura; Seluma: Angel)
+     */
+    identidadeLivre?: RxFiltro;
+    /**
+     * cartas que batem em f podem ter até qtd cores fora da identidade, as mesmas no deck todo (Tolabow: instantânea e feitiço, 1 cor à escolha)
+     */
+    corExtra?: {
+      f: RxFiltro;
+      qtd: number;
+    };
+    /**
+     * terreno básico de qualquer tipo
+     */
+    basicosLivres?: boolean;
+    /**
+     * qualquer terreno, de qualquer identidade (Grizzlegom)
+     */
+    terrenosLivres?: boolean;
+    /**
+     * o deck não tem número máximo de cartas (Whtz)
+     */
+    semMaximo?: boolean;
+  };
+  /**
    * frases do Oracle (texto original, em inglês) que o motor ainda não sabe fazer; o motor joga o resto e a tela avisa
    */
   falta?: string[];
@@ -254,9 +282,9 @@ export interface RxFiltro {
   zona?: RxZona | [RxZona, RxZona, ...RxZona[]];
   virada?: boolean;
   /**
-   * 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
+   * 'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
    */
-  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando');
+  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando' | 'encantado');
   /**
    * a criatura que este equipamento/aura está anexado
    */
@@ -571,9 +599,9 @@ export interface RxAlvo {
     fonte?: RxFiltro;
   };
   /**
-   * "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All)
+   * "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
    */
-  exceto?: 'equipada';
+  exceto?: 'equipada' | 'encantado';
   /**
    * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só)
    */
@@ -856,6 +884,9 @@ export interface RxFx {
    */
   talvez?: boolean;
   decide?: 'voce';
+  /**
+   * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
+   */
   quem?: RxJogador;
   em?: RxObjeto;
   qtd?: RxQtd;
@@ -1860,9 +1891,9 @@ export interface RxGat {
    */
   excesso?: boolean;
   /**
-   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador
+   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)
    */
-  aJogador?: boolean;
+  aJogador?: boolean | 'encantado';
   /**
    * vira: só quando foi você que virou ("whenever you tap an untapped creature an opponent controls", Hylda of the Icy Crown); o motor sabe quem virou pelo op virar
    */
