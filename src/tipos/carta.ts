@@ -63,6 +63,34 @@ export interface Carta {
    */
   forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar';
   /**
+   * Rulebreaker: regra de montagem do deck que este comandante muda (a análise lê; o motor não usa)
+   */
+  montagem?: {
+    /**
+     * cartas que batem no filtro podem ter qualquer identidade de cor (Unluckiest: Aura; Seluma: Angel)
+     */
+    identidadeLivre?: RxFiltro;
+    /**
+     * cartas que batem em f podem ter até qtd cores fora da identidade, as mesmas no deck todo (Tolabow: instantânea e feitiço, 1 cor à escolha)
+     */
+    corExtra?: {
+      f: RxFiltro;
+      qtd: number;
+    };
+    /**
+     * terreno básico de qualquer tipo
+     */
+    basicosLivres?: boolean;
+    /**
+     * qualquer terreno, de qualquer identidade (Grizzlegom)
+     */
+    terrenosLivres?: boolean;
+    /**
+     * o deck não tem número máximo de cartas (Whtz)
+     */
+    semMaximo?: boolean;
+  };
+  /**
    * frases do Oracle (texto original, em inglês) que o motor ainda não sabe fazer; o motor joga o resto e a tela avisa
    */
   falta?: string[];

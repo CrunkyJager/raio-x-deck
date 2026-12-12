@@ -1,6 +1,6 @@
 // T44: o perfil de função lido do banco próprio, conferido em cartas de função conhecida.
 import { describe, it, expect } from 'vitest';
-import { perfilBanco, nomesMarcas } from './banco';
+import { perfilBanco, nomesMarcas, montagemPermite } from './banco';
 
 const f = (n: string) => { const p = perfilBanco(n); if (!p) throw new Error('fora do banco: ' + n); return p; };
 const tem = (n: string, ...k: string[]) => it(`${n}: ${k.join(', ')}`, () => { for (const x of k) expect([...f(n).f]).toContain(x); });
@@ -30,6 +30,7 @@ describe('detalhes', () => {
   it('Counterspell na hora, sem pagar', () => { expect(f('Counterspell').inst).toBe(true); expect(f('Counterspell').counter.pagavel).toBe(false); });
   it('Heroic Intervention protege todas', () => expect(f('Heroic Intervention').protect.todas).toBe(true));
   it('Greaves fica na mesa', () => expect(f('Lightning Greaves').protect.fica).toBe(true));
+  it('Cemetery Prowler (exila carta de um cemitério qualquer) não é remoção', () => expect(f('Cemetery Prowler').f.has('removal')).toBe(false));
 });
 
 // T32: marcas derivadas do banco (planejamento/t32-plano.md). Positivo e negativo de cada uma.
@@ -77,4 +78,16 @@ describe('marcas na tela (T32)', () => {
     expect(nomesMarcas('Null Rod')).toEqual(['trava todos (você também)']);
     expect(nomesMarcas('Sol Ring')).toEqual([]);
   });
+});
+
+describe('Rulebreaker (T78)', () => {
+  const R = new Set(['R']), U = ['The Unluckiest Planeswalker'];
+  it('Unluckiest: Aura azul e Island entram; mágica azul que não é Aura não', () => {
+    expect(montagemPermite(U, 'Curse of Echoes', false, false, 'U', R)).toBe(true);
+    expect(montagemPermite(U, 'Curse of the Swine', false, false, 'U', R)).toBe(false);   // Curse of the Swine é feitiço, não Aura
+    expect(montagemPermite(U, 'Island', true, true, 'U', R)).toBe(true);
+    expect(montagemPermite(U, 'Counterspell', false, false, 'U', R)).toBe(false);
+    expect(montagemPermite(U, 'Watery Grave', false, true, 'UB', R)).toBe(false);
+  });
+  it('comandante sem Rulebreaker não libera nada', () => { expect(montagemPermite(['Krenko, Mob Boss'], 'Island', true, true, 'U', R)).toBe(false); });
 });

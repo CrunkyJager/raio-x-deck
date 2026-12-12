@@ -132,6 +132,18 @@ Tudo roda no navegador (HTML + JS, sem servidor). Base de ideias: Grimório Aren
 - Efeito no banco de 30: Dragonspeaker Shaman, Urza's Incubator, Starnheim Aspirant, Morophon e Tezzeret, Master of the Bridge deixam de ser "não dá mana de verdade"; os medalhões e os cristais vão para a parte do deck da cor deles. No Ur-Dragon, Dragonspeaker e Dracogenesis não saem por terreno.
 - Pendente (não é deste ramo): no Stangg uma Forest aparece saindo para remoção pontual (já vinha da base; ver o ramo corte-terreno). O Dragonspeaker ainda sai para dar lugar a compra de cartas no Ur-Dragon.
 
+## Regra de montagem do comandante e Prowler (T78, 11/12/2026, BONESINGER, ramo `t78`)
+- **Problema:** The Unluckiest Planeswalker deixa pôr Aura de qualquer cor e básico sem limite (Rulebreaker), e o Raio-X apontava 32 cartas fora de cor. Cemetery Prowler com dono "qualquer" (maldicoes-prova-3) virava remoção 1,3 e entrava nas trocas de 13 decks (saíam Lightning Greaves, Winding Constrictor, Decimate).
+- **Conserto:** campo `montagem` no esquema (`identidadeLivre`, `basicosLivres`); banco.ts `montagemPermite`/`montagemSemMaximo`; analisa.ts não conta como fora de cor o que a montagem libera e não avisa de mais de 1 cópia; trocas.ts `cabeNaCor` (Aura de fora entra nas trocas). banco.ts `mover`: quem escolhe do cemitério pelo filtro (sem alvo) olha a zona do filtro → contra-cemitério, não remoção.
+- **Prova:** Unluckiest fora de cor 32 → 0. Prowler: as 13 fotos voltam exatamente ao que eram antes do 8d75ac0c. src/analise 143/143. Banco de 30 (48902533594) × T77 (48893805455): média +1,98 → +2,05 (erro ±0,50), 29 decks, pioram 0; só Baylen mudou (+1,0 → +3,0; não conferi se é sorteio ou efeito do `cabeNaCor`).
+- **Pendente:** 7 outros Rulebreakers (Maular, Grizzlegom, Tolabow, Whtz, Valko, Everforger, Seluma) ainda sem arquivo no banco; não conferi as fontes de mana das cores de fora; Unluckiest ainda recebe equipamento (o sinergia-db junta Aura com equipamento). Quando juntar com a prova-cartas, as fotos de analise.test.ts voltam (vitest -u).
+
+## Sisay: Mox na conta de terrenos (T77, 11/12/2026, BONESINGER, ramo `t77`)
+- **Problema:** Sisay (cEDH) recebia 33 a 36 terrenos e o Mox saía como se fosse terreno sobrando.
+- **Conserto:** na conta do Karsten, um Mox vale um terreno inteiro e não sai pela regra de terreno; `efPlanoTema` +0,5 para a lendária que o comandante busca (`cmdBusca`).
+- **Prova:** Sisay terrenos 33–36 → 29–32 e só entra lendária. Banco de 30 (48893805455) × T76 (48884598525): igual (+1,98, pioram 0; o banco tem Mox Amber, Jasper e Opal e nenhum resultado mudou).
+- **Pendente (Sisay):** contramágica e Rhystic saem para entrar lendária; faixa do plano 30–48 alta para cEDH; Smothering Tithe sai.
+
 ## Unluckiest e as maldições, Frodo, ramp de carta com falta (T76, 11/12/2026, BONESINGER, ramo `t76`)
 - **Problema:** The Unluckiest Planeswalker ficava sem plano (comandante com falta no banco; Aura não contava como encantamento); Frodo virava plano de artefatos (a ficha do Anel é artefato); Urza (conta "cada artefato") fazia peça de novo; e a T75 derrubou Teysa e Wilhelt porque carta com falta guardava o ramp do banco.
 - **Conserto:** banco.ts/planos-banco.ts: o subtipo diz o tipo (Aura → encantamento); comandante com falta no banco soma o que está escrito à reserva; carta que o comandante conta é peça; `cmdConta` só por sub/super-tipo (subtipo de ficha fica de fora); contar Auras não é "ir largo" (`contaMesa` sem Aura). efeitos.ts `conferirTexto`: com falta, salva remoção (Galvanic Discharge 1,45) mas não ramp.

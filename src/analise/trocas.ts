@@ -8,7 +8,7 @@ import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
 import { contarFuncao } from './analisa';
-import { perfilBanco, terrenoNoCampo } from './banco';
+import { perfilBanco, terrenoNoCampo, montagemPermite } from './banco';
 
 // sugestões: opções para estudar (nunca adiciona sozinho)
 export function suggestions(A: Analise, roleK: string, n = 8) {
@@ -19,7 +19,7 @@ export function suggestions(A: Analise, roleK: string, n = 8) {
     if (inDeck.has(name)) continue;
     const c = C(name)!;   // o nome veio do próprio DB.cards
     if (c.ban || !c.r) continue;
-    if (!c.ci.split('').every(x => !x || A.ident.has(x))) continue;
+    if (!cabeNaCor(A, c)) continue;
     if (!role.tags.some(t => c.tags.includes(t))) continue;
     if (roleK === 'removal' && c.tags.includes('board-wipe')) continue;
     out.push(c);
@@ -35,6 +35,14 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
 const EF_PAPEL = 0.4, EF_PECA = 0.4, VP_MOTOR = 2, VP_PECA = 1;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
+/** a carta pode entrar pela cor: dentro da identidade do comandante, ou liberada pelo Rulebreaker (T78: The Unluckiest
+ *  Planeswalker, Auras de qualquer cor) e o deck já tem terreno que faz as cores de fora */
+function cabeNaCor(A: Analise, c: Carta) {
+  const fora = c.ci.split('').filter(x => x && !A.ident.has(x)); if (!fora.length) return true;
+  if (est.semBanco || !montagemPermite(A.cmds.map((k: Carta) => k.name), c.name, /Basic Land/.test(c.t), isLand(c), c.ci, A.ident)) return false;
+  const cores = A._coresTerra || (A._coresTerra = new Set(A.cards.filter(isLand).flatMap((l: Carta) => l.pm.replace(/[^WUBRG]/g, '').split(''))));
+  return fora.every(x => cores.has(x));
+}
 function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (!c || isLand(c)) return {};
   const cache: Dic<Dic<number>> = A._guardados || (A._guardados = {});
@@ -103,7 +111,7 @@ function triangula(A: Analise, ctx: Dic) {
   const pool: any[] = [];
   for (const name of Object.keys(DB.cards)) {
     if (inDeck.has(name)) continue; const c = C(name)!; if (c.ban || !c.r || isLand(c)) continue;
-    if (!c.ci.split('').every(x => !x || A.ident.has(x))) continue; if (!addOk(A, c)) continue;
+    if (!cabeNaCor(A, c)) continue; if (!addOk(A, c)) continue;
     // porta: carta de função básica só entra se faz a função direito; sem função básica, só se conversa com o tema (ou com o plano)
     const rl = rolesOf(c), temF = EF_K.some(k => rl.has(k));
     if (temF ? efMax(A, c) < PORTA_EF : !(sinTema(c, temaSin(A).T).s >= 0.6 || rl.has('wincon') || OVERRUN.test(semLembrete(c)))) continue;
@@ -222,7 +230,7 @@ function addPool(A: Analise, test: (c: Carta) => boolean, n = 30) {
   for (const name of Object.keys(DB.cards)) {
     if (inDeck.has(name)) continue;
     const c = C(name)!; if (c.ban || !c.r) continue;
-    if (!c.ci.split('').every(x => !x || A.ident.has(x))) continue;
+    if (!cabeNaCor(A, c)) continue;
     if (!test(c)) continue; out.push(c);
   }
   return out.sort((a, b) => a.r - b.r).slice(0, n);

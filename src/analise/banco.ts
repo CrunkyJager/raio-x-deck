@@ -283,9 +283,11 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
           if (de === 'mao' || de === 'grimorio') { if (e.para === 'campo') { if (LAND(ff)) poeRamp(P, x.onde === 'gat' && !x.fase && !(x as any).etb ? 'condicional' : 'terreno'); else poe(P, 'speed', x); } break; }
           if (deMim(ff) || ff.ctrl == null && ff.dono == null && de !== 'campo') { if (de === 'cemiterio' && e.para === 'mao') { poe(P, 'recursion', x); poe(P, 'draw', x); P.draw.rec = true; P.draw.n = Math.max(P.draw.n, NUM(e.qtd, 1)); } else if (de === 'cemiterio' && e.para === 'campo') poe(P, 'recursion', x); break; }
         }
-        const de = e.de || (fl && typeof fl === 'object' ? fl.zona : undefined), para = e.para;
+        // escolhe do cemitério pelo filtro, de qualquer dono (Cemetery Prowler: "exile a card from a graveyard"): olha o filtro, não o alvo
+        const fz = !e.em && e.f && typeof e.f === 'object' ? e.f as F : fl;
+        const de = e.de || (fz && typeof fz === 'object' ? fz.zona : undefined), para = e.para;
         if (de === 'cemiterio') {
-          const meu = !fl || typeof fl !== 'object' || fl.dono === 'voce' || fl.ctrl === 'voce' || (fl.dono == null && fl.ctrl == null && para !== 'grimorio');
+          const meu = !fz || typeof fz !== 'object' || fz.dono === 'voce' || fz.ctrl === 'voce' || (fz.dono == null && fz.ctrl == null && para !== 'grimorio');
           if (para === 'exilio' || (para === 'grimorio' && !meu)) { poe(P, 'gyhate', x); break; }
           if (para === 'mao' && meu) { poe(P, 'recursion', x); poe(P, 'draw', x); P.draw.rec = true; P.draw.n = Math.max(P.draw.n, NUM(e.qtd, 1)); }
           else if (para === 'campo') poe(P, 'recursion', x);
@@ -595,3 +597,23 @@ export function terrenoNoCampo(nome: string): { n: number; por: string } | null 
   anda(c);
   return { n, por };
 }
+/** T78: Rulebreaker — o comandante muda a regra de montagem (banco `montagem`) e deixa a carta entrar fora da identidade de cor:
+ *  The Unluckiest Planeswalker (Auras de qualquer cor e qualquer básico), Grizzlegom (qualquer terreno), Tolabow (instantânea e
+ *  feitiço com uma cor a mais, a mesma no deck todo). `extra` = as cores a mais já usadas por cartas do corExtra (Tolabow). */
+export function montagemPermite(cmds: string[], carta: string, ehBasico: boolean, ehTerreno: boolean, ciCarta: string, ident: Set<string>, extra?: Set<string>): boolean {
+  const B = bancoProprio(), c = B[carta] || B[carta.split(' // ')[0]];
+  for (const n of cmds) {
+    const k = B[n] || B[n.split(' // ')[0]], m = (k as any)?.montagem; if (!m) continue;
+    if (m.terrenosLivres && ehTerreno) return true;
+    if (m.basicosLivres && ehBasico) return true;
+    if (m.identidadeLivre && c && bate(c, m.identidadeLivre)) return true;
+    if (m.corExtra && c && bate(c, m.corExtra.f)) {
+      const fora = ciCarta.split('').filter(x => x && !ident.has(x));
+      const usadas = new Set([...(extra || []), ...fora]);
+      if (usadas.size <= m.corExtra.qtd) { fora.forEach(x => extra?.add(x)); return true; }
+    }
+  }
+  return false;
+}
+/** T78: Rulebreaker sem número máximo de cartas (Whtz, the Bibliophile) */
+export const montagemSemMaximo = (cmds: string[]) => { const B = bancoProprio(); return cmds.some(n => !!((B[n] || B[n.split(' // ')[0]]) as any)?.montagem?.semMaximo); };
