@@ -65,7 +65,7 @@ prova('Teval, the Balanced Scale', 'ataca: moe 3 e pode devolver um terreno do c
   igual(naZona(e, 0, 'cemiterio').length, 2, 'moeu 3, um voltou'); const w = objN(e, 0, 'Wastes'); ok(w, 'Wastes no campo'); ok(w.virada, 'virado');
   const z = fichas(e); igual(z.length, 1, 'um Zumbi'); igual(pt(e, z[0]), [2, 2]);
 });
-reprovada('Colossal Grave-Reaver', 'entra: moe 3; criatura que vai do grimório ao cemitério: uma delas vai ao campo', 'Hill Giant no topo: entra, moe 3 (o Giant vai ao cemitério) e o Giant fica lá. Banco: vaiCemiterio de grimorio com grupo:true + mover em doEvento qtd 1; o Hedge Shredder (vaiCemiterio de grimorio sem grupo) funciona', () => {
+prova('Colossal Grave-Reaver', 'entra: moe 3; criatura que vai do grimório ao cemitério: uma delas vai ao campo', () => {
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Forest'], ...terrenos(6, 0, 'Wastes')], mao: [[0, 'Colossal Grave-Reaver']] }); noGrim(e, 'Hill Giant');
   joga(e, 'Colossal Grave-Reaver', pega(e, 'Hill Giant')); ok(noCampo(e, 0).includes('Hill Giant'), 'o Giant moído entra'); igual(naZona(e, 0, 'cemiterio'), ['Wastes', 'Wastes']);
 });
@@ -108,7 +108,7 @@ prova('The World Tree', 'entra virado; {T}: {G}; com 6+ terrenos seus terrenos d
   ok(!tem(pacotes(e, objN(e, 0, 'Wastes')), 'R'), '5 terrenos: Wastes só {C}');
   const f = cena({ campo: [[0, 'The World Tree'], ...terrenos(5, 0, 'Wastes')] }); ok(tem(pacotes(f, objN(f, 0, 'Wastes')), 'W', 'U', 'B', 'R', 'G'), '6 terrenos: qualquer cor');
 });
-reprovada('White Lotus Hideout', '{T}: {C}; {1}, {T}: uma mana de qualquer cor', 'Hideout + Wastes não conjura Dark Ritual ({B}): fontesDeMana só mostra o {C} do Hideout; o filtro {1},{T} (dá 1 por 1) não entra no pagamento (o Darkwater Catacombs, 1 por 2, funciona)', () => {
+prova('White Lotus Hideout', '{T}: {C}; {1}, {T}: uma mana de qualquer cor', () => {
   const e = cena({ campo: [[0, 'White Lotus Hideout'], [0, 'Wastes']], mao: [[0, 'Dark Ritual']] }); ok(podeConjurar(e, 'Dark Ritual'), '{B} com Wastes pagando o {1}');
   const f = cena({ campo: [[0, 'White Lotus Hideout']], mao: [[0, 'Dark Ritual']] }); ok(!podeConjurar(f, 'Dark Ritual'), 'sozinho não dá {B} para mágica comum');
 });

@@ -1,5 +1,11 @@
 # Notas do projeto — Raio-X do Deck
 
+## Lote 35 + junta-311 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
+- Colossal Grave-Reaver: o gatilho `vaiCemiterio` com `grupo` agora guarda o lote (gatilhos.ts); a ficha usa `mover` com `f {doLote, tipo Creature, zona cemiterio}` qtd 1 (antes `em doEvento` sem `de`, que procurava no campo). Com duas moídas, só uma entra.
+- White Lotus Hideout: fonte-filtro 1 por 1 (troca a cor) entra no plano de mana (mana-plano.ts: `>=` em vez de `>`).
+- Junta-311: "escolher nome" ficou com os dois: `o: 'carta'` (Pithing Needle, opções de habilidade ativada, nomear.ts) e `o: 'nome'` (Curse of Silence, nomes das mágicas dos oponentes; o agente prefere o comandante). `M.ativBloqueada(e, o, a)`: `a` = a habilidade ou `true` (de mana).
+- Análise: com o Prowler lendo "a graveyard" (dono qualquer), ele vira `gyhate` e aparece nas trocas de 13 decks; snapshots atualizados, peso a conferir pelo BONESINGER.
+
 ## Unluckiest: as 11 que não são maldição (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
 - Banco + casos em `unluckiest.test.ts`: Forge of Heroes, Rowan's Talent, Liliana's Talent, Puppet Master, Alicia Masters (a falta anotada era engano: a contagem de mágicas com filtro já é só as suas), Alexios, Brazen Bluff, Smoke Spirits' Aid, Bigger on the Inside, The Unluckiest Planeswalker, Jaya's Phoenix.
 - Motor: gatilho `ativa` com `deLealdade` (evento leva `leal`); filtro `incitada` (fx/extra.ts); est `naoPodeSerSacrificada` (`M.naoSacrificavel` em fx/ataque.ts, lido no sacrificar e no custo) e `naoPodeAtacar` afeta 'este' com `contra {jog:'dono'}`; ficha `anexadaA: 'cadaAtual'` (repetirCada por alvo); `mana` com `quem: 'alvoJogador'` (a mana vai para o jogador-alvo); filtro `anexadoA: 'voce'` e `anexar` com `anexarJog: 'oponente'` (fx/maldicao.ts).
