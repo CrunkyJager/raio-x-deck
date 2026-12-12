@@ -973,6 +973,56 @@
    "carta": "Bane of Progress",
    "situacao": "entra com 2 artefatos e 1 encantamento no campo (de qualquer jogador)",
    "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (fica 5/5)"
+  },
+  {
+   "carta": "Skyclave Apparition",
+   "situacao": "entra com um oponente controlando um Sol Ring (vm 1) e um comandante de vm 5; depois a Apparition morre",
+   "espera": "exila o Sol Ring (o de vm 5 não pode ser alvo); quando ela sai, o dono do Sol Ring cria uma ficha 1/1 azul de Ilusão"
+  },
+  {
+   "carta": "Kogla, the Titan Ape",
+   "situacao": "entra com o oponente controlando uma criatura 3/3; no turno seguinte ataca esse oponente, que controla um Sol Ring",
+   "espera": "luta com a 3/3 e a destrói (Kogla fica com 3 de dano); ao atacar, destrói o Sol Ring"
+  },
+  {
+   "carta": "Vorinclex, Monstrous Raider",
+   "situacao": "você põe 2 marcadores +1/+1 numa criatura sua; depois um oponente põe 3 marcadores +1/+1 numa criatura dele",
+   "espera": "sua criatura recebe 4 marcadores; a do oponente recebe 1"
+  },
+  {
+   "carta": "Vexing Bauble",
+   "situacao": "um oponente conjura Force of Will pelo custo alternativo (sem gastar mana)",
+   "espera": "a mágica é anulada"
+  },
+  {
+   "carta": "Aven Mindcensor",
+   "situacao": "Aven no campo; um oponente conjura Demonic Tutor",
+   "espera": "o oponente procura só entre as 4 cartas do topo do grimório (está na falta)"
+  },
+  {
+   "carta": "Saryth, the Viper's Fang",
+   "situacao": "você controla uma criatura 2/2 virada e outra desvirada; um oponente tenta mirar a desvirada",
+   "espera": "a virada tem toque mortífero; a desvirada tem antimagia e não pode ser alvo do oponente"
+  },
+  {
+   "carta": "Tendershoot Dryad",
+   "situacao": "Dryad no campo e você com 9 outras permanentes; começa a manutenção de um oponente",
+   "espera": "cria 1 ficha Saproling 1/1 verde; com 10+ permanentes você ganha a bênção da cidade e cada Saproling seu fica 3/3"
+  },
+  {
+   "carta": "Jadar, Ghoulcaller of Nephalia",
+   "situacao": "início da sua etapa final, você não controla criatura com decaída",
+   "espera": "cria 1 ficha 2/2 preta de Zumbi com decaída (se já tivesse uma, não criaria)"
+  },
+  {
+   "carta": "Vigor",
+   "situacao": "um oponente causa 3 de dano numa outra criatura sua",
+   "espera": "o dano é prevenido e a criatura recebe 3 marcadores +1/+1"
+  },
+  {
+   "carta": "Soul-Guide Lantern",
+   "situacao": "entra com um oponente tendo 5 cartas no cemitério; depois você vira e sacrifica a Lantern pela habilidade sem custo de mana",
+   "espera": "ao entrar exila 1 carta alvo de um cemitério; ao sacrificar, exila o cemitério inteiro de cada oponente"
   }
  ]
 }
