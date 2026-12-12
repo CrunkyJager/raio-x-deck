@@ -8,7 +8,8 @@
 import { M } from './index';
 
 const BASE_CARTA = new Set(['v', 'n', 'id', 'oracleHash', 'vm', 'ci', 'cores', 'tipos', 'rev', 'custo', 'sub', 'pt',
-  'super', 'fx', 'alvos', 'gat', 'atv', 'kw', 'est', 'subst', 'falta', 'faces', 'forma', 'custoAd', 'leal', 'def', 'niveis']);
+  'super', 'fx', 'alvos', 'gat', 'atv', 'kw', 'est', 'subst', 'falta', 'faces', 'forma', 'custoAd', 'leal', 'def', 'niveis',
+  'montagem']);   // montagem: regra de montagem do deck (T78, lida pela análise), não do jogo
 
 /** os nomes entre aspas no código do motor (o texto de src/motor, sem testes/) */
 export const citadoDe = (codigo: string): Set<string> => new Set([...codigo.matchAll(/'([a-zA-Z][a-zA-Z-]*)'/g)].map(m => m[1]));
