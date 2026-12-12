@@ -283,9 +283,11 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
           if (de === 'mao' || de === 'grimorio') { if (e.para === 'campo') { if (LAND(ff)) poeRamp(P, x.onde === 'gat' && !x.fase && !(x as any).etb ? 'condicional' : 'terreno'); else poe(P, 'speed', x); } break; }
           if (deMim(ff) || ff.ctrl == null && ff.dono == null && de !== 'campo') { if (de === 'cemiterio' && e.para === 'mao') { poe(P, 'recursion', x); poe(P, 'draw', x); P.draw.rec = true; P.draw.n = Math.max(P.draw.n, NUM(e.qtd, 1)); } else if (de === 'cemiterio' && e.para === 'campo') poe(P, 'recursion', x); break; }
         }
-        const de = e.de || (fl && typeof fl === 'object' ? fl.zona : undefined), para = e.para;
+        // escolhe do cemitério pelo filtro, de qualquer dono (Cemetery Prowler: "exile a card from a graveyard"): olha o filtro, não o alvo
+        const fz = !e.em && e.f && typeof e.f === 'object' ? e.f as F : fl;
+        const de = e.de || (fz && typeof fz === 'object' ? fz.zona : undefined), para = e.para;
         if (de === 'cemiterio') {
-          const meu = !fl || typeof fl !== 'object' || fl.dono === 'voce' || fl.ctrl === 'voce' || (fl.dono == null && fl.ctrl == null && para !== 'grimorio');
+          const meu = !fz || typeof fz !== 'object' || fz.dono === 'voce' || fz.ctrl === 'voce' || (fz.dono == null && fz.ctrl == null && para !== 'grimorio');
           if (para === 'exilio' || (para === 'grimorio' && !meu)) { poe(P, 'gyhate', x); break; }
           if (para === 'mao' && meu) { poe(P, 'recursion', x); poe(P, 'draw', x); P.draw.rec = true; P.draw.n = Math.max(P.draw.n, NUM(e.qtd, 1)); }
           else if (para === 'campo') poe(P, 'recursion', x);
