@@ -3,7 +3,7 @@ import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
 import { DB, C, THEMES, themesOf, tribosDe, ehDaTribo, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz, animaCmd } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz, animaCmd, ocupaTerreno } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
@@ -91,9 +91,9 @@ function triangula(A: Analise, ctx: Dic) {
     return { g, det };
   };
   const aplica = (sai: Carta, entra: Carta | null) => { const es = efDe(sai), ee = efDe(entra!); for (const k in es) if (listas[k]) tira(listas[k], es[k]); for (const k in ee) if (listas[k]) listas[k].push(ee[k]); };
-  // quem pode sair: não-terrenos (menos travadas e já usadas) e, se sobra terreno, o terreno que menos falta faz
+  // quem pode sair: não-terrenos (menos travadas e já usadas; Mox conta como terreno na conta, T77) e, se sobra terreno, o terreno que menos falta faz
   const saiC = () => {
-    const nl = A.uniq.filter((c: Carta) => !isLand(c) && !ctx.usedOut.has(c.name) && !(ctx.LOCK && ctx.LOCK.has(c.name)) && !(ctx.fica && ctx.fica.has(c.name))).map((c: Carta) => ({ c, ...ganho(c, null) })).sort((a, b) => b.g - a.g).slice(0, 18);
+    const nl = A.uniq.filter((c: Carta) => !isLand(c) && !ocupaTerreno(c) && !ctx.usedOut.has(c.name) && !(ctx.LOCK && ctx.LOCK.has(c.name)) && !(ctx.fica && ctx.fica.has(c.name))).map((c: Carta) => ({ c, ...ganho(c, null) })).sort((a, b) => b.g - a.g).slice(0, 18);
     const lr = refs.find(r => r.k === 'lands');
     if (lr) { const terra = ctx.terraQueSai(); if (terra) nl.push({ c: terra, ...ganho(terra, null) }); }
     return nl;
@@ -586,7 +586,8 @@ function trocasDeTerrenos(m: Montagem) {
   const sobraTudo = (c: Carta) => { const k = Object.keys(papeisGuardados(analise, c)); return !k.includes('plano') && k.every(f => { const r = m.faixaDe(f); return !!r && m.conta[f] > r.hi; }); };
   // piso da faixa (como na triangulação): o terreno não tira a carta que deixaria uma função abaixo do mínimo
   // (Baylen: depois da triangulação a proteção estava em 3, e o Grand Crescendo saía por Opal Palace)
-  const guardada = (c: Carta) => (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
+  // T77: Mox já conta como terreno na conta (Sisay: Mox Diamond saía por Hallowed Fountain)
+  const guardada = (c: Carta) => ocupaTerreno(c) || (!podeSairPor(analise, c, null) && !sobraTudo(c)) || !m.podeSair(c);
   // compra/ramp de sobra criada pelas próprias trocas: o terreno toma o lugar de uma carta que entrou, não de uma peça do deck
   // (Clavileño: a triangulação levou a compra de 11 para 15+ e o terreno tirava o Skullclamp)
   const liberadaPelaSobra = (c: Carta) => !podeSairPor(analise, c, null) && sobraTudo(c);
