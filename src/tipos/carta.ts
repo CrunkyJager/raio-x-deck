@@ -2401,6 +2401,10 @@ export interface RxSubst {
    * ev ficha com muda.maisFicha: uma a mais POR ficha criada ("plus that many 1/1 Squirrels", Chatterfang)
    */
   porFicha?: true;
+  /**
+   * ev marcador: só quando quem põe os marcadores é você ("if you would put one or more counters", Innkeeper's Talent); com jog cadaJogador vale em qualquer jogador
+   */
+  poe?: 'voce';
 }
 
 /**

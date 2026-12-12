@@ -13244,6 +13244,18 @@ caso('903.8', "lote 120 — Opal Palace: a mana gasta no comandante faz ele entr
   igual(objN(e, 0, 'Gray Ogre').marc['+1/+1'] || 0, 0, 'mana gasta noutra criatura: nada');
 });
 
+caso('614.1', "lote 121 — Innkeeper's Talent nível 3: marcadores que VOCÊ põe dobram, em permanente sua ou do oponente e em qualquer jogador; os que o oponente põe, não", () => {
+  const e = cena(), it = e.por(0, "Innkeeper's Talent"), meu = e.por(0, 'Grizzly Bears'), dele = e.por(1, 'Grizzly Bears');
+  const poe = (voce: number, o: Obj) => M.executar(e, { op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }, { voce, este: -1, alvos: [[{ o: o.id, ts: o.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  const veneno = (voce: number, j: number) => M.executar(e, { op: 'marcador', quem: voce === j ? 'voce' : 'oponente', tipoMarc: 'poison', qtd: 1 }, { voce, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ jog: j }));
+  poe(0, meu); igual(meu.marc['+1/+1'], 1, 'nível 1: sem dobrar');
+  for (const n of [2, 3]) M.executar(e, M.atvDe(e, it).find(a => a._nivel === n).fx[0], { voce: 0, este: it.id, alvos: [], ilegal: {}, lki: {} }, null);
+  poe(0, meu); poe(0, dele); poe(1, meu);
+  igual([it.nivel, meu.marc['+1/+1'], dele.marc['+1/+1']], [3, 4, 2], 'você põe: 2 na sua e 2 na do oponente; o oponente põe na sua: 1');
+  veneno(0, 1); veneno(1, 0);
+  igual([e.jogs[1].veneno || 0, e.jogs[0].veneno || 0], [2, 1], 'veneno que você dá: dobra; o que o oponente te dá: não');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
