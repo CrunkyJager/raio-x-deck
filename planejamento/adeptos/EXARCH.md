@@ -285,5 +285,17 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
 - Dicas do lote 38: iniciativa é 'primeiroAtaque'. A cena começa na minha principal1: andaAte(e,'manutencao') já cai na manutenção do
   OPONENTE; o meu próximo turno = manutencao → compra → manutencao. andaAte para um passo onde já se está não anda. Gatilho do passo
   final do oponente: parar em 'final' com ele ativo, ler, M.avancar + resolveTudo (passoFinal atravessa para o meu turno).
+- 14/12 ~08h40: junta-314 juntada; lote 38 fechado (797c4397). Lote 39 (banco30-lote39, 25 verdes, 4 reprovadas): The Locust God, Baleful Mastery,
+  Dream Fracture, Ob Nixilis the Hate-Twisted, Angel of Destiny, Angel of Jubilation, Angelic Field Marshal, Archangel of Tithes, Battle Angels of Tyr,
+  Firemane Commando (3 jogadores), Lyra, Sephara, Serra's Emissary, Valkyrie Harbinger, Angelic Accord, Authority of the Consuls, Court of Grace,
+  Archaeomancer's Map, The Book of Exalted Deeds, The Wind Crystal, Urza's Incubator, Bonders' Enclave, Emeria, Minas Tirith, War Room.
+  REPROVADAS (provas-falhas.md): Ghyrson Starn (não dispara com 1 de dano), Giada (o Anjo que entra conta a si mesmo), Cavern of Souls
+  (a criatura paga pela Caverna é anulada), Nykthos ({2},{T} da devoção não é oferecida). Pasta prova: 1616 ok / 5 pulados; check 0 erros.
+  Placar: 1421/4209; banco30 974/1538.
+- Dicas do lote 39: carta com custo alternativo aparece duas vezes em 'conjurar' (a com normal:true é o custo cheio). Sem nada para fazer o motor
+  anda sozinho para o combate: deixe uma carta de custo 0 na mão (Ornithopter) para a cena ficar na principal1. Depois de e.por() no meio da cena,
+  segue(e) refaz a pergunta (podeConjurar lê a pergunta velha). O agente básico ataca sozinho no andaAte: para não atacar, ate(e,'atacar') + fecha
+  (só com criatura no campo; sem criatura o ate atravessa turnos). Carta que cobra do oponente (Archangel of Tithes): pôr no lado 1 e atacar eu.
+  Escolha de tipo: pergunta 'escolha' com ops {a:'tipo', v}; só oferece os tipos das cartas da cena.
 ## Próximo
-1. Lote 39 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum; do lote 38 ficaram Breena (precisa 2 oponentes), Caesar, Etali, Karlach, Firebender Ascension, Reconnaissance, Teferi's Protection, Forced Fruition, Molten Psyche, Isshin, The Battle of Bywater, Nissa Resurgent Animist, Wrenn and Seven).
+1. Lote 40 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum; do lote 38 ficaram Breena (precisa 2 oponentes), Caesar, Etali, Karlach, Firebender Ascension, Reconnaissance, Teferi's Protection, Forced Fruition, Molten Psyche, Isshin, The Battle of Bywater, Nissa Resurgent Animist, Wrenn and Seven).; do lote 39 ficaram Bruna, Gisela, Birgi, Sink into Stupor, Brightclimb Pathway (duas faces)).
