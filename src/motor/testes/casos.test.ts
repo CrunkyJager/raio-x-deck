@@ -13657,6 +13657,29 @@ caso('702.96b', "lote 130 — Winds of Abandon com sobrecarga: cada controlador 
   igual(e.campo.filter(id => e.objs[id].ctrl === 1 && M.temTipo(e, e.objs[id], 'Creature')).length, 0, 'as duas criaturas dele foram exiladas');
   ok(objN(e, 0, 'Wall of Omens').zona === 'campo', 'a sua fica'); igual(terr(1) - t0, 2, 'dois terrenos básicos virados, um por criatura');
 });
+caso('509.1b', "lote 131 — Realm of Koh: a ficha Spirit não bloqueia nem é bloqueada por criatura que não é Spirit", () => {
+  const C = M.carta('Realm of Koh'); ok(!C.falta, 'sem falta'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Realm of Koh'], [1, 'Grizzly Bears']] }); const rk = objN(e, 0, 'Realm of Koh'), gb = objN(e, 1, 'Grizzly Bears');
+  const cria = (j: number) => { const a = new Set(e.campo); M.executar(e, A.fx[0], { voce: j, este: rk.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null); return e.objs[e.campo.find(id => !a.has(id))!]; };
+  const meu = cria(0), dele = cria(1);
+  ok(!M.bloqueiaEste(e, gb, meu), 'o Urso não bloqueia a ficha'); ok(!M.bloqueiaEste(e, meu, gb), 'a ficha não bloqueia o Urso');
+  ok(M.bloqueiaEste(e, dele, meu), 'Spirit bloqueia Spirit'); ok(M.podeBloquear(e, dele, 1), 'a ficha pode ser declarada bloqueadora');
+});
+caso('603.4', "lote 131 — Aerial Surveyor: só busca a Planície se o jogador defensor controla mais terrenos que você", () => {
+  const C = M.carta('Aerial Surveyor'); ok(!C.falta, 'sem falta'); const G = C.gat[0]; ok(M.gatOk(G), 'gatilho aceito');
+  const e = cena({ campo: [[0, 'Aerial Surveyor'], [0, 'Plains'], [1, 'Forest']] }); const av = objN(e, 0, 'Aerial Surveyor');
+  const vale = (def: number) => M.condicao(e, G.se, { voce: 0, este: av.id, ev: { ev: 'ataca', id: av.id, j: 0, def } });
+  ok(!vale(1), 'empate de terrenos: não busca'); e.por(1, 'Forest'); ok(vale(1), 'o defensor tem mais terrenos: busca');
+  e.por(0, 'Plains'); e.por(0, 'Plains'); ok(!vale(1), 'você tem mais: não busca');
+});
+caso('119.3', "lote 131 — Kaito, Bane of Nightmares 0: compra uma carta por oponente que perdeu vida no turno", () => {
+  const C = M.carta('Kaito, Bane of Nightmares'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito'); igual((C.falta || []).length, 1, 'sobra só a falta de virar criatura');
+  const e = cena({ jogs: 3, campo: [[0, 'Kaito, Bane of Nightmares']] }); const kt = objN(e, 0, 'Kaito, Bane of Nightmares');
+  const ctx = () => ({ voce: 0, este: kt.id, alvos: [], ilegal: {}, lki: { alvos: [] } }), mao = () => e.jogs[0].zonas.mao.length;
+  let m0 = mao(); M.executar(e, A.fx[1], ctx(), null); igual(mao() - m0, 0, 'ninguém perdeu vida: não compra');
+  M.executar(e, { op: 'perderVida', quem: 'cadaOponente', qtd: 2 }, ctx(), null); M.executar(e, { op: 'perderVida', quem: 'voce', qtd: 2 }, ctx(), null);
+  m0 = mao(); M.executar(e, A.fx[1], ctx(), null); igual(mao() - m0, 2, 'dois oponentes perderam vida: compra 2 (a sua perda não conta)');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

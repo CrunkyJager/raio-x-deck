@@ -2651,9 +2651,10 @@
     "maisTerrenosOponente": {
      "enum": [
       "algum",
-      "doEvento"
+      "doEvento",
+      "atacado"
      ],
-     "description": "oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map)"
+     "description": "oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)"
     },
     "primeiroCombate": {
      "type": "boolean",

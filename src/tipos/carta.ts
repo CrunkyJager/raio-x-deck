@@ -1615,9 +1615,9 @@ export interface RxCond {
    */
   portadorDoAnel?: boolean | 'este';
   /**
-   * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map)
+   * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)
    */
-  maisTerrenosOponente?: 'algum' | 'doEvento';
+  maisTerrenosOponente?: 'algum' | 'doEvento' | 'atacado';
   /**
    * é a primeira fase de combate do turno (Genji Glove, Karlach)
    */
