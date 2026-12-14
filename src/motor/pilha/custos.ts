@@ -2,7 +2,7 @@
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 
-const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia']);
+const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar']);
 M.custoSuportado = (c: Custo) => {
   for (const k in c || {}) if (!CUSTO_OK.has(k)) return false; if (c && ![undefined, true].includes(c.descartarMao)) return false;
   if (c && c.vida !== undefined && typeof c.vida !== 'number' && !(c.vida && typeof c.vida === 'object' && M.qtdEstOk(c.vida))) return false;   // contagem: lida ao pagar (War Room)
@@ -25,6 +25,7 @@ M.custoSuportado = (c: Custo) => {
   if (c && c.revelar !== undefined && !(c.revelar && typeof c.revelar === 'object' && M.filtroOk({ ...(c.revelar.f || {}), zona: undefined })
     && (c.revelar.qtd === undefined || Number.isInteger(c.revelar.qtd)) && Object.keys(c.revelar).every(k => k === 'f' || k === 'qtd'))) return false;
   if (c && c.mana !== undefined && !(c.mana && typeof c.mana === 'object')) return false;
+  if (c && c.desanexar !== undefined && !M.desanOk(c.desanexar)) return false;   // pilha/desanexar.ts
   // "exile três cartas de criatura do seu cemitério" (Drivnod) / "exile uma carta azul da sua mão" (Force of Will): {zona, f, qtd}
   if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao', 'campo'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
     && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona'].includes(k)))) return false;
@@ -64,7 +65,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.descartar && candDesc(e, j, daMao, c.descartarF).length < c.descartar) return false;
   if (c.revelar && M.objetosQue(e, { ...(c.revelar.f || {}), dono: 'voce', zona: 'mao' }, { voce: j }).filter(x => x.id !== daMao).length < (c.revelar.qtd || 1)) return false;
   if (c.devolver === 'este' && (!o || o.zona !== 'campo')) return false;
-  if (c.fundoEste && (!o || o.zona !== 'campo')) return false;
+  if (c.fundoEste && (!o || o.zona !== 'campo')) return false; if (c.desanexar && !M.candDesan(e, j, c, o).length) return false;
   if (c.devolver && c.devolver !== 'este' && !M.temPeloMenos(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, c.devolver.qtd || 1)) return false;
   if (c.tirarMarcador && (!o || (o.marc[c.tirarMarcador.tipo] || 0) < (c.tirarMarcador.qtd ?? 1))) return false;
   if (c.energia && ((J.marc || {}).energy || 0) < c.energia) return false;   // pagar {E} = tirar marcadores de energia de você (107.14)
@@ -75,7 +76,6 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.exilarDe && candExi(e, j, c, daMao || (o && o.id)).length < (c.exilarDe.qtd || 1)) return false;
   return true;
 }
-
 // mana possível de um jogador (limite de cima, rápido): reserva + o máximo de cada fonte de virar
 export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
   let t = M.somaMana(e.jogs[j].reserva);
