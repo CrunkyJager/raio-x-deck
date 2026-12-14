@@ -13,7 +13,7 @@ exports[`análise e trocas (T60) > Edgar Markov 1`] = `
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
     "Damn → Forbidden Orchard",
-    "Ruinous Ultimatum → Mishra, Claimed by Gix",
+    "Vampire Nighthawk → Aurelia, the Law Above",
   ],
 }
 `;
@@ -138,8 +138,8 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Chromatic Lantern → Moonsnare Prototype",
-    "Sculpting Steel → Mishra, Claimed by Gix",
     "Thoughtcast → Ayara, First of Locthwain",
+    "Jhoira, Weatherlight Captain → Solitary Cell",
   ],
 }
 `;
@@ -301,7 +301,7 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "trocas": [
     "Dolmen Gate → Sword of Fire and Ice",
     "Akroma's Will → Chandra, Torch of Defiance",
-    "Damn → Akiri, Fearless Voyager",
+    "Boros Charm → Akiri, Fearless Voyager",
   ],
 }
 `;

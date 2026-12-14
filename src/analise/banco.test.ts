@@ -31,6 +31,7 @@ describe('detalhes', () => {
   it('Heroic Intervention protege todas', () => expect(f('Heroic Intervention').protect.todas).toBe(true));
   it('Greaves fica na mesa', () => expect(f('Lightning Greaves').protect.fica).toBe(true));
   it('Cemetery Prowler (exila carta de um cemitério qualquer) não é remoção', () => expect(f('Cemetery Prowler').f.has('removal')).toBe(false));
+  it('Mishra, Claimed by Gix não soma a face fundida (só com Phyrexian Dragon Engine): não é limpa-mesa', () => { expect(f('Mishra, Claimed by Gix').f.has('wipe')).toBe(false); expect(f('Mishra, Claimed by Gix').f.has('drain')).toBe(true); });
 });
 
 // T32: marcas derivadas do banco (planejamento/t32-plano.md). Positivo e negativo de cada uma.
