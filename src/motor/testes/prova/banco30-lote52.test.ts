@@ -239,7 +239,7 @@ prova('Case of the Locked Hothouse', 'um terreno adicional por turno; resolve co
 });
 
 // ---------- marcadores ----------
-reprovada('Body of Knowledge', 'poder e resistência iguais ao número de cartas na sua mão; sofre dano: compra essa quantidade (o "sem tamanho máximo de mão" não foi provado)', 'toma 3 de dano do Bolt e não compra: o banco escreve o gatilho com quem {este} (dano CAUSADO por ele) em vez de recebe {este}, como na Ripjaw Raptor', () => {
+prova('Body of Knowledge', 'poder e resistência iguais ao número de cartas na sua mão; sofre dano: compra essa quantidade (o "sem tamanho máximo de mão" não foi provado)', () => {
   const X = 'Body of Knowledge'; const e = cena({ campo: [[0, X], [0, 'Mountain']], mao: [[0, LB], A, A, A, A] }); M.avancar(e); const o = objN(e, 0, X); igual(pt(e, o), [5, 5], 'cinco cartas'); joga(e, LB, alvoN(e, X, 0)); igual(mao(e), 7, '4 na mão + 3 de dano'); ok(objN(e, 0, X), 'sobrevive'); igual(pt(e, o), [7, 7]);
 });
 prova('Chasm Skulker', 'você compra uma carta: um marcador +1/+1 nele; morre: cria X Lulas 1/1 azuis com travessia de ilha, X = marcadores +1/+1 nele', () => {
