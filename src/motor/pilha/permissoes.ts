@@ -40,10 +40,10 @@ const flashDado = (e: Estado, o: Obj) => {
 };
 // palavra-chave k numa mágica na pilha (as camadas não olham a pilha): as dela + est continuo afeta {zona:'pilha'} das
 // permanentes do controlador (First Sliver: cascata; Prismari: tempestade) + os efeitos temporários iguais (Yidris)
-M.kwNaPilha = (e: Estado, o: Obj, k: string) => {
-  let n = (M.dadoDe(e, o).kw || []).filter((x: PalavraChave) => x.k === k).length;
+M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || []).filter((x: PalavraChave) => x.k === k).length;
   const da = (s: Estatica, ctrl: number, este: number) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha'
-    && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) ? (s.kw || []).filter((x: PalavraChave) => x.k === k).length : 0;
+    && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este })
+    && (!s.se || M.condicao(e, s.se, { voce: ctrl, este })) ? (s.kw || []).filter((x: PalavraChave) => x.k === k).length : 0;   // se: Maelstrom Nexus
   for (const id of e.campo) { const p = e.objs[id]; for (const s of M.dadoDe(e, p).est || []) n += da(s, p.ctrl, p.id); }
   for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
 };

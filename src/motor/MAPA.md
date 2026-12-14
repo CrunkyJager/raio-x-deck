@@ -44,7 +44,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
-| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/paradigma.ts` | paradigma: exila ao resolver e cria o atrasado que se repete (`sempre`) em cada primeira principal sua | 702.192a |
 | `gatilhos-kw.ts` | gatilhos de palavra-chave: resguardo, proeza, suspender | 702.21, 702.108, 702.62 |
