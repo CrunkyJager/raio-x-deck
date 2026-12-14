@@ -32,7 +32,7 @@ M.podeAtivar = (e, j, o, k) => {
   const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : {}) };   // "Sacrifice X": o maior X possível
   for (const i of alvosUsados(modalTopo(a as any) ? [] : a.fx)) {
     const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
-    if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;
+    if (minAlvo(al) > 0 && !M.temAlvosComX(e, j, o, a, al, ctx)) return false;   // alvo que depende do {X}: alvos-x.ts
   }
   if (a.custo.mana) {
     const ex = a.custo.virar || a.custo.sacrificar === 'este' || (a.custo.sacrificar && a.custo.sacrificar.comEste) || a.custo.devolver === 'este' ? [o.id] : [];

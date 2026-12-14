@@ -35,10 +35,11 @@ M.crimeGat = function crime(e: Estado, alvos: { o?: number; jog?: number }[][], 
 const PROEZA = { ev: 'conjura', fx: [{ op: 'modificar', em: 'este', p: 1, r: 1, dura: 'fimDoTurno' }] };
 M.proezaGat = function proeza(e: Estado, ev: Evento) {
   const sp = e.objs[ev.id]; if (!sp || M.temTipo(e, sp, 'Creature')) return;
+  const dada = M.temHabil(e) || M.kwCamadaPode(e, 'proeza');   // proeza dada por palavra-chave (Wizard's Staff) ou por habilidade
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== ev.j) continue;
-    const base = M.dadoBase(e, o).kw; if (!(base && base.some((k: PalavraChave) => k.k === 'proeza')) && !M.temHabil(e)) continue;
-    const n = M.kwDe(e, o).filter(k => k.k === 'proeza').length;
+    const base = M.dadoBase(e, o).kw; if (!(base && base.some((k: PalavraChave) => k.k === 'proeza')) && !dada) continue;
+    const n = M.kwDe(e, o).filter(k => k.k === 'proeza').length * (1 + M.gatExtras(e, o, PROEZA, ev));   // 603.2d: dobra como qualquer gatilho
     for (let i = 0; i < n; i++) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'proeza', g: PROEZA,
       n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, snap: undefined } });
   }
