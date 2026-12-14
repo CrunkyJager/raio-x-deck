@@ -122,7 +122,7 @@ const PROC = {
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
     if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
-    cad = M.cadEquipe(M.cadBarganha(cad, opc), P, d);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts); teamwork: pilha/equipe.ts
+    cad = M.cadEquipe(M.cadOpc(cad, opc, d), P, d);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts); teamwork: pilha/equipe.ts
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
       if (!vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
       cad = { ...cad, vida: x };
@@ -342,7 +342,7 @@ M.ativar = (e: Estado, j: number, id: number, k: number) => M.iniciarProc(e, { t
 // CR 101.2 / 701.6: "não pode ser anulada" — a própria mágica (quem.este, Dovin's Veto) ou as que um permanente protege
 // (Rhythm of the Wild, Root Sliver, Chimil). Só mágica (habilidade na pilha não é "spell"). O "não pode" vence o "anule".
 function naoAnulavel(e: Estado, o: Obj) {
-  if (o.hab) return null;
+  if (o.hab) return null; if (o.pil && o.pil.semAnular) return { n: o.pil.semAnular, id: -1 };   // paga com a mana da Cavern of Souls (mana-plano.ts)
   const fontes = [o, ...M.indiceCampo(e).sb.map((i: number) => e.objs[i])];
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
     if (sb.ev !== 'anulada' || !M.substOk(sb)) continue;

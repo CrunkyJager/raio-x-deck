@@ -47,7 +47,7 @@ const oponenteConjura = (e: any, nome: string, ilhas = 4) => {
 };
 
 // ---------- Izzet / compra ----------
-reprovada('Ghyrson Starn, Kelermorph', 'resguardo {2}; outra fonte sua causa exatamente 1 de dano: Ghyrson causa 2 no mesmo alvo', '1 de dano de outra fonte minha (Llanowar Elves em combate, Prodigal Pyromancer) não dispara os 2 do Ghyrson', () => {
+prova('Ghyrson Starn, Kelermorph', 'resguardo {2}; outra fonte sua causa exatamente 1 de dano: Ghyrson causa 2 no mesmo alvo', () => {
   const e = cena({ campo: [[0, 'Ghyrson Starn, Kelermorph'], [0, 'Llanowar Elves']] }); ok(M.temKw(e, objN(e, 0, 'Ghyrson Starn, Kelermorph'), 'resguardo'), 'resguardo');
   const v1 = vida(e, 1); ataca(e, ['Llanowar Elves']); igual(v1 - vida(e, 1), 3, '1 do Elfo + 2 do Ghyrson');
   const s = cena({ campo: [[0, 'Ghyrson Starn, Kelermorph'], [0, 'Grizzly Bears']] }); ataca(s, ['Grizzly Bears']); igual(40 - vida(s, 1), 2, '2 de dano não dispara');
@@ -82,7 +82,7 @@ prova('Ob Nixilis, the Hate-Twisted', 'oponente compra: 1 de dano nele; −2: de
 });
 
 // ---------- anjos ----------
-reprovada('Giada, Font of Hope', 'voar, vigilância; outro Anjo seu entra com +1/+1 por Anjo que você já controla; {T}: {W} só para mágica de Anjo', 'o Anjo que entra conta a si mesmo: com 1 Anjo antes entra com 2 marcadores, com 2 antes entra com 3', () => {
+prova('Giada, Font of Hope', 'voar, vigilância; outro Anjo seu entra com +1/+1 por Anjo que você já controla; {T}: {W} só para mágica de Anjo', () => {
   const e = cena({ campo: [[0, 'Giada, Font of Hope'], ...terrenos(3, 0, 'Plains')], mao: [[0, 'Angel of Jubilation'], [0, 'Serra Angel']] });
   const g = objN(e, 0, 'Giada, Font of Hope'); ok(M.temKw(e, g, 'voar') && M.temKw(e, g, 'vigilancia'), 'voar e vigilância');
   joga(e, 'Angel of Jubilation'); igual(mais1(objN(e, 0, 'Angel of Jubilation')), 1, '1 Anjo antes: +1'); ok(g.virada, 'Giada pagou o {W} do Anjo');
@@ -225,7 +225,7 @@ prova("Bonders' Enclave", '{T}: {C}; {3},{T}: compra 1, só se você controla cr
   const s = cena({ campo: [[0, "Bonders' Enclave"], [0, 'Hill Giant'], [1, 'Serra Angel'], ...terrenos(3, 0, 'Wastes')] }); ok(!temAtivar(s, "Bonders' Enclave"), 'poder 3 (e 4 só do oponente): não ativa');
   const m = cena({ campo: [[0, "Bonders' Enclave"]], mao: [[0, 'Ornithopter'], [0, 'Sol Ring']] }); joga(m, 'Sol Ring'); ok(noCampo(m, 0).includes('Sol Ring'), '{C} paga o Sol Ring');
 });
-reprovada('Cavern of Souls', 'ao entrar escolha um tipo de criatura; {T}: {C}; {T}: qualquer cor só para criatura do tipo, que não pode ser anulada', 'a criatura do tipo paga com a mana colorida da Caverna é anulada pelo Counterspell (o não-pode-ser-anulada da mana não é lido)', () => {
+prova('Cavern of Souls', 'ao entrar escolha um tipo de criatura; {T}: {C}; {T}: qualquer cor só para criatura do tipo, que não pode ser anulada', () => {
   const e = cena({ campo: [[0, 'Wastes'], [1, 'Island'], [1, 'Island']], mao: [[0, 'Cavern of Souls'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); e.por(1, 'Counterspell', { zona: 'mao' });
   jogaTerreno(e, 'Cavern of Souls', tipoEsc(/Bear/)); ok(noCampo(e, 0).includes('Cavern of Souls'), 'no campo'); ok(!podeConjurar(e, 'Llanowar Elves'), 'Elfo ({G}) não sai: a cor é só para Urso');
   conj(e, 'Grizzly Bears'); for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
@@ -254,7 +254,7 @@ prova('Minas Tirith', 'entra virada a menos que você controle criatura lendári
   const s = cena({ campo: [[0, 'Minas Tirith'], [0, 'Plains'], [0, 'Wastes'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); ataca(s, ['Grizzly Bears']); ok(!temAtivar(s, 'Minas Tirith'), 'atacou com 1: não ativa');
   const m = cena({ campo: [[0, 'Minas Tirith']], mao: [[0, 'Authority of the Consuls']] }); joga(m, 'Authority of the Consuls'); ok(noCampo(m, 0).includes('Authority of the Consuls'), '{W} paga');
 });
-reprovada('Nykthos, Shrine to Nyx', '{T}: {C}; {2},{T}: escolha uma cor, mana dessa cor igual à sua devoção', 'a habilidade {2},{T} (mana pela devoção) não é oferecida nem entra no pagamento automático', () => {
+prova('Nykthos, Shrine to Nyx', '{T}: {C}; {2},{T}: escolha uma cor, mana dessa cor igual à sua devoção', () => {
   const e = cena({ campo: [[0, 'Nykthos, Shrine to Nyx'], [0, 'Angel of Jubilation'], ...terrenos(2, 0, 'Wastes')], mao: [[0, 'The Book of Exalted Deeds']] });
   joga(e, 'The Book of Exalted Deeds', (p: any) => /cor|escolh/i.test(p.tipo) ? Math.max(0, p.ops.findIndex((o: any) => /"W"|white|branc/i.test(JSON.stringify(o)))) : -1);
   ok(noCampo(e, 0).includes('The Book of Exalted Deeds'), 'devoção 3 ao branco paga {W}{W}{W}');

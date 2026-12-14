@@ -13242,6 +13242,83 @@ caso('903.8', "lote 120 — Opal Palace: a mana gasta no comandante faz ele entr
   igual([objN(e, 0, 'Krenko, Mob Boss').marc['+1/+1'] || 0, J.imposto[kr.id]], [2, 2], '2ª vez: 2 marcadores');
   volta(); opala(); conj(e, 'Gray Ogre');
   igual(objN(e, 0, 'Gray Ogre').marc['+1/+1'] || 0, 0, 'mana gasta noutra criatura: nada');
+  const f = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Opal Palace'], [0, 'Mountain'], ...enche(3, 'Wastes').map(n => [0, n])] });   // pagando pelo plano (EXARCH, banco30-lote37)
+  M.avancar(f); conj(f, 'Krenko, Mob Boss');
+  igual([objN(f, 0, 'Krenko, Mob Boss').marc['+1/+1'] || 0, objN(f, 0, 'Opal Palace').virada], [1, true], 'o plano vira a Opal para o 2º {R}: a mana fica marcada e o Krenko entra com 1');
+});
+
+caso('614.1', "lote 121 — Innkeeper's Talent nível 3: marcadores que VOCÊ põe dobram, em permanente sua ou do oponente e em qualquer jogador; os que o oponente põe, não", () => {
+  const e = cena(), it = e.por(0, "Innkeeper's Talent"), meu = e.por(0, 'Grizzly Bears'), dele = e.por(1, 'Grizzly Bears');
+  const poe = (voce: number, o: Obj) => M.executar(e, { op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }, { voce, este: -1, alvos: [[{ o: o.id, ts: o.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  const veneno = (voce: number, j: number) => M.executar(e, { op: 'marcador', quem: voce === j ? 'voce' : 'oponente', tipoMarc: 'poison', qtd: 1 }, { voce, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ jog: j }));
+  poe(0, meu); igual(meu.marc['+1/+1'], 1, 'nível 1: sem dobrar');
+  for (const n of [2, 3]) M.executar(e, M.atvDe(e, it).find(a => a._nivel === n).fx[0], { voce: 0, este: it.id, alvos: [], ilegal: {}, lki: {} }, null);
+  poe(0, meu); poe(0, dele); poe(1, meu);
+  igual([it.nivel, meu.marc['+1/+1'], dele.marc['+1/+1']], [3, 4, 2], 'você põe: 2 na sua e 2 na do oponente; o oponente põe na sua: 1');
+  veneno(0, 1); veneno(1, 0);
+  igual([e.jogs[1].veneno || 0, e.jogs[0].veneno || 0], [2, 1], 'veneno que você dá: dobra; o que o oponente te dá: não');
+});
+
+caso('702.27a', "lote 121 — Constant Mists: recompra paga sacrificando um terreno (a carta volta para a mão); sem terreno sobrando para sacrificar não oferece", () => {
+  for (const paga of [true, false]) {
+    const e = cena({ campo: enche(3, 'Forest').map(n => [0, n]), mao: [[0, 'Constant Mists']] });
+    M.avancar(e); conj(e, 'Constant Mists');
+    ok(e.perg && e.perg.tipo === 'opcao', 'pergunta a recompra');
+    respE(e, o => !!o.v.recompra === paga);
+    while (e.perg && e.perg.tipo === 'custo') respE(e, () => true);
+    resolveCom(e, () => -1);
+    const J = e.jogs[0], florestas = e.campo.filter(id => e.objs[id].ctrl === 0 && e.objs[id].n === 'Forest').length;
+    igual([J.zonas.mao.length, florestas], paga ? [1, 2] : [0, 3], paga ? 'sacrificou uma Forest e voltou para a mão' : 'sem recompra: cemitério, 3 Forests');
+  }
+  const v = cena({ mao: [[0, 'Constant Mists']] });
+  igual(M.opcRecompra(M.dadoDe(v, v.objs[v.jogs[0].zonas.mao[0]]), [{}], v, 0).length, 1, 'sem terreno: só a opção normal');
+});
+
+caso('702.28b', "lote 121 — Minas Morgul: a criatura com marcador de sombra é Wraith e tem sombra enquanto tiver o marcador (a torre pode sair); sem o marcador, acaba", () => {
+  const e = cena({ campo: [[0, 'Minas Morgul, Dark Fortress'], ...enche(4, 'Swamp').map(n => [0, n]), [0, 'Grizzly Bears'], [1, 'Gray Ogre']] });
+  M.avancar(e); const urso = objN(e, 0, 'Grizzly Bears'), ogro = objN(e, 1, 'Gray Ogre'), torre = objN(e, 0, 'Minas Morgul, Dark Fortress');
+  respE(e, o => o.a === 'ativar' && o.id === torre.id && o.k === 1);
+  while (e.perg && e.perg.tipo !== 'prioridade') respE(e, o => o.o === undefined || o.o === urso.id);
+  resolveCom(e, () => -1);
+  const le = () => [urso.marc.shadow || 0, M.temKw(e, urso, 'sombra'), M.dadoDe(e, urso).sub.includes('Wraith'), M.dadoDe(e, urso).sub.includes('Bear')];
+  igual(le(), [1, true, true, true], 'marcador, sombra, Wraith além de Bear');
+  igual(M.sombraImpede(e, urso, ogro), true, 'o Ogro sem sombra não bloqueia');
+  M.mover(e, torre.id, 'cemiterio');
+  igual(le(), [1, true, true, true], 'a torre saiu: continua');
+  urso.marc.shadow = 0; e.vCamada = (e.vCamada || 0) + 1;
+  igual(le().slice(1), [false, false, true], 'sem o marcador: nem sombra nem Wraith');
+});
+
+caso('601.3e', "lote 121 — Timely Ward: fora da hora de feitiço só conjura se puder mirar um comandante, e aí só mira ele; na sua principal encanta qualquer criatura", () => {
+  const monta = (cmdNoCampo: boolean) => {
+    const e = cena({ cmd: ['Krenko, Mob Boss'], campo: [...enche(4, 'Plains'), ...enche(4, 'Mountain')].map(n => [0, n]).concat([[0, 'Grizzly Bears']]), mao: [[0, 'Timely Ward']] });
+    M.avancar(e); if (cmdNoCampo) { conj(e, 'Krenko, Mob Boss'); resolveCom(e, () => -1); }
+    return e;
+  };
+  const tw = (e: EstadoTeste) => e.objs[e.jogs[0].zonas.mao.find(id => e.objs[id].n === 'Timely Ward')!];
+  const noCombate = (e: EstadoTeste) => { e.turno.passo = 'declararBloqueadores'; e.turno.prio = 0; (e as Estado).perg = null; };
+  const a = monta(false);
+  igual(M.podeConjurar(a, 0, tw(a)), true, 'na principal: conjura (há o Urso)');
+  noCombate(a); igual(M.podeConjurar(a, 0, tw(a)), false, 'no combate, sem comandante no campo: não conjura');
+  const b = monta(true), kr = objN(b, 0, 'Krenko, Mob Boss');
+  igual(kr.zona, 'campo', 'Krenko no campo');
+  noCombate(b); igual(M.podeConjurar(b, 0, tw(b)), true, 'no combate, com o comandante: conjura');
+  igual([M.lampejoMira(b, 0, tw(b)), M.lampejoMira(a, 0, tw(a))], [true, false], 'lampejo só com comandante para mirar');
+  const id = tw(b).id; M.iniciarProc(b, { tp: 'conjurar', j: 0, id });
+  while (b.perg && !['encantar', 'prioridade'].includes(b.perg.tipo)) respE(b, () => true);
+  igual([!!b.perg && b.perg.tipo === 'encantar', b.objs[id].zona, b.objs[id].pil && b.objs[id].pil.encObj.o], [false, 'pilha', kr.id], 'no combate só pode mirar o comandante (sem pergunta: sobra um alvo)');
+});
+
+caso('702.40a', "lote 121 — Ral, Crackling Wit −10: o emblema dá tempestade a TODA instantânea e feitiço seu (criatura não; mágica do oponente não) e fica mesmo sem o Ral", () => {
+  const e = cena({ campo: [[0, 'Ral, Crackling Wit']], mao: [[0, 'Grizzly Bears'], [0, 'Shock'], [0, 'Lightning Bolt'], [1, 'Shock']] }); e.pend = [];
+  const ral = objN(e, 0, 'Ral, Crackling Wit'), fx = M.carta('Ral, Crackling Wit').atv[2].fx;
+  ok(M.fxSuportado(fx), 'efeito aceito'); M.executar(e, fx[1], ctxFonte(0, ral.id), null);
+  M.mover(e, ral.id, 'cemiterio');
+  const conj = (j: number, n: string) => { const o = naMao(e, j, n); M.mover(e, o.id, 'pilha'); const p = e.objs[o.id]; p.ctrl = j; M.evento(e, { ev: 'conjura', id: p.id, j }); return p; };
+  igual(M.kwNaPilha(e, conj(0, 'Grizzly Bears'), 'tempestade'), 0, 'criatura: não');
+  const sh = conj(0, 'Shock'), lb = conj(0, 'Lightning Bolt');
+  igual([M.kwNaPilha(e, sh, 'tempestade'), M.kwNaPilha(e, lb, 'tempestade')], [1, 1], 'as duas têm tempestade');
+  igual(M.kwNaPilha(e, conj(1, 'Shock'), 'tempestade'), 0, 'a do oponente: não');
 });
 
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {

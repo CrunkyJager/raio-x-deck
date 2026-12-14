@@ -354,15 +354,11 @@ M.sacContaOk = (c: any, chaves: (c: any, l: string[]) => boolean) => {
   return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
 };
 
-// ---- recompra (Buyback, CR 702.27a): custo adicional opcional; pago, a carta volta para a mão ao resolver (anulada vai ao cemitério) ----
-const recompraDe = (d: any) => (d.kw || []).find((k: any) => k.k === 'recompra' && k.custo);
-/** opções de conjurar: a com recompra primeiro (o agente pega a primeira que fecha) */
-M.opcRecompra = (d: any, l: any[]) => recompraDe(d) ? l.flatMap(o => [{ ...o, recompra: true }, o]) : l;
-M.custoRecompra = (d: any, c: any, opc: any) => opc.recompra && recompraDe(d) ? M.somaCusto(c, recompraDe(d).custo) : c;
-/** ao sair da pilha: paga a recompra e resolveu → mão (a cópia já sumiu antes) */
-M.voltaRecompra = (e: Estado, o: Obj, sim: boolean) => {
-  if (!sim || o.copia) return false;
-  M.mover(e, o.id, 'mao'); M.log(e, o.n, 'volta para a mão (recompra)'); return true;
+// ---- "entra com um marcador para cada … que você já controla" (614.12; Giada, Font of Hope: "Angel you already control"):
+// a conta olha o campo de antes de ela entrar; o motor conta com ela já no campo, então a que entra sai da conta ----
+M.contaEntrando = (e: Estado, o: Obj, v: any, cx: Ctx): number => {
+  const c = v && typeof v === 'object' && M.qn(v).conta, fc = c && c.o === 'quantos' && c.de && c.de.f;
+  return fc && (fc.zona || 'campo') === 'campo' && o.zona === 'campo' && M.bate(e, o, { ...fc, zona: 'campo' }, cx) ? v.mult || 1 : 0;
 };
 
 // ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----

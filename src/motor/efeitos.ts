@@ -99,7 +99,7 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
     || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every((t: Ficha) => !!t && typeof t === 'object')))
     && (s.talvez === undefined || (s.talvez === true && !!s.muda.trocaPor)),
   marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || Number.isInteger(s.muda.soma) || s.muda.impedir === true)
-    && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog'].includes(k)) && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente') && !s.quem)),   // jog: no jogador (Winding Constrictor)
+    && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog', 'poe'].includes(k)) && (s.poe === undefined || s.poe === 'voce') && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'cadaJogador') && !s.quem)),   // jog: no jogador (Winding Constrictor); poe: só quando você põe (Innkeeper's Talent)
   // morre / vaiCemiterio (CR 614.1a, lido no M.mover): muda.para (Liesa), "exile com marcador" (Ravenloft), "embaralhe no grimório" (Blightsteel)
   morre: s => saidaOk(s),
   vaiCemiterio: s => saidaOk(s),
@@ -153,7 +153,7 @@ M.porMarcadores = (e, o, t, q) => {
   let soma = 0, mult = 1;
   for (const { F, s } of substsDe(e, 'marcador')) {
     if ((s.marc && s.marc !== t) || s.jog) continue;
-    if (!substQuem(e, F, s, o) || !substSe(e, F, s)) continue;
+    if (!substQuem(e, F, s, o) || !substSe(e, F, s) || (s.poe && (e.agente ?? o.ctrl) !== F.ctrl)) continue;   // poe: quem resolve o efeito põe
     if (s.muda.impedir) return 0;
     if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult;
   }
@@ -166,8 +166,8 @@ M.porMarcadores = (e, o, t, q) => {
 M.qtdMarcadorJogador = (e: Estado, j: number, t: string, q: number) => {
   let soma = 0, mult = 1;
   for (const { F, s } of substsDe(e, 'marcador')) {
-    if (!s.jog || (s.marc && s.marc !== t) || (s.jog === 'voce') !== (F.ctrl === j) || !substSe(e, F, s)) continue;
-    if (s.muda.impedir) return 0;
+    if (!s.jog || (s.marc && s.marc !== t) || (s.jog === 'voce' ? F.ctrl !== j : s.jog === 'oponente' && F.ctrl === j) || !substSe(e, F, s)) continue;
+    if (s.poe && (e.agente ?? j) !== F.ctrl) continue; if (s.muda.impedir) return 0;   // cadaJogador: qualquer um
     if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult;
   }
   return (q + soma) * mult;
@@ -182,7 +182,7 @@ export function entraComMarcadores(e: Estado, o: Obj, x?: number) {
       let v = s.muda.marcadores[t];
       const cx = { voce: F.ctrl, este: F.id, x: F.id === o.id ? x || 0 : 0, lki: {}, alvos: [], ilegal: {} };
       if (v && typeof v === 'object' && M.qn(v).conta && M.qn(v).conta.de === 'X') v = (cx.x) * (v.mult || 1) + (v.soma || 0);
-      const q = qtdDe(e, v, cx);
+      const q = qtdDe(e, v, cx) - M.contaEntrando(e, o, v, cx);   // 614.12: a que entra não se conta (fx/extra.ts)
       if (q > 0) M.porMarcadores(e, o, t, q);
     }
   }
