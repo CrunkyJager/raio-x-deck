@@ -278,5 +278,12 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   (vem do T77: Mox conta como terreno; BONESINGER confirmou). Óin the Brave provado. REPROVADA: Opal Palace (aoGastar não dispara no pagamento automático;
   com o SPIRITSEER).
 - 12/12 ~00h30: com tudo acima juntado: npm test 3088 ok / 3 pulados; check 0 erros; 200 partidas Stangg erros 0 (16.5/36/19/28.5%; turno 9.5); lacunas 0 nos decks.
+- 12/12 ~01h: lote 38 (banco30-lote38, 25 verdes, 0 reprovadas): Alesha, Arabella, Aurelia the Law Above, Commissar Severina Raine,
+  Ingris Stingerquill, Kellogg, Mishra Claimed by Gix, Otharri, Zurgo Stormrender, Chivalric Alliance, Fervent Charge, Mardu Ascendancy,
+  Rising of the Day, Windcrag Siege (Mardu e Jeskai), Nekusar, Font of Mythos, Faerie Mastermind, Jace's Archivist, Master of the Feast,
+  Scrawling Crawler, Seizan, Stormfist Crusader, Fevered Visions, Phyrexian Tyranny, Solphim.
+- Dicas do lote 38: iniciativa é 'primeiroAtaque'. A cena começa na minha principal1: andaAte(e,'manutencao') já cai na manutenção do
+  OPONENTE; o meu próximo turno = manutencao → compra → manutencao. andaAte para um passo onde já se está não anda. Gatilho do passo
+  final do oponente: parar em 'final' com ele ativo, ler, M.avancar + resolveTudo (passoFinal atravessa para o meu turno).
 ## Próximo
-1. Lote 38 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).
+1. Lote 39 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum; do lote 38 ficaram Breena (precisa 2 oponentes), Caesar, Etali, Karlach, Firebender Ascension, Reconnaissance, Teferi's Protection, Forced Fruition, Molten Psyche, Isshin, The Battle of Bywater, Nissa Resurgent Animist, Wrenn and Seven).
