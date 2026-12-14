@@ -172,7 +172,7 @@ prova('Emperor Mihail II', 'pode conjurar mágicas de Tritão do topo do grimór
   const c = cena({ campo: [[0, 'Forest'], [0, 'Island']], mao: [A] }); noGrim(c, KF); ok(!podeConjurar(c, KF), 'controle: sem o Mihail não');
   const s = cena({ campo: [[0, 'Emperor Mihail II'], [0, 'Forest'], [0, 'Island']], mao: [[0, KF], A] }); joga(s, KF); igual(fichas(s).length, 0, 'sem {1} sobrando: sem ficha');
 });
-reprovada('Herald of Secret Streams', 'suas criaturas com marcador +1/+1 não podem ser bloqueadas', 'Grizzly Bears com um +1/+1 ataca e o Hill Giant ainda é oferecido como bloqueador: o combate (bloqueiaEste) só lê naoPodeSerBloqueada com afeta "este", de Equipamento/Aura ou temporário; a estática com filtro em outra permanente (afeta {Creature, ctrl voce, comMarcador +1/+1}) não é lida. Mesma forma no banco: Champion of Lambholt, Shifting Sliver', () => {
+prova('Herald of Secret Streams', 'suas criaturas com marcador +1/+1 não podem ser bloqueadas', () => {
   const c = cena({ campo: [[0, 'Herald of Secret Streams'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); ok(bloqueadores(c, ['Grizzly Bears']).includes('Hill Giant'), 'sem marcador: bloqueável');
   const e = cena({ campo: [[0, 'Herald of Secret Streams'], [0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }], [1, 'Hill Giant']] }); igual(bloqueadores(e, ['Grizzly Bears']), [], 'com marcador: não'); igual(vida(e, 1), 37);
 });
@@ -232,7 +232,7 @@ prova('Prime Speaker Zegana', 'entra com X +1/+1, X = maior poder entre suas out
 prova('Seafloor Oracle', 'Tritão seu causa dano de combate a jogador: compra 1', () => {
   const e = cena({ campo: [[0, 'Seafloor Oracle'], [0, KF], [0, 'Grizzly Bears']] }); const m0 = mao(e); ataca(e, ['Seafloor Oracle', KF, 'Grizzly Bears']); igual(mao(e) - m0, 2, 'dois Tritões bateram (o Urso não conta)'); igual(vida(e, 1), 34);
 });
-reprovada('Singer of Swift Rivers', 'lampejo; entra: marcador de escudo em outra criatura alvo sua; você conjura mágicas de Tritão como se tivessem lampejo', 'o marcador shield entra no Urso (marc.shield = 1), mas o Murder destrói o Urso assim mesmo: o motor não tem a regra do marcador de escudo (122.1c: se seria destruída ou levaria dano, tira o escudo em vez disso). PROVADO: lampejo dela, Tritão com lampejo no turno do oponente (o Elfo não), e ela mesma não é alvo', () => {
+prova('Singer of Swift Rivers', 'lampejo; entra: marcador de escudo em outra criatura alvo sua; você conjura mágicas de Tritão como se tivessem lampejo', () => {
   const t = cena({ campo: [[0, 'Forest'], [0, 'Island'], [0, 'Wastes'], [0, 'Forest'], [0, 'Island'], [0, 'Grizzly Bears']], mao: [[0, 'Singer of Swift Rivers'], [0, KF], [0, 'Llanowar Elves']] }); turnoDele(t);
   ok(temOp(t, 'conjurar', 'Singer of Swift Rivers'), 'lampejo: sai no turno dele'); ok(!temOp(t, 'conjurar', KF), 'o Tritão ainda não'); conj(t, 'Singer of Swift Rivers'); resolveTudo(t, alvoN(t, 'Grizzly Bears', 0)); minhaVez(t);
   ok(temOp(t, 'conjurar', KF), 'com a Singer o Tritão tem lampejo'); ok(!temOp(t, 'conjurar', 'Llanowar Elves'), 'o Elfo não');
