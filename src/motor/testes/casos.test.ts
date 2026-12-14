@@ -735,6 +735,12 @@ caso('702.110b', 'ameaça: um bloqueador só não fecha a declaração', () => {
   ate(e, 'ordemDano'); respC(e, () => true); ateFimCombate(e);
   ok(!objN(e, 0, 'Boggart Brute'), 'Brute sobreviveu a dois');
 });
+caso('702.110b', 'ameaça e uma candidata só: o bloqueio que nunca fecha não é oferecido (Mesa no celular 14/12: a pergunta voltava igual)', () => {
+  const e = combate([[0, 'Boggart Brute'], [1, 'Grizzly Bears']]);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Boggart Brute')); fecha(e, 'atacar');
+  if (e.perg && e.perg.tipo === 'bloquear') ok(!opsDe(e, 'bloquear').length && opsDe(e, 'pronto').length === 1, 'só pronto');
+  else ok(true, 'sem pergunta de bloqueio');
+});
 caso('702.16b', 'proteção do preto: não é bloqueada por criatura preta e não leva dano dela (702.16e)', () => {
   const e = combate([[0, 'White Knight'], [1, 'Phyrexian Rager'], [1, 'Grizzly Bears']]);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'White Knight')); fecha(e, 'atacar');
@@ -1514,7 +1520,7 @@ caso('509.1c', 'bloqueio obrigatório contra ameaça (702.110b): com outra candi
     M.executar(e, { op: 'modificar', em: { alvo: 0 }, est: [{ modo: 'deveBloquear', afeta: 'este' }], dura: 'fimDoTurno' },
       { voce: 0, este: hg.id, alvos: [[{ o: hg.id, ts: hg.ts }]], ilegal: {}, lki: { alvos: [] }, ev: {} }, null);
     atacaCom(e, objN(e, 0, 'Cena Ameacador')); fecha(e, 'atacar');
-    if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+    if (!(e.perg && e.perg.tipo === 'bloquear') && defs.length > 1) ate(e, 'bloquear');
     return e;
   };
   const e = monta(['Hill Giant', 'Elvish Mystic']);
@@ -1525,7 +1531,7 @@ caso('509.1c', 'bloqueio obrigatório contra ameaça (702.110b): com outra candi
   if (e.perg && e.perg.tipo === 'bloquear') pronto(e);
   igual(e.turno.combate.atk[0].bloq.length, 2, 'as duas bloquearam (opção única: o núcleo junta a outra)');
   const f = monta(['Hill Giant']);
-  igual(opsDe(f, 'pronto').length, 1, 'sem ajudante: bloquear sozinha é ilegal, o requisito cai');
+  ok(!(f.perg && f.perg.tipo === 'bloquear') || (opsDe(f, 'pronto').length === 1 && !opsDe(f, 'bloquear').length), 'sem ajudante: bloquear sozinha é ilegal, o requisito cai e o bloqueio nem é oferecido');
   const g = monta(['Hill Giant', 'Elvish Mystic']);
   const k = M.agenteBasico()(g, g.perg); igual(g.perg.ops[k].a, 'bloquear', 'o agente cumpre');
 });

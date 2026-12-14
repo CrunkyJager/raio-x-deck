@@ -287,6 +287,9 @@ M.PROC.bloquear = (e, P, ask) => {
   for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu) quem = s.escolhe;
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
+  // ameaça sem bloqueadores que cheguem (702.110b): com menos candidatas do que o mínimo, o bloqueio nunca fecha; não oferecer
+  // (na Mesa a única saída era "desfazer", respondida sozinha, e a mesma pergunta voltava igual)
+  const semComo = new Set(M.lote(() => meus.filter(i => { const a = e.objs[C.atk[i].id], mn = M.minBloq(e, a); return mn > 1 && cands.filter(id => bloqueiaEste(e, e.objs[id], a)).length < mn; })));
   for (;;) {
     const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;
     // 702.110b: ameaça precisa de dois ou mais; fechar só quando nenhuma está com um só
@@ -296,7 +299,7 @@ M.PROC.bloquear = (e, P, ask) => {
       if (bl[id] !== undefined) continue;
       const rq = requisitoBloqueio(e, e.objs[id], meus, C, cands, bl);
       if (rq) devem.push(id);
-      for (const i of meus) if ((!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
+      for (const i of meus) if (!semComo.has(i) && (!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
     } });
     const lim = M.limBloqueio(e, C, d);                                                  // "can't block with more than one creature this combat" (Mirri, 509.1c)
     if (lim !== undefined && Object.keys(bl).length >= lim) { ops.length = 0; devem.length = 0; }
