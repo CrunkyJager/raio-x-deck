@@ -283,13 +283,10 @@ M.PROC.bloquear = (e, P, ask) => {
   const bl = P.bl = P.bl || {};                                                           // bloqueador → índice do atacante
   // "and you choose how those creatures block" (Brutal Hordechief): quem controla o efeito declara os bloqueios de toda criatura
   // dos oponentes, mesmo as que entraram depois (rulings); com dois, vale o último a resolver (e.temp na ordem)
-  let quem = d;
+  let quem = d; const semComo = M.semComoBloquear(e, C, meus, cands);   // ameaça sem bloqueadoras que cheguem (fx/extra.ts)
   for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu) quem = s.escolhe;
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
-  // ameaça sem bloqueadores que cheguem (702.110b): com menos candidatas do que o mínimo, o bloqueio nunca fecha; não oferecer
-  // (na Mesa a única saída era "desfazer", respondida sozinha, e a mesma pergunta voltava igual)
-  const semComo = new Set(M.lote(() => meus.filter(i => { const a = e.objs[C.atk[i].id], mn = M.minBloq(e, a); return mn > 1 && cands.filter(id => bloqueiaEste(e, e.objs[id], a)).length < mn; })));
   for (;;) {
     const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;
     // 702.110b: ameaça precisa de dois ou mais; fechar só quando nenhuma está com um só
