@@ -888,6 +888,10 @@
      "type": "boolean",
      "description": "incitada (701.38): por incitar de qualquer jogador ou por Aura que incita (Puppet Master: \"one or more goaded creatures\")"
     },
+    "ctrlFeridoEmCombatePorEste": {
+     "const": true,
+     "description": "o controlador deste objeto levou dano de combate da fonte que lê o filtro ('este') neste turno, e ela ainda é o mesmo objeto (Steel Hellkite: \"whose controller was dealt combat damage by this creature this turn\")"
+    },
     "feriuVoceNoTurno": {
      "const": true,
      "description": "este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: \"target creature that dealt damage to you this turn\")"
@@ -2849,6 +2853,10 @@
     },
     "cores": {
      "type": "string"
+    },
+    "qtd": {
+     "$ref": "#/$defs/qtd",
+     "description": "mobilizar X no lugar do n fixo, lido quando o gatilho resolve; 'este' é a criatura que tem a palavra-chave (Infantry Shield: \"mobilize X, where X is its power\")"
     },
     "n": {
      "type": "integer",
