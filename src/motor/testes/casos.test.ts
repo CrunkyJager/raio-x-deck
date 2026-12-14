@@ -8475,6 +8475,15 @@ caso('603.2', "Firebender Ascension: o atacar de uma criatura sua dispara uma ha
   }
 });
 
+caso('707.10', "duas Firebender Ascension: cada uma copia só a habilidade original, não a cópia da outra (banco de 30, Isshin: as cópias dobravam a cada gatilho e a partida não acabava)", () => {
+  const e = combate([[0, 'Firebender Ascension', { obj: {} }], [0, 'Firebender Ascension', { obj: {} }], [0, 'Audacious Thief']]);
+  const th = objN(e, 0, 'Audacious Thief'); th.doente = false;
+  for (const id of e.campo) if (e.objs[id].n === 'Firebender Ascension') e.objs[id].marc.quest = 5;
+  const m0 = e.jogs[0].zonas.mao.length;
+  ate(e, 'atacar'); atacaCom(e, th, { jog: 1 }); fecha(e, 'atacar'); resolveCom(e);
+  igual(e.jogs[0].zonas.mao.length - m0, 3, 'original + uma cópia de cada Ascension: compra 3');
+});
+
 caso('603.3b', "Firebender Ascension na outra ordem de campo: o agente põe o gatilho que copia por cima, então a habilidade ainda está na pilha (707.10)", () => {
   for (const ordem of [0, 1]) {
     const L: any[] = [[0, 'Firebender Ascension', { obj: {} }], [0, 'Audacious Thief']]; if (ordem) L.reverse();
