@@ -108,7 +108,7 @@ export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
 }
 export function pagarMana(e: Estado, j: number, pl: PlanoPago, custo: Custo, x: number, para?: Obj | null, mag = false) {
   if (pl.improv) { for (const id of pl.improv) M.virarObj(e, e.objs[id]); custo = pl.custo!; }   // improvisar (702.126a) e convocar (702.51a)
-  if (para && M.temKw(e, para, 'convocar')) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
+  if (para && M.convoca(e, j, para)) para.convocou = (pl.improv || []).map(id => ({ id, ts: e.objs[id].ts }));   // "each creature that convoked this spell" (Lethal Scheme, 702.51c)
   if (pl.delve) { for (const id of pl.delve) M.mover(e, id, 'exilio'); custo = pl.custo!; }       // delve (702.66a)
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para); const C0 = { ...e.jogs[j].reserva };
   const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // restrita 106.6; gasta 601.2h; convergir 207.2c

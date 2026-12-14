@@ -1406,7 +1406,7 @@ export interface RxFx {
    */
   paraEste?: boolean;
   /**
-   * perderAMenosQue: quantas repetições (X)
+   * perderAMenosQue: quantas repetições (X) · proliferar: "proliferate X times" (Expansion Algorithm)
    */
   vezes?: RxQtd;
   /**

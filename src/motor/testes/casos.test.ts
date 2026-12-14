@@ -13432,6 +13432,49 @@ caso('701.16', "lote 123 — Genesis Ultimatum: 'any number' — você escolhe q
   igual([e.campo.map((id: number) => e.objs[id].n), e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n).filter((n: string) => n !== 'Genesis Ultimatum').sort()], [['Grizzly Bears'], ['Forest', 'Hill Giant', 'Shock', 'Sol Ring']], 'só o urso no campo; as outras 4 na mão');
 });
 
+caso('106.6', "lote 124 — Pyromancer's Goggles: a mana gasta numa instantânea/feitiço vermelha copia a mágica (gatilho); noutra mágica, nada", () => {
+  const e = cena({ campo: [[0, "Pyromancer's Goggles"], [0, 'Mountain']], mao: [[0, 'Pyretic Ritual'], [0, 'Sol Ring']] });
+  const C = M.carta("Pyromancer's Goggles"), og = objN(e, 0, "Pyromancer's Goggles"), J = e.jogs[0];
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  M.avancar(e); conj(e, 'Pyretic Ritual');
+  resolvePilha(e); igual([og.virada, J.reserva.R], [true, 6], 'os óculos pagaram: o ritual e a cópia dão {R}{R}{R} duas vezes');
+  J.reserva = M.zeroMana(); og.virada = false; (e as Estado).perg = null; M.avancar(e); conj(e, 'Sol Ring');
+  igual([og.virada, e.campo.filter((id: number) => e.objs[id].n === 'Sol Ring').length, e.pend.length], [true, 1, 0], 'gasta num artefato: sem cópia');
+});
+
+caso('106.6', "lote 124 — Jade Orb of Dragonkind: a mana gasta numa mágica de Dragão faz ele entrar com +1/+1 a mais e ter resistência a magia até o seu próximo turno; noutra criatura, nada", () => {
+  const e = cena({ campo: [[0, 'Jade Orb of Dragonkind'], ...terras(3, 'Mountain')], mao: [[0, 'Thunderbreak Regent'], [0, 'Hill Giant']] });
+  const C = M.carta('Jade Orb of Dragonkind'), orbe = objN(e, 0, 'Jade Orb of Dragonkind');
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  M.avancar(e); conj(e, 'Thunderbreak Regent'); ok(orbe.virada, 'o orbe pagou'); resolvePilha(e);
+  const dr = objN(e, 0, 'Thunderbreak Regent');
+  igual([dr.marc['+1/+1'] || 0, M.temKw(e, dr, 'antimagia')], [1, true], 'o Dragão entrou com 1 marcador e resistência a magia');
+  e.turno.n += 1; M.limpaTemp?.(e); for (const id of e.campo) e.objs[id].virada = false; e.jogs[0].reserva = M.zeroMana();
+  (e as Estado).perg = null; M.avancar(e); conj(e, 'Hill Giant'); resolvePilha(e);
+  igual([orbe.virada, objN(e, 0, 'Hill Giant').marc['+1/+1'] || 0, M.temKw(e, objN(e, 0, 'Hill Giant'), 'antimagia')], [true, 0, false], 'gasta num Gigante: nada');
+});
+
+caso('701.34', "lote 124 — Expansion Algorithm: prolifera X vezes (X=3: +3 de cada marcador escolhido; X=0: nada)", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]] }), C = M.carta('Expansion Algorithm'), urso = objN(e, 0, 'Grizzly Bears');
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.fx), 'efeito aceito');
+  const escolhe = (_j: number, _t: string, ops: Opcao[]) => ops.find(o => o.id === urso.id) || ops[0]; let vezes = 0;
+  const ouve = M.evento; M.evento = (x: Estado, ev: any) => { if (ev.ev === 'prolifera') vezes++; return ouve(x, ev); };
+  try {
+    M.executar(e, C.fx[0], { ...ctxFonte(0, -1), x: 0 }, escolhe); igual([urso.marc['+1/+1'], vezes], [1, 0], 'X=0: não prolifera');
+    M.executar(e, C.fx[0], { ...ctxFonte(0, -1), x: 3 }, escolhe); igual([urso.marc['+1/+1'], vezes], [4, 3], 'X=3: três vezes');
+  } finally { M.evento = ouve; }
+});
+
+caso('702.51', "lote 124 — Caetus, Sea Tyrant of Segovia (verso da Invasion of Segovia): as SUAS mágicas não criatura têm convocar; as de criatura e as do oponente, não", () => {
+  const e = cena({ campo: [[0, 'Invasion of Segovia', { obj: { face: 0 } }], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears']], mao: [[0, 'Mind Stone'], [0, 'Hill Giant'], [1, 'Mind Stone']] });
+  const C = M.carta('Invasion of Segovia').faces[0]; ok(!C.falta, 'sem falta');
+  const ms = naMao(e, 0, 'Mind Stone'), hg = naMao(e, 0, 'Hill Giant'), dele = naMao(e, 1, 'Mind Stone');
+  M.avancar(e);
+  igual([M.convoca(e, 0, ms), M.podeConjurar(e, 0, ms), M.convoca(e, 0, hg), M.podeConjurar(e, 0, hg), M.convoca(e, 1, dele)], [true, true, false, false, false], 'só a sua não criatura convoca');
+  conj(e, 'Mind Stone'); resolvePilha(e);
+  igual([e.campo.filter((id: number) => e.objs[id].ctrl === 0 && e.objs[id].virada).length, !!objN(e, 0, 'Mind Stone')], [2, true], 'duas criaturas suas viradas pagaram a pedra');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
