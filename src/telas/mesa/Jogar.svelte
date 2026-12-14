@@ -99,6 +99,7 @@
   // Felipe 04/12: clique esquerdo na carta da mão joga/conjura direto (sem menu); o direito amplia (direito())
   // escolha com cartas: janela grande em carrossel (marca e confirma, ou clique duplo)
   let escV = $state<any>(null), escSome = $state(false), trilho = $state<HTMLElement | null>(null);
+  const toque = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;   // celular: sem clique duplo nem botão direito
   // escolhendo alvo: seta da fonte até o alvo marcado na janela (aparece ao clicar em "Ver a mesa")
   const setaAlvo: Seta[] = $derived.by(() => {
     if (!q || q.tipo !== 'escolha' || !q.x || escV == null) return [];
@@ -331,7 +332,7 @@
       <div class="ja-car">{#if grade.length > 3}<button class="ja-seta" onclick={rola(-1)} aria-label="Anteriores">‹</button>{/if}
         <div class="ja-trilho" bind:this={trilho}>{#each grade as G}<button class="jgo esc {G.x.v === escV ? 'on' : ''}" onclick={(e) => { e.stopPropagation(); escV = G.x.v; }} ondblclick={(e) => { e.stopPropagation(); acao({ tipo: 'resp', k: G.x.v }); }} title="{G.x.n}{G.q > 1 ? ` (${G.q} cópias)` : ''} — clique marca, clique duplo escolhe; botão direito amplia" disabled={T.trava}>{#if G.C.im}<img src={G.C.im[1] || G.C.im[0]} alt={G.C.nome} data-zoom={G.C.im[1]}>{:else}<span class="mtok"><b>{G.C.nome}</b>{#if G.C.tok}<i>ficha</i>{/if}</span>{/if}{#if G.x.v === escV}<i class="pg-v">✓</i>{/if}{#if G.q > 1}<em class="jq">×{G.q}</em>{/if}<small>{G.rot}</small></button>{/each}</div>
         {#if grade.length > 3}<button class="ja-seta" onclick={rola(1)} aria-label="Próximas">›</button>{/if}</div>
-      <p class="ja-esc-dica">Clique na carta e confirme (ou clique duas vezes). Botão direito: ampliar a carta.</p>
+      <p class="ja-esc-dica">{toque ? 'Toque na carta e depois em Confirmar. Para ampliar, segure o dedo na carta.' : 'Clique na carta e confirme (ou clique duas vezes). Botão direito: ampliar a carta.'}</p>
       <footer>{#each q.ops.filter((x: any) => !x.c) as x}<button class="btn" data-b={x.v} disabled={T.trava}>{x.n}</button>{/each}<button class="btn primary" onclick={(e) => { e.stopPropagation(); acao({ tipo: 'resp', k: escV }); }} disabled={T.trava || escV == null}>Confirmar</button></footer>
     </div></div>{/if}
   {#if ver}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
