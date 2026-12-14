@@ -29,6 +29,10 @@ M.memAtrasado = (e: Estado, q: Gatilho, ctx: Ctx, jog?: number) => {
   // mover {alvo:N} com de (Oath of Teferi, Eerie Interlude: "return it at the beginning of the next end step"): o alvo já é
   // objeto novo no exílio (400.7) e é achado pelo que o efeito de antes moveu (610.3), como no Ephemerate (fx/zonas.ts)
   if (fx.includes('"anterior"') || fx.includes('"lembrada"') || moveAlvoDe(q.fx)) mem.movidos = (ctx.movidos || []).slice();
+  // em 'doEvento' num atrasado de fase = o objeto do evento que o criou (Liesa: "return that card at the next end step"),
+  // com o ts de agora: se mudar de zona até lá, é outro objeto (400.7)
+  const oEv = q.ev === 'fase' && fx.includes('"doEvento"') && ctx.ev && ctx.ev.id !== undefined ? e.objs[ctx.ev.id] : null;
+  if (oEv) mem.ev = { id: oEv.id, ts: oEv.ts };
   if (q.quem && q.quem.lembrada) {
     const alvos: Ref[] = (ctx.alvos || []).flat().map((a: any) => e.objs[a.o]).filter(Boolean).map((o: any) => ({ id: o.id, ts: o.ts }));
     mem.lembradas = (ctx.criadas || []).length ? ctx.criadas.slice() : alvos;

@@ -5,7 +5,7 @@ import { qtdOk, substQuem, substSe, substsDe } from './efeitos';
 // dano "mais N" (Torbran) ou "mais o número de marcadores…" (Fated Firepower): número ou quantidade contada (CR 614.1a)
 M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'object' && qtdOk(q));
 
-// dano (CR 615, 614.1a): dobrar (mult), metade arredondada para cima, prevenir, "todo menos N" (teto). jog = o jogador
+// dano (CR 615, 614.1a): dobrar (mult), prevenir metade (arredondada para cima), prevenir, "todo menos N" (teto). jog = o jogador
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
 M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
 // "all damage that would be dealt to you is dealt to enchanted creature instead" (Pariah, 614.9): a fonte causa o dano à
@@ -72,7 +72,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   for (const { F, s } of lista) if (s.muda.soma !== undefined) q += M.qtd(e, s.muda.soma, { voce: F.ctrl, este: F.id }) || 0;
   // "deals damage equal to [power] instead" se menor (Ojer Axonil): depois da soma e antes da metade, a ordem que dá menos (616.1)
   for (const { F, s } of lista) if (s.muda.piso !== undefined) q = Math.max(q, M.qtd(e, s.muda.piso, { voce: F.ctrl, este: F.id }) || 0);
-  for (const r of lista) if (r.s.muda.metade) q = Math.ceil(q / 2);
+  // "prevent half that damage, rounded up" (Gisela): passa a metade arredondada para baixo
+  if (!M.danoNaoPrevenivel(e)) for (const r of lista) if (r.s.muda.metade) q = Math.floor(q / 2);
   // "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Serra the Benevolent, Worship)
   if (jog !== undefined && lista.some(r => r.s.muda.vidaMin === 1)) q = Math.max(0, Math.min(q, e.jogs[jog].vida - 1));
   return q;
