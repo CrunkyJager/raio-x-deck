@@ -86,7 +86,7 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Artifact'); }).length;
   }
   if (para && M.temKw(e, para, 'delve')) t += cemDelve(e, j, excluir, para).length;   // cada carta exilada do cemitério paga {1} (702.66)
-  if (para && M.temKw(e, para, 'convocar')) {                       // as criaturas que não dão mana pagam 1 cada (702.51)
+  if (para && M.convoca(e, j, para)) {                       // as criaturas que não dão mana pagam 1 cada (702.51)
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Creature'); }).length;
   }
@@ -136,7 +136,7 @@ const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids,
 };
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) => {
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
-  if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
+  if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
   if (!para || para.hab || !G || !M.improvisa(e, j, para)) return plano0(e, j, custo, x, excluir, para);
   const fora = new Set(excluir || []);

@@ -158,3 +158,10 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
 M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar')
   || (e.efTemp || []).some((t: any) => t.proxMag && !t.mag && t.ctrl === j && t.est.some((s: any) => s.modo === 'continuo'
     && (s.kw || []).some((x: { k: string }) => x.k === 'improvisar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j })));
+// convocar na mágica o: a palavra-chave dela ou a dada por uma permanente sua ("Noncreature spells you cast have
+// convoke", Caetus, Sea Tyrant of Segovia; 702.51): vale já ao pagar (601.2f), como o improvisar acima
+M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || e.campo.some(id => {
+  const p = e.objs[id];
+  return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
+    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
+});

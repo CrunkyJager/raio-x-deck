@@ -2297,7 +2297,7 @@
     },
     "vezes": {
      "$ref": "#/$defs/qtd",
-     "description": "perderAMenosQue: quantas repetições (X)"
+     "description": "perderAMenosQue: quantas repetições (X) · proliferar: \"proliferate X times\" (Expansion Algorithm)"
     },
     "descartar": {
      "type": "boolean",
