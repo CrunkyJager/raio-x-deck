@@ -2611,9 +2611,9 @@ export interface RxContagem {
    */
   f?: RxFiltro;
   /**
-   * repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
+   * quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
    */
-  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas';
+  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas' | 'quantos';
   /**
    * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
    */

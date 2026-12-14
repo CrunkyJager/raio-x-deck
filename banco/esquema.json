@@ -4024,9 +4024,10 @@
       "maior",
       "maiorPorDono",
       "diferentes",
-       "repetidas"
+       "repetidas",
+      "quantos"
      ],
-     "description": "repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
+     "description": "quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
     },
     "marc": {
      "type": "string",

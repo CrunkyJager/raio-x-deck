@@ -2281,7 +2281,7 @@ caso('608.2c', 'Sword of the Meek: a habilidade que devolve a própria carta ao 
   const e = cena({ campo: [[0, 'Llanowar Elves'], [0, 'Llanowar Elves']] }); e.pend = [];
   const sw = e.por(0, 'Sword of the Meek', { zona: 'cemiterio' }), ts0 = sw.ts, [a, b] = e.campo.map(id => e.objs[id]);
   const fx = M.dadoDe(e, sw).gat![0].fx;
-  const resolve = (x: Obj) => { const ctx: any = { voce: 0, este: sw.id, alvos: [], ilegal: {}, lki: { este: { id: sw.id, ts: ts0 }, alvos: [] }, ev: { ev: 'entra', id: x.id, ts: x.ts } }; for (const f of fx) M.executar(e, f, ctx, null); };
+  const resolve = (x: Obj) => { const ctx: any = { voce: 0, este: sw.id, alvos: [], ilegal: {}, lki: { este: { id: sw.id, ts: ts0 }, alvos: [] }, ev: { ev: 'entra', id: x.id, ts: x.ts } }; for (const f of fx) M.executar(e, f, ctx, ((_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]) as any); };
   resolve(a); resolve(b);
   igual([sw.zona, sw.anexo && sw.anexo.id === a.id, [M.poder(e, a), M.resistencia(e, a)], [M.poder(e, b), M.resistencia(e, b)]], ['campo', true, [2, 3], [1, 1]]);
 });
@@ -10130,7 +10130,7 @@ caso('701.20', 'Pact Weapon: compra e REVELA; a equipada ganha +X/+X e você per
   igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, 'Hill Giant', 'no topo');
   const fx = M.carta('Pact Weapon').gat[0].fx; ok(M.fxSuportado(fx), 'o motor joga');
   const v = e.jogs[0].vida, ctx = ctxT(0, { este: objN(e, 0, 'Pact Weapon').id, ev: { ev: 'ataca', id: b.id, ts: b.ts } });
-  for (const f of fx) M.executar(e, f, ctx, null);
+  for (const f of fx) M.executar(e, f, ctx, ((_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]) as any);
   igual([v - e.jogs[0].vida, pr(e, b)], [4, [6, 6]], 'Hill Giant vm 4');
 });
 caso('107.1', 'Chromatic Orrery: compra uma carta por COR entre as suas permanentes (conta de {f} o cores junta diferentes)', () => {
@@ -13629,6 +13629,33 @@ caso('603.7', "lote 129 — Vivien, Monsters' Advocate −2: o gatilho da próxi
   const na = () => (e.atras || []).length;
   igual(na(), 1, 'gatilho atrasado criado'); M.fimAtrasados(e); igual(na(), 1, 'no mesmo turno continua');
   e.turno.n++; M.fimAtrasados(e); igual(na(), 0, 'no turno seguinte já não existe');
+});
+caso('119.3', "lote 130 — Reaper's Scythe: no seu passo final, um marcador de alma por jogador que perdeu vida no turno", () => {
+  const C = M.carta("Reaper's Scythe"); ok(!C.falta, 'sem falta'); ok(M.gatOk(C.gat[1]), 'gatilho aceito');
+  const e = cena({ campo: [[0, "Reaper's Scythe"]] }); const rs = objN(e, 0, "Reaper's Scythe");
+  const roda = () => M.executar(e, C.gat[1].fx[0], { voce: 0, este: rs.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const almas = () => (rs.marc || {}).soul || 0;
+  roda(); igual(almas(), 0, 'ninguém perdeu vida: nenhum marcador');
+  M.executar(e, { op: 'perderVida', quem: 'cadaOponente', qtd: 3 }, { voce: 0, este: rs.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const perderam = e.jogs.filter((J: any) => J.perdT && J.perdT.t === e.turno.n && J.perdT.n > 0).length; ok(perderam >= 1, 'os oponentes perderam vida');
+  roda(); igual(almas(), perderam, 'um marcador por jogador que perdeu vida (não pela vida perdida)');
+});
+caso('701.13', "lote 130 — Riverchurn Monument (Exhaust): cada jogador alvo mói pelo próprio cemitério", () => {
+  const C = M.carta('Riverchurn Monument'); ok(!C.falta, 'sem falta'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Riverchurn Monument']] }); for (const [j, n] of [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Wall of Omens']] as [number, string][]) e.por(j, n, { zona: 'cemiterio' });
+  const rm = objN(e, 0, 'Riverchurn Monument'), cem = (j: number) => e.jogs[j].zonas.cemiterio.length;
+  igual([cem(0), cem(1)], [1, 3], 'cemitérios de partida');
+  M.executar(e, A.fx[0], { voce: 0, este: rm.id, alvos: [[{ jog: 0 }, { jog: 1 }]], ilegal: {}, lki: { alvos: [] } }, null);
+  igual([cem(0), cem(1)], [2, 6], 'você mói 1 e o oponente mói 3');
+});
+caso('702.96b', "lote 130 — Winds of Abandon com sobrecarga: cada controlador busca um terreno básico por criatura exilada", () => {
+  const C = M.carta('Winds of Abandon'); ok(!C.falta, 'sem falta'); const fx = M.fxSobrecarga(C, C.fx); ok(fx, 'sobrecarga aceita');
+  const e = cena({ campo: [[1, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Wall of Omens']] });
+  const terr = (j: number) => e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Land')).length, t0 = terr(1);
+  const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of fx) M.executar(e, f, ctx, ((_j: number, _t: string, ops: any[]) => ops.find(o => o.id !== undefined) || ops[0]) as any);
+  igual(e.campo.filter(id => e.objs[id].ctrl === 1 && M.temTipo(e, e.objs[id], 'Creature')).length, 0, 'as duas criaturas dele foram exiladas');
+  ok(objN(e, 0, 'Wall of Omens').zona === 'campo', 'a sua fica'); igual(terr(1) - t0, 2, 'dois terrenos básicos virados, um por criatura');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
