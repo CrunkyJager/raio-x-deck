@@ -301,7 +301,8 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       }
       case 'destruir': case 'exilar': {
         if (fl === 'este' || fl === 'anterior' || fl === 'criadas' || fl === 'escolhida' && x.onde !== 'mag') break;
-        if (e.em && typeof e.em === 'object' && 'todos' in e.em) limpa(P, fl as F, x); else remove(P, fl, x, 'sai');
+        // só as permanentes de quem levou dano de combate desta criatura (Steel Hellkite): remoção cara, não limpa-mesa
+        if (e.em && typeof e.em === 'object' && 'todos' in e.em && !(fl as any).ctrlFeridoEmCombatePorEste) limpa(P, fl as F, x); else remove(P, fl, x, 'sai');
         break;
       }
       case 'dano': {
