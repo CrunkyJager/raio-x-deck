@@ -12288,6 +12288,16 @@ caso('106.6', "conserto 14/12: mana restrita com custo só de vida (Voldaren Est
   ok(M.podeConjurar(e, 0, e.objs[ids[0]]), 'o {B} do Vampiro sai da habilidade restrita'); ok(!M.podeConjurar(e, 0, e.objs[ids[1]]), 'o {G} do Urso não');
   e.jogs[0].vida = 1; ok(M.podeConjurar(e, 0, e.objs[ids[0]]), 'com 1 de vida ainda paga (119.4)'); e.jogs[0].vida = 0; ok(!M.podeConjurar(e, 0, e.objs[ids[0]]), 'sem vida para pagar: não');
 });
+caso('702.108', "conserto 14/12: destreza dada por palavra-chave de equipamento (Wizard's Staff) dispara, e dobra como qualquer gatilho da equipada (603.2d)", () => {
+  const monta = (preso: boolean) => { const e = cena({ campo: [[0, "Wizard's Staff"], [0, 'Archaeomancer'], [0, 'Grizzly Bears']] }); e.pend = []; const mago = objN(e, 0, 'Archaeomancer');
+    if (preso) objN(e, 0, "Wizard's Staff").anexo = { id: mago.id, ts: mago.ts }; const raio = e.por(0, 'Lightning Bolt', { zona: 'mao' }); M.evento(e, { ev: 'conjura', id: raio.id, j: 0 }); return e.pend.filter((g: any) => g.k === 'proeza').map((g: any) => g.n); };
+  igual(monta(true), ['Archaeomancer', 'Archaeomancer'], 'equipado: a destreza dispara duas vezes, só no Mago'); igual(monta(false), [], 'solto: ninguém tem destreza');
+});
+caso('601.2b', "conserto 14/12: alvo que depende do {X} (Bronzebeak Foragers: o card exilado de VM X) — a ativação é oferecida se há alvo para algum X pagável", () => {
+  const monta = (terras: number) => { const e = cena({ campo: [[0, 'Bronzebeak Foragers'], ...Array.from({ length: terras }, () => [0, 'Plains'] as [number, string])] }); const ave = objN(e, 0, 'Bronzebeak Foragers');
+    const gigante = e.por(1, 'Hill Giant', { zona: 'exilio' }); (gigante as any).exPor = { id: ave.id, ts: ave.ts }; return M.podeAtivar(e, 0, ave, 0); };
+  igual([monta(5), monta(4)], [true, false], 'VM 4: com cinco Planícies paga {4}{W}; com quatro não há X que sirva');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];

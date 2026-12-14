@@ -8,6 +8,7 @@ import './mana-plano';
 import './mana-sac';
 import './pilha';
 import './pilha/sacrificarX';
+import './pilha/alvos-x';
 import './pilha/barganha';   // 702.166: barganha
 import './pilha/equipe';   // teamwork N (HULK SMASH!)
 import './pilha/custosalt';

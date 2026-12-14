@@ -172,7 +172,7 @@ function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
     }
   }
   return n;
-}
+} M.gatExtras = extras;
 // fabricar N (CR 702.123a): gatilho de entrar implícito da palavra-chave
 const GAT_PERSISTIR = { ev: 'morre', fx: [{ op: 'persistir' }] };
 const GAT_IMORTAL = { ev: 'morre', fx: [{ op: 'persistir', marc: '+1/+1' }] };   // imortal (undying, 702.93a): o mesmo retorno, com +1/+1
