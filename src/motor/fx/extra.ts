@@ -365,15 +365,6 @@ M.contaEntrando = (e: Estado, o: Obj, v: any, cx: Ctx): number => {
   return fc && (fc.zona || 'campo') === 'campo' && o.zona === 'campo' && M.bate(e, o, { ...fc, zona: 'campo' }, cx) ? v.mult || 1 : 0;
 };
 
-// ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----
-M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
-  ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))
-    .map((s: any) => s.qtd));
-// 702.110b: com menos candidatas do que o mínimo o bloqueio nunca fecha; não oferecer (na Mesa a mesma pergunta voltava igual)
-M.semComoBloquear = (e: Estado, C: any, meus: number[], cands: number[]) => new Set(M.lote(() => meus.filter(i => {
-  const a = e.objs[C.atk[i].id], mn = M.minBloq(e, a); return mn > 1 && cands.filter(id => M.bloqueiaEste(e, e.objs[id], a)).length < mn;
-})));
-
 // ---- perder vida (119.7): devolve a vida perdida de fato, o "life lost this way" (Gray Merchant, Kokusho, Exsanguinate) ----
 M.perderVidaFx = (e: Estado, js: number[], q: number): number => js.reduce((s, j) => s + (M.vidaFixa(e, j) ? 0 : M.perderVida(e, j, q) || 0), 0);
 
