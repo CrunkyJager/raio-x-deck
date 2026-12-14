@@ -7,6 +7,14 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 14/12 — main = v0.306.0
+- **v0.306** = Mesa mostra Aura/Equipamento por baixo da carta, masmorra menor, Jaspera não vira o comandante calada, celular, Isshin sem laço (cópia de habilidade), peso da Unstable Amulet, T79, lotes 121–124, consertos da WRAITHSEER, provas 38–46.
+- T42 (beta) escolhida pelo Felipe como próxima: plano em planejamento/beta.md; conferência feita, falta ele escolher quem convidar e mandar o convite.
+- Equipe aberta: SPIRITSEER (carta nova, lote 127+), EXARCH (provas, lote 50+), WRAITHSEER (conserta as reprovadas; devolve só à EXARCH, sem relatório).
+- Próxima junta: 316 = bloqueio impossível contra ameaça não é oferecido (a pergunta voltava igual na Mesa), dica de toque no celular, lotes 125–126, provas 47–49.
+- Decidi sem você (revisar): a v0.306 saiu da junta 315 e não da 314 (o Isshin caía no banco da 314; juntei o conserto e o que os adeptos já tinham mandado para gastar um banco só). A base mudou meio a um ponto (Krenko 41,0, Edgar 32,0) pela regra nova de pagar mana genérica.
+- Decidi sem você (revisar): teto de 2048 fichas por efeito no motor (segurança da simulação; a Anikthea com cópias de dobrador fazia a partida não acabar).
+
 ## 14/12 manhã — main = v0.305.0
 - **v0.305** = junta-313 + conserto do voltron de Equipamento (o teste da main estava vermelho desde a v0.303: gabarito 65/74; agora 67/76/78).
 - Próximo: junta-314 (provas Lavinia/Ainok, T79 Mishra fundida, reporte de 12/12: Jaspera não vira o comandante calada; Mesa jogada mostra Aura/Equipamento por baixo da carta).

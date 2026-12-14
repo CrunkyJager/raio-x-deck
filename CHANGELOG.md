@@ -2,6 +2,21 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.306.0 — 14/12/2026 · Mesa mostra o que está preso em quem, Isshin sem laço e provas 38–46
+- Mesa jogada (Felipe 14/12): Aura e Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (antes sumiam da tela); masmorra do centro um pouco menor.
+- Reporte de 12/12: a Jaspera Sentinel virava o comandante calada para gerar mana; agora o comandante é o último a ser virado e o registro diz "vira X para a mana de Y".
+- Celular: caixa de escolha com texto comprido não empurra mais a página (Trocas e Mesa ao vivo).
+- Motor: "copie aquela habilidade" copia só a original (com o Isshin, duas cópias da Firebender Ascension se copiavam sem fim e o deck caía no banco de 30).
+- Análise: habilidade paga com energia sem fonte repetida vale uma ativação só (a Unstable Amulet virava a 1ª sugestão em Vivi, Zada e Inalla).
+- BONESINGER (T79): carta fundida não soma a face de baixo (Mishra, Claimed by Gix não é limpa-mesa nem ramp).
+- SPIRITSEER (lotes 121–124): Opal Palace, Ghyrson Starn, Giada, Cavern of Souls, Nykthos, The Great Henge, Tolsimir, Worldsoul's Rage, Jace TMS, Tragic Arrogance, Drown in the Loch, Archway of Innovation, Unstable Amulet, Genesis Ultimatum, Pyromancer's Goggles, Jade Orb of Dragonkind, Expansion Algorithm, Invasion of Segovia.
+- WRAITHSEER (consertos das reprovadas): Secluded Courtyard, Savage Ventmaw e Klauth (mana genérica paga uma por vez da cor que mais sobra), marcador de escudo, Herald of Secret Streams, Singer of Swift Rivers, Gisela, Liesa, Avacyn.
+- EXARCH (T69 lotes 38–46): provas do banco de 30 (1181/1538 testadas em jogo).
+- T42: plano do beta em planejamento/beta.md (convite, roteiro do tester, conferência; partida inteira jogada em tela de celular).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1629/4209 (banco de 30: 1181/1538).
+- Banco de 30 (run 49303838707): 29 decks, média +2,09; decks em comum −0,10 contra a v0.305 (portão 0,25); pioram 0; Isshin voltou a rodar (+6,0); First Sliver +6,0 → 0,0 (T79, esperado), Baylen −2,0, Voja −2,0; só a Breya falha (antiga).
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3371 · lacunas 352.
+
 ## v0.305.0 — 14/12/2026 · Unluckiest completo, Sisay (Mox), Prowler e voltron de Equipamento
 - Análise: comandante que só fala de Equipamento volta a ser voltron (Cloud, Captain America; desde a v0.303 virava plano de artefatos e o gabarito caía para 65/74) → gabarito 67/76/78.
 - BONESINGER (T77–T78): Mox vale um terreno na conta da Sisay e lendária que ela busca é peça; carta que escolhe do cemitério de qualquer um é contra-cemitério, não remoção (Cemetery Prowler); regra de montagem do Unluckiest (Aura de qualquer cor).
