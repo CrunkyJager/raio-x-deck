@@ -183,7 +183,6 @@ Object.assign(H, {
   // doEvento (sem em): "copy that ability" — a habilidade desencadeada cujo disparo é o evento (disparaAtacando: Firebender
   // Ascension). Se ela já saiu da pilha, não há o que copiar (707.10: copia o objeto na pilha). É a regra, não falta do
   // motor: o gatilho que copia dispara quando a habilidade vai à pilha, então fica por cima dela (caso 603.3b).
-  // A cópia leva a mesma tag, mas não é "aquela habilidade": só a original é copiada (senão cada gatilho dobrava as cópias).
   copiarHabilidade: {
     campos: ['novoAlvo', 'doEvento'],
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,
