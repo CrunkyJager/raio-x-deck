@@ -2651,9 +2651,10 @@
     "maisTerrenosOponente": {
      "enum": [
       "algum",
-      "doEvento"
+      "doEvento",
+      "atacado"
      ],
-     "description": "oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map)"
+     "description": "oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)"
     },
     "primeiroCombate": {
      "type": "boolean",
@@ -4024,9 +4025,10 @@
       "maior",
       "maiorPorDono",
       "diferentes",
-       "repetidas"
+       "repetidas",
+      "quantos"
      ],
-     "description": "repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
+     "description": "quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
     },
     "marc": {
      "type": "string",

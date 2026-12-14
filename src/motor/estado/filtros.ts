@@ -270,7 +270,7 @@ M.condicao = (e, se, ctx) => {
   if (se.maisTerrenosOponente !== undefined) {   // Land Tax, Loyal Warhound ('algum'); Archaeomancer's Map ('doEvento': quem controla o terreno que entrou)
     const terr = (j: number) => e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && M.temTipo(e, o, 'Land'); }).length, meus = terr(ctx.voce);
     if (se.maisTerrenosOponente === 'algum') { if (!M.vivos(e).some(j => j !== ctx.voce && terr(j) > meus)) return false; }
-    else { const ev = ctx.ev, ob = ev && ev.id !== undefined ? e.objs[ev.id] : null, j = ob ? ob.ctrl : ev ? ev.j : undefined; if (j === undefined || j === ctx.voce || terr(j) <= meus) return false; }
+    else { const ev = ctx.ev, ob = ev && ev.id !== undefined ? e.objs[ev.id] : null, j = se.maisTerrenosOponente === 'atacado' ? ev?.def : ob ? ob.ctrl : ev ? ev.j : undefined; if (j === undefined || j === ctx.voce || terr(j) <= meus) return false; }
   }
   if (se.modoEscolhido !== undefined) { const E = e.objs[ctx.este]; if (!E || !E.escolha || E.escolha.modo !== se.modoEscolhido) return false; }   // escolhido ao entrar (efeitos.ts decidirEntrada)
   if (se.pagou !== undefined && !!(ctx.pagou ?? ctx.talvezGat) !== !!se.pagou) return false;   // sem efeito anterior que pague: vale o sim do talvez do gatilho (pilha.ts)

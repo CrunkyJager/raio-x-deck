@@ -271,7 +271,7 @@ export function jogsAlvo(e: Estado, i: number, ctx: Ctx) { return (ctx.alvos[i] 
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
 function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em;
   if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l: Obj, k: number) => l && !ctx.ilegal[v.alvo + ':' + k]);
-  if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
+  if (v === 'este' && ctx.lki.este) return [ctx.lki.este]; if (v === 'cadaAtual' && ctx.cadaObj && !objsDe(e, f, ctx).length) return [ctx.cadaObj];
   const os = objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o)), ev = ctx.ev, o = ev && v === 'doEvento' && ev.ev !== 'dano' ? e.objs[ev.id] : null;
   return os.length || !o ? os : [ev.snap || o];   // fora do campo: "that player" = o dono da carta que foi ao cemitério (Bloodchief Ascension)
 }
