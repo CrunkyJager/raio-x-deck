@@ -13242,6 +13242,9 @@ caso('903.8', "lote 120 — Opal Palace: a mana gasta no comandante faz ele entr
   igual([objN(e, 0, 'Krenko, Mob Boss').marc['+1/+1'] || 0, J.imposto[kr.id]], [2, 2], '2ª vez: 2 marcadores');
   volta(); opala(); conj(e, 'Gray Ogre');
   igual(objN(e, 0, 'Gray Ogre').marc['+1/+1'] || 0, 0, 'mana gasta noutra criatura: nada');
+  const f = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Opal Palace'], [0, 'Mountain'], ...enche(3, 'Wastes').map(n => [0, n])] });   // pagando pelo plano (EXARCH, banco30-lote37)
+  M.avancar(f); conj(f, 'Krenko, Mob Boss');
+  igual([objN(f, 0, 'Krenko, Mob Boss').marc['+1/+1'] || 0, objN(f, 0, 'Opal Palace').virada], [1, true], 'o plano vira a Opal para o 2º {R}: a mana fica marcada e o Krenko entra com 1');
 });
 
 caso('614.1', "lote 121 — Innkeeper's Talent nível 3: marcadores que VOCÊ põe dobram, em permanente sua ou do oponente e em qualquer jogador; os que o oponente põe, não", () => {

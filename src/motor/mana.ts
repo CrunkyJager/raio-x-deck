@@ -69,8 +69,7 @@ M.gatManaOk = g => !!g && g.ev === 'viraParaMana' && Object.keys(g).every(k => [
     && (f.qtd === undefined || (Number.isInteger(f.qtd) && f.qtd > 0)) && (['qualquer', 'doTerreno', 'escolhida'].includes(f.prod) || (Array.isArray(f.prod) && f.prod.every((c: string) => TIPOS.includes(c)))));
 // [fonte, fx, quem recebe] dos gatilhos de mana que olham para o terreno o
 const gatsMana = (e: Estado, o: Obj) => {
-  const mk = M.memo && 'vpm';
-  let fontes: any[] = mk && M.memo[mk];
+  const mk = M.memo && 'vpm'; let fontes: any[] = mk && M.memo[mk];
   if (!fontes) {
     fontes = [];
     // T49 p4: sem habilidade dada só quem está no índice de gatilhos tem gatilho (como no M.evento); a varredura só lê: um lote
@@ -199,6 +198,8 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
   M.extraMana(e, a, j, id);   // a dor (605.3b)
+  for (const f of a.fx || []) if (f.op === 'mana' && f.aoGastar)   // pago pelo plano, a mana também fica marcada (Opal Palace)
+    (e.jogs[j].marcada ||= []).push({ m: { ...p }, g: f.aoGastar, fonte: id, fts: o.ts, ctrl: j, n: o.n });
   if (a.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) if (quem !== j && !e.jogs[quem].saiu) {   // gatilho de mana de outro jogador (Fertile Ground do oponente no seu terreno)
     if (f.prod === 'doTerreno') continue;   // só para quem virou (Mirari's Wake é "you tap")
     const c = (M.coresDeProd(e, F, f.prod) || [])[0]; if (c) { e.jogs[quem].reserva[c] += f.qtd ?? 1; M.log(e, e.jogs[quem].nome, 'mana de', F.n, (f.qtd ?? 1) + c); }
