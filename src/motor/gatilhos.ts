@@ -276,7 +276,8 @@ M.evento = (e, ev) => {
   }
   if (ev.ev === 'conjura' && e.objs[ev.id]) fontes.push(e.objs[ev.id]);                 // "quando você conjura este"
   for (const o of noCemiterio(e)) fontes.push(o);                                       // gatilhos que valem no cemitério
-  for (const J of e.jogs) for (const id of J.zonas.comando) if ((M.dadoDe(e, e.objs[id]).gat || []).some((g: Gatilho) => zonas(g).includes('comando'))) fontes.push(e.objs[id]);   // eminência
+  for (const J of e.jogs) for (const id of J.zonas.comando)   // eminência
+    if ((M.dadoDe(e, e.objs[id]).gat || []).some((g: Gatilho) => zonas(g).includes('comando'))) fontes.push(e.objs[id]);
   for (const F of fontes) {
     const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined);
     // pendente: índice se o gatilho é o impresso; dado mudado (Classe, animar, clone 707.2) leva o texto. Lido só ao disparar (T23)
