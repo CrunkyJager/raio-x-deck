@@ -89,8 +89,9 @@
   :global(.ja-centro:has(.msm)) { display: flex; flex-direction: column; gap: 6px; }
   :global(.ja-centro:has(.msm) > .ja-meio) { height: auto; flex: 1 1 auto; min-height: 0; }
   .msm { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: 100%; flex: 0 1 auto; }
-  .msm-carta { position: relative; height: min(46vh, 440px); aspect-ratio: 672 / 936; }
-  .msm.varias .msm-carta { height: min(30vh, 300px); }
+  /* Felipe 14/12: "ficou muito grande na tela" (era 46vh/440px e 30vh/300px); clicar amplia */
+  .msm-carta { position: relative; height: min(38vh, 360px); aspect-ratio: 672 / 936; }
+  .msm.varias .msm-carta { height: min(26vh, 260px); }
   .msm-leg { flex-basis: 100%; }
   .msm-carta img { width: 100%; height: 100%; border-radius: 4.5%; display: block; box-shadow: 0 6px 24px #000a; }
   .msm-ficha { position: absolute; width: 7%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 35%, #fff8, var(--c) 45%, #000c 100%);
