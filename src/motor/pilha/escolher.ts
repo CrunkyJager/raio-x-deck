@@ -48,7 +48,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
   for (const i of alvosUsadosDe(d, fx)) {
     if (!alvoAtivo(d.alvos[i], opc)) { esc[i] = []; continue; }     // alvo de outra opção (chute/presente)
     const a = d.alvos[i], min = minAlvo(a, ctx), max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, ctx)) : a.max ?? 1, lista: AlvoEscolhido[] = [];   // qtdDe: aceita o X ("up to X targets"; antes dava 0)
-    while (lista.length < max) {
+    while (lista.length < (a.dividir === true ? Math.max(min, Math.min(max, totalDividir(e, fx, i, ctx))) : max)) {   // 601.2d: ao menos 1 para cada alvo
       let ops: AlvoEscolhido[] = M.alvosPossiveis(e, a, ctx).filter((x: AlvoEscolhido) => !lista.some(y => mesmo(x, y)) && !(Number.isInteger(a.diferenteDe) && (esc[a.diferenteDe] || []).some(y => mesmo(x, y)))
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o!].ctrl))).map((x: AlvoEscolhido) => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
       if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); }); if (a.mesmoJogador && lista.length) ops = ops.filter(x => jogDoAlvo(e, x) === jogDoAlvo(e, lista[0]));   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada); mesmoJogador: "from a single graveyard" (Hearse)
@@ -68,10 +68,10 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
 M.escolherAlvos = escolherAlvos;
 // CR 601.2d: "distribua N entre…": quem conjura/põe na pilha divide agora, ao menos 1 para cada alvo; a parte fica
 // no alvo escolhido (esc.n). Alvo que ficar ilegal perde a parte (608.2b). N = o qtd do efeito que usa o alvo.
+const totalDividir = (e: Estado, fx: Efeito[], i: number, ctx: Ctx) => { const f = (fx || []).find((x: Efeito) => x.em && x.em.alvo === i), q = f && f.qtd;
+  return typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : q ? Math.max(0, M.qtdDe(e, q, ctx)) : 0; };   // {conta:{de:'X'}}: o X já anunciado (601.2b)
 export function dividir(e: Estado, j: number, fx: Efeito[], i: number, lista: AlvoEscolhido[], ctx: Ctx, ask: Responder) {
-  const f = (fx || []).find((x: Efeito) => x.em && x.em.alvo === i), q = f && f.qtd;
-  let resto = typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : q ? Math.max(0, M.qtdDe(e, q, ctx)) : 0;   // {conta:{de:'X'}}: o X já anunciado (601.2b)
-  for (let k = 0; k < lista.length; k++) {
+  for (let k = 0, resto = totalDividir(e, fx, i, ctx); k < lista.length; k++) {
     const faltam = lista.length - k - 1, mx = resto - faltam;
     const n = k === lista.length - 1 ? resto : ask(j, 'dividir', Array.from({ length: Math.max(1, mx) }, (_, v) => ({ a: 'dividir', v: Math.max(1, mx) - v })), { i, k }).v;
     lista[k].n = n; resto -= n;

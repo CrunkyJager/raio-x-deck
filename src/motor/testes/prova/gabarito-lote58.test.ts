@@ -234,7 +234,7 @@ prova('Lord Windgrace', '+2: descarta um card e compra um; se descartou terreno,
 const VM = 'Vulshok Morningstar', WK = 'White Knight', SE = 'Sram, Senior Edificer', MA = 'Mox Amber', PA = 'Platinum Angel', SK = 'Shock';
 const ativasDe = (e: any, n: string) => { if (!e.perg && !e.fim) M.avancar(e); return e.perg ? e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n) : []; };
 
-reprovada('Captain America, First Avenger', 'seu início de combate: anexa a ele até um Equipamento alvo seu; {3}, desanexar um Equipamento dele: causa dano igual ao valor de mana do Equipamento, dividido entre um, dois ou três alvos', 'Arremessar não existe: depois de anexar o Equipamento no início do combate (isso sai certo, 4/4 vira 6/6 com a Vulshok Morningstar) nenhuma habilidade é oferecida para ativar; o banco anota em falta que o motor não tem desanexar como custo nem dividir dano por um valor do custo', () => {
+prova('Captain America, First Avenger', 'seu início de combate: anexa a ele até um Equipamento alvo seu; {3}, desanexar um Equipamento dele: causa dano igual ao valor de mana do Equipamento, dividido entre um, dois ou três alvos', () => {
   const X = 'Captain America, First Avenger'; const e = cena({ campo: [[0, X], [0, VM], ...terrenos(3)], mao: [[0, LB]] }); const o = objN(e, 0, X); igual(pt(e, o), [4, 4]); inicioCombate(e, ou(alvoN(e, VM, 0), umAlvo)); igual(pt(e, o), [6, 6], 'a Morningstar foi anexada');
   ok(temAtivar(e, X), 'Arremessar oferecido'); ativa(e, X); resolveTudo(e, loga(ou(alvoJ(1), escolhe(e, VM)))); igual(vida(e, 1), 38, 'dano = valor de mana 2'); igual(pt(e, o), [4, 4], 'desanexou'); ok(objN(e, 0, VM), 'o Equipamento continua no campo');
 });
@@ -256,7 +256,7 @@ prova("Yuriko, the Tiger's Shadow", 'ninjutsu de comandante {U}{B} (da mão ou d
   igual(onde, 'bloqueadores', 'ninjutsu oferecido depois dos bloqueadores'); resolveTudo(c, loga(pega(c, GB))); const y = objN(c, 0, X); ok(y && y.virada, 'Yuriko entrou virada'); ok(naZona(c, 0, 'mao').includes(GB), 'o Urso voltou à mão'); andaAte(c, 'principal2', semBloqueio());
   igual(vida(c, 1), 33, '1 de dano e 6 do Dreadmaw revelado'); ok(naZona(c, 0, 'mao').includes(CD));
 });
-reprovada('Henzie "Toolbox" Torre', 'suas mágicas de criatura de valor de mana 4 ou mais têm blitz pelo custo de mana (ímpeto, compra ao morrer, sacrificada na próxima etapa final); blitz custa {1} a menos por vez que o comandante saiu da zona de comando', 'blitz não existe: com Henzie no campo, conjurar o Hill Giant (valor 4) não traz a pergunta opcao de blitz; o banco anota em falta que o motor não tem blitz (702.152)', () => {
+prova('Henzie "Toolbox" Torre', 'suas mágicas de criatura de valor de mana 4 ou mais têm blitz pelo custo de mana (ímpeto, compra ao morrer, sacrificada na próxima etapa final); blitz custa {1} a menos por vez que o comandante saiu da zona de comando', () => {
   const X = 'Henzie "Toolbox" Torre'; const e = cena({ campo: [[0, X], ...terrenos(4)], mao: [[0, HG], A] }); igual(pt(e, objN(e, 0, X)), [3, 3]); let viu = false; M.avancar(e); conj(e, HG); resolveTudo(e, loga((p: any) => { if (p.tipo !== 'opcao') return -1; const k = p.ops.findIndex((o: any) => o.v?.blitz); if (k >= 0) viu = true; return k; }));
   ok(viu, 'blitz oferecido'); const g = objN(e, 0, HG); ok(kw(e, g, 'pressa'), 'ímpeto'); ataca(e, [HG]); igual(vida(e, 1), 37); const h = mao(e); passoFinal(e); ok(!objN(e, 0, HG), 'sacrificado na etapa final'); igual(mao(e), h + 1, 'comprou ao morrer');
 });

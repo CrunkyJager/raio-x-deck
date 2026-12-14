@@ -109,7 +109,7 @@ export type Parar = (e: Estado) => boolean;
 export interface Motor {
   // pilha/sacrificarX.ts
   sacrificarXAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder): Custo;
-  sacDoCtx(e: Estado, ctx: Ctx): any[];
+  sacDoCtx(e: Estado, ctx: Ctx, de?: string): any[];
   xSacrificio(e: Estado, j: number, ops: { v: number }[], id: number): number;
   // estado/base.ts
   usarCartas(db: Record<string, any> | null): void;   // o banco chega sem tipo (bancoProprio)
