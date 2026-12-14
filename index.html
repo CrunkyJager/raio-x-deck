@@ -48,6 +48,7 @@ button, select, textarea { font: inherit; color: inherit; }
 textarea, select { background: var(--felt); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink); }
 textarea { width: 100%; min-height: 150px; font: 13px/1.45 var(--mono); resize: vertical; }
 .field { display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: .9rem; margin-top: 8px; }
+.field { max-width: 100%; } .field select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }   /* celular: caixa com texto comprido não empurra a página (beta, 14/12) */
 .intro { display: grid; gap: 6px; }
 .intro p { margin: 0; color: var(--ink-2); max-width: 70ch; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
