@@ -273,7 +273,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         if (!bom && e.quem !== 'voce') { if (e.quem === 'dono' && e.para === 'campo') P.removal.compensa = true; break; }
         const vai = e.para || (e.destinos || []).map(d => d.para).find(Boolean);
         if (vai === 'mao' || (vai === 'exilio' && ops.includes('jogar')) || ops.includes('jogar')) {
-          P.draw.n = Math.max(P.draw.n, NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv') P.draw.atv = true; poe(P, 'draw', x);
+          P.draw.n = Math.max(P.draw.n, e.pega === 'tudo' && typeof e.olha === 'number' ? e.olha : NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv' && !(x as any).umaVez) P.draw.atv = true; poe(P, 'draw', x);
         } else if (vai === 'campo') { if (LAND(e.f)) poeRamp(P, 'terreno'); else poe(P, 'speed', x); }
         break;
       }
@@ -423,7 +423,9 @@ function perfilDe(c: CartaB): Perfil {
     for (const a of cc.atv || []) {
       const ct: any = a.custo || {}, soEste = ct.sacrificar === 'este' || ct.exilarEste || ct.descartarEste;
       const pede = !!(ct.sacrificar && ct.sacrificar !== 'este') || !!ct.descartar || !!ct.exilarDe || !!ct.devolver;
-      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste && !((a as any).lealdade < 0), alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede }, c);
+      // custo em energia sem fonte que se repete na própria carta = uma ativação só (Unstable Amulet entra com 2 e gasta 2)
+      const umaVez = !!ct.energia && !(cc.gat || []).some((g: any) => !(g.ev === 'entra' && g.quem && g.quem.este) && JSON.stringify(g.fx || '').includes('"energy"'));
+      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste && !umaVez && !((a as any).lealdade < 0), alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede, umaVez } as Ctx, c);
       if (pede && ct.sacrificar && a.deMana !== true) P.f.add('sac');
     }
     for (const s of cc.est || []) est(P, s, base, c);
