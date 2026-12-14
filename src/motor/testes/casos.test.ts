@@ -12319,6 +12319,29 @@ caso('702.18a', "conserto 14/12: eminência com gatilho (Edgar Markov) dispara d
   igual([dispara('Edgar Markov', 'Dusk Legion Sergeant', 0), dispara('Edgar Markov', 'Grizzly Bears', 0), dispara('Edgar Markov', 'Dusk Legion Sergeant', 1)], [1, 0, 0], 'só Vampiro seu');
   igual(dispara('Talrand, Sky Summoner', 'Lightning Bolt', 0), 0, 'sem "zonaAtiva comando" o gatilho não vale fora do campo');
 });
+caso('602.2b', "conserto 14/12: desanexar um Equipamento como custo (Captain America) — só o que está nele paga; o dano é o valor de mana do escolhido, dividido entre os alvos (601.2d)", () => {
+  ok(M.custoSuportado(M.carta('Captain America, First Avenger').atv[0].custo), 'custo aceito');
+  const monta = (preso: string[]) => { const e = cena({ jogs: 3, campo: [[0, 'Captain America, First Avenger'], [0, 'Vulshok Morningstar'], [0, "Wizard's Staff"], ...terras(3)] }); const cap = objN(e, 0, 'Captain America, First Avenger');
+    for (const n of preso) objN(e, 0, n).anexo = { id: cap.id, ts: cap.ts }; return { e, cap }; };
+  ok(!M.podeAtivar(monta([]).e, 0, monta([]).cap, 0), 'sem Equipamento nele não há como pagar');
+  const { e, cap } = monta(['Vulshok Morningstar', "Wizard's Staff"]); const vistos: string[] = []; M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === cap.id);
+  resolveCom(e, p => { vistos.push(p.tipo + (p.ctx && p.ctx.o ? ':' + p.ctx.o : '')); return p.tipo === 'custo' ? p.ops.findIndex((o: Opcao) => e.objs[o.id].n === 'Vulshok Morningstar')
+    : p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.jog !== undefined && o.jog > 0 && !p.ops.some((x: Opcao) => x.a === 'pronto' && vistos.filter(v => v === 'alvo').length > 2)) : p.tipo === 'dividir' ? p.ops.findIndex((o: Opcao) => o.v === 1) : -1; });
+  igual(vistos.indexOf('custo:desanexar') < vistos.indexOf('alvo'), true, 'o Equipamento é escolhido antes dos alvos: ' + vistos.join(' '));
+  igual(vistos.filter(v => v === 'alvo').length, 2, 'valor de mana 2: no máximo dois alvos, mesmo podendo três');
+  igual(e.jogs.map(j => j.vida), [40, 39, 39], '2 de dano dividido: 1 em cada oponente');
+  igual([objN(e, 0, 'Vulshok Morningstar').anexo ?? null, !!objN(e, 0, "Wizard's Staff").anexo], [null, true], 'só o escolhido foi solto, e continua no campo');
+});
+caso('702.152', "conserto 14/12: blitz dado pelo Henzie — só criatura de valor 4+; custo = custo de mana menos {1} por vez que o comandante foi conjurado do comando; ímpeto, compra ao morrer, sacrifício na etapa final", () => {
+  const e = cena({ cmd: ['Henzie "Toolbox" Torre'], campo: terras(3), mao: [[0, 'Hill Giant'], [0, 'Grizzly Bears']] }); const J = e.jogs[0], hz = e.objs[J.zonas.comando[0]], nm = (n: string) => J.zonas.mao.map(id => e.objs[id]).find(o => o.n === n)!;
+  const temBlitz = (n: string) => !!M.blitzDe(e, 0, nm(n), M.dadoDe(e, nm(n)));
+  ok(!temBlitz('Hill Giant'), 'Henzie na zona de comando: ninguém tem blitz'); M.mover(e, hz.id, 'campo'); ok(temBlitz('Hill Giant') && !temBlitz('Grizzly Bears'), 'no campo: o Gigante (valor 4) tem, o Urso (valor 2) não');
+  const custo = () => M.custoBlitz(M.dadoDe(e, nm('Hill Giant')), e, nm('Hill Giant')).g;
+  igual(custo(), 3, 'sem conjurar o comandante: o custo de mana cheio ({3}{R})'); J.imposto[hz.id] = 2; igual(custo(), 1, 'duas vezes do comando: {2} a menos');
+  M.avancar(e); conj(e, 'Hill Giant'); ok(!e.perg || e.perg.tipo !== 'opcao', 'com 3 terrenos só o blitz fecha: nem pergunta'); resolveCom(e);
+  const g = objN(e, 0, 'Hill Giant'), mao0 = J.zonas.mao.length; ok(g && M.temKw(e, g, 'pressa'), 'entrou com ímpeto'); andaAte(e, 'limpeza');
+  igual([!!objN(e, 0, 'Hill Giant'), J.zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), J.zonas.mao.length - mao0], [false, true, 1], 'sacrificado na etapa final e comprou um card');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
