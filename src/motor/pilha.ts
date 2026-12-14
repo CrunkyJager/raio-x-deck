@@ -342,7 +342,7 @@ M.ativar = (e: Estado, j: number, id: number, k: number) => M.iniciarProc(e, { t
 // CR 101.2 / 701.6: "não pode ser anulada" — a própria mágica (quem.este, Dovin's Veto) ou as que um permanente protege
 // (Rhythm of the Wild, Root Sliver, Chimil). Só mágica (habilidade na pilha não é "spell"). O "não pode" vence o "anule".
 function naoAnulavel(e: Estado, o: Obj) {
-  if (o.hab) return null;
+  if (o.hab) return null; if (o.pil && o.pil.semAnular) return { n: o.pil.semAnular, id: -1 };   // paga com a mana da Cavern of Souls (mana-plano.ts)
   const fontes = [o, ...M.indiceCampo(e).sb.map((i: number) => e.objs[i])];
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
     if (sb.ev !== 'anulada' || !M.substOk(sb)) continue;

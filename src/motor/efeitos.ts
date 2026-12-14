@@ -182,7 +182,7 @@ export function entraComMarcadores(e: Estado, o: Obj, x?: number) {
       let v = s.muda.marcadores[t];
       const cx = { voce: F.ctrl, este: F.id, x: F.id === o.id ? x || 0 : 0, lki: {}, alvos: [], ilegal: {} };
       if (v && typeof v === 'object' && M.qn(v).conta && M.qn(v).conta.de === 'X') v = (cx.x) * (v.mult || 1) + (v.soma || 0);
-      const q = qtdDe(e, v, cx);
+      const q = qtdDe(e, v, cx) - M.contaEntrando(e, o, v, cx);   // 614.12: a que entra não se conta (fx/extra.ts)
       if (q > 0) M.porMarcadores(e, o, t, q);
     }
   }

@@ -354,6 +354,13 @@ M.sacContaOk = (c: any, chaves: (c: any, l: string[]) => boolean) => {
   return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
 };
 
+// ---- "entra com um marcador para cada … que você já controla" (614.12; Giada, Font of Hope: "Angel you already control"):
+// a conta olha o campo de antes de ela entrar; o motor conta com ela já no campo, então a que entra sai da conta ----
+M.contaEntrando = (e: Estado, o: Obj, v: any, cx: Ctx): number => {
+  const c = v && typeof v === 'object' && M.qn(v).conta, fc = c && c.o === 'quantos' && c.de && c.de.f;
+  return fc && (fc.zona || 'campo') === 'campo' && o.zona === 'campo' && M.bate(e, o, { ...fc, zona: 'campo' }, cx) ? v.mult || 1 : 0;
+};
+
 // ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----
 M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
   ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))
