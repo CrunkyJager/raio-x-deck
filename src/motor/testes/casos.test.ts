@@ -12227,6 +12227,23 @@ caso('106.6', "conserto 14/12: Klauth — qualquer combinação de cores: uma co
   ok(rs.every(r => r.fica === e.turno.n), 'fica até o fim do turno'); igual(M.reservaCom(e, 0, null).R, 0, 'habilidade não enxerga');
   const hg = e.por(0, 'Hill Giant', { zona: 'mao' }); igual(M.pagarDaReserva(M.reservaCom(e, 0, hg), { g: 3, p: ['R'] })!.resto, { ...M.zeroMana(), G: 2 }, '{3}{R} gasta o vermelho e sobra GG');
 });
+caso('509.1b', "conserto 14/12: Herald of Secret Streams — 'não pode ser bloqueada' dada por outra permanente a quem bate no filtro (marcador +1/+1); Champion of Lambholt lê o 'por'", () => {
+  const e = cena({ campo: [[0, 'Herald of Secret Streams'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const meu = objN(e, 0, 'Grizzly Bears'), dele = objN(e, 1, 'Hill Giant'); ok(M.bloqueiaEste(e, dele, meu), 'sem marcador: bloqueável');
+  meu.marc = { '+1/+1': 1 }; ok(!M.bloqueiaEste(e, dele, meu), 'com marcador: não'); ok(M.bloqueiaEste(e, dele, objN(e, 0, 'Hill Giant')), 'a outra criatura minha segue bloqueável');
+  objN(e, 1, 'Grizzly Bears').marc = { '+1/+1': 1 }; ok(M.bloqueiaEste(e, objN(e, 0, 'Hill Giant'), objN(e, 1, 'Grizzly Bears')), 'a do oponente não ganha nada do meu Herald');
+  const c = cena({ campo: [[0, 'Champion of Lambholt', { obj: { marc: { '+1/+1': 2 } } }], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  ok(!M.bloqueiaEste(c, objN(c, 1, 'Grizzly Bears'), objN(c, 0, 'Grizzly Bears')), 'Champion 3/3: poder 2 não bloqueia'); ok(M.bloqueiaEste(c, objN(c, 1, 'Hill Giant'), objN(c, 0, 'Grizzly Bears')), 'poder 3 bloqueia');
+});
+caso('122.1c', "conserto 14/12: marcador de escudo — destruição por efeito e dano tiram um escudo em vez disso; várias fontes na mesma etapa de combate gastam um só", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { shield: 2 } } }]] }); const o = objN(e, 0, 'Grizzly Bears'), ctx: any = { voce: 1, alvos: [], ilegal: {}, lki: {} };
+  M.destruirGuardando(e, [o], true, ctx); igual([o.zona, o.marc.shield], ['campo', 1], 'destruir: fica e perde um escudo (não é regeneração)');
+  igual(M.substDano(e, 5, { o }), 0, 'dano prevenido'); igual(o.marc.shield, 0, 'e o escudo sai'); igual(M.substDano(e, 5, { o }), 5, 'sem escudo o dano passa');
+  M.destruirGuardando(e, [o], false, ctx); igual(o.zona, 'cemiterio', 'sem escudo: destruída');
+  const c = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { shield: 2 } } }]] }); const u = objN(c, 0, 'Grizzly Bears'); (c.turno as any).combate = { etapa: 1, atk: [] };
+  igual([M.substDano(c, 2, { o: u, combate: true }), M.substDano(c, 3, { o: u, combate: true }), u.marc.shield], [0, 0, 1], 'dois bloqueadores na mesma etapa: um escudo só');
+  (c.turno as any).combate.etapa = 2; igual([M.substDano(c, 2, { o: u, combate: true }), u.marc.shield], [0, 0], 'outra etapa: outro escudo');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
