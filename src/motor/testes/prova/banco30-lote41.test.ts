@@ -170,7 +170,7 @@ prova('Reflecting Pool', '{T}: uma mana de qualquer tipo que um terreno seu pode
   const e = cena({ campo: [[0, 'Reflecting Pool'], [0, 'Forest', { virada: true }], [0, 'Wastes']], mao: [[0, 'Grizzly Bears'], A] }); joga(e, 'Grizzly Bears'); ok(noCampo(e, 0).includes('Grizzly Bears'), 'dá {G} (a Floresta, mesmo virada, poderia)');
   const c = cena({ campo: [[0, 'Reflecting Pool'], [0, 'Wastes'], [1, 'Forest']], mao: [[0, 'Grizzly Bears'], [0, 'Mind Stone'], A] }); ok(!podeConjurar(c, 'Grizzly Bears'), 'sem Floresta minha não dá {G}'); ok(podeConjurar(c, 'Mind Stone'), 'dá {C} (Wastes)');
 });
-reprovada('Secluded Courtyard', 'ao entrar escolha um tipo; {T}: {C}; {T}: qualquer cor só para mágica de criatura do tipo ou habilidade de criatura do tipo', 'a mana colorida não paga habilidade de criatura do tipo escolhido: com o Courtyard (Dragão) o {R} da Scourge of Valkas não é oferecido', () => {
+prova('Secluded Courtyard', 'ao entrar escolha um tipo; {T}: {C}; {T}: qualquer cor só para mágica de criatura do tipo ou habilidade de criatura do tipo', () => {
   const e = cena({ campo: [[0, 'Wastes']], mao: [[0, 'Secluded Courtyard'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); jogaTerreno(e, 'Secluded Courtyard', tipoEsc(/Bear/)); igual(objN(e, 0, 'Secluded Courtyard').escolha, { tipo: 'Bear' });
   ok(!podeConjurar(e, 'Llanowar Elves'), 'Elfo não'); joga(e, 'Grizzly Bears'); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso pago com a cor');
   const a = cena({ campo: [[0, 'Scourge of Valkas']], mao: [[0, 'Secluded Courtyard'], [0, 'Shock'], A] }); jogaTerreno(a, 'Secluded Courtyard', tipoEsc(/Dragon/)); igual(objN(a, 0, 'Secluded Courtyard').escolha, { tipo: 'Dragon' });
@@ -211,7 +211,7 @@ prova('Lathliss, Dragon Queen', 'voar; outro Dragão não-ficha seu entra: Drag�
   entra(e, 0, 'Grizzly Bears'); igual(fichas(e).length, 0, 'Urso: nada'); entra(e, 0, 'Balefire Dragon'); const f = fichas(e); igual(f.length, 1, '1 ficha (a ficha não dispara de novo)'); igual(pt(e, f[0]), [5, 5]); ok(M.temKw(e, f[0], 'voar'), 'voar');
   ativa(e, 'Lathliss, Dragon Queen'); resolveTudo(e); igual([pt(e, l), pt(e, f[0]), pt(e, objN(e, 0, 'Balefire Dragon')), pt(e, bears(e))], [[7, 6], [6, 5], [7, 6], [2, 2]], 'Dragões +1/+0');
 });
-reprovada('Savage Ventmaw', 'voar; ataca: {R}{R}{R}{G}{G}{G}, e essa mana não se perde até o fim do turno', 'a mana chega à 2ª principal (reserva R3 G3), mas Hill Giant e Grizzly Bears não aparecem para conjurar com ela', () => {
+prova('Savage Ventmaw', 'voar; ataca: {R}{R}{R}{G}{G}{G}, e essa mana não se perde até o fim do turno', () => {
   const e = cena({ campo: [[0, 'Savage Ventmaw']], mao: [[0, 'Hill Giant'], [0, 'Grizzly Bears'], A] }); ok(M.temKw(e, objN(e, 0, 'Savage Ventmaw'), 'voar'), 'voar'); ataca(e, ['Savage Ventmaw']); igual(vida(e, 1), 36);
   igual(e.turno.passo, 'principal2'); igual([e.jogs[0].reserva.R, e.jogs[0].reserva.G], [3, 3], 'a mana chega na 2ª principal'); joga(e, 'Hill Giant'); joga(e, 'Grizzly Bears'); ok(noCampo(e, 0).includes('Hill Giant') && noCampo(e, 0).includes('Grizzly Bears'), 'pagou as duas');
 });
