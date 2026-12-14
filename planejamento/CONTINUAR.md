@@ -7,6 +7,13 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 14/12 — main = v0.309.0
+- **v0.309** = lotes 130–131, provas 55. Banco de 30 igual à v0.308 (+0,03), 30 de 30 decks.
+- Na fila: junta-319 (lote 132, provas 56–57, consertos; banco rodando) e junta-320 (lote 133; bateria verde).
+- A fazer: Ms. Bumbleflower está em −5,0 no banco de 30 desde a v0.308 (antes 0,0); ver quais trocas mudaram com as cartas dos lotes 127–129.
+- Decidi sem você (revisar): publiquei a v0.309 mesmo com a Bumbleflower em −5 (a queda já estava na v0.308; esta versão não piora nada).
+- Pendências do Felipe: escolher quem convidar para o beta (T42, planejamento/beta.md) e dizer qual carta falta na Magda (a lista tem 99).
+
 ## 14/12 — main = v0.308.0
 - **v0.308** = Breya do banco de 30 (erro do Urza com improvisar + partida lenta com gatilho dado por filtro), Steel Hellkite como remoção, lotes 127–129, consertos da WRAITHSEER, provas 51–54.
 - Próxima junta: 318 = lotes 130–131, provas 55, consertos novos.
