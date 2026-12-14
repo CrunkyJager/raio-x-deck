@@ -29,7 +29,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (a._nivel && (o.nivel || 1) !== a._nivel - 1) return false;      // CR 716.2a: só do nível N−1
   if (a._soltar && !o.anexo) return false;                            // reconfigurar: soltar só se anexada (702.151a)
   if (!custoFisicoOk(e, j, o, a.custo, { daMao: a.custo.descartarEste ? o.id : undefined })) return false;
-  const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : {}) };   // "Sacrifice X": o maior X possível
+  const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : a.lealdade === '-X' ? { x: M.listarXLealdade(e, j, o, a)[0] } : {}) };   // "Sacrifice X": o maior X possível
   for (const i of alvosUsados(modalTopo(a as any) ? [] : a.fx)) {
     const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
     if (minAlvo(al) > 0 && !M.temAlvosComX(e, j, o, a, al, ctx)) return false;   // alvo que depende do {X}: alvos-x.ts
