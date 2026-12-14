@@ -4,10 +4,10 @@ import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type 
 import { TIPOS, soma, simbolos, temSo } from './mana';
 
 // efeito a mais numa habilidade de mana que o solver aceita (CR 605.3b: tudo na mesma habilidade, sem pilha): a "dor" dos
-// terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you"). Acontece no ativarMana, depois da mana.
+// terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
-  if (!f || f.op !== 'dano') return false;
+  if (!f || (f.op !== 'dano' && f.op !== 'ganharVida')) return false;
   let r = EXTRA.get(f);
   if (r === undefined) EXTRA.set(f, r = f.quem === 'voce' && Number.isInteger(f.qtd) && Object.keys(f).every(k => EXTRA_OK.has(k)) && M.fxSuportado([f]));
   return r;
