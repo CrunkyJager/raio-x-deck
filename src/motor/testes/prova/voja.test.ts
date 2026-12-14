@@ -122,6 +122,13 @@ prova('Jaspera Sentinel', 'alcance; {T} + virar outra criatura sua: uma mana de 
   viraMana(e, 'Jaspera Sentinel'); resolveTudo(e);
   igual(Object.values(e.jogs[0].reserva).reduce((a: number, b: any) => a + b, 0), 1); ok(objN(e, 0, 'Grizzly Bears').virada, 'virou o urso');
 });
+prova('Jaspera Sentinel', 'vira o comandante só por último e o registro diz quem virou (reporte de 12/12)', () => {
+  const e = cena({ campo: [[0, 'Jaspera Sentinel'], [0, 'Stangg, Echo Warrior'], [0, 'Grizzly Bears']], mao: [[0, 'Forest']] });
+  objN(e, 0, 'Stangg, Echo Warrior').cmd = true; objN(e, 0, 'Stangg, Echo Warrior').doente = true; e.cfg.log = true;
+  viraMana(e, 'Jaspera Sentinel'); resolveTudo(e);
+  ok(objN(e, 0, 'Grizzly Bears').virada, 'virou o urso'); ok(!objN(e, 0, 'Stangg, Echo Warrior').virada, 'o comandante fica de pé');
+  ok(e.log.some((l: any) => /vira Grizzly Bears para a mana de Jaspera Sentinel/.test(typeof l === 'string' ? l : JSON.stringify(l))), 'registro avisa');
+});
 prova('Jaheira, Friend of the Forest', 'fichas suas têm "{T}: {G}"', () => {
   const e = cena({ campo: [[0, 'Jaheira, Friend of the Forest'], ...fl(3), [0, 'Mountain']], mao: [[0, 'Big Score'], [0, 'Forest']] });
   M.avancar(e); conj(e, 'Big Score'); resolveTudo(e);
