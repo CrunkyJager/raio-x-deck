@@ -129,7 +129,7 @@ function atrasados(e: Estado, ev: Evento) {
     if (A.g.deQuem === 'oponenteEscolhido' && (ev.ev !== 'fase' || ev.ativo !== (A.mem && A.mem.jog))) continue;   // o oponente escolhido ao criar
     if (!bateEv(e, A.g, ev, F) || !cond(e, A.g.se, { voce: A.ctrl, este: A.fonte })) continue;
     if (!A.sempre) A.feito = true;                                                        // 603.7c: uma vez só (o do paradigma, 702.192a, se repete)
-    e.pend.push({ fonte: A.fonte, ts: F.ts, ctrl: A.ctrl, k: 'atrasado', g: A.g, n: A.n, face: null, ficha: null, lki: A.lki, mem: A.mem, ev: { ...ev, snap: undefined } });
+    e.pend.push({ fonte: A.fonte, ts: F.ts, ctrl: A.ctrl, k: 'atrasado', g: A.g, n: A.n, face: null, ficha: null, lki: A.lki, mem: A.mem, ev: { ...ev, snap: undefined, ...(A.mem && A.mem.ev) } });
   }
   e.atras = e.atras.filter(A => !A.feito);
 }

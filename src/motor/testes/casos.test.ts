@@ -2707,12 +2707,12 @@ caso('614.1a', 'fichas: Parallel Lives dobra; Doubling Season + Parallel Lives =
   M.executar(g, { op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: 1 }, { voce: 0, este: urso, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   igual(g.objs[urso!].marc['+1/+1'], 2, 'Doubling Season nos marcadores');
 });
-caso('615', 'dano: Gisela dobra o dano no oponente e corta pela metade (arredonda para cima) o dano em você', () => {
+caso('615', 'dano: Gisela dobra o dano no oponente e previne metade (arredondada para cima) do dano em você: de 3 passa 1', () => {
   const e = cena({ campo: [[0, 'Gisela, Blade of Goldnight']] });
   const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
   M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 3 }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
   M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 3 }, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
-  igual([v1 - e.jogs[1].vida, v0 - e.jogs[0].vida], [6, 2], 'oponente 3→6; você 3→2');
+  igual([v1 - e.jogs[1].vida, v0 - e.jogs[0].vida], [6, 1], 'oponente 3→6; você 3→1 (previne 2)');
 });
 
 // T19 pedaço 1: dano "mais N" (614.1a) e morrer com exílio + vida
@@ -12252,6 +12252,15 @@ caso('122.1c', "conserto 14/12: marcador de escudo — destruição por efeito e
   const c = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { shield: 2 } } }]] }); const u = objN(c, 0, 'Grizzly Bears'); (c.turno as any).combate = { etapa: 1, atk: [] };
   igual([M.substDano(c, 2, { o: u, combate: true }), M.substDano(c, 3, { o: u, combate: true }), u.marc.shield], [0, 0, 1], 'dois bloqueadores na mesma etapa: um escudo só');
   (c.turno as any).combate.etapa = 2; igual([M.substDano(c, 2, { o: u, combate: true }), u.marc.shield], [0, 0], 'outra etapa: outro escudo');
+});
+caso('603.7', "conserto 14/12: Liesa — o atrasado da etapa final devolve à mão AQUELA carta (a que morreu); se ela saiu do cemitério antes, não volta (400.7)", () => {
+  const L = 'Liesa, Forgotten Archangel', ag = M.agenteBasico();
+  const anda = (e: EstadoTeste, pare: () => boolean) => { for (let g = 0; !pare() && !e.fim && g < 300; g++) { M.avancar(e); if (e.perg && !pare()) M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex((o: any) => o.a === 'passar') : ag(e, e.perg)); } };
+  const monta = () => { const e = cena({ campo: [[0, L], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = []; const u = objN(e, 0, 'Grizzly Bears');
+    M.destruirGuardando(e, [u], false, { voce: 1, alvos: [], ilegal: {}, lki: {} } as any); anda(e, () => !!(e.atras && e.atras.length)); ok(e.atras && e.atras.length === 1, 'o atrasado nasceu'); return { e, u }; };
+  const fim = (e: EstadoTeste) => { anda(e, () => e.turno.passo === 'final'); const n = e.turno.n; anda(e, () => e.turno.passo !== 'final' || e.turno.n !== n); };
+  const a = monta(); igual(a.u.zona, 'cemiterio', 'morreu'); fim(a.e); igual(a.u.zona, 'mao', 'volta à mão na etapa final');
+  const b = monta(); M.mover(b.e, b.u.id, 'exilio'); M.mover(b.e, b.u.id, 'cemiterio'); fim(b.e); igual(b.u.zona, 'cemiterio', 'saiu e voltou ao cemitério: é outro objeto, fica');
 });
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
