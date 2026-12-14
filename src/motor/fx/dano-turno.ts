@@ -2,13 +2,23 @@
 // "Activate only if red sources you controlled dealt 4 or more noncombat damage this turn" (Ojer Axonil // Temple of Power).
 // Conta todo dano fora de combate (em jogador, criatura, planeswalker ou batalha); cor e controlador são os da fonte ao causar.
 // Fica fora do fx/extra.ts (teto de tamanho, 10/12); envolve M.evento como o J.danoT de lá.
-import { M, type Ctx, type Estado } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Perguntar } from '../nucleo';
+import { H } from '../efeitos';
 // o.feriuJog = {t, ts, js, jc}: jogadores feridos por esta fonte no turno, enquanto for o mesmo objeto (ts)
 const feriu = (e: Estado, o: any) => !!o.feriuJog && o.feriuJog.t === e.turno.n && o.feriuJog.ts === o.ts;
+// dano com seMorrerExila (Spikefield Hazard, Chandra, Awakened Inferno −X): quem levou este dano fica marcado no turno
+// (o.exilaSeMorrer = {t, ts}); a troca do cemitério pelo exílio é do estado/substzona.ts (614.1a)
+let marcando = false;
+const dano0 = H.dano.fx; H.dano.campos!.push('seMorrerExila');
+H.dano.fx = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
+  marcando = !!f.seMorrerExila; try { return dano0(e, f, ctx, ask); } finally { marcando = false; }
+};
 const evento0 = M.evento;
 M.evento = (e: Estado, ev: any, ...r: any[]) => {
   const F = ev && ev.ev === 'dano' && !ev.combate && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
   const G = ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
+  const P: any = marcando && ev && ev.ev === 'dano' && ev.o !== undefined && ev.q > 0 ? e.objs[ev.o] : null;
+  if (P) P.exilaSeMorrer = { t: e.turno.n, ts: P.ts };
   if (G) { const H = feriu(e, G) ? (G as any).feriuJog : { js: [], jc: [] };   // jc: só os feridos em combate (Steel Hellkite)
     (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H.js, ev.jog], jc: ev.combate ? [...H.jc, ev.jog] : H.jc }; }
   if (F && (M.dadoDe(e, F).cores || '').includes('R') && e.jogs[F.ctrl]) {

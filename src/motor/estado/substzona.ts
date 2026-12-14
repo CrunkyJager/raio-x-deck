@@ -31,6 +31,8 @@ const resultado = ({ F, sb, voce }: Cand) => {
   return { zona: 'exilio', marc, vida, n: F.n, ...(a.comEste ? { exPor: { id: F.id, ts: F.ts } } : {}) };   // comEste: "exiled with Valgavoth" (607.2a)
 };
 export function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
+  const X = (o as any).exilaSeMorrer;   // "would die this turn, exile it instead" (dano com seMorrerExila, fx/dano-turno.ts)
+  if (X && o.zona === 'campo' && X.t === e.turno.n && X.ts === o.ts) return { zona: 'exilio', n: o.n };
   const lista = candidatas(e, o, opc);
   while (lista.length) {
     let k = 0;

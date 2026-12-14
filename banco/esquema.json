@@ -2339,6 +2339,10 @@
      "const": "mao",
      "description": "cavar: se não pegou nenhuma, põe uma das vistas na mão (\"If you don't, put a card from among them into your hand\": Planar Genesis)"
     },
+    "seMorrerExila": {
+     "const": true,
+     "description": "dano: o permanente que levou este dano e fosse morrer neste turno é exilado (Spikefield Hazard: \"If a permanent dealt damage this way would die this turn, exile it instead\")"
+    },
     "excedente": {
      "const": "controlador",
      "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
@@ -2942,9 +2946,10 @@
      "enum": [
       "umaPorTurno",
       "umaPorTurnoPorJogador",
-      "vangloriar"
+      "vangloriar",
+      "umaSo"
      ],
-     "description": "vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)"
+     "description": "umaSo = Exhaust (702.177a): uma vez só enquanto for o mesmo objeto (Rocketeer Boostbuggy) | vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)"
     },
     "deMana": {
      "type": "boolean",

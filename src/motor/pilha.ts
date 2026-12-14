@@ -209,7 +209,7 @@ const PROC = {
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
-    if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
+    if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;
     M.evento(e, { ev: 'ativa', id: o.id, j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X', leal: a.lealdade !== undefined });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
@@ -226,7 +226,7 @@ const PROC = {
     const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n);
     if (c.mana) J.reserva = M.pagarDaReserva(J.reserva, c.mana).resto;
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
-    if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
+    if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);

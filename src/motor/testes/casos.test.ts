@@ -13556,6 +13556,35 @@ caso('603.10a', "lote 127 — Resourceful Defense: permanente seu sai com marcad
   resp(e, (o: any) => o.o === hg.id); resolve(e);
   igual([hg.marc['+1/+1'], hg.marc['escudo']], [2, 1], 'os dois tipos foram para o Hill Giant');
 });
+caso('614.1a', "lote 128 — Spikefield Hazard: quem levou o dano dela e fosse morrer NESTE turno é exilado; no turno seguinte, ou sem o dano, vai ao cemitério", () => {
+  const C = M.carta('Spikefield Hazard'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.fx), 'efeito aceito');
+  const e = cena({ campo: [[1, 'Llanowar Elves'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Gray Ogre']] });
+  const le = objN(e, 1, 'Llanowar Elves'), gb = objN(e, 1, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant'), rb = objN(e, 1, 'Gray Ogre');
+  for (const o of [le, gb, rb]) M.executar(e, C.fx[0], { voce: 0, este: -1, alvos: [[{ o: o.id, ts: o.ts }]], ilegal: {}, lki: { alvos: [] } }, null);
+  M.abe(e); igual(le.zona, 'exilio', 'a 1/1 morreria do dano: exilada');
+  M.mover(e, gb.id, 'cemiterio'); M.mover(e, hg.id, 'cemiterio');
+  igual([gb.zona, hg.zona], ['exilio', 'cemiterio'], 'ferida que morre de outro jeito no turno é exilada; a que não levou o dano vai ao cemitério');
+  e.turno.n++; M.mover(e, rb.id, 'cemiterio'); igual(rb.zona, 'cemiterio', 'no turno seguinte já não vale');
+});
+caso('606.4', "lote 128 — Chandra, Awakened Inferno −X: X de dano na criatura alvo; se fosse morrer no turno, é exilada", () => {
+  const C = M.carta('Chandra, Awakened Inferno'); ok(!C.falta, 'sem falta'); const A = C.atv[2];
+  igual(A.lealdade, '-X', '−X'); ok(M.fxSuportado(A.fx), 'efeito aceito'); igual(M.custoLeal(A, 2), -2, 'X=2 tira 2 de lealdade');
+  const e = cena({ campo: [[0, 'Chandra, Awakened Inferno'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const ch = objN(e, 0, 'Chandra, Awakened Inferno'), gb = objN(e, 1, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant');
+  const cx = (o: any): any => ({ voce: 0, este: ch.id, x: 2, alvos: [[{ o: o.id, ts: o.ts }]], ilegal: {}, lki: { alvos: [] } });
+  M.executar(e, A.fx[0], cx(gb), null); M.executar(e, A.fx[0], cx(hg), null); M.abe(e);
+  igual([gb.zona, hg.zona, hg.dano], ['exilio', 'campo', 2], 'a 2/2 é exilada; a 3/3 fica com 2 de dano');
+});
+caso('702.177a', "lote 128 — Rocketeer Boostbuggy: Exhaust só pode ser ativada uma vez (limite umaSo), nem em outro turno; objeto novo pode de novo", () => {
+  const C = M.carta('Rocketeer Boostbuggy'); ok(!C.falta, 'sem falta');
+  const e = cena({ campo: [[0, 'Rocketeer Boostbuggy'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest']] });
+  const rb = objN(e, 0, 'Rocketeer Boostbuggy'), k = M.atvDe(e, rb).findIndex((a: any) => a.limite === 'umaSo'); ok(k >= 0, 'tem a habilidade');
+  ok(M.podeAtivar(e, 0, rb, k), 'pode ativar');
+  M.avancar(e); resp(e, (o: any) => o.a === 'ativar' && o.id === rb.id && o.k === k); resolve(e);
+  igual(rb.marc['+1/+1'], 1, 'ganhou o marcador'); ok(M.temTipo(e, rb, 'Creature'), 'virou criatura');
+  ok(!M.podeAtivar(e, 0, rb, k), 'de novo no mesmo turno: não'); e.turno.n++; ok(!M.podeAtivar(e, 0, rb, k), 'em outro turno: também não');
+  ok(M.carta('Riverchurn Monument').atv[1].limite === 'umaSo' && M.carta('Boommobile').atv[0].limite === 'umaSo', 'as outras Exhaust também');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
