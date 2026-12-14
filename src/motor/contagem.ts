@@ -216,6 +216,6 @@ M.contar = (e, c, ctx: any = {}) => {
 M.qtdConta = (e: Estado, q: Quantidade, ctx: Ctx) => {
   let v = M.contar(e, q.conta, ctx);
   if (q.divCima) v = Math.ceil(v / q.divCima);
-  if (q.metade) v = Math.floor(v / 2);             // "half …, rounded down" (Endless Ranks of the Dead)
+  if (q.metade) v = Math.floor(v / 2); if (q.potDe) v = q.potDe ** Math.max(0, v);   // "half…" (Endless Ranks); 2ˣ (Mathemagics)
   return v * (q.mult || 1) + (q.soma || 0);
 };

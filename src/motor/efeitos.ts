@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome', 'atacante']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -28,7 +28,7 @@ export const ateOk = (q: Quantidade) => (Number.isInteger(q?.ate) || q?.ate === 
 export const ateContaOk = (q: Quantidade) => !!q?.ate && typeof q.ate === 'object' && Object.keys(q).length === 1 && qtdOk(q.ate);
 const ehConj = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de;
 export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === undefined || typeof q === 'number' || q === 'X' || dadoOk(q)
-  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => ['conta', 'mult', 'soma', 'divCima', 'metade'].includes(k))
+  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => 'conta mult soma divCima metade potDe'.split(' ').includes(k))
     && (q.metade === undefined || (q.metade === true && !(ehConj(q.conta) && q.conta.junta))) && (q.divCima === undefined || (Number.isInteger(q.divCima) && q.divCima > 1))
     && !(q.conta.de === 'cada' && ((q.conta.o === 'vida' && !dentroCada) || (q.conta.o === 'marcadores' && !dentroObj && !dentroCada)))); };
 export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
@@ -285,7 +285,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'cadaOutroOponente': { const d = ctx.ev && ctx.ev.jog; return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o que levou o dano (Kediss)
     case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
-    case 'cadaJogador': return vivos;
+    case 'cadaJogador': return vivos; case 'atacante': return vivos.filter(j => j === e.turno.ativo);   // 506.2 (Coveted Jewel)
     case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
