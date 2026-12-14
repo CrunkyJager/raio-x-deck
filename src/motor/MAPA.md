@@ -59,6 +59,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
+| `pilha/alvos-x.ts` | alvo cujo filtro depende do {X} ainda não anunciado: há alvo para algum X pagável (`M.temAlvosComX`) | 601.2b–c, 602.2b |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
 | `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |
