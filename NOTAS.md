@@ -1,5 +1,10 @@
 # Notas do projeto — Raio-X do Deck
 
+## Reporte de 12/12: Aura no comandante "virou" ele (14/12/2026, FARSEER, junta-314)
+- Causa 1 (regra certa, jogo calado): a mana da Spider Umbra saiu da Jaspera Sentinel ("{T}, vire outra criatura sua"), que virou o Stangg recém-conjurado. `mana.ts`: o comandante é o último a ser virado por `virarOutros` e o registro diz "vira X para a mana de Y". Caso em `prova/voja.test.ts`.
+- Causa 2 (Felipe 14/12: "não dá para ver o que está em quem"): a partida jogada (`Jogar.svelte`) nunca mostrava `x.an` (o narrador tira a carta presa da fileira e o replay já a mostrava). Agora Aura/Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (`jcCom`, `.jc-pilha` no index.html); mouse em cima levanta, clique amplia.
+- Conferido: check 0, caso do Vitest, print de página de teste com o CSS real. Falta ver numa partida de verdade no navegador.
+
 ## Lote 35 + junta-311 (11/12/2026, WRAITHSEER, ramo `maldicoes-prova-3`)
 - Colossal Grave-Reaver: o gatilho `vaiCemiterio` com `grupo` agora guarda o lote (gatilhos.ts); a ficha usa `mover` com `f {doLote, tipo Creature, zona cemiterio}` qtd 1 (antes `em doEvento` sem `de`, que procurava no campo). Com duas moídas, só uma entra.
 - White Lotus Hideout: fonte-filtro 1 por 1 (troca a cor) entra no plano de mana (mana-plano.ts: `>=` em vez de `>`).
