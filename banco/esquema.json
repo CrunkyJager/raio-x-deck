@@ -2318,6 +2318,10 @@
      "type": "boolean",
      "description": "jogar com dura e em todos: escolhe UMA das cartas na resolução (\"choose an exiled card … you may play it this turn\": Dauthi Voidwalker)"
     },
+    "umDoGrupo": {
+     "type": "boolean",
+     "description": "jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar (\"you may cast an instant or sorcery spell from among those exiled cards\": Chandra, Hope's Beacon)"
+    },
     "paraEste": {
      "type": "boolean",
      "description": "trocarAlvos: o único alvo da mágica passa a ser esta criatura, se for alvo legal para ela (Hydroelectric Specimen, 115.7a)"
