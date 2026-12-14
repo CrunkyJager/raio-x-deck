@@ -353,6 +353,11 @@
       "metade": {
        "type": "boolean",
        "description": "divide por 2 (arredonda p/ baixo)"
+      },
+      "potDe": {
+       "type": "integer",
+       "minimum": 2,
+       "description": "potência: N elevado à conta (\"draws 2ˣ cards\", Mathemagics); vem antes de mult/soma"
       }
      }
     },
@@ -419,7 +424,8 @@
       "atacadosPorEste",
       "umJogador",
       "feridosPorEsteNome",
-      "encantado"
+      "encantado",
+      "atacante"
      ]
     },
     {
@@ -1534,7 +1540,11 @@
      "description": "\"may\": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': \"its controller may search\", Path to Exile); decide 'voce' = você decide por ele (\"you may have target opponent lose 1 life\", Disciple of the Vault)"
     },
     "decide": {
-     "const": "voce"
+     "enum": [
+      "voce",
+      "alvoJogador"
+     ],
+     "description": "quem responde o \"pode\" quando não é quem faz: 'voce' (Disciple of the Vault); 'alvoJogador' = o jogador alvo decide por você (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
     },
     "quem": {
      "$ref": "#/$defs/jogador",

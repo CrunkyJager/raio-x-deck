@@ -198,6 +198,10 @@ export type RxQtd =
        * divide por 2 (arredonda p/ baixo)
        */
       metade?: boolean;
+      /**
+       * potência: N elevado à conta ("draws 2ˣ cards", Mathemagics); vem antes de mult/soma
+       */
+      potDe?: number;
     }
   | {
       /**
@@ -234,6 +238,7 @@ export type RxJogador =
       | 'umJogador'
       | 'feridosPorEsteNome'
       | 'encantado'
+      | 'atacante'
     )
   | {
       alvo: number;
@@ -905,7 +910,10 @@ export interface RxFx {
    * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
    */
   talvez?: boolean;
-  decide?: 'voce';
+  /**
+   * quem responde o "pode" quando não é quem faz: 'voce' (Disciple of the Vault); 'alvoJogador' = o jogador alvo decide por você ("target opponent may have you draw three cards", Combustible Gearhulk)
+   */
+  decide?: 'voce' | 'alvoJogador';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
    */

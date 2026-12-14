@@ -13483,6 +13483,43 @@ caso('701.20', "lote 125 — Getaway Barrel: revela 13 e põe no campo uma criat
   ok(saiu.size > 1, 'com sementes diferentes sai criatura diferente: ' + [...saiu].join(', '));
 });
 
+caso('608.2d', "lote 126 — Combustible Gearhulk: o OPONENTE alvo decide; sim = você compra 3; não = você tritura 3 e ele leva a soma dos custos", () => {
+  const C = M.carta('Combustible Gearhulk'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.gat[0].fx), 'efeito aceito');
+  for (const deixa of [true, false]) {
+    const e = cena({ campo: [[0, 'Combustible Gearhulk']], grimorio: 0 }); const gh = objN(e, 0, 'Combustible Gearhulk'), J = e.jogs[0];
+    for (const n of ['Forest', 'Grizzly Bears', 'Hill Giant', 'Hill Giant']) e.por(0, n, { zona: 'grimorio' });   // topo: Giant (4), Giant (4), Bears (2)
+    const ctx = { ...ctxFonte(0, gh.id), alvos: [[{ jog: 1 }]] }, mao0 = J.zonas.mao.length, quem: number[] = [];
+    for (const f of C.gat[0].fx) M.executar(e, f, ctx, (j: number, t: string, ops: Opcao[]) => { if (t === 'talvez') { quem.push(j); return ops[deixa ? 0 : 1]; } return ops[0]; });
+    igual(quem, [1], 'quem responde o "pode" é o oponente alvo, uma vez');
+    igual([J.zonas.mao.length - mao0, J.zonas.cemiterio.length, e.jogs[1].vida], deixa ? [3, 0, 40] : [0, 3, 30], deixa ? 'comprou 3, sem dano' : 'triturou 3 e causou 4+4+2 = 10');
+  }
+});
+
+caso('509.3g', "lote 126 — Coveted Jewel: criaturas do oponente atacam você sem bloqueio = ele compra 3, ganha o controle e a Joia desvira (uma vez só, mesmo com 2 atacantes); bloqueada = nada", () => {
+  const C = M.carta('Coveted Jewel'); ok(!C.falta, 'sem falta'); ok(M.gatOk(C.gat[1]), 'gatilho aceito');
+  const e = combate([[1, 'Coveted Jewel', { virada: true }], [0, 'Grizzly Bears'], [0, 'Goblin Guide'], [1, 'Wall of Stone']]);
+  const joia = objN(e, 1, 'Coveted Jewel'), mao0 = e.jogs[0].zonas.mao.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Goblin Guide')); fecha(e, 'atacar');
+  if (!(e.perg && e.perg.tipo === 'bloquear')) ate(e, 'bloquear');
+  pronto(e); ateFimCombate(e);
+  igual([joia.ctrl, !!joia.virada, e.jogs[0].zonas.mao.length - mao0], [0, false, 3], 'o atacante ficou com a Joia desvirada e comprou 3 (um gatilho só)');
+  const f = combate([[1, 'Coveted Jewel'], [0, 'Grizzly Bears'], [1, 'Wall of Stone']]);
+  const j2 = objN(f, 1, 'Coveted Jewel'), urso = objN(f, 0, 'Grizzly Bears'), m0 = f.jogs[0].zonas.mao.length;
+  ate(f, 'atacar'); atacaCom(f, urso); fecha(f, 'atacar');
+  if (!(f.perg && f.perg.tipo === 'bloquear')) ate(f, 'bloquear');
+  bloqueia(f, objN(f, 1, 'Wall of Stone'), urso); fecha(f, 'bloquear'); ateFimCombate(f);
+  igual([j2.ctrl, f.jogs[0].zonas.mao.length - m0], [1, 0], 'atacante bloqueado: a Joia fica e ninguém compra');
+});
+
+caso('107.3', "lote 126 — Mathemagics: o jogador alvo compra 2 elevado a X (X=0 compra 1; X=3 compra 8)", () => {
+  const C = M.carta('Mathemagics'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.fx), 'efeito aceito');
+  for (const [x, n] of [[0, 1], [1, 2], [3, 8]]) {
+    const e = cena({}); const mao0 = e.jogs[1].zonas.mao.length;
+    M.executar(e, C.fx[0], { voce: 0, este: -1, x, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } }, null);
+    igual(e.jogs[1].zonas.mao.length - mao0, n, 'X=' + x + ' compra ' + n);
+  }
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
