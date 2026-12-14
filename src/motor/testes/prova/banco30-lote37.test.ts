@@ -159,7 +159,7 @@ prova('Adeline, Resplendent Cathar', 'vigilância; poder = suas criaturas; você
   ok(M.temKw(e, a, 'vigilancia')); igual(pt(e, a)[0], 2, '2 criaturas'); const v1 = vida(e, 1);
   ataca(e, ['Grizzly Bears']); igual(fichas(e).length, 1, 'Humano'); igual(vida(e, 1), v1 - 3, 'Bears 2 + Humano 1'); igual(pt(e, a)[0], 3, '3 criaturas');
 });
-reprovada('Ainok Strike Leader', 'ataca (ele ou o comandante): Goblin 1/1 virado e atacando; sacrifica: suas fichas de criatura indestrutíveis', 'atacar só com o Ainok não cria o Goblin: o gatilho atacantesDeclarados tem quem {comandante, ouEste} e o filtro ouEste está em FILTRO_OK (estado/filtros.ts) mas ninguém o lê, então só o comandante conta', () => {
+prova('Ainok Strike Leader', 'ataca (ele ou o comandante): Goblin 1/1 virado e atacando; sacrifica: suas fichas de criatura indestrutíveis', () => {
   const e = cena({ campo: [[0, 'Ainok Strike Leader']] }); const v1 = vida(e, 1); ataca(e, ['Ainok Strike Leader']); igual(vida(e, 1), v1 - 3, 'Ainok 2 + Goblin 1');
   const f = cena({ campo: [[0, 'Ainok Strike Leader']] }); const t = M.criarFicha(f, 0, { nome: 'Soldier', pt: [1, 1], tipos: ['Creature'] } as any);
   M.avancar(f); ativa(f, 'Ainok Strike Leader'); resolveTudo(f); ok(M.temKw(f, fichas(f)[0], 'indestrutivel'), 'ficha indestrutível'); ok(t !== undefined);
@@ -239,4 +239,9 @@ prova('Óin the Brave', 'história (storied): com 3+ artefatos/lendárias/Sagas 
   igual(pt(e, o), [1, 3], 'Óin + Sol Ring = 2: ainda não (as do oponente não contam)'); ok(!M.temKw(e, o, 'pressa'));
   M.avancar(e); conj(e, 'Mind Stone'); resolveTudo(e); igual(pt(e, o), [2, 3], 'com a Mind Stone: +1/+0'); ok(M.temKw(e, o, 'pressa'), 'pressa');
   M.mover(e, objN(e, 0, 'Mind Stone').id, 'cemiterio'); M.abe(e); igual(pt(e, o), [2, 3], 'a história fica');
+});
+reprovada('Opal Palace', '{1},{T}: mana da identidade do comandante; gasta no comandante, ele entra com +1/+1 por vez já conjurado da zona de comando', 'conjurando o Krenko da zona de comando pelo conj/plano de mana (Mountain + 3 Wastes + Palace: o 2º {R} só sai do Palace, e o Palace fica virado), o Krenko entra sem marcador: o aoGastar da mana do Palace não dispara no pagamento automático (o caso do lote 120 chama M.executar direto)', () => {
+  const e = cena({ cmd: ['Krenko, Mob Boss'], campo: [[0, 'Opal Palace'], [0, 'Mountain'], ...terrenos(3, 0, 'Wastes')] }); ok(podeConjurar(e, 'Krenko, Mob Boss'), 'o segundo {R} só sai do Palace');
+  conj(e, 'Krenko, Mob Boss'); resolveTudo(e, nomeOp(/"R"/)); const k = objN(e, 0, 'Krenko, Mob Boss'); ok(k, 'Krenko no campo'); ok(objN(e, 0, 'Opal Palace').virada, 'pagou com o Palace'); igual(mais1(k), 1, '1ª vez: 1 marcador');
+  const f = cena({ cmd: ['Krenko, Mob Boss'], campo: terrenos(5) }); M.avancar(f); igual(e.jogs[0].imposto[k.id], 1, 'conjurado 1 vez'); conj(f, 'Krenko, Mob Boss'); resolveTudo(f); igual(mais1(objN(f, 0, 'Krenko, Mob Boss')), 0, 'sem o Palace: nada');
 });

@@ -272,5 +272,11 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   conjura: M.naoConjura(e, 1, obj). As 3 primeiras de --faltam (Birgi, Sink into Stupor, Brightclimb Pathway) são de duas faces: o
   or.cjs não acha pelo nome.
 - 11/12 ~22h45: 200 partidas Stangg com 114–118, maldicoes-prova-3 e lote 37: erros 0 (16.5/36/19/28.5%; turno 9.5); lacunas 0 nos decks.
+- 11/12 ~23h30: juntados motor-faltas-118 com o 119 (Ainok virou prova), t78 (BONESINGER; conflito no the-unluckiest-planeswalker.json:
+  motor do WRAITHSEER + campo montagem do t78, falta zerada; cobertura.ts aceita 'montagem'), motor-faltas-120 e conserto-lavinia
+  (WRAITHSEER: as 2 Lavinia viraram prova). Fotos da análise: 12 voltaram ao de antes do Prowler; Breya ficou "Thoughtcast → Ayara"
+  (vem do T77: Mox conta como terreno; BONESINGER confirmou). Óin the Brave provado. REPROVADA: Opal Palace (aoGastar não dispara no pagamento automático;
+  com o SPIRITSEER).
+- 12/12 ~00h30: com tudo acima juntado: npm test 3088 ok / 3 pulados; check 0 erros; 200 partidas Stangg erros 0 (16.5/36/19/28.5%; turno 9.5); lacunas 0 nos decks.
 ## Próximo
 1. Lote 38 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum).
