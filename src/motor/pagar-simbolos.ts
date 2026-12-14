@@ -7,7 +7,7 @@ const CORES = ['W', 'U', 'B', 'R', 'G'];
 
 // Retorna {resto, vida} ou null. vidaDisp = quanto de vida pode gastar em phyrexiano (0 = não).
 // Ordem: símbolo exato → híbridos (testa as opções) → phyrexiano → 2/cor → genérico (gasta incolor primeiro,
-// depois a cor mais sobrando).
+// depois uma a uma da cor que mais sobra).
 export function pagarSimbolos(reserva: ManaPura, s: Simbolos, vidaDisp = 0): { resto: ManaPura; vida: number } | null {
   if (s.neve) return null;                         // mana de neve: sem fonte modelada ainda
   const r: ManaPura = { ...reserva };
@@ -24,8 +24,10 @@ export function pagarSimbolos(reserva: ManaPura, s: Simbolos, vidaDisp = 0): { r
     for (const c of s.fir) { if (q[c] > 0) q[c]--; else if (v + 2 <= vidaDisp) v += 2; else return null; }
     let g = s.g;
     for (const c of s.dois) { if (q[c] > 0) q[c]--; else g += 2; }
-    const ordem = ['C', ...CORES.slice().sort((a, b) => (q[b] || 0) - (q[a] || 0))];
-    for (const c of ordem) { const t = Math.min(g, q[c] || 0); q[c] = (q[c] || 0) - t; g -= t; }
+    const inc = Math.min(g, q.C || 0); q.C = (q.C || 0) - inc; g -= inc;
+    // uma mana por vez, sempre da cor que mais sobra: o resto fica com o máximo de cores (Savage Ventmaw: R3 G3 paga
+    // {3}{R} e sobra R1 G1 para o {1}{G}; tirar tudo de uma cor só deixava RR e a segunda mágica não saía)
+    for (; g > 0; g--) { const c = CORES.reduce((m, x) => (q[x] || 0) > (q[m] || 0) ? x : m); if (!(q[c] > 0)) break; q[c]--; }
     return g > 0 ? null : { resto: q, vida: v };
   };
   return resto(r, 0, 0);

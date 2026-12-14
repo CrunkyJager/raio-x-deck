@@ -12205,6 +12205,18 @@ caso('106.6', "lote 82: Castle Garenbrig — a mana paga mágica de criatura e h
   const cr = e.por(0, 'Hill Giant', { zona: 'mao' }), ins = e.por(0, 'Lightning Bolt', { zona: 'mao' });
   igual([G(cr), G(ins)], [6, 0], 'mágica de criatura sim; instantânea não');
 });
+caso('106.6', "conserto 14/12: Secluded Courtyard — a cor paga também habilidade de criatura do tipo escolhido; de outro tipo não", () => {
+  const e = cena({ campo: [[0, 'Secluded Courtyard'], [0, 'Scourge of Valkas'], [0, 'Grizzly Bears']] });
+  objN(e, 0, 'Secluded Courtyard').escolha = { tipo: 'Dragon' };
+  const hab = (n: string) => { const o = objN(e, 0, n); return M.planoMana(e, 0, { p: ['R'] }, { para: { ...o, hab: { fonte: o.id } } }); };
+  ok(hab('Scourge of Valkas'), '{R} da habilidade do Dragão sai do Courtyard'); ok(!hab('Grizzly Bears'), 'habilidade de Urso não recebe a cor');
+});
+caso('601.2h', "conserto 14/12: genérico pago uma mana por vez da cor que mais sobra — R3 G3 paga {3}{R} e sobra R1 G1 (Savage Ventmaw)", () => {
+  const R = { ...M.zeroMana(), R: 3, G: 3 };
+  igual(M.pagarDaReserva(R, { g: 3, p: ['R'] })!.resto, { ...M.zeroMana(), R: 1, G: 1 });
+  igual(M.pagarDaReserva({ ...R, C: 2 }, { g: 3 })!.resto, { ...M.zeroMana(), R: 2, G: 3 }, 'incolor primeiro; no empate, a primeira cor');
+  ok(!M.pagarDaReserva(R, { g: 7 }), 'não paga 7 com 6');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
