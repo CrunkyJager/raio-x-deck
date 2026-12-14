@@ -13882,6 +13882,41 @@ caso('107.14', "lote 133 — Chthonian Nightmare: pagar X {E}, sacrificar criatu
   resolveCom(e);
   igual([e.jogs[0].marc.energy, cn.zona, !!objN(e, 0, 'Grizzly Bears'), !!objN(e, 0, 'Llanowar Elves')], [1, 'mao', true, false], 'pagou 2 {E}, o encantamento voltou à mão, o Urso entrou e o Elfo foi sacrificado');
 });
+caso('601.2', "lote 134 — Chandra, Flameshaper +2: {R}{R}{R}, exila três do topo e escolhe UMA para poder jogar neste turno", () => {
+  const C = M.carta('Chandra, Flameshaper'); ok(!C.falta, 'sem falta'); for (const a of C.atv) ok(M.fxSuportado(a.fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Chandra, Flameshaper']] });
+  const ch = objN(e, 0, 'Chandra, Flameshaper'); for (const n of ['Grizzly Bears', 'Hill Giant', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' });
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ch.id && o.k === 0); resolveCom(e, (p: any) => p.tipo === 'um' ? p.ops.findIndex((o: any) => e.objs[o.id].n === 'Hill Giant') : 0);
+  igual(e.jogs[0].zonas.exilio.length, 3, 'três exiladas');
+  const perm = (e.permJogar || []).map((p: any) => e.objs[p.id].n);
+  igual(perm, ['Hill Giant'], 'só a escolhida pode ser jogada'); igual((e.permJogar || [])[0].fim, 'turno', 'até o fim do turno');
+});
+caso('601.2', "lote 134 — Chandra, Hope's Beacon: +1 deixa conjurar UMA mágica instantânea/feitiço das exiladas; −X causa X de dano a até dois alvos", () => {
+  const C = M.carta("Chandra, Hope's Beacon"); ok(!C.falta, 'sem falta'); for (const a of C.atv) ok(M.fxSuportado(a.fx), 'efeito aceito');
+  igual([C.gat[0].limite, C.atv[0].fx[0].combinar, C.atv[2].lealdade], ['umaPorTurno', true, '-X'], 'uma vez por turno; mana combinada; −X');
+  const e = cena({ campo: [[0, "Chandra, Hope's Beacon"], [0, 'Mountain'], [0, 'Mountain'], [1, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  for (const n of ['Lightning Bolt', 'Shock', 'Grizzly Bears', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' });
+  const ch = objN(e, 0, "Chandra, Hope's Beacon"), gb = objN(e, 1, 'Grizzly Bears'), hg = objN(e, 1, 'Hill Giant');
+  const cx = (extra: any = {}): any => ({ voce: 0, este: ch.id, alvos: [], ilegal: {}, lki: { alvos: [] }, ...extra });
+  const c1 = cx(); M.executar(e, C.atv[1].fx[0], c1, null); M.executar(e, C.atv[1].fx[1], c1, null);
+  igual((e.permJogar || []).map((p: any) => e.objs[p.id].n).sort(), ['Lightning Bolt', 'Shock'], 'só as instantâneas/feitiços ganham a permissão');
+  M.avancar(e); respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === 'Shock'); let n = 0;
+  while (e.perg && e.perg.tipo !== 'acao' && n++ < 6) respE(e, (o: any) => o.o === undefined || o.o === gb.id);
+  igual((e.permJogar || []).length, 0, 'conjurou uma: a outra perde a permissão');
+  M.executar(e, C.atv[2].fx[0], cx({ x: 3, alvos: [[{ o: gb.id, ts: gb.ts }, { o: hg.id, ts: hg.ts }]] }), null);
+  ok(hg.dano === 3, '−X com X=3: 3 de dano em cada um dos dois alvos');
+});
+caso('115.1', "lote 134 — Tasha, the Witch Queen +1: compra uma e exila até uma instantânea/feitiço do cemitério de CADA oponente, com marcador de página", () => {
+  const C = M.carta('Tasha, the Witch Queen'); igual((C.falta || []).length, 1, 'sobra só o pode ser comandante'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  const e = cena({ jogs: 3, campo: [[0, 'Tasha, the Witch Queen']] }); const ta = objN(e, 0, 'Tasha, the Witch Queen'), m0 = e.jogs[0].zonas.mao.length;
+  e.por(1, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(1, 'Shock', { zona: 'cemiterio' }); e.por(2, 'Shock', { zona: 'cemiterio' }); e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ta.id && o.k === 0); let n = 0;
+  while (e.perg && e.perg.tipo !== 'acao' && n++ < 6) respE(e, (o: any) => o.o !== undefined);
+  resolveCom(e);
+  const ex = (j: number) => e.jogs[j].zonas.exilio.map((id: number) => e.objs[id]);
+  igual([ex(1).length, ex(2).map((o: Obj) => o.n), e.jogs[0].zonas.mao.length - m0], [1, ['Shock'], 1], 'uma de cada oponente foi exilada; comprou uma');
+  ok([...ex(1), ...ex(2)].every((o: Obj) => o.marc.page === 1), 'as duas com marcador de página');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

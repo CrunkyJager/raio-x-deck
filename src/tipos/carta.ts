@@ -1425,6 +1425,10 @@ export interface RxFx {
    */
   um?: boolean;
   /**
+   * jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar ("you may cast an instant or sorcery spell from among those exiled cards": Chandra, Hope's Beacon)
+   */
+  umDoGrupo?: boolean;
+  /**
    * trocarAlvos: o único alvo da mágica passa a ser esta criatura, se for alvo legal para ela (Hydroelectric Specimen, 115.7a)
    */
   paraEste?: boolean;
