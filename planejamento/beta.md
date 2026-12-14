@@ -52,9 +52,9 @@ Achou algo errado ou estranho? Tem um botão "Reportar problema" na página. É 
 - Resposta ao tester: o Felipe manda; eu deixo o texto pronto em português simples.
 
 ## Antes de mandar o convite (conferência)
-- [ ] Site no ar com a versão nova (o site ficou parado na v0.302 de 11/12 a 14/12, porque o teste do gabarito estava vermelho e segurava a publicação; a v0.305 destrava).
-- [ ] Partida ao vivo do começo ao fim sem erro com 3 decks de planos diferentes.
-- [ ] Botão "Reportar problema" chegando (mandar um teste e ler com `reportes.mjs`).
+- [x] Site no ar com a versão nova (14/12: v0.305 publicada; o site tinha ficado parado na v0.302 desde 11/12 porque o teste do gabarito estava vermelho e segurava a publicação).
+- [x] Partida ao vivo do começo ao fim sem erro com 3 decks (14/12, robô clicando no Chrome: Krenko, Lathril e Edgar contra o Cloud, 0 erros na página). Falta uma pessoa jogar com deck próprio.
+- [x] Botão "Reportar problema" chegando (14/12: teste LRINXLBj mandado pelo site no ar e lido com `reportes.mjs`).
 - [x] Celular (390 px, 14/12): Resumo, Trocas e a entrada da Mesa ao vivo cabem na tela (as caixas de escolha compridas empurravam a página; consertado). Falta jogar uma partida inteira no celular.
 - [x] Aviso de privacidade visível (14/12): a caixa de reporte diz que o contato só serve para responder e é apagado em até 90 dias (Reportar.svelte).
 
