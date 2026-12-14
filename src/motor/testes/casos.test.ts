@@ -12268,6 +12268,14 @@ caso('603.7', "conserto 14/12: Liesa — o atrasado da etapa final devolve à m�
   const a = monta(); igual(a.u.zona, 'cemiterio', 'morreu'); fim(a.e); igual(a.u.zona, 'mao', 'volta à mão na etapa final');
   const b = monta(); M.mover(b.e, b.u.id, 'exilio'); M.mover(b.e, b.u.id, 'cemiterio'); fim(b.e); igual(b.u.zona, 'cemiterio', 'saiu e voltou ao cemitério: é outro objeto, fica');
 });
+caso('122.1h', "conserto 14/12: marcador de finalidade — criatura com ele que morreria (destruída ou sacrificada) é exilada; devolvida à mão vai à mão; permanente que não é criatura vai ao cemitério", () => {
+  const monta = (n: string) => { const e = cena({ campo: [[0, n]] }); e.pend = []; const o = objN(e, 0, n); o.marc.finality = 1; return { e, o }; };
+  const a = monta('Grizzly Bears'); M.mover(a.e, a.o.id, 'cemiterio'); igual(a.o.zona, 'exilio', 'destruída: exílio');
+  const b = monta('Grizzly Bears'); M.mover(b.e, b.o.id, 'cemiterio', { sac: true }); igual(b.o.zona, 'exilio', 'sacrificada: exílio');
+  const c = monta('Grizzly Bears'); M.mover(c.e, c.o.id, 'mao'); igual(c.o.zona, 'mao', 'devolvida à mão: não é morrer');
+  const d = monta('Sol Ring'); M.mover(d.e, d.o.id, 'cemiterio'); igual(d.o.zona, 'cemiterio', 'artefato não morre: cemitério');
+  const s = cena({ campo: [[0, 'Grizzly Bears']] }); M.mover(s, objN(s, 0, 'Grizzly Bears').id, 'cemiterio'); igual(naZona(s, 0, 'cemiterio').includes('Grizzly Bears'), true, 'sem o marcador morre normal');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];

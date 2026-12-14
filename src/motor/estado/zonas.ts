@@ -189,7 +189,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
     const l = M.listaDe(e, o), k = l.lastIndexOf(id); if (k >= 0) l.splice(k, 1);
     o.zona = 'fora'; return o;
   }
-  if (o.zona === 'campo' && o.exilaAoSair && zona !== 'exilio' && zona !== 'campo') { zona = 'exilio'; M.log(e, o.n, 'vai para o exílio em vez de sair (desenterrar)'); }   // 702.84a: "se fosse sair do campo, exile-a"
+  if (o.zona === 'campo' && ((o.exilaAoSair && zona !== 'exilio' && zona !== 'campo') || (zona === 'cemiterio' && o.marc.finality > 0 && (M.temTipo(e, o, 'Creature') || M.temTipo(e, o, 'Planeswalker'))))) { zona = 'exilio'; M.log(e, o.n, 'vai para o exílio em vez de sair (desenterrar ou marcador de finalidade)'); }   // 702.84a: "se fosse sair do campo, exile-a"; 122.1h: com marcador de finalidade, "se morreria, exile-a"
   const sub = zona === 'cemiterio' ? substCemiterio(e, o, { ask, efeito }) : null;
   if (sub) { zona = sub.zona; M.log(e, o.n, 'vai para', zona, 'em vez do cemitério (' + sub.n + ')'); }
   if (o.cmd && (zona === 'mao' || zona === 'grimorio') && cmdVaiAoComando(e, o, zona, ask)) zona = 'comando';
