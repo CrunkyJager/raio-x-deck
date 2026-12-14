@@ -3074,6 +3074,13 @@ caso('702.126', 'improvisar paga o {X} (Whir of Invention, {X}{U}{U}{U}): 3 Isla
   igual(e.perg && e.perg.ops.map((o: any) => o.v), [2, 1, 0], 'X até 2'); resp(e, op => op.v === 2);
   igual(e.campo.map(id => e.objs[id]).filter(o => o.n === 'Ornithopter').map(o => o.virada), [true, true], 'os 2 Ornithopter pagaram o X');
 });
+caso('702.126', 'improvisar + Urza, Lord High Artificer: o artefato virado para improvisar não paga também a mana do Urza (banco de 30, Breya: "mana ilegal")', () => {
+  const e = cena({ campo: [...terras(2, 'Island'), [0, 'Urza, Lord High Artificer'], [0, 'Ornithopter']], mao: [[0, 'Whir of Invention']] });
+  const w = e.objs[e.jogs[0].zonas.mao[0]];
+  ok(M.podeConjurar(e, 0, w), 'UUU = 2 Island + Urza virando o Ornithopter'); M.avancar(e); resp(e, op => op.a === 'conjurar' && op.id === w.id);
+  if (e.perg && e.perg.ops.some((o: any) => o.v !== undefined)) { igual(e.perg.ops.map((o: any) => o.v), [0], 'X só 0: o Ornithopter não paga duas vezes'); resp(e, op => op.v === 0); }
+  igual([objN(e, 0, 'Ornithopter').virada, objN(e, 0, 'Urza, Lord High Artificer').virada, w.zona !== 'mao'], [true, false, true], 'o Ornithopter foi virado uma vez (pelo Urza) e a mágica saiu da mão');
+});
 caso('702.126', 'improvisar (Organic Extinction): artefatos virados pagam {1} genérico cada; primeiro os que não dão mana', () => {
   const arts = ['Darksteel Forge', 'Panharmonicon', 'Dolmen Gate', 'Swiftfoot Boots', 'Basilisk Collar', 'Ruby Medallion'].map((n): [number, string] => [0, n]);
   const e = cena({ campo: [...terras(2, 'Plains'), [0, 'Sol Ring'], [0, 'Mind Stone'], ...arts, [1, 'Grizzly Bears']], mao: [[0, 'Organic Extinction']] });

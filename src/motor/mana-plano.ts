@@ -90,7 +90,8 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   // unidades de mana que faltam no mínimo (phyrexiano pode sair em vida; 2/cor conta 1 se vier na cor)
   const precisa = Math.max(0, s.g + s.cor.length + s.hib.length + s.dois.length + s.fir.length - Math.floor(vidaDisp / 2));
   const dor = (f: any) => temDor(M.atvDe(e, e.objs[f.id])[f.k]) ? 1 : 0;
-  const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(f => !excluir || !excluir.includes(f.id))
+  const res = new Set<number>(excluir || []);   // o que já paga outra coisa (improvisar, convocar) não é virado de novo por fonte tipo Urza
+  const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(f => !excluir || !excluir.length || (!excluir.includes(f.id) && M.reservaSac(e, e.objs[f.id], M.atvDe(e, e.objs[f.id])[f.k].custo, res)))
     .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f) }))
     .sort((a, b) => a.sac - b.sac || a.dor - b.dor || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
   for (const f of M.filtrosDeMana(e, j, para, excluir)) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length });
