@@ -62,7 +62,7 @@ const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' }); 
 const modos = (...ms: number[]) => (p: any) => { if (p.tipo !== 'modo') return -1; const k = p.ops.findIndex((o: any) => ms.includes(o.m)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); };
 const BD = 'Balefire Dragon', SV = 'Scourge of Valkas';
 const quantos = (e: any, j: number, n: string) => noCampo(e, j).filter((x: string) => x === n).length;
-const restrita = (e: any, j = 0) => (e.jogs[j].restrita || []).reduce((s: number, x: any) => s + Object.values(x.m as any).reduce((a: any, b: any) => a + (+b || 0), 0), 0);
+const restrita = (e: any, j = 0) => (e.jogs[j].restrita || []).reduce((s: number, x: any) => s + (Object.values(x.m) as number[]).reduce((a, b) => a + (+b || 0), 0), 0);
 /** habilidade de mana com escolha (sacrificar): responde sem deixar a etapa andar e escolhe quem sai */
 const manaEsc = (e: any, n: string, quem: string) => {
   M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === n); ok(k >= 0, 'manaEsc de ' + n + ' não oferecido');
