@@ -56,7 +56,7 @@ Achou algo errado ou estranho? Tem um botão "Reportar problema" na página. É 
 - [ ] Partida ao vivo do começo ao fim sem erro com 3 decks de planos diferentes.
 - [ ] Botão "Reportar problema" chegando (mandar um teste e ler com `reportes.mjs`).
 - [x] Celular (390 px, 14/12): Resumo, Trocas e a entrada da Mesa ao vivo cabem na tela (as caixas de escolha compridas empurravam a página; consertado). Falta jogar uma partida inteira no celular.
-- [ ] Aviso de privacidade visível (o reporte guarda o texto e, se a pessoa quiser, o contato).
+- [x] Aviso de privacidade visível (14/12): a caixa de reporte diz que o contato só serve para responder e é apagado em até 90 dias (Reportar.svelte).
 
 ## Depois de 2 semanas
 - Contar: quantos decks, quantos reportes, quantos viraram conserto.
