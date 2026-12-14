@@ -7,6 +7,13 @@ Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 14/12 — main = v0.308.0
+- **v0.308** = Breya do banco de 30 (erro do Urza com improvisar + partida lenta com gatilho dado por filtro), Steel Hellkite como remoção, lotes 127–129, consertos da WRAITHSEER, provas 51–54.
+- Próxima junta: 318 = lotes 130–131, provas 55, consertos novos.
+- Decidi sem você (revisar): os dois consertos da Breya são do líder (o adepto do motor estava fechado e as vagas pesadas do PC ocupadas); mudam só a velocidade e um pagamento de mana que era ilegal, a bateria ficou igual à base.
+- Decidi sem você (revisar): publiquei a v0.308 com a Ms. Bumbleflower caindo de 0,0 para −5,0 no banco de 30 (dentro do portão: comuns −0,24; o deck já oscilou entre −6,5 e 0). Se o banco da junta-318 repetir os −5, investigar as trocas dela antes da v0.309.
+- Pendências do Felipe: escolher quem convidar para o beta (T42, planejamento/beta.md) e dizer qual carta falta na Magda (a lista tem 99).
+
 ## 14/12 — main = v0.307.0
 - **v0.307** = bloqueio contra ameaça só é oferecido quando dá para bloquear (a pergunta voltava igual na Mesa), dica de toque no celular, lotes 125–126, consertos da WRAITHSEER (From the Rubble, Puppeteer Clique, Fiend Hunter, Riders of the Mark, Diffusion e Constricting Sliver), provas 47–50.
 - Próxima junta: 317 = lotes 127–128, Steel Hellkite lida como remoção (não limpa-mesa), provas 51–53, mais o que os adeptos mandarem (lote 129+, conserto-1412).
