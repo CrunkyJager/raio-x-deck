@@ -29,6 +29,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
       && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && f.dura === 'fimDoTurno';
     // com filtro: "creatures can't attack this turn" (Orim's Chant com chute): combate.ts estEste
     case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && so());
+    case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
     case 'podeJogar': return f.em === undefined && s.de === 'cemiterio' && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair')

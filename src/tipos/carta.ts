@@ -1722,6 +1722,7 @@ export interface RxKw {
     | 'mentor'
     | 'destronar'
     | 'proeza'
+    | 'exaltado'
     | 'tripular'
     | 'selar'
     | 'investida'
