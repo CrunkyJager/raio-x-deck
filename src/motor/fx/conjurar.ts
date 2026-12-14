@@ -183,17 +183,16 @@ Object.assign(H, {
   // doEvento (sem em): "copy that ability" — a habilidade desencadeada cujo disparo é o evento (disparaAtacando: Firebender
   // Ascension). Se ela já saiu da pilha, não há o que copiar (707.10: copia o objeto na pilha). É a regra, não falta do
   // motor: o gatilho que copia dispara quando a habilidade vai à pilha, então fica por cima dela (caso 603.3b).
-  // A cópia leva a mesma tag, mas não é "aquela habilidade": só a original é copiada (senão cada gatilho dobrava as cópias).
   copiarHabilidade: {
     campos: ['novoAlvo', 'doEvento'],
     ok: f => f.doEvento ? f.doEvento === true && f.em === undefined : f.em !== undefined,
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx));
       const tag = ctx.ev && ctx.ev.tag, hab = ctx.ev && ctx.ev.ev === 'ativa' && f.em === 'doEvento' ? e.objs[ctx.ev.hab] : null;   // hab: Lucea Kane, Dynaheir
-      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o?.hab?.tag === tag && !o.copia)) : hab ? [hab] : objsDe(e, f, ctx);
+      const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o?.hab?.tag === tag)) : hab ? [hab] : objsDe(e, f, ctx);
       if (f.doEvento && !os.length) M.log(e, 'a habilidade já saiu da pilha: nada a copiar');
       for (const o of os) {
-        if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item) continue;
+        if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item || (f.doEvento && o.copia)) continue;   // a cópia não é "aquela habilidade"
         const planos: any[] = [];
         for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, ctx.voce, !!f.novoAlvo, ask));
         for (const pl of planos) M.criarCopia(e, o, ctx.voce, pl);
