@@ -136,12 +136,12 @@ prova('Ureni of the Unwritten', 'voar, atropelar; entra ou ataca: olha as 8 do t
   const a = cena({ campo: [[0, 'Ureni of the Unwritten']] }); noGrim(a, SV); ataca(a, ['Ureni of the Unwritten'], ou(pega(a, SV), sim, alvoJ(1))); ok(objN(a, 0, SV), 'ao atacar também');
   const n = cena({ campo: [[0, 'Ureni of the Unwritten']] }); noGrim(n, 'Hill Giant'); ataca(n, ['Ureni of the Unwritten'], sim); ok(!noCampo(n, 0).includes('Hill Giant'), 'sem Dragão nas 8: nada entra');
 });
-reprovada('Klauth, Unrivaled Ancient', 'voar, ímpeto; ataca: X manas em qualquer combinação de cores (X = poder total dos atacantes), só para mágicas, não se perde até o fim do turno', 'as 6 manas ficam guardadas até a 2ª principal (restrita), mas Hill Giant e Shock não aparecem para conjurar com elas (mesma família da Savage Ventmaw); e a mana sai toda de uma cor só, não em qualquer combinação', () => {
+prova('Klauth, Unrivaled Ancient', 'voar, ímpeto; ataca: X manas em qualquer combinação de cores (X = poder total dos atacantes), só para mágicas, não se perde até o fim do turno', () => {
   const monta = (m: string[]) => cena({ campo: [[0, 'Klauth, Unrivaled Ancient'], [0, 'Grizzly Bears']], mao: [...m.map(n => [0, n]), A] });
   const e = monta(['Hill Giant', 'Shock', 'Shock']); const k = objN(e, 0, 'Klauth, Unrivaled Ancient'); ok(M.temKw(e, k, 'voar') && M.temKw(e, k, 'pressa'), 'voar e ímpeto');
   ataca(e, ['Klauth, Unrivaled Ancient', 'Grizzly Bears'], nomeOp(/"v":"R"/)); igual(vida(e, 1), 34); igual(e.turno.passo, 'principal2'); igual(restrita(e), 6, '4 + 2 de poder: 6 manas guardadas na 2ª principal');
   joga(e, 'Hill Giant'); joga(e, 'Shock', alvoJ(1)); joga(e, 'Shock', alvoJ(1)); ok(noCampo(e, 0).includes('Hill Giant'), 'pagou {3}{R}'); igual(vida(e, 1), 30, 'e os dois Shocks'); igual(restrita(e), 0, 'gastou as 6');
-  const c = monta(['Hill Giant', 'Llanowar Elves', 'Llanowar Elves']); ataca(c, ['Klauth, Unrivaled Ancient', 'Grizzly Bears'], nomeOp(/"v":"R"/)); joga(c, 'Hill Giant'); joga(c, 'Llanowar Elves'); joga(c, 'Llanowar Elves');
+  const c = monta(['Hill Giant', 'Llanowar Elves', 'Llanowar Elves']); let n = 0; ataca(c, ['Klauth, Unrivaled Ancient', 'Grizzly Bears'], (p: any) => p.tipo === 'escolha' ? nomeOp(n++ < 4 ? /"v":"R"/ : /"v":"G"/)(p) : -1); igual(n, 6, 'uma cor por mana'); joga(c, 'Hill Giant'); joga(c, 'Llanowar Elves'); joga(c, 'Llanowar Elves');
   ok(noCampo(c, 0).includes('Hill Giant') && quantos(c, 0, 'Llanowar Elves') === 2, 'qualquer combinação: {3}{R} + {G} + {G}');
 });
 prova('Sarkhan, Soul Aflame', 'mágicas de Dragão custam {1} a menos; Dragão seu entra: Sarkhan pode virar cópia dele até o fim do turno (mantém o nome e é lendário)', () => {
