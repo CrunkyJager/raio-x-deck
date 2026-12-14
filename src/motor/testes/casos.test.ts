@@ -3081,6 +3081,10 @@ caso('702.126', 'improvisar + Urza, Lord High Artificer: o artefato virado para 
   if (e.perg && e.perg.ops.some((o: any) => o.v !== undefined)) { igual(e.perg.ops.map((o: any) => o.v), [0], 'X só 0: o Ornithopter não paga duas vezes'); resp(e, op => op.v === 0); }
   igual([objN(e, 0, 'Ornithopter').virada, objN(e, 0, 'Urza, Lord High Artificer').virada, w.zona !== 'mao'], [true, false, true], 'o Ornithopter foi virado uma vez (pelo Urza) e a mágica saiu da mão');
 });
+caso('603.2', 'gatilho dado por filtro (Dionus: Elfos têm "quando virar") só entra na varredura de evento do mesmo tipo (partida da Breya do banco de 30: 33 s → 12 s)', () => {
+  const e = cena({ campo: [[0, 'Dionus, Elvish Archdruid'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears']] });
+  igual([M.gatAlvos(e, 'vira'), M.gatAlvos(e), M.gatAlvos(e, 'dano'), M.gatAlvos(e, 'zona')], [null, null, [], []], 'virar: a qualquer um; dano e zona: a ninguém');
+});
 caso('702.126', 'improvisar (Organic Extinction): artefatos virados pagam {1} genérico cada; primeiro os que não dão mana', () => {
   const arts = ['Darksteel Forge', 'Panharmonicon', 'Dolmen Gate', 'Swiftfoot Boots', 'Basilisk Collar', 'Ruby Medallion'].map((n): [number, string] => [0, n]);
   const e = cena({ campo: [...terras(2, 'Plains'), [0, 'Sol Ring'], [0, 'Mind Stone'], ...arts, [1, 'Grizzly Bears']], mao: [[0, 'Organic Extinction']] });

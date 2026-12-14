@@ -256,7 +256,7 @@ M.evento = (e, ev) => {
   if (saida) (e.lote = e.lote || []).push(ev.snap);
   const fontes: any[] = [], atacando: any[] = [];
   const hab = M.temHabil(e);                                                            // caminho comum: sem habilidade dada
-  const C: Ref[] | null = hab ? M.gatAlvos(e) : null;                                  // habilidade dada que é gatilho só chega a estes (null: a qualquer um)
+  const C: Ref[] | null = hab ? M.gatAlvos(e, ev.ev) : null;                                  // habilidade dada que é gatilho só chega a estes (null: a qualquer um)
   const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
   // juntar as fontes e a varredura só leem o campo (pend/lim/disp não mudam camadas): um lote só para as duas (mil
   // fichas = uma contagem do Coat of Arms; com habilidade dada o gatDe de cada objeto do campo também cai no lote)
