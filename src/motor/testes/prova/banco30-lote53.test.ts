@@ -143,7 +143,7 @@ prova('Triskaidekaphile', 'sem tamanho máximo de mão; sua manutenção com exa
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno do oponente'); igual(mao(e), 13, 'sem tamanho máximo: não descartou na limpeza'); ok(!e.fim, 'ainda não acabou'); andaAte(e, 'compra'); andaAte(e, 'manutencao'); if (!e.fim) { M.avancar(e); resolveTudo(e); }
   ok(e.fim, 'treze cartas na minha manutenção: fim de jogo'); ok(!e.jogs[0].perdeu && (e.jogs[1].perdeu || e.fim.vencedor === 0 || e.fim.v === 0), 'eu venci: ' + JSON.stringify(e.fim));
 });
-reprovada('Communal Brewing', 'entra: os oponentes alvo compram uma carta cada; um marcador de ingrediente mais um por carta comprada; criatura que você conjura entra com X marcadores +1/+1 a mais, X = ingredientes', 'o oponente alvo compra a carta, mas o encantamento fica com 1 marcador de ingrediente (esperado 2): o {conta: {de: resultado}} do 3º efeito não enxerga a compra (o 2º efeito, marcador, fica no meio)', () => {
+prova('Communal Brewing', 'entra: os oponentes alvo compram uma carta cada; um marcador de ingrediente mais um por carta comprada; criatura que você conjura entra com X marcadores +1/+1 a mais, X = ingredientes', () => {
   const X = 'Communal Brewing'; const e = cena({ campo: terrenos(5, 0, 'Forest'), mao: [[0, X], [0, GB], A] }); const m1 = mao(e, 1); joga(e, X, ou(alvoJ(1), (p: any) => p.ops.findIndex((o: any) => o.a === 'pronto'))); igual(mao(e, 1) - m1, 1, 'o oponente comprou'); igual(marc(objN(e, 0, X), 'ingredient'), 2, '1 + 1 carta');
   joga(e, GB); igual(mais1(bears(e)), 2, 'o Urso entra com dois marcadores');
 });
@@ -165,7 +165,7 @@ prova("Long River's Pull", 'presente: uma carta; anula a mágica de criatura alv
   const g = cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, X]] }); oponenteConjura(g, DV, 3); const g1 = mao(g, 1); conj(g, X); resolveTudo(g, loga(ou((p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.presente) : -1, umAlvo)));
   ok(naZona(g, 1, 'cemiterio').includes(DV), 'com presente anula não-criatura'); igual(mao(g, 1) - g1, 1, 'e o oponente compra só a carta do presente (a Divination não resolve)');
 });
-reprovada('Peerless Recycling', 'presente: uma carta; devolve o card de permanente alvo do seu cemitério à mão; com o presente, devolve dois e o oponente compra uma carta', 'com o presente, o segundo alvo oferece de novo o card já escolhido no primeiro (dois alvos têm de ser cards diferentes): falta diferenteDe no 2º alvo do banco. Sem presente passa; com presente e alvos diferentes não conferi', () => {
+prova('Peerless Recycling', 'presente: uma carta; devolve o card de permanente alvo do seu cemitério à mão; com o presente, devolve dois e o oponente compra uma carta', () => {
   const X = 'Peerless Recycling'; const mk = () => { const c = cena({ campo: terrenos(2, 0, 'Forest'), mao: [[0, X], A] }); noCemit(c, GB); noCemit(c, HG); noCemit(c, GG); return c; };
   const e = mk(); const m1 = mao(e, 1); M.avancar(e); conj(e, X); resolveTudo(e, loga(ou((p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !o.v?.presente) : -1, (p: any) => { if (p.tipo === 'alvo') ok(!p.ops.some((o: any) => o.o !== undefined && e.objs[o.o].n === GG), 'mágica instantânea não é card de permanente'); return alvoN(e, GB)(p); })));
   ok(naZona(e, 0, 'mao').includes(GB) && !naZona(e, 0, 'mao').includes(HG), 'sem presente: um só'); igual(mao(e, 1) - m1, 0);
@@ -205,7 +205,7 @@ prova('Edric, Spymaster of Trest', 'uma criatura causa dano de combate a um opon
 });
 
 // ---------- encantamentos ----------
-reprovada('Anikthea, Hand of Erebos', 'ameaçar; outras criaturas encantamento suas têm ameaçar; entra ou ataca: exila até um card de encantamento não-Aura alvo do seu cemitério e cria uma cópia que é também criatura Zumbi 3/3 preta', 'a ficha cópia da Asceticism sai só com o tipo Creature (perde Enchantment): o token {copiaDe, tipos: [Creature]} troca os tipos em vez de somar ("in addition to its other types")', () => {
+prova('Anikthea, Hand of Erebos', 'ameaçar; outras criaturas encantamento suas têm ameaçar; entra ou ataca: exila até um card de encantamento não-Aura alvo do seu cemitério e cria uma cópia que é também criatura Zumbi 3/3 preta', () => {
   const X = 'Anikthea, Hand of Erebos', SC = 'Spirited Companion'; const e = cena({ campo: [[0, X], [0, SC, { virada: true }], [0, GB, { virada: true }]], mao: [[0, CD]] }); const o = objN(e, 0, X); igual(pt(e, o), [4, 4]); igual([kw(e, o, 'ameaca'), kw(e, objN(e, 0, SC), 'ameaca'), kw(e, bears(e), 'ameaca')], [true, true, false]);
   noCemit(e, AS); ataca(e, [X], umAlvo); ok(naZona(e, 0, 'exilio').includes(AS), 'o card é exilado'); const f = fichas(e); igual(f.length, 1, 'uma ficha'); igual(f[0].n, AS); ok(M.temTipo(e, f[0], 'Enchantment') && M.temTipo(e, f[0], 'Creature') && sub(e, f[0]).includes('Zombie'), 'encantamento e criatura Zumbi: ' + JSON.stringify([M.dadoDe(e, f[0]).tipos, sub(e, f[0]), pt(e, f[0]), M.coresEntre(e, [f[0]])]));
   igual(pt(e, f[0]), [3, 3]); ok(M.coresEntre(e, [f[0]]).includes('B'), 'preta'); ok(kw(e, bears(e), 'antimagia'), 'a cópia funciona como Asceticism');

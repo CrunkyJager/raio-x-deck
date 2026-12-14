@@ -572,7 +572,7 @@ export function cmdGastaMana(cmd: string): number {
 export function cmdCopiaDoCemiterio(cmd: string, carta: string): boolean {
   const B = bancoProprio(), k = B[cmd] || B[cmd.split(' // ')[0]], c = B[carta] || B[carta.split(' // ')[0]];
   if (!k || !c || c.tipos.includes('Creature')) return false;
-  return ((k as any).gat || []).some((g: any) => (g.fx || []).some((fx: any) => fx.op === 'ficha' && fx.token?.copiaDe && (fx.token.tipos || []).includes('Creature'))
+  return ((k as any).gat || []).some((g: any) => (g.fx || []).some((fx: any) => fx.op === 'ficha' && fx.token?.copiaDe && (fx.token.maisTipos || fx.token.tipos || []).includes('Creature'))
     && (g.alvos || []).some((al: any) => al.f && al.f.zona === 'cemiterio' && al.f.dono === 'voce' && bate(c, al.f)));
 }
 /** T73: quanto a carta faz terreno SEU entrar no campo (plano landfall, lido do banco; null = carta sem banco, use a reserva).

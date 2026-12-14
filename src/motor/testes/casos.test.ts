@@ -12298,6 +12298,11 @@ caso('608.2c', "conserto 14/12: 'devolva; se fizer, …' sem 'pode' (Riders of t
   const a: any = { ...ctxDe(e), alvos: [[{ o: u.id, ts: u.ts }]] }; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'mao' }, a, null); igual(u.zona, 'mao'); igual(a.pagou, true, 'moveu: fez');
   const b: any = { ...ctxDe(e), alvos: [[{ o: u.id, ts: -1 }]] }; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'cemiterio' }, b, null); igual(b.pagou, false, 'alvo sumiu: não fez');
 });
+caso('608.2c', "conserto 14/12: 'para cada carta comprada assim' (Communal Brewing) — o comprar deixa em resultado quantas cartas foram compradas, e o marcador do meio não apaga", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears']] }); e.pend = []; const u = objN(e, 0, 'Grizzly Bears'); const c: any = { ...ctxDe(e), este: u.id };
+  M.executar(e, { op: 'comprar', quem: 'cadaOponente', qtd: 1 }, c, null); igual(c.resultado, 2, 'dois oponentes, uma carta cada');
+  M.executar(e, { op: 'marcador', em: 'este', tipoMarc: 'ingredient', qtd: 1 }, c, null); M.executar(e, { op: 'marcador', em: 'este', tipoMarc: 'ingredient', qtd: { conta: { de: 'resultado' } } }, c, null); igual(u.marc.ingredient, 3, '1 + 2 compradas');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
