@@ -90,7 +90,7 @@ Object.assign(H, {
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
       ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
-      if (f.talvez) ctx.pagou = ids.length > 0;                     // "se fizer": pôr ao menos uma
+      if (f.talvez || ctx.pagou === undefined) ctx.pagou = ids.length > 0;   // "se fizer": pôr ao menos uma (sem 'pode' também: Riders of the Mark)
       // CR 303.4f: Aura posta no campo sem ser conjurada: quem a controla escolhe a que objeto prende (não mira); só o que o
       // encantar dela permite e bate em anexarA (Storm Herald: "attached to creatures you control"); sem nenhum, fica onde está (303.4g)
       const host = new Map<number, any>();
@@ -110,7 +110,7 @@ Object.assign(H, {
       if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; const h = host.get(p.id); if (h && h.zona === 'campo') p = { ...p, conc: { o: h.id, ts: h.ts } }; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o && h) o.concedida = false; if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k] && o) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)
       else for (const id of ids) M.mover(e, id, f.para, { topo: f.fundo === 'dono' ? noTopo(e, id, ask) : !f.fundo, pos: f.posicao });
       if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
-      if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exiled with this" (607.2a)
+      if (f.para === 'campo' && f.em && typeof f.em.alvo === 'number') ctx.alvos = ctx.alvos.map((g: AlvoEscolhido[]) => (g || []).map(a => a.o !== undefined && ids.includes(a.o) && e.objs[a.o].zona === 'campo' ? { ...a, ts: e.objs[a.o].ts } : a)); if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exiled with this" (607.2a); alvos: o alvo posto no campo segue sendo 'it' para os efeitos seguintes (marcador, pressa, atrasado: From the Rubble, Puppeteer Clique; 400.7)
       ctx.movidos = movidos(e, ids); if (f.para === 'campo' && ids.includes(ctx.este)) ctx.esteVoltou = e.objs[ctx.este].ts;   // 608.2c: 'este'
     },
   },

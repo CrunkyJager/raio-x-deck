@@ -20,7 +20,7 @@ const nomeOp = (re: RegExp) => (p: any) => p.ops.findIndex((o: any) => re.test(J
 /** anda só até as disparadas irem à pilha, sem sair do passo atual */
 const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
 const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
-const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
+const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
 const passoFinal = (e: any, f = (_p: any) => -1) => { andaAte(e, 'final', f); M.avancar(e); resolveTudo(e, loga(f)); };
 const opCompra = (e: any, n = 1, f = (_p: any) => -1) => { M.comprar(e, 1, n); segue(e); resolveTudo(e, loga(f)); };
 const ganha = (e: any, q: number, f = (_p: any) => -1) => { M.ganharVida(e, 0, q); segue(e); resolveTudo(e, loga(f)); };
@@ -195,7 +195,7 @@ prova('Homing Sliver', 'cada card de Fractius na mão de cada jogador tem recicl
 });
 
 // ---------- Fractius: disparadas ----------
-reprovada('Diffusion Sliver', 'Fractius seu vira alvo de mágica ou habilidade de um oponente: anula a menos que o controlador pague {2}', 'o oponente com 3 Montanhas mira o meu Sentinel Sliver com Shock: a pergunta aMenosQuePagar não aparece e o Shock é anulado mesmo com {2} sobrando (com resguardo a mesma cena pergunta e paga). O banco usa gat alvoDe com fx anular em doEvento aMenosQue {quem doEvento, custo mana g 2}: o pagador doEvento não é resolvido. PROVADO: sem {2} o Shock é anulado; 1/1', () => {
+prova('Diffusion Sliver', 'Fractius seu vira alvo de mágica ou habilidade de um oponente: anula a menos que o controlador pague {2}', () => {
   const L = 'Diffusion Sliver'; const w = cena({ campo: [[0, L], [0, S]] }); igual(pt(w, objN(w, 0, L)), [1, 1]); oponenteMira(w, 'Shock', 'Mountain', 1, ou(alvoN(w, S, 0), paga)); ok(objN(w, 0, S), 'sem {2}: o Shock é anulado');
   const p = cena({ campo: [[0, L], [0, S]] }); oponenteMira(p, 'Shock', 'Mountain', 3, ou(alvoN(p, S, 0), paga)); ok(!objN(p, 0, S), 'pagou {2}: resolve');
   const n = cena({ campo: [[0, L], [0, 'Grizzly Bears']] }); oponenteMira(n, 'Shock', 'Mountain', 1, ou(alvoN(n, 'Grizzly Bears', 0), paga)); ok(!bears(n), 'não-Fractius não é protegido');
@@ -219,7 +219,7 @@ prova('Harmonic Sliver', 'todos os Fractius têm "entra: destrói o artefato ou 
   joga(e, S, (p: any) => { if (p.tipo === 'alvo') ok(!p.ops.some((o: any) => e.objs[o.o]?.n === 'Hill Giant'), 'criatura não é alvo'); return alvoN(e, 'Sol Ring', 1)(p); }); ok(naZona(e, 1, 'cemiterio').includes('Sol Ring'), 'artefato destruído');
   const s = cena({ campo: [...terrenos(3, 0, 'Forest').slice(0, 2), [0, 'Plains'], [1, 'Sol Ring']], mao: [[0, L]] }); joga(s, L, alvoN(s, 'Sol Ring', 1)); ok(naZona(s, 1, 'cemiterio').includes('Sol Ring'), 'ele mesmo entrando também');
 });
-reprovada('Constricting Sliver', 'seus Fractius têm "entra: pode exilar a criatura alvo de um oponente até este sair do campo"', 'o Sentinel Sliver exila o Hill Giant do oponente ao entrar, mas quando o Sentinel morre (Murder) o Gigante continua no exílio: mesma forma e mesmo defeito do Fiend Hunter (gat sai com mover em {todos {lembrada, zona exilio}}; o exilar da entrada não deixa a carta lembrada). PROVADO: o exílio opcional na entrada, só criatura do oponente é alvo, 3/3', () => {
+prova('Constricting Sliver', 'seus Fractius têm "entra: pode exilar a criatura alvo de um oponente até este sair do campo"', () => {
   const L = 'Constricting Sliver'; const e = cena({ campo: [[0, L], ...terrenos(2, 0, 'Plains'), ...terrenos(3, 0, 'Swamp'), [1, 'Hill Giant'], [0, 'Grizzly Bears']], mao: [[0, S], [0, 'Murder']] }); igual(pt(e, objN(e, 0, L)), [3, 3]);
   joga(e, S, ou(sim, (p: any) => { if (p.tipo === 'alvo') ok(!p.ops.some((o: any) => o.o !== undefined && e.objs[o.o].ctrl === 0), 'só criatura do oponente'); return alvoN(e, 'Hill Giant', 1)(p); })); igual(naZona(e, 1, 'exilio'), ['Hill Giant'], 'exilada');
   joga(e, 'Murder', alvoN(e, S, 0)); ok(objN(e, 1, 'Hill Giant'), 'o Fractius saiu: o Gigante volta'); igual(naZona(e, 1, 'exilio'), []);

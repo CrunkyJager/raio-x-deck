@@ -12276,6 +12276,17 @@ caso('122.1h', "conserto 14/12: marcador de finalidade — criatura com ele que 
   const d = monta('Sol Ring'); M.mover(d.e, d.o.id, 'cemiterio'); igual(d.o.zona, 'cemiterio', 'artefato não morre: cemitério');
   const s = cena({ campo: [[0, 'Grizzly Bears']] }); M.mover(s, objN(s, 0, 'Grizzly Bears').id, 'cemiterio'); igual(naZona(s, 0, 'cemiterio').includes('Grizzly Bears'), true, 'sem o marcador morre normal');
 });
+caso('400.7', "conserto 14/12: o alvo que o efeito pôs no campo segue sendo 'ele' para os efeitos seguintes (marcador depois do mover: From the Rubble, Puppeteer Clique)", () => {
+  const e = cena({ campo: [[0, 'Forest']] }); e.pend = []; const u = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+  const ctx = { ...ctxDe(e), alvos: [[{ o: u.id, ts: u.ts }]] };
+  M.executar(e, { op: 'mover', em: { alvo: 0 }, de: 'cemiterio', para: 'campo' }, ctx, null); igual(u.zona, 'campo', 'voltou');
+  M.executar(e, { op: 'marcador', em: { alvo: 0 }, tipoMarc: 'finality', qtd: 1 }, ctx, null); igual(u.marc.finality, 1, 'o marcador acha a carta que voltou');
+});
+caso('608.2c', "conserto 14/12: 'devolva; se fizer, …' sem 'pode' (Riders of the Mark) — o mover que moveu conta como feito; sem nada para mover, não", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.pend = []; const u = objN(e, 0, 'Grizzly Bears');
+  const a: any = { ...ctxDe(e), alvos: [[{ o: u.id, ts: u.ts }]] }; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'mao' }, a, null); igual(u.zona, 'mao'); igual(a.pagou, true, 'moveu: fez');
+  const b: any = { ...ctxDe(e), alvos: [[{ o: u.id, ts: -1 }]] }; M.executar(e, { op: 'mover', em: { alvo: 0 }, para: 'cemiterio' }, b, null); igual(b.pagou, false, 'alvo sumiu: não fez');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
