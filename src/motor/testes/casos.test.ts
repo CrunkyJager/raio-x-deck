@@ -13844,6 +13844,44 @@ caso('606.4', "lote 132 — Jace, the Perfected Mind −X: o jogador alvo moe tr
   M.executar(e, A.fx[0], { voce: 0, este: jc.id, x: 2, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } } as any, null);
   igual([g0 - e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.cemiterio.length - c0], [6, 6], 'X=2: moeu 6');
 });
+caso('602.2b', "lote 133 — Bronzebeak Foragers: {X}{W} só oferece o X igual ao valor de mana de uma carta exilada por ela", () => {
+  const C = M.carta('Bronzebeak Foragers'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Bronzebeak Foragers'], [0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [1, 'Grizzly Bears']] });
+  const bf = objN(e, 0, 'Bronzebeak Foragers'), gb = objN(e, 1, 'Grizzly Bears'), v0 = e.jogs[0].vida;
+  ok(!M.podeAtivar(e, 0, bf, 0), 'nada exilado: não ativa');
+  M.executar(e, C.gat[0].fx[0], { voce: 0, este: bf.id, alvos: [[{ o: gb.id, ts: gb.ts }]], ilegal: {}, lki: { alvos: [] } } as any, null);
+  igual(e.jogs[1].zonas.exilio.length, 1, 'o Urso foi exilado'); ok(M.podeAtivar(e, 0, bf, 0), 'com o Urso exilado: ativa');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === bf.id);
+  if (e.perg && e.perg.tipo === 'x') { igual(e.perg.ops.map((o: any) => o.v), [2], 'só X=2 (valor de mana do Urso)'); respE(e, o => o.v === 2); }
+  resolveCom(e);
+  igual([e.jogs[1].zonas.cemiterio.map((id: number) => e.objs[id].n), e.jogs[0].vida - v0], [['Grizzly Bears'], 2], 'o Urso foi ao cemitério do dono; ganhou 2 de vida');
+});
+caso('707.2', "lote 133 — The Mycosynth Gardens: {X},{T} vira cópia de artefato não-ficha seu com valor de mana X", () => {
+  const C = M.carta('The Mycosynth Gardens'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[2].fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'The Mycosynth Gardens'], [0, 'Plains'], [0, 'Plains'], [0, 'Plains']] });
+  const mg = objN(e, 0, 'The Mycosynth Gardens');
+  ok(!M.podeAtivar(e, 0, mg, 2), 'sem artefato: não ativa');
+  e.por(0, 'Sol Ring', { zona: 'campo' }); ok(M.podeAtivar(e, 0, mg, 2), 'com Sol Ring (valor 1): ativa');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === mg.id && o.k === 2);
+  if (e.perg && e.perg.tipo === 'x') { igual(e.perg.ops.map((o: any) => o.v), [1], 'só X=1'); respE(e, o => o.v === 1); }
+  resolveCom(e);
+  igual([M.dadoDe(e, mg).n, M.dadoDe(e, mg).tipos], ['Sol Ring', ['Artifact']], 'o terreno virou Sol Ring');
+});
+caso('107.14', "lote 133 — Chthonian Nightmare: pagar X {E}, sacrificar criatura e voltar à mão devolve criatura de valor de mana X", () => {
+  const C = M.carta('Chthonian Nightmare'); ok(!C.falta, 'sem falta'); ok(M.custoSuportado(C.atv[0].custo), 'custo aceito'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Chthonian Nightmare'], [0, 'Llanowar Elves']] });
+  const cn = objN(e, 0, 'Chthonian Nightmare');
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Hill Giant', { zona: 'cemiterio' }); e.por(0, 'Elvish Mystic', { zona: 'cemiterio' });
+  ok(!M.podeAtivar(e, 0, cn, 0), 'sem energia: nenhuma criatura de valor 0 no cemitério');
+  M.executar(e, C.gat[0].fx[0], { voce: 0, este: cn.id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null);
+  igual(e.jogs[0].marc.energy, 3, 'três de energia'); ok(M.podeAtivar(e, 0, cn, 0), 'com 3 {E}: ativa');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === cn.id);
+  igual(e.perg.ops.map((o: any) => o.v), [2, 1], 'só X=2 e X=1 (Urso e Elfo): o Gigante (4) passa da energia e X=0/3 não têm alvo');
+  respE(e, o => o.v === 2); let n = 0;
+  while (e.perg && e.perg.tipo !== 'acao' && n++ < 5) respE(e, () => true);
+  resolveCom(e);
+  igual([e.jogs[0].marc.energy, cn.zona, !!objN(e, 0, 'Grizzly Bears'), !!objN(e, 0, 'Llanowar Elves')], [1, 'mao', true, false], 'pagou 2 {E}, o encantamento voltou à mão, o Urso entrou e o Elfo foi sacrificado');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

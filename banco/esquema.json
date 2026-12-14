@@ -1362,9 +1362,8 @@
      }
     },
     "energia": {
-     "type": "integer",
-     "minimum": 1,
-     "description": "pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus)"
+     "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "X" }],
+     "description": "pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = \"Pay X {E}\", o X é anunciado ao ativar (Chthonian Nightmare)"
     },
     "porMarcador": {
      "type": "object",

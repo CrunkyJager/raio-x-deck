@@ -29,7 +29,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (a._nivel && (o.nivel || 1) !== a._nivel - 1) return false;      // CR 716.2a: só do nível N−1
   if (a._soltar && !o.anexo) return false;                            // reconfigurar: soltar só se anexada (702.151a)
   if (!custoFisicoOk(e, j, o, a.custo, { daMao: a.custo.descartarEste ? o.id : undefined })) return false;
-  const ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : a.lealdade === '-X' ? { x: M.listarXLealdade(e, j, o, a)[0] } : {}) };   // "Sacrifice X": o maior X possível
+  const xAlvo = M.listarXAlvo(e, j, o, a); if (xAlvo && !xAlvo.length) return false; const xMana = xAlvo && a.custo.mana && a.custo.mana.x ? xAlvo[0] : 0, ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : a.lealdade === '-X' ? { x: M.listarXLealdade(e, j, o, a)[0] } : xAlvo ? { x: xAlvo[0] } : {}) };   // "Sacrifice X": o maior X possível
   for (const i of alvosUsados(modalTopo(a as any) ? [] : a.fx)) {
     const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
     if (minAlvo(al) > 0 && !M.temAlvosComX(e, j, o, a, al, ctx)) return false;   // alvo que depende do {X}: alvos-x.ts
@@ -39,7 +39,7 @@ M.podeAtivar = (e, j, o, k) => {
     let mana = M.custoAtv(e, o, a);
     const red = mana && mana.g && temReducaoMira(e, j) ? reducaoAlvo(e, j, alvosUsados(a.fx).map(i => M.alvosPossiveis(e, a.alvos[i], ctx)), a).g : 0;   // Hojo: pode mirar uma que dá o desconto
     if (red) mana = { ...mana, g: Math.max(0, mana.g - red) };
-    if (!plano(e, j, mana, 0, ex, { ...o, hab: { fonte: o.id } } as any)) return false;   // a habilidade paga com mana restrita 'ouHabilidade'
+    if (!plano(e, j, mana, xMana, ex, { ...o, hab: { fonte: o.id } } as any)) return false;   // a habilidade paga com mana restrita 'ouHabilidade'
   }
   return true;
 };

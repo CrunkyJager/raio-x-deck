@@ -251,10 +251,6 @@ M.custoLeal = (a: any, x: number): number => a.lealdade === '-X' ? -x : a.lealda
 /** −X: anuncia o X (601.2b via 602.2b), de 0 até a lealdade que tem (pilha.ts ativar) */
 M.xLealdade = (e: Estado, j: number, o: Obj, a: any, ask: any): number => a.lealdade !== '-X' ? 0
   : ask(j, 'x', M.listarXLealdade(e, j, o, a).map((v: number) => ({ a: 'x', v })).reverse(), { id: o.id, leal: true }).v;
-/** os X possíveis do −X: de 0 à lealdade, só os que deixam alvo legal ("creature card with mana value X", Sorin, Vengeful Bloodlord) */
-M.listarXLealdade = (e: Estado, j: number, o: Obj, a: any): number[] => Array.from({ length: (o.marc.loyalty || 0) + 1 }, (_, v) => v)
-  .filter(v => (a.alvos || []).every((alvo: any) => alvo.modo !== undefined || (alvo.min === 'X' ? v : alvo.min ?? 1) <= 0
-    || M.temAlvos(e, alvo, { voce: j, este: o.id, x: v }, alvo.min === 'X' ? v : alvo.min ?? 1)));
 /** IA do −X: "exile/destroy each …" → o X que tira mais do oponente que dela; senão o maior X que deixa o planeswalker vivo */
 M.xLealIA = (e: Estado, p: Pergunta): number => {
   const F = e.objs[p.ctx.id], a = (M.atvDe(e, F) || []).find((x: any) => x.lealdade === '-X'), f0 = a && (a.fx || [])[0];

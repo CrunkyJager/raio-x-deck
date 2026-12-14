@@ -764,9 +764,9 @@ export interface RxCustoAtv {
     umOuMais?: boolean;
   };
   /**
-   * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus)
+   * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = "Pay X {E}", o X é anunciado ao ativar (Chthonian Nightmare)
    */
-  energia?: number;
+  energia?: number | 'X';
   /**
    * pôr marcador neste como custo (Devoted Druid: -1/-1)
    */
