@@ -36,7 +36,7 @@ export function opcoesConj(e: Estado, j: number, d: Dado, o?: Obj) {
   if (d.fx && M.fxSobrecarga(d, d.fx)) l = [{ sobrecarga: true }, ...l];   // o agente básico pega a primeira que fecha
   if (presenteDe(d) && M.vivos(e).some(x => x !== j)) l = l.flatMap(o => [{ ...o, presente: true }, o]);
   if (o) { const alts = altFis(e, j, o, d); if (alts.length) l = [...l, ...alts.flatMap((i: number) => l.filter(x => !x.sobrecarga).map(x => ({ ...x, alt: i })))]; }   // 118.9: depois da normal
-  if (proleDe(d)) l = l.flatMap(o => [{ ...o, prole: true }, o]); l = M.opcRecompra(d, l);   // recompra: fx/extra.ts
+  if (proleDe(d)) l = l.flatMap(o => [{ ...o, prole: true }, o]); l = M.opcRecompra(d, l, e, j);   // recompra: fx/extra.ts
   l = M.opcBarganha(e, j, d, o, l);   // 702.166a: pilha/barganha.ts
   if (converterDe(d)) l = l.flatMap(o => o.sobrecarga || o.alt !== undefined ? [o] : [o, { ...o, converter: true }]);   // 702.162a: o custo cheio primeiro
   if (iminenteDe(d)) l = l.flatMap(o => o.sobrecarga || o.alt !== undefined ? [o] : [o, { ...o, iminente: true }]);

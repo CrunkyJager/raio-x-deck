@@ -131,7 +131,7 @@ const ANEL_GATS = [0, 1, 2, 3, 4].map(n => ANEL_GAT.filter(g => g._anel <= n));
 M.gatAnel = (e: Estado, o: Obj) => M.ehPortador(e, o) ? ANEL_GATS[Math.min(4, e.jogs[o.ctrl].anel.n)] : NADA.atv;
 M.ehClasse = (d: Dado) => (d.kw || []).some((x: PalavraChave) => x.k === 'classe');
 // animar enquantoNoCampo: vale enquanto a fonte (mesmo objeto, ts) está no campo sob o mesmo controlador (611.2b)
-export const animFonteOk = (e: Estado, s: Estatica) => { const F = e.objs[s.id]; return !!F && F.zona === 'campo' && F.ts === s.ts && (s.ctrl === undefined || F.ctrl === s.ctrl); };   // sem ctrl: "enquanto esta permanecer no campo" (Tidebinder)
+export const animFonteOk = (e: Estado, s: Estatica) => { const F = e.objs[s.id]; return !!F && F.zona === 'campo' && F.ts === s.ts && (s.ctrl === undefined || F.ctrl === s.ctrl) && (!s.marc || (F.marc[s.marc] || 0) > 0); };   // sem ctrl: "enquanto esta permanecer no campo" (Tidebinder)
 // troca de texto (CR 612, camada 3 = 613.1c): o.texto [{ts, de, para}] troca a palavra de tipo de criatura em todo o
 // dado (linha de tipo e texto: sub, filtros, fichas criadas); o nome não muda. Guardado por dado + troca (WeakMap)
 const TEXTO = new WeakMap<object, Map<string, any>>();

@@ -43,10 +43,20 @@ M.reducaoMag = (e: Estado, j: number, alvo: any, mag: Obj) => {
   return g;
 };
 
+// "You may cast this spell as though it had flash if it targets a commander" (Timely Ward): kw lampejoSeMira {f}. Fora
+// da hora de feitiço só conjura se houver alvo que bata em f, e aí só mira um deles (601.3e).
+const kwMira = (d: Dado) => (d.kw || []).find((x: PalavraChave) => x.k === 'lampejoSeMira' && x.f);
+M.lampejoMira = (e: Estado, j: number, o: Obj) => {
+  const d = M.dadoDe(e, o), k = kwMira(d), A = k && alvoAura(d), ctx = { voce: j, este: o.id, alvos: [], ilegal: {} } as Ctx;
+  return !!A && M.alvosPossiveis(e, A, ctx).some((x: any) => M.bate(e, e.objs[x.o], k.f, ctx));
+};
 // ao conjurar (601.2c): o objeto que a Aura vai encantar; null se não é Aura de objeto
 M.mirarAura = (e: Estado, j: number, o: Obj, d: Dado, ask: any, ctx: Ctx) => {
   const A = M.ehPermanente(e, o) ? alvoAura(d) : null; if (!A) return null;
-  const ops = M.alvosPossiveis(e, A, ctx).map((x: any) => ({ a: 'alvo', ...x }));
+  let ops = M.alvosPossiveis(e, A, ctx).map((x: any) => ({ a: 'alvo', ...x }));
+  const k = kwMira(d), feitico = j === e.turno.ativo && /^principal/.test(e.turno.passo) && e.pilha.every(id => id === o.id);
+  const soMira = k && !feitico && !M.temKw(e, o, 'lampejo') && !M.lampejoDado(e, j, o);   // só com o lampejo da mira
+  if (soMira) ops = ops.filter((x: any) => M.bate(e, e.objs[x.o], k.f, ctx));
   const r = ask(j, 'encantar', ops, { id: o.id, aura: true });
   return { o: r.o, ts: r.ts };
 };

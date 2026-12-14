@@ -69,8 +69,7 @@ M.gatManaOk = g => !!g && g.ev === 'viraParaMana' && Object.keys(g).every(k => [
     && (f.qtd === undefined || (Number.isInteger(f.qtd) && f.qtd > 0)) && (['qualquer', 'doTerreno', 'escolhida'].includes(f.prod) || (Array.isArray(f.prod) && f.prod.every((c: string) => TIPOS.includes(c)))));
 // [fonte, fx, quem recebe] dos gatilhos de mana que olham para o terreno o
 const gatsMana = (e: Estado, o: Obj) => {
-  const mk = M.memo && 'vpm';
-  let fontes: any[] = mk && M.memo[mk];
+  const mk = M.memo && 'vpm'; let fontes: any[] = mk && M.memo[mk];
   if (!fontes) {
     fontes = [];
     // T49 p4: sem habilidade dada só quem está no índice de gatilhos tem gatilho (como no M.evento); a varredura só lê: um lote
@@ -91,7 +90,7 @@ M.gatsMana = gatsMana;
 M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   let pac = [M.zeroMana()];
   for (const f of atv.fx || []) {
-    if (f.op !== 'mana') { if (M.ehExtraMana(f)) continue; return null; }   // efeito extra: só a dor (dano em você) é lida aqui
+    if (f.op !== 'mana') { if (M.ehExtraMana(f) || M.corNaHora(atv, f)) continue; return null; }   // efeito extra: só a dor (dano em você) é lida aqui
     if (f.so) {                                    // mana restrita (CR 106.6): só no plano de quem paga 'para', e se bater
       const fs = M.filtroSo(o, f.so);              // comSo: a ativação com escolha guarda a restrita à parte
       if (!fs) return null;
@@ -103,8 +102,8 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
       pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += 1; return n; });
       continue;
     }
-    const cs = M.coresDeProd(e, o, f.prod);
-    const q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x, tirados: ctx.tirados });   // tirados: Mana Battery
+    if (M.corNaHora(atv, f)) { const n = M.pacCorNaHora(e, o, f, pac); if (!n) return null; pac = n; continue; }   // Nykthos (mana-plano.ts)
+    const cs = M.coresDeProd(e, o, f.prod), q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x, tirados: ctx.tirados });   // tirados: Mana Battery
     if (!cs || q === null) return null;
     if (!cs.length || q <= 0) continue;
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }
@@ -198,7 +197,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   pagarCustoAtv(e, o, a.custo);
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
-  M.extraMana(e, a, j, id);   // a dor (605.3b)
+  M.extraMana(e, a, j, id, p, para);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)
   if (a.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) if (quem !== j && !e.jogs[quem].saiu) {   // gatilho de mana de outro jogador (Fertile Ground do oponente no seu terreno)
     if (f.prod === 'doTerreno') continue;   // só para quem virou (Mirari's Wake é "you tap")
     const c = (M.coresDeProd(e, F, f.prod) || [])[0]; if (c) { e.jogs[quem].reserva[c] += f.qtd ?? 1; M.log(e, e.jogs[quem].nome, 'mana de', F.n, (f.qtd ?? 1) + c); }

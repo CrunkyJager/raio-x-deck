@@ -297,5 +297,35 @@ Rodar: `raiox-pesado npx vitest run src/motor/testes/prova`. Lotes de outros ram
   segue(e) refaz a pergunta (podeConjurar lê a pergunta velha). O agente básico ataca sozinho no andaAte: para não atacar, ate(e,'atacar') + fecha
   (só com criatura no campo; sem criatura o ate atravessa turnos). Carta que cobra do oponente (Archangel of Tithes): pôr no lado 1 e atacar eu.
   Escolha de tipo: pergunta 'escolha' com ops {a:'tipo', v}; só oferece os tipos das cartas da cena.
+- 14/12 ~09h30: lote 40 (banco30-lote40, 28 verdes, 2 reprovadas): Stroke of Midnight, Serra the Benevolent, Anara, Arwen, Dionus, Hollowhenge
+  Overlord, Howling Moon, Damning Verdict, All Will Be One, Annie Joins Up, Zada, Siege-Gang Lieutenant, Ancestors' Aid, Sudden Breakthrough,
+  Reckless Ransacking, Blazing Crescendo, Crimson Wisps, Might of the Meek, Run Amok, Stun, Renegade Tactics, Ancestral Anger, Electroduplicate,
+  Empty the Warrens, Impolite Entrance, Mana Geyser, Commander's Sphere, Unclaimed Territory. REPROVADAS: The Great Henge (o {G}{G} + 2 de vida
+  não paga), Tolsimir (ficha sem o nome Voja). Pasta prova: 1644 ok / 7 pulados; check 0 erros. Placar: 1449/4209; banco30 1002/1538.
+  O FARSEER aparece na lista de sessões como "Raio-X do Deck" (não como FARSEER).
+- Dicas do lote 40: ficha sem nome próprio chama "<Subtipo> Token". Em habilidade com alvo + sacrifício, o alvo é perguntado ANTES do custo:
+  responder o alvo primeiro (ou(alvoJ(1), pega(...))), senão o pega() mira a carta que vai ser sacrificada. Oponente conjurar várias no turno:
+  pôr as cartas na mão dele, turno.ativo = 1, perg = null, M.avancar e respE(conjurar) + resolveTudo a cada uma. Conjurar no passo de atacantes:
+  deixar uma criatura sem atacar para sobrar o 'pronto' e responder com parada em passo !== 'atacantes'. Cor atual: M.coresEntre(e, [obj]).
+  Metamorfo (Realmwalker) serve de qualquer tipo que falte no banco (Mouse).
+- 14/12 ~10h: juntei origin/motor-faltas-122 @ 4d05c9e4 (traz a 121): as 4 reprovadas do lote 39 e a Opal Palace (lote 37) voltaram a prova e passam.
+  Lote 41 (banco30-lote41, 29 verdes, 2 reprovadas): Crowded Crypt, Shipwreck Marsh, Unholy Grotto, Zombie Master, Dreadhorde Invasion, Endless Ranks
+  of the Dead, Open the Graves, Rooftop Storm, Lazotep Plating, Army of the Damned, Distant Melody, Feed the Swarm, Zombie Apocalypse, Mikaeus,
+  Dragon's Hoard, Mox Jasper, Haven of the Spirit Dragon, Reflecting Pool, Ziatora's Proving Ground, Atarka, Balefire Dragon, Dragonlord Dromoka,
+  Dragonlord's Servant, Dragonspeaker Shaman, Lathliss, Scourge of Valkas, Terror of the Peaks, Silumgar, Old Gnawbone.
+  REPROVADAS: Secluded Courtyard (a cor não paga habilidade de criatura do tipo), Savage Ventmaw (a mana fica na reserva mas não paga mágica).
+- Dicas do lote 41: e.por(j, carta) no meio da cena dispara os gatilhos de entrada (depois segue(e) + resolveTudo). Carta que pune "dano em você"
+  (Mikaeus): pôr no lado 1 e atacar eu. Quando só há um alvo legal o motor escolhe sozinho e não pergunta 'alvo'. Reciclar aparece como ação da
+  carta na mão (a diferente de 'terreno'). Zumbi/Dragão de apoio: Realmwalker (metamorfo), Zombie Master, Carrion Feeder ({B}), Balefire Dragon.
+- 14/12 ~11h: juntei origin/motor-faltas-122 @ dd8c5e49 (conserto do lote 40): The Great Henge e Tolsimir voltaram a prova. Reprovada nova vai ao
+  WRAITHSEER (ordem do FARSEER), não mais ao SPIRITSEER.
+  Lote 42 (banco30-lote42, 27 verdes, 1 reprovada): Bladewing the Risen, Miirym, Morophon, Ramos, Rith, Twinflame Tyrant, Two-Headed Hellkite,
+  Utvara Hellkite, Tiamat, Ureni, Sarkhan Soul Aflame, Rivaz of the Claw, Dracogenesis, Dragon Tempest, Garruk's Uprising, Temur Ascendancy,
+  Sarkhan's Triumph, Sarkhan Unbroken, Crux of Fate, Bloodghast, Bloodline Necromancer, Dusk Legion Zealot, Martyr of Dusk, Elenda's Hierophant,
+  Nighthawk Scavenger, Master of Dark Rites, Crossway Troublemakers. REPROVADA: Klauth (mana guardada não paga mágica; sai toda de uma cor).
+- Dicas do lote 42: mana com custo que não é só virar (sacrificar, tirar marcador: Master of Dark Rites, Ramos) vem como ação 'manaEsc', manual:
+  ajudante manaEsc(e, carta, quem sai) e depois conferir e.jogs[0].reserva. Mana restrita fica em e.jogs[j].restrita (lista de {m, f}), não na
+  reserva. "Pode pagar X; se pagar" pergunta com tipo 'aMenosQuePagar' (ops naoPagar/pagar): o agente básico PAGA, então recusar à mão no
+  controle. Busca: tipo 'buscar' (ops nenhum/buscar id); olhar o topo: 'cavar'; modal: 'modo' (m). Morophon tira só UM de cada cor.
 ## Próximo
-1. Lote 40 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum; do lote 38 ficaram Breena (precisa 2 oponentes), Caesar, Etali, Karlach, Firebender Ascension, Reconnaissance, Teferi's Protection, Forced Fruition, Molten Psyche, Isshin, The Battle of Bywater, Nissa Resurgent Animist, Wrenn and Seven).; do lote 39 ficaram Bruna, Gisela, Birgi, Sink into Stupor, Brightclimb Pathway (duas faces)).
+1. Lote 43 do banco de 30: `node ferramentas/testada.mjs --faltam banco30` (Ainok volta a prova quando vier o lote 119) (deixadas de fora, complicadas: Kotis, Hei Bai, Yenna, Tezzeret Master of the Bridge, Resurgent Belief, Wizard's Staff, Quicksilver Elemental, Tandem Lookout, Veyran, Flashback, Mizzix's Mastery, Inkshield, Gollum; do lote 38 ficaram Breena (precisa 2 oponentes), Caesar, Etali, Karlach, Firebender Ascension, Reconnaissance, Teferi's Protection, Forced Fruition, Molten Psyche, Isshin, The Battle of Bywater, Nissa Resurgent Animist, Wrenn and Seven).; do lote 39 ficaram Bruna, Gisela, Birgi, Sink into Stupor, Brightclimb Pathway (duas faces); do lote 40 ficaram Folk Hero, Flare of Fortitude, Realmwalker, Roaming Throne, Frontline Heroism, Past in Flames, Twinflame; do lote 41 ficaram Gisa and Geralf, Poppet Stitcher, Empty the Laboratory, The Ur-Dragon, Maelstrom of the Spirit Dragon, Scalelord Reckoner; do lote 42 ficaram os três Ancient (d20), Hellkite Courser, Call the Spirit Dragons, Clavileño, Glass-Cast Heart, Voldaren Estate, Windbrisk Heights, Carmen, Charismatic Conqueror, Dusk Legion Sergeant, Preacher of the Schism, Redemption Choir).

@@ -169,10 +169,10 @@ Object.assign(H, {
       for (const j of jogsDe(e, f, ctx)) {
         const cand = M.objetosQue(e, { ...(f.f || {}), ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).filter(o => !M.naoSacrificavel(e, o)).map(o => o.id);
         if (f.exceto && f.exceto.porTipo) {
-          const fica = new Set<number>();
+          const fica = new Set<number>(), dec = f.decide === 'voce' ? ctx.voce : j;   // "for each player, YOU choose" (Tragic Arrogance)
           for (const t of f.exceto.porTipo) {
             const ops = cand.filter(id => !fica.has(id) && M.temTipo(e, e.objs[id], t));
-            for (let n = 0; n < f.exceto.qtd && ops.length; n++) { const v = ops.filter(id => !fica.has(id)); if (!v.length) break; fica.add(escolherN(ask, j, 'manter', v, 1)[0]); }
+            for (let n = 0; n < f.exceto.qtd && ops.length; n++) { const v = ops.filter(id => !fica.has(id)); if (!v.length) break; fica.add(escolherN(ask, dec, 'manter', v, 1)[0]); }
           }
           esc.push(...cand.filter(id => !fica.has(id))); ficam.push(...fica);
           continue;
@@ -287,13 +287,13 @@ Object.assign(H, {
       ctx.resultado = f.contaResto ? resto.filter(id => e.objs[id].zona === 'cemiterio').length : pegos;   // Dihada −3: um Tesouro por carta no cemitério
     },
   },
-  videncia: {                                                       // CR 701.22: olha N, põe qualquer número no fundo
+  videncia: {   // CR 701.22: olha N, põe qualquer número no fundo; decide 'voce': você olha e decide (Jace TMS +2)
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       const fundo: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
-        fundo.push(...topo.filter(id => ask!(j, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
+        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse(), dec = f.decide === 'voce' ? ctx.voce : j;
+        fundo.push(...topo.filter(id => ask!(dec, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
       }
       for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
     },

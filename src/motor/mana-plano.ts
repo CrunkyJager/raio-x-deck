@@ -4,17 +4,50 @@ import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type 
 import { TIPOS, soma, simbolos, temSo } from './mana';
 
 // efeito a mais numa habilidade de mana que o solver aceita (CR 605.3b: tudo na mesma habilidade, sem pilha): a "dor" dos
-// terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you"). Acontece no ativarMana, depois da mana.
+// terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
-  if (!f || f.op !== 'dano') return false;
+  if (!f || (f.op !== 'dano' && f.op !== 'ganharVida')) return false;
   let r = EXTRA.get(f);
   if (r === undefined) EXTRA.set(f, r = f.quem === 'voce' && Number.isInteger(f.qtd) && Object.keys(f).every(k => EXTRA_OK.has(k)) && M.fxSuportado([f]));
   return r;
 };
 const temDor = (a: Ativada | undefined) => !!a && (a.fx || []).some((f: Efeito) => f.op === 'dano');
-M.extraMana = (e: Estado, a: Ativada, j: number, id: number) => {
+// marca (com a mana p que saiu): pago pelo plano, a mana com aoGastar também fica marcada (Opal Palace, ativarMana)
+M.extraMana = (e: Estado, a: Ativada, j: number, id: number, marca?: Record<string, number>, para?: Obj | null) => {
   for (const f of a.fx || []) if (M.ehExtraMana(f)) M.executar(e, f, { voce: j, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+  const o = e.objs[id];
+  if (marca) for (const f of a.fx || []) if (f.op === 'mana' && f.aoGastar)
+    (e.jogs[j].marcada ||= []).push({ m: { ...marca }, g: f.aoGastar, fonte: id, fts: o.ts, ctrl: j, n: o.n });
+  // "that spell can't be countered" (Cavern of Souls, Delighted Halfling): a mana restrita só entra no pacote quando a
+  // mágica bate em so (pacotesDe); paga por ela, a mágica fica marcada (lida no naoAnulavel do pilha.ts)
+  if (para && para.pil && !para.hab) for (const f of a.fx || []) {
+    const fs = f.op === 'mana' && f.naoAnulavel && f.so && M.filtroSo(o, f.so);
+    if (fs && M.bate(e, para, fs, { voce: o.ctrl })) para.pil.semAnular = o.n;
+  }
+};
+
+// cor escolhida na hora de ativar ("{2}, {T}: Choose a color. Add an amount of mana of that color equal to your devotion to
+// that color", Nykthos; Three Tree City): fx = [escolher cor, mana prod 'escolhida']. Não há pergunta: cada cor é um pacote
+// (quem paga escolhe o pacote, como na Command Tower); a quantidade é contada para cada cor (devoção: cores 'escolhida').
+M.corNaHora = (a: Ativada, f: Efeito) => {
+  const f0 = (a.fx || [])[0];
+  return !!f0 && f0.op === 'escolher' && f0.o === 'cor' && (f === f0 || (f.op === 'mana' && f.prod === 'escolhida'));
+};
+const QTD_COR = new WeakMap<object, Record<string, any>>();
+M.pacCorNaHora = (e: Estado, o: Obj, f: Efeito, pac: Mana[]): Mana[] | null => {
+  let qs = QTD_COR.get(f);
+  if (!qs) {
+    qs = {}; const c0 = f.qtd && typeof f.qtd === 'object' && f.qtd.conta;
+    for (const c of 'WUBRG') qs[c] = c0 && c0.cores === 'escolhida' ? { ...f.qtd, conta: { ...c0, cores: c } } : f.qtd ?? 1;
+    QTD_COR.set(f, qs);
+  }
+  const novo: Mana[] = [];
+  for (const c of 'WUBRG') {
+    const q = M.qtd(e, qs[c], { voce: o.ctrl, este: o.id }); if (q === null) return null;
+    if (q > 0) for (const p of pac) novo.push({ ...p, [c]: p[c] + q });
+  }
+  return novo.length ? novo : pac;
 };
 
 // fontes-filtro (CR 605.3a, 106.4): habilidade de mana que custa mana ({1},{T}: {R}{G} do Signet; {G},{T}: X da Selvala;
