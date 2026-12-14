@@ -272,7 +272,10 @@ export interface RxFiltro {
    * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
    */
   ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
-  dono?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado';
+  /**
+   * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
+   */
+  dono?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'doCandidato';
   /**
    * cor; lista = alguma destas (Goblin Anarchomancer: vermelha OU verde)
    */

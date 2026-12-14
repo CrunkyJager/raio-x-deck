@@ -57,7 +57,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.entrouNoTurno !== undefined && (o.zona === 'campo' && o.tEntrou === e.turno.n) !== !!f.entrouNoTurno) return false;   // "que entrou neste turno" (Ocelot Pride)
   if (f.comandante !== undefined && !!o.cmd !== !!f.comandante) return false;
   if (f.ficha !== undefined && !!o.ficha !== !!f.ficha) return false; if (f.nCores !== undefined && !compara(M.nCores(d), f.nCores)) return false;
-  if (f.vm && !compara(d.vm || 0, limites(e, f.vm, ctx))) return false;
+  if (f.vm && !compara(d.vm || 0, limites(e, f.vm, typeof f.vm === 'object' ? { ...ctx, cand: o.ctrl } : ctx))) return false;   // cand: Drown in the Loch
   if (f.poder && !compara(M.poder(e, o), limites(e, f.poder, ctx))) return false;
   if (f.manaGasta && !compara(o.zona === 'pilha' ? o.manaGasta || 0 : 0, limites(e, f.manaGasta, ctx))) return false;   // mana gasta para conjurar (a mágica na pilha; fora dela, 0)
   if (f.resist && !compara(M.resistencia(e, o), limites(e, f.resist, ctx))) return false;
@@ -124,7 +124,7 @@ const atkCedo = (f: Filtro) => { let r = ATK_CEDO.get(f); if (r === undefined) A
   && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
 // encantado: o jogador que a Aura ctx.este encanta ("under enchanted player's control", Trespasser's Curse, 303.4a)
 const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'encantado' ? j === M.encantadoDe(e, ctx) : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
-  : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada
+  : q === 'doCandidato' ? j === ctx.cand : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada   // doCandidato: o controlador de quem o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
 const compara = (v: number, c: number | { min?: number; max?: number; igual?: number }) => typeof c === 'number' ? v === c
   : (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max) && (c.igual === undefined || v === c.igual);
 M.compara = compara;

@@ -73,7 +73,7 @@ prova('Serra the Benevolent', '+2: suas criaturas com voar +1/+1; −3: Anjo 4/4
   const h = cena({ campo: [[0, 'Serra the Benevolent'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], A] }); const sh = objN(h, 0, 'Serra the Benevolent'); (sh.marc as any).loyalty = 6;
   M.avancar(h); ativa(h, 'Serra the Benevolent', 2); resolveTudo(h); h.jogs[0].vida = 2; conj(h, 'Lightning Bolt'); resolveTudo(h, alvoJ(0)); ok(vida(h, 0) < 1, 'sem criatura o emblema não segura');
 });
-reprovada('The Great Henge', 'custa {X} a menos (X = maior poder entre suas criaturas); {T}: {G}{G} e ganha 2; criatura não-ficha sua entra: +1/+1 nela e compra 1', 'o {T}: {G}{G} + 2 de vida não paga nada: só com o Henge no campo o Grizzly Bears não aparece para conjurar', () => {
+prova('The Great Henge', 'custa {X} a menos (X = maior poder entre suas criaturas); {T}: {G}{G} e ganha 2; criatura não-ficha sua entra: +1/+1 nela e compra 1', () => {
   const e = cena({ campo: [...terrenos(6, 0, 'Forest'), [0, 'Hill Giant']], mao: [[0, 'The Great Henge']] }); ok(podeConjurar(e, 'The Great Henge'), 'poder 3: sai por 6');
   const c = cena({ campo: [...terrenos(5, 0, 'Forest'), [0, 'Hill Giant']], mao: [[0, 'The Great Henge'], A] }); ok(!podeConjurar(c, 'The Great Henge'), 'com 5 não');
   const t = cena({ campo: [[0, 'The Great Henge'], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], A] }); const t0 = mao(t); joga(t, 'Grizzly Bears'); igual(mais1(bears(t)), 1, '+1/+1 no Urso'); igual(mao(t) - t0, 0, 'saiu o Urso, comprou 1');
@@ -99,7 +99,7 @@ prova('Hollowhenge Overlord', 'lampejo; na sua manutenção: um Lobo 2/2 verde p
   semAtacar(e); meuProximo(e, 'compra', semBloqueio()); const f = fichas(e); igual(f.length, 1, '1 Lobo (o Overlord)'); igual(pt(e, f[0]), [2, 2]); ok(/^Wolf/.test(f[0].n), 'Lobo');
   semAtacar(e); meuProximo(e, 'compra', semBloqueio()); igual(fichas(e).length, 3, 'na seguinte: 2 Lobos → mais 2');
 });
-reprovada('Tolsimir, Friend to Wolves', 'entra: cria Voja 3/3 lendário; Lobo seu entra: ganha 3 e ele luta com até uma criatura que você não controla', 'a ficha lendária sai como "Wolf Token", sem o nome Voja, Friend to Elves (o resto passa: 3/3 lendário, +3 de vida, luta)', () => {
+prova('Tolsimir, Friend to Wolves', 'entra: cria Voja 3/3 lendário; Lobo seu entra: ganha 3 e ele luta com até uma criatura que você não controla', () => {
   const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes'), [1, 'Grizzly Bears']], mao: [[0, 'Tolsimir, Friend to Wolves'], A] });
   joga(e, 'Tolsimir, Friend to Wolves', alvoN(e, 'Grizzly Bears', 1)); const v = fichas(e); igual(v.length, 1); igual(pt(e, v[0]), [3, 3]);
   ok((M.dadoDe(e, v[0]).super || []).includes('Legendary'), 'lendário'); igual(vida(e, 0), 43, '+3'); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'lutou e matou o Urso'); igual(v[0].dano, 2, 'levou 2'); igual(v[0].n, 'Voja, Friend to Elves', 'nome da ficha');
