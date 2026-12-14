@@ -176,11 +176,14 @@ const PROC = {
     if (a._equipar && e.turno.ativo === j) e.jogs[j].equipT = e.turno.n;                // o 1º equipar do seu turno já foi (Forge Anew)
     let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
     const porMana = !!(mana && mana.x);   // {X} na mana (xMin: "X can't be 0", Lair of the Hydra) ou "Sacrifice X artifacts" (Ruthless Technomancer)
-    if (porMana || (c.sacrificar && c.sacrificar.qtd === 'X')) {                    // anuncia o X (601.2b via 602.2b)
-      const mn = (porMana ? a.xMin : c.sacrificar.xMin) || 0;
-      const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
-      if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
-      x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
+    const porEn = c.energia === 'X';   // "Pay X {E}" (Chthonian Nightmare)
+    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X')) {                    // anuncia o X (601.2b via 602.2b)
+      const mn = (porMana ? a.xMin : porEn ? 0 : c.sacrificar.xMin) || 0, en = (e.jogs[j].marc || {}).energy || 0;
+      const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : porEn ? en : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
+      let vs = Array.from({ length: Math.max(0, mx - mn + 1) }, (_, v) => v + mn);
+      if ((porMana || porEn) && M.alvoDependeDeX(a)) vs = M.filtrarXViaveis(e, j, o, a, vs);   // só os X com alvo (Bronzebeak Foragers)
+      if (!vs.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
+      x = ask(j, 'x', vs.map(v => ({ a: 'x', v })).reverse(), { id: o.id }).v;
     }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
     const modos = modalTopo(a as any) ? escolherModos(e, j, a as any, a.fx[0], ask, o.id) : null;   // 602.2b → 601.2b (Breya)
@@ -205,7 +208,7 @@ const PROC = {
     if (mana) pagarMana(e, j, pl, mana, x, pa);
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
-    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
+    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : porEn ? { ...c, energia: x } : c, fis);
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
