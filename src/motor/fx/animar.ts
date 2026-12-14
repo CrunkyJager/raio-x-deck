@@ -10,7 +10,8 @@ import { H, dadoOk, qtdOk, objsDe, qtdDe, EST_REGRA } from '../efeitos';
 const animHabilOk = (h: any) => !!h && Object.keys(h).length > 0 && Object.keys(h).every(k => k === 'gat' || k === 'est')
   && (h.gat || []).every((g: Gatilho) => M.gatOk(g))
   && (h.est || []).every((s: Estatica) => s.afeta === 'este' && Object.keys(s).length === 2 && EST_REGRA.includes(s.modo));
-const duraOk = (f: Efeito) => ['fimDoTurno', 'sempre', 'proximoTurnoSeu'].includes(f.dura) || (f.dura === 'enquantoNoCampo' && !f.habil);
+const duraOk = (f: Efeito) => ['fimDoTurno', 'sempre', 'proximoTurnoSeu'].includes(f.dura) || (f.dura === 'enquantoNoCampo' && !f.habil)
+  || (f.dura === 'enquantoMarcador' && typeof f.tipoMarc === 'string' && !f.habil);   // "for as long as it has a shadow counter" (Minas Morgul)
 const fimDe = (f: Efeito, ctx: Ctx) => f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? ctx.voce : null;
 const listaStr = (l: unknown) => l === undefined || (Array.isArray(l) && l.every(t => typeof t === 'string'));
 
@@ -18,7 +19,8 @@ Object.assign(H, {
   animar: {
     // super: "becomes a legendary …" (Cacophony Unleashed); tiraTipo/trocaSub/tiraTudo: "becomes a green Elk creature with
     // base 3/3 and loses all abilities" (Oko +1: camadas 4, 5, 6 e 7b)
-    campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super', 'tiraTipo', 'trocaSub', 'tiraTudo'],
+    campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super', 'tiraTipo', 'trocaSub', 'tiraTudo',
+      'tipoMarc'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0))
       && (f.habil === undefined || (f.dura === 'fimDoTurno' && animHabilOk(f.habil))) && duraOk(f) && (f.p === undefined) === (f.r === undefined)
@@ -39,7 +41,8 @@ Object.assign(H, {
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;
-        (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, pt, kw, cores: f.cores, fim, tE: ++e.ts, ...mais });
+        (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, pt, kw, cores: f.cores, fim, tE: ++e.ts, ...mais,
+          ...(f.dura === 'enquantoMarcador' ? { src: { id: o.id, ts: o.ts, marc: f.tipoMarc } } : {}) });
         if (f.tiraTudo) o.anim.push({ ts: o.ts, semHab: true, tE: ++e.ts, fim });   // 613.1f: perde as habilidades (o que vier depois, tE maior, volta)
         if (f.habil && f.habil.gat) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.habil.gat] };   // 613.1f
         M.log(e, o.n, 'vira', [pt ? pt.join('/') : '', ...(f.sub || []), ...(f.tipos || [])].filter(Boolean).join(' '));

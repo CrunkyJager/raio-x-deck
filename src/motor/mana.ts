@@ -197,9 +197,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   pagarCustoAtv(e, o, a.custo);
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
-  M.extraMana(e, a, j, id);   // a dor (605.3b)
-  for (const f of a.fx || []) if (f.op === 'mana' && f.aoGastar)   // pago pelo plano, a mana também fica marcada (Opal Palace)
-    (e.jogs[j].marcada ||= []).push({ m: { ...p }, g: f.aoGastar, fonte: id, fts: o.ts, ctrl: j, n: o.n });
+  M.extraMana(e, a, j, id, p);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)
   if (a.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) if (quem !== j && !e.jogs[quem].saiu) {   // gatilho de mana de outro jogador (Fertile Ground do oponente no seu terreno)
     if (f.prod === 'doTerreno') continue;   // só para quem virou (Mirari's Wake é "you tap")
     const c = (M.coresDeProd(e, F, f.prod) || [])[0]; if (c) { e.jogs[quem].reserva[c] += f.qtd ?? 1; M.log(e, e.jogs[quem].nome, 'mana de', F.n, (f.qtd ?? 1) + c); }

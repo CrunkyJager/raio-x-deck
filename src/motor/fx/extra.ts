@@ -354,17 +354,6 @@ M.sacContaOk = (c: any, chaves: (c: any, l: string[]) => boolean) => {
   return (['poder', 'resist', 'vm'].includes(o) && (!j || j === 'soma') || o === 'quantos' && !j) && chaves(c, ['junta']);
 };
 
-// ---- recompra (Buyback, CR 702.27a): custo adicional opcional; pago, a carta volta para a mão ao resolver (anulada vai ao cemitério) ----
-const recompraDe = (d: any) => (d.kw || []).find((k: any) => k.k === 'recompra' && k.custo);
-/** opções de conjurar: a com recompra primeiro (o agente pega a primeira que fecha) */
-M.opcRecompra = (d: any, l: any[]) => recompraDe(d) ? l.flatMap(o => [{ ...o, recompra: true }, o]) : l;
-M.custoRecompra = (d: any, c: any, opc: any) => opc.recompra && recompraDe(d) ? M.somaCusto(c, recompraDe(d).custo) : c;
-/** ao sair da pilha: paga a recompra e resolveu → mão (a cópia já sumiu antes) */
-M.voltaRecompra = (e: Estado, o: Obj, sim: boolean) => {
-  if (!sim || o.copia) return false;
-  M.mover(e, o.id, 'mao'); M.log(e, o.n, 'volta para a mão (recompra)'); return true;
-};
-
 // ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----
 M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
   ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))

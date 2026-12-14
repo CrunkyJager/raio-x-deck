@@ -13,8 +13,12 @@ M.ehExtraMana = (f: Efeito) => {
   return r;
 };
 const temDor = (a: Ativada | undefined) => !!a && (a.fx || []).some((f: Efeito) => f.op === 'dano');
-M.extraMana = (e: Estado, a: Ativada, j: number, id: number) => {
+// marca (com a mana p que saiu): pago pelo plano, a mana com aoGastar também fica marcada (Opal Palace, ativarMana)
+M.extraMana = (e: Estado, a: Ativada, j: number, id: number, marca?: Record<string, number>) => {
   for (const f of a.fx || []) if (M.ehExtraMana(f)) M.executar(e, f, { voce: j, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+  const o = e.objs[id];
+  if (marca) for (const f of a.fx || []) if (f.op === 'mana' && f.aoGastar)
+    (e.jogs[j].marcada ||= []).push({ m: { ...marca }, g: f.aoGastar, fonte: id, fts: o.ts, ctrl: j, n: o.n });
 };
 
 // fontes-filtro (CR 605.3a, 106.4): habilidade de mana que custa mana ({1},{T}: {R}{G} do Signet; {G},{T}: X da Selvala;
