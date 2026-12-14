@@ -153,3 +153,8 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };
+// improvisar na mágica o: a palavra-chave dela ou "the next spell you cast this turn has improvise" (Archway of
+// Innovation, 702.126): o efeito temporário ainda sem mágica presa vale já ao pagar (601.2f), antes de ela estar conjurada
+M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar')
+  || (e.efTemp || []).some((t: any) => t.proxMag && !t.mag && t.ctrl === j && t.est.some((s: any) => s.modo === 'continuo'
+    && (s.kw || []).some((x: { k: string }) => x.k === 'improvisar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j })));

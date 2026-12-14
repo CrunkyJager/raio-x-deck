@@ -800,7 +800,7 @@ export interface RxCustoAtv {
 }
 
 /**
- * enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
+ * ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito ("until you exile another card with this artifact", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
  */
 export type RxDura =
   | 'fimDoTurno'
@@ -809,6 +809,7 @@ export type RxDura =
   | 'enquantoAnexado'
   | 'enquantoNoCampo'
   | 'enquantoMarcador'
+  | 'ateOutra'
   | 'sempre';
 
 export type RxFxs = RxFx[];

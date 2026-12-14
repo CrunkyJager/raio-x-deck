@@ -281,9 +281,9 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Vandalblast → Professor Onyx",
-    "Displace → Vivi Ornitier",
-    "Ghostly Flicker → Jori En, Ruin Diver",
+    "Vandalblast → Unstable Amulet",
+    "Displace → Professor Onyx",
+    "Ghostly Flicker → Vivi Ornitier",
   ],
 }
 `;
@@ -533,9 +533,9 @@ exports[`análise e trocas (T60) > vivi-ornitier/spellslinger 1`] = `
   "terrenos": 32.5,
   "total": 100,
   "trocas": [
-    "Tandem Lookout → Archmage of Runes",
-    "Underworld Breach → Glamdring, Foe-hammer // Gleam of Death",
-    "Flusterstorm → Invasion of Karsus // Refraction Elemental",
+    "Tandem Lookout → Unstable Amulet",
+    "Underworld Breach → Archmage of Runes",
+    "Flusterstorm → Glamdring, Foe-hammer // Gleam of Death",
   ],
 }
 `;
@@ -605,9 +605,9 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Monstrous Rage → Goblin Trashmaster",
-    "Run Amok → Invasion of Karsus // Refraction Elemental",
-    "Mana Geyser → Gempalm Incinerator",
+    "Monstrous Rage → Unstable Amulet",
+    "Run Amok → Goblin Trashmaster",
+    "Temur Battle Rage → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;
