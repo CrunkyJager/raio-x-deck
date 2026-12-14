@@ -33,3 +33,7 @@ M.reservaSac = (e: Estado, o: Obj, c: Custo, usados: Set<number>) => {
   for (const id of pega) usados.add(id);
   return true;
 };
+// reporte HcQcWMQc (12/12): a Jaspera Sentinel virava o comandante recém-conjurado sem avisar. Em "vire outra permanente"
+// de fonte de mana (virarOutros), o comandante fica por último e o registro diz quem virou.
+M.pesoVir = (e: Estado, x: Obj) => (M.temTipo(e, x, 'Creature') && !x.doente ? 1 : 0) + (x.cmd ? 2 : 0);
+M.viraPara = (e: Estado, x: Obj, o: Obj) => { M.virarObj(e, x); M.log(e, e.jogs[o.ctrl].nome, 'vira', x.n, 'para a mana de', o.n); };

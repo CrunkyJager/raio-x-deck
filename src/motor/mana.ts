@@ -131,9 +131,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao']);   // descartarMao: fora do soVirar (LED)
 M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar)) && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
 const virMana = M.virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
-  .sort((a: Obj, b: Obj) => pesoVir(e, a) - pesoVir(e, b));
-// reporte HcQcWMQc (12/12): a Jaspera virava o comandante recém-conjurado sem avisar; o comandante fica por último e o registro diz quem virou
-const pesoVir = (e: Estado, x: Obj) => (M.temTipo(e, x, 'Creature') && !x.doente ? 1 : 0) + (x.cmd ? 2 : 0);
+  .sort((a: Obj, b: Obj) => M.pesoVir(e, a) - M.pesoVir(e, b));
 M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (!M.custoManaOk(c)) return false;
   if (c.virar && (o.virada || M.enjooAtv(e, o))) return false;   // CR 302.6, 702.10
@@ -145,7 +143,7 @@ M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   return true;
 };
 const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
-  if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) { M.virarObj(e, x); M.log(e, e.jogs[o.ctrl].nome, 'vira', x.n, 'para a mana de', o.n); }
+  if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.viraPara(e, x, o);
   if (c.virar) { e.viraMana = o.id; M.virarObj(e, o); e.viraMana = null; }   // o evento vira vê que é para mana (Forbidden Orchard)
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
   if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
