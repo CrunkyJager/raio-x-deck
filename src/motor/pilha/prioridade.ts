@@ -24,7 +24,7 @@ M.podeAtivar = (e, j, o, k) => {
     if (!M.velFeitico(e, j) || (o.lealTurno === e.turno.n && (o.lealN || 1) >= (M.estSeu(e, j, 'lealdadeDuas') ? 2 : 1))) return false;   // Oath of Teferi
     const cl = M.custoLeal(a, 0); if (cl < 0 && (o.marc.loyalty || 0) < -cl) return false;
   } else if (a.vel === 'feitico' && !M.velFeitico(e, j) && !(a._equipar && e.turno.ativo === j && M.estSeu(e, j, 'equiparComoInstantanea'))) return false;   // Forge Anew: no seu turno, equipar na velocidade de instantânea
-  if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;
+  if (a.limite === 'umaSo' ? (o.usos || {})[k] !== undefined : a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return false;   // umaSo: Exhaust
   if (a.limite === 'vangloriar' && !M.podeVangloriar(e, o, k)) return false;   // 702.142a
   if (a._nivel && (o.nivel || 1) !== a._nivel - 1) return false;      // CR 716.2a: só do nível N−1
   if (a._soltar && !o.anexo) return false;                            // reconfigurar: soltar só se anexada (702.151a)

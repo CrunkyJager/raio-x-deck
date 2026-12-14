@@ -1445,6 +1445,10 @@ export interface RxFx {
    */
   senao?: 'mao';
   /**
+   * dano: o permanente que levou este dano e fosse morrer neste turno é exilado (Spikefield Hazard: "If a permanent dealt damage this way would die this turn, exile it instead")
+   */
+  seMorrerExila?: true;
+  /**
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */
   excedente?: 'controlador';
@@ -1835,9 +1839,9 @@ export interface RxAtv {
   vel?: 'instantaneo' | 'feitico';
   zona?: RxZona;
   /**
-   * vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)
+   * umaSo = Exhaust (702.177a): uma vez só enquanto for o mesmo objeto (Rocketeer Boostbuggy) | vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)
    */
-  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar';
+  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar' | 'umaSo';
   /**
    * habilidade de mana: não usa a pilha (CR 605)
    */
