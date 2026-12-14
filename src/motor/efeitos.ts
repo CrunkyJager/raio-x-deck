@@ -216,7 +216,8 @@ M.criarFichas = (e, j, tok, q, opc: any = {}) => {
     });
   }
   const multDe = (t: Ficha) => lista.reduce((m, r) => r.s.muda.mult && bateM(r, t) ? m * r.s.muda.mult : m, 1);
-  for (const t of moldes) { const m = multDe(t); for (let i = 0; i < q * m; i++) out.push(criarFicha(e, j, t, opc)); }
+  // teto de segurança (14/12, Anikthea no banco de 30: cópias de dobrador faziam 8 mil fichas e a partida não acabava)
+  for (const t of moldes) { const m = Math.min(q * multDe(t), 2048); for (let i = 0; i < m; i++) out.push(criarFicha(e, j, t, opc)); }
   // "those tokens plus an additional" (Queen Allenal, Bilbo): uma a mais por evento, multiplicada pelo dobro do 1º molde; porFicha: "that many"
   const extras = lista.filter(r => r.s.muda.maisFicha && moldes.some(t => bateM(r, t))).map(r => r.s), n0 = out.length;
   for (const x of extras) for (let i = 0; i < (x.porFicha ? n0 : multDe(moldes[0])); i++) out.push(criarFicha(e, j, x.muda.maisFicha, {}));
