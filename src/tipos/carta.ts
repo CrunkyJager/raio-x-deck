@@ -507,6 +507,10 @@ export interface RxFiltro {
    */
   incitada?: boolean;
   /**
+   * o controlador deste objeto levou dano de combate da fonte que lê o filtro ('este') neste turno, e ela ainda é o mesmo objeto (Steel Hellkite: "whose controller was dealt combat damage by this creature this turn")
+   */
+  ctrlFeridoEmCombatePorEste?: true;
+  /**
    * este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: "target creature that dealt damage to you this turn")
    */
   feriuVoceNoTurno?: true;
@@ -1778,6 +1782,10 @@ export interface RxKw {
    */
   pt?: number[];
   cores?: string;
+  /**
+   * mobilizar X no lugar do n fixo, lido quando o gatilho resolve; 'este' é a criatura que tem a palavra-chave (Infantry Shield: "mobilize X, where X is its power")
+   */
+  qtd?: RxQtd;
   /**
    * dragar: N (CR 702.52a: no cemitério, troca a compra por moer N e devolver esta carta à mão; só com ≥N no grimório, 702.52b). suspender: N marcadores de tempo, com custo (702.62a: da mão, pague o custo e exile com N marcadores; na sua manutenção tira 1; ao tirar o último, conjura sem pagar o custo de mana; criatura ganha ímpeto). desaparecer: N (702.63a: entra com N marcadores de tempo; na sua manutenção, se tem, tira 1; ao tirar o último, sacrifique)
    */

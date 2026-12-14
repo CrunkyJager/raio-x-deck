@@ -13602,6 +13602,42 @@ caso('107.3', "lote 126 — Mathemagics: o jogador alvo compra 2 elevado a X (X=
   }
 });
 
+caso('702.181', "lote 127 — Infantry Shield: a equipada ganha ameaçar e mobilizar X = o poder dela (Hill Giant 3/3 ataca e cria 3 Guerreiros)", () => {
+  const C = M.carta('Infantry Shield'); ok(!C.falta, 'sem falta');
+  const e = cena({ campo: [[0, 'Infantry Shield'], [0, 'Hill Giant']] });
+  const es = objN(e, 0, 'Infantry Shield'), hg = objN(e, 0, 'Hill Giant'); es.anexo = { id: hg.id, ts: hg.ts };
+  ok(M.kwDe(e, hg).some((k: any) => k.k === 'ameaca'), 'ameaçar');
+  e.turno.combate = { atk: [{ id: hg.id, ts: hg.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false }] }; e.pend = [];
+  M.evento(e, { ev: 'ataca', id: hg.id, def: 1 });
+  const p = e.pend.find(x => x.k === 'mobilizar'); ok(p, 'disparou');
+  const cx: any = { voce: 0, este: hg.id, alvos: [], ilegal: {}, lki: {} };
+  for (const f of p!.g.fx) M.executar(e, f, cx, (_j: number, _t: string, ops: Opcao[]) => ops[0]);
+  const ws = e.campo.map(id => e.objs[id]).filter(o => o.ficha && (o.ficha.sub || []).includes('Warrior'));
+  igual(ws.length, 3, 'três Guerreiros (poder 3)'); ok(ws.every(w => w.virada && M.atacando(e, w)), 'virados e atacando');
+});
+caso('120.2a', "lote 127 — Steel Hellkite: {X} destrói os não-terrenos de custo X só de quem levou dano de COMBATE dela neste turno", () => {
+  const C = M.carta('Steel Hellkite'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[1].fx), 'efeito aceito'); igual(C.atv[1].limite, 'umaPorTurno', 'uma vez por turno');
+  const e = cena({ jogs: 3, campo: [[0, 'Steel Hellkite'], [1, 'Grizzly Bears'], [1, 'Arcane Signet'], [1, 'Hill Giant'], [2, 'Arcane Signet']] });
+  const sh = objN(e, 0, 'Steel Hellkite'), gb = objN(e, 1, 'Grizzly Bears'), s1 = objN(e, 1, 'Arcane Signet'), hg = objN(e, 1, 'Hill Giant'), s2 = objN(e, 2, 'Arcane Signet');
+  const cx = (): any => ({ voce: 0, este: sh.id, x: 2, alvos: [], ilegal: {}, lki: { alvos: [] } });
+  M.evento(e, { ev: 'dano', fonte: sh.id, jog: 2, q: 1 });   // dano fora de combate no jogador 2: não conta
+  M.executar(e, C.atv[1].fx[0], cx(), null);
+  ok([gb, s1, hg, s2].every(o => o.zona === 'campo'), 'sem dano de combate: nada é destruído');
+  M.evento(e, { ev: 'dano', fonte: sh.id, combate: true, jog: 1, q: 5 });
+  M.executar(e, C.atv[1].fx[0], cx(), null);
+  igual([gb.zona, s1.zona, hg.zona, s2.zona], ['cemiterio', 'cemiterio', 'campo', 'campo'], 'só os de custo 2 do jogador 1');
+});
+caso('603.10a', "lote 127 — Resourceful Defense: permanente seu sai com marcadores → eles vão para um permanente seu alvo; sem marcadores, não dispara", () => {
+  const C = M.carta('Resourceful Defense'); ok(!C.falta, 'sem falta'); ok(C.gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
+  const e = cena({ campo: [[0, 'Resourceful Defense'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Llanowar Elves'], [1, 'Llanowar Elves']] });
+  const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant'), le = objN(e, 1, 'Llanowar Elves'), ll = objN(e, 0, 'Llanowar Elves');
+  gb.marc['+1/+1'] = 2; gb.marc['escudo'] = 1; le.marc['+1/+1'] = 1;
+  M.mover(e, le.id, 'cemiterio'); M.mover(e, ll.id, 'cemiterio'); igual(e.pend.length + e.pilha.length, 0, 'do oponente, ou seu sem marcadores: nada');
+  M.mover(e, gb.id, 'cemiterio'); M.avancar(e); ok(e.perg, 'pergunta o alvo: ' + JSON.stringify(e.pend).slice(0, 80));
+  igual(e.perg.ops.map((o: any) => o.o).sort(), [hg.id, objN(e, 0, 'Resourceful Defense').id].sort(), 'só permanente seu no campo');
+  resp(e, (o: any) => o.o === hg.id); resolve(e);
+  igual([hg.marc['+1/+1'], hg.marc['escudo']], [2, 1], 'os dois tipos foram para o Hill Giant');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
