@@ -331,6 +331,7 @@ M.evento = (e, ev) => {
   M.masmorrasEvento(e, ev);                                                             // iniciativa, morbid, "até o seu próximo turno" (masmorras.ts)
   if (ev.ev === 'alvoDe') M.resguardoGat(e, ev);
   if (ev.ev === 'conjura') M.proezaGat(e, ev);
+  if (ev.ev === 'atacantesDeclarados' && ev.n === 1) M.exaltadoGat(e, ev);
   if (ev.ev === 'fase' && ev.passo === 'manutencao') {
     for (const id of e.campo) {   // desaparecer (702.63a): "if there's a time counter on it" (603.4)
       const F = e.objs[id]; if (!F || F.ctrl !== ev.ativo || !(F.marc.time > 0)) continue;

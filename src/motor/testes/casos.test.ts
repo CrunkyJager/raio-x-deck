@@ -13585,6 +13585,51 @@ caso('702.177a', "lote 128 — Rocketeer Boostbuggy: Exhaust só pode ser ativad
   ok(!M.podeAtivar(e, 0, rb, k), 'de novo no mesmo turno: não'); e.turno.n++; ok(!M.podeAtivar(e, 0, rb, k), 'em outro turno: também não');
   ok(M.carta('Riverchurn Monument').atv[1].limite === 'umaSo' && M.carta('Boommobile').atv[0].limite === 'umaSo', 'as outras Exhaust também');
 });
+caso('104.3', "lote 129 — Vorpal Sword: ativada, o dano de combate da equipada a um jogador faz ele perder o jogo (só neste turno; sem ativar, só o dano)", () => {
+  const C = M.carta('Vorpal Sword'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  for (const ativa of [true, false]) {
+    const e = combate([[0, 'Vorpal Sword'], [0, 'Grizzly Bears']]);
+    const vs = objN(e, 0, 'Vorpal Sword'), gb = objN(e, 0, 'Grizzly Bears'); vs.anexo = { id: gb.id, ts: gb.ts };
+    if (ativa) M.executar(e, C.atv[0].fx[0], { voce: 0, este: vs.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+    ate(e, 'atacar'); atacaCom(e, gb); fecha(e, 'atacar'); ateFimCombate(e);
+    igual(!!(e.jogs[1].saiu || e.fim), ativa, ativa ? 'o jogador ferido perdeu o jogo' : 'sem ativar ninguém perde');
+    if (!ativa) igual(e.jogs[1].vida, 36, '+2/+0: 4 de dano');
+  }
+});
+caso('704.5j', "lote 129 — Hall of Echoes: depois da {5}, a regra das lendas não vale para os seus permanentes neste turno; no turno seguinte volta a valer", () => {
+  const C = M.carta('Hall of Echoes'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[1].fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Hall of Echoes'], [0, 'Six'], [1, 'Six']] }); e.pend = [];
+  const he = objN(e, 0, 'Hall of Echoes');
+  M.executar(e, C.atv[1].fx[1], { voce: 0, este: he.id, alvos: [[]], ilegal: {}, lki: { alvos: [] } }, null);
+  e.por(0, 'Six', { zona: 'campo' }); e.por(1, 'Six', { zona: 'campo' });
+  M.avancar(e); ok(e.perg && e.perg.tipo === 'lenda' && e.perg.j === 1, 'só o oponente escolhe qual lenda fica: ' + (e.perg && e.perg.tipo + ' ' + e.perg.j));
+  M.responder(e, 0);
+  igual([0, 1].map(j => e.campo.filter(id => e.objs[id].n === 'Six' && e.objs[id].ctrl === j).length), [2, 1], 'as suas duas ficam; o oponente fica com uma');
+  e.efTemp = (e.efTemp || []).filter((t: any) => t.fim !== 'turno'); M.abe(e);   // limpeza (514.2)
+  ok(e.perg && e.perg.tipo === 'lenda' && e.perg.j === 0, 'acabou o turno: a regra volta');
+});
+caso('702.83a', "lote 129 — Rammas Echor, Ancient Shield: no início do combate as suas com defensor ganham exaltado; quem ataca sozinha recebe +1/+1 por instância", () => {
+  const C = M.carta('Rammas Echor, Ancient Shield'); ok(!C.falta, 'sem falta'); ok(M.gatOk(C.gat[1]), 'gatilho aceito');
+  const e = cena({ campo: [[0, 'Rammas Echor, Ancient Shield'], [0, 'Wall of Omens'], [0, 'Wall of Omens'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const re = objN(e, 0, 'Rammas Echor, Ancient Shield'), gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
+  M.executar(e, C.gat[1].fx[0], { voce: 0, este: re.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  igual(e.campo.filter(id => M.kwDe(e, e.objs[id]).some((k: any) => k.k === 'exaltado')).length, 2, 'as duas Muralhas têm exaltado; as outras não');
+  const atk = (o: Obj) => ({ id: o.id, ts: o.ts, alvo: { jog: 1 }, def: 1, bloq: [], bloqueado: false });
+  e.turno.combate = { atk: [atk(gb), atk(hg)] }; e.pend = [];
+  M.evento(e, { ev: 'atacantesDeclarados', j: 0, n: 2 }); ok(!e.pend.some(x => x.k === 'exaltado'), 'duas atacando: não dispara');
+  e.turno.combate = { atk: [atk(gb)] }; M.evento(e, { ev: 'atacantesDeclarados', j: 0, n: 1 });
+  const ps = e.pend.filter(x => x.k === 'exaltado'); igual(ps.length, 2, 'um gatilho por instância');
+  for (const p of ps) for (const f of p.g.fx) M.executar(e, f, { voce: 0, este: p.fonte, alvos: [], ilegal: {}, lki: {}, ev: p.ev } as any, null);
+  igual([M.poder(e, gb), M.resistencia(e, gb), M.poder(e, hg)], [4, 4, 3], 'a que atacou sozinha é 4/4; a outra não muda');
+});
+caso('603.7', "lote 129 — Vivien, Monsters' Advocate −2: o gatilho da próxima mágica de criatura só vale neste turno", () => {
+  const C = M.carta("Vivien, Monsters' Advocate"); ok(!C.falta, 'sem falta'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito');
+  const e = cena({ campo: [[0, "Vivien, Monsters' Advocate"]] }); const vv = objN(e, 0, "Vivien, Monsters' Advocate");
+  M.executar(e, A.fx[0], { voce: 0, este: vv.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, null);
+  const na = () => (e.atras || []).length;
+  igual(na(), 1, 'gatilho atrasado criado'); M.fimAtrasados(e); igual(na(), 1, 'no mesmo turno continua');
+  e.turno.n++; M.fimAtrasados(e); igual(na(), 0, 'no turno seguinte já não existe');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

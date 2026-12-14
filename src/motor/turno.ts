@@ -350,7 +350,8 @@ M.abe = e => {
     let dup = Object.values<any>(lend).find(l => l.length > 1);
     if (dup) {                                                        // "the legend rule doesn't apply to Slivers you control" (Sliver Gravemother): tira os isentos
       const isento = (id: number) => { const o = e.objs[id]; return M.indiceCampo(e).est.some((fid: number) => { const F = e.objs[fid];
-        return F.ctrl === o.ctrl && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'semRegraLenda' && s.afeta && M.bate(e, o, { ...s.afeta, zona: 'campo' }, { voce: F.ctrl, este: F.id })); }); };
+        return F.ctrl === o.ctrl && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'semRegraLenda' && s.afeta && M.bate(e, o, { ...s.afeta, zona: 'campo' }, { voce: F.ctrl, este: F.id })); })
+        || M.efTempVivos(e).some((t: any) => t.ctrl === o.ctrl && t.est.some((s: Estatica) => s.modo === 'semRegraLenda' && M.bate(e, o, { ...s.afeta, zona: 'campo' }, { voce: t.ctrl, este: -1 }))); };   // neste turno: Hall of Echoes
       dup = Object.values<any>(lend).map(l => l.filter((id: number) => !isento(id))).find(l => l.length > 1);
     }
     if (dup) { e.perg = { j: e.objs[dup[0]].ctrl, tipo: 'lenda', ops: dup.map((id: number) => ({ a: 'fica', id })), ctx: { ids: dup } }; return; }
