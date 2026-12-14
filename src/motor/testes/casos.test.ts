@@ -12303,6 +12303,17 @@ caso('608.2c', "conserto 14/12: 'para cada carta comprada assim' (Communal Brewi
   M.executar(e, { op: 'comprar', quem: 'cadaOponente', qtd: 1 }, c, null); igual(c.resultado, 2, 'dois oponentes, uma carta cada');
   M.executar(e, { op: 'marcador', em: 'este', tipoMarc: 'ingredient', qtd: 1 }, c, null); M.executar(e, { op: 'marcador', em: 'este', tipoMarc: 'ingredient', qtd: { conta: { de: 'resultado' } } }, c, null); igual(u.marc.ingredient, 3, '1 + 2 compradas');
 });
+caso('603.2', "conserto 14/12: 'torna-se alvo' leva o jogador que mirou (Thunderbreak Regent, Scalelord Reckoner) — 'aquele jogador' é quem controla a mágica, não o jogador ativo", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Thunderbreak Regent'], [0, 'Scalelord Reckoner'], [1, 'Sol Ring'], [2, 'Sol Ring'], [2, 'Mountain']] }); e.pend = []; const raio = e.por(2, 'Lightning Bolt', { zona: 'pilha' });
+  M.eventosAlvo(e, [[{ o: objN(e, 0, 'Thunderbreak Regent').id }]], raio.id); igual(e.pend.map((g: any) => g.ev.j), [2, 2], 'os dois gatilhos sabem quem mirou (o ativo é o jogador 0)'); e.pilha = e.pilha.filter((id: number) => id !== raio.id); raio.zona = 'exilio';   // a mágica de mentira sai: só os gatilhos resolvem
+  const ag = M.agenteBasico(); for (let g = 0; g < 40 && (e.pend.length || e.pilha.length); g++) { M.avancar(e); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex((o: any) => o.a === 'passar') : ag(e, e.perg)); }
+  igual(e.jogs.map(j => j.vida), [40, 40, 37], 'Regent: 3 de dano em quem mirou'); igual([!!objN(e, 1, 'Sol Ring'), !!objN(e, 2, 'Sol Ring'), !!objN(e, 2, 'Mountain')], [true, false, true], 'Reckoner: destrói a não-terreno de quem mirou');
+});
+caso('106.6', "conserto 14/12: mana restrita com custo só de vida (Voldaren Estate: {T}, pague 1 de vida, só para Vampiro) entra no plano de pagamento", () => {
+  const e = cena({ campo: [[0, 'Voldaren Estate'], [0, 'Wastes']], mao: [[0, 'Dusk Legion Sergeant'], [0, 'Grizzly Bears']] }); const ids = e.jogs[0].zonas.mao;
+  ok(M.podeConjurar(e, 0, e.objs[ids[0]]), 'o {B} do Vampiro sai da habilidade restrita'); ok(!M.podeConjurar(e, 0, e.objs[ids[1]]), 'o {G} do Urso não');
+  e.jogs[0].vida = 1; ok(M.podeConjurar(e, 0, e.objs[ids[0]]), 'com 1 de vida ainda paga (119.4)'); e.jogs[0].vida = 0; ok(!M.podeConjurar(e, 0, e.objs[ids[0]]), 'sem vida para pagar: não');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];
