@@ -12211,11 +12211,21 @@ caso('106.6', "conserto 14/12: Secluded Courtyard — a cor paga também habilid
   const hab = (n: string) => { const o = objN(e, 0, n); return M.planoMana(e, 0, { p: ['R'] }, { para: { ...o, hab: { fonte: o.id } } }); };
   ok(hab('Scourge of Valkas'), '{R} da habilidade do Dragão sai do Courtyard'); ok(!hab('Grizzly Bears'), 'habilidade de Urso não recebe a cor');
 });
-caso('601.2h', "conserto 14/12: genérico pago uma mana por vez da cor que mais sobra — R3 G3 paga {3}{R} e sobra R1 G1 (Savage Ventmaw)", () => {
+caso('601.2h', "conserto 14/12: genérico pago com a cor do próprio custo e depois uma mana por vez da cor que mais sobra — R3 G3 paga {3}{R} e sobra GG (Savage Ventmaw)", () => {
   const R = { ...M.zeroMana(), R: 3, G: 3 };
-  igual(M.pagarDaReserva(R, { g: 3, p: ['R'] })!.resto, { ...M.zeroMana(), R: 1, G: 1 });
+  igual(M.pagarDaReserva(R, { g: 3, p: ['R'] })!.resto, { ...M.zeroMana(), G: 2 }, 'a cor do próprio custo primeiro');
+  igual(M.pagarDaReserva(R, { g: 4 })!.resto, { ...M.zeroMana(), R: 1, G: 1 }, 'sem cor no custo: uma por vez da que mais sobra');
   igual(M.pagarDaReserva({ ...R, C: 2 }, { g: 3 })!.resto, { ...M.zeroMana(), R: 2, G: 3 }, 'incolor primeiro; no empate, a primeira cor');
   ok(!M.pagarDaReserva(R, { g: 7 }), 'não paga 7 com 6');
+});
+caso('106.6', "conserto 14/12: Klauth — qualquer combinação de cores: uma cor por mana (4 R + 2 G), todas restritas a mágicas e até o fim do turno", () => {
+  const e = combate([[0, 'Klauth, Unrivaled Ancient'], [0, 'Grizzly Bears']], {}); e.jogs[0].zonas.mao.length = 0; let n = 0;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Klauth, Unrivaled Ancient')); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  const pr = (x: Estado) => x.turno.passo === 'principal2', cor = (p: Pergunta) => { const v = n++ < 4 ? 'R' : 'G'; return p.ops.findIndex((o: any) => o.v === v); };
+  for (let g = 0; e.turno.passo !== 'principal2' && !e.fim && g < 300; g++) { M.avancar(e, pr); if (e.perg) M.responder(e, e.perg.tipo === 'acao' ? 0 : e.perg.ops.some((o: any) => o.a === 'cor') ? cor(e.perg) : M.agenteBasico()(e, e.perg), pr); }
+  const rs = e.jogs[0].restrita as ManaRestrita[]; igual(n, 6, 'perguntou 6 vezes'); igual([rs.reduce((s, r) => s + r.m.R, 0), rs.reduce((s, r) => s + r.m.G, 0)], [4, 2]);
+  ok(rs.every(r => r.fica === e.turno.n), 'fica até o fim do turno'); igual(M.reservaCom(e, 0, null).R, 0, 'habilidade não enxerga');
+  const hg = e.por(0, 'Hill Giant', { zona: 'mao' }); igual(M.pagarDaReserva(M.reservaCom(e, 0, hg), { g: 3, p: ['R'] })!.resto, { ...M.zeroMana(), G: 2 }, '{3}{R} gasta o vermelho e sobra GG');
 });
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
