@@ -22,7 +22,7 @@ const nomeOp = (re: RegExp) => (p: any) => p.ops.findIndex((o: any) => re.test(J
 /** anda só até as disparadas irem à pilha, sem sair do passo atual */
 const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
 const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
-const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
+const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
 const passoFinal = (e: any, f = (_p: any) => -1) => { andaAte(e, 'final', f); M.avancar(e); resolveTudo(e, loga(f)); };
 const opCompra = (e: any, n = 1, f = (_p: any) => -1) => { M.comprar(e, 1, n); segue(e); resolveTudo(e, loga(f)); };
 const ganha = (e: any, q: number, f = (_p: any) => -1) => { M.ganharVida(e, 0, q); segue(e); resolveTudo(e, loga(f)); };
@@ -183,7 +183,7 @@ prova('Prince Imrahil the Fair', 'você compra a segunda carta do turno: cria um
 });
 prova('Riders of Rohan', 'entra: cria dois Cavaleiros Humanos 2/2 vermelhos com atropelar e ímpeto (arremeter não foi provado)', () => {
   const R = 'Riders of Rohan'; const e = cena({ campo: [...terrenos(3, 0, 'Mountain'), ...terrenos(2, 0, 'Plains')], mao: [[0, R], A] }); joga(e, R); const f = fichas(e); igual(f.length, 2, 'duas fichas'); ehCavaleiro(e, f[0]); ehCavaleiro(e, f[1]); igual(pt(e, objN(e, 0, R)), [4, 4]);
-  ate(e, 'atacar'); atacaCom(e, f[0]); atacaCom(e, f[1]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36, 'as fichas atacam já');
+  { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); } atacaCom(e, f[0]); atacaCom(e, f[1]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36, 'as fichas atacam já');
 });
 prova('Riders of the Mark', 'afinidade com Humanos; atropelar, ímpeto; sua etapa final, se atacou no turno: volta à mão do dono e cria Soldados Humanos 1/1 brancos igual à resistência dele', () => {
   const R = 'Riders of the Mark'; const hs: any[] = [[0, AM], [0, WW], [0, HUNT]]; ok(!podeConjurar(cena({ campo: [...hs, ...terrenos(3, 0, 'Mountain')], mao: [[0, R], A] }), R), 'três Humanos: custa 4, com 3 terrenos não');
@@ -237,7 +237,7 @@ prova('Unbreakable Formation', 'suas criaturas ganham indestrutível até o fim 
 });
 prova('Forth Eorlingas!', 'cria X Cavaleiros Humanos 2/2 vermelhos com atropelar e ímpeto; criaturas suas causam dano de combate a jogador neste turno: você vira o monarca', () => {
   const F = 'Forth Eorlingas!'; const e = cena({ campo: [[0, 'Mountain'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes')], mao: [[0, F]] }); joga(e, F, xIgual(2)); const f = fichas(e); igual(f.length, 2, 'X = 2: duas fichas'); ehCavaleiro(e, f[0]);
-  ate(e, 'atacar'); atacaCom(e, f[0]); atacaCom(e, f[1]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36); const m0 = mao(e); passoFinal(e); igual(mao(e) - m0, 1, 'causaram dano: sou monarca, compro 1');
+  { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); } atacaCom(e, f[0]); atacaCom(e, f[1]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36); const m0 = mao(e); passoFinal(e); igual(mao(e) - m0, 1, 'causaram dano: sou monarca, compro 1');
   const n = cena({ campo: [[0, 'Mountain'], [0, 'Plains'], ...terrenos(2, 0, 'Wastes')], mao: [[0, F]] }); joga(n, F, xIgual(2)); semAtacar(n); const n0 = mao(n); passoFinal(n); igual(mao(n) - n0, 0, 'sem dano: não vira monarca');
 });
 prova('Increasing Devotion', 'cria cinco Humanos 1/1 brancos; conjurada do cemitério: dez; recapitular {7}{W}{W}', () => {

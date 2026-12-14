@@ -21,7 +21,7 @@ const nomeOp = (re: RegExp) => (p: any) => p.ops.findIndex((o: any) => re.test(J
 /** anda só até as disparadas irem à pilha, sem sair do passo atual */
 const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
 const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
-const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
+const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(f))); };
 const passoFinal = (e: any, f = (_p: any) => -1) => { andaAte(e, 'final', f); M.avancar(e); resolveTudo(e, loga(f)); };
 const opCompra = (e: any, n = 1, f = (_p: any) => -1) => { M.comprar(e, 1, n); segue(e); resolveTudo(e, loga(f)); };
 const ganha = (e: any, q: number, f = (_p: any) => -1) => { M.ganharVida(e, 0, q); segue(e); resolveTudo(e, loga(f)); };
@@ -176,7 +176,7 @@ prova('Watcher for Tomorrow', 'esconderijo 4; entra virado; sai do campo: o card
 prova('Molten Echoes', 'ao entrar escolha um tipo; criatura não-ficha sua do tipo entra: cria uma ficha cópia com ímpeto, exilada no início da próxima etapa final', () => {
   const X = 'Molten Echoes'; const c = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, X], [0, CS], A] }); joga(c, X, tipoEsc(/Wizard/)); igual(objN(c, 0, X).escolha, { tipo: 'Wizard' });
   const e = cena({ campo: [[0, X, esc('Wizard')], ...terrenos(3, 0, 'Island'), ...terrenos(2, 0, 'Forest')], mao: [[0, CS], [0, 'Grizzly Bears'], A] }); const m0 = mao(e); joga(e, CS); igual(quantos(e, 0, CS), 2, 'Mago + cópia'); const f = fichas(e); igual(f.length, 1, 'uma ficha (a ficha não gera outra)');
-  ok(M.temKw(e, f[0], 'pressa'), 'ficha com ímpeto'); igual(mao(e) - m0, 1, '−1 +2 (a cópia também compra)'); joga(e, 'Grizzly Bears'); igual(quantos(e, 0, 'Grizzly Bears'), 1, 'outro tipo não copia'); ate(e, 'atacar'); atacaCom(e, f[0]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 38, 'a ficha ataca já');
+  ok(M.temKw(e, f[0], 'pressa'), 'ficha com ímpeto'); igual(mao(e) - m0, 1, '−1 +2 (a cópia também compra)'); joga(e, 'Grizzly Bears'); igual(quantos(e, 0, 'Grizzly Bears'), 1, 'outro tipo não copia'); { const t0 = e.turno.n; ate(e, 'atacar'); igual(e.turno.n, t0, 'o ataque é no mesmo turno'); } atacaCom(e, f[0]); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 38, 'a ficha ataca já');
   passoFinal(e); igual(fichas(e).length, 0, 'ficha exilada na etapa final'); igual(quantos(e, 0, CS), 1);
 });
 prova('Displace', 'exila até duas criaturas alvo suas e as devolve ao campo sob o controle dos donos', () => {
