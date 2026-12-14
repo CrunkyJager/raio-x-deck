@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.307.0 — 14/12/2026 · Bloqueio contra ameaça na Mesa, lotes 125–126 e provas 47–50
+- Mesa jogada (partida no celular): criatura com ameaça só pede bloqueio quando há 2 bloqueadores que cheguem nela (antes a pergunta voltava igual depois de confirmar; regra 702.110b).
+- Celular: a dica da caixa de escolha fala em toque, não em clique duplo e botão direito.
+- SPIRITSEER (lotes 125–126): Deadbridge Chant, Maelstrom Nexus, Getaway Barrel, Combustible Gearhulk, Coveted Jewel, Mathemagics.
+- WRAITHSEER (consertos das reprovadas): From the Rubble, Puppeteer Clique (o que o efeito pôs no campo segue sendo "ele" para o resto do efeito), Fiend Hunter e Constricting Sliver (o exilado volta quando a carta sai), Riders of the Mark, Diffusion Sliver.
+- EXARCH (T69 lotes 47–50): provas do banco de 30 (1310/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1758/4209 (banco de 30: 1310/1538).
+- Banco de 30 (run 49313271530): 29 decks, média +2,03; decks em comum −0,05 contra a v0.306 (portão 0,25); pioram 0; nenhum deck mudou 2 pontos ou mais; só a Breya falha (antiga; causa achada, conserto na próxima versão).
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3510 · lacunas 346.
+
 ## v0.306.0 — 14/12/2026 · Mesa mostra o que está preso em quem, Isshin sem laço e provas 38–46
 - Mesa jogada (Felipe 14/12): Aura e Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (antes sumiam da tela); masmorra do centro um pouco menor.
 - Reporte de 12/12: a Jaspera Sentinel virava o comandante calada para gerar mana; agora o comandante é o último a ser virado e o registro diz "vira X para a mana de Y".
