@@ -953,6 +953,10 @@ export interface RxFx {
   fundo?: boolean | 'dono';
   olha?: RxQtd;
   pega?: RxQtd;
+  /**
+   * cavar com pega 1: a carta que bate em f é sorteada, ninguém escolhe ("Put a random creature card from among them onto the battlefield", Getaway Barrel)
+   */
+  pegaAoAcaso?: boolean;
   resto?: RxZona;
   /**
    * buscar com divisão (Cultivate: 1 no campo virado, 1 na mão); também no cavar (Expressive Iteration: 1 na mão, 1 no fundo, 1 no exílio jogável)
@@ -1178,6 +1182,13 @@ export interface RxFx {
    * mover para o campo: entra sem estes tipos ("It's an enchantment. (It's not a creature.)", Enduring Courage) | animar: perde estes tipos de carta (Oko +1: deixa de ser artefato)
    */
   tiraTipo?: string[];
+  /**
+   * mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona ("If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand", Deadbridge Chant)
+   */
+  paraSe?: {
+    f: RxFiltro;
+    para: 'mao' | 'campo' | 'cemiterio' | 'exilio';
+  };
   /**
    * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
    */

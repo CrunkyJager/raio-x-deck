@@ -1651,6 +1651,10 @@
     "pega": {
      "$ref": "#/$defs/qtd"
     },
+    "pegaAoAcaso": {
+     "type": "boolean",
+     "description": "cavar com pega 1: a carta que bate em f é sorteada, ninguém escolhe (\"Put a random creature card from among them onto the battlefield\", Getaway Barrel)"
+    },
     "resto": {
      "$ref": "#/$defs/zona"
     },
@@ -2028,6 +2032,16 @@
       "type": "string"
      },
      "description": "mover para o campo: entra sem estes tipos (\"It's an enchantment. (It's not a creature.)\", Enduring Courage) | animar: perde estes tipos de carta (Oko +1: deixa de ser artefato)"
+    },
+    "paraSe": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["f", "para"],
+     "properties": {
+      "f": { "$ref": "#/$defs/filtro" },
+      "para": { "type": "string", "enum": ["mao", "campo", "cemiterio", "exilio"] }
+     },
+     "description": "mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona (\"If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand\", Deadbridge Chant)"
     },
     "aleatorio": {
      "type": "boolean",

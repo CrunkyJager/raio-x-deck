@@ -13436,6 +13436,53 @@ caso('702.51', "lote 124 — Caetus, Sea Tyrant of Segovia (verso da Invasion of
   igual([e.campo.filter((id: number) => e.objs[id].ctrl === 0 && e.objs[id].virada).length, !!objN(e, 0, 'Mind Stone')], [2, true], 'duas criaturas suas viradas pagaram a pedra');
 });
 
+caso('701.9', "lote 125 — Deadbridge Chant: a carta sorteada do cemitério vai DIRETO ao campo se for criatura (sem passar pela mão); senão, para a mão", () => {
+  const C = M.carta('Deadbridge Chant'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.gat[1].fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Deadbridge Chant']] }); const dc = objN(e, 0, 'Deadbridge Chant'), J = e.jogs[0];
+  const urso = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), mao0 = J.zonas.mao.length;
+  M.executar(e, C.gat[1].fx[0], ctxFonte(0, dc.id), () => ({ a: 'nao' }));
+  igual([urso.zona, urso.ctrl, J.zonas.mao.length, J.zonas.cemiterio.length], ['campo', 0, mao0, 0], 'o urso foi ao campo; a mão não mudou');
+  const raio = e.por(0, 'Shock', { zona: 'cemiterio' });
+  M.executar(e, C.gat[1].fx[0], ctxFonte(0, dc.id), () => ({ a: 'nao' }));
+  igual([raio.zona, J.zonas.mao.length, J.zonas.cemiterio.length], ['mao', mao0 + 1, 0], 'a mágica foi para a mão');
+  M.executar(e, C.gat[1].fx[0], ctxFonte(0, dc.id), () => ({ a: 'nao' }));   // cemitério vazio: nada
+  igual(J.zonas.mao.length, mao0 + 1, 'cemitério vazio: nada');
+});
+
+caso('702.85a', "lote 125 — Maelstrom Nexus: só a PRIMEIRA mágica que você conjura no turno tem cascata; a segunda e as do oponente, não", () => {
+  const C = M.carta('Maelstrom Nexus'); ok(!C.falta, 'sem falta'); ok(M.estContOk(C.est[0]), 'estática aceita');
+  const e = cena({ campo: [[0, 'Maelstrom Nexus'], ...terras(6, 'Mountain')], mao: [[0, 'Hill Giant']], grimorio: 0 });
+  for (const n of ['Island', 'Grizzly Bears', 'Forest']) e.por(0, n, { zona: 'grimorio' });   // topo = Forest
+  M.avancar(e); conj(e, 'Hill Giant');
+  ok(e.pend.some(p => p.k === 'cascata') || e.pilha.some(h => e.objs[h].hab && e.objs[h].hab.k === 'cascata') || e.perg, '1ª mágica: cascata disparou');
+  resolveCom(e, p => p.tipo === 'jogar' ? p.ops.findIndex(o => o.a === 'jogar') : -1);
+  ok(e.campo.some(id => e.objs[id].n === 'Grizzly Bears'), 'Bears conjurada de graça (2ª mágica do turno: sem outra cascata): ' + JSON.stringify(e.log.slice(-8)));
+  igual(e.log.filter((l: string) => String(l).includes('cascata')).length <= 1, true, 'uma cascata só');
+  const f = cena({ campo: [[0, 'Maelstrom Nexus'], ...terras(2, 'Forest'), ...terras(4, 'Mountain')], mao: [[0, 'Grizzly Bears'], [0, 'Hill Giant']], grimorio: 0 });
+  for (const n of ['Forest', 'Grizzly Bears']) f.por(0, n, { zona: 'grimorio' });   // a cascata do urso (vm 2) não acha nada menor; a do Gigante (vm 4) acharia o outro urso
+  M.avancar(f); conj(f, 'Grizzly Bears'); resolveCom(f, p => p.tipo === 'jogar' ? p.ops.findIndex(o => o.a === 'jogar') : -1);
+  ok(f.campo.some(id => f.objs[id].n === 'Grizzly Bears'), 'o urso (1ª mágica) resolveu'); igual(f.jogs[0].zonas.grimorio.length, 2, 'as 2 exiladas voltaram ao fundo');
+  (f as Estado).perg = null; M.avancar(f); conj(f, 'Hill Giant');
+  ok(!f.pend.some(p => p.k === 'cascata') && !f.pilha.some(h => f.objs[h].hab && f.objs[h].hab.k === 'cascata'), 'a 2ª mágica do turno não tem cascata');
+  resolveCom(f, p => p.tipo === 'jogar' ? p.ops.findIndex(o => o.a === 'jogar') : -1);
+  igual([f.campo.filter(id => f.objs[id].n === 'Grizzly Bears').length, f.campo.some(id => f.objs[id].n === 'Hill Giant'), f.jogs[0].zonas.grimorio.length], [1, true, 2], 'o Gigante resolveu sem cascata: o urso do grimório continua lá');
+});
+
+caso('701.20', "lote 125 — Getaway Barrel: revela 13 e põe no campo uma criatura SORTEADA entre elas (ninguém escolhe); o resto vai ao fundo", () => {
+  const C = M.carta('Getaway Barrel'); ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.gat[0].fx), 'efeito aceito');
+  const saiu = new Set<string>();
+  for (let s = 1; s <= 12; s++) {
+    const e = cena({ campo: [[0, 'Getaway Barrel']], grimorio: 0 }); const gb = objN(e, 0, 'Getaway Barrel');
+    for (const n of ['Forest', 'Grizzly Bears', 'Hill Giant', 'Shock', 'Goblin Guide']) e.por(0, n, { zona: 'grimorio' });
+    let perguntas = 0; for (let k = 0; k < s; k++) M.aleat(e);   // anda o sorteio da partida
+    M.executar(e, C.gat[0].fx[0], ctxFonte(0, gb.id), (_j: number, _t: string, ops: Opcao[]) => { perguntas++; return ops[0]; });
+    const cri = e.campo.map((id: number) => e.objs[id].n).filter((n: string) => n !== 'Getaway Barrel');
+    igual([cri.length, perguntas, e.jogs[0].zonas.grimorio.length], [1, 0, 4], 'uma criatura no campo, sem pergunta; as outras 4 no grimório');
+    ok(['Grizzly Bears', 'Hill Giant', 'Goblin Guide'].includes(cri[0]), 'é criatura: ' + cri[0]); saiu.add(cri[0]);
+  }
+  ok(saiu.size > 1, 'com sementes diferentes sai criatura diferente: ' + [...saiu].join(', '));
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
