@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'feridosPorEsteNome', 'atacante']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -289,12 +289,12 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
-    case 'oponente': case 'umJogador': {   // "an opponent draws" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver
-      const ops = f.quem === 'oponente' ? vivos.filter(j => j !== ctx.voce) : vivos;
-      if (ops.length <= 1 || !askAtual) return ops.slice(0, 1);
-      const r = askAtual(ctx.voce, 'jogador', ops.map(j => ({ a: 'jogador', jog: j })), { op: f.op });
-      M.log(e, e.jogs[ctx.voce].nome, 'escolhe', e.jogs[r.jog].nome); return [r.jog];
-    }
+    // "an opponent" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver; umOutroJogador: fora os já escolhidos nesta resolução
+    case 'oponente': case 'umJogador': case 'umOutroJogador': { const antes = (ctx.jaEscolhidos ||= []).filter((x: any) => x.f !== f);
+      const ops = vivos.filter(j => f.quem === 'oponente' ? j !== ctx.voce : f.quem === 'umJogador' || !antes.some((x: any) => x.jog === j));
+      const jog = ops.length <= 1 || !askAtual ? ops[0] : askAtual(ctx.voce, 'jogador', ops.map(j => ({ a: 'jogador', jog: j })), { op: f.op }).jog;
+      if (jog === undefined) return []; if (ops.length > 1 && askAtual) M.log(e, e.jogs[ctx.voce].nome, 'escolhe', e.jogs[jog].nome);
+      ctx.jaEscolhidos = [...antes, { f, jog }]; return [jog]; }
     case 'alvoJogador': { for (let i = 0; i < ctx.alvos.length; i++) { const js = jogsAlvo(e, i, ctx); if (js.length) return js; } return []; }
     case 'controlador': return [...new Set(lkisDe(e, f, ctx).map(l => l.ctrl))].filter(j => vivos.includes(j));
     case 'dono': return [...new Set(lkisDe(e, f, ctx).map(l => l.dono))].filter(j => vivos.includes(j));

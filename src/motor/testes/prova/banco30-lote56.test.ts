@@ -172,12 +172,12 @@ prova('Runic Armasaur', 'um oponente ativa habilidade (que não é de mana) de c
   const t = cena({ campo: [[0, X], [1, 'Mutavault'], [1, 'Island'], [1, 'Island']], mao: [[0, CD]] }); doOponente(t, 'principal1'); const t0 = mao(t); eleAtiva(t, 'Mutavault', sim); igual(mao(t) - t0, 1, 'terreno dele ativou: comprei');
   const c = cena({ campo: [[0, X], [1, 'Mind Stone'], [1, 'Island']], mao: [[0, CD]] }); doOponente(c, 'principal1'); const c0 = mao(c), d0 = mao(c, 1); eleAtiva(c, 'Mind Stone', sim); igual(mao(c, 1) - d0, 1, 'controle: ele sacrificou a Mind Stone e comprou'); igual(mao(c) - c0, 0, 'controle: artefato não conta');
 });
-reprovada('Gluntch, the Bestower', 'voar; sua etapa final: um jogador põe dois +1/+1 numa criatura dele; um segundo jogador compra; um terceiro cria dois Tesouros', 'os três jogadores têm de ser diferentes (regra oficial no Scryfall), mas a 2ª e a 3ª pergunta voltam a oferecer quem já foi escolhido; com dois jogadores alguém ainda cria os dois Tesouros. Escolhendo três diferentes (1, 0, 2) os marcadores, a compra e os Tesouros saem certos', () => {
+prova('Gluntch, the Bestower', 'voar; sua etapa final: um jogador põe dois +1/+1 numa criatura dele; um segundo jogador compra; um terceiro cria dois Tesouros', () => {
   const X = 'Gluntch, the Bestower'; const e = cena({ jogs: 3, campo: [[0, X, { virada: true }], [1, GB]], mao: [[0, CD]] }); const o = objN(e, 0, X); igual(pt(e, o), [0, 5]); ok(kw(e, o, 'voar'), 'voar'); const m = [0, 1, 2].map(j => mao(e, j));
   const ordem = [1, 0, 2]; const vistos: number[][] = []; passoFinal(e, (p: any) => { if (p.tipo !== 'jogador') return p.tipo === 'acao' ? -1 : 0; vistos.push(p.ops.map((q: any) => q.jog)); return p.ops.findIndex((q: any) => q.jog === ordem[vistos.length - 1]); });
   igual(mais1(objN(e, 1, GB)), 2, 'o 1º escolhido põe dois marcadores no Urso dele'); igual([0, 1, 2].map(j => mao(e, j) - m[j]), [1, 0, 0], 'o 2º escolhido (eu) compra'); igual([0, 1, 2].map(j => tesouros(e, j).length), [0, 0, 2], 'o 3º escolhido cria dois Tesouros');
   const d = cena({ campo: [[0, X, { virada: true }], [1, GB]], mao: [[0, CD]] }); passoFinal(d, (p: any) => p.tipo === 'acao' ? -1 : 0); igual(tesouros(d, 0).length + tesouros(d, 1).length, 0, 'com dois jogadores ninguém cria Tesouro');
-  igual(vistos, [[0, 1, 2], [0, 2], [2]], 'os três jogadores têm de ser diferentes');
+  igual(vistos, [[0, 1, 2], [0, 2]], 'os três jogadores têm de ser diferentes (a 3ª escolha tem uma opção só: o motor não pergunta)');
 });
 prova('Marisi, Breaker of the Coil', 'oponentes não conjuram mágicas durante o combate; criatura sua causa dano de combate a um jogador: incita as criaturas dele', () => {
   const X = 'Marisi, Breaker of the Coil';
