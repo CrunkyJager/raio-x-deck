@@ -13333,6 +13333,44 @@ caso('702.40a', "lote 121 — Ral, Crackling Wit −10: o emblema dá tempestade
   igual(M.kwNaPilha(e, conj(1, 'Shock'), 'tempestade'), 0, 'a do oponente: não');
 });
 
+caso('107.3', "lote 122 — Worldsoul's Rage: causa X de dano e põe ATÉ X terrenos da mão e/ou do cemitério no campo, virados (X=2 com 4 terrenos: só 2)", () => {
+  const e = cena({ mao: [[0, "Worldsoul's Rage"], [0, 'Forest'], [0, 'Forest'], [0, 'Mountain'], [0, 'Mountain']] }); e.pend = [];
+  for (const o of e.jogs[0].zonas.mao.map(id => e.objs[id]).filter(o => o.n === 'Mountain')) M.mover(e, o.id, 'cemiterio');
+  const C = M.carta("Worldsoul's Rage"), wr = naMao(e, 0, "Worldsoul's Rage"), vida0 = e.jogs[1].vida, campo0 = e.campo.length;
+  ok(M.fxSuportado(C.fx), 'efeito aceito'); ok(!C.falta, 'sem falta');
+  const ctx = { ...ctxFonte(0, wr.id), x: 2, alvos: [[{ jog: 1 }]] };
+  for (const f of C.fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a !== 'nenhum' && o.a !== 'nao') || ops[0]));
+  const novas = e.campo.slice(campo0).map(id => e.objs[id]);
+  igual([vida0 - e.jogs[1].vida, novas.length, novas.every(o => o.virada && M.temTipo(e, o, 'Land'))], [2, 2, true], '2 de dano; 2 terrenos, virados');
+  igual(e.jogs[0].zonas.mao.concat(e.jogs[0].zonas.cemiterio).filter(id => M.temTipo(e, e.objs[id], 'Land')).length, 2, 'os outros 2 ficam onde estavam');
+});
+
+caso('701.22', "lote 122 — Jace, the Mind Sculptor +2: quem olha o topo do jogador alvo e decide topo/fundo é VOCÊ, não o alvo", () => {
+  const e = cena({ campo: [[0, 'Jace, the Mind Sculptor']] }); e.pend = [];
+  const C = M.carta('Jace, the Mind Sculptor'), jc = objN(e, 0, 'Jace, the Mind Sculptor'), g = e.jogs[1].zonas.grimorio, topo = g[g.length - 1];
+  ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito'); ok(!C.falta, 'sem falta');
+  const quem: number[] = [];
+  M.executar(e, C.atv[0].fx[0], { ...ctxFonte(0, jc.id), alvos: [[{ jog: 1 }]] }, comEtapa((j: number, t: string, ops: Opcao[]) => { if (t === 'videncia') quem.push(j); return ops.find(o => o.a === 'fundo') || ops[0]; }));
+  igual([quem, g[0] === topo, g.length], [[0], true, 30], 'perguntou a você (0); a carta do topo do oponente foi para o fundo');
+});
+
+caso('115.1', "lote 122 — Drown in the Loch: o limite do VM é o cemitério do CONTROLADOR do alvo (não a soma dos oponentes, nem o seu)", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Grizzly Bears']], mao: [[0, 'Drown in the Loch'], [1, 'Forest'], [1, 'Forest'], [1, 'Forest'], [1, 'Forest'], [2, 'Forest']] }); e.pend = [];
+  for (const j of [1, 2]) for (const id of e.jogs[j].zonas.mao.filter(id => e.objs[id].n === 'Forest')) M.mover(e, id, 'cemiterio');
+  const C = M.carta('Drown in the Loch'), mira = (j: number, n: string) => { const o = objN(e, j, n); return M.alvoLegal(e, C.alvos[1], { o: o.id, ts: o.ts }, { voce: 0 }); };
+  ok(!C.falta, 'sem falta');
+  igual([mira(1, 'Grizzly Bears'), mira(1, 'Hill Giant'), mira(2, 'Grizzly Bears'), mira(0, 'Grizzly Bears')], [true, true, false, false], 'cemitérios 0/4/1: VM 2 e 4 do jogador 1 sim; VM 2 do jogador 2 (1 carta) e o seu (0 cartas) não');
+});
+
+caso('701.21', "lote 122 — Tragic Arrogance: para cada jogador, VOCÊ escolhe o que fica (um de cada tipo); o resto é sacrificado", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Sol Ring'], [1, 'Forest']], mao: [[0, 'Tragic Arrogance']] }); e.pend = [];
+  const C = M.carta('Tragic Arrogance'), ta = naMao(e, 0, 'Tragic Arrogance'), quem = new Set<number>();
+  ok(M.fxSuportado(C.fx), 'efeito aceito'); ok(!C.falta, 'sem falta');
+  // você deixa para cada um a criatura mais fraca (o urso)
+  M.executar(e, C.fx[0], ctxFonte(0, ta.id), comEtapa((j: number, t: string, ops: Opcao[]) => { quem.add(j); return ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears') || ops[0]; })); M.abe(e);
+  igual([[...quem], e.campo.map(id => e.objs[id].ctrl + ':' + e.objs[id].n).sort()], [[0], ['0:Grizzly Bears', '1:Forest', '1:Grizzly Bears', '1:Sol Ring']], 'só você foi perguntado; ficam os ursos, o artefato e o terreno');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
