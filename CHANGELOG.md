@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.305.0 — 14/12/2026 · Unluckiest completo, Sisay (Mox), Prowler e voltron de Equipamento
+- Análise: comandante que só fala de Equipamento volta a ser voltron (Cloud, Captain America; desde a v0.303 virava plano de artefatos e o gabarito caía para 65/74) → gabarito 67/76/78.
+- BONESINGER (T77–T78): Mox vale um terreno na conta da Sisay e lendária que ela busca é peça; carta que escolhe do cemitério de qualquer um é contra-cemitério, não remoção (Cemetery Prowler); regra de montagem do Unluckiest (Aura de qualquer cor).
+- WRAITHSEER: maldições do Unluckiest todas provadas (Curse of Echoes, Curse of Silence, Maddening Hex, Overwhelming Splendor), Colossal Grave-Reaver, White Lotus Hideout.
+- SPIRITSEER (lotes 116–120): Chef's Kiss, Rites of Flourishing, Óin the Brave, Ainok Strike Leader, Opal Palace.
+- EXARCH (T69 lotes 36–37): mais 48 cartas do banco de 30 viram prova.
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1368/4209.
+- Banco de 30 (run 49275908922 × v0.304): 29 comuns +0,19, total +2,19, pioram 0, erros 0; teto de 2048 fichas por efeito (a partida 113 da Anikthea não acabava com cópias de dobrador).
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3083 · lacunas 368.
+
 ## v0.304.0 — 11/12/2026 · Dwarven Scorcher, HULK SMASH, Display of Power e provas 34–35
 - SPIRITSEER (lotes 114–115): "a menos que pague dano" (Dwarven Scorcher), equipe/teamwork (HULK SMASH), mágica que não pode ser copiada (Display of Power), Vault 21: House Gambit III.
 - EXARCH (T69 lotes 34–35): 43 cartas do banco de 30 viram prova.
