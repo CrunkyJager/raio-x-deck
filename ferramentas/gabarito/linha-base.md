@@ -1,4 +1,4 @@
-# Linha de base do plano (T29, 2026-12-10)
+# Linha de base do plano (T29, 2026-12-14)
 
 Gabarito: `planos.json` (T05 23/11/2026 (21 duvidosos revisados pelo Felipe)), 109 comandantes.
 Sistema medido: o catálogo de planos (`src/analise/planos.ts`, `peloComandante` de cada plano, via `planoDe`), **só o comandante** (sem as 99, sem ideia escrita).
@@ -10,8 +10,8 @@ Rodar de novo: `node ferramentas/gabarito/mede.js`. O CI (`ferramentas/ci/verifi
 | Principal exato | **67/109 (61,5%)** |
 | Principal previsto está no gabarito (principal ou secundário) | 76/109 (69,7%) |
 | Principal do gabarito aparece entre os planos ligados | 78/109 (71,6%) |
-| Sem plano nenhum | 20/109 |
-| Planos ligados que não estão no gabarito (falsos, soma) | 34 |
+| Sem plano nenhum | 19/109 |
+| Planos ligados que não estão no gabarito (falsos, soma) | 37 |
 
 ## Como se lê
 Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome. O principal previsto é o primeiro plano ligado pela ordem do site (`compararPlanos`: peso na mistura; no empate, o plano que menos comandantes ligam, tabela de `ferramentas/planos-raridade.mjs`); a tribo não conta (não é plano do gabarito).
@@ -28,10 +28,10 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 13 Terrenos do cemitério (lands) | `terrcemit` | 4 | 3 | 3 | 1 |
 | 14 Blink / ETB | `blink` | 4 | 2 | 2 | 1 |
 | 28 Punir mão (wheel/descarte) | `mao` | 4 | 3 | 3 | 1 |
+| 31 Group hug | `hug` | 4 | 4 | 4 | 1 |
 | 9 Aristocratas | `aristo` | 4 | 3 | 4 | 0 |
 | 22 Mill (oponentes) | `mill` | 4 | 4 | 4 | 0 |
 | 29 Goad / política | `goad` | 4 | 1 | 2 | 0 |
-| 31 Group hug | `hug` | 4 | 4 | 4 | 0 |
 | 34 Combo infinito | `combo` | 4 | 1 | 1 | 0 |
 | 3 Aggro | `ataque` | 3 | 1 | 3 | 5 |
 | 16 Spellslinger | `spells` | 3 | 2 | 2 | 3 |
@@ -47,8 +47,8 @@ Cada número do gabarito (planos.md v3) vira o plano do catálogo de mesmo nome.
 | 20 Reanimador | `reanimar` | 3 | 1 | 2 | 0 |
 | 33 Superamigos (planeswalkers) | `pw` | 3 | 1 | 1 | 0 |
 | 35 Vitória alternativa | `altwin` | 3 | 2 | 2 | 0 |
-| 2 Ir largo (go-wide) | `largo` | 2 | 2 | 2 | 4 |
-| 27 Roubo (theft) | `roubo` | 2 | 1 | 1 | 2 |
+| 2 Ir largo (go-wide) | `largo` | 2 | 2 | 2 | 5 |
+| 27 Roubo (theft) | `roubo` | 2 | 1 | 1 | 3 |
 | 24 Limpa e reconstrói | `limpa` | 2 | 2 | 2 | 1 |
 | 30 Pillow fort | `fort` | 2 | 0 | 0 | 1 |
 | 11 Ganho de vida que vira dano | `vida` | 2 | 2 | 2 | 0 |

@@ -402,7 +402,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #15): comprar/gerar a cada encantamento ou artefato. Sinal: o comandante é motor por
     // tipo (Constellation, "Whenever you cast an enchantment/artifact spell"), ou >= 6 motores no deck.
     k: 'enchant', n: 'Enchantress / artefatos', sinonimos: ['enchantress', 'encantamentos', 'artefatos', 'encantamento', 'artefato'], edh: 'enchantress', tipo: 'plano',
-    peloBanco: b => temKw(b, 'afinidade', 'improvisar') || filtrosForaDoCemit(b).some(f => ehTipo(f, 'Artifact', 'Enchantment') && ehSeu(f)) || custoSacrifica(b).some(f => ehTipo(f, 'Artifact', 'Enchantment')) || efeitos(b).some(e => e.op === 'buscar' && ehTipo(e.f, 'Artifact', 'Enchantment')),
+    peloBanco: b => temKw(b, 'afinidade', 'improvisar') || filtrosForaDoCemit(b).some(f => ehTipo(f, 'Artifact', 'Enchantment') && ehSeu(f) && !soEquip(f)) || custoSacrifica(b).some(f => ehTipo(f, 'Artifact', 'Enchantment')) || efeitos(b).some(e => e.op === 'buscar' && ehTipo(e.f, 'Artifact', 'Enchantment')),
     peloComandante: ({ o }) => MOTOR_TIPO_RX.test(o),
     pelasCartas: ({ A, o }) => MOTOR_TIPO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && MOTOR_TIPO_RX.test(c.o || '')).length >= 6,
     quer: () => ['motores que compram ou geram a cada encantamento/artefato', 'encantamentos e artefatos baratos', 'proteção para o motor'],
@@ -820,6 +820,8 @@ const VIDA_FONTE_RX = /(Whenever|At the beginning)[^.]*you gain \d+ life|\bLifel
 const LANDFALL_RX = /\bLandfall\b|Whenever (a|one or more) lands? (you control )?enters?( the battlefield)? under your control|Whenever (a|one or more) lands? you control enters?/i;
 const TERRCEMIT_RX = /play lands from your graveyard|return (target|up to \w+ target|all) land cards? from your graveyard|put (target|a) land card from your graveyard onto the battlefield/i;
 const BLINK_RX = /exile (target|another target|up to \w+ (other )?target|it|each)[^.]*(, then return|\. Return (it|that card|those cards|them) to the battlefield)|entering the battlefield causes a triggered ability[^.]*to trigger an additional time/i;
+/** filtro que só fala de Equipamento, sem o tipo escrito: é voltron, não plano de artefatos (Cloud, Captain America) */
+const soEquip = (f: any) => !f.tipo && !f.tipoTodos && Array.isArray(f.sub) && f.sub.includes('Equipment');
 /** filtro só de artefato/encantamento (Tempered Steel: artefato-criatura; Sphere of Safety: encantamento), não 'permanente qualquer' */
 const soDoTipo = (f: any) => !!f && typeof f === 'object' && (((f.tipoTodos || []) as string[]).some(x => x === 'Artifact' || x === 'Enchantment')
   || (Array.isArray(f.tipo) && f.tipo.length > 0 && (f.tipo as string[]).every(x => x === 'Artifact' || x === 'Enchantment'))

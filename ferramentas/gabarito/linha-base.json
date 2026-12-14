@@ -1,13 +1,13 @@
 {
- "data": "2026-12-10",
+ "data": "2026-12-14",
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
  "exato": 67,
  "principal_no_gab": 76,
  "gab_nos_prev": 78,
- "sem_palpite": 20,
- "falsos": 34,
+ "sem_palpite": 19,
+ "falsos": 37,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -95,13 +95,13 @@
    "prev_principal": 30,
    "prev_todos": [
     30,
+    15,
     10,
-    1,
-    2
+    1
    ],
    "ativos": [
-    "largo",
     "dreno",
+    "enchant",
     "fort",
     "voltron"
    ],
@@ -110,8 +110,7 @@
    "gab_nos_prev": true,
    "falsos": [
     30,
-    10,
-    2
+    10
    ],
    "fracos": [],
    "fracos_certos": []
@@ -967,15 +966,19 @@
    ],
    "prev_principal": 14,
    "prev_todos": [
-    14
+    14,
+    27
    ],
    "ativos": [
-    "blink"
+    "blink",
+    "roubo"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    27
+   ],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1779,13 +1782,19 @@
    "gab_sec": [
     32
    ],
-   "prev_principal": null,
-   "prev_todos": [],
-   "ativos": [],
+   "prev_principal": 31,
+   "prev_todos": [
+    31
+   ],
+   "ativos": [
+    "hug"
+   ],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": [],
+   "falsos": [
+    31
+   ],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1798,15 +1807,19 @@
    ],
    "prev_principal": 27,
    "prev_todos": [
-    27
+    27,
+    2
    ],
    "ativos": [
+    "largo",
     "roubo"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    2
+   ],
    "fracos": [],
    "fracos_certos": []
   },
@@ -2293,15 +2306,19 @@
    ],
    "prev_principal": 35,
    "prev_todos": [
-    35
+    35,
+    2
    ],
    "ativos": [
+    "largo",
     "altwin"
    ],
    "exato": true,
    "principal_no_gab": true,
    "gab_nos_prev": true,
-   "falsos": [],
+   "falsos": [
+    2
+   ],
    "fracos": [],
    "fracos_certos": []
   },
