@@ -238,7 +238,7 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
     if (ids.length <= 1 || !askAtual) return ids.slice(0, 1).map(id => e.objs[id]);
     return [e.objs[askAtual(j, 'um', ids.map(id => ({ a: 'um', id })), { op: f.op }).id]];
   }
-  if (v === 'cadaAtual') { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts && o.zona === 'campo' ? [o] : []; }   // repetirCada de objetos
+  if (v === 'cadaAtual') { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts && o.zona === (c.zona || 'campo') ? [o] : []; }   // repetirCada de objetos
   if (v === 'este') {
     const o = e.objs[ctx.este];
     if (o && o.zona === 'pilha' && !o.hab && ctx.item === o.id && (f.op === 'exilar' || f.op === 'mover')) return [o];   // "Exile Mizzix's Mastery" / Teferi's Protection: a mágica que resolve (608.2n)

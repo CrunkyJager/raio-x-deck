@@ -12325,6 +12325,26 @@ caso('601.2b', "conserto 14/12: alvo que depende do {X} (Bronzebeak Foragers: o 
     const gigante = e.por(1, 'Hill Giant', { zona: 'exilio' }); (gigante as any).exPor = { id: ave.id, ts: ave.ts }; return M.podeAtivar(e, 0, ave, 0); };
   igual([monta(5), monta(4)], [true, false], 'VM 4: com cinco Planícies paga {4}{W}; com quatro não há X que sirva');
 });
+caso('500.7', "conserto 14/12: presente 'um turno extra' (Perch Protection) — o prometido joga o turno seguinte e depois a ordem segue de onde estava", () => {
+  const e = cena({ jogs: 3 }); M.darPresente(e, 2, M.carta('Perch Protection')); igual(e.turnosExtra, [2], 'o turno extra é de quem ganhou o presente');
+  const proximo = () => { const n = e.turno.n, virou = (x: Estado) => x.turno.n !== n;
+    for (let volta = 0; !virou(e) && volta < 400; volta++) { const p = e.perg; if (!p) M.avancar(e, virou); else M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: Opcao) => o.a === 'passar') : M.agenteBasico()(e, p), virou); }
+    return e.turno.ativo; };
+  igual([e.turno.ativo, proximo(), proximo(), proximo(), proximo()], [0, 2, 1, 2, 0], 'depois do turno extra do 2 vem o 1 (o seguinte de quem jogava), não o 0');
+});
+caso('702.96', "conserto 14/12: sobrecarga com alvo fora do campo (Mizzix's Mastery) — 'cada' vale para cada card do cemitério: exila, copia e conjura um por um", () => {
+  const e = cena({ campo: terras(8), mao: [[0, "Mizzix's Mastery"]] }); for (const n of ['Lightning Bolt', 'Divination', 'Grizzly Bears']) e.por(0, n, { zona: 'cemiterio' });
+  const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, "Mizzix's Mastery"); respE(e, o => o.v.sobrecarga);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: Opcao) => o.jog === 1) : p.tipo === 'talvez' ? 0 : -1);
+  const exilio = e.jogs[0].zonas.exilio.map(id => e.objs[id].n).sort(), cemiterio = e.jogs[0].zonas.cemiterio.map(id => e.objs[id].n);
+  igual([exilio, cemiterio], [['Divination', 'Lightning Bolt', "Mizzix's Mastery"], ['Grizzly Bears']], 'os dois cards de mágica e a Mastery exilados; a criatura fica');
+  igual([e.jogs[1].vida, e.jogs[0].zonas.mao.length - mao0], [37, 1], 'as duas cópias saíram: 3 de dano e duas cartas compradas (−1 da Mastery)');
+});
+caso('702.18a', "conserto 14/12: eminência com gatilho (Edgar Markov) dispara da zona de comando; gatilho comum de comandante (Talrand) só no campo", () => {
+  const dispara = (cmd: string, carta: string, quem: number) => { const e = cena({ cmd: [cmd] }); e.pend = []; const o = e.por(quem, carta, { zona: 'mao' }); M.evento(e, { ev: 'conjura', id: o.id, j: quem }); return e.pend.length; };
+  igual([dispara('Edgar Markov', 'Dusk Legion Sergeant', 0), dispara('Edgar Markov', 'Grizzly Bears', 0), dispara('Edgar Markov', 'Dusk Legion Sergeant', 1)], [1, 0, 0], 'só Vampiro seu');
+  igual(dispara('Talrand, Sky Summoner', 'Lightning Bolt', 0), 0, 'sem "zonaAtiva comando" o gatilho não vale fora do campo');
+});
 caso('603.7a', "lote 82: Great Train Heist — o Tesouro vem só do dano de combate no oponente mirado", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); e.pend = [];
   const f = M.carta('Great Train Heist').fx[0].modos[2][0];

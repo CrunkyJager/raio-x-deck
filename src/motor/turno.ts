@@ -186,10 +186,10 @@ function proximoPasso(e: Estado) {
   }
   // próximo turno: próximo jogador na ordem que ainda está no jogo (CR 800.4k)
   const n = e.jogs.length;
-  let p = T.ativo;
-  // turno extra (CR 500.7): o último criado vem primeiro; de quem saiu do jogo é pulado (800.4k)
+  let p = T.baseOrdem ?? T.ativo; T.baseOrdem = null;
+  // turno extra (CR 500.7): o último criado vem primeiro; de quem saiu do jogo é pulado (800.4k); depois dele a ordem segue de onde estava (T.baseOrdem)
   while (e.turnosExtra && e.turnosExtra.length && (j => e.jogs[j].saiu || M.pulaTurnoExtra(e, j))(e.turnosExtra[e.turnosExtra.length - 1])) e.turnosExtra.pop();
-  if (e.turnosExtra && e.turnosExtra.length) p = e.turnosExtra.pop();
+  if (e.turnosExtra && e.turnosExtra.length) { T.baseOrdem = p; p = e.turnosExtra.pop(); }
   else do p = (p + 1) % n; while (e.jogs[p].saiu);
   T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
