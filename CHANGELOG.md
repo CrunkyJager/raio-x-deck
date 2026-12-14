@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.308.0 — 14/12/2026 · Breya do banco de 30 (Urza e partida lenta), Steel Hellkite, lotes 127–129 e provas 51–54
+- Motor (Breya do banco de 30, que falhava há várias versões): artefato virado para improvisar ou convocar não paga também a mana do Urza, Lord High Artificer (dava "mana ilegal" e a partida caía); gatilho dado por filtro (Dionus: "Elfos seus têm…") só entra na varredura de evento do mesmo tipo (partida de 33 s → 12 s, com o registro idêntico).
+- Análise: carta que destrói só as permanentes de quem levou dano de combate dela (Steel Hellkite) é remoção, não limpa-mesa.
+- SPIRITSEER (lotes 127–129): Infantry Shield, Steel Hellkite, Resourceful Defense, Spikefield Hazard, Chandra, Awakened Inferno, Rocketeer Boostbuggy, Vorpal Sword, Hall of Echoes, Rammas Echor, Ancient Shield, Vivien, Monsters' Advocate.
+- WRAITHSEER (consertos das reprovadas): Body of Knowledge, Communal Brewing, Peerless Recycling, Anikthea.
+- EXARCH (T69 lotes 51–54): provas do banco de 30 (1448/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1896/4209 (banco de 30: 1448/1538).
+- Banco de 30 (run 49324038859): 30 decks pela primeira vez (a Breya roda: −1,5), média +1,68; decks em comum −0,24 contra a v0.307 (portão 0,25); Ms. Bumbleflower 0,0 → −5,0 (erro ±2,9; o corte de velocidade não muda as partidas dela, 40 de 40 idênticas: vem das cartas novas; acompanhar no próximo banco); os outros 28 mudam menos de 2.
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3661 · lacunas 336.
+
 ## v0.307.0 — 14/12/2026 · Bloqueio contra ameaça na Mesa, lotes 125–126 e provas 47–50
 - Mesa jogada (partida no celular): criatura com ameaça só pede bloqueio quando há 2 bloqueadores que cheguem nela (antes a pergunta voltava igual depois de confirmar; regra 702.110b).
 - Celular: a dica da caixa de escolha fala em toque, não em clique duplo e botão direito.
