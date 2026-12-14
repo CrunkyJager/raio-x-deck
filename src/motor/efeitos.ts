@@ -325,10 +325,10 @@ export const fonteDado = (e: Estado, ctx: Ctx) => {
 // fonte do dano que não é esta carta (CR 120.3, 609.7): {alvo:N} = o objeto alvo (Chandra's Ignition); 'doEvento' = o
 // objeto do evento do gatilho (a que entrou/atacou: Warstorm Surge, Ingris; no ev dano, a que recebeu). No campo, com
 // as camadas (palavra-chave dada vale); fora dele, a última informação (LKI do alvo, ou a carta). null = não há fonte.
-export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | { alvo: number }, ctx: Ctx) {
+export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | 'cadaAtual' | { alvo: number }, ctx: Ctx) {
   let o: any = null, l: any = null;
   if (fo === 'doEvento') { const ev = ctx.ev; o = ev ? e.objs[ev.ev === 'dano' ? (ev.o ?? ev.fonte) : ev.id] : null; }   // dano em jogador: a fonte (Kediss)
-  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; }   // "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
+  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; } else if (fo === 'cadaAtual') { const c = ctx.cadaObj, x = c && e.objs[c.id]; o = x && x.ts === c.ts ? x : null; }   // cadaAtual: o objeto da vez do repetirCada (Sarkhan the Masterless) · "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
   else {
     const a = (ctx.alvos[fo.alvo] || [])[0];
     if (!a || a.o === undefined || ctx.ilegal[fo.alvo + ':0']) return null;

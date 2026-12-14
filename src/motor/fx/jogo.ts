@@ -6,7 +6,7 @@ import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutr
 Object.assign(H, {
   dano: {
     campos: ['fonte', 'excedente'],
-    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
+    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || f.fonte === 'cadaAtual' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
     fx(e: Estado, f: Efeito, ctx: Ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que

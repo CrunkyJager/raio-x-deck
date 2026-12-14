@@ -13680,6 +13680,50 @@ caso('119.3', "lote 131 — Kaito, Bane of Nightmares 0: compra uma carta por op
   M.executar(e, { op: 'perderVida', quem: 'cadaOponente', qtd: 2 }, ctx(), null); M.executar(e, { op: 'perderVida', quem: 'voce', qtd: 2 }, ctx(), null);
   m0 = mao(); M.executar(e, A.fx[1], ctx(), null); igual(mao() - m0, 2, 'dois oponentes perderam vida: compra 2 (a sua perda não conta)');
 });
+caso('508.1', "lote 132 — Sarkhan the Masterless: criatura que ataca você ou um planeswalker seu leva 1 de dano de cada Dragão seu", () => {
+  const C = M.carta('Sarkhan the Masterless'); ok(!C.falta, 'sem falta'); ok(M.gatOk(C.gat[0]), 'gatilho aceito'); ok(M.fxSuportado(C.gat[0].fx), 'efeito aceito');
+  const e = cena({ jogs: 3, campo: [[0, 'Sarkhan the Masterless'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] }); e.pend = [];
+  const sk = objN(e, 0, 'Sarkhan the Masterless'), hg = objN(e, 1, 'Hill Giant'), gb = objN(e, 1, 'Grizzly Bears');
+  const cx = (): any => ({ voce: 0, este: sk.id, alvos: [], ilegal: {}, lki: { alvos: [] } });
+  M.executar(e, C.atv[1].fx[0], cx(), null); M.executar(e, C.atv[1].fx[0], cx(), null);
+  igual(e.campo.filter(id => e.objs[id].ctrl === 0 && (M.dadoDe(e, e.objs[id]).sub || []).includes('Dragon')).length, 2, 'dois Dragões 4/4');
+  M.evento(e, { ev: 'ataca', id: gb.id, def: 2, j: 1 }); igual(e.pend.length, 0, 'atacando outro jogador: não dispara');
+  M.evento(e, { ev: 'ataca', id: hg.id, def: 0, j: 1 }); igual(e.pend.length, 1, 'atacando você: dispara');
+  M.avancar(e); resolveCom(e);
+  igual([hg.dano, gb.dano || 0], [2, 0], 'cada um dos dois Dragões causa 1 de dano ao atacante');
+});
+caso('606.4', "lote 132 — Sorin, Vengeful Bloodlord: +2 mira jogador ou planeswalker; −X devolve criatura de VM X do cemitério, que vira Vampiro", () => {
+  const C = M.carta('Sorin, Vengeful Bloodlord'); ok(!C.falta, 'sem falta'); for (const a of C.atv) ok(M.fxSuportado(a.fx), 'efeito aceito');
+  const e = cena({ campo: [[0, 'Sorin, Vengeful Bloodlord'], [1, 'Sarkhan the Masterless']], mao: [[0, 'Forest']] });
+  const so = objN(e, 0, 'Sorin, Vengeful Bloodlord'), sk = objN(e, 1, 'Sarkhan the Masterless');
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Hill Giant', { zona: 'cemiterio' });
+  M.executar(e, C.atv[0].fx[0], { voce: 0, este: so.id, alvos: [[{ o: sk.id, ts: sk.ts }]], ilegal: {}, lki: { alvos: [] } } as any, null);
+  igual(sk.marc.loyalty, 4, '+2 no planeswalker: 1 de dano tira 1 de lealdade');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && o.k === 1);
+  igual(e.perg.ops.map((o: any) => o.v), [4, 2], 'só os X com criatura daquele valor de mana no cemitério (Urso 2, Gigante 4)');
+  respE(e, o => o.v === 2);
+  if (e.perg && e.perg.tipo !== 'acao') respE(e, (o: any) => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears' || o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears');
+  resolveCom(e); const gb = objN(e, 0, 'Grizzly Bears');
+  ok(!!gb, 'o Urso voltou ao campo'); igual(M.dadoDe(e, gb).sub.slice().sort(), ['Bear', 'Vampire'], 'é Vampiro além de Urso');
+  igual([so.marc.loyalty, e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id].n)], [2, ['Hill Giant']], 'X=2 tirou 2 de lealdade; o Gigante ficou no cemitério');
+});
+caso('603.2c', "lote 132 — Cryptcaller Chariot: descartar uma ou mais cartas dispara uma vez e cria essa quantidade de Zumbis virados", () => {
+  const C = M.carta('Cryptcaller Chariot'); ok(!C.falta, 'sem falta'); ok(M.gatOk(C.gat[0]), 'gatilho aceito');
+  const e = cena({ campo: [[0, 'Cryptcaller Chariot']], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const cc = objN(e, 0, 'Cryptcaller Chariot');
+  M.executar(e, { op: 'descartar', quem: 'voce', qtd: 'maoInteira' }, { voce: 0, este: cc.id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null);
+  igual(e.pend.length, 1, 'três cartas descartadas juntas: um disparo só'); M.avancar(e); resolveCom(e);
+  const zs = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === 0 && (M.dadoDe(e, o).sub || []).includes('Zombie'));
+  igual([zs.length, zs.every(o => o.virada)], [3, true], 'três Zumbis 2/2 virados');
+});
+caso('606.4', "lote 132 — Jace, the Perfected Mind −X: o jogador alvo moe três vezes X", () => {
+  const C = M.carta('Jace, the Perfected Mind'); const A = C.atv[2]; igual(A.lealdade, '-X', '−X'); ok(M.fxSuportado(A.fx), 'efeito aceito');
+  igual((C.falta || []).length, 1, 'sobra só o Compleated');
+  const e = cena({ campo: [[0, 'Jace, the Perfected Mind']] }); const jc = objN(e, 0, 'Jace, the Perfected Mind');
+  const g0 = e.jogs[1].zonas.grimorio.length, c0 = e.jogs[1].zonas.cemiterio.length;
+  M.executar(e, A.fx[0], { voce: 0, este: jc.id, x: 2, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } } as any, null);
+  igual([g0 - e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.cemiterio.length - c0], [6, 6], 'X=2: moeu 6');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
