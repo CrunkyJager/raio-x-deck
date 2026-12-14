@@ -6318,17 +6318,18 @@ caso('118.9', "Baleful Mastery: pagou o custo alternativo {1}{B} → um oponente
   igual(f.jogs[1].zonas.mao.length, n1, 'sem o alternativo: ninguém compra');
 });
 
-caso('101.4', "Gluntch: no seu fim de turno escolhe um jogador para cada parte (2 marcadores numa criatura dele, compra 1, 2 Tesouros)", () => {
+caso('101.4', "Gluntch: no seu fim de turno escolhe três jogadores DIFERENTES (2 marcadores numa criatura dele; o segundo compra; o terceiro cria 2 Tesouros); com dois jogadores não há terceiro", () => {
   ok(M.carta('Gluntch, the Bestower').gat.every((g: Gatilho) => M.gatOk(g)), 'aceito');
-  const e = cena({ campo: [[0, 'Gluntch, the Bestower'], [1, 'Grizzly Bears'], [1, 'Hill Giant']], passo: 'principal2' }); e.pend = [];
-  const m1 = e.jogs[1].zonas.mao.length;
-  passarAte(e, 'final'); M.avancar(e);
-  let k = 0;
-  resolveCom(e, p => p.tipo === 'jogador' ? (k++ < 2 ? p.ops.findIndex(o => o.jog === 1) : p.ops.findIndex(o => o.jog === 0)) : p.tipo === 'um' ? p.ops.findIndex(o => e.objs[o.id].n === 'Grizzly Bears') : -1);
-  const ursos = e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears');
-  igual(ursos!.marc['+1/+1'], 2, 'o jogador 1 escolheu os Ursos');
-  igual(e.jogs[1].zonas.mao.length - m1, 1, 'o jogador 1 compra');
-  igual(e.campo.filter(id => e.objs[id].n === 'Treasure' && e.objs[id].ctrl === 0).length, 2, 'eu crio 2 Tesouros');
+  const tesouros = (e: EstadoTeste, j: number) => e.campo.filter(id => e.objs[id].n === 'Treasure' && e.objs[id].ctrl === j).length, mao = (e: EstadoTeste, j: number) => e.jogs[j].zonas.mao.length;
+  const roda = (e: EstadoTeste, ordem: number[]) => { const vistos: number[][] = []; e.pend = []; passarAte(e, 'final'); M.avancar(e);
+    resolveCom(e, p => p.tipo === 'jogador' ? (vistos.push(p.ops.map(o => o.jog)), p.ops.findIndex(o => o.jog === ordem[vistos.length - 1])) : p.tipo === 'um' ? p.ops.findIndex(o => e.objs[o.id].n === 'Grizzly Bears') : -1); return vistos; };
+  const e = cena({ campo: [[0, 'Gluntch, the Bestower'], [1, 'Grizzly Bears'], [1, 'Hill Giant']], passo: 'principal2' }); const m0 = mao(e, 0), m1 = mao(e, 1);
+  igual(roda(e, [1]), [[0, 1]], 'dois jogadores: só a 1ª escolha é pergunta');
+  igual(e.campo.map(id => e.objs[id]).find(o => o.n === 'Grizzly Bears')!.marc['+1/+1'], 2, 'o jogador 1 escolheu os Ursos');
+  igual([mao(e, 0) - m0, mao(e, 1) - m1], [1, 0], 'o segundo jogador (eu) compra'); igual(tesouros(e, 0) + tesouros(e, 1), 0, 'sem terceiro jogador: ninguém cria Tesouro');
+  const t = cena({ jogs: 3, campo: [[0, 'Gluntch, the Bestower'], [1, 'Grizzly Bears']], passo: 'principal2' }); const n = [0, 1, 2].map(j => mao(t, j));
+  igual(roda(t, [1, 2]), [[0, 1, 2], [0, 2]], 'a 2ª pergunta tira o 1º escolhido; o 3º é quem sobrou');
+  igual([0, 1, 2].map(j => mao(t, j) - n[j]), [0, 0, 1], 'o segundo escolhido compra'); igual([0, 1, 2].map(j => tesouros(t, j)), [2, 0, 0], 'o que sobrou (eu) cria 2 Tesouros');
 });
 
 caso('205.4', "Cacophony Unleashed: vira criatura LENDÁRIA 6/6 até o fim do turno (animar super); Captivating Vampire: a roubada vira Vampire além dos outros tipos", () => {
