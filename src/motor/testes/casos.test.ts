@@ -13359,6 +13359,40 @@ caso('701.21', "lote 122 — Tragic Arrogance: para cada jogador, VOCÊ escolhe 
   igual([[...quem], e.campo.map(id => e.objs[id].ctrl + ':' + e.objs[id].n).sort()], [[0], ['0:Grizzly Bears', '1:Forest', '1:Grizzly Bears', '1:Sol Ring']], 'só você foi perguntado; ficam os ursos, o artefato e o terreno');
 });
 
+caso('702.126', "lote 123 — Archway of Innovation: {U}, {T}: a PRÓXIMA mágica do turno tem improvisar (vale já ao pagar); a seguinte não", () => {
+  const e = cena({ campo: [[0, 'Archway of Innovation'], [0, 'Island'], [0, 'Ornithopter'], [0, 'Ornithopter']], mao: [[0, 'Mind Stone'], [0, 'Mind Stone']] });
+  const C = M.carta('Archway of Innovation'), pedra = () => naMao(e, 0, 'Mind Stone');
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[1].fx), 'efeito aceito');
+  M.avancar(e); ok(!M.improvisa(e, 0, pedra()), 'antes de ativar: sem improvisar');
+  ativa(e, 'Archway of Innovation'); resolvePilha(e);
+  igual([objN(e, 0, 'Island').virada, objN(e, 0, 'Archway of Innovation').virada, M.improvisa(e, 0, pedra()), M.podeConjurar(e, 0, pedra())], [true, true, true, true], 'terrenos virados; a Mind Stone ({2}) sai virando os 2 Ornithopters');
+  conj(e, 'Mind Stone'); resolvePilha(e);
+  igual([e.campo.filter((id: number) => e.objs[id].n === 'Ornithopter' && e.objs[id].virada).length, !!objN(e, 0, 'Mind Stone')], [2, true], 'virou os 2 artefatos e a pedra entrou');
+  igual([M.improvisa(e, 0, pedra()), M.podeConjurar(e, 0, pedra())], [false, false], 'a 2ª mágica do turno não tem improvisar');
+});
+
+caso('611.2', "lote 123 — Unstable Amulet: a carta exilada pode ser jogada só até o amuleto exilar outra", () => {
+  const e = cena({ campo: [[0, 'Unstable Amulet']] }); e.jogs[0].marc = { ...(e.jogs[0].marc || {}), energy: 4 };
+  const C = M.carta('Unstable Amulet'), g = e.jogs[0].zonas.grimorio, am = objN(e, 0, 'Unstable Amulet');
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  const usa = () => { const topo = e.objs[g[g.length - 1]]; am.virada = false; (e as any).perg = null; M.avancar(e); ok(e.perg.ops.some(o => o.a === 'ativar'), 'ativar não oferecido: energia ' + JSON.stringify(e.jogs[0].marc) + ' ' + JSON.stringify(e.perg.ops)); ativa(e, 'Unstable Amulet');
+    for (let n = 0; n < 10 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); n++) { am.virada = false; respE(e, o => e.perg.tipo === 'acao' ? o.a === 'passar' : true); } return topo; };
+  const c1 = usa(); igual([c1.zona, !!M.permJogar(e, 0, c1)], ['exilio', true], '1ª exilada: pode jogar');
+  const c2 = usa(); igual([c2.zona, !!M.permJogar(e, 0, c2), c1.zona, !!M.permJogar(e, 0, c1)], ['exilio', true, 'exilio', false], '2ª exilada pode; a 1ª não pode mais');
+});
+
+caso('701.16', "lote 123 — Genesis Ultimatum: 'any number' — você escolhe quais permanentes vão ao campo; o resto vai para a mão", () => {
+  const e = cena({ mao: [[0, 'Genesis Ultimatum'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Sol Ring'], [0, 'Shock'], [0, 'Forest']] }); e.pend = [];
+  const C = M.carta('Genesis Ultimatum'), gu = naMao(e, 0, 'Genesis Ultimatum'), g = e.jogs[0].zonas.grimorio;
+  ok(!C.falta, 'sem falta'); ok(M.fxSuportado(C.fx), 'efeito aceito');
+  for (const n of ['Grizzly Bears', 'Hill Giant', 'Sol Ring', 'Shock', 'Forest']) M.mover(e, naMao(e, 0, n).id, 'grimorio');
+  igual(g.slice(-5).map((id: number) => e.objs[id].n).sort(), ['Forest', 'Grizzly Bears', 'Hill Giant', 'Shock', 'Sol Ring'], 'as 5 do topo');
+  // escolhe só o urso; depois encerra
+  let pegou = false;
+  M.executar(e, C.fx[0], ctxFonte(0, gu.id), comEtapa((_j: number, _t: string, ops: Opcao[]) => { const u = !pegou && ops.find(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears'); if (u) { pegou = true; return u; } return ops.find(o => o.id === undefined) || ops[0]; }));
+  igual([e.campo.map((id: number) => e.objs[id].n), e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n).filter((n: string) => n !== 'Genesis Ultimatum').sort()], [['Grizzly Bears'], ['Forest', 'Hill Giant', 'Shock', 'Sol Ring']], 'só o urso no campo; as outras 4 na mão');
+});
+
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

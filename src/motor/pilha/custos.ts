@@ -81,7 +81,7 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
   let t = M.somaMana(e.jogs[j].reserva);
   const fs = M.fontesDeMana(e, j, { soVirar: true, para }); t += M.liqFiltros(e, j, para, excluir, fs);   // filtros (Signet): mana-plano.ts
   for (const f of fs) if (!excluir || !excluir.includes(f.id)) t += Math.max(...f.pacotes.map(M.somaMana));
-  if (para && M.temKw(e, para, 'improvisar')) {                     // os artefatos que não dão mana pagam {1} cada (702.126)
+  if (para && M.improvisa(e, j, para)) {                     // os artefatos que não dão mana pagam {1} cada (702.126)
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Artifact'); }).length;
   }
@@ -138,7 +138,7 @@ export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Id
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
-  if (!para || para.hab || !G || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
+  if (!para || para.hab || !G || !M.improvisa(e, j, para)) return plano0(e, j, custo, x, excluir, para);
   const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
