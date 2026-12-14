@@ -17,11 +17,22 @@ function redirecionar(e: Estado, q: number, fonte: Obj | undefined, combate: boo
   if (fonte && M.temKw(e, fonte, 'vinculoVida')) M.ganharVida(e, fonte.ctrl, v);   // 702.15b
   return 0;
 }
+// marcador de escudo (CR 122.1c): "se seria destruída por um efeito, ou levaria dano, em vez disso tire um marcador de
+// escudo dela" (o dano é prevenido). Dano de combate de várias fontes na mesma etapa: tudo prevenido, sai um escudo só.
+M.escudo = (e: Estado, o: Obj, combate = false) => {
+  const C: any = combate && e.turno.combate, ch = o.id + ':' + o.ts + ':' + (C ? C.etapa : '');
+  if (C && C.escudos && C.escudos[ch]) return true;
+  if (!o.marc || !(o.marc.shield > 0)) return false;
+  o.marc.shield--; if (C) (C.escudos || (C.escudos = {}))[ch] = true;   // porta-ok: 122.1c tira o marcador no lugar do evento
+  M.log(e, o.n, 'perde um marcador de escudo');
+  return true;
+};
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
   const SR = combate && o && e.turno.combate && e.turno.combate.semDanoRec;
   if (SR && SR[o.id] === o.ts && !M.danoNaoPrevenivel(e)) return 0;
+  if (o && !M.danoNaoPrevenivel(e) && M.escudo(e, o, combate)) return 0;
   const lista = substsDe(e, 'dano').filter(({ F, s }) => {
     if (s.combate !== undefined && !!s.combate !== !!combate) return false;
     if (s._j !== undefined) {                                          // "esse jogador ou permanente que ele controla" (Lightning, Army of One)

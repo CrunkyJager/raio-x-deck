@@ -118,13 +118,13 @@ M.anexadoA = (e: Estado, o: Obj) => {
 };
 M.anexosDe = (e: Estado, o: Obj) => e.campo.map(id => e.objs[id]).filter(x => presoA(e, x, o));
 // estáticas de regra de quem está preso a o ("equipped creature can't be blocked", Brotherhood Regalia; "enchanted
-// creature can't block"): [fonte, est] com afeta 'equipada' e o modo pedido. Pelo índice das estáticas (I.est), não
-// pelo campo inteiro: o combate pergunta isto por par bloqueador × atacante.
+// creature can't block"): [fonte, est] com afeta 'equipada' e o modo pedido (naoPodeSerBloqueada: também afeta com
+// filtro que bate em o). Pelo índice das estáticas (I.est): o combate pergunta isto por par bloqueador × atacante.
 M.estDaEquipada = (e: Estado, o: Obj, modo: string) => {
-  const r: [any, any][] = [];
-  for (const id of indice(e).est) {
-    const F = e.objs[id]; if (!F || !F.anexo || !presoA(e, F, o)) continue;
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === modo && s.afeta === 'equipada') r.push([F, s]);
+  const r: [any, any][] = []; for (const id of indice(e).est) {
+    const F = e.objs[id]; if (!F) continue; const presa = !!F.anexo && presoA(e, F, o), c = { voce: F.ctrl, este: F.id };
+    const filtro = (s: any) => modo === 'naoPodeSerBloqueada' && typeof s.afeta === 'object' && M.filtroOk(s.afeta) && M.bate(e, o, s.afeta, c);   // Herald
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === modo && (s.afeta === 'equipada' ? presa : filtro(s))) r.push([F, s]);
   }
   return r;
 };
