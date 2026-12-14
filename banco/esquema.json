@@ -519,8 +519,10 @@
       "alvo",
       "cadaAtual",
       "doEvento",
-      "atacado"
-     ]
+      "atacado",
+      "doCandidato"
+     ],
+     "description": "doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando (\"in its controller's graveyard\", Drown in the Loch)"
     },
     "cor": {
      "anyOf": [
