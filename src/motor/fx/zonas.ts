@@ -67,7 +67,7 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'porJogador'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
@@ -76,8 +76,8 @@ Object.assign(H, {
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
       // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
       else if (f.de && f.em && typeof f.em === 'object' && Number.isInteger(f.em.alvo)) { const v = objsDe(e, f, ctx).map(o => o.id); ids = [...v, ...((ctx.alvos || [])[f.em.alvo] || []).map((a: AlvoEscolhido) => a.o).filter((id: number) => { const o = e.objs[id]; return o && !v.includes(id) && o.zona === f.de && (ctx.movidos || []).some((m: Ref) => m.id === id && m.ts === o.ts); })]; }
-      else if (f.em !== undefined) ids = objsDe(e, f, ctx).map(o => o.id);
-      else {                                                        // "ponha N cartas da sua mão…" (Brainstorm)
+      else if (f.em !== undefined) ids = objsDe(e, f, ctx).map(o => o.id);   // porJogador: fx/porjogador.ts
+      else if (f.porJogador) ids = M.escolherPorJogador(e, ask, f, ctx); else {       // "ponha N cartas da sua mão…" (Brainstorm)
         const j = jogsDe(e, f, ctx)[0]; if (j === undefined) return;
         const z = f.de || f.f.zona || 'mao';
         const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);

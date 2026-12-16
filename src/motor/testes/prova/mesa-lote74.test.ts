@@ -189,8 +189,10 @@ const brecha = () => { const e = cena({ campo: Array(7).fill([0, SW]), mao: [[0,
 prova('Breach the Multiverse', 'cada jogador moe dez', () => {
   const e = brecha(); const g = grim(e), g1 = grim(e, 1); joga(e, BM); igual(grim(e), g - 10); igual(grim(e, 1), g1 - 10);
 });
-reprovada('Breach the Multiverse', 'para cada jogador, uma criatura ou planeswalker do cemitério dele entra sob meu controle; minhas criaturas viram Phyrexianas', 'só moe; nada volta do cemitério (banco anota em falta)', () => {
+prova('Breach the Multiverse', 'para cada jogador, uma criatura ou planeswalker do cemitério dele entra sob meu controle; minhas criaturas viram Phyrexianas', () => {
   const e = brecha(); joga(e, BM, escolhe(e, GB, HG)); ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes(HG), 'as duas sob meu controle'); ok(M.dadoDe(e, objN(e, 0, GB)).sub.includes('Phyrexian'));
+  const t = cena({ campo: [...Array(7).fill([0, SW]), [0, LE], [1, HG]], mao: [[0, BM], A] }); noCemit(t, SR); noCemit(t, GB); joga(t, BM, escolhe(t, GB)); ok(noCampo(t, 0).includes(GB) && !noCampo(t, 0).includes(SR), 'artefato não volta');
+  ok(M.dadoDe(t, objN(t, 0, LE)).sub.includes('Phyrexian'), 'a que já estava também'); ok(M.dadoDe(t, objN(t, 0, LE)).sub.includes('Elf'), 'sem perder os tipos'); ok(!M.dadoDe(t, objN(t, 1, HG)).sub.includes('Phyrexian'), 'do oponente não');
 });
 
 const RR = 'Rite of Replication';

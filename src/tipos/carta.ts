@@ -1294,6 +1294,10 @@ export interface RxFx {
     f?: RxFiltro;
   };
   /**
+   * mover com f: qtd cartas escolhidas na zona de CADA jogador, por quem resolve, e movidas juntas (Breach the Multiverse)
+   */
+  porJogador?: boolean;
+  /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
