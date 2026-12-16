@@ -22,7 +22,7 @@ const topo = (e: any, j = 0) => { const g = e.jogs[j].zonas.grimorio; return e.o
 const escolhe = (e: any, ...ns: string[]) => (p: any) => { if (['acao', 'alvo', 'talvez', 'modo', 'bloquear', 'atacar'].includes(p.tipo)) return -1; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && ns.includes(e.objs[i]?.n))); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); };
 const listaAlvos = (e: any, guarda: string[], f: (p: any) => number) => (p: any) => { if (p.tipo === 'alvo' && !guarda.length) guarda.push(...p.ops.map((q: any) => q.o !== undefined ? e.objs[q.o].n : 'j' + q.jog)); return f(p); };
 const kw = (e: any, o: any, k: string) => M.temKw(e, o, k);
-const pacotes = (e: any, o: any) => M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
+const pacotes = (e: any, o: any, para: any = null) => M.fontesDeMana(e, 0, { para }).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
 const manaDe = (e: any, n: string, j = 0) => pacotes(e, objN(e, j, n));
 const cores = (ps: any[]) => 'WUBRG'.split('').filter(c => ps.some((p: any) => p[c] >= 1)).join('');
 const podeAtivar = (e: any, n: string) => { e.perg = null!; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === n); };
@@ -143,7 +143,7 @@ const pacto = () => { const e = cena({ campo: [[0, SW], [0, SW]], mao: [[0, TP],
 prova('Tainted Pact', 'exila o topo; posso pô-lo na mão', () => {
   const e = pacto(); noGrim(e, HG); noGrim(e, GB); const g = grim(e); joga(e, TP, ou(sim(true), escolhe(e, GB))); ok(naMaoTem(e, GB)); igual(grim(e), g - 1); ok(!exil(e).includes(GB));
 });
-reprovada('Tainted Pact', 'recusando, repete até pegar uma ou repetir um nome', 'não oferece recusar: pega o topo direto (banco anota em falta)', () => {
+prova('Tainted Pact', 'recusando, repete até pegar uma ou repetir um nome', () => {
   const e = pacto(); noGrim(e, HG); noGrim(e, GB); joga(e, TP, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1); ok(!naMaoTem(e, GB) && exil(e).includes(GB), 'recusei a primeira');
   const d = pacto(); const g = grim(d); joga(d, TP, sim(false)); igual(exil(d).filter((n: string) => n === W).length, 2, 'dois Wastes: para'); igual(grim(d), g - 2);
 });
@@ -172,16 +172,16 @@ prova('Bristly Bill, Spine Sower', '2/2; terreno meu entra: marcador +1/+1 na cr
   const e = cena({ campo: [[0, BB], [1, HG]], mao: [[0, FO], A] }); igual(pt(e, objN(e, 0, BB)), [2, 2]); terreno(e, FO, alvoN(e, HG)); igual(marc(objN(e, 1, HG)), 1, 'qualquer criatura');
   entra(e, IS, 0, alvoN(e, BB)); igual(marc(objN(e, 0, BB)), 1, 'sem ser jogado também'); entra(e, IS, 1); igual(marc(objN(e, 0, BB)) + marc(objN(e, 1, HG)), 2, 'terreno do oponente não');
 });
-reprovada('Bristly Bill, Spine Sower', '{3}{G}{G}: dobra os marcadores +1/+1 de cada criatura minha', 'a habilidade não é oferecida (banco anota em falta)', () => {
+prova('Bristly Bill, Spine Sower', '{3}{G}{G}: dobra os marcadores +1/+1 de cada criatura minha', () => {
   const e = cena({ campo: [[0, BB], [0, GB], ...Array(5).fill([0, FO])], mao: [A] }); objN(e, 0, GB).marc = { '+1/+1': 2 } as any; limpa(e); meu(e, BB); igual(marc(objN(e, 0, GB)), 4);
 });
 
 const TE = 'Throne of Eldraine';
 const trono = () => { const e = cena({ campo: Array(5).fill([0, W]), mao: [[0, TE], A] }); joga(e, TE, (p: any) => p.tipo !== 'acao' ? p.ops.findIndex((o: any) => o.cor === 'G' || o.c === 'G' || o.v === 'G') : -1); e.turno.feito = false; for (const i of e.campo) e.objs[i].virada = false; limpa(e); return e; };
 prova('Throne of Eldraine', 'escolhe cor; {T}: quatro manas da cor', () => {
-  const e = trono(); igual(cores(manaDe(e, TE)), 'G'); igual(total(manaDe(e, TE), 'G'), 4);
+  const e = trono(); e.por(0, GB, { zona: 'mao' }); const ps = pacotes(e, objN(e, 0, TE), e.objs[e.jogs[0].zonas.mao.at(-1)!]); igual(cores(ps), 'G'); igual(total(ps, 'G'), 4);   // restrita: só aparece para a mágica que a gasta
 });
-reprovada('Throne of Eldraine', 'a mana só vale para mágicas monocoloridas da cor; {3},{T}: compre duas só com mana da cor', 'sem restrição: a mana paga mágica incolor, e a compra aceita mana de qualquer tipo (banco anota em falta)', () => {
+prova('Throne of Eldraine', 'a mana só vale para mágicas monocoloridas da cor; {3},{T}: compre duas só com mana da cor', () => {
   const e = trono(); e.por(0, 'Mind Stone', { zona: 'mao' }); for (const i of e.campo) if (e.objs[i].n === W) e.objs[i].virada = true; limpa(e); ok(!podeConjurar(e, 'Mind Stone'), 'incolor não');
   const c = trono(); ok(!oferece(c, TE), 'só com Wastes não dá para ativar a compra');
 });
