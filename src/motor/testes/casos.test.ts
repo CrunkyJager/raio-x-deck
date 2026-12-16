@@ -13065,7 +13065,7 @@ caso('701.20', 'lote 106: Dihada −3 — a lenda vai para a mão, o resto ao ce
   for (const n of ['Forest', 'Arwen, Weaver of Hope', 'Forest', 'Forest']) { const o = e.por(0, n, { zona: 'mao' }); J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; }
   const dh = objN(e, 0, 'Dihada, Binder of Wills'), m0 = J.zonas.mao.length;
   const cx: any = { voce: 0, este: dh.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);   // "any number": pega a lenda
   igual([J.zonas.mao.length - m0, naZona(e, 0, 'cemiterio').length, e.campo.filter(id => e.objs[id].n === 'Treasure').length], [1, 3, 3]);
 });
 caso('509.1b', "lote 107: Skrelv — a criatura alvo não pode ser bloqueada por criaturas da cor escolhida neste turno (as outras bloqueiam)", () => {
@@ -13578,6 +13578,18 @@ caso('702.16a', 'proteção contra incolor (105.2c): escolher cor com incolor of
   const b = objN(e, 0, 'Grizzly Bears'), orn = objN(e, 1, 'Ornithopter'), gob = objN(e, 1, 'Goblin Guide');
   ok(M.protegeDe(e, b, M.dadoDe(e, orn)), 'contra o Ornithopter (incolor)'); ok(!M.protegeDe(e, b, M.dadoDe(e, gob)), 'o Goblin (vermelho) não');
   ok(!M.protKwBate('C', { cores: 'R' } as any) && M.protKwBate('C', { cores: '' } as any), 'C só bate em sem cor');
+});
+caso('608.2d', '"put any number of … from among them" (cavar pega {ate:qualquer}): escolho uma a uma, posso recusar as que batem (Ajani, Outland Chaperone −8)', () => {
+  const e = cena({ campo: [[0, 'Ajani, Outland Chaperone', { obj: { marc: { loyalty: 8 } } }]] });
+  for (const n of ['Forest', 'Hill Giant', 'Grizzly Bears', 'Sol Ring']) e.por(0, n, { zona: 'grimorio' });   // o último fica no topo
+  const g0 = e.jogs[0].zonas.grimorio.length, vistas: string[][] = [];
+  M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Ajani, Outland Chaperone' && o.k === 2);
+  resolveCom(e, p => { if (p.tipo !== 'cavar') return -1; vistas.push(p.ops.map(o => o.a === 'nenhum' ? '-' : e.objs[o.id!].n));
+    const k = p.ops.findIndex(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears'); return k >= 0 ? k : p.ops.findIndex(o => o.a === 'nenhum'); });
+  igual(vistas[0], ['-', 'Sol Ring', 'Grizzly Bears'], 'só permanente não terreno de VM ≤ 3, com a opção de parar');
+  igual(vistas.length, 2, 'pergunta de novo depois de cada uma');
+  const campo = e.campo.map(id => e.objs[id].n); ok(campo.includes('Grizzly Bears'), 'a escolhida entra'); ok(!campo.includes('Sol Ring'), 'a recusada não');
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto volta ao grimório (e embaralha)');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

@@ -365,10 +365,9 @@ prova('Genesis Wave', 'terreno (valor 0) e artefato também são permanentes; X=
   const e = cena({ campo: terr(7, FO), mao: [[0, GW], A] }); noGrim(e, HG); noGrim(e, MV); noGrim(e, SOL); noGrim(e, LB);
   joga(e, GW, xis(4)); ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes(MV) && noCampo(e, 0).includes(SOL), 'os três: ' + noCampo(e, 0)); ok(cemit(e).includes(LB), 'Bolt (instantânea) ao cemitério');
 });
-reprovada('Genesis Wave', '"you may put any number": posso deixar uma permanente elegível (Sol Ring) ir ao cemitério',
-  'nenhuma pergunta de escolha: com X=3 e Sol Ring, Urso e Gigante no topo, o Sol Ring e o Urso vão ao campo sem eu poder recusar (só a pergunta do X aparece)', () => {
+prova('Genesis Wave', '"you may put any number": posso deixar uma permanente elegível (Sol Ring) ir ao cemitério', () => {
   const e = cena({ campo: terr(6, FO), mao: [[0, GW], A] }); noGrim(e, HG); noGrim(e, GB); noGrim(e, SOL); let perguntou = false;
-  joga(e, GW, ou(xis(3), (p: any) => { if (p.tipo === 'x') return -1; perguntou = true; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === GB)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }));
+  joga(e, GW, ou(xis(3), (p: any) => { if (p.tipo === 'x') return -1; perguntou = true; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === GB)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); }));
   ok(perguntou, 'perguntou quais pôr'); ok(noCampo(e, 0).includes(GB), 'Urso escolhido'); ok(cemit(e).includes(SOL) && !noCampo(e, 0).includes(SOL), 'Sol Ring recusado foi ao cemitério');
 });
 
