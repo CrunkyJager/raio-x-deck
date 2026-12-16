@@ -29,15 +29,21 @@ export function cifrar(e: Estado, o: Obj, C: Obj) {
 // de novo). novoAlvo: "you may choose new targets for the copy" — mesmo número de alvos (707.10c). Fora da pilha a
 // cópia deixa de existir (704.5e, no M.mover); cópia de mágica de permanente vira ficha ao resolver (608.3f).
 // Duas partes por causa do processo com perguntas: M.alvosDaCopia pergunta (antes de mexer), M.criarCopia mexe.
-M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responder) => {
+M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responder, obrigatorio = false) => {
   const alvos: Esc[][] = (o.pil.alvos || []).map((l: Esc[]) => (l || []).map((a: Esc) => ({ ...a })));
   if (!novoAlvo || !alvos.some(l => l.length)) return { alvos, novos: false };
-  if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
+  if (!obrigatorio && ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
   const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc);
   const fx = M.unirFx(fxEfetivo(d, d.fx || [], o.pil.modos), !o.hab && o.pil.opc);   // habilidade: os alvos dela
   const dFixo = { ...d, alvos: (d.alvos || []).map((a: Alvo, i: number) => a && {
     ...a, min: alvos[i] ? alvos[i].length : 0, max: alvos[i] ? alvos[i].length : 0, dividir: false }) };
-  const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, ask, undefined, o.pil.opc);
+  // obrigatorio (115.7a): o alvo atual sai das opções; sem outro alvo legal, fica o mesmo
+  const atuais = alvos.flat(), atual = (p: any) => atuais.some(a => a && (a.o !== undefined ? p.o === a.o : p.jog === a.jog));
+  const semAtual: Responder = Object.assign((q: number, tipo: string, ops: any[], c?: any) => {
+    const l = tipo === 'alvo' ? ops.filter((p: any) => !atual(p)) : ops; return ask(q, tipo, l.length ? l : ops, c);
+  }, { etapa: () => ask.etapa() });
+  const outro = obrigatorio ? semAtual : ask;
+  const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, outro, undefined, o.pil.opc);
   return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
 };
 // "this spell can't be copied" (Display of Power): subst {ev:'copiada', quem:{este, zona:'pilha'}, muda:{impedir}}, como a 'anulada'.

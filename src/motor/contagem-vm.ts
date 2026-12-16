@@ -1,5 +1,5 @@
 // src/motor/contagem-vm.ts — conta 'vm' com junta 'repetidas' (usada por M.contar em contagem.ts).
-import { M } from './nucleo';
+import { M, type Ctx, type Estado } from './nucleo';
 
 // junta 'repetidas' (vm): "for each of those cards that has the same mana value as another card revealed this way" (Vault 21).
 // Com ate N ("reveal up to five"): revelar não custa nada, então o motor escolhe as N que dão mais repetidas (de cada vm, 0 ou 2+).
@@ -12,4 +12,10 @@ M.vmRepetidas = (vms: number[], ate: number) => {
     melhor = prox;
   }
   return Math.max(0, ...melhor.filter(v => v !== undefined));
+};
+// 608.2h: alvo que segue no campo vale o P/R de agora (Archdruid's Charm: marcador e depois o dano)
+M.alvoAgora = (e: Estado, ctx: Ctx, i: number, o: string) => {
+  const al = ctx.alvos?.[i]?.[0], ob = al && al.o !== undefined ? e.objs[al.o] : null;
+  if (!ob || ob.zona !== 'campo' || ob.ts !== al.ts) return undefined;
+  return o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : undefined;
 };

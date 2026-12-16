@@ -119,7 +119,7 @@ prova('Tainted Peak', '{T}: {C}; {T}: {B} ou {R} só se você controla um Pânta
 });
 
 // ---------- mana e artefatos ----------
-reprovada("Bender's Waterskin", 'desvira durante a etapa de desvirar de cada outro jogador; {T}: uma mana de qualquer cor', 'não desvira na etapa de desvirar dos outros jogadores: fica virada no turno do oponente. Cor e custo saem certos', () => {
+prova("Bender's Waterskin", 'desvira durante a etapa de desvirar de cada outro jogador; {T}: uma mana de qualquer cor', () => {
   const X = "Bender's Waterskin";
   const e = cena({ jogs: 3, campo: [[0, X], [0, SR]], mao: [A] }); igual(cores(manaDe(e, X)), 'WUBRG'); const w = objN(e, 0, X), s = objN(e, 0, SR); w.virada = true; s.virada = true;
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); ok(!w.virada, 'desvirou na etapa do jogador 1'); ok(s.virada, 'controle: Sol Ring continua virado');
@@ -158,7 +158,7 @@ prova('Pyroblast', 'escolha um: anule a mágica alvo se ela for azul; ou destrua
   const n = cena({ campo: [[0, MT], [1, HG]], mao: [[0, X], A] }); ok(podeConjurar(n, X), 'alvo não azul é legal'); joga(n, X, alvoOuModo(n, HG)); ok(objN(n, 1, HG), 'não é azul: fica'); ok(cemit(n).includes(X));
   const r = cena({ campo: [[0, MT]], mao: [[0, X], A] }); oponenteConjura(r, SR, 1); ok(podeConj2(r, X), 'mágica não azul também é alvo'); conj(r, X); resolveTudo(r, loga((p: any) => p.tipo === 'alvo' || p.tipo === 'modo' ? 0 : -1)); ok(objN(r, 1, SR), 'não azul: não é anulada');
 });
-reprovada('Redirect Lightning', 'custo adicional: 5 de vida ou {2}; mude o alvo de mágica ou habilidade com um único alvo', 'o jogo trata como "pode escolher novos alvos": pergunta se quer e deixa manter o mesmo alvo; a carta manda mudar o alvo. Custo de 5 de vida ou {2} sai certo', () => {
+prova('Redirect Lightning', 'custo adicional: 5 de vida ou {2}; mude o alvo de mágica ou habilidade com um único alvo', () => {
   const X = 'Redirect Lightning';
   const v = cena({ campo: [[0, MT], [1, MT], [0, GB], [1, HG]], mao: [[0, X], A] }); raioDele(v); ok(podeConj2(v, X), 'pagando 5 de vida'); const antes = [vida(v, 0), vida(v, 1)]; conj(v, X); resolveTudo(v, loga((p: any) => { if (p.tipo === 'alvo') { const k = p.ops.findIndex((o: any) => o.jog === 1); return k >= 0 ? k : 0; } return -1; }));
   igual(vida(v, 0), antes[0] - 5, 'paguei 5'); igual(vida(v, 1), antes[1] - 3, 'o Raio foi nele');
@@ -170,7 +170,7 @@ reprovada('Redirect Lightning', 'custo adicional: 5 de vida ou {2}; mude o alvo 
   // a troca é obrigatória: sem "quer?" e sem o alvo atual entre as opções
   const t = cena({ campo: [[0, MT], [1, MT], [0, 'Colossal Dreadmaw'], [1, HG]], mao: [[0, X], A] }); raioDele(t); ok(podeConj2(t, X)); conj(t, X); const vistos: string[] = []; let atual: any[] = []; resolveTudo(t, loga((p: any) => { if (p.tipo === 'talvez') { vistos.push('quer?'); return p.ops.findIndex((o: any) => o.a === 'nao'); } if (p.tipo === 'alvo') { atual = p.ops; return 0; } return -1; })); ok(!vistos.length, 'não pode recusar'); ok(!atual.some((o: any) => o.jog === 0), 'o alvo atual não é opção: ' + JSON.stringify(atual));
 });
-reprovada('Bolt Bend', 'custa {3} a menos se você controla criatura de poder 4+; mude o alvo de mágica ou habilidade com um único alvo', 'o jogo trata como "pode escolher novos alvos": pergunta se quer e deixa manter o mesmo alvo; a carta manda mudar o alvo. A redução de {3} sai certa', () => {
+prova('Bolt Bend', 'custa {3} a menos se você controla criatura de poder 4+; mude o alvo de mágica ou habilidade com um único alvo', () => {
   const X = 'Bolt Bend'; const nele = (p: any) => p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => o.jog === 1)) : -1;
   const cen = (campo: any[]) => { const e = cena({ campo: [[1, MT], ...campo], mao: [[0, X], A] }); raioDele(e); return e; };
   const e = cen([[0, MT], [0, 'Colossal Dreadmaw']]); ok(podeConj2(e, X), '{R} com poder 6'); const v1 = vida(e, 1); conj(e, X); resolveTudo(e, loga(nele)); igual(vida(e, 1), v1 - 3, 'o Raio foi nele');

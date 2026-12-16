@@ -86,7 +86,7 @@ Object.assign(H, {
         if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
         else ids = M.escolherMover(e, ask, j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
       }
-      if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
+      ids = M.semFichaFora(e, ids) as number[]; if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // 111.8, 903
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
       ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
@@ -201,20 +201,20 @@ Object.assign(H, {
         const bloq = j === ctx.voce && M.procuraBloqueada(e, j);
         if (bloq && !f.ouCemiterio) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
         // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
-        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) M.evento(e, { ev: 'procura', j });   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
+        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) M.evento(e, { ev: 'procura', j });   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? j;   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono })),
           ...(f.ouCemiterio ? M.objetosQue(e, { ...f.f, zona: 'cemiterio', dono: 'voce' }, { ...ctx, voce: dono }) : [])].map(o => o.id);
         let pegou;
         if (f.tipoTerrenoComum) {                                   // "that share a land type" (Myriad Landscape): as seguintes têm um tipo de terreno da 1ª
-          const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, j, 'buscar', cand, Math.min(1, n), { podeMenos: true });
+          const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, quemEscolhe, 'buscar', cand, Math.min(1, n), { podeMenos: true });
           const tt = p1.length ? (M.dadoDe(e, e.objs[p1[0]]).sub || []).filter((x: string) => SUB_TERRENO.has(x)) : [];
-          pegou = p1.concat(p1.length ? escolherN(ask, j, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
-        } else pegou = escolherN(ask, j, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
-        if (f.destinos) {                                           // Cultivate: separa entre os destinos
+          pegou = p1.concat(p1.length ? escolherN(ask, quemEscolhe, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
+        } else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+        if (agente !== undefined) for (const id of pegou) plano.push({ id, j, para: 'exilio', agente }); else if (f.destinos) {   // Cultivate
           let resto = pegou.slice();
           for (const d of f.destinos) {
-            const vai = resto.length <= (d.qtd || 1) ? resto.slice() : escolherN(ask, j, 'destino', resto, d.qtd || 1, { ctx: { para: d.para } });
+            const vai = resto.length <= (d.qtd || 1) ? resto.slice() : escolherN(ask, quemEscolhe, 'destino', resto, d.qtd || 1, { ctx: { para: d.para } });
             resto = resto.filter(id => !vai.includes(id));
             for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
           }
@@ -222,7 +222,7 @@ Object.assign(H, {
       }
       const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
       plano.forEach((p, k) => { if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
-      ctx.movidos = movidos(e, plano.map(p => p.id));
+      ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano);
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona

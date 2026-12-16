@@ -254,7 +254,7 @@ M.condicao = (e, se, ctx) => {
     if (!M.condValorOk(se)) throw new Error('condição sem suporte no motor2: ' + (se.conjuradaCom || se.palavra));
     const E = e.objs[ctx.este], cc = E && E.zona === 'campo' ? E.conjCom : null, op = ctx.opc;
     if (['kicker', 'barganha'].includes(se.conjuradaCom) && !M.pagouOpcional(op, cc, se.conjuradaCom)) return false;   // 702.33d, 702.166b: pilha/barganha.ts
-    if (se.conjuradaCom === 'alternativo' && !(op && (op.altPago || op.alt !== undefined))) return false;   // CR 118.9: o custo alternativo foi pago
+    if (se.conjuradaCom === 'alternativo' && !((op && (op.altPago || op.alt !== undefined)) || (cc && cc.alt))) return false;   // 118.9
     if (se.conjuradaCom === 'impending' && !((op && op.iminente) || (cc && cc.iminente))) return false;   // 702.176a: pago o custo iminente
     if (se.conjuradaCom === 'flashback' && !(E && E.zona === 'pilha' && E.flash)) return false;   // "if this spell was cast with flashback" (702.34a: o.flash na pilha)
     if (['cemiterio', 'exilio', 'mao'].includes(se.conjuradaCom) && !(E && E.zona === 'pilha' && E.conjDe === se.conjuradaCom)) return false;   // "cast from a graveyard / exile / your hand" (Holy, Transpose)
