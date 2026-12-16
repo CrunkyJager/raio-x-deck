@@ -1,11 +1,19 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 16/12/2026 13h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 16/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 16/12 noite — main = v0.313.0 (Felipe foi para casa)
+- **Em casa:** ler `planejamento/CASA.md` primeiro (montar a máquina pelo repo privado `personalidade-claude`, que tem senhas e logins; depois `/raiox`).
+- **v0.313** = junção da nuvem: EXARCH lotes 76–89 + consertos do WRAITHSEER por família. Bateria verde (erros 0, Vitest 5236). Banco de 30 NÃO rodado nesta versão: rodar como portão na próxima.
+- **Objetivo novo (Felipe 16/12):** site livre para JOGAR com os amigos em call (Scryfall + Moxfield + Untap + o que gostamos do Arena). A Mesa é a frente principal; provar cartas é apoio. Ele perguntou o que muda e eu respondi, mas NÃO mudou nada ainda.
+- **Adeptos na nuvem (rodam com o PC desligado):** EXARCH lote 91 (run 49909297919 → prova-nuvem-91); WRAITHSEER conserto-nuvem-87 (49895018065) e conserto-nuvem-8990 (49909361426: terras de depósito + Relentless Assault, Seize the Day, Smuggler's Surprise, Fiery Confluence, Orim's Chant). Ao terminar: `raiox-esteira exarch 91 ""` / `raiox-esteira wraith <ramo>` (juntam no prova-cartas).
+- prova-cartas já tem a main v0.313 + prova-nuvem-90 + conserto-nuvem-falta1 (a próxima junção na main deve ser limpa).
+- Ferramentas do líder: `planejamento/lider/` (copiar para ~/oficina em casa).
 
 ## 16/12 tarde — main = v0.311.0
 - **v0.311** = lotes 133–134, provas 58–62, eminência do comando (Edgar), consertos das reprovadas, Mesa do WARLOCK (Dungeon Descent, veneno na tela). Banco de 30 −0,08 contra a v0.310, 30 de 30, 0 pioram.
