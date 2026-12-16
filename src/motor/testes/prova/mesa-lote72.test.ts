@@ -235,13 +235,15 @@ prova('Irrigated Farmland', 'Planície Ilha: {W} ou {U}; entra virado; ciclar {2
   const e = cena({ mao: [[0, X], A] }); terreno(e, X); const o = objN(e, 0, X); ok(o.virada); o.virada = false; limpa(e); igual(cores(pacotes(e, o)), 'WU'); const d = M.dadoDe(e, o); ok(d.sub.includes('Plains') && d.sub.includes('Island'));
   const c = cena({ campo: terrenos(2, 0, W), mao: [[0, X], A] }); const m = mao(c); const g = grim(c); ciclar(c, X); ok(cemit(c).includes(X)); igual(mao(c), m); igual(grim(c), g - 1);
 });
-reprovada('High Tide', 'até o fim do turno, todo jogador que virar Ilha por mana adiciona {U} a mais', 'resolve e não dá a mana extra: duas Ilhas viradas depois dela dão {U}{U} em vez de {U}{U}{U}{U}', () => {
+prova('High Tide', 'até o fim do turno, todo jogador que virar Ilha por mana adiciona {U} a mais', () => {
   const X = 'High Tide';
   const cen = () => cena({ campo: terrenos(3, 0, IS), mao: [[0, X], [0, 'Fact or Fiction'], A] });
   const e = cen(); joga(e, X); respE(e, (o: any) => o.a === 'mana'); igual((e.jogs[0] as any).reserva.U, 2, 'uma Ilha = {U}{U}'); respE(e, (o: any) => o.a === 'mana'); igual((e.jogs[0] as any).reserva.U, 4);
   const p = cen(); joga(p, X); ok(podeConjurar(p, 'Fact or Fiction'), 'duas Ilhas pagam 4');
   const o = cena({ campo: [[0, IS], ...terrenos(2, 1, IS)], mao: [[0, X], A] }); joga(o, X); o.por(1, 'Fact or Fiction', { zona: 'mao' }); o.turno.ativo = 1; limpa(o); M.avancar(o); ok(o.perg.ops.some((q: any) => q.a === 'conjurar' && o.objs[q.id].n === 'Fact or Fiction'), 'o oponente também dobra');
   const d = cen(); joga(d, X); meuTurno(d); for (const i of d.campo) d.objs[i].virada = false; limpa(d); ok(!podeConjurar(d, 'Fact or Fiction'), 'acaba no fim do turno');
+  const w = cena({ campo: [[0, IS], [0, W]], mao: [[0, X], [0, X], A] }); joga(w, X); w.objs[w.campo[0]].virada = false; limpa(w); joga(w, X); for (const i of w.campo) w.objs[i].virada = false; (w.jogs[0] as any).reserva.U = 0; limpa(w); M.avancar(w);
+  respE(w, (q: any) => q.a === 'mana' && w.objs[q.id].n === IS); igual((w.jogs[0] as any).reserva.U, 3, 'duas High Tide somam {U}{U} extras'); respE(w, (q: any) => q.a === 'mana' && w.objs[q.id].n === W); igual((w.jogs[0] as any).reserva.U, 3, 'Wastes não é Ilha');
 });
 prova("Tocasia's Welcome", 'quando criaturas minhas de VM 3 ou menos entram, compro uma; uma vez por turno', () => {
   const X = "Tocasia's Welcome";
