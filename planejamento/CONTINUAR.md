@@ -1,11 +1,19 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 16/12/2026 09h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 16/12 — main = v0.310.0
+- **v0.310** = lote 132, provas 56–57, consertos (Wizard's Staff, Caesar, Bronzebeak, Gluntch, Scalelord, Voldaren). Banco de 30 −0,07 contra a v0.309, 30 de 30.
+- Ms. Bumbleflower fechada: 800 partidas só dela = +0,6 ± 1,4 (o −5 era ruído).
+- Regra nova do Felipe (16/12): nunca usar Fable; só Opus, Sonnet e Haiku.
+- Decidi sem você (revisar): na volta da pausa abri só EXARCH + WRAITHSEER (teto 100k); SPIRITSEER fechado (ramo motor-faltas-134b enviado ao GitHub).
+- Teste Opus × Sonnet (pedido do Felipe): lote 62 do EXARCH feito pelos dois com a mesma lista; resultado no próximo bloco.
+- Pendências do Felipe: convidados do beta (T42, planejamento/beta.md); carta que falta na Magda (99).
 
 ## 14/12 — main = v0.309.0
 - **v0.309** = lotes 130–131, provas 55. Banco de 30 igual à v0.308 (+0,03), 30 de 30 decks.
