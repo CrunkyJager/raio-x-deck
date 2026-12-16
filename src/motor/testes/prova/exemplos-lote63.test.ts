@@ -225,7 +225,7 @@ prova('Three Tree City', 'entra: escolha um tipo de criatura; {T}: {C}; {2}, {T}
 });
 prova('Conspicuous Snoop', 'joga com o topo revelado; pode conjurar Goblins do topo; com um Goblin no topo, tem as habilidades ativadas dele', () => {
   const X = 'Conspicuous Snoop'; const e = cena({ campo: [[0, X], ...terrenos(2)], mao: [A] }); noGrim(e, LB); segue(e); ok(!doGrimorio(e, LB), 'o Raio no topo não'); noGrim(e, GD); segue(e); ok(doGrimorio(e, GD), 'o Goblin Guide no topo pode ser conjurado');
-  conjDe(e, GD, 'grimorio'); ok(objN(e, 0, GD), 'conjurei do topo'); noGrim(e, K); e.perg = null; ok(temAtivar(e, X), 'Krenko no topo: o Snoop ativa'); ativa(e, X); resolveTudo(e); igual(fichas(e).length, 2, 'dois Goblins meus: duas fichas'); ok(objN(e, 0, X).virada);
+  conjDe(e, GD, 'grimorio'); ok(objN(e, 0, GD), 'conjurei do topo'); noGrim(e, K); (e as any).perg = null; ok(temAtivar(e, X), 'Krenko no topo: o Snoop ativa'); ativa(e, X); resolveTudo(e); igual(fichas(e).length, 2, 'dois Goblins meus: duas fichas'); ok(objN(e, 0, X).virada);
 });
 prova('Goblin Lackey', 'causa dano a jogador: pode pôr um permanente Goblin da mão no campo', () => {
   const X = 'Goblin Lackey'; const e = cena({ campo: [[0, X]], mao: [[0, K], [0, GB], A] }); igual(pt(e, objN(e, 0, X)), [1, 1]); ataca(e, [X], ou(sim, escolhe(e, K))); igual(vida(e, 1), 39); ok(objN(e, 0, K), 'o Krenko entrou da mão'); ok(naMaoTem(e, GB), 'o Urso não é Goblin');
@@ -256,7 +256,7 @@ prova('Ruthless Winnower', 'manutenção de cada jogador: ele sacrifica uma cria
 prova('Growing Rites of Itlimoc', 'entra: olha 4 do topo, pode pegar uma criatura; sua etapa final com 4+ criaturas: transforma em Itlimoc ({T}: {G} por criatura sua)', () => {
   const X = 'Growing Rites of Itlimoc'; const e = cena({ campo: [...terrenos(3, 0, 'Forest'), [0, GB], [0, HG], [0, LE]], mao: [[0, X], A] }); noGrim(e, CD); for (let i = 0; i < 3; i++) noGrim(e, 'Wastes'); const m0 = mao(e);
   joga(e, X, ou(sim, escolhe(e, CD))); ok(naMaoTem(e, CD), 'peguei o Dreadmaw'); igual(mao(e), m0, 'saiu a Rites, entrou o Dreadmaw'); passoFinal(e); ok(objN(e, 0, X), 'três criaturas: não transforma');
-  const t = cena({ campo: [[0, X], [0, GB], [0, HG], [0, LE], [0, OR]], mao: [[0, 'Wastes']] }); passoFinal(t); const o = t.objs[t.campo.find((i: number) => t.objs[i].n === X)]; ok(M.temTipo(t, o, 'Land'), 'quatro criaturas: virou Itlimoc');
+  const t = cena({ campo: [[0, X], [0, GB], [0, HG], [0, LE], [0, OR]], mao: [[0, 'Wastes']] }); passoFinal(t); const o = t.objs[t.campo.find((i: number) => t.objs[i].n === X)!]; ok(M.temTipo(t, o, 'Land'), 'quatro criaturas: virou Itlimoc');
   ok(pacotes(t, o).some((p: any) => p.G === 4), 'Itlimoc: {G} por criatura: ' + JSON.stringify(pacotes(t, o)));
 });
 prova('Galadhrim Ambush', 'cria X fichas 1/1 Elfo Guerreiro (X = criaturas atacando); previne o dano de combate de criaturas não-Elfo neste turno', () => {

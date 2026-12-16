@@ -198,9 +198,10 @@ prova('Plundering Barbarian', 'entra: escolha um: destruir o artefato alvo; ou c
   const X = 'Plundering Barbarian'; const e = cena({ campo: [...terrenos(6), [1, SR]], mao: [[0, X], [0, X], A] }); joga(e, X, ou(modos(0), alvoN(e, SR, 1))); igual(pt(e, objN(e, 0, X)), [2, 2]); ok(!objN(e, 1, SR), 'o Sol Ring dele foi destruído'); igual(tesouros(e).length, 0);
   joga(e, X, modos(1)); igual(tesouros(e).length, 1, 'segundo modo: um Tesouro'); ok(cemitDe(e, 1).includes(SR));
 });
-prova('Stalactite Dagger', 'entra: ficha 1/1 incolor Metamorfo com metamorfo; equipada +1/+1 e é de todos os tipos; equipar {2}', () => {
-  const X = 'Stalactite Dagger'; const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, GB]], mao: [[0, X], A] }); joga(e, X); const f = fichas(e); igual(f.length, 1, 'uma ficha'); igual(pt(e, f[0]), [1, 1]); ok(kw(e, f[0], 'metamorfo'), 'ficha com metamorfo'); igual(cores(e, f[0]), [], 'incolor');
-  ok(!kw(e, bears(e), 'metamorfo'), 'Urso ainda não'); ativa(e, X); resolveTudo(e, loga(alvoN(e, GB, 0))); igual(pt(e, bears(e)), [3, 3], 'equipado +1/+1'); ok(kw(e, bears(e), 'metamorfo'), 'equipado: todos os tipos');
+reprovada('Stalactite Dagger', 'entra: ficha 1/1 incolor Metamorfo com metamorfo; equipada +1/+1 e é de todos os tipos de criatura; equipar {2}', 'o Urso equipado ganha a marca metamorfo, mas não é Tritão: com Lord of Atlantis no campo fica 3/3 (esperado 4/4)', () => {
+  const X = 'Stalactite Dagger'; const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, GB], [0, 'Lord of Atlantis']], mao: [[0, X], A] }); joga(e, X); const f = fichas(e); igual(f.length, 1, 'uma ficha'); ok(kw(e, f[0], 'metamorfo'), 'ficha com metamorfo'); igual(cores(e, f[0]), [], 'incolor');
+  igual(pt(e, f[0]), [2, 2], 'a ficha Metamorfo é Tritão: 1/1 + Lord'); igual(pt(e, bears(e)), [2, 2], 'Urso sem o Punhal não é Tritão');
+  ativa(e, X); resolveTudo(e, loga(alvoN(e, GB, 0))); igual(pt(e, bears(e)), [4, 4], 'equipado: +1/+1 do Punhal e +1/+1 do Lord');
 });
 prova('Stoke the Flames', 'convocar; 4 de dano em qualquer alvo', () => {
   const X = 'Stoke the Flames'; const e = cena({ campo: [...terrenos(2), [0, GB], [0, HG]], mao: [[0, X], A] }); ok(podeConjurar(e, X), 'duas Montanhas e duas criaturas pagam {2}{R}{R}'); joga(e, X, ou(alvoJ(1), escolhe(e, GB, HG))); igual(vida(e, 1), 36, '4 de dano');
@@ -275,9 +276,11 @@ prova('Akki Battle Squad', 'uma ou mais criaturas modificadas suas atacam: desvi
   igual(vida(e, 1), 34, 'o Urso 3/3 atacou duas vezes'); igual(ataques >= 1, true);
   const c = cena({ campo: [[0, X], [0, GB]], mao: [A] }); ataca(c, [GB]); igual(vida(c, 1), 38, 'controle: Urso sem modificação, um combate só'); ok(bears(c).virada, 'e não desvira');
 });
-prova('Carpet of Flowers', 'começo de cada principal sua: se ainda não deu mana neste turno, pode dar X manas de uma cor, X = Ilhas do oponente alvo', () => {
-  const X = 'Carpet of Flowers'; const e = cena({ campo: [[0, X], [1, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Forest']], mao: [[0, OR], [0, CD]] }); meuProximo(e, 'principal1', ou(sim, alvoJ(1), corG)); segue(e); resolveTudo(e, loga(ou(sim, alvoJ(1), corG)));
-  igual(e.jogs[0].reserva.G || 0, 3, 'três Ilhas: {G}{G}{G}: ' + reserva(e));
+reprovada('Carpet of Flowers', 'começo de cada principal sua: se ainda não deu mana neste turno, pode dar X manas de uma cor, X = Ilhas do oponente alvo', 'recuso na 1ª principal e a 2ª principal não pergunta de novo (o "se ainda não deu mana" conta a recusa como uso)', () => {
+  const X = 'Carpet of Flowers'; const e = cena({ campo: [[0, X], [1, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Forest']], mao: [[0, OR], [0, CD]] }); let perguntas = 0;
+  meuProximo(e, 'principal1', (p: any) => { if (p.tipo === 'talvez') { perguntas++; return p.ops.findIndex((o: any) => o.a === 'nao'); } return -1; }); segue(e); resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') { perguntas++; return p.ops.findIndex((o: any) => o.a === 'nao'); } return -1; });
+  igual(perguntas, 1, 'a 1ª principal perguntou'); igual(e.jogs[0].reserva.G || 0, 0, 'recusei'); let extra = ''; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'talvez') { extra += e.turno.passo + ' '; return p.ops.findIndex((o: any) => o.a === 'nao'); } return semAtq(p); }); igual(extra, '', 'nada perguntado entre as principais'); segue(e); resolveTudo(e, loga(ou(sim, alvoJ(1), corG)));
+  igual(e.jogs[0].reserva.G || 0, 3, 'a 2ª principal pergunta de novo: três Ilhas, {G}{G}{G}: ' + reserva(e));
 });
 prova('Champions of the Perfect', 'custo adicional: contemplar um Elfo e exilá-lo; você conjura criatura: compra 1; sai do campo: o card exilado volta à mão do dono', () => {
   const X = 'Champions of the Perfect'; const e = cena({ campo: terrenos(6, 0, 'Forest'), mao: [[0, X], [0, LE], [0, GB], A] }); joga(e, X, loga(ou(escolhe(e, LE), sim))); igual(pt(e, objN(e, 0, X)), [6, 6]); ok(exilado(e, LE), 'o Elfo foi exilado');
