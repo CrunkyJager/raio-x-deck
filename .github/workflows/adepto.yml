@@ -2,7 +2,7 @@
 # recebe a ordem, trabalha no ramo, testa, envia para o ramo de saída e a máquina desliga. Quem dispara e lê o resultado é o FARSEER.
 # Conta: segredo CLAUDE_CODE_OAUTH_TOKEN (claude setup-token do Felipe). Só Opus/Sonnet/Haiku, nunca Fable (Felipe 16/12).
 name: Adepto
-run-name: adepto ${{ inputs.papel }} ${{ inputs.id }}
+run-name: adepto ${{ inputs.papel }} ${{ inputs.id }} ${{ inputs.saida }}
 on:
   workflow_dispatch:
     inputs:
