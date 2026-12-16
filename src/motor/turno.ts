@@ -207,7 +207,7 @@ function terrenosPorTurno(e: Estado, j: number) {
   let n = 1;
   for (const id of e.campo) {
     const o = e.objs[id], vale = (s: any) => s.afeta === 'cadaJogador' || (s.afeta === 'voce' && o.ctrl === j);
-    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'terraExtra' && vale(s) && typeof s.qtd === 'number') n += s.qtd;
+    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'terraExtra' && vale(s) && typeof s.qtd === 'number' && M.estSeOk(e, s, { voce: o.ctrl, este: o.id })) n += s.qtd;
   }
   for (const t of e.efTemp || []) if (t.ctrl === j) for (const s of t.est) if (s.modo === 'terraExtra') n += s.qtd;   // Explore: "neste turno"
   return n;

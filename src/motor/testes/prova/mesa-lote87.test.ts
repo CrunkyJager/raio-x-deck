@@ -334,7 +334,7 @@ prova('Exploration Broodship', '3+ marcadores: posso jogar um terreno adicional 
   const jogaTerrenos = (marcadores: number) => { const e = cena({ campo: [[0, EB]], mao: [[0, FO], [0, FO], [0, FO], A] }); objN(e, 0, EB).marc['charge'] = marcadores; limpa(e); e.turno.feito = false; let n = 0; for (let i = 0; i < 3; i++) { e.perg = null!; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); if (k < 0) break; M.responder(e, k); resolveTudo(e); n++; } return n; };
   igual(jogaTerrenos(3), 2, 'com 3: dois'); igual(jogaTerrenos(8), 2, 'com 8: dois (a terra extra é uma só)');
 });
-reprovada('Exploration Broodship', 'só com 3+ marcadores há terreno adicional (com 0 ou 2 marcadores só um terreno por turno)', 'o terreno adicional vale sempre: com 0 marcadores o motor oferece e deixa jogar o segundo terreno do turno (a condição "3+" de terraExtra não é checada)', () => {
+prova('Exploration Broodship', 'só com 3+ marcadores há terreno adicional (com 0 ou 2 marcadores só um terreno por turno)', () => {
   const jogaTerrenos = (marcadores: number) => { const e = cena({ campo: [[0, EB]], mao: [[0, FO], [0, FO], [0, FO], A] }); objN(e, 0, EB).marc['charge'] = marcadores; limpa(e); e.turno.feito = false; let n = 0; for (let i = 0; i < 3; i++) { e.perg = null!; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); if (k < 0) break; M.responder(e, k); resolveTudo(e); n++; } return n; };
   igual(jogaTerrenos(0), 1, 'sem marcadores: um terreno'); igual(jogaTerrenos(2), 1, 'com 2: ainda um');
 });

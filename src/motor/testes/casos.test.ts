@@ -13659,6 +13659,11 @@ caso('601.2c', 'família "número de alvos que depende do chute": o max contado 
   const pm = (min: any) => M.escolherAlvos(e, 0, { ...d, alvos: [{ ...d.alvos[0], min }] }, fx, { voce: 0, este: cs.id, x: 1 }, comEtapa((_j: number, _t: string, ops: Opcao[]) => ops[0]), undefined, { chute: 2 })[0].length;
   igual(pm(1), 1, 'controle: com min 1 ("up to") o pronto aparece depois do primeiro e eu paro');
 });
+caso('604.1', 'família "estática lida fora das camadas sem o se": o terreno adicional com "3+" (Exploration Broodship, estação) só vale com 3 marcadores; M.estSeOk é a conta única', () => {
+  const n = (carga: number) => { const e = cena({ campo: [[0, 'Exploration Broodship']] }); objN(e, 0, 'Exploration Broodship').marc.charge = carga; e.vCamada = (e.vCamada || 0) + 1; return M.terrenosPorTurno(e, 0); };
+  igual([n(0), n(2), n(3), n(8)], [1, 1, 2, 2], '0 e 2: um terreno; 3 e 8: dois');
+  const e = cena({ campo: [[0, 'Exploration Broodship']] }); igual(M.terrenosPorTurno(e, 1), 1, 'controle: o oponente não ganha');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
