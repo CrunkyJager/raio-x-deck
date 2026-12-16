@@ -100,6 +100,7 @@ const tentaBloqueio = (e: any, quem: string[]) => { let n = 0; ate(e, 'atacar');
 const tempo = (o: any) => (o.marc as any)?.time || 0;
 const doGrimorio = (e: any, n: string) => { if (!e.perg && !e.fim) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => ['conjurar', 'terreno'].includes(o.a) && e.objs[o.id].n === n && e.objs[o.id].zona === 'grimorio'); };
 
+const WK = 'White Knight', EX = 'Exsanguinate';
 const DV = 'Divination', AS = 'Asceticism', GP = 'Ghostly Prison', AC = 'Authority of the Consuls', PV = 'Prava of the Steel Legion';
 const reserva = (e: any) => JSON.stringify(e.jogs[0].reserva);
 const marc = (o: any, t: string) => (o.marc as any)?.[t] || 0;
@@ -305,19 +306,41 @@ prova('Worldly Tutor', 'busca uma criatura, revela, embaralha e põe no topo', (
   igual(topo(e), HG, 'o Gigante está no topo'); ok(!l.includes(LB), 'o Raio não é opção: ' + [...new Set(l)]); igual(naZona(e, 0, 'grimorio').length, 36, 'nada saiu');
   M.comprar(e, 0, 1); ok(naMaoTem(e, HG), 'a próxima compra é o Gigante');
 });
-prova('Mana Drain', 'anula mágica alvo; no começo da sua próxima fase principal, adiciona {C} igual ao valor de mana dela', () => {
+reprovada('Mana Drain', 'anula mágica alvo; no começo da sua próxima fase principal, adiciona {C} igual ao valor de mana dela', 'com mágica de X o {C} sai errado: Exsanguinate X=3 anulado (valor de mana na pilha 5) dá {C}{C} na minha principal, não 5; o motor conta o valor impresso (X = 0), 202.3e manda contar o X escolhido', () => {
   const X = 'Mana Drain'; const e = cena({ campo: terrenos(2, 0, IS), mao: [[0, X]] }); oponenteConjura(e, DV, 3); conj(e, X); resolveTudo(e, loga(umAlvo)); ok(cemitDe(e, 1).includes(DV), 'a Divination foi anulada'); igual(mao(e, 1), 0, 'ele não comprou');
   for (let g = 0; g < 80 && !(e.turno.ativo === 0 && e.turno.passo === 'principal1'); g++) { if (!e.perg) M.avancar(e, (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto')), (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); }
   igual([e.turno.ativo, e.turno.passo], [0, 'principal1']); segue(e); resolveTudo(e); igual(e.jogs[0].reserva.C, 3, '{C}x3 (valor da Divination) na minha principal: ' + reserva(e));
+  {
+  const e = cena({ campo: terrenos(2, 0, IS), mao: [[0, 'Mana Drain']] });
+  e.por(1, EX, { zona: 'mao' }); for (let i = 0; i < 5; i++) e.por(1, SW); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    let k = -1; if (e.perg.j === 1) { k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === EX); if (k < 0) k = xIgual(3)(e.perg); }
+    if (process.env.LOG64) appendFileSync(process.env.LOG64, `op ${e.perg.j} ${e.perg.tipo} ${k} ${JSON.stringify(e.perg.ops).slice(0, 200)}\n`);
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'conjurou'); appendFileSync(process.env.LOG64 || '/dev/null', 'pilha ' + JSON.stringify(e.pilha).slice(0, 300) + '\n');
+  if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
+  for (let g = 0; e.perg && e.perg.j !== 0 && e.pilha.length && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+  conj(e, 'Mana Drain'); resolveTudo(e, loga(umAlvo)); ok(cemitDe(e, 1).includes(EX), 'anulada'); igual(vida(e, 0), 40);
+  for (let g = 0; g < 80 && !(e.turno.ativo === 0 && e.turno.passo === 'principal1'); g++) { if (!e.perg) M.avancar(e, (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto')), (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); }
+  segue(e); resolveTudo(e); igual(e.jogs[0].reserva.C, 5, 'valor de mana na pilha = 3+2: ' + reserva(e));
+  }
 });
 
 // ---------- permanentes ----------
-prova('Animate Dead', 'encanta criatura num cemitério: ela volta ao campo sob seu controle com a Aura; -1/-0; a Aura sai: o controlador sacrifica a criatura', () => {
+reprovada('Animate Dead', 'encanta criatura num cemitério: ela volta ao campo sob seu controle com a Aura; -1/-0; a Aura sai: o controlador sacrifica a criatura', 'em criatura com proteção contra preto (White Knight) a Aura fica presa nela: a proteção torna a anexação ilegal (303.4d/702.16c), a Aura devia ir ao cemitério e o Cavaleiro ser sacrificado', () => {
   const X = 'Animate Dead'; const e = cena({ campo: terrenos(2, 0, SW), mao: [[0, X], A] }); noCemit(e, HG, 1); noCemit(e, LB, 1); const l: string[] = [];
   joga(e, X, loga(listaAlvos(e, l, ou((p: any) => p.tipo === 'encantar' ? pega(e, HG, 1)(p) : -1, alvoN(e, HG, 1))))); const g = objN(e, 0, HG); ok(g, 'o Gigante dele voltou sob o meu controle'); igual(g.dono, 1);
   ok(objN(e, 0, X).anexo?.id === g.id, 'a Aura está presa nele'); igual(pt(e, g), [2, 3], '-1/-0'); ok(!l.includes(LB), 'o Raio não é opção');
   M.mover(e, objN(e, 0, X).id, 'cemiterio'); segue(e); resolveTudo(e); ok(!objN(e, 0, HG), 'a Aura saiu: sacrifiquei o Gigante'); ok(cemitDe(e, 1).includes(HG), 'volta ao cemitério do dono');
   const m = cena({ campo: terrenos(2, 0, SW), mao: [[0, X], A] }); noCemit(m, GB); joga(m, X, ou((p: any) => p.tipo === 'encantar' ? pega(m, GB, 0)(p) : -1, alvoN(m, GB, 0))); igual(pt(m, bears(m)), [1, 2], 'do meu cemitério também');
+  {
+  const e = cena({ campo: terrenos(2, 0, SW), mao: [[0, 'Animate Dead'], A] }); noCemit(e, WK, 1);
+  joga(e, 'Animate Dead', ou((p: any) => p.tipo === 'encantar' ? pega(e, WK, 1)(p) : -1, alvoN(e, WK, 1))); segue(e); resolveTudo(e);
+  const k = objN(e, 0, WK); const ad = objN(e, 0, 'Animate Dead');
+  appendFileSync(process.env.LOG64 || '/dev/null', `WK ${!!k} AD ${!!ad} anexo ${JSON.stringify(ad?.anexo)} cemit1 ${cemitDe(e, 1)} cemit0 ${cemitDe(e, 0)}\n`);
+  ok(!ad || ad.anexo?.id !== k?.id, 'a Aura não pode ficar presa num protegido contra preto'); ok(!k, 'o Cavaleiro foi sacrificado'); ok(cemitDe(e, 1).includes(WK), 'volta ao cemitério do dono'); ok(cemitDe(e, 0).includes('Animate Dead'));
+  }
 });
 reprovada("Sensei's Divining Top", '{1}: olha as três do topo e devolve em qualquer ordem; {T}: compra uma e põe o Top no topo do grimório do dono', 'o {1} nunca deixa escolher a ordem: as três voltam sempre como estavam (cavar com resto grimório, zonas.ts:281 "na mesma ordem"), sem pergunta; com Urso no topo e Gigante em terceiro não há como pôr o Gigante em cima. O {T} (compra e o Top vai ao topo do grimório do dono) funciona', () => {
   const X = "Sensei's Divining Top"; const e = cena({ campo: [[0, X], [0, 'Wastes'], [0, 'Wastes']], mao: [A] }); noGrim(e, HG); noGrim(e, LB); noGrim(e, GB); const m0 = mao(e); let perguntou = false;
@@ -326,7 +349,7 @@ reprovada("Sensei's Divining Top", '{1}: olha as três do topo e devolve em qual
   const t0 = topo(e); ativaK(e, X, 1); resolveTudo(e); igual(mao(e), m0 + 1, 'comprou uma'); ok(naMaoTem(e, t0), 'a do topo'); igual(topo(e), X, 'o Top está no topo do grimório'); ok(!objN(e, 0, X));
   const o = cena({ campo: [[0, 'Wastes']], mao: [A] }); const tp = o.por(1, X); tp.ctrl = 0; ativaK(o, X, 1); resolveTudo(o); igual(topo(o, 1), X, 'Top de outro dono vai ao grimório do dono');
 });
-prova('Sylvan Library', 'na sua compra, pode comprar duas a mais; escolhe duas compradas neste turno: para cada, paga 4 de vida ou põe no topo', () => {
+reprovada('Sylvan Library', 'na sua compra, pode comprar duas a mais; escolhe duas compradas neste turno: para cada, paga 4 de vida ou põe no topo', 'respondendo pago, pago, recuso ela pergunta uma 3ª vez (deviam ser só duas escolhas) e devolve ao topo uma carta já paga: fico com 36 de vida e uma carta a menos, quando o certo é 32 e as três na mão', () => {
   const X = 'Sylvan Library';
   const cenaSL = () => { const e = cena({ campo: [[0, X]], mao: [[0, GB], A] }); e.turno.ativo = 1; e.turno.passo = 'final'; noGrim(e, HG); noGrim(e, LB); noGrim(e, DV); return e; };
   const aCompra = (e: any, f: (p: any) => number) => { andaAte(e, 'compra'); igual(e.turno.ativo, 0, 'meu turno'); andaAte(e, 'principal1', loga(f)); };
@@ -335,6 +358,14 @@ prova('Sylvan Library', 'na sua compra, pode comprar duas a mais; escolhe duas c
   let n = 0; const m = cenaSL(); aCompra(m, ou(sim, (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === (n++ === 0 ? 'pagar' : 'naoPagar')) : -1)); igual(vida(m, 0), 36, 'pagou por uma'); igual(mao(m), 4, 'Urso + Ornithopter + duas'); igual(naZona(m, 0, 'grimorio').length, 31, 'uma voltou');
   const b = cenaSL(); aCompra(b, ou(sim, naoVida, (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1)); igual(vida(b, 0), 40, 'não pagou'); igual(mao(b), 3, 'Urso + Ornithopter + uma'); igual(naZona(b, 0, 'grimorio').length, 32, 'duas voltaram ao grimório');
   const c = cenaSL(); aCompra(c, nao); igual(mao(c), 3, 'recusou: só a compra normal'); ok(naMaoTem(c, DV)); igual(topo(c), LB);
+  {
+  const X = 'Sylvan Library';
+  const e = cena({ campo: [[0, X]], mao: [[0, GB], A] }); e.turno.ativo = 1; e.turno.passo = 'final'; noGrim(e, HG); noGrim(e, LB); noGrim(e, DV);
+  let n = 0; const perg: string[] = [];
+  andaAte(e, 'compra'); andaAte(e, 'principal1', loga(ou(sim, (p: any) => { if (p.tipo !== 'aMenosQuePagar' && p.tipo !== 'aMenosQue') return -1; perg.push(p.tipo); const r = p.ops.findIndex((o: any) => o.a === (perg.length <= 2 ? 'pagar' : 'naoPagar')); appendFileSync(process.env.LOG64 || '/dev/null', 'resp ' + perg.length + ' ' + r + ' n' + (n++) + '\n'); return r; })));
+  appendFileSync(process.env.LOG64 || '/dev/null', `SL perg ${perg} vida ${vida(e, 0)} mao ${naZona(e, 0, 'mao')} grim ${naZona(e, 0, 'grimorio').length}\n`);
+  igual(perg.length, 2, 'só duas escolhas: ' + perg); igual(vida(e, 0), 32); ok([HG, LB, DV].every(c => naMaoTem(e, c)), 'ficou com as três');
+  }
 });
 prova('Morbid Opportunist', 'sempre que uma ou mais outras criaturas morrem, compra uma; só uma vez por turno', () => {
   const X = 'Morbid Opportunist'; const e = cena({ campo: [[0, X], [0, GB], [0, LE], [1, HG], [1, VN]], mao: [A] }); igual(pt(e, objN(e, 0, X)), [1, 3]); const m0 = mao(e);
