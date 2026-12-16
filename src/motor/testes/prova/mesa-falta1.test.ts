@@ -41,3 +41,33 @@ for (const [n, cor] of [['Sand Silos', 'U'], ['Hollow Trees', 'G'], ['Icatian St
     ok(ps.some((p: any) => p[cor] === 2), `com 2 marcadores dá {${cor}}{${cor}}: ` + JSON.stringify(ps));
   });
 }
+
+// ---------- família "ficha Piloto que sela/tripula com 2 de poder a mais" (est tripulaComMais/selaComMais na ficha) ----------
+const fichas = (e: any, j = 0) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === j);
+const piloto = (e: any) => fichas(e).find((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot'));
+const podeAtivar = (e: any, n: string) => { e.perg = null!; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === n); };
+const soEle = (e: any, p: any) => (q: any) => { const k = q.ops.findIndex((o: any) => (o.o ?? o.id) === p.id); return k >= 0 ? k : q.ops.findIndex((o: any) => o.a === 'pronto'); };
+// o Piloto sozinho tripula 3 (Rolling Hamsphere) e, se selar, sela 3 (Caustic Bronco); poder dele continua 1
+const confereP = (e: any, p: any, sela: boolean) => {
+  ok(p, 'Piloto criado'); igual([M.poder(e, p), M.resistencia(e, p)], [1, 1], 'Piloto 1/1'); ok(!M.dadoDe(e, p).cores, 'incolor');
+  igual(podeAtivar(e, 'Caustic Bronco'), sela, sela ? 'sela 3 sozinho (1 + 2)' : 'não sela: só tripula com mais');
+  ok(podeAtivar(e, 'Rolling Hamsphere'), 'tripula 3 sozinho (1 + 2)'); ativa(e, 'Rolling Hamsphere'); resolveTudo(e, soEle(e, p));
+  ok(M.temTipo(e, objN(e, 0, 'Rolling Hamsphere'), 'Creature'), 'Veículo tripulado'); ok(p.virada, 'o Piloto virou'); ok(!objN(e, 0, 'Caustic Bronco').virada, 'só o Piloto: o Bronco (2) não ajudou');
+};
+const VEIC = [[0, 'Rolling Hamsphere'], [0, 'Caustic Bronco']];
+for (const [n, t] of [['Rocky Roads', 'Mountain'], ['Reef Roads', 'Island'], ['Wild Roads', 'Forest'], ['Foul Roads', 'Swamp']]) {
+  prova(n, '{1}{X},{T}, sacrifique: Piloto 1/1 incolor que sela Montarias e tripula Veículos como se tivesse 2 de poder a mais', () => {
+    const e = cena({ campo: [[0, n], [0, t], [0, 'Wastes'], ...VEIC] }); M.avancar(e); ativa(e, n, 0); resolveTudo(e);
+    ok(!noCampo(e, 0).includes(n), 'sacrificou a terra'); confereP(e, piloto(e), true);
+  });
+}
+prova('Shorikai, Genesis Engine', '{1},{T}: compra duas, descarta uma e cria Piloto 1/1 que TRIPULA como se tivesse 2 de poder a mais (selar não)', () => {
+  const e = cena({ campo: [[0, 'Shorikai, Genesis Engine'], [0, 'Wastes'], ...VEIC] }); const m = e.jogs[0].zonas.mao.length; M.avancar(e); ativa(e, 'Shorikai, Genesis Engine', 0); resolveTudo(e);
+  igual(e.jogs[0].zonas.mao.length, m + 1, 'compra 2, descarta 1'); confereP(e, piloto(e), false);
+});
+prova("Valor's Flagship", 'ciclar {X}{2}{W}: com X=1, um Piloto 1/1 que sela e tripula como se tivesse 2 de poder a mais', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], ...VEIC], mao: [[0, "Valor's Flagship"]] }); M.avancar(e);
+  const k = e.perg.ops.findIndex((q: any) => (q.a === 'ciclar' || q.a === 'ativar') && e.objs[q.id].n === "Valor's Flagship"); ok(k >= 0, 'cicla');
+  M.responder(e, k); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 1) : -1);
+  igual(fichas(e).filter((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot')).length, 1, 'X=1: um Piloto'); confereP(e, piloto(e), true);
+});

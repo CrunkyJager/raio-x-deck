@@ -13597,6 +13597,15 @@ caso('502.3', 'conserto nuvem 16/12: "you may choose not to untap" (est podeNaoD
     igual(vir('Sand Silos'), !quer, quer ? 'sim: desvirou' : 'não: continua virada'); igual(vir('Forest'), false);
   }
 });
+caso('702.122a', 'conserto nuvem 16/12: família "ficha Piloto com 2 de poder a mais" — em toda carta do banco com esse texto a ficha leva tripulaComMais (e selaComMais quando também sela); nenhuma fica no falta', () => {
+  const ficha = (x: any): any => !x || typeof x !== 'object' ? null : x.op === 'ficha' && x.token && (x.token.sub || []).includes('Pilot') ? x.token : Object.values(x).reduce((r: any, v) => r || ficha(v), null);
+  const sela = ['Country Roads', 'Rocky Roads', 'Reef Roads', 'Wild Roads', 'Foul Roads', "Valor's Flagship"], soTripula = ["Prodigy's Prototype", 'Reckoner Bankbuster', 'Shorikai, Genesis Engine'];
+  for (const n of [...sela, ...soTripula]) {
+    const c = M.carta(n), t = ficha(c), modos = ((t && t.est) || []).filter((x: any) => x.qtd === 2 && x.afeta === 'este').map((x: any) => x.modo).sort();
+    igual(modos, sela.includes(n) ? ['selaComMais', 'tripulaComMais'] : ['tripulaComMais'], n);
+    ok(!(c.falta || []).some((f: string) => /Pilot/.test(f)), n + ': sem falta do Piloto');
+  }
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
