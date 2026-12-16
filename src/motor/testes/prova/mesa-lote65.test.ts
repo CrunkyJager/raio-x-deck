@@ -105,7 +105,7 @@ prova('Bala Ged Recovery', 'devolve um card do seu cemitério à mão // Bala Ge
   for (const alvo of [HG, LB, FO, SR]) { const e = cena({ campo: terrenos(3, 0, FO), mao: [[0, X], A] }); noCemit(e, alvo); noCemit(e, DV, 1); const l: string[] = []; jogaFace(e, X, undefined, listaAlvos(e, l, alvoN(e, alvo))); ok(naMaoTem(e, alvo), alvo + ' voltou'); ok(!cemit(e).includes(alvo)); ok(!l.includes(DV), 'o cemitério do oponente não vale: ' + l); ok(cemit(e).includes(X)); }
   const l = cena({ mao: [[0, X], A] }); const o = terrenoFace(l, X, 0); ok(o && o.virada, 'entra virado'); o.virada = false; ok(tem(pacotes(l, o), 'G') && !tem(pacotes(l, o), 'B'), '{G}');
 });
-reprovada('Rakdos Charm', 'escolha um: exila o cemitério do jogador alvo; destrói artefato alvo; cada criatura causa 1 de dano ao controlador dela', 'o 3º modo (cada criatura causa 1 de dano ao controlador) nunca é oferecido: a pergunta modo só traz 0 e 1, com ou sem artefato no campo. Os dois primeiros modos saem certos', () => {
+prova('Rakdos Charm', 'escolha um: exila o cemitério do jogador alvo; destrói artefato alvo; cada criatura causa 1 de dano ao controlador dela', () => {
   const X = 'Rakdos Charm'; const base = [[0, SW], [0, MT]];
   const e = cena({ campo: base, mao: [[0, X], A] }); noCemit(e, HG, 1); noCemit(e, LB, 1); noCemit(e, GB, 0); joga(e, X, ou(modos(0), alvoJ(1))); igual(cemitDe(e, 1), [], 'o cemitério dele foi exilado'); ok(exilado(e, HG) && exilado(e, LB)); ok(cemit(e).includes(GB), 'o meu ficou');
   const m = cena({ campo: base, mao: [[0, X], A] }); noCemit(m, HG, 1); noCemit(m, GB, 0); joga(m, X, ou(modos(0), alvoJ(0))); ok(!cemit(m).includes(GB), 'posso mirar o meu'); ok(cemitDe(m, 1).includes(HG), 'o dele fica');
@@ -211,7 +211,7 @@ prova('Sapphire Medallion', 'mágicas azuis que você conjura custam {1} a menos
   ok(pode([[0, X], [0, X], [0, IS]], DV), 'dois Medallions: {U}');
   const e = cena({ campo: [[0, X], ...terrenos(2, 0, IS)], mao: [[0, DV], A] }); joga(e, DV); igual(mao(e), 3, 'resolveu pagando duas');
 });
-reprovada('Aetherflux Reservoir', 'sempre que você conjura, ganha 1 de vida por mágica conjurada no turno; pague 50 de vida: 50 de dano em qualquer alvo', 'o ganho de vida sai um a menos: a 1ª mágica do turno dá 0, a 2ª dá 1, a 3ª dá 2 (o banco desconta 1 da contagem); deviam ser 1, 2 e 3. O pagar 50 de vida sai certo', () => {
+prova('Aetherflux Reservoir', 'sempre que você conjura, ganha 1 de vida por mágica conjurada no turno (contando ela); pague 50 de vida: 50 de dano em qualquer alvo', () => {
   {
   const X = 'Aetherflux Reservoir';
   const e = cena({ campo: [[0, X]], mao: [[0, OR], [0, OR], [0, OR], A] }); joga(e, OR); igual(vida(e, 0), 41, '1ª mágica: +1'); joga(e, OR); igual(vida(e, 0), 43, '2ª: +2'); joga(e, OR); igual(vida(e, 0), 46, '3ª: +3');
@@ -227,7 +227,7 @@ reprovada('Aetherflux Reservoir', 'sempre que você conjura, ganha 1 de vida por
   const j = c(60); ativa(j, X); resolveTudo(j, loga(alvoN(j, JB))); ok(cemitDe(j, 1).includes(JB), 'em planeswalker');
   }
 });
-reprovada('The Ozolith', 'criatura sua sai com marcadores: vão para o Ozolith; no seu combate pode mover todos para a criatura alvo', 'no combate, respondendo que sim com o alvo escolhido, nada se move: os 3 marcadores ficam no Ozolith (moverMarcador com qtd tudo entre duas permanentes no campo move 0). Juntar os marcadores de quem sai funciona', () => {
+prova('The Ozolith', 'criatura sua sai com marcadores: vão para o Ozolith; no seu combate pode mover todos para a criatura alvo', () => {
   {
   const X = 'The Ozolith'; const cen = () => { const e = cena({ campo: [[0, X], [0, GB], [0, HG], [1, VN]], mao: [A] }); return e; };
   for (const zona of ['cemiterio', 'exilio', 'mao']) { const e = cen(); bearsM(e).marc = { '+1/+1': 2, flying: 1 }; M.mover(e, bearsM(e).id, zona as any); segue(e); resolveTudo(e); const o = objN(e, 0, X); igual([marc(o, '+1/+1'), marc(o, 'flying')], [2, 1], 'saiu para ' + zona + ': todos os marcadores'); }
@@ -235,7 +235,8 @@ reprovada('The Ozolith', 'criatura sua sai com marcadores: vão para o Ozolith; 
   const c = cen(); bearsM(c).marc = { '+1/+1': 3 }; morre(c, bearsM(c)); andaAte(c, 'inicioCombate', loga(ou(sim, alvoN(c, HG)))); M.avancar(c); resolveTudo(c, loga(ou(sim, alvoN(c, HG)))); igual([marc(objN(c, 0, HG), '+1/+1'), marc(objN(c, 0, X), '+1/+1')], [3, 0], 'movidos para o Gigante'); igual(pt(c, objN(c, 0, HG)), [6, 6]);
   const n = cen(); bearsM(n).marc = { '+1/+1': 3 }; morre(n, bearsM(n)); const nn = ou(nao, alvoN(n, HG)); andaAte(n, 'inicioCombate', nn); M.avancar(n); resolveTudo(n, loga(nn)); igual(marc(objN(n, 0, X), '+1/+1'), 3, '"pode": recusei'); igual(marc(objN(n, 0, HG), '+1/+1'), 0);
   const q = cen(); bearsM(q).marc = { '+1/+1': 1 }; morre(q, bearsM(q)); const f = ou(sim, alvoN(q, VN)); andaAte(q, 'inicioCombate', f); M.avancar(q); resolveTudo(q, loga(f)); igual(marc(objN(q, 1, VN), '+1/+1'), 1, 'pode mirar criatura do oponente');
-  const t = cen(); objN(t, 0, X).marc = { '+1/+1': 2 }; const g = ou(sim, alvoN(t, HG)); doOponente(t, 'principal2', g); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'no combate do oponente não dispara');
+  const t = cen(); objN(t, 0, X).marc = { '+1/+1': 2 }; const g = (p: any) => t.turno.ativo === 1 ? ou(sim, alvoN(t, HG))(p) : p.tipo === 'talvez' ? 1 : -1;   // no meu combate (antes do turno dele) recuso
+  andaAte(t, 'manutencao', loga(g)); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'recusado no meu combate'); doOponente(t, 'principal2', g); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'no combate do oponente não dispara');
   }
 });
 const bearsM = (e: any) => objN(e, 0, GB);
@@ -273,7 +274,7 @@ prova('Spark Double', 'pode entrar como cópia de criatura ou planeswalker seu, 
 });
 const leal = (o: any) => marc(o, 'loyalty') || o.leal;
 
-reprovada('Ragavan, Nimble Pilferer', 'dano de combate a jogador: Tesouro e exila o topo dele, pode conjurar até o fim do turno; investida {1}{R}', 'deixa conjurar o card exilado com mana de qualquer cor (Vampire Nighthawk {1}{B}{B} sai com 3 Wastes + 1 Tesouro); o texto não dá isso. Tesouro, exílio, prazo e investida saem certos', () => {
+prova('Ragavan, Nimble Pilferer', 'dano de combate a jogador: Tesouro e exila o topo dele, pode conjurar até o fim do turno (com a mana normal); investida {1}{R}', () => {
   {
   const X = 'Ragavan, Nimble Pilferer';
   const vai = (topoDele: string, campo: any[] = []) => { const e = cena({ campo: [[0, X], ...campo], mao: [A] }); noGrim(e, topoDele, 1); ate(e, 'atacar'); atacaCom(e, objN(e, 0, X)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); e.turno.feito = false; return e; };

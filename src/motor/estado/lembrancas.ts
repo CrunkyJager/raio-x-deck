@@ -1,0 +1,47 @@
+// src/motor/estado/lembrancas.ts — o que o motor guarda ou lê "como era": a foto do atacante (Ramses), o X da mágica na
+// pilha (Mana Drain), a ordem do que volta ao grimório (Sensei's Divining Top), todos os marcadores de uma vez (The Ozolith)
+// e o objeto da vez no repetirCada (Rakdos Charm). Saiu daqui para não passar do teto de tamanho (testes/tamanho.test.ts).
+import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+
+// "attacked this turn by an Assassin you controlled" (Ramses): vale como o atacante era ao atacar, mesmo fora do campo,
+// com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
+M.fotoAtk = (e: Estado, id: number) => {
+  const d = M.dadoDe(e, e.objs[id]);
+  return { tipos: [...(d.tipos || [])], sub: [...(d.sub || [])], super: [...(d.super || [])] };
+};
+const SO_FOTO = ['tipo', 'sub', 'super', 'ctrl'];
+const algum = (quer: string[] | undefined, tem: string[]) => !quer || quer.some(t => tem.includes(t));
+const bateFoto = (r: any, f: any, voce: number) => algum(f.tipo, r.foto.tipos) && algum(f.sub, r.foto.sub) && algum(f.super, r.foto.super)
+  && (!f.ctrl || (f.ctrl === 'voce' ? r.j === voce : f.ctrl === 'oponente' ? r.j !== voce : false));
+/** o jogador j foi atacado neste turno por um atacante que bate em f? (filtro só de tipo/controlador: pela foto; o resto: vivo) */
+M.foiAtacadoPor = (e: Estado, j: number | undefined, f: any, ctx: Ctx) => (e.turno.ataques || []).some((r: any) => !r.entrou && r.jog === j
+  && (r.foto && Object.keys(f).every(k => SO_FOTO.includes(k)) ? bateFoto(r, f, ctx.voce) : e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx)));
+
+// na pilha, o valor de mana conta o X escolhido (202.3e): Mana Drain, "spell with mana value N or less"
+M.vmComX = (o: Obj, d: any) => o.zona === 'pilha' && o.pil && o.pil.x && d.custo && d.custo.x ? { ...d, vm: (d.vm || 0) + d.custo.x * o.pil.x } : d;
+
+// cavar com resto ao grimório "in any order" (Sensei's Divining Top, Ponder): quem resolve escolhe; a 1ª escolhida fica em
+// cima (no fundo, a 1ª fica mais perto do topo). "in a random order" é o aleatorio da carta (e sem quem perguntar, a ordem fica).
+M.ordemResto = (f: any, ctx: Ctx, ask: any, resto: number[]): number[] => {
+  if (f.resto !== 'grimorio' || f.aleatorio || !ask || resto.length < 2) return resto;
+  const ord: number[] = [], falta = resto.slice();
+  while (falta.length > 1) {
+    const [id] = M.escolherN(ask, ctx.voce, f.fundo ? 'ordemFundo' : 'ordemTopo', falta, 1, { ctx: { op: 'cavar' } });
+    if (id === undefined) break;
+    ord.push(id); falta.splice(falta.indexOf(id), 1);
+  }
+  return [...ord, ...falta];
+};
+
+// "move all counters from it onto target creature" (The Ozolith, 122.6): cada tipo, todos, entre duas permanentes no campo
+M.moverTodosMarc = (e: Estado, de: Obj, para: Obj) => {
+  for (const [t, n] of Object.entries<any>({ ...de.marc })) if (n > 0) { de.marc[t] = 0; M.porMarcadores(e, para, t, n); }   // porta-ok
+};
+
+// repetirCada de objetos: o objeto da vez (fonte 'cadaAtual') e o controlador dele (quem 'controladorDoAtual'):
+// "each creature deals 1 damage to its controller" (Rakdos Charm)
+M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts ? o : null; };
+M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : M.objDaVez(e, ctx)?.ctrl;
+  return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
+};

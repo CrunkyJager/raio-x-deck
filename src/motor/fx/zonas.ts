@@ -271,7 +271,7 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
+      const ordR = M.ordemResto(f, ctx, ask, resto), ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
@@ -279,7 +279,7 @@ Object.assign(H, {
       if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
       if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
-        const r = f.resto === 'grimorio' && !f.fundo ? resto.slice().reverse() : resto;
+        const r = f.resto === 'grimorio' && !f.fundo ? ordR.slice().reverse() : ordR;   // ordR: perguntada antes de mexer
         if (f.aleatorio) M.embaralhar(e, r);                        // "in a random order" (Thassa's Oracle)
         for (const id of r) M.mover(e, id, f.resto, { topo: !f.fundo });
       }

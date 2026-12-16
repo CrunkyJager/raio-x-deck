@@ -1,12 +1,12 @@
 // src/motor/fx/jogo.ts — biblioteca de efeitos: dano, vida, mana, combate, turnos extras e mecânicas de jogo (CR 120, 119, 106, 500, 506).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Atacante, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
-import { H, emOk, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
+import { H, emOk, dentroObj, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
 
 Object.assign(H, {
   dano: {
     campos: ['fonte', 'excedente'],
-    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
+    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (f.fonte === 'cadaAtual' && dentroObj > 0) || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
     fx(e: Estado, f: Efeito, ctx: Ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que

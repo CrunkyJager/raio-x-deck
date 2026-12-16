@@ -10,16 +10,14 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
   a prova tentava conjurar o 2º Llanowar e quebrava — agora confere com podeConjurar.
 - Ramses: condição `se.atacadoPor` (esquema, carta.ts, efeitos.ts, filtros.ts) e aceita em gatilho (gatilhos.ts:37 — era isso
   que travava); prova com controle (Urso não é Assassino: não vence).
+- Quem prova agora (lote 65+): EXARCH-SONNET; avisos de conserto vão para ele.
 - EXARCH @ 1b549723: Zoyowa's Justice e Kozilek's Command PROVADAS.
 
+## Feito (rodada 3, 16/12)
+- Ramses de novo @ eec61162 (PASSOU no EXARCH-SONNET; faltava o teto do tamanho.test, resolvido nesta rodada).
+- Lote 64-66: Mana Drain, Animate Dead, Sensei's Divining Top, Sylvan Library, Aetherflux, Ozolith, Ragavan, Rakdos Charm,
+  Plaza of Heroes, Conjurer's Closet. Peças novas em estado/lembrancas.ts (teto de tamanho). 12 cartas "random order" com aleatorio.
+- Fila dividida (FARSEER 16/12): WRAITHSEER-SO (Sonnet) pega os lotes 67-69; NÃO mexer nessas 12.
+
 ## Abertas (fila)
-- Maralen: uma vez por turno, entre todas as exiladas pela Maralen no turno (precisa permissão de grupo, não por gatilho).
-- Tivit (voto de todos), Pramikon (lugar à mesa/direção), Deadpool (trocar caixa de texto), Mr. House (evento de dado +
-  mana de Tesouro gasta), Obeka (terminar o turno, 723.1), The Reality Chip (jogar do topo).
-- EXARCH 16/12 (em provas-falhas): Grenzo, Havoc Raiser (modo incitar nunca oferecido).
-- FARSEER/EXARCH 16/12: Stalactite Dagger (todos os tipos de criatura de verdade,
-  não só a palavra metamorfo) e Carpet of Flowers (recusar a mana não gasta a vez do turno).
-- Lote 64 (ramo origin/prova-sonnet-64 @ 8e7cdc7e, mesa-lote64.test.ts; depois das acima): Mana Drain (X da anulada no
-  valor de mana), Animate Dead (proteção contra preto: Aura ao cemitério e criatura sacrificada), Sensei's Divining Top
-  ({1} não pergunta a ordem; Ponder/Preordain usam o mesmo cavar), Sylvan Library (3ª escolha; carta paga volta ao topo).
-  Conferir cada uma pelo Oracle antes de mexer.
+- Maralen; Tivit, Pramikon, Deadpool, Mr. House, Obeka, The Reality Chip; Grenzo; Stalactite Dagger; Carpet of Flowers.
