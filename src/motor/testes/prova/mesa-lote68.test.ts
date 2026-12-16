@@ -119,7 +119,7 @@ prova('Maze of Ith', '{T}: desvire a criatura atacante alvo e previna o dano de 
   const b = vai(true); ok(objN(b.e, 0, GB), 'o bloqueador sobrevive'); igual(b.h.dano, 0, 'ela não toma dano');
   const m = cena({ campo: [[0, X], [0, HG]], mao: [A] }); const h = objN(m, 0, HG); ate(m, 'atacar'); atacaCom(m, h); fecha(m, 'atacar'); meu(m, X, alvoN(m, HG)); ok(!h.virada, 'a minha também desvira'); andaAte(m, 'principal2'); igual(vida(m, 1), 40, 'e não causa dano');
 });
-reprovada('Talon Gates of Madara', 'Portão; ao entrar, até uma criatura alvo sai de fase; {T}: {C}; {1},{T}: qualquer cor; {4}: ponha da sua mão no campo', 'o "{4}: ponha este card da sua mão no campo" nunca é oferecido. O resto (sair de fase e voltar, mana) sai certo', () => {
+prova('Talon Gates of Madara', 'Portão; ao entrar, até uma criatura alvo sai de fase; {T}: {C}; {1},{T}: qualquer cor; {4}: ponha da sua mão no campo', () => {
   const X = 'Talon Gates of Madara';
   const e = cena({ campo: [[1, HG]], mao: [[0, X], A] }); const h = objN(e, 1, HG); terreno(e, X, alvoN(e, HG)); ok(!noCampo(e, 1).includes(HG) && h.zona === 'faseado', 'saiu de fase: ' + h.zona); const t = objN(e, 0, X); ok(!t.virada, 'entra desvirado'); ok(M.dadoDe(e, t).sub.includes('Gate'));
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); ok(noCampo(e, 1).includes(HG), 'volta na etapa de desvirar do dono');
@@ -183,7 +183,7 @@ prova('Champion of Lambholt', '1/1; criaturas de poder menor não bloqueiam as s
   const b = cena({ campo: [[0, X, { obj: { marc: { '+1/+1': 2 } } }], [0, LE], [1, GB], [1, HG], [1, DM]], mao: [A] }); const l = bloqueadores(b, objN(b, 0, LE)); ok(!l.includes(GB), 'poder 2 < 3 não bloqueia o Elfo: ' + l); ok(l.includes(HG) && l.includes(DM), 'poder 3 ou mais bloqueia: ' + l);
   const k = cena({ campo: [[0, X, { obj: { marc: { '+1/+1': 2 } } }], [1, GB], [1, HG]], mao: [A] }); const l2 = bloqueadores(k, objN(k, 0, X)); ok(!l2.includes(GB) && l2.includes(HG), 'vale para ele também: ' + l2);
 });
-reprovada('Displacer Kitten', '2/2; sempre que você conjurar mágica que não é criatura, exile até um permanente seu que não é terreno e devolva-o', 'ficha exilada volta ao campo (deveria deixar de existir). O resto (volta nova, até um, só meus não terrenos, ao dono) sai certo', () => {
+prova('Displacer Kitten', '2/2; sempre que você conjurar mágica que não é criatura, exile até um permanente seu que não é terreno e devolva-o', () => {
   const X = 'Displacer Kitten';
   const e = cena({ campo: [[0, X], [0, GB, { obj: { marc: { '+1/+1': 2 } } }], [0, FO], [1, HG], [0, W]], mao: [[0, SR], A] }); igual(pt(e, objN(e, 0, X)), [2, 2]); const al: string[] = []; const antes = objN(e, 0, GB).ts; joga(e, SR, listaAlvos(e, al, alvoN(e, GB))); ok(!al.includes(FO) && !al.includes(W) && !al.includes(HG), 'só meus não terrenos: ' + al); const g = objN(e, 0, GB); ok(g && mais1(g) === 0, 'voltou novo, sem marcadores'); ok(g.ts !== antes, 'objeto novo');
   const n = cena({ campo: [[0, X], [0, GB, { obj: { marc: { '+1/+1': 2 } } }], [0, MT]], mao: [[0, SR], A] }); joga(n, SR, nada); igual(mais1(objN(n, 0, GB)), 2, 'até um: posso não escolher');
@@ -193,7 +193,7 @@ reprovada('Displacer Kitten', '2/2; sempre que você conjurar mágica que não �
   // devolve ao campo sob o controle do DONO
   const d = cena({ campo: [[0, X], [1, HG], ...terrenos(4, 0, MT)], mao: [[0, 'Threaten'], [0, SR], A] }); joga(d, 'Threaten', ou(alvoN(d, HG), nada)); joga(d, SR, alvoN(d, HG)); ok(objN(d, 1, HG), 'volta ao dono: ' + noCampo(d));
 });
-reprovada('Opposition Agent', 'lampejo; 3/2; você controla a busca do oponente; o que ele achar é exilado e você pode jogar com mana de qualquer cor', 'só lampejo e 3/2 existem: a busca do oponente não é controlada nem exila o card achado (o banco marca em "falta")', () => {
+prova('Opposition Agent', 'lampejo; 3/2; você controla a busca do oponente; o que ele achar é exilado e você pode jogar com mana de qualquer cor', () => {
   const X = 'Opposition Agent';
   const l = cena({ campo: terrenos(3, 0, SW), mao: [[0, X], A] }); l.turno.ativo = 1; ok(podeConj2(l, X), 'lampejo'); joga(l, X); igual(pt(l, objN(l, 0, X)), [3, 2]);
   const e = cena({ campo: [[0, X]], mao: [A] }); noGrim(e, HG, 1); oponenteConjura(e, 'Diabolic Tutor', 4, SW); resolveTudo(e, loga(escolhe(e, HG))); ok(naZona(e, 1, 'exilio').includes(HG) && !naMaoTem(e, HG, 1), 'o card achado vai ao exílio: ' + naZona(e, 1, 'mao'));
@@ -233,7 +233,16 @@ prova('Culling Ritual', 'destrói cada permanente não terreno de valor de mana 
   ok(cemit(e).includes(LE) && cemit(e, 1).includes(GB) && cemit(e, 1).includes(SR), 'os baratos'); ok(objN(e, 1, HG), 'valor 4 fica'); ok(objN(e, 1, IS) && objN(e, 0, SW), 'terrenos ficam'); ok(objN(e, 1, 'Darksteel Myr'), 'indestrutível fica');
   const r: any = e.jogs[0].reserva; igual((r.B || 0) + (r.G || 0), 3, 'três destruídos (o indestrutível não conta): ' + JSON.stringify(r)); ok(!r.W && !r.U && !r.R && !r.C);
 });
-reprovada("Tibalt's Trickery", 'anule a mágica alvo; o controlador moi 1 a 3, exila até um não terreno de outro nome e pode conjurá-lo de graça', 'só anula: não moi, não exila e não há conjuração de graça (o banco marca em "falta")', () => {
+prova("Tibalt's Trickery", 'anule a mágica alvo; o controlador moi 1 a 3, exila até um não terreno de outro nome e pode conjurá-lo de graça', () => {
   const X = "Tibalt's Trickery";
   const e = cena({ campo: terrenos(2, 0, MT), mao: [[0, X], A] }); noGrim(e, GB, 1); noGrim(e, W, 1); noGrim(e, W, 1); noGrim(e, W, 1); oponenteConjura(e, DV, 3); const t = grim(e, 1); conj(e, X); resolveTudo(e, loga(p => p.tipo === 'alvo' ? 0 : -1)); ok(cemit(e, 1).includes(DV), 'anulada'); ok(grim(e, 1) < t, 'moeu');
+});
+prova('Opposition Agent', 'quem controla o Agent escolhe na busca do oponente e pode conjurar o achado com mana de qualquer cor', () => {
+  const e = cena({ campo: [[0, 'Opposition Agent'], ...terrenos(4, 0, 'Wastes')], mao: [A] }); noGrim(e, HG, 1); oponenteConjura(e, 'Diabolic Tutor', 4, SW); let quem = -1; resolveTudo(e, loga((p: any) => { if (p.tipo === 'buscar') quem = p.j; return escolhe(e, HG)(p); })); igual(quem, 0, 'eu escolho');
+  for (let g = 0; e.turno.ativo !== 0 && g < 6; g++) { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); }
+  ok(podeConjurar(e, HG), 'posso conjurar o exilado só com {C}'); conj(e, HG); resolveTudo(e, loga(() => -1)); ok(objN(e, 0, HG), 'entra sob meu controle');
+});
+prova("Tibalt's Trickery", 'depois de anular: exila até um não terreno de outro nome, o dono pode conjurar de graça, o resto vai para o fundo', () => {
+  const e = cena({ campo: terrenos(2, 0, MT), mao: [[0, "Tibalt's Trickery"], A] }); noGrim(e, GB, 1); for (let i = 0; i < 5; i++) noGrim(e, W, 1); oponenteConjura(e, DV, 3); const t = grim(e, 1); conj(e, "Tibalt's Trickery"); resolveTudo(e, loga(p => p.tipo === 'alvo' ? 0 : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1));
+  ok(noCampo(e, 1).includes(GB), 'conjurou o urso de graça'); const moidas = cemit(e, 1).filter((n: string) => n === W).length; ok(moidas >= 1 && moidas <= 3, 'moeu 1 a 3: ' + moidas); igual(grim(e, 1), t - 1 - moidas, 'as exiladas voltaram ao fundo'); igual(naZona(e, 1, 'exilio'), []);
 });
