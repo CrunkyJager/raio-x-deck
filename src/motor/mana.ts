@@ -98,14 +98,14 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
     if (f.se && !M.condicao(e, f.se, { voce: o.ctrl, este: o.id })) continue;
     if (f.prod === 'cadaCorSuas') {                // "para cada cor entre as permanentes que você controla, adicione uma daquela cor" (Faeburrow Elder): um pacote só
       const cs = M.coresEntre(e, e.campo.map(id => e.objs[id]).filter(x => x.ctrl === o.ctrl));
-      pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += 1; return n; });
-      continue;
+      pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += 1; return n; }); continue;
     }
     if (M.corNaHora(atv, f)) { const n = M.pacCorNaHora(e, o, f, pac); if (!n) return null; pac = n; continue; }   // Nykthos (mana-plano.ts)
     const cs = M.coresDeProd(e, o, f.prod), q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x, tirados: ctx.tirados });   // tirados: Mana Battery
     if (!cs || q === null) return null;
     if (!cs.length || q <= 0) continue;
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }
+    if (f.combinar && cs.length > 1 && q > 1) { pac = pac.flatMap(p => M.pacCombinar(cs, q, p)); continue; }   // mana-plano.ts
     const novo: any[] = [];
     for (const p of pac) for (const c of cs) { const n = { ...p }; n[c] += q; novo.push(n); }
     pac = novo;

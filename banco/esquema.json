@@ -510,9 +510,10 @@
       "cadaAtual",
       "doEvento",
       "atacado",
-      "encantado"
+      "encantado",
+      "feridosCombatePorEste"
      ],
-     "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse)"
+     "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
     },
     "dono": {
      "enum": [
@@ -1987,6 +1988,14 @@
      "$ref": "#/$defs/objeto",
      "description": "lutar: com quem"
     },
+    "entre": {
+     "enum": ["maisVida"],
+     "description": "repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos (\"choose a player with the most life or tied for most life\", The Black Gate)"
+    },
+    "pares": {
+     "type": "boolean",
+     "description": "lutar: cada objeto de em luta com um DIFERENTE de com (\"each of those tokens fights a different one of those creatures\", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta"
+    },
     "so": {
      "$ref": "#/$defs/filtro",
      "description": "mana: só pode ser gasta em mágica/habilidade que bata no filtro (Unclaimed Territory, Cavern of Souls)"
@@ -2074,7 +2083,7 @@
     },
     "combinar": {
      "type": "boolean",
-     "description": "op mana com prod em lista: cada mana escolhe a sua cor (\"in any combination of {R} and/or {G}\", Grand Warlord Radha); sem ele as qtd saem todas numa cor só"
+     "description": "op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor (\"in any combination of {R} and/or {G}\", Grand Warlord Radha; \"of colors\", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só"
     },
     "ficaNoTurno": {
      "type": "boolean",

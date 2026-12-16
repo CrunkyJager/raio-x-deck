@@ -172,3 +172,21 @@ M.multiplicarMana = (e: Estado, j: number, pac: Mana[]) => {
   }
   return vezes === 1 ? pac : pac.map(p => { const n = { ...p }; for (const c of TIPOS) n[c] *= vezes; return n; });
 };
+// "add X mana in any combination of colors / of {R} and/or {G}" (Cascading Cataracts, Selvala, Relic of Sauron; CR 106.1a):
+// cada mana escolhe a sua cor. Os pacotes são as distribuições de q manas entre as cores cs (campo combinar da op mana), somadas a base;
+// sem combinar as q saem todas numa cor só. Com q grande a lista explode: ficam as de até m cores distintas (m o maior
+// que cabe em TETO_COMB), em ordem de menos cores para mais — custo com mais cores que isso não é o caso comum.
+const TETO_COMB = 126;
+const binom = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana()): Mana[] => {
+  const k = cs.length, conta = (m: number) => { let t = 0; for (let i = 1; i <= Math.min(m, k, q); i++) t += binom(k, i) * binom(q - 1, i - 1); return t; };
+  let m = Math.min(k, q); while (m > 1 && conta(m) > TETO_COMB) m--;
+  const out: Mana[][] = Array.from({ length: m + 1 }, () => []);
+  const vai = (i: number, resto: number, atual: Mana, usadas: number) => {
+    if (usadas > m) return;
+    if (i === k - 1) { const n = { ...atual }; if (resto > 0) { n[cs[i]] += resto; usadas++; } if (usadas <= m) out[usadas].push(n); return; }
+    for (let v = resto; v >= 0; v--) { const n = { ...atual }; n[cs[i]] += v; vai(i + 1, resto - v, n, usadas + (v > 0 ? 1 : 0)); }
+  };
+  vai(0, q, { ...base }, 0);
+  return out.flat();
+};

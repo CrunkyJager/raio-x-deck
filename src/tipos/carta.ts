@@ -272,9 +272,18 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
    */
-  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
+  ctrl?:
+    | 'voce'
+    | 'oponente'
+    | 'qualquer'
+    | 'alvo'
+    | 'cadaAtual'
+    | 'doEvento'
+    | 'atacado'
+    | 'encantado'
+    | 'feridosCombatePorEste';
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */
@@ -1143,6 +1152,14 @@ export interface RxFx {
    */
   com?: RxObjeto;
   /**
+   * repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos ("choose a player with the most life or tied for most life", The Black Gate)
+   */
+  entre?: 'maisVida';
+  /**
+   * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
+   */
+  pares?: boolean;
+  /**
    * mana: só pode ser gasta em mágica/habilidade que bata no filtro (Unclaimed Territory, Cavern of Souls)
    */
   so?: RxFiltro;
@@ -1209,7 +1226,7 @@ export interface RxFx {
    */
   aleatorio?: boolean;
   /**
-   * op mana com prod em lista: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha); sem ele as qtd saem todas numa cor só
+   * op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha; "of colors", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só
    */
   combinar?: boolean;
   /**

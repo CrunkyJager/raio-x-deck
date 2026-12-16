@@ -13496,6 +13496,67 @@ caso('701.21', "lote 122 — Tragic Arrogance: para cada jogador, VOCÊ escolhe 
   igual([[...quem], e.campo.map(id => e.objs[id].ctrl + ':' + e.objs[id].n).sort()], [[0], ['0:Grizzly Bears', '1:Forest', '1:Grizzly Bears', '1:Sol Ring']], 'só você foi perguntado; ficam os ursos, o artefato e o terreno');
 });
 
+caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana escolhe a sua cor — Relic of Sauron dá as 6 combinações de 2 entre U/B/R e paga {U}{B}; Gilded Lotus ("de uma cor só") não', () => {
+  const e = cena({ campo: [[0, 'Relic of Sauron']] });
+  igual(M.fontesDeMana(e, 0)[0].pacotes.map(M.fmtMana).sort(), ['BB', 'BR', 'RR', 'UB', 'UR', 'UU']);
+  ok(M.planoMana(e, 0, { p: ['U', 'B'] }), '{U}{B} com uma ativação');
+  const g = cena({ campo: [[0, 'Gilded Lotus']] });
+  igual(M.fontesDeMana(g, 0)[0].pacotes.map(M.fmtMana), ['WWW', 'UUU', 'BBB', 'RRR', 'GGG'], 'controle: três de uma cor');
+  ok(!M.planoMana(g, 0, { p: ['U', 'B'] }), 'uma cor só não paga {U}{B}');
+  const dez = M.pacCombinar(['W', 'U', 'B', 'R', 'G'], 10);
+  ok(dez.length <= 126 && dez.every((m: Mana) => M.somaMana(m) === 10), 'X grande: a lista tem teto e cada pacote soma X');
+  ok(dez.some((m: Mana) => m.G === 10) && dez.some((m: Mana) => m.W === 5 && m.B === 5), 'uma cor só e misturas');
+});
+caso('605.3a', 'família "mana em qualquer combinação": Calciform Pools ({1}, tirar X marcadores de armazenamento: X em qualquer combinação de {W} e {U}) — tira 3, escolhe WUU depois do X; Sand Silos (uma cor) segue igual', () => {
+  const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], mao: [[0, 'Lightning Bolt']] }); const c = objN(e, 0, 'Calciform Pools');
+  e.jogs[0].reserva.C = 1; M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === c.id);
+  igual(e.perg.tipo, 'x'); respE(e, o => o.v === 3);
+  igual(e.perg.tipo, 'escolha'); igual(e.perg.ops.map(o => o.v).sort(), ['UUU', 'WUU', 'WWU', 'WWW']); respE(e, o => o.v === 'WUU');
+  igual([e.jogs[0].reserva.W, e.jogs[0].reserva.U, e.jogs[0].reserva.C, c.marc.storage || 0, c.virada], [1, 2, 0, 0, false], 'o {1} saiu da reserva, sem virar');
+  const s = cena({ campo: [[0, 'Sand Silos', { obj: { marc: { storage: 2 } } }]], mao: [[0, 'Brainstorm']] }); const b = objN(s, 0, 'Sand Silos');
+  M.avancar(s); respE(s, o => o.a === 'manaEsc' && o.id === b.id); if (s.perg && s.perg.tipo === 'x') respE(s, o => o.v === 2);
+  igual([s.jogs[0].reserva.U, b.marc.storage || 0], [2, 0], 'Sand Silos: tira 2, UU');
+});
+caso('207.2c', 'palavra de habilidade ("Unlock Ability —", Sphere Grid) não tem regra: a estática vale sempre — só as minhas criaturas COM marcador +1/+1 têm alcance e atropelar', () => {
+  const e = cena({ campo: [[0, 'Sphere Grid'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Hill Giant']] });
+  const u = objN(e, 0, 'Grizzly Bears'), l = objN(e, 0, 'Llanowar Elves'), h = objN(e, 1, 'Hill Giant');
+  M.porMarcadores(e, u, '+1/+1', 1); M.porMarcadores(e, h, '+1/+1', 1); e.vCamada = (e.vCamada || 0) + 1;
+  ok(M.temKw(e, u, 'alcance') && M.temKw(e, u, 'atropelar'), 'Urso com marcador');
+  ok(!M.temKw(e, l, 'alcance') && !M.temKw(e, l, 'atropelar'), 'Elfo sem marcador não');
+  ok(!M.temKw(e, h, 'alcance') && !M.temKw(e, h, 'atropelar'), 'criatura do oponente com marcador não');
+});
+caso('701.14', 'lutar em pares (pares: "each of those tokens fights a different one of those creatures"): cada ficha luta com uma criatura diferente; ficha que sobra não luta', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [1, 'Colossal Dreadmaw']] });
+  const fs = M.criarFichas(e, 0, { pt: [4, 4], cores: 'G', tipos: ['Creature'], sub: ['Beast'] }, 3);
+  M.executar(e, { op: 'lutar', em: 'criadas', com: { todos: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' } }, pares: true },
+    ctxT(0, { criadas: fs.map((o: Obj) => ({ id: o.id, ts: o.ts })) }), null);
+  igual([objN(e, 1, 'Hill Giant').dano, objN(e, 1, 'Colossal Dreadmaw').dano], [4, 4], 'cada criatura lutou uma vez');
+  igual(fs.map((o: Obj) => o.dano).sort(), [0, 3, 6], 'uma ficha levou 3, outra 6, a terceira não lutou');
+});
+caso('611.2c', 'família "esse jogador preso no efeito": The Black Gate — só quem tem mais vida (ou empatado) é escolhido; o "não pode ser bloqueada por criaturas daquele jogador" fica preso nele até o fim do turno', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Black Gate'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Hill Giant']] });
+  e.jogs[0].vida = 20; e.jogs[1].vida = 40; e.jogs[2].vida = 40; const u = objN(e, 0, 'Grizzly Bears');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'The Black Gate' && e.objs[o.id].ctrl === 0);
+  let vistos: number[] = [];
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o === u.id) : p.tipo === 'jogador' ? (vistos = p.ops.map(o => o.jog), p.ops.findIndex(o => o.jog === 2)) : -1);
+  igual(vistos.sort(), [1, 2], 'empatados com 40: os dois; eu (20) não');
+  const t = (e.efTemp || []).find(x => x.ids && x.ids.some((r: Ref) => r.id === u.id)); ok(t, 'efeito no Urso');
+  igual(t!.est[0].por.ctrl, 'jog2', 'preso no jogador escolhido');
+  ok(M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 2, 'Hill Giant')), 'o Gigante do escolhido não bloqueia');
+  ok(!M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 1, 'Hill Giant')), 'o do outro empatado bloqueia');
+});
+caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite): só o dano DE COMBATE desta fonte conta; minhas permanentes e as de quem não levou ficam; uma vez por turno', () => {
+  const mk = () => {
+    const e = cena({ jogs: 3, campo: [[0, 'Steel Hellkite'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Mind Stone'], [1, 'Grizzly Bears'], [1, 'Mind Stone'], [2, 'Grizzly Bears']] });
+    return { e, h: objN(e, 0, 'Steel Hellkite') };
+  };
+  const ativaX = (e: EstadoTeste, h: Obj, x: number) => { M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === h.id && o.k === 1); if (e.perg.tipo === 'x') respE(e, o => o.v === x); resolveCom(e); };
+  const { e, h } = mk(); M.evento(e, { ev: 'dano', fonte: h.id, combate: true, q: 5, jog: 1 }); M.evento(e, { ev: 'dano', fonte: h.id, combate: false, q: 1, jog: 2 });
+  ativaX(e, h, 2);
+  igual([e.jogs[1].zonas.cemiterio.length, e.jogs[2].zonas.cemiterio.length, e.jogs[0].zonas.cemiterio.length], [2, 0, 0], 'só as do jogador 1 (combate); o 2 levou dano fora de combate; as minhas ficam');
+  M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
+  const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

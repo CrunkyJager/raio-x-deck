@@ -223,7 +223,7 @@ const PROC = {
     const j = P.j, o = e.objs[P.id], a = M.atvDe(e, o)[P.k], c = a.custo;
     if (!M.podeManaEsc(e, j, o, P.k)) throw new Error('mana ilegal: ' + o.n);
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);        // "remove any number of charge counters" (Mana Battery)
-    const pac = pacotesEsc(e, o, a, tir)[P.escolha || 0];            // antes de pagar: o custo pode mudar o que ela produz
+    const pac = M.pacoteDoX(e, j, o, a, tir, P.escolha || 0, ask);   // antes de pagar: o custo pode mudar o que ela produz (manaesc.ts)
     const fis = escolherCustoFisico(e, j, c, o.id, null, ask);
     e.proc = null;
     const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n);

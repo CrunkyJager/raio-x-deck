@@ -1,7 +1,7 @@
 // src/motor/estado/lembrancas.ts — o que o motor guarda ou lê "como era": a foto do atacante (Ramses), o X da mágica na
 // pilha (Mana Drain), a ordem do que volta ao grimório (Sensei's Divining Top), todos os marcadores de uma vez (The Ozolith)
 // e o objeto da vez no repetirCada (Rakdos Charm). Saiu daqui para não passar do teto de tamanho (testes/tamanho.test.ts).
-import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
 // "attacked this turn by an Assassin you controlled" (Ramses): vale como o atacante era ao atacar, mesmo fora do campo,
 // com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
@@ -95,3 +95,12 @@ M.vizinhoAtacavel = (e: Estado, a: number): number | undefined => {
 };
 M.soVizinho = (e: Estado, a: number, r: any[]) => { const viz = M.vizinhoAtacavel(e, a);
   return viz === undefined ? r : r.filter(t => t.jog === viz || (t.o !== undefined && e.objs[t.o].ctrl === viz)); };
+// quem pode ser escolhido no "an opponent" / "choose a player" (efeitos.ts jogsDe): umOutroJogador tira os já escolhidos nesta
+// resolução; entre 'maisVida' ("choose a player with the most life or tied for most life", The Black Gate) deixa só os vivos
+// com a maior vida (como o dethrone, 702.105a)
+M.entreOk = (f: Efeito) => f.entre === undefined || (f.entre === 'maisVida' && (f.cada === 'umJogador' || f.cada === 'oponente'));
+M.jogsEscolhiveis = (e: Estado, f: Efeito, vivos: number[], voce: number, antes: { jog: number }[]) => {
+  const max = Math.max(...vivos.map(j => e.jogs[j].vida));
+  return vivos.filter(j => (f.entre !== 'maisVida' || e.jogs[j].vida === max)
+    && (f.quem === 'oponente' ? j !== voce : f.quem === 'umJogador' || antes.every(a => a.jog !== j)));
+};

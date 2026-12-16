@@ -264,11 +264,14 @@ prova('Requisition Raid', 'os três modos juntos custam {W}+{3}: com 3 terrenos 
 const BG = 'The Black Gate';
 const pagaVida = (p: any) => p.tipo === 'aMenosQue' ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1;
 const naoVida = (p: any) => p.tipo === 'aMenosQue' ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1;
-reprovada('The Black Gate', '{1}{B},{T}: escolho o jogador com mais vida (ou empatado); a criatura alvo não pode ser bloqueada por criaturas dele neste turno', 'o banco anota em falta: a terceira habilidade ({1}{B},{T}: não pode ser bloqueada) não existe; entrar (pagar 3 de vida ou virado) e {T}: {B} saem certo', () => {
+prova('The Black Gate', '{1}{B},{T}: escolho o jogador com mais vida (ou empatado); a criatura alvo não pode ser bloqueada por criaturas dele neste turno', () => {
   const pg = cena({ mao: [[0, BG], A] }); const vp = vida(pg, 0); terreno(pg, BG, pagaVida); igual(vida(pg, 0), vp - 3, 'paguei 3 de vida'); ok(!objN(pg, 0, BG).virada, 'entrou desvirado'); igual(cores(manaDe(pg, BG)), 'B', '{T}: {B}');
   const np = cena({ mao: [[0, BG], A] }); const vn = vida(np, 0); terreno(np, BG, naoVida); igual(vida(np, 0), vn, 'não paguei'); ok(objN(np, 0, BG).virada, 'entrou virado');
-  const e = cena({ campo: [[0, BG], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(e, 0, GB).doente = false; e.jogs[1].vida = 40; ok(podeAtivar(e, BG), 'a habilidade de 2 mana existe');
+  const e = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(e, 0, GB).doente = false; e.jogs[1].vida = 60; ok(podeAtivar(e, BG), 'a habilidade de 2 mana existe');
   meu(e, BG, ou(alvoN(e, GB))); const bloq = bloqueadores(e, GB); ok(!bloq.includes(HG), 'o Gigante do jogador com mais vida não bloqueia: ' + bloq);
+  const z = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(z, 0, GB).doente = false; const bz = bloqueadores(z, GB); ok(bz.includes(HG), 'sem ativar: ' + bz);
+  const c = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(c, 0, GB).doente = false; c.jogs[0].vida = 50;
+  meu(c, BG, ou(alvoN(c, GB))); const bc = bloqueadores(c, GB); ok(bc.includes(HG), 'controle: eu tenho mais vida, sou o escolhido; o Gigante dele bloqueia');
 });
 
 // ---------- Homeward Path ----------
@@ -327,18 +330,20 @@ prova('Millikin', 'paga uma mágica de verdade: Millikin + Wastes conjuram Mind 
 const KP = 'Kambal, Profiteering Mayor';
 const DF = 'Dragon Fodder';
 const goblins = (e: any, j: number) => fichas(e, j).filter((o: any) => subs(e, o).includes('Goblin'));
-reprovada('Kambal, Profiteering Mayor', 'fichas do oponente: para cada uma crio uma ficha VIRADA que é cópia; fichas minhas: cada oponente perde 1 e eu ganho 1 por grupo', 'a cópia da ficha do oponente entra desvirada (o Oracle manda criar uma ficha virada); copiar (2 cópias) e o dreno de 1 por grupo saem certo', () => {
+prova('Kambal, Profiteering Mayor', 'fichas do oponente: para cada uma crio uma ficha VIRADA que é cópia; fichas minhas: cada oponente perde 1 e eu ganho 1 por grupo', () => {
   const m = cena({ campo: [...terr(2, MT), [0, KP]], mao: [[0, DF], A] }); igual(pt(m, objN(m, 0, KP)), [2, 4]); const w0 = vida(m, 0), w1 = vida(m, 1); joga(m, DF);
   igual(goblins(m, 0).length, 2, 'duas fichas'); igual(vida(m, 1), w1 - 1, 'ele perdeu 1 (um grupo)'); igual(vida(m, 0), w0 + 1, 'eu ganhei 1');
   const s0 = cena({ campo: terr(2, MT), mao: [[0, DF], A] }); const x = vida(s0, 1); joga(s0, DF); igual(vida(s0, 1), x, 'sem o Kambal sem dreno');
   const e = cena({ campo: [[0, KP], [0, 'Wastes']], mao: [A] }); const v0 = vida(e, 0), v1 = vida(e, 1); oponenteConjura(e, DF, 2, MT); resolveTudo(e);
   igual(goblins(e, 1).length, 2, 'ele tem 2 Goblins'); igual(goblins(e, 0).length, 2, 'eu tenho 2 cópias'); igual(pt(e, goblins(e, 0)[0]), [1, 1]); igual(vida(e, 1), v1 - 1, 'as cópias são fichas minhas: drenei 1'); igual(vida(e, 0), v0 + 1);
-  ok(goblins(e, 0).every((o: any) => o.virada), 'as cópias entram viradas');
+  // as cópias desviram na minha etapa de desvirar (o turno do oponente acabou acima): confere no mesmo turno
+  const t = cena({ campo: [[0, KP]], mao: [A] }); t.perg = null!; M.criarFichas(t, 1, { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Goblin'] }, 2); M.avancar(t); resolveTudo(t);
+  igual(t.turno.n, 2, 'mesmo turno'); igual(goblins(t, 0).length, 2, 'duas cópias'); ok(goblins(t, 0).every((o: any) => o.virada), 'as cópias entram viradas');
 });
 
 // ---------- Sphere Grid ----------
 const SG = 'Sphere Grid';
-reprovada('Sphere Grid', 'Destrancar: criaturas minhas com marcadores +1/+1 têm alcance e atropelar', 'o banco anota em falta: a "Unlock Ability" (alcance e atropelar para criaturas com marcador +1/+1) não existe; o marcador no dano de combate a jogador sai certo', () => {
+prova('Sphere Grid', 'Destrancar (Unlock Ability, palavra de habilidade): criaturas minhas com marcadores +1/+1 têm alcance e atropelar', () => {
   const e = cena({ campo: [[0, SG], [0, GB]], mao: [A] }); objN(e, 0, GB).doente = false; ataca(e, GB); const u = objN(e, 0, GB); igual(marc(u), 1);
   ok(kw(e, u, 'alcance') && kw(e, u, 'atropelar'), 'com marcador: alcance e atropelar'); igual(pt(e, u), [3, 3]);
   const n = entra(e, HG); ok(!kw(e, n, 'alcance') && !kw(e, n, 'atropelar'), 'sem marcador não ganha');
@@ -346,7 +351,7 @@ reprovada('Sphere Grid', 'Destrancar: criaturas minhas com marcadores +1/+1 têm
 
 // ---------- Goblin Engineer ----------
 const GE = 'Goblin Engineer';
-reprovada('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato (valor ≤ 3) do cemitério; o artefato sacrificado já está no cemitério e pode ser o alvo', 'sem outro artefato no cemitério a habilidade nem é oferecida: o alvo é exigido antes de pagar o custo, mas o artefato sacrificado como custo é alvo legal (Oracle). Buscar para o cemitério, valor ≤ 3, não devolver Wurmcoil e restrições saem certo', () => {
+prova('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato (valor ≤ 3) do cemitério; o alvo vem antes do custo, o artefato sacrificado não pode ser o alvo (ruling 2021-03-19)', () => {
   const b = cena({ campo: terr(2, MT), mao: [[0, GE], A] }); noGrim(b, SR); noGrim(b, GB); const l0: string[] = []; const m = mao(b), g = grim(b);
   joga(b, GE, ou(veOps(b, l0), escolhe(b, SR))); igual(pt(b, objN(b, 0, GE)), [1, 2]); ok(cemit(b).includes(SR), 'Sol Ring no cemitério'); ok(!naMaoTem(b, SR)); igual(mao(b), m - 1); igual(grim(b), g - 1); ok(l0.includes(SR) && !l0.includes(GB), 'só artefatos');
   const r = cena({ campo: terr(2, MT), mao: [[0, GE], A] }); noGrim(r, SR); joga(r, GE, ou(talvez(false), nada)); ok(!cemit(r).includes(SR), 'recusei');
@@ -354,7 +359,10 @@ reprovada('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato
   meu(e, GE, ou(noAlvo(e, l), escolhe(e, OT), alvoN(e, SR))); ok(cemit(e).includes(OT), 'sacrifiquei o Ornithopter'); ok(noCampo(e, 0).includes(SR), 'Sol Ring voltou'); ok(!l.includes('Wurmcoil Engine') && !l.includes('Mind Stone'), 'alvos: ' + l);
   const a = cena({ campo: [[0, GE], [0, MT]], mao: [A] }); objN(a, 0, GE).doente = false; noCemit(a, SR); ok(!podeAtivar(a, GE), 'sem artefato');
   const c = cena({ campo: [[0, GE, { doente: true }], [0, OT], [0, MT]], mao: [A] }); noCemit(c, SR); ok(!podeAtivar(c, GE), 'enjoada');
-  const f = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(f, 0, GE).doente = false; meu(f, GE, ou(escolhe(f, SR), alvoN(f, SR))); ok(noCampo(f, 0).includes(SR) && !cemit(f).includes(SR), 'o Sol Ring sacrificado volta: ' + noCampo(f, 0) + cemit(f));
+  // ruling 2021-03-19: o alvo é escolhido antes de pagar o custo (CR 601.2c → 601.2h, via 602.2b): o artefato sacrificado não é alvo
+  const f = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(f, 0, GE).doente = false; ok(!podeAtivar(f, GE), 'só o Sol Ring a sacrificar, sem carta no cemitério: não ativa');
+  const h = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(h, 0, GE).doente = false; noCemit(h, 'Mind Stone');
+  meu(h, GE, ou(escolhe(h, SR), alvoN(h, 'Mind Stone'))); ok(noCampo(h, 0).includes('Mind Stone') && cemit(h).includes(SR), 'sacrifica o Sol Ring, volta o Mind Stone: ' + noCampo(h, 0) + cemit(h));
 });
 
 // ---------- Painful Quandary ----------
@@ -375,17 +383,17 @@ prova('Painful Quandary', 'mão vazia: não dá para descartar, perde 5; minhas 
 
 // ---------- Steel Hellkite ----------
 const SH = 'Steel Hellkite';
-reprovada('Steel Hellkite', '{X}: destruir cada permanente não terreno com valor de mana X cujo controlador sofreu dano de combate desta criatura neste turno (uma vez por turno)', 'o banco anota em falta: a habilidade {X} não existe; 5/5 voadora e {2}: +1/+0 saem certo', () => {
+prova('Steel Hellkite', '{X}: destruir cada permanente não terreno com valor de mana X cujo controlador sofreu dano de combate desta criatura neste turno (uma vez por turno)', () => {
   const b = cena({ campo: [[0, SH], ...terr(6, W)], mao: [A] }); const h = objN(b, 0, SH); h.doente = false; igual(pt(b, h), [5, 5]); ok(kw(b, h, 'voar'), 'voar'); ok(M.temTipo(b, h, 'Artifact') && M.temTipo(b, h, 'Creature'));
   meu(b, SH); igual(pt(b, h), [6, 5], '+1/+0'); meu(b, SH); igual(pt(b, h), [7, 5], 'de novo');
   const e = cena({ campo: [[0, SH], ...terr(6, W), [1, HG], [1, GB], [1, 'Sol Ring'], [1, 'Mind Stone'], [1, SW]], mao: [A] }); objN(e, 0, SH).doente = false; const v = vida(e, 1);
   ataca(e, SH); igual(vida(e, 1), v - 5, 'dano de combate no oponente');
-  meu(e, SH, xis(3)); ok(cemit(e, 1).includes(HG) && !noCampo(e, 1).includes(HG), 'Gigante (3) destruído: ' + cemit(e, 1)); ok(noCampo(e, 1).includes(GB), 'Urso (2) fica'); ok(noCampo(e, 1).includes(SW), 'terreno fica');
+  meu(e, SH, xis(4), 1); ok(cemit(e, 1).includes(HG) && !noCampo(e, 1).includes(HG), 'Gigante (valor 4: {3}{R}) destruído com X=4: ' + cemit(e, 1)); ok(noCampo(e, 1).includes(GB), 'Urso (2) fica'); ok(noCampo(e, 1).includes(SW), 'terreno fica');
 });
 
 // ---------- Ezuri's Predation ----------
 const EP = "Ezuri's Predation";
-reprovada("Ezuri's Predation", 'para cada criatura dos oponentes crio uma Fera Phyrexiana 4/4 verde; cada ficha luta com uma criatura diferente', 'o banco anota em falta: as lutas não existem; as fichas 4/4 (uma por criatura dos oponentes) saem certo mas nada luta, as criaturas dos oponentes não morrem', () => {
+prova("Ezuri's Predation", 'para cada criatura dos oponentes crio uma Fera Phyrexiana 4/4 verde; cada ficha luta com uma criatura diferente', () => {
   const e = cena({ campo: [...terr(8, FO), [1, HG], [1, GB], [0, LE]], mao: [[0, EP], A] }); joga(e, EP); const f = fichas(e, 0);
   igual(f.length, 2, 'duas fichas (duas criaturas dele; a minha não conta)'); ok(f.every((o: any) => igual(pt(e, o), [4, 4]) === undefined && subs(e, o).includes('Beast') && subs(e, o).includes('Phyrexian')));
   ok(cemit(e, 1).includes(HG) && cemit(e, 1).includes(GB), 'as duas criaturas dele morrem na luta 4/4: ' + cemit(e, 1)); igual(f.map((o: any) => o.dano).sort(), [2, 3], 'as Feras levam 3 e 2 de dano');
@@ -434,7 +442,7 @@ prova('Thriving Bluff', 'desvirado só vira com {T}: quando entra virado não d�
 
 // ---------- Cascading Cataracts ----------
 const CC = 'Cascading Cataracts';
-reprovada('Cascading Cataracts', '{5},{T}: cinco mana em qualquer combinação de cores (Kambal {1}{W}{B} com W e B da mesma ativação)', 'os cinco mana saem todos da mesma cor: com a Cataracts + 5 Wastes não conjuro Kambal ({1}{W}{B}); indestrutível, {T}: {C} e cinco do mesmo B (Painful Quandary) saem certo', () => {
+prova('Cascading Cataracts', '{5},{T}: cinco mana em qualquer combinação de cores (Kambal {1}{W}{B} com W e B da mesma ativação)', () => {
   const o = cena({ campo: [[0, CC], [0, FO]], mao: [A] }); ok(kw(o, objN(o, 0, CC), 'indestrutivel')); igual(total(manaDe(o, CC), 'C'), 1); igual(cores(manaDe(o, CC)), '');
   oponenteConjura(o, 'Armageddon', 4, PL); resolveTudo(o); ok(!noCampo(o, 0).includes(FO), 'a Floresta foi destruída'); ok(noCampo(o, 0).includes(CC), 'a Cataracts sobrevive: ' + noCampo(o, 0));
   const ok5 = (carta: string, extra: number) => { const e = cena({ campo: [[0, CC], ...terr(extra, W)], mao: [[0, carta], A] }); return podeConjurar(e, carta); };
