@@ -2491,6 +2491,10 @@
           ],
           "description": "ganharControle: troca o controle de 'em' e deste (701.12b: só se os dois estão no campo com controladores diferentes; senão nada, e resultado = 0) (Gilded Drake, Vedalken Plotter)"
         },
+        "ptVivo": {
+          "const": true,
+          "description": "animar: p/r são a habilidade dada \"this creature's power and toughness are each equal to …\" (613.4b, camada 7b): a conta é relida sempre, com o controlador da criatura (Druid Class nível 3), não fixada na resolução (611.2c)"
+        },
         "barraKw": {
           "type": "boolean",
           "description": "animar: as de tiraKw também não podem ser ganhas enquanto durar (\"can't have or gain hexproof and shroud\", Arcane Lighthouse)"

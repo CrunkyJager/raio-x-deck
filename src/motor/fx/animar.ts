@@ -1,6 +1,7 @@
 // src/motor/fx/animar.ts — op animar (CR 613.1d/613.4b): o objeto vira um P/R com tipos (camadas 4 e 7b), "além dos
 // outros tipos". Saiu de fx/permanentes.ts na T18 (02/12/2026). Preso ao objeto (o.anim, mesmo ts), lido no M.dadoDe
-// (estado/dados.ts, misto em estado/base.ts). Os números são lidos na resolução (611.2c). Prazo: fimDoTurno sai na
+// (estado/dados.ts, misto em estado/base.ts). Os números são lidos na resolução (611.2c); com ptVivo a conta é a da
+// habilidade dada "this creature's P/T are each equal to …" (613.4b): o.anim guarda ptQ e o M.poder relê (jogo.ts baseDe). Prazo: fimDoTurno sai na
 // limpeza (514.2); proximoTurnoSeu no começo do seu turno (M.fimProxTurno, fx/temporario.ts); enquantoNoCampo com src.
 import { M, type Ctx, type Efeito, type Estado, type Estatica, type Gatilho, type PalavraChave, type Quantidade } from '../nucleo';
 import { H, dadoOk, qtdOk, objsDe, qtdDe, EST_REGRA } from '../efeitos';
@@ -22,7 +23,7 @@ Object.assign(H, {
     // barraKw: as de tiraKw nem voltam enquanto durar ("lose hexproof and shroud and can't have or gain hexproof and shroud",
     // Arcane Lighthouse; lido no M.kwDe, estado/habilidades.ts)
     campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super', 'tiraTipo', 'trocaSub', 'tiraTudo',
-      'tipoMarc', 'barraKw'],
+      'tipoMarc', 'barraKw', 'ptVivo'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0))
       && (f.habil === undefined || (f.dura === 'fimDoTurno' && animHabilOk(f.habil))) && duraOk(f) && (f.p === undefined) === (f.r === undefined)
@@ -30,6 +31,7 @@ Object.assign(H, {
       && (f.todosTipos === undefined || f.todosTipos === true) && (f.tiraTudo === undefined || (f.tiraTudo === true && f.dura !== 'enquantoNoCampo'))
       && (f.trocaSub === undefined || f.trocaSub === true) && listaStr(f.tiraTipo)
       && (f.barraKw === undefined || (f.barraKw === true && (f.tiraKw || []).length > 0))
+      && (f.ptVivo === undefined || (f.ptVivo === true && f.p !== undefined))
       && (f.p !== undefined || (f.tipos || []).length > 0 || (f.sub || []).length > 0 || (f.kw || []).length > 0 || (f.tiraKw || []).length > 0),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
@@ -41,7 +43,7 @@ Object.assign(H, {
       const src = f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {};
       const mais = { ...(f.super ? { super: f.super } : {}), ...(f.tiraTipo ? { tiraTipo: f.tiraTipo } : {}), ...(f.trocaSub ? { trocaSub: true } : {}),
         ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src,
-        ...(f.barraKw ? { barraKw: true } : {}) };
+        ...(f.barraKw ? { barraKw: true } : {}), ...(f.ptVivo && pt ? { ptQ: [f.p, f.r] } : {}) };
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;

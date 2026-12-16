@@ -121,3 +121,14 @@ test('603.2c — gatilho em grupo conta o lote: três Tesouros juntos (Inspired 
   expect([q({ ev: 'entra', id: 1, lote: [{ id: 1 }, { id: 2 }] }), q({ ev: 'descartaGrupo', n: 4 }), q({ ev: 'entra', id: 1 })]).toEqual([2, 4, 1]);
 });
 
+// 613.4b × 611.2c: "becomes a creature with 'This creature's power and toughness are each equal to …'" dá uma habilidade
+// (camada 7b) cuja conta é relida sempre (animar ptVivo); sem ptVivo o número fica o da resolução. Svogthos: antes morria 0/0
+test('613.4b — animar ptVivo: Svogthos, the Restless Tomb vira criatura X/X e acompanha o cemitério', () => {
+  const S = 'Svogthos, the Restless Tomb';
+  const e = cena({ campo: [[0, S], ...Array(3).fill([0, 'Swamp']), ...Array(2).fill([0, 'Forest'])], mao: [[0, 'Ornithopter']] });
+  e.por(0, 'Hill Giant', { zona: 'cemiterio' }); e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Forest', { zona: 'cemiterio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === S && o.k === 1); resolveTudo(e);
+  const s = objN(e, 0, S); expect(s && M.temTipo(e, s, 'Creature')).toBe(true);
+  expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([2, 2]);   // duas criaturas no cemitério (a Floresta não conta)
+  e.por(0, 'Gray Ogre', { zona: 'cemiterio' }); expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([3, 3]);   // relido
+});

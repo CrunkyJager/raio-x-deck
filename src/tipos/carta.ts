@@ -1507,6 +1507,10 @@ export interface RxFx {
         alvo: number;
       };
   /**
+   * animar: p/r são a habilidade dada "this creature's power and toughness are each equal to …" (613.4b, camada 7b): a conta é relida sempre, com o controlador da criatura (Druid Class nível 3), não fixada na resolução (611.2c)
+   */
+  ptVivo?: true;
+  /**
    * animar: as de tiraKw também não podem ser ganhas enquanto durar ("can't have or gain hexproof and shroud", Arcane Lighthouse)
    */
   barraKw?: boolean;

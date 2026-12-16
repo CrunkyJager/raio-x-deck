@@ -280,7 +280,7 @@ const lista3 = () => { const l: string[] = []; const e = classe(8, [[0, MT], [0,
 prova('Druid Class', 'nível 3 ({4}{G}): uma terra minha vira criatura com P/T = número de terrenos que controlo (aqui 9), continua sendo terra e tem pressa', () => {
   const e = nivel3([[0, MT]], MT); const t = objN(e, 0, MT); ok(M.temTipo(e, t, 'Creature') && M.temTipo(e, t, 'Land'), 'criatura e terra'); igual(pt(e, t), [9, 9], 'P/R = terrenos: 8 Florestas + Montanha'); ok(kw(e, t, 'pressa'), 'pressa');
 });
-reprovada('Druid Class', 'nível 3: o poder/resistência acompanha a contagem (terra nova entra: sobe; terra destruída: cai)', 'P/R da terra-criatura fica fixo em 9 (a contagem de terrenos no momento da animação): com 10 e 11 terrenos continua 9/9, nem depois de passar o turno atualiza', () => {
+prova('Druid Class', 'nível 3: o poder/resistência acompanha a contagem (terra nova entra: sobe; terra destruída: cai)', () => {
   const e = nivel3([[0, MT]], MT); const t = objN(e, 0, MT); igual(pt(e, t), [9, 9]); entra(e, FO); igual(pt(e, t), [10, 10], 'uma terra a mais');
   const f = objN(e, 0, FO); morre(e, f); igual(pt(e, t), [9, 9], 'uma a menos');
 });
