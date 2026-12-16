@@ -13509,12 +13509,14 @@ caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana e
 });
 caso('605.3a', 'família "mana em qualquer combinação": Calciform Pools ({1}, tirar X marcadores de armazenamento: X em qualquer combinação de {W} e {U}) — tira 3, escolhe WUU depois do X; Sand Silos (uma cor) segue igual', () => {
   const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], mao: [[0, 'Lightning Bolt']] }); const c = objN(e, 0, 'Calciform Pools');
-  e.jogs[0].reserva.C = 1; M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === c.id);
-  igual(e.perg.tipo, 'x'); respE(e, o => o.v === 3);
-  igual(e.perg.tipo, 'escolha'); igual(e.perg.ops.map(o => o.v).sort(), ['UUU', 'WUU', 'WWU', 'WWW']); respE(e, o => o.v === 'WUU');
+  // desde a família 'custo da própria fonte' (conserto 83/84): cada quantidade × combinação é um pacote da fonte (mana direto, sem pergunta de X)
+  e.jogs[0].reserva.C = 1; M.avancar(e); const pac = M.fontesDeMana(e, 0).find((x: any) => x.id === c.id && x.k === 2).pacotes.map(M.fmtMana);
+  ok(['UUU', 'WUU', 'WWU', 'WWW'].every(v => pac.includes(v)), 'as 4 combinações de 3: ' + pac);
+  respE(e, o => o.a === 'mana' && o.id === c.id && o.k === 2 && pac[o.escolha] === 'WUU');
   igual([e.jogs[0].reserva.W, e.jogs[0].reserva.U, e.jogs[0].reserva.C, c.marc.storage || 0, c.virada], [1, 2, 0, 0, false], 'o {1} saiu da reserva, sem virar');
   const s = cena({ campo: [[0, 'Sand Silos', { obj: { marc: { storage: 2 } } }]], mao: [[0, 'Brainstorm']] }); const b = objN(s, 0, 'Sand Silos');
-  M.avancar(s); respE(s, o => o.a === 'manaEsc' && o.id === b.id); if (s.perg && s.perg.tipo === 'x') respE(s, o => o.v === 2);
+  M.avancar(s);   // desde a família 'custo da própria fonte' (conserto 83/84) a Sand Silos dá a mana direto: um pacote por quantos marcadores tira
+  const ks = s.perg.ops.filter((o: any) => o.a === 'mana' && o.id === b.id); respE(s, o => o === ks.reduce((m: any, x: any) => (x.escolha > m.escolha ? x : m), ks[0]));
   igual([s.jogs[0].reserva.U, b.marc.storage || 0], [2, 0], 'Sand Silos: tira 2, UU');
 });
 caso('207.2c', 'palavra de habilidade ("Unlock Ability —", Sphere Grid) não tem regra: a estática vale sempre — só as minhas criaturas COM marcador +1/+1 têm alcance e atropelar', () => {
