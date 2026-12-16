@@ -264,8 +264,10 @@ prova('Willowrush Verge', '{T}: {U}; {T}: {G} só com Floresta ou Ilha', () => {
 });
 
 const IV = 'Inspiring Statuary';
-reprovada('Inspiring Statuary', 'minhas mágicas não-artefato têm improvisar', 'artefatos não ajudam a pagar (banco anota em falta)', () => {
+prova('Inspiring Statuary', 'minhas mágicas não-artefato têm improvisar', () => {
   const e = cena({ campo: [[0, IV], [0, FO], [0, 'Ornithopter']], mao: [[0, GB], A] }); ok(podeConjurar(e, GB), 'Floresta + 1 artefato improvisado paga {1}{G}');
+  const c = cena({ campo: [[0, IV], [0, 'Ornithopter']], mao: [[0, 'Sol Ring'], A] }); ok(!podeConjurar(c, 'Sol Ring'), 'mágica de artefato não improvisa');
+  const s = cena({ campo: [[0, FO], [0, 'Ornithopter']], mao: [[0, GB], A] }); ok(!podeConjurar(s, GB), 'controle: sem a Estatuária não paga');
 });
 
 const SK = 'Sokenzan, Crucible of Defiance';
@@ -281,6 +283,7 @@ const CV = 'Chain of Vapor';
 prova('Chain of Vapor', 'devolve permanente não-terreno à mão do dono', () => {
   const e = cena({ campo: [[0, IS], [0, GB], [1, SR], [1, FO]], mao: [[0, CV], A] }); const al: string[] = []; joga(e, CV, ou(nomesAlvo(e, al), alvoN(e, SR), nada)); ok(naMaoTem(e, SR, 1)); ok(!al.includes(FO) && !al.includes(IS), 'terreno não: ' + al);
 });
-reprovada('Chain of Vapor', 'o controlador pode sacrificar um terreno para copiar a mágica', 'não oferece sacrificar nem copiar (banco anota em falta)', () => {
+prova('Chain of Vapor (copiar)', 'o controlador pode sacrificar um terreno para copiar a mágica', () => {
   const e = cena({ campo: [[0, IS], [1, SR], [1, FO], [0, GB]], mao: [[0, CV], A] }); joga(e, CV, ou(alvoN(e, SR), sim(true), (p: any) => p.tipo === 'sacrificar' ? 0 : -1, alvoN(e, GB))); ok(cemit(e, 1).includes(FO), 'sacrificou o terreno'); ok(naMaoTem(e, GB), 'copiou');
+  const n = cena({ campo: [[0, IS], [1, SR], [1, FO], [0, GB]], mao: [[0, CV], A] }); joga(n, CV, ou(alvoN(n, SR), sim(false))); ok(naMaoTem(n, SR, 1) && !cemit(n, 1).includes(FO), 'controle: recusou, não sacrifica'); ok(noCampo(n, 0).includes(GB), 'e não copia');
 });

@@ -421,7 +421,8 @@
       "umOutroJogador",
       "feridosPorEsteNome",
       "encantado",
-      "controladorDoAtual"
+      "controladorDoAtual",
+      "controladorDoAlvo"
      ]
     },
     {

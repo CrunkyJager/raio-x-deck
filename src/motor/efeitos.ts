@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'controladorDoAtual']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'controladorDoAtual', 'controladorDoAlvo']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -295,8 +295,8 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
       if (jog === undefined) return []; if (ops.length > 1 && askAtual) M.log(e, e.jogs[ctx.voce].nome, 'escolhe', e.jogs[jog].nome);
       ctx.jaEscolhidos = [...antes, { f, jog }]; return [jog]; }
     case 'alvoJogador': { for (let i = 0; i < ctx.alvos.length; i++) { const js = jogsAlvo(e, i, ctx); if (js.length) return js; } return []; }
-    case 'controlador': return [...new Set(lkisDe(e, f, ctx).map(l => l.ctrl))].filter(j => vivos.includes(j));
-    case 'dono': return [...new Set(lkisDe(e, f, ctx).map(l => l.dono))].filter(j => vivos.includes(j));
+    case 'controlador': case 'dono': case 'controladorDoAlvo': return [...new Set(lkisDe(e, f.quem === 'controladorDoAlvo' ? { em: { alvo: 0 } } : f, ctx)
+      .map(l => f.quem === 'dono' ? l.dono : l.ctrl))].filter(j => vivos.includes(j));   // controladorDoAlvo: "that permanent's controller" (Chain of Vapor)
     case 'cadaAtual': case 'controladorDoAtual': return M.jogDaVez(e, f.quem, ctx, vivos);   // estado/lembrancas.ts (Rakdos Charm)
     case 'doEvento': { const jj = ctx.ev ? (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.ativo) : undefined; return jj !== undefined && vivos.includes(jj) ? [jj] : []; }   // quem descartou (Megrim); no dano, o jogador que recebeu (Blightbelly Rat)
   }

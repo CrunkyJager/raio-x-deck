@@ -72,7 +72,12 @@ M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
 
 // improvisar (702.126) da própria mágica ou dado à próxima por efeito temporário ("the next spell you cast this turn has
 // improvise", Archway of Innovation): o efeito ainda sem mágica (t.mag) vale para a que está sendo conjurada
-M.improvisa = (e: Estado, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
+const daImprov = (e: Estado, o: Obj, s: Estatica, j: number, este: number) => s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object'
+  && s.afeta.zona === 'pilha' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
+  && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: j, este });
+M.improvisa = (e: Estado, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];   // Inspiring Statuary
+  return F.ctrl === o.ctrl && (M.dadoDe(e, F).est || []).some((s: Estatica) => daImprov(e, o, s, F.ctrl, F.id)); }))
+  || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
   && t.ctrl === o.ctrl && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
     && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: t.ctrl, este: -1 }))));
 
