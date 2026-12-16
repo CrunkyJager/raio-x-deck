@@ -5,6 +5,7 @@ import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { SALA_TEXTO } from './salas';
 import { resumirEfeito, resumirPermanente } from './resumo-efeito';
+const MARC_PT: Record<string, string> = { poison: 'veneno', veneno: 'veneno', energy: 'energia', experience: 'experiência', rad: 'radiação', ticket: 'bilhete', loyalty: 'lealdade', charge: 'carga', time: 'tempo', lore: 'saga', oil: 'óleo', shield: 'escudo', stun: 'atordoar' };
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
@@ -91,7 +92,11 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'marcadores': return `${op.q} marcadores nela`; case 'fichas': return `${op.q} Servos 1/1`;
       case 'pagar': if (p.tipo === 'custoCombate') { const c = p.ctx.custo; return `Pagar {${c.g}}${c.p.map((x: string) => '{' + x + '}').join('')} (${p.ctx.n} criatura${p.ctx.n > 1 ? 's' : ''})`; } return 'Pagar a vida';
       case 'naoPagar': return p.tipo === 'custoCombate' ? (p.ctx.tipo === 'atacar' ? 'Não pagar (essas não atacam)' : 'Não pagar (essas não bloqueiam)') : 'Não pagar (entra virado)'; case 'revelar': return 'Revelar ' + nomeOp(e.objs[op.rid]);
-      case 'proliferar': return op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob);
+      case 'proliferar': {   // reporte W0LA (16/12): dizer o que cada um ganha (+1 de cada tipo de marcador que já tem, 701.34a)
+        const ms: Record<string, number> = op.jog !== undefined ? { ...(e.jogs[op.jog].veneno ? { veneno: e.jogs[op.jog].veneno } : {}), ...(e.jogs[op.jog].marc || {}) } : (ob && ob.marc) || {};
+        const l = Object.entries(ms).filter(([, n]) => n > 0).map(([t, n]) => `${MARC_PT[t] || t} ${n} → ${n + 1}`);
+        return (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob)) + (l.length ? ` (+1 ${l.join(', ')})` : '');
+      }
       case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
       case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
       case 'masmorra': { const s0 = M.MASMORRAS[op.nome]?.salas[0]?.n; return `Entrar em ${op.nome} (1ª sala, ${s0}: ${SALA_TEXTO[s0] || 'o efeito dela acontece'})`; }
