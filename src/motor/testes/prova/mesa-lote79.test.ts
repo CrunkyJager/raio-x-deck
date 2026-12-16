@@ -107,7 +107,7 @@ prova('Necromancy', 'Necromancy saindo do campo: o controlador sacrifica a criat
 prova('Necromancy', 'criatura saindo do campo: a Aura vai ao cemitério', () => {
   const e = cena({ campo: terr(3, SW), mao: [[0, NE], A] }); noCemit(e, GB); joga(e, NE, alvos(e, GB)); sai(e, objN(e, 0, GB)); ok(!noCampo(e).includes(NE) && cemit(e).includes(NE), 'aura caiu: ' + noCampo(e));
 });
-reprovada('Necromancy', 'com lampejo (turno do oponente): a permanente é sacrificada na próxima limpeza, e a criatura junto', 'conjurada como instantâneo, nada é sacrificado na limpeza (banco anota em falta)', () => {
+prova('Necromancy', 'com lampejo (turno do oponente): a permanente é sacrificada na próxima limpeza, e a criatura junto', () => {
   const e = cena({ campo: terr(3, SW), mao: [[0, NE], A] }); noCemit(e, DM); e.turno.ativo = 1; ok(minhaVezDe(e, 0).includes(NE), 'lampejo'); conj(e, NE); resolveTudo(e, loga(alvos(e, DM))); ok(noCampo(e, 0).includes(DM), 'voltou');
   andaAte(e, 'manutencao'); e.perg = null!; M.avancar(e); resolveTudo(e); igual(e.turno.ativo, 0); ok(!noCampo(e).includes(NE), 'Necromancy sacrificada'); ok(!noCampo(e).includes(DM), 'criatura também'); ok(cemit(e).includes(NE) && cemit(e).includes(DM));
 });
@@ -260,7 +260,7 @@ prova('Portal to Phyrexia', 'na minha manutenção: criatura de qualquer cemité
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 0); e.perg = null!; M.avancar(e); resolveTudo(e, loga(ou(noAlvo(e, l), alvos(e, GB))));
   ok(noCampo(e, 0).includes(GB), noCampo(e).join()); ok(!l.includes(SR), 'só criatura');
 });
-reprovada('Portal to Phyrexia', 'a criatura devolvida é Phyrexiana além dos outros tipos', 'não ganha o tipo Phyrexian (banco anota em falta)', () => {
+prova('Portal to Phyrexia', 'a criatura devolvida é Phyrexiana além dos outros tipos', () => {
   const e = cena({ campo: [[0, PP]], mao: [A] }); noCemit(e, GB); e.turno.ativo = 1; andaAte(e, 'principal1'); andaAte(e, 'manutencao'); e.perg = null!; M.avancar(e); resolveTudo(e, alvos(e, GB)); const s = subs(e, objN(e, 0, GB)); ok(s.includes('Phyrexian') && s.includes('Bear'), 'tipos: ' + s);
 });
 

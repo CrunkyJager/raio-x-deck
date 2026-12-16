@@ -306,7 +306,7 @@ prova('Arcane Lighthouse', '{T}: {C}; {1},{T}: criaturas dos oponentes perdem an
   meu(e, AL); ok(!kw(e, objN(e, 1, BO), 'antimagia'), 'perdeu'); joga(e, LB, ou(noAlvo(e, l), alvos(e, BO))); ok(l.includes(BO) && !noCampo(e, 1).includes(BO), 'alvo: ' + l);
   const f = cena({ campo: [[0, AL], [0, W], [1, BO]], mao: [A] }); meu(f, AL); proximoMeu(f); ok(kw(f, objN(f, 1, BO), 'antimagia'), 'volta depois');
 });
-reprovada('Arcane Lighthouse', 'não podem ganhar antimagia depois da habilidade', 'a criatura ainda ganha antimagia depois (só tira a que já tinha)', () => {
+prova('Arcane Lighthouse', 'não podem ganhar antimagia depois da habilidade', () => {
   const e = cena({ campo: [[0, AL], [0, W], [1, GB]], mao: [A] }); meu(e, AL); e.por(1, RM, { zona: 'mao' }); e.por(1, PL); limpa(e); ok(minhaVezDe(e, 1).includes(RM), 'oponente responde'); conj(e, RM); resolveTudo(e, ou(alvos(e, GB), faixa(0))); igual(e.turno.ativo, 0, 'mesmo turno');
   ok(cemit(e, 1).includes(RM), 'resolveu'); ok(kw(e, objN(e, 1, GB), 'indestrutivel'), 'indestrutível ganha'); ok(!kw(e, objN(e, 1, GB), 'antimagia'), 'antimagia não');
 });
@@ -339,18 +339,21 @@ const CG = 'Combustible Gearhulk';
 prova('Combustible Gearhulk', '6/6 iniciativa', () => {
   const e = cena({ campo: [[0, CG]], mao: [A] }); const o = objN(e, 0, CG); igual(pt(e, o), [6, 6]); ok(kw(e, o, 'primeiroAtaque'));
 });
-reprovada('Combustible Gearhulk', 'ao entrar, o oponente escolhe: eu compro três, ou moo três e ele toma o total de valor de mana', 'o oponente não escolhe: sempre compro três (banco anota em falta)', () => {
+prova('Combustible Gearhulk', 'ao entrar, o oponente escolhe: eu compro três, ou moo três e ele toma o total de valor de mana', () => {
   const mk = () => { const e = cena({ campo: terr(6, MT), mao: [[0, CG], A] }); noGrim(e, HG); noGrim(e, GB); noGrim(e, DV); return e; };
   const e = mk(); const g = grim(e), v = vida(e, 1); let perg = false; joga(e, CG, (p: any) => { if (p.j === 1 && p.tipo === 'talvez') { perg = true; return p.ops.findIndex((o: any) => o.a !== 'sim'); } return -1; });
   ok(perg, 'o oponente tem que escolher'); igual(grim(e), g - 3); igual(cemit(e).length, 3, 'moeu'); igual(vida(e, 1), v - 9);
+  const s = mk(), m = mao(s); joga(s, CG, (p: any) => p.j === 1 && p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  igual(mao(s), m + 2, 'comprou três (menos o Gearhulk)'); igual(cemit(s).length, 0, 'não moeu'); igual(vida(s, 1), 40);
 });
 
 const NB = 'Nyxbloom Ancient';
 prova('Nyxbloom Ancient', '5/5 atropelar', () => {
   const e = cena({ campo: [[0, NB]], mao: [A] }); const o = objN(e, 0, NB); igual(pt(e, o), [5, 5]); ok(kw(e, o, 'atropelar'));
 });
-reprovada('Nyxbloom Ancient', 'permanente minha virada para mana produz o triplo; a do oponente não', 'a mana não triplica (banco anota em falta)', () => {
+prova('Nyxbloom Ancient', 'permanente minha virada para mana produz o triplo; a do oponente não', () => {
   const e = cena({ campo: [[0, NB], [0, FO], [0, SR], [1, FO]], mao: [A] }); igual(total(manaDe(e, FO), 'G'), 3); igual(total(manaDe(e, SR), 'C'), 6); igual(total(manaDe(e, FO, 1), 'G') <= 1, true);
+  const r = cena({ campo: [[0, NB], [0, FO]], mao: [A] }); M.ativarMana(r, 0, objN(r, 0, FO).id, 0); igual(r.jogs[0].reserva.G, 3, 'na reserva');
 });
 
 const TG = 'Training Grounds', WB = 'Walking Ballista';

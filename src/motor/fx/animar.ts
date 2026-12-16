@@ -19,14 +19,17 @@ Object.assign(H, {
   animar: {
     // super: "becomes a legendary …" (Cacophony Unleashed); tiraTipo/trocaSub/tiraTudo: "becomes a green Elk creature with
     // base 3/3 and loses all abilities" (Oko +1: camadas 4, 5, 6 e 7b)
+    // barraKw: as de tiraKw nem voltam enquanto durar ("lose hexproof and shroud and can't have or gain hexproof and shroud",
+    // Arcane Lighthouse; lido no M.kwDe, estado/habilidades.ts)
     campos: ['p', 'r', 'tipos', 'sub', 'kw', 'cores', 'dura', 'todosTipos', 'tiraKw', 'habil', 'soSub', 'super', 'tiraTipo', 'trocaSub', 'tiraTudo',
-      'tipoMarc'],
+      'tipoMarc', 'barraKw'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0))
       && (f.habil === undefined || (f.dura === 'fimDoTurno' && animHabilOk(f.habil))) && duraOk(f) && (f.p === undefined) === (f.r === undefined)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw) && M.kwListaOk(f.tiraKw)
       && (f.todosTipos === undefined || f.todosTipos === true) && (f.tiraTudo === undefined || (f.tiraTudo === true && f.dura !== 'enquantoNoCampo'))
       && (f.trocaSub === undefined || f.trocaSub === true) && listaStr(f.tiraTipo)
+      && (f.barraKw === undefined || (f.barraKw === true && (f.tiraKw || []).length > 0))
       && (f.p !== undefined || (f.tipos || []).length > 0 || (f.sub || []).length > 0 || (f.kw || []).length > 0 || (f.tiraKw || []).length > 0),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
@@ -37,7 +40,8 @@ Object.assign(H, {
       // src: "for as long as you control [fonte]" (Welcome to . . . I)
       const src = f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {};
       const mais = { ...(f.super ? { super: f.super } : {}), ...(f.tiraTipo ? { tiraTipo: f.tiraTipo } : {}), ...(f.trocaSub ? { trocaSub: true } : {}),
-        ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src };
+        ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src,
+        ...(f.barraKw ? { barraKw: true } : {}) };
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;
