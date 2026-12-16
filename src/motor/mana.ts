@@ -77,8 +77,8 @@ const gatsMana = (e: Estado, o: Obj) => {
     M.loteSo(() => { for (const id of e.campo) { if (I && !I.has(id)) continue; const F = e.objs[id]; for (const g of M.gatDe(e, F)) if (g.ev === 'viraParaMana' && M.gatManaOk(g)) l.push([F, g]); } });
     if (mk) M.memo[mk] = fontes;
   }
-  const r: any[] = [];
-  for (const [F, g] of fontes) {
+  const r: any[] = [], temp = (e.efTemp || []).flatMap(t => (t.gat || []).filter(M.gatManaOk).map((g: Gatilho) => [{ id: t.este?.id ?? -1, ctrl: t.ctrl }, g]));
+  for (const [F, g] of temp.length ? fontes.concat(temp) : fontes) {   // temp: "até o fim do turno", sem objeto (High Tide, 603.7a)
     const ctx = { voce: F.ctrl, este: F.id };
     if (g.quem && !M.bate(e, o, { zona: 'campo', ...g.quem }, ctx)) continue;
     if (g.se && !M.condicao(e, g.se, ctx)) continue;
