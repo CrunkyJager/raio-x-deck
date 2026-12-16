@@ -214,7 +214,7 @@ prova('Drakuseth, Maw of Flames', '7/7 voar; atacando: 4 num alvo e 3 em cada um
   const j = cena({ campo: [[0, DR], [1, DM], [1, HG]], mao: [A] }); let k = 0; ataca(j, DR, (p: any) => p.tipo !== 'alvo' ? -1 : k++ === 0 ? p.ops.findIndex((q: any) => q.jog === 1) : p.ops.findIndex((q: any) => q.o !== undefined ? j.objs[q.o].n === (k === 2 ? DM : HG) : false)); igual(vida(j, 1), 29, '4 no jogador + 7'); ok(!noCampo(j, 1).includes(HG)); igual(objN(j, 1, DM).dano, 3);
 });
 
-reprovada('Drakuseth, Maw of Flames', 'os dois alvos de 3 são outros: não posso repetir o alvo dos 4', 'oferece de novo o mesmo jogador dos 4 de dano como um dos outros alvos', () => {
+prova('Drakuseth, Maw of Flames', 'os dois alvos de 3 são outros: não posso repetir o alvo dos 4', () => {
   const e = cena({ campo: [[0, DR]], mao: [A] }); const l: any[] = []; let k = 0; ataca(e, DR, (p: any) => { if (p.tipo !== 'alvo') return -1; if (k++ === 0) return p.ops.findIndex((q: any) => q.jog === 1); l.push(...p.ops.map((q: any) => q.jog)); return p.ops.findIndex((q: any) => q.a === 'pronto'); });
   ok(!l.includes(1), 'o jogador dos 4 não pode repetir: ' + l);
 });
