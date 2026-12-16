@@ -436,7 +436,7 @@ prova('Thriving Bluff', 'desvirado só vira com {T}: quando entra virado não d�
 
 // ---------- Cascading Cataracts ----------
 const CC = 'Cascading Cataracts';
-reprovada('Cascading Cataracts', '{5},{T}: cinco mana em qualquer combinação de cores (Kambal {1}{W}{B} com W e B da mesma ativação)', 'os cinco mana saem todos da mesma cor: com a Cataracts + 5 Wastes não conjuro Kambal ({1}{W}{B}); indestrutível, {T}: {C} e cinco do mesmo B (Painful Quandary) saem certo', () => {
+prova('Cascading Cataracts', '{5},{T}: cinco mana em qualquer combinação de cores (Kambal {1}{W}{B} com W e B da mesma ativação)', () => {
   const o = cena({ campo: [[0, CC], [0, FO]], mao: [A] }); ok(kw(o, objN(o, 0, CC), 'indestrutivel')); igual(total(manaDe(o, CC), 'C'), 1); igual(cores(manaDe(o, CC)), '');
   oponenteConjura(o, 'Armageddon', 4, PL); resolveTudo(o); ok(!noCampo(o, 0).includes(FO), 'a Floresta foi destruída'); ok(noCampo(o, 0).includes(CC), 'a Cataracts sobrevive: ' + noCampo(o, 0));
   const ok5 = (carta: string, extra: number) => { const e = cena({ campo: [[0, CC], ...terr(extra, W)], mao: [[0, carta], A] }); return podeConjurar(e, carta); };

@@ -13496,6 +13496,27 @@ caso('701.21', "lote 122 — Tragic Arrogance: para cada jogador, VOCÊ escolhe 
   igual([[...quem], e.campo.map(id => e.objs[id].ctrl + ':' + e.objs[id].n).sort()], [[0], ['0:Grizzly Bears', '1:Forest', '1:Grizzly Bears', '1:Sol Ring']], 'só você foi perguntado; ficam os ursos, o artefato e o terreno');
 });
 
+caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana escolhe a sua cor — Relic of Sauron dá as 6 combinações de 2 entre U/B/R e paga {U}{B}; Gilded Lotus ("de uma cor só") não', () => {
+  const e = cena({ campo: [[0, 'Relic of Sauron']] });
+  igual(M.fontesDeMana(e, 0)[0].pacotes.map(M.fmtMana).sort(), ['BB', 'BR', 'RR', 'UB', 'UR', 'UU']);
+  ok(M.planoMana(e, 0, { p: ['U', 'B'] }), '{U}{B} com uma ativação');
+  const g = cena({ campo: [[0, 'Gilded Lotus']] });
+  igual(M.fontesDeMana(g, 0)[0].pacotes.map(M.fmtMana), ['WWW', 'UUU', 'BBB', 'RRR', 'GGG'], 'controle: três de uma cor');
+  ok(!M.planoMana(g, 0, { p: ['U', 'B'] }), 'uma cor só não paga {U}{B}');
+  const dez = M.pacCombinar(['W', 'U', 'B', 'R', 'G'], 10);
+  ok(dez.length <= 126 && dez.every((m: Mana) => M.somaMana(m) === 10), 'X grande: a lista tem teto e cada pacote soma X');
+  ok(dez.some((m: Mana) => m.G === 10) && dez.some((m: Mana) => m.W === 5 && m.B === 5), 'uma cor só e misturas');
+});
+caso('605.3a', 'família "mana em qualquer combinação": Calciform Pools ({1}, tirar X marcadores de armazenamento: X em qualquer combinação de {W} e {U}) — tira 3, escolhe WUU depois do X; Sand Silos (uma cor) segue igual', () => {
+  const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], mao: [[0, 'Lightning Bolt']] }); const c = objN(e, 0, 'Calciform Pools');
+  e.jogs[0].reserva.C = 1; M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === c.id);
+  igual(e.perg.tipo, 'x'); respE(e, o => o.v === 3);
+  igual(e.perg.tipo, 'escolha'); igual(e.perg.ops.map(o => o.v).sort(), ['UUU', 'WUU', 'WWU', 'WWW']); respE(e, o => o.v === 'WUU');
+  igual([e.jogs[0].reserva.W, e.jogs[0].reserva.U, e.jogs[0].reserva.C, c.marc.storage || 0, c.virada], [1, 2, 0, 0, false], 'o {1} saiu da reserva, sem virar');
+  const s = cena({ campo: [[0, 'Sand Silos', { obj: { marc: { storage: 2 } } }]], mao: [[0, 'Brainstorm']] }); const b = objN(s, 0, 'Sand Silos');
+  M.avancar(s); respE(s, o => o.a === 'manaEsc' && o.id === b.id); if (s.perg && s.perg.tipo === 'x') respE(s, o => o.v === 2);
+  igual([s.jogs[0].reserva.U, b.marc.storage || 0], [2, 0], 'Sand Silos: tira 2, UU');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

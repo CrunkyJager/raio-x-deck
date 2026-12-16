@@ -37,12 +37,24 @@ export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
   return { m, f: M.filtroSo(o, fs[0].so), ...(fs[0].so.ouHabilidade ? { h: true } : {}) };
 };
+// "remove X storage counters: add X mana" (Sand Silos; Calciform Pools: em qualquer combinação de {W} e {U}): a lista mostra o
+// pacote do mínimo que se tira (1); a quantidade é escolhida ao pagar (602.2b/605.3a) e, com combinar, a combinação das X sai
+// depois disso (pergunta escolha), porque o índice da lista não vale para outro X
+const tirMin = (a: Ativada) => a.custo && a.custo.tirarMarcador && a.custo.tirarMarcador.umOuMais ? a.custo.tirarMarcador.qtd ?? 1 : 0;
+M.pacoteDoX = (e: Estado, j: number, o: Obj, a: Ativada, tir: number, escolha: number, ask: any): Mana => {
+  const ps = pacotesEsc(e, o, a, tir), comb = (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.combinar);
+  if (!comb || tir === tirMin(a) || ps.length <= 1) return ps[escolha] || ps[0];
+  const r = ask(j, 'escolha', ps.map((p: Mana) => ({ a: 'cor', v: M.fmtMana(p) })), { o: 'cor', id: o.id });
+  return ps.find((p: Mana) => M.fmtMana(p) === r.v) || ps[0];
+};
 M.fmtFiltroSo = (f: Filtro) => [...(f.super || []), ...(f.sub || []), ...(f.tipo || [])].join('/');
 M.manaEscOps = (e: Estado, j: number) => {
   const ops: any[] = [];
   const ve = (id: number) => {
     const o = e.objs[id];
-    M.atvDe(e, o).forEach((a, k) => { if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i })); });
+    M.atvDe(e, o).forEach((a, k) => {
+      if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a, tirMin(a)).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i }));
+    });
   };
   for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
   for (const id of e.jogs[j].zonas.mao) ve(id);
