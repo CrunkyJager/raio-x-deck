@@ -221,8 +221,11 @@ prova('Archway of Innovation', 'entra virado a menos que eu controle Ilha; {T}: 
   const j = (campo: string[], dono = 0) => { const e = cena({ campo: campo.map(t => [dono, t]), mao: [[0, AI], A] }); terreno(e, AI); return objN(e, 0, AI).virada; };
   ok(j([]) === true); ok(!j([IS])); ok(j([IS], 1) === true, 'Ilha do oponente não'); ok(j([FO, SW]) === true); igual(cores(manaDe(cena({ campo: [[0, AI]], mao: [A] }), AI)), 'U');
 });
-reprovada('Archway of Innovation', '{U},{T}: a próxima mágica neste turno tem improvisar', 'a habilidade não é oferecida (banco anota em falta)', () => {
+prova('Archway of Innovation (improvisar)', '{U},{T}: a próxima mágica neste turno tem improvisar', () => {
   const e = cena({ campo: [[0, AI], [0, IS], [0, SR]], mao: [A] }); ok(oferece(e, AI));
+  const c = cena({ campo: [[0, AI, { virada: true }], [0, IS, { virada: true }], [0, 'Ornithopter']], mao: [[0, 'Sol Ring'], A] }); ok(!podeConjurar(c, 'Sol Ring'), 'controle: sem improvisar o Ornithopter não paga');
+  const t = cena({ campo: [[0, AI], [0, IS], [0, 'Ornithopter']], mao: [[0, 'Sol Ring'], A] });
+  meu(t, AI); ok(podeConjurar(t, 'Sol Ring'), 'improvisar: o Ornithopter paga o {1}');
 });
 
 const VE = 'Vesuva';

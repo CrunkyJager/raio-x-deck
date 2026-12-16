@@ -70,3 +70,9 @@ M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
   e.vCamada = (e.vCamada || 0) + 1; M.log(e, A.n, 'troca a caixa de texto com', B.n);
 };
 
+// improvisar (702.126) da própria mágica ou dado à próxima por efeito temporário ("the next spell you cast this turn has
+// improvise", Archway of Innovation): o efeito ainda sem mágica (t.mag) vale para a que está sendo conjurada
+M.improvisa = (e: Estado, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
+  && t.ctrl === o.ctrl && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
+    && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: t.ctrl, este: -1 }))));
+
