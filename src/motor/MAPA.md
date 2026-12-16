@@ -25,6 +25,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/base.ts` | cores, zonas, carta do banco, caches de tipo e cor, faces, `TRAVA` | 712, 613 |
 | `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
+| `estado/completado.ts` | completado (lealdade a menos por {P} pago com vida, `M.lealEntra`), permanente que vira ficha predefinida com as habilidades dela (`M.atvFichaDe`, Vraska −2 → Tesouro) | 702.150, 111.10 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
 | `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
 | `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist) | 510.1a |
@@ -38,6 +39,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
 | `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
+| `mana-custo.ts` | fonte de mana cujo custo extra é pago com ela mesma (exilar esta, tirar marcador dela, '{1}, {T}, sacrifique esta', pôr marcador nela) entra no plano automático (Ether, Chromatic Star, baterias, Vivid, depletion) | 605.3, 118.3 |
 | `mana-sac.ts` | fonte de mana que sacrifica outra ficha não criatura (Gilded Goose: Comida) entra no plano, por último; criatura fica para a IA (manaEsc) | 605.1a, 605.3a |
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
 | `efeitos.ts` | o executor (`M.executar`), substituições (o que cada uma aceita), fichas, quantidade | 608, 614, 111 |
@@ -45,6 +47,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/desviar-dano.ts` | op `prevenirDeFonte`: "a próxima vez que uma fonte à sua escolha causaria dano a você neste turno" (Deflecting Palm): escudo de uma vez em `e.efTemp` (`_fonte`, `_uma`) e o dano evitado volta no controlador da fonte (`devolve`) | 615.7, 609.7a, 615.5 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
+| `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |

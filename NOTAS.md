@@ -1,5 +1,16 @@
 # Notas do projeto — Raio-X do Deck
 
+## Reprovadas dos lotes 83/84 e família mana, por causa (16/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-8384`)
+- Regra nova (Felipe): consertar a causa, não a carta. Um commit por família, caso de regra genérico em `prova/casos-familias.test.ts` (ou `varre-mana.test.ts`) + o caso da carta; estado em `planejamento/provas-falhas.md` (aguardando EXARCH).
+- **Mana** (`mana-custo.ts`): fonte que se paga com ela mesma (exilar esta, tirar marcador, sacrificar esta, pôr marcador) entra no plano automático. Varredura do FARSEER virou teste: `varre-mana.test.ts` (cena A/B + lista SEM_CENA com o motivo de cada uma). Ficam manuais (manaEsc): Phyrexian Altar/Tower (sacrificar criatura), Lion's Eye Diamond (descartar a mão), +1/+1 tirado (Steam-Kin), Spirit Guide da mão.
+- **Duração** `fimProximoTurnoSeu` (esquema + `fx/temporario.ts`): "até o fim do seu próximo turno" (Light Up the Stage + 13 cartas; Hex Magic deixou o `proximoFinalSeu`).
+- **X do ciclar**: o evento cicla leva `xPago` até o gatilho (Shark Typhoon, Valor's Flagship).
+- **Completado / vira ficha** (`estado/completado.ts`): kw completado no esquema (Vraska, Ajani Sleeper Agent, Jace the Perfected Mind, Nissa Ascended Animist); animar com tiraTudo dá as habilidades da ficha (Vraska −2 → Tesouro); −9 por marcadores de veneno do alvo.
+- **Atacam você sem bloqueio**: gatilho naoBloqueada em grupo, defensor 'voce', quem `controladorDoEvento` (Coveted Jewel).
+- **Um X e/ou um Y do topo**: cavar umDeCada com vagas por `f.ou` (`fx/topo.ts`; Explore the Vastlands, que é a face 0).
+- **Número em segredo** (`fx/numero.ts`): op numeroSecreto, quem numMaior/numNaoMenor (Wheel of Misfortune).
+- Pendências: Cascading Cataracts e o resto do lote 82 ficaram com outro adepto; as provas da EXARCH precisam reconferir as seis cartas e a varredura.
+
 ## Reporte de 12/12: Aura no comandante "virou" ele (14/12/2026, FARSEER, junta-314)
 - Causa 1 (regra certa, jogo calado): a mana da Spider Umbra saiu da Jaspera Sentinel ("{T}, vire outra criatura sua"), que virou o Stangg recém-conjurado. `mana.ts`: o comandante é o último a ser virado por `virarOutros` e o registro diz "vira X para a mana de Y". Caso em `prova/voja.test.ts`.
 - Causa 2 (Felipe 14/12: "não dá para ver o que está em quem"): a partida jogada (`Jogar.svelte`) nunca mostrava `x.an` (o narrador tira a carta presa da fileira e o replay já a mostrava). Agora Aura/Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (`jcCom`, `.jc-pilha` no index.html); mouse em cima levanta, clique amplia.
