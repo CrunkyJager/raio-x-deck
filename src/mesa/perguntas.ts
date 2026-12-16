@@ -167,7 +167,11 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const temLance = p.ops.some((o: any) => o.a !== 'passar' && o.a !== 'mana' && o.a !== 'manaEsc');
         // Felipe 10/12: nunca passar sozinho no passo final do oponente (a pausa entregaria se você tem resposta na mão)
         const fimDele = !!J.espera && e.turno.ativo !== s.daVez && e.turno.passo === 'final';
-        if (!minha && !responde && !fimDele && !temLance && !M.somaMana(J.reserva)) return passar;
+        // reporte L9VK (16/12, "ainda tem gatilhos acontecendo sozinho"): fora da fase principal, o gatilho SEU na pilha
+        // resolvia sem parar quando você não tinha lance. Com J.espera, qualquer coisa na pilha para (o botão "Passar até o
+        // meu turno" da tela pula isso quando você quiser)
+        const suaPilha = !!J.espera && e.pilha.length > 0;
+        if (!minha && !responde && !fimDele && !suaPilha && !temLance && !M.somaMana(J.reserva)) return passar;
         // Felipe 01/12 (Dark Ritual): o que está na pilha é todo seu e ninguém respondeu → resolve sozinho. Antes a tela
         // parava com só "Passar" e o jogador lia isso como passar a vez (a mágica parecia não funcionar). Se um oponente
         // responder, o objeto dele entra na pilha e a Mesa para de novo (responde = true).
