@@ -159,3 +159,5 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };
+// "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
+M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;

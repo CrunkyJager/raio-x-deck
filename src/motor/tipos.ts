@@ -169,6 +169,7 @@ export interface Motor {
   vmDe(custo: any): number;
   manaDoCusto(custo: Custo, x?: number): number;
   gatManaOk(g: Gatilho): boolean;
+  daCor(o: Obj, a: Ativada, c: Custo): Custo;   // mana-plano.ts
   restritaPara(e: Estado, j: number, para: Obj | null): ManaRestrita[];
   estSeu(e: Estado, j: number, modo: string): boolean;
   escolherPorJogador(e: Estado, ask: Perguntar, f: Efeito, ctx: Ctx): number[];   // fx/porjogador.ts

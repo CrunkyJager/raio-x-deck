@@ -46,8 +46,8 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
 M.filtroSo = (o: Obj, so: Filtro) => {
   const k = Object.keys(so);
-  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'super' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
-  const f: any = {};
+  if (!k.length || k.some(x => !['tipo', 'sub', 'super', 'ouHabilidade', 'cor', 'nCores'].includes(x) && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
+  const f: any = {}; if (so.cor) f.cor = so.cor === 'escolhida' ? o.escolha?.cor || '-' : so.cor; if (so.nCores !== undefined) f.nCores = so.nCores;
   if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; } if (so.super) f.super = so.super;   // super: Plaza of Heroes
   if (so.sub) {
     if (so.sub.some((x: string) => x === 'Kicked' || x === 'Colorless')) return null;
@@ -317,7 +317,7 @@ const vidaPorCor = (e: Estado, j: number, c: Custo) => {
 };
 // custo de mana de uma habilidade ativada (só a parte de mana) com as reduções deHabil (Sanctum of Tranquil Light, Otawara)
 // a.reduz: "This ability costs {1} less to activate for each …" (Voldaren Estate, Otawara) — redução da própria habilidade
-M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : vidaPorCor(e, o.ctrl, comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true, a))), a));
+M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : M.daCor(o, a, vidaPorCor(e, o.ctrl, comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true, a))), a)));
 const reducaoAtv = (e: Estado, o: Obj, a: Ativada, r: Reducoes) => {
   if (a.reduz !== undefined) r.g += Math.max(0, M.qtdEst(e, a.reduz, { voce: o.ctrl, este: o.id })); return r; };
 // "you may spend blue mana as though it were mana of any color to pay the activation costs of this creature's abilities"

@@ -908,6 +908,7 @@ export interface RxFx {
     | 'pilhasTopo'
     | 'perderAMenosQue'
     | 'repetirTalvez'
+    | 'exilarAtePegar'
     | 'preparar';
   /**
    * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
@@ -1829,6 +1830,10 @@ export interface RxAtv {
    * vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)
    */
   limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar';
+  /**
+   * Spend only mana of the chosen color to activate this ability (Throne of Eldraine)
+   */
+  soCorEscolhida?: boolean;
   /**
    * habilidade de mana: não usa a pilha (CR 605)
    */
