@@ -587,8 +587,11 @@ const copiaAdagia = (e: any, alvo: string) => { e.perg = null!; M.avancar(e); co
 prova('Adagia, Windswept Bastion', 'terreno Planeta que entra virado', () => {
   const e = cena({ mao: [[0, AD], A] }); terreno(e, AD); ok(objN(e, 0, AD).virada, 'entra virado'); ok(subs(e, objN(e, 0, AD)).includes('Planet'), 'Planeta'); ok(!podeConjurar(cena({ mao: [[0, AD], A] }), AD), 'terreno não se conjura');
 });
-reprovada('Adagia, Windswept Bastion', '{T}: Add {W} (terreno que produz mana branca)', 'a habilidade de mana {T}: {W} não existe no banco/motor: o terreno não produz mana nenhuma (cores vazias)', () => {
+prova('Adagia, Windswept Bastion', '{T}: Add {W} (terreno que produz mana branca)', () => {
   const e = cena({ campo: [[0, AD]], mao: [A] }); igual(cores(manaDe(e, AD)), 'W'); igual(total(manaDe(e, AD), 'W'), 1);
+  ok(podeConjurar(cena({ campo: [[0, AD], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }), 'Swords to Plowshares'), 'paga o {W} da Swords');
+  ok(!podeConjurar(cena({ campo: [[0, W], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }), 'Swords to Plowshares'), 'controle: Wastes não paga {W}');
+  const v = cena({ campo: [[0, AD]], mao: [A] }); objN(v, 0, AD).virada = true; limpa(v); igual(total(manaDe(v, AD), 'W'), 0, 'controle: virado não dá mana');
 });
 prova('Adagia, Windswept Bastion', 'estacionar: viro outra criatura minha e ponho marcadores iguais ao poder dela (só como feitiço; não vira ela mesma)', () => {
   const e = cena({ campo: [[0, AD], [0, DM], [0, HG]], mao: [A] }); meu(e, AD, escolhe(e, DM)); igual(marc(objN(e, 0, AD), 'charge'), 6, 'poder 6'); ok(objN(e, 0, DM).virada && !objN(e, 0, AD).virada); meu(e, AD, escolhe(e, HG)); igual(marc(objN(e, 0, AD), 'charge'), 9);

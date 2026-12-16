@@ -13557,6 +13557,12 @@ caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt co
   M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
   const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
 });
+caso('605.1a', 'família "habilidade de mana do Oracle omitida no banco" (Adagia, Windswept Bastion): os Planetas com estação são fonte da sua cor pelo {T}, ao lado da estação e da habilidade 12+', () => {
+  for (const [n, c] of [['Adagia, Windswept Bastion', 'W'], ['Evendo, Waking Haven', 'G'], ['Kavaron, Memorial World', 'R'], ['Susur Secundi, Void Altar', 'B'], ['Uthros, Titanic Godcore', 'U']]) {
+    const e = cena({ campo: [[0, n]] });
+    igual(M.fontesDeMana(e, 0).map(f => f.pacotes.map(M.fmtMana).join()), [c], n);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
