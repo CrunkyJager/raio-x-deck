@@ -100,7 +100,7 @@ prova('Riverglide Pathway', 'frente {T}: {U}; verso Lavaglide {T}: {R}; só uma 
 prova('Needleverge Pathway', 'frente {T}: {R}; verso Pillarverge {T}: {W}; só uma face', caminho('Needleverge Pathway', 'Pillarverge Pathway', 'R', 'W'));
 
 const HB = 'Heraldic Banner';
-prova(HB, 'escolhe cor ao entrar; minhas criaturas da cor +1/+0; {T}: uma mana da cor', () => {
+prova('Heraldic Banner', 'escolhe cor ao entrar; minhas criaturas da cor +1/+0; {T}: uma mana da cor', () => {
   const e = cena({ campo: [...Array(3).fill([0, W]), [0, GB], [0, 'Serra Angel'], [1, GB]], mao: [[0, HB], A] });
   joga(e, HB, (p: any) => p.tipo !== 'acao' ? p.ops.findIndex((o: any) => o.cor === 'G' || o.c === 'G' || o.v === 'G') : -1);
   igual(pt(e, objN(e, 0, GB)), [3, 2], 'verde minha +1/+0'); igual(pt(e, objN(e, 0, 'Serra Angel')), [4, 4], 'branca não'); igual(pt(e, objN(e, 1, GB)), [2, 2], 'do oponente não');
@@ -108,7 +108,7 @@ prova(HB, 'escolhe cor ao entrar; minhas criaturas da cor +1/+0; {T}: uma mana d
 });
 
 const GQ = 'Ghost Quarter';
-prova(GQ, '{T}: {C}; {T}, sacrifique: destrua o terreno alvo; o controlador pode buscar um básico para o campo', () => {
+prova('Ghost Quarter', '{T}: {C}; {T}, sacrifique: destrua o terreno alvo; o controlador pode buscar um básico para o campo', () => {
   const s = cena({ campo: [[0, GQ]], mao: [A] }); igual(total(manaDe(s, GQ), 'C'), 1);
   const base = () => { const e = cena({ campo: [[0, GQ], [1, SU], [1, GB]], mao: [A] }); e.por(1, FO, { zona: 'grimorio' }); e.por(1, MG, { zona: 'grimorio' }); return e; };
   const e = base(); const al: string[] = []; const vistas: string[] = []; let quem = -1;
@@ -119,7 +119,7 @@ prova(GQ, '{T}: {C}; {T}, sacrifique: destrua o terreno alvo; o controlador pode
 });
 
 const EN = 'Elesh Norn, Grand Cenobite';
-prova(EN, '4/7 vigilância; outras criaturas minhas +2/+2; dos oponentes -2/-2', () => {
+prova('Elesh Norn, Grand Cenobite', '4/7 vigilância; outras criaturas minhas +2/+2; dos oponentes -2/-2', () => {
   const e = cena({ jogs: 3, campo: [...Array(7).fill([0, PL]), [0, GB], [1, HG], [1, GB], [2, LE]], mao: [[0, EN], A] }); joga(e, EN);
   const n = objN(e, 0, EN); igual(pt(e, n), [4, 7], 'não se conta'); ok(kw(e, n, 'vigilancia')); igual(pt(e, objN(e, 0, GB)), [4, 4]); igual(pt(e, objN(e, 1, HG)), [1, 1]); ok(cemit(e, 1).includes(GB), '2/2 morre'); ok(cemit(e, 2).includes(LE), 'do outro oponente também');
   morre(e, n); igual(pt(e, objN(e, 0, GB)), [2, 2]); igual(pt(e, objN(e, 1, HG)), [3, 3]);
@@ -129,7 +129,7 @@ prova(EN, '4/7 vigilância; outras criaturas minhas +2/+2; dos oponentes -2/-2',
 const NB = "Nadier's Nightblade";
 const fodder = (extra: any[] = []) => { const e = cena({ jogs: 3, campo: [[0, NB], [0, MT], [0, MT], ...extra], mao: [[0, 'Dragon Fodder'], A] }); joga(e, 'Dragon Fodder'); return e; };
 const vidas = (e: any) => e.jogs.map((j: any) => j.vida);
-prova(NB, 'ficha minha sai do campo: cada oponente perde 1, ganho 1 (morrer, exílio ou devolver)', () => {
+prova("Nadier's Nightblade", 'ficha minha sai do campo: cada oponente perde 1, ganho 1 (morrer, exílio ou devolver)', () => {
   const e = fodder(); igual(vidas(e), [40, 40, 40], 'entrar não conta'); const [a, b] = fichas(e); morre(e, a); igual(vidas(e), [41, 39, 39], 'morreu');
   e.perg = null!; M.mover(e, b.id, 'exilio'); M.avancar(e); resolveTudo(e); igual(vidas(e), [42, 38, 38], 'exilada');
   const d = fodder(); d.perg = null!; M.mover(d, fichas(d)[0].id, 'mao'); M.avancar(d); resolveTudo(d); igual(vidas(d), [41, 39, 39], 'devolvida');
@@ -138,12 +138,12 @@ prova(NB, 'ficha minha sai do campo: cada oponente perde 1, ganho 1 (morrer, ex�
 });
 
 const DL = 'Delney, Streetwise Lookout';
-prova(DL, 'minhas criaturas de poder ≤ 2 não são bloqueadas por poder ≥ 3', () => {
+prova('Delney, Streetwise Lookout', 'minhas criaturas de poder ≤ 2 não são bloqueadas por poder ≥ 3', () => {
   const b = (atk: string, delney = true) => bloqueadores(cena({ campo: [...(delney ? [[0, DL]] : [[0, W]]), [0, atk], [1, HG], [1, GB]], mao: [A] }), atk).sort();
   igual(b(GB), [GB], 'poder 2: o 3/3 não bloqueia'); igual(b(HG), [GB, HG], 'poder 3 minha: qualquer um'); igual(b(GB, false), [GB, HG], 'sem Delney');
   const s = cena({ campo: [[0, DL], [1, HG]], mao: [A] }); igual(bloqueadores(s, DL), [], 'a própria Delney'); igual(pt(s, objN(s, 0, DL)), [2, 2]);
 });
-prova(DL, 'gatilho de criatura minha de poder ≤ 2 dispara uma vez a mais; poder ≥ 3 e oponente não', () => {
+prova('Delney, Streetwise Lookout', 'gatilho de criatura minha de poder ≤ 2 dispara uma vez a mais; poder ≥ 3 e oponente não', () => {
   const e = cena({ campo: [[0, DL], [0, NB], [0, MT], [0, MT]], mao: [[0, 'Dragon Fodder'], A] }); joga(e, 'Dragon Fodder'); morre(e, fichas(e)[0]); igual([vida(e, 0), vida(e, 1)], [42, 38], 'Nightblade (poder 1) dobrou');
   const v = cena({ campo: [[0, DL]], mao: [A] }); const g = grim(v); entra(v, 'Elvish Visionary'); igual(grim(v), g - 2, 'ao entrar dobrou');
   const m = cena({ campo: [[0, DL]], mao: [A] }); const gm = grim(m); entra(m, 'Mulldrifter'); igual(grim(m), gm - 4, 'Mulldrifter 2/2: compra 2, duas vezes');
@@ -152,7 +152,7 @@ prova(DL, 'gatilho de criatura minha de poder ≤ 2 dispara uma vez a mais; pode
 
 const XO = 'Xorn';
 const tes = (e: any, j = 0) => fichas(e, j).filter((o: any) => M.dadoDe(e, o).sub.includes('Treasure')).length;
-prova(XO, '3/2; ao criar Tesouros, cria um a mais (um só por vez, não por Tesouro)', () => {
+prova('Xorn', '3/2; ao criar Tesouros, cria um a mais (um só por vez, não por Tesouro)', () => {
   const um = cena({ campo: [[0, XO], [0, MT]], mao: [[0, 'Strike It Rich'], A] }); igual(pt(um, objN(um, 0, XO)), [3, 2]); joga(um, 'Strike It Rich'); igual(tes(um), 2, '1 vira 2');
   const dois = cena({ campo: [[0, XO], ...Array(4).fill([0, MT])], mao: [[0, 'Big Score'], [0, GB]] }); joga(dois, 'Big Score', escolhe(dois, GB)); igual(tes(dois), 3, '2 viram 3');
   const out = cena({ campo: [[0, XO], [0, MT], [0, MT]], mao: [[0, 'Dragon Fodder'], A] }); joga(out, 'Dragon Fodder'); igual(fichas(out).length, 2, 'ficha que não é Tesouro');
@@ -162,20 +162,20 @@ prova(XO, '3/2; ao criar Tesouros, cria um a mais (um só por vez, não por Teso
 const CS = 'Curse of the Swine';
 const javali = (e: any, j: number) => { const f = fichas(e, j); igual(f.length, 1, 'um Javali para o jogador ' + j); const d = M.dadoDe(e, f[0]); igual(pt(e, f[0]), [2, 2]); ok(d.sub.includes('Boar') && d.tipos.includes('Creature') && String(d.cores) === 'G', 'Javali verde: ' + d.cores); };
 const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
-prova(CS, 'X = 1: exila a criatura alvo e o controlador dela cria um Javali 2/2 verde', () => {
+prova('Curse of the Swine', 'X = 1: exila a criatura alvo e o controlador dela cria um Javali 2/2 verde', () => {
   const e = cena({ campo: [...Array(3).fill([0, IS]), [0, GB], [1, HG]], mao: [[0, CS], A] }); joga(e, CS, ou(xis(1), alvoN(e, HG))); ok(exil(e, 1).includes(HG), 'exilou'); javali(e, 1); igual(fichas(e, 0).length, 0, 'eu não');
 });
-reprovada(CS, 'X = 2: exila duas criaturas e cada controlador cria um Javali', 'com X = 2 só pede um alvo e exila uma só', () => {
+reprovada('Curse of the Swine', 'X = 2: exila duas criaturas e cada controlador cria um Javali', 'com X = 2 só pede um alvo e exila uma só', () => {
   const e = cena({ campo: [...Array(4).fill([0, IS]), [0, GB], [1, HG], [1, 'Serra Angel']], mao: [[0, CS], A] });
   joga(e, CS, ou(xis(2), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && [GB, HG].includes(e.objs[o.o].n)) : -1));
   ok(exil(e).includes(GB) && exil(e, 1).includes(HG), 'exilou as duas'); ok(noCampo(e, 1).includes('Serra Angel'), 'só X'); javali(e, 0); javali(e, 1);
 });
-reprovada(CS, 'X = 0: não há alvo e nada é exilado', 'com X = 0 ainda oferece um alvo; escolhido, exila a criatura e dá o Javali', () => {
+reprovada('Curse of the Swine', 'X = 0: não há alvo e nada é exilado', 'com X = 0 ainda oferece um alvo; escolhido, exila a criatura e dá o Javali', () => {
   const z = cena({ campo: [[0, IS], [0, IS], [1, HG]], mao: [[0, CS], A] }); joga(z, CS); ok(noCampo(z, 1).includes(HG), 'X = 0 não exila'); igual(fichas(z, 1).length, 0);
 });
 
 const BS = 'Blade of Selves';
-prova(BS, 'equipar {4}; miríade: cópia virada e atacando cada outro oponente, exilada no fim do combate', () => {
+prova('Blade of Selves', 'equipar {4}; miríade: cópia virada e atacando cada outro oponente, exilada no fim do combate', () => {
   const eq = cena({ campo: [[0, BS], [0, HG], ...Array(3).fill([0, W])], mao: [A] }); igual(ativas(eq, BS), 0, '{3} não equipa');
   const base = (jogs = 4) => { const e = cena({ jogs, campo: [[0, BS], [0, HG], ...Array(4).fill([0, W])], mao: [A] }); meu(e, BS, alvoN(e, HG)); return e; };
   const corre = (e: any, quer: boolean) => { const vistos: any[] = []; ate(e, 'atacar'); atacaCom(e, objN(e, 0, HG), { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => { if (!vistos.length && fichas(e).length) vistos.push(...fichas(e).map((o: any) => ({ n: o.n, virada: o.virada }))); return sim(quer)(p); }); return vistos; };
@@ -186,7 +186,7 @@ prova(BS, 'equipar {4}; miríade: cópia virada e atacando cada outro oponente, 
 
 const BM = 'Breach the Multiverse';
 const brecha = () => { const e = cena({ campo: Array(7).fill([0, SW]), mao: [[0, BM], A] }); noCemit(e, GB); noCemit(e, HG, 1); return e; };
-prova(BM, 'cada jogador moe dez', () => {
+prova('Breach the Multiverse', 'cada jogador moe dez', () => {
   const e = brecha(); const g = grim(e), g1 = grim(e, 1); joga(e, BM); igual(grim(e), g - 10); igual(grim(e, 1), g1 - 10);
 });
 prova(BM, 'para cada jogador, uma criatura ou planeswalker do cemitério dele entra sob meu controle; minhas criaturas viram Phyrexianas', () => {
@@ -194,7 +194,7 @@ prova(BM, 'para cada jogador, uma criatura ou planeswalker do cemitério dele en
 });
 
 const RR = 'Rite of Replication';
-prova(RR, 'cria uma ficha cópia da criatura alvo; com reforço {5}, cinco', () => {
+prova('Rite of Replication', 'cria uma ficha cópia da criatura alvo; com reforço {5}, cinco', () => {
   const um = cena({ campo: [...Array(4).fill([0, IS]), [1, 'Serra Angel'], [1, GB]], mao: [[0, RR], A] }); joga(um, RR, alvoN(um, 'Serra Angel'));
   igual(fichas(um).length, 1); const f = fichas(um)[0]; igual(f.n, 'Serra Angel'); igual(pt(um, f), [4, 4]); ok(kw(um, f, 'voar') && kw(um, f, 'vigilancia')); ok(noCampo(um, 1).includes('Serra Angel'), 'a original fica');
   const c = cena({ campo: [...Array(9).fill([0, IS]), [0, 'Elvish Visionary'], [1, GB]], mao: [[0, RR], A] }); const g = grim(c);
@@ -203,25 +203,25 @@ prova(RR, 'cria uma ficha cópia da criatura alvo; com reforço {5}, cinco', () 
 });
 
 const KC = 'Kappa Cannoneer';
-prova(KC, 'improvisar: artefatos pagam o genérico, não o {U}', () => {
+prova('Kappa Cannoneer', 'improvisar: artefatos pagam o genérico, não o {U}', () => {
   const c = (campo: string[]) => podeConjurar(cena({ campo: campo.map(x => [0, x]), mao: [[0, KC], A] }), KC);
   const arts = Array(5).fill('Ornithopter');
   ok(c([IS, ...arts]), 'Island + 5 artefatos'); ok(!c([W, ...arts]), 'artefato não paga {U}'); ok(!c([IS, ...arts.slice(1)]), 'faltando um não');
 });
-prova(KC, 'ao entrar ele ou outro artefato meu: marcador +1/+1 e não pode ser bloqueado neste turno', () => {
+prova('Kappa Cannoneer', 'ao entrar ele ou outro artefato meu: marcador +1/+1 e não pode ser bloqueado neste turno', () => {
   const e = cena({ campo: [[1, GB]], mao: [A] }); const k = entra(e, KC); igual(marc(k), 1, 'ele mesmo'); igual(pt(e, k), [5, 5]);
   entra(e, SR); igual(marc(k), 2, 'outro artefato'); entra(e, GB); igual(marc(k), 2, 'não-artefato não'); entra(e, SR, 1); igual(marc(k), 2, 'do oponente não');
   const b = cena({ campo: [[0, KC], [1, GB]], mao: [A] }); igual(bloqueadores(b, KC), [GB], 'sem artefato entrando é bloqueável');
   const n = cena({ campo: [[0, KC], [1, GB]], mao: [A] }); entra(n, SR); igual(bloqueadores(n, KC), [], 'não pode ser bloqueado');
   const d = cena({ campo: [[0, KC], [1, GB]], mao: [A] }); entra(d, SR); meuTurno(d); for (const i of d.campo) d.objs[i].virada = false; limpa(d); igual(bloqueadores(d, KC), [GB], 'só neste turno');
 });
-prova(KC, 'resguardo {4}: mágica do oponente é anulada se não pagar', () => {
+prova('Kappa Cannoneer', 'resguardo {4}: mágica do oponente é anulada se não pagar', () => {
   const cen = (ilhas: number) => { const e = cena({ campo: [[0, KC], [0, GB]], mao: [A] }); oponenteConjura(e, 'Beast Within', ilhas, FO, alvoN(e, KC)); resolveTudo(e, loga((p: any) => p.tipo.startsWith('aMenosQue') ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1)); return e; };
   ok(noCampo(cen(3), 0).includes(KC), 'sem mana para pagar: anulada'); ok(!noCampo(cen(7), 0).includes(KC), 'pagando {4} resolve');
 });
 
 const ZO = 'Zuran Orb';
-prova(ZO, '{0}; sacrifique um terreno: ganhe 2 de vida (quantas vezes quiser)', () => {
+prova('Zuran Orb', '{0}; sacrifique um terreno: ganhe 2 de vida (quantas vezes quiser)', () => {
   const s = cena({ campo: [[0, ZO], [1, FO]], mao: [A] }); igual(ativas(s, ZO), 0, 'terreno do oponente não');
   const e = cena({ mao: [[0, ZO], A] }); joga(e, ZO); ok(objN(e, 0, ZO), 'custa {0}'); e.por(0, FO); e.por(0, IS); limpa(e);
   meu(e, ZO, escolhe(e, FO)); igual(vida(e, 0), 42); ok(cemit(e).includes(FO)); meu(e, ZO, escolhe(e, IS)); igual(vida(e, 0), 44); ok(!objN(e, 0, ZO).virada, 'não vira');
