@@ -24,3 +24,4 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
   ({1} não pergunta a ordem; Ponder/Preordain usam o mesmo cavar), Sylvan Library (3ª escolha; carta paga volta ao topo).
   Conferir cada uma pelo Oracle antes de mexer.
 - Lote 65 (origin/prova-cartas @ 4857ec88, linhas em provas-falhas): Aetherflux Reservoir, The Ozolith, Ragavan, Rakdos Charm.
+- Lote 66 (EXARCH-SONNET, prova-cartas @ 4f18f78e): Plaza of Heroes (mana só para lendária), Conjurer's Closet (roubada volta ao dono).
