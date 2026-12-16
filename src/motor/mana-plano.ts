@@ -72,7 +72,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
     const o = e.objs[id];
     if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
-      if (!a.deMana || !custoFiltro(a.custo) || (temSo(a) && a.custo.mana) || !M.atvSeOk(e, a, o)) return;   // restrita só com vida entra
+      if (!a.deMana || !custoFiltro(a.custo) || !M.atvSeOk(e, a, o)) return;   // restrita (Castle Garenbrig): o pacotesDe só a dá quando o 'para' bate no so
       if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
