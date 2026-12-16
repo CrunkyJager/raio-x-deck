@@ -194,16 +194,17 @@ M.devocao = (e: Estado, j: number, cores: string) => {
   return devocao0(e, j, cores);
 };
 function devocao0(e: Estado, j: number, cores: string) {
-  let n = 0;
-  for (const id of e.campo) {
+  let n = 0; for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
     const c = M.dadoDe(e, o).custo; if (!c || !c.p) continue;
     for (const s of c.p) if (typeof s === 'string' && [...cores].some(x => s.includes(x))) n++;
   }
   return n;
 }
+const foiAtacadoPor = (e: Estado, j: number | undefined, f: any, ctx: Ctx) => (e.turno.ataques || [])   // atacado neste turno por (Ramses)
+  .some((r: any) => !r.entrou && r.jog === j && e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx));
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
+const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
 // (PALAVRA): metalcraft (3+ artefatos), coven (3+ poderes diferentes), blessing (bênção da cidade, 702.131: 10+
 // permanentes uma vez = para sempre), morbid (criatura morreu neste turno, masmorras.ts). Fora daqui a condição é recusada.
@@ -212,9 +213,7 @@ const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 
 // o jogador ganha a bênção da cidade e fica com ela para o resto da partida (702.131c). Checado nas ABE e ao ler a condição.
 M.bencao = (e: Estado, j: number, este?: number) => {
   const J = e.jogs[j]; if (!J || J.bencao) return !!(J && J.bencao);
-  const meus = e.campo.filter(id => e.objs[id].ctrl === j);
-  if (meus.length < 10) return false;
-  const x = este !== undefined && e.objs[este];
+  const meus = e.campo.filter(id => e.objs[id].ctrl === j); if (meus.length < 10) return false; const x = este !== undefined && e.objs[este];
   if (M.lote(() => meus.some(id => M.temKw(e, e.objs[id], 'ascender')) || (x && x.zona === 'pilha' && x.ctrl === j && M.temKw(e, x, 'ascender')))) { J.bencao = true; M.loteMesmo(e, false); M.log(e, J.nome, 'ganha a bênção da cidade'); }
   return !!J.bencao;
 };
@@ -246,6 +245,7 @@ M.condicao = (e, se, ctx) => {
     const tem = se.portadorDoAnel === 'este' ? !!E && M.ehPortador(e, E) && E.ctrl === ctx.voce : !!A && !!A.p && !!e.objs[A.p.id] && M.ehPortador(e, e.objs[A.p.id]);
     if (!tem) return false;
   }
+  if (se.atacadoPor && !foiAtacadoPor(e, ctx.ev && ctx.ev.j, se.atacadoPor, ctx)) return false;   // Ramses
   if (se.primeiroCombate !== undefined && ((e.turno.combates || 0) <= 1) !== !!se.primeiroCombate) return false;   // "if it's the first combat phase of the turn"
   if (se.emCombate !== undefined && ['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate'].includes(e.turno.passo) !== !!se.emCombate) return false;   // "during combat" (Marisi, 506.1)
   if (se.fasePrincipal !== undefined && (['principal1', 'principal2'].includes(e.turno.passo) && e.turno.ativo === ctx.voce) !== !!se.fasePrincipal) return false;   // "if it's your main phase" (Moraug)

@@ -73,6 +73,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
     if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !custoFiltro(a.custo) || (temSo(a) && a.custo.mana) || !M.atvSeOk(e, a, o)) return;   // restrita só com vida entra
+      if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;

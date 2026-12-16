@@ -214,9 +214,9 @@ prova("Survivors' Encampment", '{T}: {C}; {T}, virar uma criatura sua desvirada:
   const X = "Survivors' Encampment"; const e = cena({ campo: [[0, X], [0, GB]], mao: [[0, LE], A] }); const o = objN(e, 0, X); ok(sub(e, o).includes('Desert'), 'Deserto'); ok(podeConjurar(e, LE), 'com o Urso desvirado dá {G}'); joga(e, LE); ok(objN(e, 0, LE), 'o Elfo entrou'); ok(bears(e).virada, 'o Urso virou');
   const c = cena({ campo: [[0, X], [0, GB, { virada: true }]], mao: [[0, LE], [0, OR]] }); ok(!podeConjurar(c, LE), 'controle: Urso virado, só {C}'); ok(soC(pacotes(c, objN(c, 0, X)), 1), 'só incolor: ' + JSON.stringify(pacotes(c, objN(c, 0, X))));
 });
-reprovada('Three Tree Mascot', 'metamorfo; {1}: uma mana de qualquer cor, uma vez por turno', 'com duas Wastes conjuro dois Llanowar Elves no mesmo turno: o {1} vira {G} duas vezes', () => {
+prova('Three Tree Mascot', 'metamorfo; {1}: uma mana de qualquer cor, uma vez por turno', () => {
   const X = 'Three Tree Mascot'; const e = cena({ campo: [[0, X], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, LE], [0, LE], A] }); const o = objN(e, 0, X); igual(pt(e, o), [2, 1]); ok(kw(e, o, 'metamorfo'), 'metamorfo'); ok(M.temTipo(e, o, 'Artifact'), 'artefato');
-  ok(podeConjurar(e, LE), '{1} vira {G}'); joga(e, LE); igual(quantos(e, 0, LE), 1); joga(e, LE); igual(quantos(e, 0, LE), 1, 'segunda vez no turno não: falta {G}');
+  ok(podeConjurar(e, LE), '{1} vira {G}'); joga(e, LE); igual(quantos(e, 0, LE), 1); ok(!podeConjurar(e, LE), 'segunda vez no turno não: falta {G}');
 });
 prova('Universal Automaton', 'metamorfo (é de todos os tipos de criatura)', () => {
   const X = 'Universal Automaton'; const e = cena({ campo: [[0, X], [0, K], ...terrenos(3)], mao: [A] }); const o = objN(e, 0, X); igual(pt(e, o), [1, 1]); ok(kw(e, o, 'metamorfo'), 'metamorfo'); ok(M.temTipo(e, o, 'Artifact'), 'artefato');

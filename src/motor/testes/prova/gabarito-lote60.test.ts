@@ -286,7 +286,8 @@ prova('Knuckles the Echidna', 'golpe duplo, atropelar, ímpeto; uma ou mais cria
   igual(tesouros(e).length, 2, 'dois danos de combate: dois Tesouros'); const fim = (n: number) => { const v = cena({ campo: [[0, X, { virada: true }], ...Array(n).fill([0, SR])], mao: [A] }); andaAte(v, 'manutencao'); andaAte(v, 'compra'); andaAte(v, 'manutencao'); if (!v.fim) { M.avancar(v); resolveTudo(v); } return v; };
   ok(venci(fim(30)), 'trinta artefatos na manutenção: venci'); ok(!fim(29).fim, 'controle: com vinte e nove o jogo segue');
 });
-reprovada('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', 'a vitória não existe: mesa de três, o jogador com 4 de vida é atacado por Ramses e perde, mas o jogo continua (esperado: eu venço); o banco anota em falta. Toque mortífero e o +1/+1 dos outros Assassinos saem certos', () => {
+prova('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', () => {
   const X = 'Ramses, Assassin Lord'; const e = cena({ campo: [[0, X], [0, QM], [0, GB]], mao: [A] }); const o = objN(e, 0, X); igual(pt(e, o), [4, 4]); ok(kw(e, o, 'toqueMortifero'), 'toque mortífero'); igual(pt(e, objN(e, 0, QM)), [4, 4], 'a Rainha (Assassina) +1/+1'); igual(pt(e, bears(e)), [2, 2]);
   const t = cena({ jogs: 3, campo: [[0, X]], mao: [A] }); t.jogs[1].vida = 4; ataca(t, [X]); ok(t.jogs[1].perdeu || t.jogs[1].saiu, 'o jogador atacado perdeu'); ok(venci(t), 'atacado por um Assassino meu: venci, mesmo com o terceiro jogador vivo');
+  const c = cena({ jogs: 3, campo: [[0, X], [0, GB]], mao: [A] }); c.jogs[1].vida = 2; ataca(c, [GB]); ok(c.jogs[1].perdeu || c.jogs[1].saiu, 'controle: o Urso matou'); ok(!venci(c), 'controle: atacado só pelo Urso (não é Assassino), não venço');
 });
