@@ -602,8 +602,11 @@ prova("Orim's Chant", '{W} instantânea; kicker {W}: dois terrenos para o chute'
   ok(podeConjurar(cena({ campo: [[0, PL]], mao: [[0, OC], A] }), OC)); ok(!podeConjurar(cena({ campo: [[0, W]], mao: [[0, OC], A] }), OC), 'sem branco não');
   const e = cena({ campo: [[0, PL]], mao: [[0, OC], A] }); M.avancar(e); conj(e, OC); ok(e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.chute), 'com um terreno sem chute'); const f = cena({ campo: terr(2, PL), mao: [[0, OC], A] }); M.avancar(f); conj(f, OC); igual(f.perg.ops.map((o: any) => !!o.v?.chute).sort(), [false, true]);
 });
-reprovada("Orim's Chant", 'o jogador alvo não pode conjurar mágicas neste turno: eu mesmo (as minhas deixam de ser oferecidas e não se conjuram)', 'mirando em mim a restrição existe (naoConjura é verdadeiro) mas Lightning Bolt continua oferecida e é conjurada normalmente', () => {
-  const e = cena({ campo: [...terr(2, PL), [0, MT]], mao: [[0, OC], [0, LB], A] }); joga(e, OC, chantAlvo(0, false)); const o = conjuraveis(e); ok(!o.includes(LB) && !o.includes(OT), 'nenhuma mágica minha: ' + o);
+prova("Orim's Chant", 'o jogador alvo não pode conjurar mágicas neste turno: eu mesmo (as minhas deixam de ser oferecidas e não se conjuram)', () => {
+  const e = cena({ campo: [...terr(2, PL), [0, MT]], mao: [[0, OC], [0, LB], A] }); joga(e, OC, chantAlvo(0, false)); const n = e.turno.n;
+  // lê as opções NESTE turno: o núcleo só pergunta quando há algo além de passar/mana (prioridade.ts), então avançar até a próxima pergunta já cai no turno seguinte
+  const agora = M.opcoesPrioridade(e, 0).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); igual(e.turno.n, n, 'mesmo turno'); ok(!agora.includes(LB) && !agora.includes(OT), 'nenhuma mágica minha neste turno: ' + agora);
+  const depois = conjuraveis(e); ok(e.turno.n > n && depois.includes(LB), '"this turn": no turno seguinte a Bolt volta: ' + depois);
 });
 prova("Orim's Chant", 'o jogador alvo é o oponente: com a prioridade dele ele não conjura Bolt (sem a Cantiga conjurava)', () => {
   const sem = opcoesDele(cena({ campo: [], mao: [A] }), [LB]); ok(sem.includes(LB), 'controle: sem a Cantiga ele conjura');

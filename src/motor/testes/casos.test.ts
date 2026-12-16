@@ -600,6 +600,15 @@ caso('700.2d', '"the same mode more than once": Fiery Confluence sem artefato co
   for (let g = 0; g < 20 && e.perg && e.perg.tipo !== 'acao'; g++) resp(e, o => o.a === 'alvo' ? o.o === dm.id : o.a !== 'pronto');
   passarAte(e, 'principal2'); igual(e.objs[dm.id].zona, 'cemiterio', 'Dreadmaw 6/6 com −6'); igual(e.campo.filter(id => e.objs[id].ctrl === 0 && M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n), ['Eldrazi Scion Token'], 'uma ficha');
 });
+caso('101.2', '"target player can\'t cast spells this turn" (Orim\'s Chant) mirando em mim: sem mágica nas opções deste turno (com o controle antes)', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Mountain']], mao: [[0, "Orim's Chant"], [0, 'Lightning Bolt']] }); M.avancar(e);
+  const conjs = () => M.opcoesPrioridade(e, 0).filter((o: Opcao) => o.a === 'conjurar').map((o: Opcao) => e.objs[o.id!].n);
+  ok(conjs().includes('Lightning Bolt'), 'antes: a Bolt é oferecida'); conj(e, "Orim's Chant"); const n = e.turno.n;
+  const parar = (x: Estado) => x.pilha.length === 0;   // sem jogada o núcleo não pergunta: sem parar, cairia no turno seguinte
+  for (let g = 0; g < 10 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); g++)
+    if (e.perg.tipo === 'alvo') resp(e, o => o.jog === 0); else M.responder(e, Math.max(0, e.perg.ops.findIndex(o => o.a === 'passar')), parar);
+  igual([e.turno.n, conjs(), M.naoConjura(e, 0)], [n, [], true], 'neste turno nada');
+});
 caso('704.5q', 'marcadores +1/+1 e −1/−1 se anulam', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] });
   Object.assign(e.objs[e.campo[0]].marc, { '+1/+1': 2, '-1/-1': 1 });
