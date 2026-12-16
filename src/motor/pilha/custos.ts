@@ -90,7 +90,7 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Creature'); }).length;
   }
-  return t;
+  return t + (para && !para.hab ? M.poderHarmonizar(e, j, para) : 0);
 }
 export const vidaPhy = (e: Estado, j: number) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
 const vidaPhy0 = (e: Estado, j: number) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
@@ -138,7 +138,7 @@ export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Id
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
-  if (!para || para.hab || !G || !M.temKw(e, para, 'improvisar')) return plano0(e, j, custo, x, excluir, para);
+  if (!para || para.hab || !G || !M.temKw(e, para, 'improvisar')) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);
   const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
