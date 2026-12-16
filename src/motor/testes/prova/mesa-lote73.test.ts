@@ -219,28 +219,28 @@ prova("Urza's Power Plant", '{C}; com Mine e Tower, {C}{C}', () => {
 });
 
 const YA = 'Yawgmoth, Thran Physician';
-prova(YA, 'pague 1 de vida, sacrifique outra criatura: -1/-1 em até uma criatura e compre', () => {
+prova('Yawgmoth, Thran Physician', 'pague 1 de vida, sacrifique outra criatura: -1/-1 em até uma criatura e compre', () => {
   const so = cena({ campo: [[0, YA]], mao: [A] }); igual(ativas(so, YA), 0, 'não sacrifica a si');
   const e = cena({ campo: [[0, YA], [0, GB], [1, HG]], mao: [A] }); const m = mao(e); meu(e, YA, ou(alvoN(e, HG), escolhe(e, GB)));
   ok(cemit(e).includes(GB)); igual(vida(e, 0), 39); igual(marc(objN(e, 1, HG), '-1/-1'), 1); igual(pt(e, objN(e, 1, HG)), [2, 2]); igual(mao(e), m + 1);
   const z = cena({ campo: [[0, YA], [0, GB], [1, HG]], mao: [A] }); const mz = mao(z); meu(z, YA, ou((p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === undefined && o.jog === undefined) : -1, escolhe(z, GB))); igual(mao(z), mz + 1, 'zero alvos ainda compra'); igual(marc(objN(z, 1, HG), '-1/-1'), 0);
 });
-prova(YA, '{B}{B}, descarte uma carta: proliferar (permanentes e jogadores)', () => {
+prova('Yawgmoth, Thran Physician', '{B}{B}, descarte uma carta: proliferar (permanentes e jogadores)', () => {
   const e = cena({ campo: [[0, YA], [0, SW], [0, SW], [0, GB]], mao: [[0, DV]] }); objN(e, 0, GB).marc = { '+1/+1': 1 } as any; (e.jogs[1] as any).veneno = 2; limpa(e);
   meu(e, YA, (p: any) => p.tipo === 'proliferar' ? p.ops.findIndex((o: any) => o.a !== 'pronto' && !o.marcado) : -1, ativas(e, YA) - 1);
   ok(cemit(e).includes(DV), 'descartou'); igual(marc(objN(e, 0, GB)), 2); igual((e.jogs[1] as any).veneno, 3, 'veneno do oponente');
 });
-prova(YA, '2/4, proteção contra Humanos: não é bloqueado por Humano', () => {
+prova('Yawgmoth, Thran Physician', '2/4, proteção contra Humanos: não é bloqueado por Humano', () => {
   const e = cena({ campo: [[0, YA], [1, 'Mother of Runes'], [1, GB]], mao: [[0, 'Sol Ring']] }); igual(pt(e, objN(e, 0, YA)), [2, 4]); igual(bloqueadores(e, YA), [GB]);
 });
-prova(YA, 'proteção contra Humanos: o dano de criatura Humana é prevenido', () => {
+prova('Yawgmoth, Thran Physician', 'proteção contra Humanos: o dano de criatura Humana é prevenido', () => {
   const e = cena({ campo: [[0, YA], [1, 'Mother of Runes']], mao: [A] }); e.turno.ativo = 1; e.turno.n = 3; let bloqueou = false;
   andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'atacar') { const k = p.ops.findIndex((o: any) => o.a === 'atacar' && o.jog === 0); return k >= 0 && !bloqueou ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); } if (p.tipo === 'bloquear') { const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === YA); if (k >= 0 && !bloqueou) { bloqueou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
   ok(bloqueou, 'bloqueei a Humana'); const y: any = objN(e, 0, YA); ok(y, 'vivo'); igual(y.dano || 0, 0, 'sem dano'); ok(!noCampo(e, 1).includes('Mother of Runes'), 'a Humana morreu');
 });
 
 const SU = 'Sunken Ruins';
-prova(SU, '{T}: {C}; {U/B},{T}: {U}{U}, {U}{B} ou {B}{B}', () => {
+prova('Sunken Ruins', '{T}: {C}; {U/B},{T}: {U}{U}, {U}{B} ou {B}{B}', () => {
   const s = cena({ campo: [[0, SU]], mao: [A] }); igual(total(manaDe(s, SU), 'C'), 1); 
   const c = (terras: string[], n: string) => podeConjurar(cena({ campo: terras.map(t => [0, t]), mao: [[0, n], A] }), n);
   ok(c([SU, IS], 'Baleful Strix'), '{U}{B} pagando com U'); ok(c([SU, SW], 'Baleful Strix'), '{U}{B} pagando com B'); ok(!c([SU, W], 'Baleful Strix'), 'incolor não paga o filtro');
@@ -248,7 +248,7 @@ prova(SU, '{T}: {C}; {U/B},{T}: {U}{U}, {U}{B} ou {B}{B}', () => {
 });
 
 const EV = 'Evendo, Waking Haven';
-prova(EV, 'entra virado; {T}: {G}; estacionar (só na velocidade de feitiço) põe carga = poder; com 12+, {G},{T}: {G} por criatura', () => {
+prova('Evendo, Waking Haven', 'entra virado; {T}: {G}; estacionar (só na velocidade de feitiço) põe carga = poder; com 12+, {G},{T}: {G} por criatura', () => {
   const t = cena({ mao: [[0, EV], A] }); terreno(t, EV); ok(objN(t, 0, EV).virada, 'entra virado');
   const e = cena({ campo: [[0, EV], [0, DM], [0, HG]], mao: [A] }); igual(cores(manaDe(e, EV)), 'G'); igual(total(manaDe(e, EV), 'G'), 1);
   meu(e, EV, escolhe(e, DM)); igual(marc(objN(e, 0, EV), 'charge'), 6, 'poder do Dreadmaw'); ok(objN(e, 0, DM).virada); ok(!objN(e, 0, EV).virada, 'o terreno não vira'); ok(total(manaDe(e, EV), 'G') === 1, 'abaixo de 12 só {G}');
@@ -259,13 +259,13 @@ prova(EV, 'entra virado; {T}: {G}; estacionar (só na velocidade de feitiço) p�
 });
 
 const LS = 'Ledger Shredder';
-prova(LS, '1/3 voar; segunda mágica de um jogador no turno: conspira (compra, descarta; não-terreno = +1/+1)', () => {
+prova('Ledger Shredder', '1/3 voar; segunda mágica de um jogador no turno: conspira (compra, descarta; não-terreno = +1/+1)', () => {
   const e = cena({ campo: [[0, LS]], mao: [[0, 'Ornithopter'], [0, 'Ornithopter'], [0, 'Ornithopter'], [0, HG]] }); const o = objN(e, 0, LS); igual(pt(e, o), [1, 3]); ok(kw(e, o, 'voar'));
   const g = grim(e); joga(e, 'Ornithopter'); igual(grim(e), g, '1ª não'); joga(e, 'Ornithopter', escolhe(e, HG)); igual(grim(e), g - 1, '2ª compra'); ok(cemit(e).includes(HG), 'descartou'); igual(marc(o), 1);
   joga(e, 'Ornithopter'); igual(grim(e), g - 1, '3ª não');
   const t = cena({ campo: [[0, LS]], mao: [A, A] }); joga(t, 'Ornithopter'); joga(t, 'Ornithopter', escolhe(t, W)); ok(cemit(t).includes(W), 'descartou terreno'); igual(marc(objN(t, 0, LS)), 0, 'terreno não dá marcador');
 });
-prova(LS, 'vale para o oponente também', () => {
+prova('Ledger Shredder', 'vale para o oponente também', () => {
   const e = cena({ campo: [[0, LS]], mao: [A] }); const o = objN(e, 0, LS); const g = grim(e); const g1 = grim(e, 1); e.por(1, LB, { zona: 'mao' });
   oponenteConjura(e, LB, 3, MT, alvoJ(0)); for (let k = 0; e.pilha.length && k < 10; k++) respE(e, (x: any) => x.a === 'passar'); igual(grim(e), g, '1ª dele não');
   for (let k = 0; e.perg && e.perg.j !== 1 && k < 4; k++) respE(e, (x: any) => x.a === 'passar'); respE(e, (x: any) => x.a === 'conjurar' && e.objs[x.id].n === LB); resolveTudo(e, loga(alvoJ(0)));
@@ -273,7 +273,7 @@ prova(LS, 'vale para o oponente também', () => {
 });
 
 const CB = 'Cankerbloom';
-prova(CB, '{1}, sacrifique: destruir artefato / destruir encantamento / proliferar', () => {
+prova('Cankerbloom', '{1}, sacrifique: destruir artefato / destruir encantamento / proliferar', () => {
   const base = () => cena({ campo: [[0, CB], [0, W], [0, GB], [1, SR], [1, 'Mind Stone'], [1, 'Phyrexian Arena'], [1, 'Intangible Virtue'], [1, HG]], mao: [A] });
   const a = base(); igual(pt(a, objN(a, 0, CB)), [3, 2]); const va: string[] = []; meu(a, CB, ou(modo(0), nomesAlvo(a, va), alvoN(a, SR))); ok(cemit(a).includes(CB)); ok(cemit(a, 1).includes(SR)); ok(va.includes(SR) && !va.includes(HG) && !va.includes('Phyrexian Arena'), 'só artefato: ' + va);
   const b = base(); const vb: string[] = []; meu(b, CB, ou(modo(1), nomesAlvo(b, vb), alvoN(b, 'Phyrexian Arena'))); ok(cemit(b, 1).includes('Phyrexian Arena')); ok(vb.includes('Intangible Virtue') && !vb.includes(SR) && !vb.includes(HG), 'só encantamento: ' + vb);
@@ -283,7 +283,7 @@ prova(CB, '{1}, sacrifique: destruir artefato / destruir encantamento / prolifer
 });
 
 const MG = 'The Mycosynth Gardens';
-prova(MG, '{T}: {C}; {1},{T}: uma mana de qualquer cor', () => {
+prova('The Mycosynth Gardens', '{T}: {C}; {1},{T}: uma mana de qualquer cor', () => {
   const s = cena({ campo: [[0, MG]], mao: [A] }); igual(total(manaDe(s, MG), 'C'), 1);
   const c = (terras: string[], n: string) => podeConjurar(cena({ campo: terras.map(t => [0, t]), mao: [[0, n], A] }), n);
   for (const n of [LE, 'Sol Ring']) ok(c([MG, W], n), n); ok(c([MG, W], 'Mother of Runes'), '{W}'); ok(!c([MG], LE), 'sem o {1} não faz cor');
@@ -295,7 +295,7 @@ prova(MG + ' (copiar)', '{X},{T}: vira cópia de artefato meu não-ficha de VM X
 });
 
 const FM = 'Forsaken Monument';
-prova(FM, 'criaturas incolores minhas +2/+2; virar permanente por {C} dá {C} a mais; mágica incolor: ganho 2', () => {
+prova('Forsaken Monument', 'criaturas incolores minhas +2/+2; virar permanente por {C} dá {C} a mais; mágica incolor: ganho 2', () => {
   const e = cena({ campo: [[0, FM], [0, 'Ornithopter'], [0, GB], [1, 'Ornithopter']], mao: [A] }); igual(pt(e, objN(e, 0, 'Ornithopter')), [2, 4]); igual(pt(e, objN(e, 0, GB)), [2, 2]); igual(pt(e, objN(e, 1, 'Ornithopter')), [0, 2]);
   const c = (campo: string[], n: string) => podeConjurar(cena({ campo: campo.map(t => [0, t]), mao: [[0, n], A] }), n);
   ok(c([FM, W], 'Mind Stone'), 'Wastes dá {C}{C}'); ok(!c([W], 'Mind Stone'), 'sem o monumento não'); ok(!c([FM, FO], 'Mind Stone'), '{G} não ganha bônus');
@@ -304,7 +304,7 @@ prova(FM, 'criaturas incolores minhas +2/+2; virar permanente por {C} dá {C} a 
 });
 
 const RS = 'Radiant Summit';
-prova(RS, 'Mountain Plains; {R} ou {W}; entra virado se não controlo 2+ básicos', () => {
+prova('Radiant Summit', 'Mountain Plains; {R} ou {W}; entra virado se não controlo 2+ básicos', () => {
   const joga2 = (campo: string[]) => { const e = cena({ campo: campo.map(t => [0, t]), mao: [[0, RS], A] }); terreno(e, RS); return e; };
   ok(objN(joga2([]), 0, RS).virada); ok(objN(joga2([MT]), 0, RS).virada, 'um básico'); ok(!objN(joga2([MT, FO]), 0, RS).virada, 'dois básicos'); ok(objN(joga2([SU, MG]), 0, RS).virada, 'não-básicos não contam');
   const op = cena({ campo: [[1, MT], [1, MT]], mao: [[0, RS], A] }); terreno(op, RS); ok(objN(op, 0, RS).virada, 'os do oponente não');
@@ -312,7 +312,7 @@ prova(RS, 'Mountain Plains; {R} ou {W}; entra virado se não controlo 2+ básico
 });
 
 const LF = 'Lotus Field';
-prova(LF, 'antimagia; entra virado; ao entrar sacrifico dois terrenos; {T}: três manas de uma mesma cor', () => {
+prova('Lotus Field', 'antimagia; entra virado; ao entrar sacrifico dois terrenos; {T}: três manas de uma mesma cor', () => {
   const e = cena({ campo: [[0, FO], [0, MT], [0, IS]], mao: [[0, LF], A] }); terreno(e, LF, escolhe(e, FO, MT)); const o = objN(e, 0, LF); ok(o && o.virada, 'entra virado'); ok(kw(e, o, 'antimagia'));
   igual(noCampo(e, 0).length, 2, 'sobrou o Field e um: ' + noCampo(e, 0)); igual(cemit(e).length, 2);
   const um = cena({ campo: [[0, FO]], mao: [[0, LF], A] }); terreno(um, LF); igual(noCampo(um, 0), [], 'com um só, sacrifica os dois');
@@ -321,7 +321,7 @@ prova(LF, 'antimagia; entra virado; ao entrar sacrifico dois terrenos; {T}: trê
 });
 
 const WC = "Witch's Cottage";
-prova(WC, 'Swamp: {B}; entra virado sem 3 outros Swamps; desvirado, posso pôr criatura do meu cemitério no topo', () => {
+prova("Witch's Cottage", 'Swamp: {B}; entra virado sem 3 outros Swamps; desvirado, posso pôr criatura do meu cemitério no topo', () => {
   const joga3 = (n: number, f = (_e: any) => (p: any) => -1) => { const e = cena({ campo: Array(n).fill([0, SW]), mao: [[0, WC], A] }); noCemit(e, HG); noCemit(e, SR); noCemit(e, GB, 1); terreno(e, WC, f(e)); return e; };
   const v: string[] = []; const a = joga3(2, e => nomesAlvo(e, v)); ok(objN(a, 0, WC).virada, 'dois não bastam'); ok(cemit(a).includes(HG), 'virado não dispara');
   const va: string[] = []; const b = joga3(3, e => ou(sim(true), nomesAlvo(e, va), alvoN(e, HG))); ok(!objN(b, 0, WC).virada, 'entra desvirado'); igual(topo(b), HG, 'no topo'); ok(!va.includes(SR) && !va.includes(GB), 'só criatura do meu: ' + va);

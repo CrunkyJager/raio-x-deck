@@ -2177,6 +2177,10 @@
      },
      "description": "cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver (\"If it has mana value 3 or less, it enters with three additional +1/+1 counters\": Turntimber Symbiosis)"
     },
+    "porJogador": {
+     "type": "boolean",
+     "description": "mover com f: qtd cartas escolhidas na zona de CADA jogador, por quem resolve, e movidas juntas (Breach the Multiverse)"
+    },
     "nomesDiferentes": {
      "type": "boolean",
      "description": "buscar: as cartas pegas têm nomes diferentes entre si (\"that each have different names\": Tiamat)"

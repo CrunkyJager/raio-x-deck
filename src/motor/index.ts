@@ -33,6 +33,7 @@ import './fx/maldicao';
 import './fx/marcadores';
 import './fx/jogo';
 import './fx/aproveitar';
+import './fx/porjogador';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
