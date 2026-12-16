@@ -9,7 +9,10 @@ const evento0 = M.evento;
 M.evento = (e: Estado, ev: any, ...r: any[]) => {
   const F = ev && ev.ev === 'dano' && !ev.combate && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
   const G = ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
-  if (G) { const H = feriu(e, G) ? (G as any).feriuJog.js : []; (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H, ev.jog] }; }
+  if (G) {   // jc: só os de combate ("dealt combat damage by this creature this turn", Steel Hellkite)
+    const H = feriu(e, G) ? (G as any).feriuJog : { js: [], jc: [] };
+    (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H.js, ev.jog], jc: [...(H.jc || []), ...(ev.combate ? [ev.jog] : [])] };
+  }
   if (F && (M.dadoDe(e, F).cores || '').includes('R') && e.jogs[F.ctrl]) {
     const J = e.jogs[F.ctrl], T = J.danoVermNC;
     J.danoVermNC = { t: e.turno.n, q: (T && T.t === e.turno.n ? T.q : 0) + ev.q };
@@ -17,6 +20,8 @@ M.evento = (e: Estado, ev: any, ...r: any[]) => {
   return evento0(e, ev, ...r);
 };
 M.PALAVRA.vermelhoNaoCombate4 = (e: Estado, ctx: Ctx) => { const T = e.jogs[ctx.voce].danoVermNC; return !!T && T.t === e.turno.n && T.q >= 4; };
+// filtro ctrl 'feridosCombatePorEste': o controlador levou dano de combate da fonte (ctx.este) neste turno (Steel Hellkite)
+M.feridosCombatePor = (e: Estado, o: any): number[] => (o && feriu(e, o) && o.feriuJog.jc) || [];
 // "target creature that dealt damage to you this turn" (Spear of Heliod): filtro feriuVoceNoTurno, o.feriuJog guardado acima (mesmo objeto: ts)
 const filtroExtra0 = M.filtroExtra;
 M.filtroExtra = (e: Estado, o: any, f: any, ctx: any) =>

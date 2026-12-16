@@ -510,9 +510,10 @@
       "cadaAtual",
       "doEvento",
       "atacado",
-      "encantado"
+      "encantado",
+      "feridosCombatePorEste"
      ],
-     "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse)"
+     "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
     },
     "dono": {
      "enum": [

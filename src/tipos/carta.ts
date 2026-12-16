@@ -272,9 +272,18 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
    */
-  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
+  ctrl?:
+    | 'voce'
+    | 'oponente'
+    | 'qualquer'
+    | 'alvo'
+    | 'cadaAtual'
+    | 'doEvento'
+    | 'atacado'
+    | 'encantado'
+    | 'feridosCombatePorEste';
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */

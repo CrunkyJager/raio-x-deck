@@ -383,12 +383,12 @@ prova('Painful Quandary', 'mão vazia: não dá para descartar, perde 5; minhas 
 
 // ---------- Steel Hellkite ----------
 const SH = 'Steel Hellkite';
-reprovada('Steel Hellkite', '{X}: destruir cada permanente não terreno com valor de mana X cujo controlador sofreu dano de combate desta criatura neste turno (uma vez por turno)', 'o banco anota em falta: a habilidade {X} não existe; 5/5 voadora e {2}: +1/+0 saem certo', () => {
+prova('Steel Hellkite', '{X}: destruir cada permanente não terreno com valor de mana X cujo controlador sofreu dano de combate desta criatura neste turno (uma vez por turno)', () => {
   const b = cena({ campo: [[0, SH], ...terr(6, W)], mao: [A] }); const h = objN(b, 0, SH); h.doente = false; igual(pt(b, h), [5, 5]); ok(kw(b, h, 'voar'), 'voar'); ok(M.temTipo(b, h, 'Artifact') && M.temTipo(b, h, 'Creature'));
   meu(b, SH); igual(pt(b, h), [6, 5], '+1/+0'); meu(b, SH); igual(pt(b, h), [7, 5], 'de novo');
   const e = cena({ campo: [[0, SH], ...terr(6, W), [1, HG], [1, GB], [1, 'Sol Ring'], [1, 'Mind Stone'], [1, SW]], mao: [A] }); objN(e, 0, SH).doente = false; const v = vida(e, 1);
   ataca(e, SH); igual(vida(e, 1), v - 5, 'dano de combate no oponente');
-  meu(e, SH, xis(3)); ok(cemit(e, 1).includes(HG) && !noCampo(e, 1).includes(HG), 'Gigante (3) destruído: ' + cemit(e, 1)); ok(noCampo(e, 1).includes(GB), 'Urso (2) fica'); ok(noCampo(e, 1).includes(SW), 'terreno fica');
+  meu(e, SH, xis(4), 1); ok(cemit(e, 1).includes(HG) && !noCampo(e, 1).includes(HG), 'Gigante (valor 4: {3}{R}) destruído com X=4: ' + cemit(e, 1)); ok(noCampo(e, 1).includes(GB), 'Urso (2) fica'); ok(noCampo(e, 1).includes(SW), 'terreno fica');
 });
 
 // ---------- Ezuri's Predation ----------

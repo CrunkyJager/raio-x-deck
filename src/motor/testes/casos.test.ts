@@ -13545,6 +13545,18 @@ caso('611.2c', 'família "esse jogador preso no efeito": The Black Gate — só 
   ok(M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 2, 'Hill Giant')), 'o Gigante do escolhido não bloqueia');
   ok(!M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 1, 'Hill Giant')), 'o do outro empatado bloqueia');
 });
+caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite): só o dano DE COMBATE desta fonte conta; minhas permanentes e as de quem não levou ficam; uma vez por turno', () => {
+  const mk = () => {
+    const e = cena({ jogs: 3, campo: [[0, 'Steel Hellkite'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Mind Stone'], [1, 'Grizzly Bears'], [1, 'Mind Stone'], [2, 'Grizzly Bears']] });
+    return { e, h: objN(e, 0, 'Steel Hellkite') };
+  };
+  const ativaX = (e: EstadoTeste, h: Obj, x: number) => { M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === h.id && o.k === 1); if (e.perg.tipo === 'x') respE(e, o => o.v === x); resolveCom(e); };
+  const { e, h } = mk(); M.evento(e, { ev: 'dano', fonte: h.id, combate: true, q: 5, jog: 1 }); M.evento(e, { ev: 'dano', fonte: h.id, combate: false, q: 1, jog: 2 });
+  ativaX(e, h, 2);
+  igual([e.jogs[1].zonas.cemiterio.length, e.jogs[2].zonas.cemiterio.length, e.jogs[0].zonas.cemiterio.length], [2, 0, 0], 'só as do jogador 1 (combate); o 2 levou dano fora de combate; as minhas ficam');
+  M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
+  const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
