@@ -490,8 +490,9 @@ prova('Rootborn Defenses', 'instantânea {2}{W}: popular (cópia de uma ficha de
   ira(e); igual(goblins(e).length, 3, 'os Goblins ficaram (a cópia também)'); ok(noCampo(e, 0).includes(GB)); ok(cemit(e, 1).includes(HG), 'Gigante do oponente morreu');
 });
 prova('Rootborn Defenses', 'sem ficha minha não popula (a ficha do oponente não serve); a indestrutibilidade acaba no fim do turno', () => {
-  const e = cena({ campo: [[0, PL], ...terr(2, W), [0, GB], [1, 'Dragon Fodder']], mao: [[0, RD], A] });
-  const fo = e.por(1, 'Goblin Token'); ok(fo, 'ficha do oponente'); const n0 = fichas(e, 0).length; joga(e, RD); igual(fichas(e, 0).length, n0, 'não copiou a ficha do oponente');
+  const e = cena({ campo: [[0, PL], [0, PL], [0, PL], [0, MV], [0, MV], [0, GB]], mao: [[0, 'Dragon Fodder'], [0, RD], A] }); joga(e, 'Dragon Fodder');
+  for (const o of goblins(e)) o.ctrl = 1; limpa(e); igual(goblins(e, 1).length, 2, 'as fichas agora são do oponente'); const n0 = fichas(e, 0).length, n1 = fichas(e, 1).length;
+  joga(e, RD); igual(fichas(e, 0).length, n0, 'não copiou a ficha do oponente'); igual(fichas(e, 1).length, n1);
   ok(kw(e, objN(e, 0, GB), 'indestrutivel')); andaAte(e, 'manutencao', naoAtaca); ok(!kw(e, objN(e, 0, GB), 'indestrutivel'), 'acabou');
 });
 prova('Rootborn Defenses', 'só a criatura que está no campo na resolução: o Urso que entra depois não é indestrutível', () => {
