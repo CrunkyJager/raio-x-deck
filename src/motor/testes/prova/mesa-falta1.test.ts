@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta1.test.ts — consertos da fila "falta" (WRAITHSEER nuvem, 16/12): cartas que o banco
 // anotava como "falta" e que uma peça genérica do motor/formato passou a cobrir. O esperado vem do texto Oracle (Scryfall).
-import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, andaAte, conj, naZona } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, andaAte, conj, naZona, ate, atacaCom, fecha } from './ajuda';
 const OT = 'Ornithopter', SOL = 'Sol Ring', GB = 'Grizzly Bears';
 const xsDe = (xs: number[][]) => (p: any) => { if (p.tipo === 'x') xs.push(p.ops.map((o: any) => o.v)); return -1; };
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -101,4 +101,31 @@ prova(MA, 'entra: Auras e/ou Equipamentos alvo do meu cemitério voltam presos �
   const u = objN(e, 0, GB), presos = M.anexosDe(e, u).map((x: any) => x.n).sort();
   igual(presos, ['Bonesplitter', MA, 'Rancor'], 'Rancor e Bonesplitter voltaram presos ao Urso'); ok(!vistos.includes('Swiftfoot Boots') && vistos.includes('Spider Umbra'), 'só do MEU cemitério: ' + vistos); ok(naZona(e, 0, 'cemiterio').includes('Spider Umbra'), 'a que não escolhi fica');
   igual([M.poder(e, u), M.resistencia(e, u)], [2 + 2 + 2 + 3, 2 + 0 + 3], 'Urso 2/2 + Rancor (+2/+0) + Bonesplitter (+2/+0) + Mantle (+3/+3 por três presos)');
+});
+
+// ---------- família "dano como se não estivesse bloqueada" (kw danoComoNaoBloqueada, 510.1c) ----------
+const ZIL = 'Invasion of Ikoria';
+const comZil = (campo: any[]) => { const e = cena({ campo: [[0, ZIL, { obj: { face: 0 } }], ...campo] }); e.vCamada = (e.vCamada || 0) + 1; return e; };   // a face posta à mão: refaz as camadas
+const atacaBloq = (e: any, n: string, bloq: string, sim: boolean) => {
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); const pergs: string[] = [];
+  andaAte(e, 'principal2', (p: any) => {
+    if (p.tipo === 'bloquear') { const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === bloq); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }
+    if (p.tipo === 'talvez' && p.ctx && p.ctx.op === 'comoNaoBloqueada') { pergs.push(e.objs[p.ctx.id].n); return p.ops.findIndex((o: any) => (o.a === 'sim') === sim); }
+    return -1; });
+  return pergs;
+};
+prova(ZIL, 'Zilortha (face de trás): cada criatura não-Humana minha bloqueada pode causar o dano de combate como se não estivesse bloqueada; Humano não', () => {
+  const e = comZil([[0, 'Colossal Dreadmaw'], [1, 'Hill Giant']]); objN(e, 0, 'Colossal Dreadmaw').doente = false;
+  const p = atacaBloq(e, 'Colossal Dreadmaw', 'Hill Giant', true); igual(p, ['Colossal Dreadmaw'], 'perguntou pelo Dreadmaw'); igual(e.jogs[1].vida, 34, 'os 6 no jogador');
+  ok(noCampo(e, 1).includes('Hill Giant'), 'o Gigante bloqueador não levou dano');
+  const f = comZil([[0, 'Colossal Dreadmaw'], [1, 'Hill Giant']]); objN(f, 0, 'Colossal Dreadmaw').doente = false;
+  atacaBloq(f, 'Colossal Dreadmaw', 'Hill Giant', false); igual(f.jogs[1].vida, 37, 'escolhi não: letal (3) no bloqueador, o resto atropela'); ok(!noCampo(f, 1).includes('Hill Giant'), 'o Gigante morreu');
+  const h = comZil([[0, 'Boros Swiftblade'], [1, GB]]); objN(h, 0, 'Boros Swiftblade').doente = false; const q = atacaBloq(h, 'Boros Swiftblade', GB, true);
+  igual(q, [], 'Humano (Boros Swiftblade) não pergunta'); igual(h.jogs[1].vida, 40, 'o dano do Humano fica no bloqueador');
+});
+prova('Garruk, Savage Herald', '−7: até o fim do turno minhas criaturas ganham "pode causar o dano de combate como se não estivesse bloqueada"; a do oponente não', () => {
+  const e = cena({ campo: [[0, 'Garruk, Savage Herald'], [0, 'Colossal Dreadmaw'], [1, 'Hill Giant']] }); objN(e, 0, 'Garruk, Savage Herald').marc.loyalty = 7; objN(e, 0, 'Colossal Dreadmaw').doente = false;
+  e.perg = null!; M.avancar(e); ativa(e, 'Garruk, Savage Herald', 2); resolveTudo(e);
+  ok(M.temKw(e, objN(e, 0, 'Colossal Dreadmaw'), 'danoComoNaoBloqueada'), 'o Dreadmaw ganhou'); ok(!M.temKw(e, objN(e, 1, 'Hill Giant'), 'danoComoNaoBloqueada'), 'a do oponente não');
+  atacaBloq(e, 'Colossal Dreadmaw', 'Hill Giant', true); igual(e.jogs[1].vida, 34, 'bloqueado, os 6 foram no jogador');
 });

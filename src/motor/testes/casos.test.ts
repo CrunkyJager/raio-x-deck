@@ -13622,6 +13622,12 @@ caso('301.5c', 'conserto nuvem 16/12: mover para o campo com anexarA — Aura pr
   M.avancar(m); conj(m, 'Mantle of the Ancients'); resolveCom(m, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && ['Grizzly Bears', 'Bonesplitter'].includes(m.objs[o.o].n)) : -1);
   igual(presos(m, 'Grizzly Bears'), ['Bonesplitter', 'Mantle of the Ancients'], 'Mantle: o Equipamento volta preso à encantada');
 });
+caso('510.1c', 'conserto nuvem 16/12: kw danoComoNaoBloqueada ("as though it weren\'t blocked") — bloqueada por dois, escolhe sim: todo o dano no jogador, os bloqueadores não levam nada e ainda causam dano nela (510.1d)', () => {
+  const e = cena({ campo: [[0, 'Invasion of Ikoria', { obj: { face: 0 } }], [0, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] }); e.vCamada = (e.vCamada || 0) + 1;
+  const g = objN(e, 0, 'Hill Giant'); g.doente = false; ate(e, 'atacar'); atacaCom(e, g); fecha(e, 'atacar');
+  andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && !(p as any)._b?.includes(o.id) && ((p as any)._b = [...((p as any)._b || []), o.id])) : p.tipo === 'talvez' ? 0 : -1);
+  igual(e.jogs[1].vida, 37, 'os 3 do Gigante no jogador'); ok(objN(e, 1, 'Grizzly Bears') && objN(e, 1, 'Llanowar Elves'), 'os bloqueadores vivos'); ok(e.jogs[0].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante levou 2 + 1 e morreu (510.1d)');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

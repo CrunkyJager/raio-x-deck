@@ -1722,6 +1722,7 @@ export interface RxKw {
     | 'voar'
     | 'vigilancia'
     | 'atropelar'
+    | 'danoComoNaoBloqueada'
     | 'vinculoVida'
     | 'pressa'
     | 'indestrutivel'
