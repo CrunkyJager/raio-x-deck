@@ -1,4 +1,4 @@
-# Linha de base do plano (T29, 2026-12-14)
+# Linha de base do plano (T29, 2026-12-16)
 
 Gabarito: `planos.json` (T05 23/11/2026 (21 duvidosos revisados pelo Felipe)), 109 comandantes.
 Sistema medido: o catálogo de planos (`src/analise/planos.ts`, `peloComandante` de cada plano, via `planoDe`), **só o comandante** (sem as 99, sem ideia escrita).

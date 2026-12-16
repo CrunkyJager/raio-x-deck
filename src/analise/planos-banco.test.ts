@@ -25,6 +25,7 @@ describe('T29 (c): plano lido do banco', () => {
     ['Oloro, Ageless Ascetic', ['vida'], ['dreno']],          // perder vida pelo ganho de vida é o plano de vida, não dreno
     ['Nekusar, the Mindrazer', ['mao'], ['hug', 'dreno']],    // compra para todos com castigo é arma, não group hug
     ['Kwain, Itinerant Meddler', ['hug'], []],
+    ['Gluntch, the Bestower', ['hug'], []],                // compra e Tesouros para o 2º/3º jogador escolhido (umOutroJogador)
     ['Brago, King Eternal', ['blink'], ['ataque']],           // gatilho de ataque só dele não é deck aggro
     ['Breena, the Demagogue', [], ['ataque']],                // o ataque é dos oponentes
     ['Avacyn, Angel of Hope', ['limpa'], []],

@@ -677,7 +677,7 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #31): ajudar todos e ganhar com o que sobra. Sinal: o comandante é simétrico ("each player draws/adds")
     // ou o deck tem >= 6 cartas simétricas de compra/mana.
     k: 'hug', n: 'Group hug', sinonimos: ['group hug', 'hug'], edh: 'group hug', tipo: 'plano',
-    peloBanco: b => !b.perfil.marcas.puneCompra && (b.perfil.marcas.daOponente || b.perfil.marcas.simetrico.some(s => SIMETRICO_BOM.has(s)) || efeitos(b).some(e => e.quem === 'umJogador' || (e.op === 'repetirCada' && /Jogador/.test(String(e.cada)) && fxDe(e).some(x => SIMETRICO_BOM.has(x.op))))),
+    peloBanco: b => !b.perfil.marcas.puneCompra && (b.perfil.marcas.daOponente || b.perfil.marcas.simetrico.some(s => SIMETRICO_BOM.has(s)) || efeitos(b).some(e => e.quem === 'umJogador' || e.quem === 'umOutroJogador' || (e.op === 'repetirCada' && /Jogador/.test(String(e.cada)) && fxDe(e).some(x => SIMETRICO_BOM.has(x.op))))),
     peloComandante: ({ o }) => HUG_RX.test(o),
     pelasCartas: ({ A, o }) => HUG_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && HUG_RX.test(c.o || '')).length >= 6,
     quer: () => ['cartas simétricas que favorecem você', 'pagamento escondido', 'proteção'],
