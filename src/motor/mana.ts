@@ -46,9 +46,9 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
 M.filtroSo = (o: Obj, so: Filtro) => {
   const k = Object.keys(so);
-  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
+  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'super' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
   const f: any = {};
-  if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; }
+  if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; } if (so.super) f.super = so.super;   // super: Plaza of Heroes
   if (so.sub) {
     if (so.sub.some((x: string) => x === 'Kicked' || x === 'Colorless')) return null;
     if (so.sub.includes('Legendary')) f.super = ['Legendary'];
@@ -77,8 +77,8 @@ const gatsMana = (e: Estado, o: Obj) => {
     M.loteSo(() => { for (const id of e.campo) { if (I && !I.has(id)) continue; const F = e.objs[id]; for (const g of M.gatDe(e, F)) if (g.ev === 'viraParaMana' && M.gatManaOk(g)) l.push([F, g]); } });
     if (mk) M.memo[mk] = fontes;
   }
-  const r: any[] = [];
-  for (const [F, g] of fontes) {
+  const r: any[] = [], temp = (e.efTemp || []).flatMap(t => (t.gat || []).filter(M.gatManaOk).map((g: Gatilho) => [{ id: t.este?.id ?? -1, ctrl: t.ctrl }, g]));
+  for (const [F, g] of temp.length ? fontes.concat(temp) : fontes) {   // temp: "até o fim do turno", sem objeto (High Tide, 603.7a)
     const ctx = { voce: F.ctrl, este: F.id };
     if (g.quem && !M.bate(e, o, { zona: 'campo', ...g.quem }, ctx)) continue;
     if (g.se && !M.condicao(e, g.se, ctx)) continue;
@@ -177,10 +177,10 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
 // molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
 function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean, usados = new Set<number>()) {
   for (const id of e.campo) {
-    const o = e.objs[id];
-    if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
+    const o = e.objs[id]; if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
+      if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // "activate only once each turn" (Three Tree Mascot)
       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: M.pesoCustoMana(a.custo) }); return; }
       const p = M.pacotesDe(e, o, a, { para });
@@ -195,6 +195,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
   const p = M.pacotesDe(e, o, a, { para })[escolha];
   pagarCustoAtv(e, o, a.custo);
+  if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
   M.extraMana(e, a, j, id, p, para);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)

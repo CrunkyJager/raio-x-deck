@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -16,7 +16,7 @@ export const comCada = <T>(fn: () => T): T => { dentroCada++; try { return fn();
 export const comObj = <T>(fn: () => T): T => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
 // contagens: formato único em contagem.ts (M.contaOk / M.contar); nome velho entra traduzido por M.qn
 const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
+const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
 
 // ---------- suporte (estático, olhando só o dado) ----------
 // quem: {alvo: N} = o jogador escolhido no alvo N ("target player discards", Kolaghan's Command)
@@ -34,7 +34,7 @@ export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === unde
 export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
 const seOk = M.seOk = (se: Cond | undefined): boolean => !se || (se.nao !== undefined ? !!se.nao && typeof se.nao === 'object' && seOk(se.nao) && seOk((({ nao, ...r }) => r)(se)) : Object.keys(se).every(k => COND_OK.has(k)) && (se.portadorDoAnel === undefined || se.portadorDoAnel === true || se.portadorDoAnel === 'este')
   && M.condValorOk(se) && (!se.objBate || (Object.keys(se.objBate).every(k => ['em', 'f', 'nao'].includes(k)) && se.objBate.em !== undefined && emOk(se.objBate.em) && M.filtroOk(se.objBate.f || {}))) && (!se.existe || M.filtroOk(se.existe.f)) && (!se.controla || M.filtroOk(se.controla.f)) && (!se.conta || (qtdOk(se.conta.q) && ['min', 'max', 'igual'].every(k => se.conta[k] === undefined || typeof se.conta[k] === 'number' || qtdOk(se.conta[k]))))
-  && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every((z: string) => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
+  && (!se.atacadoPor || M.filtroOk(se.atacadoPor)) && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every((z: string) => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
 // modos que a carta oferece ao entrar = os valores de se.modoEscolhido nas habilidades dela, na ordem em que aparecem
 M.modosDe = (d: Dado) => { const l: string[] = []; const ver = (x: unknown) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(ver); return; } for (const [k, v] of Object.entries<any>(x)) { if (k === 'modoEscolhido' && typeof v === 'string' && !l.includes(v)) l.push(v); else ver(v); } }; ver([d.gat, d.est, d.atv]); return l; };
 // aMenosQue (CR 118.12): "X unless [quem] pays [custo]". Custo: mana fixa, {x:1} com qtd (Esper Sentinel), vida, sacrificar {f, qtd}
@@ -66,7 +66,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
   if (!h) return false;
   for (const k in f) if (!BASE.has(k) && !(h.campos || []).includes(k)) return false;
   if (f.quem !== undefined && !QUEM_OK.has(f.quem) && !quemAlvo(f.quem)) return false;
-  if (f.quem === 'cadaAtual' && !dentroCada) return false;
+  if (f.quem === 'cadaAtual' && !dentroCada) return false; if (f.quem === 'controladorDoAtual' && !dentroObj) return false;
   if (!(f.op === 'jogar' && f.em === 'cifrada' && f.cifra) && !emOk(f.em) || !seOk(f.se)) return false;   // 'cifrada': só o jogar do cifrar (702.99a, pilha.ts)
   if (!(h.qtd ? h.qtd(f.qtd) : qtdOk(f.qtd))) return false;
   if (f.f && !M.filtroOk(f.f)) return false;
@@ -298,7 +298,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'alvoJogador': { for (let i = 0; i < ctx.alvos.length; i++) { const js = jogsAlvo(e, i, ctx); if (js.length) return js; } return []; }
     case 'controlador': return [...new Set(lkisDe(e, f, ctx).map(l => l.ctrl))].filter(j => vivos.includes(j));
     case 'dono': return [...new Set(lkisDe(e, f, ctx).map(l => l.dono))].filter(j => vivos.includes(j));
-    case 'cadaAtual': return ctx.cadaAtual !== undefined && vivos.includes(ctx.cadaAtual) ? [ctx.cadaAtual] : [];
+    case 'cadaAtual': case 'controladorDoAtual': return M.jogDaVez(e, f.quem, ctx, vivos);   // estado/lembrancas.ts (Rakdos Charm)
     case 'doEvento': { const jj = ctx.ev ? (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.ativo) : undefined; return jj !== undefined && vivos.includes(jj) ? [jj] : []; }   // quem descartou (Megrim); no dano, o jogador que recebeu (Blightbelly Rat)
   }
   throw new Error('quem sem suporte: ' + f.quem);
@@ -372,7 +372,7 @@ let profExec = 0;
 M.executar = (e, f, ctx, ask) => {
   if (!profExec) e.nAcao = (e.nAcao || 0) + 1;
   profExec++;
-  try { executar0(e, f, ctx, ask); if (profExec === 1 && ctx) ctx.pagosImp = undefined; } finally { profExec--; }   // pagosImp: só no efeito
+  try { executar0(e, f, ctx, ask); if (profExec === 1 && ctx) ctx.pagosImp = (ctx as any).escPaga = undefined; } finally { profExec--; }   // só no efeito
 };
 const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (ctx.rep && ctx.rep.f === f) { H.repetirCada.fx(e, f, ctx, ask); return; }   // repetirCada no meio (voltou de uma pergunta): condição já lida
@@ -495,7 +495,7 @@ export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano): bo
   const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
   const exc = (cr || pw) && q > let0; if (exc) { const J = e.jogs[alvoObj.ctrl]; J.excT = { t: e.turno.n, n: (J.excT?.t === e.turno.n ? J.excT.n : 0) + 1 }; }
   if (M.temTipo(e, alvoObj, 'Planeswalker')) alvoObj.marc.loyalty = (alvoObj.marc.loyalty || 0) - q;   // CR 120.3c · porta-ok: dano tira lealdade (120.3c)
-  if (M.temTipo(e, alvoObj, 'Creature')) { if (M.temInfectar(fonte.kw)) M.porMarcadores(e, alvoObj, '-1/-1', q); else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
+  if (M.temTipo(e, alvoObj, 'Creature')) { if (M.temInfectar(fonte.kw)) { const ag = e.agente; e.agente = fonte.o?.ctrl ?? ag; M.porMarcadores(e, alvoObj, '-1/-1', q); e.agente = ag; } else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
   if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defense = (alvoObj.marc.defense || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
   if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n }); return exc;   // feridaPor: "dealt damage by this creature this turn" (Markov)
 }

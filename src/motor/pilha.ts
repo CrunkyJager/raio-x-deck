@@ -291,7 +291,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     const k = e.pilha.indexOf(o.id); if (k >= 0) e.pilha.splice(k, 1); o.pil = null; o.zona = 'fora'; return;
   }
   if (o.copia && !o.hab) { o.ficha = { ...M.dadoBase(e, o), n: o.n }; delete o.copia; }   // 608.3f: a cópia de permanente entra como ficha
-  if (o.flash && !o.hab) { delete o.flash; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (recapitular)'); return; }   // 702.34a (resolvida ou anulada)
+  if (o.flash && !o.hab) { delete o.flash; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (recapitular/harmonizar)'); return; }   // 702.34a (resolvida ou anulada)
   if (o.exPerm && !o.hab && !(resolveu && M.ehPermanente(e, o))) { delete o.exPerm; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (conjurada assim)'); return; }   // "If a spell cast this way would be put into your graveyard, exile it instead" (Kess)
   if (o.hab) { const k = e.pilha.indexOf(o.id); if (k >= 0) e.pilha.splice(k, 1); delete e.objs[o.id]; return; }
   if (resolveu && M.ehPermanente(e, o)) {
@@ -369,7 +369,7 @@ M.anular = (e: Estado, id: number) => {
 
 function lkiDe(e: Estado, o: Obj) {
   return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}), ...(o.zona === 'pilha' && o.coresPagas ? { coresPagas: o.coresPagas } : {}),
-    ...(o.zona === 'campo' ? { anexos: M.anexosDe(e, o).map((x: Obj) => ({ id: x.id, ts: x.ts })) } : {}), ...(o.zona === 'campo' && o.anexo ? { anexo: { ...o.anexo } } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}), ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.clone ? { clone: o.clone } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
+    ...(o.zona === 'campo' ? { anexos: M.anexosDe(e, o).map((x: Obj) => ({ id: x.id, ts: x.ts })) } : {}), ...(o.zona === 'campo' && o.anexo ? { anexo: { ...o.anexo } } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}), ...(o.trouxe ? { trouxe: o.trouxe } : {}), ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.clone ? { clone: o.clone } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
 }
 M.lkiDe = lkiDe;
 function descAlvos(e: Estado, alvos: Esc[][]) {

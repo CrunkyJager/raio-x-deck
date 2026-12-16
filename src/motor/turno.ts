@@ -123,6 +123,7 @@ function acaoDoTurno(e: Estado) {
       for (const id of M.indiceCampo(e).est) {
         const F = e.objs[id]; if (F.ctrl === a) continue;
         for (const s of M.dadoDe(e, F).est || []) {
+          if (s.modo === 'desviraNoTurnoDeOutro' && s.afeta === 'este') { M.desvirarObj(e, F); continue; }   // Bender's Waterskin: só a própria
           if (s.modo !== 'desviraNoTurnoDeOutro' || !s.afeta || typeof s.afeta !== 'object' || !M.filtroOk(s.afeta)) continue;
           for (const o of M.objetosQue(e, { ...s.afeta, ctrl: 'voce', zona: 'campo' }, { voce: F.ctrl, este: F.id })) M.desvirarObj(e, o);
         }
@@ -303,7 +304,7 @@ M.abe = e => {
       if (o.concedida && (!t || !M.temTipo(e, t, 'Creature'))) {     // 702.103f: concedida solta (ou em ilegal) fica no campo e volta a ser criatura
         o.anexo = null; o.concedida = false; e.vCamada = (e.vCamada || 0) + 1; mudou = true; M.log(e, o.n, 'solta: volta a ser criatura (702.103f)'); continue;
       }
-      if (aura ? !t : !t || !M.temTipo(e, t, 'Creature') || M.temTipo(e, o, 'Creature')) {
+      if (aura ? !t || M.protegeDe(e, t, M.dadoDe(e, o)) : !t || !M.temTipo(e, t, 'Creature') || M.temTipo(e, o, 'Creature') || M.protegeDe(e, t, M.dadoDe(e, o))) {   // 702.16c-d: proteção solta a Aura/o Equipamento
         if (aura) morrem.push(id); else { o.anexo = null; e.vCamada = (e.vCamada || 0) + 1; mudou = true; }
       }
     }

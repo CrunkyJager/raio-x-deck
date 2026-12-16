@@ -94,7 +94,7 @@ function marcasDe(c: CartaB): Marcas {
   // cemitério: alvos do objeto que estão no seu cemitério (Reanimate, Victimize); vale para os fx do mesmo objeto
   const doCemit = (f: any) => f && typeof f === 'object' && f.zona === 'cemiterio' && f.dono !== 'oponente' && f.ctrl !== 'oponente';
   const miraJogador = JSON.stringify(c).includes('"f":"jogador"');   // Hedron Crab: o alvo pode ser você
-  const KW_CEMIT = new Set(['flashback', 'delve', 'fuga', 'eternizar', 'dragar']);
+  const KW_CEMIT = new Set(['flashback', 'harmonizar', 'delve', 'fuga', 'eternizar', 'dragar']);
   if ((c.kw || []).some(k => KW_CEMIT.has(k.k))) res.tiraCemit = true;
   const anda = (o: any, todos: boolean, atual = '', alvosCemit: Set<number> = new Set()): void => {
     if (Array.isArray(o)) {
@@ -442,7 +442,7 @@ function perfilDe(c: CartaB): Perfil {
     }
     for (const k of cc.kw || []) {
       if (k.k === 'ciclar' || k.k === 'cicloTipo') P.f.add('cardflow');
-      if (k.k === 'flashback' || k.k === 'eternizar' || k.k === 'persistir') P.f.add('recursion');
+      if (k.k === 'flashback' || k.k === 'harmonizar' || k.k === 'eternizar' || k.k === 'persistir') P.f.add('recursion');
     }
   };
   um(c);

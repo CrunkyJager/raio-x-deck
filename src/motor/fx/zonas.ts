@@ -23,8 +23,7 @@ Object.assign(H, {
       if (o.marc.time === 0) M.mover(e, o.id, 'cemiterio', { sac: true });   // 701.21
     },
   },
-  persistir: {
-    ok: () => false,
+  persistir: { ok: () => false,
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const o = e.objs[ctx.este]; if (!o || o.zona !== 'cemiterio' || !ctx.ev || o.ts !== ctx.ev.tsCem) return;
       M.aplicarEntrada(e, { ...M.decidirEntrada(e, o.id, o.dono, {}, ask), marc: { [f.marc || '-1/-1']: 1 } });   // imortal: marc '+1/+1'
@@ -85,7 +84,8 @@ Object.assign(H, {
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
         else ids = M.escolherMover(e, ask, j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
-      } if (f.paraSe) return M.moverParaSe(e, f, ctx, ask, ids);   // as que batem vão para outra zona (Deadbridge Chant; fx/mover-se.ts)
+      }
+      ids = M.semFichaFora(e, ids) as number[]; if (f.paraSe) return M.moverParaSe(e, f, ctx, ask, ids);   // 111.8; as que batem vão para outra zona (Deadbridge Chant; fx/mover-se.ts)
       if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
@@ -196,33 +196,34 @@ Object.assign(H, {
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
     ok: f => (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const plano: any[] = [];
+      const plano: any[] = [], procurou: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const bloq = j === ctx.voce && M.procuraBloqueada(e, j);
         if (bloq && !f.ouCemiterio) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
         // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
-        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) M.evento(e, { ev: 'procura', j });   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
+        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? j;   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono })),
           ...(f.ouCemiterio ? M.objetosQue(e, { ...f.f, zona: 'cemiterio', dono: 'voce' }, { ...ctx, voce: dono }) : [])].map(o => o.id);
         let pegou;
         if (f.tipoTerrenoComum) {                                   // "that share a land type" (Myriad Landscape): as seguintes têm um tipo de terreno da 1ª
-          const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, j, 'buscar', cand, Math.min(1, n), { podeMenos: true });
+          const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, quemEscolhe, 'buscar', cand, Math.min(1, n), { podeMenos: true });
           const tt = p1.length ? (M.dadoDe(e, e.objs[p1[0]]).sub || []).filter((x: string) => SUB_TERRENO.has(x)) : [];
-          pegou = p1.concat(p1.length ? escolherN(ask, j, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
-        } else pegou = escolherN(ask, j, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
-        if (f.destinos) {                                           // Cultivate: separa entre os destinos
+          pegou = p1.concat(p1.length ? escolherN(ask, quemEscolhe, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
+        } else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+        if (agente !== undefined) for (const id of pegou) plano.push({ id, j, para: 'exilio', agente }); else if (f.destinos) {   // Cultivate
           let resto = pegou.slice();
           for (const d of f.destinos) {
-            const vai = resto.length <= (d.qtd || 1) ? resto.slice() : escolherN(ask, j, 'destino', resto, d.qtd || 1, { ctx: { para: d.para } });
+            const vai = resto.length <= (d.qtd || 1) ? resto.slice() : escolherN(ask, quemEscolhe, 'destino', resto, d.qtd || 1, { ctx: { para: d.para } });
             resto = resto.filter(id => !vai.includes(id));
             for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
           }
         } else for (const id of pegou) plano.push({ id, j, para: f.para || 'mao', virada: !!f.virada });
       }
       const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
+      for (const j of procurou) M.evento(e, { ev: 'procura', j });   // só depois de todas as perguntas: o processo repete o passo a cada resposta (pilha.ts)
       plano.forEach((p, k) => { if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
-      ctx.movidos = movidos(e, plano.map(p => p.id));
+      ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano);
     },
   },
   cavar: {                                                          // olhar/revelar do topo (CR 701.16 revelar), pegar o que bate, o resto vai para outra zona
@@ -271,7 +272,7 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      const ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
+      const ordR = M.ordemResto(f, ctx, ask, resto), ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
@@ -279,7 +280,7 @@ Object.assign(H, {
       if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
       if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
-        const r = f.resto === 'grimorio' && !f.fundo ? resto.slice().reverse() : resto;
+        const r = f.resto === 'grimorio' && !f.fundo ? ordR.slice().reverse() : ordR;   // ordR: perguntada antes de mexer
         if (f.aleatorio) M.embaralhar(e, r);                        // "in a random order" (Thassa's Oracle)
         for (const id of r) M.mover(e, id, f.resto, { topo: !f.fundo });
       }

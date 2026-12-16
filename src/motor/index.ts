@@ -15,6 +15,7 @@ import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir';   // emendar (702.47)
 import './estado/caldeirao';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
+import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
 import './substdano';
@@ -31,9 +32,11 @@ import './fx/anexada';
 import './fx/maldicao';
 import './fx/marcadores';
 import './fx/jogo';
+import './fx/aproveitar';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/topo';
 import './turno';
+import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)

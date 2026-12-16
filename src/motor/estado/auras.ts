@@ -78,7 +78,9 @@ M.auraAoResolver = (e: Estado, o: Obj) => {
 // controller sacrifices it")
 M.presaAntes = (e: Estado, ctx: Ctx): Obj[] => {
   const A = ctx.lki && ctx.lki.este && ctx.lki.este.anexo, X = A && e.objs[A.id];
-  return X && X.ts === A.ts && X.zona === 'campo' ? [X] : [];
+  if (X && X.ts === A.ts && X.zona === 'campo') return [X];
+  const T = ctx.lki && ctx.lki.este && ctx.lki.este.trouxe, Y = T && e.objs[T.id];   // nunca presa (proteção): a que ela trouxe (Animate Dead, "that creature")
+  return Y && Y.ts === T.ts && Y.zona === 'campo' ? [Y] : [];
 };
 
 // anexar com virarAura: o encantamento que não é Aura vira Aura presa à criatura (Necromancy)

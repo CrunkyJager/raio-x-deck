@@ -201,7 +201,7 @@ M.PROC.atacar = (e, P, ask) => {
     C.atk.push({ id, ts: o.ts, alvo, def: defDe(e, alvo), bloq: [] as any[], bloqueado: false });
   }
   // quem atacou quem neste turno (contas ataquesNoTurno/atacantesEmVoce; o combate some no fim do combate)
-  e.turno.ataques = (e.turno.ataques || []).concat(C.atk.map(r => ({ id: r.id, ts: r.ts, j: a, def: r.def, jog: r.alvo.jog })));
+  e.turno.ataques = (e.turno.ataques || []).concat(C.atk.map(r => ({ id: r.id, ts: r.ts, j: a, def: r.def, jog: r.alvo.jog, foto: M.fotoAtk(e, r.id) })));
   for (const r of C.atk) M.evento(e, { ev: 'ataca', id: r.id, def: r.def, j: a });          // 508.3a
   if (C.atk.length) M.evento(e, { ev: 'atacantesDeclarados', j: a, n: C.atk.length });
   for (const d of new Set([...C.atk.filter(r => r.alvo.jog !== undefined).map(r => r.alvo.jog), ...C.atk.map(r => defDe(e, r.alvo))])) M.evento(e, { ev: 'atacaJogador', j: a, jog: d, ...(C.atk.some(r => r.alvo.jog === d) ? {} : { soPw: true }) });   // "whenever a player attacks one of your opponents" (Breena): um por jogador atacado; soPw: só um planeswalker dele foi atacado ("attacks you and/or planeswalkers you control", Cunning Rhetoric: defensor 'voceOuPw')
@@ -418,7 +418,7 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
     if (g.alvo.jog !== undefined) {
       if (M.protegeJog(e, g.alvo.jog, g.fonte)) continue;                                           // 702.16j: prevenido
       const J = e.jogs[g.alvo.jog];
-      M.danoJogador(e, g.alvo.jog, g.q, M.kwDe(e, g.fonte), true);                         // 120.3a (infectar: veneno, 702.90b; tóxico 702.164c)
+      M.danoJogador(e, g.alvo.jog, g.q, M.kwDe(e, g.fonte), true, g.fonte.ctrl);                         // 120.3a (infectar: veneno, 702.90b; tóxico 702.164c)
       if (g.fonte.cmd) J.danoCmd[g.fonte.id] = (J.danoCmd[g.fonte.id] || 0) + g.q;          // 903.10a
       { const C = e.jogs[g.fonte.ctrl], s = M.dadoDe(e, g.fonte).sub || []; const D0 = C.danoCombT && C.danoCombT.t === e.turno.n ? C.danoCombT : null; C.danoCombT = { t: e.turno.n, sub: [...new Set([...(D0 ? D0.sub : []), ...s])], cmd: !!(D0 && D0.cmd) || !!g.fonte.cmd }; }   // rondar (702.76) e freerunning (702.173): tipos de quem causou dano de combate a um jogador, e se foi o comandante
     } else {
