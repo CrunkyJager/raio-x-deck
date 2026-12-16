@@ -136,7 +136,7 @@ const PROC = {
     const exFuga = exN ? M.escolherN(ask, j, 'custo', e.jogs[j].zonas.cemiterio.filter(id => id !== o.id), exN, { ctx: { o: 'exilar' } }) : [];
     const descRetr = fuga && fuga.descTerreno ? ask(j, 'custo', terrasNaMao(e, j).map(id => ({ a: 'descartar', id })), { o: 'descartar' }).id : null;   // 702.81a
     const alvoIds = foraCampo(alvos.flat().filter(Boolean));   // permanente alvo pode virar para mana (601.2g: Command Tower alvo de Tamiyo's Safekeeping)
-    const excl = [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], pl = pagarAMao(e, j, parado(() => plano(e, j, custo, x, excl, o)), custo, x, excl, o, ask);   // CR 601.2g
+    const excl = [...M.foraDaMana(e, j, fis.sac), ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], pl = pagarAMao(e, j, parado(() => plano(e, j, custo, x, excl, o)), custo, x, excl, o, ask);   // CR 601.2g
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); o.face = null; return; }   // CR 727: volta atrás (custo não fecha)
     const doComando = o.zona === 'comando', de = o.zona, flash = porFlash(e, j, o) && !P.gratis;
@@ -194,7 +194,7 @@ const PROC = {
     if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }   // 119.4
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
-    const exA = [...ex, ...fis.sac, ...fis.dev, ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
+    const exA = [...ex, ...M.foraDaMana(e, j, [...fis.sac, ...fis.dev]), ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
     if (red.marca) e.jogs[j].habMiraT = e.turno.n;                                    // a 1ª do turno que mira (Hojo) já foi

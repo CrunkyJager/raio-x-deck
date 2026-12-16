@@ -354,7 +354,7 @@ prova('Exploration Broodship', 'só mágica permanente: instantânea/feitiço do
 prova('Exploration Broodship', 'terreno no cemitério não é "mágica permanente": não se joga terreno de lá', () => {
   const e = cena({ campo: [[0, EB]], mao: [A] }); noCemit(e, FO); ok(!ofertas(e, 'terreno').length, 'terreno não é jogado do cemitério');
 });
-reprovada('Exploration Broodship', 'o terreno sacrificado pode ser um que acabei de virar para pagar o custo (com 2 Florestas pago {1}{G} e sacrifico uma)', 'com 2 Florestas a mágica do cemitério nem é oferecida: o motor exige um terreno livre além dos que pagam a mana (regra 601.2: terreno virado por mana pode ser sacrificado depois)', () => {
+prova('Exploration Broodship', 'o terreno sacrificado pode ser um que acabei de virar para pagar o custo (com 2 Florestas pago {1}{G} e sacrifico uma)', () => {
   const e = cena({ campo: [[0, EB], ...terr(2, FO)], mao: [A] }); noCemit(e, GB); ok(podeConjurar(e, GB), 'duas Florestas viradas pagam e uma é sacrificada'); conj(e, GB); resolveTudo(e, loga(escolhe(e, FO))); ok(noCampo(e, 0).includes(GB)); igual(conta(e, FO), 1);
 });
 

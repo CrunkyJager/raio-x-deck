@@ -13674,6 +13674,14 @@ caso('305.9', 'família "permissão de conjurar que jogava terreno": est podeJog
     anda(M.carta(n)); ok(ps.some(p => p.soConjurar), n + ': tem a permissão só de conjurar');
   }
 });
+caso('601.2g', 'família "custo que tira a permanente antes da mana": o terreno sacrificado como custo pode antes virar para mana (Exploration Broodship com 2 Florestas paga {1}{G} e sacrifica uma); a fonte que se sacrifica para dar mana não conta duas vezes', () => {
+  const e = cena({ campo: [[0, 'Exploration Broodship'], [0, 'Forest'], [0, 'Forest']] }); const u = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolveCom(e);
+  ok(e.campo.includes(u.id), 'o Urso entrou'); igual(e.campo.filter(id => e.objs[id].n === 'Forest').length, 1, 'uma Floresta sacrificada (a mesma que pagou)');
+  const t = cena({ campo: [[0, 'Forest']] }); M.criarFichas(t, 0, { nome: 'Treasure' }, 1); M.avancar(t);
+  const tes = t.campo.find(id => t.objs[id].n === 'Treasure')!, flo = objN(t, 0, 'Forest').id;
+  igual(M.foraDaMana(t, 0, [tes, flo]), [tes], 'o Tesouro (se sacrifica para dar mana) fica fora; a Floresta pode pagar e ser sacrificada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
