@@ -20,4 +20,4 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - Fila dividida (FARSEER 16/12): WRAITHSEER-SO (Sonnet) pega os lotes 67-69; NÃO mexer nessas 12.
 
 ## Abertas (fila)
-- Archway of Innovation (lote 76); Pramikon. (16/12: Demonic Consultation, Sword of Hearth and Home, Deadpool, Mr. House, Curse of the Swine, The Mycosynth Gardens, Carpet, Dagger, Grenzo, Reality Chip, Riveteers, Castle Garenbrig, Maralen, Tivit, Obeka consertados, aguardando EXARCH)
+- (vazia) (16/12: Pramikon, Inspiring Statuary, Chain of Vapor, Archway of Innovation, Demonic Consultation, Sword of Hearth and Home, Deadpool, Mr. House, Curse of the Swine, The Mycosynth Gardens, Carpet, Dagger, Grenzo, Reality Chip, Riveteers, Castle Garenbrig, Maralen, Tivit, Obeka consertados, aguardando EXARCH)

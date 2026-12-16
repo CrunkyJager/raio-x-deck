@@ -148,7 +148,7 @@ Object.assign(H, {
   },
   copiarMagica: {                                                   // CR 707.10: "copy that spell" (pilha.ts: M.alvosDaCopia/M.criarCopia)
     campos: ['novoAlvo', 'cadaOutroAlvo', 'miraCriada', 'sortear'],   // sortear: M.sortearAlvos (pilha/copia.ts)
-    ok: f => (f.quem === undefined || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
+    ok: f => (f.quem === undefined || f.quem === 'controladorDoAlvo' || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let o: any = null;
       if (f.em === 'doEvento') o = objsDe(e, { em: 'doEvento', de: 'pilha' }, ctx)[0];          // a mágica conjurada (Archmage, Zada)
@@ -172,7 +172,7 @@ Object.assign(H, {
         return;
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
-      const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;   // cadaAtual: cada jogador copia a sua (Curse of Echoes)
+      const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce; if (j === undefined) return;
       for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask));   // pergunta tudo antes de mexer
       for (const x of [...planos.map(pl => M.criarCopia(e, o, j, pl)), f.sortear && o]) if (x && f.sortear) M.sortearAlvos(e, x, j);
     },
