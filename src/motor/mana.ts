@@ -46,9 +46,9 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
 M.filtroSo = (o: Obj, so: Filtro) => {
   const k = Object.keys(so);
-  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
+  if (!k.length || k.some(x => x !== 'tipo' && x !== 'sub' && x !== 'super' && x !== 'ouHabilidade' && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
   const f: any = {};
-  if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; }
+  if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; } if (so.super) f.super = so.super;   // super: Plaza of Heroes
   if (so.sub) {
     if (so.sub.some((x: string) => x === 'Kicked' || x === 'Colorless')) return null;
     if (so.sub.includes('Legendary')) f.super = ['Legendary'];

@@ -13,19 +13,11 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - Quem prova agora (lote 65+): EXARCH-SONNET; avisos de conserto vão para ele.
 - EXARCH @ 1b549723: Zoyowa's Justice e Kozilek's Command PROVADAS.
 
+## Feito (rodada 3, 16/12)
+- Ramses de novo @ eec61162 (PASSOU no EXARCH-SONNET; faltava o teto do tamanho.test, resolvido nesta rodada).
+- Lote 64-66: Mana Drain, Animate Dead, Sensei's Divining Top, Sylvan Library, Aetherflux, Ozolith, Ragavan, Rakdos Charm,
+  Plaza of Heroes, Conjurer's Closet. Peças novas em estado/lembrancas.ts (teto de tamanho). 12 cartas "random order" com aleatorio.
+- Fila dividida (FARSEER 16/12): WRAITHSEER-SO (Sonnet) pega os lotes 67-69; NÃO mexer nessas 12.
+
 ## Abertas (fila)
-- PRIMEIRO: Ramses de novo (EXARCH-SONNET @ 6f7a6aa8): Assassino atacante que morreu antes ainda conta (foiAtacadoPor exige o objeto vivo). Bender's Waterskin, Redirect Lightning, Bolt Bend (troca de alvo obrigatória, 115.7a).
-- Maralen: uma vez por turno, entre todas as exiladas pela Maralen no turno (precisa permissão de grupo, não por gatilho).
-- Tivit (voto de todos), Pramikon (lugar à mesa/direção), Deadpool (trocar caixa de texto), Mr. House (evento de dado +
-  mana de Tesouro gasta), Obeka (terminar o turno, 723.1), The Reality Chip (jogar do topo).
-- EXARCH 16/12 (em provas-falhas): Grenzo, Havoc Raiser (modo incitar nunca oferecido).
-- FARSEER/EXARCH 16/12: Stalactite Dagger (todos os tipos de criatura de verdade,
-  não só a palavra metamorfo) e Carpet of Flowers (recusar a mana não gasta a vez do turno).
-- Lote 64 (ramo origin/prova-sonnet-64 @ 8e7cdc7e, mesa-lote64.test.ts; depois das acima): Mana Drain (X da anulada no
-  valor de mana), Animate Dead (proteção contra preto: Aura ao cemitério e criatura sacrificada), Sensei's Divining Top
-  ({1} não pergunta a ordem; Ponder/Preordain usam o mesmo cavar), Sylvan Library (3ª escolha; carta paga volta ao topo).
-  Conferir cada uma pelo Oracle antes de mexer.
-- Lote 65 (origin/prova-cartas @ 4857ec88, linhas em provas-falhas): Aetherflux Reservoir, The Ozolith, Ragavan, Rakdos Charm.
-- Lote 66 (EXARCH-SONNET, prova-cartas @ 4f18f78e): Plaza of Heroes (mana só para lendária), Conjurer's Closet (roubada volta ao dono).
-- Lote 68 (prova-cartas @ d3f4b1a8): Talon Gates of Madara, Displacer Kitten, Opposition Agent, Tibalt's Trickery.
-- Lote 69 (prova-cartas @ 52a354d9): Mulldrifter, Tribute to the World Tree, Archdruid's Charm, Dig Through Time, Imp's Mischief.
+- Maralen; Tivit, Pramikon, Deadpool, Mr. House, Obeka, The Reality Chip; Grenzo; Stalactite Dagger; Carpet of Flowers.

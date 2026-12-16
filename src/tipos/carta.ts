@@ -235,6 +235,7 @@ export type RxJogador =
       | 'umOutroJogador'
       | 'feridosPorEsteNome'
       | 'encantado'
+      | 'controladorDoAtual'
     )
   | {
       alvo: number;

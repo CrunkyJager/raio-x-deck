@@ -420,7 +420,8 @@
       "umJogador",
       "umOutroJogador",
       "feridosPorEsteNome",
-      "encantado"
+      "encantado",
+      "controladorDoAtual"
      ]
     },
     {

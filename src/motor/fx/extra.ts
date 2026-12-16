@@ -72,7 +72,10 @@ M.valorUm = (e: Estado, p: Pergunta, o: Obj) => p.ctx && p.ctx.op === 'jogar' ? 
 /** "choose two cards … For each of those cards, pay 4 life or put the card on top" (Sylvan Library): escolhe as N; cada uma
  *  fica onde está se quem move pagar o custo (pergunta 'aMenosQuePagar' op 'pagando', uma por carta) */
 M.cadaPaga = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any, ctx: Ctx) => {
-  const ids: number[] = M.escolherMover(e, ask, j, cand, nq, { ...f, cadaPaga: undefined });
+  // a escolha fica no ctx e abre etapa: pagar abre outra e o efeito roda de novo sem as respostas (amenosque.ts); sem isso as duas eram escolhidas de novo
+  const k = JSON.stringify([f, j]), guard = ((ctx as any).escPaga ||= {});
+  if (!guard[k]) { guard[k] = M.escolherMover(e, ask, j, cand, nq, { ...f, cadaPaga: undefined }); ask?.etapa?.(); }
+  const ids: number[] = guard[k];
   const aMenosQue = { quem: f.quem || 'voce', custo: f.cadaPaga };
   return ids.filter(id => !pagouParaImpedir(e, { op: 'pagando', quem: f.quem, aMenosQue, carta: id } as any, ctx, ask));
 };

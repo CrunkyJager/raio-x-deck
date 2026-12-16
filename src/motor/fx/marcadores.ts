@@ -48,7 +48,7 @@ Object.assign(H, {
         return;
       }
       const para = objsDe(e, { em: f.paraObj }, ctx).find(o => o.zona === 'campo'); if (!para) return;
-      if (de && de.zona === 'campo' && de.id !== para.id) {
+      if (de && de.zona === 'campo' && de.id !== para.id) { if (f.qtd === 'tudo' && !f.tipoMarc) return M.moverTodosMarc(e, de, para);   // Ozolith
         const t = f.tipoMarc || Object.keys(de.marc).find(k => de.marc[k] > 0); if (!t) return;
         q = Math.min(q, de.marc[t] || 0); if (q <= 0) return;
         de.marc[t] -= q; M.porMarcadores(e, para, t, q);   // porta-ok: mover marcadores: tira de um, põe pela porta

@@ -306,7 +306,7 @@ prova('Worldly Tutor', 'busca uma criatura, revela, embaralha e põe no topo', (
   igual(topo(e), HG, 'o Gigante está no topo'); ok(!l.includes(LB), 'o Raio não é opção: ' + [...new Set(l)]); igual(naZona(e, 0, 'grimorio').length, 36, 'nada saiu');
   M.comprar(e, 0, 1); ok(naMaoTem(e, HG), 'a próxima compra é o Gigante');
 });
-reprovada('Mana Drain', 'anula mágica alvo; no começo da sua próxima fase principal, adiciona {C} igual ao valor de mana dela', 'com mágica de X o {C} sai errado: Exsanguinate X=3 anulado (valor de mana na pilha 5) dá {C}{C} na minha principal, não 5; o motor conta o valor impresso (X = 0), 202.3e manda contar o X escolhido', () => {
+prova('Mana Drain', 'anula mágica alvo; no começo da sua próxima fase principal, adiciona {C} igual ao valor de mana dela (com X, o X escolhido conta, 202.3e)', () => {
   const X = 'Mana Drain'; const e = cena({ campo: terrenos(2, 0, IS), mao: [[0, X]] }); oponenteConjura(e, DV, 3); conj(e, X); resolveTudo(e, loga(umAlvo)); ok(cemitDe(e, 1).includes(DV), 'a Divination foi anulada'); igual(mao(e, 1), 0, 'ele não comprou');
   for (let g = 0; g < 80 && !(e.turno.ativo === 0 && e.turno.passo === 'principal1'); g++) { if (!e.perg) M.avancar(e, (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto')), (x: any) => !!x.perg || (x.turno.ativo === 0 && x.turno.passo === 'principal1')); }
   igual([e.turno.ativo, e.turno.passo], [0, 'principal1']); segue(e); resolveTudo(e); igual(e.jogs[0].reserva.C, 3, '{C}x3 (valor da Divination) na minha principal: ' + reserva(e));
@@ -328,7 +328,7 @@ reprovada('Mana Drain', 'anula mágica alvo; no começo da sua próxima fase pri
 });
 
 // ---------- permanentes ----------
-reprovada('Animate Dead', 'encanta criatura num cemitério: ela volta ao campo sob seu controle com a Aura; -1/-0; a Aura sai: o controlador sacrifica a criatura', 'em criatura com proteção contra preto (White Knight) a Aura fica presa nela: a proteção torna a anexação ilegal (303.4d/702.16c), a Aura devia ir ao cemitério e o Cavaleiro ser sacrificado', () => {
+prova('Animate Dead', 'encanta criatura num cemitério: ela volta ao campo sob seu controle com a Aura; -1/-0; a Aura sai: o controlador sacrifica a criatura (proteção contra preto: a Aura não prende, cai, e a criatura é sacrificada)', () => {
   const X = 'Animate Dead'; const e = cena({ campo: terrenos(2, 0, SW), mao: [[0, X], A] }); noCemit(e, HG, 1); noCemit(e, LB, 1); const l: string[] = [];
   joga(e, X, loga(listaAlvos(e, l, ou((p: any) => p.tipo === 'encantar' ? pega(e, HG, 1)(p) : -1, alvoN(e, HG, 1))))); const g = objN(e, 0, HG); ok(g, 'o Gigante dele voltou sob o meu controle'); igual(g.dono, 1);
   ok(objN(e, 0, X).anexo?.id === g.id, 'a Aura está presa nele'); igual(pt(e, g), [2, 3], '-1/-0'); ok(!l.includes(LB), 'o Raio não é opção');
@@ -342,14 +342,14 @@ reprovada('Animate Dead', 'encanta criatura num cemitério: ela volta ao campo s
   ok(!ad || ad.anexo?.id !== k?.id, 'a Aura não pode ficar presa num protegido contra preto'); ok(!k, 'o Cavaleiro foi sacrificado'); ok(cemitDe(e, 1).includes(WK), 'volta ao cemitério do dono'); ok(cemitDe(e, 0).includes('Animate Dead'));
   }
 });
-reprovada("Sensei's Divining Top", '{1}: olha as três do topo e devolve em qualquer ordem; {T}: compra uma e põe o Top no topo do grimório do dono', 'o {1} nunca deixa escolher a ordem: as três voltam sempre como estavam (cavar com resto grimório, zonas.ts:281 "na mesma ordem"), sem pergunta; com Urso no topo e Gigante em terceiro não há como pôr o Gigante em cima. O {T} (compra e o Top vai ao topo do grimório do dono) funciona', () => {
+prova("Sensei's Divining Top", '{1}: olha as três do topo e devolve em qualquer ordem (pergunta a ordem); {T}: compra uma e põe o Top no topo do grimório do dono', () => {
   const X = "Sensei's Divining Top"; const e = cena({ campo: [[0, X], [0, 'Wastes'], [0, 'Wastes']], mao: [A] }); noGrim(e, HG); noGrim(e, LB); noGrim(e, GB); const m0 = mao(e); let perguntou = false;
   ativaK(e, X, 0); resolveTudo(e, loga((p: any) => { if (p.tipo !== 'acao' && p.ops.some((o: any) => o.id !== undefined)) perguntou = true; return escolhe(e, HG)(p); })); const g = naZona(e, 0, 'grimorio'); igual(g.slice(-3).sort(), [GB, HG, LB].sort(), 'as três seguem no topo: ' + g.slice(-3)); igual(g.length, 33); igual(mao(e), m0, 'não comprou');
   ok(perguntou, 'o {1} pergunta a ordem das três'); igual(topo(e), HG, 'escolhi o Gigante em cima');
   const t0 = topo(e); ativaK(e, X, 1); resolveTudo(e); igual(mao(e), m0 + 1, 'comprou uma'); ok(naMaoTem(e, t0), 'a do topo'); igual(topo(e), X, 'o Top está no topo do grimório'); ok(!objN(e, 0, X));
   const o = cena({ campo: [[0, 'Wastes']], mao: [A] }); const tp = o.por(1, X); tp.ctrl = 0; ativaK(o, X, 1); resolveTudo(o); igual(topo(o, 1), X, 'Top de outro dono vai ao grimório do dono');
 });
-reprovada('Sylvan Library', 'na sua compra, pode comprar duas a mais; escolhe duas compradas neste turno: para cada, paga 4 de vida ou põe no topo', 'respondendo pago, pago, recuso ela pergunta uma 3ª vez (deviam ser só duas escolhas) e devolve ao topo uma carta já paga: fico com 36 de vida e uma carta a menos, quando o certo é 32 e as três na mão', () => {
+prova('Sylvan Library', 'na sua compra, pode comprar duas a mais; escolhe duas compradas neste turno: para cada, paga 4 de vida ou põe no topo', () => {
   const X = 'Sylvan Library';
   const cenaSL = () => { const e = cena({ campo: [[0, X]], mao: [[0, GB], A] }); e.turno.ativo = 1; e.turno.passo = 'final'; noGrim(e, HG); noGrim(e, LB); noGrim(e, DV); return e; };
   const aCompra = (e: any, f: (p: any) => number) => { andaAte(e, 'compra'); igual(e.turno.ativo, 0, 'meu turno'); andaAte(e, 'principal1', loga(f)); };
