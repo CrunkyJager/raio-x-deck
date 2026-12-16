@@ -1,5 +1,11 @@
 # Notas do projeto — Raio-X do Deck
 
+## Reprovadas consertadas, 2ª leva (16/12/2026, WRAITHSEER, ramo `conserto-1412`)
+- Peças novas do motor: `fx/votar.ts` (op votar: Tivit), `fx/fim-turno.ts` (op terminarTurno, 723.1: Obeka), `fx/dado.ts` (op rolarDado com evento rolaDado e gatilho `ev rolaDado n` = mínimo; a ativação guarda a mana de Tesouro: Mr. House); subst `trocarCaixa` ao entrar (Deadpool, camada 3 em `o.texto`); escolher `direcao` + est `direcaoAtaque` (Pramikon); jogador `controladorDoAlvo` (Chain of Vapor); escolher `nome` na resolução (Demonic Consultation); filtro `exiladaNoTurno` e podeJogar com `gratis` (Maralen); `talvez` com `decide: 'ativo'`.
+- Regras corrigidas: alvo com `min: X` sem max vale exatamente X (Curse of the Swine, Doppelgang, Immoral Bargain); o X de ativação só oferece valores com alvo (Mycosynth Gardens); o exílio guarda os exilados da resolução e o "volta" os acha com busca no meio (Sword of Hearth and Home); improvisar dado por efeito temporário ou permanente (Archway, Inspiring Statuary).
+- Análise: cavar "até achar o nome escolhido" para a mão = tutor (só leitura de carta, sem peso).
+- Pendências: o `{dado:N}` das quantidades (Ancient Dragons) ainda não dispara o evento rolaDado; o Mr. House "6 ou mais" é um 2º gatilho em vez de "em vez disso". Stangg 200 leva ~30 min no PC cheio (usar `RAIOX_PACOTE=1 RAIOX_TIMEOUT=3600`).
+
 ## Reporte de 12/12: Aura no comandante "virou" ele (14/12/2026, FARSEER, junta-314)
 - Causa 1 (regra certa, jogo calado): a mana da Spider Umbra saiu da Jaspera Sentinel ("{T}, vire outra criatura sua"), que virou o Stangg recém-conjurado. `mana.ts`: o comandante é o último a ser virado por `virarOutros` e o registro diz "vira X para a mana de Y". Caso em `prova/voja.test.ts`.
 - Causa 2 (Felipe 14/12: "não dá para ver o que está em quem"): a partida jogada (`Jogar.svelte`) nunca mostrava `x.an` (o narrador tira a carta presa da fileira e o replay já a mostrava). Agora Aura/Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (`jcCom`, `.jc-pilha` no index.html); mouse em cima levanta, clique amplia.
