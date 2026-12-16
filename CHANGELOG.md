@@ -7,6 +7,7 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Consertos das reprovadas: Mana Drain (X na pilha), Animate Dead (Aura lembra quem trouxe), Sensei's Divining Top, Sylvan Library, Aetherflux, The Ozolith, Ragavan, Rakdos Charm, Plaza of Heroes, Conjurer's Closet, Ramses (o ataque guarda os tipos do atacante), Waterskin, Redirect Lightning, Bolt Bend (troca de alvo obrigatória), Talon Gates, Displacer Kitten, Opposition Agent, Tibalt's Trickery, Mulldrifter (evocar), Tribute to the World Tree, Archdruid's Charm, Dig Through Time, Imp's Mischief, Cloudshift, Archivist of Oghma, Innkeeper's Talent (veneno de infectar), High Tide (mana temporária soma), The Soul Stone, Nature's Rhythm (harmonizar).
 - Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2357/4209 (banco de 30: 1538/1538; Mesa 575/578; gabarito 99/105).
 - Banco de 30 (run 49845179449, 18 máquinas): 28 de 30 decks, média +1,66, 7 melhoram, 0 pioram; +0,07 contra a v0.311. Vivi Ornitier e Rin and Seri não terminaram: a máquina 07 travou 45 min e o run foi cancelado (investigar a partida presa da Vivi).
+- Nuvem: workflow Nuvem (.github/workflows/nuvem.yml) + comando raiox-nuvem no PC: o pesado dos adeptos (bateria, partida longa, Vitest inteiro) roda numa máquina do GitHub em vez do PC.
 - Bateria: CI da integracao (partida + gabarito + Vitest) verde.
 
 ## v0.311.0 — 16/12/2026 · Lotes 133–134, provas 58–62, eminência do comando e 9 cartas novas
