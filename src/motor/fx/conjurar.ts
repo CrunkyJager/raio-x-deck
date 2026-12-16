@@ -23,8 +23,8 @@ Object.assign(H, {
       const j = f.quem ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
-      if (f.dura) {
-        const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
+      if (f.dura) {   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
+        const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);
         if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1 } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }

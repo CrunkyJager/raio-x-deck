@@ -79,7 +79,8 @@ M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
 const daImprov = (e: Estado, o: Obj, s: Estatica, j: number, este: number) => s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object'
   && s.afeta.zona === 'pilha' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
   && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: j, este });
-M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];   // Inspiring Statuary; j = quem conjura (a mágica pode ainda não ter ctrl)
+// Inspiring Statuary; j = quem conjura (a mágica pode ainda não ter ctrl)
+M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];
   return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => daImprov(e, o, s, F.ctrl, F.id)); }))
   || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
   && t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')

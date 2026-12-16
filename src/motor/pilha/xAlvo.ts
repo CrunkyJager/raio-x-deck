@@ -2,6 +2,8 @@
 // value X"): só vale o X que deixa alvo legal. −X de planeswalker (Sorin, Vengeful Bloodlord), {X} na mana (Bronzebeak
 // Foragers, The Mycosynth Gardens) e "Pay X {E}" (Chthonian Nightmare, custo energia 'X').
 import { M, type Alvo, type Dado, type Estado, type Obj } from '../nucleo';
+import { candSac, maxX } from './custos';
+import { tetoXAlvos, xPorSac } from './escolher';
 
 /** dos X da lista, os que deixam alvo legal em cada alvo exigido */
 M.filtrarXViaveis = (e: Estado, j: number, o: Obj, a: Dado, vs: number[]): number[] => vs.filter(v => (a.alvos || []).every((alvo: Alvo) => {
@@ -19,4 +21,13 @@ M.listarXAlvo = (e: Estado, j: number, o: Obj, a: Dado): number[] | null => {
   if (!(porEnergia || (a.custo.mana && a.custo.mana.x)) || !M.alvoDependeDeX(a)) return null;
   const teto = porEnergia ? (e.jogs[j].marc || {}).energy || 0 : 30, min = a.xMin || 0;
   return M.filtrarXViaveis(e, j, o, a, Array.from({ length: Math.max(0, teto - min + 1) }, (_, v) => v + min));
+};
+/** ao ativar: as opções de X ({X} na mana, X {E} ou "Sacrifice X"), do maior ao menor; com alvo que depende do X, só os X com alvo (Bronzebeak Foragers) */
+M.opsXAtivar = (e: Estado, j: number, o: Obj, a: Dado, mana: any, ex: number[], porMana: boolean, porEn: boolean) => {
+  const c = a.custo, ctx = { voce: j, este: o.id }, mn = (porMana ? a.xMin : porEn ? 0 : c.sacrificar.xMin) || 0;
+  const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex))
+    : porEn ? (e.jogs[j].marc || {}).energy || 0 : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
+  let vs = Array.from({ length: Math.max(0, mx - mn + 1) }, (_, v) => v + mn);
+  if ((porMana || porEn) && M.alvoDependeDeX(a)) vs = M.filtrarXViaveis(e, j, o, a, vs);
+  return vs.map(v => ({ a: 'x', v })).reverse();
 };
