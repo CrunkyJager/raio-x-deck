@@ -28,3 +28,4 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - Lote 65 (origin/prova-cartas @ 4857ec88, linhas em provas-falhas): Aetherflux Reservoir, The Ozolith, Ragavan, Rakdos Charm.
 - Lote 66 (EXARCH-SONNET, prova-cartas @ 4f18f78e): Plaza of Heroes (mana só para lendária), Conjurer's Closet (roubada volta ao dono).
 - Lote 68 (prova-cartas @ d3f4b1a8): Talon Gates of Madara, Displacer Kitten, Opposition Agent, Tibalt's Trickery.
+- Lote 69 (prova-cartas @ 52a354d9): Mulldrifter, Tribute to the World Tree, Archdruid's Charm, Dig Through Time, Imp's Mischief.
