@@ -200,8 +200,9 @@ M.PROC.atacar = (e, P, ask) => {
     if (!kw(e, o, 'vigilancia')) M.virarObj(e, o);                                          // 508.1f
     C.atk.push({ id, ts: o.ts, alvo, def: defDe(e, alvo), bloq: [] as any[], bloqueado: false });
   }
+  const fotoAtk = (e: any, o: any) => { const d = M.dadoDe(e, o); return { tipos: [...(d.tipos || [])], sub: [...(d.sub || [])], super: [...(d.super || [])] }; };
   // quem atacou quem neste turno (contas ataquesNoTurno/atacantesEmVoce; o combate some no fim do combate)
-  e.turno.ataques = (e.turno.ataques || []).concat(C.atk.map(r => ({ id: r.id, ts: r.ts, j: a, def: r.def, jog: r.alvo.jog })));
+  e.turno.ataques = (e.turno.ataques || []).concat(C.atk.map(r => ({ id: r.id, ts: r.ts, j: a, def: r.def, jog: r.alvo.jog, foto: fotoAtk(e, e.objs[r.id]) })));   // foto: tipos ao atacar (Ramses: vale o que era ao atacar, mesmo morto)
   for (const r of C.atk) M.evento(e, { ev: 'ataca', id: r.id, def: r.def, j: a });          // 508.3a
   if (C.atk.length) M.evento(e, { ev: 'atacantesDeclarados', j: a, n: C.atk.length });
   for (const d of new Set([...C.atk.filter(r => r.alvo.jog !== undefined).map(r => r.alvo.jog), ...C.atk.map(r => defDe(e, r.alvo))])) M.evento(e, { ev: 'atacaJogador', j: a, jog: d, ...(C.atk.some(r => r.alvo.jog === d) ? {} : { soPw: true }) });   // "whenever a player attacks one of your opponents" (Breena): um por jogador atacado; soPw: só um planeswalker dele foi atacado ("attacks you and/or planeswalkers you control", Cunning Rhetoric: defensor 'voceOuPw')

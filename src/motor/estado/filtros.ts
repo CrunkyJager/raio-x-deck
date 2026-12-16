@@ -202,7 +202,11 @@ function devocao0(e: Estado, j: number, cores: string) {
   return n;
 }
 const foiAtacadoPor = (e: Estado, j: number | undefined, f: any, ctx: Ctx) => (e.turno.ataques || [])   // atacado neste turno por (Ramses)
-  .some((r: any) => !r.entrou && r.jog === j && e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx));
+  .some((r: any) => !r.entrou && r.jog === j && (r.foto && Object.keys(f).every(k => ['tipo', 'sub', 'super', 'ctrl'].includes(k))
+    // "attacked this turn by an Assassin you controlled": vale como era ao atacar, mesmo fora do campo ou com outro dono agora (decisão Scryfall)
+    ? (!f.tipo || f.tipo.some((t: string) => r.foto.tipos.includes(t))) && (!f.sub || f.sub.some((t: string) => r.foto.sub.includes(t)))
+      && (!f.super || f.super.some((t: string) => r.foto.super.includes(t))) && (!f.ctrl || (f.ctrl === 'voce' ? r.j === ctx.voce : f.ctrl === 'oponente' ? r.j !== ctx.voce : false))
+    : e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx)));
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
 const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
