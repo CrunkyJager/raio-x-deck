@@ -3,7 +3,7 @@
 // "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1. Apoio: Grizzly Bears (2/2), Hill Giant (3/3), Lightning Bolt, Divination, Ghostly Prison.
 import { appendFileSync } from 'node:fs';
 import { beforeEach } from 'vitest';
-import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, tipos } from './ajuda';
+import { alvoObj, alvoJog, prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, tipos } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -286,8 +286,9 @@ prova('Knuckles the Echidna', 'golpe duplo, atropelar, ímpeto; uma ou mais cria
   igual(tesouros(e).length, 2, 'dois danos de combate: dois Tesouros'); const fim = (n: number) => { const v = cena({ campo: [[0, X, { virada: true }], ...Array(n).fill([0, SR])], mao: [A] }); andaAte(v, 'manutencao'); andaAte(v, 'compra'); andaAte(v, 'manutencao'); if (!v.fim) { M.avancar(v); resolveTudo(v); } return v; };
   ok(venci(fim(30)), 'trinta artefatos na manutenção: venci'); ok(!fim(29).fim, 'controle: com vinte e nove o jogo segue');
 });
-prova('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', () => {
+reprovada('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', 'Assassino atacante que já saiu do campo não conta: a Rainha ataca, morre, o jogador atacado perde depois e eu não venço (decisão oficial: vence)', () => {
   const X = 'Ramses, Assassin Lord'; const e = cena({ campo: [[0, X], [0, QM], [0, GB]], mao: [A] }); const o = objN(e, 0, X); igual(pt(e, o), [4, 4]); ok(kw(e, o, 'toqueMortifero'), 'toque mortífero'); igual(pt(e, objN(e, 0, QM)), [4, 4], 'a Rainha (Assassina) +1/+1'); igual(pt(e, bears(e)), [2, 2]);
   const t = cena({ jogs: 3, campo: [[0, X]], mao: [A] }); t.jogs[1].vida = 4; ataca(t, [X]); ok(t.jogs[1].perdeu || t.jogs[1].saiu, 'o jogador atacado perdeu'); ok(venci(t), 'atacado por um Assassino meu: venci, mesmo com o terceiro jogador vivo');
   const c = cena({ jogs: 3, campo: [[0, X], [0, GB]], mao: [A] }); c.jogs[1].vida = 2; ataca(c, [GB]); ok(c.jogs[1].perdeu || c.jogs[1].saiu, 'controle: o Urso matou'); ok(!venci(c), 'controle: atacado só pelo Urso (não é Assassino), não venço');
+  const m = cena({ jogs: 3, campo: [[0, X], [0, QM], [0, 'Mountain'], [0, 'Mountain'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Lightning Bolt'], [0, 'Murder'], A] }); m.jogs[1].vida = 7; ataca(m, [QM]); M.avancar(m); conj(m, 'Murder'); alvoObj(m, QM); resolveTudo(m); ok(!objN(m, 0, QM), 'a Rainha morreu'); M.avancar(m); conj(m, 'Lightning Bolt'); alvoJog(m, 1); resolveTudo(m); ok(venci(m), 'atacado por Assassino meu neste turno, mesmo já morto: venci');
 });

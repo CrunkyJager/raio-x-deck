@@ -17,6 +17,12 @@ for (const a of readdirSync(raiz + 'banco/cartas')) if (a.endsWith('.json')) ban
 // casos: prova('Nome' | reprovada('Nome'
 const testada = new Map(), reprovada = new Map();
 const pasta = raiz + 'src/motor/testes/prova/';
+// laço com tupla: o nome é o 1º texto de cada tupla do nível de cima ([['Noble Hierarch', ['G', 'W']]] não conta 'G')
+const primeirosDeTupla = lista => { const r = []; let nivel = 0, pegar = false;
+  for (let i = 0; i < lista.length; i++) { const c = lista[i];
+    if (c === "'" || c === '"') { const s = lerStr(lista.slice(i)); if (pegar && nivel === 2) r.push(s); pegar = false; i += s.length + 1 + (s.match(/['"]/g) || []).length; }
+    else if (c === '[') { nivel++; pegar = nivel === 2; } else if (c === ']') { nivel--; pegar = false; } else if (c === ',') pegar = false; }
+  return r; };
 const lerStr = s => { const q = s[0]; let i = 1, r = ''; while (i < s.length && s[i] !== q) { if (s[i] === '\\') i++; r += s[i++]; } return r; };
 for (const a of readdirSync(pasta)) if (a.endsWith('.test.ts')) {
   const t = readFileSync(pasta + a, 'utf8');
@@ -27,7 +33,7 @@ for (const a of readdirSync(pasta)) if (a.endsWith('.test.ts')) {
   // caso em laço: for (const t of ['A', 'B']) prova(t, ...) / for (const [t, x] of [['A', 1], ...]) prova(t, ...)
   for (const m of t.matchAll(/for \(const (\[?\s*\w+)[^)]*? of (\[[^\n]*?\]|\[[\s\S]*?\]\])\s*(?:as const)?\s*\)\s*\{?\s*\n?\s*(prova|reprovada)\(\s*(\w+)/g)) {
     const tupla = m[1].trim().startsWith('['), lista = m[2], mapa = m[3] === 'prova' ? testada : reprovada;
-    const nomes = tupla ? [...lista.matchAll(/\[\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(x => x[2]) : [...lista.matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x => x[2]);
+    const nomes = tupla ? primeirosDeTupla(lista) : [...lista.matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x => x[2]);
     for (const n of nomes) mapa.set(n.replace(/\\'/g, "'"), (mapa.get(n) || 0) + 1);
   }
 }
