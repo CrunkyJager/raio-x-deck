@@ -10,6 +10,7 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
   a prova tentava conjurar o 2º Llanowar e quebrava — agora confere com podeConjurar.
 - Ramses: condição `se.atacadoPor` (esquema, carta.ts, efeitos.ts, filtros.ts) e aceita em gatilho (gatilhos.ts:37 — era isso
   que travava); prova com controle (Urso não é Assassino: não vence).
+- Quem prova agora (lote 65+): EXARCH-SONNET; avisos de conserto vão para ele.
 - EXARCH @ 1b549723: Zoyowa's Justice e Kozilek's Command PROVADAS.
 
 ## Abertas (fila)
