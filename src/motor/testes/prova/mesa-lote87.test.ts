@@ -480,7 +480,7 @@ prova('Caduceus, Staff of Hermes', 'com 30 ou mais de vida: +5/+5, indestrutíve
 prova('Caduceus, Staff of Hermes', 'prevenir todo dano à criatura equipada com 30+ de vida: Lightning Bolt nela não marca dano e ela fica', () => {
   const e = cena({ campo: [[0, CD], [0, GB], [0, PL], [0, PL]], mao: [A] }); meu(e, CD, escolhe(e, GB)); limpa(e); const l: string[] = []; oponenteConjura(e, LB, 1, MT, ou(noAlvo(e, l), alvoN(e, GB))); resolveTudo(e); ok(noCampo(e, 0).includes(GB), 'sobreviveu'); igual(objN(e, 0, GB).dano || 0, 0, 'nenhum dano marcado'); ok(cemit(e, 1).includes(LB), 'o Raio resolveu');
 });
-reprovada('Caduceus, Staff of Hermes', 'a prevenção de dano também só vale com 30+ de vida: com 29 o Urso equipado (2/2) morre pelo Raio', 'a prevenção está fora da condição "as long as you have 30 or more life": com 29 de vida o Lightning Bolt na criatura equipada ainda é evitado (dano 0, Urso vivo)', () => {
+prova('Caduceus, Staff of Hermes', 'a prevenção de dano também só vale com 30+ de vida: com 29 o Urso equipado (2/2) morre pelo Raio', () => {
   const f = cena({ campo: [[0, CD], [0, GB], [0, PL], [0, PL]], mao: [A] }); meu(f, CD, escolhe(f, GB)); f.jogs[0].vida = 29; limpa(f); const m: string[] = []; oponenteConjura(f, LB, 1, MT, ou(noAlvo(f, m), alvoN(f, GB))); resolveTudo(f); ok(!noCampo(f, 0).includes(GB), 'com 29 de vida o Urso (2/2) morre pelo Raio');
 });
 prova('Caduceus, Staff of Hermes', 'vínculo com a vida de verdade: a criatura equipada ataca e eu ganho o dano causado (7 com o bônus); sem equipar não', () => {

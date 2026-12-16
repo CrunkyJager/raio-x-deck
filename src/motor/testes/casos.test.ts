@@ -13563,6 +13563,15 @@ caso('605.1a', 'família "habilidade de mana do Oracle omitida no banco" (Adagia
     igual(M.fontesDeMana(e, 0).map(f => f.pacotes.map(M.fmtMana).join()), [c], n);
   }
 });
+caso('614.1a', 'família "condição do as long as que não chega à habilidade dada" (Caduceus, Staff of Hermes): a prevenção dada sob "as long as you have 30 or more life" segue a vida, como o +5/+5', () => {
+  const e = cena({ campo: [[0, 'Caduceus, Staff of Hermes'], [0, 'Grizzly Bears'], [1, 'Mountain']] });
+  const cad = objN(e, 0, 'Caduceus, Staff of Hermes'), urso = objN(e, 0, 'Grizzly Bears'), fonte = objN(e, 1, 'Mountain');
+  cad.anexo = { id: urso.id, ts: urso.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  e.jogs[0].vida = 30; igual(M.substDano(e, 3, { fonte, o: urso }), 0, 'com 30: evitado');
+  e.jogs[0].vida = 29; igual(M.substDano(e, 3, { fonte, o: urso }), 3, 'com 29: o dano passa');
+  e.jogs[0].vida = 31; igual(M.substDano(e, 3, { fonte, o: urso }), 0, 'voltou a 31: evitado de novo (contínuo)');
+  cad.anexo = null; igual(M.substDano(e, 3, { fonte, o: urso }), 3, 'controle: desequipado, nada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
