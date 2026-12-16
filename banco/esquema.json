@@ -736,6 +736,10 @@
      "type": "boolean",
      "description": "a carta foi para o cemitério moída neste turno (Raul, Tato Farmer, The Master)"
     },
+    "exiladaNoTurno": {
+     "type": "boolean",
+     "description": "com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: \"cards exiled with Maralen this turn\")"
+    },
     "atacouNoTurno": {
      "type": "boolean",
      "description": "a criatura atacou neste turno (Riders of the Mark e mais 2)"
@@ -1534,6 +1538,7 @@
       "reordenarTopo",
       "manifestar",
       "pilhasTopo",
+      "votar",
       "perderAMenosQue",
       "repetirTalvez",
       "preparar"
@@ -2309,6 +2314,17 @@
     "vezes": {
      "$ref": "#/$defs/qtd",
      "description": "perderAMenosQue: quantas repetições (X)"
+    },
+    "votos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)"
+    },
+    "mais": {
+     "type": "integer",
+     "description": "votar: votos a mais de quem controla (\"you may vote an additional time\", Tivit)"
     },
     "descartar": {
      "type": "boolean",

@@ -3,8 +3,7 @@ import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, typ
 import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes';
 
 // ---------- conjurar (CR 601.2) ----------
-// Ordem da CR: anunciar (move para a pilha), modos, X, alvos, custos. Aqui as escolhas vêm primeiro e a carta só
-// vai para a pilha quando tudo fecha — o resultado é o mesmo (nada do jogo muda entre um passo e outro).
+// Ordem da CR: anunciar, modos, X, alvos, custos. Aqui as escolhas vêm antes e a carta só vai à pilha quando tudo fecha.
 // cabe(n, alvos): o custo fecha com n alvos (impostoPorAlvo, 601.2f) e estes fora do delve (Afterlife from the Loam).
 // o alvo-jogador i é o primeiro de jogador e o efeito que o usa é bom para quem ganha (Éomer: "target player becomes the monarch")
 // quanto dano o efeito põe no alvo i (op dano em {alvo:i}, quantidade lida agora: o X já foi escolhido) — o agente usa
@@ -91,7 +90,7 @@ M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number, crime = false
 const mesmo = (x: AlvoEscolhido, y: AlvoEscolhido) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
-function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[], cx?: Ctx) {   // cx: o ctx do gatilho (ev: "that player", Grenzo)
+function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[], cx?: Ctx) {   // cx: ctx do gatilho (Grenzo)
   if (!M.fxSuportado(fx, { topo: false })) return false;
   return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { ...(cx || {}), voce: j, ...(d.custo && d.custo.x ? { x: 1e6 } : {}) }, a.min ?? 1)); });   // 601.2b-c: modos antes do X; o alvo vale se algum X serve (Kozilek's Command)
 }
@@ -121,7 +120,8 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
     for (;;) {
       const ops: any[] = [];
       if (modos.length >= (es.min ?? 1) && (!es.exatoPontos || resto === 0)) ops.push({ a: 'pronto' });   // exatoPontos: "total exactly 4" (Pick Your Poison)
-      for (let m = 0; m < n; m++) if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m], cx)) ops.push({ a: 'modo', m });
+      for (let m = 0; m < n; m++)
+        if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m], cx)) ops.push({ a: 'modo', m });
       if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
       const r = ask(j, 'modo', ops, { de, modos: f.modos, pontos: P, resto });
       if (r.a === 'pronto') break;

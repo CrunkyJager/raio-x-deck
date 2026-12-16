@@ -393,6 +393,10 @@ export interface RxFiltro {
    */
   moidaNoTurno?: boolean;
   /**
+   * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
+   */
+  exiladaNoTurno?: boolean;
+  /**
    * a criatura atacou neste turno (Riders of the Mark e mais 2)
    */
   atacouNoTurno?: boolean;
@@ -905,6 +909,7 @@ export interface RxFx {
     | 'reordenarTopo'
     | 'manifestar'
     | 'pilhasTopo'
+    | 'votar'
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'preparar';
@@ -1416,6 +1421,14 @@ export interface RxFx {
    * perderAMenosQue: quantas repetições (X)
    */
   vezes?: RxQtd;
+  /**
+   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
+   */
+  votos?: string[];
+  /**
+   * votar: votos a mais de quem controla ("you may vote an additional time", Tivit)
+   */
+  mais?: number;
   /**
    * perderAMenosQue: pode descartar uma carta para não perder
    */

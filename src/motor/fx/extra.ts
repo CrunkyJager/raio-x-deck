@@ -156,6 +156,7 @@ const escolhidoPor = (F: Obj | undefined, o: Obj) => !!F && !!F.escolha && !!F.e
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
+  if (f.exiladaNoTurno !== undefined && (o.zona === 'exilio' && o.exPor?.t === e.turno.n) !== !!f.exiladaNoTurno) return true;   // Maralen (exPor.t)
   if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
   if (f.suspeita !== undefined && M.tempNoObj(e, o, 'suspeita') !== !!f.suspeita) return true;   // 701.60 (Nelly Borca)
   if (f.incitada !== undefined && (M.tempNoObj(e, o, 'incitado') || M.estDaEquipada(e, o, 'incitado').length > 0) !== !!f.incitada) return true;   // 701.38

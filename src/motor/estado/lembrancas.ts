@@ -1,7 +1,7 @@
 // src/motor/estado/lembrancas.ts — o que o motor guarda ou lê "como era": a foto do atacante (Ramses), o X da mágica na
 // pilha (Mana Drain), a ordem do que volta ao grimório (Sensei's Divining Top), todos os marcadores de uma vez (The Ozolith)
 // e o objeto da vez no repetirCada (Rakdos Charm). Saiu daqui para não passar do teto de tamanho (testes/tamanho.test.ts).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
 // "attacked this turn by an Assassin you controlled" (Ramses): vale como o atacante era ao atacar, mesmo fora do campo,
 // com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
@@ -45,3 +45,14 @@ M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   const j = quem === 'cadaAtual' ? ctx.cadaAtual : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
+
+// "equipped creature is all creature types" (Stalactite Dagger, 205.3m): o metamorfo vale já na camada 4, senão o Lord of Atlantis não o vê
+const MORFO_EQ = new WeakMap<object, any>();
+M.morfoEquip = (s: Estatica) => {
+  if (s.modo !== 'continuo' || s.afeta !== 'equipada' || !(s.kw || []).some((k: PalavraChave) => k.k === 'metamorfo') || (s.se && !M.seOk(s.se))) return [];
+  let r = MORFO_EQ.get(s); if (!r) MORFO_EQ.set(s, (r = { kw: [{ k: 'metamorfo' }], ...(s.se ? { se: s.se } : {}) })); return [r]; };
+
+// "you may X. If you do, Y. Do this only if you haven't done it this turn" (limite seFez, Carpet of Flowers):
+// true se esta habilidade já passou da pergunta neste turno (o gatilho sai sem perguntar); senão marca o turno.
+M.jaFezNoTurno = (e: Estado, h: any) => { const T: any = e.turno, ch = h.fonte + ':' + h.fonteTs + ':' + h.gat; T.lim = T.lim || {};
+  if (T.lim[ch]) return true; T.lim[ch] = true; return false; };
