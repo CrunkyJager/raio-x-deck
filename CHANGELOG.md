@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.313.0 — 16/12/2026 · Junção da nuvem: EXARCH lotes 76–89 e consertos por família
+- Entra na main o trabalho dos adeptos na nuvem: provas do EXARCH (lotes 76–89) e consertos do WRAITHSEER por família (custo da própria fonte em mana, cavar "any number of", tirar marcadores de várias permanentes (Tekuthal), energia X (Chthonian Nightmare), dano que exila se morrer (Spikefield Hazard), prevenir e devolver (Deflecting Palm), combinação de cores, lutar em pares…).
+- Junção: improvisar numa função só (estado/lembrancas.ts); X anunciado ao ativar foi para pilha/xAlvo.ts (M.opsXAtivar); esquema juntado campo a campo e carta.ts regerado.
+- Pendente (família para o WRAITHSEER): terras de depósito (Calciform Pools, Dreadship Reef, Fungal Reaches, Molten Slagheap, Saltcrusted Steppe) — ativadas funcionam, mas o "posso conjurar?" ainda não planeja {1} + tirar marcador (varre-mana SEM_CENA).
+- Casa: planejamento/CASA.md + planejamento/lider/ (skill, comandos e ferramentas do líder) para continuar de outro computador.
+- Bateria: Stangg 9,5 · Krenko 32,0 · Lathril 10,5 · Edgar 48,0 · turno 9,3 · erros 0 · lacunas 281 · Vitest 5236 ok · carga 0,92 MB.
+
 ## v0.312.0 — 16/12/2026 · EXARCH lotes 63–74 e reprovadas consertadas
 - EXARCH (T69 lotes 63–74): as cartas mais jogadas do EDHREC que ainda não tinham prova ganharam caso em jogo.
 - Consertos das reprovadas: Mana Drain (X na pilha), Animate Dead (Aura lembra quem trouxe), Sensei's Divining Top, Sylvan Library, Aetherflux, The Ozolith, Ragavan, Rakdos Charm, Plaza of Heroes, Conjurer's Closet, Ramses (o ataque guarda os tipos do atacante), Waterskin, Redirect Lightning, Bolt Bend (troca de alvo obrigatória), Talon Gates, Displacer Kitten, Opposition Agent, Tibalt's Trickery, Mulldrifter (evocar), Tribute to the World Tree, Archdruid's Charm, Dig Through Time, Imp's Mischief, Cloudshift, Archivist of Oghma, Innkeeper's Talent (veneno de infectar), High Tide (mana temporária soma), The Soul Stone, Nature's Rhythm (harmonizar).
