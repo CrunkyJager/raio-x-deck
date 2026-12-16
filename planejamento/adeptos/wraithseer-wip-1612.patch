@@ -1,0 +1,138 @@
+diff --git a/banco/cartas/ramses-assassin-lord.json b/banco/cartas/ramses-assassin-lord.json
+index c30408e5..a2ac2644 100644
+--- a/banco/cartas/ramses-assassin-lord.json
++++ b/banco/cartas/ramses-assassin-lord.json
+@@ -1 +1 @@
+-{"v":2,"n":"Ramses, Assassin Lord","id":"170182ed-af1d-442a-8868-d74a96e17f03","oracleHash":"25ec33ba","custo":{"g":2,"p":["U","B"]},"vm":4,"ci":"UB","cores":"UB","tipos":["Creature"],"super":["Legendary"],"sub":["Human","Assassin"],"pt":[4,4],"kw":[{"k":"toqueMortifero"}],"est":[{"modo":"continuo","afeta":{"tipo":["Creature"],"sub":["Assassin"],"ctrl":"voce","zona":"campo","outro":true},"p":1,"r":1}],"falta":["quando um jogador perde o jogo, se foi atacado neste turno por um Assassin seu, você vence o jogo"],"rev":{"por":"adepto-b","em":"2026-12-09","teste":"lote-modelos-77.json"}}
++{"v":2,"n":"Ramses, Assassin Lord","id":"170182ed-af1d-442a-8868-d74a96e17f03","oracleHash":"25ec33ba","custo":{"g":2,"p":["U","B"]},"vm":4,"ci":"UB","cores":"UB","tipos":["Creature"],"super":["Legendary"],"sub":["Human","Assassin"],"pt":[4,4],"kw":[{"k":"toqueMortifero"}],"gat":[{"ev":"perdeJogo","jog":"qualquer","se":{"atacadoPor":{"tipo":["Creature"],"sub":["Assassin"],"ctrl":"voce"}},"fx":[{"op":"ganharJogo","quem":"voce"}]}],"est":[{"modo":"continuo","afeta":{"tipo":["Creature"],"sub":["Assassin"],"ctrl":"voce","zona":"campo","outro":true},"p":1,"r":1}],"rev":{"por":"adepto-b","em":"2026-12-09","teste":"lote-modelos-77.json"}}
+diff --git a/banco/esquema.json b/banco/esquema.json
+index 45ddf649..600fea65 100644
+--- a/banco/esquema.json
++++ b/banco/esquema.json
+@@ -2626,6 +2626,10 @@
+      ],
+      "description": "true: você tem um Portador do Anel (o Anel te tentou); 'este': esta é o seu Portador (Frodo)"
+     },
++    "atacadoPor": {
++     "$ref": "#/$defs/filtro",
++     "description": "o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: \"if that player was attacked this turn by an Assassin you controlled\")"
++    },
+     "maisTerrenosOponente": {
+      "enum": [
+       "algum",
+diff --git a/src/motor/efeitos.ts b/src/motor/efeitos.ts
+index 67df0287..fe53452e 100644
+--- a/src/motor/efeitos.ts
++++ b/src/motor/efeitos.ts
+@@ -16,7 +16,7 @@ export const comCada = <T>(fn: () => T): T => { dentroCada++; try { return fn();
+ export const comObj = <T>(fn: () => T): T => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
+ // contagens: formato único em contagem.ts (M.contaOk / M.contar); nome velho entra traduzido por M.qn
+ const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
+-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
++const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
+ 
+ // ---------- suporte (estático, olhando só o dado) ----------
+ // quem: {alvo: N} = o jogador escolhido no alvo N ("target player discards", Kolaghan's Command)
+@@ -34,7 +34,7 @@ export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === unde
+ export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
+ const seOk = M.seOk = (se: Cond | undefined): boolean => !se || (se.nao !== undefined ? !!se.nao && typeof se.nao === 'object' && seOk(se.nao) && seOk((({ nao, ...r }) => r)(se)) : Object.keys(se).every(k => COND_OK.has(k)) && (se.portadorDoAnel === undefined || se.portadorDoAnel === true || se.portadorDoAnel === 'este')
+   && M.condValorOk(se) && (!se.objBate || (Object.keys(se.objBate).every(k => ['em', 'f', 'nao'].includes(k)) && se.objBate.em !== undefined && emOk(se.objBate.em) && M.filtroOk(se.objBate.f || {}))) && (!se.existe || M.filtroOk(se.existe.f)) && (!se.controla || M.filtroOk(se.controla.f)) && (!se.conta || (qtdOk(se.conta.q) && ['min', 'max', 'igual'].every(k => se.conta[k] === undefined || typeof se.conta[k] === 'number' || qtdOk(se.conta[k]))))
+-  && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every((z: string) => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
++  && (!se.atacadoPor || M.filtroOk(se.atacadoPor)) && (!se.esteEm || (Array.isArray(se.esteEm) && se.esteEm.length > 0 && se.esteEm.every((z: string) => ['campo', 'cemiterio', 'exilio', 'mao', 'comando', 'grimorio'].includes(z)))));
+ // modos que a carta oferece ao entrar = os valores de se.modoEscolhido nas habilidades dela, na ordem em que aparecem
+ M.modosDe = (d: Dado) => { const l: string[] = []; const ver = (x: unknown) => { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { x.forEach(ver); return; } for (const [k, v] of Object.entries<any>(x)) { if (k === 'modoEscolhido' && typeof v === 'string' && !l.includes(v)) l.push(v); else ver(v); } }; ver([d.gat, d.est, d.atv]); return l; };
+ // aMenosQue (CR 118.12): "X unless [quem] pays [custo]". Custo: mana fixa, {x:1} com qtd (Esper Sentinel), vida, sacrificar {f, qtd}
+diff --git a/src/motor/estado/filtros.ts b/src/motor/estado/filtros.ts
+index 96ad2efa..0c674d89 100644
+--- a/src/motor/estado/filtros.ts
++++ b/src/motor/estado/filtros.ts
+@@ -203,7 +203,7 @@ function devocao0(e: Estado, j: number, cores: string) {
+   return n;
+ }
+ // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
+-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel']);
++const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
+ // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
+ // (PALAVRA): metalcraft (3+ artefatos), coven (3+ poderes diferentes), blessing (bênção da cidade, 702.131: 10+
+ // permanentes uma vez = para sempre), morbid (criatura morreu neste turno, masmorras.ts). Fora daqui a condição é recusada.
+@@ -246,6 +246,7 @@ M.condicao = (e, se, ctx) => {
+     const tem = se.portadorDoAnel === 'este' ? !!E && M.ehPortador(e, E) && E.ctrl === ctx.voce : !!A && !!A.p && !!e.objs[A.p.id] && M.ehPortador(e, e.objs[A.p.id]);
+     if (!tem) return false;
+   }
++  if (se.atacadoPor && !(e.turno.ataques || []).some((r: any) => !r.entrou && ctx.ev && r.jog === ctx.ev.j && e.objs[r.id] && e.objs[r.id].ts === r.ts && M.bate(e, e.objs[r.id], se.atacadoPor, ctx))) return false;   // o jogador do evento foi atacado neste turno por (Ramses)
+   if (se.primeiroCombate !== undefined && ((e.turno.combates || 0) <= 1) !== !!se.primeiroCombate) return false;   // "if it's the first combat phase of the turn"
+   if (se.emCombate !== undefined && ['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate'].includes(e.turno.passo) !== !!se.emCombate) return false;   // "during combat" (Marisi, 506.1)
+   if (se.fasePrincipal !== undefined && (['principal1', 'principal2'].includes(e.turno.passo) && e.turno.ativo === ctx.voce) !== !!se.fasePrincipal) return false;   // "if it's your main phase" (Moraug)
+diff --git a/src/motor/mana-plano.ts b/src/motor/mana-plano.ts
+index b453c1c0..a25688b2 100644
+--- a/src/motor/mana-plano.ts
++++ b/src/motor/mana-plano.ts
+@@ -73,6 +73,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
+     if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
+     M.atvDe(e, o).forEach((a, k) => {
+       if (!a.deMana || !custoFiltro(a.custo) || (temSo(a) && a.custo.mana) || !M.atvSeOk(e, a, o)) return;   // restrita só com vida entra
++      if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
+       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
+       const p = M.pacotesDe(e, o, a, { para });
+       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
+diff --git a/src/motor/mana.ts b/src/motor/mana.ts
+index 86b58359..82adbc12 100644
+--- a/src/motor/mana.ts
++++ b/src/motor/mana.ts
+@@ -181,6 +181,7 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
+     if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
+     M.atvDe(e, o).forEach((a, k) => {
+       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
++      if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // "activate only once each turn" (Three Tree Mascot)
+       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
+       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: M.pesoCustoMana(a.custo) }); return; }
+       const p = M.pacotesDe(e, o, a, { para });
+@@ -195,6 +196,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para:
+   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
+   const p = M.pacotesDe(e, o, a, { para })[escolha];
+   pagarCustoAtv(e, o, a.custo);
++  if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
+   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
+   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
+   M.extraMana(e, a, j, id, p, para);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)
+diff --git a/src/motor/testes/prova/gabarito-lote60.test.ts b/src/motor/testes/prova/gabarito-lote60.test.ts
+index d6cbead6..daf61af5 100644
+--- a/src/motor/testes/prova/gabarito-lote60.test.ts
++++ b/src/motor/testes/prova/gabarito-lote60.test.ts
+@@ -286,7 +286,7 @@ prova('Knuckles the Echidna', 'golpe duplo, atropelar, ímpeto; uma ou mais cria
+   igual(tesouros(e).length, 2, 'dois danos de combate: dois Tesouros'); const fim = (n: number) => { const v = cena({ campo: [[0, X, { virada: true }], ...Array(n).fill([0, SR])], mao: [A] }); andaAte(v, 'manutencao'); andaAte(v, 'compra'); andaAte(v, 'manutencao'); if (!v.fim) { M.avancar(v); resolveTudo(v); } return v; };
+   ok(venci(fim(30)), 'trinta artefatos na manutenção: venci'); ok(!fim(29).fim, 'controle: com vinte e nove o jogo segue');
+ });
+-reprovada('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', 'a vitória não existe: mesa de três, o jogador com 4 de vida é atacado por Ramses e perde, mas o jogo continua (esperado: eu venço); o banco anota em falta. Toque mortífero e o +1/+1 dos outros Assassinos saem certos', () => {
++prova('Ramses, Assassin Lord', 'toque mortífero; seus outros Assassinos têm +1/+1; um jogador perde o jogo: se foi atacado neste turno por um Assassino seu, você vence o jogo', () => {
+   const X = 'Ramses, Assassin Lord'; const e = cena({ campo: [[0, X], [0, QM], [0, GB]], mao: [A] }); const o = objN(e, 0, X); igual(pt(e, o), [4, 4]); ok(kw(e, o, 'toqueMortifero'), 'toque mortífero'); igual(pt(e, objN(e, 0, QM)), [4, 4], 'a Rainha (Assassina) +1/+1'); igual(pt(e, bears(e)), [2, 2]);
+   const t = cena({ jogs: 3, campo: [[0, X]], mao: [A] }); t.jogs[1].vida = 4; ataca(t, [X]); ok(t.jogs[1].perdeu || t.jogs[1].saiu, 'o jogador atacado perdeu'); ok(venci(t), 'atacado por um Assassino meu: venci, mesmo com o terceiro jogador vivo');
+ });
+diff --git a/src/motor/testes/prova/mesa-lote62.test.ts b/src/motor/testes/prova/mesa-lote62.test.ts
+index d3f43753..d0d58b1d 100644
+--- a/src/motor/testes/prova/mesa-lote62.test.ts
++++ b/src/motor/testes/prova/mesa-lote62.test.ts
+@@ -214,7 +214,7 @@ prova("Survivors' Encampment", '{T}: {C}; {T}, virar uma criatura sua desvirada:
+   const X = "Survivors' Encampment"; const e = cena({ campo: [[0, X], [0, GB]], mao: [[0, LE], A] }); const o = objN(e, 0, X); ok(sub(e, o).includes('Desert'), 'Deserto'); ok(podeConjurar(e, LE), 'com o Urso desvirado dá {G}'); joga(e, LE); ok(objN(e, 0, LE), 'o Elfo entrou'); ok(bears(e).virada, 'o Urso virou');
+   const c = cena({ campo: [[0, X], [0, GB, { virada: true }]], mao: [[0, LE], [0, OR]] }); ok(!podeConjurar(c, LE), 'controle: Urso virado, só {C}'); ok(soC(pacotes(c, objN(c, 0, X)), 1), 'só incolor: ' + JSON.stringify(pacotes(c, objN(c, 0, X))));
+ });
+-reprovada('Three Tree Mascot', 'metamorfo; {1}: uma mana de qualquer cor, uma vez por turno', 'com duas Wastes conjuro dois Llanowar Elves no mesmo turno: o {1} vira {G} duas vezes', () => {
++prova('Three Tree Mascot', 'metamorfo; {1}: uma mana de qualquer cor, uma vez por turno', () => {
+   const X = 'Three Tree Mascot'; const e = cena({ campo: [[0, X], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, LE], [0, LE], A] }); const o = objN(e, 0, X); igual(pt(e, o), [2, 1]); ok(kw(e, o, 'metamorfo'), 'metamorfo'); ok(M.temTipo(e, o, 'Artifact'), 'artefato');
+   ok(podeConjurar(e, LE), '{1} vira {G}'); joga(e, LE); igual(quantos(e, 0, LE), 1); joga(e, LE); igual(quantos(e, 0, LE), 1, 'segunda vez no turno não: falta {G}');
+ });
+diff --git a/src/tipos/carta.ts b/src/tipos/carta.ts
+index 8f73ea93..67f33b0d 100644
+--- a/src/tipos/carta.ts
++++ b/src/tipos/carta.ts
+@@ -1593,6 +1593,10 @@ export interface RxCond {
+    * true: você tem um Portador do Anel (o Anel te tentou); 'este': esta é o seu Portador (Frodo)
+    */
+   portadorDoAnel?: boolean | 'este';
++  /**
++   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
++   */
++  atacadoPor?: RxFiltro;
+   /**
+    * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map)
+    */
