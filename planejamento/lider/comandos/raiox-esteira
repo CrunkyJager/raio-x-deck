@@ -1,0 +1,32 @@
+#!/bin/bash
+# raiox-esteira exarch N : o run do lote N (ramo prova-nuvem-N) acabou → junta no prova-cartas, gera a lista N+1 e dispara o EXARCH na nuvem.
+# raiox-esteira wraith RAMO : conserto da nuvem acabou → junta o RAMO no prova-cartas (o EXARCH prova de novo no lote seguinte).
+# Felipe 16/12: adeptos na nuvem rodando sem micro. Pasta de trabalho: ~/oficina/rx-esteira (só a esteira usa; rx-exarch é do painel).
+set -eu
+REPO=CrunkyJager/raio-x-deck; W=~/oficina/rx-esteira
+cd $W && git fetch -q origin
+junta() {  # $1 = ramo
+  git checkout -q --detach origin/prova-cartas
+  if ! git merge -q --no-edit "origin/$1" -m "FARSEER: junta $1 (nuvem) no prova-cartas"; then
+    # tabela de reprovadas e notas: os dois lados só acrescentam linhas → junta as duas (union); outro arquivo → à mão
+    C=$(git diff --name-only --diff-filter=U)
+    for f in $C; do case "$f" in planejamento/provas-falhas.md|NOTAS.md|planejamento/adeptos/*.md) ;; *) git merge --abort; echo "CONFLITO em $f juntando $1: resolver à mão"; exit 1;; esac
+      git show :1:"$f" > /tmp/claude-1000/esteira.base; git show :2:"$f" > /tmp/claude-1000/esteira.nos; git show :3:"$f" > /tmp/claude-1000/esteira.eles
+      git merge-file --union /tmp/claude-1000/esteira.nos /tmp/claude-1000/esteira.base /tmp/claude-1000/esteira.eles; cp /tmp/claude-1000/esteira.nos "$f"; [ "$f" = planejamento/provas-falhas.md ] && python3 ~/oficina/dedup-tabela.py "$f"; git add "$f"; done
+    git commit -q --no-edit || { echo "commit da junção falhou"; git merge --abort; exit 1; }; echo "conflito só em tabela/notas: juntei as duas listas ($C)"; fi
+  nice -n 15 npm run -s check >/dev/null 2>&1 || { echo "check falhou depois de juntar $1: não enviei"; git reset -q --hard origin/prova-cartas; exit 1; }
+  git push -q origin HEAD:prova-cartas && echo "juntado $1 → prova-cartas $(git rev-parse --short HEAD)"
+}
+case "${1:-}" in
+  exarch)
+    N=$2; junta "prova-nuvem-$N"; M=$((N+1))
+    bash ~/oficina/lista-lote.sh $M >/dev/null
+    { echo "Lote $M do T69 (as 24 cartas mais jogadas do EDHREC ainda sem prova no banco): prove EXATAMENTE estas 24 cartas, nem mais nem menos, num arquivo src/motor/testes/prova/mesa-lote$M.test.ts, conferindo cada uma pelo Oracle (texto oficial, em banco/cartas/<carta>.json):"
+      sed 's/^/- /' ~/oficina/lote$M-lista.txt
+      sed -n '/^Mesmas regras/,$p' ~/oficina/ordem-nuvem-lote81.md
+      [ -n "${3:-}" ] && echo "Antes do lote: confira de novo as cartas consertadas que já estão no prova-cartas ($3): o caso delas tem que passar; marque PROVADA na tabela ou reabra (aberta) com o motivo. No fim rode também a bateria toda (npx vitest run) e dê os números." || true
+    } > ~/oficina/ordem-nuvem-lote$M.md
+    RAIOX_ADEPTO_SEM_ESPERA=1 raiox-adepto EXARCH prova-cartas prova-nuvem-$M ~/oficina/ordem-nuvem-lote$M.md claude-sonnet-5-5 ;;
+  wraith) junta "$2" ;;
+  *) echo "uso: raiox-esteira exarch N [cartas consertadas] | raiox-esteira wraith RAMO"; exit 2 ;;
+esac

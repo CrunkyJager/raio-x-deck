@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""raiox-fim — fecha uma tarefa do Raio-X.
+Uso: raiox-fim "<nota>" [--feito T08] [--atual T25]
+- mostra o gasto do pedido (PEDIDO/CONVERSA) pela gasto_pedido() da barra Noosfera;
+- atualiza planejamento/andamento.json (feito/atual/nota) e a borda do tmux (raiox-andamento);
+- acrescenta a nota com data no fim do arquivo de retomar (o resto do retomar o Claude reescreve à mão)."""
+import sys, os, json, glob, subprocess, datetime, importlib.util
+args = sys.argv[1:]
+def opt(k):
+    if k in args:
+        i = args.index(k); v = args[i + 1]; del args[i:i + 2]; return v
+feito, atual = opt('--feito'), opt('--atual')
+nota = ' '.join(args).strip()
+H = os.path.expanduser('~')
+# gasto
+sid = os.environ.get('CLAUDE_CODE_SESSION_ID', '')
+tr = (glob.glob(f'{H}/.claude/projects/*/{sid}.jsonl') or [None])[0] if sid else None
+try:
+    spec = importlib.util.spec_from_file_location('sl', f'{H}/.claude/statusline-mechanicus.py')
+    sl = importlib.util.module_from_spec(spec); spec.loader.exec_module(sl)
+    g = sl.gasto_pedido({'transcript_path': tr}) if tr else None
+    print(f'PEDIDO ~{g[0]/1000:.0f}k (peso real) · CONVERSA {g[1]/1000:.0f}k' if g else 'gasto: sem transcript')
+except Exception as e:
+    print('gasto: erro', e)
+# andamento
+A = f'{H}/raio-x-deck/planejamento/andamento.json'
+a = json.load(open(A, encoding='utf-8'))
+if feito and feito not in a['feito']: a['feito'].append(feito)
+if atual: a['atual'] = atual
+if nota: a['nota'] = nota
+json.dump(a, open(A, 'w', encoding='utf-8'), ensure_ascii=False)
+subprocess.run(['raiox-andamento'])
+# retomar
+if nota:
+    with open(f'{H}/sac-fila/v3/estado/retomar_outros_1.md', 'a', encoding='utf-8') as f:
+        f.write(f"\n- {datetime.datetime.now():%d/%m %H:%M} fim: {nota}\n")
