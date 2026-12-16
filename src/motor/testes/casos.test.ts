@@ -13516,3 +13516,10 @@ caso('603.5', 'Sanctum of Calm Waters: "you may draw X. If you do, discard a car
     igual(e.jogs[0].zonas.mao.length, mao0);
   }
 });
+caso('605.3', "conserto 16/12: Magus Lucea Kane — o {T}: {C}{C} com gatilho 'neste turno' é fonte de mana; pago na conjuração, o gatilho já vê a própria mágica com {X} e a copia", () => {
+  const e = cena({ campo: [[0, 'Magus Lucea Kane'], [0, 'Mountain']], mao: [[0, 'Fireball'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Fireball');
+  igual(e.perg.tipo, 'x'); ok(e.perg.ops.some(o => o.v === 2), 'X = 2 com {C}{C} da Maga e a Montanha');
+  respE(e, o => o.v === 2); alvoJog(e, 1); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.j === 1 || o.a === 'pronto') : -1);
+  ok(e.campo.every(id => e.objs[id].virada), 'a Maga virou'); igual(e.jogs[1].vida, 36, 'a Fireball e a cópia');
+});

@@ -7,9 +7,13 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 // terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
-  if (!f || (f.op !== 'dano' && f.op !== 'ganharVida')) return false;
+  if (!f || !['dano', 'ganharVida', 'efeitoTemporario'].includes(f.op)) return false;
   let r = EXTRA.get(f);
-  if (r === undefined) EXTRA.set(f, r = f.quem === 'voce' && Number.isInteger(f.qtd) && Object.keys(f).every(k => EXTRA_OK.has(k)) && M.fxSuportado([f]));
+  // efeitoTemporario só de gatilhos até o fim do turno (Magus Lucea Kane: "{T}: {C}{C}. When you next cast a spell with {X}… this turn, copy it")
+  const chaves = f.op === 'efeitoTemporario' ? ['op', 'quem', 'dura', 'gat'] : null;
+  const ok = chaves ? f.dura === 'fimDoTurno' && Array.isArray(f.gat) && Object.keys(f).every(k => chaves.includes(k))
+    : Number.isInteger(f.qtd) && Object.keys(f).every(k => EXTRA_OK.has(k));
+  if (r === undefined) EXTRA.set(f, r = f.quem === 'voce' && ok && M.fxSuportado([f]));
   return r;
 };
 const temDor = (a: Ativada | undefined) => !!a && (a.fx || []).some((f: Efeito) => f.op === 'dano');
