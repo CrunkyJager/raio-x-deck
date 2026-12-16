@@ -3131,7 +3131,7 @@
       "oponenteEscolhido",
       "encantado"
      ],
-     "description": "ev fase: no turno de quem; encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
+     "description": "ev fase: no turno de quem (sempre escrever: \"your upkeep\" = voce; \"each upkeep\" e \"the next end step\" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
     },
     "combate": {
      "type": "boolean",

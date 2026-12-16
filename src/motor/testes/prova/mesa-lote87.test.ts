@@ -128,8 +128,9 @@ prova('Beledros Witherbloom', 'na MINHA manutenção crio uma Peste 1/1 preta e 
   const p = pestes()[0]; igual(pt(e, p), [1, 1]); const d = M.dadoDe(e, p); ok(d.cores.includes('B') && d.cores.includes('G') && d.tipos.includes('Creature'), 'preta e verde: ' + JSON.stringify(d.cores)); igual(fichas(e, 1).length, 0, 'o oponente não ganha Peste');
   const v = vida(e, 0); const v1 = vida(e, 1); morre(e, p); igual(vida(e, 0), v + 1, 'ganhei 1 de vida'); igual(vida(e, 1), v1);
 });
-reprovada('Beledros Witherbloom', 'a cada manutenção, inclusive a do OPONENTE, crio uma Peste ("At the beginning of each upkeep")', 'só dispara na minha manutenção: na do oponente nenhuma Peste é criada (o banco não tem deQuem: cadaJogador)', () => {
-  const e = cena({ campo: [[0, BE]], mao: [A] }); andaAte(e, 'manutencao'); resolveTudo(e); igual(e.turno.ativo, 1); igual(fichas(e, 0).length, 1, 'uma Peste (minha) na manutenção dele');
+prova('Beledros Witherbloom', 'a cada manutenção, inclusive a do OPONENTE, crio uma Peste ("At the beginning of each upkeep")', () => {
+  const e = cena({ campo: [[0, BE]], mao: [A] }); andaAte(e, 'manutencao'); resolveTudo(e); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(fichas(e, 0).length, 1, 'uma Peste (minha) na manutenção dele'); igual(fichas(e, 1).length, 0, 'controle: o oponente não ganha Peste');
+  andaAte(e, 'final'); resolveTudo(e); andaAte(e, 'limpeza'); igual(fichas(e, 0).length, 1, 'controle: a etapa final dele não cria');
 });
 prova('Beledros Witherbloom', 'Pague 10 de vida: desvira todos os meus terrenos; uma vez por turno', () => {
   const e = cena({ campo: [[0, BE], ...terr(3, MT), [0, GB]], mao: [A] }); for (const o of e.campo.map((i: number) => e.objs[i])) if (o.ctrl === 0 && o.n !== BE) o.virada = true; objN(e, 1 - 1, GB).virada = true; e.por(1, MT, { virada: true }); limpa(e);

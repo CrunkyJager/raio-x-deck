@@ -771,6 +771,13 @@ export interface RxCustoAtv {
     umOuMais?: boolean;
   };
   /**
+   * "Remove three counters from among other artifacts, creatures, and planeswalkers you control" (Tekuthal): qtd marcadores de qualquer tipo, somados entre as suas permanentes que batem em f; quem ativa escolhe um a um (pilha/tirar-marcadores.ts)
+   */
+  tirarMarcadores?: {
+    f?: RxFiltro;
+    qtd: number;
+  };
+  /**
    * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus)
    */
   energia?: number;
@@ -900,6 +907,7 @@ export interface RxFx {
     | 'amassar'
     | 'popular'
     | 'incitar'
+    | 'prevenirDeFonte'
     | 'suspeitar'
     | 'escolherObjeto'
     | 'fundir'
@@ -1485,6 +1493,10 @@ export interface RxFx {
    */
   senao?: 'mao';
   /**
+   * prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)
+   */
+  devolve?: true;
+  /**
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */
   excedente?: 'controlador';
@@ -1993,7 +2005,7 @@ export interface RxGat {
     | 'cadaPrincipal'
     | 'limpeza';
   /**
-   * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
+   * ev fase: no turno de quem (sempre escrever: "your upkeep" = voce; "each upkeep" e "the next end step" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
   deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'encantado';
   /**

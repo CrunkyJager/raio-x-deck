@@ -13572,6 +13572,22 @@ caso('614.1a', 'família "condição do as long as que não chega à habilidade 
   e.jogs[0].vida = 31; igual(M.substDano(e, 3, { fonte, o: urso }), 0, 'voltou a 31: evitado de novo (contínuo)');
   cad.anexo = null; igual(M.substDano(e, 3, { fonte, o: urso }), 3, 'controle: desequipado, nada');
 });
+caso('603.2', 'família "gatilho de fase sem dono do turno": todo "at the beginning of …" do banco diz de quem é o turno (sem deQuem o motor lia só o seu: "each upkeep" do Beledros Witherbloom, "the next end step" da Parting Gust)', () => {
+  const sem: string[] = [];
+  const anda = (x: unknown, n: string): void => {
+    if (Array.isArray(x)) { for (const v of x) anda(v, n); return; }
+    if (!x || typeof x !== 'object') return;
+    const o = x as Record<string, unknown>;
+    if (o.ev === 'fase' && o.deQuem === undefined) sem.push(n);
+    for (const v of Object.values(o)) anda(v, n);
+  };
+  for (const [n, c] of Object.entries(banco.db)) anda(c, n);
+  igual(sem, [], 'gatilho de fase sem deQuem');
+  const e = cena({ campo: [[0, 'Beledros Witherbloom']] });
+  const pestes = () => e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length;
+  andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(pestes(), 1, 'na manutenção do oponente: uma Peste minha');
+  andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0); igual(pestes(), 2, 'e na minha');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
