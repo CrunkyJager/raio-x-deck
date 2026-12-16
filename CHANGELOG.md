@@ -2,9 +2,17 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.310.0 — 16/12/2026 · Lote 132, provas 56–57 e consertos (Wizard's Staff, Caesar, Gluntch)
+- SPIRITSEER (lote 132): Sarkhan the Masterless, Sorin, Vengeful Bloodlord, Cryptcaller Chariot, Jace, the Perfected Mind (o −X só oferece X com alvo legal).
+- Motor: dano "de cada uma" com a fonte certa; a destreza dada por palavra-chave concedida dispara (Wizard's Staff); alvo que depende de X vale se há X pagável (Bronzebeak Foragers); "um outro jogador" não repete o jogador já escolhido na mesma resolução (Gluntch); regra de ameaça passa para fx/ameaca.ts.
+- Consertos das reprovadas: Wizard's Staff, Caesar, Legion's Emperor, Bronzebeak Foragers, Gluntch, the Bestower, Scalelord Reckoner, Voldaren Estate.
+- EXARCH (T69 lotes 56–57): provas do banco de 30 (1535/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1983/4209 (banco de 30: 1535/1538).
+- Banco de 30 (run 49335802859): 30 decks, média +1,65; decks em comum −0,07 contra a v0.309; nenhum deck mudou 3 pontos ou mais; falhas 0. Ms. Bumbleflower fechada: 800 partidas só dela = +0,6 ± 1,4 (o −5 da v0.308/v0.309 era ruído).
+- Bateria: Stangg 12,0 / Krenko 41,0 / Lathril 14,5 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3762 · lacunas 328.
+
 ## v0.309.0 — 14/12/2026 · Lotes 130–131 e provas 55
 - SPIRITSEER (lotes 130–131): Reaper's Scythe, Riverchurn Monument, Winds of Abandon (sobrecarga), Realm of Koh, Aerial Surveyor, Kaito, Bane of Nightmares (segue com 1 falta).
-- WRAITHSEER (consertos das reprovadas): Communal Brewing, Peerless Recycling, Anikthea.
 - EXARCH (T69 lote 55): provas do banco de 30.
 - Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1925/4209 (banco de 30: 1477/1538).
 - Banco de 30 (run 49329543555): 30 decks, média +1,72; decks em comum +0,03 contra a v0.308; nenhum deck mudou 2 pontos ou mais; falhas 0. A Ms. Bumbleflower segue em −5,0 (igual à v0.308): investigar as trocas dela.
