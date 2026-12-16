@@ -109,7 +109,7 @@ export const PLANOS: Plano[] = [
     k: 'goad', n: 'Goad / política', sinonimos: ['goad', 'política', 'politics', 'forçar ataque', 'fazer os outros se atacarem'], edh: 'goad', tipo: 'plano',
     // T27 parte 2 (planos.md #29): também liga com >= 6 cartas de goad no deck (antes só pelo comandante)
     // T32: carta do banco → marca goad; fora do banco (ou com falta) → regex de reserva no texto
-    peloBanco: b => b.perfil.marcas.goad,
+    peloBanco: b => b.perfil.marcas.goad || temOp(b, 'votar'),   // votar = política (Tivit)
     peloComandante: ({ A, o }) => A.cmds.length ? A.cmds.some(c => ehGoad(c)) : GOAD_RX.test(o),
     pelasCartas: ({ A }) => A.cmds.some(c => ehGoad(c)) || A.uniq.filter(c => !A.cmds.includes(c) && ehGoad(c)).length >= 6,
     quer: () => ['cartas que forçam os oponentes a se atacarem (goad) e que protegem você do ataque (pillow fort)'],
@@ -626,7 +626,8 @@ export const PLANOS: Plano[] = [
     // T27 parte 2 (planos.md #27): ganhar com as cartas dos oponentes. Sinal: o comandante rouba/joga o que é deles,
     // ou o deck tem >= 6 cartas de roubo.
     k: 'roubo', n: 'Roubo (theft)', sinonimos: ['roubo', 'theft', 'roubar', 'roubar as cartas'], edh: 'theft', tipo: 'plano',
-    peloBanco: b => ['temporario', 'permanente', 'troca'].includes(b.perfil.marcas.controle) || filtros(b).some(f => (f.dono === 'oponente' || f.ctrl === 'oponente') && ['cemiterio', 'grimorio', 'exilio'].includes(f.zona)) || estaticas(b).some(e => e.modo === 'manaComoQualquerCor'),
+    peloBanco: b => ['temporario', 'permanente', 'troca'].includes(b.perfil.marcas.controle) || filtros(b).some(f => (f.dono === 'oponente' || f.ctrl === 'oponente') && ['cemiterio', 'grimorio', 'exilio'].includes(f.zona)) || estaticas(b).some(e => e.modo === 'manaComoQualquerCor')
+      || (estaticas(b).some(e => e.modo === 'podeJogar' && e.afeta && e.afeta.exiladaPorEste) && efeitos(b).some(e => (e.op === 'cavar' || e.op === 'exilar') && e.comEste && e.quem != null && e.quem !== 'voce')),   // joga o que exilou do oponente (Maralen)
     peloComandante: ({ o }) => ROUBO_RX.test(o),
     pelasCartas: ({ A, o }) => ROUBO_RX.test(o) || A.uniq.filter(c => !A.cmds.includes(c) && ROUBO_RX.test(c.o || '')).length >= 6,
     quer: () => ['roubo e cópia do que é deles', 'sacrificar o que roubou', 'mana de qualquer cor'],
