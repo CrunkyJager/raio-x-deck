@@ -102,11 +102,14 @@ prova('The Soul Stone', 'indestrutível; {T}: {B}', () => {
   const e = cena({ campo: [[0, X]], mao: [A] }); const o = objN(e, 0, X); ok(kw(e, o, 'indestrutivel')); igual(cores(manaDe(e, X)), 'B');
   oponenteConjura(e, 'Beast Within', 3, FO, alvoN(e, X)); resolveTudo(e); ok(noCampo(e, 0).includes(X), 'destruir não tira');
 });
-reprovada('The Soul Stone', '{6}{B}, {T}, exile criatura: aproveitar; depois, na minha manutenção, volta criatura do cemitério', 'a habilidade de aproveitar não é oferecida (o banco anota em falta: aproveitar e ∞ não existem)', () => {
+prova('The Soul Stone', '{6}{B}, {T}, exile criatura: aproveitar; depois, na minha manutenção, volta criatura do cemitério', () => {
   const X = 'The Soul Stone';
   const e = cena({ campo: [[0, X], [0, GB], ...Array(7).fill([0, SW])], mao: [A] }); noCemit(e, HG);
   igual(ativas(e, X), 1, 'oferece aproveitar'); meu(e, X, alvoN(e, GB)); ok(exil(e).includes(GB), 'exilou como custo');
   proximoMeu(e, alvoN(e, HG)); ok(noCampo(e, 0).includes(HG), 'voltou do cemitério');
+  const n = cena({ campo: [[0, X]], mao: [A] }); noCemit(n, HG); proximoMeu(n); ok(cemit(n).includes(HG), 'sem aproveitar, ∞ não vale');
+  const s0 = cena({ campo: [[0, X], ...Array(7).fill([0, SW])], mao: [A] }); igual(ativas(s0, X), 0, 'sem criatura para exilar não');
+  const so = cena({ campo: [[0, X], [0, GB], ...Array(7).fill([0, SW])], mao: [A] }); noCemit(so, SR); noCemit(so, HG, 1); meu(so, X, alvoN(so, GB)); proximoMeu(so); ok(cemit(so).includes(SR) && cemit(so, 1).includes(HG), 'só criatura do meu cemitério');
 });
 
 prova('Ranger-Captain of Eos', '3/3; ao entrar pode buscar criatura de VM ≤ 1 para a mão', () => {
@@ -140,11 +143,13 @@ prova("Nature's Rhythm", '{X}{G}{G} feitiço: busca criatura de VM ≤ X direto 
   joga(e, X, ou(maiorX, (p: any) => { if (p.tipo !== 'acao' && p.tipo !== 'x') vistas.push(...p.ops.map((o: any) => e.objs[o.id ?? o.o]?.n).filter(Boolean)); return escolhe(e, GB)(p); }));
   ok(noCampo(e, 0).includes(GB), 'Urso no campo'); ok(!vistas.includes(HG) && !vistas.includes(SR), 'VM 4 e artefato não: ' + vistas); ok(cemit(e).includes(X));
 });
-reprovada("Nature's Rhythm", 'harmonizar: do cemitério por {X}{G}{G}{G}{G}, virando criatura para reduzir o genérico; depois exila', 'harmonizar não existe: a carta no cemitério não é conjurável (banco anota em falta)', () => {
+prova("Nature's Rhythm", 'harmonizar: do cemitério por {X}{G}{G}{G}{G}, virando criatura para reduzir o genérico; depois exila', () => {
   const X = "Nature's Rhythm";
   const e = cena({ campo: [...Array(4).fill([0, FO]), [0, GB]], mao: [A] }); noCemit(e, X); noGrim(e, GB);
   ok(conjuraveis(e).includes(X), 'conjurável do cemitério'); joga(e, X, ou(maiorX, escolhe(e, GB)));
   igual(noCampo(e, 0).filter((n: string) => n === GB).length, 2, 'buscou com X = 2 (poder do Urso)'); ok(exil(e).includes(X), 'exilada');
+  const p = cena({ campo: Array(3).fill([0, FO]), mao: [A] }); noCemit(p, X); ok(!conjuraveis(p).includes(X), 'três Florestas não pagam {G}{G}{G}{G} nem com X = 0');
+  const o = cena({ campo: [...Array(6).fill([0, FO]), [0, HG]], mao: [A] }); noCemit(o, X); oponenteConjura(o, DV, 4); ok(!o.perg.ops.some((q: any) => q.a === 'conjurar' && o.objs[q.id].n === X), 'só na hora de feitiço');
 });
 
 const caminho = (X: string, tras: string, c1: string, c2: string) => () => {
