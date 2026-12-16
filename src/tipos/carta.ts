@@ -2127,6 +2127,7 @@ export interface RxEst {
     | 'radiacaoGanhaVida'
     | 'darLoucura'
     | 'oponentesNaoProcuram'
+    | 'controlaBusca'
     | 'custoProibido'
     | 'naoGanhaVida'
     | 'equiparComoInstantanea'

@@ -123,6 +123,7 @@ function acaoDoTurno(e: Estado) {
       for (const id of M.indiceCampo(e).est) {
         const F = e.objs[id]; if (F.ctrl === a) continue;
         for (const s of M.dadoDe(e, F).est || []) {
+          if (s.modo === 'desviraNoTurnoDeOutro' && s.afeta === 'este') { M.desvirarObj(e, F); continue; }   // Bender's Waterskin: só a própria
           if (s.modo !== 'desviraNoTurnoDeOutro' || !s.afeta || typeof s.afeta !== 'object' || !M.filtroOk(s.afeta)) continue;
           for (const o of M.objetosQue(e, { ...s.afeta, ctrl: 'voce', zona: 'campo' }, { voce: F.ctrl, este: F.id })) M.desvirarObj(e, o);
         }

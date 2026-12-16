@@ -35,6 +35,7 @@ import './fx/jogo';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/topo';
 import './turno';
+import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)

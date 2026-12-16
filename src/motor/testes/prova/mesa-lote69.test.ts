@@ -17,6 +17,7 @@ const fichas = (e: any, j = 0) => e.campo.map((id: number) => e.objs[id]).filter
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const joga = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); conj(e, n); resolveTudo(e, loga(f)); };
 const A: any = [0, 'Ornithopter'];
+const cheio = (e: any, n: string) => respE(e, (o: any) => o.a === 'conjurar' && !!o.normal && e.objs[o.id].n === n);   // com custo alternativo pagável, o 'conjurar' comum é o alternativo
 const noCemit = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'cemiterio' });
 const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' });   // vai para o topo
 const cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio');
@@ -60,9 +61,9 @@ const pagaVida = (sim: boolean) => (p: any) => p.tipo === 'aMenosQue' ? p.ops.fi
 const modo = (m: number) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === m) : -1;
 
 // ---------- criaturas ----------
-reprovada('Mulldrifter', '2/2 voar; ao entrar, compre dois; evocar {2}{U}: é sacrificado ao entrar e ainda compra', 'evocado por {2}{U} não é sacrificado (fica no campo 2/2). Custo cheio, voar e a compra de dois saem certo', () => {
+prova('Mulldrifter', '2/2 voar; ao entrar, compre dois; evocar {2}{U}: é sacrificado ao entrar e ainda compra', () => {
   const X = 'Mulldrifter';
-  const e = cena({ campo: terrenos(5, 0, IS), mao: [[0, X], A] }); const m = mao(e); joga(e, X, p => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !o.v?.evocar) : -1); const o = objN(e, 0, X); ok(o, 'ficou'); igual(pt(e, o), [2, 2]); ok(kw(e, o, 'voar')); igual(mao(e), m - 1 + 2);
+  const e = cena({ campo: terrenos(5, 0, IS), mao: [[0, X], A] }); const m = mao(e); M.avancar(e); cheio(e, X); resolveTudo(e, loga(() => -1)); const o = objN(e, 0, X); ok(o, 'ficou'); igual(pt(e, o), [2, 2]); ok(kw(e, o, 'voar')); igual(mao(e), m - 1 + 2);
   const v = cena({ campo: terrenos(3, 0, IS), mao: [[0, X], A] }); const q = mao(v); joga(v, X); ok(cemit(v).includes(X), 'evocado é sacrificado'); igual(mao(v), q - 1 + 2, 'compra mesmo assim');
   ok(!podeConjurar(cena({ campo: terrenos(2, 0, IS), mao: [[0, X], A] }), X), 'com 2 não');
 });
@@ -138,7 +139,7 @@ prova("Shizo, Death's Storehouse", '{T}: {B}; {B},{T}: a criatura lendária alvo
 // ---------- artefatos e encantamentos ----------
 prova('Strionic Resonator', '{2},{T}: copie a habilidade desencadeada alvo que você controla', () => {
   const X = 'Strionic Resonator';
-  const e = cena({ campo: [[0, X], ...terrenos(7, 0, IS)], mao: [[0, 'Mulldrifter'], A] }); const m = mao(e); M.avancar(e); conj(e, 'Mulldrifter');
+  const e = cena({ campo: [[0, X], ...terrenos(7, 0, IS)], mao: [[0, 'Mulldrifter'], A] }); const m = mao(e); M.avancar(e); cheio(e, 'Mulldrifter');
   for (let g = 0; e.perg && !(objN(e, 0, 'Mulldrifter') && e.pilha.length) && g < 10; g++) { if (e.perg.tipo === 'opcao') M.responder(e, e.perg.ops.findIndex((o: any) => !o.v?.evocar)); else respE(e, (o: any) => o.a === 'passar'); }
   ativa(e, X); resolveTudo(e, loga(() => -1)); igual(mao(e), m - 1 + 4, 'gatilho copiado: compra 4'); ok(objN(e, 0, X).virada);
   const t = cena({ campo: [[0, X], ...terrenos(5, 0, SW)], mao: [[0, 'Boggart Trawler'], A] }); noCemit(t, GB, 0); noCemit(t, LB, 1); M.avancar(t); conj(t, 'Boggart Trawler');
@@ -169,7 +170,7 @@ prova('Trouble in Pairs', 'turno extra de oponente é pulado; compro um quando o
     ok(cemit(t, 1).includes('Time Warp'), 'resolveu'); if (t.turno.ativo === 1) { andaAte(t, 'compra'); andaAte(t, 'manutencao'); } igual(t.turno.ativo, tem ? 0 : 1, tem ? 'o turno extra dele é pulado' : 'controle: sem o encantamento ele tem o turno extra');
   }
 });
-reprovada('Tribute to the World Tree', 'criatura sua entra: poder 3 ou mais, compre um; senão, dois marcadores +1/+1 nela', 'nunca dispara: nem compra (poder 3+) nem põe os dois marcadores (poder menor)', () => {
+prova('Tribute to the World Tree', 'criatura sua entra: poder 3 ou mais, compre um; senão, dois marcadores +1/+1 nela', () => {
   const X = 'Tribute to the World Tree';
   const g = cena({ campo: [[0, X], ...terrenos(4, 0, MT)], mao: [[0, HG], A] }); const m = mao(g); joga(g, HG); igual(mao(g), m - 1 + 1, 'poder 3 compra'); igual(mais1(objN(g, 0, HG)), 0);
   const p = cena({ campo: [[0, X], ...terrenos(2, 0, FO)], mao: [[0, GB], A] }); const q = mao(p); joga(p, GB); igual(mais1(objN(p, 0, GB)), 2); igual(mao(p), q - 1, 'não compra');
@@ -191,7 +192,7 @@ prova('Altar of Dementia', 'sacrifique uma criatura: o jogador alvo moi cards ig
 });
 
 // ---------- instantâneas e feitiços ----------
-reprovada("Archdruid's Charm", 'um de três: buscar criatura/terreno (terreno entra virado, criatura vai à mão); +1/+1 e dano igual ao poder; exilar artefato ou encantamento', 'no modo do marcador o dano sai com o poder de ANTES do +1/+1 (Urso com marcador causa 2, não 3). Busca e exílio saem certo', () => {
+prova("Archdruid's Charm", 'um de três: buscar criatura/terreno (terreno entra virado, criatura vai à mão); +1/+1 e dano igual ao poder; exilar artefato ou encantamento', () => {
   const X = "Archdruid's Charm";
   const cen = (...c: any[]) => cena({ campo: [...terrenos(3, 0, FO), ...c], mao: [[0, X], A] });
   const b = cen(); noGrim(b, HG); joga(b, X, ou(modo(0), escolhe(b, HG))); ok(naMaoTem(b, HG), 'criatura à mão'); ok(!objN(b, 0, HG));
@@ -205,16 +206,16 @@ prova('Torment of Hailfire', 'X vezes: cada oponente perde 3 a menos que sacrifi
   const s = cena({ jogs: 3, campo: terrenos(5, 0, SW), mao: [[0, X], A] }); joga(s, X, x(3)); igual([vida(s, 0), vida(s, 1), vida(s, 2)], [40, 31, 31], 'sem nada: 3 vezes 3');
   const e = cena({ campo: [...terrenos(5, 0, SW), [1, HG], [1, IS]], mao: [[0, X], A] }); e.por(1, LB, { zona: 'mao' }); const vistos: any[] = []; joga(e, X, p => { if (p.tipo === 'x') return x(3)(p); vistos.push(p.tipo + ' j' + p.j + ' ' + JSON.stringify(p.ops)); return p.j === 1 ? p.ops.findIndex((o: any) => !['nao', 'naoPagar', 'nenhum', 'pronto', 'perder'].includes(o.a)) : -1; }); if (LOG) appendFileSync(LOG, vistos.join('\n') + '\n'); ok(cemit(e, 1).includes(HG) && cemit(e, 1).includes(LB), 'pagou sacrificando e descartando: ' + cemit(e, 1)); igual(vida(e, 1), 37, 'a terceira vez perde 3'); ok(objN(e, 1, IS), 'terreno não serve');
 });
-reprovada('Dig Through Time', 'delve; olhe os sete do topo, dois vão para a mão e o resto para o fundo', 'os cinco que sobram ficam no TOPO do grimório em vez de irem para o fundo. Delve e os dois para a mão saem certo', () => {
+prova('Dig Through Time', 'delve; olhe os sete do topo, dois vão para a mão e o resto para o fundo', () => {
   const X = 'Dig Through Time';
   const e = cena({ campo: terrenos(8, 0, IS), mao: [[0, X], A] }); noGrim(e, SR); for (let i = 0; i < 5; i++) noGrim(e, W); noGrim(e, HG); noGrim(e, LB); const g = grim(e), m = mao(e); joga(e, X, escolhe(e, HG, LB)); ok(naMaoTem(e, HG) && naMaoTem(e, LB), 'os dois escolhidos: ' + naZona(e, 0, 'mao')); igual(mao(e), m - 1 + 2); igual(grim(e), g - 2, 'o resto fica no grimório'); igual(cemit(e), [X], 'nada moído'); igual(topo(e), SR, 'os 5 restantes foram para o fundo');
   const d = cena({ campo: terrenos(2, 0, IS), mao: [[0, X], A] }); for (let i = 0; i < 6; i++) noCemit(d, GB); ok(podeConjurar(d, X), 'delve paga {6}'); joga(d, X); igual(naZona(d, 0, 'exilio').length, 6, 'exilados'); 
   const p = cena({ campo: terrenos(2, 0, IS), mao: [[0, X], A] }); for (let i = 0; i < 5; i++) noCemit(p, GB); ok(!podeConjurar(p, X), '5 no cemitério não bastam');
   ok(!podeConjurar(cena({ campo: terrenos(1, 0, IS), mao: [[0, X], A] }), X), 'delve não paga {U}');
 });
-reprovada("Imp's Mischief", 'mude o alvo da mágica de alvo único; você perde vida igual ao valor de mana dela', 'não é oferecida contra mágica de alvo único que mira um JOGADOR. Contra alvo criatura redireciona e cobra a vida certo', () => {
+prova("Imp's Mischief", 'mude o alvo da mágica de alvo único; você perde vida igual ao valor de mana dela', () => {
   const X = "Imp's Mischief";
-  const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(2, 0, SW)], mao: [[0, X], A] }); oponenteConjura(e, LB, 1, MT, alvoN(e, GB)); conj(e, X); resolveTudo(e, loga(p => p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (e.pilha.length > 1 ? LB : HG))) : -1)); ok(objN(e, 0, GB), 'o Urso escapou'); ok(cemit(e, 1).includes(HG), 'o Raio foi para o gigante dele'); igual(vida(e, 0), 39, 'perco 1 (VM do Raio)'); ok(cemit(e).includes(X));
+  const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(2, 0, SW)], mao: [[0, X], A] }); oponenteConjura(e, LB, 1, MT, alvoN(e, GB)); conj(e, X); resolveTudo(e, loga(p => p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === HG)) : -1)); ok(objN(e, 0, GB), 'o Urso escapou'); ok(cemit(e, 1).includes(HG), 'o Raio foi para o gigante dele'); igual(vida(e, 0), 39, 'perco 1 (VM do Raio)'); ok(cemit(e).includes(X));
   const j = cena({ campo: terrenos(2, 0, SW), mao: [[0, X], A] }); oponenteConjura(j, LB, 1, MT, alvoJ(0)); ok(podeConj2(j, X), 'Raio mirando um jogador também é mágica de alvo único');
 });
 prova('Noxious Revival', '{G/P}: paga com {G} ou 2 de vida; o card alvo de um cemitério vai para o topo do grimório do dono', () => {
