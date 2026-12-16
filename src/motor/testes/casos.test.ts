@@ -13577,6 +13577,16 @@ caso('605.3', "conserto 16/12: Magus Lucea Kane — o {T}: {C}{C} com gatilho 'n
   respE(e, o => o.v === 2); alvoJog(e, 1); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.j === 1 || o.a === 'pronto') : -1);
   ok(e.campo.every(id => e.objs[id].virada), 'a Maga virou'); igual(e.jogs[1].vida, 36, 'a Fireball e a cópia');
 });
+caso('601.2c', "conserto nuvem 16/12: \"exatamente X alvos\" (min 'X') — o X não passa dos alvos possíveis, mas só no modo escolhido (601.2b: modos antes do X); Curse of the Swine e Heliod's Intervention", () => {
+  const xsDe = (e: any, xs: number[][]) => resolveCom(e, p => { if (p.tipo === 'x') { xs.push(p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === Math.max(...xs[xs.length - 1])); } return p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === (e._modo ?? 0)) : -1; });
+  const terr = Array(6).fill([0, 'Plains']);
+  const c = cena({ campo: [...Array(6).fill([0, 'Island']), [1, 'Grizzly Bears']], mao: [[0, 'Curse of the Swine']] }); const xc: number[][] = []; M.avancar(c); conj(c, 'Curse of the Swine'); xsDe(c, xc);
+  igual(Math.max(...xc[0]), 1, 'uma criatura no jogo: X até 1, não até 6');
+  const h = cena({ campo: [...terr, [1, 'Sol Ring']], mao: [[0, "Heliod's Intervention"]] }); const xh: number[][] = []; M.avancar(h); conj(h, "Heliod's Intervention"); xsDe(h, xh);
+  igual(Math.max(...xh[0]), 1, 'modo destruir: um artefato, X até 1');
+  const v = cena({ campo: [...terr, [1, 'Sol Ring']], mao: [[0, "Heliod's Intervention"]] }); (v as any)._modo = 1; const xv: number[][] = []; M.avancar(v); conj(v, "Heliod's Intervention"); xsDe(v, xv);
+  igual(Math.max(...xv[0]), 4, 'modo vida: o X vai até a mana (6 − {W}{W}), o alvo do outro modo não prende');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

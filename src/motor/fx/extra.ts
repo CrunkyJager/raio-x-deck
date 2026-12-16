@@ -253,8 +253,8 @@ Object.assign(H, {
 /** custo de lealdade (606.4): '-X' tira o X anunciado */
 M.custoLeal = (a: any, x: number): number => a.lealdade === '-X' ? -x : a.lealdade;
 /** −X: anuncia o X (601.2b via 602.2b), de 0 até a lealdade que tem (pilha.ts ativar) */
-M.xLealdade = (e: Estado, j: number, o: Obj, a: any, ask: any): number => a.lealdade !== '-X' ? 0
-  : ask(j, 'x', Array.from({ length: (o.marc.loyalty || 0) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, leal: true }).v;
+M.xLealdade = (e: Estado, j: number, o: Obj, a: any, ask: any): number => a.lealdade !== '-X' ? 0 : ask(j, 'x', [...Array(1 + M.tetoXAlvos(e, a,
+  { voce: j, este: o.id }, o.marc.loyalty || 0)).keys()].reverse().map(v => ({ a: 'x', v })), { id: o.id, leal: true }).v;   // −X: até os alvos (Dyfed)
 /** IA do −X: "exile/destroy each …" → o X que tira mais do oponente que dela; senão o maior X que deixa o planeswalker vivo */
 M.xLealIA = (e: Estado, p: Pergunta): number => {
   const F = e.objs[p.ctx.id], a = (M.atvDe(e, F) || []).find((x: any) => x.lealdade === '-X'), f0 = a && (a.fx || [])[0];

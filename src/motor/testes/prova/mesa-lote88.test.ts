@@ -402,9 +402,11 @@ prova("Heliod's Intervention", 'o modo escolhe UM só: ao destruir não ganho vi
   const e = hi([[1, SOL]]); const v = vida(e, 0); joga(e, HI, ou(xis(1), (p: any) => p.tipo === 'modo' ? 0 : -1, alvos(e, SOL))); igual(vida(e, 0), v, 'sem vida'); const f = hi([[1, SOL]]); joga(f, HI, ou(xis(1), (p: any) => p.tipo === 'modo' ? 1 : -1, alvoJ(0))); ok(noCampo(f, 1).includes(SOL), 'sem destruir');
   ok(ofertaNoTurnoDele(hi()).includes(HI), 'no turno do oponente');
 });
-reprovada("Heliod's Intervention", 'X=2 com um só artefato no jogo: o modo de destruir exige X alvos (exatamente dois): com um só alvo legal não se pode escolher esse modo', 'o modo "destrua X alvos" é oferecido e resolve com menos alvos que X (X=2 e um só artefato: o Sol Ring é destruído; o banco tem min 0)', () => {
-  const e = hi([[1, SOL]]); const l: string[] = []; M.avancar(e); conj(e, HI); resolveTudo(e, ou(xis(2), (p: any) => { if (p.tipo === 'modo') l.push(JSON.stringify(p.ops)); return -1; }));
-  ok(noCampo(e, 1).includes(SOL), 'o Sol Ring não pode ser destruído por um modo de dois alvos sem dois alvos; modos oferecidos: ' + l);
+prova("Heliod's Intervention", 'X=2 com um só artefato no jogo: o modo de destruir exige X alvos (exatamente dois): com um só alvo legal não se pode escolher esse modo', () => {
+  const e = hi([[1, SOL]]); const xs: number[][] = []; M.avancar(e); conj(e, HI); resolveTudo(e, ou((p: any) => { if (p.tipo === 'x') xs.push(p.ops.map((o: any) => o.v)); return -1; }, xis(1), (p: any) => p.tipo === 'modo' ? 0 : -1, alvos(e, SOL)));
+  ok(xs.length === 1 && !xs[0].includes(2) && Math.max(...xs[0]) === 1, 'destruir: o X não passa de 1 (um alvo possível): ' + JSON.stringify(xs)); ok(!noCampo(e, 1).includes(SOL), 'X=1 destrói o único');
+  const f = hi([[1, SOL]]); const ys: number[][] = []; const v = vida(f, 0); M.avancar(f); conj(f, HI); resolveTudo(f, ou((p: any) => { if (p.tipo === 'x') ys.push(p.ops.map((o: any) => o.v)); return -1; }, xis(2), (p: any) => p.tipo === 'modo' ? 1 : -1, alvoJ(0)));
+  ok(ys.length === 1 && ys[0].includes(2), 'o modo de vida não fica preso aos alvos do outro modo: ' + JSON.stringify(ys)); igual(vida(f, 0), v + 4, 'X=2: ganhei 4'); ok(noCampo(f, 1).includes(SOL), 'o Sol Ring fica');
 });
 
 // ---------- Fell the Mighty ----------
