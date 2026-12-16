@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      matrix: { parte: [0, 1, 2, 3, 4, 5] }   # 16/12: 6 máquinas ao mesmo tempo (repo público = grátis); antes 1 máquina, ~55 min
+      matrix: { parte: [0, 1, 2, 3, 4, 5, 6] }   # 16/12: 7 máquinas (a última só para o Vivi) ao mesmo tempo (repo público = grátis); antes 1 máquina, ~55 min
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +36,7 @@ jobs:
         run: |
           npm run dev -- --port 8765 --strictPort >/dev/null 2>&1 &   # predev gera o db/ (fora do git); sem ele window.RAIOX não sobe
           for i in $(seq 60); do curl -fs http://localhost:8765/ >/dev/null && break; sleep 1; done
-          PARTE='${{ matrix.parte }}/6' SO='${{ inputs.so }}' PARES='${{ inputs.pares }}' python3 ferramentas/calibra/banco_mesa.py ci "${{ inputs.n || '200' }}" 4 | tee banco.log
+          PARTE='${{ matrix.parte }}/7' SOZINHOS='vivi-ornitier' SO='${{ inputs.so }}' PARES='${{ inputs.pares }}' python3 ferramentas/calibra/banco_mesa.py ci "${{ inputs.n || '200' }}" 4 | tee banco.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: banco-30-parte-*, path: partes }
-      - name: junta as 6 partes
+      - name: junta as partes
         run: |
           python3 ferramentas/calibra/banco_junta.py partes | tee banco.log
           cp partes/banco-30-parte-0/cobertura.log . 2>/dev/null || true

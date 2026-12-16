@@ -36,7 +36,11 @@ faltam = [k for k in banco if k not in res or 'falha' in res[k]]
 if os.environ.get('LOTE'): faltam = faltam[:int(os.environ['LOTE'])]
 if os.environ.get('SO'): faltam = [k for k in faltam if any(x in k for x in os.environ['SO'].split(','))]   # T68: só estes decks (pedaço do nome)
 if os.environ.get('PARTE'):   # 16/12: PARTE=k/N roda só os decks de índice ≡ k (mod N) — banco dividido em N máquinas no CI
-    k, n = map(int, os.environ['PARTE'].split('/')); faltam = [x for i, x in enumerate(faltam) if i % n == k]
+    # SOZINHOS (pedaços do nome, vírgula): decks longos ganham a última máquina só para eles (Vivi leva ~1 h)
+    k, n = map(int, os.environ['PARTE'].split('/')); soz = [x for x in os.environ.get('SOZINHOS', '').split(',') if x]
+    eh = lambda x: any(z in x for z in soz)
+    if soz and k == n - 1: faltam = [x for x in faltam if eh(x)]
+    else: faltam = [x for i, x in enumerate([y for y in faltam if not eh(y)]) if i % (n - 1 if soz else n) == k]
 with ThreadPoolExecutor(PAR) as ex:
     for path, r in ex.map(um, faltam):
         res[path] = r; json.dump(res, open(OUT, 'w'), ensure_ascii=False, indent=1)
