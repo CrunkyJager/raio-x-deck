@@ -264,11 +264,14 @@ prova('Requisition Raid', 'os três modos juntos custam {W}+{3}: com 3 terrenos 
 const BG = 'The Black Gate';
 const pagaVida = (p: any) => p.tipo === 'aMenosQue' ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1;
 const naoVida = (p: any) => p.tipo === 'aMenosQue' ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1;
-reprovada('The Black Gate', '{1}{B},{T}: escolho o jogador com mais vida (ou empatado); a criatura alvo não pode ser bloqueada por criaturas dele neste turno', 'o banco anota em falta: a terceira habilidade ({1}{B},{T}: não pode ser bloqueada) não existe; entrar (pagar 3 de vida ou virado) e {T}: {B} saem certo', () => {
+prova('The Black Gate', '{1}{B},{T}: escolho o jogador com mais vida (ou empatado); a criatura alvo não pode ser bloqueada por criaturas dele neste turno', () => {
   const pg = cena({ mao: [[0, BG], A] }); const vp = vida(pg, 0); terreno(pg, BG, pagaVida); igual(vida(pg, 0), vp - 3, 'paguei 3 de vida'); ok(!objN(pg, 0, BG).virada, 'entrou desvirado'); igual(cores(manaDe(pg, BG)), 'B', '{T}: {B}');
   const np = cena({ mao: [[0, BG], A] }); const vn = vida(np, 0); terreno(np, BG, naoVida); igual(vida(np, 0), vn, 'não paguei'); ok(objN(np, 0, BG).virada, 'entrou virado');
-  const e = cena({ campo: [[0, BG], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(e, 0, GB).doente = false; e.jogs[1].vida = 40; ok(podeAtivar(e, BG), 'a habilidade de 2 mana existe');
+  const e = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(e, 0, GB).doente = false; e.jogs[1].vida = 60; ok(podeAtivar(e, BG), 'a habilidade de 2 mana existe');
   meu(e, BG, ou(alvoN(e, GB))); const bloq = bloqueadores(e, GB); ok(!bloq.includes(HG), 'o Gigante do jogador com mais vida não bloqueia: ' + bloq);
+  const z = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(z, 0, GB).doente = false; const bz = bloqueadores(z, GB); ok(bz.includes(HG), 'sem ativar: ' + bz);
+  const c = cena({ campo: [[0, BG], [0, SW], [0, SW], [0, GB], [1, HG]], mao: [A] }); objN(c, 0, GB).doente = false; c.jogs[0].vida = 50;
+  meu(c, BG, ou(alvoN(c, GB))); const bc = bloqueadores(c, GB); ok(bc.includes(HG), 'controle: eu tenho mais vida, sou o escolhido; o Gigante dele bloqueia');
 });
 
 // ---------- Homeward Path ----------

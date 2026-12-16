@@ -1143,6 +1143,10 @@ export interface RxFx {
    */
   com?: RxObjeto;
   /**
+   * repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos ("choose a player with the most life or tied for most life", The Black Gate)
+   */
+  entre?: 'maisVida';
+  /**
    * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
    */
   pares?: boolean;

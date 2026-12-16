@@ -290,7 +290,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
     // "an opponent" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver; umOutroJogador: fora os já escolhidos nesta resolução
     case 'oponente': case 'umJogador': case 'umOutroJogador': { const antes = (ctx.jaEscolhidos ||= []).filter((x: any) => x.f !== f);
-      const ops = vivos.filter(j => f.quem === 'oponente' ? j !== ctx.voce : f.quem === 'umJogador' || !antes.some((x: any) => x.jog === j));
+      const ops: number[] = M.jogsEscolhiveis(e, f, vivos, ctx.voce, antes);   // entre 'maisVida': estado/lembrancas.ts
       const jog = ops.length <= 1 || !askAtual ? ops[0] : askAtual(ctx.voce, 'jogador', ops.map(j => ({ a: 'jogador', jog: j })), { op: f.op }).jog;
       if (jog === undefined) return []; if (ops.length > 1 && askAtual) M.log(e, e.jogs[ctx.voce].nome, 'escolhe', e.jogs[jog].nome);
       ctx.jaEscolhidos = [...antes, { f, jog }]; return [jog]; }

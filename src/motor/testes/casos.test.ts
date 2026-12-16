@@ -13533,6 +13533,18 @@ caso('701.14', 'lutar em pares (pares: "each of those tokens fights a different 
   igual([objN(e, 1, 'Hill Giant').dano, objN(e, 1, 'Colossal Dreadmaw').dano], [4, 4], 'cada criatura lutou uma vez');
   igual(fs.map((o: Obj) => o.dano).sort(), [0, 3, 6], 'uma ficha levou 3, outra 6, a terceira não lutou');
 });
+caso('611.2c', 'família "esse jogador preso no efeito": The Black Gate — só quem tem mais vida (ou empatado) é escolhido; o "não pode ser bloqueada por criaturas daquele jogador" fica preso nele até o fim do turno', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Black Gate'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [2, 'Hill Giant']] });
+  e.jogs[0].vida = 20; e.jogs[1].vida = 40; e.jogs[2].vida = 40; const u = objN(e, 0, 'Grizzly Bears');
+  M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'The Black Gate' && e.objs[o.id].ctrl === 0);
+  let vistos: number[] = [];
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o === u.id) : p.tipo === 'jogador' ? (vistos = p.ops.map(o => o.jog), p.ops.findIndex(o => o.jog === 2)) : -1);
+  igual(vistos.sort(), [1, 2], 'empatados com 40: os dois; eu (20) não');
+  const t = (e.efTemp || []).find(x => x.ids && x.ids.some((r: Ref) => r.id === u.id)); ok(t, 'efeito no Urso');
+  igual(t!.est[0].por.ctrl, 'jog2', 'preso no jogador escolhido');
+  ok(M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 2, 'Hill Giant')), 'o Gigante do escolhido não bloqueia');
+  ok(!M.tempNoObj(e, u, 'naoPodeSerBloqueada', objN(e, 1, 'Hill Giant')), 'o do outro empatado bloqueia');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
