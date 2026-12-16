@@ -39,9 +39,7 @@ function protegeDe(e: Estado, alvo: Obj, fonteDado: Dado) {
   return false;
 }
 M.protegeDe = protegeDe;
-// "de" de uma proteção bate com a fonte? cor (W/U/B/R/G), tipo de carta (Serra's Emissary) ou subtipo (Dog, Rat)
-M.protKwBate = (de: string, fd: Dado) => /^[WUBRG]+$/.test(de) ? [...de].some(c => (fd.cores || '').includes(c)) :
-   (fd.tipos || []).includes(de) || (fd.sub || []).includes(de);   // uma cor ou várias ("each of that creature's colors")
+// M.protKwBate (o "de" bate com a fonte?) fica em estado/leituras.ts
 
 // ---------- atacantes (CR 508.1) ----------
 // "[criaturas que batem] não podem atacar", de outra permanente (est naoPodeAtacar com afeta filtro; seJog: o controlador

@@ -92,3 +92,10 @@ M.lendaSemBase = (e: Estado, j: number, o?: Obj) => !!o && ehLenda(e, o)
   && (M.temTipo(e, o, 'Sorcery') || M.temTipo(e, o, 'Instant'))
   && !e.campo.some(id => { const F = e.objs[id];
     return F.ctrl === j && ehLenda(e, F) && (M.temTipo(e, F, 'Creature') || M.temTipo(e, F, 'Planeswalker')); });
+/** proteção (702.16a): o "de" bate com a fonte? cor (W/U/B/R/G; várias = "each of that creature's colors"), 'C' = incolor
+ *  (105.2c: fonte sem cor; Giver of Runes), tipo de carta (Serra's Emissary) ou subtipo (Dog, Rat) */
+M.protKwBate = (de: string, fd: Dado) => {
+  if (de === 'C') return !(fd.cores || '').replace(/[^WUBRG]/g, '');
+  if (/^[WUBRG]+$/.test(de)) return [...de].some(c => (fd.cores || '').includes(c));
+  return (fd.tipos || []).includes(de) || (fd.sub || []).includes(de);
+};

@@ -1,6 +1,6 @@
 // src/motor/pilha/escolher.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
-import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes';
+import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes'; import { totalDividir, dividir } from './dividir';
 
 // ---------- conjurar (CR 601.2) ----------
 // Ordem da CR: anunciar, modos, X, alvos, custos. Aqui as escolhas vêm antes e a carta só vai à pilha quando tudo fecha.
@@ -65,23 +65,6 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
   return esc;
 }
 M.escolherAlvos = escolherAlvos;
-// CR 601.2d: "distribua N entre…": quem conjura/põe na pilha divide agora, ao menos 1 para cada alvo; a parte fica
-// no alvo escolhido (esc.n). Alvo que ficar ilegal perde a parte (608.2b). N = o qtd do efeito que usa o alvo.
-const totalDividir = (e: Estado, fx: Efeito[], i: number, ctx: Ctx) => { const f = (fx || []).find((x: Efeito) => x.em && x.em.alvo === i), q = f && f.qtd;
-  return typeof q === 'number' ? q : q === 'X' ? ctx.x || 0 : q ? Math.max(0, M.qtdDe(e, q, ctx)) : 0; };   // {conta:{de:'X'}}: o X já anunciado (601.2b)
-export function dividir(e: Estado, j: number, fx: Efeito[], i: number, lista: AlvoEscolhido[], ctx: Ctx, ask: Responder) {
-  for (let k = 0, resto = totalDividir(e, fx, i, ctx); k < lista.length; k++) {
-    const faltam = lista.length - k - 1, mx = resto - faltam;
-    const n = k === lista.length - 1 ? resto : ask(j, 'dividir', Array.from({ length: Math.max(1, mx) }, (_, v) => ({ a: 'dividir', v: Math.max(1, mx) - v })), { i, k }).v;
-    lista[k].n = n; resto -= n;
-  }
-}
-M.parteDividida = (ctx: Ctx, f: Efeito, alvoObj: Obj, jog?: number) => {
-  const ia = f.em && typeof f.em.alvo === 'number' ? f.em.alvo : -1, def = ia >= 0 && (ctx.defAlvos || [])[ia];
-  if (!def || def.dividir !== true) return null;
-  const x = (ctx.alvos[ia] || []).find((a: AlvoEscolhido) => jog !== undefined ? a.jog === jog : a.o === alvoObj.id);
-  return x ? x.n || 0 : 0;
-};
 // "torna-se alvo" (CR 115.1, 603.2): um evento por objeto escolhido, quando a mágica/habilidade fica na pilha
 M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number, crime = false) => {   // crime: só ao conjurar/ativar/pôr gatilho (700.13)
   const vistos = new Set<any>();

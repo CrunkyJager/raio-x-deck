@@ -2221,6 +2221,10 @@
      },
      "description": "animar: supertipos a mais (\"becomes a legendary 6/6…\", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados (\"it's legendary in addition to its other types\": Sarkhan)"
     },
+    "incolor": {
+     "const": true,
+     "description": "escolher o 'cor': 'C' (incolor) também é opção (\"protection from colorless or from the color of your choice\": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor"
+    },
     "xAte": {
      "$ref": "#/$defs/qtd",
      "description": "com pagando {mana:{x:1}}: \"you may pay {X}, where X is less than or equal to N\" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N (\"pay any amount of {E}\": Galvanic Discharge; lido em {conta:{de:'escolhido'}})"
@@ -2971,6 +2975,7 @@
     "fx"
    ],
    "additionalProperties": false,
+   "not": { "required": ["deMana", "lealdade"], "description": "605.1a: habilidade de lealdade nunca é de mana (usa a pilha e paga a lealdade ao ativar): \"+1: Add {R}{R}\" vai sem deMana (Chandra, Torch of Defiance)" },
    "properties": {
     "custo": {
      "$ref": "#/$defs/custoAtv"

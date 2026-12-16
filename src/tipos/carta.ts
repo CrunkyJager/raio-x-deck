@@ -771,6 +771,13 @@ export interface RxCustoAtv {
     umOuMais?: boolean;
   };
   /**
+   * "Remove three counters from among other artifacts, creatures, and planeswalkers you control" (Tekuthal): qtd marcadores de qualquer tipo, somados entre as suas permanentes que batem em f; quem ativa escolhe um a um (pilha/tirar-marcadores.ts)
+   */
+  tirarMarcadores?: {
+    f?: RxFiltro;
+    qtd: number;
+  };
+  /**
    * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus)
    */
   energia?: number;
@@ -902,6 +909,7 @@ export interface RxFx {
     | 'amassar'
     | 'popular'
     | 'incitar'
+    | 'prevenirDeFonte'
     | 'suspeitar'
     | 'escolherObjeto'
     | 'fundir'
@@ -1347,6 +1355,10 @@ export interface RxFx {
    */
   super?: string[];
   /**
+   * escolher o 'cor': 'C' (incolor) também é opção ("protection from colorless or from the color of your choice": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor
+   */
+  incolor?: true;
+  /**
    * com pagando {mana:{x:1}}: "you may pay {X}, where X is less than or equal to N" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N ("pay any amount of {E}": Galvanic Discharge; lido em {conta:{de:'escolhido'}})
    */
   xAte?: RxQtd;
@@ -1486,6 +1498,10 @@ export interface RxFx {
    * cavar: se não pegou nenhuma, põe uma das vistas na mão ("If you don't, put a card from among them into your hand": Planar Genesis)
    */
   senao?: 'mao';
+  /**
+   * prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)
+   */
+  devolve?: true;
   /**
    * dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)
    */

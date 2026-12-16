@@ -13065,7 +13065,7 @@ caso('701.20', 'lote 106: Dihada −3 — a lenda vai para a mão, o resto ao ce
   for (const n of ['Forest', 'Arwen, Weaver of Hope', 'Forest', 'Forest']) { const o = e.por(0, n, { zona: 'mao' }); J.zonas.mao.splice(J.zonas.mao.indexOf(o.id), 1); J.zonas.grimorio.push(o.id); o.zona = 'grimorio'; }
   const dh = objN(e, 0, 'Dihada, Binder of Wills'), m0 = J.zonas.mao.length;
   const cx: any = { voce: 0, este: dh.id, alvos: [], ilegal: {}, lki: { alvos: [] } };
-  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  for (const f of M.dadoDe(e, dh).atv[1].fx) M.executar(e, f, cx, (_j: number, _t: string, ops: any[]) => ops.find(o => o.a !== 'nenhum') || ops[0]);   // "any number": pega a lenda
   igual([J.zonas.mao.length - m0, naZona(e, 0, 'cemiterio').length, e.campo.filter(id => e.objs[id].n === 'Treasure').length], [1, 3, 3]);
 });
 caso('509.1b', "lote 107: Skrelv — a criatura alvo não pode ser bloqueada por criaturas da cor escolhida neste turno (as outras bloqueiam)", () => {
@@ -13556,6 +13556,61 @@ caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt co
   igual([e.jogs[1].zonas.cemiterio.length, e.jogs[2].zonas.cemiterio.length, e.jogs[0].zonas.cemiterio.length], [2, 0, 0], 'só as do jogador 1 (combate); o 2 levou dano fora de combate; as minhas ficam');
   M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
   const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
+});
+caso('715.4', 'terreno com aventura (Jidoor, Zanarkand, Lindblum, Ishgard, Midgar): depois da aventura joga-se o terreno do exílio, só com jogada de terreno sobrando', () => {
+  const e = cena({ campo: [...Array(6)].map(() => [0, 'Island']), mao: [[0, 'Jidoor, Aristocratic Capital'], [0, 'Ornithopter']] });
+  e.turno.feito = false; M.avancar(e); respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === 'Jidoor, Aristocratic Capital' && o.face === 0);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 1) : -1);
+  const jd = e.jogs[0].zonas.exilio.map(id => e.objs[id]).find(o => o.n === 'Jidoor, Aristocratic Capital')!; ok(jd, 'a carta da aventura vai ao exílio');
+  const terrenoDoExilio = () => { e.perg = null!; M.avancar(e); return e.perg.ops.some(o => o.a === 'terreno' && o.id === jd.id); };
+  e.jogs[0].terrenos = 1; ok(!terrenoDoExilio(), 'já jogou terreno no turno: não');
+  e.jogs[0].terrenos = 0; ok(terrenoDoExilio(), 'com a jogada sobrando: o terreno vem do exílio');
+  respE(e, o => o.a === 'terreno' && o.id === jd.id); resolveCom(e);
+  ok(e.campo.includes(jd.id), 'no campo'); ok(jd.virada, 'a substituição de entrar virado vale'); igual(e.jogs[0].terrenos, 1, 'conta como a jogada do turno');
+  const z = cena({ mao: [[0, 'Ornithopter']] }); const ex = z.por(0, 'Jidoor, Aristocratic Capital', { zona: 'exilio' }); z.turno.feito = false; z.perg = null!; M.avancar(z);
+  ok(!z.perg.ops.some(o => o.a === 'terreno' && o.id === ex.id), 'exilada sem ter ido em aventura: não se joga');
+});
+caso('702.16a', 'proteção contra incolor (105.2c): escolher cor com incolor oferece C; a proteção de C barra fonte sem cor e não a colorida (Giver of Runes)', () => {
+  const e = cena({ campo: [[0, 'Giver of Runes'], [0, 'Grizzly Bears'], [1, 'Ornithopter'], [1, 'Goblin Guide']] });
+  M.avancar(e); ativa(e, 'Giver of Runes'); let cores: string[] = [];
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : p.tipo === 'escolha' ? (cores = p.ops.map(o => o.v), p.ops.findIndex(o => o.v === 'C')) : -1);
+  igual(cores, ['C', 'W', 'U', 'B', 'R', 'G'], 'incolor e as cinco cores');
+  const b = objN(e, 0, 'Grizzly Bears'), orn = objN(e, 1, 'Ornithopter'), gob = objN(e, 1, 'Goblin Guide');
+  ok(M.protegeDe(e, b, M.dadoDe(e, orn)), 'contra o Ornithopter (incolor)'); ok(!M.protegeDe(e, b, M.dadoDe(e, gob)), 'o Goblin (vermelho) não');
+  ok(!M.protKwBate('C', { cores: 'R' } as any) && M.protKwBate('C', { cores: '' } as any), 'C só bate em sem cor');
+});
+caso('608.2d', '"put any number of … from among them" (cavar pega {ate:qualquer}): escolho uma a uma, posso recusar as que batem (Ajani, Outland Chaperone −8)', () => {
+  const e = cena({ campo: [[0, 'Ajani, Outland Chaperone', { obj: { marc: { loyalty: 8 } } }]] });
+  for (const n of ['Forest', 'Hill Giant', 'Grizzly Bears', 'Sol Ring']) e.por(0, n, { zona: 'grimorio' });   // o último fica no topo
+  const g0 = e.jogs[0].zonas.grimorio.length, vistas: string[][] = [];
+  M.avancar(e); respE(e, o => o.a === 'ativar' && e.objs[o.id].n === 'Ajani, Outland Chaperone' && o.k === 2);
+  resolveCom(e, p => { if (p.tipo !== 'cavar') return -1; vistas.push(p.ops.map(o => o.a === 'nenhum' ? '-' : e.objs[o.id!].n));
+    const k = p.ops.findIndex(o => o.id !== undefined && e.objs[o.id].n === 'Grizzly Bears'); return k >= 0 ? k : p.ops.findIndex(o => o.a === 'nenhum'); });
+  igual(vistas[0], ['-', 'Sol Ring', 'Grizzly Bears'], 'só permanente não terreno de VM ≤ 3, com a opção de parar');
+  igual(vistas.length, 2, 'pergunta de novo depois de cada uma');
+  const campo = e.campo.map(id => e.objs[id].n); ok(campo.includes('Grizzly Bears'), 'a escolhida entra'); ok(!campo.includes('Sol Ring'), 'a recusada não');
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto volta ao grimório (e embaralha)');
+});
+caso('601.2d', 'dividir: o total é o do efeito cuja condição vale com o X anunciado ("if X is 6 or more, twice X instead": Shatterskull Smashing)', () => {
+  for (const [x, total] of [[5, 5], [6, 12]]) {
+    const e = cena({ campo: [...Array(x + 2)].map(() => [0, 'Mountain']), mao: [[0, 'Shatterskull Smashing']] }); e.por(1, 'Hill Giant'); e.por(1, 'Grizzly Bears');
+    M.avancar(e); respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === 'Shatterskull Smashing' && o.face === undefined); let maior = 0;
+    resolveCom(e, p => p.tipo === 'x' ? p.ops.findIndex(o => o.v === x) : p.tipo === 'alvo' ? Math.max(p.ops.findIndex(o => o.o !== undefined && e.objs[o.o].n === 'Hill Giant'), p.ops.findIndex(o => o.o !== undefined)) : p.tipo === 'dividir' ? (maior = Math.max(...p.ops.map(o => o.v)), 1) : -1);   // 1 = a segunda maior: o Urso leva 2
+    igual(maior + 1, total, `X=${x}: a primeira parte vai até ${total - 1} (o outro alvo leva ao menos 1)`);
+    igual(e.jogs[1].zonas.cemiterio.length, 2, `X=${x}: ${total - 2} + 2 matam os dois`);
+  }
+});
+caso('605.1a', 'habilidade de lealdade que adiciona mana NÃO é de mana: paga a lealdade ao ativar, usa a pilha e não é fonte para pagar custo (Chandra, Novice Pyromancer −1)', () => {
+  const e = cena({ campo: [[0, 'Chandra, Novice Pyromancer', { obj: { marc: { loyalty: 3 } } }]], mao: [[0, 'Goblin Guide']] });
+  const ch = objN(e, 0, 'Chandra, Novice Pyromancer'); M.avancar(e);
+  ok(!M.fontesDeMana(e, 0).some((f: any) => f.id === ch.id), 'fora das fontes de mana'); ok(!opsDe(e, 'mana').some(o => o.id === ch.id), 'não é opção de mana');
+  ok(!opsDe(e, 'conjurar').some(o => e.objs[o.id].n === 'Goblin Guide'), 'o Goblin Guide ({R}) não se paga com ela');
+  const { passo, n } = e.turno; let viuNaPilha = false;
+  M.responder(e, e.perg.ops.findIndex(o => o.a === 'ativar' && o.id === ch.id && o.k === 1), (x: Estado) => {
+    if (x.pilha.length === 1 && x.jogs[0].reserva.R === 0) viuNaPilha = true; return x.turno.passo !== passo || x.turno.n !== n; });
+  igual(ch.marc.loyalty, 2, '−1 pago ao ativar'); ok(viuNaPilha, 'foi à pilha antes de a mana vir');
+  resolveCom(e); igual(e.jogs[0].reserva.R, 2, 'RR ao resolver'); ok(!opsDe(e, 'ativar').some(o => o.id === ch.id), 'uma de lealdade por turno');
+  conj(e, 'Goblin Guide'); resolveCom(e); ok(e.campo.some(id => e.objs[id].n === 'Goblin Guide'), 'a reserva paga o Goblin Guide depois');
 });
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
