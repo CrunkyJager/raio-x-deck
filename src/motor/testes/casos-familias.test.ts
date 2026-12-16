@@ -1,7 +1,7 @@
 // src/motor/testes/casos-familias.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (16/12): cada peça
 // nova do motor com uma carta de exemplo que não é a reprovada (a reprovada tem o caso dela na prova do lote).
 import { test, expect } from 'vitest';
-import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo } from './prova/ajuda';
+import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN } from './prova/ajuda';
 
 const meuProximo = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
 const ofertas = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
@@ -96,3 +96,17 @@ test('608.2d — número em segredo (Wheel of Misfortune, 3 jogadores): 0, 5 e 5
   expect(e.jogs.map((J: any) => J.vida)).toEqual([40, 35, 35]);
   expect(e.jogs.map((J: any) => J.zonas.mao.length)).toEqual([1, 7, 7]);   // eu (o menor) guardo o Ornithopter
 });
+
+// 502.3: "doesn't untap during its controller's untap step" vale de qualquer fonte no campo, pela mesma leitura de afeta das
+// camadas: 'equipada' (Aura: Dance of the Dead) e filtro (Intruder Alarm do OPONENTE trava a minha criatura); o resto desvira
+test('502.3 — naoDesvira com afeta equipada e filtro: a criatura encantada e as criaturas sob o Alarme do outro não desviram', () => {
+  const e = cena({ campo: [[0, 'Dance of the Dead'], [0, 'Grizzly Bears', { virada: true }], [0, 'Hill Giant', { virada: true }], [0, 'Forest', { virada: true }]] });
+  const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, 0, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant'), f = objN(e, 0, 'Forest');
+  D.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  M.desvirarPermanentes(e, 0);
+  expect([u.virada, h.virada, f.virada]).toEqual([true, false, false]);   // só a encantada segue virada
+  const g = cena({ campo: [[1, 'Intruder Alarm'], [0, 'Hill Giant', { virada: true }], [0, 'Forest', { virada: true }]] });
+  M.desvirarPermanentes(g, 0);
+  expect([objN(g, 0, 'Hill Giant').virada, objN(g, 0, 'Forest').virada]).toEqual([true, false]);   // o Alarme é dele e trava a minha
+});
+

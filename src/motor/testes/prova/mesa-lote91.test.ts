@@ -774,11 +774,11 @@ const alarme = (extra: any[] = [], mao: any[] = [A]) => cena({ campo: [[0, IAL],
 prova('Intruder Alarm', '{2}{U} encantamento: custo e cor', () => {
   ok(podeConjurar(cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, IAL], A] }), IAL), 'três com azul'); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, IAL], A] }), IAL), 'sem azul não'); ok(!podeConjurar(cena({ campo: terr(2, IS), mao: [[0, IAL], A] }), IAL), 'dois não');
 });
-reprovada('Intruder Alarm', 'criaturas não desviram no desvirar do controlador: minha criatura virada segue virada no meu próximo turno; sem o Alarme desvira', 'a estática naoDesvira só vale para "este" (desvirar.ts: afeta === \'este\'): com o filtro "toda criatura" a Intruder Alarm não impede nada e a criatura desvira no passo de desvirar', () => {
+prova('Intruder Alarm', 'criaturas não desviram no desvirar do controlador: minha criatura virada segue virada no meu próximo turno; sem o Alarme desvira', () => {
   const e = cena({ campo: [...terr(3, IS), [0, GB, { virada: true }]], mao: [[0, IAL], A] }); joga(e, IAL); proxTurnoMeu(e); ok(objN(e, 0, GB).virada, 'segue virada');
   const f = cena({ campo: [[0, GB, { virada: true }]], mao: [A] }); proxTurnoMeu(f); ok(!objN(f, 0, GB).virada, 'controle: sem o Alarme desvira');
 });
-reprovada('Intruder Alarm', 'vale para as criaturas do oponente também: a criatura dele virada segue virada no desvirar dele', 'mesma causa: a estática naoDesvira com filtro de criaturas é ignorada e a criatura do oponente desvira normalmente no turno dele', () => {
+prova('Intruder Alarm', 'vale para as criaturas do oponente também: a criatura dele virada segue virada no desvirar dele', () => {
   const e = alarme([[1, GB, { virada: true }]]); andaAte(e, 'manutencao'); ok(e.turno.ativo === 1); ok(objN(e, 1, GB).virada, 'a do oponente segue virada no turno dele');
 });
 prova('Intruder Alarm', 'terrenos e artefatos desviram normalmente no meu desvirar (o Alarme só fala de criaturas)', () => {
