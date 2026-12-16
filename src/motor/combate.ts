@@ -71,7 +71,7 @@ function alvosAtaque(e: Estado, a: number) {
     if (!semAtaque.has(j)) r.push({ jog: j });
     for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && M.temTipo(e, o, 'Planeswalker')) r.push({ o: id }); }
   }
-  return r.concat(M.batalhasAtacaveis(e, a).map((id: number) => ({ o: id })));   // batalhas (310.5, cerco.ts)
+  return (M.soVizinho(e, a, r) as any[]).concat(M.batalhasAtacaveis(e, a).map((id: number) => ({ o: id })));   // batalhas (310.5, cerco.ts); Pramikon
 }
 // voto (Promise of Loyalty): de quem esta não pode atacar enquanto tiver o marcador
 const votoDe = (o: Obj) => o && o.voto && (o.marc[o.voto.marc] || 0) > 0 ? o.voto.js : [];

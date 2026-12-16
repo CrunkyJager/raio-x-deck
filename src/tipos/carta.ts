@@ -1004,7 +1004,7 @@ export interface RxFx {
   /**
    * escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']
    */
-  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome';
+  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome' | 'direcao';
   escolhe?: {
     min?: number;
     max?: number;
@@ -2184,6 +2184,7 @@ export interface RxEst {
     | 'lealdadeDuas'
     | 'ativaComoPressa'
     | 'revelaTopo'
+    | 'direcaoAtaque'
     | 'naoDesvira'
     | 'pularCompra'
     | 'soComoFeitico'
