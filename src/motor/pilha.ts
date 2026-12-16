@@ -210,7 +210,7 @@ const PROC = {
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM);
     if (ninja) (h.pil as any).ninja = ninja;
-    if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
+    if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }

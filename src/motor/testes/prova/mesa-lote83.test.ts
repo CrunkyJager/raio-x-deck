@@ -236,7 +236,7 @@ prova(ST, 'ciclar {X}{1}{U}: descarto, compro um e pago X + {1}{U}', () => {
   const e = cena({ campo: [[0, IS], ...terr(3, W)], mao: [[0, ST], A] }); const m = mao(e); const g = grim(e); ciclarX(e, ST, 2); ok(cemit(e).includes(ST)); igual(mao(e), m, 'saiu uma, comprei uma'); igual(grim(e), g - 1); igual(virados(e, IS) + virados(e, W), 4, 'paguei X=2 + {1}{U}');
   const l: number[] = []; const f = cena({ campo: [[0, IS], ...terr(6, W)], mao: [[0, ST], A] }); ciclarX(f, ST, 5, (p: any) => { if (p.tipo === 'x') l.push(...p.ops.map((o: any) => o.v)); return -1; }); ok(l.includes(5) && l.includes(0) && !l.includes(6), 'X de 0 a 5: ' + l);
 });
-reprovada(ST, 'ciclar: crio Tubarão X/X voador azul (X da ciclagem)', 'nenhum Tubarão fica no campo depois de ciclar com X=2 (o X pago não chega ao gatilho de ciclar: a ficha X/X sai 0/0 ou nem é criada)', () => {
+prova('Shark Typhoon', 'ciclar: crio Tubarão X/X voador azul (X da ciclagem)', () => {
   const e = cena({ campo: [[0, IS], ...terr(3, W)], mao: [[0, ST], A] }); ciclarX(e, ST, 2); const s = tubarao(e); igual(s.length, 1); igual(pt(e, s[0]), [2, 2]); ok(kw(e, s[0], 'voar')); igual(M.dadoDe(e, s[0]).cores, 'U');
 });
 prova(ST, 'ciclar precisa de {1}{U}; sem azul não', () => {
