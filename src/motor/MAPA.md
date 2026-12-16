@@ -59,11 +59,10 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
-| `pilha/alvos-x.ts` | alvo cujo filtro depende do {X} ainda não anunciado: há alvo para algum X pagável (`M.temAlvosComX`) | 601.2b–c, 602.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |
 | `pilha/blitz.ts` | blitz: da carta (kw) ou dado por permanente (est `darBlitz`, Henzie: {1} a menos por vez que o comandante foi conjurado do comando); ímpeto, compra ao morrer, sacrifício na etapa final | 702.152 |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
-| `pilha/xAlvo.ts` | X anunciado ao ativar com alvo que depende dele ("with mana value X"): −X, {X} e "Pay X {E}" só oferecem X com alvo legal | 602.2b |
+| `pilha/xAlvo.ts` | X anunciado ao ativar com alvo que depende dele ("with mana value X"): −X, {X} e "Pay X {E}" só oferecem X com alvo legal; a viabilidade usa o 1º X viável (`M.listarXAlvo`) | 602.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
 | `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |
 | `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |
