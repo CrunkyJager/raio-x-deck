@@ -204,7 +204,7 @@ prova(PF, 'sacrificando duas criaturas: o original + 2 cópias = compro 3 e perc
 prova(PF, 'sacrificando uma criatura: compro 2 e perco 2', () => {
   const e = cena({ campo: [...terr(2, SW), [0, GB]], mao: [[0, PF], A] }); const m = mao(e), v = vida(e, 0); joga(e, PF, ou(xis(1), escolhe(e, GB))); ok(cemit(e).includes(GB)); igual(mao(e), m - 1 + 2); igual(vida(e, 0), v - 2);
 });
-reprovada(PF, 'sem criatura nenhuma ainda conjuro (o sacrifício é opcional: "você pode")', 'sem criaturas a Plumb não aparece para conjurar (o sacrifício adicional "you may" é tratado como obrigatório)', () => {
+prova('Plumb the Forbidden', 'sem criatura nenhuma ainda conjuro (o sacrifício é opcional: "você pode")', () => {
   const e = cena({ campo: terr(2, SW), mao: [[0, PF], A] }); ok(podeConjurar(e, PF), 'sem criaturas ainda é conjurável'); const m = mao(e), v = vida(e, 0); joga(e, PF); igual(mao(e), m - 1 + 1); igual(vida(e, 0), v - 1);
 });
 prova(PF, 'três criaturas sacrificadas: original + 3 cópias = compro 4 e perco 4', () => {

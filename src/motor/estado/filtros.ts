@@ -156,6 +156,7 @@ M.objetosQue = (e, f, ctx) => {
 
 // há pelo menos n objetos no campo que batem? (para no n-ésimo: campo com mil fichas não custa mil)
 M.temPeloMenos = (e: Estado, f: Filtro, ctx: Ctx, n: number) => {
+  if (n <= 0) return true;   // "pelo menos 0" sempre (Plumb the Forbidden sem criaturas: sacrificar X com X = 0)
   let c = 0;
   for (const id of e.campo) if (M.bate(e, e.objs[id], f, ctx) && ++c >= n) return true;
   return false;
