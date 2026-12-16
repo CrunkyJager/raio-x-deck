@@ -281,7 +281,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;
   const custo0 = M.descontoAura(e, j, o, d, M.custoComImposto(e, o, custoBase(e, j, o, opts)));   // Strong Back
-  const cs = alts ? [...new Set(alts.map((a: Custo) => a.mana ? M.somaCusto(custo0, a.mana) : custo0))] : [custo0];   // "ou pague {1}": a mana entra no total
+  const cs: Custo[] = M.custosConj(e, j, d, custo0, alts);   // "ou pague {1}" e o custo dos modos mínimos (Spree: pilha/modos.ts)
   return cs.some(c0 => opcoesConj(e, j, d, opts.gratis || opts.loucura || opts.milagre ? undefined : o).some(opc => opcOk(e, j, d, usados, c0, opc, o)));
 }
 // a combinação de opções fecha? alvos ativos com escolha legal (CR 601.2c) e custo pagável

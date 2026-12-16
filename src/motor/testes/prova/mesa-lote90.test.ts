@@ -111,7 +111,7 @@ prova("Smuggler's Surprise", 'Spree: cada modo soma o seu custo — +{1} (prote�
   igual(oferta(3), [0, 2], 'com 3: moer {2} e proteção {1}'); igual(oferta(5), [0, 2], 'com 5 ainda não paga {G}+{4}{G}'); igual(oferta(6), [0, 1, 2], 'com 6: os três modos aparecem');
   igual(oferta(9, 0, 1), [2], 'moer + pôr criaturas ({G}+{2}+{4}{G} = 8) deixa 1: a proteção cabe'); igual(oferta(8, 0, 1), [], 'com 8 depois de moer e pôr criaturas não sobra nada');
 });
-reprovada("Smuggler's Surprise", 'Spree exige escolher ao menos um modo: com um terreno só ({G}) não deveria conjurar', 'conjura por {G} com zero modos e resolve sem efeito', () => {
+prova("Smuggler's Surprise", 'Spree exige escolher ao menos um modo: com um terreno só ({G}) não deveria conjurar', () => {
   ok(!podeConjurar(cena({ campo: terr(1, FO), mao: [[0, SS], A] }), SS), 'um terreno: sem modo pago não conjura');
 });
 prova("Smuggler's Surprise", 'modo 1: moer 4 e pegar até duas cartas de criatura e/ou terreno do que foi moído; o resto fica no cemitério', () => {

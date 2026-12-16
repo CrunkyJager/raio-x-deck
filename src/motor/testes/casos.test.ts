@@ -2112,6 +2112,12 @@ caso('701.26b', 'gatilhos novos: desvirar (Key to the City paga {2} e compra), j
   M.avancar(p); resolveCom(p);
   igual(naZona(p, 0, 'mao'), ['Voidwing Hybrid'], 'proliferou (mesmo sem escolher nada): volta à mão');
 });
+caso('601.2f', 'Spree/Tiered (custo por modo): só conjura se o custo do mínimo de modos couber; sem modo pago, não conjura (Requisition Raid, Smuggler\'s Surprise, Restoration Magic)', () => {
+  const pode = (n: number, c: string, carta: string) => { const e = cena({ campo: terras(n, c), mao: [[0, carta], [0, 'Ornithopter']] }); return M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao[0]]); };
+  igual([pode(1, 'Plains', 'Requisition Raid'), pode(1, 'Forest', "Smuggler's Surprise")], [false, false], 'só o custo base: nenhum modo cabe');
+  igual([pode(2, 'Plains', 'Requisition Raid'), pode(2, 'Forest', "Smuggler's Surprise")], [true, true], '+{1}: um modo cabe');
+  igual(pode(2, 'Plains', 'Restoration Magic'), true, 'Tiered com modo de custo {0}: o custo base basta');
+});
 caso('700.2', 'modal sem repetir no turno (Monument to Endurance): cada descarte oferece só os modos ainda não escolhidos; no turno seguinte volta tudo', () => {
   const e = cena({ campo: [[0, 'Monument to Endurance']] });
   const mon = e.campo[0], d = M.carta('Monument to Endurance').gat[0], dg = { alvos: [], fx: d.fx };

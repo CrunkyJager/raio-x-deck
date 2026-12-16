@@ -1,0 +1,75 @@
+// src/motor/pilha/modos.ts — mágica/habilidade modal (CR 700.2, 601.2b): que modos dá para escolher, o custo deles (Spree,
+// Tiered, Escalate) e a escolha. Saiu de pilha/escolher.ts em 16/12/2026 (WRAITHSEER nuvem: teto de tamanho).
+import { M, type Ctx, type Custo, type Dado, type Efeito, type Estado, type Responder } from '../nucleo';
+import { alvosUsados } from './alvos'; import { chuteDe } from './opcoes'; import { minAlvo } from './escolher';
+// modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
+function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[], cx?: Ctx) {   // cx: ctx do gatilho (Grenzo)
+  if (!M.fxSuportado(fx, { topo: false })) return false;
+  // 601.2b-c: modos antes do X; o alvo vale se algum X serve (Kozilek's Command)
+  const cxa = { ...(cx || {}), voce: j, ...(d.custo && d.custo.x ? { x: 1e6 } : {}) };
+  const temAlvo = (a: any) => a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, cxa, a.min ?? 1));
+  return alvosUsados(fx).every(i => temAlvo((d.alvos || [])[i]));
+}
+M.modosViaveis = (e: Estado, j: number, d: Dado) => d.fx[0].modos.filter((m: Efeito[]) => modoViavel(e, j, d, m)).length;
+// custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
+// primeiro (Escalate, 702.120a)
+export const custoModos = (f: Efeito, modos: number[]) => {
+  const es = (f && f.escolhe) || {}; let c: any = {};
+  if (es.custoModos) for (const m of modos) c = M.somaCusto(c, es.custoModos[m] || {});
+  if (es.escalar && modos.length > 1) c = M.somaCusto(c, es.escalar, modos.length - 1);
+  return c;
+};
+M.custoModos = custoModos;
+// 601.2b/601.2f: mágica modal com custo por modo (Spree, Tiered, Escalate) só é conjurável se o MÍNIMO de modos viáveis
+// couber no custo: cs (custos da mágica) × as combinações de min modos viáveis, cada uma com o custo somado dos modos
+const combinar = (xs: number[], k: number): number[][] => k <= 0 ? [[]] : xs.flatMap((x, i) => combinar(xs.slice(i + 1), k - 1).map(r => [x, ...r]));
+M.custosConj = (e: Estado, j: number, d: Dado, custo0: Custo, alts: Custo[] | null): Custo[] => {
+  const cs = alts ? [...new Set(alts.map((a: Custo) => a.mana ? M.somaCusto(custo0, a.mana) : custo0))] : [custo0];   // "ou pague {1}": a mana entra no total
+  const f = d.fx && d.fx.length === 1 && d.fx[0].op === 'modal' ? d.fx[0] : null, es = (f && f.escolhe) || {};
+  if (!f || !(es.custoModos || es.escalar) || es.pontos) return cs;
+  const vi = f.modos.map((_: Efeito[], k: number) => k).filter((k: number) => modoViavel(e, j, d, f.modos[k]));
+  const ks = combinar(vi, Math.min(es.min ?? 1, vi.length));
+  return cs.flatMap(c => ks.map(k => M.somaCusto(c, custoModos(f, k))));
+};
+// escolheu menos modos que o mínimo (nenhum coube): a mágica não pode ser conjurada (601.2b; o conjurar desiste)
+M.modosCurtos = (d: Dado, modos: number[] | null) => !!modos && modos.length < Math.min((d.fx[0].escolhe || {}).min ?? 1, d.fx[0].modos.length);
+// cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
+export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cabe?: (c: any) => boolean, cx?: Ctx) {
+  const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
+  let max = es.maxComChute ?? es.max ?? 1;   // maxComChute: escolher além de max obriga o chute (Inscription of Abundance)
+  if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
+  const modos: any[] = [];
+  // "escolha um que não foi escolhido neste turno" (Monument to Endurance): memória por objeto (id+ts, 400.7) e turno
+  const F = es.naoRepeteNoTurno && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
+  const MT = chave ? (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} })) : null;
+  const jaUsados = MT ? MT.usados[chave as string] || [] : [];
+  if (es.pontos) {                                                  // CR 700.2h: "choose up to N {P} worth of modes" (Season of the Burrow): cada
+    const P = es.pontos, rep = new Set(es.repete || []);            // modo custa P[m] patinhas; repete: os modos que podem vir mais de uma vez (700.2d).
+    let resto = es.maxPontos ?? 0;                                  // Modo com alvo que repete é escrito de novo, com alvo próprio (cada vez mira o seu)
+    for (;;) {
+      const ops: any[] = [];
+      if (modos.length >= (es.min ?? 1) && (!es.exatoPontos || resto === 0)) ops.push({ a: 'pronto' });   // exatoPontos: "total exactly 4" (Pick Your Poison)
+      for (let m = 0; m < n; m++)
+        if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m], cx)) ops.push({ a: 'modo', m });
+      if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
+      const r = ask(j, 'modo', ops, { de, modos: f.modos, pontos: P, resto });
+      if (r.a === 'pronto') break;
+      modos.push(r.m); resto -= P[r.m] ?? 1;
+    }
+    return modos.sort((a, b) => a - b);                             // na ordem impressa (700.2: repetido fica junto)
+  }
+  while (modos.length < Math.min(max, n)) {
+    const ops: any[] = [];
+    if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
+    const temCusto = !!(es.custoModos || es.escalar || es.maxComChute), ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
+    const cabeCom = (m: number) => !temCusto || !cabe || cabe(M.somaCusto(custoModos(f, [...modos, m]), ch(modos.length + 1)));
+    for (let m = 0; m < n; m++)   // CR 700.2d
+      if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m], cx) && cabeCom(m)) ops.push({ a: 'modo', m });
+    if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
+    const r = ask(j, 'modo', ops, { de, modos: f.modos }); if (r.a === 'pronto') break;
+    modos.push(r.m);
+  }
+  if (MT) MT.usados[chave as string] = jaUsados.concat(modos);
+  return modos.sort((a, b) => a - b);
+}
+M.escolherModos = (e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cx?: Ctx) => escolherModos(e, j, d, f, ask, de, undefined, cx);
