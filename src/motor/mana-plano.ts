@@ -72,12 +72,12 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
     const o = e.objs[id];
     if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
-      if (!a.deMana || !custoFiltro(a.custo) || (temSo(a) && a.custo.mana) || !M.atvSeOk(e, a, o)) return;   // restrita só com vida entra
+      if (!a.deMana || !custoFiltro(a.custo) || !M.atvSeOk(e, a, o)) return;   // restrita (Castle Garenbrig): o pacotesDe só a dá quando o 'para' bate no so
       if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
-      if (p && p.length && p.some((x: Mana) => soma(x) >= n && soma(x) > 0))
+      if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
         r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
     });
   }

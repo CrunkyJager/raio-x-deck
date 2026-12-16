@@ -162,7 +162,7 @@ Object.assign(H, {
       const esc: any[] = [];
       if (f.em !== undefined) {                                     // "sacrifique-o(s)": os objetos ditos, se ainda estão no campo sob o controle de quem resolve (701.21a)
         for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && o.ctrl === ctx.voce && !M.naoSacrificavel(e, o)) esc.push(o.id);
-        ctx.resultado = esc.length; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;
+        ctx.resultado = esc.length; ctx.pagou ??= esc.length > 0; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;
       }
       const ficam: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
