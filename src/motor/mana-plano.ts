@@ -91,6 +91,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
 // A dor (Karplusan Forest) fica depois das sem dor; os filtros (Signet) por último, pagos com o que já entrou.
 // Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
 M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
+  if (vidaDisp && M.preferirMana(e, para)) { const s = M.planoMana(e, j, custo, { x, limite, excluir, para }); if (s) return s; }   // completado
   const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
   const direto = M.pagarDaReserva(R, custo, { x, vidaDisp });
   if (direto) return { passos: [] as PassoMana[], ...direto };

@@ -45,9 +45,10 @@ Object.assign(H, {
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;
+        // 613.1f: perde as habilidades antes do que o mesmo efeito dá (tE maior volta): a kw e a habilidade da ficha do subtipo
+        if (f.tiraTudo) (o.anim || (o.anim = [])).push({ ts: o.ts, semHab: true, tE: ++e.ts, fim });   // ("becomes a Treasure artifact with…", 111.10)
         (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, pt, kw, cores: f.cores, fim, tE: ++e.ts, ...mais,
-          ...(f.dura === 'enquantoMarcador' ? { src: { id: o.id, ts: o.ts, marc: f.tipoMarc } } : {}) });
-        if (f.tiraTudo) o.anim.push({ ts: o.ts, semHab: true, tE: ++e.ts, fim });   // 613.1f: perde as habilidades (o que vier depois, tE maior, volta)
+          ...(f.dura === 'enquantoMarcador' ? { src: { id: o.id, ts: o.ts, marc: f.tipoMarc } } : {}), ...(f.tiraTudo ? M.atvFichaDe(f.sub) : {}) });
         if (f.habil && f.habil.gat) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.habil.gat] };   // 613.1f
         M.log(e, o.n, 'vira', [pt ? pt.join('/') : '', ...(f.sub || []), ...(f.tipos || [])].filter(Boolean).join(' '));
       }

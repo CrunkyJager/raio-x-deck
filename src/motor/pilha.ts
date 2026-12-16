@@ -153,6 +153,7 @@ const PROC = {
     if (antes > 0 && M.kwNaPilha(e, o, 'tempestade') > 0) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'tempestade', g: { ev: 'conjura', fx: [{ op: 'copiarMagica', em: 'este', novoAlvo: true, qtd: antes }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.40a: copia uma vez por mágica conjurada antes neste turno
     for (let c = M.cascatas(e, o); c > 0; c--) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'cascata', g: { ev: 'conjura', fx: [{ op: 'descobrir', qtd: Math.max(-1, (M.dadoDe(e, o).vm || 0) - 1), cascata: true }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.85a/c: cada instância dispara
     const firVida = Math.floor((pl.vida || 0) / 2);                                  // firexiana que o plano paga com vida não é mana gasta (601.2h, 107.4f)
+    o.firVida = firVida;   // completado (702.150a): quantos phyrexianos saíram em vida (estado/completado.ts)
     o.manaGasta = Math.max(0, M.manaDoCusto(pl.improv || pl.delve ? pl.custo : custo, x) - firVida);   // o gatilho "if the amount of mana spent…" (603.4) é visto já no evento; o pagarMana grava o exato
     const evC = { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) }, ts0 = (M.evento(e, evC), e.ts);   // 601.2i
     M.eventosAlvo(e, conc || encO ? [...alvos, [(conc || encO)!]] : alvos, o.id, true);

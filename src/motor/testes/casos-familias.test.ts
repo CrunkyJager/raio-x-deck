@@ -31,3 +31,25 @@ test('702.29 — ciclar {X}: o gatilho de ciclar usa o X pago (Valor\'s Flagship
   };
   expect(cicla(2).length).toBe(2); expect(cicla(0).length).toBe(0);
 });
+
+// 702.150a: completado — cada {H} pago com 2 de vida tira 2 da lealdade com que entra (kw completado; o pagamento grava firVida)
+test('702.150a — completado: Jace, the Perfected Mind com {U/P} em vida entra com 3; pago com mana, 5', () => {
+  const joga = (ilhas: number) => {
+    const e = cena({ campo: Array(ilhas).fill([0, 'Island']), mao: [[0, 'Jace, the Perfected Mind'], [0, 'Ornithopter']] });
+    M.avancar(e); conj(e, 'Jace, the Perfected Mind'); resolveTudo(e);
+    const j = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === 'Jace, the Perfected Mind');
+    return [j?.marc.loyalty, e.jogs[0].vida];
+  };
+  expect(joga(3)).toEqual([3, 38]); expect(joga(4)).toEqual([5, 40]);
+});
+// 111.10 + 613.1d: "becomes a Treasure artifact with '{T}, Sacrifice…' and loses all other card types and abilities" — a
+// habilidade é a da ficha predefinida do subtipo (animar tiraTudo + sub Treasure): o Tesouro do oponente dá mana a ele
+test('111.10 — vira Tesouro (animar tiraTudo, sub Treasure): perde o resto e dá mana de qualquer cor', () => {
+  const e = cena({ campo: [[0, "Vraska, Betrayal's Sting", { obj: { marc: { loyalty: 6 } } }], [1, 'Colossal Dreadmaw']], mao: [[0, 'Ornithopter']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === "Vraska, Betrayal's Sting" && o.k === 1);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Colossal Dreadmaw') : -1);
+  const d = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === 'Colossal Dreadmaw')!;
+  expect(M.temTipo(e, d, 'Creature')).toBe(false); expect(M.dadoDe(e, d).sub).toContain('Treasure'); expect(M.temKw(e, d, 'atropelar')).toBe(false);
+  expect(M.fontesDeMana(e, 1).some((f: any) => f.id === d.id && f.pacotes.length === 5)).toBe(true);
+});
+

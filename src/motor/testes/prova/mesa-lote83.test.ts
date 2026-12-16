@@ -613,14 +613,15 @@ reprovada(WM, 'cada jogador escolhe em segredo um número; o maior número causa
 });
 // ---- Vraska, Betrayal's Sting (banco anota "falta": compleated, −2 e −9; o 0 e a lealdade 6 saem certos)
 const VB = "Vraska, Betrayal's Sting";
-reprovada(VB, 'Compleated: {B/P} pago com 2 de vida; o planeswalker entra com duas lealdades a menos', 'com 5 Pântanos a Vraska não é oferecida para conjurar (a vida não paga o {B/P}); a lealdade fica 6 quando paga com mana', () => {
+prova("Vraska, Betrayal's Sting", 'Compleated: {B/P} pago com 2 de vida; o planeswalker entra com duas lealdades a menos', () => {
   const e = cena({ campo: terr(5, SW), mao: [[0, VB], A] }); joga(e, VB, (p: any) => p.tipo === 'acao' ? -1 : p.ops.findIndex((o: any) => /pagar|sim|vida/i.test(o.a))); ok(noCampo(e).includes(VB), 'conjurada com 5 Pântanos'); igual(vida(e, 0), 38); igual(lo(e, VB), 4);
 });
-reprovada(VB, '−2: criatura alvo vira artefato Tesouro com "{T}, sacrificar: um mana de qualquer cor" e perde os outros tipos e habilidades', 'a −2 não é oferecida (só a habilidade 0 aparece, mesmo com lealdade 6)', () => {
+prova("Vraska, Betrayal's Sting", '−2: criatura alvo vira artefato Tesouro com "{T}, sacrificar: um mana de qualquer cor" e perde os outros tipos e habilidades', () => {
   const e = cena({ campo: [pw(VB, 6), [1, DM]], mao: [A] }); meu(e, VB, alvos(e, DM), 1); const o = objN(e, 1, DM); ok(M.temTipo(e, o, 'Artifact') && !M.temTipo(e, o, 'Creature'), 'Dreadmaw virou Tesouro'); igual(lo(e, VB), 4);
 });
-reprovada(VB, '−9: o jogador alvo com menos de nove marcadores de veneno ganha a diferença', 'a −9 não é oferecida com lealdade 9 (só a habilidade 0)', () => {
-  const e = cena({ campo: [pw(VB, 9)], mao: [A] }); e.jogs[1].veneno = 3; meu(e, VB, alvoJ(1), 1); igual(e.jogs[1].veneno, 9); igual(lo(e, VB), 0);
+prova("Vraska, Betrayal's Sting", '−9: o jogador alvo com menos de nove marcadores de veneno ganha a diferença', () => {
+  const e = cena({ campo: [pw(VB, 9)], mao: [A] }); e.jogs[1].veneno = 3; meu(e, VB, alvoJ(1), 1); igual(e.jogs[1].veneno, 9); ok(!noCampo(e).includes(VB), 'lealdade 0: vai ao cemitério (704.5i)');
+  const s = cena({ campo: [pw(VB, 9)], mao: [A] }); s.jogs[1].veneno = 9; meu(s, VB, alvoJ(1), 1); igual(s.jogs[1].veneno, 9, 'com nove não ganha mais');
 });
 // ---- Coveted Jewel (banco anota "falta": a terceira habilidade; comprar três ao entrar e os três manas de uma cor saem certos)
 const CJ = 'Coveted Jewel';

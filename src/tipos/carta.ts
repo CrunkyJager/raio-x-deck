@@ -1779,6 +1779,7 @@ export interface RxKw {
     | 'prole'
     | 'recompra'
     | 'iminente'
+    | 'completado'
     | 'concessao'
     | 'capitulo'
     | 'classe'

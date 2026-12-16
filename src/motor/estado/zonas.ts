@@ -213,7 +213,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (zDe === 'pilha' && o.exCusto) o.exCusto = null;
   if (tsPilha !== null && e.temp) for (const t of e.temp) for (const x of t.ids || []) if (x.id === o.id && x.ts === tsPilha && !t.sempre) x.ts = o.ts;
   if (zona === 'campo' && anim) o.anim = anim.map((a: object) => ({ ...a, ts: o.ts, fim: null }));   // entra já mudada ("It's an enchantment. It's not a creature", Enduring Courage): antes dos gatilhos de entrar
-  if (zona === 'campo') { const d = M.dadoDe(e, o); if (d.leal) M.porMarcadores(e, o, 'loyalty', d.leal); M.entraBatalha(e, o); }   // CR 306.5b, 310.4b
+  if (zona === 'campo') { const d = M.dadoDe(e, o); if (d.leal) M.porMarcadores(e, o, 'loyalty', M.lealEntra(e, o, d, zDe)); M.entraBatalha(e, o); }
   if (zona === 'campo') for (const x of M.dadoDe(e, o).kw || []) if (x.k === 'desaparecer' && Number.isInteger(x.n)) M.porMarcadores(e, o, 'time', x.n);   // 702.63a: entra com N marcadores de tempo   // CR 306.5b: entra com a lealdade impressa
   if (zona === 'campo' && M.ehClasse(M.dadoBase(e, o))) o.nivel = 1;                       // CR 716.2c: a Classe entra no nível 1
   const para = M.listaDe(e, o);
