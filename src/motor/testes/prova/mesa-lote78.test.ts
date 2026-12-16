@@ -351,8 +351,9 @@ const NB = 'Nyxbloom Ancient';
 prova('Nyxbloom Ancient', '5/5 atropelar', () => {
   const e = cena({ campo: [[0, NB]], mao: [A] }); const o = objN(e, 0, NB); igual(pt(e, o), [5, 5]); ok(kw(e, o, 'atropelar'));
 });
-reprovada('Nyxbloom Ancient', 'permanente minha virada para mana produz o triplo; a do oponente não', 'a mana não triplica (banco anota em falta)', () => {
+prova('Nyxbloom Ancient', 'permanente minha virada para mana produz o triplo; a do oponente não', () => {
   const e = cena({ campo: [[0, NB], [0, FO], [0, SR], [1, FO]], mao: [A] }); igual(total(manaDe(e, FO), 'G'), 3); igual(total(manaDe(e, SR), 'C'), 6); igual(total(manaDe(e, FO, 1), 'G') <= 1, true);
+  const r = cena({ campo: [[0, NB], [0, FO]], mao: [A] }); M.ativarMana(r, 0, objN(r, 0, FO).id, 0); igual(r.jogs[0].reserva.G, 3, 'na reserva');
 });
 
 const TG = 'Training Grounds', WB = 'Walking Ballista';

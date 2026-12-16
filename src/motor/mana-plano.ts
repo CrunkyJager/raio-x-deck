@@ -161,3 +161,14 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
 };
 // "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
 M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;
+// "If you tap a permanent for mana, it produces three times as much of that mana instead" (Nyxbloom Ancient; Mana Reflection:
+// twice): substituição (614.1a) da mana que a própria habilidade produz, est multiplicaMana {afeta 'voce', qtd}. Duas ou mais
+// se multiplicam (616.1: a ordem não muda o total). Os gatilhos de mana (605.1b, Mana Flare) somam depois, sem multiplicar.
+M.multiplicarMana = (e: Estado, j: number, pac: Mana[]) => {
+  let vezes = 1;
+  for (const id of M.indiceCampo(e).est) {
+    const F = e.objs[id]; if (!F || F.zona !== 'campo' || F.ctrl !== j) continue;
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'multiplicaMana' && s.afeta === 'voce' && Number.isInteger(s.qtd) && s.qtd > 1) vezes *= s.qtd;
+  }
+  return vezes === 1 ? pac : pac.map(p => { const n = { ...p }; for (const c of TIPOS) n[c] *= vezes; return n; });
+};
