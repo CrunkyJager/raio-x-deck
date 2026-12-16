@@ -66,3 +66,22 @@ test('509.3g — uma ou mais criaturas do oponente atacam você sem bloqueio (Co
   expect(ataca(['Hill Giant', 'Gray Ogre'], false)).toEqual([3, true]);   // dois sem bloqueio: um disparo, três cartas
   expect(ataca(['Hill Giant'], true)).toEqual([0, false]);   // bloqueado: nada
 });
+
+// 701.16 + 608.2c: "may reveal a land card and/or an instant or sorcery card" — cavar umDeCada com f.ou: cada filtro do ou é
+// uma vaga ({tipo:['Instant','Sorcery']} é uma só); cada jogador escolhe do próprio topo (quem cadaJogador)
+test('701.16 — um terreno e/ou uma instantânea/feitiço (Explore the Vastlands): duas instantâneas não cabem', () => {
+  const e = cena({ campo: Array(3).fill([0, 'Plains']), mao: [[0, 'Wandering Archaic'], [0, 'Ornithopter']] });
+  for (const n of ['Hill Giant', 'Shock', 'Lightning Bolt', 'Island', 'Mountain']) e.por(0, n, { zona: 'grimorio' });   // topo: Mountain
+  const vistas: string[][] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Wandering Archaic' && o.face === 0);
+  resolveTudo(e, (p: any) => {
+    if (p.tipo !== 'cavar' || p.j !== 0) return -1;
+    vistas.push(p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n));
+    for (const n of ['Lightning Bolt', 'Mountain']) { const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n); if (k >= 0) return k; }
+    return -1;
+  });
+  expect(naZona(e, 0, 'mao').sort()).toEqual(['Lightning Bolt', 'Mountain', 'Ornithopter']);
+  expect(vistas.flat()).not.toContain('Hill Giant');   // criatura não é opção
+  expect(vistas[0]).toContain('Shock'); expect(vistas[1]).not.toContain('Shock'); expect(vistas[1]).toContain('Mountain');   // depois do Raio, só terreno
+  expect(e.jogs[0].vida).toBe(43); expect(e.jogs[1].vida).toBe(43);
+});

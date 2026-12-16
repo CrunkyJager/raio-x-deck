@@ -3,6 +3,16 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucleo';
 import { H, jogsDe, movidos, escolherN } from '../efeitos';
 
+// "a land card and/or an instant or sorcery card" (Explore the Vastlands; Kaalia: "an Angel card, a Demon card, and/or a Dragon
+// card"): cavar umDeCada, cada carta pega ocupa uma vaga diferente. As vagas: cada tipo/subtipo do filtro, ou cada filtro do
+// f.ou (aí um filtro pode juntar tipos: {tipo:['Instant','Sorcery']} é uma vaga só)
+M.umDeCadaOk = (f: Efeito) => !!f.f && (f.f.sub || f.f.tipo || f.f.ou || []).length > 1;
+M.vagasCavar = (e: Estado, f: Efeito) => (id: number): string[] => {
+  const o = e.objs[id];
+  if (f.f.ou) return f.f.ou.map((x: any, k: number) => M.bate(e, o, { ...x, zona: o.zona }, { voce: o.dono }) ? String(k) : '').filter(Boolean);
+  return f.f.sub ? f.f.sub.filter((t: string) => (M.dadoDe(e, o).sub || []).includes(t)) : f.f.tipo.filter((t: string) => M.temTipo(e, o, t));
+};
+
 Object.assign(H, {
   // "Look at the top card of target player's library" (Mishra's Bauble, 401.3): só informação; quem olha vê no log, a carta fica
   olharTopo: {
