@@ -260,7 +260,7 @@ prova('Portal to Phyrexia', 'na minha manutenção: criatura de qualquer cemité
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 0); e.perg = null!; M.avancar(e); resolveTudo(e, loga(ou(noAlvo(e, l), alvos(e, GB))));
   ok(noCampo(e, 0).includes(GB), noCampo(e).join()); ok(!l.includes(SR), 'só criatura');
 });
-reprovada('Portal to Phyrexia', 'a criatura devolvida é Phyrexiana além dos outros tipos', 'não ganha o tipo Phyrexian (banco anota em falta)', () => {
+prova('Portal to Phyrexia', 'a criatura devolvida é Phyrexiana além dos outros tipos', () => {
   const e = cena({ campo: [[0, PP]], mao: [A] }); noCemit(e, GB); e.turno.ativo = 1; andaAte(e, 'principal1'); andaAte(e, 'manutencao'); e.perg = null!; M.avancar(e); resolveTudo(e, alvos(e, GB)); const s = subs(e, objN(e, 0, GB)); ok(s.includes('Phyrexian') && s.includes('Bear'), 'tipos: ' + s);
 });
 
