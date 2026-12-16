@@ -13557,6 +13557,19 @@ caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt co
   M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
   const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
 });
+caso('715.4', 'terreno com aventura (Jidoor, Zanarkand, Lindblum, Ishgard, Midgar): depois da aventura joga-se o terreno do exílio, só com jogada de terreno sobrando', () => {
+  const e = cena({ campo: [...Array(6)].map(() => [0, 'Island']), mao: [[0, 'Jidoor, Aristocratic Capital'], [0, 'Ornithopter']] });
+  e.turno.feito = false; M.avancar(e); respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === 'Jidoor, Aristocratic Capital' && o.face === 0);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.jog === 1) : -1);
+  const jd = e.jogs[0].zonas.exilio.map(id => e.objs[id]).find(o => o.n === 'Jidoor, Aristocratic Capital')!; ok(jd, 'a carta da aventura vai ao exílio');
+  const terrenoDoExilio = () => { e.perg = null!; M.avancar(e); return e.perg.ops.some(o => o.a === 'terreno' && o.id === jd.id); };
+  e.jogs[0].terrenos = 1; ok(!terrenoDoExilio(), 'já jogou terreno no turno: não');
+  e.jogs[0].terrenos = 0; ok(terrenoDoExilio(), 'com a jogada sobrando: o terreno vem do exílio');
+  respE(e, o => o.a === 'terreno' && o.id === jd.id); resolveCom(e);
+  ok(e.campo.includes(jd.id), 'no campo'); ok(jd.virada, 'a substituição de entrar virado vale'); igual(e.jogs[0].terrenos, 1, 'conta como a jogada do turno');
+  const z = cena({ mao: [[0, 'Ornithopter']] }); const ex = z.por(0, 'Jidoor, Aristocratic Capital', { zona: 'exilio' }); z.turno.feito = false; z.perg = null!; M.avancar(z);
+  ok(!z.perg.ops.some(o => o.a === 'terreno' && o.id === ex.id), 'exilada sem ter ido em aventura: não se joga');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

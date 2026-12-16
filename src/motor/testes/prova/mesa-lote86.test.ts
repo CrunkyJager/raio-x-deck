@@ -131,7 +131,7 @@ prova('Ishgard, the Holy See', 'custo da aventura {3}{W}{W}: com 4 terras ou sem
   const ofer = (campo: any[]) => { const p = cena({ campo, mao: [[0, IG], A] }); M.avancar(p); return p.perg.ops.some((o: any) => o.a === 'conjurar' && o.face === 0 && p.objs[o.id].n === IG); };
   ok(ofer(terr(5, PL)), '5 Planícies pagam'); ok(!ofer(terr(4, PL)), '4 terras não'); ok(ofer([...terr(3, PL), ...terr(2, SW)]), '3 W + 2 B pagam'); ok(!ofer([[0, PL], ...terr(4, SW)]), 'com só um {W} não paga {W}{W}');
 });
-reprovada('Ishgard, the Holy See', 'depois da aventura, jogo o terreno a partir do exílio (jogada de terreno normal)', 'em aventura (exílio) o terreno Ishgard não é oferecido para jogar do exílio (prioridade.ts: o laço de terreno ignora doExilio da aventura; só doCem/doTopo/doExPerm)', () => {
+prova('Ishgard, the Holy See', 'depois da aventura, jogo o terreno a partir do exílio (jogada de terreno normal)', () => {
   const e = cena({ campo: terr(5, PL), mao: [[0, IG], A] }); jogaFace(e, IG, 0); ok(exil(e).includes(IG));
   e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === IG); resolveTudo(e); ok(noCampo(e, 0).includes(IG), 'jogou o terreno do exílio');
 });

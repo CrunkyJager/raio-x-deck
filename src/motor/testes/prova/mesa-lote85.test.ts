@@ -299,8 +299,7 @@ prova('Lindblum, Industrial Regency', 'aventura Mage Siege {2}{R}: ficha 0/1 pre
   const m = magos(e); igual(m.length, 1); igual(pt(e, m[0]), [0, 1]); igual(M.dadoDe(e, m[0]).cores, 'B'); ok(M.temTipo(e, m[0], 'Creature'));
   ok(exil(e).includes(LI), 'no exílio (aventura)'); ok(!cemit(e).includes(LI));
 });
-reprovada('Lindblum, Industrial Regency', 'depois da aventura, posso JOGAR o terreno do exílio (715.4: "You may play the land later from exile")',
-  'depois da Mage Siege o Lindblum fica no exílio e a opção terreno não aparece (0 de 1 terreno jogado no turno; só passar e conjurar Ornithopter)', () => {
+prova('Lindblum, Industrial Regency', 'depois da aventura, posso JOGAR o terreno do exílio (715.4: "You may play the land later from exile")', () => {
   const e = cena({ campo: [[0, MV], [0, W], [0, W]], mao: [[0, LI], A] }); siege(e); e.perg = null!; M.avancar(e);
   ok(e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id].n === LI && e.objs[o.id].zona === 'exilio'), 'jogar o terreno do exílio');
   respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === LI); resolveTudo(e); ok(noCampo(e, 0).includes(LI), 'terreno jogado'); ok(objN(e, 0, LI).virada, 'entra virado');
