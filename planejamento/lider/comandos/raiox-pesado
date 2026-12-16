@@ -1,0 +1,23 @@
+#!/bin/bash
+# raiox-pesado <comando...>: roda node/vitest/python pesado com nice -n 15 + timeout -s KILL 900.
+# Felipe 30/11 (PC travou com 5 adeptos) e 02/12 ("bateu 100%": FARSEER juntando + 2 adeptos testando = 3 pesados).
+# Agora: no máximo 2 pesados ao mesmo tempo no PC todo (vagas por flock em /tmp/raiox-pesado-1/2.lock); quem chega espera.
+# Chamada aninhada (raiox-pesado dentro de raiox-pesado, ex. raiox-testes) usa a vaga de quem chamou (RAIOX_VAGA).
+# Felipe 16/12: partida longa e Vitest inteiro vão para uma máquina do GitHub (raiox-nuvem). RAIOX_LOCAL=1 força aqui.
+# Só quando é na raiz do Raio-X e o comando não usa caminho do PC (/home, /tmp): teste de um arquivo continua local.
+if [ -z "$RAIOX_LOCAL" ] && [ -z "$RAIOX_VAGA" ] && [ -f ferramentas/partida.mjs ] && ! printf '%s\n' "$@" | grep -q '^/\|/home/\|/tmp/'; then
+  c="$*"
+  if [[ "$c" =~ partida\.mjs|banco_mesa|vitest\ run$|vitest\ run\ --|^npm\ (run\ )?test$ ]]; then exec raiox-nuvem "$@"; fi
+fi
+if [ -z "$RAIOX_VAGA" ]; then
+  avisou=0
+  while :; do
+    for v in 1 2; do exec 8>"/tmp/raiox-pesado-$v.lock"; flock -n 8 && break 2; done
+    [ $avisou = 0 ] && { echo "raiox-pesado: 2 vagas ocupadas, esperando..." >&2; avisou=1; }; sleep 10
+  done
+  export RAIOX_VAGA=$v
+fi
+# 09/12: OOM com 7 GB no WSL (vite + Stangg 200 + cobertura mortos) → esperar também memória livre >= 2,5 GB.
+while :; do m=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo); [ "$m" -ge "${RAIOX_MEM_MB:-2500}" ] && break; echo "raiox-pesado: só ${m} MB livres, esperando..." >&2; sleep 15; done
+while :; do l=$(cut -d' ' -f1 /proc/loadavg); [ "${l%.*}" -lt 14 ] && break; echo "raiox-pesado: carga $l, esperando..." >&2; sleep 15; done
+exec nice -n 15 timeout -s KILL "${RAIOX_TIMEOUT:-900}" "$@"

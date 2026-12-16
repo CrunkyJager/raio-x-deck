@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Felipe 16/12: roda numa máquina do GitHub (raiox-nuvem), não no PC. RAIOX_LOCAL=1 força rodar aqui.
+if [ -z "$RAIOX_LOCAL" ] && [ -z "$RAIOX_VAGA" ] && [ -f ferramentas/partida.mjs ] && git rev-parse --git-dir >/dev/null 2>&1; then exec raiox-nuvem raiox-testes "$@"; fi
+# 02/12: pega uma das 2 vagas de pesado (raiox-pesado) antes de rodar; aninhado não pega outra
+[ -z "$RAIOX_VAGA" ] && RAIOX_TIMEOUT=1800 exec raiox-pesado "$0" "$@"
+# raiox-testes — roda a validação do Raio-X e mostra só o resumo, ao lado da linha de base (planejamento/linha-base.md).
+# 10/12: sem RAIOX_DIR, roda na pasta atual se ela é uma cópia do Raio-X (a ~/raio-x-deck está num ramo antigo)
+[ -z "$RAIOX_DIR" ] && [ -f ferramentas/partida.mjs ] && RAIOX_DIR=$PWD
+cd "${RAIOX_DIR:-$HOME/raio-x-deck}" || exit 1
+# T45 (09/12): o conversor do Forge (ferramentas/forge/testa.py) saiu do repositório; só roda em cópia antiga que ainda o tenha
+if [ -f ferramentas/forge/testa.py ] && [ -f forge-db.js ]; then echo "### testa.py (cópia antiga, base 161/161)"; nice -n 15 python3 ferramentas/forge/testa.py 2>&1 | tail -2; echo; fi
+echo "### partida.mjs Stangg 200 5 (motor novo, T49; base em ferramentas/ci/base.json)"
+t0=$(date +%s); nice -n 15 timeout -s KILL 900 env RAIOX_AGENTE=basico node ferramentas/partida.mjs Stangg 200 5 2>&1 | grep -v -i "warning\|trace-warn\|reparsing\|24678" | tail -3; echo "($(( $(date +%s)-t0 )) s)"
+echo; echo "### lacunas.mjs --confere (régua do motor novo)"
+nice -n 15 node ferramentas/lacunas.mjs --confere 2>&1 | tail -2
+echo; echo "### motor (src/motor, Vitest: 95 casos de regra + fuzz; base 126/126, 0 pulos)"
+nice -n 15 npx vitest run 2>&1 | grep -E "Tests |Test Files|skipped|FAIL" | head -5
+echo; echo "### carga da 1ª tela (T49; com o índice de nomes desde 10/12: v0.273 0.92 MB; meta < 1.50)"
+nice -n 15 node ferramentas/ci/carga.mjs 2>&1 | tail -1

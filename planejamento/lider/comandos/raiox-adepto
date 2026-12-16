@@ -1,0 +1,23 @@
+#!/bin/bash
+# raiox-adepto PAPEL BASE SAIDA ARQUIVO_DA_ORDEM [modelo] : manda um adepto fazer UMA tarefa fechada numa máquina do GitHub
+# (workflow Adepto). Espera, mostra o resumo e diz o commit do ramo de saída. Felipe 16/12: adeptos na nuvem, PC livre.
+# Modelo padrão Opus; Sonnet para EXARCH. Nunca Fable.
+set -u
+REPO=CrunkyJager/raio-x-deck
+[ $# -lt 4 ] && { echo "uso: raiox-adepto PAPEL BASE SAIDA ARQUIVO_DA_ORDEM [modelo]"; exit 2; }
+PAPEL=$1 BASE=$2 SAIDA=$3 ORDEM=$4 MODELO=${5:-claude-opus-5-5}
+case "$MODELO" in claude-opus-*|claude-sonnet-*|claude-haiku-*) ;; *) echo "modelo não permitido: $MODELO"; exit 2;; esac
+[ -f "$ORDEM" ] || { echo "ordem não achada: $ORDEM"; exit 2; }
+ID="$(date +%m%d%H%M%S)-$$"
+gh workflow run adepto.yml --repo $REPO --ref main -f papel="$PAPEL" -f base="$BASE" -f saida="$SAIDA" -f modelo="$MODELO" -f id="$ID" -f ordem="$(cat "$ORDEM")" >/dev/null || { echo "não disparou"; exit 1; }
+RUN=""; for i in $(seq 30); do sleep 4
+  RUN=$(gh run list --repo $REPO --workflow adepto.yml -L 20 --json databaseId,displayTitle -q ".[]|select(.displayTitle|startswith(\"adepto $PAPEL $ID\"))|.databaseId" | head -1); [ -n "$RUN" ] && break; done
+[ -z "$RUN" ] && { echo "run não apareceu"; exit 1; }
+echo "raiox-adepto: $PAPEL no run $RUN → ramo $SAIDA (https://github.com/$REPO/actions/runs/$RUN)"
+[ "${RAIOX_ADEPTO_SEM_ESPERA:-}" = 1 ] && exit 0
+while [ "$(gh run view $RUN --repo $REPO --json status -q .status 2>/dev/null)" != completed ]; do sleep 30; done
+echo "fim: $(gh run view $RUN --repo $REPO --json conclusion -q .conclusion)"
+D=$(mktemp -d); gh run download $RUN --repo $REPO -n resumo -D "$D" >/dev/null 2>&1
+if [ -f "$D/RESUMO-NUVEM.md" ]; then cat "$D/RESUMO-NUVEM.md"; else tail -30 "$D/claude.log" 2>/dev/null; fi
+rm -rf "$D"
+echo "commit de $SAIDA: $(git ls-remote https://github.com/$REPO "refs/heads/$SAIDA" | cut -c1-8)"

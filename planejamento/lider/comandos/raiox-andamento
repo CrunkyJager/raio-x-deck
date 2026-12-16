@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Andamento do Raio-X na borda do painel do tmux (@obra).
+raiox-andamento            -> calcula e grava no painel atual ($TMUX_PANE)
+raiox-andamento --ver      -> só imprime
+raiox-andamento --limpar   -> tira do painel
+Fonte: ~/raio-x-deck/planejamento/roadmap.html (tarefas e sessões) + andamento.json (feito/atual)."""
+import json, re, os, sys, subprocess
+D = os.path.expanduser('~/raio-x-deck/planejamento/')
+html = open(D + 'roadmap.html', encoding='utf-8').read()
+tar = {}
+for m in re.finditer(r"\{id:'(T\d\d)',f:'(F\d)'.*?t:'([^']*)'.*?qt:'([^']*)'", html, re.S):
+    nums = [float(x.replace(',', '.')) for x in re.findall(r'\d+(?:,\d+)?', m.group(4).split('sess')[0])] if 'sess' in m.group(4) else []
+    peso = (sum(nums[:2]) / len(nums[:2])) if nums else 0.5
+    tar[m.group(1)] = (m.group(2), m.group(3), peso)
+a = json.load(open(D + 'andamento.json', encoding='utf-8'))
+total = sum(p for _, _, p in tar.values()) or 1
+feito = sum(tar[t][2] for t in a.get('feito', []) if t in tar)
+pct = round(100 * feito / total)
+n = 10; cheio = round(n * feito / total)
+barra = '▰' * cheio + '▱' * (n - cheio)
+at = a.get('atual'); fase = tar.get(at, ('', '', 0))[0]
+txt = f"⚜ OPUS RAIO-X {barra} {pct}% · {sum(1 for t in a.get('feito', []) if t in tar)}/{len(tar)} tarefas · {fase} {at} {a.get('nota', '')}".rstrip()
+if '--ver' in sys.argv: print(txt); sys.exit()
+pane = os.environ.get('TMUX_PANE')
+if pane:
+    if '--limpar' in sys.argv: subprocess.run(['tmux', 'set', '-pu', '-t', pane, '@obra'])
+    else: subprocess.run(['tmux', 'set', '-p', '-t', pane, '@obra', txt])
+print(txt)
