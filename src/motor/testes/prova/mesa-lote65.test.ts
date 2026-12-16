@@ -235,7 +235,8 @@ prova('The Ozolith', 'criatura sua sai com marcadores: vão para o Ozolith; no s
   const c = cen(); bearsM(c).marc = { '+1/+1': 3 }; morre(c, bearsM(c)); andaAte(c, 'inicioCombate', loga(ou(sim, alvoN(c, HG)))); M.avancar(c); resolveTudo(c, loga(ou(sim, alvoN(c, HG)))); igual([marc(objN(c, 0, HG), '+1/+1'), marc(objN(c, 0, X), '+1/+1')], [3, 0], 'movidos para o Gigante'); igual(pt(c, objN(c, 0, HG)), [6, 6]);
   const n = cen(); bearsM(n).marc = { '+1/+1': 3 }; morre(n, bearsM(n)); const nn = ou(nao, alvoN(n, HG)); andaAte(n, 'inicioCombate', nn); M.avancar(n); resolveTudo(n, loga(nn)); igual(marc(objN(n, 0, X), '+1/+1'), 3, '"pode": recusei'); igual(marc(objN(n, 0, HG), '+1/+1'), 0);
   const q = cen(); bearsM(q).marc = { '+1/+1': 1 }; morre(q, bearsM(q)); const f = ou(sim, alvoN(q, VN)); andaAte(q, 'inicioCombate', f); M.avancar(q); resolveTudo(q, loga(f)); igual(marc(objN(q, 1, VN), '+1/+1'), 1, 'pode mirar criatura do oponente');
-  const t = cen(); objN(t, 0, X).marc = { '+1/+1': 2 }; const g = (p: any) => t.turno.ativo === 1 ? ou(sim, alvoN(t, HG))(p) : p.tipo === 'talvez' ? 1 : -1;   // no meu combate (antes do turno dele) recuso doOponente(t, 'principal2', g); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'no combate do oponente não dispara');
+  const t = cen(); objN(t, 0, X).marc = { '+1/+1': 2 }; const g = (p: any) => t.turno.ativo === 1 ? ou(sim, alvoN(t, HG))(p) : p.tipo === 'talvez' ? 1 : -1;   // no meu combate (antes do turno dele) recuso
+  andaAte(t, 'manutencao', loga(g)); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'recusado no meu combate'); doOponente(t, 'principal2', g); igual(marc(objN(t, 0, X), '+1/+1'), 2, 'no combate do oponente não dispara');
   }
 });
 const bearsM = (e: any) => objN(e, 0, GB);
