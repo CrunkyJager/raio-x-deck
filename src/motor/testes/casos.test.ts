@@ -13588,6 +13588,18 @@ caso('603.2', 'família "gatilho de fase sem dono do turno": todo "at the beginn
   andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(pestes(), 1, 'na manutenção do oponente: uma Peste minha');
   andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0); igual(pestes(), 2, 'e na minha');
 });
+caso('120.3', 'família "gatilho de dano que não olha quem levou": o jog do gatilho de dano é quem recebeu ("deals damage to you": No Mercy, Mikaeus, the Unhallowed); dano a outro jogador não dispara', () => {
+  for (const [dono, n, bicho] of [[0, 'No Mercy', 'Hill Giant'], [0, 'Mikaeus, the Unhallowed', 'Magus of the Wheel']] as const) {
+    const e = cena({ campo: [[dono, n], [0, bicho], [1, bicho]] });
+    const meu = objN(e, 0, bicho), dele = objN(e, 1, bicho);
+    e.pend = []; M.evento(e, { ev: 'dano', fonte: meu.id, combate: true, q: 3, jog: 1 });
+    igual(e.pend.length, 0, n + ': a minha que feriu o oponente não dispara');
+    M.evento(e, { ev: 'dano', fonte: dele.id, combate: false, q: 3, jog: 0 });
+    igual(e.pend.length, 1, n + ': a dele que me feriu dispara (combate ou não)');
+    M.evento(e, { ev: 'dano', fonte: dele.id, combate: true, q: 3, o: meu.id });
+    igual(e.pend.length, 1, n + ': dano numa criatura minha não dispara');
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

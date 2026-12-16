@@ -209,7 +209,7 @@ prova('No Mercy', 'só dano a MIM: a atacante bloqueada pela minha Muralha (0/4)
   andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === W4) : -1);
   igual(vida(e, 0), v, 'bloqueei: nenhum dano em mim'); ok(noCampo(e, 1).includes(HG), 'a Giant fica (dano à criatura não dispara)'); igual(objN(e, 0, W4).dano, 3, 'a Muralha levou 3');
 });
-reprovada('No Mercy', 'minha criatura que fere o OPONENTE não é destruída pelo meu No Mercy ("deals damage to you")', 'o gatilho dispara com dano a qualquer jogador: meu Hill Giant atacando o oponente é destruído pelo meu próprio No Mercy (banco: jog "voce" não restringe quem recebe o dano)', () => {
+prova('No Mercy', 'minha criatura que fere o OPONENTE não é destruída pelo meu No Mercy ("deals damage to you")', () => {
   const f = cena({ campo: [[0, NM], [0, HG]], mao: [A] }); ate(f, 'atacar'); atacaCom(f, objN(f, 0, HG)); fecha(f, 'atacar'); andaAte(f, 'principal2', naoBloqueia); igual(vida(f, 1), 37, 'acertei'); ok(noCampo(f, 0).includes(HG), 'minha criatura não é destruída por ferir o oponente');
 });
 prova('No Mercy', 'No Mercy do oponente: a MINHA criatura que o fere é destruída (o "você" é o controlador)', () => {
