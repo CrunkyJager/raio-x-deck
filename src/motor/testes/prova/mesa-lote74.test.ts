@@ -165,12 +165,12 @@ const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any)
 prova('Curse of the Swine', 'X = 1: exila a criatura alvo e o controlador dela cria um Javali 2/2 verde', () => {
   const e = cena({ campo: [...Array(3).fill([0, IS]), [0, GB], [1, HG]], mao: [[0, CS], A] }); joga(e, CS, ou(xis(1), alvoN(e, HG))); ok(exil(e, 1).includes(HG), 'exilou'); javali(e, 1); igual(fichas(e, 0).length, 0, 'eu não');
 });
-reprovada('Curse of the Swine', 'X = 2: exila duas criaturas e cada controlador cria um Javali', 'com X = 2 só pede um alvo e exila uma só', () => {
+prova('Curse of the Swine', '(X = 2) X = 2: exila duas criaturas e cada controlador cria um Javali', () => {
   const e = cena({ campo: [...Array(4).fill([0, IS]), [0, GB], [1, HG], [1, 'Serra Angel']], mao: [[0, CS], A] });
   joga(e, CS, ou(xis(2), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && [GB, HG].includes(e.objs[o.o].n)) : -1));
   ok(exil(e).includes(GB) && exil(e, 1).includes(HG), 'exilou as duas'); ok(noCampo(e, 1).includes('Serra Angel'), 'só X'); javali(e, 0); javali(e, 1);
 });
-reprovada('Curse of the Swine', 'X = 0: não há alvo e nada é exilado', 'com X = 0 ainda oferece um alvo; escolhido, exila a criatura e dá o Javali', () => {
+prova('Curse of the Swine', '(X = 0) X = 0: não há alvo e nada é exilado', () => {
   const z = cena({ campo: [[0, IS], [0, IS], [1, HG]], mao: [[0, CS], A] }); joga(z, CS); ok(noCampo(z, 1).includes(HG), 'X = 0 não exila'); igual(fichas(z, 1).length, 0);
 });
 

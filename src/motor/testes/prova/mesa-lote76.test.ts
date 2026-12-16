@@ -200,7 +200,7 @@ const espada = (quem = 'Elvish Visionary') => { const e = cena({ campo: [[0, SH]
 prova('Sword of Hearth and Home', 'equipar {2}; +2/+2 e proteção contra verde e branco', () => {
   const e = espada(); const v = objN(e, 0, 'Elvish Visionary'); igual(pt(e, v), [3, 3]); igual(bloqueadores(e, 'Elvish Visionary'), [HG], 'verde e branca não bloqueiam');
 });
-reprovada('Sword of Hearth and Home', 'dano de combate a jogador: exila até uma criatura minha, busca básico; as duas voltam sob meu controle', 'exila a criatura e busca o básico, mas a exilada não volta (nem a que atacou, nem outra)', () => {
+prova('Sword of Hearth and Home', '(volta) dano de combate a jogador: exila até uma criatura minha, busca básico; as duas voltam sob meu controle', () => {
   const e = espada(); const g = grim(e); const m = mao(e); const al: string[] = []; atacaTodos(e, ['Elvish Visionary'], ou(nomesAlvo(e, al), alvoN(e, 'Elvish Visionary'), escolhe(e, FO), (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1));
   ok(noCampo(e, 0).includes(FO), 'básico no campo'); ok(!objN(e, 0, FO).virada, 'desvirado'); ok(noCampo(e, 0).includes('Elvish Visionary'), 'voltou'); igual(mao(e), m + 1, 'entrou de novo: comprou'); ok(!al.includes(HG), 'só criatura minha: ' + al); ok(!noCampo(e, 0).includes(MG), 'só básico');
   const z = espada(); atacaTodos(z, ['Elvish Visionary'], ou((p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1, escolhe(z, FO), (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1)); ok(noCampo(z, 0).includes(FO), 'sem alvo ainda busca');
@@ -242,7 +242,7 @@ const DC = 'Demonic Consultation';
 prova('Demonic Consultation', 'instantânea de {B}: põe a carta procurada na mão', () => {
   const e = cena({ campo: [[0, SW]], mao: [[0, DC], A] }); for (let i = 0; i < 8; i++) e.por(0, W, { zona: 'grimorio' }); joga(e, DC, ou((p: any) => p.tipo !== 'acao' ? p.ops.findIndex((o: any) => o.nome === W || o.v === W) : -1, escolhe(e, W))); ok(naMaoTem(e, W));
 });
-reprovada('Demonic Consultation', 'diga um nome, exile as seis do topo, revele até achar; exile as outras reveladas', 'é um tutor comum: não exila as seis do topo nem as reveladas (banco anota em falta)', () => {
+prova('Demonic Consultation', '(exila) diga um nome, exile as seis do topo, revele até achar; exile as outras reveladas', () => {
   const e = cena({ campo: [[0, SW]], mao: [[0, DC], A] }); noGrim(e, HG); for (let i = 0; i < 6; i++) noGrim(e, GB); const g = grim(e);
   joga(e, DC, ou((p: any) => p.tipo !== 'acao' ? p.ops.findIndex((o: any) => o.nome === HG || o.v === HG) : -1, escolhe(e, HG))); ok(naMaoTem(e, HG)); igual(exil(e).length, 6); igual(grim(e), g - 7);
 });

@@ -736,6 +736,10 @@
      "type": "boolean",
      "description": "a carta foi para o cemitério moída neste turno (Raul, Tato Farmer, The Master)"
     },
+    "exiladaNoTurno": {
+     "type": "boolean",
+     "description": "com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: \"cards exiled with Maralen this turn\")"
+    },
     "atacouNoTurno": {
      "type": "boolean",
      "description": "a criatura atacou neste turno (Riders of the Mark e mais 2)"
@@ -1535,6 +1539,10 @@
       "reordenarTopo",
       "manifestar",
       "pilhasTopo",
+      "votar",
+      "terminarTurno",
+      "rolarDado",
+      "trocarCaixa",
       "perderAMenosQue",
       "repetirTalvez",
       "exilarAtePegar",
@@ -1547,7 +1555,11 @@
      "description": "\"may\": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': \"its controller may search\", Path to Exile); decide 'voce' = você decide por ele (\"you may have target opponent lose 1 life\", Disciple of the Vault)"
     },
     "decide": {
-     "const": "voce"
+     "enum": [
+      "voce",
+      "ativo"
+     ],
+     "description": "talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka)"
     },
     "quem": {
      "$ref": "#/$defs/jogador",
@@ -2316,6 +2328,25 @@
      "$ref": "#/$defs/qtd",
      "description": "perderAMenosQue: quantas repetições (X)"
     },
+    "votos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)"
+    },
+    "lados": {
+     "type": "integer",
+     "description": "rolarDado: quantos lados tem o dado (d6 = 6)"
+    },
+    "maisPorTesouro": {
+     "type": "boolean",
+     "description": "rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)"
+    },
+    "mais": {
+     "type": "integer",
+     "description": "votar: votos a mais de quem controla (\"you may vote an additional time\", Tivit)"
+    },
     "descartar": {
      "type": "boolean",
      "description": "perderAMenosQue: pode descartar uma carta para não perder"
@@ -2980,6 +3011,7 @@
    "properties": {
     "ev": {
      "enum": [
+      "rolaDado",
       "destranca",
       "cicla",
       "desvira",
@@ -3128,7 +3160,8 @@
     "limite": {
      "enum": [
       "umaPorTurno",
-      "umaPorTurnoPorJogador"
+      "umaPorTurnoPorJogador",
+      "seFez"
      ]
     },
     "talvez": {
@@ -3161,7 +3194,7 @@
     },
     "n": {
      "type": "integer",
-     "description": "capitulo: número do capítulo da saga; gasta: N de \"whenever you expend N\" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor)"
+     "description": "capitulo: número do capítulo da saga; gasta: N de \"whenever you expend N\" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor); rolaDado: o mínimo do dado (\"whenever you roll a 4 or higher\", Mr. House)"
     },
     "umAlvo": {
      "type": "boolean",

@@ -10419,7 +10419,7 @@ caso('505.1', 'Carpet of Flowers: dispara no começo de CADA fase principal sua 
   igual([conta('principal1', 0), conta('principal2', 0), conta('final', 0), conta('principal1', 1)], [1, 1, 0, 0]);
   const e = cena({ campo: [[0, 'Carpet of Flowers'], [1, 'Island']] }); e.pend = [];
   for (const passo of ['principal1', 'principal2']) M.evento(e, { ev: 'fase', passo, ativo: 0 });
-  igual(e.pend.length, 1, 'uma vez por turno (aproximação de "if you haven\'t added mana with this ability this turn")');
+  igual(e.pend.length, 2, 'sem ter feito mana na 1ª, dispara de novo na 2ª (limite seFez: "if you haven\'t added mana with this ability this turn"; o fez/recusou está em mesa-lote62)');
 });
 caso('614.1a', 'Chatterfang: criar fichas cria também ESSE TANTO de Esquilos 1/1 (subst ficha maisFicha porFicha)', () => {
   const e = cena({ campo: [[0, 'Chatterfang, Squirrel General']] });
@@ -11829,10 +11829,10 @@ caso('607.2a', "lote 77: Maralen — Elfo ou Fada seu entra: exila as 2 do topo 
     const C = M.carta('Maralen, Fae Ascendant'), ma = objN(e, 0, 'Maralen, Fae Ascendant');
     ok(M.gatOk(C.gat[0]), 'gatilho aceito');
     const ctx = { ...ctxFonte(0, ma.id), alvos: [[{ jog: 1 }]] };
-    for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops.find(o => o.a === 'jogar') || ops[0]));
-    const urso = e.objs[e.jogs[1].zonas.exilio.concat(e.pilha).find(id => e.objs[id].n === 'Grizzly Bears')!];
-    igual([naZona(e, 1, 'exilio').includes('Hill Giant'), urso && urso.zona], [true, elfos ? 'pilha' : 'exilio'],
-      elfos ? 'dois Elfos/Fadas: conjura o urso (VM 2) de graça' : 'só a Maralen: VM 1 não alcança o urso');
+    for (const f of C.gat[0].fx) M.executar(e, f, ctx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+    const ex = (n: string) => e.objs[e.jogs[1].zonas.exilio.find(id => e.objs[id].n === n)!] || { zona: '?' }, urso = ex('Grizzly Bears'), gig = ex('Hill Giant');   // a permissão é estática (podeJogar do exílio, uma vez por turno)
+    igual([urso.zona, gig.zona, M.podeJogarDe(e, 0, urso), M.podeJogarDe(e, 0, gig)], ['exilio', 'exilio', !!elfos, false],
+      elfos ? 'dois Elfos/Fadas: pode conjurar o urso (VM 2)' : 'só a Maralen: VM 1 não alcança o urso');
   }
 });
 caso('107.3m', "lote 77: Zaxara — conjura mágica com {X}: ficha Hidra 0/0 com X marcadores +1/+1", () => {

@@ -15,9 +15,9 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 
 ## Feito (rodada 3, 16/12)
 - Ramses de novo @ eec61162 (PASSOU no EXARCH-SONNET; faltava o teto do tamanho.test, resolvido nesta rodada).
-- Lote 64-66: Mana Drain, Animate Dead, Sensei's Divining Top, Sylvan Library, Aetherflux, Ozolith, Ragavan, Rakdos Charm,
+- Lote 64-66 @ 8987ffb5 (enviado ao EXARCH-SONNET): Mana Drain, Animate Dead, Sensei's Divining Top, Sylvan Library, Aetherflux, Ozolith, Ragavan, Rakdos Charm,
   Plaza of Heroes, Conjurer's Closet. Peças novas em estado/lembrancas.ts (teto de tamanho). 12 cartas "random order" com aleatorio.
 - Fila dividida (FARSEER 16/12): WRAITHSEER-SO (Sonnet) pega os lotes 67-69; NÃO mexer nessas 12.
 
 ## Abertas (fila)
-- Maralen; Tivit, Pramikon, Deadpool, Mr. House, Obeka, The Reality Chip; Grenzo; Stalactite Dagger; Carpet of Flowers.
+- Archway of Innovation (lote 76); Pramikon. (16/12: Demonic Consultation, Sword of Hearth and Home, Deadpool, Mr. House, Curse of the Swine, The Mycosynth Gardens, Carpet, Dagger, Grenzo, Reality Chip, Riveteers, Castle Garenbrig, Maralen, Tivit, Obeka consertados, aguardando EXARCH)

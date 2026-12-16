@@ -1,7 +1,7 @@
 // src/motor/estado/lembrancas.ts — o que o motor guarda ou lê "como era": a foto do atacante (Ramses), o X da mágica na
 // pilha (Mana Drain), a ordem do que volta ao grimório (Sensei's Divining Top), todos os marcadores de uma vez (The Ozolith)
 // e o objeto da vez no repetirCada (Rakdos Charm). Saiu daqui para não passar do teto de tamanho (testes/tamanho.test.ts).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
 // "attacked this turn by an Assassin you controlled" (Ramses): vale como o atacante era ao atacar, mesmo fora do campo,
 // com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
@@ -45,3 +45,28 @@ M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   const j = quem === 'cadaAtual' ? ctx.cadaAtual : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
+
+// "equipped creature is all creature types" (Stalactite Dagger, 205.3m): o metamorfo vale já na camada 4, senão o Lord of Atlantis não o vê
+const MORFO_EQ = new WeakMap<object, any>();
+M.morfoEquip = (s: Estatica) => {
+  if (s.modo !== 'continuo' || s.afeta !== 'equipada' || !(s.kw || []).some((k: PalavraChave) => k.k === 'metamorfo') || (s.se && !M.seOk(s.se))) return [];
+  let r = MORFO_EQ.get(s); if (!r) MORFO_EQ.set(s, (r = { kw: [{ k: 'metamorfo' }], ...(s.se ? { se: s.se } : {}) })); return [r]; };
+
+// "you may X. If you do, Y. Do this only if you haven't done it this turn" (limite seFez, Carpet of Flowers):
+// true se esta habilidade já passou da pergunta neste turno (o gatilho sai sem perguntar); senão marca o turno.
+M.jaFezNoTurno = (e: Estado, h: any) => { const T: any = e.turno, ch = h.fonte + ':' + h.fonteTs + ':' + h.gat; T.lim = T.lim || {};
+  if (T.lim[ch]) return true; T.lim[ch] = true; return false; };
+
+// "exchange his text box and another creature's" (Deadpool, Trading Card; 612.1, camada 3 = 613.1c): o texto de cada uma
+// (habilidades e palavras-chave; nome, custo, tipos, P/R e cor ficam) vai para a outra, preso ao objeto (o.texto, mesmo ts)
+const FORA_CAIXA = new Set(['v', 'n', 'id', 'oracleHash', 'custo', 'vm', 'ci', 'cores', 'tipos', 'super', 'sub', 'pt', 'leal',
+  'rev', 'faces', 'forma', 'falta']);
+M.trocaCaixaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'trocarCaixa' && !!s.quem && s.quem.este && M.filtroOk(s.emVez[0].f || {});
+const caixaDe = (d: any) => Object.fromEntries(Object.entries(d).filter(([k]) => !FORA_CAIXA.has(k)));
+M.comCaixa = (d: any, c: any) => ({ ...Object.fromEntries(Object.entries(d).filter(([k]) => FORA_CAIXA.has(k))), ...c });
+M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
+  const cA = caixaDe(M.dadoDe(e, A)), cB = caixaDe(M.dadoDe(e, B));
+  (A.texto || (A.texto = [])).push({ ts: A.ts, caixa: cB }); (B.texto || (B.texto = [])).push({ ts: B.ts, caixa: cA });
+  e.vCamada = (e.vCamada || 0) + 1; M.log(e, A.n, 'troca a caixa de texto com', B.n);
+};
+

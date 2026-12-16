@@ -393,6 +393,10 @@ export interface RxFiltro {
    */
   moidaNoTurno?: boolean;
   /**
+   * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
+   */
+  exiladaNoTurno?: boolean;
+  /**
    * a criatura atacou neste turno (Riders of the Mark e mais 2)
    */
   atacouNoTurno?: boolean;
@@ -906,6 +910,10 @@ export interface RxFx {
     | 'reordenarTopo'
     | 'manifestar'
     | 'pilhasTopo'
+    | 'votar'
+    | 'terminarTurno'
+    | 'rolarDado'
+    | 'trocarCaixa'
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'exilarAtePegar'
@@ -914,7 +922,10 @@ export interface RxFx {
    * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
    */
   talvez?: boolean;
-  decide?: 'voce';
+  /**
+   * talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka)
+   */
+  decide?: 'voce' | 'ativo';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
    */
@@ -1423,6 +1434,22 @@ export interface RxFx {
    */
   vezes?: RxQtd;
   /**
+   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
+   */
+  votos?: string[];
+  /**
+   * rolarDado: quantos lados tem o dado (d6 = 6)
+   */
+  lados?: number;
+  /**
+   * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
+   */
+  maisPorTesouro?: boolean;
+  /**
+   * votar: votos a mais de quem controla ("you may vote an additional time", Tivit)
+   */
+  mais?: number;
+  /**
    * perderAMenosQue: pode descartar uma carta para não perder
    */
   descartar?: boolean;
@@ -1861,6 +1888,7 @@ export interface RxGat {
    * crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: "whenever this Vehicle becomes crewed" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: "whenever a creature you control attacking causes a triggered ability of that creature to trigger" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)
    */
   ev:
+    | 'rolaDado'
     | 'destranca'
     | 'cicla'
     | 'desvira'
@@ -1988,7 +2016,7 @@ export interface RxGat {
    * condição de intervenção ('if …', CR 603.4)
    */
   se?: RxCond;
-  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador';
+  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'seFez';
   talvez?: boolean;
   alvos?: RxAlvo[];
   fx?: RxFxs;
@@ -2009,7 +2037,7 @@ export interface RxGat {
    */
   nesteTurno?: boolean;
   /**
-   * capitulo: número do capítulo da saga; gasta: N de "whenever you expend N" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor)
+   * capitulo: número do capítulo da saga; gasta: N de "whenever you expend N" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor); rolaDado: o mínimo do dado ("whenever you roll a 4 or higher", Mr. House)
    */
   n?: number;
   /**

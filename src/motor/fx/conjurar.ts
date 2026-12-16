@@ -294,9 +294,9 @@ Object.assign(H, {
   escolher: {   // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
     campos: ['o', 'tipos', 'xAte'],   // xAte: número de 0 a N, do maior ao 0 ("pay any amount of {E}": Galvanic Discharge)
     qtd: q => q === undefined,
-    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
+    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || f.o === 'nome' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : null;   // Season of Gathering
+      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : f.o === 'nome' ? M.nomesDoGrimorio(e, ctx.voce) : null;   // Season of Gathering
       if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
       else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
@@ -305,7 +305,7 @@ Object.assign(H, {
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
       const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
-      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : f.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v }) };
+      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : f.o === 'nome' ? { nome: r.v } : f.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
   },

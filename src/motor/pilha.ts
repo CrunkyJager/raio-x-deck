@@ -180,7 +180,7 @@ const PROC = {
       const mn = (porMana ? a.xMin : c.sacrificar.xMin) || 0;
       const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
       if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
-      x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
+      x = ask(j, 'x', M.opsXAtivar(e, a, ctx, mn, mx), { id: o.id }).v;   // só os X com alvo (alvos-x.ts)
     }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
     const modos = modalTopo(a as any) ? escolherModos(e, j, a as any, a.fx[0], ask, o.id) : null;   // 602.2b → 601.2b (Breya)
@@ -203,7 +203,7 @@ const PROC = {
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length ? { mem: { desan } } : {}) } };   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
     e.objs[id] = h; e.pilha.push(id);
     M.eventosAlvo(e, alvos, id, true);
-    if (mana) pagarMana(e, j, pl, mana, x, pa);
+    if (mana) { (h.pil as any).tesouros = M.manaDeTesouro(e, pl); pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan);
@@ -267,7 +267,8 @@ const PROC = {
     const ctx = P.ctx = P.ctx || { resHab: P.resHab, voce: j, este: o.hab ? o.hab.fonte : o.id, x: pil.x, tirados: pil.tirados || 0, alvos: pil.alvos || [], defAlvos: d.alvos || [], ilegal: P.ilegal, lki: pil.lki, item: o.id, ev: pil.ev || null, opc: pil.opc || null, sac: pil.sac || null, vir: pil.vir || null, rev: pil.rev || null, ...(pil.mem || {}) };
     if (o.hab && o.hab.talvez && !P.talvez) {                      // CR 603.5: "you may" do gatilho inteiro, escolhido ao resolver
       if (ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'gatilho', id: o.hab.fonte, n: o.n }).a === 'nao') { e.proc = null; M.log(e, o.n, 'gatilho: escolheu não fazer'); tirarDaPilha(e, o); return; }
-      P.talvez = true; ctx.talvezGat = true; ask.etapa();   // "you may X. If you do, Y" (Sanctum of Calm Waters): o se.pagou lê o sim do gatilho
+      P.talvez = true; ctx.talvezGat = true; if (o.hab.seFez && M.jaFezNoTurno(e, o.hab)) { e.proc = null; tirarDaPilha(e, o); return; }
+      ask.etapa();   // "you may X. If you do, Y" (Sanctum of Calm Waters): o se.pagou lê o sim do gatilho
     }
     while (P.i < fx.length) {
       M.executar(e, fx[P.i], ctx, ask);
