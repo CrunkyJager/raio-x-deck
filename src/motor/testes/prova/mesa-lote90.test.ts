@@ -399,3 +399,73 @@ prova(UGN, '−11 com lealdade 7 não é oferecida; com 11 sim: busco qualquer n
   ok(!vistas.includes(GB) && !vistas.includes('Wastes'), 'colorida e terreno não aparecem: ' + [...new Set(vistas)]); ok(exil(e).includes('Sol Ring') && exil(e).includes('Mind Stone'), 'exiladas: ' + exil(e)); ok(!noCampo(e, 0).includes(UGN), 'Ugin morreu (11 de 11)');
   if (!e.perg) M.avancar(e); const ofer = conjuraveis(e); ok(ofer.includes('Sol Ring') && ofer.includes('Mind Stone'), 'sem terreno nenhum, as duas são oferecidas de graça: ' + ofer); conj(e, 'Sol Ring'); resolveTudo(e); ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring conjurada sem pagar');
 });
+
+// ---------- Renewed Solidarity ----------
+const RS = 'Renewed Solidarity', GI = 'Goblin Instigator';
+const solidariedade = (campo: any[], mao: any[] = []) => { const e = cena({ campo: [...terr(3, PL), ...campo], mao: [[0, RS], A, ...mao] }); joga(e, RS, tipoEsc(/Goblin/)); return e; };
+prova(RS, '{2}{W} encantamento: ao entrar escolho um tipo de criatura; minhas criaturas desse tipo ganham +1/+0 (as de outro tipo e as do oponente não)', () => {
+  ok(podeConjurar(cena({ campo: terr(3, PL), mao: [[0, RS], A] }), RS), 'três Planícies'); ok(!podeConjurar(cena({ campo: [...terr(2, PL)], mao: [[0, RS], A] }), RS), 'duas não'); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, RS], A] }), RS), 'sem branco não');
+  const e = solidariedade([[0, GI], [0, GB], [1, GI]]); igual(pt(e, objN(e, 0, GI)), [2, 1], 'Goblin meu +1/+0 (1/1 → 2/1)'); igual(pt(e, objN(e, 0, GB)), [2, 2], 'Urso (Urso, não Goblin) não'); igual(pt(e, objN(e, 1, GI)), [1, 1], 'o Goblin do oponente não');
+});
+prova(RS, 'o tipo escolhido vale: escolhendo Bear o Urso ganha e o Goblin não; criaturas que entrarem depois também ganham', () => {
+  const e = cena({ campo: [...terr(3, PL), [0, GB], [0, GI]], mao: [[0, RS], A] }); joga(e, RS, tipoEsc(/^Bear$/)); igual(pt(e, objN(e, 0, GB)), [3, 2], 'Urso +1/+0'); igual(pt(e, objN(e, 0, GI)), [1, 1], 'Goblin sem');
+  const f = solidariedade([...terr(3, MT)], [[0, GI]]); joga(f, GI); const g = fichas(f, 0).find((o: any) => o.n === 'Goblin Token')!; igual(pt(f, g), [2, 1], 'a ficha Goblin 1/1 vira 2/1');
+});
+prova(RS, 'no meu fim de turno, para cada ficha do tipo escolhido que ENTROU NESTE TURNO eu crio uma cópia (a ficha do Goblin Instigator gera mais uma)', () => {
+  const e = solidariedade([...terr(3, MT)], [[0, GI]]); joga(e, GI); igual(nFichas(e, 'Goblin'), 1, 'uma ficha'); noFinal(e); igual(nFichas(e, 'Goblin'), 2, 'cópia no fim do turno'); igual(pt(e, fichas(e, 0)[1]), [2, 1], 'a cópia também ganha +1/+0');
+});
+prova(RS, 'a ficha que entrou em turno anterior não é copiada de novo; outro tipo de ficha (Tesouro) e ficha do oponente também não', () => {
+  const e = solidariedade([...terr(3, MT)], [[0, GI]]); joga(e, GI); noFinal(e); igual(nFichas(e, 'Goblin'), 2); proxManut(e); proxManut(e); noFinal(e); igual(nFichas(e, 'Goblin'), 2, 'sem novas cópias no turno seguinte');
+  const f = solidariedade([...terr(4, MT)], [[0, PP], [0, HG], [0, GB]]); joga(f, PP, escolhe(f, HG)); igual(tesouros(f).length, 2); noFinal(f); igual(tesouros(f).length, 2, 'Tesouro não é do tipo');
+});
+prova(RS, 'duas fichas do tipo entrando no mesmo turno: duas cópias no fim do turno (uma por ficha)', () => {
+  const e = solidariedade([...terr(6, MT)], [[0, GI], [0, GI]]); joga(e, GI); joga(e, GI); igual(nFichas(e, 'Goblin'), 2); noFinal(e); igual(nFichas(e, 'Goblin'), 4, 'uma cópia por ficha');
+});
+
+// ---------- Sword of Vengeance ----------
+const SV = 'Sword of Vengeance';
+const equipaSV = (e: any, alvo: string) => { e.perg = null!; M.avancar(e); const k = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === SV).length - 1; ativa(e, SV, Math.max(0, k)); resolveTudo(e, alvoN(e, alvo)); };
+prova(SV, '{3} equipamento: custo; equipar {3} (só com três terrenos livres)', () => {
+  ok(podeConjurar(cena({ campo: terr(3, W), mao: [[0, SV], A] }), SV), 'três terrenos'); ok(!podeConjurar(cena({ campo: terr(2, W), mao: [[0, SV], A] }), SV), 'dois não');
+  ok(!podeAtivar(cena({ campo: [...terr(2, W), [0, SV], [0, GB]], mao: [A] }), SV), 'equipar com 2 não'); ok(podeAtivar(cena({ campo: [...terr(3, W), [0, SV], [0, GB]], mao: [A] }), SV), 'equipar com 3');
+  const e = cena({ campo: terr(3, W), mao: [[0, SV], A] }); joga(e, SV); const o = objN(e, 0, SV); ok(M.temTipo(e, o, 'Artifact') && subs(e, o).includes('Equipment'), 'artefato equipamento');
+});
+prova(SV, 'equipada: +2/+0, vigilância, atropelar, rapidez e ataque primeiro; a criatura sem a espada não tem nada disso', () => {
+  const e = cena({ campo: [...terr(3, W), [0, SV], [0, GB], [0, HG]], mao: [A] }); equipaSV(e, GB); const o = objN(e, 0, GB); igual(pt(e, o), [4, 2]); for (const k of ['primeiroAtaque', 'vigilancia', 'atropelar', 'pressa']) ok(kw(e, o, k), 'tem ' + k);
+  const h = objN(e, 0, HG); igual(pt(e, h), [3, 3]); ok(!kw(e, h, 'primeiroAtaque') && !kw(e, h, 'pressa'), 'o Gigante não');
+});
+prova(SV, 'rapidez de verdade: criatura recém-chegada equipada ataca no mesmo turno e a vigilância a mantém desvirada', () => {
+  const e = cena({ campo: [...terr(3, W), [0, SV], [0, GB, { doente: true }]], mao: [A] }); equipaSV(e, GB); ataca(e, GB); igual(vida(e, 1), 36, '4 de dano'); ok(!objN(e, 0, GB).virada, 'vigilância: não virou');
+});
+prova(SV, 'ataque primeiro: Urso 4/2 equipado bloqueado por Hill Giant 3/3 mata o Gigante antes e sobrevive', () => {
+  const e = cena({ campo: [...terr(3, W), [0, SV], [0, GB], [1, HG]], mao: [A] }); equipaSV(e, GB); ataca2(e, [objN(e, 0, GB)], bloqueia); ok(cemit(e, 1).includes(HG), 'Gigante morreu'); ok(noCampo(e, 0).includes(GB), 'o Urso vive');
+});
+prova(SV, 'atropelar de verdade: 4 de poder contra Fog Bank 0/2 passa 2 ao jogador', () => {
+  const e = cena({ campo: [...terr(3, W), [0, SV], [0, GB], [1, 'Fog Bank']], mao: [A] }); equipaSV(e, GB); ataca2(e, [objN(e, 0, GB)], bloqueia); igual(vida(e, 1), 38);
+});
+prova(SV, 'reequipar em outra criatura: a primeira perde tudo; só criatura minha pode ser alvo', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(6, W), [0, SV], [0, GB], [0, HG], [1, LE]], mao: [A] }); equipaSV(e, GB); e.perg = null!; M.avancar(e); const k = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === SV).length - 1; ativa(e, SV, Math.max(0, k)); resolveTudo(e, ou(noAlvo(e, l), alvoN(e, HG)));
+  ok(!l.includes(LE), 'criatura do oponente não é alvo: ' + l); igual(pt(e, objN(e, 0, GB)), [2, 2], 'Urso sem espada'); igual(pt(e, objN(e, 0, HG)), [5, 3], 'Gigante com +2'); ok(kw(e, objN(e, 0, HG), 'pressa') && !kw(e, objN(e, 0, GB), 'pressa'));
+});
+prova(SV, 'a criatura morre: a espada fica no campo, desequipada', () => {
+  const e = cena({ campo: [...terr(3, W), [0, SV], [0, GB]], mao: [A] }); equipaSV(e, GB); morre(e, objN(e, 0, GB)); ok(noCampo(e, 0).includes(SV), 'a espada fica'); ok(cemit(e).includes(GB));
+});
+
+// ---------- Unmarked Grave ----------
+const buscaN = (e: any, n: string) => (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.a === 'buscar' && e.objs[o.id]?.n === n) : -1;
+const buscaVe = (e: any, l: string[]) => (p: any) => { if (p.tipo === 'buscar') l.push(...p.ops.filter((o: any) => o.a === 'buscar').map((o: any) => e.objs[o.id]?.n)); return -1; };
+const buscaNada = (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1;
+const UMG = 'Unmarked Grave';
+prova(UMG, '{1}{B} feitiço: custo; procuro uma carta NÃO lendária e a ponho no cemitério (a mágica também vai ao cemitério)', () => {
+  ok(podeConjurar(cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }), UMG), 'duas terras com preto'); ok(!podeConjurar(cena({ campo: [[0, SW]], mao: [[0, UMG], A] }), UMG), 'uma não'); ok(!podeConjurar(cena({ campo: terr(2, W), mao: [[0, UMG], A] }), UMG), 'sem preto não');
+  const e = cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }); noGrim(e, LB); const g = grim(e); joga(e, UMG, buscaN(e, LB)); ok(cemit(e).includes(LB) && cemit(e).includes(UMG), 'Bolt no cemitério'); igual(grim(e), g - 1, 'uma carta a menos no grimório'); igual(mao(e), 1, 'nada vai para a mão');
+});
+prova(UMG, 'lendárias não aparecem na busca (criatura, terreno e planeswalker lendários); as comuns sim', () => {
+  const e = cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }); noGrim(e, MAZ); noGrim(e, URBG); noGrim(e, 'Chandra, Torch of Defiance'); noGrim(e, GB); noGrim(e, 'Sol Ring'); const v: string[] = [];
+  joga(e, UMG, ou(buscaVe(e, v), buscaN(e, 'Sol Ring'))); const u = new Set(v); ok(u.has(GB) && u.has('Sol Ring') && u.has('Wastes'), 'comuns: ' + [...u]); ok(!u.has(MAZ) && !u.has(URBG) && !u.has('Chandra, Torch of Defiance'), 'lendárias fora: ' + [...u]); ok(cemit(e).includes('Sol Ring'));
+});
+prova(UMG, 'posso procurar uma criatura para animar depois ou não achar nada (recusar); embaralha o grimório', () => {
+  const e = cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }); const topo = ['Sol Ring', 'Mind Stone', GB, HG, LE]; for (const n of [...topo].reverse()) noGrim(e, n); const antes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n).slice(-5);
+  joga(e, UMG, buscaN(e, HG)); const depois = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); ok(cemit(e).includes(HG), 'Gigante no cemitério'); ok(JSON.stringify(depois.slice(-4)) !== JSON.stringify(antes.filter((n: string) => n !== HG)) || JSON.stringify(depois.slice(0, 4)) !== JSON.stringify(antes.filter((n: string) => n !== HG)), 'a ordem mudou (embaralhou)');
+  const f = cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }); noGrim(f, LB); const g = grim(f); joga(f, UMG, buscaNada); igual(grim(f), g, 'nada tirado'); ok(!cemit(f).includes(LB));
+});
