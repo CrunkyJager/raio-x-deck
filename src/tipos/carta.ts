@@ -1143,6 +1143,10 @@ export interface RxFx {
    */
   com?: RxObjeto;
   /**
+   * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
+   */
+  pares?: boolean;
+  /**
    * mana: só pode ser gasta em mágica/habilidade que bata no filtro (Unclaimed Territory, Cavern of Souls)
    */
   so?: RxFiltro;
@@ -1209,7 +1213,7 @@ export interface RxFx {
    */
   aleatorio?: boolean;
   /**
-   * op mana com prod em lista: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha); sem ele as qtd saem todas numa cor só
+   * op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha; "of colors", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só
    */
   combinar?: boolean;
   /**

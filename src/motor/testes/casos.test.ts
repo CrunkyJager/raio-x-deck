@@ -13525,6 +13525,14 @@ caso('207.2c', 'palavra de habilidade ("Unlock Ability —", Sphere Grid) não t
   ok(!M.temKw(e, l, 'alcance') && !M.temKw(e, l, 'atropelar'), 'Elfo sem marcador não');
   ok(!M.temKw(e, h, 'alcance') && !M.temKw(e, h, 'atropelar'), 'criatura do oponente com marcador não');
 });
+caso('701.14', 'lutar em pares (pares: "each of those tokens fights a different one of those creatures"): cada ficha luta com uma criatura diferente; ficha que sobra não luta', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [1, 'Colossal Dreadmaw']] });
+  const fs = M.criarFichas(e, 0, { pt: [4, 4], cores: 'G', tipos: ['Creature'], sub: ['Beast'] }, 3);
+  M.executar(e, { op: 'lutar', em: 'criadas', com: { todos: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' } }, pares: true },
+    ctxT(0, { criadas: fs.map((o: Obj) => ({ id: o.id, ts: o.ts })) }), null);
+  igual([objN(e, 1, 'Hill Giant').dano, objN(e, 1, 'Colossal Dreadmaw').dano], [4, 4], 'cada criatura lutou uma vez');
+  igual(fs.map((o: Obj) => o.dano).sort(), [0, 3, 6], 'uma ficha levou 3, outra 6, a terceira não lutou');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

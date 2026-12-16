@@ -390,7 +390,7 @@ reprovada('Steel Hellkite', '{X}: destruir cada permanente não terreno com valo
 
 // ---------- Ezuri's Predation ----------
 const EP = "Ezuri's Predation";
-reprovada("Ezuri's Predation", 'para cada criatura dos oponentes crio uma Fera Phyrexiana 4/4 verde; cada ficha luta com uma criatura diferente', 'o banco anota em falta: as lutas não existem; as fichas 4/4 (uma por criatura dos oponentes) saem certo mas nada luta, as criaturas dos oponentes não morrem', () => {
+prova("Ezuri's Predation", 'para cada criatura dos oponentes crio uma Fera Phyrexiana 4/4 verde; cada ficha luta com uma criatura diferente', () => {
   const e = cena({ campo: [...terr(8, FO), [1, HG], [1, GB], [0, LE]], mao: [[0, EP], A] }); joga(e, EP); const f = fichas(e, 0);
   igual(f.length, 2, 'duas fichas (duas criaturas dele; a minha não conta)'); ok(f.every((o: any) => igual(pt(e, o), [4, 4]) === undefined && subs(e, o).includes('Beast') && subs(e, o).includes('Phyrexian')));
   ok(cemit(e, 1).includes(HG) && cemit(e, 1).includes(GB), 'as duas criaturas dele morrem na luta 4/4: ' + cemit(e, 1)); igual(f.map((o: any) => o.dano).sort(), [2, 3], 'as Feras levam 3 e 2 de dano');
