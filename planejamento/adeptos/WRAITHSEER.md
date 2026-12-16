@@ -5,17 +5,21 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - c1414038 Magus Lucea Kane; 04ec8dd4 Esika, Zo-Zu (+ Polluted Bonds), Commodore Guff — PROVADAS (EXARCH @ 32f895db).
 - c9bd4b28 Zoyowa's Justice (descobrir com quem) e Kozilek's Command (modo com alvo testado com X livre).
 
-## Em andamento, SEM commit (no worktree; cópia em planejamento/adeptos/wraithseer-wip-1612.patch)
-- Three Tree Mascot: limite umaPorTurno na mana (mana.ts varreFontes/ativarMana, mana-plano.ts filtrosDeMana).
-  Falha: agora nem o 1º Llanowar sai (opções: passar, conjurar Ornithopter, mana do Mascot). Suspeita: o plano
-  (mana-plano.ts ~l.156, ativarMana) roda e grava o uso antes de pagar de verdade, ou o filtro entra duas vezes.
-- Ramses: condição nova `se.atacadoPor` (esquema + carta.ts gerado + efeitos.ts seOk + filtros.ts condicao) e gatilho
-  perdeJogo jog qualquer → ganharJogo. Prova falha: "venci, mesmo com o terceiro jogador vivo" — conferir se o
-  'qualquer' do relJog vale e se r.jog bate com o jogador que perdeu (o objeto ainda vivo?).
+## Feito (rodada 2, 16/12)
+- Three Tree Mascot: o limite uma vez por turno vale na habilidade de mana (mana.ts/mana-plano.ts); o motor já estava certo,
+  a prova tentava conjurar o 2º Llanowar e quebrava — agora confere com podeConjurar.
+- Ramses: condição `se.atacadoPor` (esquema, carta.ts, efeitos.ts, filtros.ts) e aceita em gatilho (gatilhos.ts:37 — era isso
+  que travava); prova com controle (Urso não é Assassino: não vence).
+- EXARCH @ 1b549723: Zoyowa's Justice e Kozilek's Command PROVADAS.
 
 ## Abertas (fila)
 - Maralen: uma vez por turno, entre todas as exiladas pela Maralen no turno (precisa permissão de grupo, não por gatilho).
 - Tivit (voto de todos), Pramikon (lugar à mesa/direção), Deadpool (trocar caixa de texto), Mr. House (evento de dado +
   mana de Tesouro gasta), Obeka (terminar o turno, 723.1), The Reality Chip (jogar do topo).
-- FARSEER 16/12 (ramo origin/prova-sonnet-62 @ d8e160e9): Stalactite Dagger (todos os tipos de criatura de verdade,
+- EXARCH 16/12 (em provas-falhas): Grenzo, Havoc Raiser (modo incitar nunca oferecido).
+- FARSEER/EXARCH 16/12: Stalactite Dagger (todos os tipos de criatura de verdade,
   não só a palavra metamorfo) e Carpet of Flowers (recusar a mana não gasta a vez do turno).
+- Lote 64 (ramo origin/prova-sonnet-64 @ 8e7cdc7e, mesa-lote64.test.ts; depois das acima): Mana Drain (X da anulada no
+  valor de mana), Animate Dead (proteção contra preto: Aura ao cemitério e criatura sacrificada), Sensei's Divining Top
+  ({1} não pergunta a ordem; Ponder/Preordain usam o mesmo cavar), Sylvan Library (3ª escolha; carta paga volta ao topo).
+  Conferir cada uma pelo Oracle antes de mexer.

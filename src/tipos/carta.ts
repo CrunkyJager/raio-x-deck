@@ -1594,6 +1594,10 @@ export interface RxCond {
    */
   portadorDoAnel?: boolean | 'este';
   /**
+   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
+   */
+  atacadoPor?: RxFiltro;
+  /**
    * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map)
    */
   maisTerrenosOponente?: 'algum' | 'doEvento';

@@ -177,10 +177,10 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
 // molde: as de parte restrita ficam marcadas (dep) para o pacote ser lido com cada 'para'
 function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r: FonteMana[], molde: boolean, usados = new Set<number>()) {
   for (const id of e.campo) {
-    const o = e.objs[id];
-    if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
+    const o = e.objs[id]; if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
       if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
+      if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // "activate only once each turn" (Three Tree Mascot)
       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: M.pesoCustoMana(a.custo) }); return; }
       const p = M.pacotesDe(e, o, a, { para });
@@ -195,6 +195,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
   const p = M.pacotesDe(e, o, a, { para })[escolha];
   pagarCustoAtv(e, o, a.custo);
+  if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
   M.extraMana(e, a, j, id, p, para);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)
