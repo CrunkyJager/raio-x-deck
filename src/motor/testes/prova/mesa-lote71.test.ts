@@ -208,12 +208,12 @@ prova('Whip of Erebos', 'minhas criaturas têm vínculo com a vida; {2}{B}{B},{T
 });
 
 // ---------- terrenos ----------
-reprovada('Riveteers Overlook', 'ao entrar, sacrifique; então busque Pântano, Montanha ou Floresta básico, virado, e ganhe 1', 'é sacrificado ao entrar e o "quando fizer" não acontece: não busca o básico nem ganha 1', () => {
+prova('Riveteers Overlook', 'ao entrar, sacrifique; então busque Pântano, Montanha ou Floresta básico, virado, e ganhe 1', () => {   // conserto: sacrificar em este marca o pagou (fx/zonas.ts)
   const X = 'Riveteers Overlook';
   const e = cena({ mao: [[0, X], A] }); for (const n of ['Overgrown Tomb', IS, PL, MT]) noGrim(e, n); const ofer: string[] = []; terreno(e, X, p => { if (p.tipo === 'buscar') ofer.push(...p.ops.filter((o: any) => o.id !== undefined || o.o !== undefined).map((o: any) => e.objs[o.id ?? o.o].n)); return escolhe(e, MT)(p); });
   ok(cemit(e).includes(X), 'sacrificado'); ok(objN(e, 0, MT)?.virada); igual(vida(e, 0), 41); ok(!ofer.includes(IS) && !ofer.includes(PL) && !ofer.includes('Overgrown Tomb'), 'só os três básicos: ' + ofer);
 });
-reprovada('Castle Garenbrig', 'entra virado a menos que eu controle Floresta; {T}: {G}; {2}{G}{G},{T}: seis {G} só para criaturas', 'a habilidade {2}{G}{G},{T}: seis {G} não é usada nem oferecida (Colossal Dreadmaw não é conjurável com o Castle e quatro Florestas). Entrar virado e {G} saem certos', () => {
+prova('Castle Garenbrig', 'entra virado a menos que eu controle Floresta; {T}: {G}; {2}{G}{G},{T}: seis {G} só para criaturas', () => {   // conserto: filtro de mana restrita entra no plano (mana-plano.ts)
   const X = 'Castle Garenbrig';
   const ent = (...c: any[]) => { const e = cena({ campo: c, mao: [[0, X], A] }); terreno(e, X); return { e, o: objN(e, 0, X) }; };
   ok(ent().o.virada); ok(!ent([0, FO]).o.virada); ok(!ent([0, 'Overgrown Tomb']).o.virada, 'tipo Floresta vale'); ok(ent([1, FO]).o.virada);
