@@ -339,32 +339,35 @@ prova('Chandra, Torch of Defiance', '+1: se eu não conjuro a carta exilada, ela
   const f = cena({ campo: [pw(CH, 4)], mao: [A] }); noGrim(f, MT); meu(f, CH, ou(opJogar)); igual(vida(f, 1), 38, 'terreno não se conjura: sempre 2 de dano'); ok(exil(f).includes(MT));
   const s = cena({ campo: [pw(CH, 4)], mao: [A] }); noGrim(s, HG); meu(s, CH, opJogar); igual(vida(s, 1), 38, 'sem mana não conjura: 2 de dano'); ok(exil(s).includes(HG));
 });
-reprovada('Chandra, Torch of Defiance', '+1: adiciono {R}{R} e a lealdade sobe 1 (só uma habilidade de lealdade por turno)', 'a mana da Chandra (+1: Add {R}{R}) sai sem pagar o +1: a lealdade fica em 4, não conta como habilidade do turno e a opção "mana" volta a ser oferecida (três cliques dão {R}×6)', () => {
-  const e = cena({ campo: [pw(CH, 4)], mao: [A] }); M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'mana' && e.objs[o.id].n === CH); ok(k >= 0, 'a mana da Chandra é uma opção'); M.responder(e, k); igual(e.jogs[0].reserva.R, 2, 'RR na reserva');
-  igual(lo(e), 5, '+1 ao produzir'); ok(!e.perg.ops.some((o: any) => o.a === 'mana' && e.objs[o.id].n === CH), 'só uma vez por turno');
+prova('Chandra, Torch of Defiance', '+1: adiciono {R}{R} e a lealdade sobe 1 (só uma habilidade de lealdade por turno)', () => {
+  // 605.1a: habilidade de lealdade nunca é de mana — é ativada como as outras (+1 pago ao ativar), usa a pilha e a mana fica na reserva
+  const e = cena({ campo: [pw(CH, 4)], mao: [A] }); ok(habs(e, CH).includes(1), 'o +1 de mana é uma habilidade ativada');
+  ok(!e.perg.ops.some((o: any) => o.a === 'mana' && e.objs[o.id].n === CH), 'não é opção de mana');
+  ativa(e, CH, 1); igual(lo(e), 5, '+1 ao ativar'); resolveTudo(e); igual(e.jogs[0].reserva.R, 2, 'RR na reserva');
+  ok(habs(e, CH).length === 0, 'só uma por turno');
 });
-prova('Chandra, Torch of Defiance', '+1: a mana RR existe como fonte de {R}{R}', () => {
-  const e = cena({ campo: [pw(CH, 4)], mao: [A] }); e.perg = null!; M.avancar(e); const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === objN(e, 0, CH).id).flatMap((x: any) => x.pacotes);
-  ok(ps.some((p: any) => p.R === 2), 'oferece {R}{R}: ' + JSON.stringify(ps)); ok(ps.every((p: any) => p.R === 2 && !p.G && !p.C), 'só {R}{R}');
+prova('Chandra, Torch of Defiance', '+1 de mana não é fonte de mana (605.1a): não paga uma mágica no meio da conjuração', () => {
+  const e = cena({ campo: [pw(CH, 4)], mao: [A] }); e.perg = null!; M.avancar(e); const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === objN(e, 0, CH).id);
+  igual(ps.length, 0, 'fora das fontes: ' + JSON.stringify(ps)); ok(!podeConjurar(cena({ campo: [pw(CH, 4)], mao: [[0, GB], A] }), GB), 'o Urso não se paga com ela');
 });
 prova('Chandra, Torch of Defiance', '−3: 4 de dano a criatura alvo; lealdade 4 → 1', () => {
-  const e = cena({ campo: [pw(CH, 4), [1, HG], [1, 'Serra Angel']], mao: [A] }); const ks = habs(e, CH); ok(ks.length >= 2, 'habilidades oferecidas: ' + ks); meu(e, CH, alvoN(e, 'Serra Angel'), 1); ok(cemit(e, 1).includes('Serra Angel'), '4 de dano mata o Anjo 4/4'); igual(lo(e), 1); ok(noCampo(e, 1).includes(HG));
-  const f = cena({ campo: [pw(CH, 4), [1, 'Wall of Omens']], mao: [A] }); const l: string[] = []; meu(f, CH, noAlvo(f, l), 1); ok(!l.includes('j1'), 'só criatura é alvo (nada de jogador): ' + l);
+  const e = cena({ campo: [pw(CH, 4), [1, HG], [1, 'Serra Angel']], mao: [A] }); const ks = habs(e, CH); ok(ks.length >= 2, 'habilidades oferecidas: ' + ks); meu(e, CH, alvoN(e, 'Serra Angel'), 2); ok(cemit(e, 1).includes('Serra Angel'), '4 de dano mata o Anjo 4/4'); igual(lo(e), 1); ok(noCampo(e, 1).includes(HG));
+  const f = cena({ campo: [pw(CH, 4), [1, 'Wall of Omens']], mao: [A] }); const l: string[] = []; meu(f, CH, noAlvo(f, l), 2); ok(!l.includes('j1'), 'só criatura é alvo (nada de jogador): ' + l);
 });
 prova('Chandra, Torch of Defiance', 'com lealdade 2 o −3 não é oferecido (não dá para pagar); uma habilidade de lealdade por turno; só em velocidade de feitiço', () => {
-  const e = cena({ campo: [pw(CH, 2), [1, HG]], mao: [A] }); ok(habs(e, CH).length === 1, 'só o +1 de exilar (o −3 e o −7 não)'); const f = cena({ campo: [pw(CH, 4), [1, HG]], mao: [A] }); meu(f, CH, alvoN(f, HG), 1); ok(habs(f, CH).length === 0, 'só uma por turno');
+  const e = cena({ campo: [pw(CH, 2), [1, HG]], mao: [A] }); igual(habs(e, CH), [0, 1], 'só os dois +1 (o −3 e o −7 não)'); const f = cena({ campo: [pw(CH, 4), [1, HG]], mao: [A] }); meu(f, CH, alvoN(f, HG), 2); ok(habs(f, CH).length === 0, 'só uma por turno');
   const s = cena({ campo: [pw(CH, 4)], mao: [A] }); oponenteConjura(s, DV, 4); ok(!s.perg.ops.some((o: any) => o.a === 'ativar' && s.objs[o.id].n === CH), 'não com algo na pilha / turno dele');
 });
 prova('Chandra, Torch of Defiance', '−3 com lealdade 3 mata a Chandra (vai ao cemitério, lealdade 0) e o dano sai', () => {
-  const e = cena({ campo: [pw(CH, 3), [1, HG]], mao: [A] }); meu(e, CH, alvoN(e, HG), 1); ok(cemit(e, 1).includes(HG)); ok(!noCampo(e, 0).includes(CH), 'Chandra sem lealdade vai embora'); ok(cemit(e).includes(CH));
+  const e = cena({ campo: [pw(CH, 3), [1, HG]], mao: [A] }); meu(e, CH, alvoN(e, HG), 2); ok(cemit(e, 1).includes(HG)); ok(!noCampo(e, 0).includes(CH), 'Chandra sem lealdade vai embora'); ok(cemit(e).includes(CH));
 });
 prova('Chandra, Torch of Defiance', '−7: emblema "quando eu conjurar uma mágica, 5 de dano a qualquer alvo"; Chandra com 7 vai ao cemitério e o emblema fica', () => {
-  const e = cena({ campo: [pw(CH, 7), [1, GB], ...terr(2, MT)], mao: [[0, BW], [0, BW], A] }); ok(habs(e, CH).length === 3, 'com 7 há três habilidades: ' + habs(e, CH)); meu(e, CH, nada, 2); ok(!noCampo(e, 0).includes(CH), 'lealdade 0: some');
+  const e = cena({ campo: [pw(CH, 7), [1, GB], ...terr(2, MT)], mao: [[0, BW], [0, BW], A] }); ok(habs(e, CH).length === 4, 'com 7 há as quatro habilidades: ' + habs(e, CH)); meu(e, CH, nada, 3); ok(!noCampo(e, 0).includes(CH), 'lealdade 0: some');
   const v = vida(e, 1); joga(e, BW, alvoJ(1)); igual(vida(e, 1), v - 5 - 3, '5 do emblema (qualquer alvo) + 3 do Boltwave'); joga(e, BW, alvoJ(1)); igual(vida(e, 1), v - 16, 'vale a cada mágica');
 });
 prova('Chandra, Torch of Defiance', 'emblema: o dano pode ir em criatura; mágica do oponente não dispara; sem o −7 não há emblema', () => {
-  const e = cena({ campo: [pw(CH, 7), ...terr(2, MT), [1, HG]], mao: [[0, GB], [0, BW], A] }); meu(e, CH, nada, 2); joga(e, BW, alvoN(e, HG)); ok(cemit(e, 1).includes(HG), '5 de dano mata o Gigante');
-  const f = cena({ campo: [pw(CH, 6), [1, GB], ...terr(2, MT)], mao: [[0, BW], A] }); ok(habs(f, CH).length === 2, 'lealdade 6: +1 e −3, sem o −7: ' + habs(f, CH)); const v = vida(f, 1); joga(f, BW); igual(vida(f, 1), v - 3, 'sem emblema só os 3 do Boltwave');
+  const e = cena({ campo: [pw(CH, 7), ...terr(2, MT), [1, HG]], mao: [[0, GB], [0, BW], A] }); meu(e, CH, nada, 3); joga(e, BW, alvoN(e, HG)); ok(cemit(e, 1).includes(HG), '5 de dano mata o Gigante');
+  const f = cena({ campo: [pw(CH, 6), [1, GB], ...terr(2, MT)], mao: [[0, BW], A] }); ok(habs(f, CH).length === 3, 'lealdade 6: os dois +1 e o −3, sem o −7: ' + habs(f, CH)); const v = vida(f, 1); joga(f, BW); igual(vida(f, 1), v - 3, 'sem emblema só os 3 do Boltwave');
 });
 
 // ---------- Contagion Clasp ----------

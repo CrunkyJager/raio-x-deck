@@ -13600,6 +13600,18 @@ caso('601.2d', 'dividir: o total é o do efeito cuja condição vale com o X anu
     igual(e.jogs[1].zonas.cemiterio.length, 2, `X=${x}: ${total - 2} + 2 matam os dois`);
   }
 });
+caso('605.1a', 'habilidade de lealdade que adiciona mana NÃO é de mana: paga a lealdade ao ativar, usa a pilha e não é fonte para pagar custo (Chandra, Novice Pyromancer −1)', () => {
+  const e = cena({ campo: [[0, 'Chandra, Novice Pyromancer', { obj: { marc: { loyalty: 3 } } }]], mao: [[0, 'Goblin Guide']] });
+  const ch = objN(e, 0, 'Chandra, Novice Pyromancer'); M.avancar(e);
+  ok(!M.fontesDeMana(e, 0).some((f: any) => f.id === ch.id), 'fora das fontes de mana'); ok(!opsDe(e, 'mana').some(o => o.id === ch.id), 'não é opção de mana');
+  ok(!opsDe(e, 'conjurar').some(o => e.objs[o.id].n === 'Goblin Guide'), 'o Goblin Guide ({R}) não se paga com ela');
+  const { passo, n } = e.turno; let viuNaPilha = false;
+  M.responder(e, e.perg.ops.findIndex(o => o.a === 'ativar' && o.id === ch.id && o.k === 1), (x: Estado) => {
+    if (x.pilha.length === 1 && x.jogs[0].reserva.R === 0) viuNaPilha = true; return x.turno.passo !== passo || x.turno.n !== n; });
+  igual(ch.marc.loyalty, 2, '−1 pago ao ativar'); ok(viuNaPilha, 'foi à pilha antes de a mana vir');
+  resolveCom(e); igual(e.jogs[0].reserva.R, 2, 'RR ao resolver'); ok(!opsDe(e, 'ativar').some(o => o.id === ch.id), 'uma de lealdade por turno');
+  conj(e, 'Goblin Guide'); resolveCom(e); ok(e.campo.some(id => e.objs[id].n === 'Goblin Guide'), 'a reserva paga o Goblin Guide depois');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

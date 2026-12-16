@@ -2973,6 +2973,7 @@
     "fx"
    ],
    "additionalProperties": false,
+   "not": { "required": ["deMana", "lealdade"], "description": "605.1a: habilidade de lealdade nunca é de mana (usa a pilha e paga a lealdade ao ativar): \"+1: Add {R}{R}\" vai sem deMana (Chandra, Torch of Defiance)" },
    "properties": {
     "custo": {
      "$ref": "#/$defs/custoAtv"
