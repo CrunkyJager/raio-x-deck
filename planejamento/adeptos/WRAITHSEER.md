@@ -14,6 +14,7 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - EXARCH @ 1b549723: Zoyowa's Justice e Kozilek's Command PROVADAS.
 
 ## Abertas (fila)
+- PRIMEIRO: Ramses de novo (EXARCH-SONNET @ 6f7a6aa8): Assassino atacante que morreu antes ainda conta (foiAtacadoPor exige o objeto vivo). Bender's Waterskin, Redirect Lightning, Bolt Bend (troca de alvo obrigatória, 115.7a).
 - Maralen: uma vez por turno, entre todas as exiladas pela Maralen no turno (precisa permissão de grupo, não por gatilho).
 - Tivit (voto de todos), Pramikon (lugar à mesa/direção), Deadpool (trocar caixa de texto), Mr. House (evento de dado +
   mana de Tesouro gasta), Obeka (terminar o turno, 723.1), The Reality Chip (jogar do topo).
