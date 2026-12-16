@@ -198,7 +198,7 @@ prova('Plundering Barbarian', 'entra: escolha um: destruir o artefato alvo; ou c
   const X = 'Plundering Barbarian'; const e = cena({ campo: [...terrenos(6), [1, SR]], mao: [[0, X], [0, X], A] }); joga(e, X, ou(modos(0), alvoN(e, SR, 1))); igual(pt(e, objN(e, 0, X)), [2, 2]); ok(!objN(e, 1, SR), 'o Sol Ring dele foi destruído'); igual(tesouros(e).length, 0);
   joga(e, X, modos(1)); igual(tesouros(e).length, 1, 'segundo modo: um Tesouro'); ok(cemitDe(e, 1).includes(SR));
 });
-reprovada('Stalactite Dagger', 'entra: ficha 1/1 incolor Metamorfo com metamorfo; equipada +1/+1 e é de todos os tipos de criatura; equipar {2}', 'o Urso equipado ganha a marca metamorfo, mas não é Tritão: com Lord of Atlantis no campo fica 3/3 (esperado 4/4)', () => {
+prova('Stalactite Dagger', 'entra: ficha 1/1 incolor Metamorfo com metamorfo; equipada +1/+1 e é de todos os tipos de criatura; equipar {2}', () => {   // conserto: metamorfo da equipada na camada 4 (base.ts morfoEquip)
   const X = 'Stalactite Dagger'; const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, GB], [0, 'Lord of Atlantis']], mao: [[0, X], A] }); joga(e, X); const f = fichas(e); igual(f.length, 1, 'uma ficha'); ok(kw(e, f[0], 'metamorfo'), 'ficha com metamorfo'); igual(cores(e, f[0]), [], 'incolor');
   igual(pt(e, f[0]), [2, 2], 'a ficha Metamorfo é Tritão: 1/1 + Lord'); igual(pt(e, bears(e)), [2, 2], 'Urso sem o Punhal não é Tritão');
   ativa(e, X); resolveTudo(e, loga(alvoN(e, GB, 0))); igual(pt(e, bears(e)), [4, 4], 'equipado: +1/+1 do Punhal e +1/+1 do Lord');
@@ -276,11 +276,13 @@ prova('Akki Battle Squad', 'uma ou mais criaturas modificadas suas atacam: desvi
   igual(vida(e, 1), 34, 'o Urso 3/3 atacou duas vezes'); igual(ataques >= 1, true);
   const c = cena({ campo: [[0, X], [0, GB]], mao: [A] }); ataca(c, [GB]); igual(vida(c, 1), 38, 'controle: Urso sem modificação, um combate só'); ok(bears(c).virada, 'e não desvira');
 });
-reprovada('Carpet of Flowers', 'começo de cada principal sua: se ainda não deu mana neste turno, pode dar X manas de uma cor, X = Ilhas do oponente alvo', 'recuso na 1ª principal e a 2ª principal não pergunta de novo (o "se ainda não deu mana" conta a recusa como uso)', () => {
+prova('Carpet of Flowers', 'começo de cada principal sua: se ainda não deu mana neste turno, pode dar X manas de uma cor, X = Ilhas do oponente alvo', () => {   // conserto: limite seFez (a recusa não conta)
   const X = 'Carpet of Flowers'; const e = cena({ campo: [[0, X], [1, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Forest']], mao: [[0, OR], [0, CD]] }); let perguntas = 0;
   meuProximo(e, 'principal1', (p: any) => { if (p.tipo === 'talvez') { perguntas++; return p.ops.findIndex((o: any) => o.a === 'nao'); } return -1; }); segue(e); resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') { perguntas++; return p.ops.findIndex((o: any) => o.a === 'nao'); } return -1; });
   igual(perguntas, 1, 'a 1ª principal perguntou'); igual(e.jogs[0].reserva.G || 0, 0, 'recusei'); let extra = ''; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'talvez') { extra += e.turno.passo + ' '; return p.ops.findIndex((o: any) => o.a === 'nao'); } return semAtq(p); }); igual(extra, '', 'nada perguntado entre as principais'); segue(e); resolveTudo(e, loga(ou(sim, alvoJ(1), corG)));
   igual(e.jogs[0].reserva.G || 0, 3, 'a 2ª principal pergunta de novo: três Ilhas, {G}{G}{G}: ' + reserva(e));
+  const c = cena({ campo: [[0, X], [1, 'Island'], [1, 'Forest']], mao: [[0, OR], [0, CD]] }); let n2 = 0; meuProximo(c, 'principal1', ou(sim, alvoJ(1), corG)); segue(c); resolveTudo(c, ou(sim, alvoJ(1), corG)); igual(c.jogs[0].reserva.G || 0, 1, 'aceitei na 1ª');
+  andaAte(c, 'principal2', (p: any) => { if (p.tipo === 'talvez') n2++; return p.tipo === 'talvez' ? 0 : semAtq(p); }); segue(c); resolveTudo(c, (p: any) => { if (p.tipo === 'talvez') n2++; return 0; }); igual(n2, 0, 'controle: já deu mana, a 2ª principal não pergunta');
 });
 prova('Champions of the Perfect', 'custo adicional: contemplar um Elfo e exilá-lo; você conjura criatura: compra 1; sai do campo: o card exilado volta à mão do dono', () => {
   const X = 'Champions of the Perfect'; const e = cena({ campo: terrenos(6, 0, 'Forest'), mao: [[0, X], [0, LE], [0, GB], A] }); joga(e, X, loga(ou(escolhe(e, LE), sim))); igual(pt(e, objN(e, 0, X)), [6, 6]); ok(exilado(e, LE), 'o Elfo foi exilado');
@@ -302,9 +304,9 @@ prova('The Key to the Vault', 'equipada causa dano de combate a jogador: olha es
   const X = 'The Key to the Vault'; const e = cena({ campo: [[0, X], [0, HG], [0, 'Island'], [0, 'Wastes'], [0, 'Wastes']], mao: [A] }); noGrim(e, DV); ativa(e, X); resolveTudo(e, loga(alvoN(e, HG, 0))); const m0 = mao(e);
   ataca(e, [HG], ou(sim, escolhe(e, DV), (p: any) => p.tipo === 'jogar' ? Math.max(0, p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === DV)) : -1)); igual(vida(e, 1), 37); ok(cemit(e).includes(DV), 'conjurei a Divination de graça'); igual(mao(e), m0 + 2, 'comprei 2');
 });
-reprovada('The Reality Chip', 'pode olhar o topo; presa a uma criatura: você pode jogar terrenos e conjurar mágicas do topo do grimório; reconfigurar {2}{U}', 'reconfigurada no Urso (deixa de ser criatura, certo), mas o Gigante do topo não aparece para conjurar; o banco anota em falta', () => {
-  const X = 'The Reality Chip'; const e = cena({ campo: [[0, X], [0, GB], [0, 'Island'], ...terrenos(6, 0, 'Wastes')], mao: [A] }); igual(pt(e, objN(e, 0, X)), [0, 4]); noGrim(e, HG); ok(!doGrimorio(e, HG), 'solta: não joga do topo');
-  ativa(e, X); resolveTudo(e, loga(alvoN(e, GB, 0))); ok(!M.temTipo(e, objN(e, 0, X), 'Creature'), 'presa: não é criatura'); ok(doGrimorio(e, HG), 'presa: o Gigante do topo pode ser conjurado');
+prova('The Reality Chip', 'pode olhar o topo; presa a uma criatura: você pode jogar terrenos e conjurar mágicas do topo do grimório; reconfigurar {2}{U}', () => {   // conserto: podeJogar do topo com se presaA criatura
+  const X = 'The Reality Chip'; const e = cena({ campo: [[0, X], [0, GB], [0, 'Island'], ...terrenos(6, 0, 'Wastes')], mao: [A] }); igual(pt(e, objN(e, 0, X)), [0, 4]); noGrim(e, GM); ok(!doGrimorio(e, GM), 'solta: não joga do topo');   // Gold Myr no lugar do Hill Giant: o Gigante pede {R} e a cena só tem Wastes e Ilha
+  ativa(e, X); resolveTudo(e, loga(alvoN(e, GB, 0))); ok(!M.temTipo(e, objN(e, 0, X), 'Creature'), 'presa: não é criatura'); ok(doGrimorio(e, GM), 'presa: o Gold Myr do topo pode ser conjurado');
 });
 prova("Etali's Favor", 'encantar criatura sua; entra: descobrir 3; a encantada recebe +1/+1 e atropelar', () => {
   const X = "Etali's Favor"; const e = cena({ campo: [...terrenos(3), [0, HG], [1, GB]], mao: [[0, X], A] }); noGrim(e, CD); noGrim(e, GB); const l: string[] = [];

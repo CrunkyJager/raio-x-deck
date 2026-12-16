@@ -234,7 +234,7 @@ prova('Goblin Recruiter', 'entra: busca quantos Goblins quiser, embaralha e põe
   const X = 'Goblin Recruiter'; const e = cena({ campo: terrenos(2), mao: [[0, X], A] }); noGrim(e, GD); noGrim(e, K); noGrim(e, LB); for (let i = 0; i < 5; i++) noGrim(e, 'Wastes');
   joga(e, X, loga(ou(sim, escolhe(e, GD, K)))); const g = naZona(e, 0, 'grimorio'); igual(g.slice(-2).sort(), [GD, K].sort(), 'os dois Goblins no topo: ' + g.slice(-4).join(', ')); igual(g.length, 38, 'nada saiu do grimório');
 });
-reprovada('Grenzo, Havoc Raiser', 'criatura sua causa dano de combate a jogador: incita criatura dele; ou exila o topo dele e você pode conjurá-lo neste turno com mana de qualquer cor', 'o modo incitar nunca é oferecido: o Urso causa dano, o Gigante dele está no campo, e o gatilho vai direto para exilar o topo, sem perguntar o modo (o exilar e conjurar com qualquer cor funcionam)', () => {
+prova('Grenzo, Havoc Raiser', 'criatura sua causa dano de combate a jogador: incita criatura dele; ou exila o topo dele e você pode conjurá-lo neste turno com mana de qualquer cor', () => {   // conserto: o modo incitar sem alvo travado ao disparar
   const X = 'Grenzo, Havoc Raiser'; const e = cena({ campo: [[0, X], [0, GB], ...terrenos(3), [1, HG]], mao: [A] }); noGrim(e, DV, 1); ataca(e, [GB], ou(modos(1), sim)); igual(vida(e, 1), 38); ok(exilado(e, DV), 'a Divination dele foi exilada');
   ok(temConjDe(e, DV, 'exilio'), 'com Montanhas posso conjurá-la'); conjDe(e, DV, 'exilio'); ok(cemitDe(e, 1).includes(DV), 'conjurei (vai ao cemitério do dono)');
   const g = cena({ campo: [[0, X], [0, GB], [1, HG]], mao: [A] }); atacaPerg(g, [GB], loga(ou(modos(0), alvoN(g, HG, 1)))); igual(vida(g, 1), 38); ok(M.tempNoObj(g, objN(g, 1, HG), 'incitado'), 'o Gigante dele foi incitado');

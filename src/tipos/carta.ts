@@ -1977,7 +1977,7 @@ export interface RxGat {
    * condição de intervenção ('if …', CR 603.4)
    */
   se?: RxCond;
-  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador';
+  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'seFez';
   talvez?: boolean;
   alvos?: RxAlvo[];
   fx?: RxFxs;
