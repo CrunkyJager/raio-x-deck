@@ -23,3 +23,4 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
   valor de mana), Animate Dead (proteção contra preto: Aura ao cemitério e criatura sacrificada), Sensei's Divining Top
   ({1} não pergunta a ordem; Ponder/Preordain usam o mesmo cavar), Sylvan Library (3ª escolha; carta paga volta ao topo).
   Conferir cada uma pelo Oracle antes de mexer.
+- Lote 65 (origin/prova-cartas @ 4857ec88, linhas em provas-falhas): Aetherflux Reservoir, The Ozolith, Ragavan, Rakdos Charm.
