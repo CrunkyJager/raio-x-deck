@@ -13,6 +13,27 @@ M.vidaFlash = (e: Estado, j: number, o: Obj, imp: any, gratis?: boolean) => {
   return v ? { ...imp, vida: (imp.vida || 0) + v } : imp;
 };
 
+// harmonizar (702.180a): conjurando do cemitério, pode virar UMA criatura desvirada sua (enjoo não importa) e abater do
+// genérico, X incluído, o poder dela. Só vira se a mana não fecha sem isso: primeiro as que não dão mana, a de menor poder.
+const harmoniza = (e: Estado, o?: Obj | null) => !!o && !o.hab && (o.zona === 'cemiterio' || o.flash) && !!kwDe(e, o, 'harmonizar');
+const paraHarmonizar = (e: Estado, j: number, fora: Set<number>) =>
+  e.campo.map(id => e.objs[id]).filter(c => c.ctrl === j && !c.virada && !fora.has(c.id) && M.temTipo(e, c, 'Creature') && M.poder(e, c) > 0);
+M.poderHarmonizar = (e: Estado, j: number, o: Obj) => harmoniza(e, o) ? Math.max(0, ...paraHarmonizar(e, j, new Set()).map(c => M.poder(e, c))) : 0;
+M.planoHarmonizar = (e: Estado, j: number, custo: any, x: number, excluir: number[] | null | undefined, o: Obj | null | undefined, tentar: any) => {
+  const sem = tentar(e, j, custo, x, excluir, o);
+  if (sem || !o || !harmoniza(e, o)) return sem;
+  const g = custo.g || 0, G = g + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));
+  const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para: o }).map(f => f.id));
+  const ordem = paraHarmonizar(e, j, new Set(excluir || [])).sort((a, b) => +fontes.has(a.id) - +fontes.has(b.id) || M.poder(e, a) - M.poder(e, b));
+  for (const c of ordem) {
+    const n = Math.min(G, M.poder(e, c)); if (!n) break;
+    const resto = { ...custo, g: Math.max(0, g - n), redX: (custo.redX || 0) + Math.max(0, n - g) };
+    const pl = tentar(e, j, resto, x, [...(excluir || []), c.id], o);
+    if (pl) return { ...pl, improv: [c.id], custo: resto };
+  }
+  return null;
+};
+
 // freerunning (702.173a): custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou
 // com o seu comandante (danoCombT, combate.ts). kw corridaLivre {custo}.
 M.corridaLivre = (e: Estado, j: number, o: Obj) => {
