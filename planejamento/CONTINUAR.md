@@ -7,6 +7,10 @@ Atualizado em 16/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo p
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 16/12 ~19h — PC desligado (estado ao desligar)
+- prova-nuvem-91 juntado no prova-cartas (1548735b). Rodando na nuvem (seguem com o PC desligado): EXARCH 92 (49913832373 → prova-nuvem-92, reprova as 10 consertadas do 87), WRAITHSEER 8990 (49909361426 → conserto-nuvem-8990, inclui a família spree: Lively Dirge do 91), WRAITHSEER 91 (49913898871 → conserto-nuvem-91: Druid Class, Ingenious Artillerist, Intruder Alarm), banco de 30 v0.313 (49909485882, portão).
+- Ao voltar: `gh run list`; `raiox-esteira exarch 92 ""`; `raiox-esteira wraith conserto-nuvem-8990` e `... conserto-nuvem-91`; anotar o portão do banco 30 no CHANGELOG.
+
 ## 16/12 noite — main = v0.313.0 (Felipe foi para casa)
 - **Em casa:** ler `planejamento/CASA.md` primeiro (montar a máquina pelo repo privado `personalidade-claude`, que tem senhas e logins; depois `/raiox`).
 - **v0.313** = junção da nuvem: EXARCH lotes 76–89 + consertos do WRAITHSEER por família. Bateria verde (erros 0, Vitest 5236). Banco de 30 NÃO rodado nesta versão: rodar como portão na próxima.
