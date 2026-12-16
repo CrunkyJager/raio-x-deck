@@ -48,6 +48,7 @@ button, select, textarea { font: inherit; color: inherit; }
 textarea, select { background: var(--felt); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink); }
 textarea { width: 100%; min-height: 150px; font: 13px/1.45 var(--mono); resize: vertical; }
 .field { display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: .9rem; margin-top: 8px; }
+.field { max-width: 100%; } .field select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }   /* celular: caixa com texto comprido não empurra a página (beta, 14/12) */
 .intro { display: grid; gap: 6px; }
 .intro p { margin: 0; color: var(--ink-2); max-width: 70ch; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
@@ -256,6 +257,17 @@ h2 { font-size: 1.45rem; margin-bottom: 4px; }
 .tabs a:hover { border-color: var(--line); background: none; }
 .tabs a[aria-current="page"] { background: none; border-bottom-color: var(--accent); color: var(--ink); }
 .tabs a[aria-current="page"] i { color: var(--accent-2); }
+.tabs .rep-topo { flex: none; margin-left: auto; align-self: center; background: none; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2); padding: 6px 12px; font: inherit; font-size: .92rem; cursor: pointer; white-space: nowrap; }
+.tabs .rep-topo:hover { color: var(--ink); border-color: var(--accent); }
+.zoom-rep { position: absolute; top: 12px; left: 12px; }
+/* reporte WmMo (16/12): janela de fim da partida (AoVivo.svelte) */
+.fim-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .6); }
+.fim-caixa { background: var(--felt-2); border: 2px solid var(--accent); border-radius: 14px; padding: 24px 26px; width: min(560px, 100%); box-shadow: 0 18px 60px rgba(0, 0, 0, .5); }
+.fim-caixa.v-bad { border-color: #c0504d; } .fim-caixa.v-good { border-color: #4caf50; }
+.fim-caixa h3 { font-size: 1.6rem; margin: 0 0 8px; }
+.fim-res { font-size: 1.1rem; margin: 0 0 10px; }
+.fim-log { margin: 4px 0 14px; padding-left: 18px; font-size: .95rem; color: var(--ink-2); }
+.fim-bts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
 /* resumo */
 .verdict { padding: 14px 18px; font-size: 1.05rem; border-radius: 10px; }
@@ -752,6 +764,7 @@ dl.sw-why dd.cmp { border-left-color: var(--accent); }
 .ja-tc.tap { transform: rotate(90deg) scale(.72); filter: brightness(.6) saturate(.55); transition: transform .25s; }   /* virado cabe na mesma caixa (488/680) */
 .ja-tc.tap .tq, .jc.tap .mpt, .jc.tap .jq { transform: rotate(-90deg); }   /* o número fica de pé na carta virada */
 .ja-tc.entra { animation: jaEntraC .6s cubic-bezier(.2, 1.4, .4, 1); }
+.ja-tc.ok { cursor: pointer; box-shadow: 0 0 0 3px #5fd38d, 0 0 14px #5fd38daa; }   /* terreno com habilidade para ativar (Dungeon Descent) */
 .ja-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin-top: 6px; }
 .ja-row:empty { display: none; }
 .vazio { font-size: .74rem; opacity: .5; }
@@ -881,7 +894,7 @@ html:has(.ja.cheia) { overflow: hidden; }
 .ja-cz { display: flex; align-items: center; gap: 3px; flex: none; } .ja-cz small { font: 600 .66rem/1 var(--mono); color: var(--ouro); }
 .ja-av { width: 30px; height: 42px; border-radius: 4px; background: #222 center / cover; border: 1px solid var(--ouro); flex: none; padding: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 .ja-cz.dois .ja-av { width: 26px; height: 36px; } .ja-av.fora { opacity: .35; filter: grayscale(1); }
-.ja-av.ok { cursor: pointer; box-shadow: 0 0 0 2px var(--verde), 0 0 16px var(--verde); animation: jaPulsa 1.4s infinite; }
+.ja-av.ok { cursor: pointer; box-shadow: 0 0 0 2px var(--verde), 0 0 16px var(--verde); }   /* sem pulsar sem fim (reporte kanQQELi) */
 .ja-pl { display: flex; gap: 4px; flex: none; }
 .ja-pl > span { font: 600 .72rem/1 var(--mono); padding: 5px 8px; border-radius: 999px; background: rgba(10, 18, 36, .9); border: 1px solid var(--linha); }
 .ja-pl b { font-size: .9rem; } .ja-pl i { font-style: normal; opacity: .65; }
@@ -920,7 +933,7 @@ html:has(.ja.cheia) { overflow: hidden; }
 .ja-mc:hover { transform: translateY(-14px) scale(1.5); z-index: 2; }
 .ja-mc.compra { animation: x1Compra .55s cubic-bezier(.2, 1.1, .4, 1); }
 .jc.ok { box-shadow: 0 0 0 2px var(--verde), 0 0 18px rgba(95, 211, 141, .8); }
-.jc.atk { animation: x1Atk 1.2s ease-in-out infinite; }
+.jc.atk.atkNovo { animation: x1Atk 1.2s ease-in-out 2; }   /* reporte kanQQELi (16/12): pisca 2 vezes quando começa a atacar, depois fica só a borda */
 .jc.entra, .ja-tc.entra { animation: x1Entra .6s cubic-bezier(.2, 1.4, .4, 1); }
 /* escolha com cartas: janela grande em carrossel */
 .ja-z.abre { cursor: pointer; } .ja-z.abre:hover { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(200, 155, 60, .35); }
@@ -1131,7 +1144,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 </head>
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
-<script>window.RAIOX_V = "202612112104";</script>
+<script>window.RAIOX_V = "202612161807";</script>
 
 <script src="oponentes.js?v=202612040905"></script>
 <script type="module" src="/src/main.ts"></script>

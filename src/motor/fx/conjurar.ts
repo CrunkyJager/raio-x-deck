@@ -15,17 +15,17 @@ Object.assign(H, {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do objeto do evento (Hospitality).
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2; Cerco
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um', 'umDoGrupo'],   // Grenzo, Chandra −2
     qtd: q => q === undefined || typeof q === 'number',
-    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
+    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || (f.quem === 'controlador' && !!f.dura)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
-      if (f.dura) {
-        const fim = M.fimPermissao(e, f.dura, j);   // fx/temporario.ts
-        for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
+      if (f.dura) {   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
+        const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);
+        if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1 } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }
       if (f.talvez) ctx.pagou = false;                              // "if you don't cast it" (Descendants' Path): {se:{pagou:false}} no efeito seguinte
@@ -130,7 +130,7 @@ Object.assign(H, {
       const obj = typeof f.cada === 'object';
       let R = ctx.rep;
       if (!R) {   // a lista sai antes de tudo; se perguntou (cada 'umJogador'), a resposta já ficou na lista: zera para os efeitos de dentro
-        R = ctx.rep = { f, js: obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, zona: o.zona })) : jogsDe(e, { quem: f.cada, op: 'repetirCada', entre: f.entre }, ctx), k: 0, i: 0 };
+        R = ctx.rep = { f, js: obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, ctrl: o.ctrl, dono: o.dono, zona: o.zona }))/* ctrl/dono: quem controlava quando a lista saiu, para o objeto que já deixou o campo (lkisDe; Winds of Abandon) */ : jogsDe(e, { quem: f.cada, op: 'repetirCada', entre: f.entre }, ctx), k: 0, i: 0 };
         if (ask && ask.etapa) ask.etapa();
       }
       while (R.k < R.js.length) {
@@ -192,7 +192,7 @@ Object.assign(H, {
       const os = f.doEvento ? (tag === undefined ? [] : e.pilha.map(id => e.objs[id]).filter(o => o?.hab?.tag === tag)) : hab ? [hab] : objsDe(e, f, ctx);
       if (f.doEvento && !os.length) M.log(e, 'a habilidade já saiu da pilha: nada a copiar');
       for (const o of os) {
-        if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item) continue;
+        if (o.zona !== 'pilha' || !o.hab || !o.pil || o.id === ctx.item || (f.doEvento && o.copia)) continue;   // a cópia não é "aquela habilidade"
         const planos: any[] = [];
         for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, ctx.voce, !!f.novoAlvo, ask));
         for (const pl of planos) M.criarCopia(e, o, ctx.voce, pl);

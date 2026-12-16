@@ -71,7 +71,9 @@ export function criarNarrador(s: Sessao) {
       const cmdD = e.jogs.map((_: any, i: number) => Object.entries(J.danoCmd).filter(([id]) => e.objs[id] && e.objs[id].dono === i).reduce((s, [, v]: any) => s + v, 0));
       return {
         ...(J.masm ? { ms: { n: J.masm.nome, s: J.masm.sala }, mc: corM(j) } : {}),
-        vida: J.vida, vivo: !J.saiu, terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => indice(e.objs[id])), lib: J.zonas.grimorio.length,
+        // reporte t8F4 (16/12): veneno e marcadores do jogador na tela (ven, mj)
+        vida: J.vida, vivo: !J.saiu, ...(J.veneno ? { ven: J.veneno } : {}), ...(Object.values<any>(J.marc || {}).some(n => n > 0) ? { mj: Object.fromEntries(Object.entries<any>(J.marc).filter(([, n]) => n > 0)) } : {}),
+        terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => indice(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
         cz: J.cmd.filter((id: number) => e.objs[id]).map((id: number) => ({ i: indice(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),   // id pode sumir (como no zona: acima)
         perm, tl: terras.map((o: any) => ({ i: indice(o), tap: o.virada ? 1 : 0, id: o.id })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.map((id: number) => indice(e.objs[id])),

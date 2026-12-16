@@ -605,9 +605,9 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
+    "Mana Geyser → Chandra, Hope's Beacon",
     "Monstrous Rage → Goblin Trashmaster",
     "Run Amok → Invasion of Karsus // Refraction Elemental",
-    "Mana Geyser → Gempalm Incinerator",
   ],
 }
 `;

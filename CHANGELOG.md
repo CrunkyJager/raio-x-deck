@@ -2,6 +2,95 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.313.0 — 16/12/2026 · Junção da nuvem: EXARCH lotes 76–89 e consertos por família
+- Entra na main o trabalho dos adeptos na nuvem: provas do EXARCH (lotes 76–89) e consertos do WRAITHSEER por família (custo da própria fonte em mana, cavar "any number of", tirar marcadores de várias permanentes (Tekuthal), energia X (Chthonian Nightmare), dano que exila se morrer (Spikefield Hazard), prevenir e devolver (Deflecting Palm), combinação de cores, lutar em pares…).
+- Junção: improvisar numa função só (estado/lembrancas.ts); X anunciado ao ativar foi para pilha/xAlvo.ts (M.opsXAtivar); esquema juntado campo a campo e carta.ts regerado.
+- Pendente (família para o WRAITHSEER): terras de depósito (Calciform Pools, Dreadship Reef, Fungal Reaches, Molten Slagheap, Saltcrusted Steppe) — ativadas funcionam, mas o "posso conjurar?" ainda não planeja {1} + tirar marcador (varre-mana SEM_CENA).
+- Casa: planejamento/CASA.md + planejamento/lider/ (skill, comandos e ferramentas do líder) para continuar de outro computador.
+- Bateria: Stangg 9,5 · Krenko 32,0 · Lathril 10,5 · Edgar 48,0 · turno 9,3 · erros 0 · lacunas 281 · Vitest 5236 ok · carga 0,92 MB.
+
+## v0.312.0 — 16/12/2026 · EXARCH lotes 63–74 e reprovadas consertadas
+- EXARCH (T69 lotes 63–74): as cartas mais jogadas do EDHREC que ainda não tinham prova ganharam caso em jogo.
+- Consertos das reprovadas: Mana Drain (X na pilha), Animate Dead (Aura lembra quem trouxe), Sensei's Divining Top, Sylvan Library, Aetherflux, The Ozolith, Ragavan, Rakdos Charm, Plaza of Heroes, Conjurer's Closet, Ramses (o ataque guarda os tipos do atacante), Waterskin, Redirect Lightning, Bolt Bend (troca de alvo obrigatória), Talon Gates, Displacer Kitten, Opposition Agent, Tibalt's Trickery, Mulldrifter (evocar), Tribute to the World Tree, Archdruid's Charm, Dig Through Time, Imp's Mischief, Cloudshift, Archivist of Oghma, Innkeeper's Talent (veneno de infectar), High Tide (mana temporária soma), The Soul Stone, Nature's Rhythm (harmonizar).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2357/4209 (banco de 30: 1538/1538; Mesa 575/578; gabarito 99/105).
+- Banco de 30 (run 49845179449, 18 máquinas): 28 de 30 decks, média +1,66, 7 melhoram, 0 pioram; +0,07 contra a v0.311. Vivi Ornitier e Rin and Seri não terminaram: a máquina 07 travou 45 min e o run foi cancelado (investigar a partida presa da Vivi).
+- Nuvem: workflow Nuvem (.github/workflows/nuvem.yml) + comando raiox-nuvem no PC: o pesado dos adeptos (bateria, partida longa, Vitest inteiro, prints da Mesa) roda numa máquina do GitHub e os arquivos mudados voltam para a pasta do adepto.
+- Adepto na nuvem: workflow Adepto (.github/workflows/adepto.yml) faz UMA tarefa fechada de um adepto (lote, conserto) numa máquina do GitHub e envia para um ramo; disparado pelo FARSEER (raiox-adepto).
+- Bateria (CI run 49857913616): Stangg 10,0 · turno 9,3 · erros 0 · IA: Krenko 25,0 / Lathril 20,0 / Edgar 45,0 (avisos de amostra pequena) · Vitest 4169 · lacunas 317. Motor: turno.ts e fx/zonas.ts de volta ao teto de tamanho.
+
+## v0.311.0 — 16/12/2026 · Lotes 133–134, provas 58–62, eminência do comando e 9 cartas novas
+- SPIRITSEER (lotes 133–134): Bronzebeak Foragers, The Mycosynth Gardens, Chthonian Nightmare; Chandra, Flameshaper, Chandra, Hope's Beacon, Tasha, the Witch Queen (jogar carta exilada com "um do grupo").
+- Motor: o X com alvo que depende dele fica num lugar só (pilha/xAlvo.ts); eminência dispara da zona de comando (Edgar Markov cria Vampiros com ele no comando); custo "desanexar um Equipamento" (Captain America); "para cada" de objetos guarda a zona (Mizzix's Mastery).
+- Consertos das reprovadas: Captain America, Henzie (blitz), Mizzix's Mastery, Inalla, Perch Protection, Magus Lucea Kane, Esika, Zo-Zu the Punisher, Commodore Guff.
+- EXARCH (T69 lotes 58–62): comandantes do gabarito e cartas da Mesa. Teste Opus × Sonnet no lote 62: o Sonnet achou 2 defeitos reais a mais.
+- Análise: Gluntch volta ao group hug ("um outro jogador" conta como "escolha um jogador"); gabarito de planos 67/76/78 de novo (a v0.310 tinha caído para 66/75/77).
+- Dados: 9 cartas novas do Scryfall (fila semanal de 16/12).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2092/4209 (banco de 30: 1538/1538).
+- Mesa (WARLOCK): carta do campo ativa com um clique (Dungeon Descent), setas sem piscar, opção de o clique não ampliar a carta; veneno e marcadores do jogador na tela; proliferar diz o que cada um ganha.
+- Banco de 30 (run 49838725985, 10 máquinas): média +1,57, 30 de 30 decks, 7 melhoram, 0 pioram; −0,08 contra a v0.310 (igual). Próximas rodadas em 18 máquinas, até 2 decks por máquina.
+- Bateria: Stangg 10,0 / Krenko 31,5 / Lathril 11,5 / Edgar 47,0 · turno 9,3 · erros 0 · Vitest 3883 · lacunas 322.
+
+## v0.310.0 — 16/12/2026 · Lote 132, provas 56–57 e consertos (Wizard's Staff, Caesar, Gluntch)
+- SPIRITSEER (lote 132): Sarkhan the Masterless, Sorin, Vengeful Bloodlord, Cryptcaller Chariot, Jace, the Perfected Mind (o −X só oferece X com alvo legal).
+- Motor: dano "de cada uma" com a fonte certa; a destreza dada por palavra-chave concedida dispara (Wizard's Staff); alvo que depende de X vale se há X pagável (Bronzebeak Foragers); "um outro jogador" não repete o jogador já escolhido na mesma resolução (Gluntch); regra de ameaça passa para fx/ameaca.ts.
+- Consertos das reprovadas: Wizard's Staff, Caesar, Legion's Emperor, Bronzebeak Foragers, Gluntch, the Bestower, Scalelord Reckoner, Voldaren Estate.
+- EXARCH (T69 lotes 56–57): provas do banco de 30 (1535/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1983/4209 (banco de 30: 1535/1538).
+- Banco de 30 (run 49335802859): 30 decks, média +1,65; decks em comum −0,07 contra a v0.309; nenhum deck mudou 3 pontos ou mais; falhas 0. Ms. Bumbleflower fechada: 800 partidas só dela = +0,6 ± 1,4 (o −5 da v0.308/v0.309 era ruído).
+- Bateria: Stangg 12,0 / Krenko 41,0 / Lathril 14,5 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3762 · lacunas 328.
+
+## v0.309.0 — 14/12/2026 · Lotes 130–131 e provas 55
+- SPIRITSEER (lotes 130–131): Reaper's Scythe, Riverchurn Monument, Winds of Abandon (sobrecarga), Realm of Koh, Aerial Surveyor, Kaito, Bane of Nightmares (segue com 1 falta).
+- EXARCH (T69 lote 55): provas do banco de 30.
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1925/4209 (banco de 30: 1477/1538).
+- Banco de 30 (run 49329543555): 30 decks, média +1,72; decks em comum +0,03 contra a v0.308; nenhum deck mudou 2 pontos ou mais; falhas 0. A Ms. Bumbleflower segue em −5,0 (igual à v0.308): investigar as trocas dela.
+- Bateria: Stangg 12,0 / Krenko 41,0 / Lathril 14,5 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3698 · lacunas 331.
+
+## v0.308.0 — 14/12/2026 · Breya do banco de 30 (Urza e partida lenta), Steel Hellkite, lotes 127–129 e provas 51–54
+- Motor (Breya do banco de 30, que falhava há várias versões): artefato virado para improvisar ou convocar não paga também a mana do Urza, Lord High Artificer (dava "mana ilegal" e a partida caía); gatilho dado por filtro (Dionus: "Elfos seus têm…") só entra na varredura de evento do mesmo tipo (partida de 33 s → 12 s, com o registro idêntico).
+- Análise: carta que destrói só as permanentes de quem levou dano de combate dela (Steel Hellkite) é remoção, não limpa-mesa.
+- SPIRITSEER (lotes 127–129): Infantry Shield, Steel Hellkite, Resourceful Defense, Spikefield Hazard, Chandra, Awakened Inferno, Rocketeer Boostbuggy, Vorpal Sword, Hall of Echoes, Rammas Echor, Ancient Shield, Vivien, Monsters' Advocate.
+- WRAITHSEER (consertos das reprovadas): Body of Knowledge, Communal Brewing, Peerless Recycling, Anikthea.
+- EXARCH (T69 lotes 51–54): provas do banco de 30 (1448/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1896/4209 (banco de 30: 1448/1538).
+- Banco de 30 (run 49324038859): 30 decks pela primeira vez (a Breya roda: −1,5), média +1,68; decks em comum −0,24 contra a v0.307 (portão 0,25); Ms. Bumbleflower 0,0 → −5,0 (erro ±2,9; o corte de velocidade não muda as partidas dela, 40 de 40 idênticas: vem das cartas novas; acompanhar no próximo banco); os outros 28 mudam menos de 2.
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3661 · lacunas 336.
+
+## v0.307.0 — 14/12/2026 · Bloqueio contra ameaça na Mesa, lotes 125–126 e provas 47–50
+- Mesa jogada (partida no celular): criatura com ameaça só pede bloqueio quando há 2 bloqueadores que cheguem nela (antes a pergunta voltava igual depois de confirmar; regra 702.110b).
+- Celular: a dica da caixa de escolha fala em toque, não em clique duplo e botão direito.
+- SPIRITSEER (lotes 125–126): Deadbridge Chant, Maelstrom Nexus, Getaway Barrel, Combustible Gearhulk, Coveted Jewel, Mathemagics.
+- WRAITHSEER (consertos das reprovadas): From the Rubble, Puppeteer Clique (o que o efeito pôs no campo segue sendo "ele" para o resto do efeito), Fiend Hunter e Constricting Sliver (o exilado volta quando a carta sai), Riders of the Mark, Diffusion Sliver.
+- EXARCH (T69 lotes 47–50): provas do banco de 30 (1310/1538 testadas em jogo).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1758/4209 (banco de 30: 1310/1538).
+- Banco de 30 (run 49313271530): 29 decks, média +2,03; decks em comum −0,05 contra a v0.306 (portão 0,25); pioram 0; nenhum deck mudou 2 pontos ou mais; só a Breya falha (antiga; causa achada, conserto na próxima versão).
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3510 · lacunas 346.
+
+## v0.306.0 — 14/12/2026 · Mesa mostra o que está preso em quem, Isshin sem laço e provas 38–46
+- Mesa jogada (Felipe 14/12): Aura e Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (antes sumiam da tela); masmorra do centro um pouco menor.
+- Reporte de 12/12: a Jaspera Sentinel virava o comandante calada para gerar mana; agora o comandante é o último a ser virado e o registro diz "vira X para a mana de Y".
+- Celular: caixa de escolha com texto comprido não empurra mais a página (Trocas e Mesa ao vivo).
+- Motor: "copie aquela habilidade" copia só a original (com o Isshin, duas cópias da Firebender Ascension se copiavam sem fim e o deck caía no banco de 30).
+- Análise: habilidade paga com energia sem fonte repetida vale uma ativação só (a Unstable Amulet virava a 1ª sugestão em Vivi, Zada e Inalla).
+- BONESINGER (T79): carta fundida não soma a face de baixo (Mishra, Claimed by Gix não é limpa-mesa nem ramp).
+- SPIRITSEER (lotes 121–124): Opal Palace, Ghyrson Starn, Giada, Cavern of Souls, Nykthos, The Great Henge, Tolsimir, Worldsoul's Rage, Jace TMS, Tragic Arrogance, Drown in the Loch, Archway of Innovation, Unstable Amulet, Genesis Ultimatum, Pyromancer's Goggles, Jade Orb of Dragonkind, Expansion Algorithm, Invasion of Segovia.
+- WRAITHSEER (consertos das reprovadas): Secluded Courtyard, Savage Ventmaw e Klauth (mana genérica paga uma por vez da cor que mais sobra), marcador de escudo, Herald of Secret Streams, Singer of Swift Rivers, Gisela, Liesa, Avacyn.
+- EXARCH (T69 lotes 38–46): provas do banco de 30 (1181/1538 testadas em jogo).
+- T42: plano do beta em planejamento/beta.md (convite, roteiro do tester, conferência; partida inteira jogada em tela de celular).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1629/4209 (banco de 30: 1181/1538).
+- Banco de 30 (run 49303838707): 29 decks, média +2,09; decks em comum −0,10 contra a v0.305 (portão 0,25); pioram 0; Isshin voltou a rodar (+6,0); First Sliver +6,0 → 0,0 (T79, esperado), Baylen −2,0, Voja −2,0; só a Breya falha (antiga).
+- Bateria: Stangg 12,5 / Krenko 41,0 / Lathril 14,5 / Edgar 32,0 · turno 9,7 · erros 0 · Vitest 3371 · lacunas 352.
+
+## v0.305.0 — 14/12/2026 · Unluckiest completo, Sisay (Mox), Prowler e voltron de Equipamento
+- Análise: comandante que só fala de Equipamento volta a ser voltron (Cloud, Captain America; desde a v0.303 virava plano de artefatos e o gabarito caía para 65/74) → gabarito 67/76/78.
+- BONESINGER (T77–T78): Mox vale um terreno na conta da Sisay e lendária que ela busca é peça; carta que escolhe do cemitério de qualquer um é contra-cemitério, não remoção (Cemetery Prowler); regra de montagem do Unluckiest (Aura de qualquer cor).
+- WRAITHSEER: maldições do Unluckiest todas provadas (Curse of Echoes, Curse of Silence, Maddening Hex, Overwhelming Splendor), Colossal Grave-Reaver, White Lotus Hideout.
+- SPIRITSEER (lotes 116–120): Chef's Kiss, Rites of Flourishing, Óin the Brave, Ainok Strike Leader, Opal Palace.
+- EXARCH (T69 lotes 36–37): mais 48 cartas do banco de 30 viram prova.
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1368/4209.
+- Banco de 30 (run 49275908922 × v0.304): 29 comuns +0,19, total +2,19, pioram 0, erros 0; teto de 2048 fichas por efeito (a partida 113 da Anikthea não acabava com cópias de dobrador).
+- Bateria: Stangg 12,5 / Krenko 40,0 / Lathril 15,0 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3083 · lacunas 368.
+
 ## v0.304.0 — 11/12/2026 · Dwarven Scorcher, HULK SMASH, Display of Power e provas 34–35
 - SPIRITSEER (lotes 114–115): "a menos que pague dano" (Dwarven Scorcher), equipe/teamwork (HULK SMASH), mágica que não pode ser copiada (Display of Power), Vault 21: House Gambit III.
 - EXARCH (T69 lotes 34–35): 43 cartas do banco de 30 viram prova.

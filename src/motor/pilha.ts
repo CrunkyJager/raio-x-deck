@@ -5,8 +5,8 @@ import { M, type Alvo, type Ctx, type Efeito, type Estado, type Estatica, type A
 import { alvosUsados } from './pilha/alvos';
 import { cifrar, escolheCifra } from './pilha/copia';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
-import { candSac, maxX, plano } from './pilha/custos';
-import { GAT_DOBRA, GAT_REBOTE, custoModos, escolherAlvos, escolherModos, fxEfetivo, tetoXAlvos, xPorSac } from './pilha/escolher';
+import { maxX, plano } from './pilha/custos';
+import { GAT_DOBRA, GAT_REBOTE, custoModos, escolherAlvos, escolherModos, fxEfetivo, tetoXAlvos } from './pilha/escolher';
 import { dividir } from './pilha/dividir';
 import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj } from './pilha/opcoes';
 import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
@@ -168,6 +168,7 @@ const PROC = {
     for (const id of exFuga) M.mover(e, id, 'exilio');
     if (descRetr != null) M.descartar(e, j, [descRetr]);
     e.turno.magias = (e.turno.magias || 0) + 1;
+    if (pjP && pjP.grupo) e.permJogar = e.permJogar.filter((p: any) => p.grupo !== pjP.grupo);   // "a spell from among those": uma só (Chandra, Hope's Beacon)
     M.log(e, e.jogs[j].nome, 'conjura', o.copiaPrep ? M.dadoDe(e, o).n + ' (cópia preparada de ' + o.n + ')' : o.n, x ? `(X=${x})` : '', opc.chute ? (typeof opc.chute === 'number' ? `(chute ${opc.chute}x)` : '(com chute)') : '', opc.prole ? '(com prole)' : '', opc.recompra ? '(com recompra)' : '', opc.iminente ? '(iminente)' : '', conc ? '(concessão em ' + e.objs[conc.o].n + ')' : '', opc.investida ? '(investida)' : '', opc.blitz ? '(blitz)' : '', opc.converter ? '(convertida)' : '', opc.prototipo ? '(protótipo)' : '', opc.replicar ? `(replicar ×${opc.replicar})` : '', opc.unir ? '(emenda ' + opc.unir.join(', ') + ')' : '', opc.sobrecarga ? '(sobrecarga)' : '', opc.alt !== undefined ? '(custo alternativo)' : '', fuga ? '(fuga: exila ' + exFuga.length + ' do cemitério)' : '', opc.presente ? `(presente para ${e.jogs[opc.jog].nome})` : '', descAlvos(e, alvos));
     if (!P.loucura && !P.milagre && !P.agora) M.agiu(e, j);                                                     // CR 601.2i → 117.3c (loucura: no meio da resolução)
   },
@@ -179,12 +180,10 @@ const PROC = {
     if (a._equipar && e.turno.ativo === j) e.jogs[j].equipT = e.turno.n;                // o 1º equipar do seu turno já foi (Forge Anew)
     let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
     const porMana = !!(mana && mana.x);   // {X} na mana (xMin: "X can't be 0", Lair of the Hydra) ou "Sacrifice X artifacts" (Ruthless Technomancer)
-    if (porMana || (c.sacrificar && c.sacrificar.qtd === 'X')) {                    // anuncia o X (601.2b via 602.2b)
-      const mn = (porMana ? a.xMin : c.sacrificar.xMin) || 0;
-      const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
-      if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
-      x = ask(j, 'x', M.opsXAtivar(e, a, ctx, mn, mx), { id: o.id }).v;   // só os X com alvo (alvos-x.ts)
-    }
+    const porEn = c.energia === 'X';   // "Pay X {E}" (Chthonian Nightmare)
+    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X')) {   // anuncia o X (601.2b via 602.2b): pilha/xAlvo.ts
+      const ops = M.opsXAtivar(e, j, o, a, mana, ex, porMana, porEn); if (!ops.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
+      x = ask(j, 'x', ops, { id: o.id }).v; }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
     const modos = modalTopo(a as any) ? escolherModos(e, j, a as any, a.fx[0], ask, o.id) : null;   // 602.2b → 601.2b (Breya)
     if (modos && !modos.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
@@ -210,11 +209,11 @@ const PROC = {
     if (mana) { (h.pil as any).tesouros = M.manaDeTesouro(e, pl); pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
-    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM);
-    if (ninja) (h.pil as any).ninja = ninja;
+    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : porEn ? { ...c, energia: x } : c, fis);
+    M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM); if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
-    if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
+    if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;
     M.evento(e, { ev: 'ativa', id: o.id, j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X', leal: a.lealdade !== undefined });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
@@ -231,7 +230,7 @@ const PROC = {
     const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n);
     if (c.mana) J.reserva = M.pagarDaReserva(J.reserva, c.mana).resto;
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
-    if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
+    if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);

@@ -81,12 +81,12 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
   let t = M.somaMana(e.jogs[j].reserva);
   const fs = M.fontesDeMana(e, j, { soVirar: true, para }); t += M.liqFiltros(e, j, para, excluir, fs);   // filtros (Signet): mana-plano.ts
   for (const f of fs) if (!excluir || !excluir.includes(f.id)) t += Math.max(...f.pacotes.map(M.somaMana));
-  if (para && M.improvisa(e, para)) {                     // os artefatos que não dão mana pagam {1} cada (702.126)
+  if (para && M.improvisa(e, j, para)) {                     // os artefatos que não dão mana pagam {1} cada (702.126)
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Artifact'); }).length;
   }
   if (para && M.temKw(e, para, 'delve')) t += cemDelve(e, j, excluir, para).length;   // cada carta exilada do cemitério paga {1} (702.66)
-  if (para && M.temKw(e, para, 'convocar')) {                       // as criaturas que não dão mana pagam 1 cada (702.51)
+  if (para && M.convoca(e, j, para)) {                       // as criaturas que não dão mana pagam 1 cada (702.51)
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Creature'); }).length;
   }
@@ -136,9 +136,9 @@ const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids,
 };
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) => {
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
-  if (para && !para.hab && M.temKw(e, para, 'convocar')) return planoConvocar(e, j, custo, x, excluir, para);
+  if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
-  if (!para || para.hab || !G || !M.improvisa(e, para)) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);
+  if (!para || para.hab || !G || !M.improvisa(e, j, para)) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);
   const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));

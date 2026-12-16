@@ -48,7 +48,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
-| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |
 | `fx/porjogador.ts` | mover com porJogador: uma escolha na zona de cada jogador, entram juntas (Breach the Multiverse) | — |
@@ -65,11 +65,11 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
-| `pilha/alvos-x.ts` | alvo cujo filtro depende do {X} ainda não anunciado: há alvo para algum X pagável (`M.temAlvosComX`) | 601.2b–c, 602.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |
 | `pilha/tirar-marcadores.ts` | "remova três marcadores de entre outras permanentes suas" como custo de habilidade (Tekuthal): `custo.tirarMarcadores = {f, qtd}`, qualquer tipo, escolhidos um a um | 602.2b, 118.3, 122.8 |
 | `pilha/blitz.ts` | blitz: da carta (kw) ou dado por permanente (est `darBlitz`, Henzie: {1} a menos por vez que o comandante foi conjurado do comando); ímpeto, compra ao morrer, sacrifício na etapa final | 702.152 |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
+| `pilha/xAlvo.ts` | X anunciado ao ativar com alvo que depende dele ("with mana value X"): −X, {X} e "Pay X {E}" só oferecem X com alvo legal; a viabilidade usa o 1º X viável (`M.listarXAlvo`) | 602.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
 | `pilha/escolher.ts` | escolher alvos, modos | 601.2b–c |
 | `pilha/dividir.ts` | dividir N entre os alvos ao conjurar; o N é o do efeito cuja condição vale (Shatterskull: X≥6 é 2X) | 601.2d |

@@ -1,11 +1,59 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 10/12/2026 19h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 16/12/2026 13h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 16/12 tarde — main = v0.311.0
+- **v0.311** = lotes 133–134, provas 58–62, eminência do comando (Edgar), consertos das reprovadas, Mesa do WARLOCK (Dungeon Descent, veneno na tela). Banco de 30 −0,08 contra a v0.310, 30 de 30, 0 pioram.
+- Regra nova do Felipe (16/12): o banco de 30 é só portão (passa/não passa). Os 30 decks são do EDHREC e nunca mudam; não investigar oscilação de deck isolado.
+- Banco de 30 agora em 18 máquinas, até 2 decks por máquina, sem máquina só do Vivi (ele caiu de 50 para 2 min).
+- Painel local: ~/oficina/painel/painel.py --laco (tela única, atualiza a cada 5 s).
+- Na fila: prova-cartas (lotes 73–75 do EXARCH e consertos) entra na próxima junta, com banco próprio.
+- Pendências do Felipe: convidados do beta (T42, planejamento/beta.md); carta que falta na Magda (99).
+
+## 16/12 — main = v0.310.0
+- **v0.310** = lote 132, provas 56–57, consertos (Wizard's Staff, Caesar, Bronzebeak, Gluntch, Scalelord, Voldaren). Banco de 30 −0,07 contra a v0.309, 30 de 30.
+- Ms. Bumbleflower fechada: 800 partidas só dela = +0,6 ± 1,4 (o −5 era ruído).
+- Regra nova do Felipe (16/12): nunca usar Fable; só Opus, Sonnet e Haiku.
+- Decidi sem você (revisar): na volta da pausa abri só EXARCH + WRAITHSEER (teto 100k); SPIRITSEER fechado (ramo motor-faltas-134b enviado ao GitHub).
+- Teste Opus × Sonnet (pedido do Felipe): lote 62 do EXARCH feito pelos dois com a mesma lista; resultado no próximo bloco.
+- Pendências do Felipe: convidados do beta (T42, planejamento/beta.md); carta que falta na Magda (99).
+
+## 14/12 — main = v0.309.0
+- **v0.309** = lotes 130–131, provas 55. Banco de 30 igual à v0.308 (+0,03), 30 de 30 decks.
+- Na fila: junta-319 (lote 132, provas 56–57, consertos; banco rodando) e junta-320 (lote 133; bateria verde).
+- A fazer: Ms. Bumbleflower está em −5,0 no banco de 30 desde a v0.308 (antes 0,0); ver quais trocas mudaram com as cartas dos lotes 127–129.
+- Decidi sem você (revisar): publiquei a v0.309 mesmo com a Bumbleflower em −5 (a queda já estava na v0.308; esta versão não piora nada).
+- Pendências do Felipe: escolher quem convidar para o beta (T42, planejamento/beta.md) e dizer qual carta falta na Magda (a lista tem 99).
+
+## 14/12 — main = v0.308.0
+- **v0.308** = Breya do banco de 30 (erro do Urza com improvisar + partida lenta com gatilho dado por filtro), Steel Hellkite como remoção, lotes 127–129, consertos da WRAITHSEER, provas 51–54.
+- Próxima junta: 318 = lotes 130–131, provas 55, consertos novos.
+- Decidi sem você (revisar): os dois consertos da Breya são do líder (o adepto do motor estava fechado e as vagas pesadas do PC ocupadas); mudam só a velocidade e um pagamento de mana que era ilegal, a bateria ficou igual à base.
+- Decidi sem você (revisar): publiquei a v0.308 com a Ms. Bumbleflower caindo de 0,0 para −5,0 no banco de 30 (dentro do portão: comuns −0,24; o deck já oscilou entre −6,5 e 0). Se o banco da junta-318 repetir os −5, investigar as trocas dela antes da v0.309.
+- Pendências do Felipe: escolher quem convidar para o beta (T42, planejamento/beta.md) e dizer qual carta falta na Magda (a lista tem 99).
+
+## 14/12 — main = v0.307.0
+- **v0.307** = bloqueio contra ameaça só é oferecido quando dá para bloquear (a pergunta voltava igual na Mesa), dica de toque no celular, lotes 125–126, consertos da WRAITHSEER (From the Rubble, Puppeteer Clique, Fiend Hunter, Riders of the Mark, Diffusion e Constricting Sliver), provas 47–50.
+- Próxima junta: 317 = lotes 127–128, Steel Hellkite lida como remoção (não limpa-mesa), provas 51–53, mais o que os adeptos mandarem (lote 129+, conserto-1412).
+- Pendências do Felipe: escolher quem convidar para o beta (T42, planejamento/beta.md) e dizer qual carta falta na Magda (a lista tem 99).
+
+## 14/12 — main = v0.306.0
+- **v0.306** = Mesa mostra Aura/Equipamento por baixo da carta, masmorra menor, Jaspera não vira o comandante calada, celular, Isshin sem laço (cópia de habilidade), peso da Unstable Amulet, T79, lotes 121–124, consertos da WRAITHSEER, provas 38–46.
+- T42 (beta) escolhida pelo Felipe como próxima: plano em planejamento/beta.md; conferência feita, falta ele escolher quem convidar e mandar o convite.
+- Equipe aberta: SPIRITSEER (carta nova, lote 127+), EXARCH (provas, lote 50+), WRAITHSEER (conserta as reprovadas; devolve só à EXARCH, sem relatório).
+- Próxima junta: 316 = bloqueio impossível contra ameaça não é oferecido (a pergunta voltava igual na Mesa), dica de toque no celular, lotes 125–126, provas 47–49.
+- Decidi sem você (revisar): a v0.306 saiu da junta 315 e não da 314 (o Isshin caía no banco da 314; juntei o conserto e o que os adeptos já tinham mandado para gastar um banco só). A base mudou meio a um ponto (Krenko 41,0, Edgar 32,0) pela regra nova de pagar mana genérica.
+- Decidi sem você (revisar): teto de 2048 fichas por efeito no motor (segurança da simulação; a Anikthea com cópias de dobrador fazia a partida não acabar).
+
+## 14/12 manhã — main = v0.305.0
+- **v0.305** = junta-313 + conserto do voltron de Equipamento (o teste da main estava vermelho desde a v0.303: gabarito 65/74; agora 67/76/78).
+- Próximo: junta-314 (provas Lavinia/Ainok, T79 Mishra fundida, reporte de 12/12: Jaspera não vira o comandante calada; Mesa jogada mostra Aura/Equipamento por baixo da carta).
+- Decidi sem você (revisar): comandante que só cita Equipamento não liga o plano "Enchantress / artefatos" (fica voltron).
 
 ## 11/12 ~21h30 — main = v0.304.0
 - **v0.304** lotes 114–115, provas 34–35.

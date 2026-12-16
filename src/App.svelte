@@ -34,6 +34,8 @@
     <a href="#lista" style="--h:44"><span class="ic">format_list_bulleted</span><i>01</i>Lista</a><a href="#resumo" style="--h:212"><span class="ic">insights</span><i>02</i>Resumo</a><a href="#trocas" style="--h:24"><span class="ic">swap_horiz</span><i>03</i>Trocas</a><a href="#funcoes" style="--h:142"><span class="ic">category</span><i>04</i>Análise</a>
     <span class="tg">Jogo</span>
     <a href="#mesa" style="--h:318"><span class="ic">casino</span><i>05</i>Mesa simulada</a><a href="#aovivo" style="--h:352"><span class="ic">playing_cards</span><i>06</i>Mesa ao vivo</a>
+    <!-- reporte WmMo (16/12): reportar de qualquer tela, sem precisar abrir partida; abre a caixa do rodapé (a do menu ficaria presa nele) -->
+    <button class="rep-topo" onclick={() => window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: {} }))} title="Achou um erro, ficou com dúvida ou tem uma ideia? Conte aqui, de qualquer tela: vai direto para o Felipe">⚑ Reportar</button>
   </nav>
   <div class="empty" id="nodeck" hidden>Nenhum deck analisado ainda. <a href="#lista">Cole uma lista ou escolha um exemplo</a>.</div>
 
@@ -43,7 +45,7 @@
   <div id="out"></div>
   <div id="mesa" class="tout" data-s="mesa" hidden></div>
   <div id="aovivo" class="tout" data-s="aovivo" hidden></div>
-  <div class="rep-rodape"><span class="note">Testando o Raio-X? Achou um erro ou tem uma ideia?</span><Reportar /></div>
+  <div class="rep-rodape"><span class="note">Testando o Raio-X? Achou um erro ou tem uma ideia?</span><Reportar ouvir /></div>
   <p class="note" style="margin-top:8px">Preços em reais: menor anúncio no <a class="fonte" href="https://mypcards.com" target="_blank" rel="noopener">MYP Cards</a> (API pública); carta sem anúncio lá usa o preço do Scryfall convertido pela cotação do dia. Dados e imagens de cartas: Scryfall. Funções e pesos das cartas: banco próprio do Raio-X, escrito a partir do texto Oracle. As faixas de referência seguem o que decks de Commander costumam usar; são ponto de partida, não lei.</p>
   <p class="note" style="margin-top:4px">Raio-X é conteúdo de fã, gratuito e não oficial; não é aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast. Código aberto (GPL-3). <a class="fonte" href="#creditos">Créditos e licenças</a>.</p>
   <p class="note" style="margin-top:4px" id="privacidade"><b>Privacidade:</b> sem conta, nada seu sai do navegador. Com conta (Google ou e-mail), o Raio-X guarda só seu nome, e-mail e os decks que você salva, e só você os lê; "Sair" encerra e, para apagar a conta, use "Reportar problema". Nenhum dado é vendido ou repassado.</p>

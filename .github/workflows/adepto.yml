@@ -1,0 +1,70 @@
+# Adepto na nuvem (Felipe 16/12): um adepto (EXARCH, WRAITHSEER, SPIRITSEER…) faz UMA tarefa fechada numa máquina do GitHub:
+# recebe a ordem, trabalha no ramo, testa, envia para o ramo de saída e a máquina desliga. Quem dispara e lê o resultado é o FARSEER.
+# Conta: segredo CLAUDE_CODE_OAUTH_TOKEN (claude setup-token do Felipe). Só Opus/Sonnet/Haiku, nunca Fable (Felipe 16/12).
+name: Adepto
+run-name: adepto ${{ inputs.papel }} ${{ inputs.id }} ${{ inputs.saida }}
+on:
+  workflow_dispatch:
+    inputs:
+      papel: { description: 'EXARCH, WRAITHSEER, SPIRITSEER, BONESINGER…', required: true }
+      ordem: { description: 'a ordem completa, como seria mandada ao adepto', required: true }
+      base: { description: 'ramo de onde parte', required: true, default: 'prova-cartas' }
+      saida: { description: 'ramo para onde envia (criado se não existe)', required: true }
+      modelo: { description: 'claude-opus-5-5 ou claude-sonnet-5-5', required: true, default: 'claude-opus-5-5' }
+      id: { description: 'marca única para achar o run', required: true }
+permissions:
+  contents: write
+concurrency:
+  group: adepto-${{ inputs.saida }}   # dois no mesmo ramo de saída esperam a vez
+  cancel-in-progress: false
+jobs:
+  trabalha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: modelo permitido
+        env: { MODELO: '${{ inputs.modelo }}' }
+        run: case "$MODELO" in claude-opus-*|claude-sonnet-*|claude-haiku-*) ;; *) echo "modelo $MODELO não permitido"; exit 1;; esac
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.base }}', fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci && npm i -g @anthropic-ai/claude-code
+      - name: ramo de saída
+        env: { SAIDA: '${{ inputs.saida }}' }
+        run: |
+          git config user.name "${{ inputs.papel }} (nuvem)"; git config user.email "adepto-nuvem@users.noreply.github.com"
+          if git ls-remote --exit-code origin "refs/heads/$SAIDA" >/dev/null; then git checkout -B "$SAIDA" "origin/$SAIDA"; else git checkout -B "$SAIDA"; fi
+      - name: trabalho
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: '${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}'
+          PAPEL: '${{ inputs.papel }}'
+          ORDEM: '${{ inputs.ordem }}'
+          MODELO: '${{ inputs.modelo }}'
+          SAIDA: '${{ inputs.saida }}'
+        run: |
+          set -o pipefail
+          {
+            echo "Você é o $PAPEL do Raio-X, trabalhando sozinho numa máquina do GitHub (tarefa fechada: ninguém responde perguntas)."
+            echo "Leia CLAUDE.md, CONTRIBUINDO.md e planejamento/adeptos/ do seu papel. Sem nice nem raiox-pesado: a máquina é só sua."
+            echo "Faça commits em português no ramo atual ($SAIDA); NÃO dê push (o passo seguinte envia). No fim escreva um resumo curto em RESUMO-NUVEM.md (o que fez, verdes/reprovadas, testes rodados) e NÃO faça commit dele."
+            echo; echo "ORDEM:"; echo "$ORDEM"
+          } > /tmp/ordem.txt
+          claude -p "$(cat /tmp/ordem.txt)" --model "$MODELO" --permission-mode bypassPermissions --max-turns 400 2>&1 | tail -200 | tee /tmp/claude.log
+      - name: envia
+        if: always()
+        env: { SAIDA: '${{ inputs.saida }}' }
+        run: |
+          [ -f RESUMO-NUVEM.md ] && mv RESUMO-NUVEM.md /tmp/ && cat /tmp/RESUMO-NUVEM.md >> "$GITHUB_STEP_SUMMARY"
+          git status --short | head -20
+          git push origin "HEAD:refs/heads/$SAIDA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resumo
+          path: |
+            /tmp/RESUMO-NUVEM.md
+            /tmp/claude.log
+          retention-days: 7

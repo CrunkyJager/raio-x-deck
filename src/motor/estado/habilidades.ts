@@ -3,7 +3,8 @@ import { M, type Atacante, type Ativada, type Ctx, type Dado, type Estado, type 
 type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda sem tipo próprio
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
-import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado';
+import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado'; import { daGatEv } from './gat-ev';
+
 /** palavras-chave do objeto: as da carta (ou face/ficha) e as dadas pelas camadas (CR 613.1f) */
 // CR 122.1b: marcador de palavra-chave dá a palavra-chave (Luminous Broodmoth põe "flying"; sem isso a que voltou voltava de novo)
 const MARC_KW: Record<string, string> = { flying: 'voar', 'first strike': 'primeiroAtaque', 'double strike': 'golpeDuplo', deathtouch: 'toqueMortifero', haste: 'pressa', hexproof: 'antimagia',
@@ -28,8 +29,7 @@ M.kwDe = (e, o) => {
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
   for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.includes(x.k));   // "can't have or gain" (Arcane Lighthouse)
-  return M.comSuspeita(e, o, b);   // fx/extra.ts
-};
+  return M.comSuspeita(e, o, b); };   // fx/extra.ts
 // a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
 // resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá
 // e tiram; marcador só dá as de MARC_KW). Por lista de fontes (I.l) a resposta é guardada.
@@ -214,12 +214,12 @@ const gatFontes = (e: Estado) => { const FC = fontesCont(e); let l = GATF.get(FC
  *  'equipada' (Thornbite Staff), null quando alguma pode chegar a qualquer um (filtro, fora do campo, efeito temporário).
  *  Fora dessa lista o gatCamadaPode é falso e o gatDe é só o da carta, que o índice já tem: a varredura de gatilhos de cada
  *  evento não precisa ler o campo inteiro (milhares de Goblins do Krenko com um Thornbite Staff = O(n²) na partida) */
-M.gatAlvos = (e: Estado) => {
-  if (fontesFora(e).some(([, s]) => daGat(s))) return null;
-  if (e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && daGat(s)))) return null;
+M.gatAlvos = (e: Estado, ev?: string) => {
+  if (fontesFora(e).some(([, s]) => daGatEv(s, ev))) return null;
+  if (e.efTemp && e.efTemp.some(t => t.est.some((s: Estatica) => s.modo === 'continuo' && daGatEv(s, ev)))) return null;
   const r: { id: number; ts: number }[] = [];
   for (const [x, s] of gatFontes(e)) {
-    if (s.tiraTudo && !s.habil) continue;
+    if ((s.tiraTudo && !s.habil) || !daGatEv(s, ev)) continue;
     const F = typeof x === 'object' ? x : e.objs[x];
     if (s.afeta === 'este') r.push({ id: F.id, ts: F.ts });
     else if (s.afeta === 'equipada') { if (F.anexo) r.push({ id: F.anexo.id, ts: F.anexo.ts }); }

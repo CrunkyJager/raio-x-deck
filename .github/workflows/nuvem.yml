@@ -1,0 +1,44 @@
+# Nuvem (Felipe 16/12): o pesado dos adeptos (partida, bateria, Vitest inteiro) roda aqui e não no PC.
+# Disparado pelo comando raiox-nuvem, que manda a pasta do adepto num ramo nuvem/*, lê a saída e aplica de volta os arquivos mudados.
+name: Nuvem
+run-name: nuvem ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: 'ramo nuvem/* com a pasta do adepto', required: true }
+      cmd: { description: 'comando a rodar na raiz do repo', required: true }
+      id: { description: 'marca única para o raiox-nuvem achar o run', required: true }
+      browser: { description: 'instalar o Chromium (playwright)', required: false, default: 'nao' }
+permissions:
+  contents: read
+jobs:
+  roda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm }
+      - run: npm ci
+      - if: inputs.browser == 'sim'
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: comando
+        env: { CMD: '${{ inputs.cmd }}' }
+        run: |
+          set -o pipefail
+          s=0; bash -c "$CMD" 2>&1 | tee saida.txt || s=$?
+          echo "$s" > codigo.txt
+          # arquivos que o comando mudou voltam para a pasta do adepto (ex.: cobertura.json)
+          git add -A -- . ':!saida.txt' ':!codigo.txt' && git diff --cached --binary HEAD > mudou.patch || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saida
+          path: |
+            saida.txt
+            codigo.txt
+            mudou.patch
+          retention-days: 3

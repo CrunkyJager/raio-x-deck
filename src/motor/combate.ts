@@ -281,7 +281,7 @@ M.PROC.bloquear = (e, P, ask) => {
   const bl = P.bl = P.bl || {};                                                           // bloqueador → índice do atacante
   // "and you choose how those creatures block" (Brutal Hordechief): quem controla o efeito declara os bloqueios de toda criatura
   // dos oponentes, mesmo as que entraram depois (rulings); com dois, vale o último a resolver (e.temp na ordem)
-  let quem = d;
+  let quem = d; const semComo = M.semComoBloquear(e, C, meus, cands);   // ameaça sem bloqueadoras que cheguem (fx/extra.ts)
   for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu) quem = s.escolhe;
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
@@ -294,7 +294,7 @@ M.PROC.bloquear = (e, P, ask) => {
       if (bl[id] !== undefined) continue;
       const rq = requisitoBloqueio(e, e.objs[id], meus, C, cands, bl);
       if (rq) devem.push(id);
-      for (const i of meus) if ((!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
+      for (const i of meus) if (!semComo.has(i) && (!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
     } });
     const lim = M.limBloqueio(e, C, d);                                                  // "can't block with more than one creature this combat" (Mirri, 509.1c)
     if (lim !== undefined && Object.keys(bl).length >= lim) { ops.length = 0; devem.length = 0; }

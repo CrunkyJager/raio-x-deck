@@ -1,4 +1,4 @@
-// src/motor/fx/zonas.ts — biblioteca de efeitos: cartas mudando de zona: comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar… (CR 400, 701).
+// src/motor/fx/zonas.ts — cartas mudando de zona (comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar; CR 400, 701).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type AlvoEscolhido, type Ctx, type Efeito, type Estado, type Filtro, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
@@ -67,9 +67,9 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'porJogador'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
-    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))),
+    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ids;
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
@@ -84,8 +84,8 @@ Object.assign(H, {
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
         else ids = M.escolherMover(e, ask, j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
-      }
-      ids = M.semFichaFora(e, ids) as number[]; if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // 111.8, 903
+      } ids = M.semFichaFora(e, ids) as number[]; if (f.paraSe) return M.moverParaSe(e, f, ctx, ask, ids);   // 111.8; as que batem vão para outra zona (Deadbridge Chant; fx/mover-se.ts)
+      if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
       ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
@@ -143,9 +143,9 @@ Object.assign(H, {
   },
   revelarTopo: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio; const ids = g.slice(-q).reverse(); if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', ')); } } },   // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true)
   moer: { fx(e, f, ctx) {   // CR 701.13. Depois de mover: 'moe' por carta {id, j} e o lote 'moeGrupo' {ids, n} ("uma ou mais", Scorchbeast)
-    const q = qtdDe(e, f.qtd, ctx), ids: any[] = [];
+    const ids: any[] = []; let q = qtdDe(e, f.qtd, ctx);   // com alvos, {conta: {de: 'cada'}} = de cada jogador que mói (Riverchurn Monument)
     const mais = (j: number) => q > 0 ? substsDe(e, 'moer').reduce((n, { F, s }) => (s.jog === 'voce' ? j === F.ctrl : s.jog === 'oponente' ? j !== F.ctrl : true) ? n + s.muda.soma : n, 0) : 0;   // 614.1a: "mill that many plus four instead"
-    for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, qj = q + mais(j); for (let i = 0; i < qj && g.length; i++) { const id = g[g.length - 1]; M.mover(e, id, 'cemiterio'); if (e.objs[id].zona === 'cemiterio') { ids.push(id); e.objs[id].moiT = { t: e.turno.n, ts: e.objs[id].ts }; } } }   // substituída para outra zona (Rest in Peace): não foi moída; moiT: filtro moidaNoTurno
+    for (const j of jogsDe(e, f, ctx)) { if (ctx.cadaAtual === undefined) q = qtdDe(e, f.qtd, { ...ctx, cadaAtual: j }); const g = e.jogs[j].zonas.grimorio, qj = q + mais(j); for (let i = 0; i < qj && g.length; i++) { const id = g[g.length - 1]; M.mover(e, id, 'cemiterio'); if (e.objs[id].zona === 'cemiterio') { ids.push(id); e.objs[id].moiT = { t: e.turno.n, ts: e.objs[id].ts }; } } }   // substituída para outra zona (Rest in Peace): não foi moída; moiT: filtro moidaNoTurno
     ctx.movidos = movidos(e, ids);                                   // "put a card from among them" (Ripples of Undeath: f.lembrada)
     if (M.evento && ids.length) { for (const id of ids) M.evento(e, { ev: 'moe', id, j: e.objs[id].dono }); M.evento(e, { ev: 'moeGrupo', ids, n: ids.length }); }
   } },
@@ -225,14 +225,14 @@ Object.assign(H, {
       ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano);
     },
   },
-  cavar: {   // olhar/revelar do topo (701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of", uma a uma), o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
+  cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
-      if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false;
+      if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false; if (f.pegaAoAcaso && f.pega !== 1) return false;   // Getaway Barrel
       if (f.umDeCada !== undefined && !(f.umDeCada === true && M.umDeCadaOk(f) && f.pega && ateOk(f.pega))) return false;   // fx/topo.ts
-      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : !qtdOk(f.olha) || f.olha === undefined) return false;
+      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : !qtdOk(f.olha) || f.olha === undefined) return false;   // abaixo: pegaAoAcaso só com pega 1 (Getaway Barrel)
       if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && (Number.isInteger(f.pega.ate) || f.pega.ate === 'qualquer')))) return false;
       if (f.destinos ? !f.destinos.every((d: { para: string }) => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
       if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
@@ -264,7 +264,7 @@ Object.assign(H, {
           }
         } else if (f.pega !== 0) {
           let vai;
-          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice();
+          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice(); else if (f.pegaAoAcaso) vai = cand.length ? [cand[Math.floor(M.aleat(e) * cand.length)]] : [];   // sorteada (Getaway Barrel)
           else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate === 'qualquer' ? cand.length : f.pega.ate; vai = escolherN(ask, j, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: M.vagasCavar(e, f) } : {}) }); }
           tira(vai);
           for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada }); if (!vai.length) M.cavarSenao(e, f, j, vistos, plano, ask);

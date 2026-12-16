@@ -89,17 +89,18 @@
   :global(.ja-centro:has(.msm)) { display: flex; flex-direction: column; gap: 6px; }
   :global(.ja-centro:has(.msm) > .ja-meio) { height: auto; flex: 1 1 auto; min-height: 0; }
   .msm { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: 100%; flex: 0 1 auto; }
-  .msm-carta { position: relative; height: min(46vh, 440px); aspect-ratio: 672 / 936; }
-  .msm.varias .msm-carta { height: min(30vh, 300px); }
+  /* Felipe 14/12: "ficou muito grande na tela" (era 46vh/440px e 30vh/300px); clicar amplia */
+  .msm-carta { position: relative; height: min(38vh, 360px); aspect-ratio: 672 / 936; }
+  .msm.varias .msm-carta { height: min(26vh, 260px); }
   .msm-leg { flex-basis: 100%; }
   .msm-carta img { width: 100%; height: 100%; border-radius: 4.5%; display: block; box-shadow: 0 6px 24px #000a; }
   .msm-ficha { position: absolute; width: 7%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 35%, #fff8, var(--c) 45%, #000c 100%);
     border: 2px solid #fff; box-shadow: 0 0 10px var(--c), 0 2px 4px #000; pointer-events: none; transition: left .4s ease-in-out, top .4s ease-in-out; z-index: 3; }
-  .msm-vai { position: absolute; border: 2px solid #6cf; background: #4af3; border-radius: 4px; cursor: pointer; animation: msmPulsa 1.2s ease-in-out infinite; z-index: 2; padding: 0; }
+  .msm-vai { position: absolute; border: 2px solid #6cf; background: #4af3; border-radius: 4px; cursor: pointer; animation: msmPulsa 1.2s ease-in-out 3; z-index: 2; padding: 0; }
   .msm-vai:hover { background: #4af6; }
   .msm-vai span { position: absolute; left: 0; right: 0; bottom: 100%; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; opacity: 0; }
   .msm-vai:hover span { opacity: 1; }
-  .msm-seta { position: absolute; transform: translate(-50%, -50%); color: #6cf; font-style: normal; font-size: 18px; text-shadow: 0 0 6px #000; animation: msmSeta .9s ease-in-out infinite; pointer-events: none; z-index: 2; }
+  .msm-seta { position: absolute; transform: translate(-50%, -50%); color: #6cf; font-style: normal; font-size: 18px; text-shadow: 0 0 6px #000; animation: msmSeta .9s ease-in-out 3; pointer-events: none; z-index: 2; }
   @keyframes msmPulsa { 50% { background: #4af5; box-shadow: 0 0 12px #4af; } }
   @keyframes msmSeta { 50% { transform: translate(-50%, -20%); } }
   .msm-leg { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 12px; }

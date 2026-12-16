@@ -3,7 +3,7 @@
 // carta funcionando": mostra a mecânica acontecendo numa partida de verdade, não só no caso de teste.
 // Cartas: só o banco próprio (banco/cartas).
 // Uso: node ferramentas/partida-deck.mjs planejamento/decks/ivora.txt [--comandante "Ivora, Insatiable Heir"] ("A|B" = dois)
-//        [--basico Mountain] [--partidas 20] [--semente 1] [--procura "recapitular,cicla,Blood"] [--log]
+//        [--basico Mountain] [--partidas 20] [--semente 1] [--procura "recapitular,cicla,Blood"] [--log] [--tempo = avisa partida com mais de 3 s]
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -29,9 +29,10 @@ try {
   let erros = 0, venceu = 0;
   for (let s = S0; s < S0 + N; s++) {
     const e = M.novoJogo([d, ...ops], { semente: s, log: true });
-    e.cfg.log = true;
+    e.cfg.log = true; const t0 = Date.now();
     try { M.rodar(e, [0, 1, 2, 3].map(() => M.agenteBasico())); }
     catch (err) { erros++; console.log(`semente ${s}: ERRO ${err.message}`); if (arg.includes("--pilha")) console.log(String(err.stack).split("\n").slice(1, 7).join("\n") + "\n--- registro:\n" + e.log.slice(-12).join("\n")); continue; }
+    if (arg.includes('--tempo') && Date.now() - t0 > 3000) console.log(`semente ${s}: ${((Date.now() - t0) / 1000).toFixed(1)} s · turno ${e.turno.n} · ${e.log.length} linhas`);
     const f = e.fim || {}; fins[f.motivo || '?'] = (fins[f.motivo || '?'] || 0) + 1; if (f.vencedor === 0) venceu++;
     for (const l of e.log) for (const p of procura) if (l.includes(p)) { conta[p]++; exemplo[p] = exemplo[p] || `semente ${s} · ${l}`; }
     if (arg.includes('--log') && s === S0) console.log(e.log.join('\n'));

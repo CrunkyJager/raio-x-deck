@@ -14,6 +14,13 @@ const BAS: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: '
 const MARC = { charge: 20, storage: 2, depletion: 2, carga: 2, sorte: 1 };
 // não pagam nem na cena B: a condição pede outra cena (motivo pelo Oracle)
 const SEM_CENA: Record<string, string> = {
+  // junta-323 (16/12): as terras de depósito ganharam a 3ª habilidade no prova-cartas ({1}, tirar N storage: N de mana em combinação).
+  // Ativadas na mão funcionam (caso Calciform/Sand Silos); o podeConjurar ainda não planeja custo {1} + tirar marcador → família 'mana de depósito' (WRAITHSEER)
+  'Calciform Pools': 'depósito: podeConjurar não planeja {1} + tirar marcador',
+  'Dreadship Reef': 'depósito: podeConjurar não planeja {1} + tirar marcador',
+  'Fungal Reaches': 'depósito: podeConjurar não planeja {1} + tirar marcador',
+  'Molten Slagheap': 'depósito: podeConjurar não planeja {1} + tirar marcador',
+  'Saltcrusted Steppe': 'depósito: podeConjurar não planeja {1} + tirar marcador',
   "Baldur's Gate": 'X = outros Portões (cena com Gates abaixo)',
   'Cabal Coffers': 'B por Pântano (cena com Pântanos abaixo)',
   'Cabal Stronghold': 'B por Pântano básico: a mesma conta do Cabal Coffers (conferido abaixo)',

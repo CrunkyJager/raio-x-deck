@@ -44,6 +44,18 @@ M.proezaGat = function proeza(e: Estado, ev: Evento) {
       n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ...ev, snap: undefined } });
   }
 }
+// exaltado (CR 702.83a): "sempre que uma criatura que você controla ataca sozinha, ela recebe +1/+1 até o fim do turno".
+// Cada instância entre os seus permanentes dispara à parte (702.83b); sozinha = a única declarada no combate (506.5).
+const EXALTADO = { ev: 'atacantesDeclarados', fx: [{ op: 'modificar', em: 'doEvento', p: 1, r: 1, dura: 'fimDoTurno' }] };
+M.exaltadoGat = function exaltado(e: Estado, ev: Evento) {
+  const C = e.turno.combate, r = C && C.atk.length === 1 ? C.atk[0] : null; if (!r) return;
+  for (const id of e.campo) {
+    const o = e.objs[id]; if (o.ctrl !== ev.j) continue;
+    const n = M.kwDe(e, o).filter(k => k.k === 'exaltado').length;
+    for (let i = 0; i < n; i++) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: o.ctrl, k: 'exaltado', g: EXALTADO,
+      n: o.n, face: o.face ?? null, ficha: o.ficha || null, lki: M.lkiDe(e, o), ev: { ev: 'ataca', id: r.id, ts: r.ts, j: ev.j } });
+  }
+}
 // suspender (702.62a): "no começo da sua manutenção, se esta carta está suspensa, tire um marcador de tempo dela" — gatilho
 // de carta no exílio do dono; a condição é vista ao disparar e ao resolver (603.4). O segundo ("ao tirar o último") sai do op.
 const G_SUSP_TIRA = { ev: 'fase', fx: [{ op: 'suspensoTira' }] };

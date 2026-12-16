@@ -12,7 +12,7 @@ const protOk = (s: Estatica) => s.de === 'tudo' || ((s.kw || []).length === 1
 // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
 const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
 
-const KW_PILHA = ['cascata', 'tempestade', 'improvisar'];   // na pilha: M.kwNaPilha (Yidris, Storm); improvisar: M.improvisa (Archway)
+const KW_PILHA = ['cascata', 'tempestade', 'improvisar'];   // lidas no M.kwNaPilha: Yidris, Storm; improvisar: M.improvisa (Archway of Innovation)
 // estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
 function tempEstOk(s: Estatica, f: Efeito) {
   const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));
@@ -29,6 +29,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
       && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && f.dura === 'fimDoTurno';
     // com filtro: "creatures can't attack this turn" (Orim's Chant com chute): combate.ts estEste
     case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && so());
+    case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
     case 'podeJogar': return f.em === undefined && s.de === 'cemiterio' && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair')

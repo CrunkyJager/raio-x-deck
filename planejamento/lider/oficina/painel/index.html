@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Painel do Raio-X</title><style>
+*{box-sizing:border-box}
+.fd{display:flex;flex-direction:column} .fd .fila{flex:1} .rt{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#b9ad95} .rt b{color:#e8dcc0} .leg2{margin-top:10px;padding-top:8px;border-top:1px solid #3a3226;font-size:12px;line-height:1.7;color:#b9ad95} .leg2 b{color:#e3b341;font-weight:600;margin-right:4px}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% -20%,#2a2010 0,#120f0b 60%);color:#e8dcc0;font:14px/1.35 system-ui,sans-serif;
+ display:grid;grid-template-rows:auto 1fr;gap:12px;padding:12px 16px}
+small{color:#9a8a6a} .ok{color:#7bc96f} .ko{color:#e5534b}
+header{display:grid;grid-template-columns:auto auto 1fr auto;gap:22px;align-items:center;background:linear-gradient(90deg,#241c10,#1a150f);
+ border:1px solid #4a3c22;border-bottom:2px solid #b8860b;border-radius:8px;padding:8px 18px}
+h1{font:700 21px Georgia,serif;color:#e3b341;letter-spacing:.08em;margin:0;white-space:nowrap}
+h1 small{display:block;font:12px system-ui;letter-spacing:0;color:#9a8a6a}
+.anel{--p:64.0;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;
+ background:conic-gradient(#e3b341 calc(var(--p)*1%),#2c251a 0);box-shadow:0 0 18px #b8860b44}
+.anel div{width:60px;height:60px;border-radius:50%;background:#1a150f;display:grid;place-items:center;font:700 16px Georgia,serif;color:#f2d27a}
+.kp{display:flex;align-items:center;gap:14px} .kp b{font:700 34px Georgia,serif;color:#f2d27a;line-height:1} .kp small{display:block;font-size:12px}
+.mis{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:3px 22px}
+.mi{display:grid;grid-template-columns:72px 1fr 80px;gap:8px;align-items:center;font-size:12px} .mi b{text-align:right}
+.pc{text-align:right;font-size:12px;color:#9a8a6a} .pc b{display:block;font:700 20px Georgia,serif;color:#7bc96f}
+.bar{background:#2c251a;height:8px;border-radius:5px;overflow:hidden} .bar i{display:block;height:100%;background:linear-gradient(90deg,#b8860b,#e3b341)}
+main{display:grid;grid-template-columns:minmax(250px,1.05fr) 2.6fr minmax(280px,1.25fr);gap:12px;min-height:0}
+.col{display:grid;gap:12px;min-height:0} .col.a{grid-template-rows:auto 1fr} .col.cc{grid-template-rows:1fr auto auto}
+.c{background:#1c1813e6;border:1px solid #4a3c22;border-top:3px solid #b8860b;border-radius:8px;padding:10px 14px;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.c.fd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(transparent,#1c1813)}
+h2{font:600 13px Georgia,serif;color:#e3b341;text-transform:uppercase;letter-spacing:.09em;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 small{margin-left:auto;font:12px system-ui;letter-spacing:0;text-transform:none}
+.ad{padding:5px 9px;margin:0 0 5px;border-radius:5px;background:#2a2318;border-left:3px solid #555}
+.ad div{display:flex;justify-content:space-between;align-items:center} .ad b{font-size:13px;letter-spacing:.04em}
+.ad span{font-size:11px;color:#9a8a6a} .ad.tr{border-left-color:#7bc96f} .ad.tr span{color:#7bc96f}
+.ad.tr span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7bc96f;margin-right:5px;vertical-align:1px;animation:pulsa 1.6s ease-in-out infinite}
+.ad em{display:block;font-size:11.5px;color:#b8a77e;font-style:normal;line-height:1.3}
+.fila{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.fila i{font-style:normal;font-size:12px;background:#2e1c18;border:1px solid #5a2f28;border-radius:12px;padding:2px 9px} .fila i small{margin-left:5px;font-size:10px}
+.bh{display:flex;gap:26px;align-items:flex-end;margin-bottom:10px} .bh b{font:700 30px Georgia,serif;color:#f2d27a;line-height:1;display:block} .bh small{font-size:12px}
+.bh .bar{flex:1;height:10px;align-self:center}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:auto;gap:8px;flex:none}
+.fx{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:#e3b341;font:600 11px/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.fx::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#6b5530,transparent)} .fx small{color:#8b7a5a;letter-spacing:.04em;text-transform:none;font:11px sans-serif}
+.mq{background:linear-gradient(180deg,#2a2318,#1b1712);border:1px solid #4a3c22;border-left:4px solid #e3b341;border-radius:7px;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden}
+.mq.ok{border-left-color:#7bc96f} .mq.ko{border-left-color:#e5534b;background:#2a1715} .mq.cz{border-left-color:#8b8b8b;opacity:.7}
+.mh{display:flex;align-items:baseline;gap:7px;margin-bottom:5px} .mh b{font:700 30px Georgia,serif;color:#e3b341;line-height:1} .mh span{font-size:18px}
+.mq.ok .mh span{color:#7bc96f} .mq.ko .mh span{color:#e5534b} .mq.rd .mh span{display:inline-block;animation:gira 3s linear infinite;color:#e3b341}
+.mh em{margin-left:auto;font-style:normal;font-weight:700;font-size:16px;white-space:nowrap}
+.mq .bar{height:9px;margin:4px 0 10px} .mq.ok .bar i{background:#7bc96f} .mq.ko .bar i{background:#e5534b}
+.mq.rd .bar i,.bh .bar i{background:repeating-linear-gradient(45deg,#e3b341 0 8px,#b8860b 8px 16px);background-size:23px 23px;animation:anda 1s linear infinite}
+.ch{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start} .ch i{font-style:normal;font-size:13px;background:#3a3022;border:1px solid #4a3c22;border-radius:11px;padding:2px 10px}
+.mg.mini{flex:0 0 auto;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));grid-auto-rows:auto;margin-top:10px} .mg.mini .mh b{font-size:16px} .mg.mini .mh span{font-size:13px} .mg.mini .ch,.mg.mini .bar,.mg.mini em{display:none} .mg.mini .mq{padding:3px 8px} .mg.mini .mh{margin:0}
+.dg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start}
+.dc{background:#2a2318;border-radius:5px;padding:5px 9px;border-left:4px solid #6b5a3a;display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12.5px}
+.dc b{font-weight:500;line-height:1.25} .dc span{font-weight:700;white-space:nowrap}
+.dc.ok{border-left-color:#7bc96f;background:#1d2a19} .dc.ok span{color:#7bc96f} .dc.ko{border-left-color:#e5534b;background:#2a1715} .dc.ko span{color:#e5534b}
+h2{white-space:nowrap} h2 small{overflow:hidden;text-overflow:ellipsis}
+.an{flex:none}
+.c.mb{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#6b5530 transparent}
+.mg.dk .mq{padding:7px 10px} .mg.dk .mh b{font-size:22px} .mg.dk .mh em{font-size:13px} .mg.dk .ch i{font-size:11px}
+h3{font:600 12px Georgia,serif;color:#e3b341;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px;padding-top:10px;border-top:1px solid #3a3022} h3 small{text-transform:none;letter-spacing:0;font:11px system-ui}
+.leg{font-size:11.5px;color:#9a8a6a;margin-top:6px}
+.gr{display:flex;align-items:flex-end;gap:4px;flex:1;min-height:110px;padding-top:4px}
+.cl{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0} .cl em{font:600 10px system-ui;font-style:normal;color:#7bc96f}
+.pi{flex:1;width:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:#221d15;border-radius:3px 3px 0 0;overflow:hidden}
+.pi i{display:block;width:100%} .pi .v{background:linear-gradient(0deg,#4f8f45,#7bc96f)} .pi .r{background:#e5534b;order:-1}
+.pi{flex-direction:column-reverse} .pi .v{order:0} .pi .r{order:1}
+.cl small{font-size:10px}
+.cs{list-style:none;margin:0;padding:0;font-size:12px} .cs li{padding:4px 0;border-bottom:1px solid #2c251a;line-height:1.35;color:#c8a2f0}
+.cs b{color:#9a8a6a;font-weight:500;margin-right:7px}
+.rn{display:grid;grid-template-columns:42px 1fr auto 46px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px solid #2c251a}
+.rn b{color:#9a8a6a;font-weight:500} .rn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rn span small{margin-left:6px} .rn em{font-style:normal} .rn>small{text-align:right}
+@media (max-height:1000px){ .mg .mq{padding:6px 10px} .mg .mh b{font-size:21px} .mg .mh em{font-size:13px} .mq .bar{margin:4px 0} .dc{padding:3px 8px;font-size:12px} .dg{gap:4px} .fx{margin:8px 0 6px} .bh{margin-bottom:4px} .bh b{font-size:24px} }
+@media (max-height:800px){ .mg .ch i{font-size:10.5px;padding:1px 6px} .mg .mh b{font-size:18px} .mg{gap:6px} }
+body.off header{border-bottom-color:#e5534b} body.off h1 small:after{content:" · sem conexão com o painel";color:#e5534b}
+.bh .bar.fim i{background:#7bc96f;animation:none}
+.mq .mh,.mq .bar{flex-shrink:0} .mq .ch{min-height:0} .ch i{white-space:nowrap}
+@media (max-width:1600px){ .mq{padding:7px 8px} .mh{gap:4px} .mh b{font-size:20px} .mh span{font-size:12px} .mh em{font-size:11.5px} .mq .bar{height:6px;margin:2px 0 6px} .ch{gap:3px} .ch i{font-size:11px;padding:0 6px} }
+
+@keyframes pulsa{50%{opacity:.25;box-shadow:0 0 0 #7bc96f}0%,100%{box-shadow:0 0 6px #7bc96f}} @keyframes gira{to{transform:rotate(360deg)}} @keyframes anda{to{background-position:23px 0}}
+</style></head><body>
+<header>
+<h1>⚙ Painel do Raio-X<small>ao vivo · <span id="rel">18:01:23</span></small></h1>
+<div class="kp"><div class="anel"><div>64%</div></div><div><b>2695</b><small>de 4209 cartas testadas em jogo</small></div></div>
+<div class="mis"><div class="mi"><span>mesa</span><div class="bar"><i style="width:100.0%"></i></div><b>578<small>/578</small></b></div><div class="mi"><span>exemplos</span><div class="bar"><i style="width:100.0%"></i></div><b>291<small>/291</small></b></div><div class="mi"><span>banco30</span><div class="bar"><i style="width:100.0%"></i></div><b>1538<small>/1538</small></b></div><div class="mi"><span>gabarito</span><div class="bar"><i style="width:100.0%"></i></div><b>105<small>/105</small></b></div></div>
+<div class="pc"><b>3.9</b>carga do PC</div>
+</header>
+<main>
+<div class="col a">
+<div class="c"><h2>Ritmo de hoje</h2><div class="rt"><span>lotes testados</span><b>28</b></div><div class="rt"><span>cartas aprovadas</span><b>556</b></div><div class="rt"><span>cartas reprovadas</span><b>93</b></div><div class="rt"><span>um lote leva</span><b>20 min</b></div><div class="rt"><span>um conserto leva</span><b>41 min</b></div></div>
+<div class="c fd"><h2>Fila de consertos <small>15 reprovadas</small></h2><div class="fila"><i>Beledros Witherbloom<small></small></i><i>No Mercy<small></small></i><i>Misdirection<small></small></i><i>Exploration Broodship<small></small></i><i>Comet Storm<small></small></i><i>Deep Analysis<small></small></i><i>Caduceus<small></small></i><i>Monumental Henge<small></small></i><i>Concordant Crossroads<small></small></i><i>Adagia<small></small></i><i>Família mana (varredura FARSEER 16/12: 82 fontes)<small></small></i><i>Sneak Attack<small></small></i><i>Heliod&#x27;s Intervention<small></small></i><i>Relentless Assault<small></small></i><i>Seize the Day<small></small></i></div><div class="leg2"><b>BONESINGER</b> motor e site<br><b>SPIRITSEER</b> escreve as cartas novas<br><b>EXARCH</b> testa as cartas jogando<br><b>WRAITHSEER</b> conserta as cartas reprovadas<br><b>WARLOCK</b> Mesa e reportes dos testers</div></div>
+</div>
+<div class="c mb"><h2>Trabalho no projeto</h2>
+<div class="fx"><span>Titulares</span><small>uma máquina para cada adepto, sempre no mesmo lugar</small></div><div class="mg ad1"><div class="mq cz"><div class="mh"><b>01</b><span>·</span><em>livre</em></div><div class="ch"><i>BONESINGER</i></div></div><div class="mq cz"><div class="mh"><b>02</b><span>·</span><em>livre</em></div><div class="ch"><i>SPIRITSEER</i></div></div><div class="mq rd"><div class="mh"><b>03</b><span>⚙</span><em>12 min</em></div><div class="bar"><i style="width:100%"></i></div><div class="ch"><i>EXARCH</i><i>prova-nuvem-90</i></div></div><div class="mq rd"><div class="mh"><b>04</b><span>⚙</span><em>44 min</em></div><div class="bar"><i style="width:100%"></i></div><div class="ch"><i>WRAITHSEER</i><i>conserto-nuvem-87</i></div></div><div class="mq cz"><div class="mh"><b>05</b><span>·</span><em>livre</em></div><div class="ch"><i>WARLOCK</i></div></div></div><div class="fx"><span>Livres</span><small>15 máquinas · adeptos extras</small></div><div class="mg dk"><div class="mq cz"><div class="mh"><b>06</b><span>·</span><em>livre</em></div><div class="ch"><i>Cloud</i><i>Wilhelt</i></div></div><div class="mq cz"><div class="mh"><b>07</b><span>·</span><em>livre</em></div><div class="ch"><i>Baylen</i><i>The Ur</i></div></div><div class="mq cz"><div class="mh"><b>08</b><span>·</span><em>livre</em></div><div class="ch"><i>The Wise</i><i>Clavileno</i></div></div><div class="mq cz"><div class="mh"><b>09</b><span>·</span><em>livre</em></div><div class="ch"><i>Teval</i><i>Hakbal</i></div></div><div class="mq cz"><div class="mh"><b>10</b><span>·</span><em>livre</em></div><div class="ch"><i>Breya</i><i>Kaalia</i></div></div><div class="mq cz"><div class="mh"><b>11</b><span>·</span><em>livre</em></div><div class="ch"><i>Go Shintai</i><i>Pantlaza</i></div></div><div class="mq cz"><div class="mh"><b>12</b><span>·</span><em>livre</em></div><div class="ch"><i>Vivi</i><i>Inalla</i></div></div><div class="mq cz"><div class="mh"><b>13</b><span>·</span><em>livre</em></div><div class="ch"><i>Teysa</i><i>Eowyn</i></div></div><div class="mq cz"><div class="mh"><b>14</b><span>·</span><em>livre</em></div><div class="ch"><i>Frodo</i><i>The First</i></div></div><div class="mq cz"><div class="mh"><b>15</b><span>·</span><em>livre</em></div><div class="ch"><i>Omnath</i><i>Rin</i></div></div><div class="mq cz"><div class="mh"><b>16</b><span>·</span><em>livre</em></div><div class="ch"><i>Isshin</i><i>Urza</i></div></div><div class="mq cz"><div class="mh"><b>17</b><span>·</span><em>livre</em></div><div class="ch"><i>Nekusar</i><i>Bello</i></div></div><div class="mq cz"><div class="mh"><b>18</b><span>·</span><em>livre</em></div><div class="ch"><i>Giada</i><i>Ms Bumbleflower</i></div></div><div class="mq cz"><div class="mh"><b>19</b><span>·</span><em>livre</em></div><div class="ch"><i>Voja</i><i>Xyris</i></div></div><div class="mq cz"><div class="mh"><b>20</b><span>·</span><em>livre</em></div><div class="ch"><i>Zada</i><i>Anikthea</i></div></div></div></div>
+<div class="col cc">
+<div class="c"><h2>Lotes de hoje <small><span class="ok">310 provadas</span> · <span class="ko">62 reprovadas</span></small></h2><div class="gr"><div class="cl" title="lote 74 às 12:58: 12 provadas, 2 reprovadas"><em>12</em><div class="pi"><i class="r" style="height:8%"></i><i class="v" style="height:50%"></i></div><small>74</small></div><div class="cl" title="lote 76 às 13:31: 16 provadas, 6 reprovadas"><em>16</em><div class="pi"><i class="r" style="height:25%"></i><i class="v" style="height:67%"></i></div><small>76</small></div><div class="cl" title="lote 77 às 13:58: 20 provadas, 4 reprovadas"><em>20</em><div class="pi"><i class="r" style="height:17%"></i><i class="v" style="height:83%"></i></div><small>77</small></div><div class="cl" title="lote 78 às 14:29: 21 provadas, 3 reprovadas"><em>21</em><div class="pi"><i class="r" style="height:12%"></i><i class="v" style="height:88%"></i></div><small>78</small></div><div class="cl" title="lote 79 às 14:53: 22 provadas, 2 reprovadas"><em>22</em><div class="pi"><i class="r" style="height:8%"></i><i class="v" style="height:92%"></i></div><small>79</small></div><div class="cl" title="lote 80 às 15:08: 20 provadas, 4 reprovadas"><em>20</em><div class="pi"><i class="r" style="height:17%"></i><i class="v" style="height:83%"></i></div><small>80</small></div><div class="cl" title="lote 81 às 18:27: 19 provadas, 5 reprovadas"><em>19</em><div class="pi"><i class="r" style="height:21%"></i><i class="v" style="height:79%"></i></div><small>81</small></div><div class="cl" title="lote 82 às 18:45: 17 provadas, 7 reprovadas"><em>17</em><div class="pi"><i class="r" style="height:29%"></i><i class="v" style="height:71%"></i></div><small>82</small></div><div class="cl" title="lote 83 às 19:02: 19 provadas, 5 reprovadas"><em>19</em><div class="pi"><i class="r" style="height:21%"></i><i class="v" style="height:79%"></i></div><small>83</small></div><div class="cl" title="lote 84 às 19:05: 23 provadas, 1 reprovadas"><em>23</em><div class="pi"><i class="r" style="height:4%"></i><i class="v" style="height:96%"></i></div><small>84</small></div><div class="cl" title="lote 85 às 19:18: 21 provadas, 3 reprovadas"><em>21</em><div class="pi"><i class="r" style="height:12%"></i><i class="v" style="height:88%"></i></div><small>85</small></div><div class="cl" title="lote 85 às 19:20: 21 provadas, 3 reprovadas"><em>21</em><div class="pi"><i class="r" style="height:12%"></i><i class="v" style="height:88%"></i></div><small>85</small></div><div class="cl" title="lote 86 às 19:27: 21 provadas, 3 reprovadas"><em>21</em><div class="pi"><i class="r" style="height:12%"></i><i class="v" style="height:88%"></i></div><small>86</small></div><div class="cl" title="lote 87 às 19:53: 14 provadas, 10 reprovadas"><em>14</em><div class="pi"><i class="r" style="height:42%"></i><i class="v" style="height:58%"></i></div><small>87</small></div><div class="cl" title="lote 88 às 20:18: 22 provadas, 2 reprovadas"><em>22</em><div class="pi"><i class="r" style="height:8%"></i><i class="v" style="height:92%"></i></div><small>88</small></div><div class="cl" title="lote 89 às 20:44: 22 provadas, 2 reprovadas"><em>22</em><div class="pi"><i class="r" style="height:8%"></i><i class="v" style="height:92%"></i></div><small>89</small></div></div></div>
+<div class="c"><h2>Consertos de hoje</h2><ul class="cs"><li><b>14:27</b>Cabal Stronghold (o plano de mana usa filtro que dá menos do que custa: troca a cor) e tira a reprovação de Cabaretti Courtyard (conserto do …</li><li><b>14:00</b>3 reprovadas do lote 76: Tainted Pact (repete), Bristly Bill (dobra marcadores) e Throne of Eldraine (mana só da cor)</li><li><b>13:23</b>Breach the Multiverse (lote 74): escolhe 1 carta no cemitério de cada jogador e traz todas juntas</li><li><b>12:53</b>2 reprovadas do lote 73: The Soul Stone (aproveitar e ∞) e Nature&#x27;s Rhythm (harmonizar, 702.180)</li><li><b>12:37</b>High Tide: gatilho de mana temporário (até o fim do turno) passa a somar na mana</li><li><b>12:22</b>3 reprovadas do lote 71: Cloudshift (volta sob o meu controle), Archivist of Oghma (busca disparava duas vezes), Innkeeper&#x27;s Talent (veneno d…</li></ul></div>
+<div class="c fd"><h2>Testes na nuvem</h2><div class="rn"><b>15:48</b><span>Testes e site<small>main</small></span><em style="color:#7bc96f">passou</em><small>6 min</small></div><div class="rn"><b>15:20</b><span>Testes e site<small>main</small></span><em style="color:#7bc96f">passou</em><small>7 min</small></div><div class="rn"><b>15:10</b><span>Testes e site<small>main</small></span><em style="color:#7bc96f">passou</em><small>10 min</small></div><div class="rn"><b>14:34</b><span>Testes e site<small>main</small></span><em style="color:#7bc96f">passou</em><small>7 min</small></div><div class="rn"><b>14:34</b><span>Testes e site<small>integracao</small></span><em style="color:#7bc96f">passou</em><small>9 min</small></div><div class="rn"><b>14:30</b><span>Testes e site<small>integracao</small></span><em style="color:#7bc96f">passou</em><small>7 min</small></div><div class="rn"><b>14:20</b><span>Testes e site<small>integracao</small></span><em style="color:#7bc96f">passou</em><small>9 min</small></div><div class="rn"><b>14:10</b><span>Testes e site<small>integracao</small></span><em style="color:#e5534b">falhou</em><small>7 min</small></div></div>
+</div>
+</main>
+<script>
+// ao vivo: busca a página a cada 3 s e troca só os painéis que mudaram (a animação não reinicia)
+async function vivo(){
+  try{
+    const t = await (await fetch('index.html?'+Date.now(),{cache:'no-store'})).text();
+    const n = new DOMParser().parseFromString(t,'text/html');
+    const a = document.querySelectorAll('header,.c'), b = n.querySelectorAll('header,.c');
+    if (a.length !== b.length) { document.body.innerHTML = n.body.innerHTML; }
+    else b.forEach((x,i)=>{ if (a[i].innerHTML !== x.innerHTML) a[i].innerHTML = x.innerHTML; });
+    document.body.classList.remove('off');
+  }catch(e){ document.body.classList.add('off'); setTimeout(()=>location.reload(), 5000); }
+}
+if (location.protocol === 'file:') setTimeout(()=>location.reload(), 5000); else setInterval(vivo,3000);
+</script></body></html>

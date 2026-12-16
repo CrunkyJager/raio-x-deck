@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# raiox-retomar — início de sessão do Raio-X: onde parei, o que falta, estado do git (curto).
+R=~/raio-x-deck
+F=~/sac-fila/v3/estado/retomar_outros_1.md
+echo "### andamento"; raiox-andamento --ver 2>/dev/null | head -1
+echo; echo "### retomar ($F)"; cat "$F" 2>/dev/null || echo "(sem arquivo de retomar)"
+echo; echo "### git (curto)"
+rm -f ~/sac-fila/estado/.raiox_parar  # 24/11: sessão nova volta a emendar as partes (hook sac-teto.py)
+cd "$R" && git log --oneline -3 | cut -c1-110 && echo "alterados: $(git status --short | grep -vc '^??')"
+echo "não rastreados: $(git status --short | grep -c '^??')"

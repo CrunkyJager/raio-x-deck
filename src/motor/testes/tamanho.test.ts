@@ -13,7 +13,7 @@ const BASE: Record<string, [number, number]> = {
   'agentes.ts': [495, 41],
   'combate.ts': [458, 22],   // 16/12: protKwBate foi para estado/leituras.ts
   'contagem.ts': [222, 42],
-  'efeitos.ts': [511, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts
+  'efeitos.ts': [512, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [130, 10],

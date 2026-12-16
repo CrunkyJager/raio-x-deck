@@ -99,7 +99,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   // unidades de mana que faltam no mínimo (phyrexiano pode sair em vida; 2/cor conta 1 se vier na cor)
   const precisa = Math.max(0, s.g + s.cor.length + s.hib.length + s.dois.length + s.fir.length - Math.floor(vidaDisp / 2));
   const dor = (f: any) => temDor(M.atvDe(e, e.objs[f.id])[f.k]) ? 1 : 0;
-  const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(f => !excluir || !excluir.includes(f.id))
+  const res = new Set<number>(excluir || []);   // o que já paga outra coisa (improvisar, convocar) não é virado de novo por fonte tipo Urza
+  const livre = (f: any) => !excluir || !excluir.length || (!excluir.includes(f.id) && M.reservaSac(e, e.objs[f.id], M.atvDe(e, e.objs[f.id])[f.k].custo, res));
+  const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(livre)
     .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f) }))
     .sort((a, b) => a.sac - b.sac || a.dor - b.dor || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
   for (const f of M.filtrosDeMana(e, j, para, excluir)) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length });
@@ -162,6 +164,14 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };
+// improvisar: M.improvisa em estado/lembrancas.ts (palavra-chave, permanente que dá — Inspiring Statuary — e 'the next spell' — Archway of Innovation)
+// convocar na mágica o: a palavra-chave dela ou a dada por uma permanente sua ("Noncreature spells you cast have
+// convoke", Caetus, Sea Tyrant of Segovia; 702.51): vale já ao pagar (601.2f), como o improvisar acima
+M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || e.campo.some(id => {
+  const p = e.objs[id];
+  return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
+    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
+});
 // "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
 M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;
 // "If you tap a permanent for mana, it produces three times as much of that mana instead" (Nyxbloom Ancient; Mana Reflection:

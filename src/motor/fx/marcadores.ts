@@ -104,9 +104,9 @@ Object.assign(H, {
       if (k) { if (ganha) M.ganharVida(e, j, k); else M.perderVida(e, j, k); M.marcadorJogador(e, j, 'rad', k, true); }
     },
   },
-  proliferar: {                                                     // CR 701.34: escolhe quantos quiser (permanentes e
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {                                            // jogadores com marcador); +1 de cada tipo que já tem
-      for (const j of jogsDe(e, f, ctx).flatMap((jj: number) => Array(M.vezesProliferar(e, jj)).fill(jj))) {   // Tekuthal: duas vezes
+  proliferar: { campos: ['vezes'], fx(e: Estado, f: Efeito, ctx: Ctx, ask) {   // CR 701.34: +1 de cada tipo que já tem; vezes: Expansion Algorithm
+      const vz = f.vezes === undefined ? 1 : Math.max(0, qtdDe(e, f.vezes, ctx) || 0);   // Tekuthal: cada vez vira duas
+      for (const j of jogsDe(e, f, ctx).flatMap((jj: number) => Array(M.vezesProliferar(e, jj) * vz).fill(jj))) {
         const temMarc = (o: Obj) => Object.values<any>(o.marc).some(n => n > 0);
         const cand: any[] = e.campo.filter(id => temMarc(e.objs[id])).map(id => ({ a: 'proliferar', id }));
         for (const J of e.jogs) if (!J.saiu && (J.veneno > 0 || Object.values<any>(J.marc || {}).some(n => n > 0))) cand.push({ a: 'proliferar', jog: J.i });   // jogador com qualquer marcador (veneno, rad, experiência: 701.34a)

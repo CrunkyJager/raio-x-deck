@@ -5,6 +5,7 @@ Tipos: **TELA** (conserto meu) · **REGRA** (carta joga errado → EXARCH faz o 
 
 | Quando | Reporte | Tipo | O que é / o que foi feito |
 |---|---|---|---|
+| 14/12 09:44 adepto (teste) | TESTE do Claude antes do beta | — | Conferência do beta (T42): o reporte chega. Pode apagar. |
 | 12/12 12:28 Stangg | "pus uma Aura no comandante e ele virou também" | FEITO | A Jaspera Sentinel ("{T}, vire outra criatura sua: mana") pagou a Spider Umbra virando o Stangg recém-conjurado, sem linha no registro. Agora o comandante é o último a ser virado e o registro diz "vira X para a mana de Y" (mana.ts, caso em prova/voja.test.ts). |
 | 10/12 19:45 WARLOCK | seta ao escolher alvo; registro dizia "morre" para carta sacrificada | FEITO | mesa-01: seta da fonte (campo, pilha ou mão) até cada alvo possível; o registro diz "é sacrificado" (ex.: Treasure). |
 | 10/12 15:40 Felipe | "tenho a prioridade mas não sei o que está acontecendo" | TELA | A pilha já aparece inteira no centro (b358c976). Faltava dizer o que cada item faz: agora cada mágica/habilidade da pilha diz em português o que faz e em quem ("Anula Ultra Magnus", "Exila Ivora; no fim do turno, ...") — src/mesa/resumo-efeito.ts (mesa-01). |

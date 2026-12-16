@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -28,7 +28,7 @@ export const ateOk = (q: Quantidade) => (Number.isInteger(q?.ate) || q?.ate === 
 export const ateContaOk = (q: Quantidade) => !!q?.ate && typeof q.ate === 'object' && Object.keys(q).length === 1 && qtdOk(q.ate);
 const ehConj = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de;
 export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === undefined || typeof q === 'number' || q === 'X' || dadoOk(q)
-  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => ['conta', 'mult', 'soma', 'divCima', 'metade'].includes(k))
+  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => 'conta mult soma divCima metade potDe'.split(' ').includes(k))
     && (q.metade === undefined || (q.metade === true && !(ehConj(q.conta) && q.conta.junta))) && (q.divCima === undefined || (Number.isInteger(q.divCima) && q.divCima > 1))
     && !(q.conta.de === 'cada' && ((q.conta.o === 'vida' && !dentroCada) || (q.conta.o === 'marcadores' && !dentroObj && !dentroCada)))); };
 export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
@@ -216,7 +216,8 @@ M.criarFichas = (e, j, tok, q, opc: any = {}) => {
     });
   }
   const multDe = (t: Ficha) => lista.reduce((m, r) => r.s.muda.mult && bateM(r, t) ? m * r.s.muda.mult : m, 1);
-  for (const t of moldes) { const m = multDe(t); for (let i = 0; i < q * m; i++) out.push(criarFicha(e, j, t, opc)); }
+  // teto de segurança (14/12, Anikthea no banco de 30: cópias de dobrador faziam 8 mil fichas e a partida não acabava)
+  for (const t of moldes) { const m = Math.min(q * multDe(t), 2048); for (let i = 0; i < m; i++) out.push(criarFicha(e, j, t, opc)); }
   // "those tokens plus an additional" (Queen Allenal, Bilbo): uma a mais por evento, multiplicada pelo dobro do 1º molde; porFicha: "that many"
   const extras = lista.filter(r => r.s.muda.maisFicha && moldes.some(t => bateM(r, t))).map(r => r.s), n0 = out.length;
   for (const x of extras) for (let i = 0; i < (x.porFicha ? n0 : multDe(moldes[0])); i++) out.push(criarFicha(e, j, x.muda.maisFicha, {}));
@@ -270,7 +271,7 @@ export function jogsAlvo(e: Estado, i: number, ctx: Ctx) { return (ctx.alvos[i] 
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
 function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em;
   if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l: Obj, k: number) => l && !ctx.ilegal[v.alvo + ':' + k]);
-  if (v === 'este' && ctx.lki.este) return [ctx.lki.este];
+  if (v === 'este' && ctx.lki.este) return [ctx.lki.este]; if (v === 'cadaAtual' && ctx.cadaObj && !objsDe(e, f, ctx).length) return [ctx.cadaObj];
   const os = objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o)), ev = ctx.ev, o = ev && v === 'doEvento' && ev.ev !== 'dano' ? e.objs[ev.id] : null;
   return os.length || !o ? os : [ev.snap || o];   // fora do campo: "that player" = o dono da carta que foi ao cemitério (Bloodchief Ascension)
 }
@@ -284,7 +285,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'cadaOutroOponente': { const d = ctx.ev && ctx.ev.jog; return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o que levou o dano (Kediss)
     case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
-    case 'cadaJogador': return vivos;
+    case 'cadaJogador': return vivos; case 'atacante': return vivos.filter(j => j === e.turno.ativo);   // 506.2 (Coveted Jewel)
     case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
@@ -326,9 +327,9 @@ export const fonteDado = (e: Estado, ctx: Ctx) => {
 // objeto do evento do gatilho (a que entrou/atacou: Warstorm Surge, Ingris; no ev dano, a que recebeu). No campo, com
 // as camadas (palavra-chave dada vale); fora dele, a última informação (LKI do alvo, ou a carta). null = não há fonte.
 export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | 'cadaAtual' | { alvo: number }, ctx: Ctx) {
-  let o: any = null, l: any = null; if (fo === 'cadaAtual') o = M.objDaVez(e, ctx); else   // o objeto da vez (Rakdos Charm)
+  let o: any = null, l: any = null;
   if (fo === 'doEvento') { const ev = ctx.ev; o = ev ? e.objs[ev.ev === 'dano' ? (ev.o ?? ev.fonte) : ev.id] : null; }   // dano em jogador: a fonte (Kediss)
-  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; }   // "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
+  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; } else if (fo === 'cadaAtual') { const c = ctx.cadaObj, x = c && e.objs[c.id]; o = x && x.ts === c.ts ? x : null; }   // cadaAtual: o objeto da vez do repetirCada (Sarkhan the Masterless) · "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
   else {
     const a = (ctx.alvos[fo.alvo] || [])[0];
     if (!a || a.o === undefined || ctx.ilegal[fo.alvo + ':0']) return null;

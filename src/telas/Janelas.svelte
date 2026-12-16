@@ -60,7 +60,13 @@
   let zoomAberta = $state(false), zoomErro = $state(false);
   let fechaZoom: HTMLButtonElement | undefined = $state();
   function zoomClique(e: any) {
-    if (zoomAberta) { if (e.target.closest('.zoom-x') || !e.target.closest('.zoom-box')) zoomAberta = false; e.stopPropagation(); return; }
+    if (zoomAberta) {
+      // reporte WmMo (16/12): os botões de reportar da carta ampliada passam (antes este clique na captura engolia o "Isso está errado?")
+      const rc = e.target.closest('[data-rep-carta]');
+      if (rc) { zoomAberta = false; e.stopPropagation(); window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: { carta: rc.dataset.repCarta } })); return; }
+      if (e.target.closest('.zoom-box .rep-bt')) return;
+      if (e.target.closest('.zoom-x') || !e.target.closest('.zoom-box')) zoomAberta = false; e.stopPropagation(); return;
+    }
     const img = e.target.closest('.cimg img, .pimg img');
     if (!img) return;
     e.stopPropagation(); e.preventDefault();
@@ -102,6 +108,6 @@
   {#if zoom}{@const c = zoom.c}{@const i = ia(c)}
     <div class="zoom-box"><button class="btn small zoom-x" aria-label="Fechar" bind:this={fechaZoom}>Fechar ✕</button>
       <div class="zoom-img">{#if zoom.src}{@render foto(zoom.src, zoom.nome, zoomErro, () => (zoomErro = true))}{:else}<span class="note">sem imagem</span>{/if}</div>
-      {#if c}<div class="zoom-txt"><h3>{c.name}</h3><div>{@html R.manaHTML(c.m)} <span class="note">{c.t}</span></div><div class="oracle zoom-oracle">{c.o}</div>{#if c.p}<p class="note">Força/resistência: {c.p}</p>{/if}{#if i && i.r}<p><b>O que faz:</b> {i.r}</p>{/if}{#if pagina.raioX?.last && !pagina.raioX.last.empty}<div class="rep-linha"><Reportar correcao={() => corCarta(c)} /></div>{/if}</div>{/if}</div>
+      {#if c}<div class="zoom-txt"><h3>{c.name}</h3><div>{@html R.manaHTML(c.m)} <span class="note">{c.t}</span></div><div class="oracle zoom-oracle">{c.o}</div>{#if c.p}<p class="note">Força/resistência: {c.p}</p>{/if}{#if i && i.r}<p><b>O que faz:</b> {i.r}</p>{/if}<div class="rep-linha"><button class="btn small rep-bt" data-rep-carta={c.name} title="Esta carta faz algo errado na Mesa ou na análise? Conte aqui">⚑ Reportar esta carta</button>{#if pagina.raioX?.last && !pagina.raioX.last.empty}<Reportar correcao={() => corCarta(c)} />{/if}</div></div>{/if}</div>
   {/if}
 </div>

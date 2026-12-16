@@ -15,6 +15,9 @@ jobs:
   banco:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }   # 16/12 (Felipe): 15 máquinas, 2 decks em cada (rodam juntos); as outras 5 das 20 do GitHub ficam fixas para os adeptos
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +26,7 @@ jobs:
         with: { node-version: '22' }
       - run: npm ci && pip install playwright && python -m playwright install --with-deps chromium
       - name: cobertura dos planos (alvo por plano, T30)
+        if: matrix.parte == 0
         continue-on-error: true   # se falhar, o banco roda assim mesmo
         # leve: só o cálculo do plano em cada deck, sem Mesa; a tabela vai para o resumo e o json para o arquivo
         run: |
@@ -32,14 +36,33 @@ jobs:
         run: |
           npm run dev -- --port 8765 --strictPort >/dev/null 2>&1 &   # predev gera o db/ (fora do git); sem ele window.RAIOX não sobe
           for i in $(seq 60); do curl -fs http://localhost:8765/ >/dev/null && break; sleep 1; done
-          SO='${{ inputs.so }}' PARES='${{ inputs.pares }}' python3 ferramentas/calibra/banco_mesa.py ci "${{ inputs.n || '200' }}" 4 | tee banco.log
-          { echo '## Banco de 30'; echo '```'; tail -35 banco.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          PARTE='${{ matrix.parte }}/15' SO='${{ inputs.so }}' PARES='${{ inputs.pares }}' python3 ferramentas/calibra/banco_mesa.py ci "${{ inputs.n || '200' }}" 4 | tee banco.log
       - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: banco-30-parte-${{ matrix.parte }}
+          path: |
+            banco.log
+            ferramentas/calibra/banco_ci.json
+            cobertura.log
+            ferramentas/calibra/cobertura-planos.json
+  junta:
+    needs: banco
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: banco-30-parte-*, path: partes }
+      - name: junta as partes
+        run: |
+          python3 ferramentas/calibra/banco_junta.py partes | tee banco.log
+          cp partes/banco-30-parte-0/cobertura.log . 2>/dev/null || true
+          { echo '## Banco de 30'; echo '```'; tail -35 banco.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
         with:
           name: banco-30
           path: |
             banco.log
             ferramentas/calibra/banco_ci.json
             cobertura.log
-            ferramentas/calibra/cobertura-planos.json

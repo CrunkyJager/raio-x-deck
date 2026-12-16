@@ -254,11 +254,11 @@ Object.assign(H, {
 M.custoLeal = (a: any, x: number): number => a.lealdade === '-X' ? -x : a.lealdade;
 /** −X: anuncia o X (601.2b via 602.2b), de 0 até a lealdade que tem (pilha.ts ativar) */
 M.xLealdade = (e: Estado, j: number, o: Obj, a: any, ask: any): number => a.lealdade !== '-X' ? 0
-  : ask(j, 'x', Array.from({ length: (o.marc.loyalty || 0) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, leal: true }).v;
+  : ask(j, 'x', M.listarXLealdade(e, j, o, a).map((v: number) => ({ a: 'x', v })).reverse(), { id: o.id, leal: true }).v;
 /** IA do −X: "exile/destroy each …" → o X que tira mais do oponente que dela; senão o maior X que deixa o planeswalker vivo */
 M.xLealIA = (e: Estado, p: Pergunta): number => {
   const F = e.objs[p.ctx.id], a = (M.atvDe(e, F) || []).find((x: any) => x.lealdade === '-X'), f0 = a && (a.fx || [])[0];
-  const vivo = Math.max(0, p.ops.findIndex((op: any) => op.v === Math.max(0, (F.marc.loyalty || 0) - 1)));
+  const vivo = Math.max(0, p.ops.findIndex((op: any) => op.v <= Math.max(0, (F.marc.loyalty || 0) - 1)));
   if (!f0 || !f0.em || !f0.em.todos || !['exilar', 'destruir'].includes(f0.op)) return vivo;
   const nota = (v: number) => M.objetosQue(e, f0.em.todos, { voce: p.j, este: F.id, x: v })
     .reduce((s: number, x: Obj) => s + (x.ctrl === p.j ? -1.5 : 1) * (1 + (M.dadoDe(e, x).vm || 0) / 4), 0);
@@ -364,11 +364,6 @@ M.contaEntrando = (e: Estado, o: Obj, v: any, cx: Ctx): number => {
   const c = v && typeof v === 'object' && M.qn(v).conta, fc = c && c.o === 'quantos' && c.de && c.de.f;
   return fc && (fc.zona || 'campo') === 'campo' && o.zona === 'campo' && M.bate(e, o, { ...fc, zona: 'campo' }, cx) ? v.mult || 1 : 0;
 };
-
-// ---- mínimo de bloqueadores (702.110b ameaça: 2; est bloqueadaPorMinimo qtd, 509.1b: Pathrazer of Ulamog, 3+) ----
-M.minBloq = (e: Estado, at: Obj): number => Math.max(M.temKw(e, at, 'ameaca') ? 2 : 1,
-  ...(M.dadoDe(e, at).est || []).filter((s: any) => s.modo === 'bloqueadaPorMinimo' && s.afeta === 'este' && !s.se && Number.isInteger(s.qtd))
-    .map((s: any) => s.qtd));
 
 // ---- perder vida (119.7): devolve a vida perdida de fato, o "life lost this way" (Gray Merchant, Kokusho, Exsanguinate) ----
 M.perderVidaFx = (e: Estado, js: number[], q: number): number => js.reduce((s, j) => s + (M.vidaFixa(e, j) ? 0 : M.perderVida(e, j, q) || 0), 0);

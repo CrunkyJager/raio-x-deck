@@ -257,7 +257,7 @@ M.evento = (e, ev) => {
   if (saida) (e.lote = e.lote || []).push(ev.snap);
   const fontes: any[] = [], atacando: any[] = [];
   const hab = M.temHabil(e);                                                            // caminho comum: sem habilidade dada
-  const C: Ref[] | null = hab ? M.gatAlvos(e) : null;                                  // habilidade dada que é gatilho só chega a estes (null: a qualquer um)
+  const C: Ref[] | null = hab ? M.gatAlvos(e, ev.ev) : null;                                  // habilidade dada que é gatilho só chega a estes (null: a qualquer um)
   const L = saida ? loteInfo(e, e.lote) : null, lhab = L && L.hab.length ? L.hab : undefined;
   // juntar as fontes e a varredura só leem o campo (pend/lim/disp não mudam camadas): um lote só para as duas (mil
   // fichas = uma contagem do Coat of Arms; com habilidade dada o gatDe de cada objeto do campo também cai no lote)
@@ -277,7 +277,8 @@ M.evento = (e, ev) => {
   }
   if (ev.ev === 'conjura' && e.objs[ev.id]) fontes.push(e.objs[ev.id]);                 // "quando você conjura este"
   for (const o of noCemiterio(e)) fontes.push(o);                                       // gatilhos que valem no cemitério
-  for (const J of e.jogs) for (const id of J.zonas.comando) if ((M.dadoDe(e, e.objs[id]).gat || []).some((g: Gatilho) => zonas(g).includes('comando'))) fontes.push(e.objs[id]);   // eminência
+  for (const J of e.jogs) for (const id of J.zonas.comando)   // eminência
+    if ((M.dadoDe(e, e.objs[id]).gat || []).some((g: Gatilho) => zonas(g).includes('comando'))) fontes.push(e.objs[id]);
   for (const F of fontes) {
     const lki = !!L && L.set.has(F), gs = M.gatDe(e, F, lki ? lhab : undefined);
     // pendente: índice se o gatilho é o impresso; dado mudado (Classe, animar, clone 707.2) leva o texto. Lido só ao disparar (T23)
@@ -333,6 +334,7 @@ M.evento = (e, ev) => {
   M.masmorrasEvento(e, ev);                                                             // iniciativa, morbid, "até o seu próximo turno" (masmorras.ts)
   if (ev.ev === 'alvoDe') M.resguardoGat(e, ev);
   if (ev.ev === 'conjura') M.proezaGat(e, ev);
+  if (ev.ev === 'atacantesDeclarados' && ev.n === 1) M.exaltadoGat(e, ev);
   if (ev.ev === 'fase' && ev.passo === 'manutencao') {
     for (const id of e.campo) {   // desaparecer (702.63a): "if there's a time counter on it" (603.4)
       const F = e.objs[id]; if (!F || F.ctrl !== ev.ativo || !(F.marc.time > 0)) continue;
@@ -413,10 +415,10 @@ M.evento = (e, ev) => {
       const vezes = n * (1 + extras(e, F, g, ev));
       for (let v = 0; v < vezes; v++) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'mentor', g, n: F.n, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined } });
     }
-    // mobilizar N (CR 702.181a): "quando ataca, crie N fichas 1/1 vermelhas de Guerreiro viradas e atacando; sacrifique-as
+    // mobilizar N ou X (qtd, Infantry Shield; CR 702.181a): "quando ataca, crie N fichas 1/1 vermelhas de Guerreiro viradas e atacando; sacrifique-as
     // no começo da próxima etapa final" (o gatilho atrasado leva as criadas)
-    for (const k of M.kwDe(e, F).filter(x => x.k === 'mobilizar' && Number.isInteger(x.n) && x.n > 0)) {
-      const g = { ev: 'ataca', fx: [{ op: 'ficha', quem: 'voce', qtd: k.n, token: { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Warrior'] }, virada: true, atacando: true },
+    for (const k of M.kwDe(e, F).filter(x => x.k === 'mobilizar' && (x.qtd || (Number.isInteger(x.n) && x.n > 0)))) {
+      const g = { ev: 'ataca', fx: [{ op: 'ficha', quem: 'voce', qtd: k.qtd || k.n, token: { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Warrior'] }, virada: true, atacando: true },
         { op: 'gatilhoAtrasado', quando: { ev: 'fase', passo: 'final', deQuem: 'cadaJogador', fx: [{ op: 'sacrificar', em: 'criadas' }] } }] };
       for (let v = 0; v < 1 + extras(e, F, g, ev); v++) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'mobilizar', g, n: F.n, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined } });
     }

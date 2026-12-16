@@ -2,13 +2,23 @@
 // "Activate only if red sources you controlled dealt 4 or more noncombat damage this turn" (Ojer Axonil // Temple of Power).
 // Conta todo dano fora de combate (em jogador, criatura, planeswalker ou batalha); cor e controlador são os da fonte ao causar.
 // Fica fora do fx/extra.ts (teto de tamanho, 10/12); envolve M.evento como o J.danoT de lá.
-import { M, type Ctx, type Estado } from '../nucleo';
-// o.feriuJog = {t, ts, js}: jogadores feridos por esta fonte no turno, enquanto for o mesmo objeto (ts)
+import { M, type Ctx, type Efeito, type Estado, type Perguntar } from '../nucleo';
+import { H } from '../efeitos';
+// o.feriuJog = {t, ts, js, jc}: jogadores feridos por esta fonte no turno, enquanto for o mesmo objeto (ts)
 const feriu = (e: Estado, o: any) => !!o.feriuJog && o.feriuJog.t === e.turno.n && o.feriuJog.ts === o.ts;
+// dano com seMorrerExila (Spikefield Hazard, Chandra, Awakened Inferno −X): quem levou este dano fica marcado no turno
+// (o.exilaSeMorrer = {t, ts}); a troca do cemitério pelo exílio é do estado/substzona.ts (614.1a)
+let marcando = false;
+const dano0 = H.dano.fx; H.dano.campos!.push('seMorrerExila');
+H.dano.fx = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
+  marcando = !!f.seMorrerExila; try { return dano0(e, f, ctx, ask); } finally { marcando = false; }
+};
 const evento0 = M.evento;
 M.evento = (e: Estado, ev: any, ...r: any[]) => {
   const F = ev && ev.ev === 'dano' && !ev.combate && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
   const G = ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
+  const P: any = marcando && ev && ev.ev === 'dano' && ev.o !== undefined && ev.q > 0 ? e.objs[ev.o] : null;
+  if (P) P.exilaSeMorrer = { t: e.turno.n, ts: P.ts };
   if (G) {   // jc: só os de combate ("dealt combat damage by this creature this turn", Steel Hellkite)
     const H = feriu(e, G) ? (G as any).feriuJog : { js: [], jc: [] };
     (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H.js, ev.jog], jc: [...(H.jc || []), ...(ev.combate ? [ev.jog] : [])] };
@@ -25,4 +35,7 @@ M.feridosCombatePor = (e: Estado, o: any): number[] => (o && feriu(e, o) && o.fe
 // "target creature that dealt damage to you this turn" (Spear of Heliod): filtro feriuVoceNoTurno, o.feriuJog guardado acima (mesmo objeto: ts)
 const filtroExtra0 = M.filtroExtra;
 M.filtroExtra = (e: Estado, o: any, f: any, ctx: any) =>
-  (!!f.feriuVoceNoTurno && !(feriu(e, o) && o.feriuJog.js.includes(ctx.voce))) || filtroExtra0(e, o, f, ctx);
+  (!!f.feriuVoceNoTurno && !(feriu(e, o) && o.feriuJog.js.includes(ctx.voce)))
+  || (!!f.ctrlFeridoEmCombatePorEste && !feridoPorEste(e, o, ctx)) || filtroExtra0(e, o, f, ctx);
+// "whose controller was dealt combat damage by this creature this turn" (Steel Hellkite): o controlador de o está no jc de 'este'
+const feridoPorEste = (e: Estado, o: any, ctx: any) => { const F: any = e.objs[ctx.este]; return !!F && feriu(e, F) && F.feriuJog.jc.includes(o.ctrl); };

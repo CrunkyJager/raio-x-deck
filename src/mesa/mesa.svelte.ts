@@ -7,6 +7,7 @@ import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
+import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
@@ -64,7 +65,7 @@ const comLacs = (Ms: any[][], lacs: any) => (lacs ? Ms.map((M, k) => M.map((m, i
 // ---------- o estado que as telas desenham ----------
 export type TelaEu = {
   n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<any>; /* ataque: índices das criaturas; pagar: chaves 'id:k:escolha' */ alvo: number | null; nEsc: number; rede: boolean;
-  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string;
+  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string; passa?: boolean;   // passa: "Passar até o meu turno" ligado
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
 type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
@@ -90,21 +91,26 @@ export const S = new Mesa();
 const linhaReg = (l: any) => (l.t != null ? `T${l.t} ` : '') + String(l.txt || '');
 // Felipe 03/12 (reporte sem turno/registro): sem partida aberta, vai a última que acabou (ou de que você desistiu):
 // as últimas 30 linhas e o turno final, marcada "partida encerrada"
-type CtxMesa = { mesa: string; turno: number | null; registro: string[] };
+type CtxMesa = { mesa: string; turno: number | null; registro: string[]; escolhas?: string[] };
 let ULTIMA: CtxMesa | null = null;
 const encerrada = (mesa: string, turno: number | null, log: any[]): CtxMesa =>
   ({ mesa: `${mesa} · partida encerrada${turno != null ? ' no turno ' + turno : ''}`, turno, registro: ['— partida encerrada —', ...log.slice(-30).map(linhaReg)] });
-function guardaUltima(turno: number | null, log: any[]) { if (log && log.length) ULTIMA = encerrada(S.nomes.join(' · ') + (JG && JG.msg && JG.msg.seed != null ? ` · semente ${JG.msg.seed}` : ''), turno, log); }
+function guardaUltima(turno: number | null, log: any[]) { if (log && log.length) ULTIMA = { ...encerrada(S.nomes.join(' · ') + (JG && JG.msg && JG.msg.seed != null ? ` · semente ${JG.msg.seed}` : ''), turno, log), escolhas: escolhasDe(JG) }; }
+/** reporte ULPY (16/12): as suas escolhas e o que refaz a partida vão no fim do registro do reporte (src/mesa/escolhas.ts) */
+function escolhasDe(G: any): string[] {
+  if (!G || !G.msg || !Array.isArray(G.esc)) return [];
+  return blocoEscolhas({ txt: G.escTxt || [], esc: G.esc, seed: G.msg.seed, vida: G.msg.vida, ops: G.opIds || (G.msg.nomes || []).slice(1), deck: listaDoModelo(G.msg.Dv) });
+}
 pagina.contextoMesa = () => {
   // Edigar 11/12 ("vinham as mesmas cartas"): a semente vai no reporte para conferir se a partida era nova ou refeita
   const vm = S.vm, mesa = S.nomes.join(' · ') + (JG && JG.msg && JG.msg.seed != null ? ` · semente ${JG.msg.seed}` : '');
   if (vm.k === 'eu') { const T = vm.T, Q = T.q || T.Q, reg = ((T.q || (JG && JG.q) || {}).log || T.resumo || []).slice(-30).map(linhaReg);   // vendo os lances antes da pergunta: o registro da pergunta que vem
-    if (reg.length || !ULTIMA) return { mesa, turno: Q ? Q.t ?? null : null, registro: reg }; }
+    if (reg.length || !ULTIMA) return { mesa, turno: Q ? Q.t ?? null : null, registro: reg, escolhas: escolhasDe(JG) }; }
   if (S.jogo && S.mostrado && S.jogo.log) {
     const fim = S.mostrado.t ?? null, ult = S.jogo.turno ?? fim;
-    return { mesa: `${mesa} · partida encerrada no turno ${ult}${fim != null && fim !== ult ? ` (revendo o turno ${fim})` : ''}`, turno: fim, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg) };
+    return { mesa: `${mesa} · partida encerrada no turno ${ult}${fim != null && fim !== ult ? ` (revendo o turno ${fim})` : ''}`, turno: fim, registro: S.jogo.log.slice(0, S.mostrado.log).slice(-30).map(linhaReg), escolhas: escolhasDe(S.jogo.partida) };
   }
-  if (S.jogo && S.jogo.log && S.jogo.log.length) return encerrada(mesa, S.jogo.turno ?? null, S.jogo.log);
+  if (S.jogo && S.jogo.log && S.jogo.log.length) return { ...encerrada(mesa, S.jogo.turno ?? null, S.jogo.log), escolhas: escolhasDe(S.jogo.partida) };
   return ULTIMA || { mesa, turno: null, registro: [] };
 };
 function pref<K extends keyof Pref>(k: K, v: Pref[K]) { S.P[k] = v; store.set(k, v); }
@@ -189,7 +195,8 @@ async function testarTrocas() {
   // mínimo de 500 partidas para o resultado valer; o banco de 30 (banco_mesa.py) baixa com raiox:trocasMin (motor novo ~2,7 partidas/s no CI)
   const Ops = opsEscolhidos(), N = Math.max(+(localStorage.getItem('raiox:trocasMin') ?? 500), +S.P.n);
   progr(0, 'Testando trocas');
-  const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: 20261119, nOp: nOp(), soTodas: localStorage.getItem('raiox:soTodas') === '1' }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
+  const r = await roda('trocas', { Dv: limpo(D), Ops, pares, N, seed: +(localStorage.getItem('raiox:semente') ?? 20261119),   // banco de 30 no CI: fatias de um deck longo com sementes diferentes
+     nOp: nOp(), soTodas: localStorage.getItem('raiox:soTodas') === '1' }, (fase, p) => progr(p, `${fase}: ${Math.round(100 * p)}%`));
   S.rtrocas = { r, N };
   // a tela Trocas desenha os gráficos com este resultado (vale para este deck e estas trocas)
   definirTeste({ deck: S.A, N, nOp: nOp(), base: r.base, todas: r.todas, pares: r.pares.map((t: any) => ({ out: t.nomeS, inn: t.nomeE, d: t.d, se: t.se, ok: t.ok, wr: t.wr, cSai: t.cSai, cEntra: t.cEntra })), testadas: pares.map(p => p.nomeS + '→' + p.nomeE) });
@@ -287,8 +294,10 @@ function escolheFundo(k: number) {
 const redesenha = () => { S.fundoV++; if (JG && JG.q) desenhaEu(); };
 /** carta ampliada (mesmo visual de ampliar do resto do site) */
 export function zoomCarta(src: string, alt?: string | null) {
-  const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = `<div class="zoom-box solo"><button class="btn small zoom-x">Fechar ✕</button><div class="zoom-img"><img src="${esc(src)}" alt="${esc(alt || '')}"></div></div>`;
-  z.onclick = () => z.remove(); document.body.appendChild(z);
+  // reporte WmMo (16/12): "⚑ Reportar esta carta" abre a caixa de reporte já marcada com o nome (Reportar.svelte, ouvir)
+  const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = `<div class="zoom-box solo">${alt ? '<button class="btn small rep-bt zoom-rep">⚑ Reportar esta carta</button>' : ''}<button class="btn small zoom-x">Fechar ✕</button><div class="zoom-img"><img src="${esc(src)}" alt="${esc(alt || '')}"></div></div>`;
+  z.onclick = (e) => { z.remove(); if ((e.target as HTMLElement).closest('.zoom-rep')) window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: { carta: alt } })); };
+  document.body.appendChild(z);
 }
 
 // ---------- Mesa ao vivo: uma partida para rever lance a lance ----------
@@ -394,7 +403,7 @@ let JG: any = null;
 const SALVA_K = 'raiox:partidaSalva';
 function salvaPartida(G: any = JG) {
   if (!G || G.rede) return;
-  try { localStorage.setItem(SALVA_K, JSON.stringify({ v: 1, t: Date.now(), msg: G.msg, esc: G.esc, Ms: G.Ms, cmdNome: G.cmdNome, nomes: S.nomes, trocas: S.jogoTrocas })); }
+  try { localStorage.setItem(SALVA_K, JSON.stringify({ v: 1, t: Date.now(), msg: G.msg, esc: G.esc, escTxt: G.escTxt || [], opIds: G.opIds, Ms: G.Ms, cmdNome: G.cmdNome, nomes: S.nomes, trocas: S.jogoTrocas })); }
   catch (_) { /* sem espaço ou sem localStorage: segue sem salvar */ }
 }
 function lePartida(): any { try { const v = JSON.parse(localStorage.getItem(SALVA_K) || 'null'); return v && v.v === 1 && v.msg && Array.isArray(v.esc) ? v : null; } catch (_) { return null; } }
@@ -404,7 +413,7 @@ async function retomaPartida() {
   const sv = lePartida(); if (!sv) return;
   await pronto(); parar(); pararAnalise(true); S.jogo = null; S.x1eu = 0; X1 = null;
   S.nomes = sv.nomes || []; S.jogoTrocas = sv.trocas || 0; S.salva = { t: sv.t, n: sv.esc.length };
-  JG = { msg: sv.msg, esc: sv.esc, Ms: sv.Ms, cmdNome: sv.cmdNome, q: null, visto: 1e9, sel: new Set(), alvo: null };
+  JG = { msg: sv.msg, esc: sv.esc, escTxt: sv.escTxt || [], opIds: sv.opIds, Ms: sv.Ms, cmdNome: sv.cmdNome, q: null, visto: 1e9, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   await espera6s(buscaImagens(JG.Ms.flatMap((M: any[]) => M.map((m: any) => m.nome))));
   avancaEu();
@@ -416,7 +425,7 @@ function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }
   // o outro lado de quem virou (Ultra Magnus convertido): a imagem vem do Scryfall na hora e a tela redesenha
   const viradas = Q ? Q.j.flatMap((p: any) => p.perm.filter((x: any) => x.vira && !imgDe(x.n)).map((x: any) => x.n)) : [];
   if (viradas.length) buscaImagens(viradas).then(() => { if (JG === G && S.vm.k === 'eu' && S.vm.T.Q === Q) S.vm = { k: 'eu', T: { ...S.vm.T, n: (G.n = (G.n || 0) + 1) } }; });
-  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera } };
+  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: !!G.passaAte } };
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
 async function jogaEu() {
@@ -425,7 +434,7 @@ async function jogaEu() {
   const Dv = deckVivo(); S.jogoTrocas = vivoComTrocas() ? trocasOn().length : 0;
   const Ms = [Dv.M, ...Ops.map((o: any) => o.M)];
   apagaPartida();
-  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true, espera: true, agentes: agentesVivo(Ops.length, 'basico') }, esc: [], Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
+  JG = { msg: { Dv, Ops, seed: (Math.random() * 4294967296) >>> 0, T: 20, vida: +S.P.vivoVida, nomes, pagaAMao: true, espera: true, agentes: agentesVivo(Ops.length, 'basico') }, esc: [], escTxt: [], opIds: vivoSel(), Ms, cmdNome: cmdNomes([Dv, ...Ops], Ms), q: null, visto: 0, sel: new Set(), alvo: null };
   S.jgOn = true; S.vm = { k: 'nada' };
   S.euOff = true; S.euTxt = 'Buscando as cartas…';
   await espera6s(buscaImagens(Ms.flatMap(M => M.map((m: any) => m.nome))));
@@ -450,6 +459,7 @@ async function avancaEu() {
     if (JG.rede && q.j !== JG.eu) {                                   // T47: a pergunta é do amigo; espera a escolha dele chegar
       JG.q = null; telaEu(q.quadro, { espera: `Vez de ${S.nomes[q.j] || 'seu amigo'}… esperando a escolha dele.` }); return;
     }
+    if (JG.passaAte && q.tipo === 'lanca' && passaSozinho(q)) { responde(-1); return; }
     desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); salvaPartida(); return;
   }
   // acabou: vira a Mesa ao vivo normal, para rever a partida inteira lance a lance
@@ -458,9 +468,22 @@ async function avancaEu() {
   const eu = G.eu !== undefined ? G.eu : S.x1eu;
   const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
-  J.partida = { msg: G.msg, esc: G.esc.slice(), eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
+  J.partida = { msg: G.msg, esc: G.esc.slice(), escTxt: (G.escTxt || []).slice(), opIds: G.opIds, eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
   if (!G.rede) salvaPartida(G);   // a partida que acabou também volta depois de recarregar (como replay)
   abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
+}
+// reporte L9VK (16/12): "Passar até o meu turno" passa sozinho cada prioridade (só a de lançar/deixar resolver; bloqueio,
+// alvo e pagamento continuam perguntados) até começar o seu próximo turno. passaAte.viuOutro: já passou pelo turno de outro.
+function passaSozinho(q: any): boolean {
+  const eu = meuLugar();
+  if (q.da !== eu) JG.passaAte.viuOutro = true;
+  else if (JG.passaAte.viuOutro) { JG.passaAte = null; return false; }
+  return true;
+}
+function passaTurno() {
+  if (!JG || !JG.q || JG.q.tipo !== 'lanca') return;
+  JG.passaAte = { viuOutro: JG.q.da !== meuLugar() };
+  responde(-1);
 }
 async function mostraPassos(ps: any[]) {
   const q = JG.q; JG.pula = false;
@@ -468,7 +491,7 @@ async function mostraPassos(ps: any[]) {
     if (!JG || JG.q !== q || JG.pula) return;
     const { Q, ev } = ps[j];
     telaEu(Q, { ev, fila: ps.length - j - 1 });
-    const ms = JVEL[jVel()], tm = paraAqui(ev) ? 0 : ev.tp === 'turno' ? Math.max(ms, 1200) : ms;   // pausa em ⚡/✧: espera o clique
+    const ms = JVEL[jVel()] || (JG.passaAte ? 700 : 0), tm = paraAqui(ev) && !JG.passaAte ? 0 : ev.tp === 'turno' ? Math.max(ms, 1200) : ms;   // passando sozinho: não espera clique   // pausa em ⚡/✧: espera o clique
     await new Promise(res => { JG.acorda = res; if (tm) setTimeout(res, tm); });
   }
 }
@@ -477,7 +500,7 @@ export function contaPerm(Q: any): Record<string, number>[] | null { return Q ? 
 // no começo da partida a mesa rola para a tela inteira, longe do cabeçalho
 async function rolaMesa() { if (!JG || JG.rolou) return; await tick(); const m = document.querySelector('.ja'); if (m && JG && !JG.rolou) { JG.rolou = true; const nav = document.querySelector('nav, .tabs'), h = nav ? nav.getBoundingClientRect().height : 0; window.scrollTo({ top: m.getBoundingClientRect().top + scrollY - h - 16, behavior: 'smooth' }); } }
 function responde(v: any) {
-  if (!JG) return; JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
+  if (!JG) return; if (JG.q) { try { (JG.escTxt ||= [])[JG.esc.length] = textoEscolha(JG.q, v); } catch (_) { /* texto é ajuda */ } } JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
   if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, trava: true } };
   avancaEu();
 }
@@ -577,7 +600,9 @@ export function acao(a: Acao): string | void {
     case 'pararAn': pararAnalise(); return;
     case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
-    case 'desf': if (!JG || JG.rede) return; JG.esc.pop(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
+    case 'passaTurno': passaTurno(); return;
+    case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: false } }; } return;
+    case 'desf': if (!JG || JG.rede) return; JG.passaAte = null; JG.esc.pop(); if (JG.escTxt) JG.escTxt.length = Math.min(JG.escTxt.length, JG.esc.length); JG.visto = 1e9; JG.q = null; avancaEu(); return;
     case 'sai': if (JG && JG.q) guardaUltima(JG.q.t ?? null, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas

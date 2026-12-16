@@ -12,7 +12,7 @@ import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Est
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
 export { traduzQtd } from './contagem-antiga';
 // o motor recebe a mesma qtd milhares de vezes: traduz uma vez só por objeto
-const CACHE = new WeakMap();
+const CACHE = new WeakMap(); const DO_JOG = ['vida', 'mao', 'grimorio', 'cemiterio'];   // de 'cada': o que se lê do jogador da vez
 M.qn = (q: Quantidade) => {
   if (!q || typeof q !== 'object' || !('conta' in q || 'ate' in q) || nova(q.conta)) return q;
   let v = CACHE.get(q); if (v === undefined) { try { v = traduzQtd(q); } catch (_) { v = q; } CACHE.set(q, v); }
@@ -37,7 +37,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
       if (o === 'excesso') return chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'oponentes');   // objetos (criatura/planeswalker) que levaram dano excedente (120.10)
-      return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior'))
+      return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior' || j === 'quantos'))
       : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f', 'junta']) && M.magiasDeOk(c)   // leituras.ts
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
       : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'oponentesDanoCombate', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
@@ -55,7 +55,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && (o === undefined || (c.de === 'escolhido' && o === 'maior'));
     case 'sacrificadas': case 'desanexadas': return M.sacContaOk(c, chaves);   // fx/extra.ts
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
-    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'mao', 'grimorio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
+    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'mao', 'grimorio', 'cemiterio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
   return false;
 }
@@ -143,7 +143,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'vidaPerdida' || o === 'compras') {   // de você, do jogador da vez (cadaAtual, no repetirCada) ou dos oponentes (soma/maior)
         const de = (jj: number) => { const T = o === 'vidaPerdida' ? e.jogs[jj].perdT : e.jogs[jj].compT; return T && T.t === e.turno.n ? T.n : 0; };
         // jogadores: você e os oponentes ("if a player lost 4 or more life this turn", Knight of the Ebon Legion)
-        if (c.quem === 'oponentes' || c.quem === 'jogadores') { const v = M.vivos(e).filter(x => c.quem === 'jogadores' || x !== ctx.voce).map(de); return c.junta === 'soma' ? v.reduce((a, b) => a + b, 0) : Math.max(0, ...v); }
+        if (c.quem === 'oponentes' || c.quem === 'jogadores') { const v = M.vivos(e).filter(x => c.quem === 'jogadores' || x !== ctx.voce).map(de); return c.junta === 'quantos' ? v.filter(n => n > 0).length : c.junta === 'soma' ? v.reduce((a, b) => a + b, 0) : Math.max(0, ...v); }   // quantos: Reaper's Scythe
         return de(c.quem === 'cadaAtual' ? ctx.cadaAtual ?? ctx.voce : ctx.voce);
       }
       if (o === 'sacrificadas') { const S = J.sacT; return S && S.t === e.turno.n ? S.l.filter((x: Obj) => !c.f || M.bate(e, x, { ...c.f, zona: 'campo' }, ctx)).length : 0; }   // as que você sacrificou neste turno (LKI; Elanor Gardner)
@@ -203,7 +203,7 @@ M.contar = (e, c, ctx: any = {}) => {
     case 'viradas': return (ctx.vir || []).reduce((s: number, l: Ref & { poder: number }) => { const x = e.objs[l.id]; return s + Math.max(0, x && x.zona === 'campo' && x.ts === l.ts ? M.poder(e, x) : l.poder); }, 0);   // ainda no campo: o poder de agora; senão LKI (608.2h)
     case 'sacrificadas': case 'desanexadas': return M.sacDoCtx(e, ctx, c.de).filter((l: any) => !c.f || M.bate(e, l, c.f, ctx))   // LKI, 608.2h
       .reduce((s: number, l: any) => s + (o === 'quantos' ? 1 : o === 'vm' ? l.vm || 0 : Math.max(0, l[o])), 0);
-    case 'cada': if (['vida', 'mao', 'grimorio'].includes(o) || (o === 'marcadores' && !ctx.cadaObj)) { const P = e.jogs[ctx.cadaAtual]; if (!P) return 0;
+    case 'cada': if (DO_JOG.includes(o) || (o === 'marcadores' && !ctx.cadaObj)) { const P = e.jogs[ctx.cadaAtual]; if (!P) return 0;
         return o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao'].length; }
       { const cc = ctx.cadaObj, ob = cc && e.objs[cc.id]; if (!ob || ob.ts !== cc.ts) return 0;
         if (o === 'tipoEmComum') return M.comTipoEmComum(e, ob);   // as outras criaturas que dividem tipo com ela (Coat of Arms)
@@ -216,6 +216,6 @@ M.contar = (e, c, ctx: any = {}) => {
 M.qtdConta = (e: Estado, q: Quantidade, ctx: Ctx) => {
   let v = M.contar(e, q.conta, ctx);
   if (q.divCima) v = Math.ceil(v / q.divCima);
-  if (q.metade) v = Math.floor(v / 2);             // "half …, rounded down" (Endless Ranks of the Dead)
+  if (q.metade) v = Math.floor(v / 2); if (q.potDe) v = q.potDe ** Math.max(0, v);   // "half…" (Endless Ranks); 2ˣ (Mathemagics)
   return v * (q.mult || 1) + (q.soma || 0);
 };

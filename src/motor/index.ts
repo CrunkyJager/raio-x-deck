@@ -9,7 +9,7 @@ import './mana-sac';
 import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marcador) e o marcador a mais
 import './pilha';
 import './pilha/sacrificarX';
-import './pilha/alvos-x';
+import './pilha/xAlvo';
 import './pilha/barganha';   // 702.166: barganha
 import './pilha/equipe';   // teamwork N (HULK SMASH!)
 import './pilha/custosalt';
@@ -54,7 +54,8 @@ import './busca';   // 701.19: qual carta o agente pega na busca
 import './ia/agente';   // T21
 import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
-import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
+import './fx/ameaca'; import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
+import './fx/mover-se';   // mover com paraSe (Deadbridge Chant)
 import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)

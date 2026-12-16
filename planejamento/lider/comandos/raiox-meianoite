@@ -1,0 +1,6 @@
+#!/bin/bash
+# 30/11: Felipe pediu desligar o PC à meia-noite. 23:55 fecha adeptos e marca parada; 00:00 o Windows desliga (shutdown.exe agendado).
+alvo=$(date -d "23:55" +%s); agora=$(date +%s); [ $alvo -gt $agora ] && sleep $((alvo-agora))
+echo "- 23:55 (automático): adeptos fechados, PC desliga 00:00. Retomar amanhã: juntar ramos t50-mesa/t50-faltas/t50-veloc (commits das 23:45) → raiox-testes → publicar." >> ~/sac-fila/v3/estado/retomar_outros_1.md
+for p in $(tmux list-panes -a -F '#{pane_id} #{@nome}' | awk '/ADEPTO/{print $1}'); do tmux kill-pane -t $p; done
+touch ~/sac-fila/estado/.raiox_parar

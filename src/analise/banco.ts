@@ -274,7 +274,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
         const vai = e.para || (e.destinos || []).map(d => d.para).find(Boolean);
         if (vai === 'mao' && (e as any).ateAchar && ((e as any).ateAchar.f || {}).nome === 'escolhido') { poe(P, 'tutor', x); break; }   // "until you reveal a card with the chosen name" (Demonic Consultation): tutor
         if (vai === 'mao' || (vai === 'exilio' && ops.includes('jogar')) || ops.includes('jogar')) {
-          P.draw.n = Math.max(P.draw.n, NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv') P.draw.atv = true; poe(P, 'draw', x);
+          P.draw.n = Math.max(P.draw.n, e.pega === 'tudo' && typeof e.olha === 'number' ? e.olha : NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv' && !(x as any).umaVez) P.draw.atv = true; poe(P, 'draw', x);
         } else if (vai === 'campo') { if (LAND(e.f)) poeRamp(P, 'terreno'); else poe(P, 'speed', x); }
         break;
       }
@@ -302,7 +302,8 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       }
       case 'destruir': case 'exilar': {
         if (fl === 'este' || fl === 'anterior' || fl === 'criadas' || fl === 'escolhida' && x.onde !== 'mag') break;
-        if (e.em && typeof e.em === 'object' && 'todos' in e.em) limpa(P, fl as F, x); else remove(P, fl, x, 'sai');
+        // só as permanentes de quem levou dano de combate desta criatura (Steel Hellkite): remoção cara, não limpa-mesa
+        if (e.em && typeof e.em === 'object' && 'todos' in e.em && !(fl as any).ctrlFeridoEmCombatePorEste) limpa(P, fl as F, x); else remove(P, fl, x, 'sai');
         break;
       }
       case 'dano': {
@@ -424,7 +425,9 @@ function perfilDe(c: CartaB): Perfil {
     for (const a of cc.atv || []) {
       const ct: any = a.custo || {}, soEste = ct.sacrificar === 'este' || ct.exilarEste || ct.descartarEste;
       const pede = !!(ct.sacrificar && ct.sacrificar !== 'este') || !!ct.descartar || !!ct.exilarDe || !!ct.devolver;
-      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste && !((a as any).lealdade < 0), alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede }, c);
+      // custo em energia sem fonte que se repete na própria carta = uma ativação só (Unstable Amulet entra com 2 e gasta 2)
+      const umaVez = !!ct.energia && !(cc.gat || []).some((g: any) => !(g.ev === 'entra' && g.quem && g.quem.este) && JSON.stringify(g.fx || '').includes('"energy"'));
+      fxs(P, a.fx, { ...base, onde: 'atv', rep: !soEste && !umaVez && !((a as any).lealdade < 0), alvos: a.alvos || [], atvMana: manaN(ct.mana), atvPede: pede, umaVez } as Ctx, c);
       if (pede && ct.sacrificar && a.deMana !== true) P.f.add('sac');
     }
     for (const s of cc.est || []) est(P, s, base, c);
