@@ -2,6 +2,17 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.311.0 — 16/12/2026 · Lotes 133–134, provas 58–62, eminência do comando e 9 cartas novas
+- SPIRITSEER (lotes 133–134): Bronzebeak Foragers, The Mycosynth Gardens, Chthonian Nightmare; Chandra, Flameshaper, Chandra, Hope's Beacon, Tasha, the Witch Queen (jogar carta exilada com "um do grupo").
+- Motor: o X com alvo que depende dele fica num lugar só (pilha/xAlvo.ts); eminência dispara da zona de comando (Edgar Markov cria Vampiros com ele no comando); custo "desanexar um Equipamento" (Captain America); "para cada" de objetos guarda a zona (Mizzix's Mastery).
+- Consertos das reprovadas: Captain America, Henzie (blitz), Mizzix's Mastery, Inalla, Perch Protection, Magus Lucea Kane, Esika, Zo-Zu the Punisher, Commodore Guff.
+- EXARCH (T69 lotes 58–62): comandantes do gabarito e cartas da Mesa. Teste Opus × Sonnet no lote 62: o Sonnet achou 2 defeitos reais a mais.
+- Análise: Gluntch volta ao group hug ("um outro jogador" conta como "escolha um jogador"); gabarito de planos 67/76/78 de novo (a v0.310 tinha caído para 66/75/77).
+- Dados: 9 cartas novas do Scryfall (fila semanal de 16/12).
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2092/4209 (banco de 30: 1538/1538).
+- Banco de 30 (run 49796061678): BANCO_LINHA
+- Bateria: Stangg 10,0 / Krenko 31,5 / Lathril 11,5 / Edgar 47,0 · turno 9,3 · erros 0 · Vitest 3883 · lacunas 322.
+
 ## v0.310.0 — 16/12/2026 · Lote 132, provas 56–57 e consertos (Wizard's Staff, Caesar, Gluntch)
 - SPIRITSEER (lote 132): Sarkhan the Masterless, Sorin, Vengeful Bloodlord, Cryptcaller Chariot, Jace, the Perfected Mind (o −X só oferece X com alvo legal).
 - Motor: dano "de cada uma" com a fonte certa; a destreza dada por palavra-chave concedida dispara (Wizard's Staff); alvo que depende de X vale se há X pagável (Bronzebeak Foragers); "um outro jogador" não repete o jogador já escolhido na mesma resolução (Gluntch); regra de ameaça passa para fx/ameaca.ts.
