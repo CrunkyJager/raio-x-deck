@@ -335,7 +335,7 @@ prova(AA, 'sem coven (menos de três poderes diferentes) não conjuro criatura d
   const c = cena({ campo: [[0, AA], [0, 'Typhoid Rats'], [0, LE], ...terr(4, FO)], mao: [A] }); noGrim(c, GB); ok(!ofertaTopo(c, GB), '2,1,1: ainda dois');
   const f = cena({ campo: [[0, AA], [0, HG], [0, LE], ...terr(3, FO)], mao: [A] }); noGrim(f, DV); ok(!ofertaTopo(f, DV), 'Divination (não criatura) não vem do topo');
 });
-reprovada(AA, 'coven: com criaturas de três poderes diferentes posso conjurar criatura do topo', 'com Augur 2, Hill Giant 3 e Elves 1 (três poderes) o Grizzly Bears do topo não é oferecido: coven não libera criatura do topo', () => {
+prova('Augur of Autumn', 'coven: com criaturas de três poderes diferentes posso conjurar criatura do topo', () => {
   const d = cena({ campo: [[0, AA], [0, HG], [0, LE], ...terr(3, FO)], mao: [A] }); noGrim(d, GB); ok(ofertaTopo(d, GB), 'poderes 2, 3, 1: coven ligado'); jogaDoTopo(d, GB); ok(noCampo(d, 0).includes(GB), 'Urso conjurado do topo');
 });
 
