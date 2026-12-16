@@ -2580,6 +2580,10 @@
       "barganha"
      ]
     },
+    "conjuradaForaDeFeitico": {
+     "type": "boolean",
+     "description": "esta (mágica ou a permanente que ela virou) foi conjurada quando um feitiço não podia ser conjurado (307.1: fora da sua fase principal ou com a pilha ocupada; \"if you cast it any time a sorcery couldn't have been cast\", Necromancy). Posta no campo sem conjurar: não vale"
+    },
     "conjuradaNaPrincipal": {
      "type": "boolean",
      "description": "Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)"
@@ -3094,9 +3098,10 @@
       "principal2",
       "fimCombate",
       "proximaPrincipal",
-      "cadaPrincipal"
+      "cadaPrincipal",
+      "limpeza"
      ],
-     "description": "ev fase (proximaPrincipal: \"at the beginning of your next main phase\", a 1ª ou 2ª principal que vier, Mana Drain)"
+     "description": "ev fase (proximaPrincipal: \"at the beginning of your next main phase\", a 1ª ou 2ª principal que vier, Mana Drain; limpeza: \"at the beginning of the next cleanup step\", Necromancy, 514.3a)"
     },
     "deQuem": {
      "enum": [

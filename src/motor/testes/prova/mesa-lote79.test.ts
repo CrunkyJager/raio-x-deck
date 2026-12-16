@@ -107,7 +107,7 @@ prova('Necromancy', 'Necromancy saindo do campo: o controlador sacrifica a criat
 prova('Necromancy', 'criatura saindo do campo: a Aura vai ao cemitério', () => {
   const e = cena({ campo: terr(3, SW), mao: [[0, NE], A] }); noCemit(e, GB); joga(e, NE, alvos(e, GB)); sai(e, objN(e, 0, GB)); ok(!noCampo(e).includes(NE) && cemit(e).includes(NE), 'aura caiu: ' + noCampo(e));
 });
-reprovada('Necromancy', 'com lampejo (turno do oponente): a permanente é sacrificada na próxima limpeza, e a criatura junto', 'conjurada como instantâneo, nada é sacrificado na limpeza (banco anota em falta)', () => {
+prova('Necromancy', 'com lampejo (turno do oponente): a permanente é sacrificada na próxima limpeza, e a criatura junto', () => {
   const e = cena({ campo: terr(3, SW), mao: [[0, NE], A] }); noCemit(e, DM); e.turno.ativo = 1; ok(minhaVezDe(e, 0).includes(NE), 'lampejo'); conj(e, NE); resolveTudo(e, loga(alvos(e, DM))); ok(noCampo(e, 0).includes(DM), 'voltou');
   andaAte(e, 'manutencao'); e.perg = null!; M.avancar(e); resolveTudo(e); igual(e.turno.ativo, 0); ok(!noCampo(e).includes(NE), 'Necromancy sacrificada'); ok(!noCampo(e).includes(DM), 'criatura também'); ok(cemit(e).includes(NE) && cemit(e).includes(DM));
 });

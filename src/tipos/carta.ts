@@ -1583,6 +1583,10 @@ export interface RxCond {
     | 'impending'
     | 'barganha';
   /**
+   * esta (mágica ou a permanente que ela virou) foi conjurada quando um feitiço não podia ser conjurado (307.1: fora da sua fase principal ou com a pilha ocupada; "if you cast it any time a sorcery couldn't have been cast", Necromancy). Posta no campo sem conjurar: não vale
+   */
+  conjuradaForaDeFeitico?: boolean;
+  /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
   conjuradaNaPrincipal?: boolean;
@@ -1957,7 +1961,7 @@ export interface RxGat {
    */
   jog?: RxJogador;
   /**
-   * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain)
+   * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain; limpeza: "at the beginning of the next cleanup step", Necromancy, 514.3a)
    */
   passo?:
     | 'manutencao'
@@ -1968,7 +1972,8 @@ export interface RxGat {
     | 'principal2'
     | 'fimCombate'
     | 'proximaPrincipal'
-    | 'cadaPrincipal';
+    | 'cadaPrincipal'
+    | 'limpeza';
   /**
    * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
