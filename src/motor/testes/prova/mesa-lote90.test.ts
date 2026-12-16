@@ -321,3 +321,81 @@ prova(GDI, 'o que está ligado à criatura faseia junto (equipamento) e volta co
   e.perg = null!; M.avancar(e); conj(e, GDI); resolveTudo(e, ou(chuteGD(false), alvoN(e, GB))); ok(faseada(e, GB, 0), 'Urso faseado'); ok(!noCampo(e, 0).includes('Bonesplitter'), 'Bonesplitter fase junto');
   proxManut(e); proxManut(e); ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes('Bonesplitter'), 'voltam');
 });
+
+// ---------- Urza's Ruinous Blast ----------
+const URB = "Urza's Ruinous Blast", MAZ = 'Mazirek, Kraul Death Priest', URBG = 'Urborg, Tomb of Yawgmoth';
+const pw = (n: string, l: number) => [0, n, { obj: { marc: { loyalty: l } } }];
+prova(URB, '{4}{W} feitiço lendário: só conjuro se controlo criatura ou planeswalker lendário (terreno/artefato lendário e a lenda do oponente não bastam)', () => {
+  const base = [...terr(4, W), [0, PL]];
+  ok(!podeConjurar(cena({ campo: [...base, [0, GB]], mao: [[0, URB], A] }), URB), 'só criatura comum');
+  ok(podeConjurar(cena({ campo: [...base, [0, KP]], mao: [[0, URB], A] }), URB), 'criatura lendária minha');
+  ok(podeConjurar(cena({ campo: [...base, pw('Chandra, Torch of Defiance', 4)], mao: [[0, URB], A] }), URB), 'planeswalker lendário meu');
+  ok(!podeConjurar(cena({ campo: [...base, [1, KP]], mao: [[0, URB], A] }), URB), 'a lenda é do oponente: não');
+  ok(!podeConjurar(cena({ campo: [...base, [0, URBG]], mao: [[0, URB], A] }), URB), 'terreno lendário não conta');
+  ok(!podeConjurar(cena({ campo: [...terr(4, W), [0, KP]], mao: [[0, URB], A] }), URB), 'sem branco não');
+});
+prova(URB, 'exila TODA permanente não terreno e não lendária (minhas e dele: criaturas, artefatos, encantamentos); lendárias e terrenos ficam', () => {
+  const e = cena({ campo: [...terr(4, W), [0, PL], [0, KP], [0, GB], [0, 'Sol Ring'], [0, 'Rhystic Study'], [1, GB], [1, HG], [1, MAZ], [1, 'Mind Stone'], [1, URBG], [1, 'Wall of Omens']], mao: [[0, URB], A] }); joga(e, URB);
+  igual(noCampo(e, 0).filter((n: string) => ![W, PL].includes(n)).sort(), [KP], 'só a minha lenda'); igual(noCampo(e, 1).sort(), [MAZ, URBG].sort(), 'a lenda e o terreno dele');
+  igual(exil(e).sort(), [GB, 'Rhystic Study', 'Sol Ring'].sort(), 'meu exílio: Urso, Rhystic, Sol Ring'); igual(exil(e, 1).sort(), ['Mind Stone', GB, HG, 'Wall of Omens'].sort(), 'o dele'); ok(!cemit(e).includes(GB) && !cemit(e, 1).includes(HG), 'exilar, não destruir'); ok(cemit(e).includes(URB), 'a mágica vai ao cemitério');
+});
+prova(URB, 'planeswalker lendário fica; criatura-artefato comum (a minha e a dele) é exilada', () => {
+  const e = cena({ campo: [...terr(4, W), [0, PL], pw('Chandra, Torch of Defiance', 4), [1, OT], [0, OT]], mao: [[0, URB], A] }); joga(e, URB);
+  ok(noCampo(e, 0).includes('Chandra, Torch of Defiance'), 'Chandra fica'); ok(!noCampo(e, 1).includes(OT) && exil(e, 1).includes(OT), 'Ornithopter dele exilado'); ok(!noCampo(e, 0).includes(OT) && exil(e).includes(OT), 'o meu também');
+});
+
+// ---------- Overprotect ----------
+const OV = 'Overprotect';
+prova(OV, '{1}{G} instantânea: criatura MINHA ganha +3/+3, atropelar, antimagia e indestrutível até o fim do turno; só minhas criaturas são alvo', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(2, FO), [0, GB], [1, HG]], mao: [[0, OV], A] }); M.avancar(e); conj(e, OV); resolveTudo(e, ou(noAlvo(e, l), alvoN(e, GB))); ok(l.length === 0 || !l.includes(HG), 'lista: ' + l);
+  const o = objN(e, 0, GB); igual(pt(e, o), [5, 5]); ok(kw(e, o, 'atropelar') && kw(e, o, 'antimagia') && kw(e, o, 'indestrutivel'), 'atropelar, antimagia, indestrutível'); igual(pt(e, objN(e, 1, HG)), [3, 3], 'a dele sem bônus');
+});
+prova(OV, 'dois alvos legais: a lista só traz a minha criatura (a dele nunca); custo {1}{G}', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(2, FO), [0, GB], [0, LE], [1, HG]], mao: [[0, OV], A] }); M.avancar(e); conj(e, OV); resolveTudo(e, ou(noAlvo(e, l), alvoN(e, GB))); igual(l.sort(), [GB, LE].sort(), 'as duas minhas');
+  ok(podeConjurar(cena({ campo: [...terr(2, FO), [0, GB]], mao: [[0, OV], A] }), OV)); ok(!podeConjurar(cena({ campo: [[0, FO], [0, GB]], mao: [[0, OV], A] }), OV), 'um terreno não'); ok(!podeConjurar(cena({ campo: [...terr(2, W), [0, GB]], mao: [[0, OV], A] }), OV), 'sem verde não');
+});
+prova(OV, 'indestrutível de verdade: sobrevive a dano letal; no fim do turno o bônus e as palavras somem', () => {
+  const e = cena({ campo: [...terr(2, FO), [0, GB]], mao: [[0, OV], A] }); joga(e, OV); const o = objN(e, 0, GB); o.dano = 9; M.avancar(e); ok(noCampo(e, 0).includes(GB), 'sobreviveu a 9 de dano num 5/5');
+  andaAte(e, 'manutencao'); const p = objN(e, 0, GB); igual(pt(e, p), [2, 2], 'voltou ao normal'); ok(!kw(e, p, 'atropelar') && !kw(e, p, 'antimagia') && !kw(e, p, 'indestrutivel'), 'palavras acabaram');
+});
+prova(OV, 'em resposta a um Lightning Bolt do oponente: antimagia deixa o alvo ilegal e o Bolt é anulado', () => {
+  const e = cena({ campo: [...terr(2, FO), [0, GB]], mao: [[0, OV], A] }); oponenteConjura(e, LB, 1, MT, alvoN(e, GB)); conj(e, OV); resolveTudo(e, alvoN(e, GB)); ok(noCampo(e, 0).includes(GB), 'Urso vivo'); igual(objN(e, 0, GB).dano, 0, 'sem dano'); ok(cemit(e, 1).includes(LB), 'o Bolt foi para o cemitério dele');
+});
+prova(OV, 'atropelar de verdade: Urso 5/5 contra Fog Bank 0/2 passa 3 de dano ao jogador', () => {
+  const e = cena({ campo: [...terr(2, FO), [0, GB], [1, 'Fog Bank']], mao: [[0, OV], A] }); joga(e, OV); ataca2(e, [objN(e, 0, GB)], bloqueia); igual(vida(e, 1), 37, '5 - 2 de resistência = 3');
+});
+
+// ---------- Ugin, Eye of the Storms ----------
+const UGN = 'Ugin, Eye of the Storms';
+const uloy = (e: any) => objN(e, 0, UGN).marc.loyalty;
+const ugin = (campo: any[] = [], l = 7) => cena({ campo: [pw(UGN, l), ...campo], mao: [A] });
+prova(UGN, '{7} planeswalker lendário (Ugin), lealdade 7; incolor: qualquer terreno paga', () => {
+  ok(podeConjurar(cena({ campo: terr(7, W), mao: [[0, UGN], A] }), UGN), 'sete terrenos'); ok(!podeConjurar(cena({ campo: terr(6, W), mao: [[0, UGN], A] }), UGN), 'seis não');
+  const e = cena({ campo: terr(7, W), mao: [[0, UGN], A] }); joga(e, UGN); const o = objN(e, 0, UGN); ok(M.temTipo(e, o, 'Planeswalker'), 'planeswalker'); igual(uloy(e), 7, 'lealdade 7'); ok(M.dadoDe(e, o).super.includes('Legendary'), 'lendária'); ok(subs(e, o).includes('Ugin'), 'Ugin');
+});
+prova(UGN, 'ao conjurar: exila até uma permanente de qualquer jogador que tenha cor (Urso sim; Sol Ring e terreno nunca)', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(7, W), [1, GB], [1, 'Sol Ring'], [0, LE]], mao: [[0, UGN], A] }); M.avancar(e); conj(e, UGN); resolveTudo(e, ou(noAlvo(e, l), alvoN(e, GB)));
+  ok(l.includes(GB) && l.includes(LE), 'coloridas: ' + l); ok(!l.includes('Sol Ring') && !l.includes(W), 'incolores fora: ' + l); ok(exil(e, 1).includes(GB), 'Urso exilado'); ok(noCampo(e, 0).includes(UGN), 'Ugin entrou');
+});
+prova(UGN, 'ao conjurar o alvo é "até um": posso não exilar nada', () => {
+  const e = cena({ campo: [...terr(7, W), [1, GB]], mao: [[0, UGN], A] }); joga(e, UGN, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum') : -1); ok(noCampo(e, 1).includes(GB), 'Urso fica'); ok(noCampo(e, 0).includes(UGN));
+});
+prova(UGN, 'sempre que EU conjuro uma mágica incolor: exila até uma permanente colorida; mágica colorida ou do oponente não dispara', () => {
+  const e = ugin([...terr(3, W), [1, GB], [1, HG]]); e.por(0, 'Sol Ring', { zona: 'mao' }); joga(e, 'Sol Ring', alvoN(e, GB)); ok(exil(e, 1).includes(GB) && noCampo(e, 1).includes(HG), 'exilou só o Urso');
+  const f = ugin([...terr(3, W), [1, GB]]); f.por(0, LE, { zona: 'mao' }); f.por(0, FO); joga(f, LE); ok(noCampo(f, 1).includes(GB), 'mágica colorida não dispara');
+  const g = ugin([...terr(3, W), [1, GB]]); g.por(1, 'Sol Ring', { zona: 'mao' }); g.por(1, W); g.turno.ativo = 1; g.perg = null!; M.avancar(g); for (let i = 0; i < 4 && g.perg && g.perg.j !== 1; i++) respE(g, (o: any) => o.a === 'passar'); if (g.perg && g.perg.j === 1) { const k = g.perg.ops.findIndex((o: any) => o.a === 'conjurar' && g.objs[o.id].n === 'Sol Ring'); if (k >= 0) { M.responder(g, k); resolveTudo(g); } }
+  ok(noCampo(g, 1).includes(GB), 'mágica incolor do oponente não dispara');
+});
+prova(UGN, '+2: ganho 3 de vida e compro uma carta; lealdade 7 → 9; só uma habilidade de lealdade por turno', () => {
+  const e = ugin(); const m = mao(e); meu(e, UGN, undefined, 0); igual(vida(e, 0), 43); igual(mao(e), m + 1); igual(uloy(e), 9); e.perg = null!; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === UGN), 'uma só por turno');
+});
+prova(UGN, '0: adiciono {C}{C}{C} (pago Mind Stone {2} e Sol Ring {1} com isso); a lealdade fica em 7', () => {
+  const e = ugin(); e.por(0, 'Mind Stone', { zona: 'mao' }); e.por(0, 'Sol Ring', { zona: 'mao' }); meu(e, UGN, undefined, 1); igual(uloy(e), 7, 'lealdade igual'); joga(e, 'Mind Stone'); joga(e, 'Sol Ring'); ok(noCampo(e, 0).includes('Mind Stone') && noCampo(e, 0).includes('Sol Ring'), 'paguei {2}+{1} só com o 0 do Ugin');
+});
+prova(UGN, '−11 com lealdade 7 não é oferecida; com 11 sim: busco qualquer número de incolores não terreno, exilo, embaralho e conjuro de graça neste turno; Ugin morre', () => {
+  const a = ugin(); M.avancar(a); ok(a.perg.ops.filter((o: any) => o.a === 'ativar' && a.objs[o.id].n === UGN).length === 2, 'com 7 só +2 e 0');
+  const e = ugin([], 11); noGrim(e, 'Sol Ring'); noGrim(e, 'Mind Stone'); noGrim(e, GB); noGrim(e, OT); const vistas: string[] = [];
+  M.avancar(e); ativa(e, UGN, 2); resolveTudo(e, ou(ofEscolher(e, vistas), (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => o.a === 'escolherCarta' && ['Sol Ring', 'Mind Stone'].includes(e.objs[o.id]?.n ?? '')) : -1));
+  ok(!vistas.includes(GB) && !vistas.includes('Wastes'), 'colorida e terreno não aparecem: ' + [...new Set(vistas)]); ok(exil(e).includes('Sol Ring') && exil(e).includes('Mind Stone'), 'exiladas: ' + exil(e)); ok(!noCampo(e, 0).includes(UGN), 'Ugin morreu (11 de 11)');
+  if (!e.perg) M.avancar(e); const ofer = conjuraveis(e); ok(ofer.includes('Sol Ring') && ofer.includes('Mind Stone'), 'sem terreno nenhum, as duas são oferecidas de graça: ' + ofer); conj(e, 'Sol Ring'); resolveTudo(e); ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring conjurada sem pagar');
+});
