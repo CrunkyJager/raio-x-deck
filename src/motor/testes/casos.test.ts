@@ -13606,6 +13606,13 @@ caso('702.122a', 'conserto nuvem 16/12: família "ficha Piloto com 2 de poder a 
     ok(!(c.falta || []).some((f: string) => /Pilot/.test(f)), n + ': sem falta do Piloto');
   }
 });
+caso('603.10a', 'conserto nuvem 16/12: "if it had counters on it, put those counters on…" — o gatilho de sair lê os marcadores do LKI; dois gatilhos (The Ozolith e Resourceful Defense com alvo) põem cada um os mesmos marcadores', () => {
+  const e = cena({ campo: [[0, 'The Ozolith'], [0, 'Resourceful Defense'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const u = e.objs[e.campo[2]]; (u.marc as any)['+1/+1'] = 2; e.perg = null!; M.mover(e, u.id, 'cemiterio'); M.avancar(e);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  const marc = (n: string) => (e.objs[e.campo.find(id => e.objs[id].n === n)!].marc as any)['+1/+1'] || 0;
+  igual([marc('The Ozolith'), marc('Hill Giant')], [2, 2], 'os dois receberam os 2 do Urso');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

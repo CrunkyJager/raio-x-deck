@@ -71,3 +71,22 @@ prova("Valor's Flagship", 'ciclar {X}{2}{W}: com X=1, um Piloto 1/1 que sela e t
   M.responder(e, k); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 1) : -1);
   igual(fichas(e).filter((o: any) => (M.dadoDe(e, o).sub || []).includes('Pilot')).length, 1, 'X=1: um Piloto'); confereP(e, piloto(e), true);
 });
+
+// ---------- Resourceful Defense (família "os marcadores que ela tinha": moverMarcador de doEvento, como The Ozolith) ----------
+const RD = 'Resourceful Defense';
+prova(RD, 'uma permanente minha com marcadores sai do campo: os marcadores dela (todos os tipos) vão para a permanente alvo minha', () => {
+  const e = cena({ campo: [[0, RD], [0, GB], [0, 'Hill Giant'], [1, 'Llanowar Elves']] }); const u = objN(e, 0, GB); (u.marc as any)['+1/+1'] = 2; (u.marc as any).charge = 1;
+  const alvos: string[] = []; e.perg = null!; M.mover(e, u.id, 'cemiterio'); M.avancar(e);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; alvos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant'); });
+  const g = objN(e, 0, 'Hill Giant'); igual([(g.marc as any)['+1/+1'], (g.marc as any).charge], [2, 1], 'os 2 +1/+1 e o de carga foram para o Gigante');
+  ok(!alvos.includes('Llanowar Elves'), 'só permanente minha é alvo: ' + alvos);
+  const f = cena({ campo: [[0, RD], [0, GB], [0, 'Hill Giant']] }); let perg = 0; f.perg = null!; M.mover(f, objN(f, 0, GB).id, 'cemiterio'); M.avancar(f); resolveTudo(f, (p: any) => { if (p.tipo === 'alvo') perg++; return -1; });
+  igual(perg, 0, 'sem marcadores: não dispara'); igual((objN(f, 0, 'Hill Giant').marc as any)['+1/+1'] || 0, 0);
+});
+prova(RD, '{4}{W}: move quantos marcadores quiser de uma permanente minha alvo para uma segunda (controle do que já saía certo)', () => {
+  const e = cena({ campo: [[0, RD], [0, GB], [0, 'Hill Giant'], ...Array(5).fill([0, 'Plains'])] }); (objN(e, 0, GB).marc as any)['+1/+1'] = 3;
+  e.perg = null!; M.avancar(e); ativa(e, RD, 0);
+  const segundo: string[] = []; let k = 0;
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; const n = [GB, 'Hill Giant'][k++]; if (k === 2) segundo.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n); });
+  ok(!segundo.includes(GB), 'o segundo alvo é outra permanente: ' + segundo); ok(((objN(e, 0, 'Hill Giant').marc as any)['+1/+1'] || 0) >= 1, 'marcadores passaram para o Gigante');
+});
