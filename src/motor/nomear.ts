@@ -17,3 +17,7 @@ export function opcoesDeNome(e: Estado, j: number) {
   }
   return [...peso].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([v]) => ({ a: 'nome', v }));
 }
+// "choose a card name" na resolução (Demonic Consultation): a lista finita e útil são os nomes do seu grimório, maior valor de mana primeiro
+M.nomesDoGrimorio = (e: Estado, j: number) => { const vm = new Map<string, number>();
+  for (const id of e.jogs[j].zonas.grimorio) vm.set(e.objs[id].n, M.dadoDe(e, e.objs[id]).vm || 0);
+  return [...vm].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([v]) => ({ a: 'nome', v })); };

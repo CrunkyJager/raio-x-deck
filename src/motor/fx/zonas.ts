@@ -61,7 +61,7 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       let F: any = f.comEste && e.objs[ctx.este] ? { id: ctx.este, ts: ctx.lki?.este?.ts ?? e.objs[ctx.este].ts } : null;   // comEste (607.2a)
       if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
-      const os = objsDe(e, f, ctx); for (const o of os) M.mover(e, o.id, 'exilio'); ctx.movidos = movidos(e, os.map(o => o.id));
+      const os = objsDe(e, f, ctx); os.forEach(o => M.mover(e, o.id, 'exilio')); (ctx.exilados ||= []).push(...(ctx.movidos = movidos(e, os.map(o => o.id))));
       if (f.dura && F && os.length) (e.volta || (e.volta = [])).push({ id: F.id, ts: F.ts, ids: ctx.movidos.map((m: Ref) => ({ id: m.id, ts: m.ts })) });
       ctx.resultado = 0; for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') { ctx.resultado++; if (F) e.objs[m.id].exPor = { id: F.id, ts: F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
     },
@@ -75,7 +75,7 @@ Object.assign(H, {
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
       // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
-      else if (f.de && f.em && typeof f.em === 'object' && Number.isInteger(f.em.alvo)) { const v = objsDe(e, f, ctx).map(o => o.id); ids = [...v, ...((ctx.alvos || [])[f.em.alvo] || []).map((a: AlvoEscolhido) => a.o).filter((id: number) => { const o = e.objs[id]; return o && !v.includes(id) && o.zona === f.de && (ctx.movidos || []).some((m: Ref) => m.id === id && m.ts === o.ts); })]; }
+      else if (f.de && f.em && typeof f.em === 'object' && Number.isInteger(f.em.alvo)) { const v = objsDe(e, f, ctx).map(o => o.id); ids = [...v, ...((ctx.alvos || [])[f.em.alvo] || []).map((a: AlvoEscolhido) => a.o).filter((id: number) => { const o = e.objs[id]; return o && !v.includes(id) && o.zona === f.de && [...(ctx.movidos || []), ...(ctx.exilados || [])].some((m: Ref) => m.id === id && m.ts === o.ts); })]; }   // exilados: com busca no meio (Sword of Hearth and Home)
       else if (f.em !== undefined) ids = objsDe(e, f, ctx).map(o => o.id);   // porJogador: fx/porjogador.ts
       else if (f.porJogador) ids = M.escolherPorJogador(e, ask, f, ctx); else {       // "ponha N cartas da sua mão…" (Brainstorm)
         const j = jogsDe(e, f, ctx)[0]; if (j === undefined) return;
