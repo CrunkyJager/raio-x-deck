@@ -1525,6 +1525,7 @@
       "amassar",
       "popular",
       "incitar",
+      "prevenirDeFonte",
       "suspeitar",
       "escolherObjeto",
       "fundir",
@@ -2365,6 +2366,10 @@
     "senao": {
      "const": "mao",
      "description": "cavar: se não pegou nenhuma, põe uma das vistas na mão (\"If you don't, put a card from among them into your hand\": Planar Genesis)"
+    },
+    "devolve": {
+     "const": true,
+     "description": "prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)"
     },
     "excedente": {
      "const": "controlador",

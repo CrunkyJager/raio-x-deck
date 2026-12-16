@@ -46,6 +46,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
       if (!okJ && !okO) return false;
     }
     if (s.por && !(fonte && M.bate(e, fonte, s.por, { voce: F.ctrl, este: F.id }))) return false;
+    if (!M.ehFonteEscolhida(s, fonte)) return false;   // "a source of your choice" (Deflecting Palm): fx/desviar-dano.ts
     return substSe(e, F, s);
   });
   const rd = jog !== undefined && lista.find(r => r.s.muda.redirecionar === 'encantada' && M.anexadoA(e, r.F)?.zona === 'campo');
@@ -56,6 +57,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     // "for each 1 damage prevented this way, create…" (Inkshield): um escudo só leva o crédito
     const r = lista.find(r => r.s.muda.prevenir && r.s.muda.fichaPorDano);
     if (r) M.criarFichas(e, r.F.ctrl, r.s.muda.fichaPorDano, q);
+    const uma = lista.find(r => r.s._uma); if (uma) M.gastarEscudoFonte(e, uma.s, q, fonte);   // "the next time" (615.7): fx/desviar-dano.ts
     // "prevent that damage, remove that many +1/+1 counters…, then give each player a rad counter for each removed" (Bloatfly
     // Swarm, 615.5): depois = efeitos da própria substituição; resultado = o dano prevenido (e depois, quantos tirou)
     for (const { F, s } of lista) {

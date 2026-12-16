@@ -131,29 +131,35 @@ prova(BP, 'frente {T}: {G}; verso Tidechannel {T}: {U}; só uma face', caminho(B
 const modos = (...ms: number[]) => (p: any) => { if (p.tipo !== 'modo') return -1; const k = p.ops.findIndex((o: any) => ms.includes(o.m)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); };
 const DP = 'Deflecting Palm';
 const palma = (e: any, fonte: string, f = (_p: any) => -1) => { const l: string[] = []; conj(e, DP); resolveTudo(e, loga(ou(noAlvo(e, l), alvoN(e, fonte), escolhe(e, fonte), f))); return l; };
-reprovada('Deflecting Palm', 'escolho a Lightning Bolt do oponente: o dano em mim é evitado e volta no controlador dela', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'escolho a Lightning Bolt do oponente: o dano em mim é evitado e volta no controlador dela', () => {
   const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP], A] }); oponenteConjura(e, LB, 1, MT, alvoJ(0)); const v0 = vida(e, 0), v1 = vida(e, 1);
   const l = palma(e, LB); ok(l.includes(LB), 'a Bolt é opção de fonte: ' + l); resolveTudo(e); igual(vida(e, 0), v0, 'sem dano em mim'); igual(vida(e, 1), v1 - 3, 'três no controlador da fonte');
 });
-reprovada('Deflecting Palm', 'só a fonte escolhida: outra fonte ainda me machuca; e só a PRÓXIMA vez (o segundo dano da mesma fonte passa)', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'só a fonte escolhida: outra fonte ainda me machuca; e só a PRÓXIMA vez (o segundo dano da mesma fonte passa)', () => {
   const e = cena({ campo: [[0, MT], [0, PL], [1, 'Prodigal Pyromancer']], mao: [[0, DP], A] });
   e.turno.ativo = 1; e.por(1, GB, { zona: 'campo' }); e.perg = null!; M.avancar(e);
   respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Prodigal Pyromancer'); if (e.perg.tipo === 'alvo') respE(e, (o: any) => o.jog === 0); if (e.perg.j !== 0) respE(e, (o: any) => o.a === 'passar');
   const v0 = vida(e, 0), v1 = vida(e, 1); conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, 'Prodigal Pyromancer'), escolhe(e, 'Prodigal Pyromancer')))); resolveTudo(e);
   igual(vida(e, 0), v0, 'evitado'); igual(vida(e, 1), v1 - 1, 'devolvido ao oponente');
 });
-reprovada('Deflecting Palm', 'sem mana vermelha e branca não conjura; é instantâneo (vale no turno do oponente)', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'sem mana vermelha e branca não conjura; é instantâneo (vale no turno do oponente)', () => {
   ok(!podeConjurar(cena({ campo: [[0, MT], [0, MT]], mao: [[0, DP]] }), DP), 'RR não paga {R}{W}');
   ok(podeConjurar(cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP]] }), DP), 'R + W paga');
   const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP], A] }); oponenteConjura(e, LB, 1, MT, alvoJ(0)); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP), 'ofereço Palm com a Bolt na pilha');
 });
-reprovada('Deflecting Palm', 'dano de combate: escolho a criatura atacante; o dano nela é evitado e o controlador recebe o mesmo tanto', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'dano de combate: escolho a criatura atacante; o dano nela é evitado e o controlador recebe o mesmo tanto', () => {
   const e = cena({ campo: [[0, MT], [0, PL], [1, DM]], mao: [[0, DP], A] }); e.turno.ativo = 1; e.perg = null!; M.avancar(e); const v0 = vida(e, 0), v1 = vida(e, 1);
   let usou = false; const f = (p: any) => { if (p.tipo === 'atacar') return p.ops.findIndex((o: any) => o.a === 'atacar' && o.jog === 0); return -1; };
-  andaAte(e, 'combate', loga(f)); for (let g = 0; g < 30 && e.perg && !usou; g++) { if (e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP)) { conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, DM), escolhe(e, DM)))); usou = true; } else if (e.perg.tipo === 'acao') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.turno.passo !== 'combate'); else M.responder(e, f(e.perg) >= 0 ? f(e.perg) : 0); }
+  andaAte(e, 'bloqueadores', loga(f)); if (!e.perg) M.avancar(e); for (let g = 0; g < 30 && e.perg && !usou; g++) { if (e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP)) { conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, DM), escolhe(e, DM)))); usou = true; } else if (e.perg.tipo === 'acao') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.turno.passo !== 'combate'); else M.responder(e, f(e.perg) >= 0 ? f(e.perg) : 0); }
   ok(usou, 'Palm conjurada no ataque'); andaAte(e, 'principal2'); igual(vida(e, 0), v0, 'não levei dano'); igual(vida(e, 1), v1 - 6, 'Colossal Dreadmaw (6) volta no dono');
 });
 
+prova('Deflecting Palm', 'controle: só a PRÓXIMA vez e só a fonte escolhida (o segundo dano da mesma fonte e o de outra fonte passam)', () => {
+  const e = cena({ campo: [[0, MT], [0, PL], [1, DM], [1, HG]], mao: [[0, DP], A] }); palma(e, DM); const dm = objN(e, 1, DM), hg = objN(e, 1, HG), v1 = vida(e, 1);
+  igual(M.substDano(e, 3, { fonte: hg, jog: 0 }), 3, 'Hill Giant não é a escolhida'); igual(vida(e, 1), v1, 'nada devolvido');
+  igual(M.substDano(e, 6, { fonte: dm, jog: 0 }), 0, 'a 1ª do Dreadmaw é evitada'); igual(vida(e, 1), v1 - 6, 'e volta no controlador');
+  igual(M.substDano(e, 6, { fonte: dm, jog: 0 }), 6, 'a 2ª passa (escudo gasto)'); igual(vida(e, 1), v1 - 6, 'sem segunda devolução');
+});
 const SE = "Sheoldred's Edict";
 const ficha = (e: any, j: number) => M.criarFicha(e, j, { nome: 'Soldier', tipos: ['Creature'], sub: ['Soldier'], pt: [1, 1], cores: 'W' } as any);
 prova(SE, 'modo 1: cada oponente sacrifica uma criatura NÃO ficha à escolha dele', () => {
