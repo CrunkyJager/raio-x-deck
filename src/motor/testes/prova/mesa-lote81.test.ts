@@ -285,7 +285,7 @@ prova(MG, 'aventura Reactor Raid {2}{B}: sacrifico artefato/criatura e compro 2;
   const e = cena({ campo: [...terr(3, SW), [0, GB]], mao: [[0, MG], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MG && o.face === 0); const m0 = mao(e);
   resolveTudo(e, loga(ou(talvez(true), escolhe(e, GB)))); ok(cemit(e).includes(GB), 'sacrifiquei o Urso'); igual(mao(e), m0 + 2, 'comprei 2'); ok(exil(e).includes(MG), 'em aventura: no exílio');
 });
-reprovada(MG, 'depois da aventura, jogo o terreno a partir do exílio', 'em aventura (exílio) o terreno Midgar não é oferecido para jogar do exílio', () => {
+prova('Midgar, City of Mako', 'depois da aventura, jogo o terreno a partir do exílio', () => {
   const e = cena({ campo: [...terr(3, SW), [0, GB]], mao: [[0, MG], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MG && o.face === 0); resolveTudo(e, loga(ou(talvez(true), escolhe(e, GB)))); ok(exil(e).includes(MG));
   e.turno.feito = false; e.perg = null!; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id].n === MG), 'posso jogar o terreno do exílio: ' + e.perg.ops.map((o: any) => o.id !== undefined ? e.objs[o.id].n + '/' + e.objs[o.id].zona : o.a)); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MG); resolveTudo(e); ok(noCampo(e, 0).includes(MG), 'em campo');
 });
