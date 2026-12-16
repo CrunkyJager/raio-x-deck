@@ -131,29 +131,35 @@ prova(BP, 'frente {T}: {G}; verso Tidechannel {T}: {U}; só uma face', caminho(B
 const modos = (...ms: number[]) => (p: any) => { if (p.tipo !== 'modo') return -1; const k = p.ops.findIndex((o: any) => ms.includes(o.m)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); };
 const DP = 'Deflecting Palm';
 const palma = (e: any, fonte: string, f = (_p: any) => -1) => { const l: string[] = []; conj(e, DP); resolveTudo(e, loga(ou(noAlvo(e, l), alvoN(e, fonte), escolhe(e, fonte), f))); return l; };
-reprovada('Deflecting Palm', 'escolho a Lightning Bolt do oponente: o dano em mim é evitado e volta no controlador dela', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'escolho a Lightning Bolt do oponente: o dano em mim é evitado e volta no controlador dela', () => {
   const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP], A] }); oponenteConjura(e, LB, 1, MT, alvoJ(0)); const v0 = vida(e, 0), v1 = vida(e, 1);
   const l = palma(e, LB); ok(l.includes(LB), 'a Bolt é opção de fonte: ' + l); resolveTudo(e); igual(vida(e, 0), v0, 'sem dano em mim'); igual(vida(e, 1), v1 - 3, 'três no controlador da fonte');
 });
-reprovada('Deflecting Palm', 'só a fonte escolhida: outra fonte ainda me machuca; e só a PRÓXIMA vez (o segundo dano da mesma fonte passa)', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'só a fonte escolhida: outra fonte ainda me machuca; e só a PRÓXIMA vez (o segundo dano da mesma fonte passa)', () => {
   const e = cena({ campo: [[0, MT], [0, PL], [1, 'Prodigal Pyromancer']], mao: [[0, DP], A] });
   e.turno.ativo = 1; e.por(1, GB, { zona: 'campo' }); e.perg = null!; M.avancar(e);
   respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Prodigal Pyromancer'); if (e.perg.tipo === 'alvo') respE(e, (o: any) => o.jog === 0); if (e.perg.j !== 0) respE(e, (o: any) => o.a === 'passar');
   const v0 = vida(e, 0), v1 = vida(e, 1); conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, 'Prodigal Pyromancer'), escolhe(e, 'Prodigal Pyromancer')))); resolveTudo(e);
   igual(vida(e, 0), v0, 'evitado'); igual(vida(e, 1), v1 - 1, 'devolvido ao oponente');
 });
-reprovada('Deflecting Palm', 'sem mana vermelha e branca não conjura; é instantâneo (vale no turno do oponente)', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'sem mana vermelha e branca não conjura; é instantâneo (vale no turno do oponente)', () => {
   ok(!podeConjurar(cena({ campo: [[0, MT], [0, MT]], mao: [[0, DP]] }), DP), 'RR não paga {R}{W}');
   ok(podeConjurar(cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP]] }), DP), 'R + W paga');
   const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, DP], A] }); oponenteConjura(e, LB, 1, MT, alvoJ(0)); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP), 'ofereço Palm com a Bolt na pilha');
 });
-reprovada('Deflecting Palm', 'dano de combate: escolho a criatura atacante; o dano nela é evitado e o controlador recebe o mesmo tanto', 'o banco anota em falta: a prevenção "da próxima vez que uma fonte à escolha causaria dano a você" não existe; nada é evitado nem devolvido', () => {
+prova('Deflecting Palm', 'dano de combate: escolho a criatura atacante; o dano nela é evitado e o controlador recebe o mesmo tanto', () => {
   const e = cena({ campo: [[0, MT], [0, PL], [1, DM]], mao: [[0, DP], A] }); e.turno.ativo = 1; e.perg = null!; M.avancar(e); const v0 = vida(e, 0), v1 = vida(e, 1);
   let usou = false; const f = (p: any) => { if (p.tipo === 'atacar') return p.ops.findIndex((o: any) => o.a === 'atacar' && o.jog === 0); return -1; };
-  andaAte(e, 'combate', loga(f)); for (let g = 0; g < 30 && e.perg && !usou; g++) { if (e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP)) { conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, DM), escolhe(e, DM)))); usou = true; } else if (e.perg.tipo === 'acao') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.turno.passo !== 'combate'); else M.responder(e, f(e.perg) >= 0 ? f(e.perg) : 0); }
+  andaAte(e, 'bloqueadores', loga(f)); if (!e.perg) M.avancar(e); for (let g = 0; g < 30 && e.perg && !usou; g++) { if (e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP)) { conj(e, DP); resolveTudo(e, loga(ou(alvoN(e, DM), escolhe(e, DM)))); usou = true; } else if (e.perg.tipo === 'acao') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.turno.passo !== 'combate'); else M.responder(e, f(e.perg) >= 0 ? f(e.perg) : 0); }
   ok(usou, 'Palm conjurada no ataque'); andaAte(e, 'principal2'); igual(vida(e, 0), v0, 'não levei dano'); igual(vida(e, 1), v1 - 6, 'Colossal Dreadmaw (6) volta no dono');
 });
 
+prova('Deflecting Palm', 'controle: só a PRÓXIMA vez e só a fonte escolhida (o segundo dano da mesma fonte e o de outra fonte passam)', () => {
+  const e = cena({ campo: [[0, MT], [0, PL], [1, DM], [1, HG]], mao: [[0, DP], A] }); palma(e, DM); const dm = objN(e, 1, DM), hg = objN(e, 1, HG), v1 = vida(e, 1);
+  igual(M.substDano(e, 3, { fonte: hg, jog: 0 }), 3, 'Hill Giant não é a escolhida'); igual(vida(e, 1), v1, 'nada devolvido');
+  igual(M.substDano(e, 6, { fonte: dm, jog: 0 }), 0, 'a 1ª do Dreadmaw é evitada'); igual(vida(e, 1), v1 - 6, 'e volta no controlador');
+  igual(M.substDano(e, 6, { fonte: dm, jog: 0 }), 6, 'a 2ª passa (escudo gasto)'); igual(vida(e, 1), v1 - 6, 'sem segunda devolução');
+});
 const SE = "Sheoldred's Edict";
 const ficha = (e: any, j: number) => M.criarFicha(e, j, { nome: 'Soldier', tipos: ['Creature'], sub: ['Soldier'], pt: [1, 1], cores: 'W' } as any);
 prova(SE, 'modo 1: cada oponente sacrifica uma criatura NÃO ficha à escolha dele', () => {
@@ -204,7 +210,7 @@ prova(PF, 'sacrificando duas criaturas: o original + 2 cópias = compro 3 e perc
 prova(PF, 'sacrificando uma criatura: compro 2 e perco 2', () => {
   const e = cena({ campo: [...terr(2, SW), [0, GB]], mao: [[0, PF], A] }); const m = mao(e), v = vida(e, 0); joga(e, PF, ou(xis(1), escolhe(e, GB))); ok(cemit(e).includes(GB)); igual(mao(e), m - 1 + 2); igual(vida(e, 0), v - 2);
 });
-reprovada(PF, 'sem criatura nenhuma ainda conjuro (o sacrifício é opcional: "você pode")', 'sem criaturas a Plumb não aparece para conjurar (o sacrifício adicional "you may" é tratado como obrigatório)', () => {
+prova('Plumb the Forbidden', 'sem criatura nenhuma ainda conjuro (o sacrifício é opcional: "você pode")', () => {
   const e = cena({ campo: terr(2, SW), mao: [[0, PF], A] }); ok(podeConjurar(e, PF), 'sem criaturas ainda é conjurável'); const m = mao(e), v = vida(e, 0); joga(e, PF); igual(mao(e), m - 1 + 1); igual(vida(e, 0), v - 1);
 });
 prova(PF, 'três criaturas sacrificadas: original + 3 cópias = compro 4 e perco 4', () => {
@@ -285,7 +291,7 @@ prova(MG, 'aventura Reactor Raid {2}{B}: sacrifico artefato/criatura e compro 2;
   const e = cena({ campo: [...terr(3, SW), [0, GB]], mao: [[0, MG], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MG && o.face === 0); const m0 = mao(e);
   resolveTudo(e, loga(ou(talvez(true), escolhe(e, GB)))); ok(cemit(e).includes(GB), 'sacrifiquei o Urso'); igual(mao(e), m0 + 2, 'comprei 2'); ok(exil(e).includes(MG), 'em aventura: no exílio');
 });
-reprovada(MG, 'depois da aventura, jogo o terreno a partir do exílio', 'em aventura (exílio) o terreno Midgar não é oferecido para jogar do exílio', () => {
+prova('Midgar, City of Mako', 'depois da aventura, jogo o terreno a partir do exílio', () => {
   const e = cena({ campo: [...terr(3, SW), [0, GB]], mao: [[0, MG], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MG && o.face === 0); resolveTudo(e, loga(ou(talvez(true), escolhe(e, GB)))); ok(exil(e).includes(MG));
   e.turno.feito = false; e.perg = null!; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id].n === MG), 'posso jogar o terreno do exílio: ' + e.perg.ops.map((o: any) => o.id !== undefined ? e.objs[o.id].n + '/' + e.objs[o.id].zona : o.a)); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MG); resolveTudo(e); ok(noCampo(e, 0).includes(MG), 'em campo');
 });
@@ -335,7 +341,7 @@ prova(AA, 'sem coven (menos de três poderes diferentes) não conjuro criatura d
   const c = cena({ campo: [[0, AA], [0, 'Typhoid Rats'], [0, LE], ...terr(4, FO)], mao: [A] }); noGrim(c, GB); ok(!ofertaTopo(c, GB), '2,1,1: ainda dois');
   const f = cena({ campo: [[0, AA], [0, HG], [0, LE], ...terr(3, FO)], mao: [A] }); noGrim(f, DV); ok(!ofertaTopo(f, DV), 'Divination (não criatura) não vem do topo');
 });
-reprovada(AA, 'coven: com criaturas de três poderes diferentes posso conjurar criatura do topo', 'com Augur 2, Hill Giant 3 e Elves 1 (três poderes) o Grizzly Bears do topo não é oferecido: coven não libera criatura do topo', () => {
+prova('Augur of Autumn', 'coven: com criaturas de três poderes diferentes posso conjurar criatura do topo', () => {
   const d = cena({ campo: [[0, AA], [0, HG], [0, LE], ...terr(3, FO)], mao: [A] }); noGrim(d, GB); ok(ofertaTopo(d, GB), 'poderes 2, 3, 1: coven ligado'); jogaDoTopo(d, GB); ok(noCampo(d, 0).includes(GB), 'Urso conjurado do topo');
 });
 
@@ -491,7 +497,12 @@ prova(BA, 'capítulo IV: fichas (VM 0) e meus terrenos não somam; cada oponente
 });
 
 const TK = 'Tekuthal, Inquiry Dominus';
-reprovada(TK, '{1}{U/P}{U/P}, remova três marcadores de outros artefatos/criaturas/planeswalkers meus: marcador de indestrutível no Tekuthal', 'o banco anota em falta: a habilidade de remover três marcadores e pôr indestrutível não existe (voar e proliferar em dobro estão ali)', () => {
+prova('Tekuthal, Inquiry Dominus', '{1}{U/P}{U/P}, remova três marcadores de outros artefatos/criaturas/planeswalkers meus: marcador de indestrutível no Tekuthal', () => {
   const e = cena({ campo: [[0, TK], [0, GB, { obj: { marc: { '+1/+1': 3 } } }], ...terr(2, IS)], mao: [A] }); meu(e, TK); igual(mais1(objN(e, 0, GB)), 0, 'três marcadores saíram'); igual((objN(e, 0, TK).marc as any).indestructible, 1);
   igual(pt(e, objN(e, 0, TK)), [3, 5]); ok(kw(e, objN(e, 0, TK), 'voar'));
+});
+prova('Tekuthal, Inquiry Dominus', 'controle: marcadores do próprio Tekuthal não pagam; dois só não bastam; somam entre várias permanentes e tipos', () => {
+  const e = cena({ campo: [[0, TK, { obj: { marc: { '+1/+1': 5 } } }], [0, GB, { obj: { marc: { '+1/+1': 2 } } }], ...terr(2, IS)], mao: [A] }); ok(!podeAtivar(e, TK), 'só dois em outras');
+  const s = cena({ campo: [[0, TK], [0, GB, { obj: { marc: { '+1/+1': 1 } } }], [0, HG, { obj: { marc: { '-1/-1': 2 } } }], ...terr(2, IS)], mao: [A] }); meu(s, TK);
+  igual([mais1(objN(s, 0, GB)), marc(objN(s, 0, HG), '-1/-1')], [0, 0], 'um +1/+1 e dois -1/-1'); igual((objN(s, 0, TK).marc as any).indestructible, 1);
 });

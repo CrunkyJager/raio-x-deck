@@ -18,7 +18,7 @@ import './estado/caldeirao';   // Agatha's Soul Cauldron: ativadas e mana de qua
 import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
-import './substdano';
+import './substdano'; import './fx/desviar-dano';
 import './substeventos';
 import './entrada';
 import './fx/zonas';
@@ -56,7 +56,7 @@ import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada 
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
 import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
-import './pilha/desanexar';   // custo 'desanexar um Equipamento desta' (Captain America)
+import './pilha/desanexar'; import './pilha/tirar-marcadores';   // custo 'desanexar um Equipamento desta' (Captain America)
 import './pilha/blitz';   // blitz (702.152) e est darBlitz (Henzie)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';

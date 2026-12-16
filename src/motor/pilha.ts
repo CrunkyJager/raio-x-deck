@@ -187,6 +187,7 @@ const PROC = {
     const modos = modalTopo(a as any) ? escolherModos(e, j, a as any, a.fx[0], ask, o.id) : null;   // 602.2b → 601.2b (Breya)
     if (modos && !modos.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
     const desan = M.escolherDesan(e, j, c, o, ask);   // desanexar como custo: escolhido antes dos alvos (pilha/desanexar.ts)
+    const tirM = M.escolherTirarMarcs(e, j, c, o, ask);   // "remove three counters from among …" (Tekuthal): pilha/tirar-marcadores.ts
     const alvos = escolherAlvos(e, j, a, fxEfetivo(a as any, a.fx, modos), { ...ctx, x, tirados: tir, desan }, ask);     // CR 602.2b → 601.2c
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
@@ -207,7 +208,7 @@ const PROC = {
     if (mana) { (h.pil as any).tesouros = M.manaDeTesouro(e, pl); pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
-    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan);
+    pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM);
     if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)

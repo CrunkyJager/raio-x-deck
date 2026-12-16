@@ -2,7 +2,7 @@
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 
-const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar']);
+const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
 M.custoSuportado = (c: Custo) => {
   for (const k in c || {}) if (!CUSTO_OK.has(k)) return false; if (c && ![undefined, true].includes(c.descartarMao)) return false;
   if (c && c.vida !== undefined && typeof c.vida !== 'number' && !(c.vida && typeof c.vida === 'object' && M.qtdEstOk(c.vida))) return false;   // contagem: lida ao pagar (War Room)
@@ -25,7 +25,7 @@ M.custoSuportado = (c: Custo) => {
   if (c && c.revelar !== undefined && !(c.revelar && typeof c.revelar === 'object' && M.filtroOk({ ...(c.revelar.f || {}), zona: undefined })
     && (c.revelar.qtd === undefined || Number.isInteger(c.revelar.qtd)) && Object.keys(c.revelar).every(k => k === 'f' || k === 'qtd'))) return false;
   if (c && c.mana !== undefined && !(c.mana && typeof c.mana === 'object')) return false;
-  if (c && c.desanexar !== undefined && !M.desanOk(c.desanexar)) return false;   // pilha/desanexar.ts
+  if (c && ((c.desanexar !== undefined && !M.desanOk(c.desanexar)) || !M.tirarMarcsOk(c.tirarMarcadores))) return false;   // desanexar.ts, tirar-marcadores.ts
   // "exile três cartas de criatura do seu cemitério" (Drivnod) / "exile uma carta azul da sua mão" (Force of Will): {zona, f, qtd}
   if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao', 'campo'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
     && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona'].includes(k)))) return false;
@@ -61,7 +61,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.descartarEste && (!o || o.zona !== 'mao')) return false;
   if (c.porMarcador && (!o || o.zona !== 'campo')) return false;   // canalizar: só da mão (CR 602.2, a habilidade diz a zona)
   if (c.sacrificar && c.sacrificar.e && !sacE(e, j, c, o && o.id)) return false;
-  else if (c.sacrificar && c.sacrificar !== 'este' && !c.sacrificar.e && (M.custoProibido(e, 'sacrificarCriatura') || M.indiceCampo(e).est.some((id: number) => M.naoSacrificavel(e, e.objs[id])) ? candSac(e, j, c, o && o.id).length < nSac(c) : !M.temPeloMenos(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, nSac(c)))) return false;
+  else if (c.sacrificar && c.sacrificar !== 'este' && !c.sacrificar.e && (M.custoProibido(e, 'sacrificarCriatura') || M.indiceCampo(e).est.some((id: number) => M.naoSacrificavel(e, e.objs[id])) ? candSac(e, j, c, o && o.id).length < nSac(c) : !M.temPeloMenos(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, nSac(c)))) return false; if (!M.podeTirarMarcs(e, j, c, o)) return false;   // pilha/tirar-marcadores.ts
   if (c.descartar && candDesc(e, j, daMao, c.descartarF).length < c.descartar) return false;
   if (c.revelar && M.objetosQue(e, { ...(c.revelar.f || {}), dono: 'voce', zona: 'mao' }, { voce: j }).filter(x => x.id !== daMao).length < (c.revelar.qtd || 1)) return false;
   if (c.devolver === 'este' && (!o || o.zona !== 'campo')) return false;

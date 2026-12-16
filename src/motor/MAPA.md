@@ -42,6 +42,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
 | `efeitos.ts` | o executor (`M.executar`), substituições (o que cada uma aceita), fichas, quantidade | 608, 614, 111 |
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |
+| `fx/desviar-dano.ts` | op `prevenirDeFonte`: "a próxima vez que uma fonte à sua escolha causaria dano a você neste turno" (Deflecting Palm): escudo de uma vez em `e.efTemp` (`_fonte`, `_uma`) e o dano evitado volta no controlador da fonte (`devolve`) | 615.7, 609.7a, 615.5 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo; `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
@@ -63,6 +64,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/alvos-x.ts` | alvo cujo filtro depende do {X} ainda não anunciado: há alvo para algum X pagável (`M.temAlvosComX`) | 601.2b–c, 602.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |
+| `pilha/tirar-marcadores.ts` | "remova três marcadores de entre outras permanentes suas" como custo de habilidade (Tekuthal): `custo.tirarMarcadores = {f, qtd}`, qualquer tipo, escolhidos um a um | 602.2b, 118.3, 122.8 |
 | `pilha/blitz.ts` | blitz: da carta (kw) ou dado por permanente (est `darBlitz`, Henzie: {1} a menos por vez que o comandante foi conjurado do comando); ímpeto, compra ao morrer, sacrifício na etapa final | 702.152 |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |

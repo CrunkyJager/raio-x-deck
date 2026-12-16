@@ -20,8 +20,14 @@ export function pagarSimbolos(reserva: ManaPura, s: Simbolos, vidaDisp = 0): { r
       }
       return null;
     }
-    const q = { ...r }; let v = vida;
-    for (const c of s.fir) { if (q[c] > 0) q[c]--; else if (v + 2 <= vidaDisp) v += 2; else return null; }
+    // phyrexiano: na cor quando há; se o genérico não fechar, os primeiros `emVida` vão para a vida e a cor paga o genérico
+    // ({1}{U/P}{U/P} com duas Ilhas: Ilha no {1}, Ilha num {U/P}, 2 de vida no outro — Tekuthal, Dismember)
+    for (let emVida = 0; emVida <= s.fir.length && vida + 2 * emVida <= vidaDisp; emVida++) { const p = fecha(r, vida, emVida); if (p) return p; }
+    return null;
+  };
+  const fecha = (r: ManaPura, vida: number, emVida: number): { resto: ManaPura; vida: number } | null => {
+    const q = { ...r }; let v = vida + 2 * emVida;
+    for (const c of s.fir.slice(emVida)) { if (q[c] > 0) q[c]--; else if (v + 2 <= vidaDisp) v += 2; else return null; }
     let g = s.g;
     for (const c of s.dois) { if (q[c] > 0) q[c]--; else g += 2; }
     const gasta = (c: string, n: number) => { const t = Math.min(g, n, q[c] || 0); q[c] = (q[c] || 0) - t; g -= t; };
