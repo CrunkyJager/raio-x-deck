@@ -625,7 +625,7 @@ prova("Vraska, Betrayal's Sting", '−9: o jogador alvo com menos de nove marcad
 });
 // ---- Coveted Jewel (banco anota "falta": a terceira habilidade; comprar três ao entrar e os três manas de uma cor saem certos)
 const CJ = 'Coveted Jewel';
-reprovada(CJ, 'criaturas do oponente atacando e sem bloqueio: ele compra três, ganha o controle da joia e a desvira', 'o oponente ataca sem bloqueio com um Gigante e nada acontece: a joia continua minha, ele não compra (a habilidade está em falta no banco)', () => {
+prova('Coveted Jewel', 'criaturas do oponente atacando e sem bloqueio: ele compra três, ganha o controle da joia e a desvira', () => {
   const e = cena({ campo: [[0, CJ, { virada: true }], [1, HG]], mao: [A] }); e.turno.ativo = 1; const g = grim(e, 1); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
-  ok(noCampo(e, 1).includes(CJ), 'a joia passou ao oponente'); igual(grim(e, 1), g - 3 - 1, 'comprou três (mais a compra do turno)'); ok(!objN(e, 1, CJ).virada, 'desvirada');
+  ok(noCampo(e, 1).includes(CJ), 'a joia passou ao oponente'); igual(grim(e, 1), g - 3, 'comprou três (a cena começa na 1ª principal: sem compra do turno)'); ok(!objN(e, 1, CJ).virada, 'desvirada');
 });

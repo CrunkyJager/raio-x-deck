@@ -14,7 +14,8 @@ const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em ===
 const umSo = (x: any) => x === 'este' || typeof (x || {}).alvo === 'number';
 const trocaOk = (f: Efeito) => f.trocaCom === undefined
   || (!f.quem && !f.aleatorio && f.dura !== 'enquantoNoCampo' && umSo(f.trocaCom) && umSo(f.em));
-const quemOk = (f: Efeito) => (f.quem === 'oponente' ? !f.dura : /^(voce|dono|alvoJogador|doEvento)?$/.test(f.quem || ''));
+// controladorDoEvento: "that player gains control of this artifact" (Coveted Jewel: quem controla o atacante)
+const quemOk = (f: Efeito) => (f.quem === 'oponente' ? !f.dura : /^(voce|dono|alvoJogador|doEvento|controladorDoEvento)?$/.test(f.quem || ''));
 
 Object.assign(H, {
   ganharControle: {
@@ -50,7 +51,8 @@ Object.assign(H, {
       }
       const semFonte = f.dura === 'enquantoNoCampo' && !fonte;
       const j = !os.length || semFonte ? undefined
-        : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask) : f.quem === 'alvoJogador' || f.quem === 'doEvento' ? jogsDe(e, f, ctx)[0] : ctx.voce;
+        : f.quem === 'oponente' ? M.escolherOponente(e, ctx, ask)
+        : ['alvoJogador', 'doEvento', 'controladorDoEvento'].includes(f.quem) ? jogsDe(e, f, ctx)[0] : ctx.voce;
       if (j === undefined) return;
       for (const o of os) dar(o, f.quem === 'dono' ? o.dono : j);
       M.recalcCtrl(e);

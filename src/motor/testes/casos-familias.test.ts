@@ -53,3 +53,16 @@ test('111.10 — vira Tesouro (animar tiraTudo, sub Treasure): perde o resto e d
   expect(M.fontesDeMana(e, 1).some((f: any) => f.id === d.id && f.pacotes.length === 5)).toBe(true);
 });
 
+// 603.2c + 509.3g: "Whenever one or more creatures an opponent controls attack you and aren't blocked" — gatilho naoBloqueada em
+// grupo (uma vez pelo lote) só quando o atacado é você (defensor 'voce'); "that player" = quem controla o atacante (controladorDoEvento)
+test('509.3g — uma ou mais criaturas do oponente atacam você sem bloqueio (Coveted Jewel): uma vez só; bloqueada, nada', () => {
+  const ataca = (atacantes: string[], bloqueia: boolean) => {
+    const e = cena({ campo: [[0, 'Coveted Jewel', { virada: true }], [0, 'Wall of Stone'], ...atacantes.map(n => [1, n])], mao: [[0, 'Ornithopter']] }); e.turno.ativo = 1;
+    const g = e.jogs[1].zonas.grimorio.length;
+    andaAte(e, 'principal2', (p: any) => p.tipo !== 'bloquear' ? -1
+      : p.ops.findIndex((o: any) => bloqueia ? o.a === 'bloquear' && e.objs[o.id].n === 'Wall of Stone' : o.a === 'pronto'));
+    return [g - e.jogs[1].zonas.grimorio.length, noCampo(e, 1).includes('Coveted Jewel')];
+  };
+  expect(ataca(['Hill Giant', 'Gray Ogre'], false)).toEqual([3, true]);   // dois sem bloqueio: um disparo, três cartas
+  expect(ataca(['Hill Giant'], true)).toEqual([0, false]);   // bloqueado: nada
+});
