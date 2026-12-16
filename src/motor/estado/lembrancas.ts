@@ -41,10 +41,14 @@ M.moverTodosMarc = (e: Estado, de: Obj, para: Obj) => {
 // repetirCada de objetos: o objeto da vez (fonte 'cadaAtual') e o controlador dele (quem 'controladorDoAtual'):
 // "each creature deals 1 damage to its controller" (Rakdos Charm)
 M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts ? o : null; };
+// controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : M.objDaVez(e, ctx)?.ctrl;
+  if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
+M.ctrlDoEvento = (e: Estado, ctx: Ctx) => { const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
+  return !o ? undefined : o.ts === ev.ts || ev.ts === undefined ? o.ctrl : ev.snap?.ctrl ?? o.ctrl; };
 
 // "equipped creature is all creature types" (Stalactite Dagger, 205.3m): o metamorfo vale já na camada 4, senão o Lord of Atlantis não o vê
 const MORFO_EQ = new WeakMap<object, any>();

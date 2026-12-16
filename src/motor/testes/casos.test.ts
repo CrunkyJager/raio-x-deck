@@ -10085,8 +10085,8 @@ caso('605.3a', 'Red Mana Battery: tira QUALQUER número de marcadores (até 0): 
   // Bolt na mão: com o que fazer, a prioridade para e a reserva não esvazia na troca de etapa
   for (const [tem, tira] of [[0, 0], [2, 2]]) {
     const e = cena({ campo: [[0, 'Red Mana Battery', { obj: { marc: tem ? { charge: tem } : {} } }]], mao: [[0, 'Lightning Bolt']] }); const b = objN(e, 0, 'Red Mana Battery');
-    M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === b.id);
-    if (e.perg && e.perg.tipo === 'x') respE(e, o => o.v === tira);
+    // 16/12 (mana-custo.ts): fonte de mana comum, um pacote por quantidade tirada (escolha = quantos, de 0 a todos)
+    M.avancar(e); igual(opsDe(e, 'mana').filter(o => o.id === b.id).length, tem + 1, 'um pacote por quantidade'); respE(e, o => o.a === 'mana' && o.id === b.id && o.escolha === tira);
     igual([e.jogs[0].reserva.R, b.marc.charge || 0, b.virada], [1 + tira, tem - tira, true], `com ${tem}`);
   }
 });
@@ -12707,13 +12707,13 @@ caso('614.1c', "lote 90: terras de esgotamento (Peat Bog e cia.) — entram vira
     igual([e.objs[v].virada, e.objs[v].marc.depletion, e.pilha.length], [true, 2, 0], nome + ' entra');
   }
   const e = cena({ campo: [[0, 'Peat Bog', { obj: { marc: { depletion: 2 } } }]], mao: [[0, 'Dark Ritual']] }); const b = objN(e, 0, 'Peat Bog');
-  M.avancar(e); respE(e, o => o.a === 'manaEsc' && o.id === b.id);
+  M.avancar(e); respE(e, o => o.a === 'mana' && o.id === b.id);   // 16/12: fonte comum (mana-custo.ts), o plano também paga
   igual([e.jogs[0].reserva.B, b.marc.depletion, b.zona], [2, 1, 'campo'], '1ª vez');
   const u = cena({ campo: [[0, 'Peat Bog', { obj: { marc: { depletion: 1 } } }]], mao: [[0, 'Dark Ritual']] }); const ub = objN(u, 0, 'Peat Bog');
-  M.avancar(u); respE(u, o => o.a === 'manaEsc' && o.id === ub.id);
+  M.avancar(u); respE(u, o => o.a === 'mana' && o.id === ub.id);
   igual([u.jogs[0].reserva.B, ub.marc.depletion || 0, ub.zona], [2, 0, 'cemiterio'], 'com 1 marcador: tira o último e é sacrificada');
   const z = cena({ campo: [[0, 'Peat Bog']], mao: [[0, 'Dark Ritual']] }); const s = objN(z, 0, 'Peat Bog');
-  M.avancar(z); ok(!(z.perg?.ops || []).some((o: Opcao) => o.a === 'manaEsc' && o.id === s.id), 'sem marcador não ativa');
+  M.avancar(z); ok(!(z.perg?.ops || []).some((o: Opcao) => ['mana', 'manaEsc'].includes(o.a) && o.id === s.id), 'sem marcador não ativa');
   for (const [nome, k, cor] of [['Ebon Stronghold', 1, 'B'], ['Dwarven Ruins', 1, 'R'], ['Havenwood Battleground', 1, 'G'], ['The Enigma Jewel', 0, 'C']] as const) {
     const c = cena({ campo: [[0, nome]] }); const o = objN(c, 0, nome);
     igual(M.pacotesDe(c, o, M.atvDe(c, o)[k]).map((p: Mana) => p[cor]), [2], nome + ': {X}{X} são DUAS manas');

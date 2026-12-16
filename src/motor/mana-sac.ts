@@ -11,10 +11,12 @@ M.sacManaOk = (s: Custo['sacrificar']) => s === 'este' || !!s && typeof s === 'o
   && s.f.sub.every((x: string) => SUB_OK.includes(x));
 // soVirar: sem pagar mana nem vida ({T} e/ou sacrificar: terreno, Lotus Petal, Treasure, Gold, Goose; e/ou virar outra
 // permanente sua: Moonsnare Prototype, Baylen — só as de qtd fixa, sem tripular)
-M.custoSoVirar = (c: Custo) => !Object.keys(c).some(x => x !== 'virar' && x !== 'moer' && !(x === 'sacrificar' && M.sacManaOk(c.sacrificar))
+const SO_VIRAR = ['virar', 'moer', 'exilarEste', 'tirarMarcador'];   // exilar a fonte, tirar marcador dela: mana-custo.ts
+M.custoSoVirar = (c: Custo) => !Object.keys(c).some(x => !SO_VIRAR.includes(x) && !(x === 'sacrificar' && M.sacManaOk(c.sacrificar))
   && !(x === 'virarOutros' && c.virarOutros.poder === undefined));
 // ordem no plano automático: de graça primeiro, depois a que vira outra permanente (perde um atacante/bloqueador), por último a que sacrifica
-M.pesoCustoMana = (c: Custo) => c.sacrificar ? 1 : c.virarOutros ? 0.5 : 0;
+// exilar a fonte conta como sacrificar; tirar marcador dela (Vivid Crag) fica depois da fonte de graça
+M.pesoCustoMana = (c: Custo) => c.sacrificar || c.exilarEste ? 1 : c.virarOutros || c.tirarMarcador ? 0.5 : 0;
 // candidatas: suas, no campo, não criatura, sem habilidade de mana própria (a mesma ficha não paga duas vezes); as de menor VM primeiro
 M.candSacMana = (e: Estado, o: Obj, c: Custo) => M.objetosQue(e, { ...(c.sacrificar as any).f, ctrl: 'voce', zona: 'campo' }, { voce: o.ctrl, este: o.id })
   .filter((x: Obj) => x.id !== o.id && !M.temTipo(e, x, 'Creature') && !M.atvDe(e, x).some(a => a.deMana));

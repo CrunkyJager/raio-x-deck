@@ -153,6 +153,7 @@ const PROC = {
     if (antes > 0 && M.kwNaPilha(e, o, 'tempestade') > 0) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'tempestade', g: { ev: 'conjura', fx: [{ op: 'copiarMagica', em: 'este', novoAlvo: true, qtd: antes }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.40a: copia uma vez por mágica conjurada antes neste turno
     for (let c = M.cascatas(e, o); c > 0; c--) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'cascata', g: { ev: 'conjura', fx: [{ op: 'descobrir', qtd: Math.max(-1, (M.dadoDe(e, o).vm || 0) - 1), cascata: true }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.85a/c: cada instância dispara
     const firVida = Math.floor((pl.vida || 0) / 2);                                  // firexiana que o plano paga com vida não é mana gasta (601.2h, 107.4f)
+    o.firVida = firVida;   // completado (702.150a): quantos phyrexianos saíram em vida (estado/completado.ts)
     o.manaGasta = Math.max(0, M.manaDoCusto(pl.improv || pl.delve ? pl.custo : custo, x) - firVida);   // o gatilho "if the amount of mana spent…" (603.4) é visto já no evento; o pagarMana grava o exato
     const evC = { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) }, ts0 = (M.evento(e, evC), e.ts);   // 601.2i
     M.eventosAlvo(e, conc || encO ? [...alvos, [(conc || encO)!]] : alvos, o.id, true);
@@ -210,7 +211,7 @@ const PROC = {
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis); M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM);
     if (ninja) (h.pil as any).ninja = ninja;
-    if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j });       // CR 702.29: "quando você ciclar" (Magmakin Artillerist)
+    if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
     if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }

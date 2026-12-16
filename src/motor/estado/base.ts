@@ -87,7 +87,7 @@ export const misto = (d: Dado, m: Estatica) => {
   // tiraTipo (camada 4): "isn't a creature" (deuses de Theros com pouca devoção). Sem o tipo Criatura, perde os
   // subtipos de criatura (205.1b; fica o de Equipamento/Aura etc. que é de outro tipo) e o P/R
   if (m.soSub) r.sub = [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
-  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter((t: string) => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
+  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter((t: string) => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x) || (m.sub || []).includes(x)); r.pt = undefined; } }
   if (m.super) r.super = un(d.super, m.super);
   if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
     // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)

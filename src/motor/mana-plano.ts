@@ -7,6 +7,7 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 // terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
+  if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
   if (!f || !['dano', 'ganharVida', 'efeitoTemporario'].includes(f.op)) return false;
   let r = EXTRA.get(f);
   // efeitoTemporario só de gatilhos até o fim do turno (Magus Lucea Kane: "{T}: {C}{C}. When you next cast a spell with {X}… this turn, copy it")
@@ -64,8 +65,9 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
+// sacrificar esta (Chromatic Star: "{1}, {T}, Sacrifice this artifact: Add one mana of any color"): o fim da fonte, sem escolha
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
-  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k));
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -89,6 +91,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
 // A dor (Karplusan Forest) fica depois das sem dor; os filtros (Signet) por último, pagos com o que já entrou.
 // Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
 M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
+  if (vidaDisp && M.preferirMana(e, para)) { const s = M.planoMana(e, j, custo, { x, limite, excluir, para }); if (s) return s; }   // completado
   const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
   const direto = M.pagarDaReserva(R, custo, { x, vidaDisp });
   if (direto) return { passos: [] as PassoMana[], ...direto };

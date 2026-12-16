@@ -17,14 +17,14 @@ Object.assign(H, {
   jogar: {
     campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um'],   // Grenzo, Chandra −2; Cerco
     qtd: q => q === undefined || typeof q === 'number',
-    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
+    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || (f.quem === 'controlador' && !!f.dura)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {
-        const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? j : f.dura === 'proximoFinalSeu' ? { final: j } : null;   // Inti: "until your next end step"
+        const fim = M.fimPermissao(e, f.dura, j);   // fx/temporario.ts
         for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }

@@ -11,7 +11,6 @@
 import { M, type AlvoEscolhido, type Atacante, type Contagem, type Ctx, type Estado, type Evento, type Obj, type Quantidade, type Ref } from './nucleo';
 import { traduzQtd, nova, NOMES_VELHOS, PROPS_VELHOS } from './contagem-antiga';
 export { traduzQtd } from './contagem-antiga';
-
 // o motor recebe a mesma qtd milhares de vezes: traduz uma vez só por objeto
 const CACHE = new WeakMap();
 M.qn = (q: Quantidade) => {
@@ -30,7 +29,8 @@ const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined], 
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : chaves(c, ['junta']));
-  if (temAlvo(c)) return ['poder', 'resist', 'vm', 'grimorio', 'mao', 'cemiterio', 'vida','manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
+  if (temAlvo(c)) return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc   // do jogador alvo (veneno: Vraska −9)
+    : ['poder', 'resist', 'vm', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
@@ -52,7 +52,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'evento': if (o === 'alvos') return chaves(c, ['f']) && !!c.f && M.filtroOk(c.f);   // "that many": quantos alvos da mágica do evento batem no filtro (Arcee)
       return o === 'poder' && j === 'soma' ? chaves(c, ['junta']) : o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc))
       : ['quantos', 'vida', 'dano', 'poder', 'resist', 'vm', 'cores', 'mao', 'jogadores', 'manaGasta', 'valorX', 'vezesDoComando'].includes(o) && chaves(c, []);   // poder+soma: o lote do "uma ou mais morrem" (Skullspore Nexus)
-    case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && o === undefined;   // escolhido: o número do escolher 'numero' (Expel the Interlopers)
+    case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && (o === undefined || (c.de === 'escolhido' && o === 'maior'));
     case 'sacrificadas': case 'desanexadas': return M.sacContaOk(c, chaves);   // fx/extra.ts
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
     case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : ['vida', 'mao', 'grimorio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
@@ -96,7 +96,7 @@ M.contar = (e, c, ctx: any = {}) => {
   }
   if (temAlvo(c)) {
     const i = c.de.alvo;
-    if (o === 'vida' || o === 'grimorio' || o === 'mao' || o === 'cemiterio') { const jj = M.jogsAlvo(e, i, ctx)[0]; return jj === undefined ? 0 : o === 'vida' ? e.jogs[jj].vida : e.jogs[jj].zonas[o as 'mao' | 'grimorio' | 'cemiterio'].length; }   // cemiterio: Riverchurn Monument   // mao: "damage equal to the number of cards in that player's hand" (Tibalt, the Fiend-Blooded)
+    if (o === 'vida' || o === 'grimorio' || o === 'mao' || o === 'cemiterio' || (o === 'marcadores' && c.marc && ctx.alvos && M.jogsAlvo(e, i, ctx).length)) { const jj = M.jogsAlvo(e, i, ctx)[0], P = jj === undefined ? null : e.jogs[jj]; return !P ? 0 : o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao' | 'grimorio' | 'cemiterio'].length; }   // cemiterio; marcadores do jogador alvo (Vraska −9: veneno)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;
@@ -162,7 +162,7 @@ M.contar = (e, c, ctx: any = {}) => {
     case 'jogadores': if (o === 'marcadores') return M.vivos(e).reduce((t, jj) => { const J = e.jogs[jj]; return t + (c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0); }, 0);   // "the total number of rad counters among players" (Vault 12)
       return o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
-    case 'custo': return ctx.tirados || 0; case 'resultado': return ctx.resultado || 0; case 'escolhido': return ctx.escolha?.n || 0;
+    case 'custo': return ctx.tirados || 0; case 'resultado': return ctx.resultado || 0; case 'escolhido': return M.escolhidoN(ctx, o);
     case 'lembradas': {
       // "lose life equal to that card's mana value" (Caustic Bronco): as do efeito anterior (descartadas, ou as que ele moveu)
       if (o === 'tipos') return new Set((ctx.lembrados || []).flatMap((id: number) => M.dadoDe(e, e.objs[id]).tipos || [])).size;   // Kefka

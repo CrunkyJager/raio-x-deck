@@ -67,7 +67,7 @@ M.gatManaOk = g => !!g && g.ev === 'viraParaMana' && Object.keys(g).every(k => [
   && g.fx.every((f: Efeito) => f.op === 'mana' && Object.keys(f).every(k => ['op', 'prod', 'qtd', 'quem', 'seProd'].includes(k)) && [undefined, 'voce', 'controlador'].includes(f.quem)
     && (f.qtd === undefined || (Number.isInteger(f.qtd) && f.qtd > 0)) && (['qualquer', 'doTerreno', 'escolhida'].includes(f.prod) || (Array.isArray(f.prod) && f.prod.every((c: string) => TIPOS.includes(c)))));
 // [fonte, fx, quem recebe] dos gatilhos de mana que olham para o terreno o
-const gatsMana = (e: Estado, o: Obj) => {
+const gatsMana = M.gatsMana = (e: Estado, o: Obj) => {
   const mk = M.memo && 'vpm'; let fontes: any[] = mk && M.memo[mk];
   if (!fontes) {
     fontes = [];
@@ -85,7 +85,6 @@ const gatsMana = (e: Estado, o: Obj) => {
   }
   return r;
 };
-M.gatsMana = gatsMana;
 M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   let pac = [M.zeroMana()];
   for (const f of atv.fx || []) {
@@ -127,8 +126,10 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // ---- custo de ativação simples (o que a T14 sabe pagar): virar, mana, sacrificar este, vida, virar outros ----
 // virarOutros na mana (Baylen: "vire duas fichas desviradas"): sem pergunta (605.3, mana não usa a pilha); só conta quem
 // não tem habilidade de mana própria (senão o solver usaria a mesma ficha duas vezes) e vira primeiro o que não ataca.
-const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao']);   // descartarMao: fora do soVirar (LED)
-M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar)) && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros }));
+// descartarMao: fora do soVirar (LED); exilarEste/tirarMarcador: da própria fonte (mana-custo.ts)
+const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao', 'exilarEste', 'tirarMarcador']);
+M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar))
+  && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros })) && M.custoDaFonteOk(c);
 const virMana = M.virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => M.pesoVir(e, a) - M.pesoVir(e, b));
 M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
@@ -139,9 +140,9 @@ M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
   if (c.moer && e.jogs[o.ctrl].zonas.grimorio.length < c.moer) return false;   // "Mill a card" como custo (Millikin): sem carta, não paga
   if (c.sacrificar && c.sacrificar !== 'este' && !M.candSacMana(e, o, c).length) return false;   // Goose sem Comida (mana-sac.ts)
-  return true;
+  return M.podeCustoDaFonte(e, o, c);
 };
-const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
+const pagarCustoAtv = (e: Estado, o: Obj, c: Custo, tir: number) => {
   if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.viraPara(e, x, o);
   if (c.virar) { e.viraMana = o.id; M.virarObj(e, o); e.viraMana = null; }   // o evento vira vê que é para mana (Forbidden Orchard)
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
@@ -149,10 +150,9 @@ const pagarCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.descartarMao) M.descartar(e, o.ctrl, [...e.jogs[o.ctrl].zonas.mao]);
   if (c.sacrificar) M.mover(e, c.sacrificar === 'este' ? o.id : M.candSacMana(e, o, c)[0].id, 'cemiterio', { sac: true });   // Food da Goose: mana-sac.ts
   if (c.moer) M.executar(e, { op: 'moer', quem: 'voce', qtd: c.moer }, { voce: o.ctrl, este: o.id });
+  M.pagarCustoDaFonte(e, o, c, tir);   // tirar marcador, exilar a fonte (por último: 'sacrificar este' e exilar são o fim dela)
 };
-
-// habilidades de mana disponíveis de um jogador: [{id, k, pacotes}]
-// a habilidade de mana tem parte restrita (f.so)? só ela muda com o 'para' (pacotesDe); o resto é igual para toda mágica
+// fontes de mana [{id, k, pacotes}]; parte restrita (f.so)? só ela muda com o 'para' (pacotesDe). Fontes com escolha: manaesc.ts
 export const temSo = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.so);
 M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
   const mk = M.memo && 'f' + j + (soVirar ? 'v' : '') + (para ? 'p' + para.id + (para.hab ? 'h' : '') : '');
@@ -165,7 +165,7 @@ M.fontesDeMana = (e, j, { soVirar = false, para = null }: any = {}) => {
     const r: any[] = [];
     for (const x of B) {
       if (!x.dep) { r.push(x); continue; }
-      const p = M.pacotesDe(e, x.o, x.a, { para });
+      const p = M.pacotesFonte(e, x.o, x.a, { para }).pac;
       if (p && p.length && p.some((y: Mana) => soma(y) > 0)) r.push({ id: x.id, k: x.k, pacotes: p, sac: x.sac });
     }
     return M.memo[mk] = r;
@@ -179,11 +179,11 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== j || M.ativBloqueada(e, o, true)) continue;   // Linvala: nem as de mana (605.1a)
     M.atvDe(e, o).forEach((a, k) => {
-      if (!a.deMana || !a.custo || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;
+      if (!a.deMana || !a.custo || a.zona || !M.podeCustoAtv(e, o, a.custo) || !M.atvSeOk(e, a, o)) return;   // zona: da mão (Spirit Guide)
       if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // "activate only once each turn" (Three Tree Mascot)
       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: M.pesoCustoMana(a.custo) }); return; }
-      const p = M.pacotesDe(e, o, a, { para });
+      const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (mana-custo.ts)
       if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: M.pesoCustoMana(a.custo) });
     });
   }
@@ -193,8 +193,8 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
 M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: Obj | null = null) => {
   const o = e.objs[id], a = M.atvDe(e, o)[k];
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
-  const p = M.pacotesDe(e, o, a, { para })[escolha];
-  pagarCustoAtv(e, o, a.custo);
+  const pf = M.pacotesFonte(e, o, a, { para }), p = pf.pac[escolha];
+  pagarCustoAtv(e, o, a.custo, pf.tir[escolha]);
   if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));

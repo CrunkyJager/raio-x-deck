@@ -6,6 +6,7 @@ import './historia';   // storied: história duradoura (Óin)   // junta 'repeti
 import './mana';
 import './mana-plano';
 import './mana-sac';
+import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marcador) e o marcador a mais
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/alvos-x';
@@ -15,6 +16,7 @@ import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir';   // emendar (702.47)
 import './estado/caldeirao';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
+import './estado/completado';   // completado (702.150): lealdade a menos pela vida paga no {H}
 import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
@@ -35,6 +37,7 @@ import './fx/jogo';
 import './fx/aproveitar';
 import './fx/porjogador';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
+import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)

@@ -510,8 +510,8 @@ prova('Wandering Archaic', 'só instantânea/feitiço: artefato ou criatura do o
 prova('Wandering Archaic', 'minha própria instantânea/feitiço não dispara (só mágica de oponente)', () => {
   const e = cena({ campo: [[0, WA], ...terr(3, IS)], mao: [[0, DV], A] }); const ps: string[] = []; const m0 = mao(e); joga(e, DV, (p: any) => { ps.push(p.tipo); return -1; }); ok(!ps.includes('aMenosQue'), 'sem pergunta: ' + ps); igual(mao(e), m0 - 1 + 2, 'só uma Divination');
 });
-reprovada('Wandering Archaic', 'Explore the Vastlands ({3} feitiço): cada jogador olha as cinco do topo, pega um terreno e/ou uma instantânea/feitiço, o resto vai ao fundo em ordem aleatória; cada jogador ganha 3 de vida', 'o banco anota em falta: a face Explore the Vastlands não tem efeito (os dois jogadores não olham o topo nem ganham 3 de vida)', () => {
-  const e = cena({ campo: terr(3, W), mao: [[0, WA], A] }); const v0 = vida(e, 0), w0 = vida(e, 1); conjFace(e, WA, 1); igual(vida(e, 0), v0 + 3); igual(vida(e, 1), w0 + 3);
+prova('Wandering Archaic', 'Explore the Vastlands ({3} feitiço): cada jogador olha as cinco do topo, pega um terreno e/ou uma instantânea/feitiço, o resto vai ao fundo em ordem aleatória; cada jogador ganha 3 de vida', () => {
+  const e = cena({ campo: terr(3, W), mao: [[0, WA], A] }); const v0 = vida(e, 0), w0 = vida(e, 1); conjFace(e, WA, 0); igual(vida(e, 0), v0 + 3); igual(vida(e, 1), w0 + 3);
 });
 
 // ---------- Mahadi, Emporium Master ----------

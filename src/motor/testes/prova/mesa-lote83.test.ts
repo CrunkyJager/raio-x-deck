@@ -236,7 +236,7 @@ prova(ST, 'ciclar {X}{1}{U}: descarto, compro um e pago X + {1}{U}', () => {
   const e = cena({ campo: [[0, IS], ...terr(3, W)], mao: [[0, ST], A] }); const m = mao(e); const g = grim(e); ciclarX(e, ST, 2); ok(cemit(e).includes(ST)); igual(mao(e), m, 'saiu uma, comprei uma'); igual(grim(e), g - 1); igual(virados(e, IS) + virados(e, W), 4, 'paguei X=2 + {1}{U}');
   const l: number[] = []; const f = cena({ campo: [[0, IS], ...terr(6, W)], mao: [[0, ST], A] }); ciclarX(f, ST, 5, (p: any) => { if (p.tipo === 'x') l.push(...p.ops.map((o: any) => o.v)); return -1; }); ok(l.includes(5) && l.includes(0) && !l.includes(6), 'X de 0 a 5: ' + l);
 });
-reprovada(ST, 'ciclar: crio Tubarão X/X voador azul (X da ciclagem)', 'nenhum Tubarão fica no campo depois de ciclar com X=2 (o X pago não chega ao gatilho de ciclar: a ficha X/X sai 0/0 ou nem é criada)', () => {
+prova('Shark Typhoon', 'ciclar: crio Tubarão X/X voador azul (X da ciclagem)', () => {
   const e = cena({ campo: [[0, IS], ...terr(3, W)], mao: [[0, ST], A] }); ciclarX(e, ST, 2); const s = tubarao(e); igual(s.length, 1); igual(pt(e, s[0]), [2, 2]); ok(kw(e, s[0], 'voar')); igual(M.dadoDe(e, s[0]).cores, 'U');
 });
 prova(ST, 'ciclar precisa de {1}{U}; sem azul não', () => {
@@ -374,7 +374,7 @@ prova(LU2, 'o mana do Raio sai do exílio: conjura e causa dano', () => {
 prova(LU2, 'a permissão acaba: dois turnos meus depois não posso mais jogar as cartas exiladas', () => {
   const d = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(d, LB); noGrim(d, SW); joga(d, LU2); proximoMeu(d); proximoMeu(d); ok(!conjuraveis(d).includes(LB), 'dois turnos depois: acabou');
 });
-reprovada(LU2, 'posso jogar as cartas exiladas até o fim do meu PRÓXIMO turno (não só neste)', 'a permissão acaba no começo do meu próximo turno: no turno seguinte o Raio exilado não é oferecido (proximoTurnoSeu dura só até o começo, Oracle diz até o fim)', () => {
+prova('Light Up the Stage', 'posso jogar as cartas exiladas até o fim do meu PRÓXIMO turno (não só neste)', () => {
   const e = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(e, LB); noGrim(e, SW); joga(e, LU2); proximoMeu(e); ok(exil(e).includes(LB), 'segue no exílio'); ok(conjuraveis(e).includes(LB), 'no meu próximo turno ainda posso: ' + conjuraveis(e));
   const t = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(t, MT); joga(t, LU2); proximoMeu(t); const c0 = noCampo(t).length; terreno(t, MT); igual(noCampo(t).length, c0 + 1, 'terreno do exílio no próximo turno');
 });
@@ -607,24 +607,32 @@ prova(MR, 'só o meu: o do oponente não dobra meu mana; se ela sair volta ao no
 
 // ---- Wheel of Misfortune (banco anota "falta": só descarta e compra sete, sem o número secreto)
 const WM = 'Wheel of Misfortune';
-reprovada(WM, 'cada jogador escolhe em segredo um número; o maior número causa dano a quem o escolheu; quem não escolheu o menor descarta a mão e compra sete', 'o banco anota em falta: ninguém escolhe número, todos descartam e compram sete e ninguém leva dano (quem escolhe o menor deveria guardar a mão)', () => {
+prova('Wheel of Misfortune', 'cada jogador escolhe em segredo um número; o maior número causa dano a quem o escolheu; quem não escolheu o menor descarta a mão e compra sete', () => {
   const e = cena({ campo: terr(3, MT), mao: [[0, WM], A] }); e.por(1, LB, { zona: 'mao' }); const t: string[] = []; joga(e, WM, (p: any) => { t.push(p.tipo); return -1; });
-  ok(t.some((x: string) => ['x', 'numero'].includes(x)), 'pergunta o número secreto: ' + t); ok(vida(e, 0) < 40 || vida(e, 1) < 40, 'o maior número causa dano');
+  ok(t.some((x: string) => ['x', 'numero'].includes(x)), 'pergunta o número secreto: ' + t);
+  // eu escolho 3, o oponente 1: eu levo 3 (o maior), descarto a mão e compro sete; ele (o menor) guarda a mão
+  const n = cena({ campo: terr(3, MT), mao: [[0, WM], A, [0, HG]] }); n.por(1, LB, { zona: 'mao' });
+  joga(n, WM, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === (p.j === 0 ? 3 : 1)) : -1);
+  igual([vida(n, 0), vida(n, 1)], [37, 40], 'o maior número (3) causa 3 a quem o escolheu'); igual(mao(n), 7, 'eu descartei e comprei sete'); ok(naMaoTem(n, LB, 1) && mao(n, 1) === 1, 'o do menor guarda a mão');
+  ok(cemit(n).includes(HG), 'a minha mão foi ao cemitério');
+  const z = cena({ campo: terr(3, MT), mao: [[0, WM], A] }); z.por(1, LB, { zona: 'mao' }); joga(z, WM, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === 2) : -1);
+  igual([vida(z, 0), vida(z, 1), mao(z, 1)], [38, 38, 1], 'empate no 2: os dois levam 2 e ninguém descarta (todos escolheram o menor)');
 });
 // ---- Vraska, Betrayal's Sting (banco anota "falta": compleated, −2 e −9; o 0 e a lealdade 6 saem certos)
 const VB = "Vraska, Betrayal's Sting";
-reprovada(VB, 'Compleated: {B/P} pago com 2 de vida; o planeswalker entra com duas lealdades a menos', 'com 5 Pântanos a Vraska não é oferecida para conjurar (a vida não paga o {B/P}); a lealdade fica 6 quando paga com mana', () => {
+prova("Vraska, Betrayal's Sting", 'Compleated: {B/P} pago com 2 de vida; o planeswalker entra com duas lealdades a menos', () => {
   const e = cena({ campo: terr(5, SW), mao: [[0, VB], A] }); joga(e, VB, (p: any) => p.tipo === 'acao' ? -1 : p.ops.findIndex((o: any) => /pagar|sim|vida/i.test(o.a))); ok(noCampo(e).includes(VB), 'conjurada com 5 Pântanos'); igual(vida(e, 0), 38); igual(lo(e, VB), 4);
 });
-reprovada(VB, '−2: criatura alvo vira artefato Tesouro com "{T}, sacrificar: um mana de qualquer cor" e perde os outros tipos e habilidades', 'a −2 não é oferecida (só a habilidade 0 aparece, mesmo com lealdade 6)', () => {
+prova("Vraska, Betrayal's Sting", '−2: criatura alvo vira artefato Tesouro com "{T}, sacrificar: um mana de qualquer cor" e perde os outros tipos e habilidades', () => {
   const e = cena({ campo: [pw(VB, 6), [1, DM]], mao: [A] }); meu(e, VB, alvos(e, DM), 1); const o = objN(e, 1, DM); ok(M.temTipo(e, o, 'Artifact') && !M.temTipo(e, o, 'Creature'), 'Dreadmaw virou Tesouro'); igual(lo(e, VB), 4);
 });
-reprovada(VB, '−9: o jogador alvo com menos de nove marcadores de veneno ganha a diferença', 'a −9 não é oferecida com lealdade 9 (só a habilidade 0)', () => {
-  const e = cena({ campo: [pw(VB, 9)], mao: [A] }); e.jogs[1].veneno = 3; meu(e, VB, alvoJ(1), 1); igual(e.jogs[1].veneno, 9); igual(lo(e, VB), 0);
+prova("Vraska, Betrayal's Sting", '−9: o jogador alvo com menos de nove marcadores de veneno ganha a diferença', () => {
+  const e = cena({ campo: [pw(VB, 9)], mao: [A] }); e.jogs[1].veneno = 3; meu(e, VB, alvoJ(1), 1); igual(e.jogs[1].veneno, 9); ok(!noCampo(e).includes(VB), 'lealdade 0: vai ao cemitério (704.5i)');
+  const s = cena({ campo: [pw(VB, 9)], mao: [A] }); s.jogs[1].veneno = 9; meu(s, VB, alvoJ(1), 1); igual(s.jogs[1].veneno, 9, 'com nove não ganha mais');
 });
 // ---- Coveted Jewel (banco anota "falta": a terceira habilidade; comprar três ao entrar e os três manas de uma cor saem certos)
 const CJ = 'Coveted Jewel';
-reprovada(CJ, 'criaturas do oponente atacando e sem bloqueio: ele compra três, ganha o controle da joia e a desvira', 'o oponente ataca sem bloqueio com um Gigante e nada acontece: a joia continua minha, ele não compra (a habilidade está em falta no banco)', () => {
+prova('Coveted Jewel', 'criaturas do oponente atacando e sem bloqueio: ele compra três, ganha o controle da joia e a desvira', () => {
   const e = cena({ campo: [[0, CJ, { virada: true }], [1, HG]], mao: [A] }); e.turno.ativo = 1; const g = grim(e, 1); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
-  ok(noCampo(e, 1).includes(CJ), 'a joia passou ao oponente'); igual(grim(e, 1), g - 3 - 1, 'comprou três (mais a compra do turno)'); ok(!objN(e, 1, CJ).virada, 'desvirada');
+  ok(noCampo(e, 1).includes(CJ), 'a joia passou ao oponente'); igual(grim(e, 1), g - 3, 'comprou três (a cena começa na 1ª principal: sem compra do turno)'); ok(!objN(e, 1, CJ).virada, 'desvirada');
 });

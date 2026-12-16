@@ -1,0 +1,98 @@
+// src/motor/testes/casos-familias.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (16/12): cada peça
+// nova do motor com uma carta de exemplo que não é a reprovada (a reprovada tem o caso dela na prova do lote).
+import { test, expect } from 'vitest';
+import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo } from './prova/ajuda';
+
+const meuProximo = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
+const ofertas = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
+
+// 611.2b: "until the end of your next turn" (dura fimProximoTurnoSeu) vale o próximo turno seu INTEIRO e acaba na limpeza
+// dele; "until your next turn" (proximoTurnoSeu) acaba no começo
+test('611.2b — até o fim do seu próximo turno: Reckless Impulse (jogar do exílio) e Single Combat (proibição)', () => {
+  const e = cena({ campo: Array(4).fill([0, 'Mountain']), mao: [[0, 'Reckless Impulse'], [0, 'Ornithopter']] });
+  e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); e.por(0, 'Shock', { zona: 'grimorio' });
+  M.avancar(e); conj(e, 'Reckless Impulse'); resolveTudo(e);
+  expect(naZona(e, 0, 'exilio').sort()).toEqual(['Lightning Bolt', 'Shock']);
+  meuProximo(e); expect(ofertas(e)).toContain('Shock');   // ainda no meu próximo turno
+  meuProximo(e); expect(ofertas(e)).not.toContain('Shock');   // depois do fim dele: acabou
+  const s = cena({ campo: [...Array(5).fill([0, 'Plains']), [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Single Combat'], [0, 'Grizzly Bears'], [0, 'Ornithopter']] });
+  expect(podeConjurar(s, 'Grizzly Bears')).toBe(true); M.avancar(s); conj(s, 'Single Combat'); resolveTudo(s);   // controle
+  meuProximo(s); expect(podeConjurar(s, 'Grizzly Bears')).toBe(false);   // no meu próximo turno ainda não
+  meuProximo(s); s.perg = null as any; expect(podeConjurar(s, 'Grizzly Bears')).toBe(true);
+});
+
+// 702.29 + 107.3: o gatilho "quando você ciclar esta carta" que fala de X usa o X pago no custo de ciclar (evento cicla com xPago)
+test('702.29 — ciclar {X}: o gatilho de ciclar usa o X pago (Valor\'s Flagship: X Pilotos)', () => {
+  const cicla = (x: number) => {
+    const e = cena({ campo: Array(3 + x).fill([0, 'Plains']), mao: [[0, "Valor's Flagship"], [0, 'Ornithopter']] }); M.avancar(e);
+    respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === "Valor's Flagship" && e.objs[o.id].zona === 'mao');
+    resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === x) : -1);
+    return noCampo(e, 0).filter(n => n !== 'Plains');
+  };
+  expect(cicla(2).length).toBe(2); expect(cicla(0).length).toBe(0);
+});
+
+// 702.150a: completado — cada {H} pago com 2 de vida tira 2 da lealdade com que entra (kw completado; o pagamento grava firVida)
+test('702.150a — completado: Jace, the Perfected Mind com {U/P} em vida entra com 3; pago com mana, 5', () => {
+  const joga = (ilhas: number) => {
+    const e = cena({ campo: Array(ilhas).fill([0, 'Island']), mao: [[0, 'Jace, the Perfected Mind'], [0, 'Ornithopter']] });
+    M.avancar(e); conj(e, 'Jace, the Perfected Mind'); resolveTudo(e);
+    const j = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === 'Jace, the Perfected Mind');
+    return [j?.marc.loyalty, e.jogs[0].vida];
+  };
+  expect(joga(3)).toEqual([3, 38]); expect(joga(4)).toEqual([5, 40]);
+});
+// 111.10 + 613.1d: "becomes a Treasure artifact with '{T}, Sacrifice…' and loses all other card types and abilities" — a
+// habilidade é a da ficha predefinida do subtipo (animar tiraTudo + sub Treasure): o Tesouro do oponente dá mana a ele
+test('111.10 — vira Tesouro (animar tiraTudo, sub Treasure): perde o resto e dá mana de qualquer cor', () => {
+  const e = cena({ campo: [[0, "Vraska, Betrayal's Sting", { obj: { marc: { loyalty: 6 } } }], [1, 'Colossal Dreadmaw']], mao: [[0, 'Ornithopter']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === "Vraska, Betrayal's Sting" && o.k === 1);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Colossal Dreadmaw') : -1);
+  const d = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === 'Colossal Dreadmaw')!;
+  expect(M.temTipo(e, d, 'Creature')).toBe(false); expect(M.dadoDe(e, d).sub).toContain('Treasure'); expect(M.temKw(e, d, 'atropelar')).toBe(false);
+  expect(M.fontesDeMana(e, 1).some((f: any) => f.id === d.id && f.pacotes.length === 5)).toBe(true);
+});
+
+// 603.2c + 509.3g: "Whenever one or more creatures an opponent controls attack you and aren't blocked" — gatilho naoBloqueada em
+// grupo (uma vez pelo lote) só quando o atacado é você (defensor 'voce'); "that player" = quem controla o atacante (controladorDoEvento)
+test('509.3g — uma ou mais criaturas do oponente atacam você sem bloqueio (Coveted Jewel): uma vez só; bloqueada, nada', () => {
+  const ataca = (atacantes: string[], bloqueia: boolean) => {
+    const e = cena({ campo: [[0, 'Coveted Jewel', { virada: true }], [0, 'Wall of Stone'], ...atacantes.map(n => [1, n])], mao: [[0, 'Ornithopter']] }); e.turno.ativo = 1;
+    const g = e.jogs[1].zonas.grimorio.length;
+    andaAte(e, 'principal2', (p: any) => p.tipo !== 'bloquear' ? -1
+      : p.ops.findIndex((o: any) => bloqueia ? o.a === 'bloquear' && e.objs[o.id].n === 'Wall of Stone' : o.a === 'pronto'));
+    return [g - e.jogs[1].zonas.grimorio.length, noCampo(e, 1).includes('Coveted Jewel')];
+  };
+  expect(ataca(['Hill Giant', 'Gray Ogre'], false)).toEqual([3, true]);   // dois sem bloqueio: um disparo, três cartas
+  expect(ataca(['Hill Giant'], true)).toEqual([0, false]);   // bloqueado: nada
+});
+
+// 701.16 + 608.2c: "may reveal a land card and/or an instant or sorcery card" — cavar umDeCada com f.ou: cada filtro do ou é
+// uma vaga ({tipo:['Instant','Sorcery']} é uma só); cada jogador escolhe do próprio topo (quem cadaJogador)
+test('701.16 — um terreno e/ou uma instantânea/feitiço (Explore the Vastlands): duas instantâneas não cabem', () => {
+  const e = cena({ campo: Array(3).fill([0, 'Plains']), mao: [[0, 'Wandering Archaic'], [0, 'Ornithopter']] });
+  for (const n of ['Hill Giant', 'Shock', 'Lightning Bolt', 'Island', 'Mountain']) e.por(0, n, { zona: 'grimorio' });   // topo: Mountain
+  const vistas: string[][] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Wandering Archaic' && o.face === 0);
+  resolveTudo(e, (p: any) => {
+    if (p.tipo !== 'cavar' || p.j !== 0) return -1;
+    vistas.push(p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n));
+    for (const n of ['Lightning Bolt', 'Mountain']) { const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n); if (k >= 0) return k; }
+    return -1;
+  });
+  expect(naZona(e, 0, 'mao').sort()).toEqual(['Lightning Bolt', 'Mountain', 'Ornithopter']);
+  expect(vistas.flat()).not.toContain('Hill Giant');   // criatura não é opção
+  expect(vistas[0]).toContain('Shock'); expect(vistas[1]).not.toContain('Shock'); expect(vistas[1]).toContain('Mountain');   // depois do Raio, só terreno
+  expect(e.jogs[0].vida).toBe(43); expect(e.jogs[1].vida).toBe(43);
+});
+
+// 608.2d: "each player secretly chooses a number" — op numeroSecreto (as escolhas entram juntas no fim), quem numMaior /
+// numNaoMenor e a conta {de:'escolhido', o:'maior'}; com três jogadores, o empate no maior fere os dois
+test('608.2d — número em segredo (Wheel of Misfortune, 3 jogadores): 0, 5 e 5', () => {
+  const e = cena({ jogs: 3, campo: Array(3).fill([0, 'Mountain']), mao: [[0, 'Wheel of Misfortune'], [0, 'Ornithopter']] });
+  e.por(1, 'Shock', { zona: 'mao' }); e.por(2, 'Shock', { zona: 'mao' });
+  M.avancar(e); conj(e, 'Wheel of Misfortune');
+  resolveTudo(e, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === [0, 5, 5][p.j]) : -1);
+  expect(e.jogs.map((J: any) => J.vida)).toEqual([40, 35, 35]);
+  expect(e.jogs.map((J: any) => J.zonas.mao.length)).toEqual([1, 7, 7]);   // eu (o menor) guardo o Ornithopter
+});
