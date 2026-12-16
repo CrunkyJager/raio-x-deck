@@ -13600,6 +13600,18 @@ caso('120.3', 'família "gatilho de dano que não olha quem levou": o jog do gat
     igual(e.pend.length, 1, n + ': dano numa criatura minha não dispara');
   }
 });
+caso('115.7', 'família "alvo de mágica que pula as restrições": "target spell with a single target" (Misdirection, Imp\'s Mischief, f magica) confere umAlvo como o magicaOuHab (Bolt Bend); sem alvo ou com dois não serve', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const urso = objN(e, 0, 'Grizzly Bears'), giant = objN(e, 1, 'Hill Giant');
+  const naPilha = (n: string, alvos: AlvoEscolhido[][]) => { const o = e.por(1, n, { zona: 'mao' }); o.zona = 'pilha'; o.pil = { x: 0, alvos, ctrl: 1, lki: {} } as any; e.pilha.push(o.id); return o; };
+  const sem = naPilha('Divination', []), um = naPilha('Lightning Bolt', [[{ o: urso.id, ts: urso.ts }]]);
+  const dois = naPilha('Lightning Bolt', [[{ o: urso.id, ts: urso.ts }], [{ o: giant.id, ts: giant.ts }]]);
+  for (const n of ['Misdirection', "Imp's Mischief"]) {
+    const a = M.carta(n).alvos[0], ids = M.alvosPossiveis(e, a, { voce: 0, este: -1 }).map((x: AlvoEscolhido) => x.o);
+    igual(ids, [um.id], n + ': só a de um alvo (sem alvo ' + sem.id + ', dois ' + dois.id + ')');
+  }
+  igual(M.alvosPossiveis(e, { f: 'magica' }, { voce: 0, este: -1 }).length, 3, 'controle: "target spell" sem restrição vê as três');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

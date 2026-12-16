@@ -277,7 +277,7 @@ prova('Misdirection', 'o custo alternativo exige carta azul: carta de outra cor 
 prova('Misdirection', 'precisa de mágica na pilha: com a pilha vazia não conjura', () => {
   const a = cena({ campo: IL(5), mao: [[0, MD], A] }); ok(!podeConj2(a, MD), 'pilha vazia');
 });
-reprovada('Misdirection', 'só mágica com UM alvo ("target spell with a single target"): Divination (sem alvo) não é alvo legal', 'o motor deixa conjurar Misdirection contra a Divination do oponente (mágica sem alvo): a pilha resolve normalmente e a troca não faz nada (alvos umAlvo:true só descarta mágica com 2+ alvos)', () => {
+prova('Misdirection', 'só mágica com UM alvo ("target spell with a single target"): Divination (sem alvo) não é alvo legal', () => {
   const b = cena({ campo: IL(5), mao: [[0, MD], A] }); oponenteConjura(b, DV, 3); ok(!podeConj2(b, MD), 'Divination não tem alvo');
 });
 prova('Misdirection', 'mágica de terreno ou habilidade não vale: só mágica ("target spell")', () => {
