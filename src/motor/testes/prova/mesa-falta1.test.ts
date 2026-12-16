@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta1.test.ts — consertos da fila "falta" (WRAITHSEER nuvem, 16/12): cartas que o banco
 // anotava como "falta" e que uma peça genérica do motor/formato passou a cobrir. O esperado vem do texto Oracle (Scryfall).
-import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, andaAte } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, andaAte, conj, naZona } from './ajuda';
 const OT = 'Ornithopter', SOL = 'Sol Ring', GB = 'Grizzly Bears';
 const xsDe = (xs: number[][]) => (p: any) => { if (p.tipo === 'x') xs.push(p.ops.map((o: any) => o.v)); return -1; };
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -89,4 +89,16 @@ prova(RD, '{4}{W}: move quantos marcadores quiser de uma permanente minha alvo p
   const segundo: string[] = []; let k = 0;
   resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; const n = [GB, 'Hill Giant'][k++]; if (k === 2) segundo.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n); });
   ok(!segundo.includes(GB), 'o segundo alvo é outra permanente: ' + segundo); ok(((objN(e, 0, 'Hill Giant').marc as any)['+1/+1'] || 0) >= 1, 'marcadores passaram para o Gigante');
+});
+
+// ---------- Mantle of the Ancients (família "volta ao campo presa a…": anexarA aceita Equipamento) ----------
+const MA = 'Mantle of the Ancients';
+prova(MA, 'entra: Auras e/ou Equipamentos alvo do meu cemitério voltam presos à criatura encantada; +1/+1 por Aura e Equipamento presos a ela', () => {
+  const e = cena({ campo: [[0, GB], ...Array(5).fill([0, 'Plains'])], mao: [[0, MA]] });
+  for (const n of ['Rancor', 'Bonesplitter', 'Spider Umbra']) e.por(0, n, { zona: 'cemiterio' }); e.por(1, 'Swiftfoot Boots', { zona: 'cemiterio' });
+  const vistos: string[] = []; M.avancar(e); conj(e, MA);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; if (p.ctx && p.ctx.de !== undefined && e.objs[p.ctx.de].n === MA && p.ops.some((o: any) => o.o !== undefined && e.objs[o.o].zona === 'cemiterio')) { for (const o of p.ops) if (o.o !== undefined) vistos.push(e.objs[o.o].n); const k = p.ops.findIndex((o: any) => o.o !== undefined && ['Rancor', 'Bonesplitter'].includes(e.objs[o.o].n) ); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); } return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB); });
+  const u = objN(e, 0, GB), presos = M.anexosDe(e, u).map((x: any) => x.n).sort();
+  igual(presos, ['Bonesplitter', MA, 'Rancor'], 'Rancor e Bonesplitter voltaram presos ao Urso'); ok(!vistos.includes('Swiftfoot Boots') && vistos.includes('Spider Umbra'), 'só do MEU cemitério: ' + vistos); ok(naZona(e, 0, 'cemiterio').includes('Spider Umbra'), 'a que não escolhi fica');
+  igual([M.poder(e, u), M.resistencia(e, u)], [2 + 2 + 2 + 3, 2 + 0 + 3], 'Urso 2/2 + Rancor (+2/+0) + Bonesplitter (+2/+0) + Mantle (+3/+3 por três presos)');
 });

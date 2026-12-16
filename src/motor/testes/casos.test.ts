@@ -13613,6 +13613,15 @@ caso('603.10a', 'conserto nuvem 16/12: "if it had counters on it, put those coun
   const marc = (n: string) => (e.objs[e.campo.find(id => e.objs[id].n === n)!].marc as any)['+1/+1'] || 0;
   igual([marc('The Ozolith'), marc('Hill Giant')], [2, 2], 'os dois receberam os 2 do Urso');
 });
+caso('301.5c', 'conserto nuvem 16/12: mover para o campo com anexarA — Aura presa ao que o encantar dela permite (303.4f) e Equipamento preso a criatura (301.5c); sem hospedeiro, fica no cemitério', () => {
+  const presos = (e: any, n: string) => M.anexosDe(e, e.objs[e.campo.find((id: number) => e.objs[id].n === n)!]).map((x: any) => x.n).sort();
+  const h = cena({ campo: [[0, 'Grizzly Bears'], ...Array(3).fill([0, 'Mountain'])], mao: [[0, 'Storm Herald']] }); h.por(0, 'Rancor', { zona: 'cemiterio' }); h.por(0, 'Bonesplitter', { zona: 'cemiterio' });
+  M.avancar(h); conj(h, 'Storm Herald'); const of: string[] = []; resolveCom(h, p => { if (p.tipo === 'um') return p.ops.findIndex((o: any) => h.objs[o.id].n === 'Grizzly Bears'); if (p.tipo !== 'escolherCarta') return -1; of.push(...p.ops.filter((o: any) => o.id !== undefined).map((o: any) => h.objs[o.id].n)); return p.ops.findIndex((o: any) => o.a === 'escolherCarta'); });
+  igual(of, ['Rancor'], 'Storm Herald oferece só Aura'); igual(presos(h, 'Grizzly Bears'), ['Rancor'], 'Rancor volta presa ao Urso'); ok(h.jogs[0].zonas.cemiterio.some(id => h.objs[id].n === 'Bonesplitter'));
+  const m = cena({ campo: [[0, 'Grizzly Bears'], ...Array(5).fill([0, 'Plains'])], mao: [[0, 'Mantle of the Ancients']] }); m.por(0, 'Bonesplitter', { zona: 'cemiterio' });
+  M.avancar(m); conj(m, 'Mantle of the Ancients'); resolveCom(m, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && ['Grizzly Bears', 'Bonesplitter'].includes(m.objs[o.o].n)) : -1);
+  igual(presos(m, 'Grizzly Bears'), ['Bonesplitter', 'Mantle of the Ancients'], 'Mantle: o Equipamento volta preso à encantada');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
