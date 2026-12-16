@@ -1,0 +1,235 @@
+// src/motor/testes/prova/mesa-lote90.test.ts — T69 lote 90: 24 cartas da lista fixa (as mais jogadas do EDHREC sem prova; de Smuggler's Surprise a Soul of the Harvest).
+// O esperado vem do texto Oracle (Scryfall), não do banco/cartas. O grimório da cena é só Wastes. "Âncora": Ornithopter na mão.
+import { appendFileSync } from 'node:fs';
+import { beforeEach } from 'vitest';
+import { prova, reprovada, resolvePilha, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, respE, conj, andaAte, podeConjurar, mais1, ate, atacaCom, fecha, mana } from './ajuda';
+const LOG = process.env.LOG90;
+const loga = (f: (p: any) => number) => (p: any) => { const k = f(p); if (LOG) appendFileSync(LOG, `${p.tipo} j${p.j} -> ${k} :: ${JSON.stringify(p.ops).slice(0, 300)}\n`); return k; };
+beforeEach((ctx: any) => { if (LOG) appendFileSync(LOG, '=== ' + ctx.task.name.slice(0, 40) + '\n'); });
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+const grim = (e: any, j = 0) => e.jogs[j].zonas.grimorio.length;
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const joga = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); conj(e, n); resolveTudo(e, loga(f)); };
+const A: any = [0, 'Ornithopter'];
+const noCemit = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'cemiterio' });
+const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' });   // vai para o topo
+const cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio');
+const exil = (e: any, j = 0) => naZona(e, j, 'exilio');
+const naMaoTem = (e: any, n: string, j = 0) => naZona(e, j, 'mao').includes(n);
+const escolhe = (e: any, ...ns: string[]) => (p: any) => { if (['acao', 'alvo', 'talvez', 'modo', 'bloquear', 'atacar'].includes(p.tipo)) return -1; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && ns.includes(e.objs[i]?.n))); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); };
+const kw = (e: any, o: any, k: string) => M.temKw(e, o, k);
+const pacotes = (e: any, o: any) => M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
+const manaDe = (e: any, n: string, j = 0) => pacotes(e, objN(e, j, n));
+const cores = (ps: any[]) => 'WUBRG'.split('').filter(c => ps.some((p: any) => p[c] >= 1)).join('');
+const podeAtivar = (e: any, n: string) => { e.perg = null!; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === n); };
+const meu = (e: any, n: string, f = (_p: any) => -1, k = 0) => { e.perg = null!; M.avancar(e); ativa(e, n, k); resolveTudo(e, loga(f)); };
+const terreno = (e: any, n: string, f = (_p: any) => -1) => { e.turno.feito = false; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, loga(f)); };
+const passa = (e: any) => e.perg.ops.findIndex((o: any) => o.a === 'passar');
+const conta = (e: any, n: string, j = 0) => noCampo(e, j).filter((x: string) => x === n).length;
+const fichas = (e: any, j = 0) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === j);
+const marc = (o: any, k = '+1/+1') => (o.marc as any)?.[k] || 0;
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const ataca = (e: any, n: string, f = (_p: any) => -1) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', loga(f)); };
+const entra = (e: any, n: string, j = 0, f = (_p: any) => -1) => { const o = e.por(j, n, { zona: 'mao' }); e.perg = null!; M.mover(e, o.id, 'campo'); M.avancar(e); resolveTudo(e, loga(f)); return o; };
+const morre = (e: any, o: any) => { e.perg = null!; M.mover(e, o.id, 'cemiterio'); M.avancar(e); resolveTudo(e); };
+const virados = (e: any, n: string, j = 0) => e.campo.filter((i: number) => e.objs[i].n === n && e.objs[i].ctrl === j && e.objs[i].virada).length;
+const terr = (n: number, t: string) => Array(n).fill([0, t]);
+const talvez = (v: boolean) => (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => (o.a === 'sim') === v) : -1;
+const alvos = (e: any, ...ns: string[]) => { let k = 0; return (p: any) => { if (p.tipo !== 'alvo') return -1; while (k < ns.length) { const i = p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === ns[k]); k++; if (i >= 0) return i; } return p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum' || (o.o === undefined && o.jog === undefined)); }; };
+const noAlvo = (e: any, l: string[]) => (p: any) => { if (p.tipo === 'alvo') l.push(...p.ops.map((q: any) => q.o !== undefined ? e.objs[q.o].n : q.jog !== undefined ? 'j' + q.jog : '-')); return -1; };
+const nada = (p: any) => !['acao', 'alvo'].includes(p.tipo) ? p.ops.findIndex((o: any) => ['nenhum', 'pronto', 'nao', 'naoPagar'].includes(o.a)) : -1;
+const vis = (e: any, l: string[]) => (p: any) => { if (!['acao', 'alvo'].includes(p.tipo)) l.push(...p.ops.map((o: any) => e.objs[o.id ?? o.o]?.n).filter(Boolean)); return -1; };
+const total = (ps: any[], c: string) => Math.max(0, ...ps.map((p: any) => p[c] || 0));
+const opJogar = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1;
+const naoJogar = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a !== 'jogar') : -1;
+const naoBloq = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const limpa = (e: any) => { e.perg = null!; e.vCamada = (e.vCamada || 0) + 1; };
+const ofertas = (e: any, a: string) => { e.perg = null!; M.avancar(e); return e.perg ? e.perg.ops.filter((o: any) => o.a === a).map((o: any) => e.objs[o.id]?.n) : []; };
+const conjuraveis = (e: any) => ofertas(e, 'conjurar');
+const bloqueadores = (e: any, n: string) => { const l: string[] = []; const atk = objN(e, 0, n); ate(e, 'atacar'); atacaCom(e, atk); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { l.push(...p.ops.filter((o: any) => o.a === 'bloquear' && o.atk === atk.id).map((o: any) => e.objs[o.id].n)); return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; }); return l; };
+/** o oponente (jogador 1) conjura `nome` e eu fico com a prioridade */
+const oponenteConjura = (e: any, nome: string, ilhas = 4, terra = 'Island', f = (_p: any) => -1) => {
+  e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < ilhas; i++) e.por(1, terra); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    let k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1;
+    if (e.perg.tipo !== 'acao') k = f(e.perg);
+    M.responder(e, k >= 0 ? k : passa(e), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'oponente conjurou ' + nome);
+  if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
+  for (let g = 0; e.perg && e.perg.tipo === 'acao' && e.perg.j !== 0 && e.pilha.length && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+};
+const minhaVezDe = (e: any, j: number) => { e.perg = null!; M.avancar(e); for (let g = 0; e.perg && e.perg.tipo === 'acao' && e.perg.j !== j && g < 3; g++) respE(e, (o: any) => o.a === 'passar'); return e.perg && e.perg.j === j ? e.perg.ops.filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n) : []; };
+const proximoMeu = (e: any, f = (_p: any) => -1) => { andaAte(e, 'manutencao', loga(f)); andaAte(e, 'principal1', loga(f)); andaAte(e, 'manutencao', loga(f)); andaAte(e, 'principal1', loga(f)); };
+const ciclar = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === n && e.objs[o.id].zona === 'mao'); resolveTudo(e); };
+const HG = 'Hill Giant', GB = 'Grizzly Bears', LB = 'Lightning Bolt', DV = 'Divination', SR = 'Sol Ring', LE = 'Llanowar Elves', OT = 'Ornithopter';
+const SW = 'Swamp', IS = 'Island', FO = 'Forest', PL = 'Plains', MT = 'Mountain', W = 'Wastes', DM = 'Colossal Dreadmaw';
+const face = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && o.face === 0 && e.objs[o.id].n === n); resolveTudo(e, loga(f)); };
+const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+const subs = (e: any, o: any): string[] => M.dadoDe(e, o).sub;
+const sai = (e: any, o: any, z: 'cemiterio' | 'exilio' = 'cemiterio') => { e.perg = null!; M.mover(e, o.id, z); M.avancar(e); resolveTudo(e, loga(() => -1)); };
+const tesouros = (e: any, j = 0) => fichas(e, j).filter((o: any) => o.n === 'Treasure');
+const venci = (e: any) => !!e.fim && (e.fim.vencedor === 0 || e.fim.v === 0);
+const veOps = (e: any, l: string[]) => (p: any) => { if (!['acao', 'alvo'].includes(p.tipo)) l.push(...p.ops.map((o: any) => e.objs[o.id ?? o.o]?.n).filter(Boolean)); return -1; };
+
+
+const MV = 'Mountain', SOL = 'Sol Ring', SP = 'Serra Angel';
+const ofertaNoTurnoDele = (e: any) => { e.turno.ativo = 1; e.perg = null!; M.avancar(e); for (let g = 0; e.perg && e.perg.tipo === 'acao' && e.perg.j !== 0 && e.turno.ativo === 1 && g < 3; g++) respE(e, (o: any) => o.a === 'passar'); return e.perg && e.perg.j === 0 && e.turno.ativo === 1 ? e.perg.ops.filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n) : []; };
+const IL = (n: number) => terr(n, IS);
+const nCriat = (e: any, j = 0) => e.campo.filter((i: number) => e.objs[i].ctrl === j && M.dadoDe(e, e.objs[i]).tipos.includes('Creature')).length;
+const aoAlvo = (j: number) => (p: any) => p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => o.jog === j)) : -1;
+
+const tipoEsc = (re: RegExp) => (p: any) => /tipo|escolh/i.test(p.tipo) ? Math.max(0, p.ops.findIndex((o: any) => re.test(String(o.nome ?? o.v ?? o.t ?? o.id ?? JSON.stringify(o))))) : -1;
+const oponenteMira = (e: any, nome: string, terreno: string, n: number, f: (p: any) => number) => { e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < n; i++) e.por(1, terreno); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
+  for (let g = 0; e.perg && e.perg.j !== 1 && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome); resolveTudo(e, loga(f)); };
+const KP = 'Kambal, Profiteering Mayor';
+const pontos = (e: any, o: any) => (o.marc as any)?.['+1/+1'] || 0;
+const nFichas = (e: any, n: string, j = 0) => fichas(e, j).filter((o: any) => o.n === n + ' Token').length;
+
+const modoSel = (v: string) => (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === v) : -1;
+const ataca2 = (e: any, os: any[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const o of os) atacaCom(e, o); fecha(e, 'atacar'); andaAte(e, 'principal2', loga(f)); };
+const bloqueia = (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'bloquear')) : -1;
+
+
+const sim1 = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+/** escolhe cartas pelo nome (id das opções de escolherCarta é o nome ou o objeto) */
+const pegaCarta = (e: any, ...ns: string[]) => (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => o.a === 'escolherCarta' && ns.includes(e.objs[o.id]?.n ?? o.id)) : -1;
+const primeira = (p: any) => p.tipo === 'escolherCarta' ? Math.max(0, p.ops.findIndex((o: any) => o.a !== 'nenhum')) : -1;
+const ofEscolher = (e: any, l: string[]) => (p: any) => { if (p.tipo === 'escolherCarta') l.push(...p.ops.filter((o: any) => o.a === 'escolherCarta').map((o: any) => e.objs[o.id]?.n ?? String(o.id))); return -1; };
+
+// ---------- Smuggler's Surprise ----------
+const SS = "Smuggler's Surprise", DR = 'Colossal Dreadmaw';
+const surpresa = (campo: any[], modos: number[], f = (_p: any) => -1, mao: any[] = []) => { const e = cena({ campo, mao: [[0, SS], A, ...mao] }); joga(e, SS, ou(modosSeq(...modos), f)); return e; };
+const modosSeq = (...ms: number[]) => { let k = 0; return (p: any) => { if (p.tipo !== 'modo') return -1; if (k < ms.length) { const i = p.ops.findIndex((o: any) => o.m === ms[k]); k++; return i; } return p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); }; };
+prova(SS, 'Spree: cada modo soma o seu custo — +{1} (proteção) com 2 terrenos; +{2} (moer) com 3; +{4}{G} (pôr criaturas) só com 6; os três com 9', () => {
+  ok(podeConjurar(cena({ campo: terr(2, FO), mao: [[0, SS], A] }), SS), 'dois: {G}+{1}');
+  const oferta = (n: number, ...antes: number[]) => { const e: any = cena({ campo: terr(n, FO), mao: [[0, SS], A] }); M.avancar(e); conj(e, SS); for (const m of antes) M.responder(e, e.perg.ops.findIndex((o: any) => o.m === m)); return e.perg.ops.filter((o: any) => o.a === 'modo').map((o: any) => o.m); };
+  { const e = cena({ campo: [...terr(2, FO), [0, DR]], mao: [[0, SS], A] }); joga(e, SS); ok(kw(e, objN(e, 0, DR), 'antimagia'), 'com 2 terrenos só cabe a proteção ({G}+{1}): é o único modo'); }
+  igual(oferta(3), [0, 2], 'com 3: moer {2} e proteção {1}'); igual(oferta(5), [0, 2], 'com 5 ainda não paga {G}+{4}{G}'); igual(oferta(6), [0, 1, 2], 'com 6: os três modos aparecem');
+  igual(oferta(9, 0, 1), [2], 'moer + pôr criaturas ({G}+{2}+{4}{G} = 8) deixa 1: a proteção cabe'); igual(oferta(8, 0, 1), [], 'com 8 depois de moer e pôr criaturas não sobra nada');
+});
+reprovada(SS, 'Spree exige escolher ao menos um modo: com um terreno só ({G}) não deveria conjurar', 'conjura por {G} com zero modos e resolve sem efeito', () => {
+  ok(!podeConjurar(cena({ campo: terr(1, FO), mao: [[0, SS], A] }), SS), 'um terreno: sem modo pago não conjura');
+});
+prova(SS, 'modo 1: moer 4 e pegar até duas cartas de criatura e/ou terreno do que foi moído; o resto fica no cemitério', () => {
+  const e = cena({ campo: terr(3, FO), mao: [[0, SS], A] }); noGrim(e, LB); noGrim(e, GB); noGrim(e, HG); noGrim(e, DV); const gr = grim(e); const vistas: string[] = [];
+  joga(e, SS, ou(modosSeq(0), ofEscolher(e, vistas), pegaCarta(e, GB, HG)));
+  igual(grim(e), gr - 4, 'quatro moídas'); igual([...new Set(vistas)].sort(), [GB, HG], 'só criatura/terreno são oferecidas (Bolt e Divination não)');
+  ok(naMaoTem(e, GB) && naMaoTem(e, HG), 'Urso e Gigante na mão'); ok(cemit(e).includes(LB) && cemit(e).includes(DV), 'Bolt e Divination ficam no cemitério');
+});
+prova(SS, 'modo 1: no máximo duas cartas (de três elegíveis pego duas); terreno também vale; posso pegar nenhuma', () => {
+  const e = cena({ campo: terr(3, FO), mao: [[0, SS], A] }); noGrim(e, GB); noGrim(e, HG); noGrim(e, 'Forest'); noGrim(e, LB); joga(e, SS, ou(modosSeq(0), primeira));
+  igual(cemit(e).length, 2 + 1, 'moeu quatro; duas foram para a mão (a mágica também está no cemitério)'); igual(mao(e), 3, 'mão: Âncora + duas pegas'); 
+  const f = cena({ campo: terr(3, FO), mao: [[0, SS], A] }); noGrim(f, GB); noGrim(f, 'Forest'); noGrim(f, HG); noGrim(f, LB);
+  joga(f, SS, ou(modosSeq(0), (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1)); igual(mao(f), 1, 'nenhuma pega'); ok(cemit(f).includes(GB) && cemit(f).includes('Forest'), 'tudo no cemitério');
+});
+prova(SS, 'modo 2: ponho até duas criaturas da MÃO no campo (não pago o custo); carta que não é criatura não vale', () => {
+  const e = cena({ campo: terr(7, FO), mao: [[0, SS], A, [0, GB], [0, HG], [0, LE], [0, DV]] });
+  const vistas: string[] = []; joga(e, SS, ou(modosSeq(1), ofEscolher(e, vistas), pegaCarta(e, GB, LE)));
+  ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes(LE), 'Urso e Elfo entraram'); ok(!noCampo(e, 0).includes(HG), 'só duas'); ok(naMaoTem(e, HG) && naMaoTem(e, DV), 'Gigante e Divination ficam');
+  ok(!vistas.includes(DV) && !vistas.includes('Divination'), 'Divination nunca foi oferecida: ' + vistas);
+  const f = cena({ campo: terr(7, FO), mao: [[0, SS], A, [0, GB]] }); joga(f, SS, ou(modosSeq(1), pegaCarta(f, GB))); ok(noCampo(f, 0).includes(GB), 'uma só criatura na mão: entra');
+});
+prova(SS, 'modo 3: minhas criaturas com poder 4 ou mais ganham antimagia e indestrutível até o fim do turno; as de poder menor e as do oponente não', () => {
+  const e = surpresa([...terr(2, FO), [0, DR], [0, GB], [1, DR]], [2]);
+  const d = objN(e, 0, DR); ok(kw(e, d, 'antimagia') && kw(e, d, 'indestrutivel'), 'Dreadmaw 6/6 ganhou'); ok(!kw(e, objN(e, 0, GB), 'antimagia') && !kw(e, objN(e, 0, GB), 'indestrutivel'), 'Urso 2/2 não');
+  ok(!kw(e, objN(e, 1, DR), 'antimagia') && !kw(e, objN(e, 1, DR), 'indestrutivel'), 'o do oponente não');
+  e.perg = null!; andaAte(e, 'manutencao'); ok(!kw(e, objN(e, 0, DR), 'antimagia') && !kw(e, objN(e, 0, DR), 'indestrutivel'), 'no fim do turno acaba');
+});
+prova(SS, 'modo 3 decide ao resolver: criatura com poder 4+ nesse momento (Urso 2/2 com +2 de Giant Growth... sem poder 4, nada); o dano letal não a mata', () => {
+  const e = surpresa([...terr(2, FO), [0, DR]], [2]); const d = objN(e, 0, DR); e.perg = null!; M.avancar(e); e.jogs[0].zonas.mao.length; d.dano = 9; M.avancar(e); ok(noCampo(e, 0).includes(DR), 'indestrutível: sobrevive a 9 de dano num 6/6');
+});
+prova(SS, 'três modos juntos: moer, pôr criatura da mão e dar a proteção (9 terrenos)', () => {
+  const e = cena({ campo: [...terr(9, FO), [0, DR]], mao: [[0, SS], A, [0, HG]] }); noGrim(e, LE); noGrim(e, GB); noGrim(e, LB); noGrim(e, DV);
+  joga(e, SS, ou(modosSeq(0, 1, 2), pegaCarta(e, LE, GB, HG)));
+  ok(cemit(e).includes(SS) && cemit(e).includes(LB), 'moeu'); ok(kw(e, objN(e, 0, DR), 'indestrutivel'), 'Dreadmaw protegido'); ok(noCampo(e, 0).includes(LE) || noCampo(e, 0).includes(HG) || noCampo(e, 0).includes(GB), 'ao menos uma criatura entrou');
+});
+
+// ---------- Fiery Confluence ----------
+const FC = 'Fiery Confluence';
+const confluencia = (campo: any[], modos: number[], f: (e: any) => (p: any) => number = () => () => -1, jogs = 2) => { const e = cena({ jogs, campo: [...terr(4, MT), ...campo, ...(campo.some((c: any) => ['Sol Ring', OT].includes(c[1])) ? [] : [[1, 'Sol Ring']])], mao: [[0, FC], A] }); joga(e, FC, ou(modosSeq(...modos), f(e))); return e; };
+const semAlvo = () => () => -1;
+reprovada(FC, 'pode ser conjurada sem artefato no campo (os outros dois modos não precisam de alvo)', 'sem artefato em jogo a mágica nem é oferecida (o modo destruir exige alvo e o banco não deixa escolher só os outros)', () => {
+  ok(podeConjurar(cena({ campo: terr(4, MT), mao: [[0, FC], A] }), FC), 'quatro Montanhas, nenhum artefato');
+});
+prova(FC, '{2}{R}{R} feitiço: custo e cor (com um artefato qualquer em jogo)', () => {
+  ok(podeConjurar(cena({ campo: [...terr(4, MT), [1, 'Sol Ring']], mao: [[0, FC], A] }), FC), 'quatro Montanhas'); ok(!podeConjurar(cena({ campo: [...terr(3, MT), [1, 'Sol Ring']], mao: [[0, FC], A] }), FC), 'três não');
+  ok(!podeConjurar(cena({ campo: [...terr(3, W), [0, MT], [1, 'Sol Ring']], mao: [[0, FC], A] }), FC), 'só um vermelho não');
+});
+prova(FC, 'um de cada modo: 1 de dano em CADA criatura (as minhas e as dele), 2 de dano no oponente e destruo o artefato alvo', () => {
+  const e = confluencia([[0, HG], [0, GB], [1, 'Wall of Omens'], [1, GB], [1, 'Sol Ring']], [0, 1, 2], e => alvoN(e, 'Sol Ring'));
+  igual(vida(e, 1), 38, 'oponente leva 2'); igual(vida(e, 0), 40, 'eu não'); ok(cemit(e, 1).includes('Sol Ring'), 'Sol Ring destruído'); ok(cemit(e).includes(FC));
+  ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes(GB) && noCampo(e, 1).includes(GB), 'ninguém morre com 1 de dano'); igual(objN(e, 0, GB).dano, 1, 'o dano fica marcado na minha criatura também'); igual(objN(e, 1, GB).dano, 1, 'e na dele');
+});
+reprovada(FC, 'mesmo modo mais de uma vez: três vezes o dano em criaturas = 3 de dano mata Hill Giant 3/3 e os Ursos; as minhas também', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+  const e = confluencia([[0, HG], [1, GB], [1, HG]], [0, 0, 0]);
+  ok(cemit(e).includes(HG) && cemit(e, 1).includes(GB) && cemit(e, 1).includes(HG), 'três danos de 1 em todas as criaturas: ' + cemit(e) + '|' + cemit(e, 1));
+});
+reprovada(FC, 'mesmo modo mais de uma vez: três vezes 2 de dano = 6 no oponente (e só nele)', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+  const e = confluencia([], [1, 1, 1]); igual(vida(e, 1), 34, 'seis'); igual(vida(e, 0), 40);
+});
+reprovada(FC, 'dois danos de criatura + um de jogador (repetição parcial): Hill Giant 3/3 sobrevive a 2, Urso 2/2 morre; oponente leva 2', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+  const e = confluencia([[0, HG], [1, GB]], [0, 0, 1]); ok(noCampo(e, 0).includes(HG), 'Gigante vive'); ok(cemit(e, 1).includes(GB), 'Urso morre'); igual(vida(e, 1), 38);
+});
+reprovada(FC, 'destruir artefato duas vezes (dois alvos distintos) e um dano: o modo repetido pede um alvo para cada escolha', 'o mesmo modo escolhido duas vezes só destrói um artefato (a repetição não vale)', () => {
+  const e = confluencia([[1, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Wall of Omens']], [2, 2, 1], e => alvos(e, 'Sol Ring', 'Mind Stone')); ok(cemit(e, 1).includes('Sol Ring') && cemit(e, 1).includes('Mind Stone'), 'os dois artefatos: ' + cemit(e, 1)); igual(vida(e, 1), 38);
+});
+prova(FC, 'destruir artefato pode mirar o MEU artefato e criatura-artefato; só artefato é alvo (Wall of Omens não está na lista)', () => {
+  const l: string[] = []; confluencia([[0, 'Sol Ring'], [1, OT], [1, 'Wall of Omens']], [2, 1, 1], e => noAlvo(e, l)); ok(l.includes('Sol Ring') && l.includes(OT), 'lista: ' + l); ok(!l.includes('Wall of Omens'), 'não-artefato fora');
+});
+prova(FC, 'três jogadores: cada oponente leva 2 por modo de dano ao jogador', () => {
+  const e = confluencia([], [1, 0, 2], e => alvoN(e, 'Sol Ring'), 3); igual(vida(e, 1), 38, 'oponente 1'); igual(vida(e, 2), 38, 'oponente 2'); igual(vida(e, 0), 40);
+});
+prova(FC, 'são exatamente três modos: depois da terceira escolha não há mais pergunta de modo', () => {
+  const e = cena({ campo: [...terr(4, MT), [1, 'Sol Ring']], mao: [[0, FC], A] }); M.avancar(e); conj(e, FC); let n = 0; resolveTudo(e, (p: any) => { if (p.tipo === 'modo') { n++; return p.ops.findIndex((o: any) => o.m === [1, 0, 2][n - 1]); } return p.tipo === 'alvo' ? 0 : -1; }); igual(n, 3, 'três perguntas'); igual(vida(e, 1), 38);
+});
+
+// ---------- Sunscorch Regent ----------
+const SRG = 'Sunscorch Regent';
+const regente = () => cena({ campo: [[0, SRG], ...terr(2, W)], mao: [A] });
+prova(SRG, '{3}{W}{W} dragão 4/3 com voar', () => {
+  ok(podeConjurar(cena({ campo: [...terr(3, W), ...terr(2, PL)], mao: [[0, SRG], A] }), SRG), 'cinco terras com WW'); ok(!podeConjurar(cena({ campo: [...terr(4, W), [0, PL]], mao: [[0, SRG], A] }), SRG), 'um branco só não');
+  ok(!podeConjurar(cena({ campo: [...terr(2, W), ...terr(2, PL)], mao: [[0, SRG], A] }), SRG), 'quatro não');
+  const e = regente(); const o = objN(e, 0, SRG); igual(pt(e, o), [4, 3]); ok(kw(e, o, 'voar'), 'voa'); ok(subs(e, o).includes('Dragon'), 'Dragão');
+});
+prova(SRG, 'oponente conjura uma mágica: um marcador +1/+1 na Regente e eu ganho 1 de vida (o gatilho dispara na conjuração)', () => {
+  const e = regente(); oponenteConjura(e, DV, 4, IS); resolvePilha(e); igual(mais1(objN(e, 0, SRG)), 1, 'um marcador'); igual(pt(e, objN(e, 0, SRG)), [5, 4]); igual(vida(e, 0), 41, 'ganhei 1');
+});
+prova(SRG, 'duas mágicas do oponente: dois marcadores e 2 de vida; mágica minha não conta', () => {
+  const e = regente(); oponenteConjura(e, DV, 4, IS); resolvePilha(e); igual(mais1(objN(e, 0, SRG)), 1);
+  oponenteConjura(e, DV, 4, IS); resolvePilha(e); igual(mais1(objN(e, 0, SRG)), 2, 'dois'); igual(vida(e, 0), 42);
+  const f = cena({ campo: [[0, SRG], ...terr(3, IS)], mao: [[0, DV], A] }); joga(f, DV); igual(mais1(objN(f, 0, SRG)), 0, 'minha mágica não'); igual(vida(f, 0), 40);
+});
+prova(SRG, 'só mágicas: jogar terreno do oponente não dispara', () => {
+  const e = regente(); e.por(1, 'Wastes', { zona: 'mao' }); e.turno.ativo = 1; e.turno.feito = false; e.perg = null!; M.avancar(e); let jogou = false;
+  for (let g = 0; g < 6 && e.perg && e.turno.ativo === 1 && e.turno.passo !== 'final'; g++) { const t = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); if (e.perg.j === 1 && t >= 0) { M.responder(e, t); jogou = true; } else M.responder(e, Math.max(0, passa(e))); }
+  ok(jogou, 'o oponente jogou o terreno'); igual(mais1(objN(e, 0, SRG)), 0); igual(vida(e, 0), 40);
+});
+prova(SRG, 'o marcador fica mesmo com a mágica anulada: gatilho de conjuração conta (Counterspell meu na mágica dele)', () => {
+  const e = cena({ campo: [[0, SRG], ...terr(2, IS)], mao: [[0, 'Counterspell'], A] }); oponenteConjura(e, DV, 4, IS); conj(e, 'Counterspell'); resolveTudo(e);
+  ok(cemit(e, 1).includes(DV), 'anulada'); igual(mais1(objN(e, 0, SRG)), 1, 'marcador mesmo assim'); igual(vida(e, 0), 41);
+});
+
+// ---------- Felidar Sovereign ----------
+const FEL = 'Felidar Sovereign';
+const proxManut = (e: any) => { const n = e.turno.n; for (let g = 0; g < 6 && !e.fim && !(e.turno.passo === 'manutencao' && e.turno.n !== n); g++) { if (e.turno.passo === 'manutencao' && e.turno.n === n) andaAte(e, 'principal1'); else andaAte(e, 'manutencao'); } };
+prova(FEL, '{4}{W}{W} gato 4/6 com vigilância e vínculo com a vida', () => {
+  ok(podeConjurar(cena({ campo: [...terr(4, W), ...terr(2, PL)], mao: [[0, FEL], A] }), FEL), 'seis terras'); ok(!podeConjurar(cena({ campo: [...terr(5, W), [0, PL]], mao: [[0, FEL], A] }), FEL), 'um branco só não');
+  const e = cena({ campo: [[0, FEL]], mao: [A] }); const o = objN(e, 0, FEL); igual(pt(e, o), [4, 6]); ok(kw(e, o, 'vigilancia') && kw(e, o, 'vinculoVida'), 'vigilância e vínculo');
+});
+prova(FEL, 'ataca sem virar (vigilância) e o dano de combate me dá 4 de vida (vínculo)', () => {
+  const e = cena({ campo: [[0, FEL]], mao: [A] }); e.jogs[0].vida = 30; ataca(e, FEL); igual(vida(e, 1), 36); igual(vida(e, 0), 34, 'vínculo'); ok(!objN(e, 0, FEL).virada, 'não virou');
+});
+prova(FEL, 'na MINHA manutenção com 40 ou mais de vida: venço o jogo (40 e 41 valem)', () => {
+  for (const v of [40, 41, 60]) { const e = cena({ campo: [[0, FEL]], mao: [A] }); e.jogs[0].vida = v; proxManut(e); proxManut(e); if (!e.perg && !e.fim) M.avancar(e); resolveTudo(e); ok(venci(e), 'venci com ' + v + ' de vida'); }
+});
+prova(FEL, 'com 39 de vida não venço (a condição confere na manutenção)', () => {
+  const e = cena({ campo: [[0, FEL, { doente: true }]], mao: [A] }); e.jogs[0].vida = 39; proxManut(e); proxManut(e); if (!e.perg && !e.fim) M.avancar(e); resolveTudo(e); ok(!venci(e) && !e.fim, 'ainda jogando ' + JSON.stringify(e.fim) + ' vida ' + vida(e, 0)); igual(e.turno.ativo, 0, 'chegou ao meu turno');
+});
+prova(FEL, 'só na manutenção de quem controla: na do oponente, com meus 40 de vida, não venço; a Felidar dele só o faz vencer na dele', () => {
+  const e = cena({ campo: [[0, FEL]], mao: [A] }); e.jogs[0].vida = 40; proxManut(e); ok(e.turno.ativo === 1 && !e.fim, 'manutenção dele: sem vitória');
+  const f = cena({ campo: [[1, FEL]], mao: [A] }); f.jogs[0].vida = 40; f.jogs[1].vida = 30; proxManut(f); ok(!f.fim, 'a Felidar dele na manutenção dele com 30 de vida: nada'); proxManut(f); ok(!f.fim, 'e na minha, meus 40 não me dão vitória');
+});
