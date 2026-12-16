@@ -7,6 +7,7 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 // terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
+  if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
   if (!f || !['dano', 'ganharVida', 'efeitoTemporario'].includes(f.op)) return false;
   let r = EXTRA.get(f);
   // efeitoTemporario só de gatilhos até o fim do turno (Magus Lucea Kane: "{T}: {C}{C}. When you next cast a spell with {X}… this turn, copy it")
@@ -64,8 +65,9 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
+// sacrificar esta (Chromatic Star: "{1}, {T}, Sacrifice this artifact: Add one mana of any color"): o fim da fonte, sem escolha
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
-  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k));
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
