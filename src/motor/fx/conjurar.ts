@@ -62,7 +62,7 @@ Object.assign(H, {
     campos: ['cascata', 'f'],   // f: só para numa carta que também bate ("legendary nonland card", Jodah, the Unifier)
     ok: f => (f.cascata === undefined || f.cascata === true) && (f.f === undefined || M.filtroOk(f.f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
-      const j = ctx.voce, J = e.jogs[j];
+      const j = f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce, J = e.jogs[j]; if (!J) return;   // quem: o dono do alvo descobre (Zoyowa's Justice)
       // o exílio mexe no estado antes da pergunta: guarda o achado em ctx para a pergunta repetida não exilar de novo
       const feitos = ctx.desc || (ctx.desc = new Map());
       if (!feitos.has(f)) {

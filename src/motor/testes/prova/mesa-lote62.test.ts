@@ -231,7 +231,7 @@ prova('Volatile Fault', '{T}: {C}; {1}, {T}, sacrificar: destrói o terreno não
   ativaK(e, X, 1); resolveTudo(e, loga(ou(listaAlvos(e, l, alvoN(e, 'Command Tower', 1)), sim, escolhe(e, 'Island'), (p: any) => p.tipo === 'buscar' ? Math.max(0, p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Island')) : -1)));
   ok(!l.includes('Forest'), 'o básico dele não é alvo: ' + l.join(', ')); ok(!objN(e, 1, 'Command Tower'), 'a Torre foi destruída'); ok(objN(e, 1, 'Island'), 'ele buscou uma Ilha'); igual(tesouros(e).length, 1, 'Tesouro para mim'); ok(!objN(e, 0, X), 'sacrificada');
 });
-reprovada("Zoyowa's Justice", 'o dono do artefato ou criatura alvo de valor de mana 1+ embaralha no grimório e descobre X (X = valor de mana)', 'o Gigante dele (4) vai para o grimório, mas o descobrir 4 não acontece: nada é exilado e nem o Urso nem o Gigante voltam', () => {
+prova("Zoyowa's Justice", 'o dono do artefato ou criatura alvo de valor de mana 1+ embaralha no grimório e descobre X (X = valor de mana)', () => {
   const X = "Zoyowa's Justice"; const e = cena({ campo: [...terrenos(2), [1, HG], [1, OR]], mao: [[0, X], A] }); noGrim(e, CD, 1); noGrim(e, GB, 1); const l: string[] = [];
   joga(e, X, ou(listaAlvos(e, l, alvoN(e, HG, 1)), sim, (p: any) => p.j === 1 && /jogar|escolh|descobr/.test(p.tipo) ? 0 : -1)); ok(!l.includes(OR), 'o Ornithopter (valor 0) não é alvo');
   const dele = [...noCampo(e, 1), ...naZona(e, 1, 'mao')]; igual(dele.filter(n => n === HG || n === GB).length, 1, 'descobrir 4: o Gigante ou o Urso volta para ele: ' + dele.join(', ')); ok(!dele.includes(CD), 'o Dreadmaw (6) não'); ok(cemit(e).includes(X));
@@ -284,7 +284,7 @@ prova('Champions of the Perfect', 'custo adicional: contemplar um Elfo e exilá-
   const m0 = mao(e); joga(e, GB); igual(mao(e), m0 - 1 + 1, 'conjurei o Urso: comprei 1'); M.mover(e, objN(e, 0, X).id, 'cemiterio'); segue(e); resolveTudo(e); ok(naMaoTem(e, LE), 'saiu do campo: o Elfo voltou à mão');
   const c = cena({ campo: terrenos(4, 0, 'Forest'), mao: [[0, X], A] }); ok(!podeConjurar(c, X), 'controle: sem Elfo não conjura');
 });
-reprovada("Kozilek's Command", 'escolha dois: o jogador alvo cria X Crias 0/1 (sacrificar: {C}); vidência X e compra 1; exila criatura de valor X ou menos; exila até X cards de cemitérios', 'o modo "exilar criatura de valor X ou menos" só é oferecido com criatura de valor 0 no campo (o alvo é testado antes do X): com o Urso (2) e X = 2 ele não aparece', () => {
+prova("Kozilek's Command", 'escolha dois: o jogador alvo cria X Crias 0/1 (sacrificar: {C}); vidência X e compra 1; exila criatura de valor X ou menos; exila até X cards de cemitérios', () => {
   const X = "Kozilek's Command"; const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, X], A] }); const m0 = mao(e); joga(e, X, loga(ou(xIgual(2), modos(0, 1), alvoJ(0), escolhe(e)))); const f = fichas(e); igual(f.length, 2, 'duas Crias');
   igual(pt(e, f[0]), [0, 1]); ok(sub(e, f[0]).includes('Spawn'), 'Cria Eldrazi'); igual(mao(e), m0 - 1 + 1, 'comprei 1');
   const d = cena({ campo: [...terrenos(4, 0, 'Wastes'), [1, GB], [1, HG]], mao: [[0, X], A] }); noCemit(d, LB, 1); noCemit(d, DV, 1); noCemit(d, CD, 1); const l: string[] = [];

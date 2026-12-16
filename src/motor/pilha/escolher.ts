@@ -93,7 +93,7 @@ const mesmo = (x: AlvoEscolhido, y: AlvoEscolhido) => (x.jog !== undefined ? x.j
 // modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
 function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[]) {
   if (!M.fxSuportado(fx, { topo: false })) return false;
-  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j }, a.min ?? 1)); });
+  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { voce: j, ...(d.custo && d.custo.x ? { x: 1e6 } : {}) }, a.min ?? 1)); });   // 601.2b-c: modos antes do X; o alvo vale se algum X serve (Kozilek's Command)
 }
 M.modosViaveis = (e: Estado, j: number, d: Dado) => d.fx[0].modos.filter((m: Efeito[]) => modoViavel(e, j, d, m)).length;
 // custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
