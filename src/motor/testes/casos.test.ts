@@ -13622,6 +13622,15 @@ caso('119.4', 'família "vida a mais que a oferta não conta": o custo de vida d
   ok(oferece(3, 'cemiterio'), 'com 3 é (vai a 0)');
   ok(oferece(2, 'mao'), 'controle: da mão não há vida a pagar');
 });
+caso('704.5k', 'família "ação baseada em estado que faltava": regra do Mundo (Concordant Crossroads) — entre jogadores diferentes só o Mundo mais novo fica; empate no mais novo, vão todos; um só fica', () => {
+  const CC = 'Concordant Crossroads';
+  const e = cena({ campo: [[0, CC], [0, 'Forest']] }); const velho = objN(e, 0, CC); const novo = e.por(1, CC); e.perg = null!; M.avancar(e);
+  ok(!e.campo.includes(velho.id) && e.jogs[0].zonas.cemiterio.includes(velho.id), 'o meu (mais velho) foi ao cemitério do dono');
+  ok(e.campo.includes(novo.id), 'o do oponente (mais novo) fica');
+  const t = cena({ campo: [[0, CC], [1, CC]] }); const [a, b] = [objN(t, 0, CC), objN(t, 1, CC)]; b.ts = a.ts; t.perg = null!; M.avancar(t);
+  ok(!t.campo.includes(a.id) && !t.campo.includes(b.id), 'empate: os dois vão');
+  const u = cena({ campo: [[0, CC], [0, 'Forest']] }); u.perg = null!; M.avancar(u); ok(u.campo.includes(objN(u, 0, CC).id), 'controle: um Mundo só fica');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

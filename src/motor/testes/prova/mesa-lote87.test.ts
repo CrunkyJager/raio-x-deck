@@ -535,7 +535,7 @@ prova('Concordant Crossroads', 'a criatura do oponente que acabou de ser conjura
   const dele = (cc: boolean) => { const e = cena({ campo: cc ? [[0, CC]] : [], mao: [[1, HG], A] }); for (let i = 0; i < 4; i++) e.por(1, MT); e.turno.ativo = 1; e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === HG); const v = vida(e, 0); andaAte(e, 'principal2', naoBloqueia); return v - vida(e, 0); };
   igual(dele(true), 3, 'com a carta: a Giant atacou'); igual(dele(false), 0, 'controle: sem a carta ela está enjoada');
 });
-reprovada('Concordant Crossroads', 'regra do Mundo: dois encantamentos Mundo, só o mais novo fica (o outro vai ao cemitério)', 'a regra dos permanentes Mundo (704.5k) não existe: os dois Concordant Crossroads ficam no campo', () => {
+prova('Concordant Crossroads', 'regra do Mundo: dois encantamentos Mundo, só o mais novo fica (o outro vai ao cemitério)', () => {
   const e = cena({ campo: [[0, CC], [0, FO]], mao: [[0, CC], A] }); joga(e, CC); igual(conta(e, CC), 1, 'só um Mundo'); ok(cemit(e).includes(CC), 'o mais velho foi ao cemitério');
 });
 

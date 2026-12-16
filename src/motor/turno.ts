@@ -340,7 +340,7 @@ M.abe = e => {
     }
     for (const j of perdem) { M.sair(e, j, 'perdeu'); mudou = true; }
     if (e.fim) return;
-    // regra da lenda (CR 704.5j): o controlador escolhe qual fica
+    if (M.regraMundo(e)) mudou = true;   // regra do Mundo (704.5k, estado/mundo.ts); abaixo a da lenda (704.5j): o controlador escolhe
     if (mudou) sujo();
     const lend: any = {};
     M.lote(() => { for (const id of e.campo) {
