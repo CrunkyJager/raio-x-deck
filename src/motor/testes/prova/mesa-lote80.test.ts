@@ -159,8 +159,10 @@ prova("Mishra's Bauble", '{T}, sacrificar: compro um card no início da próxima
   const e = cena({ campo: [[0, MB]], mao: [A] }); const g = grim(e); meu(e, MB, alvoJ(1)); ok(cemit(e).includes(MB), 'sacrificado'); igual(grim(e), g, 'não compra na hora');
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); e.perg = null!; M.avancar(e); resolveTudo(e); igual(grim(e), g - 1, 'na manutenção do próximo turno');
 });
-reprovada("Mishra's Bauble", 'olho o card do topo do grimório do jogador alvo', 'não pede jogador nem mostra o card (banco anota em falta)', () => {
+prova("Mishra's Bauble", 'olho o card do topo do grimório do jogador alvo', () => {
   const e = cena({ campo: [[0, MB]], mao: [A] }); const l: any[] = []; meu(e, MB, noAlvo(e, l)); ok(l.includes('j1') && l.includes('j0'), 'jogador alvo: ' + l);
+  const v = cena({ campo: [[0, MB]], mao: [A] }); v.cfg.log = true; noGrim(v, HG, 1); const g1 = grim(v, 1); meu(v, MB, alvoJ(1));
+  ok(v.log.some((x: any) => String(x).includes(HG)), 'vejo o topo dele'); igual(grim(v, 1), g1, 'só olha'); igual(topo(v, 1), HG, 'fica no topo');
 });
 
 const TZ = 'Tezzeret, Cruel Captain';
