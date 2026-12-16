@@ -47,7 +47,6 @@ M.avancar = (e, parar, soPassou = false) => {
   }
   return e;
 };
-
 M.responder = (e, k, parar) => {
   const p = e.perg; if (!p) throw new Error('não há pergunta');
   if (!(k >= 0 && k < p.ops.length)) throw new Error(`resposta fora das opções (${p.tipo}): ${k}`);
