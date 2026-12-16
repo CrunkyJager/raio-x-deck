@@ -14,13 +14,6 @@ const BAS: Record<string, string> = { W: 'Plains', U: 'Island', B: 'Swamp', R: '
 const MARC = { charge: 20, storage: 2, depletion: 2, carga: 2, sorte: 1 };
 // não pagam nem na cena B: a condição pede outra cena (motivo pelo Oracle)
 const SEM_CENA: Record<string, string> = {
-  // junta-323 (16/12): as terras de depósito ganharam a 3ª habilidade no prova-cartas ({1}, tirar N storage: N de mana em combinação).
-  // Ativadas na mão funcionam (caso Calciform/Sand Silos); o podeConjurar ainda não planeja custo {1} + tirar marcador → família 'mana de depósito' (WRAITHSEER)
-  'Calciform Pools': 'depósito: podeConjurar não planeja {1} + tirar marcador',
-  'Dreadship Reef': 'depósito: podeConjurar não planeja {1} + tirar marcador',
-  'Fungal Reaches': 'depósito: podeConjurar não planeja {1} + tirar marcador',
-  'Molten Slagheap': 'depósito: podeConjurar não planeja {1} + tirar marcador',
-  'Saltcrusted Steppe': 'depósito: podeConjurar não planeja {1} + tirar marcador',
   "Baldur's Gate": 'X = outros Portões (cena com Gates abaixo)',
   'Cabal Coffers': 'B por Pântano (cena com Pântanos abaixo)',
   'Cabal Stronghold': 'B por Pântano básico: a mesma conta do Cabal Coffers (conferido abaixo)',
@@ -116,4 +109,22 @@ test('regra: {1}, {T}, sacrifique esta (Chromatic Star): paga a cor e compra ao 
 test('regra: depletion (Peat Bog): tira o último marcador e sacrifica', () => {
   const e = cena({ campo: [[0, 'Peat Bog', { obj: { marc: { depletion: 1 } } }]], mao: [[0, 'Dark Ritual'], [0, 'Ornithopter']] }); joga(e, 'Dark Ritual');
   expect(naZona(e, 0, 'cemiterio')).toContain('Peat Bog');
+});
+// família 'mana de depósito' (WRAITHSEER nuvem 16/12): habilidade de mana com custo de mana E custo da própria fonte
+// ("{1}, Remove X storage counters from this land: Add X mana in any combination of {W} and/or {U}", CR 605.3a, 602.2b):
+// o {1} sai de uma fonte virada antes (filtro do plano) e o X é um pacote por quantos marcadores tira
+test('regra: custo de mana + tirar marcadores da própria fonte (depósito) entra no plano; tira só o que precisa', () => {
+  const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }], [0, 'Wastes']], mao: [[0, 'Thalia, Guardian of Thraben'], [0, 'Ornithopter']] });
+  joga(e, 'Thalia, Guardian of Thraben'); expect(noCampo(e, 0)).toContain('Thalia, Guardian of Thraben');
+  expect(objN(e, 0, 'Calciform Pools').marc.storage).toBe(1); expect(objN(e, 0, 'Calciform Pools').virada).toBeFalsy();   // não vira (o custo é {1} e os marcadores)
+  // controle: com 1 marcador o {1} come o Wastes e sobra 1 mana; sem fonte para o {1}, nada
+  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 1 } } }], [0, 'Wastes']], 'Thalia, Guardian of Thraben')).toBe(false);
+  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], 'Thalia, Guardian of Thraben')).toBe(false);
+});
+test('Calciform Pools, Dreadship Reef, Fungal Reaches, Molten Slagheap, Saltcrusted Steppe: 3 marcadores + Wastes pagam as duas cores', () => {
+  const duas: Record<string, string> = { 'Calciform Pools': 'WU', 'Dreadship Reef': 'UB', 'Fungal Reaches': 'RG', 'Molten Slagheap': 'BR', 'Saltcrusted Steppe': 'GW' };
+  for (const [n, cs] of Object.entries(duas)) for (const c of cs) {
+    expect(pode([[0, n, { obj: { marc: { storage: 3 } } }], [0, 'Wastes']], REF[c]), n + ' ' + c).toBe(true);
+    expect(pode([[0, n], [0, 'Wastes']], REF[c]), n + ' sem marcador ' + c).toBe(false);
+  }
 });
