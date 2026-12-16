@@ -56,3 +56,17 @@ M.morfoEquip = (s: Estatica) => {
 // true se esta habilidade já passou da pergunta neste turno (o gatilho sai sem perguntar); senão marca o turno.
 M.jaFezNoTurno = (e: Estado, h: any) => { const T: any = e.turno, ch = h.fonte + ':' + h.fonteTs + ':' + h.gat; T.lim = T.lim || {};
   if (T.lim[ch]) return true; T.lim[ch] = true; return false; };
+
+// "exchange his text box and another creature's" (Deadpool, Trading Card; 612.1, camada 3 = 613.1c): o texto de cada uma
+// (habilidades e palavras-chave; nome, custo, tipos, P/R e cor ficam) vai para a outra, preso ao objeto (o.texto, mesmo ts)
+const FORA_CAIXA = new Set(['v', 'n', 'id', 'oracleHash', 'custo', 'vm', 'ci', 'cores', 'tipos', 'super', 'sub', 'pt', 'leal',
+  'rev', 'faces', 'forma', 'falta']);
+M.trocaCaixaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'trocarCaixa' && !!s.quem && s.quem.este && M.filtroOk(s.emVez[0].f || {});
+const caixaDe = (d: any) => Object.fromEntries(Object.entries(d).filter(([k]) => !FORA_CAIXA.has(k)));
+M.comCaixa = (d: any, c: any) => ({ ...Object.fromEntries(Object.entries(d).filter(([k]) => FORA_CAIXA.has(k))), ...c });
+M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
+  const cA = caixaDe(M.dadoDe(e, A)), cB = caixaDe(M.dadoDe(e, B));
+  (A.texto || (A.texto = [])).push({ ts: A.ts, caixa: cB }); (B.texto || (B.texto = [])).push({ ts: B.ts, caixa: cA });
+  e.vCamada = (e.vCamada || 0) + 1; M.log(e, A.n, 'troca a caixa de texto com', B.n);
+};
+

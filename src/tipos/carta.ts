@@ -913,6 +913,7 @@ export interface RxFx {
     | 'votar'
     | 'terminarTurno'
     | 'rolarDado'
+    | 'trocarCaixa'
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'preparar';

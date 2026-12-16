@@ -202,7 +202,7 @@ prova('Zo-Zu the Punisher', 'um terreno entra: Zo-Zu causa 2 de dano ao controla
   const X = 'Zo-Zu the Punisher'; const e = cena({ campo: [[0, X]], mao: [[0, 'Mountain'], A] }); igual(pt(e, objN(e, 0, X)), [2, 2]); jogaTerreno(e, 'Mountain'); igual([vida(e, 0), vida(e, 1)], [38, 40], 'o meu terreno: 2 em mim');
   entra(e, 1, 'Forest'); igual([vida(e, 0), vida(e, 1)], [38, 38], 'o terreno dele: 2 nele'); entra(e, 1, GB); igual(vida(e, 1), 38, 'criatura não dispara');
 });
-reprovada('Deadpool, Trading Card', 'ao entrar pode trocar a caixa de texto dele com a de outra criatura; sua manutenção: perde 3 de vida; {3}, sacrificar: cada outro jogador compra', 'a troca de caixa de texto ao entrar não existe: conjurado com um Urso no campo, não vem pergunta e o Urso não ganha o {3}, sacrificar; o banco anota em falta. A perda de 3 na manutenção e o {3}, sacrificar (só o outro jogador compra) saem certos', () => {
+prova('Deadpool, Trading Card', 'ao entrar pode trocar a caixa de texto dele com a de outra criatura; sua manutenção: perde 3 de vida; {3}, sacrificar: cada outro jogador compra', () => {
   const X = 'Deadpool, Trading Card'; const e = cena({ campo: [[0, X, { virada: true }], ...terrenos(3)], mao: [A] }); igual(pt(e, objN(e, 0, X)), [5, 3]); meuProximo(e, 'principal1'); igual(vida(e, 0), 37, 'manutenção: perco 3'); const h = [mao(e, 0), mao(e, 1)];
   ativa(e, X); resolveTudo(e); ok(!objN(e, 0, X), 'sacrificado'); igual([mao(e, 0), mao(e, 1)], [h[0], h[1] + 1], 'só o outro jogador compra');
   const t = cena({ campo: [[0, 'Swamp'], ...terrenos(6), [0, GB]], mao: [[0, X], A] }); joga(t, X, ou(sim, pega(t, GB))); ok(temAtivar(t, GB), 'trocou: o Urso ficou com o {3}, sacrificar'); ok(!temAtivar(t, X), 'e Deadpool ficou sem texto');

@@ -21,7 +21,7 @@ function dadoCampo(e: Estado, o: Obj) {
   let d = M.dadoBase(e, o);
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
-  if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
+  if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = t.caixa ? M.comCaixa(d, t.caixa) : comTexto(d, t.de, t.para);   // camada 3 (613.1c)
   // camadas 4 e 7b sem filtro em ordem de timestamp (613.7): o animar (tE, preso ao objeto), as estáticas do próprio
   // objeto (o.ts) e as de quem está preso a ele (F.ts). A cor do animar vai na camada 5, junto das estáticas de cor.
   const A = o.anim, L: [number, any][] = [], cs = (x: any, c: Ctx) => { try { return M.condicao(e, x.se, c); } catch (_) { return false; } };

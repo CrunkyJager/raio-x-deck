@@ -1542,6 +1542,7 @@
       "votar",
       "terminarTurno",
       "rolarDado",
+      "trocarCaixa",
       "perderAMenosQue",
       "repetirTalvez",
       "preparar"
