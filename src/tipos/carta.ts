@@ -2216,6 +2216,7 @@ export interface RxEst {
     | 'revelaTopo'
     | 'direcaoAtaque'
     | 'naoDesvira'
+    | 'podeNaoDesvirar'
     | 'pularCompra'
     | 'soComoFeitico'
     | 'maxCompras'

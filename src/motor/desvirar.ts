@@ -7,14 +7,27 @@ type Teto = { f: Filtro; qtd: number };
 // Com teto: as viradas vão para o processo desvirarMax (o jogador escolhe quais, 502.3).
 M.desvirarPermanentes = (e: Estado, a: number) => {
   const tetos = M.limitesDesvirar(e, a), fila: number[] = [];
-  const nunca = (o: any) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'naoDesvira' && s.afeta === 'este');
+  const tem = (o: any, m: string) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === m && s.afeta === 'este');
+  const escolhe: number[] = [];                                     // podeNaoDesvirar: "you may choose not to untap" (Sand Silos)
   for (const id of e.campo) {
     const o = e.objs[id]; if (o.ctrl !== a) continue;
     if (o.naoDesv === o.ts) delete o.naoDesv;
-    else if (!nunca(o)) { if (tetos.length && o.virada) fila.push(o.id); else M.desvirarObj(e, o); }
+    else if (!tem(o, 'naoDesvira')) {
+      if (tetos.length && o.virada) fila.push(o.id); else if (o.virada && tem(o, 'podeNaoDesvirar')) escolhe.push(o.id); else M.desvirarObj(e, o);
+    }
     o.doente = false;
   }
   if (fila.length) M.iniciarProc(e, { tp: 'desvirarMax', j: a, ids: fila, lims: tetos });
+  else if (escolhe.length) M.iniciarProc(e, { tp: 'desvirarTalvez', j: a, ids: escolhe });
+};
+
+// est podeNaoDesvirar (afeta 'este'): o controlador escolhe, uma a uma, se desvira (502.3; storage lands: Sand Silos).
+// "sim" = desvira (o agente básico desvira); "não" = fica virada (e o gatilho da manutenção põe o marcador)
+M.PROC.desvirarTalvez = (e, P, ask) => {
+  const sim = P.ids.filter((id: number) => e.objs[id] && e.objs[id].zona === 'campo' && e.objs[id].virada
+    && ask(P.j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'desvirar', id, de: id }).a === 'sim');   // de: a Mesa mostra o nome
+  e.proc = null;
+  for (const id of sim) M.desvirarObj(e, e.objs[id]);
 };
 
 // est maxDesvirar {afeta 'cadaJogador', qtd, f?, se?}: os tetos que valem para j

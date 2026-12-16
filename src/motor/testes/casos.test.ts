@@ -13587,6 +13587,16 @@ caso('601.2c', "conserto nuvem 16/12: \"exatamente X alvos\" (min 'X') — o X n
   const v = cena({ campo: [...terr, [1, 'Sol Ring']], mao: [[0, "Heliod's Intervention"]] }); (v as any)._modo = 1; const xv: number[][] = []; M.avancar(v); conj(v, "Heliod's Intervention"); xsDe(v, xv);
   igual(Math.max(...xv[0]), 4, 'modo vida: o X vai até a mana (6 − {W}{W}), o alvo do outro modo não prende');
 });
+caso('502.3', 'conserto nuvem 16/12: "you may choose not to untap" (est podeNaoDesvirar) — só a que tem a estática pergunta; desvirada não pergunta; não = fica virada', () => {
+  for (const quer of [true, false]) {
+    const e = cena({ campo: [[0, 'Sand Silos', { virada: true }], [0, 'Hollow Trees'], [0, 'Forest', { virada: true }]], passo: 'desvirar' }); e.turno.feito = false;
+    const pergs: string[] = [];
+    andaAte(e, 'manutencao', p => { if (p.tipo === 'talvez' && p.ctx && p.ctx.op === 'desvirar') { pergs.push(e.objs[p.ctx.id].n); return quer ? 0 : 1; } return -1; });
+    igual(pergs, ['Sand Silos'], 'só a virada com a estática pergunta (Hollow Trees já estava desvirada; Forest desvira direto)');
+    const vir = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!].virada;
+    igual(vir('Sand Silos'), !quer, quer ? 'sim: desvirou' : 'não: continua virada'); igual(vir('Forest'), false);
+  }
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

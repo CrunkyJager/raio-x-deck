@@ -247,6 +247,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?`
+          : p.tipo === 'talvez' && p.ctx && p.ctx.op === 'desvirar' && e.objs[p.ctx.id] ? `${e.objs[p.ctx.id].n}: desvirar agora? (não = continua virada)`
           // Oubliette (reporte jNYQyAt4, Safana): a regra manda 1 de cada tipo, todos juntos; o jogador escolheu o terreno e não entendeu a criatura indo junto
           : p.tipo === 'sacrificar' && p.ctx && p.ctx.op === '_sacUmDeCada' && Array.isArray(p.ctx.tipos)
           ? `Sacrifique 1 ${p.ctx.tipos.map((t: string) => TIPO_PT[t] || t).join(', 1 ').replace(/, 1 ([^,]*)$/, ' e 1 $1')}: vão todos juntos (se só tiver uma carta de um tipo, ela vai)` : '';
