@@ -566,9 +566,9 @@ export interface RxAlvo {
    */
   f: RxFiltro | ('qualquerAlvo' | 'jogador' | 'oponente' | 'magica' | 'habilidade' | 'magicaOuHab');
   /**
-   * mínimo de alvos (padrão 1); 'X' = exatamente X ("return X target cards", Shigeki): o X escolhido não passa do número de alvos possíveis
+   * mínimo de alvos (padrão 1); 'X' = exatamente X ("return X target cards", Shigeki): o X escolhido não passa do número de alvos possíveis; 'max' = exatamente o max contado ("choose any target, then another target for each time this spell was kicked", Comet Storm: max {conta kicker, soma 1})
    */
-  min?: number | 'X';
+  min?: number | 'X' | 'max';
   /**
    * N, 'qualquer' ou uma contagem ("up to X targets", X = as não-terreno moídas: The Wise Mothman)
    */
@@ -2046,7 +2046,7 @@ export interface RxGat {
     | 'cadaPrincipal'
     | 'limpeza';
   /**
-   * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
+   * ev fase: no turno de quem (sempre escrever: "your upkeep" = voce; "each upkeep" e "the next end step" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
   deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'encantado';
   /**
@@ -2444,6 +2444,10 @@ export interface RxEst {
    * naoPodeAtivar: "unless they're mana abilities" — as habilidades de mana continuam ativando (Pithing Needle)
    */
   menosMana?: boolean;
+  /**
+   * podeJogar: só conjurar ("you may cast … spells from"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)
+   */
+  soConjurar?: true;
 }
 
 /**

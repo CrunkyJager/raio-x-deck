@@ -14078,6 +14078,131 @@ caso('605.1a', 'habilidade de lealdade que adiciona mana NÃO é de mana: paga a
   resolveCom(e); igual(e.jogs[0].reserva.R, 2, 'RR ao resolver'); ok(!opsDe(e, 'ativar').some(o => o.id === ch.id), 'uma de lealdade por turno');
   conj(e, 'Goblin Guide'); resolveCom(e); ok(e.campo.some(id => e.objs[id].n === 'Goblin Guide'), 'a reserva paga o Goblin Guide depois');
 });
+caso('605.1a', 'família "habilidade de mana do Oracle omitida no banco" (Adagia, Windswept Bastion): os Planetas com estação são fonte da sua cor pelo {T}, ao lado da estação e da habilidade 12+', () => {
+  for (const [n, c] of [['Adagia, Windswept Bastion', 'W'], ['Evendo, Waking Haven', 'G'], ['Kavaron, Memorial World', 'R'], ['Susur Secundi, Void Altar', 'B'], ['Uthros, Titanic Godcore', 'U']]) {
+    const e = cena({ campo: [[0, n]] });
+    igual(M.fontesDeMana(e, 0).map(f => f.pacotes.map(M.fmtMana).join()), [c], n);
+  }
+});
+caso('614.1a', 'família "condição do as long as que não chega à habilidade dada" (Caduceus, Staff of Hermes): a prevenção dada sob "as long as you have 30 or more life" segue a vida, como o +5/+5', () => {
+  const e = cena({ campo: [[0, 'Caduceus, Staff of Hermes'], [0, 'Grizzly Bears'], [1, 'Mountain']] });
+  const cad = objN(e, 0, 'Caduceus, Staff of Hermes'), urso = objN(e, 0, 'Grizzly Bears'), fonte = objN(e, 1, 'Mountain');
+  cad.anexo = { id: urso.id, ts: urso.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  e.jogs[0].vida = 30; igual(M.substDano(e, 3, { fonte, o: urso }), 0, 'com 30: evitado');
+  e.jogs[0].vida = 29; igual(M.substDano(e, 3, { fonte, o: urso }), 3, 'com 29: o dano passa');
+  e.jogs[0].vida = 31; igual(M.substDano(e, 3, { fonte, o: urso }), 0, 'voltou a 31: evitado de novo (contínuo)');
+  cad.anexo = null; igual(M.substDano(e, 3, { fonte, o: urso }), 3, 'controle: desequipado, nada');
+});
+caso('603.2', 'família "gatilho de fase sem dono do turno": todo "at the beginning of …" do banco diz de quem é o turno (sem deQuem o motor lia só o seu: "each upkeep" do Beledros Witherbloom, "the next end step" da Parting Gust)', () => {
+  const sem: string[] = [];
+  const anda = (x: unknown, n: string): void => {
+    if (Array.isArray(x)) { for (const v of x) anda(v, n); return; }
+    if (!x || typeof x !== 'object') return;
+    const o = x as Record<string, unknown>;
+    if (o.ev === 'fase' && o.deQuem === undefined) sem.push(n);
+    for (const v of Object.values(o)) anda(v, n);
+  };
+  for (const [n, c] of Object.entries(banco.db)) anda(c, n);
+  igual(sem, [], 'gatilho de fase sem deQuem');
+  const e = cena({ campo: [[0, 'Beledros Witherbloom']] });
+  const pestes = () => e.campo.filter(id => e.objs[id].ficha && e.objs[id].ctrl === 0).length;
+  andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(pestes(), 1, 'na manutenção do oponente: uma Peste minha');
+  andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0); igual(pestes(), 2, 'e na minha');
+});
+caso('120.3', 'família "gatilho de dano que não olha quem levou": o jog do gatilho de dano é quem recebeu ("deals damage to you": No Mercy, Mikaeus, the Unhallowed); dano a outro jogador não dispara', () => {
+  for (const [dono, n, bicho] of [[0, 'No Mercy', 'Hill Giant'], [0, 'Mikaeus, the Unhallowed', 'Magus of the Wheel']] as const) {
+    const e = cena({ campo: [[dono, n], [0, bicho], [1, bicho]] });
+    const meu = objN(e, 0, bicho), dele = objN(e, 1, bicho);
+    e.pend = []; M.evento(e, { ev: 'dano', fonte: meu.id, combate: true, q: 3, jog: 1 });
+    igual(e.pend.length, 0, n + ': a minha que feriu o oponente não dispara');
+    M.evento(e, { ev: 'dano', fonte: dele.id, combate: false, q: 3, jog: 0 });
+    igual(e.pend.length, 1, n + ': a dele que me feriu dispara (combate ou não)');
+    M.evento(e, { ev: 'dano', fonte: dele.id, combate: true, q: 3, o: meu.id });
+    igual(e.pend.length, 1, n + ': dano numa criatura minha não dispara');
+  }
+});
+caso('115.7', 'família "alvo de mágica que pula as restrições": "target spell with a single target" (Misdirection, Imp\'s Mischief, f magica) confere umAlvo como o magicaOuHab (Bolt Bend); sem alvo ou com dois não serve', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  const urso = objN(e, 0, 'Grizzly Bears'), giant = objN(e, 1, 'Hill Giant');
+  const naPilha = (n: string, alvos: AlvoEscolhido[][]) => { const o = e.por(1, n, { zona: 'mao' }); o.zona = 'pilha'; o.pil = { x: 0, alvos, ctrl: 1, lki: {} } as any; e.pilha.push(o.id); return o; };
+  const sem = naPilha('Divination', []), um = naPilha('Lightning Bolt', [[{ o: urso.id, ts: urso.ts }]]);
+  const dois = naPilha('Lightning Bolt', [[{ o: urso.id, ts: urso.ts }], [{ o: giant.id, ts: giant.ts }]]);
+  for (const n of ['Misdirection', "Imp's Mischief"]) {
+    const a = M.carta(n).alvos[0], ids = M.alvosPossiveis(e, a, { voce: 0, este: -1 }).map((x: AlvoEscolhido) => x.o);
+    igual(ids, [um.id], n + ': só a de um alvo (sem alvo ' + sem.id + ', dois ' + dois.id + ')');
+  }
+  igual(M.alvosPossiveis(e, { f: 'magica' }, { voce: 0, este: -1 }).length, 3, 'controle: "target spell" sem restrição vê as três');
+});
+caso('119.4', 'família "vida a mais que a oferta não conta": o custo de vida do flashback (Deep Analysis: "Flashback—{1}{U}, Pay 3 life") entra na conta de poder conjurar, como já entrava ao pagar', () => {
+  const oferece = (vida: number, zona: 'cemiterio' | 'mao') => {
+    const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Island']] });
+    const o = e.por(0, 'Deep Analysis', { zona }); e.jogs[0].vida = vida; M.avancar(e);
+    return opsDe(e, 'conjurar').some(x => x.id === o.id);
+  };
+  ok(!oferece(2, 'cemiterio'), 'com 2 de vida o flashback não é oferecido');
+  ok(oferece(3, 'cemiterio'), 'com 3 é (vai a 0)');
+  ok(oferece(2, 'mao'), 'controle: da mão não há vida a pagar');
+});
+caso('704.5k', 'família "ação baseada em estado que faltava": regra do Mundo (Concordant Crossroads) — entre jogadores diferentes só o Mundo mais novo fica; empate no mais novo, vão todos; um só fica', () => {
+  const CC = 'Concordant Crossroads';
+  const e = cena({ campo: [[0, CC], [0, 'Forest']] }); const velho = objN(e, 0, CC); const novo = e.por(1, CC); e.perg = null!; M.avancar(e);
+  ok(!e.campo.includes(velho.id) && e.jogs[0].zonas.cemiterio.includes(velho.id), 'o meu (mais velho) foi ao cemitério do dono');
+  ok(e.campo.includes(novo.id), 'o do oponente (mais novo) fica');
+  const t = cena({ campo: [[0, CC], [1, CC]] }); const [a, b] = [objN(t, 0, CC), objN(t, 1, CC)]; b.ts = a.ts; t.perg = null!; M.avancar(t);
+  ok(!t.campo.includes(a.id) && !t.campo.includes(b.id), 'empate: os dois vão');
+  const u = cena({ campo: [[0, CC], [0, 'Forest']] }); u.perg = null!; M.avancar(u); ok(u.campo.includes(objN(u, 0, CC).id), 'controle: um Mundo só fica');
+});
+caso('608.2d', 'família "you may do cavar escrito sem talvez": "You may reveal a … card from among them" (Monumental Henge, Calix, Destiny\'s Hand, Silundi Vision) deixa recusar mesmo com uma só candidata; sem talvez é obrigatório', () => {
+  for (const n of ['Monumental Henge', "Calix, Destiny's Hand", 'Silundi Vision']) {
+    const fxs: Efeito[] = []; const anda = (x: any): void => { if (Array.isArray(x)) x.forEach(anda); else if (x && typeof x === 'object') { if (x.op === 'cavar') fxs.push(x); Object.values(x).forEach(anda); } };
+    anda(M.carta(n)); ok(fxs.length && fxs.every(f => f.talvez), n + ': cavar com talvez');
+  }
+  const roda = (talvez: boolean) => {
+    const e = cena({}); for (let i = 0; i < 4; i++) e.por(0, 'Wastes', { zona: 'grimorio' }); e.por(0, 'Sol Ring', { zona: 'grimorio' });
+    let viu: Opcao[] = [];
+    M.executar(e, { op: 'cavar', quem: 'voce', olha: 5, pega: 1, talvez, f: { tipo: ['Artifact'] }, para: 'mao', resto: 'grimorio', fundo: true }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } },
+      (_j: number, _t: string, ops: Opcao[]) => { viu = [...viu, ...ops]; return ops.find(o => o.a === 'nenhum' || o.a === 'pronto') || ops[0]; });
+    return { mao: e.jogs[0].zonas.mao.map(id => e.objs[id].n), nenhum: viu.some(o => o.a === 'nenhum' || o.a === 'pronto') };
+  };
+  const sim = roda(true); ok(sim.nenhum, 'com talvez há "nenhuma"'); igual(sim.mao, [], 'recusei: nada na mão');
+  igual(roda(false).mao, ['Sol Ring'], 'controle: sem talvez a única candidata vem');
+});
+caso('601.2c', 'família "número de alvos que depende do chute": o max contado vê os chutes já anunciados (multikicker) e min \'max\' exige exatamente esse número (Comet Storm: "choose any target, then another target for each time this spell was kicked")', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Mind Stone']] });
+  const d = M.carta('Comet Storm'), fx = d.fx, cs = e.por(0, 'Comet Storm', { zona: 'mao' });
+  const escolhe = (chute: number) => {
+    const perguntas: Opcao[][] = [];
+    const r = M.escolherAlvos(e, 0, d, fx, { voce: 0, este: cs.id, x: 1 }, comEtapa((_j: number, _t: string, ops: Opcao[]) => { perguntas.push(ops); return ops.find(o => o.a !== 'pronto')!; }), undefined, { chute });
+    return { n: r[0].length, pronto: perguntas.some(ops => ops.some(o => o.a === 'pronto')), distintos: new Set(r[0].map((x: AlvoEscolhido) => x.o ?? 'j' + x.jog)).size };
+  };
+  igual(escolhe(0), { n: 1, pronto: false, distintos: 1 }, 'sem chute: um alvo');
+  igual(escolhe(2), { n: 3, pronto: false, distintos: 3 }, 'dois chutes: três alvos diferentes, sem parar antes');
+  const pm = (min: any) => M.escolherAlvos(e, 0, { ...d, alvos: [{ ...d.alvos[0], min }] }, fx, { voce: 0, este: cs.id, x: 1 }, comEtapa((_j: number, _t: string, ops: Opcao[]) => ops[0]), undefined, { chute: 2 })[0].length;
+  igual(pm(1), 1, 'controle: com min 1 ("up to") o pronto aparece depois do primeiro e eu paro');
+});
+caso('604.1', 'família "estática lida fora das camadas sem o se": o terreno adicional com "3+" (Exploration Broodship, estação) só vale com 3 marcadores; M.estSeOk é a conta única', () => {
+  const n = (carga: number) => { const e = cena({ campo: [[0, 'Exploration Broodship']] }); objN(e, 0, 'Exploration Broodship').marc.charge = carga; e.vCamada = (e.vCamada || 0) + 1; return M.terrenosPorTurno(e, 0); };
+  igual([n(0), n(2), n(3), n(8)], [1, 1, 2, 2], '0 e 2: um terreno; 3 e 8: dois');
+  const e = cena({ campo: [[0, 'Exploration Broodship']] }); igual(M.terrenosPorTurno(e, 1), 1, 'controle: o oponente não ganha');
+});
+caso('305.9', 'família "permissão de conjurar que jogava terreno": est podeJogar com soConjurar ("you may cast … spells from your graveyard") não deixa jogar terreno de lá; a de "play lands" deixa', () => {
+  const terrenos = (fonte: string, carta: string) => { const e = cena({ campo: [[0, fonte]] }); const o = e.por(0, carta, { zona: 'cemiterio' }); M.avancar(e); return opsDe(e, 'terreno').some(x => x.id === o.id); };
+  ok(!terrenos('Exploration Broodship', 'Forest'), 'Broodship ("cast a permanent spell"): a Floresta não');
+  ok(!terrenos('Kotis, Sibsig Champion', 'Dryad Arbor'), 'Kotis ("cast a creature spell"): a Dryad Arbor (terreno criatura) não');
+  ok(terrenos('Crucible of Worlds', 'Forest'), 'controle: Crucible ("play lands from your graveyard") sim');
+  for (const n of ['Exploration Broodship', 'Muldrotha, the Gravetide', 'Wrenn and Realmbreaker', 'Liliana, Untouched by Death', "Tarrian's Journal"]) {
+    const ps: any[] = []; const anda = (x: any): void => { if (Array.isArray(x)) x.forEach(anda); else if (x && typeof x === 'object') { if (x.modo === 'podeJogar') ps.push(x); Object.values(x).forEach(anda); } };
+    anda(M.carta(n)); ok(ps.some(p => p.soConjurar), n + ': tem a permissão só de conjurar');
+  }
+});
+caso('601.2g', 'família "custo que tira a permanente antes da mana": o terreno sacrificado como custo pode antes virar para mana (Exploration Broodship com 2 Florestas paga {1}{G} e sacrifica uma); a fonte que se sacrifica para dar mana não conta duas vezes', () => {
+  const e = cena({ campo: [[0, 'Exploration Broodship'], [0, 'Forest'], [0, 'Forest']] }); const u = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' });
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolveCom(e);
+  ok(e.campo.includes(u.id), 'o Urso entrou'); igual(e.campo.filter(id => e.objs[id].n === 'Forest').length, 1, 'uma Floresta sacrificada (a mesma que pagou)');
+  const t = cena({ campo: [[0, 'Forest']] }); M.criarFichas(t, 0, { nome: 'Treasure' }, 1); M.avancar(t);
+  const tes = t.campo.find(id => t.objs[id].n === 'Treasure')!, flo = objN(t, 0, 'Forest').id;
+  igual(M.foraDaMana(t, 0, [tes, flo]), [tes], 'o Tesouro (se sacrifica para dar mana) fica fora; a Floresta pode pagar e ser sacrificada');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

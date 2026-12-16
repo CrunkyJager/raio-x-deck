@@ -73,13 +73,13 @@ export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
 const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
-export const permDe = (e: Estado, j: number, o: Obj) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }: { s: Estatica; ctx: Ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
-  if (s.de !== o.zona) return false;
+export const permDe = (e: Estado, j: number, o: Obj, terreno = false) => ((o.zona === 'cemiterio' || o.zona === 'grimorio') && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }: { s: Estatica; ctx: Ctx }) => {   // do exílio: de qualquer dono (Valgavoth)
+  if (s.de !== o.zona || (terreno && s.soConjurar)) return false;   // soConjurar: "you may cast" não joga terreno (305.9)
   if (s.limite) { const F = e.objs[ctx.este]; if (F && F.pjUso && F.pjUso.t === e.turno.n && F.pjUso.ts === F.ts) return false; }
   if (Number.isInteger(s.exilar) && e.jogs[j].zonas.cemiterio.filter(id => id !== o.id).length < s.exilar) return false;   // o custo a mais de exilar N outras
   try { return M.bate(e, o, s.afeta, ctx) && M.condicao(e, s.se, ctx); } catch (_) { return false; }
 }) : undefined;
-M.podeJogarDe = (e: Estado, j: number, o: Obj) => !!M.permJogar(e, j, o) || !!permDe(e, j, o);
+M.podeJogarDe = (e: Estado, j: number, o: Obj, terreno = false) => (p => !!p && !(terreno && p.soConjurar))(M.permJogar(e, j, o)) || !!permDe(e, j, o, terreno);
 // "If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost" (Valgavoth; 118.9, 119.4):
 // a permissão do exílio com pagarVida troca o custo de mana por vida = valor de mana (só quando não há outra permissão por cima)
 export const permVida = (e: Estado, j: number, o: Obj) => { if (o.zona !== 'exilio' || M.permJogar(e, j, o)) return null; const p = permDe(e, j, o); return p && p.s.pagarVida ? p : null; };
@@ -264,7 +264,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   const agora = !!opts.agora && o.zona !== 'campo' && o.zona !== 'pilha';   // op jogar sem dura: na resolução, de onde estiver
   const d = M.dadoDe(e, o);
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !(o.zona === 'exilio' && permDe(e, j, o))) return false;
-  if (!opts.gratis && permVida(e, j, o) && e.jogs[j].vida < (d.vm || 0)) return false;   // 119.4: só paga vida quem tem essa vida (se vale a pena é do agente)
+  if (!opts.gratis && !M.vidaPagavel(e, j, (permVida(e, j, o) ? d.vm || 0 : 0) + (M.vidaFlash(e, j, o, {}).vida || 0))) return false;   // 119.4
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o) || M.lampejoMira(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)

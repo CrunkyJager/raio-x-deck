@@ -1,6 +1,6 @@
 // src/motor/estado/leituras.ts — leituras pequenas usadas pelos filtros (estado/filtros.ts) e alvos (pilha/alvos.ts),
 // que estão no teto de tamanho (testes/tamanho.test.ts). O M.atacando fica em estado/filtros.ts.
-import { M, type AlvoEscolhido, type Atacante, type Dado, type Estado, type Obj, type Ref } from '../nucleo';
+import { M, type AlvoEscolhido, type Atacante, type Ctx, type Dado, type Estado, type Estatica, type Obj, type Ref } from '../nucleo';
 import { maxX } from '../pilha/custos';
 
 /** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
@@ -99,3 +99,5 @@ M.protKwBate = (de: string, fd: Dado) => {
   if (/^[WUBRG]+$/.test(de)) return [...de].some(c => (fd.cores || '').includes(c));
   return (fd.tipos || []).includes(de) || (fd.sub || []).includes(de);
 };
+/** o "as long as …" de uma estática (s.se) lida fora das camadas (terrenos por turno, tetos): sem se vale; condição que não lê, não vale */
+M.estSeOk = (e: Estado, s: Estatica, ctx: Ctx) => { if (!s.se) return true; try { return M.condicao(e, s.se, ctx); } catch (_) { return false; } };
