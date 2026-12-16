@@ -1357,6 +1357,11 @@
       }
      }
     },
+    "tirarMarcadores": {
+     "type": "object", "additionalProperties": false, "required": ["qtd"],
+     "properties": { "f": { "$ref": "#/$defs/filtro" }, "qtd": { "type": "integer", "minimum": 1 } },
+     "description": "\"Remove three counters from among other artifacts, creatures, and planeswalkers you control\" (Tekuthal): qtd marcadores de qualquer tipo, somados entre as suas permanentes que batem em f; quem ativa escolhe um a um (pilha/tirar-marcadores.ts)"
+    },
     "energia": {
      "type": "integer",
      "minimum": 1,

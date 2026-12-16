@@ -491,7 +491,12 @@ prova(BA, 'capítulo IV: fichas (VM 0) e meus terrenos não somam; cada oponente
 });
 
 const TK = 'Tekuthal, Inquiry Dominus';
-reprovada(TK, '{1}{U/P}{U/P}, remova três marcadores de outros artefatos/criaturas/planeswalkers meus: marcador de indestrutível no Tekuthal', 'o banco anota em falta: a habilidade de remover três marcadores e pôr indestrutível não existe (voar e proliferar em dobro estão ali)', () => {
+prova('Tekuthal, Inquiry Dominus', '{1}{U/P}{U/P}, remova três marcadores de outros artefatos/criaturas/planeswalkers meus: marcador de indestrutível no Tekuthal', () => {
   const e = cena({ campo: [[0, TK], [0, GB, { obj: { marc: { '+1/+1': 3 } } }], ...terr(2, IS)], mao: [A] }); meu(e, TK); igual(mais1(objN(e, 0, GB)), 0, 'três marcadores saíram'); igual((objN(e, 0, TK).marc as any).indestructible, 1);
   igual(pt(e, objN(e, 0, TK)), [3, 5]); ok(kw(e, objN(e, 0, TK), 'voar'));
+});
+prova('Tekuthal, Inquiry Dominus', 'controle: marcadores do próprio Tekuthal não pagam; dois só não bastam; somam entre várias permanentes e tipos', () => {
+  const e = cena({ campo: [[0, TK, { obj: { marc: { '+1/+1': 5 } } }], [0, GB, { obj: { marc: { '+1/+1': 2 } } }], ...terr(2, IS)], mao: [A] }); ok(!podeAtivar(e, TK), 'só dois em outras');
+  const s = cena({ campo: [[0, TK], [0, GB, { obj: { marc: { '+1/+1': 1 } } }], [0, HG, { obj: { marc: { '-1/-1': 2 } } }], ...terr(2, IS)], mao: [A] }); meu(s, TK);
+  igual([mais1(objN(s, 0, GB)), marc(objN(s, 0, HG), '-1/-1')], [0, 0], 'um +1/+1 e dois -1/-1'); igual((objN(s, 0, TK).marc as any).indestructible, 1);
 });

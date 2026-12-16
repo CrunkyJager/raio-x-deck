@@ -63,6 +63,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/alvos-x.ts` | alvo cujo filtro depende do {X} ainda não anunciado: há alvo para algum X pagável (`M.temAlvosComX`) | 601.2b–c, 602.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |
+| `pilha/tirar-marcadores.ts` | "remova três marcadores de entre outras permanentes suas" como custo de habilidade (Tekuthal): `custo.tirarMarcadores = {f, qtd}`, qualquer tipo, escolhidos um a um | 602.2b, 118.3, 122.8 |
 | `pilha/blitz.ts` | blitz: da carta (kw) ou dado por permanente (est `darBlitz`, Henzie: {1} a menos por vez que o comandante foi conjurado do comando); ímpeto, compra ao morrer, sacrifício na etapa final | 702.152 |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
