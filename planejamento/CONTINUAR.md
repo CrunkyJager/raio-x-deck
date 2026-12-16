@@ -1,11 +1,19 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 16/12/2026 09h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 16/12/2026 13h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 16/12 tarde — main = v0.311.0
+- **v0.311** = lotes 133–134, provas 58–62, eminência do comando (Edgar), consertos das reprovadas, Mesa do WARLOCK (Dungeon Descent, veneno na tela). Banco de 30 −0,08 contra a v0.310, 30 de 30, 0 pioram.
+- Regra nova do Felipe (16/12): o banco de 30 é só portão (passa/não passa). Os 30 decks são do EDHREC e nunca mudam; não investigar oscilação de deck isolado.
+- Banco de 30 agora em 18 máquinas, até 2 decks por máquina, sem máquina só do Vivi (ele caiu de 50 para 2 min).
+- Painel local: ~/oficina/painel/painel.py --laco (tela única, atualiza a cada 5 s).
+- Na fila: prova-cartas (lotes 73–75 do EXARCH e consertos) entra na próxima junta, com banco próprio.
+- Pendências do Felipe: convidados do beta (T42, planejamento/beta.md); carta que falta na Magda (99).
 
 ## 16/12 — main = v0.310.0
 - **v0.310** = lote 132, provas 56–57, consertos (Wizard's Staff, Caesar, Bronzebeak, Gluntch, Scalelord, Voldaren). Banco de 30 −0,07 contra a v0.309, 30 de 30.

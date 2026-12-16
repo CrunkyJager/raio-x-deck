@@ -10,7 +10,8 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Análise: Gluntch volta ao group hug ("um outro jogador" conta como "escolha um jogador"); gabarito de planos 67/76/78 de novo (a v0.310 tinha caído para 66/75/77).
 - Dados: 9 cartas novas do Scryfall (fila semanal de 16/12).
 - Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2092/4209 (banco de 30: 1538/1538).
-- Banco de 30 (run 49796061678): BANCO_LINHA
+- Mesa (WARLOCK): carta do campo ativa com um clique (Dungeon Descent), setas sem piscar, opção de o clique não ampliar a carta; veneno e marcadores do jogador na tela; proliferar diz o que cada um ganha.
+- Banco de 30 (run 49838725985, 10 máquinas): média +1,57, 30 de 30 decks, 7 melhoram, 0 pioram; −0,08 contra a v0.310 (igual). Próximas rodadas em 18 máquinas, até 2 decks por máquina.
 - Bateria: Stangg 10,0 / Krenko 31,5 / Lathril 11,5 / Edgar 47,0 · turno 9,3 · erros 0 · Vitest 3883 · lacunas 322.
 
 ## v0.310.0 — 16/12/2026 · Lote 132, provas 56–57 e consertos (Wizard's Staff, Caesar, Gluntch)
