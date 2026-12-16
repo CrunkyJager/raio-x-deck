@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.309.0 — 14/12/2026 · Lotes 130–131 e provas 55
+- SPIRITSEER (lotes 130–131): Reaper's Scythe, Riverchurn Monument, Winds of Abandon (sobrecarga), Realm of Koh, Aerial Surveyor, Kaito, Bane of Nightmares (segue com 1 falta).
+- WRAITHSEER (consertos das reprovadas): Communal Brewing, Peerless Recycling, Anikthea.
+- EXARCH (T69 lote 55): provas do banco de 30.
+- Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 1925/4209 (banco de 30: 1477/1538).
+- Banco de 30 (run 49329543555): 30 decks, média +1,72; decks em comum +0,03 contra a v0.308; nenhum deck mudou 2 pontos ou mais; falhas 0. A Ms. Bumbleflower segue em −5,0 (igual à v0.308): investigar as trocas dela.
+- Bateria: Stangg 12,0 / Krenko 41,0 / Lathril 14,5 / Edgar 32,5 · turno 9,7 · erros 0 · Vitest 3698 · lacunas 331.
+
 ## v0.308.0 — 14/12/2026 · Breya do banco de 30 (Urza e partida lenta), Steel Hellkite, lotes 127–129 e provas 51–54
 - Motor (Breya do banco de 30, que falhava há várias versões): artefato virado para improvisar ou convocar não paga também a mana do Urza, Lord High Artificer (dava "mana ilegal" e a partida caía); gatilho dado por filtro (Dionus: "Elfos seus têm…") só entra na varredura de evento do mesmo tipo (partida de 33 s → 12 s, com o registro idêntico).
 - Análise: carta que destrói só as permanentes de quem levou dano de combate dela (Steel Hellkite) é remoção, não limpa-mesa.
