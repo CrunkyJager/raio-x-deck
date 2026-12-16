@@ -9,7 +9,8 @@ const URL_COL = `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/
 
 export type TipoReporte = 'erro' | 'duvida' | 'sugestao';
 /** o que vai junto sem o tester escrever (a Mesa preenche deck, mesa, turno e registro quando há partida) */
-export type Contexto = { deck: string; mesa: string; turno: number | null; registro: string[]; lista?: string[] };
+/** escolhas (reporte ULPY, 16/12): as suas respostas na partida e o que a refaz; vão depois das 30 linhas do registro */
+export type Contexto = { deck: string; mesa: string; turno: number | null; registro: string[]; lista?: string[]; escolhas?: string[] };
 /** T35: com lista (correção da análise), o campo registro leva a lista inteira do deck no lugar do registro da partida */
 export const LIMITE = { texto: 4000, contato: 150, deck: 1500, mesa: 600, registro: 12000, ua: 400, pagina: 200, versao: 40 };
 
@@ -39,7 +40,7 @@ export function camposDoReporte(tipo: TipoReporte, texto: string, contato: strin
     tipo: S(tipo), texto: S(corta(texto.trim(), LIMITE.texto)), contato: S(corta(contato.trim(), LIMITE.contato)),
     versao: S(corta(String((window as any).RAIOX_V || ''), LIMITE.versao)), pagina: S(corta(location.hash || '#', LIMITE.pagina)),
     deck: S(corta(ctx.deck, LIMITE.deck)), mesa: S(corta(ctx.mesa, LIMITE.mesa)), turno: { integerValue: String(ctx.turno ?? 0) },
-    registro: S(cortaRegistro(ctx.lista ? ctx.lista : ctx.registro.slice(-30))), ua: S(corta(navigator.userAgent, LIMITE.ua)), em: { timestampValue: new Date().toISOString() },
+    registro: S(cortaRegistro(ctx.lista ? ctx.lista : [...ctx.registro.slice(-30), ...(ctx.escolhas || [])])), ua: S(corta(navigator.userAgent, LIMITE.ua)), em: { timestampValue: new Date().toISOString() },
   };
 }
 

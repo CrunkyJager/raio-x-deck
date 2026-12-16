@@ -2,7 +2,7 @@
   // Mesa ao vivo (T49 passo 5): era o painelVivo() do mesa-ui.js. O painel (formato, vida, oponentes, botões) e o
   // #v-mesa, que mostra o que o estado manda: a partida para rever (Replay), a sua vez de jogar (Jogar), a sala do X1
   // ou um aviso. Só desenha S (src/mesa/mesa.svelte.ts) e manda ações.
-  import { S, FALTAS, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl, nivelOps } from '../../mesa/mesa.svelte';
+  import { S, FALTAS, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl, nivelOps, podeAnalisar } from '../../mesa/mesa.svelte';
   import Replay from './Replay.svelte';
   import AnalisePartida from './AnalisePartida.svelte';
   import Jogar from './Jogar.svelte';
@@ -14,6 +14,17 @@
   const sala = salaUrl();
   const vm = $derived(S.vm);
   let copiado = $state(false);
+  // reporte WmMo (16/12, "quando morro não mostra tela nem nada, só sai do jogo"): janela de fim por cima da mesa, com o
+  // resultado, como acabou (as linhas do registro até você sair) e o que fazer agora. Fecha e fica o replay de sempre.
+  let fimVisto = $state.raw<any>(null);
+  const fimAberto = $derived(vm.k === 'replay' && !!vm.fim && !!S.jogo && fimVisto !== S.jogo);
+  function comoAcabou(): string[] {
+    const log: any[] = (S.jogo && S.jogo.log) || [];
+    let i = log.findIndex((l: any) => /^Você sai do jogo/.test(String(l.txt || '')));
+    if (i < 0) i = log.length - 1;
+    return log.slice(Math.max(0, i - 3), i + 1).map((l: any) => (l.t != null ? `Turno ${l.t}: ` : '') + String(l.txt || ''));
+  }
+  const fecharFim = () => { fimVisto = S.jogo; };
   function copia(url: string) { try { navigator.clipboard.writeText(url); copiado = true; } catch (_) { /* sem área de transferência */ } }
 </script>
 
@@ -46,6 +57,22 @@
 <div id="v-mesa">
   {#if vm.k === 'replay' && S.jogo}
     {#if vm.fim}<div class="verdict {vm.fim.bom ? 'v-good' : 'v-bad'}">{vm.fim.txt} Reveja a partida abaixo, lance a lance.</div>{/if}
+    {#if fimAberto && vm.k === 'replay' && vm.fim}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="fim-fundo" onclick={(e) => { if (e.target === e.currentTarget) fecharFim(); }}>
+        <div class="fim-caixa {vm.fim.bom ? 'v-good' : 'v-bad'}" role="dialog" aria-modal="true" aria-labelledby="fim-tit">
+          <h3 id="fim-tit">{vm.fim.bom ? '🏆 Você venceu!' : '☠ Fim de jogo para você'}</h3>
+          <p class="fim-res">{vm.fim.txt}{S.jogo.turno != null ? ` (turno ${S.jogo.turno})` : ''}</p>
+          {#if !vm.fim.bom}<p class="note">Como acabou:</p><ul class="fim-log">{#each comoAcabou() as l}<li>{l}</li>{/each}</ul>{/if}
+          <div class="fim-bts">
+            <button class="btn primary" onclick={fecharFim}>Rever a partida</button>
+            <button class="btn" onclick={() => { fecharFim(); entra(); acao({ tipo: 'eu' }); }}>Jogar de novo</button>
+            {#if podeAnalisar()}<button class="btn" onclick={() => { fecharFim(); acao({ tipo: 'analisar' }); }} title="O Raio-X refaz a partida e diz, em cada decisão sua, o que ele faria">Analisar minhas escolhas</button>{/if}
+            <button class="btn" onclick={() => { fecharFim(); window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: {} })); }} title="Algo errado nesta partida? A partida inteira vai junto (suas escolhas e a semente)">⚑ Reportar problema</button>
+          </div>
+        </div>
+      </div>
+    {/if}
     <Replay />
     <AnalisePartida />
   {:else if vm.k === 'erro'}<div class="verdict v-bad">O motor falhou: {vm.msg}</div>
