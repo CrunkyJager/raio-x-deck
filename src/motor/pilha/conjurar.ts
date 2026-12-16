@@ -275,7 +275,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
-  if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
+  if (modalTopo(d) && !M.modosBastam(e, j, d)) return false;   // 601.2b: o mínimo de modos (com repetição: pilha/modos.ts)
   const cAd = M.custoAdDe(e, j, o, d), alts = cAd ? altsAd(e, j, o, cAd) : null;
   if (alts && !alts.length) return false;   // custo adicional (com "ou": basta um pagável)
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);

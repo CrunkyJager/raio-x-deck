@@ -152,7 +152,7 @@ prova("Smuggler's Surprise", 'três modos juntos: moer, pôr criatura da mão e 
 const FC = 'Fiery Confluence';
 const confluencia = (campo: any[], modos: number[], f: (e: any) => (p: any) => number = () => () => -1, jogs = 2) => { const e = cena({ jogs, campo: [...terr(4, MT), ...campo, ...(campo.some((c: any) => ['Sol Ring', OT].includes(c[1])) ? [] : [[1, 'Sol Ring']])], mao: [[0, FC], A] }); joga(e, FC, ou(modosSeq(...modos), f(e))); return e; };
 const semAlvo = () => () => -1;
-reprovada('Fiery Confluence', 'pode ser conjurada sem artefato no campo (os outros dois modos não precisam de alvo)', 'sem artefato em jogo a mágica nem é oferecida (o modo destruir exige alvo e o banco não deixa escolher só os outros)', () => {
+prova('Fiery Confluence', 'pode ser conjurada sem artefato no campo (os outros dois modos não precisam de alvo)', () => {
   ok(podeConjurar(cena({ campo: terr(4, MT), mao: [[0, FC], A] }), FC), 'quatro Montanhas, nenhum artefato');
 });
 prova('Fiery Confluence', '{2}{R}{R} feitiço: custo e cor (com um artefato qualquer em jogo)', () => {
@@ -164,17 +164,17 @@ prova('Fiery Confluence', 'um de cada modo: 1 de dano em CADA criatura (as minha
   igual(vida(e, 1), 38, 'oponente leva 2'); igual(vida(e, 0), 40, 'eu não'); ok(cemit(e, 1).includes('Sol Ring'), 'Sol Ring destruído'); ok(cemit(e).includes(FC));
   ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes(GB) && noCampo(e, 1).includes(GB), 'ninguém morre com 1 de dano'); igual(objN(e, 0, GB).dano, 1, 'o dano fica marcado na minha criatura também'); igual(objN(e, 1, GB).dano, 1, 'e na dele');
 });
-reprovada('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes o dano em criaturas = 3 de dano mata Hill Giant 3/3 e os Ursos; as minhas também', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes o dano em criaturas = 3 de dano mata Hill Giant 3/3 e os Ursos; as minhas também', () => {
   const e = confluencia([[0, HG], [1, GB], [1, HG]], [0, 0, 0]);
   ok(cemit(e).includes(HG) && cemit(e, 1).includes(GB) && cemit(e, 1).includes(HG), 'três danos de 1 em todas as criaturas: ' + cemit(e) + '|' + cemit(e, 1));
 });
-reprovada('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes 2 de dano = 6 no oponente (e só nele)', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes 2 de dano = 6 no oponente (e só nele)', () => {
   const e = confluencia([], [1, 1, 1]); igual(vida(e, 1), 34, 'seis'); igual(vida(e, 0), 40);
 });
-reprovada('Fiery Confluence', 'dois danos de criatura + um de jogador (repetição parcial): Hill Giant 3/3 sobrevive a 2, Urso 2/2 morre; oponente leva 2', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'dois danos de criatura + um de jogador (repetição parcial): Hill Giant 3/3 sobrevive a 2, Urso 2/2 morre; oponente leva 2', () => {
   const e = confluencia([[0, HG], [1, GB]], [0, 0, 1]); ok(noCampo(e, 0).includes(HG), 'Gigante vive'); ok(cemit(e, 1).includes(GB), 'Urso morre'); igual(vida(e, 1), 38);
 });
-reprovada('Fiery Confluence', 'destruir artefato duas vezes (dois alvos distintos) e um dano: o modo repetido pede um alvo para cada escolha', 'o mesmo modo escolhido duas vezes só destrói um artefato (a repetição não vale)', () => {
+prova('Fiery Confluence', 'destruir artefato duas vezes (dois alvos distintos) e um dano: o modo repetido pede um alvo para cada escolha', () => {
   const e = confluencia([[1, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Wall of Omens']], [2, 2, 1], e => alvos(e, 'Sol Ring', 'Mind Stone')); ok(cemit(e, 1).includes('Sol Ring') && cemit(e, 1).includes('Mind Stone'), 'os dois artefatos: ' + cemit(e, 1)); igual(vida(e, 1), 38);
 });
 prova('Fiery Confluence', 'destruir artefato pode mirar o MEU artefato e criatura-artefato; só artefato é alvo (Wall of Omens não está na lista)', () => {

@@ -591,6 +591,15 @@ caso('700.2', 'modal: Kolaghan\'s Command escolhe 2 modos; só os escolhidos ped
   const ms = e.perg.ops.map(o => o.m);
   ok(!ms.includes(0) && !ms.includes(2), 'sem criatura no cemitério e sem artefato: esses modos não aparecem');
 });
+caso('700.2d', '"the same mode more than once": Fiery Confluence sem artefato conjura (2 de dano ×3); Eldrazi Confluence +3/−3 duas vezes (cada cópia com o seu alvo) e a ficha', () => {
+  const f = cena({ campo: terras(4), mao: [[0, 'Fiery Confluence']] }); M.avancar(f); conj(f, 'Fiery Confluence');
+  for (let g = 0; g < 3; g++) { igual(f.perg.tipo, 'modo'); ok(!f.perg.ops.some(o => o.m! >= 2), 'sem artefato: destruir não aparece'); resp(f, o => o.m === 1); }
+  passarAte(f, 'principal2'); igual(f.jogs[1].vida, 34, 'três vezes 2 de dano');
+  const e = cena({ campo: terras(4, 'Wastes'), mao: [[0, 'Eldrazi Confluence']] }); const dm = e.por(1, 'Colossal Dreadmaw'); M.avancar(e); conj(e, 'Eldrazi Confluence');
+  for (const m of [0, 0, 6]) { igual(e.perg.tipo, 'modo'); resp(e, o => o.m === m); }
+  for (let g = 0; g < 20 && e.perg && e.perg.tipo !== 'acao'; g++) resp(e, o => o.a === 'alvo' ? o.o === dm.id : o.a !== 'pronto');
+  passarAte(e, 'principal2'); igual(e.objs[dm.id].zona, 'cemiterio', 'Dreadmaw 6/6 com −6'); igual(e.campo.filter(id => e.objs[id].ctrl === 0 && M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n), ['Eldrazi Scion Token'], 'uma ficha');
+});
 caso('704.5q', 'marcadores +1/+1 e −1/−1 se anulam', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] });
   Object.assign(e.objs[e.campo[0]].marc, { '+1/+1': 2, '-1/-1': 1 });

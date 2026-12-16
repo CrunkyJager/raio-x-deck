@@ -11,6 +11,21 @@ function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[], cx?: Ctx) {   /
   return alvosUsados(fx).every(i => temAlvo((d.alvos || [])[i]));
 }
 M.modosViaveis = (e: Estado, j: number, d: Dado) => d.fx[0].modos.filter((m: Efeito[]) => modoViavel(e, j, d, m)).length;
+// "the same mode more than once" com alvo: o banco escreve o modo de novo, cada cópia com o seu alvo (Fiery Confluence: destruir
+// artefato ×3; Eldrazi Confluence). Cópia = os mesmos efeitos com um alvo de mesma definição; cop[k] = a 1ª cópia do grupo
+const semModo = (a: any) => { if (!a) return a; const { modo: _m, ...r } = a; return r; };
+const copias = (d: Dado, f: Efeito): number[] => {
+  const alvo = (v: number) => JSON.stringify(semModo((d.alvos || [])[v]));
+  const ass = f.modos.map((fx: Efeito[]) => JSON.stringify(fx, (k, v) => k === 'alvo' && Number.isInteger(v) ? alvo(v) : v));
+  return ass.map((x: string) => ass.indexOf(x));
+};
+// dá para escolher o mínimo de modos (601.2b)? "You may choose the same mode more than once" (Fiery/Eldrazi Confluence;
+// escolhe.repete = os modos que podem vir de novo): um modo repetível viável sozinho fecha o mínimo. Modo com alvo que
+// repete é escrito de novo, com alvo próprio (cada cópia mira o seu), como no {P} (Season of the Burrow)
+M.modosBastam = (e: Estado, j: number, d: Dado) => {
+  const es = d.fx[0].escolhe || {}, rep = new Set<number>(es.repete || []), vi = d.fx[0].modos.map((m: Efeito[]) => modoViavel(e, j, d, m));
+  return vi.some((v: boolean, k: number) => v && rep.has(k)) || vi.filter(Boolean).length >= (es.min ?? 1);
+};
 // custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
 // primeiro (Escalate, 702.120a)
 export const custoModos = (f: Efeito, modos: number[]) => {
@@ -58,16 +73,23 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
     }
     return modos.sort((a, b) => a - b);                             // na ordem impressa (700.2: repetido fica junto)
   }
-  while (modos.length < Math.min(max, n)) {
+  const rep = new Set<number>(es.repete || []);   // 700.2d: "you may choose the same mode more than once"
+  const cop: number[] = es.repete ? copias(d, f) : f.modos.map((_: Efeito[], k: number) => k);
+  while (modos.length < (rep.size ? max : Math.min(max, n))) {
     const ops: any[] = [];
     if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
     const temCusto = !!(es.custoModos || es.escalar || es.maxComChute), ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
     const cabeCom = (m: number) => !temCusto || !cabe || cabe(M.somaCusto(custoModos(f, [...modos, m]), ch(modos.length + 1)));
-    for (let m = 0; m < n; m++)   // CR 700.2d
-      if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m], cx) && cabeCom(m)) ops.push({ a: 'modo', m });
+    const livre = (k: number) => (rep.has(k) || !modos.includes(k)) && !jaUsados.includes(k) && modoViavel(e, j, d, f.modos[k], cx) && cabeCom(k);
+    const vai: Record<number, number> = {};   // modo oferecido → a cópia que entra (cópias: um modo só na pergunta)
+    for (let m = 0; m < n; m++) {   // CR 700.2d
+      if (cop[m] !== m) continue;
+      const k = livre(m) ? m : cop.findIndex((c, i) => c === m && i !== m && livre(i));
+      if (k >= 0) { vai[m] = k; ops.push({ a: 'modo', m }); }
+    }
     if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
     const r = ask(j, 'modo', ops, { de, modos: f.modos }); if (r.a === 'pronto') break;
-    modos.push(r.m);
+    modos.push(vai[r.m] ?? r.m);
   }
   if (MT) MT.usados[chave as string] = jaUsados.concat(modos);
   return modos.sort((a, b) => a - b);
