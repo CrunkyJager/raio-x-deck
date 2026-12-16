@@ -88,9 +88,9 @@ export const alvosUsados = (fx: Efeito[]): number[] => {
 const alvosUsados0 = (fx: Efeito[]) => {
   const s = new Set<any>();
   const anda = (v: any) => {
-    if (!v || typeof v !== 'object') return;
-    if (Array.isArray(v)) { v.forEach(anda); return; }
-    if (typeof v.alvo === 'number') s.add(v.alvo);
+    if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(anda); return; }
+    for (const x of [v.alvo, v.jogAlvo]) if (typeof x === 'number') s.add(x);   // jogAlvo: gatilho temporário preso ao jogador alvo (Great Train Heist)
+    if (typeof v.ev === 'string' && Array.isArray(v.alvos)) return;   // gatilho com alvos próprios (emblema do Tezzeret): escolhe ao disparar (603.3d)
     for (const k in v) if (k !== 'modos' && !(k === 'quando' && v.op === 'reflexo')) {   // o reflexo tem os alvos dele (603.12)
       // a ficha também tem (as habilidades dela, 111.4), mas o resto do token conta: copiaDe {alvo} (Twinflame, 601.2f)
       if (k === 'token' && v.op === 'ficha' && v.token && typeof v.token === 'object') { for (const t in v.token) if (!['gat', 'atv', 'est'].includes(t)) anda(v.token[t]); }

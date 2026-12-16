@@ -159,8 +159,10 @@ prova("Mishra's Bauble", '{T}, sacrificar: compro um card no início da próxima
   const e = cena({ campo: [[0, MB]], mao: [A] }); const g = grim(e); meu(e, MB, alvoJ(1)); ok(cemit(e).includes(MB), 'sacrificado'); igual(grim(e), g, 'não compra na hora');
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); e.perg = null!; M.avancar(e); resolveTudo(e); igual(grim(e), g - 1, 'na manutenção do próximo turno');
 });
-reprovada("Mishra's Bauble", 'olho o card do topo do grimório do jogador alvo', 'não pede jogador nem mostra o card (banco anota em falta)', () => {
+prova("Mishra's Bauble", 'olho o card do topo do grimório do jogador alvo', () => {
   const e = cena({ campo: [[0, MB]], mao: [A] }); const l: any[] = []; meu(e, MB, noAlvo(e, l)); ok(l.includes('j1') && l.includes('j0'), 'jogador alvo: ' + l);
+  const v = cena({ campo: [[0, MB]], mao: [A] }); v.cfg.log = true; noGrim(v, HG, 1); const g1 = grim(v, 1); meu(v, MB, alvoJ(1));
+  ok(v.log.some((x: any) => String(x).includes(HG)), 'vejo o topo dele'); igual(grim(v, 1), g1, 'só olha'); igual(topo(v, 1), HG, 'fica no topo');
 });
 
 const TZ = 'Tezzeret, Cruel Captain';
@@ -176,10 +178,10 @@ prova('Tezzeret, Cruel Captain', '−3: busca artefato de valor de mana até 1, 
   const e = cena({ campo: [pw(TZ, 4)], mao: [A] }); noGrim(e, 'Mind Stone'); noGrim(e, LE); noGrim(e, SR); const l: string[] = []; meu(e, TZ, ou(vis(e, l), escolhe(e, SR)));
   ok(naMaoTem(e, SR)); igual(lo(e, TZ), 1); ok(!l.includes('Mind Stone') && !l.includes(LE), 'opções: ' + l);
 });
-reprovada('Tezzeret, Cruel Captain', '−7: emblema — no início do meu combate, três marcadores +1/+1 no artefato alvo meu', 'a habilidade −7 não é oferecida nem com lealdade 8', () => {
-  const e = cena({ campo: [pw(TZ, 8), [0, OT]], mao: [A] }); meu(e, TZ, nada, 2); igual(lo(e, TZ), 1); ataca(e, OT, alvos(e, OT)); igual(marc(objN(e, 0, OT)), 3); igual(vida(e, 1), 37);
+prova('Tezzeret, Cruel Captain', '−7: emblema — no início do meu combate, três marcadores +1/+1 no artefato alvo meu', () => {
+  const e = cena({ campo: [pw(TZ, 8), [0, OT]], mao: [A] }); meu(e, TZ, nada, 2); igual(lo(e, TZ), 1); ataca(e, OT, alvos(e, OT)); igual(marc(objN(e, 0, OT)), 3); igual(vida(e, 1), 37); igual(pt(e, objN(e, 0, OT)), [3, 5], 'já era criatura: não vira Robô 0/0');
 });
-reprovada('Tezzeret, Cruel Captain', 'emblema: artefato que não é criatura vira Robô 0/0', 'a −7 não é oferecida, e o banco anota a parte do Robô em falta', () => {
+prova('Tezzeret, Cruel Captain', 'emblema: artefato que não é criatura vira Robô 0/0', () => {
   const e = cena({ campo: [pw(TZ, 8), [0, SR]], mao: [A] }); meu(e, TZ, nada, 2); ate(e, 'atacar'); const o = objN(e, 0, SR); ok(M.temTipo(e, o, 'Creature') && subs(e, o).includes('Robot'), 'Robô'); igual(pt(e, o), [3, 3]);
 });
 
@@ -214,7 +216,7 @@ prova('Drakuseth, Maw of Flames', '7/7 voar; atacando: 4 num alvo e 3 em cada um
   const j = cena({ campo: [[0, DR], [1, DM], [1, HG]], mao: [A] }); let k = 0; ataca(j, DR, (p: any) => p.tipo !== 'alvo' ? -1 : k++ === 0 ? p.ops.findIndex((q: any) => q.jog === 1) : p.ops.findIndex((q: any) => q.o !== undefined ? j.objs[q.o].n === (k === 2 ? DM : HG) : false)); igual(vida(j, 1), 29, '4 no jogador + 7'); ok(!noCampo(j, 1).includes(HG)); igual(objN(j, 1, DM).dano, 3);
 });
 
-reprovada('Drakuseth, Maw of Flames', 'os dois alvos de 3 são outros: não posso repetir o alvo dos 4', 'oferece de novo o mesmo jogador dos 4 de dano como um dos outros alvos', () => {
+prova('Drakuseth, Maw of Flames', 'os dois alvos de 3 são outros: não posso repetir o alvo dos 4', () => {
   const e = cena({ campo: [[0, DR]], mao: [A] }); const l: any[] = []; let k = 0; ataca(e, DR, (p: any) => { if (p.tipo !== 'alvo') return -1; if (k++ === 0) return p.ops.findIndex((q: any) => q.jog === 1); l.push(...p.ops.map((q: any) => q.jog)); return p.ops.findIndex((q: any) => q.a === 'pronto'); });
   ok(!l.includes(1), 'o jogador dos 4 não pode repetir: ' + l);
 });
@@ -265,7 +267,7 @@ prova('Great Train Heist', '+{2}{R}: desvira minhas criaturas; na fase de combat
   andaAte(c, 'principal2', (p: any) => { if (p.tipo === 'atacar' && p.j === 0) { vezes++; const i = p.ops.findIndex((o: any) => o.a === 'atacar' && c.objs[o.id].n === HG); return i >= 0 && vezes === 1 ? i : p.ops.findIndex((o: any) => o.a === 'pronto'); } return naoBloq(p); });
   igual(vezes >= 1, true, 'segundo combate'); igual(vida(c, 1), 34, 'o Gigante bate duas vezes');
 });
-reprovada('Great Train Heist', '+{R}: criatura minha causando dano de combate ao oponente escolhido cria um Tesouro virado', 'o oponente não é escolhido e nenhum Tesouro é criado', () => {
+prova('Great Train Heist', '+{R}: criatura minha causando dano de combate ao oponente escolhido cria um Tesouro virado', () => {
   const e = heist(2); joga(e, TH, ou(modos(2), alvoJ(1))); ataca(e, HG, naoBloq); igual(tes(e), 1); ok(fichas(e)[0].virada, 'virado');
   const t = heist(2); joga(t, TH, ou(modos(2), alvoJ(1))); proximoMeu(t); ataca(t, HG, naoBloq); igual(tes(t), 0, 'só neste turno');
 });

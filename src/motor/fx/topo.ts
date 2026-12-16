@@ -4,6 +4,14 @@ import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucl
 import { H, jogsDe, movidos, escolherN } from '../efeitos';
 
 Object.assign(H, {
+  // "Look at the top card of target player's library" (Mishra's Bauble, 401.3): só informação; quem olha vê no log, a carta fica
+  olharTopo: {
+    qtd: (q: unknown) => q === undefined || (typeof q === 'number' && q > 0),
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, ids = g.slice(-(f.qtd ?? 1)).reverse();
+        M.log(e, e.jogs[ctx.voce].nome, 'olha o topo do grimório de', e.jogs[j].nome + ':', ids.map(id => e.objs[id].n).join(', ') || '(vazio)'); }
+    },
+  },
   // "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card
   // exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name"
   // (Tainted Pact). Muda o estado entre as perguntas: o progresso fica no ctx e cada passo é uma etapa (pilha.ts rodarProc)
