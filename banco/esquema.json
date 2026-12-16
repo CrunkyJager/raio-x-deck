@@ -1558,9 +1558,10 @@
     "decide": {
      "enum": [
       "voce",
-      "ativo"
+      "ativo",
+      "alvoJogador"
      ],
-     "description": "talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka)"
+     "description": "talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
     },
     "quem": {
      "$ref": "#/$defs/jogador",

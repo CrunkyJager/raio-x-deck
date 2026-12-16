@@ -9,6 +9,10 @@ const QUEM_DECIDE = new Set(['controlador', 'alvoJogador', 'dono', 'controladorD
 M.quemDecide = (e: Estado, f: Efeito, ctx: Ctx): number => {
   if (f.quem === 'cadaAtual') return ctx.cadaAtual;
   if (f.decide === 'ativo') return e.turno.ativo;   // "the player whose turn it is may" (Obeka)
+  if (f.decide === 'alvoJogador') {   // "target opponent may have you draw three cards" (Combustible Gearhulk): o alvo decide
+    const js = jogsDe(e, { ...f, quem: 'alvoJogador' }, ctx);
+    return js.length === 1 ? js[0] : ctx.voce;
+  }
   if (f.decide === 'voce' || !QUEM_DECIDE.has(f.quem)) return ctx.voce;
   const js = jogsDe(e, f, ctx); return js.length === 1 ? js[0] : ctx.voce;
 }
