@@ -469,3 +469,149 @@ prova(UMG, 'posso procurar uma criatura para animar depois ou não achar nada (r
   joga(e, UMG, buscaN(e, HG)); const depois = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); ok(cemit(e).includes(HG), 'Gigante no cemitério'); ok(JSON.stringify(depois.slice(-4)) !== JSON.stringify(antes.filter((n: string) => n !== HG)) || JSON.stringify(depois.slice(0, 4)) !== JSON.stringify(antes.filter((n: string) => n !== HG)), 'a ordem mudou (embaralhou)');
   const f = cena({ campo: [[0, SW], [0, W]], mao: [[0, UMG], A] }); noGrim(f, LB); const g = grim(f); joga(f, UMG, buscaNada); igual(grim(f), g, 'nada tirado'); ok(!cemit(f).includes(LB));
 });
+
+// ---------- Maddening Cacophony ----------
+const MC = 'Maddening Cacophony';
+const quicar = (v: boolean) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.chute === v) : -1;
+const algazarra = (campo: any[], v: boolean, extra: any = {}) => { const e = cena({ campo, mao: [[0, MC], A], ...extra }); joga(e, MC, quicar(v)); return e; };
+prova(MC, '{1}{U} feitiço: custo; kicker {3}{U} só com seis terrenos', () => {
+  ok(podeConjurar(cena({ campo: [[0, IS], [0, W]], mao: [[0, MC], A] }), MC), 'duas terras'); ok(!podeConjurar(cena({ campo: [[0, IS]], mao: [[0, MC], A] }), MC), 'uma não'); ok(!podeConjurar(cena({ campo: terr(2, W), mao: [[0, MC], A] }), MC), 'sem azul não');
+  const e = cena({ campo: [[0, IS], [0, IS], ...terr(3, W)], mao: [[0, MC], A] }); M.avancar(e); conj(e, MC); ok(e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.chute), 'com 5 terras sem chute');
+  const f = cena({ campo: [[0, IS], [0, IS], ...terr(4, W)], mao: [[0, MC], A] }); M.avancar(f); conj(f, MC); igual(f.perg.ops.map((o: any) => !!o.v?.chute).sort(), [false, true], 'com 6 oferece o chute');
+});
+prova(MC, 'sem chute: o oponente mói 8 cartas (vão ao cemitério dele); eu não moo', () => {
+  const e = algazarra([[0, IS], [0, W]], false); igual(grim(e, 1), 22); igual(cemit(e, 1).length, 8); igual(grim(e, 0), 30, 'o meu grimório fica'); ok(cemit(e).includes(MC));
+});
+prova(MC, 'com chute: o oponente mói metade do grimório arredondada para CIMA (30 → 15; 29 → 15, sobram 14)', () => {
+  const e = algazarra([[0, IS], [0, IS], ...terr(4, W)], true); igual(grim(e, 1), 15, 'metade de 30'); igual(cemit(e, 1).length, 15);
+  const f = algazarra([[0, IS], [0, IS], ...terr(4, W)], true, { grimorio: 29 }); igual(cemit(f, 1).length, 15, 'metade de 29 arredondada para cima'); igual(grim(f, 1), 14);
+});
+prova(MC, 'chute: não moo 8 além da metade (é "em vez disso"); grimório pequeno: mói o que tem', () => {
+  const e = algazarra([[0, IS], [0, IS], ...terr(4, W)], true, { grimorio: 10 }); igual(cemit(e, 1).length, 5, 'metade de 10, não 8'); const f = algazarra([[0, IS], [0, W]], false, { grimorio: 5 }); igual(cemit(f, 1).length, 5, 'só 5 para moer'); igual(grim(f, 1), 0);
+});
+prova(MC, 'três jogadores: cada oponente mói (8 sem chute; metade com chute)', () => {
+  const e = algazarra([[0, IS], [0, W]], false, { jogs: 3 }); igual(cemit(e, 1).length, 8); igual(cemit(e, 2).length, 8); igual(grim(e, 0), 30);
+  const f = algazarra([[0, IS], [0, IS], ...terr(4, W)], true, { jogs: 3, grimorio: 20 }); igual(cemit(f, 1).length, 10); igual(cemit(f, 2).length, 10);
+});
+
+// ---------- Smuggler's Share ----------
+const SH = "Smuggler's Share";
+const partilha = (extra: any[] = [], jogs = 2) => cena({ jogs, campo: [[0, SH], ...extra], mao: [A] });
+prova(SH, '{2}{W} encantamento: custo e cor', () => {
+  ok(podeConjurar(cena({ campo: [[0, PL], ...terr(2, W)], mao: [[0, SH], A] }), SH)); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, SH], A] }), SH), 'sem branco'); ok(!podeConjurar(cena({ campo: [[0, PL], [0, W]], mao: [[0, SH], A] }), SH), 'duas terras');
+});
+prova(SH, 'no fim do turno: o oponente que comprou duas ou mais cartas neste turno (três também) me faz comprar UMA carta', () => {
+  const e = partilha(); const m = mao(e); M.comprar(e, 1, 2); noFinal(e); igual(mao(e), m + 1, 'duas compras dele: uma minha');
+  const f = partilha(); const n = mao(f); M.comprar(f, 1, 4); noFinal(f); igual(mao(f), n + 1, 'quatro compras dele: ainda uma só por oponente');
+});
+prova(SH, 'uma compra só do oponente não basta; compras minhas não contam', () => {
+  const e = partilha(); const m = mao(e); M.comprar(e, 1, 1); noFinal(e); igual(mao(e), m, 'uma compra dele'); const f = partilha(); const n = mao(f); M.comprar(f, 0, 3); noFinal(f); igual(mao(f), n + 3, 'só as minhas três, nada extra');
+});
+prova(SH, 'dois ou mais terrenos entram sob o controle do oponente neste turno: crio um Tesouro; um só terreno não', () => {
+  const e = partilha(); e.por(1, W); e.por(1, W); noFinal(e); igual(tesouros(e).length, 1, 'um Tesouro'); const f = partilha(); f.por(1, W); noFinal(f); igual(tesouros(f).length, 0, 'um terreno: nada');
+  const g = partilha(); g.por(0, W); g.por(0, W); noFinal(g); igual(tesouros(g).length, 0, 'terrenos meus não contam');
+});
+prova(SH, 'três jogadores: um Tesouro e uma compra POR oponente que cumpriu (dois oponentes com 2 compras = 2 cartas)', () => {
+  const e = partilha([], 3); const m = mao(e); M.comprar(e, 1, 2); M.comprar(e, 2, 2); e.por(1, W); e.por(1, W); e.por(2, W); e.por(2, W); noFinal(e); igual(mao(e), m + 2, 'duas compras'); igual(tesouros(e).length, 2, 'dois Tesouros');
+  const f = partilha([], 3); const n = mao(f); M.comprar(f, 1, 2); M.comprar(f, 2, 1); noFinal(f); igual(mao(f), n + 1, 'só o primeiro oponente');
+});
+prova(SH, '"cada fim de turno": também no fim do turno do OPONENTE (ele compra a carta da compra + uma a mais)', () => {
+  const e = partilha(); andaAte(e, 'principal2'); e.perg = null!; andaAte(e, 'manutencao'); andaAte(e, 'principal1'); ok(e.turno.ativo === 1, 'turno dele'); const m = mao(e); M.comprar(e, 1, 1); noFinal(e); igual(mao(e), m + 1, 'ele comprou 2 no turno dele (a da compra + 1)');
+});
+prova(SH, 'o oponente que compra duas no fim, sem esperar: sem o encantamento no campo nada acontece', () => {
+  const e = cena({ campo: [], mao: [A] }); const m = mao(e); M.comprar(e, 1, 2); noFinal(e); igual(mao(e), m);
+});
+
+// ---------- End-Raze Forerunners ----------
+const ER = 'End-Raze Forerunners';
+const forerunners = (campo: any[]) => { const e = cena({ campo: [...terr(5, W), ...terr(3, FO), ...campo], mao: [[0, ER], A] }); joga(e, ER); return e; };
+prova(ER, '{5}{G}{G}{G} javali 7/7 com vigilância, atropelar e rapidez', () => {
+  ok(podeConjurar(cena({ campo: [...terr(5, W), ...terr(3, FO)], mao: [[0, ER], A] }), ER), 'oito terras GGG'); ok(!podeConjurar(cena({ campo: [...terr(6, W), ...terr(2, FO)], mao: [[0, ER], A] }), ER), 'só dois verdes'); ok(!podeConjurar(cena({ campo: [...terr(4, W), ...terr(3, FO)], mao: [[0, ER], A] }), ER), 'sete não');
+  const e = forerunners([]); const o = objN(e, 0, ER); igual(pt(e, o), [7, 7]); ok(kw(e, o, 'vigilancia') && kw(e, o, 'atropelar') && kw(e, o, 'pressa'), 'vigilância, atropelar, rapidez'); ok(subs(e, o).includes('Boar'), 'Javali');
+});
+prova(ER, 'ao entrar: as OUTRAS criaturas minhas ganham +2/+2, vigilância e atropelar até o fim do turno (ela mesma e as do oponente não)', () => {
+  const e = forerunners([[0, GB], [0, HG], [1, GB]]); igual(pt(e, objN(e, 0, GB)), [4, 4]); igual(pt(e, objN(e, 0, HG)), [5, 5]); ok(kw(e, objN(e, 0, GB), 'vigilancia') && kw(e, objN(e, 0, GB), 'atropelar'), 'palavras no Urso');
+  igual(pt(e, objN(e, 0, ER)), [7, 7], 'ela mesma sem +2'); igual(pt(e, objN(e, 1, GB)), [2, 2], 'a do oponente não'); ok(!kw(e, objN(e, 1, GB), 'atropelar'), 'sem atropelar no dele');
+});
+prova(ER, 'o bônus acaba no fim do turno; criatura que chega depois não recebe', () => {
+  const e = forerunners([[0, GB]]); e.por(0, HG); igual(pt(e, objN(e, 0, HG)), [3, 3], 'chegou depois'); andaAte(e, 'manutencao'); igual(pt(e, objN(e, 0, GB)), [2, 2]); ok(!kw(e, objN(e, 0, GB), 'vigilancia') && !kw(e, objN(e, 0, GB), 'atropelar'), 'palavras acabaram');
+});
+prova(ER, 'rapidez de verdade: ataca no turno em que entra com a turma; vigilância deixa todos desvirados e o atropelar passa o excesso', () => {
+  const e = forerunners([[0, GB, { doente: false }], [1, 'Fog Bank']]); ataca2(e, [objN(e, 0, ER), objN(e, 0, GB)], bloqueia); igual(vida(e, 1), 40 - 7 - 2 + 0, 'Javali passa 7 sem bloqueio; Urso 4 contra Fog Bank 0/2 passa 2: o Fog Bank bloqueou o primeiro?'); ok(!objN(e, 0, ER).virada && !objN(e, 0, GB).virada, 'ninguém virou');
+});
+
+// ---------- Void Winnower ----------
+const VW = 'Void Winnower';
+const opcoesDele = (e: any, mao1: string[], ilhas = 6) => { for (const n of mao1) e.por(1, n, { zona: 'mao' }); for (let i = 0; i < ilhas; i++) e.por(1, IS); for (let i = 0; i < 3; i++) e.por(1, MT); e.turno.ativo = 1; e.perg = null!; M.avancar(e); for (let g = 0; g < 3 && e.perg && e.perg.tipo === 'acao' && e.perg.j !== 1; g++) respE(e, (o: any) => o.a === 'passar'); return e.perg && e.perg.j === 1 ? e.perg.ops.filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n) : []; };
+prova(VW, '{9} eldrazi 11/9 incolor', () => {
+  ok(podeConjurar(cena({ campo: terr(9, W), mao: [[0, VW], A] }), VW)); ok(!podeConjurar(cena({ campo: terr(8, W), mao: [[0, VW], A] }), VW), 'oito não'); const e = cena({ campo: [[0, VW]], mao: [A] }); igual(pt(e, objN(e, 0, VW)), [11, 9]); ok(subs(e, objN(e, 0, VW)).includes('Eldrazi'));
+});
+prova(VW, 'oponentes não conjuram mágicas de valor de mana par (zero é par): VM 0, 2 e 4 fora; VM 1, 3 e 5 liberadas', () => {
+  const e = cena({ campo: [[0, VW]], mao: [A] }); const l = opcoesDele(e, [LB, OT, DV, 'Chart a Course', 'Fact or Fiction', 'Opt', 'Mulldrifter']);
+  ok(l.includes(LB) && l.includes(DV) && l.includes('Opt'), 'ímpares (1, 3, 1): ' + l); ok(!l.includes(OT) && !l.includes('Chart a Course') && !l.includes('Fact or Fiction'), 'pares (0, 2 e 4) fora: ' + l);
+});
+prova(VW, 'sem o Void Winnower as mesmas mágicas pares são conjuráveis (controle); as minhas mágicas pares passam', () => {
+  const c = cena({ campo: [], mao: [A] }); const l = opcoesDele(c, ['Chart a Course', OT]); ok(l.includes('Chart a Course') && l.includes(OT), 'sem o Winnower: ' + l);
+  const e = cena({ campo: [[0, VW], ...terr(2, IS)], mao: [[0, 'Chart a Course'], A] }); ok(podeConjurar(e, 'Chart a Course'), 'minha mágica de VM 2 é livre');
+});
+prova(VW, 'oponentes não bloqueiam com criaturas de valor de mana par; as ímpares (1 e 5) bloqueiam', () => {
+  const e = cena({ campo: [[0, VW], [1, 'Fog Bank'], [1, OT], [1, GB], [1, HG], [1, LE], [1, 'Serra Angel']], mao: [A] }); const l = bloqueadores(e, VW); igual(l.sort(), [LE, 'Serra Angel'].sort(), 'só VM 1 e 5: ' + l);
+});
+prova(VW, 'se o Void Winnower sai do campo as restrições acabam', () => {
+  const e = cena({ campo: [[0, VW]], mao: [A] }); sai(e, objN(e, 0, VW)); const l = opcoesDele(e, ['Chart a Course']); ok(l.includes('Chart a Course'), 'volta a poder: ' + l);
+  const f = cena({ campo: [[0, VW], [1, GB]], mao: [A] }); sai(f, objN(f, 0, VW)); f.por(0, HG); igual(bloqueadores(f, HG), [GB], 'o Urso volta a bloquear');
+});
+
+// ---------- Unleash Fury ----------
+const UF = 'Unleash Fury';
+prova(UF, '{1}{R} instantânea: dobra o poder da criatura alvo até o fim do turno (Urso 2/2 → 4/2; Hill Giant 3/3 → 6/3); resistência igual', () => {
+  const e = cena({ campo: [...terr(2, MT), [0, GB], [0, HG]], mao: [[0, UF], A] }); joga(e, UF, alvoN(e, GB)); igual(pt(e, objN(e, 0, GB)), [4, 2]); igual(pt(e, objN(e, 0, HG)), [3, 3], 'a outra não');
+  ok(podeConjurar(cena({ campo: [[0, MT], [0, W], [0, GB]], mao: [[0, UF], A] }), UF), 'dois terrenos'); ok(!podeConjurar(cena({ campo: [[0, MT], [0, GB]], mao: [[0, UF], A] }), UF), 'um não'); ok(!podeConjurar(cena({ campo: [...terr(2, W), [0, GB]], mao: [[0, UF], A] }), UF), 'sem vermelho não');
+});
+prova(UF, 'qualquer criatura é alvo (também a do oponente); com bônus já aplicado dobra o poder ATUAL (Urso +2 da Bonesplitter = 4 → 8); duas vezes: 2 → 4 → 8', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(2, MT), [0, GB], [1, HG]], mao: [[0, UF], A] }); M.avancar(e); conj(e, UF); resolveTudo(e, ou(noAlvo(e, l), alvoN(e, HG))); ok(l.includes(GB) && l.includes(HG), 'as duas: ' + l); igual(pt(e, objN(e, 1, HG)), [6, 3], 'a do oponente');
+  const f = cena({ campo: [...terr(4, MT), [0, GB]], mao: [[0, UF], [0, UF], A] }); joga(f, UF, alvoN(f, GB)); igual(M.poder(f, objN(f, 0, GB)), 4); joga(f, UF, alvoN(f, GB)); igual(M.poder(f, objN(f, 0, GB)), 8, 'dobrou de novo');
+  const g = cena({ campo: [...terr(2, MT), ...terr(1, W), [0, GB], [0, 'Bonesplitter']], mao: [[0, UF], A] }); M.avancar(g); ativa(g, 'Bonesplitter'); resolveTudo(g, alvoN(g, GB)); igual(M.poder(g, objN(g, 0, GB)), 4, 'equipada: 4'); joga(g, UF, alvoN(g, GB)); igual(M.poder(g, objN(g, 0, GB)), 8, 'dobra o poder total');
+});
+prova(UF, 'dura só até o fim do turno e de verdade no combate: 4 de dano no jogador', () => {
+  const e = cena({ campo: [...terr(2, MT), [0, GB]], mao: [[0, UF], A] }); joga(e, UF, alvoN(e, GB)); ataca(e, GB); igual(vida(e, 1), 36); andaAte(e, 'manutencao'); igual(pt(e, objN(e, 0, GB)), [2, 2], 'voltou');
+});
+
+// ---------- Prismatic Lens ----------
+const PRL = 'Prismatic Lens';
+prova(PRL, '{2} artefato: {T}: adiciona {C}', () => {
+  ok(podeConjurar(cena({ campo: terr(2, W), mao: [[0, PRL], A] }), PRL)); ok(!podeConjurar(cena({ campo: terr(1, W), mao: [[0, PRL], A] }), PRL), 'uma não'); const e = cena({ campo: [[0, PRL]], mao: [A] }); igual(manaDe(e, PRL).map((p: any) => p.C || 0).filter((x: number) => x > 0).length > 0, true, 'produz C'); ok(M.temTipo(e, objN(e, 0, PRL), 'Artifact'));
+  const f = cena({ campo: [[0, PRL]], mao: [[0, SR], A] }); ok(podeConjurar(f, SR), 'Sol Ring {1} paga com a Lente');
+});
+prova(PRL, '{1},{T}: uma cor à escolha — a Lente sozinha não faz cor (não conjura Lightning Bolt)', () => {
+  ok(!podeConjurar(cena({ campo: [[0, PRL]], mao: [[0, LB], A] }), LB), 'sozinha: só incolor');
+});
+prova(PRL, 'com um terreno incolor para pagar o {1}: faz {R} e conjura Lightning Bolt; faz {U} (Divination {2}{U} com três terrenos) e {G}', () => {
+  ok(podeConjurar(cena({ campo: [[0, PRL], [0, W]], mao: [[0, LB], A] }), LB), 'Wastes paga o {1}, a Lente dá {R}');
+  ok(podeConjurar(cena({ campo: [[0, PRL], ...terr(3, W)], mao: [[0, DV], A] }), DV), 'Divination {2}{U}'); ok(!podeConjurar(cena({ campo: [[0, PRL], ...terr(2, W)], mao: [[0, DV], A] }), DV), 'com dois terrenos o saldo é só 2');
+  ok(podeConjurar(cena({ campo: [[0, PRL], [0, W], [0, GB]], mao: [[0, 'Giant Growth'], A] }), 'Giant Growth'), '{G}');
+});
+prova(PRL, 'duas cores no mesmo feitiço precisam de duas fontes: Lente + um terreno só dá UMA cor ({R}{R} não)', () => {
+  ok(!podeConjurar(cena({ campo: [[0, PRL], [0, W]], mao: [[0, 'Counterspell'], A] }), 'Counterspell'), 'Counterspell UU: não');
+});
+
+// ---------- Orim's Chant ----------
+const OC = "Orim's Chant";
+const chantAlvo = (j: number, v: boolean) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.chute === v) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+prova(OC, '{W} instantânea; kicker {W}: dois terrenos para o chute', () => {
+  ok(podeConjurar(cena({ campo: [[0, PL]], mao: [[0, OC], A] }), OC)); ok(!podeConjurar(cena({ campo: [[0, W]], mao: [[0, OC], A] }), OC), 'sem branco não');
+  const e = cena({ campo: [[0, PL]], mao: [[0, OC], A] }); M.avancar(e); conj(e, OC); ok(e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.chute), 'com um terreno sem chute'); const f = cena({ campo: terr(2, PL), mao: [[0, OC], A] }); M.avancar(f); conj(f, OC); igual(f.perg.ops.map((o: any) => !!o.v?.chute).sort(), [false, true]);
+});
+reprovada(OC, 'o jogador alvo não pode conjurar mágicas neste turno: eu mesmo (as minhas deixam de ser oferecidas e não se conjuram)', 'mirando em mim a restrição existe (naoConjura é verdadeiro) mas Lightning Bolt continua oferecida e é conjurada normalmente', () => {
+  const e = cena({ campo: [...terr(2, PL), [0, MT]], mao: [[0, OC], [0, LB], A] }); joga(e, OC, chantAlvo(0, false)); const o = conjuraveis(e); ok(!o.includes(LB) && !o.includes(OT), 'nenhuma mágica minha: ' + o);
+});
+prova(OC, 'o jogador alvo é o oponente: com a prioridade dele ele não conjura Bolt (sem a Cantiga conjurava)', () => {
+  const sem = opcoesDele(cena({ campo: [], mao: [A] }), [LB]); ok(sem.includes(LB), 'controle: sem a Cantiga ele conjura');
+  const e = cena({ campo: terr(2, PL), mao: [[0, OC], A] }); e.por(1, LB, { zona: 'mao' }); e.por(1, MT); joga(e, OC, chantAlvo(1, false)); e.turno.ativo = 1; e.perg = null!; M.avancar(e); let visto = false; const l: string[] = [];
+  for (let g = 0; g < 5 && e.perg && e.turno.n === 2; g++) { if (e.perg.j === 1) { visto = true; l.push(...e.perg.ops.filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n)); } respE(e, (o: any) => o.a === 'passar'); }
+  ok(!l.includes(LB), 'ele não pode conjurar Bolt (visto=' + visto + '): ' + l);
+});
+prova(OC, 'com chute: nenhuma criatura pode atacar neste turno (as minhas não atacam)', () => {
+  const e = cena({ campo: [...terr(2, PL), [0, HG]], mao: [[0, OC], A] }); joga(e, OC, chantAlvo(1, true)); let atq = 0; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'atacar') atq += p.ops.filter((o: any) => o.a === 'atacar').length; return p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1; }); igual(atq, 0, 'sem atacantes possíveis'); igual(vida(e, 1), 40);
+  const f = cena({ campo: [...terr(2, PL), [0, HG]], mao: [[0, OC], A] }); joga(f, OC, chantAlvo(1, false)); let n = 0; andaAte(f, 'principal2', (p: any) => { if (p.tipo === 'atacar') { n += p.ops.filter((o: any) => o.a === 'atacar').length; return p.ops.findIndex((o: any) => o.a === 'atacar'); } return -1; }); ok(n > 0, 'sem chute posso atacar');
+});
