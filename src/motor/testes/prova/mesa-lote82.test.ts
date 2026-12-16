@@ -348,7 +348,7 @@ reprovada('Sphere Grid', 'Destrancar: criaturas minhas com marcadores +1/+1 têm
 
 // ---------- Goblin Engineer ----------
 const GE = 'Goblin Engineer';
-reprovada('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato (valor ≤ 3) do cemitério; o artefato sacrificado já está no cemitério e pode ser o alvo', 'sem outro artefato no cemitério a habilidade nem é oferecida: o alvo é exigido antes de pagar o custo, mas o artefato sacrificado como custo é alvo legal (Oracle). Buscar para o cemitério, valor ≤ 3, não devolver Wurmcoil e restrições saem certo', () => {
+prova('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato (valor ≤ 3) do cemitério; o alvo vem antes do custo, o artefato sacrificado não pode ser o alvo (ruling 2021-03-19)', () => {
   const b = cena({ campo: terr(2, MT), mao: [[0, GE], A] }); noGrim(b, SR); noGrim(b, GB); const l0: string[] = []; const m = mao(b), g = grim(b);
   joga(b, GE, ou(veOps(b, l0), escolhe(b, SR))); igual(pt(b, objN(b, 0, GE)), [1, 2]); ok(cemit(b).includes(SR), 'Sol Ring no cemitério'); ok(!naMaoTem(b, SR)); igual(mao(b), m - 1); igual(grim(b), g - 1); ok(l0.includes(SR) && !l0.includes(GB), 'só artefatos');
   const r = cena({ campo: terr(2, MT), mao: [[0, GE], A] }); noGrim(r, SR); joga(r, GE, ou(talvez(false), nada)); ok(!cemit(r).includes(SR), 'recusei');
@@ -356,7 +356,10 @@ reprovada('Goblin Engineer', '{R},{T}, sacrificar um artefato: devolver artefato
   meu(e, GE, ou(noAlvo(e, l), escolhe(e, OT), alvoN(e, SR))); ok(cemit(e).includes(OT), 'sacrifiquei o Ornithopter'); ok(noCampo(e, 0).includes(SR), 'Sol Ring voltou'); ok(!l.includes('Wurmcoil Engine') && !l.includes('Mind Stone'), 'alvos: ' + l);
   const a = cena({ campo: [[0, GE], [0, MT]], mao: [A] }); objN(a, 0, GE).doente = false; noCemit(a, SR); ok(!podeAtivar(a, GE), 'sem artefato');
   const c = cena({ campo: [[0, GE, { doente: true }], [0, OT], [0, MT]], mao: [A] }); noCemit(c, SR); ok(!podeAtivar(c, GE), 'enjoada');
-  const f = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(f, 0, GE).doente = false; meu(f, GE, ou(escolhe(f, SR), alvoN(f, SR))); ok(noCampo(f, 0).includes(SR) && !cemit(f).includes(SR), 'o Sol Ring sacrificado volta: ' + noCampo(f, 0) + cemit(f));
+  // ruling 2021-03-19: o alvo é escolhido antes de pagar o custo (CR 601.2c → 601.2h, via 602.2b): o artefato sacrificado não é alvo
+  const f = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(f, 0, GE).doente = false; ok(!podeAtivar(f, GE), 'só o Sol Ring a sacrificar, sem carta no cemitério: não ativa');
+  const h = cena({ campo: [[0, GE], [0, SR], [0, MT]], mao: [A] }); objN(h, 0, GE).doente = false; noCemit(h, 'Mind Stone');
+  meu(h, GE, ou(escolhe(h, SR), alvoN(h, 'Mind Stone'))); ok(noCampo(h, 0).includes('Mind Stone') && cemit(h).includes(SR), 'sacrifica o Sol Ring, volta o Mind Stone: ' + noCampo(h, 0) + cemit(h));
 });
 
 // ---------- Painful Quandary ----------
