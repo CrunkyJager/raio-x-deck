@@ -180,7 +180,7 @@ const PROC = {
       const mn = (porMana ? a.xMin : c.sacrificar.xMin) || 0;
       const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);
       if (mx < mn) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
-      x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
+      x = ask(j, 'x', M.opsXAtivar(e, a, ctx, mn, mx), { id: o.id }).v;   // só os X com alvo (alvos-x.ts)
     }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
     const modos = modalTopo(a as any) ? escolherModos(e, j, a as any, a.fx[0], ask, o.id) : null;   // 602.2b → 601.2b (Breya)

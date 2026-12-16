@@ -283,9 +283,10 @@ prova(MG, '{T}: {C}; {1},{T}: uma mana de qualquer cor', () => {
   const c = (terras: string[], n: string) => podeConjurar(cena({ campo: terras.map(t => [0, t]), mao: [[0, n], A] }), n);
   for (const n of [LE, 'Sol Ring']) ok(c([MG, W], n), n); ok(c([MG, W], 'Mother of Runes'), '{W}'); ok(!c([MG], LE), 'sem o {1} não faz cor');
 });
-reprovada(MG, '{X},{T}: vira cópia de artefato meu não-ficha de VM X', 'a habilidade de copiar artefato não é oferecida (banco anota em falta)', () => {
+prova(MG + ' (copiar)', '{X},{T}: vira cópia de artefato meu não-ficha de VM X', () => {
   const e = cena({ campo: [[0, MG], [0, W], [0, SR]], mao: [A] }); igual(ativas(e, MG), 1, 'oferece copiar'); meu(e, MG, ou(maiorX, alvoN(e, SR)));
-  igual(noCampo(e, 0).filter((n: string) => n === SR).length, 2);
+  igual(e.campo.filter((id: number) => M.dadoDe(e, e.objs[id]).n === SR).length, 2, 'virou cópia do Sol Ring (o nome efetivo, camada 1)');
+  const mg = e.objs[e.campo.find((id: number) => e.objs[id].n === MG)!]; ok(M.temTipo(e, mg, 'Artifact') && !M.temTipo(e, mg, 'Land'), 'é artefato e deixou de ser terreno');
 });
 
 const FM = 'Forsaken Monument';
