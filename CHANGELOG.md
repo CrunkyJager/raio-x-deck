@@ -8,6 +8,7 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Placar: no banco 4209 · motor joga 4209/4209 · testada em jogo 2357/4209 (banco de 30: 1538/1538; Mesa 575/578; gabarito 99/105).
 - Banco de 30 (run 49845179449, 18 máquinas): 28 de 30 decks, média +1,66, 7 melhoram, 0 pioram; +0,07 contra a v0.311. Vivi Ornitier e Rin and Seri não terminaram: a máquina 07 travou 45 min e o run foi cancelado (investigar a partida presa da Vivi).
 - Nuvem: workflow Nuvem (.github/workflows/nuvem.yml) + comando raiox-nuvem no PC: o pesado dos adeptos (bateria, partida longa, Vitest inteiro, prints da Mesa) roda numa máquina do GitHub e os arquivos mudados voltam para a pasta do adepto.
+- Adepto na nuvem: workflow Adepto (.github/workflows/adepto.yml) faz UMA tarefa fechada de um adepto (lote, conserto) numa máquina do GitHub e envia para um ramo; disparado pelo FARSEER (raiox-adepto).
 - Bateria (CI run 49857913616): Stangg 10,0 · turno 9,3 · erros 0 · IA: Krenko 25,0 / Lathril 20,0 / Edgar 45,0 (avisos de amostra pequena) · Vitest 4169 · lacunas 317. Motor: turno.ts e fx/zonas.ts de volta ao teto de tamanho.
 
 ## v0.311.0 — 16/12/2026 · Lotes 133–134, provas 58–62, eminência do comando e 9 cartas novas
