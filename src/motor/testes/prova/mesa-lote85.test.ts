@@ -561,8 +561,7 @@ prova('Giver of Runes', 'não mira a si mesma nem criatura do oponente', () => {
   const e = cena({ campo: [[0, GR], [0, GB], [0, OT], [1, HG]], mao: [A] }); const l: string[] = []; meu(e, GR, ou(noAlvo(e, l), alvoN(e, GB), cor('R')));
   ok(!l.includes(GR), 'ela mesma não: ' + l); ok(!l.includes(HG), 'do oponente não'); ok(l.includes(GB) && l.includes(OT));
 });
-reprovada('Giver of Runes', 'proteção contra INCOLOR também é opção ("from colorless or from the color of your choice")',
-  'a pergunta só oferece as cinco cores (W U B R G): incolor não aparece, então a criatura não pode ganhar proteção contra incolor (Ornithopter, Eldrazi, artefatos)', () => {
+prova('Giver of Runes', 'proteção contra INCOLOR também é opção ("from colorless or from the color of your choice")', () => {
   const e = cena({ campo: [[0, GR], [0, GB], [1, OT]], mao: [A] }); const ops: any[] = [];
   meu(e, GR, ou(alvoN(e, GB), (p: any) => { if (p.tipo === 'alvo') return -1; ops.push(...p.ops); const k = p.ops.findIndex((o: any) => o.v === 'C' || o.v === 'incolor' || o.cor === 'C'); return k; }));
   ok(ops.some((o: any) => o.v === 'C' || o.v === 'incolor' || o.cor === 'C'), 'incolor oferecido: ' + JSON.stringify(ops));

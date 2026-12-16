@@ -13570,6 +13570,15 @@ caso('715.4', 'terreno com aventura (Jidoor, Zanarkand, Lindblum, Ishgard, Midga
   const z = cena({ mao: [[0, 'Ornithopter']] }); const ex = z.por(0, 'Jidoor, Aristocratic Capital', { zona: 'exilio' }); z.turno.feito = false; z.perg = null!; M.avancar(z);
   ok(!z.perg.ops.some(o => o.a === 'terreno' && o.id === ex.id), 'exilada sem ter ido em aventura: não se joga');
 });
+caso('702.16a', 'proteção contra incolor (105.2c): escolher cor com incolor oferece C; a proteção de C barra fonte sem cor e não a colorida (Giver of Runes)', () => {
+  const e = cena({ campo: [[0, 'Giver of Runes'], [0, 'Grizzly Bears'], [1, 'Ornithopter'], [1, 'Goblin Guide']] });
+  M.avancar(e); ativa(e, 'Giver of Runes'); let cores: string[] = [];
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : p.tipo === 'escolha' ? (cores = p.ops.map(o => o.v), p.ops.findIndex(o => o.v === 'C')) : -1);
+  igual(cores, ['C', 'W', 'U', 'B', 'R', 'G'], 'incolor e as cinco cores');
+  const b = objN(e, 0, 'Grizzly Bears'), orn = objN(e, 1, 'Ornithopter'), gob = objN(e, 1, 'Goblin Guide');
+  ok(M.protegeDe(e, b, M.dadoDe(e, orn)), 'contra o Ornithopter (incolor)'); ok(!M.protegeDe(e, b, M.dadoDe(e, gob)), 'o Goblin (vermelho) não');
+  ok(!M.protKwBate('C', { cores: 'R' } as any) && M.protKwBate('C', { cores: '' } as any), 'C só bate em sem cor');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
