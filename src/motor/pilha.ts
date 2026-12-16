@@ -153,9 +153,9 @@ const PROC = {
     for (let c = M.cascatas(e, o); c > 0; c--) e.pend.push({ fonte: o.id, ts: o.ts, ctrl: j, k: 'cascata', g: { ev: 'conjura', fx: [{ op: 'descobrir', qtd: Math.max(-1, (M.dadoDe(e, o).vm || 0) - 1), cascata: true }] }, n: o.n, face: o.face ?? null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'conjura', id: o.id, j } });   // CR 702.85a/c: cada instância dispara
     const firVida = Math.floor((pl.vida || 0) / 2);                                  // firexiana que o plano paga com vida não é mana gasta (601.2h, 107.4f)
     o.manaGasta = Math.max(0, M.manaDoCusto(pl.improv || pl.delve ? pl.custo : custo, x) - firVida);   // o gatilho "if the amount of mana spent…" (603.4) é visto já no evento; o pagarMana grava o exato
-    M.evento(e, { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) });   // 601.2i: "quando conjura"
+    const evC = { ev: 'conjura', id: o.id, j, de, fontes: (pl.passos || []).map((p: { id: number }) => p.id) }, ts0 = (M.evento(e, evC), e.ts);   // 601.2i
     M.eventosAlvo(e, conc || encO ? [...alvos, [(conc || encO)!]] : alvos, o.id, true);
-    gastar(e, j, pagarMana(e, j, pl, custo, x, o));                                   // CR 601.2h (expend: Wandertale Mentor)
+    gastar(e, j, pagarMana(e, j, pl, custo, x, o)); M.temporariosNovos(e, evC, ts0);   // CR 601.2h (expend); gatilho criado pela mana paga agora (605.3)
     if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + ((c => c && c.x ? Math.max(0, c.x * x - (c.redX || 0)) : 0)(pl.custo || custo));   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h); pl.custo: o improvisar abate do X (redX)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });

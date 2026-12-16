@@ -223,7 +223,7 @@ reprovada('Obeka, Brute Chronologist', '{T}: o jogador do turno pode terminar o 
   const X = 'Obeka, Brute Chronologist'; const e = cena({ campo: [[0, X], [0, GB]], mao: [A] }); igual(pt(e, objN(e, 0, X)), [3, 4]); ok(temAtivar(e, X), '{T} oferecida'); const n = e.turno.n; ativa(e, X); resolveTudo(e, sim); if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
   ok(e.turno.n > n || e.turno.ativo === 1, 'o turno terminou'); ok(objN(e, 0, X).virada || e.turno.ativo === 0, 'Obeka virou');
 });
-reprovada('Magus Lucea Kane', 'seu início de combate: +1/+1 na criatura alvo; {T}: {C}{C}, e a próxima mágica ou habilidade com {X} do turno é copiada', 'o {T}: {C}{C} da Maga não vira fonte de mana: com ela e uma Montanha a Fireball sai sem pergunta de X (X = 0), a Maga fica desvirada e não aparece a opção mana para ela; então nada é copiado. O início de combate sai certo (+1/+1 na criatura alvo)', () => {
+prova('Magus Lucea Kane', 'seu início de combate: +1/+1 na criatura alvo; {T}: {C}{C}, e a próxima mágica ou habilidade com {X} do turno é copiada', () => {
   const X = 'Magus Lucea Kane';
   const m = cena({ campo: [[0, X], [0, GB]], mao: [A] }); inicioCombate(m, alvoN(m, GB, 0)); igual(mais1(bears(m)), 1, 'início de combate: +1/+1 no Urso');
   const e = cena({ campo: [[0, X], [0, 'Mountain']], mao: [[0, FB], A] }); igual(pt(e, objN(e, 0, X)), [1, 1]); bola(e, 2); ok(objN(e, 0, X).virada, 'a Maga virou para pagar ({C}{C} e a Montanha: X = 2)'); igual(vida(e, 1), 36, 'Fireball X = 2 e a cópia');
