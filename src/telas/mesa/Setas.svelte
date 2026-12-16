@@ -1,3 +1,9 @@
+<script lang="ts" module>
+  // reporte kanQQELi (16/12): a tela é refeita a cada lance e a seta "ia e voltava" em todos eles; a que já estava
+  // no lance anterior aparece pronta, só a nova se desenha
+  let vistas = new Set<string>();
+</script>
+
 <script lang="ts">
   // Setas da Mesa (Felipe 10/12 17h45): da carta-fonte até o alvo enquanto a mágica/habilidade está na pilha,
   // atacante → jogador/planeswalker atacado, bloqueador → atacante. Uma camada SVG por cima da mesa, cor por
@@ -8,7 +14,8 @@
   export interface Seta { de: string; para: string | string[]; cor: string; tipo: 'pilha' | 'ataque' | 'bloqueio' }
   const { mesa, setas }: { mesa: HTMLElement | null; setas: Seta[] } = $props();
 
-  type Linha = { d: string; cor: string; tipo: string; x2: number; y2: number; ang: number };
+  type Linha = { d: string; cor: string; tipo: string; x2: number; y2: number; ang: number; ja: boolean };
+  const antes = vistas;
   let linhas = $state<Linha[]>([]), larg = $state(0), alt = $state(0);
 
   // centro do elemento, relativo à mesa; lugar de jogador mira no selo de vida
@@ -22,17 +29,18 @@
   function desenhar() {
     if (!mesa) return;
     const base = mesa.getBoundingClientRect(); larg = base.width; alt = base.height;
-    const novas: Linha[] = [];
+    const novas: Linha[] = [], chaves = new Set<string>();
     for (const s of setas) {
+      const chave = s.tipo + '|' + s.de + '|' + String(s.para); chaves.add(chave);
       const a = ponto(s.de, base), b = (Array.isArray(s.para) ? s.para : [s.para]).map(p => ponto(p, base)).find(Boolean) || null; if (!a || !b || (a.x === b.x && a.y === b.y)) continue;
       // a ponta para na borda do alvo (não no meio da carta), e a linha faz uma curva leve
       const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), recuo = Math.min(dist * 0.4, Math.max(14, Math.min(b.r.width, b.r.height) * 0.45));
       const x2 = b.x - (dx / dist) * recuo, y2 = b.y - (dy / dist) * recuo;
       const mx = (a.x + x2) / 2 - dy * 0.12, my = (a.y + y2) / 2 + dx * 0.12;
       const ang = Math.atan2(y2 - my, x2 - mx) * 180 / Math.PI;
-      novas.push({ d: `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`, cor: s.cor, tipo: s.tipo, x2, y2, ang });
+      novas.push({ d: `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`, cor: s.cor, tipo: s.tipo, x2, y2, ang, ja: antes.has(chave) });
     }
-    linhas = novas;
+    linhas = novas; vistas = chaves;
   }
   // a lista muda sem refazer a tela (alvo marcado na janela de escolha): redesenha
   $effect(() => { void setas; requestAnimationFrame(desenhar); });
@@ -48,7 +56,7 @@
 {#if linhas.length}
   <svg class="ja-setas" width={larg} height={alt} viewBox="0 0 {larg} {alt}" aria-hidden="true">
     {#each linhas as l, i (i)}
-      <g class="seta {l.tipo}" style="--c:{l.cor}">
+      <g class="seta {l.tipo} {l.ja ? 'ja' : ''}" style="--c:{l.cor}">
         <path class="sombra" d={l.d} />
         <path class="linha" d={l.d} pathLength="100" />
         <polygon class="ponta" points="0,0 -13,-7 -13,7" transform="translate({l.x2.toFixed(1)},{l.y2.toFixed(1)}) rotate({l.ang.toFixed(1)})" />
@@ -66,5 +74,6 @@
   .seta .ponta { fill: var(--c); stroke: #000a; stroke-width: 1.5; opacity: 0; animation: setaPisca .2s ease-out .3s forwards; }
   @keyframes setaVai { to { stroke-dashoffset: 0; } }
   @keyframes setaPisca { from { opacity: 0; } to { opacity: 1; } }
+  .seta.ja .linha, .seta.ja .ponta { animation: none; stroke-dashoffset: 0; opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .seta .linha, .seta .ponta { animation: none; stroke-dashoffset: 0; opacity: 1; } }
 </style>

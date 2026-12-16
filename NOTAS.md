@@ -1,5 +1,11 @@
 # Notas do projeto — Raio-X do Deck
 
+## Mesa: ativar carta do campo com um clique, setas sem repetir, clique que não amplia (16/12/2026, WARLOCK, ramo `warlock-1612`)
+- Reporte 4DnbipzO ("não consigo ativar o Dungeon Descent"): o motor já oferecia (caso 602.2b em `casos.test.ts`, virar a lendária enjoada vale, 302.6; o custo é {4}, Oracle). O problema era a tela: clicar na carta do campo só ampliava, a ativação ficava no botão 🗡 do painel. Agora a opção "Ativar" leva `oid` (`perguntas.ts`) e a permanente/terreno com habilidade acende verde e ativa com um clique (`Jogar.svelte`); com mais de uma habilidade, o painel mostra só as dela (✕ todas volta). Teste: `src/mesa/ativar-campo.test.ts`.
+- Reporte kanQQELi ("carta piscando e seta indo e voltando"): a criatura atacando pisca 2 vezes só quando começa a atacar (`atkNovo`); a seta que já estava no lance anterior aparece pronta (`Setas.svelte`, módulo guarda as vistas); o comandante castável não pulsa mais sem fim; a sala da masmorra pulsa 3 vezes.
+- Reporte Jw0zlySL: botão "🔍 Clique amplia / não amplia" na barra da Mesa (localStorage `raiox-mesa-clique-amplia`). Desligado, ampliar fica no botão direito ou em segurar a carta 0,5 s (vale também no celular).
+- Testes: check 0 · Vitest `src/mesa` + `casos.test.ts` 1331 ok.
+
 ## Reporte de 12/12: Aura no comandante "virou" ele (14/12/2026, FARSEER, junta-314)
 - Causa 1 (regra certa, jogo calado): a mana da Spider Umbra saiu da Jaspera Sentinel ("{T}, vire outra criatura sua"), que virou o Stangg recém-conjurado. `mana.ts`: o comandante é o último a ser virado por `virarOutros` e o registro diz "vira X para a mana de Y". Caso em `prova/voja.test.ts`.
 - Causa 2 (Felipe 14/12: "não dá para ver o que está em quem"): a partida jogada (`Jogar.svelte`) nunca mostrava `x.an` (o narrador tira a carta presa da fileira e o replay já a mostrava). Agora Aura/Equipamento aparecem por baixo da carta em que estão, com o nome sobrando em cima (`jcCom`, `.jc-pilha` no index.html); mouse em cima levanta, clique amplia.
