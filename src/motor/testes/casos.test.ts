@@ -13557,17 +13557,10 @@ caso('510.2', 'filtro ctrl feridosCombatePorEste ("whose controller was dealt co
   M.avancar(e); ok(!opsDe(e, 'ativar').some(o => o.id === h.id && o.k === 1), 'uma vez por turno');
   const c = mk(); ativaX(c.e, c.h, 2); igual(c.e.jogs[1].zonas.cemiterio.length, 0, 'controle: sem dano de combate, nada');
 });
-for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
-  banco.faltas.clear();
-  let erro: unknown = null;
-  try { c.fn(ctx); } catch (err) { erro = err; }
-  if (banco.faltas.size) return ctx.skip(`faltam no banco/cartas: ${[...banco.faltas].sort().join(', ')}`);
-  if (erro) throw erro;
-});
 caso('603.5', 'Sanctum of Calm Waters: "you may draw X. If you do, discard a card" — o sim do gatilho vale como "se fizer" (descarta); não = nada', () => {
   for (const quer of [true, false]) {
     const e = cena({ campo: [[0, 'Sanctum of Calm Waters']], mao: [[0, 'Forest'], [0, 'Island']], passo: 'compra' });
-    andaAte(e, 'principal1');
+    andaAte(e, 'principal1'); M.avancar(e);   // andaAte para antes de pôr na pilha o gatilho do começo da fase
     const mao0 = e.jogs[0].zonas.mao.length, grim0 = e.jogs[0].zonas.grimorio.length;
     let perguntou = 0;
     resolveCom(e, p => p.tipo === 'talvez' && p.ctx && p.ctx.op === 'gatilho' ? (perguntou++, quer ? 0 : 1) : -1);
@@ -13583,4 +13576,12 @@ caso('605.3', "conserto 16/12: Magus Lucea Kane — o {T}: {C}{C} com gatilho 'n
   igual(e.perg.tipo, 'x'); ok(e.perg.ops.some(o => o.v === 2), 'X = 2 com {C}{C} da Maga e a Montanha');
   respE(e, o => o.v === 2); alvoJog(e, 1); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.j === 1 || o.a === 'pronto') : -1);
   ok(e.campo.every(id => e.objs[id].virada), 'a Maga virou'); igual(e.jogs[1].vida, 36, 'a Fireball e a cópia');
+});
+// registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
+for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
+  banco.faltas.clear();
+  let erro: unknown = null;
+  try { c.fn(ctx); } catch (err) { erro = err; }
+  if (banco.faltas.size) return ctx.skip(`faltam no banco/cartas: ${[...banco.faltas].sort().join(', ')}`);
+  if (erro) throw erro;
 });

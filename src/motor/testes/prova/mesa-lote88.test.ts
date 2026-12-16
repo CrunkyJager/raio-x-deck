@@ -206,8 +206,8 @@ prova('Sneak Attack', '{3}{R} encantamento; {R}: ponho uma criatura da MÃO no c
   const e = sa(); meu(e, SA, escolhe(e, 'Serra Angel')); ok(noCampo(e, 0).includes('Serra Angel'), 'Serra entrou sem pagar {3}{W}{W}'); const s = objN(e, 0, 'Serra Angel'); ok(kw(e, s, 'pressa'), 'pressa');
   ataca(e, 'Serra Angel'); igual(vida(e, 1), 40 - 4, 'atacou no mesmo turno (pressa)');
 });
-reprovada('Sneak Attack', 'a criatura posta é sacrificada no início do PRÓXIMO fim de turno (e só ela)', 'o gatilho atrasado dispara na etapa final mas a criatura não é sacrificada: Serra Angel continua no campo (o "todos lembrada" do sacrificar fica vazio)', () => {
-  const e = sa(); meu(e, SA, escolhe(e, 'Serra Angel')); ok(noCampo(e, 0).includes('Serra Angel')); andaAte(e, 'final'); resolveTudo(e); ok(!noCampo(e, 0).includes('Serra Angel'), 'sacrificada no fim do turno'); ok(cemit(e).includes('Serra Angel'));
+prova('Sneak Attack', 'a criatura posta é sacrificada no início do PRÓXIMO fim de turno (e só ela)', () => {
+  const e = cena({ campo: [[0, SA], [0, MT], [0, GB]], mao: [[0, 'Serra Angel'], A] }); meu(e, SA, escolhe(e, 'Serra Angel')); ok(noCampo(e, 0).includes('Serra Angel')); andaAte(e, 'principal2'); ok(noCampo(e, 0).includes('Serra Angel'), 'ainda no campo antes do fim'); andaAte(e, 'final'); M.avancar(e); resolveTudo(e); ok(!noCampo(e, 0).includes('Serra Angel'), 'sacrificada no fim do turno'); ok(cemit(e).includes('Serra Angel')); ok(noCampo(e, 0).includes(GB), 'o Urso que já estava fica');
 });
 prova('Sneak Attack', 'só criatura da mão (artefato e feitiço não); sem {R} não ativa; posso recusar e a criatura fica na mão', () => {
   const f = sa([[0, SOL], [0, LB]]); meu(f, SA, escolhe(f, SOL, LB)); ok(naMaoTem(f, SOL) && naMaoTem(f, LB), 'continuam na mão'); ok(!noCampo(f, 0).includes(SOL) && !noCampo(f, 0).includes(LB), 'Sol Ring e Bolt não entram'); const ant = cena({ campo: [[0, SA], [0, MT]], mao: [[0, SOL], [0, OT]] }); meu(ant, SA, escolhe(ant, OT)); ok(noCampo(ant, 0).includes(OT), 'a criatura (Ornithopter) entra e o Sol Ring fica'); ok(naMaoTem(ant, SOL));
