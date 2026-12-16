@@ -13881,7 +13881,7 @@ caso('603.2c', "lote 132 — Cryptcaller Chariot: descartar uma ou mais cartas d
 });
 caso('606.4', "lote 132 — Jace, the Perfected Mind −X: o jogador alvo moe três vezes X", () => {
   const C = M.carta('Jace, the Perfected Mind'); const A = C.atv[2]; igual(A.lealdade, '-X', '−X'); ok(M.fxSuportado(A.fx), 'efeito aceito');
-  igual((C.falta || []).length, 1, 'sobra só o Compleated');
+  igual((C.falta || []).length, 0, 'sem falta: o Compleated veio do prova-cartas (junta-323)');
   const e = cena({ campo: [[0, 'Jace, the Perfected Mind']] }); const jc = objN(e, 0, 'Jace, the Perfected Mind');
   const g0 = e.jogs[1].zonas.grimorio.length, c0 = e.jogs[1].zonas.cemiterio.length;
   M.executar(e, A.fx[0], { voce: 0, este: jc.id, x: 2, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { alvos: [] } } as any, null);
@@ -13959,6 +13959,7 @@ caso('115.1', "lote 134 — Tasha, the Witch Queen +1: compra uma e exila até u
   const ex = (j: number) => e.jogs[j].zonas.exilio.map((id: number) => e.objs[id]);
   igual([ex(1).length, ex(2).map((o: Obj) => o.n), e.jogs[0].zonas.mao.length - m0], [1, ['Shock'], 1], 'uma de cada oponente foi exilada; comprou uma');
   ok([...ex(1), ...ex(2)].every((o: Obj) => o.marc.page === 1), 'as duas com marcador de página');
+});
 caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana escolhe a sua cor — Relic of Sauron dá as 6 combinações de 2 entre U/B/R e paga {U}{B}; Gilded Lotus ("de uma cor só") não', () => {
   const e = cena({ campo: [[0, 'Relic of Sauron']] });
   igual(M.fontesDeMana(e, 0)[0].pacotes.map(M.fmtMana).sort(), ['BB', 'BR', 'RR', 'UB', 'UR', 'UU']);
