@@ -1,5 +1,16 @@
 # Notas do projeto — Raio-X do Deck
 
+## Reprovadas do lote 88 e fila "falta", por causa (16/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-falta1`)
+- Casos novos em `src/motor/testes/prova/mesa-falta1.test.ts` (cartas) e casos de regra no fim de `casos.test.ts`. **Atenção:** o laço que registra os casos de `casos.test.ts` estava antes dos dois últimos `caso()` (Sanctum, Magus Lucea Kane), que nunca rodavam; agora fica no FIM do arquivo (caso novo vai antes dele).
+- **Sneak Attack** (reprovada): o motor já sacrificava. `andaAte(e, passo)` para no começo da etapa ANTES de pôr os gatilhos de início de etapa (inclusive atrasados) na pilha; com `e.perg` nulo o `resolveTudo` não faz nada → chamar `M.avancar(e)` antes (como o `inicioCombate` do lote 47). Mesmo fluxo suspeito: Beledros Witherbloom (lote 87).
+- **Exatamente X alvos** (`pilha/escolher.ts` tetoXAlvos): o teto do X pelos alvos possíveis olha só os alvos dos modos escolhidos (601.2b); Heliod's Intervention com `min:'X'`. O −X de planeswalker (`xLealdade`) também tem o teto (Dyfed, the Guiding Hand escrito).
+- **Pode escolher não desvirar** (`desvirar.ts`): est `podeNaoDesvirar` → proc `desvirarTalvez` ("desvira?"; sim = desvira, o agente básico desvira). As 5 storage lands; a Mesa pergunta "X: desvirar agora?".
+- **Ficha Piloto +2 de poder**: o motor já tinha `tripulaComMais`/`selaComMais`; escrito na ficha de Rocky/Reef/Wild/Foul Roads, Valor's Flagship, Shorikai.
+- **Os marcadores que ela tinha**: gat sai + moverMarcador de doEvento (qtd tudo, LKI) serve com `paraObj {alvo}` (Resourceful Defense; 2º alvo com diferenteDe).
+- **Volta ao campo presa a…** (`fx/zonas.ts` mover anexarA): Equipamento entra preso a criatura (301.5c); Mantle of the Ancients com anexarA `{equipada:true}`.
+- **Dano como se não estivesse bloqueada** (510.1c): kw `danoComoNaoBloqueada`, `estado/dano-combate.ts` comoNaoBloqueada (pergunta a quem ataca), lida em `combate.ts`. Zilortha (Invasion of Ikoria) e Garruk, Savage Herald −7.
+- Pendências desta fila (ficaram com falta, peça maior): Echoes of Eternity (dobrar gatilho de MÁGICA incolor na pilha), Avatar's Wrath (airbend: exilar com "pode conjurar por {2}" + "só conjuram da mão"; família de 3 + 5 cartas), Rain of Riches / Alchemist's Talent (saber se mana de Tesouro pagou a mágica), Kozilek, the Great Distortion (X fixado por custo que não é mana), Chameleon (kw Mayhem: conjurar do cemitério se descartada no turno, sem exilar). `casos.test.ts` Calciform Pools e `varre-mana.test.ts` já estavam vermelhos na base (família mana de outro ramo).
+
 ## Reprovadas dos lotes 83/84 e família mana, por causa (16/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-8384`)
 - Regra nova (Felipe): consertar a causa, não a carta. Um commit por família, caso de regra genérico em `prova/casos-familias.test.ts` (ou `varre-mana.test.ts`) + o caso da carta; estado em `planejamento/provas-falhas.md` (aguardando EXARCH).
 - **Mana** (`mana-custo.ts`): fonte que se paga com ela mesma (exilar esta, tirar marcador, sacrificar esta, pôr marcador) entra no plano automático. Varredura do FARSEER virou teste: `varre-mana.test.ts` (cena A/B + lista SEM_CENA com o motivo de cada uma). Ficam manuais (manaEsc): Phyrexian Altar/Tower (sacrificar criatura), Lion's Eye Diamond (descartar a mão), +1/+1 tirado (Steam-Kin), Spirit Guide da mão.
