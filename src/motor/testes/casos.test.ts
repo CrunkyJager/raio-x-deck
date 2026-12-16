@@ -3885,6 +3885,16 @@ caso('500.8', "fases extras: Aggravated Assault na 1ª principal põe combate + 
   M.faseExtra(t, 'combate', 1); M.faseExtra(t, 'principal', 1); M.faseExtra(t, 'combate', 2);
   igual(t.turno.extras, ['combate', 'combate', 'principal'], 'a de outro efeito vai na frente; as do mesmo ficam juntas');
 });
+caso('500.8', "combate adicional SEGUIDO de principal adicional (Relentless Assault, Seize the Day, Overpowering Attack): a principal vem depois do combate extra", () => {
+  for (const n of ['Relentless Assault', 'Seize the Day', 'Overpowering Attack']) {
+    const e = cena({ passo: 'principal2' }); const cx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+    for (const f of M.carta(n).fx!) if (f.op === 'faseExtra') M.executar(e, f, cx, null);   // um ctx: a mesma resolução
+    igual(e.turno.extras, ['combate', 'principal'], n);
+  }
+  const t = cena({ passo: 'inicioCombate' }); const cx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.carta('Overpowering Attack').fx!) if (f.op === 'faseExtra') M.executar(t, f, cx, null);
+  igual(t.turno.extras || [], [], 'Overpowering Attack fora da principal: nem combate nem principal extra');
+});
 caso('500.8', "Aurelia: ataca, desvira e ganha um 2º combate; no 2º ataque não dispara de novo (1ª vez no turno); primeiroCombate", () => {
   ok(['Aurelia, the Warleader', 'Combat Celebrant', 'Genji Glove', 'Karlach, Fury of Avernus', 'Moraug, Fury of Akoum'].every(c => (M.carta(c).gat || []).every((g: Gatilho) => M.gatOk(g))), 'gatilhos aceitos');
   const e = combate([[0, 'Aurelia, the Warleader']]);
