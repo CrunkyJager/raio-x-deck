@@ -3,11 +3,11 @@
  "versao_gabarito": "T05 23/11/2026 (21 duvidosos revisados pelo Felipe)",
  "n": 109,
  "faltam": [],
- "exato": 67,
- "principal_no_gab": 76,
- "gab_nos_prev": 78,
- "sem_palpite": 19,
- "falsos": 37,
+ "exato": 68,
+ "principal_no_gab": 77,
+ "gab_nos_prev": 79,
+ "sem_palpite": 20,
+ "falsos": 35,
  "mapa": {
   "1": "voltron",
   "2": "largo",
@@ -1305,19 +1305,13 @@
    "gab_sec": [
     34
    ],
-   "prev_principal": 23,
-   "prev_todos": [
-    23
-   ],
-   "ativos": [
-    "controle"
-   ],
+   "prev_principal": null,
+   "prev_todos": [],
+   "ativos": [],
    "exato": false,
    "principal_no_gab": false,
    "gab_nos_prev": false,
-   "falsos": [
-    23
-   ],
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },
@@ -1980,19 +1974,17 @@
    "gab_sec": [
     15
    ],
-   "prev_principal": 3,
+   "prev_principal": 29,
    "prev_todos": [
-    3
+    29
    ],
    "ativos": [
-    "ataque"
+    "goad"
    ],
-   "exato": false,
-   "principal_no_gab": false,
-   "gab_nos_prev": false,
-   "falsos": [
-    3
-   ],
+   "exato": true,
+   "principal_no_gab": true,
+   "gab_nos_prev": true,
+   "falsos": [],
    "fracos": [],
    "fracos_certos": []
   },

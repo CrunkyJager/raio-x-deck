@@ -117,7 +117,7 @@ function marcasDe(c: CartaB): Marcas {
     if (o.op === 'incitar') res.goad = true;
     if ((o.modo === 'incitado' && o.afeta !== 'este') || (o.modo === 'deveAtacar' && alvoTrava(o) === 'oponentes')) res.goad = true;   // Ghoulish Impetus incita a encantada
     if (o.op === 'ganharControle') { if (o.trocaCom) { doa = true; toma = 'permanente'; } else if (o.quem && o.quem !== 'voce') doa = true; else if (o.dura === 'fimDoTurno') toma ||= 'temporario'; else toma = 'permanente'; }
-    if (o.dado !== undefined || (o.aleatorio && o.op && o.op !== 'cavar')) res.aleatorio = true;   // cavar ao acaso = só a ordem no fundo
+    if (o.dado !== undefined || o.op === 'rolarDado' || (o.aleatorio && o.op && o.op !== 'cavar')) res.aleatorio = true;   // rolarDado: Mr. House   // cavar ao acaso = só a ordem no fundo
     // pune a mão: compra/descarte do oponente (Smothering Tithe, Megrim) ou de qualquer jogador com dano/perda de vida (Phyrexian Tyranny)
     if ((o.ev === 'compra' || o.ev === 'descarta') && (o.jog === 'oponente' || o.jog === 'cadaOponente' || (o.jog === 'cadaJogador' && JSON.stringify(o.fx || []).match(/"op":"(dano|perderVida)","quem":"doEvento"/)))) res.puneCompra = true;
     const quemOponente = o.quem === 'oponente' || o.quem === 'cadaOponente' || o.quem === 'alvoJogador' || (o.quem && typeof o.quem === 'object' && 'alvo' in o.quem);
