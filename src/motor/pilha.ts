@@ -120,7 +120,7 @@ const PROC = {
     const imp = M.vidaFlash(e, j, o, impostoAlvo(e, j, alvos, false), P.gratis);      // 601.2f: Kopala, Terror of the Peaks; vida do flashback
     if (imp.g) custo = M.somaCusto(custo, { g: imp.g });
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
-    if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
+    if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
     cad = M.cadEquipe(M.cadOpc(cad, opc, d), P, d);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts); teamwork: pilha/equipe.ts
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
@@ -191,7 +191,7 @@ const PROC = {
     const alvos = escolherAlvos(e, j, a, fxEfetivo(a as any, a.fx, modos), { ...ctx, x, tirados: tir, desan }, ask);     // CR 602.2b → 601.2c
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
-    if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
+    if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }   // 119.4
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
     const exA = [...ex, ...fis.sac, ...fis.dev, ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)

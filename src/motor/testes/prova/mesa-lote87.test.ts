@@ -445,7 +445,7 @@ prova('Deep Analysis', 'flashback—{1}{U}, pague 3 de vida: conjuro do cemitér
 prova('Deep Analysis', 'flashback só no meu turno, como feitiço; com exatamente 3 de vida posso pagar (vou a 0)', () => {
   const f = cena({ campo: IL(2), mao: [A] }); noCemit(f, DA); f.jogs[0].vida = 3; ok(podeConjurar(f, DA), 'com 3 de vida posso'); const g = cena({ campo: IL(2), mao: [A] }); noCemit(g, DA); ok(!ofertaNoTurnoDele(g).includes(DA), 'feitiço: turno do oponente não');
 });
-reprovada('Deep Analysis', 'pagar 3 de vida exige ter 3: com 2 de vida o flashback não pode ser conjurado', 'com 2 de vida o flashback ainda é oferecido (o custo "pague 3 de vida" não confere a vida disponível: regra 119.4)', () => {
+prova('Deep Analysis', 'pagar 3 de vida exige ter 3: com 2 de vida o flashback não pode ser conjurado', () => {
   const e = cena({ campo: IL(2), mao: [A] }); noCemit(e, DA); e.jogs[0].vida = 2; ok(!podeConjurar(e, DA), 'com 2 de vida não');
 });
 prova('Deep Analysis', 'flashback para o oponente: ele compra 2 e eu pago 3 de vida', () => {

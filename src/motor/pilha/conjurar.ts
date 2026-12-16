@@ -264,7 +264,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   const agora = !!opts.agora && o.zona !== 'campo' && o.zona !== 'pilha';   // op jogar sem dura: na resolução, de onde estiver
   const d = M.dadoDe(e, o);
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !(o.zona === 'exilio' && permDe(e, j, o))) return false;
-  if (!opts.gratis && permVida(e, j, o) && e.jogs[j].vida < (d.vm || 0)) return false;   // 119.4: só paga vida quem tem essa vida (se vale a pena é do agente)
+  if (!opts.gratis && !M.vidaPagavel(e, j, (permVida(e, j, o) ? d.vm || 0 : 0) + (M.vidaFlash(e, j, o, {}).vida || 0))) return false;   // 119.4
   if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o) || M.lampejoMira(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)

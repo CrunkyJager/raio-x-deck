@@ -13612,6 +13612,16 @@ caso('115.7', 'família "alvo de mágica que pula as restrições": "target spel
   }
   igual(M.alvosPossiveis(e, { f: 'magica' }, { voce: 0, este: -1 }).length, 3, 'controle: "target spell" sem restrição vê as três');
 });
+caso('119.4', 'família "vida a mais que a oferta não conta": o custo de vida do flashback (Deep Analysis: "Flashback—{1}{U}, Pay 3 life") entra na conta de poder conjurar, como já entrava ao pagar', () => {
+  const oferece = (vida: number, zona: 'cemiterio' | 'mao') => {
+    const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Island']] });
+    const o = e.por(0, 'Deep Analysis', { zona }); e.jogs[0].vida = vida; M.avancar(e);
+    return opsDe(e, 'conjurar').some(x => x.id === o.id);
+  };
+  ok(!oferece(2, 'cemiterio'), 'com 2 de vida o flashback não é oferecido');
+  ok(oferece(3, 'cemiterio'), 'com 3 é (vai a 0)');
+  ok(oferece(2, 'mao'), 'controle: da mão não há vida a pagar');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

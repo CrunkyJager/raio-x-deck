@@ -7,6 +7,9 @@ import { porFlash } from './permissoes';
 const kwDe = (e: Estado, o: Obj, k: string) => (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === k && x.custo);
 
 // "Flashback—{1}{U}, Pay 3 life" (Deep Analysis, 702.34a): a vida do kw (pagar.vida) entra como custo a mais (601.2f, 119.4)
+// pagar N de vida como custo (119.4, 119.8): ter N de vida, vida que pode mudar e vida não proibida como custo. A mesma
+// conta para oferecer a mágica (conjurar.ts) e para desistir no meio (pilha.ts): o que não paga nem é oferecido
+M.vidaPagavel = (e: Estado, j: number, v?: number) => !v || (e.jogs[j].vida >= v && !M.vidaFixa(e, j) && !M.custoProibido(e, 'vida'));
 M.vidaFlash = (e: Estado, j: number, o: Obj, imp: any, gratis?: boolean) => {
   const k = !gratis && porFlash(e, j, o) ? kwDe(e, o, 'flashback') : null;
   const v = k && k.pagar && Number.isInteger(k.pagar.vida) ? k.pagar.vida : 0;
