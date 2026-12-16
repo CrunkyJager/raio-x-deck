@@ -340,7 +340,7 @@ prova('Kambal, Profiteering Mayor', 'fichas do oponente: para cada uma crio uma 
 
 // ---------- Sphere Grid ----------
 const SG = 'Sphere Grid';
-reprovada('Sphere Grid', 'Destrancar: criaturas minhas com marcadores +1/+1 têm alcance e atropelar', 'o banco anota em falta: a "Unlock Ability" (alcance e atropelar para criaturas com marcador +1/+1) não existe; o marcador no dano de combate a jogador sai certo', () => {
+prova('Sphere Grid', 'Destrancar (Unlock Ability, palavra de habilidade): criaturas minhas com marcadores +1/+1 têm alcance e atropelar', () => {
   const e = cena({ campo: [[0, SG], [0, GB]], mao: [A] }); objN(e, 0, GB).doente = false; ataca(e, GB); const u = objN(e, 0, GB); igual(marc(u), 1);
   ok(kw(e, u, 'alcance') && kw(e, u, 'atropelar'), 'com marcador: alcance e atropelar'); igual(pt(e, u), [3, 3]);
   const n = entra(e, HG); ok(!kw(e, n, 'alcance') && !kw(e, n, 'atropelar'), 'sem marcador não ganha');

@@ -13517,6 +13517,14 @@ caso('605.3a', 'família "mana em qualquer combinação": Calciform Pools ({1}, 
   M.avancar(s); respE(s, o => o.a === 'manaEsc' && o.id === b.id); if (s.perg && s.perg.tipo === 'x') respE(s, o => o.v === 2);
   igual([s.jogs[0].reserva.U, b.marc.storage || 0], [2, 0], 'Sand Silos: tira 2, UU');
 });
+caso('207.2c', 'palavra de habilidade ("Unlock Ability —", Sphere Grid) não tem regra: a estática vale sempre — só as minhas criaturas COM marcador +1/+1 têm alcance e atropelar', () => {
+  const e = cena({ campo: [[0, 'Sphere Grid'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Hill Giant']] });
+  const u = objN(e, 0, 'Grizzly Bears'), l = objN(e, 0, 'Llanowar Elves'), h = objN(e, 1, 'Hill Giant');
+  M.porMarcadores(e, u, '+1/+1', 1); M.porMarcadores(e, h, '+1/+1', 1); e.vCamada = (e.vCamada || 0) + 1;
+  ok(M.temKw(e, u, 'alcance') && M.temKw(e, u, 'atropelar'), 'Urso com marcador');
+  ok(!M.temKw(e, l, 'alcance') && !M.temKw(e, l, 'atropelar'), 'Elfo sem marcador não');
+  ok(!M.temKw(e, h, 'alcance') && !M.temKw(e, h, 'atropelar'), 'criatura do oponente com marcador não');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;
