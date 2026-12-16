@@ -1445,6 +1445,7 @@
    "enum": [
     "fimDoTurno",
     "proximoTurnoSeu",
+    "fimProximoTurnoSeu",
     "proximoFinalSeu",
     "enquantoAnexado",
     "enquantoNoCampo",

@@ -818,6 +818,8 @@ export interface RxCustoAtv {
 export type RxDura =
   | 'fimDoTurno'
   | 'proximoTurnoSeu'
+  /** "until the end of your next turn" (Light Up the Stage): acaba na limpeza do próximo turno seu, não no começo (611.2b) */
+  | 'fimProximoTurnoSeu'
   | 'proximoFinalSeu'
   | 'enquantoAnexado'
   | 'enquantoNoCampo'

@@ -374,7 +374,7 @@ prova(LU2, 'o mana do Raio sai do exílio: conjura e causa dano', () => {
 prova(LU2, 'a permissão acaba: dois turnos meus depois não posso mais jogar as cartas exiladas', () => {
   const d = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(d, LB); noGrim(d, SW); joga(d, LU2); proximoMeu(d); proximoMeu(d); ok(!conjuraveis(d).includes(LB), 'dois turnos depois: acabou');
 });
-reprovada(LU2, 'posso jogar as cartas exiladas até o fim do meu PRÓXIMO turno (não só neste)', 'a permissão acaba no começo do meu próximo turno: no turno seguinte o Raio exilado não é oferecido (proximoTurnoSeu dura só até o começo, Oracle diz até o fim)', () => {
+prova('Light Up the Stage', 'posso jogar as cartas exiladas até o fim do meu PRÓXIMO turno (não só neste)', () => {
   const e = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(e, LB); noGrim(e, SW); joga(e, LU2); proximoMeu(e); ok(exil(e).includes(LB), 'segue no exílio'); ok(conjuraveis(e).includes(LB), 'no meu próximo turno ainda posso: ' + conjuraveis(e));
   const t = cena({ campo: terr(3, MT), mao: [[0, LU2], A] }); noGrim(t, MT); joga(t, LU2); proximoMeu(t); const c0 = noCampo(t).length; terreno(t, MT); igual(noCampo(t).length, c0 + 1, 'terreno do exílio no próximo turno');
 });
