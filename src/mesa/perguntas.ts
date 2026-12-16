@@ -5,6 +5,7 @@ import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { SALA_TEXTO } from './salas';
 import { resumirEfeito, resumirPermanente } from './resumo-efeito';
+const MARC_PT: Record<string, string> = { poison: 'veneno', veneno: 'veneno', energy: 'energia', experience: 'experiência', rad: 'radiação', ticket: 'bilhete', loyalty: 'lealdade', charge: 'carga', time: 'tempo', lore: 'saga', oil: 'óleo', shield: 'escudo', stun: 'atordoar' };
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
@@ -91,7 +92,11 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'marcadores': return `${op.q} marcadores nela`; case 'fichas': return `${op.q} Servos 1/1`;
       case 'pagar': if (p.tipo === 'custoCombate') { const c = p.ctx.custo; return `Pagar {${c.g}}${c.p.map((x: string) => '{' + x + '}').join('')} (${p.ctx.n} criatura${p.ctx.n > 1 ? 's' : ''})`; } return 'Pagar a vida';
       case 'naoPagar': return p.tipo === 'custoCombate' ? (p.ctx.tipo === 'atacar' ? 'Não pagar (essas não atacam)' : 'Não pagar (essas não bloqueiam)') : 'Não pagar (entra virado)'; case 'revelar': return 'Revelar ' + nomeOp(e.objs[op.rid]);
-      case 'proliferar': return op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob);
+      case 'proliferar': {   // reporte W0LA (16/12): dizer o que cada um ganha (+1 de cada tipo de marcador que já tem, 701.34a)
+        const ms: Record<string, number> = op.jog !== undefined ? { ...(e.jogs[op.jog].veneno ? { veneno: e.jogs[op.jog].veneno } : {}), ...(e.jogs[op.jog].marc || {}) } : (ob && ob.marc) || {};
+        const l = Object.entries(ms).filter(([, n]) => n > 0).map(([t, n]) => `${MARC_PT[t] || t} ${n} → ${n + 1}`);
+        return (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob)) + (l.length ? ` (+1 ${l.join(', ')})` : '');
+      }
       case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
       case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
       case 'masmorra': { const s0 = M.MASMORRAS[op.nome]?.salas[0]?.n; return `Entrar em ${op.nome} (1ª sala, ${s0}: ${SALA_TEXTO[s0] || 'o efeito dela acontece'})`; }
@@ -193,7 +198,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
           if (o.a === 'terreno' && o.face === undefined && ob.zona === 'mao' && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a });
           else if (o.a === 'conjurar' && ob.cmd && ob.zona === 'comando' && !ops.some(x => x.v === cmdV(ob))) ops.push({ v: cmdV(ob), n: ob.n, k });
           else if (o.a === 'conjurar' && ob.zona === 'mao' && o.face === undefined && !o.baixo && !o.semVida && !o.normal && !ops.some(x => x.v === i)) ops.push({ v: i, n: ob.n, k, a: o.a, lac: !!(lacs[s.daVez][i] && lacs[s.daVez][i]!.length) });
-          else ops.push({ v: 'eq' + k, n: o.a === 'ativar' ? `Ativar ${ob.n}` : o.semVida ? `Conjurar ${ob.n} pagando a mana (sem pagar vida)` : o.normal ? `Conjurar ${ob.n} pelo custo normal (sem o alternativo)` : o.baixo ? `Conjurar ${ob.n} virada para baixo por {3} (${o.baixo === 'disfarce' ? 'disfarce' : 'metamorfose'})` : o.a === 'virarParaCima' ? `Desvirar ${ob.n} (paga ${((c: any) => (c.g ? '{' + c.g + '}' : '') + (c.p || []).map((s: string) => '{' + s + '}').join(''))(M.custoParaCima(e, ob) || {})})` : o.a === 'destrancar' ? `Destrancar ${(o.porta === 'e' ? M.carta(ob.n) : M.carta(ob.n).faces[0]).n} (porta de ${ob.n})` : o.a === 'suspender' ? `Suspender ${ob.n} (${(M.suspenderDe(e, ob) || {}).n} marcadores de tempo)` : o.a === 'prever' ? `Prever ${ob.n} (exila virada por {2})` : o.a === 'tramar' ? `Tramar ${ob.n} (exila; num turno seguinte, conjura sem pagar)` : o.a === 'terreno' ? `Baixar ${ob.n} (${o.face != null ? 'outra face' : DE_ZONA[ob.zona] || ob.zona})` : `Conjurar ${ob.n}${o.face != null ? ' (outra face)' : ob.zona !== 'mao' ? ' (' + (DE_ZONA[ob.zona] || ob.zona) + ')' : ''}`, k });
+          else ops.push({ v: 'eq' + k, n: o.a === 'ativar' ? `Ativar ${ob.n}` : o.semVida ? `Conjurar ${ob.n} pagando a mana (sem pagar vida)` : o.normal ? `Conjurar ${ob.n} pelo custo normal (sem o alternativo)` : o.baixo ? `Conjurar ${ob.n} virada para baixo por {3} (${o.baixo === 'disfarce' ? 'disfarce' : 'metamorfose'})` : o.a === 'virarParaCima' ? `Desvirar ${ob.n} (paga ${((c: any) => (c.g ? '{' + c.g + '}' : '') + (c.p || []).map((s: string) => '{' + s + '}').join(''))(M.custoParaCima(e, ob) || {})})` : o.a === 'destrancar' ? `Destrancar ${(o.porta === 'e' ? M.carta(ob.n) : M.carta(ob.n).faces[0]).n} (porta de ${ob.n})` : o.a === 'suspender' ? `Suspender ${ob.n} (${(M.suspenderDe(e, ob) || {}).n} marcadores de tempo)` : o.a === 'prever' ? `Prever ${ob.n} (exila virada por {2})` : o.a === 'tramar' ? `Tramar ${ob.n} (exila; num turno seguinte, conjura sem pagar)` : o.a === 'terreno' ? `Baixar ${ob.n} (${o.face != null ? 'outra face' : DE_ZONA[ob.zona] || ob.zona})` : `Conjurar ${ob.n}${o.face != null ? ' (outra face)' : ob.zona !== 'mao' ? ' (' + (DE_ZONA[ob.zona] || ob.zona) + ')' : ''}`, k, ...(o.a === 'ativar' && ob.zona === 'campo' ? { oid: o.id } : {}) });   // oid: a carta no campo também ativa com um clique (reporte 4DnbipzO, Dungeon Descent)
         });
         const mana = M.somaMana(J.reserva) + M.fontesDeMana(e, s.daVez).length;
         // ativo = turno de quem decide (a tela não corre o relógio de 5 s na fase principal dele)
