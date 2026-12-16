@@ -200,8 +200,10 @@ prova('Cabal Stronghold', '{C}; {3},{T}: {B} por Pântano básico meu', () => {
   const na = (pantanos: string[]) => { const e = cena({ campo: [[0, CS_], ...pantanos.map(x => [0, x]), ...terr(3, W)], mao: [A] }); const cs = objN(e, 0, CS_); M.avancar(e); for (let i = 0; i < 3; i++) respE(e, (o: any) => o.a === 'mana' && e.objs[o.id].n === W); respE(e, (o: any) => o.a === 'mana' && o.id === cs.id && o.k === 1); return (e.jogs[0] as any).reserva.B; };
   igual(na([SW, SW]), 2, 'um {B} por Pântano básico'); igual(na([SW, 'Witch\'s Cottage']), 1, 'o não básico não conta'); igual(na([SW, SW, SW]), 3);
 });
-reprovada('Cabal Stronghold', 'a habilidade {3},{T} paga mágicas como as outras fontes de mana', 'o pagamento automático não a usa: com dois Pântanos básicos e três Wastes, Ayara ({B}{B}{B}) nem aparece para conjurar (virando os terrenos à mão, funciona)', () => {
-  ok(podeConjurar(cena({ campo: [[0, CS_], ...terr(2, SW), ...terr(3, W)], mao: [[0, AY], A] }), AY));
+prova('Cabal Stronghold', 'a habilidade {3},{T} paga mágicas como as outras fontes de mana', () => {   // conserto: o plano aceita filtro que dá menos do que custa (mana-plano.ts)
+  const com = (sw: number, w: number) => cena({ campo: [[0, CS_], ...terr(sw, SW), ...terr(w, W)], mao: [[0, AY], A] });
+  ok(podeConjurar(com(2, 3), AY)); ok(podeConjurar(com(2, 2), AY), 'um {B} ajuda a pagar o {3}'); ok(!podeConjurar(com(2, 1), AY), 'sem o {3} não'); ok(!podeConjurar(com(1, 3), AY), 'um {B} do Stronghold mais um do Pântano não bastam');
+  const e = com(2, 3); joga(e, AY); ok(noCampo(e, 0).includes(AY), 'conjurada pagando pelo plano');
 });
 
 const CG = 'Caged Sun';
@@ -220,7 +222,7 @@ prova('Dispel', 'não mira feitiço', () => {
 });
 
 const CC = 'Cabaretti Courtyard';
-reprovada('Cabaretti Courtyard', 'entra, é sacrificado; busca Montanha, Floresta ou Planície básica virada e ganho 1', 'é sacrificado ao entrar e o "quando fizer" não acontece: não busca o básico nem ganha 1 (mesmo caso do Riveteers Overlook)', () => {
+prova('Cabaretti Courtyard', 'entra, é sacrificado; busca Montanha, Floresta ou Planície básica virada e ganho 1', () => {
   for (const t of [MT, FO, PL]) { const e = cena({ mao: [[0, CC], A] }); noGrim(e, IS); noGrim(e, t); noGrim(e, MG); const l: string[] = []; terreno(e, CC, ou(vis(e, l), escolhe(e, t))); ok(cemit(e).includes(CC), 'sacrificado'); ok(noCampo(e, 0).includes(t), t); ok(objN(e, 0, t).virada, 'virado'); igual(vida(e, 0), 41); ok(!l.includes(IS) && !l.includes(MG), 'só os três: ' + l); }
 });
 
