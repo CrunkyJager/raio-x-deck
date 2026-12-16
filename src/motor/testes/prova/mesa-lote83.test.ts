@@ -607,9 +607,16 @@ prova(MR, 'só o meu: o do oponente não dobra meu mana; se ela sair volta ao no
 
 // ---- Wheel of Misfortune (banco anota "falta": só descarta e compra sete, sem o número secreto)
 const WM = 'Wheel of Misfortune';
-reprovada(WM, 'cada jogador escolhe em segredo um número; o maior número causa dano a quem o escolheu; quem não escolheu o menor descarta a mão e compra sete', 'o banco anota em falta: ninguém escolhe número, todos descartam e compram sete e ninguém leva dano (quem escolhe o menor deveria guardar a mão)', () => {
+prova('Wheel of Misfortune', 'cada jogador escolhe em segredo um número; o maior número causa dano a quem o escolheu; quem não escolheu o menor descarta a mão e compra sete', () => {
   const e = cena({ campo: terr(3, MT), mao: [[0, WM], A] }); e.por(1, LB, { zona: 'mao' }); const t: string[] = []; joga(e, WM, (p: any) => { t.push(p.tipo); return -1; });
-  ok(t.some((x: string) => ['x', 'numero'].includes(x)), 'pergunta o número secreto: ' + t); ok(vida(e, 0) < 40 || vida(e, 1) < 40, 'o maior número causa dano');
+  ok(t.some((x: string) => ['x', 'numero'].includes(x)), 'pergunta o número secreto: ' + t);
+  // eu escolho 3, o oponente 1: eu levo 3 (o maior), descarto a mão e compro sete; ele (o menor) guarda a mão
+  const n = cena({ campo: terr(3, MT), mao: [[0, WM], A, [0, HG]] }); n.por(1, LB, { zona: 'mao' });
+  joga(n, WM, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === (p.j === 0 ? 3 : 1)) : -1);
+  igual([vida(n, 0), vida(n, 1)], [37, 40], 'o maior número (3) causa 3 a quem o escolheu'); igual(mao(n), 7, 'eu descartei e comprei sete'); ok(naMaoTem(n, LB, 1) && mao(n, 1) === 1, 'o do menor guarda a mão');
+  ok(cemit(n).includes(HG), 'a minha mão foi ao cemitério');
+  const z = cena({ campo: terr(3, MT), mao: [[0, WM], A] }); z.por(1, LB, { zona: 'mao' }); joga(z, WM, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === 2) : -1);
+  igual([vida(z, 0), vida(z, 1), mao(z, 1)], [38, 38, 1], 'empate no 2: os dois levam 2 e ninguém descarta (todos escolheram o menor)');
 });
 // ---- Vraska, Betrayal's Sting (banco anota "falta": compleated, −2 e −9; o 0 e a lealdade 6 saem certos)
 const VB = "Vraska, Betrayal's Sting";

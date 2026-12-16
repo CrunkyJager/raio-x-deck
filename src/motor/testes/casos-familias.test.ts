@@ -85,3 +85,14 @@ test('701.16 — um terreno e/ou uma instantânea/feitiço (Explore the Vastland
   expect(vistas[0]).toContain('Shock'); expect(vistas[1]).not.toContain('Shock'); expect(vistas[1]).toContain('Mountain');   // depois do Raio, só terreno
   expect(e.jogs[0].vida).toBe(43); expect(e.jogs[1].vida).toBe(43);
 });
+
+// 608.2d: "each player secretly chooses a number" — op numeroSecreto (as escolhas entram juntas no fim), quem numMaior /
+// numNaoMenor e a conta {de:'escolhido', o:'maior'}; com três jogadores, o empate no maior fere os dois
+test('608.2d — número em segredo (Wheel of Misfortune, 3 jogadores): 0, 5 e 5', () => {
+  const e = cena({ jogs: 3, campo: Array(3).fill([0, 'Mountain']), mao: [[0, 'Wheel of Misfortune'], [0, 'Ornithopter']] });
+  e.por(1, 'Shock', { zona: 'mao' }); e.por(2, 'Shock', { zona: 'mao' });
+  M.avancar(e); conj(e, 'Wheel of Misfortune');
+  resolveTudo(e, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === [0, 5, 5][p.j]) : -1);
+  expect(e.jogs.map((J: any) => J.vida)).toEqual([40, 35, 35]);
+  expect(e.jogs.map((J: any) => J.zonas.mao.length)).toEqual([1, 7, 7]);   // eu (o menor) guardo o Ornithopter
+});
