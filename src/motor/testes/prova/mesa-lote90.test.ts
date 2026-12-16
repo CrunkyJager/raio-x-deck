@@ -233,3 +233,91 @@ prova(FEL, 'só na manutenção de quem controla: na do oponente, com meus 40 de
   const e = cena({ campo: [[0, FEL]], mao: [A] }); e.jogs[0].vida = 40; proxManut(e); ok(e.turno.ativo === 1 && !e.fim, 'manutenção dele: sem vitória');
   const f = cena({ campo: [[1, FEL]], mao: [A] }); f.jogs[0].vida = 40; f.jogs[1].vida = 30; proxManut(f); ok(!f.fim, 'a Felidar dele na manutenção dele com 30 de vida: nada'); proxManut(f); ok(!f.fim, 'e na minha, meus 40 não me dão vitória');
 });
+
+const noFinal = (e: any) => { andaAte(e, 'final'); if (!e.perg && !e.fim) M.avancar(e); resolveTudo(e); };
+// ---------- Parting Gust ----------
+const PG = 'Parting Gust';
+const presente = (v: boolean) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.presente === v) : -1;
+const gust = (campo: any[], v: boolean, alvo: (e: any) => (p: any) => number, mao: any[] = []) => { const e = cena({ campo: [...terr(2, PL), ...campo], mao: [[0, PG], A, ...mao] }); joga(e, PG, ou(presente(v), alvo(e))); return e; };
+const noExilio = (e: any, n: string, j = 0) => exil(e, j).includes(n);
+prova(PG, '{W}{W} instantânea: custo; a pergunta do presente oferece prometer ou não', () => {
+  ok(podeConjurar(cena({ campo: [...terr(2, PL), [1, GB]], mao: [[0, PG], A] }), PG), 'duas Planícies'); ok(!podeConjurar(cena({ campo: [[0, PL], [0, W], [1, GB]], mao: [[0, PG], A] }), PG), 'só um branco não'); ok(!podeConjurar(cena({ campo: [[0, PL], [1, GB]], mao: [[0, PG], A] }), PG), 'uma terra não');
+  const e = cena({ campo: [...terr(2, PL), [1, GB]], mao: [[0, PG], A] }); M.avancar(e); conj(e, PG); igual(e.perg.tipo, 'opcao'); igual(e.perg.ops.map((o: any) => !!o.v?.presente).sort(), [false, true], 'prometer / não prometer');
+});
+prova(PG, 'com presente: o oponente cria um Peixe 1/1 azul VIRADO e a criatura alvo fica exilada para sempre', () => {
+  const e = gust([[1, GB]], true, e => alvoN(e, GB)); const f = fichas(e, 1); igual(f.length, 1, 'uma ficha dele'); const o = f[0]; ok(subs(e, o).includes('Fish') && M.temTipo(e, o, 'Creature'), 'Peixe criatura'); igual(pt(e, o), [1, 1]); igual(M.dadoDe(e, o).cores, 'U', 'azul'); ok(o.virada, 'virado');
+  ok(noExilio(e, GB, 1), 'Urso exilado'); igual(fichas(e, 0).length, 0, 'eu não ganho ficha');
+  andaAte(e, 'manutencao'); ok(noExilio(e, GB, 1) && !noCampo(e, 1).includes(GB), 'não volta no fim do turno nem depois');
+});
+prova(PG, 'sem presente: nenhuma ficha; o exilado volta no começo do próximo fim de turno com um marcador +1/+1, sob controle do dono', () => {
+  const e = gust([[1, GB]], false, e => alvoN(e, GB)); igual(fichas(e, 1).length, 0, 'sem Peixe'); ok(noExilio(e, GB, 1) && !noCampo(e).includes(GB), 'exilada agora');
+  noFinal(e); ok(noCampo(e, 1).includes(GB), 'voltou para o dono'); const o = objN(e, 1, GB); igual(mais1(o), 1, 'marcador'); igual(pt(e, o), [3, 3]); ok(!noExilio(e, GB, 1));
+});
+prova(PG, 'qualquer criatura que não seja ficha: minha também (volta com marcador); a lista de alvos não traz fichas', () => {
+  const l: string[] = []; const e = cena({ campo: [...terr(3, MT), ...terr(2, PL), [1, GB]], mao: [[0, 'Goblin Instigator'], [0, PG], A] }); joga(e, 'Goblin Instigator'); ok(nFichas(e, 'Goblin') === 1, 'ficha Goblin');
+  M.avancar(e); conj(e, PG); resolveTudo(e, ou(presente(false), noAlvo(e, l), alvoN(e, 'Goblin Instigator')));
+  ok(l.includes(GB) && l.includes('Goblin Instigator'), 'nãoficha: ' + l); ok(!l.includes('Goblin Token'), 'a ficha não é alvo: ' + l);
+  noFinal(e); ok(noCampo(e, 0).includes('Goblin Instigator'), 'voltou'); igual(mais1(objN(e, 0, 'Goblin Instigator')), 1);
+});
+prova(PG, 'com presente e criatura minha: fica exilada (o presente vai ao oponente do mesmo jeito)', () => {
+  const e = gust([[0, GB]], true, e => alvoN(e, GB)); ok(noExilio(e, GB, 0), 'minha criatura exilada'); igual(fichas(e, 1).length, 1, 'ele recebe o Peixe');
+  andaAte(e, 'manutencao'); ok(noExilio(e, GB, 0), 'não volta');
+});
+prova(PG, 'só criatura: um artefato não é alvo', () => {
+  const l: string[] = []; gust([[1, GB], [1, 'Sol Ring']], false, e => noAlvo(e, l)); ok(!l.includes('Sol Ring'), 'Sol Ring fora: ' + l);
+});
+prova(PG, 'o marcador +1/+1 vem junto da volta: criatura que volta é um objeto novo (o dano e os marcadores antigos somem)', () => {
+  const e = cena({ campo: [...terr(2, PL), [1, GB]], mao: [[0, PG], A] }); objN(e, 1, GB).marc = { '+1/+1': 2 } as any; M.avancar(e); conj(e, PG); resolveTudo(e, ou(presente(false), alvoN(e, GB))); noFinal(e);
+  igual(mais1(objN(e, 1, GB)), 1, 'só o novo marcador: o antigo se perdeu no exílio');
+});
+
+// ---------- Pirate's Pillage ----------
+const PP = "Pirate's Pillage";
+const pilhagem = (extraMao: any[] = [[0, HG]], campo: any[] = terr(4, MT)) => { const e = cena({ campo, mao: [[0, PP], ...extraMao] }); return e; };
+prova(PP, '{3}{R} feitiço: custo de descartar uma carta — sem outra carta na mão não pode ser conjurada', () => {
+  ok(!podeConjurar(pilhagem([]), PP), 'mão só com a Pilhagem'); ok(podeConjurar(pilhagem([[0, HG]]), PP), 'com outra carta'); ok(!podeConjurar(pilhagem([[0, HG]], terr(3, MT)), PP), 'três terrenos não');
+  ok(!podeConjurar(pilhagem([[0, HG]], terr(4, W)), PP), 'sem vermelho não');
+});
+prova(PP, 'descarto uma carta (a que escolho), compro duas e crio dois Tesouros', () => {
+  const e = pilhagem([[0, HG], [0, GB], [0, LB]]); const m = mao(e); joga(e, PP, (p: any) => p.tipo !== 'acao' ? p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === GB)) : -1);
+  ok(cemit(e).includes(GB), 'o Urso foi descartado'); ok(cemit(e).includes(PP)); igual(mao(e), m - 1 - 1 + 2, 'mão: -mágica -descarte +2'); ok(naMaoTem(e, HG) && naMaoTem(e, LB), 'as outras ficam');
+  igual(tesouros(e).length, 2, 'dois Tesouros'); ok(M.temTipo(e, tesouros(e)[0], 'Artifact'), 'artefato');
+});
+prova(PP, 'os Tesouros dão mana de qualquer cor: pago um Lightning Bolt com um deles (sacrifica)', () => {
+  const e = pilhagem([[0, HG]]); e.por(0, LB, { zona: 'mao' }); joga(e, PP, escolhe(e, HG)); igual(tesouros(e).length, 2); ok(podeConjurar(e, LB), 'o Tesouro paga {R}'); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 37, 'Bolt resolveu'); igual(tesouros(e).length, 1, 'um Tesouro sacrificado');
+});
+prova(PP, 'só no meu turno e com a pilha vazia (feitiço): no turno do oponente não é oferecida, o instantâneo sim', () => {
+  const e = cena({ campo: terr(6, MT), mao: [[0, PP], [0, LB], [0, HG], A] }); const o = ofertaNoTurnoDele(e); ok(o.includes(LB), 'Bolt é oferecida: ' + o); ok(!o.includes(PP), 'Pilhagem não: ' + o);
+});
+prova(PP, 'descartar é custo: pagar com a única outra carta (Âncora) esvazia a mão antes de comprar', () => {
+  const e = pilhagem([[0, HG]]); const comprar = grim(e); joga(e, PP); igual(grim(e), comprar - 2, 'duas compras'); igual(mao(e), 2, 'a mão: duas cartas novas'); ok(cemit(e).includes(HG), 'descartei a única');
+});
+
+// ---------- Galadriel's Dismissal ----------
+const GDI = "Galadriel's Dismissal";
+const chuteGD = (v: boolean) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.chute === v) : -1;
+const faseada = (e: any, n: string, j = 0) => Object.values(e.objs).some((x: any) => x.n === n && x.dono === j && x.zona === 'faseado');
+prova(GDI, '{W} instantânea; kicker {2}{W}: com 1 terreno só sem chute; com 4, ambos os modos', () => {
+  ok(podeConjurar(cena({ campo: [[0, PL], [1, GB]], mao: [[0, GDI], A] }), GDI), 'uma Planície'); ok(!podeConjurar(cena({ campo: [[0, W]], mao: [[0, GDI], A] }), GDI), 'sem branco não');
+  const e = cena({ campo: [...terr(3, PL), [1, GB]], mao: [[0, GDI], A] }); M.avancar(e); conj(e, GDI); ok(e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.chute), 'com 3 terrenos não oferece o chute ({W}+{2}{W} = 4)');
+  const f = cena({ campo: [...terr(4, PL), [1, GB]], mao: [[0, GDI], A] }); M.avancar(f); conj(f, GDI); igual(f.perg.ops.map((o: any) => !!o.v?.chute).sort(), [false, true], 'com 4 oferece o chute');
+});
+prova(GDI, 'sem chute: a criatura alvo sai de jogo (faseada), não ataca nem bloqueia, e volta na MINHA/DELA próxima desvirar', () => {
+  const e = cena({ campo: [[0, PL], [1, GB], [0, HG]], mao: [[0, GDI], A] }); joga(e, GDI, ou(chuteGD(false), alvoN(e, GB))); ok(faseada(e, GB, 1), 'Urso faseado'); ok(!noCampo(e, 1).includes(GB), 'fora do campo'); ok(noCampo(e, 0).includes(HG), 'a minha fica');
+  ataca(e, HG); igual(vida(e, 1), 37, 'ninguém bloqueou'); andaAte(e, 'manutencao'); ok(!faseada(e, GB, 1) && noCampo(e, 1).includes(GB), 'volta no desvirar dele (próximo turno do dono)');
+});
+prova(GDI, 'criatura MINHA faseada volta só no MEU próximo turno (não no do oponente)', () => {
+  const e = cena({ campo: [[0, PL], [0, GB]], mao: [[0, GDI], A] }); joga(e, GDI, ou(chuteGD(false), alvoN(e, GB))); ok(faseada(e, GB, 0)); andaAte(e, 'manutencao'); ok(e.turno.ativo === 1 && faseada(e, GB, 0), 'na vez dele continua faseada'); proxManut(e); ok(!faseada(e, GB, 0) && noCampo(e, 0).includes(GB), 'volta no meu desvirar');
+});
+prova(GDI, 'com chute: o jogador alvo (o oponente) tem todas as criaturas faseadas; as minhas e as de um terceiro não', () => {
+  const e = cena({ jogs: 3, campo: [...terr(4, PL), [1, GB], [1, HG], [2, GB], [0, LE]], mao: [[0, GDI], A] }); joga(e, GDI, ou(chuteGD(true), alvoJ(1)));
+  ok(faseada(e, GB, 1) && faseada(e, HG, 1), 'as duas dele'); ok(noCampo(e, 2).includes(GB), 'do jogador 2 não'); ok(noCampo(e, 0).includes(LE), 'a minha não');
+});
+prova(GDI, 'com chute posso mirar a mim mesmo: minhas criaturas faseiam (defesa contra varredor)', () => {
+  const e = cena({ campo: [...terr(4, PL), [0, GB], [0, HG], [1, GB]], mao: [[0, GDI], A] }); joga(e, GDI, ou(chuteGD(true), alvoJ(0))); ok(faseada(e, GB, 0) && faseada(e, HG, 0), 'minhas'); ok(noCampo(e, 1).includes(GB), 'a dele fica');
+});
+prova(GDI, 'o que está ligado à criatura faseia junto (equipamento) e volta com ela', () => {
+  const e = cena({ campo: [...terr(3, PL), [0, GB], [0, 'Bonesplitter']], mao: [[0, GDI], A] }); M.avancar(e); ativa(e, 'Bonesplitter'); resolveTudo(e, alvoN(e, GB)); ok(M.poder(e, objN(e, 0, GB)) === 4, 'equipado: 4 de poder');
+  e.perg = null!; M.avancar(e); conj(e, GDI); resolveTudo(e, ou(chuteGD(false), alvoN(e, GB))); ok(faseada(e, GB, 0), 'Urso faseado'); ok(!noCampo(e, 0).includes('Bonesplitter'), 'Bonesplitter fase junto');
+  proxManut(e); proxManut(e); ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes('Bonesplitter'), 'voltam');
+});
