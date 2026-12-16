@@ -910,6 +910,7 @@ export interface RxFx {
     | 'manifestar'
     | 'pilhasTopo'
     | 'votar'
+    | 'terminarTurno'
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'preparar';
@@ -917,7 +918,10 @@ export interface RxFx {
    * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
    */
   talvez?: boolean;
-  decide?: 'voce';
+  /**
+   * talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka)
+   */
+  decide?: 'voce' | 'ativo';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
    */

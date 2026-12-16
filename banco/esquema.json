@@ -1539,6 +1539,7 @@
       "manifestar",
       "pilhasTopo",
       "votar",
+      "terminarTurno",
       "perderAMenosQue",
       "repetirTalvez",
       "preparar"
@@ -1550,7 +1551,11 @@
      "description": "\"may\": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': \"its controller may search\", Path to Exile); decide 'voce' = você decide por ele (\"you may have target opponent lose 1 life\", Disciple of the Vault)"
     },
     "decide": {
-     "const": "voce"
+     "enum": [
+      "voce",
+      "ativo"
+     ],
+     "description": "talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka)"
     },
     "quem": {
      "$ref": "#/$defs/jogador",

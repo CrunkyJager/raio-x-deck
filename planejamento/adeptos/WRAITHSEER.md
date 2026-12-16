@@ -20,4 +20,4 @@ Ramo conserto-1412, pasta ~/oficina/rx-wraith. Ordem: ~/oficina/ordem-wraithseer
 - Fila dividida (FARSEER 16/12): WRAITHSEER-SO (Sonnet) pega os lotes 67-69; NÃO mexer nessas 12.
 
 ## Abertas (fila)
-- Pramikon, Deadpool, Mr. House, Obeka. (16/12: Carpet, Dagger, Grenzo, Reality Chip, Riveteers, Castle Garenbrig, Maralen, Tivit consertados, aguardando EXARCH)
+- The Mycosynth Gardens (lote 73); Pramikon, Deadpool, Mr. House. (16/12: Carpet, Dagger, Grenzo, Reality Chip, Riveteers, Castle Garenbrig, Maralen, Tivit, Obeka consertados, aguardando EXARCH)

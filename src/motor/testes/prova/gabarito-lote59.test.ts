@@ -219,9 +219,14 @@ prova('Narset, Enlightened Master', 'iniciativa, resistência a magia; ataca: ex
   ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(loga(ou(alvoJ(1), sim)))); for (const n of [SR, DV, LB]) if (temConjDe(e, n, 'exilio')) conjDe(e, n, 'exilio', alvoJ(1));
   ok(objN(e, 0, SR), 'o Sol Ring saiu de graça'); igual(vida(e, 1), 34, '3 de combate e o Raio de graça'); igual(mao(e), 3, 'a Divination comprou dois'); ok(exilio(e).includes(GB) && !bears(e), 'o Urso (criatura) fica exilado'); ok(!temConjDe(e, GB, 'exilio'), 'e não pode ser conjurado');
 });
-reprovada('Obeka, Brute Chronologist', '{T}: o jogador do turno pode terminar o turno', 'a habilidade {T} de terminar o turno não é oferecida; o banco anota em falta que o motor não tem terminar o turno (723.1)', () => {
+prova('Obeka, Brute Chronologist', '{T}: o jogador do turno pode terminar o turno', () => {
   const X = 'Obeka, Brute Chronologist'; const e = cena({ campo: [[0, X], [0, GB]], mao: [A] }); igual(pt(e, objN(e, 0, X)), [3, 4]); ok(temAtivar(e, X), '{T} oferecida'); const n = e.turno.n; ativa(e, X); resolveTudo(e, sim); if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
   ok(e.turno.n > n || e.turno.ativo === 1, 'o turno terminou'); ok(objN(e, 0, X).virada || e.turno.ativo === 0, 'Obeka virou');
+  const r = cena({ campo: [[0, X]], mao: [A] }); ativa(r, X); resolveTudo(r, nao); igual([r.turno.ativo, r.turno.passo], [0, 'principal1'], 'controle: recusou, o turno segue');
+  const k = cena({ campo: [[0, X], [0, 'Kynaios and Tiro of Meletis'], [0, GB]], mao: [A] }); objN(k, 0, GB).dano = 1; const h = mao(k); ativa(k, X); resolveTudo(k, sim); if (!k.perg) M.avancar(k, (x: any) => !!x.perg);
+  igual(k.turno.ativo, 1, 'turno do oponente'); igual(mao(k), h, 'o passo final não aconteceu: Kynaios não comprou'); igual(objN(k, 0, GB).dano, 0, 'o dano saiu na limpeza');
+  const s = cena({ campo: [[0, X]], mao: [A] }); const b = s.por(1, LB, { zona: 'mao' }); M.mover(s, b.id, 'pilha'); b.pil = { alvos: [[{ jog: 0 }]], ctrl: 1 };
+  M.executar(s, { op: 'terminarTurno' } as any, { voce: 0, item: -1 } as any, () => ({ a: 'sim' })); ok(exilio(s, 1).includes(LB) && !s.pilha.length, 'o Raio da pilha foi exilado'); igual(s.turno.passo, 'limpeza');
 });
 prova('Magus Lucea Kane', 'seu início de combate: +1/+1 na criatura alvo; {T}: {C}{C}, e a próxima mágica ou habilidade com {X} do turno é copiada', () => {
   const X = 'Magus Lucea Kane';
