@@ -13646,6 +13646,19 @@ caso('608.2d', 'família "you may do cavar escrito sem talvez": "You may reveal 
   const sim = roda(true); ok(sim.nenhum, 'com talvez há "nenhuma"'); igual(sim.mao, [], 'recusei: nada na mão');
   igual(roda(false).mao, ['Sol Ring'], 'controle: sem talvez a única candidata vem');
 });
+caso('601.2c', 'família "número de alvos que depende do chute": o max contado vê os chutes já anunciados (multikicker) e min \'max\' exige exatamente esse número (Comet Storm: "choose any target, then another target for each time this spell was kicked")', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Mind Stone']] });
+  const d = M.carta('Comet Storm'), fx = d.fx, cs = e.por(0, 'Comet Storm', { zona: 'mao' });
+  const escolhe = (chute: number) => {
+    const perguntas: Opcao[][] = [];
+    const r = M.escolherAlvos(e, 0, d, fx, { voce: 0, este: cs.id, x: 1 }, comEtapa((_j: number, _t: string, ops: Opcao[]) => { perguntas.push(ops); return ops.find(o => o.a !== 'pronto')!; }), undefined, { chute });
+    return { n: r[0].length, pronto: perguntas.some(ops => ops.some(o => o.a === 'pronto')), distintos: new Set(r[0].map((x: AlvoEscolhido) => x.o ?? 'j' + x.jog)).size };
+  };
+  igual(escolhe(0), { n: 1, pronto: false, distintos: 1 }, 'sem chute: um alvo');
+  igual(escolhe(2), { n: 3, pronto: false, distintos: 3 }, 'dois chutes: três alvos diferentes, sem parar antes');
+  const pm = (min: any) => M.escolherAlvos(e, 0, { ...d, alvos: [{ ...d.alvos[0], min }] }, fx, { voce: 0, este: cs.id, x: 1 }, comEtapa((_j: number, _t: string, ops: Opcao[]) => ops[0]), undefined, { chute: 2 })[0].length;
+  igual(pm(1), 1, 'controle: com min 1 ("up to") o pronto aparece depois do primeiro e eu paro');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -370,7 +370,7 @@ prova('Comet Storm', 'X pode ser 0 e o dano vale também em criaturas (qualquer 
   const e = cena({ campo: [...terr(5, MT), [1, HG]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(0), xis(3), mira(e, HG)))); ok(cemit(e, 1).includes(HG), '3 de dano mata a Giant');
   const z = cena({ campo: terr(4, MT), mao: [[0, CS], A] }); conj(z, CS); resolveTudo(z, loga(ou(chute(0), xis(0), mira(z, 'j1')))); igual(vida(z, 1), 40, 'X = 0');
 });
-reprovada('Comet Storm', 'multikicker {1}: um alvo ADICIONAL por chute, e cada um leva X', 'o chute só aumenta o custo: o motor pergunta um único alvo e dá X só a ele (com 2 chutes mirei jogador, Hill Giant e Urso: só o primeiro levou dano)', () => {
+prova('Comet Storm', 'multikicker {1}: um alvo ADICIONAL por chute, e cada um leva X', () => {
   const e = cena({ campo: [...terr(8, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(2), xis(3), mira(e, 'j1', HG, GB)))); igual(vida(e, 1), 37, 'jogador: 3'); ok(cemit(e, 1).includes(HG) && cemit(e, 1).includes(GB), 'Giant 3 e Urso 3: os dois morrem');
   const f = cena({ campo: [...terr(6, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(f, CS); resolveTudo(f, loga(ou(chute(1), xis(2), mira(f, 'j1', GB)))); igual(vida(f, 1), 38); ok(cemit(f, 1).includes(GB) && noCampo(f, 1).includes(HG), 'um chute: dois alvos, a Giant fica fora');
 });
@@ -378,7 +378,7 @@ prova('Comet Storm', 'sem chute escolho um só alvo; cada chute custa {1} a mais
   const e = cena({ campo: [...terr(5, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(0), xis(1), mira(e, HG, GB)))); igual(vida(e, 1), 40); ok(!cemit(e, 1).includes(GB), 'segundo alvo não existe sem chute'); ok(M.resistencia(e, objN(e, 1, HG)) - (objN(e, 1, HG).dano || 0) === 2, 'só a Giant levou 1');
   const g = cena({ campo: [...terr(5, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); M.avancar(g); conj(g, CS); const ops: any[] = []; resolveTudo(g, loga((p: any) => { if (p.tipo === 'opcao') ops.push(...p.ops.map((o: any) => o.v?.chute || 0)); return -1; })); ok(Math.max(...ops) === 3, 'com 5 terras o máximo é 3 chutes (RR + 3 de chute com X=0): ' + ops);
 });
-reprovada('Comet Storm', 'os alvos são distintos: com um chute escolho dois alvos diferentes e cada um leva X', 'só um alvo é escolhido mesmo com chute (mesmo defeito do multikicker: o segundo prompt de alvo nunca aparece)', () => {
+prova('Comet Storm', 'os alvos são distintos: com um chute escolho dois alvos diferentes e cada um leva X', () => {
   const e = cena({ campo: [...terr(8, MT), [1, HG]], mao: [[0, CS], A] }); const antes: string[][] = []; conj(e, CS); resolveTudo(e, loga((p: any) => { if (p.tipo === 'opcao') return chute(1)(p); if (p.tipo === 'x') return xis(2)(p); if (p.tipo === 'alvo') { antes.push(p.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : 'j' + o.jog)); return antes.length === 1 ? p.ops.findIndex((o: any) => o.o !== undefined) : 0; } return -1; }));
   ok(antes.length === 2, 'dois alvos escolhidos'); ok(antes[1].length === antes[0].length - 1, 'o segundo prompt não repete o primeiro: ' + JSON.stringify(antes)); igual(objN(e, 1, HG).dano, 2);
 });

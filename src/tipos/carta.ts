@@ -557,9 +557,9 @@ export interface RxAlvo {
    */
   f: RxFiltro | ('qualquerAlvo' | 'jogador' | 'oponente' | 'magica' | 'habilidade' | 'magicaOuHab');
   /**
-   * mínimo de alvos (padrão 1); 'X' = exatamente X ("return X target cards", Shigeki): o X escolhido não passa do número de alvos possíveis
+   * mínimo de alvos (padrão 1); 'X' = exatamente X ("return X target cards", Shigeki): o X escolhido não passa do número de alvos possíveis; 'max' = exatamente o max contado ("choose any target, then another target for each time this spell was kicked", Comet Storm: max {conta kicker, soma 1})
    */
-  min?: number | 'X';
+  min?: number | 'X' | 'max';
   /**
    * N, 'qualquer' ou uma contagem ("up to X targets", X = as não-terreno moídas: The Wise Mothman)
    */

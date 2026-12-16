@@ -66,7 +66,7 @@ M.velFeitico = (e: Estado, j: number) => j === e.turno.ativo && PRINCIPAL.has(e.
 // escolha de alvo: {o: id, ts} (objeto) ou {jog: j}. O ts prende o objeto: mudou de zona → objeto novo (CR 400.7)
 M.alvoSuportado = (a: Alvo) => {
   const f = a.f;
-  if (a.min !== undefined && !Number.isInteger(a.min) && a.min !== 'X') return false;   // 'X': "return X target cards" (exatamente X, Shigeki; 601.2c)
+  if (a.min !== undefined && !Number.isInteger(a.min) && a.min !== 'X' && a.min !== 'max') return false;   // exatamente X ou o max (601.2c)
   if (a.dividir && a.dividir !== 'igual' && a.dividir !== true) return false;   // 'igual' = Fireball; true = à escolha ao pôr na pilha (601.2d)
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
