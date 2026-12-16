@@ -370,7 +370,7 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
     let q = M.poderDeDano(e, at); if (q <= 0) continue;
     const alvoDef = r.alvo.jog !== undefined ? (e.jogs[r.alvo.jog].saiu ? null : { jog: r.alvo.jog })
       : (e.objs[r.alvo.o] && e.objs[r.alvo.o].zona === 'campo' ? { o: r.alvo.o } : null);
-    if (!r.bloqueado) { if (alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 510.1a
+    if (!r.bloqueado || M.comoNaoBloqueada(e, at, a, ask, alvoDef)) { if (alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 510.1a
     const vivos = r.bloq.filter(b => emCombate(e, b)).map(b => e.objs[b.id]);
     const pisa = kw(e, at, 'atropelar');
     if (!vivos.length) { if (pisa && alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 509.1h, 702.19e

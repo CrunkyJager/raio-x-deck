@@ -14088,7 +14088,7 @@ for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
 caso('603.5', 'Sanctum of Calm Waters: "you may draw X. If you do, discard a card" — o sim do gatilho vale como "se fizer" (descarta); não = nada', () => {
   for (const quer of [true, false]) {
     const e = cena({ campo: [[0, 'Sanctum of Calm Waters']], mao: [[0, 'Forest'], [0, 'Island']], passo: 'compra' });
-    andaAte(e, 'principal1');
+    andaAte(e, 'principal1'); M.avancar(e);   // andaAte para antes de pôr na pilha o gatilho do começo da fase
     const mao0 = e.jogs[0].zonas.mao.length, grim0 = e.jogs[0].zonas.grimorio.length;
     let perguntou = 0;
     resolveCom(e, p => p.tipo === 'talvez' && p.ctx && p.ctx.op === 'gatilho' ? (perguntou++, quer ? 0 : 1) : -1);
@@ -14104,4 +14104,63 @@ caso('605.3', "conserto 16/12: Magus Lucea Kane — o {T}: {C}{C} com gatilho 'n
   igual(e.perg.tipo, 'x'); ok(e.perg.ops.some(o => o.v === 2), 'X = 2 com {C}{C} da Maga e a Montanha');
   respE(e, o => o.v === 2); alvoJog(e, 1); resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex(o => o.j === 1 || o.a === 'pronto') : -1);
   ok(e.campo.every(id => e.objs[id].virada), 'a Maga virou'); igual(e.jogs[1].vida, 36, 'a Fireball e a cópia');
+});
+caso('601.2c', "conserto nuvem 16/12: \"exatamente X alvos\" (min 'X') — o X não passa dos alvos possíveis, mas só no modo escolhido (601.2b: modos antes do X); Curse of the Swine e Heliod's Intervention", () => {
+  const xsDe = (e: any, xs: number[][]) => resolveCom(e, p => { if (p.tipo === 'x') { xs.push(p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === Math.max(...xs[xs.length - 1])); } return p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === (e._modo ?? 0)) : -1; });
+  const terr = Array(6).fill([0, 'Plains']);
+  const c = cena({ campo: [...Array(6).fill([0, 'Island']), [1, 'Grizzly Bears']], mao: [[0, 'Curse of the Swine']] }); const xc: number[][] = []; M.avancar(c); conj(c, 'Curse of the Swine'); xsDe(c, xc);
+  igual(Math.max(...xc[0]), 1, 'uma criatura no jogo: X até 1, não até 6');
+  const h = cena({ campo: [...terr, [1, 'Sol Ring']], mao: [[0, "Heliod's Intervention"]] }); const xh: number[][] = []; M.avancar(h); conj(h, "Heliod's Intervention"); xsDe(h, xh);
+  igual(Math.max(...xh[0]), 1, 'modo destruir: um artefato, X até 1');
+  const v = cena({ campo: [...terr, [1, 'Sol Ring']], mao: [[0, "Heliod's Intervention"]] }); (v as any)._modo = 1; const xv: number[][] = []; M.avancar(v); conj(v, "Heliod's Intervention"); xsDe(v, xv);
+  igual(Math.max(...xv[0]), 4, 'modo vida: o X vai até a mana (6 − {W}{W}), o alvo do outro modo não prende');
+});
+caso('502.3', 'conserto nuvem 16/12: "you may choose not to untap" (est podeNaoDesvirar) — só a que tem a estática pergunta; desvirada não pergunta; não = fica virada', () => {
+  for (const quer of [true, false]) {
+    const e = cena({ campo: [[0, 'Sand Silos', { virada: true }], [0, 'Hollow Trees'], [0, 'Forest', { virada: true }]], passo: 'desvirar' }); e.turno.feito = false;
+    const pergs: string[] = [];
+    andaAte(e, 'manutencao', p => { if (p.tipo === 'talvez' && p.ctx && p.ctx.op === 'desvirar') { pergs.push(e.objs[p.ctx.id].n); return quer ? 0 : 1; } return -1; });
+    igual(pergs, ['Sand Silos'], 'só a virada com a estática pergunta (Hollow Trees já estava desvirada; Forest desvira direto)');
+    const vir = (n: string) => e.objs[e.campo.find(id => e.objs[id].n === n)!].virada;
+    igual(vir('Sand Silos'), !quer, quer ? 'sim: desvirou' : 'não: continua virada'); igual(vir('Forest'), false);
+  }
+});
+caso('702.122a', 'conserto nuvem 16/12: família "ficha Piloto com 2 de poder a mais" — em toda carta do banco com esse texto a ficha leva tripulaComMais (e selaComMais quando também sela); nenhuma fica no falta', () => {
+  const ficha = (x: any): any => !x || typeof x !== 'object' ? null : x.op === 'ficha' && x.token && (x.token.sub || []).includes('Pilot') ? x.token : Object.values(x).reduce((r: any, v) => r || ficha(v), null);
+  const sela = ['Country Roads', 'Rocky Roads', 'Reef Roads', 'Wild Roads', 'Foul Roads', "Valor's Flagship"], soTripula = ["Prodigy's Prototype", 'Reckoner Bankbuster', 'Shorikai, Genesis Engine'];
+  for (const n of [...sela, ...soTripula]) {
+    const c = M.carta(n), t = ficha(c), modos = ((t && t.est) || []).filter((x: any) => x.qtd === 2 && x.afeta === 'este').map((x: any) => x.modo).sort();
+    igual(modos, sela.includes(n) ? ['selaComMais', 'tripulaComMais'] : ['tripulaComMais'], n);
+    ok(!(c.falta || []).some((f: string) => /Pilot/.test(f)), n + ': sem falta do Piloto');
+  }
+});
+caso('603.10a', 'conserto nuvem 16/12: "if it had counters on it, put those counters on…" — o gatilho de sair lê os marcadores do LKI; dois gatilhos (The Ozolith e Resourceful Defense com alvo) põem cada um os mesmos marcadores', () => {
+  const e = cena({ campo: [[0, 'The Ozolith'], [0, 'Resourceful Defense'], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const u = e.objs[e.campo[2]]; (u.marc as any)['+1/+1'] = 2; e.perg = null!; M.mover(e, u.id, 'cemiterio'); M.avancar(e);
+  resolveCom(e, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  const marc = (n: string) => (e.objs[e.campo.find(id => e.objs[id].n === n)!].marc as any)['+1/+1'] || 0;
+  igual([marc('The Ozolith'), marc('Hill Giant')], [2, 2], 'os dois receberam os 2 do Urso');
+});
+caso('301.5c', 'conserto nuvem 16/12: mover para o campo com anexarA — Aura presa ao que o encantar dela permite (303.4f) e Equipamento preso a criatura (301.5c); sem hospedeiro, fica no cemitério', () => {
+  const presos = (e: any, n: string) => M.anexosDe(e, e.objs[e.campo.find((id: number) => e.objs[id].n === n)!]).map((x: any) => x.n).sort();
+  const h = cena({ campo: [[0, 'Grizzly Bears'], ...Array(3).fill([0, 'Mountain'])], mao: [[0, 'Storm Herald']] }); h.por(0, 'Rancor', { zona: 'cemiterio' }); h.por(0, 'Bonesplitter', { zona: 'cemiterio' });
+  M.avancar(h); conj(h, 'Storm Herald'); const of: string[] = []; resolveCom(h, p => { if (p.tipo === 'um') return p.ops.findIndex((o: any) => h.objs[o.id].n === 'Grizzly Bears'); if (p.tipo !== 'escolherCarta') return -1; of.push(...p.ops.filter((o: any) => o.id !== undefined).map((o: any) => h.objs[o.id].n)); return p.ops.findIndex((o: any) => o.a === 'escolherCarta'); });
+  igual(of, ['Rancor'], 'Storm Herald oferece só Aura'); igual(presos(h, 'Grizzly Bears'), ['Rancor'], 'Rancor volta presa ao Urso'); ok(h.jogs[0].zonas.cemiterio.some(id => h.objs[id].n === 'Bonesplitter'));
+  const m = cena({ campo: [[0, 'Grizzly Bears'], ...Array(5).fill([0, 'Plains'])], mao: [[0, 'Mantle of the Ancients']] }); m.por(0, 'Bonesplitter', { zona: 'cemiterio' });
+  M.avancar(m); conj(m, 'Mantle of the Ancients'); resolveCom(m, p => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && ['Grizzly Bears', 'Bonesplitter'].includes(m.objs[o.o].n)) : -1);
+  igual(presos(m, 'Grizzly Bears'), ['Bonesplitter', 'Mantle of the Ancients'], 'Mantle: o Equipamento volta preso à encantada');
+});
+caso('510.1c', 'conserto nuvem 16/12: kw danoComoNaoBloqueada ("as though it weren\'t blocked") — bloqueada por dois, escolhe sim: todo o dano no jogador, os bloqueadores não levam nada e ainda causam dano nela (510.1d)', () => {
+  const e = cena({ campo: [[0, 'Invasion of Ikoria', { obj: { face: 0 } }], [0, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']] }); e.vCamada = (e.vCamada || 0) + 1;
+  const g = objN(e, 0, 'Hill Giant'); g.doente = false; ate(e, 'atacar'); atacaCom(e, g); fecha(e, 'atacar');
+  andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && !(p as any)._b?.includes(o.id) && ((p as any)._b = [...((p as any)._b || []), o.id])) : p.tipo === 'talvez' ? 0 : -1);
+  igual(e.jogs[1].vida, 37, 'os 3 do Gigante no jogador'); ok(objN(e, 1, 'Grizzly Bears') && objN(e, 1, 'Llanowar Elves'), 'os bloqueadores vivos'); ok(e.jogs[0].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante levou 2 + 1 e morreu (510.1d)');
+});
+// registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
+for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
+  banco.faltas.clear();
+  let erro: unknown = null;
+  try { c.fn(ctx); } catch (err) { erro = err; }
+  if (banco.faltas.size) return ctx.skip(`faltam no banco/cartas: ${[...banco.faltas].sort().join(', ')}`);
+  if (erro) throw erro;
 });
