@@ -110,3 +110,14 @@ test('502.3 — naoDesvira com afeta equipada e filtro: a criatura encantada e a
   expect([objN(g, 0, 'Hill Giant').virada, objN(g, 0, 'Forest').virada]).toEqual([true, false]);   // o Alarme é dele e trava a minha
 });
 
+// 603.2c + 608.2h: "whenever one or more … enter, … that much/that many" — a conta {de:'evento', o:'quantos'} de um gatilho em
+// grupo é o lote inteiro que entrou na mesma ação (ev.lote), não 1; fora de grupo segue ev.n (descarte/moer) ou 1
+test('603.2c — gatilho em grupo conta o lote: três Tesouros juntos (Inspired Tinkering) = 3 de dano do Ingenious Artillerist', () => {
+  const e = cena({ campo: [[0, 'Ingenious Artillerist'], ...Array(5).fill([0, 'Mountain'])], mao: [[0, 'Inspired Tinkering'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Inspired Tinkering'); resolveTudo(e);
+  expect(noCampo(e, 0).filter(n => n === 'Treasure').length).toBe(3);
+  expect(e.jogs[1].vida).toBe(37);   // um disparo, 3 de dano
+  const q = (ev: any) => M.qtdDe(e, { conta: { de: 'evento', o: 'quantos' } }, { voce: 0, ev, lki: {}, alvos: [], ilegal: {} } as any);
+  expect([q({ ev: 'entra', id: 1, lote: [{ id: 1 }, { id: 2 }] }), q({ ev: 'descartaGrupo', n: 4 }), q({ ev: 'entra', id: 1 })]).toEqual([2, 4, 1]);
+});
+

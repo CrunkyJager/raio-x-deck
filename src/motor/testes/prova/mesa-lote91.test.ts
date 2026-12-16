@@ -571,7 +571,7 @@ prova('Ingenious Artillerist', 'artefato meu entra (Sol Ring conjurado): 1 de da
 prova('Ingenious Artillerist', 'artefato que também é criatura (Ornithopter) conta: 1 de dano', () => {
   const e = artilheiro([[0, MT]], [[0, OT], A]); joga(e, OT); igual(vida(e, 1), 39);
 });
-reprovada('Ingenious Artillerist', '"um ou mais … tanto dano": dois Tesouros ao mesmo tempo (Pirate\'s Pillage) = 2 de dano, um só gatilho', 'com dois Tesouros criados juntos pelo Pirate\'s Pillage o dano é 1 (40 → 39), não 2: "that much" não conta os artefatos que entraram ao mesmo tempo', () => {
+prova('Ingenious Artillerist', '"um ou mais … tanto dano": dois Tesouros ao mesmo tempo (Pirate\'s Pillage) = 2 de dano, um só gatilho', () => {
   const e = artilheiro(terr(4, MT), [[0, PPI], [0, HG], A]); joga(e, PPI, escolhe(e, HG)); igual(tesouros(e).length, 2, 'dois Tesouros'); igual(vida(e, 1), 38, 'dois de dano');
 });
 prova('Ingenious Artillerist', 'terreno e criatura sem ser artefato não disparam (Hill Giant, Mountain)', () => {
