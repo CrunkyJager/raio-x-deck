@@ -13591,6 +13591,15 @@ caso('608.2d', '"put any number of … from among them" (cavar pega {ate:qualque
   const campo = e.campo.map(id => e.objs[id].n); ok(campo.includes('Grizzly Bears'), 'a escolhida entra'); ok(!campo.includes('Sol Ring'), 'a recusada não');
   igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto volta ao grimório (e embaralha)');
 });
+caso('601.2d', 'dividir: o total é o do efeito cuja condição vale com o X anunciado ("if X is 6 or more, twice X instead": Shatterskull Smashing)', () => {
+  for (const [x, total] of [[5, 5], [6, 12]]) {
+    const e = cena({ campo: [...Array(x + 2)].map(() => [0, 'Mountain']), mao: [[0, 'Shatterskull Smashing']] }); e.por(1, 'Hill Giant'); e.por(1, 'Grizzly Bears');
+    M.avancar(e); respE(e, o => o.a === 'conjurar' && e.objs[o.id].n === 'Shatterskull Smashing' && o.face === undefined); let maior = 0;
+    resolveCom(e, p => p.tipo === 'x' ? p.ops.findIndex(o => o.v === x) : p.tipo === 'alvo' ? Math.max(p.ops.findIndex(o => o.o !== undefined && e.objs[o.o].n === 'Hill Giant'), p.ops.findIndex(o => o.o !== undefined)) : p.tipo === 'dividir' ? (maior = Math.max(...p.ops.map(o => o.v)), 1) : -1);   // 1 = a segunda maior: o Urso leva 2
+    igual(maior + 1, total, `X=${x}: a primeira parte vai até ${total - 1} (o outro alvo leva ao menos 1)`);
+    igual(e.jogs[1].zonas.cemiterio.length, 2, `X=${x}: ${total - 2} + 2 matam os dois`);
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

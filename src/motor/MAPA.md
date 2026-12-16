@@ -68,7 +68,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/blitz.ts` | blitz: da carta (kw) ou dado por permanente (est `darBlitz`, Henzie: {1} a menos por vez que o comandante foi conjurado do comando); ímpeto, compra ao morrer, sacrifício na etapa final | 702.152 |
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
-| `pilha/escolher.ts` | escolher alvos, dividir, modos | 601.2b–d |
+| `pilha/escolher.ts` | escolher alvos, modos | 601.2b–c |
+| `pilha/dividir.ts` | dividir N entre os alvos ao conjurar; o N é o do efeito cuja condição vale (Shatterskull: X≥6 é 2X) | 601.2d |
 | `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |
 | `pilha/conjurar.ts` | se pode conjurar e por quais faces e caminhos | 601, 715, 709 |
 | `pilha/prioridade.ts` | opções de prioridade e o laço de passar | 117 |

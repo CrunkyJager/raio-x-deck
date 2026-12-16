@@ -557,7 +557,7 @@ const muralha = (e: any) => { objN(e, 1, 'Wall of Omens').marc = { '+1/+1': 6 } 
 prova('Shatterskull Smashing', 'com X menor que 6 o dano é só X (X=5 num alvo de resistência 10: 5 de dano, sobrevive)', () => {
   const e = cena({ campo: [...terr(7, MT), [1, 'Wall of Omens']], mao: [[0, SS], A] }); muralha(e); igual(pt(e, objN(e, 1, 'Wall of Omens')), [6, 10]); joga(e, SS, divide(e, 5, ['Wall of Omens'])); igual(objN(e, 1, 'Wall of Omens').dano, 5, 'só 5');
 });
-reprovada('Shatterskull Smashing', 'X de 6 ou mais: causa o DOBRO de X de dano, dividido como escolho (X=6: 12 num alvo de resistência 10 mata)', 'o dano fica em X: com X=6 a pergunta de divisão oferece 1 a 5 (total 6, ctx.dano 6) e uma Muralha 6/10 só leva 6 de dano e sobrevive (o ramo "twice X" não vale)', () => {
+prova('Shatterskull Smashing', 'X de 6 ou mais: causa o DOBRO de X de dano, dividido como escolho (X=6: 12 num alvo de resistência 10 mata)', () => {
   const e = cena({ campo: [...terr(8, MT), [1, 'Wall of Omens']], mao: [[0, SS], A] }); muralha(e); joga(e, SS, divide(e, 6, ['Wall of Omens'])); ok(cemit(e, 1).includes('Wall of Omens'), '12 de dano num 6/10 mata');
   const f = cena({ campo: [...terr(8, MT), [1, HG], [1, SA]], mao: [[0, SS], A] }); joga(f, SS, divide(f, 6, [HG, SA], 8)); ok(cemit(f, 1).includes(HG) && cemit(f, 1).includes(SA), 'divido 8 + 4 (12): os dois morrem');
 });
