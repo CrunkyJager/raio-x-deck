@@ -1541,6 +1541,7 @@
       "pilhasTopo",
       "votar",
       "terminarTurno",
+      "rolarDado",
       "perderAMenosQue",
       "repetirTalvez",
       "preparar"
@@ -2328,6 +2329,14 @@
      },
      "description": "votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)"
     },
+    "lados": {
+     "type": "integer",
+     "description": "rolarDado: quantos lados tem o dado (d6 = 6)"
+    },
+    "maisPorTesouro": {
+     "type": "boolean",
+     "description": "rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)"
+    },
     "mais": {
      "type": "integer",
      "description": "votar: votos a mais de quem controla (\"you may vote an additional time\", Tivit)"
@@ -2992,6 +3001,7 @@
    "properties": {
     "ev": {
      "enum": [
+      "rolaDado",
       "destranca",
       "cicla",
       "desvira",
@@ -3174,7 +3184,7 @@
     },
     "n": {
      "type": "integer",
-     "description": "capitulo: número do capítulo da saga; gasta: N de \"whenever you expend N\" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor)"
+     "description": "capitulo: número do capítulo da saga; gasta: N de \"whenever you expend N\" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor); rolaDado: o mínimo do dado (\"whenever you roll a 4 or higher\", Mr. House)"
     },
     "umAlvo": {
      "type": "boolean",

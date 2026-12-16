@@ -132,7 +132,7 @@ beforeEach((ctx: any) => { if (LOG) appendFileSync(LOG, '=== ' + ctx.task.name.s
 const jogaFace = (e: any, n: string, face: number | undefined, f = (_p: any) => -1) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); resolveTudo(e, loga(f)); };
 const terrenoFace = (e: any, n: string, face: number | undefined, f = (_p: any) => -1) => { e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n && o.face === face); resolveTudo(e, loga(f)); return e.objs[e.campo[e.campo.length - 1]]; };
 /** fixa o resultado do d20 enquanto fn roda */
-const comDado = (v: number, fn: () => void) => { const a = M.aleat; M.aleat = () => (v - 0.5) / 20; try { fn(); } finally { M.aleat = a; } };
+const comDado = (v: number, fn: () => void, lados = 6) => { const a = M.aleat; M.aleat = () => (v - 0.5) / lados; try { fn(); } finally { M.aleat = a; } };
 const exilio = (e: any, j = 0) => naZona(e, j, 'exilio');
 const temConjDe = (e: any, n: string, zona: string) => { e.perg = null; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === zona); };
 const conjDe = (e: any, n: string, zona: string, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === zona); resolveTudo(e, loga(f)); };
@@ -188,11 +188,13 @@ prova('Orvar, the All-Form', 'metamorfo; você conjura mágica instantânea ou f
   joga(e, GG, alvoN(e, GB, 0)); igual(quantos(e, 0, GB), 2, 'cópia do Urso'); igual(fichas(e).length, 1); joga(e, GG, alvoN(e, X, 0)); igual(fichas(e).length, 1, 'mirando o próprio Orvar: nada'); joga(e, LB, alvoN(e, HG, 1)); igual(fichas(e).length, 1, 'mirando permanente do oponente: nada');
   const d = cena({ campo: [[0, GB]], mao: [[0, X]] }); oponenteMira(d, BR, 'Swamp', 2, alvoN(d, GB, 0)); ok(cemit(d).includes(X), 'descartei Orvar'); igual(quantos(d, 0, GB), 2, 'cópia da permanente alvo');
 });
-reprovada('Mr. House, President and CEO', 'você rola 4 ou mais: cria um Robô 3/3 incolor criatura artefato; com 6 ou mais, cria também um Tesouro; {4}, {T}: rola um d6 e mais um para cada mana de Tesouro gasta', 'a habilidade {4}, {T} de rolar o dado não é oferecida e nada dispara ao rolar; o banco anota em falta que o motor não dispara evento ao rolar dado nem conta a mana de Tesouro gasta', () => {
+prova('Mr. House, President and CEO', 'você rola 4 ou mais: cria um Robô 3/3 incolor criatura artefato; com 6 ou mais, cria também um Tesouro; {4}, {T}: rola um d6 e mais um para cada mana de Tesouro gasta', () => {
   const X = 'Mr. House, President and CEO'; const e = cena({ campo: [[0, X], ...terrenos(4)], mao: [A] }); igual(pt(e, objN(e, 0, X)), [0, 4]); ok(temAtivar(e, X), '{4}, {T} oferecida'); comDado(4, () => { ativa(e, X); resolveTudo(e); }); const f = fichas(e); igual(f.length, 1, 'rolei 4: um Robô'); igual(pt(e, f[0]), [3, 3]);
   igual(cores(e, f[0]), []); ok(ehArtCriatura(e, f[0]) && sub(e, f[0]).includes('Robot'), 'Robô criatura artefato');
   const s = cena({ campo: [[0, X], ...terrenos(4)], mao: [A] }); comDado(6, () => { ativa(s, X); resolveTudo(s); }); igual(fichas(s).length, 2, 'rolei 6: Robô e Tesouro'); igual(tesouros(s).length, 1);
   const n = cena({ campo: [[0, X], ...terrenos(4)], mao: [A] }); comDado(3, () => { ativa(n, X); resolveTudo(n); }); igual(fichas(n).length, 0, 'rolei 3: nada');
+  const t = cena({ campo: [[0, X], ...terrenos(3)], mao: [A] }); M.executar(t, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: 'Treasure' } } as any, { voce: 0 } as any); igual(tesouros(t).length, 1);
+  comDado(4, () => { ativa(t, X); resolveTudo(t); }); igual(tesouros(t).length, 0, 'o Tesouro pagou'); igual(fichas(t).filter((f: any) => sub(t, f).includes('Robot')).length, 2, 'um dado a mais pela mana do Tesouro: dois Robôs');
 });
 prova('Fire Lord Azula', 'dobra de fogo 2 (ao atacar adiciona {R}{R}, que dura até o fim do combate); você conjura mágica enquanto Azula ataca: copia a mágica', () => {
   const X = 'Fire Lord Azula'; const e = cena({ campo: [[0, X], [0, OR]], mao: [[0, LB], A] }); igual(pt(e, objN(e, 0, X)), [4, 4]); ok(!podeConjurar(e, LB), 'sem terreno não conjuro o Raio'); ate(e, 'atacar'); atacaCom(e, objN(e, 0, X)); fecha(e, 'atacar');

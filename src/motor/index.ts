@@ -36,6 +36,7 @@ import './fx/aproveitar';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
+import './fx/dado';   // 706: rolar dado com evento (Mr. House)
 import './fx/topo';
 import './turno';
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
