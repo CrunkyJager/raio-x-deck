@@ -176,10 +176,10 @@ prova('Tezzeret, Cruel Captain', '−3: busca artefato de valor de mana até 1, 
   const e = cena({ campo: [pw(TZ, 4)], mao: [A] }); noGrim(e, 'Mind Stone'); noGrim(e, LE); noGrim(e, SR); const l: string[] = []; meu(e, TZ, ou(vis(e, l), escolhe(e, SR)));
   ok(naMaoTem(e, SR)); igual(lo(e, TZ), 1); ok(!l.includes('Mind Stone') && !l.includes(LE), 'opções: ' + l);
 });
-reprovada('Tezzeret, Cruel Captain', '−7: emblema — no início do meu combate, três marcadores +1/+1 no artefato alvo meu', 'a habilidade −7 não é oferecida nem com lealdade 8', () => {
-  const e = cena({ campo: [pw(TZ, 8), [0, OT]], mao: [A] }); meu(e, TZ, nada, 2); igual(lo(e, TZ), 1); ataca(e, OT, alvos(e, OT)); igual(marc(objN(e, 0, OT)), 3); igual(vida(e, 1), 37);
+prova('Tezzeret, Cruel Captain', '−7: emblema — no início do meu combate, três marcadores +1/+1 no artefato alvo meu', () => {
+  const e = cena({ campo: [pw(TZ, 8), [0, OT]], mao: [A] }); meu(e, TZ, nada, 2); igual(lo(e, TZ), 1); ataca(e, OT, alvos(e, OT)); igual(marc(objN(e, 0, OT)), 3); igual(vida(e, 1), 37); igual(pt(e, objN(e, 0, OT)), [3, 5], 'já era criatura: não vira Robô 0/0');
 });
-reprovada('Tezzeret, Cruel Captain', 'emblema: artefato que não é criatura vira Robô 0/0', 'a −7 não é oferecida, e o banco anota a parte do Robô em falta', () => {
+prova('Tezzeret, Cruel Captain', 'emblema: artefato que não é criatura vira Robô 0/0', () => {
   const e = cena({ campo: [pw(TZ, 8), [0, SR]], mao: [A] }); meu(e, TZ, nada, 2); ate(e, 'atacar'); const o = objN(e, 0, SR); ok(M.temTipo(e, o, 'Creature') && subs(e, o).includes('Robot'), 'Robô'); igual(pt(e, o), [3, 3]);
 });
 
@@ -265,7 +265,7 @@ prova('Great Train Heist', '+{2}{R}: desvira minhas criaturas; na fase de combat
   andaAte(c, 'principal2', (p: any) => { if (p.tipo === 'atacar' && p.j === 0) { vezes++; const i = p.ops.findIndex((o: any) => o.a === 'atacar' && c.objs[o.id].n === HG); return i >= 0 && vezes === 1 ? i : p.ops.findIndex((o: any) => o.a === 'pronto'); } return naoBloq(p); });
   igual(vezes >= 1, true, 'segundo combate'); igual(vida(c, 1), 34, 'o Gigante bate duas vezes');
 });
-reprovada('Great Train Heist', '+{R}: criatura minha causando dano de combate ao oponente escolhido cria um Tesouro virado', 'o oponente não é escolhido e nenhum Tesouro é criado', () => {
+prova('Great Train Heist', '+{R}: criatura minha causando dano de combate ao oponente escolhido cria um Tesouro virado', () => {
   const e = heist(2); joga(e, TH, ou(modos(2), alvoJ(1))); ataca(e, HG, naoBloq); igual(tes(e), 1); ok(fichas(e)[0].virada, 'virado');
   const t = heist(2); joga(t, TH, ou(modos(2), alvoJ(1))); proximoMeu(t); ataca(t, HG, naoBloq); igual(tes(t), 0, 'só neste turno');
 });
