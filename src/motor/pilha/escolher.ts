@@ -46,7 +46,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
   let total = 0;
   for (const i of alvosUsadosDe(d, fx)) {
     if (!alvoAtivo(d.alvos[i], opc)) { esc[i] = []; continue; }     // alvo de outra opção (chute/presente)
-    const a = d.alvos[i], min = minAlvo(a, ctx), max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, ctx)) : a.max ?? 1, lista: AlvoEscolhido[] = [];   // qtdDe: aceita o X ("up to X targets"; antes dava 0)
+    const a = d.alvos[i], min = minAlvo(a, ctx), max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, ctx)) : a.max ?? (a.min === 'X' ? min : 1), lista: AlvoEscolhido[] = [];   // qtdDe: aceita o X ("up to X targets"; antes dava 0)
     while (lista.length < (a.dividir === true ? Math.max(min, Math.min(max, totalDividir(e, fx, i, ctx))) : max)) {   // 601.2d: ao menos 1 para cada alvo
       let ops: AlvoEscolhido[] = M.alvosPossiveis(e, a, ctx).filter((x: AlvoEscolhido) => !lista.some(y => mesmo(x, y)) && !(Number.isInteger(a.diferenteDe) && (esc[a.diferenteDe] || []).some(y => mesmo(x, y)))
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o!].ctrl))).map((x: AlvoEscolhido) => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
