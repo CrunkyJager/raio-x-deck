@@ -235,7 +235,7 @@ prova('Irrigated Farmland', 'Planície Ilha: {W} ou {U}; entra virado; ciclar {2
   const e = cena({ mao: [[0, X], A] }); terreno(e, X); const o = objN(e, 0, X); ok(o.virada); o.virada = false; limpa(e); igual(cores(pacotes(e, o)), 'WU'); const d = M.dadoDe(e, o); ok(d.sub.includes('Plains') && d.sub.includes('Island'));
   const c = cena({ campo: terrenos(2, 0, W), mao: [[0, X], A] }); const m = mao(c); const g = grim(c); ciclar(c, X); ok(cemit(c).includes(X)); igual(mao(c), m); igual(grim(c), g - 1);
 });
-reprovada('High Tide', 'até o fim do turno, todo jogador que virar Ilha por mana adiciona {U} a mais', 'resolve e não dá a mana extra: duas Ilhas viradas depois dela dão {U}{U} em vez de {U}{U}{U}{U}', () => {
+prova('High Tide', 'até o fim do turno, todo jogador que virar Ilha por mana adiciona {U} a mais', () => {
   const X = 'High Tide';
   const cen = () => cena({ campo: terrenos(3, 0, IS), mao: [[0, X], [0, 'Fact or Fiction'], A] });
   const e = cen(); joga(e, X); respE(e, (o: any) => o.a === 'mana'); igual((e.jogs[0] as any).reserva.U, 2, 'uma Ilha = {U}{U}'); respE(e, (o: any) => o.a === 'mana'); igual((e.jogs[0] as any).reserva.U, 4);
