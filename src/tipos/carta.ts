@@ -241,6 +241,7 @@ export type RxJogador =
       | 'encantado'
       | 'atacante'
       | 'controladorDoAtual'
+      | 'controladorDoAlvo'
     )
   | {
       alvo: number;
@@ -276,9 +277,18 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse)
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
    */
-  ctrl?: 'voce' | 'oponente' | 'qualquer' | 'alvo' | 'cadaAtual' | 'doEvento' | 'atacado' | 'encantado';
+  ctrl?:
+    | 'voce'
+    | 'oponente'
+    | 'qualquer'
+    | 'alvo'
+    | 'cadaAtual'
+    | 'doEvento'
+    | 'atacado'
+    | 'encantado'
+    | 'feridosCombatePorEste';
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */
@@ -397,6 +407,10 @@ export interface RxFiltro {
    * a carta foi para o cemitério moída neste turno (Raul, Tato Farmer, The Master)
    */
   moidaNoTurno?: boolean;
+  /**
+   * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
+   */
+  exiladaNoTurno?: boolean;
   /**
    * a criatura atacou neste turno (Riders of the Mark e mais 2)
    */
@@ -822,6 +836,8 @@ export interface RxCustoAtv {
 export type RxDura =
   | 'fimDoTurno'
   | 'proximoTurnoSeu'
+  /** "until the end of your next turn" (Light Up the Stage): acaba na limpeza do próximo turno seu, não no começo (611.2b) */
+  | 'fimProximoTurnoSeu'
   | 'proximoFinalSeu'
   | 'enquantoAnexado'
   | 'enquantoNoCampo'
@@ -836,7 +852,7 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
-   * preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam)
+   * preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam)
    */
   op:
     | 'mana'
@@ -903,6 +919,7 @@ export interface RxFx {
     | 'aventurar'
     | 'monstruosidade'
     | 'olharMao'
+    | 'olharTopo'
     | 'resolverCaso'
     | 'aproveitar'
     | 'selar'
@@ -916,17 +933,22 @@ export interface RxFx {
     | 'reordenarTopo'
     | 'manifestar'
     | 'pilhasTopo'
+    | 'votar'
+    | 'terminarTurno'
+    | 'rolarDado'
+    | 'trocarCaixa'
     | 'perderAMenosQue'
     | 'repetirTalvez'
+    | 'exilarAtePegar'
     | 'preparar';
   /**
    * "may": quem decide é o jogador de quem quando ele é um só ('controlador', 'alvoJogador', 'dono': "its controller may search", Path to Exile); decide 'voce' = você decide por ele ("you may have target opponent lose 1 life", Disciple of the Vault)
    */
   talvez?: boolean;
   /**
-   * quem responde o "pode" quando não é quem faz: 'voce' (Disciple of the Vault); 'alvoJogador' = o jogador alvo decide por você ("target opponent may have you draw three cards", Combustible Gearhulk)
+   * talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk)
    */
-  decide?: 'voce' | 'alvoJogador';
+  decide?: 'voce' | 'ativo' | 'alvoJogador';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
    */
@@ -1008,7 +1030,7 @@ export interface RxFx {
   /**
    * escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']
    */
-  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome';
+  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome' | 'direcao';
   escolhe?: {
     min?: number;
     max?: number;
@@ -1124,6 +1146,10 @@ export interface RxFx {
    */
   tiraKw?: RxKw[];
   /**
+   * animar: as de tiraKw também não podem ser ganhas enquanto durar ("can't have or gain hexproof and shroud", Arcane Lighthouse)
+   */
+  barraKw?: boolean;
+  /**
    * semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)
    */
   recebido?: boolean;
@@ -1141,6 +1167,14 @@ export interface RxFx {
    * lutar: com quem
    */
   com?: RxObjeto;
+  /**
+   * repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos ("choose a player with the most life or tied for most life", The Black Gate)
+   */
+  entre?: 'maisVida';
+  /**
+   * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
+   */
+  pares?: boolean;
   /**
    * mana: só pode ser gasta em mágica/habilidade que bata no filtro (Unclaimed Territory, Cavern of Souls)
    */
@@ -1215,7 +1249,7 @@ export interface RxFx {
    */
   aleatorio?: boolean;
   /**
-   * op mana com prod em lista: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha); sem ele as qtd saem todas numa cor só
+   * op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha; "of colors", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só
    */
   combinar?: boolean;
   /**
@@ -1317,6 +1351,10 @@ export interface RxFx {
     };
     f?: RxFiltro;
   };
+  /**
+   * mover com f: qtd cartas escolhidas na zona de CADA jogador, por quem resolve, e movidas juntas (Breach the Multiverse)
+   */
+  porJogador?: boolean;
   /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
@@ -1445,6 +1483,22 @@ export interface RxFx {
    * perderAMenosQue: quantas repetições (X) · proliferar: "proliferate X times" (Expansion Algorithm)
    */
   vezes?: RxQtd;
+  /**
+   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
+   */
+  votos?: string[];
+  /**
+   * rolarDado: quantos lados tem o dado (d6 = 6)
+   */
+  lados?: number;
+  /**
+   * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
+   */
+  maisPorTesouro?: boolean;
+  /**
+   * votar: votos a mais de quem controla ("you may vote an additional time", Tivit)
+   */
+  mais?: number;
   /**
    * perderAMenosQue: pode descartar uma carta para não perder
    */
@@ -1577,6 +1631,10 @@ export interface RxCond {
     | 'alternativo'
     | 'impending'
     | 'barganha';
+  /**
+   * esta (mágica ou a permanente que ela virou) foi conjurada quando um feitiço não podia ser conjurado (307.1: fora da sua fase principal ou com a pilha ocupada; "if you cast it any time a sorcery couldn't have been cast", Necromancy). Posta no campo sem conjurar: não vale
+   */
+  conjuradaForaDeFeitico?: boolean;
   /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
@@ -1768,6 +1826,7 @@ export interface RxKw {
     | 'prole'
     | 'recompra'
     | 'iminente'
+    | 'completado'
     | 'concessao'
     | 'capitulo'
     | 'classe'
@@ -1863,6 +1922,10 @@ export interface RxAtv {
    */
   limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar' | 'umaSo';
   /**
+   * Spend only mana of the chosen color to activate this ability (Throne of Eldraine)
+   */
+  soCorEscolhida?: boolean;
+  /**
    * habilidade de mana: não usa a pilha (CR 605)
    */
   deMana?: boolean;
@@ -1889,6 +1952,7 @@ export interface RxGat {
    * crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: "whenever this Vehicle becomes crewed" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: "whenever a creature you control attacking causes a triggered ability of that creature to trigger" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)
    */
   ev:
+    | 'rolaDado'
     | 'destranca'
     | 'cicla'
     | 'desvira'
@@ -1952,7 +2016,7 @@ export interface RxGat {
    */
   jog?: RxJogador;
   /**
-   * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain)
+   * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain; limpeza: "at the beginning of the next cleanup step", Necromancy, 514.3a)
    */
   passo?:
     | 'manutencao'
@@ -1963,7 +2027,8 @@ export interface RxGat {
     | 'principal2'
     | 'fimCombate'
     | 'proximaPrincipal'
-    | 'cadaPrincipal';
+    | 'cadaPrincipal'
+    | 'limpeza';
   /**
    * ev fase: no turno de quem; encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
@@ -2016,7 +2081,7 @@ export interface RxGat {
    * condição de intervenção ('if …', CR 603.4)
    */
   se?: RxCond;
-  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador';
+  limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'seFez';
   talvez?: boolean;
   alvos?: RxAlvo[];
   fx?: RxFxs;
@@ -2037,7 +2102,7 @@ export interface RxGat {
    */
   nesteTurno?: boolean;
   /**
-   * capitulo: número do capítulo da saga; gasta: N de "whenever you expend N" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor)
+   * capitulo: número do capítulo da saga; gasta: N de "whenever you expend N" (a N-ésima mana gasta em mágicas no turno; Wandertale Mentor); rolaDado: o mínimo do dado ("whenever you roll a 4 or higher", Mr. House)
    */
   n?: number;
   /**
@@ -2120,7 +2185,7 @@ export interface RxGat {
 
 export interface RxEst {
   /**
-   * darBlitz: as mágicas suas que batem em afeta têm blitz (702.152) pelo custo de mana delas (Henzie "Toolbox" Torre); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | naoAtacaJaAtacado (afeta 'este'): não ataca um jogador que já atacou neste turno (combate extra; Port Razer, Bloodthirster) | bloqueadaPorUmSo (afeta 'este' ou 'equipada'): não pode ser bloqueada por mais de uma criatura (509.1b; Alpha Authority) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | vangloriarDuas (afeta voce): suas criaturas vangloriam duas vezes em cada turno seu (Birgi, 702.142a); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) · ativaComoPressa: as criaturas de afeta (filtro) ativam habilidades com {T}/{Q} como se tivessem pressa (Thousand-Year Elixir); atacar não · revelaTopo: "play with the top card of your library revealed" (todos veem o topo do grimório do controlador: Conspicuous Snoop) · naoDesvira (afeta 'este'): não desvira na etapa de desvirar do controlador (502.3, Grim Monolith) · maxCompras {afeta 'cadaOponente', qtd}: cada oponente não compra mais que qtd cartas por turno (Narset, Parter of Veils) · maxDesvirar {afeta 'cadaJogador', qtd, f opcional}: no passo de desvirar, cada afetado desvira no máximo qtd permanentes que batem em f (Winter Orb: 1 terreno; Static Orb: 2 permanentes) · lealdadeDuas (afeta voce): as habilidades de lealdade dos seus planeswalkers ativam duas vezes por turno em cada um (Oath of Teferi, 606.3)
+   * multiplicaMana {afeta 'voce', qtd}: permanente que você vira para mana produz qtd vezes aquela mana (614.1a; "three times as much": Nyxbloom Ancient; os gatilhos de mana somam sem multiplicar); darBlitz: as mágicas suas que batem em afeta têm blitz (702.152) pelo custo de mana delas (Henzie "Toolbox" Torre); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | naoAtacaJaAtacado (afeta 'este'): não ataca um jogador que já atacou neste turno (combate extra; Port Razer, Bloodthirster) | bloqueadaPorUmSo (afeta 'este' ou 'equipada'): não pode ser bloqueada por mais de uma criatura (509.1b; Alpha Authority) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | vangloriarDuas (afeta voce): suas criaturas vangloriam duas vezes em cada turno seu (Birgi, 702.142a); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | atacaSozinha (afeta 'este'): só pode atacar sozinha (506.5, 508.1c; Master of Cruelties) | naoPodeAtacar com contra num efeitoTemporario com em: aquelas não atacam você nem seus planeswalkers (Illusionist's Gambit) | darReplicar (afeta = filtro da mágica): as mágicas suas que batem têm replicar com custo = o custo de mana delas (Hatchery Sliver, 702.56); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew); darRondar: as mágicas suas que batem em afeta têm rondar com o custo 'custo' (Hunting Velociraptor, 702.76); darRondar: as mágicas suas que batem em afeta têm rondar com este custo (Hunting Velociraptor) | manaComoQualquerCor (afeta 'este', cor): a mana daquela cor paga qualquer cor nos custos das habilidades ativadas desta (Quicksilver Elemental); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) | naoPerdeJogo (afeta voce): você não pode perder o jogo e seus oponentes não podem vencer (Platinum Angel; dado por modificar dura sempre: The Book of Exalted Deeds); oponentesNaoProcuram: mágicas e habilidades dos seus oponentes não fazem o controlador delas procurar no grimório (Ashiok, Dream Render); darLoucura: as cartas de afeta que não estão no campo têm loucura com custo = o custo de mana delas (Falkenrath Gorger); naoPodeAtivar: os objetos de 'afeta' não ativam habilidades (Linvala, Keeper of Silence; Myrel); 'semMana' em nenhum caso: escrever na falta; deveBloquear: os afetados bloqueiam se puderem (Brutal Hordechief), e com 'atacante' bloqueiam aquele atacante (Fighter Class, Tolsimir) equiparComoInstantanea: no seu turno, equipar na velocidade de instantânea; primeiroEquiparGratis: o 1º equipar de cada turno seu custa {0} (Forge Anew) · ativaComoPressa: as criaturas de afeta (filtro) ativam habilidades com {T}/{Q} como se tivessem pressa (Thousand-Year Elixir); atacar não · revelaTopo: "play with the top card of your library revealed" (todos veem o topo do grimório do controlador: Conspicuous Snoop) · naoDesvira (afeta 'este'): não desvira na etapa de desvirar do controlador (502.3, Grim Monolith) · maxCompras {afeta 'cadaOponente', qtd}: cada oponente não compra mais que qtd cartas por turno (Narset, Parter of Veils) · maxDesvirar {afeta 'cadaJogador', qtd, f opcional}: no passo de desvirar, cada afetado desvira no máximo qtd permanentes que batem em f (Winter Orb: 1 terreno; Static Orb: 2 permanentes) · lealdadeDuas (afeta voce): as habilidades de lealdade dos seus planeswalkers ativam duas vezes por turno em cada um (Oath of Teferi, 606.3)
    */
   modo:
     | 'continuo'
@@ -2183,6 +2248,7 @@ export interface RxEst {
     | 'lealdadeDuas'
     | 'ativaComoPressa'
     | 'revelaTopo'
+    | 'direcaoAtaque'
     | 'naoDesvira'
     | 'pularCompra'
     | 'soComoFeitico'
@@ -2190,7 +2256,8 @@ export interface RxEst {
     | 'maxBloqueadores'
     | 'bloqueadaPorMinimo'
     | 'manaFica'
-    | 'maxDesvirar';
+    | 'maxDesvirar'
+    | 'multiplicaMana';
   afeta?: RxFiltro | RxJogador | ('este' | 'equipada');
   p?: RxQtd;
   r?: RxQtd;

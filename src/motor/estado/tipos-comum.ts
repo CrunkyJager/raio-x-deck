@@ -68,7 +68,8 @@ export function tipoCartaEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: C
 export const tipoCartaEscolhido = (e: Estado, ctx: Ctx) =>
   (ctx.escolha && ctx.escolha.tipoCarta) || ((e.objs[ctx.este] || {}).escolha || {}).tipoCarta || '\u0000';
 // nome 'escolhido': o nome de carta escolhido ao entrar ("choose a card name", Curse of Silence: o.escolha.nome)
-export const nomeDoFiltro = (e: Estado, nome: string, ctx: Ctx) => nome !== 'escolhido' ? nome : ((e.objs[ctx.este] || {}).escolha || {}).nome || '\u0000';
+export const nomeDoFiltro = (e: Estado, nome: string, ctx: Ctx) => nome !== 'escolhido' ? nome
+  : (ctx.escolha && ctx.escolha.nome) || ((e.objs[ctx.este] || {}).escolha || {}).nome || '\u0000';   // ctx.escolha: op escolher nome (Demonic Consultation)
 // op escolher na resolução (ctx.escolha) antes da escolha ao entrar
 const escolhidoDe = (e: Estado, ctx: Ctx) => {
   if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo;

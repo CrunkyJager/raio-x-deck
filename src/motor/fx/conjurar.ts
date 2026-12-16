@@ -17,14 +17,14 @@ Object.assign(H, {
   jogar: {
     campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um', 'umDoGrupo'],   // Grenzo, Chandra −2
     qtd: q => q === undefined || typeof q === 'number',
-    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
+    ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || (f.quem === 'controlador' && !!f.dura)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {
-        const fim: any = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? j : f.dura === 'proximoFinalSeu' ? { final: j } : f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : null;   // Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
+        const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
         if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1 } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }
@@ -122,15 +122,15 @@ Object.assign(H, {
   // Second Harvest): a lista é tirada ao começar a resolver (608.2h) e em/copiaDe 'cadaAtual' é o objeto da vez; o que saiu
   // do campo no meio fica de fora (400.7). cada {alvo:N}: cada alvo legal daquele grupo (Twinflame). repetirCada dentro de outro: ainda não.
   repetirCada: {
-    campos: ['cada', 'fx'],
-    ok: f => !dentroCada && !dentroObj && Array.isArray(f.fx) && f.fx.length > 0 && f.fx.every(x => x.op !== 'modal')
+    campos: ['cada', 'fx', 'entre'],   // entre 'maisVida': "choose a player with the most life or tied" (estado/lembrancas.ts)
+    ok: f => !dentroCada && !dentroObj && Array.isArray(f.fx) && f.fx.length > 0 && f.fx.every(x => x.op !== 'modal') && M.entreOk(f)
       && ((f.cada === 'cadaOponente' || f.cada === 'cadaJogador' || f.cada === 'umJogador' || f.cada === 'oponente' || f.cada === 'naoEncantado') ? comCada(() => M.fxSuportado(f.fx, { topo: false }))
         : !!f.cada && typeof f.cada === 'object' && (Number.isInteger(f.cada.alvo) && Object.keys(f.cada).length === 1 || M.filtroOk(f.cada)) && comObj(() => M.fxSuportado(f.fx, { topo: false }))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar & { etapa?(): void }) {
       const obj = typeof f.cada === 'object';
       let R = ctx.rep;
       if (!R) {   // a lista sai antes de tudo; se perguntou (cada 'umJogador'), a resposta já ficou na lista: zera para os efeitos de dentro
-        R = ctx.rep = { f, js: obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, ctrl: o.ctrl, dono: o.dono, zona: o.zona }))/* ctrl/dono: quem controlava quando a lista saiu, para o objeto que já deixou o campo (lkisDe; Winds of Abandon) */ : jogsDe(e, { quem: f.cada, op: 'repetirCada' }, ctx), k: 0, i: 0 };
+        R = ctx.rep = { f, js: obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, ctrl: o.ctrl, dono: o.dono, zona: o.zona }))/* ctrl/dono: quem controlava quando a lista saiu, para o objeto que já deixou o campo (lkisDe; Winds of Abandon) */ : jogsDe(e, { quem: f.cada, op: 'repetirCada', entre: f.entre }, ctx), k: 0, i: 0 };
         if (ask && ask.etapa) ask.etapa();
       }
       while (R.k < R.js.length) {
@@ -148,7 +148,7 @@ Object.assign(H, {
   },
   copiarMagica: {                                                   // CR 707.10: "copy that spell" (pilha.ts: M.alvosDaCopia/M.criarCopia)
     campos: ['novoAlvo', 'cadaOutroAlvo', 'miraCriada', 'sortear'],   // sortear: M.sortearAlvos (pilha/copia.ts)
-    ok: f => (f.quem === undefined || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
+    ok: f => (f.quem === undefined || f.quem === 'controladorDoAlvo' || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let o: any = null;
       if (f.em === 'doEvento') o = objsDe(e, { em: 'doEvento', de: 'pilha' }, ctx)[0];          // a mágica conjurada (Archmage, Zada)
@@ -172,7 +172,7 @@ Object.assign(H, {
         return;
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
-      const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;   // cadaAtual: cada jogador copia a sua (Curse of Echoes)
+      const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce; if (j === undefined) return;
       for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask));   // pergunta tudo antes de mexer
       for (const x of [...planos.map(pl => M.criarCopia(e, o, j, pl)), f.sortear && o]) if (x && f.sortear) M.sortearAlvos(e, x, j);
     },
@@ -294,9 +294,9 @@ Object.assign(H, {
   escolher: {   // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
     campos: ['o', 'tipos', 'xAte'],   // xAte: número de 0 a N, do maior ao 0 ("pay any amount of {E}": Galvanic Discharge)
     qtd: q => q === undefined,
-    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
+    ok: f => (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || f.o === 'nome' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : null;   // Season of Gathering
+      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : f.o === 'nome' ? M.nomesDoGrimorio(e, ctx.voce) : null;   // Season of Gathering
       if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...'WUBRG'].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
       else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
@@ -305,7 +305,7 @@ Object.assign(H, {
       }
       const quem = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;  // cadaAtual (repetirCada): cada jogador escolhe; os tipos se juntam em escolha.tipos
       const r = ask!(quem, 'escolha', ops, { o: f.o, fonte: (e.objs[ctx.este] || {}).n });
-      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : f.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v }) };
+      ctx.escolha = f.quem === 'cadaAtual' && f.o === 'cor' ? { ...(ctx.escolha || {}), corDe: { ...((ctx.escolha && ctx.escolha.corDe) || {}), [quem]: r.v } } : f.quem === 'cadaAtual' ? { ...(ctx.escolha || {}), tipos: [...((ctx.escolha && ctx.escolha.tipos) || []), r.v] } : { ...(ctx.escolha || {}), ...(f.o === 'cor' ? { cor: r.v } : f.o === 'numero' ? { n: r.v } : f.o === 'nome' ? { nome: r.v } : f.o === 'tipo' ? { tipoCarta: r.v } : { tipo: r.v }) };
       M.log(e, e.jogs[quem].nome, 'escolhe', r.v);
     },
   },

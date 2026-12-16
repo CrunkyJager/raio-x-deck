@@ -7,6 +7,7 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 // terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
+  if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
   if (!f || !['dano', 'ganharVida', 'efeitoTemporario'].includes(f.op)) return false;
   let r = EXTRA.get(f);
   // efeitoTemporario só de gatilhos até o fim do turno (Magus Lucea Kane: "{T}: {C}{C}. When you next cast a spell with {X}… this turn, copy it")
@@ -64,20 +65,21 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
+// sacrificar esta (Chromatic Star: "{1}, {T}, Sacrifice this artifact: Add one mana of any color"): o fim da fonte, sem escolha
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
-  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k));
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
     const o = e.objs[id];
     if (o.ctrl !== j || (excluir && excluir.includes(id)) || M.ativBloqueada(e, o, true)) continue;
     M.atvDe(e, o).forEach((a, k) => {
-      if (!a.deMana || !custoFiltro(a.custo) || (temSo(a) && a.custo.mana) || !M.atvSeOk(e, a, o)) return;   // restrita só com vida entra
+      if (!a.deMana || !custoFiltro(a.custo) || !M.atvSeOk(e, a, o)) return;   // restrita (Castle Garenbrig): o pacotesDe só a dá quando o 'para' bate no so
       if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
       const p = M.pacotesDe(e, o, a, { para });
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
-      if (p && p.length && p.some((x: Mana) => soma(x) >= n && soma(x) > 0))
+      if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
         r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
     });
   }
@@ -89,6 +91,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
 // A dor (Karplusan Forest) fica depois das sem dor; os filtros (Signet) por último, pagos com o que já entrou.
 // Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
 M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
+  if (vidaDisp && M.preferirMana(e, para)) { const s = M.planoMana(e, j, custo, { x, limite, excluir, para }); if (s) return s; }   // completado
   const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
   const direto = M.pagarDaReserva(R, custo, { x, vidaDisp });
   if (direto) return { passos: [] as PassoMana[], ...direto };
@@ -161,11 +164,7 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
 };
-// improvisar na mágica o: a palavra-chave dela ou "the next spell you cast this turn has improvise" (Archway of
-// Innovation, 702.126): o efeito temporário ainda sem mágica presa vale já ao pagar (601.2f), antes de ela estar conjurada
-M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar')
-  || (e.efTemp || []).some((t: any) => t.proxMag && !t.mag && t.ctrl === j && t.est.some((s: any) => s.modo === 'continuo'
-    && (s.kw || []).some((x: { k: string }) => x.k === 'improvisar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j })));
+// improvisar: M.improvisa em estado/lembrancas.ts (palavra-chave, permanente que dá — Inspiring Statuary — e 'the next spell' — Archway of Innovation)
 // convocar na mágica o: a palavra-chave dela ou a dada por uma permanente sua ("Noncreature spells you cast have
 // convoke", Caetus, Sea Tyrant of Segovia; 702.51): vale já ao pagar (601.2f), como o improvisar acima
 M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || e.campo.some(id => {
@@ -173,3 +172,34 @@ M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || e.cam
   return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
     && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
 });
+// "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
+M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;
+// "If you tap a permanent for mana, it produces three times as much of that mana instead" (Nyxbloom Ancient; Mana Reflection:
+// twice): substituição (614.1a) da mana que a própria habilidade produz, est multiplicaMana {afeta 'voce', qtd}. Duas ou mais
+// se multiplicam (616.1: a ordem não muda o total). Os gatilhos de mana (605.1b, Mana Flare) somam depois, sem multiplicar.
+M.multiplicarMana = (e: Estado, j: number, pac: Mana[]) => {
+  let vezes = 1;
+  for (const id of M.indiceCampo(e).est) {
+    const F = e.objs[id]; if (!F || F.zona !== 'campo' || F.ctrl !== j) continue;
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'multiplicaMana' && s.afeta === 'voce' && Number.isInteger(s.qtd) && s.qtd > 1) vezes *= s.qtd;
+  }
+  return vezes === 1 ? pac : pac.map(p => { const n = { ...p }; for (const c of TIPOS) n[c] *= vezes; return n; });
+};
+// "add X mana in any combination of colors / of {R} and/or {G}" (Cascading Cataracts, Selvala, Relic of Sauron; CR 106.1a):
+// cada mana escolhe a sua cor. Os pacotes são as distribuições de q manas entre as cores cs (campo combinar da op mana), somadas a base;
+// sem combinar as q saem todas numa cor só. Com q grande a lista explode: ficam as de até m cores distintas (m o maior
+// que cabe em TETO_COMB), em ordem de menos cores para mais — custo com mais cores que isso não é o caso comum.
+const TETO_COMB = 126;
+const binom = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana()): Mana[] => {
+  const k = cs.length, conta = (m: number) => { let t = 0; for (let i = 1; i <= Math.min(m, k, q); i++) t += binom(k, i) * binom(q - 1, i - 1); return t; };
+  let m = Math.min(k, q); while (m > 1 && conta(m) > TETO_COMB) m--;
+  const out: Mana[][] = Array.from({ length: m + 1 }, () => []);
+  const vai = (i: number, resto: number, atual: Mana, usadas: number) => {
+    if (usadas > m) return;
+    if (i === k - 1) { const n = { ...atual }; if (resto > 0) { n[cs[i]] += resto; usadas++; } if (usadas <= m) out[usadas].push(n); return; }
+    for (let v = resto; v >= 0; v--) { const n = { ...atual }; n[cs[i]] += v; vai(i + 1, resto - v, n, usadas + (v > 0 ? 1 : 0)); }
+  };
+  vai(0, q, { ...base }, 0);
+  return out.flat();
+};

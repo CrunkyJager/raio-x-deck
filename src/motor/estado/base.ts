@@ -45,7 +45,7 @@ const TIPO_ESTE = new WeakMap<object, any[]>();
 export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo))
   .map((s: Estatica) => !s.p && !s.r && !s.kw && !s.habil && s.pBase === undefined ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, tiraTipo: s.tiraTipo, se: s.se, ...(Number.isInteger(s.pBase) ? { pt: [s.pBase, s.rBase] } : {}) }))); return l as any[]; };   // pBase/rBase: 7b junto do tipo ("is a 7/7 Dragon God creature", Grand Master of Flowers)
 const TIPO_EQUIP = new WeakMap<object, any[]>();   // a parte de tipo/P-R base das estáticas da 'equipada' (estaticas.ts equipTipo)
-export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).filter((s: Estatica) => M.estTipoEquipOk(s)).map(equipTipo))); return l as any[]; };
+export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).flatMap((s: Estatica) => M.estTipoEquipOk(s) ? [equipTipo(s)] : M.morfoEquip(s)))); return l as any[]; };
 const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i
 const SUB_NAO_CRIATURA = new Set(['Equipment', 'Aura', 'Vehicle', 'Saga', 'Class', 'Shrine', 'Cartouche', 'Curse', 'Role', 'Fortification']);
 // subtipos que não são de criatura (205.3g-j: terreno, artefato, mágica): metamorfo não os tem
@@ -87,7 +87,7 @@ export const misto = (d: Dado, m: Estatica) => {
   // tiraTipo (camada 4): "isn't a creature" (deuses de Theros com pouca devoção). Sem o tipo Criatura, perde os
   // subtipos de criatura (205.1b; fica o de Equipamento/Aura etc. que é de outro tipo) e o P/R
   if (m.soSub) r.sub = [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...m.sub];   // "loses its other creature types" (205.1b; The Master, Transcendent)
-  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter((t: string) => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)); r.pt = undefined; } }
+  if (m.tiraTipo) { r.tipos = (r.tipos || []).filter((t: string) => !m.tiraTipo.includes(t)); if (m.tiraTipo.includes('Creature')) { r.sub = (r.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x) || (m.sub || []).includes(x)); r.pt = undefined; } }
   if (m.super) r.super = un(d.super, m.super);
   if (m.tiraTudo && m.sub) {   // "Nonbasic lands are Mountains" (Blood Moon, CR 305.7): o subtipo de terreno vira só o básico dado;
     // perde as habilidades do texto e ganha só a de mana de cada tipo básico novo (os tipos de carta e outros subtipos ficam)

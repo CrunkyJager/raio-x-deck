@@ -150,8 +150,8 @@ function limpar(e: Estado) {                                                // C
   // 'modificar' até o fim do turno (efeitos.ts) sai; o de dura 'sempre' (Witch's Mark: +1/+1 sem prazo, 611.2a) fica
   // enquanto o objeto (mesmo ts) estiver no campo. Array novo: o índice do somaTemp refaz.
   e.temp = (e.temp || []).filter((t: Aberto) => t.sempre && t.ids.some((x: Ref) => e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo'));
-  if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== 'turno' && e.objs[p.id] && e.objs[p.id].ts === p.ts);   // jogar até o fim do turno
-  if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== 'turno');   // efeitoTemporario até o fim do turno
+  if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== 'turno' && !M.acabouFimProx(e, p.fim) && e.objs[p.id] && e.objs[p.id].ts === p.ts);
+  if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== 'turno' && !M.acabouFimProx(e, t.fim));   // até o fim do (próximo) turno
   if (e.ctrlEf && e.ctrlEf.some((c: Aberto) => c.fim === 'turno')) { e.ctrlEf = e.ctrlEf.filter((c: Aberto) => c.fim !== 'turno'); M.recalcCtrl(e); }   // controle até o fim do turno volta (Zealous Conscripts)
 }
 // tamanho máximo de mão (CR 402.2: 7) — Reliquary Tower e cia. (est maoMax) lidos aqui até as camadas da T18
@@ -220,7 +220,7 @@ M.PROC.terreno = (e, P, ask) => {
   const j = P.j, o = e.objs[P.id];
   const terra = P.face === undefined ? M.temTipo(e, o, 'Land') : M.faceTerreno(e, o);
   const pj = M.permJogar(e, j, o);
-  if (!(o.zona === 'mao' || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o))) || !terra) throw new Error('terreno ilegal');
+  if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
   const plano = M.decidirEntrada(e, P.id, j, P.face === undefined ? {} : { face: P.face }, ask);
   e.proc = null;
   e.jogs[j].terrenos++;

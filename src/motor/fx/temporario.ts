@@ -77,6 +77,13 @@ M.fimProxTurno = (e: Estado, j: number) => {
     o.anim = o.anim.filter((a: any) => a.fim !== j); e.vCamada = (e.vCamada || 0) + 1;
   }
 };
+// "until the end of your next turn" (611.2b; Light Up the Stage, Single Combat): fim {fimDe: j, n: o turno em que começou};
+// acaba na limpeza (514.2) de um turno de j depois daquele. fimDe(e, j) monta; acabouFimProx(e, fim) diz se acaba agora.
+M.fimDe = (e: Estado, j: number) => ({ fimDe: j, n: e.turno.n });
+// o fim da permissão de jogar (op jogar com dura; lido no turno.ts): "until your next end step" (Inti) = {final: j}
+M.fimPermissao = (e: Estado, dura: string, j: number) => dura === 'fimDoTurno' ? 'turno' : dura === 'proximoTurnoSeu' ? j
+  : dura === 'proximoFinalSeu' ? { final: j } : dura === 'fimProximoTurnoSeu' ? M.fimDe(e, j) : null;
+M.acabouFimProx = (e: Estado, fim: any) => !!fim && typeof fim === 'object' && fim.fimDe === e.turno.ativo && e.turno.n > fim.n;
 // enq: "for as long as you control [fonte]" (There and Back Again, modificar enquantoNoCampo): acaba quando a fonte sai
 const enqVale = (e: Estado, t: any) => !t.enq || (!!e.objs[t.enq.id] && e.objs[t.enq.id].ts === t.enq.ts && e.objs[t.enq.id].zona === 'campo');
 M.efTempVivos = (e: Estado) => { const l = e.efTemp || []; return l.some(t => t.enq) ? l.filter(t => enqVale(e, t)) : l; };
@@ -86,7 +93,7 @@ Object.assign(H, {
   efeitoTemporario: {
     campos: ['dura', 'est', 'subst', 'emblema', 'gat', 'proximaMagica'],
     qtd: (q: unknown) => q === undefined,
-    ok: (f: Efeito) => quemOk(f) && (f.dura === 'fimDoTurno' || f.dura === 'proximoTurnoSeu' || f.dura === 'sempre')
+    ok: (f: Efeito) => quemOk(f) && ['fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'sempre'].includes(f.dura)
       && (f.em === undefined || f.em === 'este' || f.em === 'anterior' || (f.em && typeof f.em.alvo === 'number'))
       && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length) > 0
       && (f.est || []).every((s: Estatica) => tempEstOk(s, f)) && (f.subst || []).every((s: Subst) => substOkT(f, s))
@@ -106,7 +113,8 @@ Object.assign(H, {
       const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido');
       if (!est.length && !subst.length && !(f.gat || []).length) return;
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
-      const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca' : ctx.voce;   // 'sempre': resto da partida / emblema (114)
+      const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
+        : f.dura === 'fimProximoTurnoSeu' ? M.fimDe(e, ctx.voce) : ctx.voce;
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};
       const gat = (f.gat || []).map((g: Gatilho) => g.jogAlvo === undefined ? g
         : { ...g, _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 });

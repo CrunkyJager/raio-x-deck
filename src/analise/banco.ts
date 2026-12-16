@@ -272,6 +272,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'cavar': case 'revelarTopo': {
         if (!bom && e.quem !== 'voce') { if (e.quem === 'dono' && e.para === 'campo') P.removal.compensa = true; break; }
         const vai = e.para || (e.destinos || []).map(d => d.para).find(Boolean);
+        if (vai === 'mao' && (e as any).ateAchar && ((e as any).ateAchar.f || {}).nome === 'escolhido') { poe(P, 'tutor', x); break; }   // "until you reveal a card with the chosen name" (Demonic Consultation): tutor
         if (vai === 'mao' || (vai === 'exilio' && ops.includes('jogar')) || ops.includes('jogar')) {
           P.draw.n = Math.max(P.draw.n, e.pega === 'tudo' && typeof e.olha === 'number' ? e.olha : NUM(e.pega, 1)); P.draw.topo = true; if (x.fase) P.draw.fase = true; if (x.onde === 'atv' && !(x as any).umaVez) P.draw.atv = true; poe(P, 'draw', x);
         } else if (vai === 'campo') { if (LAND(e.f)) poeRamp(P, 'terreno'); else poe(P, 'speed', x); }

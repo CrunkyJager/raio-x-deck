@@ -165,12 +165,12 @@ const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any)
 prova('Curse of the Swine', 'X = 1: exila a criatura alvo e o controlador dela cria um Javali 2/2 verde', () => {
   const e = cena({ campo: [...Array(3).fill([0, IS]), [0, GB], [1, HG]], mao: [[0, CS], A] }); joga(e, CS, ou(xis(1), alvoN(e, HG))); ok(exil(e, 1).includes(HG), 'exilou'); javali(e, 1); igual(fichas(e, 0).length, 0, 'eu não');
 });
-reprovada('Curse of the Swine', 'X = 2: exila duas criaturas e cada controlador cria um Javali', 'com X = 2 só pede um alvo e exila uma só', () => {
+prova('Curse of the Swine', '(X = 2) X = 2: exila duas criaturas e cada controlador cria um Javali', () => {
   const e = cena({ campo: [...Array(4).fill([0, IS]), [0, GB], [1, HG], [1, 'Serra Angel']], mao: [[0, CS], A] });
   joga(e, CS, ou(xis(2), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && [GB, HG].includes(e.objs[o.o].n)) : -1));
   ok(exil(e).includes(GB) && exil(e, 1).includes(HG), 'exilou as duas'); ok(noCampo(e, 1).includes('Serra Angel'), 'só X'); javali(e, 0); javali(e, 1);
 });
-reprovada('Curse of the Swine', 'X = 0: não há alvo e nada é exilado', 'com X = 0 ainda oferece um alvo; escolhido, exila a criatura e dá o Javali', () => {
+prova('Curse of the Swine', '(X = 0) X = 0: não há alvo e nada é exilado', () => {
   const z = cena({ campo: [[0, IS], [0, IS], [1, HG]], mao: [[0, CS], A] }); joga(z, CS); ok(noCampo(z, 1).includes(HG), 'X = 0 não exila'); igual(fichas(z, 1).length, 0);
 });
 
@@ -189,8 +189,10 @@ const brecha = () => { const e = cena({ campo: Array(7).fill([0, SW]), mao: [[0,
 prova('Breach the Multiverse', 'cada jogador moe dez', () => {
   const e = brecha(); const g = grim(e), g1 = grim(e, 1); joga(e, BM); igual(grim(e), g - 10); igual(grim(e, 1), g1 - 10);
 });
-reprovada('Breach the Multiverse', 'para cada jogador, uma criatura ou planeswalker do cemitério dele entra sob meu controle; minhas criaturas viram Phyrexianas', 'só moe; nada volta do cemitério (banco anota em falta)', () => {
+prova('Breach the Multiverse', 'para cada jogador, uma criatura ou planeswalker do cemitério dele entra sob meu controle; minhas criaturas viram Phyrexianas', () => {
   const e = brecha(); joga(e, BM, escolhe(e, GB, HG)); ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes(HG), 'as duas sob meu controle'); ok(M.dadoDe(e, objN(e, 0, GB)).sub.includes('Phyrexian'));
+  const t = cena({ campo: [...Array(7).fill([0, SW]), [0, LE], [1, HG]], mao: [[0, BM], A] }); noCemit(t, SR); noCemit(t, GB); joga(t, BM, escolhe(t, GB)); ok(noCampo(t, 0).includes(GB) && !noCampo(t, 0).includes(SR), 'artefato não volta');
+  ok(M.dadoDe(t, objN(t, 0, LE)).sub.includes('Phyrexian'), 'a que já estava também'); ok(M.dadoDe(t, objN(t, 0, LE)).sub.includes('Elf'), 'sem perder os tipos'); ok(!M.dadoDe(t, objN(t, 1, HG)).sub.includes('Phyrexian'), 'do oponente não');
 });
 
 const RR = 'Rite of Replication';

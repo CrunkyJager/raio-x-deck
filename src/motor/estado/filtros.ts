@@ -6,7 +6,7 @@ import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { ehEscolhido, nomeDoFiltro, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
 const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
@@ -123,8 +123,8 @@ const ATK_CEDO = new WeakMap<object, boolean>();
 const atkCedo = (f: Filtro) => { let r = ATK_CEDO.get(f); if (r === undefined) ATK_CEDO.set(f, r = f.atacando === true && Object.keys(f).every(k => ['atacando', 'tipo', 'sub', 'outro', 'ctrl', 'dono', 'zona', 'este', 'tipoEmComum', 'ficha', 'virada', 'nao', 'super', 'cor', 'comandante'].includes(k))
   && !(f.tipo && f.tipo.includes('escolhido')) && !(f.sub && f.sub.includes('escolhido')) && !(f.nao && f.nao.includes('escolhido'))); return r; };
 // encantado: o jogador que a Aura ctx.este encanta ("under enchanted player's control", Trespasser's Curse, 303.4a)
-const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'encantado' ? j === M.encantadoDe(e, ctx) : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
-  : q === 'doCandidato' ? j === ctx.cand : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada   // doCandidato: o controlador de quem o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
+const quemBate = (e: Estado, j: number, q: string, voce: number, ctx: Ctx = {}) => typeof q === 'string' && q.startsWith('jog') ? j === +q.slice(3) : q === 'qualquer' ? true : q === 'voce' ? j === voce : q === 'encantado' ? j === M.encantadoDe(e, ctx) : q === 'oponente' ? j !== voce : q === 'cadaAtual' ? j === ctx.cadaAtual : q === 'atacado' ? !!ctx.ev && ctx.ev.def !== undefined && j === ctx.ev.def : q === 'doEvento' ? !!ctx.ev && j === (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.jog ?? ctx.ev.ativo)
+  : q === 'doCandidato' ? j === ctx.cand : q === 'feridosCombatePorEste' ? M.feridosCombatePor(e, e.objs[ctx.este!]).includes(j) : q === 'alvo' ? (ctx.alvos || []).some((l: any[], i: number) => (l || []).some((a, k) => a && a.jog === j && !(ctx.ilegal || {})[i + ':' + k])) : true;   // alvo: "that player controls" (Chandra Nalaar, Call the Coppercoats)   // doEvento: o jogador do evento (Hellkite Tyrant: quem levou o dano; fase: o da vez, Persistent Constrictor)   // cadaAtual: o jogador da vez no repetirCada   // doCandidato: o controlador de quem o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
 const compara = (v: number, c: number | { min?: number; max?: number; igual?: number }) => typeof c === 'number' ? v === c
   : (c.min === undefined || v >= c.min) && (c.max === undefined || v <= c.max) && (c.igual === undefined || v === c.igual);
 M.compara = compara;
@@ -156,6 +156,7 @@ M.objetosQue = (e, f, ctx) => {
 
 // há pelo menos n objetos no campo que batem? (para no n-ésimo: campo com mil fichas não custa mil)
 M.temPeloMenos = (e: Estado, f: Filtro, ctx: Ctx, n: number) => {
+  if (n <= 0) return true;   // "pelo menos 0" sempre (Plumb the Forbidden sem criaturas: sacrificar X com X = 0)
   let c = 0;
   for (const id of e.campo) if (M.bate(e, e.objs[id], f, ctx) && ++c >= n) return true;
   return false;
@@ -202,7 +203,7 @@ function devocao0(e: Estado, j: number, cores: string) {
   return n;
 }
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
+const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
 // (PALAVRA): metalcraft (3+ artefatos), coven (3+ poderes diferentes), blessing (bênção da cidade, 702.131: 10+
 // permanentes uma vez = para sempre), morbid (criatura morreu neste turno, masmorras.ts). Fora daqui a condição é recusada.
@@ -248,6 +249,7 @@ M.condicao = (e, se, ctx) => {
   if (se.emCombate !== undefined && ['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate'].includes(e.turno.passo) !== !!se.emCombate) return false;   // "during combat" (Marisi, 506.1)
   if (se.fasePrincipal !== undefined && (['principal1', 'principal2'].includes(e.turno.passo) && e.turno.ativo === ctx.voce) !== !!se.fasePrincipal) return false;   // "if it's your main phase" (Moraug)
   if (se.conjuradaNaPrincipal !== undefined) { const E = e.objs[ctx.este]; if (!!(E && E.zona === 'pilha' && E.conjPrinc) !== !!se.conjuradaNaPrincipal) return false; }   // Addendum: esta mágica foi conjurada na sua fase principal
+  if (se.conjuradaForaDeFeitico !== undefined && !!e.objs[ctx.este]?.conjForaFeit !== !!se.conjuradaForaDeFeitico) return false;   // Necromancy
   if (se.conjuradaCom !== undefined || se.palavra !== undefined) {   // a mágica resolvendo (ctx.opc) ou a permanente que ela virou
     if (!M.condValorOk(se)) throw new Error('condição sem suporte no motor2: ' + (se.conjuradaCom || se.palavra));
     const E = e.objs[ctx.este], cc = E && E.zona === 'campo' ? E.conjCom : null, op = ctx.opc;

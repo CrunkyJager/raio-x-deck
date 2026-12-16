@@ -1,7 +1,7 @@
 // src/motor/estado/lembrancas.ts — o que o motor guarda ou lê "como era": a foto do atacante (Ramses), o X da mágica na
 // pilha (Mana Drain), a ordem do que volta ao grimório (Sensei's Divining Top), todos os marcadores de uma vez (The Ozolith)
 // e o objeto da vez no repetirCada (Rakdos Charm). Saiu daqui para não passar do teto de tamanho (testes/tamanho.test.ts).
-import { M, type Ctx, type Estado, type Obj } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 
 // "attacked this turn by an Assassin you controlled" (Ramses): vale como o atacante era ao atacar, mesmo fora do campo,
 // com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
@@ -41,7 +41,70 @@ M.moverTodosMarc = (e: Estado, de: Obj, para: Obj) => {
 // repetirCada de objetos: o objeto da vez (fonte 'cadaAtual') e o controlador dele (quem 'controladorDoAtual'):
 // "each creature deals 1 damage to its controller" (Rakdos Charm)
 M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts ? o : null; };
+// controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : M.objDaVez(e, ctx)?.ctrl;
+  if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
+};
+M.ctrlDoEvento = (e: Estado, ctx: Ctx) => { const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
+  return !o ? undefined : o.ts === ev.ts || ev.ts === undefined ? o.ctrl : ev.snap?.ctrl ?? o.ctrl; };
+
+// "equipped creature is all creature types" (Stalactite Dagger, 205.3m): o metamorfo vale já na camada 4, senão o Lord of Atlantis não o vê
+const MORFO_EQ = new WeakMap<object, any>();
+M.morfoEquip = (s: Estatica) => {
+  if (s.modo !== 'continuo' || s.afeta !== 'equipada' || !(s.kw || []).some((k: PalavraChave) => k.k === 'metamorfo') || (s.se && !M.seOk(s.se))) return [];
+  let r = MORFO_EQ.get(s); if (!r) MORFO_EQ.set(s, (r = { kw: [{ k: 'metamorfo' }], ...(s.se ? { se: s.se } : {}) })); return [r]; };
+
+// "you may X. If you do, Y. Do this only if you haven't done it this turn" (limite seFez, Carpet of Flowers):
+// true se esta habilidade já passou da pergunta neste turno (o gatilho sai sem perguntar); senão marca o turno.
+M.jaFezNoTurno = (e: Estado, h: any) => { const T: any = e.turno, ch = h.fonte + ':' + h.fonteTs + ':' + h.gat; T.lim = T.lim || {};
+  if (T.lim[ch]) return true; T.lim[ch] = true; return false; };
+
+// "exchange his text box and another creature's" (Deadpool, Trading Card; 612.1, camada 3 = 613.1c): o texto de cada uma
+// (habilidades e palavras-chave; nome, custo, tipos, P/R e cor ficam) vai para a outra, preso ao objeto (o.texto, mesmo ts)
+const FORA_CAIXA = new Set(['v', 'n', 'id', 'oracleHash', 'custo', 'vm', 'ci', 'cores', 'tipos', 'super', 'sub', 'pt', 'leal',
+  'rev', 'faces', 'forma', 'falta']);
+M.trocaCaixaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'trocarCaixa' && !!s.quem && s.quem.este && M.filtroOk(s.emVez[0].f || {});
+const caixaDe = (d: any) => Object.fromEntries(Object.entries(d).filter(([k]) => !FORA_CAIXA.has(k)));
+M.comCaixa = (d: any, c: any) => ({ ...Object.fromEntries(Object.entries(d).filter(([k]) => FORA_CAIXA.has(k))), ...c });
+M.trocarCaixa = (e: Estado, A: Obj, B: Obj) => {
+  const cA = caixaDe(M.dadoDe(e, A)), cB = caixaDe(M.dadoDe(e, B));
+  (A.texto || (A.texto = [])).push({ ts: A.ts, caixa: cB }); (B.texto || (B.texto = [])).push({ ts: B.ts, caixa: cA });
+  e.vCamada = (e.vCamada || 0) + 1; M.log(e, A.n, 'troca a caixa de texto com', B.n);
+};
+
+// improvisar (702.126) da própria mágica ou dado à próxima por efeito temporário ("the next spell you cast this turn has
+// improvise", Archway of Innovation): o efeito ainda sem mágica (t.mag) vale para a que está sendo conjurada
+const daImprov = (e: Estado, o: Obj, s: Estatica, j: number, este: number) => s.modo === 'continuo' && !!s.afeta && typeof s.afeta === 'object'
+  && s.afeta.zona === 'pilha' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
+  && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: j, este });
+M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];   // Inspiring Statuary; j = quem conjura (a mágica pode ainda não ter ctrl)
+  return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => daImprov(e, o, s, F.ctrl, F.id)); }))
+  || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
+  && t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
+    && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: t.ctrl, este: -1 }))));
+
+// "As Pramikon enters, choose left or right. Each player may attack only the nearest opponent in the last chosen direction
+// and planeswalkers controlled by that opponent." A ordem do turno anda para a esquerda (101.4): esquerda = o próximo vivo
+// na ordem, direita = o anterior. Vale a direção da permanente com est direcaoAtaque de timestamp maior ("last chosen").
+M.vizinhoAtacavel = (e: Estado, a: number): number | undefined => {
+  let dir: string | undefined, ts = -1;
+  for (const id of e.campo) { const o = e.objs[id], v = o.escolha && o.escolha.direcao;
+    if (v && o.ts > ts && (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'direcaoAtaque')) { dir = v; ts = o.ts; } }
+  if (!dir) return undefined;
+  const n = e.jogs.length, passo = dir === 'esquerda' ? 1 : n - 1;
+  for (let k = 1, j = (a + passo) % n; k < n; k++, j = (j + passo) % n) if (!e.jogs[j].saiu && j !== a) return j;
+  return undefined;
+};
+M.soVizinho = (e: Estado, a: number, r: any[]) => { const viz = M.vizinhoAtacavel(e, a);
+  return viz === undefined ? r : r.filter(t => t.jog === viz || (t.o !== undefined && e.objs[t.o].ctrl === viz)); };
+// quem pode ser escolhido no "an opponent" / "choose a player" (efeitos.ts jogsDe): umOutroJogador tira os já escolhidos nesta
+// resolução; entre 'maisVida' ("choose a player with the most life or tied for most life", The Black Gate) deixa só os vivos
+// com a maior vida (como o dethrone, 702.105a)
+M.entreOk = (f: Efeito) => f.entre === undefined || (f.entre === 'maisVida' && (f.cada === 'umJogador' || f.cada === 'oponente'));
+M.jogsEscolhiveis = (e: Estado, f: Efeito, vivos: number[], voce: number, antes: { jog: number }[]) => {
+  const max = Math.max(...vivos.map(j => e.jogs[j].vida));
+  return vivos.filter(j => (f.entre !== 'maisVida' || e.jogs[j].vida === max)
+    && (f.quem === 'oponente' ? j !== voce : f.quem === 'umJogador' || antes.every(a => a.jog !== j)));
 };

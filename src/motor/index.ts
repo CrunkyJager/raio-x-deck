@@ -6,6 +6,7 @@ import './historia';   // storied: história duradoura (Óin)   // junta 'repeti
 import './mana';
 import './mana-plano';
 import './mana-sac';
+import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marcador) e o marcador a mais
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/xAlvo';
@@ -15,10 +16,11 @@ import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir';   // emendar (702.47)
 import './estado/caldeirao';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
+import './estado/completado';   // completado (702.150): lealdade a menos pela vida paga no {H}
 import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
-import './substdano';
+import './substdano'; import './fx/desviar-dano';
 import './substeventos';
 import './entrada';
 import './fx/zonas';
@@ -33,7 +35,12 @@ import './fx/maldicao';
 import './fx/marcadores';
 import './fx/jogo';
 import './fx/aproveitar';
+import './fx/porjogador';
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
+import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
+import './fx/votar';   // votação (Council's dilemma: Tivit)
+import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
+import './fx/dado';   // 706: rolar dado com evento (Mr. House)
 import './fx/topo';
 import './turno';
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
@@ -53,7 +60,7 @@ import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada 
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
 import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
-import './pilha/desanexar';   // custo 'desanexar um Equipamento desta' (Captain America)
+import './pilha/desanexar'; import './pilha/tirar-marcadores';   // custo 'desanexar um Equipamento desta' (Captain America)
 import './pilha/blitz';   // blitz (702.152) e est darBlitz (Henzie)
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida
 import { M } from './nucleo';

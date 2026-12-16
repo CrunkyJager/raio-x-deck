@@ -5,10 +5,14 @@ import { jogsDe } from './efeitos';
 
 // "pode" (talvez): quem decide é o jogador do quem quando ele é um só ("its controller may search", Path to Exile; "target
 // opponent may draw", Phelddagrif); decide 'voce': "you may have target opponent lose 1 life" (Disciple of the Vault)
-const QUEM_DECIDE = new Set(['controlador', 'alvoJogador', 'dono']);
+const QUEM_DECIDE = new Set(['controlador', 'alvoJogador', 'dono', 'controladorDoAlvo']);
 M.quemDecide = (e: Estado, f: Efeito, ctx: Ctx): number => {
   if (f.quem === 'cadaAtual') return ctx.cadaAtual;
-  if (f.decide === 'alvoJogador') return jogsDe(e, { ...f, quem: 'alvoJogador' }, ctx)[0] ?? ctx.voce;   // Combustible Gearhulk
+  if (f.decide === 'ativo') return e.turno.ativo;   // "the player whose turn it is may" (Obeka)
+  if (f.decide === 'alvoJogador') {   // "target opponent may have you draw three cards" (Combustible Gearhulk): o alvo decide
+    const js = jogsDe(e, { ...f, quem: 'alvoJogador' }, ctx);
+    return js.length === 1 ? js[0] : ctx.voce;
+  }
   if (f.decide === 'voce' || !QUEM_DECIDE.has(f.quem)) return ctx.voce;
   const js = jogsDe(e, f, ctx); return js.length === 1 ? js[0] : ctx.voce;
 }

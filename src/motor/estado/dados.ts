@@ -21,7 +21,7 @@ function dadoCampo(e: Estado, o: Obj) {
   let d = M.dadoBase(e, o);
   if (o.proto) d = comProto(d);   // 702.103b: mágica concedida é de Aura
   if (o.nivel > 1 && d.niveis) d = comNivel(d, o.nivel);
-  if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = comTexto(d, t.de, t.para);   // camada 3 (613.1c), antes da 4
+  if (o.texto) for (const t of o.texto) if (t.ts === o.ts) d = t.caixa ? M.comCaixa(d, t.caixa) : comTexto(d, t.de, t.para);   // camada 3 (613.1c)
   // camadas 4 e 7b sem filtro em ordem de timestamp (613.7): o animar (tE, preso ao objeto), as estáticas do próprio
   // objeto (o.ts) e as de quem está preso a ele (F.ts). A cor do animar vai na camada 5, junto das estáticas de cor.
   const A = o.anim, L: [number, any][] = [], cs = (x: any, c: Ctx) => { try { return M.condicao(e, x.se, c); } catch (_) { return false; } };
@@ -79,7 +79,7 @@ function dadoCampo(e: Estado, o: Obj) {
       // perder todas as habilidades (camada 6, CR 613.1f): depois dos tipos e cores (as camadas 4/5 das próprias
       // estáticas já valeram, 613.6); o que foi dado depois (timestamp maior, 613.7) volta
       const P = perdeTs(e, o, I);
-      if (P) { d = semHab(d); if (A) for (const a of A) if (a.ts === o.ts && !a.semHab && a.kw && a.kw.length && (a.tE || 0) >= P && (!a.src || animFonteOk(e, a.src))) d = comKw(d, a.kw); }
+      if (P) { d = semHab(d); if (A) for (const a of A) if (a.ts === o.ts && !a.semHab && (a.kw?.length || a.atv) && (a.tE || 0) >= P && (!a.src || animFonteOk(e, a.src))) d = M.comAtvFicha(comKw(d, a.kw || []), a); }
     } finally { TRAVA.lendoTipo--; }
   }
   if (o.anexo && (d.kw || []).some((x: PalavraChave) => x.k === 'reconfigurar')) d = semCriatura(d);   // 702.151b: anexada, não é criatura

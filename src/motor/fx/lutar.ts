@@ -7,27 +7,39 @@ Object.assign(H, {
   // ou não é criatura, ninguém causa dano (701.14b). É dano de verdade fora do combate (120.3): passa pela prevenção e
   // substituição (615, 614.1a), pela proteção (702.16e) e dá o evento de dano (Enrage, Magmatic Galleon, Ram Through).
   // Toque mortífero e vínculo vêm de cada uma (702.2b, 702.15b).
+  // pares: "each of those tokens fights a different one of those creatures" (Ezuri's Predation): cada objeto de em luta com
+  // um diferente de com (listas tiradas ao resolver, 608.2h); quem controla escolhe o par; sobra de um lado não luta
   lutar: {
-    campos: ['com'],
-    ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const A = objsDe(e, f, ctx)[0], B = objsDe(e, { em: f.com }, ctx)[0];
-      const ok = (o: Obj) => !!o && o.zona === 'campo' && M.temTipo(e, o, 'Creature');
-      if (!ok(A) || !ok(B)) return;
-      const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
-      const fa = { kw: M.kwDe(e, A), ctrl: A.ctrl, o: A }, fb = { kw: M.kwDe(e, B), ctrl: B.ctrl, o: B };
-      // os dois valores saem antes de qualquer dano (ao mesmo tempo, 701.14a)
-      const quanto = (de: Obj, em: Obj, q: number) =>
-        !q || (M.protegeDe(e, em, M.dadoDe(e, de)) && !M.danoNaoPrevenivel(e)) ? 0 : M.substDano(e, q, { fonte: de, o: em });
-      const va = quanto(A, B, pa), vb = quanto(B, A, pb);
-      const xa = va > 0 && danoEm(e, B, va, fa), xb = vb > 0 && danoEm(e, A, vb, fb);
-      M.log(e, A.n, 'luta com', B.n, `(${va} e ${vb})`);
-      if (va > 0 && fa.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, A.ctrl, va);
-      if (vb > 0 && fb.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, B.ctrl, vb);
-      if (M.evento) {
-        if (va > 0) M.evento(e, { ev: 'dano', fonte: A.id, combate: false, q: va, o: B.id, exc: xa });
-        if (vb > 0) M.evento(e, { ev: 'dano', fonte: B.id, combate: false, q: vb, o: A.id, exc: xb });
+    campos: ['com', 'pares'],
+    ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com) && (f.pares === undefined || f.pares === true),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      if (!f.pares) { lutarPar(e, objsDe(e, f, ctx)[0], objsDe(e, { em: f.com }, ctx)[0]); return; }
+      let resto = objsDe(e, { em: f.com }, ctx);
+      for (const A of objsDe(e, f, ctx)) {
+        if (!resto.length) break;
+        const ops = resto.map(o => ({ a: 'um', id: o.id }));
+        const B = resto.length === 1 || !ask ? resto[0] : e.objs[ask(ctx.voce, 'um', ops, { op: 'lutar', id: A.id }).id];
+        resto = resto.filter(o => o !== B); lutarPar(e, A, B);
       }
     },
   },
 } satisfies Record<string, Manipulador>);
+
+function lutarPar(e: Estado, A: Obj, B: Obj) {
+  const ok = (o: Obj) => !!o && o.zona === 'campo' && M.temTipo(e, o, 'Creature');
+  if (!ok(A) || !ok(B)) return;
+  const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
+  const fa = { kw: M.kwDe(e, A), ctrl: A.ctrl, o: A }, fb = { kw: M.kwDe(e, B), ctrl: B.ctrl, o: B };
+  // os dois valores saem antes de qualquer dano (ao mesmo tempo, 701.14a)
+  const quanto = (de: Obj, em: Obj, q: number) =>
+    !q || (M.protegeDe(e, em, M.dadoDe(e, de)) && !M.danoNaoPrevenivel(e)) ? 0 : M.substDano(e, q, { fonte: de, o: em });
+  const va = quanto(A, B, pa), vb = quanto(B, A, pb);
+  const xa = va > 0 && danoEm(e, B, va, fa), xb = vb > 0 && danoEm(e, A, vb, fb);
+  M.log(e, A.n, 'luta com', B.n, `(${va} e ${vb})`);
+  if (va > 0 && fa.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, A.ctrl, va);
+  if (vb > 0 && fb.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, B.ctrl, vb);
+  if (M.evento) {
+    if (va > 0) M.evento(e, { ev: 'dano', fonte: A.id, combate: false, q: va, o: B.id, exc: xa });
+    if (vb > 0) M.evento(e, { ev: 'dano', fonte: B.id, combate: false, q: vb, o: A.id, exc: xb });
+  }
+}

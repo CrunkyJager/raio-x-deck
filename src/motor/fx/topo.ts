@@ -3,7 +3,47 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucleo';
 import { H, jogsDe, movidos, escolherN } from '../efeitos';
 
+// "a land card and/or an instant or sorcery card" (Explore the Vastlands; Kaalia: "an Angel card, a Demon card, and/or a Dragon
+// card"): cavar umDeCada, cada carta pega ocupa uma vaga diferente. As vagas: cada tipo/subtipo do filtro, ou cada filtro do
+// f.ou (aí um filtro pode juntar tipos: {tipo:['Instant','Sorcery']} é uma vaga só)
+M.umDeCadaOk = (f: Efeito) => !!f.f && (f.f.sub || f.f.tipo || f.f.ou || []).length > 1;
+M.vagasCavar = (e: Estado, f: Efeito) => (id: number): string[] => {
+  const o = e.objs[id];
+  if (f.f.ou) return f.f.ou.map((x: any, k: number) => M.bate(e, o, { ...x, zona: o.zona }, { voce: o.dono }) ? String(k) : '').filter(Boolean);
+  return f.f.sub ? f.f.sub.filter((t: string) => (M.dadoDe(e, o).sub || []).includes(t)) : f.f.tipo.filter((t: string) => M.temTipo(e, o, t));
+};
+
 Object.assign(H, {
+  // "Look at the top card of target player's library" (Mishra's Bauble, 401.3): só informação; quem olha vê no log, a carta fica
+  olharTopo: {
+    qtd: (q: unknown) => q === undefined || (typeof q === 'number' && q > 0),
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, ids = g.slice(-(f.qtd ?? 1)).reverse();
+        M.log(e, e.jogs[ctx.voce].nome, 'olha o topo do grimório de', e.jogs[j].nome + ':', ids.map(id => e.objs[id].n).join(', ') || '(vazio)'); }
+    },
+  },
+  // "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card
+  // exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name"
+  // (Tainted Pact). Muda o estado entre as perguntas: o progresso fica no ctx e cada passo é uma etapa (pilha.ts rodarProc)
+  exilarAtePegar: {
+    ok: (f: Efeito) => f.em === undefined && f.qtd === undefined && f.quem === undefined,
+    fx(e: Estado, _f: Efeito, ctx: Ctx, ask: any) {
+      const j = ctx.voce, R = ctx.pacto || (ctx.pacto = { nomes: [] as string[], id: null as number | null });
+      for (;;) {
+        if (R.id === null) {
+          const g = e.jogs[j].zonas.grimorio; if (!g.length) break;
+          const id = g[g.length - 1], n = M.dadoDe(e, e.objs[id]).n;
+          M.mover(e, id, 'exilio'); M.log(e, e.jogs[j].nome, 'exila', n);
+          if (R.nomes.includes(n)) break;                            // dois nomes iguais: para sem pegar
+          R.nomes.push(n); R.id = id; if (ask.etapa) ask.etapa();
+        }
+        const fica = ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'pacto', id: R.id }).a === 'sim';
+        if (fica) M.mover(e, R.id, 'mao');
+        R.id = null; if (fica) break; if (ask.etapa) ask.etapa();
+      }
+      ctx.pacto = null;
+    },
+  },
   // "Each opponent exiles cards from the top of their library until they have exiled cards with total mana value 5 or
   // greater this way" (Dream Harvest): vm = o total; as exiladas ficam em ctx.movidos ('anterior': jogar de graça neste turno)
   exilarTopoAte: {

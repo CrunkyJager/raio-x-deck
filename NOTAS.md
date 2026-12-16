@@ -12,6 +12,16 @@
   - WmMo: janela de fim por cima da mesa (`AoVivo.svelte`, `.fim-caixa`): resultado, como acabou (as linhas até "Você sai do jogo") e Rever / Jogar de novo / Analisar minhas escolhas / Reportar. Botão "⚑ Reportar" no menu de abas (qualquer tela, sem partida): dispara `raiox:reportar`, que a caixa do rodapé atende (`Reportar ouvir`). "⚑ Reportar esta carta" na carta ampliada da Mesa e da análise (texto vai marcado `[carta: Nome]`). A janela ampliada da análise engolia o clique do "Isso está errado?" (captura); agora os botões de reporte passam.
   - Conserto: o commit bfe0877e (veneno na tela) pôs o comentário no meio da linha do quadro em `narrador.ts` e apagou `terr/tes/mao/lib`: a Mesa ao vivo quebrava ao abrir (`p.mao.length`). Corrigido; o passar.test confere os campos.
   - Conferido no Chrome sem cabeça: botão de passar (os 3 oponentes jogam e para no seu turno seguinte), reporte com "suas escolhas", Reportar no menu, Reportar esta carta e a janela de fim (1x1 passivo até morrer no turno 6: resultado, "Como acabou" e os 4 botões). Testes: check 0 · Vitest `src/mesa` + `casos.test.ts` + reportar 1341 ok.
+## Reprovadas dos lotes 83/84 e família mana, por causa (16/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-8384`)
+- Regra nova (Felipe): consertar a causa, não a carta. Um commit por família, caso de regra genérico em `prova/casos-familias.test.ts` (ou `varre-mana.test.ts`) + o caso da carta; estado em `planejamento/provas-falhas.md` (aguardando EXARCH).
+- **Mana** (`mana-custo.ts`): fonte que se paga com ela mesma (exilar esta, tirar marcador, sacrificar esta, pôr marcador) entra no plano automático. Varredura do FARSEER virou teste: `varre-mana.test.ts` (cena A/B + lista SEM_CENA com o motivo de cada uma). Ficam manuais (manaEsc): Phyrexian Altar/Tower (sacrificar criatura), Lion's Eye Diamond (descartar a mão), +1/+1 tirado (Steam-Kin), Spirit Guide da mão.
+- **Duração** `fimProximoTurnoSeu` (esquema + `fx/temporario.ts`): "até o fim do seu próximo turno" (Light Up the Stage + 13 cartas; Hex Magic deixou o `proximoFinalSeu`).
+- **X do ciclar**: o evento cicla leva `xPago` até o gatilho (Shark Typhoon, Valor's Flagship).
+- **Completado / vira ficha** (`estado/completado.ts`): kw completado no esquema (Vraska, Ajani Sleeper Agent, Jace the Perfected Mind, Nissa Ascended Animist); animar com tiraTudo dá as habilidades da ficha (Vraska −2 → Tesouro); −9 por marcadores de veneno do alvo.
+- **Atacam você sem bloqueio**: gatilho naoBloqueada em grupo, defensor 'voce', quem `controladorDoEvento` (Coveted Jewel).
+- **Um X e/ou um Y do topo**: cavar umDeCada com vagas por `f.ou` (`fx/topo.ts`; Explore the Vastlands, que é a face 0).
+- **Número em segredo** (`fx/numero.ts`): op numeroSecreto, quem numMaior/numNaoMenor (Wheel of Misfortune).
+- Pendências: Cascading Cataracts e o resto do lote 82 ficaram com outro adepto; as provas da EXARCH precisam reconferir as seis cartas e a varredura.
 
 ## Reporte de 12/12: Aura no comandante "virou" ele (14/12/2026, FARSEER, junta-314)
 - Causa 1 (regra certa, jogo calado): a mana da Spider Umbra saiu da Jaspera Sentinel ("{T}, vire outra criatura sua"), que virou o Stangg recém-conjurado. `mana.ts`: o comandante é o último a ser virado por `virarOutros` e o registro diz "vira X para a mana de Y". Caso em `prova/voja.test.ts`.

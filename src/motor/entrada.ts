@@ -44,6 +44,14 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       }
     }
   }
+  let troca: number | null = null;   // "As this enters, you may exchange its text box and another creature's" (Deadpool; lembrancas.ts)
+  const tcx = ask && (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.emVez && x.emVez[0] && x.emVez[0].op === 'trocarCaixa');
+  if (tcx) {
+    const cand = M.objetosQue(e, { ...(tcx.emVez[0].f || {}), zona: 'campo' }, ctx).filter(x => x.id !== id);
+    const ops = [...cand.map(x => ({ a: 'escolherCarta', id: x.id })), { a: 'nenhum' }];
+    const r = cand.length ? ask(ctrl, 'escolherCarta', ops, { id, op: 'trocarCaixa' }) : null;
+    if (r && r.a !== 'nenhum' && e.objs[r.id]) troca = r.id;
+  }
   if (ask) {
     for (const sb of d.subst || []) {
       if (sb.ev !== 'entra' || !sb.emVez || escolha) continue;
@@ -70,9 +78,10 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
           if (!ops.length) continue;
         } else if (fz.o === 'carta') ops = opcoesDeNome(e, ctrl);   // "choose a card name" (Pithing Needle)
         else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
+        else if (fz.o === 'direcao') ops = ['esquerda', 'direita'].map(v => ({ a: 'direcao', v }));   // Pramikon (lembrancas.ts)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
-        const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta' } as Record<string, string>)[fz.o] || 'tipo';
+        const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta', direcao: 'direcao' } as any)[fz.o] || 'tipo';
         escolha = { [chave]: r.v };
         break;
       }
@@ -100,7 +109,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   }
   const protetor = M.escolherProtetor(e, id, ctrl, d, ask);   // 310.11a (cerco.ts)
   return { id, ctrl, vir, pagaVida, escolha, face, clone, tumulto, protetor, ...(sacEntra ? { sacEntra } : {}), ...(sp ? { desvio, descarta, sacrifica } : {}),
-    ...(cloneFim ? { cloneFim } : {}), ...(marcE ? { marc: marcE } : {}) };
+    ...(cloneFim ? { cloneFim } : {}), ...(marcE ? { marc: marcE } : {}), ...(troca !== null ? { troca } : {}) };
 };
 // a substituição de entrar com outro destino que o motor sabe aplicar: "a menos que descarte 1 [f]" (Mox Diamond) ou sacrifique um [f] (Lake of the Dead)
 const sacUm = (c: any) => Object.keys(c).length === 1 && !!c.sacrificar && Object.keys(c.sacrificar).length === 1
@@ -121,7 +130,7 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
 }
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
   cloneFim = false, sacEntra = null, desvio = null, descarta = null, sacrifica = null, tumulto = null,
-  conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined }: any) => {
+  conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined, troca = null }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (sacrifica !== null) M.mover(e, sacrifica, 'cemiterio', { sac: true });   // Lake of the Dead (701.21)
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
@@ -133,6 +142,7 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   o.ctrl = ctrl;   // porta-ok: controle ao entrar (M.mover, 110.2)
   o.escolha = escolha; if (protetor !== undefined) o.protetor = protetor; if (cloneFim) o.cloneFim = 'turno';   // a limpeza volta ao que era (o.clone0 = nada)
   e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
+  if (troca !== null && e.objs[troca] && e.objs[troca].zona === 'campo') M.trocarCaixa(e, o, e.objs[troca]);   // Deadpool (612.1)
   entraComMarcadores(e, o, x);                                       // 614.1c: já entra com eles (antes das ABE)
   if (marc) for (const t in marc) M.porMarcadores(e, o, t, marc[t]);   // "volta com um marcador -1/-1" (persistir)
   if (sacEntra && sacEntra.q > 0) M.porMarcadores(e, o, sacEntra.t, sacEntra.q);

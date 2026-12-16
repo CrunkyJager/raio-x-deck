@@ -5,8 +5,10 @@ import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type
 import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, REGRA_MOD, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 // "it can't be blocked by creatures of that color this turn" (Skrelv): o filtro de quem bloqueia, com a cor escolhida gravada
 const porOk = (s: Estatica) => s.modo === 'naoPodeSerBloqueada' && M.filtroOk(s.por);
-const regraTemp = (s: Estatica, ctx: Ctx) => ({ modo: s.modo, ...(s.por ? { por: s.por.cor !== 'escolhida' ? s.por
-  : { ...s.por, cor: (ctx.escolha && ctx.escolha.cor) || '\u0000' } } : {}) });
+// o por fica preso na resolução (611.2c): cor escolhida (Skrelv) e "that player" = o jogador da vez (The Black Gate: ctrl 'jogN')
+const porPreso = (por: any, ctx: Ctx) => ({ ...por, ...(por.cor === 'escolhida' ? { cor: (ctx.escolha && ctx.escolha.cor) || '\u0000' } : {}),
+  ...(por.ctrl === 'cadaAtual' ? { ctrl: 'jog' + (ctx.cadaAtual ?? -1) } : {}) });
+const regraTemp = (s: Estatica, ctx: Ctx) => ({ modo: s.modo, ...(s.por ? { por: porPreso(s.por, ctx) } : {}) });
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
 
 Object.assign(H, {

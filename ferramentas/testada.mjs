@@ -30,6 +30,10 @@ for (const a of readdirSync(pasta)) if (a.endsWith('.test.ts')) {
     const n = lerStr(t.slice(m.index + m[0].length - 1)); const mapa = m[1] === 'prova' ? testada : reprovada;
     mapa.set(n, (mapa.get(n) || 0) + 1);
   }
+  // nome em constante (16/12, EXARCH nuvem): const CP = 'Cragcrown Pathway'; prova(CP, ...)
+  const consts = new Map([...t.matchAll(/^\s*const (\w+)\s*=\s*(['"])((?:\\.|(?!\2).)*)\2\s*;?\s*$/gm)].map(x => [x[1], x[3].replace(/\\(.)/g, '$1')]));
+  for (const m of t.matchAll(/^\s*(prova|reprovada)\(\s*(\w+)\s*,/gm)) if (consts.has(m[2])) {
+    const n = consts.get(m[2]), mapa = m[1] === 'prova' ? testada : reprovada; mapa.set(n, (mapa.get(n) || 0) + 1); }
   // caso em laço: for (const t of ['A', 'B']) prova(t, ...) / for (const [t, x] of [['A', 1], ...]) prova(t, ...)
   for (const m of t.matchAll(/for \(const (\[?\s*\w+)[^)]*? of (\[[^\n]*?\]|\[[\s\S]*?\]\])\s*(?:as const)?\s*\)\s*\{?\s*\n?\s*(prova|reprovada)\(\s*(\w+)/g)) {
     const tupla = m[1].trim().startsWith('['), lista = m[2], mapa = m[3] === 'prova' ? testada : reprovada;

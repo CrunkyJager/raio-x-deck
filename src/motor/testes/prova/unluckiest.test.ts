@@ -166,11 +166,11 @@ prova('Cliffgate', 'entra virado; escolhe cor que não é vermelho; {T}: {R} ou 
 prova('Vivid Crag', 'entra virado com dois marcadores de carga; {T}: {R}; {T} e tira um: qualquer cor', () => {
   const e = cena({ mao: [[0, 'Vivid Crag']] }); const o = jogaTerreno(e, 'Vivid Crag'); ok(o.virada, 'virado');
   igual(Object.values(o.marc as object).reduce((a: number, b: any) => a + b, 0), 2, '2 marcadores'); ok(tem(desvirada(e, o), 'R'), '{T}: {R}');
-  // {T}, tira um marcador: qualquer cor — ação manual de mana (manaEsc, fora do plano automático como a Skirk Prospector); depois paga o Opt
+  // {T}, tira um marcador: qualquer cor — custo da própria fonte, o plano automático paga (mana-custo.ts, 16/12); sem marcador só o {R}
   const s = cena({ campo: [[0, 'Vivid Crag', { obj: { marc: { carga: 2 } } }]], mao: [[0, 'Opt']] }); const v = objN(s, 0, 'Vivid Crag');
-  M.avancar(s); ok(!podeConjurar(s, 'Opt'), 'sem tirar o marcador não há {U}');
-  respE(s, (x: any) => x.a === 'manaEsc' && x.id === v.id && x.escolha === 1); igual(s.jogs[0].reserva.U, 1, '{U} na reserva'); igual(v.marc.carga, 1, 'tirou um');
-  ok(podeConjurar(s, 'Opt'), 'Opt com o {U}');
+  M.avancar(s); ok(podeConjurar(s, 'Opt'), 'o {U} sai tirando o marcador');
+  respE(s, (x: any) => x.a === 'mana' && x.id === v.id && x.k === 1 && x.escolha === 1); igual(s.jogs[0].reserva.U, 1, '{U} na reserva'); igual(v.marc.carga, 1, 'tirou um');
+  const z = cena({ campo: [[0, 'Vivid Crag']], mao: [[0, 'Opt']] }); ok(!podeConjurar(z, 'Opt'), 'sem marcador não há {U}');
 });
 prova('Ash Barrens', '{T}: {C}; reciclagem de básico {1}: busca terreno básico para a mão', () => {
   const e = cena({ campo: [[0, 'Wastes']], mao: [[0, 'Ash Barrens']] }); e.por(0, 'Forest', { zona: 'grimorio' });

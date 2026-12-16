@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
-const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual']);
+const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -16,7 +16,7 @@ export const comCada = <T>(fn: () => T): T => { dentroCada++; try { return fn();
 export const comObj = <T>(fn: () => T): T => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
 // contagens: formato único em contagem.ts (M.contaOk / M.contar); nome velho entra traduzido por M.qn
 const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'portadorDoAnel', 'atacadoPor']);
+const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor']);
 
 // ---------- suporte (estático, olhando só o dado) ----------
 // quem: {alvo: N} = o jogador escolhido no alvo N ("target player discards", Kolaghan's Command)
@@ -83,8 +83,8 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))
-    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || f.o === 'carta' || f.o === 'nome' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
-    || M.entraCopiaOk(s)   // entrar como cópia, com as exceções (fx/copia.ts)
+    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || f.o === 'carta' || f.o === 'nome' || f.o === 'direcao' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
+    || M.entraCopiaOk(s) || M.trocaCaixaOk(s)   // entrar como cópia, com as exceções (fx/copia.ts); trocar a caixa de texto (Deadpool)
     || sacEntraOk(s),
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),
   perdeVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult') && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'se'].includes(k)),   // estado.ts M.perderVida (Bloodletter)
@@ -291,14 +291,14 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
     // "an opponent" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver; umOutroJogador: fora os já escolhidos nesta resolução
     case 'oponente': case 'umJogador': case 'umOutroJogador': { const antes = (ctx.jaEscolhidos ||= []).filter((x: any) => x.f !== f);
-      const ops = vivos.filter(j => f.quem === 'oponente' ? j !== ctx.voce : f.quem === 'umJogador' || !antes.some((x: any) => x.jog === j));
+      const ops: number[] = M.jogsEscolhiveis(e, f, vivos, ctx.voce, antes);   // entre 'maisVida': estado/lembrancas.ts
       const jog = ops.length <= 1 || !askAtual ? ops[0] : askAtual(ctx.voce, 'jogador', ops.map(j => ({ a: 'jogador', jog: j })), { op: f.op }).jog;
       if (jog === undefined) return []; if (ops.length > 1 && askAtual) M.log(e, e.jogs[ctx.voce].nome, 'escolhe', e.jogs[jog].nome);
       ctx.jaEscolhidos = [...antes, { f, jog }]; return [jog]; }
     case 'alvoJogador': { for (let i = 0; i < ctx.alvos.length; i++) { const js = jogsAlvo(e, i, ctx); if (js.length) return js; } return []; }
-    case 'controlador': return [...new Set(lkisDe(e, f, ctx).map(l => l.ctrl))].filter(j => vivos.includes(j));
-    case 'dono': return [...new Set(lkisDe(e, f, ctx).map(l => l.dono))].filter(j => vivos.includes(j));
-    case 'cadaAtual': case 'controladorDoAtual': return M.jogDaVez(e, f.quem, ctx, vivos);   // estado/lembrancas.ts (Rakdos Charm)
+    case 'controlador': case 'dono': case 'controladorDoAlvo': return [...new Set(lkisDe(e, f.quem === 'controladorDoAlvo' ? { em: { alvo: 0 } } : f, ctx)
+      .map(l => f.quem === 'dono' ? l.dono : l.ctrl))].filter(j => vivos.includes(j));   // controladorDoAlvo: "that permanent's controller" (Chain of Vapor)
+    case 'cadaAtual': case 'controladorDoAtual': case 'controladorDoEvento': case 'numMaior': case 'numNaoMenor': return M.jogDaVez(e, f.quem, ctx, vivos);
     case 'doEvento': { const jj = ctx.ev ? (ctx.ev.ev === 'dano' ? ctx.ev.jog : ctx.ev.j ?? ctx.ev.ativo) : undefined; return jj !== undefined && vivos.includes(jj) ? [jj] : []; }   // quem descartou (Megrim); no dano, o jogador que recebeu (Blightbelly Rat)
   }
   throw new Error('quem sem suporte: ' + f.quem);
