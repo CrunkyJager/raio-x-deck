@@ -10,11 +10,10 @@ import { M, type AlvoEscolhido, type Cond, type Ctx, type Efeito, type Estado, t
 // em J.veneno (proliferar e a ABE dos 10 venenos, 704.5c, já liam ali). Limite conhecido: infectar + toque mortífero
 // numa criatura não destrói (a ABE olha o.mortal com dano marcado, e o infectar não marca dano).
 M.temInfectar = (kw?: PalavraChave[]) => !!kw && kw.some((k: PalavraChave) => k.k === 'infectar');
-/** dano (já sem prevenção) num jogador: veneno com infectar; senão perde vida, se a vida pode mudar (119.7, 119.8); + tóxico */
-M.danoJogador = (e: Estado, j: number, q: number, kw?: PalavraChave[], combate = false) => {
-  if (M.temInfectar(kw)) M.marcadorJogador(e, j, 'poison', q);   // 120.3b: infectar dá marcadores de veneno pela porta dos marcadores (122.1, 614.1: Melira)
-  else if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);
-  const tox = combate ? (kw || []).reduce((t: number, k: PalavraChave) => t + (k.k === 'toxico' ? k.n || 1 : 0), 0) : 0; if (tox > 0) M.marcadorJogador(e, j, 'poison', tox);   // 702.164c
+/** dano num jogador: infectar dá veneno (120.3b), senão perde vida (119.7); + tóxico (702.164c); ctrl = quem controla a fonte e dá o veneno */
+M.danoJogador = (e: Estado, j: number, q: number, kw?: PalavraChave[], combate = false, ctrl?: number) => {
+  const ag = e.agente; e.agente = ctrl ?? ag; if (M.temInfectar(kw)) M.marcadorJogador(e, j, 'poison', q); else if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);
+  const tox = combate ? (kw || []).reduce((t: number, k: PalavraChave) => t + (k.k === 'toxico' ? k.n || 1 : 0), 0) : 0; if (tox > 0) M.marcadorJogador(e, j, 'poison', tox); e.agente = ag;
 };
 // marcador num jogador (op marcador com quem e sem em): 'poison' (nome do vocabulário, decisão do coordenador 25/11;
 // 'veneno' fica aceito até a normalização do banco) em J.veneno; os outros (rad, experience…) em J.marc, que por ora só guarda.

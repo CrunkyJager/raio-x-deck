@@ -323,7 +323,7 @@ M.parteExc = (e: Estado, f: Efeito, o: Obj, v: number, fonte: any): number => {
   const exc = v - letal; if (exc <= 0) return v;
   const j = o.ctrl, w = M.substDano(e, exc, { fonte: fonte.o, jog: j });
   if (w > 0 && !M.protegeJog(e, j, fonte.o)) {
-    M.danoJogador(e, j, w, fonte.kw);
+    M.danoJogador(e, j, w, fonte.kw, false, fonte.ctrl);
     if ((fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, w);
     M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, jog: j, q: w });
   }
