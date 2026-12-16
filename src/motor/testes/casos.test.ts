@@ -13664,6 +13664,16 @@ caso('604.1', 'família "estática lida fora das camadas sem o se": o terreno ad
   igual([n(0), n(2), n(3), n(8)], [1, 1, 2, 2], '0 e 2: um terreno; 3 e 8: dois');
   const e = cena({ campo: [[0, 'Exploration Broodship']] }); igual(M.terrenosPorTurno(e, 1), 1, 'controle: o oponente não ganha');
 });
+caso('305.9', 'família "permissão de conjurar que jogava terreno": est podeJogar com soConjurar ("you may cast … spells from your graveyard") não deixa jogar terreno de lá; a de "play lands" deixa', () => {
+  const terrenos = (fonte: string, carta: string) => { const e = cena({ campo: [[0, fonte]] }); const o = e.por(0, carta, { zona: 'cemiterio' }); M.avancar(e); return opsDe(e, 'terreno').some(x => x.id === o.id); };
+  ok(!terrenos('Exploration Broodship', 'Forest'), 'Broodship ("cast a permanent spell"): a Floresta não');
+  ok(!terrenos('Kotis, Sibsig Champion', 'Dryad Arbor'), 'Kotis ("cast a creature spell"): a Dryad Arbor (terreno criatura) não');
+  ok(terrenos('Crucible of Worlds', 'Forest'), 'controle: Crucible ("play lands from your graveyard") sim');
+  for (const n of ['Exploration Broodship', 'Muldrotha, the Gravetide', 'Wrenn and Realmbreaker', 'Liliana, Untouched by Death', "Tarrian's Journal"]) {
+    const ps: any[] = []; const anda = (x: any): void => { if (Array.isArray(x)) x.forEach(anda); else if (x && typeof x === 'object') { if (x.modo === 'podeJogar') ps.push(x); Object.values(x).forEach(anda); } };
+    anda(M.carta(n)); ok(ps.some(p => p.soConjurar), n + ': tem a permissão só de conjurar');
+  }
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

@@ -2265,6 +2265,10 @@ export interface RxEst {
    */
   custoAd?: RxCustoAtv;
   /**
+   * podeJogar: só conjurar ("you may cast … spells from"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)
+   */
+  soConjurar?: true;
+  /**
    * podeJogar de 'exilio': a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Valgavoth, Terror Eater; 118.9, 119.4)
    */
   pagarVida?: true;

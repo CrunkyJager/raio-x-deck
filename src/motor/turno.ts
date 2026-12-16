@@ -221,7 +221,7 @@ M.PROC.terreno = (e, P, ask) => {
   const j = P.j, o = e.objs[P.id];
   const terra = P.face === undefined ? M.temTipo(e, o, 'Land') : M.faceTerreno(e, o);
   const pj = M.permJogar(e, j, o);
-  if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
+  if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o, true))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o, true))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
   const plano = M.decidirEntrada(e, P.id, j, P.face === undefined ? {} : { face: P.face }, ask);
   e.proc = null;
   e.jogs[j].terrenos++;
