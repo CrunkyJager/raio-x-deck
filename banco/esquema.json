@@ -2528,6 +2528,10 @@
         "devolve": {
           "const": true,
           "description": "prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)"
+        },
+        "incolor": {
+          "const": true,
+          "description": "escolher o 'cor': 'C' (incolor) também é opção (\"protection from colorless or from the color of your choice\": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor"
         }
       },
       "additionalProperties": false,
@@ -3154,6 +3158,13 @@
           "type": "boolean",
           "description": "Spend only mana of the chosen color to activate this ability (Throne of Eldraine)"
         }
+      },
+      "not": {
+        "required": [
+          "deMana",
+          "lealdade"
+        ],
+        "description": "605.1a: habilidade de lealdade nunca é de mana (usa a pilha e paga a lealdade ao ativar): \"+1: Add {R}{R}\" vai sem deMana (Chandra, Torch of Defiance)"
       }
     },
     "gat": {

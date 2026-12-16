@@ -217,7 +217,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "choose a second/third player": como umJogador, mas fora os já escolhidos nesta resolução (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
+ * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
  */
 export type RxJogador =
   | (
@@ -408,10 +408,6 @@ export interface RxFiltro {
    */
   moidaNoTurno?: boolean;
   /**
-   * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
-   */
-  exiladaNoTurno?: boolean;
-  /**
    * a criatura atacou neste turno (Riders of the Mark e mais 2)
    */
   atacouNoTurno?: boolean;
@@ -550,6 +546,10 @@ export interface RxFiltro {
    * tem o mesmo nome do objeto escolhido como alvo N ("and all other permanents with the same name as that permanent": Maelstrom Pulse); virada para baixo não tem nome
    */
   nomeDoAlvo?: number;
+  /**
+   * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
+   */
+  exiladaNoTurno?: boolean;
 }
 
 export interface RxCompara {
@@ -828,6 +828,13 @@ export interface RxCustoAtv {
    * "Mill N cards" como custo (Millikin): sem N no grimório não ativa
    */
   moer?: number;
+  /**
+   * "Remove three counters from among other artifacts, creatures, and planeswalkers you control" (Tekuthal): qtd marcadores de qualquer tipo, somados entre as suas permanentes que batem em f; quem ativa escolhe um a um (pilha/tirar-marcadores.ts)
+   */
+  tirarMarcadores?: {
+    f?: RxFiltro;
+    qtd: number;
+  };
 }
 
 /**
@@ -836,14 +843,13 @@ export interface RxCustoAtv {
 export type RxDura =
   | 'fimDoTurno'
   | 'proximoTurnoSeu'
-  /** "until the end of your next turn" (Light Up the Stage): acaba na limpeza do próximo turno seu, não no começo (611.2b) */
-  | 'fimProximoTurnoSeu'
   | 'proximoFinalSeu'
   | 'enquantoAnexado'
   | 'enquantoNoCampo'
   | 'enquantoMarcador'
   | 'ateOutra'
-  | 'sempre';
+  | 'sempre'
+  | 'fimProximoTurnoSeu';
 
 export type RxFxs = RxFx[];
 
@@ -912,6 +918,7 @@ export interface RxFx {
     | 'amassar'
     | 'popular'
     | 'incitar'
+    | 'prevenirDeFonte'
     | 'suspeitar'
     | 'escolherObjeto'
     | 'fundir'
@@ -948,7 +955,7 @@ export interface RxFx {
   /**
    * talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk)
    */
-  decide?: 'voce' | 'ativo' | 'alvoJogador';
+  decide?: 'voce' | 'alvoJogador' | 'ativo';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
    */
@@ -1146,10 +1153,6 @@ export interface RxFx {
    */
   tiraKw?: RxKw[];
   /**
-   * animar: as de tiraKw também não podem ser ganhas enquanto durar ("can't have or gain hexproof and shroud", Arcane Lighthouse)
-   */
-  barraKw?: boolean;
-  /**
    * semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)
    */
   recebido?: boolean;
@@ -1167,14 +1170,6 @@ export interface RxFx {
    * lutar: com quem
    */
   com?: RxObjeto;
-  /**
-   * repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos ("choose a player with the most life or tied for most life", The Black Gate)
-   */
-  entre?: 'maisVida';
-  /**
-   * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
-   */
-  pares?: boolean;
   /**
    * mana: só pode ser gasta em mágica/habilidade que bata no filtro (Unclaimed Territory, Cavern of Souls)
    */
@@ -1352,10 +1347,6 @@ export interface RxFx {
     f?: RxFiltro;
   };
   /**
-   * mover com f: qtd cartas escolhidas na zona de CADA jogador, por quem resolve, e movidas juntas (Breach the Multiverse)
-   */
-  porJogador?: boolean;
-  /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
   nomesDiferentes?: boolean;
@@ -1484,22 +1475,6 @@ export interface RxFx {
    */
   vezes?: RxQtd;
   /**
-   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
-   */
-  votos?: string[];
-  /**
-   * rolarDado: quantos lados tem o dado (d6 = 6)
-   */
-  lados?: number;
-  /**
-   * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
-   */
-  maisPorTesouro?: boolean;
-  /**
-   * votar: votos a mais de quem controla ("you may vote an additional time", Tivit)
-   */
-  mais?: number;
-  /**
    * perderAMenosQue: pode descartar uma carta para não perder
    */
   descartar?: boolean;
@@ -1531,6 +1506,46 @@ export interface RxFx {
     | {
         alvo: number;
       };
+  /**
+   * animar: as de tiraKw também não podem ser ganhas enquanto durar ("can't have or gain hexproof and shroud", Arcane Lighthouse)
+   */
+  barraKw?: boolean;
+  /**
+   * repetirCada com cada umJogador/oponente: só os jogadores com a maior vida (ou empatados) podem ser escolhidos ("choose a player with the most life or tied for most life", The Black Gate)
+   */
+  entre?: 'maisVida';
+  /**
+   * lutar: cada objeto de em luta com um DIFERENTE de com ("each of those tokens fights a different one of those creatures", Ezuri's Predation); quem controla escolhe os pares; sobra de um lado não luta
+   */
+  pares?: boolean;
+  /**
+   * mover com f: qtd cartas escolhidas na zona de CADA jogador, por quem resolve, e movidas juntas (Breach the Multiverse)
+   */
+  porJogador?: boolean;
+  /**
+   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
+   */
+  votos?: string[];
+  /**
+   * rolarDado: quantos lados tem o dado (d6 = 6)
+   */
+  lados?: number;
+  /**
+   * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
+   */
+  maisPorTesouro?: boolean;
+  /**
+   * votar: votos a mais de quem controla ("you may vote an additional time", Tivit)
+   */
+  mais?: number;
+  /**
+   * prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)
+   */
+  devolve?: true;
+  /**
+   * escolher o 'cor': 'C' (incolor) também é opção ("protection from colorless or from the color of your choice": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor
+   */
+  incolor?: true;
   /**
    * This interface was referenced by `RxFx`'s JSON-Schema definition
    * via the `patternProperty` "^_".
@@ -1631,10 +1646,6 @@ export interface RxCond {
     | 'alternativo'
     | 'impending'
     | 'barganha';
-  /**
-   * esta (mágica ou a permanente que ela virou) foi conjurada quando um feitiço não podia ser conjurado (307.1: fora da sua fase principal ou com a pilha ocupada; "if you cast it any time a sorcery couldn't have been cast", Necromancy). Posta no campo sem conjurar: não vale
-   */
-  conjuradaForaDeFeitico?: boolean;
   /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
@@ -1741,6 +1752,10 @@ export interface RxCond {
    * a condição de dentro NÃO vale ("unless you have the city's blessing": {nao:{palavra:'blessing'}}; Wayward Swordtooth)
    */
   nao?: RxCond;
+  /**
+   * esta (mágica ou a permanente que ela virou) foi conjurada quando um feitiço não podia ser conjurado (307.1: fora da sua fase principal ou com a pilha ocupada; "if you cast it any time a sorcery couldn't have been cast", Necromancy). Posta no campo sem conjurar: não vale
+   */
+  conjuradaForaDeFeitico?: boolean;
 }
 
 export interface RxKw {
@@ -1826,7 +1841,6 @@ export interface RxKw {
     | 'prole'
     | 'recompra'
     | 'iminente'
-    | 'completado'
     | 'concessao'
     | 'capitulo'
     | 'classe'
@@ -1858,7 +1872,8 @@ export interface RxKw {
     | 'sombra'
     | 'lampejoSeMira'
     | 'barganha'
-    | 'equipe';
+    | 'equipe'
+    | 'completado';
   custo?: RxMana;
   /**
    * prototipo (CR 702.160): P/R do protótipo; custo = o custo dele; cores = as do custo (ou 'cores')
@@ -1922,10 +1937,6 @@ export interface RxAtv {
    */
   limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar' | 'umaSo';
   /**
-   * Spend only mana of the chosen color to activate this ability (Throne of Eldraine)
-   */
-  soCorEscolhida?: boolean;
-  /**
    * habilidade de mana: não usa a pilha (CR 605)
    */
   deMana?: boolean;
@@ -1945,6 +1956,10 @@ export interface RxAtv {
    * "This ability costs {1} less to activate for each …": tira N do genérico desta habilidade (CR 601.2f/602.2b; Voldaren Estate, Otawara)
    */
   reduz?: RxQtd;
+  /**
+   * Spend only mana of the chosen color to activate this ability (Throne of Eldraine)
+   */
+  soCorEscolhida?: boolean;
 }
 
 export interface RxGat {

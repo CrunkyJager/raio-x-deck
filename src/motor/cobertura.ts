@@ -46,6 +46,7 @@ export function motivosCarta(carta: any, citado?: Set<string>): string[] {
   const atv = (a: any) => {
     if (a.se && !M.seOk(a.se)) anota('atv.se');                                   // "ative só se …" que o motor não lê
     if (a.reduz !== undefined && !M.qtdEstOk(a.reduz)) anota('atv.reduz');         // "costs {1} less to activate for each …"
+    if (a.deMana && a.lealdade !== undefined) anota('atv deMana com lealdade (605.1a: lealdade usa a pilha)');   // dado errado: o esquema recusa
     if (a.deMana) {                                                                // mana.ts: o que a habilidade de mana sabe pagar
       if (a.custo && !M.custoManaOk(a.custo) && !M.manaEscSuportada(a))
         for (const k of Object.keys(a.custo)) if (!M.custoManaOk({ [k]: a.custo[k] })) anota(`custoMana.${k}`);

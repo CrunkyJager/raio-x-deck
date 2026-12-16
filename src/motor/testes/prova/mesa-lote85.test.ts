@@ -299,8 +299,7 @@ prova('Lindblum, Industrial Regency', 'aventura Mage Siege {2}{R}: ficha 0/1 pre
   const m = magos(e); igual(m.length, 1); igual(pt(e, m[0]), [0, 1]); igual(M.dadoDe(e, m[0]).cores, 'B'); ok(M.temTipo(e, m[0], 'Creature'));
   ok(exil(e).includes(LI), 'no exílio (aventura)'); ok(!cemit(e).includes(LI));
 });
-reprovada('Lindblum, Industrial Regency', 'depois da aventura, posso JOGAR o terreno do exílio (715.4: "You may play the land later from exile")',
-  'depois da Mage Siege o Lindblum fica no exílio e a opção terreno não aparece (0 de 1 terreno jogado no turno; só passar e conjurar Ornithopter)', () => {
+prova('Lindblum, Industrial Regency', 'depois da aventura, posso JOGAR o terreno do exílio (715.4: "You may play the land later from exile")', () => {
   const e = cena({ campo: [[0, MV], [0, W], [0, W]], mao: [[0, LI], A] }); siege(e); e.perg = null!; M.avancar(e);
   ok(e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id].n === LI && e.objs[o.id].zona === 'exilio'), 'jogar o terreno do exílio');
   respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === LI); resolveTudo(e); ok(noCampo(e, 0).includes(LI), 'terreno jogado'); ok(objN(e, 0, LI).virada, 'entra virado');
@@ -366,10 +365,9 @@ prova('Genesis Wave', 'terreno (valor 0) e artefato também são permanentes; X=
   const e = cena({ campo: terr(7, FO), mao: [[0, GW], A] }); noGrim(e, HG); noGrim(e, MV); noGrim(e, SOL); noGrim(e, LB);
   joga(e, GW, xis(4)); ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes(MV) && noCampo(e, 0).includes(SOL), 'os três: ' + noCampo(e, 0)); ok(cemit(e).includes(LB), 'Bolt (instantânea) ao cemitério');
 });
-reprovada('Genesis Wave', '"you may put any number": posso deixar uma permanente elegível (Sol Ring) ir ao cemitério',
-  'nenhuma pergunta de escolha: com X=3 e Sol Ring, Urso e Gigante no topo, o Sol Ring e o Urso vão ao campo sem eu poder recusar (só a pergunta do X aparece)', () => {
+prova('Genesis Wave', '"you may put any number": posso deixar uma permanente elegível (Sol Ring) ir ao cemitério', () => {
   const e = cena({ campo: terr(6, FO), mao: [[0, GW], A] }); noGrim(e, HG); noGrim(e, GB); noGrim(e, SOL); let perguntou = false;
-  joga(e, GW, ou(xis(3), (p: any) => { if (p.tipo === 'x') return -1; perguntou = true; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === GB)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }));
+  joga(e, GW, ou(xis(3), (p: any) => { if (p.tipo === 'x') return -1; perguntou = true; const k = p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === GB)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum'); }));
   ok(perguntou, 'perguntou quais pôr'); ok(noCampo(e, 0).includes(GB), 'Urso escolhido'); ok(cemit(e).includes(SOL) && !noCampo(e, 0).includes(SOL), 'Sol Ring recusado foi ao cemitério');
 });
 
@@ -562,8 +560,7 @@ prova('Giver of Runes', 'não mira a si mesma nem criatura do oponente', () => {
   const e = cena({ campo: [[0, GR], [0, GB], [0, OT], [1, HG]], mao: [A] }); const l: string[] = []; meu(e, GR, ou(noAlvo(e, l), alvoN(e, GB), cor('R')));
   ok(!l.includes(GR), 'ela mesma não: ' + l); ok(!l.includes(HG), 'do oponente não'); ok(l.includes(GB) && l.includes(OT));
 });
-reprovada('Giver of Runes', 'proteção contra INCOLOR também é opção ("from colorless or from the color of your choice")',
-  'a pergunta só oferece as cinco cores (W U B R G): incolor não aparece, então a criatura não pode ganhar proteção contra incolor (Ornithopter, Eldrazi, artefatos)', () => {
+prova('Giver of Runes', 'proteção contra INCOLOR também é opção ("from colorless or from the color of your choice")', () => {
   const e = cena({ campo: [[0, GR], [0, GB], [1, OT]], mao: [A] }); const ops: any[] = [];
   meu(e, GR, ou(alvoN(e, GB), (p: any) => { if (p.tipo === 'alvo') return -1; ops.push(...p.ops); const k = p.ops.findIndex((o: any) => o.v === 'C' || o.v === 'incolor' || o.cor === 'C'); return k; }));
   ok(ops.some((o: any) => o.v === 'C' || o.v === 'incolor' || o.cor === 'C'), 'incolor oferecido: ' + JSON.stringify(ops));
