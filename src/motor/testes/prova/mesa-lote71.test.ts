@@ -106,7 +106,7 @@ prova('Grim Tutor', 'busque um card, ponha na mão, embaralhe; perco 3 de vida',
   for (const n of [GB, LB, FO]) { const e = cena({ campo: terrenos(3, 0, SW), mao: [[0, X], A] }); noGrim(e, n); const g = grim(e); joga(e, X, escolhe(e, n)); ok(naMaoTem(e, n), 'na mão: ' + n); igual(vida(e, 0), 37); igual(vida(e, 1), 40); igual(grim(e), g - 1); }
   ok(!podeConjurar(cena({ campo: terrenos(2, 0, SW), mao: [[0, X], A] }), X), 'custa 3');
 });
-reprovada('Cloudshift', 'exile a criatura alvo que controlo e devolva-a ao campo sob o meu controle', 'criatura do oponente que controlo (Act of Treason) volta para o dono em vez de voltar sob o meu controle. Com criatura minha, ficha e alvos sai certo', () => {
+prova('Cloudshift', 'exile a criatura alvo que controlo e devolva-a ao campo sob o meu controle', () => {
   const X = 'Cloudshift';
   const e = cena({ campo: [[0, PL], [1, GB]], mao: [[0, X], A] }); const w = e.por(0, 'Imperial Recruiter'); w.marc = { '+1/+1': 2 } as any; w.dano = 1; noGrim(e, GB); const al: string[] = []; joga(e, X, listaAlvos(e, al, ou(alvoN(e, 'Imperial Recruiter'), escolhe(e, GB))));
   const r = objN(e, 0, 'Imperial Recruiter'); ok(r, 'voltou'); igual(marc(r), 0, 'objeto novo: sem marcadores'); igual(r.dano, 0); ok(naMaoTem(e, GB), 'o "ao entrar" disparou de novo'); ok(!al.includes(GB) || al.length === 0, 'só as minhas: ' + al);
@@ -121,7 +121,7 @@ prova('Changeling Outcast', '1/1; todos os tipos de criatura; não bloqueia e n�
   const m = cena({ mao: [[0, 'Goblin Matron'], A], campo: terrenos(3, 0, MT) }); noGrim(m, X); joga(m, 'Goblin Matron', escolhe(m, X)); ok(naMaoTem(m, X), 'no grimório também é Goblin');
   const b = cena({ campo: [[0, HG], [1, X]], mao: [A] }); ok(!bloqueadores(b, HG).includes(X), 'não bloqueia');
 });
-reprovada('Archivist of Oghma', '2/2 lampejo; quando um oponente procura no grimório, ganho 1 e compro', 'uma busca do oponente dispara duas vezes (ganho 2 e compro 2). Lampejo, 2/2 e a minha própria busca não disparar saem certos', () => {
+prova('Archivist of Oghma', '2/2 lampejo; quando um oponente procura no grimório, ganho 1 e compro', () => {
   const X = 'Archivist of Oghma';
   const e = cena({ campo: [[0, X]], mao: [A] }); igual(pt(e, objN(e, 0, X)), [2, 2]); const m = mao(e); noGrim(e, HG, 1); oponenteConjura(e, 'Diabolic Tutor', 4, SW); resolveTudo(e, loga(escolhe(e, HG))); igual(vida(e, 0), 41); igual(mao(e), m + 1);
   const n = cena({ campo: [[0, X], ...terrenos(4, 0, SW)], mao: [[0, 'Diabolic Tutor'], A] }); noGrim(n, HG); const q = mao(n); joga(n, 'Diabolic Tutor', escolhe(n, HG)); igual(vida(n, 0), 40, 'minha busca não'); igual(mao(n), q - 1 + 1);
@@ -178,7 +178,7 @@ prova('Fire Diamond', 'entra virado; {T}: {R}', () => {
   const X = 'Fire Diamond';
   const e = cena({ campo: terrenos(2, 0, W), mao: [[0, X], A] }); joga(e, X); const o = objN(e, 0, X); ok(o.virada); proximoMeu(e); ok(!o.virada); igual(cores(pacotes(e, o)), 'R');
 });
-reprovada("Innkeeper's Talent", 'no meu combate, marcador +1/+1 em criatura minha; nível 2 dá resguardo {1} a permanentes com marcadores; nível 3 dobra marcadores que eu ponho', 'no nível 3 o veneno posto em jogador não dobra (infectar de 3 dá 3, devia dar 6). Marcador no combate, nível 2, dobrar marcadores em permanentes e velocidade de feitiço saem certos', () => {
+prova("Innkeeper's Talent", 'no meu combate, marcador +1/+1 em criatura minha; nível 2 dá resguardo {1} a permanentes com marcadores; nível 3 dobra marcadores que eu ponho', () => {
   const X = "Innkeeper's Talent";
   const combate = (e: any, f = (_p: any) => -1) => { andaAte(e, 'inicioCombate', loga(f)); if (!e.perg) M.avancar(e); resolveTudo(e, loga(f)); };
   const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(5, 0, FO)], mao: [[0, X], A] }); joga(e, X); const g = objN(e, 0, GB); const al: string[] = []; combate(e, listaAlvos(e, al, alvoN(e, GB))); igual(marc(g), 1); ok(!al.includes(HG), 'só minhas: ' + al);
