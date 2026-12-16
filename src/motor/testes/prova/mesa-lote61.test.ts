@@ -237,7 +237,7 @@ prova('Flywheel Racer', 'vigilância; {T}: uma mana de qualquer cor, só se for 
   ok(M.temTipo(e, o, 'Creature'), 'tripulado: é criatura'); ok(['W', 'U', 'B', 'R', 'G'].every(c => pacotes(e, o).some((p: any) => p[c] === 1)), 'mana de qualquer cor'); ok(podeConjurar(e, LE), 'e paga o Elfo');
 });
 prova('Ghostfire Slice', 'destituído; custa {2} a menos se um oponente controla uma permanente multicolorida; 4 de dano em qualquer alvo', () => {
-  const X = 'Ghostfire Slice'; const e = cena({ campo: [[0, 'Mountain'], [1, KF]], mao: [[0, X], A] }); ok(podeConjurar(e, X), 'ele tem permanente multicolorida: sai por {R}'); const c = e.objs[e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === X)]; igual(cores(e, c), [], 'incolor');
+  const X = 'Ghostfire Slice'; const e = cena({ campo: [[0, 'Mountain'], [1, KF]], mao: [[0, X], A] }); ok(podeConjurar(e, X), 'ele tem permanente multicolorida: sai por {R}'); const c = e.objs[e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === X)!]; igual(cores(e, c), [], 'incolor');
   joga(e, X, alvoJ(1)); igual(vida(e, 1), 36, '4 de dano'); const n = cena({ campo: [[0, 'Mountain'], [1, GB]], mao: [[0, X], A] }); ok(!podeConjurar(n, X), 'controle: sem multicolorida custa {2}{R}');
   const t = cena({ campo: [...terrenos(3), [1, GB]], mao: [[0, X], A] }); ok(podeConjurar(t, X), 'com três Montanhas sai pelo custo cheio');
 });
