@@ -13631,6 +13631,21 @@ caso('704.5k', 'família "ação baseada em estado que faltava": regra do Mundo 
   ok(!t.campo.includes(a.id) && !t.campo.includes(b.id), 'empate: os dois vão');
   const u = cena({ campo: [[0, CC], [0, 'Forest']] }); u.perg = null!; M.avancar(u); ok(u.campo.includes(objN(u, 0, CC).id), 'controle: um Mundo só fica');
 });
+caso('608.2d', 'família "you may do cavar escrito sem talvez": "You may reveal a … card from among them" (Monumental Henge, Calix, Destiny\'s Hand, Silundi Vision) deixa recusar mesmo com uma só candidata; sem talvez é obrigatório', () => {
+  for (const n of ['Monumental Henge', "Calix, Destiny's Hand", 'Silundi Vision']) {
+    const fxs: Efeito[] = []; const anda = (x: any): void => { if (Array.isArray(x)) x.forEach(anda); else if (x && typeof x === 'object') { if (x.op === 'cavar') fxs.push(x); Object.values(x).forEach(anda); } };
+    anda(M.carta(n)); ok(fxs.length && fxs.every(f => f.talvez), n + ': cavar com talvez');
+  }
+  const roda = (talvez: boolean) => {
+    const e = cena({}); for (let i = 0; i < 4; i++) e.por(0, 'Wastes', { zona: 'grimorio' }); e.por(0, 'Sol Ring', { zona: 'grimorio' });
+    let viu: Opcao[] = [];
+    M.executar(e, { op: 'cavar', quem: 'voce', olha: 5, pega: 1, talvez, f: { tipo: ['Artifact'] }, para: 'mao', resto: 'grimorio', fundo: true }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } },
+      (_j: number, _t: string, ops: Opcao[]) => { viu = [...viu, ...ops]; return ops.find(o => o.a === 'nenhum' || o.a === 'pronto') || ops[0]; });
+    return { mao: e.jogs[0].zonas.mao.map(id => e.objs[id].n), nenhum: viu.some(o => o.a === 'nenhum' || o.a === 'pronto') };
+  };
+  const sim = roda(true); ok(sim.nenhum, 'com talvez há "nenhuma"'); igual(sim.mao, [], 'recusei: nada na mão');
+  igual(roda(false).mao, ['Sol Ring'], 'controle: sem talvez a única candidata vem');
+});
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
   let erro: unknown = null;

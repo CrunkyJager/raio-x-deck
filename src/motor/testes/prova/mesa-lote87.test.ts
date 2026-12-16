@@ -512,7 +512,7 @@ prova('Monumental Henge', 'histórica inclui lendária (Thalia) e artefato; cart
   const n = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); topo5(n, GB, HG); const g = grim(n); const vis: string[] = []; meu(n, MH, veOps(n, vis)); igual(mao(n), 1, 'nada histórico: nada na mão'); igual(grim(n), g, 'as cinco voltaram ao fundo'); ok(!vis.includes(GB) && !vis.includes(HG), 'comuns não são opções');
   const s = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); const o = s.por(0, SOL, { zona: 'grimorio' }); for (let i = 0; i < 5; i++) s.por(0, W, { zona: 'grimorio' }); meu(s, MH, escolhe(s, SOL)); ok(!naMaoTem(s, SOL), 'o Sol Ring estava na sexta: não vi'); ok(o);
 });
-reprovada('Monumental Henge', '"You may reveal": posso recusar a carta histórica (com uma só candidata, tudo vai ao fundo)', 'com uma única carta histórica entre as cinco o motor a pega sem perguntar: não há como recusar (o "pode" não é oferecido)', () => {
+prova('Monumental Henge', '"You may reveal": posso recusar a carta histórica (com uma só candidata, tudo vai ao fundo)', () => {
   const r = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); topo5(r, SOL); const gr = grim(r); meu(r, MH, nada); ok(!naMaoTem(r, SOL), 'recusei'); igual(grim(r), gr, 'tudo foi ao fundo, nenhuma carta saiu');
 });
 prova('Monumental Henge', 'só pego UMA carta histórica (duas no topo: uma vai à mão, a outra ao fundo); precisa de {2}{W}{W} (três terras não)', () => {
