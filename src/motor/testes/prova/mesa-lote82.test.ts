@@ -327,13 +327,15 @@ prova('Millikin', 'paga uma mágica de verdade: Millikin + Wastes conjuram Mind 
 const KP = 'Kambal, Profiteering Mayor';
 const DF = 'Dragon Fodder';
 const goblins = (e: any, j: number) => fichas(e, j).filter((o: any) => subs(e, o).includes('Goblin'));
-reprovada('Kambal, Profiteering Mayor', 'fichas do oponente: para cada uma crio uma ficha VIRADA que é cópia; fichas minhas: cada oponente perde 1 e eu ganho 1 por grupo', 'a cópia da ficha do oponente entra desvirada (o Oracle manda criar uma ficha virada); copiar (2 cópias) e o dreno de 1 por grupo saem certo', () => {
+prova('Kambal, Profiteering Mayor', 'fichas do oponente: para cada uma crio uma ficha VIRADA que é cópia; fichas minhas: cada oponente perde 1 e eu ganho 1 por grupo', () => {
   const m = cena({ campo: [...terr(2, MT), [0, KP]], mao: [[0, DF], A] }); igual(pt(m, objN(m, 0, KP)), [2, 4]); const w0 = vida(m, 0), w1 = vida(m, 1); joga(m, DF);
   igual(goblins(m, 0).length, 2, 'duas fichas'); igual(vida(m, 1), w1 - 1, 'ele perdeu 1 (um grupo)'); igual(vida(m, 0), w0 + 1, 'eu ganhei 1');
   const s0 = cena({ campo: terr(2, MT), mao: [[0, DF], A] }); const x = vida(s0, 1); joga(s0, DF); igual(vida(s0, 1), x, 'sem o Kambal sem dreno');
   const e = cena({ campo: [[0, KP], [0, 'Wastes']], mao: [A] }); const v0 = vida(e, 0), v1 = vida(e, 1); oponenteConjura(e, DF, 2, MT); resolveTudo(e);
   igual(goblins(e, 1).length, 2, 'ele tem 2 Goblins'); igual(goblins(e, 0).length, 2, 'eu tenho 2 cópias'); igual(pt(e, goblins(e, 0)[0]), [1, 1]); igual(vida(e, 1), v1 - 1, 'as cópias são fichas minhas: drenei 1'); igual(vida(e, 0), v0 + 1);
-  ok(goblins(e, 0).every((o: any) => o.virada), 'as cópias entram viradas');
+  // as cópias desviram na minha etapa de desvirar (o turno do oponente acabou acima): confere no mesmo turno
+  const t = cena({ campo: [[0, KP]], mao: [A] }); t.perg = null!; M.criarFichas(t, 1, { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Goblin'] }, 2); M.avancar(t); resolveTudo(t);
+  igual(t.turno.n, 2, 'mesmo turno'); igual(goblins(t, 0).length, 2, 'duas cópias'); ok(goblins(t, 0).every((o: any) => o.virada), 'as cópias entram viradas');
 });
 
 // ---------- Sphere Grid ----------
