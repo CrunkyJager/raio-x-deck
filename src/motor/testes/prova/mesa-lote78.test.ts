@@ -306,7 +306,7 @@ prova('Arcane Lighthouse', '{T}: {C}; {1},{T}: criaturas dos oponentes perdem an
   meu(e, AL); ok(!kw(e, objN(e, 1, BO), 'antimagia'), 'perdeu'); joga(e, LB, ou(noAlvo(e, l), alvos(e, BO))); ok(l.includes(BO) && !noCampo(e, 1).includes(BO), 'alvo: ' + l);
   const f = cena({ campo: [[0, AL], [0, W], [1, BO]], mao: [A] }); meu(f, AL); proximoMeu(f); ok(kw(f, objN(f, 1, BO), 'antimagia'), 'volta depois');
 });
-reprovada('Arcane Lighthouse', 'não podem ganhar antimagia depois da habilidade', 'a criatura ainda ganha antimagia depois (só tira a que já tinha)', () => {
+prova('Arcane Lighthouse', 'não podem ganhar antimagia depois da habilidade', () => {
   const e = cena({ campo: [[0, AL], [0, W], [1, GB]], mao: [A] }); meu(e, AL); e.por(1, RM, { zona: 'mao' }); e.por(1, PL); limpa(e); ok(minhaVezDe(e, 1).includes(RM), 'oponente responde'); conj(e, RM); resolveTudo(e, ou(alvos(e, GB), faixa(0))); igual(e.turno.ativo, 0, 'mesmo turno');
   ok(cemit(e, 1).includes(RM), 'resolveu'); ok(kw(e, objN(e, 1, GB), 'indestrutivel'), 'indestrutível ganha'); ok(!kw(e, objN(e, 1, GB), 'antimagia'), 'antimagia não');
 });

@@ -4,7 +4,6 @@ type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda
 import { NADA, TRAVA, afeta } from './base';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
 import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado';
-
 /** palavras-chave do objeto: as da carta (ou face/ficha) e as dadas pelas camadas (CR 613.1f) */
 // CR 122.1b: marcador de palavra-chave dá a palavra-chave (Luminous Broodmoth põe "flying"; sem isso a que voltou voltava de novo)
 const MARC_KW: Record<string, string> = { flying: 'voar', 'first strike': 'primeiroAtaque', 'double strike': 'golpeDuplo', deathtouch: 'toqueMortifero', haste: 'pressa', hexproof: 'antimagia',
@@ -28,6 +27,7 @@ M.kwDe = (e, o) => {
   // marcador de palavra-chave (122.1b): perdeu tudo, o marcador fica e a palavra-chave não; a perda de uma palavra-chave
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
+  for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.includes(x.k));   // "can't have or gain" (Arcane Lighthouse)
   return M.comSuspeita(e, o, b);   // fx/extra.ts
 };
 // a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de

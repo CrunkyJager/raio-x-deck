@@ -1120,6 +1120,10 @@ export interface RxFx {
    */
   tiraKw?: RxKw[];
   /**
+   * animar: as de tiraKw também não podem ser ganhas enquanto durar ("can't have or gain hexproof and shroud", Arcane Lighthouse)
+   */
+  barraKw?: boolean;
+  /**
    * semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)
    */
   recebido?: boolean;

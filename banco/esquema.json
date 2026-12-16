@@ -1951,6 +1951,10 @@
      },
      "description": "animar: perde estas palavras-chave"
     },
+    "barraKw": {
+     "type": "boolean",
+     "description": "animar: as de tiraKw também não podem ser ganhas enquanto durar (\"can't have or gain hexproof and shroud\", Arcane Lighthouse)"
+    },
     "recebido": {
      "type": "boolean",
      "description": "semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)"
