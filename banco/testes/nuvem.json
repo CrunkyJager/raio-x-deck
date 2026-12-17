@@ -2003,6 +2003,131 @@
       "carta": "The Chain Veil",
       "situacao": "{4}, {T} com Jace Beleren que já usou lealdade",
       "espera": "(falta) deveria poder ativar o Jace de novo; o motor não faz"
+    },
+    {
+      "carta": "Odric, Master Tactician",
+      "situacao": "ataca com Odric e mais 3 criaturas",
+      "espera": "Odric 3/4 com primeiro ataque; a escolha dos bloqueadores pelo atacante está na falta"
+    },
+    {
+      "carta": "Karn, Legacy Reforged",
+      "situacao": "sua manutenção com Karn, Sol Ring e Wurmcoil Engine (VM 6) no campo",
+      "espera": "Karn é 6/6 e você ganha {C}{C}{C} só para artefato, que fica até o fim do turno"
+    },
+    {
+      "carta": "Nulldrifter",
+      "situacao": "conjurada por evocar {2}{U}",
+      "espera": "compra 2 ao conjurar e é sacrificada ao entrar"
+    },
+    {
+      "carta": "Echoing Deeps",
+      "situacao": "entra copiando Gaea's Cradle do cemitério de um oponente",
+      "espera": "entra virada como Gaea's Cradle (e Caverna)"
+    },
+    {
+      "carta": "Assault Formation",
+      "situacao": "uma criatura 1/4 sua ataca e não é bloqueada",
+      "espera": "causa 4 de dano (resistência no lugar do poder)"
+    },
+    {
+      "carta": "The Immortal Sun",
+      "situacao": "sua etapa de compra com uma 2/2 sua no campo",
+      "espera": "compra 2 cartas; a criatura fica 3/3; Divination custa {1}{U}"
+    },
+    {
+      "carta": "Erebor Flamesmith",
+      "situacao": "você conjura Lightning Bolt com 3 oponentes",
+      "espera": "cada oponente leva 1 de dano (além do Bolt)"
+    },
+    {
+      "carta": "Doc Aurlock, Grizzled Genius",
+      "situacao": "conjura uma mágica de VM 4 ({3}{G}) do cemitério por flashback",
+      "espera": "custa {1}{G}"
+    },
+    {
+      "carta": "Inga and Esika",
+      "situacao": "Llanowar Elves e Grizzly Bears sem enjoo",
+      "espera": "os Bears também viram para 1 mana de qualquer cor só para criatura; atacar não vira ninguém"
+    },
+    {
+      "carta": "Loading Zone",
+      "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "ela recebe 2"
+    },
+    {
+      "carta": "Priest of Fell Rites",
+      "situacao": "{T}, paga 3 de vida e sacrifica, com Grave Titan no seu cemitério, na principal",
+      "espera": "Grave Titan volta ao campo; você perde 3"
+    },
+    {
+      "carta": "Skyclave Relic",
+      "situacao": "conjurada com chute ({6} no total)",
+      "espera": "entra ela e mais 2 cópias fichas viradas, todas indestrutíveis"
+    },
+    {
+      "carta": "Angelic Destiny",
+      "situacao": "encantando Grizzly Bears, que morre",
+      "espera": "os Bears eram 6/6 voadores com primeiro ataque; a Aura volta para a mão do dono"
+    },
+    {
+      "carta": "Kona, Rescue Beastie",
+      "situacao": "atacou (está virada) e chega a sua 2ª fase principal com Sol Ring na mão",
+      "espera": "pode pôr o Sol Ring no campo de graça"
+    },
+    {
+      "carta": "Ancient Cellarspawn",
+      "situacao": "conjura um Demon de VM 5",
+      "espera": "custa 1 a menos; a perda de vida pela diferença está na falta"
+    },
+    {
+      "carta": "The Lord of Pain",
+      "situacao": "oponente conjura sua 1ª mágica do turno, VM 4",
+      "espera": "você escolhe outro jogador e Lord of Pain causa 4 nele; os oponentes não ganham vida"
+    },
+    {
+      "carta": "Harsh Mentor",
+      "situacao": "oponente ativa a habilidade de equipar de um Equipamento",
+      "espera": "leva 2 de dano; se ativar {T}: adicione mana de um terreno, nada"
+    },
+    {
+      "carta": "Armored Skyhunter",
+      "situacao": "ataca e há um Equipamento entre as 6 de cima",
+      "espera": "o Equipamento entra e pode ser anexado a uma criatura sua; o resto vai ao fundo em ordem aleatória"
+    },
+    {
+      "carta": "Dollmaker's Shop // Porcelain Gallery",
+      "situacao": "as duas portas abertas, você ataca um jogador com 3 criaturas não-Brinquedo",
+      "espera": "cria uma ficha Brinquedo 1/1 branca; suas criaturas ficam com base 4/4"
+    },
+    {
+      "carta": "Shadrix Silverquill",
+      "situacao": "início do combate: escolhe modo 1 para você e modo 2 para um oponente",
+      "espera": "você cria Inkling 2/1 voadora; o oponente compra 1 e perde 1"
+    },
+    {
+      "carta": "Tinybones, the Pickpocket",
+      "situacao": "causa dano de combate a um oponente com Sol Ring no cemitério",
+      "espera": "você pode conjurar o Sol Ring dele, pagando com qualquer mana"
+    },
+    {
+      "carta": "Temple of the Dragon Queen",
+      "situacao": "entra sem Dragão na mão e sem Dragão no campo",
+      "espera": "entra virada; você escolhe uma cor e ela dá essa cor"
+    },
+    {
+      "carta": "Railway Brawler",
+      "situacao": "entra outra criatura sua de poder 3",
+      "espera": "ela recebe 3 marcadores +1/+1 (fica 6/x)"
+    },
+    {
+      "carta": "Gwenom, Remorseless",
+      "situacao": "ataca com Sol Ring no topo do grimório",
+      "espera": "até o fim do turno você pode conjurar o Sol Ring do topo pagando 1 de vida"
+    },
+    {
+      "carta": "Tempt with Vengeance",
+      "situacao": "X=3, dois oponentes, um aceita",
+      "espera": "você cria 6 Elementais 1/1 com pressa e o oponente que aceitou cria 3"
     }
   ]
 }
