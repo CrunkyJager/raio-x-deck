@@ -9,7 +9,8 @@ Atualizado em 16/12/2026 23h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 
 ## 17/12 manhã — main = v0.314.0
 - **v0.314** = junta-314 (EXARCH 90–93, consertos por família, Vivi). Banco de 30 30/30, +0,80, 0 pioram. Bateria verde (erros 0, Vitest 7422).
-- Lotes 94–103 e consertos 94a/94b continuam prontos e não disparados (ordens no PC de casa).
+- Na nuvem (17/12 ~09h20): EXARCH lote 94 (→ prova-nuvem-94), WRAITHSEER Nyx Lotus + mana por devoção (→ conserto-nuvem-94), WARLOCK reportes dos testers de 16/12 (→ mesa-nuvem-1712: bloqueio do comandante, proliferar, "passar até", tela de fim de partida, reportar fora da partida e por carta).
+- Ordens de casa (94–103) não vieram para cá: refeitas com lista-lote.sh. Um EXARCH e um WRAITHSEER por vez (tokens).
 
 ## 16/12 ~23h20 — PC de casa desligado (Felipe encerrou o dia)
 - **junta-314** (enviado) = main + prova-cartas 7932b1cf, candidata à v0.314. Falta: conferir o banco de 30 (run 49956578302, portão), CHANGELOG e RAIOX_V, bateria toda, e só então juntar na main.
