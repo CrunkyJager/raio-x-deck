@@ -2253,6 +2253,131 @@
       "carta": "Skysovereign, Consul Flagship",
       "situacao": "entra com uma 3/3 do oponente",
       "espera": "causa 3 na 3/3 dela (morre)"
+    },
+    {
+      "carta": "Haughty Djinn",
+      "situacao": "3 instantâneas e 1 feitiço no seu cemitério; conjura Opt",
+      "espera": "é 4/4 voadora; Opt custa {0}"
+    },
+    {
+      "carta": "Tamiyo's Journal",
+      "situacao": "sua manutenção; depois {T} sacrificando 3 Pistas",
+      "espera": "cria 1 Pista; com 3 Pistas busca qualquer carta para a mão e embaralha"
+    },
+    {
+      "carta": "Unbound Flourishing",
+      "situacao": "conjura Blaze com X=3",
+      "espera": "a mágica é copiada (pode mudar o alvo); o X de mágica de permanente não dobra (falta)"
+    },
+    {
+      "carta": "Baird, Steward of Argive",
+      "situacao": "oponente ataca você com 3 criaturas",
+      "espera": "precisa pagar {3} para atacar com as três"
+    },
+    {
+      "carta": "The Jolly Balloon Man",
+      "situacao": "{1},{T} na fase principal mirando outra criatura sua 4/4",
+      "espera": "cria cópia 1/1 vermelha Balloon com voar e pressa, sacrificada na etapa final"
+    },
+    {
+      "carta": "Kogla and Yidaro",
+      "situacao": "entra, modo 2 contra uma 3/3 do oponente",
+      "espera": "luta: a 3/3 morre, Kogla fica com 3 de dano"
+    },
+    {
+      "carta": "Protean Hulk",
+      "situacao": "morre com Grizzly Bears e Llanowar Elves no grimório",
+      "espera": "busca criaturas com VM somando até 6 e põe no campo"
+    },
+    {
+      "carta": "Ghirapur Orrery",
+      "situacao": "manutenção de um oponente com a mão vazia",
+      "espera": "ele compra 3; cada jogador pode jogar 1 terreno a mais"
+    },
+    {
+      "carta": "Andúril, Narsil Reforged",
+      "situacao": "equipada ataca, você com 6 permanentes",
+      "espera": "cada criatura sua recebe 1 marcador +1/+1 (2 com a bênção da cidade)"
+    },
+    {
+      "carta": "Planar Nexus",
+      "situacao": "{1},{T}",
+      "espera": "dá 1 mana de qualquer cor; {T} sozinho dá {C}"
+    },
+    {
+      "carta": "Aettir and Priwen",
+      "situacao": "equipada uma 1/1 com você em 27 de vida",
+      "espera": "a criatura fica 27/27 base"
+    },
+    {
+      "carta": "Diresight",
+      "situacao": "conjurada com 10 de vida",
+      "espera": "vigia 2, compra 2 e fica com 8"
+    },
+    {
+      "carta": "Dread Presence",
+      "situacao": "joga um Pântano, modo 2 mirando oponente",
+      "espera": "oponente leva 2 e você ganha 2"
+    },
+    {
+      "carta": "Fangs of Kalonia",
+      "situacao": "mirando uma criatura sua com 2 marcadores +1/+1",
+      "espera": "ela fica com 6 marcadores (3 dobrado)"
+    },
+    {
+      "carta": "Scholar of New Horizons",
+      "situacao": "{T} tirando o marcador dele, oponente com mais terrenos",
+      "espera": "busca uma Plains e põe no campo virada"
+    },
+    {
+      "carta": "Imoti, Celebrant of Bounty",
+      "situacao": "com Imoti no campo, conjura mágica de VM 6",
+      "espera": "a mágica tem cascata"
+    },
+    {
+      "carta": "Crystal Grotto",
+      "situacao": "entra no campo",
+      "espera": "vidência 1; {T} dá {C}, {1},{T} dá qualquer cor"
+    },
+    {
+      "carta": "Twilight Diviner",
+      "situacao": "reanima uma criatura do cemitério",
+      "espera": "cria uma ficha cópia dela (1 vez por turno)"
+    },
+    {
+      "carta": "Angrath's Marauders",
+      "situacao": "Lightning Bolt seu num oponente",
+      "espera": "ele leva 6"
+    },
+    {
+      "carta": "Retreat to Kazandu",
+      "situacao": "joga um terreno, modo 1 numa criatura sua",
+      "espera": "ela recebe 1 marcador +1/+1"
+    },
+    {
+      "carta": "Niv-Mizzet, the Firemind",
+      "situacao": "{T}: compra 1",
+      "espera": "compra e causa 1 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Quick Study",
+      "situacao": "conjurada",
+      "espera": "compra 2 cartas"
+    },
+    {
+      "carta": "Bloated Contaminator",
+      "situacao": "causa dano de combate a um oponente",
+      "espera": "ele ganha 1 marcador de veneno e você prolifera"
+    },
+    {
+      "carta": "Yawgmoth's Will",
+      "situacao": "resolve com Dark Ritual no cemitério; conjura o Dark Ritual de lá",
+      "espera": "pode conjurar do cemitério; o Dark Ritual vai para o exílio ao resolver"
+    },
+    {
+      "carta": "Aclazotz, Deepest Betrayal",
+      "situacao": "morre",
+      "espera": "volta virada e transformada em Temple of the Dead ({T}: {B})"
     }
   ]
 }

@@ -1,0 +1,1 @@
+{"v":2,"n":"Diresight","id":"a7b12df9-fddd-4cd4-8c09-d54a47867ab6","oracleHash":"9ca7170f","custo":{"g":2,"p":["B"]},"vm":3,"ci":"B","cores":"B","tipos":["Sorcery"],"fx":[{"op":"vigiar","quem":"voce","qtd":2},{"op":"comprar","quem":"voce","qtd":2},{"op":"perderVida","quem":"voce","qtd":2}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}
