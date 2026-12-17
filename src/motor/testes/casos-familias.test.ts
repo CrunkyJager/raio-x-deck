@@ -408,3 +408,12 @@ test('603.10a — o X e a mana gasta da mágica conjurada ficam no evento mesmo 
   const ev: any = { ev: 'conjura', id: s.id, j: 0 }; M.evento(e, ev); M.mover(e, s.id, 'cemiterio');
   expect([M.contar(e, { de: 'evento', o: 'valorX' }, { voce: 0, ev }), M.contar(e, { de: 'evento', o: 'manaGasta' }, { voce: 0, ev })]).toEqual([3, 4]);
 });
+
+// 120.3 + 608.2c (família "o efeito seguinte lê o resultado do anterior"): o dano não gravava ctx.resultado, então "you gain
+// life equal to the damage dealt this way" lia 0. Agora o resultado é o total causado (prevenido e protegido não contam)
+test('120.3 — o resultado do dano é o total causado: cada oponente leva 1 e o seguinte lê 2 com dois oponentes', () => {
+  const e = cena({ jogs: 3 }), ctx: any = { voce: 0, lki: {} };
+  M.executar(e, { op: 'dano', quem: 'cadaOponente', qtd: 1 }, ctx, () => null as any);
+  M.executar(e, { op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'resultado' } } }, ctx, () => null as any);
+  expect(e.jogs.map((j: any) => j.vida)).toEqual([42, 39, 39]);
+});

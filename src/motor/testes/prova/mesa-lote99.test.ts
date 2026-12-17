@@ -168,13 +168,15 @@ prova('Creeping Bloodsucker', 'na MINHA manutenção o oponente leva 1 de dano (
 prova('Creeping Bloodsucker', 'com dois oponentes o dano vai a CADA um (1 em cada) na minha manutenção', () => {
   const { antes, depois } = minhaManut(cena({ jogs: 3, campo: [[0, CB]], mao: [A] })); igual([depois[1], depois[2]], [antes[1] - 1, antes[2] - 1]);
 });
-reprovada('Creeping Bloodsucker', 'eu GANHO vida igual ao dano causado (1 com um oponente, 2 com dois)', 'o ganho nunca acontece (vida 40 depois de causar 1 de dano): o "resultado" do dano chega 0', () => {
+prova('Creeping Bloodsucker', 'eu GANHO vida igual ao dano causado (1 com um oponente, 2 com dois)', () => {
   const { antes, depois } = minhaManut(cena({ campo: [[0, CB]], mao: [A] })); igual(depois[0], antes[0] + 1);
   const t = minhaManut(cena({ jogs: 3, campo: [[0, CB]], mao: [A] })); igual(t.depois[0], t.antes[0] + 2);
 });
-reprovada('Creeping Bloodsucker', 'só na MINHA manutenção ("your upkeep"): na manutenção do oponente nada acontece', 'dispara em toda manutenção: a do oponente também tira 1 dele (40 → 39) com o Bloodsucker meu em campo; e o Bloodsucker dele me tira 1 na minha manutenção também', () => {
-  const e = cena({ campo: [[0, CB]], mao: [A] }); const v1 = vida(e, 1); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(vida(e, 1), v1, 'manutenção dele: nada');
-  const f = cena({ campo: [[1, CB]], mao: [A] }); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); const v0 = vida(f, 0); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); igual(vida(f, 0), v0, 'a minha: nada');
+prova('Creeping Bloodsucker', 'só na MINHA manutenção ("your upkeep"): na manutenção do oponente nada acontece', () => {
+  // mede só a etapa de manutenção (da manutenção à compra): antes, o Bloodsucker atacava no combate e o dano parecia da manutenção
+  const e = cena({ campo: [[0, CB]], mao: [A] }); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); const v1 = vida(e, 1); andaAte(e, 'compra'); igual(vida(e, 1), v1, 'manutenção dele: nada');
+  const f = cena({ campo: [[1, CB]], mao: [A] }); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); andaAte(f, 'manutencao'); igual(f.turno.ativo, 0); const v0 = vida(f, 0); andaAte(f, 'compra'); igual(vida(f, 0), v0, 'a minha: nada');
+  const g = cena({ campo: [[0, CB]], mao: [A] }); andaAte(g, 'manutencao'); andaAte(g, 'principal1'); andaAte(g, 'manutencao'); const v2 = vida(g, 1); andaAte(g, 'compra'); igual(vida(g, 1), v2 - 1, 'controle: na minha tira 1');
 });
 // ---------- Cryptic Command ----------
 const CC = 'Cryptic Command';
