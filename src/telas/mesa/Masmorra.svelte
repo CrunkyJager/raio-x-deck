@@ -32,12 +32,14 @@
     const passo = () => { if (!anda) return; if (anda.i < anda.pts.length - 1) { anda = { ...anda, i: anda.i + 1 }; setTimeout(passo, semMovimento() ? 0 : 320); } else setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 180); };
     setTimeout(passo, 30);
   }
-  // escolher a masmorra nova: a escolhida acende e as outras somem; responde logo (Felipe 10/12: a escolhida "crescia no meio"
+  // escolher a masmorra nova: a escolhida acende, as outras somem e a janela apaga (0,1 s + 0,2 s) antes de responder
+  // (17/12: a causa do "cresce no meio" era a largura em % sem largura na janela; ver .msm-jan no estilo).
+  // Antes: responde logo (Felipe 10/12: a escolhida "crescia no meio"
   // e a tela parecia travada por quase 1 s, e depois o anúncio grande cobria a masmorra do tabuleiro com uma 2ª imagem)
   // $state.raw: com $state a escolhida virava cópia vigiada (proxy), escolhida === op dava sempre falso e as três apagavam
   // juntas, sem a escolhida acender (era o "bug da animação" da nota das 18h45)
   let escolhida = $state.raw<any>(null);
-  function entra(op: any) { if (trava || escolhida) return; escolhida = op; setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 280); }
+  function entra(op: any) { if (trava || escolhida) return; escolhida = op; setTimeout(() => escolhe(op.v), semMovimento() ? 0 : 320); }
   const semMovimento = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // anúncio quando alguém entra numa masmorra (lance 'masm'): a própria masmorra do tabuleiro acende, com uma faixa por cima
   // svelte-ignore state_referenced_locally
@@ -69,7 +71,7 @@
 {/if}
 
 {#if mq && mq.k === 'nova'}
-  <div class="msm-fundo" role="dialog" aria-label="Escolha a masmorra">
+  <div class="msm-fundo {escolhida ? 'sai' : ''}" role="dialog" aria-label="Escolha a masmorra">
     <div class="msm-jan">
       <header><b>{mq.undercity ? 'Você entra na Undercity' : 'Aventurar: escolha a masmorra'}</b></header>
       <div class="msm-ops">{#each mq.ops as op}{#if MAPAS[op.nome]}
@@ -106,18 +108,28 @@
   .msm-leg { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 12px; }
   .msm-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 4px; vertical-align: middle; }
   .msm-fundo { position: fixed; inset: 0; background: #000b; z-index: 60; display: flex; align-items: center; justify-content: center; }
-  .msm-jan { background: #0d1530; border: 1px solid #c9a227; border-radius: 10px; padding: 16px; max-width: 96vw; text-align: center; }
+  /* largura definida (17/12, a causa do "cresce no meio" de 10/12): a carta tinha width 30% de uma janela sem largura, que
+     encolhia ao conteúdo; a cada passo do layout (e a cada imagem que chegava) a conta mudava e as cartas cresciam em
+     degraus no meio da tela (medido no headless: 106 → 215 → 280 px nos primeiros 150 ms) */
+  .msm-jan { background: #0d1530; border: 1px solid #c9a227; border-radius: 10px; padding: 16px; width: min(940px, 96vw); box-sizing: border-box; text-align: center; }
   .msm-ops { display: flex; gap: 16px; justify-content: center; margin: 12px 0; }
   .msm-op { border: 2px solid transparent; background: none; padding: 0; cursor: pointer; border-radius: 12px; transition: transform .2s ease-out, opacity .25s ease-out, box-shadow .2s ease-out, border-color .2s; }
-  .msm-op { flex: 0 1 auto; min-width: 0; width: min(280px, 30%, calc(58vh * 672 / 936)); }
+  .msm-op { flex: 0 0 auto; min-width: 0; width: min(280px, calc((100% - 32px) / 3), calc(58vh * 672 / 936)); }
   .msm-op img { width: 100%; height: auto; aspect-ratio: 672 / 936; border-radius: 10px; display: block; }
   .msm-op:hover:not(:disabled) { border-color: #6cf; transform: translateY(-4px); }
-  .msm-op.on, .msm-op.on:hover { transform: none; border-color: #6cf; box-shadow: 0 0 0 3px #6cf8, 0 0 26px #6cf; }
+  .msm-op.on, .msm-op.on:hover { transform: translateY(-4px); border-color: #6cf; box-shadow: 0 0 0 3px #6cf8, 0 0 26px #6cf; }   /* fica onde o hover deixou (antes caía 4 px no clique) */
   .msm-op.some { opacity: .15; transform: scale(.96); pointer-events: none; }
-  .msm-fundo { animation: msmAbre .2s ease-out both; }
+  .msm-fundo { animation: msmAbre .2s ease-out backwards; transition: opacity .2s ease-in .1s; }   /* a escolhida acende 0,1 s antes de tudo apagar; backwards: com both a animação de abrir segurava a opacidade e a saída era de estalo */
+  .msm-fundo.sai { opacity: 0; pointer-events: none; }   /* escolheu: a janela some devagar antes da resposta (antes sumia de estalo) */
   @keyframes msmAbre { from { opacity: 0; } }
+  .msm-jan { animation: msmJan .2s ease-out both; }
+  @keyframes msmJan { from { transform: translateY(8px); } }
+  /* chegou no quadro: aparece (opacidade e um leve deslize, sem mudar de tamanho) e o brilho dourado apaga devagar.
+     Antes entrava já 3% maior e encolhia: junto com a janela sumindo de estalo, parecia a carta "crescer no meio" */
+  .msm-carta.chega { animation: msmEntra .3s ease-out both; }
   .msm-carta.chega img { animation: msmChega 1.4s ease-out both; }
-  @keyframes msmChega { 0% { box-shadow: 0 0 0 3px #c9a227, 0 0 40px #c9a227; transform: scale(1.03); } 100% { box-shadow: 0 6px 24px #000a; transform: none; } }
+  @keyframes msmEntra { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes msmChega { 0% { box-shadow: 0 0 0 3px #c9a227, 0 0 40px #c9a227; } 100% { box-shadow: 0 6px 24px #000a; } }
   .msm-faixa { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; background: #000d; padding: 5px 12px; border-radius: 8px;
     border: 1px solid #c9a227; z-index: 4; pointer-events: none; animation: msmFaixa 2s ease-out both; }
   @keyframes msmFaixa { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
@@ -128,7 +140,8 @@
   @keyframes msmAnuncio { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.92); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); } }
   .msm-ficha { transition-duration: .3s; }
   @media (prefers-reduced-motion: reduce) {
-    .msm-vai, .msm-seta, .msm-anuncio, .msm-faixa, .msm-fundo, .msm-carta.chega img { animation: none; }
-    .msm-op, .msm-ficha { transition: none; }
+    .msm-vai, .msm-seta, .msm-anuncio, .msm-faixa, .msm-fundo, .msm-jan, .msm-carta.chega, .msm-carta.chega img { animation: none; }
+    .msm-op, .msm-ficha, .msm-fundo { transition: none; }
+    .msm-op:hover:not(:disabled), .msm-op.on, .msm-op.some { transform: none; }
   }
 </style>

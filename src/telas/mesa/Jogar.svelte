@@ -46,6 +46,7 @@
   // botão direito e em segurar a carta (celular)
   let amplia = $state(lerAmplia());
   function trocaAmplia() { amplia = !amplia; try { localStorage.setItem(CHAVE_AMPLIA, amplia ? '1' : '0'); } catch { /* sem armazenamento */ } }
+  let desistindo = $state(false);   // 1º clique no Desistir arma; o 2º (em até 4 s) desiste
   let segura: ReturnType<typeof setTimeout> | null = null, seguraXY = [0, 0], engole = false;
   function apertou(e: PointerEvent) {
     if (e.button !== 0) return; const im = (e.target as HTMLElement).closest<HTMLElement>('[data-zoom]'); if (!im) return;
@@ -256,6 +257,8 @@
     const b = t.closest<HTMLElement>('[data-b]'), h = t.closest<HTMLElement>('[data-h]'), al = t.closest<HTMLElement>('[data-alvo]');
     if (b) {
       const v = b.dataset.b!;
+      // Desistir pede um 2º clique (antes um clique só jogava a partida fora; jogando com amigos, um engano custa a mesa)
+      if (v === 'sai' && !desistindo) { desistindo = true; setTimeout(() => { desistindo = false; }, 4000); return; }
       if (['prox', 'pula', 'desf', 'sai', 'motor', 'passaTurno', 'passaNovo', 'paraPasse'].includes(v)) { acao({ tipo: v }); return; }
       if (!q) return;
       if (v === 'todos' || v === 'atk' || v === 'nao') { acao({ tipo: v }); return; }
@@ -344,7 +347,7 @@
           {#if q.tipo === 'escolha'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn{x.v === -1 || x.sec ? '' : ' primary'}" data-b={x.v} disabled={trava}>{x.n}</button>{/each}{/if}
           {#if q.tipo === 'alvo'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn" data-b={x.v} disabled={trava}>🎯 {x.n}</button>{/each}{/if}
         </div>
-        <div class="j-ops"><button class="btn small" data-b="desf" disabled={trava || !(T.nEsc && !T.rede)} title={T.rede ? 'No X1 não dá para desfazer: a escolha já foi para o amigo' : undefined}>↶ Desfazer</button><button class="btn small" hidden={!dev} data-b="motor" title="Lê de novo motor/*.js e forge-motor.js do servidor e refaz a partida com as mesmas escolhas, sem recarregar a página" disabled={trava}>↻ Recarregar motor</button><button class="btn small" data-b="sai" disabled={trava}>Desistir</button></div></div>
+        <div class="j-ops"><button class="btn small" data-b="desf" disabled={trava || !(T.nEsc && !T.rede)} title={T.rede ? 'No X1 não dá para desfazer: a escolha já foi para o amigo' : undefined}>↶ Desfazer</button><button class="btn small" hidden={!dev} data-b="motor" title="Lê de novo motor/*.js e forge-motor.js do servidor e refaz a partida com as mesmas escolhas, sem recarregar a página" disabled={trava}>↻ Recarregar motor</button><button class="btn small" data-b="sai" disabled={trava} class:mau={desistindo} title={desistindo ? 'Clique de novo para desistir (a partida acaba e conta como derrota sua)' : 'Desistir da partida (pede confirmação)'}>{desistindo ? 'Desistir mesmo? Clique de novo' : 'Desistir'}</button></div></div>
     {:else if ev}
       {#snippet ctl()}<div class="j-ops"><button class="btn primary" data-b="prox">{pausado ? 'Continuar ▶' : 'Próximo ▶'}{T.fila ? ` (faltam ${T.fila})` : ''}</button><select class="vsel" id="ja-vel" aria-label="Velocidade" onchange={(e) => acao({ tipo: 'jVel', k: e.currentTarget.value })}>{#each Object.keys(JVEL) as k}<option value={k} selected={jVel() === k}>{JVN[k]}</option>{/each}</select>
         <button class="btn small" data-b="pula" title="Deixa os lances seguirem sozinhos até a sua próxima decisão">⏭ Deixar acontecer</button>{#if T.passa}<button class="btn small" data-b="paraPasse" title="Volta a parar em cada prioridade">⏸ Parar de passar</button>{/if}<Pausa /></div>{#if T.passa}<p class="vpausou">⏩ {passaTxt}</p>{/if}{#if pausado}<p class="vpausou">Parado neste lance (parar em gatilho/efeito ligado).</p>{/if}{/snippet}

@@ -1,7 +1,7 @@
 // 17/12 (reporte de 16/12: "quando perco ou ganho, a partida some sem tela"): a janela de fim diz quem venceu, em que
 // turno e como (dano, veneno, comandante). comoSaiu lê o jogador do motor; resumoDoFim monta o texto da janela.
 import { it, expect } from 'vitest';
-import { comoSaiu, resumoDoFim } from './fim';
+import { comoSaiu, resumoDoFim, textoDesistiu } from './fim';
 
 it('como o jogador saiu', () => {
   expect(comoSaiu({ saiu: false, vida: 3 })).toBe(null);
@@ -21,4 +21,10 @@ it('janela: quem venceu, turno e como (você primeiro)', () => {
   const g = resumoDoFim({ venc: 0, fim: 'mesa', turno: 7, P: [{}, { como: 'dano de comandante (21 de Safana)', saiuT: 7 }] }, 0, ['Você', 'Voja']);
   expect(g.bom).toBe(true); expect(g.titulo).toBe('🏆 Você venceu!'); expect(g.txt).toBe('Você venceu no turno 7.');
   expect(resumoDoFim({ venc: 1, fim: 'tempo', turno: 20, P: [{}, {}] }, 0, ['Você', 'Voja']).txt).toBe('Acabou o tempo no turno 20: Voja estava na frente (mais vida).');
+});
+
+it('desistir diz o turno e o que fazer (a mesa não some calada)', () => {
+  expect(textoDesistiu(5)).toMatch(/^Você desistiu da partida no turno 5\. .*Jogar você mesmo.*Reportar problema/);
+  expect(textoDesistiu(null)).toMatch(/^Você desistiu da partida\. /);
+  expect(textoDesistiu(0)).toMatch(/^Você desistiu da partida\. /);   // no mulligan o turno é 0
 });

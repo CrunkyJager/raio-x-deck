@@ -29,6 +29,7 @@
   function copia(url: string) { try { navigator.clipboard.writeText(url); copiado = true; } catch (_) { /* sem área de transferência */ } }
 </script>
 
+<svelte:window onkeydown={(e) => { if (fimAberto && e.key === 'Escape') fecharFim(); }} />
 {#if S.A}
 <section class="panel">
   <span class="eyebrow">Jogo · uma partida</span>
