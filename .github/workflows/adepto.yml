@@ -85,6 +85,7 @@ jobs:
           LINHA_MAX: '${{ vars.LINHA_MAX }}'
           LINHA_TETO_DIA: '${{ vars.LINHA_TETO_DIA }}'
           LINHA_SPIRIT: '${{ vars.LINHA_SPIRIT }}'
+          LINHA_META_RANK: '${{ vars.LINHA_META_RANK }}'
         run: |
           git fetch -q origin main && git show origin/main:ferramentas/linha/linha.py > /tmp/linha.py
           python3 /tmp/linha.py estacao "$PAPEL" "$SAIDA"

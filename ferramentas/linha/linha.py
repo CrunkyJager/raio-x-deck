@@ -8,7 +8,8 @@ Roda no fim de cada máquina do adepto.yml (input linha=sim), na pasta do reposi
      EXARCH (provou um lote)        → WRAITHSEER conserta as reprovadas · e outro EXARCH pega 25 do banco sem teste
      WRAITHSEER                     → fim (o EXARCH reconfere no lote seguinte)
 Limites (variáveis do repositório): LINHA_LIGADA=nao desliga; LINHA_MAX máquinas ao mesmo tempo (16);
-LINHA_TETO_DIA máquinas abertas no dia (80); LINHA_SPIRIT máximo de SPIRITSEER ao mesmo tempo (4).
+LINHA_TETO_DIA máquinas abertas no dia (80); LINHA_SPIRIT máximo de SPIRITSEER ao mesmo tempo (4);
+LINHA_META_RANK só cartas até essa posição de popularidade no EDHREC (10000).
 Estado (cartas reservadas e contador de lotes) no ramo linha-estado, para duas máquinas não pegarem a mesma carta.
 Uso: python3 linha.py estacao PAPEL SAIDA | escolher escrever|provar K | inicio
 """
@@ -17,6 +18,7 @@ import datetime, glob, json, os, re, subprocess, sys, tempfile
 REPO = os.environ.get('GITHUB_REPOSITORY', 'CrunkyJager/raio-x-deck')
 MAX = int(os.environ.get('LINHA_MAX') or 16)
 TETO = int(os.environ.get('LINHA_TETO_DIA') or 80)
+META = int(os.environ.get('LINHA_META_RANK') or 10000)   # Felipe 17/12: só as 10.000 mais jogadas (EDHREC); o resto entra sob demanda
 _v = os.environ.get('LINHA_SPIRIT', ''); MAX_SPIRIT = int(_v) if _v.strip() else 4   # 0 = escrita pausada
 LOTE = 25
 MODELO = {'EXARCH': 'claude-sonnet-5-5', 'SPIRITSEER': 'claude-sonnet-5-5', 'WRAITHSEER': 'claude-opus-5-5'}
@@ -101,7 +103,8 @@ def escolher(modo, k):
                 try: falta.add(json.loads(t)['n'])
                 except Exception: pass
         cand = [n for n in faltam if n not in rep and n not in falta and n not in res]
-    return sorted(cand, key=lambda n: db.get(n, ('', 10**9, 0))[1])[:k]
+    rank = lambda n: db.get(n, db.get(n.split(' // ')[0], ('', 10**9, 0)))[1]
+    return sorted((n for n in cand if rank(n) <= META), key=rank)[:k]
 
 
 def reservar(tag, cartas):
