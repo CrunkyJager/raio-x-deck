@@ -1,0 +1,1 @@
+{"v":2,"n":"Rhox Faithmender","id":"2abe9303-d498-4aad-b6b2-8b5064bd2ffd","oracleHash":"4513c665","custo":{"g":3,"p":["W"]},"vm":4,"ci":"W","cores":"W","tipos":["Creature"],"sub":["Rhino","Monk"],"pt":[1,5],"kw":[{"k":"vinculoVida"}],"subst":[{"ev":"ganhaVida","jog":"voce","muda":{"mult":2}}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

@@ -1,0 +1,133 @@
+{
+ "bloco": "nuvem",
+ "por": "nuvem",
+ "em": "2026-12-17",
+ "nota": "25 cartas escritas pelo SPIRITSEER (nuvem) a partir do Oracle",
+ "casos": [
+  {
+   "carta": "Deadeye Navigator",
+   "situacao": "pareada com Mulldrifter, paga {1}{U} na Mulldrifter",
+   "espera": "exila e volta: o gatilho de entrar compra 2 de novo"
+  },
+  {
+   "carta": "Mystic Confluence",
+   "situacao": "escolhe o modo de comprar três vezes",
+   "espera": "compra 3"
+  },
+  {
+   "carta": "Vedalken Orrery",
+   "situacao": "no campo, turno do oponente, feitiço na mão",
+   "espera": "pode conjurar o feitiço como instantânea"
+  },
+  {
+   "carta": "Dark Depths",
+   "situacao": "paga {3} com 1 marcador de gelo",
+   "espera": "tira o último, sacrifica e cria a Marit Lage 20/20 voadora indestrutível"
+  },
+  {
+   "carta": "Arid Archway",
+   "situacao": "entra com Forest no campo",
+   "espera": "entra virada e a Forest volta para a mão"
+  },
+  {
+   "carta": "Treasure Nabber",
+   "situacao": "oponente vira um Tesouro para mana",
+   "espera": "não ganha controle (o Tesouro sai como custo); com Sol Ring, ganha o Sol Ring até o fim do seu próximo turno"
+  },
+  {
+   "carta": "Odric, Lunarch Marshal",
+   "situacao": "início do combate com um Serra Angel seu",
+   "espera": "todas as suas criaturas ganham voar e vigilância até o fim do turno"
+  },
+  {
+   "carta": "Gifts Ungiven",
+   "situacao": "busca 4 cartas de nomes diferentes",
+   "espera": "2 vão para a mão e 2 para o cemitério"
+  },
+  {
+   "carta": "Disciple of Bolas",
+   "situacao": "entra com uma criatura 4/4 sua",
+   "espera": "sacrifica a 4/4, ganha 4 de vida e compra 4"
+  },
+  {
+   "carta": "Sunbaked Canyon",
+   "situacao": "{T} pagando 1 de vida",
+   "espera": "dá {R} ou {W} e você perde 1"
+  },
+  {
+   "carta": "Phantasmal Image",
+   "situacao": "entra copiando Serra Angel",
+   "espera": "é Serra Angel 4/4 voadora, Angel Illusion"
+  },
+  {
+   "carta": "Twitching Doll",
+   "situacao": "virada para mana duas vezes (2 marcadores), depois {T} e sacrifica",
+   "espera": "cria duas Spider 2/2 com alcance"
+  },
+  {
+   "carta": "Ganax, Astral Hunter",
+   "situacao": "Ganax entra e depois outro Dragon seu entra",
+   "espera": "cria 2 Tesouros"
+  },
+  {
+   "carta": "Kessig Flamebreather",
+   "situacao": "conjura uma instantânea",
+   "espera": "1 de dano em cada oponente"
+  },
+  {
+   "carta": "Stubborn Denial",
+   "situacao": "sem criatura de poder 4, anula feitiço e o oponente tem {1}",
+   "espera": "o oponente paga e o feitiço resolve; com criatura 4/4 sua, anulado sem pagar"
+  },
+  {
+   "carta": "Rhox Faithmender",
+   "situacao": "ataca sem bloqueio (vínculo com a vida, 1 de dano)",
+   "espera": "ganha 2 de vida"
+  },
+  {
+   "carta": "Deserted Temple",
+   "situacao": "{1}, {T} mirando a Forest virada",
+   "espera": "a Forest desvira"
+  },
+  {
+   "carta": "Hydroid Krasis",
+   "situacao": "conjura com X=5",
+   "espera": "ganha 2 de vida, compra 2 e entra 5/5 voadora com atropelar"
+  },
+  {
+   "carta": "Rumor Gatherer",
+   "situacao": "duas outras criaturas suas entram no mesmo turno",
+   "espera": "a 1ª dá vidência 1, a 2ª compra 1"
+  },
+  {
+   "carta": "Spirebluff Canal",
+   "situacao": "entra com 3 outros terrenos seus",
+   "espera": "entra virada"
+  },
+  {
+   "carta": "Radiant Grove",
+   "situacao": "entra",
+   "espera": "virada; depois {T} dá {G} ou {W}"
+  },
+  {
+   "carta": "Creeping Bloodsucker",
+   "situacao": "sua manutenção com 3 oponentes",
+   "espera": "1 de dano em cada e ganha 3 de vida"
+  },
+  {
+   "carta": "Cryptic Command",
+   "situacao": "anular + comprar",
+   "espera": "a mágica é anulada e você compra 1"
+  },
+  {
+   "carta": "Unstoppable Slasher",
+   "situacao": "causa dano de combate a jogador com 40 de vida; depois morre sem marcadores",
+   "espera": "ele perde 20; volta virado com 2 marcadores de atordoamento"
+  },
+  {
+   "carta": "Malcolm, Alluring Scoundrel",
+   "situacao": "4º dano de combate a jogador (4 marcadores de coro)",
+   "espera": "compra, descarta e pode conjurar a descartada sem pagar"
+  }
+ ]
+}
