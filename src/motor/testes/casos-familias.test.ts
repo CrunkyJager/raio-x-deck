@@ -333,3 +333,12 @@ test('701.21 — sacrificar por jogador com qtd contada por quem sacrifica: trê
   for (const fx of M.carta('The Eternal Wanderer').atv[2].fx) M.executar(w, fx, { voce: 0 }, (j: number, _t: string, ops: any[]) => { quem.push(j); return ops[0]; });
   expect([noCampo(w, 0).length, noCampo(w, 1).length, [...new Set(quem)]]).toEqual([1, 1, [0]]);
 });
+
+// 608.2 (família "conta do alvo com vários jogadores alvo"): a conta de {alvo: N} lia sempre o 1º jogador alvo; num efeito que
+// roda para cada jogador alvo ("each mill half their library") o jogador da vez (cadaAtual) é o dono da conta
+test('608.2 — moer metade do grimório de cada jogador alvo: cada um pela metade do SEU (30 → 15, 40 → 20)', () => {
+  const e = cena({ grimorio: 30 }); for (let i = 0; i < 10; i++) e.por(1, 'Wastes', { zona: 'grimorio' });
+  const f = { op: 'moer', quem: 'alvoJogador', qtd: { conta: { de: { alvo: 0 }, o: 'grimorio' }, metade: true } };
+  M.executar(e, f, { voce: 0, alvos: [[{ jog: 0 }, { jog: 1 }]], ilegal: {} }, (_j: number, _t: string, ops: any[]) => ops[0]);
+  expect([e.jogs[0].zonas.grimorio.length, e.jogs[1].zonas.grimorio.length]).toEqual([15, 20]);
+});

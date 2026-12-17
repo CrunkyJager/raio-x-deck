@@ -94,9 +94,9 @@ M.contar = (e, c, ctx: any = {}) => {
     if (o === 'vm') return c.junta === 'repetidas' ? M.vmRepetidas(os.map(x => M.dadoDe(e, x).vm || 0), c.ate ?? Infinity) : c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
-  if (temAlvo(c)) {
+  if (temAlvo(c)) {   // "each target player's library" (Singularity Rupture): se o jogador da vez (cadaAtual) é um dos alvos, é o dele
     const i = c.de.alvo;
-    if (o === 'vida' || o === 'grimorio' || o === 'mao' || o === 'cemiterio' || (o === 'marcadores' && c.marc && ctx.alvos && M.jogsAlvo(e, i, ctx).length)) { const jj = M.jogsAlvo(e, i, ctx)[0], P = jj === undefined ? null : e.jogs[jj]; return !P ? 0 : o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao' | 'grimorio' | 'cemiterio'].length; }   // cemiterio; marcadores do jogador alvo (Vraska −9: veneno)
+    if (o === 'vida' || o === 'grimorio' || o === 'mao' || o === 'cemiterio' || (o === 'marcadores' && c.marc && ctx.alvos && M.jogsAlvo(e, i, ctx).length)) { const JA = M.jogsAlvo(e, i, ctx), jj = JA.includes(ctx.cadaAtual) ? ctx.cadaAtual : JA[0], P = jj === undefined ? null : e.jogs[jj]; return !P ? 0 : o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao' | 'grimorio' | 'cemiterio'].length; }   // cemiterio; marcadores do jogador alvo (Vraska −9: veneno)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;
