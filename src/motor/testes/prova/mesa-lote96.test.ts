@@ -595,13 +595,13 @@ prova('Earthbender Ascension', 'landfall: o básico que a própria Ascension bus
   jogaTerr(e, PL); igual(objN(e, 0, EA).marc.quest, 2, 'jogar terreno: 2'); jogaTerr(e, MT); igual(objN(e, 0, EA).marc.quest, 3);
   const o = cena({ campo: [[0, EA]] }); M.avancar(o); o.por(1, FO); igual(objN(o, 0, EA).marc.quest || 0, 0, 'terreno do oponente não conta');
 });
-const quatroMarcadores = () => { const e = cena({ campo: [...terrenos(3, 0, FO), [0, 'Exploration'], [0, 'Exploration'], [0, GB]], mao: [[0, EA], [0, PL], [0, MT], [0, SW]] }); joga(e, EA, alvoOu(e, FO)); const b = objN(e, 0, GB); igual(mais1(b), 0);
+const quatroMarcadores = () => { const e = cena({ campo: [...terrenos(3, 0, FO), [0, 'Exploration'], [0, 'Exploration'], [0, GB]], mao: [[0, EA], [0, PL], [0, MT], [0, SW], [0, 'Ornithopter']] }); joga(e, EA, alvoOu(e, FO)); const b = objN(e, 0, GB); igual(mais1(b), 0);
   jogaTerr(e, PL, alvoOu(e, GB)); jogaTerr(e, MT, alvoOu(e, GB)); igual(objN(e, 0, EA).marc.quest, 3); igual(mais1(b), 0, 'com 3: nada'); ok(!kw(e, b, 'atropelar')); jogaTerr(e, SW, alvoOu(e, GB)); igual(objN(e, 0, EA).marc.quest, 4); return { e, b }; };
 prova('Earthbender Ascension', 'com quatro marcadores de busca: ponho um +1/+1 em criatura minha alvo (com três nada acontece) e o marcador de busca fica', () => {
   const { e, b } = quatroMarcadores(); igual(mais1(b), 1, 'com 4: +1/+1'); igual(pt(e, b), [3, 3]); igual(objN(e, 0, EA).marc.quest, 4, 'os marcadores de busca ficam');
 });
-reprovada('Earthbender Ascension', 'com quatro marcadores de busca a criatura alvo também ganha atropelar até o fim do turno', 'o +1/+1 sai, mas o atropelar não é concedido (M.temKw falso logo depois do gatilho: mesmo com a camada recalculada)', () => {
-  const { e, b } = quatroMarcadores(); e.vCamada = (e.vCamada || 0) + 1; ok(kw(e, b, 'atropelar'), 'atropelar');
+prova('Earthbender Ascension', 'com quatro marcadores de busca a criatura alvo também ganha atropelar até o fim do turno', () => {
+  const { e, b } = quatroMarcadores(); igual([e.turno.n, e.turno.passo], [2, 'principal1'], 'ainda na principal do turno'); e.vCamada = (e.vCamada || 0) + 1; ok(kw(e, b, 'atropelar'), 'atropelar');
   andaAte(e, 'final'); e.perg = null!; M.avancar(e); resolveTudo(e); proximoMeu(e); ok(!kw(e, objN(e, 0, GB), 'atropelar'), 'atropelar acabou no fim do turno');
 });
 prova('Earthbender Ascension', 'o terreno-criatura que morre (ou é exilado) volta ao campo VIRADO (terraplanar)', () => {
