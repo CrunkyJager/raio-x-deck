@@ -1,0 +1,400 @@
+prova-nuvem-113	Brawn
+prova-nuvem-113	Aerith Gainsborough
+prova-nuvem-113	Conduit Pylons
+prova-nuvem-113	Kor Spiritdancer
+prova-nuvem-113	Spectral Sailor
+prova-nuvem-113	Wooded Bastion
+prova-nuvem-113	Mikaeus, the Lunarch
+prova-nuvem-113	Seething Landscape
+prova-nuvem-113	Perpetual Timepiece
+prova-nuvem-113	Ogre Slumlord
+prova-nuvem-113	Contaminated Landscape
+prova-nuvem-113	Orzhov Guildgate
+prova-nuvem-113	Auton Soldier
+prova-nuvem-113	Generous Plunderer
+prova-nuvem-113	The Council of Four
+prova-nuvem-113	Triton Shorestalker
+prova-nuvem-113	Halana and Alena, Partners
+prova-nuvem-113	Abstergo Entertainment
+prova-nuvem-113	Sheoldred
+prova-nuvem-113	Psychic Frog
+prova-nuvem-113	Sangromancer
+prova-nuvem-113	Sowing Mycospawn
+prova-nuvem-113	Arixmethes, Slumbering Isle
+prova-nuvem-113	Elvish Reclaimer
+prova-nuvem-113	Rakdos Guildgate
+prova-nuvem-114	Ojer Kaslem, Deepest Growth
+prova-nuvem-114	Cityscape Leveler
+prova-nuvem-114	Summon: Knights of Round
+prova-nuvem-114	Falkenrath Noble
+prova-nuvem-114	The Cabbage Merchant
+prova-nuvem-114	Illustrious Wanderglyph
+prova-nuvem-114	Vengeful Ancestor
+prova-nuvem-114	Cancel
+prova-nuvem-114	Silverback Elder
+prova-nuvem-114	Pearl-Ear, Imperial Advisor
+prova-nuvem-114	Mycoloth
+prova-nuvem-114	Perplexing Test
+prova-nuvem-114	Koma, World-Eater
+prova-nuvem-114	Agent of Treachery
+prova-nuvem-114	Elder Gargaroth
+prova-nuvem-114	Bone Miser
+prova-nuvem-114	Selesnya Guildgate
+prova-nuvem-114	Azorius Guildgate
+prova-nuvem-114	Gonti, Lord of Luxury
+prova-nuvem-114	Fallen Shinobi
+prova-nuvem-114	Basking Broodscale
+prova-nuvem-114	Darksteel Ingot
+prova-nuvem-114	Archon of Emeria
+prova-nuvem-114	Grinding Station
+prova-nuvem-114	Ruby, Daring Tracker
+prova-nuvem-115	Tome of Legends
+prova-nuvem-115	Warden of the Grove
+prova-nuvem-115	Drown in Dreams
+prova-nuvem-115	Prosper, Tome-Bound
+prova-nuvem-115	Trading Post
+prova-nuvem-115	Sabotender
+prova-nuvem-115	Bubbling Muck
+prova-nuvem-115	Tranquil Landscape
+prova-nuvem-115	Sepulchral Primordial
+prova-nuvem-115	Hydra's Growth
+prova-nuvem-115	Kitsa, Otterball Elite
+prova-nuvem-115	Triplicate Titan
+prova-nuvem-115	Flickerwisp
+prova-nuvem-115	Llanowar Tribe
+prova-nuvem-115	Merciless Executioner
+prova-nuvem-115	Lier, Disciple of the Drowned
+prova-nuvem-115	Primal Amulet
+prova-nuvem-115	Contaminated Aquifer
+prova-nuvem-115	Wall of Blossoms
+prova-nuvem-115	Think Twice
+prova-nuvem-115	Chomping Changeling
+prova-nuvem-115	Whirler Rogue
+prova-nuvem-115	Starwinder
+prova-nuvem-115	Demon's Disciple
+prova-nuvem-115	Idyllic Beachfront
+prova-nuvem-116	Quirion Ranger
+prova-nuvem-116	Glacial Chasm
+prova-nuvem-116	Planar Incision
+prova-nuvem-116	Urza's Workshop
+prova-nuvem-116	Currency Converter
+prova-nuvem-116	Darksteel Colossus
+prova-nuvem-116	Hidden Grotto
+prova-nuvem-116	Sword of Light and Shadow
+prova-nuvem-116	Qarsi Revenant
+prova-nuvem-116	Swarmyard Massacre
+prova-nuvem-116	Hermit Druid
+prova-nuvem-116	Wrathful Red Dragon
+prova-nuvem-116	Brainstealer Dragon
+prova-nuvem-116	Amonkhet Raceway
+prova-nuvem-116	Sword of Wealth and Power
+prova-nuvem-116	It That Heralds the End
+prova-nuvem-116	Scour for Scrap
+prova-nuvem-116	Rev, Tithe Extractor
+prova-nuvem-116	Umbral Mantle
+prova-nuvem-116	Season of Growth
+prova-nuvem-116	Deceptive Landscape
+prova-nuvem-116	Memnite
+prova-nuvem-116	Squee, the Immortal
+prova-nuvem-116	Accursed Duneyard
+prova-nuvem-116	Overlord of the Balemurk
+prova-nuvem-117	Nexus of Fate
+prova-nuvem-117	The Regalia
+prova-nuvem-117	Nether Traitor
+prova-nuvem-117	Orthion, Hero of Lavabrink
+prova-nuvem-117	Conduit of Ruin
+prova-nuvem-117	Blur
+prova-nuvem-117	Encroaching Dragonstorm
+prova-nuvem-117	Oblivion Sower
+prova-nuvem-117	Dawnsire, Sunstar Dreadnought
+prova-nuvem-117	Court of Garenbrig
+prova-nuvem-117	Darksteel Monolith
+prova-nuvem-117	Animar, Soul of Elements
+prova-nuvem-117	Fury
+prova-nuvem-117	Rograkh, Son of Rohgahh
+prova-nuvem-117	God-Eternal Oketra
+prova-nuvem-117	Harmonized Crescendo
+prova-nuvem-117	Banishing Light
+prova-nuvem-117	Lignify
+prova-nuvem-117	Primordial Hydra
+prova-nuvem-117	Yarok, the Desecrated
+prova-nuvem-117	Forsaken Miner
+prova-nuvem-117	Conclave Mentor
+prova-nuvem-117	Sheltering Landscape
+prova-nuvem-117	Endbringer
+prova-nuvem-117	Faerie Seer
+prova-nuvem-118	Lord Skitter, Sewer King
+prova-nuvem-118	Boreal Druid
+prova-nuvem-118	Your Temple Is Under Attack
+prova-nuvem-118	Gogo, Mysterious Mime
+prova-nuvem-118	Ancient Ziggurat
+prova-nuvem-118	Dowsing Dagger
+prova-nuvem-118	The Earth King
+prova-nuvem-118	Ajani's Welcome
+prova-nuvem-118	Envoy of the Ancestors
+prova-nuvem-118	Worldspine Wurm
+prova-nuvem-118	Sol Talisman
+prova-nuvem-118	Heartless Summoning
+prova-nuvem-118	Burglar Rat
+prova-nuvem-118	Jeskai Ascendancy
+prova-nuvem-118	Beamtown Beatstick
+prova-nuvem-118	Sea Gate
+prova-nuvem-118	Kabira Takedown
+prova-nuvem-118	Roiling Vortex
+prova-nuvem-118	Giant Adephage
+prova-nuvem-118	Aether Spellbomb
+prova-nuvem-118	Brass Squire
+prova-nuvem-118	Black Dragon Gate
+prova-nuvem-118	Worldsoul's Rage
+prova-nuvem-118	Throne of the God-Pharaoh
+prova-nuvem-118	Bloodthirster
+prova-nuvem-119	Primevals' Glorious Rebirth
+prova-nuvem-119	Gateway Plaza
+prova-nuvem-119	Soul's Fire
+prova-nuvem-119	Jwari Disruption
+prova-nuvem-119	Bite Down
+prova-nuvem-119	Kuldotha Forgemaster
+prova-nuvem-119	Bred for the Hunt
+prova-nuvem-119	Cursed Totem
+prova-nuvem-119	Temporal Mastery
+prova-nuvem-119	Unsummon
+prova-nuvem-119	Ascend from Avernus
+prova-nuvem-119	Spine of Ish Sah
+prova-nuvem-119	Cryptothrall
+prova-nuvem-119	Dusk Legion Duelist
+prova-nuvem-119	Cunning Rhetoric
+prova-nuvem-119	Leechridden Swamp
+prova-nuvem-119	Vraska Joins Up
+prova-nuvem-119	Twinferno
+prova-nuvem-119	Mind's Dilation
+prova-nuvem-119	Freyalise, Llanowar's Fury
+prova-nuvem-119	Virtue of Loyalty
+prova-nuvem-119	Dragonstorm Globe
+prova-nuvem-119	Kaervek the Merciless
+prova-nuvem-119	Fated Firepower
+prova-nuvem-119	Emeria's Call
+prova-nuvem-120	Mistveil Plains
+prova-nuvem-120	Traumatize
+prova-nuvem-120	Retreat to Hagra
+prova-nuvem-120	Folio of Fancies
+prova-nuvem-120	Vat of Rebirth
+prova-nuvem-120	Fog Bank
+prova-nuvem-120	Thrakkus the Butcher
+prova-nuvem-120	Momentary Blink
+prova-nuvem-120	Inspired Tinkering
+prova-nuvem-120	Tragic Arrogance
+prova-nuvem-120	Hyena Umbra
+prova-nuvem-120	Expel the Interlopers
+prova-nuvem-120	Jumbo Cactuar
+prova-nuvem-120	Court of Cunning
+prova-nuvem-120	Hornet Nest
+prova-nuvem-120	Preposterous Proportions
+prova-nuvem-120	Infectious Bite
+prova-nuvem-120	Domri, Anarch of Bolas
+prova-nuvem-120	Sleight of Hand
+prova-nuvem-120	Bone Shards
+prova-nuvem-120	Graveshifter
+prova-nuvem-120	Turbulent Springs
+prova-nuvem-120	Raise the Past
+prova-nuvem-120	Volrath's Stronghold
+prova-nuvem-120	Parasitic Impetus
+prova-nuvem-121	Soulherder
+prova-nuvem-121	Kaldra Compleat
+prova-nuvem-121	Archmage's Charm
+prova-nuvem-121	Jaxis, the Troublemaker
+prova-nuvem-121	Adaptive Omnitool
+prova-nuvem-121	Daxos, Blessed by the Sun
+prova-nuvem-121	Slither Blade
+prova-nuvem-121	Jin-Gitaxias, Progress Tyrant
+prova-nuvem-121	Obscura Storefront
+prova-nuvem-121	Charming Prince
+prova-nuvem-121	Gala Greeters
+prova-nuvem-121	Lithoform Engine
+prova-nuvem-121	Vorinclex, Voice of Hunger
+prova-nuvem-121	Mana Leak
+prova-nuvem-121	Thermo-Alchemist
+prova-nuvem-121	Bountiful Landscape
+prova-nuvem-121	Adaptive Automaton
+prova-nuvem-121	Sunlit Marsh
+prova-nuvem-121	Festering Thicket
+prova-nuvem-121	Sacred Peaks
+prova-nuvem-121	Massacre Girl
+prova-nuvem-121	Grateful Apparition
+prova-nuvem-121	Thought Scour
+prova-nuvem-121	Urabrask the Hidden
+prova-nuvem-121	Will of the Abzan
+prova-nuvem-122	Codex Shredder
+prova-nuvem-122	Sandwurm Convergence
+prova-nuvem-122	Geothermal Bog
+prova-nuvem-122	Mimic Vat
+prova-nuvem-122	Animist's Awakening
+prova-nuvem-122	Agitator Ant
+prova-nuvem-122	Infectious Inquiry
+prova-nuvem-122	Emrakul's Messenger
+prova-nuvem-122	Zhalfirin Void
+prova-nuvem-122	Myr Convert
+prova-nuvem-122	Ilharg, the Raze-Boar
+prova-nuvem-122	Otherworldly Gaze
+prova-nuvem-122	Ajani's Pridemate
+prova-nuvem-122	Astral Dragon
+prova-nuvem-122	Zendikar Resurgent
+prova-nuvem-122	Icon of Ancestry
+prova-nuvem-122	Glóin, Dwarf Emissary
+prova-nuvem-122	Titan of Industry
+prova-nuvem-122	Alandra, Sky Dreamer
+prova-nuvem-122	Fear of Missing Out
+prova-nuvem-122	Weatherlight
+prova-nuvem-122	Raging Ravine
+prova-nuvem-122	Walking Atlas
+prova-nuvem-122	Chromatic Star
+prova-nuvem-122	Storm Herd
+prova-nuvem-123	Overgrown Battlement
+prova-nuvem-123	Double Vision
+prova-nuvem-123	Sacrifice
+prova-nuvem-123	Brokers Ascendancy
+prova-nuvem-123	Planar Engineering
+prova-nuvem-123	Kozilek's Unsealing
+prova-nuvem-123	Crossroads Village
+prova-nuvem-123	Price of Progress
+prova-nuvem-123	Pyromancer's Goggles
+prova-nuvem-123	Turbulent Fen
+prova-nuvem-123	Pariah
+prova-nuvem-123	Persistent Constrictor
+prova-nuvem-123	Phyresis
+prova-nuvem-123	Alseid of Life's Bounty
+prova-nuvem-123	Flumph
+prova-nuvem-123	Vorpal Sword
+prova-nuvem-123	Kykar, Wind's Fury
+prova-nuvem-123	Krang, Utrom Warlord
+prova-nuvem-123	Beacon of Immortality
+prova-nuvem-123	Orcish Lumberjack
+prova-nuvem-123	Geode Rager
+prova-nuvem-123	Uncharted Haven
+prova-nuvem-123	Turbulent Moor
+prova-nuvem-123	Smaug the Magnificent
+prova-nuvem-123	Gingerbread Cabin
+prova-nuvem-124	Dance of the Manse
+prova-nuvem-124	Summoner's Pact
+prova-nuvem-124	Sazh's Chocobo
+prova-nuvem-124	Heaped Harvest
+prova-nuvem-124	Cackling Counterpart
+prova-nuvem-124	Kilo, Apogee Mind
+prova-nuvem-124	Finale of Glory
+prova-nuvem-124	Savage Beating
+prova-nuvem-124	Tower Defense
+prova-nuvem-124	Revenge of Ravens
+prova-nuvem-124	Basilisk Gate
+prova-nuvem-124	Earthquake
+prova-nuvem-124	Eclipsed Realms
+prova-nuvem-124	Summer Bloom
+prova-nuvem-124	Archenemy's Charm
+prova-nuvem-124	Glasswing Grace
+prova-nuvem-124	Spikefield Hazard
+prova-nuvem-124	Machine God's Effigy
+prova-nuvem-124	Cultivator's Caravan
+prova-nuvem-124	Thunderbreak Regent
+prova-nuvem-124	Beseech the Queen
+prova-nuvem-124	Hammer of Purphoros
+prova-nuvem-124	Canopy Gargantuan
+prova-nuvem-124	Hollowmurk Siege
+prova-nuvem-124	Liliana of the Veil
+escreve-nuvem-17	Odric, Master Tactician
+escreve-nuvem-17	Karn, Legacy Reforged
+escreve-nuvem-17	Nulldrifter
+escreve-nuvem-17	Echoing Deeps
+escreve-nuvem-17	Assault Formation
+escreve-nuvem-17	The Immortal Sun
+escreve-nuvem-17	Erebor Flamesmith
+escreve-nuvem-17	Doc Aurlock, Grizzled Genius
+escreve-nuvem-17	Inga and Esika
+escreve-nuvem-17	Loading Zone
+escreve-nuvem-17	Priest of Fell Rites
+escreve-nuvem-17	Skyclave Relic
+escreve-nuvem-17	Angelic Destiny
+escreve-nuvem-17	Kona, Rescue Beastie
+escreve-nuvem-17	Ancient Cellarspawn
+escreve-nuvem-17	The Lord of Pain
+escreve-nuvem-17	Harsh Mentor
+escreve-nuvem-17	Armored Skyhunter
+escreve-nuvem-17	Dollmaker's Shop // Porcelain Gallery
+escreve-nuvem-17	Shadrix Silverquill
+escreve-nuvem-17	Tinybones, the Pickpocket
+escreve-nuvem-17	Temple of the Dragon Queen
+escreve-nuvem-17	Railway Brawler
+escreve-nuvem-17	Gwenom, Remorseless
+escreve-nuvem-17	Tempt with Vengeance
+escreve-nuvem-17	Haughty Djinn
+escreve-nuvem-17	Tamiyo's Journal
+escreve-nuvem-17	Unbound Flourishing
+escreve-nuvem-17	Baird, Steward of Argive
+escreve-nuvem-17	The Jolly Balloon Man
+escreve-nuvem-17	Kogla and Yidaro
+escreve-nuvem-17	Protean Hulk
+escreve-nuvem-17	Ghirapur Orrery
+escreve-nuvem-17	Andúril, Narsil Reforged
+escreve-nuvem-17	Planar Nexus
+escreve-nuvem-17	Aettir and Priwen
+escreve-nuvem-17	Diresight
+escreve-nuvem-17	Dread Presence
+escreve-nuvem-17	Fangs of Kalonia
+escreve-nuvem-17	Scholar of New Horizons
+escreve-nuvem-17	Aclazotz, Deepest Betrayal // Temple of the Dead
+escreve-nuvem-17	Imoti, Celebrant of Bounty
+escreve-nuvem-17	Crystal Grotto
+escreve-nuvem-17	Twilight Diviner
+escreve-nuvem-17	Angrath's Marauders
+escreve-nuvem-17	Retreat to Kazandu
+escreve-nuvem-17	Niv-Mizzet, the Firemind
+escreve-nuvem-17	Quick Study
+escreve-nuvem-17	Bloated Contaminator
+escreve-nuvem-17	Yawgmoth's Will
+escreve-nuvem-17	Chandra's Incinerator
+escreve-nuvem-17	Arch of Orazca
+escreve-nuvem-17	Flesh Duplicate
+escreve-nuvem-17	Skithiryx, the Blight Dragon
+escreve-nuvem-17	Mari, the Killing Quill
+escreve-nuvem-17	Final Parting
+escreve-nuvem-17	Chulane, Teller of Tales
+escreve-nuvem-17	Brazen Borrower // Petty Theft
+escreve-nuvem-17	Impulse
+escreve-nuvem-17	Ancient Bronze Dragon
+escreve-nuvem-17	Torrential Gearhulk
+escreve-nuvem-17	Gauntlet of Power
+escreve-nuvem-17	Rakdos, Lord of Riots
+escreve-nuvem-17	Questing Beast
+escreve-nuvem-17	Blade Historian
+escreve-nuvem-17	The Unagi of Kyoshi Island
+escreve-nuvem-17	Gond Gate
+escreve-nuvem-17	Zenith Chronicler
+escreve-nuvem-17	Teferi's Time Twist
+escreve-nuvem-17	Invisible Stalker
+escreve-nuvem-17	Gandalf the White
+escreve-nuvem-17	Nadir Kraken
+escreve-nuvem-17	Anzrag, the Quake-Mole
+escreve-nuvem-17	Rampaging Ferocidon
+escreve-nuvem-17	Skysovereign, Consul Flagship
+escreve-nuvem-17	Scene of the Crime
+escreve-nuvem-17	Ugin's Labyrinth
+escreve-nuvem-17	Spider-Sense
+escreve-nuvem-17	Settle the Wreckage
+escreve-nuvem-17	Thalisse, Reverent Medium
+escreve-nuvem-17	Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal
+escreve-nuvem-17	Heroes' Podium
+escreve-nuvem-17	Guardian Augmenter
+escreve-nuvem-17	Murkfiend Liege
+escreve-nuvem-17	Spectacular Showdown
+escreve-nuvem-17	Sylvan Tutor
+escreve-nuvem-17	Nalfeshnee
+escreve-nuvem-17	Hinterland Sanctifier
+escreve-nuvem-17	Reckless Handling
+escreve-nuvem-17	Dina, Soul Steeper
+escreve-nuvem-17	Cosmos Elixir
+escreve-nuvem-17	Rionya, Fire Dancer
+escreve-nuvem-17	Voracious Hydra
+escreve-nuvem-17	Genesis Hydra
+escreve-nuvem-17	Thousand-Faced Shadow
+escreve-nuvem-17	Cyberman Patrol
+escreve-nuvem-17	Arbor Adherent
+escreve-nuvem-17	Blood Seeker
+escreve-nuvem-17	Glittering Massif
+escreve-nuvem-17	Camellia, the Seedmiser
