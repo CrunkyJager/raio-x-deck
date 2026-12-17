@@ -1503,6 +1503,131 @@
       "carta": "Idyllic Beachfront",
       "situacao": "jogada",
       "espera": "entra virada; {T} dá {W} ou {U}"
+    },
+    {
+      "carta": "Will of the Abzan",
+      "situacao": "sem comandante, modo 1 mirando 2 oponentes, um com criaturas 2/2 e 5/5",
+      "espera": "esse oponente sacrifica a 5/5; os dois perdem 3"
+    },
+    {
+      "carta": "Codex Shredder",
+      "situacao": "{5}, {T}, sacrifica: alvo Lightning Bolt no seu cemitério",
+      "espera": "Bolt volta para a mão; Codex no cemitério"
+    },
+    {
+      "carta": "Sandwurm Convergence",
+      "situacao": "oponente com Serra Angel e Grizzly Bears declara ataque em você",
+      "espera": "só Grizzly Bears pode atacar; no seu passo final cria Wurm 5/5"
+    },
+    {
+      "carta": "Geothermal Bog",
+      "situacao": "jogado do topo da mão",
+      "espera": "entra virado; {T} dá {B} ou {R}"
+    },
+    {
+      "carta": "Mimic Vat",
+      "situacao": "Grizzly Bears (não ficha) morre; depois {3}, {T}",
+      "espera": "Bears exilado com o Vat; ficha cópia 2/2 com pressa, exilada no próximo passo final"
+    },
+    {
+      "carta": "Kozilek, the Broken Reality",
+      "situacao": "no campo com uma Eldrazi Spawn 0/1 sua",
+      "espera": "a Spawn fica 3/3; o Kozilek segue 9/9"
+    },
+    {
+      "carta": "Animist's Awakening",
+      "situacao": "X=4, topo com 2 terrenos, 2 mágicas no cemitério",
+      "espera": "os 2 terrenos entram virados e depois desviram; o resto vai ao fundo"
+    },
+    {
+      "carta": "Agitator Ant",
+      "situacao": "seu passo final, um oponente põe os 2 marcadores numa 2/2 dele",
+      "espera": "a criatura fica 4/4 e incitada até o seu próximo turno"
+    },
+    {
+      "carta": "Infectious Inquiry",
+      "situacao": "resolve com 2 oponentes",
+      "espera": "você compra 2 e perde 2; cada oponente ganha 1 marcador de veneno"
+    },
+    {
+      "carta": "Emrakul's Messenger",
+      "situacao": "você compra a 2ª carta no turno",
+      "espera": "cria uma Eldrazi Spawn 0/1 incolor; a 3ª compra não cria"
+    },
+    {
+      "carta": "Zhalfirin Void",
+      "situacao": "entra",
+      "espera": "vidência 1; {T} dá {C}"
+    },
+    {
+      "carta": "Myr Convert",
+      "situacao": "{T} e paga 2 de vida",
+      "espera": "dá 1 mana de qualquer cor; vida −2"
+    },
+    {
+      "carta": "Ilharg, the Raze-Boar",
+      "situacao": "ataca e você põe Colossal Dreadmaw da mão",
+      "espera": "Dreadmaw entra virado e atacando; no próximo passo final volta para a mão"
+    },
+    {
+      "carta": "Druid of Purification",
+      "situacao": "entra; você escolhe um artefato do oponente e ele escolhe nada",
+      "espera": "o artefato escolhido é destruído"
+    },
+    {
+      "carta": "Otherworldly Gaze",
+      "situacao": "conjurada do cemitério por flashback {1}{U}",
+      "espera": "vigia 3 e é exilada"
+    },
+    {
+      "carta": "Ajani's Pridemate",
+      "situacao": "você ganha vida duas vezes no turno",
+      "espera": "2 marcadores +1/+1 (4/4)"
+    },
+    {
+      "carta": "Astral Dragon",
+      "situacao": "entra mirando Sol Ring",
+      "espera": "duas fichas cópia do Sol Ring que são criaturas Dragão 3/3 voadoras e dão {C}{C}"
+    },
+    {
+      "carta": "Zendikar Resurgent",
+      "situacao": "{T} Forest para mana; conjura Grizzly Bears",
+      "espera": "dá {G}{G}; compra 1"
+    },
+    {
+      "carta": "Icon of Ancestry",
+      "situacao": "entra escolhendo Goblin; Krenko no campo",
+      "espera": "Goblins seus +1/+1; {3},{T} olha 3 e pode pegar um Goblin"
+    },
+    {
+      "carta": "Glóin, Dwarf Emissary",
+      "situacao": "conjura Sol Ring e depois outro artefato no mesmo turno",
+      "espera": "só 1 Tesouro no turno"
+    },
+    {
+      "carta": "Titan of Industry",
+      "situacao": "entra escolhendo ficha e escudo na própria",
+      "espera": "cria Rhino Warrior 4/4 e o Titan ganha marcador de escudo"
+    },
+    {
+      "carta": "Alandra, Sky Dreamer",
+      "situacao": "2ª compra e depois 5ª compra no turno com 6 cartas na mão",
+      "espera": "cria Drake 2/2 voador; na 5ª, Alandra e o Drake +6/+6 até o fim do turno"
+    },
+    {
+      "carta": "Fear of Missing Out",
+      "situacao": "ataca pela 1ª vez com 4 tipos no cemitério",
+      "espera": "desvira uma criatura alvo e há uma fase de combate extra; no 2º ataque não dispara"
+    },
+    {
+      "carta": "Weatherlight",
+      "situacao": "tripulada com poder 3, causa dano de combate a um jogador",
+      "espera": "olha 5, pode pegar uma carta histórica; o resto vai ao fundo"
+    },
+    {
+      "carta": "The Chain Veil",
+      "situacao": "{4}, {T} com Jace Beleren que já usou lealdade",
+      "espera": "(falta) deveria poder ativar o Jace de novo; o motor não faz"
     }
   ]
 }

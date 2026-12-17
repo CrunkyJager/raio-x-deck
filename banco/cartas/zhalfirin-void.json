@@ -1,0 +1,1 @@
+{"v":2,"n":"Zhalfirin Void","id":"13aab4fc-4c89-45e6-8275-b074b00d0ee9","oracleHash":"1672f3a5","vm":0,"ci":"","cores":"","tipos":["Land"],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"videncia","quem":"voce","qtd":1}]}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}
