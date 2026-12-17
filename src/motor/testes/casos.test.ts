@@ -11131,10 +11131,14 @@ caso('603.2', "lote 47 (modelos): Kokusho morre — cada oponente perde 5 e eu g
   igual([e.jogs[1].vida, e.jogs[0].vida], [v1 - 5, v0 + 5], 'dreno de 5');
 });
 caso('603.2', "lote 47 (modelos): Horn of Greed — quem joga terreno compra (o oponente também)", () => {
-  const e = cena({ campo: [[0, 'Horn of Greed']], mao: [[1, 'Forest']], passo: 'principal1' }); e.pend = [];
-  const m1 = e.jogs[1].zonas.mao.length, g1 = e.jogs[1].zonas.grimorio.length;
-  M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
-  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length], [m1, 1], 'o terreno saiu da mão e ele comprou 1');
+  const compras = (horn: boolean) => {   // o resolveCom pode passar pela etapa de compra dele: conta contra o controle sem a Horn
+    const e = cena({ campo: horn ? [[0, 'Horn of Greed']] : [], mao: [[1, 'Forest']], passo: 'principal1' }); e.pend = [];
+    const g1 = e.jogs[1].zonas.grimorio.length, g0 = e.jogs[0].zonas.grimorio.length;
+    M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
+    return [g1 - e.jogs[1].zonas.grimorio.length, g0 - e.jogs[0].zonas.grimorio.length];
+  };
+  const [c, h] = [compras(false), compras(true)];
+  igual([h[0] - c[0], h[1] - c[1]], [1, 0], 'ele comprou 1 a mais; eu nenhuma');
 });
 caso('603.2', "lote 47 (modelos): Venser's Journal — na minha manutenção ganho 1 por carta na mão", () => {
   const e = cena({ campo: [[0, "Venser's Journal"]], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.pend = [];

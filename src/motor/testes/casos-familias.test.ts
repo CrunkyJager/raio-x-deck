@@ -375,3 +375,13 @@ test('700.2 — carta modal sem falta: todos os modos têm suporte', async () =>
   for (const [n, c] of Object.entries<any>(bancoProprio())) if (!(c.falta || []).length) [c, ...(c.atv || []), ...(c.gat || [])].forEach((x: any) => anda(n, x.fx));
   expect(ruins).toEqual([]);
 });
+
+// 603.2 (família "quem dispara: o padrão do evento contra o Oracle"): sem jog, jogaTerreno/cicla/ativa… valem só para você e
+// conjura/gasta/descarta… para qualquer jogador. "Whenever a player plays a land" (Horn of Greed) precisa de jog 'qualquer';
+// "Whenever you expend 8" (Trailtracker Scout) de jog 'voce' — antes a gasta do oponente também disparava
+test('603.2 — Trailtracker Scout: só a MINHA gasta 8 dispara; Horn of Greed: o terreno do oponente dispara', () => {
+  const e = cena({ campo: [[0, 'Trailtracker Scout'], [0, 'Horn of Greed']] }), dispara = (ev: any) => { e.pend = []; M.evento(e, ev); return e.pend.length; };
+  expect([dispara({ ev: 'gasta', j: 1, n: 8 }), dispara({ ev: 'gasta', j: 0, n: 8 })]).toEqual([0, 1]);
+  const f = e.por(1, 'Forest');
+  expect(dispara({ ev: 'jogaTerreno', id: f.id, j: 1 })).toBe(1);
+});
