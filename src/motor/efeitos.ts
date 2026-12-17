@@ -235,8 +235,8 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
   if (v === 'descartadaCusto') { const S = e.objs[ctx.este]; return ((S && S.descCusto) || []).map((c: Ref) => e.objs[c.id]).filter((o: Obj, k: number) => o && o.ts === S.descCusto[k].ts); }   // a carta descartada para pagar o custo desta ("if the discarded card wasn't a land")
   if (v && typeof v === 'object' && v.um) {   // "a creature you control" sem alvo: quem faz (quem, padrão você) escolhe uma ao resolver
     const ids = M.objetosQue(e, v.um, ctx).map(o => o.id), j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce;
-    if (ids.length <= 1 || !askAtual) return ids.slice(0, 1).map(id => e.objs[id]);
-    return [e.objs[askAtual(j, 'um', ids.map(id => ({ a: 'um', id })), { op: f.op }).id]];
+    const id: number | undefined = ids.length <= 1 || !askAtual ? ids[0] : askAtual(j, 'um', ids.map(id => ({ a: 'um', id })), { op: f.op }).id;
+    ctx.movidos = id === undefined ? [] : movidos(e, [id]); return id === undefined ? [] : [e.objs[id]];   // "It gains…" depois: em 'anterior'
   }
   if (v === 'cadaAtual') { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts && o.zona === (c.zona || 'campo') ? [o] : []; }   // repetirCada de objetos
   if (v === 'este') {

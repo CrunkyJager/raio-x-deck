@@ -769,7 +769,7 @@ prova('Season of Gathering', '{4}{G}{G} feitiço: custo e cor', () => {
 prova('Season of Gathering', '{P}: marcador +1/+1 na criatura minha (o marcador fica, mesmo no turno seguinte)', () => {
   const { e } = temporada([[0, GB]], [0]); const g = objN(e, 0, GB); igual(marc(g), 1); igual(pt(e, g), [3, 3]); proximoMeu(e); igual(marc(g), 1, 'o marcador fica'); igual(pt(e, g), [3, 3]);
 });
-reprovada('Season of Gathering', '{P}: a criatura que recebe o marcador também ganha vigilância e atropelar até o fim do turno', 'o marcador +1/+1 entra mas a criatura não ganha vigilância nem atropelar (kwDe vazio logo depois de resolver)', () => {
+prova('Season of Gathering', '{P}: a criatura que recebe o marcador também ganha vigilância e atropelar até o fim do turno', () => {
   const { e } = temporada([[0, GB]], [0]); const g = objN(e, 0, GB); ok(kw(e, g, 'vigilancia'), 'vigilância'); ok(kw(e, g, 'atropelar'), 'atropelar');
   proximoMeu(e); ok(!kw(e, g, 'vigilancia') && !kw(e, g, 'atropelar'), 'acabam no fim do turno');
 });

@@ -132,3 +132,15 @@ test('613.4b — animar ptVivo: Svogthos, the Restless Tomb vira criatura X/X e 
   expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([2, 2]);   // duas criaturas no cemitério (a Floresta não conta)
   e.por(0, 'Gray Ogre', { zona: 'cemiterio' }); expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([3, 3]);   // relido
 });
+
+// 608.2c: "put a counter on a creature you control. It gains …" — o "It" é a permanente escolhida sem alvo pelo efeito anterior
+// (em {um}); o em 'anterior' passa a ler a escolhida, não só o que foi movido. Antes o segundo efeito não achava ninguém
+test('608.2c — em anterior depois de em {um}: a criatura escolhida (a 2ª de duas) recebe o marcador e ganha voar; a outra não', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Forest']], mao: [[0, 'Ornithopter']] });
+  const urso = objN(e, 0, 'Grizzly Bears'), gig = objN(e, 0, 'Hill Giant'), ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  const escolhe = (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.id === gig.id) || ops[0];
+  M.executar(e, { op: 'marcador', em: { um: { tipo: ['Creature'], zona: 'campo', ctrl: 'voce' } }, tipoMarc: '+1/+1', qtd: 1 } as any, ctx, escolhe);
+  M.executar(e, { op: 'modificar', em: 'anterior', kw: [{ k: 'voar' }], dura: 'fimDoTurno' } as any, ctx, escolhe);
+  expect([(gig.marc as any)?.['+1/+1'] || 0, M.temKw(e, gig, 'voar')]).toEqual([1, true]);
+  expect([(urso.marc as any)?.['+1/+1'] || 0, M.temKw(e, urso, 'voar')]).toEqual([0, false]);
+});
