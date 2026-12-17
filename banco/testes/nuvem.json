@@ -1128,6 +1128,131 @@
       "carta": "Psychic Frog",
       "situacao": "descarta 2 cartas; depois causa dano de combate a um jogador",
       "espera": "fica 3/4 e compra 1"
+    },
+    {
+      "carta": "Mycosynth Lattice",
+      "situacao": "no campo com uma Forest e um Grizzly Bears",
+      "espera": "os dois viram artefatos incolores; qualquer mana paga custo colorido"
+    },
+    {
+      "carta": "Sangromancer",
+      "situacao": "criatura de um oponente morre",
+      "espera": "você pode ganhar 3 de vida"
+    },
+    {
+      "carta": "Sowing Mycospawn",
+      "situacao": "conjurada com chute ({1}{C} a mais)",
+      "espera": "busca um terreno para o campo e exila o terreno alvo, antes de ela resolver"
+    },
+    {
+      "carta": "Arixmethes, Slumbering Isle",
+      "situacao": "entra; você conjura 5 mágicas tirando 1 marcador em cada",
+      "espera": "entra virada como terreno com 5 marcadores; sem marcador vira criatura 12/12"
+    },
+    {
+      "carta": "Elvish Reclaimer",
+      "situacao": "3 terrenos no seu cemitério; {2},{T}, sacrifica um terreno",
+      "espera": "fica 3/4; busca um terreno que entra virado"
+    },
+    {
+      "carta": "Eladamri, Korvecdal",
+      "situacao": "topo do grimório é Grizzly Bears",
+      "espera": "você vê o topo e pode conjurar a Grizzly Bears de lá"
+    },
+    {
+      "carta": "Rakdos Guildgate",
+      "situacao": "jogada e depois {T}",
+      "espera": "entra virada; dá {B} ou {R}"
+    },
+    {
+      "carta": "Dragonfire Blade",
+      "situacao": "equipada numa criatura 2/2",
+      "espera": "fica 4/4; equipar custa {4}"
+    },
+    {
+      "carta": "Ojer Kaslem, Deepest Growth",
+      "situacao": "morre",
+      "espera": "volta ao campo virada como Temple of Cultivation ({T}: {G})"
+    },
+    {
+      "carta": "Likeness Looter",
+      "situacao": "{T}",
+      "espera": "compra 1 e descarta 1"
+    },
+    {
+      "carta": "Cityscape Leveler",
+      "situacao": "conjurada mirando Sol Ring do oponente",
+      "espera": "destrói o Sol Ring e o oponente cria uma Powerstone virada"
+    },
+    {
+      "carta": "Summon: Knights of Round",
+      "situacao": "capítulo I",
+      "espera": "cria três Cavaleiros 2/2 brancos"
+    },
+    {
+      "carta": "Volatile Stormdrake",
+      "situacao": "entra mirando criatura de um oponente",
+      "espera": "troca o controle das duas e você ganha 4 de energia"
+    },
+    {
+      "carta": "Falkenrath Noble",
+      "situacao": "outra criatura morre, mirando um oponente",
+      "espera": "ele perde 1 e você ganha 1"
+    },
+    {
+      "carta": "The Cabbage Merchant",
+      "situacao": "oponente conjura uma instantânea",
+      "espera": "você cria uma Food"
+    },
+    {
+      "carta": "Illustrious Wanderglyph",
+      "situacao": "manutenção de um oponente",
+      "espera": "você cria um Gnomo artefato 1/1 incolor"
+    },
+    {
+      "carta": "Vengeful Ancestor",
+      "situacao": "entra mirando criatura de um oponente; ela ataca depois",
+      "espera": "fica incitada; ao atacar, causa 1 ao próprio controlador"
+    },
+    {
+      "carta": "Cancel",
+      "situacao": "mirando mágica do oponente na pilha",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Silverback Elder",
+      "situacao": "você conjura uma criatura, modo 3",
+      "espera": "ganha 4 de vida"
+    },
+    {
+      "carta": "Pearl-Ear, Imperial Advisor",
+      "situacao": "2 Auras suas no campo; conjura encantamento de custo {3}{W}",
+      "espera": "custa {1}{W}"
+    },
+    {
+      "carta": "Mycoloth",
+      "situacao": "entra devorando 2 criaturas; na sua manutenção",
+      "espera": "entra com 4 marcadores +1/+1 (8/8) e cria 4 Saprolings 1/1"
+    },
+    {
+      "carta": "Perplexing Test",
+      "situacao": "modo 1 com fichas e criaturas não-ficha no campo",
+      "espera": "só as fichas de criatura voltam à mão (e somem)"
+    },
+    {
+      "carta": "Koma, World-Eater",
+      "situacao": "causa dano de combate a um jogador",
+      "espera": "você cria quatro Koma's Coil 3/3 azuis"
+    },
+    {
+      "carta": "Bruvac the Grandiloquent",
+      "situacao": "oponente moeria 3",
+      "espera": "ele mói 6"
+    },
+    {
+      "carta": "Agent of Treachery",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "você ganha o controle do Sol Ring para sempre"
     }
   ]
 }

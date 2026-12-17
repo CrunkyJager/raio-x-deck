@@ -1,0 +1,1 @@
+{"v":2,"n":"Rakdos Guildgate","id":"361f534b-39d1-4421-b5a8-d3813c62f86d","oracleHash":"1f70a3f0","vm":0,"ci":"BR","cores":"","tipos":["Land"],"sub":["Gate"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["B","R"],"qtd":1}]}]}
