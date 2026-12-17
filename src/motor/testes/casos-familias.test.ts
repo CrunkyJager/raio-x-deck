@@ -212,3 +212,14 @@ test('702.18 — manto: nem o dono mira a Argothian Enchantress (Giant Growth n�
   const h = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, "Valgavoth's Lair"]], mao: [[0, 'Disenchant'], [0, 'Ornithopter']] });
   expect(podeConjurar(h, 'Disenchant')).toBe(true);
 });
+
+// "spell" no filtro (tipo 'Spell'; família "Spell não é tipo de carta"): a mágica na pilha ou a carta não terreno sendo
+// conjurada. O filtro procurava "Spell" nos tipos da carta e nunca casava: Helm of Awakening não descontava e a Mystic
+// Forge não oferecia a mágica incolor não artefato do topo.
+test('filtro tipo Spell — Mystic Forge conjura a instantânea incolor do topo (Eldritch Immunity); terreno não é mágica', () => {
+  const e = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']] });
+  e.por(0, 'Eldritch Immunity', { zona: 'grimorio' });
+  expect(podeConjurar(e, 'Eldritch Immunity')).toBe(true);
+  const s = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
+  s.por(0, 'Lightning Bolt', { zona: 'grimorio' }); expect(podeConjurar(s, 'Lightning Bolt')).toBe(false);   // colorida não
+});

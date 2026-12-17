@@ -564,19 +564,19 @@ const HE = 'Helm of Awakening';
 prova('Helm of Awakening', '{2} artefato: custo; entra sem efeito sobre si mesmo (só reduz mágicas depois)', () => {
   ok(podeConjurar(cena({ campo: terr(2, W), mao: [[0, HE], A] }), HE), 'dois'); ok(!podeConjurar(cena({ campo: terr(1, W), mao: [[0, HE], A] }), HE), 'um não'); const e = cena({ campo: terr(2, W), mao: [[0, HE], A] }); joga(e, HE); ok(M.temTipo(e, objN(e, 0, HE), 'Artifact'));
 });
-reprovada('Helm of Awakening', 'TODAS as mágicas custam {1} a menos (qualquer tipo): Serra Angel {3}{W}{W} com quatro Planícies, Day of Judgment {2}{W}{W} com três, Divination {2}{U} com dois', 'o desconto não existe: com o Helm em campo a Serra Angel continua exigindo cinco terrenos e a Day of Judgment quatro (o banco filtra tipo "Spell", que não é tipo de carta)', () => {
+prova('Helm of Awakening', 'TODAS as mágicas custam {1} a menos (qualquer tipo): Serra Angel {3}{W}{W} com quatro Planícies, Day of Judgment {2}{W}{W} com três, Divination {2}{U} com dois', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], ...terr(4, PL)], mao: [[0, SA], A] }), SA), 'Serra {2}{W}{W}'); ok(!podeConjurar(cena({ campo: [[0, HE], ...terr(3, PL)], mao: [[0, SA], A] }), SA), 'três não');
   ok(podeConjurar(cena({ campo: [[0, HE], ...terr(3, PL)], mao: [[0, DJ], A] }), DJ), 'feitiço {1}{W}{W}'); ok(podeConjurar(cena({ campo: [[0, HE], ...terr(2, IS)], mao: [[0, 'Divination'], A] }), 'Divination'), 'Divination');
 });
-reprovada('Helm of Awakening', 'só reduz o genérico: Grizzly Bears {1}{G} fica {G} (uma Floresta basta); Lightning Bolt {R} e Llanowar Elves {G} continuam exigindo a cor', 'mesma causa: nenhum desconto é aplicado (o Urso continua custando dois)', () => {
+prova('Helm of Awakening', 'só reduz o genérico: Grizzly Bears {1}{G} fica {G} (uma Floresta basta); Lightning Bolt {R} e Llanowar Elves {G} continuam exigindo a cor', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], [0, FO]], mao: [[0, GB], A] }), GB), 'Urso com uma Floresta'); ok(!podeConjurar(cena({ campo: [[0, HE], [0, W]], mao: [[0, GB], A] }), GB), 'sem verde não');
 });
-reprovada('Helm of Awakening', 'vale para as mágicas do OPONENTE também (Serra Angel dele com quatro Planícies, no turno dele)', 'mesma causa: sem desconto o oponente precisa de cinco terrenos para a Serra Angel', () => {
+prova('Helm of Awakening', 'vale para as mágicas do OPONENTE também (Serra Angel dele com quatro Planícies, no turno dele)', () => {
   const e = cena({ campo: [[0, HE], ...terr(4, PL, 1)], mao: [A, [1, SA]] }); e.turno.ativo = 1; e.perg = null!; M.avancar(e); let visto = false;
   for (let g = 0; e.perg && g < 8 && !visto; g++) { if (e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === SA)) visto = true; else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')), (x: any) => x.turno.ativo === 0); if (!e.perg && !visto) M.avancar(e, (x: any) => x.turno.ativo === 0 || !!x.perg); }
   ok(visto, 'ele conjura a Serra Angel com quatro terrenos');
 });
-reprovada('Helm of Awakening', 'empilha com outro desconto: com Honest Rutstein em campo a criatura custa {2} a menos (Serra Angel com três Planícies)', 'mesma causa: só o desconto da Rutstein vale (a Serra continua pedindo quatro terrenos)', () => {
+prova('Helm of Awakening', 'empilha com outro desconto: com Honest Rutstein em campo a criatura custa {2} a menos (Serra Angel com três Planícies)', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], [0, HR], ...terr(3, PL)], mao: [[0, SA], A] }), SA), 'três com os dois'); ok(!podeConjurar(cena({ campo: [[0, HE], [0, HR], ...terr(2, PL)], mao: [[0, SA], A] }), SA), 'dois não');
 });
 
