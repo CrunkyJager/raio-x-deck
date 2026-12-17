@@ -628,6 +628,131 @@
       "carta": "Jaxis, the Troublemaker",
       "situacao": "{R}, {T}, descarta uma carta mirando outra criatura sua",
       "espera": "cria cópia com ímpeto que é sacrificada na próxima etapa final; ao morrer você compra 1"
+    },
+    {
+      "carta": "Starfield Vocalist",
+      "situacao": "Soul Warden sua no campo e entra uma criatura",
+      "espera": "o gatilho do Soul Warden dispara 2 vezes: ganha 2"
+    },
+    {
+      "carta": "Adaptive Omnitool",
+      "situacao": "equipada numa 2/2 com 3 artefatos seus, ela ataca",
+      "espera": "fica 5/5; olha 6 do topo, pode pegar 1 artefato, o resto no fundo"
+    },
+    {
+      "carta": "Daxos, Blessed by the Sun",
+      "situacao": "só Daxos ({W}{W}) no campo; entra outra criatura sua",
+      "espera": "Daxos é 2/2 (devoção 2); ganha 1 de vida"
+    },
+    {
+      "carta": "Slither Blade",
+      "situacao": "ataca com oponente tendo bloqueadores desvirados",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Jin-Gitaxias, Progress Tyrant",
+      "situacao": "oponente conjura 2 feitiços no mesmo turno",
+      "espera": "o 1º é anulado; o 2º resolve"
+    },
+    {
+      "carta": "Obscura Storefront",
+      "situacao": "entra no campo",
+      "espera": "sacrifica; busca Island básica virada, embaralha e ganha 1"
+    },
+    {
+      "carta": "Delina, Wild Mage",
+      "situacao": "ataca mirando uma 3/3 sua, rola 7",
+      "espera": "cria cópia não lendária virada e atacando; exilada no fim do combate"
+    },
+    {
+      "carta": "Charming Prince",
+      "situacao": "entra escolhendo o modo 2",
+      "espera": "ganha 3 de vida"
+    },
+    {
+      "carta": "Gala Greeters",
+      "situacao": "duas criaturas suas entram no mesmo turno",
+      "espera": "o 2º gatilho não pode repetir o modo do 1º"
+    },
+    {
+      "carta": "Lithoform Engine",
+      "situacao": "{3},{T} com Lightning Bolt seu na pilha",
+      "espera": "copia o Bolt, podendo mudar o alvo"
+    },
+    {
+      "carta": "Vorinclex, Voice of Hunger",
+      "situacao": "você vira Forest para mana",
+      "espera": "ganha {G}{G}"
+    },
+    {
+      "carta": "Mana Leak",
+      "situacao": "mira mágica de oponente que não paga {3}",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Ancient Brass Dragon",
+      "situacao": "causa dano de combate e rola 5",
+      "espera": "volta criaturas de cemitérios com VM somado até 5, sob seu controle"
+    },
+    {
+      "carta": "Thermo-Alchemist",
+      "situacao": "vira e depois você conjura uma instantânea",
+      "espera": "1 de dano a cada oponente e desvira; pode virar de novo"
+    },
+    {
+      "carta": "Bountiful Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Mountain básica e ela entra virada"
+    },
+    {
+      "carta": "Adaptive Automaton",
+      "situacao": "entra escolhendo Elf com 2 Elfos seus",
+      "espera": "os Elfos ganham +1/+1; o Automaton vira Elf"
+    },
+    {
+      "carta": "Sunlit Marsh",
+      "situacao": "entra no campo",
+      "espera": "entra virado; depois dá {W} ou {B}"
+    },
+    {
+      "carta": "Festering Thicket",
+      "situacao": "cicla por {2}",
+      "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Talion, the Kindly Lord",
+      "situacao": "escolheu 3; oponente conjura Grizzly Bears (VM 2, 2/2)",
+      "espera": "nada acontece; com VM 3 ele perde 2 e você compra 1"
+    },
+    {
+      "carta": "Sacred Peaks",
+      "situacao": "entra no campo",
+      "espera": "entra virado; dá {R} ou {W}"
+    },
+    {
+      "carta": "Massacre Girl",
+      "situacao": "entra com uma 1/1 e uma 2/2 no campo",
+      "espera": "a 1/1 morre, o gatilho dá -1/-1 de novo e a 2/2 morre também"
+    },
+    {
+      "carta": "Grateful Apparition",
+      "situacao": "causa dano de combate a jogador com uma criatura +1/+1 sua",
+      "espera": "prolifera: a criatura ganha mais 1 marcador +1/+1"
+    },
+    {
+      "carta": "Thought Scour",
+      "situacao": "mirando você mesmo",
+      "espera": "moe 2 e compra 1"
+    },
+    {
+      "carta": "Urabrask the Hidden",
+      "situacao": "criatura sua entra; criatura de oponente entra",
+      "espera": "a sua pode atacar no turno; a do oponente entra virada"
+    },
+    {
+      "carta": "Commandeer",
+      "situacao": "pagando com 2 cartas azuis exiladas, mira Rampant Growth de oponente",
+      "espera": "você passa a controlar a mágica e a busca é sua"
     }
   ]
 }
