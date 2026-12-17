@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.316.0 — 17/12/2026 · Mesa: janela de fim, masmorra suave e plano de jogar com os amigos
+- Janela de fim conferida no navegador (1×1 e mesa de 4); no celular a caixa rola por dentro; Esc fecha; "Desistir" pede um 2º clique.
+- Animação da masmorra: as cartas já nascem no tamanho final, a escolhida acende, entrada suave; sem movimento com "reduzir movimento".
+- planejamento/mesa-amigos.md: plano para jogar com os amigos (Realtime Database + mesma semente; 7 fases) e as 5 ajudas que mais faltam na Mesa.
+
 ## v0.315.0 — 17/12/2026 · Mesa: reportes dos testers de 16/12
 - Bloqueio: clique a mais não vira outro bloqueador (a resposta só vale com a pergunta dela aberta; reporte Safana × Voja).
 - Proliferar explica o que faz e mostra os marcadores de cada opção.
