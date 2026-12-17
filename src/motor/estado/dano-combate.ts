@@ -9,3 +9,7 @@ const segueResist = (e: Estado, o: Obj) => M.indiceCampo(e).est.some((id: number
     && M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id }));
 });
 M.poderDeDano = (e: Estado, o: Obj) => segueResist(e, o) ? M.resistencia(e, o) : M.poder(e, o);
+// kw danoComoNaoBloqueada: "you may have this creature assign its combat damage as though it weren't blocked" (510.1c;
+// Zilortha, Garruk, Savage Herald −7). Atacante bloqueado com ela: quem ataca escolhe mandar todo o dano ao atacado.
+M.comoNaoBloqueada = (e: Estado, at: Obj, j: number, ask: any, alvo: unknown): boolean => !!alvo && M.temKw(e, at, 'danoComoNaoBloqueada')
+  && ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'comoNaoBloqueada', id: at.id, de: at.id }).a === 'sim';

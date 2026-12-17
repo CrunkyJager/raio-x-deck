@@ -27,7 +27,10 @@ def um(path):
             if not sw: return path, {'sw': [], 'd': 0, 'se': 0, 'base': None, 'erros': erros}
             pg.evaluate("location.hash='#mesa'"); pg.wait_for_timeout(1500)
             pg.locator('#m-tro').click()
-            pg.wait_for_function("window.RAIOX_TESTE && window.RAIOX_TESTE.todas", timeout=7200000, polling=2000)   # 16/12: 2 h (Vivi com Chandra/Saheeli passa de 50 min no CI; partida não trava, só é longa)
+            # 17/12: erro no Worker (a Mesa mostra "O motor falhou" em #m-out) para na hora; antes esperava as 2 h (Vivi na v0.313)
+            pg.wait_for_function("(window.RAIOX_TESTE && window.RAIOX_TESTE.todas) || /O motor falhou/.test((document.querySelector('#m-out') || {}).textContent || '')", timeout=7200000, polling=2000)
+            falhou = pg.evaluate("(document.querySelector('#m-out .v-bad') || {}).textContent || ''")
+            if falhou and not pg.evaluate("!!(window.RAIOX_TESTE && window.RAIOX_TESTE.todas)"): return path, {'falha': falhou[:300], 'erros': erros}
             T = pg.evaluate("(()=>{const T=window.RAIOX_TESTE;return {base:T.base, todas:T.todas, pares:T.pares.map(t=>[t.out,t.inn,t.d,t.se])}})()")
             return path, {'sw': sw, 'd': T['todas']['d'], 'se': T['todas']['se'], 'base': T['base'], 'pares': T['pares'], 'erros': erros}
         except Exception as e:

@@ -28,12 +28,13 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/completado.ts` | completado (lealdade a menos por {P} pago com vida, `M.lealEntra`), permanente que vira ficha predefinida com as habilidades dela (`M.atvFichaDe`, Vraska −2 → Tesouro) | 702.150, 111.10 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
 | `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
-| `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist) | 510.1a |
+| `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist); kw danoComoNaoBloqueada (Zilortha) | 510.1a, 510.1c |
 | `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais) | 702.122a, 702.171a |
 | `estado/substzona.ts` | substituições de cemitério/morrer (a escolha do afetado, 616.1), comandante indo à mão/grimório (pergunta `cmdMao`), anular com exílio | 614.1a, 616.1, 903.9b |
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |
 | `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
+| `estado/mundo.ts` | regra do Mundo: dois ou mais permanentes Mundo, só o mais novo fica (ação de estado, chamada pelo turno.ts) | 704.5k |
 | `estado/tipos-comum.ts` | tipos de criatura, "tipo em comum", tipo escolhido | 205.3m, 702.73a |
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
@@ -71,7 +72,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/xAlvo.ts` | X anunciado ao ativar com alvo que depende dele ("with mana value X"): −X, {X} e "Pay X {E}" só oferecem X com alvo legal; a viabilidade usa o 1º X viável (`M.listarXAlvo`) | 602.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
-| `pilha/escolher.ts` | escolher alvos, modos | 601.2b–c |
+| `pilha/escolher.ts` | escolher alvos | 601.2c |
+| `pilha/modos.ts` | modos: viáveis, custo por modo (Spree, Tiered, Escalate) no podeConjurar, escolha (repetir, pontos) | 700.2, 601.2b, 601.2f |
 | `pilha/dividir.ts` | dividir N entre os alvos ao conjurar; o N é o do efeito cuja condição vale (Shatterskull: X≥6 é 2X) | 601.2d |
 | `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |
 | `pilha/conjurar.ts` | se pode conjurar e por quais faces e caminhos | 601, 715, 709 |
@@ -79,7 +81,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
-| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
+| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira, podeNaoDesvirar: storage lands) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
 | `busca.ts` | qual carta o agente pega na busca: terreno da cor que falta, senão valor Raio-X (`ia/valor.ts`) | 701.19 |

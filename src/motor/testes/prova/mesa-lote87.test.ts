@@ -128,8 +128,9 @@ prova('Beledros Witherbloom', 'na MINHA manutenção crio uma Peste 1/1 preta e 
   const p = pestes()[0]; igual(pt(e, p), [1, 1]); const d = M.dadoDe(e, p); ok(d.cores.includes('B') && d.cores.includes('G') && d.tipos.includes('Creature'), 'preta e verde: ' + JSON.stringify(d.cores)); igual(fichas(e, 1).length, 0, 'o oponente não ganha Peste');
   const v = vida(e, 0); const v1 = vida(e, 1); morre(e, p); igual(vida(e, 0), v + 1, 'ganhei 1 de vida'); igual(vida(e, 1), v1);
 });
-reprovada('Beledros Witherbloom', 'a cada manutenção, inclusive a do OPONENTE, crio uma Peste ("At the beginning of each upkeep")', 'só dispara na minha manutenção: na do oponente nenhuma Peste é criada (o banco não tem deQuem: cadaJogador)', () => {
-  const e = cena({ campo: [[0, BE]], mao: [A] }); andaAte(e, 'manutencao'); resolveTudo(e); igual(e.turno.ativo, 1); igual(fichas(e, 0).length, 1, 'uma Peste (minha) na manutenção dele');
+prova('Beledros Witherbloom', 'a cada manutenção, inclusive a do OPONENTE, crio uma Peste ("At the beginning of each upkeep")', () => {
+  const e = cena({ campo: [[0, BE]], mao: [A] }); andaAte(e, 'manutencao'); resolveTudo(e); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); igual(fichas(e, 0).length, 1, 'uma Peste (minha) na manutenção dele'); igual(fichas(e, 1).length, 0, 'controle: o oponente não ganha Peste');
+  andaAte(e, 'final'); resolveTudo(e); andaAte(e, 'limpeza'); igual(fichas(e, 0).length, 1, 'controle: a etapa final dele não cria');
 });
 prova('Beledros Witherbloom', 'Pague 10 de vida: desvira todos os meus terrenos; uma vez por turno', () => {
   const e = cena({ campo: [[0, BE], ...terr(3, MT), [0, GB]], mao: [A] }); for (const o of e.campo.map((i: number) => e.objs[i])) if (o.ctrl === 0 && o.n !== BE) o.virada = true; objN(e, 1 - 1, GB).virada = true; e.por(1, MT, { virada: true }); limpa(e);
@@ -208,7 +209,7 @@ prova('No Mercy', 'só dano a MIM: a atacante bloqueada pela minha Muralha (0/4)
   andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === W4) : -1);
   igual(vida(e, 0), v, 'bloqueei: nenhum dano em mim'); ok(noCampo(e, 1).includes(HG), 'a Giant fica (dano à criatura não dispara)'); igual(objN(e, 0, W4).dano, 3, 'a Muralha levou 3');
 });
-reprovada('No Mercy', 'minha criatura que fere o OPONENTE não é destruída pelo meu No Mercy ("deals damage to you")', 'o gatilho dispara com dano a qualquer jogador: meu Hill Giant atacando o oponente é destruído pelo meu próprio No Mercy (banco: jog "voce" não restringe quem recebe o dano)', () => {
+prova('No Mercy', 'minha criatura que fere o OPONENTE não é destruída pelo meu No Mercy ("deals damage to you")', () => {
   const f = cena({ campo: [[0, NM], [0, HG]], mao: [A] }); ate(f, 'atacar'); atacaCom(f, objN(f, 0, HG)); fecha(f, 'atacar'); andaAte(f, 'principal2', naoBloqueia); igual(vida(f, 1), 37, 'acertei'); ok(noCampo(f, 0).includes(HG), 'minha criatura não é destruída por ferir o oponente');
 });
 prova('No Mercy', 'No Mercy do oponente: a MINHA criatura que o fere é destruída (o "você" é o controlador)', () => {
@@ -276,7 +277,7 @@ prova('Misdirection', 'o custo alternativo exige carta azul: carta de outra cor 
 prova('Misdirection', 'precisa de mágica na pilha: com a pilha vazia não conjura', () => {
   const a = cena({ campo: IL(5), mao: [[0, MD], A] }); ok(!podeConj2(a, MD), 'pilha vazia');
 });
-reprovada('Misdirection', 'só mágica com UM alvo ("target spell with a single target"): Divination (sem alvo) não é alvo legal', 'o motor deixa conjurar Misdirection contra a Divination do oponente (mágica sem alvo): a pilha resolve normalmente e a troca não faz nada (alvos umAlvo:true só descarta mágica com 2+ alvos)', () => {
+prova('Misdirection', 'só mágica com UM alvo ("target spell with a single target"): Divination (sem alvo) não é alvo legal', () => {
   const b = cena({ campo: IL(5), mao: [[0, MD], A] }); oponenteConjura(b, DV, 3); ok(!podeConj2(b, MD), 'Divination não tem alvo');
 });
 prova('Misdirection', 'mágica de terreno ou habilidade não vale: só mágica ("target spell")', () => {
@@ -333,7 +334,7 @@ prova('Exploration Broodship', '3+ marcadores: posso jogar um terreno adicional 
   const jogaTerrenos = (marcadores: number) => { const e = cena({ campo: [[0, EB]], mao: [[0, FO], [0, FO], [0, FO], A] }); objN(e, 0, EB).marc['charge'] = marcadores; limpa(e); e.turno.feito = false; let n = 0; for (let i = 0; i < 3; i++) { e.perg = null!; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); if (k < 0) break; M.responder(e, k); resolveTudo(e); n++; } return n; };
   igual(jogaTerrenos(3), 2, 'com 3: dois'); igual(jogaTerrenos(8), 2, 'com 8: dois (a terra extra é uma só)');
 });
-reprovada('Exploration Broodship', 'só com 3+ marcadores há terreno adicional (com 0 ou 2 marcadores só um terreno por turno)', 'o terreno adicional vale sempre: com 0 marcadores o motor oferece e deixa jogar o segundo terreno do turno (a condição "3+" de terraExtra não é checada)', () => {
+prova('Exploration Broodship', 'só com 3+ marcadores há terreno adicional (com 0 ou 2 marcadores só um terreno por turno)', () => {
   const jogaTerrenos = (marcadores: number) => { const e = cena({ campo: [[0, EB]], mao: [[0, FO], [0, FO], [0, FO], A] }); objN(e, 0, EB).marc['charge'] = marcadores; limpa(e); e.turno.feito = false; let n = 0; for (let i = 0; i < 3; i++) { e.perg = null!; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); if (k < 0) break; M.responder(e, k); resolveTudo(e); n++; } return n; };
   igual(jogaTerrenos(0), 1, 'sem marcadores: um terreno'); igual(jogaTerrenos(2), 1, 'com 2: ainda um');
 });
@@ -350,10 +351,10 @@ prova('Exploration Broodship', 'só mágica permanente: instantânea/feitiço do
   const f = cena({ campo: [[0, EB]], mao: [A] }); noCemit(f, GB); ok(!podeConjurar(f, GB), 'sem terreno e sem mana');
   const g = cena({ campo: [[0, EB], ...terr(4, FO)], mao: [A] }); noCemit(g, GB); ok(!ofertaNoTurnoDele(g).includes(GB), 'turno do oponente: não');
 });
-reprovada('Exploration Broodship', 'terreno no cemitério não é "mágica permanente": não se joga terreno de lá', 'o terreno Forest do cemitério é oferecido como jogada de terreno (a permissão podeJogar de permanente do cemitério vale também para terreno, que não se conjura)', () => {
+prova('Exploration Broodship', 'terreno no cemitério não é "mágica permanente": não se joga terreno de lá', () => {
   const e = cena({ campo: [[0, EB]], mao: [A] }); noCemit(e, FO); ok(!ofertas(e, 'terreno').length, 'terreno não é jogado do cemitério');
 });
-reprovada('Exploration Broodship', 'o terreno sacrificado pode ser um que acabei de virar para pagar o custo (com 2 Florestas pago {1}{G} e sacrifico uma)', 'com 2 Florestas a mágica do cemitério nem é oferecida: o motor exige um terreno livre além dos que pagam a mana (regra 601.2: terreno virado por mana pode ser sacrificado depois)', () => {
+prova('Exploration Broodship', 'o terreno sacrificado pode ser um que acabei de virar para pagar o custo (com 2 Florestas pago {1}{G} e sacrifico uma)', () => {
   const e = cena({ campo: [[0, EB], ...terr(2, FO)], mao: [A] }); noCemit(e, GB); ok(podeConjurar(e, GB), 'duas Florestas viradas pagam e uma é sacrificada'); conj(e, GB); resolveTudo(e, loga(escolhe(e, FO))); ok(noCampo(e, 0).includes(GB)); igual(conta(e, FO), 1);
 });
 
@@ -369,7 +370,7 @@ prova('Comet Storm', 'X pode ser 0 e o dano vale também em criaturas (qualquer 
   const e = cena({ campo: [...terr(5, MT), [1, HG]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(0), xis(3), mira(e, HG)))); ok(cemit(e, 1).includes(HG), '3 de dano mata a Giant');
   const z = cena({ campo: terr(4, MT), mao: [[0, CS], A] }); conj(z, CS); resolveTudo(z, loga(ou(chute(0), xis(0), mira(z, 'j1')))); igual(vida(z, 1), 40, 'X = 0');
 });
-reprovada('Comet Storm', 'multikicker {1}: um alvo ADICIONAL por chute, e cada um leva X', 'o chute só aumenta o custo: o motor pergunta um único alvo e dá X só a ele (com 2 chutes mirei jogador, Hill Giant e Urso: só o primeiro levou dano)', () => {
+prova('Comet Storm', 'multikicker {1}: um alvo ADICIONAL por chute, e cada um leva X', () => {
   const e = cena({ campo: [...terr(8, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(2), xis(3), mira(e, 'j1', HG, GB)))); igual(vida(e, 1), 37, 'jogador: 3'); ok(cemit(e, 1).includes(HG) && cemit(e, 1).includes(GB), 'Giant 3 e Urso 3: os dois morrem');
   const f = cena({ campo: [...terr(6, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(f, CS); resolveTudo(f, loga(ou(chute(1), xis(2), mira(f, 'j1', GB)))); igual(vida(f, 1), 38); ok(cemit(f, 1).includes(GB) && noCampo(f, 1).includes(HG), 'um chute: dois alvos, a Giant fica fora');
 });
@@ -377,7 +378,7 @@ prova('Comet Storm', 'sem chute escolho um só alvo; cada chute custa {1} a mais
   const e = cena({ campo: [...terr(5, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); conj(e, CS); resolveTudo(e, loga(ou(chute(0), xis(1), mira(e, HG, GB)))); igual(vida(e, 1), 40); ok(!cemit(e, 1).includes(GB), 'segundo alvo não existe sem chute'); ok(M.resistencia(e, objN(e, 1, HG)) - (objN(e, 1, HG).dano || 0) === 2, 'só a Giant levou 1');
   const g = cena({ campo: [...terr(5, MT), [1, HG], [1, GB]], mao: [[0, CS], A] }); M.avancar(g); conj(g, CS); const ops: any[] = []; resolveTudo(g, loga((p: any) => { if (p.tipo === 'opcao') ops.push(...p.ops.map((o: any) => o.v?.chute || 0)); return -1; })); ok(Math.max(...ops) === 3, 'com 5 terras o máximo é 3 chutes (RR + 3 de chute com X=0): ' + ops);
 });
-reprovada('Comet Storm', 'os alvos são distintos: com um chute escolho dois alvos diferentes e cada um leva X', 'só um alvo é escolhido mesmo com chute (mesmo defeito do multikicker: o segundo prompt de alvo nunca aparece)', () => {
+prova('Comet Storm', 'os alvos são distintos: com um chute escolho dois alvos diferentes e cada um leva X', () => {
   const e = cena({ campo: [...terr(8, MT), [1, HG]], mao: [[0, CS], A] }); const antes: string[][] = []; conj(e, CS); resolveTudo(e, loga((p: any) => { if (p.tipo === 'opcao') return chute(1)(p); if (p.tipo === 'x') return xis(2)(p); if (p.tipo === 'alvo') { antes.push(p.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : 'j' + o.jog)); return antes.length === 1 ? p.ops.findIndex((o: any) => o.o !== undefined) : 0; } return -1; }));
   ok(antes.length === 2, 'dois alvos escolhidos'); ok(antes[1].length === antes[0].length - 1, 'o segundo prompt não repete o primeiro: ' + JSON.stringify(antes)); igual(objN(e, 1, HG).dano, 2);
 });
@@ -444,7 +445,7 @@ prova('Deep Analysis', 'flashback—{1}{U}, pague 3 de vida: conjuro do cemitér
 prova('Deep Analysis', 'flashback só no meu turno, como feitiço; com exatamente 3 de vida posso pagar (vou a 0)', () => {
   const f = cena({ campo: IL(2), mao: [A] }); noCemit(f, DA); f.jogs[0].vida = 3; ok(podeConjurar(f, DA), 'com 3 de vida posso'); const g = cena({ campo: IL(2), mao: [A] }); noCemit(g, DA); ok(!ofertaNoTurnoDele(g).includes(DA), 'feitiço: turno do oponente não');
 });
-reprovada('Deep Analysis', 'pagar 3 de vida exige ter 3: com 2 de vida o flashback não pode ser conjurado', 'com 2 de vida o flashback ainda é oferecido (o custo "pague 3 de vida" não confere a vida disponível: regra 119.4)', () => {
+prova('Deep Analysis', 'pagar 3 de vida exige ter 3: com 2 de vida o flashback não pode ser conjurado', () => {
   const e = cena({ campo: IL(2), mao: [A] }); noCemit(e, DA); e.jogs[0].vida = 2; ok(!podeConjurar(e, DA), 'com 2 de vida não');
 });
 prova('Deep Analysis', 'flashback para o oponente: ele compra 2 e eu pago 3 de vida', () => {
@@ -480,7 +481,7 @@ prova('Caduceus, Staff of Hermes', 'com 30 ou mais de vida: +5/+5, indestrutíve
 prova('Caduceus, Staff of Hermes', 'prevenir todo dano à criatura equipada com 30+ de vida: Lightning Bolt nela não marca dano e ela fica', () => {
   const e = cena({ campo: [[0, CD], [0, GB], [0, PL], [0, PL]], mao: [A] }); meu(e, CD, escolhe(e, GB)); limpa(e); const l: string[] = []; oponenteConjura(e, LB, 1, MT, ou(noAlvo(e, l), alvoN(e, GB))); resolveTudo(e); ok(noCampo(e, 0).includes(GB), 'sobreviveu'); igual(objN(e, 0, GB).dano || 0, 0, 'nenhum dano marcado'); ok(cemit(e, 1).includes(LB), 'o Raio resolveu');
 });
-reprovada('Caduceus, Staff of Hermes', 'a prevenção de dano também só vale com 30+ de vida: com 29 o Urso equipado (2/2) morre pelo Raio', 'a prevenção está fora da condição "as long as you have 30 or more life": com 29 de vida o Lightning Bolt na criatura equipada ainda é evitado (dano 0, Urso vivo)', () => {
+prova('Caduceus, Staff of Hermes', 'a prevenção de dano também só vale com 30+ de vida: com 29 o Urso equipado (2/2) morre pelo Raio', () => {
   const f = cena({ campo: [[0, CD], [0, GB], [0, PL], [0, PL]], mao: [A] }); meu(f, CD, escolhe(f, GB)); f.jogs[0].vida = 29; limpa(f); const m: string[] = []; oponenteConjura(f, LB, 1, MT, ou(noAlvo(f, m), alvoN(f, GB))); resolveTudo(f); ok(!noCampo(f, 0).includes(GB), 'com 29 de vida o Urso (2/2) morre pelo Raio');
 });
 prova('Caduceus, Staff of Hermes', 'vínculo com a vida de verdade: a criatura equipada ataca e eu ganho o dano causado (7 com o bônus); sem equipar não', () => {
@@ -511,7 +512,7 @@ prova('Monumental Henge', 'histórica inclui lendária (Thalia) e artefato; cart
   const n = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); topo5(n, GB, HG); const g = grim(n); const vis: string[] = []; meu(n, MH, veOps(n, vis)); igual(mao(n), 1, 'nada histórico: nada na mão'); igual(grim(n), g, 'as cinco voltaram ao fundo'); ok(!vis.includes(GB) && !vis.includes(HG), 'comuns não são opções');
   const s = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); const o = s.por(0, SOL, { zona: 'grimorio' }); for (let i = 0; i < 5; i++) s.por(0, W, { zona: 'grimorio' }); meu(s, MH, escolhe(s, SOL)); ok(!naMaoTem(s, SOL), 'o Sol Ring estava na sexta: não vi'); ok(o);
 });
-reprovada('Monumental Henge', '"You may reveal": posso recusar a carta histórica (com uma só candidata, tudo vai ao fundo)', 'com uma única carta histórica entre as cinco o motor a pega sem perguntar: não há como recusar (o "pode" não é oferecido)', () => {
+prova('Monumental Henge', '"You may reveal": posso recusar a carta histórica (com uma só candidata, tudo vai ao fundo)', () => {
   const r = cena({ campo: [[0, MH], ...terr(4, PL)], mao: [A] }); topo5(r, SOL); const gr = grim(r); meu(r, MH, nada); ok(!naMaoTem(r, SOL), 'recusei'); igual(grim(r), gr, 'tudo foi ao fundo, nenhuma carta saiu');
 });
 prova('Monumental Henge', 'só pego UMA carta histórica (duas no topo: uma vai à mão, a outra ao fundo); precisa de {2}{W}{W} (três terras não)', () => {
@@ -534,7 +535,7 @@ prova('Concordant Crossroads', 'a criatura do oponente que acabou de ser conjura
   const dele = (cc: boolean) => { const e = cena({ campo: cc ? [[0, CC]] : [], mao: [[1, HG], A] }); for (let i = 0; i < 4; i++) e.por(1, MT); e.turno.ativo = 1; e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === HG); const v = vida(e, 0); andaAte(e, 'principal2', naoBloqueia); return v - vida(e, 0); };
   igual(dele(true), 3, 'com a carta: a Giant atacou'); igual(dele(false), 0, 'controle: sem a carta ela está enjoada');
 });
-reprovada('Concordant Crossroads', 'regra do Mundo: dois encantamentos Mundo, só o mais novo fica (o outro vai ao cemitério)', 'a regra dos permanentes Mundo (704.5k) não existe: os dois Concordant Crossroads ficam no campo', () => {
+prova('Concordant Crossroads', 'regra do Mundo: dois encantamentos Mundo, só o mais novo fica (o outro vai ao cemitério)', () => {
   const e = cena({ campo: [[0, CC], [0, FO]], mao: [[0, CC], A] }); joga(e, CC); igual(conta(e, CC), 1, 'só um Mundo'); ok(cemit(e).includes(CC), 'o mais velho foi ao cemitério');
 });
 
@@ -587,8 +588,11 @@ const copiaAdagia = (e: any, alvo: string) => { e.perg = null!; M.avancar(e); co
 prova('Adagia, Windswept Bastion', 'terreno Planeta que entra virado', () => {
   const e = cena({ mao: [[0, AD], A] }); terreno(e, AD); ok(objN(e, 0, AD).virada, 'entra virado'); ok(subs(e, objN(e, 0, AD)).includes('Planet'), 'Planeta'); ok(!podeConjurar(cena({ mao: [[0, AD], A] }), AD), 'terreno não se conjura');
 });
-reprovada('Adagia, Windswept Bastion', '{T}: Add {W} (terreno que produz mana branca)', 'a habilidade de mana {T}: {W} não existe no banco/motor: o terreno não produz mana nenhuma (cores vazias)', () => {
+prova('Adagia, Windswept Bastion', '{T}: Add {W} (terreno que produz mana branca)', () => {
   const e = cena({ campo: [[0, AD]], mao: [A] }); igual(cores(manaDe(e, AD)), 'W'); igual(total(manaDe(e, AD), 'W'), 1);
+  ok(podeConjurar(cena({ campo: [[0, AD], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }), 'Swords to Plowshares'), 'paga o {W} da Swords');
+  ok(!podeConjurar(cena({ campo: [[0, W], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }), 'Swords to Plowshares'), 'controle: Wastes não paga {W}');
+  const v = cena({ campo: [[0, AD]], mao: [A] }); objN(v, 0, AD).virada = true; limpa(v); igual(total(manaDe(v, AD), 'W'), 0, 'controle: virado não dá mana');
 });
 prova('Adagia, Windswept Bastion', 'estacionar: viro outra criatura minha e ponho marcadores iguais ao poder dela (só como feitiço; não vira ela mesma)', () => {
   const e = cena({ campo: [[0, AD], [0, DM], [0, HG]], mao: [A] }); meu(e, AD, escolhe(e, DM)); igual(marc(objN(e, 0, AD), 'charge'), 6, 'poder 6'); ok(objN(e, 0, DM).virada && !objN(e, 0, AD).virada); meu(e, AD, escolhe(e, HG)); igual(marc(objN(e, 0, AD), 'charge'), 9);

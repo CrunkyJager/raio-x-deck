@@ -6,7 +6,7 @@ import { alvosUsados } from './pilha/alvos';
 import { cifrar, escolheCifra } from './pilha/copia';
 import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
 import { maxX, plano } from './pilha/custos';
-import { GAT_DOBRA, GAT_REBOTE, custoModos, escolherAlvos, escolherModos, fxEfetivo, tetoXAlvos } from './pilha/escolher';
+import { GAT_DOBRA, GAT_REBOTE, escolherAlvos, fxEfetivo, tetoXAlvos } from './pilha/escolher'; import { custoModos, escolherModos } from './pilha/modos';
 import { dividir } from './pilha/dividir';
 import { ALVO_CONC, OPCAO_OK, chuteDe, custoOpc, fisAlt, iminenteDe, opcoesConj } from './pilha/opcoes';
 import { escolherAd, escolherCustoFisico, gastar, impostoAlvo, pagarAMao, pagarFisico, pagarMana, parado, reducaoAlvo, semMana } from './pilha/pagar';
@@ -67,7 +67,7 @@ M.velFeitico = (e: Estado, j: number) => j === e.turno.ativo && PRINCIPAL.has(e.
 // escolha de alvo: {o: id, ts} (objeto) ou {jog: j}. O ts prende o objeto: mudou de zona → objeto novo (CR 400.7)
 M.alvoSuportado = (a: Alvo) => {
   const f = a.f;
-  if (a.min !== undefined && !Number.isInteger(a.min) && a.min !== 'X') return false;   // 'X': "return X target cards" (exatamente X, Shigeki; 601.2c)
+  if (a.min !== undefined && !Number.isInteger(a.min) && a.min !== 'X' && a.min !== 'max') return false;   // exatamente X ou o max (601.2c)
   if (a.dividir && a.dividir !== 'igual' && a.dividir !== true) return false;   // 'igual' = Fireball; true = à escolha ao pôr na pilha (601.2d)
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
@@ -93,7 +93,7 @@ const PROC = {
     o.face = P.face ?? null;                                                          // 709.3, 712.8b, 716.3: a face vem antes
     const d = M.dadoDe(e, o);
     const custoB = M.custoComImposto(e, o, custoBase(e, j, o, P));
-    const modos = !modalTopo(d) ? null : (P.equipe = M.equipeAntes(e, j, d, o, ask)) ? M.todosModos(d) : escolherModos(e, j, d, d.fx[0], ask, o.id, c => !!plano(e, j, M.somaCusto(custoB, c), 0, null, o));   // CR 601.2b; teamwork: pilha/equipe.ts
+    const modos = !modalTopo(d) ? null : (P.equipe = M.equipeAntes(e, j, d, o, ask)) ? M.todosModos(d) : escolherModos(e, j, d, d.fx[0], ask, o.id, c => !!plano(e, j, M.somaCusto(custoB, c), 0, null, o));   // CR 601.2b; teamwork: pilha/equipe.ts   if (M.modosCurtos(d, modos)) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // nenhum modo coube
     const fx = fxEfetivo(d, d.fx || [], modos);
     const custo0 = modos ? M.somaCusto(custoB, custoModos(d.fx[0], modos)) : custoB, usados = alvosUsados(fx), alt = altUsado(e, j, o, P);   // 601.2f: custo dos modos
     const viaveis = parado(() => opcoesConj(e, j, d, P.gratis || P.loucura || P.milagre ? undefined : o).filter(op => opcOk(e, j, d, usados, custo0, op, o) && (op.chute || !modos || P.equipe || modos.length <= (d.fx[0].escolhe.max ?? 1)) && !(op.chute && chuteDe(d).xMin && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis) && maxX(e, j, custoOpc(d, custo0, op, e, o), null, o) < chuteDe(d).xMin)));
@@ -103,7 +103,7 @@ const PROC = {
     let custo = custoOpc(d, custo0, opc, e, o);
     let x = 0;
     if (custo.x && !(P.gratis || (M.permJogar(e, j, o) || {}).gratis)) {             // CR 601.2b: anuncia o X (grátis: X = 0, 107.3b)
-      const mx = tetoXAlvos(e, d, { voce: j, este: o.id }, maxX(e, j, custo, null, o)), mn = opc.chute ? chuteDe(d).xMin || 0 : 0;   // "Kicker {X}. X can't be 0" (Thieving Skydiver)
+      const mx = tetoXAlvos(e, d, { voce: j, este: o.id }, maxX(e, j, custo, null, o), usados), mn = opc.chute ? chuteDe(d).xMin || 0 : 0;   // "Kicker {X}. X can't be 0" (Thieving Skydiver)
       if (mx < mn) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // X mínimo do chute não cabe
       x = ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id }).v;
     }
@@ -121,7 +121,7 @@ const PROC = {
     const imp = M.vidaFlash(e, j, o, impostoAlvo(e, j, alvos, false), P.gratis);      // 601.2f: Kopala, Terror of the Peaks; vida do flashback
     if (imp.g) custo = M.somaCusto(custo, { g: imp.g });
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
-    if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
+    if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
     let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
     cad = M.cadEquipe(M.cadOpc(cad, opc, d), P, d);   // 702.166a: sacrificar com a barganha (pilha/barganha.ts); teamwork: pilha/equipe.ts
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
@@ -137,7 +137,7 @@ const PROC = {
     const exFuga = exN ? M.escolherN(ask, j, 'custo', e.jogs[j].zonas.cemiterio.filter(id => id !== o.id), exN, { ctx: { o: 'exilar' } }) : [];
     const descRetr = fuga && fuga.descTerreno ? ask(j, 'custo', terrasNaMao(e, j).map(id => ({ a: 'descartar', id })), { o: 'descartar' }).id : null;   // 702.81a
     const alvoIds = foraCampo(alvos.flat().filter(Boolean));   // permanente alvo pode virar para mana (601.2g: Command Tower alvo de Tamiyo's Safekeeping)
-    const excl = [...fis.sac, ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], pl = pagarAMao(e, j, parado(() => plano(e, j, custo, x, excl, o)), custo, x, excl, o, ask);   // CR 601.2g
+    const excl = [...M.foraDaMana(e, j, fis.sac), ...(fisA ? [...fisA.sac, ...fisA.vir] : []), ...exFuga, ...alvoIds], pl = pagarAMao(e, j, parado(() => plano(e, j, custo, x, excl, o)), custo, x, excl, o, ask);   // CR 601.2g
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); o.face = null; return; }   // CR 727: volta atrás (custo não fecha)
     const doComando = o.zona === 'comando', de = o.zona, flash = porFlash(e, j, o) && !P.gratis;
@@ -192,10 +192,10 @@ const PROC = {
     const alvos = escolherAlvos(e, j, a, fxEfetivo(a as any, a.fx, modos), { ...ctx, x, tirados: tir, desan }, ask);     // CR 602.2b → 601.2c
     const imp = impostoAlvo(e, j, alvos, true);                                      // 601.2f via 602.2b: Kopala (habilidade)
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
-    if (imp.vida && e.jogs[j].vida < imp.vida) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
+    if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }   // 119.4
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
     const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : c, o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
-    const exA = [...ex, ...fis.sac, ...fis.dev, ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
+    const exA = [...ex, ...M.foraDaMana(e, j, [...fis.sac, ...fis.dev]), ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
     if (red.marca) e.jogs[j].habMiraT = e.turno.n;                                    // a 1ª do turno que mira (Hojo) já foi
@@ -241,7 +241,7 @@ const PROC = {
 
   // CR 608.2: resolve o objeto do topo
   resolver(e: Estado, P: Proc, ask: Responder) {
-    const o = e.objs[P.id], pil = o.pil, j = pil.ctrl;
+    const o = e.objs[P.id], pil = P.pil = o.pil || P.pil, j = pil.ctrl;   // 608.2: saiu da pilha no meio (a cópia se exila) e termina
     const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), pil.opc), op = !o.hab && pil.opc;   // emendar (unir.ts)
     const fx0 = M.unirFx(fxEfetivo(d, d.fx || [], pil.modos), op), fx = op && op.sobrecarga ? M.fxSobrecarga(d, fx0) || fx0 : fx0;   // 702.96b
     if (!P.checou) {

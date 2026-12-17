@@ -17,7 +17,7 @@ M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
 M.podeAtivar = (e, j, o, k) => {
   const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
   if (M.ativBloqueada(e, o, a)) return false;   // Linvala, Myrel (602.5); fora do campo só se o filtro disser a zona (Pithing Needle, Overwhelming Splendor)
-  if (!M.atvSeOk(e, a, o) || (modalTopo(a as any) && M.modosViaveis(e, j, a as any) < ((a.fx[0].escolhe || {}).min ?? 1))) return false;   // 602.5b; Breya
+  if (!M.atvSeOk(e, a, o) || (modalTopo(a as any) && !M.modosBastam(e, j, a as any))) return false;   // 602.5b; Breya
   if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
   if (!M.custoSuportado(a.custo) || !(a.fx && a.fx.length) || !M.fxSuportado(a.fx, { topo: modalTopo(a as any) })) return false;   // modal: 602.2b → 601.2b
   if (a.lealdade !== undefined) {                                     // CR 606.3: feitiço, uma por turno por permanente
@@ -87,7 +87,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
   const doExilio = J.zonas.exilio.filter(id => daAventura(e, j, e.objs[id]) || porPreparo(e, j, e.objs[id]) || porPrevisao(e, j, e.objs[id]) || porTrama(e, j, e.objs[id]));
   const doExPerm = permissoes(e, j).some(p => p.s.de === 'exilio') ? e.jogs.flatMap(J2 => J2.zonas.exilio).filter(id => !doExilio.includes(id) && !M.permJogar(e, j, e.objs[id]) && !!permDe(e, j, e.objs[id])) : [];   // Valgavoth: as exiladas por ele, de qualquer exílio
   if (M.velFeitico(e, j) && J.terrenos < M.terrenosPorTurno(e, j))
-    for (const id of [...doCem, ...doTopo, ...doExPerm, ...doExilio]) if (M.temTipo(e, e.objs[id], 'Land') && (daAventura(e, j, e.objs[id]) || M.podeJogarDe(e, j, e.objs[id]))) ops.push({ a: 'terreno', id });   // 715.4: terreno com aventura (Midgar) se joga do exílio
+    for (const id of [...doCem, ...doTopo, ...doExPerm, ...doExilio]) if (M.temTipo(e, e.objs[id], 'Land') && (daAventura(e, j, e.objs[id]) || M.podeJogarDe(e, j, e.objs[id], true))) ops.push({ a: 'terreno', id });   // 715.4: terreno com aventura (Midgar) se joga do exílio
   const doFlash = doCem.length ? [] : J.zonas.cemiterio.filter(id => flashDe(e, e.objs[id]) || porFuga(e, j, e.objs[id]) || porAftermath(e, j, e.objs[id], 0));   // recapitular (702.34), fuga (702.138), aftermath (702.127)
   // permissões de efeito (op jogar): o que não está na mão/comando/cemitério já listados; terreno com permissão de jogar
   const ja = new Set([...J.zonas.mao, ...J.zonas.comando, ...doCem, ...doTopo, ...doExilio, ...doExPerm, ...doFlash]), doPerm: number[] = [];

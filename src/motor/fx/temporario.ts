@@ -32,7 +32,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
-    case 'podeJogar': return f.em === undefined && s.de === 'cemiterio' && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair')
+    case 'podeJogar': return f.em === undefined && s.de === 'cemiterio' && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar')
       && (s.limite === undefined || s.limite === 1) && (s.exilaAoSair === undefined || s.exilaAoSair === true);
     // emblema da Tamiyo: lido no altDados (pilha.ts)
     case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && s.gratis === true && !s.limite && M.estAltOk(s);

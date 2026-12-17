@@ -1,7 +1,7 @@
 // src/motor/testes/casos-familias.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (16/12): cada peça
 // nova do motor com uma carta de exemplo que não é a reprovada (a reprovada tem o caso dela na prova do lote).
 import { test, expect } from 'vitest';
-import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo } from './prova/ajuda';
+import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN } from './prova/ajuda';
 
 const meuProximo = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
 const ofertas = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
@@ -95,4 +95,66 @@ test('608.2d — número em segredo (Wheel of Misfortune, 3 jogadores): 0, 5 e 5
   resolveTudo(e, (p: any) => p.tipo === 'numero' ? p.ops.findIndex((o: any) => o.v === [0, 5, 5][p.j]) : -1);
   expect(e.jogs.map((J: any) => J.vida)).toEqual([40, 35, 35]);
   expect(e.jogs.map((J: any) => J.zonas.mao.length)).toEqual([1, 7, 7]);   // eu (o menor) guardo o Ornithopter
+});
+
+// 502.3: "doesn't untap during its controller's untap step" vale de qualquer fonte no campo, pela mesma leitura de afeta das
+// camadas: 'equipada' (Aura: Dance of the Dead) e filtro (Intruder Alarm do OPONENTE trava a minha criatura); o resto desvira
+test('502.3 — naoDesvira com afeta equipada e filtro: a criatura encantada e as criaturas sob o Alarme do outro não desviram', () => {
+  const e = cena({ campo: [[0, 'Dance of the Dead'], [0, 'Grizzly Bears', { virada: true }], [0, 'Hill Giant', { virada: true }], [0, 'Forest', { virada: true }]] });
+  const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, 0, 'Grizzly Bears'), h = objN(e, 0, 'Hill Giant'), f = objN(e, 0, 'Forest');
+  D.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  M.desvirarPermanentes(e, 0);
+  expect([u.virada, h.virada, f.virada]).toEqual([true, false, false]);   // só a encantada segue virada
+  const g = cena({ campo: [[1, 'Intruder Alarm'], [0, 'Hill Giant', { virada: true }], [0, 'Forest', { virada: true }]] });
+  M.desvirarPermanentes(g, 0);
+  expect([objN(g, 0, 'Hill Giant').virada, objN(g, 0, 'Forest').virada]).toEqual([true, false]);   // o Alarme é dele e trava a minha
+});
+
+// 603.2c + 608.2h: "whenever one or more … enter, … that much/that many" — a conta {de:'evento', o:'quantos'} de um gatilho em
+// grupo é o lote inteiro que entrou na mesma ação (ev.lote), não 1; fora de grupo segue ev.n (descarte/moer) ou 1
+test('603.2c — gatilho em grupo conta o lote: três Tesouros juntos (Inspired Tinkering) = 3 de dano do Ingenious Artillerist', () => {
+  const e = cena({ campo: [[0, 'Ingenious Artillerist'], ...Array(5).fill([0, 'Mountain'])], mao: [[0, 'Inspired Tinkering'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Inspired Tinkering'); resolveTudo(e);
+  expect(noCampo(e, 0).filter(n => n === 'Treasure').length).toBe(3);
+  expect(e.jogs[1].vida).toBe(37);   // um disparo, 3 de dano
+  const q = (ev: any) => M.qtdDe(e, { conta: { de: 'evento', o: 'quantos' } }, { voce: 0, ev, lki: {}, alvos: [], ilegal: {} } as any);
+  expect([q({ ev: 'entra', id: 1, lote: [{ id: 1 }, { id: 2 }] }), q({ ev: 'descartaGrupo', n: 4 }), q({ ev: 'entra', id: 1 })]).toEqual([2, 4, 1]);
+});
+
+// 613.4b × 611.2c: "becomes a creature with 'This creature's power and toughness are each equal to …'" dá uma habilidade
+// (camada 7b) cuja conta é relida sempre (animar ptVivo); sem ptVivo o número fica o da resolução. Svogthos: antes morria 0/0
+test('613.4b — animar ptVivo: Svogthos, the Restless Tomb vira criatura X/X e acompanha o cemitério', () => {
+  const S = 'Svogthos, the Restless Tomb';
+  const e = cena({ campo: [[0, S], ...Array(3).fill([0, 'Swamp']), ...Array(2).fill([0, 'Forest'])], mao: [[0, 'Ornithopter']] });
+  e.por(0, 'Hill Giant', { zona: 'cemiterio' }); e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Forest', { zona: 'cemiterio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === S && o.k === 1); resolveTudo(e);
+  const s = objN(e, 0, S); expect(s && M.temTipo(e, s, 'Creature')).toBe(true);
+  expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([2, 2]);   // duas criaturas no cemitério (a Floresta não conta)
+  e.por(0, 'Gray Ogre', { zona: 'cemiterio' }); expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([3, 3]);   // relido
+});
+
+// 608.2c: "put a counter on a creature you control. It gains …" — o "It" é a permanente escolhida sem alvo pelo efeito anterior
+// (em {um}); o em 'anterior' passa a ler a escolhida, não só o que foi movido. Antes o segundo efeito não achava ninguém
+test('608.2c — em anterior depois de em {um}: a criatura escolhida (a 2ª de duas) recebe o marcador e ganha voar; a outra não', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Forest']], mao: [[0, 'Ornithopter']] });
+  const urso = objN(e, 0, 'Grizzly Bears'), gig = objN(e, 0, 'Hill Giant'), ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  const escolhe = (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.id === gig.id) || ops[0];
+  M.executar(e, { op: 'marcador', em: { um: { tipo: ['Creature'], zona: 'campo', ctrl: 'voce' } }, tipoMarc: '+1/+1', qtd: 1 } as any, ctx, escolhe);
+  M.executar(e, { op: 'modificar', em: 'anterior', kw: [{ k: 'voar' }], dura: 'fimDoTurno' } as any, ctx, escolhe);
+  expect([(gig.marc as any)?.['+1/+1'] || 0, M.temKw(e, gig, 'voar')]).toEqual([1, true]);
+  expect([(urso.marc as any)?.['+1/+1'] || 0, M.temKw(e, urso, 'voar')]).toEqual([0, false]);
+});
+
+// 702.96b: na sobrecarga só "alvo" vira "cada" — repete-se até o último efeito que fala do alvo; "Exile Mizzix's Mastery"
+// fica depois, uma vez. 608.2: a mágica que sai da pilha no meio da resolução termina de resolver (o processo guarda o pil).
+// Antes a cópia (Chandra, Hope's Beacon) se exilava na 1ª carta e a pergunta da 2ª quebrava o Worker (banco de 30, Vivi)
+test("702.96b — sobrecarga repete só o que fala do alvo: cópia da Mizzix's Mastery com dois cards no cemitério resolve inteira", () => {
+  const MM = "Mizzix's Mastery", nf = M.fxSobrecarga(M.carta(MM), M.carta(MM).fx);
+  expect(nf.map((f: any) => f.op)).toEqual(['repetirCada', 'mover']);   // exilar + jogar por card; exilar-se uma vez
+  const e = cena({ campo: [[0, "Chandra, Hope's Beacon"], ...Array(8).fill([0, 'Mountain'])], mao: [[0, MM], [0, 'Ornithopter']] });
+  e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(0, 'Divination', { zona: 'cemiterio' });
+  const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, MM); respE(e, (o: any) => !!o.v?.sobrecarga);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  expect(naZona(e, 0, 'exilio').sort()).toEqual(['Divination', 'Lightning Bolt', MM]);
+  expect([e.jogs[1].vida, e.jogs[0].zonas.mao.length - mao0]).toEqual([37, 1]);   // pela cópia: Raio e Divination (−1 da Mastery +2)
 });

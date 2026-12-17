@@ -175,7 +175,7 @@ M.contar = (e, c, ctx: any = {}) => {
     }
     case 'evento': {
       const ev = ctx.ev; if (!ev) return 0;
-      if (o === 'quantos') return vidaEv(ev) ? ev.q || 0 : ev.n ?? 1;        // no evento de vida: "that much" (Exquisite Blood)
+      if (o === 'quantos') return vidaEv(ev) ? ev.q || 0 : ev.lote ? ev.lote.reduce((t: number, l: any) => t + (l.n ?? 1), 0) : ev.n ?? 1;   // grupo: 603.2c
       if (o === 'vida') return vidaEv(ev) ? ev.q || 0 : 0;                    // "that much life" (Sanguine Bond)
       if (o === 'jogadores') return ev.jogs ? ev.jogs.length : ev.jog !== undefined ? 1 : 0;   // danoUmaVez: os jogadores feridos na etapa (Hordewing Skaab)
       if (o === 'dano') return ev.ev === 'dano' || ev.ev === 'danoPrevenido' ? ev.q || 0 : 0;   // danoPrevenido: "that many" (Selfless Squire)

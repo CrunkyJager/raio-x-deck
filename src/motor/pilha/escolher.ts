@@ -30,10 +30,10 @@ const trazDeVolta = (fx: Efeito[], alvos: Alvo[], i: number) => {
 // de que jogador é o alvo: o próprio jogador; permanente = quem controla; carta fora do campo = o dono (Afterlife from the Loam)
 const jogDoAlvo = (e: Estado, x: AlvoEscolhido) => x.jog !== undefined ? x.jog : e.objs[x.o!].zona === 'campo' ? e.objs[x.o!].ctrl : e.objs[x.o!].dono;
 // mínimo de alvos: 'X' = exatamente X (o X já foi escolhido, 601.2b antes de 601.2c); sem X (viabilidade), 0
-export const minAlvo = (a: Alvo, ctx?: Ctx) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min ?? 1;
-// o X não passa do número de alvos possíveis quando são exatamente X
-export const tetoXAlvos = (e: Estado, d: Dado, ctx: Ctx, mx: number) =>
-  (d.alvos || []).reduce((m: number, a: Alvo) => a && a.min === 'X' ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, M.tetoXCarta(e, d, ctx, mx));
+export const minAlvo = (a: Alvo, ctx?: Ctx) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min === 'max' ? (typeof a.max === 'number' ? a.max : 1) : a.min ?? 1;
+export const tetoXAlvos = M.tetoXAlvos = (e: Estado, d: Dado, ctx: Ctx, mx: number, usados?: number[]) =>   // X ≤ alvos de "exatamente X" (min 'X')
+  (d.alvos || []).reduce((m: number, a: Alvo, i: number) => a && a.min === 'X' && (!usados || usados.includes(i))   // usados: dos modos escolhidos (601.2b)
+    ? Math.min(m, M.alvosPossiveis(e, a, ctx).length) : m, M.tetoXCarta(e, d, ctx, mx));   // um modo não prende o outro (Heliod's Intervention)
 // X do "Sacrifice X …" com alvo de poder até X: não passa do maior poder entre os alvos possíveis (não sacrifica à toa)
 export const xPorSac = (e: Estado, d: Dado, ctx: Ctx, mx: number) => {
   const a = (d.alvos || [])[0], pm = a && a.f && a.f.poder && a.f.poder.max === 'X' ? a.f.poder : null;
@@ -46,7 +46,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
   let total = 0;
   for (const i of alvosUsadosDe(d, fx)) {
     if (!alvoAtivo(d.alvos[i], opc)) { esc[i] = []; continue; }     // alvo de outra opção (chute/presente)
-    const a = d.alvos[i], min = minAlvo(a, ctx), max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, ctx)) : a.max ?? (a.min === 'X' ? min : 1), lista: AlvoEscolhido[] = [];   // qtdDe: aceita o X ("up to X targets"; antes dava 0)
+    const a = d.alvos[i], max = a.max === 'qualquer' ? Infinity : a.max && typeof a.max === 'object' ? Math.max(0, M.qtdDe(e, a.max, opc ? { ...ctx, opc } : ctx)) : a.max ?? (a.min === 'X' ? minAlvo(a, ctx) : 1), min = a.min === 'max' ? max : minAlvo(a, ctx), lista: AlvoEscolhido[] = [];   // qtdDe: o X e os chutes já anunciados; min 'max' = exatamente esse (601.2c: Comet Storm)
     while (lista.length < (a.dividir === true ? Math.max(min, Math.min(max, totalDividir(e, fx, i, ctx))) : max)) {   // 601.2d: ao menos 1 para cada alvo
       let ops: AlvoEscolhido[] = M.alvosPossiveis(e, a, ctx).filter((x: AlvoEscolhido) => !lista.some(y => mesmo(x, y)) && !(Number.isInteger(a.diferenteDe) && (esc[a.diferenteDe] || []).some(y => mesmo(x, y)))
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o!].ctrl))).map((x: AlvoEscolhido) => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
@@ -72,65 +72,12 @@ M.eventosAlvo = (e: Estado, alvos: AlvoEscolhido[][], por: number, crime = false
   if (crime) M.crimeGat(e, alvos, por); }; M.alvosUsados = (fx: Efeito[]) => alvosUsados(fx);
 const mesmo = (x: AlvoEscolhido, y: AlvoEscolhido) => (x.jog !== undefined ? x.jog === y.jog : x.o === y.o);
 
-// modo dá para escolher: efeitos que o núcleo sabe e alvos com opção legal (CR 601.2c)
-function modoViavel(e: Estado, j: number, d: Dado, fx: Efeito[], cx?: Ctx) {   // cx: ctx do gatilho (Grenzo)
-  if (!M.fxSuportado(fx, { topo: false })) return false;
-  return alvosUsados(fx).every(i => { const a = (d.alvos || [])[i]; return a && M.alvoSuportado(a) && (minAlvo(a) === 0 || M.temAlvos(e, a, { ...(cx || {}), voce: j, ...(d.custo && d.custo.x ? { x: 1e6 } : {}) }, a.min ?? 1)); });   // 601.2b-c: modos antes do X; o alvo vale se algum X serve (Kozilek's Command)
-}
-M.modosViaveis = (e: Estado, j: number, d: Dado) => d.fx[0].modos.filter((m: Efeito[]) => modoViavel(e, j, d, m)).length;
-// custo a mais pelos modos escolhidos (601.2f): custoModos = um custo por modo (Tiered, Spree); escalar = por modo além do
-// primeiro (Escalate, 702.120a)
-export const custoModos = (f: Efeito, modos: number[]) => {
-  const es = (f && f.escolhe) || {}; let c: any = {};
-  if (es.custoModos) for (const m of modos) c = M.somaCusto(c, es.custoModos[m] || {});
-  if (es.escalar && modos.length > 1) c = M.somaCusto(c, es.escalar, modos.length - 1);
-  return c;
-};
-M.custoModos = custoModos;
-// cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
-export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cabe?: (c: any) => boolean, cx?: Ctx) {
-  const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
-  let max = es.maxComChute ?? es.max ?? 1;   // maxComChute: escolher além de max obriga o chute (Inscription of Abundance)
-  if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
-  const modos: any[] = [];
-  // "escolha um que não foi escolhido neste turno" (Monument to Endurance): memória por objeto (id+ts, 400.7) e turno
-  const F = es.naoRepeteNoTurno && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
-  const MT = chave ? (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} })) : null;
-  const jaUsados = MT ? MT.usados[chave as string] || [] : [];
-  if (es.pontos) {                                                  // CR 700.2h: "choose up to N {P} worth of modes" (Season of the Burrow): cada
-    const P = es.pontos, rep = new Set(es.repete || []);            // modo custa P[m] patinhas; repete: os modos que podem vir mais de uma vez (700.2d).
-    let resto = es.maxPontos ?? 0;                                  // Modo com alvo que repete é escrito de novo, com alvo próprio (cada vez mira o seu)
-    for (;;) {
-      const ops: any[] = [];
-      if (modos.length >= (es.min ?? 1) && (!es.exatoPontos || resto === 0)) ops.push({ a: 'pronto' });   // exatoPontos: "total exactly 4" (Pick Your Poison)
-      for (let m = 0; m < n; m++)
-        if ((P[m] ?? 1) <= resto && (rep.has(m) || !modos.includes(m)) && modoViavel(e, j, d, f.modos[m], cx)) ops.push({ a: 'modo', m });
-      if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
-      const r = ask(j, 'modo', ops, { de, modos: f.modos, pontos: P, resto });
-      if (r.a === 'pronto') break;
-      modos.push(r.m); resto -= P[r.m] ?? 1;
-    }
-    return modos.sort((a, b) => a - b);                             // na ordem impressa (700.2: repetido fica junto)
-  }
-  while (modos.length < Math.min(max, n)) {
-    const ops: any[] = [];
-    if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
-    const temCusto = !!(es.custoModos || es.escalar || es.maxComChute), ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
-    for (let m = 0; m < n; m++) if (!modos.includes(m) && !jaUsados.includes(m) && modoViavel(e, j, d, f.modos[m], cx) && (!temCusto || !cabe || cabe(M.somaCusto(custoModos(f, [...modos, m]), ch(modos.length + 1))))) ops.push({ a: 'modo', m });   // CR 700.2d
-    if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto')) break;
-    const r = ask(j, 'modo', ops, { de, modos: f.modos }); if (r.a === 'pronto') break;
-    modos.push(r.m);
-  }
-  if (MT) MT.usados[chave as string] = jaUsados.concat(modos);
-  return modos.sort((a, b) => a - b);
-}
 // fx efetivo: modal no topo → só os modos escolhidos, em ordem (CR 700.2)
 export const GAT_DOBRA = { ev: 'fase', passo: 'final', fx: [{ op: 'exilar', em: 'anterior' }, { op: 'jogar', em: 'anterior', dura: 'sempre' }] };   // warp: no próximo final, exila; depois pode conjurar do exílio
 export const GAT_REBOTE = { ev: 'fase', passo: 'manutencao', deQuem: 'voce', proximoTurno: true, fx: [{ op: 'jogar', em: 'anterior', gratis: true, talvez: true }] };   // 702.88a
 export const fxEfetivo = (d: Dado, fx: Efeito[], modos?: number[] | null) => modos && fx.length === 1 && fx[0].op === 'modal'
   ? modos.flatMap((m: number) => fx[0].modos[m]) : fx;
 M.fxEfetivo = fxEfetivo;
-M.escolherModos = (e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cx?: Ctx) => escolherModos(e, j, d, f, ask, de, undefined, cx);
 
 // custo físico com escolha (sacrificar X, descartar)
 // custo adicional com "ou" (Demand Answers): cada opção junta o resto do objeto; só as suportadas e pagáveis agora
