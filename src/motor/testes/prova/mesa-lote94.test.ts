@@ -46,8 +46,9 @@ prova("Valgavoth's Lair", 'Encantamento Terreno sem custo de mana: não se conju
   const e = cena({ mao: [[0, VL], A] }); ok(!podeConjurar(e, VL), 'terreno não se conjura');
   terreno(e, VL, cor('R')); const o = objN(e, 0, VL); ok(o.virada, 'entra virado'); ok(M.temTipo(e, o, 'Land') && M.temTipo(e, o, 'Enchantment'), 'Encantamento Terreno'); igual(M.dadoDe(e, o).cores ?? '', '', 'incolor');
 });
-reprovada("Valgavoth's Lair", 'Hexproof: eu posso mirar a minha própria Lair (com Disenchant, sendo ela o único alvo)', 'o banco lê "Hexproof" como manto (shroud): nem o dono consegue mirar, e a palavra-chave antimagia (hexproof) não existe nela', () => {
-  const e = cena({ campo: [[0, PL], [0, PL], [0, VL]], mao: [[0, 'Disenchant'], A] }); ok(podeConjurar(e, 'Disenchant'), 'Disenchant em mim mesmo'); ok(kw(e, objN(e, 0, VL), 'antimagia'), 'hexproof');
+prova("Valgavoth's Lair", 'Hexproof: eu posso mirar a minha própria Lair (com Disenchant, sendo ela o único alvo)', () => {
+  const e = cena({ campo: [[0, PL], [0, PL], [0, VL]], mao: [[0, 'Disenchant'], A] }); ok(podeConjurar(e, 'Disenchant'), 'Disenchant em mim mesmo');
+  ok(kw(e, objN(e, 0, VL), 'antimagia'), 'hexproof'); ok(!kw(e, objN(e, 0, VL), 'manto'), 'não é shroud');
 });
 prova("Valgavoth's Lair", 'o oponente não pode mirar nela com Disenchant (só em outro encantamento meu)', () => {
   const e = cena({ campo: [[0, VL], [0, 'Ghostly Prison']], mao: [A] }); const l: string[] = [];
@@ -529,10 +530,10 @@ prova("Norn's Annex", 'o custo é POR criatura: dois atacantes e duas Planícies
   const e = cena({ campo: [[1, NA], [0, GB], [0, HG], [0, PL], [0, PL]] }); objN(e, 0, GB).doente = false; objN(e, 0, HG).doente = false; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); atacaCom(e, objN(e, 0, HG)); fecha(e, 'atacar');
   for (let g = 0; e.perg && e.perg.tipo === 'custoCombate' && g < 4; g++) M.responder(e, pagarCombate(e.perg)); andaAte(e, 'principal2'); igual(virados(e, PL), 2, 'duas Planícies viradas'); igual(vida(e, 1), 35, 'os dois bateram (2 + 3)');
 });
-reprovada("Norn's Annex", 'sem mana branca o atacante paga {W/P} com 2 de vida por criatura', 'o imposto de ataque só aceita {W} em mana: sem Planície nenhuma o motor nem pergunta o custo e a criatura não ataca (Oracle: {W/P} pode ser pago com 2 de vida)', () => {
+prova("Norn's Annex", 'sem mana branca o atacante paga {W/P} com 2 de vida por criatura', () => {
   const e = cena({ campo: [[1, NA], [0, GB]] }); objN(e, 0, GB).doente = false; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); const v0 = vida(e, 0); M.responder(e, pagarCombate(e.perg)); andaAte(e, 'principal2'); igual(vida(e, 0), v0 - 2); igual(vida(e, 1), 38);
 });
-reprovada("Norn's Annex", 'atacar um planeswalker meu também custa {W/P} por criatura', 'o ataque a um planeswalker do dono do Annex não é taxado: o Urso atacou a Elspeth com a Planície desvirada, sem pergunta de custo (loyalty 4 → 2)', () => {
+prova("Norn's Annex", 'atacar um planeswalker meu também custa {W/P} por criatura', () => {
   const e = cena({ campo: [[1, NA], [1, 'Elspeth, Knight-Errant'], [0, GB], [0, PL]] }); objN(e, 0, GB).doente = false; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB), { o: objN(e, 1, 'Elspeth, Knight-Errant').id }); fecha(e, 'atacar'); igual(e.perg && e.perg.tipo, 'custoCombate', 'pagar para atacar o planeswalker');
 });
 prova("Norn's Annex", 'só taxa quem ataca o DONO do Annex: o meu Annex não taxa o meu ataque ao oponente', () => {
@@ -563,19 +564,19 @@ const HE = 'Helm of Awakening';
 prova('Helm of Awakening', '{2} artefato: custo; entra sem efeito sobre si mesmo (só reduz mágicas depois)', () => {
   ok(podeConjurar(cena({ campo: terr(2, W), mao: [[0, HE], A] }), HE), 'dois'); ok(!podeConjurar(cena({ campo: terr(1, W), mao: [[0, HE], A] }), HE), 'um não'); const e = cena({ campo: terr(2, W), mao: [[0, HE], A] }); joga(e, HE); ok(M.temTipo(e, objN(e, 0, HE), 'Artifact'));
 });
-reprovada('Helm of Awakening', 'TODAS as mágicas custam {1} a menos (qualquer tipo): Serra Angel {3}{W}{W} com quatro Planícies, Day of Judgment {2}{W}{W} com três, Divination {2}{U} com dois', 'o desconto não existe: com o Helm em campo a Serra Angel continua exigindo cinco terrenos e a Day of Judgment quatro (o banco filtra tipo "Spell", que não é tipo de carta)', () => {
+prova('Helm of Awakening', 'TODAS as mágicas custam {1} a menos (qualquer tipo): Serra Angel {3}{W}{W} com quatro Planícies, Day of Judgment {2}{W}{W} com três, Divination {2}{U} com dois', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], ...terr(4, PL)], mao: [[0, SA], A] }), SA), 'Serra {2}{W}{W}'); ok(!podeConjurar(cena({ campo: [[0, HE], ...terr(3, PL)], mao: [[0, SA], A] }), SA), 'três não');
   ok(podeConjurar(cena({ campo: [[0, HE], ...terr(3, PL)], mao: [[0, DJ], A] }), DJ), 'feitiço {1}{W}{W}'); ok(podeConjurar(cena({ campo: [[0, HE], ...terr(2, IS)], mao: [[0, 'Divination'], A] }), 'Divination'), 'Divination');
 });
-reprovada('Helm of Awakening', 'só reduz o genérico: Grizzly Bears {1}{G} fica {G} (uma Floresta basta); Lightning Bolt {R} e Llanowar Elves {G} continuam exigindo a cor', 'mesma causa: nenhum desconto é aplicado (o Urso continua custando dois)', () => {
+prova('Helm of Awakening', 'só reduz o genérico: Grizzly Bears {1}{G} fica {G} (uma Floresta basta); Lightning Bolt {R} e Llanowar Elves {G} continuam exigindo a cor', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], [0, FO]], mao: [[0, GB], A] }), GB), 'Urso com uma Floresta'); ok(!podeConjurar(cena({ campo: [[0, HE], [0, W]], mao: [[0, GB], A] }), GB), 'sem verde não');
 });
-reprovada('Helm of Awakening', 'vale para as mágicas do OPONENTE também (Serra Angel dele com quatro Planícies, no turno dele)', 'mesma causa: sem desconto o oponente precisa de cinco terrenos para a Serra Angel', () => {
+prova('Helm of Awakening', 'vale para as mágicas do OPONENTE também (Serra Angel dele com quatro Planícies, no turno dele)', () => {
   const e = cena({ campo: [[0, HE], ...terr(4, PL, 1)], mao: [A, [1, SA]] }); e.turno.ativo = 1; e.perg = null!; M.avancar(e); let visto = false;
   for (let g = 0; e.perg && g < 8 && !visto; g++) { if (e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === SA)) visto = true; else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')), (x: any) => x.turno.ativo === 0); if (!e.perg && !visto) M.avancar(e, (x: any) => x.turno.ativo === 0 || !!x.perg); }
   ok(visto, 'ele conjura a Serra Angel com quatro terrenos');
 });
-reprovada('Helm of Awakening', 'empilha com outro desconto: com Honest Rutstein em campo a criatura custa {2} a menos (Serra Angel com três Planícies)', 'mesma causa: só o desconto da Rutstein vale (a Serra continua pedindo quatro terrenos)', () => {
+prova('Helm of Awakening', 'empilha com outro desconto: com Honest Rutstein em campo a criatura custa {2} a menos (Serra Angel com três Planícies)', () => {
   ok(podeConjurar(cena({ campo: [[0, HE], [0, HR], ...terr(3, PL)], mao: [[0, SA], A] }), SA), 'três com os dois'); ok(!podeConjurar(cena({ campo: [[0, HE], [0, HR], ...terr(2, PL)], mao: [[0, SA], A] }), SA), 'dois não');
 });
 

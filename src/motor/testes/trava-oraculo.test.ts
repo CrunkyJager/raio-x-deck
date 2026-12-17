@@ -32,3 +32,37 @@ test('Oracle "combate adicional seguido de principal adicional": banco com faseE
   expect(vistas.length).toBeGreaterThanOrEqual(5);
   expect(ruim).toEqual([]);
 });
+
+// CR 702.11 × 702.18: "Hexproof" (só o OPONENTE não mira) é `antimagia`; "Shroud" (ninguém mira, nem o dono) é `manto`.
+// Os nomes em português confundem: Valgavoth's Lair (lote 94) tinha manto e o dono não mirava a própria Lair;
+// Argothian Enchantress e Wall of Denial tinham o contrário. Linha de palavra-chave do Oracle × kw da carta.
+test('Oracle "Hexproof"/"Shroud" como palavra-chave da carta: kw antimagia/manto, nunca trocados', () => {
+  const linha = (t: string, k: string) => new RegExp(`(^|\\n)([A-Z][a-z]+( [a-z]+)?, )*${k}(,|\\n|$| \\()`).test(t);
+  const ruim: string[] = []; let vistas = 0;
+  for (const n of Object.keys(db)) {
+    const t = String((cdb[n] as any)?.[3] ?? ''), kws = ((db[n] as any).kw || []).map((x: any) => x.k);
+    const hex = linha(t, 'Hexproof'), man = linha(t, 'Shroud');
+    if (!hex && !man) continue;
+    vistas++;
+    if ((hex && (!kws.includes('antimagia') || (!man && kws.includes('manto')))) || (man && (!kws.includes('manto') || (!hex && kws.includes('antimagia'))))) ruim.push(n);
+  }
+  expect(vistas).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});
+
+// 508.1d: "can't attack you or planeswalkers you control unless … pays" taxa também o ataque ao planeswalker: ataqueCusta
+// com contra {jog: 'voce', f: planeswalker seu}. Só {jog: 'voce'} deixava o ataque à Elspeth de graça (Norn's Annex, lote 94;
+// Sphere of Safety igual). "can't attack you unless" (Ghostly Prison) fica só no jogador.
+test('Oracle "can\'t attack you or planeswalkers you control unless": ataqueCusta contra o jogador E os planeswalkers dele', () => {
+  const ruim: string[] = [], vistas: string[] = [];
+  for (const n of Object.keys(db)) {
+    const t = String((cdb[n] as any)?.[3] ?? '');
+    const pw = /attack you or (a )?planeswalkers? you control[^.]*unless/i.test(t), so = /can't attack you unless/i.test(t);
+    if (!pw && !so) continue;
+    vistas.push(n);
+    const est = ((db[n] as any).est || []).filter((s: any) => s.modo === 'ataqueCusta');
+    if (!est.length || est.some((s: any) => !!s.contra?.f !== pw || (pw && !(s.contra.f.tipo || []).includes('Planeswalker')))) ruim.push(n);
+  }
+  expect(vistas.length).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});

@@ -505,7 +505,7 @@ export function perfilBanco(nome: string): Perfil | null {
 /** a carta (do banco) passa no filtro? só o que a análise precisa: tipo, nao, sub, vm */
 function bate(c: CartaB, f: RxFiltro): boolean {
   const tudo = [...c.tipos, ...(c.sub || []), ...(c.super || [])], cmp = (f as any).vm, vm = c.vm ?? 0;
-  if (f.tipo && f.tipo.length && !f.tipo.some(t => t === 'Permanent' ? !c.tipos.some(x => /Instant|Sorcery/.test(x)) : (c.tipos as string[]).includes(t))) return false;
+  if (f.tipo && f.tipo.length && !f.tipo.some(t => t === 'Permanent' ? !c.tipos.some(x => /Instant|Sorcery/.test(x)) : t === 'Spell' ? !(c.tipos as string[]).includes('Land') : (c.tipos as string[]).includes(t))) return false;
   if (f.nao && f.nao.some(t => tudo.includes(t))) return false;
   if ((f as any).super && (f as any).super.length && !(f as any).super.some((x: string) => (c.super as string[] || []).includes(x))) return false;
   if (f.sub && f.sub.length && !f.sub.some(s => (c.sub || []).includes(s))) return false;

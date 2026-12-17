@@ -202,3 +202,44 @@ test('família "mana por contagem" — oponentes atacados neste turno: a Baliza 
   expect(e.jogs[1].vida).toBe(38);
   expect(bat().flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p)).sort()).toEqual(['B', 'G', 'R', 'U', 'W']);
 });
+
+// 702.11 × 702.18: hexproof (antimagia) só barra o oponente; shroud (manto) barra todo mundo, inclusive o dono
+// (família "hexproof × shroud": Valgavoth's Lair, Argothian Enchantress, Wall of Denial estavam trocados no banco)
+test('702.18 — manto: nem o dono mira a Argothian Enchantress (Giant Growth não é oferecido); hexproof deixa (Valgavoth\'s Lair)', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Argothian Enchantress']], mao: [[0, 'Giant Growth'], [0, 'Ornithopter']] });
+  expect(M.temKw(e, objN(e, 0, 'Argothian Enchantress'), 'manto')).toBe(true);
+  expect(podeConjurar(e, 'Giant Growth')).toBe(false);   // só ela de criatura: sem alvo legal
+  const h = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, "Valgavoth's Lair"]], mao: [[0, 'Disenchant'], [0, 'Ornithopter']] });
+  expect(podeConjurar(h, 'Disenchant')).toBe(true);
+});
+
+// "spell" no filtro (tipo 'Spell'; família "Spell não é tipo de carta"): a mágica na pilha ou a carta não terreno sendo
+// conjurada. O filtro procurava "Spell" nos tipos da carta e nunca casava: Helm of Awakening não descontava e a Mystic
+// Forge não oferecia a mágica incolor não artefato do topo.
+test('filtro tipo Spell — Mystic Forge conjura a instantânea incolor do topo (Eldritch Immunity); terreno não é mágica', () => {
+  const e = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']] });
+  e.por(0, 'Eldritch Immunity', { zona: 'grimorio' });
+  expect(podeConjurar(e, 'Eldritch Immunity')).toBe(true);
+  const s = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
+  s.por(0, 'Lightning Bolt', { zona: 'grimorio' }); expect(podeConjurar(s, 'Lightning Bolt')).toBe(false);   // colorida não
+});
+
+// 107.4f (família "phyrexiano fora da conjuração"): o custo de atacar/bloquear e o "a menos que pague" usam planoPagar —
+// prefere mana e paga em 2 de vida só o phyrexiano que falta (antes o plano não aceitava vida: sem Planície, não atacava)
+test('107.4f — imposto de ataque {W/P} (Norn\'s Annex): dois atacantes e uma Planície = Planície + 2 de vida', () => {
+  const e = cena({ campo: [[1, "Norn's Annex"], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Plains']] });
+  for (const n of ['Grizzly Bears', 'Hill Giant']) objN(e, 0, n).doente = false;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
+  expect(e.perg?.tipo).toBe('custoCombate'); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pagar')); andaAte(e, 'principal2');
+  expect(e.jogs[0].vida).toBe(38);   // um {W/P} em vida, o outro com a Planície
+  expect(objN(e, 0, 'Plains').virada).toBe(true); expect(e.jogs[1].vida).toBe(35);
+});
+
+// 508.1d (família "imposto contra planeswalker"): "can't attack you or planeswalkers you control unless" = ataqueCusta com
+// contra {jog: 'voce', f: planeswalker seu}; trava Oracle em trava-oraculo.test.ts
+test('508.1d — Sphere of Safety taxa também o ataque ao planeswalker do dono', () => {
+  const pw = cena({ campo: [[1, 'Sphere of Safety'], [1, 'Elspeth, Knight-Errant'], [0, 'Grizzly Bears'], [0, 'Plains']] });
+  objN(pw, 0, 'Grizzly Bears').doente = false; ate(pw, 'atacar');
+  atacaCom(pw, objN(pw, 0, 'Grizzly Bears'), { o: objN(pw, 1, 'Elspeth, Knight-Errant').id }); fecha(pw, 'atacar');
+  expect(pw.perg?.tipo).toBe('custoCombate');   // um encantamento: {1}
+});
