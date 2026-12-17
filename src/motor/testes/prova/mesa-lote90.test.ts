@@ -516,7 +516,8 @@ prova("Smuggler's Share", 'três jogadores: um Tesouro e uma compra POR oponente
   const f = partilha([], 3); const n = mao(f); M.comprar(f, 1, 2); M.comprar(f, 2, 1); noFinal(f); igual(mao(f), n + 1, 'só o primeiro oponente');
 });
 prova("Smuggler's Share", '"cada fim de turno": também no fim do turno do OPONENTE (ele compra a carta da compra + uma a mais)', () => {
-  const e = partilha(); andaAte(e, 'principal2'); e.perg = null!; andaAte(e, 'manutencao'); andaAte(e, 'principal1'); ok(e.turno.ativo === 1, 'turno dele'); const m = mao(e); M.comprar(e, 1, 1); noFinal(e); igual(mao(e), m + 1, 'ele comprou 2 no turno dele (a da compra + 1)');
+  const e = partilha(); andaAte(e, 'principal2'); e.perg = null!; andaAte(e, 'manutencao'); andaAte(e, 'principal1'); ok(e.turno.ativo === 1, 'turno dele'); const m = mao(e); M.comprar(e, 1, 1); noFinal(e); igual(mao(e), m + 2, 'ele comprou 2 no turno dele (a da compra + 1): +1 do Share no fim do turno DELE e +1 da minha própria compra (noFinal anda até a minha vez)');
+  const c = cena({ campo: [], mao: [A] }); andaAte(c, 'principal2'); c.perg = null!; andaAte(c, 'manutencao'); andaAte(c, 'principal1'); const n = mao(c); M.comprar(c, 1, 1); noFinal(c); igual(mao(c), n + 1, 'controle sem o Share: só a minha compra');
 });
 prova("Smuggler's Share", 'o oponente que compra duas no fim, sem esperar: sem o encantamento no campo nada acontece', () => {
   const e = cena({ campo: [], mao: [A] }); const m = mao(e); M.comprar(e, 1, 2); noFinal(e); igual(mao(e), m);
