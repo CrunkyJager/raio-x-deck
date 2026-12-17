@@ -1,5 +1,7 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
+import { vidaPhy } from './pagar-vida';
+export { vidaPhy };
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
@@ -92,8 +94,6 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
   }
   return t + (para && !para.hab ? M.poderHarmonizar(e, j, para) : 0);
 }
-export const vidaPhy = (e: Estado, j: number) => M.memo ? (M.memo['vp' + j] ??= vidaPhy0(e, j)) : vidaPhy0(e, j);
-const vidaPhy0 = (e: Estado, j: number) => M.vidaFixa(e, j) || M.custoProibido(e, 'vida') ? 0 : Math.max(0, e.jogs[j].vida - 1);   // 119.8: vida fixa não paga        // phyrexiano: o plano pode gastar vida sem morrer
 const plano0 = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) =>
   M.planoMana(e, j, custo, { x, vidaDisp: vidaPhy(e, j), excluir, para });
 // improvisar (CR 702.126): cada artefato seu desvirado que você vira paga {1} genérico da mágica. Primeiro os que não

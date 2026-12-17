@@ -58,13 +58,13 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
-| `pilha/pagar-vida.ts` | custo de mana fora da conjuração (imposto de combate, "a menos que pague"): phyrexiano em 2 de vida só no que falta (`planoPagar`, `pagarComVida`) | 107.4f, 508.1d |
+| `pilha/pagar-vida.ts` | custo de mana fora da conjuração (imposto de combate, "a menos que pague"): phyrexiano em 2 de vida só no que falta (`planoPagar`, `pagarComVida`); `vidaPhy` (a vida que o plano pode gastar) e `TETO_VIDA` | 107.4f, 508.1d |
 | `pilha/espera.ts` | Mesa: humano não passa sozinho (M.esperaHumano) | 117 |
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
 | `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
 | `pilha/pagar.ts` | escolher e pagar custos, impostos por alvo | 601.2g–h |
 | `pilha/mira.ts` | reduções de custo ao mirar (Professor Hojo, Strong Back): `reducaoAlvo`, `temReducaoMira` | 601.2f |
-| `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
+| `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`); phyrexiano: mana ou vida é escolha de quem paga (pergunta `vidaFir`, do menor total de vida ao maior) | 601.2g–h, 106.4, 107.4f |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |

@@ -243,3 +243,18 @@ test('508.1d — Sphere of Safety taxa também o ataque ao planeswalker do dono'
   atacaCom(pw, objN(pw, 0, 'Grizzly Bears'), { o: objN(pw, 1, 'Elspeth, Knight-Errant').id }); fecha(pw, 'atacar');
   expect(pw.perg?.tipo).toBe('custoCombate');   // um encantamento: {1}
 });
+
+// 107.4f + 601.2g (família "phyrexiano: a escolha é de quem paga"): o plano automático gasta a vida que dá; quando dá para
+// pagar com menos vida, pergunta 'vidaFir' (do menor total de vida ao maior). Dismember {1}{B/P}{B/P} com três Pântanos:
+// mana, 2 de vida ou 4 de vida; o básico paga com mana, e quem escolhe 4 de vida vira só um Pântano
+test('107.4f — Dismember com três Pântanos: pergunta mana/2/4 de vida e paga o que foi escolhido', () => {
+  const joga = (esc: (p: any) => number) => {
+    const e = cena({ campo: [...Array(3).fill([0, 'Swamp']), [1, 'Hill Giant']], mao: [[0, 'Dismember'], [0, 'Ornithopter']] }); const vs: number[][] = [];
+    M.avancar(e); conj(e, 'Dismember'); resolveTudo(e, (p: any) => { if (p.tipo === 'vidaFir') { vs.push(p.ops.map((o: any) => o.v)); return esc(p); } return -1; });
+    return { vida: e.jogs[0].vida, virados: e.campo.filter((i: number) => e.objs[i].n === 'Swamp' && e.objs[i].virada).length, vs, gigante: noCampo(e, 1).includes('Hill Giant') };
+  };
+  const mana = joga(() => 0); expect(mana.vs).toEqual([[0, 2, 4]]); expect([mana.vida, mana.virados, mana.gigante]).toEqual([40, 3, false]);
+  const vida = joga((p: any) => p.ops.findIndex((o: any) => o.v === 4)); expect([vida.vida, vida.virados]).toEqual([36, 1]);
+  const s = cena({ mao: [[0, 'Gitaxian Probe'], [0, 'Ornithopter']] }); let perguntou = false;   // sem mana nenhuma: só vida, sem pergunta
+  M.avancar(s); conj(s, 'Gitaxian Probe'); resolveTudo(s, (p: any) => { if (p.tipo === 'vidaFir') perguntou = true; return -1; }); expect([s.jogs[0].vida, perguntou]).toEqual([38, false]);
+});

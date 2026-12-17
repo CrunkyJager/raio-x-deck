@@ -283,7 +283,7 @@ prova('Gut Shot', '1 de dano mata criatura de resistência 1 (Llanowar Elves) ma
   const e = cena({ campo: [[1, 'Llanowar Elves'], [1, GB], [0, MT]], mao: [[0, GS], A] }); joga(e, GS, alvoN(e, 'Llanowar Elves')); ok(!noCampo(e, 1).includes('Llanowar Elves'), 'Elfo morreu');
   const f = cena({ campo: [[1, GB], [0, MT]], mao: [[0, GS], A] }); joga(f, GS, alvoN(f, GB)); ok(noCampo(f, 1).includes(GB), 'Urso sobrevive'); igual(objN(f, 1, GB).dano, 1);
 });
-reprovada('Gut Shot', 'com uma Mountain no campo posso pagar o {R/P} com {R} (vida 40 continua, Mountain virada): a escolha é minha', 'o motor paga 2 de vida sozinho mesmo com Mountain desvirada, sem perguntar', () => {
+prova('Gut Shot', 'com uma Mountain no campo posso pagar o {R/P} com {R} (vida 40 continua, Mountain virada): a escolha é minha', () => {
   const e = cena({ campo: [[0, MT]], mao: [[0, GS], A] }); joga(e, GS, alvoJ(1)); igual(vida(e, 0), 40, 'sem pagar vida'); igual(virados(e, MT), 1, 'pagou com a Mountain');
 });
 
