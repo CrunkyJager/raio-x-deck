@@ -1,0 +1,33 @@
+{
+ "bloco": "nuvem",
+ "por": "nuvem",
+ "em": "2026-12-17",
+ "nota": "25 cartas novas escritas pelo Oracle (SPIRITSEER na nuvem, escreve-nuvem-4)",
+ "casos": [
+  {"carta": "Feldon of the Third Path", "situacao": "{2}{R}, {T} mirando Grave Titan no seu cemitério", "espera": "ficha cópia do Grave Titan, artefato além dos tipos, com pressa (e as 2 fichas de Zumbi do entrar); sacrificada no começo da próxima etapa final"},
+  {"carta": "Fomori Vault", "situacao": "{3}, {T}, descartar uma carta com 4 artefatos seus no campo", "espera": "olha as 4 do topo, põe 1 na mão e 3 no fundo em ordem aleatória"},
+  {"carta": "Ashling, Flame Dancer", "situacao": "terceira mágica instantânea do turno (Magecraft resolve pela 2ª e depois pela 3ª vez)", "espera": "na 2ª: descarta, compra, 2 de dano em cada oponente e em cada criatura deles; na 3ª: descarta, compra e ganha {R}{R}{R}{R}, que não esvazia entre etapas"},
+  {"carta": "Tergrid, God of Fright", "situacao": "oponente descarta Sol Ring para um efeito", "espera": "Tergrid pode pôr o Sol Ring do cemitério dele no campo sob seu controle"},
+  {"carta": "Uro, Titan of Nature's Wrath", "situacao": "conjurado da mão por {1}{G}{U}", "espera": "ganha 3 de vida, compra 1, pode pôr um terreno da mão; é sacrificado (não fugiu). Com fuga (GGUU + exilar 5) fica no campo"},
+  {"carta": "Scavenging Ooze", "situacao": "{G} mirando uma criatura no cemitério do oponente", "espera": "exila a carta, a Ooze ganha 1 marcador +1/+1 e você ganha 1 de vida; mirando um terreno só exila"},
+  {"carta": "Simic Guildgate", "situacao": "jogada da mão", "espera": "entra virada; {T}: {G} ou {U}"},
+  {"carta": "Shriekmaw", "situacao": "conjurada com evocar {1}{B}, oponente com um Llanowar Elves e um Myr preto", "espera": "destrói o Llanowar Elves (o artefato e o preto não são alvos válidos) e Shriekmaw é sacrificada"},
+  {"carta": "Cultivator Colossus", "situacao": "entra com 3 terrenos na mão e 5 no campo", "espera": "pode pôr terreno virado e comprar, repetindo enquanto puser; P/R = terrenos que você controla"},
+  {"carta": "Desynchronization", "situacao": "campo com Sol Ring, comandante lendário, Llanowar Elves e Rhystic Study", "espera": "Llanowar Elves e Rhystic Study voltam para a mão; Sol Ring e o lendário ficam"},
+  {"carta": "Goblin Welder", "situacao": "{T} mirando um Mind Stone seu e um Wurmcoil Engine no seu cemitério", "espera": "sacrifica o Mind Stone e o Wurmcoil volta ao campo"},
+  {"carta": "Consuming Aberration", "situacao": "você conjura uma mágica com 2 oponentes", "espera": "cada oponente revela do topo até um terreno e põe tudo no cemitério; P/R = cartas nos cemitérios dos oponentes"},
+  {"carta": "Silent Clearing", "situacao": "{1}, {T}, sacrificar", "espera": "compra 1; {T} pagando 1 de vida dá {W} ou {B}"},
+  {"carta": "March of Swirling Mist", "situacao": "X=2 mirando duas criaturas suas diante de um Wrath", "espera": "as duas faseiam e escapam da destruição (o custo de exilar cartas azuis é falta)"},
+  {"carta": "Masterwork of Ingenuity", "situacao": "entra com Sword of Fire and Ice no campo", "espera": "pode entrar como cópia da Sword"},
+  {"carta": "Nurturing Peatland", "situacao": "{T} pagando 1 de vida", "espera": "{B} ou {G}"},
+  {"carta": "Felidar Guardian", "situacao": "entra com Solemn Simulacrum seu no campo", "espera": "pode exilar e devolver o Solemn: busca outro terreno básico"},
+  {"carta": "Wild-Magic Sorcerer", "situacao": "conjura do exílio uma carta prevista e depois outra do exílio no mesmo turno", "espera": "só a primeira tem cascata"},
+  {"carta": "Botanical Sanctum", "situacao": "jogada com 3 outros terrenos", "espera": "entra virada; com 2 ou menos, desvirada"},
+  {"carta": "Chainer, Nightmare Adept", "situacao": "descarta uma carta e conjura Gray Merchant do cemitério", "espera": "Gray Merchant entra com pressa até o seu próximo turno; a habilidade não ativa de novo no turno"},
+  {"carta": "Illusionist's Bracers", "situacao": "equipada em Prodigal Pyromancer, ativa {T}: 1 de dano", "espera": "a habilidade é copiada (2 de dano no total, pode mudar o alvo da cópia)"},
+  {"carta": "Horizon Explorer", "situacao": "você ataca um oponente; depois joga um Guildgate", "espera": "cria uma ficha Lander; o Guildgate entra desvirado"},
+  {"carta": "Deepglow Skate", "situacao": "entra (falta)", "espera": "dobraria cada tipo de marcador nas permanentes alvo; o esquema não tem dobrar marcadores"},
+  {"carta": "Electrostatic Field", "situacao": "você conjura um instantâneo com 3 oponentes", "espera": "1 de dano em cada oponente (3 no total); não pode atacar (defensor)"},
+  {"carta": "Woe Strider", "situacao": "conjurada com fuga ({3}{B}{B}, exilar 4 do cemitério)", "espera": "entra com 2 marcadores +1/+1 e cria um Bode 0/1; sacrificar outra criatura: vidência 1"}
+ ]
+}
