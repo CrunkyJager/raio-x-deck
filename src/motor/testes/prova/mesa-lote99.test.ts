@@ -265,7 +265,7 @@ prova('Unstoppable Slasher', 'com um marcador +1/+1 ao morrer (3/4 → dois Bolt
   const e = cena({ campo: [[0, US, { obj: { marc: { '+1/+1': 1 } } }]], mao: [A] }); matar(e); ok(!!objN(e, 0, US), 'Bolt só: 3 dano no 3/4 sobrevive'); matar(e);
   ok(cemit(e).includes(US) && !e.campo.some((i: number) => e.objs[i].n === US), 'morreu de vez');
 });
-reprovada('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', 'o motor não implementa o marcador stun (122.1g): no meu 1º desvirar o Slasher desvira e continua com 2 stun (nada no src/motor lê "stun")', () => {
+prova('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', () => {
   const e = slasher(); matar(e); const prox = () => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
   prox(); let o = objN(e, 0, US); ok(o.virada, 'virado no 1º'); igual(marc(o, 'stun'), 1, '1 stun');
   prox(); o = objN(e, 0, US); ok(o.virada, 'virado no 2º'); igual(marc(o, 'stun'), 0, '0 stun');

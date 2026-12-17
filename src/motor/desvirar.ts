@@ -70,3 +70,12 @@ M.PROC.desvirarMax = (e, P, ask) => {
   e.proc = null;
   for (const id of sel) M.desvirarObj(e, e.objs[id]);
 };
+
+// 122.1d: o permanente virado com marcador de atordoamento (stun) que desviraria — na etapa ou por efeito — tira um desses
+// marcadores em vez de desvirar (Unstoppable Slasher, Kaito, Bane of Nightmares −2, Chandra, Chill of Compliance −X)
+const desvirar0 = M.desvirarObj;
+M.desvirarObj = (e: Estado, o: Obj) => {
+  if (!o || !o.virada || !(((o.marc || {}).stun || 0) > 0)) return desvirar0(e, o);
+  o.marc.stun -= 1;   // porta-ok: a substituição tira o marcador (122.1d); pôr marcador segue no M.porMarcadores
+  M.log(e, o.n, 'tira um marcador de atordoamento em vez de desvirar');
+};

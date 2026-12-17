@@ -447,3 +447,13 @@ test('608.2 — repetir enquanto: Grist +1 repete enquanto mói Inseto (dois Ins
   for (const fx of M.carta('Grist, the Hunger Tide').atv[0].fx) M.executar(e, fx, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
   expect([noCampo(e, 0).filter(n => n.includes('Insect')).length, g.marc.loyalty]).toEqual([3, 5]);
 });
+
+// 122.1d (família "marcador de atordoamento"): o motor não conhecia stun; agora todo desvirar (etapa ou efeito) de um
+// permanente com stun tira um marcador em vez de desvirar (desvirar.ts). Chandra, Chill of Compliance −X ganhou a habilidade
+test('122.1d — stun: dois marcadores seguram dois desvirar; no terceiro desvira (e a −X da Chandra tem suporte)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { virada: true, obj: { marc: { stun: 2 } } }]] }), b = objN(e, 0, 'Grizzly Bears'), r: any[] = [];
+  for (let i = 0; i < 3; i++) { M.desvirarObj(e, b); r.push([b.virada, b.marc.stun]); }
+  expect(r).toEqual([[true, 1], [true, 0], [false, 0]]);
+  const x = M.carta('Chandra, Chill of Compliance').atv.find((a: any) => a.lealdade === '-X');
+  expect(M.fxSuportado(x.fx, { topo: false })).toBe(true);
+});

@@ -85,7 +85,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
-| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira, podeNaoDesvirar: storage lands) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
+| `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira, podeNaoDesvirar: storage lands) e os tetos maxDesvirar (Winter Orb, Static Orb); marcador de atordoamento (stun): todo desvirar tira um em vez de desvirar | 502.3, 122.1d |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |
 | `busca.ts` | qual carta o agente pega na busca: terreno da cor que falta, senão valor Raio-X (`ia/valor.ts`) | 701.19 |
