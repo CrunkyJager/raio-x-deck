@@ -1,0 +1,1 @@
+{"v":2,"n":"Orzhov Guildgate","id":"57b37df5-fee4-4720-931f-f0cb0a8b338c","oracleHash":"03751255","vm":0,"ci":"WB","cores":"","tipos":["Land"],"sub":["Gate"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W","B"],"qtd":1}]}]}

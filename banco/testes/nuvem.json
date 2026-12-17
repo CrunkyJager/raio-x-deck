@@ -1003,6 +1003,131 @@
       "carta": "Shattered Landscape",
       "situacao": "ciclar por {R}{W}{B}",
       "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Brawn",
+      "situacao": "no seu cemitério, você controla uma Forest",
+      "espera": "suas criaturas têm atropelar; sem Forest, não"
+    },
+    {
+      "carta": "Aerith Gainsborough",
+      "situacao": "ganha vida duas vezes e depois morre, com uma criatura lendária sua no campo",
+      "espera": "Aerith fica com 2 marcadores; ao morrer a lendária ganha 2 marcadores +1/+1"
+    },
+    {
+      "carta": "Conduit Pylons",
+      "situacao": "entra; depois {1}, {T}",
+      "espera": "vigia 1 ao entrar; a segunda habilidade dá 1 mana de qualquer cor"
+    },
+    {
+      "carta": "Kor Spiritdancer",
+      "situacao": "duas Auras presas nela; conjura outra Aura",
+      "espera": "fica 4/6 e pode comprar 1"
+    },
+    {
+      "carta": "Spectral Sailor",
+      "situacao": "paga {3}{U}",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Power Depot",
+      "situacao": "{T} pela cor qualquer",
+      "espera": "a mana paga mágica de artefato ou habilidade de artefato; não paga mágica de criatura não artefato; entra virado"
+    },
+    {
+      "carta": "Wooded Bastion",
+      "situacao": "paga {G/W} e vira",
+      "espera": "dá {G}{G}, {G}{W} ou {W}{W}"
+    },
+    {
+      "carta": "Mikaeus, the Lunarch",
+      "situacao": "conjurado com X=2; depois {T} tirando um marcador, com outras 2 criaturas suas",
+      "espera": "entra 2/2; cada outra criatura sua ganha 1 marcador +1/+1 e ele fica 1/1"
+    },
+    {
+      "carta": "Grazilaxx, Illithid Scholar",
+      "situacao": "duas criaturas suas causam dano de combate ao mesmo oponente",
+      "espera": "compra 1 só"
+    },
+    {
+      "carta": "Seething Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Island, Swamp ou Mountain básico, entra virado e embaralha"
+    },
+    {
+      "carta": "Contaminated Landscape",
+      "situacao": "ciclar por {W}{U}{B}",
+      "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Perpetual Timepiece",
+      "situacao": "{T}; depois {2} e exila mirando as 2 moídas",
+      "espera": "mói 2; as 2 voltam ao grimório e embaralha"
+    },
+    {
+      "carta": "Ogre Slumlord",
+      "situacao": "morre uma criatura não ficha do oponente",
+      "espera": "pode criar um Rato 1/1 preto com toque mortífero; ficha que morre não dispara"
+    },
+    {
+      "carta": "Orzhov Guildgate",
+      "situacao": "jogado",
+      "espera": "entra virado; {T} dá {W} ou {B}"
+    },
+    {
+      "carta": "Auton Soldier",
+      "situacao": "entra copiando a lendária do oponente",
+      "espera": "a cópia não é lendária, é artefato e tem miríade"
+    },
+    {
+      "carta": "Generous Plunderer",
+      "situacao": "manutenção: cria o Tesouro; depois ataca um oponente com 3 artefatos",
+      "espera": "o oponente alvo cria um Tesouro virado; no ataque leva 3 de dano"
+    },
+    {
+      "carta": "The Council of Four",
+      "situacao": "oponente compra a 2ª carta no turno dele e conjura a 2ª mágica no turno dele",
+      "espera": "você compra 1 e cria um Cavaleiro 2/2 branco; a 2ª compra dele no seu turno não dispara"
+    },
+    {
+      "carta": "Triton Shorestalker",
+      "situacao": "ataca com o oponente tendo criaturas desviradas",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Intuition",
+      "situacao": "busca 3 cartas",
+      "espera": "uma vai para a mão e duas para o cemitério; embaralha"
+    },
+    {
+      "carta": "Halana and Alena, Partners",
+      "situacao": "início do combate, mira uma 2/2 sua, Halana com poder 2",
+      "espera": "a 2/2 vira 4/4 com ímpeto até o fim do turno"
+    },
+    {
+      "carta": "Sakashima the Impostor",
+      "situacao": "entra copiando Grizzly Bears",
+      "espera": "fica 2/2 chamada Sakashima the Impostor; {2}{U}{U} a devolve à mão na próxima etapa final"
+    },
+    {
+      "carta": "Abstergo Entertainment",
+      "situacao": "{3}, {T}, exila, mirando um artefato do seu cemitério",
+      "espera": "o artefato volta à mão e todos os cemitérios são exilados"
+    },
+    {
+      "carta": "Party Thrasher",
+      "situacao": "primeira principal: descarta 1",
+      "espera": "exila as 2 do topo e pode jogar uma delas neste turno; sem descartar, nada"
+    },
+    {
+      "carta": "Sheoldred // The True Scriptures",
+      "situacao": "entra com 2 oponentes, cada um com uma criatura e uma ficha",
+      "espera": "cada oponente sacrifica a criatura não ficha"
+    },
+    {
+      "carta": "Psychic Frog",
+      "situacao": "descarta 2 cartas; depois causa dano de combate a um jogador",
+      "espera": "fica 3/4 e compra 1"
     }
   ]
 }
