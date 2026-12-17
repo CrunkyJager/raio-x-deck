@@ -356,3 +356,17 @@ test('701.21 — Single Combat com três jogadores: cada um fica com UMA criatur
   const vivas = (j: number) => e.campo.filter((i: number) => e.objs[i].ctrl === j && M.temTipo(e, e.objs[i], 'Creature')).length;
   expect([vivas(0), vivas(1), vivas(2)]).toEqual([1, 1, 1]);
 });
+
+// 606.3 (família "lealdade como instantânea"): a habilidade de lealdade só saía com velocidade de feitiço; a est
+// 'lealdadeInstantanea' (afeta 'este', com se; ou 'voce' num emblema) libera no turno de qualquer jogador e com a pilha ocupada.
+// The Wandering Emperor: no turno em que entrou (lampejo no turno do oponente) a lealdade sai; no turno seguinte dele, não
+test('606.3 — The Wandering Emperor no turno em que entrou e o emblema de Teferi, Temporal Archmage', () => {
+  const e = cena({ campo: [[0, 'The Wandering Emperor', { obj: { marc: { loyalty: 3 } } }], [0, 'Jace Beleren', { obj: { marc: { loyalty: 3 } } }]] });
+  const w = objN(e, 0, 'The Wandering Emperor'), j = objN(e, 0, 'Jace Beleren');
+  w.tEntrou = e.turno.n; expect([M.lealInstantanea(e, w, 0), M.lealInstantanea(e, j, 0)]).toEqual([true, false]);   // entrou neste turno
+  w.tEntrou = e.turno.n - 1; expect(M.lealInstantanea(e, w, 0)).toBe(false);   // entrou antes: só como feitiço
+  const t = cena({ campo: [[0, 'Teferi, Temporal Archmage', { obj: { marc: { loyalty: 10 } } }], [0, 'Jace Beleren', { obj: { marc: { loyalty: 3 } } }]] });
+  const jt = objN(t, 0, 'Jace Beleren'); expect(M.lealInstantanea(t, jt, 0)).toBe(false);
+  for (const fx of M.carta('Teferi, Temporal Archmage').atv.find((a: any) => a.lealdade === -10).fx) M.executar(t, fx, { voce: 0, este: objN(t, 0, 'Teferi, Temporal Archmage').id, lki: {} }, () => null as any);
+  expect([M.lealInstantanea(t, jt, 0), M.lealInstantanea(t, jt, 1)]).toEqual([true, false]);   // o emblema é meu: vale para os meus
+});

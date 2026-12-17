@@ -22,6 +22,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'vidaNaoMuda': case 'naoPerdeVida': case 'naoPerdeJogo': return voceOuTodos(s) && so();
     case 'protecaoJogador': return voceOuTodos(s) && so('kw', 'de') && protOk(s);
     case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': case 'naoPodeAtivar': return objOk && so();
+    case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea
     case 'terraExtra': return s.afeta === 'voce' && so('qtd') && Number.isInteger(s.qtd) && s.qtd > 0;   // lido em turno.ts
     case 'maoMax': return s.afeta === 'voce' && so('qtd') && (s.qtd === 'tudo' || Number.isInteger(s.qtd));
     case 'danoNaoPrevenivel': return s.afeta === 'cadaJogador' && so();                                 // efeitos.ts M.substDano
