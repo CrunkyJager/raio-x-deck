@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.315.0 — 17/12/2026 · Mesa: reportes dos testers de 16/12
+- Bloqueio: clique a mais não vira outro bloqueador (a resposta só vale com a pergunta dela aberta; reporte Safana × Voja).
+- Proliferar explica o que faz e mostra os marcadores de cada opção.
+- "Passar até algo novo acontecer" (para com mágica/gatilho do oponente ou ataque contra você) e aviso dos gatilhos do oponente ao passar.
+- Janela de fim: quem venceu, em que turno e como cada um saiu, com Jogar de novo / Ver registro / Reportar.
+- "Reportar problema" no cabeçalho de qualquer tela; reporte de carta leva o Oracle.
+
 ## v0.314.0 — 17/12/2026 · Nuvem: EXARCH lotes 90–93 e consertos por família
 - Provas do EXARCH (lotes 90–93) e consertos do WRAITHSEER: terras de depósito, família spree (custo por modo), "não desvira" fora do 'este' (Intruder Alarm, Dance of the Dead), "that much/that many" em gatilho de grupo (Ingenious Artillerist), P/R que acompanha a contagem (Druid Class, Svogthos), "It" depois de escolha sem alvo, Orim's Chant, Relentless Assault, Seize the Day, Fiery Confluence.
 - Banco de 30: o Vivi não era lento, o Worker quebrava (sobrecarga repetia o exílio da Mizzix's Mastery); banco_mesa.py para na hora se o motor falhar.
