@@ -304,7 +304,7 @@ prova('Shore Up', 'até o fim do turno: no turno seguinte a criatura volta a 2/2
 const alvosDoBolt = (e: any) => { const l: string[] = []; e.por(1, LB, { zona: 'mao' }); e.por(1, MT); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
   for (let g = 0; e.perg && e.perg.j !== 1 && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LB);
   resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') l.push(...p.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : 'jogador' + o.jog)); return -1; }); return l; };
-reprovada('Shore Up', 'hexproof até o fim do turno: o Lightning Bolt do oponente só enxerga os jogadores como alvo (com Shore Up); sem ela o Urso também é alvo', 'o banco dá `resguardo` (ward) em vez de `antimagia` (hexproof): o Bolt dele ainda mira a criatura', () => {
+prova('Shore Up', 'hexproof até o fim do turno: o Lightning Bolt do oponente só enxerga os jogadores como alvo (com Shore Up); sem ela o Urso também é alvo', () => {
   const c = cena({ campo: [[0, IS], [0, GB]], mao: [A] }); const l0 = alvosDoBolt(c); ok(l0.includes(GB), 'controle: sem Shore Up o Urso é alvo legal: ' + l0.join());
   const e = cena({ campo: [[0, IS], [0, GB]], mao: [[0, SU], A] }); joga(e, SU, alvoN(e, GB)); ok(kw(e, objN(e, 0, GB), 'antimagia'), 'antimagia (hexproof)'); const l = alvosDoBolt(e); ok(!l.includes(GB), 'com Shore Up o Urso não é alvo: ' + l.join()); ok(l.length >= 2 && l.every((x: string) => x.startsWith('jogador')), 'só jogadores: ' + l.join());
 });
