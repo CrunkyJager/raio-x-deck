@@ -421,10 +421,12 @@ prova('Everybody Lives!', 'ninguém perde vida neste turno (dano a mim fica em 4
   const s = cena({ campo: [[0, PL], [0, W], [0, SW], [0, SW]], mao: [[0, EL], [0, 'Sign in Blood']] }); joga(s, EL); joga(s, 'Sign in Blood', alvoJ(0)); igual(vida(s, 0), 40, 'perder vida pelo custo/efeito também não');
   const n = cena({ campo: [[0, PL], [0, W], [0, GB]], mao: [[0, EL]] }); joga(n, EL); ok(kw(n, objN(n, 0, GB), 'indestrutivel')); proximoMeu(n); ok(!kw(n, objN(n, 0, GB), 'indestrutivel'), 'acabou o efeito'); const dano = cena({ campo: [[0, MT], [0, GB]], mao: [[0, LB]] }); joga(dano, LB, alvoJ(0)); igual(vida(dano, 0), 37, 'controle: sem a mágica o Raio em mim tira 3');
 });
-reprovada('Everybody Lives!', 'ninguém perde nem ganha o jogo neste turno: com vida 0 (ou 10 de veneno) não me elimino até o fim do turno', 'players can\'t lose the game: com a mágica resolvida, vida 0 (ou veneno 10) ainda me elimina (fim "último na mesa"); só "não perde vida" funciona', () => {
+prova('Everybody Lives!', 'ninguém perde nem ganha o jogo neste turno: com vida 0 (ou 10 de veneno) não me elimino até o fim do turno', () => {
   const c = cena({ campo: terrenos(2, 0, PL) }); c.jogs[0].vida = 0; c.perg = null!; M.avancar(c); ok(!!c.fim, 'controle: sem a mágica, vida 0 acaba o jogo');
-  const e = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(e, EL); e.jogs[0].vida = 0; e.perg = null!; M.avancar(e); ok(!e.fim, 'o jogo não acabou por vida 0: ' + JSON.stringify(e.fim));
-  const v = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(v, EL); v.jogs[0].veneno = 10; v.perg = null!; M.avancar(v); ok(!v.fim, 'nem por veneno');
+  // com o Ornithopter na mão há decisão pendente: sem ela o M.avancar corre até a limpeza, o efeito acaba e aí a vida 0 elimina (certo)
+  const e = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL], [0, 'Ornithopter']] }); joga(e, EL); e.jogs[0].vida = 0; e.perg = null!; M.avancar(e); ok(!e.fim, 'o jogo não acabou por vida 0: ' + JSON.stringify(e.fim)); igual([e.turno.n, e.turno.passo], [2, 'principal1'], 'ainda neste turno');
+  const v = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL], [0, 'Ornithopter']] }); joga(v, EL); v.jogs[0].veneno = 10; v.perg = null!; M.avancar(v); ok(!v.fim, 'nem por veneno');
+  andaAte(e, 'manutencao'); ok(!!e.fim && e.fim.vencedor === 1, 'acabado o turno, a vida 0 elimina: ' + JSON.stringify(e.fim));
 });
 prova('Everybody Lives!', 'só afeta o que já está lá: criatura que chega depois do efeito não ganha (sem hexproof/indestrutível) — e criatura nova do oponente também não', () => {
   const e = cena({ campo: [...terrenos(2, 0, PL), [0, GB]], mao: [[0, EL]] }); joga(e, EL); const novo = e.por(0, HG); ok(!kw(e, novo, 'indestrutivel'), 'a recém-chegada não tem');
@@ -534,7 +536,7 @@ prova('Jidoor, Aristocratic Capital', 'com três jogadores o alvo é UM oponente
 const BP = 'Birthing Pod';
 const podAtiva = (e: any, f: (p: any) => number) => { ativa(e, BP); resolveTudo(e, f); };
 const sacrifica = (e: any, n: string) => (p: any) => ['sacrificar', 'escolherCarta', 'escolher', 'custo'].includes(p.tipo) ? p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === n) || (o.o !== undefined && e.objs[o.o]?.n === n)) : -1;
-reprovada('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', 'com Floresta livre o motor paga 2 de vida sem perguntar (vida 38) e deixa a Floresta desvirada; a escolha do híbrido nunca é oferecida', () => {
+prova('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', () => {
   const v = cena({ campo: [...terrenos(3, 0, W), [0, FO]], mao: [[0, BP]] }); joga(v, BP); ok(noCampo(v, 0).includes(BP)); igual(vida(v, 0), 40, 'pagou {G}: sem perder vida'); ok(virados(v, FO) === 1, 'a Floresta pagou o {G}');
 });
 prova('Birthing Pod', '{3}{G/P} artefato: sem verde o híbrido de Phyrexia se paga com 2 de vida (só dois terrenos não bastam)', () => {
