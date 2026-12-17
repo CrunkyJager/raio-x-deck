@@ -1,0 +1,1 @@
+{"v":2,"n":"Desynchronization","id":"dab64d0f-1246-4a4d-9a79-6db2ca0c8882","oracleHash":"beee7a75","custo":{"g":2,"p":["U","U"]},"vm":4,"ci":"U","cores":"U","tipos":["Instant"],"fx":[{"op":"mover","em":{"todos":{"tipo":["Permanent"],"nao":["Land"],"historico":false,"zona":"campo"}},"para":"mao"}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

@@ -1,0 +1,1 @@
+{"v":2,"n":"Simic Guildgate","id":"e8705df9-6439-4930-91b6-229f818559af","oracleHash":"68cd3445","vm":0,"ci":"UG","cores":"","tipos":["Land"],"sub":["Gate"],"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G","U"],"qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}
