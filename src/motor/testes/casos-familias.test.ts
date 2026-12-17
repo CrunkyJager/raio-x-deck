@@ -295,3 +295,14 @@ test('702.51a — Stoke the Flames: os Gigantes vermelhos no fim da fila ainda p
   const viradas = (n: string) => e.campo.filter((i: number) => e.objs[i].n === n && e.objs[i].virada).length;
   expect([viradas('Hill Giant'), viradas('Grizzly Bears')]).toEqual([2, 2]);
 });
+
+// 707.2 + 707.9b (família "cópia que perde o tipo criatura guarda o P/R"): o P/R impresso é valor copiável mesmo quando a
+// exceção deixa só outro tipo ("loses all other card types"); o comExceto o apagava e, quando a cópia virava criatura
+// (Imposter Mech tripulado), ela era 0/0 e morria. Machine God's Effigy copiando a Serra Angel: artefato 4/4 não criatura
+test('707.2 — Machine God\'s Effigy cópia da Serra Angel guarda o 4/4 (e não é criatura)', () => {
+  const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant'], ...Array(4).fill([0, 'Island'])], mao: [[0, "Machine God's Effigy"], [0, 'Ornithopter']] });
+  const pega = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === 'Serra Angel'));
+  M.avancar(e); conj(e, "Machine God's Effigy"); resolveTudo(e, pega);
+  const g = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).n === 'Serra Angel')!];
+  expect([M.temTipo(e, g, 'Creature'), M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).pt]).toEqual([false, true, [4, 4]]);
+});

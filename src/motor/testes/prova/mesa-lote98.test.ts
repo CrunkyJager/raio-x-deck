@@ -398,7 +398,13 @@ prova('Imposter Mech', 'pode entrar como cópia de criatura do oponente: o nome 
   ok((d.kw || []).some((k: any) => k.k === 'tripular' && k.n === 3), 'tripular 3'); ok((d.kw || []).some((k: any) => k.k === 'voar') && (d.kw || []).some((k: any) => k.k === 'vigilancia'), 'voar e vigilância copiados');
   ok(noCampo(e, 1).includes(SA), 'a Serra Angel dele continua lá');
 });
-reprovada('Imposter Mech', 'a cópia de criatura (Serra Angel 4/4 voadora): tripulada vira criatura artefato 4/4 com voar e vigilância', 'a cópia tripulada não vira criatura (nem ganha o P/T da copiada: fica 3/1 sem voar) — o animar do tripular não vale sobre a cópia', () => {});
+prova('Imposter Mech', 'a cópia de criatura (Serra Angel 4/4 voadora): tripulada vira criatura artefato 4/4 com voar e vigilância', () => {
+  const e = cena({ campo: [[0, IS], [0, W], [1, SA], [0, HG]], mao: [[0, IM], A] }); joga(e, IM, ou(sim, copiaDe(e, SA))); const c = objN(e, 0, IM);
+  ok(!M.temTipo(e, c, 'Creature'), 'antes de tripular não é criatura'); igual(M.dadoDe(e, c).pt, [4, 4], 'o P/R copiado é o da Serra Angel (valor copiável, 707.2)');
+  tripula(e, IM); ok(objN(e, 0, HG).virada, 'o Gigante tripulou');
+  ok(M.temTipo(e, c, 'Creature') && M.temTipo(e, c, 'Artifact'), 'tripulada: criatura artefato'); igual(pt(e, c), [4, 4]); ok(kw(e, c, 'voar') && kw(e, c, 'vigilancia'), 'voar e vigilância');
+  andaAte(e, 'manutencao'); ok(!M.temTipo(e, c, 'Creature'), 'no fim do turno deixa de ser criatura');
+});
 prova('Imposter Mech', 'o "pode": recusando, ele entra como o Imposter Mech normal; sem criatura do oponente (só a minha) não há o que copiar e entra como Mech', () => {
   const e = cena({ campo: [[0, IS], [0, W], [1, HG]], mao: [[0, IM], A] }); joga(e, IM, (p: any) => p.ops.findIndex((o: any) => o.a === 'nenhum')); igual(M.dadoDe(e, objN(e, 0, IM)).n, IM, 'recusei: é o Mech');
   const f = cena({ campo: [[0, IS], [0, W], [0, HG]], mao: [[0, IM], A] }); joga(f, IM, ou(sim, copiaDe(f, HG))); igual(M.dadoDe(f, objN(f, 0, IM)).n, IM, 'meu Gigante não é opção'); igual(pt(f, objN(f, 0, IM)), [3, 1]);
