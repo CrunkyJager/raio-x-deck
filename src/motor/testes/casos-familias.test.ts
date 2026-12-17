@@ -223,3 +223,14 @@ test('filtro tipo Spell — Mystic Forge conjura a instantânea incolor do topo 
   const s = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
   s.por(0, 'Lightning Bolt', { zona: 'grimorio' }); expect(podeConjurar(s, 'Lightning Bolt')).toBe(false);   // colorida não
 });
+
+// 107.4f (família "phyrexiano fora da conjuração"): o custo de atacar/bloquear e o "a menos que pague" usam planoPagar —
+// prefere mana e paga em 2 de vida só o phyrexiano que falta (antes o plano não aceitava vida: sem Planície, não atacava)
+test('107.4f — imposto de ataque {W/P} (Norn\'s Annex): dois atacantes e uma Planície = Planície + 2 de vida', () => {
+  const e = cena({ campo: [[1, "Norn's Annex"], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Plains']] });
+  for (const n of ['Grizzly Bears', 'Hill Giant']) objN(e, 0, n).doente = false;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
+  expect(e.perg?.tipo).toBe('custoCombate'); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pagar')); andaAte(e, 'principal2');
+  expect(e.jogs[0].vida).toBe(38);   // um {W/P} em vida, o outro com a Planície
+  expect(objN(e, 0, 'Plains').virada).toBe(true); expect(e.jogs[1].vida).toBe(35);
+});

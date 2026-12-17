@@ -19,7 +19,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     const vidaOk = (v: number) => J.vida >= v && !M.vidaFixa(e, j);   // CR 119.4, 119.8
     if (c.mana) {
       mana = { ...c.mana }; if (mana.x) x = qtdDe(e, a.qtd, ctx);
-      if (M.planoMana(e, j, mana, { x }) && (!c.vida || vidaOk(c.vida))) ops.push({ a: 'pagar' });
+      if (M.planoPagar(e, j, mana, { x }) && (!c.vida || vidaOk(c.vida))) ops.push({ a: 'pagar' });
     }
     else if (c.vida) { if (vidaOk(c.vida)) ops.push({ a: 'pagar' }); }
     else if (c.dano) ops.push({ a: 'pagar' });
@@ -36,7 +36,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     const fo = e.objs[ctx.item] || e.objs[ctx.este];
     const r = ask!(j, 'aMenosQuePagar', ops, { op: f.op, fonte: fo ? fo.n : '?', de: ctx.voce, custo: c, x });
     if (!r || r.a !== 'pagar') continue;
-    if (mana) { M.pagarComPlano(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
+    if (mana) { M.pagarComVida(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
     else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
     else if (c.dano) H.dano.fx(e, { op: 'dano', quem: 'cadaAtual', qtd: c.dano }, { ...ctx, cadaAtual: j }, ask);   // CR 120.3a
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
