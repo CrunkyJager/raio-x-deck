@@ -417,3 +417,12 @@ test('120.3 — o resultado do dano é o total causado: cada oponente leva 1 e o
   M.executar(e, { op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'resultado' } } }, ctx, () => null as any);
   expect(e.jogs.map((j: any) => j.vida)).toEqual([42, 39, 39]);
 });
+
+// 700.6 (família "filtro booleano com false ignorado"): o filtro historico só testava o verdadeiro; historico false
+// ("nonhistoric", Desynchronization) deixava passar artefato, lendária e Saga. A varredura das chaves escritas com false
+// no banco contra os leitores dos filtros não achou outra
+test('700.6 — historico false e true: Sol Ring e Ashling são históricos, Grizzly Bears não', () => {
+  const e = cena({ campo: [[0, 'Sol Ring'], [0, 'Grizzly Bears'], [1, 'Ashling, Flame Dancer']] });
+  const nomes = (h: boolean) => M.objetosQue(e, { zona: 'campo', historico: h }, { voce: 0 }).map((o: any) => o.n).sort();
+  expect([nomes(false), nomes(true)]).toEqual([['Grizzly Bears'], ['Ashling, Flame Dancer', 'Sol Ring']]);
+});

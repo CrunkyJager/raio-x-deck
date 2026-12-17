@@ -48,7 +48,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.sub && !f.sub.some((s: string) => s === 'escolhido' ? ehEscolhido(e, o, ctx) : (d.sub || []).includes(s) || (!SUB_NAO_CRIAT_TODOS.has(s) && tiposCriatura(e, o) === 'todos'))) return false;   // metamorfo/todosTipos: é de todo tipo de criatura (702.73a, 205.3m)   // tipo escolhido pela fonte ao entrar (Morophon, Herald's Horn)
   if (f.super && !f.super.every((s: string) => (d.super || []).includes(s))) return false;
   if (f.tipoTodos && !f.tipoTodos.every((t: string) => (d.tipos || []).includes(t))) return false;            // criatura artefato (Mycosynth Golem)
-  if (f.historico && !((d.tipos || []).includes('Artifact') || (d.super || []).includes('Legendary') || (d.sub || []).includes('Saga'))) return false;   // CR 700.6
+  if (f.historico !== undefined && ((d.tipos || []).includes('Artifact') || (d.super || []).includes('Legendary') || (d.sub || []).includes('Saga')) !== f.historico) return false;   // 700.6; false: Desynchronization
   if (f.ctrl && !quemBate(e, o.ctrl, f.ctrl, voce, ctx)) return false; if (f.dono && !quemBate(e, o.dono, f.dono, voce, ctx)) return false;
   // 'C'/'Colorless' = incolor (CR 105.2c: sem cor nenhuma; Mystic Forge, Ugin): includes('C') nunca casava
   if (f.cor && !(Array.isArray(f.cor) ? f.cor : [f.cor]).some(c => c === 'C' || c === 'Colorless' ? !(d.cores || '') : (d.cores || '').includes(c === 'escolhida' ? M.corEscolhida(e, ctx) : COR_NOME[c] || c))) return false;

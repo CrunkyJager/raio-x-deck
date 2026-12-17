@@ -85,13 +85,13 @@ prova('Desynchronization', 'devolve à mão do DONO toda permanente não-terreno
   ok(!noCampo(e).includes(LE) && noMao(e, 0).includes(LE), 'Elves na minha mão'); ok(!noCampo(e).includes('Rhystic Study') && noMao(e, 1).includes('Rhystic Study'), 'Rhystic na mão dele'); ok(!noCampo(e).includes(SA) && noMao(e, 1).includes(SA), 'Serra Angel na mão dele');
   ok(noCampo(e, 1).includes(FO) && noCampo(e, 0).filter((n: string) => n === IS).length === 5, 'terrenos ficam');
 });
-reprovada('Desynchronization', 'artefatos são históricos e FICAM no campo (Sol Ring, Ornithopter)', 'o filtro "historico: false" é ignorado em filtros.ts (só testa "historico" verdadeiro, CR 700.6): Sol Ring e Ornithopter voltam à mão junto com o resto', () => {
+prova('Desynchronization', 'artefatos são históricos e FICAM no campo (Sol Ring, Ornithopter)', () => {
   const e = dessinc([[0, SR], [0, 'Ornithopter']]); joga(e, DS); ok(noCampo(e, 0).includes(SR) && noCampo(e, 0).includes('Ornithopter'), 'artefatos ficam'); ok(!noMao(e, 0).includes(SR));
 });
-reprovada('Desynchronization', 'lendárias são históricas e FICAM (Ashling, Flame Dancer do oponente)', 'o filtro "historico: false" é ignorado em filtros.ts: a criatura lendária volta à mão do dono', () => {
+prova('Desynchronization', 'lendárias são históricas e FICAM (Ashling, Flame Dancer do oponente)', () => {
   const e = dessinc([[1, 'Ashling, Flame Dancer']]); joga(e, DS); ok(noCampo(e, 1).includes('Ashling, Flame Dancer'), 'lendária fica'); ok(!noMao(e, 1).includes('Ashling, Flame Dancer'));
 });
-reprovada('Desynchronization', 'Sagas são históricas e FICAM (The Eldest Reborn)', 'o filtro "historico: false" é ignorado em filtros.ts: a Saga volta à mão do dono', () => {
+prova('Desynchronization', 'Sagas são históricas e FICAM (The Eldest Reborn)', () => {
   const e = dessinc([[1, 'The Eldest Reborn']]); joga(e, DS); ok(noCampo(e, 1).includes('The Eldest Reborn'), 'Saga fica');
 });
 prova('Desynchronization', 'ficha não histórica que volta à mão deixa de existir (não vai para a mão): Goblin Instigator volta e a ficha Goblin some', () => {
