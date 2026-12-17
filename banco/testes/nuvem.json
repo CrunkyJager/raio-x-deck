@@ -1503,6 +1503,131 @@
       "carta": "Idyllic Beachfront",
       "situacao": "jogada",
       "espera": "entra virada; {T} dá {W} ou {U}"
+    },
+    {
+      "carta": "Memnite",
+      "situacao": "conjurada por {0}",
+      "espera": "entra uma 1/1 artefato sem gastar mana"
+    },
+    {
+      "carta": "Delay",
+      "situacao": "mira uma mágica de criatura do oponente",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Squee, the Immortal",
+      "situacao": "morre e vai ao cemitério; você tem {1}{R}{R}",
+      "espera": "pode conjurá-lo do cemitério (e também do exílio)"
+    },
+    {
+      "carta": "Accursed Duneyard",
+      "situacao": "{2},{T} num Zombie seu, depois Murder nele",
+      "espera": "o Zombie regenera: fica virado e não morre"
+    },
+    {
+      "carta": "Grafted Exoskeleton",
+      "situacao": "equipado numa 2/2 que ataca sem bloqueio",
+      "espera": "4/4 com infectar: o jogador recebe 4 marcadores de veneno, não perde vida"
+    },
+    {
+      "carta": "Nine-Lives Familiar",
+      "situacao": "conjurado; depois morre",
+      "espera": "entra com 8 marcadores revival; ao morrer volta ao campo na próxima etapa final"
+    },
+    {
+      "carta": "Overlord of the Balemurk",
+      "situacao": "conjurado por iminente {1}{B}",
+      "espera": "entra com 5 marcadores de tempo, não é criatura; mói 4 e pode devolver uma criatura não Avatar à mão"
+    },
+    {
+      "carta": "Nexus of Fate",
+      "situacao": "resolve",
+      "espera": "você joga um turno extra; a carta é embaralhada no grimório em vez de ir ao cemitério"
+    },
+    {
+      "carta": "The Regalia",
+      "situacao": "tripulado e ataca; topo: mágica, mágica, Forest",
+      "espera": "a Forest entra virada; as 2 mágicas vão ao fundo"
+    },
+    {
+      "carta": "Nether Traitor",
+      "situacao": "no cemitério; outra criatura sua morre e você paga {B}",
+      "espera": "Nether Traitor volta ao campo"
+    },
+    {
+      "carta": "Orthion, Hero of Lavabrink",
+      "situacao": "{1}{R},{T} mirando uma 3/3 sua na principal",
+      "espera": "cria 1 cópia com pressa, sacrificada na próxima etapa final"
+    },
+    {
+      "carta": "Conduit of Ruin",
+      "situacao": "no campo; conjura a 1ª e a 2ª criatura do turno",
+      "espera": "a 1ª custa {2} a menos; a 2ª custa normal"
+    },
+    {
+      "carta": "Blur",
+      "situacao": "mira uma criatura sua com gatilho de entrar",
+      "espera": "ela sai e volta (gatilho de entrar dispara) e você compra 1"
+    },
+    {
+      "carta": "Gonti, Night Minister",
+      "situacao": "criatura sua causa dano de combate a um oponente",
+      "espera": "exila o topo dele virado para baixo; você pode jogá-lo com mana de qualquer tipo"
+    },
+    {
+      "carta": "Thrumming Stone",
+      "situacao": "conjura Relentless Rats",
+      "espera": "pode revelar 4 do topo e conjurar de graça as Relentless Rats reveladas"
+    },
+    {
+      "carta": "Encroaching Dragonstorm",
+      "situacao": "entra; depois um Dragon seu entra",
+      "espera": "busca 2 terrenos básicos virados; com o Dragon volta à mão"
+    },
+    {
+      "carta": "Oblivion Sower",
+      "situacao": "conjurado; topo do oponente tem 2 terrenos entre 4",
+      "espera": "as 4 são exiladas e os 2 terrenos entram no seu campo"
+    },
+    {
+      "carta": "Dawnsire, Sunstar Dreadnought",
+      "situacao": "com 10 marcadores de carga, você ataca com outra criatura",
+      "espera": "100 de dano numa criatura do oponente; Dawnsire ainda não é criatura"
+    },
+    {
+      "carta": "Court of Garenbrig",
+      "situacao": "manutenção, você é o monarca, 2 marcadores numa criatura sua sem marcadores",
+      "espera": "ela fica com 4 marcadores +1/+1"
+    },
+    {
+      "carta": "Darksteel Monolith",
+      "situacao": "no campo; conjura 2 artefatos incolores da mão no turno",
+      "espera": "o 1º sai por {0}; o 2º paga o custo"
+    },
+    {
+      "carta": "Y'shtola Rhul",
+      "situacao": "sua etapa final, mira uma criatura sua com gatilho de entrar",
+      "espera": "ela sai e volta; o gatilho de entrar dispara"
+    },
+    {
+      "carta": "Animar, Soul of Elements",
+      "situacao": "com 2 marcadores +1/+1, conjura criatura de {3}{G}",
+      "espera": "paga só {1}{G} e Animar ganha mais 1 marcador"
+    },
+    {
+      "carta": "Fury",
+      "situacao": "evocada (exila carta vermelha), mira duas 2/2 do oponente",
+      "espera": "2 de dano em cada, as duas morrem; Fury é sacrificada"
+    },
+    {
+      "carta": "Bruenor Battlehammer",
+      "situacao": "ativa equipar {2} duas vezes no turno",
+      "espera": "o 1º equipar sai por {0}; o 2º paga {2}"
+    },
+    {
+      "carta": "Rograkh, Son of Rohgahh",
+      "situacao": "comandante junto com outro parceiro",
+      "espera": "identidade de cor inclui R; conjurado por {0}"
     }
   ]
 }
