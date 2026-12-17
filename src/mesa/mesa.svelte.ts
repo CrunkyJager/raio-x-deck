@@ -6,7 +6,7 @@
 import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { parseLista, modelo, monta } from './modelo';
-import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
+import { faltasDoDeck, mandarFaltas, mandarPedidas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
@@ -629,7 +629,7 @@ function vivoJa() { if (pagina.vivoJa && S.A) { pagina.vivoJa = false; setTimeou
 export let FALTAS = $state<{ f: Faltas | null; env: boolean }>({ f: null, env: false });
 function contaFaltas(A: any) {
   FALTAS.env = false;
-  try { FALTAS.f = A ? faltasDoDeck(A) : null; if (FALTAS.f && FALTAS.f.fora.length + FALTAS.f.parcial.length) mandarFaltas([...FALTAS.f.fora, ...FALTAS.f.parcial]).then(n => { FALTAS.env = n > 0; }); } catch (_) { FALTAS.f = null; }
+  try { FALTAS.f = A ? faltasDoDeck(A) : null; if (FALTAS.f && FALTAS.f.fora.length + FALTAS.f.parcial.length) mandarFaltas([...FALTAS.f.fora, ...FALTAS.f.parcial]).then(n => { FALTAS.env = n > 0; }); if (A) mandarPedidas([...(A.cmds || []), ...(A.cards || [])].map((c: any) => String(c.name || ''))); } catch (_) { FALTAS.f = null; }
 }
 function novoDeck(A: any) {
   contaFaltas(A);

@@ -14,6 +14,8 @@ uso: python3 ferramentas/fila-auto/trabalha.py [--firestore] [--planilha] [--sec
   --planilha  antes, pega 1 pedido novo do web app (Apps Script em apps-script/)
   --seco   não chama o Claude nem faz commit: só mostra o que faria
   --teto   cartas por dia neste PC (padrão 300; casa/Pro: 50)
+  --sem-fundo  sem pedido colado, não gera o fundo por popularidade (nuvem: só o que os jogadores pediram)
+  --model  modelo do claude -p (padrão claude-opus-5-5; nunca Fable)
   --publica  no fim, leva o ramo da fila para a main (só fast-forward, com npm run check + ferramentas/ci/verifica.py
              verdes); o CI publica o site. Rejeitado (main andou) → tenta de novo na próxima volta do cron.
 Sem custo de API: usa o `claude` logado no PC.
@@ -99,6 +101,8 @@ def proximo(repo, n, seco=False, agora=None):
     if coladas:
         arq = coladas[0][1]
         return arq, open(os.path.join(PED, arq)).read()
+    if '--sem-fundo' in sys.argv:   # nuvem (17/12): só o que os jogadores pediram; o fundo é dos lotes dos adeptos
+        return None, ''
     if horario_sac(agora):
         return None, ''
     p = os.path.join(PED, FUNDO)
@@ -129,7 +133,7 @@ def roda(cmd, repo, tempo=900):
 def escreve(cartas, repo):
     """um claude -p por lote; devolve (ok, saída)"""
     ordem = open(os.path.join(AQUI, 'ordem.md')).read().replace('{CARTAS}', '\n'.join('- ' + c for c in cartas))
-    cmd = ['timeout', '1500', 'claude', '-p', ordem, '--permission-mode', 'acceptEdits',
+    cmd = ['timeout', '1500', 'claude', '-p', ordem, '--model', arg('--model', 'claude-opus-5-5'),   # nunca Fable (Felipe 16/12) '--permission-mode', 'acceptEdits',
            '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--disable-slash-commands',
            '--max-turns', '80', '--output-format', 'json',
            '--allowedTools', 'Read,Write,Edit,Glob,Grep,Bash(python3 banco/*),Bash(grep *),Bash(cut *),Bash(ls *)']

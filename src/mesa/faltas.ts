@@ -18,9 +18,9 @@ export function faltasDoDeck(A: any): Faltas {
 
 import { cabecalhos } from '../conta/firebase';   // App Check (desligado sem SITE_KEY)
 const PROJ = 'raiox-do-deck', KEY = 'AIzaSyACRqJt9UWt3bWJG7AXCV3n1X27_aVgenE';
-const URL_DOC = (id: string) => `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/faltas/${encodeURIComponent(id)}?key=${KEY}`;
+const URL_DOC = (id: string, col = 'faltas') => `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/${col}/${encodeURIComponent(id)}?key=${KEY}`;
 export const idFalta = (n: string) => n.replace(/[\/.#\[\]]/g, '_').slice(0, 140);
-const enviadas = new Set<string>();
+const enviadas = new Set<string>(), pedidasEnv = new Set<string>();
 
 /** manda cada nome uma vez por visita; falha (sem internet, regra) não atrapalha a Mesa */
 export async function mandarFaltas(fora: string[]): Promise<number> {
@@ -34,4 +34,18 @@ export async function mandarFaltas(fora: string[]): Promise<number> {
     } catch (_) { /* sem internet */ }
   }));
   return ok;
+}
+
+/** Felipe 17/12: cartas dos decks que os jogadores abrem na Mesa (pedidas/<nome>: só nome + data, sem quem nem qual
+ *  deck) passam na frente do lote do EXARCH (testar em jogo). Uma vez por nome por visita; falha não atrapalha a Mesa. */
+export async function mandarPedidas(nomes: string[]): Promise<void> {
+  const novas = [...new Set(nomes)].filter(n => n && !pedidasEnv.has(n));
+  const cab = await cabecalhos(), em = new Date().toISOString();
+  await Promise.all(novas.map(async n => {
+    try {
+      const r = await fetch(URL_DOC(idFalta(n), 'pedidas'), { method: 'PATCH', headers: cab,
+        body: JSON.stringify({ fields: { nome: { stringValue: n }, em: { timestampValue: em } } }) });
+      if (r.ok) pedidasEnv.add(n);
+    } catch (_) { /* sem internet */ }
+  }));
 }
