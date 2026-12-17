@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.314.0 — 17/12/2026 · Nuvem: EXARCH lotes 90–93 e consertos por família
+- Provas do EXARCH (lotes 90–93) e consertos do WRAITHSEER: terras de depósito, família spree (custo por modo), "não desvira" fora do 'este' (Intruder Alarm, Dance of the Dead), "that much/that many" em gatilho de grupo (Ingenious Artillerist), P/R que acompanha a contagem (Druid Class, Svogthos), "It" depois de escolha sem alvo, Orim's Chant, Relentless Assault, Seize the Day, Fiery Confluence.
+- Banco de 30: o Vivi não era lento, o Worker quebrava (sobrecarga repetia o exílio da Mizzix's Mastery); banco_mesa.py para na hora se o motor falhar.
+- Abertas: Nyx Lotus (mana por devoção) e família mana; lotes 94–103 prontos, não disparados.
+- Banco de 30 (run 49956578302, 15 máquinas): 30 de 30, média +0,80, 4 melhoram, 0 pioram.
+- Bateria: Stangg 9,5 · Krenko 32,0 · Lathril 10,5 · Edgar 48,0 · turno 9,3 · erros 0 · lacunas 267 · Vitest 7422 ok · carga 0,92 MB.
+
 ## v0.313.0 — 16/12/2026 · Junção da nuvem: EXARCH lotes 76–89 e consertos por família
 - Entra na main o trabalho dos adeptos na nuvem: provas do EXARCH (lotes 76–89) e consertos do WRAITHSEER por família (custo da própria fonte em mana, cavar "any number of", tirar marcadores de várias permanentes (Tekuthal), energia X (Chthonian Nightmare), dano que exila se morrer (Spikefield Hazard), prevenir e devolver (Deflecting Palm), combinação de cores, lutar em pares…).
 - Junção: improvisar numa função só (estado/lembrancas.ts); X anunciado ao ativar foi para pilha/xAlvo.ts (M.opsXAtivar); esquema juntado campo a campo e carta.ts regerado.
