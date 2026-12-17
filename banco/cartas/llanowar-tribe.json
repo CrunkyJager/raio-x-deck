@@ -1,0 +1,1 @@
+{"v":2,"n":"Llanowar Tribe","id":"cfd0f0e6-1bbf-4450-97d2-c54907abb7e4","oracleHash":"8a6d4d9a","custo":{"p":["G","G","G"]},"vm":3,"ci":"G","cores":"G","tipos":["Creature"],"sub":["Elf","Druid"],"pt":[3,3],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G"],"qtd":3}]}]}

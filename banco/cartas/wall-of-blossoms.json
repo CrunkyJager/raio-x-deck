@@ -1,0 +1,1 @@
+{"v":2,"n":"Wall of Blossoms","id":"ef4d5fb3-70a3-433d-a9d3-18b2beb8d79f","oracleHash":"db1b6847","custo":{"g":1,"p":["G"]},"vm":2,"ci":"G","cores":"G","tipos":["Creature"],"sub":["Plant","Wall"],"pt":[0,4],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"kw":[{"k":"defensor"}],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"comprar","quem":"voce","qtd":1}]}]}

@@ -1378,6 +1378,131 @@
       "carta": "Sepulchral Primordial",
       "situacao": "entra com 3 oponentes, cada um com criatura no cemitério",
       "espera": "até uma criatura do cemitério de cada oponente entra sob seu controle"
+    },
+    {
+      "carta": "Hydra's Growth",
+      "situacao": "encanta uma 2/2; na sua manutenção seguinte",
+      "espera": "entra com 1 marcador +1/+1 (3/3); na manutenção dobra para 2 (4/4)"
+    },
+    {
+      "carta": "Kitsa, Otterball Elite",
+      "situacao": "poder 1, Divination sua na pilha; depois com poder 3",
+      "espera": "com 1 não ativa a cópia; com 3, {2},{T} copia a Divination"
+    },
+    {
+      "carta": "Triplicate Titan",
+      "situacao": "morre",
+      "espera": "você cria três Golems 3/3: um com voar, um com vigilância, um com atropelar"
+    },
+    {
+      "carta": "Dragonhawk, Fate's Tempest",
+      "situacao": "entra com ela e mais uma criatura de poder 4 sua",
+      "espera": "exila as 2 do topo e você pode jogá-las até o seu próximo final"
+    },
+    {
+      "carta": "Flickerwisp",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "Sol Ring exilado; volta ao campo do dono no início da próxima etapa final"
+    },
+    {
+      "carta": "The Mindskinner",
+      "situacao": "ataca e não é bloqueada (10 de dano) com dois oponentes",
+      "espera": "o dano é prevenido e cada oponente mói 10"
+    },
+    {
+      "carta": "Llanowar Tribe",
+      "situacao": "{T}",
+      "espera": "dá {G}{G}{G}"
+    },
+    {
+      "carta": "Merciless Executioner",
+      "situacao": "entra; cada jogador tem uma criatura",
+      "espera": "cada jogador sacrifica uma criatura (você pode sacrificar a própria Executioner)"
+    },
+    {
+      "carta": "Lier, Disciple of the Drowned",
+      "situacao": "Lightning Bolt no seu cemitério; oponente tenta anular sua mágica",
+      "espera": "pode conjurar o Bolt do cemitério por {R} (vai ao exílio); a mágica não é anulada"
+    },
+    {
+      "carta": "Primal Amulet // Primal Wellspring",
+      "situacao": "4ª instantânea conjurada com ele no campo",
+      "espera": "cada uma custa {1} a menos; no 4º marcador transforma em Primal Wellspring"
+    },
+    {
+      "carta": "Summon: Primal Odin",
+      "situacao": "capítulo I com uma criatura do oponente",
+      "espera": "destrói a criatura do oponente; no III você compra 2 e cada jogador perde 2"
+    },
+    {
+      "carta": "Thunderclap Drake",
+      "situacao": "conjura Divination com ele no campo",
+      "espera": "Divination custa {1}{U}"
+    },
+    {
+      "carta": "Contaminated Aquifer",
+      "situacao": "jogada",
+      "espera": "entra virada; {T} dá {U} ou {B}"
+    },
+    {
+      "carta": "Wall of Blossoms",
+      "situacao": "entra",
+      "espera": "você compra 1; não pode atacar (defensor)"
+    },
+    {
+      "carta": "Think Twice",
+      "situacao": "conjurada, depois do cemitério por {2}{U}",
+      "espera": "compra 1 cada vez; pelo flashback vai ao exílio"
+    },
+    {
+      "carta": "Chomping Changeling",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "destrói o Sol Ring; é de todos os tipos de criatura"
+    },
+    {
+      "carta": "Summon: Yojimbo",
+      "situacao": "capítulo II; oponente ataca você com 2 criaturas",
+      "espera": "ele paga {4} ou não ataca você até seu próximo turno"
+    },
+    {
+      "carta": "Whirler Rogue",
+      "situacao": "entra; depois vira as duas fichas mirando ela mesma",
+      "espera": "cria dois Tópteros 1/1 voadores; ela não pode ser bloqueada neste turno"
+    },
+    {
+      "carta": "Starwinder",
+      "situacao": "criatura sua causa 3 de dano de combate a um jogador",
+      "espera": "você pode comprar 3"
+    },
+    {
+      "carta": "PuPu UFO",
+      "situacao": "{T} com Forest na mão",
+      "espera": "põe a Forest no campo (não conta como jogar terreno)"
+    },
+    {
+      "carta": "Demon's Disciple",
+      "situacao": "entra; oponente só tem um planeswalker",
+      "espera": "o oponente sacrifica o planeswalker"
+    },
+    {
+      "carta": "Quirion Ranger",
+      "situacao": "devolve uma Forest sua à mão mirando Llanowar Elves virado",
+      "espera": "o elfo desvira; segunda ativação no turno não é permitida"
+    },
+    {
+      "carta": "Glacial Chasm",
+      "situacao": "entra; oponente causa 5 de dano de combate a você",
+      "espera": "você sacrifica um terreno; o dano é prevenido; suas criaturas não atacam"
+    },
+    {
+      "carta": "Planar Incision",
+      "situacao": "mira Grizzly Bears virado do oponente",
+      "espera": "a Bears volta desvirada ao campo do dono com 1 marcador +1/+1 (3/3)"
+    },
+    {
+      "carta": "Idyllic Beachfront",
+      "situacao": "jogada",
+      "espera": "entra virada; {T} dá {W} ou {U}"
     }
   ]
 }
