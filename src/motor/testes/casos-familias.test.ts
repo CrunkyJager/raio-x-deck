@@ -283,3 +283,15 @@ test('605.3a — Urza: uma mana por artefato desvirado; três Ornithopters pagam
   expect(e.campo.filter((i: number) => e.objs[i].n === 'Ornithopter' && e.objs[i].virada).length).toBe(3);
   expect(e.jogs[0].zonas.mao.length).toBe(m0 + 1);   // −Divination +2
 });
+
+// 702.51a (família "convocar depende da ordem"): cada criatura virada paga {1} ou um símbolo da cor dela; o plano pegava as
+// criaturas na ordem do campo e parava quando a da vez não servia. Agora emparelha cor ↔ criatura (pilha/convocar.ts) antes.
+// Stoke the Flames {2}{R}{R} com três Ursos e dois Hill Giants (os Gigantes por último): os Gigantes pagam {R}{R}, dois Ursos o {2}
+test('702.51a — Stoke the Flames: os Gigantes vermelhos no fim da fila ainda pagam o {R}{R}', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Grizzly Bears']), ...Array(2).fill([0, 'Hill Giant'])], mao: [[0, 'Stoke the Flames'], [0, 'Ornithopter']] });
+  expect(podeConjurar(e, 'Stoke the Flames')).toBe(true);
+  M.avancar(e); conj(e, 'Stoke the Flames'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  expect(e.jogs[1].vida).toBe(36);
+  const viradas = (n: string) => e.campo.filter((i: number) => e.objs[i].n === n && e.objs[i].virada).length;
+  expect([viradas('Hill Giant'), viradas('Grizzly Bears')]).toEqual([2, 2]);
+});

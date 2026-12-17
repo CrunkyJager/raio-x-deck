@@ -559,7 +559,7 @@ prova('Dazzling Theater', 'o convocar é só para magia de CRIATURA: um feitiço
   ok(!podeConjurar(cena({ campo: [[0, SA], [0, GB]], mao: [[0, 'Wall of Omens']] }), 'Wall of Omens'), 'controle: sem o Teatro não'); ok(podeConjurar(comTeatro([[0, SA], [0, GB]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'com o Teatro: Serra Angel paga o {W} (criatura branca) e o Urso paga o {1}');
   ok(!podeConjurar(comTeatro([[0, GB], [0, HG]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'criaturas verde e vermelha não pagam o {W}');
 });
-reprovada('Dazzling Theater', 'convocar acha o pagamento mesmo com a criatura certa em último na ordem: Wall of Omens {1}{W} com Urso, Hill Giant e Serra Angel (o Anjo branco paga {W}, o Urso {1})', 'o planejador de convocar depende da ordem das criaturas: com [Urso, Giant, Anjo] a Wall of Omens não aparece para conjurar, mas com [Anjo, Urso, Giant] ou [Urso, Anjo, Giant] aparece (parece escolher as duas primeiras criaturas pelos dois símbolos, sem tentar outra combinação)', () => {
+prova('Dazzling Theater', 'convocar acha o pagamento mesmo com a criatura certa em último na ordem: Wall of Omens {1}{W} com Urso, Hill Giant e Serra Angel (o Anjo branco paga {W}, o Urso {1})', () => {
   ok(podeConjurar(comTeatro([[0, GB], [0, HG], [0, SA]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'três criaturas, a branca por último');
 });
 prova('Dazzling Theater', 'conjurando com convocar: as criaturas que usei ficam viradas e a magia resolve', () => {

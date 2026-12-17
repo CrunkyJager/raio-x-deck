@@ -1,9 +1,9 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
 import { vidaPhy } from './pagar-vida';
+import { ordemConvocar } from './convocar';
 export { vidaPhy };
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
-
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
 M.custoSuportado = (c: Custo) => {
   for (const k in c || {}) if (!CUSTO_OK.has(k)) return false; if (c && ![undefined, true].includes(c.descartarMao)) return false;
@@ -105,15 +105,15 @@ const planoConvocar = (e: Estado, j: number, custo: Custo, x: number, excluir: I
   const fora = new Set(excluir || []);
   const cs = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Creature'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
-  const ordem = [...cs.filter(o => !fontes.has(o.id)), ...cs.filter(o => fontes.has(o.id))];
+  const ordem = ordemConvocar(e, custo, [...cs.filter(o => !fontes.has(o.id)), ...cs.filter(o => fontes.has(o.id))]);   // pilha/convocar.ts
   for (let n = 0; n <= ordem.length; n++) {
     const c: Custo = { ...custo, p: [...(custo.p || [])] }; let ok = true;
-    for (const o of ordem.slice(0, n)) {
-      const cor = (M.dadoDe(e, o).cores || '').split('').find((k: string) => c.p.includes(k));
-      if (cor) c.p.splice(c.p.indexOf(cor), 1); else if (c.g > 0) c.g--; else { ok = false; break; }
+    for (const { cor } of ordem.slice(0, n)) {
+      if (cor) c.p.splice(c.p.indexOf(cor), 1);
+      else if (c.g > 0) c.g--; else { ok = false; break; }
     }
     if (!ok) break;
-    const ids = ordem.slice(0, n).map(o => o.id);
+    const ids = ordem.slice(0, n).map(x => x.o.id);
     const pl = plano0(e, j, c, x, [...(excluir || []), ...ids], para);
     if (pl) return n ? { ...pl, improv: ids, custo: c } : pl;
   }

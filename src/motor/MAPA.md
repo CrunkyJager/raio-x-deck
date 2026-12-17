@@ -66,6 +66,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/pagar.ts` | escolher e pagar custos, impostos por alvo | 601.2g–h |
 | `pilha/mira.ts` | reduções de custo ao mirar (Professor Hojo, Strong Back): `reducaoAlvo`, `temReducaoMira` | 601.2f |
 | `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`); phyrexiano: mana ou vida é escolha de quem paga (pergunta `vidaFir`, do menor total de vida ao maior) | 601.2g–h, 106.4, 107.4f |
+| `pilha/convocar.ts` | convocar: qual criatura paga qual símbolo (`ordemConvocar`: emparelhamento máximo cor ↔ criatura, as que não dão mana antes) | 702.51a |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |
