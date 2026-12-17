@@ -109,20 +109,20 @@ prova('Sudden Spoiling', '{1}{B}{B} instantânea com segundo dividido: custo e c
   ok(podeConjurar(cena({ campo: terr(3, SW), mao: [[0, SS], A] }), SS), 'três pretos'); ok(!podeConjurar(cena({ campo: [...terr(2, W), [0, SW]], mao: [[0, SS], A] }), SS), 'um preto só não'); ok(!podeConjurar(cena({ campo: terr(2, SW), mao: [[0, SS], A] }), SS), 'dois não');
   const e = cena({ campo: terr(3, SW), mao: [[0, SS], A] }); const o = e.objs[e.jogs[0].zonas.mao[0]]; ok(M.temTipo(e, o, 'Instant'), 'é instantânea'); ok(kw(e, o, 'segundoDividido'), 'segundo dividido');
 });
-reprovada('Sudden Spoiling', 'criaturas do jogador alvo perdem todas as habilidades e viram 0/2 de base até o fim do turno (Serra Angel 4/4 voadora → 0/2 sem voar/vigilância)', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'criaturas do jogador alvo perdem todas as habilidades e viram 0/2 de base até o fim do turno (Serra Angel 4/4 voadora → 0/2 sem voar/vigilância)', () => {
   const e = spoil([[1, SA], [1, HG]], 1); const s = objN(e, 1, SA); igual(pt(e, s), [0, 2]); ok(!kw(e, s, 'voar') && !kw(e, s, 'vigilancia'), 'sem voar nem vigilância'); igual(pt(e, objN(e, 1, HG)), [0, 2]);
 });
-reprovada('Sudden Spoiling', 'só as do jogador alvo: se miro o oponente as minhas não mudam; se miro a mim as minhas viram 0/2', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'só as do jogador alvo: se miro o oponente as minhas não mudam; se miro a mim as minhas viram 0/2', () => {
   const e = spoil([[0, SA], [1, HG]], 1); igual(pt(e, objN(e, 0, SA)), [4, 4], 'minha Serra intacta'); ok(kw(e, objN(e, 0, SA), 'voar'));
   const f = spoil([[0, SA], [1, HG]], 0); igual(pt(f, objN(f, 0, SA)), [0, 2], 'mirei a mim'); igual(pt(f, objN(f, 1, HG)), [3, 3], 'a dele intacta');
 });
-reprovada('Sudden Spoiling', 'marcadores +1/+1 ainda se somam sobre o 0/2 de base (Hill Giant com dois marcadores vira 2/4)', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'marcadores +1/+1 ainda se somam sobre o 0/2 de base (Hill Giant com dois marcadores vira 2/4)', () => {
   const e = cena({ campo: [...terr(3, SW), [1, HG, { obj: { marc: { '+1/+1': 2 } } }]], mao: [[0, SS], A] }); joga(e, SS, alvoJ(1)); igual(pt(e, objN(e, 1, HG)), [2, 4]);
 });
-reprovada('Sudden Spoiling', 'dura só até o fim do turno: no turno seguinte a Serra Angel volta a 4/4 voadora', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
-  const e = spoil([[1, SA]], 1); igual(pt(e, objN(e, 1, SA)), [0, 2]); andaAte(e, 'principal1'); andaAte(e, 'principal1'); igual(pt(e, objN(e, 1, SA)), [4, 4], 'voltou'); ok(kw(e, objN(e, 1, SA), 'voar'));
+prova('Sudden Spoiling', 'dura só até o fim do turno: no turno seguinte a Serra Angel volta a 4/4 voadora', () => {
+  const e = spoil([[1, SA]], 1); igual(pt(e, objN(e, 1, SA)), [0, 2]); andaAte(e, 'manutencao'); igual(e.turno.n, 3, 'turno dele'); igual(pt(e, objN(e, 1, SA)), [4, 4], 'voltou'); ok(kw(e, objN(e, 1, SA), 'voar'));
 });
-reprovada('Sudden Spoiling', 'o conjunto de criaturas é fixado na resolução (611.2c): uma criatura que entra DEPOIS não é afetada', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'o conjunto de criaturas é fixado na resolução (611.2c): uma criatura que entra DEPOIS não é afetada', () => {
   const e = spoil([[1, SA]], 1); const novo = entra(e, HG, 1); igual(pt(e, novo), [3, 3], 'Gigante que entrou depois fica 3/3'); igual(pt(e, objN(e, 1, SA)), [0, 2]);
 });
 prova('Sudden Spoiling', 'segundo dividido: com a mágica na pilha o oponente não pode conjurar nada (nem Lightning Bolt com mana sobrando)', () => {
