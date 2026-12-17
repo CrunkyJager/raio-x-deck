@@ -33,3 +33,18 @@ test('Oracle "Ward": todo resguardo do banco tem custo que o motor lê; carta se
   expect(semCusto).toEqual([]);
   expect(semWard).toEqual([]);
 });
+
+// 707.10c: "Copy … You may choose new targets for the copy" = copiar* com novoAlvo. Sem ele a cópia repete os alvos do
+// original e nunca pergunta (Reiterate e Pyromancer's Goggles, lote 111). Texto de lembrete (tempestade, replicar) fica de
+// fora: a palavra-chave já copia com novoAlvo (pilha.ts). Carta com "falta" escrita está avisada e passa.
+test('Oracle "choose new targets for the copy": banco com copiar* novoAlvo', () => {
+  const re = /choose new targets? for the cop(y|ies)/gi, ruim: string[] = []; let vistas = 0;
+  for (const n of Object.keys(db)) {
+    const t = oraculo(n).replace(/\([^)]*\)/g, ''), q = (t.match(re) || []).length; if (!q) continue;
+    vistas++;
+    const com = achar(db[n], y => typeof y.op === 'string' && y.op.startsWith('copiar') && y.novoAlvo).length;
+    if (com < q && !(db[n] as any).falta) ruim.push(n);
+  }
+  expect(vistas).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});

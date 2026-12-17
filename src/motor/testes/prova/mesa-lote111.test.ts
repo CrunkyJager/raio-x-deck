@@ -684,7 +684,7 @@ prova('Reiterate', '{1}{R}{R} instantâneo: dois vermelhos obrigatórios; só sa
 prova('Reiterate', 'copia o Lightning Bolt: o Raio original e a cópia causam 3 cada (oponente −6); a cópia pode ter o mesmo alvo', () => {
   const e = cena({ campo: terr(4, MT), mao: [[0, LB], [0, RE], A] }); const w = vida(e, 1); copia(e, LB, alvoJ(1)); igual(vida(e, 1), w - 6, 'dois Raios'); ok(cemit(e).includes(LB) && cemit(e).includes(RE), 'Raio e Reiterate no cemitério');
 });
-reprovada('Reiterate', 'posso escolher NOVO alvo para a cópia: o Raio original no oponente e a cópia na criatura dele (Gigante 3/3 morre)', 'o copiarMagica da carta não leva novoAlvo: a cópia sempre repete o alvo do original e nunca pergunta (os dois Raios foram no rosto, 6 de dano, o Gigante vivo)', () => {
+prova('Reiterate', 'posso escolher NOVO alvo para a cópia: o Raio original no oponente e a cópia na criatura dele (Gigante 3/3 morre)', () => {
   const e = cena({ campo: [...terr(4, MT), [1, HG]], mao: [[0, LB], [0, RE], A] }); const w = vida(e, 1); e.perg = null!; M.avancar(e); conj(e, LB); M.responder(e, e.perg.ops.findIndex((o: any) => o.jog === 1)); conj(e, RE);
   resolveTudo(e, ou(opSem, alvoPilha(e, LB), talvez(true), alvoN(e, HG, 1))); igual(vida(e, 1), w - 3, 'original no rosto'); ok(cemit(e, 1).includes(HG), 'a cópia matou o Gigante');
 });
