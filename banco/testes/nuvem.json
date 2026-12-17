@@ -2128,6 +2128,131 @@
       "carta": "Tempt with Vengeance",
       "situacao": "X=3, dois oponentes, um aceita",
       "espera": "você cria 6 Elementais 1/1 com pressa e o oponente que aceitou cria 3"
+    },
+    {
+      "carta": "Chandra's Incinerator",
+      "situacao": "um Shock seu causa 2 a um oponente que tem uma 3/3",
+      "espera": "a Incinerator causa 2 à 3/3 dele"
+    },
+    {
+      "carta": "Arch of Orazca",
+      "situacao": "{5},{T} com 9 permanentes; depois com 10",
+      "espera": "com 9 não ativa; com 10 ganha a bênção e compra 1"
+    },
+    {
+      "carta": "Flesh Duplicate",
+      "situacao": "entra copiando Grizzly Bears",
+      "espera": "vira uma 2/2 Grizzly Bears (desaparecer 3 em falta)"
+    },
+    {
+      "carta": "Skithiryx, the Blight Dragon",
+      "situacao": "ataca sem bloqueio um oponente após pagar {B}",
+      "espera": "tem pressa e dá 4 marcadores de veneno"
+    },
+    {
+      "carta": "Mari, the Killing Quill",
+      "situacao": "criatura de um oponente morre",
+      "espera": "vai para o exílio em vez de ficar no cemitério"
+    },
+    {
+      "carta": "Final Parting",
+      "situacao": "grimório com Sol Ring e Reanimate",
+      "espera": "uma carta vai para a mão, a outra para o cemitério, e embaralha"
+    },
+    {
+      "carta": "Chulane, Teller of Tales",
+      "situacao": "você conjura Grizzly Bears com uma Forest na mão",
+      "espera": "compra 1 e pode pôr a Forest no campo"
+    },
+    {
+      "carta": "Brazen Borrower",
+      "situacao": "conjura Petty Theft mirando Sol Ring do oponente",
+      "espera": "Sol Ring volta à mão do dono; a carta vai ao exílio em aventura"
+    },
+    {
+      "carta": "Impulse",
+      "situacao": "conjurada com grimório de 10",
+      "espera": "olha 4, uma vai para a mão e 3 vão para o fundo"
+    },
+    {
+      "carta": "Ancient Bronze Dragon",
+      "situacao": "causa dano de combate a um jogador, o d20 dá 12",
+      "espera": "até duas criaturas alvo recebem 12 marcadores +1/+1"
+    },
+    {
+      "carta": "Torrential Gearhulk",
+      "situacao": "entra com Counterspell no seu cemitério",
+      "espera": "pode conjurar Counterspell sem pagar; ao resolver vai para o exílio"
+    },
+    {
+      "carta": "Gauntlet of Power",
+      "situacao": "escolhe verde; você vira uma Forest para mana",
+      "espera": "dá {G}{G}; criaturas verdes ganham +1/+1"
+    },
+    {
+      "carta": "Rakdos, Lord of Riots",
+      "situacao": "oponentes perderam 3 de vida no turno; conjura criatura de {4}{G}",
+      "espera": "custa {1}{G}"
+    },
+    {
+      "carta": "Questing Beast",
+      "situacao": "atacada, oponente só tem uma 2/2 para bloquear",
+      "espera": "a 2/2 não pode bloquear"
+    },
+    {
+      "carta": "Blade Historian",
+      "situacao": "sua 2/2 ataca",
+      "espera": "ataca com golpe duplo e causa 4"
+    },
+    {
+      "carta": "The Unagi of Kyoshi Island",
+      "situacao": "oponente compra a 2ª carta no turno",
+      "espera": "você compra 2"
+    },
+    {
+      "carta": "Gond Gate",
+      "situacao": "um Portão seu entra",
+      "espera": "entra desvirado"
+    },
+    {
+      "carta": "Zenith Chronicler",
+      "situacao": "você conjura a primeira mágica multicolorida do turno",
+      "espera": "cada oponente compra 1; a segunda não dispara"
+    },
+    {
+      "carta": "Teferi's Time Twist",
+      "situacao": "mira uma criatura sua",
+      "espera": "é exilada e volta no início da próxima etapa final"
+    },
+    {
+      "carta": "Invisible Stalker",
+      "situacao": "oponente tenta mirar com Swords to Plowshares",
+      "espera": "não pode ser alvo dele; e não pode ser bloqueada"
+    },
+    {
+      "carta": "Gandalf the White",
+      "situacao": "Sol Ring entra com Gandalf e um gatilho de 'artefato entra' seu",
+      "espera": "o gatilho dispara duas vezes; Sol Ring pode ser conjurado com lampejo"
+    },
+    {
+      "carta": "Nadir Kraken",
+      "situacao": "você compra uma carta e paga {1}",
+      "espera": "Kraken ganha um marcador +1/+1 e cria um Tentáculo 1/1 azul"
+    },
+    {
+      "carta": "Anzrag, the Quake-Mole",
+      "situacao": "ataca e é bloqueada",
+      "espera": "em falta: o motor não desvira nem dá combate extra"
+    },
+    {
+      "carta": "Rampaging Ferocidon",
+      "situacao": "oponente com Soul Warden: outra criatura dele entra",
+      "espera": "ele leva 1 de dano e não ganha vida"
+    },
+    {
+      "carta": "Skysovereign, Consul Flagship",
+      "situacao": "entra com uma 3/3 do oponente",
+      "espera": "causa 3 na 3/3 dela (morre)"
     }
   ]
 }
