@@ -20,14 +20,14 @@ export const alvoAtivo = (a: Alvo, opc: OpcConj) => opc && opc.sobrecarga ? fals
   : a.opcao === 'presente' ? !!opc.presente : !opc.presente; M.alvoAtivo = alvoAtivo;
 // combinações de opção que a carta tem, com a opção primeiro (o agente básico pega a primeira que fecha)
 // sobrecarga (CR 702.96): custo alternativo em que "alvo" vira "cada" (702.96b). Lido: um alvo só, com filtro de objeto;
-// o efeito vira repetirCada sobre o que caberia nesse alvo, com em {alvo:0} trocado pelo objeto da vez ('cadaAtual').
+// repetirCada sobre o que caberia no alvo (em {alvo:0} vira 'cadaAtual') até o último efeito que fala dele; o resto, 1 vez.
 const sobrecargaDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'sobrecarga' && k.custo);
 const trocaAlvo0 = (v: any): any => Array.isArray(v) ? v.map(trocaAlvo0) : v && typeof v === 'object'
   ? (Object.keys(v).length === 1 && v.alvo === 0 ? 'cadaAtual' : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trocaAlvo0(x)]))) : v;
 M.fxSobrecarga = (d: Dado, fx: Efeito[]) => {
-  const a = (d.alvos || [])[0];
+  const a = (d.alvos || [])[0], k = fx.length - [...fx].reverse().findIndex(f => /"alvo"|"anterior"/.test(JSON.stringify(f)));
   if (!sobrecargaDe(d) || (d.alvos || []).length !== 1 || !a || !a.f || typeof a.f !== 'object' || (a.max ?? 1) !== 1) return null;
-  const nf = [{ op: 'repetirCada', cada: { ...a.f, zona: a.f.zona || 'campo' }, fx: trocaAlvo0(fx) }];
+  const nf = [{ op: 'repetirCada', cada: { ...a.f, zona: a.f.zona || 'campo' }, fx: trocaAlvo0(fx.slice(0, k)) }, ...fx.slice(k)];
   return JSON.stringify(nf).includes('"alvo"') || !M.fxSuportado(nf) ? null : nf;
 };
 export function opcoesConj(e: Estado, j: number, d: Dado, o?: Obj) {

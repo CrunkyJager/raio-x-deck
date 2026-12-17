@@ -144,3 +144,17 @@ test('608.2c — em anterior depois de em {um}: a criatura escolhida (a 2ª de d
   expect([(gig.marc as any)?.['+1/+1'] || 0, M.temKw(e, gig, 'voar')]).toEqual([1, true]);
   expect([(urso.marc as any)?.['+1/+1'] || 0, M.temKw(e, urso, 'voar')]).toEqual([0, false]);
 });
+
+// 702.96b: na sobrecarga só "alvo" vira "cada" — repete-se até o último efeito que fala do alvo; "Exile Mizzix's Mastery"
+// fica depois, uma vez. 608.2: a mágica que sai da pilha no meio da resolução termina de resolver (o processo guarda o pil).
+// Antes a cópia (Chandra, Hope's Beacon) se exilava na 1ª carta e a pergunta da 2ª quebrava o Worker (banco de 30, Vivi)
+test("702.96b — sobrecarga repete só o que fala do alvo: cópia da Mizzix's Mastery com dois cards no cemitério resolve inteira", () => {
+  const MM = "Mizzix's Mastery", nf = M.fxSobrecarga(M.carta(MM), M.carta(MM).fx);
+  expect(nf.map((f: any) => f.op)).toEqual(['repetirCada', 'mover']);   // exilar + jogar por card; exilar-se uma vez
+  const e = cena({ campo: [[0, "Chandra, Hope's Beacon"], ...Array(8).fill([0, 'Mountain'])], mao: [[0, MM], [0, 'Ornithopter']] });
+  e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(0, 'Divination', { zona: 'cemiterio' });
+  const mao0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, MM); respE(e, (o: any) => !!o.v?.sobrecarga);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  expect(naZona(e, 0, 'exilio').sort()).toEqual(['Divination', 'Lightning Bolt', MM]);
+  expect([e.jogs[1].vida, e.jogs[0].zonas.mao.length - mao0]).toEqual([37, 1]);   // pela cópia: Raio e Divination (−1 da Mastery +2)
+});

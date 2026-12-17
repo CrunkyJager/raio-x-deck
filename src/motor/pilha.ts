@@ -241,7 +241,7 @@ const PROC = {
 
   // CR 608.2: resolve o objeto do topo
   resolver(e: Estado, P: Proc, ask: Responder) {
-    const o = e.objs[P.id], pil = o.pil, j = pil.ctrl;
+    const o = e.objs[P.id], pil = P.pil = o.pil || P.pil, j = pil.ctrl;   // 608.2: saiu da pilha no meio (a cópia se exila) e termina
     const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), pil.opc), op = !o.hab && pil.opc;   // emendar (unir.ts)
     const fx0 = M.unirFx(fxEfetivo(d, d.fx || [], pil.modos), op), fx = op && op.sobrecarga ? M.fxSobrecarga(d, fx0) || fx0 : fx0;   // 702.96b
     if (!P.checou) {
