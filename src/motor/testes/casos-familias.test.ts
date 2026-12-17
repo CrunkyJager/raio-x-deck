@@ -370,3 +370,13 @@ test('606.3 — The Wandering Emperor no turno em que entrou e o emblema de Tefe
   for (const fx of M.carta('Teferi, Temporal Archmage').atv.find((a: any) => a.lealdade === -10).fx) M.executar(t, fx, { voce: 0, este: objN(t, 0, 'Teferi, Temporal Archmage').id, lki: {} }, () => null as any);
   expect([M.lealInstantanea(t, jt, 0), M.lealInstantanea(t, jt, 1)]).toEqual([true, false]);   // o emblema é meu: vale para os meus
 });
+
+// 700.2 (família "modo sem suporte some calado"): a carta modal é oferecida se ALGUM modo tem suporte (efeitos.ts); um modo
+// escrito fora do vocabulário (Will of the Jeskai: descartar qtd 'tudo' em vez de 'maoInteira') sumia sem aviso. Trava: toda
+// carta modal do banco sem "falta" tem todos os modos com suporte (o que o motor não faz vai para a falta e para o lacunas).
+test('700.2 — carta modal sem falta: todos os modos têm suporte', async () => {
+  const { bancoProprio } = await import('../../dados/cartas'); const ruins: string[] = [];
+  const anda = (n: string, fx: any[]) => { for (const f of fx || []) if (f && f.op === 'modal') f.modos.forEach((m: any[], i: number) => { if (!M.fxSuportado(m, { topo: false })) ruins.push(`${n} modo ${i + 1}`); }); };
+  for (const [n, c] of Object.entries<any>(bancoProprio())) if (!(c.falta || []).length) [c, ...(c.atv || []), ...(c.gat || [])].forEach((x: any) => anda(n, x.fx));
+  expect(ruins).toEqual([]);
+});
