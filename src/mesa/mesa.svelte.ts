@@ -9,7 +9,7 @@ import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, mandarPedidas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
 import { respostaVale } from './resposta';
-import { resumoDoFim, type Fim } from './fim';
+import { resumoDoFim, textoDesistiu, type Fim } from './fim';
 import { ligarPasse, decidirPasse, avisoDoPasse, type ModoPasse } from './passe';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
@@ -615,7 +615,11 @@ export function acao(a: Acao): string | void {
     case 'passaNovo': ligaPasse('novo'); return;
     case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (JG.acorda) JG.acorda(); if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: undefined } }; } return;
     case 'desf': if (!JG || JG.rede) return; JG.passaAte = null; JG.esc.pop(); if (JG.escTxt) JG.escTxt.length = Math.min(JG.escTxt.length, JG.esc.length); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'sai': if (JG && JG.q) guardaUltima(JG.q.t ?? null, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    case 'sai': {   // desistir (104.3a): a tela diz o que houve em vez de sumir (antes voltava ao replay da partida anterior ou a nada)
+      const turno = JG && JG.q ? JG.q.t ?? null : null;
+      if (JG && JG.q) guardaUltima(turno, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida();
+      S.vm = { k: 'aviso', mau: true, txt: textoDesistiu(turno) }; return;
+    }
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;

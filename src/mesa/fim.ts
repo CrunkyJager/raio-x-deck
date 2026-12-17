@@ -29,3 +29,9 @@ export function resumoDoFim(r: any, eu: number, nomes: string[]): Fim {
   if (meu > 0) como.unshift(...como.splice(meu, 1));
   return { bom: v === eu, titulo: v === eu ? '🏆 Você venceu!' : P[eu] && P[eu].como ? '☠ Você perdeu' : '⚑ Fim de jogo', txt, turno, como };
 }
+
+/** desistir (104.3a): o aviso que fica no lugar da mesa (antes a mesa sumia e voltava o replay da partida anterior) */
+export function textoDesistiu(turno: number | null): string {
+  return `Você desistiu da partida${turno ? ` no turno ${turno}` : ''}. Para jogar outra, clique em "Jogar você mesmo";`
+    + ' se algo deu errado, "⚑ Reportar problema" leva o registro dela junto.';
+}
