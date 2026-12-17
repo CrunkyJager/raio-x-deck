@@ -41,3 +41,17 @@ test('601.2c — temAlvos com mínimo 2 conta os alvos que dá para escolher JUN
   e.por(1, 'Grizzly Bears');
   expect(tem({ ctrlDiferentes: true })).toBe(true); expect(tem({ porJogador: true })).toBe(true); expect(tem({ porOponente: true })).toBe(false);
 });
+
+// 107.3 + 701.16: "the top X cards" com X = 0 são zero cartas (estado/topo.ts: g.slice(-0) era o grimório inteiro).
+// Família "topo com N = 0": cavar, vidência, vigiar, revelar/olhar o topo, pilhas do topo (Villainous Wealth X=0)
+test('107.3 — Genesis Wave com X=0 não mexe no grimório; com X=2, duas cartas', () => {
+  const onda = (x: number) => {
+    const e = cena({ campo: Array(3 + x).fill([0, 'Forest']), mao: [[0, 'Genesis Wave'], [0, 'Ornithopter']] });
+    for (let i = 0; i < 3; i++) e.por(0, 'Grizzly Bears', { zona: 'grimorio' });
+    const g0 = e.jogs[0].zonas.grimorio.length; M.avancar(e); conj(e, 'Genesis Wave');
+    resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === x) : -1);
+    return g0 - e.jogs[0].zonas.grimorio.length;
+  };
+  expect(onda(0)).toBe(0);
+  expect(onda(2)).toBe(2);
+});

@@ -377,7 +377,7 @@ prova('Villainous Wealth', 'sem pagar o custo de mana: nenhuma mana extra é gas
 prova('Villainous Wealth', 'terreno exilado não é conjurado (não é mágica): Mountain entre as exiladas continua no exílio', () => {
   const e = riqueza(3, [MT, GB, 'Ornithopter']); joga(e, VW, ou(xN(3), alvoJ(1))); ok(exil(e, 1).includes(MT), 'Mountain fica no exílio'); ok(!noCampo(e, 0).includes(MT), 'não entrou'); ok(noCampo(e, 0).includes(GB), 'o Urso sim');
 });
-reprovada('Villainous Wealth', 'X=0: o oponente exila ZERO cartas (grimório intacto, nada no exílio)', 'com X=0 o motor exila o grimório INTEIRO do oponente (31 → 0): o "olha X" com X=0 é lido como "tudo"', () => {
+prova('Villainous Wealth', 'X=0: o oponente exila ZERO cartas (grimório intacto, nada no exílio)', () => {
   const e = riqueza(0, [GB]); const g = grim(e, 1); joga(e, VW, ou(xN(0), alvoJ(1))); igual(grim(e, 1), g, 'nada exilado'); igual(exil(e, 1).length, 0);
 });
 prova('Villainous Wealth', 'posso recusar as mágicas livres ("pode"): nada entra e as cartas seguem exiladas', () => {
