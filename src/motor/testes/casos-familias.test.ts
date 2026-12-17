@@ -399,3 +399,12 @@ test('606.3 — The Wandering Emperor no turno em que entrou e o emblema de Tefe
   for (const fx of M.carta('Teferi, Temporal Archmage').atv.find((a: any) => a.lealdade === -10).fx) M.executar(t, fx, { voce: 0, este: objN(t, 0, 'Teferi, Temporal Archmage').id, lki: {} }, () => null as any);
   expect([M.lealInstantanea(t, jt, 0), M.lealInstantanea(t, jt, 1)]).toEqual([true, false]);   // o emblema é meu: vale para os meus
 });
+
+// 603.10a + 608.2h (família "gatilho de conjuração lê a mágica que já saiu"): o evento conjura guardava só o id e o X / a mana
+// gasta eram lidos do objeto; anulada a mágica (Counterspell), ela muda de zona, perde o pil e o gatilho lia 0 (Hydroid Krasis).
+// Agora o X e a mana gasta ficam no evento: valem para Zaxara, Chandra, Dressed to Kill, Liberator, Dynaheir…
+test('603.10a — o X e a mana gasta da mágica conjurada ficam no evento mesmo depois de anulada', () => {
+  const e = cena({}), s = e.por(0, 'Fireball', { zona: 'pilha' }); s.pil = { x: 3, alvos: [] } as any; s.manaGasta = 4;
+  const ev: any = { ev: 'conjura', id: s.id, j: 0 }; M.evento(e, ev); M.mover(e, s.id, 'cemiterio');
+  expect([M.contar(e, { de: 'evento', o: 'valorX' }, { voce: 0, ev }), M.contar(e, { de: 'evento', o: 'manaGasta' }, { voce: 0, ev })]).toEqual([3, 4]);
+});

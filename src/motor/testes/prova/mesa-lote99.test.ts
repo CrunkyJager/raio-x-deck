@@ -72,7 +72,7 @@ prova('Hydroid Krasis', 'X=1: metade arredonda para 0 (nada de vida nem de carta
 prova('Hydroid Krasis', 'X=0: entra 0/0 e morre; o gatilho de conjuração não dá nada', () => {
   const { e, m, v } = krasis(0); igual(vida(e, 0), v); igual(mao(e), m - 1); ok(cemit(e).includes(HK), 'morreu 0/0'); ok(!e.campo.some((i: number) => e.objs[i].n === HK), 'fora do campo');
 });
-reprovada('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', 'anulada a Krasis o gatilho da pilha resolve sem efeito (vida 40, mão sem compra): perde o X ou some junto com a mágica', () => {
+prova('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', () => {
   const e = cena({ campo: [...terr(4, W), [0, FO], [0, IS], [1, IS], [1, IS]], mao: [[0, HK], A] }); e.por(1, 'Counterspell', { zona: 'mao' }); const m = mao(e), v = vida(e, 0);
   conj(e, HK); for (let g = 0; g < 10 && !(e.perg && e.perg.j === 1 && e.pilha.length); g++) { const k = xis(4)(e.perg); M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), () => false); }
   ok(e.perg && e.perg.j === 1, 'oponente pode responder: ' + tipos(e)); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell'); resolveTudo(e);

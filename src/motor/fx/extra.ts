@@ -109,7 +109,8 @@ M.evento = (e: Estado, ev: any, ...r: any[]) => {
   if (ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0) {
     const J = e.jogs[ev.jog], T = J.danoT, hoje = T && T.t === e.turno.n;   // comb: levou dano de combate no turno (Tymna)
     J.danoT = { t: e.turno.n, q: (hoje ? T.q : 0) + ev.q, comb: !!(hoje && T.comb) || !!ev.combate };
-  }
+  }   // conjura: o X e a mana gasta ficam no evento (a mágica anulada sai da pilha e perde o pil; Hydroid Krasis, 603.10a)
+  if (ev && ev.ev === 'conjura' && e.objs[ev.id]) { const S = e.objs[ev.id]; ev.x ??= S.pil?.x || 0; ev.mg ??= S.manaGasta; }
   return evento0(e, ev, ...r);
 };
 const danoNoTurno = (e: Estado, j: number) => { const T = e.jogs[j].danoT; return T && T.t === e.turno.n ? T.q : 0; };
