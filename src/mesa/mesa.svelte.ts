@@ -9,6 +9,7 @@ import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
 import { respostaVale } from './resposta';
+import { ligarPasse, decidirPasse, avisoDoPasse, type ModoPasse } from './passe';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
@@ -66,7 +67,7 @@ const comLacs = (Ms: any[][], lacs: any) => (lacs ? Ms.map((M, k) => M.map((m, i
 // ---------- o estado que as telas desenham ----------
 export type TelaEu = {
   n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<any>; /* ataque: índices das criaturas; pagar: chaves 'id:k:escolha' */ alvo: number | null; nEsc: number; rede: boolean;
-  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string; passa?: boolean;   // passa: "Passar até o meu turno" ligado
+  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string; passa?: ModoPasse; aviso?: string;   // passa: o passe automático ligado (passe.ts); aviso: o que de oponente vai resolver
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
 type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
@@ -421,12 +422,12 @@ async function retomaPartida() {
 }
 let retomou = false;
 let X1: any = null;
-function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }): void {
+function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string; aviso?: string }): void {
   const G = JG, prev = G.ultQ && G.ultQ !== Q ? G.ultQ : null; G.ultQ = Q;
   // o outro lado de quem virou (Ultra Magnus convertido): a imagem vem do Scryfall na hora e a tela redesenha
   const viradas = Q ? Q.j.flatMap((p: any) => p.perm.filter((x: any) => x.vira && !imgDe(x.n)).map((x: any) => x.n)) : [];
   if (viradas.length) buscaImagens(viradas).then(() => { if (JG === G && S.vm.k === 'eu' && S.vm.T.Q === Q) S.vm = { k: 'eu', T: { ...S.vm.T, n: (G.n = (G.n || 0) + 1) } }; });
-  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: !!G.passaAte } };
+  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: G.passaAte ? G.passaAte.modo : undefined, aviso: o.aviso } };
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
 async function jogaEu() {
@@ -460,7 +461,7 @@ async function avancaEu() {
     if (JG.rede && q.j !== JG.eu) {                                   // T47: a pergunta é do amigo; espera a escolha dele chegar
       JG.q = null; telaEu(q.quadro, { espera: `Vez de ${S.nomes[q.j] || 'seu amigo'}… esperando a escolha dele.` }); return;
     }
-    if (JG.passaAte && q.tipo === 'lanca' && passaSozinho(q)) { responde(-1); return; }
+    if (JG.passaAte && q.tipo === 'lanca' && await passaSozinho(q)) return;
     desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); salvaPartida(); return;
   }
   // acabou: vira a Mesa ao vivo normal, para rever a partida inteira lance a lance
@@ -473,17 +474,25 @@ async function avancaEu() {
   if (!G.rede) salvaPartida(G);   // a partida que acabou também volta depois de recarregar (como replay)
   abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
 }
-// reporte L9VK (16/12): "Passar até o meu turno" passa sozinho cada prioridade (só a de lançar/deixar resolver; bloqueio,
-// alvo e pagamento continuam perguntados) até começar o seu próximo turno. passaAte.viuOutro: já passou pelo turno de outro.
-function passaSozinho(q: any): boolean {
+// reporte L9VK (16/12) e 17/12: "Passar até o meu turno" / "Passar até algo novo acontecer" (passe.ts) passam sozinhos só a
+// prioridade de lançar/deixar resolver; desligam no começo do seu turno. Com mágica/gatilho de oponente na pilha, a tela
+// mostra o aviso um instante antes de passar (o jogador tem que ver o que resolve). true = passou (ou a tela mudou).
+const AVISO_MS = 1600;
+async function passaSozinho(q: any): Promise<boolean> {
   const eu = meuLugar();
-  if (q.da !== eu) JG.passaAte.viuOutro = true;
-  else if (JG.passaAte.viuOutro) { JG.passaAte = null; return false; }
-  return true;
+  if (decidirPasse(JG.passaAte, q, eu) === 'para') { JG.passaAte = null; return false; }
+  const aviso = avisoDoPasse(q, eu, S.nomes);
+  if (aviso) {
+    telaEu(q.quadro, { q, aviso });
+    await new Promise(res => { JG.acorda = res; setTimeout(res, AVISO_MS); });
+    if (!JG || JG.q !== q) return true;                                  // respondeu durante o aviso
+    if (!JG.passaAte) { desenhaEu(); return true; }                     // "Parar de passar" durante o aviso
+  }
+  responde(-1); return true;
 }
-function passaTurno() {
+function ligaPasse(modo: ModoPasse) {
   if (!JG || !JG.q || JG.q.tipo !== 'lanca') return;
-  JG.passaAte = { viuOutro: JG.q.da !== meuLugar() };
+  JG.passaAte = ligarPasse(modo, JG.q, meuLugar());
   responde(-1);
 }
 async function mostraPassos(ps: any[]) {
@@ -602,8 +611,9 @@ export function acao(a: Acao): string | void {
     case 'pararAn': pararAnalise(); return;
     case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
-    case 'passaTurno': passaTurno(); return;
-    case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: false } }; } return;
+    case 'passaTurno': ligaPasse('turno'); return;
+    case 'passaNovo': ligaPasse('novo'); return;
+    case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (JG.acorda) JG.acorda(); if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: undefined } }; } return;
     case 'desf': if (!JG || JG.rede) return; JG.passaAte = null; JG.esc.pop(); if (JG.escTxt) JG.escTxt.length = Math.min(JG.escTxt.length, JG.esc.length); JG.visto = 1e9; JG.q = null; avancaEu(); return;
     case 'sai': if (JG && JG.q) guardaUltima(JG.q.t ?? null, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;

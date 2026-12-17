@@ -1004,6 +1004,8 @@ html:has(.ja.cheia) { overflow: hidden; }
 .vpausa { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--ink-2); cursor: pointer; padding: 4px 8px; }
 .vpausa input { accent-color: var(--accent); width: 16px; height: 16px; }
 .vpausou { margin: 6px 0 0; font-size: .85rem; color: var(--accent-2); }
+.ja-aviso { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,190,60,.14); border: 1px solid rgba(255,190,60,.5); font-size: .9rem; animation: jaAviso .3s ease-out both; }
+@keyframes jaAviso { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .ja > .vreg { margin: 10px 0 0; }
 .vlog2 ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; font-size: .92rem; color: var(--ink-2); }
 .vlog2 li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 5px 8px; border-radius: 8px; }
