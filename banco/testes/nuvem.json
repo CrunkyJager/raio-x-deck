@@ -2378,6 +2378,131 @@
       "carta": "Aclazotz, Deepest Betrayal",
       "situacao": "morre",
       "espera": "volta virada e transformada em Temple of the Dead ({T}: {B})"
+    },
+    {
+      "carta": "Scene of the Crime",
+      "situacao": "{T} virando uma criatura sua desvirada",
+      "espera": "dá 1 mana de qualquer cor; entrou virada"
+    },
+    {
+      "carta": "Ugin's Labyrinth",
+      "situacao": "entrou exilando Ulamog da mão; {T} para mana",
+      "espera": "dá {C}{C}; sem carta exilada daria {C}"
+    },
+    {
+      "carta": "Spider-Sense",
+      "situacao": "conjurada por web-slinging ({U} + devolver criatura virada sua) mirando um feitiço",
+      "espera": "o feitiço é anulado e a criatura volta à mão"
+    },
+    {
+      "carta": "Settle the Wreckage",
+      "situacao": "oponente ataca com 3 criaturas; mira esse oponente",
+      "espera": "as 3 são exiladas e ele pode buscar até 3 terrenos básicos virados"
+    },
+    {
+      "carta": "Thalisse, Reverent Medium",
+      "situacao": "você criou 2 fichas no turno; passo final",
+      "espera": "cria 2 Espíritos 1/1 brancos voadores"
+    },
+    {
+      "carta": "Venat, Heart of Hydaelyn",
+      "situacao": "conjura 2 mágicas lendárias no mesmo turno",
+      "espera": "compra só 1 carta"
+    },
+    {
+      "carta": "Heroes' Podium",
+      "situacao": "você controla 3 criaturas lendárias",
+      "espera": "cada uma recebe +2/+2"
+    },
+    {
+      "carta": "Guardian Augmenter",
+      "situacao": "seu comandante 3/3 no campo",
+      "espera": "fica 5/5 com antimagia"
+    },
+    {
+      "carta": "Murkfiend Liege",
+      "situacao": "outra criatura sua verde e azul 2/2",
+      "espera": "fica 4/4 e desvira no passo de desvirar do oponente"
+    },
+    {
+      "carta": "Spectacular Showdown",
+      "situacao": "conjurada por sobrecarga com 2 criaturas no campo",
+      "espera": "cada uma recebe marcador de golpe duplo e fica incitada"
+    },
+    {
+      "carta": "Sylvan Tutor",
+      "situacao": "resolve",
+      "espera": "a criatura buscada fica no topo do grimório"
+    },
+    {
+      "carta": "Nalfeshnee",
+      "situacao": "você conjura Lightning Bolt do exílio",
+      "espera": "copia o Lightning Bolt, podendo escolher novo alvo"
+    },
+    {
+      "carta": "Hinterland Sanctifier",
+      "situacao": "outra criatura sua entra",
+      "espera": "você ganha 1 de vida"
+    },
+    {
+      "carta": "Reckless Handling",
+      "situacao": "o descarte ao acaso pega um artefato",
+      "espera": "cada oponente leva 2 de dano"
+    },
+    {
+      "carta": "Dina, Soul Steeper",
+      "situacao": "você ganha vida com dois oponentes",
+      "espera": "cada oponente perde 1"
+    },
+    {
+      "carta": "Cosmos Elixir",
+      "situacao": "seu passo final com 40 de vida (vida inicial 40)",
+      "espera": "você ganha 2; com 41 compraria 1"
+    },
+    {
+      "carta": "Rionya, Fire Dancer",
+      "situacao": "início do combate depois de 2 instantâneas no turno",
+      "espera": "cria 3 cópias da criatura alvo com pressa, exiladas no passo final"
+    },
+    {
+      "carta": "Voracious Hydra",
+      "situacao": "entra com X=3, modo dobrar",
+      "espera": "fica com 6 marcadores +1/+1 (6/7)"
+    },
+    {
+      "carta": "Genesis Hydra",
+      "situacao": "conjurada com X=4",
+      "espera": "revela 4 do topo e pode pôr permanente não-terreno de VM até 4 no campo; entra com 4 marcadores"
+    },
+    {
+      "carta": "Thousand-Faced Shadow",
+      "situacao": "entra por ninjutsu atacando com outro atacante",
+      "espera": "cria uma cópia desse atacante virada e atacando"
+    },
+    {
+      "carta": "Cyberman Patrol",
+      "situacao": "sua criatura artefato atacante é bloqueada",
+      "espera": "o jogador defensor perde 3"
+    },
+    {
+      "carta": "Arbor Adherent",
+      "situacao": "você tem outra criatura de resistência 5",
+      "espera": "a 2ª habilidade dá 5 manas"
+    },
+    {
+      "carta": "Blood Seeker",
+      "situacao": "uma criatura de um oponente entra",
+      "espera": "você pode fazer esse jogador perder 1"
+    },
+    {
+      "carta": "Glittering Massif",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T} dá {R} ou {W}; ciclar por {2}"
+    },
+    {
+      "carta": "Camellia, the Seedmiser",
+      "situacao": "você sacrifica 2 Comidas de uma vez",
+      "espera": "cria só 1 Esquilo 1/1 verde"
     }
   ]
 }

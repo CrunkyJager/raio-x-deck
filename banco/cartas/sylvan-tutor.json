@@ -1,0 +1,1 @@
+{"v":2,"n":"Sylvan Tutor","id":"935e0cac-51ee-4cb7-a209-f085e0f099ed","oracleHash":"409cf458","custo":{"p":["G"]},"vm":1,"ci":"G","cores":"G","tipos":["Sorcery"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"fx":[{"op":"embaralhar","quem":"voce"},{"op":"buscar","f":{"tipo":["Creature"]},"revelar":true,"para":"grimorio"}]}
