@@ -191,15 +191,18 @@ M.querRepetir = (e: Estado, p: Pergunta) => e.jogs[p.j].vida > 12 && e.jogs[p.j]
 Object.assign(H, {
   // "You may repeat this process any number of times" (Ad Nauseam): faz o fx e pergunta se repete. O estado muda entre as
   // perguntas: a fase fica no ctx e cada passo é uma etapa (pilha.ts rodarProc)
+  // enquanto (condição): "If you do, draw a card and repeat this process" (Cultivator Colossus) = repete SEM pergunta enquanto vale
   repetirTalvez: {
-    campos: ['fx'],
-    ok: (f: Efeito) => Array.isArray(f.fx) && f.fx.length > 0 && M.fxSuportado(f.fx, { topo: false }),
+    campos: ['fx', 'enquanto'],
+    ok: (f: Efeito) => Array.isArray(f.fx) && f.fx.length > 0 && M.fxSuportado(f.fx, { topo: false })
+      && (f.enquanto === undefined || (!!f.enquanto && M.seOk(f.enquanto))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
       const R = ctx.repT || (ctx.repT = { fase: 'fazer', n: 0 }), fonte = (e.objs[ctx.este] || {}).n;
       for (;;) {
         if (R.fase === 'fazer') { for (const g of f.fx) M.executar(e, g, ctx, ask); R.fase = 'perguntar'; R.n++; if (ask.etapa) ask.etapa(); }
-        if (R.n > 500 || ask(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'repetir', fonte }).a !== 'sim') { ctx.repT = null; return; }
-        R.fase = 'fazer'; if (ask.etapa) ask.etapa();
+        const segue = f.enquanto ? M.condicao(e, f.enquanto, ctx) : ask(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'repetir', fonte }).a === 'sim';
+        if (R.n > 500 || !segue) { ctx.repT = null; return; }
+        R.fase = 'fazer'; ctx.pagou = undefined; if (ask.etapa) ask.etapa();   // o "se fizer" de cada volta é o dela
       }
     },
   },

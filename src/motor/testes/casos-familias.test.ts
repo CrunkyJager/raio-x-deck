@@ -436,3 +436,14 @@ test('701.16 — olhar, vidência e vigiar 0: nenhuma carta vista, o grimório f
   M.executar(e, { op: 'videncia', quem: 'voce', qtd: 0 }, ctx, ask); M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 0 }, ctx, ask);
   expect([perg, e.jogs[0].zonas.mao.length - m0, e.jogs[0].zonas.grimorio]).toEqual([[], 0, g0]);
 });
+
+// 608.2 (família "repita o processo se fez"): "If you do, draw a card and repeat this process" (Cultivator Colossus) repete
+// SEM pergunta enquanto fez; estava escrito com o "you may repeat" do Ad Nauseam e o agente repetia sem terreno, em laço.
+// repetirTalvez com enquanto (condição). Grist, the Hunger Tide +1: moeu Inseto → lealdade e repete; parou no não-Inseto
+test('608.2 — repetir enquanto: Grist +1 repete enquanto mói Inseto (dois Insetos e um Urso: três fichas, +2 de lealdade)', () => {
+  const e = cena({ campo: [[0, 'Grist, the Hunger Tide', { obj: { marc: { loyalty: 3 } } }]] }), g = objN(e, 0, 'Grist, the Hunger Tide');
+  e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.por(0, 'Duskshell Crawler', { zona: 'grimorio' }); e.por(0, 'Giant Adephage', { zona: 'grimorio' });
+  const ctx: any = { voce: 0, este: g.id, lki: {} };
+  for (const fx of M.carta('Grist, the Hunger Tide').atv[0].fx) M.executar(e, fx, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  expect([noCampo(e, 0).filter(n => n.includes('Insect')).length, g.marc.loyalty]).toEqual([3, 5]);
+});

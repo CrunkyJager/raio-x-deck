@@ -237,7 +237,7 @@ prova('Cultivator Colossus', 'posso parar no meio da repetição: com 2 terrenos
 prova('Cultivator Colossus', 'sem terreno na mão (só um artefato) nada é posto nem comprado — Sol Ring segue na mão', () => {
   const e = colosso([], [GB]); naMaoDe(e, 0, SR); const g = grim(e); joga(e, CC, colF(e)); igual(nTerr(e), 7); igual(grim(e), g, 'sem compra'); ok(noMao(e).includes(SR), 'Sol Ring segue na mão'); igual(pt(e, objN(e, 0, CC)), [7, 7]);
 });
-reprovada('Cultivator Colossus', 'sem terreno na mão o processo simplesmente acaba (o "repita" só vale se eu pus um terreno): com a mão sem terreno o agente básico resolve a entrada', 'com a mão sem terreno o motor pergunta "pode pôr?" e "repetir?" em laço sem fim (a pergunta de repetir é feita mesmo quando nenhum terreno foi posto): resolveTudo estoura as 200 respostas com o agente básico', () => {
+prova('Cultivator Colossus', 'sem terreno na mão o processo simplesmente acaba (o "repita" só vale se eu pus um terreno): com a mão sem terreno o agente básico resolve a entrada', () => {
   const e = colosso([], [GB]); joga(e, CC); igual(nTerr(e), 7);
 });
 prova('Cultivator Colossus', 'o terreno posto entra VIRADO (não paga mana nesse turno) e é um terreno de verdade', () => {
