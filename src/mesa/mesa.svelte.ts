@@ -8,6 +8,7 @@ import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
+import { respostaVale } from './resposta';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
@@ -499,8 +500,9 @@ async function mostraPassos(ps: any[]) {
 export function contaPerm(Q: any): Record<string, number>[] | null { return Q ? Q.j.map((p: any) => { const m: Record<string, number> = {}; p.perm.forEach((x: any) => { m[x.n] = (m[x.n] || 0) + 1; }); return m; }) : null; }
 // no começo da partida a mesa rola para a tela inteira, longe do cabeçalho
 async function rolaMesa() { if (!JG || JG.rolou) return; await tick(); const m = document.querySelector('.ja'); if (m && JG && !JG.rolou) { JG.rolou = true; const nav = document.querySelector('nav, .tabs'), h = nav ? nav.getBoundingClientRect().height : 0; window.scrollTo({ top: m.getBoundingClientRect().top + scrollY - h - 16, behavior: 'smooth' }); } }
-function responde(v: any) {
-  if (!JG) return; if (JG.q) { try { (JG.escTxt ||= [])[JG.esc.length] = textoEscolha(JG.q, v); } catch (_) { /* texto é ajuda */ } } JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
+function responde(v: any, n?: number) {
+  if (!respostaVale(JG, n)) return;   // ULPY (16/12): clique velho não vira resposta da pergunta seguinte (resposta.ts)
+  if (JG.q) { try { (JG.escTxt ||= [])[JG.esc.length] = textoEscolha(JG.q, v); } catch (_) { /* texto é ajuda */ } } JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
   if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, trava: true } };
   avancaEu();
 }
@@ -560,7 +562,7 @@ async function x1Comeca(msg: any, eu: number) {
 }
 
 // ---------- ações que as telas mandam ----------
-type Acao = { tipo: string; k?: any };
+type Acao = { tipo: string; k?: any; n?: number };
 /** tudo que a tela pede passa por aqui; devolve um texto quando a ação tem resposta para mostrar (ex.: deck de amigo) */
 export function acao(a: Acao): string | void {
   const k = a.k;
@@ -607,7 +609,7 @@ export function acao(a: Acao): string | void {
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'resp': responde(k); return;
+    case 'resp': responde(k, a.n); return;
     case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); } return;
     case 'atk': if (JG && JG.q) responde({ alvo: JG.alvo, at: [...JG.sel].map((j: number) => JG.q.ops[j].v) }); return;
     case 'nao': if (JG && JG.q) responde({ alvo: JG.q.alvos[0].v, at: [] }); return;
