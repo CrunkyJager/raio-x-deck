@@ -503,6 +503,131 @@
       "carta": "Woe Strider",
       "situacao": "conjurada com fuga ({3}{B}{B}, exilar 4 do cemitério)",
       "espera": "entra com 2 marcadores +1/+1 e cria um Bode 0/1; sacrificar outra criatura: vidência 1"
+    },
+    {
+      "carta": "Wooded Ridgeline",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; depois {T}: dá {R} ou {G}"
+    },
+    {
+      "carta": "Multani, Yavimaya's Avatar",
+      "situacao": "5 terrenos seus no campo e 2 cartas de terreno no seu cemitério",
+      "espera": "é 7/7 com alcance e atropelar"
+    },
+    {
+      "carta": "Patrolling Peacemaker",
+      "situacao": "entra; depois um oponente mira uma criatura sua",
+      "espera": "entra com dois +1/+1 e proliferar põe o terceiro"
+    },
+    {
+      "carta": "Defense Grid",
+      "situacao": "no seu turno, oponente conjura Counterspell",
+      "espera": "paga {3} a mais; no turno dele a mágica dele custa o normal"
+    },
+    {
+      "carta": "Bloodline Pretender",
+      "situacao": "escolhe Elf ao entrar; entra outro Elf seu",
+      "espera": "ganha um +1/+1; entrar um Goblin não dá nada"
+    },
+    {
+      "carta": "Twisted Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Swamp, Mountain ou Forest básico e põe virado, embaralha"
+    },
+    {
+      "carta": "Crystal Barricade",
+      "situacao": "oponente dá 3 de dano (Lightning Bolt) numa criatura sua",
+      "espera": "dano prevenido; o Bolt não pode mirar você"
+    },
+    {
+      "carta": "Aven Interrupter",
+      "situacao": "lampejo em resposta a um feitiço do oponente",
+      "espera": "a mágica sai da pilha para o exílio (não resolve)"
+    },
+    {
+      "carta": "Inkmoth Nexus",
+      "situacao": "paga {1} e ataca, sem bloqueio",
+      "espera": "1/1 voar e infectar: o defensor leva 1 marcador de veneno, não perde vida"
+    },
+    {
+      "carta": "Hostage Taker",
+      "situacao": "entra mirando o artefato do oponente",
+      "espera": "o artefato vai ao exílio; você pode conjurá-lo com qualquer mana; se o Taker sair antes, ele volta"
+    },
+    {
+      "carta": "Scorched Geyser",
+      "situacao": "entra com 1 terreno básico seu",
+      "espera": "entra virada; com 2 básicos, desvirada"
+    },
+    {
+      "carta": "Urabrask // The Great Work",
+      "situacao": "você conjura uma instantânea",
+      "espera": "1 de dano no oponente alvo e {R} na reserva"
+    },
+    {
+      "carta": "Starscape Cleric",
+      "situacao": "você ganha 3 de vida de uma vez, mesa com 3 oponentes",
+      "espera": "cada oponente perde 1 (um gatilho)"
+    },
+    {
+      "carta": "Solitude",
+      "situacao": "conjurada por evocar (exila carta branca), mira criatura 4/4 do oponente",
+      "espera": "a criatura é exilada, o dono dela ganha 4 e Solitude é sacrificada"
+    },
+    {
+      "carta": "Thassa, God of the Sea",
+      "situacao": "devoção ao azul 3",
+      "espera": "não é criatura; na sua manutenção vidência 1"
+    },
+    {
+      "carta": "Multiversal Passage",
+      "situacao": "escolhe Island e não paga 2 de vida",
+      "espera": "entra virada e é uma Island"
+    },
+    {
+      "carta": "Gix, Yawgmoth Praetor",
+      "situacao": "sua criatura dá dano de combate a um oponente",
+      "espera": "o controlador dela pode pagar 1 de vida e comprar 1"
+    },
+    {
+      "carta": "Abundance",
+      "situacao": "compra com a substituição (escolhe terreno)",
+      "espera": "falta: revela até achar terreno, o resto vai ao fundo"
+    },
+    {
+      "carta": "Temur Sabertooth",
+      "situacao": "paga {1}{G} e devolve outra criatura sua à mão",
+      "espera": "Sabertooth fica indestrutível até o fim do turno; sem devolver, não"
+    },
+    {
+      "carta": "Teshar, Ancestor's Apostle",
+      "situacao": "conjura um artefato com Grizzly Bears no cemitério",
+      "espera": "Grizzly Bears volta ao campo"
+    },
+    {
+      "carta": "Junk Diver",
+      "situacao": "morre com Sol Ring no seu cemitério",
+      "espera": "Sol Ring volta para a mão"
+    },
+    {
+      "carta": "Sire of Seven Deaths",
+      "situacao": "oponente mira com Murder",
+      "espera": "o oponente paga 7 de vida ou a mágica é anulada"
+    },
+    {
+      "carta": "Varragoth, Bloodsky Sire",
+      "situacao": "atacou neste turno; paga {1}{B} mirando você",
+      "espera": "busca uma carta e põe no topo; sem atacar não ativa"
+    },
+    {
+      "carta": "Maha, Its Feathers Night",
+      "situacao": "oponente controla uma 4/4",
+      "espera": "ela fica 4/1"
+    },
+    {
+      "carta": "Shattered Landscape",
+      "situacao": "ciclar por {R}{W}{B}",
+      "espera": "descarta e compra 1"
     }
   ]
 }
