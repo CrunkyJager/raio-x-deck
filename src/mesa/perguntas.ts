@@ -7,12 +7,17 @@ import { SALA_TEXTO } from './salas';
 import { resumirEfeito, resumirPermanente } from './resumo-efeito';
 const MARC_PT: Record<string, string> = { poison: 'veneno', veneno: 'veneno', energy: 'energia', experience: 'experiência', rad: 'radiação', ticket: 'bilhete', loyalty: 'lealdade', charge: 'carga', time: 'tempo', lore: 'saga', oil: 'óleo', shield: 'escudo', stun: 'atordoar' };
 
+/** marcadores de um objeto ou jogador, como a pergunta de proliferar mostra (17/12): "+1/+1 ×3, veneno 1" */
+export function marcadoresTexto(ms: Record<string, number>): string {
+  return Object.entries(ms || {}).filter(([, n]) => n > 0).map(([t, n]) => /^[+-]\d+\/[+-]\d+$/.test(t) ? `${t} ×${n}` : `${MARC_PT[t] || t} ${n}`).join(', ');
+}
+
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
 const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
   ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
   buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
-  cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', cmdMao: 'Seu comandante iria para a mão ou o grimório. Para onde ele vai?', ordemSubst: 'Mais de uma substituição vale: qual se aplica?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha',
+  cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', cmdMao: 'Seu comandante iria para a mão ou o grimório. Para onde ele vai?', ordemSubst: 'Mais de uma substituição vale: qual se aplica?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha quem ganha +1 de cada marcador que já tem',
   masmorra: 'Aventurar: em qual masmorra entrar?', sala: 'Aventurar: para qual sala seguir?', evitarPerda: 'Perder vida ou pagar para não perder?',
   atacado: 'Ela entra atacando: quem ela ataca?', custoOu: 'Qual custo adicional você paga?', dividir: 'Dividir: quanto vai para este alvo?', presente: 'Presente: para qual oponente?',
   jogar: 'Pode conjurar uma destas agora', opcao: 'Como vai conjurar?', concessao: 'Qual criatura a concessão vai encantar?', encantar: 'O que a Aura vai encantar?', cavar: 'Escolha a carta' };
@@ -69,7 +74,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
     const ob = op.id !== undefined ? e.objs[op.id] : null;
     switch (op.a) {
       case 'alvo': return op.jog !== undefined ? nomeJ(op.jog) : `${nomeOp(e.objs[op.o])} (${nomeJ(e.objs[op.o].ctrl)})`;
-      case 'pronto': return 'Pronto';
+      case 'pronto': return p.tipo === 'proliferar' ? 'Pronto (os escolhidos ganham +1)' : 'Pronto';
       case 'pilha': return op.id !== undefined ? `${nomeOp(ob)} → pilha ${op.v + 1}` : `${p.ctx && p.ctx.pega ? 'Ficar com' : 'Escolher'} a pilha ${op.v + 1}`;   // Liliana of the Veil, Fact or Fiction
       case 'sim': return 'Sim'; case 'nao': return 'Não';
       case 'modo': { const fx = p.ctx && p.ctx.modos ? p.ctx.modos[op.m] : null, oq = fx ? [...new Set((Array.isArray(fx) ? fx : fx.fx || [fx]).map((x: any) => x && x.op).filter(Boolean))].join(', ') : ''; return 'Modo ' + (op.m + 1) + (oq ? ' — ' + oq : ''); }
@@ -94,8 +99,8 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'naoPagar': return p.tipo === 'custoCombate' ? (p.ctx.tipo === 'atacar' ? 'Não pagar (essas não atacam)' : 'Não pagar (essas não bloqueiam)') : 'Não pagar (entra virado)'; case 'revelar': return 'Revelar ' + nomeOp(e.objs[op.rid]);
       case 'proliferar': {   // reporte W0LA (16/12): dizer o que cada um ganha (+1 de cada tipo de marcador que já tem, 701.34a)
         const ms: Record<string, number> = op.jog !== undefined ? { ...(e.jogs[op.jog].veneno ? { veneno: e.jogs[op.jog].veneno } : {}), ...(e.jogs[op.jog].marc || {}) } : (ob && ob.marc) || {};
-        const l = Object.entries(ms).filter(([, n]) => n > 0).map(([t, n]) => `${MARC_PT[t] || t} ${n} → ${n + 1}`);
-        return (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob)) + (l.length ? ` (+1 ${l.join(', ')})` : '');
+        const dono = ob && ob.ctrl !== s.daVez ? ` (de ${nomeJ(ob.ctrl)})` : '', l = marcadoresTexto(ms);   // 17/12: "+1/+1 ×3", "veneno 1"
+        return (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(ob) + dono) + (l ? ` · ${l}` : '');
       }
       case 'todos': return 'Todas as criaturas → ' + (op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o]));
       case 'atacar': return `${nomeOp(ob)} → ${op.jog !== undefined ? nomeJ(op.jog) : nomeOp(e.objs[op.o])}`;
