@@ -280,7 +280,7 @@ const lista3 = () => { const l: string[] = []; const e = classe(8, [[0, MT], [0,
 prova('Druid Class', 'nível 3 ({4}{G}): uma terra minha vira criatura com P/T = número de terrenos que controlo (aqui 9), continua sendo terra e tem pressa', () => {
   const e = nivel3([[0, MT]], MT); const t = objN(e, 0, MT); ok(M.temTipo(e, t, 'Creature') && M.temTipo(e, t, 'Land'), 'criatura e terra'); igual(pt(e, t), [9, 9], 'P/R = terrenos: 8 Florestas + Montanha'); ok(kw(e, t, 'pressa'), 'pressa');
 });
-reprovada('Druid Class', 'nível 3: o poder/resistência acompanha a contagem (terra nova entra: sobe; terra destruída: cai)', 'P/R da terra-criatura fica fixo em 9 (a contagem de terrenos no momento da animação): com 10 e 11 terrenos continua 9/9, nem depois de passar o turno atualiza', () => {
+prova('Druid Class', 'nível 3: o poder/resistência acompanha a contagem (terra nova entra: sobe; terra destruída: cai)', () => {
   const e = nivel3([[0, MT]], MT); const t = objN(e, 0, MT); igual(pt(e, t), [9, 9]); entra(e, FO); igual(pt(e, t), [10, 10], 'uma terra a mais');
   const f = objN(e, 0, FO); morre(e, f); igual(pt(e, t), [9, 9], 'uma a menos');
 });
@@ -571,7 +571,7 @@ prova('Ingenious Artillerist', 'artefato meu entra (Sol Ring conjurado): 1 de da
 prova('Ingenious Artillerist', 'artefato que também é criatura (Ornithopter) conta: 1 de dano', () => {
   const e = artilheiro([[0, MT]], [[0, OT], A]); joga(e, OT); igual(vida(e, 1), 39);
 });
-reprovada('Ingenious Artillerist', '"um ou mais … tanto dano": dois Tesouros ao mesmo tempo (Pirate\'s Pillage) = 2 de dano, um só gatilho', 'com dois Tesouros criados juntos pelo Pirate\'s Pillage o dano é 1 (40 → 39), não 2: "that much" não conta os artefatos que entraram ao mesmo tempo', () => {
+prova('Ingenious Artillerist', '"um ou mais … tanto dano": dois Tesouros ao mesmo tempo (Pirate\'s Pillage) = 2 de dano, um só gatilho', () => {
   const e = artilheiro(terr(4, MT), [[0, PPI], [0, HG], A]); joga(e, PPI, escolhe(e, HG)); igual(tesouros(e).length, 2, 'dois Tesouros'); igual(vida(e, 1), 38, 'dois de dano');
 });
 prova('Ingenious Artillerist', 'terreno e criatura sem ser artefato não disparam (Hill Giant, Mountain)', () => {
@@ -774,11 +774,11 @@ const alarme = (extra: any[] = [], mao: any[] = [A]) => cena({ campo: [[0, IAL],
 prova('Intruder Alarm', '{2}{U} encantamento: custo e cor', () => {
   ok(podeConjurar(cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, IAL], A] }), IAL), 'três com azul'); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, IAL], A] }), IAL), 'sem azul não'); ok(!podeConjurar(cena({ campo: terr(2, IS), mao: [[0, IAL], A] }), IAL), 'dois não');
 });
-reprovada('Intruder Alarm', 'criaturas não desviram no desvirar do controlador: minha criatura virada segue virada no meu próximo turno; sem o Alarme desvira', 'a estática naoDesvira só vale para "este" (desvirar.ts: afeta === \'este\'): com o filtro "toda criatura" a Intruder Alarm não impede nada e a criatura desvira no passo de desvirar', () => {
+prova('Intruder Alarm', 'criaturas não desviram no desvirar do controlador: minha criatura virada segue virada no meu próximo turno; sem o Alarme desvira', () => {
   const e = cena({ campo: [...terr(3, IS), [0, GB, { virada: true }]], mao: [[0, IAL], A] }); joga(e, IAL); proxTurnoMeu(e); ok(objN(e, 0, GB).virada, 'segue virada');
   const f = cena({ campo: [[0, GB, { virada: true }]], mao: [A] }); proxTurnoMeu(f); ok(!objN(f, 0, GB).virada, 'controle: sem o Alarme desvira');
 });
-reprovada('Intruder Alarm', 'vale para as criaturas do oponente também: a criatura dele virada segue virada no desvirar dele', 'mesma causa: a estática naoDesvira com filtro de criaturas é ignorada e a criatura do oponente desvira normalmente no turno dele', () => {
+prova('Intruder Alarm', 'vale para as criaturas do oponente também: a criatura dele virada segue virada no desvirar dele', () => {
   const e = alarme([[1, GB, { virada: true }]]); andaAte(e, 'manutencao'); ok(e.turno.ativo === 1); ok(objN(e, 1, GB).virada, 'a do oponente segue virada no turno dele');
 });
 prova('Intruder Alarm', 'terrenos e artefatos desviram normalmente no meu desvirar (o Alarme só fala de criaturas)', () => {
