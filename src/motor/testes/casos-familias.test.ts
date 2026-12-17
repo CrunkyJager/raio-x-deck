@@ -380,3 +380,15 @@ test('700.2 — carta modal sem falta: todos os modos têm suporte', async () =>
   for (const [n, c] of Object.entries<any>(bancoProprio())) if (!(c.falta || []).length) [c, ...(c.atv || []), ...(c.gat || [])].forEach((x: any) => anda(n, x.fx));
   expect(ruins).toEqual([]);
 });
+
+// 508.1 + 603.2 (família "whenever you attack a player"): é um disparo por jogador atacado (evento atacaJogador, sem os que
+// só tiveram planeswalker atacado); estava escrito com atacantesDeclarados, uma vez por combate. Long-Range Sensor com três
+// jogadores: atacando os dois oponentes, dois marcadores
+test('508.1 — Long-Range Sensor: atacar dois jogadores dá dois marcadores; um jogador, um', () => {
+  const ataca = (alvos: number[]) => {
+    const e = cena({ jogs: 3, campo: [[0, 'Long-Range Sensor'], [0, 'Grizzly Bears'], [0, 'Hill Giant']], mao: [[0, 'Ornithopter']] });
+    ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: alvos[0] }); atacaCom(e, objN(e, 0, 'Hill Giant'), { jog: alvos[1] }); fecha(e, 'atacar');
+    andaAte(e, 'principal2'); return Object.values(objN(e, 0, 'Long-Range Sensor').marc).reduce((s: number, n: any) => s + n, 0);
+  };
+  expect([ataca([1, 2]), ataca([1, 1])]).toEqual([2, 1]);
+});
