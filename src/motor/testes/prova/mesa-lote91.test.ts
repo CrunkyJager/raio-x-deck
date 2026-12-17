@@ -150,7 +150,7 @@ prova('Lively Dirge', 'Spree: cada modo soma o custo ao {1}{B}: +{1} (buscar) co
   ok(podeConjurar(cena({ campo: terr(3, SW), mao: [[0, LD], A] }), LD), 'três'); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, LD], A] }), LD), 'sem preto não');
   igual(ofertaModos(3), ['sem:buscar'], 'com 3: só o buscar ({1}{B}+{1}) (modo único não pergunta)'); igual(ofertaModos(4), [0, 1], 'com 4: os dois'); igual(ofertaModos(5, 0), [1], 'com 5 depois de buscar ainda cabe reanimar ({1}{B}+{1}+{2})'); igual(ofertaModos(4, 0), ['sem:buscar'], 'com 4 buscar + reanimar não cabe ({1}{B}+{1}+{2} = 5)');
 });
-reprovada('Lively Dirge', 'Spree exige escolher ao menos um modo: com dois terrenos ({1}{B}) não deveria conjurar', 'conjura só por {1}{B} sem modo nenhum e resolve sem efeito (mesma família do Smuggler\'s Surprise)', () => {
+prova('Lively Dirge', 'Spree exige escolher ao menos um modo: com dois terrenos ({1}{B}) não deveria conjurar', () => {
   ok(!podeConjurar(cena({ campo: terr(2, SW), mao: [[0, LD], A] }), LD), 'dois terrenos: sem modo pago não conjura');
 });
 prova('Lively Dirge', 'modo +{1}: procuro qualquer carta do grimório, ponho no cemitério e embaralho (não vai à mão)', () => {
