@@ -537,7 +537,7 @@ prova('Jidoor, Aristocratic Capital', 'com três jogadores o alvo é UM oponente
 const BP = 'Birthing Pod';
 const podAtiva = (e: any, f: (p: any) => number) => { ativa(e, BP); resolveTudo(e, f); };
 const sacrifica = (e: any, n: string) => (p: any) => ['sacrificar', 'escolherCarta', 'escolher', 'custo'].includes(p.tipo) ? p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === n) || (o.o !== undefined && e.objs[o.o]?.n === n)) : -1;
-reprovada('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', 'com Floresta livre o motor paga 2 de vida sem perguntar (vida 38) e deixa a Floresta desvirada; a escolha do híbrido nunca é oferecida', () => {
+prova('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', () => {
   const v = cena({ campo: [...terrenos(3, 0, W), [0, FO]], mao: [[0, BP]] }); joga(v, BP); ok(noCampo(v, 0).includes(BP)); igual(vida(v, 0), 40, 'pagou {G}: sem perder vida'); ok(virados(v, FO) === 1, 'a Floresta pagou o {G}');
 });
 prova('Birthing Pod', '{3}{G/P} artefato: sem verde o híbrido de Phyrexia se paga com 2 de vida (só dois terrenos não bastam)', () => {
