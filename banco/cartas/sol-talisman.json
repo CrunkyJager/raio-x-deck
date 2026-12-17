@@ -1,0 +1,1 @@
+{"v":2,"n":"Sol Talisman","id":"867f0cdf-cf75-40f0-bf1e-ccb92e55e9a3","oracleHash":"d259df17","vm":0,"ci":"","cores":"","tipos":["Artifact"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"kw":[{"k":"suspender","n":3,"custo":{"g":1}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["C"],"qtd":2}]}]}

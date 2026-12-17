@@ -1,0 +1,1 @@
+{"v":2,"n":"Faerie Seer","id":"b2e65e8b-5f08-4cc2-ab1d-00f8903dbea2","oracleHash":"ed6074df","custo":{"p":["U"]},"vm":1,"ci":"U","cores":"U","tipos":["Creature"],"sub":["Faerie","Wizard"],"pt":[1,1],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"kw":[{"k":"voar"}],"gat":[{"ev":"entra","quem":{"este":true},"fx":[{"op":"videncia","quem":"voce","qtd":2}]}]}
