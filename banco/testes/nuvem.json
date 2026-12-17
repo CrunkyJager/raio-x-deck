@@ -1,0 +1,133 @@
+{
+ "bloco": "nuvem",
+ "por": "nuvem",
+ "em": "2026-12-17",
+ "nota": "SPIRITSEER na nuvem: 25 cartas novas escritas do Oracle",
+ "casos": [
+  {
+   "carta": "Hengegate Pathway",
+   "situacao": "jogada pela face de trás (Mistgate Pathway)",
+   "espera": "{T}: dá {U}; não dá {W}"
+  },
+  {
+   "carta": "Concealed Courtyard",
+   "situacao": "entra com 3 outros terrenos seus",
+   "espera": "entra virada; com 2 ou menos, desvirada"
+  },
+  {
+   "carta": "Waterlogged Grove",
+   "situacao": "{T} para mana",
+   "espera": "paga 1 de vida e dá {G} ou {U}"
+  },
+  {
+   "carta": "Branchloft Pathway",
+   "situacao": "jogada pela frente",
+   "espera": "{T}: dá {G}; a face Boulderloft daria {W}"
+  },
+  {
+   "carta": "Darkbore Pathway",
+   "situacao": "jogada pela face de trás (Slitherbore Pathway)",
+   "espera": "{T}: dá {G}"
+  },
+  {
+   "carta": "Mount Doom",
+   "situacao": "{1}{B}{R}, {T} com dois oponentes",
+   "espera": "cada oponente leva 1 de dano"
+  },
+  {
+   "carta": "Zopandrel, Hunger Dominus",
+   "situacao": "início do combate com uma 3/3 sua",
+   "espera": "a 3/3 fica 6/6 até o fim do turno"
+  },
+  {
+   "carta": "Notion Thief",
+   "situacao": "oponente compra a 2ª carta no turno (efeito)",
+   "espera": "ele não compra e você compra 1; a compra da etapa de compra dele segue normal"
+  },
+  {
+   "carta": "Junji, the Midnight Sky",
+   "situacao": "morre, modo 2 com Grizzly Bears no cemitério do oponente",
+   "espera": "Grizzly Bears entra sob seu controle e você perde 2"
+  },
+  {
+   "carta": "Bane of Progress",
+   "situacao": "entra com 2 artefatos e 1 encantamento no campo",
+   "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (5/5)"
+  },
+  {
+   "carta": "Skyclave Apparition",
+   "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
+   "espera": "Sol Ring exilado; ao sair, o dono do Sol Ring cria uma Ilusão azul 1/1"
+  },
+  {
+   "carta": "Kogla, the Titan Ape",
+   "situacao": "ataca um oponente com Sol Ring",
+   "espera": "destrói o Sol Ring dele"
+  },
+  {
+   "carta": "Vorinclex, Monstrous Raider",
+   "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
+   "espera": "ela recebe 2"
+  },
+  {
+   "carta": "Vexing Bauble",
+   "situacao": "oponente conjura mágica sem gastar mana",
+   "espera": "a mágica é anulada"
+  },
+  {
+   "carta": "Aven Mindcensor",
+   "situacao": "conjurada no turno do oponente",
+   "espera": "pode conjurar com lampejo; 2/1 voadora"
+  },
+  {
+   "carta": "Saryth, the Viper's Fang",
+   "situacao": "outra criatura sua virada e outra desvirada",
+   "espera": "a virada tem toque mortífero; a desvirada tem antimagia"
+  },
+  {
+   "carta": "Tendershoot Dryad",
+   "situacao": "manutenção de um oponente",
+   "espera": "você cria um Saproling 1/1 verde"
+  },
+  {
+   "carta": "Jadar, Ghoulcaller of Nephalia",
+   "situacao": "sua etapa final sem criatura com decaída",
+   "espera": "cria um Zumbi 2/2 preto com decaída"
+  },
+  {
+   "carta": "Vigor",
+   "situacao": "outra criatura sua levaria 3 de dano",
+   "espera": "o dano é prevenido"
+  },
+  {
+   "carta": "Soul-Guide Lantern",
+   "situacao": "{T}, sacrifica",
+   "espera": "exila o cemitério de cada oponente"
+  },
+  {
+   "carta": "Thassa, Deep-Dwelling",
+   "situacao": "devoção ao azul 3",
+   "espera": "não é criatura (indestrutível encantamento)"
+  },
+  {
+   "carta": "Keeper of the Accord",
+   "situacao": "etapa final de oponente com mais criaturas que você",
+   "espera": "cria um Soldado 1/1 branco"
+  },
+  {
+   "carta": "Mirage Mirror",
+   "situacao": "{2} mirando Sol Ring",
+   "espera": "vira cópia do Sol Ring até o fim do turno"
+  },
+  {
+   "carta": "Endurance",
+   "situacao": "conjurada pelo evocar (exila carta verde da mão)",
+   "espera": "entra, o gatilho põe o cemitério alvo no fundo do grimório e ela é sacrificada"
+  },
+  {
+   "carta": "Palantír of Orthanc",
+   "situacao": "sua etapa final, o oponente não deixa você comprar (1º marcador)",
+   "espera": "1 marcador de influência, vidência 2, você mói 1 e ele perde o valor de mana da carta moída"
+  }
+ ]
+}
