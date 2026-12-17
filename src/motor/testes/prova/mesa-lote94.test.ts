@@ -46,8 +46,9 @@ prova("Valgavoth's Lair", 'Encantamento Terreno sem custo de mana: não se conju
   const e = cena({ mao: [[0, VL], A] }); ok(!podeConjurar(e, VL), 'terreno não se conjura');
   terreno(e, VL, cor('R')); const o = objN(e, 0, VL); ok(o.virada, 'entra virado'); ok(M.temTipo(e, o, 'Land') && M.temTipo(e, o, 'Enchantment'), 'Encantamento Terreno'); igual(M.dadoDe(e, o).cores ?? '', '', 'incolor');
 });
-reprovada("Valgavoth's Lair", 'Hexproof: eu posso mirar a minha própria Lair (com Disenchant, sendo ela o único alvo)', 'o banco lê "Hexproof" como manto (shroud): nem o dono consegue mirar, e a palavra-chave antimagia (hexproof) não existe nela', () => {
-  const e = cena({ campo: [[0, PL], [0, PL], [0, VL]], mao: [[0, 'Disenchant'], A] }); ok(podeConjurar(e, 'Disenchant'), 'Disenchant em mim mesmo'); ok(kw(e, objN(e, 0, VL), 'antimagia'), 'hexproof');
+prova("Valgavoth's Lair", 'Hexproof: eu posso mirar a minha própria Lair (com Disenchant, sendo ela o único alvo)', () => {
+  const e = cena({ campo: [[0, PL], [0, PL], [0, VL]], mao: [[0, 'Disenchant'], A] }); ok(podeConjurar(e, 'Disenchant'), 'Disenchant em mim mesmo');
+  ok(kw(e, objN(e, 0, VL), 'antimagia'), 'hexproof'); ok(!kw(e, objN(e, 0, VL), 'manto'), 'não é shroud');
 });
 prova("Valgavoth's Lair", 'o oponente não pode mirar nela com Disenchant (só em outro encantamento meu)', () => {
   const e = cena({ campo: [[0, VL], [0, 'Ghostly Prison']], mao: [A] }); const l: string[] = [];

@@ -32,3 +32,20 @@ test('Oracle "combate adicional seguido de principal adicional": banco com faseE
   expect(vistas.length).toBeGreaterThanOrEqual(5);
   expect(ruim).toEqual([]);
 });
+
+// CR 702.11 × 702.18: "Hexproof" (só o OPONENTE não mira) é `antimagia`; "Shroud" (ninguém mira, nem o dono) é `manto`.
+// Os nomes em português confundem: Valgavoth's Lair (lote 94) tinha manto e o dono não mirava a própria Lair;
+// Argothian Enchantress e Wall of Denial tinham o contrário. Linha de palavra-chave do Oracle × kw da carta.
+test('Oracle "Hexproof"/"Shroud" como palavra-chave da carta: kw antimagia/manto, nunca trocados', () => {
+  const linha = (t: string, k: string) => new RegExp(`(^|\\n)([A-Z][a-z]+( [a-z]+)?, )*${k}(,|\\n|$| \\()`).test(t);
+  const ruim: string[] = []; let vistas = 0;
+  for (const n of Object.keys(db)) {
+    const t = String((cdb[n] as any)?.[3] ?? ''), kws = ((db[n] as any).kw || []).map((x: any) => x.k);
+    const hex = linha(t, 'Hexproof'), man = linha(t, 'Shroud');
+    if (!hex && !man) continue;
+    vistas++;
+    if ((hex && (!kws.includes('antimagia') || (!man && kws.includes('manto')))) || (man && (!kws.includes('manto') || (!hex && kws.includes('antimagia'))))) ruim.push(n);
+  }
+  expect(vistas).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});

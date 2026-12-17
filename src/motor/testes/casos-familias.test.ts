@@ -202,3 +202,13 @@ test('família "mana por contagem" — oponentes atacados neste turno: a Baliza 
   expect(e.jogs[1].vida).toBe(38);
   expect(bat().flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p)).sort()).toEqual(['B', 'G', 'R', 'U', 'W']);
 });
+
+// 702.11 × 702.18: hexproof (antimagia) só barra o oponente; shroud (manto) barra todo mundo, inclusive o dono
+// (família "hexproof × shroud": Valgavoth's Lair, Argothian Enchantress, Wall of Denial estavam trocados no banco)
+test('702.18 — manto: nem o dono mira a Argothian Enchantress (Giant Growth não é oferecido); hexproof deixa (Valgavoth\'s Lair)', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Argothian Enchantress']], mao: [[0, 'Giant Growth'], [0, 'Ornithopter']] });
+  expect(M.temKw(e, objN(e, 0, 'Argothian Enchantress'), 'manto')).toBe(true);
+  expect(podeConjurar(e, 'Giant Growth')).toBe(false);   // só ela de criatura: sem alvo legal
+  const h = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, "Valgavoth's Lair"]], mao: [[0, 'Disenchant'], [0, 'Ornithopter']] });
+  expect(podeConjurar(h, 'Disenchant')).toBe(true);
+});
