@@ -7,6 +7,10 @@ Atualizado em 16/12/2026 23h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 17/12 manhã — main = v0.314.0
+- **v0.314** = junta-314 (EXARCH 90–93, consertos por família, Vivi). Banco de 30 30/30, +0,80, 0 pioram. Bateria verde (erros 0, Vitest 7422).
+- Lotes 94–103 e consertos 94a/94b continuam prontos e não disparados (ordens no PC de casa).
+
 ## 16/12 ~23h20 — PC de casa desligado (Felipe encerrou o dia)
 - **junta-314** (enviado) = main + prova-cartas 7932b1cf, candidata à v0.314. Falta: conferir o banco de 30 (run 49956578302, portão), CHANGELOG e RAIOX_V, bateria toda, e só então juntar na main.
 - Lotes 94–103 e dois consertos (Nyx Lotus + família mana; cartas com "falta") foram disparados e CANCELADOS a pedido do Felipe, sem resultado. As ordens estão prontas no PC de casa (~/oficina/ordem-nuvem-lote94…103.md e ordem-nuvem-wraith-94a/94b.md).
