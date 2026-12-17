@@ -7,6 +7,10 @@ Atualizado em 16/12/2026 23h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 16/12 ~23h20 — PC de casa desligado (Felipe encerrou o dia)
+- **junta-314** (enviado) = main + prova-cartas 7932b1cf, candidata à v0.314. Falta: conferir o banco de 30 (run 49956578302, portão), CHANGELOG e RAIOX_V, bateria toda, e só então juntar na main.
+- Lotes 94–103 e dois consertos (Nyx Lotus + família mana; cartas com "falta") foram disparados e CANCELADOS a pedido do Felipe, sem resultado. As ordens estão prontas no PC de casa (~/oficina/ordem-nuvem-lote94…103.md e ordem-nuvem-wraith-94a/94b.md).
+
 ## 16/12 ~23h — em casa (lote 93 e Vivi)
 - **prova-cartas = 7932b1cf**: juntados conserto-nuvem-92v e prova-nuvem-93. Cartas testadas: 2820 de 4209. Depois de juntar: check ok e os testes dos lotes 90–93 + casos-familias verdes (678); a bateria toda rodou só em cada ramo separado.
 - **Lote 93 (EXARCH):** 23 verdes, 1 reprovada (Nyx Lotus: a mana modal por devoção nunca é oferecida). Grave Researcher e Razorgrass Ambush: Oracle conferido no Scryfall, bate. As 10 consertadas dos lotes 88–91 estão PROVADAS.
