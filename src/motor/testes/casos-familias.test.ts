@@ -352,3 +352,16 @@ test('701.54 — o Anel tenta uma vez com escolha de Portador (Fiery Inscription
   resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Hill Giant'));
   expect([e.jogs[0].anel.n, e.objs[e.jogs[0].anel.p.id].n]).toEqual([1, 'Hill Giant']);
 });
+
+// 615.1 (família "prevenir todo o dano de combate do turno"): é um escudo de prevenção até o fim do turno (efeitoTemporario
+// subst dano combate prevenir, como Fog), não o semDanoCombate ("assigns no combat damage", Master of Cruelties) preso nas
+// criaturas da resolução. Dawn Charm modo 1 usava o semDanoCombate e nada era prevenido. Fog: nem o jogador nem o bloqueador levam
+test('615.1 — Fog: o Hill Giant bloqueado não mata o Urso e o que passa não fere o jogador', () => {
+  const luta = (bloqueia: boolean) => {
+    const e = cena({ campo: [[0, 'Forest'], [0, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Fog'], [0, 'Ornithopter']] });
+    M.avancar(e); conj(e, 'Fog'); resolveTudo(e); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
+    andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === (bloqueia ? 'bloquear' : 'pronto')) : -1);
+    return [e.jogs[1].vida, noCampo(e, 1).includes('Grizzly Bears'), objN(e, 0, 'Hill Giant').dano];
+  };
+  expect([luta(true), luta(false)]).toEqual([[40, true, 0], [40, true, 0]]);
+});
