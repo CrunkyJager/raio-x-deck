@@ -28,3 +28,16 @@ test('702.21a — resguardo lê todo custo pagável (descartar, vida, sacrificar
   expect(lido({ custo: { g: 2 } })).toEqual({ mana: { g: 2 } });
   expect(lido({})).toBe(null);
 });
+
+// 601.2c + 115.3: restrição ENTRE os alvos (controladores diferentes, um por jogador, VM diferentes, do mesmo jogador) entra
+// na viabilidade quando o mínimo é ≥ 2 (família "restrição entre alvos fora da viabilidade": Run Away Together)
+test('601.2c — temAlvos com mínimo 2 conta os alvos que dá para escolher JUNTOS', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Llanowar Elves']], mao: [[0, 'Ornithopter']] });
+  const tem = (x: any) => M.temAlvos(e, { f: { tipo: ['Creature'] }, min: 2, max: 2, ...x }, { voce: 0, este: -1 } as any, 2);
+  expect(tem({})).toBe(true);
+  expect(tem({ ctrlDiferentes: true })).toBe(false); expect(tem({ porJogador: true })).toBe(false); expect(tem({ porOponente: true })).toBe(false);
+  expect(tem({ mesmoJogador: true })).toBe(true);
+  expect(tem({ vmDiferentes: true })).toBe(true);   // VM 2, 4 e 1
+  e.por(1, 'Grizzly Bears');
+  expect(tem({ ctrlDiferentes: true })).toBe(true); expect(tem({ porJogador: true })).toBe(true); expect(tem({ porOponente: true })).toBe(false);
+});

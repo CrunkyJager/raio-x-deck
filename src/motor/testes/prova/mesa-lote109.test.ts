@@ -319,7 +319,7 @@ prova('Run Away Together', '{1}{U} instantânea; precisa de DUAS criaturas de co
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [0, GB]], mao: [[0, RA], A] }), RA), 'uma só não');
   ok(!podeConjurar(cena({ campo: [[0, W], [0, W], [0, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'sem azul não'); ok(!podeConjurar(cena({ campo: [[0, IS], [0, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'uma mana só não');
 });
-reprovada('Run Away Together', 'só com criaturas de UM controlador (duas minhas, ou duas dele) não dá para conjurar: "controladas por jogadores diferentes"', 'o motor deixa conjurar com duas criaturas do mesmo controlador (podeConjurar verdadeiro) e mira as duas', () => {
+prova('Run Away Together', 'só com criaturas de UM controlador (duas minhas, ou duas dele) não dá para conjurar: "controladas por jogadores diferentes"', () => {
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [0, GB], [0, HG]], mao: [[0, RA], A] }), RA), 'duas minhas não');
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [1, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'duas dele não');
 });
