@@ -1,5 +1,11 @@
 # Notas do projeto — Raio-X do Deck
 
+## Mana modal e mana por contagem (17/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-94`)
+- **Nyx Lotus** (lote 93), família "mana modal": o `pacotesDe` recusava todo efeito que não fosse `mana`, então a habilidade escrita como `modal` (um modo por cor) sumia do plano sem aviso. Agora `M.modalDeMana`/`M.pacModalMana` (`mana-plano.ts`): cada modo só de mana vira os seus pacotes (605.1a, 700.2). A cobertura (`cobertura.ts`) anota `fx de mana <op>` quando uma habilidade de mana tem efeito que o plano não lê (hoje 0 no banco).
+- Família "mana por contagem" conferida carta a carta (Gaea's Cradle, Priest of Titania, Elvish Archdruid, Karametra's Acolyte, Nykthos, Avatar Kyoshi) em `casos-familias.test.ts`. Conta nova `{de:'turno', o:'oponentesAtacadosNoTurno'}` (histórico do turno, não só o combate em curso): a Battlefront da The Beacon of Kahless saiu da falta. Kyoshi: `prod 'qualquer'` com qtd X já é X de UMA cor (falta tirada).
+- "Família mana" (terras de depósito) já passava na bateria inteira: marcada consertada em `planejamento/provas-falhas.md`.
+- Pendência: o EXARCH provar de novo o lote 93 (Nyx Lotus) neste ramo.
+
 ## Reprovadas dos lotes 91/92 e o Vivi do banco de 30 (17/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-92v`)
 - **Lively Dirge** (lote 91): o conserto do Spree do Smuggler's Surprise (conserto-nuvem-8990) já resolvia; só a reprovada virou prova.
 - **Season of Gathering** (lote 92), família "It depois de escolha sem alvo" (608.2c): o `em {um}` (objsDe, efeitos.ts) agora grava a escolhida em `ctx.movidos`, e o `em 'anterior'` do efeito seguinte a acha. Varredura: só ela no banco tem `em {um}` seguido de `anterior`. Caso em `casos-familias.test.ts`.
