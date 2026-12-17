@@ -53,7 +53,7 @@ prova('Single Combat', '{3}{W}{W} feitiço: custo e cor; precisa de dois brancos
   ok(!podeConjurar(cena({ campo: terr(4, PL), mao: [[0, SC], A] }), SC), 'quatro não');
   const e = cena({ campo: [...terr(3, W), ...terr(2, PL)], mao: [[0, SC], A] }); joga(e, SC); ok(cemit(e).includes(SC), 'feitiço vai ao cemitério');
 });
-reprovada('Single Combat', 'cada jogador escolhe UMA criatura que controla e sacrifica as outras', 'o motor ignora o sacrifício: o efeito usa ctrl "cadaAtual" fora de um repetirCada, e nenhuma criatura é sacrificada nem perguntada', () => {
+prova('Single Combat', 'cada jogador escolhe UMA criatura que controla e sacrifica as outras', () => {
   const e = cena({ campo: [...terr(3, W), ...terr(2, PL), [0, HG], [0, GB], [1, SA], [1, HG]], mao: [[0, SC], A] }); joga(e, SC);
   igual(noCampo(e, 0).filter((n: string) => n === HG || n === GB).length, 1); igual(noCampo(e, 1).filter((n: string) => n === SA || n === HG).length, 1);
 });

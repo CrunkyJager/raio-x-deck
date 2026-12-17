@@ -320,3 +320,16 @@ test('608.2 — maiorPoder doCtrl: o maior de CADA jogador, empate vale; Summon:
   expect([fen('Grizzly Bears'), fen('Hill Giant'), fen('Serra Angel')]).toEqual([true, true, false]);   // Fenrir 3: maior, empatado, menor
 });
 
+// 608.2 + 701.21 (família "cadaAtual fora do repetirCada"): no sacrificar de cada jogador a conta da quantidade vê quem
+// sacrifica como 'cadaAtual' (como o moer já fazia); antes o cadaAtual ficava vazio, a conta dava 0 e ninguém sacrificava
+// (Single Combat: "chooses a creature or planeswalker they control, then sacrifices the rest")
+test('701.21 — sacrificar por jogador com qtd contada por quem sacrifica: três jogadores, cada um fica com UMA', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Serra Angel'], [1, 'Grizzly Bears'], [1, 'Ornithopter'], [2, 'Hill Giant']] });
+  const f = { tipo: ['Creature'], ctrl: 'cadaAtual', zona: 'campo' };
+  M.executar(e, { op: 'sacrificar', quem: 'cadaJogador', f, qtd: { conta: { de: { f }, o: 'quantos' }, soma: -1 } }, { voce: 0 }, (_j: number, _t: string, ops: any[]) => ops[0]);
+  expect([0, 1, 2].map(j => noCampo(e, j).length)).toEqual([1, 1, 1]);
+  // The Eternal Wanderer −4 ("for each player, choose a creature that player controls"): exceto {qtd 1} com decide 'voce' = EU escolho
+  const w = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Serra Angel'], [1, 'Grizzly Bears']] }), quem: number[] = [];
+  for (const fx of M.carta('The Eternal Wanderer').atv[2].fx) M.executar(w, fx, { voce: 0 }, (j: number, _t: string, ops: any[]) => { quem.push(j); return ops[0]; });
+  expect([noCampo(w, 0).length, noCampo(w, 1).length, [...new Set(quem)]]).toEqual([1, 1, [0]]);
+});
