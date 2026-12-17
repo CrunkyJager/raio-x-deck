@@ -203,10 +203,10 @@ prova('Maha, Its Feathers Night', 'voar e atropelar: a Serra Angel dele (voar) b
   const e = cena({ campo: [[0, MA], [1, HG], [1, SA]], mao: [A] }); ok(!M.bloqueiaEste(e, objN(e, 1, HG), objN(e, 0, MA)), 'Gigante não alcança'); ok(M.bloqueiaEste(e, objN(e, 1, SA), objN(e, 0, MA)), 'Serra voa');
   const f = cena({ campo: [[0, MA], [1, SA]], mao: [A] }); const w = vida(f, 1); ataca(f, MA, bloqueia); ok(cemit(f, 1).includes(SA), 'Serra (resistência 1) morre'); igual(vida(f, 1), w - 5, 'atropelo: 6 − 1 de resistência');
 });
-reprovada('Maha, Its Feathers Night', 'resguardo—descarte uma carta: o oponente mira a Maha com Lightning Bolt e descarta uma carta: o Raio resolve (a Maha 6/5 sobrevive)', 'o resguardo com custo de descartar não é lido (custoResg só aceita mana, vida ou sacrificar): o Raio mira a Maha sem pagar nada e resolve', () => {
+prova('Maha, Its Feathers Night', 'resguardo—descarte uma carta: o oponente mira a Maha com Lightning Bolt e descarta uma carta: o Raio resolve (a Maha 6/5 sobrevive)', () => {
   const e = cena({ campo: [[0, MA]], mao: [A] }); naMaoDe(e, 1, GB); oponenteMira(e, LB, MT, 1, ou(alvoN(e, MA), pagaV)); ok(cemit(e, 1).includes(GB), 'descartou o Urso'); igual(objN(e, 0, MA).dano, 3, 'Raio resolveu');
 });
-reprovada('Maha, Its Feathers Night', 'resguardo: se o oponente não paga (ou não tem carta para descartar) o Raio é anulado', 'o resguardo com custo de descartar não é lido (custoResg só aceita mana, vida ou sacrificar): o Raio mira a Maha sem pagar nada e resolve', () => {
+prova('Maha, Its Feathers Night', 'resguardo: se o oponente não paga (ou não tem carta para descartar) o Raio é anulado', () => {
   const e = cena({ campo: [[0, MA]], mao: [A] }); naMaoDe(e, 1, GB); oponenteMira(e, LB, MT, 1, ou(alvoN(e, MA), naoPagaV)); ok(noMao(e, 1).includes(GB), 'Urso ficou na mão'); igual(objN(e, 0, MA).dano, 0, 'anulado'); ok(cemit(e, 1).includes(LB));
   const f = cena({ campo: [[0, MA]], mao: [A] }); oponenteMira(f, LB, MT, 1, ou(alvoN(f, MA), pagaV)); igual(objN(f, 0, MA).dano, 0, 'sem carta para descartar: anulado'); ok(cemit(f, 1).includes(LB));
 });
@@ -377,7 +377,7 @@ prova('Villainous Wealth', 'sem pagar o custo de mana: nenhuma mana extra é gas
 prova('Villainous Wealth', 'terreno exilado não é conjurado (não é mágica): Mountain entre as exiladas continua no exílio', () => {
   const e = riqueza(3, [MT, GB, 'Ornithopter']); joga(e, VW, ou(xN(3), alvoJ(1))); ok(exil(e, 1).includes(MT), 'Mountain fica no exílio'); ok(!noCampo(e, 0).includes(MT), 'não entrou'); ok(noCampo(e, 0).includes(GB), 'o Urso sim');
 });
-reprovada('Villainous Wealth', 'X=0: o oponente exila ZERO cartas (grimório intacto, nada no exílio)', 'com X=0 o motor exila o grimório INTEIRO do oponente (31 → 0): o "olha X" com X=0 é lido como "tudo"', () => {
+prova('Villainous Wealth', 'X=0: o oponente exila ZERO cartas (grimório intacto, nada no exílio)', () => {
   const e = riqueza(0, [GB]); const g = grim(e, 1); joga(e, VW, ou(xN(0), alvoJ(1))); igual(grim(e, 1), g, 'nada exilado'); igual(exil(e, 1).length, 0);
 });
 prova('Villainous Wealth', 'posso recusar as mágicas livres ("pode"): nada entra e as cartas seguem exiladas', () => {
@@ -684,7 +684,7 @@ prova('Reiterate', '{1}{R}{R} instantâneo: dois vermelhos obrigatórios; só sa
 prova('Reiterate', 'copia o Lightning Bolt: o Raio original e a cópia causam 3 cada (oponente −6); a cópia pode ter o mesmo alvo', () => {
   const e = cena({ campo: terr(4, MT), mao: [[0, LB], [0, RE], A] }); const w = vida(e, 1); copia(e, LB, alvoJ(1)); igual(vida(e, 1), w - 6, 'dois Raios'); ok(cemit(e).includes(LB) && cemit(e).includes(RE), 'Raio e Reiterate no cemitério');
 });
-reprovada('Reiterate', 'posso escolher NOVO alvo para a cópia: o Raio original no oponente e a cópia na criatura dele (Gigante 3/3 morre)', 'o copiarMagica da carta não leva novoAlvo: a cópia sempre repete o alvo do original e nunca pergunta (os dois Raios foram no rosto, 6 de dano, o Gigante vivo)', () => {
+prova('Reiterate', 'posso escolher NOVO alvo para a cópia: o Raio original no oponente e a cópia na criatura dele (Gigante 3/3 morre)', () => {
   const e = cena({ campo: [...terr(4, MT), [1, HG]], mao: [[0, LB], [0, RE], A] }); const w = vida(e, 1); e.perg = null!; M.avancar(e); conj(e, LB); M.responder(e, e.perg.ops.findIndex((o: any) => o.jog === 1)); conj(e, RE);
   resolveTudo(e, ou(opSem, alvoPilha(e, LB), talvez(true), alvoN(e, HG, 1))); igual(vida(e, 1), w - 3, 'original no rosto'); ok(cemit(e, 1).includes(HG), 'a cópia matou o Gigante');
 });

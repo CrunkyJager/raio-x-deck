@@ -2,6 +2,7 @@
 // de tamanho). Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucleo';
 import { H, jogsDe, movidos, escolherN } from '../efeitos';
+import { topoDe } from '../estado/topo';
 
 // "a land card and/or an instant or sorcery card" (Explore the Vastlands; Kaalia: "an Angel card, a Demon card, and/or a Dragon
 // card"): cavar umDeCada, cada carta pega ocupa uma vaga diferente. As vagas: cada tipo/subtipo do filtro, ou cada filtro do
@@ -18,7 +19,7 @@ Object.assign(H, {
   olharTopo: {
     qtd: (q: unknown) => q === undefined || (typeof q === 'number' && q > 0),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
-      for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, ids = g.slice(-(f.qtd ?? 1)).reverse();
+      for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio, ids = topoDe(g, f.qtd ?? 1);
         M.log(e, e.jogs[ctx.voce].nome, 'olha o topo do grimório de', e.jogs[j].nome + ':', ids.map(id => e.objs[id].n).join(', ') || '(vazio)'); }
     },
   },

@@ -3,6 +3,7 @@
 import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Perguntar, type Ref } from '../nucleo';
 import type { AlvoEscolhido } from '../nucleo';
 import { H, jogsDe, objsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
+import { topoDe } from '../estado/topo';
 
 // ---- começo do jogo (103.6a): Leylines e Gemstone Caverns (turno.ts) ----
 const kwComeco = (e: Estado, id: number) => (M.dadoDe(e, e.objs[id]).kw || []).find((k: PalavraChave) => k.k === 'comecaNoCampo');
@@ -211,7 +212,7 @@ Object.assign(H, {
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => Number.isInteger(f.olha) && f.para === 'mao' && f.resto === 'cemiterio' && f.quem === undefined && f.em === undefined,
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
-      const j = ctx.voce, cartas = e.jogs[j].zonas.grimorio.slice(-f.olha).reverse(); if (!cartas.length) return;
+      const j = ctx.voce, cartas = topoDe(e.jogs[j].zonas.grimorio, f.olha); if (!cartas.length) return;
       const sep = jogsDe(e, { op: 'pilhasTopo', quem: 'oponente' }, ctx)[0] ?? j;
       const P: number[][] = [[], []], soma = [0, 0];
       for (const id of cartas) {

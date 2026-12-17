@@ -50,6 +50,9 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
+| `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
+| `pilha/alvos-par.ts` | viabilidade das restrições ENTRE alvos (ctrlDiferentes, porJogador/porOponente, vmDiferentes, mesmoJogador) com mínimo ≥ 2: o temAlvos conta os que dá para escolher juntos | 601.2c, 115.3 |
+| `estado/topo.ts` | topoDe(g, n): as N do topo, do topo para baixo; N ≤ 0 = nenhuma (g.slice(-0) era o grimório inteiro). Toda leitura do topo (cavar, vidência, vigiar, revelar/olhar) passa por aqui | 107.3, 701.16 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |

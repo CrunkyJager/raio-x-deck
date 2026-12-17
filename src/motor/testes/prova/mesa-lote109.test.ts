@@ -304,7 +304,7 @@ prova('Shore Up', 'até o fim do turno: no turno seguinte a criatura volta a 2/2
 const alvosDoBolt = (e: any) => { const l: string[] = []; e.por(1, LB, { zona: 'mao' }); e.por(1, MT); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
   for (let g = 0; e.perg && e.perg.j !== 1 && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LB);
   resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') l.push(...p.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : 'jogador' + o.jog)); return -1; }); return l; };
-reprovada('Shore Up', 'hexproof até o fim do turno: o Lightning Bolt do oponente só enxerga os jogadores como alvo (com Shore Up); sem ela o Urso também é alvo', 'o banco dá `resguardo` (ward) em vez de `antimagia` (hexproof): o Bolt dele ainda mira a criatura', () => {
+prova('Shore Up', 'hexproof até o fim do turno: o Lightning Bolt do oponente só enxerga os jogadores como alvo (com Shore Up); sem ela o Urso também é alvo', () => {
   const c = cena({ campo: [[0, IS], [0, GB]], mao: [A] }); const l0 = alvosDoBolt(c); ok(l0.includes(GB), 'controle: sem Shore Up o Urso é alvo legal: ' + l0.join());
   const e = cena({ campo: [[0, IS], [0, GB]], mao: [[0, SU], A] }); joga(e, SU, alvoN(e, GB)); ok(kw(e, objN(e, 0, GB), 'antimagia'), 'antimagia (hexproof)'); const l = alvosDoBolt(e); ok(!l.includes(GB), 'com Shore Up o Urso não é alvo: ' + l.join()); ok(l.length >= 2 && l.every((x: string) => x.startsWith('jogador')), 'só jogadores: ' + l.join());
 });
@@ -319,7 +319,7 @@ prova('Run Away Together', '{1}{U} instantânea; precisa de DUAS criaturas de co
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [0, GB]], mao: [[0, RA], A] }), RA), 'uma só não');
   ok(!podeConjurar(cena({ campo: [[0, W], [0, W], [0, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'sem azul não'); ok(!podeConjurar(cena({ campo: [[0, IS], [0, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'uma mana só não');
 });
-reprovada('Run Away Together', 'só com criaturas de UM controlador (duas minhas, ou duas dele) não dá para conjurar: "controladas por jogadores diferentes"', 'o motor deixa conjurar com duas criaturas do mesmo controlador (podeConjurar verdadeiro) e mira as duas', () => {
+prova('Run Away Together', 'só com criaturas de UM controlador (duas minhas, ou duas dele) não dá para conjurar: "controladas por jogadores diferentes"', () => {
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [0, GB], [0, HG]], mao: [[0, RA], A] }), RA), 'duas minhas não');
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W], [1, GB], [1, HG]], mao: [[0, RA], A] }), RA), 'duas dele não');
 });
@@ -490,7 +490,7 @@ prova('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Hill Giant 3/3 com um 
   const e = cena({ campo: [[0, CE], [1, HG], ...terr(4, W)] }); objN(e, 1, HG).marc['-1/-1'] = 1; meu(e, CE, sim); ok(!noCampo(e, 1).includes(HG), 'três marcadores: 0/0 morreu'); ok(objN(e, 0, CE).virada, 'a Máquina virou'); igual(virados(e, W), 4, 'paguei {4}');
 });
 const pro = (p: any) => p.tipo === 'proliferar' ? p.ops.findIndex((x: any) => x.a === 'proliferar') : -1;
-reprovada('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Grizzly Bears com um marcador +1/+1 e a escolha de proliferá-lo nas duas rodadas termina com TRÊS (1 + 2)', 'proliferar duas vezes dá 4 marcadores (1 + 3): a escolha da primeira rodada vale de novo na segunda; escolhendo só na primeira (PN) já dá 3', () => {
+prova('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Grizzly Bears com um marcador +1/+1 e a escolha de proliferá-lo nas duas rodadas termina com TRÊS (1 + 2)', () => {
   const e = cena({ campo: [[0, CE], [0, GB], ...terr(4, W)] }); objN(e, 0, GB).marc['+1/+1'] = 1; meu(e, CE, pro); igual(mais1(objN(e, 0, GB)), 3, 'um + duas vezes');
 });
 prova('Contagion Engine', 'proliferar duas vezes e escolher NADA nas duas rodadas não muda os marcadores (Grizzly Bears fica com um)', () => {

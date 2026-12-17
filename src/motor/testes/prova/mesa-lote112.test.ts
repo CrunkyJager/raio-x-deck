@@ -604,14 +604,16 @@ prova('Mogis, God of Slaughter', 'só na manutenção de CADA OPONENTE (não na 
 // ───────── Powerbalance: {R}{R} encantamento; sempre que um oponente conjurar uma mágica, você pode revelar a carta do topo do seu grimório; se fizer isso, pode conjurá-la sem pagar o custo de mana se as duas mágicas têm o mesmo valor de mana.
 const PW = 'Powerbalance';
 /** o oponente conjura `nome` no turno dele (Ilhas); o que eu respondo (revelar/conjurar) vem de f; resolve tudo até a pilha esvaziar */
-const oponenteConjura = (e: any, nome: string, f = (_p: any) => -1, ilhas = 4, terr = 'Island') => {
+// para: até onde andar depois de cada resposta (padrão: até a próxima pergunta). Sem jogada possível para ninguém o motor não
+// pergunta e o jogo segue até o MEU turno seguinte — a etapa de compra puxa o topo (Powerbalance com terreno, lote 112)
+const oponenteConjura = (e: any, nome: string, f = (_p: any) => -1, ilhas = 4, terr = 'Island', para = (_x: any) => false) => {
   e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < ilhas; i++) e.por(1, terr); e.turno.ativo = 1; e.perg = null; M.avancar(e);
   for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
     const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1;
     M.responder(e, k >= 0 ? k : Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')), (x: any) => x.pilha.length > 0);
   }
   ok(e.pilha.length, 'oponente conjurou ' + nome); if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
-  for (let g = 0; e.perg && e.pilha.length && g < 30; g++) { const p = e.perg; if (p.tipo === 'acao') { M.responder(e, Math.max(0, p.ops.findIndex((o: any) => o.a === 'passar')), () => false); continue; } const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), () => false); }
+  for (let g = 0; e.perg && e.pilha.length && g < 30; g++) { const p = e.perg; if (p.tipo === 'acao') { M.responder(e, Math.max(0, p.ops.findIndex((o: any) => o.a === 'passar')), () => false); continue; } const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), para); }
 };
 const revela = (v: boolean) => (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => (o.a === 'sim') === v) : -1;
 const topo = (e: any) => e.objs[e.jogs[0].zonas.grimorio[e.jogs[0].zonas.grimorio.length - 1]].n;
@@ -638,8 +640,8 @@ prova('Powerbalance', 'minhas próprias mágicas não disparam: conjurando Divin
 prova('Powerbalance', 'VM 0: o Ornithopter dele (VM 0) e meu topo Ornithopter (VM 0) combinam e meu Ornithopter entra grátis', () => {
   const e = PWF('Ornithopter'); oponenteConjura(e, 'Ornithopter', ou(revela(true), querJogar(true)), 0); ok(objN(e, 0, 'Ornithopter'), 'meu Ornithopter entrou'); igual(todos(e, 0, 'Ornithopter').length, 1);
 });
-reprovada('Powerbalance', 'terreno (VM 0) no topo contra mágica de VM 0: revelo, não dá para conjurar terreno e ele deve continuar no topo', 'o terreno revelado de mesmo VM vai para a MÃO em vez de ficar no topo do grimório', () => {
-  const f = PWF('Forest'); oponenteConjura(f, 'Ornithopter', ou(revela(true), querJogar(true)), 0); ok(!objN(f, 0, 'Forest'), 'terreno não é conjurado'); igual(topo(f), 'Forest', 'continua no topo'); ok(!naZona(f, 0, 'mao').includes('Forest'));
+prova('Powerbalance', 'terreno (VM 0) no topo contra mágica de VM 0: revelo, não dá para conjurar terreno e ele deve continuar no topo', () => {
+  const f = PWF('Forest'); oponenteConjura(f, 'Ornithopter', ou(revela(true), querJogar(true)), 0, 'Island', (x: any) => x.turno.ativo !== 1); ok(f.turno.ativo === 1 || ['desvirar', 'manutencao'].includes(f.turno.passo), 'parou antes da minha compra'); ok(!objN(f, 0, 'Forest'), 'terreno não é conjurado'); igual(topo(f), 'Forest', 'continua no topo'); ok(!naZona(f, 0, 'mao').includes('Forest'));
 });
 prova('Powerbalance', 'cada mágica do oponente dispara: duas Divination seguidas, o topo revela duas vezes (a 2ª carta é a que ficou)', () => {
   const e = PWF('Hill Giant'); e.por(0, 'Phyrexian Arena', { zona: 'grimorio' }); oponenteConjura(e, 'Divination', ou(revela(true), querJogar(true))); ok(objN(e, 0, 'Phyrexian Arena'), '1ª: a Arena do topo'); igual(topo(e), 'Hill Giant', 'agora o Gigante no topo');
@@ -721,9 +723,12 @@ prova('Unquestioned Authority', 'proteção contra criaturas: criatura do oponen
 prova('Unquestioned Authority', 'proteção: habilidade de criatura não mira o Urso (Prodigal Pyromancer meu só enxerga os outros alvos)', () => {
   const e = UAC([[0, 'Prodigal Pyromancer'], [1, 'Hill Giant']]); auraUA(e); ativa(e, 'Prodigal Pyromancer'); ok(e.perg && e.perg.tipo === 'alvo', 'alvo do Pyromancer: ' + tipos(e)); const nomes = e.perg.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : 'jogador'); ok(!nomes.includes('Grizzly Bears'), 'o Urso não é alvo: ' + nomes.join()); ok(nomes.includes('Hill Giant') && nomes.includes('Prodigal Pyromancer'), 'os outros são alvos');
 });
-reprovada('Unquestioned Authority', 'proteção: o dano de criatura é prevenido — Hill Giant do oponente ataca, o Urso encantado bloqueia, sobrevive e o Gigante leva 2', 'criatura com proteção contra criaturas não recebe a opção de bloquear (702.16b só impede ser bloqueada, não bloquear): o Gigante passa e tira 3', () => {
+prova('Unquestioned Authority', 'proteção: o dano de criatura é prevenido — Hill Giant do oponente ataca, o Urso encantado bloqueia, sobrevive e o Gigante leva 2', () => {
   const e = UAC([[1, 'Hill Giant']]); auraUA(e); objN(e, 1, 'Hill Giant').doente = false; let bloqueou = false;
-  let atacou = false; andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'final', (p: any) => { if (p.tipo === 'atacar' && p.j === 1) { const k = atacou ? -1 : p.ops.findIndex((o: any) => o.a === 'atacar'); if (k >= 0) { atacou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); } if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id ?? o.b]?.n === 'Grizzly Bears'); if (k >= 0) { bloqueou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
+  let atacou = false;
+  // no MEU turno o agente básico atacaria com o Urso (ninguém o bloqueia) e ele ficaria virado no turno do oponente: não ataco
+  andaAte(e, 'manutencao', (p: any) => p.tipo === 'atacar' && p.j === 0 ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); andaAte(e, 'compra'); ok(!objN(e, 0, 'Grizzly Bears').virada, 'Urso desvirado');
+  andaAte(e, 'final', (p: any) => { if (p.tipo === 'atacar' && p.j === 1) { const k = atacou ? -1 : p.ops.findIndex((o: any) => o.a === 'atacar'); if (k >= 0) { atacou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); } if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id ?? o.b]?.n === 'Grizzly Bears'); if (k >= 0) { bloqueou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
   ok(bloqueou, 'o Gigante atacou e eu bloqueei com o Urso'); ok(objN(e, 0, 'Grizzly Bears'), 'o Urso sobreviveu aos 3 de dano de criatura'); const h = objN(e, 1, 'Hill Giant'); ok(h && h.dano === 2, 'o Gigante recebeu os 2 do Urso: ' + (h && h.dano)); igual(vida(e, 0), 40, 'nada passou');
 });
 prova('Unquestioned Authority', 'só contra CRIATURAS: Lightning Bolt (mágica) ainda mira e mata o Urso encantado; a Aura cai com ele', () => {
