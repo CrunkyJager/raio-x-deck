@@ -1003,6 +1003,131 @@
       "carta": "Shattered Landscape",
       "situacao": "ciclar por {R}{W}{B}",
       "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Elder Gargaroth",
+      "situacao": "ataca e depois bloqueia no turno do oponente",
+      "espera": "cada vez escolhe um modo: ficha 3/3 Beast, ganha 3 ou compra 1"
+    },
+    {
+      "carta": "Bone Miser",
+      "situacao": "descarta um terreno",
+      "espera": "ganha {B}{B}; descartando criatura, ficha Zombie 2/2; outra carta, compra 1"
+    },
+    {
+      "carta": "Selesnya Guildgate",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T}: dá {G} ou {W}"
+    },
+    {
+      "carta": "Azorius Guildgate",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T}: dá {W} ou {U}"
+    },
+    {
+      "carta": "Gonti, Lord of Luxury",
+      "situacao": "entra mirando um oponente",
+      "espera": "olha 4 do topo dele, exila 1 virada para baixo e o resto vai ao fundo em ordem aleatória; pode conjurar a exilada com mana de qualquer tipo"
+    },
+    {
+      "carta": "Fallen Shinobi",
+      "situacao": "causa dano de combate a um oponente",
+      "espera": "ele exila os 2 do topo; você pode jogar as duas de graça até o fim do turno"
+    },
+    {
+      "carta": "Basking Broodscale",
+      "situacao": "paga {1}{G} sem marcador +1/+1 nela",
+      "espera": "ganha 1 marcador +1/+1 e pode criar 1 Eldrazi Spawn; com marcador, a adaptação não põe nada"
+    },
+    {
+      "carta": "Food Chain",
+      "situacao": "exila uma criatura sua de valor de mana 3",
+      "espera": "dá mana de uma cor só para conjurar criatura (falta: X = 4)"
+    },
+    {
+      "carta": "Darksteel Ingot",
+      "situacao": "Murder no Ingot; depois {T}",
+      "espera": "não é destruído; dá 1 mana de qualquer cor"
+    },
+    {
+      "carta": "Nashi, Moon Sage's Scion",
+      "situacao": "causa dano de combate a um oponente com 4 jogadores",
+      "espera": "exila o topo de cada grimório; pode jogar uma delas neste turno"
+    },
+    {
+      "carta": "Archon of Emeria",
+      "situacao": "um oponente já conjurou 1 mágica neste turno",
+      "espera": "ele não conjura a 2ª; terreno não básico dele entra virado, básico não"
+    },
+    {
+      "carta": "Brudiclad, Telchor Engineer",
+      "situacao": "início do combate no seu turno",
+      "espera": "cria Phyrexian Myr 2/1 artefato azul com pressa (fichas suas têm pressa)"
+    },
+    {
+      "carta": "Grinding Station",
+      "situacao": "{T} e sacrifica um artefato mirando um jogador; depois entra um artefato",
+      "espera": "o jogador moe 3; a Station pode desvirar"
+    },
+    {
+      "carta": "Ruby, Daring Tracker",
+      "situacao": "ataca controlando uma 4/4",
+      "espera": "fica 3/4 até o fim do turno; sem criatura de poder 4+, segue 1/2"
+    },
+    {
+      "carta": "Tome of Legends",
+      "situacao": "entra e depois o seu comandante ataca",
+      "espera": "fica com 2 marcadores de página; {1},{T}, tira 1: compra 1"
+    },
+    {
+      "carta": "Warden of the Grove",
+      "situacao": "tem 2 marcadores +1/+1 e entra outra criatura sua (não ficha)",
+      "espera": "a que entrou ganha 2 marcadores +1/+1 ou você cria um Spirit 2/2 branco"
+    },
+    {
+      "carta": "Drown in Dreams",
+      "situacao": "X=3 controlando seu comandante no campo",
+      "espera": "pode escolher os dois modos: o alvo compra 3 e o outro alvo moe 6; sem comandante, só um modo"
+    },
+    {
+      "carta": "Prosper, Tome-Bound",
+      "situacao": "sua etapa final; no turno seguinte joga a carta exilada",
+      "espera": "exila o topo e pode jogá-la até o fim do seu próximo turno; jogar do exílio cria 1 Treasure"
+    },
+    {
+      "carta": "Trading Post",
+      "situacao": "{1},{T}, sacrifica um artefato",
+      "espera": "compra 1; os outros modos: descartar → ganha 4, 1 de vida → Goat 0/1, sacrificar criatura → artefato do cemitério para a mão"
+    },
+    {
+      "carta": "Grafdigger's Cage",
+      "situacao": "oponente tenta conjurar carta do cemitério (flashback)",
+      "espera": "não pode; do grimório também não (falta: criatura do cemitério entrando no campo)"
+    },
+    {
+      "carta": "Frenzied Baloth",
+      "situacao": "oponente tenta anular uma criatura sua",
+      "espera": "não é anulada; a Baloth tem atropelar e pressa"
+    },
+    {
+      "carta": "Sabotender",
+      "situacao": "um terreno seu entra com 3 oponentes",
+      "espera": "cada oponente leva 1 de dano"
+    },
+    {
+      "carta": "Bubbling Muck",
+      "situacao": "conjurada; depois um oponente vira um Pântano para mana",
+      "espera": "ele ganha {B} a mais neste turno"
+    },
+    {
+      "carta": "Tranquil Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Forest, Plains ou Island básica, entra virada, embaralha; {T} sozinho dá {C}"
+    },
+    {
+      "carta": "Sepulchral Primordial",
+      "situacao": "entra com 3 oponentes, cada um com criatura no cemitério",
+      "espera": "até uma criatura do cemitério de cada oponente entra sob seu controle"
     }
   ]
 }
