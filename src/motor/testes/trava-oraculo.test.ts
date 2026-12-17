@@ -8,7 +8,12 @@ import { bancoProprio } from '../../dados/cartas';
 const db = bancoProprio();
 const fonte = readFileSync(new URL('../../../cards-db.js', import.meta.url), 'utf8');
 const cdb = JSON.parse(fonte.slice(fonte.indexOf('{'), fonte.lastIndexOf('}') + 1)).cards as Record<string, unknown>;
-const oraculo = (n: string) => JSON.stringify(cdb[n] ?? '').replace(/\\n/g, '\n');
+// carta de duas faces está no cards-db como "Frente // Verso" (Silundi Vision // Silundi Isle): sem isto a varredura
+// pulava a carta inteira e o banco escrito pela metade passava (Silundi Vision sem aleatorio, lote 95)
+const chave: Record<string, string> = {};
+for (const k of Object.keys(cdb)) { chave[k] = k; if (k.includes(' // ') && !chave[k.split(' // ')[0]]) chave[k.split(' // ')[0]] = k; }
+const cartaDe = (n: string) => cdb[chave[n] ?? n] as any;
+const oraculo = (n: string) => JSON.stringify(cartaDe(n) ?? '').replace(/\\n/g, '\n');
 /** todas as listas de efeitos da carta (fx, atv[].fx, gat[].fx, modos, faces…), andando pelo json */
 const listas = (x: any, r: any[][] = []): any[][] => {
   if (Array.isArray(x)) { if (x.some(y => y && typeof y === 'object' && typeof y.op === 'string')) r.push(x); x.forEach(y => listas(y, r)); }
@@ -40,7 +45,7 @@ test('Oracle "Hexproof"/"Shroud" como palavra-chave da carta: kw antimagia/manto
   const linha = (t: string, k: string) => new RegExp(`(^|\\n)([A-Z][a-z]+( [a-z]+)?, )*${k}(,|\\n|$| \\()`).test(t);
   const ruim: string[] = []; let vistas = 0;
   for (const n of Object.keys(db)) {
-    const t = String((cdb[n] as any)?.[3] ?? ''), kws = ((db[n] as any).kw || []).map((x: any) => x.k);
+    const t = String(cartaDe(n)?.[3] ?? ''), kws = ((db[n] as any).kw || []).map((x: any) => x.k);
     const hex = linha(t, 'Hexproof'), man = linha(t, 'Shroud');
     if (!hex && !man) continue;
     vistas++;
@@ -56,7 +61,7 @@ test('Oracle "Hexproof"/"Shroud" como palavra-chave da carta: kw antimagia/manto
 test('Oracle "can\'t attack you or planeswalkers you control unless": ataqueCusta contra o jogador E os planeswalkers dele', () => {
   const ruim: string[] = [], vistas: string[] = [];
   for (const n of Object.keys(db)) {
-    const t = String((cdb[n] as any)?.[3] ?? '');
+    const t = String(cartaDe(n)?.[3] ?? '');
     const pw = /attack you or (a )?planeswalkers? you control[^.]*unless/i.test(t), so = /can't attack you unless/i.test(t);
     if (!pw && !so) continue;
     vistas.push(n);
@@ -64,5 +69,21 @@ test('Oracle "can\'t attack you or planeswalkers you control unless": ataqueCust
     if (!est.length || est.some((s: any) => !!s.contra?.f !== pw || (pw && !(s.contra.f.tipo || []).includes('Planeswalker')))) ruim.push(n);
   }
   expect(vistas.length).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});
+
+// 701.24 (embaralhar) × 401.4: "put the rest on the bottom of your library in a random order" = cavar com aleatorio; sem ele o
+// motor pergunta a ordem do fundo ao jogador (ordemFundo), e a ordem é sorteada pela regra (Silundi Vision, lote 95). O texto de
+// lembrete entre parênteses (cascata, descobrir, esconderijo) não conta: a palavra-chave já embaralha.
+test('Oracle "rest on the bottom … in a random order": todo cavar que manda o resto ao grimório leva aleatorio', () => {
+  const ruim: string[] = [], vistas: string[] = [];
+  for (const n of Object.keys(db)) {
+    if (!/the rest on the bottom[^.]*in a random order/i.test(oraculo(n).replace(/\([^)]*\)/g, ''))) continue;
+    const cavs = listas(db[n]).flat().filter((f: any) => f.op === 'cavar' && f.resto === 'grimorio');
+    if (!cavs.length) continue;
+    vistas.push(n);
+    if (cavs.some((f: any) => !f.aleatorio)) ruim.push(n);
+  }
+  expect(vistas.length).toBeGreaterThanOrEqual(20);
   expect(ruim).toEqual([]);
 });
