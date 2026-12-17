@@ -126,10 +126,10 @@ def cartas_do_lote(t):
 
 # ---------- limites ----------
 def ocupacao():
-    js = json.loads(sh('gh', 'run', 'list', '-R', REPO, '--workflow', 'adepto.yml', '-L', '200', '--json', 'status,displayTitle,createdAt'))
+    js = json.loads(sh('gh', 'run', 'list', '-R', REPO, '--workflow', 'adepto.yml', '-L', '200', '--json', 'status,conclusion,displayTitle,createdAt'))
     hoje = (datetime.datetime.utcnow() - datetime.timedelta(hours=3)).date()
     ativos = [r for r in js if r['status'] != 'completed']
-    dia = [r for r in js if (datetime.datetime.fromisoformat(r['createdAt'].replace('Z', '+00:00')) - datetime.timedelta(hours=3)).date() == hoje]
+    dia = [r for r in js if r.get('conclusion') != 'cancelled' and (datetime.datetime.fromisoformat(r['createdAt'].replace('Z', '+00:00')) - datetime.timedelta(hours=3)).date() == hoje]
     return ativos, dia
 
 
