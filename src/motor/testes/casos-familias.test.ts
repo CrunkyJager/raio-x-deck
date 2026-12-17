@@ -306,3 +306,17 @@ test('707.2 — Machine God\'s Effigy cópia da Serra Angel guarda o 4/4 (e não
   const g = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).n === 'Serra Angel')!];
   expect([M.temTipo(e, g, 'Creature'), M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).pt]).toEqual([false, true, [4, 4]]);
 });
+
+// 608.2 (família "maior entre as DELE"): "a creature with the greatest power among creatures that player controls" compara só
+// com as do mesmo controlador e empate vale (maiorPoder 'doCtrl', como o maiorVm de Soul Shatter); o maiorPoder true
+// (Selvala) segue global e estrito. Summon: Fenrir III ("or tied for the greatest power") passa a comprar no empate.
+test('608.2 — maiorPoder doCtrl: o maior de CADA jogador, empate vale; Summon: Fenrir III compra empatado', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Serra Angel'], [1, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] });
+  const nomes = (f: any) => M.objetosQue(e, { tipo: ['Creature'], zona: 'campo', ...f }, { voce: 0 }).map((o: any) => `${o.ctrl}:${o.n}`).sort();
+  expect(nomes({ maiorPoder: 'doCtrl' })).toEqual(['0:Serra Angel', '1:Hill Giant', '1:Hill Giant', '2:Grizzly Bears']);
+  expect(nomes({ maiorPoder: true })).toEqual(['0:Serra Angel']);
+  const g = M.carta('Summon: Fenrir').gat.find((x: any) => x.n === 3);   // III: "if you control the creature with the greatest power or tied"
+  const fen = (outro: string) => { const f = cena({ campo: [[0, 'Summon: Fenrir'], [1, outro]] }); return M.condicao(f, g.se, { voce: 0, este: objN(f, 0, 'Summon: Fenrir').id }); };
+  expect([fen('Grizzly Bears'), fen('Hill Giant'), fen('Serra Angel')]).toEqual([true, true, false]);   // Fenrir 3: maior, empatado, menor
+});
+

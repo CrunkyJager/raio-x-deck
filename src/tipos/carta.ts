@@ -388,9 +388,9 @@ export interface RxFiltro {
    */
   nomeUnico?: boolean | 'criaturaOuCemiterio';
   /**
-   * criatura com poder MAIOR que o de cada outra criatura no campo (estritamente; Selvala, Heart of the Wilds)
+   * true: criatura com poder MAIOR que o de cada outra criatura no campo (estritamente; Selvala, Heart of the Wilds). 'doCtrl': "a creature with the greatest power among creatures that player controls" (Crackling Doom, Professor Onyx): a de maior poder entre as do mesmo controlador que batem no resto do filtro, empate vale (o jogador escolhe uma das empatadas)
    */
-  maiorPoder?: boolean;
+  maiorPoder?: boolean | 'doCtrl';
   /**
    * poder maior que o poder base
    */
@@ -2700,6 +2700,7 @@ export interface RxContagem {
     | 'vidaPerdida'
     | 'resolucoesDestaHab'
     | 'oponentesAtacados'
+    | 'oponentesAtacadosNoTurno'
     | 'oponentesDanoCombate'
     | 'sacrificadas'
     | 'manaGasta'

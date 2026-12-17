@@ -495,7 +495,7 @@ prova('Crackling Doom', '{R}{W}{B} instantânea: precisa dos três (um de cada),
 prova('Crackling Doom', '2 de dano a cada oponente (40 → 38) e ele sacrifica a criatura de MAIOR poder (Serra Angel 4, não o Hill Giant 3); as minhas não são afetadas', () => {
   const e = doom([[1, SA], [1, HG], [0, GB]]); joga(e, CD); igual(vida(e, 1), 38); ok(cemit(e, 1).includes(SA) && noCampo(e, 1).includes(HG), 'a Serra dele vai embora'); ok(noCampo(e, 0).includes(GB), 'a minha fica'); igual(vida(e, 0), 40, 'eu não perco vida');
 });
-reprovada('Crackling Doom', 'o maior poder é entre as criaturas DELE: minha Serra Angel 4/4 não impede que ele sacrifique o Hill Giant 3/3 (a criatura de maior poder que ele controla)', 'o filtro maiorPoder compara com todas as criaturas do campo: se uma criatura minha tem poder maior, o oponente não sacrifica nada (só leva o dano)', () => {
+prova('Crackling Doom', 'o maior poder é entre as criaturas DELE: minha Serra Angel 4/4 não impede que ele sacrifique o Hill Giant 3/3 (a criatura de maior poder que ele controla)', () => {
   const e = doom([[1, HG], [0, SA]]); joga(e, CD); ok(cemit(e, 1).includes(HG), 'Gigante sacrificado'); igual(vida(e, 1), 38);
 });
 prova('Crackling Doom', 'é SACRIFÍCIO e o oponente com uma só criatura a perde (Hill Giant); sem criatura só o dano', () => {
@@ -505,10 +505,10 @@ prova('Crackling Doom', 'é SACRIFÍCIO e o oponente com uma só criatura a perd
 prova('Crackling Doom', 'a conta usa o poder ATUAL: Urso 2/2 com três marcadores +1/+1 (5/5) passa à frente do Gigante 3/3 — o Urso é sacrificado', () => {
   const e = doom([[1, GB, { obj: { marc: { '+1/+1': 3 } } }], [1, HG]]); joga(e, CD); ok(cemit(e, 1).includes(GB) && noCampo(e, 1).includes(HG), 'Urso 5/5 sacrificado, Gigante fica');
 });
-reprovada('Crackling Doom', 'empate de poder entre as criaturas dele: ele escolhe e sacrifica UMA das empatadas (dois Hill Giants 3/3 e um Urso: sai um Gigante)', 'com empate na maior força o motor não sacrifica nenhuma: os dois Hill Giants e o Urso ficam', () => {
+prova('Crackling Doom', 'empate de poder entre as criaturas dele: ele escolhe e sacrifica UMA das empatadas (dois Hill Giants 3/3 e um Urso: sai um Gigante)', () => {
   const e = doom([[1, HG], [1, HG], [1, GB]]); joga(e, CD); igual(noCampo(e, 1).filter((n: string) => n === HG).length, 1, 'um Gigante sacrificado'); ok(noCampo(e, 1).includes(GB), 'o Urso fica');
 });
-reprovada('Crackling Doom', 'cada oponente (três jogadores): os DOIS levam 2 e cada um sacrifica a sua de maior poder (Serra e Hill Giant, cada um o dele)', 'o maiorPoder é global: o segundo oponente (Hill Giant 3/3 contra a Serra Angel 4/4 do primeiro) não sacrifica nada', () => {
+prova('Crackling Doom', 'cada oponente (três jogadores): os DOIS levam 2 e cada um sacrifica a sua de maior poder (Serra e Hill Giant, cada um o dele)', () => {
   const e = cena({ jogs: 3, campo: [[0, MT], [0, PL], [0, SW], [1, SA], [1, GB], [2, HG], [2, GB]], mao: [[0, CD], A] }); joga(e, CD); igual(vida(e, 1), 38); igual(vida(e, 2), 38); ok(!noCampo(e, 1).includes(SA)); ok(!noCampo(e, 2).includes(HG), 'o segundo sacrifica o Hill Giant');
 });
 prova('Crackling Doom', 'três jogadores: com o maior poder único no campo só esse oponente sacrifica; os dois levam 2 de dano de qualquer jeito', () => {

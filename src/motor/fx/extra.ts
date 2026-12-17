@@ -163,10 +163,8 @@ M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.selouEste && !selou(e, e.objs[ctx.este], o)) return true;   // "a creature that saddled it this turn" (702.171c)
   if (f.miradoPeloEvento && !miradoPeloEvento(e, o, ctx)) return true;   // "one of those permanents" (Orvar)
   if (f.escolhidoPorEste !== undefined && escolhidoPor(e.objs[ctx.este], o) !== !!f.escolhidoPorEste) return true;   // Zenos
-  if (f.maiorVm) {
-    const { maiorVm, ctrl, ...resto } = f, vm = (x: Obj) => M.dadoDe(e, x).vm || 0;
-    if (e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && vm(x) > vm(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); })) return true;
-  }
+  if (f.maiorVm) return !M.maiorDoCtrl(e, o, f, ctx, 'maiorVm', (x: Obj) => M.dadoDe(e, x).vm || 0);
+  if (f.maiorPoder === 'doCtrl') return !M.maiorDoCtrl(e, o, f, ctx, 'maiorPoder', (x: Obj) => M.poder(e, x));   // Crackling Doom
   return false;
 };
 /** alvo magicaOuHab com mira {voce, f}: "spell or ability that targets you or a creature you control" (Siren Stormtamer) */

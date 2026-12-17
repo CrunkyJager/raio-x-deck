@@ -128,3 +128,9 @@ M.perdaTempTs = (e: Estado, o: Obj) => {
   }
   return P;
 };
+/** "the greatest X among creatures that player controls": nenhum do MESMO controlador que bate no resto do filtro tem X maior
+ *  (empate vale: o jogador escolhe uma das empatadas). maiorVm (Soul Shatter), maiorPoder 'doCtrl' (Crackling Doom, Professor Onyx) */
+M.maiorDoCtrl = (e: Estado, o: Obj, f: any, ctx: any, chave: string, val: (x: Obj) => number) => {
+  const { [chave]: _fora, ctrl: _ctrl, ...resto } = f;
+  return !e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && val(x) > val(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); });
+};
