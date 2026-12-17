@@ -1,7 +1,22 @@
 // src/motor/fx/topo.ts — biblioteca de efeitos: cartas do topo do grimório (o resto fica em fx/zonas.ts, que está no teto
 // de tamanho). Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucleo';
-import { H, jogsDe, movidos, escolherN } from '../efeitos';
+import { H, jogsDe, movidos, escolherN, qtdDe } from '../efeitos';
+
+/** as N do topo, de cima para baixo; N ≤ 0 = nenhuma (g.slice(-0) seria o grimório inteiro: "look at the top X" com X = 0, Fomori Vault) */
+export const topoDe = (g: number[], n: number) => n > 0 ? g.slice(-n).reverse() : [];
+Object.assign(H, {
+  // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true). Saiu de fx/zonas.ts (teto, 17/12)
+  revelarTopo: {
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const q = qtdDe(e, f.qtd, ctx);
+      for (const j of jogsDe(e, f, ctx)) {
+        const ids = topoDe(e.jogs[j].zonas.grimorio, q);
+        if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', '));
+      }
+    },
+  },
+});
 
 // "a land card and/or an instant or sorcery card" (Explore the Vastlands; Kaalia: "an Angel card, a Demon card, and/or a Dragon
 // card"): cavar umDeCada, cada carta pega ocupa uma vaga diferente. As vagas: cada tipo/subtipo do filtro, ou cada filtro do

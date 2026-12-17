@@ -426,3 +426,13 @@ test('700.6 — historico false e true: Sol Ring e Ashling são históricos, Gri
   const nomes = (h: boolean) => M.objetosQue(e, { zona: 'campo', historico: h }, { voce: 0 }).map((o: any) => o.n).sort();
   expect([nomes(false), nomes(true)]).toEqual([['Grizzly Bears'], ['Ashling, Flame Dancer', 'Sol Ring']]);
 });
+
+// 701.16 + 701.22 (família "as 0 do topo viram o grimório inteiro"): g.slice(-0) devolve tudo; "look at the top X" com X = 0
+// (Fomori Vault sem artefato) oferecia o grimório inteiro. topoDe (fx/topo.ts) vale para cavar, revelarTopo, vidência e vigiar
+test('701.16 — olhar, vidência e vigiar 0: nenhuma carta vista, o grimório fica igual', () => {
+  const e = cena({}), perg: string[] = [], ask = (_j: number, t: string, ops: any[]) => { perg.push(t); return ops[0]; };
+  const g0 = e.jogs[0].zonas.grimorio.slice(), m0 = e.jogs[0].zonas.mao.length, ctx: any = { voce: 0, lki: {} };
+  M.executar(e, { op: 'cavar', quem: 'voce', olha: 0, pega: 1, para: 'mao', resto: 'grimorio', fundo: true }, ctx, ask);
+  M.executar(e, { op: 'videncia', quem: 'voce', qtd: 0 }, ctx, ask); M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 0 }, ctx, ask);
+  expect([perg, e.jogs[0].zonas.mao.length - m0, e.jogs[0].zonas.grimorio]).toEqual([[], 0, g0]);
+});

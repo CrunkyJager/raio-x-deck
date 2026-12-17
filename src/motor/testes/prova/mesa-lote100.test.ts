@@ -196,7 +196,7 @@ prova('Fomori Vault', 'X conta ARTEFATOS: com 1 artefato olho só 1 carta (Serra
 prova('Fomori Vault', 'só MEUS artefatos contam: com 1 artefato meu e 3 do oponente olho 1 carta; o Vault (terreno) não é artefato', () => {
   const e = cofre([SR]); for (const n of ['Mind Stone', 'Ornithopter', 'Wurmcoil Engine']) e.por(1, n, { zona: 'campo' }); const l: string[] = []; meu(e, FV, ou(lista(e, l))); ok(noMao(e).includes(SA), 'X = 1: pegou a do topo'); igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, GB, 'a 2ª do topo não foi tocada: X não contou os do oponente'); void l;
 });
-reprovada('Fomori Vault', 'com X = 0 (nenhum artefato meu) olha as 0 cartas do topo: nada entra na mão (o descarte ainda é pago)', 'o "olha X" com X = 0 é lido como sem limite: o motor oferece o grimório INTEIRO e a carta escolhida vai à mão (mão 2, grimório −1)', () => {
+prova('Fomori Vault', 'com X = 0 (nenhum artefato meu) olha as 0 cartas do topo: nada entra na mão (o descarte ainda é pago)', () => {
   const e = cofre([], [[0, 'Dark Ritual'], A]); const m = mao(e); const g = grim(e); meu(e, FV); igual(mao(e), m - 1, 'só descartou'); igual(grim(e), g, 'grimório intacto'); ok(cemit(e).includes('Ornithopter') || cemit(e).includes('Dark Ritual'));
 });
 prova('Fomori Vault', 'precisa de carta para descartar e de {3} de OUTRAS fontes: sem mão ou com só duas Wastes não é oferecida', () => {
