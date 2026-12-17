@@ -65,7 +65,7 @@ jobs:
         run: |
           [ -f RESUMO-NUVEM.md ] && mv RESUMO-NUVEM.md /tmp/ && cat /tmp/RESUMO-NUVEM.md >> "$GITHUB_STEP_SUMMARY"
           git status --short | head -20
-          git push origin "HEAD:refs/heads/$SAIDA"
+          for i in 1 2 3; do git push origin "HEAD:refs/heads/$SAIDA" && exit 0; echo "push falhou ($i/3), tentando de novo"; sleep 30; done; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
