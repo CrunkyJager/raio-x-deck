@@ -1,0 +1,1 @@
+{"v":2,"n":"Voltaic Key","id":"09aeea91-b1dc-443f-a509-4758f052c0a7","oracleHash":"76e093ab","custo":{"g":1},"vm":1,"ci":"","cores":"","tipos":["Artifact"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"atv":[{"custo":{"mana":{"g":1},"virar":true},"alvos":[{"f":{"tipo":["Artifact"],"zona":"campo"}}],"fx":[{"op":"desvirar","em":{"alvo":0}}]}]}

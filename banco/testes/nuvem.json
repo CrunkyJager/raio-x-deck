@@ -503,6 +503,131 @@
       "carta": "Woe Strider",
       "situacao": "conjurada com fuga ({3}{B}{B}, exilar 4 do cemitério)",
       "espera": "entra com 2 marcadores +1/+1 e cria um Bode 0/1; sacrificar outra criatura: vidência 1"
+    },
+    {
+      "carta": "Sublime Epiphany",
+      "situacao": "modos 3 e 5: copiar Grizzly Bears sua e você compra",
+      "espera": "cria ficha cópia 2/2 de Grizzly Bears e você compra 1"
+    },
+    {
+      "carta": "Run Away Together",
+      "situacao": "mira uma criatura sua e uma do oponente",
+      "espera": "as duas voltam para a mão dos donos; não pode mirar duas do mesmo controlador"
+    },
+    {
+      "carta": "Defiler of Vigor",
+      "situacao": "você conjura Grizzly Bears com 2 criaturas no campo",
+      "espera": "cada criatura sua recebe um marcador +1/+1"
+    },
+    {
+      "carta": "Blast Zone",
+      "situacao": "{X}{X} com X=1 (fica com 2 marcadores), depois {3}, {T}, sacrificar",
+      "espera": "destrói cada não-terreno de valor de mana 2"
+    },
+    {
+      "carta": "Golgari Guildgate",
+      "situacao": "entra no campo",
+      "espera": "entra virada; {T} dá {B} ou {G}"
+    },
+    {
+      "carta": "Twinning Staff",
+      "situacao": "{7}, {T} mirando um Lightning Bolt seu na pilha",
+      "espera": "copia o Lightning Bolt e pode escolher novo alvo"
+    },
+    {
+      "carta": "Shore Up",
+      "situacao": "mira criatura sua virada 2/2",
+      "espera": "fica 3/3 com resguardo até o fim do turno e desvira"
+    },
+    {
+      "carta": "Tetsuko Umezawa, Fugitive",
+      "situacao": "ataca com uma 1/1 e uma 3/3 suas",
+      "espera": "a 1/1 não pode ser bloqueada; a 3/3 pode"
+    },
+    {
+      "carta": "Horizon Canopy",
+      "situacao": "{T} para mana",
+      "espera": "paga 1 de vida e dá {G} ou {W}"
+    },
+    {
+      "carta": "Eldrazi Temple",
+      "situacao": "segunda habilidade de mana",
+      "espera": "dá {C}{C} que só paga mágica ou habilidade de Eldrazi incolor"
+    },
+    {
+      "carta": "Gwenna, Eyes of Gaea",
+      "situacao": "virada, você conjura criatura de poder 5",
+      "espera": "Gwenna ganha marcador +1/+1 e desvira"
+    },
+    {
+      "carta": "Allosaurus Shepherd",
+      "situacao": "oponente tenta anular sua mágica verde",
+      "espera": "a mágica não é anulada"
+    },
+    {
+      "carta": "Voltaic Key",
+      "situacao": "{1}, {T} mirando Sol Ring virado",
+      "espera": "o Sol Ring desvira"
+    },
+    {
+      "carta": "Jin-Gitaxias, Core Augur",
+      "situacao": "sua etapa final",
+      "espera": "você compra 7; mão máxima dos oponentes é 0"
+    },
+    {
+      "carta": "Gingerbrute",
+      "situacao": "paga {1} e ataca; oponente tem só criaturas sem ímpeto",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Massacre Girl, Known Killer",
+      "situacao": "sua 2/2 bloqueia uma 1/1 do oponente",
+      "espera": "a 1/1 recebe -1/-1, morre com resistência 0 e você compra 1"
+    },
+    {
+      "carta": "Murderous Rider // Swift End",
+      "situacao": "Swift End mirando criatura do oponente",
+      "espera": "destrói a criatura, você perde 2 e a carta vai ao exílio em aventura"
+    },
+    {
+      "carta": "Sword of Truth and Justice",
+      "situacao": "equipada causa dano de combate a um jogador",
+      "espera": "põe +1/+1 numa criatura sua e prolifera"
+    },
+    {
+      "carta": "Soulherder",
+      "situacao": "sua etapa final, exila Mulldrifter sua",
+      "espera": "Mulldrifter volta, compra 2 e Soulherder ganha +1/+1"
+    },
+    {
+      "carta": "Mirror Box",
+      "situacao": "duas cópias da mesma criatura lendária sua",
+      "espera": "nenhuma vai para o cemitério pela regra de lenda; cada uma +1/+1 por ser lendária"
+    },
+    {
+      "carta": "Ardenn, Intrepid Archaeologist",
+      "situacao": "início do combate com uma Equipment sua solta",
+      "espera": "pode anexar a Equipment a uma criatura alvo"
+    },
+    {
+      "carta": "Kaldra Compleat",
+      "situacao": "entra no campo",
+      "espera": "cria Germ 0/0 e equipa: 5/5 com iniciativa, atropelar, indestrutível e ímpeto"
+    },
+    {
+      "carta": "Hoarding Broodlord",
+      "situacao": "entra no campo",
+      "espera": "busca uma carta, exila virada para baixo e você pode jogá-la depois"
+    },
+    {
+      "carta": "Archmage's Charm",
+      "situacao": "modo 3 mirando Sol Ring do oponente",
+      "espera": "você ganha o controle do Sol Ring"
+    },
+    {
+      "carta": "Jaxis, the Troublemaker",
+      "situacao": "{R}, {T}, descarta uma carta mirando outra criatura sua",
+      "espera": "cria cópia com ímpeto que é sacrificada na próxima etapa final; ao morrer você compra 1"
     }
   ]
 }
