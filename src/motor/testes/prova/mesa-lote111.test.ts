@@ -203,10 +203,10 @@ prova('Maha, Its Feathers Night', 'voar e atropelar: a Serra Angel dele (voar) b
   const e = cena({ campo: [[0, MA], [1, HG], [1, SA]], mao: [A] }); ok(!M.bloqueiaEste(e, objN(e, 1, HG), objN(e, 0, MA)), 'Gigante não alcança'); ok(M.bloqueiaEste(e, objN(e, 1, SA), objN(e, 0, MA)), 'Serra voa');
   const f = cena({ campo: [[0, MA], [1, SA]], mao: [A] }); const w = vida(f, 1); ataca(f, MA, bloqueia); ok(cemit(f, 1).includes(SA), 'Serra (resistência 1) morre'); igual(vida(f, 1), w - 5, 'atropelo: 6 − 1 de resistência');
 });
-reprovada('Maha, Its Feathers Night', 'resguardo—descarte uma carta: o oponente mira a Maha com Lightning Bolt e descarta uma carta: o Raio resolve (a Maha 6/5 sobrevive)', 'o resguardo com custo de descartar não é lido (custoResg só aceita mana, vida ou sacrificar): o Raio mira a Maha sem pagar nada e resolve', () => {
+prova('Maha, Its Feathers Night', 'resguardo—descarte uma carta: o oponente mira a Maha com Lightning Bolt e descarta uma carta: o Raio resolve (a Maha 6/5 sobrevive)', () => {
   const e = cena({ campo: [[0, MA]], mao: [A] }); naMaoDe(e, 1, GB); oponenteMira(e, LB, MT, 1, ou(alvoN(e, MA), pagaV)); ok(cemit(e, 1).includes(GB), 'descartou o Urso'); igual(objN(e, 0, MA).dano, 3, 'Raio resolveu');
 });
-reprovada('Maha, Its Feathers Night', 'resguardo: se o oponente não paga (ou não tem carta para descartar) o Raio é anulado', 'o resguardo com custo de descartar não é lido (custoResg só aceita mana, vida ou sacrificar): o Raio mira a Maha sem pagar nada e resolve', () => {
+prova('Maha, Its Feathers Night', 'resguardo: se o oponente não paga (ou não tem carta para descartar) o Raio é anulado', () => {
   const e = cena({ campo: [[0, MA]], mao: [A] }); naMaoDe(e, 1, GB); oponenteMira(e, LB, MT, 1, ou(alvoN(e, MA), naoPagaV)); ok(noMao(e, 1).includes(GB), 'Urso ficou na mão'); igual(objN(e, 0, MA).dano, 0, 'anulado'); ok(cemit(e, 1).includes(LB));
   const f = cena({ campo: [[0, MA]], mao: [A] }); oponenteMira(f, LB, MT, 1, ou(alvoN(f, MA), pagaV)); igual(objN(f, 0, MA).dano, 0, 'sem carta para descartar: anulado'); ok(cemit(f, 1).includes(LB));
 });
