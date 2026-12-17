@@ -185,7 +185,13 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
       if ((soVirar && !M.custoSoVirar(a.custo)) || !M.reservaSac(e, o, a.custo, usados)) return;   // mana-sac.ts
       if (molde && temSo(a)) { r.push({ dep: true, id, k, o, a, sac: M.pesoCustoMana(a.custo) }); return; }
       const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (mana-custo.ts)
-      if (p && p.length && p.some((x: Mana) => soma(x) > 0)) r.push({ id, k, pacotes: p, sac: M.pesoCustoMana(a.custo) });
+      if (!p || !p.length || !p.some((x: Mana) => soma(x) > 0)) return;
+      r.push({ id, k, pacotes: p, sac: M.pesoCustoMana(a.custo) });
+      // 605.3a/602.1: sem {T} da própria fonte, "vire um artefato desvirado seu: Add {U}" (Urza, Relic of Legends, Baylen) vale
+      // uma vez por candidata livre: uma entrada a mais (uso próprio no plano) enquanto reservaSac achar outra (teto 8)
+      if (a.custo.virarOutros && !a.custo.virar && !a.limite) {
+        for (let n = 1; n < 8 && M.reservaSac(e, o, a.custo, usados); n++) r.push({ id, k, pacotes: p, sac: M.pesoCustoMana(a.custo), uso: id + ':' + k + ':' + n });
+      }
     });
   }
 }

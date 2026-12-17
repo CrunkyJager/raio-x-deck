@@ -1,7 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
-import { PERDE_OK, comPtTs, corDe, semCor, semPt, somaTemp } from './estaticas';
+import { PERDE_OK, comPtTs, corDe, perdaTemp, semCor, semPt, somaTemp } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
 M.dadoDe = (e, o) => {
@@ -95,7 +95,7 @@ function dadoCampo(e: Estado, o: Obj) {
 export let perdendo = 0;
 const temPerde = (d: Dado) => (d.est || []).some(PERDE_OK);
 function perdeTs(e: Estado, o: Obj, I: { ph: number[] }): number {
-  let P = 0;
+  let P = e.efTemp ? M.perdaTempTs(e, o) : 0;   // "lose all abilities until end of turn" (Final Showdown): leituras.ts
   const A = o.anim;
   if (A) for (const a of A) if (a.semHab && a.ts === o.ts && (!a.src || animFonteOk(e, a.src)) && (a.tE || 0) > P) P = a.tE || 1;
   if (!I.ph.length || perdendo) return P;
@@ -115,7 +115,7 @@ function perdeTs(e: Estado, o: Obj, I: { ph: number[] }): number {
 }
 M.perdeTs = (e: Estado, o: Obj) => o.zona === 'campo' ? perdeTs(e, o, indice(e)) : 0;
 // rápido: sem nenhuma fonte de perda no campo nem o.anim, nem olha
-export const perdeu = (e: Estado, o: Obj) => o.zona === 'campo' && (!!o.anim || indice(e).ph.length > 0) && perdeTs(e, o, indice(e)) > 0;
+export const perdeu = (e: Estado, o: Obj) => o.zona === 'campo' && (!!o.anim || indice(e).ph.length > 0 || perdaTemp(e)) && perdeTs(e, o, indice(e)) > 0;
 M.perdeuTudo = perdeu;
 export const presoA = (e: Estado, x: Obj, o: Obj) => { const a = x.anexo; return !!a && a.id === o.id && a.ts === o.ts && x.zona === 'campo'; };
 export let lendoCamada = 0;
@@ -351,7 +351,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
   lendoCamada++;
   try {
     let p = 0, r = 0, base: number[] | undefined, baseTs = 0; const kw: any[] = [], kts: number[] = [], gat: any[] = [], atv: any[] = [], tira: string[] = [], tiraTs: number[] = [];
-    const P = FC.ph.length || o.anim ? perdeTs(e, o, FC) : 0;   // perdeu tudo (613.1f): o dado antes disso não vale (613.7)
+    const P = FC.ph.length || o.anim || perdaTemp(e) ? perdeTs(e, o, FC) : 0;   // perdeu tudo (613.1f): o dado antes disso não vale (613.7)
     // 613.8a na camada 6: estática cujo filtro lê palavra-chave (Sephara: "with flying") vale depois das outras e vê as
     // palavras-chave já dadas (TRAVA.KW_PARC no M.kwDe), até nada mais entrar
     const depois: [any, any][] = [];
@@ -372,8 +372,8 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
     for (const [x, s] of fontes) {
       const F = typeof x === 'object' ? x : e.objs[x];
       if (s.tiraTudo && !s.habil && !(s.kw || []).length && s.p === undefined && s.r === undefined) continue;   // só a perda: no perdeTs
-      if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
-      if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim) && perdeTs(e, F, FC)) continue;   // a fonte perdeu as próprias estáticas
+      if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim || perdaTemp(e)) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
+      if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim || perdaTemp(e)) && perdeTs(e, F, FC)) continue;   // a fonte sem estáticas
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) continue;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }

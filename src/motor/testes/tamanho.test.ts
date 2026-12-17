@@ -31,7 +31,7 @@ const BASE: Record<string, [number, number]> = {
   'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
   'pilha/conjurar.ts': [312, 19],
-  'pilha/custos.ts': [167, 24],
+  'pilha/custos.ts': [167, 23],   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
   'pilha/escolher.ts': [84, 11],   // 16/12: dividir foi para pilha/dividir.ts; os modos para pilha/modos.ts
   'pilha/opcoes.ts': [79, 17],
   'pilha/pagar.ts': [150, 7],

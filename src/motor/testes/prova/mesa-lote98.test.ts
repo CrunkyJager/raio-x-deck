@@ -283,7 +283,7 @@ prova('Gut Shot', '1 de dano mata criatura de resistência 1 (Llanowar Elves) ma
   const e = cena({ campo: [[1, 'Llanowar Elves'], [1, GB], [0, MT]], mao: [[0, GS], A] }); joga(e, GS, alvoN(e, 'Llanowar Elves')); ok(!noCampo(e, 1).includes('Llanowar Elves'), 'Elfo morreu');
   const f = cena({ campo: [[1, GB], [0, MT]], mao: [[0, GS], A] }); joga(f, GS, alvoN(f, GB)); ok(noCampo(f, 1).includes(GB), 'Urso sobrevive'); igual(objN(f, 1, GB).dano, 1);
 });
-reprovada('Gut Shot', 'com uma Mountain no campo posso pagar o {R/P} com {R} (vida 40 continua, Mountain virada): a escolha é minha', 'o motor paga 2 de vida sozinho mesmo com Mountain desvirada, sem perguntar', () => {
+prova('Gut Shot', 'com uma Mountain no campo posso pagar o {R/P} com {R} (vida 40 continua, Mountain virada): a escolha é minha', () => {
   const e = cena({ campo: [[0, MT]], mao: [[0, GS], A] }); joga(e, GS, alvoJ(1)); igual(vida(e, 0), 40, 'sem pagar vida'); igual(virados(e, MT), 1, 'pagou com a Mountain');
 });
 
@@ -306,7 +306,7 @@ prova('Treasonous Ogre', 'pague 3 de vida: adiciona {R} (sem virar, mesmo com en
   const e = cena({ campo: [[0, TO]], mao: [[0, LB], A] }); ok(podeConjurar(e, LB), 'Bolt só com o Ogro'); joga(e, LB, alvoJ(1)); igual([vida(e, 0), vida(e, 1)], [37, 37], '3 de vida minha, 3 de dano nele'); ok(!objN(e, 0, TO).virada, 'o Ogro não virou');
   const f = cena({ campo: [[0, TO]], mao: [[0, GB], A] }); ok(!podeConjurar(f, GB), 'só {R} (não {G})');
 });
-reprovada('Treasonous Ogre', 'sem {T}, a habilidade de mana pode ser usada duas vezes (6 de vida): paga {1}{R} do Lightning Strike só com o Ogro', 'o plano de mana usa a habilidade uma vez só: o Lightning Strike nem é oferecido', () => {
+prova('Treasonous Ogre', 'sem {T}, a habilidade de mana pode ser usada duas vezes (6 de vida): paga {1}{R} do Lightning Strike só com o Ogro', () => {
   const e = cena({ campo: [[0, TO]], mao: [[0, LS], A] }); joga(e, LS, alvoJ(1)); igual([vida(e, 0), vida(e, 1)], [34, 37], '6 de vida: {1}{R} com duas manas do Ogro');
   const g = cena({ campo: [[0, TO]], mao: [[0, LS], A] }); g.jogs[0].vida = 5; ok(!podeConjurar(g, LS), 'com 5 de vida não paga 3+3');
 });
@@ -337,9 +337,11 @@ prova('Final Showdown', 'Spree: {W} mais o custo de cada modo (+{1}, +{1}, +{3}{
   igual(ofertaShow(6, 2).filter((m: any) => typeof m === 'number'), [], 'depois do destruir ({W}+{3}{W}{W}=6) não sobra mana para outro modo');
   igual(ofertaShow(7, 2), [0, 1], 'com 7: depois do destruir cabe mais um +{1}');
 });
-reprovada('Final Showdown', 'modo +{1}: todas as criaturas perdem todas as habilidades até o fim do turno (Serra Angel perde voar e vigilância; criatura do oponente também; as habilidades voltam no turno seguinte)', 'o efeito "perde todas as habilidades" de filtro de criaturas não é lido (PERDE_OK só aceita equipada ou terreno básico): o Anjo continua voando e vigilante', () => {
+prova('Final Showdown', 'modo +{1}: todas as criaturas perdem todas as habilidades até o fim do turno (Serra Angel perde voar e vigilância; criatura do oponente também; as habilidades voltam no turno seguinte)', () => {
   const e = showdown(2, [0], [[0, SA], [1, 'Llanowar Elves']]); const a = objN(e, 0, SA); ok(!kw(e, a, 'voar') && !kw(e, a, 'vigilancia'), 'sem voar/vigilância');
   ok(!M.fontesDeMana(e, 1).some((x: any) => e.objs[x.id].n === 'Llanowar Elves'), 'o Elfo dele perdeu a habilidade de mana'); igual(pt(e, a), [4, 4], 'continua 4/4');
+  const nova = e.por(0, 'Wall of Omens'); ok(kw(e, nova, 'defensor'), 'a que entra depois da resolução não perde (611.2c)');
+  andaAte(e, 'manutencao'); ok(kw(e, a, 'voar') && kw(e, a, 'vigilancia'), 'no turno seguinte voltam');
 });
 prova('Final Showdown', 'modo +{1}: escolho uma criatura MINHA: ganha indestrutível até o fim do turno (e só ela)', () => {
   const e = showdown(2, [1], [[0, SA], [0, GB], [1, HG]], (p: any) => p.tipo === 'escolherCarta' || p.tipo === 'escolha' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => (o.id ?? o.o) !== undefined && e.objs[o.id ?? o.o].n === SA) : -1);
@@ -396,7 +398,13 @@ prova('Imposter Mech', 'pode entrar como cópia de criatura do oponente: o nome 
   ok((d.kw || []).some((k: any) => k.k === 'tripular' && k.n === 3), 'tripular 3'); ok((d.kw || []).some((k: any) => k.k === 'voar') && (d.kw || []).some((k: any) => k.k === 'vigilancia'), 'voar e vigilância copiados');
   ok(noCampo(e, 1).includes(SA), 'a Serra Angel dele continua lá');
 });
-reprovada('Imposter Mech', 'a cópia de criatura (Serra Angel 4/4 voadora): tripulada vira criatura artefato 4/4 com voar e vigilância', 'a cópia tripulada não vira criatura (nem ganha o P/T da copiada: fica 3/1 sem voar) — o animar do tripular não vale sobre a cópia', () => {});
+prova('Imposter Mech', 'a cópia de criatura (Serra Angel 4/4 voadora): tripulada vira criatura artefato 4/4 com voar e vigilância', () => {
+  const e = cena({ campo: [[0, IS], [0, W], [1, SA], [0, HG]], mao: [[0, IM], A] }); joga(e, IM, ou(sim, copiaDe(e, SA))); const c = objN(e, 0, IM);
+  ok(!M.temTipo(e, c, 'Creature'), 'antes de tripular não é criatura'); igual(M.dadoDe(e, c).pt, [4, 4], 'o P/R copiado é o da Serra Angel (valor copiável, 707.2)');
+  tripula(e, IM); ok(objN(e, 0, HG).virada, 'o Gigante tripulou');
+  ok(M.temTipo(e, c, 'Creature') && M.temTipo(e, c, 'Artifact'), 'tripulada: criatura artefato'); igual(pt(e, c), [4, 4]); ok(kw(e, c, 'voar') && kw(e, c, 'vigilancia'), 'voar e vigilância');
+  andaAte(e, 'manutencao'); ok(!M.temTipo(e, c, 'Creature'), 'no fim do turno deixa de ser criatura');
+});
 prova('Imposter Mech', 'o "pode": recusando, ele entra como o Imposter Mech normal; sem criatura do oponente (só a minha) não há o que copiar e entra como Mech', () => {
   const e = cena({ campo: [[0, IS], [0, W], [1, HG]], mao: [[0, IM], A] }); joga(e, IM, (p: any) => p.ops.findIndex((o: any) => o.a === 'nenhum')); igual(M.dadoDe(e, objN(e, 0, IM)).n, IM, 'recusei: é o Mech');
   const f = cena({ campo: [[0, IS], [0, W], [0, HG]], mao: [[0, IM], A] }); joga(f, IM, ou(sim, copiaDe(f, HG))); igual(M.dadoDe(f, objN(f, 0, IM)).n, IM, 'meu Gigante não é opção'); igual(pt(f, objN(f, 0, IM)), [3, 1]);

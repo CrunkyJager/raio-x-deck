@@ -559,7 +559,7 @@ prova('Dazzling Theater', 'o convocar é só para magia de CRIATURA: um feitiço
   ok(!podeConjurar(cena({ campo: [[0, SA], [0, GB]], mao: [[0, 'Wall of Omens']] }), 'Wall of Omens'), 'controle: sem o Teatro não'); ok(podeConjurar(comTeatro([[0, SA], [0, GB]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'com o Teatro: Serra Angel paga o {W} (criatura branca) e o Urso paga o {1}');
   ok(!podeConjurar(comTeatro([[0, GB], [0, HG]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'criaturas verde e vermelha não pagam o {W}');
 });
-reprovada('Dazzling Theater', 'convocar acha o pagamento mesmo com a criatura certa em último na ordem: Wall of Omens {1}{W} com Urso, Hill Giant e Serra Angel (o Anjo branco paga {W}, o Urso {1})', 'o planejador de convocar depende da ordem das criaturas: com [Urso, Giant, Anjo] a Wall of Omens não aparece para conjurar, mas com [Anjo, Urso, Giant] ou [Urso, Anjo, Giant] aparece (parece escolher as duas primeiras criaturas pelos dois símbolos, sem tentar outra combinação)', () => {
+prova('Dazzling Theater', 'convocar acha o pagamento mesmo com a criatura certa em último na ordem: Wall of Omens {1}{W} com Urso, Hill Giant e Serra Angel (o Anjo branco paga {W}, o Urso {1})', () => {
   ok(podeConjurar(comTeatro([[0, GB], [0, HG], [0, SA]], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'três criaturas, a branca por último');
 });
 prova('Dazzling Theater', 'conjurando com convocar: as criaturas que usei ficam viradas e a magia resolve', () => {
@@ -601,8 +601,8 @@ prova('Silundi Vision', '"pode": recusar revelar — as seis (inclusive o Brains
   const e = cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, SV]] }); topoSeq(e, [LB, GB, 'Brainstorm', HG, GB, GB, GB]); const m0 = mao(e); joga(e, SV, ou(semCav, nao)); igual(mao(e), m0 - 1, 'não peguei'); igual(topo(e), LB, 'seis para o fundo'); ok(e.jogs[0].zonas.grimorio.slice(0, 6).map((i: number) => e.objs[i].n).includes('Brainstorm'), 'o Brainstorm está no fundo');
   const f = cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, SV]] }); topoSeq(f, [GB, 'Divination', HG]); joga(f, SV, ou(sim, pegaCav(f, 'Divination'))); ok(noMao(f).includes('Divination'), 'feitiço também');
 });
-reprovada('Silundi Vision', 'as cinco que não peguei vão ao fundo "em ordem aleatória" (o jogador não escolhe a ordem)', 'o motor pergunta a ordem do fundo (pergunta ordemFundo, uma carta por vez) em vez de embaralhar: o banco/cartas da Silundi Vision não traz "aleatorio" no cavar, e o jogador escolhe a ordem das cinco', () => {
-  const e = cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, SV]] }); topoSeq(e, [LB, GB, 'Brainstorm', HG, 'Divination', SA, 'Mountain']); let n = 0; joga(e, SV, ou(sim, pegaCav(e, 'Brainstorm'), (p: any) => { if (p.tipo === 'ordemFundo') n++; return -1; })); igual(n, 0, 'nenhuma pergunta de ordem: é aleatória');
+prova('Silundi Vision', 'as cinco que não peguei vão ao fundo "em ordem aleatória" (o jogador não escolhe a ordem)', () => {
+  const e = cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, SV]] }); topoSeq(e, [LB, GB, 'Brainstorm', HG, 'Divination', SA, 'Mountain']); let n = 0; joga(e, SV, ou(sim, pegaCav(e, 'Brainstorm'), (p: any) => { if (p.tipo === 'ordemFundo') n++; return -1; })); igual(n, 0, 'nenhuma pergunta de ordem: é aleatória'); igual(topo(e), LB, 'a 7ª ficou no topo'); igual(e.jogs[0].zonas.grimorio.slice(0, 5).map((i: number) => e.objs[i].n).sort(), [GB, HG, 'Divination', SA, 'Mountain'].sort(), 'as cinco no fundo');
 });
 prova('Silundi Vision', 'grimório com menos de seis: olho todas as que existem', () => {
   const e = cena({ campo: [...terr(2, W), [0, IS]], mao: [[0, SV]], grimorio: 0 }); topoSeq(e, [GB, 'Brainstorm']); joga(e, SV, ou(sim, pegaCav(e, 'Brainstorm'))); ok(noMao(e).includes('Brainstorm')); igual(grim(e), 1, 'sobrou o Urso');

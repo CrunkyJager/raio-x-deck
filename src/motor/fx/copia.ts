@@ -22,7 +22,7 @@ const ehCopia = (a: any) => (a.fx || []).some((f: Efeito) => f.op === 'copiarPer
 /** os valores copiáveis de base (707.2) com as exceções de x (707.9b); meu = o dado impresso de quem vira a cópia */
 M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   const r: any = { ...base };
-  if (x.soTipos) { r.tipos = x.soTipos; if (!x.soTipos.includes('Creature')) r.pt = undefined; }
+  if (x.soTipos) r.tipos = x.soTipos;   // o P/R impresso continua copiável (707.2) e vale se ela virar criatura (Imposter Mech tripulado)
   r.tipos = un(r.tipos, x.maisTipos); r.sub = un(r.sub, x.maisSub);
   if (x.maisCores) r.cores = 'WUBRG'.split('').filter(c => (r.cores || '').includes(c) || x.maisCores.includes(c)).join('');
   r.kw = soma(r.kw, x.kw); r.atv = soma(r.atv, x.atv); r.gat = soma(r.gat, x.gat);
