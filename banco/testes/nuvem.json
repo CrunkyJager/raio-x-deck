@@ -1,133 +1,258 @@
 {
- "bloco": "nuvem",
- "por": "nuvem",
- "em": "2026-12-17",
- "nota": "SPIRITSEER na nuvem: 25 cartas novas escritas do Oracle",
- "casos": [
-  {
-   "carta": "Hengegate Pathway",
-   "situacao": "jogada pela face de trás (Mistgate Pathway)",
-   "espera": "{T}: dá {U}; não dá {W}"
-  },
-  {
-   "carta": "Concealed Courtyard",
-   "situacao": "entra com 3 outros terrenos seus",
-   "espera": "entra virada; com 2 ou menos, desvirada"
-  },
-  {
-   "carta": "Waterlogged Grove",
-   "situacao": "{T} para mana",
-   "espera": "paga 1 de vida e dá {G} ou {U}"
-  },
-  {
-   "carta": "Branchloft Pathway",
-   "situacao": "jogada pela frente",
-   "espera": "{T}: dá {G}; a face Boulderloft daria {W}"
-  },
-  {
-   "carta": "Darkbore Pathway",
-   "situacao": "jogada pela face de trás (Slitherbore Pathway)",
-   "espera": "{T}: dá {G}"
-  },
-  {
-   "carta": "Mount Doom",
-   "situacao": "{1}{B}{R}, {T} com dois oponentes",
-   "espera": "cada oponente leva 1 de dano"
-  },
-  {
-   "carta": "Zopandrel, Hunger Dominus",
-   "situacao": "início do combate com uma 3/3 sua",
-   "espera": "a 3/3 fica 6/6 até o fim do turno"
-  },
-  {
-   "carta": "Notion Thief",
-   "situacao": "oponente compra a 2ª carta no turno (efeito)",
-   "espera": "ele não compra e você compra 1; a compra da etapa de compra dele segue normal"
-  },
-  {
-   "carta": "Junji, the Midnight Sky",
-   "situacao": "morre, modo 2 com Grizzly Bears no cemitério do oponente",
-   "espera": "Grizzly Bears entra sob seu controle e você perde 2"
-  },
-  {
-   "carta": "Bane of Progress",
-   "situacao": "entra com 2 artefatos e 1 encantamento no campo",
-   "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (5/5)"
-  },
-  {
-   "carta": "Skyclave Apparition",
-   "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
-   "espera": "Sol Ring exilado; ao sair, o dono do Sol Ring cria uma Ilusão azul 1/1"
-  },
-  {
-   "carta": "Kogla, the Titan Ape",
-   "situacao": "ataca um oponente com Sol Ring",
-   "espera": "destrói o Sol Ring dele"
-  },
-  {
-   "carta": "Vorinclex, Monstrous Raider",
-   "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
-   "espera": "ela recebe 2"
-  },
-  {
-   "carta": "Vexing Bauble",
-   "situacao": "oponente conjura mágica sem gastar mana",
-   "espera": "a mágica é anulada"
-  },
-  {
-   "carta": "Aven Mindcensor",
-   "situacao": "conjurada no turno do oponente",
-   "espera": "pode conjurar com lampejo; 2/1 voadora"
-  },
-  {
-   "carta": "Saryth, the Viper's Fang",
-   "situacao": "outra criatura sua virada e outra desvirada",
-   "espera": "a virada tem toque mortífero; a desvirada tem antimagia"
-  },
-  {
-   "carta": "Tendershoot Dryad",
-   "situacao": "manutenção de um oponente",
-   "espera": "você cria um Saproling 1/1 verde"
-  },
-  {
-   "carta": "Jadar, Ghoulcaller of Nephalia",
-   "situacao": "sua etapa final sem criatura com decaída",
-   "espera": "cria um Zumbi 2/2 preto com decaída"
-  },
-  {
-   "carta": "Vigor",
-   "situacao": "outra criatura sua levaria 3 de dano",
-   "espera": "o dano é prevenido"
-  },
-  {
-   "carta": "Soul-Guide Lantern",
-   "situacao": "{T}, sacrifica",
-   "espera": "exila o cemitério de cada oponente"
-  },
-  {
-   "carta": "Thassa, Deep-Dwelling",
-   "situacao": "devoção ao azul 3",
-   "espera": "não é criatura (indestrutível encantamento)"
-  },
-  {
-   "carta": "Keeper of the Accord",
-   "situacao": "etapa final de oponente com mais criaturas que você",
-   "espera": "cria um Soldado 1/1 branco"
-  },
-  {
-   "carta": "Mirage Mirror",
-   "situacao": "{2} mirando Sol Ring",
-   "espera": "vira cópia do Sol Ring até o fim do turno"
-  },
-  {
-   "carta": "Endurance",
-   "situacao": "conjurada pelo evocar (exila carta verde da mão)",
-   "espera": "entra, o gatilho põe o cemitério alvo no fundo do grimório e ela é sacrificada"
-  },
-  {
-   "carta": "Palantír of Orthanc",
-   "situacao": "sua etapa final, o oponente não deixa você comprar (1º marcador)",
-   "espera": "1 marcador de influência, vidência 2, você mói 1 e ele perde o valor de mana da carta moída"
-  }
- ]
+  "bloco": "nuvem",
+  "por": "nuvem",
+  "em": "2026-12-17",
+  "nota": "SPIRITSEER na nuvem: 25 cartas novas escritas do Oracle",
+  "casos": [
+    {
+      "carta": "Hengegate Pathway",
+      "situacao": "jogada pela face de trás (Mistgate Pathway)",
+      "espera": "{T}: dá {U}; não dá {W}"
+    },
+    {
+      "carta": "Concealed Courtyard",
+      "situacao": "entra com 3 outros terrenos seus",
+      "espera": "entra virada; com 2 ou menos, desvirada"
+    },
+    {
+      "carta": "Waterlogged Grove",
+      "situacao": "{T} para mana",
+      "espera": "paga 1 de vida e dá {G} ou {U}"
+    },
+    {
+      "carta": "Branchloft Pathway",
+      "situacao": "jogada pela frente",
+      "espera": "{T}: dá {G}; a face Boulderloft daria {W}"
+    },
+    {
+      "carta": "Darkbore Pathway",
+      "situacao": "jogada pela face de trás (Slitherbore Pathway)",
+      "espera": "{T}: dá {G}"
+    },
+    {
+      "carta": "Mount Doom",
+      "situacao": "{1}{B}{R}, {T} com dois oponentes",
+      "espera": "cada oponente leva 1 de dano"
+    },
+    {
+      "carta": "Zopandrel, Hunger Dominus",
+      "situacao": "início do combate com uma 3/3 sua",
+      "espera": "a 3/3 fica 6/6 até o fim do turno"
+    },
+    {
+      "carta": "Notion Thief",
+      "situacao": "oponente compra a 2ª carta no turno (efeito)",
+      "espera": "ele não compra e você compra 1; a compra da etapa de compra dele segue normal"
+    },
+    {
+      "carta": "Junji, the Midnight Sky",
+      "situacao": "morre, modo 2 com Grizzly Bears no cemitério do oponente",
+      "espera": "Grizzly Bears entra sob seu controle e você perde 2"
+    },
+    {
+      "carta": "Bane of Progress",
+      "situacao": "entra com 2 artefatos e 1 encantamento no campo",
+      "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (5/5)"
+    },
+    {
+      "carta": "Skyclave Apparition",
+      "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
+      "espera": "Sol Ring exilado; ao sair, o dono do Sol Ring cria uma Ilusão azul 1/1"
+    },
+    {
+      "carta": "Kogla, the Titan Ape",
+      "situacao": "ataca um oponente com Sol Ring",
+      "espera": "destrói o Sol Ring dele"
+    },
+    {
+      "carta": "Vorinclex, Monstrous Raider",
+      "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "ela recebe 2"
+    },
+    {
+      "carta": "Vexing Bauble",
+      "situacao": "oponente conjura mágica sem gastar mana",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Aven Mindcensor",
+      "situacao": "conjurada no turno do oponente",
+      "espera": "pode conjurar com lampejo; 2/1 voadora"
+    },
+    {
+      "carta": "Saryth, the Viper's Fang",
+      "situacao": "outra criatura sua virada e outra desvirada",
+      "espera": "a virada tem toque mortífero; a desvirada tem antimagia"
+    },
+    {
+      "carta": "Tendershoot Dryad",
+      "situacao": "manutenção de um oponente",
+      "espera": "você cria um Saproling 1/1 verde"
+    },
+    {
+      "carta": "Jadar, Ghoulcaller of Nephalia",
+      "situacao": "sua etapa final sem criatura com decaída",
+      "espera": "cria um Zumbi 2/2 preto com decaída"
+    },
+    {
+      "carta": "Vigor",
+      "situacao": "outra criatura sua levaria 3 de dano",
+      "espera": "o dano é prevenido"
+    },
+    {
+      "carta": "Soul-Guide Lantern",
+      "situacao": "{T}, sacrifica",
+      "espera": "exila o cemitério de cada oponente"
+    },
+    {
+      "carta": "Thassa, Deep-Dwelling",
+      "situacao": "devoção ao azul 3",
+      "espera": "não é criatura (indestrutível encantamento)"
+    },
+    {
+      "carta": "Keeper of the Accord",
+      "situacao": "etapa final de oponente com mais criaturas que você",
+      "espera": "cria um Soldado 1/1 branco"
+    },
+    {
+      "carta": "Mirage Mirror",
+      "situacao": "{2} mirando Sol Ring",
+      "espera": "vira cópia do Sol Ring até o fim do turno"
+    },
+    {
+      "carta": "Endurance",
+      "situacao": "conjurada pelo evocar (exila carta verde da mão)",
+      "espera": "entra, o gatilho põe o cemitério alvo no fundo do grimório e ela é sacrificada"
+    },
+    {
+      "carta": "Palantír of Orthanc",
+      "situacao": "sua etapa final, o oponente não deixa você comprar (1º marcador)",
+      "espera": "1 marcador de influência, vidência 2, você mói 1 e ele perde o valor de mana da carta moída"
+    },
+    {
+      "carta": "Atsushi, the Blazing Sky",
+      "situacao": "morre e escolhe o modo dos Tesouros",
+      "espera": "3 fichas Treasure"
+    },
+    {
+      "carta": "Laelia, the Blade Reforged",
+      "situacao": "ataca",
+      "espera": "exila o topo e pode jogá-lo neste turno; a carta exilada do grimório põe +1/+1 na Laelia (fica 3/3)"
+    },
+    {
+      "carta": "Scroll Rack",
+      "situacao": "{1},{T} exilando 2 cartas da mão",
+      "espera": "compra 2 do topo e põe as 2 exiladas no topo na ordem que quiser (falta)"
+    },
+    {
+      "carta": "Baral, Chief of Compliance",
+      "situacao": "conjurar Counterspell com Baral no campo",
+      "espera": "custa {U}{U} menos 1 genérico: como não há genérico, segue {U}{U}; Divination ({2}{U}) custa {1}{U}"
+    },
+    {
+      "carta": "Leyline Axe",
+      "situacao": "na mão inicial",
+      "espera": "pode começar a partida no campo; equipada em 2/2 vira 3/3 com golpe duplo e atropelar"
+    },
+    {
+      "carta": "Haunted Mire",
+      "situacao": "jogada como terreno",
+      "espera": "entra virada; depois dá {B} ou {G}"
+    },
+    {
+      "carta": "Cavern-Hoard Dragon",
+      "situacao": "causa dano de combate a um oponente com 3 artefatos",
+      "espera": "cria 3 Treasure"
+    },
+    {
+      "carta": "Glissa Sunslayer",
+      "situacao": "causa dano de combate a um jogador, modo 1",
+      "espera": "você compra 1 e perde 1 de vida"
+    },
+    {
+      "carta": "Cloud of Faeries",
+      "situacao": "entra com 2 terrenos seus virados",
+      "espera": "desvira os 2 terrenos"
+    },
+    {
+      "carta": "Abzan Falconer",
+      "situacao": "{W},{T} (perdurar) como feitiço",
+      "espera": "+1/+1 no Falconer, que passa a ter voar"
+    },
+    {
+      "carta": "Crawlspace",
+      "situacao": "oponente tenta atacar você com 3 criaturas",
+      "espera": "no máximo 2 atacam você"
+    },
+    {
+      "carta": "Darkslick Shores",
+      "situacao": "jogada com 3 outros terrenos no campo",
+      "espera": "entra virada; com 2 ou menos, desvirada"
+    },
+    {
+      "carta": "Rings of Brighthearth",
+      "situacao": "ativa uma habilidade que não é de mana e paga {2}",
+      "espera": "copia a habilidade (pode trocar o alvo)"
+    },
+    {
+      "carta": "Lae'zel, Vlaakith's Champion",
+      "situacao": "pôr 1 marcador +1/+1 numa criatura sua",
+      "espera": "recebe 2"
+    },
+    {
+      "carta": "Ghostly Pilferer",
+      "situacao": "desvira na sua etapa de desvirar e você paga {2}",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Rankle, Master of Pranks",
+      "situacao": "dano de combate a um jogador, escolhe os 3 modos",
+      "espera": "cada jogador descarta 1, perde 1 e compra 1, e sacrifica uma criatura"
+    },
+    {
+      "carta": "Inspiring Vantage",
+      "situacao": "jogada como 2º terreno",
+      "espera": "entra desvirada; dá {R} ou {W}"
+    },
+    {
+      "carta": "Silent Hallcreeper",
+      "situacao": "dano de combate a um jogador, escolhe 'Draw a card'",
+      "espera": "compra 1; não pode ser bloqueada"
+    },
+    {
+      "carta": "Tangled Islet",
+      "situacao": "jogada como terreno",
+      "espera": "entra virada; é Forest Island e dá {G} ou {U}"
+    },
+    {
+      "carta": "Cathar Commando",
+      "situacao": "{1}, sacrificar, mirando um artefato do oponente",
+      "espera": "o artefato é destruído"
+    },
+    {
+      "carta": "Guide of Souls",
+      "situacao": "outra criatura sua entra",
+      "espera": "ganha 1 de vida e 1 energia; com 3 energias, ao atacar, a criatura atacante ganha dois +1/+1, marcador de voar e vira Angel"
+    },
+    {
+      "carta": "Radiant Fountain",
+      "situacao": "jogada como terreno",
+      "espera": "ganha 2 de vida; dá {C}"
+    },
+    {
+      "carta": "Flare of Denial",
+      "situacao": "sacrifica uma criatura azul que não é ficha em vez de pagar",
+      "espera": "anula a mágica alvo sem gastar mana"
+    },
+    {
+      "carta": "Terastodon",
+      "situacao": "entra mirando 2 artefatos do oponente",
+      "espera": "destrói os 2; o oponente cria 2 Elephants 3/3"
+    },
+    {
+      "carta": "Eldrazi Monument",
+      "situacao": "manutenção sua sem criaturas",
+      "espera": "sacrifica o Monument; com criatura, sacrifica a criatura e as suas são +1/+1 com voar e indestrutível"
+    }
+  ]
 }
