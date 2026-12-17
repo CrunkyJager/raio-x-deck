@@ -1753,6 +1753,131 @@
       "carta": "Rograkh, Son of Rohgahh",
       "situacao": "comandante junto com outro parceiro",
       "espera": "identidade de cor inclui R; conjurado por {0}"
+    },
+    {
+      "carta": "God-Eternal Oketra",
+      "situacao": "conjura Grizzly Bears; depois Oketra morre",
+      "espera": "cria Zumbi Guerreiro 4/4 preto com vigilância; ao morrer pode ir para a 3ª posição do grimório"
+    },
+    {
+      "carta": "Harmonized Crescendo",
+      "situacao": "escolhe Elf com 4 Elfos seus no campo",
+      "espera": "compra 4 cartas"
+    },
+    {
+      "carta": "Banishing Light",
+      "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
+      "espera": "Sol Ring exilado; volta ao campo do dono quando Banishing Light sai"
+    },
+    {
+      "carta": "Lignify",
+      "situacao": "encanta Llanowar Elves",
+      "espera": "vira Treefolk 0/4 sem a habilidade de mana"
+    },
+    {
+      "carta": "Primordial Hydra",
+      "situacao": "conjurada com X=3; chega a sua manutenção",
+      "espera": "entra 3/3; na manutenção fica com 6 marcadores (6/6), sem atropelar"
+    },
+    {
+      "carta": "Yarok, the Desecrated",
+      "situacao": "Soul Warden no campo e uma criatura sua entra",
+      "espera": "o gatilho dispara 2 vezes: ganha 2"
+    },
+    {
+      "carta": "Forsaken Miner",
+      "situacao": "no cemitério; você conjura Lightning Bolt mirando criatura do oponente e paga {B}",
+      "espera": "Forsaken Miner volta do cemitério ao campo"
+    },
+    {
+      "carta": "Conclave Mentor",
+      "situacao": "um efeito põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "recebe 2 marcadores"
+    },
+    {
+      "carta": "Sheltering Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Mountain/Forest/Plains básica, entra virada"
+    },
+    {
+      "carta": "Emrakul, the World Anew",
+      "situacao": "conjurada mirando oponente com 2 criaturas; depois sai do campo",
+      "espera": "você ganha as 2 criaturas; ao sair sacrifica todas as suas criaturas"
+    },
+    {
+      "carta": "Endbringer",
+      "situacao": "{C}{C}, {T}",
+      "espera": "compra 1; no desvirar do oponente, desvira"
+    },
+    {
+      "carta": "Faerie Seer",
+      "situacao": "entra",
+      "espera": "vidência 2"
+    },
+    {
+      "carta": "Lord Skitter, Sewer King",
+      "situacao": "início do combate no seu turno",
+      "espera": "cria Rato 1/1 preto que não pode bloquear; ao entrar, pode exilar 1 carta do cemitério de um oponente"
+    },
+    {
+      "carta": "Boreal Druid",
+      "situacao": "{T} no turno seguinte",
+      "espera": "dá {C}"
+    },
+    {
+      "carta": "Hazel's Brewmaster",
+      "situacao": "entra mirando Llanowar Elves num cemitério",
+      "espera": "exila Llanowar Elves e cria 1 Food"
+    },
+    {
+      "carta": "Halvar, God of Battle",
+      "situacao": "no campo com uma criatura sua equipada",
+      "espera": "a criatura equipada tem golpe duplo"
+    },
+    {
+      "carta": "Your Temple Is Under Attack",
+      "situacao": "modo 2 mirando oponente",
+      "espera": "você e o oponente compram 2 cada"
+    },
+    {
+      "carta": "Gogo, Mysterious Mime",
+      "situacao": "início do combate copiando uma 3/3 sua",
+      "espera": "Gogo vira cópia 5/3 com pressa e a 3/3 fica 5/3 com pressa; as duas atacam"
+    },
+    {
+      "carta": "Ancient Ziggurat",
+      "situacao": "{T} para conjurar Lightning Bolt",
+      "espera": "não paga; paga Grizzly Bears com qualquer cor"
+    },
+    {
+      "carta": "Dowsing Dagger",
+      "situacao": "entra mirando oponente; criatura equipada causa dano de combate a jogador",
+      "espera": "oponente cria 2 Plantas 0/2 com defensor; pode transformar em Lost Vale ({T}: 3 de uma cor)"
+    },
+    {
+      "carta": "The Earth King",
+      "situacao": "entra; depois ataca com o Urso 4/4 e uma 2/2",
+      "espera": "cria Urso 4/4; ao atacar busca 1 terreno básico virado"
+    },
+    {
+      "carta": "Ajani's Welcome",
+      "situacao": "entra Grizzly Bears sua",
+      "espera": "ganha 1"
+    },
+    {
+      "carta": "Envoy of the Ancestors",
+      "situacao": "{W},{T} na principal; depois a criatura causa dano",
+      "espera": "ganha marcador +1/+1 e tem vínculo com a vida"
+    },
+    {
+      "carta": "Worldspine Wurm",
+      "situacao": "morre",
+      "espera": "cria três Vermes 5/5 com atropelar e Worldspine Wurm é embaralhado no grimório"
+    },
+    {
+      "carta": "Sol Talisman",
+      "situacao": "suspende por {1}; 3 manutenções depois",
+      "espera": "conjura de graça; {T} dá {C}{C}"
     }
   ]
 }
