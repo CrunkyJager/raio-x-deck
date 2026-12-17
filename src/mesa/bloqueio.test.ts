@@ -61,3 +61,24 @@ it('respostaVale: só a pergunta aberta e a tela dela', () => {
   expect(respostaVale({ q: { n: 4 } }, 3)).toBe(false);
   expect(respostaVale({ q: { n: 4 } })).toBe(true);
 });
+
+// 16/12 ("quando perco a partida some sem tela"): sem bloquear, você morre no dano; a partida acaba ali (o resto entre as
+// IAs corre sem narrar) e o resultado diz quando e como você saiu (a janela de fim lê isto, fim.ts)
+it('você perde por dano: o resultado diz o turno e o como', () => {
+  const Ds = [deck('Você', 'Muro', 'Wastes'), deck('Oponente', 'Gigante', 'Mountain')];
+  const S = novaSessao(Ds, 11, { log: true, T: 20, vida: 20, nomes: ['Você', 'Oponente'], humano: { k: 0, esc: [], espera: true } });
+  const esc: any[] = []; let fim: any = null;
+  for (let i = 0; i < 4000 && !fim; i++) {
+    try { fim = S.rodar(); } catch (x: any) {
+      if (!x.raioxPergunta) throw x;
+      const q = x.raioxPergunta;
+      esc.push(q.tipo === 'mulligan' ? 0 : q.tipo === 'ataque' ? { alvo: q.alvos[0].v, at: [] } : q.tipo === 'lanca' ? -1 : q.tipo === 'pagar' ? 'auto'
+        : ehBloqueio(q) ? q.ops.find((o: any) => o.n === 'Pronto').v : q.ops && q.ops[0] ? q.ops[0].v : 0);
+      S.continua(esc.slice(), q.nq);
+    }
+  }
+  expect(fim.venc).toBe(1);
+  expect(fim.P[0].como).toMatch(/^dano \(vida -?\d+\)$/);
+  expect(fim.P[0].saiuT).toBeGreaterThan(0);
+  expect(fim.P[1].como).toBeUndefined();
+}, 120000);

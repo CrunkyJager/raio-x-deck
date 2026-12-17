@@ -9,6 +9,7 @@ import { parseLista, modelo, monta } from './modelo';
 import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
 import { respostaVale } from './resposta';
+import { resumoDoFim, type Fim } from './fim';
 import { ligarPasse, decidirPasse, avisoDoPasse, type ModoPasse } from './passe';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
@@ -71,7 +72,7 @@ export type TelaEu = {
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
 type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
-type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
+type VMesa = { k: 'nada' } | { k: 'replay'; fim?: Fim } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
 class Mesa {
   A = $state.raw<any>(null);
   ver = $state(0);                       // sobe quando algo de fora muda (trocas marcadas na aba Trocas)
@@ -309,7 +310,7 @@ function vaiPara(i: number) {
   const q = S.jogo.quadros; const p = Math.max(0, Math.min(q.length - 1, i));
   S.prev = S.mostrado; S.passo = p; S.mostrado = q[p];
 }
-function abreJogo(jogo: any, passo: number, fim?: { txt: string; bom: boolean }) {
+function abreJogo(jogo: any, passo: number, fim?: Fim) {
   guardaUltima(jogo.turno ?? null, jogo.log || []);
   if (jogo !== S.jogo) pararAnalise(true);
   parar(); S.vel = 800; S.jogo = jogo; S.mostrado = null; S.prev = null; S.vm = { k: 'replay', fim }; vaiPara(passo);
@@ -468,11 +469,10 @@ async function avancaEu() {
   const G = JG; JG = null; S.jgOn = false;
   const J = r.fim; J.Ms = G.Ms; J.cmdNome = G.cmdNome;
   const eu = G.eu !== undefined ? G.eu : S.x1eu;
-  const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
   J.partida = { msg: G.msg, esc: G.esc.slice(), escTxt: (G.escTxt || []).slice(), opIds: G.opIds, eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
   if (!G.rede) salvaPartida(G);   // a partida que acabou também volta depois de recarregar (como replay)
-  abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
+  abreJogo(J, J.quadros.length - 1, resumoDoFim(J, eu, S.nomes));   // janela de fim: quem, quando e como (fim.ts)
 }
 // reporte L9VK (16/12) e 17/12: "Passar até o meu turno" / "Passar até algo novo acontecer" (passe.ts) passam sozinhos só a
 // prioridade de lançar/deixar resolver; desligam no começo do seu turno. Com mágica/gatilho de oponente na pilha, a tela
