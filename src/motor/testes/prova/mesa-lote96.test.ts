@@ -269,11 +269,11 @@ prova('Will of the Jeskai', 'a retrospectiva dura só até o fim do turno: no me
 prova('Will of the Jeskai', 'só vale para quem já está no cemitério na resolução: o Raio que lanço depois da Will entra no cemitério e também tem retrospectiva (efeito contínuo até o fim do turno)', () => {
   const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, LB]] }); joga(e, WJ, modosSeq(1)); joga(e, LB, alvoJ(1)); ok(cemit(e).includes(LB), 'Raio no cemitério'); ok(podeConjurar(e, LB), 'ganha retrospectiva');
 });
-reprovada('Will of the Jeskai', 'modo 1: cada jogador pode descartar a mão e comprar cinco; o oponente e eu', 'o modo 1 nunca é oferecido (só aparece a retrospectiva): a Will resolve sem perguntar o modo e ninguém descarta nem compra', () => {
+prova('Will of the Jeskai', 'modo 1: cada jogador pode descartar a mão e comprar cinco; o oponente e eu', () => {
   const e = cena({ campo: terrenos(4, 0, MT), mao: [[0, WJ], [0, GB], [0, HG]] }); e.por(1, SA, { zona: 'mao' }); const l: any[] = [];
   joga(e, WJ, (p: any) => { l.push(p.tipo); return modosSeq(0)(p) >= 0 ? modosSeq(0)(p) : sim(p); }); ok(l.includes('modo'), 'o modo é perguntado'); ok(cemit(e).includes(GB) && cemit(e).includes(HG), 'descartei a mão'); igual(mao(e), 5, 'comprei cinco'); ok(cemit(e, 1).includes(SA), 'ele também descartou');
 });
-reprovada('Will of the Jeskai', 'com um comandante que controlo posso escolher os dois modos (descartar/comprar e retrospectiva)', 'sem a pergunta de modo nada dos dois modos é escolhido: só a retrospectiva acontece', () => {
+prova('Will of the Jeskai', 'com um comandante que controlo posso escolher os dois modos (descartar/comprar e retrospectiva)', () => {
   const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, GB]] }); e.por(0, SA).cmd = true; e.por(0, LB, { zona: 'cemiterio' }); joga(e, WJ, ou(modosSeq(0, 1), sim)); ok(cemit(e).includes(GB), 'descartei'); igual(mao(e), 5); ok(podeConjurar(e, LB), 'e a retrospectiva');
 });
 

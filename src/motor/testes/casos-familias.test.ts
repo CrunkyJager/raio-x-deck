@@ -365,3 +365,13 @@ test('615.1 — Fog: o Hill Giant bloqueado não mata o Urso e o que passa não 
   };
   expect([luta(true), luta(false)]).toEqual([[40, true, 0], [40, true, 0]]);
 });
+
+// 700.2 (família "modo sem suporte some calado"): a carta modal é oferecida se ALGUM modo tem suporte (efeitos.ts); um modo
+// escrito fora do vocabulário (Will of the Jeskai: descartar qtd 'tudo' em vez de 'maoInteira') sumia sem aviso. Trava: toda
+// carta modal do banco sem "falta" tem todos os modos com suporte (o que o motor não faz vai para a falta e para o lacunas).
+test('700.2 — carta modal sem falta: todos os modos têm suporte', async () => {
+  const { bancoProprio } = await import('../../dados/cartas'); const ruins: string[] = [];
+  const anda = (n: string, fx: any[]) => { for (const f of fx || []) if (f && f.op === 'modal') f.modos.forEach((m: any[], i: number) => { if (!M.fxSuportado(m, { topo: false })) ruins.push(`${n} modo ${i + 1}`); }); };
+  for (const [n, c] of Object.entries<any>(bancoProprio())) if (!(c.falta || []).length) [c, ...(c.atv || []), ...(c.gat || [])].forEach((x: any) => anda(n, x.fx));
+  expect(ruins).toEqual([]);
+});
