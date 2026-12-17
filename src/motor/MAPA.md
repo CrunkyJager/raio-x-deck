@@ -52,6 +52,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
+| `fx/anel.ts` | o Anel tenta você: cada jogador escolhe o Portador antes de o nível subir (o processo roda de novo a cada resposta) | 701.54 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |
 | `fx/porjogador.ts` | mover com porJogador: uma escolha na zona de cada jogador, entram juntas (Breach the Multiverse) | — |
 | `fx/paradigma.ts` | paradigma: exila ao resolver e cria o atrasado que se repete (`sempre`) em cada primeira principal sua | 702.192a |

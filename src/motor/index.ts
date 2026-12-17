@@ -36,6 +36,7 @@ import './fx/marcadores';
 import './fx/jogo';
 import './fx/aproveitar';
 import './fx/porjogador';
+import './fx/anel';   // 701.54: o Anel tenta você
 import './fx/lutar';   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
 import './fx/votar';   // votação (Council's dilemma: Tivit)

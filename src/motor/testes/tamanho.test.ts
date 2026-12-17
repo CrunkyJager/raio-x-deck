@@ -15,7 +15,7 @@ const BASE: Record<string, [number, number]> = {
   'contagem.ts': [222, 42],
   'efeitos.ts': [512, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],
-  'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
+  'fx/jogo.ts': [167, 14],   // 11/12: lutar foi para fx/lutar.ts; 17/12: tentarAnel para fx/anel.ts
   'fx/marcadores.ts': [130, 10],
   'fx/permanentes.ts': [302, 39],
   'fx/zonas.ts': [329, 47],

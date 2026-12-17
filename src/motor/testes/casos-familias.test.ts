@@ -342,3 +342,13 @@ test('608.2 — moer metade do grimório de cada jogador alvo: cada um pela meta
   M.executar(e, f, { voce: 0, alvos: [[{ jog: 0 }, { jog: 1 }]], ilegal: {} }, (_j: number, _t: string, ops: any[]) => ops[0]);
   expect([e.jogs[0].zonas.grimorio.length, e.jogs[1].zonas.grimorio.length]).toEqual([15, 20]);
 });
+
+// 701.54 + pilha.ts (família "mexer no estado antes de perguntar"): o processo roda de novo do início a cada resposta; o
+// tentarAnel subia o nível antes de perguntar o Portador e, com duas criaturas, o nível subia duas vezes. Agora pergunta antes.
+// Fiery Inscription: ao entrar o Anel me tenta uma vez (nível 1) e escolho o Portador entre duas criaturas
+test('701.54 — o Anel tenta uma vez com escolha de Portador (Fiery Inscription, duas criaturas): nível 1', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Mountain']), [0, 'Grizzly Bears'], [0, 'Hill Giant']], mao: [[0, 'Fiery Inscription'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Fiery Inscription');
+  resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Hill Giant'));
+  expect([e.jogs[0].anel.n, e.objs[e.jogs[0].anel.p.id].n]).toEqual([1, 'Hill Giant']);
+});
