@@ -1,11 +1,18 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 16/12/2026 18h30 (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 16/12/2026 23h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 16/12 ~23h — em casa (lote 93 e Vivi)
+- **prova-cartas = 7932b1cf**: juntados conserto-nuvem-92v e prova-nuvem-93. Cartas testadas: 2820 de 4209. Depois de juntar: check ok e os testes dos lotes 90–93 + casos-familias verdes (678); a bateria toda rodou só em cada ramo separado.
+- **Lote 93 (EXARCH):** 23 verdes, 1 reprovada (Nyx Lotus: a mana modal por devoção nunca é oferecida). Grave Researcher e Razorgrass Ambush: Oracle conferido no Scryfall, bate. As 10 consertadas dos lotes 88–91 estão PROVADAS.
+- **Vivi no banco de 30:** não era lentidão. O Worker quebrava na partida 324 (cópia da Mizzix's Mastery com sobrecarga se exilava no meio) e a página esperava 2 h. Consertado no prova-cartas; o teste de trocas termina em 80 s. O banco_mesa.py agora para na hora se o motor falhar.
+- **Abertas:** Nyx Lotus e a Família mana (82 fontes). Nada rodando na nuvem; lote 94 NÃO disparado.
+- **Próximo:** levar o prova-cartas à main (versão nova) com o banco de 30 como portão.
 
 ## 16/12 ~19h — PC desligado (estado ao desligar)
 - prova-nuvem-91 juntado no prova-cartas (1548735b). Rodando na nuvem (seguem com o PC desligado): EXARCH 92 (49913832373 → prova-nuvem-92, reprova as 10 consertadas do 87), WRAITHSEER 8990 (49909361426 → conserto-nuvem-8990, inclui a família spree: Lively Dirge do 91), WRAITHSEER 91 (49913898871 → conserto-nuvem-91: Druid Class, Ingenious Artillerist, Intruder Alarm), banco de 30 v0.313 (49909485882, portão).
