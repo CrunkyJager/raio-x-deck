@@ -17,7 +17,7 @@ import datetime, glob, json, os, re, subprocess, sys, tempfile
 REPO = os.environ.get('GITHUB_REPOSITORY', 'CrunkyJager/raio-x-deck')
 MAX = int(os.environ.get('LINHA_MAX') or 16)
 TETO = int(os.environ.get('LINHA_TETO_DIA') or 80)
-MAX_SPIRIT = int(os.environ.get('LINHA_SPIRIT') or 4)
+_v = os.environ.get('LINHA_SPIRIT', ''); MAX_SPIRIT = int(_v) if _v.strip() else 4   # 0 = escrita pausada
 LOTE = 25
 MODELO = {'EXARCH': 'claude-sonnet-5-5', 'SPIRITSEER': 'claude-sonnet-5-5', 'WRAITHSEER': 'claude-opus-5-5'}
 
@@ -138,7 +138,8 @@ def pode(papel):
     ativos, dia = ocupacao()
     if len(dia) >= TETO: log(f'teto do dia: {len(dia)} máquinas abertas hoje (LINHA_TETO_DIA={TETO}); não abro {papel}'); return False
     if len(ativos) - 1 >= MAX: log(f'{len(ativos) - 1} máquinas rodando (LINHA_MAX={MAX}); não abro {papel}'); return False
-    if papel == 'SPIRITSEER' and sum(1 for r in ativos if r['displayTitle'].startswith('adepto SPIRITSEER')) - 1 >= MAX_SPIRIT: return False
+    if papel == 'SPIRITSEER' and (MAX_SPIRIT <= 0 or sum(1 for r in ativos if r['displayTitle'].startswith('adepto SPIRITSEER')) - 1 >= MAX_SPIRIT):
+        log(f'SPIRITSEER: limite LINHA_SPIRIT={MAX_SPIRIT}; não abro'); return False
     return True
 
 
