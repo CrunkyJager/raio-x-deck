@@ -134,3 +134,14 @@ M.maiorDoCtrl = (e: Estado, o: Obj, f: any, ctx: any, chave: string, val: (x: Ob
   const { [chave]: _fora, ctrl: _ctrl, ...resto } = f;
   return !e.campo.some(id => { const x = e.objs[id]; return x.ctrl === o.ctrl && val(x) > val(o) && M.bate(e, x, { ...resto, zona: 'campo' }, ctx); });
 };
+// 606.3 + "you may activate loyalty abilities of [this] on any player's turn any time you could cast an instant": est
+// 'lealdadeInstantanea' afeta 'este' (Teferi, Master of Time; com se: The Wandering Emperor no turno em que entrou) ou, do
+// jogador, afeta 'voce' num efeito/emblema (Teferi, Temporal Archmage −10). Segue uma por turno por permanente (lealTurno)
+M.lealInstantanea = (e: Estado, o: Obj, j: number) => {
+  const vale = (s: Estatica) => s.modo === 'lealdadeInstantanea' && s.afeta === 'este' && (!s.se || M.condicao(e, s.se, { voce: j, este: o.id }));
+  if ((M.dadoDe(e, o).est || []).some(vale)) return true;
+  return (e.efTemp || []).some((t: any) => t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'lealdadeInstantanea' && s.afeta === 'voce'));
+};
+/** a velocidade (feitiço, ou instantânea pela est) e o limite de uma por turno por permanente (lealdadeDuas: Oath of Teferi) */
+M.lealPode = (e: Estado, o: Obj, j: number) => (M.velFeitico(e, j) || M.lealInstantanea(e, o, j))
+  && !(o.lealTurno === e.turno.n && (o.lealN || 1) >= (M.estSeu(e, j, 'lealdadeDuas') ? 2 : 1));

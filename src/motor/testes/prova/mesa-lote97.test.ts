@@ -310,8 +310,8 @@ prova('Teferi, Master of Time', '−10: dois turnos extras meus depois deste (eu
 prova('Teferi, Master of Time', 'só uma habilidade de lealdade por turno MEU; no turno seguinte volta a ser oferecida', () => {
   const e = teferi([], 5); hab(e, 0, undefined, TF); ok(!podeAtivar(e, TF), 'nenhuma mais neste turno'); proxTurnoMeu(e); ok(podeAtivar(e, TF), 'de novo no turno seguinte');
 });
-reprovada('Teferi, Master of Time', 'ativar as habilidades de lealdade de Teferi no turno de qualquer jogador, a qualquer hora em que eu poderia conjurar uma instantânea (com uma mágica na pilha)', 'a estática nunca vale: com uma mágica na pilha (no meu turno ou no do oponente, depois de Sol Ring dele) o motor só oferece conjurar/mana e nenhum "ativar" de Teferi', () => {
-  const e = cena({ campo: [[0, TF, { obj: { marc: { loyalty: 3 } } }], [1, HG], ...terr(4, W)], mao: [[0, GB], A] }); e.por(1, 'Sol Ring', { zona: 'mao' }); e.por(0, FO);
+prova('Teferi, Master of Time', 'ativar as habilidades de lealdade de Teferi no turno de qualquer jogador, a qualquer hora em que eu poderia conjurar uma instantânea (com uma mágica na pilha)', () => {
+  const e = cena({ campo: [[0, TF, { obj: { marc: { loyalty: 3 } } }], [1, HG], [1, W], ...terr(4, W)], mao: [[0, GB], A] }); e.por(1, 'Sol Ring', { zona: 'mao' }); e.por(0, FO);   // [1, W]: o Sol Ring dele precisa de mana
   andaAte(e, 'manutencao'); andaAte(e, 'principal1'); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Sol Ring');
   ok(e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TF), 'Teferi oferecido no turno do oponente');
 });
