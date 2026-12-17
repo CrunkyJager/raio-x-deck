@@ -490,7 +490,7 @@ prova('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Hill Giant 3/3 com um 
   const e = cena({ campo: [[0, CE], [1, HG], ...terr(4, W)] }); objN(e, 1, HG).marc['-1/-1'] = 1; meu(e, CE, sim); ok(!noCampo(e, 1).includes(HG), 'três marcadores: 0/0 morreu'); ok(objN(e, 0, CE).virada, 'a Máquina virou'); igual(virados(e, W), 4, 'paguei {4}');
 });
 const pro = (p: any) => p.tipo === 'proliferar' ? p.ops.findIndex((x: any) => x.a === 'proliferar') : -1;
-reprovada('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Grizzly Bears com um marcador +1/+1 e a escolha de proliferá-lo nas duas rodadas termina com TRÊS (1 + 2)', 'proliferar duas vezes dá 4 marcadores (1 + 3): a escolha da primeira rodada vale de novo na segunda; escolhendo só na primeira (PN) já dá 3', () => {
+prova('Contagion Engine', '{4},{T}: prolifera DUAS vezes: Grizzly Bears com um marcador +1/+1 e a escolha de proliferá-lo nas duas rodadas termina com TRÊS (1 + 2)', () => {
   const e = cena({ campo: [[0, CE], [0, GB], ...terr(4, W)] }); objN(e, 0, GB).marc['+1/+1'] = 1; meu(e, CE, pro); igual(mais1(objN(e, 0, GB)), 3, 'um + duas vezes');
 });
 prova('Contagion Engine', 'proliferar duas vezes e escolher NADA nas duas rodadas não muda os marcadores (Grizzly Bears fica com um)', () => {

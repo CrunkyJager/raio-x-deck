@@ -1,4 +1,4 @@
-// src/motor/fx/marcadores.ts — biblioteca de efeitos: marcadores: pôr, mover, proliferar, monstruosidade, nível, radiação (CR 122).
+// src/motor/fx/marcadores.ts — biblioteca de efeitos: marcadores: pôr, mover, monstruosidade, nível, radiação (CR 122). Proliferar: fx/proliferar.ts.
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Estatica, type Manipulador, type Obj, type Ref } from '../nucleo';
 import { H, ateOk, qtdOk, emOk, objsDe, jogsDe, qtdDe, escolherN, CORES_WUBRG, emparelhaCores } from '../efeitos';
@@ -102,28 +102,6 @@ Object.assign(H, {
       // "you gain life rather than lose life from radiation" (Strong, the Brutish Thespian): estática radiacaoGanhaVida
       const ganha = k && M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id]; return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'radiacaoGanhaVida'); });
       if (k) { if (ganha) M.ganharVida(e, j, k); else M.perderVida(e, j, k); M.marcadorJogador(e, j, 'rad', k, true); }
-    },
-  },
-  proliferar: { campos: ['vezes'], fx(e: Estado, f: Efeito, ctx: Ctx, ask) {   // CR 701.34: +1 de cada tipo que já tem; vezes: Expansion Algorithm
-      const vz = f.vezes === undefined ? 1 : Math.max(0, qtdDe(e, f.vezes, ctx) || 0);   // Tekuthal: cada vez vira duas
-      for (const j of jogsDe(e, f, ctx).flatMap((jj: number) => Array(M.vezesProliferar(e, jj) * vz).fill(jj))) {
-        const temMarc = (o: Obj) => Object.values<any>(o.marc).some(n => n > 0);
-        const cand: any[] = e.campo.filter(id => temMarc(e.objs[id])).map(id => ({ a: 'proliferar', id }));
-        for (const J of e.jogs) if (!J.saiu && (J.veneno > 0 || Object.values<any>(J.marc || {}).some(n => n > 0))) cand.push({ a: 'proliferar', jog: J.i });   // jogador com qualquer marcador (veneno, rad, experiência: 701.34a)
-        const esc: any[] = [];
-        while (cand.length) {
-          const x = ask!(j, 'proliferar', [{ a: 'pronto' }, ...cand], {});
-          if (x.a === 'pronto') break;
-          esc.push(x); cand.splice(cand.indexOf(x), 1);
-        }
-        for (const x of esc) {
-          if (x.jog !== undefined) { const ag = e.agente, J = e.jogs[x.jog]; e.agente = j; if (J.veneno > 0) M.marcadorJogador(e, x.jog, 'poison', 1, false); for (const t of Object.keys(J.marc || {})) if (J.marc[t] > 0) M.marcadorJogador(e, x.jog, t, 1, false); e.agente = ag; continue; }
-          const o = e.objs[x.id];
-          for (const t of Object.keys(o.marc)) if (o.marc[t] > 0) M.porMarcadores(e, o, t, 1);   // 701.34a: põe (as substituições valem, 614.1)
-        }
-        if (esc.length) M.log(e, e.jogs[j].nome, 'prolifera', esc.length);
-        M.evento(e, { ev: 'prolifera', j });                          // "quando você proliferar" (mesmo sem escolher nada, 701.34a)
-      }
     },
   },
 } satisfies Record<string, Manipulador>);
