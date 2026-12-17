@@ -604,14 +604,16 @@ prova('Mogis, God of Slaughter', 'só na manutenção de CADA OPONENTE (não na 
 // ───────── Powerbalance: {R}{R} encantamento; sempre que um oponente conjurar uma mágica, você pode revelar a carta do topo do seu grimório; se fizer isso, pode conjurá-la sem pagar o custo de mana se as duas mágicas têm o mesmo valor de mana.
 const PW = 'Powerbalance';
 /** o oponente conjura `nome` no turno dele (Ilhas); o que eu respondo (revelar/conjurar) vem de f; resolve tudo até a pilha esvaziar */
-const oponenteConjura = (e: any, nome: string, f = (_p: any) => -1, ilhas = 4, terr = 'Island') => {
+// para: até onde andar depois de cada resposta (padrão: até a próxima pergunta). Sem jogada possível para ninguém o motor não
+// pergunta e o jogo segue até o MEU turno seguinte — a etapa de compra puxa o topo (Powerbalance com terreno, lote 112)
+const oponenteConjura = (e: any, nome: string, f = (_p: any) => -1, ilhas = 4, terr = 'Island', para = (_x: any) => false) => {
   e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < ilhas; i++) e.por(1, terr); e.turno.ativo = 1; e.perg = null; M.avancar(e);
   for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
     const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1;
     M.responder(e, k >= 0 ? k : Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')), (x: any) => x.pilha.length > 0);
   }
   ok(e.pilha.length, 'oponente conjurou ' + nome); if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
-  for (let g = 0; e.perg && e.pilha.length && g < 30; g++) { const p = e.perg; if (p.tipo === 'acao') { M.responder(e, Math.max(0, p.ops.findIndex((o: any) => o.a === 'passar')), () => false); continue; } const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), () => false); }
+  for (let g = 0; e.perg && e.pilha.length && g < 30; g++) { const p = e.perg; if (p.tipo === 'acao') { M.responder(e, Math.max(0, p.ops.findIndex((o: any) => o.a === 'passar')), () => false); continue; } const k = f(p); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, p), para); }
 };
 const revela = (v: boolean) => (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => (o.a === 'sim') === v) : -1;
 const topo = (e: any) => e.objs[e.jogs[0].zonas.grimorio[e.jogs[0].zonas.grimorio.length - 1]].n;
@@ -638,8 +640,8 @@ prova('Powerbalance', 'minhas próprias mágicas não disparam: conjurando Divin
 prova('Powerbalance', 'VM 0: o Ornithopter dele (VM 0) e meu topo Ornithopter (VM 0) combinam e meu Ornithopter entra grátis', () => {
   const e = PWF('Ornithopter'); oponenteConjura(e, 'Ornithopter', ou(revela(true), querJogar(true)), 0); ok(objN(e, 0, 'Ornithopter'), 'meu Ornithopter entrou'); igual(todos(e, 0, 'Ornithopter').length, 1);
 });
-reprovada('Powerbalance', 'terreno (VM 0) no topo contra mágica de VM 0: revelo, não dá para conjurar terreno e ele deve continuar no topo', 'o terreno revelado de mesmo VM vai para a MÃO em vez de ficar no topo do grimório', () => {
-  const f = PWF('Forest'); oponenteConjura(f, 'Ornithopter', ou(revela(true), querJogar(true)), 0); ok(!objN(f, 0, 'Forest'), 'terreno não é conjurado'); igual(topo(f), 'Forest', 'continua no topo'); ok(!naZona(f, 0, 'mao').includes('Forest'));
+prova('Powerbalance', 'terreno (VM 0) no topo contra mágica de VM 0: revelo, não dá para conjurar terreno e ele deve continuar no topo', () => {
+  const f = PWF('Forest'); oponenteConjura(f, 'Ornithopter', ou(revela(true), querJogar(true)), 0, 'Island', (x: any) => x.turno.ativo !== 1); ok(f.turno.ativo === 1 || ['desvirar', 'manutencao'].includes(f.turno.passo), 'parou antes da minha compra'); ok(!objN(f, 0, 'Forest'), 'terreno não é conjurado'); igual(topo(f), 'Forest', 'continua no topo'); ok(!naZona(f, 0, 'mao').includes('Forest'));
 });
 prova('Powerbalance', 'cada mágica do oponente dispara: duas Divination seguidas, o topo revela duas vezes (a 2ª carta é a que ficou)', () => {
   const e = PWF('Hill Giant'); e.por(0, 'Phyrexian Arena', { zona: 'grimorio' }); oponenteConjura(e, 'Divination', ou(revela(true), querJogar(true))); ok(objN(e, 0, 'Phyrexian Arena'), '1ª: a Arena do topo'); igual(topo(e), 'Hill Giant', 'agora o Gigante no topo');
