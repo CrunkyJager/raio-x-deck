@@ -275,13 +275,13 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa
-  if (modalTopo(d) && M.modosViaveis(e, j, d) < ((d.fx[0].escolhe || {}).min ?? 1)) return false;
+  if (modalTopo(d) && !M.modosBastam(e, j, d)) return false;   // 601.2b: o mínimo de modos (com repetição: pilha/modos.ts)
   const cAd = M.custoAdDe(e, j, o, d), alts = cAd ? altsAd(e, j, o, cAd) : null;
   if (alts && !alts.length) return false;   // custo adicional (com "ou": basta um pagável)
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;
   const custo0 = M.descontoAura(e, j, o, d, M.custoComImposto(e, o, custoBase(e, j, o, opts)));   // Strong Back
-  const cs = alts ? [...new Set(alts.map((a: Custo) => a.mana ? M.somaCusto(custo0, a.mana) : custo0))] : [custo0];   // "ou pague {1}": a mana entra no total
+  const cs: Custo[] = M.custosConj(e, j, d, custo0, alts);   // "ou pague {1}" e o custo dos modos mínimos (Spree: pilha/modos.ts)
   return cs.some(c0 => opcoesConj(e, j, d, opts.gratis || opts.loucura || opts.milagre ? undefined : o).some(opc => opcOk(e, j, d, usados, c0, opc, o)));
 }
 // a combinação de opções fecha? alvos ativos com escolha legal (CR 601.2c) e custo pagável

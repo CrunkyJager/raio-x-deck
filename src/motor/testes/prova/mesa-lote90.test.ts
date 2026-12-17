@@ -111,7 +111,7 @@ prova("Smuggler's Surprise", 'Spree: cada modo soma o seu custo — +{1} (prote�
   igual(oferta(3), [0, 2], 'com 3: moer {2} e proteção {1}'); igual(oferta(5), [0, 2], 'com 5 ainda não paga {G}+{4}{G}'); igual(oferta(6), [0, 1, 2], 'com 6: os três modos aparecem');
   igual(oferta(9, 0, 1), [2], 'moer + pôr criaturas ({G}+{2}+{4}{G} = 8) deixa 1: a proteção cabe'); igual(oferta(8, 0, 1), [], 'com 8 depois de moer e pôr criaturas não sobra nada');
 });
-reprovada("Smuggler's Surprise", 'Spree exige escolher ao menos um modo: com um terreno só ({G}) não deveria conjurar', 'conjura por {G} com zero modos e resolve sem efeito', () => {
+prova("Smuggler's Surprise", 'Spree exige escolher ao menos um modo: com um terreno só ({G}) não deveria conjurar', () => {
   ok(!podeConjurar(cena({ campo: terr(1, FO), mao: [[0, SS], A] }), SS), 'um terreno: sem modo pago não conjura');
 });
 prova("Smuggler's Surprise", 'modo 1: moer 4 e pegar até duas cartas de criatura e/ou terreno do que foi moído; o resto fica no cemitério', () => {
@@ -152,7 +152,7 @@ prova("Smuggler's Surprise", 'três modos juntos: moer, pôr criatura da mão e 
 const FC = 'Fiery Confluence';
 const confluencia = (campo: any[], modos: number[], f: (e: any) => (p: any) => number = () => () => -1, jogs = 2) => { const e = cena({ jogs, campo: [...terr(4, MT), ...campo, ...(campo.some((c: any) => ['Sol Ring', OT].includes(c[1])) ? [] : [[1, 'Sol Ring']])], mao: [[0, FC], A] }); joga(e, FC, ou(modosSeq(...modos), f(e))); return e; };
 const semAlvo = () => () => -1;
-reprovada('Fiery Confluence', 'pode ser conjurada sem artefato no campo (os outros dois modos não precisam de alvo)', 'sem artefato em jogo a mágica nem é oferecida (o modo destruir exige alvo e o banco não deixa escolher só os outros)', () => {
+prova('Fiery Confluence', 'pode ser conjurada sem artefato no campo (os outros dois modos não precisam de alvo)', () => {
   ok(podeConjurar(cena({ campo: terr(4, MT), mao: [[0, FC], A] }), FC), 'quatro Montanhas, nenhum artefato');
 });
 prova('Fiery Confluence', '{2}{R}{R} feitiço: custo e cor (com um artefato qualquer em jogo)', () => {
@@ -164,17 +164,17 @@ prova('Fiery Confluence', 'um de cada modo: 1 de dano em CADA criatura (as minha
   igual(vida(e, 1), 38, 'oponente leva 2'); igual(vida(e, 0), 40, 'eu não'); ok(cemit(e, 1).includes('Sol Ring'), 'Sol Ring destruído'); ok(cemit(e).includes(FC));
   ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes(GB) && noCampo(e, 1).includes(GB), 'ninguém morre com 1 de dano'); igual(objN(e, 0, GB).dano, 1, 'o dano fica marcado na minha criatura também'); igual(objN(e, 1, GB).dano, 1, 'e na dele');
 });
-reprovada('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes o dano em criaturas = 3 de dano mata Hill Giant 3/3 e os Ursos; as minhas também', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes o dano em criaturas = 3 de dano mata Hill Giant 3/3 e os Ursos; as minhas também', () => {
   const e = confluencia([[0, HG], [1, GB], [1, HG]], [0, 0, 0]);
   ok(cemit(e).includes(HG) && cemit(e, 1).includes(GB) && cemit(e, 1).includes(HG), 'três danos de 1 em todas as criaturas: ' + cemit(e) + '|' + cemit(e, 1));
 });
-reprovada('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes 2 de dano = 6 no oponente (e só nele)', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'mesmo modo mais de uma vez: três vezes 2 de dano = 6 no oponente (e só nele)', () => {
   const e = confluencia([], [1, 1, 1]); igual(vida(e, 1), 34, 'seis'); igual(vida(e, 0), 40);
 });
-reprovada('Fiery Confluence', 'dois danos de criatura + um de jogador (repetição parcial): Hill Giant 3/3 sobrevive a 2, Urso 2/2 morre; oponente leva 2', 'repetir o mesmo modo não funciona: depois de escolhido, o modo some da lista (o banco tem repete só para [0,1] e o motor não oferece de novo); com três escolhas iguais só uma vale', () => {
+prova('Fiery Confluence', 'dois danos de criatura + um de jogador (repetição parcial): Hill Giant 3/3 sobrevive a 2, Urso 2/2 morre; oponente leva 2', () => {
   const e = confluencia([[0, HG], [1, GB]], [0, 0, 1]); ok(noCampo(e, 0).includes(HG), 'Gigante vive'); ok(cemit(e, 1).includes(GB), 'Urso morre'); igual(vida(e, 1), 38);
 });
-reprovada('Fiery Confluence', 'destruir artefato duas vezes (dois alvos distintos) e um dano: o modo repetido pede um alvo para cada escolha', 'o mesmo modo escolhido duas vezes só destrói um artefato (a repetição não vale)', () => {
+prova('Fiery Confluence', 'destruir artefato duas vezes (dois alvos distintos) e um dano: o modo repetido pede um alvo para cada escolha', () => {
   const e = confluencia([[1, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Wall of Omens']], [2, 2, 1], e => alvos(e, 'Sol Ring', 'Mind Stone')); ok(cemit(e, 1).includes('Sol Ring') && cemit(e, 1).includes('Mind Stone'), 'os dois artefatos: ' + cemit(e, 1)); igual(vida(e, 1), 38);
 });
 prova('Fiery Confluence', 'destruir artefato pode mirar o MEU artefato e criatura-artefato; só artefato é alvo (Wall of Omens não está na lista)', () => {
@@ -602,8 +602,11 @@ prova("Orim's Chant", '{W} instantânea; kicker {W}: dois terrenos para o chute'
   ok(podeConjurar(cena({ campo: [[0, PL]], mao: [[0, OC], A] }), OC)); ok(!podeConjurar(cena({ campo: [[0, W]], mao: [[0, OC], A] }), OC), 'sem branco não');
   const e = cena({ campo: [[0, PL]], mao: [[0, OC], A] }); M.avancar(e); conj(e, OC); ok(e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.chute), 'com um terreno sem chute'); const f = cena({ campo: terr(2, PL), mao: [[0, OC], A] }); M.avancar(f); conj(f, OC); igual(f.perg.ops.map((o: any) => !!o.v?.chute).sort(), [false, true]);
 });
-reprovada("Orim's Chant", 'o jogador alvo não pode conjurar mágicas neste turno: eu mesmo (as minhas deixam de ser oferecidas e não se conjuram)', 'mirando em mim a restrição existe (naoConjura é verdadeiro) mas Lightning Bolt continua oferecida e é conjurada normalmente', () => {
-  const e = cena({ campo: [...terr(2, PL), [0, MT]], mao: [[0, OC], [0, LB], A] }); joga(e, OC, chantAlvo(0, false)); const o = conjuraveis(e); ok(!o.includes(LB) && !o.includes(OT), 'nenhuma mágica minha: ' + o);
+prova("Orim's Chant", 'o jogador alvo não pode conjurar mágicas neste turno: eu mesmo (as minhas deixam de ser oferecidas e não se conjuram)', () => {
+  const e = cena({ campo: [...terr(2, PL), [0, MT]], mao: [[0, OC], [0, LB], A] }); joga(e, OC, chantAlvo(0, false)); const n = e.turno.n;
+  // lê as opções NESTE turno: o núcleo só pergunta quando há algo além de passar/mana (prioridade.ts), então avançar até a próxima pergunta já cai no turno seguinte
+  const agora = M.opcoesPrioridade(e, 0).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); igual(e.turno.n, n, 'mesmo turno'); ok(!agora.includes(LB) && !agora.includes(OT), 'nenhuma mágica minha neste turno: ' + agora);
+  const depois = conjuraveis(e); ok(e.turno.n > n && depois.includes(LB), '"this turn": no turno seguinte a Bolt volta: ' + depois);
 });
 prova("Orim's Chant", 'o jogador alvo é o oponente: com a prioridade dele ele não conjura Bolt (sem a Cantiga conjurava)', () => {
   const sem = opcoesDele(cena({ campo: [], mao: [A] }), [LB]); ok(sem.includes(LB), 'controle: sem a Cantiga ele conjura');

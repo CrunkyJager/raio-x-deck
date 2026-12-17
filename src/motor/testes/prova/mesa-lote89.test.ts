@@ -721,7 +721,7 @@ prova('Relentless Assault', 'depois do combate: desvira as criaturas que atacara
   const e = cena({ campo: [[0, GB], [0, HG, { virada: true }], ...terr(4, MT)], mao: [[0, RA], A] }); ataque1(e, GB); igual(vida(e, 1), 38); ok(objN(e, 0, GB).virada, 'o Urso atacou e está virado');
   lanca2(e, RA); ok(!objN(e, 0, GB).virada, 'o Urso (atacou) desvirou'); ok(objN(e, 0, HG).virada, 'o Gigante (não atacou) continua virado'); const n = e.turno.n; ok(combateExtra(e), 'há um segundo combate'); igual(e.turno.n, n, 'no mesmo turno'); igual(e.turno.ativo, 0, 'ainda o meu turno'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(vida(e, 1), 36, 'o Urso bateu de novo');
 });
-reprovada('Relentless Assault', 'depois do combate adicional há uma fase principal adicional onde posso conjurar', 'depois do combate adicional o turno segue direto para a etapa final: não há principal adicional (o banco só tem faseExtra combate; a fase principal do Oracle falta). O combate adicional e o desvirar saem certos', () => {
+prova('Relentless Assault', 'depois do combate adicional há uma fase principal adicional onde posso conjurar', () => {
   const e = cena({ campo: [[0, GB], ...terr(4, MT), [0, W]], mao: [[0, RA], [0, OT], A] }); ataque1(e, GB); lanca2(e, RA); ok(combateExtra(e), 'combate extra'); fecha(e, 'atacar'); const n = e.turno.n; andaAte(e, 'principal2'); ok(e.turno.n === n && e.turno.ativo === 0 && e.turno.passo === 'principal2', 'principal adicional no mesmo turno'); ok(podeConjurar(e, OT), 'posso conjurar nela');
 });
 prova('Relentless Assault', 'lançada na 1ª principal: nada atacou ainda (nada desvira, o Gigante virado continua), o combate adicional vem logo e o normal ainda acontece — dois combates, cada criatura desvirada ataca', () => {
@@ -743,7 +743,7 @@ prova('Seize the Day', 'desvira a criatura alvo (a que atacou) e dá um combate 
   const e = cena({ campo: [[0, GB], [1, HG, { virada: true }], ...terr(3, MT), [0, W]], mao: [[0, SD], A] }); ataque1(e, GB); ok(objN(e, 0, GB).virada); const l: string[] = []; lanca2(e, SD, ou(noAlvo(e, l), alvoN(e, GB, 0))); ok(l.includes(GB) && l.includes(HG), 'criatura minha e do oponente são alvos: ' + l);
   ok(!objN(e, 0, GB).virada, 'desvirou'); const n = e.turno.n; ok(combateExtra(e), 'combate adicional'); igual(e.turno.n, n, 'mesmo turno'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(vida(e, 1), 36, 'o Urso atacou de novo');
 });
-reprovada('Seize the Day', 'depois do combate adicional há uma principal adicional onde posso conjurar', 'depois do combate adicional o turno segue direto para a etapa final: não há principal adicional (o banco só tem faseExtra combate). Desvirar o alvo, o combate adicional e o recordar saem certos', () => {
+prova('Seize the Day', 'depois do combate adicional há uma principal adicional onde posso conjurar', () => {
   const e = cena({ campo: [[0, GB], ...terr(4, MT), [0, W]], mao: [[0, SD], [0, OT], A] }); ataque1(e, GB); lanca2(e, SD, alvoN(e, GB, 0)); ok(combateExtra(e)); fecha(e, 'atacar'); const n = e.turno.n; andaAte(e, 'principal2'); ok(e.turno.n === n && e.turno.passo === 'principal2', 'principal adicional'); ok(podeConjurar(e, OT));
 });
 prova('Seize the Day', 'recordar: lanço do cemitério pagando {2}{R}, ganho o combate extra e a mágica é EXILADA (não volta ao cemitério)', () => {

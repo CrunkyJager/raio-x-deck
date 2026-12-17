@@ -72,7 +72,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/sacrificarX.ts` | "sacrifique quantas quiser" como custo adicional de mágica (Plumb the Forbidden) e a conta das sacrificadas | 601.2b |
 | `pilha/xAlvo.ts` | X anunciado ao ativar com alvo que depende dele ("with mana value X"): −X, {X} e "Pay X {E}" só oferecem X com alvo legal; a viabilidade usa o 1º X viável (`M.listarXAlvo`) | 602.2b |
 | `pilha/opcoes.ts` | chute, prole, sobrecarga, alternativos, replicar | 702 |
-| `pilha/escolher.ts` | escolher alvos, modos | 601.2b–c |
+| `pilha/escolher.ts` | escolher alvos | 601.2c |
+| `pilha/modos.ts` | modos: viáveis, custo por modo (Spree, Tiered, Escalate) no podeConjurar, escolha (repetir, pontos) | 700.2, 601.2b, 601.2f |
 | `pilha/dividir.ts` | dividir N entre os alvos ao conjurar; o N é o do efeito cuja condição vale (Shatterskull: X≥6 é 2X) | 601.2d |
 | `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |
 | `pilha/conjurar.ts` | se pode conjurar e por quais faces e caminhos | 601, 715, 709 |

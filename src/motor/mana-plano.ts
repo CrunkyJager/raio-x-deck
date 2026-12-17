@@ -66,8 +66,11 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
 // sacrificar esta (Chromatic Star: "{1}, {T}, Sacrifice this artifact: Add one mana of any color"): o fim da fonte, sem escolha
+// custo da própria fonte junto com mana (terras de depósito: "{1}, Remove X storage counters: Add X mana in any combination",
+// Calciform Pools): o tirar marcador/exilar entra como no mana-custo.ts; um pacote por quantos tira (pacotesFonte)
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
-  && Object.keys(c).every(k => ['mana', 'virar', 'vida'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'));
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida', 'tirarMarcador', 'exilarEste'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'))
+  && M.custoDaFonteOk(c);
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -77,7 +80,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
       if (!a.deMana || !custoFiltro(a.custo) || !M.atvSeOk(e, a, o)) return;   // restrita (Castle Garenbrig): o pacotesDe só a dá quando o 'para' bate no so
       if (a.limite === 'umaPorTurno' && (o.usos || {})[k] === e.turno.n) return;   // Three Tree Mascot
       if (!M.podeCustoAtv(e, o, { ...a.custo, mana: undefined })) return;
-      const p = M.pacotesDe(e, o, a, { para });
+      const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (o ativarMana lê o mesmo índice)
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
       if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
         r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });

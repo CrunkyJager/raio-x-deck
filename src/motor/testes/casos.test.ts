@@ -591,6 +591,24 @@ caso('700.2', 'modal: Kolaghan\'s Command escolhe 2 modos; só os escolhidos ped
   const ms = e.perg.ops.map(o => o.m);
   ok(!ms.includes(0) && !ms.includes(2), 'sem criatura no cemitério e sem artefato: esses modos não aparecem');
 });
+caso('700.2d', '"the same mode more than once": Fiery Confluence sem artefato conjura (2 de dano ×3); Eldrazi Confluence +3/−3 duas vezes (cada cópia com o seu alvo) e a ficha', () => {
+  const f = cena({ campo: terras(4), mao: [[0, 'Fiery Confluence']] }); M.avancar(f); conj(f, 'Fiery Confluence');
+  for (let g = 0; g < 3; g++) { igual(f.perg.tipo, 'modo'); ok(!f.perg.ops.some(o => o.m! >= 2), 'sem artefato: destruir não aparece'); resp(f, o => o.m === 1); }
+  passarAte(f, 'principal2'); igual(f.jogs[1].vida, 34, 'três vezes 2 de dano');
+  const e = cena({ campo: terras(4, 'Wastes'), mao: [[0, 'Eldrazi Confluence']] }); const dm = e.por(1, 'Colossal Dreadmaw'); M.avancar(e); conj(e, 'Eldrazi Confluence');
+  for (const m of [0, 0, 6]) { igual(e.perg.tipo, 'modo'); resp(e, o => o.m === m); }
+  for (let g = 0; g < 20 && e.perg && e.perg.tipo !== 'acao'; g++) resp(e, o => o.a === 'alvo' ? o.o === dm.id : o.a !== 'pronto');
+  passarAte(e, 'principal2'); igual(e.objs[dm.id].zona, 'cemiterio', 'Dreadmaw 6/6 com −6'); igual(e.campo.filter(id => e.objs[id].ctrl === 0 && M.temTipo(e, e.objs[id], 'Creature')).map(id => e.objs[id].n), ['Eldrazi Scion Token'], 'uma ficha');
+});
+caso('101.2', '"target player can\'t cast spells this turn" (Orim\'s Chant) mirando em mim: sem mágica nas opções deste turno (com o controle antes)', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Mountain']], mao: [[0, "Orim's Chant"], [0, 'Lightning Bolt']] }); M.avancar(e);
+  const conjs = () => M.opcoesPrioridade(e, 0).filter((o: Opcao) => o.a === 'conjurar').map((o: Opcao) => e.objs[o.id!].n);
+  ok(conjs().includes('Lightning Bolt'), 'antes: a Bolt é oferecida'); conj(e, "Orim's Chant"); const n = e.turno.n;
+  const parar = (x: Estado) => x.pilha.length === 0;   // sem jogada o núcleo não pergunta: sem parar, cairia no turno seguinte
+  for (let g = 0; g < 10 && e.perg && (e.pilha.length || e.perg.tipo !== 'acao'); g++)
+    if (e.perg.tipo === 'alvo') resp(e, o => o.jog === 0); else M.responder(e, Math.max(0, e.perg.ops.findIndex(o => o.a === 'passar')), parar);
+  igual([e.turno.n, conjs(), M.naoConjura(e, 0)], [n, [], true], 'neste turno nada');
+});
 caso('704.5q', 'marcadores +1/+1 e −1/−1 se anulam', () => {
   const e = cena({ campo: [[0, 'Grizzly Bears']] });
   Object.assign(e.objs[e.campo[0]].marc, { '+1/+1': 2, '-1/-1': 1 });
@@ -2111,6 +2129,12 @@ caso('701.26b', 'gatilhos novos: desvirar (Key to the City paga {2} e compra), j
   M.executar(p, { op: 'proliferar', quem: 'voce' }, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, (j: number, t: string, ops: Opcao[]) => ops[0]);
   M.avancar(p); resolveCom(p);
   igual(naZona(p, 0, 'mao'), ['Voidwing Hybrid'], 'proliferou (mesmo sem escolher nada): volta à mão');
+});
+caso('601.2f', 'Spree/Tiered (custo por modo): só conjura se o custo do mínimo de modos couber; sem modo pago, não conjura (Requisition Raid, Smuggler\'s Surprise, Restoration Magic)', () => {
+  const pode = (n: number, c: string, carta: string) => { const e = cena({ campo: terras(n, c), mao: [[0, carta], [0, 'Ornithopter']] }); return M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao[0]]); };
+  igual([pode(1, 'Plains', 'Requisition Raid'), pode(1, 'Forest', "Smuggler's Surprise")], [false, false], 'só o custo base: nenhum modo cabe');
+  igual([pode(2, 'Plains', 'Requisition Raid'), pode(2, 'Forest', "Smuggler's Surprise")], [true, true], '+{1}: um modo cabe');
+  igual(pode(2, 'Plains', 'Restoration Magic'), true, 'Tiered com modo de custo {0}: o custo base basta');
 });
 caso('700.2', 'modal sem repetir no turno (Monument to Endurance): cada descarte oferece só os modos ainda não escolhidos; no turno seguinte volta tudo', () => {
   const e = cena({ campo: [[0, 'Monument to Endurance']] });
@@ -3884,6 +3908,16 @@ caso('500.8', "fases extras: Aggravated Assault na 1ª principal põe combate + 
   const t = cena({ passo: 'principal2' });
   M.faseExtra(t, 'combate', 1); M.faseExtra(t, 'principal', 1); M.faseExtra(t, 'combate', 2);
   igual(t.turno.extras, ['combate', 'combate', 'principal'], 'a de outro efeito vai na frente; as do mesmo ficam juntas');
+});
+caso('500.8', "combate adicional SEGUIDO de principal adicional (Relentless Assault, Seize the Day, Overpowering Attack): a principal vem depois do combate extra", () => {
+  for (const n of ['Relentless Assault', 'Seize the Day', 'Overpowering Attack']) {
+    const e = cena({ passo: 'principal2' }); const cx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+    for (const f of M.carta(n).fx!) if (f.op === 'faseExtra') M.executar(e, f, cx, null);   // um ctx: a mesma resolução
+    igual(e.turno.extras, ['combate', 'principal'], n);
+  }
+  const t = cena({ passo: 'inicioCombate' }); const cx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } };
+  for (const f of M.carta('Overpowering Attack').fx!) if (f.op === 'faseExtra') M.executar(t, f, cx, null);
+  igual(t.turno.extras || [], [], 'Overpowering Attack fora da principal: nem combate nem principal extra');
 });
 caso('500.8', "Aurelia: ataca, desvira e ganha um 2º combate; no 2º ataque não dispara de novo (1ª vez no turno); primeiroCombate", () => {
   ok(['Aurelia, the Warleader', 'Combat Celebrant', 'Genji Glove', 'Karlach, Fury of Avernus', 'Moraug, Fury of Akoum'].every(c => (M.carta(c).gat || []).every((g: Gatilho) => M.gatOk(g))), 'gatilhos aceitos');
