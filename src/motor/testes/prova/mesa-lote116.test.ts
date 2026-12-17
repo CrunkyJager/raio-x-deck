@@ -373,7 +373,6 @@ prova('Hermit Druid', 'custo {G} e {T}: sem verde não ativa; enjoado (acabou de
 
 // ───────── Wrathful Red Dragon: {3}{R}{R} Dragão 5/5 voar; quando um Dragão meu sofre dano, ele causa esse tanto de dano a qualquer alvo que não seja Dragão.
 const WRD = 'Wrathful Red Dragon';
-const mira = (nomeOuJ: string | number, j?: number) => (p: any) => p.tipo === 'alvo' ? (typeof nomeOuJ === 'number' ? p.ops.findIndex((o: any) => o.jog === nomeOuJ) : p.ops.findIndex((o: any) => o.o !== undefined && (p.e ? true : true) && o.o !== undefined)) : -1;
 prova('Wrathful Red Dragon', '{3}{R}{R} Dragão 5/5 vermelho com voar', () => {
   const e = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, WRD], A] }); joga(e, WRD); const o = objN(e, 0, WRD); igual(pt(e, o), [5, 5]); ok(M.dadoDe(e, o).sub.includes('Dragon'), 'Dragão'); ok(kw(e, o, 'voar'), 'voar'); igual(M.coresEntre(e, [o]), ['R']);
   const f = cena({ campo: [...terrenos(4, 0, 'Mountain'), [0, 'Wastes']], mao: [[0, WRD], A] }); ok(podeConjurar(f, WRD), '4 Montanhas + 1 Wastes pagam'); const g = cena({ campo: [[0, 'Mountain'], ...terrenos(4, 0, 'Wastes')], mao: [[0, WRD], A] }); ok(!podeConjurar(g, WRD), '{R}{R} exige dois vermelhos');
@@ -535,4 +534,226 @@ prova('It That Heralds the End', 'mágica incolor de VM 7+ custa {1} a menos: Da
 prova('It That Heralds the End', 'a redução vale só para colorless com VM 7+: Solemn Simulacrum (VM 4) custa {4}; Brainstealer Dragon (colorido, VM 7) custa {7} cheio', () => {
   const e = cena({ campo: [[0, IT], ...terrenos(3, 0, 'Wastes')], mao: [[0, 'Solemn Simulacrum'], A] }); ok(!podeConjurar(e, 'Solemn Simulacrum'), 'VM 4: sem redução');
   const f = cena({ campo: [[0, IT], ...terrenos(5, 0, 'Wastes'), ...terrenos(2, 0, 'Swamp')], mao: [[0, 'Brainstealer Dragon'], A] }); ok(podeConjurar(f, 'Brainstealer Dragon'), 'com 7 manas paga'); const g = cena({ campo: [[0, IT], ...terrenos(4, 0, 'Wastes'), ...terrenos(2, 0, 'Swamp')], mao: [[0, 'Brainstealer Dragon'], A] }); ok(!podeConjurar(g, 'Brainstealer Dragon'), '6 manas não: colorida não reduz');
+});
+
+// ───────── Scour for Scrap: {3}{U} instantânea; escolha um ou ambos: busque uma carta de artefato (revela, mão, embaralha) / devolva uma carta de artefato alvo do cemitério à mão.
+const SFS = 'Scour for Scrap';
+const modos = (...ms: number[]) => (p: any) => p.tipo === 'modo' ? (ms.length ? p.ops.findIndex((o: any) => o.m === ms[0] && (ms.shift(), true)) : p.ops.findIndex((o: any) => o.a === 'pronto')) : -1;
+const scour = (e: any, ms: number[], f = (_p: any) => -1) => { conj(e, SFS); resolveTudo(e, ou(modos(...ms), f)); };
+const campoScour = () => [[0, 'Island'], ...terrenos(3, 0, 'Wastes')];
+prova('Scour for Scrap', '{3}{U} instantânea; só o modo 1: busca um artefato no grimório (vai à mão) e embaralha', () => {
+  const e = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noGrim(e, 'Sol Ring'); M.avancar(e); const g0 = grim(e); scour(e, [0]); ok(noMao(e).includes('Sol Ring'), 'Sol Ring na mão'); igual(grim(e), g0 - 1, 'saiu do grimório'); ok(cemit(e).includes(SFS));
+  const f = cena({ campo: [[0, 'Island'], ...terrenos(2, 0, 'Wastes')], mao: [[0, SFS], A] }); M.avancar(f); ok(!podeConjurar(f, SFS), '3 manas não bastam'); const g = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, SFS], A] }); ok(!podeConjurar(g, SFS), 'sem {U} não');
+});
+prova('Scour for Scrap', 'busca só artefato (não encontra Lightning Bolt) e pode não achar: sem artefato no grimório (só Wastes) nada vem', () => {
+  const e = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noGrim(e, 'Lightning Bolt'); M.avancar(e); const m0 = mao(e); scour(e, [0]); igual(mao(e), m0 - 1, 'gastou a mágica e nada voltou'); ok(!noMao(e).includes('Lightning Bolt'));
+  const f = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noGrim(f, 'Memnite'); M.avancar(f); scour(f, [0]); ok(noMao(f).includes('Memnite'), 'artefato criatura também é carta de artefato');
+});
+prova('Scour for Scrap', 'só o modo 2: devolve o artefato alvo do cemitério (Mana Vault); carta que não é artefato (Hill Giant) não é alvo', () => {
+  const e = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noCemit(e, 'Mana Vault'); noCemit(e, 'Hill Giant'); noGrim(e, 'Sol Ring'); M.avancar(e); let alvos: string[] = []; scour(e, [1], (p: any) => { if (p.tipo === 'alvo') alvos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return -1; });
+  ok(noMao(e).includes('Mana Vault'), 'Mana Vault voltou'); ok(!noMao(e).includes('Sol Ring'), 'sem busca'); ok(cemit(e).includes('Hill Giant') && !alvos.includes('Hill Giant'), 'Gigante nem é alvo: ' + alvos);
+  const f = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noCemit(f, 'Hill Giant'); noGrim(f, 'Sol Ring'); M.avancar(f); let ops: number[] = []; const m0 = modos(0); conj(f, SFS); resolveTudo(f, (p: any) => { if (p.tipo === 'modo' && !ops.length) ops = p.ops.filter((o: any) => o.m !== undefined).map((o: any) => o.m); return m0(p); }); igual(ops, [], 'sem artefato no cemitério só resta o modo 1: a escolha de modos nem é perguntada'); ok(noMao(f).includes('Sol Ring'), 'o modo 1 aconteceu sozinho');
+});
+prova('Scour for Scrap', 'ambos os modos: busca Sol Ring no grimório E devolve Mana Vault do cemitério', () => {
+  const e = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noCemit(e, 'Mana Vault'); noGrim(e, 'Sol Ring'); M.avancar(e); scour(e, [0, 1]); ok(noMao(e).includes('Sol Ring') && noMao(e).includes('Mana Vault'), 'as duas na mão: ' + noMao(e));
+});
+prova('Scour for Scrap', 'só o MEU cemitério: artefato no cemitério do oponente não é alvo do modo 2', () => {
+  const e = cena({ campo: campoScour(), mao: [[0, SFS], A] }); noCemit(e, 'Mana Vault', 1); noCemit(e, 'Sol Ring'); M.avancar(e); let alvos: string[] = []; scour(e, [1], (p: any) => { if (p.tipo === 'alvo') alvos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n + ':' + e.objs[o.o].dono); return -1; });
+  ok(noMao(e).includes('Sol Ring') && !noMao(e, 1).includes('Mana Vault') && !noMao(e).includes('Mana Vault'), 'voltou só a minha: ' + alvos); ok(cemit(e, 1).includes('Mana Vault'), 'a dele ficou');
+});
+
+// ───────── Rev, Tithe Extractor: {3}{B} Humano Ladino lendário 3/3; ao atacar: criatura alvo ganha toque mortal até o fim do turno; dano de combate a jogador: Tesouro, olha o topo do grimório dele, exila virado para baixo, e posso conjurá-lo.
+const REV = 'Rev, Tithe Extractor';
+const livre = (os: any[]) => os.map(([j, n]: any) => [j, n, { doente: false }]);
+prova('Rev, Tithe Extractor', '{3}{B} Humano Ladino lendário 3/3 preto', () => {
+  const e = cena({ campo: [[0, 'Swamp'], ...terrenos(3, 0, 'Wastes')], mao: [[0, REV], A] }); joga(e, REV); const o = objN(e, 0, REV); igual(pt(e, o), [3, 3]); ok(M.dadoDe(e, o).super?.includes('Legendary') && M.dadoDe(e, o).sub.includes('Human') && M.dadoDe(e, o).sub.includes('Rogue'), 'lendário Humano Ladino'); igual(M.coresEntre(e, [o]), ['B']);
+  const f = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, REV], A] }); M.avancar(f); ok(!podeConjurar(f, REV), 'sem {B} não');
+});
+prova('Rev, Tithe Extractor', 'ao atacar: a criatura alvo ganha toque mortal até o fim do turno (alvo: o Urso; qualquer criatura vale, até a do oponente)', () => {
+  const e = cena({ campo: [...livre([[0, REV], [0, 'Grizzly Bears']]), [1, 'Hill Giant']], mao: [A] }); ok(!kw(e, objN(e, 0, 'Grizzly Bears'), 'toqueMortifero')); let alvos: string[] = [];
+  ataca(e, [REV], (p: any) => { if (p.tipo === 'alvo') { alvos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return alvoN(e, 'Grizzly Bears')(p); } return -1; });
+  ok(alvos.includes('Hill Giant') && alvos.includes('Grizzly Bears') && alvos.includes(REV), 'alvos: ' + alvos); ok(kw(e, objN(e, 0, 'Grizzly Bears'), 'toqueMortifero'), 'o Urso ganhou toque mortal'); ok(!kw(e, objN(e, 0, REV), 'toqueMortifero'), 'Rev não');
+  passoFinal(e); aoMeuTurno(e); ok(!kw(e, objN(e, 0, 'Grizzly Bears'), 'toqueMortifero'), 'acabou no fim do turno');
+});
+prova('Rev, Tithe Extractor', '"quando VOCÊ ataca": também dispara se só outra criatura ataca (Urso sozinho); sem ataque nenhum, nada', () => {
+  const e = cena({ campo: livre([[0, REV], [0, 'Grizzly Bears']]), mao: [A] }); ataca(e, ['Grizzly Bears'], alvoN(e, 'Grizzly Bears')); ok(kw(e, objN(e, 0, 'Grizzly Bears'), 'toqueMortifero'), 'disparou com o Urso atacando');
+  const f = cena({ campo: livre([[0, REV], [0, 'Grizzly Bears']]), mao: [A] }); ate(f, 'atacar'); fecha(f, 'atacar'); andaAte(f, 'principal2'); ok(!kw(f, objN(f, 0, 'Grizzly Bears'), 'toqueMortifero'), 'ninguém atacou: sem gatilho');
+});
+prova('Rev, Tithe Extractor', 'dano de combate ao jogador: cria um Tesouro e exila o topo do grimório DELE (vira a carta exilada dele)', () => {
+  const e = cena({ campo: livre([[0, REV]]), mao: [A] }); noGrim(e, 'Hill Giant', 1); const g0 = grim(e, 1); ataca(e, [REV], alvoN(e, REV)); igual(vida(e, 1), 37); igual(fichas(e).filter((o: any) => o.n === 'Treasure').length, 1, 'um Tesouro'); igual(exilio(e, 1), ['Hill Giant'], 'topo exilado'); igual(grim(e, 1), g0 - 1);
+});
+prova('Rev, Tithe Extractor', 'várias criaturas ao mesmo tempo no MESMO jogador: um só Tesouro e uma só carta exilada ("uma ou mais criaturas")', () => {
+  const e = cena({ campo: livre([[0, REV], [0, 'Grizzly Bears']]), mao: [A] }); noGrim(e, 'Serra Angel', 1); noGrim(e, 'Hill Giant', 1); ataca(e, [REV, 'Grizzly Bears'], alvoN(e, REV)); igual(vida(e, 1), 35); igual(fichas(e).filter((o: any) => o.n === 'Treasure').length, 1, 'um Tesouro só'); igual(exilio(e, 1), ['Hill Giant'], 'uma carta só');
+});
+prova('Rev, Tithe Extractor', 'posso conjurar a carta exilada: Hill Giant {3}{R} no meu turno seguinte; ela entra sob o meu controle', () => {
+  const e = cena({ campo: [...livre([[0, REV]]), [0, 'Mountain'], ...terrenos(3, 0, 'Wastes')], mao: [A] }); noGrim(e, 'Hill Giant', 1); ataca(e, [REV], alvoN(e, REV)); ok(exilio(e, 1).includes('Hill Giant'));
+  ok(podeConjurar(e, 'Hill Giant'), 'conjurável do exílio'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Hill Giant'); resolveTudo(e); ok(objN(e, 0, 'Hill Giant'), 'sob meu controle'); ok(!exilio(e, 1).includes('Hill Giant'), 'saiu do exílio');
+  const f = cena({ campo: [...livre([[0, REV]]), ...terrenos(2, 0, 'Wastes')], mao: [A] }); noGrim(f, 'Hill Giant', 1); ataca(f, [REV], alvoN(f, REV)); ok(!podeConjurar(f, 'Hill Giant'), '2 Wastes + o Tesouro = 3 manas: não paga os 4');
+  const g = cena({ campo: [...livre([[0, REV]]), ...terrenos(3, 0, 'Wastes')], mao: [A] }); noGrim(g, 'Hill Giant', 1); ataca(g, [REV], alvoN(g, REV)); ok(podeConjurar(g, 'Hill Giant'), '3 Wastes + Tesouro (qualquer cor) pagam {3}{R}');
+});
+prova('Rev, Tithe Extractor', 'três jogadores: acertar dois jogadores diferentes dá dois Tesouros e exila o topo de CADA um', () => {
+  const e = cena({ jogs: 3, campo: livre([[0, REV], [0, 'Grizzly Bears']]), mao: [A] }); noGrim(e, 'Hill Giant', 1); noGrim(e, 'Serra Angel', 2); ate(e, 'atacar'); atacaCom(e, objN(e, 0, REV), { jog: 1 }); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(alvoN(e, REV)));
+  igual(fichas(e).filter((o: any) => o.n === 'Treasure').length, 2, 'dois Tesouros'); igual(exilio(e, 1), ['Hill Giant']); igual(exilio(e, 2), ['Serra Angel']);
+});
+prova('Rev, Tithe Extractor', 'sem dano ao jogador nada acontece: sem atacar não há Tesouro nem exílio', () => {
+  const e = cena({ campo: livre([[0, REV]]), mao: [A] }); noGrim(e, 'Hill Giant', 1); ate(e, 'atacar'); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(fichas(e).length, 0); igual(exilio(e, 1), []);
+});
+
+// ───────── Umbral Mantle: {3} Equipamento; a criatura equipada tem "{3}, {Q}: esta criatura recebe +2/+2 até o fim do turno"; equipar {0}.
+const UM = 'Umbral Mantle';
+prova('Umbral Mantle', '{3} Equipamento artefato; equipar {0}: sem mana nenhuma equipa a criatura (e não tem bônus fixo)', () => {
+  const e = cena({ campo: [[0, UM], [0, 'Grizzly Bears']], mao: [A] }); equipa(e, UM, 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [2, 2], 'sem bônus estático'); ok(M.dadoDe(e, objN(e, 0, UM)).sub.includes('Equipment'), 'Equipamento');
+  const f = cena({ campo: terrenos(3, 0, 'Wastes'), mao: [[0, UM], A] }); joga(f, UM); ok(objN(f, 0, UM), 'conjurada por {3}');
+});
+prova('Umbral Mantle', 'equipada: a criatura ganha "{3},{Q}: +2/+2"; só se estiver VIRADA (desvirar é o custo): virada + {3} → 4/4 e desvirada', () => {
+  const e = cena({ campo: [[0, UM], ...terrenos(3, 0, 'Wastes'), [0, 'Grizzly Bears', { virada: true, doente: false }]], mao: [A] }); equipa(e, UM, 'Grizzly Bears'); e.perg = null; const b = objN(e, 0, 'Grizzly Bears'); b.doente = false;
+  M.avancar(e); ativa(e, 'Grizzly Bears', 0); resolveTudo(e); igual(pt(e, b), [4, 4], '+2/+2'); ok(!b.virada, 'desvirou ({Q})'); ok(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.n === 'Wastes' && o.virada).length === 3, 'pagou {3}');
+});
+prova('Umbral Mantle', 'desvirada não pode ({Q} exige estar virada); sem {3} não; criatura enjoada não pode usar {Q}', () => {
+  const e = cena({ campo: [[0, UM], ...terrenos(3, 0, 'Wastes'), [0, 'Grizzly Bears', { doente: false }]], mao: [A] }); equipa(e, UM, 'Grizzly Bears'); e.perg = null; ok(nAtivar(e, 'Grizzly Bears') === 0, 'desvirada: sem a habilidade');
+  const f = cena({ campo: [[0, UM], ...terrenos(2, 0, 'Wastes'), [0, 'Grizzly Bears', { virada: true, doente: false }]], mao: [A] }); equipa(f, UM, 'Grizzly Bears'); f.perg = null; ok(nAtivar(f, 'Grizzly Bears') === 0, 'só 2 manas: sem');
+  const g = cena({ campo: [[0, UM], ...terrenos(3, 0, 'Wastes'), [0, 'Grizzly Bears', { virada: true, doente: true }]], mao: [A] }); equipa(g, UM, 'Grizzly Bears'); g.perg = null; ok(nAtivar(g, 'Grizzly Bears') === 0, 'enjoada: {Q} não vale');
+});
+prova('Umbral Mantle', 'sem o Mantle a criatura não tem a habilidade; trocar de criatura ({0}) leva a habilidade junto', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { virada: true, doente: false }], ...terrenos(3, 0, 'Wastes')], mao: [A] }); ok(nAtivar(e, 'Grizzly Bears') === 0, 'sem Mantle: nada');
+  const f = cena({ campo: [[0, UM], ...terrenos(3, 0, 'Wastes'), [0, 'Grizzly Bears', { doente: false }], [0, 'Hill Giant', { virada: true, doente: false }]], mao: [A] }); equipa(f, UM, 'Grizzly Bears'); equipa(f, UM, 'Hill Giant'); f.perg = null; ok(nAtivar(f, 'Hill Giant') === 1, 'Gigante virado agora tem a habilidade'); ok(nAtivar(f, 'Grizzly Bears') === 0, 'o Urso perdeu');
+});
+
+// ───────── Season of Growth: {1}{G} Encantamento; quando uma criatura minha entra, vigie 1; quando eu conjuro uma mágica que mira criatura minha, compro uma carta.
+const SG = 'Season of Growth';
+const vi = (p: any) => p.tipo === 'videncia' ? p.ops.findIndex((o: any) => o.a === 'topo') : -1;
+const fundoVi = (p: any) => p.tipo === 'videncia' ? p.ops.findIndex((o: any) => o.a === 'fundo') : -1;
+prova('Season of Growth', 'criatura minha entra: vigiar 1 — pode mandar a carta do topo para o fundo (ou deixar no topo)', () => {
+  const e = cena({ campo: [[0, SG], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], A] }); noGrim(e, 'Lightning Bolt'); joga(e, 'Grizzly Bears', fundoVi); ok(objN(e, 0, 'Grizzly Bears'), 'entrou'); igual(e.objs[e.jogs[0].zonas.grimorio[0]].n, 'Lightning Bolt', 'foi para o fundo'); igual(topo(e), 'Wastes');
+  const f = cena({ campo: [[0, SG], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], A] }); noGrim(f, 'Lightning Bolt'); joga(f, 'Grizzly Bears', vi); igual(topo(f), 'Lightning Bolt', 'ficou no topo');
+});
+prova('Season of Growth', 'criatura do oponente entrando não faz vigiar; ficha minha entrando faz (Dragon Fodder: dois Goblins → duas vigias)', () => {
+  const e = cena({ campo: [[0, SG]], mao: [A] }); let q = 0; e.por(1, 'Hill Giant'); segue(e); resolveTudo(e, (p: any) => { if (p.tipo === 'videncia') q++; return -1; }); igual(q, 0, 'sem vigia por criatura dele');
+  const f = cena({ campo: [[0, SG], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Dragon Fodder'], A] }); let n = 0; joga(f, 'Dragon Fodder', (p: any) => { if (p.tipo === 'videncia') { n++; return vi(p); } return -1; }); igual(n, 2, 'uma vigia por Goblin');
+});
+prova('Season of Growth', 'mágica que MIRA criatura minha: compro 1 (Giant Growth no Urso); mirar a do oponente ou sem alvo não compra', () => {
+  const e = cena({ campo: [[0, SG], [0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, 'Giant Growth'], A] }); const m0 = mao(e); joga(e, 'Giant Growth', alvoN(e, 'Grizzly Bears')); igual(mao(e), m0 - 1 + 1, 'gastou Giant Growth e comprou 1');
+  const f = cena({ campo: [[0, SG], [0, 'Forest'], [1, 'Grizzly Bears']], mao: [[0, 'Giant Growth'], A] }); const n0 = mao(f); joga(f, 'Giant Growth', alvoN(f, 'Grizzly Bears', 1)); igual(mao(f), n0 - 1, 'na do oponente: não compra');
+  const g = cena({ campo: [[0, SG], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Rampant Growth'], A] }); const k0 = mao(g); joga(g, 'Rampant Growth'); igual(mao(g), k0 - 1, 'sem alvo: não compra');
+});
+prova('Season of Growth', 'conta ao CONJURAR (gatilho de conjurar): Lightning Bolt na minha própria criatura (que morre) ainda compra; mira só no jogador não compra', () => {
+  const e = cena({ campo: [[0, SG], [0, 'Mountain'], [0, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], A] }); const m0 = mao(e); joga(e, 'Lightning Bolt', alvoN(e, 'Grizzly Bears')); igual(mao(e), m0, 'Bolt gasto, 1 comprado'); ok(!objN(e, 0, 'Grizzly Bears'), 'o Urso morreu');
+  const f = cena({ campo: [[0, SG], [0, 'Mountain'], [0, 'Grizzly Bears']], mao: [[0, 'Lightning Bolt'], A] }); const n0 = mao(f); joga(f, 'Lightning Bolt', alvoJ(1)); igual(mao(f), n0 - 1, 'no jogador: sem compra');
+});
+prova('Season of Growth', 'dois Season of Growth: cada um dispara (compro 2 com um Giant Growth)', () => {
+  const e = cena({ campo: [[0, SG], [0, SG], [0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, 'Giant Growth'], A] }); const m0 = mao(e); joga(e, 'Giant Growth', alvoN(e, 'Grizzly Bears')); igual(mao(e), m0 - 1 + 2);
+});
+
+// ───────── Deceptive Landscape: Terreno; {T}: {C}; {T}, sacrifique: busca Plains, Swamp ou Forest básico, põe virado; Ciclagem {W}{B}{G}.
+const DL = 'Deceptive Landscape';
+prova('Deceptive Landscape', 'terreno; {T}: {C}; entra desvirado', () => {
+  const e = cena({ mao: [[0, DL], A] }); e.turno.feito = false; jogaTerreno(e, DL); const o = objN(e, 0, DL); ok(!o.virada, 'desvirado'); const ps = pacotes(e, o); ok(tem(ps, 'C') && so(ps, 'C'), 'só C: ' + JSON.stringify(ps));
+});
+prova('Deceptive Landscape', '{T}, sacrifique: busca Plains, Swamp ou Forest BÁSICO (Island/Mountain/não básico não servem) e põe virado', () => {
+  for (const t of ['Plains', 'Swamp', 'Forest']) { const e = cena({ campo: [[0, DL]] }); noGrim(e, t); M.avancar(e); ativa(e, DL); resolveTudo(e); ok(noCampo(e, 0).includes(t), 'achou ' + t); ok(objN(e, 0, t).virada, t + ' entra virado'); ok(cemit(e).includes(DL), 'Landscape sacrificada'); }
+  const f = cena({ campo: [[0, DL]] }); for (const n of ['Island', 'Mountain', 'Stomping Ground', 'Boros Guildgate']) noGrim(f, n); M.avancar(f); ativa(f, DL); resolveTudo(f); igual(noCampo(f, 0), [], 'nenhum serve'); ok(cemit(f).includes(DL), 'sacrificada mesmo sem achar');
+});
+prova('Deceptive Landscape', 'busca UM só, entre vários; embaralha o grimório e o grimório diminui 1', () => {
+  const e = cena({ campo: [[0, DL]] }); noGrim(e, 'Plains'); noGrim(e, 'Swamp'); noGrim(e, 'Forest'); const g0 = grim(e); M.avancar(e); ativa(e, DL); resolveTudo(e, (p: any) => p.tipo !== 'acao' && p.ops.length ? Math.max(0, p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Swamp')) : -1);
+  igual(noCampo(e, 0), ['Swamp']); igual(grim(e), g0 - 1);
+});
+prova('Deceptive Landscape', 'precisa estar desvirada ({T} é custo)', () => {
+  const e = cena({ campo: [[0, DL, { virada: true }]] }); noGrim(e, 'Forest'); ok(!temAtivar(e, DL), 'virada: não ativa');
+});
+prova('Deceptive Landscape', 'ciclagem {W}{B}{G}: descarta e compra uma carta; sem as três cores não cicla', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Swamp'], [0, 'Forest']], mao: [[0, DL]] }); M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === DL && e.objs[o.id].zona === 'mao'); resolveTudo(e); ok(cemit(e).includes(DL), 'descartada'); igual(mao(e), 1, 'comprou 1'); igual(grim(e), 29);
+  const f = cena({ campo: [[0, 'Plains'], [0, 'Swamp'], [0, 'Island']], mao: [[0, DL]] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && f.objs[o.id].n === DL), 'sem {G}: não cicla');
+});
+
+// ───────── Memnite: {0} Artefato Criatura — Constructo 1/1.
+prova('Memnite', '{0}: conjurada sem mana, artefato criatura Constructo 1/1 incolor', () => {
+  const e = cena({ mao: [[0, 'Memnite'], A] }); ok(podeConjurar(e, 'Memnite'), 'custo zero'); joga(e, 'Memnite'); const o = objN(e, 0, 'Memnite'); ok(o, 'entrou'); igual(pt(e, o), [1, 1]); ok(M.temTipo(e, o, 'Artifact') && M.temTipo(e, o, 'Creature') && M.dadoDe(e, o).sub.includes('Construct'), 'Artefato Criatura Constructo'); igual(M.coresEntre(e, [o]), []); ok(o.doente, 'enjoado');
+  igual(M.dadoDe(e, o).vm ?? 0, 0);
+});
+prova('Memnite', 'sem habilidade: ataca como 1/1 depois do enjoo; bloqueado/morto vai ao cemitério; quatro Memnite entram de graça', () => {
+  const e = cena({ campo: [[0, 'Memnite', { doente: false }]], mao: [A] }); ataca(e, ['Memnite']); igual(vida(e, 1), 39);
+  const f = cena({ mao: [[0, 'Memnite'], [0, 'Memnite'], [0, 'Memnite'], [0, 'Memnite']] }); for (let i = 0; i < 4; i++) joga(f, 'Memnite'); igual(todos(f, 0, 'Memnite').length, 4);
+  const g = cena({ campo: [[0, 'Memnite']], mao: [[0, 'Lightning Bolt'], A] }); g.por(0, 'Mountain'); joga(g, 'Lightning Bolt', alvoN(g, 'Memnite')); ok(cemit(g).includes('Memnite'), 'Bolt matou');
+});
+
+// ───────── Squee, the Immortal: {1}{R}{R} Goblin lendário 2/1; posso conjurá-lo do cemitério ou do exílio.
+const SQ = 'Squee, the Immortal';
+prova('Squee, the Immortal', '{1}{R}{R} Goblin lendário 2/1 vermelho, da mão', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [[0, SQ], A] }); joga(e, SQ); const o = objN(e, 0, SQ); igual(pt(e, o), [2, 1]); ok(M.dadoDe(e, o).super?.includes('Legendary') && M.dadoDe(e, o).sub.includes('Goblin'), 'lendário Goblin'); igual(M.coresEntre(e, [o]), ['R']);
+  const f = cena({ campo: [[0, 'Mountain'], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, SQ], A] }); M.avancar(f); ok(!podeConjurar(f, SQ), '{R}{R} exige dois vermelhos');
+});
+prova('Squee, the Immortal', 'conjura do CEMITÉRIO: volta ao campo e sai do cemitério', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); noCemit(e, SQ); ok(podeConjurar(e, SQ), 'oferecida do cemitério'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SQ); resolveTudo(e); ok(objN(e, 0, SQ), 'em campo'); ok(!cemit(e).includes(SQ), 'saiu do cemitério');
+});
+reprovada('Squee, the Immortal', 'conjura do EXÍLIO ("from your graveyard or from exile"): a carta exilada aparece como jogada de conjurar e volta ao campo', 'a conjuração do exílio nunca é oferecida (só a do cemitério funciona), nem para a carta recém-exilada do campo', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); e.por(0, SQ, { zona: 'exilio' }); ok(podeConjurar(e, SQ), 'oferecida do exílio'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SQ); resolveTudo(e); ok(objN(e, 0, SQ), 'em campo'); ok(!exilio(e).includes(SQ), 'saiu do exílio');
+});
+prova('Squee, the Immortal', 'imortal na prática: morre (Lightning Bolt) e volta do cemitério para o campo no mesmo turno, de novo e de novo', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, SQ]], mao: [[0, 'Lightning Bolt'], A] }); joga(e, 'Lightning Bolt', alvoN(e, SQ)); ok(cemit(e).includes(SQ), 'morreu'); ok(podeConjurar(e, SQ), 'volta do cemitério'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SQ); resolveTudo(e); ok(objN(e, 0, SQ), 'voltou');
+});
+prova('Squee, the Immortal', 'só a MINHA carta: Squee no cemitério do oponente não é oferecido para mim; do grimório não se conjura', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); noCemit(e, SQ, 1); ok(!podeConjurar(e, SQ), 'cemitério dele: não');
+  const f = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); noGrim(f, SQ); ok(!podeConjurar(f, SQ), 'do grimório: não');
+});
+prova('Squee, the Immortal', 'precisa pagar o custo mesmo do cemitério: sem {R}{R} não é oferecido', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Wastes'), mao: [A] }); noCemit(e, SQ); ok(!podeConjurar(e, SQ), 'sem vermelho: não');
+});
+
+// ───────── Accursed Duneyard: Terreno; {T}: {C}; {2},{T}: regenere Shade, Skeleton, Specter, Spirit, Vampire, Wraith ou Zombie alvo.
+const AD = 'Accursed Duneyard';
+prova('Accursed Duneyard', 'terreno; {T}: {C}', () => {
+  const e = cena({ campo: [[0, AD]], mao: [A] }); const ps = pacotes(e, objN(e, 0, AD)); ok(tem(ps, 'C') && so(ps, 'C'), 'só C: ' + JSON.stringify(ps)); igual(M.coresEntre(e, [objN(e, 0, AD)]), []);
+});
+prova('Accursed Duneyard', '{2},{T}: regenera Vampiro alvo: o Vampire Nighthawk 2/3 sobrevive ao Lightning Bolt (fica virado)', () => {
+  const e = cena({ campo: [[0, AD], ...terrenos(2, 0, 'Wastes'), [0, 'Mountain'], [0, 'Vampire Nighthawk']], mao: [[0, 'Lightning Bolt'], A] }); M.avancar(e); ativa(e, AD, 0); resolveTudo(e, alvoN(e, 'Vampire Nighthawk')); ok(objN(e, 0, AD).virada, 'Duneyard virou');
+  joga(e, 'Lightning Bolt', alvoN(e, 'Vampire Nighthawk')); const v = objN(e, 0, 'Vampire Nighthawk'); ok(v, 'regenerou'); ok(v.virada, 'virado pela regeneração'); igual(v.dano, 0, 'dano curado');
+  const f = cena({ campo: [[0, 'Mountain'], [0, 'Vampire Nighthawk']], mao: [[0, 'Lightning Bolt'], A] }); joga(f, 'Lightning Bolt', alvoN(f, 'Vampire Nighthawk')); ok(!objN(f, 0, 'Vampire Nighthawk'), 'controle: sem regenerar morre');
+});
+prova('Accursed Duneyard', 'tipos válidos: Vampiro e Zumbi (Contagious Nim) sim; Urso, Gigante e Rato não são alvo', () => {
+  const lista = (extra: any[]) => { const e = cena({ campo: [[0, AD], ...terrenos(2, 0, 'Wastes'), [0, 'Vampire Nighthawk'], ...extra], mao: [A] }); M.avancar(e); let alvos: string[] = []; ativa(e, AD, 0); resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') alvos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return -1; }); return alvos; };
+  const a = lista([[0, 'Contagious Nim'], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [0, 'Typhoid Rats']]); ok(a.includes('Vampire Nighthawk') && a.includes('Contagious Nim'), 'Vampiro e Zumbi: ' + a); ok(!a.includes('Grizzly Bears') && !a.includes('Hill Giant') && !a.includes('Typhoid Rats'), 'o resto não: ' + a);
+});
+prova('Accursed Duneyard', 'pode regenerar também a criatura do oponente (alvo livre do tipo certo) e precisa de {2}+{T}: com só 1 Wastes não oferece', () => {
+  const e = cena({ campo: [[0, AD], ...terrenos(2, 0, 'Wastes'), [1, 'Vampire of the Dire Moon']], mao: [A] }); M.avancar(e); ativa(e, AD, 0); resolveTudo(e, alvoN(e, 'Vampire of the Dire Moon', 1)); ok(objN(e, 0, AD).virada, 'ativada contra a dele (alvo legal)');
+  const f = cena({ campo: [[0, AD], [0, 'Wastes'], [0, 'Vampire Nighthawk']], mao: [A] }); igual(nAtivar(f, AD), 0, 'com 1 Wastes (só 1 mana além dela) nada além de mana');
+});
+prova('Accursed Duneyard', 'o escudo vale só neste turno e só uma vez: ativada sem dano nenhum, a criatura continua normal; segunda morte no mesmo turno', () => {
+  const e = cena({ campo: [[0, AD], ...terrenos(2, 0, 'Wastes'), [0, 'Mountain'], [0, 'Mountain'], [0, 'Vampire Nighthawk']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], A] }); M.avancar(e); ativa(e, AD, 0); resolveTudo(e, alvoN(e, 'Vampire Nighthawk')); joga(e, 'Lightning Bolt', alvoN(e, 'Vampire Nighthawk')); ok(objN(e, 0, 'Vampire Nighthawk'), 'primeira: regenerou');
+  joga(e, 'Lightning Bolt', alvoN(e, 'Vampire Nighthawk')); ok(!objN(e, 0, 'Vampire Nighthawk'), 'segunda: o escudo já foi usado, morre');
+});
+
+// ───────── Overlord of the Balemurk: {3}{B}{B} Encantamento Criatura — Avatar Horror 5/5; Iminente 5—{1}{B}; ao entrar ou atacar: descarte 4 cartas do topo do grimório e posso devolver uma criatura que não seja Avatar ou um planeswalker do cemitério à mão.
+const OB = 'Overlord of the Balemurk';
+const tempoOb = (o: any) => (o.marc as any)?.time || 0;
+const jogaOpc = (e: any, n: string, iminente: boolean, f = (_p: any) => -1) => { M.avancar(e); conj(e, n); resolveTudo(e, ou((p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.iminente === iminente) : -1, f)); };
+const grimOb = (e: any, ...nomes: string[]) => { for (const n of [...nomes].reverse()) noGrim(e, n); };
+const BASE = () => [[0, 'Swamp'], [0, 'Swamp'], ...terrenos(3, 0, 'Wastes')];
+prova('Overlord of the Balemurk', 'custo cheio {3}{B}{B}: Encantamento Criatura Avatar Horror 5/5 preto; entra e descarta 4 cartas do topo do grimório', () => {
+  const e = cena({ campo: BASE(), mao: [[0, OB], A] }); const g0 = grim(e); jogaOpc(e, OB, false, nao); const o = objN(e, 0, OB); ok(o, 'entrou'); igual(pt(e, o), [5, 5]); ok(M.temTipo(e, o, 'Enchantment') && M.temTipo(e, o, 'Creature'), 'Encantamento Criatura'); ok(M.dadoDe(e, o).sub.includes('Avatar') && M.dadoDe(e, o).sub.includes('Horror'), 'Avatar Horror'); igual(M.coresEntre(e, [o]), ['B']);
+  igual(grim(e), g0 - 4, '4 cartas milladas'); igual(cemit(e).length, 4, 'quatro no cemitério'); igual(tempoOb(o), 0, 'sem marcador de tempo');
+  const f = cena({ campo: [[0, 'Swamp'], ...terrenos(3, 0, 'Wastes')], mao: [[0, OB], A] }); M.avancar(f); const k = f.perg.ops.filter((o: any) => o.a === 'conjurar' && f.objs[o.id].n === OB); igual(k.length, 1, 'com 4 manas só o iminente é oferecido (se algo for)'); 
+});
+prova('Overlord of the Balemurk', 'ao entrar posso devolver uma criatura NÃO Avatar do cemitério (ou um planeswalker): Hill Giant (criatura) e Jace Beleren (planeswalker) valem; Avatar, mágica e terreno não', () => {
+  const e = cena({ campo: BASE(), mao: [[0, OB], A] }); noCemit(e, 'Serra Angel'); noCemit(e, 'Jace Beleren'); noCemit(e, 'Overlord of the Boilerbilges'); noCemit(e, 'Lightning Bolt'); noCemit(e, 'Forest'); let ops: string[] = [];
+  jogaOpc(e, OB, false, (p: any) => { if (p.tipo === 'um') { ops = p.ops.map((o: any) => e.objs[o.id].n); return p.ops.findIndex((o: any) => e.objs[o.id].n === 'Serra Angel'); } return p.tipo === 'talvez' ? sim(p) : -1; });
+  ok(ops.includes('Serra Angel') && ops.includes('Jace Beleren'), 'criatura e planeswalker: ' + ops); ok(!ops.includes('Overlord of the Boilerbilges') && !ops.includes('Lightning Bolt') && !ops.includes('Forest'), 'Avatar, mágica e terreno não: ' + ops);
+  ok(noMao(e).includes('Serra Angel'), 'Serra Angel voltou à mão'); ok(!cemit(e).includes('Serra Angel'));
+});
+prova('Overlord of the Balemurk', 'devolve depois de descartar: uma carta milada neste mesmo gatilho (Hill Giant no topo) pode ser a devolvida; recusar ("posso") devolve nada', () => {
+  const e = cena({ campo: BASE(), mao: [[0, OB], A] }); grimOb(e, 'Hill Giant', 'Lightning Bolt', 'Wastes', 'Wastes'); jogaOpc(e, OB, false, (p: any) => p.tipo === 'um' ? p.ops.findIndex((o: any) => e.objs[o.id].n === 'Hill Giant') : p.tipo === 'talvez' ? sim(p) : -1); ok(noMao(e).includes('Hill Giant'), 'Hill Giant milado voltou'); ok(cemit(e).includes('Lightning Bolt'), 'o Bolt ficou');
+  const f = cena({ campo: BASE(), mao: [[0, OB], A] }); grimOb(f, 'Hill Giant', 'Wastes', 'Wastes', 'Wastes'); jogaOpc(f, OB, false, nao); ok(!noMao(f).includes('Hill Giant') && cemit(f).includes('Hill Giant'), 'recusei: fica no cemitério');
+});
+prova('Overlord of the Balemurk', 'iminente 5 por {1}{B}: entra com cinco marcadores de tempo e NÃO é criatura, mas ao entrar já descarta 4', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Wastes']], mao: [[0, OB], A] }); const g0 = grim(e); jogaOpc(e, OB, true, nao); const o = objN(e, 0, OB); ok(o, 'entrou'); igual(tempoOb(o), 5, 'cinco marcadores'); ok(!M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Enchantment'), 'só encantamento'); igual(grim(e), g0 - 4, 'milla 4 mesmo iminente');
+  ok(e.campo.map((i: number) => e.objs[i]).filter((x: any) => x.virada).length === 2, 'pagou só {1}{B}');
+});
+prova('Overlord of the Balemurk', 'iminente: no meu passo final remove um marcador por turno; sem marcadores vira criatura 5/5', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Wastes']], mao: [[0, OB], A] }); jogaOpc(e, OB, true, nao); const o = objN(e, 0, OB); passoFinal(e); igual(tempoOb(o), 4, 'passo final: 5 → 4');
+  o.marc = { time: 1 }; aoMeuTurno(e); passoFinal(e); igual(tempoOb(o), 0); ok(M.temTipo(e, o, 'Creature'), 'virou criatura'); igual(pt(e, o), [5, 5]);
+});
+prova('Overlord of the Balemurk', 'ao atacar descarta mais 4 (e posso devolver): criatura de verdade atacando', () => {
+  const e = cena({ campo: [[0, OB, { doente: false }]], mao: [A] }); noCemit(e, 'Serra Angel'); const g0 = grim(e); ataca(e, [OB], (p: any) => p.tipo === 'um' ? p.ops.findIndex((o: any) => e.objs[o.id].n === 'Serra Angel') : p.tipo === 'talvez' ? sim(p) : -1); igual(vida(e, 1), 35, '5 de dano'); igual(grim(e), g0 - 4, '4 milladas ao atacar'); ok(noMao(e).includes('Serra Angel'), 'devolveu a Serra Angel');
+});
+prova('Overlord of the Balemurk', 'iminente com marcadores não é criatura e não ataca: com um Urso ao lado, só o Urso aparece como atacante (e não milla)', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Wastes'], [0, 'Grizzly Bears']], mao: [[0, OB], A] }); jogaOpc(e, OB, true, nao); passoFinal(e); aoMeuTurno(e); const g0 = grim(e); ok(tempoOb(objN(e, 0, OB)) === 4, 'ainda com marcadores'); ok(podeAtacar(e, 'Grizzly Bears'), 'o Urso ataca'); ok(!e.perg.ops.some((o: any) => o.a === 'atacar' && e.objs[o.id].n === OB), 'o Overlord não é atacante'); igual(grim(e), g0, 'nada milado');
 });
