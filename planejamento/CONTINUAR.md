@@ -1,11 +1,18 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 16/12/2026 23h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 17/12 ~10h — main = v0.315.0
+- **v0.315** = Mesa do WARLOCK com os reportes de 16/12: bloqueio sem clique a mais, proliferar explicado, "Passar até algo novo acontecer", janela de fim de partida, "Reportar problema" no cabeçalho e Oracle no reporte de carta. Bateria = base.
+- **prova-cartas** = dc7554ce: 100 cartas novas do SPIRITSEER (blocos de 25 em 4 máquinas). Banco 4309 cartas, motor joga 4309; as 100 novas ainda sem prova em jogo.
+- Na nuvem: EXARCH 95–98 (bloco de 100, mede tokens), WRAITHSEER conserto-lote94, WARLOCK mesa-nuvem-2 (janela de fim no navegador, animação da masmorra, plano "jogar com os amigos" em planejamento/mesa-amigos.md).
+- **Decidi sem você (revisar):** o plano de jogar com os amigos é só documento; nenhum código de rede antes do seu ok.
+- Falta você: publicar as regras do Firestore (fila de cartas pedidas).
 
 ## 17/12 manhã — main = v0.314.0
 - **v0.314** = junta-314 (EXARCH 90–93, consertos por família, Vivi). Banco de 30 30/30, +0,80, 0 pioram. Bateria verde (erros 0, Vitest 7422).
