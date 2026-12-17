@@ -1,0 +1,33 @@
+{
+ "bloco": "nuvem",
+ "por": "nuvem",
+ "em": "2026-12-17",
+ "nota": "SPIRITSEER na nuvem: 25 cartas novas escritas do Oracle",
+ "casos": [
+  {"carta": "Atsushi, the Blazing Sky", "situacao": "morre e escolhe o modo dos Tesouros", "espera": "3 fichas Treasure"},
+  {"carta": "Laelia, the Blade Reforged", "situacao": "ataca", "espera": "exila o topo e pode jogá-lo neste turno; a carta exilada do grimório põe +1/+1 na Laelia (fica 3/3)"},
+  {"carta": "Scroll Rack", "situacao": "{1},{T} exilando 2 cartas da mão", "espera": "compra 2 do topo e põe as 2 exiladas no topo na ordem que quiser (falta)"},
+  {"carta": "Baral, Chief of Compliance", "situacao": "conjurar Counterspell com Baral no campo", "espera": "custa {U}{U} menos 1 genérico: como não há genérico, segue {U}{U}; Divination ({2}{U}) custa {1}{U}"},
+  {"carta": "Leyline Axe", "situacao": "na mão inicial", "espera": "pode começar a partida no campo; equipada em 2/2 vira 3/3 com golpe duplo e atropelar"},
+  {"carta": "Haunted Mire", "situacao": "jogada como terreno", "espera": "entra virada; depois dá {B} ou {G}"},
+  {"carta": "Cavern-Hoard Dragon", "situacao": "causa dano de combate a um oponente com 3 artefatos", "espera": "cria 3 Treasure"},
+  {"carta": "Glissa Sunslayer", "situacao": "causa dano de combate a um jogador, modo 1", "espera": "você compra 1 e perde 1 de vida"},
+  {"carta": "Cloud of Faeries", "situacao": "entra com 2 terrenos seus virados", "espera": "desvira os 2 terrenos"},
+  {"carta": "Abzan Falconer", "situacao": "{W},{T} (perdurar) como feitiço", "espera": "+1/+1 no Falconer, que passa a ter voar"},
+  {"carta": "Crawlspace", "situacao": "oponente tenta atacar você com 3 criaturas", "espera": "no máximo 2 atacam você"},
+  {"carta": "Darkslick Shores", "situacao": "jogada com 3 outros terrenos no campo", "espera": "entra virada; com 2 ou menos, desvirada"},
+  {"carta": "Rings of Brighthearth", "situacao": "ativa uma habilidade que não é de mana e paga {2}", "espera": "copia a habilidade (pode trocar o alvo)"},
+  {"carta": "Lae'zel, Vlaakith's Champion", "situacao": "pôr 1 marcador +1/+1 numa criatura sua", "espera": "recebe 2"},
+  {"carta": "Ghostly Pilferer", "situacao": "desvira na sua etapa de desvirar e você paga {2}", "espera": "compra 1"},
+  {"carta": "Rankle, Master of Pranks", "situacao": "dano de combate a um jogador, escolhe os 3 modos", "espera": "cada jogador descarta 1, perde 1 e compra 1, e sacrifica uma criatura"},
+  {"carta": "Inspiring Vantage", "situacao": "jogada como 2º terreno", "espera": "entra desvirada; dá {R} ou {W}"},
+  {"carta": "Silent Hallcreeper", "situacao": "dano de combate a um jogador, escolhe 'Draw a card'", "espera": "compra 1; não pode ser bloqueada"},
+  {"carta": "Tangled Islet", "situacao": "jogada como terreno", "espera": "entra virada; é Forest Island e dá {G} ou {U}"},
+  {"carta": "Cathar Commando", "situacao": "{1}, sacrificar, mirando um artefato do oponente", "espera": "o artefato é destruído"},
+  {"carta": "Guide of Souls", "situacao": "outra criatura sua entra", "espera": "ganha 1 de vida e 1 energia; com 3 energias, ao atacar, a criatura atacante ganha dois +1/+1, marcador de voar e vira Angel"},
+  {"carta": "Radiant Fountain", "situacao": "jogada como terreno", "espera": "ganha 2 de vida; dá {C}"},
+  {"carta": "Flare of Denial", "situacao": "sacrifica uma criatura azul que não é ficha em vez de pagar", "espera": "anula a mágica alvo sem gastar mana"},
+  {"carta": "Terastodon", "situacao": "entra mirando 2 artefatos do oponente", "espera": "destrói os 2; o oponente cria 2 Elephants 3/3"},
+  {"carta": "Eldrazi Monument", "situacao": "manutenção sua sem criaturas", "espera": "sacrifica o Monument; com criatura, sacrifica a criatura e as suas são +1/+1 com voar e indestrutível"}
+ ]
+}
