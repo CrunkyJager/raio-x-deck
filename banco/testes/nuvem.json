@@ -1503,6 +1503,131 @@
       "carta": "Idyllic Beachfront",
       "situacao": "jogada",
       "espera": "entra virada; {T} dá {W} ou {U}"
+    },
+    {
+      "carta": "Urza's Workshop",
+      "situacao": "{T} metalcraft com 3 artefatos e 2 terrenos Urza's",
+      "espera": "dá {C}{C}; sem 3 artefatos só a 1ª habilidade ({C})"
+    },
+    {
+      "carta": "Currency Converter",
+      "situacao": "você descarta um terreno, exila-o; depois {T}",
+      "espera": "o terreno vai ao cemitério e você cria um Tesouro"
+    },
+    {
+      "carta": "Darksteel Colossus",
+      "situacao": "seria posto no cemitério vindo da mão (descarte)",
+      "espera": "vai para o grimório e o dono embaralha"
+    },
+    {
+      "carta": "Hidden Grotto",
+      "situacao": "entra no campo",
+      "espera": "vigia 1; {1},{T} dá mana de qualquer cor"
+    },
+    {
+      "carta": "Leyline Tyrant",
+      "situacao": "morre e você paga X=3",
+      "espera": "causa 3 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Toxrill, the Corrosive",
+      "situacao": "etapa final com 2 criaturas do oponente",
+      "espera": "cada uma recebe 1 marcador slime"
+    },
+    {
+      "carta": "Quilled Greatwurm",
+      "situacao": "no seu turno uma criatura sua causa 4 de dano de combate e sobrevive",
+      "espera": "ela recebe 4 marcadores +1/+1"
+    },
+    {
+      "carta": "Sword of Light and Shadow",
+      "situacao": "equipada causa dano de combate a um jogador, Grizzly Bears no seu cemitério",
+      "espera": "você ganha 3 e pode devolver Grizzly Bears à mão"
+    },
+    {
+      "carta": "Deep Gnome Terramancer",
+      "situacao": "oponente põe 2 terrenos no campo com Rampant Growth duas vezes no mesmo turno",
+      "espera": "você busca 1 Plains virada só na primeira vez"
+    },
+    {
+      "carta": "Qarsi Revenant",
+      "situacao": "renovar do cemitério mirando uma 2/2 sua",
+      "espera": "a 2/2 recebe marcadores de voar, toque mortífero e vínculo com a vida"
+    },
+    {
+      "carta": "Swarmyard Massacre",
+      "situacao": "você já tem 1 Rat; oponente tem uma 3/3",
+      "espera": "cria 2 Squirrels; a 3/3 leva -3/-3 e morre; os Squirrels não"
+    },
+    {
+      "carta": "Stuffy Doll",
+      "situacao": "{T} com o oponente escolhido",
+      "espera": "Stuffy Doll leva 1 e causa 1 ao jogador escolhido; não morre (indestrutível)"
+    },
+    {
+      "carta": "Sphinx of the Second Sun",
+      "situacao": "fim da sua 2ª fase principal",
+      "espera": "nada no motor (falta: fase inicial extra)"
+    },
+    {
+      "carta": "Hermit Druid",
+      "situacao": "{G},{T} com o topo: feitiço, criatura, Forest",
+      "espera": "Forest vai para a mão; feitiço e criatura para o cemitério"
+    },
+    {
+      "carta": "Wrathful Red Dragon",
+      "situacao": "Dragão seu leva 3 de dano",
+      "espera": "causa 3 a uma criatura não-Dragão ou jogador"
+    },
+    {
+      "carta": "Brainstealer Dragon",
+      "situacao": "você conjura do exílio uma criatura de vm 4 do oponente",
+      "espera": "ela entra sob seu controle e o dono perde 4"
+    },
+    {
+      "carta": "Amonkhet Raceway",
+      "situacao": "velocidade 3",
+      "espera": "{T} só dá {C}; a habilidade de pressa não ativa"
+    },
+    {
+      "carta": "Sword of Wealth and Power",
+      "situacao": "equipada causa dano de combate a um jogador; depois você conjura Lightning Bolt",
+      "espera": "cria Tesouro e o Bolt é copiado"
+    },
+    {
+      "carta": "It That Heralds the End",
+      "situacao": "conjura Ulamog (vm 10, incolor) com It no campo",
+      "espera": "custa {1} a menos; outra criatura incolor sua ganha +1/+1"
+    },
+    {
+      "carta": "Scour for Scrap",
+      "situacao": "escolhe os dois modos com Sol Ring no cemitério",
+      "espera": "busca um artefato para a mão e devolve Sol Ring à mão"
+    },
+    {
+      "carta": "Rev, Tithe Extractor",
+      "situacao": "duas criaturas suas causam dano de combate ao mesmo jogador",
+      "espera": "um Tesouro só e exila o topo dele virado para baixo"
+    },
+    {
+      "carta": "Umbral Mantle",
+      "situacao": "equipada virada, paga {3} e desvira",
+      "espera": "a criatura fica +2/+2 até o fim do turno e desvirada"
+    },
+    {
+      "carta": "Season of Growth",
+      "situacao": "você conjura Giant Growth numa criatura sua",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Deceptive Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Plains, Swamp ou Forest básica, entra virada, embaralha"
+    },
+    {
+      "carta": "Plargg and Nassari",
+      "situacao": "sua manutenção com 2 jogadores",
+      "espera": "cada um exila até uma não-terreno; você pode conjurar até 2 de graça"
     }
   ]
 }
