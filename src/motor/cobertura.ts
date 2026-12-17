@@ -50,6 +50,9 @@ export function motivosCarta(carta: any, citado?: Set<string>): string[] {
     if (a.deMana) {                                                                // mana.ts: o que a habilidade de mana sabe pagar
       if (a.custo && !M.custoManaOk(a.custo) && !M.manaEscSuportada(a))
         for (const k of Object.keys(a.custo)) if (!M.custoManaOk({ [k]: a.custo[k] })) anota(`custoMana.${k}`);
+      // efeito que o pacotesDe não lê (Nyx Lotus: modal até 17/12): a fonte some do plano sem aviso
+      const fora = (f: any) => f.op !== 'mana' && !M.ehExtraMana(f) && !M.corNaHora(a, f) && !M.modalDeMana(f) && !(f.op === 'sacrificar' && f.em === 'este');
+      for (const f of (a.fx || []).filter(fora)) anota(`fx de mana ${f.op}`);
       return;
     }
     if (a.custo && !M.custoSuportado(a.custo)) for (const k of Object.keys(a.custo)) if (!M.custoSuportado({ [k]: a.custo[k] })) anota(`custoAtv.${k}`);

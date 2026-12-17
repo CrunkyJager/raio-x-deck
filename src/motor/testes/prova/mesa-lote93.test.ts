@@ -297,11 +297,19 @@ test('Nyx Lotus (parte certa) — {4} artefato lendário: custo quatro; entra vi
   ok(podeConjurar(cena({ campo: terr(4, W), mao: [[0, NL], A] }), NL)); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, NL], A] }), NL), 'três não');
   const e = cena({ campo: terr(4, W), mao: [[0, NL], A] }); joga(e, NL); const o = objN(e, 0, NL); ok(o.virada, 'entrou virado'); ok(M.temTipo(e, o, 'Artifact')); ok(M.dadoDe(e, o).super.includes('Legendary'), 'lendário');
 });
-reprovada('Nyx Lotus', '{T}: escolho uma cor e recebo mana dessa cor igual à minha devoção (Serra Angel {3}{W}{W} = 2 de branco: pago {W}{W} só com a Lótus)', 'a habilidade de mana modal (escolher a cor) nunca é oferecida: nem "mana" nem "ativar" (ofertas só passar/conjurar) e fontesDeMana não lista a Lótus; White Sun\'s Twilight {W}{W} não é conjurável com Lótus + Serra Angel', () => {
+prova('Nyx Lotus', '{T}: escolho uma cor e recebo mana dessa cor igual à minha devoção (Serra Angel {3}{W}{W} = 2 de branco: pago {W}{W} só com a Lótus)', () => {
   const e = cena({ campo: [[0, NL], [0, SA]], mao: [[0, WSX], A] }); ok(podeConjurar(e, WSX), 'devoção 2 paga {W}{W}');
+  const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === objN(e, 0, NL).id).flatMap((x: any) => x.pacotes); ok(ps.some((x: any) => x.W === 2), 'pacote {W}{W}: ' + JSON.stringify(ps));
+  ok(!ps.some((x: any) => x.U || x.B || x.R || x.G || x.C), 'sem devoção às outras cores: só branco');
+  conj(e, WSX); resolveTudo(e); ok(objN(e, 0, NL).virada, 'a Lótus virou para pagar'); ok(cemit(e).includes(WSX), 'conjurada e resolvida');
+  const v = cena({ campo: [[0, NL], [0, SA]], mao: [[0, WSX], A] }); objN(v, 0, NL).virada = true; ok(!podeConjurar(v, WSX), 'virada não dá mana');
 });
-reprovada('Nyx Lotus', 'a devoção conta só permanentes minhas, por cor (Hive {1}{W}: 1 de branco; duas Hives: 2; Doom Whisperer {3}{B}{B}: 2 de preto), na hora de ativar', 'sem a habilidade de mana (veja a outra reprovada) nenhuma devoção chega a produzir mana: com duas Skrelv\'s Hive e a Lótus White Sun\'s Twilight não é conjurável', () => {
+prova('Nyx Lotus', 'a devoção conta só permanentes minhas, por cor (Hive {1}{W}: 1 de branco; duas Hives: 2; Doom Whisperer {3}{B}{B}: 2 de preto), na hora de ativar', () => {
   const g = cena({ campo: [[0, NL], [0, 'Skrelv\'s Hive'], [0, 'Skrelv\'s Hive']], mao: [[0, WSX], A] }); ok(podeConjurar(g, WSX), 'duas Hives: devoção 2');
+  ok(!podeConjurar(cena({ campo: [[0, NL], [0, 'Skrelv\'s Hive']], mao: [[0, WSX], A] }), WSX), 'uma Hive: devoção 1 não paga {W}{W}');
+  ok(!podeConjurar(cena({ campo: [[0, NL], [1, SA]], mao: [[0, WSX], A] }), WSX), 'o Serra Angel do oponente não conta');
+  const d = cena({ campo: [[0, NL], [0, DW]], mao: [[0, WSX], A] }); ok(!podeConjurar(d, WSX), 'devoção preta não paga branco');
+  const ps = M.fontesDeMana(d, 0).filter((x: any) => x.id === objN(d, 0, NL).id).flatMap((x: any) => x.pacotes); ok(ps.some((x: any) => x.B === 2) && !ps.some((x: any) => x.W), 'Doom Whisperer: {B}{B}');
 });
 
 // ---------- Extravagant Replication ----------

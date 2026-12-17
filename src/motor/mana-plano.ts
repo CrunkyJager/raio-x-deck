@@ -1,6 +1,6 @@
 // src/motor/mana-plano.ts — o plano automático de mana (quais fontes virar para pagar um custo) e o pagar com ele.
 // Saiu de mana.ts em 10/12/2026 (fontes-filtro e dor; ver MAPA.md). Fontes, pacotes e reserva continuam em mana.ts.
-import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type Obj, type PassoMana, type PlanoMana } from './nucleo';
+import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type Obj, type ManaRestrita, type PassoMana, type PlanoMana } from './nucleo';
 import { TIPOS, soma, simbolos, temSo } from './mana';
 
 // efeito a mais numa habilidade de mana que o solver aceita (CR 605.3b: tudo na mesma habilidade, sem pilha): a "dor" dos
@@ -53,6 +53,22 @@ M.pacCorNaHora = (e: Estado, o: Obj, f: Efeito, pac: Mana[]): Mana[] | null => {
     if (q > 0) for (const p of pac) novo.push({ ...p, [c]: p[c] + q });
   }
   return novo.length ? novo : pac;
+};
+
+// habilidade de mana modal (CR 605.1a, 700.2: escolher o modo é parte de ativar, sem pilha): "{T}: Choose a color. Add an
+// amount of mana of that color equal to your devotion to that color" escrita como modal de um modo por cor (Nyx Lotus), ou
+// "choose one — {C}{C}; or one mana of any color". Cada modo só com mana vira os seus pacotes
+// (o extra do ativarMana só lê o fx de fora); a lista é a união (quem paga escolhe o pacote, como na Command Tower). Modo com outro efeito: fora do plano.
+M.modalDeMana = (f: Efeito) => !!f && f.op === 'modal' && Array.isArray(f.modos) && f.modos.length > 0
+  && (!f.escolhe || ((f.escolhe.min ?? 1) === 1 && (f.escolhe.max ?? 1) === 1)) && !f.modos.some((m: any) => !Array.isArray(m) || !m.length)
+  && f.modos.every((m: Efeito[]) => m.every(x => x.op === 'mana'));
+M.pacModalMana = (e: Estado, o: Obj, f: Efeito, pac: Mana[], ctx: any): Mana[] | null => {
+  const r: Mana[] = [];
+  for (const m of f.modos) {
+    const p = M.pacotesDe(e, o, { fx: m } as Ativada, ctx); if (!p) continue;   // sem custo: o ×N e os gatilhos de virar ficam no pacotesDe de fora
+    for (const a of pac) for (const b of p) if (soma(b) > 0) r.push(Object.fromEntries(TIPOS.map(c => [c, a[c] + b[c]])) as Mana);
+  }
+  return r.length ? r : pac;
 };
 
 // fontes-filtro (CR 605.3a, 106.4): habilidade de mana que custa mana ({1},{T}: {R}{G} do Signet; {G},{T}: X da Selvala;
@@ -205,4 +221,19 @@ M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana()): Mana[] => 
   };
   vai(0, q, { ...base }, 0);
   return out.flat();
+};
+
+// (saiu de mana.ts: teto de tamanho)
+// depois de pagar com reservaCom: resto = o que sobrou de tudo; a restrita sai primeiro, o resto volta à reserva comum
+M.acertarRestrita = (e: Estado, j: number, para: Obj | null, resto: Mana) => {
+  const rs = M.restritaPara(e, j, para), J = e.jogs[j];
+  if (!rs.length) { J.reserva = resto; return; }
+  const R = { ...resto }, comum = J.reserva;
+  for (const c of TIPOS) {
+    let sobraRes = Math.max(0, R[c] - comum[c]);                      // o que sobrou além da comum é restrita
+    for (const r of rs) { const k = Math.min(r.m[c], sobraRes); sobraRes -= k; r.m[c] = k; }
+    R[c] = Math.min(R[c], comum[c]);
+  }
+  J.restrita = J.restrita.filter((r: ManaRestrita) => soma(r.m) > 0);
+  J.reserva = R;
 };

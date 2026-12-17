@@ -88,6 +88,7 @@ const gatsMana = M.gatsMana = (e: Estado, o: Obj) => {
 M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
   let pac = [M.zeroMana()];
   for (const f of atv.fx || []) {
+    if (M.modalDeMana(f)) { pac = M.pacModalMana(e, o, f, pac, ctx); continue; }   // modal só de mana (Nyx Lotus): mana-plano.ts
     if (f.op !== 'mana') { if (M.ehExtraMana(f) || M.corNaHora(atv, f)) continue; return null; }   // efeito extra: só a dor (dano em você) é lida aqui
     if (f.so) {                                    // mana restrita (CR 106.6): só no plano de quem paga 'para', e se bater
       const fs = M.filtroSo(o, f.so);              // comSo: a ativação com escolha guarda a restrita à parte
@@ -249,19 +250,6 @@ M.reservaCom = (e: Estado, j: number, para: Obj | null) => {
   const R = { ...e.jogs[j].reserva };
   for (const r of M.restritaPara(e, j, para)) for (const c of TIPOS) R[c] += r.m[c];
   return R;
-};
-// depois de pagar com reservaCom: resto = o que sobrou de tudo; a restrita sai primeiro, o resto volta à reserva comum
-M.acertarRestrita = (e: Estado, j: number, para: Obj | null, resto: Mana) => {
-  const rs = M.restritaPara(e, j, para), J = e.jogs[j];
-  if (!rs.length) { J.reserva = resto; return; }
-  const R = { ...resto }, comum = J.reserva;
-  for (const c of TIPOS) {
-    let sobraRes = Math.max(0, R[c] - comum[c]);                      // o que sobrou além da comum é restrita
-    for (const r of rs) { const k = Math.min(r.m[c], sobraRes); sobraRes -= k; r.m[c] = k; }
-    R[c] = Math.min(R[c], comum[c]);
-  }
-  J.restrita = J.restrita.filter((r: ManaRestrita) => soma(r.m) > 0);
-  J.reserva = R;
 };
 
 export const soma = (p: Mana) => TIPOS.reduce((s, c) => s + p[c], 0);

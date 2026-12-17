@@ -158,3 +158,19 @@ test("702.96b — sobrecarga repete só o que fala do alvo: cópia da Mizzix's M
   expect(naZona(e, 0, 'exilio').sort()).toEqual(['Divination', 'Lightning Bolt', MM]);
   expect([e.jogs[1].vida, e.jogs[0].zonas.mao.length - mao0]).toEqual([37, 1]);   // pela cópia: Raio e Divination (−1 da Mastery +2)
 });
+
+// 605.1a + 700.2: habilidade de mana modal ("choose one — …", ou a cor escrita como um modo por cor: Nyx Lotus) — escolher o
+// modo é parte de ativar, sem pilha; cada modo só de mana vira os seus pacotes (quem paga escolhe). Antes o pacotesDe recusava
+// qualquer efeito que não fosse 'mana' e a fonte sumia do plano. Modo com outro efeito continua fora (a fonte não paga)
+const pacs = (e: any, o: any, fx: any[]) => (M.pacotesDe(e, o, { custo: { virar: true }, deMana: true, fx } as any) || []).map((p: any) => M.fmtMana(p)).sort();
+test('605.1a — família "mana modal": cada modo só de mana é um pacote (CC ou uma de qualquer cor); modo que faz outra coisa fica fora', () => {
+  const e = cena({ campo: [[0, 'Ornithopter'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] }); const o = objN(e, 0, 'Ornithopter');
+  expect(pacs(e, o, [{ op: 'modal', escolhe: { min: 1, max: 1 }, modos: [[{ op: 'mana', prod: ['C'], qtd: 2 }], [{ op: 'mana', prod: 'qualquer', qtd: 1 }]] }]))
+    .toEqual(['B', 'CC', 'G', 'R', 'U', 'W']);
+  // a quantidade de cada modo é contada na hora (criaturas suas: Ornitóptero e Urso = 2)
+  const qtd = { conta: { de: { f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }, o: 'quantos' } };
+  expect(pacs(e, o, [{ op: 'modal', modos: [[{ op: 'mana', prod: ['G'], qtd }], [{ op: 'mana', prod: ['R'], qtd: 1 }]] }])).toEqual(['GG', 'R']);
+  // controle: modo com efeito que não é mana (comprar) não é habilidade que o plano resolve
+  expect(M.pacotesDe(e, o, { custo: { virar: true }, deMana: true, fx: [{ op: 'modal', modos: [[{ op: 'mana', prod: ['C'], qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] }] } as any)).toBeNull();
+});
+
