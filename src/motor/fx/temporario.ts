@@ -110,7 +110,8 @@ Object.assign(H, {
         const os = M.objetosQue(e, { zona: 'campo', ...s.afeta }, ctx).filter(o => o.zona === 'campo');
         if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base: [s.pBase, s.rBase], ts: ++e.ts });
       }
-      const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido');
+      const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
+        : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) });   // 611.2c: as de agora
       if (!est.length && !subst.length && !(f.gat || []).length) return;
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)

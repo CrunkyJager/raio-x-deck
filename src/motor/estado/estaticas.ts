@@ -34,6 +34,9 @@ export const equipTipo = (s: Estatica) => ({
  *  com tipo/sub, só a da equipada (Kenrith's Transformation): a de filtro com tipo ainda não é lida */
 export const PERDE_OK = (s: Estatica) => s.modo === 'continuo' && s.tiraTudo === true && !temBasica(s)
   && (s.afeta === 'equipada' || (!s.sub && !s.tipo));
+/** há "perde todas as habilidades" vindo de efeito temporário (e.efTemp: "All creatures lose all abilities until end of turn",
+ *  Final Showdown)? Lido no perdeTs junto das estáticas do campo */
+export const perdaTemp = (e: { efTemp?: any[] }) => !!e.efTemp && e.efTemp.some(t => t.est.some(PERDE_OK));
 
 // ---- ordem de timestamp nas camadas 4, 5 e 7b (613.7; T18 pedaço 5) ----
 // o animar (o.anim) junta camadas 4, 5 e 7b num registro; a cor vai à parte, para a camada 5 ficar em ordem com as

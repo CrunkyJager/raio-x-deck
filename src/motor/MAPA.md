@@ -27,6 +27,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
 | `estado/completado.ts` | completado (lealdade a menos por {P} pago com vida, `M.lealEntra`), permanente que vira ficha predefinida com as habilidades dela (`M.atvFichaDe`, Vraska −2 → Tesouro) | 702.150, 111.10 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/leituras.ts` | leituras pequenas dos filtros e alvos; `M.perdaTempTs`: "perdem todas as habilidades até o fim do turno" vindo de efeito temporário (Final Showdown, Sudden Spoiling; conjunto preso na resolução) | 613.1f, 611.2c |
 | `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
 | `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist); kw danoComoNaoBloqueada (Zilortha) | 510.1a, 510.1c |
 | `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais) | 702.122a, 702.171a |

@@ -337,9 +337,11 @@ prova('Final Showdown', 'Spree: {W} mais o custo de cada modo (+{1}, +{1}, +{3}{
   igual(ofertaShow(6, 2).filter((m: any) => typeof m === 'number'), [], 'depois do destruir ({W}+{3}{W}{W}=6) não sobra mana para outro modo');
   igual(ofertaShow(7, 2), [0, 1], 'com 7: depois do destruir cabe mais um +{1}');
 });
-reprovada('Final Showdown', 'modo +{1}: todas as criaturas perdem todas as habilidades até o fim do turno (Serra Angel perde voar e vigilância; criatura do oponente também; as habilidades voltam no turno seguinte)', 'o efeito "perde todas as habilidades" de filtro de criaturas não é lido (PERDE_OK só aceita equipada ou terreno básico): o Anjo continua voando e vigilante', () => {
+prova('Final Showdown', 'modo +{1}: todas as criaturas perdem todas as habilidades até o fim do turno (Serra Angel perde voar e vigilância; criatura do oponente também; as habilidades voltam no turno seguinte)', () => {
   const e = showdown(2, [0], [[0, SA], [1, 'Llanowar Elves']]); const a = objN(e, 0, SA); ok(!kw(e, a, 'voar') && !kw(e, a, 'vigilancia'), 'sem voar/vigilância');
   ok(!M.fontesDeMana(e, 1).some((x: any) => e.objs[x.id].n === 'Llanowar Elves'), 'o Elfo dele perdeu a habilidade de mana'); igual(pt(e, a), [4, 4], 'continua 4/4');
+  const nova = e.por(0, 'Wall of Omens'); ok(kw(e, nova, 'defensor'), 'a que entra depois da resolução não perde (611.2c)');
+  andaAte(e, 'manutencao'); ok(kw(e, a, 'voar') && kw(e, a, 'vigilancia'), 'no turno seguinte voltam');
 });
 prova('Final Showdown', 'modo +{1}: escolho uma criatura MINHA: ganha indestrutível até o fim do turno (e só ela)', () => {
   const e = showdown(2, [1], [[0, SA], [0, GB], [1, HG]], (p: any) => p.tipo === 'escolherCarta' || p.tipo === 'escolha' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => (o.id ?? o.o) !== undefined && e.objs[o.id ?? o.o].n === SA) : -1);

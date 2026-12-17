@@ -258,3 +258,17 @@ test('107.4f — Dismember com três Pântanos: pergunta mana/2/4 de vida e paga
   const s = cena({ mao: [[0, 'Gitaxian Probe'], [0, 'Ornithopter']] }); let perguntou = false;   // sem mana nenhuma: só vida, sem pergunta
   M.avancar(s); conj(s, 'Gitaxian Probe'); resolveTudo(s, (p: any) => { if (p.tipo === 'vidaFir') perguntou = true; return -1; }); expect([s.jogs[0].vida, perguntou]).toEqual([38, false]);
 });
+
+// 613.1f + 611.2c (família "perder todas as habilidades por um tempo"): o efeito temporário com tiraTudo (e.efTemp) é lido
+// no perdeTs (antes só as estáticas do campo e o o.anim), com o conjunto preso na resolução; e o animar aceita só tirar tudo
+test('613.1f — Sudden Spoiling: as criaturas do jogador alvo ficam 0/2 sem habilidades; a minha e a que entra depois não', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Swamp']), [1, 'Serra Angel'], [0, 'Grizzly Bears']], mao: [[0, 'Sudden Spoiling'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Sudden Spoiling'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  const a = objN(e, 1, 'Serra Angel'), b = objN(e, 0, 'Grizzly Bears');
+  expect([M.poder(e, a), M.resistencia(e, a), M.temKw(e, a, 'voar')]).toEqual([0, 2, false]); expect(M.poder(e, b)).toBe(2);
+  const nova = e.por(1, 'Wall of Omens'); expect(M.temKw(e, nova, 'defensor')).toBe(true);   // entrou depois: fora do conjunto
+  andaAte(e, 'manutencao'); expect([M.poder(e, a), M.temKw(e, a, 'voar')]).toEqual([4, true]);
+  const f = cena({ campo: [[0, 'Invasion of Muraganda', { obj: { face: 0 } }], [0, 'Serra Angel']], mao: [[0, 'Ornithopter']] }); f.vCamada = (f.vCamada || 0) + 1;
+  const s = objN(f, 0, 'Serra Angel'); ate(f, 'atacar');   // Primordial Plasm: +2/+2 e perde todas as habilidades (animar só com tiraTudo)
+  expect([M.poder(f, s), M.temKw(f, s, 'voar'), M.temKw(f, s, 'vigilancia')]).toEqual([6, false, false]);
+});
