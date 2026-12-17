@@ -1,6 +1,6 @@
 // T35: "Isso está errado?" — texto no formato que a triagem (T36) separa e lista do deck inteira no campo registro.
 import { describe, it, expect, vi } from 'vitest';
-import { textoCorrecao, listaDoDeck, camposDoReporte } from './reportar';
+import { textoCorrecao, listaDoDeck, camposDoReporte, textoDaCarta } from './reportar';
 
 describe('correção da análise (T35)', () => {
   it('texto com alvo, item, o que o Raio-X disse e o que a pessoa esperava', () => {
@@ -38,5 +38,14 @@ describe('triagem das correções (T36)', () => {
     const g = agrupar([t('funcao', 'A'), t('funcao', 'B'), t('funcao', 'B'), t('plano', 'Krenko')]);
     expect(Object.keys(g)).toEqual(['plano', 'funcao']);
     expect(g.funcao.map(([i, l]: any) => [i, l.length])).toEqual([['B', 2], ['A', 1]]);
+  });
+});
+
+// 17/12: "Reportar esta carta" (menu da carta na Mesa e na análise) já vai com o nome e o Oracle da carta
+describe('reportar esta carta', () => {
+  it('nome e Oracle antes do texto da pessoa', () => {
+    expect(textoDaCarta('Voja, Jaws of the Conclave', 'Vigilance, trample, ward {3}\nWhenever Voja attacks, ...', ' não ganhou ward ')).toBe(
+      '[carta: Voja, Jaws of the Conclave]\nOracle: Vigilance, trample, ward {3}\nWhenever Voja attacks, ...\n\nnão ganhou ward');
+    expect(textoDaCarta('Muro 6', null, 'x')).toBe('[carta: Muro 6]\n\nx');
   });
 });

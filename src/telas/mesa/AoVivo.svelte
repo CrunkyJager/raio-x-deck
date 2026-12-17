@@ -2,7 +2,7 @@
   // Mesa ao vivo (T49 passo 5): era o painelVivo() do mesa-ui.js. O painel (formato, vida, oponentes, botões) e o
   // #v-mesa, que mostra o que o estado manda: a partida para rever (Replay), a sua vez de jogar (Jogar), a sala do X1
   // ou um aviso. Só desenha S (src/mesa/mesa.svelte.ts) e manda ações.
-  import { S, FALTAS, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl, nivelOps, podeAnalisar } from '../../mesa/mesa.svelte';
+  import { S, FALTAS, TP, acao, listaOps, vivoSel, trocasOn, vivoComTrocas, salaUrl, nivelOps, podeAnalisar } from '../../mesa/mesa.svelte';
   import Replay from './Replay.svelte';
   import AnalisePartida from './AnalisePartida.svelte';
   import Jogar from './Jogar.svelte';
@@ -24,7 +24,8 @@
     if (i < 0) i = log.length - 1;
     return log.slice(Math.max(0, i - 3), i + 1).map((l: any) => (l.t != null ? `Turno ${l.t}: ` : '') + String(l.txt || ''));
   }
-  const fecharFim = () => { fimVisto = S.jogo; };
+  const fecharFim = () => { fimVisto = S.jogo; verReg = false; };
+  let verReg = $state(false);   // "Ver registro": a partida inteira, lance a lance, dentro da janela
   function copia(url: string) { try { navigator.clipboard.writeText(url); copiado = true; } catch (_) { /* sem área de transferência */ } }
 </script>
 
@@ -61,14 +62,17 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="fim-fundo" onclick={(e) => { if (e.target === e.currentTarget) fecharFim(); }}>
         <div class="fim-caixa {vm.fim.bom ? 'v-good' : 'v-bad'}" role="dialog" aria-modal="true" aria-labelledby="fim-tit">
-          <h3 id="fim-tit">{vm.fim.bom ? '🏆 Você venceu!' : '☠ Fim de jogo para você'}</h3>
-          <p class="fim-res">{vm.fim.txt}{S.jogo.turno != null ? ` (turno ${S.jogo.turno})` : ''}</p>
-          {#if !vm.fim.bom}<p class="note">Como acabou:</p><ul class="fim-log">{#each comoAcabou() as l}<li>{l}</li>{/each}</ul>{/if}
+          <h3 id="fim-tit">{vm.fim.titulo}</h3>
+          <p class="fim-res">{vm.fim.txt}</p>
+          {#if vm.fim.como.length}<p class="note">Como acabou:</p><ul class="fim-log">{#each vm.fim.como as l}<li>{l}</li>{/each}</ul>{/if}
+          {#if !vm.fim.bom}<details class="fim-ult"><summary class="note">Os últimos lances antes de você sair</summary><ul class="fim-log">{#each comoAcabou() as l}<li>{l}</li>{/each}</ul></details>{/if}
+          {#if verReg}<ol class="fim-reg" aria-label="Registro da partida">{#each (S.jogo.log || []) as l}<li><span class="vt {l.tp}">{TP[l.tp] || '•'}</span>{l.t != null ? `T${l.t} ` : ''}{l.txt}</li>{/each}</ol>{/if}
           <div class="fim-bts">
-            <button class="btn primary" onclick={fecharFim}>Rever a partida</button>
-            <button class="btn" onclick={() => { fecharFim(); entra(); acao({ tipo: 'eu' }); }}>Jogar de novo</button>
-            {#if podeAnalisar()}<button class="btn" onclick={() => { fecharFim(); acao({ tipo: 'analisar' }); }} title="O Raio-X refaz a partida e diz, em cada decisão sua, o que ele faria">Analisar minhas escolhas</button>{/if}
+            <button class="btn primary" onclick={() => { fecharFim(); entra(); acao({ tipo: 'eu' }); }}>Jogar de novo</button>
+            <button class="btn" onclick={() => { verReg = !verReg; }} aria-expanded={verReg}>{verReg ? 'Esconder registro' : 'Ver registro'}</button>
             <button class="btn" onclick={() => { fecharFim(); window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: {} })); }} title="Algo errado nesta partida? A partida inteira vai junto (suas escolhas e a semente)">⚑ Reportar problema</button>
+            <button class="btn" onclick={fecharFim}>Rever a partida</button>
+            {#if podeAnalisar()}<button class="btn" onclick={() => { fecharFim(); acao({ tipo: 'analisar' }); }} title="O Raio-X refaz a partida e diz, em cada decisão sua, o que ele faria">Analisar minhas escolhas</button>{/if}
           </div>
         </div>
       </div>
