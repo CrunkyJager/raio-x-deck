@@ -40,7 +40,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
-| `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
+| `mana-plano.ts` | o plano automático de mana (quais fontes virar; fonte sem {T} — vida, vire outra permanente — entra uma vez por uso possível, campo `uso`), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
 | `mana-custo.ts` | fonte de mana cujo custo extra é pago com ela mesma (exilar esta, tirar marcador dela, '{1}, {T}, sacrifique esta', pôr marcador nela) entra no plano automático (Ether, Chromatic Star, baterias, Vivid, depletion) | 605.3, 118.3 |
 | `mana-sac.ts` | fonte de mana que sacrifica outra ficha não criatura (Gilded Goose: Comida) entra no plano, por último; criatura fica para a IA (manaEsc) | 605.1a, 605.3a |
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |

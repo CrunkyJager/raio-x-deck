@@ -77,7 +77,7 @@ M.pacModalMana = (e: Estado, o: Obj, f: Efeito, pac: Mana[], ctx: any): Mana[] |
 // manaMax (pilha/custos.ts): o líquido dos filtros, uma vez por permanente que não é fonte de virar (limite de cima)
 M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null, fs: { id: number }[]) => {
   const vira = new Set(fs.map(f => f.id)); let t = 0;
-  for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq); vira.add(f.id); }
+  for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq) * (f.rep || 1); vira.add(f.id); }
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
@@ -87,6 +87,10 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
   && Object.keys(c).every(k => ['mana', 'virar', 'vida', 'tirarMarcador', 'exilarEste'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'))
   && M.custoDaFonteOk(c);
+// CR 605.3a/602.1: habilidade de mana sem {T} nem outro custo que gaste a fonte (só vida: "Pay 3 life: Add {R}", Treasonous
+// Ogre) pode ser ativada de novo enquanto houver como pagar: entra no plano até rep vezes (a vida dá floor(vida/N); teto 8)
+const repete = (e: Estado, j: number, a: any) => a.limite || !a.custo.vida || Object.keys(a.custo).some(k => k !== 'vida') ? 1
+  : Math.max(1, Math.min(8, Math.floor(e.jogs[j].vida / a.custo.vida)));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -99,7 +103,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
       const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (o ativarMana lê o mesmo índice)
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
       if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
-        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
+        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n, rep: repete(e, j, a) });
     });
   }
   return r;
@@ -123,7 +127,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(livre)
     .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f) }))
     .sort((a, b) => a.sac - b.sac || a.dor - b.dor || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
-  for (const f of M.filtrosDeMana(e, j, para, excluir)) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length });
+  for (const f of M.filtrosDeMana(e, j, para, excluir)) {
+    for (let k = 0; k < f.rep; k++) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length, uso: k ? f.id + ':' + k : f.id });
+  }
   const sufixo: any[] = []; let acc = 0;
   for (let i = fontes.length - 1; i >= 0; i--) { acc += Math.max(0, fontes[i].max); sufixo[i] = acc; }
   let nos = 0;
@@ -158,8 +164,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
     if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return enxugar(p); }
     if (i >= fontes.length || tem + sufixo[i] < precisa) return null;
     const f = fontes[i];
-    if (usados.has(f.id)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
-    usados.add(f.id);
+    const uso = f.uso ?? f.id;                                     // a cópia da que se repete (rep) tem uso próprio
+    if (usados.has(uso)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
+    usados.add(uso);
     for (let k = 0; k < f.pacotes.length; k++) {
       const p = f.pacotes[k], antes = r, n = aplica(r, f, p);
       if (!n) continue;
@@ -168,7 +175,7 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
       const v = dfs(i + 1, soma(r)); if (v) return v;
       passos.pop(); r = antes;
     }
-    usados.delete(f.id);
+    usados.delete(uso);
     return dfs(i + 1, tem);
   };
   return dfs(0, soma(R));

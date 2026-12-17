@@ -306,7 +306,7 @@ prova('Treasonous Ogre', 'pague 3 de vida: adiciona {R} (sem virar, mesmo com en
   const e = cena({ campo: [[0, TO]], mao: [[0, LB], A] }); ok(podeConjurar(e, LB), 'Bolt só com o Ogro'); joga(e, LB, alvoJ(1)); igual([vida(e, 0), vida(e, 1)], [37, 37], '3 de vida minha, 3 de dano nele'); ok(!objN(e, 0, TO).virada, 'o Ogro não virou');
   const f = cena({ campo: [[0, TO]], mao: [[0, GB], A] }); ok(!podeConjurar(f, GB), 'só {R} (não {G})');
 });
-reprovada('Treasonous Ogre', 'sem {T}, a habilidade de mana pode ser usada duas vezes (6 de vida): paga {1}{R} do Lightning Strike só com o Ogro', 'o plano de mana usa a habilidade uma vez só: o Lightning Strike nem é oferecido', () => {
+prova('Treasonous Ogre', 'sem {T}, a habilidade de mana pode ser usada duas vezes (6 de vida): paga {1}{R} do Lightning Strike só com o Ogro', () => {
   const e = cena({ campo: [[0, TO]], mao: [[0, LS], A] }); joga(e, LS, alvoJ(1)); igual([vida(e, 0), vida(e, 1)], [34, 37], '6 de vida: {1}{R} com duas manas do Ogro');
   const g = cena({ campo: [[0, TO]], mao: [[0, LS], A] }); g.jogs[0].vida = 5; ok(!podeConjurar(g, LS), 'com 5 de vida não paga 3+3');
 });

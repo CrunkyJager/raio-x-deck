@@ -272,3 +272,14 @@ test('613.1f — Sudden Spoiling: as criaturas do jogador alvo ficam 0/2 sem hab
   const s = objN(f, 0, 'Serra Angel'); ate(f, 'atacar');   // Primordial Plasm: +2/+2 e perde todas as habilidades (animar só com tiraTudo)
   expect([M.poder(f, s), M.temKw(f, s, 'voar'), M.temKw(f, s, 'vigilancia')]).toEqual([6, false, false]);
 });
+
+// 605.3a + 602.1 (família "fonte de mana sem {T} se repete"): habilidade de mana que não vira a própria fonte pode ser ativada
+// de novo enquanto houver como pagar — o plano usava cada permanente uma vez. Urza, Lord High Artificer ("Tap an untapped
+// artifact you control: Add {U}") com três Ornithopters paga o {2}{U} da Divination; com dois, não
+test('605.3a — Urza: uma mana por artefato desvirado; três Ornithopters pagam Divination', () => {
+  const urza = (n: number) => cena({ campo: [[0, 'Urza, Lord High Artificer'], ...Array(n).fill([0, 'Ornithopter'])], mao: [[0, 'Divination'], [0, 'Grizzly Bears']] });
+  expect(podeConjurar(urza(2), 'Divination')).toBe(false);
+  const e = urza(3); const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e);
+  expect(e.campo.filter((i: number) => e.objs[i].n === 'Ornithopter' && e.objs[i].virada).length).toBe(3);
+  expect(e.jogs[0].zonas.mao.length).toBe(m0 + 1);   // −Divination +2
+});
