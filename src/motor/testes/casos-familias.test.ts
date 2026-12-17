@@ -1,7 +1,7 @@
 // src/motor/testes/casos-familias.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (16/12): cada peça
 // nova do motor com uma carta de exemplo que não é a reprovada (a reprovada tem o caso dela na prova do lote).
 import { test, expect } from 'vitest';
-import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN } from './prova/ajuda';
+import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN, ate, atacaCom, fecha } from './prova/ajuda';
 
 const meuProximo = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
 const ofertas = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
@@ -174,3 +174,31 @@ test('605.1a — família "mana modal": cada modo só de mana é um pacote (CC o
   expect(M.pacotesDe(e, o, { custo: { virar: true }, deMana: true, fx: [{ op: 'modal', modos: [[{ op: 'mana', prod: ['C'], qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] }] } as any)).toBeNull();
 });
 
+// família "mana em quantidade por contagem" (WRAITHSEER nuvem 17/12): a conta da quantidade é lida na hora de ativar, com o
+// estado atual. Gaea's Cradle (criaturas suas), Priest of Titania (Elfos no campo, de todos), Elvish Archdruid (Elfos seus),
+// Karametra's Acolyte (devoção ao verde), Nykthos (cor escolhida), Avatar Kyoshi (X de UMA cor: 'qualquer' com qtd é uma cor só)
+const maxDe = (e: any, n: string) => Math.max(0, ...M.fontesDeMana(e, 0).concat(M.filtrosDeMana(e, 0)).filter((x: any) => e.objs[x.id].n === n)
+  .flatMap((x: any) => x.pacotes).map((p: any) => M.somaMana(p)));
+test('família "mana por contagem": Cradle, Priest, Archdruid, Acolyte e Nykthos contam na hora; Kyoshi dá X de uma cor só', () => {
+  const cria = (n: string, extra: any[] = []) => { const e = cena({ campo: [[0, n], ...extra], mao: [[0, 'Ornithopter']] }); for (const id of e.campo) e.objs[id].doente = false; return e; };
+  expect(maxDe(cria("Gaea's Cradle", [[0, 'Llanowar Elves'], [0, 'Grizzly Bears'], [1, 'Hill Giant']]), "Gaea's Cradle")).toBe(2);   // o Gigante dele não conta
+  expect(maxDe(cria('Priest of Titania', [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), 'Priest of Titania')).toBe(3);   // "on the battlefield": os Elfos dele contam
+  expect(maxDe(cria('Elvish Archdruid', [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), 'Elvish Archdruid')).toBe(2);   // "you control": só os meus
+  expect(maxDe(cria("Karametra's Acolyte", [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), "Karametra's Acolyte")).toBe(2);   // {3}{G}: devoção 1 + o meu Llanowar 1 (o dele não)
+  expect(maxDe(cria('Nykthos, Shrine to Nyx', [[0, 'Llanowar Elves'], [0, 'Forest'], [0, 'Forest']]), 'Nykthos, Shrine to Nyx')).toBe(1);   // devoção verde 1
+  const k = cena({ campo: [[0, 'The Legend of Kyoshi', { face: 0 }], [0, 'Hill Giant']], mao: [[0, 'Ornithopter']] }); const ky = objN(k, 0, 'The Legend of Kyoshi');
+  ky.face = 1; ky.doente = false; const ps = M.fontesDeMana(k, 0).filter((x: any) => x.id === ky.id).flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p));
+  expect(ps.sort()).toEqual(['BBBBB', 'GGGGG', 'RRRRR', 'UUUUU', 'WWWWW']);   // maior poder: a própria Kyoshi 5/4; nunca misturado
+});
+
+// Battlefront (The Beacon of Kahless): "Add an amount of mana of that color equal to the number of opponents you attacked this
+// turn" — conta nova de 'turno' oponentesAtacadosNoTurno: o histórico do turno (e.turno.ataques), não só o combate em curso
+// (o oponentesAtacados do corpo-a-corpo some no fim do combate). Antes estava em 'falta'
+test('família "mana por contagem" — oponentes atacados neste turno: a Baliza dá 0 antes de atacar e 1 da cor escolhida depois', () => {
+  const e = cena({ campo: [[0, 'The Beacon of Kahless'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] }); objN(e, 0, 'Grizzly Bears').doente = false;
+  const bat = () => M.fontesDeMana(e, 0).filter((x: any) => x.k === 1 && e.objs[x.id].n === 'The Beacon of Kahless');
+  expect(bat().length).toBe(0);   // controle: sem atacar, a Battlefront não dá mana
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); andaAte(e, 'principal2');
+  expect(e.jogs[1].vida).toBe(38);
+  expect(bat().flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p)).sort()).toEqual(['B', 'G', 'R', 'U', 'W']);
+});

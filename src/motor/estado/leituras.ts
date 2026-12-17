@@ -1,6 +1,6 @@
 // src/motor/estado/leituras.ts — leituras pequenas usadas pelos filtros (estado/filtros.ts) e alvos (pilha/alvos.ts),
 // que estão no teto de tamanho (testes/tamanho.test.ts). O M.atacando fica em estado/filtros.ts.
-import { M, type AlvoEscolhido, type Atacante, type Ctx, type Dado, type Estado, type Estatica, type Obj, type Ref } from '../nucleo';
+import { M, type AlvoEscolhido, type Atacante, type Combate, type Ctx, type Dado, type Estado, type Estatica, type Obj, type Ref } from '../nucleo';
 import { maxX } from '../pilha/custos';
 
 /** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
@@ -101,3 +101,15 @@ M.protKwBate = (de: string, fd: Dado) => {
 };
 /** o "as long as …" de uma estática (s.se) lida fora das camadas (terrenos por turno, tetos): sem se vale; condição que não lê, não vale */
 M.estSeOk = (e: Estado, s: Estatica, ctx: Ctx) => { if (!s.se) return true; try { return M.condicao(e, s.se, ctx); } catch (_) { return false; } };
+// contas de ataque (de 'combate' e 'turno', contagem.ts); saiu de estado/filtros.ts (teto de tamanho)
+M.contaAtaque = (e: Estado, conta: string, voce: number) => {
+  // quem entrou atacando não "atacou" (508.4)
+  const C: Combate | null = e.turno.combate, hist: Atacante[] = (e.turno.ataques || []).filter((r: Atacante) => !r.entrou);
+  if (conta === 'atacantes') return C ? C.atk.filter(r => M.emCombate(e, r)).length : 0;
+  if (conta === 'atacantesEmVoce') return (C ? C.atk : hist).filter(r => r.def === voce).length;
+  // os oponentes que você atacou neste combate (jogador, não planeswalker): corpo-a-corpo (702.121a); NoTurno: o turno todo (Battlefront)
+  if (conta === 'oponentesAtacados') return new Set((C ? C.atk : [])
+    .filter(r => r.alvo && r.alvo.jog !== undefined && r.alvo.jog !== voce && e.objs[r.id] && e.objs[r.id].ctrl === voce).map(r => r.alvo.jog)).size;
+  if (conta === 'oponentesAtacadosNoTurno') return new Set(hist.filter(r => r.j === voce && r.jog != null && r.jog !== voce).map(r => r.jog)).size;
+  return hist.filter(r => r.j === voce).length;
+};

@@ -4206,6 +4206,7 @@
             "vidaPerdida",
             "resolucoesDestaHab",
             "oponentesAtacados",
+            "oponentesAtacadosNoTurno",
             "oponentesDanoCombate",
             "sacrificadas",
             "manaGasta",

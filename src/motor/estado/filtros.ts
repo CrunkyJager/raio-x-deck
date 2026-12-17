@@ -165,14 +165,6 @@ M.temPeloMenos = (e: Estado, f: Filtro, ctx: Ctx, n: number) => {
 // contas de ataque: atacantes = as que estão atacando neste combate (Jazal, Firemane Commando); atacantesEmVoce = as
 // que atacam você ou um planeswalker seu (no combate de agora; fora dele, as deste turno: Faramir); ataquesNoTurno = as
 // que você pôs para atacar neste turno (Alesha, Windbrisk Heights). e.turno.ataques guarda o turno (combate.ts).
-M.contaAtaque = (e: Estado, conta: string, voce: number) => {
-  const C: Combate | null = e.turno.combate, hist: Atacante[] = (e.turno.ataques || []).filter((r: Atacante) => !r.entrou);   // quem entrou atacando não "atacou" (508.4)
-  if (conta === 'atacantes') return C ? C.atk.filter(r => M.emCombate(e, r)).length : 0;
-  if (conta === 'atacantesEmVoce') return (C ? C.atk : hist).filter(r => r.def === voce).length;
-  // os oponentes que você atacou neste combate (jogador, não planeswalker): corpo-a-corpo (702.121a), lido na resolução
-  if (conta === 'oponentesAtacados') return new Set((C ? C.atk : []).filter(r => r.alvo && r.alvo.jog !== undefined && r.alvo.jog !== voce && e.objs[r.id] && e.objs[r.id].ctrl === voce).map(r => r.alvo.jog)).size;
-  return hist.filter(r => r.j === voce).length;
-};
 
 // ---- quantidade RX (número, X, {conta:filtro}) ----
 M.qtd = (e, q0, ctx: any = {}) => {
