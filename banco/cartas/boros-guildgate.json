@@ -1,0 +1,1 @@
+{"v":2,"n":"Boros Guildgate","id":"73c423b7-cab8-4e69-8070-9edbf96a6c2c","oracleHash":"ae72d989","vm":0,"ci":"WR","cores":"","tipos":["Land"],"sub":["Gate"],"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["R","W"],"qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

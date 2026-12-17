@@ -753,6 +753,131 @@
       "carta": "Commandeer",
       "situacao": "pagando com 2 cartas azuis exiladas, mira Rampant Growth de oponente",
       "espera": "você passa a controlar a mágica e a busca é sua"
+    },
+    {
+      "carta": "Great Hall of the Citadel",
+      "situacao": "{1}, {T} para conjurar um comandante lendário {U}{R}",
+      "espera": "dá {U}{R} (cores combinadas); não paga uma mágica não lendária"
+    },
+    {
+      "carta": "Silver Shroud Costume",
+      "situacao": "conjurada no turno do oponente com uma 2/2 sua",
+      "espera": "entra anexada à 2/2, que ganha manto até o fim do turno e não pode ser bloqueada"
+    },
+    {
+      "carta": "Traveling Chocobo",
+      "situacao": "topo do grimório é um Forest e você ainda não jogou terreno",
+      "espera": "pode jogar o Forest do topo; um gatilho de terreno entrando (Lotus Cobra) dispara duas vezes"
+    },
+    {
+      "carta": "Claim Jumper",
+      "situacao": "entra com o oponente tendo 3 terrenos a mais",
+      "espera": "busca uma Plains virada, ainda atrás: busca outra; embaralha"
+    },
+    {
+      "carta": "Emrakul, the Promised End",
+      "situacao": "cemitério com criatura, instantânea, feitiço e terreno",
+      "espera": "custa 9 em vez de 13; voar, atropelar, proteção contra instantâneas"
+    },
+    {
+      "carta": "Juri, Master of the Revue",
+      "situacao": "você sacrifica 2 permanentes e depois Juri morre",
+      "espera": "Juri vira 3/3 e ao morrer causa 3 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Izzet Guildgate",
+      "situacao": "jogada",
+      "espera": "entra virada; {T}: dá {U} ou {R}"
+    },
+    {
+      "carta": "Matzalantli, the Great Door // The Core",
+      "situacao": "{4}, {T} com artefato, criatura, encantamento e terreno no cemitério",
+      "espera": "transforma; The Core dá X de uma cor, X = cartas de permanente no cemitério"
+    },
+    {
+      "carta": "Lion Sash",
+      "situacao": "{W} mirando uma criatura no cemitério do oponente",
+      "espera": "exila a carta e põe um marcador +1/+1 no Lion Sash (2/2)"
+    },
+    {
+      "carta": "Lazotep Quarry",
+      "situacao": "{2}{X}, X=3, {T}, sacrificar ela mesma (Desert) com uma criatura de vm 3 no seu cemitério",
+      "espera": "exila a carta e cria uma cópia 4/4 preta Zombie"
+    },
+    {
+      "carta": "Contagion Engine",
+      "situacao": "entra mirando oponente com duas 1/1",
+      "espera": "as duas recebem -1/-1 e morrem"
+    },
+    {
+      "carta": "Bennie Bracks, Zoologist",
+      "situacao": "você criou uma ficha no turno do oponente",
+      "espera": "no final desse turno você compra 1"
+    },
+    {
+      "carta": "Threefold Thunderhulk",
+      "situacao": "entra",
+      "espera": "entra com 3 marcadores (3/3) e cria 3 Gnomos 1/1 artefato"
+    },
+    {
+      "carta": "Refute",
+      "situacao": "mirando uma mágica do oponente",
+      "espera": "anula; você compra 1 e descarta 1"
+    },
+    {
+      "carta": "Dragon's Rage Channeler",
+      "situacao": "você conjura um feitiço e a vidência 1 põe uma instantânea no cemitério, que passa a ter 4 tipos de carta",
+      "espera": "vigia 1; com delírio vira 3/3 voadora que ataca se puder"
+    },
+    {
+      "carta": "Sword of Forge and Frontier",
+      "situacao": "criatura equipada causa dano de combate a um jogador",
+      "espera": "exila as 2 do topo para jogar neste turno e dá um terreno a mais no turno"
+    },
+    {
+      "carta": "Phyrexian Obliterator",
+      "situacao": "bloqueada por uma 3/3 do oponente (falta)",
+      "espera": "o controlador da 3/3 sacrificaria 3 permanentes; o esquema não tem o controlador da fonte"
+    },
+    {
+      "carta": "Summon: Fenrir",
+      "situacao": "capítulo I",
+      "espera": "busca um terreno básico, entra virado, embaralha"
+    },
+    {
+      "carta": "Summon: Titan",
+      "situacao": "capítulo II com 3 terrenos no seu cemitério",
+      "espera": "os 3 voltam ao campo virados"
+    },
+    {
+      "carta": "Kazuul, Tyrant of the Cliffs",
+      "situacao": "oponente ataca você com 2 criaturas e paga {3} por uma só",
+      "espera": "você cria 1 Ogre 3/3 vermelho"
+    },
+    {
+      "carta": "Boros Guildgate",
+      "situacao": "jogada",
+      "espera": "entra virada; {T}: dá {R} ou {W}"
+    },
+    {
+      "carta": "Perilous Landscape",
+      "situacao": "{T}, sacrificar",
+      "espera": "busca Island, Mountain ou Plains básica, entra virada, embaralha"
+    },
+    {
+      "carta": "Bitterthorn, Nissa's Animus",
+      "situacao": "entra; o Germe ataca",
+      "espera": "Germe 1/1 equipado; ao atacar pode buscar um básico virado"
+    },
+    {
+      "carta": "Archetype of Imagination",
+      "situacao": "você com 2/2 sem voar, oponente com Serra Angel",
+      "espera": "sua 2/2 voa; a Serra Angel perde voar"
+    },
+    {
+      "carta": "Spellbook",
+      "situacao": "fim do turno com 10 cartas na mão",
+      "espera": "não descarta (sem limite de mão)"
     }
   ]
 }

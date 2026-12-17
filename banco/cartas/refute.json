@@ -1,0 +1,1 @@
+{"v":2,"n":"Refute","id":"eb1dfa29-7371-4cb6-bfa2-16f7820b69be","oracleHash":"be0c4724","custo":{"g":1,"p":["U","U"]},"vm":3,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":"magica"}],"fx":[{"op":"anular","em":{"alvo":0}},{"op":"comprar","quem":"voce","qtd":1},{"op":"descartar","quem":"voce","qtd":1}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}
