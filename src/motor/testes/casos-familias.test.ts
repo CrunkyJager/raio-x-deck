@@ -234,3 +234,12 @@ test('107.4f — imposto de ataque {W/P} (Norn\'s Annex): dois atacantes e uma P
   expect(e.jogs[0].vida).toBe(38);   // um {W/P} em vida, o outro com a Planície
   expect(objN(e, 0, 'Plains').virada).toBe(true); expect(e.jogs[1].vida).toBe(35);
 });
+
+// 508.1d (família "imposto contra planeswalker"): "can't attack you or planeswalkers you control unless" = ataqueCusta com
+// contra {jog: 'voce', f: planeswalker seu}; trava Oracle em trava-oraculo.test.ts
+test('508.1d — Sphere of Safety taxa também o ataque ao planeswalker do dono', () => {
+  const pw = cena({ campo: [[1, 'Sphere of Safety'], [1, 'Elspeth, Knight-Errant'], [0, 'Grizzly Bears'], [0, 'Plains']] });
+  objN(pw, 0, 'Grizzly Bears').doente = false; ate(pw, 'atacar');
+  atacaCom(pw, objN(pw, 0, 'Grizzly Bears'), { o: objN(pw, 1, 'Elspeth, Knight-Errant').id }); fecha(pw, 'atacar');
+  expect(pw.perg?.tipo).toBe('custoCombate');   // um encantamento: {1}
+});

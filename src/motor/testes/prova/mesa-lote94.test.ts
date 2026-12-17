@@ -533,7 +533,7 @@ prova("Norn's Annex", 'o custo é POR criatura: dois atacantes e duas Planícies
 prova("Norn's Annex", 'sem mana branca o atacante paga {W/P} com 2 de vida por criatura', () => {
   const e = cena({ campo: [[1, NA], [0, GB]] }); objN(e, 0, GB).doente = false; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); const v0 = vida(e, 0); M.responder(e, pagarCombate(e.perg)); andaAte(e, 'principal2'); igual(vida(e, 0), v0 - 2); igual(vida(e, 1), 38);
 });
-reprovada("Norn's Annex", 'atacar um planeswalker meu também custa {W/P} por criatura', 'o ataque a um planeswalker do dono do Annex não é taxado: o Urso atacou a Elspeth com a Planície desvirada, sem pergunta de custo (loyalty 4 → 2)', () => {
+prova("Norn's Annex", 'atacar um planeswalker meu também custa {W/P} por criatura', () => {
   const e = cena({ campo: [[1, NA], [1, 'Elspeth, Knight-Errant'], [0, GB], [0, PL]] }); objN(e, 0, GB).doente = false; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB), { o: objN(e, 1, 'Elspeth, Knight-Errant').id }); fecha(e, 'atacar'); igual(e.perg && e.perg.tipo, 'custoCombate', 'pagar para atacar o planeswalker');
 });
 prova("Norn's Annex", 'só taxa quem ataca o DONO do Annex: o meu Annex não taxa o meu ataque ao oponente', () => {

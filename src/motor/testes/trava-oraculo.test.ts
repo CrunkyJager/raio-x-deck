@@ -49,3 +49,20 @@ test('Oracle "Hexproof"/"Shroud" como palavra-chave da carta: kw antimagia/manto
   expect(vistas).toBeGreaterThanOrEqual(5);
   expect(ruim).toEqual([]);
 });
+
+// 508.1d: "can't attack you or planeswalkers you control unless … pays" taxa também o ataque ao planeswalker: ataqueCusta
+// com contra {jog: 'voce', f: planeswalker seu}. Só {jog: 'voce'} deixava o ataque à Elspeth de graça (Norn's Annex, lote 94;
+// Sphere of Safety igual). "can't attack you unless" (Ghostly Prison) fica só no jogador.
+test('Oracle "can\'t attack you or planeswalkers you control unless": ataqueCusta contra o jogador E os planeswalkers dele', () => {
+  const ruim: string[] = [], vistas: string[] = [];
+  for (const n of Object.keys(db)) {
+    const t = String((cdb[n] as any)?.[3] ?? '');
+    const pw = /attack you or (a )?planeswalkers? you control[^.]*unless/i.test(t), so = /can't attack you unless/i.test(t);
+    if (!pw && !so) continue;
+    vistas.push(n);
+    const est = ((db[n] as any).est || []).filter((s: any) => s.modo === 'ataqueCusta');
+    if (!est.length || est.some((s: any) => !!s.contra?.f !== pw || (pw && !(s.contra.f.tipo || []).includes('Planeswalker')))) ruim.push(n);
+  }
+  expect(vistas.length).toBeGreaterThanOrEqual(5);
+  expect(ruim).toEqual([]);
+});
