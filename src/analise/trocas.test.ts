@@ -129,3 +129,21 @@ describe('carta condicional não entra nas trocas no lugar de carta boa', () => 
     expect(ruins).toEqual([]);
   }, 120000);
 });
+
+describe('X, reforço e exílio que volta contam o que custam de verdade (18/12)', () => {
+  const nota = async (deck: string, n: string) => {
+    const bn = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/calibra/banco.json'), 'utf8'));
+    const { efetividade } = await import('./efeitos');
+    return efetividade(analisar(bn[deck].lista), cartas.C(n) || cartas.DB[n]).v;
+  };
+  it('X não é de graça: Illuminate não é compra boa, Blaze vale menos que Swords', async () => {
+    const d = 'omnath-locus-of-creation/landfall';
+    expect((await nota(d, 'Illuminate')).draw).toBeLessThan((await nota(d, 'Rhystic Study')).draw);
+    expect((await nota(d, 'Blaze')).removal).toBeLessThan((await nota(d, 'Swords to Plowshares')).removal - 0.4);
+  });
+  it('Phelia e Flickerwisp devolvem a carta no fim do turno: não são remoção', async () => {
+    const d = 'voja-jaws-of-the-conclave/elves';
+    for (const n of ['Phelia, Exuberant Shepherd', 'Flickerwisp']) expect((await nota(d, n)).removal).toBeUndefined();
+    expect((await nota(d, 'Path to Exile')).removal).toBeGreaterThan(1.2);
+  });
+});

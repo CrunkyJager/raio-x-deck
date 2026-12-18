@@ -223,6 +223,8 @@ function limpa(P: Perfil, f: F, x: Ctx, qtd?: unknown) {
   poe(P, 'wipe', x);
 }
 
+/** o exilado volta ao campo no próximo passo final, sem condição (a Parting Gust só devolve se o presente não foi prometido) */
+const voltaNoFim = (lista: RxFx[]) => lista.some(e => { const q = (e as any).quando; return e.op === 'gatilhoAtrasado' && !(e as any).se && q && q.ev === 'fase' && q.passo === 'final' && (q.fx || []).some((y: any) => y.op === 'mover' && y.de === 'exilio' && y.para === 'campo'); });
 function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
   if (!lista) return;
   const ops = lista.map(e => e.op);
@@ -311,6 +313,8 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'destruir': case 'exilar': {
         if (fl === 'este' || fl === 'anterior' || fl === 'criadas' || fl === 'escolhida' && x.onde !== 'mag') break;
         // só as permanentes de quem levou dano de combate desta criatura (Steel Hellkite): remoção cara, não limpa-mesa
+        // exila e devolve no fim do turno (Phelia, Flickerwisp): não tira nada da mesa
+        if (e.op === 'exilar' && voltaNoFim(lista)) { if (!(fl && typeof fl === 'object' && fl.ctrl === 'oponente')) poe(P, 'blink', x); break; }
         if (e.em && typeof e.em === 'object' && 'todos' in e.em && !(fl as any).ctrlFeridoEmCombatePorEste) limpa(P, fl as F, x); else remove(P, fl, x, 'sai');
         break;
       }

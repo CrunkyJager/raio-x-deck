@@ -373,7 +373,7 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "trocas": [
     "Risen Reef → Broken Bond",
     "Ketria Triome → Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal",
-    "Rhystic Study → Illuminate",
+    "Kodama of the East Tree → Elfsworn Giant",
   ],
 }
 `;
@@ -408,7 +408,7 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Minsc & Boo, Timeless Heroes",
-    "Prowling Serpopard → Staff of the Storyteller",
+    "Prowling Serpopard → Boxing Ring",
     "Cultivate → Bugenhagen, Wise Elder",
   ],
 }
@@ -587,8 +587,8 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Sarkhan the Masterless",
-    "Swiftfoot Boots → Pashalik Mons",
+    "Tyvar's Stand → Sarkhan the Masterless",
+    "Lightning Greaves → Pashalik Mons",
     "Counterspell → Omnath, Locus of Rage",
   ],
 }

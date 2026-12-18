@@ -416,7 +416,7 @@ interface Leitura {
   B: NonNullable<ReturnType<typeof perfilBanco>> | null; inst: boolean; cri: boolean;
   /** perfil do banco mesmo com `falta`: diz ao menos que funções a carta faz */
   pb: NonNullable<ReturnType<typeof perfilBanco>> | null;
-  autoSac: (l: string) => boolean; rep: (rx: RegExp, k: string) => boolean; custoAdj: (x: number, d: number) => number;
+  autoSac: (l: string) => boolean; rep: (rx: RegExp, k: string) => boolean; custoAdj: (x: number, d: number, mais?: number) => number;
 }
 export function efetividade(A: Analise, c: Carta | null): { v: Dic<number>; why: Dic<string> } {
   if (!c || isLand(c)) return { v: {}, why: {} };
@@ -428,15 +428,23 @@ export function efetividade(A: Analise, c: Carta | null): { v: Dic<number>; why:
   return (cache[c.name] = { v, why });
 }
 const POR_FUNCAO: [string, (L: Leitura) => [number, string]][] = [['ramp', efRamp], ['draw', efCompra], ['removal', efRemocao], ['wipe', efLimpaMesa], ['protect', efProtecao], ['counter', efContramagica]];
+/** o X que se paga: a leitura conta "X cartas" e "X de dano" como 3, então o X custa 3 (2 cada, com dois ou mais). Sem isso a
+ *  Blaze custava 1 e a Illuminate comprava 3 por 1 mana (18/12). O ramp tem conta própria (custoRamp) */
+const custoX = (c: Carta) => { const n = (c.m.split(' // ')[0].match(/\{X\}/g) || []).length; return n > 1 ? 2 * n : 3 * n; };
+/** custo do reforço (Kicker) quando a função só existe com ele pago: toda frase que faz aquilo fala em "kicked" */
+function custoReforco(o: string, faz: RegExp) {
+  const fr = o.split(/[.\n]/).filter(f => faz.test(f)); if (!fr.length || fr.some(f => !/kicked/i.test(f))) return 0;
+  const m = fr[0].match(/with its ((?:\{[^}]+\})+) kicker/i) || o.match(/Kicker ((?:\{[^}]+\})+)/); return m ? custoN(m[1]) : 0;
+}
 function lerCarta(A: Analise, c: Carta): Leitura {
-  const o = semLembrete(c), t = c.t.split(' // ')[0], rl = rolesOf(c), cv = c.v;
+  const o = semLembrete(c), t = c.t.split(' // ')[0], rl = rolesOf(c), cv = c.v + custoX(c);
   const pb = est.semBanco ? null : perfilBanco(c.name), B = pb && !pb.falta ? pb : null;   // B: o banco responde pelos detalhes
   const inst = B ? B.inst : /Instant/.test(t) || /\bFlash\b/.test(o), cri = /Creature/.test(t);
   const autoSac = (l: string) => new RegExp('Sacrifice (this|~|' + c.name.split(',')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i').test(l);
   // pagar com a própria carta (Gideon's Memorial: descartar da mão) é uma vez só, como sacrificar
   const repTxt = (rx: RegExp) => o.split('\n').some(l => rx.test(l) && !autoSac(l) && !/(Discard|Exile) this card\b[^:]*:/i.test(l) && /^(Whenever|At the beginning|[^:]*\{T\}[^:]*:|[^:]*\{\d*[WUBRGC]*\}[^:]*:)/.test(l.trim()));
   const rep = (rx: RegExp, k: string) => B ? B.rep.has(k) : repTxt(rx);
-  const custoAdj = (x: number, d: number) => x - d * Math.max(0, cv - 2);
+  const custoAdj = (x: number, d: number, mais = 0) => x - d * Math.max(0, cv + mais - 2);
   return { A, c, o, t, rl, cv, B, pb, inst, cri, autoSac, rep, custoAdj };
 }
 /** redutor de custo: que parte das não-terreno do deck ele barateia (tipo escolhido = a tribo; sem tipo = metade) */
@@ -502,7 +510,7 @@ export const partePlano = (ef: number) => Math.max(0, Math.min(1, (0.9 - ef) / 0
 /** compra: quantas cartas, quantas vezes (todo turno, ativação, topo do grimório), recursão, quem mais compra */
 function efCompra(L: Leitura): [number, string] {
   const { A, c, o, B, inst, rep, custoAdj } = L;
-  const w: any[] = []; let x;
+  const w: any[] = [], ref = custoReforco(o, /\bdraws? /i); let x;
   const NUM: Dic<number> = { a: 1, an: 1, one: 1, another: 1, two: 2, three: 3, four: 4, five: 5, seven: 7, x: 3 };
   const nM = o.match(/draws? (two|three|four|five|seven|X|\d+) cards/i), N0 = B ? Math.max(1, B.draw.n) : nM ? NUM[nM[1].toLowerCase()] || +nM[1] || 3 : 1;
   // recursão (devolve do cemitério para a mão) conta como compra: é carta a mais na mão
@@ -527,13 +535,14 @@ function efCompra(L: Leitura): [number, string] {
     if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
     if (B && B.draw.fixo >= 2) { x += 0.1 * Math.min(2, B.draw.fixo - 1); w.push(`${B.draw.fixo} cartas de cada vez`); }
     if (B && B.draw.equipar >= 2) { x -= 0.08 * (B.draw.equipar - 1); w.push(`custa ${B.draw.equipar} para equipar`); }
-    x = custoAdj(x, 0.08);
+    x = custoAdj(x, 0.08, ref);
   } else {
-    x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
+    x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07, ref); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
     if (rec && /When [^\n]*dies/i.test(o)) { x *= 0.8; w.push('só quando ela morre'); }
     if (inst) { x += 0.1; w.push('instantânea'); }
     if (SO_MIRA_MEU.test(o)) { x *= 0.5; w.push('só compra se anular algo que mira o que é seu'); }   // Teferi's Response
   }
+  if (ref) w.push(`só compra pagando mais ${ref}`);
   if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) {
     // comandante que ganha quando o oponente compra (Xyris: ficha a cada compra extra; Ms. Bumbleflower) faz da compra para todos uma peça do plano
     if (A.cmds.some(k => CMD_OP_COMPRA.test(k.o || ''))) { x *= 1.1; w.push('os oponentes compram também, e o comandante ganha com isso'); }
@@ -550,8 +559,8 @@ function efRemocao(L: Leitura): [number, string] {
   const { A, c, o, t, cv, B, inst, cri, autoSac, rep } = L;
   const w: any[] = []; let x = 1;
   if (inst) { x += 0.2; w.push('instantânea'); } else if (!cri && !/Enchantment|Artifact/.test(t)) { x -= 0.1; w.push('só no seu turno'); }
-  const ativar = B && B.removal.ativar || 0, cvR = cv + (B && B.removal.equipar || 0) + ativar;   // equipamento: só remove depois de equipar; habilidade ativada: depois de pagar a ativação
-  x += cvR <= 1 ? 0.25 : cvR === 2 ? 0.15 : cvR >= 5 ? -0.3 : cvR === 4 ? -0.15 : 0; w.push(cvR !== cv ? `custa ${cv} + ${cvR - cv} para ${ativar ? 'ativar' : 'equipar'}` : `custa ${cv}`);
+  const ativar = B && B.removal.ativar || 0, ref = custoReforco(o, /destroy|exile target|damage to|gets -|owner's hand|sacrifices/i), cvR = cv + (B && B.removal.equipar || 0) + ativar + ref;   // equipamento: só remove depois de equipar; habilidade ativada: depois de pagar a ativação
+  x += cvR <= 1 ? 0.25 : cvR === 2 ? 0.15 : cvR >= 5 ? -0.3 : cvR === 4 ? -0.15 : 0; w.push(cvR !== cv ? `custa ${cv} + ${cvR - cv} para ${ativar ? 'ativar' : ref ? 'reforçar' : 'equipar'}` : `custa ${cv}`);
   // o alcance vem só das frases que removem de fato (não de "untap target permanent" num modo ao lado)
   const rem = (o.match(/[^.;\n•—]*(destroy|exile|damage to|gets -\d|-\d+\/-\d+|owner's hand|sacrifices?|fights?|shuffles it into)[^.;\n•—]*/gi) || []).join(' | ');
   const R = B && B.removal, COR: Dic<string> = { W: 'branco', U: 'azul', B: 'preto', R: 'vermelho', G: 'verde', white: 'branco', blue: 'azul', black: 'preto', red: 'vermelho', green: 'verde' };
