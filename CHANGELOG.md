@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.339.0 — 18/12/2026 · Mais 14 cartas jogando pelo texto oficial
+- Gideon Blackblade: no seu turno é criatura 4/4 indestrutível e todo dano a ele é prevenido (antes virava 0/0 e morria).
+- Garruk, Unleashed, Chandra, Flamecaller, Chandra Ablaze e Sarkhan, Dragonsoul: habilidades de lealdade completas.
+- Biorganic Carapace: o dano de combate compra uma carta por criatura modificada sua.
+- Gideon's Memorial: descartada, causa 4 de dano em criatura atacante ou bloqueando.
+- Energybending, The Fire Nation Drill e Haunted Screen: efeitos que duram até o fim do turno ou valem uma vez só.
+- Skyline Cascade, Moonring Island, Fertile Thicket e Stensia Bloodhall: habilidades dos terrenos.
+
 ## v0.338.0 — 18/12/2026 · Descarte escolhido por você, moedas e sacrificar ou descartar
 - Pelakka Predation: o oponente revela a mão e você escolhe a carta de valor de mana 3 ou mais que ele descarta.
 - Ral Zarek: no −7, joga cinco moedas e ganha um turno extra por cara.

@@ -102,8 +102,8 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Swiftfoot Boots → Boxing Ring",
-    "Dawn's Truce → Staff of the Storyteller",
+    "Drumbellower → Gideon's Memorial",
+    "Swiftfoot Boots → Staff of the Storyteller",
   ],
 }
 `;
@@ -139,7 +139,7 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "trocas": [
     "Jhoira, Weatherlight Captain → Ayara, First of Locthwain",
     "Chromatic Lantern → Moonsnare Prototype",
-    "Sculpting Steel → Lunar Convocation",
+    "Sculpting Steel → Gideon's Memorial",
   ],
 }
 `;
@@ -156,7 +156,7 @@ exports[`análise e trocas (T60) > clavileno-first-of-the-blessed/vampires 1`] =
   "total": 100,
   "trocas": [
     "New Blood → Priest of Forgotten Gods",
-    "Austere Command → Lazotep Quarry",
+    "Austere Command → Forbidden Orchard",
     "Victimize → Grave Venerations",
   ],
 }
@@ -516,8 +516,8 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Unbreakable Formation → Forbidden Orchard",
+    "Phyrexian Metamorph → Gideon's Memorial",
     "Bident of Thassa → Glacial Fortress",
-    "Phyrexian Metamorph → Monument to Endurance",
   ],
 }
 `;
