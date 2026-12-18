@@ -3,7 +3,7 @@
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { bancoProprio } from '../../dados/cartas';
-import { cena, M, objN } from './prova/ajuda';
+import { cena, M, objN, resolveTudo } from './prova/ajuda';
 
 // 700.6: filtro "historico" vale nos dois sentidos (false = "that's not historic"); antes só o verdadeiro era testado
 test('700.6 — filtro historico: false recusa artefato, lendária e Saga; aceita criatura comum', () => {
@@ -39,4 +39,18 @@ test('205.2 — Blacksmith\'s Skill: tipoTodos [Artifact, Creature] não bate no
   const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Ornithopter']] });
   expect(M.bate(e, objN(e, 0, 'Grizzly Bears'), { tipoTodos: ['Artifact', 'Creature'] }, { voce: 0 })).toBe(false);
   expect(M.bate(e, objN(e, 0, 'Ornithopter'), { tipoTodos: ['Artifact', 'Creature'] }, { voce: 0 })).toBe(true);
+});
+
+// 609.3 "If you do, … repeat this process": repetirTalvez com enquanto {pagou} não pergunta "repetir?"; repete enquanto
+// o passo foi feito e para quando não há mais o que pôr (antes: pergunta em laço, o agente básico estourava 200 respostas)
+test('609.3 — repetirTalvez enquanto: Cultivator Colossus põe os 2 terrenos da mão, compra 2 e para sem perguntar "repetir?"', () => {
+  const e = cena({ mao: [[0, 'Forest'], [0, 'Swamp'], [0, 'Ornithopter']] });
+  for (let k = 0; k < 5; k++) e.por(0, 'Grizzly Bears', { zona: 'grimorio' });
+  const o = e.por(0, 'Cultivator Colossus', { zona: 'mao' }); const g0 = e.jogs[0].zonas.grimorio.length; let repetiu = 0;
+  e.perg = null!; M.mover(e, o.id, 'campo'); M.avancar(e);
+  resolveTudo(e, (p: any) => { if (p.ctx && p.ctx.op === 'repetir') repetiu++; return -1; });
+  const noCampo = (n: string) => e.campo.some((i: number) => e.objs[i].n === n);
+  expect(noCampo('Forest') && noCampo('Swamp')).toBe(true);
+  expect(g0 - e.jogs[0].zonas.grimorio.length).toBe(2);
+  expect(repetiu).toBe(0);
 });
