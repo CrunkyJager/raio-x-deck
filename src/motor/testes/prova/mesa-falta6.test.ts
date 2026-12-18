@@ -72,11 +72,9 @@ prova(FT, 'animado no turno do oponente: bloqueia as duas e mata as duas', () =>
   const e = cena({ campo: [[1, FT], ...terrenos(5, 1), [0, URSO], [0, MEM]] }); for (const id of e.campo) e.objs[id].doente = false;
   const t = objN(e, 1, FT), v = vida(e, 1);
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, URSO)); atacaCom(e, objN(e, 0, MEM)); fecha(e, 'atacar');
-  const trilha: string[] = [];
-  for (let g = 0; g < 20 && !(e.perg?.tipo === 'acao' && e.perg.j === 1); g++) { trilha.push(e.turno.n + e.turno.passo + e.perg.tipo + e.perg.j); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar')); }
-  console.log('TRILHA', trilha.join(' '), '|', e.turno.n + e.turno.passo, JSON.stringify(e.perg.ops));
+  for (let g = 0; g < 20 && !(e.perg?.tipo === 'acao' && e.perg.j === 1); g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
   ativa(e, FT, e.perg.ops.filter((o: any) => o.a === 'ativar' && o.id === t.id).length - 1); resolveTudo(e);
-  ok(M.temTipo(e, t, 'Creature'), 'virou criatura'); ate(e, 'bloquear');
+  ok(!t.virada, 'paga com as Montanhas, não com o próprio Totem'); ok(M.temTipo(e, t, 'Creature'), 'virou criatura'); ate(e, 'bloquear');
   bloq(e, t, objN(e, 0, URSO)); bloq(e, t, objN(e, 0, MEM)); fecha(e, 'bloquear'); andaAte(e, 'principal2');
   igual(vida(e, 1), v); igual(conta(e, 0, URSO) + conta(e, 0, MEM), 0); igual(conta(e, 1, FT), 1);
 });
