@@ -54,7 +54,7 @@
   function tecla(e: KeyboardEvent) {
     if (e.key === 'Tab') { noTab = true; return; }
     const f = document.activeElement as HTMLElement | null;
-    if (!raizEl || e.defaultPrevented || document.querySelector('#zoom:not([hidden]), .rep-caixa, .fim-caixa, .msm-fundo')) return;
+    if (!raizEl || e.defaultPrevented || document.querySelector('#zoom:not([hidden]), .rep-caixa, .fim-caixa, .msm-fundo, .aj-painel')) return;   // ajustando a mesa: o Espaço não passa a vez sem querer
     const b = atalho(e, { digitando: !!f?.closest('input, select, textarea, [contenteditable]'), foco: noTab && !!f?.closest('button, summary, a'),
       idade: performance.now() - nasceu, janela: !!raizEl.querySelector('.ja-esc-fundo'), grade: !!raizEl.querySelector('.ja-trilho') });
     if (e.key === ' ' && b === null && !noTab && !f?.closest('input, select, textarea, [contenteditable]')) { f?.blur(); e.preventDefault(); return; }
