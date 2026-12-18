@@ -421,10 +421,13 @@ prova('Everybody Lives!', 'ninguém perde vida neste turno (dano a mim fica em 4
   const s = cena({ campo: [[0, PL], [0, W], [0, SW], [0, SW]], mao: [[0, EL], [0, 'Sign in Blood']] }); joga(s, EL); joga(s, 'Sign in Blood', alvoJ(0)); igual(vida(s, 0), 40, 'perder vida pelo custo/efeito também não');
   const n = cena({ campo: [[0, PL], [0, W], [0, GB]], mao: [[0, EL]] }); joga(n, EL); ok(kw(n, objN(n, 0, GB), 'indestrutivel')); proximoMeu(n); ok(!kw(n, objN(n, 0, GB), 'indestrutivel'), 'acabou o efeito'); const dano = cena({ campo: [[0, MT], [0, GB]], mao: [[0, LB]] }); joga(dano, LB, alvoJ(0)); igual(vida(dano, 0), 37, 'controle: sem a mágica o Raio em mim tira 3');
 });
-reprovada('Everybody Lives!', 'ninguém perde nem ganha o jogo neste turno: com vida 0 (ou 10 de veneno) não me elimino até o fim do turno', 'players can\'t lose the game: com a mágica resolvida, vida 0 (ou veneno 10) ainda me elimina (fim "último na mesa"); só "não perde vida" funciona', () => {
+prova('Everybody Lives!', 'ninguém perde nem ganha o jogo neste turno: com vida 0 (ou 10 de veneno) não me elimino até o fim do turno (na limpeza o efeito acaba e aí sim, 514.2/514.3a)', () => {
   const c = cena({ campo: terrenos(2, 0, PL) }); c.jogs[0].vida = 0; c.perg = null!; M.avancar(c); ok(!!c.fim, 'controle: sem a mágica, vida 0 acaba o jogo');
-  const e = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(e, EL); e.jogs[0].vida = 0; e.perg = null!; M.avancar(e); ok(!e.fim, 'o jogo não acabou por vida 0: ' + JSON.stringify(e.fim));
-  const v = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(v, EL); v.jogs[0].veneno = 10; v.perg = null!; M.avancar(v); ok(!v.fim, 'nem por veneno');
+  const final = (x: any) => x.turno.passo === 'final';
+  const e = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(e, EL); e.jogs[0].vida = 0; e.perg = null!; M.avancar(e, final);
+  ok(!e.fim && !e.jogs[0].saiu && e.turno.passo === 'final', 'o jogo não acabou por vida 0 até o passo final: ' + JSON.stringify(e.fim) + ' ' + e.turno.passo);
+  e.perg = null!; M.avancar(e); ok(!!e.fim && e.fim.turno === 2, 'na limpeza o efeito acaba e a vida 0 elimina (514.3a): ' + JSON.stringify(e.fim));
+  const v = cena({ campo: terrenos(2, 0, PL), mao: [[0, EL]] }); joga(v, EL); v.jogs[0].veneno = 10; v.perg = null!; M.avancar(v, final); ok(!v.fim && !v.jogs[0].saiu, 'nem por veneno');
 });
 prova('Everybody Lives!', 'só afeta o que já está lá: criatura que chega depois do efeito não ganha (sem hexproof/indestrutível) — e criatura nova do oponente também não', () => {
   const e = cena({ campo: [...terrenos(2, 0, PL), [0, GB]], mao: [[0, EL]] }); joga(e, EL); const novo = e.por(0, HG); ok(!kw(e, novo, 'indestrutivel'), 'a recém-chegada não tem');
