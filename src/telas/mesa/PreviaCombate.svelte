@@ -37,6 +37,10 @@
   .ja-previa li.mo { color: #f0a29c; }
   .ja-previa li.le { color: #ff6b61; font-weight: 700; }
   .ja-previa .note { margin: 4px 0 0; }
+  /* na janela do bloqueio (celular 390×700): a prévia não empurra o Confirmar para fora da tela */
+  :global(.ja-esc) .ja-previa { max-height: 20dvh; overflow: auto; margin: 0; }
+  :global(.ja-esc:has(.ja-previa)) { overflow: auto; }
+  @media (max-height: 800px) { :global(.ja-esc) .ja-previa { max-height: 16dvh; } :global(.ja-esc:has(.ja-previa) .ja-esc-dica) { display: none; } }
   :global(.jc.pv-morre) { position: relative; outline: 2px solid #e0574f; }
   :global(.jc.pv-morre)::after { content: '☠'; position: absolute; top: 2px; left: 2px; font-size: 20px; line-height: 1; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #e0574f; pointer-events: none; z-index: 3; }
 </style>
