@@ -118,3 +118,14 @@ describe('remoção de primeira não sai por remoção cara ou condicional', () 
     expect(saem).not.toContain('Swords to Plowshares'); expect(saem).not.toContain('Path to Exile');
   });
 });
+
+// 18/12: carta condicional não entra por nota de carta boa. Voidmage Apprentice anula só ao virar (3 + 4 manas); Teferi's Response só
+// protege terreno; a Glimmer Lens entrava MAIS quando a nota dela caía, porque abaixo do corte passava a contar cheio no plano
+describe('carta condicional não entra nas trocas no lugar de carta boa', () => {
+  it('Inalla, Vivi, Wilhelt, Kaalia, Pantlaza e Isshin', () => {
+    const bk = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/calibra/banco.json'), 'utf8')), ruins: string[] = [];
+    for (const d of Object.keys(bk).filter(k => /^(inalla|vivi|wilhelt|kaalia|pantlaza|isshin)/.test(k)))
+      for (const s of trocas.montarTrocas(analisar(bk[d].lista))) if (['Voidmage Apprentice', "Teferi's Response", 'Glimmer Lens'].includes(s.inn)) ruins.push(`${d}: ${s.out} → ${s.inn}`);
+    expect(ruins).toEqual([]);
+  }, 120000);
+});

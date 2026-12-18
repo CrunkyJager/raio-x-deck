@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
-    "Swiftfoot Boots → Glimmer Lens",
-    "Akroma's Will → Garruk's Uprising",
+    "Swiftfoot Boots → Garruk's Uprising",
+    "Akroma's Will → Herald's Horn",
   ],
 }
 `;

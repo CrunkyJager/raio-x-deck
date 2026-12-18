@@ -496,6 +496,8 @@ function efRamp(L: Leitura): [number, string] {
   return [v.ramp, w.join('; ')];
 
 }
+/** a partir desta nota a carta conta na função básica e não no plano (efPlano aqui, efDe em trocas.ts) */
+export const EF_FUNCAO = 0.6;
 /** compra: quantas cartas, quantas vezes (todo turno, ativação, topo do grimório), recursão, quem mais compra */
 function efCompra(L: Leitura): [number, string] {
   const { A, c, o, B, inst, rep, custoAdj } = L;
@@ -523,12 +525,14 @@ function efCompra(L: Leitura): [number, string] {
     else if (tap && at) { const ca = custoN(at.split(':')[0]); if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (/Activate only|discard|Sacrifice an?/i.test(at)) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
     if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
     if (B && B.draw.fixo >= 2) { x += 0.1 * Math.min(2, B.draw.fixo - 1); w.push(`${B.draw.fixo} cartas de cada vez`); }
-    if (B && B.draw.equipar >= 2) { x -= 0.08 * (B.draw.equipar - 1); w.push(`custa ${B.draw.equipar} para equipar`); }
+    // o desconto não derruba a carta da função: abaixo de EF_FUNCAO ela passaria a contar cheio no plano e entraria MAIS por ser pior (Glimmer Lens, 18/12)
+    if (B && B.draw.equipar >= 2) { const y = x - 0.08 * (B.draw.equipar - 1); x = x >= EF_FUNCAO ? Math.max(EF_FUNCAO, y) : y; w.push(`custa ${B.draw.equipar} para equipar`); }
     x = custoAdj(x, 0.08);
   } else {
     x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
     if (rec && /When [^\n]*dies/i.test(o)) { x *= 0.8; w.push('só quando ela morre'); }
     if (inst) { x += 0.1; w.push('instantânea'); }
+    if (SO_MIRA_MEU.test(o)) { x *= 0.5; w.push('só compra se anular algo que mira o que é seu'); }   // Teferi's Response
   }
   if (B ? B.draw.todos : /each player draws|Each player draws/.test(o)) {
     // comandante que ganha quando o oponente compra (Xyris: ficha a cada compra extra; Ms. Bumbleflower) faz da compra para todos uma peça do plano
@@ -601,19 +605,27 @@ function efProtecao(L: Leitura): [number, string] {
   if (gratisComCmd) { x += 0.2; w.push('de graça com o seu comandante na mesa'); }
   else x += cv <= 1 ? 0.2 : cv >= 4 ? -0.2 : 0;
   if (B ? B.protect.todas : /(creatures|permanents) you control (gain|have|get)|each creature you control/i.test(o)) { x += 0.25; w.push('protege todas as suas'); }
-  if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
+  const vira = viraAnula(o);
+  if (vira) { x -= 0.5; w.push('protege uma vez só, ao virar para cima'); }   // Voidmage Apprentice
+  else if (B ? B.protect.fica || (/Equipment/.test(t)) : /Equipment/.test(t) || (!/Instant|Sorcery/.test(t) && !/until end of turn/.test(o))) { x += 0.25; w.push('fica na mesa e protege sempre'); }
+  if (/Counter target [^.]*that targets a land you control/i.test(o)) { x -= 0.6; w.push('só protege terreno'); }   // Teferi's Response
   return [Math.max(0.2, x), w.join('; ') || 'proteção de uma vez'];
 
 }
+/** só anula ao virar para cima: devolve o custo de verdade, 3 para baixar mais a metamorfose (Voidmage Apprentice: 7); 0 = não é o caso */
+const viraAnula = (o: string) => { const m = /turned face up, counter target/i.test(o) && o.match(/Morph ((?:\{[^}]+\})+)/); return m ? 3 + custoN(m[1]) : 0; };
+/** anula só o que mira algo seu */
+const SO_MIRA_MEU = /Counter target [^.]*that targets/i;
 /** contramágica: custo, se o oponente pode pagar, só alguns tipos, de graça */
 function efContramagica(L: Leitura): [number, string] {
-  const { o, cv, B } = L;
-  const w: any[] = []; let x = 1;
+  const { o, B } = L;
+  const vira = viraAnula(o), cv = vira || L.cv;
+  const w: any[] = []; let x = vira ? 0.8 : 1;
   // T71: faixa de custo (a de 1 deixa mana para o resto do turno; a de 3 já trava o turno de quem segura)
   x += cv <= 1 ? 0.35 : cv === 2 ? 0.2 : cv === 3 ? 0 : -0.25; w.push(`custa ${cv}`);
   if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
   if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
-  if (/Counter target [^.]*that targets/i.test(o)) { x -= 0.5; w.push('só anula o que mira algo seu'); }   // Teferi's Response, Keep Safe
+  if (SO_MIRA_MEU.test(o)) { x -= 0.5; w.push('só anula o que mira algo seu'); }   // Teferi's Response, Keep Safe
   if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }
   return [Math.max(0.2, x), w.join('; ')];
 
@@ -677,7 +689,7 @@ export function efPlano(A: Analise, c: Carta) {
   if (A.plano && A.plano.voltron && /Creature/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim && !efeitos(c).anexo) x *= 0.6;
   if (/Planeswalker/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim) x *= 0.6;
   const motorR = motorReduz(A, c); if (motorR) x += 0.3;   // barateia boa parte do deck: peça do tema
-  if (efMax(A, c) >= 0.6 && !fimB && !motorR) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
+  if (efMax(A, c) >= EF_FUNCAO && !fimB && !motorR) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
   return Math.max(0, Math.min(1.6, x));
 }
 // ---------- sinergia com o tema (20/11/2026) ----------
