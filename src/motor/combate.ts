@@ -237,6 +237,18 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
   return true;
 }
 M.podeBloquear = podeBloquear; M.bloqueiaEste = bloqueiaEste;
+// est bloqueiaMais {afeta 'este' ou filtro, qtd}: "can block an additional creature each combat" (509.1b; Brave the Sands, Foriysian Totem); somam
+M.bloqueiaMais = (e: Estado, b: Obj): number => {
+  let n = 0;
+  for (const id of e.campo) { const F = e.objs[id];
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'bloqueiaMais') {
+      const c = { voce: F.ctrl, este: F.id };
+      if (s.afeta === 'este' ? F.id !== b.id : !M.bate(e, b, s.afeta, c)) continue;
+      if (s.se) try { if (!M.condicao(e, s.se, c)) continue; } catch (_) { continue; }
+      n += s.qtd || 1;
+    } }
+  return n;
+};
 // est maxAtacantes {afeta 'voce', qtd, se}: no máximo qtd criaturas atacam o controlador por combate (Mirri: enquanto virada)
 M.maxAtacantes = (e: Estado, j: number) => {
   let m = Infinity;
@@ -279,6 +291,18 @@ M.PROC.bloquear = (e, P, ask) => {
   const meus = C.atk.map((r, i) => i).filter(i => C.atk[i].def === d && emCombate(e, C.atk[i]));
   const cands = M.lote(() => e.campo.filter(id => podeBloquear(e, e.objs[id], d)));
   const bl = P.bl = P.bl || {};                                                           // bloqueador → índice do atacante
+  const mais: [number, number][] = P.mais = P.mais || [];                                 // bloqueios além do primeiro: [bloqueador, índice do atacante] (bloqueiaMais)
+  const cabe = M.lote(() => new Map<number, number>(cands.map((id: number) => [id, M.bloqueiaMais(e, e.objs[id])])));
+  const todosBl = (): [number, number][] => [...Object.keys(bl).map((k): [number, number] => [+k, bl[k]]), ...mais];
+  const contaBl = () => { const n: any = {}; for (const [, i] of todosBl()) n[i] = (n[i] || 0) + 1; return n; };
+  const tiraBl = (id: number, i?: number) => {                                            // i: só aquele bloqueio; sem i, a criatura deixa de bloquear
+    if (i === undefined) { delete bl[id]; for (let x = mais.length; x--;) if (mais[x][0] === id) mais.splice(x, 1); return; }
+    let x = mais.findIndex(m => m[0] === id && m[1] === i);
+    if (x >= 0) { mais.splice(x, 1); return; }
+    if (bl[id] !== i) return;
+    x = mais.findIndex(m => m[0] === id);
+    if (x >= 0) bl[id] = mais.splice(x, 1)[0][1]; else delete bl[id];                      // o segundo bloqueio vira o primeiro
+  };
   // "and you choose how those creatures block" (Brutal Hordechief): quem controla o efeito declara os bloqueios de toda criatura
   // dos oponentes, mesmo as que entraram depois (rulings); com dois, vale o último a resolver (e.temp na ordem)
   let quem = d; const semComo = M.semComoBloquear(e, C, meus, cands);   // ameaça sem bloqueadoras que cheguem (fx/extra.ts)
@@ -286,39 +310,52 @@ M.PROC.bloquear = (e, P, ask) => {
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
   for (;;) {
-    const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;
+    const conta = contaBl();
     // 702.110b: ameaça precisa de dois ou mais; fechar só quando nenhuma está com um só
     const presa = meus.filter(i => conta[i] >= 1 && conta[i] < M.minBloq(e, e.objs[C.atk[i].id]));
     const devem: any[] = [], ops: any[] = [];
     M.lote(() => { for (const id of cands) {
-      if (bl[id] !== undefined) continue;
+      if (bl[id] !== undefined) {                                                         // já bloqueia: só se pode bloquear mais uma
+        if (!cabe.get(id)) continue;
+        const dele = todosBl().filter(b => b[0] === id).map(b => b[1]);
+        if (dele.length > cabe.get(id)!) continue;
+        const rq = requisitoBloqueio(e, e.objs[id], meus, C, cands, bl);                  // preso a dois atacantes: cumpre os dois (509.1c)
+        for (const i of meus) if (!dele.includes(i) && !semComo.has(i) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) {
+          ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
+          if (Array.isArray(rq) && rq.includes(i) && !devem.includes(id)) devem.push(id);
+        }
+        continue;
+      }
       const rq = requisitoBloqueio(e, e.objs[id], meus, C, cands, bl);
       if (rq) devem.push(id);
       for (const i of meus) if (!semComo.has(i) && (!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
     } });
     const lim = M.limBloqueio(e, C, d);                                                  // "can't block with more than one creature this combat" (Mirri, 509.1c)
-    if (lim !== undefined && Object.keys(bl).length >= lim) { ops.length = 0; devem.length = 0; }
+    if (lim !== undefined && Object.keys(bl).length >= lim) { const so = ops.filter(o => bl[o.id] !== undefined); ops.length = 0; ops.push(...so); for (let x = devem.length; x--;) if (bl[devem[x]] === undefined) devem.splice(x, 1); }
     if (!presa.length && !devem.length) ops.unshift({ a: 'pronto' });
     // quem tem requisito para aquele atacante com ameaça não desfaz enquanto há ajudante (509.1c): falta outra se juntar
     if (presa.length) for (const k in bl) if (presa.includes(bl[k])) {
       const sem = { ...bl }; delete sem[k];
       const rq = requisitoBloqueio(e, e.objs[+k], meus, C, cands, sem);
       if (rq && (rq === 'qualquer' || rq.includes(bl[k])) && ajudaAmeaca(e, e.objs[+k], bl[k], C, cands, sem)) continue;
-      ops.push({ a: 'desfazer', id: +k });
+      ops.push({ a: 'desfazer', id: +k, atk: C.atk[bl[k]].id });
     }
-    const op = ask(quem, 'bloquear', ops, { atacantes: meus.map(i => C.atk[i].id), bl: Object.keys(bl).map(k => [+k, C.atk[bl[k]].id]), devem, def: d });
+    for (const [id, i] of mais) if (presa.includes(i)) ops.push({ a: 'desfazer', id, atk: C.atk[i].id });
+    const op = ask(quem, 'bloquear', ops, { atacantes: meus.map(i => C.atk[i].id), bl: todosBl().map(([k, i]) => [k, C.atk[i].id]), devem, def: d });
     if (op.a === 'pronto') break;
-    if (op.a === 'desfazer') delete bl[op.id];
-    else bl[op.id] = meus.find(i => C.atk[i].id === op.atk);
+    const i = meus.find(i => C.atk[i].id === op.atk)!;
+    if (op.a === 'desfazer') tiraBl(op.id, i);
+    else if (bl[op.id] !== undefined) mais.push([op.id, i]);
+    else bl[op.id] = i;
     ask.etapa();
   }
   const cb = cobrarCombate(e, d, Object.keys(bl).map(k => ({ k, c: custoCombate(e, 'bloqueioCusta', e.objs[+k]) })), ask, 'bloquear');
-  for (const k of cb.sai) delete bl[k]; cb.paga();                                         // bloqueio não se refaz: paga já
-  { const conta: any = {}; for (const k in bl) conta[bl[k]] = (conta[bl[k]] || 0) + 1;   // 702.110b: ameaça/Pathrazer com menos → saem
-    for (const k in bl) if (conta[bl[k]] < M.minBloq(e, e.objs[C.atk[bl[k]].id])) delete bl[k]; }
+  for (const k of cb.sai) tiraBl(+k); cb.paga();                                         // bloqueio não se refaz: paga já
+  { const conta = contaBl();   // 702.110b: ameaça/Pathrazer com menos → saem
+    for (const [k, i] of todosBl()) if (conta[i] < M.minBloq(e, e.objs[C.atk[i].id])) tiraBl(k, i); }
   e.proc = null;
-  const pares = cands.filter(id => bl[id] !== undefined).map(id => [id, bl[id]]);
-  for (const [id, i] of pares) M.evento(e, { ev: 'bloqueia', id, atk: C.atk[i].id });   // 509.3
+  const pares = cands.filter(id => bl[id] !== undefined).flatMap(id => todosBl().filter(b => b[0] === id));
+  pares.forEach(([id, i], k) => M.evento(e, { ev: 'bloqueia', id, atk: C.atk[i].id, ...(k && pares[k - 1][0] === id ? { mais: true } : {}) }));   // 509.3a: "blocks" dispara uma vez; "blocks a creature", por atacante (gat cadaBloqueada)
   for (const i of new Set<number>(pares.map(([, i]) => i as number))) if (!C.atk[i].bloqueado) M.evento(e, { ev: 'bloqueada', id: C.atk[i].id, j: C.atk[i].def });   // 509.3c: "becomes blocked", uma vez por atacante (aflição)
   const bloqs = new Set<number>(pares.map(([, i]) => i as number));
   for (const i of meus) if (!bloqs.has(i) && !C.atk[i].bloqueado && !C.atk[i].naoBloq) {   // 509.3g: "attacks and isn't blocked" (nenhum bloqueador declarado para ela)
@@ -361,6 +398,23 @@ const letal = (e: Estado, b: Obj, fonte: Obj) => kw(e, fonte, 'toqueMortifero') 
 
 M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
   const C: Combate = e.turno.combate, a = e.turno.ativo, golpes: Golpe[] = [];   // {fonte, alvo:{o}|{jog}, q}
+  // divide q de 'fonte' entre as criaturas (510.1c/d): quem controla a fonte diz quem leva o letal primeiro (cada ordem dá uma divisão
+  // legal); tudo: a última leva o resto. Devolve o que sobrou
+  const divide = (j: number, fonte: Obj, vivos: Obj[], q: number, tudo: boolean) => {
+    const ordem: Obj[] = [], resta = vivos.slice();
+    while (resta.length > 1) {
+      const op = ask(j, 'ordemDano', resta.map(b => ({ a: 'primeiro', id: b.id })), { atacante: fonte.id });
+      ordem.push(resta.splice(resta.findIndex(b => b.id === op.id), 1)[0]);
+    }
+    ordem.push(resta[0]);
+    ordem.forEach((b, k) => {
+      if (q <= 0) return;
+      const v = tudo && k === ordem.length - 1 ? q : Math.min(q, letal(e, b, fonte));
+      if (v > 0) golpes.push({ fonte, alvo: { o: b.id }, q: v });
+      q -= v;
+    });
+    return q;
+  };
   // montar os golpes só lê o estado (510.1): um lote (mil Goblins atacando com o Coat of Arms = uma contagem, não mil)
   M.loteSo(() => {
   for (const r of C.atk) {
@@ -374,29 +428,19 @@ M.PROC.dano = (e, P, ask) => {   // porta-ok: nome do PROC, não escreve dano
     const vivos = r.bloq.filter(b => emCombate(e, b)).map(b => e.objs[b.id]);
     const pisa = kw(e, at, 'atropelar');
     if (!vivos.length) { if (pisa && alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q }); continue; }   // 509.1h, 702.19e
-    // ordem de quem leva o letal primeiro: pergunta ao atacante (510.1c; cada ordem dá uma divisão legal)
-    const ordem: any[] = [], resta = vivos.slice();
-    while (resta.length > 1) {
-      const op = ask(a, 'ordemDano', resta.map(b => ({ a: 'primeiro', id: b.id })), { atacante: at.id });
-      ordem.push(resta.splice(resta.findIndex(b => b.id === op.id), 1)[0]);
-    }
-    ordem.push(resta[0]);
-    ordem.forEach((b, k) => {
-      if (q <= 0) return;
-      const ultimo = k === ordem.length - 1;
-      const v = ultimo && !(pisa && alvoDef) ? q : Math.min(q, letal(e, b, at));
-      if (v > 0) golpes.push({ fonte: at, alvo: { o: b.id }, q: v });
-      q -= v;
-    });
+    q = divide(a, at, vivos, q, !(pisa && alvoDef));
     if (q > 0 && pisa && alvoDef) golpes.push({ fonte: at, alvo: alvoDef, q });            // 702.19c: o resto no jogador
   }
-  for (const r of C.atk) {                                                                  // 510.1d: bloqueador no atacante
+  const feitos = new Set<number>();                                                         // 510.1d: bloqueador no atacante; se bloqueia vários, divide o dano
+  for (const r of C.atk) {
     if (!r.bloqueado || !emCombate(e, r, a)) continue;
     for (const b of r.bloq) {
-      if (!emCombate(e, b)) continue;
+      if (feitos.has(b.id) || !emCombate(e, b)) continue;
+      feitos.add(b.id);
       const bo = e.objs[b.id];
       if (!causaAgora(e, bo, C)) continue;
-      const q = M.poderDeDano(e, bo); if (q > 0) golpes.push({ fonte: bo, alvo: { o: r.id }, q });
+      const q = M.poderDeDano(e, bo); if (q <= 0) continue;
+      divide(bo.ctrl, bo, C.atk.filter(x => x.bloqueado && emCombate(e, x, a) && x.bloq.some(y => y.id === b.id && y.ts === b.ts)).map(x => e.objs[x.id]), q, true);
     }
   }
   });
