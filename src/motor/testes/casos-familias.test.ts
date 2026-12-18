@@ -333,3 +333,18 @@ test('701.54a — Fiery Inscription: uma tentação com duas criaturas = Anel n�
   resolveTudo(e, (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => e.objs[o.id]?.n === 'Hill Giant') : -1);
   expect([e.jogs[0].anel?.n, e.objs[e.jogs[0].anel?.p?.id]?.n]).toEqual([1, 'Hill Giant']);
 });
+
+// "any number of target players each mill half THEIR library": com vários jogadores alvo a conta é de quem mói
+// ({conta: {de: 'cada'}}); {de: {alvo: 0}} conta só o PRIMEIRO alvo (Singularity Rupture moía o 2º pela metade do 1º)
+test('banco: efeito em vários jogadores alvo não conta pelo alvo 0', async () => {
+  const fs = await import('node:fs'), dir = 'banco/cartas/', ruins: string[] = [];
+  for (const a of fs.readdirSync(dir)) {
+    const s = fs.readFileSync(dir + a, 'utf8'); if (!s.includes('"quem":"alvoJogador"')) continue;
+    const d = JSON.parse(s); if (!(d.alvos || []).some((x: any) => ['jogador', 'oponente'].includes(x.f) && x.max !== undefined && x.max !== 1)) continue;
+    if (JSON.stringify(d.fx || []).match(/"quem":"alvoJogador"[^{}]*"qtd":\{"conta":\{"de":\{"alvo":0\}/)) ruins.push(d.n);
+  }
+  expect(ruins).toEqual([]);
+  const f = M.carta('Singularity Rupture').fx[1];
+  expect(f.qtd.conta.de).toBe('cada');
+});
+

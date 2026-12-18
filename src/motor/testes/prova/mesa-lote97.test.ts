@@ -84,7 +84,7 @@ prova('Singularity Rupture', 'destrói TODAS as criaturas (minhas e do oponente)
   const e = triste([[0, HG], [0, GB], [1, SA], [1, HG], [1, 'Sol Ring'], [1, FO]]); joga(e, SR, jogsAlvo());
   ok(!noCampo(e).some((n: string) => [HG, GB, SA].includes(n)), 'nenhuma criatura'); ok(noCampo(e, 1).includes('Sol Ring') && noCampo(e, 1).includes(FO), 'o que não é criatura fica'); ok(cemit(e).includes(HG) && cemit(e, 1).includes(SA), 'foram ao cemitério dos donos');
 });
-reprovada('Singularity Rupture', 'mói metade do grimório de cada jogador ALVO: os dois alvos com 30 → 15 cada', 'o 2º jogador mói metade do grimório do PRIMEIRO alvo já moído (conta alvo 0): com dois alvos o oponente perde 7 em vez de 15', () => {
+prova('Singularity Rupture', 'mói metade do grimório de cada jogador ALVO: os dois alvos com 30 → 15 cada', () => {
   const e = triste([[0, HG]]); joga(e, SR, jogsAlvo(0, 1)); igual(grim(e, 0), 15, 'eu: 30 → 15'); igual(grim(e, 1), 15, 'ele: 30 → 15'); igual(cemit(e, 1).length, 15, '15 cartas no cemitério dele');
 });
 prova('Singularity Rupture', 'só os alvos moem: escolhendo só o oponente eu não perco carta; escolhendo só eu, ele não perde', () => {
@@ -98,7 +98,7 @@ prova('Singularity Rupture', 'metade é arredondada para BAIXO: grimório com 7 
   const e = triste([], { grimorio: 7 }); joga(e, SR, jogsAlvo(1)); igual(grim(e, 1), 4); igual(grim(e, 0), 7);
   const f = triste([], { grimorio: 1 }); joga(f, SR, jogsAlvo(1)); igual(grim(f, 1), 1, 'metade de 1 arredondada para baixo é 0');
 });
-reprovada('Singularity Rupture', 'a metade é de CADA grimório: tamanhos diferentes dão metades diferentes (eu 30 → 15, ele 40 → 20)', 'a mesma conta do alvo 0: o oponente com 40 perde 7 (metade do meu grimório já moído) e não 20', () => {
+prova('Singularity Rupture', 'a metade é de CADA grimório: tamanhos diferentes dão metades diferentes (eu 30 → 15, ele 40 → 20)', () => {
   const e = triste(); for (let i = 0; i < 10; i++) noGrim(e, W, 1); joga(e, SR, jogsAlvo(0, 1)); igual(grim(e, 0), 15, 'eu 30 → 15'); igual(grim(e, 1), 20, 'ele 40 → 20');
 });
 
