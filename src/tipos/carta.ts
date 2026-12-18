@@ -177,6 +177,10 @@ export interface Carta {
 export interface RxMana {
   g?: number;
   p?: string[];
+  /**
+   * dobrar água (waterbend {N}): até N do genérico pode ser pago virando artefatos e criaturas seus desvirados, {1} cada
+   */
+  agua?: number;
   x?: number;
 }
 
@@ -917,6 +921,7 @@ export interface RxFx {
     | 'tentarAnel'
     | 'explorar'
     | 'amassar'
+    | 'incubar'
     | 'popular'
     | 'incitar'
     | 'prevenirDeFonte'
@@ -1066,6 +1071,10 @@ export interface RxFx {
      * custo a mais de cada modo escolhido, na ordem dos modos (Tiered: Cloud's Limit Break; Spree) — CR 601.2f
      */
     custoModos?: RxMana[];
+    /**
+     * Escalate—Tap an untapped creature you control: vira uma criatura sua por modo além do primeiro (CR 702.120a; Collective Effort)
+     */
+    escalarVirar?: true;
     /**
      * Escalate: este custo a mais por modo escolhido além do primeiro (CR 702.120a; Collective Resistance)
      */

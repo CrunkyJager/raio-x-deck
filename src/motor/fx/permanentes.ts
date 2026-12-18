@@ -219,12 +219,13 @@ Object.assign(H, {
   transformar: {
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const o of objsDe(e, f, ctx)) {
+        const L = ctx.lki && ctx.lki.este;
+        if (f.em === 'este' && L && L.id === o.id && (L.transf || 0) !== (o.transf || 0)) continue;
+        if (o.ficha && o.ficha.verso) { M.viraFicha(e, o); continue; }   // Incubator (fx/incubar.ts)
         const c = o.ficha ? null : M.carta(o.n);
         if (!c || c.forma !== 'duplaFace' || !c.faces) continue;
         const nova = o.face == null ? 0 : null, dn = M.dadoFace(c, nova);
         if ((dn.tipos || []).some((t: string) => t === 'Instant' || t === 'Sorcery')) continue;
-        const L = ctx.lki && ctx.lki.este;
-        if (f.em === 'este' && L && L.id === o.id && (L.transf || 0) !== (o.transf || 0)) continue;
         o.face = nova; o.transf = (o.transf || 0) + 1; e.vCamada = (e.vCamada || 0) + 1;
         M.log(e, o.n, 'transforma em', dn.n);
         M.evento(e, { ev: 'transforma', id: o.id });

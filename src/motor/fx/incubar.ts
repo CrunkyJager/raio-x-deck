@@ -1,0 +1,22 @@
+// src/motor/fx/incubar.ts — incubar N (CR 701.53) e a ficha de dupla face (Incubator // Phyrexian, 111.10i).
+import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
+import { H, qtdDe } from '../efeitos';
+
+Object.assign(H, {
+  // cria uma ficha Incubator com N marcadores +1/+1 e "{2}: Transform this token"; com N = 0 a ficha vem sem marcador
+  incubar: {
+    ok: f => (f.quem === undefined || f.quem === 'voce') && f.em === undefined && f.qtd !== undefined,
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const q = qtdDe(e, f.qtd, ctx);
+      for (const o of M.criarFichas(e, ctx.voce, { nome: 'Incubator' }, 1) as Obj[]) if (o.ficha.verso) M.porMarcadores(e, o, '+1/+1', q);
+      M.log(e, e.jogs[ctx.voce].nome, 'incuba', q);
+    },
+  },
+} satisfies Record<string, Manipulador>);
+
+// CR 701.27c: a ficha vira para a outra face e continua o mesmo objeto (ts, marcadores, dano e virada ficam)
+M.viraFicha = (e: Estado, o: Obj) => {
+  const { verso, ...frente } = o.ficha, antes = o.n;
+  o.ficha = { ...verso, verso: frente }; o.n = verso.n; o.transf = (o.transf || 0) + 1; e.vCamada = (e.vCamada || 0) + 1;
+  M.log(e, antes, 'transforma em', o.n); M.evento(e, { ev: 'transforma', id: o.id });
+};

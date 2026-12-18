@@ -443,6 +443,8 @@ export function escolherN(ask: Perguntar, j: number, tipo: string, ids: number[]
 const art = (sub: string, atv: Ativada[]) => ({ tipos: ['Artifact'], sub: [sub], cores: '', vm: 0, atv });
 const sacE = (c: any = {}) => ({ ...c, sacrificar: 'este' });
 M.FICHAS = {
+  Incubator: { ...art('Incubator', [{ custo: { mana: { g: 2 } }, fx: [{ op: 'transformar', em: 'este' }] }]),
+    verso: { n: 'Phyrexian Token', tipos: ['Artifact', 'Creature'], sub: ['Phyrexian'], pt: [0, 0], cores: '', vm: 0 } },   // 111.10i
   Treasure: art('Treasure', [{ custo: sacE({ virar: true }), deMana: true, fx: [{ op: 'mana', prod: 'qualquer', qtd: 1 }] }]),
   Gold: art('Gold', [{ custo: sacE(), deMana: true, fx: [{ op: 'mana', prod: 'qualquer', qtd: 1 }] }]),
   Clue: art('Clue', [{ custo: sacE({ mana: { g: 2 } }), fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] }]),

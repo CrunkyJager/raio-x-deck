@@ -2,6 +2,7 @@
 import { M, type Ativada, type Ctx, type Custo, type Dado, type Efeito, type Estado, type Estatica, type Obj, type PalavraChave, type Proc } from '../nucleo';
 import { alvosUsados } from './alvos';
 import { custoFisicoOk, manaMax, plano, vidaPhy } from './custos';
+import { aguaMax } from './dobrar-agua';
 import { minAlvo } from './escolher';
 import { ALVO_CONC, alvoAtivo, custoOpc, estAltManaOk, fisAlt, opcoesConj } from './opcoes';
 import { altsAd, gastar, pagarMana } from './pagar';
@@ -297,7 +298,7 @@ export function opcOk(e: Estado, j: number, d: Dado, usados: Iterable<number>, c
   if (opc.dobra && (o.zona !== 'mao' || altUsado(e, j, o, {}))) return false;   // 702.185a: só da mão, pelo custo de dobra
   if (opc.concessao && !M.temAlvos(e, ALVO_CONC, ctx, 1)) return false;   // 702.103b → 303.4a: Aura mira ao conjurar
   const custo = custoOpc(d, custo0, opc, e, o);
-  if (M.vmDe(custo) > manaMax(e, j, null, o) + Math.floor(vidaPhy(e, j) / 2)) return false;
+  if (M.vmDe(custo) > manaMax(e, j, null, o) + aguaMax(e, j, custo) + Math.floor(vidaPhy(e, j) / 2)) return false;
   return !!plano(e, j, custo, 0, null, o);
 }
 export const modalTopo = (d: Dado) => d.fx && d.fx.length === 1 && d.fx[0].op === 'modal';

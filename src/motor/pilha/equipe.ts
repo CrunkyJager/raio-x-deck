@@ -20,3 +20,14 @@ M.todosModos = (d: Dado) => d.fx[0].modos.map((_: unknown, i: number) => i);
 /** o custo adicional com o teamwork somado (junto de outro virarOutros não sabe: mantém o da carta) */
 M.cadEquipe = (cad: Custo | null, P: Proc, d: Dado): Custo | null => !P.equipe ? cad
   : cad && cad.virarOutros ? cad : { ...(cad || {}), ...virarDe(equipeDe(d).n) };
+
+// Escalate—Tap an untapped creature you control (702.120a, Collective Effort): escolhe.escalarVirar = vira uma criatura sua
+// desvirada por modo além do primeiro. Não é habilidade com {T}: a que entrou agora também serve.
+const ESCALA = (n: number) => ({ virarOutros: { f: { tipo: ['Creature'] }, qtd: n } });
+/** as n criaturas que viraria para isso, primeiro as que não dão mana; null = não há n */
+M.escalaVira = (e: Estado, j: number, n: number): number[] | null => {
+  const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true }).map((f: any) => f.id)), ids = M.candVir(e, j, ESCALA(n), null).map((o: Obj) => o.id);
+  return ids.length < n ? null : [...ids.filter((i: number) => !fontes.has(i)), ...ids.filter((i: number) => fontes.has(i))].slice(0, n);
+};
+M.cadEscala = (cad: Custo | null, d: Dado, modos: number[] | null): Custo | null => modos && modos.length > 1 && d.fx![0].escolhe?.escalarVirar
+  ? { ...(cad || {}), ...ESCALA(modos.length - 1) } : cad;

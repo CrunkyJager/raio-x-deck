@@ -341,6 +341,10 @@
             "pattern": "^([WUBRGCS]|[WUBRGC2]/[WUBRGP]|[WUBRG]/[WUBRG]/P)$"
           }
         },
+        "agua": {
+          "type": "integer",
+          "description": "dobrar água (waterbend {N}): até N do genérico pode ser pago virando artefatos e criaturas seus desvirados, {1} cada"
+        },
         "x": {
           "type": "integer"
         }
@@ -1595,6 +1599,7 @@
             "tentarAnel",
             "explorar",
             "amassar",
+            "incubar",
             "popular",
             "incitar",
             "prevenirDeFonte",
@@ -1885,6 +1890,10 @@
                 "$ref": "#/$defs/mana"
               },
               "description": "custo a mais de cada modo escolhido, na ordem dos modos (Tiered: Cloud's Limit Break; Spree) — CR 601.2f"
+            },
+            "escalarVirar": {
+              "const": true,
+              "description": "Escalate—Tap an untapped creature you control: vira uma criatura sua por modo além do primeiro (CR 702.120a; Collective Effort)"
             },
             "escalar": {
               "$ref": "#/$defs/mana",

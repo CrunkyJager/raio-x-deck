@@ -1,7 +1,7 @@
 // src/motor/pilha/custos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type ZonaJog } from '../nucleo';
+import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type PlanoPago, type ZonaJog } from '../nucleo';
 import { vidaPhy } from './pagar-vida';
-import { ordemConvocar } from './convocar';
+import { ordemConvocar } from './convocar'; import { planoAgua } from './dobrar-agua';
 export { vidaPhy };
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
@@ -134,7 +134,8 @@ const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids,
   }
   return null;
 };
-export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para) => {
+export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para): PlanoPago | null => {
+  if (custo.agua) return planoAgua(e, j, custo, excluir, para, (c, fora) => plano(e, j, c, x, fora, para));
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)

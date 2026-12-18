@@ -291,6 +291,7 @@ M.somaCusto = (c: Custo, extra: Custo, vezes = 1) => {
   const r = { ...c };
   if (extra.g) r.g = (r.g || 0) + extra.g * vezes;
   if (extra.p && extra.p.length) r.p = [...(r.p || []), ...Array.from({ length: vezes }, () => extra.p).flat()];
+  if (extra.agua) r.agua = (r.agua || 0) + extra.agua * vezes;       // dobrar água: só essa parte do genérico pode virar permanentes
   if (extra.x) r.x = (r.x || 0) + extra.x * vezes;                  // chute {X} (Thieving Skydiver): o X entra no custo e é anunciado
   return r;
 };
