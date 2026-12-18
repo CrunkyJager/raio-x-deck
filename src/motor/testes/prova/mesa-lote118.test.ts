@@ -54,8 +54,9 @@ prova('Lord Skitter, Sewer King', 'só OUTRO Rato MEU conta: o próprio Skitter 
   const g = mk([[0, LS]]); const ls = pergs(g, () => { g.por(0, 'Burglar Rat'); }); ok(ls.includes(GB) && ls.includes(HG) && !ls.includes(SA), 'alvos: só o cemitério do oponente: ' + ls); igual(exil(g, 1).length, 1, 'exilou uma'); ok(cemit(g).includes(SA), 'o meu fica');
 });
 
-reprovada('Lord Skitter, Sewer King', 'Rato do OPONENTE entrando não dispara ("another Rat you control")', 'um Burglar Rat do oponente entrando exila uma carta do cemitério do oponente (o gatilho vale para Rato de qualquer controlador quando o Skitter é do jogador 0)', () => {
-  const e = cena({ campo: [[0, LS]], mao: [A] }); e.por(1, GB, { zona: 'cemiterio' }); e.por(1, 'Burglar Rat'); e.perg = null!; M.avancar(e); resolveTudo(e); igual(exil(e, 1).length, 0, 'não devia exilar');
+prova('Lord Skitter, Sewer King', 'Rato do OPONENTE entrando não dispara ("another Rat you control"); a ficha MINHA do início do combate dispara', () => {
+  const e = cena({ campo: [[0, LS]], mao: [A] }); e.por(1, GB, { zona: 'cemiterio' }); e.turno.ativo = 1; e.por(1, 'Burglar Rat'); e.perg = null!; M.avancar(e); resolveTudo(e, alvoN(e, GB)); igual(exil(e, 1).length, 0, 'Rato do oponente: nada exilado'); ok(cemit(e, 1).includes(GB));
+  const f = cena({ campo: [[0, LS]], mao: [A] }); f.por(1, GB, { zona: 'cemiterio' }); inicioCombate(f, alvoN(f, GB)); ok(exil(f, 1).includes(GB), 'controle: a minha ficha de Rato dispara e exila');
 });
 
 // ---------- Boreal Druid ----------

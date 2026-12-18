@@ -529,7 +529,7 @@ prova('Fury', 'planeswalker também é alvo: 4 de dano em Jace Beleren (lealdade
 prova('Fury', 'alvos possíveis são criaturas e planeswalkers de qualquer jogador (inclusive minhas e o próprio Fury), nunca jogadores', () => {
   const e = cena({ campo: [...terrenos(5, 0, 'Mountain'), [0, GB], [1, HG]], mao: [[0, FU], A] }); M.avancar(e); conj(e, FU); let vi = false; resolveTudo(e, (p: any) => { if (p.tipo === 'alvo' && !vi) { vi = true; const ns = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n).sort(); igual(ns, [FU, GB, HG].sort()); ok(p.ops.every((o: any) => o.jog === undefined), 'sem jogador'); } return -1; });
 });
-reprovada('Fury', '"qualquer número" de alvos inclui zero: com só criaturas minhas em jogo posso escolher nenhum alvo e não me machucar', 'a primeira pergunta de alvo não oferece "pronto": exige ao menos um alvo (banco "min": 1), então é forçado a ferir uma criatura (inclusive a minha ou o próprio Fury)', () => {
+prova('Fury', '"qualquer número" de alvos inclui zero: com só criaturas minhas em jogo posso escolher nenhum alvo e não me machucar', () => {
   const e = cena({ campo: [...terrenos(5, 0, 'Mountain'), [0, GB]], mao: [[0, FU], A] }); M.avancar(e); conj(e, FU); let primeira = true; resolveTudo(e, (p: any) => { if (p.tipo === 'alvo' && primeira) { primeira = false; ok(p.ops.some((o: any) => o.a === 'pronto'), 'devia oferecer pronto'); } return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1; }); ok(objN(e, 0, GB) && objN(e, 0, GB).dano === 0);
 });
 prova('Fury', 'evocar: exilo uma carta VERMELHA da mão (Lightning Bolt) em vez de pagar; sem terreno nenhum conjura; Fury entra, causa 4 de dano e é sacrificado', () => {

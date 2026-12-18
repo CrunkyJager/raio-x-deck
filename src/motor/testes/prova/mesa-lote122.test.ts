@@ -52,16 +52,17 @@ prova('Echoing Deeps', 'só carta que não é terreno no cemitério (Grizzly Bea
   const e = cena({ mao: [[0, ED], A] }); noCemit(e, 'Grizzly Bears', 0); noCemit(e, 'Grizzly Bears', 1); segue(e);
   M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === ED); const o = objN(e, 0, ED); ok(o, 'Echoing Deeps'); ok(!o.virada); ok(!e.perg || e.perg.tipo === 'acao', 'sem pergunta de cópia');
 });
+const copia = (p: any) => p.tipo === 'escolherCarta' && p.ctx && p.ctx.op === 'copiarPermanente' ? p.ops.findIndex((o: any) => o.a === 'escolherCarta') : -1;   // "you may … as a copy": escolher a carta (ou nenhum)
 const copiaCemit = (viva: number, terreno: string, resp: (p: any) => number) => { const e = cena({ mao: [[0, ED], A] }); noCemit(e, terreno, viva); segue(e); jogaTerreno(e, ED, resp); return e; };
-reprovada('Echoing Deeps', 'com Mountain no MEU cemitério e aceitando: vira cópia da Mountain, ainda Caverna, entra virada', 'o motor só oferece copiar permanente do CAMPO (entrada.ts força zona campo): não pergunta nada e entra como Echoing Deeps desvirado', () => {
-  const e = copiaCemit(0, 'Mountain', ou_(sim)); ok(!objN(e, 0, ED), 'não é mais Echoing Deeps'); const o = objN(e, 0, 'Mountain'); ok(o, 'virou Mountain'); ok(o.virada, 'virada');
+prova('Echoing Deeps', 'com Mountain no MEU cemitério e aceitando: vira cópia da Mountain, ainda Caverna, entra virada', () => {
+  const e = copiaCemit(0, 'Mountain', ou_(sim, copia)); const o = objN(e, 0, ED); igual(M.dadoDe(e, o).n, 'Mountain', 'virou Mountain (o nome copiado, 707.2)'); ok(o.virada, 'virada');
   const d = M.dadoDe(e, o); ok(d.sub.includes('Mountain') && d.sub.includes('Cave'), 'Mountain e Caverna');
 });
-reprovada('Echoing Deeps', 'a cópia dá a mana da cópia: no turno seguinte vira {R}, não {C}', 'mesma causa: a cópia a partir do cemitério não acontece', () => {
-  const e = copiaCemit(0, 'Mountain', ou_(sim)); meuProximo(e, 'principal1'); const o = objN(e, 0, 'Mountain'); ok(o && !o.virada, 'desvirou'); mana(e, 'Mountain'); igual(e.jogs[0].reserva.R, 1, '{R}');
+prova('Echoing Deeps', 'a cópia dá a mana da cópia: no turno seguinte vira {R}, não {C}', () => {
+  const e = copiaCemit(0, 'Mountain', ou_(sim, copia)); meuProximo(e, 'principal1'); const o = objN(e, 0, ED); ok(o && !o.virada, 'desvirou'); mana(e, ED); igual(e.jogs[0].reserva.R, 1, '{R}');
 });
-reprovada('Echoing Deeps', 'qualquer cemitério: terreno só no cemitério do OPONENTE também pode ser copiado', 'mesma causa: a cópia a partir do cemitério não acontece', () => {
-  const e = copiaCemit(1, 'Forest', ou_(sim)); const o = objN(e, 0, 'Forest'); ok(o, 'virou Forest'); ok(M.dadoDe(e, o).sub.includes('Cave'));
+prova('Echoing Deeps', 'qualquer cemitério: terreno só no cemitério do OPONENTE também pode ser copiado', () => {
+  const e = copiaCemit(1, 'Forest', ou_(sim, copia)); const o = objN(e, 0, ED); igual(M.dadoDe(e, o).n, 'Forest', 'virou Forest'); ok(M.dadoDe(e, o).sub.includes('Cave'));
 });
 
 // ───────── The Immortal Sun: {6} artefato lendário; ninguém ativa lealdade; compro uma carta extra na compra; minhas mágicas custam {1} a menos; minhas criaturas +1/+1.
@@ -287,10 +288,10 @@ prova('Harsh Mentor', 'oponente ativa habilidade de CRIATURA (Prodigal Pyromance
 prova('Harsh Mentor', 'habilidade de ARTEFATO que não é de mana (Lightning Greaves: equipar {0}): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Lightning Greaves'], [1, 'Hill Giant']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Lightning Greaves', alvoN(e, 'Hill Giant', 1)); igual(vida(e, 1), v - 2);
 });
-reprovada('Harsh Mentor', 'habilidade de TERRENO com sacrifício no custo (Evolving Wilds): ele leva 2', 'o gatilho exige a fonte "no campo" e a Wilds já foi sacrificada ao pagar o custo: o oponente não leva dano (40 em vez de 38)', () => {
+prova('Harsh Mentor', 'habilidade de TERRENO com sacrifício no custo (Evolving Wilds): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Evolving Wilds']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Evolving Wilds'); igual(vida(e, 1), v - 2);
 });
-reprovada('Harsh Mentor', 'habilidade de ARTEFATO com sacrifício no custo (Mind Stone: {1},{T}, sacrificar: comprar): ele leva 2', 'mesma causa: a fonte sacrificada não está mais no campo quando o gatilho é avaliado', () => {
+prova('Harsh Mentor', 'habilidade de ARTEFATO com sacrifício no custo (Mind Stone: {1},{T}, sacrificar: comprar): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Mind Stone'], [1, 'Wastes']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Mind Stone'); igual(vida(e, 1), v - 2);
 });
 prova('Harsh Mentor', 'habilidade de MANA (Sol Ring virando por mana) não dispara', () => {
@@ -584,11 +585,11 @@ prova('Aettir and Priwen', 'equipar {5}: com 5 terrenos anexa à criatura (pago 
 prova('Aettir and Priwen', 'a criatura NÃO equipada continua com os valores normais (Hill Giant 3/3 enquanto o Urso está equipado)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); equipaAP(e, 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3]);
 });
-reprovada('Aettir and Priwen', 'equipada: P/R base = minha vida (40/40) e acompanha a vida (25 → 25/25)', 'est ptDefinido da equipada só aceita número inteiro (dados.ts ptFiltroOk); pBase/rBase = {conta: vida} é ignorado e o Urso continua 2/2', () => {
+prova('Aettir and Priwen', 'equipada: P/R base = minha vida (40/40) e acompanha a vida (25 → 25/25)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); equipaAP(e, 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [40, 40]);
   e.jogs[0].vida = 25; igual(pt(e, objN(e, 0, 'Grizzly Bears')), [25, 25], 'segue a vida');
 });
-reprovada('Aettir and Priwen', 'é a MINHA vida (oponente com 10, eu com 40 → 40/40) e é P/R BASE: marcadores +1/+1 somam por cima (42/42)', 'mesma causa: pBase/rBase calculado (vida) não é aplicado à equipada', () => {
+prova('Aettir and Priwen', 'é a MINHA vida (oponente com 10, eu com 40 → 40/40) e é P/R BASE: marcadores +1/+1 somam por cima (42/42)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); e.jogs[1].vida = 10; equipaAP(e, 'Grizzly Bears'); const u = objN(e, 0, 'Grizzly Bears'); igual(pt(e, u), [40, 40]);
   (u.marc as any)['+1/+1'] = 2; igual(pt(e, u), [42, 42], 'marcadores por cima do base');
 });

@@ -204,11 +204,11 @@ const PROC = {
     const h = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false,
       hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null },
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length ? { mem: { desan } } : {}) } };   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
-    e.objs[id] = h; e.pilha.push(id);
-    M.eventosAlvo(e, alvos, id, true);
+    e.objs[id] = h; e.pilha.push(id); M.eventosAlvo(e, alvos, id, true);
     if (mana) { (h.pil as any).tesouros = M.manaDeTesouro(e, pl); pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
+    const snapA = { ...o, marc: { ...o.marc } }, tsA = o.ts;   // o custo pode sacrificar a fonte: o gatilho de ativar lê o LKI
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : porEn ? { ...c, energia: x } : c, fis);
     M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM); if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
@@ -216,7 +216,7 @@ const PROC = {
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;
-    M.evento(e, { ev: 'ativa', id: o.id, j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X', leal: a.lealdade !== undefined });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
+    M.evento(e, { ev: 'ativa', id: o.id, ...(o.ts !== tsA || o.zona !== 'campo' ? { snap: snapA } : {}), j, hab: id, manaGasta: mana ? Math.max(0, M.manaDoCusto(mana, x) - Math.floor((pl.vida || 0) / 2)) : 0, comX: !!(mana && mana.x) || a.lealdade === '-X', leal: a.lealdade !== undefined });   // 602.2 · comX: Lucea Kane · hab: a habilidade na pilha; manaGasta: Dynaheir
     M.agiu(e, j);
   },
 
