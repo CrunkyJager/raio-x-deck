@@ -280,8 +280,9 @@ prova('Saheeli, Sublime Artificer', '−2 também copia outro ARTEFATO (Sol Ring
   const e = sah([[0, SR], [0, MS], [1, GB]]); const id = objN(e, 0, SR).id; const l: string[][] = []; usa(e, SR, MS, l, true);
   ok(l.every(x => !x.includes(GB)), 'criatura dele não é alvo: ' + JSON.stringify(l)); ok(e.objs[id].n === MS || M.dadoDe(e, e.objs[id]).n === MS, 'Sol Ring virou Mind Stone: ' + M.dadoDe(e, e.objs[id]).n);
 });
-reprovada('Saheeli, Sublime Artificer', '"another target": o segundo alvo não pode ser o mesmo artefato do primeiro', 'o segundo alvo oferece de novo o artefato já escolhido como primeiro', () => {
-  const e = sah([[0, SR], [0, MS]]); const l: string[][] = []; usa(e, SR, MS, l, true); ok(l.length === 2, 'dois alvos perguntados: ' + JSON.stringify(l)); ok(!l[1].includes(SR), 'o segundo não repete o primeiro: ' + JSON.stringify(l));
+prova('Saheeli, Sublime Artificer', '"another target": o segundo alvo não pode ser o mesmo artefato do primeiro', () => {
+  const e = sah([[0, SR], [0, MS], [0, 'Ornithopter']]); const l: string[][] = []; usa(e, SR, MS, l, true); ok(l.length === 2, 'dois alvos perguntados: ' + JSON.stringify(l)); ok(!l[1].includes(SR) && l[1].includes(MS), 'o segundo não repete o primeiro: ' + JSON.stringify(l));
+  const f = sah([[0, SR], [0, MS]]); const l2: string[][] = []; usa(f, SR, MS, l2, true); ok(l2.every((ns, i) => i === 0 || !ns.includes(SR)), 'com dois artefatos: o 2º alvo (Mind Stone sozinho) não oferece o Sol Ring: ' + JSON.stringify(l2));
 });
 prova('Saheeli, Sublime Artificer', 'o primeiro alvo precisa ser artefato MEU: com só criatura (sem artefato) o −2 não é oferecido', () => {
   const e = sah([[0, GB], [0, HG]]); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === SS), 'sem artefato não ativa');

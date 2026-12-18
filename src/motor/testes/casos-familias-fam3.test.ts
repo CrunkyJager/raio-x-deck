@@ -64,3 +64,21 @@ test('122.1d — stun: Urso virado com 2 stun fica virado nos dois primeiros des
   M.desvirarObj(e, o); expect(o.virada).toBe(false);
   const d = objN(e, 0, 'Grizzly Bears'); d.marc.stun = 1; M.desvirarObj(e, d); expect(d.marc.stun).toBe(1);   // desvirada: nada a substituir
 });
+
+// 115.3: o mesmo objeto pode ser alvo de cada palavra "target", a menos que o texto diga "another target": no formato é
+// diferenteDe: N no 2º grupo. Trava: Oracle "target … another target" na mesma frase com 2+ grupos de alvo sem modo
+// tem de ter diferenteDe (Saheeli copiava o Sol Ring nele mesmo; Garruk, Savage Herald e Ulvenwald Tracker iguais)
+test('Oracle "target … another target" × banco: o 2º grupo de alvos tem diferenteDe', () => {
+  const fonte = readFileSync(new URL('../../../cards-db.js', import.meta.url), 'utf8');
+  const cdb = JSON.parse(fonte.slice(fonte.indexOf('{'), fonte.lastIndexOf('}') + 1)).cards as Record<string, unknown>;
+  const ruim: string[] = [], db = bancoProprio();
+  const anda = (x: any, n: string) => {
+    if (Array.isArray(x)) { x.forEach(y => anda(y, n)); return; }
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x.alvos) && x.alvos.length >= 2 && x.alvos.every((a: any) => a.modo === undefined && typeof a.f === 'object')
+      && !x.alvos.some((a: any) => a.diferenteDe !== undefined)) ruim.push(n);
+    Object.values(x).forEach(v => anda(v, n));
+  };
+  for (const n of Object.keys(db)) if (/\btarget\b[^.]*\banother target\b/i.test(JSON.stringify(cdb[n] ?? ''))) anda(db[n], n);
+  expect(ruim).toEqual([]);
+});
