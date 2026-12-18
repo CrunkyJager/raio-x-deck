@@ -9879,6 +9879,15 @@ caso('514.3a', "\"não perde o jogo neste turno\" (Angel's Grace): vida 0 não e
   igual([!!e.fim, !!e.jogs[0].saiu, e.turno.passo], [false, false, 'final'], 'vivo até o passo final');
   e.perg = null!; M.avancar(e); igual([!!e.fim, e.fim && e.fim.turno], [true, e.turno.n], 'eliminado na limpeza do mesmo turno');
 });
+caso('120.3', "\"o dano causado assim\": o efeito seguinte lê o total do dano ({conta: {de: 'resultado'}}): 2 a cada um de dois oponentes = ganho 4; e na manutenção (Creeping Bloodsucker) 1 por oponente", () => {
+  const e = cena({ jogs: 3 }), ctx = ctxT(); const v = e.jogs.map(J => J.vida);
+  const fx: Efeito[] = [{ op: 'dano', quem: 'cadaOponente', qtd: 2 }, { op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'resultado' } } }];
+  ok(M.fxSuportado(fx), 'suportado'); for (const f of fx) M.executar(e, f, ctx, null);
+  igual(e.jogs.map(J => J.vida), [v[0] + 4, v[1] - 2, v[2] - 2]);
+  const b = cena({ jogs: 3, campo: [[0, 'Creeping Bloodsucker']] }); b.pend = [];
+  M.evento(b, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(b); resolveCom(b);
+  igual(b.jogs.map(J => J.vida), [42, 39, 39]);
+});
 caso('614.1', 'Chandra, Acolyte of Flame −2: conjura do cemitério neste turno e a mágica vai ao exílio em vez do cemitério', () => {
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']] });
   const b = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), f = M.carta('Chandra, Acolyte of Flame').atv[2].fx[0];
