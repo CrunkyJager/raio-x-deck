@@ -113,7 +113,7 @@ export function pagarMana(e: Estado, j: number, pl: PlanoPago, custo: Custo, x: 
   for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para); const C0 = { ...e.jogs[j].reserva };
   const R0 = M.reservaCom(e, j, para), pg = M.pagarDaReserva(R0, custo, { x, vidaDisp: pl.vida });   // restrita 106.6; gasta 601.2h; convergir 207.2c
   if (para && pg) Object.assign(para, { manaGasta: M.somaMana(R0) - M.somaMana(pg.resto), coresPagas: [...'WUBRG'].filter(k => R0[k] > pg.resto[k]).length });
-  M.acertarRestrita(e, j, para, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
+  M.acertarRestrita(e, j, para, pg.resto); M.gastaOrigem(e, j, R0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   if (e.jogs[j].marcada) M.gastaMarcada(e, j, para && para.zona === 'pilha' && !para.hab ? para : null, C0, e.jogs[j].reserva);
   const sm = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)) + (custo.p || []).length - Math.floor((pg.vida || 0) / 2);   // manas gastas (phyrexiano pago em vida não conta)
   return Math.max(0, sm);

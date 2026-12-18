@@ -145,7 +145,7 @@ const PROC = {
     if (o.copiaPrep) { const cr = e.objs[o.copiaPrep.id]; if (cr) cr.preparada = false; }   // conjurar a cópia desprepara
     M.mover(e, o.id, 'pilha'); o.ctrl = j; o.face = P.face ?? null; if (flash) o.flash = true; if (pjU) { const F = e.objs[pjU.ctx.este], T = (pjU.ctx as any).temp; if (pjU.s.limite && T) T.pjUso = e.turno.n; else if (pjU.s.limite && F) F.pjUso = { t: e.turno.n, ts: F.ts }; if (pjU.s.exilaAoSair) o.exPerm = true; } if (pjP && pjP.exilaAoSair) o.exPerm = true; if (de === 'cemiterio' && P.face === 0 && temAftermath(M.carta(o.n))) o.exPerm = true; o.conjDe = de; o.conjPrinc = e.turno.ativo === j && ['principal1', 'principal2'].includes(e.turno.passo);   // CR 601.2a (o mover zera a face); conjDe: de que zona foi conjurada · porta-ok: conjurar põe na pilha sob quem conjura (601.2a)
     o.conjForaFeit = !(e.turno.ativo === j && PRINCIPAL.has(e.turno.passo) && e.pilha.length === 1);   // 307.1: "any time a sorcery couldn't have been cast"
-    o.pil = { x, alvos, modos, ctrl: j, opc, de, ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) };
+    o.pil = { x, alvos, modos, ctrl: j, opc, de, ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) }; (o.pil as any).manaDe = M.origemGasta(e, j, pl, custo, x, o);   // antes do conjH e do evento
     if (doComando) e.jogs[j].imposto[o.id] = (e.jogs[j].imposto[o.id] || 0) + 1;      // CR 903.8 (antes de pagar: Opal Palace conta esta vez)
     { const J = e.jogs[j]; J.conjT = { t: e.turno.n, n: (J.conjT && J.conjT.t === e.turno.n ? J.conjT.n : 0) + 1 }; M.contaNome(J, o.n);
       J.conjH = { t: e.turno.n, l: [...(J.conjH && J.conjH.t === e.turno.n ? J.conjH.l : []), { ...o }] }; }   // as mágicas do turno (cópia rasa na pilha): "a primeira mágica não-criatura" (Esper Sentinel)   // conta magiasNoTurno (Aetherflux, Dreamtide Whale)
@@ -205,7 +205,7 @@ const PROC = {
       hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null },
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length ? { mem: { desan } } : {}) } };   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
     e.objs[id] = h; e.pilha.push(id); M.eventosAlvo(e, alvos, id, true);
-    if (mana) { (h.pil as any).tesouros = M.manaDeTesouro(e, pl); pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
+    if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     const snapA = { ...o, marc: { ...o.marc } }, tsA = o.ts;   // o custo pode sacrificar a fonte: o gatilho de ativar lê o LKI
@@ -227,11 +227,12 @@ const PROC = {
     const pac = M.pacoteDoX(e, j, o, a, tir, P.escolha || 0, ask);   // antes de pagar: o custo pode mudar o que ela produz (manaesc.ts)
     const fis = escolherCustoFisico(e, j, c, o.id, null, ask);
     e.proc = null;
-    const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n);
+    const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n), org = M.tiposOrigem(e, o);
     if (c.mana) J.reserva = M.pagarDaReserva(J.reserva, c.mana).resto;
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a);                                // CR 106.6: a parte restrita fica marcada
+    M.anotaOrigem(e, j, org, pac);
     for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res);
     for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica

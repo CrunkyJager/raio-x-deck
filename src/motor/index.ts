@@ -7,6 +7,7 @@ import './mana';
 import './mana-plano';
 import './mana-sac';
 import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marcador) e o marcador a mais
+import './mana-origem';   // de que fonte veio a mana gasta (Tesouro, criatura)
 import './pilha';
 import './pilha/sacrificarX';
 import './pilha/xAlvo';

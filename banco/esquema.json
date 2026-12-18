@@ -860,6 +860,16 @@
           "$ref": "#/$defs/compara",
           "description": "mana gasta para conjurar esta mágica (na pilha): \"if no mana was spent to cast it\" = {max:0} (Boromir, Warden of the Tower)"
         },
+        "manaDe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["de"],
+          "properties": {
+            "de": { "enum": ["Treasure", "Creature"] },
+            "min": { "type": "integer", "minimum": 1 }
+          },
+          "description": "mágica na pilha conjurada com ao menos min (padrão 1) manas vindas de Tesouro ou de criatura (Alchemist's Talent; Inga and Esika: {de:'Creature', min:3})"
+        },
         "semKw": {
           "type": "array",
           "items": {
@@ -3498,6 +3508,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "primeiraNoTurno": {
+          "const": true,
+          "description": "continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: \"the first spell you cast each turn that...\")"
+        },
         "modo": {
           "enum": [
             "continuo",

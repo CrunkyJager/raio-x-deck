@@ -200,8 +200,8 @@ function varreFontes(e: Estado, j: number, soVirar: boolean, para: Obj | null, r
 M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: Obj | null = null) => {
   const o = e.objs[id], a = M.atvDe(e, o)[k];
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
-  const pf = M.pacotesFonte(e, o, a, { para }), p = pf.pac[escolha];
-  pagarCustoAtv(e, o, a.custo, pf.tir[escolha]);
+  const pf = M.pacotesFonte(e, o, a, { para }), p = pf.pac[escolha], org = M.tiposOrigem(e, o);
+  pagarCustoAtv(e, o, a.custo, pf.tir[escolha]); M.anotaOrigem(e, j, org, p);
   if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
@@ -222,6 +222,7 @@ M.esvaziarReservas = (e: Estado) => {
     if (F || C) for (const c of TIPOS) { const f = F ? F.m[c] : 0; r[c] = Math.min(J.reserva[c], f + (C ? C.m[c] : 0)); if (F) F.m[c] = Math.min(f, r[c]); if (C) C.m[c] = r[c] - (F ? F.m[c] : 0); }
     if (!C) J.ficaC = null;
     J.reserva = M.manaQueFica(e, J, r); J.marcada = null; J.restrita = (J.restrita || []).filter((x: ManaRestrita) => x.fica === e.turno.n && e.turno.passo !== 'limpeza');   // restrita com ficaNoTurno (Klauth)
+    M.limitaOrigem(J);
   }
 };
 

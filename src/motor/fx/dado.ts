@@ -4,10 +4,6 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, qtdDe } from '../efeitos';
 
-// quantas manas de Tesouro o plano de pagamento usa (cada Tesouro sacrificado dá uma; 111.10a)
-M.manaDeTesouro = (e: Estado, pl: any) => (pl && pl.passos || []).filter((p: any) => { const o: Obj = e.objs[p.id];
-  return !!o && (M.dadoDe(e, o).sub || []).includes('Treasure'); }).length;
-
 Object.assign(H, {
   rolarDado: {
     campos: ['lados', 'maisPorTesouro', 'moeda'],
