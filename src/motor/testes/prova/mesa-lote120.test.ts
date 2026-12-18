@@ -556,11 +556,11 @@ prova(PI, 'incitada: com três jogadores ataca o outro jogador, não a mim (quan
   andaAte(e, 'manutencao'); andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'atacar') { jogs = p.ops.filter((o: any) => o.a === 'atacar').map((o: any) => o.jog); return p.ops.findIndex((o: any) => o.a === 'atacar' && o.jog === 2); } return ppass(e)(p); });
   ok(jogs.length > 0 && !jogs.includes(0), 'não pode escolher a mim (quem incitou): ' + jogs); ok(vida(e, 2) < 40 || vida(e, 0) >= 40, 'bateu no outro');
 });
-reprovada(PI, 'quando a criatura encantada ataca, o controlador dela perde 2 e eu ganho 2', 'perderVida quem controlador não tira vida de ninguém: só o ganho de 2 acontece', () => {
+prova('Parasitic Impetus', 'quando a criatura encantada ataca, o controlador dela perde 2 e eu ganho 2', () => {
   const e = cena({ campo: [...terr(3, SW), [1, GB]], mao: [[0, PI], A] }); joga(e, PI, alvoN(e, GB)); objN(e, 1, GB).doente = false; const v1 = vida(e, 1), v0 = vida(e, 0);
   andaAte(e, 'manutencao'); andaAte(e, 'principal2', ppass(e)); igual(vida(e, 1), v1 - 2, 'o controlador (oponente) perde 2'); igual(vida(e, 0), v0 + 2 - 4, 'ganhei 2 e levei 4');
 });
-reprovada(PI, 'se a encantada é minha: eu perco 2 e ganho 2 (efeito líquido zero)', 'perderVida quem controlador não tira vida de ninguém: só o ganho de 2 acontece', () => {
+prova('Parasitic Impetus', 'se a encantada é minha: eu perco 2 e ganho 2 (efeito líquido zero)', () => {
   const e = cena({ campo: [...terr(3, SW), [0, GB]], mao: [[0, PI], A] }); objN(e, 0, GB).doente = false; joga(e, PI, alvoN(e, GB)); ataca(e, GB); igual(vida(e, 0), 40); igual(vida(e, 1), 36);
 });
 prova(PI, 'só quando a encantada ataca (outra criatura do dono não dispara)', () => {

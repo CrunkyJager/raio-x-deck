@@ -88,6 +88,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
 | `mao-max.ts` | tamanho máximo de mão (est maoMax de voce, cadaJogador e cadaOponente) | 402.2 |
+| `quem-sem-em.ts` | quem controlador/dono sem em: o objeto do evento (gatilho) ou o 1º alvo | 608.2c |
 | `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira, podeNaoDesvirar: storage lands) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |
 | `masmorras.ts` | infectar e veneno, masmorras, iniciativa, monarca | 309, 701.49, 702.90, 727 |
 | `agentes.ts` | respostas simples às perguntas (a IA de verdade é outra tarefa) | — |

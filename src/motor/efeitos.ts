@@ -269,7 +269,7 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
 // jogadores-alvo legais de um efeito com em:{alvo}
 export function jogsAlvo(e: Estado, i: number, ctx: Ctx) { return (ctx.alvos[i] || []).filter((a: AlvoEscolhido, k: number) => a.jog !== undefined && !ctx.ilegal[i + ':' + k] && !e.jogs[a.jog].saiu).map((a: AlvoEscolhido) => a.jog); }
 // LKI dos objetos afetados (para "controlador/dono" depois que o objeto saiu do campo)
-function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em;
+function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em ?? M.deQuemSemEm(f, ctx);
   if (v && typeof v.alvo === 'number') return (ctx.lki.alvos[v.alvo] || []).filter((l: Obj, k: number) => l && !ctx.ilegal[v.alvo + ':' + k]);
   if (v === 'este' && ctx.lki.este) return [ctx.lki.este]; if (v === 'cadaAtual' && ctx.cadaObj && !objsDe(e, f, ctx).length) return [ctx.cadaObj];
   const os = objsDe(e, f, ctx).map((o: Obj) => M.lkiDe(e, o)), ev = ctx.ev, o = ev && v === 'doEvento' && ev.ev !== 'dano' ? e.objs[ev.id] : null;
