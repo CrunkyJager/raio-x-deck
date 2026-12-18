@@ -57,11 +57,12 @@ Object.assign(H, {
   // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
   // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
   exilar: {
-    campos: ['dura', 'comEste'],   // comEste: "exiled with this" sem dura (Agatha's Soul Cauldron, 607.2a)
-    ok: f => f.dura === undefined || f.dura === 'enquantoNoCampo',
+    campos: ['dura', 'comEste', 'ateSair'],   // ateSair: até o ALVO sair (Calix); comEste: "exiled with this" sem dura (Agatha's Soul Cauldron, 607.2a)
+    ok: f => f.ateSair ? f.dura === 'enquantoNoCampo' && Number.isInteger(f.ateSair.alvo) : f.dura === undefined || f.dura === 'enquantoNoCampo',
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       let F: any = f.comEste && e.objs[ctx.este] ? { id: ctx.este, ts: ctx.lki?.este?.ts ?? e.objs[ctx.este].ts } : null;   // comEste (607.2a)
-      if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
+      if (f.ateSair) { F = objsDe(e, { op: 'exilar', em: f.ateSair }, ctx)[0]; if (!F || F.zona !== 'campo') return; }
+      else if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
       const os = objsDe(e, f, ctx); os.forEach(o => M.mover(e, o.id, 'exilio')); (ctx.exilados ||= []).push(...(ctx.movidos = movidos(e, os.map(o => o.id))));
       if (f.dura && F && os.length) (e.volta || (e.volta = [])).push({ id: F.id, ts: F.ts, ids: ctx.movidos.map((m: Ref) => ({ id: m.id, ts: m.ts })) });
       ctx.resultado = 0; for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') { ctx.resultado++; if (F) e.objs[m.id].exPor = { id: F.id, ts: F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})

@@ -1334,6 +1334,10 @@ export interface RxFx {
    */
   noDe?: RxObjeto;
   /**
+   * op exilar com dura enquantoNoCampo: a volta é quando o alvo {alvo: N} sai do campo, não esta permanente (Calix, Destiny's Hand)
+   */
+  ateSair?: RxObjeto;
+  /**
    * op mover para o exílio: guarda que foi este objeto que exilou (607.2a), para o filtro exiladaPorEste depois
    */
   comEste?: boolean;
