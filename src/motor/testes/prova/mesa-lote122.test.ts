@@ -52,16 +52,17 @@ prova('Echoing Deeps', 'só carta que não é terreno no cemitério (Grizzly Bea
   const e = cena({ mao: [[0, ED], A] }); noCemit(e, 'Grizzly Bears', 0); noCemit(e, 'Grizzly Bears', 1); segue(e);
   M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === ED); const o = objN(e, 0, ED); ok(o, 'Echoing Deeps'); ok(!o.virada); ok(!e.perg || e.perg.tipo === 'acao', 'sem pergunta de cópia');
 });
+const copia = (p: any) => p.tipo === 'escolherCarta' && p.ctx && p.ctx.op === 'copiarPermanente' ? p.ops.findIndex((o: any) => o.a === 'escolherCarta') : -1;   // "you may … as a copy": escolher a carta (ou nenhum)
 const copiaCemit = (viva: number, terreno: string, resp: (p: any) => number) => { const e = cena({ mao: [[0, ED], A] }); noCemit(e, terreno, viva); segue(e); jogaTerreno(e, ED, resp); return e; };
-reprovada('Echoing Deeps', 'com Mountain no MEU cemitério e aceitando: vira cópia da Mountain, ainda Caverna, entra virada', 'o motor só oferece copiar permanente do CAMPO (entrada.ts força zona campo): não pergunta nada e entra como Echoing Deeps desvirado', () => {
-  const e = copiaCemit(0, 'Mountain', ou_(sim)); ok(!objN(e, 0, ED), 'não é mais Echoing Deeps'); const o = objN(e, 0, 'Mountain'); ok(o, 'virou Mountain'); ok(o.virada, 'virada');
+prova('Echoing Deeps', 'com Mountain no MEU cemitério e aceitando: vira cópia da Mountain, ainda Caverna, entra virada', () => {
+  const e = copiaCemit(0, 'Mountain', ou_(sim, copia)); const o = objN(e, 0, ED); igual(M.dadoDe(e, o).n, 'Mountain', 'virou Mountain (o nome copiado, 707.2)'); ok(o.virada, 'virada');
   const d = M.dadoDe(e, o); ok(d.sub.includes('Mountain') && d.sub.includes('Cave'), 'Mountain e Caverna');
 });
-reprovada('Echoing Deeps', 'a cópia dá a mana da cópia: no turno seguinte vira {R}, não {C}', 'mesma causa: a cópia a partir do cemitério não acontece', () => {
-  const e = copiaCemit(0, 'Mountain', ou_(sim)); meuProximo(e, 'principal1'); const o = objN(e, 0, 'Mountain'); ok(o && !o.virada, 'desvirou'); mana(e, 'Mountain'); igual(e.jogs[0].reserva.R, 1, '{R}');
+prova('Echoing Deeps', 'a cópia dá a mana da cópia: no turno seguinte vira {R}, não {C}', () => {
+  const e = copiaCemit(0, 'Mountain', ou_(sim, copia)); meuProximo(e, 'principal1'); const o = objN(e, 0, ED); ok(o && !o.virada, 'desvirou'); mana(e, ED); igual(e.jogs[0].reserva.R, 1, '{R}');
 });
-reprovada('Echoing Deeps', 'qualquer cemitério: terreno só no cemitério do OPONENTE também pode ser copiado', 'mesma causa: a cópia a partir do cemitério não acontece', () => {
-  const e = copiaCemit(1, 'Forest', ou_(sim)); const o = objN(e, 0, 'Forest'); ok(o, 'virou Forest'); ok(M.dadoDe(e, o).sub.includes('Cave'));
+prova('Echoing Deeps', 'qualquer cemitério: terreno só no cemitério do OPONENTE também pode ser copiado', () => {
+  const e = copiaCemit(1, 'Forest', ou_(sim, copia)); const o = objN(e, 0, ED); igual(M.dadoDe(e, o).n, 'Forest', 'virou Forest'); ok(M.dadoDe(e, o).sub.includes('Cave'));
 });
 
 // ───────── The Immortal Sun: {6} artefato lendário; ninguém ativa lealdade; compro uma carta extra na compra; minhas mágicas custam {1} a menos; minhas criaturas +1/+1.
