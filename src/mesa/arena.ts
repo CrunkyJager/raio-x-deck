@@ -13,6 +13,7 @@ import { criarNarrador, indiceDe, nomeDoJogador, type Sessao } from './narrador'
 import { criarPerguntas } from './perguntas';
 import { contarRodada, vencedorDe, jogarAteOFim } from './rodada';
 import { comoSaiu } from './fim';
+import { AJUSTOU } from './ajuste';
 import { bancoProprio } from '../dados/cartas';
 import COB from './cobertura.json';
 
@@ -192,6 +193,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
           s.daVez = p.j;
           const antes = perguntas.usadas();
           k = perguntas.humano(p);
+          if (k === AJUSTOU) continue;   // ✎ ajuste manual: o motor já aplicou e devolveu a prioridade (ajuste.ts)
           // T09: a análise da partida clona o estado aqui (antes da resposta); n = a resposta da tela que decidiu (-1 = automática)
           if (cfg.aoHumano) cfg.aoHumano(e, p, k, perguntas.usadas() > antes ? antes : -1, { rodada: s.rodada, ultAtivo: s.ultAtivo, ultTurno: s.ultTurno });
         } else k = agentes[p.j](e, p);

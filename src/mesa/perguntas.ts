@@ -5,6 +5,7 @@ import { M } from '../motor/index';
 import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { SALA_TEXTO } from './salas';
 import { resumirEfeito, resumirPermanente } from './resumo-efeito';
+import { ehAjuste, aplicarAjuste, AJUSTOU } from './ajuste';
 const MARC_PT: Record<string, string> = { poison: 'veneno', veneno: 'veneno', energy: 'energia', experience: 'experiência', rad: 'radiação', ticket: 'bilhete', loyalty: 'lealdade', charge: 'carga', time: 'tempo', lore: 'saga', oil: 'óleo', shield: 'escudo', stun: 'atordoar' };
 
 /** marcadores de um objeto ou jogador, como a pergunta de proliferar mostra (17/12): "+1/+1 ×3, veneno 1" */
@@ -214,6 +215,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         // ativo = turno de quem decide (a tela não corre o relógio de 5 s na fase principal dele)
         const r = pede('lanca', { ops, mao: mao(), mana, resp: !minha, ativo: e.turno.ativo === s.daVez, pilha: e.pilha.length, reserva: M.somaMana(J.reserva) ? M.fmtMana(J.reserva) : '', passo: e.turno.passo });
         if (r === -1) return passar;
+        if (ehAjuste(r)) { try { aplicarAjuste(s, r.aj); } catch (er) { /* a carta já não está lá: o ajuste não vale */ } return AJUSTOU; }   // ✎ Ajustar a mesa (ajuste.ts)
         const x = ops.find(o => o.v === r);
         return x ? x.k : passar;
       }

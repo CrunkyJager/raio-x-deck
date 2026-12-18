@@ -198,6 +198,8 @@ export interface Motor {
   avancar(e: Estado, parar?: Parar, soPassou?: boolean): any;
   responder(e: Estado, k: number, parar?: Parar): any;
   abe(e: Estado): any;
+  // ajuste.ts: ajuste manual da mesa com a prioridade aberta de j (devolve o texto do registro)
+  ajustar(e: Estado, j: number, aj: import('./ajuste').Ajuste): string;
   // gatilhos.ts
   gatOk(g: any): boolean;
   evento(e: Estado, ev: any, ...resto: any[]): any;
