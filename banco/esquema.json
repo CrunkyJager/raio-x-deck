@@ -1648,7 +1648,7 @@
         },
         "quem": {
           "$ref": "#/$defs/jogador",
-          "description": "quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão (\"that creature's controller may play that card\": Curse of Hospitality)"
+          "description": "quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão (\"that creature's controller may play that card\": Curse of Hospitality); 'dono' = o dono de cada carta (airbend)"
         },
         "em": {
           "$ref": "#/$defs/objeto"
@@ -2439,6 +2439,10 @@
         "um": {
           "type": "boolean",
           "description": "jogar com dura e em todos: escolhe UMA das cartas na resolução (\"choose an exiled card … you may play it this turn\": Dauthi Voidwalker)"
+        },
+        "custoJogar": {
+          "$ref": "#/$defs/mana",
+          "description": "jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: \"its owner may cast it for {2} rather than its mana cost\"; com quem 'dono')"
         },
         "umDoGrupo": {
           "type": "boolean",

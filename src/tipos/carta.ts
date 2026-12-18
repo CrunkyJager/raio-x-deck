@@ -962,7 +962,7 @@ export interface RxFx {
    */
   decide?: 'voce' | 'alvoJogador' | 'ativo';
   /**
-   * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality)
+   * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality); 'dono' = o dono de cada carta (airbend)
    */
   quem?: RxJogador;
   em?: RxObjeto;
@@ -1468,6 +1468,10 @@ export interface RxFx {
    */
   um?: boolean;
   /**
+   * jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: "its owner may cast it for {2} rather than its mana cost"; com quem 'dono')
+   */
+  custoJogar?: RxMana;
+  /**
    * jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar ("you may cast an instant or sorcery spell from among those exiled cards": Chandra, Hope's Beacon)
    */
   umDoGrupo?: boolean;
@@ -1539,6 +1543,7 @@ export interface RxFx {
    * rolarDado: quantos lados tem o dado (d6 = 6)
    */
   lados?: number;
+  moeda?: true;
   /**
    * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
    */

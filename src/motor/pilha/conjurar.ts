@@ -64,10 +64,11 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
 };
 M.altDe = (e: Estado, j: number, o: Obj) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).custo || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
+  if (p && p.custo && !opts.gratis) return p.custo;   // custo da permissão em vez do custo de mana (op jogar custoJogar)
   if (!(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // ou a est podeJogar com qualquerCor ("mana of any type", Tinybones)
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
@@ -265,7 +266,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   const d = M.dadoDe(e, o);
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !(o.zona === 'exilio' && permDe(e, j, o))) return false;
   if (!opts.gratis && !M.vidaPagavel(e, j, (permVida(e, j, o) ? d.vm || 0 : 0) + (M.vidaFlash(e, j, o, {}).vida || 0))) return false;   // 119.4
-  if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
+  if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis && !(M.permJogar(e, j, o) || {}).custo)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o) || M.lampejoMira(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j, o)) return false;
