@@ -496,8 +496,9 @@ function efRamp(L: Leitura): [number, string] {
   return [v.ramp, w.join('; ')];
 
 }
-/** a partir desta nota a carta conta na função básica e não no plano (efPlano aqui, efDe em trocas.ts) */
-export const EF_FUNCAO = 0.6;
+/** quanto da carta ainda conta no plano, pela nota dela na função básica: tudo até 0,3, nada a partir de 0,9, e entre os dois cai aos poucos.
+ *  Era um degrau em 0,6: a carta que perdia um pouco de nota passava a contar cheio no plano e entrava MAIS por ser pior (Glimmer Lens, 18/12) */
+export const partePlano = (ef: number) => Math.max(0, Math.min(1, (0.9 - ef) / 0.6));
 /** compra: quantas cartas, quantas vezes (todo turno, ativação, topo do grimório), recursão, quem mais compra */
 function efCompra(L: Leitura): [number, string] {
   const { A, c, o, B, inst, rep, custoAdj } = L;
@@ -525,8 +526,7 @@ function efCompra(L: Leitura): [number, string] {
     else if (tap && at) { const ca = custoN(at.split(':')[0]); if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (/Activate only|discard|Sacrifice an?/i.test(at)) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
     if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
     if (B && B.draw.fixo >= 2) { x += 0.1 * Math.min(2, B.draw.fixo - 1); w.push(`${B.draw.fixo} cartas de cada vez`); }
-    // o desconto não derruba a carta da função: abaixo de EF_FUNCAO ela passaria a contar cheio no plano e entraria MAIS por ser pior (Glimmer Lens, 18/12)
-    if (B && B.draw.equipar >= 2) { const y = x - 0.08 * (B.draw.equipar - 1); x = x >= EF_FUNCAO ? Math.max(EF_FUNCAO, y) : y; w.push(`custa ${B.draw.equipar} para equipar`); }
+    if (B && B.draw.equipar >= 2) { x -= 0.08 * (B.draw.equipar - 1); w.push(`custa ${B.draw.equipar} para equipar`); }
     x = custoAdj(x, 0.08);
   } else {
     x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
@@ -689,7 +689,7 @@ export function efPlano(A: Analise, c: Carta) {
   if (A.plano && A.plano.voltron && /Creature/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim && !efeitos(c).anexo) x *= 0.6;
   if (/Planeswalker/.test(c.t.split(' // ')[0]) && vp < 0.5 && !A.cmdSupport.includes(c.name) && !fim) x *= 0.6;
   const motorR = motorReduz(A, c); if (motorR) x += 0.3;   // barateia boa parte do deck: peça do tema
-  if (efMax(A, c) >= EF_FUNCAO && !fimB && !motorR) x *= 0.4; // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
+  if (!fimB && !motorR) x *= 0.4 + 0.6 * partePlano(efMax(A, c)); // o valor desta já conta na função básica (menos a que fecha o jogo: isso a função básica não mede)
   return Math.max(0, Math.min(1.6, x));
 }
 // ---------- sinergia com o tema (20/11/2026) ----------

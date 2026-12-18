@@ -3,7 +3,7 @@ import type { Carta, Analise, Faixa, Ref, Dic, Troca } from './tipos';
 import { DB, C, THEMES, themesOf, tribosDe, ehDaTribo, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, roleNames, listPt } from './cartas';
 import { brlTxt, toUsd } from './precos';
 import { concOn, conceptFit, resolveNames } from './conceito';
-import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, EF_FUNCAO, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz, animaCmd, ocupaTerreno } from './efeitos';
+import { efeitos, valorPlano, EF_K, OVERRUN, semLembrete, perfilDeck, efetividade, efMax, partePlano, precisa, PESO_K, USA_CORPOS, REF_CORPOS, comboPar, efPlano, baratoTerreno, KARSTEN_BARATO, fechaJogo, motorReduz, animaCmd, ocupaTerreno } from './efeitos';
 import { EDH_TEMA, edhIdeia, edhNota } from './edh';
 import { TETO_EF, PORTA_EF, PESO_SIN, sinNome, temaSin, sinTema, sinergia, sinTexto, efPlanoTema } from './sinergia';
 import { est } from './estado';
@@ -91,7 +91,9 @@ function triangula(A: Analise, ctx: Dic) {
   // (30–48 cartas com peso cheio) fica sem multiplicador: lá a sinergia engolia remoção e limpa-mesa.
   const sinM = (c: Carta) => 1 + PESO_SIN * sinergia(A, c).s;
   const teto = (c: Carta, v: Dic<number>) => { const m = sinM(c); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.min(x, TETO_EF) * m])); };
-  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), efMax(A, c) >= EF_FUNCAO && !fechaJogo(c) && !motorReduz(A, c) && !animaCmd(A, c) ? {} : { plano: efPlanoTema(A, c) }, ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
+  // a carta boa na função básica conta nela, não no plano; a que fecha o jogo, barateia o deck ou vira criatura com o comandante conta nos dois
+  const planoDe = (c: Carta) => { const m = fechaJogo(c) || motorReduz(A, c) || animaCmd(A, c) ? 1 : partePlano(efMax(A, c)); return m > 0 ? { plano: efPlanoTema(A, c) * m } : {}; };
+  const efDe = (c: Carta) => isLand(c) ? { lands: TAPPED_RX(c) ? 0.9 : 1 } : Object.assign(isMdfcLand(c) ? { lands: 0.5 } : {}, teto(c, efetividade(A, c).v), planoDe(c), ataca && USA_CORPOS && corpo(c) != null ? { corpos: corpo(c) } : {});
   const conta = (c: Carta, q: number) => { const e = efDe(c); for (const k in e) if (listas[k]) for (let i = 0; i < q; i++) listas[k].push(e[k]); };
   const qtd = deckCounts(A);
   for (const c of A.uniq) conta(c, qtd[c.name] || 1);
