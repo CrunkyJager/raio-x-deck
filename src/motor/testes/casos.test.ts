@@ -5547,7 +5547,7 @@ caso('601.2b', 'Fire Covenant: o X de vida é anunciado antes dos alvos e o dano
   const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain'], [1, 'Hill Giant'], [1, 'Grizzly Bears']], mao: [[0, 'Fire Covenant']] }); e.pend = [];
   const fc = e.objs[e.jogs[0].zonas.mao[0]], hg = objN(e, 1, 'Hill Giant'); const tipos: string[] = [];
   M.avancar(e); resp(e, op => op.a === 'conjurar' && op.id === fc.id);
-  for (let g = 0; e.perg && e.perg.tipo !== 'acao' && g < 10; g++) { const p = e.perg; tipos.push(p.tipo); resp(e, (op: any) => p.tipo === 'x' ? op.v === 3 : p.tipo === 'alvo' ? (op.o === hg.id || op.a === 'pronto') : true); }
+  for (let g = 0; e.perg && e.perg.tipo !== 'acao' && g < 10; g++) { const p = e.perg; tipos.push(p.tipo); resp(e, (op: any) => p.tipo === 'x' ? op.v === 3 : p.tipo === 'alvo' ? (p.ops.some((x: any) => x.o === hg.id) ? op.o === hg.id : op.a === 'pronto') : true); }
   igual([tipos[0], tipos[1], e.jogs[0].vida], ['x', 'alvo', 37], 'X antes do alvo; pagou 3');
   resolveCom(e); igual(objN(e, 1, 'Hill Giant'), undefined, 'Hill Giant (3/3) levou os 3');
 });
