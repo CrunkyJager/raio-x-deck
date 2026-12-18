@@ -35,7 +35,7 @@
     <span class="tg">Jogo</span>
     <a href="#mesa" style="--h:318"><span class="ic">casino</span><i>05</i>Mesa simulada</a><a href="#aovivo" style="--h:352"><span class="ic">playing_cards</span><i>06</i>Mesa ao vivo</a>
     <!-- reporte WmMo (16/12): reportar de qualquer tela, sem precisar abrir partida; abre a caixa do rodapé (a do menu ficaria presa nele) -->
-    <button class="rep-topo" onclick={() => window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: {} }))} title="Achou um erro, ficou com dúvida ou tem uma ideia? Conte aqui, de qualquer tela: vai direto para o Felipe">⚑ Reportar</button>
+    <button class="rep-topo" onclick={() => window.dispatchEvent(new CustomEvent('raiox:reportar', { detail: {} }))} title="Achou um erro, ficou com dúvida ou tem uma ideia? Conte aqui, de qualquer tela: vai direto para o Felipe">⚑ Reportar problema</button>
   </nav>
   <div class="empty" id="nodeck" hidden>Nenhum deck analisado ainda. <a href="#lista">Cole uma lista ou escolha um exemplo</a>.</div>
 

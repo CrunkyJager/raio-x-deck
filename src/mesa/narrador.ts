@@ -207,6 +207,7 @@ export function criarNarrador(s: Sessao) {
         diz(j, 'ataque', txt, -1, alvos.find(x => x >= 0) ?? -1); return;
       }
       case 'bloqueia:': despeja(); diz(j, 'bloqueio', txt); return;
+      case 'ajuste manual:': ult = snap(); diz(j, 'ajuste', `Ajuste manual de ${nomeJ(j)}: ${a2}`); return;   // a mudança já está no texto (não sai de novo no antes × depois)
       case 'pensa:':   // T21: o motivo da IA (ia/motivo.ts). T21 p6: com humano na mesa o motivo do oponente fica escondido (cita cartas da mão dele)
         if (humanos.length && !humanos.includes(j)) return;
         despeja(); diz(j, 'pensa', `${nomeJ(j)} (IA): ${a2}`); return;

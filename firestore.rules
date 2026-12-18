@@ -13,8 +13,19 @@ service cloud.firestore {
     }
     // 01/12: cartas do deck fora do banco do motor (src/mesa/faltas.ts). Qualquer visitante grava só nome + data;
     // ninguém lê pelo site (o Claude lê com a conta do projeto: ferramentas/faltas.mjs).
+    // 17/12 (Felipe: fila na nuvem): leitura aberta, o doc é só nome de carta + data (a máquina do GitHub lê sem login).
     match /faltas/{carta} {
-      allow read, delete: if false;
+      allow read: if true;
+      allow delete: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['nome', 'em'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() < 150
+        && request.resource.data.em is timestamp;
+    }
+    // 17/12: cartas dos decks abertos na Mesa (src/mesa/faltas.ts mandarPedidas): só nome + data, sem quem nem qual deck.
+    // Passam na frente do lote do EXARCH. Leitura aberta pelo mesmo motivo das faltas.
+    match /pedidas/{carta} {
+      allow read: if true;
+      allow delete: if false;
       allow create, update: if request.resource.data.keys().hasOnly(['nome', 'em'])
         && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() < 150
         && request.resource.data.em is timestamp;

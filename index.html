@@ -262,11 +262,16 @@ h2 { font-size: 1.45rem; margin-bottom: 4px; }
 .zoom-rep { position: absolute; top: 12px; left: 12px; }
 /* reporte WmMo (16/12): janela de fim da partida (AoVivo.svelte) */
 .fim-fundo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .6); }
-.fim-caixa { background: var(--felt-2); border: 2px solid var(--accent); border-radius: 14px; padding: 24px 26px; width: min(560px, 100%); box-shadow: 0 18px 60px rgba(0, 0, 0, .5); }
+.fim-caixa { background: var(--felt-2); border: 2px solid var(--accent); border-radius: 14px; padding: 24px 26px; width: min(560px, 100%); box-shadow: 0 18px 60px rgba(0, 0, 0, .5);
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }   /* celular com o registro aberto: rola dentro (antes os botões saíam da tela) */
 .fim-caixa.v-bad { border-color: #c0504d; } .fim-caixa.v-good { border-color: #4caf50; }
 .fim-caixa h3 { font-size: 1.6rem; margin: 0 0 8px; }
 .fim-res { font-size: 1.1rem; margin: 0 0 10px; }
 .fim-log { margin: 4px 0 14px; padding-left: 18px; font-size: .95rem; color: var(--ink-2); }
+.fim-reg { max-height: 40vh; overflow: auto; margin: 0 0 14px; padding: 8px 10px 8px 34px; font-size: .88rem; background: rgba(0,0,0,.2); border-radius: 8px; }
+.fim-reg li { margin: 2px 0; } .fim-reg .vt { margin-right: 6px; }
+.fim-ult { margin: 0 0 10px; } .fim-ult summary { cursor: pointer; }
+.btn.mau { border-color: #c0504d; color: #ffb4b0; }   /* Desistir armado (Jogar.svelte: o 2º clique desiste) */
 .fim-bts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
 /* resumo */
@@ -845,7 +850,8 @@ button.pg-pac { cursor: pointer; } button.pg-pac.on { border-color: #e8c15a; box
 /* T53: tela cheia da partida — camada fixa do tamanho da janela; nada rola e os botões não mudam de lugar */
 html:has(.ja.cheia) { overflow: hidden; }
 .ja.cheia { position: fixed; inset: 0; z-index: 25; height: 100dvh; box-sizing: border-box; border: 0; border-radius: 0; padding: 8px 12px; gap: 6px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; overflow: clip; }  /* clip: o foco num botão não rola a mesa */
-.ja-topo { display: flex; align-items: center; gap: 8px; } .ja-topo .ja-fases { flex: 1; } .ja-tb { display: flex; gap: 6px; flex: none; }
+.ja-topo { display: flex; align-items: center; gap: 8px; } .ja-topo .ja-fases { flex: 1; } .ja-tb { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) { .ja-topo { flex-wrap: wrap; } .ja-topo .ja-fases { flex-basis: 100%; } .ja-tb { flex: 1 1 100%; justify-content: flex-start; } }   /* celular: a barra de cima quebra linha (Som, Tela cheia e Ajustar ficavam fora da tela) */
 .ja.cheia .ja-mesa { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .ja.cheia .ja-mao { height: clamp(116px, 15vh, 176px); padding-top: 12px; } .ja.cheia .jc.mao { width: clamp(74px, 10.5vh, 112px); }
 .ja.cheia .ja-campo::after, .ja.cheia .ja-outros::after, .ja.cheia .ja-lug .ja-terras::after { content: none; }
@@ -935,6 +941,15 @@ html:has(.ja.cheia) { overflow: hidden; }
 .jc.ok { box-shadow: 0 0 0 2px var(--verde), 0 0 18px rgba(95, 211, 141, .8); }
 .jc.atk.atkNovo { animation: x1Atk 1.2s ease-in-out 2; }   /* reporte kanQQELi (16/12): pisca 2 vezes quando começa a atacar, depois fica só a borda */
 .jc.entra, .ja-tc.entra { animation: x1Entra .6s cubic-bezier(.2, 1.4, .4, 1); }
+/* alvo clicando na mesa (plano mesa-amigos 6.3): os alvos acendem em vermelho, o resto apaga um pouco; preso (Aura/Equipamento) sobe para dar para tocar */
+.ja.am-on .am-ok { cursor: crosshair; outline: 3px solid #ff6b5e; outline-offset: 1px; box-shadow: 0 0 16px rgba(255, 107, 94, .85); animation: amPulsa 1.4s ease-in-out infinite; }
+.ja.am-on .am-ok:hover { outline-color: #ffd36b; box-shadow: 0 0 22px rgba(255, 211, 107, .95); }
+.ja.am-on .ja-bar.am-ok { border-radius: 8px; }
+.ja.am-on .ja-lug .jc:not(.am-ok):not(:has(.am-ok)), .ja.am-on .ja-tc:not(.am-ok) { filter: brightness(.6); }
+.jc-pilha > .jc.an.am-sobe { z-index: 6; transform: translateY(-45%); }
+.am-dica { margin: 4px 0 0; color: #ffb3aa; font-weight: 600; }
+@keyframes amPulsa { 50% { box-shadow: 0 0 6px rgba(255, 107, 94, .45); } }
+@media (prefers-reduced-motion: reduce) { .ja.am-on .am-ok { animation: none; } }
 /* escolha com cartas: janela grande em carrossel */
 .ja-z.abre { cursor: pointer; } .ja-z.abre:hover { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(200, 155, 60, .35); }
 .ja-pilha { width: 100%; box-sizing: border-box; text-align: left; margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(10, 16, 32, .75); border: 1px solid #2a3b60; max-height: 38vh; overflow: auto; }
@@ -958,6 +973,7 @@ html:has(.ja.cheia) { overflow: hidden; }
 .jgo.esc.on img, .jgo.esc.on .mtok { border-color: var(--ouro); box-shadow: 0 0 0 2px #000, 0 0 28px rgba(242, 196, 106, .75); transform: translateY(-4px); }
 .jgo.esc .pg-v { top: -10px; left: auto; right: -8px; width: 30px; height: 30px; }
 .jgo.esc small { font-size: .85rem; }
+.ja-tec { display: block; margin-top: 4px; font-size: .76rem; color: #9fb0cf; }
 .ja-esc-dica { margin: 0; font-size: .82rem; color: #9fb0cf; padding-top: 6px; border-top: 1px solid #2a3b60; }
 .ja-esc footer { display: flex; flex-wrap: wrap; gap: 10px; }
 /* pagamento: fontes marcadas brilham como o ataque */
@@ -977,6 +993,10 @@ html:has(.ja.cheia) { overflow: hidden; }
 @media (max-width: 900px) { .ja.cheia .ja-mao { background: #080d1ae6; } .ja.n2 .ja-mesa, .ja.n3 .ja-mesa, .ja.n4 .ja-mesa { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "s1" "s2" "s3" "s0"; } .ja-lug { min-height: 260px; } .ja-pl { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ja *, .ja { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .ja-mesa, .ja.n2 .ja-mesa { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "s1" "s2" "s3" "s0"; } .ja-lug { max-height: 300px; } .ja-meio { height: auto; } .ja-palco { height: 220px; } .ja-evim { width: 150px; } .jc.mao { width: 84px; } .ja-lado { grid-template-columns: 1fr; } .ja { padding: 8px; } }
+/* 18/12 (WARLOCK): celular em tela cheia com 3-4 jogadores: a regra .ja.cheia.n3/.n4 acima punha 2 linhas minmax(0, fr) por cima do
+   "none" e a linha do centro (a pergunta) ficava com 0 px, por baixo do lugar do oponente (não dava para clicar em Atacar).
+   A mesa cresce com o conteúdo e a .ja.cheia rola (overflow: auto no celular). */
+@media (max-width: 900px) { .ja.cheia .ja-mesa, .ja.cheia.n3 .ja-mesa, .ja.cheia.n4 .ja-mesa { min-height: auto; grid-template-rows: none; } .ja.cheia { scroll-padding-bottom: calc(clamp(116px, 15vh, 176px) + 8px); } }
 .j-mao { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .j-mao .mc { width: 92px; }
 .vlog2 { padding: 16px 18px; border-radius: 16px; background: var(--felt-2); border: 1px solid var(--line); }
@@ -1000,10 +1020,13 @@ html:has(.ja.cheia) { overflow: hidden; }
 .rep-junto { font-size: .85rem; color: var(--ink-2); } .rep-junto ul { margin: 6px 0 0; padding-left: 18px; } .rep-junto li { overflow-wrap: anywhere; }
 .rep-bts { display: flex; gap: 10px; justify-content: flex-end; }
 .rep-linha { display: flex; justify-content: flex-end; margin-top: 6px; } .rep-errado { opacity: .8; font-size: .8rem; } .rep-errado:hover { opacity: 1; } .rep-disse { margin: 0; padding: 8px 10px; border-left: 3px solid var(--warn, #e0a040); background: rgba(255,255,255,.04); font-size: .92rem; }
+.rep-oracle { margin: 0 0 8px; padding: 6px 10px; max-height: 9em; overflow: auto; font-size: .85rem; white-space: pre-line; background: rgba(255,255,255,.04); border-radius: 6px; }
 .rep-ok { margin: 0; font-size: 1.1rem; color: #5fd38d; font-weight: 600; } .rep-erro { margin: 0; color: #ff8a7a; }
 .vpausa { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--ink-2); cursor: pointer; padding: 4px 8px; }
 .vpausa input { accent-color: var(--accent); width: 16px; height: 16px; }
 .vpausou { margin: 6px 0 0; font-size: .85rem; color: var(--accent-2); }
+.ja-aviso { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,190,60,.14); border: 1px solid rgba(255,190,60,.5); font-size: .9rem; animation: jaAviso .3s ease-out both; }
+@keyframes jaAviso { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .ja > .vreg { margin: 10px 0 0; }
 .vlog2 ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 260px; overflow-y: auto; font-size: .92rem; color: var(--ink-2); }
 .vlog2 li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 5px 8px; border-radius: 8px; }
@@ -1144,7 +1167,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 </head>
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
-<script>window.RAIOX_V = "202612161807";</script>
+<script>window.RAIOX_V = "202612180930";</script>
 
 <script src="oponentes.js?v=202612040905"></script>
 <script type="module" src="/src/main.ts"></script>

@@ -88,6 +88,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
+| `ajuste.ts` | `M.ajustar`: corrigir a mesa à mão na Mesa (vida, veneno, marcador, virar, mover de zona) com a prioridade aberta; sem substituição nem gatilho, depois as ações de estado | 704 |
 | `mao-max.ts` | tamanho máximo de mão (est maoMax de voce, cadaJogador e cadaOponente) | 402.2 |
 | `quem-sem-em.ts` | quem controlador/dono sem em: o objeto do evento (gatilho) ou o 1º alvo | 608.2c |
 | `desvirar.ts` | etapa de desvirar: o que desvira (naoDesv, naoDesvira, podeNaoDesvirar: storage lands) e os tetos maxDesvirar (Winter Orb, Static Orb) | 502.3 |

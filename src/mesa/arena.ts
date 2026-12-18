@@ -11,7 +11,9 @@
 import { M } from '../motor/index';
 import { criarNarrador, indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { criarPerguntas } from './perguntas';
-import { contarRodada, vencedorDe } from './rodada';
+import { contarRodada, vencedorDe, jogarAteOFim } from './rodada';
+import { comoSaiu } from './fim';
+import { AJUSTOU } from './ajuste';
 import { bancoProprio } from '../dados/cartas';
 import COB from './cobertura.json';
 
@@ -168,6 +170,8 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       P: e.jogs.map((J: any, j: number) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, mortoT: st[j].mortoT || undefined, quem: J.saiu && quem[j] && (J.vida <= 0 || J.zonas.grimorio.length) ? quem[j] : undefined,   // grimório vazio com vida: ninguém derrubou
         st: { ...st[j], viu: [...st[j].viu], mao: J.zonas.mao.map((id: number) => indiceDe(s, e.objs[id])).filter((i: number) => i >= 0) } })) };
   }
+  const saiuT: (number | undefined)[] = e.jogs.map(() => undefined);
+  const notaSaidas = () => { for (const J of e.jogs) if (J.saiu && saiuT[J.i] === undefined) saiuT[J.i] = s.rodada; };
   function rodar() {
     if (cfg.leve) return rodarLeve();
     let cheioVivo = false;
@@ -175,8 +179,13 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     try {
       if (!comecou) { comecou = true; narrador.foto(-1); M.avancar(e); narrador.despeja(); }
       while (e.perg && !e.fim) {
-        narrador.despeja();
+        narrador.despeja(); notaSaidas();
         if (s.rodada > TMAX) break;
+        // 16/12 ("quando perco a partida some sem tela"): você saiu e a mesa seguia lance a lance entre as IAs, sem nada
+        // para você decidir (minutos de espera). Agora o resto corre sem narrar, só para saber quem vence (rodada.ts)
+        if (humanos.length && humanos.every(j => e.jogs[j].saiu)) {
+          M.ouvir(e, null); jogarAteOFim(e, (ee: any, p: any) => agentes[p.j](ee, p), TMAX, s); notaSaidas(); M.ouvir(e, narrador.ouvinte); break;
+        }
         if (e.campo.length > CAMPO_MAX_VIVO) { cheioVivo = true; break; }
         const p = e.perg;
         let k: number;
@@ -184,6 +193,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
           s.daVez = p.j;
           const antes = perguntas.usadas();
           k = perguntas.humano(p);
+          if (k === AJUSTOU) continue;   // ✎ ajuste manual: o motor já aplicou e devolveu a prioridade (ajuste.ts)
           // T09: a análise da partida clona o estado aqui (antes da resposta); n = a resposta da tela que decidiu (-1 = automática)
           if (cfg.aoHumano) cfg.aoHumano(e, p, k, perguntas.usadas() > antes ? antes : -1, { rodada: s.rodada, ultAtivo: s.ultAtivo, ultTurno: s.ultTurno });
         } else k = agentes[p.j](e, p);
@@ -195,7 +205,9 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     else { const v = vencedorDe(e); venc = v.venc; if (v.tempo) fimTipo = 'tempo'; }
     narrador.diz(venc, 'fim', fimTipo === 'campo' ? `Campo cheio (mais de ${CAMPO_MAX_VIVO} objetos): ${nomeDoJogador(s, venc)} controla a mesa e vence` : fimTipo === 'tempo' ? `Acabou o tempo (${TMAX} rodadas): ${nomeDoJogador(s, venc)} na frente` : `${nomeDoJogador(s, venc)} vence a mesa na rodada ${s.rodada}`);
     const ordem: number[] = []; for (let i = 0; i < n; i++) ordem.push((e.turno.primeiro + i) % n);
-    return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {} })), log: s.log, quadros: s.quadros, lacs, motor: 'novo', ...(hu ? { decisoes: perguntas.registro } : {}) };
+    notaSaidas();
+    const nomeCmd = (id: string) => (e.objs[+id] ? e.objs[+id].n : null);
+    return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {}, ...(J.saiu ? { como: comoSaiu(J, nomeCmd), saiuT: saiuT[J.i] } : {}) })), log: s.log, quadros: s.quadros, lacs, motor: 'novo', ...(hu ? { decisoes: perguntas.registro } : {}) };
   }
-  return { rodar, continua: perguntas.continua };
+  return { rodar, continua: perguntas.continua, estado: () => e };   // estado: a prévia do combate (worker.ts) joga numa cópia dele
 }

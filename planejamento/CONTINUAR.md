@@ -1,11 +1,51 @@
 # Continuar o Raio-X (de casa ou amanhã)
 
-Atualizado em 16/12/2026 13h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
+Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo primeiro e, ao parar, ATUALIZA este arquivo (seção "Estado"), faz commit e push. Assim a próxima sessão, seja de casa ou do trabalho, começa daqui.
 
 **Decidi sem você (revisar) — 04/12 tarde:**
 - Juntei a cadeia T27 parte 2 (v0.196.0): banco de 30 não piorou (−0,8 × −1,1 da main, 20 decks em comum; os outros 10 estouraram 50 min: o motor ainda é lento no CI).
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
+
+## 18/12 ~9h — main = v0.318.0
+- **v0.317** = 500 cartas novas e lotes 94–124; **v0.318** = atalhos de teclado, "✎ Ajustar a mesa", lote 122 e conserto-fam1. Bateria verde (Vitest 11164, erros 0). Banco de 30 NÃO rodado nestas duas.
+- **Ideia do Felipe (18/12): cara de site de Magic, não de relatório.** Entrada quase só com a caixa da lista; ao colar, vai para uma tela que comenta o deck, às vezes falando mal dele. Proposta respondida: abrir com a arte do comandante e o veredito, deck em imagens por tipo, "Jogar com este deck" sempre à vista, frase ácida sempre tirada de um problema real e com o conserto do lado (dá para desligar). Perguntei se faço o desenho das duas telas; **sem resposta: não mexer no site antes dela.**
+- `raiox-testes` escondia falhas do Vitest (o resumo cortava o total); consertado em 18/12.
+
+## 17/12 ~10h — main = v0.315.0
+- **v0.315** = Mesa do WARLOCK com os reportes de 16/12: bloqueio sem clique a mais, proliferar explicado, "Passar até algo novo acontecer", janela de fim de partida, "Reportar problema" no cabeçalho e Oracle no reporte de carta. Bateria = base.
+- **prova-cartas** = dc7554ce: 100 cartas novas do SPIRITSEER (blocos de 25 em 4 máquinas). Banco 4309 cartas, motor joga 4309; as 100 novas ainda sem prova em jogo.
+- Na nuvem: EXARCH 95–98 (bloco de 100, mede tokens), WRAITHSEER conserto-lote94, WARLOCK mesa-nuvem-2 (janela de fim no navegador, animação da masmorra, plano "jogar com os amigos" em planejamento/mesa-amigos.md).
+- **Decidi sem você (revisar):** o plano de jogar com os amigos é só documento; nenhum código de rede antes do seu ok.
+- Falta você: publicar as regras do Firestore (fila de cartas pedidas).
+
+## 17/12 manhã — main = v0.314.0
+- **v0.314** = junta-314 (EXARCH 90–93, consertos por família, Vivi). Banco de 30 30/30, +0,80, 0 pioram. Bateria verde (erros 0, Vitest 7422).
+- Na nuvem (17/12 ~09h20): EXARCH lote 94 (→ prova-nuvem-94), WRAITHSEER Nyx Lotus + mana por devoção (→ conserto-nuvem-94), WARLOCK reportes dos testers de 16/12 (→ mesa-nuvem-1712: bloqueio do comandante, proliferar, "passar até", tela de fim de partida, reportar fora da partida e por carta).
+- Ordens de casa (94–103) não vieram para cá: refeitas com lista-lote.sh. Um EXARCH e um WRAITHSEER por vez (tokens).
+
+## 16/12 ~23h20 — PC de casa desligado (Felipe encerrou o dia)
+- **junta-314** (enviado) = main + prova-cartas 7932b1cf, candidata à v0.314. Falta: conferir o banco de 30 (run 49956578302, portão), CHANGELOG e RAIOX_V, bateria toda, e só então juntar na main.
+- Lotes 94–103 e dois consertos (Nyx Lotus + família mana; cartas com "falta") foram disparados e CANCELADOS a pedido do Felipe, sem resultado. As ordens estão prontas no PC de casa (~/oficina/ordem-nuvem-lote94…103.md e ordem-nuvem-wraith-94a/94b.md).
+
+## 16/12 ~23h — em casa (lote 93 e Vivi)
+- **prova-cartas = 7932b1cf**: juntados conserto-nuvem-92v e prova-nuvem-93. Cartas testadas: 2820 de 4209. Depois de juntar: check ok e os testes dos lotes 90–93 + casos-familias verdes (678); a bateria toda rodou só em cada ramo separado.
+- **Lote 93 (EXARCH):** 23 verdes, 1 reprovada (Nyx Lotus: a mana modal por devoção nunca é oferecida). Grave Researcher e Razorgrass Ambush: Oracle conferido no Scryfall, bate. As 10 consertadas dos lotes 88–91 estão PROVADAS.
+- **Vivi no banco de 30:** não era lentidão. O Worker quebrava na partida 324 (cópia da Mizzix's Mastery com sobrecarga se exilava no meio) e a página esperava 2 h. Consertado no prova-cartas; o teste de trocas termina em 80 s. O banco_mesa.py agora para na hora se o motor falhar.
+- **Abertas:** Nyx Lotus e a Família mana (82 fontes). Nada rodando na nuvem; lote 94 NÃO disparado.
+- **Próximo:** levar o prova-cartas à main (versão nova) com o banco de 30 como portão.
+
+## 16/12 ~19h — PC desligado (estado ao desligar)
+- prova-nuvem-91 juntado no prova-cartas (1548735b). Rodando na nuvem (seguem com o PC desligado): EXARCH 92 (49913832373 → prova-nuvem-92, reprova as 10 consertadas do 87), WRAITHSEER 8990 (49909361426 → conserto-nuvem-8990, inclui a família spree: Lively Dirge do 91), WRAITHSEER 91 (49913898871 → conserto-nuvem-91: Druid Class, Ingenious Artillerist, Intruder Alarm), banco de 30 v0.313 (49909485882, portão).
+- Ao voltar: `gh run list`; `raiox-esteira exarch 92 ""`; `raiox-esteira wraith conserto-nuvem-8990` e `... conserto-nuvem-91`; anotar o portão do banco 30 no CHANGELOG.
+
+## 16/12 noite — main = v0.313.0 (Felipe foi para casa)
+- **Em casa:** ler `planejamento/CASA.md` primeiro (montar a máquina pelo repo privado `personalidade-claude`, que tem senhas e logins; depois `/raiox`).
+- **v0.313** = junção da nuvem: EXARCH lotes 76–89 + consertos do WRAITHSEER por família. Bateria verde (erros 0, Vitest 5236). Banco de 30 NÃO rodado nesta versão: rodar como portão na próxima.
+- **Objetivo novo (Felipe 16/12):** site livre para JOGAR com os amigos em call (Scryfall + Moxfield + Untap + o que gostamos do Arena). A Mesa é a frente principal; provar cartas é apoio. Ele perguntou o que muda e eu respondi, mas NÃO mudou nada ainda.
+- **Adeptos na nuvem (rodam com o PC desligado):** EXARCH lote 91 (run 49909297919 → prova-nuvem-91); WRAITHSEER conserto-nuvem-87 (49895018065) e conserto-nuvem-8990 (49909361426: terras de depósito + Relentless Assault, Seize the Day, Smuggler's Surprise, Fiery Confluence, Orim's Chant). Ao terminar: `raiox-esteira exarch 91 ""` / `raiox-esteira wraith <ramo>` (juntam no prova-cartas).
+- prova-cartas já tem a main v0.313 + prova-nuvem-90 + conserto-nuvem-falta1 (a próxima junção na main deve ser limpa).
+- Ferramentas do líder: `planejamento/lider/` (copiar para ~/oficina em casa).
 
 ## 16/12 tarde — main = v0.311.0
 - **v0.311** = lotes 133–134, provas 58–62, eminência do comando (Edgar), consertos das reprovadas, Mesa do WARLOCK (Dungeon Descent, veneno na tela). Banco de 30 −0,08 contra a v0.310, 30 de 30, 0 pioram.

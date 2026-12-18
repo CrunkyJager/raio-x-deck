@@ -29,6 +29,11 @@ export function listaDoDeck(A: { cmds?: { name: string }[]; cards?: { name: stri
   return [...(A.cmds || []).map(c => `Comandante: ${c.name}`), ...[...q].map(([n, k]) => `${k} ${n}`)];
 }
 
+/** "Reportar esta carta" (17/12): o texto já vai com o nome e o Oracle da carta, para quem lê saber de que carta e de
+ *  qual texto se fala sem abrir o Scryfall. Sem Oracle (carta fora da base), só o nome. */
+export const textoDaCarta = (nome: string, oracle: string | null | undefined, texto: string) =>
+  `[carta: ${nome}]${oracle ? `\nOracle: ${oracle.trim()}` : ''}\n\n${texto.trim()}`;
+
 const corta = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** o registro vai com as linhas mais novas: corta do começo se passar do limite */
 const cortaRegistro = (l: string[]) => { let s = l.join('\n'); while (s.length > LIMITE.registro && l.length) { l = l.slice(1); s = l.join('\n'); } return s; };

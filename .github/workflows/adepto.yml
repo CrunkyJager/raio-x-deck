@@ -12,15 +12,17 @@ on:
       saida: { description: 'ramo para onde envia (criado se não existe)', required: true }
       modelo: { description: 'claude-opus-5-5 ou claude-sonnet-5-5', required: true, default: 'claude-opus-5-5' }
       id: { description: 'marca única para achar o run', required: true }
+      linha: { description: 'sim = linha de montagem: junta na prova-cartas e abre a próxima estação (ferramentas/linha/linha.py)', required: false, default: 'nao' }
 permissions:
   contents: write
+  actions: write   # linha de montagem abre a próxima máquina
 concurrency:
   group: adepto-${{ inputs.saida }}   # dois no mesmo ramo de saída esperam a vez
   cancel-in-progress: false
 jobs:
   trabalha:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     steps:
       - name: modelo permitido
         env: { MODELO: '${{ inputs.modelo }}' }
@@ -48,18 +50,23 @@ jobs:
           set -o pipefail
           {
             echo "Você é o $PAPEL do Raio-X, trabalhando sozinho numa máquina do GitHub (tarefa fechada: ninguém responde perguntas)."
-            echo "Leia CLAUDE.md, CONTRIBUINDO.md e planejamento/adeptos/ do seu papel. Sem nice nem raiox-pesado: a máquina é só sua."
+            echo "Leia CONTRIBUINDO.md. Do guia do seu papel (planejamento/adeptos/) leia só o trecho que precisar, com grep: os arquivos são grandes e cada leitura é paga de novo a cada passo (Felipe 17/12: gasto de tokens). Sem nice nem raiox-pesado: a máquina é só sua."
             echo "Faça commits em português no ramo atual ($SAIDA); NÃO dê push (o passo seguinte envia). No fim escreva um resumo curto em RESUMO-NUVEM.md (o que fez, verdes/reprovadas, testes rodados) e NÃO faça commit dele."
             echo; echo "ORDEM:"; echo "$ORDEM"
           } > /tmp/ordem.txt
-          claude -p "$(cat /tmp/ordem.txt)" --model "$MODELO" --permission-mode bypassPermissions --max-turns 400 2>&1 | tail -200 | tee /tmp/claude.log
+          # --tools: só as ferramentas usadas (Locum 13/11: base 48k → ~10k tokens relidos a cada passo)
+          # Felipe 17/12: medir tokens por máquina (lote de 25 × de 10): o json final traz usage e custo
+          claude -p "$(cat /tmp/ordem.txt)" --model "$MODELO" --permission-mode bypassPermissions --max-turns 400 --tools 'Bash,Read,Edit,Write,Grep,Glob'  --output-format json > /tmp/claude.json 2>/tmp/claude.log || true
+          python3 -c "import json;j=json.load(open('/tmp/claude.json'));u=j.get('usage',{});print('TOKENS', 'entrada', u.get('input_tokens'), 'cache_lido', u.get('cache_read_input_tokens'), 'cache_criado', u.get('cache_creation_input_tokens'), 'saida', u.get('output_tokens'), 'turnos', j.get('num_turns'), 'custo_usd', j.get('total_cost_usd'), 'min', round((j.get('duration_ms') or 0)/60000,1))" | tee /tmp/tokens.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
+          python3 -c "import json;print(json.load(open('/tmp/claude.json')).get('result','')[-3000:])" | tee -a /tmp/claude.log || true
       - name: envia
         if: always()
         env: { SAIDA: '${{ inputs.saida }}' }
         run: |
           [ -f RESUMO-NUVEM.md ] && mv RESUMO-NUVEM.md /tmp/ && cat /tmp/RESUMO-NUVEM.md >> "$GITHUB_STEP_SUMMARY"
           git status --short | head -20
-          git push origin "HEAD:refs/heads/$SAIDA"
+          git bundle create /tmp/saida.bundle HEAD --not --remotes=origin 2>/dev/null || true
+          for i in 1 2 3; do git push origin "HEAD:refs/heads/$SAIDA" && exit 0; echo "push falhou ($i/3), tentando de novo"; sleep 30; done; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,4 +74,20 @@ jobs:
           path: |
             /tmp/RESUMO-NUVEM.md
             /tmp/claude.log
+            /tmp/tokens.txt
+            /tmp/saida.bundle
           retention-days: 7
+      - name: linha de montagem (próxima estação)
+        if: success() && inputs.linha == 'sim'
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          PAPEL: '${{ inputs.papel }}'
+          SAIDA: '${{ inputs.saida }}'
+          LINHA_LIGADA: '${{ vars.LINHA_LIGADA }}'
+          LINHA_MAX: '${{ vars.LINHA_MAX }}'
+          LINHA_TETO_DIA: '${{ vars.LINHA_TETO_DIA }}'
+          LINHA_SPIRIT: '${{ vars.LINHA_SPIRIT }}'
+          LINHA_META_RANK: '${{ vars.LINHA_META_RANK }}'
+        run: |
+          git fetch -q origin main && git show origin/main:ferramentas/linha/linha.py > /tmp/linha.py
+          python3 /tmp/linha.py estacao "$PAPEL" "$SAIDA"

@@ -2,6 +2,41 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.319.0 — 18/12/2026 · Mesa: prévia do combate
+- Ao atacar ou bloquear, a Mesa mostra quem morre (caveira na carta), a vida que fica e LETAL; é a conta de "se ninguém fizer mais nada" e não mexe na partida.
+- Celular em tela cheia com 3–4 jogadores: a pergunta não fica mais escondida atrás do lugar do oponente.
+
+## v0.318.0 — 18/12/2026 · Mesa: atalhos de teclado e corrigir a mesa à mão
+- Teclado: Espaço/Enter = botão principal, Z = desfazer, A = todas as criaturas atacam, setas escolhem a carta, Esc mostra a mesa. Segurar a tecla não repete; conferido jogando no navegador.
+- "✎ Ajustar a mesa": vida, veneno, marcadores, virar e mover carta à mão quando uma carta joga só em parte; fica no registro e o Desfazer volta. Com ele aberto os atalhos ficam desligados.
+- Cartas: lote 122 provado (20 de 24 verdes) e 1ª família de consertos do WRAITHSEER.
+
+## v0.317.0 — 18/12/2026 · 500 cartas novas e lotes 94–124 provados em jogo
+- Banco: 500 cartas novas escritas do Oracle (4.709 no total); 3.370 testadas em jogo.
+- Provas do EXARCH: lotes 94–121, 123 e 124 (o 122 se perdeu no envio e está sendo refeito).
+- Consertos do WRAITHSEER por família: resguardo com custo que não é mana, hexproof × ward × shroud, proliferar mais de uma vez, mana phyrexiano fora da conjuração, imposto de ataque contra planeswalker, convocar sem depender da ordem, novos alvos da cópia, restrição entre alvos, topo do grimório com N = 0.
+- Testes: lacuna declarada na carta não conta como regra quebrada; 4 fontes de mana novas com a condição delas (Great Hall of the Citadel, Power Depot, Lazotep Quarry, Food Chain).
+- Abertas: as reprovadas dos lotes 96–108 e 113–124 (planejamento/provas-falhas.md).
+
+## v0.316.0 — 17/12/2026 · Mesa: janela de fim, masmorra suave e plano de jogar com os amigos
+- Janela de fim conferida no navegador (1×1 e mesa de 4); no celular a caixa rola por dentro; Esc fecha; "Desistir" pede um 2º clique.
+- Animação da masmorra: as cartas já nascem no tamanho final, a escolhida acende, entrada suave; sem movimento com "reduzir movimento".
+- planejamento/mesa-amigos.md: plano para jogar com os amigos (Realtime Database + mesma semente; 7 fases) e as 5 ajudas que mais faltam na Mesa.
+
+## v0.315.0 — 17/12/2026 · Mesa: reportes dos testers de 16/12
+- Bloqueio: clique a mais não vira outro bloqueador (a resposta só vale com a pergunta dela aberta; reporte Safana × Voja).
+- Proliferar explica o que faz e mostra os marcadores de cada opção.
+- "Passar até algo novo acontecer" (para com mágica/gatilho do oponente ou ataque contra você) e aviso dos gatilhos do oponente ao passar.
+- Janela de fim: quem venceu, em que turno e como cada um saiu, com Jogar de novo / Ver registro / Reportar.
+- "Reportar problema" no cabeçalho de qualquer tela; reporte de carta leva o Oracle.
+
+## v0.314.0 — 17/12/2026 · Nuvem: EXARCH lotes 90–93 e consertos por família
+- Provas do EXARCH (lotes 90–93) e consertos do WRAITHSEER: terras de depósito, família spree (custo por modo), "não desvira" fora do 'este' (Intruder Alarm, Dance of the Dead), "that much/that many" em gatilho de grupo (Ingenious Artillerist), P/R que acompanha a contagem (Druid Class, Svogthos), "It" depois de escolha sem alvo, Orim's Chant, Relentless Assault, Seize the Day, Fiery Confluence.
+- Banco de 30: o Vivi não era lento, o Worker quebrava (sobrecarga repetia o exílio da Mizzix's Mastery); banco_mesa.py para na hora se o motor falhar.
+- Abertas: Nyx Lotus (mana por devoção) e família mana; lotes 94–103 prontos, não disparados.
+- Banco de 30 (run 49956578302, 15 máquinas): 30 de 30, média +0,80, 4 melhoram, 0 pioram.
+- Bateria: Stangg 9,5 · Krenko 32,0 · Lathril 10,5 · Edgar 48,0 · turno 9,3 · erros 0 · lacunas 267 · Vitest 7422 ok · carga 0,92 MB.
+
 ## v0.313.0 — 16/12/2026 · Junção da nuvem: EXARCH lotes 76–89 e consertos por família
 - Entra na main o trabalho dos adeptos na nuvem: provas do EXARCH (lotes 76–89) e consertos do WRAITHSEER por família (custo da própria fonte em mana, cavar "any number of", tirar marcadores de várias permanentes (Tekuthal), energia X (Chthonian Nightmare), dano que exila se morrer (Spikefield Hazard), prevenir e devolver (Deflecting Palm), combinação de cores, lutar em pares…).
 - Junção: improvisar numa função só (estado/lembrancas.ts); X anunciado ao ativar foi para pilha/xAlvo.ts (M.opsXAtivar); esquema juntado campo a campo e carta.ts regerado.

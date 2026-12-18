@@ -33,6 +33,10 @@ const SEM_CENA: Record<string, string> = {
   'Tainted Isle': 'o B pede um Pântano: o próprio Pântano paga o B',
   'Tainted Peak': 'o B pede um Pântano: o próprio Pântano paga o B',
   'Tainted Wood': 'o B pede um Pântano: o próprio Pântano paga o B',
+  'Food Chain': 'exilar criatura sua: escolha de quem joga, e só para mágica de criatura',
+  'Great Hall of the Citadel': 'só para mágica lendária (cena com lendária abaixo)',
+  'Lazotep Quarry': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
+  'Power Depot': 'a cor é só para mágica ou habilidade de artefato (cena com artefato abaixo)',
   'Phyrexian Altar': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
   'Phyrexian Tower': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
 };
@@ -78,6 +82,15 @@ test("Baldur's Gate: {2},{T}: X de uma cor, X = outros Portões", () => {
 test('Fabrication Foundry: {W} só para mágica de artefato', () => {
   expect(pode([[0, 'Fabrication Foundry'], ...vezes(3, 'Wastes')], 'Hedron Archive')).toBe(true);
   expect(pode([[0, 'Fabrication Foundry'], [0, 'Wastes']], 'Thalia, Guardian of Thraben')).toBe(false);
+});
+test('Great Hall of the Citadel: {1},{T}: duas manas, só para mágica lendária', () => {
+  expect(pode([[0, 'Great Hall of the Citadel'], [0, 'Wastes']], 'Thalia, Guardian of Thraben')).toBe(true);
+  expect(pode([[0, 'Great Hall of the Citadel'], [0, 'Wastes']], 'Storm Crow')).toBe(false);
+});
+test('Power Depot: a cor só para artefato; o {C} paga qualquer uma', () => {
+  expect(pode([[0, 'Power Depot']], 'Esper Sentinel')).toBe(true);
+  expect(pode([[0, 'Power Depot']], 'Llanowar Elves')).toBe(false);
+  expect(pode([[0, 'Power Depot']], 'Sol Ring')).toBe(true);
 });
 // regra (605.3a, 602.2b): o custo da habilidade de mana pago com a própria fonte entra no plano automático, e o efeito a mais
 // que só mexe nela (605.3b) acontece junto

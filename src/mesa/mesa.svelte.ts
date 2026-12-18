@@ -6,11 +6,15 @@
 import { tick } from 'svelte';
 import { bancoRaiox, carregarCores, exemplos, oponentes } from '../dados/porta';
 import { parseLista, modelo, monta } from './modelo';
-import { faltasDoDeck, mandarFaltas, type Faltas } from './faltas';
+import { faltasDoDeck, mandarFaltas, mandarPedidas, type Faltas } from './faltas';
 import { textoEscolha, blocoEscolhas, listaDoModelo } from './escolhas';
+import { respostaVale } from './resposta';
+import { resumoDoFim, textoDesistiu, type Fim } from './fim';
+import { ligarPasse, decidirPasse, avisoDoPasse, type ModoPasse } from './passe';
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
+import { pedirPreviaAtaque } from './previa.svelte';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
@@ -65,11 +69,11 @@ const comLacs = (Ms: any[][], lacs: any) => (lacs ? Ms.map((M, k) => M.map((m, i
 // ---------- o estado que as telas desenham ----------
 export type TelaEu = {
   n: number; Q: any; q: any; ev: any; fila: number; prev: any; antes: any; sel: Set<any>; /* ataque: índices das criaturas; pagar: chaves 'id:k:escolha' */ alvo: number | null; nEsc: number; rede: boolean;
-  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string; passa?: boolean;   // passa: "Passar até o meu turno" ligado
+  resumo: any[] | null; Ms: any[][]; cmdNome: string[]; eu: number; trava: boolean; espera?: string; passa?: ModoPasse; aviso?: string;   // passa: o passe automático ligado (passe.ts); aviso: o que de oponente vai resolver
 };
 /** T09 pedaço 5: a análise na tela. on = rodando; p = 0..1; decs = as notas que já saíram (na ordem da partida) */
 type Analise = { on: boolean; p: number; fase: string; t0: number; decs: DecisaoNaTela[]; ms?: number; erro?: string; parado?: boolean };
-type VMesa = { k: 'nada' } | { k: 'replay'; fim?: { txt: string; bom: boolean } } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
+type VMesa = { k: 'nada' } | { k: 'replay'; fim?: Fim } | { k: 'erro'; msg: string } | { k: 'aviso'; txt: string; mau?: boolean } | { k: 'sala'; url: string } | { k: 'eu'; T: TelaEu };
 class Mesa {
   A = $state.raw<any>(null);
   ver = $state(0);                       // sobe quando algo de fora muda (trocas marcadas na aba Trocas)
@@ -255,8 +259,8 @@ function addAmigo(nome: string, lista: string): string {
 }
 
 // ---------- Mesa ao vivo: registro, pausa, imagens ----------
-export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★', pensa: '❝', masm: '▣' };
-export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo', pensa: 'A IA pensa', masm: 'Masmorra' };
+export const TP: Record<string, string> = { gatilho: '⚡', efeito: '✧', camada: '▲', habil: '⚙', turno: '⟳', terreno: '◆', magia: '✦', remo: '✕', wipe: '☄', resp: '⟲', ataque: '⚔', bloqueio: '⛨', dano: '♥', morte: '☠', compra: '+', tutor: '⌕', combo: '∞', fim: '★', pensa: '❝', masm: '▣', ajuste: '✎' };
+export const TPN: Record<string, string> = { gatilho: 'Gatilho', efeito: 'Efeito', camada: 'Camadas (P/R e habilidades)', habil: 'Habilidade', turno: 'Novo turno', terreno: 'Terreno', magia: 'Mágica', remo: 'Remoção', wipe: 'Limpa-mesa', resp: 'Resposta', ataque: 'Ataque', bloqueio: 'Bloqueio', dano: 'Dano', morte: 'Morte', compra: 'Compra', tutor: 'Busca', combo: 'Combo', fim: 'Fim de jogo', pensa: 'A IA pensa', masm: 'Masmorra', ajuste: 'Ajuste manual' };
 // T22 parte 2 (Felipe 25/11): filtro do registro por tipo (vários juntos; nenhum = todos) e pausa opcional em gatilho/efeito
 export const REG: [string, string][] = [['gatilho', '⚡ gatilho'], ['efeito', '✧ efeito'], ['camada', '▲ camada'], ['habil', '⚙ habilidade'], ['pensa', '❝ IA pensa']];
 const PARA_EM = new Set(['gatilho', 'efeito']);
@@ -307,7 +311,7 @@ function vaiPara(i: number) {
   const q = S.jogo.quadros; const p = Math.max(0, Math.min(q.length - 1, i));
   S.prev = S.mostrado; S.passo = p; S.mostrado = q[p];
 }
-function abreJogo(jogo: any, passo: number, fim?: { txt: string; bom: boolean }) {
+function abreJogo(jogo: any, passo: number, fim?: Fim) {
   guardaUltima(jogo.turno ?? null, jogo.log || []);
   if (jogo !== S.jogo) pararAnalise(true);
   parar(); S.vel = 800; S.jogo = jogo; S.mostrado = null; S.prev = null; S.vm = { k: 'replay', fim }; vaiPara(passo);
@@ -420,14 +424,16 @@ async function retomaPartida() {
 }
 let retomou = false;
 let X1: any = null;
-function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string }): void {
+function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string; aviso?: string }): void {
   const G = JG, prev = G.ultQ && G.ultQ !== Q ? G.ultQ : null; G.ultQ = Q;
   // o outro lado de quem virou (Ultra Magnus convertido): a imagem vem do Scryfall na hora e a tela redesenha
   const viradas = Q ? Q.j.flatMap((p: any) => p.perm.filter((x: any) => x.vira && !imgDe(x.n)).map((x: any) => x.n)) : [];
   if (viradas.length) buscaImagens(viradas).then(() => { if (JG === G && S.vm.k === 'eu' && S.vm.T.Q === Q) S.vm = { k: 'eu', T: { ...S.vm.T, n: (G.n = (G.n || 0) + 1) } }; });
-  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: !!G.passaAte } };
+  S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: G.passaAte ? G.passaAte.modo : undefined, aviso: o.aviso } };
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
+/** prévia do combate: o Worker joga o ataque marcado numa cópia do estado (previa.svelte.ts) */
+function previaAtk() { if (JG && JG.q && JG.q.tipo === 'ataque') pedirPreviaAtaque(roda, JG.q, JG.alvo, [...JG.sel].map((j: number) => JG.q.ops[j].v)); }
 async function jogaEu() {
   await pronto(); parar(); pararAnalise(true); S.jogo = null; S.x1eu = 0; X1 = null;
   const { Ops, nomes } = opsVivo();
@@ -459,30 +465,37 @@ async function avancaEu() {
     if (JG.rede && q.j !== JG.eu) {                                   // T47: a pergunta é do amigo; espera a escolha dele chegar
       JG.q = null; telaEu(q.quadro, { espera: `Vez de ${S.nomes[q.j] || 'seu amigo'}… esperando a escolha dele.` }); return;
     }
-    if (JG.passaAte && q.tipo === 'lanca' && passaSozinho(q)) { responde(-1); return; }
+    if (JG.passaAte && q.tipo === 'lanca' && await passaSozinho(q)) return;
     desenhaEu(); rolaMesa(); JG.antes = contaPerm(q.quadro); salvaPartida(); return;
   }
   // acabou: vira a Mesa ao vivo normal, para rever a partida inteira lance a lance
   const G = JG; JG = null; S.jgOn = false;
   const J = r.fim; J.Ms = G.Ms; J.cmdNome = G.cmdNome;
   const eu = G.eu !== undefined ? G.eu : S.x1eu;
-  const v = J.venc, txt = v === eu ? 'Você venceu!' : v >= 0 ? `Venceu ${S.nomes[v]}.` : 'Ninguém venceu em 20 turnos.';
   if (G.eu !== undefined) S.x1eu = G.eu;
   J.partida = { msg: G.msg, esc: G.esc.slice(), escTxt: (G.escTxt || []).slice(), opIds: G.opIds, eu, rede: !!G.rede };   // T09: o bastante para refazer a partida e analisar (semente + respostas)
   if (!G.rede) salvaPartida(G);   // a partida que acabou também volta depois de recarregar (como replay)
-  abreJogo(J, J.quadros.length - 1, { txt, bom: v === eu });
+  abreJogo(J, J.quadros.length - 1, resumoDoFim(J, eu, S.nomes));   // janela de fim: quem, quando e como (fim.ts)
 }
-// reporte L9VK (16/12): "Passar até o meu turno" passa sozinho cada prioridade (só a de lançar/deixar resolver; bloqueio,
-// alvo e pagamento continuam perguntados) até começar o seu próximo turno. passaAte.viuOutro: já passou pelo turno de outro.
-function passaSozinho(q: any): boolean {
+// reporte L9VK (16/12) e 17/12: "Passar até o meu turno" / "Passar até algo novo acontecer" (passe.ts) passam sozinhos só a
+// prioridade de lançar/deixar resolver; desligam no começo do seu turno. Com mágica/gatilho de oponente na pilha, a tela
+// mostra o aviso um instante antes de passar (o jogador tem que ver o que resolve). true = passou (ou a tela mudou).
+const AVISO_MS = 1600;
+async function passaSozinho(q: any): Promise<boolean> {
   const eu = meuLugar();
-  if (q.da !== eu) JG.passaAte.viuOutro = true;
-  else if (JG.passaAte.viuOutro) { JG.passaAte = null; return false; }
-  return true;
+  if (decidirPasse(JG.passaAte, q, eu) === 'para') { JG.passaAte = null; return false; }
+  const aviso = avisoDoPasse(q, eu, S.nomes);
+  if (aviso) {
+    telaEu(q.quadro, { q, aviso });
+    await new Promise(res => { JG.acorda = res; setTimeout(res, AVISO_MS); });
+    if (!JG || JG.q !== q) return true;                                  // respondeu durante o aviso
+    if (!JG.passaAte) { desenhaEu(); return true; }                     // "Parar de passar" durante o aviso
+  }
+  responde(-1); return true;
 }
-function passaTurno() {
+function ligaPasse(modo: ModoPasse) {
   if (!JG || !JG.q || JG.q.tipo !== 'lanca') return;
-  JG.passaAte = { viuOutro: JG.q.da !== meuLugar() };
+  JG.passaAte = ligarPasse(modo, JG.q, meuLugar());
   responde(-1);
 }
 async function mostraPassos(ps: any[]) {
@@ -499,8 +512,9 @@ async function mostraPassos(ps: any[]) {
 export function contaPerm(Q: any): Record<string, number>[] | null { return Q ? Q.j.map((p: any) => { const m: Record<string, number> = {}; p.perm.forEach((x: any) => { m[x.n] = (m[x.n] || 0) + 1; }); return m; }) : null; }
 // no começo da partida a mesa rola para a tela inteira, longe do cabeçalho
 async function rolaMesa() { if (!JG || JG.rolou) return; await tick(); const m = document.querySelector('.ja'); if (m && JG && !JG.rolou) { JG.rolou = true; const nav = document.querySelector('nav, .tabs'), h = nav ? nav.getBoundingClientRect().height : 0; window.scrollTo({ top: m.getBoundingClientRect().top + scrollY - h - 16, behavior: 'smooth' }); } }
-function responde(v: any) {
-  if (!JG) return; if (JG.q) { try { (JG.escTxt ||= [])[JG.esc.length] = textoEscolha(JG.q, v); } catch (_) { /* texto é ajuda */ } } JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
+function responde(v: any, n?: number) {
+  if (!respostaVale(JG, n)) return;   // ULPY (16/12): clique velho não vira resposta da pergunta seguinte (resposta.ts)
+  if (JG.q) { try { (JG.escTxt ||= [])[JG.esc.length] = textoEscolha(JG.q, v); } catch (_) { /* texto é ajuda */ } } JG.esc.push(v); if (JG.rede && X1 && X1.c) x1Envia({ tp: 'esc', v, n: JG.esc.length - 1 }); JG.q = null;
   if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, trava: true } };
   avancaEu();
 }
@@ -560,7 +574,7 @@ async function x1Comeca(msg: any, eu: number) {
 }
 
 // ---------- ações que as telas mandam ----------
-type Acao = { tipo: string; k?: any };
+type Acao = { tipo: string; k?: any; n?: number };
 /** tudo que a tela pede passa por aqui; devolve um texto quando a ação tem resposta para mostrar (ex.: deck de amigo) */
 export function acao(a: Acao): string | void {
   const k = a.k;
@@ -600,19 +614,24 @@ export function acao(a: Acao): string | void {
     case 'pararAn': pararAnalise(); return;
     case 'irDec': irDecisao(+k); return;
     case 'pula': if (JG) { JG.pula = true; if (JG.acorda) JG.acorda(); } return;
-    case 'passaTurno': passaTurno(); return;
-    case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: false } }; } return;
+    case 'passaTurno': ligaPasse('turno'); return;
+    case 'passaNovo': ligaPasse('novo'); return;
+    case 'paraPasse': if (JG && JG.passaAte) { JG.passaAte = null; if (JG.acorda) JG.acorda(); if (S.vm.k === 'eu') S.vm = { k: 'eu', T: { ...S.vm.T, passa: undefined } }; } return;
     case 'desf': if (!JG || JG.rede) return; JG.passaAte = null; JG.esc.pop(); if (JG.escTxt) JG.escTxt.length = Math.min(JG.escTxt.length, JG.esc.length); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'sai': if (JG && JG.q) guardaUltima(JG.q.t ?? null, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida(); S.vm = S.jogo ? { k: 'replay' } : { k: 'nada' }; return;
+    case 'sai': {   // desistir (104.3a): a tela diz o que houve em vez de sumir (antes voltava ao replay da partida anterior ou a nada)
+      const turno = JG && JG.q ? JG.q.t ?? null : null;
+      if (JG && JG.q) guardaUltima(turno, JG.q.log || []); JG = null; S.jgOn = false; apagaPartida();
+      S.vm = { k: 'aviso', mau: true, txt: textoDesistiu(turno) }; return;
+    }
     case 'descartaSalva': JG = null; S.jgOn = false; S.jogo = null; parar(); apagaPartida(); S.vm = { k: 'nada' }; return;
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
-    case 'resp': responde(k); return;
-    case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); } return;
+    case 'resp': responde(k, a.n); return;
+    case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); previaAtk(); } return;
     case 'atk': if (JG && JG.q) responde({ alvo: JG.alvo, at: [...JG.sel].map((j: number) => JG.q.ops[j].v) }); return;
     case 'nao': if (JG && JG.q) responde({ alvo: JG.q.alvos[0].v, at: [] }); return;
-    case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); } return;
-    case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); } return;
+    case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); previaAtk(); } return;
+    case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); previaAtk(); } return;
     // Felipe 03/12: pagamento à mão. sel = as chaves 'id:k:escolha' marcadas; k = {tira, poe} (trocar a cor de uma fonte = tira uma, põe outra)
     case 'selPag': if (JG && JG.q && JG.q.tipo === 'pagar') { for (const v of k.tira || []) JG.sel.delete(v); for (const v of k.poe || []) JG.sel.add(v); desenhaEu(); } return;
     case 'pagar': if (JG && JG.q && JG.q.tipo === 'pagar') responde(k === 'auto' || k === 'cancelar' ? k : { k: [...JG.sel] }); return;
@@ -629,7 +648,7 @@ function vivoJa() { if (pagina.vivoJa && S.A) { pagina.vivoJa = false; setTimeou
 export let FALTAS = $state<{ f: Faltas | null; env: boolean }>({ f: null, env: false });
 function contaFaltas(A: any) {
   FALTAS.env = false;
-  try { FALTAS.f = A ? faltasDoDeck(A) : null; if (FALTAS.f && FALTAS.f.fora.length + FALTAS.f.parcial.length) mandarFaltas([...FALTAS.f.fora, ...FALTAS.f.parcial]).then(n => { FALTAS.env = n > 0; }); } catch (_) { FALTAS.f = null; }
+  try { FALTAS.f = A ? faltasDoDeck(A) : null; if (FALTAS.f && FALTAS.f.fora.length + FALTAS.f.parcial.length) mandarFaltas([...FALTAS.f.fora, ...FALTAS.f.parcial]).then(n => { FALTAS.env = n > 0; }); if (A) mandarPedidas([...(A.cmds || []), ...(A.cards || [])].map((c: any) => String(c.name || ''))); } catch (_) { FALTAS.f = null; }
 }
 function novoDeck(A: any) {
   contaFaltas(A);
