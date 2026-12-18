@@ -41,7 +41,7 @@ const excetoOk = (f: any) => (f.mantemHabil === undefined || f.mantemHabil === t
 M.excetoOk = excetoOk;
 // subst "você pode fazer esta entrar como cópia de [f] no campo, exceto …" (CR 707.5, 707.9b, 614.1c; entrada.ts):
 // tipos/sub/kw aqui SOMAM (são "além dos outros"); virada (Vesuva), dura (Cursed Mirror), marcExtra (Spark Double)
-const ENTRA_K = ['op', 'f', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv'];
+const ENTRA_K = ['op', 'f', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv', 'gat'];   // gat: Estrid's Invocation
 M.entraCopiaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'copiarPermanente' && !!s.quem && s.quem.este
   && M.filtroOk(s.emVez[0].f || {}) && M.excetoOk(s.emVez[0]) && Object.entries(s.emVez[0]).every(([k, v]) => ENTRA_K.includes(k)
     || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v)) || (k === 'dura' && v === 'fimDoTurno'));

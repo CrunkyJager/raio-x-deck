@@ -88,6 +88,33 @@ Object.assign(H, {
       }
     },
   },
+  // "Look at the top five cards … As many times as you choose, you may pay 1 life, put those cards on the bottom of your library
+  // in any order, then look at the top five" (Lim-Dûl's Vault): 'nenhum' = fica com estas (embaralha o resto e elas vão ao topo em
+  // ordem); escolher uma carta = paga 1 e troca as cinco (a escolhida é a mais de baixo). Cada troca é uma etapa (rodarProc)
+  trocarTopo: {
+    qtd: q => Number.isInteger(q) && (q as number) > 0,
+    ok: f => f.em === undefined && f.quem === undefined,
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
+      const j = ctx.voce, J = e.jogs[j], g = J.zonas.grimorio;
+      const emOrdem = (ids: number[], op: string) => {   // uma por vez, a de baixo primeiro
+        const resto = ids.slice(), nova: number[] = [];
+        while (resto.length > 1) { const [id] = escolherN(ask, j, 'escolherCarta', resto, 1, { ctx: { op } }); resto.splice(resto.indexOf(id), 1); nova.push(id); }
+        return [...nova, ...resto];
+      };
+      for (;;) {
+        const n = Math.min(f.qtd, g.length), topo = g.slice(g.length - n); if (!n) return;
+        const troca = M.vidaPagavel(e, j, 1)
+          ? ask(j, 'escolherCarta', [{ a: 'nenhum' }, ...topo.map(id => ({ a: 'escolherCarta', id }))], { op: 'trocarTopo' }) : { a: 'nenhum' };
+        if (troca.a === 'nenhum') {
+          const nova = emOrdem(topo, 'reordenarTopo'); g.length -= n; M.embaralhar(e, g); g.push(...nova);
+          M.log(e, J.nome, 'embaralha e põe', n, 'cartas no topo'); return;
+        }
+        const baixo = [troca.id, ...emOrdem(topo.filter(id => id !== troca.id), 'trocarFundo')];
+        g.length -= n; g.unshift(...baixo); M.perderVida(e, j, 1, { pago: true }); M.log(e, J.nome, 'paga 1 de vida e troca as', n, 'do topo');
+        if (ask.etapa) ask.etapa();
+      }
+    },
+  },
   // "An opponent chooses one of those cards. Shuffle that card into your library" (Emergent Ultimatum): das que o efeito anterior
   // moveu, o próximo oponente na ordem do turno escolhe uma, que volta ao grimório do dono embaralhada; 'anterior' fica o resto
   oponenteDevolve: {
