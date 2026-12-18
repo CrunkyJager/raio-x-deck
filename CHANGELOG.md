@@ -2,10 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.323.0 — 18/12/2026 · Remoção cara ou condicional não toma mais o lugar do Swords e do Path
+- Leitura de carta: remoção que vem de habilidade conta a mana de ativar (Venat, 7 manas, tinha nota de Path to Exile); a partir de 5 manas, deixa de ganhar o bônus de "remove mais de uma vez".
+- Leitura de carta: dano contado pela sua mesa (Kabira Takedown) vale menos que remoção certa.
+- Trocas: o Pantlaza não tira mais Swords to Plowshares nem Path to Exile.
+
 ## v0.322.0 — 18/12/2026 · Trocas: deck de equipamento não perde mais o que arma o comandante
 - Trocas: carta que prende equipamento sem pagar o equipar (Hammer of Nazahn, Forge Anew, Sigarda's Aid) conta como peça do plano; saía por Cemetery Prowler e Aurelia.
 - Trocas: em deck de auras e equipamentos, quem arma o comandante só dá lugar a outra aura/equipamento ou peça do plano que renda ao menos o mesmo.
 - Leitura de carta: equipamento que se prende sozinho quase não paga o equipar; mágica que barateia a si mesma (Excalibur) não conta pelo custo cheio; "+1/+1 por terreno" vale mais.
+- Medido com 800 partidas no Cloud: as trocas rendiam +2,4 ±1,2 e passaram a render +4,2 ±1,0. Nos outros 29 decks do banco nada mudou.
 
 ## v0.321.0 — 18/12/2026 · Trocas respeitam o mínimo de terrenos; mais cartas consertadas
 - Trocas: a conta de terrenos anda a cada troca aceita; o Cloud da tela inicial ia de 33 para 28 com mínimo de 29. O Cloud entrou nos testes das trocas.

@@ -8,7 +8,7 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
 ## 18/12 ~12h — v0.322.0
-- **v0.322** = deck de equipamento (Cloud) não perde mais Hammer of Nazahn, Forge Anew e Excalibur nas trocas. Dos 30 decks só o Cloud mudou; medido sozinho com 800 partidas, antes × depois.
+- **v0.322** = deck de equipamento (Cloud) não perde mais Hammer of Nazahn, Forge Anew e Excalibur nas trocas. Dos 30 decks só o Cloud mudou; medido sozinho com 800 partidas: +2,4 ±1,2 antes, +4,2 ±1,0 depois. Bateria verde (Vitest 11266).
 - **Decidi sem você (revisar):** em deck de auras e equipamentos, quem arma o comandante só sai por outra aura/equipamento ou peça do plano que renda ao menos o mesmo.
 
 ## 18/12 ~11h — main = v0.321.0
