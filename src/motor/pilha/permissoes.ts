@@ -22,8 +22,7 @@ export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
 }
 M.temPermissaoCemiterio = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'cemiterio');
 export const permTopo = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'grimorio');
-// "olhe a carta do topo do seu grimório a qualquer momento" (est podeOlhar, 401.5) com a fonte no campo
-// "play with the top card of your library revealed" (est revelaTopo, 401.5; Conspicuous Snoop): todos veem o topo
+// 401.5, fonte no campo: est podeOlhar (só você olha o topo do seu grimório) e est revelaTopo (Conspicuous Snoop: todos veem)
 M.topoRevelado = (e: Estado, j: number) => e.campo.some(id => {
   const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some((s: Estatica) => s.modo === 'revelaTopo'); });
 M.olhaTopo = (e: Estado, j: number) => M.topoRevelado(e, j) || e.campo.some(id => { const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some((s: Estatica) => s.modo === 'podeOlhar' && s.afeta && s.afeta.topo && (() => { try { return M.condicao(e, s.se, { voce: j, este: id }); } catch (_) { return false; } })()); });
@@ -47,7 +46,8 @@ M.porFlash = porFlash;
 // carta (kw fuga {custo, exilar, comMarc}: Ox of Agonas) ou dada por um permanente seu (est darFuga {afeta, exilar}: Underworld
 // Breach, custo = o custo de mana dela). "Foge com N marcadores" (702.138c) só vale se fugiu.
 export const fugaDe = (e: Estado, j: number, o: Obj) => {
-  if (o.zona !== 'cemiterio' || o.dono !== j) return null;
+  if (o.zona !== 'cemiterio' || o.dono !== j) return null;   // mayhemDe: pilha/mayhem.ts
+  const my = M.mayhemDe(e, j, o); if (my) return { mana: my, exilar: 0, comMarc: null };
   const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'fuga' && x.custo && Number.isInteger(x.exilar));
   if (k) return { mana: k.custo, exilar: k.exilar, comMarc: k.comMarc || null };
   const fs = M.memo ? (M.memo['fg' + j] ??= e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'darRetrace' || s.modo === 'darFuga'))) : e.campo;   // T50: só quem dá fuga/retrace

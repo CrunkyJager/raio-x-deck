@@ -1,7 +1,6 @@
 // src/motor/fx/extra.ts — regras das cartas do motor-faltas (lotes 21+) que não cabem nos arquivos no teto de tamanho
 // (testes/tamanho.test.ts). Cada função fica pendurada em M e o arquivo de origem só chama numa linha.
-import { M, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Perguntar, type Ref } from '../nucleo';
-import type { AlvoEscolhido } from '../nucleo';
+import { M, type AlvoEscolhido, type Ctx, type Efeito, type Estado, type Obj, type PalavraChave, type Pergunta, type Perguntar, type Ref } from '../nucleo';
 import { H, jogsDe, objsDe, qtdDe, pagouParaImpedir, escolherN } from '../efeitos';
 import { topoDe } from '../estado/topo';
 
@@ -347,6 +346,7 @@ M.manaQueFica = (e: Estado, J: any, r: any) => {
       if (s.incolor) inc = true;
       for (const k of s.cores || '') r[k] = J.reserva[k];
     } }
+  for (const t of e.efTemp || []) if (t.ctrl === j) for (const s of t.est) if (s.modo === 'manaFica') for (const k of s.cores || '') r[k] = J.reserva[k];
   // Horizon Stone/Kruphix: a que sairia vira incolor (106.4)
   if (inc) for (const k of Object.keys(J.reserva)) { const sobra = J.reserva[k] - (r[k] || 0); if (sobra > 0) r.C = (r.C || 0) + sobra; }
   return r;

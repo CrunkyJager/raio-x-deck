@@ -64,7 +64,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.porMarcador && (!o || o.zona !== 'campo')) return false;   // canalizar: só da mão (CR 602.2, a habilidade diz a zona)
   if (c.sacrificar && c.sacrificar.e && !sacE(e, j, c, o && o.id)) return false;
   else if (c.sacrificar && c.sacrificar !== 'este' && !c.sacrificar.e && (M.custoProibido(e, 'sacrificarCriatura') || M.indiceCampo(e).est.some((id: number) => M.naoSacrificavel(e, e.objs[id])) ? candSac(e, j, c, o && o.id).length < nSac(c) : !M.temPeloMenos(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, nSac(c)))) return false; if (!M.podeTirarMarcs(e, j, c, o)) return false;   // pilha/tirar-marcadores.ts
-  if (c.descartar && candDesc(e, j, daMao, c.descartarF).length < c.descartar) return false;
+  if (c.descartar && candDesc(e, j, daMao, M.custoSemAlvo(c).descartarF).length < c.descartar) return false;
   if (c.revelar && M.objetosQue(e, { ...(c.revelar.f || {}), dono: 'voce', zona: 'mao' }, { voce: j }).filter(x => x.id !== daMao).length < (c.revelar.qtd || 1)) return false;
   if (c.devolver === 'este' && (!o || o.zona !== 'campo')) return false;
   if (c.fundoEste && (!o || o.zona !== 'campo')) return false; if (c.desanexar && !M.candDesan(e, j, c, o).length) return false;

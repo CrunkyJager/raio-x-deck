@@ -67,6 +67,7 @@ import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
 import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
 import './pilha/desanexar'; import './pilha/tirar-marcadores';   // custo 'desanexar um Equipamento desta' (Captain America)
+import './pilha/mayhem'; import './pilha/descarte-vm';
 import './pilha/blitz';   // blitz (702.152) e est darBlitz (Henzie)
 import './ajuste';   // corrigir a mesa à mão (Mesa: vida, veneno, marcador, virar, mover), sem substituição nem gatilho
 import './ouvinte';   // T63: por último, envolve M.log/executar/evento/perderVida

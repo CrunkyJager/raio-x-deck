@@ -1893,6 +1893,7 @@ export interface RxKw {
     | 'definhar'
     | 'toxico'
     | 'fuga'
+    | 'mayhem'
     | 'prototipo'
     | 'comecaNoCampo'
     | 'converter'

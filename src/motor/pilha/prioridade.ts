@@ -29,7 +29,7 @@ M.podeAtivar = (e, j, o, k) => {
   if (a._nivel && (o.nivel || 1) !== a._nivel - 1) return false;      // CR 716.2a: só do nível N−1
   if (a._soltar && !o.anexo) return false;                            // reconfigurar: soltar só se anexada (702.151a)
   if (!custoFisicoOk(e, j, o, a.custo, { daMao: a.custo.descartarEste ? o.id : undefined })) return false;
-  const xAlvo = M.listarXAlvo(e, j, o, a); if (xAlvo && !xAlvo.length) return false; const xMana = xAlvo && a.custo.mana && a.custo.mana.x ? xAlvo[0] : 0, ctx = { voce: j, este: o.id, ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : a.lealdade === '-X' ? { x: M.listarXLealdade(e, j, o, a)[0] } : xAlvo ? { x: xAlvo[0] } : {}) };   // "Sacrifice X": o maior X possível
+  const xAlvo = M.listarXAlvo(e, j, o, a); if (xAlvo && !xAlvo.length) return false; const xMana = xAlvo && a.custo.mana && a.custo.mana.x ? xAlvo[0] : 0, ctx = { voce: j, este: o.id, ...M.descPorAlvo(a.custo), ...(a.custo.sacrificar && a.custo.sacrificar.qtd === 'X' ? { x: candSac(e, j, a.custo, o.id).length } : a.lealdade === '-X' ? { x: M.listarXLealdade(e, j, o, a)[0] } : xAlvo ? { x: xAlvo[0] } : {}) };   // "Sacrifice X": o maior X possível
   for (const i of alvosUsados(modalTopo(a as any) ? [] : a.fx)) {
     const al = (a.alvos || [])[i]; if (!al || !M.alvoSuportado(al)) return false;
     if (minAlvo(al) > 0 && !M.temAlvos(e, al, ctx, minAlvo(al))) return false;   // alvo que depende do {X}: o ctx já traz o 1º X viável (xAlvo.ts)
