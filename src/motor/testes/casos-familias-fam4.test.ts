@@ -31,3 +31,14 @@ test('601.2c — Grasp of Fate com três jogadores: um Grizzly Bears de cada opo
   resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1);
   expect([!!objN(e, 1, 'Grizzly Bears'), !!objN(e, 2, 'Grizzly Bears')]).toEqual([false, false]);
 });
+
+// 702.34a + 611.3a: flashback dado por estática de permanente a cartas do cemitério (est continuo afeta zona cemiterio, kw
+// flashback sem custo = o custo de mana da carta). Antes só o efeito temporário (Past in Flames) era lido. Família "flashback
+// dado por permanente": Lier; quando entrarem no banco, Return the Past e Iroh (com se turno)
+test('702.34a — flashback dado pela estática só vale enquanto a fonte está em campo e para o MEU cemitério', () => {
+  const e = cena({ campo: [[0, 'Lier, Disciple of the Drowned'], [0, 'Mountain']], mao: [[0, 'Ornithopter']] });
+  const meu = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), dele = e.por(1, 'Lightning Bolt', { zona: 'cemiterio' });
+  expect([M.porFlash(e, 0, meu), M.porFlash(e, 1, dele)]).toEqual([true, false]);
+  M.mover(e, objN(e, 0, 'Lier, Disciple of the Drowned').id, 'cemiterio');
+  expect(M.porFlash(e, 0, meu)).toBe(false);
+});

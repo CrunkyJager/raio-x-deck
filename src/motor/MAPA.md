@@ -62,6 +62,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
+| `pilha/flash-dado.ts` | flashback dado a cartas do cemitério: efeito temporário (Past in Flames) ou estática de permanente (Lier) | 702.34a |
 | `pilha/pagar-vida.ts` | custo de mana fora da conjuração (imposto de combate, "a menos que pague"): phyrexiano em 2 de vida só no que falta (`planoPagar`, `pagarComVida`); `vidaPhy` (a vida que o plano pode gastar) e `TETO_VIDA` | 107.4f, 508.1d |
 | `pilha/espera.ts` | Mesa: humano não passa sozinho (M.esperaHumano) | 117 |
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |

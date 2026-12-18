@@ -575,14 +575,14 @@ prova('Lier, Disciple of the Drowned', 'vale para as mágicas de TODOS: o Counte
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'); resolveTudo(e); for (let g = 0; g < 10 && e.perg && e.perg.j !== 0; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
   if (e.perg && e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS)) respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS); resolveTudo(e); ok(objN(e, 1, 'Grizzly Bears'), 'mágica dele resolveu');
 });
-reprovada('Lier, Disciple of the Drowned', 'flashback: Lightning Bolt no MEU cemitério é conjurável do cemitério por {R} (o custo de mana dela), e depois é exilada', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
+prova('Lier, Disciple of the Drowned', 'flashback: Lightning Bolt no MEU cemitério é conjurável do cemitério por {R} (o custo de mana dela), e depois é exilada', () => {
   const e = lier({ campo: [[0, 'Mountain']] }); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); conjDe(e, 'Lightning Bolt', 'cemiterio', alvoJ(1)); igual(vida(e, 1), 37); ok(exilio(e).includes('Lightning Bolt'), 'exilada'); ok(!cemit(e).includes('Lightning Bolt'));
 });
-reprovada('Lier, Disciple of the Drowned', 'o custo do flashback é o custo cheio: Counterspell {U}{U} do cemitério não é conjurável com só uma Ilha', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
-  const e = lier({ campo: [[0, 'Island']] }); e.por(0, CTS, { zona: 'cemiterio' }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS), 'uma Ilha não paga {U}{U}');
-  const f = lier({ campo: terrenos(2, 0, 'Island') }); f.por(0, CTS, { zona: 'cemiterio' }); M.avancar(f); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === CTS && f.objs[o.id].zona === 'cemiterio'), 'duas Ilhas pagam');
+prova('Lier, Disciple of the Drowned', 'o custo do flashback é o custo cheio: Divination {2}{U} do cemitério não é conjurável com só uma Ilha (Counterspell não serve: sem mágica na pilha não tem alvo)', () => {
+  const e = lier({ campo: [[0, 'Island']] }); e.por(0, 'Divination', { zona: 'cemiterio' }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Divination'), 'uma Ilha não paga {2}{U}');
+  const f = lier({ campo: terrenos(3, 0, 'Island') }); f.por(0, 'Divination', { zona: 'cemiterio' }); M.avancar(f); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === 'Divination' && f.objs[o.id].zona === 'cemiterio'), 'três Ilhas pagam');
 });
-reprovada('Lier, Disciple of the Drowned', 'a mágica com custo X do cemitério (Drown in Dreams): flashback paga o custo normal com X escolhido', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
+prova('Lier, Disciple of the Drowned', 'a mágica com custo X do cemitério (Drown in Dreams): flashback paga o custo normal com X escolhido', () => {
   const e = lier({ campo: terrenos(5, 0, 'Island') }); e.por(0, DD, { zona: 'cemiterio' }); const m0 = mao(e); conjDe(e, DD, 'cemiterio', ou(modo(0), xv(2), alvoJ(0))); igual(mao(e), m0 + 2, 'comprei 2'); ok(exilio(e).includes(DD), 'exilada');
 });
 
