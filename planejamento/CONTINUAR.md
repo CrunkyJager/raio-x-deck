@@ -7,6 +7,10 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~12h30 — v0.323.0
+- **v0.323** = remoção por habilidade conta o custo de ativar (Venat), dano pela mesa vale menos (Kabira Takedown). Bateria verde (Vitest 11269), banco de 30 +0,68 (era +0,75, erro ±0,48).
+- **Testado e reprovado (ramo v324):** segurar as melhores proteções (Lightning Greaves, Heroic Intervention) até o meio da faixa e a contramágica boa. Com 28 decks prontos o banco caiu para −0,12 ±0,47, com 3 decks piorando. Não entrou.
+
 ## 18/12 ~12h — v0.322.0
 - **v0.322** = deck de equipamento (Cloud) não perde mais Hammer of Nazahn, Forge Anew e Excalibur nas trocas. Dos 30 decks só o Cloud mudou; medido sozinho com 800 partidas: +2,4 ±1,2 antes, +4,2 ±1,0 depois. Bateria verde (Vitest 11266).
 - **Decidi sem você (revisar):** em deck de auras e equipamentos, quem arma o comandante só sai por outra aura/equipamento ou peça do plano que renda ao menos o mesmo.

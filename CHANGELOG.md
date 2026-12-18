@@ -6,6 +6,7 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Leitura de carta: remoção que vem de habilidade conta a mana de ativar (Venat, 7 manas, tinha nota de Path to Exile); a partir de 5 manas, deixa de ganhar o bônus de "remove mais de uma vez".
 - Leitura de carta: dano contado pela sua mesa (Kabira Takedown) vale menos que remoção certa.
 - Trocas: o Pantlaza não tira mais Swords to Plowshares nem Path to Exile.
+- Banco de 30: média +0,68 (era +0,75; erro ±0,48): não piorou.
 
 ## v0.322.0 — 18/12/2026 · Trocas: deck de equipamento não perde mais o que arma o comandante
 - Trocas: carta que prende equipamento sem pagar o equipar (Hammer of Nazahn, Forge Anew, Sigarda's Aid) conta como peça do plano; saía por Cemetery Prowler e Aurelia.
