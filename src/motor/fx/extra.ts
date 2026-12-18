@@ -307,9 +307,9 @@ const totalArbitro = (e: Estado, modo: string) => {
 /** "No more than one creature can attack each combat": teto de atacantes no combate todo (combate.ts) */
 M.maxAtkTotal = (e: Estado): number => totalArbitro(e, 'maxAtacantes');
 /** o teto de atacantes num alvo: o do jogador atacado (Mirri, cache em lim) e o do combate todo */
-M.limAtk = (e: Estado, t: any, lim: number[], tot: number): number => t.jog === undefined ? tot : Math.min(tot, lim[t.jog] ??= M.maxAtacantes(e, t.jog));
+M.limAtk = (e: Estado, t: any, lim: number[], tot: number) => Math.min(tot, t.o !== undefined ? M.maxNeste(e, t.o) : lim[t.jog] ??= M.maxAtacantes(e, t.jog));
 M.cabeAtk = (decl: Record<string, any>, t: any, lim: number, tot: number): boolean => Object.keys(decl).length < tot
-  && (lim === Infinity || Object.values<any>(decl).filter(x => x.jog !== undefined && x.jog === t.jog).length < lim);
+  && (lim === Infinity || Object.values<any>(decl).filter(x => t.jog !== undefined ? x.jog === t.jog : x.o === t.o).length < lim);
 /** "can't attack a player it has already attacked this turn" (Port Razer): tira dos alvos os jogadores que esta já atacou (combate.ts) */
 M.semReataque = (e: Estado, id: number, ls: any[]): any[] => {
   const o = e.objs[id]; if (!(M.dadoDe(e, o).est || []).some((s: any) => s.modo === 'naoAtacaJaAtacado')) return ls;
@@ -379,7 +379,7 @@ let FORA: { e: Estado | null; ts: number; l: [Obj, any][] } = { e: null, ts: -1,
 const MUDOU = new WeakMap<Obj, { k: string; d0: any; d: any }>();
 const ehFora = (s: any) => s.modo === 'continuo' && !s.se && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'qualquer' && (s.sub || s.kw);
 M.foraDoCampo = (e: Estado, o: Obj, d: any) => {
-  if (dentroFora || o.hab) return d;
+  if (dentroFora || o.hab) return d; d = M.proprioFora(d);
   if (FORA.e !== e || FORA.ts !== e.ts) {
     const l: [Obj, any][] = [];
     for (const id of M.indiceCampo(e).est) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if (ehFora(s)) l.push([F, s]); }

@@ -98,9 +98,9 @@ Object.assign(H, {
     campos: ['quando'],
     ok: f => M.atrasadoOk(f.quando),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
-      // deQuem 'oponenteEscolhido' (Faramir: "choose an opponent. At the beginning of that player's next end step"): escolhe agora
-      const jog = f.quando.deQuem === 'oponenteEscolhido' ? M.escolherOponente(e, ctx, ask) : undefined;
-      if (f.quando.deQuem === 'oponenteEscolhido' && jog === undefined) return;
+      // "at the beginning of that player's next end step": oponenteEscolhido (Faramir) escolhe agora; donoDoAlvo (The Eternal Wanderer)
+      const q = f.quando.deQuem, lk = ctx.lki?.alvos, preso = q === 'oponenteEscolhido' || q === 'donoDoAlvo';
+      const jog = !preso ? undefined : q === 'donoDoAlvo' ? lk?.[0]?.[0]?.dono : M.escolherOponente(e, ctx, ask); if (preso && jog === undefined) return;
       (e.atras || (e.atras = [])).push({ g: f.quando, ctrl: ctx.voce, fonte: ctx.este, n: (e.objs[ctx.este] || e.objs[ctx.item] || {}).n, t: e.turno.n,
         lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: M.memAtrasado(e, f.quando, ctx, jog), ts: ++e.ts });
     },

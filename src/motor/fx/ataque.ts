@@ -37,3 +37,6 @@ M.maiorVm = (e: Estado, ops: any[]): number => {
   let b = 0, bv = -2; ops.forEach((op, i) => { const v = op.id === undefined ? -1 : M.dadoDe(e, e.objs[op.id]).vm || 0; if (v > bv) { bv = v; b = i; } });
   return b;
 };
+/** "no more than one creature can attack [este] each combat" (The Eternal Wanderer, 508.1c): o teto do planeswalker atacado */
+M.maxNeste = (e: Estado, id: number): number => Math.min(Infinity, ...(M.dadoDe(e, e.objs[id]).est || [])
+  .filter((s: Estatica) => s.modo === 'maxAtacantesNeste').map((s: Estatica) => s.qtd as number));

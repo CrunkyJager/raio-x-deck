@@ -139,3 +139,13 @@ M.lealInstantanea = (e: Estado, o: Obj, j: number) => {
 /** a velocidade (feitiço, ou instantânea pela est) e o limite de uma por turno por permanente (lealdadeDuas: Oath of Teferi) */
 M.lealPode = (e: Estado, o: Obj, j: number) => (M.velFeitico(e, j) || M.lealInstantanea(e, o, j))
   && !(o.lealTurno === e.turno.n && (o.lealN || 1) >= (M.estSeu(e, j, 'lealdadeDuas') ? 2 : 1));
+/** est foraDoCampo: "as long as Grist isn't on the battlefield, it's a 1/1 Insect creature in addition to its other types" (604.3):
+ *  vale na mão, no grimório, na pilha, no cemitério, no exílio e no comando; guardado por dado */
+const PROPRIO = new WeakMap<object, any>();
+M.proprioFora = (d: any) => {
+  const s = d?.est?.find((x: Estatica) => x.modo === 'foraDoCampo'); if (!s) return d;
+  let r = PROPRIO.get(d);
+  if (!r) PROPRIO.set(d, (r = { ...d, tipos: [...new Set([...d.tipos, ...(s.tipo || [])])], sub: [...new Set([...(d.sub || []), ...(s.sub || [])])],
+    pt: [s.pBase, s.rBase] }));
+  return r;
+};

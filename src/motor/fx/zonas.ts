@@ -304,7 +304,7 @@ Object.assign(H, {
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q);
         const cem = topo.filter(id => ask!(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
-        for (const id of cem) M.mover(e, id, 'cemiterio');            // o resto fica no topo, na mesma ordem (uma das que a regra deixa)
+        for (const id of cem) M.mover(e, id, 'cemiterio'); ctx.movidos = movidos(e, cem);   // lembrada: Chandra; o resto fica no topo, na mesma ordem
         M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');
       }
     },

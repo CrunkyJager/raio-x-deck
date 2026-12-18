@@ -127,7 +127,7 @@ function atrasados(e: Estado, ev: Evento) {
     if (A.g.proximoTurno && e.turno.n <= A.t) continue;
     if (A.g.nesteTurno && e.turno.n !== A.t) { A.feito = true; continue; }
     const F = { id: A.fonte, ctrl: A.ctrl, ts: A.lki ? A.lki.ts : -1, movidos: A.mem && A.mem.lembradas };   // quem {lembrada}: "that token" (Ugin +1)
-    if (A.g.deQuem === 'oponenteEscolhido' && (ev.ev !== 'fase' || ev.ativo !== (A.mem && A.mem.jog))) continue;   // o oponente escolhido ao criar
+    if (['oponenteEscolhido', 'donoDoAlvo'].includes(A.g.deQuem!) && (ev.ev !== 'fase' || ev.ativo !== A.mem?.jog)) continue;   // o jogador preso ao criar
     if (!bateEv(e, A.g, ev, F) || !cond(e, A.g.se, { voce: A.ctrl, este: A.fonte })) continue;
     if (!A.sempre) A.feito = true;                                                        // 603.7c: uma vez só (o do paradigma, 702.192a, se repete)
     e.pend.push({ fonte: A.fonte, ts: F.ts, ctrl: A.ctrl, k: 'atrasado', g: A.g, n: A.n, face: null, ficha: null, lki: A.lki, mem: A.mem, ev: { ...ev, snap: undefined, ...(A.mem && A.mem.ev) } });
