@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.324.0 — 18/12/2026 · Carta condicional não entra mais nas trocas como se fosse boa
+- Leitura de carta: anular só o que mira algo seu (Teferi's Response) e anular uma vez só, ao virar a criatura para cima (Voidmage Apprentice), valem menos que uma proteção certa.
+- Leitura de carta: equipamento que compra cartas conta o custo de equipar e quantas cartas vêm (Glimmer Lens).
+- Banco de 30: média +0,50 (era +0,68; erro ±0,47): não piorou além do erro. Teferi's Response saiu das sugestões; nenhuma carta nova se espalhou.
+
 ## v0.323.0 — 18/12/2026 · Remoção cara ou condicional não toma mais o lugar do Swords e do Path
 - Leitura de carta: remoção que vem de habilidade conta a mana de ativar (Venat, 7 manas, tinha nota de Path to Exile); a partir de 5 manas, deixa de ganhar o bônus de "remove mais de uma vez".
 - Leitura de carta: dano contado pela sua mesa (Kabira Takedown) vale menos que remoção certa.
