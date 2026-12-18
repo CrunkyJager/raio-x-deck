@@ -85,13 +85,13 @@ prova('Desynchronization', 'devolve à mão do DONO toda permanente não-terreno
   ok(!noCampo(e).includes(LE) && noMao(e, 0).includes(LE), 'Elves na minha mão'); ok(!noCampo(e).includes('Rhystic Study') && noMao(e, 1).includes('Rhystic Study'), 'Rhystic na mão dele'); ok(!noCampo(e).includes(SA) && noMao(e, 1).includes(SA), 'Serra Angel na mão dele');
   ok(noCampo(e, 1).includes(FO) && noCampo(e, 0).filter((n: string) => n === IS).length === 5, 'terrenos ficam');
 });
-reprovada('Desynchronization', 'artefatos são históricos e FICAM no campo (Sol Ring, Ornithopter)', 'o filtro "historico: false" é ignorado em filtros.ts (só testa "historico" verdadeiro, CR 700.6): Sol Ring e Ornithopter voltam à mão junto com o resto', () => {
+prova('Desynchronization', 'artefatos são históricos e FICAM no campo (Sol Ring, Ornithopter)', () => {
   const e = dessinc([[0, SR], [0, 'Ornithopter']]); joga(e, DS); ok(noCampo(e, 0).includes(SR) && noCampo(e, 0).includes('Ornithopter'), 'artefatos ficam'); ok(!noMao(e, 0).includes(SR));
 });
-reprovada('Desynchronization', 'lendárias são históricas e FICAM (Ashling, Flame Dancer do oponente)', 'o filtro "historico: false" é ignorado em filtros.ts: a criatura lendária volta à mão do dono', () => {
+prova('Desynchronization', 'lendárias são históricas e FICAM (Ashling, Flame Dancer do oponente)', () => {
   const e = dessinc([[1, 'Ashling, Flame Dancer']]); joga(e, DS); ok(noCampo(e, 1).includes('Ashling, Flame Dancer'), 'lendária fica'); ok(!noMao(e, 1).includes('Ashling, Flame Dancer'));
 });
-reprovada('Desynchronization', 'Sagas são históricas e FICAM (The Eldest Reborn)', 'o filtro "historico: false" é ignorado em filtros.ts: a Saga volta à mão do dono', () => {
+prova('Desynchronization', 'Sagas são históricas e FICAM (The Eldest Reborn)', () => {
   const e = dessinc([[1, 'The Eldest Reborn']]); joga(e, DS); ok(noCampo(e, 1).includes('The Eldest Reborn'), 'Saga fica');
 });
 prova('Desynchronization', 'ficha não histórica que volta à mão deixa de existir (não vai para a mão): Goblin Instigator volta e a ficha Goblin some', () => {
@@ -196,7 +196,7 @@ prova('Fomori Vault', 'X conta ARTEFATOS: com 1 artefato olho só 1 carta (Serra
 prova('Fomori Vault', 'só MEUS artefatos contam: com 1 artefato meu e 3 do oponente olho 1 carta; o Vault (terreno) não é artefato', () => {
   const e = cofre([SR]); for (const n of ['Mind Stone', 'Ornithopter', 'Wurmcoil Engine']) e.por(1, n, { zona: 'campo' }); const l: string[] = []; meu(e, FV, ou(lista(e, l))); ok(noMao(e).includes(SA), 'X = 1: pegou a do topo'); igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)!].n, GB, 'a 2ª do topo não foi tocada: X não contou os do oponente'); void l;
 });
-reprovada('Fomori Vault', 'com X = 0 (nenhum artefato meu) olha as 0 cartas do topo: nada entra na mão (o descarte ainda é pago)', 'o "olha X" com X = 0 é lido como sem limite: o motor oferece o grimório INTEIRO e a carta escolhida vai à mão (mão 2, grimório −1)', () => {
+prova('Fomori Vault', 'com X = 0 (nenhum artefato meu) olha as 0 cartas do topo: nada entra na mão (o descarte ainda é pago)', () => {
   const e = cofre([], [[0, 'Dark Ritual'], A]); const m = mao(e); const g = grim(e); meu(e, FV); igual(mao(e), m - 1, 'só descartou'); igual(grim(e), g, 'grimório intacto'); ok(cemit(e).includes('Ornithopter') || cemit(e).includes('Dark Ritual'));
 });
 prova('Fomori Vault', 'precisa de carta para descartar e de {3} de OUTRAS fontes: sem mão ou com só duas Wastes não é oferecida', () => {
@@ -237,7 +237,7 @@ prova('Cultivator Colossus', 'posso parar no meio da repetição: com 2 terrenos
 prova('Cultivator Colossus', 'sem terreno na mão (só um artefato) nada é posto nem comprado — Sol Ring segue na mão', () => {
   const e = colosso([], [GB]); naMaoDe(e, 0, SR); const g = grim(e); joga(e, CC, colF(e)); igual(nTerr(e), 7); igual(grim(e), g, 'sem compra'); ok(noMao(e).includes(SR), 'Sol Ring segue na mão'); igual(pt(e, objN(e, 0, CC)), [7, 7]);
 });
-reprovada('Cultivator Colossus', 'sem terreno na mão o processo simplesmente acaba (o "repita" só vale se eu pus um terreno): com a mão sem terreno o agente básico resolve a entrada', 'com a mão sem terreno o motor pergunta "pode pôr?" e "repetir?" em laço sem fim (a pergunta de repetir é feita mesmo quando nenhum terreno foi posto): resolveTudo estoura as 200 respostas com o agente básico', () => {
+prova('Cultivator Colossus', 'sem terreno na mão o processo simplesmente acaba (o "repita" só vale se eu pus um terreno): com a mão sem terreno o agente básico resolve a entrada', () => {
   const e = colosso([], [GB]); joga(e, CC); igual(nTerr(e), 7);
 });
 prova('Cultivator Colossus', 'o terreno posto entra VIRADO (não paga mana nesse turno) e é um terreno de verdade', () => {

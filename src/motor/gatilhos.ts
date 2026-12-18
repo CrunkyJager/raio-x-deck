@@ -248,7 +248,7 @@ function temSbEvo(e: Estado) {
   }
   return C.tem;
 }
-M.evento = (e, ev) => {
+M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[ev.id]?.pil) ev.x = e.objs[ev.id].pil.x;   // X no evento (603.4)
   // "the next spell you cast this turn …" (Mistrise Village, CR 611.2): o efeito se prende à mágica quando ela é conjurada (601.2i)
   if (ev.ev === 'conjura' && e.efTemp) for (const t of e.efTemp) if (t.proxMag && !t.mag && t.ctrl === ev.j && e.objs[ev.id]
     && t.est.every((s: Estatica) => !(s.modo === 'continuo' ? s.afeta : s.modo === 'conjurarComLampejo' && s.f) || M.bate(e, e.objs[ev.id], s.modo === 'continuo' ? s.afeta : s.f, { voce: t.ctrl, este: t.este ? t.este.id : -1 }))) t.mag = { id: ev.id, ts: e.objs[ev.id].ts };   // lampejo: a próxima DO TIPO (Progenitor's Icon); depois não vale mais

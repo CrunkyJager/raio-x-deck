@@ -108,13 +108,20 @@ prova('Amphibian Downpour', 'a encantada perde as habilidades e é um Sapo azul 
   encanta(e, 'Amphibian Downpour', 'Serra Angel', 1); const a = objN(e, 1, 'Serra Angel');
   igual(pt(e, a), [1, 1]); ok(!M.temKw(e, a, 'voar'), 'sem voar'); igual(M.dadoDe(e, a).sub, ['Frog']); igual(M.dadoDe(e, a).cores, 'U');
 });
-prova('Ghoulish Impetus', 'a encantada tem +1/+1 e toque mortífero; ao morrer, a Aura volta ao campo no próximo passo final', () => {
-  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Ghoulish Impetus'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
+// 303.4f/g: a Aura que volta tem de se ligar a algo que possa encantar; sem criatura no campo ela fica no cemitério (conserto-fam3)
+prova('Ghoulish Impetus', 'a encantada tem +1/+1 e toque mortífero; ao morrer, a Aura volta ao campo no próximo passo final, ligada a outra criatura', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain'], [0, 'Hill Giant']], mao: [[0, 'Ghoulish Impetus'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
   encanta(e, 'Ghoulish Impetus', 'Grizzly Bears', 1); const a = objN(e, 1, 'Grizzly Bears');
   igual(pt(e, a), [3, 3]); ok(M.temKw(e, a, 'toqueMortifero'), 'toque mortífero');
   M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears', 1));
   ok(naZona(e, 0, 'cemiterio').includes('Ghoulish Impetus'), 'Aura no cemitério');
   andaAte(e, 'limpeza'); ok(noCampo(e).includes('Ghoulish Impetus') || noCampo(e, 0).includes('Ghoulish Impetus'), 'voltou no passo final: ' + JSON.stringify(e.log.slice(-5)));
+  const G = objN(e, 0, 'Ghoulish Impetus'); ok(G.anexo && G.anexo.id === objN(e, 0, 'Hill Giant').id, 'ligada ao Gigante (a única criatura)');
+});
+prova('Ghoulish Impetus', 'sem criatura nenhuma no campo a Aura não tem o que encantar e fica no cemitério (303.4g)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Mountain']], mao: [[0, 'Ghoulish Impetus'], [0, 'Lightning Bolt']] }); e.por(1, 'Grizzly Bears');
+  encanta(e, 'Ghoulish Impetus', 'Grizzly Bears', 1); M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, alvoN(e, 'Grizzly Bears', 1));
+  andaAte(e, 'limpeza'); ok(naZona(e, 0, 'cemiterio').includes('Ghoulish Impetus'), 'fica no cemitério'); ok(!noCampo(e).includes('Ghoulish Impetus'));
 });
 prova('Shiny Impetus', 'a encantada tem +2/+2; quando ela ataca, você cria um Tesouro', () => {
   const e = cena({ campo: [...terrenos(3, 0, 'Mountain'), [0, 'Grizzly Bears']], mao: [[0, 'Shiny Impetus']] });

@@ -372,7 +372,7 @@ prova('Brilliant Restoration', 'cemitério sem artefato/encantamento: nada acont
 prova('Brilliant Restoration', 'artefato que volta (Sol Ring) entra desvirado e pode produzir mana', () => {
   const e = brCena([[0, SR]]); joga(e, BR); ok(!objN(e, 0, SR).virada, 'entrou desvirado');
 });
-reprovada('Brilliant Restoration', 'Aura devolvida (Bear Umbra) entra ligada a uma criatura minha (escolho o que ela encanta; sem criatura legal ela ficaria no cemitério)', 'a Aura volta ao campo sem ser ligada a nada (anexo nulo, sem pergunta): o Urso fica 2/2 e a Umbra sobra solta no campo', () => {
+prova('Brilliant Restoration', 'Aura devolvida (Bear Umbra) entra ligada a uma criatura minha (escolho o que ela encanta; sem criatura legal ela ficaria no cemitério)', () => {
   const e = brCena([[0, 'Bear Umbra']], [[0, GB]]); joga(e, BR, (p: any) => p.tipo === 'encantar' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1);
   ok(noCampo(e, 0).includes('Bear Umbra'), 'a Aura voltou'); igual(M.poder(e, objN(e, 0, GB)), 4, 'o Urso ganhou +2/+2 da Umbra');
 });

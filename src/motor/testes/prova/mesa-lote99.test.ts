@@ -72,7 +72,7 @@ prova('Hydroid Krasis', 'X=1: metade arredonda para 0 (nada de vida nem de carta
 prova('Hydroid Krasis', 'X=0: entra 0/0 e morre; o gatilho de conjuração não dá nada', () => {
   const { e, m, v } = krasis(0); igual(vida(e, 0), v); igual(mao(e), m - 1); ok(cemit(e).includes(HK), 'morreu 0/0'); ok(!e.campo.some((i: number) => e.objs[i].n === HK), 'fora do campo');
 });
-reprovada('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', 'anulada a Krasis o gatilho da pilha resolve sem efeito (vida 40, mão sem compra): perde o X ou some junto com a mágica', () => {
+prova('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', () => {
   const e = cena({ campo: [...terr(4, W), [0, FO], [0, IS], [1, IS], [1, IS]], mao: [[0, HK], A] }); e.por(1, 'Counterspell', { zona: 'mao' }); const m = mao(e), v = vida(e, 0);
   conj(e, HK); for (let g = 0; g < 10 && !(e.perg && e.perg.j === 1 && e.pilha.length); g++) { const k = xis(4)(e.perg); M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), () => false); }
   ok(e.perg && e.perg.j === 1, 'oponente pode responder: ' + tipos(e)); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell'); resolveTudo(e);
@@ -266,7 +266,7 @@ prova('Unstoppable Slasher', 'com um marcador +1/+1 ao morrer (3/4 → dois Bolt
   const e = cena({ campo: [[0, US, { obj: { marc: { '+1/+1': 1 } } }]], mao: [A] }); matar(e); ok(!!objN(e, 0, US), 'Bolt só: 3 dano no 3/4 sobrevive'); matar(e);
   ok(cemit(e).includes(US) && !e.campo.some((i: number) => e.objs[i].n === US), 'morreu de vez');
 });
-reprovada('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', 'o motor não implementa o marcador stun (122.1g): no meu 1º desvirar o Slasher desvira e continua com 2 stun (nada no src/motor lê "stun")', () => {
+prova('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', () => {
   const e = slasher(); matar(e); const prox = () => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
   prox(); let o = objN(e, 0, US); ok(o.virada, 'virado no 1º'); igual(marc(o, 'stun'), 1, '1 stun');
   prox(); o = objN(e, 0, US); ok(o.virada, 'virado no 2º'); igual(marc(o, 'stun'), 0, '0 stun');
