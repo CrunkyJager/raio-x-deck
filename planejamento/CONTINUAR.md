@@ -7,6 +7,12 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~10h — main = v0.320.0
+- **v0.320** = alvo clicando na mesa, trocas guardam a boa remoção, famílias 1–4 e 5 consertos de 17/12 esquecidos no ramo conserto-lote96-108. Bateria verde (Vitest 11235, erros 0). Banco de 30: v0.319 +0,58; com a troca de remoção +0,82; 0 pioram nos dois.
+- **Desenho do site:** o 1º foi reprovado pelo Felipe ("ficou muito feio"). O 2º (a lista numa folha sobre a mesa, corrigida à caneta vermelha) está com ele; sem resposta. **Não mexer no site antes dela.**
+- **Na nuvem:** WRAITHSEER conserto-fam5 (17 cartas abertas, run 50294557543). Acabou → `raiox-esteira wraith conserto-fam5`, depois EXARCH prova de novo.
+- **Decidi sem você (revisar):** remoção de primeira só sai por outra igual ou melhor, salvo com remoção sobrando no deck.
+
 ## 18/12 ~9h — main = v0.318.0
 - **v0.317** = 500 cartas novas e lotes 94–124; **v0.318** = atalhos de teclado, "✎ Ajustar a mesa", lote 122 e conserto-fam1. Bateria verde (Vitest 11164, erros 0). Banco de 30 NÃO rodado nestas duas.
 - **Ideia do Felipe (18/12): cara de site de Magic, não de relatório.** Entrada quase só com a caixa da lista; ao colar, vai para uma tela que comenta o deck, às vezes falando mal dele. Proposta respondida: abrir com a arte do comandante e o veredito, deck em imagens por tipo, "Jogar com este deck" sempre à vista, frase ácida sempre tirada de um problema real e com o conserto do lado (dá para desligar). Perguntei se faço o desenho das duas telas; **sem resposta: não mexer no site antes dela.**
