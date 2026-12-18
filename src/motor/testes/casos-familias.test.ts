@@ -306,3 +306,53 @@ test('707.2 — Machine God\'s Effigy cópia da Serra Angel guarda o 4/4 (e não
   const g = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).n === 'Serra Angel')!];
   expect([M.temTipo(e, g, 'Creature'), M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).pt]).toEqual([false, true, [4, 4]]);
 });
+
+// 'greatest power among creatures that player controls' (maiorPoder 'doCtrl'): maior OU empatada entre as do mesmo controlador;
+// 'or tied for the greatest power' (maiorPoder 'empate') no campo todo; true segue estrito e global (Selvala)
+test('maiorPoder: estrito global, empate global e por controlador', () => {
+  const e = cena({ campo: [[0, 'Serra Angel'], [1, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const quem = (v: any) => e.campo.filter((i: number) => M.bate(e, e.objs[i], { tipo: ['Creature'], maiorPoder: v }, { voce: 0, este: e.campo[0] })).map((i: number) => e.objs[i].ctrl + e.objs[i].n);
+  expect(quem(true)).toEqual(['0Serra Angel']);
+  expect(quem('doCtrl')).toEqual(['0Serra Angel', '1Hill Giant', '1Hill Giant']);
+  const f = cena({ campo: [[0, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const g = (v: any) => f.campo.filter((i: number) => M.bate(f, f.objs[i], { tipo: ['Creature'], maiorPoder: v }, { voce: 0, este: f.campo[0] })).length;
+  expect([g(true), g('empate')]).toEqual([0, 2]);
+});
+
+test('Summon: Fenrir III — compra com a minha criatura empatada no maior poder', () => {
+  const e = cena({ campo: [[0, 'Hill Giant'], [1, 'Hill Giant']] });
+  const se = M.carta('Summon: Fenrir').gat[1].se.existe.f;
+  expect(e.campo.some((i: number) => M.bate(e, e.objs[i], se, { voce: 0, este: e.campo[0] }))).toBe(true);
+});
+
+// pilha.ts: o processo roda de novo a cada resposta — o efeito pergunta tudo antes de mexer no estado. tentarAnel subia o
+// nível antes de perguntar o Portador: com duas criaturas a tentação contava 2 (There and Back Again, Ringsight)
+test('701.54a — Fiery Inscription: uma tentação com duas criaturas = Anel nível 1 e o Portador escolhido', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Mountain']), [0, 'Grizzly Bears'], [0, 'Hill Giant']], mao: [[0, 'Fiery Inscription']] });
+  M.avancar(e); conj(e, 'Fiery Inscription');
+  resolveTudo(e, (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => e.objs[o.id]?.n === 'Hill Giant') : -1);
+  expect([e.jogs[0].anel?.n, e.objs[e.jogs[0].anel?.p?.id]?.n]).toEqual([1, 'Hill Giant']);
+});
+
+// "any number of target players each mill half THEIR library": com vários jogadores alvo a conta é de quem mói
+// ({conta: {de: 'cada'}}); {de: {alvo: 0}} conta só o PRIMEIRO alvo (Singularity Rupture moía o 2º pela metade do 1º)
+test('banco: efeito em vários jogadores alvo não conta pelo alvo 0', async () => {
+  const fs = await import('node:fs'), dir = 'banco/cartas/', ruins: string[] = [];
+  for (const a of fs.readdirSync(dir)) {
+    const s = fs.readFileSync(dir + a, 'utf8'); if (!s.includes('"quem":"alvoJogador"')) continue;
+    const d = JSON.parse(s); if (!(d.alvos || []).some((x: any) => ['jogador', 'oponente'].includes(x.f) && x.max !== undefined && x.max !== 1)) continue;
+    if (JSON.stringify(d.fx || []).match(/"quem":"alvoJogador"[^{}]*"qtd":\{"conta":\{"de":\{"alvo":0\}/)) ruins.push(d.n);
+  }
+  expect(ruins).toEqual([]);
+  const f = M.carta('Singularity Rupture').fx[1];
+  expect(f.qtd.conta.de).toBe('cada');
+});
+
+// 'cadaAtual' num sacrificar de vários jogadores (fora do repetirCada) = o jogador que sacrifica agora: a conta dele vale
+// para ele (Single Combat: "each player chooses one, then sacrifices the rest"; antes a conta dava 0 e ninguém sacrificava)
+test('701.21 — Single Combat com três jogadores: cada um fica com UMA criatura ou planeswalker dele', () => {
+  const e = cena({ jogs: 3, campo: [...Array(5).fill([0, 'Plains']), [0, 'Hill Giant'], [0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Grizzly Bears'], [1, 'Ornithopter'], [2, 'Hill Giant']], mao: [[0, 'Single Combat']] });
+  M.avancar(e); conj(e, 'Single Combat'); resolveTudo(e);
+  const vivas = (j: number) => e.campo.filter((i: number) => e.objs[i].ctrl === j && M.temTipo(e, e.objs[i], 'Creature')).length;
+  expect([vivas(0), vivas(1), vivas(2)]).toEqual([1, 1, 1]);
+});

@@ -92,7 +92,10 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
   // CR 700.9: modificada = com marcador, equipada, ou encantada por Aura que o controlador dela controla
   // "power greater than its base power" (Kutzil): base = o P do dado (impresso ou fixado na 7b), sem 7c–d
-  if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => id === o.id || !M.temTipo(e, e.objs[id], 'Creature') || M.poder(e, e.objs[id]) < M.poder(e, o)))) return false;   // "its power is greater than each other creature's power" (Selvala, Heart of the Wilds)
+  // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo
+  // (Summon: Fenrir "or tied for the greatest power"); 'doCtrl' = maior ou empatada entre as criaturas do MESMO controlador
+  // ("a creature with the greatest power among creatures that player controls": Crackling Doom, Professor Onyx, Will of the Abzan)
+  if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => { const x = e.objs[id]; if (id === o.id || !M.temTipo(e, x, 'Creature') || (f.maiorPoder === 'doCtrl' && x.ctrl !== o.ctrl)) return true; return f.maiorPoder === true ? M.poder(e, x) < M.poder(e, o) : M.poder(e, x) <= M.poder(e, o); }))) return false;
   if (f.poderAcimaBase && !(M.temTipo(e, o, 'Creature') && M.poder(e, o) > ((d.pt || [0])[0] || 0))) return false;
   // nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
   // "… as another creature you control or a creature card in your graveyard" (Guardian Project)

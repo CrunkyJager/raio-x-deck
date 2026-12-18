@@ -53,7 +53,7 @@ prova('Single Combat', '{3}{W}{W} feitiço: custo e cor; precisa de dois brancos
   ok(!podeConjurar(cena({ campo: terr(4, PL), mao: [[0, SC], A] }), SC), 'quatro não');
   const e = cena({ campo: [...terr(3, W), ...terr(2, PL)], mao: [[0, SC], A] }); joga(e, SC); ok(cemit(e).includes(SC), 'feitiço vai ao cemitério');
 });
-reprovada('Single Combat', 'cada jogador escolhe UMA criatura que controla e sacrifica as outras', 'o motor ignora o sacrifício: o efeito usa ctrl "cadaAtual" fora de um repetirCada, e nenhuma criatura é sacrificada nem perguntada', () => {
+prova('Single Combat', 'cada jogador escolhe UMA criatura que controla e sacrifica as outras', () => {
   const e = cena({ campo: [...terr(3, W), ...terr(2, PL), [0, HG], [0, GB], [1, SA], [1, HG]], mao: [[0, SC], A] }); joga(e, SC);
   igual(noCampo(e, 0).filter((n: string) => n === HG || n === GB).length, 1); igual(noCampo(e, 1).filter((n: string) => n === SA || n === HG).length, 1);
 });
@@ -84,7 +84,7 @@ prova('Singularity Rupture', 'destrói TODAS as criaturas (minhas e do oponente)
   const e = triste([[0, HG], [0, GB], [1, SA], [1, HG], [1, 'Sol Ring'], [1, FO]]); joga(e, SR, jogsAlvo());
   ok(!noCampo(e).some((n: string) => [HG, GB, SA].includes(n)), 'nenhuma criatura'); ok(noCampo(e, 1).includes('Sol Ring') && noCampo(e, 1).includes(FO), 'o que não é criatura fica'); ok(cemit(e).includes(HG) && cemit(e, 1).includes(SA), 'foram ao cemitério dos donos');
 });
-reprovada('Singularity Rupture', 'mói metade do grimório de cada jogador ALVO: os dois alvos com 30 → 15 cada', 'o 2º jogador mói metade do grimório do PRIMEIRO alvo já moído (conta alvo 0): com dois alvos o oponente perde 7 em vez de 15', () => {
+prova('Singularity Rupture', 'mói metade do grimório de cada jogador ALVO: os dois alvos com 30 → 15 cada', () => {
   const e = triste([[0, HG]]); joga(e, SR, jogsAlvo(0, 1)); igual(grim(e, 0), 15, 'eu: 30 → 15'); igual(grim(e, 1), 15, 'ele: 30 → 15'); igual(cemit(e, 1).length, 15, '15 cartas no cemitério dele');
 });
 prova('Singularity Rupture', 'só os alvos moem: escolhendo só o oponente eu não perco carta; escolhendo só eu, ele não perde', () => {
@@ -98,7 +98,7 @@ prova('Singularity Rupture', 'metade é arredondada para BAIXO: grimório com 7 
   const e = triste([], { grimorio: 7 }); joga(e, SR, jogsAlvo(1)); igual(grim(e, 1), 4); igual(grim(e, 0), 7);
   const f = triste([], { grimorio: 1 }); joga(f, SR, jogsAlvo(1)); igual(grim(f, 1), 1, 'metade de 1 arredondada para baixo é 0');
 });
-reprovada('Singularity Rupture', 'a metade é de CADA grimório: tamanhos diferentes dão metades diferentes (eu 30 → 15, ele 40 → 20)', 'a mesma conta do alvo 0: o oponente com 40 perde 7 (metade do meu grimório já moído) e não 20', () => {
+prova('Singularity Rupture', 'a metade é de CADA grimório: tamanhos diferentes dão metades diferentes (eu 30 → 15, ele 40 → 20)', () => {
   const e = triste(); for (let i = 0; i < 10; i++) noGrim(e, W, 1); joga(e, SR, jogsAlvo(0, 1)); igual(grim(e, 0), 15, 'eu 30 → 15'); igual(grim(e, 1), 20, 'ele 40 → 20');
 });
 
@@ -109,20 +109,20 @@ prova('Sudden Spoiling', '{1}{B}{B} instantânea com segundo dividido: custo e c
   ok(podeConjurar(cena({ campo: terr(3, SW), mao: [[0, SS], A] }), SS), 'três pretos'); ok(!podeConjurar(cena({ campo: [...terr(2, W), [0, SW]], mao: [[0, SS], A] }), SS), 'um preto só não'); ok(!podeConjurar(cena({ campo: terr(2, SW), mao: [[0, SS], A] }), SS), 'dois não');
   const e = cena({ campo: terr(3, SW), mao: [[0, SS], A] }); const o = e.objs[e.jogs[0].zonas.mao[0]]; ok(M.temTipo(e, o, 'Instant'), 'é instantânea'); ok(kw(e, o, 'segundoDividido'), 'segundo dividido');
 });
-reprovada('Sudden Spoiling', 'criaturas do jogador alvo perdem todas as habilidades e viram 0/2 de base até o fim do turno (Serra Angel 4/4 voadora → 0/2 sem voar/vigilância)', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'criaturas do jogador alvo perdem todas as habilidades e viram 0/2 de base até o fim do turno (Serra Angel 4/4 voadora → 0/2 sem voar/vigilância)', () => {
   const e = spoil([[1, SA], [1, HG]], 1); const s = objN(e, 1, SA); igual(pt(e, s), [0, 2]); ok(!kw(e, s, 'voar') && !kw(e, s, 'vigilancia'), 'sem voar nem vigilância'); igual(pt(e, objN(e, 1, HG)), [0, 2]);
 });
-reprovada('Sudden Spoiling', 'só as do jogador alvo: se miro o oponente as minhas não mudam; se miro a mim as minhas viram 0/2', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'só as do jogador alvo: se miro o oponente as minhas não mudam; se miro a mim as minhas viram 0/2', () => {
   const e = spoil([[0, SA], [1, HG]], 1); igual(pt(e, objN(e, 0, SA)), [4, 4], 'minha Serra intacta'); ok(kw(e, objN(e, 0, SA), 'voar'));
   const f = spoil([[0, SA], [1, HG]], 0); igual(pt(f, objN(f, 0, SA)), [0, 2], 'mirei a mim'); igual(pt(f, objN(f, 1, HG)), [3, 3], 'a dele intacta');
 });
-reprovada('Sudden Spoiling', 'marcadores +1/+1 ainda se somam sobre o 0/2 de base (Hill Giant com dois marcadores vira 2/4)', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'marcadores +1/+1 ainda se somam sobre o 0/2 de base (Hill Giant com dois marcadores vira 2/4)', () => {
   const e = cena({ campo: [...terr(3, SW), [1, HG, { obj: { marc: { '+1/+1': 2 } } }]], mao: [[0, SS], A] }); joga(e, SS, alvoJ(1)); igual(pt(e, objN(e, 1, HG)), [2, 4]);
 });
-reprovada('Sudden Spoiling', 'dura só até o fim do turno: no turno seguinte a Serra Angel volta a 4/4 voadora', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
-  const e = spoil([[1, SA]], 1); igual(pt(e, objN(e, 1, SA)), [0, 2]); andaAte(e, 'principal1'); andaAte(e, 'principal1'); igual(pt(e, objN(e, 1, SA)), [4, 4], 'voltou'); ok(kw(e, objN(e, 1, SA), 'voar'));
+prova('Sudden Spoiling', 'dura só até o fim do turno: no turno seguinte a Serra Angel volta a 4/4 voadora', () => {
+  const e = spoil([[1, SA]], 1); igual(pt(e, objN(e, 1, SA)), [0, 2]); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(pt(e, objN(e, 1, SA)), [4, 4], 'voltou'); ok(kw(e, objN(e, 1, SA), 'voar'));
 });
-reprovada('Sudden Spoiling', 'o conjunto de criaturas é fixado na resolução (611.2c): uma criatura que entra DEPOIS não é afetada', 'o efeito temporário (criaturas do jogador alvo perdem tudo e viram 0/2 de base) não é aplicado: a Serra Angel do alvo segue 4/4 voadora e o efeito fica registrado com ctrl "alvo" sem resolver para o jogador', () => {
+prova('Sudden Spoiling', 'o conjunto de criaturas é fixado na resolução (611.2c): uma criatura que entra DEPOIS não é afetada', () => {
   const e = spoil([[1, SA]], 1); const novo = entra(e, HG, 1); igual(pt(e, novo), [3, 3], 'Gigante que entrou depois fica 3/3'); igual(pt(e, objN(e, 1, SA)), [0, 2]);
 });
 prova('Sudden Spoiling', 'segundo dividido: com a mágica na pilha o oponente não pode conjurar nada (nem Lightning Bolt com mana sobrando)', () => {
@@ -495,7 +495,7 @@ prova('Crackling Doom', '{R}{W}{B} instantânea: precisa dos três (um de cada),
 prova('Crackling Doom', '2 de dano a cada oponente (40 → 38) e ele sacrifica a criatura de MAIOR poder (Serra Angel 4, não o Hill Giant 3); as minhas não são afetadas', () => {
   const e = doom([[1, SA], [1, HG], [0, GB]]); joga(e, CD); igual(vida(e, 1), 38); ok(cemit(e, 1).includes(SA) && noCampo(e, 1).includes(HG), 'a Serra dele vai embora'); ok(noCampo(e, 0).includes(GB), 'a minha fica'); igual(vida(e, 0), 40, 'eu não perco vida');
 });
-reprovada('Crackling Doom', 'o maior poder é entre as criaturas DELE: minha Serra Angel 4/4 não impede que ele sacrifique o Hill Giant 3/3 (a criatura de maior poder que ele controla)', 'o filtro maiorPoder compara com todas as criaturas do campo: se uma criatura minha tem poder maior, o oponente não sacrifica nada (só leva o dano)', () => {
+prova('Crackling Doom', 'o maior poder é entre as criaturas DELE: minha Serra Angel 4/4 não impede que ele sacrifique o Hill Giant 3/3 (a criatura de maior poder que ele controla)', () => {
   const e = doom([[1, HG], [0, SA]]); joga(e, CD); ok(cemit(e, 1).includes(HG), 'Gigante sacrificado'); igual(vida(e, 1), 38);
 });
 prova('Crackling Doom', 'é SACRIFÍCIO e o oponente com uma só criatura a perde (Hill Giant); sem criatura só o dano', () => {
@@ -505,10 +505,10 @@ prova('Crackling Doom', 'é SACRIFÍCIO e o oponente com uma só criatura a perd
 prova('Crackling Doom', 'a conta usa o poder ATUAL: Urso 2/2 com três marcadores +1/+1 (5/5) passa à frente do Gigante 3/3 — o Urso é sacrificado', () => {
   const e = doom([[1, GB, { obj: { marc: { '+1/+1': 3 } } }], [1, HG]]); joga(e, CD); ok(cemit(e, 1).includes(GB) && noCampo(e, 1).includes(HG), 'Urso 5/5 sacrificado, Gigante fica');
 });
-reprovada('Crackling Doom', 'empate de poder entre as criaturas dele: ele escolhe e sacrifica UMA das empatadas (dois Hill Giants 3/3 e um Urso: sai um Gigante)', 'com empate na maior força o motor não sacrifica nenhuma: os dois Hill Giants e o Urso ficam', () => {
+prova('Crackling Doom', 'empate de poder entre as criaturas dele: ele escolhe e sacrifica UMA das empatadas (dois Hill Giants 3/3 e um Urso: sai um Gigante)', () => {
   const e = doom([[1, HG], [1, HG], [1, GB]]); joga(e, CD); igual(noCampo(e, 1).filter((n: string) => n === HG).length, 1, 'um Gigante sacrificado'); ok(noCampo(e, 1).includes(GB), 'o Urso fica');
 });
-reprovada('Crackling Doom', 'cada oponente (três jogadores): os DOIS levam 2 e cada um sacrifica a sua de maior poder (Serra e Hill Giant, cada um o dele)', 'o maiorPoder é global: o segundo oponente (Hill Giant 3/3 contra a Serra Angel 4/4 do primeiro) não sacrifica nada', () => {
+prova('Crackling Doom', 'cada oponente (três jogadores): os DOIS levam 2 e cada um sacrifica a sua de maior poder (Serra e Hill Giant, cada um o dele)', () => {
   const e = cena({ jogs: 3, campo: [[0, MT], [0, PL], [0, SW], [1, SA], [1, GB], [2, HG], [2, GB]], mao: [[0, CD], A] }); joga(e, CD); igual(vida(e, 1), 38); igual(vida(e, 2), 38); ok(!noCampo(e, 1).includes(SA)); ok(!noCampo(e, 2).includes(HG), 'o segundo sacrifica o Hill Giant');
 });
 prova('Crackling Doom', 'três jogadores: com o maior poder único no campo só esse oponente sacrifica; os dois levam 2 de dano de qualquer jeito', () => {
