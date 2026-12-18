@@ -12,9 +12,9 @@ const converterDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 
 // concessão (702.103): alternativo; conjurada é Aura com "encantar criatura" e entra presa à alvo (o.concedida); solta, é criatura (702.103f)
 const concessaoDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'concessao' && k.custo);
 export const ALVO_CONC = { f: { tipo: ['Creature'], zona: 'campo' } }; M.ALVO_CONC = ALVO_CONC;
-const presenteDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'ofertaPresente' && ['carta', 'peixeVirado', 'turnoExtra'].includes(k.tipo));
-// presente (702.174b): quem foi prometido recebe antes dos efeitos — uma carta, um Peixe 1/1 azul virado ou um turno extra depois deste (Perch Protection)
-M.darPresente = (e: Estado, j: number, d: Dado, tipo = presenteDe(d)?.tipo) => tipo === 'turnoExtra' ? (e.turnosExtra ||= []).push(j) : tipo !== 'peixeVirado'
+const presenteDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'ofertaPresente' && ['carta', 'peixeVirado', 'turnoExtra', 'tesouro'].includes(k.tipo));
+// presente (702.174b): quem foi prometido recebe antes dos efeitos — uma carta, um Peixe 1/1 azul virado, um Tesouro (Bilbo's Gambit) ou um turno extra depois deste (Perch Protection)
+M.darPresente = (e: Estado, j: number, d: Dado, tipo = presenteDe(d)?.tipo) => tipo === 'turnoExtra' ? (e.turnosExtra ||= []).push(j) : tipo === 'tesouro' ? M.criarFichas(e, j, { nome: 'Treasure' }, 1) : tipo !== 'peixeVirado'
   ? M.comprar(e, j, 1) : M.criarFichas(e, j, { n: 'Fish', tipos: ['Creature'], sub: ['Fish'], pt: [1, 1], cores: 'U', vm: 0 }, 1, { virada: true });
 export const alvoAtivo = (a: Alvo, opc: OpcConj) => opc && opc.sobrecarga ? false : !a || !a.opcao || !opc ? true : a.opcao === 'chute' ? !!opc.chute : a.opcao === 'semChute' ? !opc.chute
   : a.opcao === 'presente' ? !!opc.presente : !opc.presente; M.alvoAtivo = alvoAtivo;
