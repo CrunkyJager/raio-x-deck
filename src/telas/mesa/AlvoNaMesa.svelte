@@ -29,6 +29,10 @@
     if (!resposta.size) return;
     raiz.classList.add('am-on');
     for (const el of resposta.keys()) { el.classList.add('am-ok'); if (el.matches('.jc.an')) el.classList.add('am-sobe'); }
+    // celular: os alvos podem acender atrás da mão ou fora da tela; se nenhum dá para tocar, a mesa rola até o primeiro
+    const tocavel = (el: HTMLElement) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && el.contains(t); };
+    const els = [...resposta.keys()];
+    if (!els.some(tocavel)) els[0].scrollIntoView({ block: 'center', inline: 'center' });
     const achar = (t: EventTarget | null) => { let el = t instanceof Element ? t as HTMLElement : null;
       while (el && el !== raiz) { if (resposta.has(el)) return el; el = el.parentElement; } return null; };
     // segurar a carta amplia (Jogar.apertou): o clique que vem junto não escolhe

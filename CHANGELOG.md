@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.320.0 — 18/12/2026 · Mesa: escolher o alvo clicando na carta; trocas não tiram mais a boa remoção
+- Mesa: quando o alvo está na mesa, ele acende e o clique responde; a grade só abre em "Ver a lista ▲".
+- Trocas: remoção de primeira (Swords to Plowshares, Path to Exile) só sai por outra igual ou melhor, salvo quando o deck tem remoção sobrando. O bônus do tema fazia Aura fraca passar por cima.
+- Leitura de carta: pagar descartando ou exilando a própria carta (Gideon's Memorial) é uma vez só, não "remove mais de uma vez".
+- Cartas: famílias 2 a 4 do WRAITHSEER e 5 consertos de 17/12 que tinham ficado fora (Teferi, Master of Time; Will of the Jeskai; Birthing Pod; Earthbender Ascension; Horizon Explorer). Abertas: 17.
+
 ## v0.319.0 — 18/12/2026 · Mesa: prévia do combate
 - Ao atacar ou bloquear, a Mesa mostra quem morre (caveira na carta), a vida que fica e LETAL; é a conta de "se ninguém fizer mais nada" e não mexe na partida.
 - Celular em tela cheia com 3–4 jogadores: a pergunta não fica mais escondida atrás do lugar do oponente.
