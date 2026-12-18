@@ -11,7 +11,9 @@ rm -f ~/sac-fila/estado/.raiox_parar  # 24/11: sessão nova volta a emendar as p
   echo "main: $(git log origin/main -1 --format='%h %s' | cut -c1-100)"
   lim=$(date -d '7 days ago' +%s)
   git for-each-ref --format='%(refname:short) %(committerdate:unix)' refs/remotes/origin | while read -r r d; do
-    case "$r" in origin|origin/HEAD|origin/main|origin/prova-cartas|origin/nuvem/*) continue;; esac; [ "$d" -lt "$lim" ] && continue
+    case "$r" in origin|origin/HEAD|origin/main|origin/prova-cartas|origin/nuvem/*) continue;;
+      # conferidos em 18/12: o que tinham de útil já está na main por outro caminho
+      origin/conserto-1412|origin/conserto-lote96-108|origin/fila-auto|origin/linha-estado|origin/prova-sonnet-6[24]|origin/t72-nekusar) continue;; esac; [ "$d" -lt "$lim" ] && continue
     git merge-base --is-ancestor "$r" origin/main || git merge-base --is-ancestor "$r" origin/prova-cartas || echo "⚠ SEM JUNTAR: $r ($(git rev-list --count origin/main.."$r") commits)"
   done )
 cd "$R" && git log --oneline -3 | cut -c1-110 && echo "alterados: $(git status --short | grep -vc '^??')"
