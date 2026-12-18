@@ -1,6 +1,7 @@
 // src/motor/pilha/opcoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Alvo, type Ctx, type Custo, type Dado, type Estado, type Estatica, type Efeito, type Obj, type OpcConj, type PalavraChave } from '../nucleo';
 import { altVidaOk } from './permissoes';
+import { presenteDe } from './presente';
 
 export const OPCAO_OK = new Set(['chute', 'semChute', 'presente', 'semPresente']);
 export const chuteDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'chute' && k.custo);
@@ -12,10 +13,6 @@ const converterDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 
 // concessão (702.103): alternativo; conjurada é Aura com "encantar criatura" e entra presa à alvo (o.concedida); solta, é criatura (702.103f)
 const concessaoDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'concessao' && k.custo);
 export const ALVO_CONC = { f: { tipo: ['Creature'], zona: 'campo' } }; M.ALVO_CONC = ALVO_CONC;
-const presenteDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'ofertaPresente' && ['carta', 'peixeVirado', 'turnoExtra', 'tesouro'].includes(k.tipo));
-// presente (702.174b): quem foi prometido recebe antes dos efeitos — uma carta, um Peixe 1/1 azul virado, um Tesouro (Bilbo's Gambit) ou um turno extra depois deste (Perch Protection)
-M.darPresente = (e: Estado, j: number, d: Dado, tipo = presenteDe(d)?.tipo) => tipo === 'turnoExtra' ? (e.turnosExtra ||= []).push(j) : tipo === 'tesouro' ? M.criarFichas(e, j, { nome: 'Treasure' }, 1) : tipo !== 'peixeVirado'
-  ? M.comprar(e, j, 1) : M.criarFichas(e, j, { n: 'Fish', tipos: ['Creature'], sub: ['Fish'], pt: [1, 1], cores: 'U', vm: 0 }, 1, { virada: true });
 export const alvoAtivo = (a: Alvo, opc: OpcConj) => opc && opc.sobrecarga ? false : !a || !a.opcao || !opc ? true : a.opcao === 'chute' ? !!opc.chute : a.opcao === 'semChute' ? !opc.chute
   : a.opcao === 'presente' ? !!opc.presente : !opc.presente; M.alvoAtivo = alvoAtivo;
 // combinações de opção que a carta tem, com a opção primeiro (o agente básico pega a primeira que fecha)
