@@ -17,6 +17,8 @@
   import Masmorra from './Masmorra.svelte';
   import Setas, { type Seta } from './Setas.svelte';
   import PreviaCombate from './PreviaCombate.svelte';
+  import AlvoNaMesa from './AlvoNaMesa.svelte';   // alvo clicando na mesa (plano mesa-amigos item 6.3)
+  import { alvosNaMesa } from '../../mesa/alvo-mesa';
   import { CORES } from '../../mesa/masmorra-mapa';
   import { TC, entra, sai } from './cheia.svelte';
   import { contaPagamento, fmtM, somaM } from '../../mesa/pagamento';
@@ -143,14 +145,14 @@
   const maoAntes = T.prev && T.prev.j[eu] ? new Set<number>(T.prev.j[eu].mao) : null;
   // Felipe 04/12: clique esquerdo na carta da mão joga/conjura direto (sem menu); o direito amplia (direito())
   // escolha com cartas: janela grande em carrossel (marca e confirma, ou clique duplo)
-  let escV = $state<any>(null), escSome = $state(false), trilho = $state<HTMLElement | null>(null);
+  let escV = $state<any>(null), escSome = $state(alvosNaMesa(q, Q).length > 0), trilho = $state<HTMLElement | null>(null);
   const toque = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;   // celular: sem clique duplo nem botão direito
   // escolhendo alvo: seta da fonte até o alvo marcado na janela (aparece ao clicar em "Ver a mesa")
   const setaAlvo: Seta[] = $derived.by(() => {
     if (!q || q.tipo !== 'escolha' || !q.x || escV == null) return [];
     const de = q.x.fo !== undefined ? `[data-oid="${q.x.fo}"]` : q.x.fpl !== undefined ? `[data-pl="${q.x.fpl}"]` : q.x.fm !== undefined && q.x.fm >= 0 ? `.ja-mao [data-mi="${q.x.fm}"]` : null;
     const op = de && q.ops.find((o: any) => o.v === escV && o.ao);
-    return op ? [{ de: de!, para: destino(op.ao), cor: corJ(q.x.k), tipo: 'pilha' }] : [];
+    return op ? [{ de: de!, para: [`[data-am~="${escV}"]`, ...[destino(op.ao)].flat()], cor: corJ(q.x.k), tipo: 'pilha' }] : [];
   });
   const rola = (lado: number) => (ev: MouseEvent) => { ev.stopPropagation(); trilho?.scrollBy({ left: lado * trilho.clientWidth * .8, behavior: 'smooth' }); };
   const logV = (q ? q.log : []).filter((l: any) => regMostra(l.tp)).slice(-14);
@@ -227,6 +229,7 @@
   const cartaOp = (x: any) => { const c = x.c; if (!c) return null; const m = c.i >= 0 && T.Ms[c.k] ? T.Ms[c.k][c.i] : null, nome = m ? (m.frente || m.nome) : c.n;
     return { nome, im: c.tok ? null : imgDe(nome), tok: !!c.tok }; };
   const comCarta = !!q && (q.tipo === 'escolha' || q.tipo === 'alvo') && q.ops.some((x: any) => x.c);
+  const alvoMesa = comCarta && alvosNaMesa(q, Q).length > 0;
   // cópias iguais (Forest, Forest…) viram uma carta só com ×N (qualquer uma serve); embaixo vai o nome, sem o "buscar: "
   const grade = (() => { if (!comCarta) return [];
     const g = new Map<string, { x: any; C: any; rot: string; q: number }>();
@@ -363,7 +366,7 @@
             <button class="btn primary" onclick={pagaCom('pagar')} disabled={trava || !pag.paga} title={pag.paga ? 'Vira as fontes marcadas e paga; o que sobrar fica na reserva' : 'O que está marcado ainda não paga o custo'}>✓ Pagar</button><button class="btn small" onclick={pagaCom('auto')} disabled={trava} title="Paga como o motor escolher (sem mexer nas marcações)">Automático</button><button class="btn small" onclick={limpaPag} disabled={trava || !T.sel.size}>Limpar</button><button class="btn" onclick={pagaCom('cancelar')} disabled={trava} title="Não conjura: a carta volta para onde estava">Cancelar</button>
           {/if}
           {#if q.tipo === 'bloqueio'}<button class="btn" data-b="-1" disabled={trava}>Não bloquear</button>{/if}
-          {#if comCarta}<button class="btn" data-volta onclick={(e) => { e.stopPropagation(); escSome = false; }} hidden={!escSome}>Voltar à escolha ▲</button>{/if}
+          {#if comCarta}<button class="btn" data-volta onclick={(e) => { e.stopPropagation(); escSome = false; }} hidden={!escSome}>{alvoMesa ? 'Ver a lista ▲' : 'Voltar à escolha ▲'}</button>{/if}{#if alvoMesa}<AlvoNaMesa {T} mesa={mesaEl} ativo={escSome} {trava} {resp} mira={(v: any) => { escV = v; }} />{/if}
           {#if q.tipo === 'escolha'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn{x.v === -1 || x.sec ? '' : ' primary'}" data-b={x.v} disabled={trava}>{x.n}</button>{/each}{/if}
           {#if q.tipo === 'alvo'}{#each q.ops.filter((x: any) => !comCarta || !x.c) as x}<button class="btn" data-b={x.v} disabled={trava}>🎯 {x.n}</button>{/each}{/if}
         </div>
