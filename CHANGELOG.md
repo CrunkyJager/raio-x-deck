@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.330.0 — 18/12/2026 · Bloquear duas criaturas e mana que lembra de onde veio
+- Brave the Sands e Foriysian Totem: a criatura bloqueia uma a mais, e o dano dela é dividido entre as atacantes.
+- Brimaz, King of Oreskos: cria uma ficha para cada criatura bloqueada.
+- Rain of Riches: a primeira mágica do turno paga com Tesouro tem cascata.
+- Alchemist's Talent: no nível 3, mágica paga com Tesouro causa dano a cada oponente.
+- Inga and Esika: criatura paga com três ou mais manas de criaturas compra uma carta.
+- Mesa: a criatura que bloqueia duas mostra uma seta para cada atacante.
+- Ao pagar uma habilidade, a própria carta só é virada para mana se não houver outra fonte.
+
 ## v0.329.0 — 18/12/2026 · Oito cartas jogadas com o texto completo
 - Dobrar água (Waterbender Ascension, Spirit Water Revival, The Unagi of Kyoshi Island): artefatos e criaturas desvirados ajudam a pagar.
 - Sunfall: a ficha Incubator entra com os marcadores e, por {2}, vira um Phyrexian artefato criatura.

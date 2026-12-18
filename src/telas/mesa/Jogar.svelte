@@ -85,7 +85,7 @@
     if (q && q.pl) q.pl.forEach((x: any, j: number) => { for (const a of x.ao || []) l.push({ de: x.fo !== undefined ? `[data-oid="${x.fo}"]` : `[data-pl="${j}"]`, para: destino(a), cor: corJ(x.k), tipo: 'pilha' }); });
     if (Q && Q.j) Q.j.forEach((p: any, k: number) => { for (const x of (p && p.perm) || []) {
       if (x.ao) l.push({ de: `[data-oid="${x.id}"]`, para: x.ao.j !== undefined ? `[data-j="${x.ao.j}"]` : `[data-oid="${x.ao.o}"]`, cor: corJ(k), tipo: 'ataque' });
-      if (x.bq !== undefined) l.push({ de: `[data-oid="${x.id}"]`, para: `[data-oid="${x.bq}"]`, cor: corJ(k), tipo: 'bloqueio' });
+      for (const bq of x.bq || []) l.push({ de: `[data-oid="${x.id}"]`, para: `[data-oid="${bq}"]`, cor: corJ(k), tipo: 'bloqueio' });
     } });
     return l; })();
   const PERG: Record<string, (q: any) => string> = {

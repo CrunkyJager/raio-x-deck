@@ -35,8 +35,8 @@ export function criarNarrador(s: Sessao) {
   const ordemM: number[] = [], corM = (j: number) => { if (!ordemM.includes(j)) ordemM.push(j); return ordemM.indexOf(j); };
   function foto(k: number) {
     // setas da Mesa (Felipe 10/12 17h45): quem ataca quem e quem bloqueia quem, pelo id do objeto
-    const C = e.turno && e.turno.combate, alvoAtk = new Map<number, any>(), bloqueia = new Map<number, number>();
-    if (C && C.atk) for (const a of C.atk) { alvoAtk.set(a.id, a.alvo && a.alvo.jog !== undefined ? { j: a.alvo.jog } : a.alvo ? { o: a.alvo.o } : null); for (const b of a.bloq || []) bloqueia.set(b.id, a.id); }
+    const C = e.turno && e.turno.combate, alvoAtk = new Map<number, any>(), bloqueia = new Map<number, number[]>();   // lista: Brave the Sands bloqueia duas
+    if (C && C.atk) for (const a of C.atk) { alvoAtk.set(a.id, a.alvo && a.alvo.jog !== undefined ? { j: a.alvo.jog } : a.alvo ? { o: a.alvo.o } : null); for (const b of a.bloq || []) bloqueia.set(b.id, [...(bloqueia.get(b.id) || []), a.id]); }
     const ps = e.jogs.map((J: any, j: number) => {
       const meus = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === j);
       const terras = meus.filter((o: any) => M.temTipo(e, o, 'Land') && !M.temTipo(e, o, 'Creature'));
