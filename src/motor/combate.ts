@@ -129,11 +129,11 @@ const somaCusto = (cs: CustoMana[]) => ({ g: cs.reduce((s, c) => s + c.g, 0), p:
 function cobrarCombate(e: Estado, j: number, tx: { k: string; c: CustoMana }[], ask: Perguntar, tipo: string) {   // tx: chave + custo de cada taxada
   const fica = tx.filter(x => x.c.g || x.c.p.length).sort((a, b) => (a.c.g + a.c.p.length) - (b.c.g + b.c.p.length));
   const sai: any[] = [];
-  while (fica.length && !M.planoMana(e, j, somaCusto(fica.map(x => x.c)))) sai.push(fica.pop()!.k);
+  while (fica.length && !M.planoPagar(e, j, somaCusto(fica.map(x => x.c)))) sai.push(fica.pop()!.k);
   const nada = () => {}; if (!fica.length) return { sai, paga: nada };
   const total = somaCusto(fica.map(x => x.c));
   const op = ask!(j, 'custoCombate', [{ a: 'pagar' }, { a: 'naoPagar' }], { tipo, custo: total, n: fica.length, ids: fica.map(x => x.k) });
-  if (op.a === 'pagar') return { sai, paga: () => { M.pagarComPlano(e, j, total); M.log(e, e.jogs[j].nome, 'paga', '{' + total.g + '}' + total.p.map(c => '{' + c + '}').join(''), 'para', tipo === 'atacar' ? 'atacar' : 'bloquear'); } };
+  if (op.a === 'pagar') return { sai, paga: () => { M.pagarComVida(e, j, total); M.log(e, e.jogs[j].nome, 'paga', '{' + total.g + '}' + total.p.map(c => '{' + c + '}').join(''), 'para', tipo === 'atacar' ? 'atacar' : 'bloquear'); } };
   return { sai: sai.concat(fica.map(x => x.k)), paga: nada };
 }
 M.PROC.atacar = (e, P, ask) => {

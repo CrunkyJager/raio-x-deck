@@ -1,0 +1,1 @@
+{"v":2,"n":"Azorius Guildgate","id":"ad1712d8-809f-410c-8b91-ffe6fb8a69a1","oracleHash":"3d686435","vm":0,"ci":"WU","cores":"","tipos":["Land"],"sub":["Gate"],"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["W","U"],"qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

@@ -1,0 +1,1 @@
+{"v":2,"n":"Run Away Together","id":"290faa28-450e-4797-9a8f-642d8af3f82a","oracleHash":"3dba27b1","custo":{"g":1,"p":["U"]},"vm":2,"ci":"U","cores":"U","tipos":["Instant"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"alvos":[{"f":{"tipo":["Creature"],"zona":"campo"},"min":2,"max":2,"ctrlDiferentes":true}],"fx":[{"op":"mover","em":{"alvo":0},"para":"mao"}]}

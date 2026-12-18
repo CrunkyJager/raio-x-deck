@@ -1,7 +1,7 @@
 // src/motor/testes/casos-familias.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (16/12): cada peça
 // nova do motor com uma carta de exemplo que não é a reprovada (a reprovada tem o caso dela na prova do lote).
 import { test, expect } from 'vitest';
-import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN } from './prova/ajuda';
+import { cena, M, conj, resolveTudo, naZona, andaAte, podeConjurar, respE, noCampo, objN, ate, atacaCom, fecha } from './prova/ajuda';
 
 const meuProximo = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
 const ofertas = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
@@ -157,4 +157,152 @@ test("702.96b — sobrecarga repete só o que fala do alvo: cópia da Mizzix's M
   resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   expect(naZona(e, 0, 'exilio').sort()).toEqual(['Divination', 'Lightning Bolt', MM]);
   expect([e.jogs[1].vida, e.jogs[0].zonas.mao.length - mao0]).toEqual([37, 1]);   // pela cópia: Raio e Divination (−1 da Mastery +2)
+});
+
+// 605.1a + 700.2: habilidade de mana modal ("choose one — …", ou a cor escrita como um modo por cor: Nyx Lotus) — escolher o
+// modo é parte de ativar, sem pilha; cada modo só de mana vira os seus pacotes (quem paga escolhe). Antes o pacotesDe recusava
+// qualquer efeito que não fosse 'mana' e a fonte sumia do plano. Modo com outro efeito continua fora (a fonte não paga)
+const pacs = (e: any, o: any, fx: any[]) => (M.pacotesDe(e, o, { custo: { virar: true }, deMana: true, fx } as any) || []).map((p: any) => M.fmtMana(p)).sort();
+test('605.1a — família "mana modal": cada modo só de mana é um pacote (CC ou uma de qualquer cor); modo que faz outra coisa fica fora', () => {
+  const e = cena({ campo: [[0, 'Ornithopter'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] }); const o = objN(e, 0, 'Ornithopter');
+  expect(pacs(e, o, [{ op: 'modal', escolhe: { min: 1, max: 1 }, modos: [[{ op: 'mana', prod: ['C'], qtd: 2 }], [{ op: 'mana', prod: 'qualquer', qtd: 1 }]] }]))
+    .toEqual(['B', 'CC', 'G', 'R', 'U', 'W']);
+  // a quantidade de cada modo é contada na hora (criaturas suas: Ornitóptero e Urso = 2)
+  const qtd = { conta: { de: { f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }, o: 'quantos' } };
+  expect(pacs(e, o, [{ op: 'modal', modos: [[{ op: 'mana', prod: ['G'], qtd }], [{ op: 'mana', prod: ['R'], qtd: 1 }]] }])).toEqual(['GG', 'R']);
+  // controle: modo com efeito que não é mana (comprar) não é habilidade que o plano resolve
+  expect(M.pacotesDe(e, o, { custo: { virar: true }, deMana: true, fx: [{ op: 'modal', modos: [[{ op: 'mana', prod: ['C'], qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] }] } as any)).toBeNull();
+});
+
+// família "mana em quantidade por contagem" (WRAITHSEER nuvem 17/12): a conta da quantidade é lida na hora de ativar, com o
+// estado atual. Gaea's Cradle (criaturas suas), Priest of Titania (Elfos no campo, de todos), Elvish Archdruid (Elfos seus),
+// Karametra's Acolyte (devoção ao verde), Nykthos (cor escolhida), Avatar Kyoshi (X de UMA cor: 'qualquer' com qtd é uma cor só)
+const maxDe = (e: any, n: string) => Math.max(0, ...M.fontesDeMana(e, 0).concat(M.filtrosDeMana(e, 0)).filter((x: any) => e.objs[x.id].n === n)
+  .flatMap((x: any) => x.pacotes).map((p: any) => M.somaMana(p)));
+test('família "mana por contagem": Cradle, Priest, Archdruid, Acolyte e Nykthos contam na hora; Kyoshi dá X de uma cor só', () => {
+  const cria = (n: string, extra: any[] = []) => { const e = cena({ campo: [[0, n], ...extra], mao: [[0, 'Ornithopter']] }); for (const id of e.campo) e.objs[id].doente = false; return e; };
+  expect(maxDe(cria("Gaea's Cradle", [[0, 'Llanowar Elves'], [0, 'Grizzly Bears'], [1, 'Hill Giant']]), "Gaea's Cradle")).toBe(2);   // o Gigante dele não conta
+  expect(maxDe(cria('Priest of Titania', [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), 'Priest of Titania')).toBe(3);   // "on the battlefield": os Elfos dele contam
+  expect(maxDe(cria('Elvish Archdruid', [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), 'Elvish Archdruid')).toBe(2);   // "you control": só os meus
+  expect(maxDe(cria("Karametra's Acolyte", [[0, 'Llanowar Elves'], [1, 'Llanowar Elves']]), "Karametra's Acolyte")).toBe(2);   // {3}{G}: devoção 1 + o meu Llanowar 1 (o dele não)
+  expect(maxDe(cria('Nykthos, Shrine to Nyx', [[0, 'Llanowar Elves'], [0, 'Forest'], [0, 'Forest']]), 'Nykthos, Shrine to Nyx')).toBe(1);   // devoção verde 1
+  const k = cena({ campo: [[0, 'The Legend of Kyoshi', { face: 0 }], [0, 'Hill Giant']], mao: [[0, 'Ornithopter']] }); const ky = objN(k, 0, 'The Legend of Kyoshi');
+  ky.face = 1; ky.doente = false; const ps = M.fontesDeMana(k, 0).filter((x: any) => x.id === ky.id).flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p));
+  expect(ps.sort()).toEqual(['BBBBB', 'GGGGG', 'RRRRR', 'UUUUU', 'WWWWW']);   // maior poder: a própria Kyoshi 5/4; nunca misturado
+});
+
+// Battlefront (The Beacon of Kahless): "Add an amount of mana of that color equal to the number of opponents you attacked this
+// turn" — conta nova de 'turno' oponentesAtacadosNoTurno: o histórico do turno (e.turno.ataques), não só o combate em curso
+// (o oponentesAtacados do corpo-a-corpo some no fim do combate). Antes estava em 'falta'
+test('família "mana por contagem" — oponentes atacados neste turno: a Baliza dá 0 antes de atacar e 1 da cor escolhida depois', () => {
+  const e = cena({ campo: [[0, 'The Beacon of Kahless'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] }); objN(e, 0, 'Grizzly Bears').doente = false;
+  const bat = () => M.fontesDeMana(e, 0).filter((x: any) => x.k === 1 && e.objs[x.id].n === 'The Beacon of Kahless');
+  expect(bat().length).toBe(0);   // controle: sem atacar, a Battlefront não dá mana
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); andaAte(e, 'principal2');
+  expect(e.jogs[1].vida).toBe(38);
+  expect(bat().flatMap((x: any) => x.pacotes).map((p: any) => M.fmtMana(p)).sort()).toEqual(['B', 'G', 'R', 'U', 'W']);
+});
+
+// 702.11 × 702.18: hexproof (antimagia) só barra o oponente; shroud (manto) barra todo mundo, inclusive o dono
+// (família "hexproof × shroud": Valgavoth's Lair, Argothian Enchantress, Wall of Denial estavam trocados no banco)
+test('702.18 — manto: nem o dono mira a Argothian Enchantress (Giant Growth não é oferecido); hexproof deixa (Valgavoth\'s Lair)', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Argothian Enchantress']], mao: [[0, 'Giant Growth'], [0, 'Ornithopter']] });
+  expect(M.temKw(e, objN(e, 0, 'Argothian Enchantress'), 'manto')).toBe(true);
+  expect(podeConjurar(e, 'Giant Growth')).toBe(false);   // só ela de criatura: sem alvo legal
+  const h = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, "Valgavoth's Lair"]], mao: [[0, 'Disenchant'], [0, 'Ornithopter']] });
+  expect(podeConjurar(h, 'Disenchant')).toBe(true);
+});
+
+// "spell" no filtro (tipo 'Spell'; família "Spell não é tipo de carta"): a mágica na pilha ou a carta não terreno sendo
+// conjurada. O filtro procurava "Spell" nos tipos da carta e nunca casava: Helm of Awakening não descontava e a Mystic
+// Forge não oferecia a mágica incolor não artefato do topo.
+test('filtro tipo Spell — Mystic Forge conjura a instantânea incolor do topo (Eldritch Immunity); terreno não é mágica', () => {
+  const e = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']] });
+  e.por(0, 'Eldritch Immunity', { zona: 'grimorio' });
+  expect(podeConjurar(e, 'Eldritch Immunity')).toBe(true);
+  const s = cena({ campo: [[0, 'Mystic Forge'], [0, 'Wastes'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
+  s.por(0, 'Lightning Bolt', { zona: 'grimorio' }); expect(podeConjurar(s, 'Lightning Bolt')).toBe(false);   // colorida não
+});
+
+// 107.4f (família "phyrexiano fora da conjuração"): o custo de atacar/bloquear e o "a menos que pague" usam planoPagar —
+// prefere mana e paga em 2 de vida só o phyrexiano que falta (antes o plano não aceitava vida: sem Planície, não atacava)
+test('107.4f — imposto de ataque {W/P} (Norn\'s Annex): dois atacantes e uma Planície = Planície + 2 de vida', () => {
+  const e = cena({ campo: [[1, "Norn's Annex"], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Plains']] });
+  for (const n of ['Grizzly Bears', 'Hill Giant']) objN(e, 0, n).doente = false;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
+  expect(e.perg?.tipo).toBe('custoCombate'); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pagar')); andaAte(e, 'principal2');
+  expect(e.jogs[0].vida).toBe(38);   // um {W/P} em vida, o outro com a Planície
+  expect(objN(e, 0, 'Plains').virada).toBe(true); expect(e.jogs[1].vida).toBe(35);
+});
+
+// 508.1d (família "imposto contra planeswalker"): "can't attack you or planeswalkers you control unless" = ataqueCusta com
+// contra {jog: 'voce', f: planeswalker seu}; trava Oracle em trava-oraculo.test.ts
+test('508.1d — Sphere of Safety taxa também o ataque ao planeswalker do dono', () => {
+  const pw = cena({ campo: [[1, 'Sphere of Safety'], [1, 'Elspeth, Knight-Errant'], [0, 'Grizzly Bears'], [0, 'Plains']] });
+  objN(pw, 0, 'Grizzly Bears').doente = false; ate(pw, 'atacar');
+  atacaCom(pw, objN(pw, 0, 'Grizzly Bears'), { o: objN(pw, 1, 'Elspeth, Knight-Errant').id }); fecha(pw, 'atacar');
+  expect(pw.perg?.tipo).toBe('custoCombate');   // um encantamento: {1}
+});
+
+// 107.4f + 601.2g (família "phyrexiano: a escolha é de quem paga"): o plano automático gasta a vida que dá; quando dá para
+// pagar com menos vida, pergunta 'vidaFir' (do menor total de vida ao maior). Dismember {1}{B/P}{B/P} com três Pântanos:
+// mana, 2 de vida ou 4 de vida; o básico paga com mana, e quem escolhe 4 de vida vira só um Pântano
+test('107.4f — Dismember com três Pântanos: pergunta mana/2/4 de vida e paga o que foi escolhido', () => {
+  const joga = (esc: (p: any) => number) => {
+    const e = cena({ campo: [...Array(3).fill([0, 'Swamp']), [1, 'Hill Giant']], mao: [[0, 'Dismember'], [0, 'Ornithopter']] }); const vs: number[][] = [];
+    M.avancar(e); conj(e, 'Dismember'); resolveTudo(e, (p: any) => { if (p.tipo === 'vidaFir') { vs.push(p.ops.map((o: any) => o.v)); return esc(p); } return -1; });
+    return { vida: e.jogs[0].vida, virados: e.campo.filter((i: number) => e.objs[i].n === 'Swamp' && e.objs[i].virada).length, vs, gigante: noCampo(e, 1).includes('Hill Giant') };
+  };
+  const mana = joga(() => 0); expect(mana.vs).toEqual([[0, 2, 4]]); expect([mana.vida, mana.virados, mana.gigante]).toEqual([40, 3, false]);
+  const vida = joga((p: any) => p.ops.findIndex((o: any) => o.v === 4)); expect([vida.vida, vida.virados]).toEqual([36, 1]);
+  const s = cena({ mao: [[0, 'Gitaxian Probe'], [0, 'Ornithopter']] }); let perguntou = false;   // sem mana nenhuma: só vida, sem pergunta
+  M.avancar(s); conj(s, 'Gitaxian Probe'); resolveTudo(s, (p: any) => { if (p.tipo === 'vidaFir') perguntou = true; return -1; }); expect([s.jogs[0].vida, perguntou]).toEqual([38, false]);
+});
+
+// 613.1f + 611.2c (família "perder todas as habilidades por um tempo"): o efeito temporário com tiraTudo (e.efTemp) é lido
+// no perdeTs (antes só as estáticas do campo e o o.anim), com o conjunto preso na resolução; e o animar aceita só tirar tudo
+test('613.1f — Sudden Spoiling: as criaturas do jogador alvo ficam 0/2 sem habilidades; a minha e a que entra depois não', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Swamp']), [1, 'Serra Angel'], [0, 'Grizzly Bears']], mao: [[0, 'Sudden Spoiling'], [0, 'Ornithopter']] });
+  M.avancar(e); conj(e, 'Sudden Spoiling'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  const a = objN(e, 1, 'Serra Angel'), b = objN(e, 0, 'Grizzly Bears');
+  expect([M.poder(e, a), M.resistencia(e, a), M.temKw(e, a, 'voar')]).toEqual([0, 2, false]); expect(M.poder(e, b)).toBe(2);
+  const nova = e.por(1, 'Wall of Omens'); expect(M.temKw(e, nova, 'defensor')).toBe(true);   // entrou depois: fora do conjunto
+  andaAte(e, 'manutencao'); expect([M.poder(e, a), M.temKw(e, a, 'voar')]).toEqual([4, true]);
+  const f = cena({ campo: [[0, 'Invasion of Muraganda', { obj: { face: 0 } }], [0, 'Serra Angel']], mao: [[0, 'Ornithopter']] }); f.vCamada = (f.vCamada || 0) + 1;
+  const s = objN(f, 0, 'Serra Angel'); ate(f, 'atacar');   // Primordial Plasm: +2/+2 e perde todas as habilidades (animar só com tiraTudo)
+  expect([M.poder(f, s), M.temKw(f, s, 'voar'), M.temKw(f, s, 'vigilancia')]).toEqual([6, false, false]);
+});
+
+// 605.3a + 602.1 (família "fonte de mana sem {T} se repete"): habilidade de mana que não vira a própria fonte pode ser ativada
+// de novo enquanto houver como pagar — o plano usava cada permanente uma vez. Urza, Lord High Artificer ("Tap an untapped
+// artifact you control: Add {U}") com três Ornithopters paga o {2}{U} da Divination; com dois, não
+test('605.3a — Urza: uma mana por artefato desvirado; três Ornithopters pagam Divination', () => {
+  const urza = (n: number) => cena({ campo: [[0, 'Urza, Lord High Artificer'], ...Array(n).fill([0, 'Ornithopter'])], mao: [[0, 'Divination'], [0, 'Grizzly Bears']] });
+  expect(podeConjurar(urza(2), 'Divination')).toBe(false);
+  const e = urza(3); const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e);
+  expect(e.campo.filter((i: number) => e.objs[i].n === 'Ornithopter' && e.objs[i].virada).length).toBe(3);
+  expect(e.jogs[0].zonas.mao.length).toBe(m0 + 1);   // −Divination +2
+});
+
+// 702.51a (família "convocar depende da ordem"): cada criatura virada paga {1} ou um símbolo da cor dela; o plano pegava as
+// criaturas na ordem do campo e parava quando a da vez não servia. Agora emparelha cor ↔ criatura (pilha/convocar.ts) antes.
+// Stoke the Flames {2}{R}{R} com três Ursos e dois Hill Giants (os Gigantes por último): os Gigantes pagam {R}{R}, dois Ursos o {2}
+test('702.51a — Stoke the Flames: os Gigantes vermelhos no fim da fila ainda pagam o {R}{R}', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Grizzly Bears']), ...Array(2).fill([0, 'Hill Giant'])], mao: [[0, 'Stoke the Flames'], [0, 'Ornithopter']] });
+  expect(podeConjurar(e, 'Stoke the Flames')).toBe(true);
+  M.avancar(e); conj(e, 'Stoke the Flames'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  expect(e.jogs[1].vida).toBe(36);
+  const viradas = (n: string) => e.campo.filter((i: number) => e.objs[i].n === n && e.objs[i].virada).length;
+  expect([viradas('Hill Giant'), viradas('Grizzly Bears')]).toEqual([2, 2]);
+});
+
+// 707.2 + 707.9b (família "cópia que perde o tipo criatura guarda o P/R"): o P/R impresso é valor copiável mesmo quando a
+// exceção deixa só outro tipo ("loses all other card types"); o comExceto o apagava e, quando a cópia virava criatura
+// (Imposter Mech tripulado), ela era 0/0 e morria. Machine God's Effigy copiando a Serra Angel: artefato 4/4 não criatura
+test('707.2 — Machine God\'s Effigy cópia da Serra Angel guarda o 4/4 (e não é criatura)', () => {
+  const e = cena({ campo: [[1, 'Serra Angel'], [0, 'Hill Giant'], ...Array(4).fill([0, 'Island'])], mao: [[0, "Machine God's Effigy"], [0, 'Ornithopter']] });
+  const pega = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === 'Serra Angel'));
+  M.avancar(e); conj(e, "Machine God's Effigy"); resolveTudo(e, pega);
+  const g = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).n === 'Serra Angel')!];
+  expect([M.temTipo(e, g, 'Creature'), M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).pt]).toEqual([false, true, [4, 4]]);
 });

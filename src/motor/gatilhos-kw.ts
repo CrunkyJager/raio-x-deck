@@ -2,8 +2,12 @@
 // proeza (702.108), suspender (702.62) e o fim dos atrasados "neste turno" (603.7). O gatilhos.ts chama M.resguardoGat/M.proezaGat.
 import { M, type Estado, type Evento, type Obj, type PalavraChave } from './nucleo';
 // resguardo (CR 702.21): quando vira alvo de mágica/habilidade de um oponente, anula a menos que ele pague. Cada
-// instância dispara à parte (702.21b); a dada pelas camadas também (kwDe). custo = mana; pagar = vida ou sacrificar.
-const custoResg = (k: PalavraChave, p = k.pagar) => k.custo ? { mana: k.custo } : p && Object.keys(p).length === 1 && (p.vida || p.sacrificar) ? p : null;
+// instância dispara à parte (702.21b); a dada pelas camadas também (kwDe). custo = mana; pagar = qualquer custo que o
+// "a menos que pague" (fx/amenosque.ts) sabe pagar: vida, sacrificar, descartar (Maha), virar, exilar, dano. Antes só vida
+// ou sacrificar: o resto devolvia nulo e o resguardo sumia calado (Maha, Its Feathers Night: "Ward—Discard a card").
+const PAGAVEIS = new Set(['vida', 'sacrificar', 'descartar', 'virarOutros', 'exilarDe', 'dano']);
+const custoResg = (k: PalavraChave, p = k.pagar) => k.custo ? { mana: k.custo }
+  : p && Object.keys(p).length === 1 && PAGAVEIS.has(Object.keys(p)[0]) ? p : null;
 M.resguardoGat = function resguardo(e: Estado, ev: Evento) {
   const o = e.objs[ev.id], P = e.objs[ev.por];
   if (!o || o.zona !== 'campo' || !P || P.zona !== 'pilha') return;

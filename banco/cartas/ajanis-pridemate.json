@@ -1,0 +1,1 @@
+{"v":2,"n":"Ajani's Pridemate","id":"95e94dea-5ac0-4d6f-adec-ca147aee861f","oracleHash":"5a6e3dd1","custo":{"g":1,"p":["W"]},"vm":2,"ci":"W","cores":"W","tipos":["Creature"],"sub":["Cat","Soldier"],"pt":[2,2],"gat":[{"ev":"ganhaVida","jog":"voce","fx":[{"op":"marcador","em":"este","tipoMarc":"+1/+1","qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

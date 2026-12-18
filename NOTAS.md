@@ -16,6 +16,20 @@ Objetivo do Felipe: jogar com os amigos em call sem complicação. Triagem em `p
 - **Fim de partida**: `src/mesa/fim.ts` (`comoSaiu`: dano/veneno/comandante "21 de Voja"/grimório/efeito; `resumoDoFim`). `arena.ts` devolve `P[j].como` e `saiuT`; quando todos os humanos saíram, o resto corre sem narrar (`jogarAteOFim`), então a janela aparece logo (antes: minutos de mesa entre IAs sem nada para você). Janela com Jogar de novo / Ver registro (a partida inteira dentro da janela) / Reportar / Rever / Analisar. `fim.test.ts` e o 3º caso de `bloqueio.test.ts`.
 - **Reportar**: botão do topo é "⚑ Reportar problema"; "Reportar esta carta" mostra e manda o Oracle (`textoDaCarta` em `src/reportar.ts`; Oracle pela base da análise, `pagina.raioX.C`).
 - Pendências: versão (`?v=`/`RAIOX_V`) não trocada aqui (fica para a junta que publica); o ULPY original não foi refeito com a semente (sem login no Firestore na nuvem), a causa veio da cena montada; com a partida em multijogador, o replay termina quando você sai (o resto não é narrado, só a linha do vencedor).
+## Reprovadas dos lotes 95 e 98, por família (17/12/2026, WRAITHSEER nuvem, ramo `conserto-lote95-98`)
+- **Silundi Vision** — família "varredura do Oracle cega para carta de duas faces": o cards-db guarda "Frente // Verso" e a `trava-oraculo.test.ts` não achava a carta; agora acha, e a trava nova "the rest on the bottom … in a random order" ⇒ `cavar` com `aleatorio`.
+- **Gut Shot** — família "phyrexiano: a escolha é de quem paga" (107.4f/601.2g): `pilha/pagar-mao.ts` pergunta `vidaFir` quando dá para pagar com menos vida (do menor total ao maior; o básico paga com mana). `vidaPhy`/`TETO_VIDA` em `pilha/pagar-vida.ts`. Rótulo na Mesa.
+- **Final Showdown** — família "perder todas as habilidades por um tempo": `M.perdaTempTs` (`estado/leituras.ts`) lê o `efeitoTemporario` com `tiraTudo` no `perdeTs`, conjunto preso na resolução (611.2c); o `animar` aceita só `tiraTudo`. Sudden Spoiling reescrita; Primordial Plasm e Will Kenrith +2 saíram da falta.
+- **Treasonous Ogre** — família "fonte de mana sem {T} se repete": o plano usa de novo a habilidade paga só com vida (`mana-plano.ts`, `rep`) e a de "vire outra permanente sua" uma vez por candidata (`mana.ts`; Urza, Relic of Legends, Baylen).
+- **Dazzling Theater** — família "convocar depende da ordem": `pilha/convocar.ts` emparelha símbolo de cor ↔ criatura antes de virar.
+- **Imposter Mech** — família "cópia que perde o tipo criatura guarda o P/R" (707.2): o `comExceto` apagava o P/R; tripulada, a cópia era 0/0 e morria. Machine God's Effigy igual.
+- Casos de regra em `casos-familias.test.ts` (Dismember, Sudden Spoiling + Plasm, Urza, Stoke the Flames, Effigy). Pendência: o EXARCH provar de novo os lotes 95 e 98 neste ramo.
+
+## Mana modal e mana por contagem (17/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-94`)
+- **Nyx Lotus** (lote 93), família "mana modal": o `pacotesDe` recusava todo efeito que não fosse `mana`, então a habilidade escrita como `modal` (um modo por cor) sumia do plano sem aviso. Agora `M.modalDeMana`/`M.pacModalMana` (`mana-plano.ts`): cada modo só de mana vira os seus pacotes (605.1a, 700.2). A cobertura (`cobertura.ts`) anota `fx de mana <op>` quando uma habilidade de mana tem efeito que o plano não lê (hoje 0 no banco).
+- Família "mana por contagem" conferida carta a carta (Gaea's Cradle, Priest of Titania, Elvish Archdruid, Karametra's Acolyte, Nykthos, Avatar Kyoshi) em `casos-familias.test.ts`. Conta nova `{de:'turno', o:'oponentesAtacadosNoTurno'}` (histórico do turno, não só o combate em curso): a Battlefront da The Beacon of Kahless saiu da falta. Kyoshi: `prod 'qualquer'` com qtd X já é X de UMA cor (falta tirada).
+- "Família mana" (terras de depósito) já passava na bateria inteira: marcada consertada em `planejamento/provas-falhas.md`.
+- Pendência: o EXARCH provar de novo o lote 93 (Nyx Lotus) neste ramo.
 
 ## Reprovadas dos lotes 91/92 e o Vivi do banco de 30 (17/12/2026, WRAITHSEER nuvem, ramo `conserto-nuvem-92v`)
 - **Lively Dirge** (lote 91): o conserto do Spree do Smuggler's Surprise (conserto-nuvem-8990) já resolvia; só a reprovada virou prova.

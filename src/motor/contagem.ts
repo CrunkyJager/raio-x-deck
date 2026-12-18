@@ -40,7 +40,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior' || j === 'quantos'))
       : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f', 'junta']) && M.magiasDeOk(c)   // leituras.ts
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
-      : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'oponentesDanoCombate', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
+      : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'oponentesAtacadosNoTurno', 'oponentesDanoCombate', 'aoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
     case 'combate': return ['atacantes', 'atacantesEmVoce'].includes(o) && chaves(c, []);
     case 'atacado': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : o === 'vida' && chaves(c, []);   // o jogador defensor (Nightkin Ambusher: rad; Preacher: vida)
     case 'oponentes': return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
@@ -63,7 +63,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
 function estOk(c: Contagem) {
   if (temF(c)) return true;
   if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'reserva', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
-  if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio', 'oponentesDanoCombate'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
+  if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio', 'oponentesDanoCombate', 'oponentesAtacadosNoTurno'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
   if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta';   // manaGasta: a gasta para conjurar este (Mockingbird)
   if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum';   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
   return c.de === 'oponentes' || c.de === 'jogadores';
@@ -150,7 +150,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'vidaGanha') { const D = J.vgT; return D && D.t === e.turno.n ? D.n : 0; }     // "life you gained this turn" (Gwaihir, Gollum)
       // corpo-a-corpo (702.121a): os oponentes que você atacou com criatura neste combate (jogador, não planeswalker), na resolução
       if (o === 'oponentesDanoCombate') return M.vivos(e).filter(j => j !== ctx.voce && e.jogs[j].danoT?.t === e.turno.n && e.jogs[j].danoT.comb).length;   if (o === 'oponentesAtacados') return new Set(((e.turno.combate || {}).atk || []).filter((r: Atacante) => r.alvo && r.alvo.jog !== undefined && r.alvo.jog !== ctx.voce && e.objs[r.id] && e.objs[r.id].ctrl === ctx.voce).map((r: Atacante) => r.alvo.jog)).size;   // "the second time this ability has resolved this turn" (contando esta)
-      return M.contaAtaque(e, 'ataquesNoTurno', ctx.voce);
+      return M.contaAtaque(e, o === 'oponentesAtacadosNoTurno' ? o : 'ataquesNoTurno', ctx.voce);   // NoTurno: Battlefront (filtros.ts)
     case 'combate': return M.contaAtaque(e, o, ctx.voce);   // oponentesAtacados: corpo-a-corpo (702.121a)
     case 'atacado': {                                                       // o jogador defensor: do evento (ataca) ou de quem bloqueia (combate.ts)
       const dj = ctx.ev ? ctx.ev.def ?? (ctx.ev.ev === 'dano' ? ctx.ev.jog : undefined) : undefined;   // no dano a jogador: quem levou (Vexing Radgull: "that player")

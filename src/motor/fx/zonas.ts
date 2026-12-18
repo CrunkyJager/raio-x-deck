@@ -2,6 +2,7 @@
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type AlvoEscolhido, type Ctx, type Efeito, type Estado, type Filtro, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
+import { topoDe } from '../estado/topo';
 const noTopo = (e: Estado, id: number, ask: any) => !ask || ask(e.objs[id].dono, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'noTopo', id }).a === 'sim';
 Object.assign(H, {
   // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
@@ -70,8 +71,7 @@ Object.assign(H, {
     campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      let ids;
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
       // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
@@ -141,7 +141,7 @@ Object.assign(H, {
       ctx.lembrados = feitas; ctx.pagou = feitas.length > 0; ctx.resultado = feitas.length; ctx.movidos = movidos(e, feitas);   // em 'anterior': as descartadas ("if you discarded a nonland card", conivir 701.50a)
     },
   },
-  revelarTopo: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio; const ids = g.slice(-q).reverse(); if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', ')); } } },   // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true)
+  revelarTopo: { fx(e, f, ctx) { const q = qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) { const g = e.jogs[j].zonas.grimorio; const ids = topoDe(g, q); if (ids.length) M.log(e, e.jogs[j].nome, 'revela do topo', ids.map(id => e.objs[id].n).join(', ')); } } },   // CR 701.20: só mostra; quem pega é o efeito seguinte (topo: true)
   moer: { fx(e, f, ctx) {   // CR 701.13. Depois de mover: 'moe' por carta {id, j} e o lote 'moeGrupo' {ids, n} ("uma ou mais", Scorchbeast)
     const ids: any[] = []; let q = qtdDe(e, f.qtd, ctx);   // com alvos, {conta: {de: 'cada'}} = de cada jogador que mói (Riverchurn Monument)
     const mais = (j: number) => q > 0 ? substsDe(e, 'moer').reduce((n, { F, s }) => (s.jog === 'voce' ? j === F.ctrl : s.jog === 'oponente' ? j !== F.ctrl : true) ? n + s.muda.soma : n, 0) : 0;   // 614.1a: "mill that many plus four instead"
@@ -249,7 +249,7 @@ Object.assign(H, {
           const q = qtdDe(e, f.ateAchar.qtd, ctx), b = bateEm(f.ateAchar.f), vm = f.ateAchar.somaVm;   // somaVm: até a SOMA dos vm chegar a qtd
           vistos = []; let ach = 0;
           for (let i = g.length - 1; i >= 0 && ach < q; i--) { vistos.push(g[i]); if (b.has(g[i])) ach += vm ? M.dadoDe(e, e.objs[g[i]]).vm || 0 : 1; }
-        } else vistos = g.slice(-qtdDe(e, f.olha, ctx)).reverse();
+        } else vistos = topoDe(g, qtdDe(e, f.olha, ctx));
         if (!vistos.length) continue;
         if (f.revelar) M.log(e, e.jogs[j].nome, 'revela', vistos.map(id => e.objs[id].n).join(', '));
         const b = f.f ? bateEm(f.f) : null;
@@ -292,7 +292,7 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx);
       const fundo: any[] = [];
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse(), dec = f.decide === 'voce' ? ctx.voce : j;
+        const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q), dec = f.decide === 'voce' ? ctx.voce : j;
         fundo.push(...topo.filter(id => ask!(dec, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
       }
       for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
@@ -302,7 +302,7 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, topo = g.slice(-q).reverse();
+        const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q);
         const cem = topo.filter(id => ask!(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
         for (const id of cem) M.mover(e, id, 'cemiterio');            // o resto fica no topo, na mesma ordem (uma das que a regra deixa)
         M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');

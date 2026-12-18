@@ -1,0 +1,2508 @@
+{
+  "bloco": "nuvem",
+  "por": "nuvem",
+  "em": "2026-12-17",
+  "nota": "SPIRITSEER na nuvem: 25 cartas novas escritas do Oracle",
+  "casos": [
+    {
+      "carta": "Hengegate Pathway",
+      "situacao": "jogada pela face de trás (Mistgate Pathway)",
+      "espera": "{T}: dá {U}; não dá {W}"
+    },
+    {
+      "carta": "Concealed Courtyard",
+      "situacao": "entra com 3 outros terrenos seus",
+      "espera": "entra virada; com 2 ou menos, desvirada"
+    },
+    {
+      "carta": "Waterlogged Grove",
+      "situacao": "{T} para mana",
+      "espera": "paga 1 de vida e dá {G} ou {U}"
+    },
+    {
+      "carta": "Branchloft Pathway",
+      "situacao": "jogada pela frente",
+      "espera": "{T}: dá {G}; a face Boulderloft daria {W}"
+    },
+    {
+      "carta": "Darkbore Pathway",
+      "situacao": "jogada pela face de trás (Slitherbore Pathway)",
+      "espera": "{T}: dá {G}"
+    },
+    {
+      "carta": "Mount Doom",
+      "situacao": "{1}{B}{R}, {T} com dois oponentes",
+      "espera": "cada oponente leva 1 de dano"
+    },
+    {
+      "carta": "Zopandrel, Hunger Dominus",
+      "situacao": "início do combate com uma 3/3 sua",
+      "espera": "a 3/3 fica 6/6 até o fim do turno"
+    },
+    {
+      "carta": "Notion Thief",
+      "situacao": "oponente compra a 2ª carta no turno (efeito)",
+      "espera": "ele não compra e você compra 1; a compra da etapa de compra dele segue normal"
+    },
+    {
+      "carta": "Junji, the Midnight Sky",
+      "situacao": "morre, modo 2 com Grizzly Bears no cemitério do oponente",
+      "espera": "Grizzly Bears entra sob seu controle e você perde 2"
+    },
+    {
+      "carta": "Bane of Progress",
+      "situacao": "entra com 2 artefatos e 1 encantamento no campo",
+      "espera": "destrói os 3 e entra com 3 marcadores +1/+1 (5/5)"
+    },
+    {
+      "carta": "Skyclave Apparition",
+      "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
+      "espera": "Sol Ring exilado; ao sair, o dono do Sol Ring cria uma Ilusão azul 1/1"
+    },
+    {
+      "carta": "Kogla, the Titan Ape",
+      "situacao": "ataca um oponente com Sol Ring",
+      "espera": "destrói o Sol Ring dele"
+    },
+    {
+      "carta": "Vorinclex, Monstrous Raider",
+      "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "ela recebe 2"
+    },
+    {
+      "carta": "Vexing Bauble",
+      "situacao": "oponente conjura mágica sem gastar mana",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Aven Mindcensor",
+      "situacao": "conjurada no turno do oponente",
+      "espera": "pode conjurar com lampejo; 2/1 voadora"
+    },
+    {
+      "carta": "Saryth, the Viper's Fang",
+      "situacao": "outra criatura sua virada e outra desvirada",
+      "espera": "a virada tem toque mortífero; a desvirada tem antimagia"
+    },
+    {
+      "carta": "Tendershoot Dryad",
+      "situacao": "manutenção de um oponente",
+      "espera": "você cria um Saproling 1/1 verde"
+    },
+    {
+      "carta": "Jadar, Ghoulcaller of Nephalia",
+      "situacao": "sua etapa final sem criatura com decaída",
+      "espera": "cria um Zumbi 2/2 preto com decaída"
+    },
+    {
+      "carta": "Vigor",
+      "situacao": "outra criatura sua levaria 3 de dano",
+      "espera": "o dano é prevenido"
+    },
+    {
+      "carta": "Soul-Guide Lantern",
+      "situacao": "{T}, sacrifica",
+      "espera": "exila o cemitério de cada oponente"
+    },
+    {
+      "carta": "Thassa, Deep-Dwelling",
+      "situacao": "devoção ao azul 3",
+      "espera": "não é criatura (indestrutível encantamento)"
+    },
+    {
+      "carta": "Keeper of the Accord",
+      "situacao": "etapa final de oponente com mais criaturas que você",
+      "espera": "cria um Soldado 1/1 branco"
+    },
+    {
+      "carta": "Mirage Mirror",
+      "situacao": "{2} mirando Sol Ring",
+      "espera": "vira cópia do Sol Ring até o fim do turno"
+    },
+    {
+      "carta": "Endurance",
+      "situacao": "conjurada pelo evocar (exila carta verde da mão)",
+      "espera": "entra, o gatilho põe o cemitério alvo no fundo do grimório e ela é sacrificada"
+    },
+    {
+      "carta": "Palantír of Orthanc",
+      "situacao": "sua etapa final, o oponente não deixa você comprar (1º marcador)",
+      "espera": "1 marcador de influência, vidência 2, você mói 1 e ele perde o valor de mana da carta moída"
+    },
+    {
+      "carta": "Atsushi, the Blazing Sky",
+      "situacao": "morre e escolhe o modo dos Tesouros",
+      "espera": "3 fichas Treasure"
+    },
+    {
+      "carta": "Laelia, the Blade Reforged",
+      "situacao": "ataca",
+      "espera": "exila o topo e pode jogá-lo neste turno; a carta exilada do grimório põe +1/+1 na Laelia (fica 3/3)"
+    },
+    {
+      "carta": "Scroll Rack",
+      "situacao": "{1},{T} exilando 2 cartas da mão",
+      "espera": "compra 2 do topo e põe as 2 exiladas no topo na ordem que quiser (falta)"
+    },
+    {
+      "carta": "Baral, Chief of Compliance",
+      "situacao": "conjurar Counterspell com Baral no campo",
+      "espera": "custa {U}{U} menos 1 genérico: como não há genérico, segue {U}{U}; Divination ({2}{U}) custa {1}{U}"
+    },
+    {
+      "carta": "Leyline Axe",
+      "situacao": "na mão inicial",
+      "espera": "pode começar a partida no campo; equipada em 2/2 vira 3/3 com golpe duplo e atropelar"
+    },
+    {
+      "carta": "Haunted Mire",
+      "situacao": "jogada como terreno",
+      "espera": "entra virada; depois dá {B} ou {G}"
+    },
+    {
+      "carta": "Cavern-Hoard Dragon",
+      "situacao": "causa dano de combate a um oponente com 3 artefatos",
+      "espera": "cria 3 Treasure"
+    },
+    {
+      "carta": "Glissa Sunslayer",
+      "situacao": "causa dano de combate a um jogador, modo 1",
+      "espera": "você compra 1 e perde 1 de vida"
+    },
+    {
+      "carta": "Cloud of Faeries",
+      "situacao": "entra com 2 terrenos seus virados",
+      "espera": "desvira os 2 terrenos"
+    },
+    {
+      "carta": "Abzan Falconer",
+      "situacao": "{W},{T} (perdurar) como feitiço",
+      "espera": "+1/+1 no Falconer, que passa a ter voar"
+    },
+    {
+      "carta": "Crawlspace",
+      "situacao": "oponente tenta atacar você com 3 criaturas",
+      "espera": "no máximo 2 atacam você"
+    },
+    {
+      "carta": "Darkslick Shores",
+      "situacao": "jogada com 3 outros terrenos no campo",
+      "espera": "entra virada; com 2 ou menos, desvirada"
+    },
+    {
+      "carta": "Rings of Brighthearth",
+      "situacao": "ativa uma habilidade que não é de mana e paga {2}",
+      "espera": "copia a habilidade (pode trocar o alvo)"
+    },
+    {
+      "carta": "Lae'zel, Vlaakith's Champion",
+      "situacao": "pôr 1 marcador +1/+1 numa criatura sua",
+      "espera": "recebe 2"
+    },
+    {
+      "carta": "Ghostly Pilferer",
+      "situacao": "desvira na sua etapa de desvirar e você paga {2}",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Rankle, Master of Pranks",
+      "situacao": "dano de combate a um jogador, escolhe os 3 modos",
+      "espera": "cada jogador descarta 1, perde 1 e compra 1, e sacrifica uma criatura"
+    },
+    {
+      "carta": "Inspiring Vantage",
+      "situacao": "jogada como 2º terreno",
+      "espera": "entra desvirada; dá {R} ou {W}"
+    },
+    {
+      "carta": "Silent Hallcreeper",
+      "situacao": "dano de combate a um jogador, escolhe 'Draw a card'",
+      "espera": "compra 1; não pode ser bloqueada"
+    },
+    {
+      "carta": "Tangled Islet",
+      "situacao": "jogada como terreno",
+      "espera": "entra virada; é Forest Island e dá {G} ou {U}"
+    },
+    {
+      "carta": "Cathar Commando",
+      "situacao": "{1}, sacrificar, mirando um artefato do oponente",
+      "espera": "o artefato é destruído"
+    },
+    {
+      "carta": "Guide of Souls",
+      "situacao": "outra criatura sua entra",
+      "espera": "ganha 1 de vida e 1 energia; com 3 energias, ao atacar, a criatura atacante ganha dois +1/+1, marcador de voar e vira Angel"
+    },
+    {
+      "carta": "Radiant Fountain",
+      "situacao": "jogada como terreno",
+      "espera": "ganha 2 de vida; dá {C}"
+    },
+    {
+      "carta": "Flare of Denial",
+      "situacao": "sacrifica uma criatura azul que não é ficha em vez de pagar",
+      "espera": "anula a mágica alvo sem gastar mana"
+    },
+    {
+      "carta": "Terastodon",
+      "situacao": "entra mirando 2 artefatos do oponente",
+      "espera": "destrói os 2; o oponente cria 2 Elephants 3/3"
+    },
+    {
+      "carta": "Eldrazi Monument",
+      "situacao": "manutenção sua sem criaturas",
+      "espera": "sacrifica o Monument; com criatura, sacrifica a criatura e as suas são +1/+1 com voar e indestrutível"
+    },
+    {
+      "carta": "Deadeye Navigator",
+      "situacao": "pareada com Mulldrifter, paga {1}{U} na Mulldrifter",
+      "espera": "exila e volta: o gatilho de entrar compra 2 de novo"
+    },
+    {
+      "carta": "Mystic Confluence",
+      "situacao": "escolhe o modo de comprar três vezes",
+      "espera": "compra 3"
+    },
+    {
+      "carta": "Vedalken Orrery",
+      "situacao": "no campo, turno do oponente, feitiço na mão",
+      "espera": "pode conjurar o feitiço como instantânea"
+    },
+    {
+      "carta": "Dark Depths",
+      "situacao": "paga {3} com 1 marcador de gelo",
+      "espera": "tira o último, sacrifica e cria a Marit Lage 20/20 voadora indestrutível"
+    },
+    {
+      "carta": "Arid Archway",
+      "situacao": "entra com Forest no campo",
+      "espera": "entra virada e a Forest volta para a mão"
+    },
+    {
+      "carta": "Treasure Nabber",
+      "situacao": "oponente vira um Tesouro para mana",
+      "espera": "não ganha controle (o Tesouro sai como custo); com Sol Ring, ganha o Sol Ring até o fim do seu próximo turno"
+    },
+    {
+      "carta": "Odric, Lunarch Marshal",
+      "situacao": "início do combate com um Serra Angel seu",
+      "espera": "todas as suas criaturas ganham voar e vigilância até o fim do turno"
+    },
+    {
+      "carta": "Gifts Ungiven",
+      "situacao": "busca 4 cartas de nomes diferentes",
+      "espera": "2 vão para a mão e 2 para o cemitério"
+    },
+    {
+      "carta": "Disciple of Bolas",
+      "situacao": "entra com uma criatura 4/4 sua",
+      "espera": "sacrifica a 4/4, ganha 4 de vida e compra 4"
+    },
+    {
+      "carta": "Sunbaked Canyon",
+      "situacao": "{T} pagando 1 de vida",
+      "espera": "dá {R} ou {W} e você perde 1"
+    },
+    {
+      "carta": "Phantasmal Image",
+      "situacao": "entra copiando Serra Angel",
+      "espera": "é Serra Angel 4/4 voadora, Angel Illusion"
+    },
+    {
+      "carta": "Twitching Doll",
+      "situacao": "virada para mana duas vezes (2 marcadores), depois {T} e sacrifica",
+      "espera": "cria duas Spider 2/2 com alcance"
+    },
+    {
+      "carta": "Ganax, Astral Hunter",
+      "situacao": "Ganax entra e depois outro Dragon seu entra",
+      "espera": "cria 2 Tesouros"
+    },
+    {
+      "carta": "Kessig Flamebreather",
+      "situacao": "conjura uma instantânea",
+      "espera": "1 de dano em cada oponente"
+    },
+    {
+      "carta": "Stubborn Denial",
+      "situacao": "sem criatura de poder 4, anula feitiço e o oponente tem {1}",
+      "espera": "o oponente paga e o feitiço resolve; com criatura 4/4 sua, anulado sem pagar"
+    },
+    {
+      "carta": "Rhox Faithmender",
+      "situacao": "ataca sem bloqueio (vínculo com a vida, 1 de dano)",
+      "espera": "ganha 2 de vida"
+    },
+    {
+      "carta": "Deserted Temple",
+      "situacao": "{1}, {T} mirando a Forest virada",
+      "espera": "a Forest desvira"
+    },
+    {
+      "carta": "Hydroid Krasis",
+      "situacao": "conjura com X=5",
+      "espera": "ganha 2 de vida, compra 2 e entra 5/5 voadora com atropelar"
+    },
+    {
+      "carta": "Rumor Gatherer",
+      "situacao": "duas outras criaturas suas entram no mesmo turno",
+      "espera": "a 1ª dá vidência 1, a 2ª compra 1"
+    },
+    {
+      "carta": "Spirebluff Canal",
+      "situacao": "entra com 3 outros terrenos seus",
+      "espera": "entra virada"
+    },
+    {
+      "carta": "Radiant Grove",
+      "situacao": "entra",
+      "espera": "virada; depois {T} dá {G} ou {W}"
+    },
+    {
+      "carta": "Creeping Bloodsucker",
+      "situacao": "sua manutenção com 3 oponentes",
+      "espera": "1 de dano em cada e ganha 3 de vida"
+    },
+    {
+      "carta": "Cryptic Command",
+      "situacao": "anular + comprar",
+      "espera": "a mágica é anulada e você compra 1"
+    },
+    {
+      "carta": "Unstoppable Slasher",
+      "situacao": "causa dano de combate a jogador com 40 de vida; depois morre sem marcadores",
+      "espera": "ele perde 20; volta virado com 2 marcadores de atordoamento"
+    },
+    {
+      "carta": "Malcolm, Alluring Scoundrel",
+      "situacao": "4º dano de combate a jogador (4 marcadores de coro)",
+      "espera": "compra, descarta e pode conjurar a descartada sem pagar"
+    },
+    {
+      "carta": "Feldon of the Third Path",
+      "situacao": "{2}{R}, {T} mirando Grave Titan no seu cemitério",
+      "espera": "ficha cópia do Grave Titan, artefato além dos tipos, com pressa (e as 2 fichas de Zumbi do entrar); sacrificada no começo da próxima etapa final"
+    },
+    {
+      "carta": "Fomori Vault",
+      "situacao": "{3}, {T}, descartar uma carta com 4 artefatos seus no campo",
+      "espera": "olha as 4 do topo, põe 1 na mão e 3 no fundo em ordem aleatória"
+    },
+    {
+      "carta": "Ashling, Flame Dancer",
+      "situacao": "terceira mágica instantânea do turno (Magecraft resolve pela 2ª e depois pela 3ª vez)",
+      "espera": "na 2ª: descarta, compra, 2 de dano em cada oponente e em cada criatura deles; na 3ª: descarta, compra e ganha {R}{R}{R}{R}, que não esvazia entre etapas"
+    },
+    {
+      "carta": "Tergrid, God of Fright",
+      "situacao": "oponente descarta Sol Ring para um efeito",
+      "espera": "Tergrid pode pôr o Sol Ring do cemitério dele no campo sob seu controle"
+    },
+    {
+      "carta": "Uro, Titan of Nature's Wrath",
+      "situacao": "conjurado da mão por {1}{G}{U}",
+      "espera": "ganha 3 de vida, compra 1, pode pôr um terreno da mão; é sacrificado (não fugiu). Com fuga (GGUU + exilar 5) fica no campo"
+    },
+    {
+      "carta": "Scavenging Ooze",
+      "situacao": "{G} mirando uma criatura no cemitério do oponente",
+      "espera": "exila a carta, a Ooze ganha 1 marcador +1/+1 e você ganha 1 de vida; mirando um terreno só exila"
+    },
+    {
+      "carta": "Simic Guildgate",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T}: {G} ou {U}"
+    },
+    {
+      "carta": "Shriekmaw",
+      "situacao": "conjurada com evocar {1}{B}, oponente com um Llanowar Elves e um Myr preto",
+      "espera": "destrói o Llanowar Elves (o artefato e o preto não são alvos válidos) e Shriekmaw é sacrificada"
+    },
+    {
+      "carta": "Cultivator Colossus",
+      "situacao": "entra com 3 terrenos na mão e 5 no campo",
+      "espera": "pode pôr terreno virado e comprar, repetindo enquanto puser; P/R = terrenos que você controla"
+    },
+    {
+      "carta": "Desynchronization",
+      "situacao": "campo com Sol Ring, comandante lendário, Llanowar Elves e Rhystic Study",
+      "espera": "Llanowar Elves e Rhystic Study voltam para a mão; Sol Ring e o lendário ficam"
+    },
+    {
+      "carta": "Goblin Welder",
+      "situacao": "{T} mirando um Mind Stone seu e um Wurmcoil Engine no seu cemitério",
+      "espera": "sacrifica o Mind Stone e o Wurmcoil volta ao campo"
+    },
+    {
+      "carta": "Consuming Aberration",
+      "situacao": "você conjura uma mágica com 2 oponentes",
+      "espera": "cada oponente revela do topo até um terreno e põe tudo no cemitério; P/R = cartas nos cemitérios dos oponentes"
+    },
+    {
+      "carta": "Silent Clearing",
+      "situacao": "{1}, {T}, sacrificar",
+      "espera": "compra 1; {T} pagando 1 de vida dá {W} ou {B}"
+    },
+    {
+      "carta": "March of Swirling Mist",
+      "situacao": "X=2 mirando duas criaturas suas diante de um Wrath",
+      "espera": "as duas faseiam e escapam da destruição (o custo de exilar cartas azuis é falta)"
+    },
+    {
+      "carta": "Masterwork of Ingenuity",
+      "situacao": "entra com Sword of Fire and Ice no campo",
+      "espera": "pode entrar como cópia da Sword"
+    },
+    {
+      "carta": "Nurturing Peatland",
+      "situacao": "{T} pagando 1 de vida",
+      "espera": "{B} ou {G}"
+    },
+    {
+      "carta": "Felidar Guardian",
+      "situacao": "entra com Solemn Simulacrum seu no campo",
+      "espera": "pode exilar e devolver o Solemn: busca outro terreno básico"
+    },
+    {
+      "carta": "Wild-Magic Sorcerer",
+      "situacao": "conjura do exílio uma carta prevista e depois outra do exílio no mesmo turno",
+      "espera": "só a primeira tem cascata"
+    },
+    {
+      "carta": "Botanical Sanctum",
+      "situacao": "jogada com 3 outros terrenos",
+      "espera": "entra virada; com 2 ou menos, desvirada"
+    },
+    {
+      "carta": "Chainer, Nightmare Adept",
+      "situacao": "descarta uma carta e conjura Gray Merchant do cemitério",
+      "espera": "Gray Merchant entra com pressa até o seu próximo turno; a habilidade não ativa de novo no turno"
+    },
+    {
+      "carta": "Illusionist's Bracers",
+      "situacao": "equipada em Prodigal Pyromancer, ativa {T}: 1 de dano",
+      "espera": "a habilidade é copiada (2 de dano no total, pode mudar o alvo da cópia)"
+    },
+    {
+      "carta": "Horizon Explorer",
+      "situacao": "você ataca um oponente; depois joga um Guildgate",
+      "espera": "cria uma ficha Lander; o Guildgate entra desvirado"
+    },
+    {
+      "carta": "Deepglow Skate",
+      "situacao": "entra (falta)",
+      "espera": "dobraria cada tipo de marcador nas permanentes alvo; o esquema não tem dobrar marcadores"
+    },
+    {
+      "carta": "Electrostatic Field",
+      "situacao": "você conjura um instantâneo com 3 oponentes",
+      "espera": "1 de dano em cada oponente (3 no total); não pode atacar (defensor)"
+    },
+    {
+      "carta": "Woe Strider",
+      "situacao": "conjurada com fuga ({3}{B}{B}, exilar 4 do cemitério)",
+      "espera": "entra com 2 marcadores +1/+1 e cria um Bode 0/1; sacrificar outra criatura: vidência 1"
+    },
+    {
+      "carta": "Sublime Epiphany",
+      "situacao": "modos 3 e 5: copiar Grizzly Bears sua e você compra",
+      "espera": "cria ficha cópia 2/2 de Grizzly Bears e você compra 1"
+    },
+    {
+      "carta": "Run Away Together",
+      "situacao": "mira uma criatura sua e uma do oponente",
+      "espera": "as duas voltam para a mão dos donos; não pode mirar duas do mesmo controlador"
+    },
+    {
+      "carta": "Defiler of Vigor",
+      "situacao": "você conjura Grizzly Bears com 2 criaturas no campo",
+      "espera": "cada criatura sua recebe um marcador +1/+1"
+    },
+    {
+      "carta": "Blast Zone",
+      "situacao": "{X}{X} com X=1 (fica com 2 marcadores), depois {3}, {T}, sacrificar",
+      "espera": "destrói cada não-terreno de valor de mana 2"
+    },
+    {
+      "carta": "Golgari Guildgate",
+      "situacao": "entra no campo",
+      "espera": "entra virada; {T} dá {B} ou {G}"
+    },
+    {
+      "carta": "Twinning Staff",
+      "situacao": "{7}, {T} mirando um Lightning Bolt seu na pilha",
+      "espera": "copia o Lightning Bolt e pode escolher novo alvo"
+    },
+    {
+      "carta": "Shore Up",
+      "situacao": "mira criatura sua virada 2/2",
+      "espera": "fica 3/3 com resguardo até o fim do turno e desvira"
+    },
+    {
+      "carta": "Tetsuko Umezawa, Fugitive",
+      "situacao": "ataca com uma 1/1 e uma 3/3 suas",
+      "espera": "a 1/1 não pode ser bloqueada; a 3/3 pode"
+    },
+    {
+      "carta": "Horizon Canopy",
+      "situacao": "{T} para mana",
+      "espera": "paga 1 de vida e dá {G} ou {W}"
+    },
+    {
+      "carta": "Eldrazi Temple",
+      "situacao": "segunda habilidade de mana",
+      "espera": "dá {C}{C} que só paga mágica ou habilidade de Eldrazi incolor"
+    },
+    {
+      "carta": "Gwenna, Eyes of Gaea",
+      "situacao": "virada, você conjura criatura de poder 5",
+      "espera": "Gwenna ganha marcador +1/+1 e desvira"
+    },
+    {
+      "carta": "Allosaurus Shepherd",
+      "situacao": "oponente tenta anular sua mágica verde",
+      "espera": "a mágica não é anulada"
+    },
+    {
+      "carta": "Voltaic Key",
+      "situacao": "{1}, {T} mirando Sol Ring virado",
+      "espera": "o Sol Ring desvira"
+    },
+    {
+      "carta": "Jin-Gitaxias, Core Augur",
+      "situacao": "sua etapa final",
+      "espera": "você compra 7; mão máxima dos oponentes é 0"
+    },
+    {
+      "carta": "Gingerbrute",
+      "situacao": "paga {1} e ataca; oponente tem só criaturas sem ímpeto",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Massacre Girl, Known Killer",
+      "situacao": "sua 2/2 bloqueia uma 1/1 do oponente",
+      "espera": "a 1/1 recebe -1/-1, morre com resistência 0 e você compra 1"
+    },
+    {
+      "carta": "Murderous Rider // Swift End",
+      "situacao": "Swift End mirando criatura do oponente",
+      "espera": "destrói a criatura, você perde 2 e a carta vai ao exílio em aventura"
+    },
+    {
+      "carta": "Sword of Truth and Justice",
+      "situacao": "equipada causa dano de combate a um jogador",
+      "espera": "põe +1/+1 numa criatura sua e prolifera"
+    },
+    {
+      "carta": "Soulherder",
+      "situacao": "sua etapa final, exila Mulldrifter sua",
+      "espera": "Mulldrifter volta, compra 2 e Soulherder ganha +1/+1"
+    },
+    {
+      "carta": "Mirror Box",
+      "situacao": "duas cópias da mesma criatura lendária sua",
+      "espera": "nenhuma vai para o cemitério pela regra de lenda; cada uma +1/+1 por ser lendária"
+    },
+    {
+      "carta": "Ardenn, Intrepid Archaeologist",
+      "situacao": "início do combate com uma Equipment sua solta",
+      "espera": "pode anexar a Equipment a uma criatura alvo"
+    },
+    {
+      "carta": "Kaldra Compleat",
+      "situacao": "entra no campo",
+      "espera": "cria Germ 0/0 e equipa: 5/5 com iniciativa, atropelar, indestrutível e ímpeto"
+    },
+    {
+      "carta": "Hoarding Broodlord",
+      "situacao": "entra no campo",
+      "espera": "busca uma carta, exila virada para baixo e você pode jogá-la depois"
+    },
+    {
+      "carta": "Archmage's Charm",
+      "situacao": "modo 3 mirando Sol Ring do oponente",
+      "espera": "você ganha o controle do Sol Ring"
+    },
+    {
+      "carta": "Jaxis, the Troublemaker",
+      "situacao": "{R}, {T}, descarta uma carta mirando outra criatura sua",
+      "espera": "cria cópia com ímpeto que é sacrificada na próxima etapa final; ao morrer você compra 1"
+    },
+    {
+      "carta": "Starfield Vocalist",
+      "situacao": "Soul Warden sua no campo e entra uma criatura",
+      "espera": "o gatilho do Soul Warden dispara 2 vezes: ganha 2"
+    },
+    {
+      "carta": "Adaptive Omnitool",
+      "situacao": "equipada numa 2/2 com 3 artefatos seus, ela ataca",
+      "espera": "fica 5/5; olha 6 do topo, pode pegar 1 artefato, o resto no fundo"
+    },
+    {
+      "carta": "Daxos, Blessed by the Sun",
+      "situacao": "só Daxos ({W}{W}) no campo; entra outra criatura sua",
+      "espera": "Daxos é 2/2 (devoção 2); ganha 1 de vida"
+    },
+    {
+      "carta": "Slither Blade",
+      "situacao": "ataca com oponente tendo bloqueadores desvirados",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Jin-Gitaxias, Progress Tyrant",
+      "situacao": "oponente conjura 2 feitiços no mesmo turno",
+      "espera": "o 1º é anulado; o 2º resolve"
+    },
+    {
+      "carta": "Obscura Storefront",
+      "situacao": "entra no campo",
+      "espera": "sacrifica; busca Island básica virada, embaralha e ganha 1"
+    },
+    {
+      "carta": "Delina, Wild Mage",
+      "situacao": "ataca mirando uma 3/3 sua, rola 7",
+      "espera": "cria cópia não lendária virada e atacando; exilada no fim do combate"
+    },
+    {
+      "carta": "Charming Prince",
+      "situacao": "entra escolhendo o modo 2",
+      "espera": "ganha 3 de vida"
+    },
+    {
+      "carta": "Gala Greeters",
+      "situacao": "duas criaturas suas entram no mesmo turno",
+      "espera": "o 2º gatilho não pode repetir o modo do 1º"
+    },
+    {
+      "carta": "Lithoform Engine",
+      "situacao": "{3},{T} com Lightning Bolt seu na pilha",
+      "espera": "copia o Bolt, podendo mudar o alvo"
+    },
+    {
+      "carta": "Vorinclex, Voice of Hunger",
+      "situacao": "você vira Forest para mana",
+      "espera": "ganha {G}{G}"
+    },
+    {
+      "carta": "Mana Leak",
+      "situacao": "mira mágica de oponente que não paga {3}",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Ancient Brass Dragon",
+      "situacao": "causa dano de combate e rola 5",
+      "espera": "volta criaturas de cemitérios com VM somado até 5, sob seu controle"
+    },
+    {
+      "carta": "Thermo-Alchemist",
+      "situacao": "vira e depois você conjura uma instantânea",
+      "espera": "1 de dano a cada oponente e desvira; pode virar de novo"
+    },
+    {
+      "carta": "Bountiful Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Mountain básica e ela entra virada"
+    },
+    {
+      "carta": "Adaptive Automaton",
+      "situacao": "entra escolhendo Elf com 2 Elfos seus",
+      "espera": "os Elfos ganham +1/+1; o Automaton vira Elf"
+    },
+    {
+      "carta": "Sunlit Marsh",
+      "situacao": "entra no campo",
+      "espera": "entra virado; depois dá {W} ou {B}"
+    },
+    {
+      "carta": "Festering Thicket",
+      "situacao": "cicla por {2}",
+      "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Talion, the Kindly Lord",
+      "situacao": "escolheu 3; oponente conjura Grizzly Bears (VM 2, 2/2)",
+      "espera": "nada acontece; com VM 3 ele perde 2 e você compra 1"
+    },
+    {
+      "carta": "Sacred Peaks",
+      "situacao": "entra no campo",
+      "espera": "entra virado; dá {R} ou {W}"
+    },
+    {
+      "carta": "Massacre Girl",
+      "situacao": "entra com uma 1/1 e uma 2/2 no campo",
+      "espera": "a 1/1 morre, o gatilho dá -1/-1 de novo e a 2/2 morre também"
+    },
+    {
+      "carta": "Grateful Apparition",
+      "situacao": "causa dano de combate a jogador com uma criatura +1/+1 sua",
+      "espera": "prolifera: a criatura ganha mais 1 marcador +1/+1"
+    },
+    {
+      "carta": "Thought Scour",
+      "situacao": "mirando você mesmo",
+      "espera": "moe 2 e compra 1"
+    },
+    {
+      "carta": "Urabrask the Hidden",
+      "situacao": "criatura sua entra; criatura de oponente entra",
+      "espera": "a sua pode atacar no turno; a do oponente entra virada"
+    },
+    {
+      "carta": "Commandeer",
+      "situacao": "pagando com 2 cartas azuis exiladas, mira Rampant Growth de oponente",
+      "espera": "você passa a controlar a mágica e a busca é sua"
+    },
+    {
+      "carta": "Great Hall of the Citadel",
+      "situacao": "{1}, {T} para conjurar um comandante lendário {U}{R}",
+      "espera": "dá {U}{R} (cores combinadas); não paga uma mágica não lendária"
+    },
+    {
+      "carta": "Silver Shroud Costume",
+      "situacao": "conjurada no turno do oponente com uma 2/2 sua",
+      "espera": "entra anexada à 2/2, que ganha manto até o fim do turno e não pode ser bloqueada"
+    },
+    {
+      "carta": "Traveling Chocobo",
+      "situacao": "topo do grimório é um Forest e você ainda não jogou terreno",
+      "espera": "pode jogar o Forest do topo; um gatilho de terreno entrando (Lotus Cobra) dispara duas vezes"
+    },
+    {
+      "carta": "Claim Jumper",
+      "situacao": "entra com o oponente tendo 3 terrenos a mais",
+      "espera": "busca uma Plains virada, ainda atrás: busca outra; embaralha"
+    },
+    {
+      "carta": "Emrakul, the Promised End",
+      "situacao": "cemitério com criatura, instantânea, feitiço e terreno",
+      "espera": "custa 9 em vez de 13; voar, atropelar, proteção contra instantâneas"
+    },
+    {
+      "carta": "Juri, Master of the Revue",
+      "situacao": "você sacrifica 2 permanentes e depois Juri morre",
+      "espera": "Juri vira 3/3 e ao morrer causa 3 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Izzet Guildgate",
+      "situacao": "jogada",
+      "espera": "entra virada; {T}: dá {U} ou {R}"
+    },
+    {
+      "carta": "Matzalantli, the Great Door // The Core",
+      "situacao": "{4}, {T} com artefato, criatura, encantamento e terreno no cemitério",
+      "espera": "transforma; The Core dá X de uma cor, X = cartas de permanente no cemitério"
+    },
+    {
+      "carta": "Lion Sash",
+      "situacao": "{W} mirando uma criatura no cemitério do oponente",
+      "espera": "exila a carta e põe um marcador +1/+1 no Lion Sash (2/2)"
+    },
+    {
+      "carta": "Lazotep Quarry",
+      "situacao": "{2}{X}, X=3, {T}, sacrificar ela mesma (Desert) com uma criatura de vm 3 no seu cemitério",
+      "espera": "exila a carta e cria uma cópia 4/4 preta Zombie"
+    },
+    {
+      "carta": "Contagion Engine",
+      "situacao": "entra mirando oponente com duas 1/1",
+      "espera": "as duas recebem -1/-1 e morrem"
+    },
+    {
+      "carta": "Bennie Bracks, Zoologist",
+      "situacao": "você criou uma ficha no turno do oponente",
+      "espera": "no final desse turno você compra 1"
+    },
+    {
+      "carta": "Threefold Thunderhulk",
+      "situacao": "entra",
+      "espera": "entra com 3 marcadores (3/3) e cria 3 Gnomos 1/1 artefato"
+    },
+    {
+      "carta": "Refute",
+      "situacao": "mirando uma mágica do oponente",
+      "espera": "anula; você compra 1 e descarta 1"
+    },
+    {
+      "carta": "Dragon's Rage Channeler",
+      "situacao": "você conjura um feitiço e a vidência 1 põe uma instantânea no cemitério, que passa a ter 4 tipos de carta",
+      "espera": "vigia 1; com delírio vira 3/3 voadora que ataca se puder"
+    },
+    {
+      "carta": "Sword of Forge and Frontier",
+      "situacao": "criatura equipada causa dano de combate a um jogador",
+      "espera": "exila as 2 do topo para jogar neste turno e dá um terreno a mais no turno"
+    },
+    {
+      "carta": "Phyrexian Obliterator",
+      "situacao": "bloqueada por uma 3/3 do oponente (falta)",
+      "espera": "o controlador da 3/3 sacrificaria 3 permanentes; o esquema não tem o controlador da fonte"
+    },
+    {
+      "carta": "Summon: Fenrir",
+      "situacao": "capítulo I",
+      "espera": "busca um terreno básico, entra virado, embaralha"
+    },
+    {
+      "carta": "Summon: Titan",
+      "situacao": "capítulo II com 3 terrenos no seu cemitério",
+      "espera": "os 3 voltam ao campo virados"
+    },
+    {
+      "carta": "Kazuul, Tyrant of the Cliffs",
+      "situacao": "oponente ataca você com 2 criaturas e paga {3} por uma só",
+      "espera": "você cria 1 Ogre 3/3 vermelho"
+    },
+    {
+      "carta": "Boros Guildgate",
+      "situacao": "jogada",
+      "espera": "entra virada; {T}: dá {R} ou {W}"
+    },
+    {
+      "carta": "Perilous Landscape",
+      "situacao": "{T}, sacrificar",
+      "espera": "busca Island, Mountain ou Plains básica, entra virada, embaralha"
+    },
+    {
+      "carta": "Bitterthorn, Nissa's Animus",
+      "situacao": "entra; o Germe ataca",
+      "espera": "Germe 1/1 equipado; ao atacar pode buscar um básico virado"
+    },
+    {
+      "carta": "Archetype of Imagination",
+      "situacao": "você com 2/2 sem voar, oponente com Serra Angel",
+      "espera": "sua 2/2 voa; a Serra Angel perde voar"
+    },
+    {
+      "carta": "Spellbook",
+      "situacao": "fim do turno com 10 cartas na mão",
+      "espera": "não descarta (sem limite de mão)"
+    },
+    {
+      "carta": "Wooded Ridgeline",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; depois {T}: dá {R} ou {G}"
+    },
+    {
+      "carta": "Multani, Yavimaya's Avatar",
+      "situacao": "5 terrenos seus no campo e 2 cartas de terreno no seu cemitério",
+      "espera": "é 7/7 com alcance e atropelar"
+    },
+    {
+      "carta": "Patrolling Peacemaker",
+      "situacao": "entra; depois um oponente mira uma criatura sua",
+      "espera": "entra com dois +1/+1 e proliferar põe o terceiro"
+    },
+    {
+      "carta": "Defense Grid",
+      "situacao": "no seu turno, oponente conjura Counterspell",
+      "espera": "paga {3} a mais; no turno dele a mágica dele custa o normal"
+    },
+    {
+      "carta": "Bloodline Pretender",
+      "situacao": "escolhe Elf ao entrar; entra outro Elf seu",
+      "espera": "ganha um +1/+1; entrar um Goblin não dá nada"
+    },
+    {
+      "carta": "Twisted Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Swamp, Mountain ou Forest básico e põe virado, embaralha"
+    },
+    {
+      "carta": "Crystal Barricade",
+      "situacao": "oponente dá 3 de dano (Lightning Bolt) numa criatura sua",
+      "espera": "dano prevenido; o Bolt não pode mirar você"
+    },
+    {
+      "carta": "Aven Interrupter",
+      "situacao": "lampejo em resposta a um feitiço do oponente",
+      "espera": "a mágica sai da pilha para o exílio (não resolve)"
+    },
+    {
+      "carta": "Inkmoth Nexus",
+      "situacao": "paga {1} e ataca, sem bloqueio",
+      "espera": "1/1 voar e infectar: o defensor leva 1 marcador de veneno, não perde vida"
+    },
+    {
+      "carta": "Hostage Taker",
+      "situacao": "entra mirando o artefato do oponente",
+      "espera": "o artefato vai ao exílio; você pode conjurá-lo com qualquer mana; se o Taker sair antes, ele volta"
+    },
+    {
+      "carta": "Scorched Geyser",
+      "situacao": "entra com 1 terreno básico seu",
+      "espera": "entra virada; com 2 básicos, desvirada"
+    },
+    {
+      "carta": "Urabrask // The Great Work",
+      "situacao": "você conjura uma instantânea",
+      "espera": "1 de dano no oponente alvo e {R} na reserva"
+    },
+    {
+      "carta": "Starscape Cleric",
+      "situacao": "você ganha 3 de vida de uma vez, mesa com 3 oponentes",
+      "espera": "cada oponente perde 1 (um gatilho)"
+    },
+    {
+      "carta": "Solitude",
+      "situacao": "conjurada por evocar (exila carta branca), mira criatura 4/4 do oponente",
+      "espera": "a criatura é exilada, o dono dela ganha 4 e Solitude é sacrificada"
+    },
+    {
+      "carta": "Thassa, God of the Sea",
+      "situacao": "devoção ao azul 3",
+      "espera": "não é criatura; na sua manutenção vidência 1"
+    },
+    {
+      "carta": "Multiversal Passage",
+      "situacao": "escolhe Island e não paga 2 de vida",
+      "espera": "entra virada e é uma Island"
+    },
+    {
+      "carta": "Gix, Yawgmoth Praetor",
+      "situacao": "sua criatura dá dano de combate a um oponente",
+      "espera": "o controlador dela pode pagar 1 de vida e comprar 1"
+    },
+    {
+      "carta": "Abundance",
+      "situacao": "compra com a substituição (escolhe terreno)",
+      "espera": "falta: revela até achar terreno, o resto vai ao fundo"
+    },
+    {
+      "carta": "Temur Sabertooth",
+      "situacao": "paga {1}{G} e devolve outra criatura sua à mão",
+      "espera": "Sabertooth fica indestrutível até o fim do turno; sem devolver, não"
+    },
+    {
+      "carta": "Teshar, Ancestor's Apostle",
+      "situacao": "conjura um artefato com Grizzly Bears no cemitério",
+      "espera": "Grizzly Bears volta ao campo"
+    },
+    {
+      "carta": "Junk Diver",
+      "situacao": "morre com Sol Ring no seu cemitério",
+      "espera": "Sol Ring volta para a mão"
+    },
+    {
+      "carta": "Sire of Seven Deaths",
+      "situacao": "oponente mira com Murder",
+      "espera": "o oponente paga 7 de vida ou a mágica é anulada"
+    },
+    {
+      "carta": "Varragoth, Bloodsky Sire",
+      "situacao": "atacou neste turno; paga {1}{B} mirando você",
+      "espera": "busca uma carta e põe no topo; sem atacar não ativa"
+    },
+    {
+      "carta": "Maha, Its Feathers Night",
+      "situacao": "oponente controla uma 4/4",
+      "espera": "ela fica 4/1"
+    },
+    {
+      "carta": "Shattered Landscape",
+      "situacao": "ciclar por {R}{W}{B}",
+      "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Brawn",
+      "situacao": "no seu cemitério, você controla uma Forest",
+      "espera": "suas criaturas têm atropelar; sem Forest, não"
+    },
+    {
+      "carta": "Aerith Gainsborough",
+      "situacao": "ganha vida duas vezes e depois morre, com uma criatura lendária sua no campo",
+      "espera": "Aerith fica com 2 marcadores; ao morrer a lendária ganha 2 marcadores +1/+1"
+    },
+    {
+      "carta": "Conduit Pylons",
+      "situacao": "entra; depois {1}, {T}",
+      "espera": "vigia 1 ao entrar; a segunda habilidade dá 1 mana de qualquer cor"
+    },
+    {
+      "carta": "Kor Spiritdancer",
+      "situacao": "duas Auras presas nela; conjura outra Aura",
+      "espera": "fica 4/6 e pode comprar 1"
+    },
+    {
+      "carta": "Spectral Sailor",
+      "situacao": "paga {3}{U}",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Power Depot",
+      "situacao": "{T} pela cor qualquer",
+      "espera": "a mana paga mágica de artefato ou habilidade de artefato; não paga mágica de criatura não artefato; entra virado"
+    },
+    {
+      "carta": "Wooded Bastion",
+      "situacao": "paga {G/W} e vira",
+      "espera": "dá {G}{G}, {G}{W} ou {W}{W}"
+    },
+    {
+      "carta": "Mikaeus, the Lunarch",
+      "situacao": "conjurado com X=2; depois {T} tirando um marcador, com outras 2 criaturas suas",
+      "espera": "entra 2/2; cada outra criatura sua ganha 1 marcador +1/+1 e ele fica 1/1"
+    },
+    {
+      "carta": "Grazilaxx, Illithid Scholar",
+      "situacao": "duas criaturas suas causam dano de combate ao mesmo oponente",
+      "espera": "compra 1 só"
+    },
+    {
+      "carta": "Seething Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Island, Swamp ou Mountain básico, entra virado e embaralha"
+    },
+    {
+      "carta": "Contaminated Landscape",
+      "situacao": "ciclar por {W}{U}{B}",
+      "espera": "descarta e compra 1"
+    },
+    {
+      "carta": "Perpetual Timepiece",
+      "situacao": "{T}; depois {2} e exila mirando as 2 moídas",
+      "espera": "mói 2; as 2 voltam ao grimório e embaralha"
+    },
+    {
+      "carta": "Ogre Slumlord",
+      "situacao": "morre uma criatura não ficha do oponente",
+      "espera": "pode criar um Rato 1/1 preto com toque mortífero; ficha que morre não dispara"
+    },
+    {
+      "carta": "Orzhov Guildgate",
+      "situacao": "jogado",
+      "espera": "entra virado; {T} dá {W} ou {B}"
+    },
+    {
+      "carta": "Auton Soldier",
+      "situacao": "entra copiando a lendária do oponente",
+      "espera": "a cópia não é lendária, é artefato e tem miríade"
+    },
+    {
+      "carta": "Generous Plunderer",
+      "situacao": "manutenção: cria o Tesouro; depois ataca um oponente com 3 artefatos",
+      "espera": "o oponente alvo cria um Tesouro virado; no ataque leva 3 de dano"
+    },
+    {
+      "carta": "The Council of Four",
+      "situacao": "oponente compra a 2ª carta no turno dele e conjura a 2ª mágica no turno dele",
+      "espera": "você compra 1 e cria um Cavaleiro 2/2 branco; a 2ª compra dele no seu turno não dispara"
+    },
+    {
+      "carta": "Triton Shorestalker",
+      "situacao": "ataca com o oponente tendo criaturas desviradas",
+      "espera": "não pode ser bloqueada"
+    },
+    {
+      "carta": "Intuition",
+      "situacao": "busca 3 cartas",
+      "espera": "uma vai para a mão e duas para o cemitério; embaralha"
+    },
+    {
+      "carta": "Halana and Alena, Partners",
+      "situacao": "início do combate, mira uma 2/2 sua, Halana com poder 2",
+      "espera": "a 2/2 vira 4/4 com ímpeto até o fim do turno"
+    },
+    {
+      "carta": "Sakashima the Impostor",
+      "situacao": "entra copiando Grizzly Bears",
+      "espera": "fica 2/2 chamada Sakashima the Impostor; {2}{U}{U} a devolve à mão na próxima etapa final"
+    },
+    {
+      "carta": "Abstergo Entertainment",
+      "situacao": "{3}, {T}, exila, mirando um artefato do seu cemitério",
+      "espera": "o artefato volta à mão e todos os cemitérios são exilados"
+    },
+    {
+      "carta": "Party Thrasher",
+      "situacao": "primeira principal: descarta 1",
+      "espera": "exila as 2 do topo e pode jogar uma delas neste turno; sem descartar, nada"
+    },
+    {
+      "carta": "Sheoldred // The True Scriptures",
+      "situacao": "entra com 2 oponentes, cada um com uma criatura e uma ficha",
+      "espera": "cada oponente sacrifica a criatura não ficha"
+    },
+    {
+      "carta": "Psychic Frog",
+      "situacao": "descarta 2 cartas; depois causa dano de combate a um jogador",
+      "espera": "fica 3/4 e compra 1"
+    },
+    {
+      "carta": "Mycosynth Lattice",
+      "situacao": "no campo com uma Forest e um Grizzly Bears",
+      "espera": "os dois viram artefatos incolores; qualquer mana paga custo colorido"
+    },
+    {
+      "carta": "Sangromancer",
+      "situacao": "criatura de um oponente morre",
+      "espera": "você pode ganhar 3 de vida"
+    },
+    {
+      "carta": "Sowing Mycospawn",
+      "situacao": "conjurada com chute ({1}{C} a mais)",
+      "espera": "busca um terreno para o campo e exila o terreno alvo, antes de ela resolver"
+    },
+    {
+      "carta": "Arixmethes, Slumbering Isle",
+      "situacao": "entra; você conjura 5 mágicas tirando 1 marcador em cada",
+      "espera": "entra virada como terreno com 5 marcadores; sem marcador vira criatura 12/12"
+    },
+    {
+      "carta": "Elvish Reclaimer",
+      "situacao": "3 terrenos no seu cemitério; {2},{T}, sacrifica um terreno",
+      "espera": "fica 3/4; busca um terreno que entra virado"
+    },
+    {
+      "carta": "Eladamri, Korvecdal",
+      "situacao": "topo do grimório é Grizzly Bears",
+      "espera": "você vê o topo e pode conjurar a Grizzly Bears de lá"
+    },
+    {
+      "carta": "Rakdos Guildgate",
+      "situacao": "jogada e depois {T}",
+      "espera": "entra virada; dá {B} ou {R}"
+    },
+    {
+      "carta": "Dragonfire Blade",
+      "situacao": "equipada numa criatura 2/2",
+      "espera": "fica 4/4; equipar custa {4}"
+    },
+    {
+      "carta": "Ojer Kaslem, Deepest Growth",
+      "situacao": "morre",
+      "espera": "volta ao campo virada como Temple of Cultivation ({T}: {G})"
+    },
+    {
+      "carta": "Likeness Looter",
+      "situacao": "{T}",
+      "espera": "compra 1 e descarta 1"
+    },
+    {
+      "carta": "Cityscape Leveler",
+      "situacao": "conjurada mirando Sol Ring do oponente",
+      "espera": "destrói o Sol Ring e o oponente cria uma Powerstone virada"
+    },
+    {
+      "carta": "Summon: Knights of Round",
+      "situacao": "capítulo I",
+      "espera": "cria três Cavaleiros 2/2 brancos"
+    },
+    {
+      "carta": "Volatile Stormdrake",
+      "situacao": "entra mirando criatura de um oponente",
+      "espera": "troca o controle das duas e você ganha 4 de energia"
+    },
+    {
+      "carta": "Falkenrath Noble",
+      "situacao": "outra criatura morre, mirando um oponente",
+      "espera": "ele perde 1 e você ganha 1"
+    },
+    {
+      "carta": "The Cabbage Merchant",
+      "situacao": "oponente conjura uma instantânea",
+      "espera": "você cria uma Food"
+    },
+    {
+      "carta": "Illustrious Wanderglyph",
+      "situacao": "manutenção de um oponente",
+      "espera": "você cria um Gnomo artefato 1/1 incolor"
+    },
+    {
+      "carta": "Vengeful Ancestor",
+      "situacao": "entra mirando criatura de um oponente; ela ataca depois",
+      "espera": "fica incitada; ao atacar, causa 1 ao próprio controlador"
+    },
+    {
+      "carta": "Cancel",
+      "situacao": "mirando mágica do oponente na pilha",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Silverback Elder",
+      "situacao": "você conjura uma criatura, modo 3",
+      "espera": "ganha 4 de vida"
+    },
+    {
+      "carta": "Pearl-Ear, Imperial Advisor",
+      "situacao": "2 Auras suas no campo; conjura encantamento de custo {3}{W}",
+      "espera": "custa {1}{W}"
+    },
+    {
+      "carta": "Mycoloth",
+      "situacao": "entra devorando 2 criaturas; na sua manutenção",
+      "espera": "entra com 4 marcadores +1/+1 (8/8) e cria 4 Saprolings 1/1"
+    },
+    {
+      "carta": "Perplexing Test",
+      "situacao": "modo 1 com fichas e criaturas não-ficha no campo",
+      "espera": "só as fichas de criatura voltam à mão (e somem)"
+    },
+    {
+      "carta": "Koma, World-Eater",
+      "situacao": "causa dano de combate a um jogador",
+      "espera": "você cria quatro Koma's Coil 3/3 azuis"
+    },
+    {
+      "carta": "Bruvac the Grandiloquent",
+      "situacao": "oponente moeria 3",
+      "espera": "ele mói 6"
+    },
+    {
+      "carta": "Agent of Treachery",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "você ganha o controle do Sol Ring para sempre"
+    },
+    {
+      "carta": "Elder Gargaroth",
+      "situacao": "ataca e depois bloqueia no turno do oponente",
+      "espera": "cada vez escolhe um modo: ficha 3/3 Beast, ganha 3 ou compra 1"
+    },
+    {
+      "carta": "Bone Miser",
+      "situacao": "descarta um terreno",
+      "espera": "ganha {B}{B}; descartando criatura, ficha Zombie 2/2; outra carta, compra 1"
+    },
+    {
+      "carta": "Selesnya Guildgate",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T}: dá {G} ou {W}"
+    },
+    {
+      "carta": "Azorius Guildgate",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T}: dá {W} ou {U}"
+    },
+    {
+      "carta": "Gonti, Lord of Luxury",
+      "situacao": "entra mirando um oponente",
+      "espera": "olha 4 do topo dele, exila 1 virada para baixo e o resto vai ao fundo em ordem aleatória; pode conjurar a exilada com mana de qualquer tipo"
+    },
+    {
+      "carta": "Fallen Shinobi",
+      "situacao": "causa dano de combate a um oponente",
+      "espera": "ele exila os 2 do topo; você pode jogar as duas de graça até o fim do turno"
+    },
+    {
+      "carta": "Basking Broodscale",
+      "situacao": "paga {1}{G} sem marcador +1/+1 nela",
+      "espera": "ganha 1 marcador +1/+1 e pode criar 1 Eldrazi Spawn; com marcador, a adaptação não põe nada"
+    },
+    {
+      "carta": "Food Chain",
+      "situacao": "exila uma criatura sua de valor de mana 3",
+      "espera": "dá mana de uma cor só para conjurar criatura (falta: X = 4)"
+    },
+    {
+      "carta": "Darksteel Ingot",
+      "situacao": "Murder no Ingot; depois {T}",
+      "espera": "não é destruído; dá 1 mana de qualquer cor"
+    },
+    {
+      "carta": "Nashi, Moon Sage's Scion",
+      "situacao": "causa dano de combate a um oponente com 4 jogadores",
+      "espera": "exila o topo de cada grimório; pode jogar uma delas neste turno"
+    },
+    {
+      "carta": "Archon of Emeria",
+      "situacao": "um oponente já conjurou 1 mágica neste turno",
+      "espera": "ele não conjura a 2ª; terreno não básico dele entra virado, básico não"
+    },
+    {
+      "carta": "Brudiclad, Telchor Engineer",
+      "situacao": "início do combate no seu turno",
+      "espera": "cria Phyrexian Myr 2/1 artefato azul com pressa (fichas suas têm pressa)"
+    },
+    {
+      "carta": "Grinding Station",
+      "situacao": "{T} e sacrifica um artefato mirando um jogador; depois entra um artefato",
+      "espera": "o jogador moe 3; a Station pode desvirar"
+    },
+    {
+      "carta": "Ruby, Daring Tracker",
+      "situacao": "ataca controlando uma 4/4",
+      "espera": "fica 3/4 até o fim do turno; sem criatura de poder 4+, segue 1/2"
+    },
+    {
+      "carta": "Tome of Legends",
+      "situacao": "entra e depois o seu comandante ataca",
+      "espera": "fica com 2 marcadores de página; {1},{T}, tira 1: compra 1"
+    },
+    {
+      "carta": "Warden of the Grove",
+      "situacao": "tem 2 marcadores +1/+1 e entra outra criatura sua (não ficha)",
+      "espera": "a que entrou ganha 2 marcadores +1/+1 ou você cria um Spirit 2/2 branco"
+    },
+    {
+      "carta": "Drown in Dreams",
+      "situacao": "X=3 controlando seu comandante no campo",
+      "espera": "pode escolher os dois modos: o alvo compra 3 e o outro alvo moe 6; sem comandante, só um modo"
+    },
+    {
+      "carta": "Prosper, Tome-Bound",
+      "situacao": "sua etapa final; no turno seguinte joga a carta exilada",
+      "espera": "exila o topo e pode jogá-la até o fim do seu próximo turno; jogar do exílio cria 1 Treasure"
+    },
+    {
+      "carta": "Trading Post",
+      "situacao": "{1},{T}, sacrifica um artefato",
+      "espera": "compra 1; os outros modos: descartar → ganha 4, 1 de vida → Goat 0/1, sacrificar criatura → artefato do cemitério para a mão"
+    },
+    {
+      "carta": "Grafdigger's Cage",
+      "situacao": "oponente tenta conjurar carta do cemitério (flashback)",
+      "espera": "não pode; do grimório também não (falta: criatura do cemitério entrando no campo)"
+    },
+    {
+      "carta": "Frenzied Baloth",
+      "situacao": "oponente tenta anular uma criatura sua",
+      "espera": "não é anulada; a Baloth tem atropelar e pressa"
+    },
+    {
+      "carta": "Sabotender",
+      "situacao": "um terreno seu entra com 3 oponentes",
+      "espera": "cada oponente leva 1 de dano"
+    },
+    {
+      "carta": "Bubbling Muck",
+      "situacao": "conjurada; depois um oponente vira um Pântano para mana",
+      "espera": "ele ganha {B} a mais neste turno"
+    },
+    {
+      "carta": "Tranquil Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Forest, Plains ou Island básica, entra virada, embaralha; {T} sozinho dá {C}"
+    },
+    {
+      "carta": "Sepulchral Primordial",
+      "situacao": "entra com 3 oponentes, cada um com criatura no cemitério",
+      "espera": "até uma criatura do cemitério de cada oponente entra sob seu controle"
+    },
+    {
+      "carta": "Hydra's Growth",
+      "situacao": "encanta uma 2/2; na sua manutenção seguinte",
+      "espera": "entra com 1 marcador +1/+1 (3/3); na manutenção dobra para 2 (4/4)"
+    },
+    {
+      "carta": "Kitsa, Otterball Elite",
+      "situacao": "poder 1, Divination sua na pilha; depois com poder 3",
+      "espera": "com 1 não ativa a cópia; com 3, {2},{T} copia a Divination"
+    },
+    {
+      "carta": "Triplicate Titan",
+      "situacao": "morre",
+      "espera": "você cria três Golems 3/3: um com voar, um com vigilância, um com atropelar"
+    },
+    {
+      "carta": "Dragonhawk, Fate's Tempest",
+      "situacao": "entra com ela e mais uma criatura de poder 4 sua",
+      "espera": "exila as 2 do topo e você pode jogá-las até o seu próximo final"
+    },
+    {
+      "carta": "Flickerwisp",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "Sol Ring exilado; volta ao campo do dono no início da próxima etapa final"
+    },
+    {
+      "carta": "The Mindskinner",
+      "situacao": "ataca e não é bloqueada (10 de dano) com dois oponentes",
+      "espera": "o dano é prevenido e cada oponente mói 10"
+    },
+    {
+      "carta": "Llanowar Tribe",
+      "situacao": "{T}",
+      "espera": "dá {G}{G}{G}"
+    },
+    {
+      "carta": "Merciless Executioner",
+      "situacao": "entra; cada jogador tem uma criatura",
+      "espera": "cada jogador sacrifica uma criatura (você pode sacrificar a própria Executioner)"
+    },
+    {
+      "carta": "Lier, Disciple of the Drowned",
+      "situacao": "Lightning Bolt no seu cemitério; oponente tenta anular sua mágica",
+      "espera": "pode conjurar o Bolt do cemitério por {R} (vai ao exílio); a mágica não é anulada"
+    },
+    {
+      "carta": "Primal Amulet // Primal Wellspring",
+      "situacao": "4ª instantânea conjurada com ele no campo",
+      "espera": "cada uma custa {1} a menos; no 4º marcador transforma em Primal Wellspring"
+    },
+    {
+      "carta": "Summon: Primal Odin",
+      "situacao": "capítulo I com uma criatura do oponente",
+      "espera": "destrói a criatura do oponente; no III você compra 2 e cada jogador perde 2"
+    },
+    {
+      "carta": "Thunderclap Drake",
+      "situacao": "conjura Divination com ele no campo",
+      "espera": "Divination custa {1}{U}"
+    },
+    {
+      "carta": "Contaminated Aquifer",
+      "situacao": "jogada",
+      "espera": "entra virada; {T} dá {U} ou {B}"
+    },
+    {
+      "carta": "Wall of Blossoms",
+      "situacao": "entra",
+      "espera": "você compra 1; não pode atacar (defensor)"
+    },
+    {
+      "carta": "Think Twice",
+      "situacao": "conjurada, depois do cemitério por {2}{U}",
+      "espera": "compra 1 cada vez; pelo flashback vai ao exílio"
+    },
+    {
+      "carta": "Chomping Changeling",
+      "situacao": "entra mirando Sol Ring do oponente",
+      "espera": "destrói o Sol Ring; é de todos os tipos de criatura"
+    },
+    {
+      "carta": "Summon: Yojimbo",
+      "situacao": "capítulo II; oponente ataca você com 2 criaturas",
+      "espera": "ele paga {4} ou não ataca você até seu próximo turno"
+    },
+    {
+      "carta": "Whirler Rogue",
+      "situacao": "entra; depois vira as duas fichas mirando ela mesma",
+      "espera": "cria dois Tópteros 1/1 voadores; ela não pode ser bloqueada neste turno"
+    },
+    {
+      "carta": "Starwinder",
+      "situacao": "criatura sua causa 3 de dano de combate a um jogador",
+      "espera": "você pode comprar 3"
+    },
+    {
+      "carta": "PuPu UFO",
+      "situacao": "{T} com Forest na mão",
+      "espera": "põe a Forest no campo (não conta como jogar terreno)"
+    },
+    {
+      "carta": "Demon's Disciple",
+      "situacao": "entra; oponente só tem um planeswalker",
+      "espera": "o oponente sacrifica o planeswalker"
+    },
+    {
+      "carta": "Quirion Ranger",
+      "situacao": "devolve uma Forest sua à mão mirando Llanowar Elves virado",
+      "espera": "o elfo desvira; segunda ativação no turno não é permitida"
+    },
+    {
+      "carta": "Glacial Chasm",
+      "situacao": "entra; oponente causa 5 de dano de combate a você",
+      "espera": "você sacrifica um terreno; o dano é prevenido; suas criaturas não atacam"
+    },
+    {
+      "carta": "Planar Incision",
+      "situacao": "mira Grizzly Bears virado do oponente",
+      "espera": "a Bears volta desvirada ao campo do dono com 1 marcador +1/+1 (3/3)"
+    },
+    {
+      "carta": "Idyllic Beachfront",
+      "situacao": "jogada",
+      "espera": "entra virada; {T} dá {W} ou {U}"
+    },
+    {
+      "carta": "Urza's Workshop",
+      "situacao": "{T} metalcraft com 3 artefatos e 2 terrenos Urza's",
+      "espera": "dá {C}{C}; sem 3 artefatos só a 1ª habilidade ({C})"
+    },
+    {
+      "carta": "Currency Converter",
+      "situacao": "você descarta um terreno, exila-o; depois {T}",
+      "espera": "o terreno vai ao cemitério e você cria um Tesouro"
+    },
+    {
+      "carta": "Darksteel Colossus",
+      "situacao": "seria posto no cemitério vindo da mão (descarte)",
+      "espera": "vai para o grimório e o dono embaralha"
+    },
+    {
+      "carta": "Hidden Grotto",
+      "situacao": "entra no campo",
+      "espera": "vigia 1; {1},{T} dá mana de qualquer cor"
+    },
+    {
+      "carta": "Leyline Tyrant",
+      "situacao": "morre e você paga X=3",
+      "espera": "causa 3 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Toxrill, the Corrosive",
+      "situacao": "etapa final com 2 criaturas do oponente",
+      "espera": "cada uma recebe 1 marcador slime"
+    },
+    {
+      "carta": "Quilled Greatwurm",
+      "situacao": "no seu turno uma criatura sua causa 4 de dano de combate e sobrevive",
+      "espera": "ela recebe 4 marcadores +1/+1"
+    },
+    {
+      "carta": "Sword of Light and Shadow",
+      "situacao": "equipada causa dano de combate a um jogador, Grizzly Bears no seu cemitério",
+      "espera": "você ganha 3 e pode devolver Grizzly Bears à mão"
+    },
+    {
+      "carta": "Deep Gnome Terramancer",
+      "situacao": "oponente põe 2 terrenos no campo com Rampant Growth duas vezes no mesmo turno",
+      "espera": "você busca 1 Plains virada só na primeira vez"
+    },
+    {
+      "carta": "Qarsi Revenant",
+      "situacao": "renovar do cemitério mirando uma 2/2 sua",
+      "espera": "a 2/2 recebe marcadores de voar, toque mortífero e vínculo com a vida"
+    },
+    {
+      "carta": "Swarmyard Massacre",
+      "situacao": "você já tem 1 Rat; oponente tem uma 3/3",
+      "espera": "cria 2 Squirrels; a 3/3 leva -3/-3 e morre; os Squirrels não"
+    },
+    {
+      "carta": "Stuffy Doll",
+      "situacao": "{T} com o oponente escolhido",
+      "espera": "Stuffy Doll leva 1 e causa 1 ao jogador escolhido; não morre (indestrutível)"
+    },
+    {
+      "carta": "Sphinx of the Second Sun",
+      "situacao": "fim da sua 2ª fase principal",
+      "espera": "nada no motor (falta: fase inicial extra)"
+    },
+    {
+      "carta": "Hermit Druid",
+      "situacao": "{G},{T} com o topo: feitiço, criatura, Forest",
+      "espera": "Forest vai para a mão; feitiço e criatura para o cemitério"
+    },
+    {
+      "carta": "Wrathful Red Dragon",
+      "situacao": "Dragão seu leva 3 de dano",
+      "espera": "causa 3 a uma criatura não-Dragão ou jogador"
+    },
+    {
+      "carta": "Brainstealer Dragon",
+      "situacao": "você conjura do exílio uma criatura de vm 4 do oponente",
+      "espera": "ela entra sob seu controle e o dono perde 4"
+    },
+    {
+      "carta": "Amonkhet Raceway",
+      "situacao": "velocidade 3",
+      "espera": "{T} só dá {C}; a habilidade de pressa não ativa"
+    },
+    {
+      "carta": "Sword of Wealth and Power",
+      "situacao": "equipada causa dano de combate a um jogador; depois você conjura Lightning Bolt",
+      "espera": "cria Tesouro e o Bolt é copiado"
+    },
+    {
+      "carta": "It That Heralds the End",
+      "situacao": "conjura Ulamog (vm 10, incolor) com It no campo",
+      "espera": "custa {1} a menos; outra criatura incolor sua ganha +1/+1"
+    },
+    {
+      "carta": "Scour for Scrap",
+      "situacao": "escolhe os dois modos com Sol Ring no cemitério",
+      "espera": "busca um artefato para a mão e devolve Sol Ring à mão"
+    },
+    {
+      "carta": "Rev, Tithe Extractor",
+      "situacao": "duas criaturas suas causam dano de combate ao mesmo jogador",
+      "espera": "um Tesouro só e exila o topo dele virado para baixo"
+    },
+    {
+      "carta": "Umbral Mantle",
+      "situacao": "equipada virada, paga {3} e desvira",
+      "espera": "a criatura fica +2/+2 até o fim do turno e desvirada"
+    },
+    {
+      "carta": "Season of Growth",
+      "situacao": "você conjura Giant Growth numa criatura sua",
+      "espera": "compra 1"
+    },
+    {
+      "carta": "Deceptive Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Plains, Swamp ou Forest básica, entra virada, embaralha"
+    },
+    {
+      "carta": "Plargg and Nassari",
+      "situacao": "sua manutenção com 2 jogadores",
+      "espera": "cada um exila até uma não-terreno; você pode conjurar até 2 de graça"
+    },
+    {
+      "carta": "Memnite",
+      "situacao": "conjurada por {0}",
+      "espera": "entra uma 1/1 artefato sem gastar mana"
+    },
+    {
+      "carta": "Delay",
+      "situacao": "mira uma mágica de criatura do oponente",
+      "espera": "a mágica é anulada"
+    },
+    {
+      "carta": "Squee, the Immortal",
+      "situacao": "morre e vai ao cemitério; você tem {1}{R}{R}",
+      "espera": "pode conjurá-lo do cemitério (e também do exílio)"
+    },
+    {
+      "carta": "Accursed Duneyard",
+      "situacao": "{2},{T} num Zombie seu, depois Murder nele",
+      "espera": "o Zombie regenera: fica virado e não morre"
+    },
+    {
+      "carta": "Grafted Exoskeleton",
+      "situacao": "equipado numa 2/2 que ataca sem bloqueio",
+      "espera": "4/4 com infectar: o jogador recebe 4 marcadores de veneno, não perde vida"
+    },
+    {
+      "carta": "Nine-Lives Familiar",
+      "situacao": "conjurado; depois morre",
+      "espera": "entra com 8 marcadores revival; ao morrer volta ao campo na próxima etapa final"
+    },
+    {
+      "carta": "Overlord of the Balemurk",
+      "situacao": "conjurado por iminente {1}{B}",
+      "espera": "entra com 5 marcadores de tempo, não é criatura; mói 4 e pode devolver uma criatura não Avatar à mão"
+    },
+    {
+      "carta": "Nexus of Fate",
+      "situacao": "resolve",
+      "espera": "você joga um turno extra; a carta é embaralhada no grimório em vez de ir ao cemitério"
+    },
+    {
+      "carta": "The Regalia",
+      "situacao": "tripulado e ataca; topo: mágica, mágica, Forest",
+      "espera": "a Forest entra virada; as 2 mágicas vão ao fundo"
+    },
+    {
+      "carta": "Nether Traitor",
+      "situacao": "no cemitério; outra criatura sua morre e você paga {B}",
+      "espera": "Nether Traitor volta ao campo"
+    },
+    {
+      "carta": "Orthion, Hero of Lavabrink",
+      "situacao": "{1}{R},{T} mirando uma 3/3 sua na principal",
+      "espera": "cria 1 cópia com pressa, sacrificada na próxima etapa final"
+    },
+    {
+      "carta": "Conduit of Ruin",
+      "situacao": "no campo; conjura a 1ª e a 2ª criatura do turno",
+      "espera": "a 1ª custa {2} a menos; a 2ª custa normal"
+    },
+    {
+      "carta": "Blur",
+      "situacao": "mira uma criatura sua com gatilho de entrar",
+      "espera": "ela sai e volta (gatilho de entrar dispara) e você compra 1"
+    },
+    {
+      "carta": "Gonti, Night Minister",
+      "situacao": "criatura sua causa dano de combate a um oponente",
+      "espera": "exila o topo dele virado para baixo; você pode jogá-lo com mana de qualquer tipo"
+    },
+    {
+      "carta": "Thrumming Stone",
+      "situacao": "conjura Relentless Rats",
+      "espera": "pode revelar 4 do topo e conjurar de graça as Relentless Rats reveladas"
+    },
+    {
+      "carta": "Encroaching Dragonstorm",
+      "situacao": "entra; depois um Dragon seu entra",
+      "espera": "busca 2 terrenos básicos virados; com o Dragon volta à mão"
+    },
+    {
+      "carta": "Oblivion Sower",
+      "situacao": "conjurado; topo do oponente tem 2 terrenos entre 4",
+      "espera": "as 4 são exiladas e os 2 terrenos entram no seu campo"
+    },
+    {
+      "carta": "Dawnsire, Sunstar Dreadnought",
+      "situacao": "com 10 marcadores de carga, você ataca com outra criatura",
+      "espera": "100 de dano numa criatura do oponente; Dawnsire ainda não é criatura"
+    },
+    {
+      "carta": "Court of Garenbrig",
+      "situacao": "manutenção, você é o monarca, 2 marcadores numa criatura sua sem marcadores",
+      "espera": "ela fica com 4 marcadores +1/+1"
+    },
+    {
+      "carta": "Darksteel Monolith",
+      "situacao": "no campo; conjura 2 artefatos incolores da mão no turno",
+      "espera": "o 1º sai por {0}; o 2º paga o custo"
+    },
+    {
+      "carta": "Y'shtola Rhul",
+      "situacao": "sua etapa final, mira uma criatura sua com gatilho de entrar",
+      "espera": "ela sai e volta; o gatilho de entrar dispara"
+    },
+    {
+      "carta": "Animar, Soul of Elements",
+      "situacao": "com 2 marcadores +1/+1, conjura criatura de {3}{G}",
+      "espera": "paga só {1}{G} e Animar ganha mais 1 marcador"
+    },
+    {
+      "carta": "Fury",
+      "situacao": "evocada (exila carta vermelha), mira duas 2/2 do oponente",
+      "espera": "2 de dano em cada, as duas morrem; Fury é sacrificada"
+    },
+    {
+      "carta": "Bruenor Battlehammer",
+      "situacao": "ativa equipar {2} duas vezes no turno",
+      "espera": "o 1º equipar sai por {0}; o 2º paga {2}"
+    },
+    {
+      "carta": "Rograkh, Son of Rohgahh",
+      "situacao": "comandante junto com outro parceiro",
+      "espera": "identidade de cor inclui R; conjurado por {0}"
+    },
+    {
+      "carta": "God-Eternal Oketra",
+      "situacao": "conjura Grizzly Bears; depois Oketra morre",
+      "espera": "cria Zumbi Guerreiro 4/4 preto com vigilância; ao morrer pode ir para a 3ª posição do grimório"
+    },
+    {
+      "carta": "Harmonized Crescendo",
+      "situacao": "escolhe Elf com 4 Elfos seus no campo",
+      "espera": "compra 4 cartas"
+    },
+    {
+      "carta": "Banishing Light",
+      "situacao": "entra mirando Sol Ring do oponente; depois sai do campo",
+      "espera": "Sol Ring exilado; volta ao campo do dono quando Banishing Light sai"
+    },
+    {
+      "carta": "Lignify",
+      "situacao": "encanta Llanowar Elves",
+      "espera": "vira Treefolk 0/4 sem a habilidade de mana"
+    },
+    {
+      "carta": "Primordial Hydra",
+      "situacao": "conjurada com X=3; chega a sua manutenção",
+      "espera": "entra 3/3; na manutenção fica com 6 marcadores (6/6), sem atropelar"
+    },
+    {
+      "carta": "Yarok, the Desecrated",
+      "situacao": "Soul Warden no campo e uma criatura sua entra",
+      "espera": "o gatilho dispara 2 vezes: ganha 2"
+    },
+    {
+      "carta": "Forsaken Miner",
+      "situacao": "no cemitério; você conjura Lightning Bolt mirando criatura do oponente e paga {B}",
+      "espera": "Forsaken Miner volta do cemitério ao campo"
+    },
+    {
+      "carta": "Conclave Mentor",
+      "situacao": "um efeito põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "recebe 2 marcadores"
+    },
+    {
+      "carta": "Sheltering Landscape",
+      "situacao": "{T}, sacrifica",
+      "espera": "busca Mountain/Forest/Plains básica, entra virada"
+    },
+    {
+      "carta": "Emrakul, the World Anew",
+      "situacao": "conjurada mirando oponente com 2 criaturas; depois sai do campo",
+      "espera": "você ganha as 2 criaturas; ao sair sacrifica todas as suas criaturas"
+    },
+    {
+      "carta": "Endbringer",
+      "situacao": "{C}{C}, {T}",
+      "espera": "compra 1; no desvirar do oponente, desvira"
+    },
+    {
+      "carta": "Faerie Seer",
+      "situacao": "entra",
+      "espera": "vidência 2"
+    },
+    {
+      "carta": "Lord Skitter, Sewer King",
+      "situacao": "início do combate no seu turno",
+      "espera": "cria Rato 1/1 preto que não pode bloquear; ao entrar, pode exilar 1 carta do cemitério de um oponente"
+    },
+    {
+      "carta": "Boreal Druid",
+      "situacao": "{T} no turno seguinte",
+      "espera": "dá {C}"
+    },
+    {
+      "carta": "Hazel's Brewmaster",
+      "situacao": "entra mirando Llanowar Elves num cemitério",
+      "espera": "exila Llanowar Elves e cria 1 Food"
+    },
+    {
+      "carta": "Halvar, God of Battle",
+      "situacao": "no campo com uma criatura sua equipada",
+      "espera": "a criatura equipada tem golpe duplo"
+    },
+    {
+      "carta": "Your Temple Is Under Attack",
+      "situacao": "modo 2 mirando oponente",
+      "espera": "você e o oponente compram 2 cada"
+    },
+    {
+      "carta": "Gogo, Mysterious Mime",
+      "situacao": "início do combate copiando uma 3/3 sua",
+      "espera": "Gogo vira cópia 5/3 com pressa e a 3/3 fica 5/3 com pressa; as duas atacam"
+    },
+    {
+      "carta": "Ancient Ziggurat",
+      "situacao": "{T} para conjurar Lightning Bolt",
+      "espera": "não paga; paga Grizzly Bears com qualquer cor"
+    },
+    {
+      "carta": "Dowsing Dagger",
+      "situacao": "entra mirando oponente; criatura equipada causa dano de combate a jogador",
+      "espera": "oponente cria 2 Plantas 0/2 com defensor; pode transformar em Lost Vale ({T}: 3 de uma cor)"
+    },
+    {
+      "carta": "The Earth King",
+      "situacao": "entra; depois ataca com o Urso 4/4 e uma 2/2",
+      "espera": "cria Urso 4/4; ao atacar busca 1 terreno básico virado"
+    },
+    {
+      "carta": "Ajani's Welcome",
+      "situacao": "entra Grizzly Bears sua",
+      "espera": "ganha 1"
+    },
+    {
+      "carta": "Envoy of the Ancestors",
+      "situacao": "{W},{T} na principal; depois a criatura causa dano",
+      "espera": "ganha marcador +1/+1 e tem vínculo com a vida"
+    },
+    {
+      "carta": "Worldspine Wurm",
+      "situacao": "morre",
+      "espera": "cria três Vermes 5/5 com atropelar e Worldspine Wurm é embaralhado no grimório"
+    },
+    {
+      "carta": "Sol Talisman",
+      "situacao": "suspende por {1}; 3 manutenções depois",
+      "espera": "conjura de graça; {T} dá {C}{C}"
+    },
+    {
+      "carta": "Will of the Abzan",
+      "situacao": "sem comandante, modo 1 mirando 2 oponentes, um com criaturas 2/2 e 5/5",
+      "espera": "esse oponente sacrifica a 5/5; os dois perdem 3"
+    },
+    {
+      "carta": "Codex Shredder",
+      "situacao": "{5}, {T}, sacrifica: alvo Lightning Bolt no seu cemitério",
+      "espera": "Bolt volta para a mão; Codex no cemitério"
+    },
+    {
+      "carta": "Sandwurm Convergence",
+      "situacao": "oponente com Serra Angel e Grizzly Bears declara ataque em você",
+      "espera": "só Grizzly Bears pode atacar; no seu passo final cria Wurm 5/5"
+    },
+    {
+      "carta": "Geothermal Bog",
+      "situacao": "jogado do topo da mão",
+      "espera": "entra virado; {T} dá {B} ou {R}"
+    },
+    {
+      "carta": "Mimic Vat",
+      "situacao": "Grizzly Bears (não ficha) morre; depois {3}, {T}",
+      "espera": "Bears exilado com o Vat; ficha cópia 2/2 com pressa, exilada no próximo passo final"
+    },
+    {
+      "carta": "Kozilek, the Broken Reality",
+      "situacao": "no campo com uma Eldrazi Spawn 0/1 sua",
+      "espera": "a Spawn fica 3/3; o Kozilek segue 9/9"
+    },
+    {
+      "carta": "Animist's Awakening",
+      "situacao": "X=4, topo com 2 terrenos, 2 mágicas no cemitério",
+      "espera": "os 2 terrenos entram virados e depois desviram; o resto vai ao fundo"
+    },
+    {
+      "carta": "Agitator Ant",
+      "situacao": "seu passo final, um oponente põe os 2 marcadores numa 2/2 dele",
+      "espera": "a criatura fica 4/4 e incitada até o seu próximo turno"
+    },
+    {
+      "carta": "Infectious Inquiry",
+      "situacao": "resolve com 2 oponentes",
+      "espera": "você compra 2 e perde 2; cada oponente ganha 1 marcador de veneno"
+    },
+    {
+      "carta": "Emrakul's Messenger",
+      "situacao": "você compra a 2ª carta no turno",
+      "espera": "cria uma Eldrazi Spawn 0/1 incolor; a 3ª compra não cria"
+    },
+    {
+      "carta": "Zhalfirin Void",
+      "situacao": "entra",
+      "espera": "vidência 1; {T} dá {C}"
+    },
+    {
+      "carta": "Myr Convert",
+      "situacao": "{T} e paga 2 de vida",
+      "espera": "dá 1 mana de qualquer cor; vida −2"
+    },
+    {
+      "carta": "Ilharg, the Raze-Boar",
+      "situacao": "ataca e você põe Colossal Dreadmaw da mão",
+      "espera": "Dreadmaw entra virado e atacando; no próximo passo final volta para a mão"
+    },
+    {
+      "carta": "Druid of Purification",
+      "situacao": "entra; você escolhe um artefato do oponente e ele escolhe nada",
+      "espera": "o artefato escolhido é destruído"
+    },
+    {
+      "carta": "Otherworldly Gaze",
+      "situacao": "conjurada do cemitério por flashback {1}{U}",
+      "espera": "vigia 3 e é exilada"
+    },
+    {
+      "carta": "Ajani's Pridemate",
+      "situacao": "você ganha vida duas vezes no turno",
+      "espera": "2 marcadores +1/+1 (4/4)"
+    },
+    {
+      "carta": "Astral Dragon",
+      "situacao": "entra mirando Sol Ring",
+      "espera": "duas fichas cópia do Sol Ring que são criaturas Dragão 3/3 voadoras e dão {C}{C}"
+    },
+    {
+      "carta": "Zendikar Resurgent",
+      "situacao": "{T} Forest para mana; conjura Grizzly Bears",
+      "espera": "dá {G}{G}; compra 1"
+    },
+    {
+      "carta": "Icon of Ancestry",
+      "situacao": "entra escolhendo Goblin; Krenko no campo",
+      "espera": "Goblins seus +1/+1; {3},{T} olha 3 e pode pegar um Goblin"
+    },
+    {
+      "carta": "Glóin, Dwarf Emissary",
+      "situacao": "conjura Sol Ring e depois outro artefato no mesmo turno",
+      "espera": "só 1 Tesouro no turno"
+    },
+    {
+      "carta": "Titan of Industry",
+      "situacao": "entra escolhendo ficha e escudo na própria",
+      "espera": "cria Rhino Warrior 4/4 e o Titan ganha marcador de escudo"
+    },
+    {
+      "carta": "Alandra, Sky Dreamer",
+      "situacao": "2ª compra e depois 5ª compra no turno com 6 cartas na mão",
+      "espera": "cria Drake 2/2 voador; na 5ª, Alandra e o Drake +6/+6 até o fim do turno"
+    },
+    {
+      "carta": "Fear of Missing Out",
+      "situacao": "ataca pela 1ª vez com 4 tipos no cemitério",
+      "espera": "desvira uma criatura alvo e há uma fase de combate extra; no 2º ataque não dispara"
+    },
+    {
+      "carta": "Weatherlight",
+      "situacao": "tripulada com poder 3, causa dano de combate a um jogador",
+      "espera": "olha 5, pode pegar uma carta histórica; o resto vai ao fundo"
+    },
+    {
+      "carta": "The Chain Veil",
+      "situacao": "{4}, {T} com Jace Beleren que já usou lealdade",
+      "espera": "(falta) deveria poder ativar o Jace de novo; o motor não faz"
+    },
+    {
+      "carta": "Odric, Master Tactician",
+      "situacao": "ataca com Odric e mais 3 criaturas",
+      "espera": "Odric 3/4 com primeiro ataque; a escolha dos bloqueadores pelo atacante está na falta"
+    },
+    {
+      "carta": "Karn, Legacy Reforged",
+      "situacao": "sua manutenção com Karn, Sol Ring e Wurmcoil Engine (VM 6) no campo",
+      "espera": "Karn é 6/6 e você ganha {C}{C}{C} só para artefato, que fica até o fim do turno"
+    },
+    {
+      "carta": "Nulldrifter",
+      "situacao": "conjurada por evocar {2}{U}",
+      "espera": "compra 2 ao conjurar e é sacrificada ao entrar"
+    },
+    {
+      "carta": "Echoing Deeps",
+      "situacao": "entra copiando Gaea's Cradle do cemitério de um oponente",
+      "espera": "entra virada como Gaea's Cradle (e Caverna)"
+    },
+    {
+      "carta": "Assault Formation",
+      "situacao": "uma criatura 1/4 sua ataca e não é bloqueada",
+      "espera": "causa 4 de dano (resistência no lugar do poder)"
+    },
+    {
+      "carta": "The Immortal Sun",
+      "situacao": "sua etapa de compra com uma 2/2 sua no campo",
+      "espera": "compra 2 cartas; a criatura fica 3/3; Divination custa {1}{U}"
+    },
+    {
+      "carta": "Erebor Flamesmith",
+      "situacao": "você conjura Lightning Bolt com 3 oponentes",
+      "espera": "cada oponente leva 1 de dano (além do Bolt)"
+    },
+    {
+      "carta": "Doc Aurlock, Grizzled Genius",
+      "situacao": "conjura uma mágica de VM 4 ({3}{G}) do cemitério por flashback",
+      "espera": "custa {1}{G}"
+    },
+    {
+      "carta": "Inga and Esika",
+      "situacao": "Llanowar Elves e Grizzly Bears sem enjoo",
+      "espera": "os Bears também viram para 1 mana de qualquer cor só para criatura; atacar não vira ninguém"
+    },
+    {
+      "carta": "Loading Zone",
+      "situacao": "você põe 1 marcador +1/+1 numa criatura sua",
+      "espera": "ela recebe 2"
+    },
+    {
+      "carta": "Priest of Fell Rites",
+      "situacao": "{T}, paga 3 de vida e sacrifica, com Grave Titan no seu cemitério, na principal",
+      "espera": "Grave Titan volta ao campo; você perde 3"
+    },
+    {
+      "carta": "Skyclave Relic",
+      "situacao": "conjurada com chute ({6} no total)",
+      "espera": "entra ela e mais 2 cópias fichas viradas, todas indestrutíveis"
+    },
+    {
+      "carta": "Angelic Destiny",
+      "situacao": "encantando Grizzly Bears, que morre",
+      "espera": "os Bears eram 6/6 voadores com primeiro ataque; a Aura volta para a mão do dono"
+    },
+    {
+      "carta": "Kona, Rescue Beastie",
+      "situacao": "atacou (está virada) e chega a sua 2ª fase principal com Sol Ring na mão",
+      "espera": "pode pôr o Sol Ring no campo de graça"
+    },
+    {
+      "carta": "Ancient Cellarspawn",
+      "situacao": "conjura um Demon de VM 5",
+      "espera": "custa 1 a menos; a perda de vida pela diferença está na falta"
+    },
+    {
+      "carta": "The Lord of Pain",
+      "situacao": "oponente conjura sua 1ª mágica do turno, VM 4",
+      "espera": "você escolhe outro jogador e Lord of Pain causa 4 nele; os oponentes não ganham vida"
+    },
+    {
+      "carta": "Harsh Mentor",
+      "situacao": "oponente ativa a habilidade de equipar de um Equipamento",
+      "espera": "leva 2 de dano; se ativar {T}: adicione mana de um terreno, nada"
+    },
+    {
+      "carta": "Armored Skyhunter",
+      "situacao": "ataca e há um Equipamento entre as 6 de cima",
+      "espera": "o Equipamento entra e pode ser anexado a uma criatura sua; o resto vai ao fundo em ordem aleatória"
+    },
+    {
+      "carta": "Dollmaker's Shop // Porcelain Gallery",
+      "situacao": "as duas portas abertas, você ataca um jogador com 3 criaturas não-Brinquedo",
+      "espera": "cria uma ficha Brinquedo 1/1 branca; suas criaturas ficam com base 4/4"
+    },
+    {
+      "carta": "Shadrix Silverquill",
+      "situacao": "início do combate: escolhe modo 1 para você e modo 2 para um oponente",
+      "espera": "você cria Inkling 2/1 voadora; o oponente compra 1 e perde 1"
+    },
+    {
+      "carta": "Tinybones, the Pickpocket",
+      "situacao": "causa dano de combate a um oponente com Sol Ring no cemitério",
+      "espera": "você pode conjurar o Sol Ring dele, pagando com qualquer mana"
+    },
+    {
+      "carta": "Temple of the Dragon Queen",
+      "situacao": "entra sem Dragão na mão e sem Dragão no campo",
+      "espera": "entra virada; você escolhe uma cor e ela dá essa cor"
+    },
+    {
+      "carta": "Railway Brawler",
+      "situacao": "entra outra criatura sua de poder 3",
+      "espera": "ela recebe 3 marcadores +1/+1 (fica 6/x)"
+    },
+    {
+      "carta": "Gwenom, Remorseless",
+      "situacao": "ataca com Sol Ring no topo do grimório",
+      "espera": "até o fim do turno você pode conjurar o Sol Ring do topo pagando 1 de vida"
+    },
+    {
+      "carta": "Tempt with Vengeance",
+      "situacao": "X=3, dois oponentes, um aceita",
+      "espera": "você cria 6 Elementais 1/1 com pressa e o oponente que aceitou cria 3"
+    },
+    {
+      "carta": "Chandra's Incinerator",
+      "situacao": "um Shock seu causa 2 a um oponente que tem uma 3/3",
+      "espera": "a Incinerator causa 2 à 3/3 dele"
+    },
+    {
+      "carta": "Arch of Orazca",
+      "situacao": "{5},{T} com 9 permanentes; depois com 10",
+      "espera": "com 9 não ativa; com 10 ganha a bênção e compra 1"
+    },
+    {
+      "carta": "Flesh Duplicate",
+      "situacao": "entra copiando Grizzly Bears",
+      "espera": "vira uma 2/2 Grizzly Bears (desaparecer 3 em falta)"
+    },
+    {
+      "carta": "Skithiryx, the Blight Dragon",
+      "situacao": "ataca sem bloqueio um oponente após pagar {B}",
+      "espera": "tem pressa e dá 4 marcadores de veneno"
+    },
+    {
+      "carta": "Mari, the Killing Quill",
+      "situacao": "criatura de um oponente morre",
+      "espera": "vai para o exílio em vez de ficar no cemitério"
+    },
+    {
+      "carta": "Final Parting",
+      "situacao": "grimório com Sol Ring e Reanimate",
+      "espera": "uma carta vai para a mão, a outra para o cemitério, e embaralha"
+    },
+    {
+      "carta": "Chulane, Teller of Tales",
+      "situacao": "você conjura Grizzly Bears com uma Forest na mão",
+      "espera": "compra 1 e pode pôr a Forest no campo"
+    },
+    {
+      "carta": "Brazen Borrower",
+      "situacao": "conjura Petty Theft mirando Sol Ring do oponente",
+      "espera": "Sol Ring volta à mão do dono; a carta vai ao exílio em aventura"
+    },
+    {
+      "carta": "Impulse",
+      "situacao": "conjurada com grimório de 10",
+      "espera": "olha 4, uma vai para a mão e 3 vão para o fundo"
+    },
+    {
+      "carta": "Ancient Bronze Dragon",
+      "situacao": "causa dano de combate a um jogador, o d20 dá 12",
+      "espera": "até duas criaturas alvo recebem 12 marcadores +1/+1"
+    },
+    {
+      "carta": "Torrential Gearhulk",
+      "situacao": "entra com Counterspell no seu cemitério",
+      "espera": "pode conjurar Counterspell sem pagar; ao resolver vai para o exílio"
+    },
+    {
+      "carta": "Gauntlet of Power",
+      "situacao": "escolhe verde; você vira uma Forest para mana",
+      "espera": "dá {G}{G}; criaturas verdes ganham +1/+1"
+    },
+    {
+      "carta": "Rakdos, Lord of Riots",
+      "situacao": "oponentes perderam 3 de vida no turno; conjura criatura de {4}{G}",
+      "espera": "custa {1}{G}"
+    },
+    {
+      "carta": "Questing Beast",
+      "situacao": "atacada, oponente só tem uma 2/2 para bloquear",
+      "espera": "a 2/2 não pode bloquear"
+    },
+    {
+      "carta": "Blade Historian",
+      "situacao": "sua 2/2 ataca",
+      "espera": "ataca com golpe duplo e causa 4"
+    },
+    {
+      "carta": "The Unagi of Kyoshi Island",
+      "situacao": "oponente compra a 2ª carta no turno",
+      "espera": "você compra 2"
+    },
+    {
+      "carta": "Gond Gate",
+      "situacao": "um Portão seu entra",
+      "espera": "entra desvirado"
+    },
+    {
+      "carta": "Zenith Chronicler",
+      "situacao": "você conjura a primeira mágica multicolorida do turno",
+      "espera": "cada oponente compra 1; a segunda não dispara"
+    },
+    {
+      "carta": "Teferi's Time Twist",
+      "situacao": "mira uma criatura sua",
+      "espera": "é exilada e volta no início da próxima etapa final"
+    },
+    {
+      "carta": "Invisible Stalker",
+      "situacao": "oponente tenta mirar com Swords to Plowshares",
+      "espera": "não pode ser alvo dele; e não pode ser bloqueada"
+    },
+    {
+      "carta": "Gandalf the White",
+      "situacao": "Sol Ring entra com Gandalf e um gatilho de 'artefato entra' seu",
+      "espera": "o gatilho dispara duas vezes; Sol Ring pode ser conjurado com lampejo"
+    },
+    {
+      "carta": "Nadir Kraken",
+      "situacao": "você compra uma carta e paga {1}",
+      "espera": "Kraken ganha um marcador +1/+1 e cria um Tentáculo 1/1 azul"
+    },
+    {
+      "carta": "Anzrag, the Quake-Mole",
+      "situacao": "ataca e é bloqueada",
+      "espera": "em falta: o motor não desvira nem dá combate extra"
+    },
+    {
+      "carta": "Rampaging Ferocidon",
+      "situacao": "oponente com Soul Warden: outra criatura dele entra",
+      "espera": "ele leva 1 de dano e não ganha vida"
+    },
+    {
+      "carta": "Skysovereign, Consul Flagship",
+      "situacao": "entra com uma 3/3 do oponente",
+      "espera": "causa 3 na 3/3 dela (morre)"
+    },
+    {
+      "carta": "Haughty Djinn",
+      "situacao": "3 instantâneas e 1 feitiço no seu cemitério; conjura Opt",
+      "espera": "é 4/4 voadora; Opt custa {0}"
+    },
+    {
+      "carta": "Tamiyo's Journal",
+      "situacao": "sua manutenção; depois {T} sacrificando 3 Pistas",
+      "espera": "cria 1 Pista; com 3 Pistas busca qualquer carta para a mão e embaralha"
+    },
+    {
+      "carta": "Unbound Flourishing",
+      "situacao": "conjura Blaze com X=3",
+      "espera": "a mágica é copiada (pode mudar o alvo); o X de mágica de permanente não dobra (falta)"
+    },
+    {
+      "carta": "Baird, Steward of Argive",
+      "situacao": "oponente ataca você com 3 criaturas",
+      "espera": "precisa pagar {3} para atacar com as três"
+    },
+    {
+      "carta": "The Jolly Balloon Man",
+      "situacao": "{1},{T} na fase principal mirando outra criatura sua 4/4",
+      "espera": "cria cópia 1/1 vermelha Balloon com voar e pressa, sacrificada na etapa final"
+    },
+    {
+      "carta": "Kogla and Yidaro",
+      "situacao": "entra, modo 2 contra uma 3/3 do oponente",
+      "espera": "luta: a 3/3 morre, Kogla fica com 3 de dano"
+    },
+    {
+      "carta": "Protean Hulk",
+      "situacao": "morre com Grizzly Bears e Llanowar Elves no grimório",
+      "espera": "busca criaturas com VM somando até 6 e põe no campo"
+    },
+    {
+      "carta": "Ghirapur Orrery",
+      "situacao": "manutenção de um oponente com a mão vazia",
+      "espera": "ele compra 3; cada jogador pode jogar 1 terreno a mais"
+    },
+    {
+      "carta": "Andúril, Narsil Reforged",
+      "situacao": "equipada ataca, você com 6 permanentes",
+      "espera": "cada criatura sua recebe 1 marcador +1/+1 (2 com a bênção da cidade)"
+    },
+    {
+      "carta": "Planar Nexus",
+      "situacao": "{1},{T}",
+      "espera": "dá 1 mana de qualquer cor; {T} sozinho dá {C}"
+    },
+    {
+      "carta": "Aettir and Priwen",
+      "situacao": "equipada uma 1/1 com você em 27 de vida",
+      "espera": "a criatura fica 27/27 base"
+    },
+    {
+      "carta": "Diresight",
+      "situacao": "conjurada com 10 de vida",
+      "espera": "vigia 2, compra 2 e fica com 8"
+    },
+    {
+      "carta": "Dread Presence",
+      "situacao": "joga um Pântano, modo 2 mirando oponente",
+      "espera": "oponente leva 2 e você ganha 2"
+    },
+    {
+      "carta": "Fangs of Kalonia",
+      "situacao": "mirando uma criatura sua com 2 marcadores +1/+1",
+      "espera": "ela fica com 6 marcadores (3 dobrado)"
+    },
+    {
+      "carta": "Scholar of New Horizons",
+      "situacao": "{T} tirando o marcador dele, oponente com mais terrenos",
+      "espera": "busca uma Plains e põe no campo virada"
+    },
+    {
+      "carta": "Imoti, Celebrant of Bounty",
+      "situacao": "com Imoti no campo, conjura mágica de VM 6",
+      "espera": "a mágica tem cascata"
+    },
+    {
+      "carta": "Crystal Grotto",
+      "situacao": "entra no campo",
+      "espera": "vidência 1; {T} dá {C}, {1},{T} dá qualquer cor"
+    },
+    {
+      "carta": "Twilight Diviner",
+      "situacao": "reanima uma criatura do cemitério",
+      "espera": "cria uma ficha cópia dela (1 vez por turno)"
+    },
+    {
+      "carta": "Angrath's Marauders",
+      "situacao": "Lightning Bolt seu num oponente",
+      "espera": "ele leva 6"
+    },
+    {
+      "carta": "Retreat to Kazandu",
+      "situacao": "joga um terreno, modo 1 numa criatura sua",
+      "espera": "ela recebe 1 marcador +1/+1"
+    },
+    {
+      "carta": "Niv-Mizzet, the Firemind",
+      "situacao": "{T}: compra 1",
+      "espera": "compra e causa 1 de dano a qualquer alvo"
+    },
+    {
+      "carta": "Quick Study",
+      "situacao": "conjurada",
+      "espera": "compra 2 cartas"
+    },
+    {
+      "carta": "Bloated Contaminator",
+      "situacao": "causa dano de combate a um oponente",
+      "espera": "ele ganha 1 marcador de veneno e você prolifera"
+    },
+    {
+      "carta": "Yawgmoth's Will",
+      "situacao": "resolve com Dark Ritual no cemitério; conjura o Dark Ritual de lá",
+      "espera": "pode conjurar do cemitério; o Dark Ritual vai para o exílio ao resolver"
+    },
+    {
+      "carta": "Aclazotz, Deepest Betrayal",
+      "situacao": "morre",
+      "espera": "volta virada e transformada em Temple of the Dead ({T}: {B})"
+    },
+    {
+      "carta": "Scene of the Crime",
+      "situacao": "{T} virando uma criatura sua desvirada",
+      "espera": "dá 1 mana de qualquer cor; entrou virada"
+    },
+    {
+      "carta": "Ugin's Labyrinth",
+      "situacao": "entrou exilando Ulamog da mão; {T} para mana",
+      "espera": "dá {C}{C}; sem carta exilada daria {C}"
+    },
+    {
+      "carta": "Spider-Sense",
+      "situacao": "conjurada por web-slinging ({U} + devolver criatura virada sua) mirando um feitiço",
+      "espera": "o feitiço é anulado e a criatura volta à mão"
+    },
+    {
+      "carta": "Settle the Wreckage",
+      "situacao": "oponente ataca com 3 criaturas; mira esse oponente",
+      "espera": "as 3 são exiladas e ele pode buscar até 3 terrenos básicos virados"
+    },
+    {
+      "carta": "Thalisse, Reverent Medium",
+      "situacao": "você criou 2 fichas no turno; passo final",
+      "espera": "cria 2 Espíritos 1/1 brancos voadores"
+    },
+    {
+      "carta": "Venat, Heart of Hydaelyn",
+      "situacao": "conjura 2 mágicas lendárias no mesmo turno",
+      "espera": "compra só 1 carta"
+    },
+    {
+      "carta": "Heroes' Podium",
+      "situacao": "você controla 3 criaturas lendárias",
+      "espera": "cada uma recebe +2/+2"
+    },
+    {
+      "carta": "Guardian Augmenter",
+      "situacao": "seu comandante 3/3 no campo",
+      "espera": "fica 5/5 com antimagia"
+    },
+    {
+      "carta": "Murkfiend Liege",
+      "situacao": "outra criatura sua verde e azul 2/2",
+      "espera": "fica 4/4 e desvira no passo de desvirar do oponente"
+    },
+    {
+      "carta": "Spectacular Showdown",
+      "situacao": "conjurada por sobrecarga com 2 criaturas no campo",
+      "espera": "cada uma recebe marcador de golpe duplo e fica incitada"
+    },
+    {
+      "carta": "Sylvan Tutor",
+      "situacao": "resolve",
+      "espera": "a criatura buscada fica no topo do grimório"
+    },
+    {
+      "carta": "Nalfeshnee",
+      "situacao": "você conjura Lightning Bolt do exílio",
+      "espera": "copia o Lightning Bolt, podendo escolher novo alvo"
+    },
+    {
+      "carta": "Hinterland Sanctifier",
+      "situacao": "outra criatura sua entra",
+      "espera": "você ganha 1 de vida"
+    },
+    {
+      "carta": "Reckless Handling",
+      "situacao": "o descarte ao acaso pega um artefato",
+      "espera": "cada oponente leva 2 de dano"
+    },
+    {
+      "carta": "Dina, Soul Steeper",
+      "situacao": "você ganha vida com dois oponentes",
+      "espera": "cada oponente perde 1"
+    },
+    {
+      "carta": "Cosmos Elixir",
+      "situacao": "seu passo final com 40 de vida (vida inicial 40)",
+      "espera": "você ganha 2; com 41 compraria 1"
+    },
+    {
+      "carta": "Rionya, Fire Dancer",
+      "situacao": "início do combate depois de 2 instantâneas no turno",
+      "espera": "cria 3 cópias da criatura alvo com pressa, exiladas no passo final"
+    },
+    {
+      "carta": "Voracious Hydra",
+      "situacao": "entra com X=3, modo dobrar",
+      "espera": "fica com 6 marcadores +1/+1 (6/7)"
+    },
+    {
+      "carta": "Genesis Hydra",
+      "situacao": "conjurada com X=4",
+      "espera": "revela 4 do topo e pode pôr permanente não-terreno de VM até 4 no campo; entra com 4 marcadores"
+    },
+    {
+      "carta": "Thousand-Faced Shadow",
+      "situacao": "entra por ninjutsu atacando com outro atacante",
+      "espera": "cria uma cópia desse atacante virada e atacando"
+    },
+    {
+      "carta": "Cyberman Patrol",
+      "situacao": "sua criatura artefato atacante é bloqueada",
+      "espera": "o jogador defensor perde 3"
+    },
+    {
+      "carta": "Arbor Adherent",
+      "situacao": "você tem outra criatura de resistência 5",
+      "espera": "a 2ª habilidade dá 5 manas"
+    },
+    {
+      "carta": "Blood Seeker",
+      "situacao": "uma criatura de um oponente entra",
+      "espera": "você pode fazer esse jogador perder 1"
+    },
+    {
+      "carta": "Glittering Massif",
+      "situacao": "jogada da mão",
+      "espera": "entra virada; {T} dá {R} ou {W}; ciclar por {2}"
+    },
+    {
+      "carta": "Camellia, the Seedmiser",
+      "situacao": "você sacrifica 2 Comidas de uma vez",
+      "espera": "cria só 1 Esquilo 1/1 verde"
+    }
+  ]
+}

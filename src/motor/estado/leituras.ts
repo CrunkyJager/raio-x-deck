@@ -1,7 +1,9 @@
 // src/motor/estado/leituras.ts — leituras pequenas usadas pelos filtros (estado/filtros.ts) e alvos (pilha/alvos.ts),
 // que estão no teto de tamanho (testes/tamanho.test.ts). O M.atacando fica em estado/filtros.ts.
-import { M, type AlvoEscolhido, type Atacante, type Ctx, type Dado, type Estado, type Estatica, type Obj, type Ref } from '../nucleo';
+import { M, type AlvoEscolhido, type Atacante, type Combate, type Ctx, type Dado, type Estado, type Estatica, type Obj, type Ref } from '../nucleo';
 import { maxX } from '../pilha/custos';
+import { afeta } from './base';
+import { PERDE_OK } from './estaticas';
 
 /** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
 M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atacante) => r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts));
@@ -101,3 +103,28 @@ M.protKwBate = (de: string, fd: Dado) => {
 };
 /** o "as long as …" de uma estática (s.se) lida fora das camadas (terrenos por turno, tetos): sem se vale; condição que não lê, não vale */
 M.estSeOk = (e: Estado, s: Estatica, ctx: Ctx) => { if (!s.se) return true; try { return M.condicao(e, s.se, ctx); } catch (_) { return false; } };
+// contas de ataque (de 'combate' e 'turno', contagem.ts); saiu de estado/filtros.ts (teto de tamanho)
+M.contaAtaque = (e: Estado, conta: string, voce: number) => {
+  // quem entrou atacando não "atacou" (508.4)
+  const C: Combate | null = e.turno.combate, hist: Atacante[] = (e.turno.ataques || []).filter((r: Atacante) => !r.entrou);
+  if (conta === 'atacantes') return C ? C.atk.filter(r => M.emCombate(e, r)).length : 0;
+  if (conta === 'atacantesEmVoce') return (C ? C.atk : hist).filter(r => r.def === voce).length;
+  // os oponentes que você atacou neste combate (jogador, não planeswalker): corpo-a-corpo (702.121a); NoTurno: o turno todo (Battlefront)
+  if (conta === 'oponentesAtacados') return new Set((C ? C.atk : [])
+    .filter(r => r.alvo && r.alvo.jog !== undefined && r.alvo.jog !== voce && e.objs[r.id] && e.objs[r.id].ctrl === voce).map(r => r.alvo.jog)).size;
+  if (conta === 'oponentesAtacadosNoTurno') return new Set(hist.filter(r => r.j === voce && r.jog != null && r.jog !== voce).map(r => r.jog)).size;
+  return hist.filter(r => r.j === voce).length;
+};
+
+// 613.1f + 611.2c: "All creatures lose all abilities until end of turn" (Final Showdown) é um efeito temporário (e.efTemp) com a
+// estática tiraTudo; vale para as que estavam no campo na resolução (_presos, gravado em fx/temporario.ts) — emblema não
+// prende (114.4: é habilidade estática do emblema). Devolve o timestamp do efeito mais novo que tira as habilidades de o (0 = nenhum).
+M.perdaTempTs = (e: Estado, o: Obj) => {
+  let P = 0;
+  for (const t of e.efTemp || []) {
+    if (t.ts <= P) continue;
+    const F = t._F || (t._F = { id: -1, ctrl: t.ctrl, ts: t.ts, n: t.n });
+    if (t.est.some((s: Estatica) => PERDE_OK(s) && (s._presos ? M.tempTem({ ids: s._presos }, o) : afeta(e, F, s, o, { voce: t.ctrl, este: -1 })))) P = t.ts;
+  }
+  return P;
+};

@@ -1,0 +1,1 @@
+{"v":2,"n":"Ajani's Welcome","id":"4a782bf9-4051-4613-8852-33b0d85a0edd","oracleHash":"920e6e8b","custo":{"p":["W"]},"vm":1,"ci":"W","cores":"W","tipos":["Enchantment"],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"},"gat":[{"ev":"entra","quem":{"tipo":["Creature"],"ctrl":"voce"},"fx":[{"op":"ganharVida","quem":"voce","qtd":1}]}]}

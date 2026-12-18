@@ -1,6 +1,6 @@
 // src/motor/pilha/alvos.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, type Estado, type Obj } from '../nucleo';
-
+import { chaveDoPar } from './alvos-par';
 const ehMagica = (o: Obj) => o.zona === 'pilha' && !o.hab;
 const vivo = (e: Estado, j: number) => !e.jogs[j].saiu;
 const TIPOS_ALVO_OBJ = ['Creature', 'Planeswalker', 'Battle'];
@@ -61,7 +61,7 @@ function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
 // há pelo menos n alvos possíveis? (T50: o mesmo que alvosPossiveis(...).length >= n, mas para no n-ésimo — a
 // viabilidade de conjurar/ativar só quer saber se há alvo, e montar a lista inteira a cada prioridade pesava)
 M.temAlvos = (e: Estado, a: Alvo, ctx: Ctx, n: number) => M.lote(() => {
-  if (n <= 0) return true;
+  if (n <= 0) return true; const par = n >= 2 && chaveDoPar(e, a, ctx); if (par) return par(alvosPoss(e, a, ctx)) >= n;   // entre alvos (alvos-par.ts)
   if (a.dividemTipo) { const l = alvosPoss(e, a, ctx); return l.some((x: any) => M.dividemTipo(e, x, [], l)); }   // Secret Tunnel: há um par
   const f = a.f; let c = 0;
   if (a.ouZona || a.ou || (typeof f === 'object' && Array.isArray(f.zona))) return alvosPoss(e, a, ctx).length >= n;

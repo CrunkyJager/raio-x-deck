@@ -1,6 +1,6 @@
 // src/motor/mana-plano.ts — o plano automático de mana (quais fontes virar para pagar um custo) e o pagar com ele.
 // Saiu de mana.ts em 10/12/2026 (fontes-filtro e dor; ver MAPA.md). Fontes, pacotes e reserva continuam em mana.ts.
-import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type Obj, type PassoMana, type PlanoMana } from './nucleo';
+import { M, type Ativada, type Custo, type Efeito, type Estado, type Mana, type Obj, type ManaRestrita, type PassoMana, type PlanoMana } from './nucleo';
 import { TIPOS, soma, simbolos, temSo } from './mana';
 
 // efeito a mais numa habilidade de mana que o solver aceita (CR 605.3b: tudo na mesma habilidade, sem pilha): a "dor" dos
@@ -55,13 +55,29 @@ M.pacCorNaHora = (e: Estado, o: Obj, f: Efeito, pac: Mana[]): Mana[] | null => {
   return novo.length ? novo : pac;
 };
 
+// habilidade de mana modal (CR 605.1a, 700.2: escolher o modo é parte de ativar, sem pilha): "{T}: Choose a color. Add an
+// amount of mana of that color equal to your devotion to that color" escrita como modal de um modo por cor (Nyx Lotus), ou
+// "choose one — {C}{C}; or one mana of any color". Cada modo só com mana vira os seus pacotes
+// (o extra do ativarMana só lê o fx de fora); a lista é a união (quem paga escolhe o pacote, como na Command Tower). Modo com outro efeito: fora do plano.
+M.modalDeMana = (f: Efeito) => !!f && f.op === 'modal' && Array.isArray(f.modos) && f.modos.length > 0
+  && (!f.escolhe || ((f.escolhe.min ?? 1) === 1 && (f.escolhe.max ?? 1) === 1)) && !f.modos.some((m: any) => !Array.isArray(m) || !m.length)
+  && f.modos.every((m: Efeito[]) => m.every(x => x.op === 'mana'));
+M.pacModalMana = (e: Estado, o: Obj, f: Efeito, pac: Mana[], ctx: any): Mana[] | null => {
+  const r: Mana[] = [];
+  for (const m of f.modos) {
+    const p = M.pacotesDe(e, o, { fx: m } as Ativada, ctx); if (!p) continue;   // sem custo: o ×N e os gatilhos de virar ficam no pacotesDe de fora
+    for (const a of pac) for (const b of p) if (soma(b) > 0) r.push(Object.fromEntries(TIPOS.map(c => [c, a[c] + b[c]])) as Mana);
+  }
+  return r.length ? r : pac;
+};
+
 // fontes-filtro (CR 605.3a, 106.4): habilidade de mana que custa mana ({1},{T}: {R}{G} do Signet; {G},{T}: X da Selvala;
 // {2},{T} do Cabal Coffers; 1 por 1 troca a cor: White Lotus Hideout). Só entram no plano: a mana do custo vem de fontes viradas antes (o plano as põe no fim e
 // paga o custo com pagarDaReserva, a mesma conta do ativarMana). custo = a mana do custo; liq = o que soma de fato.
 // manaMax (pilha/custos.ts): o líquido dos filtros, uma vez por permanente que não é fonte de virar (limite de cima)
 M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null, fs: { id: number }[]) => {
   const vira = new Set(fs.map(f => f.id)); let t = 0;
-  for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq); vira.add(f.id); }
+  for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq) * (f.rep || 1); vira.add(f.id); }
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
@@ -71,6 +87,10 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
   && Object.keys(c).every(k => ['mana', 'virar', 'vida', 'tirarMarcador', 'exilarEste'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'))
   && M.custoDaFonteOk(c);
+// CR 605.3a/602.1: habilidade de mana sem {T} nem outro custo que gaste a fonte (só vida: "Pay 3 life: Add {R}", Treasonous
+// Ogre) pode ser ativada de novo enquanto houver como pagar: entra no plano até rep vezes (a vida dá floor(vida/N); teto 8)
+const repete = (e: Estado, j: number, a: any) => a.limite || !a.custo.vida || Object.keys(a.custo).some(k => k !== 'vida') ? 1
+  : Math.max(1, Math.min(8, Math.floor(e.jogs[j].vida / a.custo.vida)));
 M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: number[] | null = null) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -83,7 +103,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
       const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (o ativarMana lê o mesmo índice)
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
       if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
-        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n });
+        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n, rep: repete(e, j, a) });
     });
   }
   return r;
@@ -107,7 +127,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(livre)
     .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f) }))
     .sort((a, b) => a.sac - b.sac || a.dor - b.dor || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
-  for (const f of M.filtrosDeMana(e, j, para, excluir)) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length });
+  for (const f of M.filtrosDeMana(e, j, para, excluir)) {
+    for (let k = 0; k < f.rep; k++) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length, uso: k ? f.id + ':' + k : f.id });
+  }
   const sufixo: any[] = []; let acc = 0;
   for (let i = fontes.length - 1; i >= 0; i--) { acc += Math.max(0, fontes[i].max); sufixo[i] = acc; }
   let nos = 0;
@@ -142,8 +164,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
     if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return enxugar(p); }
     if (i >= fontes.length || tem + sufixo[i] < precisa) return null;
     const f = fontes[i];
-    if (usados.has(f.id)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
-    usados.add(f.id);
+    const uso = f.uso ?? f.id;                                     // a cópia da que se repete (rep) tem uso próprio
+    if (usados.has(uso)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
+    usados.add(uso);
     for (let k = 0; k < f.pacotes.length; k++) {
       const p = f.pacotes[k], antes = r, n = aplica(r, f, p);
       if (!n) continue;
@@ -152,7 +175,7 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
       const v = dfs(i + 1, soma(r)); if (v) return v;
       passos.pop(); r = antes;
     }
-    usados.delete(f.id);
+    usados.delete(uso);
     return dfs(i + 1, tem);
   };
   return dfs(0, soma(R));
@@ -205,4 +228,19 @@ M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana()): Mana[] => 
   };
   vai(0, q, { ...base }, 0);
   return out.flat();
+};
+
+// (saiu de mana.ts: teto de tamanho)
+// depois de pagar com reservaCom: resto = o que sobrou de tudo; a restrita sai primeiro, o resto volta à reserva comum
+M.acertarRestrita = (e: Estado, j: number, para: Obj | null, resto: Mana) => {
+  const rs = M.restritaPara(e, j, para), J = e.jogs[j];
+  if (!rs.length) { J.reserva = resto; return; }
+  const R = { ...resto }, comum = J.reserva;
+  for (const c of TIPOS) {
+    let sobraRes = Math.max(0, R[c] - comum[c]);                      // o que sobrou além da comum é restrita
+    for (const r of rs) { const k = Math.min(r.m[c], sobraRes); sobraRes -= k; r.m[c] = k; }
+    R[c] = Math.min(R[c], comum[c]);
+  }
+  J.restrita = J.restrita.filter((r: ManaRestrita) => soma(r.m) > 0);
+  J.reserva = R;
 };

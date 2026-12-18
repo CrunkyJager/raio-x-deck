@@ -1,0 +1,1 @@
+{"v":2,"n":"Izzet Guildgate","id":"bf75a3d1-f184-4b48-a913-21caee1db084","oracleHash":"780f943a","vm":0,"ci":"UR","cores":"","tipos":["Land"],"sub":["Gate"],"subst":[{"ev":"entra","quem":{"este":true},"muda":{"virada":true}}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["U","R"],"qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

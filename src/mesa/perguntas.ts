@@ -14,7 +14,7 @@ export function marcadoresTexto(ms: Record<string, number>): string {
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
-const TITULO: Record<string, string> = { alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
+const TITULO: Record<string, string> = { vidaFir: 'Phyrexiano: mana ou 2 de vida?', alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
   ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
   buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
   cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', cmdMao: 'Seu comandante iria para a mão ou o grimório. Para onde ele vai?', ordemSubst: 'Mais de uma substituição vale: qual se aplica?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha quem ganha +1 de cada marcador que já tem',
@@ -111,6 +111,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         return `Ir para a sala ${op.n}: ${SALA_TEXTO[op.n] || 'o efeito dela acontece'}${seg}`;
       }
       case 'perder': return `Perder ${op.q} de vida`;
+      case 'vidaFir': return op.v ? `Pagar ${op.v} de vida no phyrexiano (${op.v / 2} símbolo${op.v > 2 ? 's' : ''})` : 'Pagar o phyrexiano só com mana';   // 107.4f
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;
       case 'desvirar': return p.ctx && p.ctx.op === 'desvirarMax' ? `Desvirar ${nomeOp(ob)} (o Orb limita quantas)` : `Desvirar ${nomeOp(ob)} (custo)`;
       case 'descartar': case 'sacrificar': if (p.tipo === 'evitarPerda') return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)} (e não perde vida)`; return `${op.a === 'descartar' ? 'Descartar' : 'Sacrificar'} ${nomeOp(ob)}`;
@@ -257,7 +258,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const f = opIdx(o => o.a === 'atacar' && o.jog === planoAtk.alvo); return f >= 0 ? f : 0;   // 508.1d: tem que atacar
       }
       default: {
-        const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : ['cmdZona', 'cmdMao', 'ordemSubst'].includes(p.tipo) ? p.ctx.id : undefined) : undefined;
+        const idDe = p.ctx ? (p.ctx.de !== undefined ? p.ctx.de : ['cmdZona', 'cmdMao', 'ordemSubst', 'vidaFir'].includes(p.tipo) ? p.ctx.id : undefined) : undefined;
         const de = idDe !== undefined && e.objs[idDe] ? ' · ' + e.objs[idDe].n : '';
         const sub = p.tipo === 'talvez' && p.ctx && p.ctx.op === 'subst' && e.objs[p.ctx.id] && e.objs[p.ctx.fonte]
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?`

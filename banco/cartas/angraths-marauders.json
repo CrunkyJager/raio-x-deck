@@ -1,0 +1,1 @@
+{"v":2,"n":"Angrath's Marauders","id":"2d4976d4-649c-4d42-ac5a-ada4b46a480c","oracleHash":"7adb6d4b","custo":{"g":5,"p":["R","R"]},"vm":7,"ci":"R","cores":"R","tipos":["Creature"],"sub":["Human","Pirate"],"pt":[4,4],"subst":[{"ev":"dano","por":{"ctrl":"voce"},"muda":{"mult":2}}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

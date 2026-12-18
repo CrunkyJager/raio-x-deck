@@ -27,6 +27,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
 | `estado/completado.ts` | completado (lealdade a menos por {P} pago com vida, `M.lealEntra`), permanente que vira ficha predefinida com as habilidades dela (`M.atvFichaDe`, Vraska −2 → Tesouro) | 702.150, 111.10 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
+| `estado/leituras.ts` | leituras pequenas dos filtros e alvos; `M.perdaTempTs`: "perdem todas as habilidades até o fim do turno" vindo de efeito temporário (Final Showdown, Sudden Spoiling; conjunto preso na resolução) | 613.1f, 611.2c |
 | `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
 | `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist); kw danoComoNaoBloqueada (Zilortha) | 510.1a, 510.1c |
 | `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais) | 702.122a, 702.171a |
@@ -39,7 +40,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
-| `mana-plano.ts` | o plano automático de mana (quais fontes virar), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
+| `mana-plano.ts` | o plano automático de mana (quais fontes virar; fonte sem {T} — vida, vire outra permanente — entra uma vez por uso possível, campo `uso`), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
 | `mana-custo.ts` | fonte de mana cujo custo extra é pago com ela mesma (exilar esta, tirar marcador dela, '{1}, {T}, sacrifique esta', pôr marcador nela) entra no plano automático (Ether, Chromatic Star, baterias, Vivid, depletion) | 605.3, 118.3 |
 | `mana-sac.ts` | fonte de mana que sacrifica outra ficha não criatura (Gilded Goose: Comida) entra no plano, por último; criatura fica para a IA (manaEsc) | 605.1a, 605.3a |
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
@@ -49,6 +50,9 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
+| `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
+| `pilha/alvos-par.ts` | viabilidade das restrições ENTRE alvos (ctrlDiferentes, porJogador/porOponente, vmDiferentes, mesmoJogador) com mínimo ≥ 2: o temAlvos conta os que dá para escolher juntos | 601.2c, 115.3 |
+| `estado/topo.ts` | topoDe(g, n): as N do topo, do topo para baixo; N ≤ 0 = nenhuma (g.slice(-0) era o grimório inteiro). Toda leitura do topo (cavar, vidência, vigiar, revelar/olhar) passa por aqui | 107.3, 701.16 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |
@@ -58,12 +62,14 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `atrasados.ts` | gatilho atrasado: o que aceita e o mem que leva (lembradas, anterior, alvos) | 603.7 |
 | `pilha.ts` | o processo com perguntas (`PROC`): conjurar, ativar, resolver | 405, 601, 602, 608 |
 | `pilha/permissoes.ts` | de onde se pode jogar (cemitério, topo, flashback, fuga) | 601.3 |
+| `pilha/pagar-vida.ts` | custo de mana fora da conjuração (imposto de combate, "a menos que pague"): phyrexiano em 2 de vida só no que falta (`planoPagar`, `pagarComVida`); `vidaPhy` (a vida que o plano pode gastar) e `TETO_VIDA` | 107.4f, 508.1d |
 | `pilha/espera.ts` | Mesa: humano não passa sozinho (M.esperaHumano) | 117 |
 | `pilha/alvos.ts` | alvo legal, alvos possíveis | 115 |
 | `pilha/custos.ts` | custo físico, plano de mana, X máximo | 601.2f–h |
 | `pilha/pagar.ts` | escolher e pagar custos, impostos por alvo | 601.2g–h |
 | `pilha/mira.ts` | reduções de custo ao mirar (Professor Hojo, Strong Back): `reducaoAlvo`, `temReducaoMira` | 601.2f |
-| `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`) | 601.2g–h, 106.4 |
+| `pilha/pagar-mao.ts` | pagamento de mana escolhido à mão pelo humano (`J.pagaAMao`, pergunta `pagarMana`); phyrexiano: mana ou vida é escolha de quem paga (pergunta `vidaFir`, do menor total de vida ao maior) | 601.2g–h, 106.4, 107.4f |
+| `pilha/convocar.ts` | convocar: qual criatura paga qual símbolo (`ordemConvocar`: emparelhamento máximo cor ↔ criatura, as que não dão mana antes) | 702.51a |
 | `pagar-simbolos.ts` | conta pura "esta reserva paga estes símbolos?" (motor e tela usam a mesma) | 107.4, 601.2h |
 | `pilha/custosalt.ts` | flashback com vida a mais, freerunning (`kw corridaLivre`), soma das reveladas no custo adicional | 702.34a, 702.173a, 601.2b |
 | `pilha/desanexar.ts` | "desanexe um Equipamento desta" como custo de habilidade (Captain America): escolhido antes dos alvos, o valor dele divide o dano (`conta de 'desanexadas'`) | 602.2b, 701.3d, 601.2d |

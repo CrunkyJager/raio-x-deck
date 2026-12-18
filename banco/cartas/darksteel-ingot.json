@@ -1,0 +1,1 @@
+{"v":2,"n":"Darksteel Ingot","id":"a2529491-7389-4cfa-92d2-145eda779603","oracleHash":"78537147","custo":{"g":3},"vm":3,"ci":"","cores":"","tipos":["Artifact"],"kw":[{"k":"indestrutivel"}],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":"qualquer","qtd":1}]}],"rev":{"por":"nuvem","em":"2026-12-17","teste":"nuvem.json"}}

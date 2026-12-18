@@ -16,7 +16,7 @@ const BASE: Record<string, [number, number]> = {
   'efeitos.ts': [512, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
-  'fx/marcadores.ts': [130, 10],
+  'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
   'fx/permanentes.ts': [302, 39],
   'fx/zonas.ts': [329, 47],
   'estado/base.ts': [236, 29],
@@ -31,7 +31,7 @@ const BASE: Record<string, [number, number]> = {
   'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
   'pilha/conjurar.ts': [312, 19],
-  'pilha/custos.ts': [167, 24],
+  'pilha/custos.ts': [167, 23],   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
   'pilha/escolher.ts': [84, 11],   // 16/12: dividir foi para pilha/dividir.ts; os modos para pilha/modos.ts
   'pilha/opcoes.ts': [79, 17],
   'pilha/pagar.ts': [150, 7],
