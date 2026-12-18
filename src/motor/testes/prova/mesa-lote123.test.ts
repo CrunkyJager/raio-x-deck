@@ -269,7 +269,7 @@ prova("Pyromancer's Goggles", 'artefato lendário {5}; {T}: só {R}', () => {
 prova("Pyromancer's Goggles", 'Lightning Bolt paga só pela mana dos Goggles: copiada, 3 + 3 = 6', () => {
   const e = gg(); dvJoga(e, 'Lightning Bolt', [alvoJ(1)], false); igual(vida(e, 1), 34, 'duas Bolts'); ok(objN(e, 0, "Pyromancer's Goggles").virada, 'Goggles virou');
 });
-reprovada("Pyromancer's Goggles", 'a cópia pode ter novo alvo (original no Bears, cópia no rosto)', 'o banco não leva novoAlvo no copiarMagica: a cópia repete o alvo e nunca pergunta (Bears morre, rosto 40)', () => {
+prova("Pyromancer's Goggles", 'a cópia pode ter novo alvo (original no Bears, cópia no rosto)', () => {
   const e = gg([], [[1, 'Grizzly Bears']]); dvJoga(e, 'Lightning Bolt', [alvoN(e, 'Grizzly Bears', 1), alvoJ(1)]); ok(!objN(e, 1, 'Grizzly Bears'), 'Bears morreu'); igual(vida(e, 1), 37, 'cópia no rosto');
 });
 prova("Pyromancer's Goggles", 'mana de outra fonte NÃO copia: Bolt paga com a Montanha (Goggles virados antes) → um raio só', () => {
