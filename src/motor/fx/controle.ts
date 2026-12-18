@@ -62,5 +62,5 @@ Object.assign(H, {
 // na limpeza (514.2): acaba o controle "até o fim do turno" e o "até o fim do seu próximo turno"
 M.venceCtrl = (e: Estado) => {
   const sai = (c: any) => c.fim === 'turno' || M.acabouFimProx(e, c.fim);
-  if (e.ctrlEf && e.ctrlEf.some(sai)) { e.ctrlEf = e.ctrlEf.filter(c => !sai(c)); M.recalcCtrl(e); }
+  if (e.ctrlEf && e.ctrlEf.some(sai)) { e.ctrlEf = e.ctrlEf.filter((c: any) => !sai(c)); M.recalcCtrl(e); }
 };
