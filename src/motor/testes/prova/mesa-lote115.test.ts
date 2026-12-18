@@ -630,8 +630,14 @@ prova('Primal Amulet', 'Wellspring transformada: {T} rende uma mana de qualquer 
 prova('Primal Amulet', 'Wellspring: mana gasta numa CRIATURA não copia nada (Grizzly Bears paga com Wellspring + Floresta)', () => {
   const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], [0, 'Island'], [0, 'Forest']], mao: [[0, 'Opt'], [0, 'Grizzly Bears'], A] }); joga(e, 'Opt', (p: any) => p.tipo === 'sim' || p.tipo === 'talvez' ? 0 : -1); joga(e, 'Grizzly Bears'); igual(todos(e, 0, 'Grizzly Bears').length, 1);
 });
-reprovada('Primal Amulet', 'a transformação é opcional ("posso remover os marcadores e transformar"): dá para recusar e ficar com 4 marcadores', 'o motor transforma sempre que chega a 4 marcadores: não existe pergunta para recusar (só aparece a de Opt)', () => {
+prova('Primal Amulet', 'a transformação é opcional ("posso remover os marcadores e transformar"): dá para recusar e ficar com 4 marcadores', () => {
   const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], ...terrenos(2, 0, 'Island')], mao: [[0, 'Opt'], A] }); let perguntou = false; joga(e, 'Opt', (p: any) => { if (p.tipo !== 'videncia' && p.tipo !== 'acao') perguntou = true; return -1; }); ok(perguntou, 'perguntou se quer transformar');
+});
+prova('Primal Amulet', 'recusar ("não") deixa o Amuleto artefato com os 4 marcadores; a mágica seguinte pergunta de novo (5 marcadores)', () => {
+  const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], ...terrenos(4, 0, 'Island')], mao: [[0, 'Opt'], [0, 'Opt'], A] });
+  const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1;
+  joga(e, 'Opt', nao); ok(!ehTerreno(e), 'segue artefato'); igual(cargas(e), 4, 'marcadores ficam');
+  joga(e, 'Opt', (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1); ok(ehTerreno(e), 'agora transformou'); igual(cargas(e), 0, 'removeu os 5');
 });
 
 // ───────── Contaminated Aquifer / Idyllic Beachfront: Terreno — dois tipos básicos; ({T}: adicione uma das duas cores); entra virado.
