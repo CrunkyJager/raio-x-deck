@@ -16,6 +16,7 @@
   import Pausa from './Pausa.svelte';
   import Masmorra from './Masmorra.svelte';
   import Setas, { type Seta } from './Setas.svelte';
+  import PreviaCombate from './PreviaCombate.svelte';
   import { CORES } from '../../mesa/masmorra-mapa';
   import { TC, entra, sai } from './cheia.svelte';
   import { contaPagamento, fmtM, somaM } from '../../mesa/pagamento';
@@ -345,7 +346,7 @@
     <Masmorra {P} nomes={S.nomes} {eu} {q} {ev} trava={trava} escolhe={(v: any) => resp(v)} />
     {#if q}
       <div class="ja-meio perg"><span class="c-k">{q.da != null && q.da !== eu ? `Turno ${q.t} de ${S.nomes[q.da] || '?'} · sua prioridade` : `Sua vez · turno ${q.t}`}</span>{#if q.tipo === 'lanca'}<span class="ja-mana" title="Mana disponível">⚡ {q.mana}</span>{/if}
-        {#if atkIm}<img class="ja-evim" src={atkIm[1] || atkIm[0]} alt={q.x.n} data-zoom={atkIm[1]}>{/if}<p><b>{PERG[q.tipo] ? PERG[q.tipo](q) : q.tipo}</b></p>
+        {#if atkIm}<img class="ja-evim" src={atkIm[1] || atkIm[0]} alt={q.x.n} data-zoom={atkIm[1]}>{/if}<p><b>{PERG[q.tipo] ? PERG[q.tipo](q) : q.tipo}</b></p><PreviaCombate {q} {escV} marca />
         {#if T.aviso}<p class="ja-aviso" role="status">⚡ {T.aviso}</p>{/if}{#if T.passa}<p class="vpausou">⏩ {passaTxt} <button class="btn small" data-b="paraPasse">⏸ Parar de passar</button></p>{/if}
         {#if q.pl && q.pl.length}<div class="ja-pilha"><span class="c-k">Na pilha ({q.pl.length}) · resolve de cima para baixo</span><ol>{#each q.pl as x, j}{@const im = x.oc ? null : imgDe(x.n)}<li class={j ? '' : 'topo'} data-pl={j}>{#if im}<img src={im[0]} alt={x.n} data-zoom={im[1]} title="Ampliar {x.n}">{/if}<span><b>{x.n}</b><small>{TIPO_PL[x.tp] || x.tp} de {quemDe(x.k)}{x.al ? ' → ' + x.al.join(', ') : ''}{j ? '' : ' · resolve primeiro'}</small>{#if x.fz}<em class="ja-fz">{x.fz[0].toUpperCase() + x.fz.slice(1)}.</em>{/if}</span></li>{/each}</ol></div>
         {:else if q.tipo === 'lanca' && recentes.length}<div class="ja-pilha"><span class="c-k">Acabou de acontecer</span><ul>{#each recentes as x}<li><span class="vt {x.tp}">{TP[x.tp] || '•'}</span><span>{x.txt}</span></li>{/each}</ul></div>{/if}
@@ -383,6 +384,7 @@
       <div class="ja-car">{#if grade.length > 3}<button class="ja-seta" onclick={rola(-1)} aria-label="Anteriores">‹</button>{/if}
         <div class="ja-trilho" bind:this={trilho}>{#each grade as G}<button class="jgo esc {G.x.v === escV ? 'on' : ''}" onclick={(e) => { e.stopPropagation(); escV = G.x.v; }} ondblclick={(e) => { e.stopPropagation(); resp(G.x.v); }} title="{G.x.n}{G.q > 1 ? ` (${G.q} cópias)` : ''} — clique marca, clique duplo escolhe; botão direito amplia" disabled={trava}>{#if G.C.im}<img src={G.C.im[1] || G.C.im[0]} alt={G.C.nome} data-zoom={G.C.im[1]}>{:else}<span class="mtok"><b>{G.C.nome}</b>{#if G.C.tok}<i>ficha</i>{/if}</span>{/if}{#if G.x.v === escV}<i class="pg-v">✓</i>{/if}{#if G.q > 1}<em class="jq">×{G.q}</em>{/if}<small>{G.rot}</small></button>{/each}</div>
         {#if grade.length > 3}<button class="ja-seta" onclick={rola(1)} aria-label="Próximas">›</button>{/if}</div>
+      <PreviaCombate {q} {escV} />
       <p class="ja-esc-dica">{toque ? 'Toque na carta e depois em Confirmar. Para ampliar, segure o dedo na carta.' : 'Clique na carta e confirme (ou clique duas vezes). Botão direito: ampliar a carta. Teclado: setas escolhem, Espaço confirma, Esc mostra a mesa.'}</p>
       <footer>{#each q.ops.filter((x: any) => !x.c) as x}<button class="btn" data-b={x.v} disabled={trava}>{x.n}</button>{/each}<button class="btn primary" onclick={(e) => { e.stopPropagation(); resp(escV); }} disabled={trava || escV == null}>Confirmar</button></footer>
     </div></div>{/if}

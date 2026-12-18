@@ -6,6 +6,7 @@ import { indiceDe, nomeDoJogador, type Sessao } from './narrador';
 import { SALA_TEXTO } from './salas';
 import { resumirEfeito, resumirPermanente } from './resumo-efeito';
 import { ehAjuste, aplicarAjuste, AJUSTOU } from './ajuste';
+import { preverCombate } from './previa-combate';
 const MARC_PT: Record<string, string> = { poison: 'veneno', veneno: 'veneno', energy: 'energia', experience: 'experiência', rad: 'radiação', ticket: 'bilhete', loyalty: 'lealdade', charge: 'carga', time: 'tempo', lore: 'saga', oil: 'óleo', shield: 'escudo', stun: 'atordoar' };
 
 /** marcadores de um objeto ou jogador, como a pergunta de proliferar mostra (17/12): "+1/+1 ×3, veneno 1" */
@@ -278,7 +279,9 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const fpl = fo === undefined && idDe !== undefined && e.pilha.includes(idDe) ? e.pilha.length - 1 - e.pilha.indexOf(idDe) : undefined;   // pilhaVista: o topo primeiro
         const fm = fo === undefined && fpl === undefined && fonte && fonte.zona === 'mao' && fonte.dono === s.daVez ? indice(fonte) : undefined;   // conjurando: a carta ainda está na mão
         const aoDe = (o: any) => o.a !== 'alvo' ? undefined : o.jog !== undefined ? { j: o.jog } : e.objs[o.o] ? { o: o.o, k: e.objs[o.o].ctrl } : undefined;
-        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de, fo, fpl, fm, k: fonte ? fonte.ctrl : s.daVez }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o), ao: aoDe(o) })), ...(masm ? { masm } : {}) });
+        // prévia do combate (mesa-amigos item 1): cada opção do bloqueio jogada numa cópia (só quando a tela vai perguntar)
+        const pvs = p.tipo === 'bloquear' && usadas >= esc.length ? p.ops.map((o: any, k: number) => o.a === 'desfazer' ? null : preverCombate(e, { k })) : null;
+        const r = pede('escolha', { x: { n: sub || (TITULO[p.tipo] || p.tipo) + de, fo, fpl, fm, k: fonte ? fonte.ctrl : s.daVez }, ops: p.ops.map((o: any, k: number) => ({ v: k, n: rotulo(p, o), sec: o.a === 'ficar' || o.a === 'nao' || o.a === 'irPara', c: cartaDe(p, o), ao: aoDe(o), ...(pvs && pvs[k] ? { pv: pvs[k], ...(o.a === 'pronto' ? { pr: 1 } : {}) } : {}) })), ...(masm ? { masm } : {}) });
         return typeof r === 'number' && r >= 0 && r < p.ops.length ? r : 0;
       }
     }

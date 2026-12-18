@@ -2,6 +2,10 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.319.0 — 18/12/2026 · Mesa: prévia do combate
+- Ao atacar ou bloquear, a Mesa mostra quem morre (caveira na carta), a vida que fica e LETAL; é a conta de "se ninguém fizer mais nada" e não mexe na partida.
+- Celular em tela cheia com 3–4 jogadores: a pergunta não fica mais escondida atrás do lugar do oponente.
+
 ## v0.318.0 — 18/12/2026 · Mesa: atalhos de teclado e corrigir a mesa à mão
 - Teclado: Espaço/Enter = botão principal, Z = desfazer, A = todas as criaturas atacam, setas escolhem a carta, Esc mostra a mesa. Segurar a tecla não repete; conferido jogando no navegador.
 - "✎ Ajustar a mesa": vida, veneno, marcadores, virar e mover carta à mão quando uma carta joga só em parte; fica no registro e o Desfazer volta. Com ele aberto os atalhos ficam desligados.

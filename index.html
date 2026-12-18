@@ -984,6 +984,10 @@ html:has(.ja.cheia) { overflow: hidden; }
 @media (max-width: 900px) { .ja.cheia .ja-mao { background: #080d1ae6; } .ja.n2 .ja-mesa, .ja.n3 .ja-mesa, .ja.n4 .ja-mesa { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "s1" "s2" "s3" "s0"; } .ja-lug { min-height: 260px; } .ja-pl { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ja *, .ja { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .ja-mesa, .ja.n2 .ja-mesa { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "c" "s1" "s2" "s3" "s0"; } .ja-lug { max-height: 300px; } .ja-meio { height: auto; } .ja-palco { height: 220px; } .ja-evim { width: 150px; } .jc.mao { width: 84px; } .ja-lado { grid-template-columns: 1fr; } .ja { padding: 8px; } }
+/* 18/12 (WARLOCK): celular em tela cheia com 3-4 jogadores: a regra .ja.cheia.n3/.n4 acima punha 2 linhas minmax(0, fr) por cima do
+   "none" e a linha do centro (a pergunta) ficava com 0 px, por baixo do lugar do oponente (não dava para clicar em Atacar).
+   A mesa cresce com o conteúdo e a .ja.cheia rola (overflow: auto no celular). */
+@media (max-width: 900px) { .ja.cheia .ja-mesa, .ja.cheia.n3 .ja-mesa, .ja.cheia.n4 .ja-mesa { min-height: auto; grid-template-rows: none; } .ja.cheia { scroll-padding-bottom: calc(clamp(116px, 15vh, 176px) + 8px); } }
 .j-mao { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .j-mao .mc { width: 92px; }
 .vlog2 { padding: 16px 18px; border-radius: 16px; background: var(--felt-2); border: 1px solid var(--line); }
@@ -1154,7 +1158,7 @@ a.fonte{color:inherit;text-decoration:underline;text-underline-offset:2px;font-w
 </head>
 <body>
 <!-- a página (cabeçalho, abas, aba Lista, caixas e rodapé) vem do src/App.svelte, montado pelo src/main.ts aqui no começo do body -->
-<script>window.RAIOX_V = "202612180900";</script>
+<script>window.RAIOX_V = "202612180930";</script>
 
 <script src="oponentes.js?v=202612040905"></script>
 <script type="module" src="/src/main.ts"></script>

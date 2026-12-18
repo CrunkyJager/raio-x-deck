@@ -209,5 +209,5 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
     const nomeCmd = (id: string) => (e.objs[+id] ? e.objs[+id].n : null);
     return { venc, fim: fimTipo, turno: s.rodada, ordem, P: e.jogs.map((J: any) => ({ vivo: !J.saiu, causa: J.saiu || null, vida: J.vida, st: {}, ...(J.saiu ? { como: comoSaiu(J, nomeCmd), saiuT: saiuT[J.i] } : {}) })), log: s.log, quadros: s.quadros, lacs, motor: 'novo', ...(hu ? { decisoes: perguntas.registro } : {}) };
   }
-  return { rodar, continua: perguntas.continua };
+  return { rodar, continua: perguntas.continua, estado: () => e };   // estado: a prévia do combate (worker.ts) joga numa cópia dele
 }
