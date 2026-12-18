@@ -269,11 +269,11 @@ prova('Will of the Jeskai', 'a retrospectiva dura só até o fim do turno: no me
 prova('Will of the Jeskai', 'só vale para quem já está no cemitério na resolução: o Raio que lanço depois da Will entra no cemitério e também tem retrospectiva (efeito contínuo até o fim do turno)', () => {
   const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, LB]] }); joga(e, WJ, modosSeq(1)); joga(e, LB, alvoJ(1)); ok(cemit(e).includes(LB), 'Raio no cemitério'); ok(podeConjurar(e, LB), 'ganha retrospectiva');
 });
-reprovada('Will of the Jeskai', 'modo 1: cada jogador pode descartar a mão e comprar cinco; o oponente e eu', 'o modo 1 nunca é oferecido (só aparece a retrospectiva): a Will resolve sem perguntar o modo e ninguém descarta nem compra', () => {
+prova('Will of the Jeskai', 'modo 1: cada jogador pode descartar a mão e comprar cinco; o oponente e eu', () => {
   const e = cena({ campo: terrenos(4, 0, MT), mao: [[0, WJ], [0, GB], [0, HG]] }); e.por(1, SA, { zona: 'mao' }); const l: any[] = [];
   joga(e, WJ, (p: any) => { l.push(p.tipo); return modosSeq(0)(p) >= 0 ? modosSeq(0)(p) : sim(p); }); ok(l.includes('modo'), 'o modo é perguntado'); ok(cemit(e).includes(GB) && cemit(e).includes(HG), 'descartei a mão'); igual(mao(e), 5, 'comprei cinco'); ok(cemit(e, 1).includes(SA), 'ele também descartou');
 });
-reprovada('Will of the Jeskai', 'com um comandante que controlo posso escolher os dois modos (descartar/comprar e retrospectiva)', 'sem a pergunta de modo nada dos dois modos é escolhido: só a retrospectiva acontece', () => {
+prova('Will of the Jeskai', 'com um comandante que controlo posso escolher os dois modos (descartar/comprar e retrospectiva)', () => {
   const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, GB]] }); e.por(0, SA).cmd = true; e.por(0, LB, { zona: 'cemiterio' }); joga(e, WJ, ou(modosSeq(0, 1), sim)); ok(cemit(e).includes(GB), 'descartei'); igual(mao(e), 5); ok(podeConjurar(e, LB), 'e a retrospectiva');
 });
 
@@ -537,7 +537,7 @@ prova('Jidoor, Aristocratic Capital', 'com três jogadores o alvo é UM oponente
 const BP = 'Birthing Pod';
 const podAtiva = (e: any, f: (p: any) => number) => { ativa(e, BP); resolveTudo(e, f); };
 const sacrifica = (e: any, n: string) => (p: any) => ['sacrificar', 'escolherCarta', 'escolher', 'custo'].includes(p.tipo) ? p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === n) || (o.o !== undefined && e.objs[o.o]?.n === n)) : -1;
-reprovada('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', 'com Floresta livre o motor paga 2 de vida sem perguntar (vida 38) e deixa a Floresta desvirada; a escolha do híbrido nunca é oferecida', () => {
+prova('Birthing Pod', '{3}{G/P}: o híbrido de Phyrexia se paga com {G} OU com 2 de vida, à minha escolha (com uma Floresta livre não preciso perder vida)', () => {
   const v = cena({ campo: [...terrenos(3, 0, W), [0, FO]], mao: [[0, BP]] }); joga(v, BP); ok(noCampo(v, 0).includes(BP)); igual(vida(v, 0), 40, 'pagou {G}: sem perder vida'); ok(virados(v, FO) === 1, 'a Floresta pagou o {G}');
 });
 prova('Birthing Pod', '{3}{G/P} artefato: sem verde o híbrido de Phyrexia se paga com 2 de vida (só dois terrenos não bastam)', () => {
@@ -595,13 +595,13 @@ prova('Earthbender Ascension', 'landfall: o básico que a própria Ascension bus
   jogaTerr(e, PL); igual(objN(e, 0, EA).marc.quest, 2, 'jogar terreno: 2'); jogaTerr(e, MT); igual(objN(e, 0, EA).marc.quest, 3);
   const o = cena({ campo: [[0, EA]] }); M.avancar(o); o.por(1, FO); igual(objN(o, 0, EA).marc.quest || 0, 0, 'terreno do oponente não conta');
 });
-const quatroMarcadores = () => { const e = cena({ campo: [...terrenos(3, 0, FO), [0, 'Exploration'], [0, 'Exploration'], [0, GB]], mao: [[0, EA], [0, PL], [0, MT], [0, SW]] }); joga(e, EA, alvoOu(e, FO)); const b = objN(e, 0, GB); igual(mais1(b), 0);
+const quatroMarcadores = () => { const e = cena({ campo: [...terrenos(3, 0, FO), [0, 'Exploration'], [0, 'Exploration'], [0, GB]], mao: [[0, EA], [0, PL], [0, MT], [0, SW], [0, 'Ornithopter']] }); joga(e, EA, alvoOu(e, FO)); const b = objN(e, 0, GB); igual(mais1(b), 0);
   jogaTerr(e, PL, alvoOu(e, GB)); jogaTerr(e, MT, alvoOu(e, GB)); igual(objN(e, 0, EA).marc.quest, 3); igual(mais1(b), 0, 'com 3: nada'); ok(!kw(e, b, 'atropelar')); jogaTerr(e, SW, alvoOu(e, GB)); igual(objN(e, 0, EA).marc.quest, 4); return { e, b }; };
 prova('Earthbender Ascension', 'com quatro marcadores de busca: ponho um +1/+1 em criatura minha alvo (com três nada acontece) e o marcador de busca fica', () => {
   const { e, b } = quatroMarcadores(); igual(mais1(b), 1, 'com 4: +1/+1'); igual(pt(e, b), [3, 3]); igual(objN(e, 0, EA).marc.quest, 4, 'os marcadores de busca ficam');
 });
-reprovada('Earthbender Ascension', 'com quatro marcadores de busca a criatura alvo também ganha atropelar até o fim do turno', 'o +1/+1 sai, mas o atropelar não é concedido (M.temKw falso logo depois do gatilho: mesmo com a camada recalculada)', () => {
-  const { e, b } = quatroMarcadores(); e.vCamada = (e.vCamada || 0) + 1; ok(kw(e, b, 'atropelar'), 'atropelar');
+prova('Earthbender Ascension', 'com quatro marcadores de busca a criatura alvo também ganha atropelar até o fim do turno', () => {
+  const { e, b } = quatroMarcadores(); igual([e.turno.n, e.turno.passo], [2, 'principal1'], 'ainda na principal do turno'); e.vCamada = (e.vCamada || 0) + 1; ok(kw(e, b, 'atropelar'), 'atropelar');
   andaAte(e, 'final'); e.perg = null!; M.avancar(e); resolveTudo(e); proximoMeu(e); ok(!kw(e, objN(e, 0, GB), 'atropelar'), 'atropelar acabou no fim do turno');
 });
 prova('Earthbender Ascension', 'o terreno-criatura que morre (ou é exilado) volta ao campo VIRADO (terraplanar)', () => {

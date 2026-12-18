@@ -318,7 +318,7 @@ prova('Horizon Explorer', 'sem atacar não vem Lander; atacar só com o Explorer
   const e = cena({ campo: [[0, HE], [0, GB]], mao: [A] }); ate(e, 'atacar'); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(landers(e).length, 0, 'ninguém atacou');
   const f = cena({ campo: [[0, HE]], mao: [A] }); ataque(f, [HE]); igual(landers(f).length, 1, 'o Explorer atacando');
 });
-reprovada('Horizon Explorer', 'três jogadores: atacando os DOIS oponentes vêm dois Landers (ruling: "uma vez para cada jogador que você ataca")', 'o motor cria só um Lander quando ataco dois jogadores no mesmo combate', () => {
+prova('Horizon Explorer', 'três jogadores: atacando os DOIS oponentes vêm dois Landers (ruling: "uma vez para cada jogador que você ataca")', () => {
   const e = cena({ jogs: 3, campo: [[0, HE], [0, GB], [0, HG]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB), { jog: 1 }); atacaCom(e, objN(e, 0, HG), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(landers(e).length, 2, 'um por jogador atacado');
 });
 prova('Horizon Explorer', 'três jogadores: duas criaturas contra o MESMO oponente continuam sendo um Lander só', () => {
