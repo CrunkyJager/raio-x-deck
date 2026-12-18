@@ -34,7 +34,7 @@ prova(SK, 'ao entrar, a criatura alvo do oponente não é virada, mas se estiver
   igual(objN(e, 0, SK).virada, true); andaAte(e, 'manutencao'); igual([e.turno.ativo, objN(e, 1, URSO).virada, objN(e, 1, HG).virada], [1, true, false]);
 });
 prova(MI, '{U},{T}: olha o topo do jogador alvo, só com duas permanentes azuis; o grimório não muda', () => {
-  const faz = (azuis: number) => { const e = cena({ campo: [...terrenos(1, 0, 'Island'), [0, MI], ...Array(azuis).fill([0, 'Delver of Secrets'])] }); M.avancar(e); return e; };
+  const faz = (azuis: number) => { const e = cena({ campo: [...terrenos(1, 0, 'Island'), [0, MI], ...Array(azuis).fill([0, 'Storm Crow'])] }); M.avancar(e); return e; };
   igual(quantas(faz(1), MI), 0); const e = faz(2), g = e.jogs[1].zonas.grimorio.slice(); ultima(e, MI); resolveTudo(e); igual([e.jogs[1].zonas.grimorio, objN(e, 0, MI).virada], [g, true]);
 });
 const mato = (sim: boolean, pega: boolean) => {
@@ -60,8 +60,8 @@ const bateEm = (n: string, lealdade: number | null, campo: any[], dano: number) 
 prova(SB, '2 de dano em jogador ou planeswalker alvo', () => bateEm(SB, null, [...terrenos(3), ...terrenos(2, 0, 'Swamp')], 2));
 prova(SD, '−3: 4 de dano em jogador ou planeswalker alvo', () => bateEm(SD, 5, [], 4));
 prova(BC, 'dano de combate a jogador: compra uma por criatura modificada sua (a equipada e a com marcador; a limpa não)', () => {
-  const e = cena({ campo: [[0, HG], [0, URSO], [0, SO5], [0, BC], [1, URSO]] }); const b = objN(e, 0, BC), h = objN(e, 0, HG); b.anexadoA = h.id; b.presoA = h.id; objN(e, 0, URSO).marc['+1/+1'] = 1; objN(e, 1, URSO).marc['+1/+1'] = 1;
-  M.avancar(e); if (M.poder(e, h) !== 5) { const k = quantas(e, BC); ok(k > 0, 'equipar'); }
+  const e = cena({ campo: [...terrenos(2), [0, HG], [0, URSO], [0, SO5], [0, BC], [1, URSO]] }); const h = objN(e, 0, HG); objN(e, 0, URSO).marc['+1/+1'] = 1; objN(e, 1, URSO).marc['+1/+1'] = 1;
+  M.avancar(e); ultima(e, BC); resolveTudo(e, mira(e, HG)); igual([M.poder(e, h), M.resistencia(e, h)], [5, 5], 'equipada');
   const m = naZona(e, 0, 'mao').length; ate(e, 'atacar'); atacaCom(e, h); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(naZona(e, 0, 'mao').length - m, 2);
 });
 prova(CA, '+1: descarta uma; só causa 4 de dano se a descartada for vermelha', () => {
@@ -77,8 +77,8 @@ prova(GM, 'descartar: 4 de dano em criatura atacante OU bloqueando; fora do comb
   resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; vi.push(...p.ops.map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => e.objs[o.o].n === SO5); });
   igual(vi.sort(), [HG, SO5].sort()); ok(naZona(e, 1, 'cemiterio').includes(SO5));
 });
-prova(GB, 'no seu turno todo dano a ele é prevenido; no turno do oponente ele perde lealdade', () => {
+prova(GB, 'no seu turno é criatura 4/4 e todo dano a ele é prevenido; no turno do oponente ele perde lealdade', () => {
   const faz = (ativo: number) => { const e = cena({ campo: [[0, GB], ...terrenos(1, 1)], mao: [[1, LB]] }); objN(e, 0, GB).marc.loyalty = 4; e.turno.ativo = ativo; M.avancar(e);
-    if (ativo === 0) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar')); igual(e.perg.j, 1); conj(e, LB); resolveTudo(e, mira(e, GB)); const o = objN(e, 0, GB); return [o.marc.loyalty, o.dano]; };
-  igual([faz(0), faz(1)], [[4, 0], [1, 0]]);
+    if (ativo === 0) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar')); igual(e.perg.j, 1); conj(e, LB); resolveTudo(e, mira(e, GB)); const o = objN(e, 0, GB); return [o.marc.loyalty, o.dano, M.temTipo(e, o, 'Creature') ? M.poder(e, o) : null]; };
+  igual([faz(0), faz(1)], [[4, 0, 4], [1, 0, null]]);
 });
