@@ -44,6 +44,7 @@ import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)
 import './fx/topo';
 import './turno';
+import './mao-max';   // 402.2: tamanho máximo de mão (est maoMax de voce/cadaJogador/cadaOponente)
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate';

@@ -138,7 +138,7 @@ function acaoDoTurno(e: Estado) {
       }
       break;
     case 'limpeza': {                                               // CR 514.1 descarte até o máximo
-      const sobra = J.zonas.mao.length - maoMax(e, a);
+      const sobra = J.zonas.mao.length - M.maoMax(e, a);
       if (sobra > 0) { e.perg = { j: a, tipo: 'descartar', ops: J.zonas.mao.map(id => ({ a: 'descartar', id })), ctx: { faltam: sobra } }; return; }
       limpar(e);
       break;
@@ -154,17 +154,6 @@ function limpar(e: Estado) {                                                // C
   if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== 'turno' && !M.acabouFimProx(e, t.fim));   // até o fim do (próximo) turno
   if (e.ctrlEf && e.ctrlEf.some((c: Aberto) => c.fim === 'turno')) { e.ctrlEf = e.ctrlEf.filter((c: Aberto) => c.fim !== 'turno'); M.recalcCtrl(e); }   // controle até o fim do turno volta (Zealous Conscripts)
 }
-// tamanho máximo de mão (CR 402.2: 7) — Reliquary Tower e cia. (est maoMax) lidos aqui até as camadas da T18
-function maoMax(e: Estado, j: number) {
-  let m = 7;
-  for (const id of e.campo) {
-    const o = e.objs[id]; if (o.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'maoMax' && s.afeta === 'voce') m = s.qtd === 'tudo' ? Infinity : Math.max(m, s.qtd);
-  }
-  for (const t of e.efTemp || []) if (t.ctrl === j) for (const s of t.est) if (s.modo === 'maoMax') m = s.qtd === 'tudo' ? Infinity : Math.max(m, s.qtd);   // Ancient Silver Dragon, emblema da Wrenn
-  return m;
-}
-M.maoMax = maoMax;
 
 const p0 = (p: Aberto, ativo: number) => p.fim === ativo ? ativo : undefined;
 function proximoPasso(e: Estado) {
