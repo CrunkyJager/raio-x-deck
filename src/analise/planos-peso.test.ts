@@ -82,3 +82,25 @@ describe('T30 parte 2: alvo de cobertura por plano', () => {
     expect(alvo('combates')).toBeLessThan(ALVO_DECK); expect(alvo('ataque')).toBeLessThan(ALVO_DECK); expect(alvo('largo')).toBe(ALVO_DECK);
   });
 });
+
+describe('18/12: equipar de graça é peça do voltron', () => {
+  const peca = (A: any, n: string) => (valorPlano(A, C(n)) as any).peca;
+  test('Hammer of Nazahn, Sigarda\'s Aid e Forge Anew valem como peça; carta fora do plano não', () => {
+    const A = deck('Cloud, Ex-SOLDIER', []);
+    for (const n of ['Hammer of Nazahn', "Sigarda's Aid", 'Forge Anew']) expect(peca(A, n), n).toBeGreaterThanOrEqual(1);
+    expect(peca(A, 'Cemetery Prowler')).toBeLessThan(1);
+  });
+  test('equipamento que se prende à própria ficha continua pagando o equipar; quem prende uma vez só não é peça', async () => {
+    const { equipaGratis } = await import('./banco'), g = (n: string) => equipaGratis(n, ['Cloud, Ex-SOLDIER']);
+    expect(g('Embercleave')).toEqual({ sozinha: true, outras: false });
+    expect(g("Hero's Blade")).toEqual({ sozinha: true, outras: false });
+    expect(g('Nettlecyst')).toEqual({ sozinha: false, outras: false });
+    expect(g('Yuffie, Materia Hunter').outras).toBe(false);
+    expect(g('Brass Squire').outras).toBe(true); expect(g('Ardenn, Intrepid Archaeologist').outras).toBe(true);
+    expect(g('Sword of Fire and Ice')).toEqual({ sozinha: false, outras: false });
+  });
+  test('Excalibur não conta como carta de 12 manas: ela barateia a si mesma', () => {
+    const A = deck('Cloud, Ex-SOLDIER', []);
+    expect(valorPlano(A, C('Excalibur, Sword of Eden')).v).toBeGreaterThan(-1);   // era −6,8 com o custo cheio
+  });
+});

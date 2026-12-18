@@ -68,6 +68,12 @@ function papeisGuardados(A: Analise, c: Carta): Dic<number> {
 }
 /** sai pode dar lugar a entra? (entra null ou terreno: só se sai não guarda nada) */
 function podeSairPor(A: Analise, sai: Carta, entra: Carta | null): boolean {
+  // voltron: o que arma o comandante só dá lugar a outra aura/equipamento ou peça do plano que renda ao menos o mesmo; o tema
+  // genérico (ataca, é artefato) punha Cemetery Prowler no lugar da Excalibur (Cloud, 18/12)
+  if (A.plano?.voltron && entra && !isLand(entra) && efeitos(sai).anexo) {
+    const vs = valorPlano(A, sai), ve = valorPlano(A, entra);
+    if (!(efeitos(entra).anexo || ve.peca >= VP_PECA) || ve.v < vs.v) return false;
+  }
   const guardados = Object.entries(papeisGuardados(A, sai)); if (!guardados.length) return true;
   if (!entra || isLand(entra)) return false;
   const efetiva = efetividade(A, entra).v, peca = efPlano(A, entra);

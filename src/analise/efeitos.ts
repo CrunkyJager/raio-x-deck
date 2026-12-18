@@ -1,7 +1,7 @@
 // src/analise/efeitos.ts — T61: efetividade de cada carta por função, plano do comandante, ramp e terrenos. Saiu do analise.ts sem mudar o código.
 import type { Carta, Analise, Dic } from './tipos';
 import { C, subtypes, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, listPt } from './cartas';
-import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, cmdBusca, cmdConta, cmdGastaMana, marcasBanco, pagaEntrada, SIMETRICO_BOM, type Marcas } from './banco';
+import { perfilBanco, cmdAnima, cmdCopiaDoCemiterio, cmdUsaPressa, cmdDobrado, cmdBusca, cmdConta, cmdGastaMana, marcasBanco, pagaEntrada, barateiaASi, SIMETRICO_BOM, type Marcas } from './banco';
 import { est } from './estado';
 import { PLANOS, FRASE, compararPlanos, planoPorK, COMBOS, planosDaIdeia, pelosComandantes } from './planos';
 import { comandanteBanco, estaticas as estaticasBanco, ehTipo as ehTipoBanco, ehSeu as ehSeuBanco } from './planos-banco';
@@ -17,7 +17,7 @@ export function efeitos(c: Carta) {
   const eqM = o.match(/\bEquip(?: [^{\n]*)? ((?:\{[^}]+\})+)/); const eq = eqM ? custoN(eqM[1]) : 0;
   const ln = o.split('\n').filter(l => /(Enchanted|Equipped) (creature|permanent)|attached to it|enchanted creature/i.test(l)).join('\n');
   const e: Dic = { aura, equip, anexo: aura || equip, eq, boost: 0, kv: 0, diz: [] as any[], haste: false, draw: false, volta: false, engine: false, reduz: false };
-  const b = ln.match(/gets \+(\d+|X)\/\+(\d+|X)/); if (b) { const n = b[1] === 'X' ? 2 : +b[1], m = b[2] === 'X' ? 2 : +b[2]; e.boost = (n + m) / 2 * (/for each|where X/.test(ln) ? 2.5 : 1); e.diz.push(/for each|where X/.test(ln) ? 'força que cresce com o que está preso' : `+${b[1]}/+${b[2]}`); }
+  const b = ln.match(/gets \+(\d+|X)\/\+(\d+|X)/); if (b) { const n = b[1] === 'X' ? 2 : +b[1], m = b[2] === 'X' ? 2 : +b[2]; e.boost = (n + m) / 2 * (/for each land you control/.test(ln) ? 5 : /for each|where X/.test(ln) ? 2.5 : 1); e.diz.push(/for each|where X/.test(ln) ? 'força que cresce com o que está preso' : `+${b[1]}/+${b[2]}`); }
   else { const b0 = ln.match(/gets \+(\d+)\/\+0/); if (b0) { e.boost = +b0[1] / 2; e.diz.push(`+${b0[1]}/+0`); } }
   if (/\+1\/\+1 counter on (it|enchanted|equipped)/.test(ln)) { e.boost += 1; e.diz.push('marcadores ao atacar'); }
   const lnl = ln.toLowerCase(); const vistos = new Set();
@@ -237,7 +237,7 @@ export function valorPlano(A: Analise, c: Carta) {
     pl.pesa({ A, c, P, ativos, e, rl, o, t, par: () => comboPar(A, c), soma: (x: number, w?: string) => { if (pl.k !== 'tribo') peca += x * f; soma(x * f, w); } });
   }
   if (!est.semBanco) soma(pesarMarcas(A, c, P, why));   // T32: o que a carta faz com a mesa (trava, simétrico, controle)
-  if (P.ativo && !P.aceitaCaro && !anima && c.v >= 5 && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
+  if (P.ativo && !P.aceitaCaro && !anima && c.v >= 5 && !(e.anexo && !est.semBanco && barateiaASi(c.name)) && !rl.has('wipe') && !e.engine && !e.extra && !(!est.semBanco && pagaEntrada(c.name)) && !(ativos.has('combates') && /untap all/i.test(c.o)) && !OVERRUN.test(o)) soma(-0.6 * (c.v - 4), `custa ${c.v}: chega tarde para um deck que quer atacar cedo`);
   // peca: só o que o pesa dos planos ligados deu (a peça do plano em si, sem ramp/tutor/marcas): é o que a troca guarda.
   // A tribo fica de fora: ser do tipo não faz da carta uma peça (na Giada todo Angel ficava guardado e a Avacyn de 8 não saía)
   return (cache[c.name] = { v, why, peca });

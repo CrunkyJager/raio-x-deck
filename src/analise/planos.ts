@@ -4,7 +4,7 @@
 // Plano novo = uma entrada aqui (ver planejamento/planos.md), não um if espalhado.
 import type { Analise, Carta, Dic } from './tipos';
 import { rolesOf, isLand, subtypes, isTutor, listPt, fmt, tribosDe, ehDaTribo } from './cartas';
-import { perfilBanco, marcasBanco, terrenoNoCampo, SIMETRICO_BOM, type Perfil } from './banco';
+import { perfilBanco, marcasBanco, equipaGratis, barateiaASi, terrenoNoCampo, SIMETRICO_BOM, type Perfil } from './banco';
 import { type ComandanteBanco, gatilhos, efeitos, estaticas, filtros, temOp, temKw, custoSacrifica, soEste, ehTipo, ehSeu, fxDe, ehCombate, EVS_COMBATE, feriOponentes, poderAlto, contaMesa, filtrosForaDoCemit, ehDoOponente, comandanteBanco, drenoDe, compraQuando, tiposDoSub } from './planos-banco';
 import { est } from './estado';
 import RARIDADE from './raridade-planos.json';
@@ -780,14 +780,18 @@ export const PLANOS: Plano[] = [
     }),
     frase: nome => `${nome} vence atacando e carregando auras e equipamentos`,
     ataca: true,
-    pesa: ({ c, e, rl, P, soma }) => {   // auras/equipamentos pelo retorno por mana; redutor, motor e proteção do comandante
+    pesa: ({ A, c, e, rl, P, soma }) => {   // auras/equipamentos pelo retorno por mana; redutor, motor e proteção do comandante
+      const gratis = est.semBanco ? { sozinha: false, outras: false } : equipaGratis(c.name, A.cmds.map(k => k.name));
       if (e.anexo) {
-        const custo = c.v + (e.equip ? e.eq * 0.7 : 0);
+        // o que se prende sozinho só paga o equipar para trocar de criatura
+        const cv = !est.semBanco && barateiaASi(c.name) ? Math.min(c.v, 4) : c.v;   // ninguém paga os 12 da Excalibur
+        const custo = cv + (e.equip ? e.eq * (gratis.sozinha ? 0.25 : 0.7) : 0);
         const imp = e.boost * 0.6 + e.kv + (e.draw ? 1 : 0) + (e.volta ? 1 : 0);
         const x = Math.max(-2, Math.min(3.5, imp - 0.8 * custo + 1));
         soma(x, x >= 1 && e.diz.length ? `${listPt(e.diz)} por ${fmt(custo)} de mana${e.equip ? ' (contando o equipar)' : ''}: bom retorno para ${P.nome}` : x < 0 ? `custa ${fmt(custo)} de mana${e.equip ? ' com o equipar' : ''} e dá pouco a ${P.nome}` : undefined);
       }
       if (e.reduz) soma(2.5, `barateia auras/equipamentos: ${P.nome} fica armado mais cedo`);
+      else if (gratis.outras && !e.engine) soma(2.5, `prende os equipamentos sem pagar o equipar: ${P.nome} fica armado mais cedo`);
       if (e.engine) soma(2.5, 'compra ou cresce a cada aura/encantamento que entra: o plano vira vantagem de cartas');
       if (rl.has('protect') && !e.anexo) soma(1.5, `protege ${P.nome}, que carrega o deck`);
     },

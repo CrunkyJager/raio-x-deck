@@ -173,9 +173,9 @@ exports[`análise e trocas (T60) > cloud-ex-soldier/voltron 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Forge Anew → Aurelia, the Law Above",
-    "Austere Command → Sword of Fire and Ice",
-    "Darksteel Plate → Pain for All",
+    "Austere Command → Aurelia, the Law Above",
+    "Darksteel Plate → Sword of Fire and Ice",
+    "Yuffie, Materia Hunter → Pain for All",
   ],
 }
 `;

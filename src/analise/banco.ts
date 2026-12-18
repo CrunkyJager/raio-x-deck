@@ -527,6 +527,30 @@ export function cmdUsaPressa(cmd: string, carta: string): boolean {
   if (!k || !c || !k.tipos.includes('Creature') || !((k as any).atv || []).some((a: any) => a.custo?.virar)) return false;
   return ((c as any).est || []).some((e: any) => (e.afeta === 'equipada' || e.afeta === 'encantada') && (e.kw || []).some((w: any) => w.k === 'pressa'));
 }
+/** 18/12: quem arma sem pagar o equipar. `sozinha`: o equipamento se prende a uma criatura sua quando entra (Hammer of Nazahn,
+ *  Embercleave) ou quando o comandante entra (Hero's Blade); o que se prende à ficha que ele mesmo cria (Nettlecyst) não conta,
+ *  o comandante ainda paga. `outras`: prende os outros equipamentos, e de novo a cada vez (Sigarda's Aid, Forge Anew, Ardenn);
+ *  o que prende uma vez só, ao entrar (Yuffie), não conta. */
+export function equipaGratis(carta: string, cmds: string[]): { sozinha: boolean; outras: boolean } {
+  const B = bancoProprio(), de = (n: string) => B[n] || B[n.split(' // ')[0]], c = de(carta) as any, res = { sozinha: false, outras: false };
+  if (!c) return res;
+  const ehEquip = (f: any) => !!f && typeof f === 'object' && (f.sub || []).includes('Equipment'), suaCriatura = (f: any) => !!f && (f.tipo || []).includes('Creature') && f.ctrl !== 'oponente';
+  /** o que o `anexar` prende é um equipamento? (alvo, todos, ou o próprio que disparou) */
+  const prende = (fx: any, dono: any) => ehEquip(fx.em?.todos) || (typeof fx.em?.alvo === 'number' && ehEquip(dono.alvos?.[fx.em.alvo]?.f)) || (fx.em === 'doEvento' && ehEquip(dono.quem));
+  for (const g of c.gat || []) for (const fx of g.fx || []) if (fx.op === 'anexar') {
+    const q = g.quem || {}, emSua = typeof fx.a?.alvo === 'number' && suaCriatura(g.alvos?.[fx.a.alvo]?.f);
+    if (ehEquip(c) && g.ev === 'entra' && (((q.este || q.ouEste) && emSua) || (fx.em === 'este' && fx.a === 'doEvento' && !q.este && cmds.some(n => { const k = de(n); return !!k && bate(k, q); })))) res.sozinha = true;
+    if (!q.este && prende(fx, g)) res.outras = true;
+  }
+  if ((c.atv || []).some((a: any) => a.custo?.virar && !a.custo.mana && !a.custo.sacrificar && (a.fx || []).some((fx: any) => fx.op === 'anexar' && prende(fx, a)))) res.outras = true;
+  if ((c.est || []).some((e: any) => e.modo === 'primeiroEquiparGratis')) res.outras = true;
+  return res;
+}
+/** 18/12: a mágica barateia a si mesma (Excalibur custa 12 menos o valor das históricas, Embercleave 6 menos um por atacante) */
+export function barateiaASi(carta: string): boolean {
+  const B = bancoProprio(), c = (B[carta] || B[carta.split(' // ')[0]]) as any;
+  return !!c && (c.est || []).some((e: any) => e.modo === 'reduzCusto' && e.afeta === 'este' && !e.deHabil);
+}
 /** T72: a carta faz o gatilho do comandante disparar mais uma vez (Harmonic Prodigy: Shaman/Wizard; Nekusar é Wizard;
  *  Roaming Throne: o tipo escolhido; Solphim dobra o dano do Nekusar): o filtro do dobraGatilho pega o comandante e ele tem gatilho do evento que ela dobra. */
 export function cmdDobrado(cmd: string, carta: string): boolean {
