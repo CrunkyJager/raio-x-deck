@@ -30,7 +30,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : chaves(c, ['junta']));
   if (temAlvo(c)) return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc   // do jogador alvo (veneno: Vraska −9)
-    : ['poder', 'resist', 'vm', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
+    : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas', 'maiorPoderConj'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')

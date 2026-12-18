@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.338.0 — 18/12/2026 · Descarte escolhido por você, moedas e sacrificar ou descartar
+- Pelakka Predation: o oponente revela a mão e você escolhe a carta de valor de mana 3 ou mais que ele descarta.
+- Ral Zarek: no −7, joga cinco moedas e ganha um turno extra por cara.
+- Vision of Love e Chandra, Spark Hunter: dá para sacrificar um artefato ou descartar uma carta, e só então comprar.
+- Sorin the Mirthless: ao pôr a carta do topo na mão, você perde vida igual ao valor de mana dela.
+- Power Depot: modular 1 (entra com um marcador e pode passá-los para uma criatura artefato ao ir para o cemitério).
+- Jared Carthalion: o −3 conta as cores de cada criatura; o −6 devolve uma carta multicolorida e, se ela tiver as cinco cores, compra uma e cria dois Tesouros.
+
 ## v0.337.0 — 18/12/2026 · Pedra aproveitada, fusão por habilidade, emblema do oponente e presente de Tesouro
 - The Mind Stone: depois de aproveitada, no seu passo final exila até uma outra permanente sua que não seja terreno e a devolve sob o controle do dono.
 - Hanweir Battlements: pagando {3}{R}{R}, funde com a Hanweir Garrison que é sua e vira a 7/4 que ataca com dois Eldrazi Horror.

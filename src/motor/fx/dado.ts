@@ -12,10 +12,11 @@ Object.assign(H, {
       && (f.maisPorTesouro === undefined || f.maisPorTesouro === true),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const item = e.objs[ctx.item], n = (f.qtd === undefined ? 1 : qtdDe(e, f.qtd, ctx)) + (f.maisPorTesouro && item && item.pil ? item.pil.tesouros || 0 : 0);
+      if (f.moeda) ctx.resultado = 0;
       for (let i = 0; i < n && !e.fim; i++) {
         const v = 1 + Math.floor(M.aleat(e) * f.lados);
-        // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado 1 = ganhou, 0 = perdeu (Invert Polarity)
-        if (f.moeda) { ctx.resultado = v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa'); continue; }
+        // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado = quantas ganhou (Invert Polarity: 1 ou 0; Ral Zarek: de cinco)
+        if (f.moeda) { ctx.resultado! += v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa'); continue; }
         M.log(e, e.jogs[ctx.voce].nome, 'rola d' + f.lados + ':', v);
         ctx.dado = v;   // conta {de:'dado'}: o último que saiu ("1—9 | X is one", Wand of Wonder); o ctx.resultado o próximo efeito troca
         M.evento(e, { ev: 'rolaDado', j: ctx.voce, v, lados: f.lados });

@@ -123,7 +123,7 @@ Object.assign(H, {
   // (conta 'lembrados': "draw that many", Neheb, Path of the Pyromancer) e "se descartar" (se.pagou) = ao menos uma.
   descartar: {
     campos: ['aleatorio', 'f'],   // f: só cartas que batem ("unless you discard an artifact card": Thirst for Knowledge)
-    ok: f => (f.aleatorio === undefined || (f.aleatorio === true && !ateOk(f.qtd))) && (f.f === undefined || M.filtroOk(f.f)),
+    ok: f => [undefined, true].includes(f.aleatorio) && !(f.aleatorio && ateOk(f.qtd)) && [undefined, 'voce'].includes(f.decide) && (!f.f || M.filtroOk(f.f)),
     qtd: q => q === undefined || typeof q === 'number' || q === 'maoInteira' || (ateOk(q) && q.ate !== 'X') || (!ateOk(q) && qtdOk(q) && !dadoOk(q)),   // contagem (Honden: uma por Santuário seu)
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const por: any[] = [];
@@ -134,7 +134,7 @@ Object.assign(H, {
           const l = mao.slice(); M.embaralhar(e, l); por.push([j, l.slice(0, Math.min(qtdDe(e, f.qtd, ctx), l.length))]); continue;
         }
         const ate = ateOk(f.qtd);
-        por.push([j, escolherN(ask, j, 'descartar', mao, Math.min(ate ? qtdDe(e, f.qtd, ctx) : qtdDe(e, f.qtd, ctx), mao.length), { podeMenos: ate, ctx: { op: 'descartar' } })]);
+        por.push([j, escolherN(ask, f.decide === 'voce' ? M.revelaMaoA(e, j, ctx.voce) : j, 'descartar', mao, Math.min(ate ? qtdDe(e, f.qtd, ctx) : qtdDe(e, f.qtd, ctx), mao.length), { podeMenos: ate, ctx: { op: 'descartar' } })]);
       }
       const feitas: any[] = [];
       for (const [j, ids] of por) feitas.push(...M.descartar(e, j, ids, { ask, efeito: true, porJog: ctx.voce }));

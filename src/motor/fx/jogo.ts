@@ -1,7 +1,7 @@
 // src/motor/fx/jogo.ts — biblioteca de efeitos: dano, vida, mana, combate, turnos extras e mecânicas de jogo (CR 120, 119, 106, 500, 506).
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Atacante, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
-import { H, emOk, dentroObj, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
+import { H, emOk, dentroObj, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, qtdOk, fonteDado, fonteOutra, pagouParaImpedir, escolherN, danoEm } from '../efeitos';
 
 Object.assign(H, {
   dano: {
@@ -156,8 +156,8 @@ Object.assign(H, {
     },
   },
   turnoExtra: {                                                     // CR 500.7: "take an extra turn after this one" (Timestream Navigator, Time Sieve)
-    qtd: q => q === undefined || Number.isInteger(q),
-    fx(e: Estado, f: Efeito, ctx: Ctx) { const q = f.qtd === undefined ? 1 : f.qtd; for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < q; i++) { (e.turnosExtra || (e.turnosExtra = [])).push(j); M.log(e, e.jogs[j].nome, 'terá um turno extra'); } },
+    qtd: q => q === undefined || qtdOk(q),
+    fx(e: Estado, f: Efeito, ctx: Ctx) { const q = f.qtd === undefined ? 1 : qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < q; i++) { (e.turnosExtra || (e.turnosExtra = [])).push(j); M.log(e, e.jogs[j].nome, 'terá um turno extra'); } },
   },
   faseExtra: {                                                      // CR 500.8: "after this phase, there is an additional combat phase [followed by an additional main phase]"
     campos: ['fase'],
