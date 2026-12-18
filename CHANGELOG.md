@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.321.0 — 18/12/2026 · Trocas respeitam o mínimo de terrenos; mais cartas consertadas
+- Trocas: a conta de terrenos anda a cada troca aceita; o Cloud da tela inicial ia de 33 para 28 com mínimo de 29. O Cloud entrou nos testes das trocas.
+- Cartas: The Eternal Wanderer −4, Grist +1, Chandra, Chill of Compliance −X e Trailtracker Scout (estavam prontas num ramo esquecido).
+- Cartas: família 5 do WRAITHSEER (Pearl-Ear, Echoing Deeps, Harsh Mentor, Fury, Aettir and Priwen e as que dividem a mesma causa). Abertas: 10.
+
 ## v0.320.0 — 18/12/2026 · Mesa: escolher o alvo clicando na carta; trocas não tiram mais a boa remoção
 - Mesa: quando o alvo está na mesa, ele acende e o clique responde; a grade só abre em "Ver a lista ▲".
 - Trocas: remoção de primeira (Swords to Plowshares, Path to Exile) só sai por outra igual ou melhor, salvo quando o deck tem remoção sobrando. O bônus do tema fazia Aura fraca passar por cima.
