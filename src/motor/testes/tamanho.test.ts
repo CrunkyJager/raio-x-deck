@@ -11,7 +11,7 @@ const MAX_LINHAS = 400, MAX_COL = 160;
 // [linhas, linhas acima de 160 caracteres] — base de 01/12/2026; só pode descer
 const BASE: Record<string, [number, number]> = {
   'agentes.ts': [495, 41],
-  'combate.ts': [458, 22],   // 16/12: protKwBate foi para estado/leituras.ts
+  'combate.ts': [435, 22],   // 16/12: protKwBate foi para estado/leituras.ts
   'contagem.ts': [222, 42],
   'efeitos.ts': [512, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],

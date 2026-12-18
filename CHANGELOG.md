@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.331.0 — 18/12/2026 · Dobrar marcadores e desanexar como custo
+- Sunforger: desanexa para pagar, busca a mágica e a conjura de graça (ainda passa pelo exílio em vez de sair direto do grimório).
+- Aetheric Amplifier: dobra os marcadores de uma permanente ou os seus.
+- Deepglow Skate: dobra os marcadores de quantas permanentes você escolher.
+- Wild Magic Surge: quem perdeu a permanente revela até achar outra com um tipo em comum.
+
 ## v0.330.0 — 18/12/2026 · Bloquear duas criaturas e mana que lembra de onde veio
 - Brave the Sands e Foriysian Totem: a criatura bloqueia uma a mais, e o dano dela é dividido entre as atacantes.
 - Brimaz, King of Oreskos: cria uma ficha para cada criatura bloqueada.
