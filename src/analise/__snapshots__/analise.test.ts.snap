@@ -47,9 +47,9 @@ exports[`análise e trocas (T60) > Lathril, Blade of the Elves 1`] = `
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Harvest Season → Deathrite Shaman",
     "Crown of Skemfar → Ayara, First of Locthwain",
-    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Forbidden Orchard",
+    "Finale of Devastation → Deathrite Shaman",
+    "Growing Rites of Itlimoc // Itlimoc, Cradle of the Sun → Professor Onyx",
   ],
 }
 `;
@@ -66,8 +66,8 @@ exports[`análise e trocas (T60) > Stangg, Echo Warrior 1`] = `
   "total": 100,
   "trocas": [
     "Decimate → Sword of Fire and Ice",
-    "Gruul Turf → Pashalik Mons",
-    "Storm Herald → Shiny Impetus",
+    "Storm Herald → Vincent, Vengeful Atoner",
+    "Gruul Turf → Gimli's Reckless Might",
   ],
 }
 `;
@@ -102,8 +102,8 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Gilded Goose → Exemplar of Light",
-    "Swiftfoot Boots → Chandra, Flamecaller",
+    "Swiftfoot Boots → Boxing Ring",
+    "Dawn's Truce → Staff of the Storyteller",
   ],
 }
 `;
@@ -137,9 +137,9 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Thoughtcast → Ayara, First of Locthwain",
+    "Jhoira, Weatherlight Captain → Ayara, First of Locthwain",
     "Chromatic Lantern → Moonsnare Prototype",
-    "Jhoira, Weatherlight Captain → Solitary Cell",
+    "Sculpting Steel → Lunar Convocation",
   ],
 }
 `;
@@ -193,7 +193,7 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
     "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gran-Gran",
+    "Taunt from the Rampart → Professional Face-Breaker",
   ],
 }
 `;
@@ -209,9 +209,9 @@ exports[`análise e trocas (T60) > frodo-adventurous-hobbit-sam-loyal-attendant/
   "terrenos": 35,
   "total": 99,
   "trocas": [
-    "Bag End Banquet → Lunar Convocation",
-    "Many Partings → Ayara, First of Locthwain",
-    "Night of the Sweets' Revenge → Professor Onyx",
+    "Night of the Sweets' Revenge → Lunar Convocation",
+    "Bag End Banquet → Ayara, First of Locthwain",
+    "Many Partings → Professor Onyx",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
-    "Aetherize → Herald's Horn",
-    "Counterspell → Vivien of the Arkbow",
+    "Aetherize → Exotic Orchard",
+    "Swiftfoot Boots → Sword of Fire and Ice",
   ],
 }
 `;
@@ -283,7 +283,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "trocas": [
     "Vandalblast → Professor Onyx",
     "Displace → Vivi Ornitier",
-    "Ghostly Flicker → Jori En, Ruin Diver",
+    "Ghostly Flicker → Ayara, First of Locthwain",
   ],
 }
 `;
@@ -301,7 +301,7 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "trocas": [
     "Dolmen Gate → Sword of Fire and Ice",
     "Akroma's Will → Chandra, Torch of Defiance",
-    "Boros Charm → Akiri, Fearless Voyager",
+    "Boros Charm → Damocles Base, Sword of Kang",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
-    "Spore Frog → Vivien of the Arkbow",
-    "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Riot Control → Opal Palace",
+    "Spore Frog → Opal Palace",
+    "Riot Control → Bow of Nylea",
+    "Rites of Flourishing → The Theorist, Jace Beleren",
   ],
 }
 `;
@@ -355,7 +355,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "trocas": [
     "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
     "Fevered Visions → Vivi Ornitier",
-    "Counterspell → Sunset Strikemaster",
+    "Counterspell → Spikefield Hazard // Spikefield Cave",
   ],
 }
 `;
@@ -372,8 +372,8 @@ exports[`análise e trocas (T60) > omnath-locus-of-creation/landfall 1`] = `
   "total": 100,
   "trocas": [
     "Risen Reef → Broken Bond",
-    "Ketria Triome → Exemplar of Light",
-    "Splendid Reclamation → Dragonback Assault",
+    "Ketria Triome → Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal",
+    "Rhystic Study → Illuminate",
   ],
 }
 `;
@@ -409,7 +409,7 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "trocas": [
     "Heroic Intervention → Minsc & Boo, Timeless Heroes",
     "Prowling Serpopard → Staff of the Storyteller",
-    "White Sun's Zenith → Pashalik Mons",
+    "Cultivate → Bugenhagen, Wise Elder",
   ],
 }
 `;
@@ -427,7 +427,7 @@ exports[`análise e trocas (T60) > teval-the-balanced-scale/graveyard 1`] = `
   "trocas": [
     "Ob Nixilis, the Fallen → Liliana, Untouched by Death",
     "Tatyova, Benthic Druid → Kozilek, Butcher of Truth",
-    "Cultivate → Trailtracker Scout",
+    "Grisly Salvage → Professor Onyx",
   ],
 }
 `;
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Haven of the Spirit Dragon",
-    "Fraying Sanity → The Scarab God",
-    "Winding Constrictor → Liliana, Untouched by Death",
+    "Winding Constrictor → Opal Palace",
+    "Fraying Sanity → Liliana, Untouched by Death",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Unbreakable Formation → Glacial Fortress",
-    "Thoughtcast → Lunar Convocation",
-    "Phyrexian Metamorph → Ultimo, Civilization's End",
+    "Unbreakable Formation → Forbidden Orchard",
+    "Bident of Thassa → Glacial Fortress",
+    "Phyrexian Metamorph → Monument to Endurance",
   ],
 }
 `;
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
-    "Swiftfoot Boots → Garruk's Uprising",
-    "Akroma's Will → Herald's Horn",
+    "Swiftfoot Boots → Herald's Horn",
+    "Akroma's Will → Minsc & Boo, Timeless Heroes",
   ],
 }
 `;
@@ -569,7 +569,7 @@ exports[`análise e trocas (T60) > wilhelt-the-rotcleaver/zombies 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Toxic Deluge → Ayara, First of Locthwain",
+    "Zombie Apocalypse → Ayara, First of Locthwain",
     "Empty the Laboratory → Priest of Forgotten Gods",
     "Reanimate → Braids, Arisen Nightmare",
   ],
@@ -587,9 +587,9 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Pashalik Mons",
-    "Swiftfoot Boots → Ugin, the Ineffable",
-    "Counterspell → Gimli's Reckless Might",
+    "Lightning Greaves → Sarkhan the Masterless",
+    "Swiftfoot Boots → Pashalik Mons",
+    "Counterspell → Omnath, Locus of Rage",
   ],
 }
 `;
@@ -606,8 +606,8 @@ exports[`análise e trocas (T60) > zada-hedron-grinder/goblins 1`] = `
   "total": 100,
   "trocas": [
     "Mana Geyser → Chandra, Hope's Beacon",
-    "Monstrous Rage → Goblin Trashmaster",
-    "Run Amok → Invasion of Karsus // Refraction Elemental",
+    "Monstrous Rage → Invasion of Karsus // Refraction Elemental",
+    "Past in Flames → Gempalm Incinerator",
   ],
 }
 `;
