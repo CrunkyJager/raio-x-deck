@@ -110,12 +110,12 @@ Object.assign(H, {
   },
   tentarAnel: {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      for (const j of jogsDe(e, f, ctx)) {
-        const J = e.jogs[j], A = J.anel = { n: ((J.anel && J.anel.n) || 0) + 1, p: J.anel ? J.anel.p : null };
-        const cand = M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).map(o => o.id);
-        if (cand.length) { const [id] = escolherN(ask, j, 'escolherCarta', cand, 1, { ctx: { op: 'portador' } }); A.p = { id, ts: e.objs[id].ts }; }
-        e.vCamada = (e.vCamada || 0) + 1;
-        M.log(e, J.nome, 'é tentado pelo Anel (' + A.n + ')', A.p ? '→ ' + e.objs[A.p.id].n : '');
+      const portador = (j: number, c: number[]) => c.length ? escolherN(ask, j, 'escolherCarta', c, 1, { ctx: { op: 'portador' } })[0] : undefined;
+      const criaturas = (j: number) => M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).map(o => o.id);
+      const esc = jogsDe(e, f, ctx).map(j => { const c = criaturas(j); return { j, cand: c, id: portador(j, c) }; });
+      for (const { j, cand, id } of esc) {   // Portadores perguntados ANTES de subir o nível (pilha.ts refaz o passo)
+        const J = e.jogs[j], A = J.anel = { n: ((J.anel && J.anel.n) || 0) + 1, p: id !== undefined ? { id, ts: e.objs[id].ts } : J.anel?.p || null };
+        e.vCamada = (e.vCamada || 0) + 1; M.log(e, J.nome, 'é tentado pelo Anel (' + A.n + ')', A.p ? '→ ' + e.objs[A.p.id].n : '');
         if (A.p && M.evento && cand.length) M.evento(e, { ev: 'portador', j, id: A.p.id });   // 701.54a (Call of the Ring)
       }
     },

@@ -651,13 +651,13 @@ prova('Will of the Abzan', 'modo 1: o oponente sacrifica a criatura de MAIOR POD
   const e = cena({ campo: [...B4, [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, WA], A] }); const v0 = vida(e, 1); joga(e, WA, ou_(modo(0), alvosWA(e, [1])));
   ok(!objN(e, 1, 'Hill Giant'), 'Gigante sacrificado'); ok(cemit(e, 1).includes('Hill Giant')); ok(objN(e, 1, 'Grizzly Bears'), 'Urso fica'); ok(objN(e, 0, 'Grizzly Bears'), 'o meu Urso fica'); igual(vida(e, 1), v0 - 3, '−3 de vida'); ok(cemit(e).includes(WA));
 });
-reprovada('Will of the Abzan', 'o maior poder é entre as criaturas DELE: meu Hill Giant 3/3 em campo não impede que o oponente sacrifique o Hill Giant 3/3 dele (Urso 2/2 fica)', 'o filtro maiorPoder compara com TODAS as criaturas do campo e exige poder estritamente maior: com meu Hill Giant 3/3 em campo o Hill Giant 3/3 do oponente não é sacrificado, e com empate entre as criaturas dele (dois Ursos) ninguém é sacrificado; os 3 de vida saem certos', () => {
+prova('Will of the Abzan', 'o maior poder é entre as criaturas DELE: meu Hill Giant 3/3 em campo não impede que o oponente sacrifique o Hill Giant 3/3 dele (Urso 2/2 fica)', () => {
   const e = cena({ campo: [...B4, [0, 'Hill Giant'], [1, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [[0, WA], A] }); joga(e, WA, ou_(modo(0), alvosWA(e, [1]))); ok(!objN(e, 1, 'Hill Giant'), 'Gigante dele sacrificado'); ok(objN(e, 1, 'Grizzly Bears'), 'Urso fica'); igual(vida(e, 1), 37);
 });
 prova('Will of the Abzan', 'modo 1 sem criatura do oponente: ele ainda perde 3 de vida e as minhas criaturas ficam', () => {
   const e = cena({ campo: [...B4, [0, 'Grizzly Bears']], mao: [[0, WA], A] }); const v0 = vida(e, 1); joga(e, WA, ou_(modo(0), alvosWA(e, [1]))); igual(vida(e, 1), v0 - 3, 'perdeu 3 sem criatura'); ok(objN(e, 0, 'Grizzly Bears'));
 });
-reprovada('Will of the Abzan', 'empate de maior poder entre as criaturas dele (dois Ursos 2/2): ele escolhe e sacrifica UMA (fica um Urso) e perde 3', 'o filtro maiorPoder compara com TODAS as criaturas do campo e exige poder estritamente maior: com meu Hill Giant 3/3 em campo o Hill Giant 3/3 do oponente não é sacrificado, e com empate entre as criaturas dele (dois Ursos) ninguém é sacrificado; os 3 de vida saem certos', () => {
+prova('Will of the Abzan', 'empate de maior poder entre as criaturas dele (dois Ursos 2/2): ele escolhe e sacrifica UMA (fica um Urso) e perde 3', () => {
   const f = cena({ campo: [...B4, [1, 'Grizzly Bears'], [1, 'Grizzly Bears']], mao: [[0, WA], A] }); joga(f, WA, ou_(modo(0), alvosWA(f, [1]))); igual(todos(f, 1, 'Grizzly Bears').length, 1, 'só um sacrificado'); igual(vida(f, 1), 37);
 });
 prova('Will of the Abzan', 'modo 1 com "qualquer número": dois oponentes alvo (3 jogadores) sacrificam e perdem 3 cada; escolhendo só um, o outro nada sofre', () => {

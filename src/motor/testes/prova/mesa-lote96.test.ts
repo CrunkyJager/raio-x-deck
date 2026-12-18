@@ -629,7 +629,7 @@ prova('There and Back Again', 'capítulo I: com um só criatura minha o Anel me 
   const e = cena({ campo: [...terrenos(5, 0, MT), [0, GB]], mao: [[0, TBA]] }); joga(e, TBA, ou(alvoN(e, GB, 0), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1));
   igual(e.jogs[0].anel.n, 1, 'uma tentação'); igual(e.objs[e.jogs[0].anel.p.id].n, GB, 'portador');
 });
-reprovada('There and Back Again', 'capítulo I: o Anel me tenta UMA vez (nível 1) e escolho o portador entre as minhas criaturas', 'com duas criaturas minhas a pergunta do portador faz o efeito rodar de novo e o nível do Anel sobe de 1 para 2 numa tentação só (anel.n = 2)', () => {
+prova('There and Back Again', 'capítulo I: o Anel me tenta UMA vez (nível 1) e escolho o portador entre as minhas criaturas', () => {
   const e = tba(); igual(e.jogs[0].anel.n, 1, 'o Anel me tentou uma vez'); igual(e.objs[e.jogs[0].anel.p.id].n, HG, 'portador escolhido: o Gigante');
 });
 prova('There and Back Again', 'capítulo II (meu próximo turno, depois da compra): busco um Mountain e ele entra no campo e embaralho', () => {
