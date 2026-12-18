@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta13.test.ts — 18/12: aproveitar e o ∞ do passo final (The Mind Stone), fundir por habilidade ativada
 // (Hanweir Battlements), emblema do oponente alvo (Ob Nixilis Reignited) e presente de Tesouro (Bilbo's Gambit). Esperado: Oracle e rulings.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, conj, ativa, resolveTudo, terrenos, objN, podeConjurar, andaAte, opsDe, ate, atacaCom, pronto } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, conj, ativa, resolveTudo, terrenos, objN, podeConjurar, andaAte, opsDe, ate, atacaCom, fecha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const MS = 'The Mind Stone', HB = 'Hanweir Battlements', HW = 'Hanweir Garrison', ON = 'Ob Nixilis Reignited', BG = "Bilbo's Gambit";
 const URSO = 'Grizzly Bears', HG = 'Hill Giant', LB = 'Lightning Bolt';
@@ -46,24 +46,24 @@ prova(HB, 'a Garrison que é de outro dono não funde: as duas ficam no campo', 
   const { e, g } = funde(1, 0); ok(!town(e)); igual([g.zona, objN(e, 0, HB).zona], ['campo', 'campo']);
 });
 prova(HB, 'a fundida ataca no mesmo turno e cria dois Eldrazi Horror 3/2 virados e atacando: 7 + 3 + 3', () => {
-  const { e } = funde(); const t = town(e), v = e.jogs[1].vida; ate(e, 'atacar'); atacaCom(e, t); pronto(e); andaAte(e, 'principal2');
+  const { e } = funde(); const t = town(e), v = e.jogs[1].vida; ate(e, 'atacar'); atacaCom(e, t); fecha(e, 'atacar'); andaAte(e, 'principal2');
   const h = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha);
   igual(h.map((o: any) => [M.poder(e, o), M.resistencia(e, o), o.virada, M.dadoDe(e, o).sub]), [[3, 2, true, ['Eldrazi', 'Horror']], [3, 2, true, ['Eldrazi', 'Horror']]]); igual(v - e.jogs[1].vida, 13);
 });
 
 const nix = () => {
-  const e = cena({ campo: [[0, ON]] }); objN(e, 0, ON).marc.loyalty = 8; M.avancar(e);
+  const e = cena({ campo: [[0, ON], ...terrenos(1)], mao: [[0, LB]] }); objN(e, 0, ON).marc.loyalty = 8; M.avancar(e);
   const k = opsDe(e, 'ativar').filter((o: any) => e.objs[o.id].n === ON).length; ativa(e, ON, k - 1); resolveTudo(e); return e;
 };
 const vidas = (e: any) => [e.jogs[0].vida, e.jogs[1].vida];
 prova(ON, '−8: o emblema é do oponente: cada carta que QUALQUER jogador compra tira 2 dele, mesmo sem o Ob Nixilis', () => {
   const e = nix(); ok(!noCampo(e, 0).includes(ON), 'lealdade 0: foi para o cemitério'); const v = vidas(e);
-  M.comprar(e, 1, 1); M.avancar(e); resolveTudo(e); igual(vidas(e), [v[0], v[1] - 2], 'o oponente comprou 1');
+  M.comprar(e, 1, 1); e.perg = null; M.avancar(e); resolveTudo(e); igual(vidas(e), [v[0], v[1] - 2], 'o oponente comprou 1');
   M.comprar(e, 0, 2); e.perg = null; M.avancar(e); resolveTudo(e); igual(vidas(e), [v[0], v[1] - 6], 'eu comprei 2');
 });
 
 const gambito = (presente: boolean) => {
-  const e = cena({ campo: [...terrenos(2, 0, 'Plains'), ...terrenos(3, 0, 'Mountain'), ...terrenos(2, 1, 'Mountain')], mao: [[0, BG], [0, LB], [0, LB], [1, LB]] }); M.avancar(e);
+  const e = cena({ campo: [...terrenos(2, 0, 'Plains'), ...terrenos(3, 0, 'Mountain'), ...terrenos(2, 1, 'Mountain')], mao: [[0, BG], [0, LB], [0, LB], [0, 'Forest'], [1, LB]] }); M.avancar(e);
   conj(e, LB); const f = (p: any) => p.tipo === 'alvo' && p.ops.some((o: any) => o.jog === 1) ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.presente === presente) : -1;
   for (let g = 0; e.perg.tipo !== 'acao' && g < 9; g++) { const k = f(e.perg); M.responder(e, k >= 0 ? k : 0); }
   conj(e, BG); resolveTudo(e, f); return e;
@@ -74,7 +74,7 @@ prova(BG, 'sem presente: a mágica volta à mão do dono e o turno segue normal'
 });
 prova(BG, 'com presente: o oponente ganha um Tesouro e ninguém conjura mais neste turno; no seguinte, volta ao normal', () => {
   const e = gambito(true); igual([naZona(e, 0, 'mao').filter((n: string) => n === LB).length, e.jogs[1].vida], [2, 40]);
-  igual(noCampo(e, 1).filter((n: string) => n === 'Treasure').length, 1); ok(!noCampo(e, 0).includes('Treasure'));
+  igual([e.turno.n, e.turno.passo], [2, 'principal1'], 'ainda é o mesmo turno'); igual(noCampo(e, 1).filter((n: string) => n === 'Treasure').length, 1); ok(!noCampo(e, 0).includes('Treasure'));
   ok(!podeConjurar(e, LB), 'eu não posso'); ok(M.naoConjura(e, 1, e.objs[e.jogs[1].zonas.mao.find((i: number) => e.objs[i].n === LB)]), 'o oponente também não');
   andaAte(e, 'manutencao'); e.perg = null; M.avancar(e); ok(!M.naoConjura(e, 1, e.objs[e.jogs[1].zonas.mao.find((i: number) => e.objs[i].n === LB)]), 'acabou o turno');
 });

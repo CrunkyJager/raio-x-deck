@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.337.0 — 18/12/2026 · Pedra aproveitada, fusão por habilidade, emblema do oponente e presente de Tesouro
+- The Mind Stone: depois de aproveitada, no seu passo final exila até uma outra permanente sua que não seja terreno e a devolve sob o controle do dono.
+- Hanweir Battlements: pagando {3}{R}{R}, funde com a Hanweir Garrison que é sua e vira a 7/4 que ataca com dois Eldrazi Horror.
+- Ob Nixilis Reignited: no −8, o emblema é do oponente alvo, que perde 2 de vida a cada carta comprada por qualquer jogador.
+- Bilbo's Gambit: com o presente, o oponente ganha um Tesouro e ninguém conjura mais naquele turno.
+
 ## v0.336.0 — 18/12/2026 · Trocar as cinco do topo, cópia com gatilho a mais e maior poder ao conjurar
 - Lim-Dûl's Vault: olha as cinco do topo e, quantas vezes quiser, paga 1 de vida para trocar todas; as últimas ficam no topo na ordem que você escolher.
 - Estrid's Invocation: a cópia também pode ser exilada na sua manutenção e voltar copiando outro encantamento.
