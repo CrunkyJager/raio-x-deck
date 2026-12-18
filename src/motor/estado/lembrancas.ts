@@ -47,7 +47,9 @@ M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
-M.ctrlDoEvento = (e: Estado, ctx: Ctx) => { const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
+M.ctrlDoEvento = (e: Estado, ctx: Ctx) => {
+  if (ctx.ev?.ev === 'dano') return ctx.ev.fctrl ?? e.objs[ctx.ev.fonte]?.ctrl;   // "that source's controller" (Phyrexian Obliterator)
+  const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
   return !o ? undefined : o.ts === ev.ts || ev.ts === undefined ? o.ctrl : ev.snap?.ctrl ?? o.ctrl; };
 
 // "equipped creature is all creature types" (Stalactite Dagger, 205.3m): o metamorfo vale já na camada 4, senão o Lord of Atlantis não o vê

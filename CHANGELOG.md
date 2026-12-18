@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.327.0 — 18/12/2026 · Catorze cartas jogadas com o texto completo
+- Completas: Notion Thief, Vorinclex (Monstrous Raider), Aven Mindcensor, Bruvac, Defense Grid, Massacre Girl (Known Killer), Baral, Grazilaxx, Laelia, Phyrexian Obliterator e Cavern-Hoard Dragon.
+- Gifts Ungiven e Intuition: quem escolhe as cartas agora é o oponente alvo.
+- Anzrag: bloqueada, desvira as suas criaturas e dá outro combate. Ainda falta a habilidade que obriga a bloqueá-la.
+- Mesa: definhar (dano em criatura vira marcadores −1/−1) funciona.
+
 ## v0.326.0 — 18/12/2026 · Carta do oponente que entra do seu lado já conta como sua
 - Mesa: permanente do oponente que entra sob o seu controle (Reanimate, roubar do exílio) já dispara "quando entra sob o seu controle" (Impact Tremors, Brainstealer Dragon). Antes contava como dele.
 - Mesa: com Propaganda, Ghostly Prison ou Baird, só aparece para atacar quem a mana paga. Antes, escolher uma a mais cancelava o ataque inteiro.

@@ -7,6 +7,9 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~14h15 — v0.327.0
+- **v0.327** = 14 cartas jogadas que tinham um pedaço do texto em "falta" (13 completas; Anzrag só em parte), com casos em mesa-falta2.test.ts. Esperam a prova independente do EXARCH. Banco de 30 com as 7 primeiras: +1,62, igual à v0.326.
+
 ## 18/12 ~14h — v0.326.0
 - **v0.326** = as 10 cartas abertas consertadas (Bloodthirster era erro do caso, o motor já estava certo) e as 4 sem prova ganharam prova (mesa-reprova2). Causa mais geral: a permanente entrava com o controle do dono e só depois mudava. Banco de 30 +1,62 (medido antes de Eternal Wanderer, Grist e Chandra). Bateria verde (Vitest 11311, erros 0); base da partida atualizada para 9,5/31,0/11,5/48,0.
 - **Falta a prova independente:** as 10 + 3 cartas consertadas pelo líder e as 34 da ordem-nuvem-exarch-reprova2.md esperam o EXARCH (a partir de 19/12). A ordem-nuvem-wraith-fam6.md não precisa mais ser mandada.

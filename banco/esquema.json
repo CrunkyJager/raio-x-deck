@@ -458,7 +458,8 @@
             "encantado",
             "atacante",
             "controladorDoAtual",
-            "controladorDoAlvo"
+            "controladorDoAlvo",
+            "controladorDoEvento"
           ]
         },
         {
@@ -3231,6 +3232,7 @@
             "tomaIniciativa",
             "procura",
             "bloqueada",
+            "vaiExilio",
             "anula",
             "nivel",
             "monstruosa",
@@ -3426,6 +3428,10 @@
         "revelaTerreno": {
           "type": "boolean",
           "description": "ev explora: true = revelou terreno (\"explores a land card\"), false = revelou não-terreno (Nicanzil); grimório vazio não dispara nenhum dos dois"
+        },
+        "porFonte": {
+          "const": true,
+          "description": "ev dano com recebe: um disparo por fonte do dano, também no combate (Phyrexian Obliterator)"
         },
         "recebe": {
           "$ref": "#/$defs/filtro",

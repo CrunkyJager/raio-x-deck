@@ -242,6 +242,7 @@ export type RxJogador =
       | 'atacante'
       | 'controladorDoAtual'
       | 'controladorDoAlvo'
+      | 'controladorDoEvento'
     )
   | {
       alvo: number;
@@ -2019,6 +2020,7 @@ export interface RxGat {
     | 'tomaIniciativa'
     | 'procura'
     | 'bloqueada'
+    | 'vaiExilio'
     | 'anula'
     | 'nivel'
     | 'monstruosa'
@@ -2172,6 +2174,10 @@ export interface RxGat {
    * ev explora: true = revelou terreno ("explores a land card"), false = revelou não-terreno (Nicanzil); grimório vazio não dispara nenhum dos dois
    */
   revelaTerreno?: boolean;
+  /**
+   * ev dano com recebe: um disparo por fonte do dano, também no combate (Phyrexian Obliterator)
+   */
+  porFonte?: true;
   /**
    * ev dano: quem RECEBE o dano ('quem' = a fonte). Enrage/'é causado dano a esta' → recebe {este: true} (Apex Altisaur, Metropolis Reformer)
    */

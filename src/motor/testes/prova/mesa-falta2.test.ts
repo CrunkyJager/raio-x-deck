@@ -102,3 +102,36 @@ prova(AQ, 'bloqueada: desvira todas as minhas criaturas e há um segundo combate
   const e = briga([[0, AQ], [0, 'Wall of Omens', { virada: true }], [1, 'Hill Giant']], AQ, 'Hill Giant'); igual(e.turno.combates, 2); ok(!objN(e, 0, 'Wall of Omens').virada, 'o Muro virado desvirou');
   const f = cena({ campo: [[0, AQ]], mao: [A] }); ate(f, 'atacar'); atacaCom(f, objN(f, 0, AQ)); fecha(f, 'atacar'); andaAte(f, 'principal2'); igual(f.turno.combates, 1);
 });
+
+// ───────── Cavern-Hoard Dragon: custa {X} a menos, X = o maior número de artefatos que UM oponente controla
+const CD = 'Cavern-Hoard Dragon';
+prova(CD, '{7}{R}{R}: oponentes com 3 e 2 artefatos (meus 4 não contam) → custa 3 a menos, não 5', () => {
+  const mesa = (n: number) => cena({ jogs: 3, campo: [...terrenos(2, 0, 'Mountain'), ...terrenos(n, 0, 'Wastes'), ...[1, 1, 1, 2, 2, 0, 0, 0, 0].map(j => [j, 'Ornithopter'])], mao: [[0, CD], A] });
+  ok(podeConjurar(mesa(4), CD), '{4}{R}{R} com seis terrenos'); ok(!podeConjurar(mesa(3), CD), 'com cinco não');
+});
+
+// ───────── Laelia, the Blade Reforged: cartas do MEU grimório/cemitério que vão ao exílio → marcador +1/+1
+const LA = 'Laelia, the Blade Reforged';
+const exila = (e: any, j: number, z: string, n: number) => { const ids = e.jogs[j].zonas[z].slice(-n); for (const i of ids) M.mover(e, i, 'exilio'); e.perg = null; M.avancar(e); resolveTudo(e); };
+prova(LA, 'ataca: exila a do topo, posso jogá-la neste turno, e Laelia ganha +1/+1 (2/2 vira 3/3 e bate 3)', () => {
+  const e = cena({ campo: [[0, LA]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, LA)); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(marc(objN(e, 0, LA), '+1/+1'), 1); igual(e.jogs[1].vida, 37); igual(naZona(e, 0, 'exilio').length, 1);
+});
+prova(LA, 'do meu cemitério conta; do grimório ou cemitério do oponente não; da minha mão também não', () => {
+  const e = cena({ campo: [[0, LA]], mao: [A, [0, 'Sol Ring']] }); e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(1, 'Hill Giant', { zona: 'cemiterio' }); M.avancar(e); const l = objN(e, 0, LA);
+  exila(e, 0, 'cemiterio', 1); igual(marc(l, '+1/+1'), 1, 'meu cemitério'); exila(e, 1, 'grimorio', 2); exila(e, 1, 'cemiterio', 1); igual(marc(l, '+1/+1'), 1, 'do oponente não'); exila(e, 0, 'mao', 1); igual(marc(l, '+1/+1'), 1, 'da mão não');
+});
+prova(LA, '"uma ou mais": três cartas do meu grimório exiladas juntas dão um marcador só', () => {
+  const e = cena({ campo: [[0, LA]], mao: [A] }); M.avancar(e); exila(e, 0, 'grimorio', 3); igual(marc(objN(e, 0, LA), '+1/+1'), 1);
+});
+
+// ───────── Phyrexian Obliterator: quem controla a fonte do dano sacrifica tantas permanentes quanto o dano
+const PO = 'Phyrexian Obliterator';
+const meus = (e: any, j: number) => e.campo.filter((i: number) => e.objs[i].ctrl === j).length;
+prova(PO, 'Lightning Bolt do oponente nele: ELE sacrifica três permanentes à escolha dele; eu nenhuma', () => {
+  const e = cena({ campo: [[1, PO], ...terrenos(5, 0, 'Mountain'), [1, 'Forest']], mao: [[0, 'Lightning Bolt'], A] }); const quem = new Set<number>(); joga(e, 'Lightning Bolt', (p: any) => { if (p.tipo === 'sacrificar') quem.add(p.j); return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === PO) : -1; });
+  igual([meus(e, 0), meus(e, 1)], [2, 2]); igual([...quem].every(j => j === 0), true);
+});
+prova(PO, 'duas fontes no mesmo combate: um gatilho por fonte (2 + 3 = cinco permanentes sacrificadas)', () => {
+  const e = cena({ campo: [[1, PO], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terrenos(6, 0, 'Wastes')], mao: [A] }); M.avancar(e); const o = objN(e, 1, PO);
+  for (const n of ['Grizzly Bears', 'Hill Giant']) { const f = objN(e, 0, n); M.evento(e, { ev: 'dano', fonte: f.id, fctrl: 0, combate: true, q: M.poder(e, f), o: o.id }); } e.perg = null; M.avancar(e); resolveTudo(e); igual([meus(e, 0), meus(e, 1)], [3, 1]);
+});
