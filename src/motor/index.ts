@@ -34,7 +34,7 @@ import './fx/copia';
 import './fx/anexada';
 import './fx/maldicao';
 import './fx/marcadores';
-import './fx/proliferar';
+import './fx/proliferar'; import './fx/dobrar-marcadores';
 import './fx/jogo';
 import './fx/aproveitar';
 import './fx/porjogador';

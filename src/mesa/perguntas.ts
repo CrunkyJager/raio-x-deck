@@ -141,6 +141,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         if (c.mana) l.push('pagar ' + ((c.mana.g ? `{${c.mana.g}}` : '') + (c.mana.p || []).map((x: string) => `{${x}}`).join('') || 'mana'));
         if (c.devolver) l.push('devolver um permanente para a mão');
         if (c.exilarEste) l.push('exilar esta');
+        if (c.desanexar === 'este') l.push('desanexar esta');
         return l.length ? l.join(' e ').replace(/^./, (x: string) => x.toUpperCase()) : 'Outro custo'; }
       default: return ob ? `${op.a}: ${ob.n}` : op.a;
     }

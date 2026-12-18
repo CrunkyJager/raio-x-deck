@@ -56,9 +56,13 @@ export function tipoEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: Ctx) {
 // tipo de card em comum (CR 205.2a: Artifact, Creature…; supertipo e subtipo não): 'este' ou um filtro (alguma que bate).
 // Semblance Anvil: "Spells you cast that share a card type with the exiled card"
 const TIPOS_DE_CARD = new Set(['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Tribal', 'Land', 'Planeswalker', 'Sorcery']);
-const tiposCard = (e: Estado, x: Obj): string[] => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_DE_CARD.has(t));
+const soCard = (ts: string[]) => (ts || []).filter(t => TIPOS_DE_CARD.has(t));
+const tiposCard = (e: Estado, x: Obj): string[] => soCard(M.dadoDe(e, x).tipos);
 export function tipoCartaEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: Ctx) {
   const t = tiposCard(e, o); if (!t.length) return false;
+  // {alvo:N}: os tipos que o alvo tinha (última informação, 608.2h; Wild Magic Surge: "shares a card type with that permanent")
+  if (ref && typeof ref === 'object' && Number.isInteger((ref as any).alvo))
+    return (ctx.lki?.alvos?.[(ref as any).alvo] || []).some((l: any) => l && soCard(l.tipos).some(k => t.includes(k)));
   const outros = ref === 'este' ? [e.objs[ctx.este]]
     : ref && typeof ref === 'object' && M.filtroOk(ref) ? M.objetosQue(e, ref, ctx).filter(x => x.id !== o.id) : null;
   if (!outros) throw new Error('tipoCartaEmComum sem suporte: ' + JSON.stringify(ref));

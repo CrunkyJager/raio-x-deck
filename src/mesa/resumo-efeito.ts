@@ -106,6 +106,7 @@ function frase(x: any, L: LeituraEfeito): string | null {
     case 'copiarMagica': return 'copia ' + emQue(x.em, L);
     case 'lutar': return `${emQue(x.em, L)} luta com ${emQue(x.com, L)}`;
     case 'proliferar': return 'prolifera';
+    case 'dobrarMarcadores': return 'dobra os marcadores ' + (x.em ? 'de ' + emQue(x.em, L) : 'do jogador');
     case 'faseExtra': return 'um combate a mais';
     case 'turnoExtra': return `${quem(x.quem, L)} joga um turno a mais`;
     case 'aventurar': return 'aventura-se na masmorra';

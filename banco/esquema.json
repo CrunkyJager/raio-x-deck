@@ -819,10 +819,22 @@
               "const": "sacrificada"
             },
             {
+              "type": "object",
+              "required": [
+                "alvo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "alvo": {
+                  "type": "integer"
+                }
+              }
+            },
+            {
               "$ref": "#/$defs/filtro"
             }
           ],
-          "description": "tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); \"sacrificada\" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare)"
+          "description": "tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); \"sacrificada\" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)"
         },
         "naoAlvo": {
           "type": "integer",
@@ -1488,14 +1500,21 @@
           "description": "exercer (CR 701.43a): a fonte não desvira no próximo passo de desvirar do controlador"
         },
         "desanexar": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "f": {
-              "$ref": "#/$defs/filtro"
+          "oneOf": [
+            {
+              "const": "este"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "f": {
+                  "$ref": "#/$defs/filtro"
+                }
+              }
             }
-          },
-          "description": "desanexar desta fonte um anexo que bate em f, como custo; o anexo fica no campo (Captain America, First Avenger: 'Unattach an Equipment from Captain America'). O escolhido vale em {conta:{de:'desanexadas',o:'vm'}}"
+          ],
+          "description": "desanexar desta fonte um anexo que bate em f, como custo; o anexo fica no campo (Captain America, First Avenger: 'Unattach an Equipment from Captain America'). O escolhido vale em {conta:{de:'desanexadas',o:'vm'}}. 'este' = solta a própria fonte ('Unattach this Equipment': Sunforger)"
         },
         "descartarF": {
           "$ref": "#/$defs/filtro",
@@ -1582,6 +1601,7 @@
             "desvirar",
             "marcador",
             "proliferar",
+            "dobrarMarcadores",
             "modificar",
             "animar",
             "ganharControle",

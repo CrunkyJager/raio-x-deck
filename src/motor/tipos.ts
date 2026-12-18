@@ -181,6 +181,8 @@ export interface Motor {
   // pilha.ts e pilha/
   temKw(e: Estado, o: Obj, k: string): boolean;
   lkiDe(e: Estado, o: Obj): any;
+  dobraAlvo(fx: Efeito[], i: number): boolean;
+  valorDobrar(e: Estado, j: number, o: Obj): number;
   podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];
   esperaHumano(e: Estado, j: number): boolean;

@@ -433,9 +433,15 @@ export interface RxFiltro {
    */
   corEmComum?: RxFiltro;
   /**
-   * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare)
+   * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)
    */
-  tipoCartaEmComum?: 'este' | 'sacrificada' | RxFiltro;
+  tipoCartaEmComum?:
+    | 'este'
+    | 'sacrificada'
+    | {
+        alvo: number;
+      }
+    | RxFiltro;
   /**
    * não é o objeto escolhido como alvo N desta mágica/habilidade ("each other creature" depois de mirar uma: Chandra's Ignition)
    */
@@ -827,11 +833,13 @@ export interface RxCustoAtv {
    */
   exercer?: boolean;
   /**
-   * desanexar desta fonte um anexo que bate em f, como custo; o anexo fica no campo (Captain America, First Avenger: 'Unattach an Equipment from Captain America'). O escolhido vale em {conta:{de:'desanexadas',o:'vm'}}
+   * desanexar desta fonte um anexo que bate em f, como custo; o anexo fica no campo (Captain America, First Avenger: 'Unattach an Equipment from Captain America'). O escolhido vale em {conta:{de:'desanexadas',o:'vm'}}. 'este' = solta a própria fonte ('Unattach this Equipment': Sunforger)
    */
-  desanexar?: {
-    f?: RxFiltro;
-  };
+  desanexar?:
+    | 'este'
+    | {
+        f?: RxFiltro;
+      };
   /**
    * com descartar: só cartas que batem neste filtro ("Discard a creature card": Tortured Existence)
    */
@@ -901,6 +909,7 @@ export interface RxFx {
     | 'desvirar'
     | 'marcador'
     | 'proliferar'
+    | 'dobrarMarcadores'
     | 'modificar'
     | 'animar'
     | 'ganharControle'

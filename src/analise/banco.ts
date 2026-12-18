@@ -369,7 +369,7 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'faseExtra': case 'turnoExtra': poe(P, 'extra', x); break;
       case 'virarMonarca': case 'incitar': poe(P, 'politics', x); break;
       case 'marcador': if (!e.tirar && e.tipoMarc === '+1/+1') poe(P, 'counters', x); break;
-      case 'proliferar': poe(P, 'counters', x); break;
+      case 'proliferar': case 'dobrarMarcadores': poe(P, 'counters', x); break;
       case 'animar': poe(P, 'animate', x); break;
       case 'lutar': remove(P, filtroDe(e.com, x.alvos) || fl, x, 'dano'); break;
       case 'ganharJogo': P.f.add('wincon'); break;

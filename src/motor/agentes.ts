@@ -142,7 +142,7 @@ const basico = (e: Estado, p: Pergunta) => {
       let b = 0, bv = -Infinity;
       p.ops.forEach((op, i) => {
         let v;
-        if (op.a === 'pronto') v = -1;
+        if (op.a === 'pronto') v = -1; else if (p.ctx && p.ctx.dobra && op.o !== undefined) v = M.valorDobrar(e, p.j, o(op.o));
         else if (op.jog !== undefined) v = p.ctx && p.ctx.paraSi ? (op.jog === p.j ? 1000 : 0) : op.jog === p.j ? -5 : 100 - e.jogs[op.jog].vida;   // paraSi: virar monarca (Éomer)
         else if (p.ctx && p.ctx.traz) { const x = o(op.o); v = (p.ctx.traz === 'voce' || x.dono === p.j ? 10 + (M.dadoDe(e, x).vm || 0) : -100); }   // traz de volta: a minha (ou qualquer, se fica comigo), a mais cara
         else { const x = o(op.o); v = (x.ctrl === p.j ? -10 : 10) + (M.dadoDe(e, x).vm || 0); }
@@ -400,7 +400,7 @@ function valorFx(e: Estado, j: number, f: Efeito) {
     case 'ficha': { const t = f.token || {}; return q * (t.nome === 'Treasure' ? 1 : t.pt ? (t.pt[0] + t.pt[1]) / 2 + 0.5 * (t.kw || []).length : 0.5); }
     case 'videncia': return 0.25 * q;
     case 'vigiar': return 0.25 * q;
-    case 'explorar': return 0.7;
+    case 'explorar': case 'dobrarMarcadores': return 0.7;
     case 'bis': return 1.5 * Math.max(1, nOp);
     case 'ganharVida': return (J.vida <= 15 ? 0.3 : 0.15) * q;
     case 'perderVida': return f.quem === 'cadaOponente' ? 0.35 * q * nOp : f.quem === 'cadaJogador' ? 0.35 * q * nOp - meuPonto * q : 0.5 * q;
