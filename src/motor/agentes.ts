@@ -166,7 +166,8 @@ const basico = (e: Estado, p: Pergunta) => {
     case 'parear': return melhorOp(p.ops, op => op.a !== 'parear' ? -1 : 100 + M.poder(e, o(op.id)));   // 702.95a: parear sempre (o par só dá), com a mais forte
     case 'cifrar': return melhorOp(p.ops, op => op.a !== 'cifrar' ? -1 : 100 + (M.temKw(e, o(op.id), 'voar') ? 10 : 0) + M.poder(e, o(op.id)));   // 702.99a: codifica na que mais passa (voa) e bate
     case 'um': return melhorOp(p.ops, op => M.valorUm(e, p, o(op.id)));   // fx/extra.ts   // "a creature you control" sem alvo: a de mais poder
-    case 'buscar': case 'cavar': case 'destino': return p.tipo === 'buscar' ? M.escolherBusca(e, p) : p.ops.length > 1 && p.ops[0].a === 'nenhum' ? 1 : 0;
+    case 'buscar': case 'cavar': case 'destino': if (p.ctx && p.ctx.paraOutro) { const v = p.ops.map((o: any) => o.id === undefined ? Infinity : M.dadoDe(e, e.objs[o.id]).vm || 0); return v.indexOf(Math.min(...v)); }   // escolhe o que o oponente leva: a mais barata (Karn, Scion of Urza)
+      return p.tipo === 'buscar' ? M.escolherBusca(e, p) : p.ops.length > 1 && p.ops[0].a === 'nenhum' ? 1 : 0;
     case 'manter': {                  // a que fica: a de mais valor (não ficha, maior valor de mana)
       let b = 0, bv = -Infinity;
       p.ops.forEach((op, i) => { const v = op.id ? (o(op.id).ficha ? -1 : (M.dadoDe(e, o(op.id)).vm || 0)) : -9; if (v > bv) { bv = v; b = i; } });

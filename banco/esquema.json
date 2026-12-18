@@ -1398,6 +1398,10 @@
                 "zona"
               ],
               "properties": {
+                "comCampo": {
+                  "const": true,
+                  "description": "com zona cemiterio: serve também um permanente seu do campo que bata em f (\"exile a creature you control or a creature card from your graveyard\", artesanato 702.167: Tithing Blade)"
+                },
                 "zona": {
                   "$ref": "#/$defs/zona"
                 },
@@ -1679,9 +1683,10 @@
           "enum": [
             "voce",
             "alvoJogador",
-            "ativo"
+            "ativo",
+            "oponente"
           ],
-          "description": "talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
+          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
         },
         "quem": {
           "$ref": "#/$defs/jogador",
@@ -2315,6 +2320,10 @@
         "soSub": {
           "type": "boolean",
           "description": "animar: os subtipos de criatura passam a ser só os de sub (perde os outros, 205.1b: \"It's a green Mutant… loses its other creature types\" — The Master, Transcendent)"
+        },
+        "restoMarc": {
+          "type": "string",
+          "description": "cavar com resto exilio: cada carta do resto é exilada com um marcador deste tipo (\"exile the other with a silver counter on it\": Karn, Scion of Urza)"
         },
         "contaResto": {
           "const": true,
@@ -4324,6 +4333,7 @@
             "alvos",
             "tipoEmComum",
             "cartasAoCemiterio",
+            "energiaPaga",
             "vmMagias",
             "reserva",
             "morreram",

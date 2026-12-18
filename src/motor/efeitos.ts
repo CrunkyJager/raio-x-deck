@@ -71,7 +71,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
   if (!(h.qtd ? h.qtd(f.qtd) : qtdOk(f.qtd))) return false;
   if (f.f && !M.filtroOk(f.f)) return false;
   if (f.aMenosQue !== undefined && !amqOk(f.aMenosQue)) return false;
-  if (f.pagando !== undefined && f.xAte !== undefined) { if (!(f.pagando.mana && f.pagando.mana.x === 1 && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
+  if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1)) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
   else if (f.pagando !== undefined && !amqOk({ quem: 'voce', custo: f.pagando })) return false;   // "você pode pagar…; se pagar"
   return h.ok ? h.ok(f) : true;
 });
@@ -384,12 +384,13 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(M.quemDecide(e, f, ctx), 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
   if (f.pagando && f.xAte !== undefined) {                           // "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams): escolhe o X
-    const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = 0;
-    for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, mana, { x: k })) { max = k; break; }
+    const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = mana ? 0 : Math.min(cap, (e.jogs[ctx.voce].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}" (Aether Refinery)
+    if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, mana, { x: k })) { max = k; break; }
     const ops = Array.from({ length: max + 1 }, (_, i) => ({ a: 'escolha', v: max - i }));   // do maior ao 0 (o agente básico pega o primeiro)
     const X = max ? ask!(ctx.voce, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
     if (!X) { ctx.pagou = false; return; }
-    M.pagarComPlano(e, ctx.voce, mana, { x: X }); ctx.x = X; ctx.pagou = true;
+    if (mana) M.pagarComPlano(e, ctx.voce, mana, { x: X }); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
+    ctx.x = X; ctx.pagou = true;
   } else if (f.pagando) {                                            // "você pode pagar X. Se pagar, …" (pergunta e paga antes do efeito)
     const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: 'voce', custo: f.pagando } }, ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;

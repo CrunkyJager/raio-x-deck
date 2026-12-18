@@ -226,12 +226,13 @@ Object.assign(H, {
     },
   },
   cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide', 'restoMarc'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
       if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false; if (f.pegaAoAcaso && f.pega !== 1) return false;   // Getaway Barrel
       if (f.umDeCada !== undefined && !(f.umDeCada === true && M.umDeCadaOk(f) && f.pega && ateOk(f.pega))) return false;   // fx/topo.ts
+      if (f.restoMarc !== undefined && !(typeof f.restoMarc === 'string' && f.resto === 'exilio')) return false;   // Karn, Scion of Urza
       if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : !qtdOk(f.olha) || f.olha === undefined) return false;   // abaixo: pegaAoAcaso só com pega 1 (Getaway Barrel)
       if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && (Number.isInteger(f.pega.ate) || f.pega.ate === 'qualquer')))) return false;
       if (f.destinos ? !f.destinos.every((d: { para: string }) => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
@@ -242,7 +243,7 @@ Object.assign(H, {
       const plano: any[] = [], resto: any[] = [];
       let pegos = 0;
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j }, dec = f.decide === 'voce' ? ctx.voce : j;   // dec: quem escolhe (Gonti)
+        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j }, dec = f.decide === 'voce' ? ctx.voce : f.decide === 'oponente' ? jogsDe(e, { op: 'cavar', quem: 'oponente' }, c2)[0] ?? j : j;   // dec: quem escolhe (Gonti; Karn, Scion of Urza)
         const bateEm = (filt: Filtro) => new Set(M.objetosQue(e, { ...filt, zona: 'grimorio', dono: 'voce' }, c2).map(o => o.id));
         let vistos;                                                 // do topo para baixo
         if (f.ateAchar) {                                           // revela até achar qtd que batem (o grimório pode acabar antes)
@@ -265,7 +266,7 @@ Object.assign(H, {
         } else if (f.pega !== 0) {
           let vai;
           if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(dec, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice(); else if (f.pegaAoAcaso) vai = cand.length ? [cand[Math.floor(M.aleat(e) * cand.length)]] : [];   // sorteada (Getaway Barrel)
-          else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate === 'qualquer' ? cand.length : f.pega.ate; vai = escolherN(ask, dec, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: M.vagasCavar(e, f) } : {}) }); }
+          else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate === 'qualquer' ? cand.length : f.pega.ate; vai = escolherN(ask, dec, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para, ...(dec !== j && f.decide === 'oponente' ? { paraOutro: true } : {}) }, ...(f.umDeCada ? { vagas: M.vagasCavar(e, f) } : {}) }); }
           tira(vai);
           for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada }); if (!vai.length) M.cavarSenao(e, f, j, vistos, plano, ask);
         }
@@ -281,7 +282,7 @@ Object.assign(H, {
       if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
         const r = f.resto === 'grimorio' && !f.fundo ? ordR.slice().reverse() : ordR;   // ordR: perguntada antes de mexer
         if (f.aleatorio) M.embaralhar(e, r);                        // "in a random order" (Thassa's Oracle)
-        for (const id of r) M.mover(e, id, f.resto, { topo: !f.fundo });
+        for (const id of r) { const x = M.mover(e, id, f.resto, { topo: !f.fundo }); if (f.restoMarc && x && x.zona === 'exilio') M.porMarcadores(e, x, f.restoMarc, 1); }
       }
       for (const p of plano) if (p.para === 'grimorio') { const g = e.jogs[p.j].zonas.grimorio, k = g.indexOf(p.id); if (k >= 0) { g.splice(k, 1); g.push(p.id); } }   // destino grimório = fica no topo (fim da lista), depois do resto ir ao fundo
       ctx.resultado = f.contaResto ? resto.filter(id => e.objs[id].zona === 'cemiterio').length : pegos;   // Dihada −3: um Tesouro por carta no cemitério

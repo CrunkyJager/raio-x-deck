@@ -30,7 +30,7 @@ M.custoSuportado = (c: Custo) => {
   if (c && ((c.desanexar !== undefined && !M.desanOk(c.desanexar)) || !M.tirarMarcsOk(c.tirarMarcadores))) return false;   // desanexar.ts, tirar-marcadores.ts
   // "exile três cartas de criatura do seu cemitério" (Drivnod) / "exile uma carta azul da sua mão" (Force of Will): {zona, f, qtd}
   if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao', 'campo'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
-    && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona'].includes(k)))) return false;
+    && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && (c.exilarDe.comCampo === undefined || (c.exilarDe.comCampo === true && c.exilarDe.zona === 'cemiterio')) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona', 'comCampo'].includes(k)))) return false;
   return true;
 };
 // candidatos a sacrificar/descartar de um custo
@@ -46,7 +46,10 @@ export const candVir = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQ
 M.candVir = candVir;
 export const candDesv = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.desvirarOutros.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => o.virada && o.id !== fonte);
 export const candRev = (e: Estado, j: number, c: Custo, fora: Id) => M.objetosQue(e, { ...(c.revelar.f || {}), zona: 'mao' }, { voce: j }).filter(o => o.id !== fora && e.jogs[j].zonas.mao.includes(o.id));
-export const candExi = (e: Estado, j: number, c: Custo, fora: Id) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona: c.exilarDe.zona }, { voce: j }).filter(o => o.id !== fora && (c.exilarDe.zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[c.exilarDe.zona as ZonaJog].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
+export const candExi = (e: Estado, j: number, c: Custo, fora: Id): Obj[] => {
+  const de = (zona: string) => M.objetosQue(e, { ...(c.exilarDe.f || {}), zona }, { voce: j }).filter(o => o.id !== fora && (zona === 'campo' ? o.ctrl === j : e.jogs[j].zonas[zona as ZonaJog].includes(o.id)));   // campo: um permanente seu (behold, Champions of the Perfect)
+  return c.exilarDe.comCampo ? [...de(c.exilarDe.zona), ...de('campo')] : de(c.exilarDe.zona);   // comCampo: artesanato (702.167a); o cemitério primeiro (a IA pega a 1ª)
+};
 export const candDesc = (e: Estado, j: number, fora: Id, f?: Filtro) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
 const nSac = (c: Custo) => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X

@@ -21,6 +21,7 @@ M.danoJogador = (e: Estado, j: number, q: number, kw?: PalavraChave[], combate =
 M.marcadorJogador = (e: Estado, j: number, tipo: string, q: number, tirar?: boolean) => {
   const J = e.jogs[j]; if (!J || J.saiu || !(q > 0)) return;
   if (!tirar && M.qtdMarcadorJogador) { q = M.qtdMarcadorJogador(e, j, tipo === 'veneno' ? 'poison' : tipo, q); if (!(q > 0)) return; }   // 614.1 (Winding Constrictor)
+  if (tirar && tipo === 'energy') { const n = Math.min(q, (J.marc || {}).energy || 0), T = J.enT; J.enT = { t: e.turno.n, n: (T && T.t === e.turno.n ? T.n : 0) + n }; }   // "paid or lost {E} this turn" (Izzet Generatorium)
   if (tipo === 'poison' || tipo === 'veneno') { J.veneno = Math.max(0, (J.veneno || 0) + (tirar ? -q : q)); M.log(e, J.nome, tirar ? 'perde' : 'recebe', q, 'veneno'); }   // porta-ok: a porta dos marcadores de jogador
   else { const m = J.marc || (J.marc = {}); m[tipo] = Math.max(0, (m[tipo] || 0) + (tirar ? -q : q)); }
   if (!tirar && M.evento) M.evento(e, { ev: 'marcadorPosto', jog: j, t: tipo === 'veneno' ? 'poison' : tipo, n: q, j: e.agente ?? j });   // marcador em jogador (122.1): o gatilho sem 'quem' vê (All Will Be One)

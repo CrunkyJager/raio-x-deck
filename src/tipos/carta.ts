@@ -785,6 +785,10 @@ export interface RxCustoAtv {
   exilarDe?:
     | RxZona
     | {
+        /**
+         * com zona cemiterio: serve também um permanente seu do campo que bata em f ("exile a creature you control or a creature card from your graveyard", artesanato 702.167: Tithing Blade)
+         */
+        comCampo?: true;
         zona: RxZona;
         f?: RxFiltro;
         qtd?: number | RxQtd;
@@ -981,9 +985,9 @@ export interface RxFx {
    */
   talvez?: boolean;
   /**
-   * talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk)
+   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk)
    */
-  decide?: 'voce' | 'alvoJogador' | 'ativo';
+  decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality); 'dono' = o dono de cada carta (airbend)
    */
@@ -1365,6 +1369,10 @@ export interface RxFx {
    * animar: os subtipos de criatura passam a ser só os de sub (perde os outros, 205.1b: "It's a green Mutant… loses its other creature types" — The Master, Transcendent)
    */
   soSub?: boolean;
+  /**
+   * cavar com resto exilio: cada carta do resto é exilada com um marcador deste tipo ("exile the other with a silver counter on it": Karn, Scion of Urza)
+   */
+  restoMarc?: string;
   /**
    * cavar: o resultado (conta de resultado) passa a ser quantas cartas do resto foram mesmo para o cemitério ("Create a Treasure token for each card put into your graveyard this way": Dihada, Binder of Wills)
    */
@@ -2798,6 +2806,7 @@ export interface RxContagem {
     | 'alvos'
     | 'tipoEmComum'
     | 'cartasAoCemiterio'
+    | 'energiaPaga'
     | 'vmMagias'
     | 'reserva'
     | 'morreram'
