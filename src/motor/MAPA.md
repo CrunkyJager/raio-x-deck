@@ -47,7 +47,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |
 | `efeitos.ts` | o executor (`M.executar`), substituições (o que cada uma aceita), fichas, quantidade | 608, 614, 111 |
 | `substdano.ts` | substituição e prevenção de dano (`M.substDano`): dobrar, somar (número ou contado), metade, teto, prevenir | 614.1a, 615, 616.1 |
-| `fx/desviar-dano.ts` | op `prevenirDeFonte`: "a próxima vez que uma fonte à sua escolha causaria dano a você neste turno" (Deflecting Palm): escudo de uma vez em `e.efTemp` (`_fonte`, `_uma`) e o dano evitado volta no controlador da fonte (`devolve`) | 615.7, 609.7a, 615.5 |
+| `fx/desviar-dano.ts` | op `prevenirDeFonte`: "a próxima vez que uma fonte à sua escolha causaria dano a você neste turno" (Deflecting Palm): escudo de uma vez em `e.efTemp` (`_fonte`, `_uma`) e o dano evitado volta no controlador da fonte (`devolve`); op `prevenirProximo`: escudo de N pontos no objeto alvo (Eiganjo Castle), gasto por `M.gastarEscudoPontos` | 615.7, 609.7a, 615.5, 615.7 |
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
@@ -55,7 +55,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/dobrar-marcadores.ts` | op dobrarMarcadores: cada tipo de marcador de permanentes (em) ou de um jogador (quem) dobra (Deepglow Skate, Aetheric Amplifier) | 701.10e |
 | `pilha/alvos-par.ts` | viabilidade das restrições ENTRE alvos (ctrlDiferentes, porJogador/porOponente, vmDiferentes, mesmoJogador) com mínimo ≥ 2: o temAlvos conta os que dá para escolher juntos | 601.2c, 115.3 |
 | `estado/topo.ts` | topoDe(g, n): as N do topo, do topo para baixo; N ≤ 0 = nenhuma (g.slice(-0) era o grimório inteiro). Toda leitura do topo (cavar, vidência, vigiar, revelar/olhar) passa por aqui | 107.3, 701.16 |
-| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
+| `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18; `M.gastarGrupo`: `umDoGrupo` e `umPorTipo` do `jogar`), animar (T18), marcadores, jogo, mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |
 | `fx/porjogador.ts` | mover com porJogador: uma escolha na zona de cada jogador, entram juntas (Breach the Multiverse) | — |

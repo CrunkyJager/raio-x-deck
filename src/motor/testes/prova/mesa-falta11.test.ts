@@ -3,7 +3,7 @@
 import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, conj, resolveTudo, terrenos, objN, podeConjurar, passarAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const EC = 'Eiganjo Castle', TP = 'Teferi, Temporal Pilgrim', AA = "Aminatou's Augury";
-const ISA = 'Isamaru, Hound of Konda', KZ = 'Kozilek, Butcher of Truth', URSO = 'Grizzly Bears', HG = 'Hill Giant', LB = 'Lightning Bolt';
+const KR = 'Krenko, Mob Boss', KZ = 'Kozilek, Butcher of Truth', URSO = 'Grizzly Bears', HG = 'Hill Giant', LB = 'Lightning Bolt';
 
 const alvo = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => e.objs[o.o]?.n === n) : -1;
 const previne = (e: any) => e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === EC);
@@ -15,9 +15,9 @@ prova(EC, 'previne 2 do raio na lendária: a 10/10 fica com 1 de dano e o próxi
   conj(e, LB); resolveTudo(e, alvo(e, KZ)); igual(objN(e, 0, KZ).dano, 4, 'escudo gasto');
 });
 prova(EC, 'o escudo é de pontos: 1 de uma fonte e 1 de outra; só na criatura alvo', () => {
-  const e = cena({ campo: [[0, EC], [0, 'Plains'], [0, ISA], [0, KZ], [1, HG]] }); protege(e, ISA);
+  const e = cena({ campo: [[0, EC], [0, 'Plains'], [0, KR], [0, KZ], [1, HG]] }); protege(e, KR);
   const f = objN(e, 1, HG), d = (n: string, q: number) => M.substDano(e, q, { fonte: f, o: objN(e, 0, n) });
-  igual([d(KZ, 3), d(ISA, 1), d(ISA, 1), d(ISA, 1)], [3, 0, 0, 1]); igual(M.substDano(e, 2, { fonte: f, jog: 0 }), 2, 'jogador não');
+  igual([d(KZ, 3), d(KR, 1), d(KR, 1), d(KR, 1)], [3, 0, 0, 1]); igual(M.substDano(e, 2, { fonte: f, jog: 0 }), 2, 'jogador não');
 });
 prova(EC, 'só mira criatura lendária: com um Grizzly Bears apenas, não dá para ativar', () => {
   const e = cena({ campo: [[0, EC], [0, 'Plains'], [0, URSO]] }); M.avancar(e); igual(previne(e), -1);
