@@ -7,6 +7,11 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~9h — main = v0.318.0
+- **v0.317** = 500 cartas novas e lotes 94–124; **v0.318** = atalhos de teclado, "✎ Ajustar a mesa", lote 122 e conserto-fam1. Bateria verde (Vitest 11164, erros 0). Banco de 30 NÃO rodado nestas duas.
+- **Ideia do Felipe (18/12): cara de site de Magic, não de relatório.** Entrada quase só com a caixa da lista; ao colar, vai para uma tela que comenta o deck, às vezes falando mal dele. Proposta respondida: abrir com a arte do comandante e o veredito, deck em imagens por tipo, "Jogar com este deck" sempre à vista, frase ácida sempre tirada de um problema real e com o conserto do lado (dá para desligar). Perguntei se faço o desenho das duas telas; **sem resposta: não mexer no site antes dela.**
+- `raiox-testes` escondia falhas do Vitest (o resumo cortava o total); consertado em 18/12.
+
 ## 17/12 ~10h — main = v0.315.0
 - **v0.315** = Mesa do WARLOCK com os reportes de 16/12: bloqueio sem clique a mais, proliferar explicado, "Passar até algo novo acontecer", janela de fim de partida, "Reportar problema" no cabeçalho e Oracle no reporte de carta. Bateria = base.
 - **prova-cartas** = dc7554ce: 100 cartas novas do SPIRITSEER (blocos de 25 em 4 máquinas). Banco 4309 cartas, motor joga 4309; as 100 novas ainda sem prova em jogo.
