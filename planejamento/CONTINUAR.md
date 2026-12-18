@@ -7,6 +7,10 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~12h — v0.322.0
+- **v0.322** = deck de equipamento (Cloud) não perde mais Hammer of Nazahn, Forge Anew e Excalibur nas trocas. Dos 30 decks só o Cloud mudou; medido sozinho com 800 partidas, antes × depois.
+- **Decidi sem você (revisar):** em deck de auras e equipamentos, quem arma o comandante só sai por outra aura/equipamento ou peça do plano que renda ao menos o mesmo.
+
 ## 18/12 ~11h — main = v0.321.0
 - **v0.321** = trocas respeitam o mínimo de terrenos, família 5 e 4 cartas resgatadas. Bateria verde (Vitest 11263). Banco de 30 +0,75; Bello conferido com 800 partidas (ruído).
 - **Abertas: 10 cartas.** Ordens de amanhã prontas no PC: ~/oficina/ordem-nuvem-wraith-fam6.md e ordem-nuvem-exarch-reprova2.md (limite de 10 adeptos por dia já usado hoje).

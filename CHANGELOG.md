@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.322.0 — 18/12/2026 · Trocas: deck de equipamento não perde mais o que arma o comandante
+- Trocas: carta que prende equipamento sem pagar o equipar (Hammer of Nazahn, Forge Anew, Sigarda's Aid) conta como peça do plano; saía por Cemetery Prowler e Aurelia.
+- Trocas: em deck de auras e equipamentos, quem arma o comandante só dá lugar a outra aura/equipamento ou peça do plano que renda ao menos o mesmo.
+- Leitura de carta: equipamento que se prende sozinho quase não paga o equipar; mágica que barateia a si mesma (Excalibur) não conta pelo custo cheio; "+1/+1 por terreno" vale mais.
+
 ## v0.321.0 — 18/12/2026 · Trocas respeitam o mínimo de terrenos; mais cartas consertadas
 - Trocas: a conta de terrenos anda a cada troca aceita; o Cloud da tela inicial ia de 33 para 28 com mínimo de 29. O Cloud entrou nos testes das trocas.
 - Banco de 30: média +0,75; o Bello acusou −5,5 ±3,3 em 200 partidas e, medido com 800, deu −1,6 ±1,6 (−1,2 ±1,6 sem a mudança): ruído.
