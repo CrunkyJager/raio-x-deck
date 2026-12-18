@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.334.0 — 18/12/2026 · Mana do terreno exilado, planeswalker equipado e gatilho de mágica em dobro
+- Extraplanar Lens: todo terreno com o nome da carta exilada por ela dá uma mana a mais, do tipo que produziu, para quem o virou.
+- The Aetherspark: presa a uma criatura, não pode ser atacada; no seu turno, o dano de combate da equipada vira lealdade.
+- Echoes of Eternity: os gatilhos das suas mágicas incolores (ao conjurar, cascata, tempestade, replicar) também disparam em dobro. As outras cartas que dobram gatilho de permanente não dobram mais o de mágica na pilha.
+
 ## v0.333.0 — 18/12/2026 · Mayhem, excedente da luta e descarte do mesmo valor
 - Chameleon, Master of Disguise: descartada no turno, pode ser conjurada do cemitério por {2}{U}.
 - The Last Agni Kai: o dano que passa do necessário na criatura do oponente vira mana vermelha, que não some entre as fases até o fim do turno.

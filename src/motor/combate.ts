@@ -66,9 +66,9 @@ function podeAtacar(e: Estado, o: Obj, a: number) {
 function alvosAtaque(e: Estado, a: number) {
   const r: any[] = [], semAtaque = new Set(M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && s.contra.jog === 'voce' && !t.ids).map(({ t }) => t.ctrl));   // "não podem atacar você" (efeito temporário)
   for (const j of M.vivos(e)) {
-    if (j === a) continue;
-    if (!semAtaque.has(j)) r.push({ jog: j });
-    for (const id of e.campo) { const o = e.objs[id]; if (o.ctrl === j && M.temTipo(e, o, 'Planeswalker')) r.push({ o: id }); }
+    if (j === a) continue; if (!semAtaque.has(j)) r.push({ jog: j });
+    for (const o of e.campo.map(i => e.objs[i]))
+      if (o.ctrl === j && M.temTipo(e, o, 'Planeswalker') && !estEste(e, o, 'naoPodeSerAtacado', false)) r.push({ o: o.id });
   }
   return (M.soVizinho(e, a, r) as any[]).concat(M.batalhasAtacaveis(e, a).map((id: number) => ({ o: id })));   // batalhas (310.5, cerco.ts); Pramikon
 }

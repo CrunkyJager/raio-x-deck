@@ -164,9 +164,9 @@ function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
     for (const s of M.dadoDe(e, S).est || []) {
       if ((s.modo !== 'dobraGatilho' && s.modo !== 'naoDispara') || !s.afeta || typeof s.afeta !== 'object') continue;
       if (s.evs && !s.evs.includes(g.ev)) continue;
-      const ctx = { voce: S.ctrl, este: S.id };
-      const Fz = F.zona === 'campo' ? F : { ...F, zona: 'campo' as const };   // olhou para trás (603.10a): era permanente
-      if (!M.filtroOk(s.afeta) || !bate(e, Fz, s.afeta, ctx)) continue;
+      const ctx = { voce: S.ctrl, este: S.id }, naPilha = F.zona === 'pilha'; if (naPilha && !s.magicas) continue;   // mágica: Echoes of Eternity
+      const Fz = F.zona === 'campo' || naPilha ? F : { ...F, zona: 'campo' as const };   // olhou para trás (603.10a): era permanente
+      if (!M.filtroOk(s.afeta) || !bate(e, Fz, naPilha ? { ...s.afeta, zona: 'pilha' } : s.afeta, ctx)) continue;
       if (s.causa && (!M.filtroOk(s.causa) || !causasDe(e, ev).some(c => bate(e, c, s.causa, ctx)))) continue;
       if (s.modo === 'naoDispara') return -1;
       n++;

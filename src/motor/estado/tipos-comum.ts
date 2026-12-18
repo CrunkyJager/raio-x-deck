@@ -74,6 +74,17 @@ export const tipoCartaEscolhido = (e: Estado, ctx: Ctx) =>
 // nome 'escolhido': o nome de carta escolhido ao entrar ("choose a card name", Curse of Silence: o.escolha.nome)
 export const nomeDoFiltro = (e: Estado, nome: string, ctx: Ctx) => nome !== 'escolhido' ? nome
   : (ctx.escolha && ctx.escolha.nome) || ((e.objs[ctx.este] || {}).escolha || {}).nome || '\u0000';   // ctx.escolha: op escolher nome (Demonic Consultation)
+// nome 'exilada': o de uma carta exilada com esta ("the same name as the exiled card", 607.2a: Extraplanar Lens; virada para baixo não tem nome)
+const nomesExilados = (e: Estado, ctx: Ctx): string[] => {
+  const ts = ctx.lki?.este?.ts ?? e.objs[ctx.este]?.ts;
+  return e.jogs.flatMap((J: any) => J.zonas.exilio).map((id: number) => e.objs[id])
+    .filter((x: Obj) => x.exPor && x.exPor.id === ctx.este && x.exPor.ts === ts && !x.faceBaixo).map((x: Obj) => x.n);
+};
+/** o objeto (nome atual: nomeAgora) tem o nome do filtro? */
+export const bateNome = (e: Estado, o: Obj, nomeAgora: string, nome: string, ctx: Ctx) => {
+  const l = nome === 'exilada' ? nomesExilados(e, ctx) : [nomeDoFiltro(e, nome, ctx)];
+  return (!M.viradaBaixo(o) && l.includes(o.n)) || l.includes(nomeAgora);
+};
 // op escolher na resolução (ctx.escolha) antes da escolha ao entrar
 const escolhidoDe = (e: Estado, ctx: Ctx) => {
   if (ctx.escolha && ctx.escolha.tipo) return ctx.escolha.tipo;
