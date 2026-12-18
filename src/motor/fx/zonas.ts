@@ -191,13 +191,13 @@ Object.assign(H, {
   },
   embaralhar: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
-    campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio'],
+    campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio', 'faceBaixo'],
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
-    ok: f => (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
+    ok: f => (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], procurou: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
-        const bloq = j === ctx.voce && M.procuraBloqueada(e, j);
+        const bloq = !f.noDe && j === ctx.voce && M.procuraBloqueada(e, j);
         if (bloq && !f.ouCemiterio) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
         // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
         const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? j;   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
@@ -222,6 +222,7 @@ Object.assign(H, {
       const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
       for (const j of procurou) M.evento(e, { ev: 'procura', j });   // só depois de todas as perguntas: o processo repete o passo a cada resposta (pilha.ts)
       plano.forEach((p, k) => { if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
+      if (f.faceBaixo) for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio' && p.agente === undefined) { X.faceBaixo = true; X.olham = [p.j]; } }   // 406.3: só quem buscou sabe qual é
       ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano);
     },
   },

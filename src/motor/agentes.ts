@@ -248,7 +248,7 @@ const basico = (e: Estado, p: Pergunta) => {
       p.ops.forEach((op, i) => { const v = M.dadoDe(e, o(op.id)).vm || 0; if (v > bv) { bv = v; b = i; } });
       return b;
     }
-    case 'cmdZona': return 0;
+    case 'cmdZona': return 0; case 'voto': return M.escolherVoto(e, p);
     case 'masmorra': return melhorOp(p.ops, op => taxaCaminho(e, p.j, op.nome, 0));             // 701.49a
     case 'sala': return melhorOp(p.ops, op => taxaCaminho(e, p.j, p.ctx.nome, op.i));           // 701.49b
     case 'evitarPerda': return evitarPerda(e, p);

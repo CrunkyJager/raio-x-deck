@@ -16,7 +16,8 @@ export function marcadoresTexto(ms: Record<string, number>): string {
 
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
-const TITULO: Record<string, string> = { vidaFir: 'Phyrexiano: mana ou 2 de vida?', alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
+const VOTO_PT: Record<string, string> = { evidencia: 'Evidência (uma Pista)', suborno: 'Suborno (um Tesouro)', tempo: 'Tempo (quem lançou ganha um turno extra)', dinheiro: 'Dinheiro (quem lançou toma uma permanente de quem votou)', fama: 'Fama (quem lançou controla uma criatura sua neste turno)', fortuna: 'Fortuna (quem lançou compra uma carta e cria um Tesouro)' };
+const TITULO: Record<string, string> = { voto: 'Votação: qual você escolhe?', vidaFir: 'Phyrexiano: mana ou 2 de vida?', alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
   ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
   buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
   cmdZona: 'Seu comandante saiu do campo. Para onde ele vai?', cmdMao: 'Seu comandante iria para a mão ou o grimório. Para onde ele vai?', ordemSubst: 'Mais de uma substituição vale: qual se aplica?', comecaNoCampo: 'Mão inicial: começar o jogo com esta carta no campo?', aMenosQue: 'Como entra?', aMenosQuePagar: 'Pagar para impedir?', custoCombate: 'Custo de combate (Ghostly Prison e afins): pagar?', escolha: 'Escolha', fabricar: 'Fabricar', proliferar: 'Proliferar: escolha quem ganha +1 de cada marcador que já tem',
@@ -112,6 +113,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         const seg = !s ? '' : s.vai.length ? ' · depois: ' + s.vai.map((k: number) => salas[k].n).join(' ou ') : ' · última sala: completa a masmorra';
         return `Ir para a sala ${op.n}: ${SALA_TEXTO[op.n] || 'o efeito dela acontece'}${seg}`;
       }
+      case 'voto': return VOTO_PT[op.nome] || op.nome;
       case 'perder': return `Perder ${op.q} de vida`;
       case 'vidaFir': return op.v ? `Pagar ${op.v} de vida no phyrexiano (${op.v / 2} símbolo${op.v > 2 ? 's' : ''})` : 'Pagar o phyrexiano só com mana';   // 107.4f
       case 'virar': return `Virar ${nomeOp(ob)} (custo)`;

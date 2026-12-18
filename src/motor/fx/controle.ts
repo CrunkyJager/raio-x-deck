@@ -10,7 +10,7 @@ import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } fro
 import { H, objsDe, jogsDe } from '../efeitos';
 
 const DURAS = [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo', 'fimProximoTurnoSeu'];   // último: Treasure Nabber
-const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento' || (!!f.em.todos && M.filtroOk(f.em.todos)));
+const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento' || (!!f.em.todos && M.filtroOk(f.em.todos)) || (!!f.em.um && M.filtroOk(f.em.um)));
 const umSo = (x: any) => x === 'este' || typeof (x || {}).alvo === 'number';
 const trocaOk = (f: Efeito) => f.trocaCom === undefined
   || (!f.quem && !f.aleatorio && f.dura !== 'enquantoNoCampo' && umSo(f.trocaCom) && umSo(f.em));
@@ -24,9 +24,10 @@ Object.assign(H, {
     ok: f => quemOk(f) && DURAS.includes(f.dura) && emOk(f) && trocaOk(f) && (f.aleatorio === undefined || (f.aleatorio === true && !f.quem))
       && (f.rodar === undefined || (f.rodar === true && !f.quem && !f.dura && !f.aleatorio && !f.trocaCom && !!f.em.todos)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
-      const mag = f.dura || f.quem ? [] : objsDe(e, f, ctx).filter(o => o.zona === 'pilha' && !o.hab && o.pil);
+      const alvo = objsDe(e, f, ctx);   // uma vez só: {um} pergunta
+      const mag = f.dura || f.quem ? [] : alvo.filter(o => o.zona === 'pilha' && !o.hab && o.pil);
       for (const o of mag) { o.ctrl = o.pil.ctrl = ctx.voce; M.log(e, e.jogs[ctx.voce].nome, 'passa a controlar', o.n); }   // mágica: Chef's Kiss
-      const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
+      const os = alvo.filter(o => o.zona === 'campo'), F = e.objs[ctx.este];
       const fonte = F && F.zona === 'campo' && F.ctrl === ctx.voce ? { id: F.id, ts: F.ts, j: ctx.voce } : null;
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'enquantoNoCampo' ? fonte : f.dura === 'fimProximoTurnoSeu' ? M.fimDe(e, ctx.voce) : 'nunca';
       const dar = (o: Obj, j: number) => { if (o.ctrl0 === undefined) o.ctrl0 = o.ctrl; (e.ctrlEf || (e.ctrlEf = [])).push({ id: o.id, ts: o.ts, j, fim }); };

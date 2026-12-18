@@ -17,6 +17,7 @@ Object.assign(H, {
         // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado 1 = ganhou, 0 = perdeu (Invert Polarity)
         if (f.moeda) { ctx.resultado = v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa'); continue; }
         M.log(e, e.jogs[ctx.voce].nome, 'rola d' + f.lados + ':', v);
+        ctx.dado = v;   // conta {de:'dado'}: o último que saiu ("1—9 | X is one", Wand of Wonder); o ctx.resultado o próximo efeito troca
         M.evento(e, { ev: 'rolaDado', j: ctx.voce, v, lados: f.lados });
       }
     },
