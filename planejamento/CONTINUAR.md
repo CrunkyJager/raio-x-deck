@@ -9,7 +9,7 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 
 ## 18/12 ~12h30 — v0.323.0
 - **v0.323** = remoção por habilidade conta o custo de ativar (Venat), dano pela mesa vale menos (Kabira Takedown). Bateria verde (Vitest 11269), banco de 30 +0,68 (era +0,75, erro ±0,48).
-- **Testado e reprovado (ramo v324):** segurar as melhores proteções (Lightning Greaves, Heroic Intervention) até o meio da faixa e a contramágica boa. Com 28 decks prontos o banco caiu para −0,12 ±0,47, com 3 decks piorando. Não entrou.
+- **Testado e reprovado (ramo v324):** segurar as melhores proteções (Lightning Greaves, Heroic Intervention) até o meio da faixa e a contramágica boa. O banco de 30 caiu de +0,68 para +0,02, com 3 decks piorando. Não entrou.
 
 ## 18/12 ~12h — v0.322.0
 - **v0.322** = deck de equipamento (Cloud) não perde mais Hammer of Nazahn, Forge Anew e Excalibur nas trocas. Dos 30 decks só o Cloud mudou; medido sozinho com 800 partidas: +2,4 ±1,2 antes, +4,2 ±1,0 depois. Bateria verde (Vitest 11266).
