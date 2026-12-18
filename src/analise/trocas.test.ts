@@ -141,6 +141,11 @@ describe('X, reforço e exílio que volta contam o que custam de verdade (18/12)
     expect((await nota(d, 'Illuminate')).draw).toBeLessThan((await nota(d, 'Rhystic Study')).draw);
     expect((await nota(d, 'Blaze')).removal).toBeLessThan((await nota(d, 'Swords to Plowshares')).removal - 0.4);
   });
+  it('três oponentes por rodada: Rhystic Study e Smothering Tithe são boas e não saem', async () => {
+    const bn = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/calibra/banco.json'), 'utf8')), d = 'the-ur-dragon/dragons';
+    expect((await nota(d, 'Smothering Tithe')).ramp).toBeGreaterThan(0.6); expect((await nota(d, 'Rhystic Study')).draw).toBeGreaterThan(1);
+    expect(trocas.montarTrocas(analisar(bn[d].lista)).map((s: any) => s.out)).not.toContain('Smothering Tithe');
+  });
   it('Phelia e Flickerwisp devolvem a carta no fim do turno: não são remoção', async () => {
     const d = 'voja-jaws-of-the-conclave/elves';
     for (const n of ['Phelia, Exuberant Shepherd', 'Flickerwisp']) expect((await nota(d, n)).removal).toBeUndefined();

@@ -317,6 +317,8 @@ export function perfilDeck(A: Analise) {
 }
 // a condição de um gatilho, medida contra o deck: [multiplicador, porquê]
 /** @returns {[number, string]} */
+/** todo oponente dispara só de jogar, sem filtro nem limite por turno (Smothering Tithe, Rhystic Study, Consecrated Sphinx) */
+const TODO_OPONENTE = /Whenever an opponent (draws a card|casts a spell),/i;
 function condDeck(A: Analise, c: Carta, o: string): [number, string] {
   const P = perfilDeck(A), pc = (x: number) => Math.round(100 * x) + '%';
   const proprio = /\b(Haste|Dash|Flying|Menace|Trample)\b|can't be blocked/i.test(o);
@@ -337,6 +339,7 @@ function condDeck(A: Analise, c: Carta, o: string): [number, string] {
     const k = A.cards.filter((x: Carta) => x.name !== c.name && marcasBanco(x.name)?.opDescarta).length;
     return [Math.min(1, 0.15 + 0.12 * k), k ? `só rende quando um oponente descarta; o deck faz descartar com ${k} carta${k > 1 ? 's' : ''}` : 'só rende quando um oponente descarta, e o deck não faz ninguém descartar'];
   }
+  if (TODO_OPONENTE.test(o)) return [1.1, 'três oponentes por rodada: rende mais de uma vez antes do seu próximo turno'];
   if (/Whenever an opponent|each opponent|opponents? (casts?|draws?)/i.test(o)) return [0.85, 'depende dos oponentes, que jogam todo turno: rende quase sempre'];
   if (/Whenever you cast (an? )?(instant|sorcery|noncreature)/i.test(o)) { const s = /noncreature/i.test(o) ? P.naoCri : P.feit; return [Math.min(1.1, 0.25 + 1.6 * s), `rende com ${/noncreature/i.test(o) ? 'mágicas que não são criatura' : 'instantâneas e feitiços'}: ${pc(s)} do deck`]; }
   if (/Whenever you cast (a|an) creature spell|Whenever (a|another) (nontoken )?creature (you control )?enters/i.test(o)) return [Math.min(1.1, 0.25 + 1.2 * P.cri), `rende com criaturas: ${pc(P.cri)} do deck`];
@@ -394,7 +397,7 @@ function mexRamp(A: Analise, c: Carta, tr: string | null, o: string) {
     g = Math.max(0, D.g - cv); vez = true; conf = 0.9; mex = g * pT(Math.max(cv, C - g)); w.push('a mana some no fim do turno: conta só o melhor turno');
   } else { // condicional: a condição medida contra o deck
     const [m, ww] = condDeck(A, c, o); conf = Math.min(0.85, m); w.push(ww); // nunca mais firme que criatura de mana
-    g = Math.max(1, D.net || (/two basic land/i.test(o) ? 2 : 1));
+    g = Math.max(1, D.net || (/two basic land/i.test(o) || TODO_OPONENTE.test(o) ? 2 : 1));   // três compram por rodada; um costuma pagar
     if (/three or more [^.]*counters|sacrifice this Aura/i.test(o)) { entra += 3; w.push('a mana só chega depois de alguns turnos'); }
     mex = g * rSoma(entra + 1);
   }
