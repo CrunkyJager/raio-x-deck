@@ -35,6 +35,8 @@ export const TAPPED_RX = (c: Carta) => /enters tapped\./.test(c.o) && !/unless|y
  * (Breya), Pack Leader e Beastmaster Ascension (Rin and Seri) saíam perdendo, todos entre −1,5 e −1,7. */
 const EF_PAPEL = 0.4, EF_PECA = 0.4, VP_MOTOR = 2, VP_PECA = 1;
 const PAPEIS_GUARDADOS = ['ramp', 'draw'];
+/** remoção a partir daqui é de primeira (Swords to Plowshares, Path to Exile): instantânea e barata */
+const EF_REMOCAO_BOA = 1.2;
 /** a carta pode entrar pela cor: dentro da identidade do comandante, ou liberada pelo Rulebreaker (T78: The Unluckiest
  *  Planeswalker, Auras de qualquer cor) e o deck já tem terreno que faz as cores de fora */
 function cabeNaCor(A: Analise, c: Carta) {
@@ -49,6 +51,12 @@ function papeisGuardados(A: Analise, c: Carta): Dic<number> {
   if (cache[c.name]) return cache[c.name];
   const efetiva = efetividade(A, c).v, guardados: Dic<number> = {};
   for (const k of PAPEIS_GUARDADOS) if ((efetiva[k] || 0) >= EF_PAPEL) guardados[k] = efetiva[k];
+  // remoção de primeira só sai por outra igual ou melhor na função, salvo quando o deck tem remoção acima da faixa: o bônus do
+  // tema multiplica toda função, e Aura que remove mal passava por cima do Swords to Plowshares (Cloud, 18/12)
+  if ((efetiva.removal || 0) >= EF_REMOCAO_BOA) {
+    const faixa = (A.refs as Faixa[]).find(r => r.k === 'removal');
+    if (!faixa || contarFuncao(A, 'removal') <= faixa.hi) guardados.removal = efetiva.removal;
+  }
   const peca = efPlano(A, c); if (peca >= EF_PECA) guardados.plano = peca;
   // motor do plano do comandante (Underworld Dreams no Nekusar): o efPlano soma ameaça genérica e empata com qualquer
   // criatura grande; quem serve ao plano só sai por carta que sirva tanto quanto (valorPlano)

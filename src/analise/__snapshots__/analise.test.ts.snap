@@ -337,7 +337,7 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "trocas": [
     "Communal Brewing → Kiora, Behemoth Beckoner",
     "Spore Frog → Opal Palace",
-    "Riot Control → Gideon's Memorial",
+    "Wizard Class → Exemplar of Light",
   ],
 }
 `;
@@ -408,8 +408,8 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "total": 100,
   "trocas": [
     "Heroic Intervention → Minsc & Boo, Timeless Heroes",
-    "Prowling Serpopard → Gideon's Memorial",
-    "Cultivate → Bugenhagen, Wise Elder",
+    "Prowling Serpopard → Staff of the Storyteller",
+    "White Sun's Zenith → Pashalik Mons",
   ],
 }
 `;
@@ -444,7 +444,7 @@ exports[`análise e trocas (T60) > teysa-karlov/aristocrats 1`] = `
   "total": 100,
   "trocas": [
     "Inkshield → Ayara, First of Locthwain",
-    "Reanimate → Forbidden Orchard",
+    "Reanimate → The Sackville-Bagginses",
     "Reassembling Skeleton → Grave Venerations",
   ],
 }
