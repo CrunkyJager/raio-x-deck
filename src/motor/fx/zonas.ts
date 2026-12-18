@@ -56,8 +56,7 @@ Object.assign(H, {
   regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a
   // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
   // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
-  exilar: {
-    campos: ['dura', 'comEste', 'ateSair'],   // ateSair: até o ALVO sair (Calix); comEste: "exiled with this" sem dura (Agatha's Soul Cauldron, 607.2a)
+  exilar: { campos: ['dura', 'comEste', 'ateSair'],   // ateSair: até o ALVO sair (Calix); comEste: sem dura (Agatha's Soul Cauldron, 607.2a)
     ok: f => f.ateSair ? f.dura === 'enquantoNoCampo' && Number.isInteger(f.ateSair.alvo) : f.dura === undefined || f.dura === 'enquantoNoCampo',
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       let F: any = f.comEste && e.objs[ctx.este] ? { id: ctx.este, ts: ctx.lki?.este?.ts ?? e.objs[ctx.este].ts } : null;   // comEste (607.2a)

@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.340.0 — 18/12/2026 · Planeswalkers como comandante, Minsc & Boo e Calix
+- Minsc & Boo, Timeless Heroes: no −2, sacrifica ao resolver e só então escolhe o alvo; se a sacrificada era um Hamster, compra cartas igual ao poder dela.
+- Calix, Destiny's Hand: no −3, a carta exilada volta quando o encantamento escolhido sai do campo.
+- Dihada, Tasha, Dyfed, Jared Carthalion e Minsc & Boo: provados como comandante (saem da zona de comando, voltam para ela e custam {2} a mais).
+- Análise: passa a contar os efeitos "quando fizer isso" (Minsc & Boo, Sorin, Leyline Tyrant e mais 17 cartas), que antes valiam zero.
+
 ## v0.339.0 — 18/12/2026 · Mais 14 cartas jogando pelo texto oficial
 - Gideon Blackblade: no seu turno é criatura 4/4 indestrutível e todo dano a ele é prevenido (antes virava 0/0 e morria).
 - Garruk, Unleashed, Chandra, Flamecaller, Chandra Ablaze e Sarkhan, Dragonsoul: habilidades de lealdade completas.

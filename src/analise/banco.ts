@@ -385,6 +385,8 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
     if (e.op === 'modal') for (const m of e.modos || []) fxs(P, m, { ...x, modal: true }, c);
     else if (e.fx) fxs(P, e.fx, x, c);
     if (e.op === 'gatilhoAtrasado' && e.quando) gat(P, e.quando as any, x, c);
+    // reflexo ("when you do", 603.12): acontece junto com a habilidade que o cria; vale no contexto dela, com os alvos dele (Minsc & Boo −2, Sorin +1)
+    if (e.op === 'reflexo' && e.quando) fxs(P, (e.quando as any).fx, { ...x, alvos: (e.quando as any).alvos || [] }, c);
   }
 }
 function est(P: Perfil, s: any, x: Ctx, c: CartaB, temporario = false) {
