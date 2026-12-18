@@ -111,13 +111,13 @@ prova('Professor Onyx', '−3: o oponente sacrifica a criatura de maior poder en
 prova('Professor Onyx', '−3 sem criatura dele não sacrifica nada (e a lealdade cai); minha criatura nunca é sacrificada', () => {
   const e = onyx([[0, SA]]); hab(e, 1); ok(noCampo(e, 0).includes(SA), 'a minha fica'); igual(loy(e), 2);
 });
-reprovada('Professor Onyx', '−3: a criatura de maior poder é a DELE mesmo se a minha for maior (Serra minha 4, Gigante dele 3: o Gigante é sacrificado)', 'o motor lê "maiorPoder" entre TODAS as criaturas do campo (e estritamente maior): com a minha Serra maior, ele não sacrifica nada', () => {
+prova('Professor Onyx', '−3: a criatura de maior poder é a DELE mesmo se a minha for maior (Serra minha 4, Gigante dele 3: o Gigante é sacrificado)', () => {
   const e = onyx([[0, SA], [1, HG]]); hab(e, 1); ok(cemit(e, 1).includes(HG), 'o Gigante dele vai'); igual(loy(e), 2);
 });
-reprovada('Professor Onyx', '−3: empate no maior poder entre as dele — ele escolhe uma das empatadas e sacrifica (dois Gigantes + Urso: um Gigante vai)', 'o motor exige poder ESTRITAMENTE maior que todas as outras: com dois Gigantes empatados ninguém é sacrificado', () => {
+prova('Professor Onyx', '−3: empate no maior poder entre as dele — ele escolhe uma das empatadas e sacrifica (dois Gigantes + Urso: um Gigante vai)', () => {
   const e = onyx([[1, HG], [1, HG], [1, GB]]); hab(e, 1); igual(cemit(e, 1).filter((n: string) => n === HG).length, 1, 'um Gigante sacrificado'); ok(noCampo(e, 1).includes(GB), 'o Urso fica');
 });
-reprovada('Professor Onyx', '−3 com dois oponentes: cada um sacrifica a criatura de maior poder DELE (jogador 1: Gigante entre Gigante e Urso; jogador 2: Serra)', 'o motor compara o poder com todas as criaturas do campo (inclusive dos outros oponentes): o Gigante do jogador 1 não é o maior global e não é sacrificado', () => {
+prova('Professor Onyx', '−3 com dois oponentes: cada um sacrifica a criatura de maior poder DELE (jogador 1: Gigante entre Gigante e Urso; jogador 2: Serra)', () => {
   const f = cena({ jogs: 3, campo: [[0, PO, { obj: { marc: { loyalty: 5 } } }], [1, HG], [1, GB], [2, SA], [2, GB]], mao: [A] }); hab(f, 1); ok(cemit(f, 1).includes(HG) && noCampo(f, 1).includes(GB), 'jogador 1: Gigante'); ok(cemit(f, 2).includes(SA) && noCampo(f, 2).includes(GB), 'jogador 2: Serra');
 });
 prova('Professor Onyx', '−8: cada oponente pode descartar uma carta; quem não descarta perde 3 — repetido 7 vezes no total (sem mão e sem aceitar: perde 21)', () => {

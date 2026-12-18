@@ -755,8 +755,8 @@
           "description": "true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)"
         },
         "maiorPoder": {
-          "type": "boolean",
-          "description": "criatura com poder MAIOR que o de cada outra criatura no campo (estritamente; Selvala, Heart of the Wilds)"
+          "enum": [true, "empate", "doCtrl"],
+          "description": "true = poder MAIOR que o de cada outra criatura no campo (estritamente; Selvala, Heart of the Wilds); 'empate' = maior ou empatada no campo todo (Summon: Fenrir); 'doCtrl' = maior ou empatada entre as criaturas do mesmo controlador ('greatest power among creatures that player controls': Crackling Doom)"
         },
         "poderAcimaBase": {
           "type": "boolean",

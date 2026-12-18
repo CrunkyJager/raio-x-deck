@@ -306,3 +306,21 @@ test('707.2 — Machine God\'s Effigy cópia da Serra Angel guarda o 4/4 (e não
   const g = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).n === 'Serra Angel')!];
   expect([M.temTipo(e, g, 'Creature'), M.temTipo(e, g, 'Artifact'), M.dadoDe(e, g).pt]).toEqual([false, true, [4, 4]]);
 });
+
+// 'greatest power among creatures that player controls' (maiorPoder 'doCtrl'): maior OU empatada entre as do mesmo controlador;
+// 'or tied for the greatest power' (maiorPoder 'empate') no campo todo; true segue estrito e global (Selvala)
+test('maiorPoder: estrito global, empate global e por controlador', () => {
+  const e = cena({ campo: [[0, 'Serra Angel'], [1, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const quem = (v: any) => e.campo.filter((i: number) => M.bate(e, e.objs[i], { tipo: ['Creature'], maiorPoder: v }, { voce: 0, este: e.campo[0] })).map((i: number) => e.objs[i].ctrl + e.objs[i].n);
+  expect(quem(true)).toEqual(['0Serra Angel']);
+  expect(quem('doCtrl')).toEqual(['0Serra Angel', '1Hill Giant', '1Hill Giant']);
+  const f = cena({ campo: [[0, 'Hill Giant'], [1, 'Hill Giant'], [1, 'Grizzly Bears']] });
+  const g = (v: any) => f.campo.filter((i: number) => M.bate(f, f.objs[i], { tipo: ['Creature'], maiorPoder: v }, { voce: 0, este: f.campo[0] })).length;
+  expect([g(true), g('empate')]).toEqual([0, 2]);
+});
+
+test('Summon: Fenrir III — compra com a minha criatura empatada no maior poder', () => {
+  const e = cena({ campo: [[0, 'Hill Giant'], [1, 'Hill Giant']] });
+  const se = M.carta('Summon: Fenrir').gat[1].se.existe.f;
+  expect(e.campo.some((i: number) => M.bate(e, e.objs[i], se, { voce: 0, este: e.campo[0] }))).toBe(true);
+});
