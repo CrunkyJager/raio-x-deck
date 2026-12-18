@@ -7,10 +7,13 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
-## 18/12 ~10h — main = v0.320.0
+## 18/12 ~11h — main = v0.321.0
+- **v0.321** = trocas respeitam o mínimo de terrenos, família 5 e 4 cartas resgatadas. Bateria verde (Vitest 11263). Banco de 30 +0,75; Bello conferido com 800 partidas (ruído).
+- **Abertas: 10 cartas.** Ordens de amanhã prontas no PC: ~/oficina/ordem-nuvem-wraith-fam6.md e ordem-nuvem-exarch-reprova2.md (limite de 10 adeptos por dia já usado hoje).
+
+## 18/12 ~10h — v0.320.0
 - **v0.320** = alvo clicando na mesa, trocas guardam a boa remoção, famílias 1–4 e 5 consertos de 17/12 esquecidos no ramo conserto-lote96-108. Bateria verde (Vitest 11235, erros 0). Banco de 30: v0.319 +0,58; com a troca de remoção +0,82; 0 pioram nos dois.
 - **Desenho do site:** o 1º foi reprovado pelo Felipe ("ficou muito feio"). O 2º (a lista numa folha sobre a mesa, corrigida à caneta vermelha) está com ele; sem resposta. **Não mexer no site antes dela.**
-- **Na nuvem:** WRAITHSEER conserto-fam5 (17 cartas abertas, run 50294557543). Acabou → `raiox-esteira wraith conserto-fam5`, depois EXARCH prova de novo.
 - **Decidi sem você (revisar):** remoção de primeira só sai por outra igual ou melhor, salvo com remoção sobrando no deck.
 
 ## 18/12 ~9h — main = v0.318.0

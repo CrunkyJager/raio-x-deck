@@ -4,6 +4,7 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 
 ## v0.321.0 — 18/12/2026 · Trocas respeitam o mínimo de terrenos; mais cartas consertadas
 - Trocas: a conta de terrenos anda a cada troca aceita; o Cloud da tela inicial ia de 33 para 28 com mínimo de 29. O Cloud entrou nos testes das trocas.
+- Banco de 30: média +0,75; o Bello acusou −5,5 ±3,3 em 200 partidas e, medido com 800, deu −1,6 ±1,6 (−1,2 ±1,6 sem a mudança): ruído.
 - Cartas: The Eternal Wanderer −4, Grist +1, Chandra, Chill of Compliance −X e Trailtracker Scout (estavam prontas num ramo esquecido).
 - Cartas: família 5 do WRAITHSEER (Pearl-Ear, Echoing Deeps, Harsh Mentor, Fury, Aettir and Priwen e as que dividem a mesma causa). Abertas: 10.
 
