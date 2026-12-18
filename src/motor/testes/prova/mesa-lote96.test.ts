@@ -185,7 +185,7 @@ prova('Reckless Impulse', 'conjurar do exílio paga o custo normal (não é grá
 const DC = 'Dawn Charm';
 const alvoDele = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 0) : -1;
 const lanceBloqueia = (e: any, atq: string, f?: any) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, atq)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); };
-reprovada('Dawn Charm', '{1}{W} instantânea: modo 1 previne TODO o dano de combate do turno (nenhum jogador nem criatura recebe)', 'o modo 1 não previne nada: o Hill Giant sem bloqueio causa 3 ao jogador e o Urso que bloqueia morre (semDanoCombate não age)', () => {
+prova('Dawn Charm', '{1}{W} instantânea: modo 1 previne TODO o dano de combate do turno (nenhum jogador nem criatura recebe)', () => {
   const e = cena({ campo: [...terrenos(2, 0, PL), [0, HG], [1, GB]], mao: [[0, DC]] }); const v0 = vida(e, 1); joga(e, DC, modo(0));
   lanceBloqueia(e, HG); igual(vida(e, 1), v0, 'dano prevenido'); ok(noCampo(e, 1).includes(GB), 'o Urso bloqueador não recebe dano'); igual(objN(e, 0, HG).dano, 0);
   const n = cena({ campo: [...terrenos(2, 0, PL), [0, HG]], mao: [[0, DC]] }); joga(n, DC, modo(0)); lanceBloqueia(n, HG); igual(vida(n, 1), 40, 'sem bloqueio: nenhum dano ao jogador');

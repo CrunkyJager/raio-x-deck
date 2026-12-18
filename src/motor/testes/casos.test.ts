@@ -9888,6 +9888,13 @@ caso('120.3', "\"o dano causado assim\": o efeito seguinte lê o total do dano (
   M.evento(b, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(b); resolveCom(b);
   igual(b.jogs.map(J => J.vida), [42, 39, 39]);
 });
+caso('615.1', "\"prevent all combat damage that would be dealt this turn\" (Fog, Dawn Charm modo 1) é efeito do turno, não 'semDanoCombate' (esse só vale no combate em andamento e para quem já estava lá)", () => {
+  ok(!M.fxSuportado([{ op: 'semDanoCombate', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as Efeito]), "semDanoCombate com 'todos' fica fora do formato");
+  for (const n of ['Fog', 'Dawn Charm']) {
+    const d = M.carta(n), fx = n === 'Fog' ? d.fx : d.fx[0].modos[0];
+    ok(fx.length === 1 && fx[0].op === 'efeitoTemporario' && fx[0].dura === 'fimDoTurno' && fx[0].subst.some((x: any) => x.ev === 'dano' && x.combate === true && x.muda.prevenir), n + ': o mesmo efeito do Fog');
+  }
+});
 caso('614.1', 'Chandra, Acolyte of Flame −2: conjura do cemitério neste turno e a mágica vai ao exílio em vez do cemitério', () => {
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']] });
   const b = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), f = M.carta('Chandra, Acolyte of Flame').atv[2].fx[0];
