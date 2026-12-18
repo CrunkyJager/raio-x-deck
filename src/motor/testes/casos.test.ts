@@ -9873,6 +9873,28 @@ caso('104.3a', "Angel's Grace e Everybody Lives!: neste turno não perde o jogo 
   for (const f of M.carta('Everybody Lives!').fx) { ok(M.fxSuportado([f]), 'Everybody ' + f.op); M.executar(g, f, ctxT(), null); }
   igual([0, 1, 2].map(j => M.naoPerde(g, j) && M.vidaFixa(g, j) && M.antimagiaJog(g, j)), [true, true, true]);
 });
+caso('514.3a', "\"não perde o jogo neste turno\" (Angel's Grace): vida 0 não elimina até o passo final; na limpeza o efeito acaba (514.2) e a ação de estado elimina (514.3a)", () => {
+  const e = cena({}); for (const f of M.carta("Angel's Grace").fx) M.executar(e, f, ctxT(), null);
+  e.jogs[0].vida = 0; e.perg = null!; M.avancar(e, (x: Estado) => x.turno.passo === 'final');
+  igual([!!e.fim, !!e.jogs[0].saiu, e.turno.passo], [false, false, 'final'], 'vivo até o passo final');
+  e.perg = null!; M.avancar(e); igual([!!e.fim, e.fim && e.fim.turno], [true, e.turno.n], 'eliminado na limpeza do mesmo turno');
+});
+caso('120.3', "\"o dano causado assim\": o efeito seguinte lê o total do dano ({conta: {de: 'resultado'}}): 2 a cada um de dois oponentes = ganho 4; e na manutenção (Creeping Bloodsucker) 1 por oponente", () => {
+  const e = cena({ jogs: 3 }), ctx = ctxT(); const v = e.jogs.map(J => J.vida);
+  const fx: Efeito[] = [{ op: 'dano', quem: 'cadaOponente', qtd: 2 }, { op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'resultado' } } }];
+  ok(M.fxSuportado(fx), 'suportado'); for (const f of fx) M.executar(e, f, ctx, null);
+  igual(e.jogs.map(J => J.vida), [v[0] + 4, v[1] - 2, v[2] - 2]);
+  const b = cena({ jogs: 3, campo: [[0, 'Creeping Bloodsucker']] }); b.pend = [];
+  M.evento(b, { ev: 'fase', passo: 'manutencao', ativo: 0 }); M.avancar(b); resolveCom(b);
+  igual(b.jogs.map(J => J.vida), [42, 39, 39]);
+});
+caso('615.1', "\"prevent all combat damage that would be dealt this turn\" (Fog, Dawn Charm modo 1) é efeito do turno, não 'semDanoCombate' (esse só vale no combate em andamento e para quem já estava lá)", () => {
+  ok(!M.fxSuportado([{ op: 'semDanoCombate', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as Efeito]), "semDanoCombate com 'todos' fica fora do formato");
+  for (const n of ['Fog', 'Dawn Charm']) {
+    const d = M.carta(n), fx = n === 'Fog' ? d.fx : d.fx[0].modos[0];
+    ok(fx.length === 1 && fx[0].op === 'efeitoTemporario' && fx[0].dura === 'fimDoTurno' && fx[0].subst.some((x: any) => x.ev === 'dano' && x.combate === true && x.muda.prevenir), n + ': o mesmo efeito do Fog');
+  }
+});
 caso('614.1', 'Chandra, Acolyte of Flame −2: conjura do cemitério neste turno e a mágica vai ao exílio em vez do cemitério', () => {
   const e = cena({ campo: [[0, 'Mountain'], [1, 'Grizzly Bears']] });
   const b = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), f = M.carta('Chandra, Acolyte of Flame').atv[2].fx[0];
@@ -11133,8 +11155,17 @@ caso('603.2', "lote 47 (modelos): Kokusho morre — cada oponente perde 5 e eu g
 caso('603.2', "lote 47 (modelos): Horn of Greed — quem joga terreno compra (o oponente também)", () => {
   const e = cena({ campo: [[0, 'Horn of Greed']], mao: [[1, 'Forest']], passo: 'principal1' }); e.pend = [];
   const m1 = e.jogs[1].zonas.mao.length, g1 = e.jogs[1].zonas.grimorio.length;
-  M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
-  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length], [m1, 1], 'o terreno saiu da mão e ele comprou 1');
+  const m0 = e.jogs[0].zonas.mao.length; M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
+  // a cena avança até o turno dele (compra do turno = 1) e a Horn dá mais 1 a ELE; o dono da Horn não compra
+  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length, e.jogs[0].zonas.mao.length], [m1 + 1, 2, m0], 'o terreno saiu da mão e ele comprou 1 (além da compra do turno)');
+});
+caso('603.2', "gatilho de jogador sem 'jog' vale só para você: se o efeito mira o jogador do evento ('doEvento'), o 'jog' tem de estar escrito (\"a player\" = qualquer; Horn of Greed)", () => {
+  // os eventos de jogador cujo padrão é 'voce' (gatilhos.ts bateEv): sem 'jog', 'doEvento' é sempre você e o texto "that player" não faz sentido
+  const PADRAO_VOCE = new Set(['cicla', 'jogaTerreno', 'prolifera', 'rolaDado', 'sala', 'completaMasmorra', 'tomaIniciativa', 'procura', 'portador', 'ganhaVida', 'perdeVida', 'perdeJogo', 'crime']);
+  const temDoEvento = (x: any): boolean => Array.isArray(x) ? x.some(temDoEvento) : !!x && typeof x === 'object' && Object.entries(x).some(([k, v]) => (['quem', 'jog'].includes(k) && v === 'doEvento') || temDoEvento(v));
+  const gatilhos = (x: any): any[] => Array.isArray(x) ? x.flatMap(gatilhos) : x && typeof x === 'object' ? [...(typeof x.ev === 'string' && Array.isArray(x.fx) ? [x] : []), ...Object.values(x).flatMap(gatilhos)] : [];
+  const ruins = Object.entries(banco.db).filter(([, c]) => gatilhos(c).some(g => PADRAO_VOCE.has(g.ev) && g.jog === undefined && temDoEvento(g.fx))).map(([n]) => n);
+  igual(ruins, [], 'cartas com gatilho de jogador sem jog e efeito em doEvento');
 });
 caso('603.2', "lote 47 (modelos): Venser's Journal — na minha manutenção ganho 1 por carta na mão", () => {
   const e = cena({ campo: [[0, "Venser's Journal"]], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.pend = [];
