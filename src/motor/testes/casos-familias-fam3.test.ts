@@ -54,3 +54,13 @@ test('609.3 — repetirTalvez enquanto: Cultivator Colossus põe os 2 terrenos d
   expect(g0 - e.jogs[0].zonas.grimorio.length).toBe(2);
   expect(repetiu).toBe(0);
 });
+
+// 122.1d: marcador stun — se a permanente com stun fosse desvirar (no desvirar do turno ou por efeito), remove-se um stun
+// em vez disso. Antes nada no motor lia "stun" (Unstoppable Slasher desvirava com 2 stun; Cryogen Relic não atordoava)
+test('122.1d — stun: Urso virado com 2 stun fica virado nos dois primeiros desvirar e só desvira no terceiro', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const o = objN(e, 0, 'Grizzly Bears'); o.virada = true; o.marc.stun = 2;
+  M.desvirarObj(e, o); expect([o.virada, o.marc.stun]).toEqual([true, 1]);
+  M.desvirarObj(e, o); expect([o.virada, o.marc.stun]).toEqual([true, 0]);
+  M.desvirarObj(e, o); expect(o.virada).toBe(false);
+  const d = objN(e, 0, 'Grizzly Bears'); d.marc.stun = 1; M.desvirarObj(e, d); expect(d.marc.stun).toBe(1);   // desvirada: nada a substituir
+});
