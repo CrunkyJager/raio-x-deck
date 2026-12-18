@@ -91,3 +91,15 @@ test('603.4 — valorX do evento conjura sobrevive à mágica que saiu da pilha'
   expect(M.qtdDe(e, q, { voce: 0, ev: { ev: 'conjura', id: o.id, j: 0, x: 4 } })).toBe(4);   // a carta já não está na pilha
   expect(M.qtdDe(e, q, { voce: 0, ev: { ev: 'conjura', id: o.id, j: 0 } })).toBe(0);
 });
+
+// 303.4f/g: Aura posta no campo sem ser conjurada liga-se ao que ela pode encantar (quem a controla escolhe); sem nada
+// legal ela fica onde estava. Vale para todo mover para o campo, não só os com anexarA (Brilliant Restoration, Replenish,
+// Sun Titan, Starfield of Nyx… punham a Aura solta no campo)
+test('303.4f — mover para o campo sem anexarA: Bear Umbra do cemitério liga-se ao Urso; sem criatura fica no cemitério', () => {
+  const fx = { op: 'mover', em: { todos: { sub: ['Aura'], dono: 'voce', zona: 'cemiterio' } }, de: 'cemiterio', para: 'campo' };
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const u = e.por(0, 'Bear Umbra', { zona: 'cemiterio' });
+  M.executar(e, fx, { voce: 0, este: u.id }, undefined as any);
+  const U = e.objs[u.id], B = objN(e, 0, 'Grizzly Bears'); expect(U.zona).toBe('campo'); expect(U.anexo && U.anexo.id).toBe(B.id);
+  const v = cena({ campo: [[0, 'Forest']] }); const w = v.por(0, 'Bear Umbra', { zona: 'cemiterio' });
+  M.executar(v, fx, { voce: 0, este: w.id }, undefined as any); expect(v.objs[w.id].zona).toBe('cemiterio');
+});
