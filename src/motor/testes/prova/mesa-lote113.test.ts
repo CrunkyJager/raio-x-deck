@@ -689,10 +689,10 @@ prova('Sowing Mycospawn', 'o gatilho é ao CONJURAR: ainda funciona se a criatur
   const e = cena({ campo: [[0, FO], ...terrenos(3, 0, W)], mao: [[0, SM], A] }); noGrim(e, MT); const g0 = grim(e); M.avancar(e); conj(e, SM); resolveTudo(e, ou(semChute, buscaTerreno(e, MT)));
   igual(grim(e), g0 - 1, 'buscou'); ok(objN(e, 0, MT), 'terreno entrou');
 });
-reprovada('Sowing Mycospawn', 'chute {1}{C} (total 6 manas, com um {C}): além da busca, exila um terreno alvo (também o do oponente)', 'com o chute pago (os 6 terrenos viram) o gatilho "se foi com chute, exile terreno alvo" nunca dispara: nenhum alvo é perguntado e nada é exilado', () => {
+prova('Sowing Mycospawn', 'chute {1}{C} (total 6 manas, com um {C}): além da busca, exila um terreno alvo (também o do oponente)', () => {
   const e = cena({ campo: [[0, FO], ...terrenos(5, 0, W), [1, FO]], mao: [[0, SM], A] }); noGrim(e, MT); joga(e, SM, ou(comChute, alvoN(e, FO, 1), buscaTerreno(e, MT))); ok(objN(e, 0, SM), 'Mycospawn em campo'); ok(exilio(e, 1).includes(FO), 'Forest dele exilada'); ok(objN(e, 0, MT), 'Mountain buscada entrou'); ok(!objN(e, 1, FO), 'sem a Forest dele');
 });
-reprovada('Sowing Mycospawn', 'chute: também posso exilar um terreno MEU (uma Wastes)', 'o gatilho do chute não dispara: nenhum terreno é exilado nem perguntado', () => {
+prova('Sowing Mycospawn', 'chute: também posso exilar um terreno MEU (uma Wastes)', () => {
   const e = cena({ campo: [[0, FO], ...terrenos(5, 0, W)], mao: [[0, SM], A] }); noGrim(e, MT); joga(e, SM, ou(comChute, alvoN(e, W, 0), buscaTerreno(e, MT))); ok(exilio(e, 0).includes(W), 'uma Wastes minha exilada');
 });
 prova('Sowing Mycospawn', 'sem chute nada é exilado: a Forest do oponente fica; a busca acontece igual', () => {

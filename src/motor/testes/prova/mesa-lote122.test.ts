@@ -440,8 +440,9 @@ prova('Baird, Steward of Argive', 'controle: sem a Baird o Urso do oponente atac
   const e = cena({ campo: [[1, 'Grizzly Bears']], mao: [A] }); desv(e, 1); const v = vida(e, 0); const ids = opcoesDele(e); igual(ids.length, 1, 'pode atacar'); atacaCom(e, e.objs[ids[0]], { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); igual(vida(e, 0), v - 2);
 });
 prova('Baird, Steward of Argive', 'a criatura do oponente SEM mana nenhuma não pode nem ser declarada atacante contra mim', () => {
-  const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears']], mao: [A] }); desv(e, 1); const v = vida(e, 0); const ids = opcoesDele(e); for (const i of ids) atacaCom(e, e.objs[i], { jog: 0 }); fecha(e, 'atacar');
-  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); igual(vida(e, 0), v, 'sem {1} não ataca: sem dano'); ok(!objN(e, 1, 'Grizzly Bears').virada, 'o Urso nem virou');
+  const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears']], mao: [A] }); desv(e, 1); const v = vida(e, 0); e.turno.ativo = 1; e.perg = null; let ofereceu = false;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'atacar' && p.ops.some((o: any) => o.a === 'atacar')) ofereceu = true; return -1; }); igual(e.turno.ativo, 1, 'turno dele'); ok(!ofereceu, 'o ataque nem é oferecido');
+  igual(vida(e, 0), v, 'sem {1} não ataca: sem dano'); ok(!objN(e, 1, 'Grizzly Bears').virada, 'o Urso nem virou');
 });
 prova('Baird, Steward of Argive', 'com {1} (Wastes) ela ataca pagando: a Wastes é virada e levo 2', () => {
   const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears'], [1, 'Wastes']], mao: [A] }); desv(e, 1); const v = vida(e, 0); const ids = opcoesDele(e); igual(ids.length, 1, 'pode atacar pagando'); atacaCom(e, e.objs[ids[0]], { jog: 0 }); fecha(e, 'atacar');
@@ -451,11 +452,12 @@ prova('Baird, Steward of Argive', 'imposto POR criatura: duas criaturas e só {1
   const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Wastes']], mao: [A] }); desv(e, 1); const v = vida(e, 0); const ids = opcoesDele(e); ok(ids.length >= 1, 'pode atacar');
   atacaCom(e, e.objs[ids[0]], { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); igual(vida(e, 0), v - 2, 'um Urso causou dano'); ok(objN(e, 1, 'Wastes').virada, 'pagou {1}');
 });
-reprovada('Baird, Steward of Argive', 'duas criaturas e só {1}: depois de declarar a primeira, a segunda não deve mais ser oferecida (não há como pagar o segundo {1})', 'o motor continua oferecendo a segunda criatura e, ao fechar a declaração sem mana para as duas, cancela o ataque INTEIRO (0 de dano em vez de 2)', () => {
+prova('Baird, Steward of Argive', 'duas criaturas e só {1}: depois de declarar a primeira, a segunda não deve mais ser oferecida (não há como pagar o segundo {1})', () => {
   const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Wastes']], mao: [A] }); desv(e, 1); const ids = opcoesDele(e); atacaCom(e, e.objs[ids[0]], { jog: 0 });
   ok(!e.perg.ops.some((o: any) => o.a === 'atacar'), 'a segunda não deveria ser oferecida: ' + JSON.stringify(e.perg.ops));
 });
-const eleAtacaJace = (e: any) => { const pj = objN(e, 0, 'Jace Beleren'); e.turno.ativo = 1; e.perg = null; ate(e, 'atacar'); igual(e.turno.ativo, 1); const urso = objN(e, 1, 'Grizzly Bears');
+const eleAtacaJace = (e: any) => { const pj = objN(e, 0, 'Jace Beleren'); e.turno.ativo = 1; e.perg = null; const urso = objN(e, 1, 'Grizzly Bears');
+  andaAte(e, 'atacantes'); M.avancar(e, (x: any) => x.turno.passo === 'principal2'); igual(e.turno.ativo, 1); if (e.perg?.tipo !== 'atacar') return [(pj.marc as any).loyalty, urso.virada];
   if (e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === urso.id && o.o === pj.id)) atacaCom(e, urso, { o: pj.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); return [(pj.marc as any).loyalty, urso.virada]; };
 prova('Baird, Steward of Argive', 'também protege meus planeswalkers: o Urso sem mana não ataca a Jace Beleren (lealdade 3 intacta); com {1} ataca e a lealdade cai 2', () => {
   const e = cena({ campo: [[0, BS], [1, 'Grizzly Bears'], ...terrenos(3, 0, 'Island')], mao: [[0, 'Jace Beleren'], A] }); joga(e, 'Jace Beleren'); desv(e, 1); igual((objN(e, 0, 'Jace Beleren').marc as any).loyalty, 3);

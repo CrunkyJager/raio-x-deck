@@ -163,23 +163,23 @@ M.PROC.atacar = (e, P, ask) => {
   const cabeAtk = (t: Atacado) => M.cabeAtk(decl, t, limAtk(t), tot);   // + Silent Arbiter: no máximo tot no combate todo (fx/extra.ts)
   // "só pode atacar sozinha" (506.5, 508.1c): declarada uma dessas, nenhuma outra; com outra declarada, ela não entra
   const sozinha = (id: number) => estEste(e, e.objs[id], 'atacaSozinha', true);
-  for (;;) { lim = [];
+  for (;;) { lim = []; const pagaAtk = M.pagaAtaque(e, a, decl);
     const ja = Object.keys(decl), soloJa = ja.some(id => sozinha(+id));
     const livres = soloJa ? [] : aptos.filter(id => !decl[id]);
     // 508.1d: "ataca se puder" sem alvo que caiba não é requisito; "todos" só onde alguma livre vai (vazio girava: Giada)
-    const alvosLivre = new Map(livres.map(id => [id, alvosDe(id)])), vai = (id: number, f = cabeAtk) => alvosLivre.get(id)!.some(f);
+    const alvosLivre = new Map(livres.map(id => [id, alvosDe(id)])), vai = (id: number, f = cabeAtk) => alvosLivre.get(id)!.some(t => f(t) && pagaAtk(id, t));
     const devem = livres.filter(id => (estEste(e, e.objs[id], 'deveAtacar', false) && vai(id)) || (bisDe(id) !== undefined && vai(id, t => t.jog === bisDe(id) && cabeAtk(t))));
     const ops = devem.length ? [] : [{ a: 'pronto' }], juntas = livres.filter(id => !sozinha(id));   // alvosDe filtra `alvos`: mesmo objeto
     if (juntas.length > 1) for (const t of alvos) if (limAtk(t) === Infinity && juntas.some(id => vai(id, x => x === t))) ops.push({ a: 'todos', ...t });
     for (const id of livres) {
       if (sozinha(id) && (ja.length || devem.some(x => x !== id))) continue;               // 508.1d: não troca requisito por restrição
-      for (const t of alvosLivre.get(id)!) if (cabeAtk(t)) ops.push({ a: 'atacar', id, ...t });
+      for (const t of alvosLivre.get(id)!) if (cabeAtk(t) && pagaAtk(id, t)) ops.push({ a: 'atacar', id, ...t });
     }
-    if (!ops.length) break;
-    const op = ask(a, 'atacar', ops, { declarados: Object.keys(decl).length });
+    if (!ops.length) break; const op = ask(a, 'atacar', ops, { declarados: Object.keys(decl).length });
     if (op.a === 'pronto') break;
     const t = op.jog !== undefined ? { jog: op.jog } : { o: op.o };
-    if (op.a === 'todos') { for (const id of juntas) if (alvosDe(id).some(x => x.jog === t.jog && x.o === t.o)) decl[id] = t; } else decl[op.id] = t;
+    if (op.a === 'todos') { const vao = juntas.filter(id => alvosDe(id).some(x => x.jog === t.jog && x.o === t.o));
+      for (const id of vao) if (pagaAtk(id, t, true)) decl[id] = t; } else decl[op.id] = t;
     ask.etapa();
   }
   const { sai, paga } = cobrarCombate(e, a, Object.keys(decl).map(k => ({ k, c: custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k]) })), ask, 'atacar');

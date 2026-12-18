@@ -138,8 +138,8 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   const sacs = sacEntra ? sacEntra.ids.filter((sid: number) => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
   for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
-  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo });   // anexo: Aura presa ao alvo (608.3a)
-  o.ctrl = ctrl;   // porta-ok: controle ao entrar (M.mover, 110.2)
+  // anexo: Aura presa ao alvo (608.3a); ctrl: já entra sob o controle de quem a pôs (110.2a), e o gatilho "sob o seu controle" vê certo
+  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo, ctrl });
   o.escolha = escolha; if (protetor !== undefined) o.protetor = protetor; if (cloneFim) o.cloneFim = 'turno';   // a limpeza volta ao que era (o.clone0 = nada)
   e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
   if (troca !== null && e.objs[troca] && e.objs[troca].zona === 'campo') M.trocarCaixa(e, o, e.objs[troca]);   // Deadpool (612.1)

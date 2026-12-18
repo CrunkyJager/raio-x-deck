@@ -560,12 +560,12 @@ prova('Massacre Girl', 'sem mortes: cada outra criatura (minha E do oponente) fi
   const e = cena({ campo: [...B5, [0, 'Wall of Omens'], [1, 'Wall of Stone']], mao: [[0, MG], A] }); joga(e, MG); igual(pt(e, objN(e, 0, 'Wall of Omens')), [-1, 3], 'meu Muro'); igual(pt(e, objN(e, 1, 'Wall of Stone')), [-1, 7], 'Muro dele'); igual(pt(e, objN(e, 0, MG)), [4, 4], 'ela não');
   passoFinal(e); meuProx(e, 'principal1'); igual(pt(e, objN(e, 0, 'Wall of Omens')), [0, 4], 'voltou'); igual(pt(e, objN(e, 1, 'Wall of Stone')), [0, 8]);
 });
-reprovada('Massacre Girl', 'reação em cadeia: dois Typhoid Rats 1/1 morrem no −1/−1 inicial, o que dá mais −2/−2 e leva o Urso 2/2, o Gigante 3/3 e o Muro 0/4 — todos morrem, ela fica', 'o −1/−1 do segundo gatilho ("cada criatura exceto Massacre Girl") também atinge a própria Massacre Girl: a cadeia a mata', () => {
+prova('Massacre Girl', 'reação em cadeia: dois Typhoid Rats 1/1 morrem no −1/−1 inicial, o que dá mais −2/−2 e leva o Urso 2/2, o Gigante 3/3 e o Muro 0/4 — todos morrem, ela fica', () => {
   const e = cena({ campo: [...B5, [0, 'Typhoid Rats'], [0, 'Typhoid Rats'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Wall of Omens'], [1, 'Hill Giant']], mao: [[0, MG], A] }); joga(e, MG);
   ok(objN(e, 0, MG), 'ela sobrevive (a cadeia não a atinge): ' + noCampo(e).join()); igual(pt(e, objN(e, 0, MG)), [4, 4], 'e continua 4/4'); igual(e.campo.filter((i: number) => M.temTipo(e, e.objs[i], 'Creature') && e.objs[i].n !== MG).length, 0, 'nenhuma outra criatura restou: ' + noCampo(e).join());
   for (const n of ['Typhoid Rats', 'Grizzly Bears', 'Hill Giant', 'Wall of Omens']) ok(cemit(e).includes(n), n + ' no cemitério'); ok(cemit(e, 1).includes('Hill Giant'), 'o do oponente também');
 });
-reprovada('Massacre Girl', 'cadeia parcial: sem morte inicial a cadeia não começa (Muro 0/4 e Wall of Stone 0/8 só ficam −1/−1) e uma morte no mesmo turno depois dispara −1/−1 em todas as outras', 'o −1/−1 do segundo gatilho ("cada criatura exceto Massacre Girl") também atinge a própria Massacre Girl: a cadeia a mata', () => {
+prova('Massacre Girl', 'cadeia parcial: sem morte inicial a cadeia não começa (Muro 0/4 e Wall of Stone 0/8 só ficam −1/−1) e uma morte no mesmo turno depois dispara −1/−1 em todas as outras', () => {
   const e = cena({ campo: [...B5, [0, 'Wall of Omens'], [1, 'Wall of Stone'], [0, 'Mountain'], [0, 'Swamp']], mao: [[0, MG], [0, 'Shock'], A] }); joga(e, MG); ok(objN(e, 0, 'Wall of Omens'), 'ninguém morreu');
   e.por(0, 'Grizzly Bears'); e.por(0, 'Mountain'); joga(e, 'Shock', alvoN(e, 'Grizzly Bears', 0)); ok(cemit(e).includes('Grizzly Bears'), 'Urso morreu'); igual(pt(e, objN(e, 0, 'Wall of Omens')), [-2, 2], 'a morte dá mais −1/−1 (total −2)'); igual(pt(e, objN(e, 1, 'Wall of Stone')), [-2, 6]); igual(pt(e, objN(e, 0, MG)), [4, 4], 'ela imune');
 });

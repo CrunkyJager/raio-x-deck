@@ -734,7 +734,7 @@ prova('Gonti, Lord of Luxury', 'a permissão dura enquanto ela estiver exilada: 
   const e = gontiMesa(terrenos(3, 0, 'Wastes')); joga(e, GO, escolheExilar(e, HG)); minhaManutencao(e); andaAte(e, 'principal1', ou(paz, naoBloqueia)); igual(e.turno.ativo, 0); ok(podeConjurar(e, HG), 'ainda posso conjurar no turno seguinte');
   ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'as outras do fundo não são conjuráveis');
 });
-reprovada('Gonti, Lord of Luxury', 'quem olha as quatro cartas e escolhe qual exilar sou EU (o controlador de Gonti), não o oponente alvo', 'a pergunta "cavar" (qual exilar) é feita ao jogador ALVO (j 1, o dono do grimório), não a quem controla a Gonti', () => {
+prova('Gonti, Lord of Luxury', 'quem olha as quatro cartas e escolhe qual exilar sou EU (o controlador de Gonti), não o oponente alvo', () => {
   const e = gontiMesa(); M.avancar(e); conj(e, GO); ok(e.perg && e.perg.tipo === 'cavar', 'pergunta de exilar: ' + tipos(e)); igual(e.perg.j, 0, 'quem escolhe é o controlador da Gonti');
 });
 

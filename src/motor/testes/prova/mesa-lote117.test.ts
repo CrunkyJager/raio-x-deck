@@ -317,33 +317,35 @@ prova('Encroaching Dragonstorm', 'Dragão meu entrando por qualquer meio (não s
 // ───────── Oblivion Sower: {6} Eldrazi 5/8; ao conjurá-la, o oponente alvo exila as 4 cartas do topo do grimório e eu posso pôr quantos TERRENOS dele quiser (do exílio) no campo sob meu controle.
 const OS = 'Oblivion Sower';
 const topoOp = (e: any, ns: string[]) => { for (const n of ns) e.por(1, n, { zona: 'grimorio' }); };
+/** "any number": pega terreno por terreno até acabarem */
+const todosTerrenos = (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((x: any) => x.a !== 'nenhum') : -1;
 prova('Oblivion Sower', '{6} Eldrazi incolor 5/8; com 5 manas não conjura', () => {
   ok(!podeConjurar(cena({ campo: terrenos(5, 0, 'Wastes'), mao: [[0, OS], A] }), OS)); const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); joga(e, OS); const o = objN(e, 0, OS); ok(o); igual(pt(e, o), [5, 8]); ok(M.dadoDe(e, o).sub.includes('Eldrazi')); igual(M.coresEntre(e, [o]), []);
 });
 prova('Oblivion Sower', 'ao conjurar: oponente exila 4 do topo; os terrenos entre elas (Floresta, Ilha) vêm para o meu campo sob meu controle, o resto fica no exílio dele', () => {
-  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); const g = grim(e, 1); joga(e, OS);
+  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); const g = grim(e, 1); joga(e, OS, todosTerrenos);
   igual(grim(e, 1), g - 4, 'exilou 4'); igual(exilio(e, 1).slice().sort(), ['Grizzly Bears', 'Sol Ring'], 'os não-terrenos ficam exilados'); for (const n of ['Island', 'Forest']) { const t = objN(e, 0, n); ok(t, n + ' no meu campo'); igual(t.dono, 1, 'continua do oponente'); igual(t.ctrl, 0); }
 });
-reprovada('Oblivion Sower', '"quantos quiser": posso tomar só um dos dois terrenos exilados (o outro fica no exílio dele)', 'o "any number" vira sim/não (talvez): ou pega todos os terrenos ou nenhum; não há escolha de subconjunto', () => {
-  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); joga(e, OS, (p: any) => p.tipo === 'talvez' ? opcao('sim')(p) : -1);
+prova('Oblivion Sower', '"quantos quiser": posso tomar só um dos dois terrenos exilados (o outro fica no exílio dele)', () => {
+  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); joga(e, OS, (p: any) => p.tipo === 'escolherCarta' ? Math.max(p.ops.findIndex((x: any) => x.id !== undefined && e.objs[x.id].n === 'Island'), 0) : -1);
   igual([objN(e, 0, 'Island') ? 1 : 0, objN(e, 0, 'Forest') ? 1 : 0].reduce((a: number, b: number) => a + b, 0), 1, 'só um terreno');
 });
 prova('Oblivion Sower', 'dizendo não ("pode"): nenhum terreno vem; os quatro cartões ficam exilados', () => {
-  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); const g = grim(e, 1); joga(e, OS, (p: any) => p.tipo === 'talvez' ? opcao('nao')(p) : -1);
+  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); const g = grim(e, 1); joga(e, OS, (p: any) => p.tipo === 'escolherCarta' ? opcao('nenhum')(p) : -1);
   igual(exilio(e, 1).slice().sort(), ['Forest', 'Grizzly Bears', 'Island', 'Sol Ring']); igual(grim(e, 1), g - 4); ok(!objN(e, 0, 'Island') && !objN(e, 0, 'Forest'));
 });
 prova('Oblivion Sower', 'o texto diz "terrenos que ele possui no exílio" (não só os exilados agora): uma Montanha que já estava no exílio dele também vem; sem terreno nenhum, nada vem', () => {
-  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); e.por(1, 'Mountain', { zona: 'exilio' }); topoOp(e, ['Sol Ring', 'Grizzly Bears', 'Hill Giant', 'Storm Crow']); joga(e, OS, (p: any) => p.tipo === 'talvez' ? opcao('sim')(p) : -1);
+  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); e.por(1, 'Mountain', { zona: 'exilio' }); topoOp(e, ['Sol Ring', 'Grizzly Bears', 'Hill Giant', 'Storm Crow']); joga(e, OS, todosTerrenos);
   ok(objN(e, 0, 'Mountain'), 'Montanha antiga também vem'); igual(objN(e, 0, 'Mountain').dono, 1);
   const f = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); topoOp(f, ['Sol Ring', 'Grizzly Bears', 'Hill Giant', 'Storm Crow']); const t = noCampo(f, 0).length; joga(f, OS); igual(noCampo(f, 0).length, t + 1, 'só a Oblivion Sower entrou'); igual(exilio(f, 1).length, 4);
   const g = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A] }); g.por(0, 'Forest', { zona: 'exilio' }); topoOp(g, ['Sol Ring', 'Grizzly Bears', 'Hill Giant', 'Storm Crow']); joga(g, OS); ok(!objN(g, 0, 'Forest'), 'terreno MEU no meu exílio (dono = eu) não vem: só os que o oponente possui');
 });
 prova('Oblivion Sower', 'o gatilho é ao CONJURAR: contrariada pelo Counterspell, o oponente exila as 4 mesmo assim e os terrenos vêm ao meu campo; ela não entra', () => {
   const e = cena({ campo: [...terrenos(6, 0, 'Wastes'), [1, 'Island'], [1, 'Island']], mao: [[0, OS], [1, 'Counterspell'], A] }); topoOp(e, ['Sol Ring', 'Island', 'Grizzly Bears', 'Forest']); const g = grim(e, 1); M.avancar(e); conj(e, OS);
-  if (e.perg.tipo !== 'acao') resolveTudo(e, (p: any) => p.tipo === 'talvez' ? opcao('sim')(p) : -1); contra(e); ok(!objN(e, 0, OS), 'contrariada'); igual(grim(e, 1), g - 4, 'exilou 4 mesmo assim'); ok(objN(e, 0, 'Forest') && objN(e, 0, 'Island'), 'terrenos vieram');
+  if (e.perg.tipo !== 'acao') resolveTudo(e, todosTerrenos); contra(e); ok(!objN(e, 0, OS), 'contrariada'); igual(grim(e, 1), g - 4, 'exilou 4 mesmo assim'); ok(objN(e, 0, 'Forest') && objN(e, 0, 'Island'), 'terrenos vieram');
 });
 prova('Oblivion Sower', 'oponente com menos de 4 cartas: exila só as que tem (sem erro)', () => {
-  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A], grimorio: 0 }); e.por(1, 'Forest', { zona: 'grimorio' }); e.por(1, 'Grizzly Bears', { zona: 'grimorio' }); e.jogs[1].zonas.grimorio.length === 2; joga(e, OS, (p: any) => p.tipo === 'talvez' ? opcao('sim')(p) : -1);
+  const e = cena({ campo: terrenos(6, 0, 'Wastes'), mao: [[0, OS], A], grimorio: 0 }); e.por(1, 'Forest', { zona: 'grimorio' }); e.por(1, 'Grizzly Bears', { zona: 'grimorio' }); e.jogs[1].zonas.grimorio.length === 2; joga(e, OS, todosTerrenos);
   igual(grim(e, 1), 0); igual(exilio(e, 1), ['Grizzly Bears']); ok(objN(e, 0, 'Forest'), 'Floresta tomada');
 });
 

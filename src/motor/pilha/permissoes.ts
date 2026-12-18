@@ -9,14 +9,14 @@ export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
     for (const s of M.dadoDe(e, S).est || []) {
       if (s.modo !== 'podeJogar' || (s.de !== 'cemiterio' && s.de !== 'grimorio' && s.de !== 'exilio') || !s.afeta || typeof s.afeta !== 'object' || !M.filtroOk(s.afeta)) continue;
       if (s.de === 'grimorio' && (zonaFonte !== 'campo' || !s.afeta.topo)) continue;
-      if (s.de === 'exilio' && zonaFonte !== 'campo') continue;         // "cards exiled with Valgavoth": a fonte no campo   // do grimório: só a do topo, com a fonte no campo
+      if ((s.de === 'exilio' && zonaFonte === 'cemiterio') || (zonaFonte === 'exilio' && !(s.de === 'exilio' && s.afeta.este))) continue;         // "cards exiled with Valgavoth": a fonte no campo   // do grimório: só a do topo, com a fonte no campo
       if (zonaFonte === 'cemiterio' && !s.afeta.este) continue;      // no cemitério só vale a permissão para si mesma
       if (s.limite && S.permUso && S.permUso.t === e.turno.n && S.permUso.ts === S.ts) continue;   // "once during each of your turns" (Kess): já usou
       r.push({ s, ctx: { voce: j, este: S.id } });
     }
   };
   for (const id of e.campo) if (e.objs[id].ctrl === j) le(e.objs[id], 'campo');
-  for (const id of e.jogs[j].zonas.cemiterio) le(e.objs[id], 'cemiterio');
+  for (const z of ['cemiterio', 'exilio'] as const) for (const id of e.jogs[j].zonas[z]) if (!e.objs[id].faceBaixo) le(e.objs[id], z);   // exilio: Squee
   r.push(...M.permTemp(e, j)); if (mk) M.memo[mk] = r;   // + as de efeito temporário / emblema (fx/temporario.ts)
   return r;
 }

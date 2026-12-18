@@ -432,11 +432,11 @@ prova('Brainstealer Dragon', 'posso conjurar a carta exilada com mana de qualque
   const g = objN(e, 0, 'Hill Giant'); ok(g, 'entrou sob meu controle'); igual(g.dono, 1, 'o dono segue sendo o oponente'); ok(!exilio(e, 1).includes('Hill Giant'), 'saiu do exílio');
   const f = cena({ campo: [[0, BD], ...terrenos(3, 0, 'Wastes')], mao: [A] }); opTopo(f, 'Hill Giant'); passoFinal(f); aoMeuTurno(f); ok(!podeConjurar(f, 'Hill Giant'), 'com 3 manas não paga os 4');
 });
-reprovada('Brainstealer Dragon', 'permanente não terreno do oponente que entra sob meu controle: ele perde vida igual ao VM (Hill Giant conjurado do exílio dele: 4; Reanimate no Gigante do cemitério dele: 4)', 'o gatilho "entra sob seu controle" nunca dispara: nem conjurando a carta exilada nem com Reanimate o oponente perde vida', () => {
+prova('Brainstealer Dragon', 'permanente não terreno do oponente que entra sob meu controle: ele perde vida igual ao VM (Hill Giant conjurado do exílio dele: 4; Reanimate no Gigante do cemitério dele: 4)', () => {
   const e = cena({ campo: [[0, BD], ...terrenos(4, 0, 'Wastes')], mao: [A] }); opTopo(e, 'Hill Giant'); passoFinal(e); aoMeuTurno(e); const v0 = vida(e, 1); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Hill Giant'); resolveTudo(e); igual(vida(e, 1), v0 - 4, 'perdeu 4 (VM do Gigante)');
   const f = cena({ campo: [[0, BD], [0, 'Swamp']], mao: [[0, 'Reanimate'], A] }); noCemit(f, 'Hill Giant', 1); joga(f, 'Reanimate'); igual(vida(f, 1), 36, 'Reanimate: o oponente perde 4 também');
 });
-reprovada('Brainstealer Dragon', 'terreno exilado do oponente pode ser JOGADO (as cartas "podem ser jogadas", não só conjuradas): Forest exilado aparece como jogada de terreno', 'o terreno exilado nunca é oferecido como "terreno" (só as mágicas exiladas aparecem para conjurar)', () => {
+prova('Brainstealer Dragon', 'terreno exilado do oponente pode ser JOGADO (as cartas "podem ser jogadas", não só conjuradas): Forest exilado aparece como jogada de terreno', () => {
   const e = cena({ campo: [[0, BD]], mao: [A] }); opTopo(e, 'Forest'); passoFinal(e); ok(exilio(e, 1).includes('Forest')); aoMeuTurno(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Forest'); resolveTudo(e); ok(objN(e, 0, 'Forest'), 'joguei o terreno do oponente');
 });
 prova('Brainstealer Dragon', 'permanente MEU que entra não custa vida ao oponente (Grizzly Bears da mão)', () => {
@@ -686,7 +686,7 @@ prova('Squee, the Immortal', '{1}{R}{R} Goblin lendário 2/1 vermelho, da mão',
 prova('Squee, the Immortal', 'conjura do CEMITÉRIO: volta ao campo e sai do cemitério', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); noCemit(e, SQ); ok(podeConjurar(e, SQ), 'oferecida do cemitério'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SQ); resolveTudo(e); ok(objN(e, 0, SQ), 'em campo'); ok(!cemit(e).includes(SQ), 'saiu do cemitério');
 });
-reprovada('Squee, the Immortal', 'conjura do EXÍLIO ("from your graveyard or from exile"): a carta exilada aparece como jogada de conjurar e volta ao campo', 'a conjuração do exílio nunca é oferecida (só a do cemitério funciona), nem para a carta recém-exilada do campo', () => {
+prova('Squee, the Immortal', 'conjura do EXÍLIO ("from your graveyard or from exile"): a carta exilada aparece como jogada de conjurar e volta ao campo', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); e.por(0, SQ, { zona: 'exilio' }); ok(podeConjurar(e, SQ), 'oferecida do exílio'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SQ); resolveTudo(e); ok(objN(e, 0, SQ), 'em campo'); ok(!exilio(e).includes(SQ), 'saiu do exílio');
 });
 prova('Squee, the Immortal', 'imortal na prática: morre (Lightning Bolt) e volta do cemitério para o campo no mesmo turno, de novo e de novo', () => {

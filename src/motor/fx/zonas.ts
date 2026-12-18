@@ -226,7 +226,7 @@ Object.assign(H, {
     },
   },
   cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
@@ -242,7 +242,7 @@ Object.assign(H, {
       const plano: any[] = [], resto: any[] = [];
       let pegos = 0;
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j };
+        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j }, dec = f.decide === 'voce' ? ctx.voce : j;   // dec: quem escolhe (Gonti)
         const bateEm = (filt: Filtro) => new Set(M.objetosQue(e, { ...filt, zona: 'grimorio', dono: 'voce' }, c2).map(o => o.id));
         let vistos;                                                 // do topo para baixo
         if (f.ateAchar) {                                           // revela até achar qtd que batem (o grimório pode acabar antes)
@@ -258,14 +258,14 @@ Object.assign(H, {
         const tira = (ids: number[]) => { sobra = sobra.filter(id => !ids.includes(id)); };
         if (f.destinos) {                                           // Expressive Iteration: 1 na mão, 1 no exílio, o resto no fundo
           for (const d of f.destinos) {
-            const vai = escolherN(ask, j, 'destino', sobra, Math.min(d.qtd || 1, sobra.length), { podeMenos: !!f.talvez, ctx: { para: d.para } });
+            const vai = escolherN(ask, dec, 'destino', sobra, Math.min(d.qtd || 1, sobra.length), { podeMenos: !!f.talvez, ctx: { para: d.para } });
             tira(vai);
             for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
           }
         } else if (f.pega !== 0) {
           let vai;
-          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice(); else if (f.pegaAoAcaso) vai = cand.length ? [cand[Math.floor(M.aleat(e) * cand.length)]] : [];   // sorteada (Getaway Barrel)
-          else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate === 'qualquer' ? cand.length : f.pega.ate; vai = escolherN(ask, j, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: M.vagasCavar(e, f) } : {}) }); }
+          if (f.pega === 'tudo') vai = f.talvez && cand.length && ask!(dec, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar' }).a === 'nao' ? [] : cand.slice(); else if (f.pegaAoAcaso) vai = cand.length ? [cand[Math.floor(M.aleat(e) * cand.length)]] : [];   // sorteada (Getaway Barrel)
+          else { const n = typeof f.pega === 'number' ? f.pega : f.pega.ate === 'qualquer' ? cand.length : f.pega.ate; vai = escolherN(ask, dec, 'cavar', cand, Math.min(n, cand.length), { podeMenos: !!f.talvez || typeof f.pega !== 'number', ctx: { para: f.para }, ...(f.umDeCada ? { vagas: M.vagasCavar(e, f) } : {}) }); }
           tira(vai);
           for (const id of vai) plano.push({ id, j, para: f.para, virada: !!f.virada }); if (!vai.length) M.cavarSenao(e, f, j, vistos, plano, ask);
         }

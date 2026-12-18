@@ -120,7 +120,7 @@ Object.assign(H, {
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};
       const gat = (f.gat || []).map((g: Gatilho) => g.jogAlvo === undefined ? g
         : { ...g, _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 });
-      (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat, n, este, ids, ...prox, fim, ts: ++e.ts });
+      (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat, n, ...(f.emblema ? { emb: true } : {}), este, ids, ...prox, fim, ts: ++e.ts });
     },
   },
 });

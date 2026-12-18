@@ -448,14 +448,14 @@ const respondeAoAtaque = (e: any, n: string, conjura = false) => { e.turno.ativo
 prova('Cunning Rhetoric', 'na hora (turno dele, depois do ataque): conjuro a Lightning Bolt exilada com uma Ilha (mana de qualquer cor); o dano vai ao rosto dele e a carta vai ao cemitério do dono', () => {
   const e = cena({ campo: [[0, CR], [0, 'Island'], [1, GB]], mao: [A] }); topoDele(e, LB); ok(respondeAoAtaque(e, LB, true), 'Bolt conjurável com a Ilha'); igual(vida(e, 1), 37); ok(cemit(e, 1).includes(LB), 'cemitério do dono (dele)'); ok(!exilio(e, 1).includes(LB));
 });
-reprovada('Cunning Rhetoric', 'a carta exilada segue jogável nos turnos seguintes ("pode jogá-la enquanto ela permanecer exilada"): Bolt exilada no turno dele, no meu turno a Ilha a paga', 'a permissão acaba no fim do turno (dura: fimDoTurno no banco); o Oracle diz enquanto permanecer exilada', () => {
+prova('Cunning Rhetoric', 'a carta exilada segue jogável nos turnos seguintes ("pode jogá-la enquanto ela permanecer exilada"): Bolt exilada no turno dele, no meu turno a Ilha a paga', () => {
   const e = cena({ campo: [[0, CR], [0, 'Island'], [1, GB]], mao: [A] }); topoDele(e, LB); eleAtaca(e); ok(exilio(e, 1).includes(LB));
   andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0, 'meu turno'); ok(podeConjurar(e, LB), 'conjurável no meu turno'); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 37);
 });
 prova('Cunning Rhetoric', 'sem a mana de qualquer cor não valeria: a carta do oponente só é conjurável com ela (sem o encantamento outra Bolt exilada não aparece)', () => {
   const e = cena({ campo: [[0, 'Island']], mao: [A] }); e.por(1, LB, { zona: 'exilio' }); ok(!podeConjurar(e, LB), 'sem Cunning Rhetoric não posso jogar a carta exilada dele');
 });
-reprovada('Cunning Rhetoric', 'terreno exilado também pode ser jogado ("você pode jogar essa carta"): Mountain do topo dele entra no meu campo na minha jogada de terreno', 'a permissão acaba no fim do turno do ataque (dura: fimDoTurno): no meu turno o terreno exilado não é oferecido', () => {
+prova('Cunning Rhetoric', 'terreno exilado também pode ser jogado ("você pode jogar essa carta"): Mountain do topo dele entra no meu campo na minha jogada de terreno', () => {
   const e = cena({ campo: [[0, CR], [1, GB]], mao: [A] }); topoDele(e, 'Mountain'); eleAtaca(e); ok(exilio(e, 1).includes('Mountain'));
   andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'principal1'); M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Mountain'); ok(k >= 0, 'oferece jogar o terreno exilado: ' + tipos(e));
 });

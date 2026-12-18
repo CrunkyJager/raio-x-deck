@@ -135,15 +135,15 @@ function atrasados(e: Estado, ev: Evento) {
   e.atras = e.atras.filter(A => !A.feito);
 }
 // gatilho de emblema (114.4) e de efeito temporário (603.7a: "neste turno, sempre que…"): vive em e.efTemp, sem objeto
-// no campo; dispara toda vez (não é o atrasado de uma vez só) enquanto o efeito durar. A fonte é o emblema: fonte -1.
+// no campo; dispara toda vez (não é o atrasado de uma vez só) enquanto o efeito durar. Emblema: fonte -1.
 function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os criados depois (mana paga na própria conjuração, Magus Lucea Kane)
-  if (!e.efTemp || !e.efTemp.length) return;
-  for (const t of e.efTemp) {
+  for (const t of e.efTemp || []) {
     if (!t.gat || !t.gat.length || t.ts <= desde) continue;
-    const F = { id: -1, ctrl: t.ctrl, ts: t.ts, movidos: t.ids || undefined };
+    const S = !t.emb && t.este && e.objs[t.este.id], id = S && S.ts === t.este!.ts ? S.id : -1;   // 603.7d: a fonte é quem criou o efeito
+    const F = { id, ctrl: t.ctrl, ts: t.ts, movidos: t.ids || undefined };
     for (const g of t.gat) {
-      if (!bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: -1, ev })) continue;
-      e.pend.push({ fonte: -1, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined } });
+      if (!bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue;
+      e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined } });
     }
   }
 } M.temporariosNovos = temporarios;

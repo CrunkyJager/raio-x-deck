@@ -356,8 +356,8 @@ prova('Eclipsed Realms', 'escolhido Goblin: paga Goblin Guide {R}, não Llanowar
 prova('Eclipsed Realms', 'a mana incolor {C} paga qualquer coisa genérica: Grizzly Bears {1}{G} com Realms (Elf) + Floresta', () => {
   const e = realms('Elf', [[0, 'Forest']], [[0, 'Grizzly Bears']]); ok(podeConjurar(e, 'Grizzly Bears'), 'Realms dá {C} para o genérico'); const f = realms('Elf', [[0, 'Wastes']], [[0, 'Grizzly Bears']]); ok(!podeConjurar(f, 'Grizzly Bears'), 'sem {G} de verdade: a mana colorida do Realms só vale para Elfo');
 });
-reprovada('Eclipsed Realms', 'vale também para HABILIDADE de fonte do tipo: Battle Cry Goblin {1}{R} com Realms Goblin + Wastes; com Realms Elf não', 'a mana colorida só vale para mágicas do tipo escolhido: a ativada {1}{R} do Battle Cry Goblin (Goblin) não é oferecida com o Realms Goblin + Wastes (a Montanha + Wastes paga)', () => {
-  const c = cena({ campo: [[0, 'Battle Cry Goblin'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); ok(temAtivar(c, 'Battle Cry Goblin'), 'controle: {1}{R} com Montanha + Wastes'); const e = realms('Goblin', [[0, 'Battle Cry Goblin'], [0, 'Wastes']]); ok(temAtivar(e, 'Battle Cry Goblin'), 'Goblin: ativa'); const f = realms('Elf', [[0, 'Battle Cry Goblin'], [0, 'Wastes']]); ok(!temAtivar(f, 'Battle Cry Goblin'), 'Elf: o {R} não pode');
+prova('Eclipsed Realms', 'vale também para HABILIDADE de fonte do tipo: Battle Cry Goblin {1}{R} com Realms Goblin + Wastes; com Realms Elf não', () => {
+  const c = cena({ campo: [[0, 'Battle Cry Goblin'], [0, 'Mountain'], [0, 'Wastes']], mao: [A] }); ok(temAtivar(c, 'Battle Cry Goblin'), 'controle: {1}{R} com Montanha + Wastes'); const e = realms('Goblin', [[0, 'Battle Cry Goblin'], [0, 'Wastes']]); ok(temAtivar(e, 'Battle Cry Goblin'), 'Goblin: ativa'); const f = realms('Elf', [[0, 'Wastes']]); f.por(0, 'Battle Cry Goblin'); ok(!temAtivar(f, 'Battle Cry Goblin'), 'Elf: o {R} não pode');
 });
 
 // ───────── Summer Bloom: {1}{G} feitiço. Você pode jogar até três terrenos adicionais neste turno.

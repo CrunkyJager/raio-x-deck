@@ -16,3 +16,24 @@ M.naoAtacaEst = (e: Estado, id: number): number[] => {
 };
 // "can't be sacrificed" (Alexios, CR 701.21): fora das escolhas de sacrifício (efeito e custo) e o sacrifício dito não acontece
 M.naoSacrificavel = (e: Estado, o: Obj) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'naoPodeSerSacrificada' && s.afeta === 'este');
+/** 508.1d/508.1h (Baird, Propaganda): dá para declarar id → t pagando também o imposto das já declaradas em decl? Quem não fecha nem é
+ *  oferecida. soma: a escolhida entra na conta (atacar com todas até onde a mana dá). */
+M.pagaAtaque = (e: Estado, a: number, decl: Record<string, any>) => {
+  const taxa = M.indiceCampo(e).est.some((id: number) => e.objs[id]?.zona === 'campo'
+    && (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'ataqueCusta'));
+  if (!taxa) return () => true;
+  const junta = (x: any, y: any) => ({ g: x.g + y.g, p: [...x.p, ...y.p] }), memo = new Map<string, boolean>();
+  let ja = Object.keys(decl).reduce((s, k) => junta(s, M.custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k])), { g: 0, p: [] as string[] });
+  return (id: number, t: any, soma = false) => {
+    const c = M.custoCombate(e, 'ataqueCusta', e.objs[id], t); if (!c.g && !c.p.length) return true;
+    const tot = junta(ja, c), k = tot.g + '|' + tot.p.join(',');
+    if (!memo.has(k)) memo.set(k, !!M.planoPagar(e, a, tot));
+    if (soma && memo.get(k)) ja = tot;
+    return memo.get(k)!;
+  };
+};
+/** agente: entre as opções de carta, a de maior valor de mana ('nenhum' por último) */
+M.maiorVm = (e: Estado, ops: any[]): number => {
+  let b = 0, bv = -2; ops.forEach((op, i) => { const v = op.id === undefined ? -1 : M.dadoDe(e, e.objs[op.id]).vm || 0; if (v > bv) { bv = v; b = i; } });
+  return b;
+};

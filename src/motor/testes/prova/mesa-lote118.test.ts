@@ -517,8 +517,9 @@ prova('Bloodthirster', 'combate extra DEPOIS desta fase (dois combates no turno)
   const e = cena({ campo: [[0, BT]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, BT)); fecha(e, 'atacar'); andaAte(e, 'principal2');
   igual(e.turno.combates, 2, 'houve um segundo combate'); igual(vida(e, 1), 34, 'só um ataque de 6'); ok(!objN(e, 0, BT).virada, 'continua desvirado');
 });
-reprovada('Bloodthirster', 'com três jogadores: no combate extra pode atacar o OUTRO oponente (não o mesmo): 6 em cada um', 'no combate extra nenhum ataque é oferecido mesmo havendo um jogador que ele ainda não atacou (três jogadores: o segundo oponente fica em 40)', () => {
-  const e = cena({ jogs: 3, campo: [[0, BT]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, BT), { jog: 1 }); fecha(e, 'atacar'); igual([vida(e, 1), vida(e, 2)], [34, 34]);
+prova('Bloodthirster', 'com três jogadores: no combate extra pode atacar o OUTRO oponente (não o mesmo): 6 em cada um', () => {
+  const e = cena({ jogs: 3, campo: [[0, BT]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, BT), { jog: 1 }); ate(e, 'atacar'); igual(e.turno.combates, 2, 'segundo combate do turno');
+  igual(e.perg.ops.filter((o: any) => o.a === 'atacar').map((o: any) => o.jog), [2], 'no combate extra só o jogador 2'); atacaCom(e, objN(e, 0, BT), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual([vida(e, 1), vida(e, 2)], [34, 34]);
 });
 prova('Bloodthirster', 'atropelando por cima de um bloqueador que voa (Serra Angel 4/4): 2 de dano ao jogador contam como dano de combate ao jogador (desvira e há combate extra)', () => {
   const e = cena({ campo: [[0, BT], [1, SA]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, BT)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1);
