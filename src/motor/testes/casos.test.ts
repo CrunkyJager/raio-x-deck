@@ -11133,8 +11133,17 @@ caso('603.2', "lote 47 (modelos): Kokusho morre — cada oponente perde 5 e eu g
 caso('603.2', "lote 47 (modelos): Horn of Greed — quem joga terreno compra (o oponente também)", () => {
   const e = cena({ campo: [[0, 'Horn of Greed']], mao: [[1, 'Forest']], passo: 'principal1' }); e.pend = [];
   const m1 = e.jogs[1].zonas.mao.length, g1 = e.jogs[1].zonas.grimorio.length;
-  M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
-  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length], [m1, 1], 'o terreno saiu da mão e ele comprou 1');
+  const m0 = e.jogs[0].zonas.mao.length; M.jogarTerreno(e, 1, e.jogs[1].zonas.mao[0]); M.avancar(e); resolveCom(e);
+  // a cena avança até o turno dele (compra do turno = 1) e a Horn dá mais 1 a ELE; o dono da Horn não compra
+  igual([e.jogs[1].zonas.mao.length, g1 - e.jogs[1].zonas.grimorio.length, e.jogs[0].zonas.mao.length], [m1 + 1, 2, m0], 'o terreno saiu da mão e ele comprou 1 (além da compra do turno)');
+});
+caso('603.2', "gatilho de jogador sem 'jog' vale só para você: se o efeito mira o jogador do evento ('doEvento'), o 'jog' tem de estar escrito (\"a player\" = qualquer; Horn of Greed)", () => {
+  // os eventos de jogador cujo padrão é 'voce' (gatilhos.ts bateEv): sem 'jog', 'doEvento' é sempre você e o texto "that player" não faz sentido
+  const PADRAO_VOCE = new Set(['cicla', 'jogaTerreno', 'prolifera', 'rolaDado', 'sala', 'completaMasmorra', 'tomaIniciativa', 'procura', 'portador', 'ganhaVida', 'perdeVida', 'perdeJogo', 'crime']);
+  const temDoEvento = (x: any): boolean => Array.isArray(x) ? x.some(temDoEvento) : !!x && typeof x === 'object' && Object.entries(x).some(([k, v]) => (['quem', 'jog'].includes(k) && v === 'doEvento') || temDoEvento(v));
+  const gatilhos = (x: any): any[] => Array.isArray(x) ? x.flatMap(gatilhos) : x && typeof x === 'object' ? [...(typeof x.ev === 'string' && Array.isArray(x.fx) ? [x] : []), ...Object.values(x).flatMap(gatilhos)] : [];
+  const ruins = Object.entries(banco.db).filter(([, c]) => gatilhos(c).some(g => PADRAO_VOCE.has(g.ev) && g.jog === undefined && temDoEvento(g.fx))).map(([n]) => n);
+  igual(ruins, [], 'cartas com gatilho de jogador sem jog e efeito em doEvento');
 });
 caso('603.2', "lote 47 (modelos): Venser's Journal — na minha manutenção ganho 1 por carta na mão", () => {
   const e = cena({ campo: [[0, "Venser's Journal"]], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.pend = [];
