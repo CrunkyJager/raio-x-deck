@@ -850,7 +850,8 @@ button.pg-pac { cursor: pointer; } button.pg-pac.on { border-color: #e8c15a; box
 /* T53: tela cheia da partida — camada fixa do tamanho da janela; nada rola e os botões não mudam de lugar */
 html:has(.ja.cheia) { overflow: hidden; }
 .ja.cheia { position: fixed; inset: 0; z-index: 25; height: 100dvh; box-sizing: border-box; border: 0; border-radius: 0; padding: 8px 12px; gap: 6px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; overflow: clip; }  /* clip: o foco num botão não rola a mesa */
-.ja-topo { display: flex; align-items: center; gap: 8px; } .ja-topo .ja-fases { flex: 1; } .ja-tb { display: flex; gap: 6px; flex: none; }
+.ja-topo { display: flex; align-items: center; gap: 8px; } .ja-topo .ja-fases { flex: 1; } .ja-tb { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) { .ja-topo { flex-wrap: wrap; } .ja-topo .ja-fases { flex-basis: 100%; } .ja-tb { flex: 1 1 100%; justify-content: flex-start; } }   /* celular: a barra de cima quebra linha (Som, Tela cheia e Ajustar ficavam fora da tela) */
 .ja.cheia .ja-mesa { min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .ja.cheia .ja-mao { height: clamp(116px, 15vh, 176px); padding-top: 12px; } .ja.cheia .jc.mao { width: clamp(74px, 10.5vh, 112px); }
 .ja.cheia .ja-campo::after, .ja.cheia .ja-outros::after, .ja.cheia .ja-lug .ja-terras::after { content: none; }
