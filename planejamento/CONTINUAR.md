@@ -7,6 +7,10 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~13h — v0.324.0
+- **v0.324** = carta condicional vale menos (Teferi's Response, Voidmage Apprentice, Glimmer Lens). Bateria verde (Vitest 11271, erros 0), banco de 30 +0,50 (era +0,68, erro ±0,47).
+- **Em teste (ramo v326-suave):** trocar o degrau da nota 0,6 (a carta contava cheio no plano ou nada) por passagem aos poucos. Banco de 30 na nuvem: run 50330266467.
+
 ## 18/12 ~12h30 — v0.323.0
 - **v0.323** = remoção por habilidade conta o custo de ativar (Venat), dano pela mesa vale menos (Kabira Takedown). Bateria verde (Vitest 11269), banco de 30 +0,68 (era +0,75, erro ±0,48).
 - **Testado e reprovado (ramo v324):** segurar as melhores proteções (Lightning Greaves, Heroic Intervention) até o meio da faixa e a contramágica boa. O banco de 30 caiu de +0,68 para +0,02, com 3 decks piorando. Não entrou.
