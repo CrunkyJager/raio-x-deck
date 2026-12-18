@@ -941,6 +941,15 @@ html:has(.ja.cheia) { overflow: hidden; }
 .jc.ok { box-shadow: 0 0 0 2px var(--verde), 0 0 18px rgba(95, 211, 141, .8); }
 .jc.atk.atkNovo { animation: x1Atk 1.2s ease-in-out 2; }   /* reporte kanQQELi (16/12): pisca 2 vezes quando começa a atacar, depois fica só a borda */
 .jc.entra, .ja-tc.entra { animation: x1Entra .6s cubic-bezier(.2, 1.4, .4, 1); }
+/* alvo clicando na mesa (plano mesa-amigos 6.3): os alvos acendem em vermelho, o resto apaga um pouco; preso (Aura/Equipamento) sobe para dar para tocar */
+.ja.am-on .am-ok { cursor: crosshair; outline: 3px solid #ff6b5e; outline-offset: 1px; box-shadow: 0 0 16px rgba(255, 107, 94, .85); animation: amPulsa 1.4s ease-in-out infinite; }
+.ja.am-on .am-ok:hover { outline-color: #ffd36b; box-shadow: 0 0 22px rgba(255, 211, 107, .95); }
+.ja.am-on .ja-bar.am-ok { border-radius: 8px; }
+.ja.am-on .ja-lug .jc:not(.am-ok):not(:has(.am-ok)), .ja.am-on .ja-tc:not(.am-ok) { filter: brightness(.6); }
+.jc-pilha > .jc.an.am-sobe { z-index: 6; transform: translateY(-45%); }
+.am-dica { margin: 4px 0 0; color: #ffb3aa; font-weight: 600; }
+@keyframes amPulsa { 50% { box-shadow: 0 0 6px rgba(255, 107, 94, .45); } }
+@media (prefers-reduced-motion: reduce) { .ja.am-on .am-ok { animation: none; } }
 /* escolha com cartas: janela grande em carrossel */
 .ja-z.abre { cursor: pointer; } .ja-z.abre:hover { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(200, 155, 60, .35); }
 .ja-pilha { width: 100%; box-sizing: border-box; text-align: left; margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(10, 16, 32, .75); border: 1px solid #2a3b60; max-height: 38vh; overflow: auto; }
