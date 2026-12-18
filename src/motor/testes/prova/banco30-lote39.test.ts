@@ -119,7 +119,7 @@ prova('Archangel of Tithes', 'voar; desvirada: atacar o dono custa {1} por criat
   const e = cena({ campo: [[1, 'Archangel of Tithes'], [0, 'Grizzly Bears'], [0, 'Wastes']] }); ok(M.temKw(e, objN(e, 1, 'Archangel of Tithes'), 'voar'), 'voar');
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); igual(e.perg && e.perg.tipo, 'custoCombate', 'pergunta o custo'); igual(e.perg.ctx.custo, { g: 1, p: [] });
   M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'pagar')); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 38, 'pagou e bateu');
-  const s = cena({ campo: [[1, 'Archangel of Tithes'], [0, 'Grizzly Bears']] }); ataca(s, ['Grizzly Bears']); igual(vida(s, 1), 40, 'sem {1}, não ataca');
+  const s = cena({ campo: [[1, 'Archangel of Tithes'], [0, 'Grizzly Bears']] }); andaAte(s, 'principal2', (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'atacar') : -1); igual(vida(s, 1), 40, 'sem {1}, não ataca');
   const v = cena({ campo: [[1, 'Archangel of Tithes', { virada: true }], [0, 'Grizzly Bears']] }); ataca(v, ['Grizzly Bears']); igual(vida(v, 1), 38, 'Arcanjo virado: ataque livre');
   const b = cena({ campo: [[0, 'Archangel of Tithes'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); ate(b, 'atacar'); atacaCom(b, objN(b, 0, 'Archangel of Tithes')); atacaCom(b, objN(b, 0, 'Grizzly Bears')); fecha(b, 'atacar');
   andaAte(b, 'principal2'); igual(vida(b, 1), 40 - 3 - 2, 'oponente sem mana não bloqueia'); ok(noCampo(b, 0).includes('Grizzly Bears'), 'Bears vivo');

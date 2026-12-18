@@ -200,13 +200,15 @@ prova('Greater Auramancy', 'criatura encantada sua tem manto', () => {
 });
 
 // ---------- imposto de ataque ----------
+/** declara todo ataque que for oferecido */
+const todasAtacam = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'atacar') : -1;
 for (const t of ['Ghostly Prison', 'Propaganda']) {
   prova(t, 'atacar você custa {2} por criatura', () => {
     const e = cena({ campo: [[1, t], [0, 'Grizzly Bears'], ...terrenos(2, 0, 'Wastes')] });
     ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
     igual(e.perg && e.perg.tipo, 'custoCombate', 'pergunta o custo'); igual(e.perg.ctx.custo, { g: 2, p: [] });
     M.responder(e, pagar(e.perg)); andaAte(e, 'principal2'); igual(e.jogs[1].vida, 38);
-    const s = cena({ campo: [[1, t], [0, 'Grizzly Bears'], [0, 'Wastes']] }); ataca(s, ['Grizzly Bears']); igual(s.jogs[1].vida, 40, 'sem {2}, não ataca');
+    const s = cena({ campo: [[1, t], [0, 'Grizzly Bears'], [0, 'Wastes']] }); andaAte(s, 'principal2', todasAtacam); igual(s.jogs[1].vida, 40, 'sem {2}, não ataca');
   });
 }
 prova('Sphere of Safety', 'atacar você custa {X} por criatura (X = encantamentos do defensor)', () => {

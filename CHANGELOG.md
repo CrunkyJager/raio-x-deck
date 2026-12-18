@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.326.0 — 18/12/2026 · Carta do oponente que entra do seu lado já conta como sua
+- Mesa: permanente do oponente que entra sob o seu controle (Reanimate, roubar do exílio) já dispara "quando entra sob o seu controle" (Impact Tremors, Brainstealer Dragon). Antes contava como dele.
+- Mesa: com Propaganda, Ghostly Prison ou Baird, só aparece para atacar quem a mana paga. Antes, escolher uma a mais cancelava o ataque inteiro.
+- Cartas completas: The Eternal Wanderer, Grist, Chandra (Chill of Compliance), Gonti, Lord of the Void, Squee, Massacre Girl, Sowing Mycospawn, Cunning Rhetoric, Oblivion Sower e Eclipsed Realms.
+- Cargo Ship, Fabrication Foundry e Orb of Dragonkind: a mana restrita também paga habilidade.
+- Robô: em "ponha até N cartas no campo", agora põe (antes não punha nenhuma).
+- Banco de 30: média +1,62 (era +1,40; erro ±0,48), 6 melhoram e 1 piora.
+
 ## v0.325.0 — 18/12/2026 · Notas das cartas mais justas: X, reforço e três oponentes por rodada
 - Trocas: a passagem da carta entre função básica e plano é aos poucos; era um degrau na nota 0,6, e carta um pouco pior podia entrar mais.
 - Leitura de carta: o X e o reforço (Kicker) contam no custo. Blaze valia como remoção de 1 mana e Illuminate como "compra 3 por 1".

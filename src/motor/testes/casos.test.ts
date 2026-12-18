@@ -7783,8 +7783,9 @@ caso('508.1h', 'Ghostly Prison: atacar paga {2} por criatura (508.1d/g–h); sem
   ate(f, 'atacar'); atacaCom(f, objN(f, 0, 'Grizzly Bears')); fecha(f, 'atacar'); respC(f, x => x.a === 'naoPagar');
   ateFimCombate(f); igual(f.jogs[1].vida, 40, 'não pagou: não atacou');
   const g = mk(0);                                                            // 1 Mountain: não fecha, nem pergunta
-  ate(g, 'atacar'); atacaCom(g, objN(g, 0, 'Grizzly Bears')); fecha(g, 'atacar');
-  ok(!g.perg || g.perg.tipo !== 'custoCombate', 'sem mana não pergunta'); ateFimCombate(g); igual(g.jogs[1].vida, 40);
+  let pediu = false; for (let k = 0; k < 60 && g.turno.passo !== 'principal2'; k++) { M.avancar(g, PARA2); if (!g.perg) continue;
+    if (['atacar', 'custoCombate'].includes(g.perg.tipo)) pediu = true; M.responder(g, 0, PARA2); }
+  ok(!pediu, 'sem mana nem oferece o ataque, nem pergunta o custo'); igual(g.turno.passo, 'principal2'); igual(g.jogs[1].vida, 40);
 });
 caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a taxada (não só a tira) e pode atacar o planeswalker, que não custa', () => {
   const e = combate([[1, 'Ghostly Prison'], [1, 'Liliana of the Veil'], [0, 'Grizzly Bears'], ...terras(1)]);
@@ -7799,27 +7800,27 @@ caso('508.1', 'Ghostly Prison: quem não paga refaz a declaração inteira sem a
   ateFimCombate(e); igual(e.jogs[1].vida, 40, 'jogador sem dano'); ok(li.zona !== 'campo' || li.marc.loyalty < lea, 'Liliana levou o dano');
 });
 caso('508.1d', 'Ghostly Prison com mana para uma só: refeita a declaração, quem "ataca se puder" e ficou de fora não segura o "pronto", e o "todos" não aparece sem quem possa (laço da Giada no banco de 30)', () => {
-  // ordem no campo: o Urso fica com o {2} (a cobrança tira as de custo maior do fim); o Hill Giant e o Cyclops saem
+  // declarado o Urso, o {2} acabou: o Hill Giant e o Cyclops nem são oferecidos (508.1h) e a declaração fecha sozinha
   const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Bloodrock Cyclops'], ...terras(1)]);
   e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
   const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant'), cy = objN(e, 0, 'Bloodrock Cyclops');
   ate(e, 'atacar');
   ok(!e.perg.ops.some(x => x.a === 'pronto'), 'o Cyclops tem que atacar: sem "pronto" de início');
-  atacaCom(e, gb); atacaCom(e, hg);                     // o Cyclops entra sozinho (única opção e obrigatória)
+  ok(e.perg.ops.some(x => x.a === 'atacar' && x.id === hg.id) && e.perg.ops.some(x => x.a === 'atacar' && x.id === cy.id), 'antes de declarar, as três podem');
+  atacaCom(e, gb);
   igual(e.perg && e.perg.tipo, 'custoCombate', 'pergunta o {2} de uma'); igual(e.perg.ctx.custo, { g: 2, p: [] });
-  respC(e, x => x.a === 'naoPagar');                    // não paga: as três ficam de fora e nenhuma tem outro alvo
-  ok(!e.perg || e.perg.tipo !== 'atacar', 'ninguém pode atacar: não refaz');
+  respC(e, x => x.a === 'naoPagar');                    // não paga: o Urso fica de fora e a declaração é refeita com as outras duas
+  for (let k = 0; k < 4 && e.perg && ['atacar', 'custoCombate'].includes(e.perg.tipo); k++) {
+    ok(!e.perg.ops.some(x => x.a === 'atacar' && x.id === gb.id), 'o Urso não volta');
+    if (e.perg.tipo === 'atacar') M.responder(e, 0, PARA2); else respC(e, x => x.a === 'naoPagar'); }
   ateFimCombate(e); igual(e.jogs[1].vida, 40, 'ninguém atacou');
   const f = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Bloodrock Cyclops'], ...terras(1)]);
   f.campo.forEach(id => { if (f.objs[id].ctrl === 0 && f.objs[id].n === 'Mountain') f.objs[id].virada = false; });
   const gb2 = objN(f, 0, 'Grizzly Bears'), hg2 = objN(f, 0, 'Hill Giant'), cy2 = objN(f, 0, 'Bloodrock Cyclops');
-  ate(f, 'atacar'); atacaCom(f, gb2); atacaCom(f, hg2);
-  respC(f, x => x.a === 'pagar');                       // paga o Urso; Hill Giant e Cyclops ficam de fora e a declaração é refeita
-  igual(f.perg && f.perg.tipo, 'atacar', 'refaz a declaração'); atacaCom(f, gb2, { jog: 1 });
-  // sobra só o "pronto" (as de fora não atacam, o Cyclops não é requisito) e a declaração fecha sozinha. Antes sobrava
+  ate(f, 'atacar'); atacaCom(f, gb2);
+  // sobra só o "pronto" (as sem mana não são oferecidas, o Cyclops não é requisito) e a declaração fecha sozinha. Antes sobrava
   // só um "todos" que não declarava ninguém, respondido sozinho, para sempre (Giada, partida 142 do banco de 30)
   ok(!f.perg || f.perg.tipo !== 'atacar', 'a declaração fechou');
-  // 508.1h: a mana só sai na declaração final — o "pagar" da declaração refeita não gastou nada; cobra de novo
   igual(f.perg && f.perg.tipo, 'custoCombate', 'cobra a declaração final'); igual(f.perg.ctx.custo, { g: 2, p: [] });
   respC(f, x => x.a === 'pagar');
   igual(f.campo.filter(id => f.objs[id].n === 'Mountain' && f.objs[id].virada).length, 2, 'pagou uma vez só ({2})');
@@ -7829,8 +7830,8 @@ caso('508.1h', 'Ghostly Prison: quem desiste do pagamento na declaração refeit
   const e = combate([[1, 'Ghostly Prison'], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terras(1)]);
   e.campo.forEach(id => { if (e.objs[id].ctrl === 0 && e.objs[id].n === 'Mountain') e.objs[id].virada = false; });
   const gb = objN(e, 0, 'Grizzly Bears'), hg = objN(e, 0, 'Hill Giant');
-  ate(e, 'atacar'); atacaCom(e, gb); atacaCom(e, hg); fecha(e, 'atacar');   // as duas: {4} não fecha com 2 terras; o Hill Giant sai
-  respC(e, x => x.a === 'pagar');                                  // aceita pagar o {2} do Urso, mas a declaração é refeita
+  ate(e, 'atacar'); atacaCom(e, hg); fecha(e, 'atacar');   // só cabe uma: o Urso deixa de ser oferecido
+  respC(e, x => x.a === 'naoPagar');                               // desiste do Hill Giant: a declaração é refeita com o Urso
   igual(e.campo.filter(id => e.objs[id].n === 'Mountain' && e.objs[id].virada).length, 0, 'nada pago ainda');
   atacaCom(e, gb); fecha(e, 'atacar'); respC(e, x => x.a === 'naoPagar');
   igual(e.campo.filter(id => e.objs[id].n === 'Mountain' && e.objs[id].virada).length, 0, 'não pagou: terras desviradas');
