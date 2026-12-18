@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta2.test.ts — 18/12: cartas jogadas que tinham um pedaço do texto em "falta" no banco.
 // O esperado vem do texto Oracle (db/*.json), não do banco/cartas. O grimório da cena é só Wastes.
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, conj, podeConjurar, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, conj, podeConjurar, ate, atacaCom, fecha, andaAte, ativa, noCampo } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const mao = (e: any, j = 0) => naZona(e, j, 'mao'), cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio'), grim = (e: any, j = 0) => e.jogs[j].zonas.grimorio.length;
@@ -156,4 +156,41 @@ prova(TN, 'Sol Ring do oponente virado por mana passa para mim e volta no fim do
 });
 prova(TN, 'artefato MEU ou terreno do oponente virado por mana: nada muda', () => {
   const e = cena({ campo: [[0, TN], [0, 'Sol Ring'], [1, 'Forest']], mao: [A] }); igual(viraPorMana(e, 0, 'Sol Ring').ctrl, 0); igual(viraPorMana(e, 1, 'Forest').ctrl, 1);
+});
+
+// ───────── Ajani, Strength of the Pride (0)
+const AJ = 'Ajani, Strength of the Pride';
+const ajani = (vida: number) => { const e = cena({ campo: [[0, AJ], [0, 'Grizzly Bears'], [0, 'Sol Ring'], [1, 'Hill Giant'], [1, 'Sol Ring'], [1, 'Glorious Anthem'], [1, 'Forest']], mao: [A] }); e.jogs[0].vida = vida; ativa(e, AJ, 2); resolveTudo(e); return e; };
+prova(AJ, '0 com 55 de vida (15 acima de 40): exila Ajani e os artefatos e criaturas do oponente; os meus, o encantamento e o terreno dele ficam', () => {
+  const e = ajani(55); igual(noCampo(e, 1).sort(), ['Forest', 'Glorious Anthem']); igual(noCampo(e, 0).sort(), ['Grizzly Bears', 'Sol Ring']); igual(naZona(e, 1, 'exilio').sort(), ['Hill Giant', 'Sol Ring']); igual(naZona(e, 0, 'exilio'), [AJ]);
+});
+prova(AJ, '0 com 54 de vida: nada acontece e Ajani fica com a mesma lealdade', () => {
+  const e = ajani(54); igual(noCampo(e, 1).length, 4); igual(marc(objN(e, 0, AJ), 'loyalty'), 5);
+});
+
+// ───────── Fable of the Mirror-Breaker (III)
+const FB = 'Fable of the Mirror-Breaker';
+prova(FB, 'III: exila e volta transformada como objeto novo, sem marcador de história e com enjoo de invocação', () => {
+  const e = cena({ campo: terrenos(3), mao: [[0, FB], A] }); joga(e, FB); const s = objN(e, 0, FB), ts = s.ts; (s.marc as any).lore = 2;
+  for (const p of ['final', 'principal1', 'final', 'principal1']) andaAte(e, p); igual(e.turno.ativo, 0); resolveTudo(e);
+  const r: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.id === s.id || /Reflection|Fable/.test(o.n)); ok(r, 'voltou ao campo');
+  ok(r.ts !== ts, 'objeto novo'); igual(marc(r, 'lore'), 0); igual(r.ctrl, 0); igual([M.poder(e, r), M.resist(e, r)], [2, 2]); ok(M.dadoDe(e, r).tipos.includes('Creature'), 'virou criatura');
+  e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === r.id), 'enjoada: não usa o {1}, {T} neste turno');
+});
+
+// ───────── Invert Polarity
+const IP = 'Invert Polarity';
+const polaridade = (ganha: boolean) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Mountain']], mao: [[0, IP], A, [1, 'Lightning Bolt']] }); const a = M.aleat;
+  e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  for (let g = 0; g < 10 && !e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'); g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
+  conj(e, 'Lightning Bolt'); M.responder(e, alvoJ(0)(e.perg)); if (e.perg.j !== 0) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
+  conj(e, IP); if (e.perg.tipo === 'alvo') M.responder(e, e.perg.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt'));
+  M.aleat = () => ganha ? 0.9 : 0.1; try { resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.jog === 1)); } finally { M.aleat = a; } return e;
+};
+prova(IP, 'ganho no cara ou coroa: controlo o Lightning Bolt dele e mando nele mesmo; não conta como dado rolado', () => {
+  const e = polaridade(true); igual([e.jogs[0].vida, e.jogs[1].vida], [40, 37]); ok(cemit(e, 1).includes('Lightning Bolt'), 'o card vai ao cemitério do dono');
+});
+prova(IP, 'perco no cara ou coroa: a mágica é anulada', () => {
+  const e = polaridade(false); igual([e.jogs[0].vida, e.jogs[1].vida], [40, 40]); ok(cemit(e, 1).includes('Lightning Bolt'), 'anulada');
 });

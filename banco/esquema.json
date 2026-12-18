@@ -2529,6 +2529,9 @@
           "type": "integer",
           "description": "rolarDado: quantos lados tem o dado (d6 = 6)"
         },
+        "moeda": {
+          "const": true
+        },
         "maisPorTesouro": {
           "type": "boolean",
           "description": "rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)"
