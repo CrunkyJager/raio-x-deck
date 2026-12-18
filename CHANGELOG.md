@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.328.0 — 18/12/2026 · Cinco cartas jogadas com o texto completo
+- Vigor: o dano evitado vira marcadores +1/+1 na criatura que levaria o dano.
+- Treasure Nabber: o artefato que o oponente vira para mana passa para você até o fim do seu próximo turno.
+- Ajani, Strength of the Pride: a habilidade 0 exila Ajani e os artefatos e criaturas dos oponentes quando você está 15 de vida acima da inicial.
+- Fable of the Mirror-Breaker: no capítulo III, sai para o exílio e volta transformada como permanente nova.
+- Invert Polarity: cara ou coroa decide entre roubar a mágica (e escolher novos alvos) e anular.
+
 ## v0.327.0 — 18/12/2026 · Catorze cartas jogadas com o texto completo
 - Completas: Notion Thief, Vorinclex (Monstrous Raider), Aven Mindcensor, Bruvac, Defense Grid, Massacre Girl (Known Killer), Baral, Grazilaxx, Laelia, Phyrexian Obliterator e Cavern-Hoard Dragon.
 - Gifts Ungiven e Intuition: quem escolhe as cartas agora é o oponente alvo.

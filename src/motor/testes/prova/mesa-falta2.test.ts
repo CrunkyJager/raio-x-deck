@@ -160,9 +160,9 @@ prova(TN, 'artefato MEU ou terreno do oponente virado por mana: nada muda', () =
 
 // ───────── Ajani, Strength of the Pride (0)
 const AJ = 'Ajani, Strength of the Pride';
-const ajani = (vida: number) => { const e = cena({ campo: [[0, AJ], [0, 'Grizzly Bears'], [0, 'Sol Ring'], [1, 'Hill Giant'], [1, 'Sol Ring'], [1, 'Glorious Anthem'], [1, 'Forest']], mao: [A] }); e.jogs[0].vida = vida; ativa(e, AJ, 2); resolveTudo(e); return e; };
+const ajani = (vida: number) => { const e = cena({ campo: [[0, AJ], [0, 'Grizzly Bears'], [0, 'Sol Ring'], [1, 'Hill Giant'], [1, 'Sol Ring'], [1, 'Propaganda'], [1, 'Forest']], mao: [A] }); e.jogs[0].vida = vida; ativa(e, AJ, 2); resolveTudo(e); return e; };
 prova(AJ, '0 com 55 de vida (15 acima de 40): exila Ajani e os artefatos e criaturas do oponente; os meus, o encantamento e o terreno dele ficam', () => {
-  const e = ajani(55); igual(noCampo(e, 1).sort(), ['Forest', 'Glorious Anthem']); igual(noCampo(e, 0).sort(), ['Grizzly Bears', 'Sol Ring']); igual(naZona(e, 1, 'exilio').sort(), ['Hill Giant', 'Sol Ring']); igual(naZona(e, 0, 'exilio'), [AJ]);
+  const e = ajani(55); igual(noCampo(e, 1).sort(), ['Forest', 'Propaganda']); igual(noCampo(e, 0).sort(), ['Grizzly Bears', 'Sol Ring']); igual(naZona(e, 1, 'exilio').sort(), ['Hill Giant', 'Sol Ring']); igual(naZona(e, 0, 'exilio'), [AJ]);
 });
 prova(AJ, '0 com 54 de vida: nada acontece e Ajani fica com a mesma lealdade', () => {
   const e = ajani(54); igual(noCampo(e, 1).length, 4); igual(marc(objN(e, 0, AJ), 'loyalty'), 5);
@@ -172,9 +172,9 @@ prova(AJ, '0 com 54 de vida: nada acontece e Ajani fica com a mesma lealdade', (
 const FB = 'Fable of the Mirror-Breaker';
 prova(FB, 'III: exila e volta transformada como objeto novo, sem marcador de história e com enjoo de invocação', () => {
   const e = cena({ campo: terrenos(3), mao: [[0, FB], A] }); joga(e, FB); const s = objN(e, 0, FB), ts = s.ts; (s.marc as any).lore = 2;
-  for (const p of ['final', 'principal1', 'final', 'principal1']) andaAte(e, p); igual(e.turno.ativo, 0); resolveTudo(e);
+  for (const p of ['final', 'principal1', 'final', 'principal1']) andaAte(e, p); igual(e.turno.ativo, 0); M.avancar(e); resolveTudo(e);   // o andaAte para antes da história avançar
   const r: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.id === s.id || /Reflection|Fable/.test(o.n)); ok(r, 'voltou ao campo');
-  ok(r.ts !== ts, 'objeto novo'); igual(marc(r, 'lore'), 0); igual(r.ctrl, 0); igual([M.poder(e, r), M.resist(e, r)], [2, 2]); ok(M.dadoDe(e, r).tipos.includes('Creature'), 'virou criatura');
+  ok(r.ts !== ts, 'objeto novo'); igual(marc(r, 'lore'), 0); igual(r.ctrl, 0); igual([M.poder(e, r), M.resistencia(e, r)], [2, 2]); ok(M.dadoDe(e, r).tipos.includes('Creature'), 'virou criatura');
   e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === r.id), 'enjoada: não usa o {1}, {T} neste turno');
 });
 
@@ -185,8 +185,8 @@ const polaridade = (ganha: boolean) => {
   e.turno.ativo = 1; e.perg = null; M.avancar(e);
   for (let g = 0; g < 10 && !e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'); g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
   conj(e, 'Lightning Bolt'); M.responder(e, alvoJ(0)(e.perg)); if (e.perg.j !== 0) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
-  conj(e, IP); if (e.perg.tipo === 'alvo') M.responder(e, e.perg.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt'));
-  M.aleat = () => ganha ? 0.9 : 0.1; try { resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.jog === 1)); } finally { M.aleat = a; } return e;
+  M.aleat = () => ganha ? 0.9 : 0.1; try { conj(e, IP); if (e.perg?.tipo === 'alvo') M.responder(e, e.perg.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt'));
+    resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.jog === 1)); } finally { M.aleat = a; } return e;
 };
 prova(IP, 'ganho no cara ou coroa: controlo o Lightning Bolt dele e mando nele mesmo; não conta como dado rolado', () => {
   const e = polaridade(true); igual([e.jogs[0].vida, e.jogs[1].vida], [40, 37]); ok(cemit(e, 1).includes('Lightning Bolt'), 'o card vai ao cemitério do dono');
