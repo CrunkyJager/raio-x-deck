@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.336.0 — 18/12/2026 · Trocar as cinco do topo, cópia com gatilho a mais e maior poder ao conjurar
+- Lim-Dûl's Vault: olha as cinco do topo e, quantas vezes quiser, paga 1 de vida para trocar todas; as últimas ficam no topo na ordem que você escolher.
+- Estrid's Invocation: a cópia também pode ser exilada na sua manutenção e voltar copiando outro encantamento.
+- Lifestream's Blessing: o maior poder é o do momento em que você conjura, mesmo se a criatura sair antes de resolver.
+- Invasion of Zendikar: o Awakened Skyclave também é terreno.
+- Bloodsoaked Insight: mana de qualquer tipo paga as mágicas exiladas.
+
 ## v0.335.0 — 18/12/2026 · Prevenir os próximos pontos de dano e uma mágica de cada tipo
 - Eiganjo Castle: {W} e virar previne os próximos 2 de dano na criatura lendária alvo neste turno, ponto a ponto, de qualquer fonte.
 - Teferi, Temporal Pilgrim: no −12, o oponente escolhe um permanente dele para devolver à mão e embaralha os outros não-terrenos no grimório.
