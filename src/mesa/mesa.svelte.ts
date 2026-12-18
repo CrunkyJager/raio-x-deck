@@ -14,6 +14,7 @@ import { ligarPasse, decidirPasse, avisoDoPasse, type ModoPasse } from './passe'
 import { bancoProprio } from '../dados/cartas';
 import { pagina, definirTeste } from '../pagina';
 import type { DecisaoNaTela } from './analise-partida';
+import { pedirPreviaAtaque } from './previa.svelte';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 export const pct = (x: number) => (100 * x).toFixed(1).replace('.', ',') + '%';
@@ -431,6 +432,8 @@ function telaEu(Q: any, o: { q?: any; ev?: any; fila?: number; espera?: string; 
   S.vm = { k: 'eu', T: { n: (G.n = (G.n || 0) + 1), Q, q: o.q || null, ev: o.ev || null, fila: o.fila || 0, prev, antes: G.antes, sel: new Set(G.sel), alvo: G.alvo, nEsc: G.esc.length, rede: !!G.rede, resumo: G.resumo || null, Ms: G.Ms, cmdNome: G.cmdNome, eu: meuLugar(), trava: false, espera: o.espera, passa: G.passaAte ? G.passaAte.modo : undefined, aviso: o.aviso } };
 }
 function desenhaEu() { telaEu(JG.q.quadro, { q: JG.q }); }
+/** prévia do combate: o Worker joga o ataque marcado numa cópia do estado (previa.svelte.ts) */
+function previaAtk() { if (JG && JG.q && JG.q.tipo === 'ataque') pedirPreviaAtaque(roda, JG.q, JG.alvo, [...JG.sel].map((j: number) => JG.q.ops[j].v)); }
 async function jogaEu() {
   await pronto(); parar(); pararAnalise(true); S.jogo = null; S.x1eu = 0; X1 = null;
   const { Ops, nomes } = opsVivo();
@@ -624,11 +627,11 @@ export function acao(a: Acao): string | void {
     // recarregar só o motor (23/11): Worker novo do zero; a partida refaz com as mesmas escolhas
     case 'motor': if (!JG) return; para(); JG.visto = 1e9; JG.q = null; avancaEu(); return;
     case 'resp': responde(k, a.n); return;
-    case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); } return;
+    case 'todos': if (JG && JG.q) { JG.q.ops.forEach((_: any, j: number) => JG.sel.add(j)); desenhaEu(); previaAtk(); } return;
     case 'atk': if (JG && JG.q) responde({ alvo: JG.alvo, at: [...JG.sel].map((j: number) => JG.q.ops[j].v) }); return;
     case 'nao': if (JG && JG.q) responde({ alvo: JG.q.alvos[0].v, at: [] }); return;
-    case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); } return;
-    case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); } return;
+    case 'selAtk': if (JG && JG.q) { JG.sel.has(k) ? JG.sel.delete(k) : JG.sel.add(k); desenhaEu(); previaAtk(); } return;
+    case 'alvo': if (JG && JG.q) { JG.alvo = k; desenhaEu(); previaAtk(); } return;
     // Felipe 03/12: pagamento à mão. sel = as chaves 'id:k:escolha' marcadas; k = {tira, poe} (trocar a cor de uma fonte = tira uma, põe outra)
     case 'selPag': if (JG && JG.q && JG.q.tipo === 'pagar') { for (const v of k.tira || []) JG.sel.delete(v); for (const v of k.poe || []) JG.sel.add(v); desenhaEu(); } return;
     case 'pagar': if (JG && JG.q && JG.q.tipo === 'pagar') responde(k === 'auto' || k === 'cancelar' ? k : { k: [...JG.sel] }); return;
