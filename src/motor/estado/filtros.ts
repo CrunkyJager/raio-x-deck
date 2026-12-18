@@ -13,7 +13,9 @@ const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Re
 // 'Spell' ("spells cost {1} less", Helm of Awakening; "colorless spell", Mystic Forge): a mágica na pilha, ou a carta não terreno
 // fora do campo sendo conjurada (o custo se calcula com ela ainda na mão; 601.2f). Não é tipo de carta: (d.tipos).includes nunca casava
 const ehMagica = (o: Obj, d: Dado) => o.zona === 'pilha' || (o.zona !== 'campo' && !(d.tipos || []).includes('Land'));
-const alvosDa = (o: Obj): AlvoEscolhido[] => o.zona === 'pilha' && o.pil ? (o.pil.alvos || []).flat().filter(Boolean) : [];   // os alvos da mágica na pilha
+// os alvos da mágica na pilha; a Aura mira o que vai encantar (303.4a: pil.encObj/encJog, fora de pil.alvos)
+const alvosDa = (o: Obj): AlvoEscolhido[] => !(o.zona === 'pilha' && o.pil) ? [] : [...(o.pil.alvos || []).flat(), o.pil.encObj,
+  o.pil.encJog !== undefined ? { jog: o.pil.encJog } : null].filter(Boolean) as AlvoEscolhido[];
 M.bate = (e, o, f, ctx: any = {}) => {
   for (const k in f) if (!FILTRO_OK.has(k)) throw new Error('filtro sem suporte no motor2: ' + k);
   if (f.ouEste && o.id === ctx.este) return true; if (f.atacando === true && atkCedo(f) && !M.atacando(e, o)) return false;   // T50; ouEste: Ainok

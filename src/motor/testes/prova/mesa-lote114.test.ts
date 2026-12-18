@@ -373,7 +373,7 @@ prova('Pearl-Ear, Imperial Advisor', 'Aura que mira permanente NÃO modificado m
   const e = cena({ campo: [[0, PE], [0, GB], [0, FO]], mao: [[0, RC], A] }); const n0 = mao(e); joga(e, RC, alvoN(e, GB)); igual(mao(e), n0 - 1, 'Urso sem modificação: não compro');
   const g = cena({ campo: [[0, PE], [1, GB], [0, FO]], mao: [[0, RC], A] }); objN(g, 1, GB).marc['+1/+1'] = 1; const k0 = mao(g); joga(g, RC, alvoN(g, GB, 1)); igual(mao(g), k0 - 1, 'modificado do OPONENTE: não compro');
 });
-reprovada('Pearl-Ear, Imperial Advisor', 'conjuro uma Aura que mira um permanente MODIFICADO meu (Urso com marcador +1/+1, ou já com outra Aura minha, ou equipado): compro uma carta', 'o alvo da Aura (pil.encObj) não entra em alvosDa: o filtro miraUm nunca vê o permanente encantado, então o gatilho nunca dispara', () => {
+prova('Pearl-Ear, Imperial Advisor', 'conjuro uma Aura que mira um permanente MODIFICADO meu (Urso com marcador +1/+1, ou já com outra Aura minha, ou equipado): compro uma carta', () => {
   const e = cena({ campo: [[0, PE], [0, GB], [0, FO]], mao: [[0, RC], A] }); objN(e, 0, GB).marc['+1/+1'] = 1; const m0 = mao(e); joga(e, RC, alvoN(e, GB)); igual(mao(e), m0, 'gastei a Rancor e comprei uma');
   const f = cena({ campo: [[0, PE], [0, GB], [0, FO], [0, FO]], mao: [[0, RC], [0, RC], A] }); const n0 = mao(f); joga(f, RC, alvoN(f, GB)); igual(mao(f), n0 - 1, 'primeira: sem modificação'); joga(f, RC, alvoN(f, GB)); igual(mao(f), n0 - 1, 'segunda: Urso com minha Aura → compro');
 });

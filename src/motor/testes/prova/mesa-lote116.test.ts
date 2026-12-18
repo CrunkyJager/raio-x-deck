@@ -406,8 +406,9 @@ prova('Wrathful Red Dragon', 'dano de combate também conta: bloqueia Hill Giant
 prova('Wrathful Red Dragon', 'a quantidade é a do dano sofrido: um Wrathful 7/7 (dois marcadores) bloqueia o Colossal Dreadmaw 6/6, leva 6 e causa 6 ao jogador', () => {
   const e = cena({ campo: [[0, WRD, { obj: { marc: { '+1/+1': 2 } } }], [1, 'Colossal Dreadmaw']], mao: [A] }); defende(e, objN(e, 1, 'Colossal Dreadmaw'), objN(e, 0, WRD), alvoJ(1)); igual(objN(e, 0, WRD).dano, 6, 'o Dragão levou 6'); igual(vida(e, 1), 34, '6 de dano pelo gatilho'); ok(!objN(e, 1, 'Colossal Dreadmaw'), 'o 6/6 morreu com os 7 de dano');
 });
-reprovada('Wrathful Red Dragon', 'dano letal ao próprio Wrathful também dispara com TODO o dano atribuído: Colossal Dreadmaw 8/8 contra o 5/5 — o jogador deveria perder 8', 'o motor atribui só o dano letal ao único bloqueador (sem atropelar): o gatilho causa 5 em vez de 8', () => {
-  const e = cena({ campo: [[0, WRD], [1, 'Colossal Dreadmaw', { obj: { marc: { '+1/+1': 2 } } }]], mao: [A] }); defende(e, objN(e, 1, 'Colossal Dreadmaw'), objN(e, 0, WRD), alvoJ(1)); ok(!objN(e, 0, WRD), 'o Wrathful morreu'); igual(vida(e, 1), 32, 'o gatilho causa 8 (todo o dano atribuído)');
+prova('Wrathful Red Dragon', 'dano letal ao próprio Wrathful também dispara com TODO o dano atribuído: um Hill Giant 8/8 SEM atropelar (cinco marcadores) contra o 5/5 — o jogador perde 8 (o Colossal Dreadmaw tem atropelar: lá o resto pode ir ao jogador)', () => {
+  const e = cena({ campo: [[0, WRD], [1, 'Hill Giant', { obj: { marc: { '+1/+1': 5 } } }]], mao: [A] }); defende(e, objN(e, 1, 'Hill Giant'), objN(e, 0, WRD), alvoJ(1)); ok(!objN(e, 0, WRD), 'o Wrathful morreu'); igual(vida(e, 1), 32, 'o gatilho causa 8 (todo o dano atribuído ao único bloqueador, 510.1c)');
+  const f = cena({ campo: [[0, WRD], [1, 'Colossal Dreadmaw']], mao: [A] }); defende(f, objN(f, 1, 'Colossal Dreadmaw'), objN(f, 0, WRD), alvoJ(1)); igual(vida(f, 0) + vida(f, 1), 40 + 40 - 1 - 5, 'Dreadmaw com atropelar: 5 no Wrathful (letal), 1 em mim; o gatilho causa 5');
 });
 
 // ───────── Brainstealer Dragon: {5}{B}{B} Dragão Horror 6/6 voar; no meu passo final exila o topo do grimório de cada oponente e posso jogar essas cartas (mana de qualquer cor); quando permanente não terreno de um oponente entra sob meu controle, ele perde vida igual ao VM.

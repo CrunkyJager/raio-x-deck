@@ -30,7 +30,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
   let escolha: any = null, clone: any = null, cloneFim = false, marcE: any = null;
   const cp = ask && (d.subst || []).find((x: Subst) => x.ev === 'entra' && x.emVez && x.emVez[0] && x.emVez[0].op === 'copiarPermanente');
   if (cp) {                                                          // clone (707.5): escolhe ao entrar; a cópia são os valores copiáveis (707.2)
-    const fz = cp.emVez[0], cand = M.objetosQue(e, { ...(fz.f || {}), zona: 'campo' }, ctx).filter(x => x.id !== id);
+    const fz = cp.emVez[0], cand = M.objetosQue(e, { ...(fz.f || {}), zona: (fz.f && fz.f.zona) || 'campo' }, ctx).filter(x => x.id !== id);
     if (cand.length) {
       const r = ask(ctrl, 'escolherCarta', [...cand.map(x => ({ a: 'escolherCarta', id: x.id })), { a: 'nenhum' }], { id, op: 'copiarPermanente' });
       if (r.a !== 'nenhum' && e.objs[r.id]) {

@@ -1,6 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
+import { ptBase, ptFiltroOk } from './pt-base';
 import { PERDE_OK, comPtTs, corDe, perdaTemp, semCor, semPt, somaTemp } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
@@ -215,8 +216,6 @@ M.perderVida = (e, j, q, opc: any = {}) => {
   M.subirVelocidade(e, j);
   return q;
 };
-// est ptDefinido com filtro (camada 7b, 613.4b): "fichas de criatura suas têm P/R base 3/3" (Poppet Factory); 'equipada': Withercrown (só pBase)
-const ptFiltroOk = (s: Estatica) => s.modo === 'ptDefinido' && (s.afeta === 'equipada' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta))) && [s.pBase, s.rBase].every(n => n === undefined || Number.isInteger(n)) && (s.pBase !== undefined || s.rBase !== undefined) && Object.keys(s).every(k => ['modo', 'afeta', 'pBase', 'rBase', 'se'].includes(k));
 // velocidade (CR 702.179d): o jogador com velocidade tem "sempre que um ou mais oponentes perdem vida durante o seu turno,
 // se sua velocidade for menor que 4, ela sobe 1; só dispara uma vez por turno". É gatilho de verdade, sem fonte (fonte -1,
 // como o de emblema): vai à pilha e dá para responder; a condição "menor que 4" é vista ao disparar e de novo ao resolver
@@ -360,7 +359,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) return false;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) return false; }
-      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = [s.pBase, s.rBase]; baseTs = F.ts || 0; } return true; }
+      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = ptBase(e, s, ctx); baseTs = F.ts || 0; } return true; }
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) return true;
@@ -377,7 +376,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       const ctx = { voce: F.ctrl, este: F.id };
       if (!afeta(e, F, s, o, ctx)) continue;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
-      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = [s.pBase, s.rBase]; baseTs = F.ts || 0; } continue; }   // 7b: o mais novo vale (613.7)
+      if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = ptBase(e, s, ctx); baseTs = F.ts || 0; } continue; }   // 7b: o mais novo vale (613.7)
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) continue;   // camada 6 mais velha que a perda
