@@ -15,6 +15,7 @@ export function textoEscolha(q: Perg, v: any): string {
   switch (q.tipo) {
     case 'mulligan': return r(v === 1 ? 'Mão inicial → mulligan' : 'Mão inicial → manter');
     case 'lanca':
+      if (v && typeof v === 'object' && v.aj) return r('Ajuste manual → ' + (v.txt || v.aj.q));
       if (v === -1) return r(q.pilha ? 'Deixar resolver' : 'Passar');
       if (typeof v === 'string' && /^cmd\d*$/.test(v)) return r('Conjurar o comandante');
       { const op: any = (q.ops || []).find(o => igual(o.v, v));
