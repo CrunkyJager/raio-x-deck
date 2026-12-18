@@ -263,7 +263,7 @@ M.PROC.bloquear = (e, P, ask) => {
       if (rq) devem.push(id);
       for (const i of meus) if (!semComo.has(i) && (!Array.isArray(rq) || rq.includes(i)) && !(conta[i] >= 1 && umSo(i)) && bloqueiaEste(e, e.objs[id], e.objs[C.atk[i].id])) ops.push({ a: 'bloquear', id, atk: C.atk[i].id });
     } });
-    const lim = M.limBloqueio(e, C, d);                                                  // "can't block with more than one creature this combat" (Mirri, 509.1c)
+    const lim = M.limBloqueio(e, C, d);   // "can't block with more than one creature this combat" (Mirri, 509.1c)
     if (lim !== undefined && Object.keys(bl).length >= lim) { const so = ops.filter(o => bl[o.id] !== undefined); ops.length = 0; ops.push(...so); for (let x = devem.length; x--;) if (bl[devem[x]] === undefined) devem.splice(x, 1); }
     if (!presa.length && !devem.length) ops.unshift({ a: 'pronto' });
     // quem tem requisito para aquele atacante com ameaça não desfaz enquanto há ajudante (509.1c): falta outra se juntar

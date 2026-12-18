@@ -10,7 +10,8 @@ function podeBloquear(e: Estado, b: Obj, d: number) {
 function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                                                          // 509.1b: restrições do atacante
   for (const s of M.dadoDe(e, at).est || []) {                                             // "não pode ser bloqueada (por X)"
     if (s.modo !== 'naoPodeSerBloqueada' || s.afeta !== 'este') continue;
-    let vale = !s.se; if (s.se) try { vale = M.condicao(e, s.se, { voce: at.ctrl, este: at.id, ev: { def: b.ctrl } }); } catch (_) { vale = false; }   // ev.def: "as long as defending player…" (Nightkin)
+    let vale = !s.se;   // ev.def: "as long as defending player…" (Nightkin)
+    if (s.se) try { vale = M.condicao(e, s.se, { voce: at.ctrl, este: at.id, ev: { def: b.ctrl } }); } catch (_) { vale = false; }
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, { voce: at.ctrl, este: at.id })))) return false;
   }
   for (const [F, s] of M.estDaEquipada(e, at, 'naoPodeSerBloqueada')) {                   // Equipamento/Aura (Brotherhood Regalia)
@@ -19,7 +20,8 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
     if (vale && (!s.por || (M.filtroOk(s.por) && M.bate(e, b, s.por, c)))) return false;
   }
   for (const s of M.dadoDe(e, b).est || [])                                               // "can't block non-Spirit creatures" (ficha do Hei Bai)
-    if (s.modo === 'naoPodeBloquear' && s.afeta === 'este' && s.por && !s.se && M.filtroOk(s.por) && M.bate(e, at, s.por, { voce: b.ctrl, este: b.id })) return false;
+    if (s.modo === 'naoPodeBloquear' && s.afeta === 'este' && s.por && !s.se && M.filtroOk(s.por)
+      && M.bate(e, at, s.por, { voce: b.ctrl, este: b.id })) return false;
   if (M.tempNoObj(e, at, 'naoPodeSerBloqueada', b)) return false;                         // efeitoTemporario (Rogue's Passage; por: Skrelv)
   if (kw(e, at, 'voar') && !kw(e, b, 'voar') && !kw(e, b, 'alcance')) return false;      // 702.9b, 702.17b
   if ((M.ehPortador(e, at) && M.poder(e, b) > M.poder(e, at)) || M.sombraImpede(e, at, b)) return false;   // 701.54c Portador; 702.28b sombra
@@ -66,7 +68,10 @@ function requisitoBloqueio(e: Estado, b: Obj, meus: number[], C: Combate, cands?
     for (const s of t.est) if (s.modo === 'deveBloquear') { if (s.atk) atks.push(s.atk); else geral = true; }
   }
   if (!geral && !atks.length) return null;
-  const pode = (i: number) => { const at = e.objs[C.atk[i].id]; return bloqueiaEste(e, b, at) && (M.minBloq(e, at) < 2 || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl!))); };
+  const pode = (i: number) => {
+    const at = e.objs[C.atk[i].id];
+    return bloqueiaEste(e, b, at) && (M.minBloq(e, at) < 2 || (!!cands && ajudaAmeaca(e, b, i, C, cands, bl!)));
+  };
   const esp = meus.filter(i => atks.some(a => a.id === C.atk[i].id && a.ts === C.atk[i].ts) && pode(i));
   if (esp.length) return esp;                                      // aquele atacante, se der; senão o "se puder" geral
   if (geral && meus.some(pode)) return 'qualquer';
