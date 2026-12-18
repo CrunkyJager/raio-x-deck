@@ -584,11 +584,11 @@ prova('Aettir and Priwen', 'equipar {5}: com 5 terrenos anexa à criatura (pago 
 prova('Aettir and Priwen', 'a criatura NÃO equipada continua com os valores normais (Hill Giant 3/3 enquanto o Urso está equipado)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); equipaAP(e, 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3]);
 });
-reprovada('Aettir and Priwen', 'equipada: P/R base = minha vida (40/40) e acompanha a vida (25 → 25/25)', 'est ptDefinido da equipada só aceita número inteiro (dados.ts ptFiltroOk); pBase/rBase = {conta: vida} é ignorado e o Urso continua 2/2', () => {
+prova('Aettir and Priwen', 'equipada: P/R base = minha vida (40/40) e acompanha a vida (25 → 25/25)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); equipaAP(e, 'Grizzly Bears'); igual(pt(e, objN(e, 0, 'Grizzly Bears')), [40, 40]);
   e.jogs[0].vida = 25; igual(pt(e, objN(e, 0, 'Grizzly Bears')), [25, 25], 'segue a vida');
 });
-reprovada('Aettir and Priwen', 'é a MINHA vida (oponente com 10, eu com 40 → 40/40) e é P/R BASE: marcadores +1/+1 somam por cima (42/42)', 'mesma causa: pBase/rBase calculado (vida) não é aplicado à equipada', () => {
+prova('Aettir and Priwen', 'é a MINHA vida (oponente com 10, eu com 40 → 40/40) e é P/R BASE: marcadores +1/+1 somam por cima (42/42)', () => {
   const e = cena({ campo: [[0, AP], [0, 'Grizzly Bears'], ...terrenos(5, 0, 'Wastes')], mao: [A] }); e.jogs[1].vida = 10; equipaAP(e, 'Grizzly Bears'); const u = objN(e, 0, 'Grizzly Bears'); igual(pt(e, u), [40, 40]);
   (u.marc as any)['+1/+1'] = 2; igual(pt(e, u), [42, 42], 'marcadores por cima do base');
 });
