@@ -348,3 +348,11 @@ test('banco: efeito em vários jogadores alvo não conta pelo alvo 0', async () 
   expect(f.qtd.conta.de).toBe('cada');
 });
 
+// 'cadaAtual' num sacrificar de vários jogadores (fora do repetirCada) = o jogador que sacrifica agora: a conta dele vale
+// para ele (Single Combat: "each player chooses one, then sacrifices the rest"; antes a conta dava 0 e ninguém sacrificava)
+test('701.21 — Single Combat com três jogadores: cada um fica com UMA criatura ou planeswalker dele', () => {
+  const e = cena({ jogs: 3, campo: [...Array(5).fill([0, 'Plains']), [0, 'Hill Giant'], [0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Grizzly Bears'], [1, 'Ornithopter'], [2, 'Hill Giant']], mao: [[0, 'Single Combat']] });
+  M.avancar(e); conj(e, 'Single Combat'); resolveTudo(e);
+  const vivas = (j: number) => e.campo.filter((i: number) => e.objs[i].ctrl === j && M.temTipo(e, e.objs[i], 'Creature')).length;
+  expect([vivas(0), vivas(1), vivas(2)]).toEqual([1, 1, 1]);
+});

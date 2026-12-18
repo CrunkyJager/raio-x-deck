@@ -164,8 +164,8 @@ Object.assign(H, {
         for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && o.ctrl === ctx.voce && !M.naoSacrificavel(e, o)) esc.push(o.id);
         ctx.resultado = esc.length; ctx.pagou ??= esc.length > 0; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;   // Riveteers
       }
-      const ficam: number[] = [];
-      for (const j of jogsDe(e, f, ctx)) {
+      const ficam: number[] = [];   // cj: "cadaAtual" fora do repetirCada = quem sacrifica agora (Single Combat)
+      for (const j of jogsDe(e, f, ctx)) { const cj = ctx.cadaAtual === undefined ? { ...ctx, cadaAtual: j } : ctx;
         const cand = M.objetosQue(e, { ...(f.f || {}), ctrl: 'voce', zona: 'campo' }, { ...ctx, voce: j }).filter(o => !M.naoSacrificavel(e, o)).map(o => o.id);
         if (f.exceto && f.exceto.porTipo) {
           const fica = new Set<number>(), dec = f.decide === 'voce' ? ctx.voce : j;   // "for each player, YOU choose" (Tragic Arrogance)
@@ -178,7 +178,7 @@ Object.assign(H, {
         }
         if (f.exceto && f.exceto.poderMax === undefined) { esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.max(0, cand.length - f.exceto.qtd))); { const sai = new Set(esc); ficam.push(...cand.filter(id => !sai.has(id))); } continue; }
         if (f.qtd === 'tudo' || f.exceto) { const r = M.ficamPorPoder(e, j, cand, f.exceto, ask); esc.push(...r.sai); ficam.push(...r.fica); continue; }
-        esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.min(qtdDe(e, f.qtd, ctx), cand.length), { podeMenos: ateOk(f.qtd) }));
+        esc.push(...escolherN(ask, j, 'sacrificar', cand, Math.min(qtdDe(e, f.qtd, cj), cand.length), { podeMenos: ateOk(f.qtd) }));
       }
       // marcaFicam/votoContra (Promise of Loyalty): o marcador vai antes do sacrifício (é a mesma ação, mas a ordem não muda nada);
       // "can't attack you … for as long as it has a vow counter": preso ao objeto (o mover zera o.voto), lido em combate.ts
