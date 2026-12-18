@@ -1,7 +1,8 @@
 // src/motor/testes/casos-familias-fam3.test.ts — casos de REGRA das famílias consertadas pelo WRAITHSEER (nuvem, ramo conserto-fam3):
 // cada peça genérica do motor testada direto (a carta reprovada tem o caso dela na prova do lote).
 import { test, expect } from 'vitest';
-
+import { readFileSync } from 'node:fs';
+import { bancoProprio } from '../../dados/cartas';
 import { cena, M, objN } from './prova/ajuda';
 
 // 700.6: filtro "historico" vale nos dois sentidos (false = "that's not historic"); antes só o verdadeiro era testado
@@ -12,3 +13,30 @@ test('700.6 — filtro historico: false recusa artefato, lendária e Saga; aceit
   expect(bate('Grizzly Bears', false)).toBe(true); expect(bate('Grizzly Bears', true)).toBe(false);
 });
 
+// 205.2/205.3: "artifact creature" (os dois tipos juntos) no filtro é tipoTodos; "tipo" com lista é "um destes" (artifact OR creature).
+// Trava: carta cujo Oracle diz "<tipo A> <tipo B>" juntos e nunca "A or B"/"A and B" não pode filtrar com tipo [A, B]
+// (Blacksmith's Skill dava +2/+2 ao Urso, criatura não-artefato).
+test('Oracle "artifact creature" × banco: filtro com dois tipos juntos usa tipoTodos', () => {
+  const fonte = readFileSync(new URL('../../../cards-db.js', import.meta.url), 'utf8');
+  const cdb = JSON.parse(fonte.slice(fonte.indexOf('{'), fonte.lastIndexOf('}') + 1)).cards as Record<string, unknown>;
+  const ruim: string[] = [];
+  const anda = (x: any, n: string, o: string, pai?: string) => {
+    if (Array.isArray(x)) { x.forEach(y => anda(y, n, o, pai)); return; }
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x.tipo) && x.tipo.length === 2 && pai !== 'token' && !x.op && !x.modo) {
+      const [a, b] = x.tipo.map((t: string) => t.toLowerCase());
+      const junto = new RegExp(`\\b${a} ${b}|\\b${b} ${a}`).test(o), ou = new RegExp(`${a}s?,? (and/)?or ${b}|${b}s?,? (and/)?or ${a}|${a}s? and ${b}|${b}s? and ${a}`).test(o);
+      if (junto && !ou) ruim.push(n);
+    }
+    for (const [k, v] of Object.entries(x)) anda(v, n, o, k);
+  };
+  const db = bancoProprio();
+  for (const n of Object.keys(db)) anda(db[n], n, JSON.stringify(cdb[n] ?? '').toLowerCase());
+  expect(ruim).toEqual([]);
+});
+
+test('205.2 — Blacksmith\'s Skill: tipoTodos [Artifact, Creature] não bate no Urso, bate no Ornithopter', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Ornithopter']] });
+  expect(M.bate(e, objN(e, 0, 'Grizzly Bears'), { tipoTodos: ['Artifact', 'Creature'] }, { voce: 0 })).toBe(false);
+  expect(M.bate(e, objN(e, 0, 'Ornithopter'), { tipoTodos: ['Artifact', 'Creature'] }, { voce: 0 })).toBe(true);
+});
