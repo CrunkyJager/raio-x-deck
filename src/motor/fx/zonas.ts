@@ -222,8 +222,7 @@ Object.assign(H, {
       const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
       for (const j of procurou) M.evento(e, { ev: 'procura', j });   // só depois de todas as perguntas: o processo repete o passo a cada resposta (pilha.ts)
       plano.forEach((p, k) => { if (ent[k]) M.aplicarEntrada(e, ent[k]); else M.mover(e, p.id, p.para); });
-      if (f.faceBaixo) for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio' && p.agente === undefined) { X.faceBaixo = true; X.olham = [p.j]; } }   // 406.3: só quem buscou sabe qual é
-      ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano);
+      ctx.movidos = movidos(e, plano.map(p => p.id)); M.agentePermite(e, plano); if (f.faceBaixo) M.exilaVirada(e, plano);
     },
   },
   cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona

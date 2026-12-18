@@ -26,3 +26,11 @@ M.poeDaMao = (e: Estado, id: number, a: any) => !!a.custo.mana && a.fx?.[0]?.op 
 M.serveAchar = (e: Estado, o: any, f: Efeito, ctx: Ctx, nome?: string) => o.n !== nome && (!f.f || M.bate(e, o, { ...f.f, zona: 'exilio' }, ctx));
 // 111.8: ficha que saiu do campo não volta (Displacer Kitten)
 M.semFichaFora = (e: Estado, ids: number[]) => ids.filter(id => { const o = e.objs[id]; return !o.ficha || o.zona === 'campo' || o.zona === 'pilha'; });
+
+// buscar com faceBaixo: a carta vai virada para baixo ao exílio e só quem buscou olha (406.3; Praetor's Grasp, Beseech the Mirror)
+M.exilaVirada = (e: Estado, plano: any[]) => {
+  for (const p of plano) {
+    const o = e.objs[p.id];
+    if (o.zona === 'exilio' && p.agente === undefined) { o.faceBaixo = true; o.olham = [p.j]; }
+  }
+};

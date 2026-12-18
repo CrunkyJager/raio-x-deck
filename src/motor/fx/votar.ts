@@ -24,7 +24,8 @@ Object.assign(H, {
         for (let d = 0; d < n; d++) {
           const j = (ctx.voce + d) % n; if (e.jogs[j].saiu || (soOp && j === ctx.voce)) continue;
           for (let v = 0; v < 1 + (j === ctx.voce ? f.mais || 0 : 0); v++) {
-            const r = ask ? ask(j, 'voto', f.votos.map((nome: string, k: number) => ({ a: 'voto', k, nome })), { ctx: { o: 'votar', de: ctx.voce, modos: f.modos } }) : null;
+            const ops = f.votos.map((nome: string, k: number) => ({ a: 'voto', k, nome }));
+            const r = ask ? ask(j, 'voto', ops, { o: 'votar', de: ctx.voce, modos: f.modos }) : null;
             const k = r && Number.isInteger(r.k) ? r.k : 0; votos.push({ k, j }); M.log(e, e.jogs[j].nome, soOp ? 'escolhe' : 'vota em', f.votos[k]);
           }
         }

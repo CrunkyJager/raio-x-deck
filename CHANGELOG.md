@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.332.0 — 18/12/2026 · Votação, dado e carta exilada virada para baixo
+- Expropriate: todos votam; cada voto de tempo é um turno extra seu e cada voto de dinheiro deixa você tomar uma permanente de quem votou.
+- Seize the Spotlight: só os oponentes escolhem; fama empresta uma criatura até o fim do turno, fortuna dá uma carta e um Tesouro.
+- Wand of Wonder: o dado decide se você conjura até uma, duas ou três das mágicas exiladas.
+- Praetor's Grasp e Beseech the Mirror: a carta buscada vai virada para baixo ao exílio, e só quem buscou a vê.
+- Mesa: as opções de votação aparecem em português, dizendo o que cada voto faz.
+
 ## v0.331.0 — 18/12/2026 · Dobrar marcadores e desanexar como custo
 - Sunforger: desanexa para pagar, busca a mágica e a conjura de graça (ainda passa pelo exílio em vez de sair direto do grimório).
 - Aetheric Amplifier: dobra os marcadores de uma permanente ou os seus.

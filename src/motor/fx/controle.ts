@@ -10,7 +10,8 @@ import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } fro
 import { H, objsDe, jogsDe } from '../efeitos';
 
 const DURAS = [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo', 'fimProximoTurnoSeu'];   // último: Treasure Nabber
-const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento' || (!!f.em.todos && M.filtroOk(f.em.todos)) || (!!f.em.um && M.filtroOk(f.em.um)));
+const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento'
+  || [f.em.todos, f.em.um].some(q => !!q && M.filtroOk(q)));
 const umSo = (x: any) => x === 'este' || typeof (x || {}).alvo === 'number';
 const trocaOk = (f: Efeito) => f.trocaCom === undefined
   || (!f.quem && !f.aleatorio && f.dura !== 'enquantoNoCampo' && umSo(f.trocaCom) && umSo(f.em));

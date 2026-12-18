@@ -1561,7 +1561,7 @@ export interface RxFx {
    */
   porJogador?: boolean;
   /**
-   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno)
+   * votar: o nome de cada opção da votação, na ordem dos modos (Tivit: evidencia, suborno); quem 'cadaOponente': só eles escolhem (Seize the Spotlight); nos modos, 'cadaAtual' = quem votou
    */
   votos?: string[];
   /**
@@ -2713,6 +2713,7 @@ export interface RxContagem {
         | 'jogadores'
         | 'X'
         | 'resultado'
+        | 'dado'
         | 'escolhido'
         | 'lembradas'
         | 'evento'
