@@ -207,8 +207,9 @@ prova('Alibou, Ancient Witness', 'além do dano, vidência X (olho X cartas do t
 const ST = 'Shire Terrace', LW = 'Llanowar Wastes';
 const jogaTerreno = (e: any, n: string) => { e.turno.feito = false; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e); };
 const pacotes = (e: any, n: string) => M.fontesDeMana(e, 0).filter((x: any) => e.objs[x.id].n === n).flatMap((x: any) => x.pacotes);
-reprovada('Shire Terrace', 'terreno que entra VIRADO', 'o terreno entra desvirado: o banco/cartas/shire-terrace.json não traz a regra "entra virado" do Oracle (Shire Terrace enters tapped)', () => {
-  const e = cena({ mao: [[0, ST], A] }); jogaTerreno(e, ST); ok(objN(e, 0, ST).virada, 'entra virado'); ok(M.temTipo(e, objN(e, 0, ST), 'Land'), 'terreno');
+// o Oracle da Shire Terrace NÃO diz "enters tapped" (só a busca põe o básico virado): a reprovada antiga tinha a prova virada
+prova('Shire Terrace', 'terreno que entra DESVIRADO (o Oracle não diz "enters tapped") e já dá {C} no turno em que entra', () => {
+  const e = cena({ mao: [[0, ST], A] }); jogaTerreno(e, ST); ok(!objN(e, 0, ST).virada, 'entra desvirado'); ok(M.temTipo(e, objN(e, 0, ST), 'Land'), 'terreno');
 });
 prova('Shire Terrace', '{T}: adiciona {C} (só incolor)', () => {
   const e = cena({ campo: [[0, ST]], mao: [A] }); M.avancar(e); const ps = pacotes(e, ST); ok(ps.length && ps.every((x: any) => x.C === 1 && !x.W && !x.U && !x.B && !x.R && !x.G), 'só {C}: ' + JSON.stringify(ps));

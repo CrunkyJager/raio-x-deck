@@ -316,10 +316,10 @@ prova('Sceptre of Eternal Glory', '{4}, artefato lendário (conjura com quatro m
   const e = cena({ campo: terr(4, W), mao: [[0, SC], A] }); const o = e.por(0, SC, { zona: 'mao' }); ok(M.temTipo(e, o, 'Artifact') && M.dadoDe(e, o).super.includes('Legendary'), 'artefato lendário');
   ok(podeConjurar(e, SC), '{4}'); ok(!podeConjurar(cena({ campo: terr(3, W), mao: [[0, SC], A] }), SC), 'três não bastam');
 });
-reprovada('Sceptre of Eternal Glory', '{T}: adiciona uma mana de qualquer cor (cinco cores), sem precisar de terrenos', 'a primeira habilidade de mana nunca aparece: sozinha em campo não há fonte de mana nem opção "mana" (fontesDeMana vazio)', () => {
+prova('Sceptre of Eternal Glory', '{T}: adiciona uma mana de qualquer cor (cinco cores), sem precisar de terrenos', () => {
   const f = cena({ campo: [[0, SC]], mao: [A] }); const ps = pacotes(f, SC); ok('WUBRG'.split('').every(c => ps.some((p: any) => p[c] === 1)), 'as cinco cores'); igual(maior(ps), 1, 'sem terrenos: só uma mana');
 });
-reprovada('Sceptre of Eternal Glory', '{T}: uma mana de qualquer cor paga mágica colorida (Lightning Bolt) mas só uma mana', 'a habilidade de uma mana não existe: o Lightning Bolt {R} não é oferecido com o Sceptre sozinho', () => {
+prova('Sceptre of Eternal Glory', '{T}: uma mana de qualquer cor paga mágica colorida (Lightning Bolt) mas só uma mana', () => {
   ok(podeConjurar(cena({ campo: [[0, SC]], mao: [[0, LB], A] }), LB), 'Bolt {R}'); ok(!podeConjurar(cena({ campo: [[0, SC]], mao: [[0, 'Mind Stone'], A] }), 'Mind Stone'), 'uma mana não paga {2}');
   const e = cena({ campo: [[0, SC]], mao: [[0, LB], A] }); joga(e, LB, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); igual(vida(e, 1), 37); ok(objN(e, 0, SC).virada, 'Sceptre virou');
 });

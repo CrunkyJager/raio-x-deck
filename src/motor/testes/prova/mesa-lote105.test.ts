@@ -284,28 +284,28 @@ prova(RL, '{2}{U}{R} artefato: custo e cores (precisa de U e R)', () => {
   ok(podeConjurar(cena({ campo: [[0, IS], [0, MT], ...terr(2, W)], mao: [[0, RL], A] }), RL), 'quatro com U e R'); ok(!podeConjurar(cena({ campo: [[0, IS], ...terr(3, W)], mao: [[0, RL], A] }), RL), 'sem vermelho não'); ok(!podeConjurar(cena({ campo: [[0, MT], ...terr(3, W)], mao: [[0, RL], A] }), RL), 'sem azul não');
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, MT], [0, W]], mao: [[0, RL], A] }), RL), 'três não'); const e = cena({ campo: [[0, RL]], mao: [A] }); ok(M.temTipo(e, objN(e, 0, RL), 'Artifact'));
 });
-reprovada(RL, 'meus terrenos viram "{T}: dois manas de uma cor": um Wastes sozinho paga Lightning Bolt ({R}) — a mágica resolve', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'meus terrenos viram "{T}: dois manas de uma cor": um Wastes sozinho paga Lightning Bolt ({R}) — a mágica resolve', () => {
   const e = lute([[0, W]], [[0, LB]]); ok(podeConjurar(e, LB), 'Bolt com um Wastes'); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 37);
   const f = cena({ campo: [[0, W]], mao: [[0, LB], A] }); ok(!podeConjurar(f, LB), 'controle: sem o Alaúde o Wastes não paga {R}');
 });
-reprovada(RL, 'são DOIS manas por terreno: Divination ({2}{U}) paga com Ilha + Wastes (4 manas), mas não com um terreno só (2)', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'são DOIS manas por terreno: Divination ({2}{U}) paga com Ilha + Wastes (4 manas), mas não com um terreno só (2)', () => {
   const e = lute([[0, IS], [0, W]], ['Divination']); ok(podeConjurar(e, 'Divination'), 'duas terras'); const m = mao(e); joga(e, 'Divination'); igual(mao(e), m - 1 + 2, 'comprou duas');
   ok(!podeConjurar(lute([[0, IS]], ['Divination']), 'Divination'), 'um terreno só: 2 manas, falta 1');
   ok(!podeConjurar(cena({ campo: [[0, IS], [0, W]], mao: [['0', 'Divination'], A].map((x: any, i: number) => i === 0 ? [0, 'Divination'] : x) }), 'Divination'), 'controle: sem o Alaúde, 2 manas não pagam 3');
 });
-reprovada(RL, 'os dois manas são de UMA cor: com um Wastes só não pago {B}{R} (Terminate); com dois Wastes pago', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'os dois manas são de UMA cor: com um Wastes só não pago {B}{R} (Terminate); com dois Wastes pago', () => {
   const e = lute([[0, W]], ['Terminate'], {}); e.por(1, GB); ok(!podeConjurar(e, 'Terminate'), 'um terreno: BB ou RR, não BR');
   const f = lute([[0, W], [0, W]], ['Terminate']); f.por(1, GB); ok(podeConjurar(f, 'Terminate'), 'dois terrenos: um B e outro R');
 });
-reprovada(RL, 'só para instantâneas e feitiços: não paga criatura (Hill Giant {3}{R} com duas Montanhas) nem artefato (Sol Ring)', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'só para instantâneas e feitiços: não paga criatura (Hill Giant {3}{R} com duas Montanhas) nem artefato (Sol Ring)', () => {
   ok(!podeConjurar(lute([[0, MT], [0, MT]], [HG]), HG), 'Gigante não: o mana do Alaúde não vale para criatura');
   ok(podeConjurar(lute([[0, IS], [0, IS]], ['Divination']), 'Divination'), 'controle: o feitiço paga com os manas do Alaúde (2 Ilhas = 4);');
   const e = lute([[0, W]], ['Mind Stone', GB]); ok(!podeConjurar(e, GB), 'Urso ({1}{G}) não: um Wastes dá 2 restritos'); ok(!podeConjurar(e, 'Mind Stone'), 'Mind Stone ({2}) não: o mana restrito não paga artefato');
 });
-reprovada(RL, 'não paga habilidade ativada: Steelbane Hydra ({2}{G}) com Floresta + Wastes não ativa (precisaria dos manas restritos)', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'não paga habilidade ativada: Steelbane Hydra ({2}{G}) com Floresta + Wastes não ativa (precisaria dos manas restritos)', () => {
   const e = lute([[0, FO], [0, W]]); e.por(0, 'Steelbane Hydra', { obj: { marc: { '+1/+1': 2 } } }); e.por(1, 'Sol Ring'); ok(!podeAtivar(e, 'Steelbane Hydra'), 'sem os restritos só há 2 manas');
 });
-reprovada(RL, 'só os terrenos de QUEM CONTROLA o Alaúde: o oponente com Wastes não paga Counterspell ({U}{U}) com um terreno', 'o terreno não ganha a habilidade dada pelo Alaúde: o Wastes só mostra o próprio {T}: {C} (nem aparece o segundo ativar), e o mana restrito de dois nunca entra no pagamento (Lightning Bolt/Divination continuam impagáveis)', () => {
+prova('Resonating Lute', 'só os terrenos de QUEM CONTROLA o Alaúde: o oponente com Wastes não paga Counterspell ({U}{U}) com um terreno', () => {
   const e = lute([[0, MT]], [[0, LB]]); e.por(1, W); naMaoDe(e, 1, CT); M.avancar(e); conj(e, LB); respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
   let viu = false; for (let g = 0; e.pilha.length && e.perg && g < 6; g++) { if (e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar')) viu = true; M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar')); }
   ok(!viu, 'ele não pode pagar UU com um terreno só'); igual(vida(e, 1), 37, 'Bolt resolveu');

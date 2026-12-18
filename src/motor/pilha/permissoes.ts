@@ -1,5 +1,6 @@
 // src/motor/pilha/permissoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave, type Zona } from '../nucleo';
+import { flashDado } from './flash-dado';
 
 export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
   const mk = M.memo && 'pj' + j; if (mk && M.memo[mk]) return M.memo[mk];
@@ -29,15 +30,6 @@ M.olhaTopo = (e: Estado, j: number) => M.topoRevelado(e, j) || e.campo.some(id =
 // permissão dada por efeito (op jogar com dura): o mesmo objeto (id e ts, CR 400.7) em qualquer zona fora do campo
 M.permJogar = (e: Estado, j: number, o: Obj) => { const l = e.permJogar; if (!l || !l.length) return null; for (const p of l) if (p.j === j && p.id === o.id && p.ts === o.ts && o.zona !== 'campo' && o.zona !== 'pilha') return p; return null; };
 // recapitular (CR 702.34): conjurar do cemitério pelo custo de recapitular; ao sair da pilha vai para o exílio (702.34a)
-// flashback dado a cartas do cemitério por efeito "neste turno" (Past in Flames, 702.34a): custo = o custo de mana da carta
-const flashDado = (e: Estado, o: Obj) => {
-  for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === 'darFlashback' && M.tempTem(t, o)) return M.dadoDe(e, o).custo || null;   // a carta alvo (Flashback, Snapcaster): presa por id+ts
-  else if (s.modo === 'continuo' && s.afeta && s.afeta.zona === 'cemiterio') {
-    const k = (s.kw || []).find((x: PalavraChave) => x.k === 'flashback');
-    if (k && M.bate(e, o, s.afeta, { voce: t.ctrl, este: -1 })) return k.custo || M.dadoDe(e, o).custo || null;
-  }
-  return null;
-};
 // palavra-chave k numa mágica na pilha (as camadas não olham a pilha): as dela + est continuo afeta {zona:'pilha'} das
 // permanentes do controlador (First Sliver: cascata; Prismari: tempestade) + os efeitos temporários iguais (Yidris)
 M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || []).filter((x: PalavraChave) => x.k === k).length;
@@ -48,7 +40,7 @@ M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || 
   for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
 };
 M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
-export const flashDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' && e.efTemp && e.efTemp.length ? flashDado(e, o) : null; };
+export const flashDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
 export const porFlash = (e: Estado, j: number, o: Obj) => o.zona === 'cemiterio' && o.dono === j && !!flashDe(e, o) && !M.podeJogarDe(e, j, o);
 M.porFlash = porFlash;
 // fuga (CR 702.138): conjurar do cemitério pagando o custo de fuga + exilar N OUTRAS cartas do seu cemitério. Da própria

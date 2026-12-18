@@ -72,7 +72,7 @@ prova('Hydroid Krasis', 'X=1: metade arredonda para 0 (nada de vida nem de carta
 prova('Hydroid Krasis', 'X=0: entra 0/0 e morre; o gatilho de conjuração não dá nada', () => {
   const { e, m, v } = krasis(0); igual(vida(e, 0), v); igual(mao(e), m - 1); ok(cemit(e).includes(HK), 'morreu 0/0'); ok(!e.campo.some((i: number) => e.objs[i].n === HK), 'fora do campo');
 });
-reprovada('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', 'anulada a Krasis o gatilho da pilha resolve sem efeito (vida 40, mão sem compra): perde o X ou some junto com a mágica', () => {
+prova('Hydroid Krasis', 'o gatilho é de CONJURAÇÃO: anulada a Krasis (Counterspell dele) eu ainda ganho e compro', () => {
   const e = cena({ campo: [...terr(4, W), [0, FO], [0, IS], [1, IS], [1, IS]], mao: [[0, HK], A] }); e.por(1, 'Counterspell', { zona: 'mao' }); const m = mao(e), v = vida(e, 0);
   conj(e, HK); for (let g = 0; g < 10 && !(e.perg && e.perg.j === 1 && e.pilha.length); g++) { const k = xis(4)(e.perg); M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), () => false); }
   ok(e.perg && e.perg.j === 1, 'oponente pode responder: ' + tipos(e)); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell'); resolveTudo(e);
@@ -168,13 +168,16 @@ prova('Creeping Bloodsucker', 'na MINHA manutenção o oponente leva 1 de dano (
 prova('Creeping Bloodsucker', 'com dois oponentes o dano vai a CADA um (1 em cada) na minha manutenção', () => {
   const { antes, depois } = minhaManut(cena({ jogs: 3, campo: [[0, CB]], mao: [A] })); igual([depois[1], depois[2]], [antes[1] - 1, antes[2] - 1]);
 });
-reprovada('Creeping Bloodsucker', 'eu GANHO vida igual ao dano causado (1 com um oponente, 2 com dois)', 'o ganho nunca acontece (vida 40 depois de causar 1 de dano): o "resultado" do dano chega 0', () => {
+prova('Creeping Bloodsucker', 'eu GANHO vida igual ao dano causado (1 com um oponente, 2 com dois)', () => {
   const { antes, depois } = minhaManut(cena({ campo: [[0, CB]], mao: [A] })); igual(depois[0], antes[0] + 1);
   const t = minhaManut(cena({ jogs: 3, campo: [[0, CB]], mao: [A] })); igual(t.depois[0], t.antes[0] + 2);
 });
-reprovada('Creeping Bloodsucker', 'só na MINHA manutenção ("your upkeep"): na manutenção do oponente nada acontece', 'dispara em toda manutenção: a do oponente também tira 1 dele (40 → 39) com o Bloodsucker meu em campo; e o Bloodsucker dele me tira 1 na minha manutenção também', () => {
-  const e = cena({ campo: [[0, CB]], mao: [A] }); const v1 = vida(e, 1); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(vida(e, 1), v1, 'manutenção dele: nada');
-  const f = cena({ campo: [[1, CB]], mao: [A] }); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); const v0 = vida(f, 0); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); igual(vida(f, 0), v0, 'a minha: nada');
+prova('Creeping Bloodsucker', 'só na MINHA manutenção ("your upkeep"): na manutenção do oponente nada acontece', () => {
+  // ninguém ataca (o agente básico atacaria com o Bloodsucker e o dano de combate se confundiria com o do gatilho)
+  const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+  const e = cena({ campo: [[0, CB]], mao: [A] }); const v1 = vida(e, 1); andaAte(e, 'manutencao', semAtaque); andaAte(e, 'principal1', semAtaque); igual(vida(e, 1), v1, 'manutenção dele: nada');
+  const f = cena({ campo: [[1, CB]], mao: [A] }); andaAte(f, 'manutencao', semAtaque); andaAte(f, 'principal1', semAtaque); const v0 = vida(f, 0); igual(vida(f, 1), 40 + 1 - 0, 'controle: na manutenção DELE o Bloodsucker dele me tira 1 e ele ganha 1');
+  andaAte(f, 'manutencao', semAtaque); andaAte(f, 'principal1', semAtaque); igual(vida(f, 0), v0, 'a minha: nada');
 });
 // ---------- Cryptic Command ----------
 const CC = 'Cryptic Command';
@@ -263,7 +266,7 @@ prova('Unstoppable Slasher', 'com um marcador +1/+1 ao morrer (3/4 → dois Bolt
   const e = cena({ campo: [[0, US, { obj: { marc: { '+1/+1': 1 } } }]], mao: [A] }); matar(e); ok(!!objN(e, 0, US), 'Bolt só: 3 dano no 3/4 sobrevive'); matar(e);
   ok(cemit(e).includes(US) && !e.campo.some((i: number) => e.objs[i].n === US), 'morreu de vez');
 });
-reprovada('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', 'o motor não implementa o marcador stun (122.1g): no meu 1º desvirar o Slasher desvira e continua com 2 stun (nada no src/motor lê "stun")', () => {
+prova('Unstoppable Slasher', 'atordoado: no meu próximo desvirar o stun é removido em vez de desvirar (2 stun = fica virado em dois turnos meus; no terceiro desvira)', () => {
   const e = slasher(); matar(e); const prox = () => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
   prox(); let o = objN(e, 0, US); ok(o.virada, 'virado no 1º'); igual(marc(o, 'stun'), 1, '1 stun');
   prox(); o = objN(e, 0, US); ok(o.virada, 'virado no 2º'); igual(marc(o, 'stun'), 0, '0 stun');

@@ -353,7 +353,7 @@ prova('Sepulchral Primordial', '"até uma": posso não escolher alvo e nada volt
 prova('Sepulchral Primordial', 'entre várias criaturas, só UMA por oponente volta (a outra fica no cemitério dele)', () => {
   const e = primordial(2, [[1, 'Grizzly Bears'], [1, 'Hill Giant']]); joga(e, SP, alvoN(e, 'Hill Giant')); ok(objN(e, 0, 'Hill Giant'), 'Giant voltou'); ok(!objN(e, 0, 'Grizzly Bears'), 'Bears não'); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'));
 });
-reprovada('Sepulchral Primordial', 'três jogadores: "para cada oponente, até uma criatura-alvo" dá uma criatura de CADA oponente (duas no total)', 'o motor deixa escolher só UM alvo no total: depois de escolher a do primeiro oponente a pergunta termina e a do segundo oponente fica no cemitério dele', () => {
+prova('Sepulchral Primordial', 'três jogadores: "para cada oponente, até uma criatura-alvo" dá uma criatura de CADA oponente (duas no total)', () => {
   const e = primordial(3, [[1, 'Grizzly Bears'], [2, 'Hill Giant']]); joga(e, SP, ou(alvoN(e, 'Grizzly Bears'), alvoN(e, 'Hill Giant'))); ok(objN(e, 0, 'Grizzly Bears') && objN(e, 0, 'Hill Giant'), 'as duas voltaram: ' + noCampo(e, 0));
 });
 prova('Sepulchral Primordial', 'três jogadores: a criatura de um oponente volta (a do segundo é o caso reprovado acima)', () => {
@@ -575,14 +575,14 @@ prova('Lier, Disciple of the Drowned', 'vale para as mágicas de TODOS: o Counte
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'); resolveTudo(e); for (let g = 0; g < 10 && e.perg && e.perg.j !== 0; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
   if (e.perg && e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS)) respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS); resolveTudo(e); ok(objN(e, 1, 'Grizzly Bears'), 'mágica dele resolveu');
 });
-reprovada('Lier, Disciple of the Drowned', 'flashback: Lightning Bolt no MEU cemitério é conjurável do cemitério por {R} (o custo de mana dela), e depois é exilada', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
+prova('Lier, Disciple of the Drowned', 'flashback: Lightning Bolt no MEU cemitério é conjurável do cemitério por {R} (o custo de mana dela), e depois é exilada', () => {
   const e = lier({ campo: [[0, 'Mountain']] }); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); conjDe(e, 'Lightning Bolt', 'cemiterio', alvoJ(1)); igual(vida(e, 1), 37); ok(exilio(e).includes('Lightning Bolt'), 'exilada'); ok(!cemit(e).includes('Lightning Bolt'));
 });
-reprovada('Lier, Disciple of the Drowned', 'o custo do flashback é o custo cheio: Counterspell {U}{U} do cemitério não é conjurável com só uma Ilha', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
-  const e = lier({ campo: [[0, 'Island']] }); e.por(0, CTS, { zona: 'cemiterio' }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === CTS), 'uma Ilha não paga {U}{U}');
-  const f = lier({ campo: terrenos(2, 0, 'Island') }); f.por(0, CTS, { zona: 'cemiterio' }); M.avancar(f); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === CTS && f.objs[o.id].zona === 'cemiterio'), 'duas Ilhas pagam');
+prova('Lier, Disciple of the Drowned', 'o custo do flashback é o custo cheio: Divination {2}{U} do cemitério não é conjurável com só uma Ilha (Counterspell não serve: sem mágica na pilha não tem alvo)', () => {
+  const e = lier({ campo: [[0, 'Island']] }); e.por(0, 'Divination', { zona: 'cemiterio' }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Divination'), 'uma Ilha não paga {2}{U}');
+  const f = lier({ campo: terrenos(3, 0, 'Island') }); f.por(0, 'Divination', { zona: 'cemiterio' }); M.avancar(f); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === 'Divination' && f.objs[o.id].zona === 'cemiterio'), 'três Ilhas pagam');
 });
-reprovada('Lier, Disciple of the Drowned', 'a mágica com custo X do cemitério (Drown in Dreams): flashback paga o custo normal com X escolhido', 'o motor não dá flashback às mágicas do cemitério (a carta fica sem a opção de conjurar; M.temKw(flashback) é falso): o banco só marca o flashback sem o custo igual ao custo de mana', () => {
+prova('Lier, Disciple of the Drowned', 'a mágica com custo X do cemitério (Drown in Dreams): flashback paga o custo normal com X escolhido', () => {
   const e = lier({ campo: terrenos(5, 0, 'Island') }); e.por(0, DD, { zona: 'cemiterio' }); const m0 = mao(e); conjDe(e, DD, 'cemiterio', ou(modo(0), xv(2), alvoJ(0))); igual(mao(e), m0 + 2, 'comprei 2'); ok(exilio(e).includes(DD), 'exilada');
 });
 
@@ -630,8 +630,14 @@ prova('Primal Amulet', 'Wellspring transformada: {T} rende uma mana de qualquer 
 prova('Primal Amulet', 'Wellspring: mana gasta numa CRIATURA não copia nada (Grizzly Bears paga com Wellspring + Floresta)', () => {
   const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], [0, 'Island'], [0, 'Forest']], mao: [[0, 'Opt'], [0, 'Grizzly Bears'], A] }); joga(e, 'Opt', (p: any) => p.tipo === 'sim' || p.tipo === 'talvez' ? 0 : -1); joga(e, 'Grizzly Bears'); igual(todos(e, 0, 'Grizzly Bears').length, 1);
 });
-reprovada('Primal Amulet', 'a transformação é opcional ("posso remover os marcadores e transformar"): dá para recusar e ficar com 4 marcadores', 'o motor transforma sempre que chega a 4 marcadores: não existe pergunta para recusar (só aparece a de Opt)', () => {
+prova('Primal Amulet', 'a transformação é opcional ("posso remover os marcadores e transformar"): dá para recusar e ficar com 4 marcadores', () => {
   const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], ...terrenos(2, 0, 'Island')], mao: [[0, 'Opt'], A] }); let perguntou = false; joga(e, 'Opt', (p: any) => { if (p.tipo !== 'videncia' && p.tipo !== 'acao') perguntou = true; return -1; }); ok(perguntou, 'perguntou se quer transformar');
+});
+prova('Primal Amulet', 'recusar ("não") deixa o Amuleto artefato com os 4 marcadores; a mágica seguinte pergunta de novo (5 marcadores)', () => {
+  const e = cena({ campo: [[0, PA, { obj: { marc: { charge: 3 } } }], ...terrenos(4, 0, 'Island')], mao: [[0, 'Opt'], [0, 'Opt'], A] });
+  const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1;
+  joga(e, 'Opt', nao); ok(!ehTerreno(e), 'segue artefato'); igual(cargas(e), 4, 'marcadores ficam');
+  joga(e, 'Opt', (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1); ok(ehTerreno(e), 'agora transformou'); igual(cargas(e), 0, 'removeu os 5');
 });
 
 // ───────── Contaminated Aquifer / Idyllic Beachfront: Terreno — dois tipos básicos; ({T}: adicione uma das duas cores); entra virado.

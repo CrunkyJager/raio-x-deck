@@ -25,7 +25,7 @@ Object.assign(H, {
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw, false, fonte.o?.ctrl); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7
       if (total && (fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, total);   // CR 702.15b: quem controla a fonte
-      if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida)
+      ctx.resultado = total; if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida); resultado: "the damage dealt this way" (Creeping Bloodsucker)
     },
   },
   // incitar (CR 701.38a): até o próximo turno de quem incitou, a criatura ataca em cada combate se puder e ataca um
@@ -136,8 +136,8 @@ Object.assign(H, {
     },
   },
   // "this creature assigns no combat damage this combat" (Master of Cruelties): combate.ts pula o atacante no dano (C.semDano)
-  semDanoCombate: {                                                 // recebido: também o dano de combate a ela (Maze of Ith; substdano.ts)
-    campos: ['recebido'], ok: f => f.quem === undefined && (f.recebido === undefined || f.recebido === true),
+  semDanoCombate: {   // recebido: também o dano a ela (Maze of Ith); "em todos" não: é o Fog (efeitoTemporario)
+    campos: ['recebido'], ok: f => f.quem === undefined && !(f.em as any)?.todos && (f.recebido === undefined || f.recebido === true),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const C = e.turno.combate; if (!C) return;
       for (const o of objsDe(e, f, ctx)) { C.semDano = C.semDano || {}; C.semDano[o.id] = o.ts; if (f.recebido) (C.semDanoRec ??= {})[o.id] = o.ts; }

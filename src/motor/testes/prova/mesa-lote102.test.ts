@@ -103,7 +103,7 @@ prova("Blacksmith's Skill", '{W} instantânea: a permanente alvo (criatura não-
   const e = cena({ campo: [...terr(1, PL), [0, GB]], mao: [[0, BS]] }); const o = objN(e, 0, GB); ok(!kw(e, o, 'antimagia') && !kw(e, o, 'indestrutivel')); joga(e, BS, mira(e, GB));
   ok(kw(e, o, 'antimagia'), 'antimagia'); ok(kw(e, o, 'indestrutivel'), 'indestrutível'); ok(cemit(e).includes(BS));
 });
-reprovada("Blacksmith's Skill", 'criatura que NÃO é artefato (Grizzly Bears) não recebe o +2/+2 ("If it\'s an artifact creature")', 'o Urso (criatura não artefato) vai a 4/4: o +2/+2 é aplicado a qualquer criatura ou artefato, não só a artefato-criatura', () => {
+prova("Blacksmith's Skill", 'criatura que NÃO é artefato (Grizzly Bears) não recebe o +2/+2 ("If it\'s an artifact creature")', () => {
   const e = cena({ campo: [...terr(1, PL), [0, GB]], mao: [[0, BS]] }); joga(e, BS, mira(e, GB)); igual(pt(e, objN(e, 0, GB)), [2, 2], 'Urso não é artefato: sem +2/+2');
 });
 prova("Blacksmith's Skill", 'criatura artefato (Ornithopter 0/2) ganha também +2/+2; artefato que NÃO é criatura (Sol Ring) e terreno não ganham o bônus mas ganham as palavras-chave', () => {
