@@ -7,6 +7,12 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 18/12 ~16h50 — main = v0.336.0
+- **v0.335 e v0.336** publicadas (banco de 30: +1,50 e +1,57). Resumo de cada versão no CHANGELOG.
+- **v0.337** (ramo v342-faltas12): banco de 30 +1,45. A bateria reprovou só na trava de tamanho; consertado em 2f22d657 (pilha/presente.ts), teste rodando de novo. Verde → main + tag.
+- **v0.338** (ramo v343-faltas13): Pelakka Predation, Ral Zarek, Vision of Love, Chandra Spark Hunter, Sorin the Mirthless, Power Depot, Jared Carthalion. Banco de 30 e bateria rodando. As trocas do Edgar, Lathril e Frodo mudaram porque o Sorin completo passou a ser lido pela análise.
+- Restam 319 cartas com falta (`node ferramentas/fila-faltas.mjs`, por popularidade).
+
 ## 18/12 ~14h15 — v0.327.0
 - **v0.327** = 14 cartas jogadas que tinham um pedaço do texto em "falta" (13 completas; Anzrag só em parte), com casos em mesa-falta2.test.ts. Esperam a prova independente do EXARCH. Banco de 30 com as 7 primeiras: +1,62, igual à v0.326.
 
