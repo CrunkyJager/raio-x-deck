@@ -30,3 +30,24 @@ prova('Brilliant Restoration', 'Aura devolvida pode encantar a criatura do OPONE
   joga(e, 'Brilliant Restoration', (p: any) => p.tipo === 'encantar' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === SA) : -1);
   ok(noCampo(e, 0).includes('Bear Umbra'), 'a Aura voltou sob meu controle'); igual([M.poder(e, objN(e, 1, SA)), M.resistencia(e, objN(e, 1, SA))], [6, 6], 'a Serra dele ganhou +2/+2');
 });
+
+// ---------- Folio of Fancies ----------
+prova('Folio of Fancies', 'o OPONENTE também não tem limite de mão: na limpeza do turno DELE com 10 cartas na mão ninguém descarta (controle: sem o Folio ele descarta até 7)', () => {
+  const passa = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+  const roda = (comFolio: boolean) => { const e = cena({ campo: comFolio ? [[0, 'Folio of Fancies']] : [], mao: [A] }); for (let i = 0; i < 9; i++) e.por(1, GB, { zona: 'mao' });
+    andaAte(e, 'manutencao', passa); andaAte(e, 'principal1', passa); igual(e.turno.ativo, 1, 'turno do oponente'); andaAte(e, 'manutencao', passa); igual(e.turno.ativo, 0, 'voltou ao meu turno: a limpeza dele já passou'); return e; };
+  const e = roda(true); ok(!cemit(e, 1).includes(GB), 'com o Folio ele não descartou'); ok(e.jogs[1].zonas.mao.length >= 10, 'mão dele intacta: ' + e.jogs[1].zonas.mao.length);
+  const c = roda(false); ok(cemit(c, 1).includes(GB) && c.jogs[1].zonas.mao.length <= 7, 'controle: sem o Folio ele descarta até 7');
+});
+
+// ---------- Lier, Disciple of the Drowned ----------
+const LI = 'Lier, Disciple of the Drowned';
+const temConjurarDe = (e: any, n: string, zona: string) => { e.perg = null; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === zona); };
+prova('Lier, Disciple of the Drowned', 'só INSTANTÂNEAS e FEITIÇOS do MEU cemitério: criatura (Grizzly Bears) no meu cemitério e Bolt no cemitério DELE não têm flashback', () => {
+  const e = cena({ campo: [[0, LI], [0, 'Forest'], [0, 'Forest'], [0, 'Mountain']], mao: [A] }); e.por(0, GB, { zona: 'cemiterio' }); e.por(1, 'Lightning Bolt', { zona: 'cemiterio' });
+  ok(!temConjurarDe(e, GB, 'cemiterio'), 'criatura não ganha flashback'); ok(!temConjurarDe(e, 'Lightning Bolt', 'cemiterio'), 'o Bolt do cemitério dele não é meu');
+  const c = cena({ campo: [[0, LI], [0, 'Mountain']], mao: [A] }); c.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); ok(temConjurarDe(c, 'Lightning Bolt', 'cemiterio'), 'controle: o meu Bolt tem');
+});
+prova('Lier, Disciple of the Drowned', 'sem a Lier em campo o Bolt do cemitério NÃO é conjurável (a Lier é quem concede o flashback)', () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [A] }); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); ok(!temConjurarDe(e, 'Lightning Bolt', 'cemiterio'), 'sem Lier não');
+});
