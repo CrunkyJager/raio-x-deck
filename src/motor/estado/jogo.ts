@@ -63,7 +63,7 @@ M.encantarJog = (d: Dado) => { const k = (d.kw || []).find((x: PalavraChave) => 
 M.recalcCtrl = (e: Estado) => {
   for (let volta = 0; volta < 4 && e.ctrlEf; volta++) {
     const vivo = (c: CtrlEf) => { const o = e.objs[c.id]; if (!o || o.ts !== c.ts || o.zona !== 'campo') return false;
-      if (c.fim && typeof c.fim === 'object') { const F = e.objs[c.fim.id]; if (!F || F.ts !== c.fim.ts || F.zona !== 'campo' || F.ctrl !== c.fim.j) return false; }
+      if (c.fim && typeof c.fim === 'object' && !('fimDe' in c.fim)) { const F = e.objs[c.fim.id]; if (!F || F.ts !== c.fim.ts || F.zona !== 'campo' || F.ctrl !== c.fim.j) return false; }
       return true; };
     const antes = e.ctrlEf, ids = e.campo.filter(id => e.objs[id].ctrl0 !== undefined);   // quem já trocou de controlador (o efeito pode ter saído antes)
     e.ctrlEf = antes.filter(vivo);

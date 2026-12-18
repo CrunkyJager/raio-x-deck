@@ -152,7 +152,7 @@ function limpar(e: Estado) {                                                // C
   e.temp = (e.temp || []).filter((t: Aberto) => t.sempre && t.ids.some((x: Ref) => e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo'));
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== 'turno' && !M.acabouFimProx(e, p.fim) && e.objs[p.id] && e.objs[p.id].ts === p.ts);
   if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== 'turno' && !M.acabouFimProx(e, t.fim));   // até o fim do (próximo) turno
-  if (e.ctrlEf && e.ctrlEf.some((c: Aberto) => c.fim === 'turno')) { e.ctrlEf = e.ctrlEf.filter((c: Aberto) => c.fim !== 'turno'); M.recalcCtrl(e); }   // controle até o fim do turno volta (Zealous Conscripts)
+  M.venceCtrl(e);   // controle com prazo volta (Zealous Conscripts, Treasure Nabber): fx/controle.ts
 }
 
 const p0 = (p: Aberto, ativo: number) => p.fim === ativo ? ativo : undefined;

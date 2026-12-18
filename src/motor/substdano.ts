@@ -62,7 +62,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     // Swarm, 615.5): depois = efeitos da própria substituição; resultado = o dano prevenido (e depois, quantos tirou)
     for (const { F, s } of lista) {
       if (!s.muda.prevenir || !s.depois) continue;
-      const ctx: any = { voce: F.ctrl, este: F.id, resultado: q, alvos: [], ilegal: {}, lki: {} };
+      const ctx: any = { voce: F.ctrl, este: F.id, resultado: q, alvos: [], ilegal: {}, lki: {},
+        movidos: o ? [{ id: o.id, ts: o.ts }] : [] };   // em 'anterior': "that creature" (Vigor)
       for (const f of s.depois) M.executar(e, f, ctx, (_j, _t, ops) => ops[0]);
     }
     return 0;

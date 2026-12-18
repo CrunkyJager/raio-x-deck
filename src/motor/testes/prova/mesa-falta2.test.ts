@@ -135,3 +135,25 @@ prova(PO, 'duas fontes no mesmo combate: um gatilho por fonte (2 + 3 = cinco per
   const e = cena({ campo: [[1, PO], [0, 'Grizzly Bears'], [0, 'Hill Giant'], ...terrenos(6, 0, 'Wastes')], mao: [A] }); M.avancar(e); const o = objN(e, 1, PO);
   for (const n of ['Grizzly Bears', 'Hill Giant']) { const f = objN(e, 0, n); M.evento(e, { ev: 'dano', fonte: f.id, fctrl: 0, combate: true, q: M.poder(e, f), o: o.id }); } e.perg = null; M.avancar(e); resolveTudo(e); igual([meus(e, 0), meus(e, 1)], [3, 1]);
 });
+
+// ───────── Vigor: dano em OUTRA criatura minha é prevenido e vira marcadores +1/+1 nela
+const VG = 'Vigor';
+prova(VG, 'Lightning Bolt no meu Urso: nenhum dano, três marcadores +1/+1 no Urso (5/5); no próprio Vigor o dano é normal', () => {
+  const e = cena({ campo: [[0, VG], [0, 'Grizzly Bears'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt'], A] }); const alvo = (n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
+  joga(e, 'Lightning Bolt', alvo('Grizzly Bears')); const u = objN(e, 0, 'Grizzly Bears'), v = objN(e, 0, VG); igual([marc(u, '+1/+1'), u.dano], [3, 0]); joga(e, 'Lightning Bolt', alvo(VG)); igual([marc(v, '+1/+1'), v.dano], [0, 3]);
+});
+prova(VG, 'criatura do oponente não é protegida: a Bolt mata o Urso dele', () => {
+  const e = cena({ campo: [[0, VG], [1, 'Grizzly Bears'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], A] }); joga(e, 'Lightning Bolt', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1); ok(cemit(e, 1).includes('Grizzly Bears'));
+});
+
+// ───────── Treasure Nabber: oponente vira artefato para mana → controlo o artefato até o fim do MEU próximo turno
+const TN = 'Treasure Nabber';
+const viraPorMana = (e: any, j: number, n: string) => { const o = objN(e, j, n); e.perg = null; M.ativarMana(e, j, o.id, 0, 0); e.perg = null; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e); return o; };
+prova(TN, 'Sol Ring do oponente virado por mana passa para mim e volta no fim do meu próximo turno', () => {
+  const e = cena({ campo: [[0, TN], [1, 'Sol Ring']], mao: [A, [1, 'Ornithopter']] }); e.turno.ativo = 1; const o = viraPorMana(e, 1, 'Sol Ring'); igual(o.ctrl, 0, 'meu'); const n = e.turno.n; let antes = -1;
+  for (let g = 0; g < 300 && e.turno.n < n + 2; g++) { if (e.turno.ativo === 0) antes = o.ctrl; if (!e.perg) M.avancar(e, (x: any) => !!x.perg || x.turno.n >= n + 2); if (e.turno.n >= n + 2 || !e.perg) break; M.responder(e, M.agenteBasico()(e, e.perg), (x: any) => x.turno.n >= n + 2); }
+  igual(antes, 0, 'ainda meu no meu turno'); igual(o.ctrl, 1, 'voltou depois do meu turno');
+});
+prova(TN, 'artefato MEU ou terreno do oponente virado por mana: nada muda', () => {
+  const e = cena({ campo: [[0, TN], [0, 'Sol Ring'], [1, 'Forest']], mao: [A] }); igual(viraPorMana(e, 0, 'Sol Ring').ctrl, 0); igual(viraPorMana(e, 1, 'Forest').ctrl, 1);
+});
