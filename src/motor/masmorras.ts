@@ -10,6 +10,7 @@ import { M, type AlvoEscolhido, type Cond, type Ctx, type Efeito, type Estado, t
 // em J.veneno (proliferar e a ABE dos 10 venenos, 704.5c, já liam ali). Limite conhecido: infectar + toque mortífero
 // numa criatura não destrói (a ABE olha o.mortal com dano marcado, e o infectar não marca dano).
 M.temInfectar = (kw?: PalavraChave[]) => !!kw && kw.some((k: PalavraChave) => k.k === 'infectar');
+M.danoEmMarcador = (kw?: PalavraChave[]) => M.temInfectar(kw) || !!kw?.some((k: PalavraChave) => k.k === 'definhar');   // wither (702.80a)
 /** dano num jogador: infectar dá veneno (120.3b), senão perde vida (119.7); + tóxico (702.164c); ctrl = quem controla a fonte e dá o veneno */
 M.danoJogador = (e: Estado, j: number, q: number, kw?: PalavraChave[], combate = false, ctrl?: number) => {
   const ag = e.agente; e.agente = ctrl ?? ag; if (M.temInfectar(kw)) M.marcadorJogador(e, j, 'poison', q); else if (!M.vidaFixa(e, j)) M.perderVida(e, j, q);

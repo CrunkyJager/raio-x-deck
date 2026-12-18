@@ -364,7 +364,7 @@ M.anular = (e: Estado, id: number) => {
   const o = e.objs[id]; if (!o || o.zona !== 'pilha') return false;
   const F = naoAnulavel(e, o);
   if (F) { M.log(e, o.n, 'não pode ser anulada' + (F.id !== o.id ? ' (' + F.n + ')' : '')); return false; }
-  o.pil = null; tirarDaPilha(e, o, false); return true;
+  const mag = !o.hab; o.pil = null; tirarDaPilha(e, o, false); if (mag && e.agente !== undefined) M.evento(e, { ev: 'anula', id, j: e.agente }); return true;
 };
 
 function lkiDe(e: Estado, o: Obj) {

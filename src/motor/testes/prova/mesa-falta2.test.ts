@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta2.test.ts — 18/12: cartas jogadas que tinham um pedaço do texto em "falta" no banco.
 // O esperado vem do texto Oracle (db/*.json), não do banco/cartas. O grimório da cena é só Wastes.
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, respE, conj, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, conj, podeConjurar, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const mao = (e: any, j = 0) => naZona(e, j, 'mao'), cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio'), grim = (e: any, j = 0) => e.jogs[j].zonas.grimorio.length;
@@ -63,3 +63,42 @@ for (const [n, ache, naMao] of [['Gifts Ungiven', 4, 2], ['Intuition', 3, 1]] as
     const quem = new Set<number>(); let k = 0; joga(e, n, ou(alvoJ(1), (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === nomes[k] && ++k > 0) : -1, (p: any) => { if (p.tipo === 'escolherCarta') quem.add(p.j); return -1; }));
     igual([...quem], [1], 'só o oponente escolhe'); igual(cemit(e).filter((x: string) => nomes.includes(x)).length, 2); igual(mao(e).filter((x: string) => nomes.includes(x)).length, naMao);
   });
+
+// ───────── Massacre Girl, Known Killer: criaturas suas têm definhar (dano em criatura vira marcadores −1/−1)
+const MK = 'Massacre Girl, Known Killer';
+const briga = (campo: any[], eu: string, dele: string) => { const e = cena({ campo, mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, eu)); fecha(e, 'atacar'); let viu = false;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === dele); if (k >= 0 && !viu) { viu = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); }); ok(viu, 'bloqueou'); return e; };
+prova(MK, 'minha criatura bloqueada por uma maior põe marcadores −1/−1 nela (não dano); sem a Massacre Girl é dano normal', () => {
+  const e = briga([[0, MK], [0, 'Hill Giant'], [1, 'Serra Angel']], 'Hill Giant', 'Serra Angel'), s = objN(e, 1, 'Serra Angel'); igual([marc(s, '-1/-1'), s.dano], [3, 0]);
+  const f = briga([[0, 'Hill Giant'], [1, 'Serra Angel']], 'Hill Giant', 'Serra Angel'), t = objN(f, 1, 'Serra Angel'); igual([marc(t, '-1/-1'), t.dano], [0, 3]);
+});
+prova(MK, 'no jogador o dano é normal (perde vida, sem veneno); criatura do oponente morta com resistência 0: compro uma', () => {
+  const e = cena({ campo: [[0, MK], [0, 'Hill Giant']], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual([e.jogs[1].vida, e.jogs[1].veneno || 0], [37, 0]);
+  const f = briga([[0, MK], [0, 'Hill Giant'], [1, 'Hill Giant']], 'Hill Giant', 'Hill Giant'); ok(cemit(f, 1).includes('Hill Giant'), 'morreu'); igual(mao(f).length, 2, 'Ornithopter + a comprada');
+});
+
+// ───────── Baral, Chief of Compliance: anulei uma mágica → posso comprar e, se comprar, descarto
+const BC = 'Baral, Chief of Compliance';
+const anulo = (quem: number, sim: boolean) => { const e = cena({ campo: [[quem, BC], [1, 'Mountain'], ...terrenos(2, 0, 'Island')], mao: [[1, 'Lightning Bolt'], [0, 'Counterspell'], A] }); e.turno.ativo = 1; e.perg = null; const n0 = e.turno.n, para = (x: any) => x.turno.n !== n0;
+  for (let g = 0; g < 60 && !para(e); g++) { if (!e.perg) M.avancar(e, para); if (!e.perg) break; const p = e.perg, c = p.ops.findIndex((o: any) => o.a === 'conjurar' && ['Lightning Bolt', 'Counterspell'].includes(e.objs[o.id].n));
+    if (p.tipo === 'acao' && cemit(e, 1).includes('Lightning Bolt') && !e.pilha.length) break; M.responder(e, p.tipo === 'acao' ? Math.max(0, c >= 0 && (p.j === 1 || e.pilha.length) ? c : p.ops.findIndex((o: any) => o.a === 'passar')) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (sim ? 'sim' : 'nao')) : p.tipo === 'alvo' && p.j === 1 ? p.ops.findIndex((o: any) => o.jog === 0) : 0, para); }
+  ok(cemit(e, 1).includes('Lightning Bolt') && e.jogs[0].vida === 40, 'anulada'); return e; };
+prova(BC, 'Counterspell meu anula a Bolt: compro e descarto (mão igual, cemitério com mais uma); posso recusar', () => {
+  const e = anulo(0, true); igual([mao(e).length, cemit(e).length], [1, 2]); const f = anulo(0, false); igual([mao(f).length, cemit(f).length], [1, 1]); igual(grim(f) - grim(e), 1, 'só comprou no sim');
+});
+prova(BC, 'a mágica anulada é por MIM e a Baral é do oponente: ele não compra', () => { const e = anulo(1, true); igual(mao(e, 1).length, 0); });
+
+// ───────── Grazilaxx, Illithid Scholar: criatura minha bloqueada → posso devolvê-la à mão do dono
+const GZ = 'Grazilaxx, Illithid Scholar';
+prova(GZ, 'minha criatura bloqueada volta para a mão antes do dano, se eu quiser', () => {
+  for (const sim of [true, false]) { const e = cena({ campo: [[0, GZ], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); let b = false;
+    andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'talvez') return p.ops.findIndex((o: any) => o.a === (sim ? 'sim' : 'nao')); if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear'); if (k >= 0 && !b) { b = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
+    igual([mao(e).includes('Grizzly Bears'), cemit(e).includes('Grizzly Bears')], [sim, !sim]); igual(e.jogs[1].vida, 40, 'continua bloqueada'); }
+});
+
+// ───────── Anzrag, the Quake-Mole: bloqueada → desviro minhas criaturas e há outro combate depois desta fase
+const AQ = 'Anzrag, the Quake-Mole';
+prova(AQ, 'bloqueada: desvira todas as minhas criaturas e há um segundo combate; sem bloqueio, um combate só', () => {
+  const e = briga([[0, AQ], [0, 'Wall of Omens', { virada: true }], [1, 'Hill Giant']], AQ, 'Hill Giant'); igual(e.turno.combates, 2); ok(!objN(e, 0, 'Wall of Omens').virada, 'o Muro virado desvirou');
+  const f = cena({ campo: [[0, AQ]], mao: [A] }); ate(f, 'atacar'); atacaCom(f, objN(f, 0, AQ)); fecha(f, 'atacar'); andaAte(f, 'principal2'); igual(f.turno.combates, 1);
+});
