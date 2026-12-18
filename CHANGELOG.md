@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.317.0 — 18/12/2026 · 500 cartas novas e lotes 94–124 provados em jogo
+- Banco: 500 cartas novas escritas do Oracle (4.709 no total); 3.370 testadas em jogo.
+- Provas do EXARCH: lotes 94–121, 123 e 124 (o 122 se perdeu no envio e está sendo refeito).
+- Consertos do WRAITHSEER por família: resguardo com custo que não é mana, hexproof × ward × shroud, proliferar mais de uma vez, mana phyrexiano fora da conjuração, imposto de ataque contra planeswalker, convocar sem depender da ordem, novos alvos da cópia, restrição entre alvos, topo do grimório com N = 0.
+- Abertas: as reprovadas dos lotes 96–108 e 113–124 (planejamento/provas-falhas.md).
+
 ## v0.316.0 — 17/12/2026 · Mesa: janela de fim, masmorra suave e plano de jogar com os amigos
 - Janela de fim conferida no navegador (1×1 e mesa de 4); no celular a caixa rola por dentro; Esc fecha; "Desistir" pede um 2º clique.
 - Animação da masmorra: as cartas já nascem no tamanho final, a escolhida acende, entrada suave; sem movimento com "reduzir movimento".
