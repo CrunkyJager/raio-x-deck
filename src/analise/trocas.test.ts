@@ -103,3 +103,12 @@ describe('as trocas não deixam o deck abaixo do mínimo de terrenos (18/12)', (
     expect(ruins).toEqual([]);
   }, 120000);
 });
+
+// 18/12: a Venat (7 manas para ativar) e o Kabira Takedown (dano pela mesa) tinham nota de Path to Exile e tomavam o lugar dele
+describe('remoção de primeira não sai por remoção cara ou condicional', () => {
+  it('Pantlaza não tira Swords nem Path', () => {
+    const lista = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/calibra/banco.json'), 'utf8'))['pantlaza-sun-favored/dinosaurs'].lista;
+    const saem = trocas.montarTrocas(analisar(lista)).map((s: any) => s.out);
+    expect(saem).not.toContain('Swords to Plowshares'); expect(saem).not.toContain('Path to Exile');
+  });
+});

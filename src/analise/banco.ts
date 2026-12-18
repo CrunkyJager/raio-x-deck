@@ -26,7 +26,11 @@ export interface Perfil {
   draw: { n: number; loot: boolean; todos: boolean; rec: boolean; fase: boolean; atv: boolean; atvMana: number; atvPede: boolean; topo: boolean };
   removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number;
     /** a remoção vem do gatilho da criatura equipada (Sword of Fire and Ice): custo de equipar que se paga antes de remover */
-    equipar: number };
+    equipar: number;
+    /** a remoção só vem de habilidade ativada: a mana da mais barata (Venat: 7); 0 quando há outra fonte (mágica, gatilho) ou é de graça */
+    ativar: number;
+    /** o dano é contado pela sua mesa (Kabira Takedown: 1 por criatura sua) */
+    danoConta: boolean };
   wipe: { lado: boolean; dano: number; sobrecarga: boolean; naoSub: string[] };
   counter: { pagavel: boolean; restrito: boolean };
   protect: { todas: boolean; fica: boolean };
@@ -163,7 +167,7 @@ function novo(c: CartaB): Perfil {
     f: new Set(), rep: new Set(), falta: !!(c.falta && c.falta.length),
     inst: c.tipos.includes('Instant') || (c.kw || []).some(k => k.k === 'lampejo'), ramp: null, reduz: null,
     draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false },
-    removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0, equipar: 0 },
+    removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0, equipar: 0, ativar: 0, danoConta: false },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
     marcas: marcasDe(c),
@@ -201,8 +205,9 @@ function remove(P: Perfil, f: F | string | null, x: Ctx, como: 'sai' | 'mao' | '
   if (restrito(f)) R.restrito = true;
   if (como === 'mao') R.soMao = R.soMao || !P.f.has('removal'); else R.soMao = false;
   if (como === 'dano' && typeof qtd === 'number') R.dano = Math.max(R.dano, qtd);
-  else if (como === 'dano') R.dano = 99;
+  else if (como === 'dano') { R.dano = 99; if (qtd && typeof qtd === 'object' && (qtd as any).conta) R.danoConta = true; }
   if ((x as any).equipar) R.equipar = Math.max(R.equipar, (x as any).equipar);
+  const ativa = x.onde === 'atv' ? x.atvMana : 0; R.ativar = P.f.has('removal') ? Math.min(R.ativar, ativa) : ativa;
   poe(P, 'removal', x);
 }
 function limpa(P: Perfil, f: F, x: Ctx, qtd?: unknown) {

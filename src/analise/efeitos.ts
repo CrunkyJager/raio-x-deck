@@ -544,8 +544,8 @@ function efRemocao(L: Leitura): [number, string] {
   const { A, c, o, t, cv, B, inst, cri, autoSac, rep } = L;
   const w: any[] = []; let x = 1;
   if (inst) { x += 0.2; w.push('instantânea'); } else if (!cri && !/Enchantment|Artifact/.test(t)) { x -= 0.1; w.push('só no seu turno'); }
-  const cvR = cv + (B && B.removal.equipar || 0);   // equipamento: só remove depois de equipar
-  x += cvR <= 1 ? 0.25 : cvR === 2 ? 0.15 : cvR >= 5 ? -0.3 : cvR === 4 ? -0.15 : 0; w.push(cvR !== cv ? `custa ${cv} + ${cvR - cv} para equipar` : `custa ${cv}`);
+  const ativar = B && B.removal.ativar || 0, cvR = cv + (B && B.removal.equipar || 0) + ativar;   // equipamento: só remove depois de equipar; habilidade ativada: depois de pagar a ativação
+  x += cvR <= 1 ? 0.25 : cvR === 2 ? 0.15 : cvR >= 5 ? -0.3 : cvR === 4 ? -0.15 : 0; w.push(cvR !== cv ? `custa ${cv} + ${cvR - cv} para ${ativar ? 'ativar' : 'equipar'}` : `custa ${cv}`);
   // o alcance vem só das frases que removem de fato (não de "untap target permanent" num modo ao lado)
   const rem = (o.match(/[^.;\n•—]*(destroy|exile|damage to|gets -\d|-\d+\/-\d+|owner's hand|sacrifices?|fights?|shuffles it into)[^.;\n•—]*/gi) || []).join(' | ');
   const R = B && B.removal, COR: Dic<string> = { W: 'branco', U: 'azul', B: 'preto', R: 'vermelho', G: 'verde', white: 'branco', blue: 'azul', black: 'preto', red: 'vermelho', green: 'verde' };
@@ -554,6 +554,7 @@ function efRemocao(L: Leitura): [number, string] {
   else if (R ? R.alcance === 'permanente' : /target (nonland )?permanent(?! with)/i.test(rem)) { x += 0.25; w.push('pega qualquer permanente'); }
   else if (R ? R.alcance === 'criaturaMais' : /target (creature or planeswalker|artifact, creature|creature, artifact|artifact or creature|creature or artifact)/i.test(rem)) x += 0.1;
   else if (R ? R.alcance === 'artenc' : !/target (\w+ )?creature|any target|each creature/i.test(rem) && /target (non-?\w+ )?(artifact|enchantment)/i.test(rem)) { x -= 0.55; w.push('só artefato ou encantamento'); }
+  if (R && R.danoConta) { x -= 0.1; w.push('o dano depende da sua mesa'); }
   if (R ? R.compensa : /(its controller|its owner|they) [^\n]*reveal[^\n]*onto the battlefield/i.test(o)) { x -= 0.35; w.push('o dono pode ganhar outra permanente no lugar'); }
   const sacL = o.split('\n').find(l => autoSac(l) && /destroy|exile|damage/i.test(l)); if (sacL && /:/.test(sacL)) { const ca = custoN(sacL.split(':')[0]); if (ca + cv >= 4) { x -= 0.15; w.push(`no total custa ${ca + cv}`); } }
   if (R ? R.restrito : /with (power|mana value|toughness) \d+ or (less|greater)|tapped creature|attacking (creature|or blocking)|blocking creature|target non(black|white|artifact|Elf|[A-Z][a-z]+) creature/i.test(o)) { x -= 0.3; w.push('só pega alguns alvos'); }
@@ -564,7 +565,7 @@ function efRemocao(L: Leitura): [number, string] {
   if (R ? R.todosSacrificam : /each player's upkeep|each player sacrifices/i.test(o)) { const nt = o.match(/sacrifices an? non-?(\w+) creature/i), poupa = nt && A.tribe && nt[1].toLowerCase().startsWith(A.tribe![0].toLowerCase().slice(0, 3));
     if (poupa) w.push(`só os oponentes perdem: o deck é ${A.tribe![0]}, a tribo poupada`); else { x -= 0.4; w.push('você também sacrifica'); } }
   const bl = /\bblights? \d/i.test(o); if (bl) w.push('põe −1/−1 numa criatura que o oponente escolhe');
-  if (rep(/destroy|exile|damage|-\d+\/-\d+|sacrifices/i, 'removal') && (B || !/^When [^\n]*enters/m.test(o))) { x += 0.3; w.push('remove mais de uma vez'); }
+  if (ativar < 5 && rep(/destroy|exile|damage|-\d+\/-\d+|sacrifices/i, 'removal') && (B || !/^When [^\n]*enters/m.test(o))) { x += 0.3; w.push('remove mais de uma vez'); }
   else if (cri && /When [^\n]*enters/.test(o)) { x += 0.1; w.push('deixa um corpo na mesa'); }
   const linR = o.split('\n').find(l => /destroy|exile target|damage to (any )?target/i.test(l)) || ''; if (/^Whenever/.test(linR.trim())) { const [m, ww] = condDeck(A, c, linR); x *= Math.min(1, m); w.push(ww); }   // condição nunca deixa a remoção melhor que a sem condição
   if (bl) x = Math.min(x, 0.7);

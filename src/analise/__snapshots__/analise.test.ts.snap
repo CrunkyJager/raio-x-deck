@@ -137,8 +137,8 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Chromatic Lantern → Moonsnare Prototype",
     "Thoughtcast → Ayara, First of Locthwain",
+    "Chromatic Lantern → Moonsnare Prototype",
     "Jhoira, Weatherlight Captain → Solitary Cell",
   ],
 }
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
     "Aetherize → Herald's Horn",
-    "Counterspell → Moonsnare Prototype",
+    "Swiftfoot Boots → Sword of Fire and Ice",
   ],
 }
 `;
@@ -335,9 +335,9 @@ exports[`análise e trocas (T60) > ms-bumbleflower/plus-1-plus-1-counters 1`] = 
   "terrenos": 34,
   "total": 100,
   "trocas": [
+    "Spore Frog → Vivien of the Arkbow",
     "Communal Brewing → Kiora, Behemoth Beckoner",
-    "Spore Frog → Opal Palace",
-    "Wizard Class → Exemplar of Light",
+    "Riot Control → Opal Palace",
   ],
 }
 `;
@@ -353,9 +353,9 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Ghyrson Starn, Kelermorph → Moonsnare Prototype",
-    "Fevered Visions → Chandra, Torch of Defiance",
-    "Propaganda → Vivi Ornitier",
+    "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
+    "Fevered Visions → Vivi Ornitier",
+    "Counterspell → Sunset Strikemaster",
   ],
 }
 `;
