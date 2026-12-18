@@ -219,7 +219,7 @@ prova('Ringsight', 'o Anel me tenta: com UMA criatura ela vira o Portador sem pe
 prova('Ringsight', 'com duas criaturas escolho qual vira o Portador (o Gigante); a outra não é Portador', () => {
   const e = rsCena([[0, GB], [0, HG]]); joga(e, RS, anelEBusca(e, HG, [])); ok(portador(e) && portador(e).n === HG, 'Portador: Gigante'); ok(M.ehPortador(e, objN(e, 0, HG))); ok(!M.ehPortador(e, objN(e, 0, GB)));
 });
-reprovada('Ringsight', 'o Anel sobe UM nível (nível 1) também quando preciso escolher o Portador entre duas criaturas', 'a tentação com escolha de Portador (duas criaturas) sobe o Anel dois níveis: anel.n = 2 depois de um só Ringsight', () => {
+prova('Ringsight', 'o Anel sobe UM nível (nível 1) também quando preciso escolher o Portador entre duas criaturas', () => {
   const e = rsCena([[0, GB], [0, HG]]); joga(e, RS, anelEBusca(e, HG, [])); igual(e.jogs[0].anel.n, 1, 'Anel nível 1');
 });
 prova('Ringsight', 'busco carta que compartilha cor com uma criatura LENDÁRIA minha: com Thalia (branca) só as brancas são ofertadas (Serra Angel e Bard WU sim; Raio, Opt, Doom Blade, Sol Ring, terreno e Giant Growth não); revelo, vai para a mão e embaralho', () => {

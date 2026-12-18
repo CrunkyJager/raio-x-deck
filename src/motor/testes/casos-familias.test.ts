@@ -324,3 +324,12 @@ test('Summon: Fenrir III — compra com a minha criatura empatada no maior poder
   const se = M.carta('Summon: Fenrir').gat[1].se.existe.f;
   expect(e.campo.some((i: number) => M.bate(e, e.objs[i], se, { voce: 0, este: e.campo[0] }))).toBe(true);
 });
+
+// pilha.ts: o processo roda de novo a cada resposta — o efeito pergunta tudo antes de mexer no estado. tentarAnel subia o
+// nível antes de perguntar o Portador: com duas criaturas a tentação contava 2 (There and Back Again, Ringsight)
+test('701.54a — Fiery Inscription: uma tentação com duas criaturas = Anel nível 1 e o Portador escolhido', () => {
+  const e = cena({ campo: [...Array(3).fill([0, 'Mountain']), [0, 'Grizzly Bears'], [0, 'Hill Giant']], mao: [[0, 'Fiery Inscription']] });
+  M.avancar(e); conj(e, 'Fiery Inscription');
+  resolveTudo(e, (p: any) => p.tipo === 'escolherCarta' ? p.ops.findIndex((o: any) => e.objs[o.id]?.n === 'Hill Giant') : -1);
+  expect([e.jogs[0].anel?.n, e.objs[e.jogs[0].anel?.p?.id]?.n]).toEqual([1, 'Hill Giant']);
+});
