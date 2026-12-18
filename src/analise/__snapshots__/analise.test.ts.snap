@@ -101,9 +101,9 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Lightning Greaves → Minsc & Boo, Timeless Heroes",
     "Gilded Goose → Exemplar of Light",
-    "Swiftfoot Boots → Chandra, Flamecaller",
+    "Drumbellower → Pashalik Mons",
+    "Seedborn Muse → Soul of the Harvest",
   ],
 }
 `;
@@ -119,9 +119,9 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Collective Resistance → Cavern of Souls",
-    "Deflecting Swat → Sword of Fire and Ice",
-    "Heroic Intervention → Outpost Siege",
+    "Collective Resistance → City of Brass",
+    "Kodama of the East Tree → Outpost Siege",
+    "Decimate → Sword of Fire and Ice",
   ],
 }
 `;
@@ -192,8 +192,8 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "total": 100,
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
-    "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gran-Gran",
+    "Taunt from the Rampart → Dismissive Pyromancer",
+    "Crown of Gondor → Gran-Gran",
   ],
 }
 `;
@@ -281,7 +281,7 @@ exports[`análise e trocas (T60) > inalla-archmage-ritualist/wizards 1`] = `
   "terrenos": 36,
   "total": 100,
   "trocas": [
-    "Vandalblast → Professor Onyx",
+    "Vandalblast → City of Brass",
     "Displace → Vivi Ornitier",
     "Ghostly Flicker → Jori En, Ruin Diver",
   ],
@@ -301,7 +301,7 @@ exports[`análise e trocas (T60) > isshin-two-heavens-as-one/aggro 1`] = `
   "trocas": [
     "Dolmen Gate → Sword of Fire and Ice",
     "Akroma's Will → Chandra, Torch of Defiance",
-    "Boros Charm → Akiri, Fearless Voyager",
+    "Blasphemous Act → Akiri, Fearless Voyager",
   ],
 }
 `;
@@ -355,7 +355,7 @@ exports[`análise e trocas (T60) > nekusar-the-mindrazer/card-draw 1`] = `
   "trocas": [
     "Ghyrson Starn, Kelermorph → Chandra, Torch of Defiance",
     "Fevered Visions → Vivi Ornitier",
-    "Counterspell → Sunset Strikemaster",
+    "Propaganda → Invasion of Karsus // Refraction Elemental",
   ],
 }
 `;
@@ -407,9 +407,9 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
-    "Prowling Serpopard → Staff of the Storyteller",
+    "Prowling Serpopard → Minsc & Boo, Timeless Heroes",
     "White Sun's Zenith → Pashalik Mons",
+    "Cultivate → Bugenhagen, Wise Elder",
   ],
 }
 `;
@@ -461,8 +461,8 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "terrenos": 37,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Sword of Fire and Ice",
     "Hatchery Sliver → Aurelia, the Law Above",
+    "Thrumming Hivepool → Sword of Fire and Ice",
     "Constricting Sliver → Chandra, Torch of Defiance",
   ],
 }
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Haven of the Spirit Dragon",
-    "Winding Constrictor → Tyvar Kell",
-    "Fraying Sanity → Liliana, Untouched by Death",
+    "Fraying Sanity → The Scarab God",
+    "Winding Constrictor → Liliana, Untouched by Death",
   ],
 }
 `;
@@ -515,9 +515,9 @@ exports[`análise e trocas (T60) > urza-chief-artificer/artifacts 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Unbreakable Formation → Glacial Fortress",
-    "Thoughtcast → Lunar Convocation",
-    "Phyrexian Metamorph → Ultimo, Civilization's End",
+    "Thoughtcast → Forbidden Orchard",
+    "Bident of Thassa → Glacial Fortress",
+    "Phyrexian Metamorph → Scrap Trawler",
   ],
 }
 `;
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
-    "Swiftfoot Boots → Garruk's Uprising",
-    "Akroma's Will → Herald's Horn",
+    "Swiftfoot Boots → Glimmer Lens",
+    "Akroma's Will → Garruk's Uprising",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Lightning Greaves → Pashalik Mons",
     "Swiftfoot Boots → Ugin, the Ineffable",
-    "Counterspell → Kozilek's Unsealing",
+    "Frontier Bivouac → Gimli's Reckless Might",
   ],
 }
 `;

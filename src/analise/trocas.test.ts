@@ -104,6 +104,20 @@ describe('as trocas não deixam o deck abaixo do mínimo de terrenos (18/12)', (
   }, 120000);
 });
 
+// 18/12: Teferi's Response (só anula o que mira terreno seu) e Foot Chopper tinham nota igual e tomavam o lugar destas
+describe('carta forte não sai por cópia pior da função', () => {
+  const sai = (lista: string) => trocas.montarTrocas(analisar(lista)).map((s: any) => s.out);
+  it('Lathril não tira Skullclamp', () => { expect(sai(g.EXEMPLOS['Lathril, Blade of the Elves'])).not.toContain('Skullclamp'); });
+  it('Voja segura as melhores proteções; Nekusar segura o Counterspell', () => {
+    const banco = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/calibra/banco.json'), 'utf8'));
+    const voja = sai(banco['voja-jaws-of-the-conclave/elves'].lista);
+    // 9 proteções com faixa 3–8: as 6 melhores ficam (antes saíam 5 e o deck parava em 4)
+    const PROT = ['Lightning Greaves', 'Swiftfoot Boots', "Akroma's Will", 'Flawless Maneuver', 'Heroic Intervention'];
+    expect(voja.filter((n: string) => PROT.includes(n)).length).toBeLessThanOrEqual(3); expect(voja).not.toContain('Heroic Intervention'); expect(voja).not.toContain('Flawless Maneuver');
+    expect(sai(banco['nekusar-the-mindrazer/card-draw'].lista)).not.toContain('Counterspell');
+  });
+});
+
 // 18/12: a Venat (7 manas para ativar) e o Kabira Takedown (dano pela mesa) tinham nota de Path to Exile e tomavam o lugar dele
 describe('remoção de primeira não sai por remoção cara ou condicional', () => {
   it('Pantlaza não tira Swords nem Path', () => {
