@@ -82,3 +82,12 @@ test('Oracle "target … another target" × banco: o 2º grupo de alvos tem dife
   for (const n of Object.keys(db)) if (/\btarget\b[^.]*\banother target\b/i.test(JSON.stringify(cdb[n] ?? ''))) anda(db[n], n);
   expect(ruim).toEqual([]);
 });
+
+// 603.4/601.2i: o X de "When you cast" é o da mágica quando foi conjurada; o evento 'conjura' guarda o X, e o gatilho
+// lê dele mesmo depois que a mágica saiu da pilha (anulada: Hydroid Krasis, Genesis Hydra, Zaxara perdiam o X e davam 0)
+test('603.4 — valorX do evento conjura sobrevive à mágica que saiu da pilha', () => {
+  const e = cena({ mao: [[0, 'Hydroid Krasis']] }); const o = objN(e, 0, 'Hydroid Krasis') || e.objs[e.jogs[0].zonas.mao[0]];
+  const q = { conta: { de: 'evento', o: 'valorX' } };
+  expect(M.qtdDe(e, q, { voce: 0, ev: { ev: 'conjura', id: o.id, j: 0, x: 4 } })).toBe(4);   // a carta já não está na pilha
+  expect(M.qtdDe(e, q, { voce: 0, ev: { ev: 'conjura', id: o.id, j: 0 } })).toBe(0);
+});
