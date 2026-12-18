@@ -287,10 +287,10 @@ prova('Harsh Mentor', 'oponente ativa habilidade de CRIATURA (Prodigal Pyromance
 prova('Harsh Mentor', 'habilidade de ARTEFATO que não é de mana (Lightning Greaves: equipar {0}): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Lightning Greaves'], [1, 'Hill Giant']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Lightning Greaves', alvoN(e, 'Hill Giant', 1)); igual(vida(e, 1), v - 2);
 });
-reprovada('Harsh Mentor', 'habilidade de TERRENO com sacrifício no custo (Evolving Wilds): ele leva 2', 'o gatilho exige a fonte "no campo" e a Wilds já foi sacrificada ao pagar o custo: o oponente não leva dano (40 em vez de 38)', () => {
+prova('Harsh Mentor', 'habilidade de TERRENO com sacrifício no custo (Evolving Wilds): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Evolving Wilds']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Evolving Wilds'); igual(vida(e, 1), v - 2);
 });
-reprovada('Harsh Mentor', 'habilidade de ARTEFATO com sacrifício no custo (Mind Stone: {1},{T}, sacrificar: comprar): ele leva 2', 'mesma causa: a fonte sacrificada não está mais no campo quando o gatilho é avaliado', () => {
+prova('Harsh Mentor', 'habilidade de ARTEFATO com sacrifício no custo (Mind Stone: {1},{T}, sacrificar: comprar): ele leva 2', () => {
   const e = cena({ campo: [[0, HM], [1, 'Mind Stone'], [1, 'Wastes']], mao: [A] }); const v = vida(e, 1); eleAtiva(e, 'Mind Stone'); igual(vida(e, 1), v - 2);
 });
 prova('Harsh Mentor', 'habilidade de MANA (Sol Ring virando por mana) não dispara', () => {
