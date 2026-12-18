@@ -42,3 +42,13 @@ test('702.34a — flashback dado pela estática só vale enquanto a fonte está 
   M.mover(e, objN(e, 0, 'Lier, Disciple of the Drowned').id, 'cemiterio');
   expect(M.porFlash(e, 0, meu)).toBe(false);
 });
+
+// 106.1b: prod em lista com 'qualquer' (["qualquer"]) = qualquer cor; antes virava a "cor" 'qualquer' e a fonte sumia do plano
+// de mana. Família "qualquer cor em lista": Sceptre of Eternal Glory, Resonating Lute, Gideon's Memorial, Tender Wildguide,
+// Boommobile, Veloheart Bike
+test("106.1b — prod ['qualquer'] lê as cinco cores, como prod 'qualquer'", () => {
+  const e = cena({ campo: [[0, 'Sceptre of Eternal Glory']], mao: [[0, 'Ornithopter']] });
+  const o = objN(e, 0, 'Sceptre of Eternal Glory');
+  expect(M.coresDeProd(e, o, ['qualquer'])).toEqual(M.coresDeProd(e, o, 'qualquer'));
+  expect(M.coresDeProd(e, o, ['qualquer']).length).toBe(5);
+});
