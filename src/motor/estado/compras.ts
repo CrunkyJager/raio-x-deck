@@ -33,12 +33,15 @@ const contarCompras = (e: Estado, j: number, qtd: number) => {
 
 // "if you would draw a card [while your library is empty], you win the game instead" (Laboratory Maniac, 614.1a): a 1ª
 // substituição com emVez que vale (jog e condição vistos por quem a controla) troca esta compra pelos efeitos dela
-const compraEmVez = (e: Estado, j: number) => indice(e).sb.some(id => {
+// naoPrimeira: fora a 1ª da etapa de compra dele (Notion Thief); a mesma substituição não vale de novo na compra que ela criou (614.5)
+const EM_CURSO = new Set<number>();
+const compraEmVez = (e: Estado, j: number, prim: boolean) => indice(e).sb.some(id => {
+  if (EM_CURSO.has(id)) return false;
   const F = e.objs[id], c = { voce: F.ctrl, este: F.id, alvos: [], ilegal: {}, lki: {} };
   const deQuem = (x: Subst) => x.jog === 'voce' ? j === F.ctrl : x.jog === 'oponente' ? j !== F.ctrl : true;
-  const s = (M.dadoDe(e, F).subst || []).find((x: Subst) => x.ev === 'compra' && x.emVez && deQuem(x) && M.condicao(e, x.se, c));
+  const s = (M.dadoDe(e, F).subst || []).find((x: Subst) => x.ev === 'compra' && x.emVez && deQuem(x) && !(x.naoPrimeira && prim) && M.condicao(e, x.se, c));
   if (!s) return false;
-  for (const f of s.emVez) M.executar(e, f, c, null);
+  EM_CURSO.add(id); try { for (const f of s.emVez) M.executar(e, f, c, null); } finally { EM_CURSO.delete(id); }
   return true;
 });
 // dragar (CR 702.52a): "se você fosse comprar uma carta, pode moer N cartas e devolver esta carta do cemitério à mão";
@@ -92,7 +95,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
       continue;
     }
     if (M.compraBarrada(e, j)) continue;                            // "can't draw more than one card each turn" (Narset, fx/extra.ts)
-    if (e.turno.passo !== 'mulligan' && compraEmVez(e, j)) continue;
+    if (e.turno.passo !== 'mulligan' && compraEmVez(e, j, usou && i === 0)) continue;
     if (!g.length) { J.comprouVazio = true; continue; }
     const id = g[g.length - 1];
     M.mover(e, id, 'mao'); feitas.push(id); e.objs[id].compT = { t: e.turno.n, ts: e.objs[id].ts };   // comprada neste turno (Sylvan Library)
@@ -111,4 +114,23 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
   }
   if (opc.revelar && feitas.length) M.log(e, J.nome, 'revela', feitas.map(id => e.objs[id].n).join(', '));   // comprar com revelar (Pact Weapon)
   return feitas;
+};
+/** quantas cartas j mói no lugar de q (614.1a): somas antes, depois multiplicações (The Water Crystal, Bruvac) */
+M.moerTotal = (e: Estado, j: number, q: number): number => {
+  if (!(q > 0)) return q;
+  let soma = 0, mult = 1;
+  for (const id of indice(e).sb) { const F = e.objs[id];
+    for (const s of M.dadoDe(e, F).subst || []) {
+      if (s.ev !== 'moer' || !M.substOk(s) || (s.jog === 'voce' ? j !== F.ctrl : s.jog === 'oponente' && j === F.ctrl)) continue;
+      soma += s.muda.soma || 0; mult *= s.muda.mult || 1; } }
+  return (q + soma) * mult;
+};
+/** "if an opponent would search a library, that player searches the top four cards of that library instead" (Aven Mindcensor, est
+ *  oponentesBuscamTopo {qtd}): das cartas achadas, só as que estão entre as do topo do grimório de dono, para quem procura (j) */
+M.soNoTopo = (e: Estado, j: number, dono: number, os: Obj[]): Obj[] => {
+  let n = Infinity;
+  for (const id of indice(e).est) { const F = e.objs[id]; if (F.ctrl === j) continue;
+    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'oponentesBuscamTopo') n = Math.min(n, s.qtd as number); }
+  if (n === Infinity) return os;
+  const topo = new Set(e.jogs[dono].zonas.grimorio.slice(-n)); return os.filter(o => topo.has(o.id));
 };

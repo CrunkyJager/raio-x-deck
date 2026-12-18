@@ -89,8 +89,8 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),
   perdeVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult') && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'se'].includes(k)),   // estado.ts M.perderVida (Bloodletter)
   explorar: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && s.muda.mult > 1 && Object.keys(s).every(k => ['ev', 'quem', 'muda'].includes(k)),   // efeitos.ts explorar
-  moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
-  compra: s => !!s.muda !== !!s.emVez && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira', 'emVez', 'se'].includes(k)) && (s.muda ? Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && !s.se : Array.isArray(s.emVez) && s.emVez.length > 0 && !s.naoPrimeira && M.fxSuportado(s.emVez)),   // estado/compras.ts (Bard: mult; Laboratory Maniac: emVez)
+  moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma ?? s.muda.mult) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
+  compra: s => !!s.muda !== !!s.emVez && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira', 'emVez', 'se'].includes(k)) && (s.muda ? Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && !s.se : Array.isArray(s.emVez) && s.emVez.length > 0 && M.fxSuportado(s.emVez)),   // estado/compras.ts (Bard: mult; Laboratory Maniac: emVez)
   // "entra com N marcadores" (614.1c): a própria (quem.este) ou outras (quem filtro); N = número, X, conta; virada junto só a própria (Vivid)
   entraMarc: s => !!s.muda && Object.keys(s.muda).every(k => k === 'marcadores' || (k === 'virada' && s.muda.virada === true && !!s.quem && !!s.quem.este))
     && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
@@ -98,8 +98,8 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   ficha: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || (!!s.muda.maisFicha && typeof s.muda.maisFicha === 'object')
     || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every((t: Ficha) => !!t && typeof t === 'object')))
     && (s.talvez === undefined || (s.talvez === true && !!s.muda.trocaPor)),
-  marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || Number.isInteger(s.muda.soma) || s.muda.impedir === true)
-    && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog', 'poe'].includes(k)) && (s.poe === undefined || s.poe === 'voce') && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'cadaJogador') && !s.quem)),   // jog: no jogador (Winding Constrictor); poe: só quando você põe (Innkeeper's Talent)
+  marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult ?? s.muda.soma) || (s.muda.impedir ?? s.muda.metade) === true)
+    && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog', 'poe'].includes(k)) && [undefined, 'voce', 'oponente'].includes(s.poe) && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'cadaJogador') && !s.quem)),   // jog: no jogador (Winding Constrictor); poe: só quando você põe (Innkeeper's Talent)
   // morre / vaiCemiterio (CR 614.1a, lido no M.mover): muda.para (Liesa), "exile com marcador" (Ravenloft), "embaralhe no grimório" (Blightsteel)
   morre: s => saidaOk(s),
   vaiCemiterio: s => saidaOk(s),
@@ -148,16 +148,16 @@ export const substQuem = (e: Estado, F: FonteSubst, s: Subst, o?: Obj | null) =>
   !s.quem || (s.quem.este ? !!o && o.id === F.id : !!o && M.bate(e, o, s.quem, { voce: F.ctrl, este: F.id }));
 // pôr marcadores num objeto (CR 122.6) com as substituições 'marcador' (614.1, 616.1: o controlador escolhe a ordem —
 // aqui a melhor para ele: impedir, depois somas, depois multiplicações). Devolve quantos pôs.
-M.porMarcadores = (e, o, t, q) => {
-  if (!(q > 0)) return 0;
+const foraDoPoe = (s: Subst, quem: number, dono: number) => !!s.poe && (s.poe === 'voce') !== (quem === dono);   // poe: quem põe é você / um oponente
+M.porMarcadores = (e, o, t, q) => { if (!(q > 0)) return 0;
   let soma = 0, mult = 1;
   for (const { F, s } of substsDe(e, 'marcador')) {
     if ((s.marc && s.marc !== t) || s.jog) continue;
-    if (!substQuem(e, F, s, o) || !substSe(e, F, s) || (s.poe && (e.agente ?? o.ctrl) !== F.ctrl)) continue;   // poe: quem resolve o efeito põe
+    if (!substQuem(e, F, s, o) || !substSe(e, F, s) || foraDoPoe(s, e.agente ?? o.ctrl, F.ctrl)) continue;   // poe: quem resolve o efeito põe
     if (s.muda.impedir) return 0;
-    if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult;
+    if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult; if (s.muda.metade) mult /= 2;
   }
-  q = (q + soma) * mult;
+  q = Math.floor((q + soma) * mult); if (!q) return 0;   // metade para baixo (Vorinclex)
   if (t === 'lore') M.porHistoria(e, o, q); else o.marc[t] = (o.marc[t] || 0) + q;   // porta-ok: a porta dos marcadores
   if (M.evento) M.evento(e, { ev: 'marcadorPosto', id: o.id, ts: o.ts, t, n: q, j: e.agente ?? o.ctrl });   // "sempre que um ou mais marcadores forem postos" (122.6; um evento por objeto); j = quem pôs (quem resolve o efeito; no custo/entrada, o controlador)
   return q;
@@ -167,10 +167,10 @@ M.qtdMarcadorJogador = (e: Estado, j: number, t: string, q: number) => {
   let soma = 0, mult = 1;
   for (const { F, s } of substsDe(e, 'marcador')) {
     if (!s.jog || (s.marc && s.marc !== t) || (s.jog === 'voce' ? F.ctrl !== j : s.jog === 'oponente' && F.ctrl === j) || !substSe(e, F, s)) continue;
-    if (s.poe && (e.agente ?? j) !== F.ctrl) continue; if (s.muda.impedir) return 0;   // cadaJogador: qualquer um
-    if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult;
+    if (foraDoPoe(s, e.agente ?? j, F.ctrl)) continue; if (s.muda.impedir) return 0;   // cadaJogador: qualquer um
+    if (s.muda.soma) soma += s.muda.soma; if (s.muda.mult) mult *= s.muda.mult; if (s.muda.metade) mult /= 2;
   }
-  return (q + soma) * mult;
+  return Math.floor((q + soma) * mult);
 };
 // "entra com marcadores" (614.1c, 614.12): os da própria carta e os dados por outras permanentes (Arwen, Bramblewood)
 export function entraComMarcadores(e: Estado, o: Obj, x?: number) {

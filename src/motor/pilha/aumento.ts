@@ -4,7 +4,7 @@
 import { M, type Custo, type Estado, type Estatica, type Obj } from '../nucleo';
 // afeta: filtro da mágica conjurada (zona 'pilha': ainda na mão quando o custo é calculado); ctrl relativo a quem tem a estática
 M.estAumentaMagOk = (s: Estatica) => !!s && s.modo === 'aumentaCusto' && !s.aoMirar && Number.isInteger(s.qtd) && s.qtd > 0
-  && Object.keys(s).every(k => ['modo', 'afeta', 'qtd'].includes(k))
+  && Object.keys(s).every(k => ['modo', 'afeta', 'qtd', 'foraDoTurno'].includes(k))
   && !!s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha' && M.filtroOk(s.afeta);
 /** genérico a mais que j paga para conjurar a mágica o */
 export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
@@ -12,7 +12,7 @@ export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F) continue;
     for (const s of M.dadoDe(e, F).est || []) {
-      if (!M.estAumentaMagOk(s)) continue;
+      if (!M.estAumentaMagOk(s) || (s.foraDoTurno && e.turno.ativo === j)) continue;   // foraDoTurno: "except during its controller's turn" (Defense Grid)
       const { zona, ctrl, ...f } = s.afeta;
       const fora = ctrl === 'encantado' ? j !== M.encantadoDe(e, { voce: F.ctrl, este: F.id })   // Curse of Silence
         : ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl);
