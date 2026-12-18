@@ -66,3 +66,22 @@ describe('troca recusada não mexe na conta (T67)', () => {
     }
   });
 });
+
+describe('remoção de primeira não sai por remoção fraca do tema (18/12)', () => {
+  it('nos decks de exemplo dentro da faixa, quem toma o lugar dela remove igual ou melhor', async () => {
+    const { efetividade } = await import('./efeitos'), { contarFuncao } = await import('./analisa');
+    const ruins: string[] = [];
+    for (const [deck, lista] of Object.entries(g.EXEMPLOS)) {
+      Object.assign(est.conc, CONC_VAZIO);
+      const A = analisar(lista as string), faixa = A.refs.find((r: any) => r.k === 'removal');
+      if (contarFuncao(A, 'removal') > faixa.hi) continue;
+      const r = trocas.montarTrocas(A), lst = Array.isArray(r) ? r : r.trocas || r.swaps || Object.values(r).find((x: any) => Array.isArray(x) && x[0]?.out) || [];
+      for (const x of lst) {
+        const sai = efetividade(A, cartas.C(x.out)).v.removal || 0, entra = efetividade(A, cartas.C(x.inn)).v.removal || 0;
+        if (cartas.isLand(cartas.C(x.inn))) continue;   // terreno só toma vaga de função que já sobra (trocasDeTerrenos)
+        if (sai >= 1.2 && entra < sai) ruins.push(`${deck}: ${x.out} → ${x.inn}`);
+      }
+    }
+    expect(ruins).toEqual([]);
+  }, 120000);
+});

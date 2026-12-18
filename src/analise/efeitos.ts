@@ -433,7 +433,8 @@ function lerCarta(A: Analise, c: Carta): Leitura {
   const pb = est.semBanco ? null : perfilBanco(c.name), B = pb && !pb.falta ? pb : null;   // B: o banco responde pelos detalhes
   const inst = B ? B.inst : /Instant/.test(t) || /\bFlash\b/.test(o), cri = /Creature/.test(t);
   const autoSac = (l: string) => new RegExp('Sacrifice (this|~|' + c.name.split(',')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i').test(l);
-  const repTxt = (rx: RegExp) => o.split('\n').some(l => rx.test(l) && !autoSac(l) && /^(Whenever|At the beginning|[^:]*\{T\}[^:]*:|[^:]*\{\d*[WUBRGC]*\}[^:]*:)/.test(l.trim()));
+  // pagar com a própria carta (Gideon's Memorial: descartar da mão) é uma vez só, como sacrificar
+  const repTxt = (rx: RegExp) => o.split('\n').some(l => rx.test(l) && !autoSac(l) && !/(Discard|Exile) this card\b[^:]*:/i.test(l) && /^(Whenever|At the beginning|[^:]*\{T\}[^:]*:|[^:]*\{\d*[WUBRGC]*\}[^:]*:)/.test(l.trim()));
   const rep = (rx: RegExp, k: string) => B ? B.rep.has(k) : repTxt(rx);
   const custoAdj = (x: number, d: number) => x - d * Math.max(0, cv - 2);
   return { A, c, o, t, rl, cv, B, pb, inst, cri, autoSac, rep, custoAdj };
