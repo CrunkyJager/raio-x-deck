@@ -19,8 +19,9 @@ export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responde
   const r = alts.length <= 1 ? alts[0] || c : ask(j, 'custoOu', alts.map((v: Custo) => ({ a: 'custoOu', v })), { id: o.id }).v;
   return M.sacrificarXAd(e, j, o, r, ask);   // "you may sacrifice one or more creatures" (Plumb the Forbidden): sacrificarX.ts
 }
-// porPoder: o efeito conta o poder das viradas (estação): a de mais poder
-export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false) {
+// porPoder: o efeito conta o poder das viradas (estação): a de mais poder · serve: M.soServe (equipe.ts)
+export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false,
+  serve?: (ids: number[]) => boolean) {
   const r: Record<'sac' | 'desc' | 'dev' | 'vir' | 'desv' | 'rev' | 'exi', number[]> = { sac: [], desc: [], dev: [], vir: [], desv: [], rev: [], exi: [] };
   if (c.exilarDe) {
     for (let i = 0; i < (c.exilarDe.qtd || 1); i++) {
@@ -35,15 +36,14 @@ export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, d
     }
   }
   if (c.virarOutros && c.virarOutros.poder !== undefined) {        // "vire criaturas com poder total N ou mais" (tripular, 702.122a)
-    let soma = 0;
-    while (soma < c.virarOutros.poder) {
+    let soma = 0; while (soma < c.virarOutros.poder) {
       const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id) && M.poderNoCusto(e, o, c.virarOutros) > 0).map(o => ({ a: 'virar', id: o.id }));
       if (!ops.length) break;
       const id = ask(j, 'custo', ops, { o: 'virar', tripular: true }).id; r.vir.push(id); soma += M.poderNoCusto(e, e.objs[id], c.virarOutros);
     }
   } else if (c.virarOutros) {
     for (let i = 0; i < (c.virarOutros.qtd || 1); i++) {
-      const ops = candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id)).map(o => ({ a: 'virar', id: o.id }));
+      const ops = M.soServe(serve, r.vir, candVir(e, j, c, fonte).filter(o => !r.vir.includes(o.id))).map((o: Obj) => ({ a: 'virar', id: o.id }));
       r.vir.push(ask(j, 'custo', ops, { o: 'virar', ...(porPoder ? { porPoder: true } : {}) }).id);
     }
   }

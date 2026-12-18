@@ -14,6 +14,12 @@ Object.assign(H, {
   },
 } satisfies Record<string, Manipulador>);
 
+// a ficha de dupla face (111.10i): a frente tem "{2}: Transform this token"; a de trás é um Phyrexian 0/0
+M.FICHAS.Incubator = {
+  tipos: ['Artifact'], sub: ['Incubator'], cores: '', vm: 0, atv: [{ custo: { mana: { g: 2 } }, fx: [{ op: 'transformar', em: 'este' }] }],
+  verso: { n: 'Phyrexian Token', tipos: ['Artifact', 'Creature'], sub: ['Phyrexian'], pt: [0, 0], cores: '', vm: 0 },
+};
+
 // CR 701.27c: a ficha vira para a outra face e continua o mesmo objeto (ts, marcadores, dano e virada ficam)
 M.viraFicha = (e: Estado, o: Obj) => {
   const { verso, ...frente } = o.ficha, antes = o.n;

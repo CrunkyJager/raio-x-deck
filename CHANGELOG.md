@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.329.0 — 18/12/2026 · Oito cartas jogadas com o texto completo
+- Dobrar água (Waterbender Ascension, Spirit Water Revival, The Unagi of Kyoshi Island): artefatos e criaturas desvirados ajudam a pagar.
+- Sunfall: a ficha Incubator entra com os marcadores e, por {2}, vira um Phyrexian artefato criatura.
+- Collective Effort: cada modo a mais vira uma criatura sua, e quem paga a mana não paga também o modo.
+- Avatar's Wrath e Airbender Ascension: o dono pode conjurar a carta exilada por {2}.
+- Mágica modal em que nenhum modo cabe no pagamento volta para a mão em vez de seguir sem modo.
+- A publicação do site agora testa o Montar num navegador, do passo 1 ao 4.
+
 ## v0.328.1 — 18/12/2026 · Conserto do Montar
 - Montar junto (passo 3) abria vazio: a sugestão de cartas de trava lia a lista do deck, que não era passada.
 

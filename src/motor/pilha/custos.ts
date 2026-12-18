@@ -138,9 +138,8 @@ export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Id
   if (custo.agua) return planoAgua(e, j, custo, excluir, para, (c, fora) => plano(e, j, c, x, fora, para));
   if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
   if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
-  const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0));   // o X é genérico: improvisar paga o {X} (702.126a)
+  const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)), fora = new Set(excluir || []);   // improvisar paga o {X} (702.126a)
   if (!para || para.hab || !G || !M.improvisa(e, j, para)) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);
-  const fora = new Set(excluir || []);
   const arts = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && !o.virada && !fora.has(o.id) && M.temTipo(e, o, 'Artifact'));
   const fontes = new Set(M.fontesDeMana(e, j, { soVirar: true, para }).map(f => f.id));
   const ordem = [...arts.filter(o => !fontes.has(o.id)), ...arts.filter(o => fontes.has(o.id))].map(o => o.id);

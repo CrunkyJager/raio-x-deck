@@ -49,7 +49,8 @@ M.custosConj = (e: Estado, j: number, d: Dado, custo0: Custo, alts: Custo[] | nu
 // escolheu menos modos que o mínimo (nenhum coube): a mágica não pode ser conjurada (601.2b; o conjurar desiste)
 M.modosCurtos = (d: Dado, modos: number[] | null) => !!modos && modos.length < Math.min((d.fx[0].escolhe || {}).min ?? 1, d.fx[0].modos.length);
 // cabe(extra): o custo da mágica + extra ainda fecha (modo com custo que não dá para pagar não é oferecido)
-export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cabe?: (c: any, fora?: number[]) => boolean, cx?: Ctx) {
+type Cabe = (c: any, fora?: number[]) => boolean;   // dá para pagar (fora: as que viram para o escalate)
+export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cabe?: Cabe, cx?: Ctx) {
   const es = f.escolhe || { min: 1, max: 1 }, n = f.modos.length;
   let max = es.maxComChute ?? es.max ?? 1;   // maxComChute: escolher além de max obriga o chute (Inscription of Abundance)
   if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
@@ -78,7 +79,8 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
   while (modos.length < (rep.size ? max : Math.min(max, n))) {
     const ops: any[] = [];
     if (modos.length >= (es.min ?? 1)) ops.push({ a: 'pronto' });
-    const temCusto = !!(es.custoModos || es.escalar || es.escalarVirar || es.maxComChute), ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
+    const temCusto = !!(es.custoModos || es.escalar || es.escalarVirar || es.maxComChute);
+    const ch = (k: number) => es.maxComChute && k > (es.max ?? 1) ? chuteDe(d).custo : {};
     const vir = es.escalarVirar && modos.length ? M.escalaVira(e, j, modos.length) : [];   // quem viraria com mais um modo; null = faltam criaturas
     const cabeCom = (m: number) => !temCusto || !cabe || (!!vir && cabe(M.somaCusto(custoModos(f, [...modos, m]), ch(modos.length + 1)), vir));
     const livre = (k: number) => (rep.has(k) || !modos.includes(k)) && !jaUsados.includes(k) && modoViavel(e, j, d, f.modos[k], cx) && cabeCom(k);

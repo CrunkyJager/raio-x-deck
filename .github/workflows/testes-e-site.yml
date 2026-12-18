@@ -40,6 +40,12 @@ jobs:
       - name: tipos (svelte-check), Vitest e build do Vite (T43)
         # casos de regra com as cartas de banco/cartas (o que falta pula com aviso)
         run: npm run check && npm test && npm run build
+      - name: Montar abre até o passo 4 no navegador
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
+          for i in $(seq 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          python3 ferramentas/ci/testa-montar.py http://localhost:4173/
   site:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: testes

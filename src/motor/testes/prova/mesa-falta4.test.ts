@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-falta4.test.ts — 18/12: cartas que tinham um pedaço do texto em "falta" no banco (dobrar água, incubar, escalate).
 // O esperado vem do texto Oracle (db/*.json), não do banco/cartas. O grimório da cena é só Wastes.
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, conj, ativa, podeConjurar, noCampo, opsDe, respE } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, objN, terrenos, conj, ativa, podeConjurar, noCampo, opsDe } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const viradas = (e: any, j = 0, n?: string) => e.campo.filter((i: number) => e.objs[i].ctrl === j && e.objs[i].virada && (!n || e.objs[i].n === n)).length;
@@ -62,7 +62,8 @@ prova(UN, 'resguardo: sem 4 permanentes desviradas, ou sem querer pagar, a mági
   const e = raio(ursos(3), true); ok(noCampo(e, 1).includes(UN)); igual(viradas(e, 0, URSO), 0); ok(naZona(e, 0, 'cemiterio').includes('Swords to Plowshares'));
   const f = raio(ursos(4), false); ok(noCampo(f, 1).includes(UN)); igual(viradas(f, 0, URSO), 0);
 });
-const compraOp = (e: any) => { M.comprar(e, 1, 1); respE(e, (o: any) => o.a === 'passar'); resolveTudo(e); };
+const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
+const compraOp = (e: any) => { M.comprar(e, 1, 1); segue(e); resolveTudo(e); };
 prova(UN, 'na segunda compra do oponente no turno, você compra duas', () => {
   const e = cena({ campo: [[0, UN]], mao: [A] }); M.avancar(e); const m = naZona(e, 0, 'mao').length;
   compraOp(e); igual(naZona(e, 0, 'mao').length, m); compraOp(e); igual(naZona(e, 0, 'mao').length, m + 2);

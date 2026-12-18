@@ -31,3 +31,13 @@ M.escalaVira = (e: Estado, j: number, n: number): number[] | null => {
 };
 M.cadEscala = (cad: Custo | null, d: Dado, modos: number[] | null): Custo | null => modos && modos.length > 1 && d.fx![0].escolhe?.escalarVirar
   ? { ...(cad || {}), ...ESCALA(modos.length - 1) } : cad;
+/** das candidatas, as que servem (nenhuma serve: todas) */
+M.soServe = (serve: ((ids: number[]) => boolean) | null | undefined, ja: number[], os: Obj[]): Obj[] => {
+  const boas = serve ? os.filter(o => serve([...ja, o.id])) : os; return boas.length ? boas : os;
+};
+/** 601.2g: a criatura que dá mana só é oferecida para virar se o resto ainda paga a mágica (completa com as que não dão mana) */
+M.escalaServe = (e: Estado, j: number, d: Dado, modos: number[] | null, paga: (ids: number[]) => boolean): ((ids: number[]) => boolean) | null => {
+  if (!modos || modos.length < 2 || !d.fx![0].escolhe?.escalarVirar) return null;
+  const n = modos.length - 1, ordem: number[] = M.escalaVira(e, j, M.candVir(e, j, ESCALA(n), null).length) || [];
+  return ids => paga([...ids, ...ordem.filter(i => !ids.includes(i)).slice(0, n - ids.length)]);
+};
