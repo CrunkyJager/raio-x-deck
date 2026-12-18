@@ -50,10 +50,10 @@ export function estado() {
   const media = spells ? sv / spells : 3;
   // plano do comandante (o mesmo das trocas): o que adianta Nelly/Stangg/… entrar e atacar
   const cmdC = d.cmds.map(carta).filter(Boolean), cth = new Set(on); cmdC.forEach(c => raioX.themesOf(c).forEach(t => cth.add(t)));
-  const AP = <Analise>{ cmds: cmdC, uniq: cartas.map(([c]) => c), cmdThemes: cth, tribe: tb ? [tb, 10] : null };
+  const lista: Carta[] = []; for (const [c, q] of cartas) for (let j = 0; j < q; j++) lista.push(c);
+  const AP = <Analise>{ cmds: cmdC, uniq: cartas.map(([c]) => c), cards: lista, cmdThemes: cth, tribe: tb ? [tb, 10] : null };
   AP.plano = raioX.planoDe ? raioX.planoDe(AP) : null;
   // terrenos pela fórmula do Karsten (pura e ajustada, lado a lado); com poucas mágicas ainda, a média fica em 3
-  const lista: Carta[] = []; for (const [c, q] of cartas) for (let j = 0; j < q; j++) lista.push(c);
   const TF: ReturnType<RaioX['terrenosFormula']> & { cedo?: boolean } = raioX.terrenosFormula(lista, cmdC);
   // no começo: média 3 e pelo menos 8 de compra/ramp baratos (as metas de 10 ramp e 10 compra ainda vão entrar)
   if (spells < 15) { TF.media = 3; TF.barato = Math.max(TF.barato, 8); TF.pura = 31.42 + 3.13 * 3 - 0.28 * TF.barato; TF.ajust = TF.pura + TF.ajustes.reduce((s, a) => s + a.v, 0); TF.cedo = true; }

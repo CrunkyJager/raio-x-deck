@@ -2,6 +2,9 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.328.1 — 18/12/2026 · Conserto do Montar
+- Montar junto (passo 3) abria vazio: a sugestão de cartas de trava lia a lista do deck, que não era passada.
+
 ## v0.328.0 — 18/12/2026 · Cinco cartas jogadas com o texto completo
 - Vigor: o dano evitado vira marcadores +1/+1 na criatura que levaria o dano.
 - Treasure Nabber: o artefato que o oponente vira para mana passa para você até o fim do seu próximo turno.
