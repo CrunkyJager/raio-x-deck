@@ -24,6 +24,9 @@ beforeAll(async () => {
 const CONC_VAZIO = { text: '', man: {}, mode: 'seguir', lock: '', test: '', br: '', teto: '', tetoCarta: '' };
 afterEach(() => Object.assign(est.conc, CONC_VAZIO));
 
+/** os 4 exemplos + o Cloud da tela inicial (33 terrenos, remoção na faixa): foi nele que os dois erros de 18/12 apareceram */
+const decksDeTeste = (): [string, string][] => [...Object.entries(g.EXEMPLOS) as [string, string][], ['Cloud, Ex-SOLDIER', fs.readFileSync(path.join(__dirname, 'deck-cloud.txt'), 'utf8')]];
+
 /** n cartas das cores do deck, fora dele, das mais jogadas: viram a lista "quero testar" */
 function cartasParaTestar(A: any, n: number) {
   const noDeck = new Set(A.uniq.map((c: any) => c.name).concat(A.cmds.map((c: any) => c.name)));
@@ -71,7 +74,7 @@ describe('remoção de primeira não sai por remoção fraca do tema (18/12)', (
   it('nos decks de exemplo dentro da faixa, quem toma o lugar dela remove igual ou melhor', async () => {
     const { efetividade } = await import('./efeitos'), { contarFuncao } = await import('./analisa');
     const ruins: string[] = [];
-    for (const [deck, lista] of Object.entries(g.EXEMPLOS)) {
+    for (const [deck, lista] of decksDeTeste()) {
       Object.assign(est.conc, CONC_VAZIO);
       const A = analisar(lista as string), faixa = A.refs.find((r: any) => r.k === 'removal');
       if (contarFuncao(A, 'removal') > faixa.hi) continue;
@@ -81,6 +84,21 @@ describe('remoção de primeira não sai por remoção fraca do tema (18/12)', (
         if (cartas.isLand(cartas.C(x.inn))) continue;   // terreno só toma vaga de função que já sobra (trocasDeTerrenos)
         if (sai >= 1.2 && entra < sai) ruins.push(`${deck}: ${x.out} → ${x.inn}`);
       }
+    }
+    expect(ruins).toEqual([]);
+  }, 120000);
+});
+
+describe('as trocas não deixam o deck abaixo do mínimo de terrenos (18/12)', () => {
+  it('nos decks de exemplo que começam na faixa ou acima, o total depois das trocas fica no mínimo ou acima', () => {
+    const ruins: string[] = [];
+    const peso = (n: string) => { const c = cartas.C(n); return !c ? 0 : cartas.isLand(c) ? 1 : cartas.isMdfcLand(c) ? 0.5 : 0; };
+    for (const [deck, lista] of decksDeTeste()) {
+      Object.assign(est.conc, CONC_VAZIO);
+      const A = analisar(lista as string), faixa = A.refs.find((r: any) => r.k === 'lands'); if (faixa.have < faixa.lo) continue;
+      const r = trocas.montarTrocas(A), lst = Array.isArray(r) ? r : r.trocas || r.swaps || Object.values(r).find((x: any) => Array.isArray(x) && x[0]?.out) || [];
+      const fim = lst.reduce((n: number, t: any) => n + peso(t.inn) - peso(t.out), faixa.have);
+      if (fim < faixa.lo) ruins.push(`${deck}: ${faixa.have} → ${fim} (mínimo ${faixa.lo})`);
     }
     expect(ruins).toEqual([]);
   }, 120000);

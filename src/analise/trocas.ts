@@ -498,9 +498,10 @@ function mesmaFuncaoMaisBarata(m: Montagem, c: Carta): Substituta | null {
 
 /** 1b) triangulação (20/11/2026): falta × sobra, pela efetividade de cada carta em cada função; o par de maior ganho vira troca */
 function trocasDaTriangulacao(m: Montagem) {
-  const analise = m.analise, conta = m.conta;
+  const analise = m.analise;
   const terraQueSai = () => {
-    if (!m.faixaTerra || conta.lands <= m.faixaTerra.lo) return null;
+    // 18/12: conta.lands só anda depois da triangulação; contar pelas trocas já aceitas (Cloud ia de 33 para 28, com mínimo 29)
+    if (!m.faixaTerra || terrenosDaMontagem(m) - 1 < m.faixaTerra.lo) return null;
     // T73: no plano landfall, terreno que dispara o landfall de novo (Boros Garrison devolve um terreno para jogar outra vez) não sai primeiro
     const landfall = !est.semBanco && (analise.plano?.mistura || []).some((p: any) => p.k === 'landfall');
     const servePlano = (c: Carta) => landfall && (terrenoNoCampo(c.name)?.n || 0) > 0;
