@@ -941,6 +941,7 @@ export interface RxFx {
     | 'popular'
     | 'incitar'
     | 'prevenirDeFonte'
+    | 'prevenirProximo'
     | 'suspeitar'
     | 'escolherObjeto'
     | 'fundir'
@@ -1496,6 +1497,10 @@ export interface RxFx {
    * jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: "its owner may cast it for {2} rather than its mana cost"; com quem 'dono')
    */
   custoJogar?: RxMana;
+  /**
+   * jogar com dura e em todos: uma mágica de cada tipo de card não-terreno ("for each nonland card type, you may cast a spell of that type": Aminatou's Augury)
+   */
+  umPorTipo?: boolean;
   /**
    * jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar ("you may cast an instant or sorcery spell from among those exiled cards": Chandra, Hope's Beacon)
    */

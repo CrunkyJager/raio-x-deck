@@ -68,6 +68,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     }
     return 0;
   }
+  // "prevent the next 2 damage" (Eiganjo Castle, 615.7), antes de dobrar (a ordem que dá menos dano, 616.1): fx/desviar-dano.ts
+  if (o && e.efTemp?.length && !M.danoNaoPrevenivel(e) && !(q = M.gastarEscudoPontos(e, q, o))) return 0;
   for (const r of lista) if (r.s.muda.teto !== undefined) q = Math.min(q, r.s.muda.teto);
   for (const r of lista) if (r.s.muda.mult) q *= r.s.muda.mult;
   // "deals that much damage plus N instead" (Torbran, 614.1a). Com dobrar junto, quem recebe escolhe a ordem (616.1):

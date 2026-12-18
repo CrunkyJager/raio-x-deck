@@ -1,7 +1,7 @@
 // src/motor/fx/temporario.ts — op efeitoTemporario (CR 611.2b, 114.4): estáticas, substituições e gatilhos com prazo
 // ("neste turno", "até o seu próximo turno", emblema). Saiu de fx/permanentes.ts e efeitos.ts na T18 (02/12/2026).
 // O efeito vai para e.efTemp; quem lê cada estática está anotado no tempEstOk.
-import { M, type Ctx, type Efeito, type Estado, type Estatica, type Subst, type Gatilho } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho } from '../nucleo';
 import { H, tipoSubst, objsDe, jogsDe } from '../efeitos';
 
 const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a === 'object' && M.filtroOk(a);
@@ -125,3 +125,15 @@ Object.assign(H, {
     },
   },
 });
+
+// conjurou por uma permissão de grupo: "a spell from among those" gasta o grupo todo (Chandra, Hope's Beacon); porTipo = "for each
+// nonland card type, you may cast a spell of that type" (Aminatou's Augury): a de dois tipos gasta um deles só, então uma carta
+// continua liberada enquanto der para repartir um tipo diferente para cada mágica (as já conjuradas e ela)
+const TIPOS_MAGICA = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Planeswalker', 'Sorcery'];
+const reparte = (listas: string[][], usados: string[] = []): boolean => !listas.length
+  || listas[0].some(t => !usados.includes(t) && reparte(listas.slice(1), [...usados, t]));
+M.gastarGrupo = (e: Estado, pj: any, o: Obj) => {
+  const tiposDe = (x: Obj) => TIPOS_MAGICA.filter(t => M.temTipo(e, x, t)), feitas = pj.porTipo && [...pj.porTipo, tiposDe(o)];
+  e.permJogar = e.permJogar!.flatMap((p: any) => p.grupo !== pj.grupo ? [p]
+    : feitas && p.id !== o.id && reparte([...feitas, tiposDe(e.objs[p.id])]) ? [{ ...p, porTipo: feitas }] : []);
+};

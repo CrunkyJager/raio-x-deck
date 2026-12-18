@@ -1633,6 +1633,7 @@
             "popular",
             "incitar",
             "prevenirDeFonte",
+            "prevenirProximo",
             "suspeitar",
             "escolherObjeto",
             "fundir",
@@ -2482,6 +2483,10 @@
         "custoJogar": {
           "$ref": "#/$defs/mana",
           "description": "jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: \"its owner may cast it for {2} rather than its mana cost\"; com quem 'dono')"
+        },
+        "umPorTipo": {
+          "type": "boolean",
+          "description": "jogar com dura e em todos: uma mágica de cada tipo de card não-terreno (\"for each nonland card type, you may cast a spell of that type\": Aminatou's Augury)"
         },
         "umDoGrupo": {
           "type": "boolean",

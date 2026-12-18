@@ -168,7 +168,7 @@ const PROC = {
     for (const id of exFuga) M.mover(e, id, 'exilio');
     if (descRetr != null) M.descartar(e, j, [descRetr]);
     e.turno.magias = (e.turno.magias || 0) + 1;
-    if (pjP && pjP.grupo) e.permJogar = e.permJogar.filter((p: any) => p.grupo !== pjP.grupo);   // "a spell from among those": uma só (Chandra, Hope's Beacon)
+    if (pjP && pjP.grupo) M.gastarGrupo(e, pjP, o);   // "a spell from among those" (Chandra, Hope's Beacon): fx/temporario.ts
     M.log(e, e.jogs[j].nome, 'conjura', o.copiaPrep ? M.dadoDe(e, o).n + ' (cópia preparada de ' + o.n + ')' : o.n, x ? `(X=${x})` : '', opc.chute ? (typeof opc.chute === 'number' ? `(chute ${opc.chute}x)` : '(com chute)') : '', opc.prole ? '(com prole)' : '', opc.recompra ? '(com recompra)' : '', opc.iminente ? '(iminente)' : '', conc ? '(concessão em ' + e.objs[conc.o].n + ')' : '', opc.investida ? '(investida)' : '', opc.blitz ? '(blitz)' : '', opc.converter ? '(convertida)' : '', opc.prototipo ? '(protótipo)' : '', opc.replicar ? `(replicar ×${opc.replicar})` : '', opc.unir ? '(emenda ' + opc.unir.join(', ') + ')' : '', opc.sobrecarga ? '(sobrecarga)' : '', opc.alt !== undefined ? '(custo alternativo)' : '', fuga ? (exFuga.length ? '(fuga: exila ' + exFuga.length + ' do cemitério)' : '(do cemitério)') : '', opc.presente ? `(presente para ${e.jogs[opc.jog].nome})` : '', descAlvos(e, alvos));
     if (!P.loucura && !P.milagre && !P.agora) M.agiu(e, j);                                                     // CR 601.2i → 117.3c (loucura: no meio da resolução)
   },
