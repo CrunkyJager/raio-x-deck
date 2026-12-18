@@ -353,7 +353,7 @@ prova('Sepulchral Primordial', '"até uma": posso não escolher alvo e nada volt
 prova('Sepulchral Primordial', 'entre várias criaturas, só UMA por oponente volta (a outra fica no cemitério dele)', () => {
   const e = primordial(2, [[1, 'Grizzly Bears'], [1, 'Hill Giant']]); joga(e, SP, alvoN(e, 'Hill Giant')); ok(objN(e, 0, 'Hill Giant'), 'Giant voltou'); ok(!objN(e, 0, 'Grizzly Bears'), 'Bears não'); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'));
 });
-reprovada('Sepulchral Primordial', 'três jogadores: "para cada oponente, até uma criatura-alvo" dá uma criatura de CADA oponente (duas no total)', 'o motor deixa escolher só UM alvo no total: depois de escolher a do primeiro oponente a pergunta termina e a do segundo oponente fica no cemitério dele', () => {
+prova('Sepulchral Primordial', 'três jogadores: "para cada oponente, até uma criatura-alvo" dá uma criatura de CADA oponente (duas no total)', () => {
   const e = primordial(3, [[1, 'Grizzly Bears'], [2, 'Hill Giant']]); joga(e, SP, ou(alvoN(e, 'Grizzly Bears'), alvoN(e, 'Hill Giant'))); ok(objN(e, 0, 'Grizzly Bears') && objN(e, 0, 'Hill Giant'), 'as duas voltaram: ' + noCampo(e, 0));
 });
 prova('Sepulchral Primordial', 'três jogadores: a criatura de um oponente volta (a do segundo é o caso reprovado acima)', () => {
