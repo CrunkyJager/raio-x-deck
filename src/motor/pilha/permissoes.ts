@@ -33,9 +33,8 @@ M.permJogar = (e: Estado, j: number, o: Obj) => { const l = e.permJogar; if (!l 
 // palavra-chave k numa mágica na pilha (as camadas não olham a pilha): as dela + est continuo afeta {zona:'pilha'} das
 // permanentes do controlador (First Sliver: cascata; Prismari: tempestade) + os efeitos temporários iguais (Yidris)
 M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || []).filter((x: PalavraChave) => x.k === k).length;
-  const primeira = (s: Estatica, ctrl: number, este: number) => { const H = e.jogs[ctrl].conjH, p = (H && H.t === e.turno.n ? H.l : []).find((x: Obj) => M.bate(e, x, s.afeta as any, { voce: ctrl, este })); return !!p && p.id === o.id && p.ts === o.ts; };   // a 1ª do turno que bate (Rain of Riches)
   const da = (s: Estatica, ctrl: number, este: number) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha'
-    && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) && (!s.primeiraNoTurno || primeira(s, ctrl, este))
+    && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) && (!s.primeiraNoTurno || M.primeiraQueBate(e, o, s.afeta, ctrl, este))
     && (!s.se || M.condicao(e, s.se, { voce: ctrl, este })) ? (s.kw || []).filter((x: PalavraChave) => x.k === k).length : 0;   // se: Maelstrom Nexus
   for (const id of e.campo) { const p = e.objs[id]; for (const s of M.dadoDe(e, p).est || []) n += da(s, p.ctrl, p.id); }
   for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;

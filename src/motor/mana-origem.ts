@@ -26,7 +26,10 @@ M.limitaOrigem = (J: any) => {
 /** p vai entrar na reserva (chamar ANTES de somar), vinda de uma fonte com estes tipos */
 M.anotaOrigem = (e: Estado, j: number, tipos: string[], p: Mana) => {
   const J = e.jogs[j] as any; M.limitaOrigem(J);
-  for (const t of tipos) { const m = { ...(J.origem && J.origem[t] || M.zeroMana()) }; for (const c of TIPOS) m[c] += p[c] || 0; J.origem = { ...J.origem, [t]: m }; }
+  for (const t of tipos) {
+    const m = { ...(J.origem && J.origem[t] || M.zeroMana()) }; for (const c of TIPOS) m[c] += p[c] || 0;
+    J.origem = { ...J.origem, [t]: m };
+  }
 };
 
 /** quantas manas de cada origem o plano vai gastar neste custo (antes de pagar: o evento conjura sai primeiro) */
@@ -53,4 +56,14 @@ M.gastaOrigem = (e: Estado, j: number, antes: Mana, resto: Mana) => {
   const r: Record<string, Mana> = {};
   for (const t of Object.keys(J.origem)) { r[t] = { ...J.origem[t] }; for (const c of TIPOS) r[t][c] -= Math.min(r[t][c], Math.max(0, antes[c] - resto[c])); }
   J.origem = r; M.limitaOrigem(J);
+};
+
+/** filtro manaDe {de, min}: a mágica na pilha gastou ao menos min manas dessa origem */
+M.bateManaDe = (o: Obj, f: { de: string; min?: number }): boolean =>
+  o.zona === 'pilha' && (((o.pil as any)?.manaDe || {})[f.de] || 0) >= (f.min ?? 1);
+
+/** o é a primeira mágica de ctrl neste turno que bate o filtro ("the first spell you cast each turn", Rain of Riches) */
+M.primeiraQueBate = (e: Estado, o: Obj, f: any, ctrl: number, este: number): boolean => {
+  const H = e.jogs[ctrl].conjH, p = (H && H.t === e.turno.n ? H.l : []).find((x: Obj) => M.bate(e, x, f, { voce: ctrl, este }));
+  return !!p && p.id === o.id && p.ts === o.ts;
 };

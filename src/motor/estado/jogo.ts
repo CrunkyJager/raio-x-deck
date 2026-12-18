@@ -190,7 +190,6 @@ const contOk = (s: Estatica) => !!s && s.modo === 'continuo' && Object.keys(s).e
   && (s.afeta === 'este' || s.afeta === 'equipada' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && qtdEstOk(s.p) && qtdEstOk(s.r) && M.kwListaOk(s.kw) && M.kwListaOk(s.tiraKw) && habilOk(s.habil)
   && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || (s.tiraKw || []).length > 0 || s.habil !== undefined || s.cores !== undefined || s.tiraTudo === true)
-  && (s.tiraTudo === undefined || s.tiraTudo === true)
-  && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && !!s.afeta && (s.afeta as any).zona === 'pilha'))   // só lido no M.kwNaPilha
+  && (s.tiraTudo === undefined || s.tiraTudo === true) && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && (s.afeta as any)?.zona === 'pilha'))
   && (s.cores === undefined || (typeof s.cores === 'string' && /^[WUBRG]*$/.test(s.cores)))
   && (!s.se || M.seOk(s.se));

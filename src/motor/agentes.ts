@@ -363,11 +363,9 @@ function bloquearBasico(e: Estado, p: Pergunta) {
   p.ops.forEach((op, i) => {
     if (op.a !== 'bloquear' || ja.has(op.atk)) return;
     const b = o(op.id), at = o(op.atk);
-    if (M.minBloq(e, at) > 1) return;
+    if (M.minBloq(e, at) > 1 || M.demaisParaBloquear(e, b, at, p.ctx.bl)) return;
     const pa = M.poder(e, at), mata = pa >= M.resistencia(e, b) || (M.temKw(e, at, 'toqueMortifero') && pa > 0);
     const troca = M.poder(e, b) >= M.resistencia(e, at) || (M.temKw(e, b, 'toqueMortifero') && M.poder(e, b) > 0);
-    const outros = p.ctx.bl.filter((x: number[]) => x[0] === op.id).map((x: number[]) => o(x[1]));   // já bloqueia (bloqueiaMais): só se aguenta o dano de todos
-    if (outros.length && (mata || outros.some((x: Obj) => M.temKw(e, x, 'toqueMortifero')) || outros.reduce((s: number, x: Obj) => s + Math.max(0, M.poder(e, x)), pa) >= M.resistencia(e, b))) return;
     const v = !mata ? 3 + (troca ? 2 : 0) : troca && vm(at) >= vm(b) ? 1 + (vm(at) - vm(b)) / 10 : 0;
     if (v > mv) { mv = v; melhor = i; }
   });

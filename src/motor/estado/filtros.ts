@@ -64,8 +64,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.ficha !== undefined && !!o.ficha !== !!f.ficha) return false; if (f.nCores !== undefined && !compara(M.nCores(d), f.nCores)) return false;
   if (f.vm && !compara(d.vm || 0, limites(e, f.vm, typeof f.vm === 'object' ? { ...ctx, cand: o.ctrl } : ctx))) return false;   // cand: Drown in the Loch
   if (f.poder && !compara(M.poder(e, o), limites(e, f.poder, ctx))) return false;
-  if (f.manaGasta && !compara(o.zona === 'pilha' ? o.manaGasta || 0 : 0, limites(e, f.manaGasta, ctx))) return false;   // mana gasta para conjurar (a mágica na pilha; fora dela, 0)
-  if (f.manaDe && (o.zona !== 'pilha' || (((o.pil as any)?.manaDe || {})[f.manaDe.de] || 0) < (f.manaDe.min ?? 1))) return false;   // mana-origem.ts
+  if (f.manaGasta && !compara(o.zona === 'pilha' ? o.manaGasta || 0 : 0, limites(e, f.manaGasta, ctx))) return false; if (f.manaDe && !M.bateManaDe(o, f.manaDe)) return false;   // mana gasta para conjurar (a mágica na pilha; fora dela, 0)
   if (f.resist && !compara(M.resistencia(e, o), limites(e, f.resist, ctx))) return false;
   if (f.postaPorEste !== undefined && ((!!e.postoAgora && e.postoAgora.fonte === ctx.este && e.postoAgora.id === o.id) || (!!o.postoPor && o.postoPor.fonte === ctx.este && o.postoPor.ts === o.ts)) !== !!f.postaPorEste) return false;   // Kodama of the East Tree
   if (f.comX !== undefined && ((d.custo && d.custo.x) > 0) !== !!f.comX) return false;   // "with {X} in its mana cost" (202.1, Frontline Medic)
