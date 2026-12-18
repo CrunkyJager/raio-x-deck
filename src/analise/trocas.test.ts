@@ -104,6 +104,12 @@ describe('as trocas não deixam o deck abaixo do mínimo de terrenos (18/12)', (
   }, 120000);
 });
 
+// 18/12: Teferi's Response (só anula o que mira terreno seu) e Foot Chopper tinham nota igual e tomavam o lugar destas
+describe('carta forte não sai por cópia pior da função', () => {
+  const sai = (lista: string) => trocas.montarTrocas(analisar(lista)).map((s: any) => s.out);
+  it('Lathril não tira Skullclamp', () => { expect(sai(g.EXEMPLOS['Lathril, Blade of the Elves'])).not.toContain('Skullclamp'); });
+});
+
 // 18/12: a Venat (7 manas para ativar) e o Kabira Takedown (dano pela mesa) tinham nota de Path to Exile e tomavam o lugar dele
 describe('remoção de primeira não sai por remoção cara ou condicional', () => {
   it('Pantlaza não tira Swords nem Path', () => {

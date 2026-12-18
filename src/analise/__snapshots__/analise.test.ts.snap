@@ -120,8 +120,8 @@ exports[`análise e trocas (T60) > bello-bard-of-the-brambles/aggro 1`] = `
   "total": 100,
   "trocas": [
     "Collective Resistance → Cavern of Souls",
-    "Deflecting Swat → Sword of Fire and Ice",
-    "Heroic Intervention → Outpost Siege",
+    "Deflecting Swat → Outpost Siege",
+    "Heroic Intervention → Sword of Fire and Ice",
   ],
 }
 `;
@@ -265,7 +265,7 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
     "Aetherize → Herald's Horn",
-    "Swiftfoot Boots → Sword of Fire and Ice",
+    "Counterspell → Vivien of the Arkbow",
   ],
 }
 `;
@@ -498,8 +498,8 @@ exports[`análise e trocas (T60) > the-wise-mothman/plus-1-plus-1-counters 1`] =
   "total": 100,
   "trocas": [
     "Mesmeric Orb → Haven of the Spirit Dragon",
-    "Winding Constrictor → Tyvar Kell",
-    "Fraying Sanity → Liliana, Untouched by Death",
+    "Fraying Sanity → The Scarab God",
+    "Winding Constrictor → Liliana, Untouched by Death",
   ],
 }
 `;
@@ -552,8 +552,8 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
-    "Swiftfoot Boots → Garruk's Uprising",
-    "Akroma's Will → Herald's Horn",
+    "Swiftfoot Boots → Glimmer Lens",
+    "Akroma's Will → Garruk's Uprising",
   ],
 }
 `;
@@ -589,7 +589,7 @@ exports[`análise e trocas (T60) > xyris-the-writhing-storm/card-draw 1`] = `
   "trocas": [
     "Lightning Greaves → Pashalik Mons",
     "Swiftfoot Boots → Ugin, the Ineffable",
-    "Counterspell → Kozilek's Unsealing",
+    "Counterspell → Gimli's Reckless Might",
   ],
 }
 `;

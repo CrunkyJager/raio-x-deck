@@ -522,6 +522,8 @@ function efCompra(L: Leitura): [number, string] {
     if (B && tap) { const ca = B.draw.atvMana; if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (B.draw.atvPede) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
     else if (tap && at) { const ca = custoN(at.split(':')[0]); if (ca >= 2) { x -= 0.15 * (ca - 1); w.push(`cada ativação custa ${ca}`); } if (/Activate only|discard|Sacrifice an?/i.test(at)) { x -= 0.25; w.push('a ativação pede algo em troca'); } }
     if (!up && !tap && !estat) { const [m, ww] = condDeck(A, c, o); x *= m; w.push(ww); }
+    if (B && B.draw.fixo >= 2) { x += 0.1 * Math.min(2, B.draw.fixo - 1); w.push(`${B.draw.fixo} cartas de cada vez`); }
+    if (B && B.draw.equipar >= 2) { x -= 0.08 * (B.draw.equipar - 1); w.push(`custa ${B.draw.equipar} para equipar`); }
     x = custoAdj(x, 0.08);
   } else {
     x = custoAdj(N === 1 ? 0.4 : Math.min(1.3, 0.25 + 0.3 * N), 0.07); w.push(rec ? `devolve ${N > 1 ? N + ' cartas' : 'uma carta'} do cemitério para a mão` : N > 1 ? `compra ${N} de uma vez` : 'compra uma (troca a si mesma, não dá vantagem)');
@@ -611,6 +613,7 @@ function efContramagica(L: Leitura): [number, string] {
   x += cv <= 1 ? 0.35 : cv === 2 ? 0.2 : cv === 3 ? 0 : -0.25; w.push(`custa ${cv}`);
   if (B ? B.counter.pagavel : /unless its controller pays/i.test(o)) { x -= 0.35; w.push('o oponente pode pagar'); }
   if (B ? B.counter.restrito : /Counter target (noncreature|creature|instant|sorcery|artifact|enchantment|activated|triggered)/i.test(o)) { x -= 0.2; w.push('só alguns tipos'); }
+  if (/Counter target [^.]*that targets/i.test(o)) { x -= 0.5; w.push('só anula o que mira algo seu'); }   // Teferi's Response, Keep Safe
   if (/rather than pay|without paying/i.test(o)) { x += 0.2; w.push('pode sair de graça'); }
   return [Math.max(0.2, x), w.join('; ')];
 

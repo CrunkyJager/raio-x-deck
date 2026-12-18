@@ -23,7 +23,9 @@ export interface Perfil {
   ramp: string | null;
   /** redutor de custo das suas mágicas, lido do `est` (reduzCusto com filtro, ou custoAlternativo de graça): quanto tira, de quais, e se é de graça */
   reduz: { qtd: number; afeta: RxFiltro; gratis: boolean } | null;
-  draw: { n: number; loot: boolean; todos: boolean; rec: boolean; fase: boolean; atv: boolean; atvMana: number; atvPede: boolean; topo: boolean };
+  draw: { n: number; loot: boolean; todos: boolean; rec: boolean; fase: boolean; atv: boolean; atvMana: number; atvPede: boolean; topo: boolean;
+    /** quantas cartas de cada vez, só quando o número é fixo (Skullclamp: 2), e o equipar que se paga antes */
+    fixo: number; equipar: number };
   removal: { alcance: '' | 'permanente' | 'criaturaMais' | 'criatura' | 'artenc' | 'outro'; cor: string; restrito: boolean; soMao: boolean; edito: boolean; todosSacrificam: boolean; compensa: boolean; dano: number;
     /** a remoção vem do gatilho da criatura equipada (Sword of Fire and Ice): custo de equipar que se paga antes de remover */
     equipar: number;
@@ -166,7 +168,7 @@ function novo(c: CartaB): Perfil {
   return {
     f: new Set(), rep: new Set(), falta: !!(c.falta && c.falta.length),
     inst: c.tipos.includes('Instant') || (c.kw || []).some(k => k.k === 'lampejo'), ramp: null, reduz: null,
-    draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false },
+    draw: { n: 0, loot: false, todos: false, rec: false, fase: false, atv: false, atvMana: 0, atvPede: false, topo: false, fixo: 0, equipar: 0 },
     removal: { alcance: '', cor: '', restrito: false, soMao: false, edito: false, todosSacrificam: false, compensa: false, dano: 0, equipar: 0, ativar: 0, danoConta: false },
     wipe: { lado: false, dano: 0, sobrecarga: (c.kw || []).some(k => k.k === 'sobrecarga'), naoSub: [] },
     counter: { pagavel: false, restrito: false }, protect: { todas: false, fica: false },
@@ -268,7 +270,8 @@ function fxs(P: Perfil, lista: RxFx[] | undefined, x: Ctx, c: CartaB) {
       case 'comprar': {
         if (e.quem === 'cadaJogador' || (e.quem === 'doEvento' && (x as any).todosJog)) P.draw.todos = true;   // Howling Mine: o jogador da vez
         else if (!bom) break;
-        const n = NUM(e.qtd); P.draw.n = Math.max(P.draw.n, n);
+        const n = NUM(e.qtd); P.draw.n = Math.max(P.draw.n, n); if (typeof e.qtd === 'number') P.draw.fixo = Math.max(P.draw.fixo, e.qtd);
+        if ((x as any).equipar) P.draw.equipar = Math.max(P.draw.equipar, (x as any).equipar);
         if (x.fase) P.draw.fase = true; if (x.onde === 'atv') { P.draw.atv = true; P.draw.atvMana = x.atvMana; P.draw.atvPede = P.draw.atvPede || x.atvPede; }
         poe(P, 'draw', x);
         if (e.quem === 'cadaJogador' && lista.some(y => y.op === 'descartar' && (y.qtd === 'tudo' || (y as any).todos))) P.f.add('cardflow');
