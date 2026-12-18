@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.325.0 — 18/12/2026 · Notas das cartas mais justas: X, reforço e três oponentes por rodada
+- Trocas: a passagem da carta entre função básica e plano é aos poucos; era um degrau na nota 0,6, e carta um pouco pior podia entrar mais.
+- Leitura de carta: o X e o reforço (Kicker) contam no custo. Blaze valia como remoção de 1 mana e Illuminate como "compra 3 por 1".
+- Leitura de carta: exilar e devolver no fim do turno (Phelia, Flickerwisp) não é remoção; Voja não troca mais Path to Exile por Phelia.
+- Leitura de carta: gatilho de qualquer oponente conta os três por rodada. Smothering Tithe e Rhystic Study não saem mais em nenhum dos 30 decks.
+- Banco de 30: média +1,40 (era +0,50; erro ±0,48), 5 melhoram e 1 piora.
+
 ## v0.324.0 — 18/12/2026 · Carta condicional não entra mais nas trocas como se fosse boa
 - Leitura de carta: anular só o que mira algo seu (Teferi's Response) e anular uma vez só, ao virar a criatura para cima (Voidmage Apprentice), valem menos que uma proteção certa.
 - Leitura de carta: equipamento que compra cartas conta o custo de equipar e quantas cartas vêm (Glimmer Lens).
